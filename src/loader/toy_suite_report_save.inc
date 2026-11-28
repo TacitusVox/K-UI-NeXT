@@ -810,9 +810,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
     /* Test 85 (CARD): the audio is read from the card. Test 86 (ADPCM): and
      * kept in the sound chip's own 4-bit format; Test 87: by the sound
      * chip's own clock; Test 88: under every MANATEE build; Test 89: the
-     * drive on the chip's clock, the game's pans, the stream's reasons. */
+     * drive on the chip's clock, the game's pans, the stream's reasons;
+     * Test 90: the chip's timers measured. */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=89u;
+    test=90u;
 #else
     test=85u;
 #endif
