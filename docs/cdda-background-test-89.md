@@ -291,7 +291,10 @@ What it shows:
    patterns a count read at random does not make. Every first read of
    both was 00. So C reads back as something that moves; its rate, and
    why every first read was 00, are not known. A clock for AUDIO64 from
-   it needs a read-only look at successive values first.
+   it needs a read-only look at successive values first. (Withdrawn by
+   Test 90's round: the timers read 0000 almost always, A's included,
+   which runs; the changed bits were a few non-zero reads, not a count.
+   `cdda-background-test-90.md`, Console result.)
 6. **Everything else is as under Test 88.** KOF's cost: 3.54 visits and
    2,962 bytes a heartbeat, 1.59 ms each (Test 88: 3.52, 2,965, 1.58). No
    count TMU0 did not bear out, no key dropped, no channel taken. TMU0

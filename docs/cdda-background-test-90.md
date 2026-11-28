@@ -1,8 +1,8 @@
 # Test 90: CD music in the Background reader, part 7: the chip's timers measured
 
-Status: packaged 28 November 2026 12:00 CST and delivered to the owner the
-same day; not run on a console. Build `43d9c8be4c02` (Test 90 with Main's
-automatic VGA fix merged). A test module in the place of the installed New reader,
+Status: packaged 28 November 2026 12:00 CST, delivered to the owner and run
+on the console the same day in four games (Console result). Build
+`43d9c8be4c02` (Test 90 with Main's automatic VGA fix merged). A test module in the place of the installed New reader,
 like Tests 79 to 89, not an accepted component.
 
 At the owner's word of 28 November 2026, after Test 89's console round:
@@ -140,10 +140,107 @@ Questions:
 | RB as RC under MANATEE 2, unlike it under MANATEE 1 | MANATEE 1 uses B: not a clock for a driver of that lineage |
 | A game's own sound wrong, a hang or a crash | The if-needed module says whether the reading or the output is the cause |
 
+## Console result
+
+The owner's runs of 28 November 2026, with the file from the card,
+`KUI/SURVEY/STREAM.TXT` (ID ACEB41265C5BAF27614DA72358E831C5, 5 of its
+hundred slots used, SHA-256 `d5e370b1...3683`). The file, the tool's
+listing and the reports spelled out (`tools/toy_cdda_report.py`) are in
+`docs/evidence/cdda-background-test-90/console-2026-11-28/`, with
+`reading.md`: the readings below, each by its own reviewer, and the
+sceptics' verdicts. The owner's words: "I realized I couldn't actually
+play Tetsuman without a VMU before, so those tests were only from the main
+menu music. I have put in a VMU and now I can play." And: "when I put in
+the VMU in the game startup screen, it immediately caused KUI to crash.
+Worked fine when I had the VMU inserted before the game started." Nothing
+on how the music sounded; nothing on the cable (asked).
+
+All five launch records name this build, `43d9c8be4c02`; all four reports
+say TEST 90.
+
+| Slot | Game | The driver the report names | In the report |
+|---|---|---|---|
+| 0 | Mr. Driller (T1402N) | MANATEE 2.02.02 (`8AF6`), channels 62 and 63 | 3 PLAY, 3 key-ons, **no ring begun again**; 74.3 s. Least lead 108 ms, 110 ms a second in. Timers' first words **0000, 0000, 0000**; A 221.7, B 776.8, C 1225.9 steps a second by TMU0. TMU0 -2,463 ppm (±108). Card: **11.8% of blocks rebuilt from their CRC**, 89 read again |
+| 1 | KOF Dream Match 1999 (T3101N) | MANATEE 1.01.3b (`1C1F`), channels 61 and 62 | 3 PLAY, 7 PAUSE, 3 key-ons, none begun again; 84.7 s. Least lead 60 ms, 198 ms a second in. First words 0000; A 152.5, B 169.2, C 400.1. -2,473 ppm (±82). **8.8% rebuilt**, 833 read again (about ten a second, as under Test 89) |
+| 2 | ChuChu Rocket (MK-51049) | MANATEE 2.00.09 (`C46D`), channels 62 and 63 | 11 PLAY, 17 PAUSE, 11 key-ons, **one ring run dry** (as under Test 89); 64.7 s. First words 0000; A 432.2, B 203.3, C 894.8. -2,519 ppm (±116). **12.1% rebuilt**, 83 read again |
+| 3 | Tetsuman Menkyokaiden (T18701M) | | **Launch record only**: the VMU pushed in at the game's start-up screen ("it immediately caused KUI to crash") |
+| 4 | Tetsuman Menkyokaiden (T18701M) | MANATEE 1.01.40 (`2CF9`), channels 61 and 62 | The VMU in from the launch; **in gameplay** for the first time. 5 PLAY, 5 key-ons, none begun again; 72.8 s. Least lead 89 ms. First words 0000; A 35.0, B 192.2, **C no step at all**. -2,489 ppm (±86). **12.0% rebuilt**, 106 read again |
+
+What it shows:
+
+1. **No timer of the chip reads back as a count from the processor's
+   side** (high confidence). Timer A is certainly running: the driver
+   reloads it to D4 (prescale 0) in every interrupt, and its count, made
+   from A's interrupts, kept 250 a second against TMU0 to the known 0.25%
+   in all four games. Read as it runs, A would be D4 to FF at nearly every
+   read and its steps would hit the report's cap within the first 1.26 s;
+   instead every first word was 0000 (four of four: by chance some 2 in
+   ten million) and its steps were 44 to 544. B and C give rates that
+   differ from game to game within one family and match no 44,100 / 2^n,
+   and C in Tetsuman never stepped. The registers read 0000 almost always,
+   with a few non-zero reads that the steps are made of (Tetsuman's A sum
+   of 44 is 0x100 - 0xD4, A's reload). A sceptic told to refute this found
+   the study's address, width, mask, pairing, sums and report packing
+   right, in the source and in the delivered module's linked worker, and
+   did not refute it. Not tested: other access widths, bits 16 to 31, the
+   timers' interrupt flags, and any driver but MANATEE.
+2. **So Test 89's "timer C moves as a count" is withdrawn**: its
+   changed-bit patterns were the OR of a few non-zero reads.
+3. **Step 4's clock is TMU0 corrected by the ratio** (the outcome table's
+   second row). The ratio, on this one console: -2,463 to -2,519 ppm here
+   (±82 to 116), -2,483 ±5 over 1,595 s in Test 87. A second console's
+   ratio is still unmeasured. The channel monitor is the driver's (it
+   rewrites the select in its own interrupt), so it is not read-only from
+   this side.
+4. **The music, otherwise, as under Test 89**: no ring begun again in
+   Mr. Driller, KOF or Tetsuman, ChuChu Rocket's one dry ring as before,
+   Tetsuman now in play with a VMU.
+5. **The card's errors are about twice Test 89's**: blocks rebuilt from
+   their CRC 8.8 to 12.1% (Test 89: 6.0 to 6.7% in all seven games that
+   played), blocks read again four to seven times as often in the three
+   games other than KOF (Mr. Driller 20 in 112 s, now 89 in 74 s). The
+   game's own reads report no CRC failure, and the music never ran short
+   for it. The heartbeat grew 0.05 to 0.09 ms on average, nearly all of it
+   in the card's visits (0.29 to 0.31 ms a visit: the repairs and re-reads
+   themselves); the output's own part of a heartbeat grew 2 to 12 µs, the
+   study's twelve reads. What changed since Test 89: the study, Main's
+   VGA stage (which acts only in KOF, the one of these games in its
+   catalogue, and only on a VGA cable), and whatever changed at the
+   console (the cable, the display). Not yet isolated: the next round
+   compares Test 89's file and this one in the same session, on the same
+   cable.
+6. **The VMU pushed in during play.** Slot 3's launch record with no
+   report fits any stop but the report gesture. From the code, the likely
+   one is the reader's own check of a controller-only poll: if port A's
+   controller gives no reply or a malformed one, it stops for good
+   (`vmu_native_passive.c`, controller_complete, fault 47, result
+   0004xx09 for no reply, 0004xx06 for a malformed one). KOS's maple
+   driver records that "a vmu being plugged in ... cause[s] the controller
+   [it is] in to be unresponsive for a little bit"; with the VMU in from
+   the launch there is no such moment. The check is the installed New
+   reader's (Virtual VMU Off), compiled the same, not the test's; so the
+   installed reader very likely stops the same way. Two reviewers found
+   the path; of their sceptics, one could not refute it, the other did not
+   accept it without a console witness (a photo of the stop screen). Not
+   a CD-music question: parked with the VMU work at the owner's word ("I
+   guess we can figure out the VMU work after this CDDA stuff is all
+   done"). Until then: put the VMU in before the launch.
+
+On the host, beside this round (`reading.md`, 4; one reviewer, not yet
+checked by a second): the 18 standalone AUDIO64 builds leave 0xD000 to
+0xFFFF untouched on the ARM7 model, which bears out step 4's ring place
+(the roadmap's "read in three builds" had no recorded reading behind it);
+and the seven builds up to 1.80e.1 do keep a count, at 0x18C, one per
+timer-A interrupt, where the eleven later ones keep none unless the game
+enables the interrupt. "AUDIO64 keeps no count" (Why) holds only for
+those eleven.
+
 ## Known limits
 
-1. Not run on a console. Host and linked checks, the model of the chip
-   and its bus, and the original drivers' start-up on an ARM7 model.
+1. Run on one console, in four games of two MANATEE families, with
+   32-bit reads only (Console result). Before that: host and linked
+   checks, the model of the chip and its bus, and the original drivers'
+   start-up on an ARM7 model.
 2. The study measures each timer against TMU0, a millisecond or so of
    pairs at a time: a timer's rate is said to a hundredth at 44.1 kHz and
    to some 5% at its slowest prescale. A timer that something writes as it

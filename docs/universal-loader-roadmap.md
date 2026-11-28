@@ -451,8 +451,27 @@ one change of this line's, read only. A look at a ring that runs reads the
 sound chip's timers A, B and C twice, TMU0 beside each read, and the
 report's row CD T gives each timer's steps over a known time. On the host:
 no MANATEE build writes B or C. Main's automatic VGA fix merged at the
-owner's word, the module's stage alone changed. Packaged and delivered;
-not run on a console. Its answer decides step 4's clock.
+owner's word, the module's stage alone changed. Packaged, and run on the
+console the same day in four games.
+
+What its console round said: no timer of the chip reads back as a count
+from the processor's side. Every first read of A, B and C was 0000 in all
+four games, A's included, which the driver reloads as it runs; the rates
+match no 44,100 / 2^n and differ from game to game. So step 4's clock is
+TMU0 corrected by the ratio (-2,463 to -2,519 ppm here, on one console),
+and Test 89's "timer C moves" is withdrawn. The music as under Test 89;
+Tetsuman in gameplay with a VMU in from the launch. Two new things: the
+card's blocks rebuilt from their CRC are about twice Test 89's (8.8 to
+12.1%, from 6.0 to 6.7%), not yet isolated (the study, the merge, or the
+console's set-up); and a VMU pushed in at Tetsuman's start-up screen
+stopped the launch, most likely at the reader's own check of a
+controller poll, which the installed New reader shares (parked with the
+VMU work at the owner's word). On the host beside it: AUDIO64's 0xD000 to
+0xFFFF is untouched in all 18 standalone builds, and its seven builds up
+to 1.80e.1 keep a count after all.
+
+Next: the card's errors compared, Test 89's file against Test 90's in one
+session on one cable, no build; then the owner's order of steps 3 to 6.
 
 ### CD music in regular games: what is left (27 November 2026)
 
@@ -506,8 +525,10 @@ The steps, in the order proposed:
    clock no driver has to keep. Built as Test 89
    (`cdda-background-test-89.md`, above), 28 November 2026, without the
    stream kept through a key-on; with a hold of the drive while its ring
-   primes, which review showed the chip's clock needs. Not yet run on the
-   console.
+   primes, which review showed the chip's clock needs. Run on the
+   console the same day; left open: the stream kept through a key-on,
+   KOF's bytes lost inside a run, the pans by ear, and a play seen to end
+   under the hold.
 3. Every MANATEE build: the family's rules in the place of three builds'
    (the count's word, the spare memory, the port records or pool entries,
    read in each of the 27), the older MANATEE 1 builds and NAMIHEI by
@@ -520,9 +541,11 @@ The steps, in the order proposed:
    play; the two older families are unrun, and Nasubi no Heya's slowness
    is open.
 4. AUDIO64: the ring in the driver's own unused memory (0xD000 to 0xFFFF,
-   12 KiB, read in three builds; the other fifteen to read), channels 62
-   and 63 by the driver's playing bytes, the clock by the chip's timers
-   or by TMU0 corrected. A game whose own code hands every channel out in
+   12 KiB; untouched in all 18 standalone builds on the ARM7 model, read
+   28 November 2026 by one reviewer: Test 90's `reading.md`), channels 62
+   and 63 by the driver's playing bytes, the clock by TMU0 corrected
+   (Test 90: no chip timer reads back as a count), or by the driver's own
+   count where its seven early builds keep one. A game whose own code hands every channel out in
    turn (MDK2) cannot be served so and keeps its adapter. Two rounds.
    Reach on today's routes: to the 82.
 5. Into the installed reader: the player out of the Toy test module and
@@ -530,7 +553,8 @@ The steps, in the order proposed:
    read-ahead, on the memory contract of section 2; the menu's CD music
    setting choosing it where the game's route and driver allow, and the
    reason shown where not; the report's place taken by a line in
-   Diagnostics. Room has to be made: the test worker has 352 bytes left.
+   Diagnostics. Room has to be made: the test worker has 64 bytes left
+   (Test 90).
    Acceptance as section 3 has it: launch, music through loading, a save,
    a power cycle, the reload. Two or three rounds, and a K-UI with it.
 6. Reach beyond the Background worker, the largest step, its design first

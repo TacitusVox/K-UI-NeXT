@@ -224,8 +224,13 @@ the console, its loader's program overwriting the Background reader, a
 known limit of that game on Background ([Test 89](cdda-background-test-89.md),
 Console result). Test 90's module `43d9c8be4c02` (Test 89's with the sound
 chip's three timers measured in the report, read only, and Main's
-automatic VGA fix merged in its stage) was delivered on 28 November 2026
-and has not run on a console ([Test 90](cdda-background-test-90.md)). None
+automatic VGA fix merged in its stage) ran on the console on 28 November
+2026 in four games: no timer of the chip reads back as a count from the
+processor's side, so AUDIO64's clock is TMU0 corrected; the music as under
+Test 89; the card's blocks rebuilt from their CRC about twice Test 89's,
+not yet isolated; a VMU pushed in at a game's start-up screen stopped the
+launch, most likely at a check the installed New reader shares, not yet
+witnessed ([Test 90](cdda-background-test-90.md), Console result). None
 of the six
 is an accepted component: each is a
 test module in the New reader's place, with the virtual VMU off. What is
