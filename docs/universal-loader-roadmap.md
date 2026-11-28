@@ -444,6 +444,16 @@ error).
 Next: for step 4's clock, a read-only look at timer C's successive values
 and their rate; for KOF, what makes the reader fall behind inside a run.
 
+### Test 90 (28 November 2026): the chip's timers measured
+
+`cdda-background-test-90.md`, build `43d9c8be4c02`: Test 89's module with
+one change of this line's, read only. A look at a ring that runs reads the
+sound chip's timers A, B and C twice, TMU0 beside each read, and the
+report's row CD T gives each timer's steps over a known time. On the host:
+no MANATEE build writes B or C. Main's automatic VGA fix merged at the
+owner's word, the module's stage alone changed. Packaged and delivered;
+not run on a console. Its answer decides step 4's clock.
+
 ### CD music in regular games: what is left (27 November 2026)
 
 The owner, 27 November, after Test 87: "Shall we lay out the rest of the

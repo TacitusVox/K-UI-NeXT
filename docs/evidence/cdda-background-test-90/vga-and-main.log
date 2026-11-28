@@ -1,0 +1,19 @@
+At 43d9c8be on a clean worktree.
+== python3 tools/check_native_test_vga.py build/t90-main (Main's delivery check: the stage carries the VGA handoff)
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== make test-game-vga (Main's catalog and selection tests)
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+== tests/test_asm_audit.py: one failure, which Main 31279870 has as well (src/apps/games_retail.c, K-UI's menu, not built into this module)
+FAIL: test_raw_sh4_macros_appear_only_in_the_shared_target_detector (__main__.ConsoleMacro.test_raw_sh4_macros_appear_only_in_the_shared_target_detector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+AssertionError: Lists differ: [('src/apps/games_retail.c', 46), ('src/apps/games_retail.c', 131)] != []
+First list contains 2 additional elements.
+First extra element 0:
+('src/apps/games_retail.c', 46)
+- [('src/apps/games_retail.c', 46), ('src/apps/games_retail.c', 131)]
++ [] : use KUI_ON_CONSOLE outside include/kui/target.h (see docstring)
+----------------------------------------------------------------------
+Ran 10 tests in 0.817s
+FAILED (failures=1)

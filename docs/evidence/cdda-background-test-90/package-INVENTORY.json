@@ -1,0 +1,57 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Test-90-28NOV2026-1200-CST-43d9c8b.zip",
+  "prepared": "2026-11-28 12:00 CST (America/Chicago)",
+  "test": 90,
+  "source_commit": "43d9c8be4c0227e497302f715f63d8d9fba52f64",
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-dual.kui",
+      "bytes": 348876,
+      "sha256": "e33fec99016968579d84471d4009674ab538a5b63806d206492b9d7a7ead4760",
+      "runtime": {
+        "format": 1,
+        "build": "43d9c8be4c02",
+        "payload_bytes": 348812,
+        "memory_bytes": 348812,
+        "crc32": "d4eb83af"
+      },
+      "status": "changed for the test only: Test 90 (Test 89's module, console-run on 28 November 2026, with one change of its own: the sound chip's timers A, B and C read in pairs, read only, and their rates in the report's row CD T, in the place of Test 89's CD W; and Main 31279870 merged at the owner's word: the automatic VGA fix in its boot stage, the stage alone changed) in the place of the installed New reader; not an update",
+      "recipe": "make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_SURVEY=0 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 BUILD_ID=43d9c8be4c02"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "6bdf61b844114a92bb3f9566982b4af9ce842b3679be8a0aaebf52612de8f1fe",
+      "status": "replaced: a new blank report file of this test, 100 slots, ID aceb41265c5baf27614da72358e831c5; no software"
+    }
+  ],
+  "if_needed": [
+    {
+      "path": "IF-NEEDED/no-sound/KUI/apps/games/retail-native-dual.kui",
+      "bytes": 343020,
+      "sha256": "05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c",
+      "runtime": {
+        "format": 1,
+        "build": "43d9c8be4c02",
+        "payload_bytes": 342956,
+        "memory_bytes": 342956,
+        "crc32": "a7190f80"
+      },
+      "status": "not copied: the same build without OUTPUT, ADPCM and SPARE and with Test 84's read-only survey (the audio read from the card and dropped, nothing written to the sound chip; its report says TEST 85); for a game that hangs, crashes or whose own sounds go wrong with the main module",
+      "recipe": "the main recipe with TOY_CDDA_SURVEY=1 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0"
+    }
+  ],
+  "retained": "every other file on the card: K-UI (KUI/boot.kui and KUI/runtime.kui, aaaba0ea3640 or 53a33ec708ab), every other reader module and helper under KUI/apps, the Windows CE modules, banks and their selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI itself, updater packages, activation records, banks, other reader modules, game data and user data",
+  "needs_gui": {
+    "change": "4d4dcff77494 (the 160-place Background map and the routes of the owner's Test 83 GUI line)",
+    "check": "python3 tools/check_gui_lines.py --installed-has 4d4dcff77494: the installed K-UI aaaba0ea3640 contains it; so does 53a33ec708ab, the K-UI the owner's log of 27 November 2026 names",
+    "owner_checks": "the first line of Settings, Diagnostics before the first launch"
+  },
+  "report_file": {
+    "id": "aceb41265c5baf27614da72358e831c5",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

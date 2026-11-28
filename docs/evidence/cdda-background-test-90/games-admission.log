@@ -1,0 +1,69 @@
+The launcher's module checks on the packaged bytes of the two modules: Card Tools' admission as the tree has it
+(tests/test_toy_reader_package.c, built by make toy-wire-package-test at 43d9c8be: the envelope, the payload's CRC32, the
+layout, the dual descriptor and its lease, the New reader's match, the toggle, the mode record, the cache and report
+seeds), and the header-only capability readers of include/kui (the map's capacity, the heap-tail capability, the
+SDK-proof record). Beside them, the same on Test 89's delivered modules, which the owner's K-UI started on the console.
+== Test 90 main e33fec99016968579d84471d4009674ab538a5b63806d206492b9d7a7ead4760
+envelope: OK build=43d9c8be4c02 payload=348812 memory=348812 crc=d4eb83af
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x402c4 lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x3befc
+emulation Off: ok, mode slot at 0x232a0 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x38e80
+toy report seed: blank slot at 0x232c0
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+kui_native_map_capacity: 160
+kui_native_heap_tail_supported: 1
+sdk proof capability record at 0x1f0: 1
+== Test 90 no sound 05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c
+envelope: OK build=43d9c8be4c02 payload=342956 memory=342956 crc=a7190f80
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x3ebe4 lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x3a81c
+emulation Off: ok, mode slot at 0x232a0 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x377a0
+toy report seed: blank slot at 0x232c0
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+kui_native_map_capacity: 160
+kui_native_heap_tail_supported: 1
+sdk proof capability record at 0x1f0: 1
+== Test 89 main (delivered) 8c6991612741e423bf58280cc0ccec0efff22b85d39477378df7a434c01d696e
+envelope: OK build=d4d5871818df payload=325028 memory=325028 crc=2c7e0d17
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x3a5dc lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x3a5bc
+emulation Off: ok, mode slot at 0x22c20 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x38760
+toy report seed: blank slot at 0x22c40
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+kui_native_map_capacity: 160
+kui_native_heap_tail_supported: 1
+sdk proof capability record at 0x1f0: 1
+== Test 89 no sound (delivered) c58a87fab9caa153b22677f3aabcba2f916e79f583bdead42b64fc7aad50f9d0
+envelope: OK build=d4d5871818df payload=319332 memory=319332 crc=870a02d7
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x38f9c lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x38f7c
+emulation Off: ok, mode slot at 0x22c20 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x37120
+toy report seed: blank slot at 0x22c40
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+kui_native_map_capacity: 160
+kui_native_heap_tail_supported: 1
+sdk proof capability record at 0x1f0: 1

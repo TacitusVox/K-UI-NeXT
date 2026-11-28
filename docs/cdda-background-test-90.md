@@ -1,6 +1,8 @@
 # Test 90: CD music in the Background reader, part 7: the chip's timers measured
 
-Status: in preparation; not packaged, not delivered, not console-run. Build `f13c0f253116`. A test module in the place of the installed New reader,
+Status: packaged 28 November 2026 12:00 CST and delivered to the owner the
+same day; not run on a console. Build `43d9c8be4c02` (Test 90 with Main's
+automatic VGA fix merged). A test module in the place of the installed New reader,
 like Tests 79 to 89, not an accepted component.
 
 At the owner's word of 28 November 2026, after Test 89's console round:
@@ -118,7 +120,9 @@ without a break, the report saved while music plays. The study needs some
 20 to 30 s of a ring that runs. Background loading On - New (X), CD music
 Off, Virtual VMU Off, a new blank STREAM.TXT, K-UI `aaaba0ea3640` or
 `53a33ec708ab`. Mr. Driller (MANATEE 2), KOF Dream Match 1999 (MANATEE 1),
-ChuChu Rocket, Tetsuman Menkyokaiden.
+ChuChu Rocket, Tetsuman Menkyokaiden; on a VGA cable, a game that shows no
+picture is skipped, Sega GT standing in for MANATEE 2 and POD SpeedZone for
+MANATEE 1.
 
 Questions:
 
@@ -138,14 +142,82 @@ Questions:
 
 ## Known limits
 
-To be written with the package.
+1. Not run on a console. Host and linked checks, the model of the chip
+   and its bus, and the original drivers' start-up on an ARM7 model.
+2. The study measures each timer against TMU0, a millisecond or so of
+   pairs at a time: a timer's rate is said to a hundredth at 44.1 kHz and
+   to some 5% at its slowest prescale. A timer that something writes as it
+   runs gives a sum that matches no rate; what writes it is not said.
+3. The drivers' timer writes are a reading of their start-up and timer
+   interrupt on a model: a game's commands, and a game's own code, may
+   write timers the model does not see.
+4. The way with samples in a place of the table's reads no timer (no
+   room).
+5. The VGA fix is Main's, merged unchanged: its catalog, its selection and
+   its console results are Main's record (`automatic-vga.md`), not this
+   test's. Main's own asm audit fails at `31279870` on two lines of
+   K-UI's games menu (`src/apps/games_retail.c`), which this module does
+   not build; it fails the same here.
+6. Everything in Test 89's Known limits stands.
 
 ## Verification
 
-In progress at `f13c0f25`: the full host and linked checks on a clean
-checkout, the mutation run of the delivered build, and one independent
-review. Nothing is claimed here until they are in.
+At commit `43d9c8be` (Test 90 with Main merged) on a clean checkout,
+`BUILD_ID=43d9c8be4c02` (`docs/evidence/cdda-background-test-90/summary.txt`
+and the logs beside it), with the compiler of Tests 88 and 89.
+
+| Check | What ran | Result |
+|---|---|---|
+| The drivers read, and the output on them | `make toy-cdda-manatee-read`, `make toy-cdda-output-driver-check` over the owner's 28 MANATEE-lineage images | 27 read and run, as under Test 89 |
+| Which timers the drivers write | `timer-writes.py` on `tools/manatee_read.py`'s model, start-up and 3,528 timer interrupts | Every build writes timer A alone (D4) and enables its interrupt; none writes B or C (`timer-writes.log`) |
+| The survey on the original drivers | `make toy-cdda-survey-driver-check` | 60 images, as under Test 84 |
+| The sound output | `make toy-cdda-output-host-test`, five ways. New: the three timers (A reloaded as MANATEE's, B at 44.1 kHz, C at prescale 7, or at rest), the study held to them a pair at a time and over a minute, a card slow enough that looks run past PAIR_TICKS | As delivered 1,722,393,405 checks; without VOLUME 1,709,741,701; without SPARE 2,411,788,756; without ADPCM 1,668,867,340; none of the three 1,659,474,416 |
+| Tests notice defects | `tests/test_toy_cdda_output_mutations.py --way 111`: 240 listed, 227 for the delivered build, 12 of them the study's | 227 of 227 caught (`mutation-check.log`) |
+| Independent review | One reviewer (`review.md`) | No defect; three test gaps and two of the tool's wordings, closed in `dec1a529` |
+| As linked, the parts | `make toy-wire-linked-check`, `make toy-cdda-parts-check` | Passed: the output behind its gate 300 bytes deep with 768 below it, 704 clear of the guard words (2.35 x); the auxiliary 1,052 of 1,776 |
+| The drive, the card, the window, the reader, the call sites | `toy-cdda-drive-host-test`, `toy-cdda-card-host-test`, `toy-cdda-window-host-test`, `toy-wire-integration-host-test`, `toy-survey-mixed-pad-host-test`, `toy-cdda-card-quiet-check` | 13,285 checks; 90,240,164; 278; 460,586,482; each completion called the consumer once |
+| The report | `tests/test_toy_wire_report.c` | Says TEST 90. 587 bytes with nothing counted, 775 with the audio's fields set, 1,007 of 1,012 at the widest |
+| The VGA fix | Main's delivery check `tools/check_native_test_vga.py` on the built module, and `make test-game-vga` | The stage carries the VGA handoff, its candidate and the 64-profile catalog, and the package's stage is the linked one; the catalog's tests pass (`vga-and-main.log`) |
+| Only the stage moved | The merged recipe built with Test 90's earlier label, against the module of `f13c0f25` | The worker, its relocations, the auxiliary, both low residents, the observing worker and the VMU profile the same bytes; the stage differs |
+| Outside the sound output, Main's bytes | The installed New reader's recipe, Test 83's, Test 84's, and the modules without the sound of Tests 89 and 90, built at `43d9c8be` and at Main `31279870` | Each the same bytes at both (the recipes before Test 85 no longer give their delivered bytes: Main's stage is in them) |
+| Card Tools admission | `make toy-wire-package-test` on the packaged bytes of both modules, and the header-only capability readers (`games-admission.log`) | Admitted, map capacity 160, heap tail, SDK proof, the handoff staging limit kept, as Test 89's delivered modules |
+| The owner's K-UI, Main | `python3 tools/check_gui_lines.py --installed-has 4d4dcff77494`; `git fetch` of Main and the Windows CE line | `aaaba0ea3640` contains it; Main `31279870` and the CE line `3f757bc2` contained |
+| Reproducible | The delivered recipe built twice from nothing | `e33fec99...4760` both times |
+| The module without the sound | Its linked, parts, package, report, survey and audio tests | `05e0a519...6b5c`, 343,020 bytes, 5,152 bytes of the worker left |
+| Production text, asm audit | `make test-toy-test-switches`; `tests/test_asm_audit.py` | 30 shared sources keep their production text; the audit 9 of 10, its one failure Main's (Known limits) |
+| The reader inputs | `python3 tools/stage_distribution.py --print-reader-inputs` | `6804ae6b...8d6b`, recorded in the merge |
+
+Before the merge, at `f13c0f25` (not delivered): the same checks passed,
+the module `80db4ec3...77a5`, 325,252 bytes, and the recipes before Test
+85 gave their delivered bytes (`games-admission-premerge.log`).
+
+Host and linked checks are not console tests.
 
 ## Package
 
-Not made yet.
+One archive, prepared 2026-11-28 12:00 CST (America/Chicago), from the clean merged worktree's modules:
+
+| Archive | Bytes | SHA-256 |
+|---|---|---|
+| `KUI-CD-Music-Test-90-28NOV2026-1200-CST-43d9c8b.zip` | 414,222 | `99eb685baa1cf6f2ce6b603379c1336c2ada1fb2cea9aa254d4796e8567e9366` |
+
+| In the archive | What | Bytes | Payload CRC32 | SHA-256 |
+|---|---|---|---|---|
+| `KUI/apps/games/retail-native-dual.kui` | the delivered module: Test 89's recipe at this commit | 348,876 | `D4EB83AF` | `e33fec99016968579d84471d4009674ab538a5b63806d206492b9d7a7ead4760` |
+| `KUI/SURVEY/STREAM.TXT` | a new blank report file, 100 slots, ID `ACEB41265C5BAF27614DA72358E831C5` | 154,112 | | `6bdf61b844114a92bb3f9566982b4af9ce842b3679be8a0aaebf52612de8f1fe` |
+| `IF-NEEDED/no-sound/KUI/apps/games/retail-native-dual.kui` | the same without the output and with Test 84's survey | 343,020 | `A7190F80` | `05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c` |
+
+The archive also holds `README.txt`, `INVENTORY.json` and
+`SHA256SUMS.txt`; they are in the evidence folder as `package-README.txt`,
+`package-INVENTORY.json` and `package-SHA256SUMS.txt`, beside the two
+modules. No K-UI, updater package, activation record, bank, game data or
+save data is in the archive. The README has the owner check the
+Diagnostics page's first line (`aaaba0ea3640` or `53a33ec708ab`), keep a
+newer VGA reader as the owner's own file, and skip a game that shows no
+picture on VGA. Checked from a fresh extraction: every file against
+`SHA256SUMS.txt`, both modules the clean worktree's bytes, the report
+file read back empty with its ID.
+
+Rebuild: Test 89's recipe (`cdda-background-test-89.md`, Package) with
+`BUILD_ID=43d9c8be4c02 BUILD=build/t90-main build/t90-main/retail-toy-test-90.kui`,
+then `python3 tools/toy_survey.py blank STREAM.TXT --slots 100 --id ACEB41265C5BAF27614DA72358E831C5`.

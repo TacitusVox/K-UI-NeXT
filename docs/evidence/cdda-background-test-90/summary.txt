@@ -1,0 +1,79 @@
+commit 43d9c8be Merge Main (automatic VGA) into the regular games' line for Test 90; build 43d9c8be4c02; worktree changes: 0
+ok   build-main
+build/t90-main: 348876 bytes; worker free 64
+ok   main-toy-wire-linked-check
+ok   main-toy-cdda-parts-check
+ok   main-toy-wire-package-test
+ok   main-toy-wire-save-host-test
+ok   main-toy-wire-host-tests
+ok   main-toy-wire-integration-host-test
+ok   main-toy-cdda-drive-host-test
+ok   main-toy-survey-mixed-pad-host-test
+ok   main-toy-cdda-card-host-test
+ok   main-toy-cdda-card-quiet-check
+ok   main-toy-cdda-output-host-test
+ok   main-toy-cdda-window-host-test
+ok   main-toy-cdda-output-driver-check
+ok   main-toy-cdda-manatee-read
+ok   main-toy-cdda-survey-driver-check
+ok   switches
+FAIL asm-audit (exit 1)
+ok   build-main-again
+ok   build-read
+build/t90-read: 343020 bytes; worker free 5152
+ok   read-toy-wire-linked-check
+ok   read-toy-cdda-parts-check
+ok   read-toy-wire-package-test
+ok   read-toy-wire-host-tests
+ok   read-toy-survey-mixed-pad-host-test
+ok   read-toy-cdda-survey-host-test
+ok   read-toy-cdda-card-host-test
+ok   build-samples
+build/t90-pcm: 348780 bytes; worker free 160
+ok   samples-toy-wire-linked-check
+ok   samples-toy-wire-host-tests
+ok   old-test88-no-sound
+ok   old-test89-no-sound
+ok   old-test84
+ok   old-test83
+ok   old-installed
+test83 here:          06fbddccbb6c614a9f0677b8bfd58f6c64026cdd8f2d990079ae2bf74f3878dc (delivered: 30cac0f816f309997c43515f9a08d2dd55c4e7d7864193b8baeb6499d3ca507a)
+installed here:       9dc59fc41a54aceab415fbc5cda0431995669b37e5c236b6fa97ef45a9797fd0 (recorded: e69a6fefb77584c2757ee2f725e8e63c0e9e40024ce2ee43b9867ec74d2a93ac)
+main:        e33fec99016968579d84471d4009674ab538a5b63806d206492b9d7a7ead4760
+main again:  e33fec99016968579d84471d4009674ab538a5b63806d206492b9d7a7ead4760
+read:        05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c
+read native-ra-aux.bin = main native-ra-aux.bin
+read resident-sci.bin = main resident-sci.bin
+read resident-legacy.bin = main resident-legacy.bin
+test88-no-sound here: 013e9c29b05298bd9b2aaab67773912caa4171de0e42b2c934ceb214f10f9542 (delivered: 30650218d3ab6ea84ef1fa4d4c1aed96e8f61aaf0cd9736e4496d29e26a337c9)
+test89-no-sound here: 20eaba3be809eeb3cf4249b2ac157f3cd9d85fc7de5be4f6d6d01ad855d3d6a6 (delivered: c58a87fab9caa153b22677f3aabcba2f916e79f583bdead42b64fc7aad50f9d0)
+test84 here:          a629ed219bc745c097dfe96f7e1fc9c9d6aa72b28a02749cb616923328fb89ed (delivered: 68f9f3de57f87439fa2fffe3fdc12812c39c9b866dc231707e1f32a54fdff22d)
+ok   main-vga-check
+ok   game-vga
+ok   build-main-premerge-label
+premerge native-worker.bin same
+premerge native-worker.reloc same
+premerge native-ra-aux.bin same
+premerge native-ra-aux.reloc same
+premerge resident-sci.bin same
+premerge resident-legacy.bin same
+premerge worker.bin same
+premerge vmu-sd-profile.bin same
+premerge stage.bin DIFFERS
+ok   merged-installed
+ok   main-merged-installed
+as Main: merged-installed 9dc59fc41a54aceab415fbc5cda0431995669b37e5c236b6fa97ef45a9797fd0
+ok   merged-test83
+ok   main-merged-test83
+as Main: merged-test83 06fbddccbb6c614a9f0677b8bfd58f6c64026cdd8f2d990079ae2bf74f3878dc
+ok   merged-test84
+ok   main-merged-test84
+as Main: merged-test84 a629ed219bc745c097dfe96f7e1fc9c9d6aa72b28a02749cb616923328fb89ed
+ok   merged-test89-no-sound
+ok   main-merged-test89-no-sound
+as Main: merged-test89-no-sound 20eaba3be809eeb3cf4249b2ac157f3cd9d85fc7de5be4f6d6d01ad855d3d6a6
+ok   merged-test90-no-sound
+ok   main-merged-test90-no-sound
+as Main: merged-test90-no-sound 05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c
+installed recipe against Main's record: 9dc59fc41a54aceab415fbc5cda0431995669b37e5c236b6fa97ef45a9797fd0 (resources/distribution: 8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85)
+done
