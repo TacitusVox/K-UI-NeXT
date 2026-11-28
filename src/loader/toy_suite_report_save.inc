@@ -165,21 +165,20 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * a bit to a command number: LO for 0 to 31, HI for 32 to 63. (C of
      * the row X counts the windows given up for one.) */
 #if defined(KUI_TOY_CDDA_OUTPUT) && KUI_TOY_CDDA_OUTPUT
-    /* Test 89, in XC's place (it has served): why the audio's own stream
-     * ended at a block, as the stream counts it (kui_wire_counters, the
-     * shared block's). BL: parse stops for a block whose CRC16 fails and for
-     * a lost start token, AH: for a block two readings fit, and blocks that
-     * came with lost bytes the CRC16 does not mend; CU: overruns inside a
-     * run, and runs not started again for want of room. 16 bits each, the
-     * second of a pair above the first. TB: the sound chip's timers B and
-     * C as the output read them (include/kui/toy_cdda_output.h, timers). */
+    /* Test 90, in the place of Test 89's CD W (its question is answered:
+     * KOF's stream ends at blocks with bytes lost inside a run): the sound
+     * chip's timers A, B and C as the output read them, read only
+     * (include/kui/toy_cdda_output.h, first and timer). F0: the first look's
+     * early words of A and B <<16; F1: C's early word, and the low bytes of
+     * C's and B's late words <<16 and <<24. RA, RB, RC: each timer's steps
+     * over its pairs of reads, and <<16 their TMU0 ticks over 16; each 16
+     * bits, FFFF for more. */
     {
-        const struct kui_wire_counters *n=&kui_toy_cdda_mail.wire;
-        toy_report_short(at,end,"CD W BL AH CU TB",(uint32_t[]){
-            toy_cdda_cap(n->bad_crc,0xffffu)|toy_cdda_cap(n->lost_frame,0xffffu)<<16,
-            toy_cdda_cap(n->ambiguous,0xffffu)|toy_cdda_cap(n->holed,0xffffu)<<16,
-            toy_cdda_cap(n->cuts,0xffffu)|toy_cdda_cap(n->fulls,0xffffu)<<16,
-            kui_toy_cdda_output.timers},4u);
+        const struct kui_toy_cdda_output *o=&kui_toy_cdda_output;
+        uint32_t rate[3];
+        for(unsigned i=0;i<3u;i++)
+            rate[i]=toy_cdda_cap(o->timer[i].counts,0xffffu)|toy_cdda_cap(o->timer[i].ticks>>4,0xffffu)<<16;
+        toy_report_short(at,end,"CD T F0 F1 RA RB RC",(uint32_t[]){o->first[0],o->first[1],rate[0],rate[1],rate[2]},5u);
     }
 #else
     toy_report_short(at,end,"XC KEPT LO HI",

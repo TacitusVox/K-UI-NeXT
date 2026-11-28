@@ -79,11 +79,20 @@ struct kui_toy_cdda_output {
      * second written and fills from there: lead_least is mostly a play's
      * start, this one its run. */
     uint32_t lead_run;
-    /* Test 89, read only, for the report: the sound chip's timers B and C
-     * as this side of the bus reads them. Their counts as first read in
-     * bytes 3 and 1, and in bytes 2 and 0 the bits of each seen to differ
-     * from that at a later look (timed: one look has been made). */
-    uint32_t timed, timers;
+    /* Test 90, read only, for the report: the sound chip's timers A, B and
+     * C (their words at 0xa0702890, +4 and +8: the prescale in bits 8 to
+     * 10, the count in 0 to 7) as this side of the bus reads them. A look
+     * at a ring that runs reads the three behind the clock's own reads
+     * (early) and again behind its fill (late), each with TMU0 at once.
+     * first: the first look that made both, A's and B's early words (B
+     * <<16), C's early word and the low bytes of C's and B's late words
+     * <<16 and <<24 (timed: 1 that look's early words are kept, 2 its late
+     * bytes too). For each timer its last early word and TMU0 then (was,
+     * at), and over every early and late pair no more than PAIR_TICKS
+     * apart the count's steps (the late count less the early, modulo 256)
+     * and their ticks, summed until the ticks reach TIMER_TICKS. */
+    uint32_t timed, first[2];
+    struct kui_toy_cdda_timer { uint32_t was, at, counts, ticks; } timer[3];
     /* For the report: the last level written that was one; and the two
      * clocks: the driver's count of 4 ms of the chip's time and TMU0 when
      * first looked at in a play that ran, and how far each has gone since. */

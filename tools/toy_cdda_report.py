@@ -117,6 +117,33 @@ def read(rows, v):
                   '%02X, bits seen to change %02X (%s)' % (first[0], vary[0], first[1], vary[1],
                   'neither was seen to change, over the looks of the ring\'s heartbeats' if not (vary[0] | vary[1])
                   else 'a count reads back'))
+    if 'CD T F0 F1 RA RB RC' in v:            # Test 90
+        t = v['CD T F0 F1 RA RB RC']
+        if not keys:
+            print('   the sound chip\'s timers A, B and C: not read (no ring was keyed on)')
+        else:
+            words = (t[0] & 0xffff, t[0] >> 16, t[1] & 0xffff)
+            print('   the sound chip\'s timers, read only, as the first look read them: A %04X, B %04X, C %04X '
+                  '(prescale %d, %d, %d; count %02X, %02X, %02X); behind its fill, C %02X and B %02X' %
+                  (words + tuple(w >> 8 & 7 for w in words) + tuple(w & 255 for w in words) + (t[1] >> 16 & 255, t[1] >> 24)))
+            for name, r in zip('ABC', t[2:5]):
+                steps, ticks = r & 0xffff, (r >> 16) * 16
+                if not ticks:
+                    print('   timer %s: no pair of reads' % name)
+                elif steps == 0xffff:
+                    print('   timer %s: 65535 steps or more in %s of pairs: more than 44.1 kHz could make; it is reloaded or '
+                          'written as it runs' % (name, ms(ticks)))
+                elif not steps:
+                    print('   timer %s: no step in %s of pairs: it does not count' % (name, ms(ticks)))
+                else:
+                    # (TMU0 runs 2,500 parts in a million slow against the
+                    # chip: Tests 87 to 89.)
+                    hz = steps * TICK / ticks
+                    chip = hz * 0.9975
+                    n = max(0, min(7, round(__import__('math').log2(44100.0 / chip))))
+                    print('   timer %s: %d steps in %s of pairs, %.1f a second by TMU0, %.1f by the chip\'s clock; '
+                          '44,100 / %d is %.1f (%+.1f%%)' % (name, steps, ms(ticks), hz, chip, 1 << n, 44100.0 / (1 << n),
+                                                               (chip * (1 << n) / 44100.0 - 1.0) * 100.0))
     if m is not None:
         if m[3]:
             # (A count is 176.4 frames; in MANATEE 1.01 before build 0x32, 176.)
