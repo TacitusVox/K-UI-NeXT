@@ -123,18 +123,26 @@ def read(rows, v):
             print('   the sound chip\'s timers A, B and C: not read (no ring was keyed on)')
         else:
             words = (t[0] & 0xffff, t[0] >> 16, t[1] & 0xffff)
+            # (Pairs are summed only where a look read all six words: with no
+            # tick summed for any timer, the first look's late bytes may be
+            # no reading at all.)
+            late = ('behind its fill, C %02X and B %02X' % (t[1] >> 16 & 255, t[1] >> 24) if any(r >> 16 for r in t[2:5])
+                    else 'no tick of a pair summed: the late bytes %02X and %02X may be no reading' % (t[1] >> 16 & 255, t[1] >> 24))
             print('   the sound chip\'s timers, read only, as the first look read them: A %04X, B %04X, C %04X '
-                  '(prescale %d, %d, %d; count %02X, %02X, %02X); behind its fill, C %02X and B %02X' %
-                  (words + tuple(w >> 8 & 7 for w in words) + tuple(w & 255 for w in words) + (t[1] >> 16 & 255, t[1] >> 24)))
+                  '(prescale %d, %d, %d; count %02X, %02X, %02X); %s' %
+                  (words + tuple(w >> 8 & 7 for w in words) + tuple(w & 255 for w in words) + (late,)))
             for name, r in zip('ABC', t[2:5]):
                 steps, ticks = r & 0xffff, (r >> 16) * 16
                 if not ticks:
-                    print('   timer %s: no pair of reads' % name)
+                    print('   timer %s: no pair of reads summed (or under 16 ticks of them)' % name)
                 elif steps == 0xffff:
                     print('   timer %s: 65535 steps or more in %s of pairs: more than 44.1 kHz could make; it is reloaded or '
                           'written as it runs' % (name, ms(ticks)))
+                elif not steps and ticks < 156250:
+                    print('   timer %s: no step in %s of pairs: too little to say (at 344.5 a second, the slowest, it '
+                          'steps once in 2.9 ms)' % (name, ms(ticks)))
                 elif not steps:
-                    print('   timer %s: no step in %s of pairs: it does not count' % (name, ms(ticks)))
+                    print('   timer %s: no step in %s of pairs: it does not count, at any prescale' % (name, ms(ticks)))
                 else:
                     # (TMU0 runs 2,500 parts in a million slow against the
                     # chip: Tests 87 to 89.)
