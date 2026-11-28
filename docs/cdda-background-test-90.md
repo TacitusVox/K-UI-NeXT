@@ -12,8 +12,9 @@ timers, to say whether one can keep time for AUDIO64, step 4 of
 
 Test 89 (`cdda-background-test-89.md`, build `d4d5871818df`, SHA-256
 `8c699161...696e`), run on the console on 28 November 2026 in eight
-games. The recipe is Test 89's, switch for switch. One behaviour change,
-read only, and a label.
+games. The recipe is Test 89's, switch for switch. One behaviour change
+of this line's, read only, and a label; and, at the owner's word, Main's
+automatic VGA fix merged in (The merge).
 
 ## Why
 
@@ -45,6 +46,8 @@ at what rate, is what a look at the timers' successive values says.
 |---|---|
 | `4344b157` | **The chip's timers A, B and C measured, read only.** A look at a ring that runs reads the three timers' words (0xa0702890, +4, +8: the prescale in bits 8 to 10, the count in bits 0 to 7) behind the clock's own reads, where Test 89 read B and C, and again behind its fill; TMU0 is read at once behind each. A pair of reads no more than 4,000 ticks apart (a count of 44.1 kHz turns over in 4,535) is the count's steps in a known time. Each timer's steps (the late count less the early, modulo 256) and ticks are summed until the ticks reach 983,040 (1.26 s of TMU0). The first look that read all six keeps its early words and two of its late bytes. Nothing is written to the chip, and nothing reads what is read but the report |
 | `f13c0f25` | The sounding build is `retail-toy-test-90.kui`, and its report says TEST 90 |
+| `dec1a529` | Tests and the report tool only, from review (Verification) |
+| `43d9c8be` | **Main merged** (31279870, the automatic VGA fix): the module is built here, `43d9c8be4c02` |
 
 The study is compiled only where the ring is ADPCM (the delivered build
 and Test 86's ways): the way with samples in a place of the table's had
@@ -52,6 +55,30 @@ and Test 86's ways): the way with samples in a place of the table's had
 timer.
 
 The worker has 64 bytes left (Test 89: 256).
+
+### The merge
+
+The owner, 28 November 2026, while Test 90 was being verified: "please
+merge the current main with this new test build. Chat and I added some
+VGA compatibility, since some of the games we tested weren't working on
+VGA (I got a new old TV)". Main had moved from `3f757bc2` to `31279870`:
+the automatic VGA fix (`automatic-vga.md`) in the boot stage of the
+production and native test readers, and a check in this suite's makefile
+that a Toy/CD music build carries the VGA handoff before it is
+delivered (`tools/check_native_test_vga.py`). The merge's one conflict
+was the reader inputs' fingerprint, recomputed.
+
+With a VGA cable connected, the stage applies a fix in RAM to the 64
+boot programs of its catalog, KOF Dream Match 1999 (US, `T3101N`) among
+them; it reads the cable's pins itself, so no K-UI change is needed for
+it. Built with Test 90's label, the merged module differs from the
+module of `f13c0f25` in its stage alone: the worker, the auxiliary, both
+low residents and the VMU profile are the same bytes (Verification). The
+module grows by 23,624 bytes, the stage's catalog.
+
+This is a second change beside the study, in the stage, not in the music
+or the study: a console result is read against Test 89 for the study,
+and for the VGA fix against Main's own record of it.
 
 ## What the study can and cannot say
 
