@@ -3488,6 +3488,8 @@ static void games_launch_options(struct paint *p,const struct kui_shell *s) {
             (s->vmu_emulation_known && s->vmu_emulation_enabled?
             "The CD music reader needs Virtual VMU Off (VMU tools).":
             "Runtime checks pick the player; New (X) has the CD music reader."):
+            s->games_launch_reader==KUI_GAME_READER_STANDARD?
+            "Set Background loading New (X) first to use the CD music reader.":
             "Runtime checks apply. Turning On sets background loading Off."):
             "No playable audio tracks are represented by this image.";
     words(p,40,374,608,MUTED,hint,false);

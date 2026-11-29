@@ -4267,6 +4267,7 @@ static void games_cdda_reader_options(void) {
     static const char new_hint[]="Runtime checks pick the player; New (X) has the CD music reader.";
     static const char vmu_hint[]="The CD music reader needs Virtual VMU Off (VMU tools).";
     static const char old_hint[]="Runtime checks apply. Turning On sets background loading Off.";
+    static const char std_hint[]="Set Background loading New (X) first to use the CD music reader.";
     /* A saved choice loads as saved where New (X) has a player, and as
      * Standard with CD music for Standard and Legacy (Y), as before. */
     for(unsigned reader=KUI_GAME_READER_STANDARD;reader<=KUI_GAME_READER_EAGER;reader++) {
@@ -4294,11 +4295,13 @@ static void games_cdda_reader_options(void) {
         assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_GAME_LAUNCH && s.games_launch_cdda);
         assert(s.games_launch_reader==(x?KUI_GAME_READER_BACKGROUND:KUI_GAME_READER_STANDARD));
         assert(!s.games_retail_reader); /* Saving a toggle never starts a game. */
+        /* Standard (also after Legacy (Y), which CD music On sets to Standard)
+         * points to New (X); New (X) names the reader or its VMU limit. */
         s.vmu_emulation_known=true;s.vmu_emulation_enabled=false;render(&view);
-        assert(strstr(drawn,x?new_hint:old_hint) && !strstr(drawn,x?old_hint:new_hint));
+        assert(strstr(drawn,x?new_hint:std_hint) && !strstr(drawn,x?std_hint:new_hint) && !strstr(drawn,old_hint));
         s.vmu_emulation_enabled=true;render(&view);
-        assert(strstr(drawn,x?vmu_hint:old_hint) && !strstr(drawn,x?new_hint:vmu_hint));
-        s.vmu_emulation_known=false;render(&view);assert(strstr(drawn,x?new_hint:old_hint));
+        assert(strstr(drawn,x?vmu_hint:std_hint) && !strstr(drawn,x?new_hint:vmu_hint));
+        s.vmu_emulation_known=false;render(&view);assert(strstr(drawn,x?new_hint:std_hint));
         assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL &&
             s.games_retail_reader==(x?reader_cdda:standard_cdda));
         s.page=KUI_SHELL_GAMES_LAUNCH_OPTIONS;s.games_launch_selected=KUI_SHELL_GAME_OPTION_CDDA;
@@ -4319,6 +4322,32 @@ static void games_cdda_reader_options(void) {
         assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL && s.games_retail_reader==reader_cdda);
         assert(s.page!=KUI_SHELL_GAMES_VMU_CARD);
     }
+    /* Legacy (Y) with CD music Off keeps its warning that CD music On sets
+     * Background loading Off. */
+    install_launch_detail(&detail);s.games_launch_reader=KUI_GAME_READER_EAGER;
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_LAUNCH_OPTIONS);
+    s.games_launch_selected=KUI_SHELL_GAME_OPTION_CDDA;render(&view);
+    assert(strstr(drawn,old_hint) && !strstr(drawn,std_hint) && !strstr(drawn,new_hint));
+    /* New (X) with CD music on the options page and in Advanced; the
+     * temporary baseline gives it back as it was. */
+    install_launch_detail(&detail);
+    {
+        const struct kui_game_launch_settings value={.reader=KUI_GAME_READER_BACKGROUND,.cdda=true,
+            .encoding=KUI_GAME_ENCODING_AUTO};
+        kui_shell_set_game_launch_settings(&s,detail.path,&value,true);
+    }
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_LAUNCH_OPTIONS);
+    render(&view);assert(strstr(drawn,"On - New (X)") && strstr(drawn,"CD music"));
+    open_extra_options();render(&view);
+    assert(strstr(drawn,"Background speed") && strstr(drawn,"Unavailable") && !strstr(drawn,"Background reader"));
+    s.game_tools_selected=KUI_SHELL_GAME_TOOL_SPEED;press(KUI_SHELL_A,false);
+    assert(s.games_launch_reader==KUI_GAME_READER_BACKGROUND && s.games_launch_cdda);
+    s.game_tools_selected=KUI_SHELL_GAME_TOOL_BASELINE;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_baseline && !s.games_launch_cdda);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_baseline);
+    assert(s.games_launch_reader==KUI_GAME_READER_BACKGROUND && s.games_launch_cdda);
+    s.game_tools_selected=KUI_SHELL_GAME_TOOL_CHECK;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_CHECK_EXECUTABLE && s.games_retail_reader==reader_cdda);
     /* Changing Background loading still turns CD music Off. */
     install_launch_detail(&detail);s.games_launch_reader=KUI_GAME_READER_BACKGROUND;s.games_launch_cdda=true;
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_LAUNCH_OPTIONS);
