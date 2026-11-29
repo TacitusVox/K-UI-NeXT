@@ -581,11 +581,17 @@ The steps, in the order proposed:
      reader, which the production auxiliary refuses;
    - the installed read-ahead never seeks in optional work.
 
-   Proposed instead, as an amendment for the owner to decide: a CD music
-   reader, the stream reader as a module of its own, chosen by CD music
-   On, with `f8807cb16561` unchanged for CD music Off. It comes in two
-   parts: Virtual VMU Off first, about 5 rounds; then Virtual VMU On,
-   about 4 to 6.
+   Decided by the owner on 29 November as an amendment to this step: a
+   CD music reader, the stream reader as a module of its own, chosen by
+   CD music On, with `f8807cb16561` unchanged for CD music Off. It comes
+   in two parts:
+   - Virtual VMU Off first, about 5 rounds, beginning with the K-UI
+     route (Test 91);
+   - then step 4 (AUDIO64);
+   - then Virtual VMU On, about 4 to 6 rounds.
+
+   The menu change is authorized, and the reader is manual-copy only and
+   raw tracks only (`cdda-normal-use-plan.md`, The owner's decisions).
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its

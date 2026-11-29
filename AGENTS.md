@@ -14,6 +14,13 @@ This integration is strictly limited to the Games loading paths: readers,
 game bootstrap, virtual VMU, read-ahead, game compatibility and their build,
 delivery and verification. The owner explicitly excluded startup/splash,
 menus, branding and updater work. Keep those implementations unchanged.
+One exception, authorized by the owner on 29 November 2026
+(`docs/cdda-normal-use-plan.md`, Decisions): the Games options may let CD
+music On go with Background loading New, select the separate CD music
+reader there, and show the reason where it cannot. Diagnostics may carry a
+line for it. The CD music reader stays manual-copy only, with no updater
+catalog entry, until the owner says otherwise. Every other menu, startup,
+branding and updater change stays excluded.
 Apply performance mechanisms to every applicable launch family by default;
 never require another title-specific performance opt-in. Identify the actual
 final reader, not only the GUI build, before interpreting a console result.

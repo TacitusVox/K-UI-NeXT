@@ -1,7 +1,13 @@
 # CD music in normal use: what the study of 29 November 2026 found, and the plan
 
 Status: host study and plan, 29 November 2026. Nothing here is built.
-The owner's decisions at the end come before any build of the plan.
+The owner answered the decisions the same day (The owner's decisions):
+- a separate CD music reader, Virtual VMU Off first;
+- the menu change;
+- manual-copy only;
+- raw tracks only;
+- AUDIO64 before Virtual VMU On.
+
 Documentation only: no source, recipe or delivered file changed.
 
 The study was a multi-agent workflow run, `wf_e261697d-029`. It had four
@@ -486,6 +492,42 @@ from the corpus.
   because their pool overlaps the program.
 
 ## The owner's decisions
+
+**Answered by the owner on 29 November 2026:**
+1. "Yeah separate music reader, virtual VMU off." That is C in two
+   parts, part 1 first.
+2. "Yes" to the menu change. Recorded in `AGENTS.md` as the one
+   exception to its menu exclusion.
+3. The byte repair: "I don't really know enough to say yes or no here.
+   Whatever you think is best." Decided as proposed: accepted for this
+   reader. An audio block with exactly one lost byte is rebuilt from its
+   CRC16, and anything worse is read again. A wrong value would take an
+   inconsistent block, which the remaining eight bits of the CRC refuse
+   255 times in 256. No report of Tests 85 to 90 has a CRC failure. Game
+   data through the window is rebuilt only where the sector's parity and
+   EDC also agree.
+4. "Yeah, manual copy only until we get it dialed in."
+5. "Only doing raw tracks for now. I really want to perfect the raw
+   tracks before we try tricks to get the rest of the performance (in
+   which case I'd probably do CSO)." So the cooked-image cost does not
+   arise now.
+6. "AUDIO64. I really want to put a pin in CDDA first." The order is
+   part 1, then AUDIO64, then part 2.
+7. Not asked: `f8807cb16561` stays unchanged, as proposed.
+
+**One change of order within part 1, made the same day [mine].** With
+the menu change authorized, the K-UI route comes first and the three
+owed rules follow it as reader-only rounds. The owner then keeps their
+own `retail-native-dual.kui` on the card for good, with no file swapped
+in and out each round, and the K-UI's risk shows first. So part 1
+becomes:
+- 91: the K-UI route, with the CD music reader at Test 89's behaviour
+  (the study out, `CD W` back, report kept);
+- 92 to 94: the standing-stream, EDC-failure and timer-register rules,
+  each a module-only round against 91's K-UI;
+- 95: the module for normal use.
+
+The table below is the question as it was put.
 
 | | Decision | Proposed |
 |---|---|---|
