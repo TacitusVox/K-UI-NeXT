@@ -638,6 +638,14 @@ struct extent_crc_proof {
     uint32_t lba,bytes,crc32;
     bool complete;
 };
+/* The disc and card every native CD music launch needs. A Standard (0x800)
+ * and a New (X) (0x801) CD music request are refused alike where it fails. */
+static const char cdda_profile_refusal[]="unsupported CDDA profile; supported SCI/native GDI required";
+static bool cdda_profile_supported(const struct kui_game_metadata *metadata,
+    const struct kui_game_image *image,const struct kui_retail_manifest *map) {
+    return !metadata->windows_ce && metadata->native_gd && image->format==KUI_GAME_IMAGE_GDI &&
+        !image->cd_image && !image->scrambled && map->storage_transport==KUI_STORAGE_SCI;
+}
 static bool extent_crc_proof_take(struct extent_crc_proof *proof,
     const struct kui_game_image *image,uint32_t lba,uint32_t bytes,uint32_t *crc) {
     bool valid=proof->complete && proof->image==image && proof->lba==lba &&
@@ -1245,11 +1253,14 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
     if(image->cd_image)map->flags|=KUI_RETAIL_IMAGE_CD;
     log("Retail image: %s, session LBA %u",kui_game_image_format_name(image->format),map->session_lba);
     if(cdda && reader==KUI_RETAIL_READER_ASYNC) {
-        /* CD music with Background New (X). Only these sizes can bind an
-         * exact adapter (native_cdda_compat.h): such an executable keeps its
-         * adapter, with the Standard reader, on the image that launches, and
-         * its CRC is read once. Every other one takes the CD music reader,
-         * which reads SCI microSD and has no virtual VMU. */
+        /* CD music with Background New (X). A disc or card no CD music
+         * launch can use is refused as a 0x800 launch is, before the program
+         * or a module is read. Only these sizes can bind an exact adapter
+         * (native_cdda_compat.h): such an executable keeps its adapter, with
+         * the Standard reader, on the image that launches, and its CRC is
+         * read once. Every other one takes the CD music reader, which has no
+         * virtual VMU. */
+        if(!cdda_profile_supported(&metadata,image,map)) {problem=cdda_profile_refusal;goto done;}
         enum kui_native_cdda_binding binding=KUI_NATIVE_CDDA_NONE;
         if(metadata.boot_bytes==748444u || metadata.boot_bytes==750804u) {
             uint32_t crc=0u,failed=metadata.boot_lba;
@@ -1265,9 +1276,6 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         if(binding!=KUI_NATIVE_CDDA_NONE) {
             log("CD music: this executable keeps its %s adapter",binding==KUI_NATIVE_CDDA_MDK2?"MDK2":"Toy Commander");
             reader=KUI_RETAIL_READER_STANDARD;cdda_adapter_kept=true;
-        } else if(map->storage_transport!=KUI_STORAGE_SCI) {
-            problem="The CD music reader needs SCI microSD storage; this is not SCI."
-                " Set CD music Off and Background loading Off";goto done;
         } else if(emulation_enabled) {
             problem="This CD music reader has no virtual VMU, and Virtual VMU is On."
                 " Set CD music Off, or Virtual VMU Off; saves then need a real VMU";goto done;
@@ -1412,11 +1420,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         image->format!=KUI_GAME_IMAGE_GDI || image->compressed || image->scrambled || image->cd_image)) {
         problem="native X/Y virtual-A2 testing requires a native GDI with original boot encoding";goto done;
     }
-    if(cdda && (metadata.windows_ce || !metadata.native_gd ||
-        image->format!=KUI_GAME_IMAGE_GDI || image->cd_image || image->scrambled ||
-        map->storage_transport!=KUI_STORAGE_SCI)) {
-        problem="unsupported CDDA profile; supported SCI/native GDI required";goto done;
-    }
+    if(cdda && !cdda_profile_supported(&metadata,image,map)) {problem=cdda_profile_refusal;goto done;}
     if(ce_excerpt) {
         if(map->storage_transport!=KUI_STORAGE_SCI || !metadata.windows_ce ||
            image->format!=KUI_GAME_IMAGE_GDI || image->cd_image || image->scrambled ||

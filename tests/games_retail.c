@@ -82,6 +82,20 @@ static bool native_standalone_case(void) {return native_dual_case() && strstr(te
 static bool native_standalone_selected(void) {
     return !strcmp(test.fault,"native-dual-standalone-report") || !strcmp(test.fault,"native-dual-standalone-remap-report");
 }
+/* Test 91's CD music reader (tests/test_games_native_cdda_route.c) seeds its
+ * own card. Its cases name SCI storage (SCIF with -scif) and the SDK SCI
+ * family (with -family); a prepared launch may write only its report and its
+ * repeat record. Every read of the track holding the executable (track03.bin
+ * unless the harness names another) is counted per raw sector, and every
+ * file opened is named. No other case reaches these lines. */
+static bool cdda_reader_case(void) {return !strncmp(test.fault,"cdda-reader",11);}
+static bool cdda_reader_written(const char *path) {
+    return !strcmp(path,"0:/KUI") || !strcmp(path,"0:/KUI/GMCACHE") || !strncmp(path,"0:/KUI/GMCACHE/",15);
+}
+#define CDDA_READER_SECTORS 262144u
+static unsigned cdda_reader_reads[CDDA_READER_SECTORS];
+static char cdda_reader_counted[96]="/track03.bin";
+static DWORD cdda_reader_data_cluster;
 /* The generic Windows CE module (ce-probe.kui is Armada's legacy module). */
 static const char *const ce_package = "0:/KUI/apps/games/ce-boot.kui";
 static const char *const names[] = {"track01.bin", "music track02.raw", "track03.bin", "music track04.raw"};
@@ -182,7 +196,7 @@ static int read_image(void *ctx, uint32_t block, size_t count, uint8_t *data) {
         fread(data, 512, count, test.image) != count ? -1 : 0;
 }
 static int write_image(void *ctx, uint32_t block, size_t count, const uint8_t *data) {
-    (void)ctx; ++test.writes; assert(!test.active || launch_case() || zso_case() || native_dual_report() || native_standard_case());
+    (void)ctx; ++test.writes; assert(!test.active || launch_case() || zso_case() || native_dual_report() || native_standard_case() || cdda_reader_case());
     return fseeko(test.image, (off_t)block * 512, SEEK_SET) ||
         fwrite(data, 512, count, test.image) != count ? -1 : 0;
 }
@@ -191,6 +205,7 @@ static int sync_image(void *ctx) {
 }
 static const struct kui_media_ops media = {NULL, blocks, read_image, write_image, sync_image};
 unsigned kui_storage_active(void) {
+    if(cdda_reader_case()) return strstr(test.fault,"-scif")?KUI_STORAGE_SCIF:KUI_STORAGE_SCI;
     /* The CE boot test needs SCI; ce-probe-scif checks the refusal. */
     return !strcmp(test.fault,"launch-vga-peer") || !strcmp(test.fault,"launch-vga-ce-valid") || (native_standard_case() && strcmp(test.fault,"native-standard-scif-report")) ||
         (native_dual_case() && strcmp(test.fault,"native-dual-scif")) || !strcmp(test.fault, "vmu-present-corrupt") || !strcmp(test.fault, "async-on-sci") || !strcmp(test.fault, "async-cooked-2048") ||
@@ -221,7 +236,8 @@ FRESULT __real_f_open(FIL *, const TCHAR *, BYTE);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
     bool writes=(flags & (FA_WRITE | FA_CREATE_NEW | FA_CREATE_ALWAYS | FA_OPEN_ALWAYS | FA_OPEN_APPEND))!=0;
     if(test.active && writes) {
-        assert((launch_case() || zso_case() || native_dual_report() || native_standard_case()) && report_path(path));
+        assert((launch_case() || zso_case() || native_dual_report() || native_standard_case() || cdda_reader_case()) &&
+            (report_path(path) || (cdda_reader_case() && cdda_reader_written(path))));
         if(fault("launch-report-readonly")) {test.injected=true;return FR_WRITE_PROTECTED;}
     }
     if(test.active && strstr(path,"/.kui-vga/")) {
@@ -238,6 +254,11 @@ FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
         if(!strcmp(path,standalone_package))++test.standalone_package_opens;
         if(!strcmp(path,package))++test.ordinary_package_opens;
         if(!strcmp(path,KUI_GAMES_RETAIL_VMU_SILVER_PACKAGE)) ++test.vmu_package_opens;
+        if(cdda_reader_case()) {
+            printf("CDDA-READER-OPEN %s %s\n",writes?"write":"read",path);
+            size_t length=strlen(path),counted=strlen(cdda_reader_counted);
+            if(length>=counted && !strcmp(path+length-counted,cdda_reader_counted)) cdda_reader_data_cluster=file->obj.sclust;
+        }
         if(writes) {assert(!test.report_write);test.report_write=file;}
         if(strstr(path, "track") || (zso_case() && strstr(path,"selected.zso")) || (source_directory_case() && report_path(path)) ||
             (format_case() && !strncmp(path,"0:/Games/Reader Test/",21))) {
@@ -252,6 +273,13 @@ FRESULT __real_f_read(FIL *, void *, UINT, UINT *);
 FRESULT __wrap_f_read(FIL *file, void *buffer, UINT bytes, UINT *got) {
     FSIZE_t before=f_tell(file);
     FRESULT result = __real_f_read(file, buffer, bytes, got);
+    if(test.active && cdda_reader_case() && result==FR_OK && *got && cdda_reader_data_cluster &&
+       file->obj.sclust==cdda_reader_data_cluster) {
+        /* Every fixture's counted track is raw: 2352-byte sectors. */
+        for(FSIZE_t sector=before/2352u;sector<=(before+*got-1u)/2352u;sector++) {
+            assert(sector<CDDA_READER_SECTORS);++cdda_reader_reads[sector];
+        }
+    }
     if(test.active) {
         ++test.read_calls;
         if(file == test.track) {
@@ -336,17 +364,25 @@ FRESULT __wrap_f_mount(FATFS *volume, const TCHAR *path, BYTE option) {
 FRESULT __real_f_write(FIL *, const void *, UINT, UINT *);
 FRESULT __wrap_f_write(FIL *file, const void *data, UINT bytes, UINT *written) {
     if(test.active) {
-        assert((launch_case() || zso_case() || native_dual_report() || native_standard_case()) && file==test.report_write);
+        assert((launch_case() || zso_case() || native_dual_report() || native_standard_case() || cdda_reader_case()) &&
+            file==test.report_write);
         if(fault("launch-report-full")) {test.injected=true;*written=0;return FR_OK;}
     }
     return __real_f_write(file, data, bytes, written);
 }
 FRESULT __real_f_mkdir(const TCHAR *);
-FRESULT __wrap_f_mkdir(const TCHAR *path) { assert(!test.active); return __real_f_mkdir(path); }
+FRESULT __wrap_f_mkdir(const TCHAR *path) {
+    assert(!test.active || (cdda_reader_case() && cdda_reader_written(path))); return __real_f_mkdir(path);
+}
 FRESULT __real_f_unlink(const TCHAR *);
-FRESULT __wrap_f_unlink(const TCHAR *path) { assert(!test.active); return __real_f_unlink(path); }
+FRESULT __wrap_f_unlink(const TCHAR *path) {
+    assert(!test.active || (cdda_reader_case() && cdda_reader_written(path))); return __real_f_unlink(path);
+}
 FRESULT __real_f_rename(const TCHAR *, const TCHAR *);
-FRESULT __wrap_f_rename(const TCHAR *a, const TCHAR *b) { assert(!test.active); return __real_f_rename(a, b); }
+FRESULT __wrap_f_rename(const TCHAR *a, const TCHAR *b) {
+    assert(!test.active || (cdda_reader_case() && cdda_reader_written(a) && cdda_reader_written(b)));
+    return __real_f_rename(a, b);
+}
 /* Synthetic fixture executables never carry the reviewed SDK SCI family and
  * the real finder must say so. Standalone cases then model a found family. */
 int __real_kui_native_sdk_sci_family_find(const void *,size_t,uint32_t,struct kui_native_sdk_sci_family *);
@@ -354,7 +390,9 @@ int __wrap_kui_native_sdk_sci_family_find(const void *image,size_t bytes,uint32_
     struct kui_native_sdk_sci_family *out) {
     int result=__real_kui_native_sdk_sci_family_find(image,bytes,load,out);
     assert(!result && test.active);++test.family_calls;
-    if(!native_standalone_case() || strstr(test.fault,"-nofamily"))return result;
+    if(cdda_reader_case()) {
+        if(!strstr(test.fault,"-family"))return result;
+    } else if(!native_standalone_case() || strstr(test.fault,"-nofamily"))return result;
     *out=(struct kui_native_sdk_sci_family){0x8c0a0040u,0x8c0a00ccu,0x8c0a0204u,0x8c09ff10u};
     return 1;
 }

@@ -92,7 +92,7 @@ test-gui-launch-preparation:
 	python3 tests/test_smash_launch_timing.py
 
 .PHONY: test-shared-game-launch
-test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-witness
+test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness
 	python3 tests/test_wince_kernel_read_reuse.py
 	python3 tests/test_game_reader_provenance.py
 	python3 tests/test_native_cold_discovery.py
@@ -428,6 +428,11 @@ build/test-games-native-cache-hint: tests/test_games_native_cache_hint.c tests/t
 .PHONY: test-games-native-route
 test-games-native-route:
 	python3 tests/test_games_native_route.py
+# Test 91's CD music reader (0x801). CDDA_READER_MODULE names the actual
+# packaged retail-native-cdda.kui; otherwise a synthetic module is admitted.
+.PHONY: test-games-native-cdda-route
+test-games-native-cdda-route:
+	python3 tests/test_games_native_cdda_route.py $(if $(CDDA_READER_MODULE),--module '$(CDDA_READER_MODULE)',)
 .PHONY: test-games-native-witness
 test-games-native-witness:
 	python3 tests/test_games_native_witness.py
