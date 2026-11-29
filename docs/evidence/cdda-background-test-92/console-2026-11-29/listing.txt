@@ -1,0 +1,7 @@
+STREAM.TXT: ID 29337F0440ADA392810638DD72F89E19, 6 of 100 slots used
+slot 000: report saved: T1402N MR.DRILLER (build 8e1161da2808; source 1; tracks 29, CD music tracks 25)
+slot 001: report saved: T1402N MR.DRILLER (build cca6e3320613; source 1; tracks 29, CD music tracks 25)
+slot 002: report saved: T1402N MR.DRILLER (build cca6e3320613; source 1; tracks 29, CD music tracks 25)
+slot 003: report saved: T3101N THE KING OF FIGHTERS DREAM MATCH 1999 (build cca6e3320613; source 1; tracks 43, CD music tracks 39)
+slot 004: report saved: T18701M TETSUMAN MENKYOKAIDEN (build cca6e3320613; source 1; tracks 29, CD music tracks 25)
+slot 005: report saved: MK-51049 CHUCHU ROCKET (build cca6e3320613; source 1; tracks 19, CD music tracks 15)

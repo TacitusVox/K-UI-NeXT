@@ -56,7 +56,7 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
-## CD music reader, the standing-stream rule: console test pending, cca6e3320613, 2026-11-29
+## CD music reader, the standing-stream rule: on the console 29 November, cca6e3320613, 2026-11-29
 
 Delivered: `KUI-CD-Music-Reader-Test-92-29NOV2026-1031-CST-cca6e33.zip`, the CD
 music reader `KUI/apps/games/retail-native-cdda.kui` only, build
@@ -67,8 +67,14 @@ window's stream that has stood still for room for half a second is ended
 (halt, CMD12, the SCI level, DMA channel and timer given back) and the
 window keeps its verified sectors. Report label TEST 92, with the count SS.
 Host and linked checks on a clean checkout; earlier recipes byte-identical;
-the installed K-UI's admission admits the module. Not run on a console. The
-auxiliary's spare code room is used up.
+the installed K-UI's admission admits the module. The auxiliary's spare code
+room is used up. Run on the console on 29 November 2026 ([record](cdda-background-test-92.md),
+Console result): nothing heard or measured changed (Mr. Driller 6.40% rebuilt,
+0.17 to 0.18 re-reads a second, the control 6.38%; KOF, Tetsuman and ChuChu
+Rocket as before; launch times as Test 91's), and the rule acted 0 to 2 times
+a game. The control (Test 91's file) stopped once, on its first launch after
+Virtual VMU was set Off in the same session (the low guard's page, code 100);
+unexplained, not repeated. Not an accepted component.
 
 ## CD music from the menu, part 1: on the console 29 November, 8e1161da2808, 2026-11-29
 

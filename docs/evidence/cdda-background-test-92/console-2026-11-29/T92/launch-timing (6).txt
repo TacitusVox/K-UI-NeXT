@@ -1,0 +1,57 @@
+KUI native UI launch timing v1
+build: 8e1161da2808
+image: /Games/Tests/ChuChu Rocket! (USA) (En,Ja,Fr,De,Es)/ChuChu Rocket! (USA) (En,Ja,Fr,De,Es).gdi
+state: prepared before handoff; game start unconfirmed
+product: MK-51049
+reader: CD music reader, New (X)
+virtual_vmu: Off
+source_module_path: 0:/KUI/apps/games/retail-native-cdda.kui
+source_module_build: cca6e3320613
+module_identity: verified source payload before launch-time patches
+scope: controller launch action to worker handoff-ready
+wall_clock: KOS monotonic milliseconds
+report_io: excluded from all measured intervals
+prfc: observation starts at request publication; nominal CPU ms are not calibrated wall time
+counter_scope: source callbacks/bytes/seeks are attempted file I/O; history calls are read attempts and bytes are delivered; executable SHA bytes count GUI source/prefix hashes
+total.action_to_ready: calls=1 ms=7333 cycles=1462963892 cpu_nominal_ms=7314 flags=00000003
+phase.request_setup: calls=1 ms=145 cycles=28919312 cpu_nominal_ms=144 flags=00000003
+phase.metadata: calls=1 ms=745 cycles=148553304 cpu_nominal_ms=742 flags=00000003
+phase.menu_proof: calls=1 ms=0 cycles=4046 cpu_nominal_ms=0 flags=00000003
+phase.track_map: calls=1 ms=576 cycles=115153588 cpu_nominal_ms=575 flags=00000003
+phase.prepare_other: calls=1 ms=51 cycles=10259824 cpu_nominal_ms=51 flags=00000003
+phase.child_module: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.mde_read_hash: calls=1 ms=2590 cycles=516320430 cpu_nominal_ms=2581 flags=00000003
+phase.mde_extent: calls=1 ms=4 cycles=913800 cpu_nominal_ms=4 flags=00000003
+phase.mde_proof: calls=2 ms=1679 cycles=334799980 cpu_nominal_ms=1673 flags=00000003
+phase.shared_card: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.capsules: calls=0 ms=unavailable cycles=unavailable cpu_nominal_ms=unavailable flags=00000000
+phase.report_cleanup: calls=1 ms=61 cycles=12106658 cpu_nominal_ms=60 flags=00000003
+phase.post_prepare: calls=1 ms=0 cycles=3070 cpu_nominal_ms=0 flags=00000003
+phase.activity: calls=1 ms=165 cycles=33025302 cpu_nominal_ms=165 flags=00000003
+phase.audio_shutdown: calls=1 ms=13 cycles=2489908 cpu_nominal_ms=12 flags=00000003
+phase.module_load: calls=1 ms=419 cycles=83733606 cpu_nominal_ms=418 flags=00000003
+phase.module_verify: calls=1 ms=395 cycles=78522396 cpu_nominal_ms=392 flags=00000003
+phase.ip_check: calls=1 ms=78 cycles=15623764 cpu_nominal_ms=78 flags=00000003
+phase.session_prepare: calls=1 ms=0 cycles=2268 cpu_nominal_ms=0 flags=00000003
+phase.file_cleanup: calls=1 ms=412 cycles=82532636 cpu_nominal_ms=412 flags=00000003
+details: nested intervals; do not add to flat phases
+detail.sdk_replay: calls=2 ms=32 cycles=6435166 cpu_nominal_ms=32 flags=00000003
+detail.sdk_discovery: calls=1 ms=1645 cycles=328074774 cpu_nominal_ms=1640 flags=00000003
+detail.early_history_resume: calls=1 ms=0 cycles=1630 cpu_nominal_ms=0 flags=00000003
+detail.executable_read: calls=1 ms=1821 cycles=363041550 cpu_nominal_ms=1815 flags=00000003
+detail.executable_sha256: calls=1 ms=679 cycles=135337194 cpu_nominal_ms=676 flags=00000003
+detail.executable_crc32: calls=1 ms=55 cycles=11069194 cpu_nominal_ms=55 flags=00000003
+detail.program_extent: calls=1 ms=4 cycles=900688 cpu_nominal_ms=4 flags=00000003
+metric.sdk_cache_hit: 0
+metric.mde_bytes: 1532256
+metric.module_crc32: 0x4D1EE58B
+metric.module_bytes: 349004
+metric.executable_source_bytes: 1532256
+metric.executable_sha256_bytes: 1532256
+metric.program_bytes: 1532256
+metric.source_read_callbacks: 53
+metric.source_read_bytes: 1808778
+metric.source_seeks: 4
+clock_begin: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000001 lo=B7F2FAA9
+clock_end: flags=00000803 pmcr=0000C023 frqcr=00000E0A hi=00000002 lo=0F26095D
+crc32: A43CECF3

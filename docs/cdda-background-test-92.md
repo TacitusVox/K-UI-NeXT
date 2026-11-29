@@ -1,7 +1,9 @@
 # Test 92: the CD music reader ends a stream that stands still
 
-Status: packaged 29 November 2026 10:31 CST and delivered to the owner; not
-yet run on a console. A module-only round: the CD music reader at
+Status: packaged 29 November 2026 10:31 CST, delivered to the owner and run
+on the console the same afternoon (Console result): nothing heard or
+measured changed, and the rule acted 0 to 2 times a game. One stop of the
+control (Test 91's file) is recorded, unexplained. A module-only round: the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `cca6e3320613`, for the
 installed K-UI `8e1161da2808` (Test 91's). A test module, manual copy only,
 not an accepted component.
@@ -107,6 +109,72 @@ answered by going back to Test 91's file, not by another change.
   images, card and cable as Test 91.
 - Check executable on Mr. Driller: Diagnostics names the CD music reader,
   its build and payload CRC32.
+
+## Console result
+
+The owner's runs of 29 November 2026 (about 13:20 to 13:50 by the K-UI's
+clock), with the files from the card in
+`docs/evidence/cdda-background-test-92/console-2026-11-29/`:
+`KUI/SURVEY/STREAM.TXT` (6 of its hundred slots used, SHA-256
+`6d158d7f...1235`; it carries Test 91's blank ID 29337F04..., so Test 91's
+blank file was copied rather than this round's, which changes nothing: every
+slot names its build), the six timing files of `/T92`, both last-launch
+records, the tool's listing and the reports spelled out (`reports.txt`).
+The owner's words: "I did ChuChu rocket as well. Oh the first time I
+launched the control with Mr. Driller, it crashed. I couldn't repeat the
+issue." And: "Only thing different about the first time is I turned virtual
+VMU off in the menu before launching it. On second launch the Virtual VMU
+was already off."
+
+Every timing file and launch record names K-UI `8e1161da2808`; the launch
+records name the CD music reader `cca6e3320613`, payload CRC32 `4D1EE58B`.
+
+| Slot | Game, file | In the report |
+|---|---|---|
+| 0 | Mr. Driller, the control (TEST 91, `8e1161da2808`) | 4 PLAY, none begun again; 96.3 s. Least lead 106 ms. **6.38% rebuilt**, 19 read again (0.20 a second) |
+| 1 | Mr. Driller, Test 92 (`cca6e3320613`) | 3 PLAY, none begun again; 88.0 s. Least lead 108 ms. **6.40%**, 16 read again (0.18). **SS 1** |
+| 2 | Mr. Driller, Test 92, the repeat launch | 3 PLAY, none begun again; 69.9 s. **6.40%**, 12 read again (0.17). **SS 1** |
+| 3 | KOF Dream Match 1999, Test 92 | 8 PLAY, 11 PAUSE, none begun again; 149.1 s. Least lead 58 ms. **6.00%**, 1,482 read again (9.9 a second, as under every build); one lost start token, read again. **SS 0** |
+| 4 | Tetsuman Menkyokaiden, Test 92, its VMU in from the launch | 4 PLAY, none begun again; 157.0 s. Least lead 108 ms. **6.54%**, 32 read again (0.20). **SS 2** |
+| 5 | ChuChu Rocket, Test 92 | MANATEE 2.00.09; 23 PLAY, 29 PAUSE; **one ring run dry** (least lead 4 ms); 177.5 s. **6.74%**, 57 read again (0.32). **SS 0** |
+
+| Launch (timing file) | Press to handoff | SDK proof |
+|---|---|---|
+| Mr. Driller, the control | 5.43 s | reused (Test 91's record of the same module) |
+| Mr. Driller, Test 92 | 6.65 s | worked out (1.05 s) |
+| Mr. Driller, Test 92, repeat | 5.35 s | reused |
+| KOF Dream Match 1999 | 12.37 s | worked out |
+| Tetsuman Menkyokaiden | 5.59 s | worked out |
+| ChuChu Rocket | 7.33 s | worked out |
+
+What it shows:
+
+1. **Nothing heard or measured changed.** The music played in all five
+   games, and the owner reported nothing different. Mr. Driller reads
+   6.40% rebuilt and 0.17 to 0.18 re-reads a second, the control 6.38% and
+   0.20 in the same session (Test 91: 6.4%, 0.17 to 0.18). KOF reads as
+   under every build; Tetsuman and ChuChu Rocket as in earlier rounds.
+   The launch times are Test 91's (6.71, 5.34, 12.05 and 5.28 s then).
+2. **The rule acted, rarely:** SS 1, 1, 0, 2 and 0. While music plays the
+   audio's YIELD already gives an idle window up, so few windows stand for
+   half a second.
+3. **ChuChu Rocket's one dry ring is not new:** one a session in Tests 86,
+   87, 89 and 90, from the game's own reading (Test 87, finding 11).
+4. **The control's one stop is not from this change** (it was Test 91's
+   file) and is not explained. The page (`stop-page.txt`) is the worker's
+   terminal page reached from the low resident's failure path, code `100`:
+   the low guard stopped the game because a disc request's buffer lay
+   outside main RAM or over the reader's own memory (`observe_map`,
+   `vmu_maple_observe_resident.c`), or because the game asked for a disc
+   function this reader cannot serve (`report_fault`, `retail_resident.c`).
+   The page does not say which. Its other numbers are the last free the
+   worker checked: the block at `8C2A0040` against the reader's lease at
+   `8C217040`, a normal free, so the game was already running (called from
+   `8C0D8D62`). It came on the first launch after "Use virtual VMU" was set
+   Off in the same session; after a power cycle with the setting already
+   Off the same launch ran. One stop gives no cause. A check for the next
+   round: set Virtual VMU On, then Off, without a power cycle, and launch
+   the same way two or three times.
 
 ## Known limits
 

@@ -1,0 +1,15 @@
+The owner's photograph of 29 November 2026, transcribed (the photograph itself is not kept here).
+The first launch of the control (Test 91's file, KUI/apps/games/retail-native-cdda.kui, build 8e1161da2808),
+Mr. Driller, CD music On, Background loading New (X), right after "Use virtual VMU" was set Off in VMU tools
+in the same session. The next launch, after a power cycle with the setting already Off, ran normally (slot 000).
+
+HYBRID
+BUILD 8E1161DA2808
+NATIVE
+
+FAULT CODE AT VALUE EXPECT RESULT
+00000100 8C2A0040 8C2A0040 8C217040 00000000
+FRAME PR SR COPY PR SR
+8C00F230 8C0D8D62 600000F1 00000000 00000000
+PHOTO / POWER OFF
+IMAGE/JOURNAL ONLY
