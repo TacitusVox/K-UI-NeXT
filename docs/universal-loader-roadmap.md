@@ -470,8 +470,21 @@ VMU work at the owner's word). On the host beside it: AUDIO64's 0xD000 to
 0xFFFF is untouched in all 18 standalone builds, and its seven builds up
 to 1.80e.1 keep a count after all.
 
-Next: the card's errors compared, Test 89's file against Test 90's in one
-session on one cable, no build; then the owner's order of steps 3 to 6.
+The card's errors, 29 November. The owner's word: "test 90 was on
+regular yellow-white-red cables ... VGA died this morning when the TV
+died". On the host, two agents rebuilt both modules byte for byte. For
+Mr. Driller, ChuChu Rocket and Tetsuman, the timer study is the only
+difference at run time between Test 89's file and Test 90's. Its late
+reads of the chip fall inside a card run that has just restarted: about
+one byte lost for each run begun in a fill. The game's own reads, CRC and
+programmed-read time did not change. So the rise is attributed to the
+study, and the comparison asked for is not needed. The next round's
+control launch of Test 89's file confirms it, and rule F1 follows: no G2
+read while a card run may receive (`cdda-normal-use-plan.md`, The card
+errors of Test 90).
+
+Next: the host study of 29 November and its plan for step 5
+(`cdda-normal-use-plan.md`), and the owner's decisions there.
 
 ### CD music in regular games: what is left (27 November 2026)
 
@@ -547,7 +560,10 @@ The steps, in the order proposed:
    (Test 90: no chip timer reads back as a count), or by the driver's own
    count where its seven early builds keep one. A game whose own code hands every channel out in
    turn (MDK2) cannot be served so and keeps its adapter. Two rounds.
-   Reach on today's routes: to the 82.
+   Reach on today's routes: to the 82. Recounted on 29 November, as upper
+   bounds: about 3 or 4 new AUDIO64-only games, plus the two-driver
+   games where AUDIO64 runs. No sound-chip read while a card run may
+   receive (rule F1, from Test 90's card errors).
 5. Into the installed reader: the player out of the Toy test module and
    into the Background module that ships, beside the virtual VMU and the
    read-ahead, on the memory contract of section 2; the menu's CD music
@@ -557,6 +573,19 @@ The steps, in the order proposed:
    (Test 90).
    Acceptance as section 3 has it: launch, music through loading, a save,
    a power cycle, the reload. Two or three rounds, and a K-UI with it.
+   The host study of 29 November found this is no move
+   (`cdda-normal-use-plan.md`):
+   - the installed worker has 384 bytes free beside the virtual VMU,
+     against about 11 KB of music;
+   - the music's card path is the Toy reader's stream and sliced low
+     reader, which the production auxiliary refuses;
+   - the installed read-ahead never seeks in optional work.
+
+   Proposed instead, as an amendment for the owner to decide: a CD music
+   reader, the stream reader as a module of its own, chosen by CD music
+   On, with `f8807cb16561` unchanged for CD music Off. It comes in two
+   parts: Virtual VMU Off first, about 5 rounds; then Virtual VMU On,
+   about 4 to 6.
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its
@@ -566,6 +595,19 @@ The steps, in the order proposed:
    a study over the 426 programs, no console time: what a music-only
    worker weighs and which pools can spare it. The 211 beyond it wait for
    the shared reader work of section 3 (SCI families, heap families).
+
+   The 29 November study's answers:
+   - **Weight.** About 60 KB, more than half of it the 32 KiB ring.
+   - **Heartbeat.** Not proven:
+     - every native GD call and SCI visit runs with SR.BL set, and the
+       output refuses to run then;
+     - Mr. Driller makes about 0.3 drive calls a second during music.
+
+     So disc calls need an exit tail with BL clear, and a TMU1 backstop
+     is likely needed.
+   - **Still open.** Which pools can spare the lease, and the games'
+     idle-call cadence, for which a read-only round is proposed. The 215
+     has no heartbeat gate, so it is an upper bound.
 7. Last, by their size: AICADRV (21 games, 5 within a lease's reach; it
    hands all 64 channels out in turn); Visual Concepts' driver (3); games
    that read through their music (POD: a deeper buffer needs room the

@@ -153,7 +153,9 @@ play Tetsuman without a VMU before, so those tests were only from the main
 menu music. I have put in a VMU and now I can play." And: "when I put in
 the VMU in the game startup screen, it immediately caused KUI to crash.
 Worked fine when I had the VMU inserted before the game started." Nothing
-on how the music sounded; nothing on the cable (asked).
+on how the music sounded. The cable, answered on 29 November: "test 90
+was on regular yellow-white-red cables ... VGA died this morning when
+the TV died".
 
 All five launch records name this build, `43d9c8be4c02`; all four reports
 say TEST 90.
@@ -209,6 +211,26 @@ What it shows:
    console (the cable, the display). Not yet isolated: the next round
    compares Test 89's file and this one in the same session, on the same
    cable.
+   **Attributed to the study, 29 November.** The comparison above is not
+   needed.
+   - The owner: "test 90 was on regular yellow-white-red cables ... VGA
+     died this morning when the TV died".
+   - On the host, two agents rebuilt both modules byte for byte. Their
+     auxiliaries are identical, and their low residents differ only in
+     the build string. For Mr. Driller, ChuChu Rocket and Tetsuman, the
+     study is the only difference at run time.
+   - The study's late reads (`timers(b,true)`) come after the fill and
+     before `bus_end`. That is inside a card run begun in the fill,
+     which lasts 5.24 ms.
+   - Above the 6.25% floor those three games lost +19.0, +19.9 and +19.6
+     blocks a second: about one byte for each run begun in a fill.
+   - The game's own reads, their overrun rate (2.06 to 2.11%), CRC and
+     programmed-read time are unchanged.
+
+   KOF's half-size rise is not explained (model only). The next build
+   takes the study out, and its round has one control launch of Test
+   89's file to confirm it (`cdda-normal-use-plan.md`, The card errors
+   of Test 90; `evidence/cdda-normal-use-study-2026-11-29/card.md`).
 6. **The VMU pushed in during play.** Slot 3's launch record with no
    report fits any stop but the report gesture. From the code, the likely
    one is the reader's own check of a controller-only poll: if port A's

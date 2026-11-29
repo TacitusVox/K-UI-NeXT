@@ -228,14 +228,23 @@ automatic VGA fix merged in its stage) ran on the console on 28 November
 2026 in four games: no timer of the chip reads back as a count from the
 processor's side, so AUDIO64's clock is TMU0 corrected; the music as under
 Test 89; the card's blocks rebuilt from their CRC about twice Test 89's,
-not yet isolated; a VMU pushed in at a game's start-up screen stopped the
+attributed on 29 November to the study's own late reads of the chip (the
+owner: composite cables; on the host, the only run-time difference for
+three of the games), to be confirmed by the next round's control launch;
+a VMU pushed in at a game's start-up screen stopped the
 launch, most likely at a check the installed New reader shares, not yet
 witnessed ([Test 90](cdda-background-test-90.md), Console result). None
 of the six
 is an accepted component: each is a
 test module in the New reader's place, with the virtual VMU off. What is
 left of CD music in regular games is laid out in
-`universal-loader-roadmap.md` (CD music in regular games: what is left). The owner has reported no Windows CE or Smash Pack run
+`universal-loader-roadmap.md` (CD music in regular games: what is left).
+The host study of 29 November found that step 5 is not a move of the
+player into the reader that ships. The installed `f8807cb16561` worker
+has 384 bytes free beside the virtual VMU, against about 11 KB of music,
+and the music's card path is the Toy stream reader's. Its proposal is a
+CD music reader of its own, with `f8807cb16561` unchanged; nothing of it
+is built or decided (`cdda-normal-use-plan.md`). The owner has reported no Windows CE or Smash Pack run
 under it; for those `1c71ba3afa17` and the 3.0 RC1 K-UI `93f13e84d989`
 remain the references.
 
