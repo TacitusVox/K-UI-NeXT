@@ -112,6 +112,12 @@ struct toy_wire_keep {
 #if KUI_TOY_WIRE_QUERY
     uint32_t query_token;               /* the last command the window stood through */
 #endif
+#if KUI_TOY_WIRE_STAND
+    /* The stand being timed (toy_wire_stand): which one it is, and the clock
+     * when it was first seen; and a stand's end that the card's stop has not
+     * finished. */
+    uint32_t stand_mark, stand_tick, stand_stop;
+#endif
 };
 #define TOY_WIRE_STATE_OFFSET (AHEAD_SLOTS*KUI_GAME_RAW_BYTES)
 #define TOY_WIRE_KEEP_OFFSET (KUI_RETAIL_IMAGE_MAX_SECTORS*KUI_GAME_RAW_BYTES)
@@ -929,6 +935,81 @@ static bool toy_wire_later(struct toy_wire_keep *k,struct kui_wire_stream *w) {
 }
 #endif
 
+#if KUI_TOY_WIRE_STAND
+/* Test 92 (STAND). A window whose game has stopped reading fills, and its
+ * stream stands still, stopped for room (KUI_WIRE_FULL), until a read
+ * elsewhere, a command that is no read, INIT, RESET, an abort, an error or
+ * a loan gives the window up: all that time the card inside its read
+ * command, the SCI's level kept, DMA channel 1 holding the stream's
+ * addresses and the stream's timer its level and the reader's callback.
+ *
+ * A stand is timed from the first visit that sees it. Another begins with
+ * every stop for room the stream counts (fulls), and with every read the
+ * window serves (its first sector moves). Every pump looks, and so does
+ * every TICK visit of the worker's heartbeat at a controller frame: the
+ * read-ahead's, which the worker leaves out while the game streams or its
+ * own card work is in flight, and the CD music's while it plays. Those need
+ * no call of the game's. A stand of half a second is ended by the first
+ * visit that may send the card a command while no command of the game's
+ * stands, as the audio's YIELD gives an idle window up, and by the same way
+ * out (toy_ahead_clear): the stream halted, which gives the channel and the
+ * timer back as they were found; the card's command ended; the SCI's level
+ * given back. But the window is kept, with its verified sectors and its
+ * cursor. A read that follows on is served from them, and the pump behind it
+ * brings the card to the window's next block again, as behind a stream
+ * stopped where its file goes on elsewhere. A stop the card has not finished
+ * answering is taken up by the next such visit, as the YIELD takes it up at
+ * the next heartbeat, until a stream runs again or the window is gone; or
+ * the low reader finishes it before its own next command. Each such end is
+ * counted once, when it begins (the report's SS), and is one of the CLOSE
+ * stops that way out counts.
+ *
+ * Half a second, 390,625 ticks: a stand begins only once sixty sectors are
+ * read ahead and the ring is full, so a game that reads on within half a
+ * second of that pays nothing, and no pattern of reads pays more than one
+ * stop and one read command in any half second. And half a second after a
+ * stand is first seen, at the next visit, the card, the channel and the
+ * timer go back, where until now they stayed until the game read
+ * elsewhere. */
+static bool toy_ahead_clear(kui_retail_async_region_type *r);
+enum { TOY_WIRE_STAND_TICKS=390625u };
+static void toy_wire_stand(kui_retail_async_region_type *r) {
+    struct toy_wire_keep *k=toy_wire_keep();
+    const struct kui_retail_gd *s=&r->shared.service;
+    /* Which stand: the next begins with every stop for room the stream
+     * counts and with every sector the window serves. In a window's life
+     * both counts only grow, but at the report's gesture, which sets the
+     * stream's back to nought. */
+    const uint32_t mark=k->report.n.fulls+A.first;
+    if(k->on || !A.variant)k->stand_stop=0u;
+    if(!k->stand_stop) {
+        if(!k->on || !A.variant || toy_wire_stream()->state!=KUI_WIRE_FULL) {
+            k->stand_mark=mark;
+            return;
+        }
+        const struct ra_clock now=clock_read();
+        if(!now.valid)return;
+        if(k->stand_mark!=mark) {
+            k->stand_mark=mark;
+            k->stand_tick=now.counter;
+            return;
+        }
+        if(k->stand_tick-now.counter<TOY_WIRE_STAND_TICKS)return;
+    }
+    /* The window's way out stops the card only from the foreground, as it
+     * does for the YIELD: in an interrupt's visit it halts the stream and
+     * leaves the rest to the next look. */
+    if(r->engine.active || s->executing || s->pending || r->shared.port.fault)return;
+    const uint8_t variant=A.variant;
+    if(!k->stand_stop)++k->report.stands;
+    k->stand_stop=1u;
+    if(toy_ahead_clear(r)) {
+        A.variant=variant;
+        k->stand_stop=0u;
+    }
+}
+#endif
+
 static void toy_ahead_pump(kui_retail_async_region_type *r,bool demand) {
     struct kui_sci_stream_state *stream=&r->shared.stream;
     struct toy_wire_keep *k=toy_wire_keep();
@@ -981,6 +1062,11 @@ static void toy_ahead_pump(kui_retail_async_region_type *r,bool demand) {
         }
 #endif
     }
+#if KUI_TOY_WIRE_STAND
+    /* Test 92: behind the reading, which starts a stream that stood for
+     * room the window now has, a stream that still stands. */
+    toy_wire_stand(r);
+#endif
 #if KUI_TOY_WIRE_STEADY
     if(!k->on && !A.error && toy_wire_room()) {
         const uint32_t seek_tick=toy_wire_phase();

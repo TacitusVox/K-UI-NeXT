@@ -18,6 +18,8 @@ The rule, which charges every call it cannot follow at its most:
   resident's whole private stack (352 bytes, include/kui/retail_loader_layout.h)
   plus the deepest auxiliary function whose address the auxiliary hands out
   (a cursor's write callback, which the low resident's feed calls back).
+  What objdump decodes of a function's literal pool, the words its own
+  PC-relative loads read, hands nothing out.
 - With --player, an indirect call is also charged the deepest path of the
   worker's function the stage hands the auxiliary (Test 84's HOOK), whichever
   is the more.
@@ -107,11 +109,31 @@ def literal_symbol(op, args):
     return m.group(1) if m else None
 
 
+def literal_words(code):
+    """The addresses of a function's literal pool: the words its PC-relative
+    loads read. objdump decodes them as instructions too, and half of one
+    can read as a PC-relative load whose word names a function (Test 92: the
+    high half of 0xdfffffff is such a load). A load that lies in the pool is
+    data. The pool is placed by the loads that lie outside it."""
+    def targets(skip):
+        words = set()
+        for address, op, args in code:
+            if address in skip or op not in ('mov.l', 'mov.w', 'mova'):
+                continue
+            m = re.match(r'^([0-9a-f]{8}) <', args.strip())
+            if m:
+                word = int(m.group(1), 16)
+                words.update((word, word + 2) if op != 'mov.w' else (word,))
+        return words
+    return targets(targets(set()))
+
+
 def graph(funcs):
     calls, indirect, handed = {}, {}, set()
     for name, code in funcs.items():
         calls[name], indirect[name] = set(), []
         jumped = set()
+        pool = literal_words(code)
         for i, (address, op, args) in enumerate(code):
             if op == 'bsr':
                 m = re.search(r'<([^>+]+)(\+0x[0-9a-f]+)?>', args)
@@ -138,10 +160,11 @@ def graph(funcs):
                 calls[name].add(target)
             else:
                 indirect[name].append(address)
-        # An address loaded and not jumped through is handed out.
-        for j, (_, op, args) in enumerate(code):
+        # An address loaded and not jumped through is handed out; a "load"
+        # that is the literal pool's own data is none.
+        for j, (address, op, args) in enumerate(code):
             symbol = literal_symbol(op, args)
-            if symbol and j not in jumped and symbol in funcs:
+            if symbol and j not in jumped and symbol in funcs and address not in pool:
                 handed.add(symbol)
     return calls, indirect, handed
 

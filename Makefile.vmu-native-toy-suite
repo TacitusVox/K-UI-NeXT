@@ -24,6 +24,9 @@ TOY_WIRE_QUERY ?= 0
 TOY_WIRE_TIMER ?= 0
 TOY_WIRE_VMU ?= 0
 TOY_WIRE_SAVE ?= 0
+# Test 92: a window's stream that has stood still for half a second is ended,
+# its sectors kept (include/kui/toy_wire_report.h).
+TOY_WIRE_STAND ?= 0
 TOY_SURVEY_MIXED_PAD ?= 0
 # Test 84: CD music in the Background reader, one switch a behaviour
 # (docs/cdda-background-test-84.md).
@@ -65,7 +68,7 @@ ifeq ($(TOY_WIRE_STREAM),1)
 ifeq ($(TOY_WIRE_TICK),1)
 TOY_WIRE_TEST := 69
 else ifeq ($(TOY_CDDA_ADPCM),1)
-TOY_WIRE_TEST := 91
+TOY_WIRE_TEST := 92
 else ifeq ($(TOY_CDDA_CARD),1)
 TOY_WIRE_TEST := 85
 else ifeq ($(TOY_CDDA_ROOM),1)
@@ -118,6 +121,8 @@ else ifneq ($(TOY_WIRE_VMU),0)
 $(error TOY_WIRE_VMU extends the Test 68 reader: use TOY_WIRE_STREAM=1 and Test 81's switches)
 else ifneq ($(TOY_WIRE_SAVE),0)
 $(error TOY_WIRE_SAVE extends the Test 68 reader: use TOY_WIRE_STREAM=1 and Test 81's switches)
+else ifneq ($(TOY_WIRE_STAND),0)
+$(error TOY_WIRE_STAND extends the Test 68 reader: use TOY_WIRE_STREAM=1 and Test 81's switches)
 endif
 BUILD ?= build/toy-suite-$(TOY_SUITE_MODE)
 include Makefile.vmu-native-toy-playback
@@ -426,6 +431,21 @@ TOY_WIRE_TICK_FLAG += $(TOY_WIRE_TIMER_FLAGS)
 else ifneq ($(TOY_WIRE_TIMER),0)
 $(error TOY_WIRE_TIMER must be 0 or 1)
 endif
+ifeq ($(TOY_WIRE_STAND),1)
+# Test 92 (STAND): a window's stream that has stood still for half a second is
+# ended, its window's sectors kept (include/kui/toy_wire_report.h). The
+# auxiliary's behaviour; the worker's report counts these ends (SS).
+ifneq ($(TOY_WIRE_TIMER),1)
+$(error TOY_WIRE_STAND builds on Test 81: use TOY_WIRE_TIMER=1 on Test 80's switches)
+endif
+TOY_WIRE_STAND_FLAGS := -DKUI_TOY_WIRE_STAND=1
+FLAGS += $(TOY_WIRE_STAND_FLAGS)
+NATIVE_FLAGS += $(TOY_WIRE_STAND_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_WIRE_STAND_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_WIRE_STAND_FLAGS)
+else ifneq ($(TOY_WIRE_STAND),0)
+$(error TOY_WIRE_STAND must be 0 or 1)
+endif
 ifeq ($(TOY_WIRE_VMU),1)
 # Test 82: Test 81 with the installed worker, which has the virtual VMU and
 # no Toy report, in the Toy worker's place. The low residents and the
@@ -698,7 +718,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
 
 $(BUILD)/toy-suite-config: force-mode-config
 	@mkdir -p $(BUILD)
-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') > $@.tmp
+	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') > $@.tmp
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
 
@@ -876,6 +896,7 @@ toy-cdda-card-mutation-check:
 # scenarios sends the card the same, and answers every visit the same, with
 # the audio's card work built in and without it.
 TOY_CDDA_CARD_QUIET = TOY_WIRE_VMU=0 TOY_WIRE_SAVE=$(TOY_WIRE_SAVE) TOY_SURVEY_MIXED_PAD=$(TOY_SURVEY_MIXED_PAD) \
+ TOY_WIRE_STAND=$(TOY_WIRE_STAND) \
  TOY_CDDA_ROOM=$(TOY_CDDA_ROOM) TOY_CDDA_HOOK=$(TOY_CDDA_HOOK) TOY_CDDA_DRIVE=$(TOY_CDDA_DRIVE) \
  TOY_CDDA_KEEP=$(TOY_CDDA_KEEP) TOY_CDDA_SURVEY=$(TOY_CDDA_SURVEY) TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0 \
  HOST_CC="$(HOST_CC)" BUILD_ID=$(BUILD_ID)
@@ -943,6 +964,11 @@ TOY_CDDA_PARTS_READER = $(BUILD)/parts-test83
 TOY_CDDA_CARD_OFF = TOY_CDDA_CARD=0 TOY_CDDA_YIELD=0 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0
 TOY_CDDA_PARTS_YIELD = $(BUILD)/parts-test85-card
 TOY_CDDA_OFF = TOY_CDDA_ROOM=0 TOY_CDDA_HOOK=0 TOY_CDDA_DRIVE=0 TOY_CDDA_KEEP=0 TOY_CDDA_SURVEY=0 $(TOY_CDDA_CARD_OFF)
+# Test 92's switch is this recipe's own: the builds of Tests 83 and 84 are said
+# without it, as those tests built them (Test 83's auxiliary has no room for
+# it). With it, the auxiliary's room the check finds used against Test 84's
+# build is the switch's as well as the audio's.
+TOY_WIRE_STAND_OFF = TOY_WIRE_STAND=0
 TOY_CDDA_PARTS_CARD = $(BUILD)/parts-test84
 .PHONY: toy-cdda-parts-check
 toy-cdda-parts-check: $(BUILD)/retail-toy-test-$(TOY_WIRE_TEST).kui
@@ -950,21 +976,22 @@ ifneq ($(TOY_CDDA_ROOM),1)
 	$(error toy-cdda-parts-check is Test 84's: use TOY_CDDA_ROOM=1 on Test 83's switches)
 endif
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) TOY_WIRE_VMU=0 TOY_WIRE_SAVE=1 \
-	 TOY_SURVEY_MIXED_PAD=1 $(TOY_CDDA_OFF) BUILD_ID=$(BUILD_ID) BUILD=$(TOY_CDDA_PARTS_READER) $(TOY_CDDA_PARTS_READER)/retail-native-dual.kui
+	 TOY_SURVEY_MIXED_PAD=1 $(TOY_CDDA_OFF) $(TOY_WIRE_STAND_OFF) BUILD_ID=$(BUILD_ID) BUILD=$(TOY_CDDA_PARTS_READER) \
+	 $(TOY_CDDA_PARTS_READER)/retail-native-dual.kui
 ifeq ($(TOY_CDDA_CARD),1)
 # Test 85 (CARD) is held against Test 84's own build as well: this recipe
 # with the audio's card work off, one build label.
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) TOY_WIRE_VMU=0 TOY_WIRE_SAVE=1 \
 	 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=$(TOY_CDDA_ROOM) TOY_CDDA_HOOK=$(TOY_CDDA_HOOK) TOY_CDDA_DRIVE=$(TOY_CDDA_DRIVE) \
-	 TOY_CDDA_KEEP=$(TOY_CDDA_KEEP) TOY_CDDA_SURVEY=$(TOY_CDDA_SURVEY) $(TOY_CDDA_CARD_OFF) BUILD_ID=$(BUILD_ID) \
+	 TOY_CDDA_KEEP=$(TOY_CDDA_KEEP) TOY_CDDA_SURVEY=$(TOY_CDDA_SURVEY) $(TOY_CDDA_CARD_OFF) $(TOY_WIRE_STAND_OFF) BUILD_ID=$(BUILD_ID) \
 	 BUILD=$(TOY_CDDA_PARTS_CARD) $(TOY_CDDA_PARTS_CARD)/retail-native-dual.kui
 ifeq ($(TOY_CDDA_YIELD),1)
 # Test 85 (YIELD) changes the auxiliary alone: against this recipe without
 # it the worker keeps its bytes too, and the stage differs as its carrier.
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) TOY_WIRE_VMU=0 TOY_WIRE_SAVE=1 \
 	 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=$(TOY_CDDA_ROOM) TOY_CDDA_HOOK=$(TOY_CDDA_HOOK) TOY_CDDA_DRIVE=$(TOY_CDDA_DRIVE) \
-	 TOY_CDDA_KEEP=$(TOY_CDDA_KEEP) TOY_CDDA_SURVEY=$(TOY_CDDA_SURVEY) TOY_CDDA_CARD=1 TOY_CDDA_YIELD=0 BUILD_ID=$(BUILD_ID) \
-	 BUILD=$(TOY_CDDA_PARTS_YIELD) $(TOY_CDDA_PARTS_YIELD)/retail-native-dual.kui
+	 TOY_CDDA_KEEP=$(TOY_CDDA_KEEP) TOY_CDDA_SURVEY=$(TOY_CDDA_SURVEY) TOY_CDDA_CARD=1 TOY_CDDA_YIELD=0 \
+	 TOY_WIRE_STAND=$(TOY_WIRE_STAND) BUILD_ID=$(BUILD_ID) BUILD=$(TOY_CDDA_PARTS_YIELD) $(TOY_CDDA_PARTS_YIELD)/retail-native-dual.kui
 	python3 tests/test_toy_cdda_parts.py $(BUILD) $(TOY_CDDA_PARTS_READER) --card $(TOY_CDDA_PARTS_CARD) --yield $(TOY_CDDA_PARTS_YIELD)
 else
 	python3 tests/test_toy_cdda_parts.py $(BUILD) $(TOY_CDDA_PARTS_READER) --card $(TOY_CDDA_PARTS_CARD)

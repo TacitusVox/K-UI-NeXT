@@ -116,7 +116,7 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * of the second movie's course the most of the player's own buffer
      * that was free and how long the wire stood still for timer waits. */
     /* PT: the parts this build has (1 STAY, 2 LATER, 4 RING, 8 QUIT, 10 HOT, 20 COPY, 40 GAP, 80 APART,
-     * 100 SEQ, 200 ANY, 400 TITLES, 800 QUERY, 1000 TIMER). */
+     * 100 SEQ, 200 ANY, 400 TITLES, 800 QUERY, 1000 TIMER, 2000 STAND). */
     toy_report_short(at,end,"PIPE B I CALLS IRQ STAY PT",
         (uint32_t[]){ahead[2],ahead[3],ahead[4],ahead[5],w->stays,(uint32_t)KUI_TOY_WIRE_PARTS},6u);
 #if KUI_TOY_WIRE_SEQ
@@ -157,8 +157,15 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * title that may be most of the game's reading. DECL: the times the
      * stream was not let take the card over from it (no interrupt route,
      * or the bus or the channel not free). */
+#if KUI_TOY_WIRE_STAND
+    /* Test 92: SS, the windows' streams the standing-stream rule ended
+     * (toy_wire_stand). */
+    toy_report_short(at,end,"SD BLK PIO OVR CRC DECL SS",
+        (uint32_t[]){sd->blocks,sd->polled,sd->overruns,sd->crc_errors,w->declined,w->stands},6u);
+#else
     toy_report_short(at,end,"SD BLK PIO OVR CRC DECL",
         (uint32_t[]){sd->blocks,sd->polled,sd->overruns,sd->crc_errors,w->declined},5u);
+#endif
 #if KUI_TOY_WIRE_QUERY
     /* Test 80: the commands that are no reads which a window stood
      * through, each counted once, and every such command a window met,
@@ -813,9 +820,9 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * chip's own clock; Test 88: under every MANATEE build; Test 89: the
      * drive on the chip's clock, the game's pans, the stream's reasons;
      * Test 91: Test 89's reader, without Test 90's study, as the CD music
-     * reader. */
+     * reader; Test 92: Test 91's with the standing-stream rule (STAND). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=91u;
+    test=92u;
 #else
     test=85u;
 #endif

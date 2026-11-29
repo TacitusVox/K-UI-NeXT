@@ -116,7 +116,7 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #if defined(KUI_TOY_CDDA_CARD) && KUI_TOY_CDDA_CARD
 /* Test 85 (CARD): Test 84's rows under its own number. */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-#define TEST_NUMBER "91"
+#define TEST_NUMBER "92"
 #define RING_KIND "3"
 #define RING_NONE "1000000"
 #else
@@ -139,6 +139,15 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
  * their sectors and the requests that went back to the low reader; and
  * without the five rows by piece of the second movie's course, which this
  * build does not keep. The first movie's player is still last. */
+/* Test 92 (STAND): the low reader's row has the windows' streams the
+ * standing-stream rule ended behind its own. */
+#if KUI_TOY_WIRE_STAND
+#define SD_LABEL "SD BLK PIO OVR CRC DECL SS"
+#define SD_MORE " 0"
+#else
+#define SD_LABEL "SD BLK PIO OVR CRC DECL"
+#define SD_MORE ""
+#endif
 /* The row in XC's place where the sound output is built (Test 89). */
 #if defined(KUI_TOY_CDDA_OUTPUT) && KUI_TOY_CDDA_OUTPUT
 #define XC_ROW_ZERO "CD W BL AH CU TB\n0 0 0 0\n"
@@ -152,7 +161,7 @@ static const char *const labels[] = {
 #if !KUI_TOY_CDDA_DRIVE
     "BIG N S BACK TOY",
 #endif
-    "SD BLK PIO OVR CRC DECL",
+    SD_LABEL,
 #if KUI_TOY_WIRE_QUERY
     /* Test 80: the commands that are no reads a window stood through, and
      * which such commands a window met. */
@@ -511,7 +520,7 @@ static int card_report(void) {
     static const char *const gone[] = {"V SCI", "VMAX", "D N T", "W START", "W BYTES", "W BLK", "S C S F", "W FILL",
         "SUBMIT", "IP ON", "BP ON", "BIG N", "K LIGHT", "P RING"};
     for(unsigned i = 0; i < sizeof(gone) / sizeof(gone[0]); ++i) assert(!strstr(text, gone[i]));
-    assert(strstr(text, "X OW E I C W O\n0 0 0 0 0 0\nSD BLK PIO OVR CRC DECL\n0 0 0 0 0\n" XC_ROW_ZERO ""
+    assert(strstr(text, "X OW E I C W O\n0 0 0 0 0 0\n" SD_LABEL "\n0 0 0 0 0" SD_MORE "\n" XC_ROW_ZERO ""
                         "CD P P2 PA RE END LAP\n0 0 0 0 0 0\nCD ST RD KEEP REF LOST PJ\n0 0 0 0 0 0\n"
 #if KUI_TOY_CDDA_SURVEY
                         "CD SV DT B N WIN SKIP\n0 0 0 0 0 0\n"
@@ -588,6 +597,25 @@ static int card_report(void) {
 #if !(KUI_TOY_CDDA_SURVEY && KUI_TOY_CDDA_OUTPUT)
     assert(strstr(text, "CD C VIS TICK HB LONG RND SEEK\nABCDE 1234567 54321 8AC 123 45678\n"));
 #endif
+#if KUI_TOY_WIRE_STAND
+    /* Test 92: SS in its place behind DECL, the stream's block the stream's
+     * own and its other words nought; and SS at eight digits beside the
+     * rows above, with every row still written. */
+    memset(&wire, 0, sizeof(wire));
+    wire.magic = KUI_TOY_WIRE_REPORT_MAGIC;
+    wire.declined = 6u;
+    wire.stands = 0x5au;
+    (void)format(&ra, &region, text, &rows);
+    assert(strstr(text, SD_LABEL "\nFFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF 6 5A\n"));
+    wire.stands = UINT32_MAX;
+    body = format(&ra, &region, text, &rows);
+    const size_t widest = body;
+    assert(strstr(text, SD_LABEL "\nFFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF 6 FFFFFFFF\n") && widest > wide);
+#if !(KUI_TOY_CDDA_SURVEY && KUI_TOY_CDDA_OUTPUT)
+    assert(strstr(text, "CD C VIS TICK HB LONG RND SEEK\nABCDE 1234567 54321 8AC 123 45678\n"));
+#endif
+    memset(&wire, 0xff, sizeof(wire));
+#endif
     /* Every value of the report at eight digits: rows are left out whole,
      * from the end, and none is cut (format() holds every row found to its
      * label and its order). The sound output's rows are all written. */
@@ -620,10 +648,17 @@ static int card_report(void) {
             assert(mine ? kui_toy_cdda_mail.sink[i] == 0xa5 : !kui_toy_cdda_mail.sink[i]);
     }
 #endif
+#if KUI_TOY_WIRE_STAND
+    printf("PASS Test " TEST_NUMBER " report (the audio's rows%s): %zu body bytes with nothing counted, %zu with the "
+           "audio's fields set, %zu of 1012 with every other row at eight digits a value and the audio's rows all "
+           "written, %zu with SS at eight digits beside them; three pages on the screen for a title that is not Toy "
+           "Commander\n", KUI_TOY_CDDA_OUTPUT ? " and the sound output's" : "", empty, full, wide, widest);
+#else
     printf("PASS Test " TEST_NUMBER " report (the audio's rows%s): %zu body bytes with nothing counted, %zu with the "
            "audio's fields set, %zu of 1012 with every other row at eight digits a value and the audio's rows all "
            "written; three pages on the screen for a title that is not Toy Commander\n",
         KUI_TOY_CDDA_OUTPUT ? " and the sound output's" : "", empty, full, wide);
+#endif
     return 0;
 }
 #endif
@@ -654,7 +689,7 @@ int main(int argc, char **argv) {
 #if KUI_TOY_WIRE_TITLES && KUI_TOY_CDDA_DRIVE
     /* Test 84: the drive's audio behind the commands a window met, with no
      * play: and BIG, K and P have made room. Fifteen rows. */
-    assert(strstr(text, "X OW E I C W O\n0 0 0 0 0 0\nSD BLK PIO OVR CRC DECL\n0 0 0 0 0\n" XC_ROW_ZERO ""
+    assert(strstr(text, "X OW E I C W O\n0 0 0 0 0 0\n" SD_LABEL "\n0 0 0 0 0" SD_MORE "\n" XC_ROW_ZERO ""
                         "CD P P2 PA RE END LAP\n0 0 0 0 0 0\nCD ST RD KEEP REF LOST PJ\n0 0 0 0 0 0\n"
 #if KUI_TOY_CDDA_SURVEY
                         "CD SV DT B N WIN SKIP\n0 0 0 0 0 0\n"
@@ -665,12 +700,12 @@ int main(int argc, char **argv) {
     assert(rows == 15u + KUI_TOY_CDDA_SURVEY && 4u + 2u * rows <= 3u * TOY_PAGE_LINES);
 #elif KUI_TOY_WIRE_TITLES
     /* A title that is not the verified Toy Commander says so. */
-    assert(strstr(text, "BIG N S BACK TOY\n0 0 0 0\nSD BLK PIO OVR CRC DECL\n0 0 0 0 0\n"));
+    assert(strstr(text, "BIG N S BACK TOY\n0 0 0 0\n" SD_LABEL "\n0 0 0 0 0" SD_MORE "\n"));
 #if KUI_TOY_WIRE_QUERY
     /* Test 80: no row of Toy Commander's movie player for it, and the
      * longest visits behind the visits. Sixteen rows: three pages on the
      * screen, where Test 79's report took four. */
-    assert(strstr(text, "SD BLK PIO OVR CRC DECL\n0 0 0 0 0\n" XC_ROW_ZERO "K LIGHT EDC MEND MB LB ORD\n"));
+    assert(strstr(text, SD_LABEL "\n0 0 0 0 0" SD_MORE "\n" XC_ROW_ZERO "K LIGHT EDC MEND MB LB ORD\n"));
     assert(!strstr(text, "SUBMIT") && !strstr(text, "I FIRST") && !strstr(text, "IP ON") && !strstr(text, "BP ON"));
     assert(strstr(text, "V SCI TMR GAME N TICKS\n0 0 0 0 0 0\nVMAX SCI TMR GAME D\n0 0 0 0\nP RING"));
     assert(rows == 16u && 4u + 2u * rows == 3u * TOY_PAGE_LINES);
@@ -915,7 +950,7 @@ int main(int argc, char **argv) {
         const unsigned have = KUI_TOY_WIRE_STAY | KUI_TOY_WIRE_LATER << 1 | KUI_TOY_WIRE_RING << 2 |
             KUI_TOY_WIRE_QUIT << 3 | KUI_TOY_WIRE_HOT << 4 | KUI_TOY_WIRE_COPY << 5 | KUI_TOY_WIRE_GAP << 6 |
             KUI_TOY_WIRE_APART << 7 | KUI_TOY_WIRE_SEQ << 8 | KUI_TOY_WIRE_ANY << 9 | KUI_TOY_WIRE_TITLES << 10 |
-            KUI_TOY_WIRE_QUERY << 11 | KUI_TOY_WIRE_TIMER << 12;
+            KUI_TOY_WIRE_QUERY << 11 | KUI_TOY_WIRE_TIMER << 12 | KUI_TOY_WIRE_STAND << 13;
         snprintf(parts, sizeof(parts), "PIPE B I CALLS IRQ STAY PT\n2 3 9000 BE00 35 %X\n", have);
         assert(strstr(text, parts) && have == KUI_TOY_WIRE_PARTS);
     }
@@ -935,9 +970,9 @@ int main(int argc, char **argv) {
 #if KUI_TOY_CDDA_DRIVE
     /* Test 84: BIG has made room; the low reader's totals follow X. */
     assert(!strstr(text, "BIG N S BACK") &&
-        strstr(text, "X OW E I C W O\n2F00 1 3 FE 35 2E00\nSD BLK PIO OVR CRC DECL\n40 2F 11 0 6\n"));
+        strstr(text, "X OW E I C W O\n2F00 1 3 FE 35 2E00\n" SD_LABEL "\n40 2F 11 0 6" SD_MORE "\n"));
 #else
-    assert(strstr(text, "BIG N S BACK TOY\n1C00 7B000 3 1\nSD BLK PIO OVR CRC DECL\n40 2F 11 0 6\n"));
+    assert(strstr(text, "BIG N S BACK TOY\n1C00 7B000 3 1\n" SD_LABEL "\n40 2F 11 0 6" SD_MORE "\n"));
 #endif
 #if KUI_TOY_WIRE_QUERY
     /* The commands a window stood through, and the commands windows met
@@ -945,7 +980,7 @@ int main(int argc, char **argv) {
 #if KUI_TOY_CDDA_DRIVE
     /* Test 84: then the drive's audio, at the widest values a session gives
      * it, before the movie player's rows; P has made room before D. */
-    assert(strstr(text, "SD BLK PIO OVR CRC DECL\n40 2F 11 0 6\nXC KEPT LO HI\n2E02 28080000 16\n"
+    assert(strstr(text, SD_LABEL "\n40 2F 11 0 6" SD_MORE "\nXC KEPT LO HI\n2E02 28080000 16\n"
                         "CD P P2 PA RE END LAP\n40 12 1B 1A C F\n"
                         "CD ST RD KEEP REF LOST PJ\n30F2C01 3E8 2710 2 1 4E2\n"
 #if KUI_TOY_CDDA_SURVEY
@@ -957,7 +992,7 @@ int main(int argc, char **argv) {
                         "I SUBMIT"));
     assert(strstr(text, "\nVMAX SCI TMR GAME D\n494 2C 1D4C 4C4B\nD N T SEEK"));
 #else
-    assert(strstr(text, "SD BLK PIO OVR CRC DECL\n40 2F 11 0 6\nXC KEPT LO HI\n2E02 28080000 16\nI SUBMIT"));
+    assert(strstr(text, SD_LABEL "\n40 2F 11 0 6" SD_MORE "\nXC KEPT LO HI\n2E02 28080000 16\nI SUBMIT"));
     assert(strstr(text, "\nVMAX SCI TMR GAME D\n494 2C 1D4C 4C4B\nP RING"));
 #endif
 #endif

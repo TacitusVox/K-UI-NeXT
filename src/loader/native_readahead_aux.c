@@ -1890,6 +1890,11 @@ uint32_t kui_native_readahead_aux_dispatch(uint32_t event,uint32_t arg,
          * work with the argument the visit has always admitted. */
         if(arg==KUI_NATIVE_RA_TICK_DEFAULT)toy_cdda_fill(r);
 #endif
+#if KUI_TOY_WIRE_STAND
+        /* Test 92 (STAND): then a window's stream that stands, with no call
+         * of the game's needed (toy_wire_ahead.inc, toy_wire_stand). */
+        toy_wire_stand(r);
+#endif
 #if KUI_TOY_SUITE_MODE == 26 || KUI_TOY_SUITE_MODE == 27 || KUI_TOY_SUITE_MODE == 28
         burst_service(0,r);break;
 #elif KUI_TOY_SUITE_ASYNC_DEMAND

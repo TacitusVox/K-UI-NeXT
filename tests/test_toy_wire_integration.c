@@ -2958,6 +2958,249 @@ static void sequence_lent(bool receiving) {
         receiving ? "receiving" : "standing still");
 }
 
+#if KUI_TOY_WIRE_STAND
+/* ---- Test 92 (STAND): a window's stream that stands is ended, its sectors kept ---- */
+/* Half a second of the clock (toy_wire_stand), and how far short of it a
+ * look comes first. Every look at the reader's clock costs this fixture's
+ * clock 19 ticks; a call of the game's looks a few times. */
+enum { STAND_TICKS = 390625u, STAND_SHORT = 19000u };
+/* A call of the game's that reads nothing, behind the spacing in which such
+ * calls pump the reader (4 ms): its pump looks at the stream. */
+static void stand_call(void) {
+    clock_counter -= 3200u;
+    CHECK(gd(KUI_GD_EXEC, 0, 0) == 0);
+    invariants();
+}
+/* The worker's heartbeat for the CD music, with nothing asked for the audio:
+ * its TICK visit looks at the stream too. */
+static void stand_beat(void) {
+    CHECK(kui_native_readahead_aux_visit(KUI_NATIVE_RA_TICK, 0u, &R, 0u) == 1u);
+    invariants();
+}
+/* The game goes on without reading: whatever interrupts are due, and a call
+ * of the game's now and then. */
+static void stand_idle(void) {
+    for(unsigned n = 0u; n < 200u; ++n) {
+        (void)hardware();
+        if(n % 4u == 0u) CHECK(gd(KUI_GD_EXEC, 0, 0) == 0);
+        invariants();
+    }
+}
+/* Reads one behind the other and then none: a window, filled, its stream
+ * standing for room. One more read from the window, behind which the stream
+ * fills it again and stands anew; and a call of the game's that sees that
+ * stand, whose time runs from there; no stand ended yet. The window's first
+ * sector. */
+static uint32_t stand_filled(void) {
+    open_card(2000u, false, true, file_amid, false);
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    plain_read(45010u, 5u);
+    plain_read(45015u, 7u);
+    stand_idle();
+    plain_read(45022u, 13u);
+    stand_idle();
+    CHECK(c->movie_ahead.variant == OTHER_WINDOW && c->movie_ahead.first == 45035u &&
+        c->movie_ahead.verified - c->movie_ahead.first >= 60u && c->stats.hit_requests == 2u);
+    CHECK(stream_on() && wire_state()->state == KUI_WIRE_FULL && R.engine.hooked && card.cmd18 == 1u && !card.cmd12);
+    stand_call();
+    CHECK(stream_on() && wire_state()->state == KUI_WIRE_FULL && !card.cmd12 && !report()->stands);
+    return c->movie_ahead.first;
+}
+/* What a stand's end leaves: the stream ended, the card's command ended (by
+ * `cmd12` CMD12s in all), the channel, the timer and the SDK's table as the
+ * low reader had them, the SCI's level given back; the window, its first
+ * sector and the sectors it verified as they were, and no window counted
+ * given up. */
+static void stand_ended(uint32_t first, uint32_t verified, uint32_t closes, unsigned cmd12) {
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    CHECK(!stream_on() && card.cmd12 == cmd12 && card.cmd18 == 1u && !card.streaming);
+    /* Counted once (the report's SS), and among the window's CLOSE stops. */
+    CHECK(w->stops[KUI_TOY_WIRE_STOP_CLOSE] == closes + 1u && w->stands == 1u);
+    closed();
+    CHECK(!R.engine.hooked && !R.shared.stream.state);
+    CHECK(c->movie_ahead.variant == OTHER_WINDOW && c->movie_ahead.first == first &&
+        c->movie_ahead.verified == verified && !c->movie_ahead.error);
+    no_drops(w);
+}
+/* The next read follows on: it is served from the sectors the window kept,
+ * and behind it the window brings the card back to its next block, one
+ * CMD18, and a stream takes over again; the reads behind it are the
+ * window's as before. */
+static void stand_read_on(uint32_t first, uint32_t hits, uint32_t starts, unsigned cmd12) {
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    plain_read(first, 13u);
+    CHECK(c->stats.hit_requests == hits + 1u && c->movie_ahead.variant == OTHER_WINDOW &&
+        c->movie_ahead.first == first + 13u);
+    CHECK(card.cmd18 == 2u && card.cmd12 == cmd12 && w->n.starts == starts + 1u && stream_on());
+    plain_read(first + 13u, 30u);
+    plain_read(first + 43u, 20u);
+    CHECK(c->stats.hit_requests == hits + 3u && c->movie_ahead.variant == OTHER_WINDOW &&
+        card.cmd18 == 2u && card.cmd12 == cmd12);
+    no_drops(w);
+    CHECK(!w->first_error && !c->stats.abandoned);
+}
+/* The game's calls look: kept just short of half a second, ended at the
+ * first look past it, the window's sectors kept and serving the next read.
+ * A clock that is not the expected one ends nothing. */
+static void sequence_stand(void) {
+    const uint32_t first = stand_filled();
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    const uint32_t verified = c->movie_ahead.verified, closes = w->stops[KUI_TOY_WIRE_STOP_CLOSE];
+    const uint32_t starts = w->n.starts, hits = c->stats.hit_requests;
+    clock_counter -= STAND_TICKS - STAND_SHORT;
+    stand_call();
+    CHECK(stream_on() && wire_state()->state == KUI_WIRE_FULL && !card.cmd12 && R.engine.hooked);
+    refill_clock_valid = false;
+    clock_counter -= STAND_SHORT;
+    for(unsigned n = 0u; n < 3u; ++n) stand_call();
+    CHECK(stream_on() && !card.cmd12);
+    refill_clock_valid = true;
+    stand_call();
+    stand_ended(first, verified, closes, 1u);
+    /* More calls that read nothing: nothing more is sent the card. */
+    for(unsigned n = 0u; n < 50u; ++n) {
+        (void)hardware();
+        stand_call();
+    }
+    CHECK(!stream_on() && card.cmd12 == 1u && card.cmd18 == 1u && c->movie_ahead.variant == OTHER_WINDOW);
+    stand_read_on(first, hits, starts, 1u);
+    CHECK(w->stands == 1u);
+    printf("  a window's stream standing with the game's calls going on: kept for just short of half a second, "
+           "and while the clock is not the expected one; ended at the first call past it, one CMD12, the "
+           "channel, the timer and the SCI's level given back; its %u sectors kept and the next read served "
+           "from them, the card brought back behind it with one CMD18\n", (unsigned)(verified - first));
+}
+/* The worker's heartbeat alone: no call of the game's ends the stand. A
+ * command of the game's that stands, and a read the low reader has begun,
+ * hold it off; the first heartbeat without them ends it. */
+static void sequence_stand_beat(void) {
+    const uint32_t first = stand_filled();
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    struct kui_retail_gd *s = &R.shared.service;
+    const uint32_t verified = c->movie_ahead.verified, closes = w->stops[KUI_TOY_WIRE_STOP_CLOSE];
+    const uint32_t starts = w->n.starts, hits = c->stats.hit_requests;
+    for(unsigned n = 0u; n < 10u; ++n) stand_beat();
+    clock_counter -= STAND_TICKS - STAND_SHORT;
+    stand_beat();
+    CHECK(stream_on() && wire_state()->state == KUI_WIRE_FULL && !card.cmd12);
+    clock_counter -= STAND_SHORT;
+    const uint32_t pending = s->pending, command = s->command;
+    s->pending = 1u; s->command = KUI_RETAIL_GD_REQ_STAT;
+    stand_beat();
+    s->pending = pending; s->command = command;
+    CHECK(stream_on() && !card.cmd12);
+    R.engine.active = 1u;
+    stand_beat();
+    R.engine.active = 0u;
+    CHECK(stream_on() && !card.cmd12);
+    stand_beat();
+    stand_ended(first, verified, closes, 1u);
+    for(unsigned n = 0u; n < 20u; ++n) stand_beat();
+    CHECK(!stream_on() && card.cmd12 == 1u && card.cmd18 == 1u);
+    stand_read_on(first, hits, starts, 1u);
+    printf("  a window's stream standing with no call of the game's: the heartbeat's visits keep it for half a "
+           "second, and while a command or a read of the game's stands; the first one past them ends it, its "
+           "sectors kept and serving the next read\n");
+}
+/* A stream that keeps being read is not ended: reads of `count` sectors one
+ * behind the other two fifths of a second apart, the window full and its
+ * stream standing between them, each read a new stand. A read so small that
+ * it leaves the ring without room for a run leaves the stream standing where
+ * it stood: the sectors the window served begin the new stand. */
+static void sequence_stand_read(unsigned count) {
+    uint32_t next = stand_filled();
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    const uint32_t starts = w->n.starts, hits = c->stats.hit_requests, closes = w->stops[KUI_TOY_WIRE_STOP_CLOSE];
+    enum { READS = 8u, APART = 312500u };
+    unsigned still = 0u;
+    for(unsigned i = 0u; i < READS; ++i) {
+        clock_counter -= APART - 2u * 3200u;
+        stand_call();
+        stand_beat();
+        CHECK(stream_on() && wire_state()->state == KUI_WIRE_FULL && !card.cmd12);
+        const uint32_t fulls = w->n.fulls;
+        plain_read(next, count);
+        next += count;
+        stand_idle();
+        stand_call();
+        if(w->n.fulls == fulls) ++still;
+    }
+    CHECK(c->stats.hit_requests == hits + READS && c->movie_ahead.variant == OTHER_WINDOW && stream_on());
+    CHECK(!card.cmd12 && card.cmd18 == 1u && w->n.starts == starts && w->stops[KUI_TOY_WIRE_STOP_CLOSE] == closes);
+    CHECK(!w->stands);
+    /* Reads of a sector leave the stream standing more often than not. */
+    CHECK(count > 2u ? !still : 2u * still > READS);
+    no_drops(w);
+    printf("  a window read on every two fifths of a second, %u sector%s a read, standing full between the reads: "
+           "%u reads served, %u of them leaving the stream standing where it stood, %.1f s in all, one stream and "
+           "no CMD12\n", count, count > 1u ? "s" : "", (unsigned)READS, still, READS * APART / 781250.0);
+}
+/* The card's stop command fails as a stand is ended: the stream is ended
+ * and the window kept, the SCI's level still the reader's; the next look
+ * sends the command again and gives the level back, and only that. */
+static void sequence_stand_stop_failed(void) {
+    const uint32_t first = stand_filled();
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    const uint32_t verified = c->movie_ahead.verified, closes = w->stops[KUI_TOY_WIRE_STOP_CLOSE];
+    const uint32_t starts = w->n.starts, hits = c->stats.hit_requests;
+    clock_counter -= STAND_TICKS;
+    R.shared.card.device.sd.bus.transfer = bad_stop_transfer;
+    bad_stop = card.cmd12 + 1u; bad_stop_done = false;
+    stand_beat();
+    R.shared.card.device.sd.bus.transfer = bus_transfer;
+    CHECK(bad_stop_done && card.cmd12 == 1u && !stream_on() && R.engine.hooked && w->stands == 1u);
+    CHECK(c->movie_ahead.variant == OTHER_WINDOW && w->stops[KUI_TOY_WIRE_STOP_CLOSE] == closes + 1u);
+    stand_call();
+    stand_ended(first, verified, closes, 2u);
+    for(unsigned n = 0u; n < 20u; ++n) {
+        stand_beat();
+        stand_call();
+    }
+    CHECK(!stream_on() && card.cmd12 == 2u && card.cmd18 == 1u && c->movie_ahead.variant == OTHER_WINDOW);
+    stand_read_on(first, hits, starts, 2u);
+    printf("  the card's stop command failing as a standing stream is ended: the stream ended and the window "
+           "kept; the next call sends the command again and gives the SCI's level back; CMD12 %u\n", card.cmd12);
+}
+/* A stream that receives is not standing, however long its run takes: the
+ * wire held up for three half seconds in all, with the window short of
+ * full, its run in flight; then the run lands and the stream fills the
+ * window as ever. */
+static void sequence_stand_running(void) {
+    const uint32_t first = stand_filled();
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    m.delay = 100000u;
+    plain_read(first, 13u);
+    CHECK(c->movie_ahead.first == first + 13u && stream_on() && wire_state()->state == KUI_WIRE_RUN && m.rx);
+    for(unsigned n = 0u; n < 3u; ++n) {
+        clock_counter -= STAND_TICKS;
+        stand_call();
+        stand_beat();
+        CHECK(stream_on() && wire_state()->state == KUI_WIRE_RUN && !card.cmd12);
+    }
+    m.delay = 0u;
+    stand_idle();
+    CHECK(stream_on() && wire_state()->state == KUI_WIRE_FULL && !card.cmd12 && card.cmd18 == 1u && !w->stands);
+    CHECK(c->movie_ahead.verified - c->movie_ahead.first >= 60u);
+    no_drops(w);
+    printf("  a window's stream whose run the wire holds up for three half seconds, the window short of full: "
+           "not standing, kept; the run lands and the window fills as ever\n");
+}
+static void stand_scenarios(void) {
+    sequence_stand();
+    sequence_stand_beat();
+    sequence_stand_running();
+    sequence_stand_read(13u);
+    sequence_stand_read(1u);
+    sequence_stand_stop_failed();
+}
+#endif
 #endif
 /* Where there is no window. Without the resident's SCI route the stream
  * could not take the card over; and outside the verified title, or on a
@@ -4646,6 +4889,11 @@ int main(void) {
     /* Everything above made no heartbeat: with Test 85's switch on or off
      * the card was sent the same and every visit answered the same. */
     printf("  without the audio's heartbeat: traffic %08x\n", (unsigned)traffic);
+#endif
+#if KUI_TOY_WIRE_STAND
+    /* Test 92 (STAND), behind the number above: its heartbeat's visits would
+     * be the audio's in a build with the audio's card work. */
+    stand_scenarios();
 #endif
 #if KUI_TOY_CDDA_CARD
     cd_scenarios();

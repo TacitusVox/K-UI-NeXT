@@ -283,6 +283,29 @@
 #if KUI_TOY_WIRE_TIMER && !KUI_TOY_WIRE_QUERY
 #error "Test 81 builds on Test 80"
 #endif
+/* Test 92 (STAND): the CD music reader of Test 91 with one change. After
+ * the game's last consecutive read a window fills, and its stream stands
+ * still, stopped for room, until a read elsewhere, a command that is no
+ * read, INIT, RESET, an abort, an error or a loan ends it. All that time
+ * the card is inside its read command, the resident keeps the SCI's level,
+ * DMA channel 1 holds the stream's addresses and the stream's timer its
+ * level and the reader's callback in the title's table (Test 77, Known
+ * limit 1). Now a window's stream that has stood still for half a second,
+ * with no sector served from its window meanwhile, is ended by the next
+ * visit that may send the card a command: one of the game's own calls, or
+ * a TICK visit of the worker's heartbeat at a controller frame (the
+ * read-ahead's, and the CD music's while it plays), which needs no call of
+ * the game's. It ends as a window given up ends its stream, but the window
+ * and the sectors it has verified stay: a read that follows on is served
+ * from them, and the card is brought back to the window's next block as
+ * behind any stream stopped inside a window (toy_wire_ahead.inc,
+ * toy_wire_stand). */
+#ifndef KUI_TOY_WIRE_STAND
+#define KUI_TOY_WIRE_STAND 0
+#endif
+#if KUI_TOY_WIRE_STAND && !KUI_TOY_WIRE_TIMER
+#error "Test 92 builds on Test 81"
+#endif
 /* Test 76's parts (the switch itself is above, with LATER's default):
  *   QUIT   a stream given up while it receives is ended at once, where it
  *          was waited out, with interrupts held off, until its run's next
@@ -331,12 +354,12 @@
 #define KUI_TOY_WIRE_PARTS (KUI_TOY_WIRE_STAY | KUI_TOY_WIRE_LATER << 1 | KUI_TOY_WIRE_RING << 2 | \
     KUI_TOY_WIRE_QUIT << 3 | KUI_TOY_WIRE_HOT << 4 | KUI_TOY_WIRE_COPY << 5 | KUI_TOY_WIRE_GAP << 6 | \
     KUI_TOY_WIRE_APART << 7 | KUI_TOY_WIRE_SEQ << 8 | KUI_TOY_WIRE_ANY << 9 | \
-    KUI_TOY_WIRE_TITLES << 10 | KUI_TOY_WIRE_QUERY << 11 | KUI_TOY_WIRE_TIMER << 12)
+    KUI_TOY_WIRE_TITLES << 10 | KUI_TOY_WIRE_QUERY << 11 | KUI_TOY_WIRE_TIMER << 12 | KUI_TOY_WIRE_STAND << 13)
 /* The second movie in pieces of 2^22 ticks, 5.4 s: twelve cover it. */
 #define KUI_TOY_WIRE_BUCKETS 12u
 #define KUI_TOY_WIRE_BUCKET_SHIFT 22u
 enum {
-    KUI_TOY_WIRE_STOP_CLOSE,   /* window closed or its range complete */
+    KUI_TOY_WIRE_STOP_CLOSE,   /* window closed or its range complete; Test 92: or its stream stood still */
     KUI_TOY_WIRE_STOP_JUMP,    /* the file continues elsewhere on the card */
     KUI_TOY_WIRE_STOP_SECTOR,  /* a sector could not be completed or failed its check */
     KUI_TOY_WIRE_STOP_FRAME,   /* the stream could not be followed */
@@ -566,6 +589,11 @@ struct kui_toy_wire_report {
      * ticks: what the reader held the processor for in one go. (The
      * totals beside them are visit_ticks and deliver_ticks.) */
     uint32_t visit_longest[KUI_TOY_WIRE_VISITS], deliver_longest;
+#endif
+#if KUI_TOY_WIRE_STAND
+    /* Test 92: windows' streams the standing-stream rule ended, each one of
+     * the CLOSE stops as well. */
+    uint32_t stands;
 #endif
 #else
     uint32_t handler_ticks, handler_calls, handler_max; /* SCI interrupt visits while streaming */

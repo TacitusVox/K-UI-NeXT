@@ -51,6 +51,8 @@ def resolver_cases():
         ('#include "kui/toy_test_build.h"\n#if KUI_TOY_TEST_BUILD\nT\n#else\nP\n#endif\n', 'P\n'),
         ('#if KUI_RETAIL_TOY_PILOT\nA\n#endif\n', '#if KUI_RETAIL_TOY_PILOT\nA\n#endif\n'),
         ('#if KUI_TOY_SUITE_MODE\n#if Y\nA\n#endif\n#endif\nB\n', 'B\n'),
+        # Test 92's switch, as native_readahead_aux.c has it in the heartbeat's visit.
+        ('#if KUI_TOY_CDDA_CARD\nA\n#endif\n#if KUI_TOY_WIRE_STAND\nT\n#endif\nB\n', 'B\n'),
     ]
     for source, expected in cases:
         got = resolve_toy_switches(source)
