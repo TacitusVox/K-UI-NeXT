@@ -72,7 +72,6 @@ static unsigned long checks;
 #define REST UINT32_C(0x40000000) /* SR between heartbeats: the game's, mask 0 */
 #define TCNT_START UINT32_C(0xf0000000)
 #define SECOND 781250u
-#define TIMER_TICKS_TEST UINT32_C(0xf0000)  /* TIMER_TICKS of the output */
 #ifndef KUI_TOY_CDDA_ADPCM
 #define KUI_TOY_CDDA_ADPCM 0
 #endif
@@ -117,16 +116,8 @@ static uint64_t timer_stopped_at;    /* TMU0 stands still from here while TSTR's
 static bool frozen;                  /* no store may be made at all */
 static unsigned family, pair[2];
 static bool mute_readback;           /* the CD mixers read nothing */
-static bool timers_rest;             /* the chip's timers B and C read the same at every look */
-static unsigned prescale[2];         /* B's and C's prescale, where they count */
-static unsigned long timer_reads;
-static uint32_t timer_first[3];      /* each timer's first word read in a ring that runs */
-static bool timer_read[3];
-/* A heartbeat's reads of the timers: their words and when, the first six. */
-static unsigned beat_timer_reads;
-static uint32_t beat_words[6];
-static uint64_t beat_at[6];
-static unsigned long long_pairs, pairs_summed;
+static bool timers_rest;             /* the chip's timer B reads the same at every look */
+static bool timer_c_counts;          /* timer C counts in its two lowest bits */
 /* A ring that runs reads the driver's count and then TMU0, which the count
  * is held against. No access of the bus may stand between the two (each
  * takes the model's time, and on the console can wait for the G2 FIFO):
@@ -528,28 +519,12 @@ uint32_t kui_toy_cdda_output_test_read(uint32_t address, unsigned width) {
         return UINT32_C(0xdead0000) + torn_left;
     }
     if(address == UINT32_C(0xa0702c00))return arm_reset;
-    /* The chip's timers, which the output only reads: A the driver's own,
-     * reloaded every 44 frames as MANATEE's; B and C counting the chip's
-     * frames at their prescale, which their words carry in bits 8 to 10;
-     * or B and C at rest. */
-    if(address - UINT32_C(0xa0702890) <= 8u && !(address & 3u)) {
-        const unsigned which = (address - UINT32_C(0xa0702890)) / 4u;
-        const uint64_t frames = now * 882u * (uint64_t)(1000000 + ppm) / (15625u * UINT64_C(1000000));
-        uint32_t word = 212u + (uint32_t)(frames % 44u);
-        if(which)word = timers_rest ? (which == 1u ? 0x0100u : 0x0733u) :
-            prescale[which - 1u] << 8 | (uint32_t)(frames >> prescale[which - 1u] & 255u);
-        ++timer_reads;
-        if(beat_timer_reads < 6u) {
-            beat_words[beat_timer_reads] = word;
-            beat_at[beat_timer_reads] = now;
-        }
-        ++beat_timer_reads;
-        if(O.phase == KUI_TOY_CDDA_OUT_RUN && !timer_read[which]) {
-            timer_read[which] = true;
-            timer_first[which] = word;
-        }
-        return word;
-    }
+    /* The chip's timers B and C: B a count of frames with its control bits
+     * above it, C at rest (or both at rest). The output only reads them. */
+    if(address == UINT32_C(0xa0702894))
+        return timers_rest ? 0x0100u : 0x0100u | (uint32_t)(now * 882u / 15625u & 255u);
+    if(address == UINT32_C(0xa0702898))
+        return timer_c_counts ? 0x0700u | 0x30u | (uint32_t)(now * 882u / 15625u / 64u & 3u) : 0x0733u;
     if(address == UINT32_C(0xa0702040) || address == UINT32_C(0xa0702044))
         return mute_readback ? 0u : mixer[(address - UINT32_C(0xa0702040)) / 4u];
     if(family && address == SOUND + (family == GEN2 ? 0x12418u : 0x13418u)) {
@@ -744,14 +719,7 @@ static void fresh(void) {
     access_ticks = 1u;
     store_ticks = 0u;
     fifo_stuck = frozen = mute_readback = card_idle = card_skips = inclusive = timers_rest = false;
-    count_was_read = false;
-    prescale[0] = 0u;
-    prescale[1] = 7u;
-    timer_reads = long_pairs = pairs_summed = 0u;
-    for(unsigned i = 0; i < 3u; ++i) {
-        timer_read[i] = false;
-        timer_first[i] = 0u;
-    }
+    timer_c_counts = count_was_read = false;
     strict = true;
     /* The console's: TMU0 a quarter of a percent slow against the chip. */
     ppm = 2500;
@@ -790,41 +758,9 @@ static void beat(uint32_t ticks) {
     count_was_read = false;
     uint32_t sector = 0u, passes = 0u;
     const bool live = D.state == KUI_TOY_CDDA_PLAYING && oracle(tcnt(), &sector, &passes);
-    beat_timer_reads = 0u;
-    const uint32_t timed_before = O.timed;
-    struct kui_toy_cdda_timer timer_before[3];
-    memcpy(timer_before, O.timer, sizeof(timer_before));
     /* As the worker's heartbeat calls it. */
     kui_toy_cdda_consumer_heartbeat();
     stretch_live = false;
-#if KUI_TOY_CDDA_ADPCM
-    /* Test 90: the timers' study, a pair at a time. A heartbeat reads the
-     * three early and late or not at all; a pair is summed whole, its
-     * steps the late word's count less the early's and its ticks theirs to
-     * a few, while the sums are open and the two lie within PAIR_TICKS; a
-     * pair further apart is not summed. The first look to read all six
-     * keeps its early words and its late low bytes. */
-    CHECK(!beat_timer_reads || beat_timer_reads == 3u || beat_timer_reads == 6u);
-    for(unsigned i = 0; i < 3u; ++i) {
-        const uint32_t steps = O.timer[i].counts - timer_before[i].counts, ticks = O.timer[i].ticks - timer_before[i].ticks;
-        CHECK(beat_timer_reads == 6u || (!steps && !ticks));
-        if(beat_timer_reads != 6u)continue;
-        const uint64_t span = beat_at[3u + i] - beat_at[i];
-        if(span > 4000u + 8u || timer_before[i].ticks >= TIMER_TICKS_TEST) {
-            CHECK(!steps && !ticks);
-            long_pairs += span > 4000u + 8u;
-        } else if(span + 8u < 4000u) {
-            CHECK(steps == ((beat_words[3u + i] - beat_words[i]) & 255u) && ticks + 8u >= span && ticks <= span + 8u);
-            ++pairs_summed;
-        }
-    }
-    if(O.timed == 2u && timed_before != 2u) {
-        CHECK(beat_timer_reads == 6u && O.first[0] == (beat_words[0] | beat_words[1] << 16));
-        CHECK(O.first[1] == (beat_words[2] | (beat_words[5] & 255u) << 16 | (beat_words[4] & 255u) << 24));
-    }
-#else
-    CHECK(!beat_timer_reads && timed_before == O.timed && !memcmp(timer_before, O.timer, sizeof(timer_before)));
-#endif
     CHECK(sr == rest);
     if(count_was_read && before == KUI_TOY_CDDA_OUT_RUN && O.phase == KUI_TOY_CDDA_OUT_RUN)CHECK(O.played_tick == count_read_at);
 #if KUI_TOY_CDDA_ADPCM
@@ -1967,61 +1903,28 @@ static void aligned(void) {
         if(build)manatee1(false);
         else manatee2();
         timers_rest = build != 0u;
-        CHECK(!timer_reads);
+        timer_c_counts = !build;
         play(1000u, 9000u, 0u, 0);
         run(2000u);
         const int64_t early = drive_ahead();
         CHECK(early > -1200 && early < 1200);
-        /* The timers' first words: those the first look of the ring read,
-         * A's and B's, C's and two late bytes, and at rest (the second
-         * build) B 0100 and C 0733 early and late. Nothing was stored for
-         * any: the model takes no store outside the ring and the two
-         * channels. */
-#if KUI_TOY_CDDA_ADPCM
-        CHECK(O.timed == 2u && timer_read[0] && timer_read[1] && timer_read[2]);
-        CHECK(O.first[0] == (timer_first[0] | timer_first[1] << 16) && (O.first[1] & 0xffffu) == timer_first[2]);
-        CHECK((O.first[0] & 0xffffu) >= 212u && (O.first[0] & 0xffffu) < 256u);
-        if(build)CHECK(O.first[0] >> 16 == 0x0100u && O.first[1] == 0x00330733u);
-        else CHECK(O.first[0] >> 24 == prescale[0] && (O.first[1] >> 8 & 255u) == prescale[1]);
-#else
-        /* (Samples in a place of the table's: no room for the study.) */
-        CHECK(!timer_reads && !O.timed);
-#endif
+        /* Timers B and C as read, each with control bits above its count
+         * that are not the count's: B's count seen to change in every bit
+         * by now and C's in its lowest two, or (the second build here)
+         * both at rest, C at 0x33. Nothing was stored for either: the model
+         * takes no store outside the ring and the two channels. */
+        CHECK(O.timed && (O.timers >> 8 & 0xfcu) == 0x30u && (O.timers & 255u) == (build ? 0u : 3u));
+        CHECK(!build || (O.timers >> 8 & 255u) == 0x33u);
+        CHECK((O.timers >> 16 & 255u) == (build ? 0u : 255u) && (!build || !(O.timers >> 24)));
         /* (The least lead: of the whole play, and of the looks a second
          * and more into the ring, which a play's start does not reach.) */
         CHECK(O.lead_least < 6000u && O.lead_run > O.lead_least + 2000u && O.lead_run < O.frames);
         run(60000u);
         const int64_t late = drive_ahead();
         CHECK(O.keys == 1u && !O.restarts && !wrong_frames);
-        /* Each timer's steps over its pairs of reads, against its rate:
-         * B's at 44.1 kHz to a hundredth, C's at 344.5 Hz to a tenth (it
-         * steps once in a few pairs: TMU0's ticks to its steps are many);
-         * A, reloaded every 44 steps, steps 212 more at each reload, so the
-         * sum says only that it was seen to move as no count does. At rest
-         * nothing steps. The ticks stop where they reach 1.26 s. */
-        for(unsigned i = 0; i < 3u && KUI_TOY_CDDA_ADPCM; ++i) {
-            const struct kui_toy_cdda_timer *t = &O.timer[i];
-            CHECK(t->ticks >= TIMER_TICKS_TEST && t->ticks <= TIMER_TICKS_TEST + 4000u);
-            const double rate = t->ticks * (882.0 / 15625.0) * (1.0 + ppm / 1e6);
-            if(!i)CHECK(t->counts > 4.0 * rate);
-            else if(build)CHECK(!t->counts);
-            else if(i == 1u)CHECK(t->counts > rate * 0.99 && t->counts < rate * 1.01);
-            else CHECK(t->counts > rate / 128.0 * 0.9 && t->counts < rate / 128.0 * 1.1);
-        }
         /* (A sector is 588 frames, and the drive's position a whole one.) */
         CHECK(late - early < 900 && early - late < 900);
     }
-#if KUI_TOY_CDDA_ADPCM
-    /* Test 90: looks that run long. The card takes 1,500 ticks a block:
-     * a look that fills runs past PAIR_TICKS between its early and late
-     * reads, and its pair is not summed; a look that does not fill is. */
-    fresh();
-    manatee2();
-    card_ticks = 1500u;
-    play(1000u, 9000u, 0u, 0);
-    run(8000u);
-    CHECK(sounding() && long_pairs > 20u && pairs_summed > 20u);
-#endif
     printf("PASS the drive on the chip's clock: a minute into a play its position stands where it stood from the music two seconds in, to a sector\n");
 }
 /* Test 89: a play that is not repeated ends for the game when its music

@@ -133,13 +133,7 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #define CHANNELS UINT32_C(0xa0700000)
 #define MIXER UINT32_C(0xa0702040)
 #define ARM_RESET UINT32_C(0xa0702c00)
-#define TIMERS UINT32_C(0xa0702890)  /* the chip's timers A, B and C: only read */
-/* (A pair of a timer's reads further apart than PAIR_TICKS is not summed:
- * a count of 44.1 kHz turns over in 4,535 ticks. The sums stop at
- * TIMER_TICKS, 1.26 s of TMU0: at 44.1 kHz 55,700 steps, at its slowest
- * prescale 435.) */
-#define PAIR_TICKS 4000u
-#define TIMER_TICKS UINT32_C(0xf0000)
+#define TIMERS UINT32_C(0xa0702894)  /* the chip's timers B and C: only read */
 #define FIFO UINT32_C(0xa05f688c)
 #define FIFO_MASK 0x31u
 #define G2_DMA UINT32_C(0xa05f7800)
@@ -1060,49 +1054,6 @@ static void fill(struct bus *b, uint32_t room, bool low) {
     }
 }
 
-#if KUI_TOY_CDDA_ADPCM
-/* Test 90, read only: the sound chip's timers A, B and C. Test 89 found B's
- * and C's counts changing as read from this side of the bus, every first
- * read 00, and B under MANATEE 1 changing in some of its bits only. How fast
- * each counts is asked for a clock no driver has to keep (AUDIO64 keeps
- * none of the chip's time): a pair of reads within one look, TMU0 read at
- * once behind each, is a count's steps in a known time wherever the two
- * lie within a turn of the count. What is read goes to the report and into
- * nothing else; nothing is written to the chip. */
-static void timers(struct bus *b, bool late) {
-    uint32_t word[3];
-    for(unsigned i = 0; i < 3u; ++i) {
-        struct kui_toy_cdda_timer *t = &O.timer[i];
-        if(!once(b, TIMERS + 4u * i, &word[i])) {
-            /* (A first look whose words were not all read is not one.) */
-            if(O.timed == 1u)O.timed = 0u;
-            return;
-        }
-        const uint32_t tick = read32(TCNT0);
-        word[i] &= 0xffffu;
-        if(!late) {
-            t->was = word[i];
-            t->at = tick;
-        } else if(t->at - tick <= PAIR_TICKS && t->ticks < TIMER_TICKS) {
-            t->counts += (word[i] - t->was) & 255u;
-            t->ticks += t->at - tick;
-        }
-    }
-    if(!late && O.timed != 2u) {
-        O.first[0] = word[0] | word[1] << 16;
-        O.first[1] = word[2];
-        O.timed = 1u;
-    } else if(late && O.timed == 1u) {
-        O.first[1] |= (word[2] & 255u) << 16 | (word[1] & 255u) << 24;
-        O.timed = 2u;
-    }
-}
-#else
-/* (The way with samples in a place of the table's has no room for the
- * study: it reads no timer.) */
-#define timers(b, late) ((void)(b), (void)(late))
-#endif
-
 /* The driver and the two channels by its records: 1 read, and busy says
  * which the game uses; 2 the records do not prove them, 3 they leave no
  * two channels (both busy); 0 another driver, or none (why); -1 the bus. */
@@ -1370,15 +1321,25 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
         O.finished = 1u;
         O.audio_end = O.written;
     }
-    /* (Read only, the chip's timers: behind the clock's own reads, which
-     * nothing may stand between, and again behind the fill.) */
-    timers(b, false);
+    /* Test 89, read only: the sound chip's timers B and C, which no MANATEE
+     * build loads or asks an interrupt of. Whether they read back as a
+     * count from this side of the bus is asked for a clock no driver has
+     * to keep (AUDIO64 keeps none of the chip's time). What is read goes
+     * to the report and into nothing else; the reads come behind the
+     * clock's own, which nothing may stand between. */
+    uint32_t timer[2];
+    if(once(b, TIMERS, &timer[0]) && once(b, TIMERS + 4u, &timer[1])) {
+        const uint32_t both = (timer[0] & 255u) << 24 | (timer[1] & 255u) << 8;
+        if(!O.timed) {
+            O.timed = 1u;
+            O.timers = both;
+        } else O.timers |= ((both ^ O.timers) & UINT32_C(0xff00ff00)) >> 8;
+    }
     const uint32_t most = O.frames - margin - EDGE;
     if(ahead < most) {
         fill(b, most - ahead, ahead < (O.frames / 3u > WATER_FRAMES ? O.frames / 3u : WATER_FRAMES));
         if(O.broken)restart(b, busy);
     }
-    timers(b, true);
 }
 
 static bool bus_begin(struct bus *b, uint32_t now, uint32_t *sr) {
