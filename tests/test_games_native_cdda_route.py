@@ -150,6 +150,22 @@ def synthetic_cdda_module():
     return rewrap(synthetic_package(dual=records, native_wide=True), SYNTHETIC_BUILD)       # KUINMP01, 160 slots
 
 
+def session_cdda_module():
+    """A session-control build of the combined module with the VMU toggle and the mode slot:
+    only its session descriptor (KUISES01, the 0x51000 lease) keeps it from the CD music
+    reader's path, which prepares no in-game session."""
+    from test_games_retail import synthetic_package
+    from vmu_native_cache_seed import template_seed
+    descriptor = bytearray(18432)
+    descriptor[:8] = b"KUISES01"
+    struct.pack_into("<II", descriptor, 8, 1, len(descriptor))
+    records = (struct.pack("<8I", 0x3152444B, 0x4C415544, 1, 32, 1, 2, 0x51000, 0) +      # KDR1DUAL, general lease
+               struct.pack("<8I", 0x5649554B, 0x3130544D, 1, 32, 7, 0x47000, 0x30000, 1) +  # KUIVMT01 toggle
+               b"KUINVM01" + struct.pack("<II", 1, 32) + bytes(16) +                         # v1 mode slot
+               template_seed() + bytes(descriptor))
+    return rewrap(synthetic_package(dual=records, native_wide=True), SYNTHETIC_BUILD)
+
+
 def refused_modules(module):
     """Files at the CD music reader's path that K-UI must not use (R2, R3)."""
     from test_games_retail import synthetic_package, dual_package
@@ -165,6 +181,7 @@ def refused_modules(module):
     return {"R2 corrupt": (bytes(corrupt), R2),
             "R3 Standard package": (synthetic_package(), R3),
             "R3 session-control dual package": (dual_package("native-dual-session-report", 0x51000, session=True), R3),
+            "R3 session-control dual package with the VMU toggle": (session_cdda_module(), R3),
             "R3 dual package without the VMU toggle": (plain_dual, R3),
             "R3 general lease without session controls": (rewrap(general[:64] + bytes(payload), SYNTHETIC_BUILD), R3),
             "R3 malformed map capability": (rewrap(general[:64] + bytes(malformed_map), SYNTHETIC_BUILD), R3)}
