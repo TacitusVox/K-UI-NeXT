@@ -1,0 +1,257 @@
+K-UI 3.0 RC1 SD runtime 8e1161da2808
+Log truncated: no
+Running K-UI 3.0 RC1 SD runtime build 8e1161da2808
+Clock: 2026-11-29 08:56:10 local (RTC); new file dates follow it
+Video: 640x480 NTSC interlaced, buffered
+Diagnostic code and fonts are loaded entirely in RAM.
+Replace boot CD with a known-good retail GD-ROM; close lid.
+Diagnostics page: A disc samples; X SD test; Y save log.
+Use a spare test card for write tests. No formatting; existing files preserv
+ed.
+K-UI launcher: Disc Ripper, VMU, Memory, Network, Settings, Diagnostics, GD 
+Play and Music.
+B skips the startup splash/chime. Home Y cycles menu music volume/off.
+Ripper: A new dump (confirm), X resume latest matching disc, Y verify.
+B returns home while idle; during work it stops and checkpoints.
+New dumps use game-named folders in /Games; duplicates get a number.
+Home/Ripper L/R: previous/next song. Ripper Start: Advanced, destination and
+ settings.
+Newly inserted GD-ROM titles appear while idle; the drive stays ready for 45
+ seconds.
+The boot disc stays stopped; disc apps start the drive when requested.
+System Settings: video, memory display and menu music. Hold Y on runtime sta
+rt for safe video.
+Reports say if a dump matches Redump/TOSEC (copy data/known-dumps/*.db to KU
+I/).
+Capture defaults: CRC32, no automatic readback. Y Verify rereads saved files
+.
+Saved preferences apply first; explicit /KUI/bench.cfg keys override them.
+Capture/Resume/Verify auto-save a report after ending. Wait for READY.
+Diagnostics R trigger: isolated benchmarks from /KUI/bench.cfg.
+The screen redraws 2x a second while working, which frees CPU (ui_hz=full: o
+ff).
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Loaded /KUI/settings-b.bin sequence=2
+Loaded destination /Games sequence=3
+Settings load: complete
+Disc stopped; idle checks do not initialize or read it.
+mstats [runtime ready] (bytes; main RAM excludes VRAM/audio)
+RAM total=16777216 used/reserved~=9083816 available~=7693400
+RAM sampled peak used/reserved=9083816
+Image+BSS=8215332 firmware reserve=65536 main stack reserve=65536
+Heap max system bytes=738524
+Heap system bytes=738524 in use bytes=737412 free bytes=1112
+Unclaimed main RAM=7692288; worker stacks included in heap
+Video framebuffers=7987200 bytes in separate VRAM
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Previous Games scan report:
+build=2a4bfcfe9a76
+phase=complete
+last_work_phase=commit-readback
+root=/Games/Tests
+entry_index=35
+entry_count=35
+page_offset=32
+image_path=
+transport=1
+stack_pointer=8c892dec
+Loaded /KUI/apps/system/settings-a.bin sequence=41
+System settings load: complete
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Disc insertion: CD inserted - insert a retail GD-ROM; BIOS result=0 status=2
+ type=32
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+VMU previous-session history refused (-4): Previous-session history is not c
+onfirmed; receipt retained for retry.
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Games list: 2 ms, 5/45 rows /Games
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Games list: 66 ms, 8/35 rows /Games/Tests
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Games inspect: /Games/Tests/Mr. Driller (USA)/Mr. Driller (USA).gdi
+Games result: Image inspected; optional CD music uses checked experimental a
+dapters
+Games format: GDI; boot=plain
+Games title: MR.DRILLER; product=T1402N region=U
+Games tracks=29 data=3 audio=26 bytes=1187350752
+Games audio: playback candidates=25 low-density tracks=1; inventory=represen
+ted by descriptor
+Games boot: 1ST_READ.BIN LBA=548541 bytes=939488
+Games inspection bytes read=8346; tested audio status=0; no complete-disc ve
+rification or launch
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Native VMU emulation: On; background reader selection is unchanged
+Retail boot storage: SCI microSD
+Retail image: GDI, session LBA 45000
+Retail boot: This CD music reader has no virtual VMU, and Virtual VMU is On.
+ Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+Retail boot: This CD music reader has no virtual VMU, and Virtual VMU is On.
+ Set CD music Off, or Virtual VMU Off; saves then need a real VMU
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Theme operation 133: complete, 212 ms
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)

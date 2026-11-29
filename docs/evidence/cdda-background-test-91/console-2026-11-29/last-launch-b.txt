@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000000702
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.1
+build: 8e1161da2808
+image: /games/toy_commander/toy_commander.gdi
+reader: Standard
+storage: SCI microSD
+encoding: Plain
+cd music: on
+profile: Native admitted profile (New (X) chosen)
+package: /kui/apps/games/cdda-toy-raw.kui
+source module build: f8807cb16561
+source module payload bytes: 85312
+source module crc32: 0F2775EB
+product: MK-57020
+title: TOY COMMANDER
+bootfile: 1GUTH.BIN
+ip bytes: 32768
+ip crc32: 38BA2868
+source executable bytes: 748444
+source executable crc32: CDC493B3
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 75037C0A

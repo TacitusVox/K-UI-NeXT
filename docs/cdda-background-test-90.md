@@ -211,8 +211,12 @@ What it shows:
    console (the cable, the display). Not yet isolated: the next round
    compares Test 89's file and this one in the same session, on the same
    cable.
-   **Attributed to the study, 29 November.** The comparison above is not
-   needed.
+   **Attributed to the study, 29 November; confirmed by elimination the
+   same day.** Test 91's round ran Test 89's file as the control in the same
+   session: Mr. Driller read 6.4% rebuilt and 0.17 re-reads a second on it
+   and on Test 91's (Test 89's reader on this stage), so the stage is
+   excluded and the study is the cause (`cdda-background-test-91.md`,
+   Console result). The comparison above is not needed.
    - The owner: "test 90 was on regular yellow-white-red cables ... VGA
      died this morning when the TV died".
    - On the host, two agents rebuilt both modules byte for byte. Their

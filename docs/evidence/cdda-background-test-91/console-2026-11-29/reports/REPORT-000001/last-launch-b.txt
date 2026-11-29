@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000000700
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.1
+build: 8e1161da2808
+image: /games/tests/nihon pro mahjong renmei kounin - tetsuman menkyokaiden (japan)/nihon pro mahjong renmei kounin - tetsuman menkyokaiden (japan).gdi
+reader: CD music reader, New (X)
+storage: SCI microSD
+encoding: Plain
+cd music: on
+profile: CD music reader
+package: /kui/apps/games/retail-native-cdda.kui
+source module build: 8e1161da2808
+source module payload bytes: 348652
+source module crc32: 1FCFE6A1
+product: T18701M
+title: TETSUMAN MENKYOKAIDEN
+bootfile: 1ST_READ.BIN
+ip bytes: 32768
+ip crc32: 9EE106FA
+source executable bytes: 391680
+source executable crc32: 783B9B2C
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 1074149E

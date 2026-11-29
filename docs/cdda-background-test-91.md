@@ -1,7 +1,9 @@
 # Test 91: CD music from the menu, part 1 of normal use: the K-UI route and the CD music reader
 
-Status: packaged 29 November 2026 02:45 CST, delivered to the owner; not yet run on a
-console. K-UI build `8e1161da2808` and the CD music reader at
+Status: packaged 29 November 2026 02:45 CST, delivered to the owner and run
+on the console the same morning (Console result): the route works, the
+card's repairs are back at Test 89's, and Toy Commander keeps its old
+adapter's slow video. K-UI build `8e1161da2808` and the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `8e1161da2808`. A test K-UI
 and a test module, manual copy only, not accepted components.
 
@@ -172,6 +174,86 @@ Questions, and what decides them before the result arrives:
 3. **First and repeat**: `launch-timing.txt` of steps 11 and 12 (copies
    (2) and (3)), K-UI to bootstrap only; the comparison on two or three
    games is 95's.
+
+## Console result
+
+The owner's runs of 29 November 2026 (about 08:20 to 09:00 by the K-UI's
+clock), with the files from the card: `KUI/SURVEY/STREAM.TXT` (ID
+29337F0440ADA392810638DD72F89E19, 6 of its hundred slots used, SHA-256
+`77a8eafe...9271`), the five timing files of `/T91`, both last-launch
+records and two report folders, all in
+`docs/evidence/cdda-background-test-91/console-2026-11-29/` with the tool's
+listing and the reports spelled out (`reports.txt`). The owner's words:
+"Toy Commander is back to running like garbage - the videos are slideshows.
+Bonus: the gameplay is also slow/laggy." And: "I got a stop error when I
+launched mr driller with virtual VMU on (we never figured that one out
+soooo). I didn't take a photo with Toy Commander (didn't know what to do for
+that one)". Photographs: the stop screen of step 20, and Diagnostics with
+`Build 8e1161da2808`.
+
+Every log, timing file and launch record names K-UI `8e1161da2808`
+("Running K-UI 3.0 RC1 SD runtime build 8e1161da2808").
+
+| Slot | Game, file | Driver | In the report |
+|---|---|---|---|
+| 0 | Mr. Driller, the control (TEST 89, `d4d5871818df`) | MANATEE 2.02.02 (`8AF6`) | 6 PLAY, 6 key-ons, no ring begun again; 95.6 s. Least lead 107 ms. Card: **6.4% rebuilt**, 16 read again (0.17 a second) |
+| 1 | Mr. Driller, the control again | MANATEE 2.02.02 | 3 PLAY, none begun again; 65.3 s. **6.4%**, 11 read again (0.17) |
+| 2 | Mr. Driller, Test 91 (`8e1161da2808`) | MANATEE 2.02.02 | 3 PLAY, none begun again; 145.6 s. Least lead 107 ms. **6.4%**, 26 read again (0.18) |
+| 3 | Mr. Driller, Test 91, the repeat launch | MANATEE 2.02.02 | 3 PLAY, none begun again; 54.5 s. **6.4%**, 9 read again (0.17) |
+| 4 | KOF Dream Match 1999, Test 91 | MANATEE 1.01.3b (`1C1F`) | 9 PLAY, 11 PAUSE, none begun again; 194.8 s. Least lead 49 ms. **6.0%**, 1,936 read again (9.9 a second, as under every build); one CRC16 failure and one lost start token, read again |
+| 5 | Tetsuman Menkyokaiden, Test 91, its VMU in from the launch, one save | MANATEE 1.01.40 (`2CF9`) | 7 PLAY, none begun again; 143.8 s. Least lead 108 ms. **6.8%**, 44 read again (0.31) |
+
+ChuChu Rocket was not run (no report, no timing file).
+
+| Launch (timing file) | Press to handoff | SDK proof |
+|---|---|---|
+| Mr. Driller, the control | 5.28 s | reused (GMCACHE, a record of the same module from Test 89's round) |
+| Mr. Driller, Test 91 | 6.71 s | worked out (1.02 s) |
+| Mr. Driller, Test 91, repeat | 5.34 s | reused |
+| KOF Dream Match 1999 | 12.05 s | worked out |
+| Tetsuman Menkyokaiden | 5.28 s | worked out |
+
+What it shows:
+
+1. **The route works.** CD music On with New (X) and Virtual VMU Off took
+   the CD music reader at its own path in every launch (`reader: CD music
+   reader, New (X)`, `source_module_path: 0:/KUI/apps/games/retail-native-cdda.kui`),
+   and the music played in Mr. Driller, KOF and Tetsuman with no ring begun
+   again. Check executable logged every Diagnostics line in order, the
+   reader's identity last before "Retail boot prepared"
+   (`reports/REPORT-000001`). With Virtual VMU On, R1 was refused with its
+   text, repeated after the timing lines (`reports/REPORT-000002`). The
+   problem report lists the new file.
+2. **The card's repairs are back at Test 89's.** Mr. Driller reads 6.4%
+   rebuilt and 0.17 to 0.18 re-reads a second on both files, in the same
+   session, as Tests 88 and 89 (6.39 and 6.38%, 0.19 and 0.18); Test 90's
+   11.8% is gone. With the control equal, the stage is excluded and Test
+   90's timer study stays the cause by elimination (Console test, the
+   first row). KOF reads as under every build. Tetsuman reads a little
+   above Tests 88 and 89 (6.45, 6.37%; 0.23, 0.18 a second), in gameplay
+   with a VMU save, where those were menu music.
+3. **The repeat launch reuses its proof**: 6.71 s to 5.34 s for Mr.
+   Driller. The comparison on two or three games stays 95's.
+4. **Toy Commander keeps its adapter** (`last-launch-b.txt`: `reader:
+   Standard`, `profile: Native admitted profile (New (X) chosen)`, package
+   `cdda-toy-raw.kui`, `f8807cb16561`, payload CRC `0F2775EB`). Its music
+   played; its movies were slideshows and its gameplay slow. That is the
+   adapter's own way, the Standard reader's, as with CD music On under every
+   earlier K-UI (its FMV stalls are known since v2.0, `release-v2.0-notes.md`;
+   `game-profiles.md`). The fluid movies of Tests 76 and 77 were the Toy
+   stream reader's, with CD music Off, which plays none of Toy Commander's
+   AUDIO64 music. Toy Commander gets both only when the CD music reader
+   plays AUDIO64 (step 4, next after part 1 by the owner's order) and K-UI
+   then sends it there.
+5. **The stop screen is the test file at the CD music Off path, not a
+   fault.** `KUI/apps/games/retail-native-dual.kui` on the card is still
+   Test 90's module (`43d9c8be4c02`, the module headers and step 20's
+   record), which has no virtual VMU: with Virtual VMU On its stage stops
+   with "THIS TEST BUILD NEEDS VIRTUAL VMU OFF", as built. The owner's own
+   reader goes back there for normal play. The other readers on the card are
+   Main's VGA builds (`a9b5e77aa222`), which the new K-UI admits.
+6. **One CRC16 failure** in KOF (65,166 blocks), the first in Tests 85 to
+   91: the block was read again, as the byte-repair rule has it.
 
 ## Known limits
 

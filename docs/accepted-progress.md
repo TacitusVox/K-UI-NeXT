@@ -56,7 +56,7 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
-## CD music from the menu, part 1: console test pending, 8e1161da2808, 2026-11-29
+## CD music from the menu, part 1: on the console 29 November, 8e1161da2808, 2026-11-29
 
 Delivered: `KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip`, K-UI
 build `8e1161da2808` (commit `8e1161da`) and the CD music reader
@@ -79,9 +79,15 @@ packaged reader (0x801 stages what CD music Off stages), the options, both
 lines' suites, the owner's modules admitted in their roles, two review
 workflows with every finding checked and 59 mutations.
 
-Not accepted by this delivery: nothing of it has run on a console. Its round
-also asks whether the card's repairs come back to Test 89's, with Test 89's
-own file as the control.
+Run on the console on 29 November 2026 ([record](cdda-background-test-91.md),
+Console result): every CD music launch took the CD music reader at its own
+path and played (Mr. Driller, KOF Dream Match 1999, Tetsuman Menkyokaiden);
+the card's repairs are back at Test 89's (Mr. Driller 6.4% rebuilt, 0.17 to
+0.18 re-reads a second, the same with Test 89's own file in the same
+session); the repeat launch reused its proof (6.71 s to 5.34 s); the
+Diagnostics lines and the Virtual VMU refusal showed as built; Toy Commander
+kept its adapter, with the adapter's known slow movies and gameplay. Not an
+accepted component: the reader is a test module (report kept) until 95.
 
 ## Large programs K-UI cannot check are refused: console test pending, aaaba0ea3640, 2026-11-27
 
@@ -272,7 +278,8 @@ has 384 bytes free beside the virtual VMU, against about 11 KB of music,
 and the music's card path is the Toy stream reader's. Its proposal is a
 CD music reader of its own, with `f8807cb16561` unchanged
 (`cdda-normal-use-plan.md`); the owner chose it on 29 November, and Test
-91 delivered it that day (above, `8e1161da2808`), not yet run. The owner has reported no Windows CE or Smash Pack run
+91 delivered it that day (above, `8e1161da2808`) and ran it on the console:
+the route works and the card's repairs are back at Test 89's. The owner has reported no Windows CE or Smash Pack run
 under it; for those `1c71ba3afa17` and the 3.0 RC1 K-UI `93f13e84d989`
 remain the references.
 

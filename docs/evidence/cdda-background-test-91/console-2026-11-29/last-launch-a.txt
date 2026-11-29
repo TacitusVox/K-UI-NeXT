@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000000703
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.1
+build: 8e1161da2808
+image: /games/tests/mr. driller (usa)/mr. driller (usa).gdi
+reader: Background New (X)
+storage: SCI microSD
+encoding: Plain
+cd music: off
+profile: Off
+package: /kui/apps/games/retail-native-dual.kui
+source module build: 43d9c8be4c02
+source module payload bytes: 348812
+source module crc32: D4EB83AF
+product: T1402N
+title: MR.DRILLER
+bootfile: 1ST_READ.BIN
+ip bytes: 32768
+ip crc32: 1EA45EE5
+source executable bytes: 939488
+source executable crc32: 00000000
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: D9E99516

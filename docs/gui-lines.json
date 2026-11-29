@@ -20,7 +20,7 @@
   "source": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
   "delivered": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip (29 November 2026, 02:45 CST), docs/cdda-background-test-91.md",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no owner's log names 8e1161da2808. Until one does, a console result may still come from 'previous' or its 'before'",
+  "seen": "the owner's support reports of 29 November 2026, whose session logs begin 'Running K-UI 3.0 RC1 SD runtime build 8e1161da2808', and every launch record and timing file of Test 91's round (docs/evidence/cdda-background-test-91/console-2026-11-29)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",

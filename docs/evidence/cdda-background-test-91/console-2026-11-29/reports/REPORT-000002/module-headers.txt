@@ -1,0 +1,14 @@
+K-UI module headers
+Header checks only; payloads are not reread.
+/KUI/runtime.kui | build=8e1161da2808 payload=3847580 memory=8215332 crc32=5a44a8e5
+/KUI/apps/games/retail-boot.kui | build=a9b5e77aa222 payload=261376 memory=261376 crc32=86b04402
+/KUI/apps/games/retail-native-dual.kui | build=43d9c8be4c02 payload=348812 memory=348812 crc32=d4eb83af
+/KUI/apps/games/retail-native-dual-a1.kui | build=a9b5e77aa222 payload=313664 memory=313664 crc32=3bdae0a6
+/KUI/apps/games/retail-native-standalone.kui | build=a9b5e77aa222 payload=72784 memory=72784 crc32=c3e5a00e
+/KUI/apps/games/ce-probe.kui | not installed
+/KUI/apps/games/ce-cdda-armada.kui | build=1ba2fa7e7040 payload=138540 memory=138540 crc32=a2f1fe09
+/KUI/apps/games/ce-cdda-bam4.kui | build=1ba2fa7e7040 payload=135332 memory=135332 crc32=23a93e11
+/KUI/apps/games/ce-cdda-worms.kui | build=1ba2fa7e7040 payload=136260 memory=136260 crc32=0074d23c
+/KUI/apps/games/ce-cdda-wwp.kui | build=1ba2fa7e7040 payload=135972 memory=135972 crc32=f219336e
+/KUI/apps/games/retail-physical.kui | build=a9b5e77aa222 payload=101008 memory=101008 crc32=e6ec7b4d
+/KUI/apps/games/retail-native-cdda.kui | build=8e1161da2808 payload=348652 memory=348652 crc32=1fcfe6a1

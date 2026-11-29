@@ -41,9 +41,9 @@ No game executable was on this machine. Nothing here is original-backed.
 ## Short answer
 
 1. **Test 90's doubled card repairs come from Test 90's own timer
-   study.** The cause is attributed, not yet confirmed by a same-session
-   comparison. The next round confirms it with one control launch, and no
-   separate check is needed. See The card errors.
+   study.** The cause was attributed; Test 91's round confirmed it by
+   elimination with one control launch of Test 89's file (both files 6.4%
+   in Mr. Driller, `cdda-background-test-91.md`). See The card errors.
 2. **Step 5 is not a move of the player into the reader that ships.**
    - Room: the installed worker has 384 bytes free beside the virtual
      VMU, and the music needs about 11 KB there.

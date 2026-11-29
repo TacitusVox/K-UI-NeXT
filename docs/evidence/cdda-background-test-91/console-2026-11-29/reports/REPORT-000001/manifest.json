@@ -1,0 +1,16 @@
+{
+  "schema":"kui.support-report.v1",
+  "version":"3.0.0-rc.1",
+  "build":"8e1161da2808",
+  "clock_valid":true,
+  "created_local":"2026-11-29T08:51:33",
+  "files":[
+    {"name":"session-log.txt","bytes":25822,"crc32":"9d2ea208"},
+    {"name":"module-headers.txt","bytes":1209,"crc32":"3a87ce1f"},
+    {"name":"games-scan.txt","bytes":176,"crc32":"f7cf995f"},
+    {"name":"last-launch-a.txt","bytes":735,"crc32":"baaa50e0"},
+    {"name":"last-launch-b.txt","bytes":839,"crc32":"9d2ee4be"}
+  ],
+  "unavailable_optional_inputs":1,
+  "launch_reports_describe_preparation":true
+}
