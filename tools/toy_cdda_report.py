@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 90), each
+"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 93), each
 with its CD rows spelled out.
 
 usage: python3 -I tools/toy_cdda_report.py STREAM.TXT
@@ -18,8 +18,9 @@ WHY = {0: 'none', 1: 'no admitted driver', 2: 'the sound CPU held', 3: 'another 
        5: 'the ring', 6: 'a channel taken', 7: 'a key dropped too often', 8: 'the timer'}
 RING = {1: 'no place among the table\'s pairs', 2: 'a pair came to lie in it', 3: 'a guard line overwritten'}
 FAMILY = {0: 'none', 1: 'MANATEE 2', 2: 'MANATEE 1 from 1.01.37', 3: 'older MANATEE 1', 4: 'NAMIHEI', 5: 'AUDIO64'}
-# Reason 4's detail (Test 88): the records are proved and leave no pair.
-PROOF = {1: 'the split leaves no two stream ports'}
+# Reason 4's detail (Test 88): the records are proved and leave no pair;
+# (Test 93) the driver is AUDIO64's MIDI/DA hybrid, which is not admitted.
+PROOF = {1: 'the split leaves no two stream ports', 2: 'AUDIO64\'s MIDI/DA hybrid, its ports\' base word 00801800: not admitted'}
 STATE = {0: 'idle', 1: 'playing', 2: 'paused', 3: 'ended', 4: 'clock lost'}
 KIND = {0: '16-bit samples in a place of the table\'s', 1: 'ADPCM in a place of the table\'s',
         2: '16-bit samples in the driver\'s spare memory', 3: 'ADPCM in the driver\'s spare memory'}
@@ -46,8 +47,12 @@ def read(rows, v):
                (' (%s)' % RING.get(detail, 'detail 0x%X' % detail)) if why == 5 else
                (' (%s)' % PROOF[detail]) if why == 4 and detail in PROOF else (' (detail 0x%X)' % detail if detail else ''),
                FAMILY.get(o[0] >> 8 & 15, '?'), o[0] >> 12 & 15))
-        print('   the driver seen: version word %08X (%d.%02X.%02X), date hash %04X; channels %d and %d' %
-              (o[1], o[1] & 255, o[1] >> 8 & 255, o[1] >> 16 & 255, o[2] & 0xffff, o[2] >> 16 & 255, o[2] >> 24))
+        # (AUDIO64's version bytes, 01 50 or 01 5A and a letter: 1.80 or 1.90 and the build's letter.)
+        minor, build = o[1] >> 8 & 255, o[1] >> 16 & 255
+        named = ('%d.%d%c' % (o[1] & 255, minor, build) if (o[1] & 255) == 1 and minor in (0x50, 0x5a) and 0x61 <= build <= 0x7a
+                 else '%d.%02X.%02X' % (o[1] & 255, minor, build))
+        print('   the driver seen: version word %08X (%s), date hash %04X; channels %d and %d' %
+              (o[1], named, o[2] & 0xffff, o[2] >> 16 & 255, o[2] >> 24))
         frames = o[4] & 0xffff
         if frames:
             print('   the ring: at 0x%06X, %d frames a plane (%.0f ms); places taken %d; %s' %
@@ -153,9 +158,22 @@ def read(rows, v):
                           '44,100 / %d is %.1f (%+.1f%%)' % (name, steps, ms(ticks), hz, chip, 1 << n, 44100.0 / (1 << n),
                                                                (chip * (1 << n) / 44100.0 - 1.0) * 100.0))
     if m is not None:
-        if m[3]:
+        o = v.get('CD O ST V ID RING N')
+        audio64 = o is not None and (o[0] >> 8 & 15) == 5
+        if m[3] and audio64:
+            # (Test 93: AUDIO64's 0x18C counts its interrupts, one for 44
+            # frames where it asks for timer A's alone: 779.5 TMU0 ticks of
+            # the chip's time. The ring's clock is TMU0, corrected.)
+            ratio = m[4] / (m[3] * 781250.0 * 44.0 / 44100.0)
+            print('   AUDIO64\'s count of its interrupts (0x18C, read only): %d in %d of TMU0\'s ticks (%.1f s): %.2f a '
+                  'second by TMU0; as timer A\'s at one for 44 frames, TMU0 runs %+.0f parts in a million against the '
+                  'sound chip\'s clock, give or take %.0f (the output corrects TMU0 by -2,483)' %
+                  (m[3], m[4], m[4] / TICK, m[3] * TICK / m[4], (ratio - 1.0) * 1e6, 2e6 / m[3]))
+        elif audio64:
+            print('   AUDIO64\'s count of its interrupts (0x18C, read only): still over %d of TMU0\'s ticks (%.1f s): '
+                  'the driver asks for no interrupt; the ring\'s clock is TMU0, corrected' % (m[4], m[4] / TICK))
+        elif m[3]:
             # (A count is 176.4 frames; in MANATEE 1.01 before build 0x32, 176.)
-            o = v.get('CD O ST V ID RING N')
             slow = o is not None and (o[1] & 0xffff) == 0x0101 and (o[1] >> 16 & 255) < 0x32
             ratio = m[4] / (m[3] * 3125.0 * (176.0 / 176.4 if slow else 1.0))
             print('   the two clocks: %d counts of the driver\'s (%.1f s) in %d of TMU0\'s ticks: TMU0 runs %+.0f parts in '

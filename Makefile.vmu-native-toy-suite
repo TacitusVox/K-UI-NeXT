@@ -45,6 +45,9 @@ TOY_CDDA_OUTPUT ?= 0
 TOY_CDDA_VOLUME ?= 0
 TOY_CDDA_ADPCM ?= 0
 TOY_CDDA_SPARE ?= 0
+# Test 93: AUDIO64's standalone builds given output too
+# (src/loader/toy_cdda_output.c).
+TOY_CDDA_AUDIO64 ?= 0
 TOY_WIRE_STAY ?= $(TOY_WIRE_STEADY)
 # Test 76 leaves LATER out unless a build asks for it.
 TOY_WIRE_LATER ?= $(if $(filter 1,$(TOY_WIRE_FLUID)),0,$(TOY_WIRE_STEADY))
@@ -68,7 +71,7 @@ ifeq ($(TOY_WIRE_STREAM),1)
 ifeq ($(TOY_WIRE_TICK),1)
 TOY_WIRE_TEST := 69
 else ifeq ($(TOY_CDDA_ADPCM),1)
-TOY_WIRE_TEST := 92
+TOY_WIRE_TEST := 93
 else ifeq ($(TOY_CDDA_CARD),1)
 TOY_WIRE_TEST := 85
 else ifeq ($(TOY_CDDA_ROOM),1)
@@ -697,6 +700,21 @@ NATIVE_FLAGS += -DKUI_TOY_CDDA_SPARE=1
 else ifneq ($(TOY_CDDA_SPARE),0)
 $(error TOY_CDDA_SPARE must be 0 or 1)
 endif
+ifeq ($(TOY_CDDA_AUDIO64),1)
+# Test 93 (AUDIO64): the standalone builds of AUDIO64 (1.80 and 1.90) are
+# given output too: channels 62 and 63 while their ports' playing bytes are
+# 0, the ring in the driver's spare memory 0xD000..0xFFFF, keyed on again
+# after the driver stops a port, clocked by TMU0 corrected; its MIDI/DA
+# hybrids are refused. The worker alone: the auxiliary, the stage and the
+# low residents keep the bytes of a build without it.
+ifneq ($(TOY_CDDA_SPARE),1)
+$(error TOY_CDDA_AUDIO64 builds on TOY_CDDA_SPARE: use TOY_CDDA_SPARE=1)
+endif
+TOY_CDDA_OUTPUT_FLAGS += -DKUI_TOY_CDDA_AUDIO64=1
+NATIVE_FLAGS += -DKUI_TOY_CDDA_AUDIO64=1
+else ifneq ($(TOY_CDDA_AUDIO64),0)
+$(error TOY_CDDA_AUDIO64 must be 0 or 1)
+endif
 ifeq ($(TOY_WIRE_SAVE),1)
 # The stage alone is told, and it alone gains sources: the survey's file
 # format and the read-only lookup of its file. No other part's compilation
@@ -718,7 +736,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
 
 $(BUILD)/toy-suite-config: force-mode-config
 	@mkdir -p $(BUILD)
-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') > $@.tmp
+	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') > $@.tmp
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
 
@@ -899,7 +917,7 @@ TOY_CDDA_CARD_QUIET = TOY_WIRE_VMU=0 TOY_WIRE_SAVE=$(TOY_WIRE_SAVE) TOY_SURVEY_M
  TOY_WIRE_STAND=$(TOY_WIRE_STAND) \
  TOY_CDDA_ROOM=$(TOY_CDDA_ROOM) TOY_CDDA_HOOK=$(TOY_CDDA_HOOK) TOY_CDDA_DRIVE=$(TOY_CDDA_DRIVE) \
  TOY_CDDA_KEEP=$(TOY_CDDA_KEEP) TOY_CDDA_SURVEY=$(TOY_CDDA_SURVEY) TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0 \
- HOST_CC="$(HOST_CC)" BUILD_ID=$(BUILD_ID)
+ TOY_CDDA_AUDIO64=0 HOST_CC="$(HOST_CC)" BUILD_ID=$(BUILD_ID)
 toy-cdda-card-quiet-check:
 ifneq ($(TOY_CDDA_CARD),1)
 	$(error toy-cdda-card-quiet-check is Test 85's CARD: use TOY_CDDA_CARD=1)
@@ -961,7 +979,8 @@ endif
 TOY_CDDA_PARTS_READER = $(BUILD)/parts-test83
 # Command-line switches reach a sub-make through its environment: each is
 # said off.
-TOY_CDDA_CARD_OFF = TOY_CDDA_CARD=0 TOY_CDDA_YIELD=0 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0
+TOY_CDDA_CARD_OFF = TOY_CDDA_CARD=0 TOY_CDDA_YIELD=0 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0 \
+ TOY_CDDA_AUDIO64=0
 TOY_CDDA_PARTS_YIELD = $(BUILD)/parts-test85-card
 TOY_CDDA_OFF = TOY_CDDA_ROOM=0 TOY_CDDA_HOOK=0 TOY_CDDA_DRIVE=0 TOY_CDDA_KEEP=0 TOY_CDDA_SURVEY=0 $(TOY_CDDA_CARD_OFF)
 # Test 92's switch is this recipe's own: the builds of Tests 83 and 84 are said
@@ -1049,23 +1068,26 @@ endif
 	 -Wl,--gc-sections -o $(BUILD)/test-toy-cdda-card-window
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-card-window
 # Tests 85 and 86 (OUTPUT, VOLUME, ADPCM, SPARE): the output on a model of the
-# sound chip, its bus and the card, built each way (111 011 110 100 000). The model takes only
-# the stores the output may make and plays what was written, frame by frame.
-# Its source can be named (tests/test_toy_cdda_output_mutations.py compiles
-# it itself).
+# sound chip, its bus and the card, built each way (111 011 110 100 000); and
+# Test 93's (1111: AUDIO64 as well, every scenario of the ways above and
+# AUDIO64's own). The model takes only the stores the output may make and
+# plays what was written, frame by frame. Its source can be named
+# (tests/test_toy_cdda_output_mutations.py compiles it itself).
 TOY_CDDA_OUTPUT_SRC ?= src/loader/toy_cdda_output.c
-TOY_CDDA_OUTPUT_WAYS ?= 111 011 110 100 000
+TOY_CDDA_OUTPUT_WAYS ?= 111 011 110 100 000 1111
 .PHONY: toy-cdda-output-host-test toy-cdda-output-mutation-check
 toy-cdda-output-host-test:
 	@mkdir -p $(BUILD)
 	set -e; for way in $(TOY_CDDA_OUTPUT_WAYS); do \
 	 $(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_TOY_CDDA_OUTPUT=1 -DKUI_TOY_CDDA_VOLUME=$$(echo $$way | cut -c1) -DKUI_TOY_CDDA_ADPCM=$$(echo $$way | cut -c2) -DKUI_TOY_CDDA_SPARE=$$(echo $$way | cut -c3) \
+	  -DKUI_TOY_CDDA_AUDIO64=$$(echo $${way}0 | cut -c4) \
 	  -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 tests/test_toy_cdda_output.c $(TOY_CDDA_OUTPUT_SRC) -o $(BUILD)/test-toy-cdda-output-$$way; \
 	 ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-output-$$way; done
 toy-cdda-output-mutation-check:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_output_mutations.py
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_output_mutations.py --way 110
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_output_mutations.py --way 111
+	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_output_mutations.py --way 1111
 # Test 84 (SURVEY): the survey on a model of the bus that answers only what it
 # may read. Its source can be named (tests/test_toy_cdda_survey_mutations.py).
 TOY_CDDA_SURVEY_SRC ?= src/loader/toy_cdda_survey.c
@@ -1108,14 +1130,33 @@ ifndef TOY_CDDA_DRIVERS
 	$(error toy-cdda-manatee-read reads the owner's sound-driver files: TOY_CDDA_DRIVERS=<their folder>)
 endif
 	python3 -I tools/manatee_read.py docs/evidence/cd-audio-corpus-2026-11-20/sound-files.json $(TOY_CDDA_DRIVERS)
+# Test 93 builds it with AUDIO64 where the recipe has it: the MANATEE-lineage
+# images then play on the output as delivered with AUDIO64 too.
+TOY_CDDA_DRIVER_AUDIO64 = $(if $(filter 1,$(TOY_CDDA_AUDIO64)),-DKUI_TOY_CDDA_AUDIO64=1)
 toy-cdda-output-driver-check:
 ifndef TOY_CDDA_DRIVERS
 	$(error toy-cdda-output-driver-check reads the owner's sound-driver files: TOY_CDDA_DRIVERS=<their folder>)
 endif
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_TOY_CDDA_OUTPUT=1 -DKUI_TOY_CDDA_VOLUME=1 -DKUI_TOY_CDDA_ADPCM=1 -DKUI_TOY_CDDA_SPARE=1 \
+	 $(TOY_CDDA_DRIVER_AUDIO64) \
 	 -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 tests/test_toy_cdda_output_drivers.c $(TOY_CDDA_OUTPUT_SRC) -o $(BUILD)/test-toy-cdda-output-drivers
 	ASAN_OPTIONS=detect_leaks=0 python3 -I tests/test_toy_cdda_output_drivers.py $(BUILD)/test-toy-cdda-output-drivers \
+	 docs/evidence/cd-audio-corpus-2026-11-20/sound-files.json $(TOY_CDDA_DRIVERS)
+# Test 93 (AUDIO64): the output, built as delivered with AUDIO64, over sound
+# memory as each AUDIO64-lineage image's own start-up leaves it, with its own
+# group stop (tests/test_toy_cdda_output_audio64.py). The images are the
+# owner's (TOY_CDDA_DRIVERS, as above); they are read, never copied.
+.PHONY: toy-cdda-output-audio64-check
+toy-cdda-output-audio64-check:
+ifndef TOY_CDDA_DRIVERS
+	$(error toy-cdda-output-audio64-check reads the owner's sound-driver files: TOY_CDDA_DRIVERS=<their folder>)
+endif
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_TOY_CDDA_OUTPUT=1 -DKUI_TOY_CDDA_VOLUME=1 -DKUI_TOY_CDDA_ADPCM=1 -DKUI_TOY_CDDA_SPARE=1 \
+	 -DKUI_TOY_CDDA_AUDIO64=1 -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 tests/test_toy_cdda_output_audio64.c $(TOY_CDDA_OUTPUT_SRC) \
+	 -o $(BUILD)/test-toy-cdda-output-audio64
+	ASAN_OPTIONS=detect_leaks=0 python3 -I tests/test_toy_cdda_output_audio64.py $(BUILD)/test-toy-cdda-output-audio64 \
 	 docs/evidence/cd-audio-corpus-2026-11-20/sound-files.json $(TOY_CDDA_DRIVERS)
 .PHONY: toy-survey-mixed-pad-host-test
 TOY_SURVEY_MIXED_PAD_HOST_FLAGS = $(PASSIVE_HOST_FLAGS) -DKUI_VMU_EXPERIMENTAL=1 \

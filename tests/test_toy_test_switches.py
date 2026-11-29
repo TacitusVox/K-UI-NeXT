@@ -53,6 +53,9 @@ def resolver_cases():
         ('#if KUI_TOY_SUITE_MODE\n#if Y\nA\n#endif\n#endif\nB\n', 'B\n'),
         # Test 92's switch, as native_readahead_aux.c has it in the heartbeat's visit.
         ('#if KUI_TOY_CDDA_CARD\nA\n#endif\n#if KUI_TOY_WIRE_STAND\nT\n#endif\nB\n', 'B\n'),
+        # Test 93's, as the output and its header have it, negated and derived.
+        ('#if !KUI_TOY_CDDA_AUDIO64\nP\n#endif\n#if defined(KUI_TOY_CDDA_AUDIO64) && KUI_TOY_CDDA_AUDIO64\nA\n#endif\n',
+         'P\n'),
     ]
     for source, expected in cases:
         got = resolve_toy_switches(source)

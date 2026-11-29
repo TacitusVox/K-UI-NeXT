@@ -5,6 +5,14 @@
  * (src/loader/toy_cdda_output.c, docs/cdda-background-test-85.md). */
 #include <stdint.h>
 
+/* Test 93 (AUDIO64, src/loader/toy_cdda_output.c): the output's state for
+ * a build with it, which every part that reads the state is compiled with. */
+#if defined(KUI_TOY_CDDA_AUDIO64) && KUI_TOY_CDDA_AUDIO64
+#define KUI_TOY_CDDA_OUTPUT_AUDIO64 1
+#else
+#define KUI_TOY_CDDA_OUTPUT_AUDIO64 0
+#endif
+
 enum kui_toy_cdda_output_phase {
     KUI_TOY_CDDA_OUT_OFF = 0u,     /* no play, or between plays: nothing of ours sounds */
     KUI_TOY_CDDA_OUT_PRIME = 1u,   /* the ring is being filled from its first frame */
@@ -27,8 +35,11 @@ enum kui_toy_cdda_output_why {
  * not explain (0x100 + its index); a pair came to lie in the ring; a guard
  * line was overwritten. */
 /* PROOF's detail: MANATEE 2's split of the 64 channels, as the game set it,
- * has fewer than two stream ports. */
+ * has fewer than two stream ports; (Test 93, AUDIO64) the driver is the
+ * MIDI/DA hybrid of the version bytes AUDIO64's builds share, whose ports
+ * are not the standalone builds' (its ports' base word 0x00801800). */
 #define KUI_TOY_CDDA_OUT_PROOF_SPLIT 1u
+#define KUI_TOY_CDDA_OUT_PROOF_HYBRID 2u
 #define KUI_TOY_CDDA_OUT_RING_NONE 1u
 #define KUI_TOY_CDDA_OUT_RING_TABLE 2u
 #define KUI_TOY_CDDA_OUT_RING_GUARD 3u
@@ -79,11 +90,15 @@ struct kui_toy_cdda_output {
      * second written and fills from there: lead_least is mostly a play's
      * start, this one its run. */
     uint32_t lead_run;
+#if !KUI_TOY_CDDA_OUTPUT_AUDIO64
     /* Test 89, read only, for the report: the sound chip's timers B and C
      * as this side of the bus reads them. Their counts as first read in
      * bytes 3 and 1, and in bytes 2 and 0 the bits of each seen to differ
-     * from that at a later look (timed: one look has been made). */
+     * from that at a later look (timed: one look has been made). Test 93
+     * (AUDIO64) leaves them out: Test 90 answered what they asked (neither
+     * reads back as a count), and its room is AUDIO64's. */
     uint32_t timed, timers;
+#endif
     /* For the report: the last level written that was one; and the two
      * clocks: the driver's count of 4 ms of the chip's time and TMU0 when
      * first looked at in a play that ran, and how far each has gone since. */
@@ -97,7 +112,12 @@ struct kui_toy_cdda_output {
     uint32_t heartbeats, longest, bus_ticks, bytes, keys, restarts;
     uint32_t takes, drops, fixes, underruns, clock_faults, rekeys, fallbacks;
     uint32_t skipped_bl, skipped_dma, skipped_stack, timeouts, places, silence_frames, refusals;
-    uint32_t faults, lost_guard, lost_table, prime_ticks;
+    uint32_t faults, lost_guard, lost_table;
+#if !KUI_TOY_CDDA_OUTPUT_AUDIO64
+    /* (TMU0 from a ring's start to its key-on: no report has read it since
+     * Test 85's. Test 93 (AUDIO64) leaves it out.) */
+    uint32_t prime_ticks;
+#endif
 };
 extern struct kui_toy_cdda_output kui_toy_cdda_output;
 /* The completion that calls the audio's consumer admits as little as 256

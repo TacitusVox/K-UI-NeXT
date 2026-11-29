@@ -4,15 +4,17 @@
 each of a list, in a copy of src/loader/toy_cdda_output.c, built and run on
 its own with tests/test_toy_cdda_output.c.
 
-usage: test_toy_cdda_output_mutations.py [--jobs N] [--work DIR] [--only TEXT] [--way 100|110|111]
+usage: test_toy_cdda_output_mutations.py [--jobs N] [--work DIR] [--only TEXT] [--needs SWITCH] [--way 100|110|111|1111]
 
 Every mutation must still compile and must make the test fail. The test is
-built with VOLUME and one of three ways: 16-bit samples in a place of the
+built with VOLUME and one of four ways: 16-bit samples in a place of the
 table's (the default), ADPCM in one (--way 110), ADPCM in the driver's
-spare memory (--way 111, Test 86's build). A mutation of code only some
-builds have names them ({"VOLUME": 0}, {"ADPCM": 1}, {"SPARE": 0} ...) and
-is passed over where another is asked for. Run from the repository root
-(Makefile.vmu-native-toy-suite, toy-cdda-output-mutation-check).
+spare memory (--way 111, Test 86's build), and that with AUDIO64's builds
+given output too (--way 1111, Test 93's). A mutation of code only some
+builds have names them ({"VOLUME": 0}, {"ADPCM": 1}, {"SPARE": 0},
+{"AUDIO64": 1} ...) and is passed over where another is asked for. Run from
+the repository root (Makefile.vmu-native-toy-suite,
+toy-cdda-output-mutation-check).
 """
 import argparse
 import concurrent.futures
@@ -28,6 +30,7 @@ TEST = ROOT / "tests/test_toy_cdda_output.c"
 FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-fsanitize=address,undefined",
          "-I" + str(ROOT / "include"), "-DKUI_TOY_CDDA_OUTPUT=1", "-DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1"]
 # (name, old, new) or (name, old, new, the switches it needs)
+AUDIO64 = {"AUDIO64": 1, "ADPCM": 1, "SPARE": 1}
 MUTATIONS = [
     # The bus
     ("SR.BL not refused", "    if(*sr & SR_BL) {\n", "    if(0) {\n"),
@@ -216,13 +219,13 @@ MUTATIONS = [
     ("the drive reckoned from a count older than the player's last visit, as a heartbeat's own is",
      "ticks = D.hold ? D.held : D.base_counter - read32(TCNT0);", "ticks = D.hold ? D.held : D.base_counter - (read32(TCNT0) + 40u);"),
     ("a read of the bus between the count and its clock", "    if(!sound(b, count_at(), &chip))return;\n    const uint32_t tmu = read32(TCNT0);",
-     "    if(!sound(b, count_at(), &chip))return;\n    {\n        uint32_t early;\n        if(!once(b, TIMERS, &early))return;\n    }\n    const uint32_t tmu = read32(TCNT0);"),
-    ("timer C's control bits taken for its count", "(timer[1] & 255u) << 8", "timer[1] << 8"),
-    ("timer C's changes not kept", "& UINT32_C(0xff00ff00)) >> 8", "& UINT32_C(0xff000000)) >> 8"),
-    ("timer B's later looks not kept", "        } else O.timers |= ((both ^ O.timers) & UINT32_C(0xff00ff00)) >> 8;", "        }"),
-    ("timer C read where B is", "once(b, TIMERS + 4u, &timer[1])", "once(b, TIMERS, &timer[1])"),
-    ("the timers' first counts not kept", "            O.timed = 1u;\n            O.timers = both;", "            O.timed = 1u;"),
-    ("the timers' first counts taken again at every look", "        if(!O.timed) {\n            O.timed = 1u;", "        if(1) {\n            O.timed = 1u;"),
+     "    if(!sound(b, count_at(), &chip))return;\n    {\n        uint32_t early;\n        if(!once(b, ARM_RESET, &early))return;\n    }\n    const uint32_t tmu = read32(TCNT0);"),
+    ("timer C's control bits taken for its count", "(timer[1] & 255u) << 8", "timer[1] << 8", {"AUDIO64": 0}),
+    ("timer C's changes not kept", "& UINT32_C(0xff00ff00)) >> 8", "& UINT32_C(0xff000000)) >> 8", {"AUDIO64": 0}),
+    ("timer B's later looks not kept", "        } else O.timers |= ((both ^ O.timers) & UINT32_C(0xff00ff00)) >> 8;", "        }", {"AUDIO64": 0}),
+    ("timer C read where B is", "once(b, TIMERS + 4u, &timer[1])", "once(b, TIMERS, &timer[1])", {"AUDIO64": 0}),
+    ("the timers' first counts not kept", "            O.timed = 1u;\n            O.timers = both;", "            O.timed = 1u;", {"AUDIO64": 0}),
+    ("the timers' first counts taken again at every look", "        if(!O.timed) {\n            O.timed = 1u;", "        if(1) {\n            O.timed = 1u;", {"AUDIO64": 0}),
     ("the planes' pans not crossed", "        pan[0] = value[1] & 0x1fu;\n        pan[1] = value[0] & 0x1fu;",
      "        pan[0] = value[0] & 0x1fu;\n        pan[1] = value[1] & 0x1fu;", {"VOLUME": 1}),
     ("the pans of inputs on one side taken", "    if(((value[0] ^ value[1]) & 0x10u) && (value[0] & 0x0fu) && (value[1] & 0x0fu)) {",
@@ -275,8 +278,8 @@ MUTATIONS = [
     ("the ring written past its end", "        if(O.at >= O.frames)O.at = 0u;", "        if(O.at > O.frames)O.at = 0u;", {"ADPCM": 0}),
     ("the ring of ADPCM written past its end", "        if(at >= frames)at = 0u;", "        if(at > frames)at = 0u;", {"ADPCM": 1}),
     # SPARE
-    ("the spare ring longer than its place", "    return settle(b, at, LOWEST - at - 2u * GUARD_BYTES);",
-     "    return settle(b, at, LOWEST - at);", {"SPARE": 1}),
+    ("the spare ring longer than its place", "    return settle(b, at, end - at - 2u * GUARD_BYTES);",
+     "    return settle(b, at, end - at);", {"SPARE": 1}),
     ("MANATEE 2's spare ring a page lower", "#define SPARE_GEN2 UINT32_C(0x16000)", "#define SPARE_GEN2 UINT32_C(0x15000)", {"SPARE": 1}),
     ("MANATEE 1's spare ring a page lower", "#define SPARE_GEN1 UINT32_C(0x15000)", "#define SPARE_GEN1 UINT32_C(0x14000)", {"SPARE": 1}),
     ("MANATEE 1's spare memory under MANATEE 2", "O.family == KUI_TOY_CDDA_FAMILY_GEN2 ? SPARE_GEN2 : SPARE_GEN1",
@@ -345,7 +348,7 @@ MUTATIONS = [
     ("a dry ring not seen", "    } else if(ahead < margin) {", "    } else if(0) {"),
     ("the look that found the ring dry not in the least lead", "    if(!O.finished && ahead < O.lead_least)O.lead_least = ahead;",
      "    if(!O.finished && ahead >= margin && ahead < O.lead_least)O.lead_least = ahead;"),
-    ("written over what is not yet played", "most = O.frames - margin - EDGE;", "most = O.frames + margin + EDGE;"),
+    ("written over what is not yet played", "most = RING_ROOM - margin - EDGE;", "most = RING_ROOM + margin + EDGE;"),
     ("silence over what is not yet played", "        const uint32_t quiet = room < QUIET_FRAMES ? room : QUIET_FRAMES;",
      "        const uint32_t quiet = QUIET_FRAMES;"),
     ("no silence behind the last frame", "        if(O.finished) {\n            (void)silence(b, quiet);\n            return;",
@@ -367,8 +370,8 @@ MUTATIONS = [
     ("a new play not begun", "(O.phase == KUI_TOY_CDDA_OUT_OFF || D.generation == O.generation);", "1;"),
     ("the last frames cut when the drive ends", "    bool tail = D.state == KUI_TOY_CDDA_ENDED && O.phase == KUI_TOY_CDDA_OUT_RUN &&\n        D.generation == O.generation + 1u;",
      "    bool tail = false;"),
-    ("an ended play read on from the card", "        O.finished = 1u;\n        O.audio_end = O.written;\n    }\n    /* Test 89, read only",
-     "    }\n    /* Test 89, read only"),
+    ("an ended play read on from the card", "        O.finished = 1u;\n        O.audio_end = O.written;\n    }\n#if !KUI_TOY_CDDA_AUDIO64\n",
+     "    }\n#if !KUI_TOY_CDDA_AUDIO64\n"),
     ("the output on any stack", "    if(kui_vmu_native_passive_stack_room() < KUI_TOY_CDDA_OUTPUT_STACK) {\n        ++O.skipped_stack;",
      "    if(0) {\n        ++O.skipped_stack;"),
     ("the terminal on any stack", "    if(!O.keyed || kui_vmu_native_passive_stack_room() < KUI_TOY_CDDA_OUTPUT_STACK)return;",
@@ -380,10 +383,49 @@ MUTATIONS = [
      "    (void)bus_begin(&b, read32(TCNT0), &sr);\n    if(O.family && owned"),
     ("another driver's channels keyed off", "            O.keyed = O.family = O.placed = O.place_try = O.place_at = O.spare = 0u;",
      "            O.family = O.placed = O.place_try = O.place_at = O.spare = 0u;busy[0] = busy[1] = false;"),
+    # Test 93 (AUDIO64): its builds, their records, the ring, the stops, the clock, Rule F1.
+    ("AUDIO64 not admitted", "    if(major == 1u && ((minor == 0x50u", "    if(0 && major == 1u && ((minor == 0x50u", AUDIO64),
+    ("AUDIO64 1.80h admitted", "(minor == 0x50u && build - 0x61u <= 6u)", "(minor == 0x50u && build - 0x61u <= 7u)", AUDIO64),
+    ("AUDIO64 1.90a admitted", "(minor == 0x5au && build - 0x62u <= 6u)", "(minor == 0x5au && build - 0x61u <= 7u)", AUDIO64),
+    ("the MIDI/DA hybrid taken for a standalone build", "        if(other == PORTS_HYBRID)return 3;\n        if(other != PORTS_AUDIO64)return 0;",
+     "        if(other != PORTS_AUDIO64 && other != PORTS_HYBRID)return 0;", AUDIO64),
+    ("the hybrid's own reason not given", "    return read == 1 ? 1 : read ? read + 1 : 2;", "    return read == 1 ? 1 : read ? 3 : 2;", AUDIO64),
+    ("the ports' base word not asked", "        if(other != PORTS_AUDIO64)return 0;\n", "\n", AUDIO64),
+    ("the playing bytes' table unaligned taken", "        if((word & 3u) || word < 0x104u || word >= 0xb000u)return 0;",
+     "        if(word < 0x104u || word >= 0xb000u)return 0;", AUDIO64),
+    ("the playing bytes' table in the header taken", "        if((word & 3u) || word < 0x104u || word >= 0xb000u)return 0;",
+     "        if((word & 3u) || word < 4u || word >= 0xb000u)return 0;", AUDIO64),
+    ("the playing bytes' table in the work areas taken", "        if((word & 3u) || word < 0x104u || word >= 0xb000u)return 0;",
+     "        if((word & 3u) || word < 0x104u || word >= 0x10000u)return 0;", AUDIO64),
+    ("port 62's playing byte not asked", "        busy[0] = (word >> 16 & 255u) != 0u;", "        busy[0] = false;", AUDIO64),
+    ("a playing byte but 0xFF taken for a free port", "        busy[1] = (word >> 24) != 0u;", "        busy[1] = (word >> 24) == 0xffu;", AUDIO64),
+    ("AUDIO64's ring over its command history", "#define SPARE_AUDIO64 UINT32_C(0xd000)", "#define SPARE_AUDIO64 UINT32_C(0xc800)", AUDIO64),
+    ("AUDIO64's ring into its DSP ring", "#define END_AUDIO64 UINT32_C(0x10000)", "#define END_AUDIO64 UINT32_C(0x10800)", AUDIO64),
+    ("AUDIO64's stop taken for a channel taken", "        if(audio64 && !on)holds = 1;", "        if(0)holds = 1;", AUDIO64),
+    ("a channel keyed on with another address under AUDIO64 taken for a stop", "        if(audio64 && !on)holds = 1;",
+     "        if(audio64)holds = 1;", AUDIO64),
+    ("every AUDIO64 stop spends a start over", "            if((!audio64 || O.played < RUN_FRAMES) && ++O.rearms > REARMS)",
+     "            if(++O.rearms > REARMS)", AUDIO64),
+    ("no AUDIO64 stop spends a start over", "            if((!audio64 || O.played < RUN_FRAMES) && ++O.rearms > REARMS)",
+     "            if(!audio64 && ++O.rearms > REARMS)", AUDIO64),
+    ("TMU0 not corrected", "#define TMU_SLOW 2483u", "#define TMU_SLOW 0u", AUDIO64),
+    ("TMU0 corrected the other way", "(1000000u - TMU_SLOW)", "(1000000u + TMU_SLOW)", AUDIO64),
+    ("TMU0 corrected by a tenth as much", "#define TMU_SLOW 2483u", "#define TMU_SLOW 248u", AUDIO64),
+    ("no room for TMU0's drift", "#define DRIFT_FRAMES 2048u", "#define DRIFT_FRAMES 0u", AUDIO64),
+    ("the heartbeat's due reckoned without the room for drift", "PIECE_FRAMES - RING_ROOM) <= 0);", "PIECE_FRAMES - O.frames) <= 0);", AUDIO64),
+    ("AUDIO64's count taken for its clock", "counted = O.family == KUI_TOY_CDDA_FAMILY_AUDIO64 ?",
+     "counted = 0 && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64 ?", AUDIO64),
+    ("AUDIO64's count not read", "    if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)return COUNT_AUDIO64;\n", "\n", AUDIO64),
+    ("Rule F1: the key-on read behind the fill that primed it", "            if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64 && !O.broken)return;\n",
+     "\n", AUDIO64),
+    ("Rule F1: a ring that lost bytes begun again behind its fill",
+     "        if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)return;\n#endif\n        if(O.broken)restart(b, busy);",
+     "\n#endif\n        if(O.broken)restart(b, busy);", AUDIO64),
+    ("a ring that lost bytes not begun again", "    if(O.broken && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {", "    if(0) {", AUDIO64),
 ]
 
 
-WAY = {"VOLUME": 1, "ADPCM": 0, "SPARE": 0}
+WAY = {"VOLUME": 1, "ADPCM": 0, "SPARE": 0, "AUDIO64": 0}
 
 
 def run(index, work):
@@ -422,13 +464,15 @@ def main():
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--work")
     parser.add_argument("--only", help="run the mutations whose name holds this text")
-    parser.add_argument("--way", default="100", choices=("100", "110", "111"), help="VOLUME, ADPCM, SPARE")
+    parser.add_argument("--needs", help="run the mutations of code only builds with this switch have (AUDIO64 ...)")
+    parser.add_argument("--way", default="100", choices=("100", "110", "111", "1111"), help="VOLUME, ADPCM, SPARE, AUDIO64")
     args = parser.parse_args()
-    WAY.update(VOLUME=int(args.way[0]), ADPCM=int(args.way[1]), SPARE=int(args.way[2]))
+    WAY.update(VOLUME=int(args.way[0]), ADPCM=int(args.way[1]), SPARE=int(args.way[2]), AUDIO64=int((args.way + "0")[3]))
     work = args.work or tempfile.mkdtemp(prefix="toy-cdda-output-mutations-")
     print("mutations in", work)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         chosen = [i for i in range(len(MUTATIONS)) if (not args.only or args.only in MUTATIONS[i][0]) and
+                  (not args.needs or (MUTATIONS[i][3] if len(MUTATIONS[i]) > 3 else {}).get(args.needs) == 1) and
                   all(WAY[k] == v for k, v in (MUTATIONS[i][3] if len(MUTATIONS[i]) > 3 else {}).items() if k != "VOLUME")]
         results = sorted(pool.map(lambda i: run(i, work), chosen))
     bad = [(i, r) for i, r in results if r != "caught"]
@@ -437,7 +481,7 @@ def main():
     if bad:
         sys.exit("FAIL %d of %d mutations not caught: %s" % (len(bad), len(results),
                  "; ".join("%s (%s)" % (MUTATIONS[i][0], r) for i, r in bad)))
-    print("PASS Test 85 output mutations: all %d caught by the output test" % len(results))
+    print("PASS Test 85 output mutations (way %s): all %d caught by the output test" % (args.way, len(results)))
 
 
 if __name__ == "__main__":

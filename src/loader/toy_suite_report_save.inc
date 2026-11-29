@@ -179,14 +179,23 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * came with lost bytes the CRC16 does not mend; CU: overruns inside a
      * run, and runs not started again for want of room. 16 bits each, the
      * second of a pair above the first. TB: the sound chip's timers B and
-     * C as the output read them (include/kui/toy_cdda_output.h, timers). */
+     * C as the output read them (include/kui/toy_cdda_output.h, timers).
+     * Test 93 (AUDIO64): the row without TB, whose reads the output leaves
+     * out. */
     {
         const struct kui_wire_counters *n=&kui_toy_cdda_mail.wire;
+#if KUI_TOY_CDDA_OUTPUT_AUDIO64
+        toy_report_short(at,end,"CD W BL AH CU",(uint32_t[]){
+            toy_cdda_cap(n->bad_crc,0xffffu)|toy_cdda_cap(n->lost_frame,0xffffu)<<16,
+            toy_cdda_cap(n->ambiguous,0xffffu)|toy_cdda_cap(n->holed,0xffffu)<<16,
+            toy_cdda_cap(n->cuts,0xffffu)|toy_cdda_cap(n->fulls,0xffffu)<<16},3u);
+#else
         toy_report_short(at,end,"CD W BL AH CU TB",(uint32_t[]){
             toy_cdda_cap(n->bad_crc,0xffffu)|toy_cdda_cap(n->lost_frame,0xffffu)<<16,
             toy_cdda_cap(n->ambiguous,0xffffu)|toy_cdda_cap(n->holed,0xffffu)<<16,
             toy_cdda_cap(n->cuts,0xffffu)|toy_cdda_cap(n->fulls,0xffffu)<<16,
             kui_toy_cdda_output.timers},4u);
+#endif
     }
 #else
     toy_report_short(at,end,"XC KEPT LO HI",
@@ -269,7 +278,11 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * bytes (the first, the second <<8) and heartbeats they stood in <<16.
      * AT: the driver's count of 4 ms of the sound chip's time since it was
      * first looked at in a play that ran. TM: TMU0's ticks in that time
-     * (3,125 to one of the driver's where the two clocks agree).
+     * (3,125 to one of the driver's where the two clocks agree). Test 93,
+     * under AUDIO64 (family 5): AT is its word 0x18C, one for each of its
+     * interrupts, read only (one for 44 frames where it asks for timer A's
+     * alone, 779.5 of TMU0's ticks), and the ring's clock is TMU0's.
+     * O ST's detail 2 under reason 4: AUDIO64's MIDI/DA hybrid.
      * LOST: rings lost to a pair of the table, segments the card refused
      * <<8, rings lost to a guard <<16, heartbeats not made for want of
      * stack <<24. */
@@ -820,9 +833,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * chip's own clock; Test 88: under every MANATEE build; Test 89: the
      * drive on the chip's clock, the game's pans, the stream's reasons;
      * Test 91: Test 89's reader, without Test 90's study, as the CD music
-     * reader; Test 92: Test 91's with the standing-stream rule (STAND). */
+     * reader; Test 92: Test 91's with the standing-stream rule (STAND);
+     * Test 93: Test 92's with AUDIO64's standalone builds (AUDIO64). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=92u;
+    test=93u;
 #else
     test=85u;
 #endif

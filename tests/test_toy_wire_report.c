@@ -116,7 +116,7 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #if defined(KUI_TOY_CDDA_CARD) && KUI_TOY_CDDA_CARD
 /* Test 85 (CARD): Test 84's rows under its own number. */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-#define TEST_NUMBER "92"
+#define TEST_NUMBER "93"
 #define RING_KIND "3"
 #define RING_NONE "1000000"
 #else
@@ -148,9 +148,20 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #define SD_LABEL "SD BLK PIO OVR CRC DECL"
 #define SD_MORE ""
 #endif
-/* The row in XC's place where the sound output is built (Test 89). */
+/* The row in XC's place where the sound output is built (Test 89); with
+ * AUDIO64 (Test 93) without TB, the chip's timers B and C, which that
+ * output no longer reads. */
+#if defined(KUI_TOY_CDDA_AUDIO64) && KUI_TOY_CDDA_AUDIO64
+#define CD_W_LABEL "CD W BL AH CU"
+#define CD_W_TB ""
+#define CD_W_ZERO ""
+#else
+#define CD_W_LABEL "CD W BL AH CU TB"
+#define CD_W_TB " 5AFF1200"
+#define CD_W_ZERO " 0"
+#endif
 #if defined(KUI_TOY_CDDA_OUTPUT) && KUI_TOY_CDDA_OUTPUT
-#define XC_ROW_ZERO "CD W BL AH CU TB\n0 0 0 0\n"
+#define XC_ROW_ZERO CD_W_LABEL "\n0 0 0" CD_W_ZERO "\n"
 #else
 #define XC_ROW_ZERO "XC KEPT LO HI\n0 0 0\n"
 #endif
@@ -167,7 +178,7 @@ static const char *const labels[] = {
      * which such commands a window met. */
 #if defined(KUI_TOY_CDDA_OUTPUT) && KUI_TOY_CDDA_OUTPUT
     /* Test 89: in its place, why the audio's stream ended at a block. */
-    "CD W BL AH CU TB",
+    CD_W_LABEL,
 #else
     "XC KEPT LO HI",
 #endif
@@ -553,7 +564,11 @@ static int card_report(void) {
         .drops = 0x10005, .rekeys = 7u, .takes = 3u, .fixes = 0x20000, .heartbeats = 0x54321, .longest = 0x999,
         .bus_ticks = 0x7654321, .bytes = 0x12345678, .skipped_bl = 300u, .skipped_dma = 2u, .timeouts = 256u,
         .faults = 1u, .level_last = {0x0f1f, 0x0f0f}, .mixer = {0x0a1f, 0x0a0f}, .lead_least = 0x0a00, .gap_longest = 0x0500 << 6,
-        .lead_run = 0x0b00, .timed = 1u, .timers = 0x5aff1200, .shadow = 0x00400030, .fallbacks = 70000u, .chip_ticks = 0x13579, .tmu_ticks = 0xe9ac1c3, .spare = 7u,
+        .lead_run = 0x0b00,
+#if !(defined(KUI_TOY_CDDA_AUDIO64) && KUI_TOY_CDDA_AUDIO64)
+        .timed = 1u, .timers = 0x5aff1200,
+#endif
+        .shadow = 0x00400030, .fallbacks = 70000u, .chip_ticks = 0x13579, .tmu_ticks = 0xe9ac1c3, .spare = 7u,
         .lost_table = 2u, .refusals = 300u, .lost_guard = 1u, .skipped_stack = 3u};
 #endif
     body = format(&ra, &region, text, &rows);
@@ -564,7 +579,7 @@ static int card_report(void) {
                         "CD O MX LD L2 AT TM LOST\nA0F0A1F 5000A00 FFFF0B00 13579 E9AC1C3 301FF02\n"
                         "CD C BLK"));
     /* Test 89: the audio stream's own reasons, 16 bits each and capped. */
-    assert(strstr(text, "CD W BL AH CU TB\nFFFF0012 450003 7890006 5AFF1200\n"));
+    assert(strstr(text, CD_W_LABEL "\nFFFF0012 450003 7890006" CD_W_TB "\n"));
     /* Each of the six counts held at 16 bits, and the run's least lead as
      * it stands before any look a second into a ring: FFFF, beside the
      * level bytes' count. */
@@ -573,7 +588,7 @@ static int card_report(void) {
     kui_toy_cdda_output.lead_run = UINT32_MAX;
     kui_toy_cdda_output.fallbacks = 3u;
     (void)format(&ra, &region, text, &rows);
-    assert(strstr(text, "CD W BL AH CU TB\nFFFFFFFF FFFFFFFF FFFFFFFF 5AFF1200\n"));
+    assert(strstr(text, CD_W_LABEL "\nFFFFFFFF FFFFFFFF FFFFFFFF" CD_W_TB "\n"));
     assert(strstr(text, "CD O MX LD L2 AT TM LOST\nA0F0A1F 5000A00 3FFFF 13579 "));
 #endif
     assert(strstr(text, "CD C BLK RB RR PIO WAIT YLD\n123456 12 34 56 78 9A\n"
