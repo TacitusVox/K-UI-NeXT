@@ -12,7 +12,8 @@ This is the first of the three rounds the owner chose on 29 November 2026
 before AUDIO64 ("Let's go in the order you recommend"): this standing-stream
 rule, then the EDC-failure rule (Test 93) and the timer-register rule
 (Test 94), then AUDIO64 so that Toy Commander's music plays through the CD
-music reader.
+music reader. (After this round's result AUDIO64 took Test 93, and the two
+rules follow it: `cdda-background-test-93.md`, The order.)
 
 ## Baseline
 

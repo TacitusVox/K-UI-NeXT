@@ -56,6 +56,23 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader under AUDIO64: delivered 29 November, 77d257cadb52, 2026-11-29
+
+Delivered: `KUI-CD-Music-Reader-Test-93-29NOV2026-1541-CST-77d257c.zip`, the CD
+music reader `KUI/apps/games/retail-native-cdda.kui` only, build
+`77d257cadb52` (commit `77d257ca`), a manual copy with no updater catalog
+entry, for the installed K-UI `8e1161da2808` ([record](cdda-background-test-93.md)).
+One change against Test 92's reader, behind `TOY_CDDA_AUDIO64=1`: the output
+also admits AUDIO64's 18 standalone builds (1.80 a to g, 1.90 b to h) and plays
+on channels 62 and 63 from a ring at 0xD000..0xFFFF, keyed on again after the
+driver's stops, clocked by TMU0 corrected, under Rule F1; the MIDI/DA hybrids
+are refused (PROOF 2). Under MANATEE and NAMIHEI only Test 89's two read-only
+timer reads (TB) come out. Report label TEST 93. Host and linked checks on a
+clean checkout, with the owner's 24 AUDIO64-lineage images read in place;
+earlier recipes byte-identical; the installed K-UI's admission admits the
+module. The PAL Toy Commander takes this reader; the US one keeps its adapter.
+Console test pending. Not an accepted component.
+
 ## CD music reader, the standing-stream rule: on the console 29 November, cca6e3320613, 2026-11-29
 
 Delivered: `KUI-CD-Music-Reader-Test-92-29NOV2026-1031-CST-cca6e33.zip`, the CD

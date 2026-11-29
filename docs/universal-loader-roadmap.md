@@ -596,10 +596,14 @@ The steps, in the order proposed:
    at `KUI/apps/games/retail-native-cdda.kui`, run on the console the same
    day (`cdda-background-test-91.md`): the route works and the card's
    repairs are back at Test 89's. Toy Commander keeps its adapter, with the
-   adapter's slow movies, until the CD music reader plays AUDIO64. 92 to 94
+   adapter's slow movies, until the CD music reader plays AUDIO64. 92 and 93
    are module-only rounds against that K-UI. Test 92 (the standing-stream
-   rule, `cca6e3320613`) was delivered the same day, console test pending
-   (`cdda-background-test-92.md`).
+   rule, `cca6e3320613`) was delivered and run the same day: nothing heard
+   or measured changed (`cdda-background-test-92.md`). Test 93 (AUDIO64's
+   standalone builds, `77d257cadb52`, the PAL Toy Commander first) was
+   delivered the same day, console test pending
+   (`cdda-background-test-93.md`); the EDC-failure and timer-register
+   rules follow it.
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its
