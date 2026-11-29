@@ -1804,8 +1804,12 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             image->tracks[i].sector_bytes,map->slots[i].track.extent_count);
     }
     kui_smash_launch_timing_phase(KUI_SMASH_UI_PREPARE_OTHER);
+    /* CD music Off would take the installed New module, whose map is not
+     * larger (64 slots as shipped): only Background loading Off as well
+     * starts a game this map cannot hold. */
     if(!audio && cdda_reader) {
-        problem="This CD music reader's map cannot hold this game's audio files. Set CD music Off";goto done;
+        problem="This CD music reader's map cannot hold this game's audio files."
+            " Set CD music Off and Background loading Off";goto done;
     }
     if(!audio)
         log("Retail boot: audio tracks listed without their files to fit %u tracks; their sectors cannot be read",

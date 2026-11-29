@@ -62,7 +62,7 @@ R2 = ("The CD music reader file is missing or unreadable on this card."
       " Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off")
 R3 = ("The file at the CD music reader's path is not one K-UI can use."
       " Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off")
-R4 = "This CD music reader's map cannot hold this game's audio files. Set CD music Off"
+R4 = "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off"
 R5 = re.compile(r"CD music reader map exceeds 160 slots: 99 tracks \+ (\d+) data pieces need (\d+)\."
                 r" A fresh copy may reduce fragmentation\.")
 R6 = "This game's pool is too small for the CD music reader's worker." + BOTH
