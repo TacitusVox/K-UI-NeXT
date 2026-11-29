@@ -1,0 +1,220 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip",
+  "prepared": "2026-11-29 02:45 CST (America/Chicago)",
+  "test": 91,
+  "source_commit": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
+  "gui": {
+    "build": "8e1161da2808",
+    "updater_engine": 3,
+    "smash_bundle": "cc81e63ca4d2",
+    "standard_binding": "resources/updater-bindings/vga-standard.h, Main's since 5032d31d: admits 5032d31d211d (Main's VGA Standard reader) and a9b5e77aa222, and 9e3295bcfaec and f8807cb16561 with entries byte-identical to installed-standard-9e3295bcfaec.h's, which aaaba0ea3640 linked",
+    "launch_timing": true,
+    "github_nightly": false,
+    "recipe": "bash tools/build_distribution_gui.sh --candidate (BUILD_ID=8e1161da2808, RUNTIME_MODULE_BUNDLE from tools/stage_distribution.py --gui-inputs, NATIVE_STANDARD_MANIFEST=resources/updater-bindings/vga-standard.h, KUI_SMASH_LAUNCH_TIMING=1, KUI_GITHUB_NIGHTLY=0, KUI_UPDATE_REVIEW_FEED=0), then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 8e1161da2808; boot.kui is the same file. KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
+    "contains": [
+      "Main 31279870 (with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",
+      "the Windows CE line claude/great-darwin-yjmgfi 3f757bc2",
+      "this line's Test 91 commits up to 8e1161da2808"
+    ],
+    "changes_since_aaaba0ea3640": [
+      "Main 5032d31d: with a VGA cable, a game's VGA companion image is launched where the catalog names one; the Standard binding admits Main's VGA Standard reader too",
+      "Test 91: CD music On with Background loading New (X) keeps New (X); with Virtual VMU Off it launches KUI/apps/games/retail-native-cdda.kui, Toy Commander and MDK2 keep their exact adapters, and every case it cannot run names its reason and setting; Diagnostics logs the CD music reader's build, CRC and size, and the problem report lists its file"
+    ],
+    "changes_since_53a33ec708ab": "as since aaaba0ea3640, and aaaba0ea3640's own change (large programs K-UI cannot check are refused, 27 November 2026)",
+    "kallistios": "fcfa7d8, banner Tue Oct 27 15:07:25 UTC 2026 as in the owner's K-UIs"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3847644,
+      "sha256": "6c70b800306b53d0a84df0d6ceafc3bb5a117c12a13c5d2a85e7d8face6560fa",
+      "runtime": {
+        "format": 1,
+        "build": "8e1161da2808",
+        "payload_bytes": 3847580,
+        "memory_bytes": 8215332,
+        "crc32": "5a44a8e5"
+      },
+      "status": "replaced: K-UI 8e1161da2808, identical to KUI/runtime.kui",
+      "recipe": "bash tools/build_distribution_gui.sh --candidate (BUILD_ID=8e1161da2808, RUNTIME_MODULE_BUNDLE from tools/stage_distribution.py --gui-inputs, NATIVE_STANDARD_MANIFEST=resources/updater-bindings/vga-standard.h, KUI_SMASH_LAUNCH_TIMING=1, KUI_GITHUB_NIGHTLY=0, KUI_UPDATE_REVIEW_FEED=0), then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 8e1161da2808; boot.kui is the same file. KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3847644,
+      "sha256": "6c70b800306b53d0a84df0d6ceafc3bb5a117c12a13c5d2a85e7d8face6560fa",
+      "runtime": {
+        "format": 1,
+        "build": "8e1161da2808",
+        "payload_bytes": 3847580,
+        "memory_bytes": 8215332,
+        "crc32": "5a44a8e5"
+      },
+      "status": "replaced: K-UI 8e1161da2808, identical to KUI/boot.kui",
+      "recipe": "bash tools/build_distribution_gui.sh --candidate (BUILD_ID=8e1161da2808, RUNTIME_MODULE_BUNDLE from tools/stage_distribution.py --gui-inputs, NATIVE_STANDARD_MANIFEST=resources/updater-bindings/vga-standard.h, KUI_SMASH_LAUNCH_TIMING=1, KUI_GITHUB_NIGHTLY=0, KUI_UPDATE_REVIEW_FEED=0), then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 8e1161da2808; boot.kui is the same file. KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 348716,
+      "sha256": "4b2a9d7c4af72853592e23ae8fdfd279e165778c28a6e4e45cd73a9cf81165cd",
+      "runtime": {
+        "format": 1,
+        "build": "8e1161da2808",
+        "payload_bytes": 348652,
+        "memory_bytes": 348652,
+        "crc32": "1fcfe6a1"
+      },
+      "status": "added: the CD music reader, Test 91: Test 89's reader (console-run 28 November 2026) without Test 90's timer study, labelled TEST 91, on Test 90's boot stage with Main's automatic VGA fix; manual copy only, no updater catalog entry; chosen by the new K-UI for CD music On, Background loading New (X), Virtual VMU Off",
+      "recipe": "make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 BUILD_ID=8e1161da2808 BUILD=build/t91-main build/t91-main/retail-toy-test-91.kui; packaged as KUI/apps/games/retail-native-cdda.kui (never the recipe's intermediate build/t91-main/retail-native-dual.kui)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "348bff1c0663e2c1b2550fb5aa0f2356469486049eb9be64a71d3f4ede0115a0",
+      "status": "replaced: a new blank report file of this test, 100 slots, ID 29337F0440ADA392810638DD72F89E19; no software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 325092,
+      "sha256": "8c6991612741e423bf58280cc0ccec0efff22b85d39477378df7a434c01d696e",
+      "runtime": {
+        "format": 1,
+        "build": "d4d5871818df",
+        "payload_bytes": 325028,
+        "memory_bytes": 325028,
+        "crc32": "2c7e0d17"
+      },
+      "status": "copied over KUI/apps/games/retail-native-cdda.kui for the round's first launch only, then replaced by the archive's own file: Test 89's delivered module (docs/evidence/cdda-background-test-89/), built before Main's VGA fix; its report says TEST 89"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-dual.kui": {
+      "role": "the owner's own New reader, for CD music Off; never replaced or read for CD music On",
+      "expected": {
+        "f8807cb16561 (installed)": {
+          "bytes": 290104,
+          "sha256": "09c1480c6c470166b3e584f54218d98679ef4a34a8765d47bde4d2187889481a",
+          "build": "f8807cb16561",
+          "payload_crc32": "9b37b199"
+        },
+        "Main's VGA build": {
+          "bytes": 313696,
+          "sha256": "8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85",
+          "build": "5032d31d211d",
+          "payload_crc32": "7874ce5d"
+        }
+      }
+    },
+    "KUI/apps/games/retail-native-dual-a1.kui": {
+      "role": "the A1 twin of the New reader, unchanged",
+      "expected": {
+        "before Main's VGA": {
+          "bytes": 290136,
+          "sha256": "a352b5fcee68fc092d898504e43d19853aa1b4786296c60e54a2506da400a766",
+          "build": "9e3295bcfaec",
+          "payload_crc32": "7888d13c"
+        },
+        "Main's VGA build": {
+          "bytes": 313728,
+          "sha256": "ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce",
+          "build": "5032d31d211d",
+          "payload_crc32": "3bdae0a6"
+        }
+      }
+    },
+    "KUI/apps/games/retail-boot.kui": {
+      "role": "Standard with the virtual VMU; admitted by the new K-UI's binding (vga-standard.h) in either build",
+      "expected": {
+        "9e3295bcfaec (installed)": {
+          "bytes": 237816,
+          "sha256": "13791d32f34d65978f489ffd1fdb16a40fb9f6df8da52a2dc8d1f0ba3b1465a8",
+          "build": "9e3295bcfaec",
+          "payload_crc32": "c3ca9562"
+        },
+        "Main's VGA build 5032d31d211d": {
+          "bytes": 261440,
+          "sha256": "d9490ec629cf2d649e5aff91f3a9830afa01e3973934028e50a1b1b20a015f06",
+          "build": "5032d31d211d",
+          "payload_crc32": "86b04402"
+        }
+      }
+    },
+    "KUI/apps/games/retail-physical.kui": {
+      "role": "Standard with Virtual VMU Off, unchanged",
+      "expected": {
+        "before Main's VGA": {
+          "bytes": 76336,
+          "sha256": "2791f9052bc89fb87103eff71608f3c8e7ab9d04ab470154a43d1b3f21af199f",
+          "build": "f8807cb16561",
+          "payload_crc32": "6a85a797"
+        },
+        "Main's VGA build": {
+          "bytes": 101072,
+          "sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6",
+          "build": "5032d31d211d",
+          "payload_crc32": "e6ec7b4d"
+        }
+      }
+    },
+    "KUI/apps/games/retail-native-standalone.kui": {
+      "role": "standalone New, unchanged; with CD music On it is looked for (never opened) to name the setting",
+      "expected": {
+        "before Main's VGA": {
+          "bytes": 49252,
+          "sha256": "a80bddb8eae8570bed635117fe9aa5dde4bbea3b5b7446db3675c015ec1a3776",
+          "build": "e5af01888606",
+          "payload_crc32": "cbf929ae"
+        },
+        "Main's VGA build": {
+          "bytes": 72848,
+          "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+          "build": "5032d31d211d",
+          "payload_crc32": "c3e5a00e"
+        }
+      }
+    },
+    "KUI/apps/games/cdda-toy-raw.kui": {
+      "role": "Toy Commander's exact CD music adapter, kept for CD music On with any Background loading",
+      "expected": {
+        "f8807cb16561": {
+          "bytes": 85376,
+          "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2",
+          "build": "f8807cb16561",
+          "payload_crc32": "0f2775eb"
+        }
+      }
+    },
+    "KUI/apps/games/cdda-toy-cooked.kui": {
+      "role": "Toy Commander's exact CD music adapter (cooked data)",
+      "expected": {
+        "f8807cb16561": {
+          "bytes": 85408,
+          "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105",
+          "build": "f8807cb16561",
+          "payload_crc32": "4a77a2c6"
+        }
+      }
+    },
+    "KUI/apps/games/retail-cdda-mdk2.kui": {
+      "role": "MDK2's exact CD music adapter",
+      "expected": {
+        "f8807cb16561": {
+          "bytes": 67396,
+          "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56",
+          "build": "f8807cb16561",
+          "payload_crc32": "af320cfd"
+        }
+      }
+    },
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every other reader module and helper (the owner's retail-native-dual.kui included), game data and user data",
+  "owner_checks": "the first line of Diagnostics before copying (the running K-UI) and after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8e1161da2808",
+  "report_file": {
+    "id": "29337F0440ADA392810638DD72F89E19",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

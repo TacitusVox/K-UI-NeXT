@@ -1,51 +1,58 @@
 {
-  "schema": "kui.gui-lines.v1",
-  "about": "The active lines every K-UI build must contain (tools/check_gui_lines.py; docs/gui-lines.md), and the K-UI the owner runs. Update 'installed' in the docs commit of every K-UI delivery; add a line when a thread starts changing K-UI on its own branch. 'seen' names the owner's log that first shows the build; until then the delivered K-UI is the one to build against, and 'previous' the one a console result may still come from.",
-  "lines": [
-    {
-      "branch": "main",
-      "thread": "Main"
-    },
-    {
-      "branch": "claude/hopeful-franklin-iw92h9",
-      "thread": "regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains"
-    },
-    {
-      "branch": "claude/great-darwin-yjmgfi",
-      "thread": "Windows CE: CD music, the generic reader, CE routes"
-    }
-  ],
-  "installed": {
-    "build": "aaaba0ea3640",
-    "source": "aaaba0ea364027e35d2b309db51541ea62180498",
-    "delivered": "KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip (27 November 2026, 09:18 CST), docs/background-launch-checks.md",
-    "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, the Standard binding 9e3295bcfaec, nightly off), then tools/runtime_package.py",
-    "seen": "not yet: no owner's log names aaaba0ea3640. Until one does, a console result may still come from 'previous'",
-    "line": "claude/hopeful-dijkstra-r2g7c4",
-    "contains": [
-      "main 3f757bc2ac0a (the 3.0 RC1 source: no K-UI source changed on Main since its build commit 93f13e84)",
-      "claude/great-darwin-yjmgfi 3f757bc2ac0a (the branch is at Main)",
-      "the launch checks 6a3aecb1, 6bed5c43, 71efce2d and d41a04f4, the large-program check 0c7a9db7 with its review corrections 53a33ec7, the refusal of a large program K-UI cannot check ab7fbaa3 and the repeated reason 17f33afc (docs/background-launch-checks.md); aaaba0ea adds a reader header no K-UI source includes"
-    ],
-    "previous": {
-      "build": "53a33ec708ab",
-      "source": "53a33ec708ab758386f4d6b5a799a92865337336",
-      "delivered": "KUI-Background-Large-Programs-27NOV2026-0252-CST-53a33ec.zip (27 November 2026, 02:52 CST), docs/background-launch-checks.md",
-      "line": "claude/hopeful-dijkstra-r2g7c4",
-      "seen": "the owner's diagnostics log of 27 November 2026, whose first line names 53a33ec708ab (docs/evidence/kui-large-games-aaaba0e/console-2026-11-27-53a33ec708ab.md)",
-      "before": {
-        "build": "d41a04f40f23",
-        "source": "d41a04f40f23e18fb65cde9bb487a39bf194bbd6",
-        "delivered": "KUI-Background-Launch-Checks-26NOV2026-2356-CST-d41a04f.zip (26 November 2026, 23:56 CST), docs/background-launch-checks.md",
-        "line": "claude/hopeful-dijkstra-r2g7c4",
-        "seen": "by its behaviour, not by a log: the owner's console result of 27 November 2026 (Tokyo Xtreme Racer boots with Background loading on, which 64ae07435de5 does not do; docs/evidence/kui-large-program-53a33ec/console-2026-11-27.md)",
-        "before": {
-          "build": "64ae07435de5",
-          "source": "64ae07435de5aefa212d1fdfe21742bbf0c94b13",
-          "seen": "the owner's launch reports of 26 November 2026 (sequences 651 to 654) and diagnostics log of 22 November 2026",
-          "record": "docs/one-kui-both-threads.md; its equivalence with the merge 89a241cd is docs/evidence/one-kui-64ae074/merge-89a241cd.txt"
-        }
-      }
-    }
+ "schema": "kui.gui-lines.v1",
+ "about": "The active lines every K-UI build must contain (tools/check_gui_lines.py; docs/gui-lines.md), and the K-UI the owner runs. Update 'installed' in the docs commit of every K-UI delivery; add a line when a thread starts changing K-UI on its own branch. 'seen' names the owner's log that first shows the build; until then the delivered K-UI is the one to build against, and 'previous' the one a console result may still come from.",
+ "lines": [
+  {
+   "branch": "main",
+   "thread": "Main"
+  },
+  {
+   "branch": "claude/hopeful-franklin-iw92h9",
+   "thread": "regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains"
+  },
+  {
+   "branch": "claude/great-darwin-yjmgfi",
+   "thread": "Windows CE: CD music, the generic reader, CE routes"
   }
+ ],
+ "installed": {
+  "build": "8e1161da2808",
+  "source": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
+  "delivered": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip (29 November 2026, 02:45 CST), docs/cdda-background-test-91.md",
+  "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
+  "seen": "not yet: no owner's log names 8e1161da2808. Until one does, a console result may still come from 'previous' or its 'before'",
+  "line": "claude/hopeful-franklin-iw92h9",
+  "contains": [
+   "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",
+   "claude/great-darwin-yjmgfi 3f757bc2ac0a",
+   "Test 91: the CD music reader route 72ffad13, its host test and first fix 2644b155, the review fixes 60a9b95e and f2043d3c and the test 8e1161da; the module abcb2fac and its record b9dcb2ad (docs/cdda-background-test-91.md)"
+  ],
+  "previous": {
+   "build": "aaaba0ea3640",
+   "source": "aaaba0ea364027e35d2b309db51541ea62180498",
+   "delivered": "KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip (27 November 2026, 09:18 CST), docs/background-launch-checks.md",
+   "line": "claude/hopeful-dijkstra-r2g7c4",
+   "seen": "not yet: no owner's log names aaaba0ea3640. Until one does, a console result may still come from 'previous'",
+   "before": {
+    "build": "53a33ec708ab",
+    "source": "53a33ec708ab758386f4d6b5a799a92865337336",
+    "delivered": "KUI-Background-Large-Programs-27NOV2026-0252-CST-53a33ec.zip (27 November 2026, 02:52 CST), docs/background-launch-checks.md",
+    "line": "claude/hopeful-dijkstra-r2g7c4",
+    "seen": "the owner's diagnostics log of 27 November 2026, whose first line names 53a33ec708ab (docs/evidence/kui-large-games-aaaba0e/console-2026-11-27-53a33ec708ab.md)",
+    "before": {
+     "build": "d41a04f40f23",
+     "source": "d41a04f40f23e18fb65cde9bb487a39bf194bbd6",
+     "delivered": "KUI-Background-Launch-Checks-26NOV2026-2356-CST-d41a04f.zip (26 November 2026, 23:56 CST), docs/background-launch-checks.md",
+     "line": "claude/hopeful-dijkstra-r2g7c4",
+     "seen": "by its behaviour, not by a log: the owner's console result of 27 November 2026 (Tokyo Xtreme Racer boots with Background loading on, which 64ae07435de5 does not do; docs/evidence/kui-large-program-53a33ec/console-2026-11-27.md)",
+     "before": {
+      "build": "64ae07435de5",
+      "source": "64ae07435de5aefa212d1fdfe21742bbf0c94b13",
+      "seen": "the owner's launch reports of 26 November 2026 (sequences 651 to 654) and diagnostics log of 22 November 2026",
+      "record": "docs/one-kui-both-threads.md; its equivalence with the merge 89a241cd is docs/evidence/one-kui-64ae074/merge-89a241cd.txt"
+     }
+    }
+   }
+  }
+ }
 }

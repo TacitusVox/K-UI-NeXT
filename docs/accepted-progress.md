@@ -56,6 +56,33 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music from the menu, part 1: console test pending, 8e1161da2808, 2026-11-29
+
+Delivered: `KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip`, K-UI
+build `8e1161da2808` (commit `8e1161da`) and the CD music reader
+`KUI/apps/games/retail-native-cdda.kui`, build `8e1161da2808`, a manual copy
+with no updater catalog entry ([record](cdda-background-test-91.md)). At the
+owner's word of 29 November: CD music On with Background loading New (X) and
+Virtual VMU Off starts the CD music reader; Toy Commander and MDK2 keep their
+exact adapters; Virtual VMU On, discs CD music cannot use and the reader's own
+check are refused with the setting that starts the game. The reader is Test
+89's, labelled TEST 91, on Test 90's stage with Main's VGA fix. The owner's
+`retail-native-dual.kui` stays for CD music Off. The K-UI carries Main
+`31279870` and the Windows CE line `3f757bc2`, and links Main's Standard
+binding `vga-standard.h`.
+
+Built with the release script; of 270 K-UI objects against `aaaba0ea3640`
+263 are identical, 2 differ in the build ID, and `games_retail.o`,
+`native_vmu_standard.o` (Main), `problem_report.o`, `shell.o` and
+`shell_draw.o` differ. Host checks only: the route on FAT32 and exFAT on the
+packaged reader (0x801 stages what CD music Off stages), the options, both
+lines' suites, the owner's modules admitted in their roles, two review
+workflows with every finding checked and 59 mutations.
+
+Not accepted by this delivery: nothing of it has run on a console. Its round
+also asks whether the card's repairs come back to Test 89's, with Test 89's
+own file as the control.
+
 ## Large programs K-UI cannot check are refused: console test pending, aaaba0ea3640, 2026-11-27
 
 Delivered: `KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip`, GUI build `aaaba0ea3640` (commit `aaaba0ea`), GUI only
@@ -243,8 +270,9 @@ The host study of 29 November found that step 5 is not a move of the
 player into the reader that ships. The installed `f8807cb16561` worker
 has 384 bytes free beside the virtual VMU, against about 11 KB of music,
 and the music's card path is the Toy stream reader's. Its proposal is a
-CD music reader of its own, with `f8807cb16561` unchanged; nothing of it
-is built or decided (`cdda-normal-use-plan.md`). The owner has reported no Windows CE or Smash Pack run
+CD music reader of its own, with `f8807cb16561` unchanged
+(`cdda-normal-use-plan.md`); the owner chose it on 29 November, and Test
+91 delivered it that day (above, `8e1161da2808`), not yet run. The owner has reported no Windows CE or Smash Pack run
 under it; for those `1c71ba3afa17` and the 3.0 RC1 K-UI `93f13e84d989`
 remain the references.
 

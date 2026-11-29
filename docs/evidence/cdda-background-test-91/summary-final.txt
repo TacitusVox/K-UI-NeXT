@@ -1,0 +1,41 @@
+commit 8e1161da28089d7eb4d2d833bc53a0f2d580daab Test 91: the route test's session-control module carries the VMU toggle; build 8e1161da2808; worktree changes: 0
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   gui-aliases
+ok   gui-engine
+ok   gui-text
+ok   gui-receipt
+ok   stage-output
+ok   verify-gui
+ok   module-build
+ok   module-again
+ok   module-toy-wire-linked-check
+ok   module-toy-cdda-parts-check
+ok   module-toy-wire-package-test
+ok   module-toy-wire-host-tests
+ok   module-vga
+ok   game-vga
+module:       4b2a9d7c4af72853592e23ae8fdfd279e165778c28a6e4e45cd73a9cf81165cd 348716
+again:        4b2a9d7c4af72853592e23ae8fdfd279e165778c28a6e4e45cd73a9cf81165cd
+dual copy:    4b2a9d7c4af72853592e23ae8fdfd279e165778c28a6e4e45cd73a9cf81165cd
+maple-observe:4b2a9d7c4af72853592e23ae8fdfd279e165778c28a6e4e45cd73a9cf81165cd
+against the abcb2fac build: 348716 / 348716 bytes, 164 differ raw
+after masking the build IDs (payload): 40 differ at 0x302c4, 0x302c5, 0x302c6, 0x302c7, 0x302c8, 0x302c9, 0x302ca, 0x302cb, 0x302cc, 0x302cd, 0x302ce, 0x302cf
+ok   route-module
+ok   route-control
+ok   route-synthetic
+ok   toy-reader-package
+ok   toy-reader-package-control
+ok   standard-recognizer-build
+ok   standard-recognizer
+ok   native-hint-build
+ok   native-hint-modules
+ok   owner-admission-build
+ok   owner-admission
+ok   smash-admission
+runtime.kui: 6c70b800306b53d0a84df0d6ceafc3bb5a117c12a13c5d2a85e7d8face6560fa 3847644
+boot.kui:    6c70b800306b53d0a84df0d6ceafc3bb5a117c12a13c5d2a85e7d8face6560fa
+done

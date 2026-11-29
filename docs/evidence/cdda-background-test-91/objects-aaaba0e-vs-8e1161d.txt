@@ -1,0 +1,8 @@
+270 objects in both; 263 identical; 2 differ only in the build ID text; 5 differ otherwise
+  build ID only: main-runtime.o
+  build ID only: src/apps/games_library.o
+  DIFFERENT    : src/apps/games_retail.o 152816 -> 161988 bytes (stripped)
+  DIFFERENT    : src/apps/problem_report.o 9848 -> 9908 bytes (stripped)
+  DIFFERENT    : src/core/native_vmu_standard.o 2712 -> 3836 bytes (stripped)
+  DIFFERENT    : src/core/shell.o 149248 -> 149268 bytes (stripped)
+  DIFFERENT    : src/dreamcast/shell_draw.o 280476 -> 280768 bytes (stripped)

@@ -1,0 +1,49 @@
+commit abcb2fac Test 91: the CD music reader at Test 89's behaviour, labelled TEST 91; build abcb2facb557; worktree changes: 0
+ok   build-main
+build/t91-main: 348716 bytes; worker free 256
+ok   main-toy-wire-linked-check
+ok   main-toy-cdda-parts-check
+ok   main-toy-wire-package-test
+ok   main-toy-wire-save-host-test
+ok   main-toy-wire-host-tests
+ok   main-toy-wire-integration-host-test
+ok   main-toy-cdda-drive-host-test
+ok   main-toy-survey-mixed-pad-host-test
+ok   main-toy-cdda-card-host-test
+ok   main-toy-cdda-card-quiet-check
+ok   main-toy-cdda-output-host-test
+ok   main-toy-cdda-window-host-test
+ok   main-toy-cdda-output-driver-check
+ok   main-toy-cdda-manatee-read
+ok   main-vga-check
+ok   game-vga
+ok   switches
+FAIL asm-audit (exit 1)
+ok   build-main-again
+ok   build-t89-label
+vs Test 89 native-worker.bin: 49056 / 49056 bytes, 2 differ at 0x1754, 0x1756; b'\x8f\x01r\x14\xd11\xe39' for b'\x8f\x01r\x14\xd19\xe38'
+vs Test 89 native-worker.reloc: 6440 / 6440 bytes, 36 differ at 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b
+vs Test 89 native-ra-aux.bin: 26592 / 26592 bytes, 0 differ
+vs Test 89 native-ra-aux.reloc: 2576 / 2576 bytes, 0 differ
+vs Test 89 resident-sci.bin: 15848 / 15848 bytes, 0 differ
+vs Test 89 resident-legacy.bin: 15124 / 15124 bytes, 0 differ
+vs Test 89 worker.bin: 5316 / 5316 bytes, 0 differ
+vs Test 89 vmu-sd-profile.bin: 4096 / 4096 bytes, 0 differ
+vs Test 89 stage.bin: 316836 / 340460 bytes, 304403 differ at 0x40, 0x41, 0x42, 0x44, 0x45, 0x48, 0x49, 0x8c
+ok   here-installed
+unchanged by the revert: here-installed 9dc59fc41a54aceab415fbc5cda0431995669b37e5c236b6fa97ef45a9797fd0
+ok   here-test83
+unchanged by the revert: here-test83 06fbddccbb6c614a9f0677b8bfd58f6c64026cdd8f2d990079ae2bf74f3878dc
+ok   here-test84
+unchanged by the revert: here-test84 a629ed219bc745c097dfe96f7e1fc9c9d6aa72b28a02749cb616923328fb89ed
+ok   here-test89-no-sound
+unchanged by the revert: here-test89-no-sound 20eaba3be809eeb3cf4249b2ac157f3cd9d85fc7de5be4f6d6d01ad855d3d6a6
+ok   here-test90-no-sound
+unchanged by the revert: here-test90-no-sound 05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c
+main:        b1698e9c844a02ee6c8b112e4f1376fc444c339b12e2b0d77d96067e46af010d
+main again:  b1698e9c844a02ee6c8b112e4f1376fc444c339b12e2b0d77d96067e46af010d
+as 89 label: 7e36743c3bf9f7a29a5c130b91f739eaf568ad4cf478358585c32e69adf6152c
+intermediate retail-native-dual.kui in the build dir (never packaged): b1698e9c844a02ee6c8b112e4f1376fc444c339b12e2b0d77d96067e46af010d
+  "crc32": "5e681b10"
+}
+done

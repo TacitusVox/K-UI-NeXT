@@ -1,0 +1,10 @@
+cdda build/t91-main/retail-toy-test-91.kui: build=8e1161da2808 payload=348652 crc32=1FCFE6A1 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+cdda docs/evidence/cdda-background-test-89/retail-toy-test-89.kui: build=d4d5871818df payload=325028 crc32=2C7E0D17 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+dual-off pre-vga-retail-native-dual.kui: build=f8807cb16561 payload=290040 crc32=9B37B199 layout=1 dual=1 session=0 standalone=0 slots=64 off-mode=1 standard=refused => ADMITTED
+dual-off main-retail-native-dual.kui: build=5032d31d211d payload=313632 crc32=7874CE5D layout=1 dual=1 session=0 standalone=0 slots=64 off-mode=1 standard=refused => ADMITTED
+dual-off pre-vga-retail-native-dual-a1.kui: build=9e3295bcfaec payload=290072 crc32=7888D13C layout=1 dual=1 session=0 standalone=0 slots=64 off-mode=1 standard=refused => ADMITTED
+dual-off main-retail-native-dual-a1.kui: build=5032d31d211d payload=313664 crc32=3BDAE0A6 layout=1 dual=1 session=0 standalone=0 slots=64 off-mode=1 standard=refused => ADMITTED
+standalone pre-vga-retail-native-standalone.kui: build=e5af01888606 payload=49188 crc32=CBF929AE layout=1 dual=0 session=0 standalone=1 slots=128 off-mode=0 standard=refused => ADMITTED
+standalone main-retail-native-standalone.kui: build=5032d31d211d payload=72784 crc32=C3E5A00E layout=1 dual=0 session=0 standalone=1 slots=128 off-mode=0 standard=refused => ADMITTED
+physical pre-vga-retail-physical.kui: build=f8807cb16561 payload=76272 crc32=6A85A797 layout=1 dual=0 session=0 standalone=0 slots=64 off-mode=0 standard=physical => ADMITTED
+physical main-retail-physical.kui: build=5032d31d211d payload=101008 crc32=E6EC7B4D layout=1 dual=0 session=0 standalone=0 slots=64 off-mode=0 standard=physical => ADMITTED

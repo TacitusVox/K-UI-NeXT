@@ -592,6 +592,10 @@ The steps, in the order proposed:
 
    The menu change is authorized, and the reader is manual-copy only and
    raw tracks only (`cdda-normal-use-plan.md`, The owner's decisions).
+   Test 91 delivered it on 29 November: K-UI `8e1161da2808` and the reader
+   at `KUI/apps/games/retail-native-cdda.kui`, not yet run
+   (`cdda-background-test-91.md`). 92 to 94 are module-only rounds against
+   that K-UI.
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its
