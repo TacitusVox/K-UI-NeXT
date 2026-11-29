@@ -1,0 +1,74 @@
+suite	exit	seconds	command
+native-cache	0	18.4	make test-games-native-cache
+native-cache-hint	0	9.1	make test-games-native-cache-hint
+native-cache-hint-modules	0	0.1	./build/test-games-native-cache-hint --modules resources/distribution/apps/games/retail-native-dual.kui resources/distribution/apps/games/retail-native-dual-a1.kui resources/distribution/apps/games/retail-boot.kui
+native-owner-cache	0	10.7	make test-games-native-owner-cache
+native-route	0	42.3	make test-games-native-route
+native-witness	0	0.1	python3 tests/test_games_native_witness.py
+retail-harness-build	0	20.1	make build/games-retail
+retail-harness	0	184.9	python3 tests/test_games_retail.py
+alias-crc	0	53.1	python3 tests/test_games_native_alias_crc.py
+cooked-hint	0	47.1	python3 tests/test_games_cooked_native_hint.py
+checksum-batch	0	8.1	python3 tests/test_games_retail_checksum_batch.py
+wince-packaged-build	0	16.0	make build/test-wince-packaged-prepare
+armada-prepare	0	18.9	make build/test-armada-ce-excerpt-prepare && ASAN_OPTIONS=detect_leaks=0 ./build/test-armada-ce-excerpt-prepare
+gui-lines-test	0	1.4	python3 tests/test_check_gui_lines.py
+test_cold_handoff_policy	0	3.6	python3 tests/test_cold_handoff_policy.py
+test_disc_stage_launch_policy	0	0.3	python3 tests/test_disc_stage_launch_policy.py
+test_frontend_job_fences	0	0.4	python3 tests/test_frontend_job_fences.py
+test_game_reader_provenance	0	40.0	python3 tests/test_game_reader_provenance.py
+test_native_cold_discovery	0	5.2	python3 tests/test_native_cold_discovery.py
+test_native_gui_fast_scan	0	54.5	python3 tests/test_native_gui_fast_scan.py
+test_native_sdk_coherence_reuse	0	0.6	python3 tests/test_native_sdk_coherence_reuse.py
+test_smash_launch_timing	0	1.1	python3 tests/test_smash_launch_timing.py
+test_wince_kernel_read_reuse	0	20.0	python3 tests/test_wince_kernel_read_reuse.py
+test_global_launch_performance_policy	0	32.4	python3 tests/test_global_launch_performance_policy.py
+test_native_background_route	0	0.4	python3 tests/test_native_background_route.py
+test_package_games_manual_test	0	0.6	python3 tests/test_package_games_manual_test.py
+test_retail_low_resident	0	0.8	python3 tests/test_retail_low_resident.py
+test_update_addon	0	6.7	python3 tests/test_update_addon.py
+shared-game-launch	0	280.0	make test-shared-game-launch
+ce-worms	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare - resources/distribution/apps/games/ce-cdda-worms.kui
+ce-wwp	0	0.2	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --wwp - resources/distribution/apps/games/ce-cdda-wwp.kui
+ce-armada	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --armada - resources/distribution/apps/games/ce-cdda-armada.kui
+ce-kernel-DUCATI_WORLD	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 41b0fe340c3a50471b27b655025baf7bcff4b66a0484e4aa2df5ed7106876b97 1288192 - resources/distribution/apps/games/ce-cdda-41b0fe340c3a.kui
+ce-kernel-CHAMPIONSHIP_SURFER	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 28ed98cbb3b9edfc2de6072b536c1cb0e6e266f0384677ea21bde66556bab294 1898496 - resources/distribution/apps/games/ce-cdda-28ed98cbb3b9.kui
+ce-kernel-NEXT_TETRIS_ONLINE	0	0.2	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 4a6246a5f39bf991846050d87804b85909a79253423f02ed0a6a3222400ede09 1978368 - resources/distribution/apps/games/ce-cdda-4a6246a5f39b.kui
+ce-kernel-RAILROAD_TYCOON_II	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 0974f36c0dfeeb933c43a58982233ac968c3a911b265eba5484d09e53f72d462 1116160 - resources/distribution/apps/games/ce-cdda-0974f36c0dfe.kui
+ce-kernel-FOUR_BY_FOUR_EVOLUTION	0	0.2	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 76e49e9f4cb78c7e1bee46a2990a4ca9bcbff8e19012f2b00b29845c956c89c3 1705984 - resources/distribution/apps/games/ce-cdda-76e49e9f4cb7.kui
+ce-kernel-STARLANCER	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 3c7b808ed10545bf6e85842c246ce75f17ea063ab26039f8ce000562bb0701f2 1953792 - resources/distribution/apps/games/ce-cdda-3c7b808ed105.kui
+ce-kernel-HIDDEN_AND_DANGEROUS	0	0.2	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 5a02ed6b8ad7dde5965630b983f3081dd4b1f2438c7ed3386027e15f02e0ca83 2312192 - resources/distribution/apps/games/ce-cdda-5a02ed6b8ad7.kui
+ce-kernel-HIDDEN_AND_DANGEROUS_PAL	0	0.2	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 3b2dd28facb60c2a6446dbbbbc5cfa6a7b3e243246592f739d57fdac0c893b29 2312192 - resources/distribution/apps/games/ce-cdda-3b2dd28facb6.kui
+ce-kernel-ATARI_ANNIVERSARY	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 3408e1ee7e3f6cc02a5210fabfec76e126583455898002d02adac67583efaa20 1343488 - resources/distribution/apps/games/ce-cdda-3408e1ee7e3f.kui
+ce-kernel-HOYLE_CASINO	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 774e2e17009614966f80f5e2025007c1cfb22a93587531d843f4315bada9a5bb 1144832 - resources/distribution/apps/games/ce-cdda-774e2e170096.kui
+ce-kernel-BEAT_UP_A_MILLIONAIRE	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --kernel 24b52a5953d26206d6fea8dc23e4d19b9f4b5b5b329f1d105fb33033b0077cb4 1159168 - resources/distribution/apps/games/ce-cdda-24b52a5953d2.kui
+ce-kernel-PUZZLE_BOBBLE_4	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel 9d0ea356bd664028a5b8bb9df13a188e9835c40a788b39f5cb7b9064b81574a3 1830912 - resources/distribution/apps/games/ce-cdda-9d0ea356bd66.kui
+ce-kernel-VIRTUA_COP_2	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel 6c09543a5680d8255e64011ef44aff73816793674806ceb64cb0cd10e323e807 1632256 - resources/distribution/apps/games/ce-cdda-6c09543a5680.kui
+ce-kernel-CAESARS_PALACE_2000	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel 25e68cedcd08f4920eb1b08a91dfae4a3dfe66c7b72e9946641523843d00c8a4 1191936 - resources/distribution/apps/games/ce-cdda-25e68cedcd08.kui
+ce-kernel-CAESARS_PALACE_2000_PAL	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel ae7b13b520645e520ccedfb9471f18b3eb77fb41d69b5a5211bdb644d007a109 1191936 - resources/distribution/apps/games/ce-cdda-ae7b13b52064.kui
+ce-kernel-GET_COLONY	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel 04f9b8cd872e0b45b680bd93fd2a1fb8d99ce1f6c33ca08a2bbccd3d2efb0365 1282048 - resources/distribution/apps/games/ce-cdda-04f9b8cd872e.kui
+ce-kernel-MARIONETTE_COMPANY_2	0	0.2	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel 877c91cd39306c1ac3440f4c3553def28c508258c0cd31c05127acaa3b29a6af 2611200 - resources/distribution/apps/games/ce-cdda-877c91cd3930.kui
+ce-kernel-HELLO_KITTY_MAGICAL_BLOCK	0	0.1	ASAN_OPTIONS=detect_leaks=0 ./build/test-wince-packaged-prepare --bam4-kernel 8cbfba9fc5e481fa3e095eed506e45b56596145c9f112c645b1b990bd1c27cc4 2244608 - resources/distribution/apps/games/ce-cdda-8cbfba9fc5e4.kui
+wce-probe-admission	0	6.7	python3 tests/test_wce_probe_admission.py resources/distribution/apps/games/ce-boot.kui
+wince-cooked-admission	0	0.8	make test-wince-cooked-admission
+wince-wwp-group	0	61.7	make test-wince-cdda-wwp-group
+wince-bam4-group	0	42.4	make test-wince-cdda-bam4-group
+wince-runtime-families	0	15.1	make test-wince-runtime-families
+games-cdda-status	0	0.7	make test-games-cdda-status
+native-cdda-compat	0	1.5	make test-native-cdda-compat
+games-cdda-identity-io	0	6.8	make test-games-cdda-identity-io
+gui-launch-preparation	0	70.9	make test-gui-launch-preparation
+shell	0	32.4	make build/test-shell && ASAN_OPTIONS=detect_leaks=0 ./build/test-shell
+problem-report-images	0	3.7	python3 tests/test_problem_report_images.py
+asm-audit	1	0.9	python3 tests/test_asm_audit.py
+toy-test-switches	0	0.1	make test-toy-test-switches
+game-vga	0	2.5	make test-game-vga
+reader-inputs	0	0.2	python3 tools/stage_distribution.py --print-reader-inputs; python3 -c 'import json;print(json.load(open("config/distribution.json"))["reader_inputs_sha256"])'
+retail-harness-private-fatfs	0	169.1	python3 tests/test_games_retail.py --private-fatfs
+vga-companion	0	10.8	python3 tests/test_games_vga_companion.py
+prepare-vga-companion	0	2.2	python3 tests/test_prepare_vga_companion.py
+runtime-module-bundle-make	0	12.1	make test-runtime-module-bundle-make
+games-library	0	79.7	make test-games-library
+check-gui-lines-make	0	1.3	make test-check-gui-lines
+native-cdda-route	0	158.0	make test-games-native-cdda-route
+done
