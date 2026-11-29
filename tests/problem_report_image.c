@@ -68,7 +68,7 @@ static bool module_path(const char *path) {
         "0:/KUI/apps/games/retail-native-standalone.kui","0:/KUI/apps/games/ce-probe.kui",
         "0:/KUI/apps/games/ce-cdda-armada.kui","0:/KUI/apps/games/ce-cdda-bam4.kui",
         "0:/KUI/apps/games/ce-cdda-worms.kui","0:/KUI/apps/games/ce-cdda-wwp.kui",
-        "0:/KUI/apps/games/retail-physical.kui"};
+        "0:/KUI/apps/games/retail-physical.kui","0:/KUI/apps/games/retail-native-cdda.kui"};
     for(unsigned i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++)if(!strcmp(path,allowed[i]))return true;
     return false;
 }
@@ -247,6 +247,9 @@ static void check_report(const struct kui_problem_report_view *view,bool screens
     assert(strstr((char *)data,"retail-native-dual.kui | build=abcdef123456"));
     assert(strstr((char *)data,"retail-boot.kui | invalid runtime header"));
     assert(strstr((char *)data,"retail-native-dual-a1.kui | not installed"));
+    /* Test 91: the CD music reader's row comes last, after the rows older
+     * reports have. */
+    assert(strstr((char *)data,"retail-physical.kui | not installed\n/KUI/apps/games/retail-native-cdda.kui | not installed\n"));
     assert(strstr((char *)data,"ce-probe.kui | runtime file I/O failed"));
     assert(!strstr((char *)data,"MODULE-PRIVATE"));free(data);
     snprintf(path,sizeof(path),"%s/manifest.json",view->path);data=read_file(path,&size);

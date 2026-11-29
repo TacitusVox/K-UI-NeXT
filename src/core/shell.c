@@ -1593,7 +1593,11 @@ void kui_shell_set_game_launch_settings(struct kui_shell *s,const char *path,
         bool patches_unavailable=!kui_shell_games_patches_ready(s) && kui_game_ram_patches_enabled(&value->patches);
         if(patches_unavailable)
             for(unsigned i=0;i<KUI_GAME_RAM_PATCHES_COUNT;i++) s->games_launch_patches.entries[i].enabled=false;
-        if(s->games_launch_cdda && !kui_shell_games_ce_probe_ready(s))
+        /* CD music keeps New (X): the launcher chooses the CD music reader or
+         * Toy Commander's or MDK2's own adapter. Legacy (Y) has no CD music
+         * player, so it and Standard load as Standard, as before. */
+        if(s->games_launch_cdda && !kui_shell_games_ce_probe_ready(s) &&
+           s->games_launch_reader!=KUI_RETAIL_READER_ASYNC)
             s->games_launch_reader=KUI_RETAIL_READER_STANDARD;
         s->games_retail_scrambled=kui_shell_games_encoding_ready(s) &&
             (s->games_launch_encoding==KUI_GAME_ENCODING_SCRAMBLED ||
@@ -1685,7 +1689,10 @@ static enum kui_shell_action games_launch_choice(struct kui_shell *s) {
     if(!kui_shell_games_retail_ready(s)) return KUI_SHELL_NONE;
     if(s->games_launch_cdda) {
         if(!kui_shell_games_cdda_ready(s)) return KUI_SHELL_NONE;
-        s->games_retail_reader=KUI_RETAIL_READER_STANDARD|KUI_GAMES_RETAIL_CDDA;
+        /* New (X) asks for the CD music reader. The launcher keeps the exact
+         * adapters and gives the reason where no player can run. */
+        s->games_retail_reader=(s->games_launch_reader==KUI_RETAIL_READER_ASYNC?
+            KUI_RETAIL_READER_ASYNC:KUI_RETAIL_READER_STANDARD)|KUI_GAMES_RETAIL_CDDA;
         return KUI_SHELL_GAMES_RETAIL;
     }
     s->games_retail_reader=s->games_detail.format==KUI_GAME_IMAGE_ZSO?KUI_RETAIL_READER_STANDARD:
@@ -4048,7 +4055,8 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             }
             s->games_launch_cdda=!s->games_launch_cdda;
             if(s->games_launch_cdda) {
-                s->games_launch_reader=kui_shell_games_ce_probe_ready(s)?
+                s->games_launch_reader=kui_shell_games_ce_probe_ready(s) ||
+                    s->games_launch_reader==KUI_RETAIL_READER_ASYNC?
                     KUI_RETAIL_READER_ASYNC:KUI_RETAIL_READER_STANDARD;
                 s->games_retail_scrambled=false;
             }

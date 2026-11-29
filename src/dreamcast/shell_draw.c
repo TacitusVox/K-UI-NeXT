@@ -3115,7 +3115,8 @@ static const char *game_background(const struct kui_shell *s) {
     if(s->games_detail.format==KUI_GAME_IMAGE_ZSO) return "Off";
     if(kui_shell_games_ce_probe_ready(s)) return "On (required)";
     if(s->games_launch_reader==KUI_GAME_READER_STANDARD) return "Off";
-    if(kui_shell_games_retail_ready(s) && !s->games_launch_cdda)
+    if(kui_shell_games_retail_ready(s) &&
+       (!s->games_launch_cdda || s->games_launch_reader==KUI_GAME_READER_BACKGROUND))
         return s->games_launch_reader==KUI_GAME_READER_EAGER?"On - Legacy (Y)":"On - New (X)";
     return "On";
 }
@@ -3483,6 +3484,10 @@ static void games_launch_options(struct paint *p,const struct kui_shell *s) {
     else if(s->games_launch_selected==KUI_SHELL_GAME_OPTION_CDDA)
         hint=kui_shell_games_cdda_ready(s)?(s->games_detail.windows_ce?
             "Play music from this game's audio tracks; runtime checks apply.":
+            s->games_launch_reader==KUI_GAME_READER_BACKGROUND?
+            (s->vmu_emulation_known && s->vmu_emulation_enabled?
+            "The CD music reader needs Virtual VMU Off (VMU tools).":
+            "Runtime checks pick the player; New (X) has the CD music reader."):
             "Runtime checks apply. Turning On sets background loading Off."):
             "No playable audio tracks are represented by this image.";
     words(p,40,374,608,MUTED,hint,false);

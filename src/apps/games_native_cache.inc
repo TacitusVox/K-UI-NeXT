@@ -176,6 +176,38 @@ static const char *native_cache_refusal(enum native_cache_result result,bool vmu
             NATIVE_CACHE_SAYS_LARGE NATIVE_CACHE_SET_BACKGROUND;
     return NULL;
 }
+/* What the launcher says when the CD music reader's own check refuses this
+ * executable, or the combined module would have fallen back to the
+ * standalone reader, which has no CD music player. The CD music Off New
+ * readers (f8807cb16561, and Main's) have the same lease and admit no proof
+ * this reader refuses, so without a standalone candidate the same check
+ * refuses them too: the setting that starts the game turns Background
+ * loading Off as well. With a candidate, CD music Off starts the game only
+ * where the standalone module is installed. NULL: go on (ready, or the
+ * stage decides). */
+#define NATIVE_CACHE_CDDA_SAYS_POOL "This game's pool is too small for the CD music reader's worker."
+#define NATIVE_CACHE_CDDA_SAYS_SDK "The CD music reader can't recognize this game's system library."
+#define NATIVE_CACHE_CDDA_SAYS_LARGE "This game's program is still too large for the CD music reader."
+#define NATIVE_CACHE_CDDA_SAYS_OLD "This CD music reader is too old for this game's system library."
+#define NATIVE_CACHE_CDDA_SAYS_OVERLAP "This game's SDK pool covers its program; no lease for CD music."
+#define NATIVE_CACHE_CDDA_SAYS_STANDALONE "Only standalone New can take this game, but it has no CD music."
+#define NATIVE_CACHE_CDDA_SET_MUSIC " Set CD music Off"
+#define NATIVE_CACHE_CDDA_SET_BOTH " Set CD music Off and Background loading Off"
+static const char *native_cache_cdda_refusal(enum native_cache_result result,bool standalone,
+    bool installed) {
+    if(result==NATIVE_CACHE_READY)return NULL;
+    if(result==NATIVE_CACHE_CANCELLED)return "cancelled during native executable mapping";
+    if(standalone)return installed?NATIVE_CACHE_CDDA_SAYS_STANDALONE NATIVE_CACHE_CDDA_SET_MUSIC:
+        NATIVE_CACHE_CDDA_SAYS_STANDALONE NATIVE_CACHE_CDDA_SET_BOTH;
+    switch(result) {
+    case NATIVE_CACHE_POOL_SMALL:return NATIVE_CACHE_CDDA_SAYS_POOL NATIVE_CACHE_CDDA_SET_BOTH;
+    case NATIVE_CACHE_UNSUPPORTED:return NATIVE_CACHE_CDDA_SAYS_SDK NATIVE_CACHE_CDDA_SET_BOTH;
+    case NATIVE_CACHE_UNCHECKED:return NATIVE_CACHE_CDDA_SAYS_LARGE NATIVE_CACHE_CDDA_SET_BOTH;
+    case NATIVE_CACHE_READER_TOO_OLD:return NATIVE_CACHE_CDDA_SAYS_OLD NATIVE_CACHE_CDDA_SET_BOTH;
+    case NATIVE_CACHE_POOL_OVERLAP:return NATIVE_CACHE_CDDA_SAYS_OVERLAP NATIVE_CACHE_CDDA_SET_BOTH;
+    default:return NULL;
+    }
+}
 /* A completed source read proves bytes/CRC only. Keep its eligibility shared
  * with checksum reuse; SDK resolution and live ownership stay independent. */
 static bool native_cache_source_eligible(const struct kui_game_image *image,

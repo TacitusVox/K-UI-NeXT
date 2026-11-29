@@ -854,6 +854,40 @@ static void refusal_tests(void) {
     CHECK(spoken==21u && silent==43u);
     puts("PASS native refusal text: a pool, SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent");
 }
+/* Test 91: the CD music reader. Its own check refuses with the setting that
+ * starts the game: CD music Off alone only where the standalone New module
+ * would then take the launch, and is installed. */
+static void cdda_refusal_tests(void) {
+    static const char *const first[]={
+        [NATIVE_CACHE_POOL_OVERLAP]="This game's SDK pool covers its program; no lease for CD music.",
+        [NATIVE_CACHE_READER_TOO_OLD]="This CD music reader is too old for this game's system library.",
+        [NATIVE_CACHE_POOL_SMALL]="This game's pool is too small for the CD music reader's worker.",
+        [NATIVE_CACHE_UNSUPPORTED]="The CD music reader can't recognize this game's system library.",
+        [NATIVE_CACHE_UNCHECKED]="This game's program is still too large for the CD music reader."};
+    static const char standalone_first[]="Only standalone New can take this game, but it has no CD music.";
+    static const char music[]=" Set CD music Off",both[]=" Set CD music Off and Background loading Off";
+    unsigned spoken=0u,silent=0u;
+    for(int result=NATIVE_CACHE_SKIPPED;result<=NATIVE_CACHE_UNCHECKED;++result)
+        for(unsigned standalone=0u;standalone<2u;++standalone)
+            for(unsigned installed=0u;installed<2u;++installed) {
+                const char *said=native_cache_cdda_refusal((enum native_cache_result)result,standalone,installed);
+                if(result==NATIVE_CACHE_READY || (result==NATIVE_CACHE_SKIPPED && !standalone)) {
+                    CHECK(!said);++silent;continue;
+                }
+                if(result==NATIVE_CACHE_CANCELLED) {
+                    CHECK(said && !strcmp(said,"cancelled during native executable mapping"));++spoken;continue;
+                }
+                const char *sentence=standalone?standalone_first:first[result];
+                const char *setting=standalone && installed?music:both;
+                /* "Retail boot: " and the first sentence fill a 76-column line. */
+                CHECK(sentence && strlen(sentence)==76u-13u && sentence[strlen(sentence)-1u]=='.');
+                CHECK(said && !strncmp(said,sentence,strlen(sentence)) &&
+                    !strcmp(said+strlen(sentence),setting) && strlen(setting)<=76u);
+                ++spoken;
+            }
+    CHECK(spoken==26u && silent==6u);
+    puts("PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it");
+}
 /* Exercise a new launch with the disk left intact but fresh package and RAM.
  * Both the source proof returned to the GUI and the seed validated by the
  * detached reader must still describe the original bytes after any cache hit. */
@@ -1069,7 +1103,7 @@ static void advisory_alias_publication_faults(void) {
 int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     CHECK(argc>=1 && argc<=4);codec_and_trust_tests();gates_and_hits();dual_gates_and_hits();
     fixed_arena_needs_dual();arena_needs_compact_dual();pool_placement_tests();pool_size_tests();unsupported_tests();large_program_tests();
-    large_program_discovery_tests();refusal_tests();
+    large_program_discovery_tests();refusal_tests();cdda_refusal_tests();
     advisory_alias_publication_faults();
     uint8_t authored[1024];
     for(unsigned i=0;i<sizeof(authored);i++)authored[i]=(uint8_t)(i*17u+1u);

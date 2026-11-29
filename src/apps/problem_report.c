@@ -139,7 +139,8 @@ static bool module_headers(struct builder *b) {
         "0:/KUI/apps/games/retail-native-standalone.kui",
         "0:/KUI/apps/games/ce-probe.kui","0:/KUI/apps/games/ce-cdda-armada.kui",
         "0:/KUI/apps/games/ce-cdda-bam4.kui","0:/KUI/apps/games/ce-cdda-worms.kui",
-        "0:/KUI/apps/games/ce-cdda-wwp.kui","0:/KUI/apps/games/retail-physical.kui"
+        "0:/KUI/apps/games/ce-cdda-wwp.kui","0:/KUI/apps/games/retail-physical.kui",
+        "0:/KUI/apps/games/retail-native-cdda.kui"
     };
     char text[4096];size_t used=0u;
     if(!append(text,sizeof(text),&used,"K-UI module headers\nHeader checks only; payloads are not reread.\n"))return false;

@@ -3003,7 +3003,8 @@ static void games_launch_options_controls(void) {
         s.games_launch_cdda=true;s.games_retail_reader=0;
         assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && !s.games_retail_reader);
         s.games_launch_cdda=false;
-        assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL && s.games_retail_reader==KUI_RETAIL_READER_STANDARD);
+        /* Test 91: turning CD music On above kept New (X). */
+        assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL && s.games_retail_reader==KUI_RETAIL_READER_ASYNC);
     }
     s.games_detail=detail;strcpy(s.games_detail.path,"/Games/Stale/disc.gdi");
     for(unsigned row=0;row<KUI_SHELL_GAME_OPTION_COUNT;row++) {
@@ -4255,6 +4256,77 @@ static void games_rendering(void) {
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
 }
 
+/* Test 91: CD music On with Background loading New (X) asks the launcher for
+ * the CD music reader. Standard and Legacy (Y) keep the Standard CD music
+ * request, and preparation keeps Toy Commander's and MDK2's adapters. */
+static void games_cdda_reader_options(void) {
+    struct kui_shell_view view={0};
+    struct kui_games_detail detail=launch_detail(false,false);
+    const uint32_t reader_cdda=KUI_RETAIL_READER_ASYNC|KUI_GAMES_RETAIL_CDDA;
+    const uint32_t standard_cdda=KUI_RETAIL_READER_STANDARD|KUI_GAMES_RETAIL_CDDA;
+    static const char new_hint[]="Runtime checks pick the player; New (X) has the CD music reader.";
+    static const char vmu_hint[]="The CD music reader needs Virtual VMU Off (VMU tools).";
+    static const char old_hint[]="Runtime checks apply. Turning On sets background loading Off.";
+    /* A saved choice loads as saved where New (X) has a player, and as
+     * Standard with CD music for Standard and Legacy (Y), as before. */
+    for(unsigned reader=KUI_GAME_READER_STANDARD;reader<=KUI_GAME_READER_EAGER;reader++) {
+        install_launch_detail(&detail);
+        const struct kui_game_launch_settings value={.reader=reader,.cdda=true,.encoding=KUI_GAME_ENCODING_AUTO};
+        kui_shell_set_game_launch_settings(&s,detail.path,&value,true);
+        const bool x=reader==KUI_GAME_READER_BACKGROUND;
+        assert(s.games_launch_cdda && s.games_launch_reader==(x?KUI_GAME_READER_BACKGROUND:KUI_GAME_READER_STANDARD));
+        const char *summary=x?"Background loading: On - New (X)":"Background loading: Off";
+        assert(s.page==KUI_SHELL_GAMES_DETAIL);render(&view);
+        assert(strstr(drawn,summary) && strstr(drawn,"CD music: On"));
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
+        render(&view);assert(strstr(drawn,summary) && strstr(drawn,"CD music: On"));
+        s.games_launch_vmu_slot=KUI_GAME_VMU_SLOT_A1; /* never sent with CD music */
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL);
+        assert(s.games_retail_reader==(x?reader_cdda:standard_cdda));
+    }
+    /* The CD music toggle keeps New (X); from Standard or Legacy (Y) it sets
+     * Standard, as before. Turning it Off again leaves the reader. */
+    for(unsigned reader=KUI_GAME_READER_STANDARD;reader<=KUI_GAME_READER_EAGER;reader++) {
+        install_launch_detail(&detail);s.games_launch_reader=reader;
+        const bool x=reader==KUI_GAME_READER_BACKGROUND;
+        assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_LAUNCH_OPTIONS);
+        s.games_launch_selected=KUI_SHELL_GAME_OPTION_CDDA;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_GAME_LAUNCH && s.games_launch_cdda);
+        assert(s.games_launch_reader==(x?KUI_GAME_READER_BACKGROUND:KUI_GAME_READER_STANDARD));
+        assert(!s.games_retail_reader); /* Saving a toggle never starts a game. */
+        s.vmu_emulation_known=true;s.vmu_emulation_enabled=false;render(&view);
+        assert(strstr(drawn,x?new_hint:old_hint) && !strstr(drawn,x?old_hint:new_hint));
+        s.vmu_emulation_enabled=true;render(&view);
+        assert(strstr(drawn,x?vmu_hint:old_hint) && !strstr(drawn,x?new_hint:vmu_hint));
+        s.vmu_emulation_known=false;render(&view);assert(strstr(drawn,x?new_hint:old_hint));
+        assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL &&
+            s.games_retail_reader==(x?reader_cdda:standard_cdda));
+        s.page=KUI_SHELL_GAMES_LAUNCH_OPTIONS;s.games_launch_selected=KUI_SHELL_GAME_OPTION_CDDA;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_GAME_LAUNCH && !s.games_launch_cdda);
+        assert(s.games_launch_reader==(x?KUI_GAME_READER_BACKGROUND:KUI_GAME_READER_STANDARD));
+        s.games_retail_reader=99u;
+        assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL &&
+            s.games_retail_reader==(x?KUI_RETAIL_READER_ASYNC:KUI_RETAIL_READER_STANDARD));
+    }
+    /* Preparation decides the virtual VMU: the shell's VMU wait, its card
+     * picker and an unknown card state never hold back the request. */
+    for(unsigned state=0u;state<3u;state++) {
+        install_launch_detail(&detail);s.games_launch_reader=KUI_GAME_READER_BACKGROUND;s.games_launch_cdda=true;
+        s.games_vmu_loading=state==0u;
+        if(state==1u) {s.games_vmu_info.known=true;s.games_vmu_info.enabled=true;s.games_vmu_info.count=2u;}
+        if(state==2u) {strcpy(s.games_vmu_info.product,"T40205N");s.games_vmu_info.known=false;}
+        s.page=KUI_SHELL_GAMES_RETAIL_CONFIRM;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_RETAIL && s.games_retail_reader==reader_cdda);
+        assert(s.page!=KUI_SHELL_GAMES_VMU_CARD);
+    }
+    /* Changing Background loading still turns CD music Off. */
+    install_launch_detail(&detail);s.games_launch_reader=KUI_GAME_READER_BACKGROUND;s.games_launch_cdda=true;
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_LAUNCH_OPTIONS);
+    s.games_launch_selected=KUI_SHELL_GAME_OPTION_READER;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_GAME_LAUNCH && !s.games_launch_cdda &&
+        s.games_launch_reader==KUI_GAME_READER_STANDARD);
+    puts("PASS CD music reader options: New (X) keeps CD music and asks for the CD music reader; Standard and Legacy (Y) are unchanged");
+}
 static void games_native_reader_choices(void) {
     struct kui_shell_view view={0};
     struct kui_games_detail detail=launch_detail(false,false);
@@ -7367,7 +7439,7 @@ int main(int argc,char **argv) {
     vmu_collection_copy_controls();vmu_collection_controls();vmu_collection_rendering();
     games_remembered_selection(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_report_controls(); games_navigation_steps(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
-    games_rendering(); games_native_reader_choices(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
+    games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }
     storage_test_controls();storage_test_rendering();
     launcher_and_confirmation(); operation_lock_and_stop(); settings_transaction(); ripper_export_rendering();

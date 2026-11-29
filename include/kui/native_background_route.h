@@ -5,6 +5,11 @@
 #include "kui/native_dual_reader.h"
 #include "kui/native_session.h"
 
+/* The CD music reader (Test 91): CD music On with Background New (X) and
+ * Virtual VMU Off, for every game without its own CD music adapter. It is a
+ * manual-copy module with no updater catalog entry; the combined module at
+ * KUI_GAMES_RETAIL_NATIVE_DUAL_PACKAGE keeps CD music Off. */
+#define KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE "0:/KUI/apps/games/retail-native-cdda.kui"
 /* Both readers use the accepted compact dual module. Optional session
  * controls may be installed explicitly at that same path; merely leaving
  * a separate session file on the card must never change the default. */
