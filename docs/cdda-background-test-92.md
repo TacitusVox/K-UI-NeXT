@@ -172,9 +172,25 @@ What it shows:
    `8C217040`, a normal free, so the game was already running (called from
    `8C0D8D62`). It came on the first launch after "Use virtual VMU" was set
    Off in the same session; after a power cycle with the setting already
-   Off the same launch ran. One stop gives no cause. A check for the next
-   round: set Virtual VMU On, then Off, without a power cycle, and launch
-   the same way two or three times.
+   Off the same launch ran. The owner added: "It crashed right at the
+   initial loading screen in Mr. Driller where it said "Loading". It
+   seemed the game was stuttering a bit too before it crashed." On the SCI
+   card's low resident (`resident-sci.elf` links
+   `kui_vmu_observe_low_failure` and no `native_reader_report`) every
+   low-resident stop reaches this same page: besides the buffer check, an
+   image read that failed for good ("IMAGE READ FAILED"), a request refused
+   or not served ("REQ REFUSED", "GD REQUEST REJECTED", "GD UNSUPPORTED",
+   "GD FUNCTION UNSUPPORTED") and a refused CPU mapping
+   (`retail_resident.c`, `report_fault`). The maple completion is not among
+   them (the build is READONLY and PERSISTENT: a completion returns to the
+   consumer). A stutter in the first load and then this stop fits reads
+   retried until one failed for good, during the game's first load, after
+   the menu's card writes (the setting, the new folder, the options); one
+   stop proves none of it. The page names no reason: the CD music reader's
+   own stop page is planned before normal use (95 in
+   `cdda-normal-use-plan.md`). A check for a later round: set Virtual VMU
+   On, then Off, without a power cycle, and launch the same way two or
+   three times.
 
 ## Known limits
 
