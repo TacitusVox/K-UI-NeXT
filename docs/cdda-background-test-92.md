@@ -1,7 +1,7 @@
 # Test 92: the CD music reader ends a stream that stands still
 
-Status: built on 29 November 2026; its verification on a clean checkout
-and its package are in progress. Not run on a console. A module-only round: the CD music reader at
+Status: packaged 29 November 2026 10:31 CST and delivered to the owner; not
+yet run on a console. A module-only round: the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `cca6e3320613`, for the
 installed K-UI `8e1161da2808` (Test 91's). A test module, manual copy only,
 not an accepted component.
@@ -122,8 +122,56 @@ answered by going back to Test 91's file, not by another change.
 
 ## Verification
 
-In progress on a clean checkout of `cca6e332`.
+On a clean checkout of `cca6e332` (`tools/verify92.sh` of the session's
+scratchpad, as Test 91's; `docs/evidence/cdda-background-test-92/summary-module.txt`),
+the Test 92 recipe with `BUILD_ID=cca6e3320613`:
+
+- The module builds, 349,068 bytes; the worker keeps 256 free bytes; two
+  builds from nothing are byte-identical (`649f1c61...f791`).
+- Pass: `toy-wire-linked-check`, `toy-cdda-parts-check`,
+  `toy-wire-package-test`, `toy-wire-save-host-test`, `toy-wire-host-tests`,
+  `toy-wire-integration-host-test` (with the rule's six new scenarios),
+  `toy-cdda-drive-host-test`, `toy-survey-mixed-pad-host-test`,
+  `toy-cdda-card-host-test`, `toy-cdda-card-quiet-check`,
+  `toy-cdda-output-host-test`, `toy-cdda-window-host-test`, and with the
+  owner's sound-driver files (read in place, never copied)
+  `toy-cdda-output-driver-check` and `toy-cdda-manatee-read`;
+  `tools/check_native_test_vga.py` on the module the package carries
+  (`retail-maple-observe.kui`, identical to it), `make test-game-vga`,
+  `make test-toy-test-switches`.
+- `tests/test_asm_audit.py` fails as at `eb9662c8` (Known limits).
+- Test 91's recipe without the switch, at Test 91's build ID, against Test
+  91's parts: the auxiliary, both residents, `worker.bin` and the SD
+  profile identical; `native-worker.bin` differs in one byte (the test
+  number's digit, `1` to `2`), its relocations in the 36 bytes of their
+  hash, the stage in 37 (the digit and that record).
+- Byte-identical to the builds before the change (`abcb2fac`'s, no loader
+  source changed since but one `#define`): the installed reader
+  (`f8807cb16561`, `9dc59fc4...7fd0`), Test 83 (`06fbddcc...78dc`), Test 84
+  (`a629ed21...89ed`) and the no-sound build (`43d9c8be4c02`,
+  `05e0a519...6b5c`).
+- The installed K-UI's admission, compiled from its own sources at
+  `8e1161da2808`, admits the packaged module and the control as the CD music
+  reader (`owner-admission.log`). `check_gui_lines.py --installed-has
+  72ffad13` passes (`check-gui-lines.txt`).
+- The helper that wrote the change also ran these on its own tree, with 14
+  of 14 deliberate defects of the rule caught by the new tests.
 
 ## Package
 
-Not yet packaged.
+`KUI-CD-Music-Reader-Test-92-29NOV2026-1031-CST-cca6e33.zip`, 419,227
+bytes, SHA-256 `0ce40fd0adf16f3f4276a19672ec02caa790f540f2406f27e29a976d2fb22903`.
+Its README, inventory and checksums are in
+`docs/evidence/cdda-background-test-92/` with the module.
+
+| Path | Bytes | Build | Payload CRC32 | SHA-256 |
+|---|---|---|---|---|
+| `KUI/apps/games/retail-native-cdda.kui` (replaced) | 349,068 | `cca6e3320613` | `4D1EE58B` | `649f1c6184b1d1cf4a95eff53cd7cc4a04641a55a4fb36a428d8e222665ef791` |
+| `KUI/SURVEY/STREAM.TXT` (replaced; blank, 100 slots, ID `B92AE0ACFDCFD3D89D1FAE2375A296D9`) | 154,112 | | | `92107683460b38fb065f4e906d895c2cd138d06124cd79b5889ff8c04a63adaa` |
+| `CONTROL/KUI/apps/games/retail-native-cdda.kui` (Test 91's, first launch only) | 348,716 | `8e1161da2808` | `1FCFE6A1` | `4b2a9d7c4af72853592e23ae8fdfd279e165778c28a6e4e45cd73a9cf81165cd` |
+
+Recipe: Test 91's with `TOY_WIRE_STAND=1`, `BUILD_ID=cca6e3320613`, target
+`retail-toy-test-92.kui`, packaged as `retail-native-cdda.kui` (the
+inventory has the whole line). Retained: the K-UI `8e1161da2808`, the
+owner's `retail-native-dual.kui`, the adapters and everything else. No
+K-UI, updater package, game data or user data.

@@ -2,7 +2,8 @@
 
 Status: host study and plan, 29 November 2026. Part 1's first round,
 Test 91 (the K-UI route and the CD music reader), was delivered the same
-day (`cdda-background-test-91.md`).
+day (`cdda-background-test-91.md`), and Test 92 (the standing-stream rule,
+module only) after it (`cdda-background-test-92.md`).
 The owner answered the decisions the same day (The owner's decisions):
 - a separate CD music reader, Virtual VMU Off first;
 - the menu change;

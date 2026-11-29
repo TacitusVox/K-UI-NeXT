@@ -56,6 +56,20 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the standing-stream rule: console test pending, cca6e3320613, 2026-11-29
+
+Delivered: `KUI-CD-Music-Reader-Test-92-29NOV2026-1031-CST-cca6e33.zip`, the CD
+music reader `KUI/apps/games/retail-native-cdda.kui` only, build
+`cca6e3320613` (commit `cca6e332`), a manual copy with no updater catalog
+entry, for the installed K-UI `8e1161da2808` ([record](cdda-background-test-92.md)).
+One change against Test 91's reader, behind `TOY_WIRE_STAND=1`: a read-ahead
+window's stream that has stood still for room for half a second is ended
+(halt, CMD12, the SCI level, DMA channel and timer given back) and the
+window keeps its verified sectors. Report label TEST 92, with the count SS.
+Host and linked checks on a clean checkout; earlier recipes byte-identical;
+the installed K-UI's admission admits the module. Not run on a console. The
+auxiliary's spare code room is used up.
+
 ## CD music from the menu, part 1: on the console 29 November, 8e1161da2808, 2026-11-29
 
 Delivered: `KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip`, K-UI

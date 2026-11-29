@@ -597,7 +597,9 @@ The steps, in the order proposed:
    day (`cdda-background-test-91.md`): the route works and the card's
    repairs are back at Test 89's. Toy Commander keeps its adapter, with the
    adapter's slow movies, until the CD music reader plays AUDIO64. 92 to 94
-   are module-only rounds against that K-UI.
+   are module-only rounds against that K-UI. Test 92 (the standing-stream
+   rule, `cca6e3320613`) was delivered the same day, console test pending
+   (`cdda-background-test-92.md`).
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its

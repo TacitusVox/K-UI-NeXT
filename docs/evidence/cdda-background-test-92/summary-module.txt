@@ -1,0 +1,46 @@
+commit cca6e332 Record the reader inputs after Test 92's change; build cca6e3320613; switch TOY_WIRE_STAND=1; worktree changes: 0
+ok   build-main
+build/t92-main: 349068 bytes; worker free 256
+ok   main-toy-wire-linked-check
+ok   main-toy-cdda-parts-check
+ok   main-toy-wire-package-test
+ok   main-toy-wire-save-host-test
+ok   main-toy-wire-host-tests
+ok   main-toy-wire-integration-host-test
+ok   main-toy-cdda-drive-host-test
+ok   main-toy-survey-mixed-pad-host-test
+ok   main-toy-cdda-card-host-test
+ok   main-toy-cdda-card-quiet-check
+ok   main-toy-cdda-output-host-test
+ok   main-toy-cdda-window-host-test
+ok   main-toy-cdda-output-driver-check
+ok   main-toy-cdda-manatee-read
+ok   main-vga-check
+ok   game-vga
+ok   switches
+FAIL asm-audit (exit 1)
+ok   build-main-again
+ok   build-t91-recipe
+vs Test 91 native-worker.bin: 49056 / 49056 bytes, 1 differ at 0x1754; b'\x8f\x01r\x14\xd12\xe39' for b'\x8f\x01r\x14\xd11\xe39'
+vs Test 91 native-worker.reloc: 6440 / 6440 bytes, 36 differ at 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b
+vs Test 91 native-ra-aux.bin: 26592 / 26592 bytes, 0 differ
+vs Test 91 native-ra-aux.reloc: 2576 / 2576 bytes, 0 differ
+vs Test 91 resident-sci.bin: 15848 / 15848 bytes, 0 differ
+vs Test 91 resident-legacy.bin: 15124 / 15124 bytes, 0 differ
+vs Test 91 worker.bin: 5316 / 5316 bytes, 0 differ
+vs Test 91 vmu-sd-profile.bin: 4096 / 4096 bytes, 0 differ
+vs Test 91 stage.bin: 340460 / 340460 bytes, 37 differ at 0x23a54, 0x2e2c4, 0x2e2c5, 0x2e2c6, 0x2e2c7, 0x2e2c8, 0x2e2c9, 0x2e2ca
+ok   here-installed
+unchanged: here-installed 9dc59fc41a54aceab415fbc5cda0431995669b37e5c236b6fa97ef45a9797fd0
+ok   here-test83
+unchanged: here-test83 06fbddccbb6c614a9f0677b8bfd58f6c64026cdd8f2d990079ae2bf74f3878dc
+ok   here-test84
+unchanged: here-test84 a629ed219bc745c097dfe96f7e1fc9c9d6aa72b28a02749cb616923328fb89ed
+ok   here-test90-no-sound
+unchanged: here-test90-no-sound 05e0a5199bd7d10a3b552b2da6e17430f025edcb953573b6334bef17c0756b5c
+main:        649f1c6184b1d1cf4a95eff53cd7cc4a04641a55a4fb36a428d8e222665ef791
+main again:  649f1c6184b1d1cf4a95eff53cd7cc4a04641a55a4fb36a428d8e222665ef791
+intermediate retail-native-dual.kui in the build dir (never packaged): 649f1c6184b1d1cf4a95eff53cd7cc4a04641a55a4fb36a428d8e222665ef791
+  "crc32": "4d1ee58b"
+}
+done
