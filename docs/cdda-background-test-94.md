@@ -265,8 +265,13 @@ What the slots show:
    - Mr. Driller: 6,725 ms;
    - module load and verify: 393 to 397 and 339 to 359 ms;
    - the repeat launch's file is missing (above).
-10. **Not reported yet:** whether the game's own sounds were intact, and how
-   often the short breaks were heard.
+10. **The game's own sounds were intact,** and the owner did not notice short
+   breaks, in the owner's words the same day: "Yeah other sound effects were
+   fine. I don't think I heard any short breaks but I wasn't fully paying
+   attention it seems". About 76 restarts with no breaks heard would fit
+   restarts that came in bursts: the eight starts over would then go in
+   seconds and leave the music off, rather than spread out as breaks over
+   the session. The report keeps no times, so this is an inference.
 
 **Next.** Keep the music from dying when the game writes to the idle
 channels. The smallest change would let such a restart spend none of
