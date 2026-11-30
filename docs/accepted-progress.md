@@ -56,6 +56,24 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, AUDIO64's channels taken back: delivered 30 November, b2748fb1cfe3, 2026-11-30
+
+Delivered: `KUI-CD-Music-Reader-Test-94-30NOV2026-0620-CST-b2748fb.zip`, the CD
+music reader `KUI/apps/games/retail-native-cdda.kui` only, build
+`b2748fb1cfe3` (commit `b2748fb1`), a manual copy with no updater catalog
+entry, for the installed K-UI `8e1161da2808` ([record](cdda-background-test-94.md)).
+One change against Test 93's reader, behind `TOY_CDDA_RETURN=1`: under AUDIO64
+a play whose channel the game took is lent, not ended, and gets channels 62/63
+back once both ports' playing bytes have read 0 for a second; every AUDIO64
+key-on is made as the driver's own (a key-off strobe with no loop bit, the
+registers, the key-on). Report label TEST 94, with RT (returns and holds) in
+RING's place. Designed by a study workflow, implemented, reviewed twice by
+independent workflows (no finding blocking), host and linked checks on a clean
+checkout with the owner's AUDIO64 images read in place; earlier recipes
+byte-identical; MANATEE and NAMIHEI unchanged; the installed K-UI's admission
+admits the module. The worker has 0 free bytes. Console test pending. Not an
+accepted component.
+
 ## CD music reader under AUDIO64: on the console 29 November, 77d257cadb52, 2026-11-29
 
 Delivered: `KUI-CD-Music-Reader-Test-93-29NOV2026-1541-CST-77d257c.zip`, the CD

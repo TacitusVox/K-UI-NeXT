@@ -604,8 +604,9 @@ The steps, in the order proposed:
    delivered and run the same day (`cdda-background-test-93.md`): the
    music plays under AUDIO64, but stops for the rest of a track when the
    game takes channel 62, and the ring ran dry 15 times in 17 minutes.
-   Taking the channel back comes next; the EDC-failure and timer-register
-   rules follow.
+   Test 94 (`b2748fb1cfe3`, `cdda-background-test-94.md`) takes the channel
+   back once the game's sound on it has ended, delivered 30 November, console
+   test pending; the EDC-failure and timer-register rules follow.
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its

@@ -5,7 +5,9 @@ Test 91 (the K-UI route and the CD music reader), was delivered the same
 day (`cdda-background-test-91.md`), and Test 92 (the standing-stream rule,
 module only) after it (`cdda-background-test-92.md`). Test 93 is step 4's
 first AUDIO64 round (`cdda-background-test-93.md`): the owner did not
-object to taking it before the EDC-failure and timer-register rules. The
+object to taking it before the EDC-failure and timer-register rules. Test 94
+gives the music its channels back after the game's sound on them
+(`cdda-background-test-94.md`). The
 table's numbers below are the plan's own, not the delivered tests'.
 The owner answered the decisions the same day (The owner's decisions):
 - a separate CD music reader, Virtual VMU Off first;

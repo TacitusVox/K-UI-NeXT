@@ -1,0 +1,3 @@
+cdda KUI/apps/games/retail-native-cdda.kui: build=b2748fb1cfe3 payload=349228 crc32=71577FB9 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+cdda CONTROL/KUI/apps/games/retail-native-cdda.kui: build=77d257cadb52 payload=349164 crc32=F6D22CE8 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+probe compiled from the installed K-UI's sources at 8e1161da2808 (<scratchpad>/tools/owner-admission.cmd.tmpl, owner_admission.c as in Test 91), run in the extracted archive
