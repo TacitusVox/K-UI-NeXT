@@ -123,3 +123,17 @@ music to other channels will not help on its own: the two channels would have
 to be reserved from the game or its driver. The US Toy Commander adapter
 (`cdda-toy-raw.kui`), which has the driver play its ring through the driver's
 own packets, is the console-proven reference to read first.
+
+**The US adapter's way (read 30 November 2026).** The US adapter's worker
+(`src/loader/toy_pilot_worker.c`, `Makefile.toy_pilot`; ports from
+`KUI_CDDA_FIRST_PORT` 62 in `include/kui/cdda_retail_binding.h`) uses the
+same channels 62 and 63, but has the driver play them. It queues the driver's
+own packets (`queue_operation`): 0x91 template reset, 0x90 with the ring as the
+sample, 0x97 pan, 0x96 level, then a looping group play 0x9C of both ports.
+It then checks the driver's templates (`template_matches`: the ring's address,
+loop end, pitch 0, the loop bit) and reads the driver's cursor. The driver
+then holds both playing bytes at 0xFF. If the game's port choice reads those
+bytes, it never gives 62/63 to a sound of its own, and no pitch writes follow.
+That is the "reserve two channels" SWAT suggested, and it is the next design
+to bring into the CD music reader under AUDIO64. Its known cost there: the
+adapter's slow movies came from its worker, not from this packet sequence.
