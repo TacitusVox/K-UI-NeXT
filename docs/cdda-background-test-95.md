@@ -86,3 +86,28 @@ SHA-256 `6acfe4586bfcfb74941e1ca693930d908243bb7a42fbf6b94d1de8e84244ad6c`:
 
 README, inventory and checksums are in `docs/evidence/cdda-background-test-95/`,
 with the study and the review.
+
+## Console result
+
+The owner's files of 30 November 2026 (`console-2026-11-30/`: `STREAM.TXT`,
+three timing files, `last-launch-a.txt`; the owner saved the Diagnostics log
+instead of a photograph, and the files name build `8b886f19c13e`, CRC32
+`79C2C618`). The owner: "I feel Toy Commander is not done yet."
+
+- **The music no longer dies for good.** PAL Toy Commander, slot 000: 547.1 s of
+  music (Test 94: 184.4 s, Test 93: 483.3 s), 13 returns, playing at the save.
+  Only 6 old-ring restarts, 5 young lends.
+- **But the game holds 62/63 for long stretches.** The holds before the
+  returns were 419.7 s in all, 32.3 s a time (slot 001: 34.7 s). In the lent
+  looks, 9,802 of 12,240 found a pitch the game had written: it writes the
+  pitch of its idle port almost every frame for as long as it holds it. The
+  last word was 0x7A42 on channel 63 (about 34.5 kHz; slot 001 0x7AE1, about
+  37.9 kHz): a varying pitch, like a toy's engine.
+- **Dry rings rose** to 52 in 547 s (5.7 a minute; Test 94 2.6).
+- Mr. Driller unchanged (MANATEE 2, no restart, no take).
+- Launch timing: Toy Commander 6,548 ms first, 5,018 ms repeat; Mr. Driller
+  6,684 ms.
+
+**Reading.** 62 and 63 are not free channels in Toy Commander: the game keeps
+driving them, mostly by pitch, for half a minute at a time. Lending can only
+make the music wait. The music needs two channels the game does not use.
