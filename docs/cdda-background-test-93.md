@@ -262,8 +262,9 @@ What the slots show:
    the first launch's extra 305 ms are in the K-UI's own phases (file
    cleanup 409 ms against 210, proof and metadata). Bootstrap to game was
    not timed.
-11. **Not reported by the owner:** the movies' smoothness against the
-   control, the game's own sounds, and the VMU save and load.
+11. **The movies** were as smooth as with the control, in the owner's
+   words the next day: "Movies were just as smooth. They played great."
+   Not reported: the game's own sounds, and the VMU save and load.
 12. **The card's New reader is a test file.** The problem report's module
    headers show `KUI/apps/games/retail-native-dual.kui` at build
    `43d9c8be4c02`, payload 348,812 bytes: Test 90's no-sound test module
