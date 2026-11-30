@@ -49,6 +49,15 @@
  * near it. Every heartbeat is held to Rule F1: under AUDIO64 no read of the
  * chip comes behind a visit of the card's.
  *
+ * RETURN (Test 94): the game's sounds on the ring's two channels as
+ * AUDIO64's commands make them (tests/test_toy_cdda_output_audio64_take.py
+ * holds every standalone image to them): its 0x93 sets the port's playing
+ * byte and keys the channel on behind its own strobes; its poll's end of a
+ * one-shot clears the key bit with no strobe, which leaves the channel
+ * keyed in the chip, and then the byte; its 0x94 keys the channel off
+ * behind a strobe, the byte cleared later by the poll. While the game's
+ * one-shot holds one channel of the pair alone, the pair is not played.
+ *
  * The drivers' headers and records are authored from the static readings
  * (docs/cd-audio-corpus.md): the version bytes and the date's hash are those
  * the original images and the console gave (docs/evidence/
@@ -96,6 +105,9 @@ static unsigned long checks;
  * AUDIO64 (Test 93) from the end of its command history to its DSP ring. */
 #ifndef KUI_TOY_CDDA_AUDIO64
 #define KUI_TOY_CDDA_AUDIO64 0
+#endif
+#ifndef KUI_TOY_CDDA_RETURN
+#define KUI_TOY_CDDA_RETURN 0
 #endif
 #define AUDIO64 KUI_TOY_CDDA_FAMILY_AUDIO64
 #if KUI_TOY_CDDA_AUDIO64
@@ -415,8 +427,24 @@ static int16_t sample_of(unsigned c) {
 static void step_on(unsigned c) {
     if(++voice[c].pos >= reg[c][3] + (inclusive ? 1u : 0u))voice[c].pos = reg[c][2];
 }
+#if KUI_TOY_CDDA_RETURN
+/* Test 94: the game's one-shot holds one channel of the pair (its own key-on,
+ * not the output's): the pair is not played. The G2 FIFO stays full from the
+ * register store of this count on (0: never). A command of the game's that
+ * the sound CPU runs inside the key-on heartbeat: behind the look that read
+ * the playing bytes (at the first guard read after it), or behind the
+ * heartbeat's last read (the driver's count); racing: the stores of ours
+ * that follow may go to a channel whose byte the game has set, as on the
+ * console they would. */
+static bool game_owns, racing;
+static unsigned long stuck_at_register;
+static void (*behind_look)(void), (*behind_count)(void);
+#endif
 static void chip_run(void) {
     struct voice *l = &voice[pair[0]], *r = &voice[pair[1]];
+#if KUI_TOY_CDDA_RETURN
+    if(game_owns)return;
+#endif
     if(!l->active || !r->active) {
         lonely += l->active != r->active;
         return;
@@ -562,6 +590,13 @@ uint32_t kui_toy_cdda_output_test_read(uint32_t address, unsigned width) {
             count_was_read = true;
             count_read_at = tcnt();
         }
+#if KUI_TOY_CDDA_RETURN
+        if(behind_count && O.phase == KUI_TOY_CDDA_OUT_PRIME) {
+            void (*game)(void) = behind_count;
+            behind_count = 0;
+            game();
+        }
+#endif
         /* (One for every 44 frames of the chip's time, or none at all.) */
         return fiq_counts ? (uint32_t)(now * 882u * (uint64_t)(1000000 + ppm) / (15625u * UINT64_C(1000000)) / 44u) : 0x1234u;
     }
@@ -588,6 +623,13 @@ uint32_t kui_toy_cdda_output_test_read(uint32_t address, unsigned width) {
     }
     if(address - SOUND < BYTES) {
         CHECK(!(address & 3u));
+#if KUI_TOY_CDDA_RETURN
+        if(behind_look && O.phase == KUI_TOY_CDDA_OUT_PRIME && O.written >= 4410u && address == SOUND + O.ring) {
+            void (*game)(void) = behind_look;
+            behind_look = 0;
+            game();
+        }
+#endif
         return get32(address - SOUND);
     }
     const uint32_t c = (address - CHANNELS) / 0x80u, at = (address - CHANNELS) % 0x80u;
@@ -645,9 +687,16 @@ void kui_toy_cdda_output_test_write(uint32_t address, uint32_t value) {
     const uint32_t c = (address - CHANNELS) / 0x80u, at = (address - CHANNELS) % 0x80u;
     CHECK(address - CHANNELS < 64u * 0x80u && at <= 0x44u && !(at & 3u));
     CHECK(family && (c == pair[0] || c == pair[1]));
+#if KUI_TOY_CDDA_RETURN
+    CHECK(racing || !record_busy(c == pair[1]));
+#else
     CHECK(!record_busy(c == pair[1]));
+#endif
     reg[c][at / 4u] = value & (at ? 0xffffu : 0x7fffu);   /* the execute bit reads back clear */
     ++register_stores;
+#if KUI_TOY_CDDA_RETURN
+    if(stuck_at_register && register_stores == stuck_at_register)fifo_stuck = true;
+#endif
     if(!at && (value & 0x8000u))strobe();
 }
 
@@ -800,6 +849,11 @@ static void fresh(void) {
     ports_at = 0x1468u;
     fiq_counts = false;
     late_reads = 0u;
+#endif
+#if KUI_TOY_CDDA_RETURN
+    game_owns = racing = false;
+    stuck_at_register = 0u;
+    behind_look = behind_count = 0;
 #endif
 }
 /* One heartbeat of the worker, `ticks` after the last ended. */
@@ -1027,7 +1081,12 @@ static void pieces(void) {
     manatee2();
     play(3900u, 4300u, 0u, 0);        /* the end of track 2, the gap, the start of track 3, for ever */
     run(20000u);
+#if KUI_TOY_CDDA_RETURN
+    /* (Test 94: the count of silence's frames gives its place to RT.) */
+    CHECK(sounding() && !wrong_frames && card_segments >= 4u && !O.underruns);
+#else
     CHECK(sounding() && !wrong_frames && O.silence_frames >= 151u * 588u && card_segments >= 4u && !O.underruns);
+#endif
     D.state = KUI_TOY_CDDA_IDLE;
     ++D.generation;
     run(100u);
@@ -1828,7 +1887,11 @@ static void volume(void) {
     beat(14000u);
     CHECK(!reg[62][9] && !reg[63][9]);
     run(300u);
+#if KUI_TOY_CDDA_RETURN
+    CHECK(reg[62][9] == 0x0f1fu && reg[63][9] == 0x0f0fu && O.fallbacks && !O.shadow);
+#else
     CHECK(reg[62][9] == 0x0f1fu && reg[63][9] == 0x0f0fu && O.fallbacks && O.shadow == UINT32_C(0x00400040));
+#endif
     /* One of the two bytes is enough; none is silence. */
     put32(0x12470u, UINT32_C(0x00400000));
     run(100u);
@@ -1868,7 +1931,11 @@ static void endings(void) {
     kui_toy_cdda_output_terminal();
     CHECK(silent() && !O.keyed && sr == REST && card_calls == calls && !reg[62][9] && !reg[63][9]);
     /* (The levels the planes played at are kept for the report.) */
+#if KUI_TOY_CDDA_RETURN
+    CHECK(!O.level_last[0] && !O.level_last[1] && !O.level_set[0] && !O.level_set[1]);
+#else
     CHECK(O.level_last[0] == 0x0f1fu && O.level_last[1] == 0x0f0fu && !O.level_set[0] && !O.level_set[1]);
+#endif
     /* A channel that names another address by then is the driver's: it is
      * left as it is, and the other keyed off. */
     fresh();
@@ -2570,6 +2637,737 @@ static void audio64_f1(void) {
 }
 #endif
 
+#if KUI_TOY_CDDA_RETURN
+/* ---- Test 94: the music's return under AUDIO64 ---- */
+/* The game's one-shot on port 62 + side, in short: its playing byte, then
+ * its channel's first register keyed on with the game's sample (another
+ * address), with no strobe, so that the chip goes on as the output left it
+ * (game_play() below makes the strobes AUDIO64's 0x93 makes). Its end, as
+ * the driver's poll leaves a one-shot whose position stands: register 0
+ * with the key bit and bits 11 to 13 clear, no execute strobe, and the byte
+ * 0. */
+static void game_sound(unsigned side) {
+    ram[ports_at + 62u + side] = 0xffu;
+    reg[62u + side][0] = 0x4003u;
+}
+static void game_sound_ends(unsigned side) {
+    reg[62u + side][0] &= 0x07ffu;
+    ram[ports_at + 62u + side] = 0u;
+}
+/* A take by the playing byte, held 2 s: silent for it, and for a second
+ * more of both bytes 0; then the ring begins again from where the drive
+ * stands, its key-on keying both channels off by one strobe first (the
+ * game's channel was keyed on, and its end strobed nothing). */
+static void audio64_return(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 1u && !O.back);
+    strict = false;
+    game_sound(0u);
+    const unsigned long before = ring_stores;
+    audio64_run(100u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.why_detail == 1u &&
+        !voice[63].active && voice[62].active && ring_stores == before && reg[62][0] == 0x4003u);
+    const unsigned long quieted = register_stores;
+    audio64_run(1900u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && register_stores == quieted && ring_stores == before && !card.generation);
+    game_sound_ends(0u);
+    audio64_run(900u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && register_stores == quieted && !O.back);
+    audio64_run(200u);
+    CHECK((O.back & 0xffffu) == 1u && !O.why && O.phase != KUI_TOY_CDDA_OUT_SILENT);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 2u && starts == 2u && wrong_frames == wrong && O.phase == KUI_TOY_CDDA_OUT_RUN &&
+        !O.restarts && !O.rearms && O.takes == 1u && !late_reads);
+    /* (The game's hold, about 2 s: 22 to 25 steps of 2^16 ticks of TMU0.) */
+    CHECK((O.back >> 16) >= 22u && (O.back >> 16) <= 25u);
+    printf("PASS AUDIO64's return: a take by the playing byte, held 2 s, silent for it and a second more; then the ring from "
+        "where the drive stands, both keyed off first; RT %08X\n", O.back);
+}
+
+/* Both ports taken: the music returns only once both bytes have been 0 for
+ * a second; a port the game takes again within that second begins the
+ * second again. */
+static void audio64_return_both(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    strict = false;
+    game_sound(0u);
+    game_sound(1u);
+    audio64_run(500u);
+    CHECK(O.takes == 1u && O.why_detail == 3u && O.phase == KUI_TOY_CDDA_OUT_SILENT);
+    game_sound_ends(0u);
+    audio64_run(2000u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);       /* 63 still the game's */
+    game_sound_ends(1u);
+    audio64_run(600u);
+    game_sound(0u);                                               /* again, within the second */
+    audio64_run(300u);
+    game_sound_ends(0u);
+    audio64_run(900u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back && O.takes == 1u);
+    audio64_run(300u);
+    CHECK((O.back & 0xffffu) == 1u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 2u && wrong_frames == wrong && !late_reads);
+    printf("PASS AUDIO64's return, both ports: back a second after both bytes were 0, the second begun again by a port taken "
+        "again; RT %08X\n", O.back);
+}
+/* MANATEE 2, MANATEE 1 (from 1.01.37, and before it) and NAMIHEI keep their
+ * take: a record found busy and then free again leaves the play silent, its
+ * reason TAKE, nothing stored, as in every build before. Each family's own
+ * record: MANATEE 2's port record, MANATEE 1's pool owner word, NAMIHEI's
+ * port record. */
+static void record_set(unsigned side, bool busy) {
+    if(family == GEN2 || family == NAMIHEI) {
+        uint8_t *record = &ram[family == GEN2 ? 0x13800u + 0x40u * (ram[0x12062u] - 2u + side) : 0x11200u + 0x40u * (6u + side)];
+        *record = (uint8_t)(busy ? *record | 1u : *record & ~1u);
+    } else put32(0x12080u + 12u * (pair[side] - 48u) + 4u, busy ? 1u : 0u);
+}
+static void manatee_keeps_take(void) {
+    for(unsigned kind = 0; kind < 4u; ++kind) {
+        fresh();
+        if(kind == 0u)manatee2();
+        else if(kind == 1u)manatee1(false);
+        else driver_of(&builds[kind == 2u ? 21u : 23u]);   /* (MANATEE 1.01.36; NAMIHEI 1.00.12) */
+        play(1000u, 9000u, 0u, 0);
+        run(3000u);
+        CHECK(sounding());
+        record_set(0u, true);
+        strict = false;
+        run(200u);
+        CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.takes == 1u);
+        record_set(0u, false);
+        const unsigned long stores = register_stores;
+        run(5000u);
+        strict = true;
+        CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && !O.back && O.keys == 1u &&
+            !voice[pair[1]].active && O.takes == 1u && register_stores == stores);
+    }
+    printf("PASS MANATEE 2, MANATEE 1 (1.01.3b, 1.01.36) and NAMIHEI under RETURN: a take stays the play's end, the record "
+        "free again or not, nothing stored\n");
+}
+/* The play ends by the drive's clock while lent: the return finds it over
+ * and the play stays silent, its reason none; a pause while lent and the
+ * play again: taken again if the game still holds the port, back after. */
+static void audio64_return_ends(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 1400u, 1u, 0);                 /* 5.3 s, once */
+    audio64_run(3000u);
+    strict = false;
+    game_sound(0u);
+    audio64_run(3000u);
+    game_sound_ends(0u);
+    audio64_run(2000u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.why && !O.why_detail && (O.back & 0xffffu) == 1u && O.keys == 1u);
+    audio64_run(2000u);
+    CHECK((O.back & 0xffffu) == 1u);
+    /* Paused while lent, played again: a second take. */
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    strict = false;
+    game_sound(0u);
+    audio64_run(500u);
+    D.state = KUI_TOY_CDDA_PAUSED;
+    audio64_run(500u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_OFF && !O.started && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE);
+    D.base_counter = tcnt();
+    D.state = KUI_TOY_CDDA_PLAYING;
+    audio64_run(500u);
+    CHECK(O.takes == 2u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE);
+    game_sound_ends(0u);
+    audio64_run(1200u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && (O.back & 0xffffu) == 1u && wrong_frames == wrong);
+    printf("PASS AUDIO64's return: a play over while lent stays silent; paused while lent, taken again and back after\n");
+}
+/* Taken during the prime, and a ring lost while lent: back after the
+ * second, the guard found overwritten at the return and the place taken
+ * again, cleared. */
+static void audio64_return_prime(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    card_most = 1024u;
+    play(1000u, 9000u, 0u, 0);
+    for(unsigned beats = 0; O.phase != KUI_TOY_CDDA_OUT_PRIME; ++beats) {
+        CHECK(beats < 100u);
+        beat(5000u);
+    }
+    strict = false;
+    game_sound(1u);
+    audio64_run(300u);
+    CHECK(O.takes == 1u && O.why_detail == 2u && !O.keys && O.phase == KUI_TOY_CDDA_OUT_SILENT);
+    put32(0xd000u, 0u);
+    game_sound_ends(1u);
+    card_most = 8192u;
+    /* (A second from the last look that found 63 the game's, not from the
+     * take's look: still lent.) */
+    audio64_run(900u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);
+    audio64_run(400u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && (O.back & 0xffffu) == 1u && O.lost_guard == 1u && O.places == 2u && O.keys == 1u && wrong_frames == wrong);
+    printf("PASS AUDIO64's return: taken while priming, its guard lost while lent: back, the place taken again\n");
+}
+
+/* Keyed on with another address, its playing byte 0 (no AUDIO64 command
+ * is known to do so): the play comes back a second later all the same; at
+ * its key-on held() finds that channel keyed on, and the PRIME re-key keys
+ * it off first, as it would for any channel left keyed on. */
+static void audio64_return_stray(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    reg[63][0] = 0x4203u;
+    strict = false;
+    audio64_run(500u);
+    CHECK(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.why_detail == 8u && !O.back && reg[63][0] == 0x4203u);
+    audio64_run(700u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK((O.back & 0xffffu) == 1u && sounding() && wrong_frames == wrong && O.keys == 2u && O.rekeys == 1u);
+    printf("PASS AUDIO64's return after a channel keyed with another address, its byte 0: back a second later, the "
+        "stray key keyed off by the PRIME re-key\n");
+}
+/* A new play while lent: the new play's own start, its reason cleared. */
+static void audio64_return_new_play(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    strict = false;
+    game_sound(0u);
+    audio64_run(500u);
+    game_sound_ends(0u);
+    play(4200u, 6900u, 0u, 0);
+    audio64_run(300u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && !O.back && O.takes == 1u && !O.why && O.keys == 2u && wrong_frames == wrong);
+    printf("PASS AUDIO64: a new play while lent starts by itself, at its own place, its reason cleared\n");
+}
+/* AUDIO64's command 0x93 as the images run it (each held to it by
+ * tests/test_toy_cdda_output_audio64_take.py): the playing byte first,
+ * register 0 with the key bit clear behind an execute strobe, the game's
+ * registers, register 0 keyed on behind a second strobe. Its poll's end of
+ * a one-shot: register 0 with the key bit (and bits 11 to 13) clear and no
+ * strobe, then the byte 0. */
+static void game_play(unsigned side) {
+    const unsigned c = 62u + side;
+    game_owns = true;
+    ram[ports_at + c] = 0xffu;
+    reg[c][0] = 0x0004u;
+    strobe();
+    reg[c][1] = 0x1234u;
+    reg[c][3] = 0x0100u;
+    reg[c][0] = 0x4004u;
+    strobe();
+}
+static void game_end(unsigned side) {
+    const unsigned c = 62u + side;
+    reg[c][0] &= 0x07ffu;
+    ram[ports_at + c] = 0u;
+    game_owns = false;
+}
+/* The game's 0x94 of a port: its template's first word, key and loop bits
+ * clear, behind a strobe; the byte stays 0xFF until the poll. */
+static void game_stop(unsigned side) {
+    reg[62u + side][0] = 0x0004u;
+    strobe();
+    game_owns = false;
+}
+/* The game's one-shot taken and ended as the images do it: its end keys
+ * nothing off, and the key-on's own strobe does; then a sound of the
+ * game's on 63 stopped by its 0x94 while lent; the two returns' counts and
+ * holds summed in RT. */
+static void audio64_return_faithful(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 1u);
+    strict = false;
+    game_play(0u);
+    CHECK(voice[62].active && voice[63].active);
+    audio64_run(100u);
+    CHECK(O.takes == 1u && O.why_detail == 1u && voice[62].active && !voice[63].active && reg[62][0] == 0x4004u);
+    audio64_run(700u);
+    game_end(0u);
+    CHECK(voice[62].active);               /* (keyed inside the chip: no strobe ended it) */
+    const unsigned long regs = register_stores;
+    audio64_run(950u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back && register_stores == regs);
+    audio64_run(150u);
+    CHECK((O.back & 0xffffu) == 1u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 2u && wrong_frames == wrong && !late_reads && O.takes == 1u);
+    /* (Held 0.8 s: 9 or 10 steps of 2^16 ticks.) */
+    const uint32_t held = O.back >> 16;
+    CHECK(held >= 8u && held <= 10u);
+    /* The game's sound on 63 stopped by its 0x94: the byte stays 0xFF
+     * while the release runs, the poll clears it; the music a second later. */
+    strict = false;
+    game_play(1u);
+    audio64_run(500u);
+    CHECK(O.takes == 2u && O.why_detail == 2u && O.phase == KUI_TOY_CDDA_OUT_SILENT);
+    game_stop(1u);
+    CHECK(!voice[63].active);
+    audio64_run(50u);
+    ram[ports_at + 63u] = 0u;
+    audio64_run(1100u);
+    /* (The second hold, 0.55 s and the look's lag: 6 to 8 steps more.) */
+    CHECK((O.back & 0xffffu) == 2u && (O.back >> 16) >= held + 6u && (O.back >> 16) <= held + 8u);
+    strict = true;
+    const unsigned long wrong2 = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && O.keys == 3u && wrong_frames == wrong2 && !O.restarts && !O.rearms);
+    printf("PASS AUDIO64's return as the images play: the 0x93 with its strobes and the poll's end without one; a 0x94 "
+        "while lent; two returns summed, RT %08X\n", O.back);
+}
+/* The game's one-shot on 62 ended before the first play (its channel keyed
+ * inside the chip, its first register's key bit clear): both planes start. */
+static void audio64_first_after_game(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    game_play(0u);
+    game_end(0u);
+    CHECK(voice[62].active);
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 1u && !wrong_frames && !O.takes);
+    printf("PASS AUDIO64: a play after the game's sound on 62 ended without a strobe starts both planes\n");
+}
+/* MANATEE 2, MANATEE 1 and NAMIHEI: a ring's start makes the register
+ * stores it makes without RETURN, its key-on's 36 alone; AUDIO64's makes
+ * the two of the key-on's own strobe ahead of them. */
+static void others_start_unchanged(void) {
+    for(unsigned kind = 0; kind < 4u; ++kind) {
+        fresh();
+        if(kind == 0u)manatee2();
+        else if(kind == 1u)manatee1(false);
+        else if(kind == 2u)namihei(UINT32_C(0x000d0001), "1998.12.1", 0x0378u);
+        else toy_audio64();
+        play(1000u, 9000u, 0u, 0);
+        for(unsigned beats = 0; !O.keys; ++beats) {
+            CHECK(beats < 200u);
+            beat(5000u);
+        }
+        CHECK(register_stores == (kind < 3u ? 36u : 38u) && !O.rekeys);
+    }
+    printf("PASS MANATEE 2, MANATEE 1 and NAMIHEI under RETURN: a ring starts with the key-on's 36 register stores alone; "
+        "AUDIO64's with its strobe's 2 ahead of them\n");
+}
+/* A take by another address, its bytes 0 throughout: RT one, no hold. */
+static void audio64_stray_hold(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    reg[63][0] = 0x4203u;
+    strict = false;
+    audio64_run(1200u);
+    strict = true;
+    audio64_run(2000u);
+    CHECK(O.back == 1u && sounding());
+    printf("PASS AUDIO64's return: a take by another address, its bytes 0, returns with no hold counted (RT 00000001)\n");
+}
+/* A port the game holds as a play begins, and lets go at once: the take is
+ * the play's first look, and the second runs from it. */
+static void audio64_return_first_look(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    ram[ports_at + 62u] = 0xffu;
+    play(1000u, 9000u, 0u, 0);
+    beat(5000u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.keys && !stores);
+    ram[ports_at + 62u] = 0u;
+    audio64_run(900u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);
+    audio64_run(300u);
+    CHECK(O.back == 1u);
+    audio64_run(2000u);
+    CHECK(sounding() && O.keys == 1u && !wrong_frames);
+    printf("PASS AUDIO64's return: a take at a play's first look returns a second after it (RT 00000001)\n");
+}
+/* TCNT0's wrap (it passes 0 every 91.6 minutes). The model's time is only
+ * ever moved on, and only before a play, when nothing sounds: to the count
+ * from which the play's first 3 s and what follows them fall about the
+ * wrap. First the lent second across it: the byte clears 0.2 to 0.4 s
+ * before TCNT0 passes 0; still lent at 0.95 s, back by 1.05 s. Then a hold
+ * across it: the take 0.4 s before, the byte cleared 0.4 s after; RT's high
+ * half is the real hold, 0.8 s less up to a look at either end in 2^16
+ * ticks: 8 to 10. */
+static void audio64_return_wrap(void) {
+    for(unsigned part = 0; part < 2u; ++part) {
+        fresh();
+        toy_audio64();
+        ppm = 2489;
+        now += (uint32_t)(tcnt() - (part ? UINT32_C(2656250) : UINT32_C(2968750)));
+        play(1000u, 9000u, 0u, 0);
+        audio64_run(3000u);
+        CHECK(sounding() && O.keys == 1u);
+        strict = false;
+        game_play(0u);
+        if(!part) {
+            audio64_run(500u);
+            game_end(0u);
+            CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && tcnt() > 156250u && tcnt() < 312500u);
+            const uint64_t cleared = now;
+            while(now - cleared < 742188u)beat(4000u);
+            CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back && tcnt() > UINT32_C(0xf0000000));
+            while(now - cleared < 820313u)beat(4000u);
+            CHECK((O.back & 0xffffu) == 1u);
+        } else {
+            audio64_run(100u);
+            CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.key_tick < 390625u);
+            audio64_run(700u);
+            game_end(0u);
+            CHECK(tcnt() > UINT32_C(0xf0000000) && O.played_tick > UINT32_C(0xf0000000));
+            audio64_run(1100u);
+            CHECK((O.back & 0xffffu) == 1u && (O.back >> 16) >= 8u && (O.back >> 16) <= 10u);
+        }
+        strict = true;
+        const unsigned long wrong = wrong_frames;
+        audio64_run(3000u);
+        CHECK(sounding() && wrong_frames == wrong && O.keys == 2u);
+    }
+    printf("PASS AUDIO64's return across TCNT0's wrap: still lent 0.95 s after the byte, back by 1.05 s; a hold across it "
+        "counted as held, RT %08X\n", O.back);
+}
+/* Review #7: the second itself. Looks a sixtieth of a second apart at the
+ * least, a beat every 4,000 ticks: the return is the first look a second
+ * and more after the last look that found the byte the game's (that look
+ * is played_tick), and no later than the look after it. */
+static void audio64_return_second(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    strict = false;
+    game_sound(0u);
+    audio64_run(500u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.played_tick == O.last_tick);
+    const uint32_t busy_look = O.last_tick;
+    game_sound_ends(0u);
+    for(unsigned beats = 0; !O.back; ++beats) {
+        CHECK(beats < 400u);
+        beat(4000u);
+    }
+    const uint32_t lent = O.played_tick - O.last_tick;
+    CHECK(O.played_tick == busy_look && lent >= SECOND && lent < SECOND + 4u * 4000u + 1000u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && wrong_frames == wrong && O.keys == 2u);
+    printf("PASS AUDIO64's second: the return %u ticks of TMU0 after the last look that found the byte the game's\n", lent);
+}
+/* Review #10: no limit. Twelve takes in one play, more than its eight
+ * starts over, each held 0.3 s, each back a second after its byte: RT's low
+ * half counts them all, and none spends a start. */
+static void audio64_many_returns(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    for(unsigned i = 1; i <= 12u; ++i) {
+        strict = false;
+        game_play(0u);
+        audio64_run(300u);
+        game_end(0u);
+        audio64_run(1500u);
+        CHECK((O.back & 0xffffu) == i && O.takes == i && O.keys == i + 1u && !O.rearms && !O.restarts && sounding() &&
+            O.phase == KUI_TOY_CDDA_OUT_RUN);
+    }
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && wrong_frames == wrong && O.why != KUI_TOY_CDDA_OUT_WHY_FLAP);
+    printf("PASS AUDIO64's returns have no limit: twelve in one play, RT %08X, no start over spent\n", O.back);
+}
+/* Review #11: a take whose own key-off the bus cut short (channel 63's
+ * first register read as it is being written for longer than the
+ * heartbeat's 3 ms): 63 still keyed, O.keyed still set. The next look of the
+ * lent play keys it off, with two stores and none to 62. */
+static void audio64_lent_key_off_again(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && O.keyed);
+    strict = false;
+    game_sound(0u);
+    torn_address = CHANNELS + 0x80u * 63u;
+    torn_left = 2000u;
+    const uint32_t timeouts = O.timeouts;
+    for(unsigned beats = 0; !O.takes; ++beats) {
+        CHECK(beats < 20u);
+        beat(5000u);
+    }
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.keyed && voice[63].active &&
+        O.timeouts == timeouts + 1u);
+    const unsigned long stores = register_stores, looks = O.heartbeats;
+    while(O.heartbeats == looks)beat(5000u);
+    CHECK(!O.keyed && !voice[63].active && register_stores == stores + 2u && reg[62][0] == 0x4003u);
+    torn_address = 0u;
+    game_sound_ends(0u);
+    audio64_run(1200u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && O.back == (O.back & 0xffff0000u) + 1u && wrong_frames == wrong && O.keys == 2u);
+    printf("PASS AUDIO64's lent play keys off at its next look a channel its take's key-off left keyed\n");
+}
+/* Review #1: a timer reason left behind. A heartbeat finds TMU0 out of its
+ * profile and records CLOCK, but a G2 transfer refuses its bus work, so the
+ * play is not stopped; the profile is back by the next. A later take is a
+ * take all the same, and the play comes back. */
+static void audio64_stale_clock(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    tcr = 3u;
+    dma_enable[1] = 1u;
+    beat(14000u);
+    tcr = 2u;
+    dma_enable[1] = 0u;
+    CHECK(O.why == KUI_TOY_CDDA_OUT_WHY_CLOCK && O.phase == KUI_TOY_CDDA_OUT_RUN && O.skipped_dma == 1u);
+    audio64_run(2000u);
+    CHECK(sounding() && O.why == KUI_TOY_CDDA_OUT_WHY_CLOCK);
+    strict = false;
+    game_play(0u);
+    audio64_run(300u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.why_detail == 1u);
+    game_end(0u);
+    audio64_run(1200u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && (O.back & 0xffffu) == 1u && wrong_frames == wrong && !O.why);
+    printf("PASS AUDIO64's take after a timer reason left behind by a refused heartbeat: a take, and back\n");
+}
+/* AUDIO64's group play (0x9C) of a port: its registers, its first register
+ * keyed on with no strobe, then one strobe (no key-off strobe first, as
+ * its 0x93 makes). And its poll's end of a port whose sound is over: from
+ * 1.80d.2 only one whose first register's loop bit is clear (and whose
+ * voice no longer moves), with no strobe, then the byte 0. */
+static void game_group(unsigned side) {
+    const unsigned c = 62u + side;
+    game_owns = true;
+    ram[ports_at + c] = 0xffu;
+    reg[c][1] = 0x1234u;
+    reg[c][3] = 0x0100u;
+    reg[c][0] = 0x4004u;
+    strobe();
+}
+static void game_poll(void) {
+    for(unsigned c = 62u; c < 64u; ++c)
+        if(ram[ports_at + c] && !voice[c].active && !(reg[c][0] & 0x0200u)) {
+            reg[c][0] &= 0x07ffu;
+            ram[ports_at + c] = 0u;
+            game_owns = false;
+        }
+}
+/* A play lent run on with the poll at work, a heartbeat's worth at a time. */
+static void lent_run(uint32_t milliseconds) {
+    for(uint64_t until = now + (uint64_t)milliseconds * SECOND / 1000u; now < until;) {
+        audio64_run(20u);
+        game_poll();
+    }
+}
+/* Review #5: a play of port 62 the sound CPU runs inside the key-on
+ * heartbeat, behind its last read (the driver's count). Where the bus
+ * refuses that heartbeat's stores from the ninth on, the strobe has keyed
+ * the game's voice off and left 62's first register 0, no loop: the poll
+ * ends the port, its byte is 0 again, and the music comes back a second
+ * later; for the 0x93 and for the 0x9C. Known limits beside it (Test 93's
+ * key-on race, unchanged): where the key-on is made whole in that
+ * heartbeat, its own first register (the ring's, with the loop bit) is on
+ * 62, which then loops the ring, and the port is not ended until the game
+ * stops it (0x94); where the play runs behind the look, ahead of held(),
+ * the PRIME re-key keys both off with the ring's word, loop bit and all,
+ * and the same holds, with nothing sounding. */
+static unsigned race_command;
+static void race_play(void) {
+    if(race_command)game_group(0u);
+    else game_play(0u);
+}
+static void audio64_race(void) {
+    for(unsigned kind = 0; kind < 4u; ++kind) {
+        fresh();
+        toy_audio64();
+        ppm = 2489;
+        play(1000u, 9000u, 0u, 0);
+        for(unsigned beats = 0; O.phase != KUI_TOY_CDDA_OUT_PRIME || O.written < 4410u; ++beats) {
+            CHECK(beats < 200u);
+            beat(5000u);
+        }
+        race_command = kind == 1u;
+        racing = true;
+        strict = false;
+        const unsigned long stores = register_stores;
+        if(kind < 2u) {
+            /* (Behind the last read; the bus refusing from the ninth store.) */
+            behind_count = race_play;
+            stuck_at_register = stores + 2u;
+            beat(5000u);
+            fifo_stuck = false;
+            stuck_at_register = 0u;
+            CHECK(!behind_count && !O.keys && register_stores == stores + 8u && !voice[62].active && !reg[62][0] &&
+                ram[ports_at + 62u] == 0xffu);
+        } else {
+            /* (Behind the last read, the key-on whole; behind the look.) */
+            if(kind == 2u)behind_count = race_play;
+            else behind_look = race_play;
+            beat(5000u);
+            CHECK(!behind_count && !behind_look && ram[ports_at + 62u] == 0xffu &&
+                (kind == 2u ? O.keys == 1u && reg[62][0] == (0x4380u | (O.ring + 32u) >> 16) && voice[62].active :
+                    O.rekeys == 1u && !O.keys && !voice[62].active && (reg[62][0] & 0x0200u)));
+        }
+        racing = false;
+        if(kind < 2u) {
+            lent_run(500u);
+            CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE &&
+                !ram[ports_at + 62u] && !O.back);
+            lent_run(1500u);
+            CHECK((O.back & 0xffffu) == 1u);
+        } else {
+            /* (The port stays the game's, the music silent, until the game
+             * stops it.) */
+            lent_run(2000u);
+            CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE &&
+                ram[ports_at + 62u] == 0xffu && !O.back && (reg[62][0] & 0x0200u) && voice[62].active == (kind == 2u));
+            game_stop(0u);
+            lent_run(1200u);
+            CHECK(!ram[ports_at + 62u] && (O.back & 0xffffu) == 1u);
+        }
+        lent_run(500u);
+        strict = true;
+        const unsigned long wrong = wrong_frames;
+        audio64_run(2000u);
+        CHECK(sounding() && wrong_frames == wrong && voice[62].keyed_at == voice[63].keyed_at);
+    }
+    printf("PASS AUDIO64's key-on race: a 0x93 or 0x9C of 62 behind the key-on's last read, the key-on stopped behind "
+        "its strobe: the port ends and the music comes back; whole key-on, or behind the look: the port waits for the "
+        "game's stop (known limit)\n");
+}
+/* Review #4 (a known limit, no change): the game's group play of a port the
+ * music holds keyed on. Its strobe starts only channels that are keyed
+ * off, so its sound does not start on 62: the output's voice runs on under
+ * the game's registers. The output sees the byte and gives the play up
+ * (TK, detail 1), keying 63 off. Once the game stops the port the poll ends
+ * it, and the music is back a second later. */
+static void audio64_group_play_held(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding());
+    const uint64_t keyed = voice[62].keyed_at;
+    strict = false;
+    game_group(0u);
+    CHECK(voice[62].active && voice[62].keyed_at == keyed && voice[63].active);
+    lent_run(1000u);
+    CHECK(O.takes == 1u && O.why_detail == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && voice[62].active &&
+        voice[62].keyed_at == keyed && !voice[63].active && ram[ports_at + 62u] == 0xffu && reg[62][1] == 0x1234u);
+    game_stop(0u);
+    lent_run(1200u);
+    CHECK(!ram[ports_at + 62u] && (O.back & 0xffffu) == 1u);
+    lent_run(500u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && wrong_frames == wrong && voice[62].keyed_at == voice[63].keyed_at);
+    printf("PASS AUDIO64's group play of a held port (known limit): the game's sound does not start, the play is given "
+        "up and back once the game stops the port\n");
+}
+/* Review #2: the game's one-shot on 62 made and ended inside one gap of
+ * looks while the ring primes. No look saw its byte (no take), and its end
+ * cleared the key bit with no strobe, so held() finds nothing keyed: only
+ * the key-on's own strobe keys 62 off, and both planes start together.
+ * Then the same with the bus refusing the key-on heartbeat's stores from
+ * the ninth on (it is asked before every eight: the strobe's two and 62's
+ * first six registers behind them are made): 62 is keyed off, its first
+ * register 0, key and loop bits clear, and nothing keyed on; the next
+ * heartbeat makes the strobe and the key-on whole. */
+static void audio64_strobe_at_key_on(void) {
+    for(unsigned refused = 0; refused < 2u; ++refused) {
+        fresh();
+        toy_audio64();
+        ppm = 2489;
+        play(1000u, 9000u, 0u, 0);
+        for(unsigned beats = 0; O.phase != KUI_TOY_CDDA_OUT_PRIME; ++beats) {
+            CHECK(beats < 100u);
+            beat(5000u);
+        }
+        game_play(0u);
+        game_end(0u);
+        CHECK(voice[62].active && !O.takes && !(reg[62][0] & 0x4000u));
+        if(refused) {
+            /* (To the key-on heartbeat, then the FIFO full from its second
+             * register store on: the bus refuses from the ninth.) */
+            while(O.written < 4410u) {
+                CHECK(O.phase == KUI_TOY_CDDA_OUT_PRIME);
+                beat(5000u);
+            }
+            const uint32_t timeouts = O.timeouts;
+            stuck_at_register = register_stores + 2u;
+            beat(5000u);
+            fifo_stuck = false;
+            stuck_at_register = 0u;
+            CHECK(O.phase == KUI_TOY_CDDA_OUT_PRIME && !O.keys && !O.keyed && O.timeouts == timeouts + 1u &&
+                register_stores == 8u && !voice[62].active && !voice[63].active && !reg[62][0] && !reg[63][0]);
+        }
+        for(unsigned beats = 0; !O.keys; ++beats) {
+            CHECK(beats < 200u);
+            beat(5000u);
+        }
+        CHECK(sounding() && voice[62].keyed_at == voice[63].keyed_at && !O.rekeys && !O.takes &&
+            register_stores == (refused ? 46u : 38u));
+        audio64_run(3000u);
+        CHECK(sounding() && !wrong_frames && O.keys == 1u);
+    }
+    printf("PASS AUDIO64's key-on strobe: a one-shot of the game's made and ended between two looks of a prime is keyed "
+        "off at the key-on; a key-on the bus stops behind its strobe is made whole at the next heartbeat\n");
+}
+#endif
+
 int main(void) {
     (void)sizes;
     for(unsigned build = 0; build < 3u; ++build)plays_through(build, false);
@@ -2599,8 +3397,30 @@ int main(void) {
     audio64_guards();
     audio64_clock();
     audio64_f1();
-    printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1); host model only\n", checks,
-        KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);
+#if KUI_TOY_CDDA_RETURN
+    audio64_return();
+    audio64_return_both();
+    manatee_keeps_take();
+    audio64_return_ends();
+    audio64_return_prime();
+    audio64_return_stray();
+    audio64_return_new_play();
+    audio64_return_faithful();
+    audio64_first_after_game();
+    others_start_unchanged();
+    audio64_stray_hold();
+    audio64_return_first_look();
+    audio64_strobe_at_key_on();
+    audio64_return_second();
+    audio64_many_returns();
+    audio64_lent_key_off_again();
+    audio64_stale_clock();
+    audio64_race();
+    audio64_group_play_held();
+    audio64_return_wrap();
+#endif
+    printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN %d); host model only\n",
+        checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE, KUI_TOY_CDDA_RETURN);
 #else
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d); host model only\n", checks, KUI_TOY_CDDA_VOLUME,
         KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);

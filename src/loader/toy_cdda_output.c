@@ -117,6 +117,18 @@
  * same heartbeat; a key-on that a fill completes, and a ring begun again for
  * bytes lost in a fill, wait for the next heartbeat's start.
  *
+ * RETURN (Test 94), under AUDIO64: a play whose channel the game took is
+ * lent, not ended (phase SILENT, reason TAKE, family AUDIO64). Once both
+ * ports' playing bytes have read 0 at every look for a second of TMU0, the
+ * ring begins again from where the drive stands, as after a drop; takes and
+ * returns spend none of the play's starts over. Every AUDIO64 key-on is
+ * made as the driver's own 0x93 makes one: both channels keyed off by one
+ * execute strobe, their registers, then the key-on's strobe. The driver's
+ * end of a one-shot clears its channel's key bit with none, which leaves
+ * the channel keyed in the chip, and a key-on starts only a channel that is
+ * keyed off. MANATEE and NAMIHEI keep a take as the play's end, and their
+ * key-ons are as before.
+ *
  * The driver facts are readings of the drivers (docs/cd-audio-corpus.md;
  * tools/manatee_read.py runs each build's start-up and timer interrupt);
  * that a build leaves these two channels alone in play is Test 84's console
@@ -149,6 +161,17 @@
 #endif
 #if KUI_TOY_CDDA_AUDIO64 && !KUI_TOY_CDDA_SPARE
 #error "AUDIO64's ring is the driver's spare memory (KUI_TOY_CDDA_SPARE)"
+#endif
+#ifndef KUI_TOY_CDDA_RETURN
+#define KUI_TOY_CDDA_RETURN 0
+#endif
+#if KUI_TOY_CDDA_RETURN && !KUI_TOY_CDDA_AUDIO64
+#error "The music's return is AUDIO64's (KUI_TOY_CDDA_AUDIO64)"
+#endif
+#if KUI_TOY_CDDA_RETURN
+/* Test 94 (RETURN): how long both channels' playing bytes stay 0 before
+ * the music returns to them, in TMU0's ticks: a second. */
+#define KUI_TOY_CDDA_RETURN_HOLD 781250u
 #endif
 
 struct kui_toy_cdda_output kui_toy_cdda_output;
@@ -654,11 +677,13 @@ static int held(struct bus *b, unsigned side, bool *on) {
     return ((word ^ key_word(side)) & 0x07ffu) == 0u;
 }
 /* (The last level written that was one is kept for the report: the terminal
- * key-off writes none.) */
+ * key-off writes none. Test 94 (RETURN) keeps none: its report has no LV.) */
 static void level_write(struct bus *b, unsigned side, uint32_t value) {
     if(!put(b, channel(side) + 0x24u, value))return;
     O.level_set[side] = value;
+#if !KUI_TOY_CDDA_RETURN
     if(value)O.level_last[side] = value;
+#endif
 }
 /* Nothing sounds on the channels named: the level first, then the key, with
  * one execute strobe for both. */
@@ -681,6 +706,22 @@ static void quiet(struct bus *b, const bool busy[2]) {
 static void key_on(struct bus *b) {
     static const uint16_t image[] = {0x1fu, 0x1fu, 0u, 0x4210u, 0u, 0u, 4u,
         0x1fffu, 0x1fffu, 0x1fffu, 0x1fffu, 0x1fffu, 0u, 0u};
+#if KUI_TOY_CDDA_RETURN
+    /* Test 94: under AUDIO64 the two channels, 62 and 63, are first keyed
+     * off by one execute strobe, as the driver's own 0x93 begins: its end
+     * of a one-shot clears the channel's key bit with none, which leaves
+     * the channel keyed in the chip, and a key-on starts only a channel
+     * that is keyed off. Their first registers are then 0, no key and no
+     * loop: where the game plays port 62 behind this heartbeat's last read
+     * and the bus refuses the rest, the driver's poll can still end that
+     * port (from 1.80d.2 it ends none whose loop bit is set). No level is
+     * written. (A store the bus refuses leaves every later one of the
+     * heartbeat refused: the second store's answer is both's.) */
+    if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
+        (void)put(b, CHANNELS + 0x80u * 62u, 0u);
+        if(!put(b, CHANNELS + 0x80u * 63u, KEY_EXECUTE))return;
+    }
+#endif
     for(unsigned side = 0; side < 2u; ++side) {
         const uint32_t at = channel(side);
         if(!put(b, at + 4u, plane(side) & 0xffffu) || !put(b, at + 8u, 0u) ||
@@ -688,7 +729,9 @@ static void key_on(struct bus *b) {
         for(unsigned i = 0; i < sizeof(image) / sizeof(image[0]); ++i)
             if(!put(b, at + 0x10u + 4u * i, i == 5u ? O.level[side] : image[i]))return;
         O.level_set[side] = O.level[side];
+#if !KUI_TOY_CDDA_RETURN
         if(O.level[side])O.level_last[side] = O.level[side];
+#endif
     }
     O.keyed = 1u;
     if(!put(b, channel(0), key_word(0)) || !put(b, channel(1), key_word(1) | KEY_EXECUTE))return;
@@ -739,7 +782,9 @@ static void levels(struct bus *b) {
     if(O.family != KUI_TOY_CDDA_FAMILY_GEN2 || ++O.mixer_zero < 8u)return;
     O.mixer_zero = 8u;
     if(!sound(b, 0x12470u, &value[0]))return;
+#if !KUI_TOY_CDDA_RETURN
     O.shadow = value[0];
+#endif
     if(!(value[0] & UINT32_C(0x00ff00ff)))return;
     O.level[0] = LEVEL_LEFT;
     O.level[1] = LEVEL_RIGHT;
@@ -1027,7 +1072,9 @@ static uint32_t feed(struct bus *b, const uint8_t *bytes, uint32_t count) {
 }
 static uint32_t silence(struct bus *b, uint32_t frames) {
     const uint32_t done = feed(b, 0, 4u * frames) / 4u;
+#if !KUI_TOY_CDDA_RETURN
     O.silence_frames += done;
+#endif
     return done;
 }
 /* The card's bytes, in their order. The card took its time: the bus's
@@ -1093,7 +1140,15 @@ static void stop(struct bus *b, const bool busy[2], uint32_t phase, uint32_t why
     /* (A play held for a ring that is given up goes on.) */
     kui_toy_cdda_player_hold(KUI_TOY_CDDA_LET_GO);
     quiet(b, busy);
+#if KUI_TOY_CDDA_RETURN
+    /* (Test 94: a reason replaces the timer's too. The heartbeat records
+     * CLOCK before its bus work, and a heartbeat the bus refuses leaves it
+     * behind in a play that runs on; a take there must still be a take,
+     * or the play would not come back.) */
+    if(why && (!O.why || O.why == KUI_TOY_CDDA_OUT_WHY_CLOCK)) {
+#else
     if(why && !O.why) {
+#endif
         O.why = why;
         O.why_detail = detail;
     }
@@ -1173,6 +1228,25 @@ static int owned(struct bus *b, bool busy[2], uint32_t *why) {
     return read == 1 ? 1 : read ? 3 : 2;
 #endif
 }
+#if KUI_TOY_CDDA_RETURN
+/* Test 94: a play whose channels AUDIO64's game took, at a look of the
+ * silent play: both ports' playing bytes 0 at every look for RETURN_HOLD
+ * of TMU0. Then the ring begins again where the drive stands, as after a
+ * drop. While the play is lent, key_tick holds TMU0 at the take and
+ * played_tick at the last look that found a port the game's (neither is
+ * read until the next key-on writes both). */
+static void back(const bool busy[2]) {
+    const uint32_t now = O.last_tick;   /* (the heartbeat's own count) */
+    if(busy[0] || busy[1])O.played_tick = now;
+    else if(O.played_tick - now >= KUI_TOY_CDDA_RETURN_HOLD) {
+        /* (For the report: one more return, and the game's hold in whole
+         * 2^16 ticks above it.) */
+        O.back += 1u + ((O.key_tick - O.played_tick) & ~UINT32_C(0xffff));
+        O.why = O.why_detail = 0u;
+        O.phase = KUI_TOY_CDDA_OUT_OFF;
+    }
+}
+#endif
 static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
 #if KUI_TOY_CDDA_AUDIO64
     (void)now;
@@ -1194,7 +1268,14 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             stop(b, busy, KUI_TOY_CDDA_OUT_OFF, 0u, 0u);
             O.started = 0u;
         } else if(O.phase != KUI_TOY_CDDA_OUT_SILENT)stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, why, 0u);
+#if KUI_TOY_CDDA_RETURN
+        else {
+            quiet(b, busy);
+            if(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);
+        }
+#else
         else quiet(b, busy);
+#endif
         /* Silent: the card is the game's. */
         if(O.asked) {
             const struct kui_toy_cdda_want none = {0u, 0u, 0u, 0u, false};
@@ -1232,6 +1313,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
     if(busy[0] || busy[1]) {
         ++O.takes;
         stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, busy[0] | busy[1] << 1);
+#if KUI_TOY_CDDA_RETURN
+        O.key_tick = O.played_tick = O.last_tick;
+#endif
         return;
     }
     if(!O.placed) {
@@ -1372,6 +1456,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             ++O.takes;
             busy[side] = true;
             stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 4u << side);
+#if KUI_TOY_CDDA_RETURN
+            O.key_tick = O.played_tick = O.last_tick;
+#endif
             return;
         }
         if(!on) {
@@ -1401,7 +1488,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             if(!put(b, channel(side) + at[i], want[i]))return;
             if(i == 4u) {
                 O.level_set[side] = want[i];
+#if !KUI_TOY_CDDA_RETURN
                 if(want[i])O.level_last[side] = want[i];
+#endif
             }
             if(i < 3u)moved = true;
         }

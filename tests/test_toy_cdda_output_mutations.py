@@ -4,17 +4,25 @@
 each of a list, in a copy of src/loader/toy_cdda_output.c, built and run on
 its own with tests/test_toy_cdda_output.c.
 
-usage: test_toy_cdda_output_mutations.py [--jobs N] [--work DIR] [--only TEXT] [--needs SWITCH] [--way 100|110|111|1111]
+usage: test_toy_cdda_output_mutations.py [--jobs N] [--work DIR] [--only TEXT] [--needs SWITCH] [--way 100|110|111|1111|11111]
 
 Every mutation must still compile and must make the test fail. The test is
-built with VOLUME and one of four ways: 16-bit samples in a place of the
+built with VOLUME and one of five ways: 16-bit samples in a place of the
 table's (the default), ADPCM in one (--way 110), ADPCM in the driver's
-spare memory (--way 111, Test 86's build), and that with AUDIO64's builds
-given output too (--way 1111, Test 93's). A mutation of code only some
-builds have names them ({"VOLUME": 0}, {"ADPCM": 1}, {"SPARE": 0},
-{"AUDIO64": 1} ...) and is passed over where another is asked for. Run from
-the repository root (Makefile.vmu-native-toy-suite,
-toy-cdda-output-mutation-check).
+spare memory (--way 111, Test 86's build), that with AUDIO64's builds
+given output too (--way 1111, Test 93's), and that with the music's return
+to the channels AUDIO64's game took (--way 11111, Test 94's). A mutation of
+code only some builds have names them ({"VOLUME": 0}, {"ADPCM": 1},
+{"SPARE": 0}, {"AUDIO64": 1}, {"RETURN": 0} ...) and is passed over where
+another is asked for. A mutation may change several places at once (its old
+and new texts tuples of one length, each old text found once, in turn), as
+one that moves a line does. Run from the repository root
+(Makefile.vmu-native-toy-suite, toy-cdda-output-mutation-check).
+
+Not in the list, as equivalent: the refusal of the key-on's strobe under
+RETURN not seen (its second store's answer ignored). The bus refuses every
+store of a heartbeat behind one it refused, so the key-on's next store
+answers for it and the key-on ends there all the same.
 """
 import argparse
 import concurrent.futures
@@ -31,6 +39,9 @@ FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic", "
          "-I" + str(ROOT / "include"), "-DKUI_TOY_CDDA_OUTPUT=1", "-DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1"]
 # (name, old, new) or (name, old, new, the switches it needs)
 AUDIO64 = {"AUDIO64": 1, "ADPCM": 1, "SPARE": 1}
+RETURN = {"RETURN": 1, "AUDIO64": 1, "ADPCM": 1, "SPARE": 1}
+KEY_ON_STROBE = ("    if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {\n        (void)put(b, CHANNELS + 0x80u * 62u, 0u);\n"
+                 "        if(!put(b, CHANNELS + 0x80u * 63u, KEY_EXECUTE))return;\n    }\n")
 MUTATIONS = [
     # The bus
     ("SR.BL not refused", "    if(*sr & SR_BL) {\n", "    if(0) {\n"),
@@ -363,8 +374,8 @@ MUTATIONS = [
     ("MANATEE 2's count read under MANATEE 1", "? COUNT_GEN2 : COUNT_GEN1;", "? COUNT_GEN2 : COUNT_GEN2;"),
     ("TMU0's ticks counted the other way", "    O.tmu_ticks = O.tmu_first - tmu;", "    O.tmu_ticks = tmu - O.tmu_first;"),
     ("the two clocks looked at once only", "    O.chip_ticks = chip - O.chip_first;", "    if(!O.chip_ticks)O.chip_ticks = chip - O.chip_first + 1u;"),
-    ("no level kept behind the key-off", "    if(value)O.level_last[side] = value;", "    O.level_last[side] = value;"),
-    ("the level at the key-on not kept", "        if(O.level[side])O.level_last[side] = O.level[side];\n", ""),
+    ("no level kept behind the key-off", "    if(value)O.level_last[side] = value;", "    O.level_last[side] = value;", {"RETURN": 0}),
+    ("the level at the key-on not kept", "        if(O.level[side])O.level_last[side] = O.level[side];\n", "", {"RETURN": 0}),
     # The play
     ("a paused play sounds on", "    bool wanted = D.state == KUI_TOY_CDDA_PLAYING &&", "    bool wanted = D.state != KUI_TOY_CDDA_IDLE &&"),
     ("a new play not begun", "(O.phase == KUI_TOY_CDDA_OUT_OFF || D.generation == O.generation);", "1;"),
@@ -422,10 +433,61 @@ MUTATIONS = [
      "        if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)return;\n#endif\n        if(O.broken)restart(b, busy);",
      "\n#endif\n        if(O.broken)restart(b, busy);", AUDIO64),
     ("a ring that lost bytes not begun again", "    if(O.broken && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {", "    if(0) {", AUDIO64),
+    # Test 94 (RETURN): the music's return to the channels AUDIO64's game took
+    ("the music never returns", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", "TAKE && 0)back(busy);", RETURN),
+    ("a take returns under any family", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", "TAKE)back(busy);", RETURN),
+    ("a silence for any reason returns", "if(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);",
+     "if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", RETURN),
+    ("the music back at the first look with both bytes 0", "    else if(O.played_tick - now >= KUI_TOY_CDDA_RETURN_HOLD) {", "    else {", RETURN),
+    ("the return's second half a second", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 390625u", RETURN),
+    ("the return's second two seconds", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 1562500u", RETURN),
+    ("the return's second 0.9 s", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 703125u", RETURN),
+    ("the return's second 1.1 s", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 859375u", RETURN),
+    ("the return's second 0.95 s", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 742188u", RETURN),
+    ("the return's second 1.05 s", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 820313u", RETURN),
+    ("the reason left at a return", "        O.why = O.why_detail = 0u;\n", "        O.why_detail = 0u;\n", RETURN),
+    ("the reason's detail left at a return", "        O.why = O.why_detail = 0u;\n", "        O.why = 0u;\n", RETURN),
+    ("only port 62 watched while lent", "    if(busy[0] || busy[1])O.played_tick = now;\n", "    if(busy[0])O.played_tick = now;\n", RETURN),
+    ("only port 63 watched while lent", "    if(busy[0] || busy[1])O.played_tick = now;\n", "    if(busy[1])O.played_tick = now;\n", RETURN),
+    ("a look that finds a port playing not kept", "    if(busy[0] || busy[1])O.played_tick = now;\n", "    if(busy[0] || busy[1]);\n", RETURN),
+    ("a take by a playing byte not timed", "        O.key_tick = O.played_tick = O.last_tick;\n#endif\n        return;",
+     "#endif\n        return;", RETURN),
+    ("a take by another address not timed", "            O.key_tick = O.played_tick = O.last_tick;\n#endif\n            return;",
+     "#endif\n            return;", RETURN),
+    ("the hold not reckoned from the take", "        O.key_tick = O.played_tick = O.last_tick;\n#endif\n        return;",
+     "        O.played_tick = O.last_tick;\n#endif\n        return;", RETURN),
+    ("the second not begun at the take's look", "        O.key_tick = O.played_tick = O.last_tick;\n#endif\n        return;",
+     "        O.key_tick = O.last_tick;\n#endif\n        return;", RETURN),
+    ("a return spends one of the play's starts", "        O.why = O.why_detail = 0u;\n",
+     "        O.why = O.why_detail = 0u;\n        ++O.rearms;\n", RETURN),
+    ("the hold reckoned to the return, not to the last look that found a port playing", "O.back += 1u + ((O.key_tick - O.played_tick) & ~UINT32_C(0xffff));",
+     "O.back += 1u + ((O.key_tick - now) & ~UINT32_C(0xffff));", RETURN),
+    ("RT without the holds", "O.back += 1u + ((O.key_tick - O.played_tick) & ~UINT32_C(0xffff));", "O.back += 1u;", RETURN),
+    ("RT without the returns", "O.back += 1u + ((O.key_tick - O.played_tick) & ~UINT32_C(0xffff));",
+     "O.back += (O.key_tick - O.played_tick) & ~UINT32_C(0xffff);", RETURN),
+    # (The key-on's own strobe, as the driver's 0x93 makes one.)
+    ("no strobe ahead of an AUDIO64 key-on", KEY_ON_STROBE, "", RETURN),
+    ("the key-on's strobe under every family", KEY_ON_STROBE, KEY_ON_STROBE.replace(
+     "if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {", "if(1) {"), RETURN),
+    ("the key-on's strobe back at the ring's start, ahead of its prime", (KEY_ON_STROBE, "        if(!wipe(b))return;\n"),
+     ("", "        if(!wipe(b))return;\n" + "".join("    " + line for line in KEY_ON_STROBE.splitlines(True))), RETURN),
+    ("the key-on's strobe behind its registers", (KEY_ON_STROBE, "    O.keyed = 1u;\n    if(!put(b, channel(0), key_word(0))"),
+     ("", KEY_ON_STROBE + "    O.keyed = 1u;\n    if(!put(b, channel(0), key_word(0))"), RETURN),
+    ("the loop bit written to 62 at the key-on's strobe", "(void)put(b, CHANNELS + 0x80u * 62u, 0u);",
+     "(void)put(b, CHANNELS + 0x80u * 62u, 0x0200u);", RETURN),
+    ("the ring's word written to 62 at the key-on's strobe", "(void)put(b, CHANNELS + 0x80u * 62u, 0u);",
+     "(void)put(b, CHANNELS + 0x80u * 62u, key_word(0) & ~KEY_BIT);", RETURN),
+    ("the ring's word written to 63 at the key-on's strobe", "if(!put(b, CHANNELS + 0x80u * 63u, KEY_EXECUTE))return;",
+     "if(!put(b, CHANNELS + 0x80u * 63u, (key_word(1) & ~KEY_BIT) | KEY_EXECUTE))return;", RETURN),
+    ("levels written at the key-on's strobe", "        (void)put(b, CHANNELS + 0x80u * 62u, 0u);\n",
+     "        level_write(b, 0u, 0u);\n        level_write(b, 1u, 0u);\n        (void)put(b, CHANNELS + 0x80u * 62u, 0u);\n", RETURN),
+    # (A reason over the timer's.)
+    ("a take behind a timer reason left in a play not a take", "    if(why && (!O.why || O.why == KUI_TOY_CDDA_OUT_WHY_CLOCK)) {",
+     "    if(why && !O.why) {", RETURN),
 ]
 
 
-WAY = {"VOLUME": 1, "ADPCM": 0, "SPARE": 0, "AUDIO64": 0}
+WAY = {"VOLUME": 1, "ADPCM": 0, "SPARE": 0, "AUDIO64": 0, "RETURN": 0}
 
 
 def run(index, work):
@@ -433,12 +495,14 @@ def run(index, work):
     name, old, new = mutation[:3]
     switches = dict(WAY, **(mutation[3] if len(mutation) > 3 else {}))
     text = OUTPUT.read_text()
-    if text.count(old) != 1:
-        return index, "not applied (%d matches)" % text.count(old)
+    for old, new in zip(*((old, new) if isinstance(old, tuple) else ((old,), (new,)))):
+        if text.count(old) != 1:
+            return index, "not applied (%d matches)" % text.count(old)
+        text = text.replace(old, new)
     directory = Path(work) / ("m%03d" % index)
     directory.mkdir(parents=True, exist_ok=True)
     mutated = directory / "toy_cdda_output.c"
-    mutated.write_text(text.replace(old, new))
+    mutated.write_text(text)
     binary = directory / "test"
     built = subprocess.run([os.environ.get("HOST_CC", "cc")] + FLAGS +
                            ["-DKUI_TOY_CDDA_%s=%d" % item for item in sorted(switches.items())] + [str(TEST), str(mutated), "-o", str(binary)], cwd=ROOT, capture_output=True, text=True)
@@ -465,9 +529,10 @@ def main():
     parser.add_argument("--work")
     parser.add_argument("--only", help="run the mutations whose name holds this text")
     parser.add_argument("--needs", help="run the mutations of code only builds with this switch have (AUDIO64 ...)")
-    parser.add_argument("--way", default="100", choices=("100", "110", "111", "1111"), help="VOLUME, ADPCM, SPARE, AUDIO64")
+    parser.add_argument("--way", default="100", choices=("100", "110", "111", "1111", "11111"), help="VOLUME, ADPCM, SPARE, AUDIO64, RETURN")
     args = parser.parse_args()
-    WAY.update(VOLUME=int(args.way[0]), ADPCM=int(args.way[1]), SPARE=int(args.way[2]), AUDIO64=int((args.way + "0")[3]))
+    WAY.update(VOLUME=int(args.way[0]), ADPCM=int(args.way[1]), SPARE=int(args.way[2]), AUDIO64=int((args.way + "0")[3]),
+               RETURN=int((args.way + "00")[4]))
     work = args.work or tempfile.mkdtemp(prefix="toy-cdda-output-mutations-")
     print("mutations in", work)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:

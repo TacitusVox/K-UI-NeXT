@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 93), each
+"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 94), each
 with its CD rows spelled out.
 
 usage: python3 -I tools/toy_cdda_report.py STREAM.TXT
@@ -24,6 +24,13 @@ PROOF = {1: 'the split leaves no two stream ports', 2: 'AUDIO64\'s MIDI/DA hybri
 STATE = {0: 'idle', 1: 'playing', 2: 'paused', 3: 'ended', 4: 'clock lost'}
 KIND = {0: '16-bit samples in a place of the table\'s', 1: 'ADPCM in a place of the table\'s',
         2: '16-bit samples in the driver\'s spare memory', 3: 'ADPCM in the driver\'s spare memory'}
+# Test 94 (RETURN): RT in RING's place. Every build with it keeps the ring in
+# the driver's spare memory, whose place the family names (the output's
+# SPARE_GEN2, SPARE_GEN1 and SPARE_AUDIO64): MANATEE 2's, both MANATEE 1's and
+# NAMIHEI's, AUDIO64's. A report with no family (the driver lost, or started
+# again, after the ring was placed) does not hold it.
+SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000, 5: 0xd000}
+STEP = 65536.0                  # (RT's high half: the holds in whole 2^16 ticks of TMU0)
 
 
 def ms(ticks):
@@ -39,14 +46,17 @@ def read(rows, v):
         print('   the drive at the save: %s, first track %d, repeat byte %02X, generation byte %02X; %d data reads during a '
               'play, %d read steps kept at 3; %d plays refused, %d lost; %d positions from the play' %
               (STATE.get(s[0] & 255, '?'), s[0] >> 24, s[0] >> 16 & 255, s[0] >> 8 & 255, s[1], s[2], s[3], s[4], s[5]))
-    if 'CD O ST V ID RING N' in v:
-        o = v['CD O ST V ID RING N']
-        why, detail = o[0] >> 4 & 15, o[0] >> 16
-        print('   the output: %s; reason: %s%s; family %s; keys dropped in the play %d' %
-              (PHASE.get(o[0] & 15, '?'), WHY.get(why, '?'),
+    returned = 'CD O ST V ID RT N' in v
+    if 'CD O ST V ID RING N' in v or returned:
+        o = v.get('CD O ST V ID RING N') or v['CD O ST V ID RT N']
+        why, detail, family = o[0] >> 4 & 15, o[0] >> 16, o[0] >> 8 & 15
+        # (Test 94: a return clears the reason, which is then the present
+        # silence's, not the play's first.)
+        print('   the output: %s; reason%s: %s%s; family %s; keys dropped in the play %d' %
+              (PHASE.get(o[0] & 15, '?'), ' (the present silence\'s)' if returned else '', WHY.get(why, '?'),
                (' (%s)' % RING.get(detail, 'detail 0x%X' % detail)) if why == 5 else
                (' (%s)' % PROOF[detail]) if why == 4 and detail in PROOF else (' (detail 0x%X)' % detail if detail else ''),
-               FAMILY.get(o[0] >> 8 & 15, '?'), o[0] >> 12 & 15))
+               FAMILY.get(family, '?'), o[0] >> 12 & 15))
         # (AUDIO64's version bytes, 01 50 or 01 5A and a letter: 1.80 or 1.90 and the build's letter.)
         minor, build = o[1] >> 8 & 255, o[1] >> 16 & 255
         named = ('%d.%d%c' % (o[1] & 255, minor, build) if (o[1] & 255) == 1 and minor in (0x50, 0x5a) and 0x61 <= build <= 0x7a
@@ -55,10 +65,39 @@ def read(rows, v):
               (o[1], named, o[2] & 0xffff, o[2] >> 16 & 255, o[2] >> 24))
         frames = o[4] & 0xffff
         if frames:
-            print('   the ring: at 0x%06X, %d frames a plane (%.0f ms); places taken %d; %s' %
-                  (o[3], frames, frames / 44.1, o[4] >> 16 & 255, KIND.get(o[4] >> 24, 'kind %d' % (o[4] >> 24))))
+            print('   the ring: at %s, %d frames a plane (%.0f ms); places taken %d; %s' %
+                  ('0x%06X' % o[3] if not returned else
+                   '0x%06X (the family\'s spare memory: RT has RING\'s place)' % SPARE[family] if family in SPARE else
+                   'a place not in the report (RT has RING\'s place, and with no family the driver was lost or started '
+                   'again after the ring was placed)', frames, frames / 44.1,
+                   o[4] >> 16 & 255, KIND.get(o[4] >> 24, 'kind %d' % (o[4] >> 24))))
         else:
             print('   the ring: none placed; places taken %d' % (o[4] >> 16 & 255))
+        if returned:
+            # (Test 94: RT's low half counts the returns: each a second of
+            # both ports' playing bytes 0 passed in a play lent to AUDIO64's
+            # game, and the ring begun again; not that the music was heard
+            # again. Its high half the game's holds before them: each from
+            # the take's look to the last look that found a port playing, in
+            # whole steps of 83.9 ms. A take that a pause, a new play or the
+            # save came after, or that was still lent, is not in it; nor is
+            # one under MANATEE or NAMIHEI, where a take is the play's end,
+            # nor one whose driver was lost or started again.)
+            back, steps = o[3] & 0xffff, o[3] >> 16
+            held = steps * STEP / TICK
+            rest = ''
+            for row in ('CD O KEY RST UND CLK DRP TK', 'CD O KEY RST UND ANC DRP TK'):
+                if row in v:
+                    takes = v[row][5] & 0xffff
+                    rest = '; %d of %d take%s not followed by a return (%s)' % (
+                        max(takes - back, 0), takes, '' if takes == 1 else 's',
+                        'a pause, a new play or the save came first, or the play was still lent' if family == 5 else
+                        'the driver was lost or started again, which ends a lent play; the takes\' family is not in the '
+                        'report' if not family else 'under this family a take is the play\'s end')
+            print('   %d return%s (RT: each a second of both ports\' playing bytes 0 passed in a lent play, the ring begun '
+                  'again; not that the music was heard again); the game held the channels %.1f s in all before them%s, in '
+                  'whole steps of 83.9 ms%s' %
+                  (back, '' if back == 1 else 's', held, ' (%.2f s a time)' % (held / back) if back else '', rest))
     for row, fourth in (('CD O KEY RST UND ANC DRP TK', 'for the clocks\' margin'),             # Tests 85 and 86
                         ('CD O KEY RST UND CLK DRP TK', 'for a count TMU0 did not bear out')):    # Tests 87 and 88
         if row in v:
@@ -66,16 +105,24 @@ def read(rows, v):
             print('   %d key-ons; %d rings begun again (%d for a ring run dry, %d %s); %d keys dropped by the '
                   'driver, %d channels found keyed on; %d channels taken, %d registers put back' %
                   (k[0], k[1], k[2], k[3], fourth, k[4] & 0xffff, k[4] >> 16, k[5] & 0xffff, k[5] >> 16))
-    if 'CD O HB LONG TICK KB SKIP LV' in v:
-        h = v['CD O HB LONG TICK KB SKIP LV']
+    if 'CD O HB LONG TICK KB SKIP LV' in v or 'CD O HB LONG TICK KB SKIP' in v:
+        h = v.get('CD O HB LONG TICK KB SKIP LV') or v['CD O HB LONG TICK KB SKIP']
         music = h[3] * 1024 / 176400.0
         print('   %d heartbeats used the bus: %s in all, %s each on average, the longest %s; %d KiB of audio taken '
               '(%.1f s of music)' % (h[0], ms(h[2]), ms(h[2] / h[0]) if h[0] else '-', ms(h[1]), h[3], music))
         if h[0] and h[3]:
             print('   so %.0f bytes of audio a heartbeat, and %.1f heartbeats a second of music' %
                   (h[3] * 1024.0 / h[0], h[0] / music))
-        print('   heartbeats not made for SR.BL %d, for a G2 transfer %d; bus waits run out %d; stores refused %d; levels '
-              '%04X and %04X' % (h[4] >> 24, h[4] >> 16 & 255, h[4] >> 8 & 255, h[4] & 255, h[5] & 0xffff, h[5] >> 16))
+        # (Test 94: the row without LV; the levels follow from the CD mixers
+        # in MX by the output's rule, the larger of the two levels.)
+        print('   heartbeats not made for SR.BL %d, for a G2 transfer %d; bus waits run out %d; stores refused %d; %s' %
+              (h[4] >> 24, h[4] >> 16 & 255, h[4] >> 8 & 255, h[4] & 255,
+               'levels %04X and %04X' % (h[5] & 0xffff, h[5] >> 16) if len(h) > 5 else
+               'levels not kept (they follow from MX, the CD mixers)'))
+        # (Test 94: UND a minute of music, beside Test 93's 15 in 483 s.)
+        for row in ('CD O KEY RST UND CLK DRP TK', 'CD O KEY RST UND ANC DRP TK'):
+            if row in v and music and returned:
+                print('   rings run dry %d in %.1f s of music: %.2f a minute' % (v[row][2], music, v[row][2] * 60.0 / music))
     lost = None
     if 'CD O MX FB PRIME SIL LOST' in v:      # Test 85
         m = v['CD O MX FB PRIME SIL LOST']
@@ -158,7 +205,7 @@ def read(rows, v):
                           '44,100 / %d is %.1f (%+.1f%%)' % (name, steps, ms(ticks), hz, chip, 1 << n, 44100.0 / (1 << n),
                                                                (chip * (1 << n) / 44100.0 - 1.0) * 100.0))
     if m is not None:
-        o = v.get('CD O ST V ID RING N')
+        o = v.get('CD O ST V ID RING N') or v.get('CD O ST V ID RT N')
         audio64 = o is not None and (o[0] >> 8 & 15) == 5
         if m[3] and audio64:
             # (Test 93: AUDIO64's 0x18C counts its interrupts, one for 44

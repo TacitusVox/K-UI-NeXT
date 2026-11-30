@@ -288,19 +288,43 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * stack <<24. */
     {
         const struct kui_toy_cdda_output *o=&kui_toy_cdda_output;
+#if KUI_TOY_CDDA_OUTPUT_RETURN
+        /* Test 94 (RETURN): RT in RING's place, which the driver's family
+         * names in every build with the spare ring (0xD000 under AUDIO64,
+         * 0x16000 under MANATEE 2, 0x15000 under the others): plays that
+         * came back to the channels AUDIO64's game took, and <<16 the sum
+         * of the game's holds before them, each from the take's look to
+         * the last look that found a port playing, in whole 2^16 ticks of
+         * TMU0 (83.9 ms). A return clears the reason and its detail: they
+         * are the present silence's. The HB row goes without LV, whose
+         * stores RETURN leaves out (MX gives the levels, by levels()'s
+         * rule). */
+        toy_report_short(at,end,"CD O ST V ID RT N",
+            (uint32_t[]){o->phase|o->why<<4|o->family<<8|toy_cdda_cap(o->rearms,15u)<<12|(o->why_detail&0xffffu)<<16,
+                o->seen_version,o->seen_hash|o->channel[0]<<16|o->channel[1]<<24,o->back,
+                o->frames|toy_cdda_cap(o->places,255u)<<16|(TOY_CDDA_RING_ADPCM|(o->spare?2u:0u))<<24},5u);
+#else
         toy_report_short(at,end,"CD O ST V ID RING N",
             (uint32_t[]){o->phase|o->why<<4|o->family<<8|toy_cdda_cap(o->rearms,15u)<<12|(o->why_detail&0xffffu)<<16,
                 o->seen_version,o->seen_hash|o->channel[0]<<16|o->channel[1]<<24,o->ring,
                 o->frames|toy_cdda_cap(o->places,255u)<<16|(TOY_CDDA_RING_ADPCM|(o->spare?2u:0u))<<24},5u);
+#endif
         toy_report_short(at,end,"CD O KEY RST UND CLK DRP TK",
             (uint32_t[]){o->keys,o->restarts,o->underruns,o->clock_faults,
                 toy_cdda_cap(o->drops,0xffffu)|toy_cdda_cap(o->rekeys,0xffffu)<<16,
                 toy_cdda_cap(o->takes,0xffffu)|toy_cdda_cap(o->fixes,0xffffu)<<16},6u);
+#if KUI_TOY_CDDA_OUTPUT_RETURN
+        toy_report_short(at,end,"CD O HB LONG TICK KB SKIP",
+            (uint32_t[]){o->heartbeats,o->longest,o->bus_ticks,o->bytes>>10,
+                toy_cdda_cap(o->skipped_bl,255u)<<24|toy_cdda_cap(o->skipped_dma,255u)<<16|
+                    toy_cdda_cap(o->timeouts,255u)<<8|toy_cdda_cap(o->faults,255u)},5u);
+#else
         toy_report_short(at,end,"CD O HB LONG TICK KB SKIP LV",
             (uint32_t[]){o->heartbeats,o->longest,o->bus_ticks,o->bytes>>10,
                 toy_cdda_cap(o->skipped_bl,255u)<<24|toy_cdda_cap(o->skipped_dma,255u)<<16|
                     toy_cdda_cap(o->timeouts,255u)<<8|toy_cdda_cap(o->faults,255u),
                 o->level_last[0]|o->level_last[1]<<16},6u);
+#endif
         /* Test 89: L2 in FB's place. Its low half: the least lead of the
          * looks a second and more into their ring (LD's low half counts a
          * play's start too). Its high half: FB's count, the times MANATEE
@@ -834,9 +858,11 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * drive on the chip's clock, the game's pans, the stream's reasons;
      * Test 91: Test 89's reader, without Test 90's study, as the CD music
      * reader; Test 92: Test 91's with the standing-stream rule (STAND);
-     * Test 93: Test 92's with AUDIO64's standalone builds (AUDIO64). */
+     * Test 93: Test 92's with AUDIO64's standalone builds (AUDIO64); Test
+     * 94: Test 93's with the music's return to the channels AUDIO64's game
+     * took (RETURN). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=93u;
+    test=94u;
 #else
     test=85u;
 #endif

@@ -116,7 +116,7 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #if defined(KUI_TOY_CDDA_CARD) && KUI_TOY_CDDA_CARD
 /* Test 85 (CARD): Test 84's rows under its own number. */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-#define TEST_NUMBER "93"
+#define TEST_NUMBER "94"
 #define RING_KIND "3"
 #define RING_NONE "1000000"
 #else
@@ -160,6 +160,20 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #define CD_W_TB " 5AFF1200"
 #define CD_W_ZERO " 0"
 #endif
+/* Test 94 (RETURN): RT in RING's place, and the HB row without LV. */
+#if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN
+#define CD_O_ST_LABEL "CD O ST V ID RT N"
+#define CD_O_HB_LABEL "CD O HB LONG TICK KB SKIP"
+#define CD_O_HB_ZERO "0 0 0 0 0"
+#define CD_O_RING_SET "2B0007"
+#define CD_O_LV_SET ""
+#else
+#define CD_O_ST_LABEL "CD O ST V ID RING N"
+#define CD_O_HB_LABEL "CD O HB LONG TICK KB SKIP LV"
+#define CD_O_HB_ZERO "0 0 0 0 0 0"
+#define CD_O_RING_SET "1EFFA0"
+#define CD_O_LV_SET " F0F0F1F"
+#endif
 #if defined(KUI_TOY_CDDA_OUTPUT) && KUI_TOY_CDDA_OUTPUT
 #define XC_ROW_ZERO CD_W_LABEL "\n0 0 0" CD_W_ZERO "\n"
 #else
@@ -191,7 +205,7 @@ static const char *const labels[] = {
 #endif
 #if KUI_TOY_CDDA_OUTPUT
     /* Test 85: the sound output, */
-    "CD O ST V ID RING N", "CD O KEY RST UND CLK DRP TK", "CD O HB LONG TICK KB SKIP LV",
+    CD_O_ST_LABEL, "CD O KEY RST UND CLK DRP TK", CD_O_HB_LABEL,
     "CD O MX LD L2 AT TM LOST",
 #endif
 #if KUI_TOY_CDDA_CARD
@@ -537,8 +551,8 @@ static int card_report(void) {
                         "CD SV DT B N WIN SKIP\n0 0 0 0 0 0\n"
 #endif
 #if KUI_TOY_CDDA_OUTPUT
-                        "CD O ST V ID RING N\n0 0 0 0 " RING_NONE "\nCD O KEY RST UND CLK DRP TK\n0 0 0 0 0 0\n"
-                        "CD O HB LONG TICK KB SKIP LV\n0 0 0 0 0 0\nCD O MX LD L2 AT TM LOST\n0 0 0 0 0 0\n"
+                        CD_O_ST_LABEL "\n0 0 0 0 " RING_NONE "\nCD O KEY RST UND CLK DRP TK\n0 0 0 0 0 0\n"
+                        CD_O_HB_LABEL "\n" CD_O_HB_ZERO "\nCD O MX LD L2 AT TM LOST\n0 0 0 0 0 0\n"
 #endif
                         "CD C BLK RB RR PIO WAIT YLD\n0 0 0 0 0 0\nCD C HD HO HX REF DCL ERR\n0 0 0 0 0 0\n"
                         "CD C VIS TICK HB LONG RND SEEK\n0 0 0 0 0 0\n"));
@@ -569,13 +583,17 @@ static int card_report(void) {
         .timed = 1u, .timers = 0x5aff1200,
 #endif
         .shadow = 0x00400030, .fallbacks = 70000u, .chip_ticks = 0x13579, .tmu_ticks = 0xe9ac1c3, .spare = 7u,
-        .lost_table = 2u, .refusals = 300u, .lost_guard = 1u, .skipped_stack = 3u};
+        .lost_table = 2u, .refusals = 300u, .lost_guard = 1u, .skipped_stack = 3u,
+#if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN
+        .back = 0x2b0007u,
+#endif
+        };
 #endif
     body = format(&ra, &region, text, &rows);
 #if KUI_TOY_CDDA_OUTPUT
-    assert(strstr(text, "CD O ST V ID RING N\n2345F283 FFFFFFFF 3F3EFFFF 1EFFA0 " RING_KIND "FF4000\n"
+    assert(strstr(text, CD_O_ST_LABEL "\n2345F283 FFFFFFFF 3F3EFFFF " CD_O_RING_SET " " RING_KIND "FF4000\n"
                         "CD O KEY RST UND CLK DRP TK\n1234 56 12 34 7FFFF FFFF0003\n"
-                        "CD O HB LONG TICK KB SKIP LV\n54321 999 7654321 48D15 FF02FF01 F0F0F1F\n"
+                        CD_O_HB_LABEL "\n54321 999 7654321 48D15 FF02FF01" CD_O_LV_SET "\n"
                         "CD O MX LD L2 AT TM LOST\nA0F0A1F 5000A00 FFFF0B00 13579 E9AC1C3 301FF02\n"
                         "CD C BLK"));
     /* Test 89: the audio stream's own reasons, 16 bits each and capped. */
@@ -609,6 +627,7 @@ static int card_report(void) {
     memset(&region, 0xff, sizeof(region));
     body = format(&ra, &region, text, &rows);
     const size_t wide = body;
+    const unsigned wide_rows = rows;
 #if !(KUI_TOY_CDDA_SURVEY && KUI_TOY_CDDA_OUTPUT)
     assert(strstr(text, "CD C VIS TICK HB LONG RND SEEK\nABCDE 1234567 54321 8AC 123 45678\n"));
 #endif
@@ -625,7 +644,10 @@ static int card_report(void) {
     wire.stands = UINT32_MAX;
     body = format(&ra, &region, text, &rows);
     const size_t widest = body;
-    assert(strstr(text, SD_LABEL "\nFFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF 6 FFFFFFFF\n") && widest > wide);
+    /* (Test 94: the sound output's rows are 13 bytes narrower than Test 93's,
+     * and with every other row at eight digits the first movie player's row
+     * fits too; SS at eight digits leaves that row out again.) */
+    assert(strstr(text, SD_LABEL "\nFFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF 6 FFFFFFFF\n") && (widest > wide || rows < wide_rows));
 #if !(KUI_TOY_CDDA_SURVEY && KUI_TOY_CDDA_OUTPUT)
     assert(strstr(text, "CD C VIS TICK HB LONG RND SEEK\nABCDE 1234567 54321 8AC 123 45678\n"));
 #endif

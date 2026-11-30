@@ -12,6 +12,12 @@
 #else
 #define KUI_TOY_CDDA_OUTPUT_AUDIO64 0
 #endif
+/* Test 94 (RETURN): likewise. */
+#if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN
+#define KUI_TOY_CDDA_OUTPUT_RETURN 1
+#else
+#define KUI_TOY_CDDA_OUTPUT_RETURN 0
+#endif
 
 enum kui_toy_cdda_output_phase {
     KUI_TOY_CDDA_OUT_OFF = 0u,     /* no play, or between plays: nothing of ours sounds */
@@ -80,10 +86,11 @@ struct kui_toy_cdda_output {
     struct kui_toy_cdda_coder coder[2];
     /* What each channel's level and pan word should be now, what was last
      * written, the CD mixers as last read, heartbeats they read nothing,
-     * and MANATEE 2's own level bytes when they stood in for them. For the
-     * report: the least frames a look found the ring ahead of the chip
-     * (from the first key-on), and the longest TMU0 time between two looks
-     * at a ring that runs. */
+     * and MANATEE 2's own level bytes when they stood in for them (Test 94,
+     * RETURN: not kept, as no report reads them). For the report: the
+     * least frames a look found the ring ahead of the chip (from the first
+     * key-on), and the longest TMU0 time between two looks at a ring that
+     * runs. */
     uint32_t level[2], level_set[2], mixer[2], mixer_zero, shadow, lead_least, gap_longest;
     /* Test 89, for the report: the same least, of the looks a second and
      * more into their ring alone. A ring is keyed on with a tenth of a
@@ -99,9 +106,10 @@ struct kui_toy_cdda_output {
      * reads back as a count), and its room is AUDIO64's. */
     uint32_t timed, timers;
 #endif
-    /* For the report: the last level written that was one; and the two
-     * clocks: the driver's count of 4 ms of the chip's time and TMU0 when
-     * first looked at in a play that ran, and how far each has gone since. */
+    /* For the report: the last level written that was one (Test 94,
+     * RETURN: none kept); and the two clocks: the driver's count of 4 ms of
+     * the chip's time and TMU0 when first looked at in a play that ran, and
+     * how far each has gone since. */
     uint32_t level_last[2], clocked, chip_first, tmu_first, chip_ticks, tmu_ticks;
     uint32_t last_tick, keyed, rearms;
     /* Counted for the report: heartbeats that used the bus, the longest and
@@ -111,7 +119,15 @@ struct kui_toy_cdda_output {
      * by one. */
     uint32_t heartbeats, longest, bus_ticks, bytes, keys, restarts;
     uint32_t takes, drops, fixes, underruns, clock_faults, rekeys, fallbacks;
+#if KUI_TOY_CDDA_OUTPUT_RETURN
+    /* Test 94 (RETURN), in the place of the frames of silence written, which
+     * no report has read since Test 85's: plays that came back to their
+     * channels under AUDIO64, and <<16 the sum of the game's holds before
+     * them, in whole 2^16 ticks of TMU0. */
+    uint32_t skipped_bl, skipped_dma, skipped_stack, timeouts, places, back, refusals;
+#else
     uint32_t skipped_bl, skipped_dma, skipped_stack, timeouts, places, silence_frames, refusals;
+#endif
     uint32_t faults, lost_guard, lost_table;
 #if !KUI_TOY_CDDA_OUTPUT_AUDIO64
     /* (TMU0 from a ring's start to its key-on: no report has read it since

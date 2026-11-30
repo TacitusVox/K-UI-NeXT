@@ -56,6 +56,11 @@ def resolver_cases():
         # Test 93's, as the output and its header have it, negated and derived.
         ('#if !KUI_TOY_CDDA_AUDIO64\nP\n#endif\n#if defined(KUI_TOY_CDDA_AUDIO64) && KUI_TOY_CDDA_AUDIO64\nA\n#endif\n',
          'P\n'),
+        # Test 94's, as the header derives it and the report and the output
+        # test it: derived, with #else, and negated.
+        ('#if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN\n#define KUI_TOY_CDDA_OUTPUT_RETURN 1\n#else\n'
+         '#define KUI_TOY_CDDA_OUTPUT_RETURN 0\n#endif\n#if KUI_TOY_CDDA_OUTPUT_RETURN\nR\n#else\nP\n#endif\n'
+         '#if !KUI_TOY_CDDA_RETURN\nQ\n#endif\n', 'P\nQ\n'),
     ]
     for source, expected in cases:
         got = resolve_toy_switches(source)
