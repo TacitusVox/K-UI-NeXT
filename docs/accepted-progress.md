@@ -56,6 +56,15 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, AUDIO64's pitch writes lend the music: delivered 30 November, 8b886f19c13e, 2026-11-30
+
+Delivered: `KUI-CD-Music-Reader-Test-95-30NOV2026-1611-CST-8b886f1.zip`, the CD
+music reader only, build `8b886f19c13e`, manual copy, for K-UI `8e1161da2808`
+([record](cdda-background-test-95.md)). One change against Test 94's, behind
+`TOY_CDDA_LEND=1`: under AUDIO64 the game's pitch writes to the idle channels
+spend none of the play's starts over; two within about a second lend the music
+until a quiet second. Console test pending. Not an accepted component.
+
 ## CD music reader, AUDIO64's channels taken back: on the console 30 November, b2748fb1cfe3, 2026-11-30
 
 Delivered: `KUI-CD-Music-Reader-Test-94-30NOV2026-0620-CST-b2748fb.zip`, the CD

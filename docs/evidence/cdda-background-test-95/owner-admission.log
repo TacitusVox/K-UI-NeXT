@@ -1,0 +1,2 @@
+cdda KUI/apps/games/retail-native-cdda.kui: build=8b886f19c13e payload=349356 crc32=79C2C618 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+cdda CONTROL/KUI/apps/games/retail-native-cdda.kui: build=b2748fb1cfe3 payload=349228 crc32=71577FB9 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
