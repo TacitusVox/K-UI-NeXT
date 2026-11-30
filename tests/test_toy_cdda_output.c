@@ -3216,12 +3216,14 @@ static void lent_run(uint32_t milliseconds) {
  * the game's voice off and left 62's first register 0, no loop: the poll
  * ends the port, its byte is 0 again, and the music comes back a second
  * later; for the 0x93 and for the 0x9C. Known limits beside it (Test 93's
- * key-on race, unchanged): where the key-on is made whole in that
- * heartbeat, its own first register (the ring's, with the loop bit) is on
- * 62, which then loops the ring, and the port is not ended until the game
- * stops it (0x94); where the play runs behind the look, ahead of held(),
- * the PRIME re-key keys both off with the ring's word, loop bit and all,
- * and the same holds, with nothing sounding. */
+ * key-on race, two stores wider: the ring's first register on 62 is the
+ * 37th of AUDIO64's 38 key-on stores, the 35th of 36 before Test 94, by
+ * the second review's run over the 18 images): where the key-on is made
+ * whole in that heartbeat, its own first register (the ring's, with the
+ * loop bit) is on 62, which then loops the ring, and the port is not ended
+ * until the game stops it (0x94); where the play runs behind the look,
+ * ahead of held(), the PRIME re-key keys both off with the ring's word,
+ * loop bit and all, and the same holds, with nothing sounding. */
 static unsigned race_command;
 static void race_play(void) {
     if(race_command)game_group(0u);
