@@ -12,7 +12,9 @@
  * The slots: AUDIO64 playing after seven returns of nine takes; AUDIO64
  * lent at the save; the driver lost after the ring was placed (no family);
  * MANATEE 2, MANATEE 1 from 1.01.37, the older MANATEE 1 and NAMIHEI, each
- * with a take, which is its play's end; and a play with no ring placed. */
+ * with a take, which is its play's end; and a play with no ring placed.
+ * Test 95 (LEND), built with it: and AUDIO64 lent for a pitch the game
+ * wrote, with MV, WR and the plays lent, and the card's heartbeats. */
 #include <assert.h>
 #include <setjmp.h>
 #include <stdio.h>
@@ -132,7 +134,10 @@ int main(int argc, char **argv) {
         .seen_version = 0x645001u, .seen_hash = 0xa9ffu, .channel = {62u, 63u}, .ring = 0xd000u, .frames = 12224u,
         .places = 1u, .spare = 1u, .keys = 24u, .restarts = 15u, .underruns = 15u, .takes = 9u, .heartbeats = 45482u,
         .longest = 0xa48u, .bus_ticks = 0x1f373edu, .bytes = UINT32_C(83249) << 10, .mixer = {0x0d0fu, 0x0d1fu},
-        .gap_longest = 0xceu << 6, .chip_ticks = 0xfcaf4u, .tmu_ticks = 0x2ff7bf7bu};
+#if !KUI_TOY_CDDA_OUTPUT_LEND
+        .gap_longest = 0xceu << 6, .chip_ticks = 0xfcaf4u, .tmu_ticks = 0x2ff7bf7bu
+#endif
+    };
     struct kui_toy_cdda_output *o = &kui_toy_cdda_output;
     /* 1: playing; seven returns, the game's holds 420 steps of 2^16 ticks. */
     *o = base;
@@ -186,6 +191,28 @@ int main(int argc, char **argv) {
     o->takes = o->keys = o->restarts = o->underruns = 0u;
     o->bytes = 0u;
     slot(file, 8u, "NO RING");
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* 9 (Test 95): lent at the save for a pitch the game wrote within a
+     * second of the ring's key-on (TAKE, detail 0x10); 91 rings begun again,
+     * 15 run dry and 76 for a pitch written a second and more into the ring,
+     * the last 63's 7800; three plays lent so, five returns in all; 360
+     * looks of a lent play with both ports idle, 150 finding a pitch; 10,829
+     * of the 45,482 heartbeats visited the card. */
+    *o = base;
+    o->phase = KUI_TOY_CDDA_OUT_SILENT;
+    o->why = KUI_TOY_CDDA_OUT_WHY_TAKE;
+    o->why_detail = 0x10u;
+    o->restarts = 91u;
+    o->back = 5u | 300u << 16;
+    o->lends = 3u;
+    o->lend.half[0] = 76u;
+    o->lend.half[1] = 0x7800u | 1u << 10;
+    o->lend.half[2] = 360u;
+    o->lend.half[3] = 150u;
+    kui_toy_cdda_mail.heartbeats = 10829u;
+    slot(file, 9u, "AUDIO64 LENT FOR A PITCH");
+    kui_toy_cdda_mail.heartbeats = 0u;
+#endif
     assert(!fclose(file));
     return 0;
 }

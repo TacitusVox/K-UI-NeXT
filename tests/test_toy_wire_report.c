@@ -116,7 +116,7 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #if defined(KUI_TOY_CDDA_CARD) && KUI_TOY_CDDA_CARD
 /* Test 85 (CARD): Test 84's rows under its own number. */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-#define TEST_NUMBER "94"
+#define TEST_NUMBER "95"
 #define RING_KIND "3"
 #define RING_NONE "1000000"
 #else
@@ -163,12 +163,21 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 /* Test 94 (RETURN): RT in RING's place, and the HB row without LV. */
 #if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN
 #define CD_O_ST_LABEL "CD O ST V ID RT N"
+#if KUI_TOY_CDDA_OUTPUT_LEND
+#define CD_O_MX_LABEL "CD O MX MV L2 WR LOST"
+#define CD_O_MX_ZERO "0 0 0 0 0"
+#else
+#define CD_O_MX_LABEL "CD O MX LD L2 AT TM LOST"
+#define CD_O_MX_ZERO "0 0 0 0 0 0"
+#endif
 #define CD_O_HB_LABEL "CD O HB LONG TICK KB SKIP"
 #define CD_O_HB_ZERO "0 0 0 0 0"
 #define CD_O_RING_SET "2B0007"
 #define CD_O_LV_SET ""
 #else
 #define CD_O_ST_LABEL "CD O ST V ID RING N"
+#define CD_O_MX_LABEL "CD O MX LD L2 AT TM LOST"
+#define CD_O_MX_ZERO "0 0 0 0 0 0"
 #define CD_O_HB_LABEL "CD O HB LONG TICK KB SKIP LV"
 #define CD_O_HB_ZERO "0 0 0 0 0 0"
 #define CD_O_RING_SET "1EFFA0"
@@ -206,7 +215,7 @@ static const char *const labels[] = {
 #if KUI_TOY_CDDA_OUTPUT
     /* Test 85: the sound output, */
     CD_O_ST_LABEL, "CD O KEY RST UND CLK DRP TK", CD_O_HB_LABEL,
-    "CD O MX LD L2 AT TM LOST",
+    CD_O_MX_LABEL,
 #endif
 #if KUI_TOY_CDDA_CARD
     /* and the audio from the card, in the place of the window stream's
@@ -552,7 +561,7 @@ static int card_report(void) {
 #endif
 #if KUI_TOY_CDDA_OUTPUT
                         CD_O_ST_LABEL "\n0 0 0 0 " RING_NONE "\nCD O KEY RST UND CLK DRP TK\n0 0 0 0 0 0\n"
-                        CD_O_HB_LABEL "\n" CD_O_HB_ZERO "\nCD O MX LD L2 AT TM LOST\n0 0 0 0 0 0\n"
+                        CD_O_HB_LABEL "\n" CD_O_HB_ZERO "\n" CD_O_MX_LABEL "\n" CD_O_MX_ZERO "\n"
 #endif
                         "CD C BLK RB RR PIO WAIT YLD\n0 0 0 0 0 0\nCD C HD HO HX REF DCL ERR\n0 0 0 0 0 0\n"
                         "CD C VIS TICK HB LONG RND SEEK\n0 0 0 0 0 0\n"));
@@ -574,16 +583,27 @@ static int card_report(void) {
 #if KUI_TOY_CDDA_OUTPUT
     kui_toy_cdda_output = (struct kui_toy_cdda_output){.phase = 3u, .why = 8u, .why_detail = 0x12345, .family = 2u,
         .rearms = 40u, .seen_version = 0xffffffffu, .seen_hash = 0xffffu, .channel = {62u, 63u}, .ring = 0x1effa0,
-        .frames = 16384u, .places = 300u, .keys = 0x1234, .restarts = 0x56, .underruns = 0x12, .clock_faults = 0x34,
+        .frames = 16384u, .places = 300u,       /* (Test 95, LEND: N's places byte 0 all the same) */
+        .keys = 0x1234, .restarts = 0x56, .underruns = 0x12, .clock_faults = 0x34,
         .drops = 0x10005, .rekeys = 7u, .takes = 3u, .fixes = 0x20000, .heartbeats = 0x54321, .longest = 0x999,
         .bus_ticks = 0x7654321, .bytes = 0x12345678, .skipped_bl = 300u, .skipped_dma = 2u, .timeouts = 256u,
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        .faults = 1u, .lend = {.half = {0x12u, 0xf800u, 0x345u, 0x67u}}, .mixer = {0x0a1f, 0x0a0f},
+        .lead_run = 0x0b00,
+#else
         .faults = 1u, .level_last = {0x0f1f, 0x0f0f}, .mixer = {0x0a1f, 0x0a0f}, .lead_least = 0x0a00, .gap_longest = 0x0500 << 6,
         .lead_run = 0x0b00,
+#endif
 #if !(defined(KUI_TOY_CDDA_AUDIO64) && KUI_TOY_CDDA_AUDIO64)
         .timed = 1u, .timers = 0x5aff1200,
 #endif
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        .fallbacks = 70000u, .spare = 7u,
+        .lends = 2u, .refusals = 300u, .lost_guard = 1u, .skipped_stack = 3u,
+#else
         .shadow = 0x00400030, .fallbacks = 70000u, .chip_ticks = 0x13579, .tmu_ticks = 0xe9ac1c3, .spare = 7u,
         .lost_table = 2u, .refusals = 300u, .lost_guard = 1u, .skipped_stack = 3u,
+#endif
 #if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN
         .back = 0x2b0007u,
 #endif
@@ -591,11 +611,19 @@ static int card_report(void) {
 #endif
     body = format(&ra, &region, text, &rows);
 #if KUI_TOY_CDDA_OUTPUT
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    assert(strstr(text, CD_O_ST_LABEL "\n2345F283 FFFFFFFF 3F3EFFFF " CD_O_RING_SET " " RING_KIND "004000\n"
+                        "CD O KEY RST UND CLK DRP TK\n1234 56 12 34 7FFFF FFFF0003\n"
+                        CD_O_HB_LABEL "\n54321 999 7654321 48D15 FF02FF01" CD_O_LV_SET "\n"
+                        "CD O MX MV L2 WR LOST\nA0F0A1F F8000012 FFFF0B00 670345 301FF02\n"
+                        "CD C BLK"));
+#else
     assert(strstr(text, CD_O_ST_LABEL "\n2345F283 FFFFFFFF 3F3EFFFF " CD_O_RING_SET " " RING_KIND "FF4000\n"
                         "CD O KEY RST UND CLK DRP TK\n1234 56 12 34 7FFFF FFFF0003\n"
                         CD_O_HB_LABEL "\n54321 999 7654321 48D15 FF02FF01" CD_O_LV_SET "\n"
                         "CD O MX LD L2 AT TM LOST\nA0F0A1F 5000A00 FFFF0B00 13579 E9AC1C3 301FF02\n"
                         "CD C BLK"));
+#endif
     /* Test 89: the audio stream's own reasons, 16 bits each and capped. */
     assert(strstr(text, CD_W_LABEL "\nFFFF0012 450003 7890006" CD_W_TB "\n"));
     /* Each of the six counts held at 16 bits, and the run's least lead as
@@ -607,7 +635,11 @@ static int card_report(void) {
     kui_toy_cdda_output.fallbacks = 3u;
     (void)format(&ra, &region, text, &rows);
     assert(strstr(text, CD_W_LABEL "\nFFFFFFFF FFFFFFFF FFFFFFFF" CD_W_TB "\n"));
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    assert(strstr(text, "CD O MX MV L2 WR LOST\nA0F0A1F F8000012 3FFFF 670345 "));
+#else
     assert(strstr(text, "CD O MX LD L2 AT TM LOST\nA0F0A1F 5000A00 3FFFF 13579 "));
+#endif
 #endif
     assert(strstr(text, "CD C BLK RB RR PIO WAIT YLD\n123456 12 34 56 78 9A\n"
                         "CD C HD HO HX REF DCL ERR\n11 22 33 5FFFF 44 67892345\n"
@@ -663,7 +695,11 @@ static int card_report(void) {
     body = format(&ra, &region, text, &rows);
     assert(body <= KUI_TOY_REPORT_FILE_BYTES - 12u && rows <= LABELS);
 #if KUI_TOY_CDDA_OUTPUT && !KUI_TOY_CDDA_SURVEY
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    assert(strstr(text, "CD O MX MV L2 WR LOST\nFFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF\n"));
+#else
     assert(strstr(text, "CD O MX LD L2 AT TM LOST\nFFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF\n"));
+#endif
 #endif
 #if KUI_TOY_CDDA_OUTPUT
     /* Test 89: a block that is not the stream's reads as zeros. Where the

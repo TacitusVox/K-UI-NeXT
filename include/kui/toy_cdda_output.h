@@ -18,6 +18,12 @@
 #else
 #define KUI_TOY_CDDA_OUTPUT_RETURN 0
 #endif
+/* Test 95 (LEND): likewise. */
+#if defined(KUI_TOY_CDDA_LEND) && KUI_TOY_CDDA_LEND
+#define KUI_TOY_CDDA_OUTPUT_LEND 1
+#else
+#define KUI_TOY_CDDA_OUTPUT_LEND 0
+#endif
 
 enum kui_toy_cdda_output_phase {
     KUI_TOY_CDDA_OUT_OFF = 0u,     /* no play, or between plays: nothing of ours sounds */
@@ -91,7 +97,14 @@ struct kui_toy_cdda_output {
      * least frames a look found the ring ahead of the chip (from the first
      * key-on), and the longest TMU0 time between two looks at a ring that
      * runs. */
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* (Test 95, LEND: MANATEE 2's own level bytes, which no report has read
+     * since Test 94's, the least lead of every look and the longest wait
+     * between two looks are not kept: LD's place holds MV.) */
+    uint32_t level[2], level_set[2], mixer[2], mixer_zero;
+#else
     uint32_t level[2], level_set[2], mixer[2], mixer_zero, shadow, lead_least, gap_longest;
+#endif
     /* Test 89, for the report: the same least, of the looks a second and
      * more into their ring alone. A ring is keyed on with a tenth of a
      * second written and fills from there: lead_least is mostly a play's
@@ -110,7 +123,19 @@ struct kui_toy_cdda_output {
      * RETURN: none kept); and the two clocks: the driver's count of 4 ms of
      * the chip's time and TMU0 when first looked at in a play that ran, and
      * how far each has gone since. */
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* Test 95 (LEND), in the places of the last levels (RETURN keeps none)
+     * and of the two clocks' look (AT and TM, answered since Test 87), for
+     * the report, 16 bits each, modulo: half 0, rings begun again under
+     * AUDIO64 for a register of the ring the game moved a second and more
+     * into it; half 1, the last pitch word the running look found the game
+     * had written (bit 10, which the chip does not use: the right plane's channel); half 2, the looks of
+     * a lent play with both ports' bytes 0; half 3, those of them that found
+     * a pitch the game had written. Word 0 is MV, word 1 WR. */
+    union { uint16_t half[4]; uint32_t word[2]; } lend;
+#else
     uint32_t level_last[2], clocked, chip_first, tmu_first, chip_ticks, tmu_ticks;
+#endif
     uint32_t last_tick, keyed, rearms;
     /* Counted for the report: heartbeats that used the bus, the longest and
      * all of their TMU0 ticks (the card's time included), bytes written to
@@ -128,7 +153,15 @@ struct kui_toy_cdda_output {
 #else
     uint32_t skipped_bl, skipped_dma, skipped_stack, timeouts, places, silence_frames, refusals;
 #endif
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* (Test 95, LEND: in the place of the rings lost to a pair of the
+     * table, which the spare ring is in none of: plays lent for a register
+     * the game moved within a second of the key-on of a ring begun again for
+     * a moved register.) */
+    uint32_t faults, lost_guard, lends;
+#else
     uint32_t faults, lost_guard, lost_table;
+#endif
 #if !KUI_TOY_CDDA_OUTPUT_AUDIO64
     /* (TMU0 from a ring's start to its key-on: no report has read it since
      * Test 85's. Test 93 (AUDIO64) leaves it out.) */

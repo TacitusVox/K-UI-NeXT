@@ -285,7 +285,17 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * O ST's detail 2 under reason 4: AUDIO64's MIDI/DA hybrid.
      * LOST: rings lost to a pair of the table, segments the card refused
      * <<8, rings lost to a guard <<16, heartbeats not made for want of
-     * stack <<24. */
+     * stack <<24.
+     * Test 95 (LEND): O ST's detail 0x10 under reason 6: lent for a
+     * register the game moved within a second of the key-on of a ring begun
+     * again for a moved register.
+     * N's places byte is 0. CD O MX MV L2 WR LOST in LD's, AT's and TM's
+     * places: MV, rings begun again for a register the game moved a second
+     * and more into the ring, and <<16 the last pitch word the running look
+     * found the game had written (bit 31: the right plane's channel); WR,
+     * looks of a lent play with both ports' playing bytes 0, and <<16 those
+     * that found a pitch the game had written (each 16 bits, modulo); LOST's
+     * low byte the plays lent for a register moved. */
     {
         const struct kui_toy_cdda_output *o=&kui_toy_cdda_output;
 #if KUI_TOY_CDDA_OUTPUT_RETURN
@@ -299,10 +309,19 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
          * are the present silence's. The HB row goes without LV, whose
          * stores RETURN leaves out (MX gives the levels, by levels()'s
          * rule). */
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        /* Test 95 (LEND): N's places byte is 0 (not counted; the spare ring
+         * has one place). */
+        toy_report_short(at,end,"CD O ST V ID RT N",
+            (uint32_t[]){o->phase|o->why<<4|o->family<<8|toy_cdda_cap(o->rearms,15u)<<12|(o->why_detail&0xffffu)<<16,
+                o->seen_version,o->seen_hash|o->channel[0]<<16|o->channel[1]<<24,o->back,
+                o->frames|(TOY_CDDA_RING_ADPCM|(o->spare?2u:0u))<<24},5u);
+#else
         toy_report_short(at,end,"CD O ST V ID RT N",
             (uint32_t[]){o->phase|o->why<<4|o->family<<8|toy_cdda_cap(o->rearms,15u)<<12|(o->why_detail&0xffffu)<<16,
                 o->seen_version,o->seen_hash|o->channel[0]<<16|o->channel[1]<<24,o->back,
                 o->frames|toy_cdda_cap(o->places,255u)<<16|(TOY_CDDA_RING_ADPCM|(o->spare?2u:0u))<<24},5u);
+#endif
 #else
         toy_report_short(at,end,"CD O ST V ID RING N",
             (uint32_t[]){o->phase|o->why<<4|o->family<<8|toy_cdda_cap(o->rearms,15u)<<12|(o->why_detail&0xffffu)<<16,
@@ -329,6 +348,20 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
          * looks a second and more into their ring (LD's low half counts a
          * play's start too). Its high half: FB's count, the times MANATEE
          * 2's level bytes stood in for mixers that read nothing. */
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        /* Test 95 (LEND): MV in LD's place and WR in AT's, TM's gone, LOST's
+         * low byte the plays lent for a register moved. MV: rings begun
+         * again for a register of the ring the game moved a second and more
+         * into it, and <<16 the last pitch word the running look found the
+         * game had written (bit 31: the right plane's channel). WR: looks of
+         * a lent play with both ports' bytes 0, and <<16 those that found a
+         * pitch the game had written. */
+        toy_report_short(at,end,"CD O MX MV L2 WR LOST",
+            (uint32_t[]){o->mixer[0]|o->mixer[1]<<16,o->lend.word[0],
+                toy_cdda_cap(o->lead_run,0xffffu)|toy_cdda_cap(o->fallbacks,0xffffu)<<16,o->lend.word[1],
+                toy_cdda_cap(o->lends,255u)|toy_cdda_cap(o->refusals,255u)<<8|
+                    toy_cdda_cap(o->lost_guard,255u)<<16|toy_cdda_cap(o->skipped_stack,255u)<<24},5u);
+#else
         toy_report_short(at,end,"CD O MX LD L2 AT TM LOST",
             (uint32_t[]){o->mixer[0]|o->mixer[1]<<16,
                 toy_cdda_cap(o->lead_least,0xffffu)|toy_cdda_cap(o->gap_longest>>6,0xffffu)<<16,
@@ -336,6 +369,7 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
                 o->chip_ticks,o->tmu_ticks,
                 toy_cdda_cap(o->lost_table,255u)|toy_cdda_cap(o->refusals,255u)<<8|
                     toy_cdda_cap(o->lost_guard,255u)<<16|toy_cdda_cap(o->skipped_stack,255u)<<24},6u);
+#endif
     }
 #endif
 #if KUI_TOY_CDDA_CARD
@@ -860,9 +894,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * reader; Test 92: Test 91's with the standing-stream rule (STAND);
      * Test 93: Test 92's with AUDIO64's standalone builds (AUDIO64); Test
      * 94: Test 93's with the music's return to the channels AUDIO64's game
-     * took (RETURN). */
+     * took (RETURN); Test 95: Test 94's with a register the game moves
+     * spending no start over (LEND). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=94u;
+    test=95u;
 #else
     test=85u;
 #endif

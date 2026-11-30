@@ -58,6 +58,14 @@
  * behind a strobe, the byte cleared later by the poll. While the game's
  * one-shot holds one channel of the pair alone, the pair is not played.
  *
+ * LEND (Test 95): AUDIO64's pitch commands for an idle port (0x98, 0xAC) as
+ * the images run them (tests/test_toy_cdda_output_audio64_pitch.py holds
+ * every standalone image to it): a word in the channel's pitch register
+ * (+0x18), nothing else of the channel, the port's playing byte left 0. The
+ * model's chip applies no pitch: what is held is the output's handling of
+ * the register (put back, the ring begun again or the play lent, the
+ * return held), not the sound a pitch makes.
+ *
  * The drivers' headers and records are authored from the static readings
  * (docs/cd-audio-corpus.md): the version bytes and the date's hash are those
  * the original images and the console gave (docs/evidence/
@@ -108,6 +116,9 @@ static unsigned long checks;
 #endif
 #ifndef KUI_TOY_CDDA_RETURN
 #define KUI_TOY_CDDA_RETURN 0
+#endif
+#ifndef KUI_TOY_CDDA_LEND
+#define KUI_TOY_CDDA_LEND 0
 #endif
 #define AUDIO64 KUI_TOY_CDDA_FAMILY_AUDIO64
 #if KUI_TOY_CDDA_AUDIO64
@@ -799,6 +810,15 @@ static void bank(unsigned index, uint32_t address, uint32_t size) {
     put32(0x14000u + 8u * index, address);
     put32(0x14000u + 8u * index + 4u, size);
 }
+#if KUI_TOY_CDDA_LEND
+/* Test 95 (LEND): the least lead of every look, LD's, is not kept. The test
+ * keeps its own account where a scenario holds the run's least (L2) against
+ * it: the least the ring stood ahead of the chip after a look of a ring that
+ * ran on, from the play's first key-on. A look fills behind its own account,
+ * so this is no less than the output's would be, and the same where the look
+ * filled nothing (a card that gave nothing). */
+static uint32_t lead_seen;
+#endif
 static unsigned long starts;
 static void fresh(void) {
     starts = 0u;
@@ -855,6 +875,9 @@ static void fresh(void) {
     stuck_at_register = 0u;
     behind_look = behind_count = 0;
 #endif
+#if KUI_TOY_CDDA_LEND
+    lead_seen = UINT32_MAX;
+#endif
 }
 /* One heartbeat of the worker, `ticks` after the last ended. */
 static uint64_t beat_began;
@@ -870,10 +893,19 @@ static void beat(uint32_t ticks) {
     count_was_read = false;
     uint32_t sector = 0u, passes = 0u;
     const bool live = D.state == KUI_TOY_CDDA_PLAYING && oracle(tcnt(), &sector, &passes);
+#if KUI_TOY_CDDA_LEND
+    const uint32_t looks = O.heartbeats;
+#endif
     /* As the worker's heartbeat calls it. */
     kui_toy_cdda_consumer_heartbeat();
     stretch_live = false;
     CHECK(sr == rest);
+#if KUI_TOY_CDDA_LEND
+    if(O.heartbeats != looks && before == KUI_TOY_CDDA_OUT_RUN && O.phase == KUI_TOY_CDDA_OUT_RUN && !O.finished) {
+        const uint32_t ahead = O.written > O.played ? O.written - O.played : 0u;
+        if(ahead < lead_seen)lead_seen = ahead;
+    }
+#endif
     if(count_was_read && before == KUI_TOY_CDDA_OUT_RUN && O.phase == KUI_TOY_CDDA_OUT_RUN)CHECK(O.played_tick == count_read_at);
 #if KUI_TOY_CDDA_ADPCM
     /* What the output holds of its writing is what it stored: both planes
@@ -1022,7 +1054,12 @@ static void plays_through(unsigned build, bool full) {
     run(2000u);
     CHECK(O.phase == KUI_TOY_CDDA_OUT_RUN && sounding() && O.keys == 1u && key_ons == 2u && starts == 1u);
     CHECK(O.family == family && O.channel[0] == pair[0] && O.channel[1] == pair[1]);
+#if KUI_TOY_CDDA_LEND
+    /* (Test 95, LEND: the least lead of every look not kept.) */
+    CHECK(O.lead_run != UINT32_MAX && O.lead_run > 3000u);
+#else
     CHECK(O.lead_run != UINT32_MAX && O.lead_run >= O.lead_least && O.lead_run > 3000u);
+#endif
     /* The largest ring below CRI's slots, clear of the banks; or, with
      * SPARE, the driver's spare memory whatever the banks leave. */
     if(KUI_TOY_CDDA_SPARE)CHECK(O.spare && O.frames == SPARE_FRAMES && O.ring == SPARE_AT);
@@ -1108,17 +1145,22 @@ static void drifting(int parts) {
     run(300000u);
     /* The two clocks as the output read them, for the report: the driver's
      * count of 4 ms of the chip's time, and TMU0's ticks beside it, each
-     * true to one of the driver's ticks at either end. */
+     * true to one of the driver's ticks at either end. (Test 95, LEND: not
+     * kept.) */
+#if !KUI_TOY_CDDA_LEND
     CHECK(O.chip_ticks > 70000u && llabs((long long)O.tmu_ticks -
         (long long)O.chip_ticks * 3125 * 1000000 / (1000000 + parts)) < 2 * 3125 + 200);
+#endif
     /* Five minutes, and the ring never begun again. */
     CHECK(sounding() && !wrong_frames && !O.underruns && !O.clock_faults && !O.restarts && starts == 1u);
     /* For the report: the least a look found the ring ahead of the chip
      * (never less than the margin: it did not run dry; and well below the
      * full ring it ends with: the least, not the last), and the longest
      * wait between two looks, which is how far the game's calls came
-     * apart. */
+     * apart. (Test 95, LEND: neither kept.) */
+#if !KUI_TOY_CDDA_LEND
     CHECK(O.lead_least >= 241u && O.lead_least < O.frames * 2u / 3u && O.gap_longest >= 9000u && O.gap_longest < 20000u);
+#endif
 #if KUI_TOY_CDDA_ADPCM
 #if KUI_TOY_CDDA_SPARE
     /* The same in MANATEE 2's spare memory, the smallest ring there is. */
@@ -1251,7 +1293,11 @@ static void framed(void) {
         play(1000u, 9000u, 0u, 0);
         frames_of_video(KUI_TOY_CDDA_ADPCM ? 3600u : 2000u);
         CHECK(sounding() && !wrong_frames && !O.underruns && !O.restarts && starts == 1u);
+#if KUI_TOY_CDDA_LEND
+        CHECK(O.heartbeats >= (KUI_TOY_CDDA_ADPCM ? 3590u : 1990u));
+#else
         CHECK(O.heartbeats >= (KUI_TOY_CDDA_ADPCM ? 3590u : 1990u) && O.lead_least >= 241u && O.gap_longest < 13100u);
+#endif
     }
     /* Two kilobytes a heartbeat, which was all KOF Dream Match 1999's
      * window let through under Test 86: the ring runs dry twice a second,
@@ -1263,7 +1309,11 @@ static void framed(void) {
     strict = false;
     play(1000u, 9000u, 0u, 0);
     frames_of_video(3600u);
+#if KUI_TOY_CDDA_LEND
+    CHECK(O.underruns >= 100u && O.underruns <= 140u && O.restarts == O.underruns);
+#else
     CHECK(O.underruns >= 100u && O.underruns <= 140u && O.restarts == O.underruns && O.lead_least < 241u);
+#endif
     printf("PASS a game that calls once a frame: three kilobytes a heartbeat hold the ring for a minute, two run it dry %u times\n",
         (unsigned)O.underruns);
 }
@@ -1483,10 +1533,15 @@ static void placing(void) {
         strict = true;
         const unsigned long wrong_spare = wrong_frames;
         run(1000u);
+#if KUI_TOY_CDDA_LEND
+        /* (Test 95, LEND: the places and the two clocks not kept.) */
+        CHECK(sounding() && O.spare && O.ring == SPARE_AT && starts == 2u && wrong_frames == wrong_spare);
+#else
         CHECK(sounding() && O.spare && O.ring == SPARE_AT && O.places == 2u && starts == 2u && wrong_frames == wrong_spare);
         /* (The driver's count began again with it, and the output's look
          * at the two clocks with the count.) */
         CHECK(O.chip_ticks > 200u && O.chip_ticks < 400u && llabs((long long)O.tmu_ticks - (long long)O.chip_ticks * 3125) < 2 * 3125 + 200);
+#endif
         for(unsigned times = 2; times <= 9u; ++times) {
             CHECK(sounding());
             put32(O.ring + (times & 1u ? 0u : RING(O.frames) - 4u), 0u);
@@ -1504,7 +1559,11 @@ static void placing(void) {
         run(100u);
         play(1000u, 4000u, 1u, 0);
         run(1000u);
+#if KUI_TOY_CDDA_LEND
+        CHECK(sounding() && O.spare && O.ring == SPARE_AT);
+#else
         CHECK(sounding() && O.spare && O.ring == SPARE_AT && O.places == 10u);
+#endif
     }
     printf("PASS the ring's place: the driver's spare memory; given up when a guard says so and taken again in the same play, eight times\n");
 #else
@@ -1887,7 +1946,10 @@ static void volume(void) {
     beat(14000u);
     CHECK(!reg[62][9] && !reg[63][9]);
     run(300u);
-#if KUI_TOY_CDDA_RETURN
+#if KUI_TOY_CDDA_LEND
+    /* (Test 95, LEND: MANATEE 2's own level bytes not kept at all.) */
+    CHECK(reg[62][9] == 0x0f1fu && reg[63][9] == 0x0f0fu && O.fallbacks);
+#elif KUI_TOY_CDDA_RETURN
     CHECK(reg[62][9] == 0x0f1fu && reg[63][9] == 0x0f0fu && O.fallbacks && !O.shadow);
 #else
     CHECK(reg[62][9] == 0x0f1fu && reg[63][9] == 0x0f0fu && O.fallbacks && O.shadow == UINT32_C(0x00400040));
@@ -1931,7 +1993,10 @@ static void endings(void) {
     kui_toy_cdda_output_terminal();
     CHECK(silent() && !O.keyed && sr == REST && card_calls == calls && !reg[62][9] && !reg[63][9]);
     /* (The levels the planes played at are kept for the report.) */
-#if KUI_TOY_CDDA_RETURN
+#if KUI_TOY_CDDA_LEND
+    /* (Test 95, LEND: no place for them.) */
+    CHECK(!O.level_set[0] && !O.level_set[1]);
+#elif KUI_TOY_CDDA_RETURN
     CHECK(!O.level_last[0] && !O.level_last[1] && !O.level_set[0] && !O.level_set[1]);
 #else
     CHECK(O.level_last[0] == 0x0f1fu && O.level_last[1] == 0x0f0fu && !O.level_set[0] && !O.level_set[1]);
@@ -2107,7 +2172,11 @@ static void aligned(void) {
 #endif
         /* (The least lead: of the whole play, and of the looks a second
          * and more into the ring, which a play's start does not reach.) */
+#if KUI_TOY_CDDA_LEND
+        CHECK(O.lead_run > 2000u && O.lead_run < O.frames);
+#else
         CHECK(O.lead_least < 6000u && O.lead_run > O.lead_least + 2000u && O.lead_run < O.frames);
+#endif
         run(60000u);
         const int64_t late = drive_ahead();
         CHECK(O.keys == 1u && !O.restarts && !wrong_frames);
@@ -2295,14 +2364,24 @@ static void leads(void) {
     run(150u);
     card_idle = false;
     run(1500u);
+#if KUI_TOY_CDDA_LEND
+    /* (Test 95, LEND: LD's least of every look is not kept: the test's own
+     * account of it stands in, which is no less than the output's.) */
+    const uint32_t early = lead_seen;
+#else
     const uint32_t early = O.lead_least;
+#endif
     CHECK(early < 7000u && O.lead_run > early + 2000u && !O.underruns);
     card_idle = true;
     run(200u);
     card_idle = false;
     run(300u);
     const uint32_t dip = O.lead_run;
+#if KUI_TOY_CDDA_LEND
+    CHECK(dip < early && dip > 400u && !O.underruns);
+#else
     CHECK(dip < early && dip > 400u && O.lead_least == dip && !O.underruns);
+#endif
     run(2000u);
     CHECK(O.lead_run == dip && O.keys == 1u);
     /* The driver keys a channel off: the ring begins again, L2 does not. */
@@ -2367,10 +2446,12 @@ static void audio64_builds(void) {
         /* (For the report: 0x18C, read only, beside TMU0. Where the driver
          * asks for timer A's interrupt, one for 44 frames: 779.5 ticks of
          * TMU0's a count, less the chip's lead on TMU0; where it asks for
-         * none, it stands.) */
+         * none, it stands. Test 95, LEND: not kept.) */
+#if !KUI_TOY_CDDA_LEND
         if(a->counts)CHECK(O.chip_ticks > 19000u && O.chip_ticks < 21000u &&
             llabs((long long)O.tmu_ticks - (long long)O.chip_ticks * 779483 / 1000 * 1000000 / (1000000 + ppm)) < 2000);
         else CHECK(!O.chip_ticks && O.tmu_ticks > 15000000u);
+#endif
     }
     /* Version bytes of no build the corpus holds: AUDIO64 1.80h and 1.90a,
      * and ARMCOM's 1.69, whose layout is the hybrids'. */
@@ -2545,7 +2626,11 @@ static void audio64_guards(void) {
         audio64_run(40u);
         strict = true;
         audio64_run(1000u);
+#if KUI_TOY_CDDA_LEND
+        CHECK(O.lost_guard == times);
+#else
         CHECK(O.lost_guard == times && O.places == (times < 9u ? times + 1u : 9u));
+#endif
     }
     CHECK(silent() && O.why == KUI_TOY_CDDA_OUT_WHY_RING && O.why_detail == KUI_TOY_CDDA_OUT_RING_GUARD && !O.placed);
     printf("PASS AUDIO64's ring: a guard line overwritten gives the place up and takes it again, cleared; the ninth time the play's output ends\n");
@@ -2565,7 +2650,11 @@ static void audio64_clock(void) {
         play(1000u, 9000u, 0u, 0);
         audio64_run(i ? 600000u : 300000u);
         CHECK(sounding() && !wrong_frames && !O.underruns && !O.restarts && !O.clock_faults && starts == 1u);
+#if KUI_TOY_CDDA_LEND
+        CHECK(O.lead_run <= RUN_ROOM + 8u);
+#else
         CHECK(O.lead_least >= 241u && O.lead_run <= RUN_ROOM + 8u);
+#endif
     }
     /* What TMU0 says the chip played, within a frame or two of what it did
      * where the chip is on the ratio. */
@@ -2826,7 +2915,11 @@ static void audio64_return_prime(void) {
     strict = true;
     const unsigned long wrong = wrong_frames;
     audio64_run(3000u);
+#if KUI_TOY_CDDA_LEND
+    CHECK(sounding() && (O.back & 0xffffu) == 1u && O.lost_guard == 1u && O.keys == 1u && wrong_frames == wrong);
+#else
     CHECK(sounding() && (O.back & 0xffffu) == 1u && O.lost_guard == 1u && O.places == 2u && O.keys == 1u && wrong_frames == wrong);
+#endif
     printf("PASS AUDIO64's return: taken while priming, its guard lost while lent: back, the place taken again\n");
 }
 
@@ -3370,6 +3463,354 @@ static void audio64_strobe_at_key_on(void) {
 }
 #endif
 
+#if KUI_TOY_CDDA_LEND
+/* ---- Test 95 (LEND): a register of the ring the game moves under AUDIO64 ---- */
+/* The game's pitch command for its idle port 62 + side (0x98 or 0xAC, as
+ * tests/test_toy_cdda_output_audio64_pitch.py holds every standalone image
+ * to them): a word in the channel's pitch register, +0x18, and nothing else
+ * of the channel. (The model's chip applies no pitch.) */
+static void game_pitch(unsigned side, uint32_t word) {
+    reg[62u + side][6] = word;
+}
+/* Heartbeats until a look of a ring that runs has counted the chip that
+ * many frames into it. */
+static void until_played(uint32_t frames) {
+    for(unsigned beats = 0; O.phase != KUI_TOY_CDDA_OUT_RUN || O.played < frames; ++beats) {
+        CHECK(beats < 4000u);
+        beat(4000u);
+    }
+}
+/* Heartbeats until the next look. */
+static void next_look(void) {
+    const uint32_t looks = O.heartbeats;
+    for(unsigned beats = 0; O.heartbeats == looks; ++beats) {
+        CHECK(beats < 10u);
+        beat(4000u);
+    }
+}
+/* Twelve pitch writes 1.5 s apart, more than a play's eight starts over,
+ * each a second and more into its ring: each put back and the ring begun
+ * again, none spending a start over; MV's low half counts them, its high
+ * half the last pitch word with its side. A level the game writes is put
+ * back with no restart, and is no pitch word. */
+static void audio64_lend_old(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 1u && !O.lend.word[0] && !O.lend.word[1] && !O.lends);
+    for(unsigned times = 1; times <= 12u; ++times) {
+        const unsigned side = times & 1u;
+        game_pitch(side, 0x7800u | times);
+        strict = false;
+        audio64_run(100u);
+        strict = true;
+        CHECK(!reg[62][6] && !reg[63][6] && O.lend.half[0] == times && O.lend.half[1] == ((0x7800u | times) | side << 10) &&
+            !O.rearms && !O.lends && O.restarts == times);
+        const unsigned long wrong = wrong_frames;
+        audio64_run(1400u);
+        CHECK(sounding() && O.keys == times + 1u && O.phase == KUI_TOY_CDDA_OUT_RUN && wrong_frames == wrong);
+    }
+    CHECK(!O.takes && !O.back && O.fixes == 12u && !late_reads && O.lend.word[0] == ((0x7800u | 12u) << 16 | 12u));
+    /* (A level the game wrote: put back, no restart.) */
+    reg[63][9] = 0x0500u;
+    audio64_run(100u);
+    CHECK(sounding() && O.restarts == 12u && reg[63][9] == O.level[1] && O.fixes == 13u && !O.lends &&
+        O.lend.half[1] == (0x7800u | 12u));
+    printf("PASS LEND: twelve pitch words written a second and more into their rings: each put back, the ring begun again, "
+        "no start over spent, MV %08X; a level put back with no restart\n", O.lend.word[0]);
+}
+/* A pitch word written within a second of the ring's key-on lends the play
+ * (TAKE, detail 0x10), no start over spent. The game goes on writing both
+ * channels' pitch, one a frame of video, for five seconds: lent all the
+ * while, no ring store, the only stores of the lent looks the pitch words
+ * put back; then back a second after the last, the hold in RT's high half. */
+static void audio64_lend_young(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    /* (An old ring's write begins it again; the next, within a second of
+     * the new ring's key-on, lends the play.) */
+    game_pitch(0u, 0x7800u);
+    strict = false;
+    audio64_run(100u);
+    CHECK(O.lend.half[0] == 1u && O.restarts == 1u && !O.lends);
+    audio64_run(200u);
+    CHECK(sounding() && O.keys == 2u && O.played < 44100u);
+    game_pitch(0u, 0x7801u);
+    audio64_run(60u);
+    CHECK(silent() && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.why_detail == 0x10u &&
+        O.lends == 1u && O.restarts == 1u && O.lend.half[0] == 1u && !O.rearms && !O.takes && !reg[62][6] &&
+        O.lend.half[1] == 0x7801u);
+    const unsigned long ring_lent = ring_stores, registers_lent = register_stores;
+    unsigned long writes = 0u;
+    for(uint64_t until = now + 5u * SECOND, next = now; now < until;) {
+        if(now >= next) {
+            game_pitch(writes & 1u, 0x7000u + (uint32_t)writes);
+            ++writes;
+            next += SECOND / 60u;
+        }
+        beat(4000u + (uint32_t)(writes * 37u % 1000u));
+        CHECK(silent() && O.phase == KUI_TOY_CDDA_OUT_SILENT);
+    }
+    CHECK(ring_stores == ring_lent && register_stores - registers_lent == O.lend.half[3] && O.lend.half[3] >= 150u &&
+        O.lend.half[2] >= O.lend.half[3] && !O.back);
+    /* Quiet: back a second (and a look or two) after the last write. */
+    audio64_run(900u);
+    CHECK(silent() && !O.back);
+    const uint32_t found = O.lend.half[3];
+    audio64_run(300u);
+    CHECK((O.back & 0xffffu) == 1u && !O.why && O.phase != KUI_TOY_CDDA_OUT_SILENT);
+    /* (The hold: from the lend's look to the last look that found a word,
+     * about 5 s, 60 steps of 2^16 ticks.) */
+    CHECK((O.back >> 16) >= 58u && (O.back >> 16) <= 62u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && O.keys == 3u && !O.rearms && O.lend.half[3] == found && !late_reads && !O.takes &&
+        wrong_frames == wrong);
+    printf("PASS LEND: a pitch word within a second of the key-on lends the play (detail 0x10); five seconds of the game's "
+        "words keep it lent, %u of %u looks finding one, put back; back a second after the last, RT %08X\n",
+        O.lend.half[3], O.lend.half[2], O.back);
+}
+/* The second: a word written 0.85 s into a ring (the chip's frames as the
+ * look before counted them) lends it; one 1.15 s into a ring begins it
+ * again. */
+static void audio64_lend_second(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    game_pitch(0u, 0x7800u);
+    strict = false;
+    audio64_run(40u);
+    CHECK(O.lend.half[0] == 1u && !O.lends);
+    until_played(44100u * 85u / 100u);
+    CHECK(O.played < 44100u);
+    game_pitch(0u, 0x7800u);
+    next_look();
+    CHECK(O.lends == 1u && O.lend.half[0] == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why_detail == 0x10u);
+    audio64_run(1500u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_RUN && (O.back & 0xffffu) == 1u);
+    until_played(44100u * 115u / 100u);
+    game_pitch(0u, 0x7800u);
+    next_look();
+    CHECK(O.lends == 1u && O.lend.half[0] == 2u && O.phase == KUI_TOY_CDDA_OUT_OFF && O.restarts == 2u);
+    audio64_run(1000u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(1000u);
+    CHECK(sounding() && !O.rearms && wrong_frames == wrong);
+    printf("PASS LEND: a pitch word 0.85 s into a ring lends it, one 1.15 s into a ring begins it again\n");
+}
+/* A look whose read of the pitch the bus does not finish (a word that reads
+ * otherwise each time, for longer than the heartbeat's 3 ms) holds the
+ * return back, as a port played does. */
+static void audio64_lend_torn(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    game_pitch(0u, 0x7800u);
+    strict = false;
+    audio64_run(40u);
+    until_played(4410u);
+    game_pitch(0u, 0x7800u);
+    next_look();
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && O.lends == 1u);
+    audio64_run(950u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);
+    const uint32_t timeouts = O.timeouts;
+    torn_address = CHANNELS + 0x80u * 62u + 0x18u;
+    torn_left = 100000000u;
+    for(unsigned n = 0; n < 30u; ++n)beat(13021u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back && O.timeouts >= timeouts + 15u);
+    torn_left = 0u;
+    torn_address = 0u;
+    audio64_run(1200u);
+    CHECK((O.back & 0xffffu) == 1u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(1000u);
+    CHECK(sounding() && wrong_frames == wrong);
+    printf("PASS LEND: a look whose read of the pitch the bus did not finish holds the return back\n");
+}
+/* A take whose sound leaves its own pitch on 62: nothing of the channel is
+ * read or stored while its byte is the game's; at the first look of 62
+ * once both bytes are 0 the word is put back, once, and the play is back a
+ * second after that look. */
+static void audio64_lend_take(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    game_sound(0u);
+    reg[62][6] = 0x7800u;
+    strict = false;
+    audio64_run(2000u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && reg[62][6] == 0x7800u && !O.lend.word[1]);
+    const unsigned long quieted = register_stores;
+    game_sound_ends(0u);
+    audio64_run(100u);
+    CHECK(!reg[62][6] && register_stores == quieted + 1u && O.lend.half[3] == 1u);
+    audio64_run(900u);
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);
+    audio64_run(200u);
+    CHECK((O.back & 0xffffu) == 1u && !O.lends && !O.lend.half[0]);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(2000u);
+    CHECK(sounding() && O.keys == 2u && !late_reads && wrong_frames == wrong);
+    printf("PASS LEND: a take's port, ended with its pitch on the channel: put back at a look once both bytes are 0, back "
+        "a second later\n");
+}
+/* The right channel's pitch alone: each word found and put back within two
+ * looks (one channel a look, the two in turn). */
+static void audio64_lend_right(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    game_pitch(1u, 0x7800u);
+    strict = false;
+    audio64_run(60u);
+    until_played(4410u);
+    game_pitch(1u, 0x7800u);       /* (the new ring, young) */
+    next_look();
+    CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && O.lends == 1u && O.lend.half[1] == (0x7800u | 1u << 10));
+    for(unsigned n = 0; n < 50u; ++n) {
+        const uint32_t found = O.lend.half[3];
+        game_pitch(1u, 0x7800u + n);
+        beat(13021u);
+        if(O.lend.half[3] == found)beat(13021u);
+        CHECK(O.lend.half[3] == found + 1u && !reg[63][6] && !reg[62][6] && O.phase == KUI_TOY_CDDA_OUT_SILENT);
+    }
+    CHECK(!O.back);
+    audio64_run(1300u);
+    CHECK((O.back & 0xffffu) == 1u);
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(1000u);
+    CHECK(sounding() && wrong_frames == wrong);
+    printf("PASS LEND: the right channel's pitch alone, each word found within two looks; WR %08X\n", O.lend.word[1]);
+}
+/* A ring begun again for a moved register is marked until the next start
+ * over: one begun again when the card handed nothing on for longer than the
+ * ring holds, then written 0.5 s into its run, is begun again, not lent;
+ * the ring that write begins is marked, and a write 0.1 s into it lends. */
+static void audio64_lend_mark(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    game_pitch(0u, 0x7800u);
+    strict = false;
+    audio64_run(100u);
+    CHECK(O.lend.half[0] == 1u && O.restarts == 1u && !O.lends && O.why_detail);
+    audio64_run(10000u);
+    const uint32_t restarts = O.restarts;
+    card_idle = true;
+    audio64_run(2500u);
+    card_idle = false;
+    CHECK(O.underruns >= 1u && O.restarts > restarts && !O.why_detail);
+    until_played(22050u);
+    CHECK(O.played < 44100u);
+    game_pitch(0u, 0x7801u);
+    next_look();
+    CHECK(!O.lends && O.lend.half[0] == 2u && O.phase == KUI_TOY_CDDA_OUT_OFF && O.why_detail);
+    until_played(4410u);
+    game_pitch(0u, 0x7802u);
+    next_look();
+    CHECK(O.lends == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why_detail == 0x10u && !O.rearms);
+    printf("PASS LEND: a ring begun again for the card's silence, written 0.5 s into, begun again, not lent; a write "
+        "0.1 s into the ring that began lends it\n");
+}
+/* Test 95's review: a game that writes its idle port's pitch every 1.2, 1.5
+ * or 1.8 s. A take's return keys a ring on at a phase of its own against
+ * the writes; the next write, within a second of that key-on, begins the
+ * ring again (it was not begun for a moved register), and each write after
+ * finds a ring a second and more into its run. At either phase of the take:
+ * no play lent, RT the take's return alone, the music on for 95% and more of
+ * the 30 s after the return. */
+static void lend_writes(uint32_t ms, uint64_t period, uint64_t *next, unsigned long *count, uint64_t *heard) {
+    for(const uint64_t until = now + (uint64_t)ms * SECOND / 1000u; now < until;) {
+        if(now >= *next) {
+            if(!ram[ports_at + 62u])game_pitch(0u, 0x7800u);
+            ++*count;
+            *next += period;
+        }
+        const uint64_t before = now;
+        const bool on = sounding();
+        beat(4000u + (uint32_t)(*count * 37u % 1000u));
+        if(on)*heard += now - before;
+    }
+}
+static void audio64_lend_writer(void) {
+    static const uint32_t periods[] = {1200u, 1500u, 1800u};
+    uint64_t least = 100u;
+    for(unsigned p = 0; p < sizeof(periods) / sizeof(periods[0]); ++p) {
+        for(unsigned phase = 0; phase < 2u; ++phase) {
+            const uint64_t period = (uint64_t)periods[p] * SECOND / 1000u;
+            fresh();
+            toy_audio64();
+            ppm = 2489;
+            play(1000u, 900000u, 0u, 0);
+            strict = false;
+            audio64_run(3000u);
+            uint64_t next = now, heard = 0u;
+            unsigned long count = 0u;
+            lend_writes(5000u + phase * periods[p] / 2u, period, &next, &count, &heard);
+            CHECK(!O.lends && !O.back && O.lend.half[0] >= 3u);
+            game_sound(0u);
+            lend_writes(500u, period, &next, &count, &heard);
+            game_sound_ends(0u);
+            for(unsigned n = 0; !O.back; ++n) {
+                CHECK(n < 300u);
+                lend_writes(10u, period, &next, &count, &heard);
+            }
+            const uint32_t moved = O.lend.half[0];
+            heard = 0u;
+            lend_writes(30000u, period, &next, &count, &heard);
+            const uint64_t music = heard * 100u / (30u * SECOND);
+            if(music < least)least = music;
+            CHECK(!O.lends && (O.back & 0xffffu) == 1u && O.takes == 1u && !O.rearms &&
+                O.lend.half[0] + 1u >= moved + 30000u / periods[p] && music >= 95u);
+        }
+    }
+    printf("PASS LEND: a pitch written every 1.2, 1.5 or 1.8 s, a take's return at two phases of it: no play lent, RT "
+        "the take's alone, the music on for %u%% and more of the 30 s after\n", (unsigned)least);
+}
+/* MANATEE 2 keeps its rule: the ninth moved register gives the play up, and
+ * nothing of LEND's is counted but the pitch word, which every family keeps
+ * for the report. */
+static void lend_manatee(void) {
+    fresh();
+    manatee2();
+    play(1000u, 9000u, 0u, 0);
+    run(1000u);
+    for(unsigned times = 1; times <= 9u; ++times) {
+        reg[62][6] = 0x0800u;
+        strict = false;
+        run(40u);
+        strict = true;
+        run(1000u);
+    }
+    CHECK(silent() && O.why == KUI_TOY_CDDA_OUT_WHY_FLAP && O.restarts == 8u && !O.lends && !O.lend.half[0] &&
+        O.lend.half[1] == 0x0800u && !O.lend.word[1]);
+    run(3000u);
+    CHECK(silent() && !O.back && !O.lend.word[1]);
+    printf("PASS LEND: MANATEE 2's ninth moved register gives the play up, as before; nothing of LEND's counted\n");
+}
+#endif
+
 int main(void) {
     (void)sizes;
     for(unsigned build = 0; build < 3u; ++build)plays_through(build, false);
@@ -3421,8 +3862,22 @@ int main(void) {
     audio64_group_play_held();
     audio64_return_wrap();
 #endif
+#if KUI_TOY_CDDA_LEND
+    audio64_lend_old();
+    audio64_lend_young();
+    audio64_lend_second();
+    audio64_lend_torn();
+    audio64_lend_take();
+    audio64_lend_right();
+    audio64_lend_mark();
+    audio64_lend_writer();
+    lend_manatee();
+    printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN %d, LEND 1); host model "
+        "only\n", checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE, KUI_TOY_CDDA_RETURN);
+#else
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN %d); host model only\n",
         checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE, KUI_TOY_CDDA_RETURN);
+#endif
 #else
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d); host model only\n", checks, KUI_TOY_CDDA_VOLUME,
         KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);

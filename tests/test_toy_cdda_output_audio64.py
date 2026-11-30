@@ -33,7 +33,9 @@ frames a plane on channels 62 and 63, keyed on, keyed off by the stop and on
 again, the output's reckoning within a few frames of the chip's (the chip at
 the console's ratio to TMU0), and no read of the chip behind a card visit; a
 hybrid is refused (PROOF, detail 2) with nothing written. One line an image
-with its full SHA-256: the input inventory.
+with its full SHA-256: the input inventory. (Built with LEND, Test 95, the
+output keeps no account of 0x18C beside TMU0, the report's AT and TM: the
+line says it is not kept.)
 
 What rests on what: everything in sound memory is the image's own, written by
 its start-up as run on the model. The model is not a console, and no host
@@ -208,15 +210,18 @@ def main():
             if int(r["looks"]) < 6000 or int(r["worst"]) > 8:
                 why.append("%s looks, the frames played reckoned %s out" % (r["looks"], r["worst"]))
             # (The report's AT: 0x18C beside TMU0, one for 44 frames where the
-            # start-up asks for timer A's interrupt, none where it does not.)
-            expected = int(r["ticks"]) * 44100 * 1.002489 / 781250 / 44
-            if counts and abs(int(r["count"]) - expected) > 3:
+            # start-up asks for timer A's interrupt, none where it does not.
+            # Test 95, LEND: not kept, the harness says "-".)
+            kept = r["count"] != "-"
+            expected = int(r["ticks"]) * 44100 * 1.002489 / 781250 / 44 if kept else 0
+            if kept and counts and abs(int(r["count"]) - expected) > 3:
                 why.append("0x18C moved %s against TMU0's %s ticks (%.0f expected)" % (r["count"], r["ticks"], expected))
-            if not counts and r["count"] != "0":
+            if kept and not counts and r["count"] != "0":
                 why.append("0x18C moved %s with no interrupt asked for" % r["count"])
             text = ("ring %s of %s frames on channels %s; 2 minutes: key-on, the image's group stop (63=%04x 62=%04x) and "
                     "key-on again, %s looks, reckoning within %s frames; 0x18C %s [the image's own start-up and stop]" % (
                         r["ring"], r["frames"], r["channels"], stop.get(63, 0), stop.get(62, 0), r["looks"], r["worst"],
+                        "not kept (SCIEB %02x)" % facts["scieb"][0] if not kept else
                         "+%s, one a 44 frames (SCIEB %02x)" % (r["count"], facts["scieb"][0]) if counts else
                         "still (SCIEB %02x)" % facts["scieb"][0]))
             admitted += 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 94), each
+"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 95), each
 with its CD rows spelled out.
 
 usage: python3 -I tools/toy_cdda_report.py STREAM.TXT
@@ -31,6 +31,13 @@ KIND = {0: '16-bit samples in a place of the table\'s', 1: 'ADPCM in a place of 
 # again, after the ring was placed) does not hold it.
 SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000, 5: 0xd000}
 STEP = 65536.0                  # (RT's high half: the holds in whole 2^16 ticks of TMU0)
+LEND_ROW = 'CD O MX MV L2 WR LOST'   # (Test 95, LEND)
+
+
+def pitch(word):
+    """A channel's pitch register: OCT (bits 14-11, signed) and FNS (9-0), as Hz."""
+    octave = (word >> 11 & 15) - (16 if word & 0x4000 else 0)
+    return octave, word & 0x3ff, 44100.0 * 2.0 ** octave * (1.0 + (word & 0x3ff) / 1024.0)
 
 
 def ms(ticks):
@@ -47,6 +54,7 @@ def read(rows, v):
               'play, %d read steps kept at 3; %d plays refused, %d lost; %d positions from the play' %
               (STATE.get(s[0] & 255, '?'), s[0] >> 24, s[0] >> 16 & 255, s[0] >> 8 & 255, s[1], s[2], s[3], s[4], s[5]))
     returned = 'CD O ST V ID RT N' in v
+    lend = LEND_ROW in v
     if 'CD O ST V ID RING N' in v or returned:
         o = v.get('CD O ST V ID RING N') or v['CD O ST V ID RT N']
         why, detail, family = o[0] >> 4 & 15, o[0] >> 16, o[0] >> 8 & 15
@@ -55,7 +63,10 @@ def read(rows, v):
         print('   the output: %s; reason%s: %s%s; family %s; keys dropped in the play %d' %
               (PHASE.get(o[0] & 15, '?'), ' (the present silence\'s)' if returned else '', WHY.get(why, '?'),
                (' (%s)' % RING.get(detail, 'detail 0x%X' % detail)) if why == 5 else
-               (' (%s)' % PROOF[detail]) if why == 4 and detail in PROOF else (' (detail 0x%X)' % detail if detail else ''),
+               (' (%s)' % PROOF[detail]) if why == 4 and detail in PROOF else
+               ' (detail 0x10: lent for a register the game moved within a second of the key-on of a ring begun again for '
+               'a moved register)'
+               if lend and why == 6 and detail == 0x10 else (' (detail 0x%X)' % detail if detail else ''),
                FAMILY.get(family, '?'), o[0] >> 12 & 15))
         # (AUDIO64's version bytes, 01 50 or 01 5A and a letter: 1.80 or 1.90 and the build's letter.)
         minor, build = o[1] >> 8 & 255, o[1] >> 16 & 255
@@ -65,14 +76,16 @@ def read(rows, v):
               (o[1], named, o[2] & 0xffff, o[2] >> 16 & 255, o[2] >> 24))
         frames = o[4] & 0xffff
         if frames:
-            print('   the ring: at %s, %d frames a plane (%.0f ms); places taken %d; %s' %
+            print('   the ring: at %s, %d frames a plane (%.0f ms); %s; %s' %
                   ('0x%06X' % o[3] if not returned else
                    '0x%06X (the family\'s spare memory: RT has RING\'s place)' % SPARE[family] if family in SPARE else
                    'a place not in the report (RT has RING\'s place, and with no family the driver was lost or started '
                    'again after the ring was placed)', frames, frames / 44.1,
-                   o[4] >> 16 & 255, KIND.get(o[4] >> 24, 'kind %d' % (o[4] >> 24))))
+                   'places not counted (Test 95)' if lend else 'places taken %d' % (o[4] >> 16 & 255),
+                   KIND.get(o[4] >> 24, 'kind %d' % (o[4] >> 24))))
         else:
-            print('   the ring: none placed; places taken %d' % (o[4] >> 16 & 255))
+            print('   the ring: none placed; %s' % ('places not counted (Test 95)' if lend else
+                                                   'places taken %d' % (o[4] >> 16 & 255)))
         if returned:
             # (Test 94: RT's low half counts the returns: each a second of
             # both ports' playing bytes 0 passed in a play lent to AUDIO64's
@@ -88,12 +101,24 @@ def read(rows, v):
             rest = ''
             for row in ('CD O KEY RST UND CLK DRP TK', 'CD O KEY RST UND ANC DRP TK'):
                 if row in v:
-                    takes = v[row][5] & 0xffff
-                    rest = '; %d of %d take%s not followed by a return (%s)' % (
-                        max(takes - back, 0), takes, '' if takes == 1 else 's',
-                        'a pause, a new play or the save came first, or the play was still lent' if family == 5 else
-                        'the driver was lost or started again, which ends a lent play; the takes\' family is not in the '
-                        'report' if not family else 'under this family a take is the play\'s end')
+                    # (Test 95: a play lent for a register the game moved
+                    # returns as a take's does; RT counts both. MANATEE and
+                    # NAMIHEI lend nothing.)
+                    lends = v[LEND_ROW][4] & 255 if lend else 0
+                    takes = (v[row][5] & 0xffff) + lends
+                    lent = lend and family in (0, 5)
+                    # (LOST's lends byte stops at 255: no count of the plays
+                    # not followed by a return is made from it.)
+                    if lends == 255:
+                        rest = '; of %d takes and 255 or more lent plays, how many were not followed by a return is not ' \
+                               'known' % (takes - lends)
+                    else:
+                        rest = '; %d of %d %s not followed by a return (%s)' % (
+                            max(takes - back, 0), takes, ('lent play' if takes == 1 else 'lent plays') if lent else
+                            ('take' if takes == 1 else 'takes'),
+                            'a pause, a new play or the save came first, or the play was still lent' if family == 5 else
+                            'the driver was lost or started again, which ends a lent play; the takes\' family is not in '
+                            'the report' if not family else 'under this family a take is the play\'s end')
             print('   %d return%s (RT: each a second of both ports\' playing bytes 0 passed in a lent play, the ring begun '
                   'again; not that the music was heard again); the game held the channels %.1f s in all before them%s, in '
                   'whole steps of 83.9 ms%s' %
@@ -105,6 +130,17 @@ def read(rows, v):
             print('   %d key-ons; %d rings begun again (%d for a ring run dry, %d %s); %d keys dropped by the '
                   'driver, %d channels found keyed on; %d channels taken, %d registers put back' %
                   (k[0], k[1], k[2], k[3], fourth, k[4] & 0xffff, k[4] >> 16, k[5] & 0xffff, k[5] >> 16))
+            if lend:
+                # (Test 95: MV's low half is the rings begun again under
+                # AUDIO64 for a register moved; what is left of RST is the
+                # drops', the lost guards' and the lost bytes', and under
+                # MANATEE and NAMIHEI a register moved, which no count splits.)
+                moved = v[LEND_ROW][1] & 0xffff
+                family = v['CD O ST V ID RT N'][0] >> 8 & 15 if 'CD O ST V ID RT N' in v else 0
+                print('   of the %d rings begun again: %d run dry, %d for the clock, %d for a register the game moved a '
+                      'second and more into the ring (no start over spent); the other %d for a key dropped, a guard lost '
+                      'or bytes lost in a fill%s' % (k[1], k[2], k[3], moved, max(k[1] - k[2] - k[3] - moved, 0),
+                                                     '' if family == 5 else ', or a register moved (a start over spent)'))
     if 'CD O HB LONG TICK KB SKIP LV' in v or 'CD O HB LONG TICK KB SKIP' in v:
         h = v.get('CD O HB LONG TICK KB SKIP LV') or v['CD O HB LONG TICK KB SKIP']
         music = h[3] * 1024 / 176400.0
@@ -146,6 +182,39 @@ def read(rows, v):
     for row in ('CD O KEY RST UND CLK DRP TK', 'CD O KEY RST UND ANC DRP TK'):
         if row in v:
             keys = v[row][0]
+    if lend:                                  # Test 95
+        m5 = v[LEND_ROW]
+        run, fb = m5[2] & 0xffff, m5[2] >> 16
+        print('   the CD mixers as last read: %04X and %04X; MANATEE 2\'s level bytes stood in %d times' %
+              (m5[0] & 0xffff, m5[0] >> 16, fb))
+        print('   the least a look a second and more into its ring found the ring ahead of the chip: %s (the least of '
+              'every look, and the longest wait between two looks, not kept)' %
+              ('no such look' if run == 0xffff or not keys else '%d frames (%.0f ms)' % (run, run / 44.1)))
+        word = m5[1] >> 16
+        if word:
+            # (Bit 10, which the chip does not use: the right plane's channel.)
+            octave, fns, hz = pitch(word & 0xfbff)
+            last = 'the last pitch word the running look found the game had written: %04X on channel %d (OCT %+d, FNS %d: ' \
+                   '%.0f Hz)' % (word & 0xfbff, 63 if word & 0x400 else 62, octave, fns, hz)
+        else:
+            last = 'no pitch the game wrote found by a running look'
+        print('   rings begun again for a register the game moved a second and more into the ring: %d; %s' %
+              (m5[1] & 0xffff, last))
+        idle, found = m5[3] & 0xffff, m5[3] >> 16
+        print('   looks of a lent play with both ports idle: %d (about %.1f s at 60 a second); %d of them found a pitch '
+              'the game had written, put back (each look reads one of the two channels, in turn)' %
+              (idle, idle / 60.0, found))
+        lends = m5[4] & 255
+        print('   plays lent for a register the game moved within a second of the key-on of a ring begun again for a '
+              'moved register: %s; AT and TM (the driver\'s count beside TMU0) not kept (Test 95)' %
+              ('255 or more' if lends == 255 else lends))
+        print('   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over '
+              'and over: a game writing a pitch every second or two)')
+        if 'CD C VIS TICK HB LONG RND SEEK' in v and ('CD O HB LONG TICK KB SKIP' in v):
+            hb, visiting = v['CD O HB LONG TICK KB SKIP'][0], v['CD C VIS TICK HB LONG RND SEEK'][2]
+            print('   heartbeats without a visit of the card\'s: %d of %d (mostly looks of a silent play while the drive '
+                  'played: about %.0f s at 60 a second)' % (hb - visiting, hb, (hb - visiting) / 60.0))
+        lost = m5[4] & ~255
     if 'CD O MX LD L2 AT TM LOST' in v and not keys:
         print('   the CD mixers as last read: %04X and %04X; no ring was keyed on: no lead to give' % (m[0] & 0xffff, m[0] >> 16))
     elif 'CD O MX LD L2 AT TM LOST' in v:     # Test 89
@@ -229,7 +298,10 @@ def read(rows, v):
         else:
             print('   the two clocks: no count of the driver\'s seen (AT 0, TM %d)' % m[4])
         lost = m[5]
-    if lost is not None:
+    if lost is not None and lend:
+        print('   rings lost to a guard %d; segments the card refused %d; heartbeats without the stack %d' %
+              (lost >> 16 & 255, lost >> 8 & 255, lost >> 24))
+    elif lost is not None:
         print('   rings lost to a pair of the table %d, to a guard %d; segments the card refused %d; heartbeats without the '
               'stack %d' % (lost & 255, lost >> 16 & 255, lost >> 8 & 255, lost >> 24))
     if 'CD C BLK RB RR PIO WAIT YLD' in v:

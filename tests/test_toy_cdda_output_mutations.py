@@ -4,20 +4,23 @@
 each of a list, in a copy of src/loader/toy_cdda_output.c, built and run on
 its own with tests/test_toy_cdda_output.c.
 
-usage: test_toy_cdda_output_mutations.py [--jobs N] [--work DIR] [--only TEXT] [--needs SWITCH] [--way 100|110|111|1111|11111]
+usage: test_toy_cdda_output_mutations.py [--jobs N] [--work DIR] [--only TEXT] [--needs SWITCH]
+                                        [--way 100|110|111|1111|11111|111111]
 
 Every mutation must still compile and must make the test fail. The test is
-built with VOLUME and one of five ways: 16-bit samples in a place of the
+built with VOLUME and one of six ways: 16-bit samples in a place of the
 table's (the default), ADPCM in one (--way 110), ADPCM in the driver's
 spare memory (--way 111, Test 86's build), that with AUDIO64's builds
-given output too (--way 1111, Test 93's), and that with the music's return
-to the channels AUDIO64's game took (--way 11111, Test 94's). A mutation of
-code only some builds have names them ({"VOLUME": 0}, {"ADPCM": 1},
-{"SPARE": 0}, {"AUDIO64": 1}, {"RETURN": 0} ...) and is passed over where
-another is asked for. A mutation may change several places at once (its old
-and new texts tuples of one length, each old text found once, in turn), as
-one that moves a line does. Run from the repository root
-(Makefile.vmu-native-toy-suite, toy-cdda-output-mutation-check).
+given output too (--way 1111, Test 93's), that with the music's return
+to the channels AUDIO64's game took (--way 11111, Test 94's), and that with
+a register the game moves spending no start over (--way 111111, Test 95's).
+A mutation of code only some builds have names them ({"VOLUME": 0},
+{"ADPCM": 1}, {"SPARE": 0}, {"AUDIO64": 1}, {"RETURN": 0}, {"LEND": 0} ...)
+and is passed over where another is asked for. A mutation may change
+several places at once (its old and new texts tuples of one length, each
+old text found once, in turn), as one that moves a line does. Run from the
+repository root (Makefile.vmu-native-toy-suite,
+toy-cdda-output-mutation-check).
 
 Not in the list, as equivalent: the refusal of the key-on's strobe under
 RETURN not seen (its second store's answer ignored). The bus refuses every
@@ -40,6 +43,20 @@ FLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wpedantic", "
 # (name, old, new) or (name, old, new, the switches it needs)
 AUDIO64 = {"AUDIO64": 1, "ADPCM": 1, "SPARE": 1}
 RETURN = {"RETURN": 1, "AUDIO64": 1, "ADPCM": 1, "SPARE": 1}
+LEND = {"LEND": 1, "RETURN": 1, "AUDIO64": 1, "ADPCM": 1, "SPARE": 1}
+# (Code LEND leaves out, report only: the least lead of every look, the
+# longest wait, the two clocks; and the SILENT branch's call of back(), which
+# LEND makes with the bus.)
+NOT_LEND = {"LEND": 0}
+# (LEND's lines that several of its mutations change.)
+LENT = ("            stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 0x10u);\n"
+        "            O.key_tick = O.played_tick = O.last_tick;")
+YOUNG = "        if(O.played < RUN_FRAMES && O.why_detail) {\n            ++O.lends;"
+MARK = "            O.why_detail = UINT32_C(1) << 16;\n"
+CALL = "    else if(rewritten(b))O.played_tick = now;"
+SIDE = "    const unsigned side = ++O.lend.half[2] & 1u;"
+PV = "            if(i == 2u)O.lend.half[1] = (uint16_t)(value | side << 10);"
+SILENT_LINE = "if(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(b, busy);"
 KEY_ON_STROBE = ("    if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {\n        (void)put(b, CHANNELS + 0x80u * 62u, 0u);\n"
                  "        if(!put(b, CHANNELS + 0x80u * 63u, KEY_EXECUTE))return;\n    }\n")
 MUTATIONS = [
@@ -162,10 +179,10 @@ MUTATIONS = [
     ("the guards not looked at", "    if(clear != 1 || !guards(b, false)) {", "    if(clear != 1) {"),
     ("the table not read again before a store", "    const int clear = table(b, O.ring, ring_bytes(), &detail);",
      "    const int clear = 1;", {"SPARE": 0}),
-    ("a lost ring kept", "        O.placed = O.place_try = O.place_at = O.spare = 0u;\n        return;\n    }\n    if(O.phase",
-     "        return;\n    }\n    if(O.phase"),
-    ("a lost ring ends the play", "        else restart(b, busy);\n        O.placed = O.place_try",
-     "        else stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_RING, 0u);\n        O.placed = O.place_try"),
+    ("a lost ring kept", "        O.placed = O.spare = 0u;\n#else\n        O.placed = O.place_try = O.place_at = O.spare = 0u;\n#endif\n"
+     "        return;\n    }\n    if(O.phase", "#else\n#endif\n        return;\n    }\n    if(O.phase"),
+    ("a lost ring ends the play", "        else restart(b, busy);\n#if KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE\n",
+     "        else stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_RING, 0u);\n#if KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE\n"),
     ("a ring lost again and again never given up", "        if(++O.rearms > REARMS)\n            stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_RING,",
      "        if(0)\n            stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_RING,"),
     ("the ring not cleared", "        if(!wipe(b))return;\n", "        (void)wipe;\n"),
@@ -210,10 +227,10 @@ MUTATIONS = [
     ("the run's least lead not kept", "    if(!O.finished && O.played >= RUN_FRAMES && ahead < O.lead_run)O.lead_run = ahead;",
      "    if(!O.finished && O.played >= RUN_FRAMES)O.lead_run = ahead;", {"SPARE": 1}),
     ("the run's least lead not begun with the first key", "        if(!O.keys)O.lead_least = O.lead_run = UINT32_MAX;",
-     "        if(!O.keys)O.lead_least = UINT32_MAX;"),
+     "        if(!O.keys)O.lead_least = UINT32_MAX;", NOT_LEND),
     ("the run's greatest lead kept", "ahead < O.lead_run)O.lead_run = ahead;", "ahead > O.lead_run)O.lead_run = ahead;", {"SPARE": 1}),
     ("the run's least lead begun again at every key-on", "        if(!O.keys)O.lead_least = O.lead_run = UINT32_MAX;",
-     "        if(!O.keys)O.lead_least = UINT32_MAX;\n        O.lead_run = UINT32_MAX;", {"SPARE": 1}),
+     "        if(!O.keys)O.lead_least = UINT32_MAX;\n        O.lead_run = UINT32_MAX;", {"SPARE": 1, "LEND": 0}),
     ("half a second taken for a ring's run", "#define RUN_FRAMES 44100u", "#define RUN_FRAMES 22050u", {"SPARE": 1}),
     ("the play not held while its ring primes", "        kui_toy_cdda_player_hold(KUI_TOY_CDDA_HOLD);\n", ""),
     ("a held play not let go at the key-on",
@@ -248,11 +265,12 @@ MUTATIONS = [
     ("the game's pans never taken", "    if(((value[0] ^ value[1]) & 0x10u) && (value[0] & 0x0fu) && (value[1] & 0x0fu)) {",
      "    if(0) {", {"VOLUME": 1}),
     ("a pan's side bit dropped", "        pan[0] = value[1] & 0x1fu;", "        pan[0] = value[1] & 0x0fu;", {"VOLUME": 1}),
-    ("the least lead not kept", "    if(!O.finished && ahead < O.lead_least)O.lead_least = ahead;", "    O.lead_least = ahead;"),
+    ("the least lead not kept", "    if(!O.finished && ahead < O.lead_least)O.lead_least = ahead;", "    O.lead_least = ahead;",
+     NOT_LEND),
     ("the least lead counted from nothing", "        if(!O.keys)O.lead_least = O.lead_run = UINT32_MAX;",
-     "        if(!O.keys)O.lead_run = UINT32_MAX;"),
+     "        if(!O.keys)O.lead_run = UINT32_MAX;", NOT_LEND),
     ("the longest wait between looks not kept", "    if(O.played_tick - tmu > O.gap_longest)O.gap_longest = O.played_tick - tmu;",
-     "    O.gap_longest = O.played_tick - tmu;"),
+     "    O.gap_longest = O.played_tick - tmu;", NOT_LEND),
     ("the left mixer for both", "!stable(b, MIXER + 4u, &value[1]))return;", "!stable(b, MIXER, &value[1]))return;"),
     ("MANATEE 2's level bytes at once", "++O.mixer_zero < 8u)return;", "++O.mixer_zero < 1u)return;"),
     ("MANATEE 1 read for level bytes", "    if(O.family != KUI_TOY_CDDA_FAMILY_GEN2 || ++O.mixer_zero < 8u)return;",
@@ -358,7 +376,7 @@ MUTATIONS = [
     ("the witness too strict for the console's clocks", "timed / 64u + SLACK;", "timed / 1024u + SLACK;"),
     ("a dry ring not seen", "    } else if(ahead < margin) {", "    } else if(0) {"),
     ("the look that found the ring dry not in the least lead", "    if(!O.finished && ahead < O.lead_least)O.lead_least = ahead;",
-     "    if(!O.finished && ahead >= margin && ahead < O.lead_least)O.lead_least = ahead;"),
+     "    if(!O.finished && ahead >= margin && ahead < O.lead_least)O.lead_least = ahead;", NOT_LEND),
     ("written over what is not yet played", "most = RING_ROOM - margin - EDGE;", "most = RING_ROOM + margin + EDGE;"),
     ("silence over what is not yet played", "        const uint32_t quiet = room < QUIET_FRAMES ? room : QUIET_FRAMES;",
      "        const uint32_t quiet = QUIET_FRAMES;"),
@@ -370,10 +388,11 @@ MUTATIONS = [
     ("keyed on before the ring is primed", "        if(!b->ok || (O.written < prime && !O.finished))return;", "        if(!b->ok)return;"),
     # For the report
     ("the driver's clock not begun again when the driver is", "    if(!O.clocked || (int32_t)(chip - O.chip_first - O.chip_ticks) < 0) {",
-     "    if(!O.clocked) {", {"SPARE": 1}),
+     "    if(!O.clocked) {", {"SPARE": 1, "LEND": 0}),
     ("MANATEE 2's count read under MANATEE 1", "? COUNT_GEN2 : COUNT_GEN1;", "? COUNT_GEN2 : COUNT_GEN2;"),
-    ("TMU0's ticks counted the other way", "    O.tmu_ticks = O.tmu_first - tmu;", "    O.tmu_ticks = tmu - O.tmu_first;"),
-    ("the two clocks looked at once only", "    O.chip_ticks = chip - O.chip_first;", "    if(!O.chip_ticks)O.chip_ticks = chip - O.chip_first + 1u;"),
+    ("TMU0's ticks counted the other way", "    O.tmu_ticks = O.tmu_first - tmu;", "    O.tmu_ticks = tmu - O.tmu_first;", NOT_LEND),
+    ("the two clocks looked at once only", "    O.chip_ticks = chip - O.chip_first;", "    if(!O.chip_ticks)O.chip_ticks = chip - O.chip_first + 1u;",
+     NOT_LEND),
     ("no level kept behind the key-off", "    if(value)O.level_last[side] = value;", "    O.level_last[side] = value;", {"RETURN": 0}),
     ("the level at the key-on not kept", "        if(O.level[side])O.level_last[side] = O.level[side];\n", "", {"RETURN": 0}),
     # The play
@@ -392,7 +411,9 @@ MUTATIONS = [
      "    if(0 && O.family && owned(&b, busy, &why) == 1)quiet(&b, busy);"),
     ("the terminal with SR.BL set", "    if(!bus_begin(&b, read32(TCNT0), &sr))return;\n    if(O.family && owned",
      "    (void)bus_begin(&b, read32(TCNT0), &sr);\n    if(O.family && owned"),
-    ("another driver's channels keyed off", "            O.keyed = O.family = O.placed = O.place_try = O.place_at = O.spare = 0u;",
+    ("another driver's channels keyed off", "            O.keyed = O.family = O.placed = O.spare = 0u;\n#else\n"
+     "            O.keyed = O.family = O.placed = O.place_try = O.place_at = O.spare = 0u;",
+     "            O.family = O.placed = O.spare = 0u;busy[0] = busy[1] = false;\n#else\n"
      "            O.family = O.placed = O.place_try = O.place_at = O.spare = 0u;busy[0] = busy[1] = false;"),
     # Test 93 (AUDIO64): its builds, their records, the ring, the stops, the clock, Rule F1.
     ("AUDIO64 not admitted", "    if(major == 1u && ((minor == 0x50u", "    if(0 && major == 1u && ((minor == 0x50u", AUDIO64),
@@ -434,10 +455,12 @@ MUTATIONS = [
      "\n#endif\n        if(O.broken)restart(b, busy);", AUDIO64),
     ("a ring that lost bytes not begun again", "    if(O.broken && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {", "    if(0) {", AUDIO64),
     # Test 94 (RETURN): the music's return to the channels AUDIO64's game took
-    ("the music never returns", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", "TAKE && 0)back(busy);", RETURN),
-    ("a take returns under any family", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", "TAKE)back(busy);", RETURN),
+    ("the music never returns", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", "TAKE && 0)back(busy);",
+     dict(RETURN, LEND=0)),
+    ("a take returns under any family", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", "TAKE)back(busy);",
+     dict(RETURN, LEND=0)),
     ("a silence for any reason returns", "if(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);",
-     "if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", RETURN),
+     "if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);", dict(RETURN, LEND=0)),
     ("the music back at the first look with both bytes 0", "    else if(O.played_tick - now >= KUI_TOY_CDDA_RETURN_HOLD) {", "    else {", RETURN),
     ("the return's second half a second", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 390625u", RETURN),
     ("the return's second two seconds", "#define KUI_TOY_CDDA_RETURN_HOLD 781250u", "#define KUI_TOY_CDDA_RETURN_HOLD 1562500u", RETURN),
@@ -484,10 +507,58 @@ MUTATIONS = [
     # (A reason over the timer's.)
     ("a take behind a timer reason left in a play not a take", "    if(why && (!O.why || O.why == KUI_TOY_CDDA_OUT_WHY_CLOCK)) {",
      "    if(why && !O.why) {", RETURN),
+    # Test 95 (LEND): a register of the ring the game moves under AUDIO64
+    # spends no start over. (The second, by the look before.)
+    ("a moved register always lends the play", YOUNG, YOUNG.replace("O.played < RUN_FRAMES && O.why_detail", "1"), LEND),
+    ("a moved register never lends the play", YOUNG, YOUNG.replace("O.played < RUN_FRAMES && O.why_detail", "0"), LEND),
+    ("a play lent for a register moved within half a second only", YOUNG,
+     YOUNG.replace("O.played < RUN_FRAMES", "O.played < RUN_FRAMES / 2u"), LEND),
+    ("a play lent for a register moved within two seconds", YOUNG,
+     YOUNG.replace("O.played < RUN_FRAMES", "O.played < 2u * RUN_FRAMES"), LEND),
+    ("a ring begun again for a register moved spends a start over", "            ++O.lend.half[0];\n",
+     "            ++O.lend.half[0];\n            ++O.rearms;\n", LEND),
+    # (The mark of a ring begun again for a moved register: only such a ring
+    # is lent, and only until the next start over.)
+    ("a ring begun again for a moved register not marked", MARK, "", LEND),
+    ("a ring's mark never shifted out", "    O.why_detail <<= 8;\n", "", LEND),
+    ("a moved register spends no start over under any family", "    if(moved && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {",
+     "    if(moved) {", LEND),
+    ("a lent play's ticks not set at the lend", LENT, LENT.split("\n")[0], LEND),
+    ("a lent play's detail 1", "KUI_TOY_CDDA_OUT_WHY_TAKE, 0x10u);", "KUI_TOY_CDDA_OUT_WHY_TAKE, 1u);", LEND),
+    ("a lent play's reason FLAP", "KUI_TOY_CDDA_OUT_WHY_TAKE, 0x10u);", "KUI_TOY_CDDA_OUT_WHY_FLAP, 0x10u);", LEND),
+    ("the plays lent not counted", "            ++O.lends;\n", "", LEND),
+    ("the rings begun again for a register moved not counted", "            ++O.lend.half[0];\n", "", LEND),
+    # (The pitch while lent.)
+    ("a pitch found while lent not put back", "    (void)put(b, channel(side) + 0x18u, 0u);\n", "", LEND),
+    ("a pitch found while lent does not hold the return", CALL, CALL.replace("rewritten(b)", "rewritten(b) && 0"), LEND),
+    ("the pitch not read while lent", CALL, CALL.replace("rewritten(b)", "0 && rewritten(b)"), LEND),
+    ("only channel 62's pitch read while lent", SIDE, "    const unsigned side = (++O.lend.half[2], 0u);", LEND),
+    ("only channel 63's pitch read while lent", SIDE, "    const unsigned side = (++O.lend.half[2], 1u);", LEND),
+    ("the pitches found while lent not counted", "    ++O.lend.half[3];\n", "", LEND),
+    ("the lent looks not counted", SIDE, "    const unsigned side = (O.lend.half[2] ^= 1u) & 1u;", LEND),
+    ("a pitch's low byte alone read while lent", "    if(!(value & 0xffffu))return false;", "    if(!(value & 0xffu))return false;",
+     LEND),
+    ("a pitch found while lent put back as 1", "    (void)put(b, channel(side) + 0x18u, 0u);",
+     "    (void)put(b, channel(side) + 0x18u, 1u);", LEND),
+    ("a pitch read the bus refused lets the play return", "    if(!stable(b, channel(side) + 0x18u, &value))return true;",
+     "    if(!stable(b, channel(side) + 0x18u, &value))return false;", LEND),
+    # (PV, MV's high half.)
+    ("the pitch word's side not kept", PV, "            if(i == 2u)O.lend.half[1] = (uint16_t)value;", LEND),
+    ("any register's word kept as the pitch's", PV, "            O.lend.half[1] = (uint16_t)(value | side << 10);", LEND),
+    ("the pitch word not kept", PV + "\n", "", LEND),
+    # (The SILENT branch: LEND's twins of RETURN's three, and of a lead.)
+    ("a play lent for a register moved never returns", SILENT_LINE,
+     SILENT_LINE.replace("AUDIO64)back", "AUDIO64 && O.why_detail != 0x10u)back"), LEND),
+    ("the music never returns (LEND)", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(b, busy);", "TAKE && 0)back(b, busy);",
+     LEND),
+    ("a take returns under any family (LEND)", "TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(b, busy);",
+     "TAKE)back(b, busy);", LEND),
+    ("a silence for any reason returns (LEND)", SILENT_LINE, "if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(b, busy);", LEND),
+    ("the run's least lead not begun (LEND)", "        if(!O.keys)O.lead_run = UINT32_MAX;\n", "", LEND),
 ]
 
 
-WAY = {"VOLUME": 1, "ADPCM": 0, "SPARE": 0, "AUDIO64": 0, "RETURN": 0}
+WAY = {"VOLUME": 1, "ADPCM": 0, "SPARE": 0, "AUDIO64": 0, "RETURN": 0, "LEND": 0}
 
 
 def run(index, work):
@@ -529,10 +600,11 @@ def main():
     parser.add_argument("--work")
     parser.add_argument("--only", help="run the mutations whose name holds this text")
     parser.add_argument("--needs", help="run the mutations of code only builds with this switch have (AUDIO64 ...)")
-    parser.add_argument("--way", default="100", choices=("100", "110", "111", "1111", "11111"), help="VOLUME, ADPCM, SPARE, AUDIO64, RETURN")
+    parser.add_argument("--way", default="100", choices=("100", "110", "111", "1111", "11111", "111111"),
+                        help="VOLUME, ADPCM, SPARE, AUDIO64, RETURN, LEND")
     args = parser.parse_args()
     WAY.update(VOLUME=int(args.way[0]), ADPCM=int(args.way[1]), SPARE=int(args.way[2]), AUDIO64=int((args.way + "0")[3]),
-               RETURN=int((args.way + "00")[4]))
+               RETURN=int((args.way + "00")[4]), LEND=int((args.way + "000")[5]))
     work = args.work or tempfile.mkdtemp(prefix="toy-cdda-output-mutations-")
     print("mutations in", work)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:

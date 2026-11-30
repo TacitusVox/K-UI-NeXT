@@ -129,6 +129,21 @@
  * keyed off. MANATEE and NAMIHEI keep a take as the play's end, and their
  * key-ons are as before.
  *
+ * LEND (Test 95), under RETURN: AUDIO64's pitch commands for an idle port
+ * (0x98, 0xAC) write its channel's pitch too, the only register of the
+ * ring's they write (each standalone build's own commands, run on the
+ * model), and the running look put it back and began the ring again,
+ * spending one of the play's starts over: the ninth such restart in one
+ * play gave its music up (FLAP) until the play changed. Under AUDIO64 a
+ * moved register (the plane's address, the loop's end or the pitch) spends
+ * none: the ring begins again, except that one begun again for a moved
+ * register, which the game moves again within a second of its key-on, is
+ * lent as a take is (detail 0x10). A lent play's return waits for the
+ * game's pitch as well as its plays: while both bytes read 0, each look
+ * reads one of the two channels' pitch, in turn, and one the game wrote
+ * since is put back and counts as a port played. MANATEE and NAMIHEI keep
+ * their rule.
+ *
  * The driver facts are readings of the drivers (docs/cd-audio-corpus.md;
  * tools/manatee_read.py runs each build's start-up and timer interrupt);
  * that a build leaves these two channels alone in play is Test 84's console
@@ -167,6 +182,12 @@
 #endif
 #if KUI_TOY_CDDA_RETURN && !KUI_TOY_CDDA_AUDIO64
 #error "The music's return is AUDIO64's (KUI_TOY_CDDA_AUDIO64)"
+#endif
+#ifndef KUI_TOY_CDDA_LEND
+#define KUI_TOY_CDDA_LEND 0
+#endif
+#if KUI_TOY_CDDA_LEND && !KUI_TOY_CDDA_RETURN
+#error "Test 95's lend for a moved register is RETURN's (KUI_TOY_CDDA_RETURN)"
 #endif
 #if KUI_TOY_CDDA_RETURN
 /* Test 94 (RETURN): how long both channels' playing bytes stay 0 before
@@ -604,7 +625,10 @@ static int settle(struct bus *b, uint32_t at, uint32_t frames) {
     O.frames = frames;
     O.placed = 1u;
     O.wiped = 0u;
+#if !KUI_TOY_CDDA_LEND
+    /* (Test 95, LEND: not counted; the spare ring has one place.) */
     ++O.places;
+#endif
     if(guards(b, true))return 1;
     O.placed = 0u;
     return 0;
@@ -1158,6 +1182,13 @@ static void stop(struct bus *b, const bool busy[2], uint32_t phase, uint32_t why
 static void restart(struct bus *b, const bool busy[2]) {
     ++O.restarts;
     stop(b, busy, KUI_TOY_CDDA_OUT_OFF, 0u, 0u);
+#if KUI_TOY_CDDA_LEND
+    /* (Test 95: the ring begun here carries the mark work() sets, 1 << 16,
+     * for a register the game moved as 1 << 24; any other start over shifts
+     * a ring's mark out. Out of SILENT, where no start over comes from, the
+     * reason's detail is 0: the mark is all there is.) */
+    O.why_detail <<= 8;
+#endif
 }
 /* The card's and the gaps' audio into the ring, as far as there is room;
  * after the play's last frame, silence for as long as the ring still runs. */
@@ -1235,9 +1266,30 @@ static int owned(struct bus *b, bool busy[2], uint32_t *why) {
  * drop. While the play is lent, key_tick holds TMU0 at the take and
  * played_tick at the last look that found a port the game's (neither is
  * read until the next key-on writes both). */
+#if KUI_TOY_CDDA_LEND
+/* (Test 95, LEND: and the game's pitch is its use of a port too. While both
+ * bytes read 0, each look reads one channel's pitch, the two in turn, which
+ * the output left at 0: one the game wrote since (its 0x98 or 0xAC for an
+ * idle port) is put back and holds the return back as a port played does;
+ * so does a read the bus refused.) */
+static bool rewritten(struct bus *b) {
+    const unsigned side = ++O.lend.half[2] & 1u;
+    uint32_t value;
+    if(!stable(b, channel(side) + 0x18u, &value))return true;
+    if(!(value & 0xffffu))return false;
+    ++O.lend.half[3];
+    (void)put(b, channel(side) + 0x18u, 0u);
+    return true;
+}
+static void back(struct bus *b, const bool busy[2]) {
+#else
 static void back(const bool busy[2]) {
+#endif
     const uint32_t now = O.last_tick;   /* (the heartbeat's own count) */
     if(busy[0] || busy[1])O.played_tick = now;
+#if KUI_TOY_CDDA_LEND
+    else if(rewritten(b))O.played_tick = now;
+#endif
     else if(O.played_tick - now >= KUI_TOY_CDDA_RETURN_HOLD) {
         /* (For the report: one more return, and the game's hold in whole
          * 2^16 ticks above it.) */
@@ -1260,7 +1312,12 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
         if(!state) {
             /* Another driver, or this one being started again: the channels
              * and the memory are its own, and nothing more is written. */
+#if KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE
+            /* (Test 95: the spare ring's place() reads no try, for room.) */
+            O.keyed = O.family = O.placed = O.spare = 0u;
+#else
             O.keyed = O.family = O.placed = O.place_try = O.place_at = O.spare = 0u;
+#endif
         }
     }
     if((!wanted && !tail) || O.phase == KUI_TOY_CDDA_OUT_SILENT || (O.started && !state)) {
@@ -1271,7 +1328,11 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
 #if KUI_TOY_CDDA_RETURN
         else {
             quiet(b, busy);
+#if KUI_TOY_CDDA_LEND
+            if(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(b, busy);
+#else
             if(O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64)back(busy);
+#endif
         }
 #else
         else quiet(b, busy);
@@ -1332,8 +1393,13 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
 #endif
     if(clear != 1 || !guards(b, false)) {
         if(!b->ok)return;
+#if KUI_TOY_CDDA_LEND
+        /* (The spare ring is no place of the table's.) */
+        ++O.lost_guard;
+#else
         if(clear != 1)++O.lost_table;
         else ++O.lost_guard;
+#endif
         /* What lies there is no longer the ring. The play takes a place
          * again and begins there; one that loses its ring again and again
          * is given up, as with a key dropped. */
@@ -1341,7 +1407,11 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_RING,
                 clear != 1 ? KUI_TOY_CDDA_OUT_RING_TABLE : KUI_TOY_CDDA_OUT_RING_GUARD);
         else restart(b, busy);
+#if KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE
+        O.placed = O.spare = 0u;
+#else
         O.placed = O.place_try = O.place_at = O.spare = 0u;
+#endif
         return;
     }
     if(O.phase == KUI_TOY_CDDA_OUT_OFF) {
@@ -1409,7 +1479,11 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
          * from here on. */
         uint32_t count;
         if(!sound(b, count_at(), &count))return;
+#if KUI_TOY_CDDA_LEND
+        if(!O.keys)O.lead_run = UINT32_MAX;
+#else
         if(!O.keys)O.lead_least = O.lead_run = UINT32_MAX;
+#endif
         key_on(b);
         if(!b->ok)return;
         /* The music has begun: the play goes on with it. */
@@ -1485,6 +1559,11 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             if(!stable(b, channel(side) + at[i], &value))return;
             if((value & 0xffffu) == want[i])continue;
             if(i < 4u || (value & 0xffffu) != O.level_set[side])++O.fixes;
+#if KUI_TOY_CDDA_LEND
+            /* (Test 95, for the report: the game's pitch, with its side in
+             * bit 10, which the chip does not use, as bit 15 is not.) */
+            if(i == 2u)O.lend.half[1] = (uint16_t)(value | side << 10);
+#endif
             if(!put(b, channel(side) + at[i], want[i]))return;
             if(i == 4u) {
                 O.level_set[side] = want[i];
@@ -1495,6 +1574,29 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             if(i < 3u)moved = true;
         }
     }
+#if KUI_TOY_CDDA_LEND
+    /* Test 95: under AUDIO64 the game's own command moved the ring (0x98 or
+     * 0xAC for an idle port, or a play behind the look's read of the
+     * bytes). None of the play's starts over is spent. The ring begins
+     * again, marked (see restart()); a ring that was itself begun again for
+     * a moved register, and is still under a second into its run (as the
+     * last look counted it), is instead lent as a take is (detail 0x10),
+     * until the game has neither played the two ports nor written their
+     * pitch for a second. (A game that writes a pitch every second or two
+     * would otherwise lend each ring that a return keys on.) */
+    if(moved && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
+        if(O.played < RUN_FRAMES && O.why_detail) {
+            ++O.lends;
+            stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 0x10u);
+            O.key_tick = O.played_tick = O.last_tick;
+        } else {
+            ++O.lend.half[0];
+            O.why_detail = UINT32_C(1) << 16;
+            restart(b, busy);
+        }
+        return;
+    }
+#endif
     if(moved) {
         if(++O.rearms > REARMS)stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_FLAP, O.rearms);
         else restart(b, busy);
@@ -1506,6 +1608,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
     uint32_t chip;
     if(!sound(b, count_at(), &chip))return;
     const uint32_t tmu = read32(TCNT0);
+#if !KUI_TOY_CDDA_LEND
     if(!O.clocked || (int32_t)(chip - O.chip_first - O.chip_ticks) < 0) {
         O.clocked = 1u;
         O.chip_first = chip;
@@ -1513,6 +1616,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
     }
     O.chip_ticks = chip - O.chip_first;
     O.tmu_ticks = O.tmu_first - tmu;
+#endif
     /* What the chip has played since key-on, by the driver's count: a
      * count more or less. TMU0's account of the same time is the witness,
      * since key-on and since the count was last seen to move: a
@@ -1538,7 +1642,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
     }
     /* (For the report: the longest wait between two looks at a ring that
      * runs.) */
+#if !KUI_TOY_CDDA_LEND
     if(O.played_tick - tmu > O.gap_longest)O.gap_longest = O.played_tick - tmu;
+#endif
     O.played = counted;
     O.played_tick = tmu;
     if(!borne) {
@@ -1552,7 +1658,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
     /* (For the report: the least a look found the ring ahead of the chip,
      * the look that found it dry among them.) */
     const uint32_t ahead = O.written > O.played ? O.written - O.played : 0u;
+#if !KUI_TOY_CDDA_LEND
     if(!O.finished && ahead < O.lead_least)O.lead_least = ahead;
+#endif
     if(!O.finished && O.played >= RUN_FRAMES && ahead < O.lead_run)O.lead_run = ahead;
     if(O.finished) {
         if(O.played >= O.audio_end + margin) {

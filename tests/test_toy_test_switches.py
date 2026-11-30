@@ -61,6 +61,12 @@ def resolver_cases():
         ('#if defined(KUI_TOY_CDDA_RETURN) && KUI_TOY_CDDA_RETURN\n#define KUI_TOY_CDDA_OUTPUT_RETURN 1\n#else\n'
          '#define KUI_TOY_CDDA_OUTPUT_RETURN 0\n#endif\n#if KUI_TOY_CDDA_OUTPUT_RETURN\nR\n#else\nP\n#endif\n'
          '#if !KUI_TOY_CDDA_RETURN\nQ\n#endif\n', 'P\nQ\n'),
+        # Test 95's, as the header derives it and the report tests it, and as
+        # the output defaults it, holds it to RETURN's and tests it negated.
+        ('#if defined(KUI_TOY_CDDA_LEND) && KUI_TOY_CDDA_LEND\n#define KUI_TOY_CDDA_OUTPUT_LEND 1\n#else\n'
+         '#define KUI_TOY_CDDA_OUTPUT_LEND 0\n#endif\n#if KUI_TOY_CDDA_OUTPUT_LEND\nL\n#else\nP\n#endif\n'
+         '#ifndef KUI_TOY_CDDA_LEND\n#define KUI_TOY_CDDA_LEND 0\n#endif\n#if KUI_TOY_CDDA_LEND && !KUI_TOY_CDDA_RETURN\nE\n'
+         '#endif\n#if !KUI_TOY_CDDA_LEND\nQ\n#endif\n', 'P\nQ\n'),
     ]
     for source, expected in cases:
         got = resolve_toy_switches(source)

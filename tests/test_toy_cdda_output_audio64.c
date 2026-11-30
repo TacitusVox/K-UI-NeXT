@@ -5,7 +5,7 @@
  * (tests/test_toy_cdda_output_audio64.py, tools/manatee_read.py). Nothing of
  * the driver's state is authored here.
  *
- * usage: test-toy-cdda-output-audio64 COUNTS STOP63 STOP62 [TAKE_OFF TAKE_ON END] < MEMORY
+ * usage: test-toy-cdda-output-audio64 COUNTS STOP63 STOP62 [TAKE_OFF TAKE_ON END | SET BENT] < MEMORY
  *
  * MEMORY: the first 0x10000 bytes of sound memory after the start-up, on
  * stdin; they are never written anywhere. The other arguments are what the
@@ -20,7 +20,16 @@
  * then the two values it writes to channel 62's first register) at 30 s,
  * and the value its poll writes there at the one-shot's end at 32 s, before
  * it sets the byte 0 again; with the heartbeats from that end (its own the
- * first) to the play's return.
+ * first) to the play's return. Test 95 (LEND,
+ * tests/test_toy_cdda_output_audio64_pitch.py): or the image's own pitch
+ * words for its idle port 62, the one its 0xAC (the pitch set) and the one
+ * its 0x98 (the pitch bent) write to channel 62's pitch register, nothing
+ * else of the channel and the playing byte left 0: the 0xAC's at 30 s, into
+ * a ring a second and more into its run; the 0x98's half a second after the
+ * next key-on; and the 0xAC's again before each of the 300 heartbeats behind
+ * the look that lent the play (five seconds); with the account of the lent
+ * looks, their stores and the return. Built without LEND, the account's AT
+ * and TM (count, ticks) are the report's; with it they are not kept (-).
  *
  * The model: the sound chip runs 2,489 parts in a million fast of TMU0's
  * nominal rate (the console's measured 2,483 slow of TMU0 against the chip,
@@ -64,6 +73,14 @@ static bool counts;
 static uint64_t now, keyed_at, side_at[2];
 static bool keyed[2];
 static unsigned long ring_stores, register_stores, key_ons, card_calls_now, late_reads, mixed;
+/* Test 95 (LEND): the image's pitch words (its 0xAC's, its 0x98's); whether
+ * the heartbeat being made began with the play lent; and that heartbeat's
+ * stores: a pitch put back (0 to +0x18 of 62 or 63), any other. */
+#if KUI_TOY_CDDA_OUTPUT_LEND
+static uint32_t pitch_word[2];
+#endif
+static bool lent_look;
+static unsigned long pitch_puts, lent_stores;
 
 static void fail(const char *why) {
     fprintf(stderr, "test_toy_cdda_output_audio64: %s\n", why);
@@ -129,11 +146,16 @@ void kui_toy_cdda_output_test_write(uint32_t address, uint32_t value) {
         if(at < RING_FIRST || at >= RING_END)fail("a store outside 0xD000..0xFFFF");
         memcpy(ram + at, &value, 4u);
         ++ring_stores;
+        lent_stores += lent_look;
         return;
     }
     const uint32_t c = (address - CHANNELS) / 0x80u, at = (address - CHANNELS) % 0x80u;
     if(address - CHANNELS >= 64u * 0x80u || at > 0x44u || (c != 62u && c != 63u))fail("a store to another channel's registers");
     if(ports && ram[ports + c])fail("a store to the channel of a port the driver plays");
+    if(lent_look) {
+        if(at == 0x18u && !value)++pitch_puts;
+        else ++lent_stores;
+    }
     reg[c][at / 4u] = value & (at ? 0xffffu : 0x7fffu);
     ++register_stores;
     if(!at && (value & 0x8000u))strobe();
@@ -183,7 +205,7 @@ uint32_t kui_toy_cdda_card_heartbeat(const struct kui_toy_cdda_want *want, uint3
 }
 
 int main(int argc, char **argv) {
-    if(argc != 4 && argc != 7)fail("usage: COUNTS STOP63 STOP62 [TAKE_OFF TAKE_ON END] < MEMORY");
+    if(argc != 4 && argc != 6 && argc != 7)fail("usage: COUNTS STOP63 STOP62 [TAKE_OFF TAKE_ON END | SET BENT] < MEMORY");
     counts = strtoul(argv[1], 0, 0) != 0u;
     stop_value[1] = (uint32_t)strtoul(argv[2], 0, 0);
     stop_value[0] = (uint32_t)strtoul(argv[3], 0, 0);
@@ -192,6 +214,16 @@ int main(int argc, char **argv) {
         take_value[1] = (uint32_t)strtoul(argv[5], 0, 0);
         end_value = (uint32_t)strtoul(argv[6], 0, 0);
         if(!(take_value[0] | take_value[1]))fail("a take with no store to channel 62's first register");
+    }
+    const bool pitching = argc == 6;
+    if(pitching) {
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        pitch_word[0] = (uint32_t)strtoul(argv[4], 0, 0) & 0xffffu;
+        pitch_word[1] = (uint32_t)strtoul(argv[5], 0, 0) & 0xffffu;
+        if(!pitch_word[0] || !pitch_word[1])fail("a pitch word of 0, which is the output's own");
+#else
+        fail("the game's pitch words are Test 95's: build the output with KUI_TOY_CDDA_LEND");
+#endif
     }
     memset(ram, 0x5a, sizeof(ram));
     if(fread(ram, 1, KEPT, stdin) != KEPT)fail("sound memory after the start-up: 0x10000 bytes on stdin");
@@ -204,6 +236,14 @@ int main(int argc, char **argv) {
     uint32_t worst = 0u, keys_seen = 0u;
     unsigned long looks = 0u, gap = 0u;
     bool stopped = false, taken = false, ended = false, returned = false;
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* Test 95: the pitch words' course, by heartbeat: the play lent (its
+     * reason and detail then), the last word written, the last look that
+     * found one, the return; the most starts over spent at once. */
+    unsigned long beats = 0u, writes = 0u, last_write = 0u, last_found = 0u, back_at = 0u;
+    uint32_t lent_why = 0u, lent_detail = 0u, rearms = 0u, found = 0u;
+    bool written_old = false, written_young = false, lent = false, back = false;
+#endif
     /* The playing bytes (header word 0xE0), where the start-up's records
      * place them. */
     memcpy(&ports, ram + 0xe0u, 4u);
@@ -242,10 +282,54 @@ int main(int argc, char **argv) {
             if(stop_value[0] & 0x8000u)strobe();
             if(keyed[0] || keyed[1])fail("the image's group stop left a channel keyed on");
         }
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        /* Test 95: the image's 0xAC word at 30 s, the ring a second and
+         * more into its run; its 0x98 word half a second after the next
+         * key-on; its 0xAC word before each of the 300 heartbeats behind the
+         * look that lent the play. */
+        if(pitching && !written_old && now >= 30u * UINT64_C(781250)) {
+            written_old = true;
+            if(O.phase != KUI_TOY_CDDA_OUT_RUN || O.keys != 1u || !keyed[0] || !keyed[1])
+                fail("the ring was not sounding at 30 s");
+            reg[62][6] = pitch_word[0];
+        }
+        if(pitching && written_old && !written_young && O.keys == 2u && O.phase == KUI_TOY_CDDA_OUT_RUN &&
+           now - keyed_at >= UINT64_C(781250) / 2u) {
+            written_young = true;
+            reg[62][6] = pitch_word[1];
+        }
+        if(lent && writes < 300u) {
+            reg[62][6] = pitch_word[0];
+            ++writes;
+            last_write = beats + 1u;
+        }
+        lent_look = pitching && O.phase == KUI_TOY_CDDA_OUT_SILENT;
+#endif
         const uint32_t was = O.phase;
         card_calls_now = 0u;
         kui_toy_cdda_consumer_heartbeat();
         if(sr != REST)fail("SR not given back");
+#if KUI_TOY_CDDA_OUTPUT_LEND
+        lent_look = false;
+        if(pitching) {
+            ++beats;
+            if(O.rearms > rearms)rearms = O.rearms;
+            if(!lent && O.lends) {
+                lent = true;
+                lent_why = O.why;
+                lent_detail = O.why_detail;
+                if(was != KUI_TOY_CDDA_OUT_RUN || !written_young)fail("lent but not at a look of a ring that ran");
+            }
+            if(O.lend.half[3] != found) {
+                found = O.lend.half[3];
+                last_found = beats;
+            }
+            if(lent && !back && was == KUI_TOY_CDDA_OUT_SILENT && O.phase != KUI_TOY_CDDA_OUT_SILENT) {
+                back = true;
+                back_at = beats;
+            }
+        }
+#endif
         /* Test 94: the heartbeats of the lent play from the poll's end on,
          * up to the one that gives the play back. */
         if(ended && !returned && was == KUI_TOY_CDDA_OUT_SILENT) {
@@ -266,15 +350,32 @@ int main(int argc, char **argv) {
     }
     printf("family=%u version=%08x hash=%04x channels=%u,%u ring=%05x frames=%u spare=%u phase=%u why=%u detail=%u "
            "keys=%u key_ons=%lu drops=%u restarts=%u underruns=%u clock_faults=%u takes=%u faults=%u timeouts=%u "
-           "ring_stores=%lu register_stores=%lu looks=%lu worst=%u count=%u ticks=%u late=%lu mixed=%lu", O.family, O.seen_version,
+           "ring_stores=%lu register_stores=%lu looks=%lu worst=%u late=%lu mixed=%lu", O.family, O.seen_version,
            O.seen_hash, O.channel[0], O.channel[1], O.ring, O.frames, O.spare, O.phase, O.why, O.why_detail, O.keys,
            key_ons, O.drops, O.restarts, O.underruns, O.clock_faults, O.takes, O.faults, O.timeouts, ring_stores,
-           register_stores, looks, worst, O.chip_ticks, O.tmu_ticks, late_reads, mixed);
+           register_stores, looks, worst, late_reads, mixed);
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* (Test 95: AT and TM, 0x18C beside TMU0, not kept.) */
+    printf(" count=- ticks=-");
+#else
+    printf(" count=%u ticks=%u", O.chip_ticks, O.tmu_ticks);
+#endif
 #if KUI_TOY_CDDA_OUTPUT_RETURN
     /* (Test 94: the report's RT, the returns and the holds before them.) */
     printf(" back=%08x", O.back);
 #endif
     printf(" gap=%lu", returned ? gap : 0u);
+#if KUI_TOY_CDDA_OUTPUT_LEND
+    /* (Test 95: the report's MV and WR, the plays lent and why, the most
+     * starts over spent; the 0xAC words written behind the lend, the lent
+     * looks' pitch words put back and their other stores; the looks from
+     * the last word written to the look that found it, and from that look
+     * to the return; channel 62's pitch at the end.) */
+    if(pitching)
+        printf(" mv=%08x wr=%08x lends=%u lent_why=%u lent_detail=%x rearms=%u writes=%lu puts=%lu lent_stores=%lu "
+               "lag=%lu return=%lu pitch=%04x", O.lend.word[0], O.lend.word[1], O.lends, lent_why, lent_detail, rearms, writes,
+               pitch_puts, lent_stores, back ? last_found - last_write : 0u, back ? back_at - last_found : 0u, reg[62][6]);
+#endif
     printf("\n");
     return 0;
 }
