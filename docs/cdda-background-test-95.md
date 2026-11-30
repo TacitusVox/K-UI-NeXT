@@ -111,3 +111,15 @@ instead of a photograph, and the files name build `8b886f19c13e`, CRC32
 **Reading.** 62 and 63 are not free channels in Toy Commander: the game keeps
 driving them, mostly by pitch, for half a minute at a time. Lending can only
 make the music wait. The music needs two channels the game does not use.
+
+**Outside reference (from the owner, 30 November 2026).** SWAT (DreamShell)
+on the same game: "The game constantly tries to reconfigure all the channels,
+which interferes with the playback of the CDDA stream" (dc-swat.ru forum,
+thread 4042, post 43645, 5 January 2026). In March 2023 (thread 3986, posts
+315 and 317) he saw Toy Commander start with clean sound and then degrade, and
+suggested reserving two AICA channels for CDDA. This fits Test 95's counters.
+If the game reconfigures every channel and not only 62/63, then moving the
+music to other channels will not help on its own: the two channels would have
+to be reserved from the game or its driver. The US Toy Commander adapter
+(`cdda-toy-raw.kui`), which has the driver play its ring through the driver's
+own packets, is the console-proven reference to read first.
