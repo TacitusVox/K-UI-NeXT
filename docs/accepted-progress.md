@@ -56,7 +56,7 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
-## CD music reader, AUDIO64's channels taken back: delivered 30 November, b2748fb1cfe3, 2026-11-30
+## CD music reader, AUDIO64's channels taken back: on the console 30 November, b2748fb1cfe3, 2026-11-30
 
 Delivered: `KUI-CD-Music-Reader-Test-94-30NOV2026-0620-CST-b2748fb.zip`, the CD
 music reader `KUI/apps/games/retail-native-cdda.kui` only, build
@@ -71,7 +71,12 @@ RING's place. Designed by a study workflow, implemented, reviewed twice by
 independent workflows (no finding blocking), host and linked checks on a clean
 checkout with the owner's AUDIO64 images read in place; earlier recipes
 byte-identical; MANATEE and NAMIHEI unchanged; the installed K-UI's admission
-admits the module. The worker has 0 free bytes. Console test pending. Not an
+admits the module. The worker has 0 free bytes. Run on the console on 30
+November 2026 ([record](cdda-background-test-94.md), Console result): the music
+came back after 12 of 14 takes in a 21-minute Toy Commander session, but the
+game's writes to the idle channels 62/63 restarted the ring about 76 times, and
+the owner heard the music die until a pause and resume. Most likely those
+restarts used up the play's eight starts over. Mr. Driller unchanged. Not an
 accepted component.
 
 ## CD music reader under AUDIO64: on the console 29 November, 77d257cadb52, 2026-11-29

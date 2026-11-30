@@ -1,7 +1,12 @@
 # Test 94: the CD music reader takes AUDIO64's channels back after the game's sound
 
-Status: packaged 30 November 2026 06:20 CST and delivered to the owner. Not yet run on a
-console. A module-only round: the CD music reader at
+Status: packaged 30 November 2026 06:20 CST, delivered to the owner and run
+on the console the same day (Console result). The music came back after
+12 of the game's 14 takes in a 21-minute session. But the game's own
+writes to the music's idle channels restarted the ring about 76 times,
+and, by the counters and the owner's pause, those restarts most likely
+used up the play's eight starts over and silenced the music until the
+play changed. A module-only round: the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `b2748fb1cfe3`, for the
 installed K-UI `8e1161da2808` (Test 91's). A test module, manual copy only,
 not an accepted component.
@@ -179,6 +184,97 @@ What the report answers:
    saves.
 6. Launch timing, first and repeat (Test 93: 6,547 and 5,072 ms).
 7. Mr. Driller unchanged: TK 0, RT 0, no restart, about 6.4% rebuilt.
+
+## Console result
+
+The owner's files of 30 November 2026, in
+`docs/evidence/cdda-background-test-94/console-2026-11-30/`:
+- `STREAM.TXT` (3 of 100 slots, ID `2C59AECE...D6F3`);
+- two timing files (`T94/`): the first Toy Commander launch and Mr.
+  Driller. The repeat launch's file was not kept: a launch settings file
+  was copied in its place, and the next launch overwrote it.
+- `last-launch-a.txt` and `-b.txt`;
+- the Diagnostics photograph (the newest lines, not the reader's line). The
+  launch reports and timing files name the module instead: build
+  `b2748fb1cfe3`, CRC32 `71577FB9`, K-UI `8e1161da2808`.
+
+`listing.txt` and `reports.txt` are `tools/toy_survey.py read` and
+`tools/toy_cdda_report.py` over the report file. The owner's words:
+- "Think I screwed something up and copied the wrong file somewhere..
+  Which launch timing am I missing? I copied "Launch settings A" on one of
+  the runs instead."
+- "Also it seems like at some point the Toy Commander audio dies. One of the
+  times I pressed pause and then unpaused, the music came back briefly."
+
+| Slot | Game | Time | Music | Takes / returns | Key-ons | Restarts (dry) | Registers put back |
+|---|---|---|---|---|---|---|---|
+| 000 | PAL Toy Commander | 1,277.5 s | 184.4 s | 14 / 12 | 106 | 85 (8) | 160 |
+| 001 | PAL Toy Commander again | 260.9 s | 67.0 s | 2 / 2 | 24 | 19 (3) | 55 |
+| 002 | Mr. Driller | | 80.9 s | 0 / 0 | 3 | 0 (0) | 0 |
+
+What the slots show:
+1. **The return works.** In slot 000 the music came back after 12 of the 14
+   takes; before the other two, a pause, a new play or the save came first.
+   In slot 001 it came back after both. Both Toy Commander sessions were
+   playing at their save. The game held the channels 54.4 s in all before
+   the 12 returns (4.53 s a time), and 7.0 s before slot 001's two (3.52 s
+   a time). With the second of free channels, the music was gone about 5.5 s
+   at each take: 14 times in 21 minutes.
+2. **A new cause of restarts.**
+   - Slot 000 began its ring again 85 times. Only 8 of those were dry
+     rings, 1 a key the driver dropped, and none a clock fault or a lost
+     guard.
+   - The output restarts in only two other places: a ring that lost bytes
+     in a fill, and a look that finds the plane's address, the loop's end or
+     the pitch changed under a ring that runs. A changed register is written
+     back, and the ring begins again (`toy_cdda_output.c`, the RUN loop's
+     fix-up).
+   - 160 registers were put back. Test 93 put back none, because there the
+     first take ended the play's music.
+   - So the game wrote to its idle ports 62 and 63 while the music played on
+     them, about 76 times: its live parameters (the driver study: pitch
+     0xAC/0x98, level 0x96, pan 0x97 and send 0x95 write the channel as well
+     as the template). Each write the output saw cost a short break.
+3. **Why the music dies, most likely.**
+   - Each of those restarts counts against the play's eight starts over
+     (REARMS). The ninth ends the play's music (reason 7, a key dropped too
+     often) until the play changes. A pause and a resume change it: the
+     resume begins with the count at 0.
+   - That matches the owner's "the audio dies" and "pressed pause and then
+     unpaused, the music came back briefly". Dry rings, drops, clock faults
+     and lost guards are the other ways to the limit, and they are too few
+     here (8 dry rings spend none of it, 1 drop, 0, 0).
+   - The report saves only the present state (playing at both saves), so it
+     does not show the silence itself.
+   - Less likely: a game sound on 62 that runs for minutes (a loop), which a
+     pause would also stop. Its take would show as one of the two takes
+     without a return.
+4. **Less music than in Test 93:** 184 s in 21 minutes, against 483 s in 17.
+   The restarts, the silences at the limit and the holds all cut it. How
+   much time the CD music itself was paused is not in the report.
+5. **The dry rings:** 8 in 184.4 s (2.60 a minute) and 3 in 67.0 s (2.69),
+   against Test 93's 1.86 a minute. The card rebuilt 7.0% and 6.8% of
+   blocks, with about 5 re-reads a second of music.
+6. **The clock:** TMU0 ran −2,467 ± 2 parts in a million against the chip
+   over 1,277.5 s, and −2,480 ± 8 over 260.9 s. The output corrects −2,483.
+7. **The driver** dropped a key once (DRP 1). No guard line was lost.
+8. **Mr. Driller** is as in Tests 92 and 93: MANATEE 2, no restart, no
+   take, 6.4% rebuilt, 18 re-reads in 80.9 s.
+9. **Launch timing** (K-UI action to handoff):
+   - Toy Commander's first launch: 6,301 ms (Test 93: 6,547);
+   - Mr. Driller: 6,725 ms;
+   - module load and verify: 393 to 397 and 339 to 359 ms;
+   - the repeat launch's file is missing (above).
+10. **Not reported yet:** whether the game's own sounds were intact, and how
+   often the short breaks were heard.
+
+**Next.** Keep the music from dying when the game writes to the idle
+channels. The smallest change would let such a restart spend none of
+AUDIO64's starts over, as Test 93 did for drops a second and more into a
+ring. A better one would not restart at all where only the level, pan or
+send changed, or would find two ports the game leaves alone. Which
+registers the game writes, and how often, is not in the report. The worker
+has no room left to count them, so room comes first.
 
 ## Known limits
 
