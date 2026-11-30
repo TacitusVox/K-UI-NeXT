@@ -1,0 +1,25 @@
+KUI launch report v1
+sequence: 00000000000000000716
+state: prepared before handoff; game start unconfirmed
+version: 3.0.0-rc.1
+build: 8e1161da2808
+image: /games/tests/toy commander (europe) (en,fr,de,es)/toy commander (europe) (en,fr,de,es).gdi
+reader: CD music reader, New (X)
+storage: SCI microSD
+encoding: Plain
+cd music: on
+profile: CD music reader
+package: /kui/apps/games/retail-native-cdda.kui
+source module build: 77d257cadb52
+source module payload bytes: 349164
+source module crc32: F6D22CE8
+product: MK-5102050
+title: TOY COMMANDER
+bootfile: 1GUTH.BIN
+ip bytes: 32768
+ip crc32: C83CF166
+source executable bytes: 748444
+source executable crc32: 8D0D37B1
+patch 1: off address=0x00000000 value=0x00000000
+patch 2: off address=0x00000000 value=0x00000000
+crc32: 6A7587F4

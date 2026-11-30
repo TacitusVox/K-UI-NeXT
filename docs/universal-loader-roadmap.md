@@ -601,9 +601,11 @@ The steps, in the order proposed:
    rule, `cca6e3320613`) was delivered and run the same day: nothing heard
    or measured changed (`cdda-background-test-92.md`). Test 93 (AUDIO64's
    standalone builds, `77d257cadb52`, the PAL Toy Commander first) was
-   delivered the same day, console test pending
-   (`cdda-background-test-93.md`); the EDC-failure and timer-register
-   rules follow it.
+   delivered and run the same day (`cdda-background-test-93.md`): the
+   music plays under AUDIO64, but stops for the rest of a track when the
+   game takes channel 62, and the ring ran dry 15 times in 17 minutes.
+   Taking the channel back comes next; the EDC-failure and timer-register
+   rules follow.
 6. Reach beyond the Background worker, the largest step, its design first
    and on the host: a lease for music alone. Music needs neither the
    controller's hook nor the exits' nor the read-ahead's cache; its

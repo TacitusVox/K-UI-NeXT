@@ -1,0 +1,801 @@
+K-UI STREAM SURVEY FILE 1
+ID 17EA55612810BC35A0B0564F9B8745CF
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== LAUNCH ====
+SURVEY 83 BUILD cca6e3320613
+PRODUCT MK-5102050
+TITLE TOY COMMANDER
+BOOT 1GUTH.BIN REGION E
+IPCRC C83CF166 GDICRC 06CA9F7C BOOTCRC 8D0D37B1 BOOTBYTES 000B6B9C
+EXECCRC 8D0D37B1 EXECBYTES 000B6B9C
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 15 RAW 3 COOKED 0 AUDIO 12 HDAUDIO 11 MAPPED 12 OTHER 0 EXTENTS 16
+SESSION 0000AFC8 BOOTLBA 00085F1A
+                                                                                    
+K-UI TOY COMMANDER REPORT
+TEST 92
+BUILD cca6e3320613
+HEX / 781250 HZ
+PIPE B I CALLS IRQ STAY PT
+0 0 1A119 6A73 7F 3FBD
+AHEAD B I HIT EDC STOP OS
+0 0 9C0 8222 0 7F28
+X OW E I C W O
+22 0 0 5 0 1D
+SD BLK PIO OVR CRC DECL SS
+FC3 365 51 0 0 3
+CD W BL AH CU TB
+0 0 0 0
+CD P P2 PA RE END LAP
+3 0 8 0 0 0
+CD ST RD KEEP REF LOST PJ
+4000301 0 0 0 0 160F
+CD O ST V ID RING N
+13 645001 A9FF 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB LONG TICK KB SKIP LV
+147F 1B 8CBE 0 0 0
+CD O MX LD L2 AT TM LOST
+0 0 0 0 0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+                                                                                                                                                                                                                                                                                                                                                                                         
+END REPORT
+==== SLOT 001 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== LAUNCH ====
+SURVEY 83 BUILD 77d257cadb52
+PRODUCT MK-5102050
+TITLE TOY COMMANDER
+BOOT 1GUTH.BIN REGION E
+IPCRC C83CF166 GDICRC 06CA9F7C BOOTCRC 8D0D37B1 BOOTBYTES 000B6B9C
+EXECCRC 8D0D37B1 EXECBYTES 000B6B9C
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 15 RAW 3 COOKED 0 AUDIO 12 HDAUDIO 11 MAPPED 12 OTHER 0 EXTENTS 16
+SESSION 0000AFC8 BOOTLBA 00085F1A
+                                                                                    
+K-UI TOY COMMANDER REPORT
+TEST 93
+BUILD 77d257cadb52
+HEX / 781250 HZ
+PIPE B I CALLS IRQ STAY PT
+0 0 301D7 5C68 A8 3FBD
+AHEAD B I HIT EDC STOP OS
+0 0 8A8 884F 0 8318
+X OW E I C W O
+35 0 0 6 0 2F
+SD BLK PIO OVR CRC DECL SS
+1045 D90 50 0 0 5
+CD W BL AH CU
+50003 AB70000 2CC24D5C
+CD P P2 PA RE END LAP
+8 0 13 1 2 0
+CD ST RD KEEP REF LOST PJ
+6000A02 0 0 0 0 8E5B
+CD O ST V ID RING N
+10560 645001 3F3EA9FF D000 3012FC0
+CD O KEY RST UND CLK DRP TK
+18 F F 0 0 7
+CD O HB LONG TICK KB SKIP LV
+B1AA A48 1F373ED 14531 0 D1F0D0F
+CD O MX LD L2 AT TM LOST
+D0F0D1F CE0000 0 FCAF4 2FF7BF7B 0
+CD C BLK RB RR PIO WAIT YLD
+27F9E 2DC5 ABF ACE AD1 0
+CD C HD HO HX REF DCL ERR
+0 AD1 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+171C9 1814943 714E 906 17F 283588
+                                                                                                                                                                                                                                                                                       
+END REPORT
+==== SLOT 002 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== LAUNCH ====
+SURVEY 83 BUILD 77d257cadb52
+PRODUCT MK-5102050
+TITLE TOY COMMANDER
+BOOT 1GUTH.BIN REGION E
+IPCRC C83CF166 GDICRC 06CA9F7C BOOTCRC 8D0D37B1 BOOTBYTES 000B6B9C
+EXECCRC 8D0D37B1 EXECBYTES 000B6B9C
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 15 RAW 3 COOKED 0 AUDIO 12 HDAUDIO 11 MAPPED 12 OTHER 0 EXTENTS 16
+SESSION 0000AFC8 BOOTLBA 00085F1A
+                                                                                    
+K-UI TOY COMMANDER REPORT
+TEST 93
+BUILD 77d257cadb52
+HEX / 781250 HZ
+PIPE B I CALLS IRQ STAY PT
+0 0 12DB1 670 2E 3FBD
+AHEAD B I HIT EDC STOP OS
+0 0 5F E52 0 C11
+X OW E I C W O
+19 0 0 4 0 15
+SD BLK PIO OVR CRC DECL SS
+8AC 91 2B 0 0 2
+CD W BL AH CU
+0 610000 19A02B4
+CD P P2 PA RE END LAP
+1 0 4 0 1 0
+CD ST RD KEEP REF LOST PJ
+8000203 0 0 0 0 FE3
+CD O ST V ID RING N
+10560 645001 3F3EA9FF D000 3012FC0
+CD O KEY RST UND CLK DRP TK
+1 0 0 0 0 1
+CD O HB LONG TICK KB SKIP LV
+1311 A4A 13FE20 C3A 0 D1F0D0F
+CD O MX LD L2 AT TM LOST
+D0F0D1F CD065F 65F 4636 D54310 0
+CD C BLK RB RR PIO WAIT YLD
+1813 1AE 61 62 62 0
+CD C HD HO HX REF DCL ERR
+0 62 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+DD2 E14B9 439 916 15E 16C8F
+                                                                                                                                                                                                                                                                                                                      
+END REPORT
+==== SLOT 003 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== LAUNCH ====
+SURVEY 83 BUILD 77d257cadb52
+PRODUCT T-8106N
+TITLE SHADOWMAN
+BOOT 1ST_READ.BIN REGION U
+IPCRC 93CA98CD GDICRC 6056B9E3 BOOTCRC 63EDF690 BOOTBYTES 0018943C
+EXECCRC 63EDF690 EXECBYTES 0018943C
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 6
+SESSION 0000AFC8 BOOTLBA 00085D75
+                                                                                             
+K-UI TOY COMMANDER REPORT
+TEST 93
+BUILD 77d257cadb52
+HEX / 781250 HZ
+PIPE B I CALLS IRQ STAY PT
+0 0 1E9D9 1259 26D 3FBD
+AHEAD B I HIT EDC STOP OS
+0 0 424 2781 0 1C6D
+X OW E I C W O
+146 0 0 0 0 145
+SD BLK PIO OVR CRC DECL SS
+6409 AE D8 0 0 A6
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RING N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB LONG TICK KB SKIP LV
+0 0 0 0 0 0
+CD O MX LD L2 AT TM LOST
+0 0 0 0 0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+                                                                                                                                                                                                                                                                                                                                                                                                                   
+END REPORT
+==== SLOT 004 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== LAUNCH ====
+SURVEY 83 BUILD 77d257cadb52
+PRODUCT T1402N
+TITLE MR.DRILLER
+BOOT 1ST_READ.BIN REGION U
+IPCRC 1EA45EE5 GDICRC BFBECDB9 BOOTCRC 36FF13AA BOOTBYTES 000E55E0
+EXECCRC 36FF13AA EXECBYTES 000E55E0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 29 RAW 3 COOKED 0 AUDIO 26 HDAUDIO 25 MAPPED 26 OTHER 0 EXTENTS 30
+SESSION 0000AFC8 BOOTLBA 00085EBD
+                                                                                        
+K-UI TOY COMMANDER REPORT
+TEST 93
+BUILD 77d257cadb52
+HEX / 781250 HZ
+PIPE B I CALLS IRQ STAY PT
+0 0 51E 665 F 3FBD
+AHEAD B I HIT EDC STOP OS
+0 0 27 1227 0 10CD
+X OW E I C W O
+13 0 0 1 0 12
+SD BLK PIO OVR CRC DECL SS
+CB 12 2 0 0 1
+CD W BL AH CU
+0 E0000 688002A
+CD P P2 PA RE END LAP
+3 0 3 0 0 0
+CD ST RD KEEP REF LOST PJ
+90F0301 0 0 0 0 4
+CD O ST V ID RING N
+102 20202 3F3E8AF6 16000 3011FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB LONG TICK KB SKIP LV
+11F3 9C5 464C17 33B7 0 F0F0F1F
+CD O MX LD L2 AT TM LOST
+F000F00 CC12A7 1360 4AED 3905DDF 0
+CD C BLK RB RR PIO WAIT YLD
+675F 69C E 11 11 0
+CD C HD HO HX REF DCL ERR
+0 10 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+38DC 3422D2 11EF 87A 16C 3F34
+                                                                                                                                                                                                                                                                                                                          
+END REPORT
+==== SLOT 005 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID 17EA55612810BC35A0B0564F9B8745CF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

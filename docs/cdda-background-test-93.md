@@ -1,7 +1,10 @@
 # Test 93: the CD music reader plays under AUDIO64's standalone builds
 
-Status: packaged 29 November 2026 15:41 CST and delivered to the owner. Not yet run on a
-console. A module-only round: the CD music reader at
+Status: packaged 29 November 2026 15:41 CST, delivered to the owner and run
+on the console the same evening (Console result): the PAL Toy Commander
+played its CD music under AUDIO64, but the game took channel 62 for its
+own sounds seven times in 17 minutes, and each time the music stayed off
+until the next track; the ring also ran dry 15 times. A module-only round: the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `77d257cadb52`, for the
 installed K-UI `8e1161da2808` (Test 91's). A test module, manual copy only,
 not an accepted component.
@@ -185,6 +188,100 @@ What the report answers:
 For Toy Racer or Shadowman: the same admission with AT at 0 (from 1.80g.3
 the driver asks for no interrupt; TMU0 alone clocks the ring), and which
 driver runs where a game carries two.
+
+## Console result
+
+The owner's files of 29 November 2026 (18:12 to 19:07 CST), in
+`docs/evidence/cdda-background-test-93/console-2026-11-29/`: `STREAM.TXT`
+(5 of 100 slots, ID `17EA5561...45CF`), the four timing files (`T93/`),
+`last-launch-a.txt` and `-b.txt`, and the K-UI's problem report
+`REPORT-000003/` of the Toy Racer launch. `listing.txt` and `reports.txt`
+are `tools/toy_survey.py read` and `tools/toy_cdda_report.py` over the
+report file. Every launch names K-UI `8e1161da2808` and the CD music
+reader at `retail-native-cdda.kui`, Background loading New (X), CD music
+On, Virtual VMU Off, the SCI microSD card. The owner's words: "Toy Racer
+failed to run but I did play Shadowman", and "I'm not sure if the music in
+Toy Commander just naturally quit or it stopped replaying but it did quit
+during missions."
+
+| Slot | Game | File | Music | What the output did |
+|---|---|---|---|---|
+| 000 | PAL Toy Commander (`MK-5102050`) | control, `cca6e3320613` | none, as expected | silent: no admitted driver (1.80d seen); 3 plays, 8 pauses |
+| 001 | PAL Toy Commander, 1,030 s | Test 93 | 483 s of music | 24 key-ons; 15 rings run dry and begun again; 7 channels taken; at the save off, reason 6 (channel taken), detail 1 |
+| 002 | PAL Toy Commander again | Test 93 | 18 s | 1 key-on, then channel 62 taken (detail 1) for the rest of the play |
+| 003 | Shadowman (US, `T-8106N`) | Test 93 | the game made no CD play | nothing to do: no play, no driver looked at |
+| 004 | Mr. Driller | Test 93 | 77 s | MANATEE 2, playing; 3 key-ons, no restart: as Test 92 |
+
+What the slots show:
+1. **AUDIO64 works on the console.** The output admitted 1.80d (version
+   word `00645001`, family 5), placed its ring at `0x00D000` with 12,224
+   frames a plane, keyed channels 62 and 63, and played 483 s of the
+   game's CD music in slot 001.
+2. **No guard line was lost** (LOST 0 in both Test 93 sessions): over 17
+   minutes the game wrote nothing into 0xD000–0xFFFF.
+3. **The driver never stopped the music's channels** (DRP 0): the group
+   stop's re-key was not needed in these sessions.
+4. **The music stops when the game takes channel 62.** Seven times in
+   slot 001 and once in slot 002 (18 s into the music) the game's driver
+   played a sound on port 62: its playing byte was not 0 (detail 1, port
+   62 alone). The output then keys off 63, leaves 62 to the game and
+   stays silent for the rest of that play, until the game pauses the CD or
+   plays another track. This is the music the owner heard quit during
+   missions. Test 90's 196 surveys of the US Toy Commander had found both
+   ports free; in play the game uses 62. Two plays also ended on their
+   own (repeat byte 0), which is the game's own choice.
+5. **The ring ran dry 15 times** in slot 001 (UND 15, RST 15, the least
+   lead 0 frames, also a second and more into a ring): short breaks, the
+   music started again each time. The looks were close together (the
+   longest gap 16.9 ms), so the ring went dry for want of audio from the
+   card, not for want of looks. Toy Commander's card work was heavier
+   than Mr. Driller's: 7.2% of blocks rebuilt and 5.7 re-reads a second of
+   music (163,742 blocks, 2,751 read again, 3.4 s of programmed reads),
+   against Mr. Driller's 6.4% and 0.18.
+6. **The clock.** AUDIO64 1.80d counted one interrupt for 44 frames, as
+   read on the host: by it TMU0 ran −2,469 ± 2 parts in a million against
+   the sound chip over 1,030 s (slot 001) and −2,427 ± 111 over 18 s (slot
+   002); Mr. Driller's MANATEE count gave −2,465 ± 104. The output's fixed
+   −2,483 leaves 14 parts in a million, which uses 14 ms of the 53 ms of
+   drift room in 1,030 s without a key-on.
+7. **Mr. Driller is as in Test 92:** 6.4% rebuilt, 0.18 re-reads a second,
+   the least lead 108 ms, no restart.
+8. **Shadowman** (US, AUDIO64 1.80g.3 by the corpus) issued no CD play in
+   its session, so it answers nothing about the later builds. Its
+   standing-stream rule acted 166 times (SS `A6`), against 1 to 5 in the
+   other sessions.
+9. **Toy Racer** was refused before launch, by the K-UI: "Native reader:
+   SDK not recognized; the stage would stop", then "Only standalone New can
+   take this game, but it has no CD music. Set CD music Off". This is the
+   CD music reader's reach (the corpus routes Toy Racer to the standalone
+   reader), not this change; the refusal and its reason are Test 91's.
+10. **Launch timing** (`launch-timing.txt`, K-UI action to handoff): the
+   control 6,242 ms, Test 93's first launch 6,547 ms, the repeat 5,072 ms
+   (the saved proof, 87 ms instead of 1,207), Shadowman 6,967 ms. Module
+   load and verify are the same for both files (396–398 and 340–382 ms);
+   the first launch's extra 305 ms are in the K-UI's own phases (file
+   cleanup 409 ms against 210, proof and metadata). Bootstrap to game was
+   not timed.
+11. **Not reported by the owner:** the movies' smoothness against the
+   control, the game's own sounds, and the VMU save and load.
+12. **The card's New reader is a test file.** The problem report's module
+   headers show `KUI/apps/games/retail-native-dual.kui` at build
+   `43d9c8be4c02`, payload 348,812 bytes: Test 90's no-sound test module
+   (348,876 bytes as a file), not the owner's own reader `f8807cb16561`.
+   The README's check names it. It does not touch this round's launches
+   (CD music On takes `retail-native-cdda.kui`), but every Background New
+   launch with CD music Off uses it.
+
+**Next.** The take is the change to make first: under AUDIO64, a channel
+the game has taken is the music's again once the game's sound on it has
+ended (its playing byte back to 0, as the driver leaves a one-shot it has
+finished, Test 90's reading), and the music starts again from where the CD
+has reached, instead of staying off until the next track. Its report
+would count the returns and how long the game held a channel. If the game
+holds them often, the step after it is to mark the music's two ports as
+playing in the driver's table, as the adapters have the driver play their
+music, so that the game's own choice of port passes them by. The dry
+rings come after that.
 
 ## Known limits
 

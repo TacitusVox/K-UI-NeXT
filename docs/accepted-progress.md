@@ -56,7 +56,7 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
-## CD music reader under AUDIO64: delivered 29 November, 77d257cadb52, 2026-11-29
+## CD music reader under AUDIO64: on the console 29 November, 77d257cadb52, 2026-11-29
 
 Delivered: `KUI-CD-Music-Reader-Test-93-29NOV2026-1541-CST-77d257c.zip`, the CD
 music reader `KUI/apps/games/retail-native-cdda.kui` only, build
@@ -71,7 +71,13 @@ timer reads (TB) come out. Report label TEST 93. Host and linked checks on a
 clean checkout, with the owner's 24 AUDIO64-lineage images read in place;
 earlier recipes byte-identical; the installed K-UI's admission admits the
 module. The PAL Toy Commander takes this reader; the US one keeps its adapter.
-Console test pending. Not an accepted component.
+Run on the console on 29 November 2026 ([record](cdda-background-test-93.md),
+Console result): the PAL Toy Commander played its CD music under AUDIO64 (483 s
+in a 17-minute session, no guard line lost, no stop of the driver's), but the
+game took channel 62 for its own sounds seven times, and each time the music
+stayed off until the next track; the ring also ran dry 15 times (short breaks).
+Mr. Driller as Test 92. Shadowman made no CD play; Toy Racer was refused before
+launch (SDK not recognized by the CD music reader). Not an accepted component.
 
 ## CD music reader, the standing-stream rule: on the console 29 November, cca6e3320613, 2026-11-29
 
