@@ -1,7 +1,7 @@
 # Test 98: AUDIO64's ports 62/63 stay marked playing from the first look on
 
-Status: packaged 1 December 2026 08:07 CST and delivered. Not yet run on a
-console. Build `3ad66f7f623a` (change `8e43add2` and the reader-inputs commit),
+Status: packaged 1 December 2026 08:07 CST, delivered, and run on the console
+the same day: a regression against Test 97 (Console result). Build `3ad66f7f623a` (change `8e43add2` and the reader-inputs commit),
 for K-UI `8e1161da2808`; Test 97's file in CONTROL/. Lean, like Tests 96 and 97.
 
 **Why** (Test 97's result, `cdda-background-test-97.md`): marking from the
@@ -42,6 +42,35 @@ back? Dry rings against Test 97's 4.3 a minute. Mr. Driller unchanged.
 
 **Package:** `KUI-CD-Music-Reader-Test-98-01DEC2026-0807-CST-3ad66f7.zip`, 420125 bytes, SHA-256
 `643103578bf6c3c307231c4a08eedca7470fc54a8770c9ecfbbafcd572f91d14`. The module has payload CRC32 `0471483B`.
+
+## Console result
+
+The owner's files of 1 December 2026 (`console-2026-12-01/`; launch timings and
+Diagnostics name build `3ad66f7f623a`, CRC32 `0471483B`).
+
+| | Test 97, long run | Test 98, long run | Test 98, repeat |
+|---|---|---|---|
+| Heartbeats (about 60 a second) | 56,188 | 33,486 | 8,859 |
+| Music | 777.8 s | 261.9 s | 146.9 s |
+| Heartbeats of a silent play | 9,345 | 17,982 (about 300 s) | 22 |
+| Takes / lent plays / returns | 6 / 6 / 7 | 12 / 30 / 23 | 0 / 0 / 0 |
+| Held before returns | 295.0 s (42 s a time) | 385.2 s (16.8 s a time) | none |
+| Registers put back | 7 | 103 | 0 |
+| Restarts: dry, other | 56, 3 | 16, 32 | 9, 0 |
+
+- The long run regressed: music for about half the session against about
+  83% in Test 97, twice the takes, and five times the lent plays. 18 lends
+  were for a register the game moved within a second of a key-on, and 103
+  registers were put back (Test 97: 7). With 62/63 marked playing while the
+  music is silent, the game apparently keeps writing to them (12 PAUSE
+  commands in the run). Holds are shorter (16.8 s against 42 s), but there
+  are many more of them.
+- The repeat launch was clean (no take), against 4 takes in Test 97's repeat.
+  It is short.
+- Mr. Driller unchanged (0 takes, 0 restarts). Launch timings 6,459 and
+  5,031 ms (Toy Commander), 6,676 ms (Mr. Driller), as before.
+- Decision: Test 97 (`794746c77700`) stays the baseline. Sticky marks are not
+  carried forward.
 
 ## Known limits
 

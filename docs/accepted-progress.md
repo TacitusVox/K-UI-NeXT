@@ -64,8 +64,9 @@ music reader only, build `3ad66f7f623a`, manual copy, for K-UI `8e1161da2808`
 `cdda-background-test-96.md` and `-97.md`). Under `TOY_CDDA_RESERVE` AUDIO64's
 ports 62/63 stay marked playing from the driver's first look on. Test 97
 (`794746c77700`) is the measured baseline: its best run had 777.8 s of music,
-but 6 takes held about 42 s each. Console test pending. Not an accepted
-component.
+but 6 takes held about 42 s each. On the console 1 December: a regression
+(music for about half the long run, 12 takes, 103 registers put back); Test 97
+stays the baseline. Not an accepted component.
 
 ## CD music reader, AUDIO64's pitch writes lend the music: delivered 30 November, 8b886f19c13e, 2026-11-30
 
