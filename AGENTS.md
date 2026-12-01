@@ -263,3 +263,16 @@ Retain `update_addon.check_sources` and the historical517 source record unchange
 add-on preservation check. The generic `test-updater` target exercises current
 functional updater behavior during this authorized reader integration; it must
 not silently rewrite the historical record or weaken the guard.
+
+## Owner's standing request: model and effort per step
+
+From 1 December 2026, the owner asks for a recommendation at every step of the
+work: which model to use, what effort, and whether ultracode is on. Usage is
+limited, and the owner keeps the strongest model (Fable) for truly difficult
+work.
+- **Strongest model, max effort:** studies, design decisions and console-result
+  diagnoses where a wrong conclusion costs console rounds.
+- **High effort:** implementation from a written spec.
+- **Medium or low effort:** packaging, records and routine reading.
+- **Ultracode:** on only for multi-agent studies or reviews whose question is
+  broad.
