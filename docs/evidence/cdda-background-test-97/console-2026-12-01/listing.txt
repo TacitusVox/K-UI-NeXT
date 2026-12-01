@@ -1,0 +1,4 @@
+STREAM.TXT: ID B21724F5CB60889CCC4767FA9EFDC6D0, 3 of 100 slots used
+slot 000: report saved: MK-5102050 TOY COMMANDER (build 794746c77700; source 1; tracks 15, CD music tracks 11)
+slot 001: report saved: MK-5102050 TOY COMMANDER (build 794746c77700; source 1; tracks 15, CD music tracks 11)
+slot 002: report saved: T1402N MR.DRILLER (build 794746c77700; source 1; tracks 29, CD music tracks 25)
