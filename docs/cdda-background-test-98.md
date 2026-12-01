@@ -1,0 +1,55 @@
+# Test 98: AUDIO64's ports 62/63 stay marked playing from the first look on
+
+Status: packaged 1 December 2026 08:07 CST and delivered. Not yet run on a
+console. Build `3ad66f7f623a` (change `8e43add2` and the reader-inputs commit),
+for K-UI `8e1161da2808`; Test 97's file in CONTROL/. Lean, like Tests 96 and 97.
+
+**Why** (Test 97's result, `cdda-background-test-97.md`): marking from the
+prime on almost ended the game's pitch writes (other restarts 53 to 3), but the
+game still took the channels 6 times in about 20 minutes and held them about
+42 s each time. Test 97 cleared its marks whenever nothing was keyed: between
+plays, in pauses, while lent, and when a prime was given up. In those gaps
+Toy Commander's "lowest free port" choice could reach 62/63 for a long sound,
+and the music then waited for that sound to end.
+
+**The change** (under the existing `TOY_CDDA_RESERVE`). From an admitted
+driver's first look on, the playing bytes of ports 62 and 63 stay marked
+(0xFF), keyed or not, as the adapters' driver-played ring keeps them:
+- `records()`: at the first look (`place_try`) a port already playing is
+  the game's (`place_at`) and is not marked. A game port is marked again once
+  the driver has ended its sound and its byte reads 0. Every look marks again
+  a byte the game cleared.
+- A take while keyed (register 0 no longer naming the ring) hands that port to
+  the game the same way (RUN's take site), until its byte reads 0.
+- `quiet()` no longer clears bytes; the terminal makes one look again. A
+  family loss forgets the marks' state.
+- Room: 32 bytes free; the lends count (LOST's low byte) is kept again.
+  Suite number 98.
+
+**Checks:**
+- Run: module build, `toy-wire-linked-check`, `check_native_test_vga.py`,
+  `make test-game-vga`, `check_gui_lines --installed-has 72ffad13`, and
+  the installed K-UI's admission of the module and the control
+  (`docs/evidence/cdda-background-test-98/`).
+- Not run: host tests, mutations, the image checks or a review.
+- Every change is inside RESERVE, so other recipes differ only in the suite
+  digit.
+
+**What the console run answers:** do the long silences in missions go away
+(takes TK and their holds, against Test 97's 6 and about 42 s), with the
+game's own sounds whole? Do pauses and track changes still bring the music
+back? Dry rings against Test 97's 4.3 a minute. Mr. Driller unchanged.
+
+**Package:** `KUI-CD-Music-Reader-Test-98-01DEC2026-0807-CST-3ad66f7.zip`, 420125 bytes, SHA-256
+`643103578bf6c3c307231c4a08eedca7470fc54a8770c9ecfbbafcd572f91d14`. The module has payload CRC32 `0471483B`.
+
+## Known limits
+
+- Host and linked results only; no console result yet.
+- A game sound that already held 62 or 63 at the first look keeps that port
+  until it ends; a game loop there that is never stopped keeps it for good.
+- The marks cost the game two of its 64 ports for the whole session. A game
+  that needs every port would lose a sound effect (none seen yet).
+- A group play (0x9C) onto a port the music holds keyed on still does not
+  start the game's sound (since Test 94).
+- The dry rings are unchanged.

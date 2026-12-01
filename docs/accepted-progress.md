@@ -56,6 +56,17 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the music's channels reserved: delivered 1 December, 3ad66f7f623a, 2026-12-01
+
+Delivered: `KUI-CD-Music-Reader-Test-98-01DEC2026-0807-CST-3ad66f7.zip`, the CD
+music reader only, build `3ad66f7f623a`, manual copy, for K-UI `8e1161da2808`
+([record](cdda-background-test-98.md); Tests 96 and 97 in
+`cdda-background-test-96.md` and `-97.md`). Under `TOY_CDDA_RESERVE` AUDIO64's
+ports 62/63 stay marked playing from the driver's first look on. Test 97
+(`794746c77700`) is the measured baseline: its best run had 777.8 s of music,
+but 6 takes held about 42 s each. Console test pending. Not an accepted
+component.
+
 ## CD music reader, AUDIO64's pitch writes lend the music: delivered 30 November, 8b886f19c13e, 2026-11-30
 
 Delivered: `KUI-CD-Music-Reader-Test-95-30NOV2026-1611-CST-8b886f1.zip`, the CD
