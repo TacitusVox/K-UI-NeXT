@@ -118,3 +118,33 @@ What the report answers:
 - The census is a look of 17 words at those moments only, and a bus that runs
   out skips it.
 - The dry rings are unchanged.
+
+## Console result
+
+The owner's files of 1 December 2026 (`console-2026-12-01/`; the timing files
+name build `a7625b8b30dc`, CRC32 `3BF52493`). The owner: "It's better but still
+not 100%".
+
+| | Test 97, long run | Test 99, long run | Test 99, repeat |
+|---|---|---|---|
+| Music | 777.8 s | 1,126.0 s (best yet) | 191.6 s |
+| Takes / returns | 6 / 7 | 7 / 5 | 3 / 3 |
+| Held before returns | 42 s a time | 24.8 s a time | 3.8 s a time |
+| Put back | 7 | 6 | 0 |
+| Plays over the marks while silent | — | 0 | 0 |
+| Most of ports 0-61 free at a take | — | 60 | 60 |
+| Rings run dry | 4.3 a minute | 4.5 a minute (85) | 6.3 a minute |
+
+- Test 98's faults are gone: put back 6, other restarts 4.
+- The game never played a marked channel while the music was silent, but it
+  took the keyed, marked channels 7 times with 60 of ports 0 to 61 free. Its
+  choice of port does not honour the playing bytes for those sounds (or it
+  chooses 62/63 on purpose): marks cannot keep it off. Holds of about 25 s
+  remain.
+- The dry rings (85, a short break every 13 s) are now the most frequent
+  break.
+- Next: (1) what the game plays on 62/63 and why (the driver's command
+  history at 0xC800 at a take, or the game's program: the owner's startup
+  bundle of Toy Commander would answer it offline); options then are moving
+  the music to channels the game never picks, or playing on in mono on the
+  free channel during a hold. (2) The dry rings.
