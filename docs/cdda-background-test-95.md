@@ -147,3 +147,21 @@ breaks in the audio". That supports the adapter's driver-played,
 channel-reserving way for the music. The movies and fluid play are the CD
 music reader's (Tests 91 to 95). Next: the driver-played ring inside the CD
 music reader under AUDIO64. Then route the US copy to it.
+
+**Test 96 attempt (1 December 2026, not built, not delivered).** The reserve
+design was prototyped under `TOY_CDDA_RESERVE=1`, in its smaller form: the
+output itself writes ports 62/63's playing bytes to 0xFF while keyed, a take
+is told by register 0 no longer naming the ring, and the bytes are released
+after the key-off. The adapter's packet route is larger still. It links 64
+bytes past the worker's stack limit, even with Test 95's MV/PV/WR removed. The
+uncommitted prototype is
+`docs/evidence/cdda-background-test-96/prototype-not-built.patch`.
+
+What the next session must decide or do first:
+- room: give up L2 and LONG/TICK under the switch (the report tool would need
+  updating), or shrink the worker's bss;
+- the host test: tell a take by register 0 instead of the playing byte, since
+  many AUDIO64 scenarios fake a take by setting the byte alone;
+- the terminal path, so the bytes are released;
+- the 32-bit read-modify-write of ports 60 to 63's word, which races the sound
+  CPU.

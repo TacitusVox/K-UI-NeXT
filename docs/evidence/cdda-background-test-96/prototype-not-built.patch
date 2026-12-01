@@ -1,0 +1,226 @@
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index d85b5e1f..b0446ebb 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -56,6 +56,11 @@ TOY_CDDA_RETURN ?= 0
+ # key-on, is lent until the game leaves both ports and their pitch alone
+ # (src/loader/toy_cdda_output.c).
+ TOY_CDDA_LEND ?= 0
++# Test 96 (RESERVE, on LEND): under AUDIO64 the music's key-on also marks
++# ports 62 and 63 playing (their bytes 0xFF), as the driver's group play does
++# for the US adapter, and its key-off marks them free again
++# (src/loader/toy_cdda_output.c).
++TOY_CDDA_RESERVE ?= 0
+ TOY_WIRE_STAY ?= $(TOY_WIRE_STEADY)
+ # Test 76 leaves LATER out unless a build asks for it.
+ TOY_WIRE_LATER ?= $(if $(filter 1,$(TOY_WIRE_FLUID)),0,$(TOY_WIRE_STEADY))
+@@ -79,7 +84,7 @@ ifeq ($(TOY_WIRE_STREAM),1)
+ ifeq ($(TOY_WIRE_TICK),1)
+ TOY_WIRE_TEST := 69
+ else ifeq ($(TOY_CDDA_ADPCM),1)
+-TOY_WIRE_TEST := 95
++TOY_WIRE_TEST := 96
+ else ifeq ($(TOY_CDDA_CARD),1)
+ TOY_WIRE_TEST := 85
+ else ifeq ($(TOY_CDDA_ROOM),1)
+@@ -755,6 +760,16 @@ NATIVE_FLAGS += -DKUI_TOY_CDDA_LEND=1
+ else ifneq ($(TOY_CDDA_LEND),0)
+ $(error TOY_CDDA_LEND must be 0 or 1)
+ endif
++ifeq ($(TOY_CDDA_RESERVE),1)
++# Test 96 (RESERVE): see above. Only the worker is built with it.
++ifneq ($(TOY_CDDA_LEND),1)
++$(error TOY_CDDA_RESERVE builds on TOY_CDDA_LEND: use TOY_CDDA_LEND=1)
++endif
++TOY_CDDA_OUTPUT_FLAGS += -DKUI_TOY_CDDA_RESERVE=1
++NATIVE_FLAGS += -DKUI_TOY_CDDA_RESERVE=1
++else ifneq ($(TOY_CDDA_RESERVE),0)
++$(error TOY_CDDA_RESERVE must be 0 or 1)
++endif
+ ifeq ($(TOY_WIRE_SAVE),1)
+ # The stage alone is told, and it alone gains sources: the survey's file
+ # format and the read-only lookup of its file. No other part's compilation
+@@ -776,7 +791,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+@@ -1123,7 +1138,7 @@ toy-cdda-output-host-test:
+ 	set -e; for way in $(TOY_CDDA_OUTPUT_WAYS); do \
+ 	 $(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_TOY_CDDA_OUTPUT=1 -DKUI_TOY_CDDA_VOLUME=$$(echo $$way | cut -c1) -DKUI_TOY_CDDA_ADPCM=$$(echo $$way | cut -c2) -DKUI_TOY_CDDA_SPARE=$$(echo $$way | cut -c3) \
+ 	  -DKUI_TOY_CDDA_AUDIO64=$$(echo $${way}0 | cut -c4) -DKUI_TOY_CDDA_RETURN=$$(echo $${way}00 | cut -c5) \
+-	  -DKUI_TOY_CDDA_LEND=$$(echo $${way}000 | cut -c6) \
++	  -DKUI_TOY_CDDA_LEND=$$(echo $${way}000 | cut -c6) -DKUI_TOY_CDDA_RESERVE=$$(echo $${way}0000 | cut -c7) \
+ 	  -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 tests/test_toy_cdda_output.c $(TOY_CDDA_OUTPUT_SRC) -o $(BUILD)/test-toy-cdda-output-$$way; \
+ 	 ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-output-$$way; done
+ toy-cdda-output-mutation-check:
+@@ -1223,6 +1238,7 @@ endif
+ 	@mkdir -p $(BUILD)
+ 	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_TOY_CDDA_OUTPUT=1 -DKUI_TOY_CDDA_VOLUME=1 -DKUI_TOY_CDDA_ADPCM=1 -DKUI_TOY_CDDA_SPARE=1 \
+ 	 -DKUI_TOY_CDDA_AUDIO64=1 -DKUI_TOY_CDDA_RETURN=1 $(if $(filter 1,$(TOY_CDDA_LEND)),-DKUI_TOY_CDDA_LEND=1) \
++	 $(if $(filter 1,$(TOY_CDDA_RESERVE)),-DKUI_TOY_CDDA_RESERVE=1) \
+ 	 -DKUI_TOY_CDDA_OUTPUT_HOST_TEST=1 tests/test_toy_cdda_output_audio64.c \
+ 	 $(TOY_CDDA_OUTPUT_SRC) -o $(BUILD)/test-toy-cdda-output-audio64-take
+ 	ASAN_OPTIONS=detect_leaks=0 python3 -I tests/test_toy_cdda_output_audio64_take.py $(BUILD)/test-toy-cdda-output-audio64-take \
+diff --git a/src/loader/toy_cdda_output.c b/src/loader/toy_cdda_output.c
+index 6d7ea1cf..30c03372 100644
+--- a/src/loader/toy_cdda_output.c
++++ b/src/loader/toy_cdda_output.c
+@@ -144,6 +144,19 @@
+  * since is put back and counts as a port played. MANATEE and NAMIHEI keep
+  * their rule.
+  *
++ * RESERVE (Test 96), under LEND: while AUDIO64's music is keyed, ports 62
++ * and 63's playing bytes are 0xFF, as the driver's own group play (0x9C)
++ * leaves them for the US Toy Commander adapter: the game's choice of a free
++ * port, if it reads them, passes the two by. The look after a key-on marks
++ * them; the look after the music's key-off (its end, a pause, a start over,
++ * a take) sets them back to 0, but for a port taken, whose byte is the
++ * game's. While the music is keyed the bytes are the output's own: a take
++ * is then only a channel whose first register no longer names the ring and
++ * is keyed on (the game's play); one keyed off is a drop, as before. The
++ * store is the whole word of ports 60 to 63, made only where it changes
++ * them, right after the look's read (ports 60 and 61's bytes as read).
++ * MANATEE and NAMIHEI are unchanged.
++ *
+  * The driver facts are readings of the drivers (docs/cd-audio-corpus.md;
+  * tools/manatee_read.py runs each build's start-up and timer interrupt);
+  * that a build leaves these two channels alone in play is Test 84's console
+@@ -189,6 +202,12 @@
+ #if KUI_TOY_CDDA_LEND && !KUI_TOY_CDDA_RETURN
+ #error "Test 95's lend for a moved register is RETURN's (KUI_TOY_CDDA_RETURN)"
+ #endif
++#ifndef KUI_TOY_CDDA_RESERVE
++#define KUI_TOY_CDDA_RESERVE 0
++#endif
++#if KUI_TOY_CDDA_RESERVE && !KUI_TOY_CDDA_LEND
++#error "Test 96's reserve of ports 62 and 63 is LEND's (KUI_TOY_CDDA_LEND)"
++#endif
+ #if KUI_TOY_CDDA_RETURN
+ /* Test 94 (RETURN): how long both channels' playing bytes stay 0 before
+  * the music returns to them, in TMU0's ticks: a second. */
+@@ -545,7 +564,22 @@ static int records(struct bus *b, bool busy[2]) {
+         if(other == PORTS_HYBRID)return 3;
+         if(other != PORTS_AUDIO64)return 0;
+         /* (Channels 62 and 63: the upper half of one aligned word.) */
++#if KUI_TOY_CDDA_RESERVE
++        /* (Test 96: keyed, the two bytes are marked 0xFF and are ours;
++         * after a key-off, those quiet() left in the spare ring's unused
++         * place_at are cleared.) */
++        other = word + 60u;
++        if(!sound(b, other, &word))return -1;
++        const uint32_t mine = -O.keyed << 16, want = (word & ~O.place_at) | mine;
++        if(want != word) {
++            if(!turn(b))return -1;
++            write32(SOUND + other, want);
++        }
++        O.place_at = 0u;
++        word = want & ~mine;
++#else
+         if(!sound(b, word + 60u, &word))return -1;
++#endif
+         busy[0] = (word >> 16 & 255u) != 0u;
+         busy[1] = (word >> 24) != 0u;
+         return 1;
+@@ -724,8 +758,18 @@ static bool off(struct bus *b, const bool ours[2]) {
+ static void quiet(struct bus *b, const bool busy[2]) {
+     if(!O.keyed)return;
+     bool ours[2], on;
++#if KUI_TOY_CDDA_RESERVE
++    /* (Test 96: and the next look sets the two ports' playing bytes back to
++     * 0, but for a port taken: the game's play there marks it so.) */
++    for(unsigned side = 0; side < 2u; ++side) {
++        ours[side] = !busy[side] && held(b, side, &on) == 1;
++        if(!busy[side])O.place_at |= UINT32_C(0xff0000) << 8 * side;
++    }
++    if(b->ok && off(b, ours))O.keyed = 0u;
++#else
+     for(unsigned side = 0; side < 2u; ++side)ours[side] = !busy[side] && held(b, side, &on) == 1;
+     if(b->ok && off(b, ours))O.keyed = 0u;
++#endif
+ }
+ static void key_on(struct bus *b) {
+     static const uint16_t image[] = {0x1fu, 0x1fu, 0u, 0x4210u, 0u, 0u, 4u,
+@@ -1277,7 +1321,10 @@ static bool rewritten(struct bus *b) {
+     uint32_t value;
+     if(!stable(b, channel(side) + 0x18u, &value))return true;
+     if(!(value & 0xffffu))return false;
++#if !KUI_TOY_CDDA_RESERVE
++    /* (Test 96, RESERVE: WR's count of pitches found is not kept.) */
+     ++O.lend.half[3];
++#endif
+     (void)put(b, channel(side) + 0x18u, 0u);
+     return true;
+ }
+@@ -1312,7 +1359,10 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
+         if(!state) {
+             /* Another driver, or this one being started again: the channels
+              * and the memory are its own, and nothing more is written. */
+-#if KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE
++#if KUI_TOY_CDDA_RESERVE
++            /* (Test 96: and no bytes are cleared in its memory.) */
++            O.keyed = O.family = O.placed = O.spare = O.place_at = 0u;
++#elif KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE
+             /* (Test 95: the spare ring's place() reads no try, for room.) */
+             O.keyed = O.family = O.placed = O.spare = 0u;
+ #else
+@@ -1562,7 +1612,10 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
+ #if KUI_TOY_CDDA_LEND
+             /* (Test 95, for the report: the game's pitch, with its side in
+              * bit 10, which the chip does not use, as bit 15 is not.) */
++#if !KUI_TOY_CDDA_RESERVE
++            /* (Test 96, RESERVE: PV is not kept.) */
+             if(i == 2u)O.lend.half[1] = (uint16_t)(value | side << 10);
++#endif
+ #endif
+             if(!put(b, channel(side) + at[i], want[i]))return;
+             if(i == 4u) {
+@@ -1590,7 +1643,10 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
+             stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 0x10u);
+             O.key_tick = O.played_tick = O.last_tick;
+         } else {
++#if !KUI_TOY_CDDA_RESERVE
++            /* (Test 96, RESERVE: MV's count is not kept.) */
+             ++O.lend.half[0];
++#endif
+             O.why_detail = UINT32_C(1) << 16;
+             restart(b, busy);
+         }
+diff --git a/src/loader/toy_suite_report_save.inc b/src/loader/toy_suite_report_save.inc
+index 80a6c439..ce3e40b0 100644
+--- a/src/loader/toy_suite_report_save.inc
++++ b/src/loader/toy_suite_report_save.inc
+@@ -348,7 +348,15 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
+          * looks a second and more into their ring (LD's low half counts a
+          * play's start too). Its high half: FB's count, the times MANATEE
+          * 2's level bytes stood in for mixers that read nothing. */
+-#if KUI_TOY_CDDA_OUTPUT_LEND
++#if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
++        /* Test 96 (RESERVE): MV and WR are not kept, for the room of the
++         * ports' marks: CD O MX L2 LOST. */
++        toy_report_short(at,end,"CD O MX L2 LOST",
++            (uint32_t[]){o->mixer[0]|o->mixer[1]<<16,
++                toy_cdda_cap(o->lead_run,0xffffu)|toy_cdda_cap(o->fallbacks,0xffffu)<<16,
++                toy_cdda_cap(o->lends,255u)|toy_cdda_cap(o->refusals,255u)<<8|
++                    toy_cdda_cap(o->lost_guard,255u)<<16|toy_cdda_cap(o->skipped_stack,255u)<<24},3u);
++#elif KUI_TOY_CDDA_OUTPUT_LEND
+         /* Test 95 (LEND): MV in LD's place and WR in AT's, TM's gone, LOST's
+          * low byte the plays lent for a register moved. MV: rings begun
+          * again for a register of the ring the game moved a second and more
+@@ -895,9 +903,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
+      * Test 93: Test 92's with AUDIO64's standalone builds (AUDIO64); Test
+      * 94: Test 93's with the music's return to the channels AUDIO64's game
+      * took (RETURN); Test 95: Test 94's with a register the game moves
+-     * spending no start over (LEND). */
++     * spending no start over (LEND); Test 96: Test 95's with ports 62 and
++     * 63 marked playing while the music is keyed (RESERVE). */
+ #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
+-    test=95u;
++    test=96u;
+ #else
+     test=85u;
+ #endif
