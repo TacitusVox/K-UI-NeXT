@@ -332,7 +332,13 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
             (uint32_t[]){o->keys,o->restarts,o->underruns,o->clock_faults,
                 toy_cdda_cap(o->drops,0xffffu)|toy_cdda_cap(o->rekeys,0xffffu)<<16,
                 toy_cdda_cap(o->takes,0xffffu)|toy_cdda_cap(o->fixes,0xffffu)<<16},6u);
-#if KUI_TOY_CDDA_OUTPUT_RETURN
+#if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
+        /* Test 96 (RESERVE): LONG and TICK are not kept. */
+        toy_report_short(at,end,"CD O HB KB SKIP",
+            (uint32_t[]){o->heartbeats,o->bytes>>10,
+                toy_cdda_cap(o->skipped_bl,255u)<<24|toy_cdda_cap(o->skipped_dma,255u)<<16|
+                    toy_cdda_cap(o->timeouts,255u)<<8|toy_cdda_cap(o->faults,255u)},3u);
+#elif KUI_TOY_CDDA_OUTPUT_RETURN
         toy_report_short(at,end,"CD O HB LONG TICK KB SKIP",
             (uint32_t[]){o->heartbeats,o->longest,o->bus_ticks,o->bytes>>10,
                 toy_cdda_cap(o->skipped_bl,255u)<<24|toy_cdda_cap(o->skipped_dma,255u)<<16|
@@ -348,7 +354,14 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
          * looks a second and more into their ring (LD's low half counts a
          * play's start too). Its high half: FB's count, the times MANATEE
          * 2's level bytes stood in for mixers that read nothing. */
-#if KUI_TOY_CDDA_OUTPUT_LEND
+#if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
+        /* Test 96 (RESERVE): MV, L2 and WR are not kept, for the room of
+         * the ports' marks: CD O MX LOST. */
+        toy_report_short(at,end,"CD O MX LOST",
+            (uint32_t[]){o->mixer[0]|o->mixer[1]<<16,
+                toy_cdda_cap(o->lends,255u)|toy_cdda_cap(o->refusals,255u)<<8|
+                    toy_cdda_cap(o->lost_guard,255u)<<16|toy_cdda_cap(o->skipped_stack,255u)<<24},2u);
+#elif KUI_TOY_CDDA_OUTPUT_LEND
         /* Test 95 (LEND): MV in LD's place and WR in AT's, TM's gone, LOST's
          * low byte the plays lent for a register moved. MV: rings begun
          * again for a register of the ring the game moved a second and more
@@ -895,9 +908,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * Test 93: Test 92's with AUDIO64's standalone builds (AUDIO64); Test
      * 94: Test 93's with the music's return to the channels AUDIO64's game
      * took (RETURN); Test 95: Test 94's with a register the game moves
-     * spending no start over (LEND). */
+     * spending no start over (LEND); Test 96: Test 95's with ports 62 and
+     * 63 marked playing while the music is keyed (RESERVE). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=95u;
+    test=96u;
 #else
     test=85u;
 #endif

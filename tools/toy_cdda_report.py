@@ -45,6 +45,17 @@ def ms(ticks):
 
 
 def read(rows, v):
+    # (Test 96, RESERVE: CD O HB KB SKIP and CD O MX LOST, without LONG, TICK,
+    # MV, L2 and WR. They are read as Test 95's rows with those fields 0, and
+    # said not kept.)
+    reserve = 'CD O MX LOST' in v
+    if reserve:
+        m = v['CD O MX LOST']
+        v[LEND_ROW] = [m[0], 0, 0xffff, 0, m[1]]
+        print('   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts')
+    if 'CD O HB KB SKIP' in v:
+        h = v['CD O HB KB SKIP']
+        v['CD O HB LONG TICK KB SKIP'] = [h[0], 0, 0, h[1], h[2]]
     if 'CD P P2 PA RE END LAP' in v:
         p = v['CD P P2 PA RE END LAP']
         print('   the game: %d PLAY, %d PLAY2, %d PAUSE, %d RELEASE; %d plays ended, %d laps' % tuple(p))
