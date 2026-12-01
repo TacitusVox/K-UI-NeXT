@@ -1,0 +1,6 @@
+build-ok
+linked-ok
+vga-ok
+gamevga-ok
+PASS the installed K-UI 8e1161da2808 contains 72ffad13f3df
+build/t99-main text=49364 data=12 bss=24352 free=0 limit=ac111400 bss_end=ac111400

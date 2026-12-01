@@ -1,0 +1,96 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Reader-Test-99-01DEC2026-0950-CST-a7625b8.zip",
+  "prepared": "2026-12-01 09:50 CST (America/Chicago)",
+  "test": 99,
+  "source_commit": "a7625b8b30dcf1c6d694c7b50703dab5637ff53e",
+  "gui": {
+    "build": "8e1161da2808",
+    "replaced": false,
+    "required": "the running K-UI 8e1161da2808 (Test 91's, seen in the owner's launch reports of 29 November 2026); check_gui_lines.py --installed-has 72ffad13 passed: it carries the CD music reader route"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 349452,
+      "sha256": "ea0c8f72c9fd11d5c752bfeb6479fafc698c3a4e1f9b5662becae370376b568d",
+      "runtime": {
+        "format": 1,
+        "build": "a7625b8b30dc",
+        "payload_bytes": 349388,
+        "memory_bytes": 349388,
+        "crc32": "3bf52493"
+      },
+      "status": "replaced: the CD music reader, Test 99: Test 97's reader with one change, ports 62 and 63 kept marked through the music's silences for the ports the game does not hold; the game's plays over the marks seen by their key, and its ends left at 0 until the music's next prime (TOY_CDDA_RESERVE); report: the plays over the marks and the free ports at a take counted, PIPE/AHEAD/X rows left out; manual copy only, no updater catalog entry",
+      "recipe": "make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 BUILD_ID=a7625b8b30dc BUILD=build/t99-main build/t99-main/retail-toy-test-99.kui; packaged as KUI/apps/games/retail-native-cdda.kui (never the recipe's intermediate build/t99-main/retail-native-dual.kui)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "16a437133e2270d8455ad22ac8a6336f20a99e66149d86c90696fd0c427401ab",
+      "status": "replaced: a new blank report file of this test, 100 slots, ID D95DC6A38A2ED938A126F71B9ACB913A; no software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 349420,
+      "sha256": "f3bd77cd5aa5706c892c4ec315c7402941fc2a950736a737b7c44d19cefabebc",
+      "runtime": {
+        "format": 1,
+        "build": "794746c77700",
+        "payload_bytes": 349356,
+        "memory_bytes": 349356,
+        "crc32": "ea7c9f18"
+      },
+      "status": "for going back only: copied over KUI/apps/games/retail-native-cdda.kui it restores Test 97's delivered module (docs/evidence/cdda-background-test-97/), the measured baseline; its report says TEST 97"
+    }
+  ],
+  "retained": {
+    "KUI/boot.kui and KUI/runtime.kui": {
+      "role": "the running K-UI, which this round does not replace; it must be Test 91's",
+      "expected": {
+        "8e1161da2808": {
+          "bytes": 3847644,
+          "sha256": "6c70b800306b53d0a84df0d6ceafc3bb5a117c12a13c5d2a85e7d8face6560fa",
+          "build": "8e1161da2808",
+          "payload_crc32": "5a44a8e5"
+        }
+      }
+    },
+    "KUI/apps/games/retail-native-dual.kui": {
+      "role": "the owner's own New reader, for CD music Off; never replaced or read for CD music On",
+      "expected": "290,104 bytes (f8807cb16561, installed) or 313,696 bytes (Main's VGA build)"
+    },
+    "KUI/apps/games/cdda-toy-raw.kui": {
+      "role": "Toy Commander's exact CD music adapter, kept by the K-UI for CD music On",
+      "expected": {
+        "this line's resource": {
+          "bytes": 85376,
+          "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2",
+          "build": "f8807cb16561",
+          "payload_crc32": "0f2775eb"
+        }
+      }
+    },
+    "KUI/apps/games/retail-cdda-mdk2.kui": {
+      "role": "MDK2's exact CD music adapter",
+      "expected": {
+        "this line's resource": {
+          "bytes": 67396,
+          "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56",
+          "build": "f8807cb16561",
+          "payload_crc32": "af320cfd"
+        }
+      }
+    },
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "the K-UI (boot.kui, runtime.kui), updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics before copying and after the cold boot: Running K-UI 3.0 RC1 SD runtime build 8e1161da2808",
+  "report_file": {
+    "id": "D95DC6A38A2ED938A126F71B9ACB913A",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

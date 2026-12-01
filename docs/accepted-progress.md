@@ -56,6 +56,15 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the reserve with the game's sounds respected: delivered 1 December, a7625b8b30dc, 2026-12-01
+
+Delivered: `KUI-CD-Music-Reader-Test-99-01DEC2026-0950-CST-a7625b8.zip`, the CD
+music reader only, build `a7625b8b30dc`, manual copy, for K-UI `8e1161da2808`
+([record](cdda-background-test-99.md)). Test 98's marks kept through silences,
+with its two faults mended (the game's play over a mark seen; its end left at
+0 until the next prime). Test 97 stays the baseline in CONTROL/. Console test
+pending. Not an accepted component.
+
 ## CD music reader, the music's channels reserved: delivered 1 December, 3ad66f7f623a, 2026-12-01
 
 Delivered: `KUI-CD-Music-Reader-Test-98-01DEC2026-0807-CST-3ad66f7.zip`, the CD
