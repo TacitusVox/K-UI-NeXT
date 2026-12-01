@@ -909,9 +909,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * 94: Test 93's with the music's return to the channels AUDIO64's game
      * took (RETURN); Test 95: Test 94's with a register the game moves
      * spending no start over (LEND); Test 96: Test 95's with ports 62 and
-     * 63 marked playing while the music is keyed (RESERVE). */
+     * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
+     * from the prime on (RESERVE). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=96u;
+    test=97u;
 #else
     test=85u;
 #endif
