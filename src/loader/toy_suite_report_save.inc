@@ -912,7 +912,7 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=97u;
+    test=98u;
 #else
     test=85u;
 #endif

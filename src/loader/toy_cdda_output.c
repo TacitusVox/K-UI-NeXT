@@ -144,7 +144,8 @@
  * since is put back and counts as a port played. MANATEE and NAMIHEI keep
  * their rule.
  *
- * RESERVE (Test 96), under LEND: while AUDIO64's music is keyed, ports 62
+ * RESERVE (Test 96; Test 98 makes it last from the first look on, keyed or
+ * not, records()), under LEND: while AUDIO64's music is keyed, ports 62
  * and 63's playing bytes are 0xFF, as the driver's own group play (0x9C)
  * leaves them for the US Toy Commander adapter: the game's choice of a free
  * port, if it reads them, passes the two by. The look after a key-on marks
@@ -568,21 +569,27 @@ static int records(struct bus *b, bool busy[2]) {
         if(other != PORTS_AUDIO64)return 0;
         /* (Channels 62 and 63: the upper half of one aligned word.) */
 #if KUI_TOY_CDDA_RESERVE
-        /* (Test 96: keyed, the two bytes are marked 0xFF and are ours;
-         * after a key-off, those quiet() left in the spare ring's unused
-         * place_at are cleared.) */
+        /* (Test 98: from an admitted driver's first look on, ports 62 and
+         * 63 stay marked playing, whether the music is keyed or not, as the
+         * adapters' driver-played ring keeps them: the game's own choice of
+         * port then passes them by between plays, in pauses and while the
+         * music is lent too. A port's byte that already played at that first
+         * look, or that a take by the first register found the game's
+         * (place_at), is the game's until the driver ends its sound and it
+         * reads 0; then it is marked again. place_try: the first look made.) */
         other = word + 60u;
         if(!sound(b, other, &word))return -1;
-        /* (Test 97, RESERVE: marked from the prime on, so that the game
-         * sees the ports busy before the key-on, not one heartbeat after.) */
-        const uint32_t mine = -(uint32_t)(O.keyed | (O.phase == KUI_TOY_CDDA_OUT_PRIME)) << 16,
-            want = (word & ~O.place_at) | mine;
+        if(!O.place_try) {
+            O.place_try = 1u;
+            O.place_at = word & UINT32_C(0xffff0000);
+        }
+        O.place_at &= word;
+        const uint32_t want = word | (UINT32_C(0xffff0000) & ~O.place_at);
         if(want != word) {
             if(!turn(b))return -1;
             write32(SOUND + other, want);
         }
-        O.place_at = 0u;
-        word = want & ~mine;
+        word &= O.place_at;
 #else
         if(!sound(b, word + 60u, &word))return -1;
 #endif
@@ -762,29 +769,10 @@ static bool off(struct bus *b, const bool ours[2]) {
 /* What was keyed on is keyed off, on the channels that are still ours: free
  * by the driver's records and naming the ring. */
 static void quiet(struct bus *b, const bool busy[2]) {
-#if KUI_TOY_CDDA_RESERVE
-    /* (Test 97: a prime given up before its key-on was marked too: its
-     * bytes are cleared at the next look as a key-off's are.) */
-    if(!O.keyed) {
-        if(!(busy[0] | busy[1]))O.place_at = UINT32_C(0xffff0000);
-        return;
-    }
-#else
     if(!O.keyed)return;
-#endif
     bool ours[2], on;
-#if KUI_TOY_CDDA_RESERVE
-    /* (Test 96: and the next look sets the two ports' playing bytes back to
-     * 0, but for a port taken: the game's play there marks it so.) */
-    for(unsigned side = 0; side < 2u; ++side) {
-        ours[side] = !busy[side] && held(b, side, &on) == 1;
-        if(!busy[side])O.place_at |= UINT32_C(0xff0000) << 8 * side;
-    }
-    if(b->ok && off(b, ours))O.keyed = 0u;
-#else
     for(unsigned side = 0; side < 2u; ++side)ours[side] = !busy[side] && held(b, side, &on) == 1;
     if(b->ok && off(b, ours))O.keyed = 0u;
-#endif
 }
 static void key_on(struct bus *b) {
     static const uint16_t image[] = {0x1fu, 0x1fu, 0u, 0x4210u, 0u, 0u, 4u,
@@ -1376,7 +1364,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
              * and the memory are its own, and nothing more is written. */
 #if KUI_TOY_CDDA_RESERVE
             /* (Test 96: and no bytes are cleared in its memory.) */
-            O.keyed = O.family = O.placed = O.spare = O.place_at = 0u;
+            O.keyed = O.family = O.placed = O.spare = O.place_at = O.place_try = 0u;
 #elif KUI_TOY_CDDA_LEND && KUI_TOY_CDDA_SPARE
             /* (Test 95: the spare ring's place() reads no try, for room.) */
             O.keyed = O.family = O.placed = O.spare = 0u;
@@ -1596,6 +1584,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
         if(!holds) {
             ++O.takes;
             busy[side] = true;
+#if KUI_TOY_CDDA_RESERVE
+            O.place_at |= UINT32_C(0xff0000) << 8 * side;
+#endif
             stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 4u << side);
 #if KUI_TOY_CDDA_RETURN
             O.key_tick = O.played_tick = O.last_tick;
@@ -1656,9 +1647,7 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
      * would otherwise lend each ring that a return keys on.) */
     if(moved && O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
         if(O.played < RUN_FRAMES && O.why_detail) {
-#if !KUI_TOY_CDDA_RESERVE
             ++O.lends;
-#endif
             stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 0x10u);
             O.key_tick = O.played_tick = O.last_tick;
         } else {
@@ -1870,14 +1859,6 @@ void kui_toy_cdda_output_terminal(void) {
     struct bus b;
     bool busy[2];
     if(!bus_begin(&b, read32(TCNT0), &sr))return;
-#if KUI_TOY_CDDA_RESERVE
-    /* (Test 96: and a second look clears the two ports' playing bytes.) */
-    if(O.family && owned(&b, busy, &why) == 1) {
-        quiet(&b, busy);
-        (void)owned(&b, busy, &why);
-    }
-#else
     if(O.family && owned(&b, busy, &why) == 1)quiet(&b, busy);
-#endif
     bus_end(&b, sr);
 }
