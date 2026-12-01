@@ -137,3 +137,13 @@ bytes, it never gives 62/63 to a sound of its own, and no pitch writes follow.
 That is the "reserve two channels" SWAT suggested, and it is the next design
 to bring into the CD music reader under AUDIO64. Its known cost there: the
 adapter's slow movies came from its worker, not from this packet sequence.
+
+**The owner's US check (1 December 2026).** On the US Toy Commander with CD
+music On (K-UI `8e1161da2808` binds it to `cdda-toy-raw.kui` on the Standard
+reader, whatever the Background setting), the music had no breaks in play. The
+opening movies were slideshows again, and play was much less fluid than the
+PAL copy's on the CD music reader. The owner: "didn't appear to have any
+breaks in the audio". That supports the adapter's driver-played,
+channel-reserving way for the music. The movies and fluid play are the CD
+music reader's (Tests 91 to 95). Next: the driver-played ring inside the CD
+music reader under AUDIO64. Then route the US copy to it.
