@@ -39,3 +39,28 @@ recipe without the switch differs only in the suite digit (the implementer).
 419,967 bytes, SHA-256
 `67b7f529cc28a9f85db052f268b88c74a1cbd37c0243c2ff44624214d5354431`. The module
 is 349,420 bytes, payload CRC32 `88178060`.
+
+## Console result
+
+The owner's files of 1 December 2026 (`console-2026-12-01/`). The launch
+reports, timing files and the Diagnostics log name build `c20af4f53e52`, CRC32
+`88178060`. The owner: "Did better, but ultimately still failed." The tool reads
+Test 96's rows as Test 95's, so the MV, PV and WR fields show 0 ("not kept").
+
+| Slot | Game | Music | Takes / returns | Lends | Restarts: dry, other | Holds |
+|---|---|---|---|---|---|---|
+| 000 | PAL Toy Commander | launched, no report saved | | | | |
+| 001 | PAL Toy Commander | 500.3 s | 8 / 39 | 34 | 65 (7.8 a minute), 53 | 213.9 s, 5.5 s a time |
+| 002 | PAL Toy Commander again | 180.1 s | 0 / 0 | 0 | 20 (6.7 a minute), 0 | none |
+| 003 | Mr. Driller | 78.8 s | 0 / 0 | 0 | 0 | none (unchanged) |
+
+- **Reserving helped.** Holds fell from 32 s a time (Test 95) to 5.5 s. Takes
+  fell to 8. The 2-minute repeat had no take and no lend at all.
+- **The game still writes the pitch** in long sessions: 34 lends, and about 53
+  restarts that can only be moved registers (MV is not kept in this build).
+- **Dry rings are now the main break:** 7.8 and 6.7 a minute, a short break
+  every 8 to 9 s of music. Next: the dry rings (the 0x18C clock and a smaller
+  DRIFT_FRAMES for 1.80d.2; a full prime after a dry ring), and why the game
+  still writes the reserved ports.
+- What "failed" means, and slot 000 (launched, no report saved), are still to
+  be asked.
