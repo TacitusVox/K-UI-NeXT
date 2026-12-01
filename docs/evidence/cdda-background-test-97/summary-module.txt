@@ -1,0 +1,6 @@
+build-ok
+linked-ok
+vga-ok
+gamevga-ok
+PASS the installed K-UI 8e1161da2808 contains 72ffad13f3df
+{"format":1,"build":"794746c77700","payload_bytes":349356,"memory_bytes":349356,"crc32":"ea7c9f18"}
