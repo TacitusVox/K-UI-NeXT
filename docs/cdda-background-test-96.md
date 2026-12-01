@@ -64,3 +64,37 @@ Test 96's rows as Test 95's, so the MV, PV and WR fields show 0 ("not kept").
   still writes the reserved ports.
 - What "failed" means, and slot 000 (launched, no report saved), are still to
   be asked.
+
+**The owner, 1 December 2026:** "the music eventually ended up dying and not
+starting up again until a random sound effect reset things."
+
+**Reading [inf, from the code at `c20af4f5`].** A play stays lent while a
+port's playing byte reads 0xFF. A take seen by register 0 keeps that port's
+byte, because `quiet()` releases only the sides not busy. Two known ways leave
+the byte at 0xFF with no game sound that will ever end:
+- the game's group play (0x9C) onto a channel the music holds keyed on. The
+  game's sound never starts, the channel keeps the music's looping voice, and
+  the driver's poll never sees it stand still (Test 94's review, finding 4);
+- the key-on race (Test 94's Known limits).
+
+Only the game's next one-shot on that port, played and ended by the driver,
+clears the byte, and the music then returns a second later. That matches "a
+random sound effect reset things". Test 96 also marks the bytes one heartbeat
+*after* the key-on, which leaves the game a window to choose 62/63 while the
+music's voice is already keyed.
+
+**Test 97, proposed (one change each, cheapest first):**
+1. **Mark before the key-on:** set the two playing bytes in the key-on
+   heartbeat, before the key-on strobe, not one heartbeat after. This closes
+   the window in which the game sees the ports free while the music's voice is
+   keyed, the likeliest door to a 0x9C onto a held channel. Room: a few bytes,
+   by moving code, not adding it.
+2. **Unstick:** if a play has been lent for more than a few seconds with a
+   port's byte at 0xFF and no pitch written, key that channel off once, so
+   that the driver's poll can end the port. The cost: a genuinely long game
+   loop on that port would be cut once. The owner decides.
+3. **Dry rings (7.8 a minute):**
+   - clock the ring by AUDIO64 1.80a–e's own count at 0x18C, and shrink
+     DRIFT_FRAMES for those builds (up to 46 ms more lead);
+   - after a dry ring, prime to the full lead before the key-on.
+   This needs room (Test 94's dry-ring study).
