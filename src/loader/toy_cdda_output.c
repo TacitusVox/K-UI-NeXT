@@ -144,22 +144,24 @@
  * since is put back and counts as a port played. MANATEE and NAMIHEI keep
  * their rule.
  *
- * RESERVE (Test 96; Test 98 makes it last from the first look on, keyed or
- * not, records()), under LEND: while AUDIO64's music is keyed, ports 62
- * and 63's playing bytes are 0xFF, as the driver's own group play (0x9C)
- * leaves them for the US Toy Commander adapter: the game's choice of a free
- * port, if it reads them, passes the two by. The look after a key-on marks
- * them; the look after the music's key-off (its end, a pause, a start over,
- * a take) sets them back to 0, but for a port taken, whose byte is the
- * game's. While the music is keyed the bytes are the output's own: a take
- * is then only a channel whose first register no longer names the ring and
- * is keyed on (the game's play); one keyed off is a drop, as before. The
- * store is the whole word of ports 60 to 63, made only where it changes
- * them, right after the look's read (ports 60 and 61's bytes as read; a
- * byte of theirs the sound CPU changes between that read and the store is
- * lost: a known limit). The terminal key-off looks again to clear them.
- * Room: MV, PV and WR, L2 (lead_run), LONG and TICK are not kept.
- * MANATEE and NAMIHEI are unchanged.
+ * RESERVE (Tests 96 to 99), under LEND: ports 62 and 63's playing bytes
+ * are 0xFF, as the driver's own group play (0x9C) leaves them for the US
+ * Toy Commander adapter: the game's choice of a free port, if it reads
+ * them, passes the two by. Test 99 marks them from an admitted driver's
+ * first look on, keyed or silent, but for a port the game holds: one found
+ * playing at that first look, one a take found, and one whose channel is
+ * keyed on while nothing of the music's is (the game played it over the
+ * mark). A port the game holds is not marked again until the music primes a
+ * ring, so that the driver's 0 at the end of the game's sound stays for the
+ * game to see (records()). The bytes of ports the game does not hold are
+ * the output's own: a take is then a channel whose first register no
+ * longer names the ring and is keyed on (the game's play); one keyed off is
+ * a drop, as before. The store is the whole word of ports 60 to 63, made
+ * only where it changes them, right after the look's read (ports 60 and
+ * 61's bytes as read; a byte of theirs the sound CPU changes between that
+ * read and the store is lost: a known limit). Room: MV, PV and WR, L2
+ * (lead_run), LONG and TICK are not kept; places counts the game's plays
+ * over the mark. MANATEE and NAMIHEI are unchanged.
  *
  * The driver facts are readings of the drivers (docs/cd-audio-corpus.md;
  * tools/manatee_read.py runs each build's start-up and timer interrupt);
@@ -548,6 +550,23 @@ static int driver(struct bus *b, uint32_t *why) {
     O.channel[1] = top ? 63u : 62u;
     return 1;
 }
+#if KUI_TOY_CDDA_RESERVE
+/* Test 99, for the report: how many of ports 0 to 61 the driver's bytes
+ * show free at a take and at a play of the game's over the mark, plus one;
+ * the most of any is kept (in PV's place, lend.half[1]): 0, none counted; 1,
+ * all 62 playing at each, as a choice of the lowest free port needs before
+ * it reaches 62 and 63. A bus that runs out leaves the look uncounted. */
+static void census(struct bus *b) {
+    uint32_t base, word, free = 1u;
+    if(!sound(b, 0xe0u, &base))return;
+    for(uint32_t at = 0u; at < 64u; at += 4u) {
+        if(!sound(b, base + at, &word))return;
+        if(at == 60u)word |= UINT32_C(0xffff0000);
+        for(unsigned i = 0; i < 4u; ++i, word >>= 8)free += !(word & 255u);
+    }
+    if(free > O.lend.half[1])O.lend.half[1] = (uint16_t)free;
+}
+#endif
 /* The two channels by the driver's own records: 1 read, with whether the
  * game uses each; 0 the records do not prove them; 2 they are proved and
  * leave no two channels (KUI_TOY_CDDA_OUT_PROOF_SPLIT); -1 the bus. */
@@ -569,27 +588,46 @@ static int records(struct bus *b, bool busy[2]) {
         if(other != PORTS_AUDIO64)return 0;
         /* (Channels 62 and 63: the upper half of one aligned word.) */
 #if KUI_TOY_CDDA_RESERVE
-        /* (Test 98: from an admitted driver's first look on, ports 62 and
-         * 63 stay marked playing, whether the music is keyed or not, as the
-         * adapters' driver-played ring keeps them: the game's own choice of
-         * port then passes them by between plays, in pauses and while the
-         * music is lent too. A port's byte that already played at that first
-         * look, or that a take by the first register found the game's
-         * (place_at), is the game's until the driver ends its sound and it
-         * reads 0; then it is marked again. place_try: the first look made.) */
+        /* (Test 99: from an admitted driver's first look on, ports 62 and
+         * 63 stay marked playing, whether the music is keyed or not, but
+         * for a port the game holds (place_at): the game's own choice of
+         * port then passes them by between plays and in pauses too. A port
+         * is the game's from a first look that finds it playing, from a take
+         * by the first register, or, with nothing keyed, from its channel
+         * keyed on: the game played it over the mark, whose byte its play
+         * leaves 0xFF (counted in places). It stays the game's, unmarked,
+         * until the music primes a ring again (work()): the driver's 0 at
+         * the end of the game's sound stays there for the game to see.
+         * Test 98 marked it again at that 0 and saw no play over the mark:
+         * the game drove the two channels as its own (TK 12, put back 103).
+         * place_try: the first look made.) */
         other = word + 60u;
         if(!sound(b, other, &word))return -1;
         if(!O.place_try) {
             O.place_try = 1u;
             O.place_at = word & UINT32_C(0xffff0000);
         }
-        O.place_at &= word;
+        const uint32_t was = O.place_at;
+        if(!O.keyed) {
+            /* (Channels 62 and 63 are neighbours: the look reads both,
+             * and counts once however many it finds.) */
+            uint32_t at = channel(0), mask = UINT32_C(0xff0000), key;
+            do {
+                if(!stable(b, at, &key))return -1;
+                if(key & KEY_BIT)O.place_at |= mask;
+                at += 0x80u;
+            } while((mask <<= 8));
+        }
         const uint32_t want = word | (UINT32_C(0xffff0000) & ~O.place_at);
         if(want != word) {
             if(!turn(b))return -1;
             write32(SOUND + other, want);
         }
         word &= O.place_at;
+        if(O.place_at != was) {
+            ++O.places;
+            census(b);
+        }
 #else
         if(!sound(b, word + 60u, &word))return -1;
 #endif
@@ -1494,6 +1532,11 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
         O.finished = O.written = O.played = O.broken = O.at = O.carried = 0u;
         O.coder[0] = O.coder[1] = (struct kui_toy_cdda_coder){0, 127u};
         O.phase = KUI_TOY_CDDA_OUT_PRIME;
+#if KUI_TOY_CDDA_RESERVE
+        /* (Test 99: the ports the game held are free by their bytes here,
+         * and the music takes both back: marked from the next look on.) */
+        O.place_at = 0u;
+#endif
 #if !KUI_TOY_CDDA_AUDIO64
         O.prime_ticks = now;
 #endif
@@ -1590,6 +1633,9 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
             stop(b, busy, KUI_TOY_CDDA_OUT_SILENT, KUI_TOY_CDDA_OUT_WHY_TAKE, 4u << side);
 #if KUI_TOY_CDDA_RETURN
             O.key_tick = O.played_tick = O.last_tick;
+#endif
+#if KUI_TOY_CDDA_RESERVE
+            census(b);
 #endif
             return;
         }

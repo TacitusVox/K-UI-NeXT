@@ -117,8 +117,15 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * that was free and how long the wire stood still for timer waits. */
     /* PT: the parts this build has (1 STAY, 2 LATER, 4 RING, 8 QUIT, 10 HOT, 20 COPY, 40 GAP, 80 APART,
      * 100 SEQ, 200 ANY, 400 TITLES, 800 QUERY, 1000 TIMER, 2000 STAND). */
+#if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
+    /* Test 99 (RESERVE): PIPE, AHEAD and X, the movie reader's rows of
+     * Tests 76 to 79, are left out for the room of the game's plays over
+     * the marks (toy_cdda_output.c, records()). SD BLK stays. */
+    (void)ahead;
+#else
     toy_report_short(at,end,"PIPE B I CALLS IRQ STAY PT",
         (uint32_t[]){ahead[2],ahead[3],ahead[4],ahead[5],w->stays,(uint32_t)KUI_TOY_WIRE_PARTS},6u);
+#endif
 #if KUI_TOY_WIRE_SEQ
     /* Test 77: PIPE's and AHEAD's B and I are the windows opened by a read
      * inside a movie's file and the sectors served from them, as before.
@@ -131,6 +138,7 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * serve. In their room the wire's standstill
      * by piece and the capacity of the player's buffer are left out: both
      * have served. */
+#if !(defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE)
     toy_report_short(at,end,"AHEAD B I HIT EDC STOP OS",
         (uint32_t[]){ahead[0],ahead[1],ra->stats.hit_requests,
             ra->stats.producer_blocks,ra->stats.abandoned,w->other_sectors},6u);
@@ -138,6 +146,7 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
         (uint32_t[]){w->other_windows,w->drops[KUI_TOY_WIRE_DROP_ERROR],w->drops[KUI_TOY_WIRE_DROP_IDLE],
             w->drops[KUI_TOY_WIRE_DROP_COMMAND],w->drops[KUI_TOY_WIRE_DROP_WAITING],
             w->drops[KUI_TOY_WIRE_DROP_OTHER]},6u);
+#endif
 #if KUI_TOY_WIRE_ANY
     /* Test 78: requests of more than sixty sectors a window served to
      * their end, their sectors, and requests a window had begun to serve
@@ -356,10 +365,13 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
          * 2's level bytes stood in for mixers that read nothing. */
 #if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
         /* Test 96 (RESERVE): MV, L2 and WR are not kept, for the room of
-         * the ports' marks: CD O MX LOST. */
+         * the ports' marks: CD O MX LOST. Test 99: LOST's second byte is the
+         * most of ports 0 to 61 found free at a take or at a play of the
+         * game's over the mark (lend.half[1]), in the refusals' place (the
+         * card rows count its refusals too). */
         toy_report_short(at,end,"CD O MX LOST",
             (uint32_t[]){o->mixer[0]|o->mixer[1]<<16,
-                toy_cdda_cap(o->lends,255u)|toy_cdda_cap(o->refusals,255u)<<8|
+                toy_cdda_cap(o->lends,255u)|toy_cdda_cap(o->lend.half[1],255u)<<8|
                     toy_cdda_cap(o->lost_guard,255u)<<16|toy_cdda_cap(o->skipped_stack,255u)<<24},2u);
 #elif KUI_TOY_CDDA_OUTPUT_LEND
         /* Test 95 (LEND): MV in LD's place and WR in AT's, TM's gone, LOST's
@@ -912,7 +924,7 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=98u;
+    test=99u;
 #else
     test=85u;
 #endif

@@ -532,9 +532,42 @@ static uint32_t driver_ticks(void) {
     if(count_slow)return (uint32_t)(chip * 882u / (15625u * UINT64_C(176))) - tick_base;
     return (uint32_t)(chip * (uint64_t)(1000000 + count_ppm) / (3125u * UINT64_C(1000000))) - tick_base;
 }
+#if KUI_TOY_CDDA_RESERVE
+/* Test 99 (RESERVE): ports 62 and 63's bytes are the output's marks as well
+ * as the driver's, so the game's own hold of a port is kept apart: set where
+ * the driver's play writes the byte 0xFF, cleared where its poll writes 0 at
+ * the sound's end. ended: such an end, which the output must leave at 0, for
+ * the game to see, until it primes a ring again; marks: the output's stores
+ * of a mark. */
+static bool game_holds[2], game_ended[2];
+static uint64_t game_ended_at[2];
+static unsigned long marks;
+/* (Two of the game's frames of TMU0: a mark later than that after the
+ * game's end leaves the 0 seen.) */
+#define ENDED_SEEN (781250u / 30u)
+#endif
+#if KUI_TOY_CDDA_RETURN
+/* The driver's own store of a port's playing byte. */
+static void port_byte(unsigned c, uint8_t value) {
+    ram[ports_at + c] = value;
+#if KUI_TOY_CDDA_RESERVE
+    if(c >= 62u) {
+        if(!value && game_holds[c - 62u]) {
+            game_ended[c - 62u] = true;
+            game_ended_at[c - 62u] = now;
+        }
+        game_holds[c - 62u] = value != 0u;
+    }
+#endif
+}
+#endif
 static bool record_busy(unsigned side) {
 #if KUI_TOY_CDDA_AUDIO64
+#if KUI_TOY_CDDA_RESERVE
+    if(family == AUDIO64)return game_holds[side];
+#else
     if(family == AUDIO64)return ram[ports_at + 62u + side] != 0u;
+#endif
 #endif
     if(family == GEN2)return ram[0x13800u + 0x40u * (ram[0x12062u] - 2u + side)] & 1u;
     if(family == NAMIHEI)return ram[0x11200u + 0x40u * (6u + side)] & 1u;
@@ -664,6 +697,26 @@ void kui_toy_cdda_output_test_write(uint32_t address, uint32_t value) {
     if(address - SOUND < BYTES) {
         const uint32_t at = address - SOUND;
         now += store_ticks;
+#if KUI_TOY_CDDA_RESERVE
+        /* Test 99: the word of ports 60 to 63, under AUDIO64 only: 60 and 61
+         * as they stand, 62 and 63 as they stand or marked 0xFF. A mark of a
+         * port whose game sound ended waits for the music's next prime. */
+        if(family == AUDIO64 && at == ports_at + 60u) {
+            for(unsigned i = 0; i < 4u; ++i) {
+                const uint8_t was = ram[at + i], to = (uint8_t)(value >> 8 * i);
+                if(i < 2u || to == was) {
+                    CHECK(to == was);
+                    continue;
+                }
+                CHECK(to == 0xffu && !game_holds[i - 2u]);
+                CHECK(!game_ended[i - 2u] || O.phase == KUI_TOY_CDDA_OUT_PRIME || now - game_ended_at[i - 2u] >= ENDED_SEEN);
+                game_ended[i - 2u] = false;
+                ++marks;
+            }
+            put32(at, value);
+            return;
+        }
+#endif
         CHECK(!(at & 3u) && O.placed && at - O.ring < RING(O.frames));
         if(KUI_TOY_CDDA_SPARE)CHECK(O.spare && O.ring == SPARE_AT && O.frames == SPARE_FRAMES && O.ring + RING(O.frames) == SPARE_END);
         else CHECK(at >= 0x18000u && !O.spare);
@@ -822,6 +875,10 @@ static uint32_t lead_seen;
 static unsigned long starts;
 static void fresh(void) {
     starts = 0u;
+#if KUI_TOY_CDDA_RESERVE
+    game_holds[0] = game_holds[1] = game_ended[0] = game_ended[1] = false;
+    marks = 0u;
+#endif
     memset(ram, 0x5a, sizeof(ram));   /* what lay in sound memory: not silence */
     memset(ram, 0, 0x18000u);
     memset(reg, 0, sizeof(reg));
@@ -1055,8 +1112,9 @@ static void plays_through(unsigned build, bool full) {
     CHECK(O.phase == KUI_TOY_CDDA_OUT_RUN && sounding() && O.keys == 1u && key_ons == 2u && starts == 1u);
     CHECK(O.family == family && O.channel[0] == pair[0] && O.channel[1] == pair[1]);
 #if KUI_TOY_CDDA_LEND
-    /* (Test 95, LEND: the least lead of every look not kept.) */
-    CHECK(O.lead_run != UINT32_MAX && O.lead_run > 3000u);
+    /* (Test 95, LEND: the least lead of every look not kept; Test 96,
+     * RESERVE: L2 not kept either.) */
+    CHECK(KUI_TOY_CDDA_RESERVE || (O.lead_run != UINT32_MAX && O.lead_run > 3000u));
 #else
     CHECK(O.lead_run != UINT32_MAX && O.lead_run >= O.lead_least && O.lead_run > 3000u);
 #endif
@@ -2173,7 +2231,7 @@ static void aligned(void) {
         /* (The least lead: of the whole play, and of the looks a second
          * and more into the ring, which a play's start does not reach.) */
 #if KUI_TOY_CDDA_LEND
-        CHECK(O.lead_run > 2000u && O.lead_run < O.frames);
+        CHECK(KUI_TOY_CDDA_RESERVE || (O.lead_run > 2000u && O.lead_run < O.frames));
 #else
         CHECK(O.lead_least < 6000u && O.lead_run > O.lead_least + 2000u && O.lead_run < O.frames);
 #endif
@@ -2442,7 +2500,7 @@ static void audio64_builds(void) {
         CHECK(get32(0xd000u) == UINT32_C(0x4b434452) && get32(0xfffcu) == UINT32_C(0x4b434452));
         CHECK(heard_frames > 800000u && !wrong_frames && !O.underruns && !O.restarts && !O.faults && !O.timeouts &&
             !O.clock_faults && !O.takes && !O.drops);
-        CHECK(O.lead_run != UINT32_MAX && O.lead_run > 3000u && O.lead_run <= RUN_ROOM + 8u);
+        CHECK(KUI_TOY_CDDA_RESERVE || (O.lead_run != UINT32_MAX && O.lead_run > 3000u && O.lead_run <= RUN_ROOM + 8u));
         /* (For the report: 0x18C, read only, beside TMU0. Where the driver
          * asks for timer A's interrupt, one for 44 frames: 779.5 ticks of
          * TMU0's a count, less the chip's lead on TMU0; where it asks for
@@ -2736,12 +2794,12 @@ static void audio64_f1(void) {
  * with the key bit and bits 11 to 13 clear, no execute strobe, and the byte
  * 0. */
 static void game_sound(unsigned side) {
-    ram[ports_at + 62u + side] = 0xffu;
+    port_byte(62u + side, 0xffu);
     reg[62u + side][0] = 0x4003u;
 }
 static void game_sound_ends(unsigned side) {
     reg[62u + side][0] &= 0x07ffu;
-    ram[ports_at + 62u + side] = 0u;
+    port_byte(62u + side, 0u);
 }
 /* A take by the playing byte, held 2 s: silent for it, and for a second
  * more of both bytes 0; then the ring begins again from where the drive
@@ -2973,7 +3031,7 @@ static void audio64_return_new_play(void) {
 static void game_play(unsigned side) {
     const unsigned c = 62u + side;
     game_owns = true;
-    ram[ports_at + c] = 0xffu;
+    port_byte(c, 0xffu);
     reg[c][0] = 0x0004u;
     strobe();
     reg[c][1] = 0x1234u;
@@ -2984,7 +3042,7 @@ static void game_play(unsigned side) {
 static void game_end(unsigned side) {
     const unsigned c = 62u + side;
     reg[c][0] &= 0x07ffu;
-    ram[ports_at + c] = 0u;
+    port_byte(c, 0u);
     game_owns = false;
 }
 /* The game's 0x94 of a port: its template's first word, key and loop bits
@@ -3034,7 +3092,7 @@ static void audio64_return_faithful(void) {
     game_stop(1u);
     CHECK(!voice[63].active);
     audio64_run(50u);
-    ram[ports_at + 63u] = 0u;
+    port_byte(63u, 0u);
     audio64_run(1100u);
     /* (The second hold, 0.55 s and the look's lag: 6 to 8 steps more.) */
     CHECK((O.back & 0xffffu) == 2u && (O.back >> 16) >= held + 6u && (O.back >> 16) <= held + 8u);
@@ -3100,11 +3158,11 @@ static void audio64_return_first_look(void) {
     fresh();
     toy_audio64();
     ppm = 2489;
-    ram[ports_at + 62u] = 0xffu;
+    port_byte(62u, 0xffu);
     play(1000u, 9000u, 0u, 0);
     beat(5000u);
     CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.keys && !stores);
-    ram[ports_at + 62u] = 0u;
+    port_byte(62u, 0u);
     audio64_run(900u);
     CHECK(O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);
     audio64_run(300u);
@@ -3282,7 +3340,7 @@ static void audio64_stale_clock(void) {
 static void game_group(unsigned side) {
     const unsigned c = 62u + side;
     game_owns = true;
-    ram[ports_at + c] = 0xffu;
+    port_byte(c, 0xffu);
     reg[c][1] = 0x1234u;
     reg[c][3] = 0x0100u;
     reg[c][0] = 0x4004u;
@@ -3292,7 +3350,7 @@ static void game_poll(void) {
     for(unsigned c = 62u; c < 64u; ++c)
         if(ram[ports_at + c] && !voice[c].active && !(reg[c][0] & 0x0200u)) {
             reg[c][0] &= 0x07ffu;
-            ram[ports_at + c] = 0u;
+            port_byte(c, 0u);
             game_owns = false;
         }
 }
@@ -3811,6 +3869,171 @@ static void lend_manatee(void) {
 }
 #endif
 
+#if KUI_TOY_CDDA_RESERVE
+/* ---- Test 99: the reserve kept through the music's silences ---- */
+static bool marked(unsigned side) { return ram[ports_at + 62u + side] == 0xffu && !game_holds[side]; }
+/* Ports 62 and 63 marked from the first look, kept through a pause and the
+ * play's start again, ports 60 and 61 left as they stand. */
+static void reserve_marks(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    ram[ports_at + 61u] = 0xffu;               /* a sound of the game's on 61 */
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && marked(0u) && marked(1u) && marks == 2u && !ram[ports_at + 60u] && ram[ports_at + 61u] == 0xffu);
+    D.state = KUI_TOY_CDDA_PAUSED;
+    audio64_run(2000u);
+    CHECK(silent() && O.phase == KUI_TOY_CDDA_OUT_OFF && marked(0u) && marked(1u) && !O.places && marks == 2u);
+    D.base_counter = tcnt();
+    D.state = KUI_TOY_CDDA_PLAYING;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && !O.takes && O.keys == 2u && marks == 2u && wrong_frames == wrong && !O.places);
+    printf("PASS RESERVE (Test 99): 62 and 63 marked from the first look and through a pause, 60 and 61 as they stand\n");
+}
+/* The game's 0x93 of a marked port while the music is paused: seen by its
+ * key (PL 1), the music waits for it, never stores to its channel (the
+ * model's own check), leaves its end at 0 for the game to see until the
+ * music's next prime, then marks it again and plays on. */
+static void reserve_silent_play(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    D.state = KUI_TOY_CDDA_PAUSED;
+    audio64_run(500u);
+    CHECK(silent() && O.phase == KUI_TOY_CDDA_OUT_OFF && marked(0u));
+    strict = false;
+    game_play(0u);
+    audio64_run(100u);
+    /* (In a pause the output rests: no look is made until the play goes on.) */
+    CHECK(!O.places && !O.place_at && game_holds[0] && voice[62].active && ram[ports_at + 62u] == 0xffu);
+    D.base_counter = tcnt();
+    D.state = KUI_TOY_CDDA_PLAYING;
+    audio64_run(2000u);
+    CHECK(O.places == 1u && (O.place_at & UINT32_C(0xff0000)) && O.lend.half[1] == 63u && O.phase == KUI_TOY_CDDA_OUT_SILENT &&
+        O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.takes == 1u && voice[62].active && reg[62][1] == 0x1234u && marked(1u));
+    game_end(0u);
+    audio64_run(500u);
+    CHECK(!ram[ports_at + 62u] && marked(1u) && O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.back);
+    audio64_run(1500u);
+    CHECK((O.back & 0xffffu) == 1u && marked(0u) && marked(1u));
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && wrong_frames == wrong && O.places == 1u && O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_RUN);
+    printf("PASS RESERVE: the game's play of a marked port in a pause is seen by its key, waited for, its end left at 0 "
+        "until the music primes again\n");
+}
+/* A game sound over the mark that begins and ends inside a pause: its 0
+ * stood for the rest of the pause; the first look of the play's going on
+ * marks the port again, and the music plays on with no take. */
+static void reserve_pause_sound(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    D.state = KUI_TOY_CDDA_PAUSED;
+    audio64_run(500u);
+    strict = false;
+    game_play(1u);
+    audio64_run(300u);
+    game_end(1u);
+    audio64_run(700u);
+    CHECK(!ram[ports_at + 63u] && marked(0u) && !O.places);
+    D.base_counter = tcnt();
+    D.state = KUI_TOY_CDDA_PLAYING;
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && marked(0u) && marked(1u) && !O.takes && !O.places && wrong_frames == wrong && O.keys == 2u);
+    printf("PASS RESERVE: a sound of the game's over the mark, begun and ended in a pause, leaves its 0 for the pause; "
+        "the music goes on\n");
+}
+/* The game's 0x93 over the mark while the music is keyed: a take by the
+ * first register (detail 8), PL 0; ports 0 to 49 playing, 12 free counted;
+ * the end at 0 for the game, then back. */
+static void reserve_run_take(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    CHECK(sounding() && marked(0u) && marked(1u));
+    for(unsigned c = 0; c < 50u; ++c)ram[ports_at + c] = 0xffu;
+    strict = false;
+    game_play(1u);
+    audio64_run(100u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why_detail == 8u && (O.place_at & UINT32_C(0xff000000)) &&
+        !O.places && voice[63].active && !voice[62].active && marked(0u) && O.lend.half[1] == 13u);
+    game_end(1u);
+    audio64_run(500u);
+    CHECK(!ram[ports_at + 63u] && marked(0u) && !O.back);
+    audio64_run(1500u);
+    CHECK((O.back & 0xffffu) == 1u && marked(0u) && marked(1u));
+    strict = true;
+    const unsigned long wrong = wrong_frames;
+    audio64_run(3000u);
+    CHECK(sounding() && wrong_frames == wrong && O.takes == 1u && !O.places);
+    printf("PASS RESERVE: the game's play over the mark of a keyed port is a take by its first register, its end left "
+        "at 0, then back; the free ports counted (12)\n");
+}
+/* A sound of the game's on 62 at the first look: the game's (not counted
+ * in PL), only 63 marked, until its end and the music's prime. */
+static void reserve_first_look(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    game_play(0u);
+    play(1000u, 9000u, 0u, 0);
+    strict = false;
+    audio64_run(1000u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && !O.keys && marked(1u) && game_holds[0] && marks == 1u &&
+        !O.places);
+    game_end(0u);
+    audio64_run(500u);
+    CHECK(!ram[ports_at + 62u] && !O.back);
+    audio64_run(1500u);
+    CHECK((O.back & 0xffffu) == 1u && marked(0u) && marks == 2u);
+    audio64_run(3000u);
+    CHECK(sounding() && O.keys == 1u);
+    printf("PASS RESERVE: a sound of the game's at the first look is its own until its end and the music's prime\n");
+}
+/* A lent play whose other, marked channel the game plays while silent: seen
+ * by its key (PL 1), both waited for, each end left at 0, then back. */
+static void reserve_lent_other(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(3000u);
+    strict = false;
+    game_play(1u);
+    audio64_run(200u);
+    CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && marked(0u));
+    game_play(0u);
+    audio64_run(200u);
+    CHECK(O.places == 1u && game_holds[0] && game_holds[1]);
+    game_end(1u);
+    voice[63].active = false;                  /* (its one-shot played out: the poll's end saw it stand) */
+    game_owns = true;                          /* (one flag for both: the game still plays 62) */
+    audio64_run(1500u);
+    CHECK(!ram[ports_at + 63u] && !O.back && O.phase == KUI_TOY_CDDA_OUT_SILENT);
+    game_end(0u);
+    voice[62].active = false;
+    audio64_run(500u);
+    CHECK(!ram[ports_at + 62u] && !ram[ports_at + 63u] && !O.back);
+    audio64_run(1500u);
+    CHECK((O.back & 0xffffu) == 1u && marked(0u) && marked(1u));
+    audio64_run(3000u);
+    CHECK(sounding());
+    printf("PASS RESERVE: the other channel of a lent play, played by the game while silent, is waited for as well\n");
+}
+#endif
+
 int main(void) {
     (void)sizes;
     for(unsigned build = 0; build < 3u; ++build)plays_through(build, false);
@@ -3832,14 +4055,34 @@ int main(void) {
     aligned();
     ends_together();
     /* (L2's scenario is the spare ring's: its dips are measured against a ring of a fifth of a second.) */
-    if(KUI_TOY_CDDA_SPARE)leads();
+    /* (Test 96, RESERVE: L2 is not kept.) */
+    if(KUI_TOY_CDDA_SPARE && !KUI_TOY_CDDA_RESERVE)leads();
 #if KUI_TOY_CDDA_AUDIO64
     audio64_builds();
+#if !KUI_TOY_CDDA_RESERVE
+    /* (Under RESERVE the bytes of 62 and 63 are the output's marks: its own
+     * scenarios below replace the channels' and the return's and lend's,
+     * which hold the bytes to be the game's alone; those run in ways 11111
+     * and 111111.) */
     audio64_channels();
+#else
+    (void)audio64_channels;
+#endif
     audio64_stops();
     audio64_guards();
     audio64_clock();
     audio64_f1();
+#if KUI_TOY_CDDA_RESERVE
+    reserve_marks();
+    reserve_silent_play();
+    reserve_pause_sound();
+    reserve_run_take();
+    reserve_first_look();
+    reserve_lent_other();
+    printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN 1, LEND 1, RESERVE 1); host "
+        "model only\n", checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);
+    return 0;
+#endif
 #if KUI_TOY_CDDA_RETURN
     audio64_return();
     audio64_return_both();

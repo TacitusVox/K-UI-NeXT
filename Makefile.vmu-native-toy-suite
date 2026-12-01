@@ -84,7 +84,7 @@ ifeq ($(TOY_WIRE_STREAM),1)
 ifeq ($(TOY_WIRE_TICK),1)
 TOY_WIRE_TEST := 69
 else ifeq ($(TOY_CDDA_ADPCM),1)
-TOY_WIRE_TEST := 98
+TOY_WIRE_TEST := 99
 else ifeq ($(TOY_CDDA_CARD),1)
 TOY_WIRE_TEST := 85
 else ifeq ($(TOY_CDDA_ROOM),1)
@@ -1127,11 +1127,15 @@ endif
 # Test 93's (1111: AUDIO64 as well, every scenario of the ways above and
 # AUDIO64's own); and Test 94's (11111: RETURN as well, every scenario of way
 # 1111 and the return's own); and Test 95's (111111: LEND as well, every
-# scenario of way 11111 and the lend's own). The model takes only the stores
+# scenario of way 11111 and the lend's own); and Test 99's (1111111: RESERVE as
+# well, every scenario of way 111111 but the channels', return's and lend's,
+# which hold the playing bytes to be the game's alone, and the reserve's own:
+# the marks kept through silences, the game's plays over them seen and its
+# ends left at 0 until the next prime). The model takes only the stores
 # the output may make and plays what was written, frame by frame. Its source
 # can be named (tests/test_toy_cdda_output_mutations.py compiles it itself).
 TOY_CDDA_OUTPUT_SRC ?= src/loader/toy_cdda_output.c
-TOY_CDDA_OUTPUT_WAYS ?= 111 011 110 100 000 1111 11111 111111
+TOY_CDDA_OUTPUT_WAYS ?= 111 011 110 100 000 1111 11111 111111 1111111
 .PHONY: toy-cdda-output-host-test toy-cdda-output-mutation-check
 toy-cdda-output-host-test:
 	@mkdir -p $(BUILD)

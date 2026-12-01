@@ -49,6 +49,13 @@ def read(rows, v):
     # MV, L2 and WR. They are read as Test 95's rows with those fields 0, and
     # said not kept.)
     reserve = 'CD O MX LOST' in v
+    # (Test 99, RESERVE: N's third byte counts the game's plays over the
+    # marks found while the music was silent, and LOST's second byte is the
+    # most of ports 0 to 61 free at a take or at such a play: PIPE, AHEAD
+    # and X are not written.)
+    test = next((int(r.split()[1]) for r in rows if r.startswith('TEST ') and r.split()[1:2] and
+                 r.split()[1].isdigit()), 0)
+    marks = reserve and test >= 99
     if reserve:
         m = v['CD O MX LOST']
         v[LEND_ROW] = [m[0], 0, 0xffff, 0, m[1]]
@@ -92,7 +99,8 @@ def read(rows, v):
                    '0x%06X (the family\'s spare memory: RT has RING\'s place)' % SPARE[family] if family in SPARE else
                    'a place not in the report (RT has RING\'s place, and with no family the driver was lost or started '
                    'again after the ring was placed)', frames, frames / 44.1,
-                   'places not counted (Test 95)' if lend else 'places taken %d' % (o[4] >> 16 & 255),
+                   ('the game\'s plays over the marks, seen while the music was silent: %d' % (o[4] >> 16 & 255))
+                   if marks else 'places not counted (Test 95)' if lend else 'places taken %d' % (o[4] >> 16 & 255),
                    KIND.get(o[4] >> 24, 'kind %d' % (o[4] >> 24))))
         else:
             print('   the ring: none placed; %s' % ('places not counted (Test 95)' if lend else
@@ -309,7 +317,13 @@ def read(rows, v):
         else:
             print('   the two clocks: no count of the driver\'s seen (AT 0, TM %d)' % m[4])
         lost = m[5]
-    if lost is not None and lend:
+    if lost is not None and marks:
+        print('   rings lost to a guard %d; heartbeats without the stack %d' % (lost >> 16 & 255, lost >> 24))
+        free = lost >> 8 & 255
+        print('   the most of ports 0 to 61 free at a take or at a play of the game\'s over the marks: %s' %
+              ('none counted' if not free else '%d%s' % (free - 1, ' (all 62 playing at each: the game had no lower port)'
+                                                         if free == 1 else '')))
+    elif lost is not None and lend:
         print('   rings lost to a guard %d; segments the card refused %d; heartbeats without the stack %d' %
               (lost >> 16 & 255, lost >> 8 & 255, lost >> 24))
     elif lost is not None:
