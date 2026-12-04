@@ -88,6 +88,10 @@ def aux(name, old, new):
 
 
 YIELD = ["TOY_CDDA_YIELD=1"]
+# Test 101 (WAIT): the audio's scenarios built with the fixed wait.
+WAIT = ["TOY_CDDA_YIELD=1", "TOY_CDDA_WAIT=1"]
+STREAM = "src/loader/toy_wire_stream.c"
+STREAM_H = "src/loader/toy_wire_stream.h"
 GIVEN = "            if(!m->yield_ok || r->shared.service.pending || !toy_ahead_clear(r))return;"
 
 
@@ -433,6 +437,23 @@ MUTATIONS = [
      [(PASSIVE, FAST, ""), (PASSIVE, SURVEY_FAST, "#if KUI_TOY_CDDA_CARD\n" + FAST + "\n#endif\n" + SURVEY_FAST)]),
     ("the consumer before the survey on the mixed path", SITES,
      [(PASSIVE, MIXED, ""), (PASSIVE, SURVEY_MIXED, "#if KUI_TOY_CDDA_CARD\n" + MIXED + "\n#endif\n" + SURVEY_MIXED)]),
+    # ---- Test 101 (WAIT): the audio's fixed wait, held by the burst scenario (cd_burst) ----
+    ("Test 101: the fixed wait not set at the audio's take-over", CARD,
+     [(AUX, "    if(w->mode)w->backoff=KUI_WIRE_FIXED_WAIT;\n", "")], WAIT),
+    ("Test 101: the fixed wait set for a stream without a timer", CARD,
+     [(AUX, "    if(w->mode)w->backoff=KUI_WIRE_FIXED_WAIT;", "    w->backoff=KUI_WIRE_FIXED_WAIT;")], WAIT),
+    ("Test 101: the fixed wait set before the stream is begun", CARD,
+     [(AUX, "    struct kui_wire_stream *w=toy_wire_stream();\n    C.config.ops->hook();\n    if(!r->engine.hooked",
+       "    struct kui_wire_stream *w=toy_wire_stream();\n    C.config.ops->hook();\n"
+       "    w->backoff=KUI_WIRE_FIXED_WAIT;\n    if(!r->engine.hooked"),
+      (AUX, "    if(w->mode)w->backoff=KUI_WIRE_FIXED_WAIT;\n", "")], WAIT),
+    ("Test 101: a fixed wait taken for the ladder's", CARD,
+     [(STREAM, "    if(w->backoff <= KUI_WIRE_BACKOFF_MAX) {\n        /* Only a long run shows",
+       "    if(w->backoff) {\n        /* Only a long run shows")], WAIT),
+    ("Test 101: a fixed wait behind a run that reached its count", CARD,
+     [(STREAM, "    } else if(!cut) {", "    } else if(!cut && !w->backoff) {")], WAIT),
+    ("Test 101: a fixed wait no longer than the ladder's top", CARD,
+     [(STREAM_H, "#define KUI_WIRE_FIXED_WAIT 2048u", "#define KUI_WIRE_FIXED_WAIT 1024u")], WAIT),
 ]
 
 

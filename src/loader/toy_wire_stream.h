@@ -36,6 +36,12 @@
 /* TMU ticks at 781250 Hz: 82 us doubling to 1.3 ms. */
 #define KUI_WIRE_BACKOFF_MIN 64u
 #define KUI_WIRE_BACKOFF_MAX 1024u
+#if KUI_TOY_CDDA_WAIT
+/* Test 101 (WAIT): a stream whose `backoff` its owner has set to this, above
+ * the ladder's top, waits this long behind every byte lost inside a run:
+ * 2.62 ms. The ladder never reaches it and never moves it. */
+#define KUI_WIRE_FIXED_WAIT 2048u
+#endif
 #if KUI_TOY_WIRE_APART
 /* Test 76 (APART). A block is taken out of the ring into a buffer of 512
  * bytes and copied on from there. That buffer lay in the stream's own

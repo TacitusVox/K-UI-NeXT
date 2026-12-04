@@ -408,12 +408,29 @@ static void wire_stopped(struct kui_wire_stream *w) {
         ++w->n->again[w->began - 1u][run < 8u ? 0u : run < 32u ? 1u : 2u];
     w->began = cut ? 1u : 0u;
 #endif
+#if KUI_TOY_CDDA_WAIT
+    if(w->backoff <= KUI_WIRE_BACKOFF_MAX) {
+        /* Only a long run shows the bus is quiet again. */
+        if(run >= KUI_WIRE_GOOD_RUN) w->backoff = KUI_WIRE_BACKOFF_MIN;
+        if(!cut || run >= KUI_WIRE_GOOD_RUN) {
+            wire_arm(w);
+            return;
+        }
+    } else if(!cut) {
+        /* Test 101: a wait above the ladder's top is a fixed one. No run
+         * resets it and every cut waits it out; a run that reached its
+         * count is received on as before. */
+        wire_arm(w);
+        return;
+    }
+#else
     if(!cut || run >= KUI_WIRE_GOOD_RUN) {
         /* Only a long run shows the bus is quiet again. */
         if(run >= KUI_WIRE_GOOD_RUN) w->backoff = KUI_WIRE_BACKOFF_MIN;
         wire_arm(w);
         return;
     }
+#endif
     w->state = KUI_WIRE_WAIT;
     w->wait_tick = rd32(TCNT0);
     w->wait_ticks = w->backoff;

@@ -262,6 +262,12 @@ static uint32_t cut_lba;
 static unsigned cut_index;
 /* And one more data byte of that block behind it (nought: none). */
 static unsigned cut_again;
+/* Test 101: or one more this many bytes of reception behind the first, as
+ * one burst of the game's sound commands holds the bus twice. The burst is
+ * a matter of time, not of place: a stream that waits by its timer behind
+ * the first lost byte lets the second hold pass with nothing to lose. */
+static unsigned cut_burst;
+static bool cut_bursting;
 /* This many streams lose their second byte: the first is held in the
  * receiver and the next overruns, ahead of the stream's first token. */
 static unsigned first_cuts;
@@ -290,8 +296,9 @@ static bool stall(void) {
         const unsigned at = card.frame - card.gap - 2u;
         if(at + 1u == cut_index) return true;
         if(at == cut_index) {
-            if(cut_again) {cut_index = cut_again; cut_again = 0u;}
-            else cut_lba = 0u;
+            if(cut_burst) {cut_index += cut_burst; cut_burst = 0u; cut_bursting = true;}
+            else if(cut_again) {cut_index = cut_again; cut_again = 0u;}
+            else {cut_lba = 0u; cut_bursting = false;}
             return true;
         }
     }
@@ -483,6 +490,7 @@ static void open_card(unsigned extent_blocks, bool scattered, bool with_parity,
     stall_mean = 0u; stall_dense = 0u; stall_left = 0u; burst_left = 0u; stall_seed = 4242u;
     cut_lba = 0u; first_cuts = 0u; early_cut = false;
     cut_again = 0u;
+    cut_burst = 0u; cut_bursting = false;
     eris = timers = polls = 0;
 #if KUI_TOY_WIRE_IDLE
     /* A megabyte of buffer, three quarters full. */
@@ -569,6 +577,8 @@ static bool hardware_at(unsigned wire_pace) {
                 (uint32_t)(uintptr_t)kui_toy_wire_timer_callback);
             CHECK((wx.ipra >> (12u - 4u * channel)) & 15u);
             wx.tcr[channel] |= 0x0100u;
+            /* A wait by the timer outlasts a burst of the game's holds. */
+            if(cut_bursting) {cut_lba = 0u; cut_bursting = false;}
             kui_toy_wire_timer_callback(0x400u + 0x20u * channel);
             ++timers;
             invariants();

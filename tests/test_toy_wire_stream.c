@@ -589,6 +589,89 @@ static void timer_titles(void) {
            "title took meanwhile left to it\n");
 }
 #endif
+#if KUI_TOY_WIRE_TIMER && KUI_TOY_CDDA_WAIT
+/* Test 101 (WAIT). The audio's stream has its `backoff` set to the fixed
+ * wait when it begins with a timer (toy_cdda_aux_card.inc); every other
+ * stream keeps the ladder. Three bytes are lost: one far into the first
+ * run, one far into the run behind it, and one 39 bytes on. With the
+ * ladder the first two are received on from at once and the third waits
+ * the ladder's first step. With the fixed wait each of the three waits
+ * 2,048 ticks by the timer, no more the third time; a call that passes by
+ * does not end such a wait; and a run that reached its count is received
+ * on at once either way, with no run moving the fixed wait. The blocks
+ * come out the same both ways: one rebuilt, one handed on with its two
+ * lost places. */
+static void fixed_wait(bool fixed) {
+    seed = 211u;
+    memset(&hw, 0, sizeof hw); hw.dmaor = 0x8201u; hw.tstr = 3u;
+    for(unsigned i = 0; i < 64; ++i) hw.slots[i] = title_default;
+    stall_every = 0; until_stall = 100u; dense_left = 0; sdir_answer = 0;
+    card_block = 1; card_at = 0;
+    memset(&w, 0, sizeof w); memset(&n, 0, sizeof n);
+    command_framing();
+    memset(ring, 0xa5, sizeof ring);
+    lose_count = 0;
+    lose_byte(2u, 300u); lose_byte(4u, 100u); lose_byte(4u, 140u);
+    assert(wire_begin(&w, &n, ring, tables, 0x05, 0x8c421234u) && w.mode == 2u);
+    /* 2.62 ms at 781250 Hz, above the ladder's top. */
+    assert(KUI_WIRE_FIXED_WAIT == 2048u && KUI_WIRE_FIXED_WAIT > KUI_WIRE_BACKOFF_MAX);
+    assert(w.backoff == KUI_WIRE_BACKOFF_MIN);
+    if(fixed) w.backoff = KUI_WIRE_FIXED_WAIT;
+    for(unsigned cut = 1u; cut <= 3u; ++cut) {
+        const uint32_t began = w.run_begin;
+        for(unsigned k = 0; k < 4000u && !(hw.ssr & 0x20); ++k) shift_one();
+        assert(hw.ssr & 0x20);
+        kui_wire_service(&w);
+        assert(n.cuts == cut && !n.segments);
+        /* The third comes behind a short run, the others behind long ones. */
+        const uint32_t run = w.head - 1u - began;
+        assert(cut == 3u ? run < KUI_WIRE_GOOD_RUN : run >= KUI_WIRE_GOOD_RUN);
+        if(!fixed && cut < 3u) {
+            assert(w.state == KUI_WIRE_RUN && receiving() && !n.waits && w.backoff == KUI_WIRE_BACKOFF_MIN);
+            continue;
+        }
+        assert(w.state == KUI_WIRE_WAIT && !receiving() && timer_armed());
+        assert(n.waits == (fixed ? cut : 1u));
+        assert(w.wait_ticks == (fixed ? KUI_WIRE_FIXED_WAIT : KUI_WIRE_BACKOFF_MIN) && hw.tcnt[2] == w.wait_ticks);
+        assert(w.backoff == (fixed ? KUI_WIRE_FIXED_WAIT : 2u * KUI_WIRE_BACKOFF_MIN));
+        /* A call that passes by before the timer's end leaves the wait
+         * standing, and the card is not clocked. */
+        const uint64_t before = clocked;
+        kui_wire_service(&w);
+        pump(100u);
+        assert(w.state == KUI_WIRE_WAIT && timer_armed() && clocked == before);
+        hw.tcr[2] |= 0x0100u;
+        kui_wire_timer(&w);
+        assert(w.state == KUI_WIRE_RUN && receiving() && !timer_armed());
+    }
+    lose_count = 0;
+    /* The blocks, and runs that reach their count: received on at once. */
+    const uint32_t waits = n.waits;
+    unsigned came = 0u;
+    for(unsigned turn = 0; turn < 4000u && (came < 60u || n.segments < 3u); ++turn) {
+        struct kui_wire_block b;
+        pump(1u + rnd() % 3000u);
+        kui_wire_service(&w);
+        assert(w.state == KUI_WIRE_RUN || w.state == KUI_WIRE_FULL);
+        while(kui_wire_next(&w, &b) == KUI_WIRE_BLOCK) {
+            ++came;
+            for(unsigned i = 0, l = 0; i < 512u; ++i) {
+                if(l < b.lost_count && b.lost[l] == i) { ++l; continue; }
+                assert(b.data[i] == data_byte(came, i));
+            }
+            assert(b.lost_count == (came == 4u ? 2u : 0u));
+#if KUI_TOY_WIRE_CLEAN
+            /* (Behind them a run's end costs a block a byte now and then.) */
+            if(came <= 4u)
+                assert(b.kind == (came == 2u ? KUI_WIRE_REBUILT : came == 4u ? KUI_WIRE_LOOSE : KUI_WIRE_CLEAN));
+#endif
+        }
+    }
+    assert(came >= 60u && n.segments >= 3u && n.cuts == 3u && n.waits == waits && n.rebuilt >= 1u && n.holed == 1u);
+    assert(w.backoff == (fixed ? KUI_WIRE_FIXED_WAIT : KUI_WIRE_BACKOFF_MIN));
+    assert(kui_wire_stop(&w) && hw.slots[18] == title_default && !((hw.ipra >> 4) & 15u));
+}
+#endif
 int main(int argc, char **argv) {
     /* What the statements below rest on besides the CRC16 is the card's:
      * no block of idle-looking bytes has a CRC16 byte that looks idle too.
@@ -947,6 +1030,13 @@ int main(int argc, char **argv) {
     for(unsigned how = 0; how < 3u; ++how) timer_fault(how);
     printf("  a stream ended by a fault: its timer back as it was found, and a timer the title has taken or "
            "started meanwhile not written\n");
+#if KUI_TOY_CDDA_WAIT
+    fixed_wait(false);
+    fixed_wait(true);
+    printf("  Test 101's fixed wait: a stream set to it waits 2,048 ticks by its timer behind every byte lost inside "
+           "a run, long or short, and not past a call; a run that reached its count is received on at once; the "
+           "ladder's stream beside it as before\n");
+#endif
 #endif
 #if KUI_TOY_WIRE_MEASURE && !KUI_TOY_WIRE_PACE
     /* A byte between blocks that is neither idle nor the token: the stream

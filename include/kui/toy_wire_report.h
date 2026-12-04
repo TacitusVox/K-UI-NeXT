@@ -306,6 +306,23 @@
 #if KUI_TOY_WIRE_STAND && !KUI_TOY_WIRE_TIMER
 #error "Test 92 builds on Test 81"
 #endif
+/* Test 101 (WAIT), the audio's card stream only (toy_cdda_aux_card.inc).
+ * Test 100's long run read a block again 7.8 times a second, each time
+ * because two of its bytes were lost: the stream received on at once behind
+ * the first lost byte, into the same burst of the game's sound commands,
+ * and a stream begun again after such a block refills with nothing in hand
+ * and is hit the same way (docs/cdda-dry-rings-study.md). With this switch
+ * the audio's stream, where it has a timer to end it, answers every byte
+ * lost inside a run with one fixed wait before it receives on. No run
+ * resets that wait and it does not grow; a run that reached its count is
+ * received on at once as before. A stream without a timer, and the movie
+ * window's, keep the ladder (toy_wire_stream.h, KUI_WIRE_FIXED_WAIT). */
+#ifndef KUI_TOY_CDDA_WAIT
+#define KUI_TOY_CDDA_WAIT 0
+#endif
+#if KUI_TOY_CDDA_WAIT && !KUI_TOY_WIRE_TIMER
+#error "Test 101 builds on Test 81"
+#endif
 /* Test 76's parts (the switch itself is above, with LATER's default):
  *   QUIT   a stream given up while it receives is ended at once, where it
  *          was waited out, with interrupts held off, until its run's next

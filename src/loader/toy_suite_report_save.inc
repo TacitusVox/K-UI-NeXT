@@ -927,7 +927,10 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * spending no start over (LEND); Test 96: Test 95's with ports 62 and
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
-#if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
+#if defined(KUI_TOY_CDDA_WAIT) && KUI_TOY_CDDA_WAIT
+    /* Test 101: Test 100's with the fixed wait of the audio's stream (WAIT). */
+    test=101u;
+#elif defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
     test=100u;
 #else
     test=85u;

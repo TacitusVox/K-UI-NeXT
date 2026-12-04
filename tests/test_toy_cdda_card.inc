@@ -505,6 +505,46 @@ static void cd_lost(unsigned kind) {
     CHECK(!stream_on() && !mail->have_generation && !mail->refused);
     cd_close();
 }
+/* Test 101 (WAIT). One burst of the game's sound commands holds the bus
+ * twice inside one block, the second time 30 bytes of reception behind the
+ * first, far into a run. A stream that receives on at once behind the first
+ * lost byte loses the second too: the block cannot be rebuilt, the stream
+ * ends there and the block is read again (Test 100's rule; and Test 101's
+ * for a stream that found no timer, whose take-over leaves it the ladder).
+ * Test 101's stream with its timer waits 2,048 ticks behind the first lost
+ * byte: the burst passes, the block is rebuilt and handed on, and the
+ * stream is never given up. The consumer has the image's bytes either way. */
+static void cd_burst(bool timer) {
+    cd_open();
+    const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
+    if(!timer) wx.tstr = 7u; /* both spare timers run for the game */
+    cut_lba = cd_tracks[cd_a - 1u].first_block + 40u;
+    cut_index = 100u;
+    cut_burst = 30u;
+    cd_play(cd_a, cd_a, 0u);
+    cd_frames(8u, 2u);
+    /* The burst has been met, and nothing else has ended a stream. */
+    CHECK(!cut_lba && !cut_burst && !cut_bursting && cap.bytes > 60u * 512u);
+    cd_counts();
+    /* A stream that found no timer is answered by none. */
+    if(!timer) CHECK(!timers);
+    if(KUI_TOY_CDDA_WAIT && timer) {
+        CHECK(mail->rebuilt >= 1u && !mail->rereads && !mail->wire.holed && mail->seek_blocks == 1u &&
+            mail->wire.starts == 1u && !mail->other_halts);
+        /* One byte lost inside a run, and one wait for it, of the fixed
+         * length: the model's clock gives each look at it three ticks. */
+        CHECK(mail->wire.cuts == 1u && mail->wire.waits == 1u && timers == 1u);
+    } else {
+        CHECK(mail->rereads == 1u && mail->wire.holed == 1u && mail->seek_blocks == 2u && mail->wire.starts == 2u &&
+            mail->other_halts == 1u);
+        CHECK(mail->wire.cuts == 2u && mail->wire.waits == 1u);
+    }
+    cd_frames(100u, 3u);
+    /* Played once, to its end: every byte, once. */
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_ENDED && cap.bytes == 120u * 2352u && cap.laps == 1u);
+    CHECK(!stream_on() && !mail->have_generation && !mail->refused);
+    cd_close();
+}
 /* The block to read again is the last of its piece on the card: the file
  * goes on elsewhere, and no stream takes over behind the programmed read. */
 static void cd_lost_at_piece_end(void) {
@@ -1671,6 +1711,12 @@ static void cd_scenarios(void) {
         for(unsigned kind = 0u; kind < CD_LOST_KINDS; ++kind) cd_lost(kind);
     sdir_answer = 0u;
     cd_lost_at_piece_end();
+    cd_burst(true);
+    cd_burst(false);
+    printf("  a burst of two holds 30 bytes apart far into a run: %s\n", KUI_TOY_CDDA_WAIT ?
+        "Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; "
+        "one that found no timer keeps the ladder, and the block is read again" :
+        "the block loses two bytes and is read again, with a timer and without");
     cd_dead_block();
     cd_stumbles();
     printf("  a block of the stream with one lost data byte handed on rebuilt; with a lost CRC byte, two lost bytes or "
