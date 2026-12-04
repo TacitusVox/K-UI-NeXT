@@ -56,6 +56,20 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, where its next room comes from: design note, 2026-12-04
+
+A design note, nothing built or delivered for it
+([note](cdda-reader-room-note.md)). Measured in the delivered Test 102
+reader (`b2d83178c68f`): worker 224 bytes free, auxiliary code 15, auxiliary
+stack 132 above what its check asks, arena full. The worker still links two
+blocks of the virtual VMU's memory, 4,160 and 1,452 bytes, which this reader
+only zeroes and reads. The installed K-UI checks the lease's size only, so a
+reader file alone can replace them with stand-ins and move the worker's end
+down a page, which gives the auxiliary 4,096 bytes of code. Proposed as one
+module-only round with no behaviour change, after the sweep is read and
+before the timer and EDC rules. Not built; the cache lines of the moved
+pages are a design gate.
+
 ## CD music, the plan toward every CDDA game: written 4 December, 2026-12-04
 
 A plan, nothing built or run for it ([plan](cdda-coverage-plan.md),

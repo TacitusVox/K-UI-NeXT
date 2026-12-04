@@ -223,6 +223,15 @@ which has 15 bytes. Room comes first, as a design question of its own:
   measured again [inference];
 - more rows of the report.
 
+Design note of 4 December ([room note](cdda-reader-room-note.md)): the
+worker still holds about 5.6 KB of the virtual VMU's memory that this
+reader never uses [build, code]. Taking it out and moving the worker's end
+down a page gives the auxiliary 4,096 bytes of code, with the installed
+K-UI, the same lease and the same loading window. That is the room round:
+no change in what the reader does, checked on the seven regression games.
+The stack has 128 bytes to give at most; the report, a larger lease and the
+arena stay in reserve, in that order.
+
 Then the timer rule (the borrowed timer checked by its registers before
 each use) and the EDC rule (no more windows after a few in a row fail), a
 round each. The timer rule matters more as more games arrive: each new game
@@ -385,7 +394,7 @@ the sound-driver archive is still here).
 |---|---|---|---|
 | B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed | A1 | Which discs of group A play, and each fault's cause |
 | B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker | A2 | A written spec for round 1, or the finding that B needs the larger design |
-| B3 | Design note: room in the reader | nothing | Where the next rules' bytes come from |
+| B3 | Design note: room in the reader. Done 4 December: [room note](cdda-reader-room-note.md) | nothing | Where the next rules' bytes come from: the unused VMU memory in the worker, then a page moved to the auxiliary |
 | R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | Up to 39 discs offered the reader; Toy Racer among them |
 | R2 on | One cause from B1 a round, the room round, the timer rule, the EDC rule | B1, B3 | Group A finished |
 | B4 | Host study of C and D, by B2's finding | A2 | The spec for the next widenings |
