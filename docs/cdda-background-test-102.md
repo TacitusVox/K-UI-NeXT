@@ -348,3 +348,137 @@ Open, in the order proposed to the owner (item 1 is done by the above):
 5. Small: the three host checks that were stale before this test, the
    independent review of Test 99 that was stopped, and none yet of Tests
    100 to 102.
+
+## Sweep of the untried games, 4 December 2026 (third upload)
+
+Step A1 of [the coverage plan](cdda-coverage-plan.md): the same file, the
+same settings, no build. Eleven launches (slots 9 to 19). Files in
+`docs/evidence/cdda-background-test-102/console-2026-12-04-sweep/`: the
+report file, `reports.txt`, `rates.txt`, and `owner-notes.txt` with the
+owner's words and a description of the two photographs (the pictures are
+not kept). Labels: [console] the owner's words and photographs, [report]
+the saved report, [code] and [build] read in the source and in the
+delivered build, [inference] reasoned and not checked.
+
+| Slot | Disc | The owner [console] | The report [report] |
+|---|---|---|---|
+| 9 | Coaster Works (US) | No music | 8 PLAY, 5 PAUSE. Output silent: "records prove nothing (the split leaves no two stream ports)". MANATEE 2, 2.00.09. No ring placed, no audio taken |
+| 10 | Dorimaga GD Vol 1 (J) | A blue page before anything could be played | None. Launch record only |
+| 11 | DreamOn Volume 4 (PAL) | The console restarted | None |
+| 12 | F1 World Grand Prix (US) | "worked fine" | Plays: 159.8 s, 5 PLAY, no ring run dry, 0.28 re-reads /s, 6.62% rebuilt; one play ended by a data read |
+| 13 | F1 World Grand Prix II (PAL) | "worked fine" | Plays: 93.3 s, 5 PLAY, none dry, 0.36 /s, 7.01%; one play ended by a data read |
+| 14 | Dreamcast Generator (US) | The console restarted | None |
+| 15 | Jah-Mong (J) | "worked fine" | Plays: 77.7 s, 2 PLAY, 1 PAUSE, none dry, 0.26 /s, 6.46%. MANATEE 2, 2.02.05 |
+| 16 | Kitahe Photo Memories (J) | "seemed to work fine and then just randomly the screen glitched but the music continued" | Every CD row is zero: no PLAY, no PAUSE, the output off, no driver looked at |
+| 17 | Panzer Front (J) | Black screen after the bootstrap | None |
+| 18 | Spec Ops Omega Squad (US) | Not mentioned | None. Launch record only |
+| 19 | Zusar Vasar (J) | "worked" | Plays: 94.4 s, 3 PLAY, 2 PAUSE, none dry, 0.44 /s, 7.26%. MANATEE 2, 2.00.09 |
+
+Not run: Toy Ranger, Sengoku Turb F.I.D, the regional copies of the tested
+games, and the list with one to three tracks.
+
+### What is established
+
+- **Four more discs play**, by ear and by report: both F1 World Grand Prix
+  discs, Jah-Mong and Zusar Vasar. With the seven of the regression set
+  that is eleven. None ran a ring dry. Their rates are near those of the
+  regression set's MANATEE games: 0.26 to 0.44 re-reads a second, and 6.5
+  to 7.3% of blocks rebuilt against 6.4 to 6.9% there.
+- **Coaster Works is silent for the reason Jet Coaster Dream 2 (Test 89)
+  and Bangai-O (Tests 84, 88) are** [report]: the game divides the driver's
+  ports so that no two stream ports are left for the music. The reader saw
+  every play (8 PLAY, 3,824 heartbeats in them) and took no audio. Three
+  discs are now shown this way. With their regional copies, not run, the
+  cause would cover seven of group A: Bangai-O (3), Jet Coaster Dream 2,
+  Coaster Works (2), Jet Coaster Dream [inference for the four not run].
+- **Kitahe asked the drive for no music** in that session [report]. The
+  music the owner heard was the game's own, and the reader's music output
+  never ran, so the screen fault is not the music output's doing. The
+  disc's eleven CD tracks (35 minutes) were not asked for; where the game
+  uses them, if it does, is not known. The fault itself is open: see below.
+- **Dorimaga's blue page is the worker's own stop page** [console, code]:
+  `FAULT CODE` 00000100 and every other number zero.
+  - It is drawn by the worker (`vmu_native_passive.c`, the suite's rows),
+    so the worker was installed and running.
+  - 0x100 means the stop was asked for with no error of the worker's own
+    (`kui_vmu_native_passive_report`). In this test build that is what a
+    refusal by the low reader looks like: under the suite's switch its
+    `report_fault()` goes straight to the worker's page and keeps neither
+    the reason nor the request (`retail_resident.c`). The low reader stops
+    for a failed image read, for a drive request it refuses (a command
+    outside its table, an open-ended stream, a second request while one is
+    in progress, a parameter block outside the game's memory), for a drive
+    function that fails, or for a read aimed at the reader's own memory
+    (`native_background_map`). Which of these it was, the page does not
+    say.
+  - Not a second start of the game's heap: that path marks the hook failed
+    first, and the low reader then cannot reach the worker's page; the
+    screen would show a header and no rows [code].
+  - Both frame rows are zero. The worker records a frame at every
+    controller transfer of the game's that completes
+    (`vmu_native_passive.c:2569`, `:2625`).
+    So none had completed: the stop came before the launcher's first
+    controller poll finished [code].
+- **What this file does when a game calls the console's menu functions**
+  [build: the delivered file's machine code, `kui_retail_menu_hook` and
+  `kui_retail_menu_return`]:
+  - "leave to the menu" (function 1): the console restarts at once, with no
+    page. The installed New readers show a page for about 15 seconds first
+    [code, today's source];
+  - the disc check (function 2): answered by the reader, "unchanged";
+  - any other function: handed on to the console's firmware, which would
+    look at the disc in the drive, K-UI's.
+
+  So a game that leaves to the menu, for whatever reason, looks on this
+  file exactly like a console that restarted.
+
+### What is not established
+
+- **Why DreamOn 4 and Generator restart the console.** No report, no page.
+  All three failing discs are demo discs whose first program is a launcher
+  for others; the library table already notes that for Generator Vol. 2
+  ("its menu starts several separate game programs"). The owner's guess,
+  "likely needing something like Sega Smash Pack has", fits: a program that
+  starts other programs has needed its own stage here before. Possible
+  routes, none checked [inference]: the launcher leaves to the console's
+  menu, which this file turns into a restart with no page (above); it
+  calls another firmware function, which the reader hands on; it loads its
+  next program over memory the reader holds; or it crashes.
+- **Which request Dorimaga's launcher made.** The page in this test build
+  drops it. The installed readers keep more [code, today's source; the
+  installed build is older]: a New reader's stop page shows the last drive
+  function and command and the last read's sector, count and destination
+  (`native_reader_report`), and the Standard reader's gives the reason in
+  words. So the same disc started with CD music Off would name the request,
+  if it stops there too.
+- **Panzer Front's black screen.** One earlier black screen with this lease
+  is on record (Tokyo Xtreme Racer, whose pool has 272 bytes to spare).
+  Panzer Front passed K-UI's pool rule; its pool size is not recorded.
+  Other candidates: the game's use of the timers (the timer rule is not
+  in), or a drive answer at start-up [inference].
+- **Kitahe's screen fault.** The photograph shows near-white bands, the
+  full width of the picture and of uneven thickness, across the middle of
+  the screen, over the background and the character alike. With no CD play
+  in the session, the reader's part there was loading only (its loading
+  code is its own, not the installed New readers'). Whether the fault
+  needs this reader, any New reader, or neither is not known. Nor whether
+  the game went on after it, or whether it comes again at the same place.
+- **Spec Ops.** A launch record and nothing else.
+- Launch timings, and anything second by second.
+
+### What would settle them without a build
+
+One launch each with **CD music Off** and Background loading left On - New
+(X): an installed New reader takes the game, with the same lease [doc,
+Test 91's reasons R6 to R10].
+- It fails the same way: the cause is not in the CD music reader. One more
+  launch with Background loading Off says whether any New reader's lease
+  or hooks are the cause, or K-UI's native reader as such.
+- It starts: the cause is in what the CD music reader adds.
+- For any of them, a photograph of the page if one appears: the installed
+  readers' pages name the request, and a page shown for about 15 seconds
+  before a restart means the game left to the menu by itself.
+
+And on the host, once the game programs are uploaded again (step A2): the
+three launchers' and Panzer Front's programs read against the reader's
+table of requests and its memory.

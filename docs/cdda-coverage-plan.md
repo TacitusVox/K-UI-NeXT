@@ -4,7 +4,9 @@ Status: a plan, written 4 December 2026 after Test 102's console result and
 its regression set. Documentation only: nothing was built or run for it, and
 no source, recipe or delivered file changed. It replaces the order of
 `cdda-normal-use-plan.md` (29 November) where the two differ; that plan's
-findings and the owner's decisions of 29 November stand.
+findings and the owner's decisions of 29 November stand. Brought up to date
+the same day with the owner's decisions, the room note and the sweep's
+first sitting (Stage 1a).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -26,10 +28,11 @@ original-backed.
 
 ## Short answer
 
-1. **Seven discs play their music today, by ear and by report** [console]:
+1. **Eleven discs play their music today, by ear and by report** [console]:
    POD SpeedZone, ChuChu Rocket, KOF Dream Match 1999, Mr. Driller, Tetsuman,
-   Sega GT and the PAL Toy Commander. Test 102 (`b2d83178c68f`) is the
-   baseline.
+   Sega GT and the PAL Toy Commander; and, from the sweep's first sitting
+   (4 December, below), both F1 World Grand Prix discs, Jah-Mong and Zusar
+   Vasar. Test 102 (`b2d83178c68f`) is the baseline.
 2. **K-UI offers the CD music reader to 82 of the 426 discs** in the owner's
    library that have CD audio tracks (80 after its pool rule). The other 344
    are stopped before the music is ever asked, by five different checks of
@@ -199,6 +202,33 @@ Smash Pack (the Smash modules), the two Pro Yakyu discs (K-UI's pool rule).
 A game that runs at the wrong speed or freezes with CD music On, and not
 with it Off, is a finding too: the timer rule is not in yet (1c).
 
+**1a, first sitting (4 December 2026).** Eleven launches; the record is in
+[Test 102's](cdda-background-test-102.md) last section, the files in
+`evidence/cdda-background-test-102/console-2026-12-04-sweep/`.
+
+| Result | Discs |
+|---|---|
+| Plays, no ring run dry [console, report] | F1 World Grand Prix (US), F1 World Grand Prix II (PAL), Jah-Mong, Zusar Vasar |
+| Silent: no two stream ports left for the music [report] | Coaster Works (US) |
+| Asked for no CD music where played [report]; a screen fault, open [console] | Kitahe Photo Memories |
+| Stops on the reader's page before its first controller poll [console, code] | Dorimaga GD Vol 1 |
+| The console restarts before anything can be chosen [console] | DreamOn Volume 4, Dreamcast Generator (US) |
+| Black screen after the bootstrap [console] | Panzer Front |
+| Launched; no report and no word yet | Spec Ops Omega Squad |
+
+Group A's 45 soundtrack discs after it [count, console]:
+
+| Standing | Discs |
+|---|---:|
+| Play | 11 |
+| Regional copies and trial versions of games that play, not run | 10 |
+| Silent for want of two stream ports (3 run, 4 regional copies not run) | 7 |
+| Asked for no CD music where played (Maken X's three, Kitahe) | 4 |
+| On their own adapters (MDK2's two, the US Toy Commander) | 3 |
+| Do not start on this reader (the three demo discs, Panzer Front, Quake III: its PAL disc run, the US one not), or run on other modules (Smash Pack) | 7 |
+| Not known (Spec Ops) | 1 |
+| Titles not tried (Sengoku Turb F.I.D, Toy Ranger) | 2 |
+
 **1b. Fix what the sweep shows, one cause a round.** The causes that can be
 named now:
 
@@ -207,8 +237,11 @@ named now:
 | An AUDIO64 game takes channels 62 and 63 for its own sounds | 25 carry AUDIO64 (10 alone, 15 beside MANATEE) | A reading of that game's program, as Toy Commander had. First: which programs share a port picker, so one rule serves many |
 | The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program |
 | An AUDIO64 MIDI/DA hybrid | 2 | Its own driver reading |
-| No two stream ports free (Bangai-O's three discs, one of them run; Jet Coaster Dream 2) | 4 | A study: where else the music's two channels can come from |
-| AICADRV runs (Dreamcast Generator) | 1 | A study of AICADRV, which hands all 64 channels out in turn. 13 of its 21 discs are in F, so it comes late |
+| No two stream ports free: Bangai-O (3 discs, one run), Jet Coaster Dream 2 (run), Coaster Works (2, the US one run), Jet Coaster Dream | 7 | A study: where else the music's two channels can come from. The largest single cause in group A now |
+| A demo disc whose first program starts others: Dorimaga GD Vol 1 stops, DreamOn 4 and Generator restart the console | 3 run | First what the launchers ask (a launch with CD music Off; the programs on the host). If they need their own stage, as Sega Smash Pack has, that is a design of its own and not CD music work |
+| Panzer Front's black screen | 1 | A launch with CD music Off, then its program on the host |
+| Kitahe's screen fault | 1 | Whether it comes again, and with CD music Off |
+| AICADRV runs (Dreamcast Generator) | 1 | A study of AICADRV, which hands all 64 channels out in turn. 13 of its 21 discs are in F, so it comes late. Generator does not start yet (above) |
 | Nasubi no Heya's slowness | 1 | A diagnosis from its report |
 
 **1c. Room, then the two owed rules.** Both rules live in the auxiliary,
@@ -392,18 +425,33 @@ the sound-driver archive is still here).
 
 | # | What | Needs | Gives |
 |---|---|---|---|
-| B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed | A1 | Which discs of group A play, and each fault's cause |
+| B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed. Done 4 December for the first sitting (Stage 1a, above); five faults still want a cause | A1 | Which discs of group A play, and each fault's cause |
 | B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker | A2 | A written spec for round 1, or the finding that B needs the larger design |
 | B3 | Design note: room in the reader. Done 4 December: [room note](cdda-reader-room-note.md) | nothing | Where the next rules' bytes come from: the unused VMU memory in the worker, then a page moved to the auxiliary |
 | R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | Up to 39 discs offered the reader; Toy Racer among them |
 | R2 on | One cause from B1 a round, the room round, the timer rule, the EDC rule | B1, B3 | Group A finished |
 | B4 | Host study of C and D, by B2's finding | A2 | The spec for the next widenings |
 
+**The owner, no build (A3), asked 4 December after the first sitting.** Each
+is one launch of a minute or so, with nothing to play:
+1. Dorimaga GD Vol 1, DreamOn Volume 4, Dreamcast Generator and Panzer
+   Front, each with CD music **Off** and Background loading left On - New
+   (X). Does the game start? If a blue page appears, a photograph of it; if
+   the console restarts, whether a page stood for some seconds first.
+2. Only for those that fail the same way: once more with Background loading
+   Off.
+3. What Spec Ops Omega Squad did.
+4. Kitahe, when convenient: whether the game went on after the fault, and
+   whether it comes again at the same place, with CD music On and Off.
+
 ## Not established
 
-- Whether any untried disc of group A plays. Group A's 82 is a count of
-  programs that pass the checks, and it includes loaders such as Quake
-  III's.
+- Whether the rest of group A plays: the regional copies, Sengoku Turb
+  F.I.D, Toy Ranger and the discs with one to three tracks. Group A's 82 is
+  a count of programs that pass the checks; the sweep showed that it holds
+  launchers of demo discs as well as loaders such as Quake III's.
+- Why the three demo discs and Panzer Front do not start, what Spec Ops
+  did, and what Kitahe's screen fault is.
 - Which driver runs in the discs that carry two.
 - How many AUDIO64 programs share a port picker.
 - Any exit shape, pool size or drive-call rate of groups B to D.

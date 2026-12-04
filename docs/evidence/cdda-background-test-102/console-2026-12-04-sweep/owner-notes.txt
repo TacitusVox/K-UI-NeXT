@@ -1,0 +1,56 @@
+Sweep of 4 December 2026 on Test 102's file (the CD music reader b2d83178c68f,
+K-UI 8e1161da2808). The owner's notes and two photographs, as received.
+
+The owner's words
+-----------------
+"So Coaster Works I didn't hear any music. Draemon and Dorimaga both crashed
+before I could play anything, likely needing something like Sega Smash Pack
+has (Dorimaga went to a blue screen with only the build number at the top and
+Draemon just rebooted the console). Generator also rebooted the console. F1
+worked fine (both), Jah-Mong worked fine. Kitahe seemed to work fine and then
+just randomly the screen glitched but the music continued. Panzer Front black
+screened after the bootstrap. Zusar Vasar worked ell. I didn't do Toy Ranger
+but we have enough problems right now."
+
+Names: "Draemon" is DreamOn Volume 4 (PAL, 832-0011-50, slot 011), "Dorimaga"
+is Dorimaga GD Vol 1 (J, 610-7140, header "DREAMCAST MAGAGINE GD VOL1", slot
+010), "Generator" is Dreamcast Generator (US, 51034, slot 014).
+
+Not said: anything about Spec Ops Omega Squad. The report file holds its
+launch record (slot 018) and no report.
+
+The two photographs (described; the pictures are not kept in the repository)
+---------------------------------------------------------------------------
+1. Dorimaga GD Vol 1, the blue page. White text on blue, nothing else on the
+   screen:
+
+       HYBRID
+       BUILD B2D83178C68F
+       NATIVE
+
+       FAULT CODE AT VALUE EXPECT RESULT
+       00000100 00000000 00000000 00000000 00000000
+       FRAME PR SR COPY PR SR
+       00000000 00000000 00000000 00000000 00000000
+       PHOTO / POWER OFF
+       IMAGE/JOURNAL ONLY
+
+2. Kitahe Photo Memories, the screen fault. A scene with a photograph of a
+   station hall as its background, a drawn character in front of it and a
+   text box at the bottom. Across the middle of the screen, between about 45%
+   and 62% of its height, run several near-white bands and thin lines, each
+   the full width of the picture and of uneven thickness (one band of roughly
+   15 screen lines, several of two or three). They cover the background and
+   the character alike. The text box, lower down, is whole. The photograph
+   does not show whether the bands moved or whether the game went on.
+
+Files here
+----------
+STREAM.TXT   the report file as uploaded (154,112 bytes, SHA-256
+             c0746ce6a661eb4a8b5f6d6091a4b185a429831e1c1a070fea8a39eb391e9188),
+             20 of 100 slots used: 000 to 008 are the two earlier uploads,
+             009 to 019 are this sweep's eleven launches
+reports.txt  python3 -I tools/toy_cdda_report.py STREAM.TXT
+rates.txt    the per-session rates worked from reports.txt, in the columns of
+             ../console-2026-12-04-regression/rates.txt; a launch without a
+             report, or without music taken, has one line saying so

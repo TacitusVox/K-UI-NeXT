@@ -56,6 +56,35 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the sweep's first sitting on Test 102's file: read 4 December, 2026-12-04
+
+A console result, nothing built or delivered for it
+([record](cdda-background-test-102.md), its last section;
+[files](evidence/cdda-background-test-102/console-2026-12-04-sweep)). Eleven
+untried discs of the 82 launched on the delivered Test 102 reader
+(`b2d83178c68f`, K-UI `8e1161da2808`).
+- Four more play, by ear and by report, with no ring run dry: F1 World Grand
+  Prix (US), F1 World Grand Prix II (PAL), Jah-Mong, Zusar Vasar. Eleven
+  discs play now.
+- Coaster Works (US) is silent: its report gives the reason Jet Coaster
+  Dream 2 and Bangai-O have, no two stream ports left for the music. With
+  regional copies not run, that cause covers seven discs of group A.
+- Kitahe Photo Memories asked for no CD music where it was played; a screen
+  fault there is open.
+- Three demo discs do not start: Dorimaga GD Vol 1 stops on the worker's
+  page before its first controller poll (code 0x100: the low reader refused
+  or failed something, and this test build's page does not keep what);
+  DreamOn Volume 4 and Dreamcast Generator restart the console. On this file
+  a game that leaves to the console's menu restarts at once with no page
+  (read in the delivered machine code), so a restart does not prove a crash.
+- Panzer Front: black screen after the bootstrap. Spec Ops Omega Squad: a
+  launch record only, nothing said.
+
+No cause is established for the last five. Asked of the owner, no build:
+the same discs once with CD music Off (the installed New readers' pages name
+the request), and the game programs uploaded again for the host. Not console
+tests of anything new: Test 102's file is unchanged and stays the baseline.
+
 ## CD music reader, where its next room comes from: design note, 2026-12-04
 
 A design note, nothing built or delivered for it

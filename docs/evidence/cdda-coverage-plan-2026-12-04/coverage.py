@@ -46,6 +46,19 @@ RESULT = {
     '926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU': "refused by K-UI's pool rule",
     '1356-MK-5114950-TOY-RACER': 'refused before launch (4 December 2026)',
     '1324-T40202N-TOKYO-XTREME-RACER': 'black screen with the lease: its pool has 272 bytes to spare',
+    # The sweep of 4 December 2026 on Test 102's file
+    # (docs/evidence/cdda-background-test-102/console-2026-12-04-sweep).
+    '427-T3001N-F1-WORLD-GRAND-PRIX': 'PLAYS (Test 102, sweep)',
+    '428-T3002M-50-F1-WORLD-GRAND-PRIX-II': 'PLAYS (Test 102, sweep)',
+    '603-T-43401M-JAH-MONG': 'PLAYS (Test 102, sweep)',
+    '1481-T43301M-ZUSAR-VASAR': 'PLAYS (Test 102, sweep)',
+    '161-T15128N-COASTER-WORKS': 'SILENT: no two stream ports free (sweep)',
+    '653-T14306M-KITAHE-PHOTO-MEMORIES': 'asked for no CD music where played; a screen fault, open (sweep)',
+    '268-6107140-DREAMCAST-MAGAGINE-GD-VOL1': "STOPS on the reader's stop page before its first controller poll (sweep; demo disc)",
+    '354-8320011-50-DREAMON-4': 'RESTARTS the console before anything can be chosen (sweep; demo disc)',
+    '484-51034-DREAMCAST-GENERATOR': 'RESTARTS the console before anything can be chosen (sweep; demo disc)',
+    '865-T2102M-PANZER-FRONT': 'black screen after the bootstrap (sweep; open)',
+    '1217-T41704N-SPECOPS-OMEGA-SQUAD': 'launched, no report saved, no word on it yet (sweep)',
 }
 
 

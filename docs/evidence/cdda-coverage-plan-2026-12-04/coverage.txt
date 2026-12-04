@@ -29,18 +29,18 @@ Discs that carry an AUDIO64 MIDI/DA hybrid build: 16 (A 2, D 2, E 12)
 4+     15 MANATEE          J   HDR-0039     CHUCHUROCKET                                   
 4+     15 MANATEE          J   6107384      CHUCHUTENTOU                                   
 4+     13 MANATEE          E   T44903D 50   COASTER WORKS                                  
-4+     13 MANATEE          U   T15128N      COASTER WORKS                                  
-4+      5 AICADRV          U   51034        DREAMCAST GENERATOR                            
-4+     13 MANATEE          J   6107140      DREAMCAST MAGAGINE GD VOL1                     
-4+      8 AUDIO64+MANATEE  E   8320011 50   DREAMON 4                                      
-4+     19 MANATEE          U   T3001N       F1 WORLD GRAND PRIX                            
-4+     20 MANATEE          E   T3002M  50   F1 WORLD GRAND PRIX II                         
+4+     13 MANATEE          U   T15128N      COASTER WORKS                                  SILENT: no two stream ports free (sweep)
+4+      5 AICADRV          U   51034        DREAMCAST GENERATOR                            RESTARTS the console before anything can be chosen (sweep; demo disc)
+4+     13 MANATEE          J   6107140      DREAMCAST MAGAGINE GD VOL1                     STOPS on the reader's stop page before its first controller poll (sweep; demo disc)
+4+      8 AUDIO64+MANATEE  E   8320011 50   DREAMON 4                                      RESTARTS the console before anything can be chosen (sweep; demo disc)
+4+     19 MANATEE          U   T3001N       F1 WORLD GRAND PRIX                            PLAYS (Test 102, sweep)
+4+     20 MANATEE          E   T3002M  50   F1 WORLD GRAND PRIX II                         PLAYS (Test 102, sweep)
 4+     20 MANATEE          J   T3002M       F1 WORLD GRAND PRIX II FOR DREAMCAST           
 4+     19 MANATEE          E   T3001D  50   FORMULA 1 WORLD GRAND PRIX FOR DREAMCAST       
-4+      5 MANATEE          J   T-43401M     JAH-MONG                                       
+4+      5 MANATEE          J   T-43401M     JAH-MONG                                       PLAYS (Test 102, sweep)
 4+     13 MANATEE          J   T40902M      JETCOASTER DREAM                               
 4+     42 MANATEE          J   T41201M      JETCOASTER DREAM2                              SILENT: no two stream ports free (Test 89)
-4+     11 MANATEE          J   T14306M      KITAHE PHOTO MEMORIES                          
+4+     11 MANATEE          J   T14306M      KITAHE PHOTO MEMORIES                          asked for no CD music where played; a screen fault, open (sweep)
 4+      5 MANATEE          E   MK-5105050   MAKEN X                                        
 4+      5 MANATEE          J   T14401M      MAKEN X                                        
 4+      5 MANATEE          U   MK-51050     MAKEN X                                        asked for no CD music where played (Test 88)
@@ -49,7 +49,7 @@ Discs that carry an AUDIO64 MIDI/DA hybrid build: 16 (A 2, D 2, E 12)
 4+     25 MANATEE          E   T7020D       MR.DRILLER                                     
 4+     25 MANATEE          J   T1402M       MR.DRILLER                                     
 4+     25 MANATEE          U   T1402N       MR.DRILLER                                     PLAYS (Test 102)
-4+      5 MANATEE          J   T2102M       PANZER FRONT                                   
+4+      5 MANATEE          J   T2102M       PANZER FRONT                                   black screen after the bootstrap (sweep; open)
 4+      7 MANATEE          U   T-17713N     POD SPEEDZONE                                  PLAYS (Test 102)
 4+     16 AUDIO64+MANATEE  E   MK-5106150   QUAKE 3 ARENA                                  RESTARTS: its own loader overwrites the reader (Test 89)
 4+     16 AUDIO64          U   MK-51061     QUAKE III ARENA                                
@@ -58,14 +58,14 @@ Discs that carry an AUDIO64 MIDI/DA hybrid build: 16 (A 2, D 2, E 12)
 4+     11 MANATEE          J   HDR-0054     SEGAGT HOMOLOGATION SPECIAL                    PLAYS (Test 102)
 4+     11 MANATEE          J   6107727      SEGAGT HOMOLOGATION SPECIAL TAIKENBAN          
 4+      4 MANATEE          J   T38805M      SENGOKUTURB FID                                
-4+      8 AUDIO64+MANATEE  U   T41704N      SPECOPS OMEGA SQUAD                            
+4+      8 AUDIO64+MANATEE  U   T41704N      SPECOPS OMEGA SQUAD                            launched, no report saved, no word on it yet (sweep)
 4+     25 MANATEE          J   T18701M      TETSUMAN MENKYOKAIDEN                          PLAYS (Test 102)
 4+     39 MANATEE          J   T3101M       THE KING OF FIGHTERS DREAM MATCH 1999          
 4+     39 MANATEE          U   T3101N       THE KING OF FIGHTERS DREAM MATCH 1999          PLAYS (Test 102)
 4+     11 AUDIO64          E   MK-5102050   TOY COMMANDER                                  PLAYS (Test 102; AUDIO64, its two slots reserved)
 4+     11 AUDIO64          U   MK-57020     TOY COMMANDER                                  own adapter today (K-UI route)
 4+     11 AUDIO64          J   HDR-0052     TOY RANGER                                     
-4+     13 MANATEE          J   T43301M      ZUSAR VASAR                                    
+4+     13 MANATEE          J   T43301M      ZUSAR VASAR                                    PLAYS (Test 102, sweep)
 1-3     1 AUDIO64+MANATEE  U   T41405N      ARABIAN NIGHTS - PRINCE OF PERSIA              
 1-3     3 MANATEE          J   6107922      F1 WORLD GRAND PRIX II FOR DREAMCAST           
 1-3     2 AUDIO64+MANATEE  E   36802D 80    FIGHTING FORCE 2                               
