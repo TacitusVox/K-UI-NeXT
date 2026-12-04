@@ -546,6 +546,57 @@ static unsigned long marks;
  * game's end leaves the 0 seen.) */
 #define ENDED_SEEN (781250u / 30u)
 #endif
+#if KUI_TOY_CDDA_RESERVE
+/* Test 100: Toy Commander's own tables, as the output may read them and,
+ * under its rule alone, store to them: the first word of the program's
+ * verified digest; where the allocator's three words stand (0: nowhere, as
+ * in any other program); for slots 62 and 63 the wanted entry's number, the
+ * owner word and the flag byte. Anything else read or stored fails. */
+#define GAME_PAL UINT32_C(0xddde9bcb)
+#define GAME_US UINT32_C(0x26a368ee)
+static uint32_t game_word, game_code_at, game_wanted[2], game_owner[2];
+static unsigned game_code_wrong;       /* 1 to 3: that one of the allocator's three words is another's */
+static uint8_t game_flag[2];
+static unsigned long game_reads, game_stores;
+uint32_t kui_vmu_native_passive_image_word(void);
+uint32_t kui_vmu_native_passive_image_word(void) { return game_word; }
+uint32_t kui_toy_cdda_output_test_game_read(uint32_t address, unsigned width);
+uint32_t kui_toy_cdda_output_test_game_read(uint32_t address, unsigned width) {
+    ++game_reads;
+    CHECK(game_word == GAME_PAL || game_word == GAME_US);
+    const uint32_t code = game_word == GAME_US ? UINT32_C(0x8c04a868) : UINT32_C(0x8c04a860);
+    if(width == 4u && address == code)return code == game_code_at && game_code_wrong != 1u ? UINT32_C(0xe7ffd535) : UINT32_C(0x000b0009);
+    if(width == 4u && address == code + 0xd8u)return code == game_code_at && game_code_wrong != 2u ? UINT32_C(0x8c0d99a8) : 0u;
+    if(width == 4u && address == code + 0xdcu)return code == game_code_at && game_code_wrong != 3u ? UINT32_C(0x8c0d9068) : 0u;
+    CHECK(code == game_code_at && !game_code_wrong);
+    for(unsigned side = 0; side < 2u; ++side) {
+        if(width == 4u && address == UINT32_C(0x8c0d99a8) + 36u * (62u + side))return game_wanted[side];
+        if(width == 1u && address == UINT32_C(0x8c0d9068) + 62u + side)return game_flag[side];
+    }
+    CHECK(!"a read of the game's memory outside its tables");
+    return 0u;
+}
+void kui_toy_cdda_output_test_game_write(uint32_t address, uint32_t value, unsigned width);
+void kui_toy_cdda_output_test_game_write(uint32_t address, uint32_t value, unsigned width) {
+    ++game_stores;
+    CHECK(game_code_at && !game_code_wrong && (game_word == GAME_PAL || game_word == GAME_US));
+    for(unsigned side = 0; side < 2u; ++side) {
+        /* (Only a slot with no sound of the game's, not yet reserved: the
+         * owner first, then the flag.) */
+        if(width == 4u && address == UINT32_C(0x8c0da2b4) + 4u * (62u + side)) {
+            CHECK(value == UINT32_MAX && !game_wanted[side] && game_flag[side] != 0xffu);
+            game_owner[side] = value;
+            return;
+        }
+        if(width == 1u && address == UINT32_C(0x8c0d9068) + 62u + side) {
+            CHECK(value == 0xffu && !game_wanted[side] && game_flag[side] != 0xffu && game_owner[side] == UINT32_MAX);
+            game_flag[side] = 0xffu;
+            return;
+        }
+    }
+    CHECK(!"a store to the game's memory outside the rule");
+}
+#endif
 #if KUI_TOY_CDDA_RETURN
 /* The driver's own store of a port's playing byte. */
 static void port_byte(unsigned c, uint8_t value) {
@@ -878,6 +929,11 @@ static void fresh(void) {
 #if KUI_TOY_CDDA_RESERVE
     game_holds[0] = game_holds[1] = game_ended[0] = game_ended[1] = false;
     marks = 0u;
+    game_word = game_code_at = 0u;
+    game_code_wrong = 0u;
+    game_wanted[0] = game_wanted[1] = game_owner[0] = game_owner[1] = 0u;
+    game_flag[0] = game_flag[1] = 0u;
+    game_reads = game_stores = 0u;
 #endif
     memset(ram, 0x5a, sizeof(ram));   /* what lay in sound memory: not silence */
     memset(ram, 0, 0x18000u);
@@ -3913,7 +3969,7 @@ static void reserve_silent_play(void) {
     D.base_counter = tcnt();
     D.state = KUI_TOY_CDDA_PLAYING;
     audio64_run(2000u);
-    CHECK(O.places == 1u && (O.place_at & UINT32_C(0xff0000)) && O.lend.half[1] == 63u && O.phase == KUI_TOY_CDDA_OUT_SILENT &&
+    CHECK(O.places == 1u && (O.place_at & UINT32_C(0xff0000)) && O.phase == KUI_TOY_CDDA_OUT_SILENT &&
         O.why == KUI_TOY_CDDA_OUT_WHY_TAKE && O.takes == 1u && voice[62].active && reg[62][1] == 0x1234u && marked(1u));
     game_end(0u);
     audio64_run(500u);
@@ -3954,8 +4010,7 @@ static void reserve_pause_sound(void) {
         "the music goes on\n");
 }
 /* The game's 0x93 over the mark while the music is keyed: a take by the
- * first register (detail 8), PL 0; ports 0 to 49 playing, 12 free counted;
- * the end at 0 for the game, then back. */
+ * first register (detail 8), PL 0; the end at 0 for the game, then back. */
 static void reserve_run_take(void) {
     fresh();
     toy_audio64();
@@ -3963,12 +4018,11 @@ static void reserve_run_take(void) {
     play(1000u, 9000u, 0u, 0);
     audio64_run(3000u);
     CHECK(sounding() && marked(0u) && marked(1u));
-    for(unsigned c = 0; c < 50u; ++c)ram[ports_at + c] = 0xffu;
     strict = false;
     game_play(1u);
     audio64_run(100u);
     CHECK(O.takes == 1u && O.phase == KUI_TOY_CDDA_OUT_SILENT && O.why_detail == 8u && (O.place_at & UINT32_C(0xff000000)) &&
-        !O.places && voice[63].active && !voice[62].active && marked(0u) && O.lend.half[1] == 13u);
+        !O.places && voice[63].active && !voice[62].active && marked(0u));
     game_end(1u);
     audio64_run(500u);
     CHECK(!ram[ports_at + 63u] && marked(0u) && !O.back);
@@ -3979,7 +4033,7 @@ static void reserve_run_take(void) {
     audio64_run(3000u);
     CHECK(sounding() && wrong_frames == wrong && O.takes == 1u && !O.places);
     printf("PASS RESERVE: the game's play over the mark of a keyed port is a take by its first register, its end left "
-        "at 0, then back; the free ports counted (12)\n");
+        "at 0, then back\n");
 }
 /* A sound of the game's on 62 at the first look: the game's (not counted
  * in PL), only 63 marked, until its end and the music's prime. */
@@ -4032,6 +4086,72 @@ static void reserve_lent_other(void) {
     CHECK(sounding());
     printf("PASS RESERVE: the other channel of a lent play, played by the game while silent, is waited for as well\n");
 }
+/* ---- Test 100: slots 62 and 63 reserved in Toy Commander's own table ---- */
+static void reserve_slots(void) {
+    /* Both programs, both slots free, stale owners: reserved at the first
+     * heartbeat, music or none, the owners set to -1 first; then no store. */
+    for(unsigned us = 0; us < 2u; ++us) {
+        fresh();
+        toy_audio64();
+        ppm = 2489;
+        game_word = us ? GAME_US : GAME_PAL;
+        game_code_at = us ? UINT32_C(0x8c04a868) : UINT32_C(0x8c04a860);
+        game_owner[0] = 0x1e3eu;
+        game_owner[1] = 0x1f3fu;
+        kui_toy_cdda_consumer_heartbeat();
+        CHECK(game_flag[0] == 0xffu && game_flag[1] == 0xffu && game_owner[0] == UINT32_MAX && game_owner[1] == UINT32_MAX &&
+            game_stores == 4u && O.lend.half[1] == 0x83u && !stores);
+        play(1000u, 9000u, 0u, 0);
+        audio64_run(3000u);
+        CHECK(sounding() && game_stores == 4u && O.lend.half[1] == 0x83u && game_reads > 1000u);
+    }
+    /* Slot 62 the game's: left alone while its wanted entry has a number,
+     * and while its flag still stands behind the game's stop; reserved once
+     * the game's commit has cleared the flag. */
+    fresh();
+    toy_audio64();
+    game_word = GAME_PAL;
+    game_code_at = UINT32_C(0x8c04a860);
+    game_wanted[0] = 7u;
+    game_flag[0] = 0xffu;
+    game_owner[0] = 0x1e3eu;
+    kui_toy_cdda_consumer_heartbeat();
+    CHECK(game_stores == 2u && game_owner[0] == 0x1e3eu && game_flag[1] == 0xffu && O.lend.half[1] == 0x82u);
+    game_wanted[0] = 0u;
+    game_owner[0] = UINT32_MAX;                /* (the game's stop: entry cleared, owner -1) */
+    kui_toy_cdda_consumer_heartbeat();
+    CHECK(game_stores == 2u && O.lend.half[1] == 0x83u);
+    game_flag[0] = 0u;                         /* (its commit closed the port) */
+    game_owner[0] = 0x1e3eu;                   /* (or a stale owner behind a stop of all) */
+    kui_toy_cdda_consumer_heartbeat();
+    CHECK(game_stores == 4u && game_flag[0] == 0xffu && game_owner[0] == UINT32_MAX && O.lend.half[1] == 0x83u);
+    /* The game takes a slot in the look's own gap (set up behind its
+     * allocator's read): it is the game's again, and nothing is stored. */
+    game_wanted[1] = 9u;
+    game_owner[1] = 0x2f3fu;
+    kui_toy_cdda_consumer_heartbeat();
+    CHECK(game_stores == 4u && game_owner[1] == 0x2f3fu && O.lend.half[1] == 0x81u);
+    /* Another program: no read, no store. Toy Commander's digest over other
+     * code (its allocator's words not there): read, never stored. */
+    fresh();
+    toy_audio64();
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(1000u);
+    CHECK(sounding() && !game_reads && !game_stores && !O.lend.half[1]);
+    for(unsigned wrong = 0; wrong < 4u; ++wrong) {
+        fresh();
+        toy_audio64();
+        game_word = GAME_US;
+        /* (0: its code nowhere; 1 to 3: one of the three words another's.) */
+        game_code_at = wrong ? UINT32_C(0x8c04a868) : 0u;
+        game_code_wrong = wrong;
+        play(1000u, 9000u, 0u, 0);
+        audio64_run(1000u);
+        CHECK(sounding() && game_reads && !game_stores && !O.lend.half[1]);
+    }
+    printf("PASS RESERVE (Test 100): slots 62 and 63 reserved in Toy Commander's own table, PAL and US, from the first "
+        "heartbeat; a slot the game holds left until it lets go; no store once reserved; nothing for any other program\n");
+}
 #endif
 
 int main(void) {
@@ -4079,6 +4199,7 @@ int main(void) {
     reserve_run_take();
     reserve_first_look();
     reserve_lent_other();
+    reserve_slots();
     printf("CD-music output: %lu checks passed (VOLUME %d, ADPCM %d, SPARE %d, AUDIO64 1, RETURN 1, LEND 1, RESERVE 1); host "
         "model only\n", checks, KUI_TOY_CDDA_VOLUME, KUI_TOY_CDDA_ADPCM, KUI_TOY_CDDA_SPARE);
     return 0;

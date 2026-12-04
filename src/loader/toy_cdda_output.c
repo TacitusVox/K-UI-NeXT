@@ -161,7 +161,8 @@
  * 61's bytes as read; a byte of theirs the sound CPU changes between that
  * read and the store is lost: a known limit). Room: MV, PV and WR, L2
  * (lead_run), LONG and TICK are not kept; places counts the game's plays
- * over the mark. MANATEE and NAMIHEI are unchanged.
+ * over the mark. Test 100 reserves the two slots in Toy Commander's own
+ * table as well (slots()). MANATEE and NAMIHEI are unchanged.
  *
  * The driver facts are readings of the drivers (docs/cd-audio-corpus.md;
  * tools/manatee_read.py runs each build's start-up and timer interrupt);
@@ -551,20 +552,55 @@ static int driver(struct bus *b, uint32_t *why) {
     return 1;
 }
 #if KUI_TOY_CDDA_RESERVE
-/* Test 99, for the report: how many of ports 0 to 61 the driver's bytes
- * show free at a take and at a play of the game's over the mark, plus one;
- * the most of any is kept (in PV's place, lend.half[1]): 0, none counted; 1,
- * all 62 playing at each, as a choice of the lowest free port needs before
- * it reaches 62 and 63. A bus that runs out leaves the look uncounted. */
-static void census(struct bus *b) {
-    uint32_t base, word, free = 1u;
-    if(!sound(b, 0xe0u, &base))return;
-    for(uint32_t at = 0u; at < 64u; at += 4u) {
-        if(!sound(b, base + at, &word))return;
-        if(at == 60u)word |= UINT32_C(0xffff0000);
-        for(unsigned i = 0; i < 4u; ++i, word >>= 8)free += !(word & 255u);
+/* Test 100: Toy Commander hands its ports out from a table of its own, 64
+ * slots in its own memory, and reads nothing of the driver's
+ * (docs/cdda-toy-commander-port-study.md): a new sound takes the lowest slot
+ * whose flag byte is 0, else the oldest one-shot's, and a one-shot keeps its
+ * slot after its sound has ended, its port's pitch, volume and pan written
+ * every frame. Slots 62 and 63 are reserved there. A slot whose wanted entry
+ * has no number holds no sound of the game's: its owner word is set to -1 and
+ * its flag byte to 0xFF, as the game's own release and set-up leave them, and
+ * with both entries empty the game's commit sends its port nothing, its
+ * allocator passes it by and never takes it as the oldest. A slot the game
+ * holds is left until the game lets it go. The tables stand at the same
+ * addresses in the PAL and the US program; the program is known by the first
+ * word of its verified SHA-256 and by its allocator's own words, which name
+ * the two tables. Any other program: nothing more is read, nothing stored.
+ * For the report (LOST's second byte, lend.half[1]): 0x80 the program is
+ * Toy Commander's, 1 and 2 slots 62 and 63 reserved at this heartbeat. */
+#define SLOT_FLAGS UINT32_C(0x8c0d9068)
+#define SLOT_WANTED UINT32_C(0x8c0d99a8)
+#define SLOT_OWNERS UINT32_C(0x8c0da2b4)
+#ifdef KUI_TOY_CDDA_OUTPUT_HOST_TEST
+extern uint32_t kui_toy_cdda_output_test_game_read(uint32_t address, unsigned width);
+extern void kui_toy_cdda_output_test_game_write(uint32_t address, uint32_t value, unsigned width);
+#define game32(a) kui_toy_cdda_output_test_game_read((a), 4u)
+#define game8(a) kui_toy_cdda_output_test_game_read((a), 1u)
+#define game_store32(a, v) kui_toy_cdda_output_test_game_write((a), (v), 4u)
+#define game_store8(a, v) kui_toy_cdda_output_test_game_write((a), (v), 1u)
+#else
+#define game32(a) (*(volatile const uint32_t *)(uintptr_t)(a))
+#define game8(a) (*(volatile const uint8_t *)(uintptr_t)(a))
+#define game_store32(a, v) (*(volatile uint32_t *)(uintptr_t)(a) = (v))
+#define game_store8(a, v) (*(volatile uint8_t *)(uintptr_t)(a) = (uint8_t)(v))
+#endif
+uint32_t kui_vmu_native_passive_image_word(void);
+static __attribute__((noinline)) void slots(void) {
+    const uint32_t word = kui_vmu_native_passive_image_word();
+    uint32_t at = UINT32_C(0x8c04a860), state = 0x80u;
+    /* (PAL V1.021 cb9bdedd..., US V1.022 ee68a326...: the same code, 8 bytes on.) */
+    if(word == UINT32_C(0x26a368ee))at += 8u;
+    else if(word != UINT32_C(0xddde9bcb))return;
+    if(game32(at) != UINT32_C(0xe7ffd535) || game32(at + 0xd8u) != SLOT_WANTED || game32(at + 0xdcu) != SLOT_FLAGS)return;
+    for(uint32_t slot = 62u; slot < 64u; ++slot) {
+        if(game32(SLOT_WANTED + 36u * slot))continue;
+        if(game8(SLOT_FLAGS + slot) != 0xffu) {
+            game_store32(SLOT_OWNERS + 4u * slot, UINT32_MAX);
+            game_store8(SLOT_FLAGS + slot, 0xffu);
+        }
+        state |= slot - 61u;
     }
-    if(free > O.lend.half[1])O.lend.half[1] = (uint16_t)free;
+    O.lend.half[1] = (uint16_t)state;
 }
 #endif
 /* The two channels by the driver's own records: 1 read, with whether the
@@ -624,10 +660,7 @@ static int records(struct bus *b, bool busy[2]) {
             write32(SOUND + other, want);
         }
         word &= O.place_at;
-        if(O.place_at != was) {
-            ++O.places;
-            census(b);
-        }
+        if(O.place_at != was)++O.places;
 #else
         if(!sound(b, word + 60u, &word))return -1;
 #endif
@@ -1634,9 +1667,6 @@ static void work(struct bus *b, bool wanted, bool tail, uint32_t now) {
 #if KUI_TOY_CDDA_RETURN
             O.key_tick = O.played_tick = O.last_tick;
 #endif
-#if KUI_TOY_CDDA_RESERVE
-            census(b);
-#endif
             return;
         }
         if(!on) {
@@ -1897,6 +1927,9 @@ void kui_toy_cdda_consumer_heartbeat(void) {
         ++O.skipped_stack;
         return;
     }
+#if KUI_TOY_CDDA_RESERVE
+    slots();
+#endif
     kui_toy_cdda_output_heartbeat();
 }
 void kui_toy_cdda_output_terminal(void) {

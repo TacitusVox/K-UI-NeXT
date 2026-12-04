@@ -166,7 +166,11 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
      * title that may be most of the game's reading. DECL: the times the
      * stream was not let take the card over from it (no interrupt route,
      * or the bus or the channel not free). */
-#if KUI_TOY_WIRE_STAND
+#if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
+    /* Test 100 (RESERVE): SD BLK is left out too, for the room of the two
+     * slots reserved in Toy Commander's own table. The card rows stay. */
+    (void)sd;
+#elif KUI_TOY_WIRE_STAND
     /* Test 92: SS, the windows' streams the standing-stream rule ended
      * (toy_wire_stand). */
     toy_report_short(at,end,"SD BLK PIO OVR CRC DECL SS",
@@ -365,10 +369,10 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
          * 2's level bytes stood in for mixers that read nothing. */
 #if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
         /* Test 96 (RESERVE): MV, L2 and WR are not kept, for the room of
-         * the ports' marks: CD O MX LOST. Test 99: LOST's second byte is the
-         * most of ports 0 to 61 found free at a take or at a play of the
-         * game's over the mark (lend.half[1]), in the refusals' place (the
-         * card rows count its refusals too). */
+         * the ports' marks: CD O MX LOST. Test 100: LOST's second byte is the
+         * state of the two slots reserved in Toy Commander's own table
+         * (lend.half[1]: 0x80 its program, 1 and 2 slots 62 and 63), in the
+         * refusals' place (the card rows count its refusals too). */
         toy_report_short(at,end,"CD O MX LOST",
             (uint32_t[]){o->mixer[0]|o->mixer[1]<<16,
                 toy_cdda_cap(o->lends,255u)|toy_cdda_cap(o->lend.half[1],255u)<<8|
@@ -924,7 +928,7 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
 #if defined(KUI_TOY_CDDA_ADPCM) && KUI_TOY_CDDA_ADPCM
-    test=99u;
+    test=100u;
 #else
     test=85u;
 #endif
@@ -932,7 +936,12 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
     test=KUI_TOY_CDDA_ROOM?84u:KUI_TOY_WIRE_TICK?69u:KUI_TOY_WIRE_TIMER?81u:KUI_TOY_WIRE_QUERY?80u:KUI_TOY_WIRE_TITLES?79u:KUI_TOY_WIRE_ANY?78u:KUI_TOY_WIRE_SEQ?77u:KUI_TOY_WIRE_FLUID?76u:KUI_TOY_WIRE_STEADY?75u:KUI_TOY_WIRE_LEAN?74u:KUI_TOY_WIRE_IDLE?73u:KUI_TOY_WIRE_PACE?72u:KUI_TOY_WIRE_WORDS?71u:KUI_TOY_WIRE_CACHED?70u:68u;
 #endif
 #endif
-    if(test>=10u)*at++=(char)('0'+test/10u);
+    /* (Test 100: three digits.) */
+    if(test>=100u) {
+        *at++='1';
+        test-=100u;
+        *at++=(char)('0'+test/10u);
+    } else if(test>=10u)*at++=(char)('0'+test/10u);
     *at++=(char)('0'+test%10u);
 #if KUI_TOY_SUITE_MOVIE_POLL
     toy_report_string(&at,"\nBUILD " KUI_BUILD_ID "\nHEX / 781250 HZ\n");

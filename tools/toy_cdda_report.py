@@ -317,7 +317,15 @@ def read(rows, v):
         else:
             print('   the two clocks: no count of the driver\'s seen (AT 0, TM %d)' % m[4])
         lost = m[5]
-    if lost is not None and marks:
+    if lost is not None and marks and test >= 100:
+        # (Test 100: the two slots reserved in Toy Commander's own table.)
+        state = lost >> 8 & 255
+        print('   rings lost to a guard %d; heartbeats without the stack %d' % (lost >> 16 & 255, lost >> 24))
+        print('   the game\'s own table of slots at the last heartbeat: %s' %
+              ('not Toy Commander\'s program: nothing read or stored' if not state & 0x80 else
+               'Toy Commander\'s; slot 62 %s, slot 63 %s' % tuple(
+                   'reserved' if state & bit else 'the game\'s' for bit in (1, 2))))
+    elif lost is not None and marks:
         print('   rings lost to a guard %d; heartbeats without the stack %d' % (lost >> 16 & 255, lost >> 24))
         free = lost >> 8 & 255
         print('   the most of ports 0 to 61 free at a take or at a play of the game\'s over the marks: %s' %

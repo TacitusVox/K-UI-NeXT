@@ -419,6 +419,16 @@ __attribute__((noinline)) uint32_t kui_vmu_native_passive_stack_room(void) {
     const uint32_t sp=current_sp(),low=active_stack_low();
     return sp>=low && sp<low+KUI_VMU_NATIVE_PASSIVE_STACK_BYTES?sp-low:0u;
 }
+#if defined(KUI_TOY_CDDA_RESERVE) && KUI_TOY_CDDA_RESERVE
+/* Test 100: the first word of the launched program's verified SHA-256, for
+ * the CD music's output (src/loader/toy_cdda_output.c, slots()). */
+uint32_t kui_vmu_native_passive_image_word(void);
+uint32_t kui_vmu_native_passive_image_word(void) {
+    uint32_t word;
+    memcpy(&word,config.driver.image_sha256,sizeof(word));
+    return word;
+}
+#endif
 #endif
 /* Call only after admitting SP against its exact active-alias bounds. Canary
  * loads follow that same alias, so a dirty cached overflow cannot be hidden
