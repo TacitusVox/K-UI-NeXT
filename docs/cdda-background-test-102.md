@@ -1,7 +1,9 @@
 # Test 102: a data read ends the play that stands
 
-Status: built and packaged 4 December 2026 09:54 CST and delivered. Not yet
-run on a console. A module-only round: the CD music reader at
+Status: built and packaged 4 December 2026 09:54 CST, delivered, and run on
+the owner's console the same day (Console result, below): POD SpeedZone's
+breaks are gone and no ring ran dry in any game. A module-only round: the CD
+music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `b2d83178c68f`, for the
 installed K-UI `8e1161da2808`. Test 101's file (`25e890cc3fde`), the measured
 baseline, is in CONTROL/. A test module, manual copy only, not an accepted
@@ -208,3 +210,100 @@ How the result is read:
 - The US copy of Toy Commander is not routed to the CD music reader yet.
 - Music through a loading screen (the study's way B) is not built. It
   stays possible if the owner wants it more than the drive's behaviour.
+
+## Console result, 4 December 2026
+
+POD SpeedZone twice, ChuChu Rocket and PAL Toy Commander, in the blank survey
+file delivered with the test. K-UI `8e1161da2808`, the CD music reader New
+(X), Virtual VMU Off, module `b2d83178c68f` with payload CRC32 `77B2FC3A` in
+all four `launch-timing` files, each with its own checksum holding; the four
+reports say TEST 102 and the same build
+(`docs/evidence/cdda-background-test-102/console-2026-12-04/`, `rates.txt`).
+
+The owner: "Didn't hear any cuts or anything. Everything seemed to run well."
+
+| | Test 101 | Expected [inf] | Test 102 |
+|---|---|---|---|
+| POD: music | 134 s | | 173 s and 132 s |
+| POD: PLAY | 3 | 3 | 6 and 3 |
+| POD: plays ended by a read (RD) | 596 reads in a play | 1 or 2 | 5 and 2 |
+| POD: KEEP | 1,552 | 0 | 0 and 0 |
+| POD: rings run dry | 8 | 0 | **0 and 0** |
+| POD: key-ons | 11 | one for each PLAY | 6 and 3 |
+| POD: audio streams ended for a read of the game's | 67 | one for each play a read ended | 5 and 2 |
+| POD: windows given up | 41 | 0 | 0 and 0 |
+| POD: the drive at the save | playing | playing | playing, both |
+| POD: heartbeats a second of music | 67.3 | | 59.6 and 59.7 |
+| ChuChu Rocket: PLAY, PAUSE | 14, 20 | | 14, 20 |
+| ChuChu Rocket: RD, rings run dry | 2 reads in a play, 1 | 1 or 2 plays ended, 0 | 2 plays ended, **0** |
+| Toy Commander: RD, rings run dry | 0, 0 | 0, 0 | 0, 0 |
+
+- **The decision is answered: POD's breaks are gone.** No ring ran dry in
+  306 s of POD's music over two sessions. Test 101's session had 8, and
+  the earlier rounds that ran POD had 6 to 9.
+- **POD sends PLAY after its load.** The second session is the routine of
+  Test 101's: 3 PLAY, two of them ended by a read, the third playing at the
+  save, in a race. So the reads lie behind the first and the second PLAY,
+  as the study inferred. The counts leave no other order; the order itself
+  is still not recorded.
+- **No play was started twice.** In POD and ChuChu Rocket the key-ons equal
+  the PLAYs (6, 3 and 14). POD sent 3 PLAYs in the routine that had 3 under
+  Test 101: it does not send PLAY again while it loads. The table's third
+  row did not happen.
+- **The audio no longer shares the card with a load.** Streams ended for a
+  read of the game's equal the plays ended (5, 2 and 2; 67 before). No
+  window was given up (41 before). Heartbeats come to 59.6 and 59.7 a
+  second of POD's music where Test 101 had 67.3: no play stands through a
+  load without supply any more.
+- **ChuChu Rocket's one dry ring is gone.** 14 PLAY and 20 PAUSE, the same
+  counts as Test 101's session; 2 plays ended by a read; no ring begun
+  again. The owner named no music missing. How long the music was off
+  behind each of those two reads is not in the report.
+- **Toy Commander: as Test 101.** RD 0, no ring begun again in 205 s,
+  nothing dropped or taken, both slots reserved.
+- **One count to watch: Toy Commander read blocks again 4.42 times a
+  second, against 3.56 and 3.69 under Test 101.** Overruns inside a run
+  rose alike (27.7 a second; 23.2 and 23.8). The re-reads for each overrun
+  did not (0.159; 0.154 and 0.155), and the worker's own times are the same
+  (0.32 ms a visit, 3.23 visits a heartbeat, the longest heartbeat
+  2.93 ms). [inf] So the stream answered an overrun as before, and this
+  play brought more of them: another mission, or the file. One play of
+  3.4 minutes cannot say which. Not heard: a block read again is not
+  heard, and no ring ran dry. A longer play on this file settles it.
+- Launch, K-UI's part only: POD 7.6 s first and 5.3 s repeat, ChuChu Rocket
+  7.5 s, Toy Commander 6.4 s (Test 101: 6.3 s first). From the bootstrap to
+  the game was not measured.
+
+**Against the table above:** its first row. Test 102 is the measured
+baseline for the CD music reader, and Test 101's file its control.
+
+**Limits.** Two sessions of POD, one each of the other two games. The
+owner's words cover the round as a whole. The README's questions were not
+answered one by one: the silence while POD loads, its loading time, music
+missing in ChuChu Rocket, and music on a real console's loading screen. KOF,
+Mr. Driller, Tetsuman and Sega GT have not run on this file. No dry ring in
+Toy Commander's 3.4 minutes puts its rate on this file under about 0.9 a
+minute at 95%; the 18.6 minutes without one were Test 101's.
+
+**What the result changes in this record.** Known limits, second bullet: the
+order of POD's reads and PLAYs now follows from the counts. The plan's
+acceptance line "launch, and music through loading"
+(`cdda-normal-use-plan.md`, 95) is superseded for a game that reads its disc
+while its music plays: there the music stops, as on the drive.
+
+Open, in the order proposed to the owner:
+
+1. The rest of the regression set on this same file, no new build: KOF,
+   Mr. Driller, Tetsuman (its VMU in before the launch), Sega GT, and one
+   Toy Commander play of 15 to 20 minutes for the count above.
+2. A plan for what is left before this reader is the everyday one. The plan
+   of 29 November predates Tests 93 to 102. Left from it: the two owed rules
+   (windows after repeated EDC failures; whose the timer is, by its
+   registers) and the module for normal use (the test report and its
+   gesture out, a stop page of its own). The auxiliary has 15 bytes free
+   and the worker 224, so their order is a design question.
+3. The US copy of Toy Commander onto the CD music reader (a K-UI change).
+4. Bangai-O and Jet Coaster Dream 2, silent by design today.
+5. Small: the three host checks that were stale before this test, the
+   independent review of Test 99 that was stopped, and none yet of Tests
+   100 to 102.

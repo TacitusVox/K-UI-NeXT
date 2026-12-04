@@ -8,6 +8,11 @@ Built afterwards as [Test 102](cdda-background-test-102.md), delivered
 arrives while a read-ahead window stands drops the window, so with the rule a
 window and a play never stand together (the record, Found on the way).
 
+Console, 4 December 2026 (the record, Console result): the model held. POD
+had no ring run dry in two sessions and its race music was there; its reads
+lie behind the first and the second of its three PLAYs, as inferred below.
+ChuChu Rocket had none either.
+
 How each statement is known: **[measured]** the owner's console reports;
 **[code]** read in K-UI's source at `82834e1c`, whose reader sources are those
 of Test 101's module `25e890cc3fde`; **[records]** this project's earlier

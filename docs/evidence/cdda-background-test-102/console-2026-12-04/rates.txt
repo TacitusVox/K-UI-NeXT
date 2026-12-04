@@ -1,0 +1,46 @@
+Test 102 on the console, 4 December 2026: the counts of reports.txt as rates.
+Per second of music unless said. Test 101's rows are the same games' sessions on Test 101's
+file, from docs/evidence/cdda-background-test-101/console-2026-12-04-regression/reports.txt
+(that survey file holds the first three sessions of console-2026-12-04 as well).
+
+RD      Test 101: the game's data reads made while a play stood. Test 102: the plays such a read ended.
+again/s blocks of the audio's stream read again.        over/s  overruns inside a run.
+room/s  runs not started again for want of room.        seek%   heartbeats whose visit left the card seeking.
+halts   audio streams ended for a read of the game's.   yield   read-ahead windows given up for the audio.
+hb/s    heartbeats a second of music.
+
+session                              music  PLAY PAUSE   RD  KEEP key-ons  run dry  again/s   over/s   room/s  rebuilt  seek%  halts  yield  hb/s
+T101 TOY COMMANDER                   869.6     8    18    0     0      11        0     3.56    23.19    22.20    8.48%  5.97%      0      0  59.9
+                                     state at the save: playing; re-reads an overrun 0.154; begun again 0; keys dropped 0, channels taken 0
+T101 TOY COMMANDER                   244.5     4    11    0     0       4        0     3.69    23.84    21.98    8.27%  6.19%      0      0  59.9
+                                     state at the save: playing; re-reads an overrun 0.155; begun again 0; keys dropped 0, channels taken 0
+T101 POD SPEEDZONE                   134.3     3     0  596  1552      11        8     0.63     2.67    22.05    6.47%  1.72%     67     41  67.3
+                                     state at the save: playing; re-reads an overrun 0.235; begun again 8; keys dropped 0, channels taken 0
+T101 CHUCHU ROCKET                   100.6    14    20    2    21      14        1     0.47     3.15    21.87    6.80%  1.06%      2      0  59.4
+                                     state at the save: playing; re-reads an overrun 0.148; begun again 1; keys dropped 0, channels taken 0
+T102 POD SPEEDZONE                   173.3     6     0    5     0       6        0     0.66     2.71    22.03    6.44%  1.17%      5      0  59.6
+                                     state at the save: playing; re-reads an overrun 0.245; begun again 0; keys dropped 0, channels taken 0
+T102 POD SPEEDZONE                   132.4     3     0    2     0       3        0     0.49     1.99    21.96    6.46%  0.87%      2      0  59.7
+                                     state at the save: playing; re-reads an overrun 0.247; begun again 0; keys dropped 0, channels taken 0
+T102 CHUCHU ROCKET                    91.4    14    20    2     0      14        0     0.28     2.58    21.99    6.78%  0.74%      2      0  59.2
+                                     state at the save: playing; re-reads an overrun 0.110; begun again 0; keys dropped 0, channels taken 0
+T102 TOY COMMANDER                   204.9     2     8    0     0       3        0     4.42    27.74    21.75    8.59%  7.41%      0      0  59.9
+                                     state at the save: playing; re-reads an overrun 0.159; begun again 0; keys dropped 0, channels taken 0
+
+Counts, Test 102: POD first session 115 read again (two lost bytes 114, start token 1), 470 overruns, 3,817 runs not
+started, 3,839 of 59,598 blocks rebuilt, 121 of 10,327 heartbeats; POD second 65 (65, 0), 263, 2,907, 2,944 of 45,547,
+69 of 7,903; ChuChu Rocket 26 (26, 0), 236, 2,010, 2,132 of 31,441, 40 of 5,394; Toy Commander 906 (two lost bytes
+901, CRC16 1, start token 4), 5,684, 4,457, 5,986 of 69,682, 908 of 12,257.
+In all four reports: 0 rings begun again for any reason, 0 keys dropped, 0 channels taken, 0 plays refused or lost,
+no first error. Toy Commander: slots 62 and 63 reserved at the last heartbeat.
+
+POD SpeedZone's music under Test 102: 305.7 s in two sessions, no ring run dry (Test 101: 8 in 134.3 s; 6 to 9 a
+session since Test 85). ChuChu Rocket: none (1 in Test 101's session; one or more a session since Test 86).
+Toy Commander: none in 204.9 s; that bounds its rate on this file under 0.9 a minute at 95% (three over the time).
+Its blocks read again came 4.42 a second against 3.56 and 3.69 on Test 101's file, with the same re-reads for each
+overrun (0.159; 0.154, 0.155): more overruns a second (27.7; 23.2, 23.8), not another answer to them.
+
+Launch, K-UI's part (launch-timing-1 to -4.txt, total.action_to_ready): POD 7,578 ms first and 5,334 ms repeat (SDK
+cache hit), ChuChu Rocket 7,450 ms, Toy Commander 6,423 ms (Test 101: 6,283 ms first, 4,956 ms repeat). Each file
+names K-UI 8e1161da2808, the CD music reader New (X), Virtual VMU Off, module build b2d83178c68f, payload CRC32
+77B2FC3A and 349,132 payload bytes, and its own closing checksum holds. Bootstrap to game: not measured.

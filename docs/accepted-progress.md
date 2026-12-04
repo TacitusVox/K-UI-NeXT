@@ -67,16 +67,22 @@ while the drive plays ends the play, as STOP does, and the music returns with
 the game's next PLAY. Test 84's KEEP (status 3 through a play's reads) is
 compiled out with it. Every title on the CD music reader. With the switch off
 the source builds Test 101's bytes; the auxiliary and the low residents are
-Test 101's to the byte. Host and linked checks pass; not run on a console, not
-an accepted component. Test 101 (`25e890cc3fde`) stays the measured baseline
-until the console result is read. Expected [inference]: POD SpeedZone silent
-while it loads and its race music without breaks (8 rings run dry a session
-now); ChuChu Rocket's music ends at its two reads a session until its next
-PLAY; Toy Commander, KOF and Mr. Driller unchanged. Not known: whether POD
-sends PLAY after its load, and what a real console does there by ear. Three
-older gaps met and left as they are: the report's host test expects TEST 95,
-the quiet check's sub-builds do not say RESERVE off, and the report tool's
-host test stops at its slot rows.
+Test 101's to the byte. Host and linked checks pass. Console, 4 December, POD
+SpeedZone twice, ChuChu Rocket and PAL Toy Commander
+([evidence](evidence/cdda-background-test-102/console-2026-12-04/rates.txt)):
+no ring run dry in any session and no cut-out heard. POD: 0 in 306 s of music
+(Test 101: 8 in 134 s), every play but the last ended by a read of the
+game's, 3 PLAYs in the routine that had 3 before, the drive playing at the
+save in a race: POD sends PLAY after its load. ChuChu Rocket: 2 plays ended by a read, 0 run dry
+(1 before). Toy Commander as Test 101, with blocks read again at 4.42 a
+second against 3.6 (not heard; one play of 3.4 minutes, to be seen again in
+a longer one). The measured baseline for the CD music reader, with Test 101
+(`25e890cc3fde`) its control; a test module, not an accepted component. Not
+yet run on this file: KOF, Mr. Driller, Tetsuman, Sega GT. Not known: what a
+real console does at POD's loading screen by ear. Three older gaps met and
+left as they are: the report's host test expects TEST 95, the quiet check's
+sub-builds do not say RESERVE off, and the report tool's host test stops at
+its slot rows.
 
 ## CD music reader, why POD SpeedZone's music breaks while it loads: studied 4 December, 2026-12-04
 
@@ -107,8 +113,9 @@ Commander and KOF Dream Match 1999: no ring run dry in 18.6 minutes of Toy
 Commander's music (Test 100: 5.4 to 9.7 a minute) and none in KOF; no cut-out
 heard. Blocks read again 3.6 a second in Toy Commander (7.4 to 7.8; the model
 said 0.5: the rest is not identified and not heard) and 0.32 in KOF (9.9).
-The measured baseline for the CD music reader; a test module, not an
-accepted component. Regression set, 4 December, the same file: Mr. Driller,
+The measured baseline until Test 102's console result (above); a test
+module, not an accepted component. Regression set, 4 December, the same
+file: Mr. Driller,
 ChuChu Rocket and POD SpeedZone as before Test 101 (Mr. Driller at the quiet
 floor; ChuChu Rocket 1 ring run dry and POD 8, the ones these games had in
 every earlier round, from their own disc reads during a play). Tetsuman and
