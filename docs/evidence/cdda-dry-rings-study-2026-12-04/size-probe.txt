@@ -1,0 +1,24 @@
+Size probe for the Test 101 change, 4 December 2026. Not a build of Test 101.
+
+Where: a scratch worktree at 07c48686 (the source of Test 100's module, build 07c486869f56). The helper's
+two objects that hold the card stream (native_readahead_aux.o, toy_wire_stream.o) were compiled again by
+Test 100's own compile lines and linked beside Test 100's other objects by its own link line
+(-Tsrc/loader/native_readahead_aux.ld, __native_ra_extra_code=0x3900, __native_ra_stack_bytes=0x700).
+The worktree was restored after every form. Nothing was packaged or run.
+
+The helper's code and constants must end by 0x8c4278ff: the script's limit is 0x8c427900 and it puts one
+byte behind them before it aligns (".image_align : { BYTE(0) . = ALIGN(32); }").
+
+  form                                                   toy_cdda_fill  kui_wire_service  code ends    left
+  Test 100, unchanged sources (reproduces its helper)            1292               600  0x8c4278e8     23
+  a1  a new field "patience", ticks = backoff | patience         1300               616  0x8c427900     -1  does not link
+  b   no new field: a wait above the ladder's top is fixed       1300               612  0x8c4278fc      3
+  b2  the same, written as the original nests it                 1300               632  0x8c427910    -17  does not link
+  c   an odd wait marks the fixed one (2049)                     1300               608  0x8c4278f8      7
+  d   as b, the test against the ladder's top first              1300               596  0x8c4278ec     19
+  f   d, and the fixed wait only for a stream with a timer       1304               596  0x8c4278f0     15
+  g   f with 4096 ticks                                          1304               596  0x8c4278f0     15
+  h   f with 3072 ticks                                          1304               596  0x8c4278f0     15
+
+Form f is proposed-change.diff: 8 bytes more than Test 100's helper, 15 left.
+(toy_cdda_take_over and wire_stopped are inlined in toy_cdda_fill and kui_wire_service.)

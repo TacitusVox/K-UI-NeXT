@@ -1,0 +1,9 @@
+3 seeds of 1200 s each (sim.py, tables.py defaults).
+now, 123 trains/s of mean 2+2 commands (the fit)           rr/s  7.21  back to back 37.5%  runs: mean 2.51, longest 15, re-reads in runs of 4 and more 48.3%  dry/min 10.52  re-reads in the 15 heartbeats before a dry ring: mean 4.3, least 3
+wait 2048, the same load                                   rr/s  0.46  back to back  2.1%  runs: mean 1.04, longest 3, re-reads in runs of 4 and more  0.0%  dry/min  0.00
+now, 75 trains/s                                           rr/s  2.79  back to back 26.1%  runs: mean 1.78, longest 10, re-reads in runs of 4 and more 22.8%  dry/min  0.38  re-reads in the 15 heartbeats before a dry ring: mean 4.3, least 4
+now, 100 trains/s                                          rr/s  4.68  back to back 32.3%  runs: mean 2.10, longest 12, re-reads in runs of 4 and more 35.3%  dry/min  2.73  re-reads in the 15 heartbeats before a dry ring: mean 4.3, least 3
+now, 150 trains/s                                          rr/s  9.69  back to back 42.3%  runs: mean 2.87, longest 15, re-reads in runs of 4 and more 56.8%  dry/min 26.80  re-reads in the 15 heartbeats before a dry ring: mean 4.3, least 3
+now, one train 12 ms behind every heartbeat                rr/s 10.44  back to back  0.0%  runs: mean 1.00, longest 1, re-reads in runs of 4 and more  0.0%  dry/min  0.00
+now, one train 6 ms behind every 6th heartbeat             rr/s  0.84  back to back  0.0%  runs: mean 1.00, longest 1, re-reads in runs of 4 and more  0.0%  dry/min  0.00
+now, one train 3 ms behind every 6th heartbeat             rr/s  0.24  back to back  5.8%  runs: mean 1.06, longest 2, re-reads in runs of 4 and more  0.0%  dry/min  0.00

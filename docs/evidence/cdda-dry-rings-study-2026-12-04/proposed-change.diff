@@ -1,0 +1,37 @@
+diff --git a/src/loader/toy_cdda_aux_card.inc b/src/loader/toy_cdda_aux_card.inc
+index b247b1b0..5e8db5c1 100644
+--- a/src/loader/toy_cdda_aux_card.inc
++++ b/src/loader/toy_cdda_aux_card.inc
+@@ -160,6 +160,9 @@ static void toy_cdda_take_over(kui_retail_async_region_type *r,struct kui_toy_cd
+         ++m->declined;
+         return;
+     }
++    /* (Test 101: with a timer to end it, every cut of the audio's stream
++     * is answered with one fixed wait, 2.62 ms.) */
++    if(w->mode)w->backoff=2048u;
+     /* The resident passes the SCI's interrupt on, and keeps its level,
+      * exactly while its stream is in this state. */
+     r->shared.stream.state=RA_DMA;
+diff --git a/src/loader/toy_wire_stream.c b/src/loader/toy_wire_stream.c
+index a1deea1f..af0c9b02 100644
+--- a/src/loader/toy_wire_stream.c
++++ b/src/loader/toy_wire_stream.c
+@@ -408,9 +408,17 @@ static void wire_stopped(struct kui_wire_stream *w) {
+         ++w->n->again[w->began - 1u][run < 8u ? 0u : run < 32u ? 1u : 2u];
+     w->began = cut ? 1u : 0u;
+ #endif
+-    if(!cut || run >= KUI_WIRE_GOOD_RUN) {
++    if(w->backoff <= KUI_WIRE_BACKOFF_MAX) {
+         /* Only a long run shows the bus is quiet again. */
+         if(run >= KUI_WIRE_GOOD_RUN) w->backoff = KUI_WIRE_BACKOFF_MIN;
++        if(!cut || run >= KUI_WIRE_GOOD_RUN) {
++            wire_arm(w);
++            return;
++        }
++    } else if(!cut) {
++        /* (Test 101: a wait above the ladder's top is a fixed one. No run
++         * resets it, and every cut waits it out; a run that reached its
++         * count is received on as before.) */
+         wire_arm(w);
+         return;
+     }

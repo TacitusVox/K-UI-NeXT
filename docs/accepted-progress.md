@@ -56,6 +56,23 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, why the music's buffer runs dry: studied 4 December, 2026-12-04
+
+Read in the source, in Test 100's reports and in the owner's PAL program, and
+modelled on the host; nothing was built or run on a console
+([study](cdda-dry-rings-study.md),
+[evidence](evidence/cdda-dry-rings-study-2026-12-04/README.md)). The card stream
+is given up and begun again 7.4 to 7.8 times a second, for blocks that lost
+two bytes. After a restart the stream refills with nothing in hand and is
+received on at once behind each lost byte, into the same burst of the game's
+sound commands: restarts come in rows, and about four on end empty the
+music's 224 ms. The model gives Mr. Driller's counts with no game load and,
+with the game's command trains fitted to the re-reads alone, Test 100's other
+counts. Proposed Test 101, one change: the audio's stream, where it has its
+timer, waits 2.62 ms behind every lost byte inside a run (8 bytes of the
+auxiliary's 23). Not built: Test 100 (`07c486869f56`) stays the measured
+baseline.
+
 ## CD music reader, slots 62 and 63 reserved in Toy Commander's own table: delivered 3 December, 07c486869f56, 2026-12-03
 
 Delivered: `KUI-CD-Music-Reader-Test-100-03DEC2026-2236-CST-07c4868.zip`, the CD

@@ -140,4 +140,5 @@ was bad. Didn't notice any sound-effects problems."
 - Launch: 6.4 s first, 5.0 s repeat, K-UI's part only.
 
 Test 100 is the measured baseline for the next change. Next: the rings run
-dry (one change a round).
+dry (one change a round). Studied on 4 December
+([study and Test 101's spec](cdda-dry-rings-study.md)); Test 101 is not built.

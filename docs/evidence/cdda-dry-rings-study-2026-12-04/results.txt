@@ -1,0 +1,100 @@
+Model of the CD music card stream and ring (sim.py); 5 seeds of 1200 s each; per second of music.
+Measured, Test 100 (long run / short run): cut/s 53.2 (short; the long run's count is capped), full/s 22.5,
+rr/s 7.76 / 7.42, reb% 7.01 / 6.83, dry/min 9.70 / 5.41, ms/dry about 150 / 130, vis 3.30 / 3.32, dead% 12.9 / 12.4,
+cut/rr 7.17 (short).
+
+T1. The present rule against Test 100: no game events, and trains of game commands at random times (mean 2+2 commands)
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+quiet (no game events)                          0.2   21.7   0.18   6.30    0.00 ( 0.00.. 0.00)      0  3.01   0.4    1.0
+now, 110 trains/s                              39.7   24.0   5.89   7.06    5.38 ( 4.96.. 6.09)    141  3.13  11.2    6.7
+now, 123 trains/s                              50.3   23.4   7.31   6.87   10.53 ( 9.99..11.89)    150  3.13  13.6    6.9
+now, 135 trains/s                              61.8   22.7   8.70   6.68   17.59 (15.81..19.35)    154  3.12  16.0    7.1
+
+T2. The present rule: re-reads a second against rings run dry a minute
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+now, 25 trains/s                                4.0   23.3   0.56   6.88    0.00 ( 0.00.. 0.00)      0  3.02   1.2    7.1
+now, 50 trains/s                                9.6   24.4   1.38   7.21    0.03 ( 0.00.. 0.10)     50  3.04   2.8    6.9
+now, 75 trains/s                               18.3   24.8   2.76   7.31    0.43 ( 0.25.. 0.60)    126  3.08   5.4    6.6
+now, 100 trains/s                              31.8   24.5   4.76   7.19    2.79 ( 2.31.. 3.17)    142  3.12   9.1    6.7
+now, 125 trains/s                              52.0   23.3   7.49   6.85   11.27 (10.68..12.00)    150  3.13  14.0    6.9
+now, 150 trains/s                              77.5   21.7  10.40   6.47   28.91 (27.67..30.36)    160  3.08  18.6    7.5
+now, 175 trains/s                             109.0   20.1  13.51   6.05   57.39 (53.90..60.59)    168  2.94  22.6    8.1
+
+T3. The rules at the fitted load (123 trains/s, mean 2+2 commands)
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+now                                            50.3   23.4   7.31   6.87   10.53 ( 9.99..11.89)    150  3.13  13.6    6.9
+hold to the next heartbeat                     12.9   26.9   0.37   8.73    0.00 ( 0.00.. 0.00)      0  3.01   0.8   35.4
+wait 256 ticks (0.33 ms)                       13.7   27.8   0.43   8.82    0.00 ( 0.00.. 0.00)      0  3.01   0.9   31.8
+wait 512 ticks (0.66 ms)                       13.7   27.8   0.44   8.81    0.00 ( 0.00.. 0.00)      0  3.01   0.9   31.3
+wait 1024 ticks (1.31 ms)                      13.7   27.8   0.44   8.81    0.00 ( 0.00.. 0.00)      0  3.01   0.9   31.3
+wait 2048 ticks (2.62 ms)                      13.8   27.7   0.45   8.81    0.00 ( 0.00.. 0.00)      0  3.01   0.9   30.9
+wait 3072 ticks (3.93 ms)                      13.9   27.5   0.43   8.85    0.00 ( 0.00.. 0.00)      0  3.01   0.9   32.6
+wait 4096 ticks (5.24 ms)                      14.0   27.4   0.46   8.84    0.00 ( 0.00.. 0.00)      0  3.01   0.9   30.6
+wait 8192 ticks (10.49 ms)                     15.1   26.4   0.48   8.94    0.00 ( 0.00.. 0.00)      0  3.02   1.0   31.4
+
+T4. One train (mean 8+2 commands) behind every heartbeat at a fixed time, no other events
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+now, train 0.3 ms behind the heartbeat        149.9   19.1  26.73   7.55  176.88 (174.15..179.02)    272  2.20  45.7    5.6
+hold, train 0.3 ms behind the heartbeat      1267.0    0.0 316.76   0.00  542.97 (542.97..542.97)   3440  0.99  82.6    4.0
+wait, train 0.3 ms behind the heartbeat        24.1   21.9   1.37  11.56    0.00 ( 0.00.. 0.00)      0  3.04   3.7   17.5
+now, train 1.0 ms behind the heartbeat        148.8   19.1  26.73   7.55  176.88 (174.15..179.02)    272  2.20  45.7    5.6
+hold, train 1.0 ms behind the heartbeat       143.9    0.0   0.00  36.84  359.76 (359.76..359.76)    283  2.19  18.5 64000.0
+wait, train 1.0 ms behind the heartbeat        24.1   21.9   1.37  11.56    0.00 ( 0.00.. 0.00)      0  3.04   3.7   17.5
+now, train 1.5 ms behind the heartbeat       1424.0    9.6 344.68   0.00  573.87 (573.87..573.87)   1747  0.97  65.8    4.1
+hold, train 1.5 ms behind the heartbeat        81.8    0.0   0.00  23.20  163.54 (163.54..163.54)    183  3.03  48.5 65455.0
+wait, train 1.5 ms behind the heartbeat        26.8   26.1   0.43  13.46    0.00 ( 0.00.. 0.00)      0  3.01   0.7   61.8
+now, train 2.5 ms behind the heartbeat        337.3    0.0  82.36   0.00  449.21 (449.21..449.21)    466  1.22  33.3    4.1
+hold, train 2.5 ms behind the heartbeat        57.3   44.1   0.35  17.22    0.00 ( 0.00.. 0.00)      0  3.07   0.6  164.6
+wait, train 2.5 ms behind the heartbeat        56.9   57.8   0.43  17.35    0.00 ( 0.00.. 0.00)      0  3.01   0.7  131.2
+now, train 4.0 ms behind the heartbeat         98.6   15.4  14.15   9.65   36.06 (35.07..37.78)    156  3.16  23.0    7.0
+hold, train 4.0 ms behind the heartbeat        34.2   32.2   0.47  10.72    0.00 ( 0.00.. 0.00)      0  3.02   0.8   73.2
+wait, train 4.0 ms behind the heartbeat        33.3   35.1   0.35  10.74    0.00 ( 0.00.. 0.00)      0  3.01   0.6   94.6
+now, train 6.0 ms behind the heartbeat         72.5   22.5  11.36   4.26   19.99 (18.62..20.52)    158  3.19  31.5    6.4
+hold, train 6.0 ms behind the heartbeat        10.0   22.9   0.09   7.83    0.00 ( 0.00.. 0.00)      0  3.00   0.2  111.1
+wait, train 6.0 ms behind the heartbeat        10.0   23.1   0.16   7.73    0.00 ( 0.00.. 0.00)      0  3.01   0.3   62.3
+now, train 8.0 ms behind the heartbeat         73.0   17.7  16.36   5.00   81.78 (81.78..81.78)    133  3.04  25.0    4.5
+hold, train 8.0 ms behind the heartbeat         0.5   21.5   0.18   6.41    0.00 ( 0.00.. 0.00)      0  3.01   0.4    3.0
+wait, train 8.0 ms behind the heartbeat         0.5   21.7   0.18   6.35    0.00 ( 0.00.. 0.00)      0  3.01   0.4    3.0
+now, train 12.0 ms behind the heartbeat        42.7   22.7  10.44   6.25    0.00 ( 0.00.. 0.00)      0  3.33  20.5    4.1
+hold, train 12.0 ms behind the heartbeat        0.2   21.7   0.18   6.30    0.00 ( 0.00.. 0.00)      0  3.01   0.4    1.0
+wait, train 12.0 ms behind the heartbeat        0.4   21.7   0.18   6.35    0.00 ( 0.00.. 0.00)      0  3.01   0.4    2.0
+
+T5. The game's update as a burst: every second heartbeat (30 a second), at a random time in the frame,
+    N trains (mean 1+2 commands) G apart
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+now: 4 trains 150 us apart (0.5 ms)            17.7   23.2   3.11   6.79    0.07 ( 0.00.. 0.20)     72  3.09   6.4    5.7
+wait 2048: 4 trains 150 us apart (0.5 ms)       5.0   23.6   0.45   7.27    0.00 ( 0.00.. 0.00)      0  3.01   1.0   10.9
+wait 4096: 4 trains 150 us apart (0.5 ms)       4.9   23.6   0.42   7.29    0.00 ( 0.00.. 0.00)      0  3.01   1.0   11.6
+now: 8 trains 150 us apart (1.1 ms)            28.2   23.2   3.64   6.76    0.23 ( 0.10.. 0.40)    125  3.11   7.6    7.7
+wait 2048: 8 trains 150 us apart (1.1 ms)       5.6   23.6   0.55   7.34    0.00 ( 0.00.. 0.00)      0  3.02   1.3   10.2
+wait 4096: 8 trains 150 us apart (1.1 ms)       5.5   23.6   0.52   7.36    0.00 ( 0.00.. 0.00)      0  3.02   1.2   10.6
+now: 8 trains 400 us apart (2.8 ms)            68.1   23.8   5.21   6.76    1.18 ( 0.75.. 1.35)    125  3.15  11.0   13.1
+wait 2048: 8 trains 400 us apart (2.8 ms)       9.1   23.6   1.26   7.65    0.00 ( 0.00.. 0.00)      0  3.04   2.8    7.2
+wait 4096: 8 trains 400 us apart (2.8 ms)       7.3   23.5   0.81   7.56    0.00 ( 0.00.. 0.00)      0  3.03   1.9    9.0
+now: 16 trains 150 us apart (2.2 ms)           49.9   23.0   4.89   6.70    0.71 ( 0.45.. 1.10)    124  3.14  10.4   10.2
+wait 2048: 16 trains 150 us apart (2.2 ms)      6.7   23.6   0.74   7.48    0.00 ( 0.00.. 0.00)      0  3.02   1.7    9.0
+wait 4096: 16 trains 150 us apart (2.2 ms)      6.7   23.5   0.72   7.49    0.00 ( 0.00.. 0.00)      0  3.02   1.7    9.3
+now: 16 trains 400 us apart (6.0 ms)          173.9   23.7   7.84   6.71    5.77 ( 5.16.. 6.29)    141  3.19  17.2   22.2
+wait 2048: 16 trains 400 us apart (6.0 ms)     21.8   23.0   3.63   8.11    0.20 ( 0.10.. 0.50)    114  3.11   8.0    6.0
+wait 4096: 16 trains 400 us apart (6.0 ms)     15.6   22.5   2.35   8.01    0.01 ( 0.00.. 0.05)     27  3.07   5.2    6.7
+now: 8 trains 800 us apart (5.6 ms)            93.7   24.0   7.16   6.99    3.40 ( 2.82.. 4.19)    133  3.19  14.8   13.1
+wait 2048: 8 trains 800 us apart (5.6 ms)      14.1   24.3   1.55   8.48    0.00 ( 0.00.. 0.00)      0  3.05   3.8    9.1
+wait 4096: 8 trains 800 us apart (5.6 ms)      12.5   23.2   1.42   8.20    0.00 ( 0.00.. 0.00)      0  3.05   3.4    8.9
+now: 16 trains 800 us apart (12.0 ms)         271.7   22.2  12.35   7.47   35.47 (32.74..38.71)    159  3.08  24.9   22.0
+wait 2048: 16 trains 800 us apart (12.0 ms)    39.2   24.5   3.45  11.26    0.12 ( 0.00.. 0.20)     87  3.12   8.2   11.4
+wait 4096: 16 trains 800 us apart (12.0 ms)    34.2   20.3   3.46  10.12    0.11 ( 0.05.. 0.15)    104  3.12   8.1    9.9
+
+T6. Heavier loads of trains at random times
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+now: 250 trains/s, mean 2+2                   226.4   16.2  22.16   5.18  156.71 (151.17..159.58)    199  2.46  29.1   10.2
+wait 2048: 250 trains/s, mean 2+2              30.0   31.1   1.06  10.99    0.00 ( 0.00.. 0.00)      0  3.03   2.2   28.3
+wait 4096: 250 trains/s, mean 2+2              30.7   29.8   1.10  11.09    0.00 ( 0.00.. 0.00)      0  3.04   2.3   27.9
+now: 400 trains/s, mean 2+2                   516.2   11.9  36.16   4.72  284.01 (281.44..285.25)    258  1.92  33.2   14.3
+wait 2048: 400 trains/s, mean 2+2              56.3   31.1   2.66  13.66    0.00 ( 0.00.. 0.00)      0  3.08   5.3   21.2
+wait 4096: 400 trains/s, mean 2+2              57.1   26.0   2.95  13.83    0.09 ( 0.00.. 0.15)     99  3.12   6.5   19.3
+now: 123 trains/s, mean 42+2 commands (about 3 ms)   94.4   22.7   8.32   6.56   16.07 (14.35..19.30)    153  3.12  15.4   11.3
+wait 2048: 123 trains/s, mean 42+2 commands (about 3 ms)   16.7   27.2   1.14   8.65    0.01 ( 0.00.. 0.05)     20  3.03   2.3   14.8
+wait 4096: 123 trains/s, mean 42+2 commands (about 3 ms)   16.1   26.7   0.94   8.73    0.00 ( 0.00.. 0.00)      0  3.03   2.0   17.3
+now: 123 trains/s, mean 40+2, 100 us apart (4 ms and more)  319.6   23.5   8.20   7.04   14.76 (13.70..15.34)    153  3.13  15.0   39.0
+wait 2048: 123 trains/s, mean 40+2, 100 us apart (4 ms and more)   28.2   25.0   3.25   8.20    0.59 ( 0.45.. 0.80)    122  3.09   6.4    8.7
+wait 4096: 123 trains/s, mean 40+2, 100 us apart (4 ms and more)   22.9   24.4   2.46   8.39    0.40 ( 0.25.. 0.55)    123  3.08   5.4    9.3
