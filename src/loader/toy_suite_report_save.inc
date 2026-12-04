@@ -927,7 +927,11 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * spending no start over (LEND); Test 96: Test 95's with ports 62 and
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
-#if defined(KUI_TOY_CDDA_PICKUP) && KUI_TOY_CDDA_PICKUP
+#if defined(KUI_TOY_CDDA_SLIM) && KUI_TOY_CDDA_SLIM
+    /* Test 103: Test 102's reader with room made (SLIM, and PAGE with it):
+     * nothing a game gets changes. */
+    test=103u;
+#elif defined(KUI_TOY_CDDA_PICKUP) && KUI_TOY_CDDA_PICKUP
     /* Test 102: Test 101's with a play ended by a data read (PICKUP). */
     test=102u;
 #elif defined(KUI_TOY_CDDA_WAIT) && KUI_TOY_CDDA_WAIT

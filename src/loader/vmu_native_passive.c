@@ -263,7 +263,20 @@ static uint32_t captured[TX_WORDS];
 static uint32_t receivers[48];
 #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_TOY_CDDA_SLIM
+/* Test 103 (SLIM): this reader never starts the saved card. Its worker
+ * clears this state at arm, reads these five words and compares the state's
+ * address; nothing writes it (docs/cdda-background-test-103.md). The stand-in
+ * holds the words that are read, in the real structure's order. */
+#if !KUI_TOY_SUITE_MODE
+#error "KUI_TOY_CDDA_SLIM needs the builds in which reader_only() is the constant true"
+#endif
+static struct {
+    uint32_t ready,faulted,handling,inflight,commits;
+} durable_card;
+#else
 static struct kui_vmu_durable durable_card;
+#endif
 #if KUI_TOY_SUITE_MODE
 static union {
     uint8_t bytes[ISSUED_CHAIN_BYTES];
@@ -370,7 +383,51 @@ static int readonly_handler(void *context,const uint8_t *request,size_t request_
     return kui_vmu_readonly_handle(context,request,request_bytes,response,capacity,response_bytes);
 }
 #endif
+#if KUI_TOY_CDDA_SLIM
+/* Test 103 (SLIM): the head of struct kui_vmu_readonly_overlay, the same
+ * members in the same order up to target_count. This reader reads admitted
+ * and pending and counts in stats; the frames and the staged reply behind
+ * the head belong to functions that cannot run here and are not linked. */
+#if !KUI_VMU_NATIVE_PERSISTENT_PROBE
+#error "KUI_TOY_CDDA_SLIM stands in for the persistent worker's reply state"
+#endif
+static struct toy_cdda_slim_overlay {
+    struct kui_vmu_readonly_overlay_stats stats;
+    kui_vmu_readonly_overlay_handler handler;
+    kui_vmu_readonly_overlay_admit admit;
+    void *context;
+    uint32_t magic, admitted, pending, address;
+    uint32_t frame_count, parent_index, target_count;
+} overlay;
+_Static_assert(offsetof(struct toy_cdda_slim_overlay,stats)==offsetof(struct kui_vmu_readonly_overlay,stats) &&
+    offsetof(struct toy_cdda_slim_overlay,handler)==offsetof(struct kui_vmu_readonly_overlay,handler) &&
+    offsetof(struct toy_cdda_slim_overlay,admit)==offsetof(struct kui_vmu_readonly_overlay,admit) &&
+    offsetof(struct toy_cdda_slim_overlay,context)==offsetof(struct kui_vmu_readonly_overlay,context) &&
+    offsetof(struct toy_cdda_slim_overlay,magic)==offsetof(struct kui_vmu_readonly_overlay,magic) &&
+    offsetof(struct toy_cdda_slim_overlay,admitted)==offsetof(struct kui_vmu_readonly_overlay,admitted) &&
+    offsetof(struct toy_cdda_slim_overlay,pending)==offsetof(struct kui_vmu_readonly_overlay,pending) &&
+    offsetof(struct toy_cdda_slim_overlay,address)==offsetof(struct kui_vmu_readonly_overlay,address) &&
+    offsetof(struct toy_cdda_slim_overlay,target_count)==offsetof(struct kui_vmu_readonly_overlay,target_count),
+    "The stand-in is the head of the reply state, member for member");
+#ifdef KUI_SH_COMPILER
+_Static_assert(sizeof(struct toy_cdda_slim_overlay)==96u &&
+    offsetof(struct kui_vmu_readonly_overlay,frames)==96u && sizeof(durable_card)==20u,
+    "The stand-ins are 96 and 20 bytes");
+#endif
+/* What kui_vmu_readonly_overlay_init_backend_address() stores for these
+ * arguments. It can refuse only a missing handler or an address other than
+ * 1 or 2, and both are fixed here. */
+_Static_assert(KUI_VMU_NATIVE_VIRTUAL_ADDRESS==1u || KUI_VMU_NATIVE_VIRTUAL_ADDRESS==2u,
+    "The reply state's address is A1 or A2");
+static int toy_cdda_slim_overlay_init(void) {
+    memset(&overlay,0,sizeof(overlay));
+    overlay.magic=UINT32_C(0x56524f31);overlay.handler=persistent_handler;overlay.admit=persistent_admit;
+    overlay.address=KUI_VMU_NATIVE_VIRTUAL_ADDRESS;overlay.context=&durable_card;overlay.admitted=1u;
+    return KUI_VMU_OVERLAY_OK;
+}
+#else
 static struct kui_vmu_readonly_overlay overlay;
+#endif
 static struct kui_vmu_readonly_overlay_frame overlay_frames[KUI_VMU_READONLY_OVERLAY_FRAMES];
 #endif
 #ifndef RECORD_WORK
@@ -1768,8 +1825,14 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
        config.exits.load!=config.driver.load_address || config.exits.image_bytes!=config.driver.image_bytes ||
        config.exits.image_bytes<12u || !ram(config.exits.load,config.exits.image_bytes,4u) ||
        !protect_sdk() ||
+#if KUI_TOY_CDDA_SLIM
+       /* The saved card is never started here: reader_only() is true, so
+        * its lease function is named and never called. */
+       ((void)persistent_lease,toy_cdda_slim_overlay_init())) {
+#else
        (!reader_only() && kui_vmu_durable_init_address(&durable_card,KUI_VMU_NATIVE_VIRTUAL_ADDRESS,&config.durable,persistent_lease,kui_vmu_native_persistent_sd_transaction)) ||
        kui_vmu_readonly_overlay_init_backend_address(&overlay,KUI_VMU_NATIVE_VIRTUAL_ADDRESS,persistent_handler,persistent_admit,&durable_card)) {
+#endif
         memset(&config,0,sizeof(config));return -3;
     }
     if(reader_only()) {
@@ -2500,8 +2563,13 @@ void kui_vmu_native_passive_submit(const struct kui_vmu_native_passive_frame *f)
     }
 #endif
 #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_TOY_CDDA_SLIM
+    /* Not reached: reader_only() returned above. The refusal's own value. */
+    int prepared=KUI_VMU_OVERLAY_STATE;
+#else
     int prepared=kui_vmu_readonly_overlay_prepare(&overlay,overlay_frames,state.descriptors,
         state.source,state.bytes,physical(NATIVE_HOT_CONFIG.lease.payload)-32u,NATIVE_HOT_CONFIG.lease.lease_bytes+32u);
+#endif
     state.overlay_result=(uint32_t)prepared;if(prepared) fail(21u);
 #endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
@@ -2747,10 +2815,15 @@ void kui_vmu_native_passive_complete(const struct kui_vmu_native_passive_frame *
 #endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     kui_vmu_native_trace_point(0x23u,f,state.submitted,state.completed);
+#if KUI_TOY_CDDA_SLIM
+    /* Not reached: reader_only() returned above. The refusal's own value. */
+    int published=KUI_VMU_OVERLAY_STATE;
+#else
     int published=(KUI_NATIVE_READER_ONLY_ISOLATION ||
                   NATIVE_HOT_CONFIG.diagnostics==KUI_VMU_NATIVE_DIAGNOSTICS_HOOKS_ONLY ||
                   NATIVE_HOT_CONFIG.diagnostics==KUI_VMU_NATIVE_DIAGNOSTICS_RAW_CHAIN)?
         kui_vmu_readonly_overlay_complete_absent(&overlay):kui_vmu_readonly_overlay_complete(&overlay);
+#endif
 #else
     int published=kui_vmu_readonly_overlay_complete(&overlay);
 #endif
