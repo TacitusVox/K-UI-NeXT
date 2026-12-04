@@ -19,11 +19,22 @@
  * stack and cache have disjoint owned spans.
  * Keep the region cache-line aligned. */
 #if KUI_NATIVE_VMU_LITE || KUI_NATIVE_BACKGROUND_COMPACT
+#if KUI_TOY_CDDA_PAGE
+/* Test 103 (PAGE): the worker ends one page lower. The map, which begins
+ * where the worker ends, and the shared state behind it move down with it,
+ * as they are. */
+#if KUI_NATIVE_VMU_LITE || !KUI_NATIVE_BACKGROUND_MAP160
+#error "Test 103's page move is the compact Background layout with the enlarged map"
+#endif
+#define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x11000)
+#define KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET UINT32_C(0x11880)
+#else
 #define KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES UINT32_C(0x12000)
 #if KUI_NATIVE_BACKGROUND_MAP160
 #define KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET UINT32_C(0x12880)
 #else
 #define KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET UINT32_C(0x12400)
+#endif
 #endif
 /* Bounded copies of one admitted Maple chain; a longer chain stops. */
 #define KUI_VMU_NATIVE_LITE_CHAIN_BYTES UINT32_C(0x1000)
@@ -54,6 +65,15 @@
 #if !KUI_NATIVE_BACKGROUND_COMPACT || !KUI_NATIVE_DUAL_READERS || KUI_NATIVE_SESSION_CONTROLS
 #error "The enlarged native map requires the paired compact dual stage and readers"
 #endif
+#if KUI_TOY_CDDA_PAGE
+/* Test 103 (PAGE): the spare line lies before the auxiliary's front page. */
+_Static_assert((KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET & 31u) == 0 &&
+    KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET ==
+        (KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES + KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES + 31u) / 32u * 32u &&
+    KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET + KUI_VMU_NATIVE_BACKGROUND_REGION_BYTES + 32u ==
+        KUI_NATIVE_RA_AUX_OFFSET - KUI_NATIVE_RA_AUX_FRONT_BYTES,
+    "The enlarged map is followed by the cache-line aligned reader region and one spare line before the auxiliary's front page");
+#else
 _Static_assert((KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET & 31u) == 0 &&
     KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET ==
         (KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES + KUI_VMU_NATIVE_BACKGROUND_MAP_BYTES + 31u) / 32u * 32u &&
@@ -61,10 +81,28 @@ _Static_assert((KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET & 31u) == 0 &&
         KUI_NATIVE_RA_AUX_OFFSET,
     "The enlarged map is followed by the cache-line aligned reader region and one spare line before the auxiliary");
 #endif
+#endif
 #if KUI_NATIVE_BACKGROUND_COMPACT
+#if KUI_TOY_CDDA_PAGE
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
+    "Test 103's compact Background keeps a 68 KiB worker inside its complete 284 KiB lease");
+#if KUI_TOY_WIRE_STREAM
+/* The cache (docs/cdda-background-test-103.md, Cache lines): counted from
+ * the arena's start, the moved page is the last quarter of the 16 KiB data
+ * cache, and the map and the shared state end inside that one page. The
+ * arena's start is the stream's own: the low readers, compiled without the
+ * stream's switch, see another and are not asked. */
+_Static_assert((KUI_NATIVE_RA_DATA_OFFSET - KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES) % UINT32_C(16384) == UINT32_C(4096) &&
+    KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET + KUI_VMU_NATIVE_BACKGROUND_REGION_BYTES <=
+        KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES + UINT32_C(4096),
+    "Test 103's map and shared state lie on the cache lines its spec worked out");
+#endif
+#else
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x12000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
     "Compact Background retains a 72 KiB worker inside its complete 284 KiB lease");
+#endif
 #endif
 #if KUI_NATIVE_DUAL_READERS
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==KUI_NATIVE_DUAL_LEASE_BYTES,

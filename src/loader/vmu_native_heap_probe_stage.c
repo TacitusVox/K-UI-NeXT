@@ -132,9 +132,15 @@ __asm__(".global __kui_native_vmu_only_stage\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x1c000\n");
 #elif KUI_NATIVE_BACKGROUND_COMPACT
+#if KUI_TOY_CDDA_PAGE
+_Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
+    "Test 103's compact Background stage and its complete reader lease");
+#else
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x12000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
     "Compact Background stage and its complete reader lease");
+#endif
 __asm__(".global __kui_native_background_compact_stage\n"
         ".set __kui_native_background_compact_stage,1\n"
         ".global __kui_native_isolation_lease_bytes\n"

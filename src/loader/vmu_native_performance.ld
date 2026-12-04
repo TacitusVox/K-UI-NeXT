@@ -5,7 +5,8 @@
 OUTPUT_FORMAT("elf32-shl")
 OUTPUT_ARCH(sh)
 ENTRY(_kui_vmu_native_passive_arm)
-__kui_native_worker_span = (DEFINED(__kui_native_vmu_lite_worker_layout) ||
+__kui_native_worker_span = DEFINED(__kui_toy_cdda_page_worker_layout) ? 0x11000 :
+    (DEFINED(__kui_native_vmu_lite_worker_layout) ||
     DEFINED(__kui_native_background_compact_worker_layout)) ? 0x12000 :
     DEFINED(__kui_native_general_lean_worker_layout) ? 0x1c000 : 0x20000;
 /* The compact Background worker owns a 3 KiB stack (its deepest linked path

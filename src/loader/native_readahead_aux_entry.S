@@ -33,6 +33,25 @@ C_SYMBOL(kui_native_readahead_aux_exports):
     .size C_SYMBOL(kui_native_readahead_aux_exports),64
     .global __kui_native_readahead_auxiliary
     .set __kui_native_readahead_auxiliary,1
+#if defined(KUI_TOY_CDDA_PAGE) && KUI_TOY_CDDA_PAGE
+
+/* Test 103 (PAGE): the first bytes of the front page, which lies in front of
+ * the header. int entry(config, result), as every entry the stage calls: it
+ * stores the visit entry's address into *result and returns 0. The address
+ * is a word the loader fixes up, from the front page into the main code. */
+    .section .native_ra_front,"ax"
+    .balign 4
+    .global C_SYMBOL(kui_toy_cdda_page_probe)
+    .type C_SYMBOL(kui_toy_cdda_page_probe),@function
+C_SYMBOL(kui_toy_cdda_page_probe):
+    mov.l 1f,r0
+    mov.l r0,@r5
+    rts
+    mov #0,r0
+    .balign 4
+1:  .long C_SYMBOL(kui_native_readahead_aux_visit)
+    .size C_SYMBOL(kui_toy_cdda_page_probe),.-C_SYMBOL(kui_toy_cdda_page_probe)
+#endif
 
 /* Standard C call: preserve SR, PR, SP and every ABI callee-saved register.
  * The low GD or VMU frame remains parked on its original stack. Reject busy

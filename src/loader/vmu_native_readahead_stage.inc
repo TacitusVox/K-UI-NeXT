@@ -86,6 +86,21 @@ static void __attribute__((noipa)) native_readahead_bind(uint32_t payload) {
     uint32_t bytes=(uint32_t)(native_ra_aux_blob_end-native_ra_aux_blob_start);
     uint32_t reloc_bytes=(uint32_t)(native_ra_aux_reloc_end-native_ra_aux_reloc_start);
     const uint32_t *reloc=(const void *)native_ra_aux_reloc_start;
+#if KUI_TOY_CDDA_PAGE
+    /* Test 103 (PAGE): the image begins with the auxiliary's front page,
+     * which lies in front of its header. The loader takes the two as one
+     * piece from the front page on; load and dest stay the header's. */
+    const uint32_t front=KUI_NATIVE_RA_AUX_FRONT_BYTES;
+    if(bytes<front+UINT32_C(0x1002) || bytes>front+KUI_NATIVE_RA_AUX_IMAGE_BYTES ||
+       reloc_bytes<KUI_VMU_NATIVE_RELOCATE_HEADER_BYTES ||
+       reloc[5]!=KUI_NATIVE_RA_AUX_SPAN+front || reloc[6]!=UINT32_C(0x8c421000)-front)
+        native_report(11u,7u);
+    uint32_t load=lease+KUI_NATIVE_RA_AUX_OFFSET,dest=load+UINT32_C(0x20000000);
+    /* Retire stale cache lines before P2 initializes either newly owned
+     * arena. Cache blocks remain invalid until a CRC-validated producer copy. */
+    for(uint32_t at=load-front;at<load+KUI_NATIVE_RA_AUX_SPAN;at+=32u)
+        __asm__ volatile("ocbp @%0"::"r"(at):"memory");
+#else
     if(bytes<UINT32_C(0x1002) || bytes>KUI_NATIVE_RA_AUX_IMAGE_BYTES ||
        reloc_bytes<KUI_VMU_NATIVE_RELOCATE_HEADER_BYTES ||
        reloc[5]!=KUI_NATIVE_RA_AUX_SPAN || reloc[6]!=UINT32_C(0x8c421000))
@@ -95,13 +110,23 @@ static void __attribute__((noipa)) native_readahead_bind(uint32_t payload) {
      * arena. Cache blocks remain invalid until a CRC-validated producer copy. */
     for(uint32_t at=load;at<load+KUI_NATIVE_RA_AUX_SPAN;at+=32u)
         __asm__ volatile("ocbp @%0"::"r"(at):"memory");
+#endif
     for(uint32_t at=lease+KUI_NATIVE_RA_DATA_OFFSET;
         at<lease+KUI_NATIVE_RA_DATA_OFFSET+KUI_NATIVE_RA_DATA_BYTES;at+=32u)
         __asm__ volatile("ocbp @%0"::"r"(at):"memory");
+#if KUI_TOY_CDDA_PAGE
+    int relocated=kui_vmu_native_relocate(native_ra_aux_blob_start,bytes,
+        native_ra_aux_reloc_start,reloc_bytes,(void *)(uintptr_t)(dest-front),
+        KUI_NATIVE_RA_AUX_SPAN+front,load-front);
+    if(relocated)native_report(11u,8u);
+    /* From here bytes counts from the header, as without the front page. */
+    bytes-=front;
+#else
     int relocated=kui_vmu_native_relocate(native_ra_aux_blob_start,bytes,
         native_ra_aux_reloc_start,reloc_bytes,(void *)(uintptr_t)dest,
         KUI_NATIVE_RA_AUX_SPAN,load);
     if(relocated)native_report(11u,8u);
+#endif
     memset((void *)(uintptr_t)(dest+bytes),0,KUI_NATIVE_RA_AUX_SPAN-bytes);
     const struct kui_native_ra_exports *e=(const void *)(uintptr_t)dest;
     uint32_t context=(uint32_t)(uintptr_t)e->context;
@@ -170,7 +195,11 @@ static void __attribute__((noipa)) native_readahead_bind(uint32_t payload) {
         ((volatile uint32_t *)(uintptr_t)e->stack_bottom)[i]=UINT32_C(0x4b524147);
         ((volatile uint32_t *)(uintptr_t)(e->stack_top-16u))[i]=UINT32_C(0x4b524147);
     }
+#if KUI_TOY_CDDA_PAGE
+    kui_native_passive_publish(load-front,load+bytes);
+#else
     kui_native_passive_publish(load,load+bytes);
+#endif
     struct kui_native_ra_config cfg={KUI_NATIVE_RA_VERSION,sizeof(cfg),r,
         (const void *)(uintptr_t)descriptor,
         (void *)(uintptr_t)(lease+UINT32_C(0x20000000)+KUI_NATIVE_RA_DATA_OFFSET),
@@ -242,6 +271,20 @@ static void __attribute__((noipa)) native_readahead_bind(uint32_t payload) {
     uint32_t unused=0;
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 43 AUXILIARY INITIALIZE BEGIN");
+#endif
+#if KUI_TOY_CDDA_PAGE
+    /* Test 103 (PAGE): the front page's first bytes are a routine of the
+     * form of every entry called here. It hands back the visit entry's
+     * address, from a word the loader had to fix up, and returns 0. A wrong
+     * answer stops the launch here, with the code of this test, before
+     * anything else of the auxiliary has run. */
+    uint32_t probed=0;
+    if(kui_vmu_native_worker_call(load-front,e->stack_top-32u,
+       (const struct kui_vmu_native_worker_config *)(const void *)&cfg,
+       (struct kui_vmu_native_worker_result *)(void *)&probed) ||
+       probed!=(uint32_t)(uintptr_t)e->visit ||
+       !native_ra_stack_valid(e->stack_bottom,e->stack_top))
+        native_report(11u,0x103u);
 #endif
     if(kui_vmu_native_worker_call((uint32_t)(uintptr_t)e->init,e->stack_top-32u,
        (const struct kui_vmu_native_worker_config *)(const void *)&cfg,

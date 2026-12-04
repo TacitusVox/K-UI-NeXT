@@ -71,6 +71,15 @@
 #if KUI_TOY_CDDA_YIELD && !KUI_TOY_CDDA_CARD
 #error "Test 85's YIELD gives a window up for its CARD's audio"
 #endif
+#ifndef KUI_TOY_CDDA_PAGE
+#define KUI_TOY_CDDA_PAGE 0
+#endif
+#if KUI_TOY_CDDA_PAGE != 0 && KUI_TOY_CDDA_PAGE != 1
+#error "KUI_TOY_CDDA_PAGE must be zero or one"
+#endif
+#if KUI_TOY_CDDA_PAGE && !KUI_NATIVE_BACKGROUND_COMPACT
+#error "Test 103's page move is the compact Background layout's"
+#endif
 #if KUI_TOY_WIRE_STREAM
 /* Test 68 is Test 66 with the continuous card stream: the same lease, with
  * two more pages of it given to auxiliary code. */
@@ -135,6 +144,19 @@
 #define KUI_NATIVE_RA_AUX_IMAGE_BYTES UINT32_C(0x3000)
 #define KUI_NATIVE_RA_DATA_BYTES UINT32_C(0x30000)
 #define KUI_NATIVE_RA_BLOCKS 384u
+#endif
+#if KUI_TOY_CDDA_PAGE
+/* Test 103 (PAGE): the worker's end, the map and the shared state lie one
+ * 4 KiB page lower (include/kui/vmu_native_background.h), and the page
+ * that comes free in front of the auxiliary is a front page of it, for
+ * code. The loader takes the auxiliary from that page on. The header stays
+ * at KUI_NATIVE_RA_AUX_OFFSET, and the span and the image size above count
+ * from the header as before (docs/cdda-background-test-103.md). Every low
+ * reader is compiled with this switch, in whichever branch above. */
+#define KUI_NATIVE_RA_AUX_FRONT_BYTES UINT32_C(0x1000)
+_Static_assert(KUI_NATIVE_RA_AUX_OFFSET==UINT32_C(0x13000) &&
+    KUI_NATIVE_RA_LEASE_BYTES==UINT32_C(0x47000),
+    "Test 103's front page lies in front of the header at 0x13000 of the 0x47000 lease");
 #endif
 #define KUI_NATIVE_RA_LOW_ENTRY_OFFSET 40u
 #define KUI_NATIVE_RA_ENTRY_INDEX 0u
