@@ -1,0 +1,100 @@
+Test 102, checks on the computer (4 December 2026). Nothing here ran on a console.
+
+Switch off, the same source
+  The reader built at Test 102's source (b2d83178c68f) with Test 101's recipe
+  (TOY_CDDA_PICKUP left at 0) and BUILD_ID=25e890cc3fde is byte for byte Test 101's
+  delivered module (SHA-256 3f74656a...). The change is wholly behind its switch.
+
+Parts against Test 101's recipe, both built with BUILD_ID=b2d83178c68f
+  resident-legacy.bin 15,124, resident-sci.bin 15,848, worker.bin 5,316,
+  vmu-sd-profile.bin 4,096, native-ra-aux.bin 26,880 and the auxiliary's relocations
+  2,648: equal in every byte. The auxiliary (the card stream, the audio's card work, the
+  window) is Test 101's.
+  native-worker.bin is the changed part: 49,152 bytes against 49,376. KEEP is compiled
+  out with the rule, so the worker is 224 bytes smaller: text 49,140, 224 bytes free
+  under its limit (Test 101: 0).
+
+The rule as linked (the worker's disassembly, not kept here)
+  In kui_toy_cdda_player_visit, for commands 16 and 17 (PIOREAD, DMAREAD) with the
+  drive's state 1 (playing): the count of plays a read ended goes up by one, then the
+  same stop() is called that STOP, SEEK and INIT call. The visit is 792 bytes against
+  1,000 in Test 101.
+
+Drive model by itself (toy-cdda-drive-host-test)
+  TOY_CDDA_PICKUP=1:
+    PASS Test 84 drive: 14 scenarios, 12781 checks; with no play every answer and every
+    service word is the twin service's without a player; a data read ends a play (PICKUP),
+    and from the read on every word is the twin's
+  TOY_CDDA_PICKUP=0: PASS, 12 scenarios, 13285 checks (KEEP's world).
+  Mutations (tests/test_toy_cdda_mutations.py): all 64 caught. Eight are new:
+    a read during a play does not end it; a play a read ended not counted; a read ends a
+    paused, an ended and a lost play too; a DMA read keeps the play; a PIO read keeps the
+    play; a play a read ended leaves its 3; a play a read ended keeps its generation; a
+    held play a read ended held on.
+
+Audio from the card (toy-cdda-card-host-test)
+  TOY_CDDA_PICKUP=1: PASS, 93678260 checks. The scenarios of reads beside the music
+  follow the rule:
+    the game's reads during the music (Test 102's PICKUP): the first ends the play and
+    the audio's stream at once, and each is the image's to the byte, by the low reader and
+    through a window; nothing of the audio's is asked of the card until the game's next
+    PLAY, which gives a standing window up as a command does and has the audio from its
+    first byte; the status is the playing drive's until the read, and never after it
+  TOY_CDDA_PICKUP=0: PASS, 93607720 checks, Test 101's count.
+  Found on the way: a PLAY that arrives while a read-ahead window stands drops the
+  window as every command that is no read does (the existing rule). With the rule a
+  window and a play therefore never stand together, and no window is given up for the
+  audio (YIELD) any more.
+
+Reader integration (toy-wire-integration-host-test)
+  TOY_CDDA_PICKUP=1: PASS, 468373197 checks. New line:
+    PASS Test 102 a play ended by the first of 5 reads (270 sectors) through the real
+    reader: function 4 answered 3 before it and 1 15 times through them, 3 again behind
+    the game's next PLAY and 1 behind its next read
+  TOY_CDDA_PICKUP=0: PASS, 468302234 checks, Test 101's count.
+
+Quiet check (toy-cdda-card-quiet-check), TOY_CDDA_PICKUP=1:
+  PASS Test 85 asked for nothing: the integration test ahead of the audio's scenarios
+  folds to 6c237de7 with the audio's card work built in and without it
+  Run with TOY_CDDA_RESERVE=0 on the command line, as for Test 101 (the same older gap).
+  TOY_CDDA_PICKUP=0 at this source: PASS, and the fold is 0d798cc7, Test 101's. So the
+  other fold above comes from the rule alone (the play beside five reads runs another
+  course), and without the rule the integration test ahead of the audio's scenarios is
+  what it was.
+
+Card fault-injection list (tests/test_toy_cdda_card_mutations.py, its own recipe: KEEP's
+world, without the rule)
+  PASS Test 85 card mutations: all 203 caught, 188 by the audio's scenarios, 7 by the
+  gesture test and 8 by the sound output's window test
+  The list's own recipe has no TOY_CDDA_PICKUP, so this says that the scenarios as
+  edited for Test 102 still catch every fault of the auxiliary's and the consumer's code
+  in Test 101's world. That code is unchanged by Test 102. The rule's own faults are the
+  drive list's eight (above).
+
+Linked checks, module build b2d83178c68f
+  toy-wire-linked-check: 12 PASS, the stack audit among them (the auxiliary 1,040 bytes
+  deepest, 1,096 with the gate, of 1,776 usable). check_native_test_vga.py, make
+  test-game-vga (64 profiles), check_gui_lines --installed-has 72ffad13, the installed
+  K-UI's admission of the module and the control (owner-admission.log): pass.
+  Test 100's slot rule as linked into this worker, against the owner's PAL and US
+  programs: slots-linked-originals.txt (not a Dreamcast; the game was not run).
+
+Not this change's, met again and left as they are
+  toy-wire-host-tests stops at tests/test_toy_wire_report.c:423 (it expects "TEST 95").
+  The quiet check's sub-builds do not say RESERVE off.
+  toy-cdda-report-tool-test stops ("the slots hold neither of LEND's row and Test 94's").
+  It stops the same way at Test 101's source, so it is a third older gap. The report tool
+  itself, at this source, prints both of Test 101's stored report files byte for byte as
+  they are stored. Its new wording for Test 102 ("plays ended by a data read of the
+  game's") was seen on a copy of one of them relabelled TEST 102: the drive's line of
+  each slot changed and nothing else. No real Test 102 report exists yet.
+
+Not run
+  The sound output's nine host ways. The test, the output's source and the headers they
+  include are unchanged since Test 100's record, where all nine passed, and the test's
+  model cannot tell a play a read ended from a STOP: both leave the drive idle with a new
+  generation.
+  The stream's big mutation check (the stream is unchanged).
+  The card scenarios without YIELD (with the rule the two worlds no longer differ).
+  An independent review.
+  Anything on a console.

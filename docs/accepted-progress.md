@@ -56,6 +56,42 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, a data read ends the play that stands: delivered 4 December, b2d83178c68f, 2026-12-04
+
+Delivered: `KUI-CD-Music-Reader-Test-102-04DEC2026-0954-CST-b2d8317.zip`, the CD
+music reader only, for the installed K-UI `8e1161da2808`
+([record](cdda-background-test-102.md),
+[evidence](evidence/cdda-background-test-102/host-tests.txt)). One change
+against Test 101, behind `TOY_CDDA_PICKUP`: a data read of the game's seen
+while the drive plays ends the play, as STOP does, and the music returns with
+the game's next PLAY. Test 84's KEEP (status 3 through a play's reads) is
+compiled out with it. Every title on the CD music reader. With the switch off
+the source builds Test 101's bytes; the auxiliary and the low residents are
+Test 101's to the byte. Host and linked checks pass; not run on a console, not
+an accepted component. Test 101 (`25e890cc3fde`) stays the measured baseline
+until the console result is read. Expected [inference]: POD SpeedZone silent
+while it loads and its race music without breaks (8 rings run dry a session
+now); ChuChu Rocket's music ends at its two reads a session until its next
+PLAY; Toy Commander, KOF and Mr. Driller unchanged. Not known: whether POD
+sends PLAY after its load, and what a real console does there by ear. Three
+older gaps met and left as they are: the report's host test expects TEST 95,
+the quiet check's sub-builds do not say RESERVE off, and the report tool's
+host test stops at its slot rows.
+
+## CD music reader, why POD SpeedZone's music breaks while it loads: studied 4 December, 2026-12-04
+
+Read in the source and in the owner's console reports of Tests 84 to 101;
+nothing was built or run for it ([study](cdda-read-during-play-study.md)).
+POD sends PLAY three times a session and never PAUSE or STOP, and reads its
+disc 596 times while a play stands. The reader kept the play going through
+those reads (Test 84's KEEP), the game's reads have the card first, and the
+music's 0.22 s in hand ran out: 6 to 9 rings run dry a session. ChuChu Rocket
+does the same with 2 reads and one dry ring. A drive has one pickup: by this
+project's own roadmap and by two emulators' models, read not run, a data read
+ends the music. Proposed Test 102, one change: a data read during a play ends
+the play. Built as Test 102 (above). Keeping the music through a load was
+weighed and not chosen: it reverses "data first" and no console does it.
+
 ## CD music reader, a fixed wait behind every lost byte of the music's card stream: delivered 4 December, 25e890cc3fde, 2026-12-04
 
 Delivered: `KUI-CD-Music-Reader-Test-101-04DEC2026-0631-CST-25e890c.zip`, the CD
@@ -72,8 +108,11 @@ Commander's music (Test 100: 5.4 to 9.7 a minute) and none in KOF; no cut-out
 heard. Blocks read again 3.6 a second in Toy Commander (7.4 to 7.8; the model
 said 0.5: the rest is not identified and not heard) and 0.32 in KOF (9.9).
 The measured baseline for the CD music reader; a test module, not an
-accepted component. Not yet run: the regression set (Mr. Driller, ChuChu
-Rocket, Tetsuman, POD SpeedZone, Sega GT). Two older gaps met and left as
+accepted component. Regression set, 4 December, the same file: Mr. Driller,
+ChuChu Rocket and POD SpeedZone as before Test 101 (Mr. Driller at the quiet
+floor; ChuChu Rocket 1 ring run dry and POD 8, the ones these games had in
+every earlier round, from their own disc reads during a play). Tetsuman and
+Sega GT not run. It is Test 102's control. Two older gaps met and left as
 they are: the report's host test expects TEST 95, and the quiet check's
 sub-builds do not say RESERVE off.
 

@@ -3,6 +3,11 @@
 Written 4 December 2026, at the owner's word "Fix POD speedzone's cut-outs
 please." Nothing here is a console result of the change.
 
+Built afterwards as [Test 102](cdda-background-test-102.md), delivered
+4 December 2026. One thing the build added to what is said here: a PLAY that
+arrives while a read-ahead window stands drops the window, so with the rule a
+window and a play never stand together (the record, Found on the way).
+
 How each statement is known: **[measured]** the owner's console reports;
 **[code]** read in K-UI's source at `82834e1c`, whose reader sources are those
 of Test 101's module `25e890cc3fde`; **[records]** this project's earlier

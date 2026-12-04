@@ -228,4 +228,7 @@ came with it.
   streams ended for a read of the game's, 41 windows given up. The wait
   behind a lost byte does nothing for that. [inf] It is the next audible
   fault of this reader.
+  Studied afterwards ([the study](cdda-read-during-play-study.md)) and
+  answered by [Test 102](cdda-background-test-102.md), delivered 4 December
+  2026 with this file as its control.
 - No key dropped and no channel taken in any of the three.

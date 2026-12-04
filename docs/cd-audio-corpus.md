@@ -124,6 +124,15 @@ or 2: no game found hangs on that, but MDK2 sends PLAY over and over, Ready 2
 Rumble's CD stream ends at once, Bangai-O stays muted and every resume
 restarts its track.
 
+Note of 4 December 2026: Test 102 of the CD music reader tries the opposite
+of "keep it through the game's data reads". A drive has one pickup, so a data
+read during a play ends the play and the status is 1 until the game's next
+PLAY ([study](cdda-read-during-play-study.md),
+[record](cdda-background-test-102.md)). Not a console result yet. Which
+programs depend on status 3 through a load is known from reading them only;
+of those named above, MDK2 has its own adapter and Bangai-O is silent by
+design on that reader.
+
 ## The sound drivers and the sound chip
 
 MANATEE lineage (Y. Kashima, K. Suyama; 28 files):
