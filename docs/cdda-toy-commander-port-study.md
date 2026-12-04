@@ -112,6 +112,9 @@ and the movie's two). The function that asks whether all 64 slots are free
 
 ## The proposal: Test 100, reserve slots 62 and 63 in the game's table
 
+Built and delivered 3 December 2026 as build `07c486869f56`:
+`cdda-background-test-100.md`, with its two differences from this text.
+
 One behaviour change against Test 99 (`a7625b8b30dc`), for Toy Commander's two
 programs only.
 

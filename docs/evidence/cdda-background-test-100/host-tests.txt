@@ -1,0 +1,6 @@
+CD-music output: 1701712379 checks passed (VOLUME 1, ADPCM 1, SPARE 1); host model only
+CD-music output: 1689080258 checks passed (VOLUME 0, ADPCM 1, SPARE 1); host model only
+CD-music output: 2391167656 checks passed (VOLUME 1, ADPCM 1, SPARE 0); host model only
+CD-music output: 1672211304 checks passed (VOLUME 1, ADPCM 0, SPARE 0); host model only
+CD-music output: 1662789012 checks passed (VOLUME 0, ADPCM 0, SPARE 0); host model only
+CD-music output: 2720894385 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 0); host model only
