@@ -147,8 +147,10 @@ MANATEE lineage (Y. Kashima, K. Suyama; 28 files):
 AUDIO64 (Y. Kashima, Tom Miley; 18 builds and 6 hybrids):
 
 - A port is a channel, 0-63, and the game's own program picks it (Toy
-  Commander the lowest free, MDK2 round robin over 0-62 with its stream on
-  63); the driver reserves nothing. A group stop with full masks rewrites
+  Commander the lowest free in its own table of 64 slots, else the oldest
+  one-shot's, never by the driver's playing bytes:
+  `cdda-toy-commander-port-study.md`; MDK2 round robin over 0-62 with its
+  stream on 63); the driver reserves nothing. A group stop with full masks rewrites
   register 0 of all 64 channels. The per-port poll owns the monitor select.
 - The driver uses sound memory up to 0x30040 (a 128 KiB DSP ring at
   0x10000-0x3003F); above it is the game's heap, which ends at 0x1F4000 in 72

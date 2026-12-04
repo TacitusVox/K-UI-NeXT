@@ -143,7 +143,10 @@ not 100%".
   remain.
 - The dry rings (85, a short break every 13 s) are now the most frequent
   break.
-- Next: (1) what the game plays on 62/63 and why (the driver's command
+- **Answered by the study of 3 December** (`cdda-toy-commander-port-study.md`):
+  the game picks ports from its own table and never reads the driver's bytes;
+  Test 100 is to reserve slots 62 and 63 in that table.
+- As it stood: (1) what the game plays on 62/63 and why (the driver's command
   history at 0xC800 at a take, or the game's program: the owner's startup
   bundle of Toy Commander would answer it offline); options then are moving
   the music to channels the game never picks, or playing on in mono on the

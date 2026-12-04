@@ -1,5 +1,10 @@
 # Handoff: why Toy Commander takes the CD music's channels (for a Fable session)
 
+**Answered 3 December 2026: `docs/cdda-toy-commander-port-study.md`** (the game
+picks ports from its own table of 64 slots and never reads the driver's bytes;
+the next change is to reserve slots 62 and 63 in that table). What follows is
+the question as it was put.
+
 Written 2 December 2026, after Test 99. The owner asks for this study on the
 strongest model at max effort (AGENTS.md, "model and effort per step"), with
 ultracode off: it is one focused reading. Read AGENTS.md first, then this.

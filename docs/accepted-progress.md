@@ -56,6 +56,17 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, why Toy Commander takes ports 62 and 63: studied 3 December, 2026-12-03
+
+Read in the owner's PAL and US programs, not run
+([study](cdda-toy-commander-port-study.md)). The game hands ports out from its
+own table of 64 slots (flags at `0x8c0d9068`, the same in both programs) and
+never reads the driver's playing bytes; a one-shot keeps its slot after its
+sound ends and the game goes on writing that port's pitch, volume and pan each
+frame. Test 99 (`a7625b8b30dc`) stays the measured baseline: 1,126 s of music,
+7 takes of about 25 s. Proposed Test 100, one change: reserve slots 62 and 63
+in the game's table, for those two programs only. Not built.
+
 ## CD music reader, the reserve with the game's sounds respected: delivered 1 December, a7625b8b30dc, 2026-12-01
 
 Delivered: `KUI-CD-Music-Reader-Test-99-01DEC2026-0950-CST-a7625b8.zip`, the CD
