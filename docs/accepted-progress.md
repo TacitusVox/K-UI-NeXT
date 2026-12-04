@@ -56,6 +56,38 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the room round's written spec (Test 103): written 4 December, 2026-12-04
+
+A written spec, nothing built or delivered for it
+([spec](cdda-background-test-103.md)). The owner, 4 December: "Go ahead
+with the room round. Stop after writing the spec". Baseline: the delivered
+Test 102 reader (`b2d83178c68f`, K-UI `8e1161da2808`), which is unchanged.
+- Two source commits, no change in what a game gets. SLIM: the worker's two
+  virtual-VMU blocks (4,160 and 1,452 bytes) become stand-ins of 20 and 96
+  bytes. PAGE: the worker's end, the map and the shared state move down one
+  4 KiB page, and the freed page becomes a front page of the auxiliary for
+  code. One module-only delivery: the delivered file has both, `CONTROL/`
+  the first only. Console: the seven regression games against Test 102.
+- Three corrections to the design note, made in the note too. Each of the
+  two small low readers changes in six numbers, each lower by 0x1000
+  (measured in the delivered files and in the compiler's output); they
+  cannot stay byte for byte as Tests 84 to 102 held them. The auxiliary
+  does not move down: one page lower its EDC table, read through the cache,
+  cannot be placed clear of the stream's block buffers and tables. One new
+  start-up check: twelve bytes of code in the new page are called once a
+  launch, and a wrong answer stops on the blue page with fault 11, code
+  0x103.
+- Cache lines, worked out and not measured: the map's records, which the
+  low reader reads for every card block, leave the block buffers' lines for
+  lines nothing else uses; the shared state comes onto the lines of the
+  auxiliary's stack.
+- Room expected, not built: worker 224 bytes free today, about 1,600 after
+  both; the front page 4,084.
+
+Not built: every size, the forms of the changed words in the worker and the
+auxiliary, the fix-up tool on the wider span, and anything on a console.
+Next: the two commits and their checks from the spec, at high effort.
+
 ## CD music reader, the sweep's first sitting on Test 102's file: read 4 December, 2026-12-04
 
 A console result, nothing built or delivered for it
@@ -108,7 +140,9 @@ reader file alone can replace them with stand-ins and move the worker's end
 down a page, which gives the auxiliary 4,096 bytes of code. Proposed as one
 module-only round with no behaviour change, after the sweep is read and
 before the timer and EDC rules. Not built; the cache lines of the moved
-pages are a design gate.
+pages are a design gate. Corrected the same day by the written spec (the
+entry above): the auxiliary gets the page in front and does not move, and
+the low readers change in six numbers each.
 
 ## CD music, the plan toward every CDDA game: written 4 December, 2026-12-04
 

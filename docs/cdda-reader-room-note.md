@@ -8,6 +8,18 @@ hash) unless it says otherwise. Labels: [build] measured in the linked files,
 [code] read in the source, [inference] reasoned and not yet measured,
 [record] taken from an earlier record.
 
+**Corrected the same day** by the written spec this note asked for,
+[Test 103 (spec)](cdda-background-test-103.md). The short answer and the
+order stand. Three statements under source 2 were wrong; each is corrected
+in place and marked:
+
+- the auxiliary does not move down a page: it gets the freed page as a
+  front page for code, and everything it has today stays where it is;
+- its EDC table could not have been placed clear of the block buffers one
+  page lower;
+- the two small low readers do not stay byte for byte: six numbers change
+  in each.
+
 ## Short answer
 
 The reader is full: its auxiliary part, where both owed rules belong, has 15
@@ -80,11 +92,15 @@ same zeros are read from a smaller place.
 
 ### 2. Move the worker's end down a page: the auxiliary gains 4,096 bytes of code
 
-With source 1 the worker fits in 0x11000. The map page and the whole
-auxiliary then start one page lower, the auxiliary's code runs one page
-longer, and its stack and the arena stay exactly where they are. After it:
-auxiliary code about 4,100 bytes free; worker about 230 free, or about
-1,600 if the second block of source 1 holds [inference].
+With source 1 the worker fits in 0x11000. The map page then starts one page
+lower, and the page that comes free between it and the auxiliary becomes a
+front page of the auxiliary, for code. The auxiliary's variables, code and
+stack and the arena stay exactly where they are. After it: about 4,080
+bytes of code room in the front page; worker about 230 free, or about 1,600
+if the second block of source 1 holds [inference].
+
+*Corrected.* This note first had the whole auxiliary start one page lower
+and its code run one page longer. That fails the cache gate below.
 
 What the design must settle before it is built:
 - **Cache lines.** The stream's block buffers and tables sit on chosen lines
@@ -92,10 +108,12 @@ What the design must settle before it is built:
   auxiliary's variables are reached without the cache, but its 2,048-byte
   EDC table is read through it. One page lower, that table would share
   lines with the second block buffer and the end of the tables [code, worked
-  from the offsets]. The table must be placed in its page so that it does
-  not, with a build-time check that says so, as Test 76 has for the stack.
-  The map page moves onto the stack's lines; whether anything there is read
-  through the cache has to be read first.
+  from the offsets]. *Corrected:* this note said the table could be placed
+  in its page so that it does not. It cannot: one page lower, at most 1,536
+  bytes of that page's lines are clear of the buffers and tables, and the
+  table is 2,048. So the auxiliary stays where it is and gets the page in
+  front. The map page moves onto the stack's lines; the spec has what is
+  read there through the cache and what that costs.
 - **The fixed numbers.** The worker's span, the map's and the shared
   state's offsets, the auxiliary's offset, span and code extension, the
   linker's allowed values and the build-time checks that tie them
@@ -106,9 +124,12 @@ What the design must settle before it is built:
   entry, the relocation spans, and the uncached addresses of the shared
   state and the mail.
 - **Proof that nothing else moved.** With both switches off the build must
-  be Test 102's bytes. With them on, the low readers and the stage's VGA
-  code must be unchanged, and the linked checks, the stack bound and
-  `make test-game-vga` must pass.
+  be Test 102's bytes. With them on, the stage's VGA code must be
+  unchanged, and the linked checks, the stack bound and
+  `make test-game-vga` must pass. *Corrected:* this note also asked for
+  unchanged low readers. Each holds the place of the map and of the shared
+  state as numbers of its own, so six words change in each, and nothing
+  else; the spec's check is exactly that.
 
 ### 3. The auxiliary's stack: 128 bytes at most. Not worth taking
 
@@ -174,9 +195,9 @@ is read against Test 102's file. It fits after the sweep's reports are read
 
 - That the `overlay` stand-in frees its 1,452 bytes: read in the source,
   not built.
-- What the page move does to cache behaviour on the console. The design
-  avoids the one clash found on paper; only the regression games' lost-byte
-  and re-read rates can confirm it.
+- What the page move does to cache behaviour on the console. The spec's
+  layout takes one clash out and adds a smaller sharing, on paper; only the
+  regression games' lost-byte and re-read rates can confirm it.
 - The size of the two owed rules.
 - Any game's memory margin under a larger lease.
 - Room for a heartbeat in the small resident readers (group D).
