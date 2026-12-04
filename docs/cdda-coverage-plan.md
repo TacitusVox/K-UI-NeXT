@@ -339,18 +339,56 @@ low (AUDIO64: two or three given, eight taken), so these are lower bounds.
 Reach, as upper bounds: Stage 1 to the 82 (45 soundtrack discs, about 26
 titles); Stage 2 to 215 (96); Stage 3 to all 426 (183).
 
-## For the owner to decide
+## The owner's decisions, 4 December 2026
 
-1. **The order.** Reach first, the everyday build after (proposed). Or the
-   everyday build first: the seven games in normal use sooner, and each
-   later game measured by ear alone.
-2. **The upload** of the startup bundle, which step 3 needs.
-3. **The discs with one short track** (98): leave them as nothing to play,
-   unless the owner knows a game that uses its one track.
-4. **Combining route changes in one K-UI.** The US Toy Commander's route and
-   group B's check touch different games. They could ride in one K-UI as two
-   commits, saving a K-UI round; the rule of one change a round would say
-   two rounds. Proposed: together, each judged by its own games.
+1. **The order:** "Yes": reach first, the everyday build after.
+2. **The 98 discs with one short track.** The owner asked: "If they have a
+   reader we've done work on before, can't we just blanket allow that CD
+   music reader to run during those games? Or are we thinking they don't
+   actually have CD music?" Both hold, and nothing needs deciding:
+   - No rule singles them out. K-UI counts every audio track of the
+     high-density area as a candidate, whatever its length
+     (`game_image.h`, `candidate_tracks`) [code]. A short-track disc gets
+     the CD music reader wherever its program passes the same checks as any
+     other disc: 11 of the 98 are in group A today.
+   - Most are thought to have no music: a track of 13 seconds or less
+     between two data areas is usually a spacer [inference]. If a game does
+     ask for it, the reader plays it.
+   - So they are left out of the owner's test lists only. A report with no
+     PLAY in it settles a disc when one happens to be run.
+3. **Two route changes in one K-UI:** "Sounds good to me." The US Toy
+   Commander's route and group B's check go in one K-UI as two commits,
+   each judged by its own games.
+
+## Next steps as agreed
+
+**The owner, no build (A1). On the card as it is: Test 102's file and its
+report file, which has 91 free slots.**
+1. Cold boot. Diagnostics, top line: build `8e1161da2808`. VMU tools: "Use
+   virtual VMU" Off. A real VMU in port A before a launch if the game saves.
+2. For each game of Stage 1a's list, in Games, Options: Background loading
+   On - New (X), CD music On. Launch, and play two or three minutes to
+   where music should be.
+3. Save the report while music plays (or where it should): controller in
+   port A, both triggers and A+B+X+Y for about three seconds, then Start.
+4. Note for each game: music or none, breaks, anything odd (wrong speed, a
+   freeze). For a refusal, the sentence on screen.
+5. Afterwards send `KUI/SURVEY/STREAM.TXT` and the notes. No timing files.
+
+**The owner (A2):** upload the ten `CD-audio-NN.zip` parts of the 20
+November run again (`tools/kui-library-startup-bundle-README.md`, `--cd-audio`;
+the sound-driver archive is still here).
+
+**Then, in this order:**
+
+| # | What | Needs | Gives |
+|---|---|---|---|
+| B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed | A1 | Which discs of group A play, and each fault's cause |
+| B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker | A2 | A written spec for round 1, or the finding that B needs the larger design |
+| B3 | Design note: room in the reader | nothing | Where the next rules' bytes come from |
+| R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | Up to 39 discs offered the reader; Toy Racer among them |
+| R2 on | One cause from B1 a round, the room round, the timer rule, the EDC rule | B1, B3 | Group A finished |
+| B4 | Host study of C and D, by B2's finding | A2 | The spec for the next widenings |
 
 ## Not established
 
