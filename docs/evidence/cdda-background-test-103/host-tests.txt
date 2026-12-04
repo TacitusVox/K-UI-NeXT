@@ -1,0 +1,108 @@
+Test 103, checks on the computer (4 December 2026). Nothing here ran on a console.
+
+Two source commits: e7894ddff0e3 (SLIM) and f32be88a41f8 (PAGE). Every check below ran
+in a clean checkout of its commit unless it says otherwise. The delivered file is
+f32be88a41f8 built with both switches; CONTROL/ is e7894ddff0e3 built with SLIM.
+
+Switches off, the same source (clean checkout of f32be88a41f8)
+  Both off, BUILD_ID=b2d83178c68f: byte for byte Test 102's delivered module
+  (SHA-256 84a2733b...).
+  TOY_CDDA_PAGE off, BUILD_ID=e7894ddff0e3: byte for byte CONTROL/'s file
+  (SHA-256 b860a496...). Each change is wholly behind its switch.
+  Both on, BUILD_ID=e7894ddff0e3, beside the delivered file: 164 bytes differ in 13
+  places: the label's 12 letters in ten places, the header's two checksums, and 36
+  bytes behind the worker's count of 801 fix-ups in the stage (the embedded worker's own
+  check values; the worker carries the label).
+  make test-toy-test-switches: PASS, 15 resolver cases; 30 shared sources keep their
+  production text.
+
+Commit 1 (SLIM) against Test 102, one label (compare-slim.txt, compare_linked.py)
+  The two low readers, worker.bin, the VMU profile, the auxiliary and its fix-up table:
+  equal in every byte. The worker is the changed part.
+  Worker: 164 functions equal (115 of them at another address); two functions gone
+  (the overlay's two helpers, 134 bytes); five differ. Four of them set up or read the
+  two blocks (the arming routine, which sets them up, is 20 bytes longer; the other
+  three differ in two to five instruction words, the fields' new offsets). The fifth,
+  the report's formatter, differs in one character: TEST 102 -> TEST 103.
+  durable_card 4,160 -> 20 bytes, overlay 1,452 -> 96. Code 46,644 -> 46,528,
+  variables 21,280 -> 15,776. Free under the stack: 224 -> 5,824 bytes.
+
+Commit 2 (PAGE) against commit 1, one label (compare-page.txt, compare_page.py; the
+first side is CONTROL/'s own build)
+  worker.bin, the VMU profile: equal in every byte.
+  Each low reader: six words differ, each lower by 0x1000, and nothing else
+  (0x20012000, 0x11FAF twice, 0x12000 twice, 0x12880). The spec's six-word check.
+  Auxiliary: 26,880 -> 30,976 bytes. The front page is the 12-byte probe and 4,084
+  zeros. Behind it, the bytes are commit 1's except two words (the map's and the shared
+  state's place). Its table: base 0x8c420000, span 0x8000, commit 1's 322 places one
+  page further in, plus the probe's one.
+  Worker: 49,056 bytes both. 28 words differ: 26 are layout addresses lower by 0x1000;
+  two are higher by 0x1000 (0xfffee000 -> 0xfffef000, 0x00035000 -> 0x00036000). Those
+  two are one range check in kui_vmu_native_passive_arm (lease >= worker span), which
+  the compiler writes as "add -span, compare with lease - span". The script accepts
+  exactly that pair and no other form. Free under the stack: 5,824 -> 1,728 bytes.
+  Stage (compare-stage-object.txt, compare_objects.py): of its 40 objects one differs
+  apart from the two embedded parts. In it: native_readahead_bind 2,076 -> 2,144 bytes
+  (the front page's bounds, the probe call and its stop); native_ra_stack_valid is now
+  a function of its own (40 bytes); four more functions differ in layout numbers only,
+  among them a count of cache lines 0x900 -> 0x880 (the worker's span in 32-byte
+  lines). 618 sections equal in bytes and fix-ups. Stage code +96 bytes.
+  The stage's VGA code: tools/check_native_test_vga.py PASS on both builds.
+
+The PAGE images through the real loader (tests/test_toy_cdda_page_relocate.c)
+  PASS, 255,964 checks: the built auxiliary and worker with their tables through
+  kui_vmu_native_relocate with the stage's arguments, at the linked place, 0x2000
+  either side and a far lease; the probe's word equals the header's visit; every
+  fixed-up word moved with the lease and no other byte changed.
+  tests/test_toy_cdda_page_layout.py: PASS, the auxiliary's script is the shared one
+  plus 14 lines; the worker's is the compact one plus its symbol.
+
+Linked checks (linked-check-delivered.txt, linked-check-control.txt)
+  toy-wire-linked-check: 14 PASS on the delivered build, 12 on CONTROL/'s (the two
+  more are PAGE's own). Auxiliary stack: 1,040 bytes deepest, 1,096 with the gate, of
+  1,776 usable (1.62 x), the same as Test 102.
+  make test-game-vga: PASS, 64 profiles. toy-wire-package-test: admitted by Card
+  Tools' module checks, report seed bound (both).
+  The installed K-UI's admission (owner-admission.log): both ADMITTED.
+  python3 tools/check_gui_lines.py --installed-has 72ffad13: PASS (K-UI 8e1161da2808).
+
+Host models, both commits, Test 102's counts
+  toy-cdda-drive-host-test: PASS, 14 scenarios, 12,781 checks.
+  toy-cdda-card-host-test: PASS, 93,678,260 checks.
+  Reader integration: PASS, 468,373,197 checks.
+  Quiet check: PASS, fold 6c237de7 (run with TOY_CDDA_RESERVE=0 on the command line,
+  the older gap).
+  The host tests are built without TOY_CDDA_PAGE (they model the compact layout
+  without the 160-slot map, which PAGE requires); with SLIM they pass unchanged.
+
+The parts check for CONTROL/ (parts-control.txt)
+  tests/test_toy_cdda_parts.py on CONTROL/'s build: PASS. Both low readers and the
+  observing worker are Test 83's byte for byte.
+  The make target toy-cdda-parts-check does not run at this source: its sub-builds
+  name the switches up to Test 94 off and no later one, so RESERVE (and now SLIM)
+  reach Test 83's recipe and stop it. That gap is older than this test (Tests 101 and
+  102 compared parts by hand as well). The three comparison builds were made by hand
+  with the target's own switch lists plus TOY_CDDA_RESERVE=0 TOY_CDDA_PICKUP=0
+  TOY_CDDA_SLIM=0, and the test was run on them. The Makefile was not changed.
+
+Three departures from the spec's wording (none changes what is built into a game's
+launch)
+  1. KUI_NATIVE_RA_AUX_FRONT_BYTES exists under the switch only. The spec had it 0
+     otherwise; the header's production text is pinned by the switch test.
+  2. The front page has a linker script of its own (toy_cdda_page_aux.ld: the shared
+     one plus 14 lines, held to it by a test). The spec had one more line in the
+     shared script; an empty front segment there stops the fix-up tool for every
+     other reader.
+  3. The host tests do not take the PAGE switch (above).
+
+Not this change's, met again and left as they are
+  toy-wire-host-tests stops in the report's test (it expects "TEST 95").
+  toy-cdda-report-tool-test stops at its slot rows.
+  The quiet check's and the parts check's sub-builds do not say the later switches off.
+
+Not run
+  The sound output's nine host ways, the mutation lists, the stream's mutation check:
+  their sources are unchanged since their last records.
+  The probe's stop page (PHASE 0000000B, DETAIL 00000103) has not been seen: it needs
+  a console and a wrong answer.
+  Anything on a console.

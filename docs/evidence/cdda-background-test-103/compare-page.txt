@@ -1,0 +1,42 @@
+worker.bin: 5316 bytes, sha256 634efaff2b883e9c: equal in every byte
+vmu-sd-profile.bin: 4096 bytes, sha256 147eb84a549e91b8: equal in every byte
+resident-sci.bin: 15848 and 15848 bytes
+  0x01b8  0x20012000 -> 0x20011000
+  0x01bc  0x00011faf -> 0x00010faf
+  0x1a5c  0x00012000 -> 0x00011000
+  0x1a68  0x00012880 -> 0x00011880
+  0x1d70  0x00012000 -> 0x00011000
+  0x367c  0x00011faf -> 0x00010faf
+  six words, each lower by 0x1000: 0x12000 twice, 0x11FAF twice, 0x20012000 once, 0x12880 once
+resident-legacy.bin: 15124 and 15124 bytes
+  0x0190  0x20012000 -> 0x20011000
+  0x0194  0x00011faf -> 0x00010faf
+  0x1c98  0x00012000 -> 0x00011000
+  0x1ca4  0x00012880 -> 0x00011880
+  0x1df0  0x00012000 -> 0x00011000
+  0x3750  0x00011faf -> 0x00010faf
+  six words, each lower by 0x1000: 0x12000 twice, 0x11FAF twice, 0x20012000 once, 0x12880 once
+native-ra-aux.bin: 26880 and 30976 bytes
+  front page: first 12 bytes 01d002250b0000e07073428c, then 4084 zero bytes: yes
+  the probe: mov.l @(4,pc),r0; mov.l r0,@r5; rts; mov #0,r0; .long 0x8c427370
+  behind the front page, against commit 1's image: 2 words differ
+    0x34cc  0x00012880 -> 0x00011880
+    0x367c  0x00012000 -> 0x00011000
+native-ra-aux.reloc: base 0x8c420000 span 0x8000, 323 records (commit 1: base 0x8c421000 span 0x7000, 322 records)
+  commit 1's 322 fixed-up words one page further in: all present, same values; added: offset 0x8 value 0x8c427370
+  the probe's word 0x8c427370 equals the header's visit word 0x8c427370
+native-worker.bin: 49056 and 49056 bytes
+  28 words differ; 26 are lower by 0x1000:
+    0x00012000 -> 0x00011000  1 time(s), at 0xf8
+    0x00012880 -> 0x00011880  1 time(s), at 0x178
+    0x8c111400 -> 0x8c110400  3 time(s), at 0x15d4 0x2484 0x288c
+    0x8c111500 -> 0x8c110500  1 time(s), at 0x3b60
+    0x8c112000 -> 0x8c111000  10 time(s), at 0x3b64 0xaef8 0xaf84 0xb028 0xb048 0xb060 0xb110 0xb1b4 0xb264 0xb2fc
+    0xac111400 -> 0xac110400  6 time(s), at 0x24 0x15d0 0x2480 0x2888 0x2bc0 0x2bc4
+    0xac112000 -> 0xac111000  4 time(s), at 0x28 0x2c 0x2bc8 0x2bcc
+  2 are higher by 0x1000, the two of one range check in kui_vmu_native_passive_arm:
+    0xfffee000 -> 0xfffef000  at 0x2bd4: the worker's span negated (-0x12000 -> -0x11000)
+    0x00035000 -> 0x00036000  at 0x2bd8: the lease less the span (0x47000 - 0x12000 -> 0x47000 - 0x11000)
+native-worker.reloc: base 0x8c100000 span 0x11000, 801 records (commit 1: span 0x12000, 801 records)
+  the same 801 fixed-up places: yes; 24 of their values differ, each lower by 0x1000: yes
+RESULT: every part is of the expected form

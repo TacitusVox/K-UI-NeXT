@@ -1,0 +1,28 @@
+functions: 171 and 169
+only in the first:  _kui_vmu_readonly_overlay_init_backend_address (120 bytes)
+only in the first:  _readonly_overlay_increment (14 bytes)
+DIFFERS: _controller_suspended, 364 and 364 bytes, 2 of 166 units differ
+    unit 28: 0x5223  ->  0x5221
+    unit 146: reloc _durable_card+0xfbc  ->  reloc _durable_card+0x0
+DIFFERS: _kui_vmu_native_passive_arm, 2168 and 2188 bytes, 989 of 1021 units differ
+DIFFERS: _kui_vmu_native_passive_complete, 2400 and 2400 bytes, 5 of 1147 units differ
+    unit 362: 0x5343  ->  0x5341
+    unit 467: 0x5442  ->  0x6442
+    unit 600: reloc _durable_card+0xfbc  ->  reloc _durable_card+0x0
+    unit 915: 0x511f  ->  0x5114
+    unit 1071: reloc _durable_card+0xfbc  ->  reloc _durable_card+0x0
+DIFFERS: _reader_cooperative_service, 96 and 96 bytes, 3 of 45 units differ
+    unit 7: 0x5126  ->  0x5123
+    unit 8: 0x5225  ->  0x5222
+    unit 41: reloc _durable_card+0xfbc  ->  reloc _durable_card+0x0
+DIFFERS: _toy_report_format.constprop.0.isra.0, 144 and 144 bytes, 1 of 62 units differ
+    unit 51: 0x3230  ->  0x3330
+equal functions: 164 (115 of them at another address)
+data size differs: _durable_card, 4160 and 20 bytes
+data size differs: _overlay, 1452 and 96 bytes
+section .rodata: 2388 and 2388 bytes, equal
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46644 and 46528 bytes
+section .bss: 21280 and 15776 bytes
+section .stack: 3072 and 3072 bytes

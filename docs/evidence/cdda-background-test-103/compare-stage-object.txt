@@ -1,0 +1,1757 @@
+loaded sections: 625 and 626
+only in the second: .text.native_ra_stack_valid (40 bytes)
+DIFFERS: .rodata.native_ra_aux, 29528 and 33632 bytes
+DIFFERS: .rodata.native_worker, 55536 and 55536 bytes
+DIFFERS: .text.kui_vmu_native_background_map_address, 92 and 92 bytes
+    --- first
+    +++ second
+    @@ -23 +23 @@
+    -0a d0       	mov.l	58 <_kui_vmu_native_background_map_address+0x58>,r0	! 12000
+    +0a d0       	mov.l	58 <_kui_vmu_native_background_map_address+0x58>,r0	! 11000
+    @@ -45 +45 @@
+    -00 20       	mov.b	r0,@r0
+    +00 10       	mov.l	r0,@(0,r0)
+DIFFERS: .text.native_loader_timeline_bind, 340 and 340 bytes
+    --- first
+    +++ second
+    @@ -114 +114 @@
+    -1a d5       	mov.l	14c <_native_loader_timeline_bind+0x14c>,r5	! 12000
+    +1a d5       	mov.l	14c <_native_loader_timeline_bind+0x14c>,r5	! 11000
+    @@ -127 +127 @@
+    -14 d1       	mov.l	150 <_native_loader_timeline_bind+0x150>,r1	! 12dac
+    +14 d1       	mov.l	150 <_native_loader_timeline_bind+0x150>,r1	! 11dac
+    @@ -169 +169 @@
+    -00 20       	mov.b	r0,@r0
+    +00 10       	mov.l	r0,@(0,r0)
+    @@ -171 +171 @@
+    -ac 2d       	cmp/str	r10,r13
+    +ac 1d       	mov.l	r10,@(48,r13)
+DIFFERS: .text.native_passive_run, 2372 and 2372 bytes
+    --- first
+    +++ second
+    @@ -30 +30 @@
+    -45 d1       	mov.l	150 <_native_passive_run+0x150>,r1	! 113af
+    +45 d1       	mov.l	150 <_native_passive_run+0x150>,r1	! 103af
+    @@ -169 +169 @@
+    -af 13       	mov.l	r10,@(60,r3)
+    +af 03       	mac.l	@r10+,@r3+
+    @@ -326 +326 @@
+    -1e d8       	mov.l	30c <_native_passive_run+0x30c>,r8	! 12000
+    +1e d8       	mov.l	30c <_native_passive_run+0x30c>,r8	! 11000
+    @@ -379 +379 @@
+    -00 20       	mov.b	r0,@r0
+    +00 10       	mov.l	r0,@(0,r0)
+    @@ -388 +388 @@
+    -5d d2       	mov.l	494 <_native_passive_run+0x494>,r2	! 1287c
+    +5d d2       	mov.l	494 <_native_passive_run+0x494>,r2	! 1187c
+    @@ -395 +395 @@
+    -5b db       	mov.l	498 <_native_passive_run+0x498>,r11	! 20012000
+    +5b db       	mov.l	498 <_native_passive_run+0x498>,r11	! 20011000
+    @@ -409 +409 @@
+    -57 da       	mov.l	4a4 <_native_passive_run+0x4a4>,r10	! 12880
+    +57 da       	mov.l	4a4 <_native_passive_run+0x4a4>,r10	! 11880
+    @@ -411 +411 @@
+    -57 dc       	mov.l	4a8 <_native_passive_run+0x4a8>,r12	! 12fe0
+    +57 dc       	mov.l	4a8 <_native_passive_run+0x4a8>,r12	! 11fe0
+    @@ -422 +422 @@
+    -52 d4       	mov.l	4ac <_native_passive_run+0x4ac>,r4	! 20012880
+    +52 d4       	mov.l	4ac <_native_passive_run+0x4ac>,r4	! 20011880
+    @@ -454 +454 @@
+    -72 91       	mov.w	488 <_native_passive_run+0x488>,r1	! 900
+    +72 91       	mov.w	488 <_native_passive_run+0x488>,r1	! 880
+    @@ -460 +460 @@
+    -4b dc       	mov.l	4dc <_native_passive_run+0x4dc>,r12	! 12000
+    +4b dc       	mov.l	4dc <_native_passive_run+0x4dc>,r12	! 11000
+    @@ -531 +531 @@
+    -2f d2       	mov.l	4f8 <_native_passive_run+0x4f8>,r2	! 20011400
+    +2f d2       	mov.l	4f8 <_native_passive_run+0x4f8>,r2	! 20010400
+    @@ -570 +570 @@
+    -00 09       	.word 0x0900
+    +80 08       	.word 0x0880
+    @@ -578 +578 @@
+    -7c 28       	cmp/str	r7,r8
+    +7c 18       	mov.l	r7,@(48,r8)
+    @@ -580 +580 @@
+    -00 20       	mov.b	r0,@r0
+    +00 10       	mov.l	r0,@(0,r0)
+    @@ -585 +585 @@
+    -80 28       	mov.b	r8,@r8
+    +80 18       	mov.l	r8,@(0,r8)
+    @@ -587 +587 @@
+    -e0 2f       	mov.b	r14,@r15
+    +e0 1f       	mov.l	r14,@(0,r15)
+    @@ -589 +589 @@
+    -80 28       	mov.b	r8,@r8
+    +80 18       	mov.l	r8,@(0,r8)
+    @@ -610 +610 @@
+    -00 20       	mov.b	r0,@r0
+    +00 10       	mov.l	r0,@(0,r0)
+    @@ -626 +626 @@
+    -00 14       	mov.l	r0,@(0,r4)
+    +00 04       	.word 0x0400
+DIFFERS: .text.native_readahead_bind, 2076 and 2144 bytes
+    --- first
+    +++ second
+    @@ -9 +9 @@
+    -8d d1       	mov.l	248 <_native_readahead_bind+0x248>,r1	! 0 <_native_readahead_bind>
+    +72 d1       	mov.l	1dc <_native_readahead_bind+0x1dc>,r1	! 0 <_native_readahead_bind>
+    @@ -10,0 +11,4 @@
+    +8c 7f       	add	#-116,r15
+    +72 d4       	mov.l	1e0 <_native_readahead_bind+0x1e0>,r4	! 5c
+    +72 dd       	mov.l	1e4 <_native_readahead_bind+0x1e4>,r13	! 0 <_native_readahead_bind>
+    +0b 41       	jsr	@r1
+    @@ -12,4 +15,0 @@
+    -8d d4       	mov.l	24c <_native_readahead_bind+0x24c>,r4	! 5c
+    -8d dd       	mov.l	250 <_native_readahead_bind+0x250>,r13	! 0 <_native_readahead_bind>
+    -0b 41       	jsr	@r1
+    -94 7f       	add	#-108,r15
+    @@ -21 +21 @@
+    -8a d8       	mov.l	254 <_native_readahead_bind+0x254>,r8	! 0 <_native_readahead_bind>
+    +6f d8       	mov.l	1e8 <_native_readahead_bind+0x1e8>,r8	! 0 <_native_readahead_bind>
+    @@ -23 +23 @@
+    -8a da       	mov.l	258 <_native_readahead_bind+0x258>,r10	! 0 <_native_readahead_bind>
+    +6f db       	mov.l	1ec <_native_readahead_bind+0x1ec>,r11	! 0 <_native_readahead_bind>
+    @@ -26,2 +26,2 @@
+    -40 74       	add	#64,r4
+    -0b 4a       	jsr	@r10
+    +44 74       	add	#68,r4
+    +0b 4b       	jsr	@r11
+    @@ -29 +29 @@
+    -40 e0       	mov	#64,r0
+    +44 e0       	mov	#68,r0
+    @@ -33 +33 @@
+    -86 d1       	mov.l	25c <_native_readahead_bind+0x25c>,r1	! 8c00402b
+    +6b d1       	mov.l	1f0 <_native_readahead_bind+0x1f0>,r1	! 8c00402b
+    @@ -36 +36 @@
+    -86 d2       	mov.l	260 <_native_readahead_bind+0x260>,r2	! 73ffc000
+    +6b d2       	mov.l	1f4 <_native_readahead_bind+0x1f4>,r2	! 73ffc000
+    @@ -44 +44 @@
+    -83 d1       	mov.l	264 <_native_readahead_bind+0x264>,r1	! 0 <_native_readahead_bind>
+    +68 d1       	mov.l	1f8 <_native_readahead_bind+0x1f8>,r1	! 0 <_native_readahead_bind>
+    @@ -49,2 +49,2 @@
+    -48 74       	add	#72,r4
+    -0b 4a       	jsr	@r10
+    +50 74       	add	#80,r4
+    +0b 4b       	jsr	@r11
+    @@ -53 +53 @@
+    -7f d1       	mov.l	268 <_native_readahead_bind+0x268>,r1	! 4b52414f
+    +64 d1       	mov.l	1fc <_native_readahead_bind+0x1fc>,r1	! 4b52414f
+    @@ -55 +55 @@
+    -32 52       	mov.l	@(8,r3),r2
+    +34 52       	mov.l	@(16,r3),r2
+    @@ -58 +58 @@
+    -40 e7       	mov	#64,r7
+    +40 e1       	mov	#64,r1
+    @@ -61,2 +61,2 @@
+    -fc 37       	add	r15,r7
+    -73 50       	mov.l	@(12,r7),r0
+    +fc 31       	add	r15,r1
+    +15 50       	mov.l	@(20,r1),r0
+    @@ -66 +66 @@
+    -74 50       	mov.l	@(16,r7),r0
+    +16 50       	mov.l	@(24,r1),r0
+    @@ -69,2 +69,2 @@
+    -75 5b       	mov.l	@(20,r7),r11
+    -b3 60       	mov	r11,r0
+    +17 5a       	mov.l	@(28,r1),r10
+    +a3 60       	mov	r10,r0
+    @@ -74 +74 @@
+    -76 d2       	mov.l	26c <_native_readahead_bind+0x26c>,r2	! 8c004000
+    +5b d2       	mov.l	200 <_native_readahead_bind+0x200>,r2	! 8c004000
+    @@ -76 +76 @@
+    -b6 31       	cmp/hi	r11,r1
+    +a6 31       	cmp/hi	r10,r1
+    @@ -78 +78 @@
+    -75 d1       	mov.l	270 <_native_readahead_bind+0x270>,r1	! 0 <_native_readahead_bind>
+    +5a d1       	mov.l	204 <_native_readahead_bind+0x204>,r1	! 0 <_native_readahead_bind>
+    @@ -80 +80 @@
+    -75 d1       	mov.l	274 <_native_readahead_bind+0x274>,r1	! 8c007e80
+    +5a d1       	mov.l	208 <_native_readahead_bind+0x208>,r1	! 8c007e80
+    @@ -84,3 +84,4 @@
+    -16 3b       	cmp/hi	r1,r11
+    -e4 89       	bt	74 <_native_readahead_bind+0x74>
+    -73 d1       	mov.l	278 <_native_readahead_bind+0x278>,r1	! ac004028
+    +16 3a       	cmp/hi	r1,r10
+    +e4 8d       	bt.s	74 <_native_readahead_bind+0x74>
+    +44 e0       	mov	#68,r0
+    +57 d1       	mov.l	20c <_native_readahead_bind+0x20c>,r1	! ac004028
+    @@ -88 +89 @@
+    -70 51       	mov.l	@(0,r7),r1
+    +fe 01       	mov.l	@(r0,r15),r1
+    @@ -90 +91 @@
+    -df 8f       	bf.s	74 <_native_readahead_bind+0x74>
+    +de 8f       	bf.s	74 <_native_readahead_bind+0x74>
+    @@ -92,2 +93,2 @@
+    -71 d0       	mov.l	27c <_native_readahead_bind+0x27c>,r0	! 0 <_native_readahead_bind>
+    -71 d4       	mov.l	280 <_native_readahead_bind+0x280>,r4	! 20000000
+    +55 d0       	mov.l	210 <_native_readahead_bind+0x210>,r0	! 0 <_native_readahead_bind>
+    +56 d4       	mov.l	214 <_native_readahead_bind+0x214>,r4	! 20000000
+    @@ -95 +96 @@
+    -48 75       	add	#72,r5
+    +50 75       	add	#80,r5
+    @@ -99,3 +100,3 @@
+    -d6 8f       	bf.s	74 <_native_readahead_bind+0x74>
+    -58 e8       	mov	#88,r8
+    -f3 6e       	mov	r15,r14
+    +d5 8f       	bf.s	74 <_native_readahead_bind+0x74>
+    +60 e8       	mov	#96,r8
+    +7e 9e       	mov.w	1ca <_native_readahead_bind+0x1ca>,r14	! 84
+    @@ -104,2 +105,2 @@
+    -7c 7e       	add	#124,r14
+    -5c 7c       	add	#92,r12
+    +fc 3e       	add	r15,r14
+    +64 7c       	add	#100,r12
+    @@ -108 +109 @@
+    -0b 4a       	jsr	@r10
+    +0b 4b       	jsr	@r11
+    @@ -111 +112 @@
+    -5f d3       	mov.l	25c <_native_readahead_bind+0x25c>,r3	! 8c00402b
+    +44 d3       	mov.l	1f0 <_native_readahead_bind+0x1f0>,r3	! 8c00402b
+    @@ -113 +114 @@
+    -08 8d       	bt.s	f4 <_native_readahead_bind+0xf4>
+    +08 8d       	bt.s	f6 <_native_readahead_bind+0xf6>
+    @@ -115,2 +116,3 @@
+    -06 8b       	bf	f4 <_native_readahead_bind+0xf4>
+    -5e d1       	mov.l	260 <_native_readahead_bind+0x260>,r1	! 73ffc000
+    +06 8b       	bf	f6 <_native_readahead_bind+0xf6>
+    +42 d2       	mov.l	1f4 <_native_readahead_bind+0x1f4>,r2	! 73ffc000
+    +2c 30       	add	r2,r0
+    @@ -118 +119,0 @@
+    -1c 30       	add	r1,r0
+    @@ -120 +121 @@
+    -03 8f       	bf.s	f8 <_native_readahead_bind+0xf8>
+    +03 8f       	bf.s	fa <_native_readahead_bind+0xfa>
+    @@ -123 +124 @@
+    -af af       	bra	56 <_native_readahead_bind+0x56>
+    +ae af       	bra	56 <_native_readahead_bind+0x56>
+    @@ -126 +127 @@
+    -eb 8f       	bf.s	d4 <_native_readahead_bind+0xd4>
+    +eb 8f       	bf.s	d6 <_native_readahead_bind+0xd6>
+    @@ -128 +129 @@
+    -61 d1       	mov.l	284 <_native_readahead_bind+0x284>,r1	! 1fffffff
+    +45 d1       	mov.l	218 <_native_readahead_bind+0x218>,r1	! 1fffffff
+    @@ -130,2 +131,2 @@
+    -61 d8       	mov.l	288 <_native_readahead_bind+0x288>,r8	! 80000000
+    -61 d0       	mov.l	28c <_native_readahead_bind+0x28c>,r0	! 0 <_native_readahead_bind>
+    +45 d8       	mov.l	21c <_native_readahead_bind+0x21c>,r8	! 80000000
+    +46 d0       	mov.l	220 <_native_readahead_bind+0x220>,r0	! 0 <_native_readahead_bind>
+    @@ -133 +134 @@
+    -61 d5       	mov.l	290 <_native_readahead_bind+0x290>,r5	! 12000
+    +46 d5       	mov.l	224 <_native_readahead_bind+0x224>,r5	! 11000
+    @@ -135 +136 @@
+    -1b 1f       	mov.l	r1,@(44,r15)
+    +1c 1f       	mov.l	r1,@(48,r15)
+    @@ -139,2 +140,2 @@
+    -01 8b       	bf	11a <_native_readahead_bind+0x11a>
+    -9e af       	bra	56 <_native_readahead_bind+0x56>
+    +01 8b       	bf	11c <_native_readahead_bind+0x11c>
+    +9d af       	bra	56 <_native_readahead_bind+0x56>
+    @@ -142,6 +143,6 @@
+    -5e da       	mov.l	294 <_native_readahead_bind+0x294>,r10	! 12880
+    -b2 61       	mov.l	@r11,r1
+    -8c 3a       	add	r8,r10
+    -10 3a       	cmp/eq	r1,r10
+    -f8 8b       	bf	116 <_native_readahead_bind+0x116>
+    -5c d9       	mov.l	298 <_native_readahead_bind+0x298>,r9	! 0 <_native_readahead_bind>
+    +42 db       	mov.l	228 <_native_readahead_bind+0x228>,r11	! 11880
+    +a2 61       	mov.l	@r10,r1
+    +8c 3b       	add	r8,r11
+    +10 3b       	cmp/eq	r1,r11
+    +f8 8b       	bf	118 <_native_readahead_bind+0x118>
+    +41 d9       	mov.l	22c <_native_readahead_bind+0x22c>,r9	! 0 <_native_readahead_bind>
+    @@ -152 +153 @@
+    -f2 8b       	bf	116 <_native_readahead_bind+0x116>
+    +f2 8b       	bf	118 <_native_readahead_bind+0x118>
+    @@ -156 +157 @@
+    -fb 50       	mov.l	@(44,r15),r0
+    +fc 50       	mov.l	@(48,r15),r0
+    @@ -158 +159 @@
+    -ec 8b       	bf	116 <_native_readahead_bind+0x116>
+    +ec 8b       	bf	118 <_native_readahead_bind+0x118>
+    @@ -160 +161 @@
+    -79 91       	mov.w	234 <_native_readahead_bind+0x234>,r1	! f0
+    +44 91       	mov.w	1cc <_native_readahead_bind+0x1cc>,r1	! f0
+    @@ -163,2 +164,2 @@
+    -3e 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    -55 d1       	mov.l	29c <_native_readahead_bind+0x29c>,r1	! 12bbc
+    +3e 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    +39 d1       	mov.l	230 <_native_readahead_bind+0x230>,r1	! 11bbc
+    @@ -168,3 +169,3 @@
+    -39 89       	bt	1c4 <_native_readahead_bind+0x1c4>
+    -71 91       	mov.w	236 <_native_readahead_bind+0x236>,r1	! 33c
+    -ac 31       	add	r10,r1
+    +39 89       	bt	1c6 <_native_readahead_bind+0x1c6>
+    +3c 91       	mov.w	1ce <_native_readahead_bind+0x1ce>,r1	! 33c
+    +bc 31       	add	r11,r1
+    @@ -173 +174 @@
+    -34 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +34 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -176,3 +177,3 @@
+    -31 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    -6a 92       	mov.w	238 <_native_readahead_bind+0x238>,r2	! 2bc
+    -ac 32       	add	r10,r2
+    +31 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    +35 92       	mov.w	1d0 <_native_readahead_bind+0x1d0>,r2	! 2bc
+    +bc 32       	add	r11,r2
+    @@ -181 +182 @@
+    -2c 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +2c 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -184 +185 @@
+    -29 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +29 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -187,3 +188,3 @@
+    -26 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    -60 91       	mov.w	23a <_native_readahead_bind+0x23a>,r1	! 23c
+    -ac 31       	add	r10,r1
+    +26 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    +2b 91       	mov.w	1d2 <_native_readahead_bind+0x1d2>,r1	! 23c
+    +bc 31       	add	r11,r1
+    @@ -192 +193 @@
+    -21 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +21 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -195 +196 @@
+    -1e 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +1e 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -198,3 +199,3 @@
+    -1b 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    -56 91       	mov.w	23c <_native_readahead_bind+0x23c>,r1	! 43c
+    -ac 31       	add	r10,r1
+    +1b 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    +21 91       	mov.w	1d4 <_native_readahead_bind+0x1d4>,r1	! 43c
+    +bc 31       	add	r11,r1
+    @@ -204,3 +205,3 @@
+    -15 89       	bt	1c4 <_native_readahead_bind+0x1c4>
+    -51 91       	mov.w	23e <_native_readahead_bind+0x23e>,r1	! 4e0
+    -ac 31       	add	r10,r1
+    +15 89       	bt	1c6 <_native_readahead_bind+0x1c6>
+    +1c 91       	mov.w	1d6 <_native_readahead_bind+0x1d6>,r1	! 4e0
+    +bc 31       	add	r11,r1
+    @@ -209 +210 @@
+    -10 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +10 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -214,3 +215,3 @@
+    -0b 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    -48 91       	mov.w	240 <_native_readahead_bind+0x240>,r1	! 4fc
+    -ac 31       	add	r10,r1
+    +0b 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    +13 91       	mov.w	1d8 <_native_readahead_bind+0x1d8>,r1	! 4fc
+    +bc 31       	add	r11,r1
+    @@ -219 +220 @@
+    -06 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +06 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -222 +223 @@
+    -03 8b       	bf	1c4 <_native_readahead_bind+0x1c4>
+    +03 8b       	bf	1c6 <_native_readahead_bind+0x1c6>
+    @@ -224 +225 @@
+    -38 d1       	mov.l	2a0 <_native_readahead_bind+0x2a0>,r1	! 53434931
+    +1c d1       	mov.l	234 <_native_readahead_bind+0x234>,r1	! 53434931
+    @@ -226,2 +227,2 @@
+    -01 89       	bt	1c8 <_native_readahead_bind+0x1c8>
+    -47 af       	bra	56 <_native_readahead_bind+0x56>
+    +38 89       	bt	238 <_native_readahead_bind+0x238>
+    +46 af       	bra	56 <_native_readahead_bind+0x56>
+    @@ -229,8 +230,68 @@
+    -36 d1       	mov.l	2a4 <_native_readahead_bind+0x2a4>,r1	! 0 <_native_readahead_bind>
+    -37 d9       	mov.l	2a8 <_native_readahead_bind+0x2a8>,r9	! 0 <_native_readahead_bind>
+    -39 93       	mov.w	242 <_native_readahead_bind+0x242>,r3	! effe
+    -18 39       	sub	r1,r9
+    -38 92       	mov.w	244 <_native_readahead_bind+0x244>,r2	! 58fe
+    -36 d1       	mov.l	2ac <_native_readahead_bind+0x2ac>,r1	! 0 <_native_readahead_bind>
+    -9c 33       	add	r9,r3
+    -36 d7       	mov.l	2b0 <_native_readahead_bind+0x2b0>,r7	! 0 <_native_readahead_bind>
+    +84 00       	mov.b	r8,@(r0,r0)
+    +f0 00       	.word 0x00f0
+    +3c 03       	mov.b	@(r0,r3),r3
+    +bc 02       	mov.b	@(r0,r11),r2
+    +3c 02       	mov.b	@(r0,r3),r2
+    +3c 04       	mov.b	@(r0,r3),r4
+    +e0 04       	.word 0x04e0
+    +fc 04       	mov.b	@(r0,r15),r4
+    +09 00       	nop
+    +00 00       	.word 0x0000
+    +1dc: R_SH_DIR32	_retail_display_line
+    +00 00       	.word 0x0000
+    +5c 00       	mov.b	@(r0,r5),r0
+    +1e0: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +...
+    +1e4: R_SH_DIR32	.bss.resident_bytes
+    +1e8: R_SH_DIR32	.bss.resident_blob
+    +1ec: R_SH_DIR32	_memcpy
+    +00 00       	.word 0x0000
+    +2b 40       	jmp	@r0
+    +00 8c       	.word 0x8c00
+    +00 c0       	mov.b	r0,@(0,gbr)
+    +ff 73       	add	#-1,r3
+    +00 00       	.word 0x0000
+    +1f8: R_SH_DIR32	.text.native_report
+    +00 00       	.word 0x0000
+    +4f 41       	mac.w	@r4+,@r1+
+    +52 4b       	sts.l	fpul,@-r11
+    +00 40       	shll	r0
+    +00 8c       	.word 0x8c00
+    +00 00       	.word 0x0000
+    +204: R_SH_DIR32	.bss.resident_limit
+    +00 00       	.word 0x0000
+    +80 7e       	add	#-128,r14
+    +00 8c       	.word 0x8c00
+    +28 40       	shll16	r0
+    +00 ac       	bra	fffffa12 <__kui_native_isolation_lease_bytes+0xfffb8a12>
+    +00 00       	.word 0x0000
+    +210: R_SH_DIR32	_memcmp
+    +00 00       	.word 0x0000
+    +00 00       	.word 0x0000
+    +00 20       	mov.b	r0,@r0
+    +ff ff       	.word 0xffff
+    +ff 1f       	mov.l	r15,@(60,r15)
+    +00 00       	.word 0x0000
+    +00 80       	mov.b	r0,@(0,r0)
+    +00 00       	.word 0x0000
+    +220: R_SH_DIR32	.text.kui_vmu_native_background_map_address
+    +00 00       	.word 0x0000
+    +00 10       	mov.l	r0,@(0,r0)
+    +01 00       	.word 0x0001
+    +80 18       	mov.l	r8,@(0,r8)
+    +01 00       	.word 0x0001
+    +00 00       	.word 0x0000
+    +22c: R_SH_DIR32	.text.control
+    +00 00       	.word 0x0000
+    +bc 1b       	mov.l	r11,@(48,r11)
+    +01 00       	.word 0x0001
+    +31 49       	.word 0x4931
+    +43 53       	mov.l	@(12,r4),r3
+    +58 d1       	mov.l	39c <_native_readahead_bind+0x39c>,r1	! 0 <_native_readahead_bind>
+    +59 dc       	mov.l	3a0 <_native_readahead_bind+0x3a0>,r12	! 0 <_native_readahead_bind>
+    +a7 93       	mov.w	38e <_native_readahead_bind+0x38e>,r3	! dffe
+    +18 3c       	sub	r1,r12
+    +a6 92       	mov.w	390 <_native_readahead_bind+0x390>,r2	! 58fe
+    +58 d1       	mov.l	3a4 <_native_readahead_bind+0x3a4>,r1	! 0 <_native_readahead_bind>
+    +cc 33       	add	r12,r3
+    +58 d7       	mov.l	3a8 <_native_readahead_bind+0x3a8>,r7	! 0 <_native_readahead_bind>
+    @@ -238 +299 @@
+    -28 8d       	bt.s	22e <_native_readahead_bind+0x22e>
+    +28 8d       	bt.s	29e <_native_readahead_bind+0x29e>
+    @@ -242 +303 @@
+    -24 8f       	bf.s	22e <_native_readahead_bind+0x22e>
+    +24 8f       	bf.s	29e <_native_readahead_bind+0x29e>
+    @@ -258 +319 @@
+    -20 92       	mov.w	246 <_native_readahead_bind+0x246>,r2	! 7000
+    +4e d2       	mov.l	3ac <_native_readahead_bind+0x3ac>,r2	! 8000
+    @@ -260 +321 @@
+    -13 8f       	bf.s	230 <_native_readahead_bind+0x230>
+    +13 8f       	bf.s	2a0 <_native_readahead_bind+0x2a0>
+    @@ -273 +334 @@
+    -24 d1       	mov.l	2b4 <_native_readahead_bind+0x2b4>,r1	! 8c421000
+    +47 d1       	mov.l	3b0 <_native_readahead_bind+0x3b0>,r1	! 8c420000
+    @@ -278,2 +339,2 @@
+    -45 8d       	bt.s	2b8 <_native_readahead_bind+0x2b8>
+    -01 e2       	mov	#1,r2
+    +03 8d       	bt.s	2a4 <_native_readahead_bind+0x2a4>
+    +01 e1       	mov	#1,r1
+    @@ -281,10 +342,120 @@
+    -11 af       	bra	56 <_native_readahead_bind+0x56>
+    -09 00       	nop
+    -f0 00       	.word 0x00f0
+    -3c 03       	mov.b	@(r0,r3),r3
+    -bc 02       	mov.b	@(r0,r11),r2
+    -3c 02       	mov.b	@(r0,r3),r2
+    -3c 04       	mov.b	@(r0,r3),r4
+    -e0 04       	.word 0x04e0
+    -fc 04       	mov.b	@(r0,r15),r4
+    -fe ef       	mov	#-2,r15
+    +d9 ae       	bra	56 <_native_readahead_bind+0x56>
+    +09 00       	nop
+    +43 d3       	mov.l	3b4 <_native_readahead_bind+0x3b4>,r3	! 12000
+    +44 d2       	mov.l	3b8 <_native_readahead_bind+0x3b8>,r2	! 1a000
+    +8c 33       	add	r8,r3
+    +8c 32       	add	r8,r2
+    +3b 1f       	mov.l	r3,@(44,r15)
+    +22 33       	cmp/hs	r2,r3
+    +00 89       	bt	2b4 <_native_readahead_bind+0x2b4>
+    +6e 91       	mov.w	392 <_native_readahead_bind+0x392>,r1	! 401
+    +fb 53       	mov.l	@(44,r15),r3
+    +10 41       	dt	r1
+    +63 8b       	bf	382 <_native_readahead_bind+0x382>
+    +40 d1       	mov.l	3bc <_native_readahead_bind+0x3bc>,r1	! 47000 <__kui_native_isolation_lease_bytes>
+    +8c 31       	add	r8,r1
+    +26 31       	cmp/hi	r2,r1
+    +01 e1       	mov	#1,r1
+    +00 8b       	bf	2c6 <_native_readahead_bind+0x2c6>
+    +66 91       	mov.w	394 <_native_readahead_bind+0x394>,r1	! 1681
+    +10 41       	dt	r1
+    +5e 8f       	bf.s	388 <_native_readahead_bind+0x388>
+    +c3 65       	mov	r12,r5
+    +fb 51       	mov.l	@(44,r15),r1
+    +3c d0       	mov.l	3c0 <_native_readahead_bind+0x3c0>,r0	! 0 <_native_readahead_bind>
+    +12 1f       	mov.l	r1,@(8,r15)
+    +36 d1       	mov.l	3ac <_native_readahead_bind+0x3ac>,r1	! 8000
+    +33 d6       	mov.l	3a4 <_native_readahead_bind+0x3a4>,r6	! 0 <_native_readahead_bind>
+    +11 1f       	mov.l	r1,@(4,r15)
+    +3a d1       	mov.l	3c4 <_native_readahead_bind+0x3c4>,r1	! 20012000
+    +30 d4       	mov.l	39c <_native_readahead_bind+0x39c>,r4	! 0 <_native_readahead_bind>
+    +8c 31       	add	r8,r1
+    +0b 40       	jsr	@r0
+    +12 2f       	mov.l	r1,@r15
+    +40 e3       	mov	#64,r3
+    +08 20       	tst	r0,r0
+    +fc 33       	add	r15,r3
+    +00 13       	mov.l	r0,@(0,r3)
+    +d9 8f       	bf.s	2a0 <_native_readahead_bind+0x2a0>
+    +08 e5       	mov	#8,r5
+    +52 91       	mov.w	396 <_native_readahead_bind+0x396>,r1	! f000
+    +00 e5       	mov	#0,r5
+    +35 da       	mov.l	3c8 <_native_readahead_bind+0x3c8>,r10	! 20013000
+    +35 d0       	mov.l	3cc <_native_readahead_bind+0x3cc>,r0	! 0 <_native_readahead_bind>
+    +1c 3c       	add	r1,r12
+    +4e 96       	mov.w	398 <_native_readahead_bind+0x398>,r6	! 7000
+    +8c 3a       	add	r8,r10
+    +a3 64       	mov	r10,r4
+    +cc 34       	add	r12,r4
+    +0b 40       	jsr	@r0
+    +c8 36       	sub	r12,r6
+    +a2 63       	mov.l	@r10,r3
+    +32 d2       	mov.l	3d0 <_native_readahead_bind+0x3d0>,r2	! 4b524131
+    +20 33       	cmp/eq	r2,r3
+    +38 8b       	bf	37e <_native_readahead_bind+0x37e>
+    +a1 50       	mov.l	@(4,r10),r0
+    +01 88       	cmp/eq	#1,r0
+    +35 8b       	bf	37e <_native_readahead_bind+0x37e>
+    +a2 50       	mov.l	@(8,r10),r0
+    +40 88       	cmp/eq	#64,r0
+    +32 8f       	bf.s	37e <_native_readahead_bind+0x37e>
+    +c3 66       	mov	r12,r6
+    +2e d2       	mov.l	3d4 <_native_readahead_bind+0x3d4>,r2	! 13000
+    +2e d9       	mov.l	3d8 <_native_readahead_bind+0x3d8>,r9	! 0 <_native_readahead_bind>
+    +a3 5e       	mov.l	@(12,r10),r14
+    +8c 32       	add	r8,r2
+    +29 1f       	mov.l	r2,@(36,r15)
+    +23 65       	mov	r2,r5
+    +0b 49       	jsr	@r9
+    +e3 64       	mov	r14,r4
+    +08 20       	tst	r0,r0
+    +27 8d       	bt.s	37e <_native_readahead_bind+0x37e>
+    +c3 66       	mov	r12,r6
+    +a4 5d       	mov.l	@(16,r10),r13
+    +f9 55       	mov.l	@(36,r15),r5
+    +0b 49       	jsr	@r9
+    +d3 64       	mov	r13,r4
+    +08 20       	tst	r0,r0
+    +20 8d       	bt.s	37e <_native_readahead_bind+0x37e>
+    +f9 51       	mov.l	@(36,r15),r1
+    +a6 52       	mov.l	@(24,r10),r2
+    +cc 31       	add	r12,r1
+    +10 32       	cmp/eq	r1,r2
+    +1b 8f       	bf.s	37e <_native_readahead_bind+0x37e>
+    +1d 1f       	mov.l	r1,@(52,r15)
+    +a5 50       	mov.l	@(20,r10),r0
+    +1f c8       	tst	#31,r0
+    +17 8f       	bf.s	37e <_native_readahead_bind+0x37e>
+    +0a 1f       	mov.l	r0,@(40,r15)
+    +22 d2       	mov.l	3dc <_native_readahead_bind+0x3dc>,r2	! 20013040
+    +8c 32       	add	r8,r2
+    +06 32       	cmp/hi	r0,r2
+    +12 89       	bt	37e <_native_readahead_bind+0x37e>
+    +21 d2       	mov.l	3e0 <_native_readahead_bind+0x3e0>,r2	! 20013ad8
+    +8c 32       	add	r8,r2
+    +02 32       	cmp/hs	r0,r2
+    +0e 8b       	bf	37e <_native_readahead_bind+0x37e>
+    +20 d2       	mov.l	3e4 <_native_readahead_bind+0x3e4>,r2	! 20019900
+    +a7 53       	mov.l	@(28,r10),r3
+    +8c 32       	add	r8,r2
+    +20 33       	cmp/eq	r2,r3
+    +09 8b       	bf	37e <_native_readahead_bind+0x37e>
+    +1f d1       	mov.l	3e8 <_native_readahead_bind+0x3e8>,r1	! 2001a000
+    +a8 52       	mov.l	@(32,r10),r2
+    +8c 31       	add	r8,r1
+    +10 32       	cmp/eq	r1,r2
+    +04 8f       	bf.s	37e <_native_readahead_bind+0x37e>
+    +1e 1f       	mov.l	r1,@(56,r15)
+    +a9 52       	mov.l	@(36,r10),r2
+    +20 31       	cmp/eq	r2,r1
+    +37 8d       	bt.s	3ec <_native_readahead_bind+0x3ec>
+    +c3 66       	mov	r12,r6
+    +6a ae       	bra	56 <_native_readahead_bind+0x56>
+    +09 e5       	mov	#9,r5
+    +a3 03       	ocbp	@r3
+    +97 af       	bra	2b6 <_native_readahead_bind+0x2b6>
+    +20 73       	add	#32,r3
+    +a3 02       	ocbp	@r2
+    +9c af       	bra	2c6 <_native_readahead_bind+0x2c6>
+    +20 72       	add	#32,r2
+    +fe df       	mov.l	788 <_native_readahead_bind+0x788>,r15	! ae738901
+    @@ -291,0 +463,3 @@
+    +01 04       	.word 0x0401
+    +81 16       	mov.l	r8,@(4,r6)
+    +00 f0       	fadd	fr0,fr0
+    @@ -293,5 +467 @@
+    -00 00       	.word 0x0000
+    -248: R_SH_DIR32	_retail_display_line
+    -00 00       	.word 0x0000
+    -5c 00       	mov.b	@(r0,r5),r0
+    -24c: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +09 00       	nop
+    @@ -299,30 +469,4 @@
+    -250: R_SH_DIR32	.bss.resident_bytes
+    -254: R_SH_DIR32	.bss.resident_blob
+    -258: R_SH_DIR32	_memcpy
+    -00 00       	.word 0x0000
+    -2b 40       	jmp	@r0
+    -00 8c       	.word 0x8c00
+    -00 c0       	mov.b	r0,@(0,gbr)
+    -ff 73       	add	#-1,r3
+    -00 00       	.word 0x0000
+    -264: R_SH_DIR32	.text.native_report
+    -00 00       	.word 0x0000
+    -4f 41       	mac.w	@r4+,@r1+
+    -52 4b       	sts.l	fpul,@-r11
+    -00 40       	shll	r0
+    -00 8c       	.word 0x8c00
+    -00 00       	.word 0x0000
+    -270: R_SH_DIR32	.bss.resident_limit
+    -00 00       	.word 0x0000
+    -80 7e       	add	#-128,r14
+    -00 8c       	.word 0x8c00
+    -28 40       	shll16	r0
+    -00 ac       	bra	fffffa7e <__kui_native_isolation_lease_bytes+0xfffb8a7e>
+    -00 00       	.word 0x0000
+    -27c: R_SH_DIR32	_memcmp
+    -00 00       	.word 0x0000
+    -00 00       	.word 0x0000
+    -00 20       	mov.b	r0,@r0
+    -ff ff       	.word 0xffff
+    -ff 1f       	mov.l	r15,@(60,r15)
+    -00 00       	.word 0x0000
+    +39c: R_SH_DIR32	_native_ra_aux_blob_start
+    +3a0: R_SH_DIR32	_native_ra_aux_blob_end
+    +3a4: R_SH_DIR32	_native_ra_aux_reloc_start
+    +3a8: R_SH_DIR32	_native_ra_aux_reloc_end
+    @@ -331,2 +475,2 @@
+    -28c: R_SH_DIR32	.text.kui_vmu_native_background_map_address
+    -00 00       	.word 0x0000
+    +00 00       	.word 0x0000
+    +42 8c       	.word 0x8c42
+    @@ -335 +479 @@
+    -80 28       	mov.b	r8,@r8
+    +00 a0       	bra	3bc <_native_readahead_bind+0x3bc>
+    @@ -337,172 +480,0 @@
+    -00 00       	.word 0x0000
+    -298: R_SH_DIR32	.text.control
+    -00 00       	.word 0x0000
+    -bc 2b       	cmp/str	r11,r11
+    -01 00       	.word 0x0001
+    -31 49       	.word 0x4931
+    -43 53       	mov.l	@(12,r4),r3
+    -...
+    -2a4: R_SH_DIR32	_native_ra_aux_blob_start
+    -2a8: R_SH_DIR32	_native_ra_aux_blob_end
+    -2ac: R_SH_DIR32	_native_ra_aux_reloc_start
+    -2b0: R_SH_DIR32	_native_ra_aux_reloc_end
+    -00 10       	mov.l	r0,@(0,r0)
+    -42 8c       	.word 0x8c42
+    -4f db       	mov.l	3f8 <_native_readahead_bind+0x3f8>,r11	! 13000
+    -50 d3       	mov.l	3fc <_native_readahead_bind+0x3fc>,r3	! 1a000
+    -50 de       	mov.l	400 <_native_readahead_bind+0x400>,r14	! 20013000
+    -8c 3b       	add	r8,r11
+    -8c 33       	add	r8,r3
+    -32 3b       	cmp/hs	r3,r11
+    -8c 3e       	add	r8,r14
+    -00 89       	bt	2ca <_native_readahead_bind+0x2ca>
+    -92 92       	mov.w	3f0 <_native_readahead_bind+0x3f0>,r2	! 381
+    -b3 66       	mov	r11,r6
+    -10 42       	dt	r2
+    -59 8b       	bf	384 <_native_readahead_bind+0x384>
+    -4c d2       	mov.l	404 <_native_readahead_bind+0x404>,r2	! 47000 <__kui_native_isolation_lease_bytes>
+    -8c 32       	add	r8,r2
+    -36 32       	cmp/hi	r3,r2
+    -01 e2       	mov	#1,r2
+    -00 8b       	bf	2dc <_native_readahead_bind+0x2dc>
+    -8a 92       	mov.w	3f2 <_native_readahead_bind+0x3f2>,r2	! 1681
+    -10 42       	dt	r2
+    -54 8f       	bf.s	38a <_native_readahead_bind+0x38a>
+    -93 65       	mov	r9,r5
+    -49 d0       	mov.l	408 <_native_readahead_bind+0x408>,r0	! 0 <_native_readahead_bind>
+    -86 9c       	mov.w	3f4 <_native_readahead_bind+0x3f4>,r12	! 7000
+    -49 d6       	mov.l	40c <_native_readahead_bind+0x40c>,r6	! 0 <_native_readahead_bind>
+    -49 d4       	mov.l	410 <_native_readahead_bind+0x410>,r4	! 0 <_native_readahead_bind>
+    -b2 1f       	mov.l	r11,@(8,r15)
+    -c1 1f       	mov.l	r12,@(4,r15)
+    -0b 40       	jsr	@r0
+    -e2 2f       	mov.l	r14,@r15
+    -0f 1f       	mov.l	r0,@(60,r15)
+    -08 20       	tst	r0,r0
+    -9b 8f       	bf.s	230 <_native_readahead_bind+0x230>
+    -08 e5       	mov	#8,r5
+    -46 d0       	mov.l	414 <_native_readahead_bind+0x414>,r0	! 0 <_native_readahead_bind>
+    -00 e5       	mov	#0,r5
+    -c3 66       	mov	r12,r6
+    -93 64       	mov	r9,r4
+    -98 36       	sub	r9,r6
+    -0b 40       	jsr	@r0
+    -ec 34       	add	r14,r4
+    -e2 63       	mov.l	@r14,r3
+    -43 d2       	mov.l	418 <_native_readahead_bind+0x418>,r2	! 4b524131
+    -20 33       	cmp/eq	r2,r3
+    -37 8b       	bf	380 <_native_readahead_bind+0x380>
+    -e1 50       	mov.l	@(4,r14),r0
+    -01 88       	cmp/eq	#1,r0
+    -34 8b       	bf	380 <_native_readahead_bind+0x380>
+    -e2 50       	mov.l	@(8,r14),r0
+    -40 88       	cmp/eq	#64,r0
+    -31 8f       	bf.s	380 <_native_readahead_bind+0x380>
+    -93 66       	mov	r9,r6
+    -3f dc       	mov.l	41c <_native_readahead_bind+0x41c>,r12	! 0 <_native_readahead_bind>
+    -e3 51       	mov.l	@(12,r14),r1
+    -b3 65       	mov	r11,r5
+    -19 1f       	mov.l	r1,@(36,r15)
+    -0b 4c       	jsr	@r12
+    -13 64       	mov	r1,r4
+    -08 20       	tst	r0,r0
+    -28 8d       	bt.s	380 <_native_readahead_bind+0x380>
+    -93 66       	mov	r9,r6
+    -e4 52       	mov.l	@(16,r14),r2
+    -b3 65       	mov	r11,r5
+    -2a 1f       	mov.l	r2,@(40,r15)
+    -0b 4c       	jsr	@r12
+    -23 64       	mov	r2,r4
+    -08 20       	tst	r0,r0
+    -20 8d       	bt.s	380 <_native_readahead_bind+0x380>
+    -93 63       	mov	r9,r3
+    -e6 52       	mov.l	@(24,r14),r2
+    -bc 33       	add	r11,r3
+    -30 32       	cmp/eq	r3,r2
+    -1b 8f       	bf.s	380 <_native_readahead_bind+0x380>
+    -3c 1f       	mov.l	r3,@(48,r15)
+    -e5 50       	mov.l	@(20,r14),r0
+    -1f c8       	tst	#31,r0
+    -17 8f       	bf.s	380 <_native_readahead_bind+0x380>
+    -08 1f       	mov.l	r0,@(32,r15)
+    -33 d2       	mov.l	420 <_native_readahead_bind+0x420>,r2	! 20013040
+    -8c 32       	add	r8,r2
+    -06 32       	cmp/hi	r0,r2
+    -12 89       	bt	380 <_native_readahead_bind+0x380>
+    -32 d2       	mov.l	424 <_native_readahead_bind+0x424>,r2	! 20013ad8
+    -8c 32       	add	r8,r2
+    -02 32       	cmp/hs	r0,r2
+    -0e 8b       	bf	380 <_native_readahead_bind+0x380>
+    -31 d2       	mov.l	428 <_native_readahead_bind+0x428>,r2	! 20019900
+    -e7 53       	mov.l	@(28,r14),r3
+    -8c 32       	add	r8,r2
+    -20 33       	cmp/eq	r2,r3
+    -09 8b       	bf	380 <_native_readahead_bind+0x380>
+    -2f d1       	mov.l	42c <_native_readahead_bind+0x42c>,r1	! 2001a000
+    -e8 52       	mov.l	@(32,r14),r2
+    -8c 31       	add	r8,r1
+    -10 32       	cmp/eq	r1,r2
+    -04 8f       	bf.s	380 <_native_readahead_bind+0x380>
+    -1d 1f       	mov.l	r1,@(52,r15)
+    -e9 52       	mov.l	@(36,r14),r2
+    -20 31       	cmp/eq	r2,r1
+    -08 8d       	bt.s	390 <_native_readahead_bind+0x390>
+    -93 66       	mov	r9,r6
+    -69 ae       	bra	56 <_native_readahead_bind+0x56>
+    -09 e5       	mov	#9,r5
+    -a3 06       	ocbp	@r6
+    -a1 af       	bra	2cc <_native_readahead_bind+0x2cc>
+    -20 76       	add	#32,r6
+    -a3 03       	ocbp	@r3
+    -a6 af       	bra	2dc <_native_readahead_bind+0x2dc>
+    -20 73       	add	#32,r3
+    -ea 51       	mov.l	@(40,r14),r1
+    -b3 65       	mov	r11,r5
+    -16 1f       	mov.l	r1,@(24,r15)
+    -0b 4c       	jsr	@r12
+    -13 64       	mov	r1,r4
+    -f6 51       	mov.l	@(24,r15),r1
+    -03 67       	mov	r0,r7
+    -f9 50       	mov.l	@(36,r15),r0
+    -10 30       	cmp/eq	r1,r0
+    -fa 50       	mov.l	@(40,r15),r0
+    -29 02       	movt	r2
+    -10 30       	cmp/eq	r1,r0
+    -29 03       	movt	r3
+    -3b 22       	or	r3,r2
+    -28 22       	tst	r2,r2
+    -04 8f       	bf.s	3ba <_native_readahead_bind+0x3ba>
+    -73 60       	mov	r7,r0
+    -01 ca       	xor	#1,r0
+    -ff c8       	tst	#255,r0
+    -02 8d       	bt.s	3be <_native_readahead_bind+0x3be>
+    -93 66       	mov	r9,r6
+    -4c ae       	bra	56 <_native_readahead_bind+0x56>
+    -39 e5       	mov	#57,r5
+    -eb 5d       	mov.l	@(44,r14),r13
+    -b3 65       	mov	r11,r5
+    -0b 4c       	jsr	@r12
+    -d3 64       	mov	r13,r4
+    -03 61       	mov	r0,r1
+    -f9 50       	mov.l	@(36,r15),r0
+    -d0 30       	cmp/eq	r13,r0
+    -fa 50       	mov.l	@(40,r15),r0
+    -29 03       	movt	r3
+    -d0 30       	cmp/eq	r13,r0
+    -f6 50       	mov.l	@(24,r15),r0
+    -29 02       	movt	r2
+    -d0 30       	cmp/eq	r13,r0
+    -2b 23       	or	r2,r3
+    -29 02       	movt	r2
+    -3b 22       	or	r3,r2
+    -28 22       	tst	r2,r2
+    -04 8f       	bf.s	3ec <_native_readahead_bind+0x3ec>
+    -13 60       	mov	r1,r0
+    -01 ca       	xor	#1,r0
+    -ff c8       	tst	#255,r0
+    -22 8d       	bt.s	430 <_native_readahead_bind+0x430>
+    -93 66       	mov	r9,r6
+    -33 ae       	bra	56 <_native_readahead_bind+0x56>
+    -42 e5       	mov	#66,r5
+    -81 03       	.word 0x0381
+    -81 16       	mov.l	r8,@(4,r6)
+    @@ -510 +482,13 @@
+    -09 00       	nop
+    +04 00       	mov.b	r0,@(r0,r0)
+    +00 00       	.word 0x0000
+    +3c0: R_SH_DIR32	_kui_vmu_native_relocate
+    +00 00       	.word 0x0000
+    +00 20       	mov.b	r0,@r0
+    +01 20       	mov.w	r0,@r0
+    +00 30       	cmp/eq	r0,r0
+    +01 20       	mov.w	r0,@r0
+    +00 00       	.word 0x0000
+    +3cc: R_SH_DIR32	_memset
+    +00 00       	.word 0x0000
+    +31 41       	.word 0x4131
+    +52 4b       	sts.l	fpul,@-r11
+    @@ -513,15 +497,2 @@
+    -00 a0       	bra	400 <_native_readahead_bind+0x400>
+    -01 00       	.word 0x0001
+    -00 30       	cmp/eq	r0,r0
+    -01 20       	mov.w	r0,@r0
+    -00 70       	add	#0,r0
+    -04 00       	mov.b	r0,@(r0,r0)
+    -...
+    -408: R_SH_DIR32	_kui_vmu_native_relocate
+    -40c: R_SH_DIR32	_native_ra_aux_reloc_start
+    -410: R_SH_DIR32	_native_ra_aux_blob_start
+    -414: R_SH_DIR32	_memset
+    -31 41       	.word 0x4131
+    -52 4b       	sts.l	fpul,@-r11
+    -00 00       	.word 0x0000
+    -41c: R_SH_DIR32	.text.native_ra_code
+    +00 00       	.word 0x0000
+    +3d8: R_SH_DIR32	.text.native_ra_code
+    @@ -533 +504 @@
+    -00 99       	mov.w	42c <_native_readahead_bind+0x42c>,r9	! a000
+    +00 99       	mov.w	3e8 <_native_readahead_bind+0x3e8>,r9	! a000
+    @@ -535 +506 @@
+    -00 a0       	bra	430 <_native_readahead_bind+0x430>
+    +00 a0       	bra	3ec <_native_readahead_bind+0x3ec>
+    @@ -537,2 +508,22 @@
+    -ec 51       	mov.l	@(48,r14),r1
+    -b3 65       	mov	r11,r5
+    +aa 51       	mov.l	@(40,r10),r1
+    +f9 55       	mov.l	@(36,r15),r5
+    +16 1f       	mov.l	r1,@(24,r15)
+    +0b 49       	jsr	@r9
+    +13 64       	mov	r1,r4
+    +f6 52       	mov.l	@(24,r15),r2
+    +f6 53       	mov.l	@(24,r15),r3
+    +20 3e       	cmp/eq	r2,r14
+    +29 02       	movt	r2
+    +30 3d       	cmp/eq	r3,r13
+    +29 03       	movt	r3
+    +3b 22       	or	r3,r2
+    +28 22       	tst	r2,r2
+    +03 8f       	bf.s	410 <_native_readahead_bind+0x410>
+    +01 ca       	xor	#1,r0
+    +ff c8       	tst	#255,r0
+    +02 8d       	bt.s	414 <_native_readahead_bind+0x414>
+    +c3 66       	mov	r12,r6
+    +21 ae       	bra	56 <_native_readahead_bind+0x56>
+    +39 e5       	mov	#57,r5
+    +ab 51       	mov.l	@(44,r10),r1
+    +f9 55       	mov.l	@(36,r15),r5
+    @@ -540 +531 @@
+    -0b 4c       	jsr	@r12
+    +0b 49       	jsr	@r9
+    @@ -542,2 +533,2 @@
+    -08 20       	tst	r0,r0
+    -0f 8d       	bt.s	45e <_native_readahead_bind+0x45e>
+    +f7 52       	mov.l	@(28,r15),r2
+    +03 67       	mov	r0,r7
+    @@ -544,0 +536 @@
+    +20 3e       	cmp/eq	r2,r14
+    @@ -546,2 +537,0 @@
+    -10 30       	cmp/eq	r1,r0
+    -f9 50       	mov.l	@(36,r15),r0
+    @@ -549 +539 @@
+    -10 3d       	cmp/eq	r1,r13
+    +20 3d       	cmp/eq	r2,r13
+    @@ -556,5 +546,31 @@
+    -02 8f       	bf.s	45e <_native_readahead_bind+0x45e>
+    -fa 53       	mov.l	@(40,r15),r3
+    -10 33       	cmp/eq	r1,r3
+    -01 8b       	bf	462 <_native_readahead_bind+0x462>
+    -fa ad       	bra	56 <_native_readahead_bind+0x56>
+    +04 8f       	bf.s	444 <_native_readahead_bind+0x444>
+    +73 60       	mov	r7,r0
+    +01 ca       	xor	#1,r0
+    +ff c8       	tst	#255,r0
+    +02 8d       	bt.s	448 <_native_readahead_bind+0x448>
+    +c3 66       	mov	r12,r6
+    +07 ae       	bra	56 <_native_readahead_bind+0x56>
+    +42 e5       	mov	#66,r5
+    +ac 52       	mov.l	@(48,r10),r2
+    +f9 55       	mov.l	@(36,r15),r5
+    +28 1f       	mov.l	r2,@(32,r15)
+    +0b 49       	jsr	@r9
+    +23 64       	mov	r2,r4
+    +08 20       	tst	r0,r0
+    +0e 8d       	bt.s	474 <_native_readahead_bind+0x474>
+    +f8 51       	mov.l	@(32,r15),r1
+    +f6 50       	mov.l	@(24,r15),r0
+    +10 30       	cmp/eq	r1,r0
+    +f7 50       	mov.l	@(28,r15),r0
+    +29 03       	movt	r3
+    +10 30       	cmp/eq	r1,r0
+    +29 02       	movt	r2
+    +10 3e       	cmp/eq	r1,r14
+    +2b 23       	or	r2,r3
+    +29 02       	movt	r2
+    +3b 22       	or	r3,r2
+    +28 22       	tst	r2,r2
+    +01 8f       	bf.s	474 <_native_readahead_bind+0x474>
+    +10 3d       	cmp/eq	r1,r13
+    +01 8b       	bf	478 <_native_readahead_bind+0x478>
+    +ef ad       	bra	56 <_native_readahead_bind+0x56>
+    @@ -562 +578 @@
+    -ed 53       	mov.l	@(52,r14),r3
+    +ad 53       	mov.l	@(52,r10),r3
+    @@ -565,2 +581,2 @@
+    -08 8b       	bf	47c <_native_readahead_bind+0x47c>
+    -6a d2       	mov.l	614 <_native_readahead_bind+0x614>,r2	! 14000
+    +08 8b       	bf	492 <_native_readahead_bind+0x492>
+    +7e d2       	mov.l	67c <_native_readahead_bind+0x67c>,r2	! 14000
+    @@ -569,2 +585,2 @@
+    -04 8d       	bt.s	47c <_native_readahead_bind+0x47c>
+    -fc 52       	mov.l	@(48,r15),r2
+    +04 8d       	bt.s	492 <_native_readahead_bind+0x492>
+    +fd 52       	mov.l	@(52,r15),r2
+    @@ -573,3 +589,3 @@
+    -02 8d       	bt.s	480 <_native_readahead_bind+0x480>
+    -93 66       	mov	r9,r6
+    -eb ad       	bra	56 <_native_readahead_bind+0x56>
+    +02 8d       	bt.s	496 <_native_readahead_bind+0x496>
+    +c3 66       	mov	r12,r6
+    +e0 ad       	bra	56 <_native_readahead_bind+0x56>
+    @@ -577,3 +593,2 @@
+    -65 d2       	mov.l	618 <_native_readahead_bind+0x618>,r2	! 20000000
+    -66 d7       	mov.l	61c <_native_readahead_bind+0x61c>,r7	! 0 <_native_readahead_bind>
+    -b3 65       	mov	r11,r5
+    +7a d2       	mov.l	680 <_native_readahead_bind+0x680>,r2	! 20000000
+    +7a d7       	mov.l	684 <_native_readahead_bind+0x684>,r7	! 0 <_native_readahead_bind>
+    @@ -581 +596,2 @@
+    -2e 1f       	mov.l	r2,@(56,r15)
+    +f9 55       	mov.l	@(36,r15),r5
+    +2f 1f       	mov.l	r2,@(60,r15)
+    @@ -583,2 +599,2 @@
+    -34 1f       	mov.l	r3,@(16,r15)
+    -23 1f       	mov.l	r2,@(12,r15)
+    +33 1f       	mov.l	r3,@(12,r15)
+    +24 1f       	mov.l	r2,@(16,r15)
+    @@ -589,3 +605,3 @@
+    -f3 52       	mov.l	@(12,r15),r2
+    -f4 53       	mov.l	@(16,r15),r3
+    -ee 8d       	bt.s	47c <_native_readahead_bind+0x47c>
+    +f4 52       	mov.l	@(16,r15),r2
+    +f3 53       	mov.l	@(12,r15),r3
+    +ee 8d       	bt.s	492 <_native_readahead_bind+0x492>
+    @@ -593 +609 @@
+    -f7 55       	mov.l	@(28,r15),r5
+    +f8 55       	mov.l	@(32,r15),r5
+    @@ -595 +611 @@
+    -ea 89       	bt	47c <_native_readahead_bind+0x47c>
+    +ea 89       	bt	492 <_native_readahead_bind+0x492>
+    @@ -598,3 +614,3 @@
+    -e7 8d       	bt.s	47c <_native_readahead_bind+0x47c>
+    -20 3d       	cmp/eq	r2,r13
+    -f9 50       	mov.l	@(36,r15),r0
+    +e7 8d       	bt.s	492 <_native_readahead_bind+0x492>
+    +f7 50       	mov.l	@(28,r15),r0
+    +20 30       	cmp/eq	r2,r0
+    @@ -604 +620 @@
+    -20 30       	cmp/eq	r2,r0
+    +20 3e       	cmp/eq	r2,r14
+    @@ -609,7 +625,6 @@
+    -dc 8b       	bf	47c <_native_readahead_bind+0x47c>
+    -fa 55       	mov.l	@(40,r15),r5
+    -20 35       	cmp/eq	r2,r5
+    -d9 8d       	bt.s	47c <_native_readahead_bind+0x47c>
+    -93 66       	mov	r9,r6
+    -ee 5c       	mov.l	@(56,r14),r12
+    -b3 65       	mov	r11,r5
+    +dc 8f       	bf.s	492 <_native_readahead_bind+0x492>
+    +20 3d       	cmp/eq	r2,r13
+    +da 8d       	bt.s	492 <_native_readahead_bind+0x492>
+    +c3 66       	mov	r12,r6
+    +ae 59       	mov.l	@(56,r10),r9
+    +f9 55       	mov.l	@(36,r15),r5
+    @@ -617,10 +632,10 @@
+    -c3 64       	mov	r12,r4
+    -08 20       	tst	r0,r0
+    -f3 52       	mov.l	@(12,r15),r2
+    -17 8d       	bt.s	508 <_native_readahead_bind+0x508>
+    -f4 53       	mov.l	@(16,r15),r3
+    -20 3c       	cmp/eq	r2,r12
+    -14 8d       	bt.s	508 <_native_readahead_bind+0x508>
+    -f7 57       	mov.l	@(28,r15),r7
+    -c0 37       	cmp/eq	r12,r7
+    -11 8d       	bt.s	508 <_native_readahead_bind+0x508>
+    +93 64       	mov	r9,r4
+    +08 20       	tst	r0,r0
+    +f4 52       	mov.l	@(16,r15),r2
+    +16 8d       	bt.s	51a <_native_readahead_bind+0x51a>
+    +f3 53       	mov.l	@(12,r15),r3
+    +20 39       	cmp/eq	r2,r9
+    +13 8d       	bt.s	51a <_native_readahead_bind+0x51a>
+    +f8 57       	mov.l	@(32,r15),r7
+    +90 37       	cmp/eq	r9,r7
+    +10 8d       	bt.s	51a <_native_readahead_bind+0x51a>
+    @@ -628,2 +643,2 @@
+    -c0 30       	cmp/eq	r12,r0
+    -f9 50       	mov.l	@(36,r15),r0
+    +90 30       	cmp/eq	r9,r0
+    +f7 50       	mov.l	@(28,r15),r0
+    @@ -631 +646 @@
+    -c0 3d       	cmp/eq	r12,r13
+    +90 30       	cmp/eq	r9,r0
+    @@ -633 +648 @@
+    -c0 33       	cmp/eq	r12,r3
+    +90 33       	cmp/eq	r9,r3
+    @@ -636 +651 @@
+    -c0 30       	cmp/eq	r12,r0
+    +90 3e       	cmp/eq	r9,r14
+    @@ -641,5 +656,4 @@
+    -02 8f       	bf.s	508 <_native_readahead_bind+0x508>
+    -fa 52       	mov.l	@(40,r15),r2
+    -c0 32       	cmp/eq	r12,r2
+    -01 8b       	bf	50c <_native_readahead_bind+0x50c>
+    -a5 ad       	bra	56 <_native_readahead_bind+0x56>
+    +01 8f       	bf.s	51a <_native_readahead_bind+0x51a>
+    +90 3d       	cmp/eq	r9,r13
+    +01 8b       	bf	51e <_native_readahead_bind+0x51e>
+    +9c ad       	bra	56 <_native_readahead_bind+0x56>
+    @@ -647 +661 @@
+    -ef 52       	mov.l	@(60,r14),r2
+    +af 52       	mov.l	@(60,r10),r2
+    @@ -649 +663 @@
+    -02 8d       	bt.s	518 <_native_readahead_bind+0x518>
+    +02 8d       	bt.s	52a <_native_readahead_bind+0x52a>
+    @@ -651,4 +665,4 @@
+    -34 af       	bra	380 <_native_readahead_bind+0x380>
+    -09 00       	nop
+    -41 d7       	mov.l	620 <_native_readahead_bind+0x620>,r7	! 4b524147
+    -e7 50       	mov.l	@(28,r14),r0
+    +2a af       	bra	37e <_native_readahead_bind+0x37e>
+    +09 00       	nop
+    +57 d7       	mov.l	688 <_native_readahead_bind+0x688>,r7	! 4b524147
+    +a7 50       	mov.l	@(28,r10),r0
+    @@ -657 +671 @@
+    -e8 50       	mov.l	@(32,r14),r0
+    +a8 50       	mov.l	@(32,r10),r0
+    @@ -660 +674 @@
+    -f8 8f       	bf.s	51a <_native_readahead_bind+0x51a>
+    +f8 8f       	bf.s	52c <_native_readahead_bind+0x52c>
+    @@ -662,5 +676,2 @@
+    -3e d2       	mov.l	624 <_native_readahead_bind+0x624>,r2	! 0 <_native_readahead_bind>
+    -b3 64       	mov	r11,r4
+    -fc 55       	mov.l	@(48,r15),r5
+    -f3 6b       	mov	r15,r11
+    -3d d9       	mov.l	628 <_native_readahead_bind+0x628>,r9	! 0 <_native_readahead_bind>
+    +53 d2       	mov.l	68c <_native_readahead_bind+0x68c>,r2	! 0 <_native_readahead_bind>
+    +fd 55       	mov.l	@(52,r15),r5
+    @@ -668,2 +679,2 @@
+    -7c 7b       	add	#124,r11
+    -3c d0       	mov.l	62c <_native_readahead_bind+0x62c>,r0	! 0 <_native_readahead_bind>
+    +fb 54       	mov.l	@(44,r15),r4
+    +52 d0       	mov.l	690 <_native_readahead_bind+0x690>,r0	! 0 <_native_readahead_bind>
+    @@ -671 +682 @@
+    -68 94       	mov.w	610 <_native_readahead_bind+0x610>,r4	! 9c
+    +92 94       	mov.w	670 <_native_readahead_bind+0x670>,r4	! a4
+    @@ -672,0 +684,2 @@
+    +91 9c       	mov.w	672 <_native_readahead_bind+0x672>,r12	! 84
+    +51 dd       	mov.l	694 <_native_readahead_bind+0x694>,r13	! 0 <_native_readahead_bind>
+    @@ -674,0 +688,2 @@
+    +fc 3c       	add	r15,r12
+    +fe 51       	mov.l	@(56,r15),r1
+    @@ -676,3 +691,3 @@
+    -fd 57       	mov.l	@(52,r15),r7
+    -22 2b       	mov.l	r2,@r11
+    -40 e0       	mov	#64,r0
+    +b2 1c       	mov.l	r11,@(8,r12)
+    +22 2c       	mov.l	r2,@r12
+    +44 e0       	mov	#68,r0
+    @@ -680,2 +695,2 @@
+    -fb 51       	mov.l	@(44,r15),r1
+    -21 1b       	mov.l	r2,@(4,r11)
+    +14 1c       	mov.l	r1,@(16,r12)
+    +21 1c       	mov.l	r2,@(4,r12)
+    @@ -684,7 +699,3 @@
+    -93 65       	mov	r9,r5
+    -35 d3       	mov.l	630 <_native_readahead_bind+0x630>,r3	! 0 <_native_readahead_bind>
+    -23 1b       	mov.l	r2,@(12,r11)
+    -35 d2       	mov.l	634 <_native_readahead_bind+0x634>,r2	! 2d000
+    -57 94       	mov.w	610 <_native_readahead_bind+0x610>,r4	! 9c
+    -25 1b       	mov.l	r2,@(20,r11)
+    -35 d2       	mov.l	638 <_native_readahead_bind+0x638>,r2	! 47000 <__kui_native_isolation_lease_bytes>
+    +81 94       	mov.w	670 <_native_readahead_bind+0x670>,r4	! a4
+    +23 1c       	mov.l	r2,@(12,r12)
+    +4a d2       	mov.l	698 <_native_readahead_bind+0x698>,r2	! 2d000
+    @@ -692,7 +703,9 @@
+    -74 1b       	mov.l	r7,@(16,r11)
+    -16 1b       	mov.l	r1,@(24,r11)
+    -27 1b       	mov.l	r2,@(28,r11)
+    -a2 1b       	mov.l	r10,@(8,r11)
+    -0b 43       	jsr	@r3
+    -34 1f       	mov.l	r3,@(16,r15)
+    -f4 53       	mov.l	@(16,r15),r3
+    +25 1c       	mov.l	r2,@(20,r12)
+    +fc 52       	mov.l	@(48,r15),r2
+    +26 1c       	mov.l	r2,@(24,r12)
+    +48 d2       	mov.l	69c <_native_readahead_bind+0x69c>,r2	! 47000 <__kui_native_isolation_lease_bytes>
+    +27 1c       	mov.l	r2,@(28,r12)
+    +48 dc       	mov.l	6a0 <_native_readahead_bind+0x6a0>,r12	! 0 <_native_readahead_bind>
+    +0b 4d       	jsr	@r13
+    +c3 65       	mov	r12,r5
+    +77 92       	mov.w	674 <_native_readahead_bind+0x674>,r2	! c4
+    @@ -700,2 +713 @@
+    -4c 92       	mov.w	612 <_native_readahead_bind+0x612>,r2	! bc
+    -30 d5       	mov.l	63c <_native_readahead_bind+0x63c>,r5	! 0 <_native_readahead_bind>
+    +47 d5       	mov.l	6a4 <_native_readahead_bind+0x6a4>,r5	! 0 <_native_readahead_bind>
+    @@ -703 +715 @@
+    -0b 43       	jsr	@r3
+    +0b 4d       	jsr	@r13
+    @@ -705 +717 @@
+    -2f d3       	mov.l	640 <_native_readahead_bind+0x640>,r3	! 0 <_native_readahead_bind>
+    +46 d3       	mov.l	6a8 <_native_readahead_bind+0x6a8>,r3	! 0 <_native_readahead_bind>
+    @@ -708 +720 @@
+    -2f d3       	mov.l	644 <_native_readahead_bind+0x644>,r3	! 0 <_native_readahead_bind>
+    +45 d3       	mov.l	6ac <_native_readahead_bind+0x6ac>,r3	! 0 <_native_readahead_bind>
+    @@ -713 +725 @@
+    -2d d3       	mov.l	648 <_native_readahead_bind+0x648>,r3	! 0 <_native_readahead_bind>
+    +44 d3       	mov.l	6b0 <_native_readahead_bind+0x6b0>,r3	! 0 <_native_readahead_bind>
+    @@ -715 +727 @@
+    -10 8f       	bf.s	5b8 <_native_readahead_bind+0x5b8>
+    +11 8f       	bf.s	5c8 <_native_readahead_bind+0x5c8>
+    @@ -717 +729 @@
+    -2c d2       	mov.l	64c <_native_readahead_bind+0x64c>,r2	! 0 <_native_readahead_bind>
+    +43 d2       	mov.l	6b4 <_native_readahead_bind+0x6b4>,r2	! 0 <_native_readahead_bind>
+    @@ -719 +731 @@
+    -2c d2       	mov.l	650 <_native_readahead_bind+0x650>,r2	! b6b9c
+    +43 d2       	mov.l	6b8 <_native_readahead_bind+0x6b8>,r2	! b6b9c
+    @@ -721,2 +733,2 @@
+    -0a 8b       	bf	5b8 <_native_readahead_bind+0x5b8>
+    -91 52       	mov.l	@(4,r9),r2
+    +0b 8b       	bf	5c8 <_native_readahead_bind+0x5c8>
+    +c1 52       	mov.l	@(4,r12),r2
+    @@ -724,4 +736,4 @@
+    -07 89       	bt	5b8 <_native_readahead_bind+0x5b8>
+    -2a d0       	mov.l	654 <_native_readahead_bind+0x654>,r0	! 0 <_native_readahead_bind>
+    -2b d5       	mov.l	658 <_native_readahead_bind+0x658>,r5	! 0 <_native_readahead_bind>
+    -2b d4       	mov.l	65c <_native_readahead_bind+0x65c>,r4	! 48
+    +08 89       	bt	5c8 <_native_readahead_bind+0x5c8>
+    +41 d0       	mov.l	6bc <_native_readahead_bind+0x6bc>,r0	! 0 <_native_readahead_bind>
+    +41 d5       	mov.l	6c0 <_native_readahead_bind+0x6c0>,r5	! 0 <_native_readahead_bind>
+    +42 d4       	mov.l	6c4 <_native_readahead_bind+0x6c4>,r4	! 48
+    @@ -730,0 +743 @@
+    +40 e0       	mov	#64,r0
+    @@ -732,13 +745,15 @@
+    -1f 1f       	mov.l	r1,@(60,r15)
+    -2b 92       	mov.w	612 <_native_readahead_bind+0x612>,r2	! bc
+    -00 e3       	mov	#0,r3
+    -ff 57       	mov.l	@(60,r15),r7
+    -44 e0       	mov	#68,r0
+    -27 d9       	mov.l	660 <_native_readahead_bind+0x660>,r9	! 0 <_native_readahead_bind>
+    -fc 32       	add	r15,r2
+    -75 12       	mov.l	r7,@(20,r2)
+    -36 0f       	mov.l	r3,@(r0,r15)
+    -26 d4       	mov.l	664 <_native_readahead_bind+0x664>,r4	! 7c
+    -0b 49       	jsr	@r9
+    -23 1f       	mov.l	r2,@(12,r15)
+    -26 d0       	mov.l	668 <_native_readahead_bind+0x668>,r0	! 0 <_native_readahead_bind>
+    +16 0f       	mov.l	r1,@(r0,r15)
+    +3f d1       	mov.l	6c8 <_native_readahead_bind+0x6c8>,r1	! 0 <_native_readahead_bind>
+    +40 e0       	mov	#64,r0
+    +52 9c       	mov.w	674 <_native_readahead_bind+0x674>,r12	! c4
+    +00 ed       	mov	#0,r13
+    +fe 03       	mov.l	@(r0,r15),r3
+    +48 e0       	mov	#72,r0
+    +fc 3c       	add	r15,r12
+    +3d d4       	mov.l	6cc <_native_readahead_bind+0x6cc>,r4	! 7c
+    +35 1c       	mov.l	r3,@(20,r12)
+    +0b 41       	jsr	@r1
+    +d6 0f       	mov.l	r13,@(r0,r15)
+    +3c de       	mov.l	6d0 <_native_readahead_bind+0x6d0>,r14	! 0 <_native_readahead_bind>
+    +4c e0       	mov	#76,r0
+    +a8 55       	mov.l	@(32,r10),r5
+    @@ -746,5 +761,3 @@
+    -e8 55       	mov.l	@(32,r14),r5
+    -44 77       	add	#68,r7
+    -e4 54       	mov.l	@(16,r14),r4
+    -b3 66       	mov	r11,r6
+    -0b 40       	jsr	@r0
+    +44 96       	mov.w	672 <_native_readahead_bind+0x672>,r6	! 84
+    +4c 77       	add	#76,r7
+    +fb 54       	mov.l	@(44,r15),r4
+    @@ -752,19 +765,40 @@
+    -08 20       	tst	r0,r0
+    -13 8f       	bf.s	60a <_native_readahead_bind+0x60a>
+    -f3 52       	mov.l	@(12,r15),r2
+    -e8 53       	mov.l	@(32,r14),r3
+    -04 e7       	mov	#4,r7
+    -e7 56       	mov.l	@(28,r14),r6
+    -0d d5       	mov.l	620 <_native_readahead_bind+0x620>,r5	! 4b524147
+    -f0 73       	add	#-16,r3
+    -62 64       	mov.l	@r6,r4
+    -50 34       	cmp/eq	r5,r4
+    -0a 8b       	bf	60a <_native_readahead_bind+0x60a>
+    -32 64       	mov.l	@r3,r4
+    -50 34       	cmp/eq	r5,r4
+    -07 8b       	bf	60a <_native_readahead_bind+0x60a>
+    -10 47       	dt	r7
+    -04 76       	add	#4,r6
+    -f6 8f       	bf.s	5ee <_native_readahead_bind+0x5ee>
+    -04 73       	add	#4,r3
+    -f8 50       	mov.l	@(32,r15),r0
+    +d6 0f       	mov.l	r13,@(r0,r15)
+    +0b 4e       	jsr	@r14
+    +fc 36       	add	r15,r6
+    +08 20       	tst	r0,r0
+    +02 89       	bt	5fe <_native_readahead_bind+0x5fe>
+    +3d 95       	mov.w	676 <_native_readahead_bind+0x676>,r5	! 103
+    +2c ad       	bra	56 <_native_readahead_bind+0x56>
+    +09 00       	nop
+    +4c e0       	mov	#76,r0
+    +a3 57       	mov.l	@(12,r10),r7
+    +fe 03       	mov.l	@(r0,r15),r3
+    +30 37       	cmp/eq	r3,r7
+    +f7 8b       	bf	5f8 <_native_readahead_bind+0x5f8>
+    +32 dd       	mov.l	6d4 <_native_readahead_bind+0x6d4>,r13	! 0 <_native_readahead_bind>
+    +a8 53       	mov.l	@(32,r10),r3
+    +a7 54       	mov.l	@(28,r10),r4
+    +33 65       	mov	r3,r5
+    +0b 4d       	jsr	@r13
+    +33 1f       	mov.l	r3,@(12,r15)
+    +08 20       	tst	r0,r0
+    +ef 8d       	bt.s	5f8 <_native_readahead_bind+0x5f8>
+    +f3 53       	mov.l	@(12,r15),r3
+    +2a 96       	mov.w	672 <_native_readahead_bind+0x672>,r6	! 84
+    +33 65       	mov	r3,r5
+    +a4 54       	mov.l	@(16,r10),r4
+    +e0 75       	add	#-32,r5
+    +fc 36       	add	r15,r6
+    +f3 67       	mov	r15,r7
+    +0b 4e       	jsr	@r14
+    +48 77       	add	#72,r7
+    +08 20       	tst	r0,r0
+    +01 89       	bt	632 <_native_readahead_bind+0x632>
+    +12 ad       	bra	56 <_native_readahead_bind+0x56>
+    +0a e5       	mov	#10,r5
+    +a8 55       	mov.l	@(32,r10),r5
+    +0b 4d       	jsr	@r13
+    +a7 54       	mov.l	@(28,r10),r4
+    +08 20       	tst	r0,r0
+    +f8 8d       	bt.s	62e <_native_readahead_bind+0x62e>
+    +fa 50       	mov.l	@(40,r15),r0
+    @@ -773,6 +807,29 @@
+    -30 89       	bt	66c <_native_readahead_bind+0x66c>
+    -0a e5       	mov	#10,r5
+    -23 ad       	bra	56 <_native_readahead_bind+0x56>
+    -09 00       	nop
+    -9c 00       	mov.b	@(r0,r9),r0
+    -bc 00       	mov.b	@(r0,r11),r0
+    +f4 8b       	bf	62e <_native_readahead_bind+0x62e>
+    +20 d1       	mov.l	6c8 <_native_readahead_bind+0x6c8>,r1	! 0 <_native_readahead_bind>
+    +24 d4       	mov.l	6d8 <_native_readahead_bind+0x6d8>,r4	! a0
+    +0b 41       	jsr	@r1
+    +09 00       	nop
+    +14 95       	mov.w	678 <_native_readahead_bind+0x678>,r5	! 4fc
+    +e0 e3       	mov	#-32,r3
+    +22 d7       	mov.l	6dc <_native_readahead_bind+0x6dc>,r7	! 11d84
+    +fa 50       	mov.l	@(40,r15),r0
+    +bc 35       	add	r11,r5
+    +8c 37       	add	r8,r7
+    +73 66       	mov	r7,r6
+    +02 15       	mov.l	r0,@(8,r5)
+    +39 26       	and	r3,r6
+    +a3 06       	ocbp	@r6
+    +07 d6       	mov.l	680 <_native_readahead_bind+0x680>,r6	! 20000000
+    +6b 27       	or	r6,r7
+    +72 67       	mov.l	@r7,r7
+    +70 30       	cmp/eq	r7,r0
+    +3a 89       	bt	6e0 <_native_readahead_bind+0x6e0>
+    +0b e5       	mov	#11,r5
+    +f3 ac       	bra	56 <_native_readahead_bind+0x56>
+    +09 00       	nop
+    +a4 00       	mov.b	r10,@(r0,r0)
+    +84 00       	mov.b	r8,@(r0,r0)
+    +c4 00       	mov.b	r12,@(r0,r0)
+    +03 01       	bsrf	r1
+    +fc 04       	mov.b	@(r0,r15),r4
+    +09 00       	nop
+    @@ -784 +841 @@
+    -61c: R_SH_DIR32	.text.native_ra_code
+    +684: R_SH_DIR32	.text.native_ra_code
+    @@ -789,5 +846,4 @@
+    -624: R_SH_DIR32	_kui_native_passive_publish
+    -628: R_SH_DIR32	.bss.toy_movie_ranges
+    -62c: R_SH_DIR32	_memset
+    -630: R_SH_DIR32	_memcpy
+    -00 d0       	mov.l	638 <_native_readahead_bind+0x638>,r0	! 47000 <__kui_native_isolation_lease_bytes>
+    +68c: R_SH_DIR32	_kui_native_passive_publish
+    +690: R_SH_DIR32	_memset
+    +694: R_SH_DIR32	_memcpy
+    +00 d0       	mov.l	69c <_native_readahead_bind+0x69c>,r0	! 47000 <__kui_native_isolation_lease_bytes>
+    @@ -798,5 +854,6 @@
+    -63c: R_SH_DIR32	.bss.toy_suite_seed
+    -640: R_SH_DIR32	.bss.toy_suite_source
+    -644: R_SH_DIR32	.bss.toy_cdda_player_entry
+    -648: R_SH_DIR32	.bss.toy_cdda_mail_address
+    -64c: R_SH_DIR32	.bss.exec_bytes
+    +6a0: R_SH_DIR32	.bss.toy_movie_ranges
+    +6a4: R_SH_DIR32	.bss.toy_suite_seed
+    +6a8: R_SH_DIR32	.bss.toy_suite_source
+    +6ac: R_SH_DIR32	.bss.toy_cdda_player_entry
+    +6b0: R_SH_DIR32	.bss.toy_cdda_mail_address
+    +6b4: R_SH_DIR32	.bss.exec_bytes
+    @@ -806,2 +863,2 @@
+    -654: R_SH_DIR32	_memcmp
+    -658: R_SH_DIR32	.rodata.toy_poll_digest.1
+    +6bc: R_SH_DIR32	_memcmp
+    +6c0: R_SH_DIR32	.rodata.toy_poll_digest.1
+    @@ -809,4 +866,4 @@
+    -65c: R_SH_DIR32	.bss.native_driver
+    -00 00       	.word 0x0000
+    -00 00       	.word 0x0000
+    -660: R_SH_DIR32	_retail_display_line
+    +6c4: R_SH_DIR32	.bss.native_driver
+    +00 00       	.word 0x0000
+    +00 00       	.word 0x0000
+    +6c8: R_SH_DIR32	_retail_display_line
+    @@ -815,29 +872,14 @@
+    -664: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    -00 00       	.word 0x0000
+    -00 00       	.word 0x0000
+    -668: R_SH_DIR32	_kui_vmu_native_worker_call
+    -00 00       	.word 0x0000
+    -54 d4       	mov.l	7c0 <_native_readahead_bind+0x7c0>,r4	! a0
+    -0b 49       	jsr	@r9
+    -23 1f       	mov.l	r2,@(12,r15)
+    -a4 93       	mov.w	7be <_native_readahead_bind+0x7be>,r3	! 4fc
+    -53 d7       	mov.l	7c4 <_native_readahead_bind+0x7c4>,r7	! 12d84
+    -f8 50       	mov.l	@(32,r15),r0
+    -3c 3a       	add	r3,r10
+    -8c 37       	add	r8,r7
+    -e0 e3       	mov	#-32,r3
+    -73 66       	mov	r7,r6
+    -02 1a       	mov.l	r0,@(8,r10)
+    -39 26       	and	r3,r6
+    -a3 06       	ocbp	@r6
+    -50 d6       	mov.l	7c8 <_native_readahead_bind+0x7c8>,r6	! 20000000
+    -0b e5       	mov	#11,r5
+    -f3 52       	mov.l	@(12,r15),r2
+    -6b 27       	or	r6,r7
+    -72 67       	mov.l	@r7,r7
+    -70 30       	cmp/eq	r7,r0
+    -bb 8b       	bf	60c <_native_readahead_bind+0x60c>
+    -e3 57       	mov.l	@(12,r14),r7
+    -71 1a       	mov.l	r7,@(4,r10)
+    -4c d7       	mov.l	7cc <_native_readahead_bind+0x7cc>,r7	! 12d80
+    -7c 38       	add	r7,r8
+    +6cc: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +...
+    +6d0: R_SH_DIR32	_kui_vmu_native_worker_call
+    +6d4: R_SH_DIR32	.text.native_ra_stack_valid
+    +00 00       	.word 0x0000
+    +a0 00       	.word 0x00a0
+    +6d8: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +00 00       	.word 0x0000
+    +84 1d       	mov.l	r8,@(16,r13)
+    +01 00       	.word 0x0001
+    +4a d2       	mov.l	80c <_native_readahead_bind+0x80c>,r2	! 11d80
+    +a3 57       	mov.l	@(12,r10),r7
+    +2c 38       	add	r2,r8
+    +71 15       	mov.l	r7,@(4,r5)
+    @@ -847 +889 @@
+    -e3 51       	mov.l	@(12,r14),r1
+    +a3 51       	mov.l	@(12,r10),r1
+    @@ -850 +892 @@
+    -b0 8f       	bf.s	60c <_native_readahead_bind+0x60c>
+    +ba 8f       	bf.s	66c <_native_readahead_bind+0x66c>
+    @@ -852 +894 @@
+    -25 51       	mov.l	@(20,r2),r1
+    +c5 51       	mov.l	@(20,r12),r1
+    @@ -854,4 +896,4 @@
+    -01 8b       	bf	6b6 <_native_readahead_bind+0x6b6>
+    -7e a0       	bra	7b2 <_native_readahead_bind+0x7b2>
+    -24 50       	mov.l	@(16,r2),r0
+    -46 d1       	mov.l	7d0 <_native_readahead_bind+0x7d0>,r1	! ac08d950
+    +01 8b       	bf	702 <_native_readahead_bind+0x702>
+    +7f a0       	bra	800 <_native_readahead_bind+0x800>
+    +c4 50       	mov.l	@(16,r12),r0
+    +43 d1       	mov.l	810 <_native_readahead_bind+0x810>,r1	! ac08d950
+    @@ -859 +901 @@
+    -46 d1       	mov.l	7d4 <_native_readahead_bind+0x7d4>,r1	! 8c08edbc
+    +43 d1       	mov.l	814 <_native_readahead_bind+0x814>,r1	! 8c08edbc
+    @@ -861,4 +903,53 @@
+    -2c 8b       	bf	71a <_native_readahead_bind+0x71a>
+    -45 d1       	mov.l	7d8 <_native_readahead_bind+0x7d8>,r1	! ac098a88
+    -12 63       	mov.l	@r1,r3
+    -45 d1       	mov.l	7dc <_native_readahead_bind+0x7dc>,r1	! 8c097186
+    +2d 8b       	bf	768 <_native_readahead_bind+0x768>
+    +42 d3       	mov.l	818 <_native_readahead_bind+0x818>,r3	! ac098a88
+    +43 d7       	mov.l	81c <_native_readahead_bind+0x81c>,r7	! 8c097186
+    +32 61       	mov.l	@r3,r1
+    +70 31       	cmp/eq	r7,r1
+    +39 8b       	bf	78a <_native_readahead_bind+0x78a>
+    +42 d7       	mov.l	820 <_native_readahead_bind+0x820>,r7	! ac04c568
+    +72 66       	mov.l	@r7,r6
+    +42 d7       	mov.l	824 <_native_readahead_bind+0x824>,r7	! 8c0fc464
+    +70 36       	cmp/eq	r7,r6
+    +46 8b       	bf	7ae <_native_readahead_bind+0x7ae>
+    +41 d7       	mov.l	828 <_native_readahead_bind+0x828>,r7	! ac04c774
+    +72 66       	mov.l	@r7,r6
+    +41 d7       	mov.l	82c <_native_readahead_bind+0x82c>,r7	! 8c04c238
+    +70 36       	cmp/eq	r7,r6
+    +52 8b       	bf	7d0 <_native_readahead_bind+0x7d0>
+    +41 d7       	mov.l	830 <_native_readahead_bind+0x830>,r7	! ac06d428
+    +41 d6       	mov.l	834 <_native_readahead_bind+0x834>,r6	! 8c08d638
+    +72 65       	mov.l	@r7,r5
+    +60 35       	cmp/eq	r6,r5
+    +07 8b       	bf	744 <_native_readahead_bind+0x744>
+    +40 d6       	mov.l	838 <_native_readahead_bind+0x838>,r6	! 8c06d428
+    +f6 52       	mov.l	@(24,r15),r2
+    +f8 76       	add	#-8,r6
+    +22 16       	mov.l	r2,@(8,r6)
+    +a3 06       	ocbp	@r6
+    +72 67       	mov.l	@r7,r7
+    +70 32       	cmp/eq	r7,r2
+    +01 89       	bt	748 <_native_readahead_bind+0x748>
+    +64 ae       	bra	410 <_native_readahead_bind+0x410>
+    +09 00       	nop
+    +c5 57       	mov.l	@(20,r12),r7
+    +78 27       	tst	r7,r7
+    +57 89       	bt	7fe <_native_readahead_bind+0x7fe>
+    +30 d7       	mov.l	810 <_native_readahead_bind+0x810>,r7	! ac08d950
+    +30 d6       	mov.l	814 <_native_readahead_bind+0x814>,r6	! 8c08edbc
+    +72 65       	mov.l	@r7,r5
+    +60 35       	cmp/eq	r6,r5
+    +07 8b       	bf	768 <_native_readahead_bind+0x768>
+    +38 d6       	mov.l	83c <_native_readahead_bind+0x83c>,r6	! 8c08d950
+    +f7 52       	mov.l	@(28,r15),r2
+    +f0 76       	add	#-16,r6
+    +24 16       	mov.l	r2,@(16,r6)
+    +a3 06       	ocbp	@r6
+    +72 67       	mov.l	@r7,r7
+    +70 32       	cmp/eq	r7,r2
+    +01 89       	bt	76c <_native_readahead_bind+0x76c>
+    +6c ae       	bra	444 <_native_readahead_bind+0x444>
+    +09 00       	nop
+    +c5 57       	mov.l	@(20,r12),r7
+    +78 27       	tst	r7,r7
+    +45 89       	bt	7fe <_native_readahead_bind+0x7fe>
+    +32 63       	mov.l	@r3,r3
+    @@ -866,13 +957,17 @@
+    -39 8b       	bf	73e <_native_readahead_bind+0x73e>
+    -45 d1       	mov.l	7e0 <_native_readahead_bind+0x7e0>,r1	! ac04c568
+    -12 63       	mov.l	@r1,r3
+    -45 d1       	mov.l	7e4 <_native_readahead_bind+0x7e4>,r1	! 8c0fc464
+    -10 33       	cmp/eq	r1,r3
+    -46 8b       	bf	762 <_native_readahead_bind+0x762>
+    -44 d1       	mov.l	7e8 <_native_readahead_bind+0x7e8>,r1	! ac04c774
+    -12 63       	mov.l	@r1,r3
+    -44 d1       	mov.l	7ec <_native_readahead_bind+0x7ec>,r1	! 8c04c238
+    -10 33       	cmp/eq	r1,r3
+    -52 8b       	bf	784 <_native_readahead_bind+0x784>
+    -44 d1       	mov.l	7f0 <_native_readahead_bind+0x7f0>,r1	! ac06d428
+    -44 d3       	mov.l	7f4 <_native_readahead_bind+0x7f4>,r3	! 8c08d638
+    +08 8b       	bf	78a <_native_readahead_bind+0x78a>
+    +31 d1       	mov.l	840 <_native_readahead_bind+0x840>,r1	! 8c098a88
+    +f8 52       	mov.l	@(32,r15),r2
+    +f8 71       	add	#-8,r1
+    +22 11       	mov.l	r2,@(8,r1)
+    +a3 01       	ocbp	@r1
+    +25 d1       	mov.l	818 <_native_readahead_bind+0x818>,r1	! ac098a88
+    +12 61       	mov.l	@r1,r1
+    +10 32       	cmp/eq	r1,r2
+    +01 89       	bt	78e <_native_readahead_bind+0x78e>
+    +73 ae       	bra	474 <_native_readahead_bind+0x474>
+    +09 00       	nop
+    +c5 51       	mov.l	@(20,r12),r1
+    +18 21       	tst	r1,r1
+    +34 89       	bt	7fe <_native_readahead_bind+0x7fe>
+    +22 d1       	mov.l	820 <_native_readahead_bind+0x820>,r1	! ac04c568
+    +23 d3       	mov.l	824 <_native_readahead_bind+0x824>,r3	! 8c0fc464
+    @@ -881,3 +976,3 @@
+    -07 8b       	bf	6f8 <_native_readahead_bind+0x6f8>
+    -43 d3       	mov.l	7f8 <_native_readahead_bind+0x7f8>,r3	! 8c06d428
+    -f6 50       	mov.l	@(24,r15),r0
+    +07 8b       	bf	7ae <_native_readahead_bind+0x7ae>
+    +29 d3       	mov.l	844 <_native_readahead_bind+0x844>,r3	! 8c04c568
+    +ff 52       	mov.l	@(60,r15),r2
+    @@ -885 +980 @@
+    -02 13       	mov.l	r0,@(8,r3)
+    +22 13       	mov.l	r2,@(8,r3)
+    @@ -888,5 +983,5 @@
+    -10 30       	cmp/eq	r1,r0
+    -01 89       	bt	6fc <_native_readahead_bind+0x6fc>
+    -5f ae       	bra	3ba <_native_readahead_bind+0x3ba>
+    -09 00       	nop
+    -25 51       	mov.l	@(20,r2),r1
+    +10 32       	cmp/eq	r1,r2
+    +01 89       	bt	7b2 <_native_readahead_bind+0x7b2>
+    +70 ae       	bra	492 <_native_readahead_bind+0x492>
+    +09 00       	nop
+    +c5 51       	mov.l	@(20,r12),r1
+    @@ -894,3 +989,3 @@
+    -56 89       	bt	7b0 <_native_readahead_bind+0x7b0>
+    -33 d1       	mov.l	7d0 <_native_readahead_bind+0x7d0>,r1	! ac08d950
+    -33 d3       	mov.l	7d4 <_native_readahead_bind+0x7d4>,r3	! 8c08edbc
+    +22 89       	bt	7fe <_native_readahead_bind+0x7fe>
+    +1b d1       	mov.l	828 <_native_readahead_bind+0x828>,r1	! ac04c774
+    +1c d3       	mov.l	82c <_native_readahead_bind+0x82c>,r3	! 8c04c238
+    @@ -899,56 +994,3 @@
+    -06 8b       	bf	71a <_native_readahead_bind+0x71a>
+    -3b d3       	mov.l	7fc <_native_readahead_bind+0x7fc>,r3	! 8c08d950
+    -d2 23       	mov.l	r13,@r3
+    -f0 73       	add	#-16,r3
+    -a3 03       	ocbp	@r3
+    -12 61       	mov.l	@r1,r1
+    -10 3d       	cmp/eq	r1,r13
+    -01 89       	bt	71e <_native_readahead_bind+0x71e>
+    -67 ae       	bra	3ec <_native_readahead_bind+0x3ec>
+    -09 00       	nop
+    -25 51       	mov.l	@(20,r2),r1
+    -18 21       	tst	r1,r1
+    -45 89       	bt	7b0 <_native_readahead_bind+0x7b0>
+    -2c d1       	mov.l	7d8 <_native_readahead_bind+0x7d8>,r1	! ac098a88
+    -2d d3       	mov.l	7dc <_native_readahead_bind+0x7dc>,r3	! 8c097186
+    -12 67       	mov.l	@r1,r7
+    -30 37       	cmp/eq	r3,r7
+    -07 8b       	bf	73e <_native_readahead_bind+0x73e>
+    -34 d3       	mov.l	800 <_native_readahead_bind+0x800>,r3	! 8c098a88
+    -f7 57       	mov.l	@(28,r15),r7
+    -f8 73       	add	#-8,r3
+    -72 13       	mov.l	r7,@(8,r3)
+    -a3 03       	ocbp	@r3
+    -12 61       	mov.l	@r1,r1
+    -10 37       	cmp/eq	r1,r7
+    -01 89       	bt	742 <_native_readahead_bind+0x742>
+    -8e ae       	bra	45e <_native_readahead_bind+0x45e>
+    -09 00       	nop
+    -25 51       	mov.l	@(20,r2),r1
+    -18 21       	tst	r1,r1
+    -33 89       	bt	7b0 <_native_readahead_bind+0x7b0>
+    -25 d1       	mov.l	7e0 <_native_readahead_bind+0x7e0>,r1	! ac04c568
+    -26 d3       	mov.l	7e4 <_native_readahead_bind+0x7e4>,r3	! 8c0fc464
+    -12 67       	mov.l	@r1,r7
+    -30 37       	cmp/eq	r3,r7
+    -07 8b       	bf	762 <_native_readahead_bind+0x762>
+    -2c d3       	mov.l	804 <_native_readahead_bind+0x804>,r3	! 8c04c568
+    -fe 57       	mov.l	@(56,r15),r7
+    -f8 73       	add	#-8,r3
+    -72 13       	mov.l	r7,@(8,r3)
+    -a3 03       	ocbp	@r3
+    -12 61       	mov.l	@r1,r1
+    -10 37       	cmp/eq	r1,r7
+    -01 89       	bt	766 <_native_readahead_bind+0x766>
+    -8b ae       	bra	47c <_native_readahead_bind+0x47c>
+    -09 00       	nop
+    -25 51       	mov.l	@(20,r2),r1
+    -18 21       	tst	r1,r1
+    -21 89       	bt	7b0 <_native_readahead_bind+0x7b0>
+    -1e d1       	mov.l	7e8 <_native_readahead_bind+0x7e8>,r1	! ac04c774
+    -1f d3       	mov.l	7ec <_native_readahead_bind+0x7ec>,r3	! 8c04c238
+    -12 67       	mov.l	@r1,r7
+    -30 37       	cmp/eq	r3,r7
+    -06 8b       	bf	784 <_native_readahead_bind+0x784>
+    -24 d3       	mov.l	808 <_native_readahead_bind+0x808>,r3	! 8c04c774
+    -c2 23       	mov.l	r12,@r3
+    +06 8b       	bf	7d0 <_native_readahead_bind+0x7d0>
+    +21 d3       	mov.l	848 <_native_readahead_bind+0x848>,r3	! 8c04c774
+    +92 23       	mov.l	r9,@r3
+    @@ -958,5 +1000,5 @@
+    -10 3c       	cmp/eq	r1,r12
+    -01 89       	bt	788 <_native_readahead_bind+0x788>
+    -c0 ae       	bra	508 <_native_readahead_bind+0x508>
+    -09 00       	nop
+    -25 51       	mov.l	@(20,r2),r1
+    +10 39       	cmp/eq	r1,r9
+    +01 89       	bt	7d4 <_native_readahead_bind+0x7d4>
+    +a3 ae       	bra	51a <_native_readahead_bind+0x51a>
+    +09 00       	nop
+    +c5 51       	mov.l	@(20,r12),r1
+    @@ -964,8 +1006,8 @@
+    -10 89       	bt	7b0 <_native_readahead_bind+0x7b0>
+    -1f d4       	mov.l	80c <_native_readahead_bind+0x80c>,r4	! 24
+    -0b 49       	jsr	@r9
+    -09 00       	nop
+    -1e d4       	mov.l	810 <_native_readahead_bind+0x810>,r4	! c0
+    -0b 49       	jsr	@r9
+    -09 00       	nop
+    -6c 7f       	add	#108,r15
+    +11 89       	bt	7fe <_native_readahead_bind+0x7fe>
+    +1c d4       	mov.l	84c <_native_readahead_bind+0x84c>,r4	! 24
+    +1c d8       	mov.l	850 <_native_readahead_bind+0x850>,r8	! 0 <_native_readahead_bind>
+    +0b 48       	jsr	@r8
+    +09 00       	nop
+    +1c d4       	mov.l	854 <_native_readahead_bind+0x854>,r4	! c0
+    +0b 48       	jsr	@r8
+    +09 00       	nop
+    @@ -972,0 +1015 @@
+    +74 7f       	add	#116,r15
+    @@ -982,2 +1025,2 @@
+    -24 50       	mov.l	@(16,r2),r0
+    -18 d4       	mov.l	814 <_native_readahead_bind+0x814>,r4	! 0 <_native_readahead_bind>
+    +c4 50       	mov.l	@(16,r12),r0
+    +15 d4       	mov.l	858 <_native_readahead_bind+0x858>,r4	! 0 <_native_readahead_bind>
+    @@ -985,9 +1028,5 @@
+    -eb 8b       	bf	790 <_native_readahead_bind+0x790>
+    -17 d4       	mov.l	818 <_native_readahead_bind+0x818>,r4	! 40
+    -e9 af       	bra	790 <_native_readahead_bind+0x790>
+    -09 00       	nop
+    -fc 04       	mov.b	@(r0,r15),r4
+    -a0 00       	.word 0x00a0
+    -7c0: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    -00 00       	.word 0x0000
+    -84 2d       	mov.b	r8,@-r13
+    +ea 8b       	bf	7dc <_native_readahead_bind+0x7dc>
+    +15 d4       	mov.l	85c <_native_readahead_bind+0x85c>,r4	! 40
+    +e8 af       	bra	7dc <_native_readahead_bind+0x7dc>
+    +09 00       	nop
+    +80 1d       	mov.l	r8,@(0,r13)
+    @@ -995,6 +1034,2 @@
+    -00 00       	.word 0x0000
+    -00 20       	mov.b	r0,@r0
+    -80 2d       	mov.b	r8,@r13
+    -01 00       	.word 0x0001
+    -50 d9       	mov.l	914 <__native_resolution_cache_seed_end+0x4b4>,r9
+    -08 ac       	bra	ffffffe6 <__kui_native_isolation_lease_bytes+0xfffb8fe6>
+    +50 d9       	mov.l	954 <__native_resolution_cache_seed_end+0x4f4>,r9
+    +08 ac       	bra	26 <_native_readahead_bind+0x26>
+    @@ -1004 +1039 @@
+    -09 ac       	bra	fffffff0 <__kui_native_isolation_lease_bytes+0xfffb8ff0>
+    +09 ac       	bra	30 <_native_readahead_bind+0x30>
+    @@ -1008 +1043 @@
+    -04 ac       	bra	ffffffee <__kui_native_isolation_lease_bytes+0xfffb8fee>
+    +04 ac       	bra	2e <_native_readahead_bind+0x2e>
+    @@ -1011,2 +1046,2 @@
+    -74 c7       	mova	9bc <__native_resolution_cache_seed_end+0x55c>,r0
+    -04 ac       	bra	fffffff6 <__kui_native_isolation_lease_bytes+0xfffb8ff6>
+    +74 c7       	mova	9fc <__native_resolution_cache_seed_end+0x59c>,r0
+    +04 ac       	bra	36 <_native_readahead_bind+0x36>
+    @@ -1015,3 +1050,3 @@
+    -28 d4       	mov.l	894 <__native_resolution_cache_seed_end+0x434>,r4
+    -06 ac       	bra	2 <_native_readahead_bind+0x2>
+    -38 d6       	mov.l	8d8 <__native_resolution_cache_seed_end+0x478>,r6
+    +28 d4       	mov.l	8d4 <__native_resolution_cache_seed_end+0x474>,r4
+    +06 ac       	bra	42 <_native_readahead_bind+0x42>
+    +38 d6       	mov.l	918 <__native_resolution_cache_seed_end+0x4b8>,r6
+    @@ -1019 +1054 @@
+    -28 d4       	mov.l	89c <__native_resolution_cache_seed_end+0x43c>,r4
+    +28 d4       	mov.l	8dc <__native_resolution_cache_seed_end+0x47c>,r4
+    @@ -1021 +1056 @@
+    -50 d9       	mov.l	940 <__native_resolution_cache_seed_end+0x4e0>,r9
+    +50 d9       	mov.l	980 <__native_resolution_cache_seed_end+0x520>,r9
+    @@ -1027 +1062 @@
+    -74 c7       	mova	9dc <__native_resolution_cache_seed_end+0x57c>,r0
+    +74 c7       	mova	a1c <__native_resolution_cache_seed_end+0x5bc>,r0
+    @@ -1030 +1065,4 @@
+    -80c: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +84c: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +00 00       	.word 0x0000
+    +00 00       	.word 0x0000
+    +850: R_SH_DIR32	_retail_display_line
+    @@ -1033,4 +1071,4 @@
+    -810: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    -00 00       	.word 0x0000
+    -00 00       	.word 0x0000
+    -814: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +854: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +00 00       	.word 0x0000
+    +00 00       	.word 0x0000
+    +858: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    @@ -1039 +1077 @@
+    -818: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+    +85c: R_SH_DIR32	.rodata.native_readahead_bind.str1.4
+DIFFERS: .text.native_sdk_sci_route_bind, 944 and 944 bytes
+    --- first
+    +++ second
+    @@ -101 +101 @@
+    -8d d5       	mov.l	300 <_native_sdk_sci_route_bind+0x300>,r5	! 12000
+    +8d d5       	mov.l	300 <_native_sdk_sci_route_bind+0x300>,r5	! 11000
+    @@ -110 +110 @@
+    -8a d9       	mov.l	304 <_native_sdk_sci_route_bind+0x304>,r9	! 12880
+    +8a d9       	mov.l	304 <_native_sdk_sci_route_bind+0x304>,r9	! 11880
+    @@ -126 +126 @@
+    -84 d1       	mov.l	30c <_native_sdk_sci_route_bind+0x30c>,r1	! 12bbc
+    +84 d1       	mov.l	30c <_native_sdk_sci_route_bind+0x30c>,r1	! 11bbc
+    @@ -132 +132 @@
+    -81 d1       	mov.l	30c <_native_sdk_sci_route_bind+0x30c>,r1	! 12bbc
+    +81 d1       	mov.l	30c <_native_sdk_sci_route_bind+0x30c>,r1	! 11bbc
+    @@ -140 +140 @@
+    -7e d2       	mov.l	310 <_native_sdk_sci_route_bind+0x310>,r2	! 12b3c
+    +7e d2       	mov.l	310 <_native_sdk_sci_route_bind+0x310>,r2	! 11b3c
+    @@ -151 +151 @@
+    -79 d1       	mov.l	314 <_native_sdk_sci_route_bind+0x314>,r1	! 12abc
+    +79 d1       	mov.l	314 <_native_sdk_sci_route_bind+0x314>,r1	! 11abc
+    @@ -162 +162 @@
+    -75 d1       	mov.l	318 <_native_sdk_sci_route_bind+0x318>,r1	! 12cbc
+    +75 d1       	mov.l	318 <_native_sdk_sci_route_bind+0x318>,r1	! 11cbc
+    @@ -168 +168 @@
+    -73 d1       	mov.l	31c <_native_sdk_sci_route_bind+0x31c>,r1	! 12d60
+    +73 d1       	mov.l	31c <_native_sdk_sci_route_bind+0x31c>,r1	! 11d60
+    @@ -274 +274 @@
+    -4c d2       	mov.l	354 <_native_sdk_sci_route_bind+0x354>,r2	! 12db4
+    +4c d2       	mov.l	354 <_native_sdk_sci_route_bind+0x354>,r2	! 11db4
+    @@ -311 +311 @@
+    -3b d2       	mov.l	35c <_native_sdk_sci_route_bind+0x35c>,r2	! 12db8
+    +3b d2       	mov.l	35c <_native_sdk_sci_route_bind+0x35c>,r2	! 11db8
+    @@ -320 +320 @@
+    -38 d1       	mov.l	360 <_native_sdk_sci_route_bind+0x360>,r1	! 12db0
+    +38 d1       	mov.l	360 <_native_sdk_sci_route_bind+0x360>,r1	! 11db0
+    @@ -385,3 +385,3 @@
+    -00 20       	mov.b	r0,@r0
+    -01 00       	.word 0x0001
+    -80 28       	mov.b	r8,@r8
+    +00 10       	mov.l	r0,@(0,r0)
+    +01 00       	.word 0x0001
+    +80 18       	mov.l	r8,@(0,r8)
+    @@ -392,9 +392,9 @@
+    -bc 2b       	cmp/str	r11,r11
+    -01 00       	.word 0x0001
+    -3c 2b       	cmp/str	r3,r11
+    -01 00       	.word 0x0001
+    -bc 2a       	cmp/str	r11,r10
+    -01 00       	.word 0x0001
+    -bc 2c       	cmp/str	r11,r12
+    -01 00       	.word 0x0001
+    -60 2d       	mov.b	r6,@r13
+    +bc 1b       	mov.l	r11,@(48,r11)
+    +01 00       	.word 0x0001
+    +3c 1b       	mov.l	r3,@(48,r11)
+    +01 00       	.word 0x0001
+    +bc 1a       	mov.l	r11,@(48,r10)
+    +01 00       	.word 0x0001
+    +bc 1c       	mov.l	r11,@(48,r12)
+    +01 00       	.word 0x0001
+    +60 1d       	mov.l	r6,@(0,r13)
+    @@ -431 +431 @@
+    -b4 2d       	mov.b	r11,@-r13
+    +b4 1d       	mov.l	r11,@(16,r13)
+    @@ -435,3 +435,3 @@
+    -b8 2d       	tst	r11,r13
+    -01 00       	.word 0x0001
+    -b0 2d       	mov.b	r11,@r13
+    +b8 1d       	mov.l	r11,@(32,r13)
+    +01 00       	.word 0x0001
+    +b0 1d       	mov.l	r11,@(0,r13)
+equal in bytes and relocations: 618 sections
