@@ -56,6 +56,23 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, a fixed wait behind every lost byte of the music's card stream: delivered 4 December, 25e890cc3fde, 2026-12-04
+
+Delivered: `KUI-CD-Music-Reader-Test-101-04DEC2026-0631-CST-25e890c.zip`, the CD
+music reader only, for the installed K-UI `8e1161da2808`
+([record](cdda-background-test-101.md),
+[evidence](evidence/cdda-background-test-101/host-tests.txt)). One change
+against Test 100, behind `TOY_CDDA_WAIT`: the audio's card stream, where it
+has its timer, waits 2,048 ticks (2.62 ms) behind every byte lost inside a
+run instead of receiving on at once. Every title on the CD music reader; the
+movie window's stream unchanged. With the switch off the source builds Test
+100's bytes. Host and linked checks pass; not run on a console, not an
+accepted component. Test 100 (`07c486869f56`) stays the measured baseline
+until the console result is read: the model expects under 1.5 blocks read
+again a second (7.4 to 7.8 now) and the dry rings gone or nearly. Two older
+gaps met and left as they are: the report's host test expects TEST 95, and
+the quiet check's sub-builds do not say RESERVE off.
+
 ## CD music reader, why the music's buffer runs dry: studied 4 December, 2026-12-04
 
 Read in the source, in Test 100's reports and in the owner's PAL program, and

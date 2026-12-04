@@ -1,0 +1,5 @@
+PASS no program of Toy Commander's (a zero digest): no store into the game's memory
+PASS PAL V1.021 as the owner supplied it: owner -1 and flag 0xFF for slots 62 and 63, four stores and no more; a slot the game holds left until it lets go
+PASS US V1.022 as the owner supplied it: owner -1 and flag 0xFF for slots 62 and 63, four stores and no more; a slot the game holds left until it lets go
+PASS each program's digest over the other's code: the allocator's words are not there, no store
+linked code against 2 original program(s); not a Dreamcast

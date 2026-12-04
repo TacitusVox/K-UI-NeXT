@@ -2,6 +2,8 @@
 
 Written 4 December 2026. The owner: "Do the study then stop before building".
 No build was made and nothing here is a console result of the change.
+Built afterwards as [Test 101](cdda-background-test-101.md), delivered
+4 December 2026.
 
 How each statement is known: **[measured]** the owner's console reports;
 **[code]** read in K-UI's source at `07c48686`, the source of Test 100's

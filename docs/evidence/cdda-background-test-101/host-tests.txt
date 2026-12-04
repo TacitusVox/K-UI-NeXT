@@ -1,0 +1,59 @@
+Test 101, checks on the computer (4 December 2026). Nothing here ran on a console.
+
+Switch off, the same source
+  The reader built at Test 101's source with TOY_CDDA_WAIT=0 and BUILD_ID=07c486869f56
+  is byte for byte Test 100's delivered module (SHA-256 9c642324...). The change is
+  wholly behind its switch.
+
+Parts against Test 100's build
+  resident-legacy.bin, resident-sci.bin, worker.bin, vmu-sd-profile.bin: equal but for
+  the build label. native-worker.bin: one byte more, the test number's digit.
+  The auxiliary (the stream and the audio's card work) is the changed part:
+  toy_cdda_fill 1304 bytes, kui_wire_service 596 bytes, its code ends at 0x8c4278f0,
+  15 bytes under its limit (as the study's size probe gave). Worker: 0 bytes free, as Test 100.
+
+Card stream by itself (tests/test_toy_wire_stream.c)
+  TOY_CDDA_WAIT=1:
+    Test 101's fixed wait: a stream set to it waits 2,048 ticks by its timer behind every
+    byte lost inside a run, long or short, and not past a call; a run that reached its
+    count is received on at once; the ladder's stream beside it as before
+    PASS Test 81 card stream: 179994 blocks checked against the card over 527220 overruns
+  TOY_CDDA_WAIT=0: PASS, 179994 blocks over 527204 overruns.
+  Five hand mutations of the rule in the stream: four stopped by an assertion of this
+  test, one ("a fixed wait that doubles") stopped the test without an assertion line;
+  its cause was not followed up. The unchanged source passes.
+
+Audio from the card (toy-cdda-card-host-test)
+  TOY_CDDA_WAIT=1: PASS, 93607720 checks. New scenario:
+    a burst of two holds 30 bytes apart far into a run: Test 101's stream with its timer
+    waits behind the first lost byte, and the block is rebuilt and handed on; one that
+    found no timer keeps the ladder, and the block is read again
+  TOY_CDDA_WAIT=0: PASS, 93379018 checks.
+  Six new mutations (tests/test_toy_cdda_card_mutations.py, "Test 101: ..."): the wait not
+  set at the take-over; set without a timer; set before the stream is begun; a fixed wait
+  taken for the ladder's; a fixed wait behind a run that reached its count; a fixed wait no
+  longer than the ladder's top. All six fail the test.
+
+Reader integration, TOY_CDDA_WAIT=1: PASS, 468302234 checks.
+
+Quiet check (toy-cdda-card-quiet-check), TOY_CDDA_WAIT=1 on the card's side:
+  PASS Test 85 asked for nothing: the integration test ahead of the audio's scenarios
+  folds to 0d798cc7 with the audio's card work built in and without it
+  Run with TOY_CDDA_RESERVE=0 on the command line: the target's sub-builds do not say
+  RESERVE off and stop at "TOY_CDDA_RESERVE builds on TOY_CDDA_LEND" otherwise. That gap
+  was there before Test 101 and is not mended here.
+
+Linked checks, module build 25e890cc3fde
+  toy-wire-linked-check (12 PASS, the stack audit included), check_native_test_vga.py,
+  make test-game-vga, check_gui_lines --installed-has 72ffad13, the installed K-UI's
+  admission of the module and the control (owner-admission.log): pass.
+  Test 100's slot rule as linked into this worker, against the owner's PAL and US
+  programs: slots-linked-originals.txt.
+
+Not run, or not whole
+  toy-wire-host-tests stops at tests/test_toy_wire_report.c:423: that test expects
+  "TEST 95" in the report's head. It stops the same way at Test 100's source and switches,
+  so it is not Test 101's. The stream test runs ahead of it and passes; the two small
+  tests behind it (the titles stage, msf) did not run.
+  The whole card mutation list (only the six new ones), the stream's big mutation check,
+  the output's nine host ways (the output's code is unchanged), an independent review.

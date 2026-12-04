@@ -141,4 +141,5 @@ was bad. Didn't notice any sound-effects problems."
 
 Test 100 is the measured baseline for the next change. Next: the rings run
 dry (one change a round). Studied on 4 December
-([study and Test 101's spec](cdda-dry-rings-study.md)); Test 101 is not built.
+([study and Test 101's spec](cdda-dry-rings-study.md)); built as
+[Test 101](cdda-background-test-101.md).
