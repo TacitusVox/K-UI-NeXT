@@ -65,7 +65,7 @@ the SD BLK row made its room.
   slot the game holds left until it lets go. Each program's digest over the
   other's code, and a zero digest: no store. Not a Dreamcast, and the game
   itself was not run.
-- **Host model** (`toy-cdda-output-host-test`): the reserve way (1111111) passes, 2,732,919,717 checks. All nine ways were run again at this source: 6 of nine had passed at delivery, the rest still running (`host-tests.txt`). The reserve way has
+- **Host model** (`toy-cdda-output-host-test`): the reserve way (1111111) passes, 2,732,919,717 checks. All nine ways were run again at this source: all nine pass (`host-tests.txt`; six had passed when the ZIP was sent, the last three after). The reserve way has
   Test 100's scenarios: both programs, stale owners, a slot the game holds,
   its release, the game taking a slot in the gap, no store once reserved,
   another program, and Toy Commander's digest over code where one of the
