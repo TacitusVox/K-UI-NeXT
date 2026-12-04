@@ -4596,6 +4596,10 @@ static void player_hook_counts(void) {
            hook.other, hook.keeps, hook.unkept, hook.guarded);
 }
 #endif
+/* Test 102 (PICKUP): a data read ends the play that stands. */
+#ifndef KUI_TOY_CDDA_PICKUP
+#define KUI_TOY_CDDA_PICKUP 0
+#endif
 #if KUI_TOY_CDDA_CARD
 #include "test_toy_cdda_card.inc"
 #endif
@@ -4610,7 +4614,11 @@ static void player_hook_counts(void) {
  * window, the low reader and the card's interrupts deliver. With KEEP every
  * answer is 3; without it, a call whose visit was followed by new sectors in
  * report() answers 1. The data is exact either way. STOP ends the play, and
- * the player's state is the next scenario's as it was. */
+ * the player's state is the next scenario's as it was.
+ *
+ * With Test 102's PICKUP the first of the reads ends the play in its own
+ * request's call: the answer is 3 before it and 1 through all five, nothing
+ * is kept, and the game's next PLAY has 3 again until its next read. */
 static void cdda_reads_in_play(void) {
     open_card(2000u, false, true, file_amid, false);
     const struct kui_toy_cdda_drive before = kui_toy_cdda_drive;
@@ -4620,6 +4628,9 @@ static void cdda_reads_in_play(void) {
     CHECK(play > 0 && gd(KUI_GD_EXEC, 0, 0) == 0);
     CHECK(gd(KUI_GD_CHECK, (uint32_t)play, STATUS) == KUI_GD_COMPLETED);
     CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING);
+#if KUI_TOY_CDDA_PICKUP
+    CHECK(gd(KUI_GD_DRIVE, STATUS + 32u, 0u) == 0 && get(STATUS + 32u) == 3u);
+#endif
     /* Four reads one behind the other (the low reader's, then the window's),
      * and one elsewhere (the low reader's again). */
     static const uint32_t pieces[][2] = {{45010u, 60u}, {45070u, 60u}, {45130u, 60u}, {45190u, 60u}, {45020u, 30u}};
@@ -4628,6 +4639,10 @@ static void cdda_reads_in_play(void) {
         const uint32_t lba = pieces[piece][0], count = pieces[piece][1];
         memset(ram + (OUTPUT - BEGIN), 0xa5, 64u * 2352u + 16u);
         const int32_t token = request(lba, count, OUTPUT);
+#if KUI_TOY_CDDA_PICKUP
+        CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 1u &&
+            kui_toy_cdda_drive.stops == 1u);
+#endif
         int32_t status = KUI_GD_PROCESSING;
         for(unsigned n = 0u; status == KUI_GD_PROCESSING; ++n) {
             CHECK(n < 200000u);
@@ -4645,17 +4660,38 @@ static void cdda_reads_in_play(void) {
         CHECK(status == KUI_GD_COMPLETED);
         compare(lba, count, OUTPUT);
     }
+#if KUI_TOY_CDDA_PICKUP
+    CHECK(!answers[3] && answers[1] && kui_toy_cdda_drive.reads_in_play == 1u && !kui_toy_cdda_drive.keeps);
+    /* The game plays again, and reads once more. */
+    put(PARAM, 2u); put(PARAM + 4u, 2u); put(PARAM + 8u, 15u); put(PARAM + 12u, 0u);
+    const int32_t again = gd(KUI_GD_REQUEST, KUI_RETAIL_GD_PLAY, PARAM);
+    CHECK(again > 0 && gd(KUI_GD_EXEC, 0, 0) == 0);
+    CHECK(gd(KUI_GD_CHECK, (uint32_t)again, STATUS) == KUI_GD_COMPLETED);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING && kui_toy_cdda_drive.plays == 2u);
+    CHECK(gd(KUI_GD_DRIVE, STATUS + 32u, 0u) == 0 && get(STATUS + 32u) == 3u);
+    plain_read(45100u, 20u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 2u &&
+        kui_toy_cdda_drive.stops == 2u && !kui_toy_cdda_drive.keeps);
+    CHECK(gd(KUI_GD_DRIVE, STATUS + 32u, 0u) == 0 && get(STATUS + 32u) == 1u);
+#else
     CHECK(answers[3] && kui_toy_cdda_drive.reads_in_play == 5u);
 #if KUI_TOY_CDDA_KEEP
     CHECK(!answers[1] && kui_toy_cdda_drive.keeps);
 #else
     CHECK(answers[1]);
 #endif
+#endif
     plain_command(KUI_GD_STOP, 0u);
     CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE);
+#if KUI_TOY_CDDA_PICKUP
+    printf("PASS Test 102 a play ended by the first of 5 reads (270 sectors) through the real reader: function 4 "
+           "answered 3 before it and 1 %lu times through them, 3 again behind the game's next PLAY and 1 behind "
+           "its next read\n", answers[1]);
+#else
     printf("PASS Test 84 play beside 5 reads (270 sectors) through the real reader: function 4 answered "
            "3 %lu times and 1 %lu times%s\n", answers[3], answers[1],
            KUI_TOY_CDDA_KEEP ? ", the player keeping the reads' progress" : " (without KEEP: report()'s 1)");
+#endif
     kui_toy_cdda_drive = before;
 }
 #endif

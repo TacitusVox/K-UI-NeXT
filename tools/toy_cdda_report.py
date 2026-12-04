@@ -68,9 +68,13 @@ def read(rows, v):
         print('   the game: %d PLAY, %d PLAY2, %d PAUSE, %d RELEASE; %d plays ended, %d laps' % tuple(p))
     if 'CD ST RD KEEP REF LOST PJ' in v:
         s = v['CD ST RD KEEP REF LOST PJ']
-        print('   the drive at the save: %s, first track %d, repeat byte %02X, generation byte %02X; %d data reads during a '
-              'play, %d read steps kept at 3; %d plays refused, %d lost; %d positions from the play' %
-              (STATE.get(s[0] & 255, '?'), s[0] >> 24, s[0] >> 16 & 255, s[0] >> 8 & 255, s[1], s[2], s[3], s[4], s[5]))
+        # (Test 102, PICKUP: a data read seen while the drive plays ends the
+        # play, so RD counts the plays a read ended, and nothing is kept at 3.)
+        reads = ('%d plays ended by a data read of the game\'s, %d read steps kept at 3' if test >= 102 else
+                 '%d data reads during a play, %d read steps kept at 3') % (s[1], s[2])
+        print('   the drive at the save: %s, first track %d, repeat byte %02X, generation byte %02X; %s; '
+              '%d plays refused, %d lost; %d positions from the play' %
+              (STATE.get(s[0] & 255, '?'), s[0] >> 24, s[0] >> 16 & 255, s[0] >> 8 & 255, reads, s[3], s[4], s[5]))
     returned = 'CD O ST V ID RT N' in v
     lend = LEND_ROW in v
     if 'CD O ST V ID RING N' in v or returned:

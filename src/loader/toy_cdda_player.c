@@ -40,7 +40,17 @@
  * function does, but with status 3, so report() finds none to add and writes
  * no status. The request's error, completion and status stay report()'s. The
  * GD call runs with interrupts blocked from the visit through the answer
- * (src/loader/retail_resident.S), so nothing is delivered in between. */
+ * (src/loader/retail_resident.S), so nothing is delivered in between.
+ *
+ * PICKUP (Test 102, docs/cdda-read-during-play-study.md): a drive has one
+ * pickup. A data read seen while the drive plays ends the play as STOP does,
+ * in the visit that sees the read's token: from that call on the answers are
+ * the reader's own, and the music comes back with the game's next PLAY. The
+ * sound output finds no play at its next heartbeat and leaves the card, as it
+ * does behind every PAUSE. A read while the drive is paused, ended or idle
+ * moves nothing. No read is pending while a play begins or goes on (the
+ * service holds one command at a time), so KEEP has nothing left to keep and
+ * is compiled out. */
 #include <stdbool.h>
 #include <stdint.h>
 #include "kui/vmu_native_background.h"
@@ -77,6 +87,12 @@
 #endif
 #if KUI_TOY_CDDA_KEEP && !KUI_TOY_CDDA_DRIVE
 #error "KEEP keeps the playing drive's status (KUI_TOY_CDDA_DRIVE)"
+#endif
+#ifndef KUI_TOY_CDDA_PICKUP
+#define KUI_TOY_CDDA_PICKUP 0
+#endif
+#if KUI_TOY_CDDA_PICKUP && !KUI_TOY_CDDA_DRIVE
+#error "PICKUP ends the playing drive's play (KUI_TOY_CDDA_DRIVE)"
 #endif
 
 #if !KUI_TOY_CDDA_DRIVE
@@ -304,7 +320,16 @@ static void command(struct kui_retail_gd *s) {
         stop(s);
         return;
     case KUI_GD_PIOREAD: case KUI_GD_DMAREAD:
+#if KUI_TOY_CDDA_PICKUP
+        /* Test 102: the pickup leaves the audio for the data. Counted: the
+         * plays a read ended. */
+        if(D.state==KUI_TOY_CDDA_PLAYING) {
+            ++D.reads_in_play;
+            stop(s);
+        }
+#else
         if(D.state==KUI_TOY_CDDA_PLAYING)++D.reads_in_play;
+#endif
         return;
     default:
         return;
@@ -317,7 +342,7 @@ static bool position_query(const struct kui_retail_gd *s) {
     return s->command==KUI_RETAIL_GD_REQ_STAT ||
         (s->command==KUI_RETAIL_GD_GETSCD && s->outputs[0]<=1u);
 }
-#if KUI_TOY_CDDA_KEEP
+#if KUI_TOY_CDDA_KEEP && !KUI_TOY_CDDA_PICKUP
 /* The service's sectors are 2,048 or 2,352 bytes (datatype); 2,352 is 16 x 147,
  * and a division by a constant needs no division routine. */
 static uint32_t sectors_in(uint32_t bytes,uint32_t sector_bytes) {
@@ -354,7 +379,7 @@ uint32_t kui_toy_cdda_player_visit(uint32_t event,uint32_t arg,
         return 0u;
     }
     if(event==KUI_TOY_CDDA_VISIT_END) {
-#if KUI_TOY_CDDA_KEEP
+#if KUI_TOY_CDDA_KEEP && !KUI_TOY_CDDA_PICKUP
         if(!r->engine.in_irq)keep(s,r);
 #endif
         return 0u;

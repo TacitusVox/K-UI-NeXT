@@ -14,7 +14,9 @@ sectors (the engine's cursor never passes it); and of Test 89's hold, dropping
 the visit that brings a play up to now before it is held (the ticks kept are
 the base's behind now either way, and the output looks at where the play
 stands itself), and dropping the test that something plays (a hold of
-nothing does not come back from the visit: the test would not end). Run from
+nothing does not come back from the visit: the test would not end); and of
+Test 102's PICKUP, compiling KEEP in beside it (no read is pending while a
+play stands, so it keeps nothing). Run from
 the repository root
 (Makefile.vmu-native-toy-suite, toy-cdda-mutation-check); the recipe's switches
 are this file's own.
@@ -33,10 +35,13 @@ RECIPE = ("TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=
           "TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 "
           "TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 "
           "TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1").split()
-# Test 89's hold is the sound output's: its mutations (a fourth element) are
-# built with the output's switches as delivered.
+# Test 89's hold is the sound output's: its mutations are built with the
+# output's switches as delivered. (A fourth element: switches added to the
+# recipe for that mutation.)
 OUTPUT = ("TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 "
           "TOY_CDDA_SPARE=1").split()
+# Test 102's rule (a data read ends a play) is built with its switch.
+PICKUP = ["TOY_CDDA_PICKUP=1"]
 MUTATIONS = [
     ("status 1 while playing", "s->drive_status=D.state==KUI_TOY_CDDA_PLAYING?3u:1u;",
      "s->drive_status=D.state==KUI_TOY_CDDA_PLAYING?1u:1u;"),
@@ -119,12 +124,30 @@ MUTATIONS = [
     ("a new play keeps a spent second", "\n    D.hold=D.held_open=0u;", "\n    D.hold=0u;", OUTPUT),
     ("a release keeps a hold", "\n                D.hold=D.held_open=0u;", "\n                D.held_open=0u;", OUTPUT),
     ("a release keeps a spent second", "\n                D.hold=D.held_open=0u;", "\n                D.hold=0u;", OUTPUT),
+    # PICKUP
+    ("a read during a play does not end it", "            ++D.reads_in_play;\n            stop(s);\n",
+     "            ++D.reads_in_play;\n", PICKUP),
+    ("a play a read ended not counted", "            ++D.reads_in_play;\n            stop(s);\n", "            stop(s);\n",
+     PICKUP),
+    ("a read ends a paused, an ended and a lost play too",
+     "        if(D.state==KUI_TOY_CDDA_PLAYING) {\n            ++D.reads_in_play;",
+     "        if(D.state!=KUI_TOY_CDDA_IDLE) {\n            ++D.reads_in_play;", PICKUP),
+    ("a DMA read keeps the play", "    case KUI_GD_PIOREAD: case KUI_GD_DMAREAD:\n#if KUI_TOY_CDDA_PICKUP",
+     "    case KUI_GD_PIOREAD:\n#if KUI_TOY_CDDA_PICKUP", PICKUP),
+    ("a PIO read keeps the play", "    case KUI_GD_PIOREAD: case KUI_GD_DMAREAD:\n#if KUI_TOY_CDDA_PICKUP",
+     "    case KUI_GD_DMAREAD:\n#if KUI_TOY_CDDA_PICKUP", PICKUP),
+    ("a play a read ended leaves its 3", "    s->drive_status=1u;D.state=KUI_TOY_CDDA_IDLE;",
+     "    s->drive_status=s->drive_status;D.state=KUI_TOY_CDDA_IDLE;", PICKUP),
+    ("a play a read ended keeps its generation", "    s->drive_status=1u;D.state=KUI_TOY_CDDA_IDLE;++D.generation;++D.stops;",
+     "    s->drive_status=1u;D.state=KUI_TOY_CDDA_IDLE;++D.stops;", PICKUP),
+    ("a held play a read ended held on", "            ++D.reads_in_play;\n            stop(s);\n",
+     "            ++D.reads_in_play;\n            if(!D.hold)stop(s);\n", OUTPUT + PICKUP),
 ]
 
 
 def run(index, work):
     name, old, new = MUTATIONS[index][:3]
-    recipe = RECIPE + (OUTPUT if len(MUTATIONS[index]) > 3 else [])
+    recipe = RECIPE + (MUTATIONS[index][3] if len(MUTATIONS[index]) > 3 else [])
     text = PLAYER.read_text()
     if text.count(old) != 1:
         return index, "not applied (%d matches)" % text.count(old)

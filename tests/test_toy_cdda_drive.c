@@ -49,6 +49,9 @@
 #ifndef KUI_TOY_CDDA_KEEP
 #define KUI_TOY_CDDA_KEEP 0
 #endif
+#ifndef KUI_TOY_CDDA_PICKUP
+#define KUI_TOY_CDDA_PICKUP 0
+#endif
 
 static unsigned long checks;
 #define CHECK(x) do { ++checks; if(!(x)) { \
@@ -422,6 +425,7 @@ static void by_fad(void) {
     ++scenarios;
 }
 
+#if !KUI_TOY_CDDA_PICKUP
 /* MDK2 and Bangai-O read the status while they load: during a play every
  * call answers 3, around the reads, and the window's rule keeps seeing the
  * data position: after a REQ_STAT or a GETSCD it is the last sector read. */
@@ -443,6 +447,7 @@ static void reads_during_play(void) {
     CHECK(kui_toy_cdda_drive.reads_in_play == 4u);
     ++scenarios;
 }
+#endif
 
 /* SEEK, STOP and INIT end a play: the service's own answers from then on. The
  * functions INIT and RESET too, and an ABORT of the play before its EXEC. */
@@ -623,7 +628,165 @@ static void interrupt_delivers(uint32_t sectors, bool reports) {
     }
 }
 
-#if KUI_TOY_CDDA_KEEP
+#if KUI_TOY_CDDA_PICKUP
+/* Test 102 (PICKUP): a drive has one pickup. A data read seen while the drive
+ * plays ends the play as STOP does, in the visit that first sees the read
+ * (the one the low reader starts it in, inside the request's own call). From
+ * there every answer and every word of the service is the twin's, which never
+ * played: the status, the positions, the read's progress. The music comes
+ * back with the game's next PLAY and with nothing else. A read while the
+ * drive is paused, ended or lost moves nothing, and a read the service
+ * refuses reaches no drive. */
+static void read_params(uint32_t lba, uint32_t count) {
+    for(int i = 0; i < 2; ++i) {
+        put(i, PARAM, lba + 150u); put(i, PARAM + 4u, count); put(i, PARAM + 8u, BUFFER); put(i, PARAM + 12u, 0u);
+    }
+}
+static void read_ends_play(void) {
+    /* Beside the twin. */
+    fresh();
+    twin_but_status = true;
+    finish(request(KUI_RETAIL_GD_PLAY, 4u, 4u, 15u, 0u));
+    ticks(ticks_for(300u));
+    CHECK(drive() == 3u && kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING && twin.drive_status == 1u);
+    /* Refused by the service (below FAD 150): no command, the play goes on. */
+    for(int i = 0; i < 2; ++i) { put(i, PARAM, 100u); put(i, PARAM + 4u, 4u); put(i, PARAM + 8u, BUFFER); put(i, PARAM + 12u, 0u); }
+    CHECK(call(KUI_GD_REQUEST, KUI_GD_PIOREAD, PARAM) <= 0);
+    CHECK(drive() == 3u && kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING && !kui_toy_cdda_drive.reads_in_play);
+    /* 24 sectors, 8 of them from an open window at the read's start. */
+    const uint32_t generation = kui_toy_cdda_drive.generation, stops = kui_toy_cdda_drive.stops;
+    delivered = 8u;
+    read_params(45300u, 24u);
+    const int32_t token = call(KUI_GD_REQUEST, KUI_GD_PIOREAD, PARAM);
+    CHECK(token > 0);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 1u);
+    CHECK(kui_toy_cdda_drive.stops == stops + 1u && kui_toy_cdda_drive.generation == generation + 1u);
+    CHECK(R.shared.service.drive_status == 1u && R.shared.service.completed_bytes == 8u * 2048u);
+    CHECK(R.shared.service.position_lba == 45307u && !kui_toy_cdda_drive.keeps);
+    /* Function 4 answers 1 in both, and from here the twin is held in every
+     * word, the status and that answer too. */
+    CHECK(drive() == 1u);
+    twin_but_status = false;
+    (void)call(KUI_GD_EXEC, 0u, 0u);
+    interrupt_delivers(14u, false);
+    delivered = 20u;
+    CHECK(check(token) == KUI_GD_PROCESSING && drive() == 1u);
+    interrupt_delivers(24u, true);
+    CHECK(!R.shared.service.pending && check(token) == KUI_GD_COMPLETED);
+    CHECK(R.shared.service.position_lba == 45300u + 23u && R.shared.service.diag.sectors_read == 24u);
+    /* More reads count nothing; the positions asked for are the data's. */
+    data_read(45400u, 17u);
+    uint32_t status, track;
+    CHECK(req_stat(&status, &track) == 45400u + 16u + 150u && status == 1u && track == 3u);
+    (void)subcode_fad(NULL, NULL);
+    (void)raw_q_fad();
+    CHECK(kui_toy_cdda_drive.reads_in_play == 1u && !kui_toy_cdda_drive.projections && !kui_toy_cdda_drive.keeps);
+    /* No RELEASE and no PAUSE brings it back, and no time. */
+    finish(request(KUI_RETAIL_GD_RELEASE, 0u, 0u, 0u, 0u));
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && drive() == 1u);
+    finish(request(KUI_RETAIL_GD_PAUSE, 0u, 0u, 0u, 0u));
+    ticks(ticks_for(500u));
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && drive() == 1u);
+    /* The next PLAY does; a DMA read ends that one as well. */
+    twin_but_status = true;
+    finish(request(KUI_RETAIL_GD_PLAY, 5u, 5u, 15u, 0u));
+    CHECK(drive() == 3u && kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING && kui_toy_cdda_drive.first == 70150u);
+    delivered = 0u;
+    read_params(45500u, 6u);
+    const int32_t dma = call(KUI_GD_REQUEST, KUI_GD_DMAREAD, PARAM);
+    CHECK(dma > 0 && kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 2u);
+    CHECK(R.shared.service.drive_status == 1u && drive() == 1u);
+    twin_but_status = false;
+    (void)call(KUI_GD_EXEC, 0u, 0u);
+    delivered = 6u;
+    CHECK(check(dma) == KUI_GD_COMPLETED && drive() == 1u);
+    CHECK(kui_toy_cdda_drive.plays == 2u && kui_toy_cdda_drive.stops == stops + 2u);
+    ++scenarios;
+
+    /* The positions, without the twin: the play's until the read, the data's
+     * behind it, and a new play's from its range's start. */
+    fresh();
+    twin_on = false;
+    finish(request(KUI_RETAIL_GD_PLAY, 4u, 4u, 15u, 0u));
+    ticks(ticks_for(450u));
+    CHECK(req_stat(&status, &track) == 60000u + 150u + 450u && status == 3u && track == 4u);
+    CHECK(kui_toy_cdda_drive.projections == 1u);
+    data_read(45200u, 23u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 1u);
+    ticks(ticks_for(75u));
+    CHECK(req_stat(&status, &track) == 45200u + 22u + 150u && status == 1u && track == 3u);
+    (void)subcode_fad(NULL, NULL);
+    CHECK(kui_toy_cdda_drive.projections == 1u);
+    CHECK(R.shared.service.position_lba == 45200u + 22u && drive() == 1u);
+    /* A failed read ended it all the same: the drive went for the data. */
+    finish(request(KUI_RETAIL_GD_PLAY, 4u, 4u, 15u, 0u));
+    CHECK(drive() == 3u);
+    delivered = 0u;
+    const int32_t bad = request(KUI_GD_PIOREAD, 45500u + 150u, 10u, BUFFER, 0u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 2u);
+    delivered = 4u; failure = KUI_GD_ERROR_IO;
+    CHECK(drive() == 1u && !R.shared.service.pending && check(bad) == KUI_GD_FAILED);
+    failure = 0u;
+    finish(request(KUI_RETAIL_GD_PLAY, 6u, 6u, 15u, 0u));
+    ticks(ticks_for(40u));
+    CHECK(req_stat(&status, &track) == 71000u + 150u + 40u && status == 3u && track == 6u);
+    CHECK(kui_toy_cdda_drive.plays == 3u && kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING);
+    ++scenarios;
+
+    /* Paused: the read moves nothing, and RELEASE goes on from the pause. */
+    fresh();
+    twin_on = false;
+    finish(request(KUI_RETAIL_GD_PLAY, 4u, 4u, 15u, 0u));
+    ticks(ticks_for(200u));
+    finish(request(KUI_RETAIL_GD_PAUSE, 0u, 0u, 0u, 0u));
+    const uint32_t paused = req_stat(&status, NULL);
+    CHECK(paused == 60000u + 150u + 200u && status == 1u);
+    data_read(45700u, 12u);
+    ticks(ticks_for(900u));
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_PAUSED && !kui_toy_cdda_drive.reads_in_play && drive() == 1u);
+    CHECK(req_stat(NULL, NULL) == paused);
+    finish(request(KUI_RETAIL_GD_RELEASE, 0u, 0u, 0u, 0u));
+    ticks(ticks_for(30u));
+    CHECK(drive() == 3u && req_stat(NULL, NULL) == paused + 30u);
+    /* Ended: likewise; it stands at its last sector. */
+    finish(request(KUI_RETAIL_GD_PLAY, 5u, 5u, 0u, 0u));
+    ticks(ticks_for(850u));
+    CHECK(drive() == 1u && kui_toy_cdda_drive.state == KUI_TOY_CDDA_ENDED);
+    data_read(45800u, 12u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_ENDED && !kui_toy_cdda_drive.reads_in_play && drive() == 1u);
+    /* Lost to the clock: likewise. */
+    finish(request(KUI_RETAIL_GD_PLAY, 4u, 4u, 15u, 0u));
+    tcr = 0x0003u;
+    CHECK(drive() == 1u && kui_toy_cdda_drive.state == KUI_TOY_CDDA_LOST);
+    data_read(45900u, 5u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_LOST && !kui_toy_cdda_drive.reads_in_play);
+    tcr = 0x0002u;
+    ++scenarios;
+#if defined(KUI_TOY_CDDA_OUTPUT) && KUI_TOY_CDDA_OUTPUT
+
+    /* A play the sound output holds while it primes its ring ends the same
+     * way, and nothing is held behind it until a new play. */
+    fresh();
+    twin_on = false;
+    finish(request(KUI_RETAIL_GD_PLAY, 5u, 5u, 15u, 0u));
+    ticks(ticks_for(10u));
+    kui_toy_cdda_player_hold(KUI_TOY_CDDA_HOLD);
+    CHECK(kui_toy_cdda_drive.hold && drive() == 3u);
+    data_read(45200u, 9u);
+    CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE && kui_toy_cdda_drive.reads_in_play == 1u && drive() == 1u);
+    const struct kui_toy_cdda_drive stopped = kui_toy_cdda_drive;
+    kui_toy_cdda_player_hold(KUI_TOY_CDDA_HOLD);
+    kui_toy_cdda_player_hold(KUI_TOY_CDDA_SOUNDS);
+    kui_toy_cdda_player_hold(KUI_TOY_CDDA_LET_GO);
+    CHECK(!memcmp(&stopped, &kui_toy_cdda_drive, sizeof(stopped)));
+    finish(request(KUI_RETAIL_GD_PLAY, 5u, 5u, 15u, 0u));
+    CHECK(!kui_toy_cdda_drive.hold && !kui_toy_cdda_drive.held_open && drive() == 3u);
+    ticks(ticks_for(20u));
+    CHECK(req_stat(NULL, NULL) == 70150u + 150u + 20u);
+    ++scenarios;
+#endif
+}
+#elif KUI_TOY_CDDA_KEEP
 /* KEEP: MDK2 and Bangai-O ask for the drive's status between the pieces of a
  * load. The engine delivers in the visit (an open window's sectors at the
  * read's start, then the low reader's as it reads) and from the card's
@@ -900,11 +1063,15 @@ int main(void) {
     once_and_twice();
     ranges();
     by_fad();
+#if KUI_TOY_CDDA_PICKUP
+    read_ends_play();
+#else
     reads_during_play();
 #if KUI_TOY_CDDA_KEEP
     keep_through_reads();
 #else
     status_through_reads();
+#endif
 #endif
     ends();
     library_order();
@@ -914,6 +1081,7 @@ int main(void) {
 #endif
     printf("PASS Test 84 drive: %u scenarios, %lu checks; with no play every answer and every service word "
            "is the twin service's without a player%s\n", scenarios, checks,
+           KUI_TOY_CDDA_PICKUP ? "; a data read ends a play (PICKUP), and from the read on every word is the twin's" :
            KUI_TOY_CDDA_KEEP ? "; through a play's reads (KEEP) status 3 and every other word the twin's" :
            "; without KEEP a play's reads answer 1");
     return 0;

@@ -350,10 +350,25 @@ static void cd_frames(unsigned frames, unsigned poll_every) {
 }
 /* A read of the game's while the worker's heartbeat goes on: by a caller the
  * reader does not know, as plain_read, with a heartbeat every few rounds.
- * The status asked in between is the playing drive's. */
+ * The status asked in between is the playing drive's; with Test 102's PICKUP
+ * the read has ended the play that stood (`playing`) in its own request's
+ * call, counted once, and the status asked in between is a drive's that
+ * reads. */
 static void cd_read(uint32_t lba, uint32_t count, bool playing) {
+#if KUI_TOY_CDDA_PICKUP
+    const uint32_t ended = kui_toy_cdda_drive.reads_in_play, generation = kui_toy_cdda_drive.generation;
+    const uint32_t stops = kui_toy_cdda_drive.stops;
+    CHECK(playing == (kui_toy_cdda_drive.state == KUI_TOY_CDDA_PLAYING));
+#endif
     memset(ram + (OUTPUT - BEGIN), 0xa5, 64u * 2352u + 16u);
     const int32_t token = request(lba, count, OUTPUT);
+#if KUI_TOY_CDDA_PICKUP
+    CHECK(kui_toy_cdda_drive.state != KUI_TOY_CDDA_PLAYING);
+    CHECK(kui_toy_cdda_drive.reads_in_play == ended + (playing ? 1u : 0u));
+    CHECK(kui_toy_cdda_drive.generation == generation + (playing ? 1u : 0u));
+    CHECK(kui_toy_cdda_drive.stops == stops + (playing ? 1u : 0u) && !kui_toy_cdda_drive.keeps);
+    if(playing) CHECK(kui_toy_cdda_drive.state == KUI_TOY_CDDA_IDLE);
+#endif
     invariants();
     int32_t status = KUI_GD_PROCESSING;
     for(unsigned n = 0u; status == KUI_GD_PROCESSING; ++n) {
@@ -361,7 +376,11 @@ static void cd_read(uint32_t lba, uint32_t count, bool playing) {
         (void)hardware();
         if(n % 3u == 0u) CHECK(gd(KUI_GD_EXEC, 0, 0) == 0);
         if(n % 4u == 1u) cd_beat();
+#if KUI_TOY_CDDA_PICKUP
+        if(playing && n % 5u == 2u) CHECK(cd_status() == 1u);
+#else
         if(playing && n % 5u == 2u) CHECK(cd_status() == 3u);
+#endif
         status = gd(KUI_GD_CHECK, (uint32_t)token, STATUS);
         invariants();
     }
@@ -597,7 +616,12 @@ static void cd_dead_block(void) {
  * the visit that finds it and is served as it always was, by the low reader
  * or through a window; the audio comes back behind it at the byte it had
  * got to. A window that stays open behind a read keeps the card: the audio
- * waits for it. */
+ * waits for it.
+ *
+ * With Test 102's PICKUP the read ends the play too: nothing is wanted of
+ * the card from the next heartbeat, a window that follows stands for as long
+ * as the game sends no PLAY, and the game's next PLAY has the audio back
+ * from its first byte. The game's reads are the same ones, served the same. */
 static void cd_reads(uint32_t mean, unsigned dense) {
     cd_open();
     const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
@@ -611,6 +635,64 @@ static void cd_reads(uint32_t mean, unsigned dense) {
     cd_read(45210u, 20u, true);
     CHECK(mail->data_halts == 1u && !stream_on() && !c->movie_ahead.variant && report()->n.starts == window_starts);
     unsigned long bytes = cap.bytes;
+#if KUI_TOY_CDDA_PICKUP
+    /* Test 102 (PICKUP): every status asked until that read was the playing
+     * drive's, and none since. The first heartbeat behind it tells the
+     * auxiliary that nothing is wanted; from then on the audio has no visit,
+     * no card work and no byte, for as long as the game sends no PLAY. */
+    const struct kui_toy_cdda_listener *l = &kui_toy_cdda_listener;
+    CHECK(cd_status_3 && !cd_status_other && kui_toy_cdda_drive.reads_in_play == 1u);
+    cd_frames(1u, 1u);
+    CHECK(!mail->have_generation && !l->want.generation && mail->card == KUI_TOY_CDDA_CARD_IDLE && cd_status_other == 1u);
+    const unsigned long ticks = cd_ticks, status_3 = cd_status_3;
+    const unsigned clocks = card.clocks;
+    const uint32_t streams = mail->wire.starts, polled = mail->seek_blocks + mail->seek_waits;
+    cd_frames(30u, 3u);
+    CHECK(cap.bytes == bytes && cap.begun == 1u && cd_ticks == ticks && card.clocks == clocks && !stream_on());
+    CHECK(cd_status_3 == status_3 && cd_status_other == 11u && mail->wire.starts == streams &&
+        mail->seek_blocks + mail->seek_waits == polled && mail->data_halts == 1u);
+    /* Reads one behind the other, with no play: the second opens a window,
+     * and it stands; the audio asks for nothing, and is given nothing up. */
+    cd_read(45040u, 5u, false);
+    cd_read(45045u, 5u, false);
+    CHECK(c->movie_ahead.variant == OTHER_WINDOW && report()->n.starts > window_starts && mail->data_halts == 1u);
+    const uint32_t closes = report()->stops[KUI_TOY_WIRE_STOP_CLOSE], windows = report()->other_windows;
+    const uint32_t commands = report()->drops[KUI_TOY_WIRE_DROP_COMMAND];
+    cd_frames(20u, 3u);
+    CHECK(c->movie_ahead.variant == OTHER_WINDOW && !mail->yields && cap.bytes == bytes && cd_ticks == ticks);
+    CHECK(report()->stops[KUI_TOY_WIRE_STOP_CLOSE] == closes && mail->wire.starts == streams);
+    /* The game plays again. A command that is no read gives the window up,
+     * as it always did, and is counted so: with PICKUP a window and a play
+     * never stand together, and nothing is yielded. The audio is back from
+     * the play's first byte, by a stream of its own. */
+    cd_play(cd_a, cd_c, 15u);
+    CHECK(!c->movie_ahead.variant && report()->drops[KUI_TOY_WIRE_DROP_COMMAND] == commands + 1u);
+    CHECK(report()->stops[KUI_TOY_WIRE_STOP_CLOSE] == closes + 1u && report()->other_windows == windows);
+    cd_frames(10u, 3u);
+    CHECK(cap.bytes > bytes && cap.begun == 2u && stream_on() && mail->wire.starts == streams + 1u && !mail->yields);
+    /* The read that follows on from the last one ends this play as it ends
+     * the audio's stream, and has a window again. */
+    cd_read(45050u, 20u, true);
+    CHECK(c->movie_ahead.variant == OTHER_WINDOW && c->stats.hit_requests == 2u && mail->data_halts == 2u);
+    CHECK(report()->other_windows == windows + 1u && !mail->yields);
+    /* One elsewhere ends the window. No play stands: nothing of the audio's
+     * follows it. */
+    cd_read(45020u, 10u, false);
+    CHECK(!c->movie_ahead.variant);
+    cd_frames(2u, 1u);
+    bytes = cap.bytes;
+    const unsigned long begun = cap.begun, idle_ticks = cd_ticks;
+    cd_frames(20u, 3u);
+    CHECK(cap.bytes == bytes && !stream_on() && !mail->have_generation && cd_ticks == idle_ticks);
+    /* And the game plays once more, with no window: the audio from the
+     * play's first byte again (cd_beat and the capture hold it to that). */
+    const unsigned long before_3 = cd_status_3, before_other = cd_status_other;
+    cd_play(cd_a, cd_c, 15u);
+    cd_frames(60u, 3u);
+    CHECK(cap.bytes > bytes && cap.begun == begun + 1u && stream_on() && !c->movie_ahead.variant);
+    CHECK(cd_status_3 == before_3 + 20u && cd_status_other == before_other);
+    CHECK(kui_toy_cdda_drive.reads_in_play == 2u && kui_toy_cdda_drive.plays == 3u && !kui_toy_cdda_drive.keeps);
+#else
     cd_frames(30u, 3u);
     CHECK(cap.bytes > bytes && cap.begun == 1u);
     /* Reads one behind the other: the second opens a window, and its
@@ -659,6 +741,7 @@ static void cd_reads(uint32_t mean, unsigned dense) {
     /* Every status asked while the music played was the playing drive's,
      * the reads' own polls among them (KEEP). */
     CHECK(cd_status_3 && !cd_status_other && kui_toy_cdda_drive.reads_in_play == 5u && kui_toy_cdda_drive.keeps);
+#endif
     cd_counts();
     CHECK(!R.shared.stream.stats.foreign && !mail->refused && !mail->declined && !mail->external_halts);
     stall_mean = 0u;
@@ -1085,7 +1168,8 @@ static void cd_yield(void) {
 /* The card's wait in the seek is the low reader's slices: a heartbeat's
  * visit clocks one slice of it and leaves, and a later one takes it up. A
  * read of the game's that comes while it waits is served as always, with its
- * window where it follows on, and the audio begins again behind it. */
+ * window where it follows on, and the audio begins again behind it (with
+ * Test 102's PICKUP: behind the game's next PLAY). */
 static void cd_slices(void) {
     cd_open();
     const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
@@ -1115,9 +1199,16 @@ static void cd_slices(void) {
     /* A read of the game's, by the low reader; then the audio's search
      * waits again (the play paused and released: begun afresh). */
     cd_read(45040u, 5u, true);
+#if KUI_TOY_CDDA_PICKUP
+    /* (Test 102's PICKUP: the read ended the play, and the game plays again.) */
+    cd_frames(2u, 0u);
+    CHECK(!mail->have_generation && mail->card == KUI_TOY_CDDA_CARD_IDLE);
+    cd_play(cd_a, cd_a, 15u);
+#else
     cd_command(KUI_RETAIL_GD_PAUSE, 0u, 0u, 0u);
     cd_frames(2u, 0u);
     cd_command(KUI_RETAIL_GD_RELEASE, 0u, 0u, 0u);
+#endif
     cd_frames(2u, 0u);
     CHECK(R.shared.stream.state == 5u && !stream_on() && mail->card == KUI_TOY_CDDA_CARD_SEEKING);
     /* The read that follows on from the last one comes while it waits: the
@@ -1127,6 +1218,17 @@ static void cd_slices(void) {
     cd_read(45045u, 5u, true);
     CHECK(mail->data_halts == halts + 1u && c->movie_ahead.variant == OTHER_WINDOW && c->stats.hit_requests == 1u);
     cd_frames(5u, 3u);
+#if KUI_TOY_CDDA_PICKUP
+    /* (PICKUP: that read ended the play in its search; the window stands,
+     * and nothing is wanted of the card. A read elsewhere ends the window,
+     * and the game plays again: the audio searches, and goes on.) */
+    CHECK(cap.bytes == bytes && c->movie_ahead.variant == OTHER_WINDOW && !mail->yields && !mail->have_generation);
+    cd_read(45100u, 12u, false);
+    CHECK(!c->movie_ahead.variant);
+    cd_play(cd_a, cd_a, 15u);
+    cd_frames(25u, 3u);
+    CHECK(cap.bytes > bytes && stream_on() && !c->movie_ahead.variant && !mail->yields);
+#else
 #if KUI_TOY_CDDA_YIELD
     /* (Test 85's YIELD: the consumer, begun afresh, holds nothing and says
      * so, and the window is given up for it at once.) */
@@ -1138,6 +1240,7 @@ static void cd_slices(void) {
     cd_read(45100u, 12u, true);
     cd_frames(25u, 3u);
     CHECK(cap.bytes > bytes && stream_on() && !c->movie_ahead.variant);
+#endif
     /* And the card's busy time behind a stop command, 150 bytes of it: the
      * read ends the audio's stream, and what the audio then asks of the card
      * waits for the card to end its command, in slices too. */
@@ -1146,6 +1249,10 @@ static void cd_slices(void) {
     halts = mail->data_halts;
     cd_read(45200u, 12u, true);
     CHECK(mail->data_halts == halts + 1u);
+#if KUI_TOY_CDDA_PICKUP
+    /* (PICKUP: asked by the game's next play.) */
+    cd_play(cd_a, cd_a, 15u);
+#endif
     bytes = cap.bytes;
     unsigned waits = 0u;
     for(unsigned n = 0u; n < 12u && cap.bytes == bytes; ++n) {
@@ -1159,7 +1266,14 @@ static void cd_slices(void) {
     CHECK(waits >= 2u && cap.bytes > bytes);
     cd_read(45100u, 12u, true);
     cd_frames(15u, 3u);
+#if KUI_TOY_CDDA_PICKUP
+    /* (PICKUP: four plays, three of them with a byte of theirs handed on;
+     * the one a read ended in its search had none.) */
+    CHECK(cd_wait_most <= KUI_SCI_STREAM_TOKEN_SLICE + 40u && cap.begun == 3u && kui_toy_cdda_drive.plays == 4u &&
+        kui_toy_cdda_drive.reads_in_play == 4u && !stream_on() && !mail->have_generation);
+#else
     CHECK(cd_wait_most <= KUI_SCI_STREAM_TOKEN_SLICE + 40u && cap.begun == 2u);
+#endif
     CHECK(!R.shared.stream.token_bounded && R.shared.stream.token_budget == budget);
     cd_counts();
     plain_command(KUI_GD_STOP, 0u);
@@ -1170,7 +1284,9 @@ static void cd_slices(void) {
 /* The card asked of the reader while the audio's stream runs (the report's
  * save): the loan's quiesce stops the stream, the card's command is ended
  * and the card handed over. Given back, the audio finds its stream ended and
- * goes on behind the game's next read at the byte it had got to. */
+ * goes on behind the game's next read at the byte it had got to (with Test
+ * 102's PICKUP that read ends the play: behind the game's next PLAY, from
+ * the play's first byte). */
 static void cd_lent(void) {
     cd_open();
     const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
@@ -1205,10 +1321,15 @@ static void cd_lent(void) {
      * slow to answer), and says so: it does not think that it still streams. */
     card.nac_first = 300u;
     cd_read(45100u, 10u, true);
+#if KUI_TOY_CDDA_PICKUP
+    cd_frames(2u, 0u);
+    CHECK(!mail->have_generation && mail->card == KUI_TOY_CDDA_CARD_IDLE && cap.bytes == bytes && card.clocks != clocks);
+    cd_play(cd_a, cd_a, 15u);
+#endif
     cd_frames(1u, 0u);
     CHECK(R.shared.stream.state == 5u && mail->card == KUI_TOY_CDDA_CARD_SEEKING && cap.bytes == bytes);
     cd_frames(20u, 3u);
-    CHECK(cap.bytes > bytes && cap.begun == 1u && stream_on() && mail->external_halts == 1u);
+    CHECK(cap.bytes > bytes && cap.begun == 1u + KUI_TOY_CDDA_PICKUP && stream_on() && mail->external_halts == 1u);
     /* The game's library writes the interrupt levels for its own devices,
      * and with them the SCI's: the next visit a heartbeat makes for the
      * stream puts the reader's back. (The consumer makes none while it has
@@ -1236,8 +1357,13 @@ static void cd_lent(void) {
     bytes = cap.bytes;
     cd_read(45200u, 10u, true);
     CHECK(mail->external_halts == 2u && mail->data_halts == halts);
+#if KUI_TOY_CDDA_PICKUP
+    cd_frames(2u, 0u);
+    CHECK(!mail->have_generation && cap.bytes == bytes);
+    cd_play(cd_a, cd_a, 15u);
+#endif
     cd_frames(20u, 3u);
-    CHECK(cap.bytes > bytes && cap.begun == 1u && stream_on());
+    CHECK(cap.bytes > bytes && cap.begun == 1u + 2u * KUI_TOY_CDDA_PICKUP && stream_on());
     cd_counts();
     plain_command(KUI_GD_STOP, 0u);
     cd_frames(2u, 0u);
@@ -1724,9 +1850,17 @@ static void cd_scenarios(void) {
            "sends whole given up after eight tries, the rest in silence\n");
     cd_reads(0u, 0u);
     cd_reads(6000u, 5u);
+#if KUI_TOY_CDDA_PICKUP
+    printf("  the game's reads during the music (Test 102's PICKUP): the first ends the play and the audio's stream "
+           "at once, and each is the image's to the byte, by the low reader and through a window; nothing of the "
+           "audio's is asked of the card until the game's next PLAY, which gives a standing window up as a command "
+           "does and has the audio from its first byte; the status is the playing drive's until the read, and never "
+           "after it\n");
+#else
     printf("  the game's reads during the music: each ends the audio's stream at once and is the image's to the "
            "byte, by the low reader and through a window; the audio waits for a window that stays open and goes on "
            "behind the reads at the byte it had got to; the status stays the playing drive's\n");
+#endif
     cd_ends();
     cd_stops();
     cd_unpolled();
