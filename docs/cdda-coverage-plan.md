@@ -211,9 +211,9 @@ with it Off, is a finding too: the timer rule is not in yet (1c).
 | Plays, no ring run dry [console, report] | F1 World Grand Prix (US), F1 World Grand Prix II (PAL), Jah-Mong, Zusar Vasar |
 | Silent: no two stream ports left for the music [report] | Coaster Works (US) |
 | Asked for no CD music where played [report]; a screen fault, open [console] | Kitahe Photo Memories |
-| Stops on the reader's page before its first controller poll [console, code] | Dorimaga GD Vol 1 |
-| The console restarts before anything can be chosen [console] | DreamOn Volume 4, Dreamcast Generator (US) |
-| Black screen after the bootstrap [console] | Panzer Front |
+| Its menu comes up; starting a game from it stops on the reader's page (Dorimaga) or fails (DreamOn 4). The same with CD music Off [console] | Dorimaga GD Vol 1, DreamOn Volume 4 |
+| The console restarts. The same with CD music Off [console] | Dreamcast Generator (US) |
+| Black screen after the bootstrap. The same with CD music Off [console] | Panzer Front |
 | Launched; no report and no word yet | Spec Ops Omega Squad |
 
 Group A's 45 soundtrack discs after it [count, console]:
@@ -225,7 +225,7 @@ Group A's 45 soundtrack discs after it [count, console]:
 | Silent for want of two stream ports (3 run, 4 regional copies not run) | 7 |
 | Asked for no CD music where played (Maken X's three, Kitahe) | 4 |
 | On their own adapters (MDK2's two, the US Toy Commander) | 3 |
-| Do not start on this reader (the three demo discs, Panzer Front, Quake III: its PAL disc run, the US one not), or run on other modules (Smash Pack) | 7 |
+| Fail on the CD music reader and on the installed New readers alike (the three demo discs, Panzer Front); Quake III (its PAL disc run on this reader, the US one not); Smash Pack on its own modules | 7 |
 | Not known (Spec Ops) | 1 |
 | Titles not tried (Sengoku Turb F.I.D, Toy Ranger) | 2 |
 
@@ -238,8 +238,8 @@ named now:
 | The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program |
 | An AUDIO64 MIDI/DA hybrid | 2 | Its own driver reading |
 | No two stream ports free: Bangai-O (3 discs, one run), Jet Coaster Dream 2 (run), Coaster Works (2, the US one run), Jet Coaster Dream | 7 | A study: where else the music's two channels can come from. The largest single cause in group A now |
-| A demo disc whose first program starts others: Dorimaga GD Vol 1 stops, DreamOn 4 and Generator restart the console | 3 run | First what the launchers ask (a launch with CD music Off; the programs on the host). If they need their own stage, as Sega Smash Pack has, that is a design of its own and not CD music work |
-| Panzer Front's black screen | 1 | A launch with CD music Off, then its program on the host |
+| A disc of several programs, whose menu starts the games: Dorimaga GD Vol 1, DreamOn 4, Generator | 3 run; about twenty such discs in the 426 by title [estimate] | **Not CD music work**: they fail the same with CD music Off (the owner, 4 December). A reader with a worker stops, by design, when a game starts another program [code]. They need a stage for the disc's launcher, as Sega Smash Pack has: a design of its own, not planned here |
+| Panzer Front's black screen | 1 | **Not the CD music reader's**: the same with CD music Off. A diagnosis of the New readers, with its program on the host; not planned here |
 | Kitahe's screen fault | 1 | Whether it comes again, and with CD music Off |
 | AICADRV runs (Dreamcast Generator) | 1 | A study of AICADRV, which hands all 64 channels out in turn. 13 of its 21 discs are in F, so it comes late. Generator does not start yet (above) |
 | Nasubi no Heya's slowness | 1 | A diagnosis from its report |
@@ -436,13 +436,16 @@ the sound-driver archive is still here).
 is one launch of a minute or so, with nothing to play:
 1. Dorimaga GD Vol 1, DreamOn Volume 4, Dreamcast Generator and Panzer
    Front, each with CD music **Off** and Background loading left On - New
-   (X). Does the game start? If a blue page appears, a photograph of it; if
-   the console restarts, whether a page stood for some seconds first.
-2. Only for those that fail the same way: once more with Background loading
-   Off.
-3. What Spec Ops Omega Squad did.
+   (X). **Done 4 December: all four fail as with CD music On.** The owner:
+   "This probably isn't a CD music issue". Agreed: the four leave this
+   plan's list (Test 102's record, last section).
+2. For those four, once with Background loading Off: whether they run at
+   all from K-UI today. Open; of use to the owner as a player, not to this
+   plan.
+3. What Spec Ops Omega Squad did. Open.
 4. Kitahe, when convenient: whether the game went on after the fault, and
    whether it comes again at the same place, with CD music On and Off.
+   Open.
 
 ## Not established
 
@@ -450,8 +453,10 @@ is one launch of a minute or so, with nothing to play:
   F.I.D, Toy Ranger and the discs with one to three tracks. Group A's 82 is
   a count of programs that pass the checks; the sweep showed that it holds
   launchers of demo discs as well as loaders such as Quake III's.
-- Why the three demo discs and Panzer Front do not start, what Spec Ops
-  did, and what Kitahe's screen fault is.
+- What Spec Ops did, and what Kitahe's screen fault is.
+- For the three demo discs and Panzer Front, which fail with CD music Off
+  as well: which of the readers' stops each one meets, and whether they
+  run with Background loading Off. Not this plan's work.
 - Which driver runs in the discs that carry two.
 - How many AUDIO64 programs share a port picker.
 - Any exit shape, pool size or drive-call rate of groups B to D.

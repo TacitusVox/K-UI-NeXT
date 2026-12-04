@@ -71,19 +71,30 @@ untried discs of the 82 launched on the delivered Test 102 reader
   regional copies not run, that cause covers seven discs of group A.
 - Kitahe Photo Memories asked for no CD music where it was played; a screen
   fault there is open.
-- Three demo discs do not start: Dorimaga GD Vol 1 stops on the worker's
-  page before its first controller poll (code 0x100: the low reader refused
-  or failed something, and this test build's page does not keep what);
+- Three demo discs fail: Dorimaga GD Vol 1 stops on the worker's page (code
+  0x100, every other number zero: a patched exit of the game's or a refusal
+  by the low reader, and this test build's page does not keep which);
   DreamOn Volume 4 and Dreamcast Generator restart the console. On this file
   a game that leaves to the console's menu restarts at once with no page
   (read in the delivered machine code), so a restart does not prove a crash.
 - Panzer Front: black screen after the bootstrap. Spec Ops Omega Squad: a
   launch record only, nothing said.
 
-No cause is established for the last five. Asked of the owner, no build:
-the same discs once with CD music Off (the installed New readers' pages name
-the request), and the game programs uploaded again for the host. Not console
-tests of anything new: Test 102's file is unchanged and stays the baseline.
+**The same four with CD music Off, the same day** [console]: all four fail
+as with CD music On, where an installed New reader takes the game. The
+owner: "This probably isn't a CD music issue". Agreed. On Dorimaga and
+DreamOn 4 the disc's menu comes up and the fault comes when a game is
+started from it: discs of several programs, which a reader with a worker
+stops at by design (the SDK's program loader is among the exits it patches;
+a read aimed at the worker's memory is refused). About twenty of the 426 are
+such discs by title. They and Panzer Front leave the CD music list; they are
+a Games loading matter of their own, not planned. My first reading, that
+Dorimaga stopped before its first controller poll, is withdrawn: the page's
+zero frame rows say only that the worker had seen no controller transfer.
+
+Still open: Spec Ops, Kitahe's screen fault, and whether the four run with
+Background loading Off. Not console tests of anything new: Test 102's file
+is unchanged and stays the baseline.
 
 ## CD music reader, where its next room comes from: design note, 2026-12-04
 

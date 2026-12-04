@@ -54,10 +54,12 @@ RESULT = {
     '1481-T43301M-ZUSAR-VASAR': 'PLAYS (Test 102, sweep)',
     '161-T15128N-COASTER-WORKS': 'SILENT: no two stream ports free (sweep)',
     '653-T14306M-KITAHE-PHOTO-MEMORIES': 'asked for no CD music where played; a screen fault, open (sweep)',
-    '268-6107140-DREAMCAST-MAGAGINE-GD-VOL1': "STOPS on the reader's stop page before its first controller poll (sweep; demo disc)",
-    '354-8320011-50-DREAMON-4': 'RESTARTS the console before anything can be chosen (sweep; demo disc)',
-    '484-51034-DREAMCAST-GENERATOR': 'RESTARTS the console before anything can be chosen (sweep; demo disc)',
-    '865-T2102M-PANZER-FRONT': 'black screen after the bootstrap (sweep; open)',
+    # The four below fail the same with CD music Off (the owner's second note):
+    # not the CD music reader's doing.
+    '268-6107140-DREAMCAST-MAGAGINE-GD-VOL1': 'STOPS when its menu starts a game, CD music On or Off: a disc of several programs (sweep)',
+    '354-8320011-50-DREAMON-4': 'FAILS when its menu starts a game, CD music On or Off: a disc of several programs (sweep)',
+    '484-51034-DREAMCAST-GENERATOR': 'RESTARTS the console, CD music On or Off: a disc of several programs (sweep)',
+    '865-T2102M-PANZER-FRONT': 'black screen after the bootstrap, CD music On or Off (sweep; open)',
     '1217-T41704N-SPECOPS-OMEGA-SQUAD': 'launched, no report saved, no word on it yet (sweep)',
 }
 

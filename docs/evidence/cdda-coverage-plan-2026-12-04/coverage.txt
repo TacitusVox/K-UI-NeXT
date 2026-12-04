@@ -30,9 +30,9 @@ Discs that carry an AUDIO64 MIDI/DA hybrid build: 16 (A 2, D 2, E 12)
 4+     15 MANATEE          J   6107384      CHUCHUTENTOU                                   
 4+     13 MANATEE          E   T44903D 50   COASTER WORKS                                  
 4+     13 MANATEE          U   T15128N      COASTER WORKS                                  SILENT: no two stream ports free (sweep)
-4+      5 AICADRV          U   51034        DREAMCAST GENERATOR                            RESTARTS the console before anything can be chosen (sweep; demo disc)
-4+     13 MANATEE          J   6107140      DREAMCAST MAGAGINE GD VOL1                     STOPS on the reader's stop page before its first controller poll (sweep; demo disc)
-4+      8 AUDIO64+MANATEE  E   8320011 50   DREAMON 4                                      RESTARTS the console before anything can be chosen (sweep; demo disc)
+4+      5 AICADRV          U   51034        DREAMCAST GENERATOR                            RESTARTS the console, CD music On or Off: a disc of several programs (sweep)
+4+     13 MANATEE          J   6107140      DREAMCAST MAGAGINE GD VOL1                     STOPS when its menu starts a game, CD music On or Off: a disc of several programs (sweep)
+4+      8 AUDIO64+MANATEE  E   8320011 50   DREAMON 4                                      FAILS when its menu starts a game, CD music On or Off: a disc of several programs (sweep)
 4+     19 MANATEE          U   T3001N       F1 WORLD GRAND PRIX                            PLAYS (Test 102, sweep)
 4+     20 MANATEE          E   T3002M  50   F1 WORLD GRAND PRIX II                         PLAYS (Test 102, sweep)
 4+     20 MANATEE          J   T3002M       F1 WORLD GRAND PRIX II FOR DREAMCAST           
@@ -49,7 +49,7 @@ Discs that carry an AUDIO64 MIDI/DA hybrid build: 16 (A 2, D 2, E 12)
 4+     25 MANATEE          E   T7020D       MR.DRILLER                                     
 4+     25 MANATEE          J   T1402M       MR.DRILLER                                     
 4+     25 MANATEE          U   T1402N       MR.DRILLER                                     PLAYS (Test 102)
-4+      5 MANATEE          J   T2102M       PANZER FRONT                                   black screen after the bootstrap (sweep; open)
+4+      5 MANATEE          J   T2102M       PANZER FRONT                                   black screen after the bootstrap, CD music On or Off (sweep; open)
 4+      7 MANATEE          U   T-17713N     POD SPEEDZONE                                  PLAYS (Test 102)
 4+     16 AUDIO64+MANATEE  E   MK-5106150   QUAKE 3 ARENA                                  RESTARTS: its own loader overwrites the reader (Test 89)
 4+     16 AUDIO64          U   MK-51061     QUAKE III ARENA                                

@@ -44,6 +44,19 @@ The two photographs (described; the pictures are not kept in the repository)
    the character alike. The text box, lower down, is whole. The photograph
    does not show whether the bands moved or whether the game went on.
 
+The owner's second note, the same day: the same discs with CD music Off
+-----------------------------------------------------------------------
+Asked: Dorimaga, DreamOn 4, Generator and Panzer Front once each with CD
+music Off and Background loading left On - New (X).
+
+"Dorimaga fails when I launch a game, as does dreamon 4. Panzer fails to
+boot again. Generator, same deal. It was identical to CD music on. The blue
+screen I described before with Dorimaga was the same - just the build
+number. This probably isn't a CD music issue"
+
+No photograph with this note. Not said: whether Generator fails at its menu
+or before it; anything about Background loading Off, Spec Ops or Kitahe.
+
 Files here
 ----------
 STREAM.TXT   the report file as uploaded (154,112 bytes, SHA-256

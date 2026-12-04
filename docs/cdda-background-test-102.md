@@ -401,8 +401,11 @@ games, and the list with one to three tracks.
   - It is drawn by the worker (`vmu_native_passive.c`, the suite's rows),
     so the worker was installed and running.
   - 0x100 means the stop was asked for with no error of the worker's own
-    (`kui_vmu_native_passive_report`). In this test build that is what a
-    refusal by the low reader looks like: under the suite's switch its
+    (`kui_vmu_native_passive_report`). One way there is an exit of the
+    game's that the worker patches: the SDK's leave, its clean-up, and its
+    loader for another program (`include/kui/vmu_native_exit.h`). The
+    other, in this test build, is a refusal by the low reader: under the
+    suite's switch its
     `report_fault()` goes straight to the worker's page and keeps neither
     the reason nor the request (`retail_resident.c`). The low reader stops
     for a failed image read, for a drive request it refuses (a command
@@ -415,10 +418,11 @@ games, and the list with one to three tracks.
     first, and the low reader then cannot reach the worker's page; the
     screen would show a header and no rows [code].
   - Both frame rows are zero. The worker records a frame at every
-    controller transfer of the game's that completes
-    (`vmu_native_passive.c:2569`, `:2625`).
-    So none had completed: the stop came before the launcher's first
-    controller poll finished [code].
+    controller transfer of the game's that completes through its hook
+    (`vmu_native_passive.c:2569`, `:2625`), so it had seen none [code].
+    I first read that as a stop before the launcher's first controller
+    poll. The owner's second note (below) shows otherwise: the disc's menu
+    was up and took input. Withdrawn.
 - **What this file does when a game calls the console's menu functions**
   [build: the delivered file's machine code, `kui_retail_menu_hook` and
   `kui_retail_menu_return`]:
@@ -443,7 +447,9 @@ games, and the list with one to three tracks.
   routes, none checked [inference]: the launcher leaves to the console's
   menu, which this file turns into a restart with no page (above); it
   calls another firmware function, which the reader hands on; it loads its
-  next program over memory the reader holds; or it crashes.
+  next program over memory the reader holds; or it crashes. (The second
+  note makes the first of these unlikely: with CD music Off a page would
+  stand before the restart, and none was reported.)
 - **Which request Dorimaga's launcher made.** The page in this test build
   drops it. The installed readers keep more [code, today's source; the
   installed build is older]: a New reader's stop page shows the last drive
@@ -482,3 +488,51 @@ Test 91's reasons R6 to R10].
 And on the host, once the game programs are uploaded again (step A2): the
 three launchers' and Panzer Front's programs read against the reader's
 table of requests and its memory.
+
+### The check with CD music Off, 4 December (the owner's second note)
+
+The owner's words: "Dorimaga fails when I launch a game, as does dreamon 4.
+Panzer fails to boot again. Generator, same deal. It was identical to CD
+music on. The blue screen I described before with Dorimaga was the same -
+just the build number. This probably isn't a CD music issue". No
+photograph this time.
+
+Read as: on Dorimaga and DreamOn 4 the disc's own menu comes up, and the
+fault comes when a game is started from it; Panzer Front never gets past
+the black screen; Generator fails as before (whether at its menu or before
+it, the note does not say). All four behave the same with CD music Off,
+where an installed New reader takes the game.
+
+- **None of the four is the CD music reader's doing** [console]. The
+  installed New readers fail the same way. The owner's conclusion stands.
+- **They are discs of several programs, as the owner guessed at the
+  start.** A reader with a worker cannot follow a game into the next
+  program, by design [code]:
+  - the SDK's loader for another program is among the exits such a reader
+    patches, where the program has one, to stop there: "Intercept the
+    loader before file reads or cleanup" (`include/kui/vmu_native_exit.h`);
+  - a read aimed at the worker's own memory is refused
+    (`native_background_map`); and a program started some other way would
+    run with the worker's memory inside its own.
+
+  Which of these stops which disc is not established. Dorimaga's page had
+  seen no controller transfer although a menu was taking input, so the
+  menu's program is not the one the worker's hooks were put into
+  [inference: the disc's first program starts the menu as a second one].
+- **How many discs are of this kind:** about twenty of the 426, by their
+  titles: DreamOn (8), Dorimaga GD (5), Dreamcast Express (3), Dreamcast
+  Generator (2), one Official Dreamcast Magazine disc and one two-game demo
+  disc [an estimate from titles; no program was read]. Their CD tracks
+  belong mostly to the games inside them.
+- **Panzer Front** fails with CD music Off too, so its black screen is not
+  the CD music reader's either. Whether it is any New reader's lease or
+  hooks, or K-UI's native reading as such, is open.
+- Not reported: a launch with Background loading Off (which has no worker,
+  and would say whether these discs run at all from K-UI today), Spec Ops,
+  and Kitahe's follow-up.
+
+What follows for the CD music work: these four leave its list. They are a
+Games loading matter of their own (a stage for a disc's launcher, as Sega
+Smash Pack has; and for Panzer Front a diagnosis of the New readers), not
+planned here. Until then K-UI offers them New (X) and the CD music reader
+although neither can run them, which a later K-UI should not do.
