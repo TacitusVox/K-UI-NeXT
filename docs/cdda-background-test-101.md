@@ -205,3 +205,27 @@ order proposed to the owner:
 3. Bangai-O and Jet Coaster Dream 2, silent by design today.
 4. Small: the report's host test that expects TEST 95, the quiet check's
    RESERVE word, the independent review of Test 99 that was stopped.
+
+## Regression set, 4 December 2026 (same file)
+
+The owner ran POD SpeedZone, Mr. Driller and ChuChu Rocket on module
+`25e890cc3fde` (slots 3 to 5 of the same survey file,
+`docs/evidence/cdda-background-test-101/console-2026-12-04-regression/`).
+Tetsuman and Sega GT were not run. No timing files and no listening notes
+came with it.
+
+| | Music | Rings run dry | Read again a second | Rebuilt | The game's own reads in a play | Earlier |
+|---|---|---|---|---|---|---|
+| Mr. Driller | 89 s | 0 | 0.18 | 6.4% | 0 | 0.17 to 0.20, none dry (Tests 91, 92) |
+| ChuChu Rocket | 101 s | 1 | 0.47 | 6.8% | 2 | one a session in Tests 86 to 92; 0.32, 6.74% |
+| POD SpeedZone | 134 s | 8 (3.6 a minute) | 0.63 | 6.5% | 596 | 6 in 102 s (Test 87), 9 in 63 s (Test 85) |
+
+- **Nothing is worse than before Test 101.** Mr. Driller is at the quiet
+  floor. ChuChu Rocket's one dry ring and POD's are the ones these games
+  had in every earlier round.
+- **POD's dry rings are another fault than Toy Commander's.** The game
+  reads its disc during the music: 596 reads in a play, 67 of the audio's
+  streams ended for a read of the game's, 41 windows given up. The wait
+  behind a lost byte does nothing for that. [inf] It is the next audible
+  fault of this reader.
+- No key dropped and no channel taken in any of the three.
