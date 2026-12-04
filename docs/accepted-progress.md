@@ -64,9 +64,10 @@ music reader only, build `07c486869f56`, manual copy, for K-UI `8e1161da2808`
 heartbeat the reader keeps slots 62 and 63 marked in use in the game's own
 table, for the verified PAL V1.021 and US V1.022 programs only, so the game's
 allocator passes them by. Host model, linked stack audit, and the linked rule
-run over both of the owner's programs: pass. Not run on a console; not an
-accepted component. Test 99 (`a7625b8b30dc`) stays the measured baseline and is
-in CONTROL/.
+run over both of the owner's programs: pass. Console, 4 December, PAL: 0
+channels taken (Test 99: 7), 1,188 s of music, no game sound missed; rings run
+dry 9.7 a minute are the remaining fault. The measured baseline for the next
+change; a test module, not an accepted component.
 
 ## CD music reader, why Toy Commander takes ports 62 and 63: studied 3 December, 2026-12-03
 

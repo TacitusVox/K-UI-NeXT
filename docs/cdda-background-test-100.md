@@ -1,7 +1,8 @@
 # Test 100: slots 62 and 63 reserved in Toy Commander's own table
 
-Status: packaged 3 December 2026 22:36 CST and delivered. Not yet run on a
-console. A module-only round: the CD music reader at
+Status: packaged 3 December 2026 22:36 CST, delivered, and run on the owner's
+console 4 December (Console result, below): the game left ports 62 and 63
+alone. A module-only round: the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `07c486869f56`, for the
 installed K-UI `8e1161da2808`. Test 99's file (`a7625b8b30dc`), the measured
 baseline, is in CONTROL/. A test module, manual copy only, not an accepted
@@ -108,3 +109,35 @@ What the report answers, against Test 99 (7 takes, 24.8 s a time, put back 6,
 - The US copy takes its adapter today; the rule reaches it once K-UI routes
   it to the CD music reader.
 - The rings run dry are untouched.
+
+## Console result, 4 December 2026
+
+PAL Toy Commander, K-UI `8e1161da2808`, module `07c486869f56` (payload CRC32
+`39EA3398`, both from `launch-timing`), a long run and a repeat
+(`docs/evidence/cdda-background-test-100/console-2026-12-04/`).
+
+The owner: "for the most part, the music was good. Some minor
+clipping/cut-outs here and there. No super sustained periods where the music
+was bad. Didn't notice any sound-effects problems."
+
+| | Test 99, long run | Test 100, long run | Test 100, repeat |
+|---|---|---|---|
+| Slots at the save (LOST) | - | 0x83: both reserved | 0x83 |
+| Channels taken, returns | 7, 6 put back | **0, 0** | 0, 0 |
+| Music | 1,126 s | 1,188 s | 144 s |
+| Heartbeats of a silent play | 7,422 (about 124 s) | 432 (about 7 s) | 32 |
+| Rings run dry | 85, 4.5 a minute | **192, 9.7 a minute** | 13, 5.4 a minute |
+| Keys dropped by the driver | 1 | 2 | 0 |
+| Card blocks rebuilt, read again | 7.6%, 7,023 | 7.0%, 9,215 | 6.8%, 1,070 |
+
+- **The decision is answered: yes.** With the two slots reserved the game
+  never took port 62 or 63, and no sound of its own was missed by the owner.
+  The study's reading of the game's allocator holds on the console.
+- **The rings run dry are now the whole audible fault**, and twice as many a
+  minute as Test 99 counted. [inf] Test 99's music was silent in the busy
+  levels (the takes); it now plays through them, where the ring runs dry more
+  often. Not measured by level.
+- Launch: 6.4 s first, 5.0 s repeat, K-UI's part only.
+
+Test 100 is the measured baseline for the next change. Next: the rings run
+dry (one change a round).
