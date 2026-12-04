@@ -56,6 +56,56 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the room round (Test 103): delivered 4 December, f32be88a41f8, console test pending, 2026-12-04
+
+Built from the written spec (entry below) and delivered as
+`KUI-CD-Music-Reader-Test-103-04DEC2026-1704-CST-f32be88.zip`
+(SHA-256 `fea853b935a7e7d38877b1f5ea9a62ea82bd060d1559d97864b652c3bf6dfb39`), module-only, manual copy, against K-UI
+`8e1161da2808` ([record](cdda-background-test-103.md#as-built-4-december-2026),
+[evidence](evidence/cdda-background-test-103/host-tests.txt)). The owner,
+4 December: "Go ahead and build test 103 from the spec". Not run on a
+console. A test module, not an accepted component; Test 102
+(`b2d83178c68f`) stays the measured baseline until the console result.
+- Two source commits, no change in what a game gets. `e7894ddff0e3`
+  (SLIM): the worker's two virtual-VMU blocks are stand-ins of 20 and 96
+  bytes. `f32be88a41f8` (PAGE): the worker's end, the map and the shared
+  state lie one 4 KiB page lower, and the freed page is a front page of
+  the auxiliary for code. The delivered file has both (353,292 bytes,
+  CRC32 `5283B16D`); `CONTROL/` has the first only (349,100 bytes, CRC32
+  `E20319B0`).
+- Room, measured: the worker 224 bytes free in Test 102, 5,824 after SLIM,
+  1,728 after PAGE; the front page 4,084; the auxiliary's main code 15 as
+  before.
+- With both switches off the source builds Test 102's delivered file byte
+  for byte; with PAGE off, `CONTROL/`'s. SLIM leaves both low readers, the
+  observing worker and the auxiliary equal to Test 102's in every byte.
+  PAGE changes six words in each low reader, each lower by 0x1000, as the
+  spec measured. Test 102's host counts are unchanged; the linked, VGA and
+  package checks pass; the installed K-UI's admission checks admit both
+  files.
+- One form the spec did not expect, explained from its source line: two
+  words of the worker are higher by 0x1000, both from one range check on
+  the lease. Three departures from the spec's wording, none in what is
+  built into a launch (the record lists them).
+- New at every launch: twelve bytes of code in the front page are called
+  once. A wrong answer stops on the stage's text page, `PHASE 0000000B`,
+  `DETAIL 00000103`. Not yet seen on a console.
+- One independent read of both commits against the spec before packaging:
+  no fault that would fail on a console. It found the stand-ins' size check
+  not compiled (fixed in a check-only commit, `b2bd73d2`; all three files
+  rebuild byte for byte with it) and one effect the spec did not weigh: the
+  low reader's interrupt-entry code moves to the other half of the
+  instruction cache's index, which may move rates and nothing else.
+- Older gaps met and left as they are: the suite's parts check as a make
+  target (its test was run by hand on `CONTROL/`'s build and passes), the
+  report's host test (expects TEST 95), the report tool's test, the quiet
+  check's sub-builds.
+
+Console test asked of the owner: the seven regression games with Test
+102's options, reports saved, timing files for POD SpeedZone and Toy
+Commander; `CONTROL/` only if something differs. Then: all seven as Test
+102 makes Test 103 the baseline and the timer rule the next round.
+
 ## CD music reader, the room round's written spec (Test 103): written 4 December, 2026-12-04
 
 A written spec, nothing built or delivered for it
@@ -86,7 +136,7 @@ Test 102 reader (`b2d83178c68f`, K-UI `8e1161da2808`), which is unchanged.
 
 Not built: every size, the forms of the changed words in the worker and the
 auxiliary, the fix-up tool on the wider span, and anything on a console.
-Next: the two commits and their checks from the spec, at high effort.
+Built and delivered the same day: the entry above.
 
 ## CD music reader, the sweep's first sitting on Test 102's file: read 4 December, 2026-12-04
 

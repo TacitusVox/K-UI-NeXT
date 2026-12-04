@@ -3,6 +3,8 @@ Test 103, checks on the computer (4 December 2026). Nothing here ran on a consol
 Two source commits: e7894ddff0e3 (SLIM) and f32be88a41f8 (PAGE). Every check below ran
 in a clean checkout of its commit unless it says otherwise. The delivered file is
 f32be88a41f8 built with both switches; CONTROL/ is e7894ddff0e3 built with SLIM.
+A third commit, b2bd73d2, changes checks only and no byte of any build (see the
+independent read, below).
 
 Switches off, the same source (clean checkout of f32be88a41f8)
   Both off, BUILD_ID=b2d83178c68f: byte for byte Test 102's delivered module
@@ -94,6 +96,41 @@ launch)
      shared script; an empty front segment there stops the fix-up tool for every
      other reader.
   3. The host tests do not take the PAGE switch (above).
+
+The independent read (one reader, both commits against the spec, before packaging)
+  It rebuilt Test 102's file, SLIM's and PAGE's at one label and matched the hashes
+  here, and found no fault that would fail on a console. Its findings:
+  1. The two worker words higher by 0x1000: named above, with their source line.
+  2. The build-time check "The stand-ins are 96 and 20 bytes" was not compiled (it
+     stood behind KUI_SH_COMPILER, which vmu_native_passive.c never gets). Fixed in
+     a check-only commit, b2bd73d2 (__sh__). With it: the check is in the worker's
+     preprocessed source and holds; the delivered recipe at f32be88a41f8 gives
+     24464753..., the control recipe at e7894ddff0e3 b860a496..., both switches off at
+     b2d83178c68f 84a2733b...: the three files, byte for byte.
+  3. Commit 1 also changes toy_suite_report_save.inc (TEST 103): the fifth function.
+  4. The loader test restates the stage's arguments by hand. The reader checked the
+     stage's own in the disassembly of native_readahead_bind (purge from the front
+     page, 0x400 lines; fix-up span 0x8000 at the front page's uncached address;
+     publish from the front page's first byte; probe called there with the stack top
+     less 32; stop detail 0x103). One bound of the test was looser than the stage
+     (the worker's state begins exactly behind its image): tightened in b2bd73d2,
+     the test passes with the same 255,964 checks. One stays looser (the top of the
+     auxiliary's context).
+  5. The script test counts the added lines, not their places. Left: the linker's
+     own checks and the loader test cover the built result.
+  6. The six-word check is compare_page.py, run by hand; no suite target has it.
+  7. SLIM's flag reaches the auxiliary's compile too. No effect: its bytes are equal.
+  8. Not in the spec: the recipe refuses PAGE with TOY_WIRE_VMU=1; the front page's
+     size is fixed in its script; the worker's script is five lines.
+  9. With both switches off, the recipe's config line has two more spaces. The
+     generated file and the build are unchanged (Test 102's bytes).
+  10. Not weighed by the spec: the shared state holds the low reader's interrupt-entry
+     code (vector600 at +0x500). One page lower it lies in the other half of the
+     8 KiB instruction cache's index. Timing only; kept in mind for the rates.
+  The reader also built two other recipes (the compact Background reader and the
+  VMU-lite worker) at this source and at the baseline 01167005: byte for byte equal.
+  It did not check the installed K-UI's admission, the host counts or test-game-vga;
+  those are above.
 
 Not this change's, met again and left as they are
   toy-wire-host-tests stops in the report's test (it expects "TEST 95").

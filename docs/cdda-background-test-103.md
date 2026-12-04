@@ -1,14 +1,16 @@
 # Test 103 (spec): room in the CD music reader
 
-Status: **spec only**, written 4 December 2026. Nothing was built and
-nothing was delivered for it. It is the written spec the
-[room note](cdda-reader-room-note.md) asked for (step B3 of
-[the coverage plan](cdda-coverage-plan.md)), for the CD music reader at
+Status: **built and delivered 4 December 2026, not yet run on a console.**
+The spec below was written first, the same day, with nothing built; it is
+kept as written, and [As built](#as-built-4-december-2026) says what the
+build measured and where it departs from the spec's wording. It is the
+written spec the [room note](cdda-reader-room-note.md) asked for (step B3
+of [the coverage plan](cdda-coverage-plan.md)), for the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui` and the installed K-UI
 `8e1161da2808`. The measured baseline is Test 102 (`b2d83178c68f`).
 
 The owner, 4 December 2026: "Go ahead with the room round. Stop after
-writing the spec".
+writing the spec", and then: "Go ahead and build test 103 from the spec".
 
 Labels: [build] measured in Test 102's delivered files (rebuilt and matched
 by hash), [code] read in the source, [inference] reasoned and not yet
@@ -44,6 +46,132 @@ Reading the code for this spec changed three things against the room note:
 One module-only delivery: the delivered file has both commits, its
 `CONTROL/` file the first only. Console: the seven regression games against
 Test 102.
+
+## As built (4 December 2026)
+
+Two source commits and one module-only delivery. Nothing here is a console
+result. Evidence: `docs/evidence/cdda-background-test-103/`
+(`host-tests.txt` first).
+
+| | Commit | File in the ZIP | Bytes | CRC32 | SHA-256 |
+|---|---|---|---:|---|---|
+| Both steps | `f32be88a41f8` (PAGE) | `KUI/apps/games/retail-native-cdda.kui` | 353,292 | `5283B16D` | `24464753...` |
+| Step 1 only | `e7894ddff0e3` (SLIM) | `CONTROL/KUI/apps/games/retail-native-cdda.kui` | 349,100 | `E20319B0` | `b860a496...` |
+
+The CRC32 is the one K-UI's Diagnostics shows (the payload's).
+Delivered as `KUI-CD-Music-Reader-Test-103-04DEC2026-1704-CST-f32be88.zip`
+(420,238 bytes, SHA-256 `fea853b935a7e7d38877b1f5ea9a62ea82bd060d1559d97864b652c3bf6dfb39`),
+with a blank report file of 100 slots (ID `8711284ae6971aa5671e7f7660a39b9f`).
+Copies of both modules and of the package's README, inventory and hash
+list are in the evidence folder.
+
+**Room, measured**
+
+| Part | Test 102 free | After SLIM | After PAGE |
+|---|---:|---:|---:|
+| Worker | 224 | 5,824 | 1,728 |
+| Auxiliary, main code | 15 | 15 | 15 |
+| Auxiliary, front page | none | none | 4,084 |
+
+`durable_card` is 20 bytes and `overlay` 96, as the spec said; both
+stand-ins held. The delivered file is 4,096 bytes longer than Test 102's:
+the worker's image is 96 bytes shorter (SLIM), the front page adds 4,096,
+and the stage's start-up 96 (the page's bounds, the probe call and its
+stop).
+
+**What the build showed** (each line is a check the spec asked for)
+
+- Both switches off at Test 102's label: Test 102's delivered file, byte
+  for byte. PAGE off at commit 1's label: `CONTROL/`'s file, byte for byte.
+- SLIM against Test 102: both low readers, the observing worker, the VMU
+  profile, the auxiliary and its fix-up table equal in every byte. In the
+  worker, 164 functions equal; the four expected ones differ, and a fifth,
+  the report's formatter, in one character (TEST 103). No overlay or
+  durable-card function is linked.
+- PAGE against SLIM: each low reader differs in exactly six words, each
+  lower by 0x1000. The auxiliary is 4,096 bytes longer: the 12-byte probe,
+  4,084 zeros, then commit 1's bytes with two layout words changed. Its
+  fix-up table has commit 1's 322 places one page further in and the
+  probe's.
+- The worker's image: 28 words differ. 26 are layout addresses lower by
+  0x1000. **Two are higher by 0x1000**, a form the spec did not expect:
+  both belong to one range check in the arming routine (the lease must
+  hold the worker's span), which the compiler writes as "add minus the
+  span, compare with the lease less the span". With a span one page
+  smaller both numbers rise by a page. Explained from that source line
+  (`src/loader/vmu_native_passive.c`, `kui_vmu_native_passive_arm`); the
+  comparison script accepts exactly this pair and no other form.
+- The stage: one object differs. Besides the new bounds and the probe, a
+  count of cache lines changes from 0x900 to 0x880 (the worker's span in
+  32-byte lines, purged before the worker is loaded). Its VGA code is
+  unchanged (`tools/check_native_test_vga.py`, `make test-game-vga`).
+- The built auxiliary and worker with their tables through the real loader
+  on the computer, at the linked place, two pages either side and a far
+  lease: 255,964 checks pass; the probe's word is the visit entry.
+- Test 102's host counts, unchanged in both commits: drive 12,781 checks,
+  audio from the card 93,678,260, reader integration 468,373,197, quiet
+  fold `6c237de7`. The linked checks pass; the auxiliary's stack bound is
+  Test 102's (1,096 of 1,776 usable).
+- The installed K-UI's own admission checks admit both files.
+
+**Three departures from the spec's wording**
+
+1. `KUI_NATIVE_RA_AUX_FRONT_BYTES` is defined under the switch only, not as
+   0 otherwise: the header's production text is pinned by the switch test.
+2. The front page has a linker script of its own
+   (`src/loader/toy_cdda_page_aux.ld`), the shared one plus 14 lines and
+   held to it by `tests/test_toy_cdda_page_layout.py`. The spec had one
+   line more in the shared script; an empty front segment there stops the
+   fix-up tool for every other reader.
+3. The host tests are built without the PAGE switch: they model the compact
+   layout without the 160-slot map, which PAGE requires. PAGE's own host
+   check is the loader test above.
+
+**The parts check.** The spec kept the suite's parts check for `CONTROL/`.
+Its make target has not run since Test 94: its sub-builds name no later
+switch off. The test itself was run on `CONTROL/`'s build beside three
+comparison builds made by hand with the target's own switch lists and the
+later switches said off: pass, both low readers and the observing worker
+are Test 83's. The Makefile was left as it is.
+
+**The independent read.** One reader went through both commits against
+this spec before packaging, rebuilt all three files and matched their
+hashes. It found no fault that would fail on a console. What it found, and
+what was done:
+
+- The build-time check on the stand-ins' sizes was not compiled: it stood
+  behind a macro this source file never gets. Fixed in a check-only commit,
+  `b2bd73d2`; with it the check is compiled and holds, and the delivered
+  file, `CONTROL/`'s and Test 102's rebuild byte for byte at their labels.
+- The loader test was looser than the stage in one bound (where the
+  worker's state begins): tightened in the same commit. It still restates
+  the stage's arguments instead of running the stage, and one bound (the
+  top of the auxiliary's context) stays looser. The reader checked the
+  stage's own arguments in the disassembly of `native_readahead_bind`:
+  the purge from the front page for 0x400 lines, the fix-up over span
+  0x8000 at the front page's uncached address, the publish from the front
+  page's first byte, the probe called there with the stack top less 32.
+- The script test counts the 14 added lines and not where they stand. The
+  linker's own checks and the loader test cover the built result. Left.
+- Named for the record: commit 1 also changes the report's source (TEST
+  103), which is the fifth differing function; SLIM's flag reaches the
+  auxiliary's compile as well, with no effect on its bytes; the recipe
+  refuses PAGE together with `TOY_WIRE_VMU=1`; the six-word check is a
+  script in the evidence folder run by hand, not a target of the suite.
+- **One effect this spec did not weigh.** The shared state holds the low
+  reader's interrupt-entry code. One page lower, that code lies in the
+  other half of the instruction cache's index. It is no question of
+  correctness; it is one more thing that may move the rates, to keep in
+  mind when the console's reports are read.
+- Not covered by the reader, and run here (`host-tests.txt`): the installed
+  K-UI's admission, the host counts, `make test-game-vga`.
+
+**Not established by the build**
+
+- That code in the front page runs on a console. The probe is the test;
+  its stop page (`PHASE 0000000B`, `DETAIL 00000103`) has not been seen.
+- What the moved pages do to cache behaviour on the console.
+- Anything on a console.
 
 ## Baseline [build]
 

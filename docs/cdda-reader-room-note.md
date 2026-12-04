@@ -20,6 +20,12 @@ in place and marked:
 - the two small low readers do not stay byte for byte: six numbers change
   in each.
 
+**Built the same day** as Test 103, not yet run on a console
+([as built](cdda-background-test-103.md#as-built-4-december-2026)). Both
+stand-ins held: the worker has 5,824 bytes free after them and 1,728 after
+the page move; the front page has 4,084. The estimates below are left as
+they were written.
+
 ## Short answer
 
 The reader is full: its auxiliary part, where both owed rules belong, has 15

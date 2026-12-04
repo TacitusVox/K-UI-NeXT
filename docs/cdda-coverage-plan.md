@@ -6,7 +6,8 @@ no source, recipe or delivered file changed. It replaces the order of
 `cdda-normal-use-plan.md` (29 November) where the two differ; that plan's
 findings and the owner's decisions of 29 November stand. Brought up to date
 the same day with the owner's decisions, the room note, the sweep's
-first sitting (Stage 1a) and the room round's written spec.
+first sitting (Stage 1a), the room round's written spec and its build
+(Test 103, delivered, console test pending).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -271,6 +272,14 @@ of it, for code; the two small low readers change in six numbers each; one
 new start-up check runs code in the new page. The note is corrected where
 it said otherwise.
 
+Built and delivered 4 December as Test 103 (`f32be88a41f8`, with
+`e7894ddff0e3` as its `CONTROL/`), not yet run on a console
+([as built](cdda-background-test-103.md#as-built-4-december-2026)). Room
+measured: the worker 1,728 bytes free (Test 102: 224), the auxiliary's new
+front page 4,084. Its console test is the seven regression games against
+Test 102; if they are as before, Test 103 is the baseline for the timer
+rule.
+
 Then the timer rule (the borrowed timer checked by its registers before
 each use) and the EDC rule (no more windows after a few in a row fail), a
 round each. The timer rule matters more as more games arrive: each new game
@@ -433,7 +442,7 @@ the sound-driver archive is still here).
 |---|---|---|---|
 | B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed. Done 4 December for the first sitting (Stage 1a, above); five faults still want a cause | A1 | Which discs of group A play, and each fault's cause |
 | B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker | A2 | A written spec for round 1, or the finding that B needs the larger design |
-| B3 | Design note: room in the reader. Done 4 December: [room note](cdda-reader-room-note.md), and the room round's [written spec](cdda-background-test-103.md) | nothing | Where the next rules' bytes come from: the unused VMU memory in the worker, then a page moved to the auxiliary |
+| B3 | Design note: room in the reader. Done 4 December: [room note](cdda-reader-room-note.md), and the room round's [written spec](cdda-background-test-103.md), built and delivered the same day as Test 103 (console test pending) | nothing | Where the next rules' bytes come from: the unused VMU memory in the worker, then a page moved to the auxiliary |
 | R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | Up to 39 discs offered the reader; Toy Racer among them |
 | R2 on | One cause from B1 a round, the room round, the timer rule, the EDC rule | B1, B3 | Group A finished |
 | B4 | Host study of C and D, by B2's finding | A2 | The spec for the next widenings |
