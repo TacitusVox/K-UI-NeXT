@@ -336,7 +336,8 @@ Open, in the order proposed to the owner (item 1 is done by the above):
 1. The rest of the regression set on this same file, no new build: KOF,
    Mr. Driller, Tetsuman (its VMU in before the launch), Sega GT, and one
    Toy Commander play of 15 to 20 minutes for the count above.
-2. A plan for what is left before this reader is the everyday one. The plan
+2. A plan for what is left before this reader is the everyday one (written
+   4 December as `cdda-coverage-plan.md`, toward every CDDA game). The plan
    of 29 November predates Tests 93 to 102. Left from it: the two owed rules
    (windows after repeated EDC failures; whose the timer is, by its
    registers) and the module for normal use (the test report and its

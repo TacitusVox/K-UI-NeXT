@@ -56,6 +56,22 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music, the plan toward every CDDA game: written 4 December, 2026-12-04
+
+A plan, nothing built or run for it ([plan](cdda-coverage-plan.md),
+[every disc by group](evidence/cdda-coverage-plan-2026-12-04/coverage.txt)).
+Of the 426 discs with CD audio tracks in the owner's library, K-UI offers the
+CD music reader to 82; seven play by ear and by report (Test 102). The other
+344 are stopped by a check of the game's program before music is asked: the
+exit check alone 39, the worker's placement 51, no controller hook 43, no
+heap family or start-up call 148, no card-interrupt family 63. Host counts
+over the corpus of 20 November, necessary and not sufficient. Order
+proposed: the owner tries the untried discs of the 82 on Test 102's file; a
+host study of the 133 (which needs the game programs uploaded again); then
+one fix or one widening a round. The module for normal use and Virtual VMU On
+follow the reach work. Supersedes the order of `cdda-normal-use-plan.md`; its
+findings and the owner's decisions of 29 November stand.
+
 ## CD music reader, a data read ends the play that stands: delivered 4 December, b2d83178c68f, 2026-12-04
 
 Delivered: `KUI-CD-Music-Reader-Test-102-04DEC2026-0954-CST-b2d8317.zip`, the CD

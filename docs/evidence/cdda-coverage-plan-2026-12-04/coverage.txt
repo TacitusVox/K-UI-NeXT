@@ -1,0 +1,459 @@
+Discs by group and by CD audio tracks in the high-density area
+(4+: four or more; 1-3: fewer, not one short track; short: one track of at most 1,000 sectors)
+
+group     4+    1-3  short    all  what stands in the way
+A         45     26     11     82  K-UI offers the CD music reader today (every gate of the worker passes)
+B         20     13      6     39  only the exit check fails
+C         16     21     14     51  the worker's memory is not placed (the pool covers the program, or is too small)
+D         15     14     14     43  no controller hook: the music has no heartbeat
+E         63     45     40    148  the heap family or its start-up call is not found: no memory for a worker
+F         24     26     13     63  no card-interrupt family: no New reader at all
+all      183    145     98    426
+
+group         MANATEE          AUDIO64  AUDIO64+MANATEE          AICADRV  VISUAL CONCEPTS
+A                  56               10               15                1                0
+B                  30                2                6                1                0
+C                  25               13               12                1                0
+D                  31                4                6                2                0
+E                  46               61               38                3                0
+F                  41                1                5               13                3
+
+Discs that carry an AUDIO64 MIDI/DA hybrid build: 16 (A 2, D 2, E 12)
+
+== A: K-UI offers the CD music reader today (every gate of the worker passes)
+4+     33 MANATEE          J   T38702M      BAKURETSUMUTEKI BANGAIOH                       
+4+     33 MANATEE          E   T7011D  50   BANGAI-O                                       
+4+     33 MANATEE          U   T40217N      BANGAI-O                                       SILENT: no two stream ports free (Tests 84, 88)
+4+     15 MANATEE          E   MK-5104950   CHUCHU ROCKET                                  
+4+     15 MANATEE          U   MK-51049     CHUCHU ROCKET                                  PLAYS (Test 102)
+4+     15 MANATEE          J   HDR-0039     CHUCHUROCKET                                   
+4+     15 MANATEE          J   6107384      CHUCHUTENTOU                                   
+4+     13 MANATEE          E   T44903D 50   COASTER WORKS                                  
+4+     13 MANATEE          U   T15128N      COASTER WORKS                                  
+4+      5 AICADRV          U   51034        DREAMCAST GENERATOR                            
+4+     13 MANATEE          J   6107140      DREAMCAST MAGAGINE GD VOL1                     
+4+      8 AUDIO64+MANATEE  E   8320011 50   DREAMON 4                                      
+4+     19 MANATEE          U   T3001N       F1 WORLD GRAND PRIX                            
+4+     20 MANATEE          E   T3002M  50   F1 WORLD GRAND PRIX II                         
+4+     20 MANATEE          J   T3002M       F1 WORLD GRAND PRIX II FOR DREAMCAST           
+4+     19 MANATEE          E   T3001D  50   FORMULA 1 WORLD GRAND PRIX FOR DREAMCAST       
+4+      5 MANATEE          J   T-43401M     JAH-MONG                                       
+4+     13 MANATEE          J   T40902M      JETCOASTER DREAM                               
+4+     42 MANATEE          J   T41201M      JETCOASTER DREAM2                              SILENT: no two stream ports free (Test 89)
+4+     11 MANATEE          J   T14306M      KITAHE PHOTO MEMORIES                          
+4+      5 MANATEE          E   MK-5105050   MAKEN X                                        
+4+      5 MANATEE          J   T14401M      MAKEN X                                        
+4+      5 MANATEE          U   MK-51050     MAKEN X                                        asked for no CD music where played (Test 88)
+4+     27 AUDIO64          E   T12501D 50   MDK2                                           own adapter (hands every channel out in turn)
+4+     27 AUDIO64          U   T12502N      MDK2                                           own adapter (hands every channel out in turn)
+4+     25 MANATEE          E   T7020D       MR.DRILLER                                     
+4+     25 MANATEE          J   T1402M       MR.DRILLER                                     
+4+     25 MANATEE          U   T1402N       MR.DRILLER                                     PLAYS (Test 102)
+4+      5 MANATEE          J   T2102M       PANZER FRONT                                   
+4+      7 MANATEE          U   T-17713N     POD SPEEDZONE                                  PLAYS (Test 102)
+4+     16 AUDIO64+MANATEE  E   MK-5106150   QUAKE 3 ARENA                                  RESTARTS: its own loader overwrites the reader (Test 89)
+4+     16 AUDIO64          U   MK-51061     QUAKE III ARENA                                
+4+     36 AUDIO64+MANATEE  U   MK-51146     SEGA SMASH PACK VOLUME 1                       runs on the Smash modules
+4+     11 MANATEE          U   MK-51053     SEGAGT                                         
+4+     11 MANATEE          J   HDR-0054     SEGAGT HOMOLOGATION SPECIAL                    PLAYS (Test 102)
+4+     11 MANATEE          J   6107727      SEGAGT HOMOLOGATION SPECIAL TAIKENBAN          
+4+      4 MANATEE          J   T38805M      SENGOKUTURB FID                                
+4+      8 AUDIO64+MANATEE  U   T41704N      SPECOPS OMEGA SQUAD                            
+4+     25 MANATEE          J   T18701M      TETSUMAN MENKYOKAIDEN                          PLAYS (Test 102)
+4+     39 MANATEE          J   T3101M       THE KING OF FIGHTERS DREAM MATCH 1999          
+4+     39 MANATEE          U   T3101N       THE KING OF FIGHTERS DREAM MATCH 1999          PLAYS (Test 102)
+4+     11 AUDIO64          E   MK-5102050   TOY COMMANDER                                  PLAYS (Test 102; AUDIO64, its two slots reserved)
+4+     11 AUDIO64          U   MK-57020     TOY COMMANDER                                  own adapter today (K-UI route)
+4+     11 AUDIO64          J   HDR-0052     TOY RANGER                                     
+4+     13 MANATEE          J   T43301M      ZUSAR VASAR                                    
+1-3     1 AUDIO64+MANATEE  U   T41405N      ARABIAN NIGHTS - PRINCE OF PERSIA              
+1-3     3 MANATEE          J   6107922      F1 WORLD GRAND PRIX II FOR DREAMCAST           
+1-3     2 AUDIO64+MANATEE  E   36802D 80    FIGHTING FORCE 2                               
+1-3     2 AUDIO64+MANATEE  U   36801N       FIGHTING FORCE 2                               
+1-3     2 AUDIO64+MANATEE  U   36801N       FIGHTING FORCE 2                               
+1-3     2 AUDIO64+MANATEE  UE  36802D 18    FIGHTING FORCE 2                               
+1-3     1 MANATEE          E   D-0009-50    FUR FIGHTERS AND DOA 2 DEMO DISK               
+1-3     2 MANATEE          J   T19702M      MEMORIES OFF COMPLETE                          
+1-3     2 MANATEE          J   T14305M      NASUBI NO HEYA                                 played 1.5 s, the game slow (Test 88; open)
+1-3     1 AUDIO64+MANATEE  E   T-9706D-50   NBA SHOWTIME:NBA ON NBC                        
+1-3     1 AUDIO64+MANATEE  E   T-9703D-50   NFL BLITZ 2000                                 
+1-3     1 AUDIO64+MANATEE  U   T-9703N      NFL BLITZ 2000                                 
+1-3     1 AUDIO64+MANATEE  U   T-9703N      NFL BLITZ 2000                                 
+1-3     1 MANATEE          J   T22002M      PRISMATICALLIZATION                            
+1-3     1 MANATEE          J   HDR-0091     PROYAKYU TEAM DE ASOBOU NET                    refused by K-UI's pool rule
+1-3     1 MANATEE          J   HDR-0173     PUROYAKYUU TIMU WO TUKUROU AND ASOBOU          refused by K-UI's pool rule
+1-3     1 MANATEE          E   T7012D  18   RECODE OF LODOSS WAR                           
+1-3     1 MANATEE          J   T27903M      RECODE OF LODOSS WAR                           
+1-3     1 MANATEE          E   T7012D  05   RECORD OF LODOSS WAR                           
+1-3     1 MANATEE          E   T7012D  09   RECORD OF LODOSS WAR                           
+1-3     1 AUDIO64          E   T8104D  18   SHADOWMAN                                      
+1-3     1 AUDIO64          E   T8104D  58   SHADOWMAN                                      
+1-3     3 MANATEE          U   T15111N      STRIKER PRO 2000                               
+1-3     1 AUDIO64+MANATEE  E   T36805D 61   THE NOMAD SOUL                                 no CD command: its program holds no play reference (Test 84)
+1-3     1 MANATEE          J   T7606M       WINNING POST 4 PROGRAM2000 FOR DREAMCAST       
+1-3     2 MANATEE          J   6107846      ZUSAR VASAR                                    
+short   1 MANATEE          U   T15112N      DEMOLITION RACER NO EXIT DC                    
+short   1 AUDIO64+MANATEE  U   T9505N       ESPN NBA2NIGHT                                 
+short   1 MANATEE          E   T17715D      GRANDIA2                                       
+short   1 MANATEE          U   T17716N      GRANDIA2                                       
+short   1 MANATEE          J   T42201M      RAYBLADE                                       
+short   1 MANATEE          U   T40218N      RECORD OF LODOSS WAR                           
+short   1 MANATEE          J   T40001M      RUNE CASTER                                    
+short   1 AUDIO64          U   T-8106N      SHADOWMAN                                      made no CD play (Test 93)
+short   1 AUDIO64          U   T-8106N      SHADOWMAN                                      
+short   1 MANATEE          J   T44401M      TANTEISHINSHIDASH                              
+short   1 MANATEE          U   T15102N      TEST DRIVE 6                                   
+
+== B: only the exit check fails
+4+     22 MANATEE          J   T41202M      BOKU NO TENNIS JINSEI                          
+4+      5 AICADRV          J   51034        DREAMCAST GENERATOR                            
+4+      4 AUDIO64+MANATEE  E   8320021 50   DREAMON HW2                                    
+4+     19 MANATEE          J   T3001M       F1 WORLD GRAND PRIX FOR DREAMCAST              
+4+     19 MANATEE          J   T3001M       F1 WORLD GRAND PRIX FOR DREAMCAST              
+4+      7 MANATEE          E   T7008D  50   GIGA WING                                      
+4+      8 MANATEE          J   6107358      GIGAWING                                       
+4+      8 MANATEE          J   T1208M       GIGAWING                                       
+4+      8 MANATEE          U   T1209N       GIGAWING                                       
+4+      5 MANATEE          J   T2106M       L.O.L.                                         
+4+      9 AUDIO64          E   T40207D 50   MAGFORCE RACING                                
+4+      9 AUDIO64+MANATEE  U   T40208N      MAGFORCE RACING                                
+4+     17 MANATEE          E   T-45006D50   MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE  
+4+      7 MANATEE          E   T-17710D50   POD 2                                          
+4+     11 MANATEE          E   MK-5105350   SEGAGT                                         
+4+     23 MANATEE          J   T46901M      SEIMATAISEN                                    
+4+     11 MANATEE          J   T16601M      SHIN HONKAKU HANAFUDA                          
+4+     10 AUDIO64+MANATEE  E   MK-5114950   TOY RACER                                      refused before launch (4 December 2026)
+4+     19 MANATEE          U   T15125N      UNREAL TOURNAMENT                              
+4+     95 MANATEE          J   HDR-0050     YAMAZAKI                                       
+1-3     1 MANATEE          J   T6807M       AERO DANCING I                                 
+1-3     1 MANATEE          J   T6809M       AERO DANCING I/JIKAI-SAKU MADE MATEMASEN       
+1-3     2 MANATEE          J   T19704M      CLOSE TO                                       
+1-3     1 MANATEE          U   T17714D50    DISNEY S DONALD DUCK GOIN QUACKER              
+1-3     1 AUDIO64+MANATEE  E   T12503D-50   DRAGONS_BLOOD                                  
+1-3     1 MANATEE          E   832004646    DREAMKEY2 C                                    
+1-3     1 MANATEE          E   832006946    DREAMKEY31PORTUGAL                             
+1-3     2 AUDIO64+MANATEE  E   8320012 50   DREAMON 5                                      
+1-3     2 MANATEE          J   T20105M      KANON                                          
+1-3     1 MANATEE          J   HDR-0092     MOTTO PROYAKYU TEAM WO TUKUROU                 
+1-3     1 AUDIO64+MANATEE  U   IGN2         OFFICIAL SEGA DREAMCAST MAGAZINE JANUARY 2000  
+1-3     1 MANATEE          J   T27903M      RECODE OF LODOSS WAR                           
+1-3     1 MANATEE          J   T19706M      YUME NO TSUBASA                                
+short   1 MANATEE          J   T41802M      BOKU DORAEMON                                  
+short   1 AUDIO64          U   T40203N      DRACONUS CULT OF THE WYRM                      
+short   1 MANATEE          J   T13304M      GUNDAM BATTLE ONLINE                           
+short   1 MANATEE          J   6108039      GUNDAM BATTLE ONLINE TRIAL                     
+short   1 MANATEE          J   6107747      RAYBLADE TRIAL1                                
+short   1 MANATEE          J   T44401M      TANTEISHINSHIDASH                              
+
+== C: the worker's memory is not placed (the pool covers the program, or is too small)
+4+     15 AUDIO64+MANATEE  U   T40602N      CENTIPEDE                                      
+4+     14 MANATEE          J   6107709      DREAMCAST EXPRESS EXTRA                        
+4+      8 MANATEE          J   6107164 03   DREAMCASTMAGAZINE GD VOL3                      
+4+      9 MANATEE          J   6107164 06   DREAMCASTMAGAZINE GD VOL5                      
+4+     10 AICADRV          J   6107164 09   DREAMCASTMAGAZINE GD VOL8                      
+4+     24 MANATEE          J   T15003M      EXPENDABLE                                     
+4+     24 MANATEE          U   T15104N      EXPENDABLE                                     
+4+     10 MANATEE          E   T40701D-50   INCOMING                                       
+4+     10 MANATEE          U   T12503N      INCOMING                                       
+4+     24 MANATEE          E   T15101D-50   MILLENNIUM SOLDIER                             
+4+     17 MANATEE          J   T30801M      SHUTOKOU BATTLE                                
+4+     17 MANATEE          E   T40201D 50   TOKYO HIGHWAY CHALLENGE                        
+4+     17 MANATEE          U   T40202N      TOKYO XTREME RACER                             black screen with the lease: its pool has 272 bytes to spare
+4+      9 MANATEE          J   6107801      VISUALPARK                                     
+4+     15 AUDIO64+MANATEE  U   T36804N      WALT DISNEY WORLD QUEST MAGICAL RACING TOUR    
+4+     15 AUDIO64+MANATEE  UE  T36809D 50   WALT DISNEY WORLD QUEST MAGICAL RACING TOUR    
+1-3     1 AUDIO64          E   T13005D 05   BUZZ 2000                                      
+1-3     1 AUDIO64          E   T13005D 09   BUZZ 2000                                      
+1-3     1 AUDIO64          E   T13005D 18   BUZZ 2000                                      
+1-3     1 MANATEE          J   610711003    DREAMCAST EXPRESS VOL3                         
+1-3     1 AUDIO64+MANATEE  J   6107110 05   DREAMCAST EXPRESS VOL5                         
+1-3     2 MANATEE          J   610716402    DREAMCASTMAGAZINE GD VOL2 1                    
+1-3     1 AUDIO64+MANATEE  E   T10005D 05   EVILDEAD HAIL TO THE KING                      
+1-3     3 AUDIO64+MANATEE  E   T9704D  05   READY 2 RUMBLE BOXING                          
+1-3     3 AUDIO64+MANATEE  E   T9704D  50   READY 2 RUMBLE BOXING                          
+1-3     3 AUDIO64+MANATEE  J   HDR-0051     READY 2 RUMBLE BOXING                          
+1-3     3 AUDIO64+MANATEE  U   T9704N       READY 2 RUMBLE BOXING                          
+1-3     3 AUDIO64+MANATEE  U   T9704N       READY 2 RUMBLE BOXING                          
+1-3     1 AUDIO64+MANATEE  JUE T9704N       READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY, INC. 
+1-3     1 MANATEE          J   6107383      SAKATSUKU FILE DOWNLOAD                        
+1-3     1 MANATEE          J   HDR-0126     SAKATUKUTOKUDAIGO                              
+1-3     1 MANATEE          J   HDR-0183     SAKATUKUTOKUDAIGO2                             
+1-3     1 AUDIO64          E   T13008N      SPIDER-MAN                                     
+1-3     3 MANATEE          J   T15006M      SUPER EURO SOCCER 2000                         
+1-3     1 AUDIO64          E   T13008D 05   TONY HAWKS PRO SKATER 2                        
+1-3     1 AUDIO64          E   T13008D 18   TONY HAWKS PRO SKATER 2                        
+1-3     1 AUDIO64          E   T40204D 50   TONY HAWKS SKATEBOARDING                       
+short   1 AUDIO64          U   T13007N      BUZZ 2000                                      
+short   1 AUDIO64+MANATEE  U   T10003N      EVIL DEAD HAIL TO THE KING                     
+short   1 AUDIO64          E   T9707D  50   GAUNTLET LEGENDS                               
+short   1 AUDIO64          U   T9710N       GAUNTLET LEGENDS                               
+short   1 MANATEE          U   T1403N       NAMCO MUSEUM                                   
+short   1 MANATEE          E   MK-5100450   NBA 2K                                         
+short   1 MANATEE          J   HDR-0069     NBA 2K                                         
+short   1 MANATEE          E   MK-51178     NBA2K2                                         
+short   1 MANATEE          U   MK-51176     NCAA COLLEGE FOOTBALL 2K2                      
+short   1 MANATEE          J   HDR-0058     NFL 2K                                         
+short   1 MANATEE          U   MK-51003     NFL 2K                                         
+short   1 AUDIO64          U   T13008N      SPIDER-MAN                                     
+short   1 AUDIO64          U   T40205N      TONY HAWK'S PRO SKATER                         
+short   1 AUDIO64          U   T13006N      TONY HAWKS PRO SKATER 2                        
+
+== D: no controller hook: the music has no heartbeat
+4+     54 MANATEE          J   HDR-0040     CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM     
+4+     54 MANATEE          U   T13004N      CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM     
+4+      5 AUDIO64+MANATEE  E   8320002 50   DREAMON 1                                      
+4+      8 MANATEE          E   17706D-50    F1 RACING CHAMPIONSHIP                         
+4+     34 AICADRV          J   T-2402M      GUILTY GEAR X                                  
+4+     34 AICADRV          J   6107937      GUILTY GEAR X SAMPLE                           
+4+     13 MANATEE          J   T2202M       HEISEI MAJANSOU                                
+4+     12 MANATEE          J   T2201M       MARIONETTE HANDLER                             
+4+     13 MANATEE          U   T41301N      SEVENTH CROSS EVOLUTION                        
+4+     11 MANATEE          E   T41401D 50   SOUL FIGHTER                                   
+4+     11 MANATEE          U   T41401N      SOUL FIGHTER                                   
+4+      7 MANATEE          E   T17702D 50   SPEED DEVILS                                   
+4+      7 MANATEE          J   T17702M      SPEED DEVILS                                   
+4+      7 MANATEE          U   T17702N      SPEED DEVILS                                   
+4+     21 AUDIO64          E   T22904D 50   STUNT GP                                       
+1-3     1 AUDIO64+MANATEE  E   8320032 50   DREAMON 11                                     
+1-3     1 AUDIO64+MANATEE  E   8320043 50   DREAMON 14                                     
+1-3     1 MANATEE          E   8320001 50   DREAMON 2                                      
+1-3     1 AUDIO64+MANATEE  E   8320028 50   DREAMON10                                      
+1-3     1 MANATEE          U   T44306N      FATAL FURY MARK OF THE WOLVES                  
+1-3     1 MANATEE          J   T3108M       GAROU MARK OF THE WOLVES                       
+1-3     1 MANATEE          J   T9905M       KONOHANA TRUEREPORT                            
+1-3     1 MANATEE          J   T9906M       KONOHANA2                                      
+1-3     2 MANATEE          J   HDR-0116     MAGIC THE GATHERING                            
+1-3     2 MANATEE          J   T19708M      MEMORIES OFF 2ND -MAKING DISC-                 
+1-3     1 MANATEE          J   6107816      RECODE OF LODOSS WAR                           
+1-3     1 MANATEE          J   T19502M      ROOMMATENOVEL - YUKA SATO -                    
+1-3     1 AUDIO64          E   T15104D 50   SLAVE ZERO                                     
+1-3     1 MANATEE          E   T40203D 50   ULTIMATE FIGHTING CHAMPIONSHIP                 
+short   1 AUDIO64+MANATEE  J   T44404M      EXODUSGUILTYNEOS                               
+short   1 AUDIO64+MANATEE  U   T41402N      MAX STEEL COV                                  
+short   1 MANATEE          J   T27801M      PERPETUAL BLUE                                 
+short   1 MANATEE          J   T19508M      ROOMMATE ASAMI - OKUSAMA HA JYOSIKOUSEI -      
+short   1 MANATEE          J   T19505M      RYOKO INOUE - ROOMMATE -                       
+short   1 AUDIO64          U   T15106N      SLAVE ZERO                                     
+short   1 AUDIO64          U   T15106N      SLAVE ZERO                                     
+short   1 MANATEE          J   6107368      SPACECHANNEL5                                  
+short   1 MANATEE          J   HDR-0029     SPACECHANNEL5                                  
+short   1 MANATEE          J   T47303M      THE KING OF FIGHTERS 2000                      
+short   1 MANATEE          J   T47304M      THE KING OF FIGHTERS 2001                      
+short   1 MANATEE          J   T47305M      THE KING OF FIGHTERS 2002                      
+short   1 MANATEE          U   T40204D      ULTIMATE FIGHTING CHAMPIONSHIP                 
+short   1 MANATEE          U   T40204N      ULTIMATE FIGHTING CHAMPIONSHIP                 
+
+== E: the heap family or its start-up call is not found: no memory for a worker
+4+     14 AUDIO64+MANATEE  E   T-9706D-50   4WHEELTHUNDER                                  
+4+     14 AUDIO64+MANATEE  U   T-9708N      4WHEELTHUNDER                                  
+4+      7 AUDIO64          E   T40509D 50   AQUA GT                                        
+4+     37 MANATEE          J   T16603M      CLEOPATRA FORTUNE                              
+4+     15 MANATEE          J   T36901M      COOL BOARDERS BURRRN                           
+4+     10 AUDIO64+MANATEE  E   T8120D  50   DAVE MIRRA FREESTYLE BMX                       
+4+     10 AUDIO64+MANATEE  U   T-8120N      DAVE MIRRA FREESTYLE BMX                       
+4+     16 AUDIO64+MANATEE  E   T17704D 05   DEEP FIGHTER                                   
+4+     16 AUDIO64+MANATEE  E   T17704D 09   DEEP FIGHTER                                   
+4+     16 AUDIO64+MANATEE  E   T17704D 18   DEEP FIGHTER                                   
+4+     16 AUDIO64+MANATEE  U   T17705N      DEEP FIGHTER                                   
+4+      7 AUDIO64+MANATEE  E   T22903D 50   EOS                                            
+4+     46 MANATEE          J   T18805M      FIRE PROWRESTLING D                            
+4+     17 MANATEE          J   T9105M       FISHEYESWILD                                   
+4+      8 AUDIO64          E   T40214D 50   FREESTYLE SCOOTER                              
+4+     33 AUDIO64          E   T-9702D-50   HYDRO THUNDER                                  
+4+     12 AICADRV          J   T5703M       IDOL JANSHI WO TSUKUTTYAOU                     
+4+     54 AUDIO64          E   T22902D 50   KAO THE KANGAROO                               
+4+     54 AUDIO64          U   T22903N      KAO THE KANGAROO                               
+4+      4 MANATEE          J   T42401M      LAKEMASTERSPRO DREAMCAST PLUS                  
+4+     13 AUDIO64          E   T15108D      LOONEY TUNES SPACE RACE                        
+4+     13 MANATEE          J   T2204M       MARIONETTE HANDLER2                            
+4+     19 MANATEE          U   17701N       MONACO GRAND PRIX                              
+4+     19 MANATEE          E   17701D       MONACO GRAND PRIX RACING SIMULATION 2          
+4+     49 AUDIO64+MANATEE  E   T9701D       MORTAL KOMBAT GOLD                             
+4+     49 AUDIO64+MANATEE  U   T-9701N      MORTAL KOMBAT GOLD                             
+4+     49 AUDIO64+MANATEE  U   T-9701N      MORTAL KOMBAT GOLD                             
+4+     15 MANATEE          U   T1404N       MS. PAC-MAN MAZE MADNESS                       
+4+     44 MANATEE          E   T15103D 50   PENPEN                                         
+4+     44 MANATEE          U   T15105N      PENPEN TRIICELON                               
+4+     14 AUDIO64          J   T-8101M      RE-VOLT                                        
+4+     14 AUDIO64          U   T-8109N      RE-VOLT                                        
+4+     17 MANATEE          U   T44303N      REELFISHINGWILD                                
+4+     14 AUDIO64          E   T8107D  50   REVOLT                                         
+4+     15 MANATEE          U   MK-51010     RIPPIN' RIDERS                                 
+4+      8 AUDIO64          E   T22901D 50   ROADSTERS                                      
+4+      8 AUDIO64          U   T22901N      ROADSTERS RC7                                  
+4+     94 AUDIO64          E   T45002D-05   ROGUE SPEAR                                    
+4+      4 AUDIO64          U   MK-51142     SEGA DREAMCAST BROWSER 2.62                    
+4+     34 MANATEE          E   MK-5108150   SEGA EXTREME SPORTS                            
+4+     34 MANATEE          J   HDR-0146     SEGA EXTREME SPORTS                            
+4+     15 MANATEE          E   MK-5101050   SNOW SURFERS                                   
+4+      9 AUDIO64          E   T-8112D-50   SOUTH PARK RALLY                               
+4+      9 AUDIO64          U   T-8116N      SOUTH PARK RALLY                               
+4+      8 AUDIO64+MANATEE  E   T45004D 50   SPEC OPS2: OMEGA SQUAD                         
+4+      9 AUDIO64+MANATEE  E   T17713D 50   SPEED DEVILS ONLINE                            
+4+     11 AUDIO64          U   T23003N      STAR WARS DEMOLITION                           
+4+     11 AUDIO64          E   T13010D 05   STAR WARS:DEMOLITION                           
+4+     11 MANATEE          E   T17703D 50   SUZUKI ALSTARE EXTREME RACING                  
+4+     11 MANATEE          U   T17703N      SUZUKI ALSTARE EXTREME RACING                  
+4+      6 AUDIO64+MANATEE  U   T15110N      TEST DRIVE V-RALLY                             
+4+     11 MANATEE          E   T-8101D-50   TRICKSTYLE                                     
+4+     11 MANATEE          U   T-8102N      TRICKSTYLE                                     
+4+      4 MANATEE          E   MK-5109505   UEFA DREAM SOCCER                              
+4+     19 AUDIO64          E   T15113D 50   UNREAL TOURNAMENT                              
+4+      6 AUDIO64+MANATEE  E   T15105D 50   V-RALLY 2 EXPERT EDITION                       
+4+     12 AUDIO64          E   T-8110D-50   VANISHING POINT                                
+4+     12 AUDIO64          U   T-8110N      VANISHING POINT                                
+4+     16 AUDIO64+MANATEE  E   T13002D      VIGILANTE 8 SECOND OFFENSE                     
+4+     16 AUDIO64+MANATEE  U   T13002N      VIGILANTE 8 SECOND OFFENSE                     
+4+     16 AUDIO64+MANATEE  J   T36501M      VIGILANTE8 SECOND BATTLE                       
+4+      9 AUDIO64          E   T-45003D50   VIVA ROCK VEGAS                                
+4+     34 MANATEE          U   T15126N      XTREME SPORTS                                  
+1-3     1 AICADRV          U   MK-51171     ALIENFRONT ONLINE                              
+1-3     1 MANATEE          E   T15117N      ALONE IN THE DARK 4 - THE NEW NIGHTMARE        
+1-3     1 MANATEE          E   T15117N      ALONE IN THE DARK 4 - THE NEW NIGHTMARE        
+1-3     1 AUDIO64          E   T9708D  50   ARMY MEN SARGES HEROES                         
+1-3     1 AUDIO64          E   T36814D 05   CHICKEN RUN                                    
+1-3     1 AUDIO64          E   T36814D 87   CHICKEN RUN                                    
+1-3     1 AUDIO64          E   T46604D      CONFLICT ZONE                                  
+1-3     1 MANATEE          J   6107174      COOL BOARDERS BURRRN                           
+1-3     1 MANATEE          J   T9101M       DOGU SENKI -HAOH-                              
+1-3     1 AUDIO64          E   T17716D 50   DRAGONRIDERS - THE CHRONICLES OF PERN          
+1-3     1 AUDIO64          E   MK-5103350   ECCO THE DOLPHIN DEFENDER OF THE FUTURE        
+1-3     1 AUDIO64          J   HDR-0103     ECCO THE DOLPHIN DEFENDER OF THE FUTURE        
+1-3     1 AUDIO64          U   MK-51033     ECCO THE DOLPHIN DEFENDER OF THE FUTURE        
+1-3     1 AUDIO64+MANATEE  E   T8119D  50   ECW ANARCHY RULZ                               
+1-3     1 AUDIO64          E   T46605D 71   EVILTWIN                                       
+1-3     1 AUDIO64          E   T46605D 80   EVILTWIN                                       
+1-3     1 AUDIO64          U   T40604N      FROGGER 2                                      
+1-3     1 AUDIO64+MANATEE  E   T40502D 93   GRAND THEFT AUTO 2                             
+1-3     1 AUDIO64          E   T8114D  50   JEREMY MCGRATH SUPERCROSS 2000                 
+1-3     1 MANATEE          J   HDR-0028     JLEAGUE PRO SOCCER CLUB MAKER                  
+1-3     1 MANATEE          E   T10001D 50   MTV SPORTS SKATEBOARDING                       
+1-3     1 AUDIO64          E   T9713D       NBA HOOPZ                                      
+1-3     1 AUDIO64          U   T9709N       NBA HOOPZ                                      
+1-3     1 AUDIO64+MANATEE  U   T9712N       NFL BLITZ 2001                                 
+1-3     1 AUDIO64          E   MK-5102550   NHL 2K                                         
+1-3     1 AUDIO64          U   MK-51025     NHL 2K                                         
+1-3     1 MANATEE          J   T6806M       POWER JET RACING 2001                          
+1-3     1 MANATEE          J   T16801M      PRO MAHJONG KIWAME D                           
+1-3     1 AUDIO64+MANATEE  E   6100003 50   RE-VOLT DEMO                                   
+1-3     1 AUDIO64          E   9D-0800-50   RUSH 2049                                      
+1-3     1 AUDIO64+MANATEE  E   T-9709D-50   SAN FRANCISCO RUSH 2049                        
+1-3     1 MANATEE          U   MK-51128     SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGANET    
+1-3     2 MANATEE          E   51031-50     SEGA WORLD WIDE SOCCER 2000                    
+1-3     2 MANATEE          E   51031-50     SEGA WORLD WIDE SOCCER 2000                    
+1-3     2 AUDIO64          E   T17726D 50   SOLDIER OF FORTUNE                             
+1-3     1 AUDIO64+MANATEE  E   T23002D      STAR WARS EPISODE ONE JEDI POWER BATTLES       
+1-3     1 AUDIO64+MANATEE  E   T23001D 50   STAR WARS: EPISODE 1 RACER                     
+1-3     1 MANATEE          E   T17721D 50   SURF ROCKET RACERS                             
+1-3     1 MANATEE          U   T40216N      SURF ROCKET RACERS                             
+1-3     1 MANATEE          E   MK51083 50   SWWS 2000 EE                                   
+1-3     1 MANATEE          U   T44305N      THE LAST BLADE 2                               
+1-3     3 AUDIO64          JUE T0000M       THIS IS A SAMPLE DISK FOR USE INTHE OFFICE ONL 
+1-3     2 MANATEE          J   T20109M      WELCOME TO PIACARROT2.5                        
+1-3     1 AUDIO64          E   T36811D 05   WWTBAM                                         
+1-3     1 AUDIO64          E   T36811D 05   WWTBAM                                         
+short   1 AUDIO64          E   T36813D 05   102 DALMATIANS                                 
+short   1 AUDIO64          E   T36813D 50   102 DALMATIANS                                 
+short   1 AUDIO64          U   T36803N      102 DALMATIANS                                 
+short   1 MANATEE          U   T15117N      ALONE IN THE DARK - THE NEW NIGHTMARE          
+short   1 AUDIO64          U   T-9715N      ARMY MEN SARGES HEROES                         
+short   1 AUDIO64          U   T-9715N      ARMY MEN SARGES HEROES                         
+short   1 AUDIO64+MANATEE  J   T44406M      CARDOFDESTINY                                  
+short   1 AUDIO64          U   T36811N      CHICKEN RUN                                    
+short   1 AUDIO64          U   T17721N      CONFLICT ZONE                                  
+short   1 AUDIO64          U   T17720N      DRAGONRIDERS - THE CHRONICLES OF PERN          
+short   1 AUDIO64+MANATEE  U   T-8114N      ECW ANARCHY RULZ                               
+short   1 AUDIO64+MANATEE  E   T-8111D-50   ECW HARDCORE REVOLUTION                        
+short   1 AUDIO64+MANATEE  E   T-8111D-58   ECW HARDCORE REVOLUTION                        
+short   1 AUDIO64+MANATEE  U   T-8112N      ECW HARDCORE REVOLUTION                        
+short   1 MANATEE          J   HDR-0187     FUSIGINODANZYON FUURAINOSIRENGAIDEN ONNAKENSIA 
+short   1 AUDIO64+MANATEE  U   T42102N      GRAND THEFT AUTO 2                             
+short   1 AUDIO64          U   T-8104N      JEREMY MCGRATH SUPERCROSS 2000                 
+short   1 MANATEE          J   T42501M      JRAPAT FOR DREAMCAST                           
+short   1 AUDIO64          E   T15111D 50   LE MANS 24 HOURS                               
+short   1 AUDIO64+MANATEE  U   T13005N      MAT HOFFMANS PRO BMX                           
+short   1 AUDIO64          E   T40508D 50   MOHO                                           
+short   1 MANATEE          U   T10004N      MTV SPORTS SKATEBOARDING                       
+short   1 AUDIO64          J   MK-51182     NHL2K2                                         
+short   1 AUDIO64          U   MK-51182     NHL2K2                                         
+short   1 MANATEE          J   T45801M      PACHITTECHONMAGE                               
+short   1 MANATEE          J   6107990      PHANTASY STAR ONLINE TENTOU DEMO               
+short   1 AUDIO64          E   T9711D  50   READY 2 RUMBLE BOXING ROUND 2                  
+short   1 AUDIO64          E   T9711D  50   READY 2 RUMBLE BOXING ROUND 2                  
+short   1 AUDIO64          U   T9717N       READY 2 RUMBLE BOXING ROUND 2                  
+short   1 AUDIO64+MANATEE  U   T-9707N      RUSH 2049                                      
+short   1 MANATEE          U   MK-51056     SEGA DREAMCAST BROWSER 2.0                     
+short   1 AUDIO64+MANATEE  U   T23001N      STAR WARS EPISODE 1 RACER                      
+short   1 AUDIO64+MANATEE  U   T23002N      STAR WARS EPISODE ONE JEDI POWER BATTLES       
+short   1 AUDIO64          U   T15123N      TEST DRIVE LE MANS                             
+short   1 AUDIO64          E   T9503D       THE GRINCH                                     
+short   1 AUDIO64          U   T9512N       THE GRINCH                                     
+short   1 AICADRV          J   HDR-0067     THE TYPING OF THE DEAD                         
+short   1 MANATEE          U   MK-51144     THE TYPING OF THE DEAD                         
+short   1 AUDIO64+MANATEE  E   T-8103N-50   WWF: ATTITUDE                                  
+short   1 AUDIO64+MANATEE  U   T-8103N      WWF: ATTITUDE                                  
+
+== F: no card-interrupt family: no New reader at all
+4+     26 MANATEE          J   T9502M       AIRFORCE DELTA                                 
+4+     26 MANATEE          U   T9501N       AIRFORCE DELTA                                 
+4+     20 MANATEE          U   MK-51007     CART RACING                                    
+4+     26 MANATEE          E   T9501N-50    DEADLY SKIES                                   
+4+     20 MANATEE          J   HDR-0004     GODZILLA GENERATIONS                           
+4+     33 AUDIO64          U   T-9702N      HYDRO THUNDER                                  
+4+     10 MANATEE          J   T15001M      INCOMING                                       
+4+     18 MANATEE          J   T17701M      MONACO GRAND PRIX RACING SIMULATION 2          
+4+     44 MANATEE          J   6107102      PENPEN TRIAL VERSION                           
+4+     44 MANATEE          J   T17001M      PENPEN TRIICELON                               
+4+     44 MANATEE          J   T17001M      PENPEN TRIICELON                               
+4+     62 MANATEE          E   T7005D  50   PLASMA SWORD                                   
+4+     62 MANATEE          U   T1207N       PLASMA SWORD                                   
+4+      4 MANATEE          J   6107109      PUYO4                                          
+4+     23 MANATEE          J   HDR-0014     PUYOPUYO4                                      
+4+      7 MANATEE          J   T15002M      REDLINE RACER                                  
+4+     13 MANATEE          J   T38802M      SEVENTH CROSS                                  
+4+     13 MANATEE          J   6107134      SHUTOKOU BATTLE                                
+4+     62 MANATEE          J   6107181      STAR GLADIATOR 2                               
+4+     62 MANATEE          J   T1204M       STAR GLADIATOR 2                               
+4+     20 MANATEE          J   HDR-0013     SUPER SPEED RACING                             
+4+      9 MANATEE          E   T40504D 50   WETRIXPLUS                                     
+4+      9 MANATEE          U   T8111N       WETRIXPLUS                                     
+4+      5 AICADRV          J   6107179      WHATS SHENMUE                                  
+1-3     1 MANATEE          J   HDR-0027     PROYAKYUU TEAM DE ASOBOU                       
+1-3     1 MANATEE          J   6107385      PROYAKYUU TEAM DE ASOBOU TAIKENBAN             
+1-3     1 MANATEE          J   6107350      PUROYAKYUU      TEAM DE         ASOBOU         
+1-3     1 MANATEE          J   HDR-0022     PUROYAKYUU TEAM WO TSUKUROU                    
+1-3     1 MANATEE          J   HDR-0022     PUROYAKYUU TEAM WO TSUKUROU                    
+1-3     2 AICADRV          E   MK-5105950   SHENMUE                                        
+1-3     3 AICADRV          E   MK-5105950   SHENMUE                                        
+1-3     2 AICADRV          J   HDR-0016     SHENMUE                                        
+1-3     3 AICADRV          J   HDR-0016     SHENMUE                                        
+1-3     3 AICADRV          J   HDR-0016     SHENMUE                                        
+1-3     2 AICADRV          U   MK-51059     SHENMUE                                        
+1-3     3 AICADRV          U   MK-51059     SHENMUE                                        
+1-3     2 AICADRV          J   HDR-0164     SHENMUE2                                       
+1-3     2 AICADRV          E   MK-5118450   SHENMUE2 EU                                    
+1-3     2 MANATEE          U   T36808N      SYDNEY 2000                                    
+1-3     2 MANATEE          E   T36808D 03   SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLY 
+1-3     2 MANATEE          E   T36808D 05   SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLY 
+1-3     2 MANATEE          E   T36808D 06   SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLY 
+1-3     2 MANATEE          E   T36808D 09   SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLY 
+1-3     2 MANATEE          E   T36808D 13   SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLY 
+1-3     2 MANATEE          E   T36808D 18   SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLY 
+1-3     2 MANATEE          J   T1237M       SYDNEY2000                                     
+1-3     2 MANATEE          J   T20801M      TETRIS 4D                                      
+1-3     2 AICADRV          J   HDR-0156     US SHENMUE                                     
+1-3     3 AICADRV          J   HDR-0156     US SHENMUE                                     
+1-3     2 AICADRV          J   6108099      YS GAME WORKS VOL.1                            
+short   1 MANATEE          U   T15112N      DEMOLITION RACER - NO EXIT INFOGRAMES FREE DEM 
+short   1 MANATEE          J   6107055      Dream Passport                                 
+short   1 VISUAL CONCEPTS  U   MK-51114     FLOIGAN BROS. EPISODE 1  MOIGLE'S SECTRET PROJ 
+short   1 VISUAL CONCEPTS  E   MK-51114     FLOIGAN BROS. EPISODE 1: MOIGLE'S SECRET PROJE 
+short   1 MANATEE          J   T37001M      MY TRACKMAN                                    
+short   1 VISUAL CONCEPTS  U   MK-51140     OOGA BOOGA                                     
+short   1 MANATEE          U   MK-51027     SEGA DREAMCAST BROWSER                         
+short   1 MANATEE          U   MK-51027A    SEGA DREAMCAST BROWSER                         
+short   1 AUDIO64+MANATEE  E   T36802N      SOUL REAVER                                    
+short   1 AUDIO64+MANATEE  E   T36802N      SOUL REAVER                                    
+short   1 AUDIO64+MANATEE  E   T36802N      SOUL REAVER                                    
+short   1 AUDIO64+MANATEE  E   T36802N      SOUL REAVER                                    
+short   1 AUDIO64+MANATEE  E   T36802N      SOUL REAVER                                    

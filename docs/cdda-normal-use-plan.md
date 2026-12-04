@@ -1,5 +1,9 @@
 # CD music in normal use: what the study of 29 November 2026 found, and the plan
 
+Updated 4 December 2026: the order from here on is in
+`cdda-coverage-plan.md` (after Test 102; the owner's "I want to eventually
+cover all CDDA games"). This document's findings and decisions stand.
+
 Status: host study and plan, 29 November 2026. Part 1's first round,
 Test 91 (the K-UI route and the CD music reader), was delivered the same
 day (`cdda-background-test-91.md`), and Test 92 (the standing-stream rule,

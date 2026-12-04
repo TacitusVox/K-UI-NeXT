@@ -488,6 +488,9 @@ Next: the host study of 29 November and its plan for step 5
 
 ### CD music in regular games: what is left (27 November 2026)
 
+Updated 4 December 2026: where each of the 426 discs stands after Test 102,
+and the order from here, are in `cdda-coverage-plan.md`.
+
 The owner, 27 November, after Test 87: "Shall we lay out the rest of the
 work to finalize CDDA on native DC games?"
 

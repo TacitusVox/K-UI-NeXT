@@ -1,0 +1,381 @@
+# CD music for every CDDA game: where it stands, and the plan (4 December 2026)
+
+Status: a plan, written 4 December 2026 after Test 102's console result and
+its regression set. Documentation only: nothing was built or run for it, and
+no source, recipe or delivered file changed. It replaces the order of
+`cdda-normal-use-plan.md` (29 November) where the two differ; that plan's
+findings and the owner's decisions of 29 November stand.
+
+The owner, 4 December 2026: "Give me an updated plan. I want to eventually
+cover all CDDA games."
+
+Labels, kept apart throughout:
+- **[console]**: the owner's reports and words, as recorded in the repository;
+- **[count]**: my recount over the corpus tables of 20 November
+  (`evidence/cdda-coverage-plan-2026-12-04/coverage.py`, its output
+  `coverage.txt`): host readings of each program's structure, necessary and
+  not sufficient;
+- **[code]**: read in the source;
+- **[doc]**: a quoted record;
+- **[inference]** and **[estimate]**: reasoning, not checked against anything;
+- **[idea]**: a possibility nobody has reviewed.
+
+No game program of the 426 is on this machine (only the sound drivers and the
+two Toy Commander programs, in the scratchpad). Nothing here is
+original-backed.
+
+## Short answer
+
+1. **Seven discs play their music today, by ear and by report** [console]:
+   POD SpeedZone, ChuChu Rocket, KOF Dream Match 1999, Mr. Driller, Tetsuman,
+   Sega GT and the PAL Toy Commander. Test 102 (`b2d83178c68f`) is the
+   baseline.
+2. **K-UI offers the CD music reader to 82 of the 426 discs** in the owner's
+   library that have CD audio tracks (80 after its pool rule). The other 344
+   are stopped before the music is ever asked, by five different checks of
+   the game's program (Where each disc stands). Toy Racer is one of them.
+3. **So "every CDDA game" is three kinds of work, of unlike size:**
+   - finish the 82 (about fourteen soundtrack titles there have never been
+     tried);
+   - widen the door for 133 more, whose programs fail checks that the
+     virtual VMU needs. Whether music needs them is the first thing to
+     study;
+   - the far half, 211 discs that have no Background worker of any kind
+     today. Music for them waits on work that is larger than CD music.
+4. **Next, in this order:** the owner tries the untried games of the 82 on
+   the file already on the card (no build); I study the 133 on the host,
+   which needs the game programs uploaded again; then one fix or one
+   widening a round, chosen by how many discs each gains.
+5. **The everyday build** (the test report out) and **Virtual VMU On** come
+   after the reach work, not before it, unless the owner says otherwise: the
+   report is how every game in this plan gets measured.
+
+## What "every CDDA game" is
+
+- **The corpus.** 426 regular Dreamcast discs in the owner's library carry at
+  least one audio track in the high-density area (`cd-audio-corpus.md`).
+  Regional copies count separately; titles are fewer.
+- **Not all 426 have music to play** [count]:
+  - 183 have four or more audio tracks: real soundtracks;
+  - 145 have one to three: some music, some a single long track;
+  - 98 have one short track of at most 1,000 sectors (13 seconds), most
+    likely a separator between data tracks. These probably need nothing.
+- **Some never ask the drive.** Maken X, Shadowman and Omikron made no CD
+  play where the owner played them [console]. Floigan Bros (two discs) and
+  Ooga Booga make no drive call at all [doc, `cd-audio-corpus.md`].
+- **Windows CE games with CD music are not in the 426.** They are the other
+  thread's work (`wince-roadmap.md`, `docs/gui-lines.json`).
+- **A disc is covered** when the owner has heard its music for a few minutes
+  with CD music On, with no break, and its saved report shows no ring run
+  dry. A game that asks for no music, or has none, is covered when that is
+  shown.
+
+## Where each disc stands [count]
+
+Each disc is put in the first group whose check it fails, in the order a
+music reader with Virtual VMU Off would need them. Every disc is listed by
+group in `evidence/cdda-coverage-plan-2026-12-04/coverage.txt`.
+
+| Group | What stands in the way | Discs | With 4+ tracks |
+|---|---|---:|---:|
+| A | Nothing: K-UI offers the CD music reader today | 82 | 45 |
+| B | Only the exit check fails | 39 | 20 |
+| C | The worker's memory cannot be placed: the game's pool covers its program (28), is too small (7), or fails this and the exit check (16) | 51 | 16 |
+| D | No controller hook found, so the music has no heartbeat | 43 | 15 |
+| E | The game's heap family or its start-up call is not found: no memory for a worker | 148 | 63 |
+| F | No card-interrupt family: no New reader at all | 63 | 24 |
+| | | 426 | 183 |
+
+What the checks are for [code]:
+- **Exit check (B).** The worker hooks the places where a game leaves:
+  back to the console's menu, or into another program it loads. There it
+  stops the music and winds itself up. Left unhooked, a worker would stay in
+  memory that the next program reuses [inference].
+- **Placement (C).** The reader's 284 KiB come from the bottom of the game's
+  own memory pool. K-UI refuses where the pool covers the program or is
+  under four times the lease.
+- **Controller hook (D).** The music's heartbeat, about 60 a second, comes
+  from the game's controller polling.
+- **Heap (E) and card interrupts (F).** Without the first there is no memory
+  to put a worker in. Without the second the card cannot be read behind the
+  game's back at all, and the game runs only with Background loading Off.
+
+Today's routes with CD music Off, by the corpus's route column (made with an
+older K-UI, `4d4dcff77494`): B, and all but a few of C, D and E, launch on
+the standalone New reader, which has no worker and no player. F's discs stop
+at the reader's stop screen or are refused.
+
+By sound driver:
+
+| Group | MANATEE | AUDIO64 | Both | AICADRV | Visual Concepts |
+|---|---:|---:|---:|---:|---:|
+| A | 56 | 10 | 15 | 1 | 0 |
+| B | 30 | 2 | 6 | 1 | 0 |
+| C | 25 | 13 | 12 | 1 | 0 |
+| D | 31 | 4 | 6 | 2 | 0 |
+| E | 46 | 61 | 38 | 3 | 0 |
+| F | 41 | 1 | 5 | 13 | 3 |
+
+Sixteen discs carry an AUDIO64 MIDI/DA hybrid build (A 2, D 2, E 12). Where
+that is the driver that runs, the reader stays silent today.
+
+Soundtrack games by group, as examples:
+- **B:** Toy Racer, Giga Wing, POD 2, Unreal Tournament (US), MagForce Racing,
+  Monaco Grand Prix 2 Online, Sega GT (PAL), F1 World Grand Prix (J),
+  Seimataisen, Boku no Tennis Jinsei.
+- **C:** Tokyo Xtreme Racer and its two other regions, Incoming, Expendable,
+  Millennium Soldier, Centipede, Walt Disney World Quest, three Dreamcast
+  Magazine discs.
+- **D:** Virtual-On Oratorio Tangram, Speed Devils, Soul Fighter, Seventh
+  Cross Evolution, Stunt GP, Guilty Gear X, F1 Racing Championship.
+- **E:** Hydro Thunder, Re-Volt, Vigilante 8 Second Offense, Mortal Kombat
+  Gold, Star Wars Demolition, V-Rally 2, Rogue Spear, South Park Rally, Dave
+  Mirra, PenPen, Trickstyle, 4 Wheel Thunder, Test Drive V-Rally.
+- **F:** Plasma Sword, Puyo Puyo 4, Airforce Delta, Godzilla Generations,
+  Redline Racer, Seventh Cross, Super Speed Racing, What's Shenmue.
+
+## What Tests 91 to 102 settled since the last plan
+
+- **The route** (Test 91): CD music On with Background loading New and
+  Virtual VMU Off takes the CD music reader, from K-UI `8e1161da2808`, and
+  gives a reason where it cannot.
+- **The standing-stream rule** (Test 92): in, nothing heard changed.
+- **AUDIO64** (Tests 93 to 100): its standalone builds, 1.80a to 1.90h, are
+  admitted. The
+  PAL Toy Commander plays through whole sessions. It took eight rounds, not
+  the two or three the plan gave it, because under AUDIO64 the game's own
+  program hands out the sound channels and the driver reserves none. Toy
+  Commander's fix is a rule for its own program: slots 62 and 63 reserved in
+  the game's table, for the PAL and the US program (`cdda-toy-commander-port-study.md`).
+  **Every other AUDIO64 game has its own program and needs its own reading**
+  [doc, that study's Limits].
+- **The dry rings** (Test 101): a fixed wait behind every byte lost in the
+  music's card stream. Toy Commander went from 5 to 10 dry rings a minute to
+  none in 18.6 minutes [console]. Those left, in POD and ChuChu Rocket, were
+  Test 102's.
+- **A data read ends the play** (Test 102), as on a drive with one pickup.
+  POD SpeedZone's breaks are gone; the plan's "music through loading" is
+  given up for games that read while their music plays.
+- **Still owed from the last plan:** the rule after repeated EDC failures,
+  the rule for whose the timer is, and the module for normal use.
+- **Room is nearly gone** [doc, Tests 100 to 102]: the worker has 224 bytes
+  free and the auxiliary 15. Every rule since Test 96 was paid for with rows
+  of the report.
+
+## The plan
+
+Rules for every build stand as in `cdda-normal-use-plan.md` (The plan): Main
+merged first, the VGA checks, one behaviour change a commit and a round,
+module-only manual-copy ZIPs, no title-specific opt-in for performance, and
+`f8807cb16561` unchanged. A K-UI build follows the One K-UI rule.
+
+### Stage 1: the 82 that K-UI already offers
+
+**1a. The owner tries the untried ones. No build.** Test 102's file, the
+same settings, two or three minutes with music each, the report saved while
+music plays, and a word on what was heard. For a refusal, the Diagnostics
+log. The report file has 91 free slots.
+
+Soundtrack titles never run on this reader (four or more tracks):
+
+| Title | Driver | What to expect [inference] |
+|---|---|---|
+| Coaster Works / Jet Coaster Dream, Jah-Mong, Kitahe Photo Memories, Panzer Front, Sengoku Turb F.I.D, Zusar Vasar, Dreamcast Magazine GD Vol 1 | MANATEE | Play, unless the game gives all its stream ports away, as Bangai-O does |
+| F1 World Grand Prix (US or PAL), F1 World Grand Prix II | MANATEE, named by the game's library only | Play if the build is one of the 27 read |
+| Toy Ranger (J) | AUDIO64 1.80g.3 | Plays; the music drops out while the game uses channel 62 or 63 and comes back after (Test 94) |
+| Spec Ops Omega Squad, Dreamon 4 | AUDIO64 and MANATEE | Depends on which driver runs |
+| Dreamcast Generator | AICADRV, AUDIO64 and MANATEE | Silent if AICADRV runs |
+| Sega GT (US), ChuChu Rocket (PAL, J), Mr. Driller (PAL, J), KOF (J) | as their tested copies | As their tested copies |
+
+With one to three tracks, after those: Fighting Force 2, NFL Blitz 2000, NBA
+Showtime, Arabian Nights, Memories Off Complete, Striker Pro 2000, Record of
+Lodoss War, Prismaticallization, Winning Post 4, and Nasubi no Heya again
+(it played 1.5 seconds and ran slowly in Test 88).
+
+Not worth trying: MDK2 (its adapter), Quake III Arena (its own loader
+overwrites the reader; the PAL disc restarted the console in Test 89), Sega
+Smash Pack (the Smash modules), the two Pro Yakyu discs (K-UI's pool rule).
+
+A game that runs at the wrong speed or freezes with CD music On, and not
+with it Off, is a finding too: the timer rule is not in yet (1c).
+
+**1b. Fix what the sweep shows, one cause a round.** The causes that can be
+named now:
+
+| Cause | Discs in A | What a fix needs |
+|---|---|---|
+| An AUDIO64 game takes channels 62 and 63 for its own sounds | 25 carry AUDIO64 (10 alone, 15 beside MANATEE) | A reading of that game's program, as Toy Commander had. First: which programs share a port picker, so one rule serves many |
+| The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program |
+| An AUDIO64 MIDI/DA hybrid | 2 | Its own driver reading |
+| No two stream ports free (Bangai-O's three discs, one of them run; Jet Coaster Dream 2) | 4 | A study: where else the music's two channels can come from |
+| AICADRV runs (Dreamcast Generator) | 1 | A study of AICADRV, which hands all 64 channels out in turn. 13 of its 21 discs are in F, so it comes late |
+| Nasubi no Heya's slowness | 1 | A diagnosis from its report |
+
+**1c. Room, then the two owed rules.** Both rules live in the auxiliary,
+which has 15 bytes. Room comes first, as a design question of its own:
+- a larger lease needs a new K-UI: the installed one admits exactly
+  0x47000 bytes at the CD music reader's path [code,
+  `native_background_route.h`];
+- a page of the arena, which shortens the loading window for every game and
+  so is a round of its own with loading compared;
+- some of the auxiliary's private stack, as Test 84 did once: 1,792 bytes
+  against a deepest path of about 1 KiB when last measured (Test 90), to be
+  measured again [inference];
+- more rows of the report.
+
+Then the timer rule (the borrowed timer checked by its registers before
+each use) and the EDC rule (no more windows after a few in a row fail), a
+round each. The timer rule matters more as more games arrive: each new game
+may use the timers its own way [inference].
+
+### Stage 2: widen the door (groups B, C and D: 133 discs, 51 with soundtracks)
+
+These programs lack what the virtual VMU needs. The roadmap's premise is that
+music needs less (its step 6); no check has tested that premise yet. **A
+host study comes first**, over the original programs, and it decides between
+two ways:
+- gate by gate on the present worker: B first, since it needs no new
+  heartbeat and no new memory;
+- once, as the roadmap's step 6: a small lease for music alone (about 60 KB
+  against 284 KiB, by the 29 November study), with a heartbeat of its own.
+
+What the study must answer:
+
+| Group | Question | Known today |
+|---|---|---|
+| B (39) | Which exit shapes do these programs have, and do a few cover most? Or can a reader with Virtual VMU Off run safely without the exit hooks, when a game loads another program? | The standalone New reader takes all 39 today with no exit hooks, but it holds none of the game's memory [count, doc] |
+| C (51) | Each pool's place and size, and where else a lease could go when the pool covers the program | Pool sizes are recorded for four programs only [doc]. Tokyo Xtreme Racer leaves 272 bytes of its pool, so a smaller lease does not help it |
+| D (43) | A heartbeat without the controller hook: the game's own drive calls, with a borrowed timer behind them | Designed on paper on 29 November, not built. It changes the low residents every native reader shares, and wants one read-only measuring round first (`cdda-normal-use-plan.md`, Step 6 later) |
+
+Every widening needs a new K-UI as well as a new reader, because K-UI makes
+the check before launch. The reader file alone cannot widen anything.
+
+A game brought in this way gets music, with saves on a real VMU. Whether it
+also gets the stream reader's loading depends on the way chosen: a lease for
+music alone has no loading window.
+
+### Stage 3: the far half (groups E and F: 211 discs, 87 with soundtracks)
+
+These games have no Background worker today, with or without music. What
+they lack is shared New-reader work (the roadmap's section 3), not CD music
+work:
+- **E (148):** no heap family found (78), or the family found but not its
+  start-up call (70). [idea] For those 70 a worker might ask the game's own
+  allocator for its memory after start-up, in place of redirecting the
+  start-up call. Nobody has reviewed this.
+- **F (63):** no card-interrupt family. Many are early titles of 1998 and
+  1999 [inference from the titles]; 13 are AICADRV discs.
+
+Proposed: a sizing study only, after Stage 2's study, with the same uploaded
+programs: how many SDK families cover how many of the 211. Not estimated
+before that. It may show a few families that open dozens of discs, or one
+family a disc.
+
+### Everyday use, and where it fits
+
+- **The module for normal use** (the test report, its gesture and the
+  `STREAM.TXT` writes out; a stop page of its own; the reason in
+  Diagnostics). It frees about 6 KB in the worker [doc, an inference of the
+  29 November study]. Proposed after
+  Stage 1, when the 82 are known: until then the report is the instrument,
+  and taking it out is real work (the music's heartbeat site hangs on a
+  switch of the report's).
+- **Virtual VMU On** (the last plan's part 2): shelved by the owner. It
+  applies to the discs that pass every check: group A, and B's if their exit
+  shapes are found.
+- **The updater's catalog** and one Background reader in place of two: last,
+  at the owner's word.
+- **The K-UI's line** "music plays with MANATEE or NAMIHEI drivers only" is
+  out of date since Test 93. It goes right with the next K-UI.
+
+### Later, by their size
+
+- The disc's 16 bits in place of ADPCM where a game's sound memory has the
+  room: the spare memory used today holds 0.18 to 0.28 seconds of ADPCM and
+  would hold a quarter of that in 16-bit sound.
+- Cooked images and CSO, music prepared ahead: the owner's "raw tracks
+  first" of 29 November stands.
+- What only a real disc can settle: the drive's status after a read (the
+  reader answers 1), and POD's loading screen by ear.
+
+## The order proposed, with effort
+
+Effort is in the terms of `AGENTS.md` (the owner's standing request of 1
+December): the strongest model at max effort for studies, design decisions
+and console diagnoses; high effort for a build from a written spec; medium
+or low for packaging, records and routine reading.
+
+| # | Step | Who | Effort, ultracode |
+|---|---|---|---|
+| 1 | Sweep the untried games of group A on Test 102's file | Owner, one or two sittings | Reading the reports: medium. A game that misbehaves: strongest, max. Ultracode off |
+| 2 | Upload the `--cd-audio` startup bundle again (the ten archives of 20 November) | Owner | None |
+| 3 | Stage 2's study on the host, with a first look at which AUDIO64 programs share a port picker | Me | Strongest, max. Ultracode off if taken one group at a time (B first); on only if the owner wants B, C and D and the AUDIO64 programs read in one run |
+| 4 | Room for the reader (a short design note, then one round) | Me, then a console round | The note: strongest, max. The build: high |
+| 5 | Fixes from the sweep, one cause a round | Me, then a console round each | A study or a console diagnosis: strongest, max. A build from a written spec: high. Packaging and records: medium |
+| 6 | The first widening (B, if the study bears it out), with a new K-UI | Me, then a console round | The spec: strongest, max. The build: high |
+| 7 | The timer rule, then the EDC rule | Me, a round each | High |
+| 8 | C and D, by the study's choice | | As 6 |
+| 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
+| 10 | Stage 3's sizing study | Me | Strongest, max; ultracode on (broad) |
+
+Steps 1 and 2 are the owner's and can run at once. Step 3 needs only step 2.
+
+## Estimate [estimate]
+
+Console rounds, one behaviour change each. The last plan's estimates ran
+low (AUDIO64: two or three given, eight taken), so these are lower bounds.
+
+| Stretch | Rounds |
+|---|---|
+| Stage 1: fixes from the sweep | 1 to 3 a cause; about 6 to 10 |
+| Room, and the two owed rules | 3 |
+| Stage 2, B | 2 to 3, with a K-UI |
+| Stage 2, C | 2 to 4 |
+| Stage 2, D | A measuring round, then 5 to 7 |
+| The module for normal use | 1 to 2 |
+| Virtual VMU On | 4 to 6, and 1 for the installed recipe |
+| Stage 3 | Not estimated before its study |
+
+Reach, as upper bounds: Stage 1 to the 82 (45 soundtrack discs, about 26
+titles); Stage 2 to 215 (96); Stage 3 to all 426 (183).
+
+## For the owner to decide
+
+1. **The order.** Reach first, the everyday build after (proposed). Or the
+   everyday build first: the seven games in normal use sooner, and each
+   later game measured by ear alone.
+2. **The upload** of the startup bundle, which step 3 needs.
+3. **The discs with one short track** (98): leave them as nothing to play,
+   unless the owner knows a game that uses its one track.
+4. **Combining route changes in one K-UI.** The US Toy Commander's route and
+   group B's check touch different games. They could ride in one K-UI as two
+   commits, saving a K-UI round; the rule of one change a round would say
+   two rounds. Proposed: together, each judged by its own games.
+
+## Not established
+
+- Whether any untried disc of group A plays. Group A's 82 is a count of
+  programs that pass the checks, and it includes loaders such as Quake
+  III's.
+- Which driver runs in the discs that carry two.
+- How many AUDIO64 programs share a port picker.
+- Any exit shape, pool size or drive-call rate of groups B to D.
+- How much of the auxiliary's stack is spare today.
+- Whether a reader without exit hooks is safe when a game loads another
+  program.
+- Anything about groups E and F beyond the corpus's pass and fail.
+- Bootstrap-to-game times on Test 102, and a save, power cycle and reload on
+  it.
+
+## Scope (AGENTS.md)
+
+- K-UI's launch check and its reasons are Games loading and the 29 November
+  exception. No startup, branding or updater change. The reader stays
+  manual-copy only.
+- `f8807cb16561` stays byte for byte. A K-UI that learns a new exit shape
+  gives those games to the CD music reader only: the installed reader's own
+  stage does not know the shape, so with CD music Off they stay on the
+  standalone reader, as "reader too old" games do today [inference].
+- A heartbeat at the drive-call entry changes the low residents every native
+  reader shares: behind a Toy switch first, the production text unchanged.
+- The game programs stay in the scratchpad and are never committed.
