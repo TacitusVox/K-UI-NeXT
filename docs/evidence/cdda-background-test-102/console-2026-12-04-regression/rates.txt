@@ -1,0 +1,19 @@
+session                              music  PLAY PAUSE   RD  KEEP key-ons  run dry  again/s   over/s   room/s  rebuilt  seek%  halts  yield  hb/s
+T102 POD SPEEDZONE                   173.3     6     0    5     0       6        0     0.66     2.71    22.03    6.44%  1.17%      5      0  59.6
+                                     state at the save: playing; re-reads an overrun 0.245; begun again 0; keys dropped 0, channels taken 0
+T102 POD SPEEDZONE                   132.4     3     0    2     0       3        0     0.49     1.99    21.96    6.46%  0.87%      2      0  59.7
+                                     state at the save: playing; re-reads an overrun 0.247; begun again 0; keys dropped 0, channels taken 0
+T102 CHUCHU ROCKET                    91.4    14    20    2     0      14        0     0.28     2.58    21.99    6.78%  0.74%      2      0  59.2
+                                     state at the save: playing; re-reads an overrun 0.110; begun again 0; keys dropped 0, channels taken 0
+T102 TOY COMMANDER                   204.9     2     8    0     0       3        0     4.42    27.74    21.75    8.59%  7.41%      0      0  59.9
+                                     state at the save: playing; re-reads an overrun 0.159; begun again 0; keys dropped 0, channels taken 0
+T102 THE KING OF FIGHTERS DREAM MA    93.9     3     7    0     0       3        0     0.30     1.38    21.47    6.45%  0.55%      0      0  59.6
+                                     state at the save: playing; re-reads an overrun 0.215; begun again 0; keys dropped 0, channels taken 0
+T102 MR.DRILLER                      146.8     5     4    0     0       5        0     0.18     0.61    21.74    6.41%  0.35%      0      0  59.8
+                                     state at the save: playing; re-reads an overrun 0.292; begun again 0; keys dropped 0, channels taken 0
+T102 TETSUMAN MENKYOKAIDEN            55.2     4     3    0     0       4        0     0.34     3.42    22.28    6.93%  0.70%      0      0  59.3
+                                     state at the save: playing; re-reads an overrun 0.101; begun again 0; keys dropped 0, channels taken 0
+T102 SEGAGT HOMOLOGATION SPECIAL     103.3     4     4    0     0       5        0     0.24     0.91    21.67    6.46%  0.49%      0      0  59.7
+                                     state at the save: paused; re-reads an overrun 0.266; begun again 1; keys dropped 1, channels taken 0
+T102 TOY COMMANDER                   555.2     6    16    0     0       8        0     3.07    23.54    23.10    8.63%  5.15%      0      0  59.9
+                                     state at the save: playing; re-reads an overrun 0.130; begun again 0; keys dropped 0, channels taken 0

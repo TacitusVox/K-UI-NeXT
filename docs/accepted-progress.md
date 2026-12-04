@@ -78,8 +78,14 @@ save in a race: POD sends PLAY after its load. ChuChu Rocket: 2 plays ended by a
 second against 3.6 (not heard; one play of 3.4 minutes, to be seen again in
 a longer one). The measured baseline for the CD music reader, with Test 101
 (`25e890cc3fde`) its control; a test module, not an accepted component. Not
-yet run on this file: KOF, Mr. Driller, Tetsuman, Sega GT. Not known: what a
-real console does at POD's loading screen by ear. Three older gaps met and
+known: what a real console does at POD's loading screen by ear. Regression
+set, 4 December, the same file
+([rates](evidence/cdda-background-test-102/console-2026-12-04-regression/rates.txt)):
+KOF, Mr. Driller, Tetsuman, Sega GT and a 9.3-minute Toy Commander play, no
+ring run dry and nothing wrong heard; Toy Commander's blocks read again 3.07
+a second there, so the 4.42 was that one session's. Toy Racer refused before
+launch as in Test 93 (the K-UI's check of the game program, "terminal exits
+not resolved" by the library table); shelved at the owner's word. Three older gaps met and
 left as they are: the report's host test expects TEST 95, the quiet check's
 sub-builds do not say RESERVE off, and the report tool's host test stops at
 its slot rows.

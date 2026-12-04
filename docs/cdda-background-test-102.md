@@ -291,7 +291,47 @@ acceptance line "launch, and music through loading"
 (`cdda-normal-use-plan.md`, 95) is superseded for a game that reads its disc
 while its music plays: there the music stops, as on the drive.
 
-Open, in the order proposed to the owner:
+## Regression set, 4 December 2026 (second upload)
+
+The owner's words: "I tested all of those games and they all seemed to run
+fine." Files in `docs/evidence/cdda-background-test-102/console-2026-12-04-regression/`:
+the report file (9 slots: the four above and five new, each BUILD
+`b2d83178c68f`, TEST 102), `reports.txt`, `rates.txt`, and the K-UI's
+Diagnostics log of a Toy Racer launch. No timing files this time.
+
+| Slot | Game | Music | PLAY/PAUSE | Run dry | Re-reads /s | Note |
+|---|---|---|---|---|---|---|
+| 4 | King of Fighters DM 1999 | 93.9 s | 3/7 | 0 | 0.30 | MANATEE 1, playing at the save |
+| 5 | Mr. Driller | 146.8 s | 5/4 | 0 | 0.18 | playing at the save |
+| 6 | Tetsuman | 55.2 s | 4/3 | 0 | 0.34 | playing at the save |
+| 7 | Sega GT | 103.3 s | 4/4 | 0 | 0.24 | MANATEE 2; paused at the save; 1 key dropped by the driver, its ring begun again once |
+| 8 | Toy Commander (PAL) | 555.2 s | 6/16 | 0 | 3.07 | slots 62/63 reserved; overruns 23.54 /s, seek 5.15% |
+
+- No ring ran dry in any session; no play was ended by a read (RD 0) in
+  the five new ones; no play refused or lost; no window given up.
+- Toy Commander's 9.3-minute play gives 3.07 re-reads and 23.5 overruns a
+  second, below Test 101's 3.56 to 3.69 and 23.2 to 23.8. The 4.42 of the
+  first, 3.4-minute play was that session's, not the file's. Closed.
+- Sega GT's one dropped key and ring begun again was not heard by the owner
+  (no note either way); one event in one session, not followed up.
+- Not measured: launch timing for these five, bootstrap-to-game, what was
+  heard second by second.
+
+**Toy Racer (PAL, MK-5114950, `1TOYRACE.BIN` 972,324 bytes)** was refused
+before launch as in Test 93: "Native reader: SDK not recognized; the stage
+would stop", then "Only standalone New can take this game, but it has no CD
+music. Set CD music Off". The log names K-UI `8e1161da2808` and this file
+(`77B2FC3A`, 349,132 bytes); the refusal took 5.2 s and nothing was
+launched. The refusal is the K-UI's check of the game program
+(`src/apps/games_native_cache.inc`, the SDK family scan), not Test 102's
+change. The library table gives the gate that fails for this program:
+"terminal exits not resolved" (`docs/library-compat-world.md`, 170 titles
+share it). The Diagnostics log does not name the gate; that reading is the
+table's, made on the same program size. Shelved at the owner's word. A fix
+would be work on the shared New reader's admission, outside the CD music
+changes, and Toy Racer carries both sound drivers besides.
+
+Open, in the order proposed to the owner (item 1 is done by the above):
 
 1. The rest of the regression set on this same file, no new build: KOF,
    Mr. Driller, Tetsuman (its VMU in before the launch), Sega GT, and one
