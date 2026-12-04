@@ -1,0 +1,23 @@
+Test 101 on the console, 4 December 2026: the counts of reports.txt as rates.
+Per second of music unless said. Test 100's rows from
+docs/evidence/cdda-background-test-100/console-2026-12-04/reports.txt.
+
+                    music    read    overruns  runs not   blocks   heartbeats   rings    overruns  card     heartbeats
+                    taken    again   inside a  started    rebuilt  whose visit  run dry  a block   visits   a second
+                    (s)      a sec   run       for room            left the     a min    read      a        of music
+                                     a sec     a sec               card seeking          again     heartbeat
+Test 100 long       1187.8   7.76    capped    22.53      7.01%    12.94%       9.70     -         3.30     61.49
+Test 100 repeat      144.2   7.42    53.22     22.48      6.83%    12.43%       5.41     7.17      3.32     60.70
+Test 101 expected            0.5     13-17     27-28      8.6-8.9% about 1%     0, or 1-2 in the long run   (the study's model)
+Test 101 long        869.6   3.56    23.19     22.20      8.48%     5.97%       0.00     6.51      3.18     59.87
+Test 101 repeat      244.5   3.69    23.84     21.98      8.27%     6.19%       0.00     6.46      3.21     59.87
+Test 101 KOF DM 1999 112.6   0.32     1.53     21.73      6.50%     0.66%       0.00     4.78      3.21     59.15
+KOF, Tests 91, 92            9.9     73        25.4       6.0%                  none                        (the study's table)
+
+Counts, Test 101: long 3,097 read again (two lost bytes 3,068, CRC16 5, start token 24), 20,168 overruns, 19,301 runs
+not started, 25,125 of 296,353 blocks rebuilt, 3,107 of 52,020 heartbeats; repeat 902 (898, 1, 3), 5,829, 5,374,
+6,889 of 83,347, 906 of 14,627; KOF 36 (36, 0, 0), 172, 2,447, 2,521 of 38,755, 44 of 6,650.
+In all three reports: 0 rings begun again for any reason, 0 keys dropped, 0 channels taken.
+
+Toy Commander's music under Test 101: 1,114.1 s (18.6 minutes), no ring run dry. Test 100's rates over that time would
+be 100 to 180. None seen in 18.6 minutes puts the rate under 0.16 a minute at 95% (three over the time).

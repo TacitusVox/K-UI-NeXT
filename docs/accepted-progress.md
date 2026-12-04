@@ -66,12 +66,16 @@ against Test 100, behind `TOY_CDDA_WAIT`: the audio's card stream, where it
 has its timer, waits 2,048 ticks (2.62 ms) behind every byte lost inside a
 run instead of receiving on at once. Every title on the CD music reader; the
 movie window's stream unchanged. With the switch off the source builds Test
-100's bytes. Host and linked checks pass; not run on a console, not an
-accepted component. Test 100 (`07c486869f56`) stays the measured baseline
-until the console result is read: the model expects under 1.5 blocks read
-again a second (7.4 to 7.8 now) and the dry rings gone or nearly. Two older
-gaps met and left as they are: the report's host test expects TEST 95, and
-the quiet check's sub-builds do not say RESERVE off.
+100's bytes. Host and linked checks pass. Console, 4 December, PAL Toy
+Commander and KOF Dream Match 1999: no ring run dry in 18.6 minutes of Toy
+Commander's music (Test 100: 5.4 to 9.7 a minute) and none in KOF; no cut-out
+heard. Blocks read again 3.6 a second in Toy Commander (7.4 to 7.8; the model
+said 0.5: the rest is not identified and not heard) and 0.32 in KOF (9.9).
+The measured baseline for the CD music reader; a test module, not an
+accepted component. Not yet run: the regression set (Mr. Driller, ChuChu
+Rocket, Tetsuman, POD SpeedZone, Sega GT). Two older gaps met and left as
+they are: the report's host test expects TEST 95, and the quiet check's
+sub-builds do not say RESERVE off.
 
 ## CD music reader, why the music's buffer runs dry: studied 4 December, 2026-12-04
 

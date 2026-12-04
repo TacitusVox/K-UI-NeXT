@@ -1,11 +1,12 @@
 # Test 101: the audio's card stream waits 2.62 ms behind every lost byte
 
-Status: built and packaged 4 December 2026 06:31 CST and delivered to the
-owner. Not run on a console. A module-only round: the CD music reader at
+Status: built and packaged 4 December 2026 06:31 CST, delivered, and run on
+the owner's console the same day (Console result, below): no ring ran dry.
+A module-only round: the CD music reader at
 `KUI/apps/games/retail-native-cdda.kui`, build `25e890cc3fde`, for the
-installed K-UI `8e1161da2808`. Test 100's file (`07c486869f56`), the measured
-baseline, is in CONTROL/. A test module, manual copy only, not an accepted
-component.
+installed K-UI `8e1161da2808`. Test 100's file (`07c486869f56`), the baseline
+it was measured against, is in CONTROL/. A test module, manual copy only, not
+an accepted component.
 
 The owner, 4 December 2026: "Proceed with building test 101", the spec being
 [the study](cdda-dry-rings-study.md) (The proposal).
@@ -138,3 +139,69 @@ How the result is read:
 - Whether the audio's stream has its timer is taken from the movie window's
   reports (TMU1 in Tests 81 to 84). The audio's report does not say.
 - The US copy is not routed to the CD music reader yet.
+
+## Console result, 4 December 2026
+
+PAL Toy Commander, a long run and a repeat, and KOF Dream Match 1999. K-UI
+`8e1161da2808`, module `25e890cc3fde` with payload CRC32 `73C9B1A8` in all
+three `launch-timing` files; the reports say TEST 101 and the same build
+(`docs/evidence/cdda-background-test-101/console-2026-12-04/`, `rates.txt`).
+
+The owner: "I didn't notice any cut-outs but you tell me. I think we may have
+done it!"
+
+| | Test 100, long / repeat | Expected [model] | Test 101, long / repeat | KOF, Test 101 |
+|---|---|---|---|---|
+| Music | 1,188 s / 144 s | | 870 s / 245 s | 113 s |
+| Rings run dry | 192 / 13 (9.7 / 5.4 a minute) | none, or one or two | **0 / 0** | 0 |
+| Rings begun again, any reason | 194 / 13 | | 0 / 0 | 0 |
+| Blocks read again a second | 7.76 / 7.42 | about 0.5; under 1.5 | **3.56 / 3.69** | 0.32 |
+| Overruns inside a run a second | over the count's top / 53.2 | 13 to 17 | 23.2 / 23.8 | 1.5 |
+| Runs not started again for room, a second | 22.5 / 22.5 | 27 to 28 | 22.2 / 22.0 | 21.7 |
+| Blocks rebuilt | 7.0% / 6.8% | 8.6 to 8.9% | 8.5% / 8.3% | 6.5% |
+| Heartbeats whose visit left the card seeking | 12.9% / 12.4% | about 1% | 6.0% / 6.2% | 0.7% |
+| Keys dropped, channels taken | 2, 0 / 0, 0 | | 0, 0 / 0, 0 | 0, 0 |
+
+- **The decision is answered: the dry rings are gone.** None in 1,114 s
+  (18.6 minutes) of Toy Commander's music, where Test 100's rates would have
+  counted 100 to 180, and none in KOF. No ring was begun again for any
+  reason. Heartbeats come to 59.9 a second of music (61.5 in Test 100's
+  long run, the difference being silence): every heartbeat of a play had
+  music.
+- **The rule acted.** Every count of the stream moved, in Toy Commander and
+  in KOF. [inf] So the audio's stream has its timer; the report does not say.
+- **KOF fell to the quiet floor:** 0.32 blocks read again a second against
+  9.9 in Tests 91 and 92, and 1.5 overruns a second against 73. The model's
+  floor with no game load is 0.18.
+- **Toy Commander's re-reads halved; the model said a fifteenth.** 3.6 a
+  second, the same in the long play and the short one. The runs not started
+  for room did not rise as the model had them. So the model's load, short
+  trains of commands at random times, is not all of Toy Commander's: about
+  three re-reads a second come from something the wait does not end.
+- **What that is, is not identified.** These counts do not separate a burst
+  that outlasts the wait from a hold that follows the stream's own start.
+  [inf] It does not follow the game's sound load: the rate is the same in
+  both plays, as it was in Test 100 (7.76 and 7.42).
+- **Against the table above:** the outcome is its first row, the counts its
+  third. The third row's step, mending two lost bytes, was meant for dry
+  rings that stayed. None stayed, and a block read again is not heard, so
+  no further change to the rule is proposed.
+- Launch, K-UI's part only: 6.3 s first and 5.0 s repeat, as Test 100. KOF
+  12.5 s, a first launch.
+
+**Limits.** One session of each. No dry ring in 18.6 minutes puts Toy
+Commander's rate under about one in six minutes at 95%, not at none. The
+report has not kept the ring's least lead since Test 96, so how near the
+ring came to dry is not measured. The owner named no fault of the game's
+own sounds, the movies or the saves; they were not asked about again.
+
+Test 101 is the measured baseline for the CD music reader. Open, in the
+order proposed to the owner:
+
+1. The regression set with this same file, before it is called the everyday
+   CD music reader: Mr. Driller, ChuChu Rocket, Tetsuman, POD SpeedZone,
+   Sega GT. KOF is done above.
+2. The US copy of Toy Commander onto the CD music reader (a K-UI change).
+3. Bangai-O and Jet Coaster Dream 2, silent by design today.
+4. Small: the report's host test that expects TEST 95, the quiet check's
+   RESERVE word, the independent review of Test 99 that was stopped.

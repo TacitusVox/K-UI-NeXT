@@ -3,7 +3,9 @@
 Written 4 December 2026. The owner: "Do the study then stop before building".
 No build was made and nothing here is a console result of the change.
 Built afterwards as [Test 101](cdda-background-test-101.md), delivered
-4 December 2026.
+4 December 2026 and run on the console the same day: no ring ran dry, as
+proposed here; Toy Commander's re-reads fell by half, not to the model's 0.5
+a second (Against the console, at the end).
 
 How each statement is known: **[measured]** the owner's console reports;
 **[code]** read in K-UI's source at `07c48686`, the source of Test 100's
@@ -373,3 +375,29 @@ rings go?
 - The size probe compiled the change; nothing ran it.
 - How long one read of the sound chip holds the bus is not measured.
 - The US copy is not routed to the CD music reader yet.
+
+## Against the console (Test 101, 4 December 2026)
+
+Added after the test; the study above stands as written
+([result](cdda-background-test-101.md), Console result).
+
+| | Said here [model] | Measured |
+|---|---|---|
+| Rings run dry, Toy Commander | none, or one or two in the long run | 0 in 18.6 minutes |
+| Blocks read again a second, Toy Commander | about 0.5 | 3.56 and 3.69 |
+| Overruns inside a run a second | 13 to 17 | 23.2 and 23.8 |
+| Runs not started again for room, a second | 27 to 28 | 22.2 and 22.0 |
+| Blocks rebuilt | 8.6 to 8.9% | 8.5% and 8.3% |
+| Heartbeats whose visit left the card seeking | about 1% | 6.0% and 6.2% |
+| KOF's re-reads "should fall the same way" | from 9.9 | 0.32 |
+
+- **Held:** rows of restarts empty the ring, and a wait behind the lost byte
+  ends the rows. KOF behaves as the quiet model does.
+- **Did not hold:** that short trains at random times are all of Toy
+  Commander's load. The fit was to one number, Test 100's re-reads, and it
+  took all of them for one kind. About three a second are of another kind
+  that the wait does not end, at a rate that does not follow the play.
+- **Not known:** what that kind is. The report's counts do not tell a burst
+  longer than the wait from a hold that follows the stream's start. A
+  measurement would, not a new fit: where in a run the lost bytes fall.
+  Nothing calls for it while no ring runs dry.
