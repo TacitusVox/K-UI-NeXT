@@ -99,7 +99,7 @@ static void worker(const uint8_t *image,size_t n,const uint8_t *table,size_t byt
     uint8_t *raw=load_once(image,n,table,bytes,span,lease,UINT32_C(0x8c100000));
     const uint8_t *e=raw+GUARD;
     /* bss_begin, bss_end, stack_bottom, stack_top, memory_end of the exports. */
-    CHECK(word(e,28u)>=lease+p2+n && word(e,32u)>=word(e,28u) && word(e,32u)<=word(e,36u));
+    CHECK(word(e,28u)==lease+p2+n && word(e,32u)>=word(e,28u) && word(e,32u)<=word(e,36u));
     CHECK(word(e,36u)==lease+p2+span-WORKER_STACK);
     CHECK(word(e,40u)==lease+p2+span && word(e,44u)==lease+p2+span);
     printf("  worker at lease 0x%08x: state ends 0x%08x, stack 0x%08x to 0x%08x, %u bytes between\n",
