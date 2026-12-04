@@ -1884,6 +1884,11 @@ static void bus_end(struct bus *b, uint32_t sr) {
 }
 
 __attribute__((noinline)) void kui_toy_cdda_output_heartbeat(void) {
+#if KUI_TOY_CDDA_RESERVE
+    /* (Test 100: at every heartbeat, music or none, behind the gate's
+     * question of the stack.) */
+    slots();
+#endif
     bool wanted = D.state == KUI_TOY_CDDA_PLAYING &&
         (O.phase == KUI_TOY_CDDA_OUT_OFF || D.generation == O.generation);
     /* A play that ended once has its last frames still in the ring. */
@@ -1927,9 +1932,6 @@ void kui_toy_cdda_consumer_heartbeat(void) {
         ++O.skipped_stack;
         return;
     }
-#if KUI_TOY_CDDA_RESERVE
-    slots();
-#endif
     kui_toy_cdda_output_heartbeat();
 }
 void kui_toy_cdda_output_terminal(void) {
