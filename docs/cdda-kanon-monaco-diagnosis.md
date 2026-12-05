@@ -518,3 +518,63 @@ word. Any other SP gives the first diagnostic's page.
   and hashes in `evidence/cdda-exit-frames-diagnostic/`. No host render
   of the page; not run on a console; no independent read (not asked
   for).
+
+## The third diagnostic's result, Kanon, 5 December 2026
+
+Two photos, reader `c6cac9e5d0d9`, CD music On, New (X) [console]. The
+FAULT, GAME and R10 rows are the second diagnostic's, value for value.
+
+Page 1, from `0x8C00F368` (Kanon's frames; words as stored):
+
+    error routine: PR 8C04277E  r8 0  r9 8C04BD94  r10 80  r11 261
+                   r12 10C  r13 261  r14 (the line) 8C87AFC0
+    message 8C04BD94, locals 8C1A9268 8C1A9268 (the last cell record)
+    layout:        PR 8C0418C0, saved r8 to r12 0,
+                   r13 (line number) 7, r14 (the set) 8C0EE4E0
+    set routine:   PR 8C01E2FE, saved r8 to r13 0, r14 8C1437AC
+
+Page 2, from `0x8C87AFA0` (32 bytes before the line), as bytes:
+
+    "/chu" 65 01 00 00 "rocket! (usa) (en,ja,fr,de,es)/c" 00
+    "uchu rocket! (usa) (en,ja,fr,de,es).gdi" 00 ... 00
+    then 00 00 80 41 (16.0) repeated
+
+Reading [console, program]:
+
+- Every prediction of the study holds: the byte position r11 is 609,
+  equal to r13 (byte-by-byte layout); the layout was called by the
+  set's routine (`0x8C0418C0`); the cells ran out at the last record.
+- The line is line 7 of a text set kept in Kanon's own data
+  (`0x8C0EE4E0`), drawn by the routine returning to `0x8C01E2FE`. It is
+  a live heap block of Kanon's line size: the header's size word is
+  `0x165`, 357 units.
+- **The line was never given text.** Its text is empty: a single 0 at
+  line + 8, which the constructor writes. Every other byte of the text
+  area is older memory, which SetText would have cleared (it zeroes 50
+  bytes first).
+- **Its length word is K-UI's leftover memory.** The bytes around and in
+  the line are a lowercased path to the owner's Chu Chu Rocket disc
+  image, `.../chu chu rocket! (usa) (en,ja,fr,de,es)/chu chu rocket!
+  (usa) (en,ja,fr,de,es).gdi`: K-UI's own data, left in RAM when the game
+  started. The length word reads `de,e`, `0x652C6564` (about 1.7
+  billion). The constructor never sets the length; Kanon relies on that
+  memory holding something harmless.
+- With the length 0 the layout takes no cell at all, whatever else
+  happens to the line. So zeroed memory there would avoid this failure.
+- Not established: what made the line active (line + 0x40) without
+  SetText. In the program only SetText sets it in this class; the
+  constructor clears it. The layout clears it again, so the photo shows
+  0. Whatever it was, a zero length would have made it harmless.
+- Not established: what a disc boot leaves at that address. Kanon works
+  as a release, so it is something harmless there; zero is the likely
+  case, not measured.
+
+Why every reader fails: they all start the game with K-UI's memory left
+as it was. The New readers' lease and the CD music reader play no part.
+
+Next (the owner decides): a design for clearing the memory K-UI leaves
+behind before a game starts. It is shared start-up code for every reader
+and every game, so it needs its own study: which ranges (the game's
+free memory above its program, less the reader's resident parts,
+lease and the running stage), the time it adds to each launch, and
+the console comparison the launch policy asks for. Not started.
