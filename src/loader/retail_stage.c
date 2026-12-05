@@ -1377,6 +1377,52 @@ static void low_firmware_preflight(uint32_t firmware) {
 }
 #endif
 
+#if KUI_STAGE_LEFTOVER_CLEAR
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_PHYSICAL_DISC || KUI_SMASH_CE_CHILD || KUI_SMASH_NATIVE_MENU || \
+    KUI_SMASH_MENU_LOADER || KUI_SMASH_NATIVE_GIN_ADOPT || KUI_SMASH_CARD_SESSION
+#error "The leftover clear belongs to the native CD music reader's stage only"
+#endif
+#include "kui/stage_leftover_clear.h"
+/* docs/cdda-leftover-memory-clear.md. Called once the program is loaded and
+ * checked, before anything of the launch is written above it: zero what
+ * K-UI left between the program's end and this stage, so that memory a game
+ * never initializes reads as zero. The stage stays whole: the game's first
+ * heap call installs the worker from it. P1 is write-through here (CCR
+ * 0x909), so no dirty line can cover the zeros; the full purges before the
+ * resident's start and bootstrap 2 discard any clean old line. */
+extern void kui_stage_leftover_clear(uint32_t begin,uint32_t end);
+extern const uint8_t leftover_stage_start[] __asm__("_start");
+extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
+static uint32_t leftover_clear_begin,leftover_clear_end,leftover_clear_vb;
+static uint32_t leftover_scan_line(void) {
+    return *(volatile const uint32_t *)(uintptr_t)UINT32_C(0xa05f810c)&0x3ffu;
+}
+static void leftover_clear(void) {
+    uint32_t begin=KUI_RETAIL_EXEC_ADDRESS+exec_bytes,end=KUI_RETAIL_STAGE_ADDRESS,sp;
+    __asm__ volatile("mov r15,%0":"=r"(sp));
+    sp=(sp&UINT32_C(0x1fffffff))|UINT32_C(0x80000000);
+    unsigned failed=!exec_bytes || exec_bytes>KUI_RETAIL_EXEC_MAX_BYTES?1u:
+        begin>=end?2u:
+        (uint32_t)(uintptr_t)leftover_stage_start!=end?3u:
+        (uint32_t)(uintptr_t)__retail_stage_bss_end>KUI_RETAIL_STAGE_MEMORY_END?4u:
+        sp<=KUI_RETAIL_STAGE_MEMORY_END || sp>KUI_RETAIL_STAGE_STACK?5u:0u;
+    if(failed) stopped("LEFTOVER CLEAR BOUNDS FAILED",failed);
+    uint32_t body=kui_stage_leftover_body(begin);
+    for(uint32_t at=begin;at<body;at++)
+        *(volatile uint8_t *)(uintptr_t)kui_stage_leftover_p2(at)=0u;
+    uint32_t line=leftover_scan_line(),vb=0u;
+    for(uint32_t at=body;at<end;) {
+        uint32_t stop=kui_stage_leftover_chunk_end(at,end);
+        kui_stage_leftover_clear(kui_stage_leftover_p2(at),kui_stage_leftover_p2(stop));
+        at=stop;
+        uint32_t now=leftover_scan_line();
+        if(now<line) ++vb;
+        line=now;
+    }
+    leftover_clear_begin=begin;leftover_clear_end=end;leftover_clear_vb=vb;
+    retail_display_values("LEFTOVER CLEARED BEGIN END VB",(uint32_t[3]){begin,end,vb},3u);
+}
+#endif
 static void install_resident(void) {
     size_t bytes=resident_bytes;
     if(!bytes || bytes>resident_limit-KUI_RETAIL_RESIDENT_ADDRESS)
@@ -1698,6 +1744,9 @@ void kui_retail_stage_main(const uint8_t *wire) {
     smash_outer_return_mark(UINT32_C(0x114));
 #endif
     boot_crc = kui_retail_crc32(0, boot, exec_bytes);
+#if KUI_STAGE_LEFTOVER_CLEAR
+    leftover_clear();
+#endif
 #if KUI_NATIVE_GAME_VGA_STAGE
     native_vga_identify(ip,boot);
 #endif
