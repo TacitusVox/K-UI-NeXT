@@ -414,6 +414,109 @@ static void rule_e_tests(void) {
     early_pair_ordinary_loader(0u);halfword(image+exec+114u,0xffffu);no_rule(image,sizeof(image));
     pvr_fixture(false);halfword(image+exec+122u,0xffffu);no_rule(image,sizeof(image));
 }
+/* Rule f needs a pointer whose low halfword reads as a load instruction
+ * (0xdnnn), so its program is longer than `image`: the same authored
+ * functions, in 56 KiB. */
+static unsigned char big[0xe000];
+static void enlarge(void) {memset(big,0,sizeof(big));memcpy(big,image,sizeof(image));}
+/* A data word in the loader's table at `at` (a call target the loader
+ * holds): read as an instruction it is a load whose literal is `value`. */
+static void data_word(unsigned at,unsigned slot,uint32_t value) {
+    unsigned pc=(at+4u)&~3u;
+    CHECK(!(at&3u) && slot>=pc && !((slot-pc)&7u) && slot-pc<=1016u);
+    word(big+at,load+0xd100u+(slot-pc)/4u);word(big+slot,value);
+}
+/* Rule f's shape: the PVR pair, the PVR loader, and one word of the
+ * loader's table that reads as a load of the boot entry. */
+static void pool_word_program(void) {
+    pvr_fixture(false);enlarge();data_word(exec+0x80u,0x504u,UINT32_C(0x8c008300));
+}
+/* The rule's bit alone, no bit, and every bit. */
+static void no_rule_big(void) {
+    struct kui_vmu_native_exit out;
+    const uint32_t sets[]={0u,KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL),all_rules};
+    for(unsigned i=0u;i<3u;i++) CHECK(!rules_pass(big,sizeof(big),load,NULL,0u,sets[i],&out));
+}
+static bool rule_f_big(struct kui_vmu_native_exit *out) {
+    return rules_pass(big,sizeof(big),load,NULL,0u,
+        KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL),out) &&
+        out->family==KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL;
+}
+/* Rule f, family 17: a PVR pair, exactly one loader and it is the PVR one,
+ * its whole body closed, and exactly one data word in its table. */
+static void rule_f_tests(void) {
+    struct kui_vmu_native_exit out;
+    pool_word_program();is_rule(big,sizeof(big),KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL,&out);
+    CHECK(out.count==3u && out.entries[0]==load+pair && out.entries[1]==load+pair+54u &&
+        out.entries[2]==load+exec && !out.entries[3] && out.exec_thunk==load+exec+112u);
+    CHECK(out.bios_vector_literal==load+pair+0x64u && out.cleanup==load+0x760u);
+    for(unsigned i=0u;i<3u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    for(unsigned a=0u;a<3u;a++) {
+        uint32_t base=(load&UINT32_C(0x1fffffff))|aliases[a];
+        CHECK(rules_pass(big,sizeof(big),base,NULL,0u,all_rules,&out) && out.entries[1]==base+pair+54u);
+    }
+    /* The word reads as a load of the vector as well, and stands at any
+     * word of the table that the loader's shape leaves free. */
+    pvr_fixture(false);enlarge();data_word(exec+0x80u,0x504u,UINT32_C(0xac0000e0));CHECK(rule_f_big(&out));
+    for(unsigned i=0u;i<6u;i++) {
+        pvr_fixture(false);enlarge();data_word(exec+0x80u+4u*i,0x504u+12u*i,UINT32_C(0x8c008300));
+        CHECK(rule_f_big(&out));
+    }
+    /* None is the plain arrangement, family 2's and today's. Two refuse. */
+    pvr_fixture(false);enlarge();CHECK(today(big,sizeof(big),&out) && out.family==KUI_VMU_NATIVE_EXIT_PVR_CLEAR);
+    no_rule(big,sizeof(big));
+    pool_word_program();data_word(exec+0x84u,0x510u,UINT32_C(0x8c0000e0));no_rule(big,sizeof(big));
+    pool_word_program();data_word(exec+0x84u,0x510u,UINT32_C(0x8c008300));no_rule_big();
+    /* A hit anywhere outside the table is today's unknown consumer. */
+    for(unsigned target=0u;target<2u;target++) {
+        pool_word_program();memcpy(image,big,sizeof(image));
+        long_load(0x80u,3u,0x100u,target?UINT32_C(0x8c008300):UINT32_C(0x8c0000e0));
+        memcpy(big,image,sizeof(image));no_rule_big();
+    }
+    /* The caller's hook windows and the rule's own entry windows. */
+    {const struct kui_vmu_native_patch_window extra[]={{load+0x6a0u,12u},{load+0x6c0u,12u},{load+0x6e0u,12u}};
+     const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL);
+     pool_word_program();CHECK(rules_pass(big,sizeof(big),load,extra,3u,bit,&out));
+     word(big,load+0x6c2u);CHECK(!rules_pass(big,sizeof(big),load,extra,3u,bit,&out));
+     CHECK(rule_f_big(&out));}
+    pool_word_program();word(big,load+pair+2u);no_rule_big();
+    pool_word_program();word(big,load+pair+56u);no_rule_big();
+    /* The closure of the loader's whole body. Each of these is accepted
+     * beside the plain arrangement today, where the body is not closed;
+     * with the data word each refuses. The start and the thunk stay ways in. */
+    for(unsigned kind=0u;kind<8u;kind++) for(unsigned with=0u;with<2u;with++) {
+        pvr_fixture(false);enlarge();if(with) data_word(exec+0x80u,0x504u,UINT32_C(0x8c008300));
+        bool open=kind>=6u;
+        if(kind==0u) halfword(big+0x300u,(uint16_t)(0xa000u|((exec+40u-0x304u)/2u)));      /* BRA into the body */
+        else if(kind==1u) halfword(big+0x3f0u,(uint16_t)(0x8900u|((exec+40u-0x3f4u)/2u))); /* BT into the body */
+        else if(kind==2u) word(big+0x10u,load+exec+40u);                                   /* a pointer to its inside */
+        else if(kind==3u) halfword(big+0x3f0u,(uint16_t)(0xd000u|((exec+0x84u-0x3f4u)/4u)));/* a load from its table */
+        else if(kind==4u) halfword(big+0x3f0u,(uint16_t)(0x9000u|((exec+0x78u-0x3f4u)/2u)));/* a halfword load from it */
+        else if(kind==5u) halfword(big+0x3f0u,(uint16_t)(0xc700u|((exec+0x7cu-0x3f4u)/4u)));/* an address taken of it */
+        else if(kind==6u) halfword(big+0x300u,(uint16_t)(0xa000u|((exec+112u-0x304u)/2u)));/* BRA to the thunk */
+        else word(big+0x10u,load+exec+112u);                                               /* a pointer to the thunk */
+        if(!with) {CHECK(today(big,sizeof(big),&out) && out.family==KUI_VMU_NATIVE_EXIT_PVR_CLEAR);continue;}
+        if(open) CHECK(rule_f_big(&out));
+        else no_rule_big();
+    }
+    /* Every instruction of the loader and of the pair. */
+    for(unsigned at=0u;at<0x78u;at+=2u) {pool_word_program();big[exec+at]^=1u;no_rule_big();}
+    for(unsigned at=0u;at<0x48u;at+=2u) {pool_word_program();big[pair+at]^=1u;no_rule_big();}
+    /* A second loader, and a restart routine: beside the plain arrangement
+     * the routine is family 6's, today's; with the data word it refuses. */
+    pool_word_program();memcpy(big+0x700u,big+exec,0xa8u);no_rule_big();
+    for(unsigned with=0u;with<2u;with++) {
+        crt_fixture();enlarge();word(big+0x600u+0x44u,load+sizeof(big));
+        if(with) data_word(exec+0x80u,0x504u,UINT32_C(0x8c008300));
+        if(with) no_rule(big,sizeof(big));
+        else CHECK(today(big,sizeof(big),&out) && out.family==KUI_VMU_NATIVE_EXIT_CRT_BOOTSTRAP);
+    }
+    /* A data word in another loader's table is no rule: the compact loader
+     * beside the PVR pair, and the ordinary loader beside either pair. */
+    pvr_fixture(true);enlarge();data_word(exec+0x58u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
+    fixture();enlarge();data_word(exec+0x78u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
+    pvr_pair_ordinary_loader();enlarge();data_word(exec+0x78u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
+}
 int main(void) {
     checks=0u;
     rule_a_tests();
@@ -421,6 +524,7 @@ int main(void) {
     rule_c_tests();
     rule_d_tests();
     rule_e_tests();
+    rule_f_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }

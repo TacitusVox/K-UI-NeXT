@@ -348,6 +348,44 @@ static bool exec_compact_no_external_interiors(const uint8_t *p,size_t bytes,
     }
     return true;
 }
+#if KUI_NATIVE_EXIT_RULES
+/* Rule f closes the PVR loader's whole body (168 bytes) the way the function
+ * above closes the compact loader's: its start and its thunk (+ 112) are the
+ * only ways in. No encoded branch from outside into it, no aligned pointer
+ * word to its inside, and no PC-relative read or address transport from
+ * outside that reaches any of its bytes. */
+static bool exec_pvr_no_external_interiors(const uint8_t *p,size_t bytes,
+    uint32_t load,size_t exec) {
+    uint32_t first=physical(load)+(uint32_t)exec,last=first+0xa8u;
+    for(size_t at=0;at+2u<=bytes;at+=2u) {
+        if(at>=exec && at<exec+0xa8u) continue;
+        uint16_t op=u16(p+at);int32_t displacement=0;bool branch=false;
+        if((op&0xf000u)==0xa000u || (op&0xf000u)==0xb000u) {
+            displacement=(int32_t)((op&4095u)^2048u)-2048;branch=true;
+        } else if((op&0xff00u)==0x8900u || (op&0xff00u)==0x8b00u ||
+                  (op&0xff00u)==0x8d00u || (op&0xff00u)==0x8f00u) {
+            displacement=(int32_t)((op&255u)^128u)-128;branch=true;
+        }
+        if(branch) {
+            uint32_t target=physical(load+(uint32_t)at+4u+(uint32_t)(2*displacement));
+            if(target>first && target<last && target!=first+112u) return false;
+        }
+        if(!((load+(uint32_t)at)&3u) && at+4u<=bytes) {
+            uint32_t value=u32(p+at),target=physical(value);
+            if(direct(value) && target>first && target<last && target!=first+112u) return false;
+        }
+        uint32_t target;
+        if((op&0xf000u)==0xd000u || (op&0xff00u)==0xc700u) {
+            target=((physical(load)+(uint32_t)at+4u)&~3u)+4u*(op&255u);
+            if(target>=first && target<last) return false;
+        } else if((op&0xf000u)==0x9000u) {
+            target=physical(load)+(uint32_t)at+4u+2u*(op&255u);
+            if(target>=first && target<last) return false;
+        }
+    }
+    return true;
+}
+#endif
 /* A second CRT may remain linked beside the active executable loader. Its
  * complete restart path changes FPSCR and SP, clears BSS, initializes the
  * platform and enters the BIOS bootstrap. Cover its ENTRY, not just the
@@ -418,13 +456,23 @@ static bool crt_no_external_interiors(const uint8_t *p,size_t bytes,uint32_t loa
     return true;
 }
 static bool consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,size_t exec,
-    const struct exit_shape *pair_shape,const struct exec_shape *exec_shape,size_t crt) {
+    const struct exit_shape *pair_shape,const struct exec_shape *exec_shape,size_t crt
+    EXIT_RULES_PARAM(size_t table) EXIT_RULES_PARAM(unsigned *data)) {
     bool pair_only=exec_shape->family==KUI_VMU_NATIVE_EXIT_PAIR_ONLY;
     unsigned vectors=0u,boots=0u;
     for(size_t at=0;at+2u<=bytes;at+=2u) {
         uint16_t op=u16(p+at);uint32_t address,value;
         if((op&UINT16_C(0xf000))!=UINT16_C(0xd000) ||
            !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;
+#if KUI_NATIVE_EXIT_RULES
+        /* Rule f: a hit whose own position lies inside the closed PVR
+         * loader's table of literals (44 bytes from `table`) is a data word
+         * of that table. It is counted, not judged. */
+        if(table!=SIZE_MAX && at>=table && at<table+0x2cu &&
+           (physical(value)==UINT32_C(0x0c0000e0) || physical(value)==UINT32_C(0x0c008300))) {
+            ++*data;continue;
+        }
+#endif
         if(physical(value)==UINT32_C(0x0c0000e0)) {
             if(at!=pair+pair_shape->vector_loads[0] && at!=pair+pair_shape->vector_loads[1] &&
                at!=pair+pair_shape->vector_loads[2]) return false;
@@ -655,8 +703,25 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         } else return false;
     } else if(count!=1u) return false;
     size_t crt=SIZE_MAX;
+#if KUI_NATIVE_EXIT_RULES
+    /* Rule f, family 17: beside a PVR pair and exactly one loader, the PVR
+     * one, whose whole body is closed, a census hit inside the loader's own
+     * table of literals (loader + 124 to + 168) is a data word and is
+     * skipped. Exactly one such word: none is the plain arrangement, two or
+     * more refuse. A restart routine refuses, because its census below
+     * skips nothing. */
+    size_t table=SIZE_MAX;unsigned data=0u;
+    if(count==1u && pvr && exec_shape.family==KUI_VMU_NATIVE_EXIT_PVR_CLEAR &&
+       (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL)) &&
+       exec_pvr_no_external_interiors(p,bytes,load,exec)) table=exec+0x7cu;
+#endif
     bool ordinary_consumers=firmware || EXIT_RULES_PICK(fourth!=SIZE_MAX ||,)
-        consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,SIZE_MAX);
+        consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,SIZE_MAX
+            EXIT_RULES_VALUE(table) EXIT_RULES_VALUE(&data));
+#if KUI_NATIVE_EXIT_RULES
+    if(data>1u) return false;
+    if(data) used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL);
+#endif
     if(exec_shape.family==KUI_VMU_NATIVE_EXIT_PVR_CLEAR) {
         /* The reviewed extension is the PVR-clear executable family with
          * exactly one complete additional CRT restart entry. A malformed or
@@ -669,7 +734,8 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             }
         if(matches) {
             if(!crt_no_external_interiors(p,bytes,load,crt) ||
-               !consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,crt)) return false;
+               !consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,crt
+                   EXIT_RULES_VALUE(SIZE_MAX) EXIT_RULES_VALUE(NULL))) return false;
             exec_shape.family=KUI_VMU_NATIVE_EXIT_CRT_BOOTSTRAP;entries=4u;
         } else if(!ordinary_consumers) return false;
     } else if(!ordinary_consumers) return false;
