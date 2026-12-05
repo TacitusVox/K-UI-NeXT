@@ -577,6 +577,14 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             exec_shape=(struct exec_shape){KUI_VMU_NATIVE_EXIT_FIRMWARE_CHECK,0u,0u};
         } else if(!pvr) {
             exec_shape=(struct exec_shape){KUI_VMU_NATIVE_EXIT_PAIR_ONLY,0u,0u};entries=2u;
+#if KUI_NATIVE_EXIT_RULES
+        } else if(rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY)) {
+            /* Rule a, family 12: the PVR pair alone takes the branch of the
+             * ordinary pair alone. Its census below is family 4's, with the
+             * PVR pair's shape. */
+            exec_shape=(struct exec_shape){KUI_VMU_NATIVE_EXIT_PAIR_ONLY,0u,0u};entries=2u;
+            used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY);
+#endif
         } else return false;
     } else if(count!=1u) return false;
     size_t crt=SIZE_MAX;
@@ -603,6 +611,10 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         int capability=terminal_dispatch(p,bytes,load,load+(uint32_t)pair,
             load+(uint32_t)pair+pair_shape.second,&common,&terminal_table);
         if(capability<0) return false;
+#if KUI_NATIVE_EXIT_RULES
+        /* There is no terminal-dispatch form of the PVR pair. */
+        if(capability && pvr) return false;
+#endif
         if(capability) {
             exec_shape.family=KUI_VMU_NATIVE_EXIT_TERMINAL_DISPATCH;
             exec=(size_t)(physical(common)-physical(load));entries=3u;

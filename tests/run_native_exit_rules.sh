@@ -49,6 +49,9 @@ for state in off forms rules; do
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"
+        $cc $passive $flags tests/test_vmu_native_exit_rules.c src/core/vmu_native_program.c \
+            src/core/vmu_native_heap.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit-rules"
+        "$out/test-exit-rules"
     fi
 done
 echo "Exit rules: the host tests passed in each build state"

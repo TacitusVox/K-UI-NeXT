@@ -1,0 +1,191 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The exit rules of K-UI's second pass (docs/cdda-group-b-exit-study.md,
+ * "Round 1's spec"), on authored programs: each rule's shape passes under
+ * its own bit and under no other; each condition the rule names, broken
+ * alone, refuses; the first pass never takes a rule's program. The
+ * instructions are assembled here from scalar operations; no owner program
+ * supplies a byte. K-UI's build only: both conditions on. */
+#if !KUI_NATIVE_EXIT_RULES
+#error "the exit rules test is for the build with KUI_NATIVE_EXIT_RULES"
+#endif
+#include "kui/vmu_native_heap.h"
+/* The terminal-dispatch proof asks the allocator discovery for its
+ * initializer and table. This test answers for it. */
+static enum kui_vmu_native_heap_result rules_heap_discover(const void *,size_t,uint32_t,
+    struct kui_vmu_native_heap *);
+#define kui_vmu_native_heap_discover rules_heap_discover
+#include "../src/core/vmu_native_exit.c"
+#undef kui_vmu_native_heap_discover
+#define main existing_exit_main
+#include "test_vmu_native_exit.c"
+#undef main
+
+static const uint32_t all_rules=(UINT32_C(1)<<(KUI_VMU_NATIVE_EXIT_RULE_LAST-KUI_VMU_NATIVE_EXIT_RULE_FIRST+1u))-1u;
+static const uint32_t aliases[]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
+static bool heap_known;static uint32_t heap_initializer,heap_table;
+static enum kui_vmu_native_heap_result rules_heap_discover(const void *p,size_t n,uint32_t address,
+    struct kui_vmu_native_heap *heap) {
+    CHECK(p && n && address && heap);
+    if(!heap_known) return KUI_VMU_NATIVE_HEAP_NONE;
+    memset(heap,0,sizeof(*heap));heap->initializer=heap_initializer;heap->dispatch_table=heap_table;
+    return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+static bool rules_pass(const unsigned char *data,size_t bytes,uint32_t address,
+    const struct kui_vmu_native_patch_window *extra,size_t count,uint32_t rules,
+    struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));
+    bool result=kui_vmu_native_exit_discover_rules(data,bytes,address,extra,count,rules,out);
+    if(!result) {struct kui_vmu_native_exit zero={0};CHECK(!memcmp(out,&zero,sizeof(*out)));}
+    else CHECK(out->version==KUI_VMU_NATIVE_EXIT_VERSION && out->bytes==sizeof(*out) &&
+        out->family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST && out->family<=KUI_VMU_NATIVE_EXIT_RULE_LAST &&
+        (rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(out->family)) && kui_vmu_native_exit_shape_valid(out) &&
+        out->load==address && out->image_bytes==bytes);
+    return result;
+}
+/* The program is the rule's: today's check refuses it, and the second pass
+ * returns it for every set of bits that holds the rule's and for no other,
+ * with one and the same record. */
+static void is_rule(const unsigned char *data,size_t bytes,uint32_t family,struct kui_vmu_native_exit *record) {
+    struct kui_vmu_native_exit out,first;bool have=false;
+    memset(&out,0xa5,sizeof(out));
+    CHECK(!kui_vmu_native_exit_discover(data,bytes,load,&out));
+    for(uint32_t rules=0u;rules<=all_rules;++rules) {
+        bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(family))!=0u;
+        CHECK(rules_pass(data,bytes,load,NULL,0u,rules,&out)==expected);
+        if(!expected) continue;
+        CHECK(out.family==family);
+        if(have) CHECK(!memcmp(&out,&first,sizeof(out)));
+        first=out;have=true;
+    }
+    CHECK(have);*record=first;
+}
+/* No rule takes the program, whatever today's check says of it. */
+static void no_rule(const unsigned char *data,size_t bytes) {
+    struct kui_vmu_native_exit out;
+    for(uint32_t rules=0u;rules<=all_rules;++rules) CHECK(!rules_pass(data,bytes,load,NULL,0u,rules,&out));
+}
+static bool today(const unsigned char *data,size_t bytes,struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));return kui_vmu_native_exit_discover(data,bytes,load,out);
+}
+/* The caller's hook windows are scanned with the rule's own: a pointer into
+ * one refuses, and every load alias gives the record at that alias. */
+static void windows_and_aliases(uint32_t family,unsigned first,unsigned second) {
+    struct kui_vmu_native_exit out;
+    const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(family);
+    const struct kui_vmu_native_patch_window extra[]={{load+0x6a0u,12u},{load+0x6c0u,12u},{load+0x6e0u,12u}};
+    unsigned char saved[4];memcpy(saved,image,4u);
+    CHECK(rules_pass(image,sizeof(image),load,extra,3u,bit,&out) && out.family==family);
+    word(image,load+0x6c2u);CHECK(!rules_pass(image,sizeof(image),load,extra,3u,bit,&out));
+    CHECK(rules_pass(image,sizeof(image),load,NULL,0u,bit,&out));
+    word(image,load+first+2u);CHECK(!rules_pass(image,sizeof(image),load,NULL,0u,bit,&out));
+    word(image,load+second+2u);CHECK(!rules_pass(image,sizeof(image),load,NULL,0u,bit,&out));
+    memcpy(image,saved,4u);
+    for(unsigned a=0u;a<3u;a++) {
+        uint32_t base=(load&UINT32_C(0x1fffffff))|aliases[a];
+        CHECK(rules_pass(image,sizeof(image),base,NULL,0u,bit,&out));
+        CHECK(out.family==family && out.entries[0]==base+first && out.entries[1]==base+second);
+    }
+}
+/* The firmware check's body and the three loads of its flag words from
+ * outside, as tests/test_vmu_native_firmware_exit.c authors them. */
+static const unsigned fw=0x602u;
+static void firmware_check(void) {
+    static const uint16_t instructions[]={0xd30a,0x6430,0x654e,0x6053,
+        0x8820,0x8901,0x2558,0x8b03,0xd208,0x6322,0x432b,0xe401,
+        0xd006,0xd307,0xd206,0x2322,0x6102,0x412b,0xe403};
+    static const uint32_t constants[]={0x8c0080f0u,0x8c0080fcu,0x8c0080fdu,
+        0x8c0000e0u,0x8c008000u,0x8c000064u};
+    halfword(image+fw-4u,0x000bu);halfword(image+fw-2u,0x0009u);
+    for(unsigned i=0;i<19u;i++) halfword(image+fw+2u*i,instructions[i]);
+    for(unsigned i=0;i<6u;i++) word(image+fw+38u+4u*i,constants[i]);
+    long_load(0x510u,3u,fw+38u,0x8c0080f0u);
+    long_load(0x514u,3u,fw+42u,0x8c0080fcu);
+    long_load(0x518u,3u,fw+46u,0x8c0080fdu);
+}
+/* The PVR pair of pvr_fixture() with nothing beside it. */
+static void pvr_pair_alone(void) {pvr_fixture(false);memset(image+exec,0,0xa8u);}
+/* A complete terminal-dispatch block: the common fatal entry with its four
+ * argument wrappers, the fatal routine that reaches the given SDK exit, the
+ * two selector wrappers and the alternate table. */
+static const unsigned terminal=0x482u,terminal_table=0x5e0u,terminal_fatal=0x5c0u;
+static void terminal_block(uint32_t exit_entry) {
+    static const struct {unsigned at;uint16_t op;} ops[]={
+        {0,0x4f22},{4,0x3f0c},{8,0x2f56},{10,0x2f46},{14,0x2f36},{16,0x64f3},{18,0x420b},
+        {20,0x740c},{24,0x430b},{26,0x0009},{30,0x3f1c},{32,0x4f26},{34,0x000b},{36,0x0009},
+        {0x94,0x432b},{0x96,0x0009},{0x9c,0x432b},{0x9e,0x0009}};
+    for(unsigned i=0;i<sizeof(ops)/sizeof(ops[0]);i++) halfword(image+terminal+ops[i].at,ops[i].op);
+    for(unsigned i=0;i<8u;i++) {
+        const struct kui_vmu_native_terminal_dispatch_word *w=&kui_vmu_native_terminal_dispatch_words[i];
+        halfword(image+terminal+w->offset,(uint16_t)w->value);
+        if(w->mask>>16) halfword(image+terminal+w->offset+2u,(uint16_t)(w->value>>16));
+    }
+    short_load(terminal+2u,0u,0x590u,0xff00u);short_load(terminal+28u,1u,0x592u,0x010cu);
+    long_load(terminal+6u,3u,0x570u,load+0x7a0u);long_load(terminal+12u,2u,0x574u,load+0x7a4u);
+    long_load(terminal+22u,3u,0x578u,load+terminal_fatal);
+    heap_known=true;heap_initializer=load+0x700u;heap_table=load+0x7c0u;
+    long_load(terminal+0x90u,3u,0x57cu,heap_initializer+0x46u);
+    long_load(terminal+0x92u,4u,0x580u,load+terminal_table);
+    long_load(terminal+0x98u,3u,0x584u,heap_initializer+0x46u);
+    long_load(terminal+0x9au,4u,0x588u,heap_table);
+    for(unsigned i=0;i<4u;i++)
+        word(image+terminal_table+4u*i,load+terminal+kui_vmu_native_terminal_dispatch_entries[i]);
+    halfword(image+terminal_fatal,0x4f22);long_load(terminal_fatal+2u,3u,terminal_fatal+0x10u,load+0x7a8u);
+    halfword(image+terminal_fatal+4u,0x430b);halfword(image+terminal_fatal+6u,0x0009);
+    long_load(terminal_fatal+8u,2u,terminal_fatal+0x14u,exit_entry);
+    halfword(image+terminal_fatal+10u,0x422b);halfword(image+terminal_fatal+12u,0x4f26);
+}
+/* Rule a, family 12: a PVR pair with no loader, no loader prologue, no
+ * firmware check and no terminal-dispatch block. */
+static void rule_a_tests(void) {
+    struct kui_vmu_native_exit out;
+    pvr_pair_alone();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY,&out);
+    CHECK(out.count==2u && out.entries[0]==load+pair && out.entries[1]==load+pair+54u &&
+        !out.entries[2] && !out.entries[3] && !out.exec_thunk);
+    CHECK(out.bios_vector_literal==load+pair+0x64u && out.cleanup==load+0x760u);
+    CHECK(kui_vmu_native_exit_window(&out,0u)==12u && kui_vmu_native_exit_window(&out,1u)==12u);
+    windows_and_aliases(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY,pair,pair+54u);
+    /* Every instruction and pool word of the pair is still held. */
+    for(unsigned at=0u;at<0x48u;at+=2u) {pvr_pair_alone();image[pair+at]^=1u;no_rule(image,sizeof(image));}
+    for(unsigned at=0x48u;at<0x68u;at+=4u) {pvr_pair_alone();image[pair+at]^=1u;no_rule(image,sizeof(image));}
+    pvr_pair_alone();word(image+pair+0x68u,load+0x761u);no_rule(image,sizeof(image));
+    /* A second pair of either kind. */
+    pvr_pair_alone();memcpy(image+0x600u,image+pair,0x6cu);no_rule(image,sizeof(image));
+    /* A loader prologue without a loader, and a complete loader of each
+     * kind: the first is refused, the others are today's programs. */
+    pvr_fixture(false);memset(image+exec+24u,0,0xa8u-24u);no_rule(image,sizeof(image));
+    pvr_fixture(true);memset(image+exec+24u,0,0x78u-24u);no_rule(image,sizeof(image));
+    pvr_fixture(false);CHECK(today(image,sizeof(image),&out));no_rule(image,sizeof(image));
+    pvr_fixture(true);CHECK(today(image,sizeof(image),&out));no_rule(image,sizeof(image));
+    /* A firmware check beside the pair is family 9's program, and a census
+     * the firmware question answers negative for is refused. */
+    pvr_pair_alone();firmware_check();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FIRMWARE_CHECK);
+    no_rule(image,sizeof(image));
+    for(unsigned a=0u;a<3u;a++) for(unsigned target=0u;target<2u;target++) {
+        pvr_pair_alone();
+        long_load(0x80u,3u,0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        no_rule(image,sizeof(image));
+    }
+    /* The terminal-dispatch block is a real one: beside the ordinary pair it
+     * is family 5's. Beside the PVR pair there is no such form, and the
+     * rule refuses; without the block's table the pair alone passes again. */
+    fixture();memset(image+exec,0,0x9cu);terminal_block(load+pair);
+    CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_TERMINAL_DISPATCH &&
+        out.entries[2]==load+terminal && out.terminal_dispatch.table==load+terminal_table);
+    no_rule(image,sizeof(image));
+    for(unsigned second=0u;second<2u;second++) {
+        pvr_pair_alone();terminal_block(load+pair+(second?54u:0u));
+        CHECK(!today(image,sizeof(image),&out));no_rule(image,sizeof(image));
+        memset(image+terminal_table,0,16u);
+        is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY,&out);
+        /* The block found and the allocator not: refused as today. */
+        pvr_pair_alone();terminal_block(load+pair+(second?54u:0u));heap_known=false;
+        no_rule(image,sizeof(image));
+    }
+    heap_known=false;
+}
+int main(void) {
+    checks=0u;
+    rule_a_tests();
+    printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
+    return 0;
+}
