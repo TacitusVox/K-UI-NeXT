@@ -357,3 +357,26 @@ any other SP gives the first diagnostic's page.
   419,019 bytes, SHA-256 `18ebf6e4…f320c7`. Packager, README, inventory
   and hashes in `evidence/cdda-exit-regs-diagnostic/`. No host render of
   the page; not run on a console; no independent read (not asked for).
+
+## The second diagnostic's result, Kanon, 5 December 2026
+
+Two photos, reader `ff94e8353a22`, CD music On, New (X) [console]:
+
+    FAULT  00000100 8C4E78A0 8C4E78A0 8C255440 00000000
+    GAME PR R14 R13 R12 R11
+           8C017954 00000000 00000261 8C00EF58 8C061FEA
+    R10 R9 R8 SP FROM
+           00000080 8C04BD94 00000000 AC007FB8 00000000 (page 2: 00000080)
+    page 1, from r12: 44435465 78744C69 6E652829 20666169 6C656420
+                      416C6C6F 63617465 5265736F 75726365 21009899 ...
+
+- The exit is the first one in Kanon's error routine (return address
+  `0x8C017954`: the debug flag was 0), as the study predicted.
+- r12 holds the message, in ASCII: **`DCTextLine() failed AllocateResource!`**
+  The rest of both pages is older stack contents.
+- So Kanon's text library could not get a resource it allocates at
+  start. Kanon fails under all three readers; what this resource is
+  (main RAM, video RAM or sound RAM) and what K-UI or the readers take
+  of it is not yet known. Next: a study of `DCTextLine` and
+  `AllocateResource` in Kanon's program (needs the owner's Kanon bundle
+  in a new session). Not started; the owner decides.
