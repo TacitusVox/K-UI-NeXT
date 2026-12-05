@@ -1512,9 +1512,44 @@ static void toy_storage_page(const struct kui_native_ra_public *ra,
  * bytes are read through the address the game used: its newest stack words
  * may still be in the write-back data cache. */
 uint32_t kui_toy_exit_witness[2];
+/* A hooked game exit reaches the low resident's failure routine on the
+ * resident's own uncached hook stack. Its prologue (r8 to r14, PR, then 8
+ * bytes) keeps the game's PR and r14 down to r8 at SP+8 to SP+36. */
+static const uint32_t *toy_exit_saved(void) {
+    uint32_t sp=kui_toy_exit_witness[1],physical=sp&UINT32_C(0x1fffffff);
+    if(state.error!=UINT32_C(0x100) || (sp&3u) || physical<UINT32_C(0x0c007f00) ||
+       physical>UINT32_C(0x0c007fe0)-40u) return NULL;
+    return (const uint32_t *)(uintptr_t)(physical|UINT32_C(0xa0000000));
+}
+/* 128 bytes in memory order, 20 to a row. */
+static void toy_exit_byte_rows(const uint8_t *bytes) {
+    for(unsigned i=0u;i<128u;i+=20u) {
+        char line[48],*out=line;
+        for(unsigned k=i;k<i+20u && k<128u;k++) {
+            *out++="0123456789ABCDEF"[bytes[k]>>4];
+            *out++="0123456789ABCDEF"[bytes[k]&15u];
+            if((k&3u)==3u) *out++=' ';
+        }
+        out[-1]=0;
+        retail_display_line(line);
+    }
+}
 static bool toy_exit_stack_rows(unsigned page) {
     uint32_t sp=kui_toy_exit_witness[1];
     if(state.error!=UINT32_C(0x100) || !sp) return false;
+    const uint32_t *saved=toy_exit_saved();
+    if(saved) {
+        /* The game's r12 is read through its cached alias: the buffer it
+         * names may be on the game's stack, still in the data cache. */
+        uint32_t r12=saved[5],physical=r12&UINT32_C(0x1fffffff);
+        retail_display_values("GAME PR R14 R13 R12 R11",saved+2,5u);
+        retail_display_values("R10 R9 R8 SP FROM",(uint32_t[5]){
+            saved[7],saved[8],saved[9],sp,page*128u},5u);
+        if((r12&3u) || physical<UINT32_C(0x0c000000) || physical>UINT32_C(0x0d000000)-256u)
+            retail_display_line("R12 NOT IN RAM");
+        else toy_exit_byte_rows((const uint8_t *)(uintptr_t)((physical|UINT32_C(0x80000000))+page*128u));
+        return true;
+    }
     retail_display_values("EXIT PR SP BYTES FROM",(uint32_t[3]){
         kui_toy_exit_witness[0],sp,page*128u},3u);
     if((sp&3u) || sp<UINT32_C(0x8c000000) || sp>UINT32_C(0x8d000000)-256u) {
@@ -1675,6 +1710,9 @@ static void report(void) {
         retail_display_values("AT VALUE EXPECT CHECK LEASE",(uint32_t[5]){
             state.fault_at,state.fault_value,state.fault_expect,state.runtime_result,config.lease.payload},5u);
     }
+#endif
+#if KUI_TOY_EXIT_STACK
+    if(!toy_exit_saved())
 #endif
     retail_display_values("FRAME PR SR COPY PR SR",(uint32_t[5]){
         state.frame_address,state.frame_pr,state.frame_sr,completion_frame.pr,completion_frame.sr},5u);
