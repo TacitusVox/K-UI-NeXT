@@ -87,7 +87,7 @@ check_path = os.path.join(out, "STREAM.TXT")
 open(check_path, "wb").write(stream)
 listed = subprocess.check_output([sys.executable, os.path.join(repo, "tools/toy_survey.py"), "read", check_path], text=True)
 os.remove(check_path)
-assert listed.startswith("STREAM.TXT: ID %s, 0 of 100 slots used" % stream_id), listed
+assert listed.startswith(check_path + ": ID %s, 0 of 100 slots used" % stream_id), listed
 for p, d in files[:2] + files[-1:]:
     open(os.path.join(repo, D, "package-" + p), "wb").write(d)
 zb = open(zpath, "rb").read()

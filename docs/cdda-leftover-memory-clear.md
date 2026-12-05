@@ -3,7 +3,8 @@
 5 December 2026. The owner: "Design the new reader but definitely make sure
 the current reader isn't lost." The way back is the checkpoint,
 [cdda-checkpoint-round-1.md](cdda-checkpoint-round-1.md). This page is the
-design and the build's spec. Nothing is built.
+design and the build's spec. Built and delivered the same day: see
+[The build](#the-build) at the end.
 
 ## The question
 
@@ -191,3 +192,75 @@ clear ran before it restarts.
 - Monaco: no prediction. Its restart is after its launch record was
   written, which is after the clear's place.
 - The clear's real speed on the console.
+
+## The build
+
+5 December 2026. The owner: "Make the build". Built as specified; not run
+on a console.
+
+- **Source:** commits `30f91ae2` (the clear and its leaf test) and
+  `da41b0f7` (the CLEAR line and its record test). Label
+  `da41b0f76480`.
+- **Recipe:** round 1's (`docs/cdda-checkpoint-round-1.md`) with
+  `TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1`, `BUILD=build/lc-da41b0f76480`.
+  The exact line is in the package's inventory.
+- **File:** `KUI/apps/games/retail-native-cdda.kui`, 355,112 bytes,
+  payload CRC `307800FA`, SHA-256
+  `b2bd8ea702c2b341f425748eb7b9abfc796ab90b5d6b88b87e35fc028d556e1f`
+  (`docs/evidence/cdda-leftover-clear/retail-native-cdda-da41b0f76480.kui`).
+- **Delivered as** `KUI-CD-Music-Leftover-Clear-05DEC2026-1535-CST-da41b0f.zip`,
+  421,902 bytes, SHA-256
+  `fdd17ee1d92080b26053ba06c5130f539183c288db245b2038105d9e25c73688`:
+  the reader, a blank `KUI/SURVEY/STREAM.TXT` (100 slots, ID
+  `8B5A3862413A5BED900D9560EC0A64D9`), round 1's reader in `CONTROL/`,
+  README, inventory and hash list. Its packager is
+  `docs/evidence/cdda-leftover-clear/package.py`; README, inventory and
+  hash list are kept beside it.
+
+### The checks
+
+1. Switch off: label `f178e0bc09d5` gives round 1's file (`1c64649e...`),
+   `TOY_EXIT_STACK=1` at `c6cac9e5d0d9` the third diagnostic's
+   (`2b12924e...`), byte for byte. PASS.
+2. `tests/test_stage_leftover_clear.py build/lc-da41b0f76480/stage.elf`:
+   the linked leaf (at `8CE20FAC`, its 16 instructions as reviewed) runs on
+   the host for an empty range (no store), one block, eight blocks and
+   Kanon's `8C0DCAE4`-`8CE00000` body (3,444,032 stores); the bytes
+   outside each range, every register but R2, R4 and T, and the FPU
+   unchanged. PASS.
+3. The same test's arithmetic: programs of 1, 31, 32, 33 bytes, Kanon's
+   838,372 and the maximum; head bytes 31, 1, 0, 31, 28, 0; every chunk at
+   most 256 KiB and 32-byte aligned, the last ending at `8CE00000`. PASS.
+4. Linked stage: the checksum (`8CE04FE8`), then the clear (leaf call at
+   `8CE0508A`), then VGA identification, the movie scan and survey, then
+   the trampoline (`8CE05880`). Every stage section at or above
+   `8CE00000`; BSS ends at `8CECEFE8`. Worker, auxiliary, both low
+   residents and the worker image the same bytes as the same-label build
+   without the switch; the entry program differs only by the stage it
+   carries and the stage's size (stored twice). The recipe's VGA check and
+   `make test-game-vga`: PASS.
+5. `tests/test_toy_survey_clear.py`: a record with the CLEAR line read
+   back; VB above 255 written as FF; with nothing cleared, or without the
+   switch, the bytes as before; with every other field at its longest, a
+   32-byte title keeps the line (its line feed in the sector's last
+   character before the final one) and a 33-byte title goes without it.
+   `tests/test_toy_survey.py` as before. PASS.
+6. `python3 tools/check_gui_lines.py --installed-has f7ebaa8e
+   --installed-has 37157824`: PASS (K-UI `f178e0bc09d5`).
+7. One independent read of the diff: no correctness defect. Three minor
+   notes, left as they are (not fixed, since a fix is a new source commit
+   and build the step did not name):
+   - The source's refusal names five Smash switches; the spec says "any
+     Smash switch". `KUI_SMASH_PHASE_DIAGNOSTIC`,
+     `KUI_SMASH_READER_CONTROL03`, `KUI_SMASH_SWIRL_VMU` and
+     `KUI_VC2_CE_VMU` are not named. No recipe sets the switch with them;
+     only this toy-suite recipe sets it at all.
+   - VB counts wraps of the scan-line counter. If that counter runs
+     through a whole interlaced frame rather than each field, VB reads
+     about half the vertical blanks. `retail_display_pause` relies on the
+     same counter. Not established; the console's CLEAR lines will show.
+   - `tools/toy_survey.py` lists a capped value as "255 VB", not "255 or
+     more".
+
+Not measured: the clear's real time on the console, and everything under
+"Not established" above.

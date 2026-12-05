@@ -50,7 +50,8 @@ withdrawn.
    [cdda-kanon-monaco-diagnosis.md](cdda-kanon-monaco-diagnosis.md).
    Since then: the third diagnostic found the cause (a length word Kanon
    never sets, holding K-UI's leftover memory), and the next reader is
-   designed, not built:
+   designed, built and delivered (reader `da41b0f76480`, waiting for
+   the console test):
    [cdda-leftover-memory-clear.md](cdda-leftover-memory-clear.md).
 2. **Monaco Grand Prix PAL (rule a) restarts before the bootstrap
    screen.** Its launch record is on the card, so the reader's first
