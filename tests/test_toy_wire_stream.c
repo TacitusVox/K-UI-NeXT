@@ -164,8 +164,11 @@ static unsigned journal_n, looked_n;
 static unsigned underflow_before;
 /* How a register may read back other than written: a control written with
  * the underflow interrupt on shows another bit too; a count reads back one
- * less. Not something the console is known to do. */
-static bool quirk_control, quirk_count;
+ * less; a reload of the title's reads back with its lowest bit set. Not
+ * something the console is known to do. */
+static bool quirk_control, quirk_count, quirk_reload;
+/* The port does not take the latch a stream's start writes: the start fails. */
+static bool port_stuck;
 static void timer_reads(uint32_t a) {
     if(underflow_before && !--underflow_before) { hw.tcr[2] |= 0x0100u; hw.tcnt[2] = hw.tcor[2] - 5u; }
     if(looked_n < 96u) looked[looked_n++] = a;
@@ -185,7 +188,7 @@ static void hw_new(void) {
     memset(&hw, 0, sizeof hw);
 #if KUI_TOY_WIRE_WHOSE
     memset(&timers, 0, sizeof timers);
-    held_vbr = 0; underflow_before = 0; quirk_control = quirk_count = false;
+    held_vbr = 0; underflow_before = 0; quirk_control = quirk_count = quirk_reload = port_stuck = false;
 #endif
 }
 static void shift_one(void) {
@@ -259,7 +262,11 @@ void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
         /* Written only with the SCI stopped, and only zero or SDIR. */
         assert(!hw.scr && (v == 0 || v == 8) && (KUI_TOY_WIRE_MSB || !v));
         hw.scmr = (uint8_t)v; return;
+#if KUI_TOY_WIRE_WHOSE
+    case 0xffe0001cu: hw.sptr = (uint8_t)(port_stuck ? v & ~0x80u : v); return;
+#else
     case 0xffe0001cu: hw.sptr = (uint8_t)v; return;
+#endif
     /* The module reset is not relied on to clear SDIR: it is zero already. */
     case 0xffc00004u: if(!(hw.stbcr & 1u) && (v & 1u)) { assert(!hw.scmr); hw.scr = 0; hw.smr = 0; hw.brr = 0xff; hw.ssr = 0x84; hw.rdr = 0; stale = false; } hw.stbcr = (uint8_t)v; return;
     case 0xff800030u: hw.pdtr = (uint16_t)v; return;
@@ -274,7 +281,7 @@ void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
      * cleared by writing it as zero, never set by writing it. */
     if(a >= 0xffd80014u && a < 0xffd8002cu) {
         unsigned k = (a - 0xffd80008u) / 12u, f = (a - 0xffd80008u) % 12u;
-        if(f == 0) hw.tcor[k] = v;
+        if(f == 0) hw.tcor[k] = quirk_reload && v != 0xffffffffu ? v | 1u : v;
         else if(f == 4) hw.tcnt[k] = quirk_count ? v - 1u : v;
         else hw.tcr[k] = (uint16_t)((v & ~0x0100u) | (hw.tcr[k] & v & 0x0100u) | (quirk_control && (v & 0x20u) ? 0x0200u : 0u));
         return;
@@ -864,6 +871,10 @@ static void whose_underflow(unsigned k, bool callback) {
     journal_n = looked_n = 0;
     if(callback) kui_wire_timer(&w); else kui_wire_service(&w);
     looked_so(k);
+    /* Behind the look's six: the control read back once after its write,
+     * and the picture of the three. */
+    assert(looked_n == 10u && looked[6] == A_CR(k) && looked[7] == A_COR(k) && looked[8] == A_CNT(k) &&
+        looked[9] == A_CR(k));
     assert(w.state == KUI_WIRE_RUN && w.mode == k && !timer_armed());
 }
 static bool as_found(void) {
@@ -1010,9 +1021,9 @@ static void whose_rule(void) {
         assert(kui_wire_stop(&w));
     }
 
-    /* ---- Under an armed wait: each row, at a look that passes by (0) and
-     * at the stream's end (1). ---- */
-    for(unsigned at = 0; at < 2u; ++at) for(unsigned c = 0; c < 10u; ++c) {
+    /* ---- Under an armed wait: each row, at a look that passes by (0), at
+     * the stream's end (1) and at the callback's entry (2). ---- */
+    for(unsigned at = 0; at < 3u; ++at) for(unsigned c = 0; c < 10u; ++c) {
         whose_session(330u + c);
         whose_stream(&n);
         whose_cut();
@@ -1039,9 +1050,22 @@ static void whose_rule(void) {
         }
         const uint32_t tstr = hw.tstr, cor = hw.tcor[2], cnt = hw.tcnt[2], cr = hw.tcr[2];
         journal_n = looked_n = 0;
-        if(at) assert(kui_wire_stop(&w)); else kui_wire_service(&w);
+        if(at == 1u) assert(kui_wire_stop(&w));
+        else if(at) kui_wire_timer(&w);
+        else kui_wire_service(&w);
         looked_so(2u);
-        assert(!w.mode && w.state == (at ? KUI_WIRE_OFF : KUI_WIRE_WAIT));
+        if(at == 2u && c == 5u) {
+            /* Entered through its callback with the timer running, the
+             * stream's control and the reload all ones, the event stands
+             * for the flag whatever the count says: the wait's end, and
+             * no hand of the title's. Every other row is judged at the
+             * entry as at any look. */
+            wrote(4, A_TSTR, 1u, A_CR(2), F_CR, A_COR(2), F_COR, A_CNT(2), F_CNT);
+            assert(w.mode == 2u && w.state == KUI_WIRE_RUN && as_found() && timers.state == 0x00000040u);
+            assert(kui_wire_stop(&w));
+            continue;
+        }
+        assert(!w.mode && w.state == (at == 1u ? KUI_WIRE_OFF : KUI_WIRE_WAIT));
         switch(c) {
         case 0: case 7:
             /* The put-back: all three were the stream's. */
@@ -1084,7 +1108,7 @@ static void whose_rule(void) {
         }
         assert(timers.state == (0x00010040u | reason << 8 | 10u << 12 | (bar ? 4u : 0u)));
         assert(timers.lost[0] == (tstr | cr << 8) && timers.lost[1] == cor && timers.lost[2] == cnt);
-        if(!at) {
+        if(at != 1u) {
             /* The wait ends by the clock, and nothing more is written. */
             whose_clock_ends();
             assert(kui_wire_stop(&w));
@@ -1107,6 +1131,13 @@ static void whose_rule(void) {
     kui_wire_service(&w);
     wrote(1, A_IPRA, 0x0010u);
     assert(w.state == KUI_WIRE_WAIT && timer_armed());
+    /* A level of the title's own choosing is not the stream's to change. */
+    hw.ipra = 0x0030u;
+    journal_n = 0;
+    kui_wire_service(&w);
+    wrote(0);
+    assert(w.state == KUI_WIRE_WAIT && timer_armed() && hw.ipra == 0x0030u);
+    hw.ipra = 0x0010u;
     /* The callback entered, the flag already cleared by other code: the
      * event stands for the flag, with the count small and with it begun
      * again from the reload. */
@@ -1128,6 +1159,23 @@ static void whose_rule(void) {
     assert(!w.mode && w.state == KUI_WIRE_WAIT && timers.state == 0x0001a544u);
     whose_clock_ends();
     assert(kui_wire_stop(&w));
+    /* The priority found cleared at the callback's entry and at the
+     * stream's end: the level comes back under a wait that goes on, and
+     * nowhere else. */
+    whose_session(351u);
+    whose_stream(&n);
+    whose_cut();
+    hw.ipra = 0u; hw.tcr[2] |= 0x0100u;
+    journal_n = 0;
+    kui_wire_timer(&w);
+    wrote(4, A_TSTR, 1u, A_CR(2), F_CR, A_COR(2), F_COR, A_CNT(2), F_CNT);
+    assert(w.state == KUI_WIRE_RUN && w.mode == 2u && hw.ipra == 0u);
+    whose_cut();
+    assert(timer_armed() && hw.ipra == 0u);
+    journal_n = 0;
+    assert(kui_wire_stop(&w));
+    wrote(5, A_TSTR, 1u, A_CR(2), F_CR, A_COR(2), F_COR, A_CNT(2), F_CNT, A_SLOT(2), title_default);
+    assert(as_found() && hw.ipra == 0u && timers.state == 0x00000040u);
     /* An underflow between any two reads of a look is the wait's end, and
      * never the title's hand. */
     for(unsigned k = 1u; k <= 6u; ++k) {
@@ -1172,6 +1220,11 @@ static void whose_rule(void) {
         }
         wrote(4, A_TSTR, 1u, A_CR(2), F_CR, A_COR(2), F_COR, A_CNT(2), F_CNT);
         assert(w.state == KUI_WIRE_RUN && w.mode == 2u && as_found() && timers.state == 0x01000040u);
+        /* A wait the flag ends is not the clock's, however late the look. */
+        whose_cut();
+        hw.tcnt0 -= 2u * TICKS + 100u;
+        whose_underflow(2u, false);
+        assert(timers.state == 0x01000040u);
         /* And with the priority cleared at that look: both. */
         whose_cut();
         assert(timer_armed());
@@ -1231,6 +1284,17 @@ static void whose_rule(void) {
     assert(timer_armed() && hw.tcnt[2] == TICKS - 1u && timers.first[0] == 0x80000001u);
     whose_underflow(2u, true);
     assert(hw.tcnt[2] == F_CNT - 1u && timers.first[0] == (0x80000001u | KUI_WIRE_TIMERS_PICTURE));
+    whose_cut();
+    assert(timer_armed() && timers.state == 0x00000040u);
+    whose_underflow(2u, false);
+    assert(kui_wire_stop(&w) && timers.state == 0x00000040u);
+    whose_session(392u);
+    quirk_reload = true;
+    whose_stream(&n);
+    whose_cut();
+    assert(timer_armed() && timers.first[0] == 0x80000001u);
+    whose_underflow(2u, true);
+    assert(hw.tcor[2] == (F_COR | 1u) && timers.first[0] == (0x80000001u | KUI_WIRE_TIMERS_PICTURE));
     whose_cut();
     assert(timer_armed() && timers.state == 0x00000040u);
     whose_underflow(2u, false);
@@ -1329,6 +1393,50 @@ static void whose_rule(void) {
     whose_stream(&n);
     assert(!w.mode && T_WITH == 2u && T_WITHOUT == 1u);
     assert(kui_wire_stop(&w));
+
+    /* ---- A start that fails begins no stream: it is not counted. What it
+     * found is the session's first start all the same. ---- */
+    whose_session(440u);
+    port_stuck = true;
+    card_block = 1; card_at = 0;
+    memset(&w, 0xa5, sizeof w); memset(&n, 0, sizeof n);
+    command_framing();
+    journal_n = 0;
+    assert(!wire_begin(&w, &n, ring, tables, 0x05, CALLBACK) && w.error == KUI_WIRE_E_START && !w.mode);
+    wrote(0);
+    assert(!timers.begun && !timers.state && timers.first[0] == 0x80000001u && as_found());
+    port_stuck = false;
+    whose_stream(&n);
+    assert(w.mode == 2u && timers.begun == 1u && timers.state == 0x00000040u);
+    assert(kui_wire_stop(&w));
+
+    /* ---- The three counts in the state stop at their ends. ---- */
+    whose_session(450u);
+    hw.frqcr = 0x0e0au; hw.tcor[0] = 0xffffffffu; hw.tcr[0] = 0x0002u;
+    whose_stream(&n);
+    /* Entries of the callback outside a wait: to 15. */
+    for(unsigned i = 0; i < 17u; ++i) kui_wire_timer(&w);
+    assert(w.mode == 2u && timers.state == 0xf0000040u);
+    /* Waits the clock ended: to 15. */
+    for(unsigned i = 0; i < 17u; ++i) {
+        whose_cut();
+        assert(timer_armed());
+        hw.tcnt0 -= 2u * TICKS + 100u;
+        kui_wire_service(&w);
+        assert(w.state == KUI_WIRE_RUN && w.mode == 2u);
+    }
+    assert(timers.state == 0xff000040u);
+    assert(kui_wire_stop(&w));
+    /* Let-goes: to 255. A table set up anew lets go and does not bar, so a
+     * session can see more than that. */
+    for(unsigned i = 0; i < 257u; ++i) {
+        whose_stream(&n);
+        assert(w.mode == 2u);
+        hw.slots[18] = title_default;
+        assert(kui_wire_stop(&w));
+        assert((timers.state >> 16 & 0xffu) == (i < 255u ? i + 1u : 255u));
+    }
+    assert(timers.state == (0xffff0040u | 7u << 8 | 2u << 12));
     title_vbr = live_vbr = 0x8c00f400u; title_default = 0x8c0be408u; held_vbr = 0;
     printf("  Test 104, whose the timer is: nothing of a timer's registers written at a stream's start, and control, "
            "reload and count as found after every wait and at the stream's end; every row of both tables with what was "
@@ -1336,7 +1444,9 @@ static void whose_rule(void) {
            "on not taken again by either user, one let go for a moved base or a table set up anew taken again; the first "
            "start's and the first let-go's records word for word; the callback outside a wait counted and kept; an "
            "underflow between any two reads of a look the wait's end; the clock's end on its profile only; a standing "
-           "flag kept through a wait that underflows; registers that read back other than written marked, not let go\n");
+           "flag kept through a wait that underflows; registers that read back other than written marked, not let go; the "
+           "callback's entry under a wait judged as any look but for the count; a level of the title's left; a failed "
+           "start not counted; the state's three counts stopped at their ends\n");
 }
 #endif
 int main(int argc, char **argv) {
