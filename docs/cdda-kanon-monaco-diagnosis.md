@@ -326,3 +326,34 @@ photo medium.
 
 - Which exit call Kanon made, and its message.
 - Monaco: unchanged; the free checks listed above still stand.
+
+## The second diagnostic, as built, 5 December 2026
+
+The owner asked for it after the five-track lead was withdrawn. Source
+commit `ff94e8353a22` (same switch `TOY_EXIT_STACK`), build
+`ff94e8353a22`, payload CRC `e8fc5c7c`, 354,360 bytes, SHA-256
+`91d22693…512e87`. The page, for code `0x100` with the saved SP in the
+resident's hook stack (physical `0x0C007F00` to `0x0C007FB8`): FAULT,
+`GAME PR R14 R13 R12 R11`, `R10 R9 R8 SP FROM`, then seven rows of 128
+bytes from the game's r12, in memory order (four bytes to a group),
+and the page line: 14 rows. The FRAME row is left out on that page;
+any other SP gives the first diagnostic's page.
+
+- With the switch off at label `f178e0bc09d5` the source still gives
+  round 1's file byte for byte (SHA-256 `1c64649e…51794`).
+- Linked worker against the first diagnostic's: `report` (1,436 to
+  1,652 bytes), a new `toy_exit_saved` (72) and a compiler table's
+  renamed label differ. The auxiliary is the same bytes; both low
+  residents differ only in the build ID. Worker 49,792 to 50,144 bytes:
+  room 992 to 640 bytes free.
+- The resident's prologue in this build is the one the page assumes
+  (r8 to r14, PR, then 8 bytes: PR at SP+8, r14 to r8 at SP+12 to
+  SP+36). The linked range check accepts physical `0x0C007F00` to
+  `0x0C007FB8`; the first photo's SP, `0xAC007FB8`, is its upper end.
+- `make test-game-vga` and the recipe's VGA check pass;
+  `tools/check_gui_lines.py --installed-has` passes for `f7ebaa8e` and
+  `37157824` (installed K-UI `f178e0bc09d5`).
+- Delivered: `KUI-CD-Music-Exit-Diagnostic-2-05DEC2026-1413-CST-ff94e83.zip`,
+  419,019 bytes, SHA-256 `18ebf6e4…f320c7`. Packager, README, inventory
+  and hashes in `evidence/cdda-exit-regs-diagnostic/`. No host render of
+  the page; not run on a console; no independent read (not asked for).
