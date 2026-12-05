@@ -492,3 +492,29 @@ costs a console round).
 - Whether Kanon starts from this image anywhere else (another loader or
   an emulator): a free check for the owner, not asked yet.
 - Monaco: unchanged.
+
+## The third diagnostic, as built, 5 December 2026
+
+The owner asked for it. Source commit `c6cac9e5d0d9` (same switch
+`TOY_EXIT_STACK`), build `c6cac9e5d0d9`, payload CRC `2fbab25b`, 354,424
+bytes, SHA-256 `2b12924e…b22240`. The page, for code `0x100` with the
+saved SP in the hook stack: FAULT, `GAME PR R14 R13 R12 R11`,
+`R10 R9 R8 SP FROM` (FROM is the address of the bytes shown), seven rows
+of 128 bytes, the page line. Page 1 from the game's r12 + `0x410`; page 2
+from the word at r12 + `0x42C` minus 32, or `LINE NOT IN RAM` and the
+word. Any other SP gives the first diagnostic's page.
+
+- With the switch off at label `f178e0bc09d5` the source still gives
+  round 1's file byte for byte (SHA-256 `1c64649e…51794`).
+- Linked worker against the second diagnostic's: only `report` (1,652
+  to 1,760 bytes) and a compiler table's renamed label differ. The
+  auxiliary is the same bytes; both low residents differ only in the
+  build ID. Worker 50,144 to 50,272 bytes: room 640 to 512 bytes free.
+- `make test-game-vga` and the recipe's VGA check pass;
+  `tools/check_gui_lines.py --installed-has` passes for `f7ebaa8e` and
+  `37157824` (installed K-UI `f178e0bc09d5`).
+- Delivered: `KUI-CD-Music-Exit-Diagnostic-3-05DEC2026-1445-CST-c6cac9e.zip`,
+  419,117 bytes, SHA-256 `2b43a5e7…3c60bd`. Packager, README, inventory
+  and hashes in `evidence/cdda-exit-frames-diagnostic/`. No host render
+  of the page; not run on a console; no independent read (not asked
+  for).
