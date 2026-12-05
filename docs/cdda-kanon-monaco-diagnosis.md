@@ -207,8 +207,11 @@ Reading:
   resident]. The stack pointer `0xAC007FB8` is the resident's own stack,
   uncached, under `0x8C008000` (so the page refused to read it, as
   specified: it is not a cached RAM address of the game).
-- So Kanon's page did not come from Kanon's exit routine. It came from
-  the low resident's failure path, which round 1 also showed as `0x100`.
+- *Corrected by the study below:* so Kanon's page did not come from
+  Kanon's exit routine. It came from the low resident's failure path,
+  which round 1 also showed as `0x100`. **Wrong:** the failure path was
+  entered from the resident's return hook, where Kanon's exits are
+  patched to jump; the page is Kanon's own exit, as round 1 read it.
   That path has two callers in this reader [code]: the destination guard
   (`native_background_map`: the game asked for disc data where the guard
   refuses it: outside RAM, or over the reader's lease) and the resident's
@@ -224,3 +227,99 @@ Reading:
 Not established: which caller, and the address or function that was
 refused. The low residents have 0 and 32 bytes of room [record], so
 recording that there is its own design question. Monaco: nothing new.
+
+## Study: which way the page was reached, 5 December 2026
+
+Read on the computer only; no build and no console run. Sources: the
+linked low residents of build `2980b8725376` [build], the source [code],
+Kanon's program and the startup bundle the owner made on 20 November
+[program, bundle].
+
+**The page is Kanon's own exit.** Settled by the stack pointer:
+
+- Only the SCI resident fits the page: its failure routine
+  (`kui_vmu_observe_low_failure`, `0x8C005AD0`) calls the worker's
+  terminal at `0x8C005AF0`, which returns to `0x8C005AF4`, the page's
+  EXIT PR. In the other resident that address is mid-routine [build].
+- The routine has three callers in the linked resident [build]: the
+  destination guard (`native_background_map`, `0x8C005CFC`), a reader
+  fault (`0x8C006EA4`) and the return hook (`kui_vmu_observe_return_hook`,
+  `0x8C0074F8`). The return hook sets the stack to `0xAC007FE0` and jumps
+  to the routine, which saves r8 to r14 and PR (32 bytes) and takes 8
+  more: `0xAC007FB8`, the page's SP exactly. The other two run inside
+  functions that have already pushed onto the stack, so they arrive
+  lower [build].
+- Two things jump to the return hook [code]: the game's exits that the
+  rule found, patched at the stage (`vmu_native_passive_stage.inc`, line
+  599), and the heap hook's own fault path. The fault path first sets the
+  status to FAILED (5); the routine calls the worker's terminal only at
+  INSTALLED (4), so it cannot have made this page [code].
+- So Kanon jumped into one of its two patched exit routines
+  (`0x8C05DDE4`, `0x8C05DE1A`). The patch is `mov.l` into r0 and
+  `jmp @r0` (`kui_vmu_native_patch_encode`), so PR still held Kanon's
+  return address when the failure routine saved it [code].
+
+**Where the cause is waiting.** The failure routine saved Kanon's PR
+and r8 to r14 on the resident's stack, at `0xAC007FC0` (PR) up to
+`0xAC007FDC` (r8). Nothing runs there after it: interrupts are masked
+and the page runs on the worker's own stack. Kanon's error routine
+(`0x8C0178FE`) formats its message into a buffer on its stack, keeps
+the buffer's address in r12 (`0x8C017920` to `0x8C017938`), and exits
+from `0x8C017950` when its debug flag is 0 [program]. If that is the
+exit taken, the saved PR is `0x8C017954` and the saved r12 points at
+Kanon's message. The diagnostic page did not read these words: it
+accepted only a cached stack address, by its spec.
+
+**A new fact: the card's Kanon has five tracks, the library's six.**
+The launch record says TRACKS 5 (three data, two audio, one of them in
+the high-density area) [console]. The bundle the owner made from the
+library on 20 November has the same IP and program (CRCs `9E98FF71`,
+`FACAC9EA`) but six tracks: data, audio, data (45000), audio (166909),
+audio (178386), data (206436) [bundle]. K-UI's parser takes the
+descriptor's own count and never merges tracks (`src/core/game_image.c`)
+[code], so the card's descriptor lists five: most likely the two
+adjacent audio tracks 4 and 5, which have no gap between them, as one.
+Every reader presents the card's five-track table to the game. That
+would explain a failure under all three readers, Standard included; it
+is not established. Monaco's card image has 21 tracks, like the
+library's, so this does not explain Monaco.
+
+### What would settle it
+
+1. **Free (no usage):** copy the six-track Kanon from the library to
+   the card, or send the text of the card's Kanon `.gdi`; launch with
+   Background loading Off. If the six-track copy starts, the card's image
+   was the cause and no reader change is needed for it.
+2. **If it still fails:** one more diagnostic reader file (spec below).
+
+### Spec: the second diagnostic page (only if step 1 does not settle it)
+
+Same switch and reader as `2980b8725376`, one source commit, the page
+only. For code `0x100`, when the saved SP lies in the resident's hook
+stack (physical `0x0C007F00` to `0x0C007FE0`):
+
+- Read through the uncached address, as the resident wrote them: the
+  game's PR at SP+8, then r14, r13, r12, r11, r10, r9, r8 at SP+12 to
+  SP+36. The builder confirms these offsets against the linked resident's
+  prologue (seven pushes r8 to r14, PR, then 8 bytes).
+- Show `GAME PR R14 R13 R12 R11` and `R10 R9 R8 PAGE` (two rows each).
+- Then 128 bytes per page from the game's r12, read through the cached
+  alias of its address (the buffer is on the game's stack, maybe still in
+  the cache), when all 256 bytes lie in RAM; otherwise one line,
+  `R12 NOT IN RAM`.
+- Leave out the FRAME row on these pages (the controller driver's last
+  completion, not this exit) to fit: FAULT 2, GAME 2, R10 2, seven hex
+  rows and the page line, 14 of the 16 rows.
+- Any other SP: the page as it is now.
+
+Checks as for the first: switch off gives round 1's file; only the page
+differs in the linked worker; room; `make test-game-vga`; installed-K-UI
+check. Effort: build high; packaging and records medium; reading the
+photo medium.
+
+### Not established
+
+- Which exit call Kanon made, and its message.
+- Whether the five-track image causes it.
+- What the five-track descriptor holds exactly (not seen).
+- Monaco: unchanged; the free checks listed above still stand.
