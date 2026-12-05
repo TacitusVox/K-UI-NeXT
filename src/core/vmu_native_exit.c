@@ -237,7 +237,7 @@ static bool exit_pvr_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t at,
         code_at(p,bytes,load,at+56u,3u,at+0x68u,cleanup);
 }
 static bool exec_loader(const uint8_t *p,size_t bytes,uint32_t load,size_t at,uint32_t exit,bool pvr,
-    struct exec_shape *shape) {
+    struct exec_shape *shape EXIT_RULES_PARAM(bool filled)) {
     /* Generic executable loader transports its saved R5 as an indirect call
      * target after loading a file and invoking cleanup. Its reviewed thunk
      * supplies 8c008300, so interception must precede the loader's entry. */
@@ -262,8 +262,12 @@ static bool exec_loader(const uint8_t *p,size_t bytes,uint32_t load,size_t at,ui
     };
     size_t thunk=pvr?112u:106u,context_slot=pvr?0x7cu:0x74u;
     size_t thunk_context_slot=pvr?0xa4u:0x98u,boot_slot=pvr?0xa0u:0x94u;
+    /* K-UI's second pass, rule e: `filled` asks for the ordinary loader
+     * whose unused halfword at + 114, the last word of `tail`, is 0xffff. */
     if(bytes-at<(pvr?0xa8u:0x9cu) || !WORDS(p,at,w) ||
-       (pvr?!WORDS(p,at,pvr_tail):!WORDS(p,at,tail))) return false;
+       (pvr?!WORDS(p,at,pvr_tail):EXIT_RULES_PICK(
+           (filled?!words(p,at,tail,sizeof(tail)/sizeof(tail[0])-1u) || u16(p+at+114u)!=UINT16_C(0xffff):
+               !WORDS(p,at,tail)),!WORDS(p,at,tail)))) return false;
     uint32_t address,context,thunk_context,target;
     if(!literal(p,bytes,load,at+10u,4u,&address,&context) || address!=load+at+context_slot ||
        (context&3u) || !in_image(context,load,bytes,8u) ||
@@ -539,7 +543,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
              * family 1 holds the same loader: its entry window and the
              * census, with its load of the boot entry at + 108. */
             else if((rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_EARLY_LOADER)) &&
-               exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape)) {
+               exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape,false)) {
                 selected=at;ordinary=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_EARLY_LOADER);
                 if(++loaders>1u) return false;
             }
@@ -589,7 +593,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         struct exec_shape shape={0};bool matched=false;
         if(u16(p+at+2u)==UINT16_C(0x2fd6) && u16(p+at+4u)==UINT16_C(0x4f22) &&
            u16(p+at+6u)==UINT16_C(0x7ff4))
-            matched=exec_loader(p,bytes,load,at,load+(uint32_t)pair,pvr,&shape);
+            matched=exec_loader(p,bytes,load,at,load+(uint32_t)pair,pvr,&shape EXIT_RULES_VALUE(false));
         else if(pvr && u16(p+at+2u)==UINT16_C(0x4f22) && u16(p+at+4u)==UINT16_C(0x7ff4))
             matched=exec_compact(p,bytes,load,at,&shape);
 #if KUI_NATIVE_EXIT_RULES
@@ -598,8 +602,15 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
          * family 1's with the PVR pair's shape; a restart routine is not
          * added to it. */
         if(!matched && pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER)) &&
-           exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape)) {
+           exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape,false)) {
             matched=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER);
+        }
+        /* Rule e, family 16: beside the ordinary pair, the ordinary loader
+         * whose every word matches but its unused halfword, which is the
+         * linker's other fill value, 0xffff. All else is family 1's. */
+        if(!matched && !pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_FAMILY_FILL)) &&
+           exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape,true)) {
+            matched=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_FAMILY_FILL);
         }
 #endif
         if(matched) {exec=at;exec_shape=shape;if(++count>1u) return false;}

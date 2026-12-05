@@ -364,12 +364,63 @@ static void rule_d_tests(void) {
     pvr_fixture(true);memcpy(kept,image+exec,0x78u);fixture();memset(image+exec,0,0x9cu);
     memcpy(image+exec,kept,0x78u);firmware_check();no_rule(image,sizeof(image));
 }
+/* Rule e's shape: fixture() with the loader's unused halfword as 0xffff. */
+static void filled_loader(void) {fixture();halfword(image+exec+114u,0xffffu);}
+/* Rule e, family 16: the ordinary pair and the ordinary loader whose unused
+ * halfword at + 114 is 0xffff. */
+static void rule_e_tests(void) {
+    struct kui_vmu_native_exit out;
+    for(unsigned f=0u;f<2u;f++) {
+        /* The pair's own fill halfword is either value, as for family 1. */
+        filled_loader();halfword(image+pair+66u,f?UINT16_C(0xffff):0u);
+        is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_FAMILY_FILL,&out);
+        CHECK(out.count==3u && out.entries[0]==load+pair && out.entries[1]==load+pair+48u &&
+            out.entries[2]==load+exec && !out.entries[3] && out.exec_thunk==load+exec+106u);
+        CHECK(out.bios_vector_literal==load+pair+0x58u && out.cleanup==load+0x760u);
+        for(unsigned i=0u;i<3u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    }
+    filled_loader();windows_and_aliases(KUI_VMU_NATIVE_EXIT_FAMILY_FILL,pair,pair+48u);
+    filled_loader();word(image,load+exec+2u);no_rule(image,sizeof(image));
+    /* The halfword is 0 (today's program) or 0xffff (the rule's), and no
+     * other value. */
+    fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FAMILY);
+    no_rule(image,sizeof(image));
+    for(unsigned bit=0u;bit<16u;bit++) {
+        fixture();halfword(image+exec+114u,(uint16_t)(1u<<bit));no_rule(image,sizeof(image));
+        fixture();halfword(image+exec+114u,(uint16_t)(0xffffu^(1u<<bit)));no_rule(image,sizeof(image));
+    }
+    /* Every other word of the loader and of the pair, and its pool. */
+    for(unsigned at=0u;at+2u<sizeof(exec_words);at+=2u) {
+        filled_loader();image[exec+at]^=1u;no_rule(image,sizeof(image));
+    }
+    for(unsigned at=0u;at+2u<sizeof(pair_words);at+=2u) {
+        filled_loader();image[pair+at]^=1u;no_rule(image,sizeof(image));
+    }
+    filled_loader();word(image+exec+0x74u,load+0x741u);no_rule(image,sizeof(image));
+    filled_loader();word(image+exec+0x90u,load+pair+48u);no_rule(image,sizeof(image));
+    filled_loader();word(image+exec+0x94u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    filled_loader();word(image+exec+0x98u,load+0x748u);no_rule(image,sizeof(image));
+    /* A second loader with either halfword, and an unknown consumer. */
+    filled_loader();memcpy(image+0x600u,image+exec,0x9cu);no_rule(image,sizeof(image));
+    filled_loader();memcpy(image+0x600u,image+exec,0x9cu);halfword(image+0x600u+114u,0u);
+    no_rule(image,sizeof(image));
+    for(unsigned target=0u;target<2u;target++) {
+        filled_loader();
+        long_load(0x80u,3u,0x100u,target?UINT32_C(0x8c008300):UINT32_C(0x8c0000e0));no_rule(image,sizeof(image));
+    }
+    /* The same halfword beside a PVR pair or the early pair needs two
+     * rules, and the PVR loader's own unused halfword stays 0. */
+    pvr_pair_ordinary_loader();halfword(image+exec+114u,0xffffu);no_rule(image,sizeof(image));
+    early_pair_ordinary_loader(0u);halfword(image+exec+114u,0xffffu);no_rule(image,sizeof(image));
+    pvr_fixture(false);halfword(image+exec+122u,0xffffu);no_rule(image,sizeof(image));
+}
 int main(void) {
     checks=0u;
     rule_a_tests();
     rule_b_tests();
     rule_c_tests();
     rule_d_tests();
+    rule_e_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }
