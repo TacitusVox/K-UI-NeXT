@@ -33,3 +33,10 @@ attached. No option to reboot. I was talking about 8 for what worked with CD mus
 The photographed page: HYBRID / BUILD F178E0BC09D5 / NATIVE; FAULT CODE AT VALUE EXPECT RESULT
 00000100 A05F6C04 0CFF0000 0C2355A0 00020020; FRAME PR SR COPY PR SR 8C39774C 8C0DE87A 600000F1
 00000000 00000000; PHOTO / POWER OFF; IMAGE/JOURNAL ONLY.
+
+The owner, the same day, after launching Kanon and Monaco with CD music Off (Background loading
+New), with one photograph:
+"Kanon shows me a new issue (attached). Monaco the whole screen distorts after the bootstrap and
+then it just stays at a black screen."
+The photographed page: BUILD E5AF01888606 / RET / FN CMD 00000002 00000011 / LBA COUNT DEST
+0004653C 0000000A 0C92A000.

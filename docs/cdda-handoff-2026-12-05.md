@@ -37,12 +37,15 @@ withdrawn.
    seven places (literals at `0x8C0179E8`, `0x8C01DA34`, `0x8C01EE1C`,
    `0x8C01F0CC`, `0x8C01F38C`, `0x8C03E3D0`, `0x8C04030C`); two follow a
    test by the routine at `0x8C040584`. Not known: which one runs, what
-   it tests, and whether Kanon starts under any other reader (ask the
-   owner for one launch with CD music Off; it costs nothing).
+   it tests. **With CD music Off** the installed standalone New reader
+   (`e5af01888606`) shows its "RET" page at the start too: Kanon left by
+   the firmware's menu return there as well; last read 10 sectors at LBA
+   288,060, inside TITLE.PAK. So the exit rule is not the cause.
 2. **Monaco Grand Prix PAL (rule a) restarts before the bootstrap
    screen.** Its launch record is on the card, so the reader's first
-   stage had begun. Program 2,092,772 bytes, the largest of the 14. Not
-   read yet.
+   stage had begun. Program 2,092,772 bytes, the largest of the 14.
+   **With CD music Off** the bootstrap screen comes, then the picture
+   distorts and stays black: a different failure point.
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.
    Round 1's README wrongly promised report pages there. If the owner

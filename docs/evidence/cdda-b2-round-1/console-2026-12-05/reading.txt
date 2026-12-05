@@ -81,3 +81,14 @@ The README was wrong to promise the two report pages and a Start to restart ther
 only the report gesture gives those. Rule d (Toy Racer) has no soft reset on record.
 Kanon's page is the same page: Kanon reaches its own exit right at the start.
 Motto Pro Yakyuu (step 8): the owner's answer 4 was about it; it works with CD music Off.
+
+With CD music Off (the owner's launch of each after round 1; Background loading New):
+Kanon. The page is the installed standalone New reader's own (build e5af01888606, the 128-slot
+reader), not the CD music reader's. "RET" is its page for a game that called the firmware's menu
+return: Kanon left by itself, as it did under the CD music reader. The last disc call was function
+2 (exec server); the last command asked for was 0x11 (DMA read): 10 sectors at LBA 288,060
+(0x4653C) to 0x0C92A000. That LBA is inside TITLE.PAK (LBA 282,939 to 289,455), 5,121 sectors in.
+So Kanon leaves under both New readers, with and without CD music: the exit rule is not the cause.
+Monaco. The bootstrap screen comes, then the whole picture distorts and stays black. Under the CD
+music reader the restart came before the bootstrap screen, so the two readers fail at different
+points. Not known: whether either game starts with Background loading Off (Standard).

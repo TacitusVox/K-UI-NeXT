@@ -248,5 +248,11 @@ at the start; Monaco restarts before the bootstrap screen. The PAL Giga
 Wing's picture is the game's own 50/60 Hz choice. Motto Pro Yakyuu works
 with CD music Off. [Handoff note](cdda-handoff-2026-12-05.md).
 
+With CD music Off (Background loading New, the standalone New reader
+`e5af01888606`): Kanon leaves right at the start there too (its "RET"
+page, last read inside TITLE.PAK), so the exit rule is not the cause.
+Monaco shows the bootstrap screen, then the picture distorts and stays
+black. [Reading](evidence/cdda-b2-round-1/console-2026-12-05/reading.txt).
+
 Open after this round: why Kanon leaves and Monaco restarts (a reading
 of their two programs; the strongest model at max, ultracode off).
