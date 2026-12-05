@@ -264,3 +264,26 @@ on a console.
 
 Not measured: the clear's real time on the console, and everything under
 "Not established" above.
+
+## The console result, 5 December 2026
+
+Reading: `evidence/cdda-leftover-clear/console-2026-12-05/reading.txt`
+(the returned `STREAM.TXT`, its decoded reports and the owner's words
+beside it).
+
+- **Kanon** (T20105M, V1.005) starts and runs, twice: the leftover length
+  word was its stop. By the save it had asked for no CD music, so its
+  music on the reader is not yet heard.
+- **Toy Commander PAL and Giga Wing US:** nothing different (owner; the
+  reports agree: no ring run dry).
+- **The clear's time:** 10 or 11 VB on every launch, about 0.17 to 0.18 s.
+- **Monaco** (T-45006D50, PAL): reboots right after the bootstrap screen,
+  where round 1's reader restarted it before. The other readers fail at
+  the same point (picture distorts, stays black). Two readings, neither
+  established: its PAL picture, or more leftover memory (the stage's area
+  above `8CE00000`, not cleared). The reading lists what fits each and two
+  free checks that tell them apart.
+
+The owner decides whether the CD music reader keeps the clear (it fixed
+Kanon and changed nothing seen in the other two games), and separately
+whether the other readers get it.

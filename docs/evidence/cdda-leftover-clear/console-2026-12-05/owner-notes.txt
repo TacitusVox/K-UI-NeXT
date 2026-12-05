@@ -1,0 +1,5 @@
+The owner, 5 December 2026, with STREAM.TXT:
+"That fixed Kanon, but of course Monaco was too much to ask for. It reboots right after the
+bootstrap. I noticed nothing wrong in the other games."
+Then: "Analyze stream.txt. Maybe come up with an idea why Monaco is still wrong. Maybe it's PAL
+video settings? Because Giga Wing was all screwed up with PAL video settings"

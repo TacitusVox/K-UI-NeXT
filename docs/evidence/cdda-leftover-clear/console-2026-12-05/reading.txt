@@ -1,0 +1,52 @@
+The leftover-clear CD music reader on the console, 5 December 2026. Reader da41b0f76480 (every
+launch record names it); K-UI f178e0bc09d5 (README's precondition; no Diagnostics photo came back).
+STREAM.TXT ID 8B5A3862413A5BED900D9560EC0A64D9, 7 launches, 6 with a saved report
+(reports.txt, by tools/toy_cdda_report.py).
+
+slot game                          cleared               VB   result
+000  Kanon T20105M V1.005          8C0DCAE4-8CE00000     10   starts and runs (owner); 0 PLAY asked by the save
+001  Kanon T20105M V1.005          8C0DCAE4-8CE00000     11   the same
+002  Monaco GP Sim 2 T-45006D50    8C20EEE4-8CE00000     10   reboots right after the bootstrap screen; no report
+003  Toy Commander MK-5102050      8C0C6B9C-8CE00000     11   32.4 s of music, 0 run dry, AUDIO64 1.80d 62/63, rebuilt 8.0%
+004  Toy Commander MK-5102050      8C0C6B9C-8CE00000     10   19.0 s of music, 0 run dry, rebuilt 8.1%
+005  Giga Wing T1209N (US)         8C187C40-8CE00000     10    7.1 s of music, 0 run dry, MANATEE 1.01.38, rebuilt 6.7%
+006  Giga Wing T1209N (US)         8C187C40-8CE00000     10    6.9 s of music, 0 run dry, rebuilt 6.7%
+
+The clear ran on every launch, over the range the spec names (the program's end to 8CE00000), and
+took 10 or 11 VB: about 0.17 to 0.18 s at 60 Hz for 12.5 to 13.8 MB, inside the spec's 6 to 14 VB
+estimate (if VB counts every field; the review's note on interlaced counting stands).
+
+Kanon. Its exit at the start is gone with the clear: the leftover length word was its stop. Both
+reports say the game asked for no CD music by the save (0 PLAY, the drive idle, no driver seen),
+so Kanon's CD music has not been heard on the reader yet; its two CD music tracks may come later in
+the game. Not established.
+
+Toy Commander PAL and Giga Wing US: the owner noticed nothing different; the reports agree (no
+ring run dry; Toy Commander PAL rebuilt 8.0% and 8.1%, round 1 8.5%).
+
+Monaco. Round 1's reader restarted it before the bootstrap screen; this one, after it. With CD
+music Off (standalone New reader) and with Background loading Off (Standard), earlier answers: the
+bootstrap screen, then within a couple of seconds the picture distorts and stays black. So the
+clear moved the CD music reader's failure to the same point as the other readers'. The record
+cannot say more: no report, no page.
+
+The owner's question, PAL video. What fits: Monaco is a PAL-only disc (region E) and it fails
+right where a game sets up its picture; a 576-line 50 Hz interlaced picture on an NTSC set can
+roll or go black, which fits "distorts and stays black" under the other readers. What does not
+fit by itself: (1) the owner's set did show Giga Wing PAL's 50 Hz picture (low, its top third
+black), so a 50 Hz picture alone does not blacken this set, though Giga Wing's is a 240-line
+arcade picture and Monaco's may be a 576-line interlaced one; (2) a reboot is not a picture
+change: a game that only switched its video would keep running (its music would play). If the
+Dreamcast logo or K-UI comes back, the game crashed or jumped to the firmware; if the screen
+only goes dark or rolls, it is the picture.
+
+Another reading, Kanon's: the 2 MB above 8CE00000 (the stage's area, K-UI's bytes above the
+stage) is still not cleared, and nor is anything a disc boot would leave that the readers do not.
+Monaco's program is the largest of the fourteen (2,092,772 bytes; its zeroed data reach
+8C493D20), so its heap is the likeliest to reach the stage's area. That Monaco fails under every
+reader, and that the clear moved its failure, fit this reading. Not established.
+
+Free checks that tell the two apart (no build):
+- At the failure: does the Dreamcast logo or K-UI come back (a reset), or does the picture only
+  roll or go dark? With sound on: is there any game sound after the bootstrap screen?
+- Does Monaco ask 50 or 60 Hz anywhere before the failure (as Giga Wing PAL did)?
