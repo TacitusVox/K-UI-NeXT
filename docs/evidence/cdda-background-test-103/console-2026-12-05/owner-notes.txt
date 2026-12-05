@@ -1,0 +1,18 @@
+Test 103 on the console, received 5 December 2026: the delivered file (f32be88a41f8)
+on the seven regression games, K-UI 8e1161da2808.
+
+The owner's words
+-----------------
+"Looks like a success to me. You tell me. I didn't notice anything different."
+
+Not said: the cable, per-game notes. The report file holds nine sessions in the order
+asked: POD SpeedZone twice, ChuChu Rocket, Toy Commander (PAL) twice, The King of
+Fighters Dream Match 1999, Mr. Driller, Tetsuman, Sega GT.
+
+Files here
+----------
+STREAM.TXT             the report file as uploaded (154,112 bytes, SHA-256
+                       a1fd694736192bbe0b830c2ab33e0dcd0a37b2538bc60f02a93ad046051dfeeb)
+reports.txt            python3 -I tools/toy_cdda_report.py STREAM.TXT
+rates.txt              the per-session rates and the reading beside Test 102
+launch-timing-1..4.txt POD first and repeat, Toy Commander first and repeat, as uploaded

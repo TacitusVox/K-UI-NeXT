@@ -280,6 +280,9 @@ front page 4,084. Its console test is the seven regression games against
 Test 102; if they are as before, Test 103 is the baseline for the timer
 rule.
 
+Console, 5 December: all seven as before, by ear and in nine reports. Test
+103 is the baseline; the timer rule is next, with 4,084 bytes of room.
+
 Then the timer rule (the borrowed timer checked by its registers before
 each use) and the EDC rule (no more windows after a few in a row fail), a
 round each. The timer rule matters more as more games arrive: each new game

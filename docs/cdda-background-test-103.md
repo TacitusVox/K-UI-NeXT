@@ -1,6 +1,14 @@
 # Test 103 (spec): room in the CD music reader
 
-Status: **built and delivered 4 December 2026, not yet run on a console.**
+Status: **passed on the console, 5 December 2026: the measured baseline.**
+Built and delivered 4 December. The owner ran the delivered file on the
+seven regression games: "I didn't notice anything different". Nine reports,
+all from build `f32be88a41f8`: no ring run dry, no play refused or lost, no
+first error, the new page's probe passed at every launch, and the rates
+beside Test 102's show no shift
+([reading](evidence/cdda-background-test-103/console-2026-12-05/rates.txt)).
+`CONTROL/` was not needed. Still not measured: the reader's own start-up
+time, which the timing files do not cover.
 The spec below was written first, the same day, with nothing built; it is
 kept as written, and [As built](#as-built-4-december-2026) says what the
 build measured and where it departs from the spec's wording. It is the

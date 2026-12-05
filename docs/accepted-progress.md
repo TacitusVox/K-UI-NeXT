@@ -56,7 +56,22 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
-## CD music reader, the room round (Test 103): delivered 4 December, f32be88a41f8, console test pending, 2026-12-04
+## CD music reader, the room round (Test 103): on the console 5 December, f32be88a41f8, 2026-12-05
+
+Console, 5 December, the delivered file on the seven regression games (POD
+SpeedZone and PAL Toy Commander twice each): the owner noticed nothing
+different from Test 102. Nine reports, all build `f32be88a41f8`: no ring run
+dry, no play refused or lost, no first error; the probe in the new page
+passed at every launch. Blocks read again 0.18 to 0.49 a second outside Toy
+Commander (Test 102: 0.18 to 0.66), 3.67 and 2.41 in Toy Commander (4.42,
+3.07). K-UI's part of the launch: POD 7,634 ms first and 5,403 repeat (7,578,
+5,334)
+([reading](evidence/cdda-background-test-103/console-2026-12-05/rates.txt)).
+`CONTROL/` not run. **Test 103 is the measured baseline for the next round
+(the timer rule)**; a test module, not an accepted component. The entry as
+delivered follows.
+
+### As delivered, 4 December
 
 Built from the written spec (entry below) and delivered as
 `KUI-CD-Music-Reader-Test-103-04DEC2026-1704-CST-f32be88.zip`
