@@ -56,6 +56,58 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the timer rule (Test 104): built and delivered 5 December, 1693ca28a8cd, 2026-12-05
+
+Built from the written spec and delivered; **not yet run on a console**
+([spec and As built](cdda-background-test-104.md),
+[evidence](evidence/cdda-background-test-104/host-tests.txt)). The owner,
+5 December: "Go ahead and build test 104 from spec". Baseline: the
+delivered Test 103 reader (`f32be88a41f8`), K-UI `8e1161da2808`; both
+unchanged. It is host/linked-qualified only.
+- Delivered: `KUI-CD-Music-Reader-Test-104-04DEC2026-2138-CST-1693ca2.zip`
+  (SHA-256 `d19e27f7...1c66`), module-only. `KUI/apps/games/retail-native-cdda.kui`
+  is build `1693ca28a8cd`, 353,068 bytes, payload CRC32 `0BBC8915`;
+  `CONTROL/` is Test 103's delivered file in its exact bytes; a blank
+  report file of 100 slots. No K-UI, updater package, bank or user data.
+- Three source commits, one behaviour change behind `TOY_WIRE_WHOSE`:
+  `27ea3895` the rule, `6b64d005` the report (`TEST 104`, rows `CD T` and
+  `CD TF`), `1693ca28` the rule's six words moved behind the stream's
+  state. The third was not in the spec: the comparison with Test 103
+  showed the first had changed the block-receiving code by shifting the
+  state's fields, which the spec promises unchanged. `df32f521` adds
+  checks only and changes no byte of the build.
+- Preservation, measured: with the switch off the clean checkout of the
+  delivered commit builds Test 103's delivered file byte for byte. With
+  it on, both low readers, the VMU profile and the worker's resident copy
+  are Test 103's in every byte, the stage's own code is Test 103's, and
+  58 of the auxiliary's 77 functions are equal, the whole receiving path
+  among them. The rest differ by the rule or by a 28-byte offset shown
+  with a control build.
+- Room: front page 2,600 bytes free (the rule is 1,484), kept block 8,
+  stream's state 300, worker 1,600, private stack 1.61 times, report text
+  181 places at its widest. The module is 224 bytes shorter than Test
+  103's.
+- Checks: the linked checks with both stack audits, VGA (64 profiles),
+  package, the installed K-UI's admission, `check_gui_lines.py
+  --installed-has 72ffad13`; the rule's model with every row of the
+  spec's tables; the model with the rule beside the model without it over
+  12 courses (equal counters, write logs differing only as the spec
+  says); 113 of 113 wrong versions caught; the whole reader's test and
+  the music's card test. One independent read before packaging found no
+  fault in the code and 13 gaps in the tests, since closed.
+- Read a console result against this entry's limits: the let-go paths
+  have run on the computer's model only; a game cut between its own read
+  and write of the timer start or priority register would be read as
+  using the timer (it would show as a bar with first let-go reason 2 or
+  5); in the whole reader's model the clock ends some armed waits because
+  that model's clock moves only when read, and the report's count of
+  clock-ended waits on a console should be 0.
+- Console question: the seven regression games against Test 103 with
+  Virtual VMU Off, Background loading On - New, CD music On, one report
+  each while music plays; Nasubi no Heya with CD music On and Off if at
+  hand. Hoped-for: all as Test 103, no timer barred or let go; the new
+  rows then say which timer each game leaves free.
+
 ## CD music reader, the timer rule's written spec (Test 104): written 5 December, 2026-12-05
 
 A written spec, nothing built or delivered for it

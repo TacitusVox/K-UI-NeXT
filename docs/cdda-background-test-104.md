@@ -1,8 +1,13 @@
 # Test 104 (spec): whose the timer is
 
-Status: **written spec, 5 December 2026. Nothing is built, nothing is
-delivered.** It is the timer rule of [the coverage plan](cdda-coverage-plan.md)
-(1c, step 7) for the CD music reader at
+Status: **built and delivered, 5 December 2026. Not yet run on a
+console.** Build `1693ca28a8cd`, module-only, against K-UI `8e1161da2808`;
+`CONTROL/` is Test 103's delivered file. The spec below was written first,
+the same day, with nothing built; it is kept as written, and
+[As built](#as-built-5-december-2026) says what the build measured and
+where it departs from the spec's wording. It is the timer rule of
+[the coverage plan](cdda-coverage-plan.md) (1c, step 7) for the CD music
+reader at
 `KUI/apps/games/retail-native-cdda.kui` and the installed K-UI
 `8e1161da2808`. The measured baseline is Test 103 (`f32be88a41f8`), which
 made the room this rule needs ([spec and result](cdda-background-test-103.md)).
@@ -73,6 +78,193 @@ What the console can and cannot show: the seven regression games must come
 out as Test 103, and the new rows are read for each. The give-up paths
 themselves run on the computer's model only: they need a game that touches
 a borrowed timer, and none is known.
+
+## As built (5 December 2026)
+
+Three source commits, one commit of checks only, and one module-only
+delivery. Nothing here is a
+console result. Evidence: `docs/evidence/cdda-background-test-104/`
+(`host-tests.txt` first).
+
+| | Commit | File in the ZIP | Bytes | CRC32 | SHA-256 |
+|---|---|---|---:|---|---|
+| Test 104 | `1693ca28a8cd` | `KUI/apps/games/retail-native-cdda.kui` | 353,068 | `0BBC8915` | `b2e4db4a...` |
+| Test 103, unchanged | `f32be88a41f8` | `CONTROL/KUI/apps/games/retail-native-cdda.kui` | 353,292 | `5283B16D` | `24464753...` |
+
+The CRC32 is the one K-UI's Diagnostics shows (the payload's). Delivered as
+`KUI-CD-Music-Reader-Test-104-04DEC2026-2138-CST-1693ca2.zip` (421,568 bytes, SHA-256 `d19e27f7db82e8858d545ab5f8397cc961f319ed8196086c77b423fbd6e41c66`), with a blank report file of
+100 slots (ID `65c72f4ff3582fd5360053f8c101e796`). Copies of the module and of the package's
+README, inventory and hash list are in the evidence folder.
+
+**The commits**
+
+1. `27ea3895`: the rule, behind `TOY_WIRE_WHOSE`.
+2. `6b64d005`: the report (`TEST 104`, the two rows, the tool, the fit
+   check). The worker only.
+3. `1693ca28`: **not in the spec.** The comparison with Test 103 showed
+   that commit 1 had changed the code that receives blocks: the rule's six
+   new words stood in the middle of the stream's state, so every field
+   behind them had moved and the compiler wrote the receiving routines
+   differently. The spec promises that code unchanged. The third commit
+   puts the six words behind everything else in the state. The receiving
+   routines are then Test 103's, instruction for instruction. Moving them
+   exposed a fault the whole-reader test caught at once: a stream's start
+   clears the state only up to its logs, and one of the six words (the
+   armed control) now lay behind that point, in memory the reader uses for
+   other data between two streams. The choice at a stream's start now
+   clears it; the model starts every stream over memory filled with other
+   bytes, and a mutant that removes the clearing is caught. The delivered
+   file is built from this commit and carries its label.
+4. `df32f521`: checks only (`tests/`), after the independent read: the
+   scenarios and the 13 wrong versions it asked for. No byte of any build
+   changes: the module built from this commit at the delivered label is
+   the delivered file, byte for byte.
+
+**Room, measured**
+
+| Place | Test 103 free | Expected | Test 104 free |
+|---|---:|---:|---:|
+| Front page | 4,084 | about 2,700 to 3,200 | 2,600 (the rule is 1,484 bytes) |
+| Main code | 15 | more than 15 | about 415: the code (22,356 bytes) and its 12 of constants end 416 bytes below the stack's line, Test 103's 16 |
+| Kept block | 36 | 4 | 8 (1,016 of 1,024) |
+| Stream's state | 324 | 300 | 300 (1,332 bytes) |
+| Private stack | 1.62 times | at least 1.5 | 1.61 times (1,044 deepest, 1,100 with the gate, of 1,776) |
+| Worker | 1,728 | about 1,500 | 1,600 |
+| Report text | about 279 | about 171 | 181 at the widest (831 of 1,012 places) |
+
+The module is 224 bytes shorter than Test 103's: the auxiliary's image is
+384 bytes shorter (the rule's code fills part of the front page, which was
+zeros, and 400 bytes left the main code), the worker's 128 longer, and the
+fix-up tables 32 longer.
+
+**What the build showed** (each line is a check the spec asked for)
+
+- The switch off, at Test 103's label, in a clean checkout of the
+  delivered commit: Test 103's delivered file, byte for byte.
+- Beside Test 103 at one label: both low readers, the VMU profile and the
+  worker's resident copy equal in every byte. Of the build's 120 compiled
+  objects five differ: the stream, the auxiliary's glue, the worker's
+  report, and the two that carry the embedded parts. The stage's own code
+  is Test 103's.
+- The auxiliary by function: the three routines of the rule in the front
+  page behind the probe, `timer_release` gone, the six expected stream
+  functions changed, the two take-overs and the reset changed (each is
+  compiled into its caller: `toy_ahead_pump`, `toy_cdda_fill` and the
+  dispatch), ten more glue functions changed by offsets only (departure 9
+  below), and the other 58 equal, the whole receiving path among them.
+- The fix-up table: 323 to 325 places. The rule's code in the front page
+  holds no fixed-up word; six words in the main code name it, each a call
+  from a function of the rule's. The built images pass the real loader's
+  fix-up run at four places (240,448 checks).
+- Commit 2 beside commit 1: the auxiliary, both low readers, the VMU
+  profile and the stage's own objects equal in every byte; the worker
+  differs in the report's two functions. Commit 1's worker beside Test
+  103's: the one length, 772 to 800.
+- The model: every scenario the spec lists passes. With the rule and
+  without it, over 12 long courses in which no title touches a timer: the
+  same 179,994 blocks and the same counters, and the two write logs differ
+  only as the spec says (2,443 stream starts without the stop and the
+  control; 414,809 wait ends with the put-back; 1,036 stream ends with
+  nothing written; 1,407 under an armed wait with the put-back; 416,216
+  armings and 9,772 other writes equal).
+- The mutation list: 113 of 113 wrong versions of the rule caught, in a
+  clean checkout of `df32f521`. 100 of them were written with the rule;
+  13 came from the independent read.
+- The whole reader's test and the music's card test pass with the switch
+  on (468,386,124 and 93,678,284 checks). See departure 10 for what moved
+  in the whole reader's counters.
+- The report at its widest holds every row and its end mark, by a check
+  of its own. The tool reads the new rows, and reads Test 103's console
+  reports byte for byte as recorded.
+- Linked, on the delivered file: every linked check with both stack
+  audits, the VGA checks (64 profiles), the package check, the installed
+  K-UI's admission, `check_gui_lines.py --installed-has 72ffad13`. Main
+  has not moved from `31279870`.
+- One independent read before packaging, of the three source commits
+  against this spec: no fault found in the reader's code. It ran tests of
+  its own (6,000,000 random looks against a second implementation
+  written from the tables alone; 960,000 calls with a made-up game
+  changing the timers at random) and reports no disagreement. It found
+  13 wrong versions of the code that the scenarios let through. I
+  confirmed each (0 of 13 caught), wrote the missing scenarios (13 of 13
+  caught), and none of the new scenarios found a fault in the code as
+  delivered. Its two observations about behaviour are under "Not
+  established, added by the independent read" below.
+
+**Departures from the spec's wording**
+
+1. **The session's memory is seven words, not eight.** The computer's
+   test build of the kept block is larger than the console's (two
+   pointers of eight bytes) and had room for 28 more bytes, not 32. `with`
+   and `without` share one word, `begun`: each half counts to 65,535.
+   The report block is 800 bytes (the spec: 804), the kept block 1,016
+   (1,020), and the two rows take 100 places (108). `ON` and `OFF` read at
+   most `FFFF`.
+2. **The third commit**, above. The stream's state is still 1,332 bytes.
+3. **`kui_wire_timer` stays in the main code** (60 bytes) and calls the
+   look in the front page. It is the routine the table's entry point
+   calls; the spec listed it among the routines that move. The put-back
+   and the let-go are parts of the look, not routines of their own.
+4. **The front page holds 1,484 bytes of the rule**, 84 above the
+   expected range. 2,600 are free.
+5. **Under an armed wait with the level found at 0**, the level is
+   restored and the clock is asked in the same look (the spec's table has
+   two rows; a wait could otherwise outlast its clock by one look).
+6. **The callback's event stands for the flag only where the timer runs
+   with the reader's control and the reload all ones**, as the spec's
+   paragraph says in words; the table's row did not carry the condition.
+7. **At the stream's end the level goes back before the entry.** At
+   arming the first of the five writes is the stop, as before.
+8. **With the vector base moved the entry is not read for the judgement**
+   (the spec: "not judged"). At the give-back the admitted table's word is
+   read, and given back only if it still holds the reader's callback, as
+   the spec says.
+9. **Ten more functions of the auxiliary differ from Test 103's than the
+   spec named.** They read or write fields of the kept block that lie
+   behind the report, which is 28 bytes longer. A control build (Test
+   103's source with seven unused words at the report's end and nothing
+   else) differs from Test 103 in exactly those ten and the three
+   take-over callers, and is equal to the delivered build in each of the
+   ten, instruction for instruction (`compare-whose.txt`).
+10. **In the whole reader's model the clock ends some armed waits.** That
+    model's clock moves only when it is read, and its timer runs out when
+    the model says so, not by counting. The rule's look reads the clock,
+    so in that model the clock reaches twice a wait's length before the
+    timer's moment, in every course. The counters of those courses differ
+    from Test 103's for that reason (for example 2 answers of the timer
+    become 1 in the first course), and the test's check of the session's
+    memory allows the count. With the clock's question answered "no"
+    without a read, every counter of every course is the rule-off run's,
+    and with the test's own 14 added statistics visits taken out as well
+    the traffic fold is Test 103's `6c237de7` (`fold-experiment.txt`). On a
+    console the clock and the borrowed timer count the same ticks, so the
+    flag stands before the clock says twice; the report's count of waits
+    ended by the clock says if that ever fails.
+11. **The module is 224 bytes shorter than Test 103's.** The spec gave no
+    size for it.
+12. **The fit check has two cases.** With the verified title's five movie
+    rows the widest report leaves three movie rows out whole (one already
+    without the new rows, by the same arithmetic). Every CD row and the
+    end mark hold. Test 103's console reports carry no movie rows.
+13. **A look outside a wait that is not the callback's cannot happen**, so
+    the count of callback entries outside a wait has no test of who
+    looked.
+
+**Not established, added by the independent read** (by reading; neither
+is a departure from the tables, and neither is new with the rule)
+
+- **A game cut between its own two steps.** A game that reads the timer
+  start register or the priority register, changes a bit and writes it
+  back can be cut by a visit of the reader's between the read and the
+  write. Its write then puts back what the reader had changed, and the
+  next look reads that as the game's hand: the timer is barred for the
+  session, in a game that never uses it. Before the rule the first case
+  was a wait without end. It would show in the rows as a timer barred
+  with first let-go reason 2 or 5. No game is known to do this.
+- **After a let-go in the music's stream**, the rest of that stream's
+  waits run the fixed 2.62 ms without a timer: each ends at the first
+  visit after its time. No wait without end. What the music does then on
+  a console is the open point the spec already lists.
 
 ## Baseline [build]
 

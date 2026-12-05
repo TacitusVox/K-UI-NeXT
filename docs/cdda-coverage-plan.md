@@ -288,8 +288,9 @@ each use) and the EDC rule (no more windows after a few in a row fail), a
 round each. The timer rule matters more as more games arrive: each new game
 may use the timers its own way [inference].
 
-The timer rule's spec is written, 5 December
-([Test 104](cdda-background-test-104.md)); nothing is built. It puts the
+The timer rule is built and delivered, 5 December
+([Test 104](cdda-background-test-104.md), build `1693ca28a8cd`); it has
+not run on a console yet. It puts the
 timer back as the game left it after every wait, looks before every write,
 and bars a timer the game has touched for the rest of the session. Its
 report rows also say, for the first time, whether a game leaves a timer
@@ -380,7 +381,7 @@ or low for packaging, records and routine reading.
 | 4 | Room for the reader (a short design note, then one round) | Me, then a console round | The note: strongest, max. The build: high |
 | 5 | Fixes from the sweep, one cause a round | Me, then a console round each | A study or a console diagnosis: strongest, max. A build from a written spec: high. Packaging and records: medium |
 | 6 | The first widening (B, if the study bears it out), with a new K-UI | Me, then a console round | The spec: strongest, max. The build: high |
-| 7 | The timer rule ([spec written](cdda-background-test-104.md)), then the EDC rule | Me, a round each | High |
+| 7 | The timer rule ([built and delivered, console result owed](cdda-background-test-104.md)), then the EDC rule | Me, a round each | High |
 | 8 | C and D, by the study's choice | | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
 | 10 | Stage 3's sizing study | Me | Strongest, max; ultracode on (broad) |
