@@ -56,6 +56,45 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the timer rule's written spec (Test 104): written 5 December, 2026-12-05
+
+A written spec, nothing built or delivered for it
+([spec](cdda-background-test-104.md)). The owner, 5 December: "Work on the
+written spec now." Baseline: the delivered Test 103 reader (`f32be88a41f8`,
+K-UI `8e1161da2808`), which is unchanged.
+- Two source commits, one behaviour change. Commit 1, switch
+  `TOY_WIRE_WHOSE`: between waits the borrowed timer holds what the game
+  left in it (today the reader's own values, for the whole stream); the
+  reader looks at the timer before every write and compares it with what
+  it read back after its last one; a timer the game has touched is not
+  written where the game wrote, is given up, and is not borrowed again
+  until the next launch; the vector base is asked again at every look; a
+  wait under a timer gets the game's clock behind it, at twice its length.
+  Commit 2: `TEST 104` and two report rows (`CD T`, `CD TF`), which say
+  for the first time whether the streams had a timer, which, whether one
+  was given up and what it held, and what both spare timers looked like
+  at the session's first stream.
+- The rule's code goes into the front page Test 103 made (4,084 bytes
+  free); its session memory takes 32 of the kept block's 36 free bytes.
+- Found while writing: the register look sees a taken timer sooner than a
+  clock, which stays as the last resort; the count must be read before
+  the control, or a timer of the reader's own is now and then taken for
+  the game's; a give-up has to outlast the stream, which forgets
+  everything at its next start; today's report does not say whether the
+  music's stream has a timer at all.
+- Of Test 81's limits: 2 and the second half of 3 closed where the
+  registers show the game's hand, 4 closed at every look, 8 closed by the
+  rows; the first half of 3, 5 in part and 7 stay, with a start by the
+  start bit alone under an armed wait (0.2% to 7% of the playing time in
+  the regression games, if the music's stream has its timer).
+- One module-only delivery: both commits, `CONTROL/` Test 103's file in
+  its exact bytes. Console: the seven regression games against Test 103,
+  and Nasubi no Heya with CD music On and Off if it is at hand.
+- Not established: every size; anything on a console; the give-up paths
+  anywhere but on the computer's model, since no game is known to touch a
+  borrowed timer; how the console's timer registers read back (the rule
+  compares with read-back pictures for that reason).
+
 ## CD music reader, the room round (Test 103): on the console 5 December, f32be88a41f8, 2026-12-05
 
 Console, 5 December, the delivered file on the seven regression games (POD

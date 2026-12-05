@@ -188,7 +188,7 @@ reader does and needs its own round with loading and dry rings compared.
 | # | What | Kind | Effort |
 |---|---|---|---|
 | 1 | The room round: stand-ins for the two VMU blocks (one commit), then the page move (a second commit). Reader file only. The delivered file has both; its `CONTROL/` file has the first only, so a fault can be told apart in the same sitting | No change in what the reader does. Console: the seven regression games, reports compared with Test 102's | Written spec and cache-line reading: strongest, max. Build from the spec: high. Packaging and records: medium |
-| 2 | The timer rule | One behaviour change, its own round | As the plan |
+| 2 | The timer rule ([spec](cdda-background-test-104.md), written 5 December) | One behaviour change, its own round | As the plan |
 | 3 | The EDC rule | One behaviour change, its own round | As the plan |
 | Later | The thinner report, when the worker is short again | Changes the report file | High |
 | Last | A larger lease with a K-UI already being built; then the arena | See above | Strongest, max for the decision |
