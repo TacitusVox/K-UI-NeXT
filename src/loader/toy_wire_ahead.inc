@@ -77,7 +77,11 @@ struct toy_wire_keep {
     uint32_t loose;               /* the sector being assembled needs its EDC */
     uint32_t mend_count;          /* rebuilt bytes of it awaiting their P code word */
     uint32_t light_run, light_off;/* sectors the lighter check passed; it is switched off */
-    uint32_t head_fad;            /* the address of the sector accepted last */
+    /* The address of the sector accepted last. Test 105 (SHUT): or, from
+     * 0 to KUI_TOY_WIRE_SHUT_AFTER, the row of windows given up at a
+     * sector that fails as the card holds it (toy_wire_rewind); an
+     * address is 150 at least. */
+    uint32_t head_fad;
     uint8_t head[4];              /* and its minutes, seconds, frames as it carried them */
     uint16_t mend[TOY_WIRE_MENDS];
 #endif
@@ -370,6 +374,26 @@ static void toy_wire_rewind(kui_retail_async_region_type *r,unsigned why) {
     /* A sector the stream could not deliver is read by programmed
      * transfers, which cannot overrun, before the stream takes over again:
      * however busy the bus is just now, every rewind gains a sector. */
+#if KUI_TOY_WIRE_SHUT
+    /* Test 105: the sector to be accepted next has failed its check
+     * again, and this time the low reader read all of it (the mark of
+     * the rewind before stands at it): it fails as the card holds it,
+     * and reading it once more cannot help. A window that holds no
+     * sector for the game is given up here, not at its stall limit.
+     * And the row of such windows: one more, or none if a sector was
+     * accepted since the last of them (the address of the sector
+     * accepted last then stands here). */
+    if(why==KUI_TOY_WIRE_STOP_SECTOR && k->solid==A.verified+1u &&
+       A.verified==A.first && !A.error) {
+        k->head_fad=k->head_fad<KUI_TOY_WIRE_SHUT_AFTER?k->head_fad+1u:0u;
+        k->report.shut=((k->report.shut&~UINT32_C(15))+16u)|k->head_fad;
+        /* At three the disc is no source of windows for the rest of
+         * the session: every request is then one the dispatcher does
+         * not select, as on a disc whose data track is not raw. */
+        if(k->head_fad==KUI_TOY_WIRE_SHUT_AFTER)C.suite_source=0u;
+        A.error=true;
+    }
+#endif
     k->solid=why==KUI_TOY_WIRE_STOP_SECTOR?A.verified+1u:0u;
     if(A.error)return;
     const uint32_t end=A.cursor.lba+A.cursor.count;

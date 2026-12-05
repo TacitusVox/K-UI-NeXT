@@ -325,6 +325,18 @@
 #ifndef KUI_TOY_WIRE_WHOSE
 #define KUI_TOY_WIRE_WHOSE 0
 #endif
+#ifndef KUI_TOY_WIRE_SHUT
+#define KUI_TOY_WIRE_SHUT 0
+#endif
+#if KUI_TOY_WIRE_SHUT && !KUI_TOY_WIRE_CLEAN
+#error "Test 105 keeps its word where CLEAN builds keep none, and its row where they keep the address accepted last"
+#endif
+/* Test 105 (SHUT): windows that held nothing and were given up one after
+ * another at a sector that failed its check when the low reader read it,
+ * with no sector accepted between them, after which no window is opened. */
+enum { KUI_TOY_WIRE_SHUT_AFTER = 3 };
+_Static_assert(KUI_TOY_WIRE_SHUT_AFTER >= 1 && KUI_TOY_WIRE_SHUT_AFTER <= 15,
+    "the row has four bits of the report's word, and lies below every sector address");
 #if KUI_TOY_WIRE_WHOSE && (!KUI_TOY_WIRE_TIMER || KUI_TOY_WIRE_TICK)
 #error "Test 104 builds on Test 81's timer, and not on a build that arms it outside waits"
 #endif
@@ -536,7 +548,15 @@ struct kui_toy_wire_report {
     uint32_t most_lost;           /* most lost bytes one sector arrived with */
     uint32_t refused;             /* sectors the parity could not complete */
     uint32_t check_bad;           /* sectors that then failed address or EDC */
-    uint32_t parity;              /* 1: a sector that arrived whole has consistent parity; 2: not */
+    union {
+        uint32_t parity;          /* 1: a sector that arrived whole has consistent parity; 2: not */
+        /* Test 105 (SHUT), in CLEAN builds, which never write the word
+         * above. Bits 0-3: the row as the last such window left it (at
+         * 3 the disc is no source of windows any more). From bit 4:
+         * such windows. Counted from the reader's start or the last
+         * statistics reset, as every counter here. */
+        uint32_t shut;
+    };
     uint32_t first_error, first_detail, timer_mode;
     uint32_t declined;            /* takeovers refused: no interrupt route or no channel */
 #if KUI_TOY_WIRE_MEASURE

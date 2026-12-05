@@ -357,6 +357,11 @@ static uint8_t bcd_field(uint32_t n) { return (uint8_t)((n / 10u) * 16u + n % 10
  * for the one fixture that wants a track no piece of which lies on a
  * multiple of four. */
 static uint32_t track_file_offset;
+/* Test 105: sectors [fail_lo,fail_hi) fail the window's check as stored,
+ * though their data is right: the stored EDC is stale, or (fail_addr) the
+ * header carries another address, with an EDC that fits it. */
+static uint32_t fail_lo, fail_hi;
+static bool fail_addr;
 static void install_raw_sector(uint32_t lba, bool with_parity) {
     uint8_t raw[KUI_GAME_RAW_BYTES];
     const struct kui_retail_track *track = &manifest.slots[2].track;
@@ -364,9 +369,11 @@ static void install_raw_sector(uint32_t lba, bool with_parity) {
     for(unsigned i = 0u; i < sizeof(raw); ++i) raw[i] = source(2u, first + i);
     first += track_file_offset;
     const uint32_t fad = lba + 150u;
-    raw[12] = bcd_field(fad / 4500u);
-    raw[13] = bcd_field((fad / 75u) % 60u);
-    raw[14] = bcd_field(fad % 75u);
+    const bool fails = lba >= fail_lo && lba < fail_hi;
+    const uint32_t head = fails && fail_addr ? fad + 1000u : fad;
+    raw[12] = bcd_field(head / 4500u);
+    raw[13] = bcd_field((head / 75u) % 60u);
+    raw[14] = bcd_field(head % 75u);
     const uint32_t edc = kui_cd_edc(raw, 16u + KUI_GAME_DATA_BYTES);
     for(unsigned i = 0u; i < 4u; ++i) raw[16u + KUI_GAME_DATA_BYTES + i] = (uint8_t)(edc >> (8u * i));
     memset(raw + 2068, 0, 8u);
@@ -374,7 +381,9 @@ static void install_raw_sector(uint32_t lba, bool with_parity) {
         parity(raw + 12, 86u, 24u, 2u, 86u, raw + 2076);
         parity(raw + 12, 52u, 43u, 86u, 88u, raw + 2248);
     }
-    CHECK(kui_sector_edc_valid_at(raw, fad));
+    if(fails && !fail_addr) raw[16u + KUI_GAME_DATA_BYTES] ^= 0x5au;
+    if(fails) CHECK(!kui_sector_edc_valid_at(raw, fad) && kui_sector_edc_valid(raw) == fail_addr);
+    else CHECK(kui_sector_edc_valid_at(raw, fad));
     for(unsigned i = 0u; i < sizeof(raw); ++i) {
         const uint32_t file_block = (first + i) / 512u;
         const struct kui_retail_extent *extent = NULL;
@@ -523,7 +532,12 @@ static void open_movie(unsigned extent_blocks, bool scattered, bool with_parity)
     R.shared.service.position_lba = FIRST - 1u;
 #endif
 }
+/* Test 105 (SHUT): the rule's word stays 0 in every scenario but its own. */
+static bool shut_case_running;
 static void invariants(void) {
+#if KUI_TOY_WIRE_SHUT
+    CHECK(shut_case_running || !report()->shut);
+#endif
     /* The resident routes the SCI's interrupt to the auxiliary, and keeps
      * its level, exactly while its stream state says a reception is ours. */
     if(stream_on()) {
@@ -2442,6 +2456,223 @@ static void sequence_plain(void) {
             "elsewhere and one at the track's end" :
             "given up for a read elsewhere, for one of 61 sectors and at the track's end", card.cmd18, card.cmd12);
 }
+
+#if KUI_TOY_WIRE_WHOSE
+/* ---- Test 105 (SHUT): images whose sectors fail the window's check as
+ * stored (docs/cdda-edc-rule-study.md). The plain path looks at neither the
+ * EDC nor a Mode 1 header's address, so the game gets its data either way;
+ * what differs is how many windows are opened in vain. Each case reads the
+ * track by requests that follow each other, compares every request's data,
+ * and holds the counts the study measured: with the switch off today's,
+ * with it on the rule's, its word and the flag that makes the disc a source
+ * of windows. Cases that Test 104's reader has no word for run with the
+ * switch on only. ---- */
+static uint32_t shut_block_ticks, shut_blocks_seen, shut_frame;
+static unsigned shut_calls;
+/* What the window's programmed blocks since the last look cost. */
+static uint32_t shut_block_time(void) {
+    const uint32_t now = report()->seek_blocks;
+    if(now < shut_blocks_seen) shut_blocks_seen = now; /* the count began anew */
+    const uint32_t ticks = (now - shut_blocks_seen) * shut_block_ticks;
+    shut_blocks_seen = now;
+    return ticks;
+}
+/* A read by a game whose loop comes round every shut_frame ticks while the
+ * read is pending, with EXEC and CHECK each round or one of the two in turn.
+ * The model's own loop takes no time, so a window always reaches its stall
+ * limit there; a real game's does, and the quarter second a waiting read
+ * gives a window that does not grow (toy_wire_stay) can come first. */
+static void paced_read(uint32_t lba, uint32_t count) {
+    memset(ram + (OUTPUT - BEGIN), 0xa5, 64u * 2352u + 16u);
+    const int32_t token = request(lba, count, OUTPUT);
+    invariants();
+    int32_t status = KUI_GD_PROCESSING;
+    for(unsigned n = 0u; status == KUI_GD_PROCESSING; ++n) {
+        CHECK(n < 200000u);
+        if(n && shut_frame) {
+            /* Meanwhile the wire runs: at most what the stream's best pace
+             * (two bytes a tick) brings in that time. */
+            clock_counter -= shut_frame;
+            const uint32_t clocked = card.clocks;
+            for(unsigned step = 0u; step < 4096u && hardware() && card.clocks - clocked < 2u * shut_frame; ++step) {}
+        } else (void)hardware();
+        if(shut_calls == 1u) {
+            if(n & 1u) status = gd(KUI_GD_CHECK, (uint32_t)token, STATUS);
+            else CHECK(gd(KUI_GD_EXEC, 0, 0) == 0);
+        } else {
+            CHECK(gd(KUI_GD_EXEC, 0, 0) == 0);
+            status = gd(KUI_GD_CHECK, (uint32_t)token, STATUS);
+        }
+        invariants();
+    }
+    CHECK(status == KUI_GD_COMPLETED);
+    CHECK(get(STATUS + 8u) == count * R.shared.service.sector_bytes && !get(STATUS + 4u));
+    compare(lba, count, OUTPUT);
+}
+/* Windows opened, given up for an error, given up waiting, requests served
+ * from a window, the window's programmed blocks, bytes clocked on the card,
+ * sectors that failed their check. */
+struct shut_counts {uint32_t open, gone, wait, hit, blocks, bytes, bad;};
+struct shut_case {
+    const char *what;
+    uint32_t lo, hi;            /* the sectors that fail as stored */
+    bool addr;                  /* by their header's address, not a stale EDC */
+    unsigned r, n;              /* sectors a request; requests behind the first */
+    int jump_at; uint32_t jump_lba; /* this request begins there: it follows nothing */
+    int gesture, restart;       /* the statistics reset, a new start of the reader, behind this request */
+    unsigned crc;               /* blocks the card sends damaged from the second request on */
+    uint32_t block, frame; unsigned calls; /* the pace; all 0: the model's own loop */
+    bool movie;                 /* the verified title's movie file lies over the track and plays */
+    bool rule_only;
+    struct shut_counts today, rule;
+    uint32_t word, src;         /* with the rule: its word, and the flag */
+};
+static const struct shut_case shut_cases[] = {
+    {"a good image, reads of 4",0,0,false,4,40,-1,0,-1,-1,0,0,0,0,false,false,
+        {1,0,0,40,1,561266,0},{1,0,0,40,1,561266,0},0x00000000u,1},
+    {"the same, the game's loop 60 times a second",0,0,false,4,40,-1,0,-1,-1,0,953,13021,2,false,false,
+        {1,0,0,40,1,561266,0},{1,0,0,40,1,561266,0},0x00000000u,1},
+    {"a good image, reads of 1, one call a round",0,0,false,1,120,-1,0,-1,-1,0,1383,13021,1,false,false,
+        {1,0,0,120,1,471148,0},{1,0,0,120,1,471148,0},0x00000000u,1},
+    {"every sector's EDC stale, reads of 1",45000,45300,false,1,40,-1,0,-1,-1,0,0,0,0,false,false,
+        {40,40,0,0,1800,2354898,360},{3,3,0,0,18,215071,6},0x00000033u,0},
+    {"the same, reads of 2",45000,45300,false,2,40,-1,0,-1,-1,0,0,0,0,false,false,
+        {40,40,0,0,1793,2445714,360},{3,3,0,0,17,308983,6},0x00000033u,0},
+    {"the same, reads of 4",45000,45300,false,4,40,-1,0,-1,-1,0,0,0,0,false,false,
+        {40,40,0,0,1775,2626314,360},{3,3,0,0,19,499903,6},0x00000033u,0},
+    {"the same, reads of 16",45000,45300,false,16,14,-1,0,-1,-1,0,0,0,0,false,false,
+        {14,14,0,0,623,1326392,126},{3,3,0,0,19,651607,6},0x00000033u,0},
+    {"every header another address, reads of 4",45000,45300,true,4,40,-1,0,-1,-1,0,0,0,0,false,false,
+        {40,40,0,0,1775,2626314,360},{3,3,0,0,19,499903,6},0x00000033u,0},
+    {"stale, 60 rounds a second, one call a round",45000,45300,false,4,40,-1,0,-1,-1,0,953,13021,1,false,false,
+        {40,0,40,0,1075,2262474,220},{3,3,0,0,19,499903,6},0x00000033u,0},
+    {"stale, 10 rounds a second, two calls",45000,45300,false,4,40,-1,0,-1,-1,0,953,78125,2,false,false,
+        {40,0,40,0,455,1939914,120},{3,3,0,0,19,499903,6},0x00000033u,0},
+    {"40 failing behind good ones, reads of 4",45100,45140,false,4,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {17,16,0,49,690,1933551,144},{10,10,0,21,269,1382213,62},0x00000043u,0},
+    {"the same, reads of 16",45100,45140,false,16,15,-1,0,-1,-1,0,0,0,0,false,false,
+        {5,4,0,12,172,993201,36},{5,4,0,12,95,953161,22},0x00000021u,1},
+    {"one failing sector, reads of 4",45065,45066,false,4,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {6,5,0,59,246,1189511,45},{6,5,0,59,246,1189511,45},0x00000000u,1},
+    {"one the lighter check passes",45070,45071,false,4,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {1,0,0,60,1,716912,0},{1,0,0,60,1,716912,0},0x00000000u,1},
+    {"one failing sector, another place",45081,45082,false,4,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {7,6,0,59,246,1378641,54},{7,6,0,59,246,1378641,54},0x00000000u,1},
+    {"one failing sector, a third place",45090,45091,false,4,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {2,1,0,60,50,898042,9},{2,1,0,60,50,898042,9},0x00000000u,1},
+    {"one failing sector, reads of 16",45065,45066,false,16,14,-1,0,-1,-1,0,0,0,0,false,false,
+        {3,2,0,13,99,830131,18},{3,2,0,13,99,830131,18},0x00000000u,1},
+    {"the same, another place",45081,45082,false,16,14,-1,0,-1,-1,0,0,0,0,false,false,
+        {3,2,0,13,82,871031,18},{3,2,0,13,82,871031,18},0x00000000u,1},
+    {"one failing sector, reads of 1",45065,45066,false,1,120,-1,0,-1,-1,0,0,0,0,false,false,
+        {18,17,0,119,833,2348281,153},{19,18,0,119,816,2372235,151},0x00000021u,1},
+    {"the same, another place",45081,45082,false,1,120,-1,0,-1,-1,0,0,0,0,false,false,
+        {22,21,0,119,862,3002517,189},{23,22,0,119,848,3028019,187},0x00000021u,1},
+    {"one failing sector, reads of 2",45065,45066,false,2,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {10,9,0,59,442,1409689,81},{11,10,0,59,407,1424289,76},0x00000021u,1},
+    {"the same, another place",45081,45082,false,2,60,-1,0,-1,-1,0,0,0,0,false,false,
+        {12,11,0,59,451,1783383,99},{13,12,0,59,437,1808885,97},0x00000021u,1},
+    {"two failing side by side, reads of 1",45065,45067,false,1,120,-1,0,-1,-1,0,0,0,0,false,false,
+        {19,18,0,118,874,2404470,162},{20,19,0,118,822,2410210,153},0x00000032u,1},
+    {"three side by side, reads of 1",45065,45068,false,1,120,-1,0,-1,-1,0,0,0,0,false,false,
+        {20,19,0,117,922,2464787,171},{20,20,0,50,828,2271753,155},0x00000043u,0},
+    {"two failed windows from the start, then good",45015,45023,false,4,12,-1,0,-1,-1,0,0,0,0,false,false,
+        {3,2,0,10,90,413688,18},{3,2,0,10,13,373648,4},0x00000022u,1},
+    {"three from the start, then good",45015,45027,false,4,40,-1,0,-1,-1,0,0,0,0,false,false,
+        {4,3,0,37,138,735179,27},{3,3,0,0,19,499903,6},0x00000033u,0},
+    {"good reads, then on inside a failing stretch",45100,45140,false,4,20,10,45102,-1,-1,0,0,0,0,false,false,
+        {12,10,0,10,459,1148552,92},{6,5,0,9,71,669799,19},0x00000043u,0},
+    {"the statistics reset before the third",45000,45300,false,4,8,-1,0,2,-1,0,0,0,0,false,true,
+        {0,0,0,0,0,0,0},{1,1,0,0,7,196495,2},0x00000013u,0},
+    {"the statistics reset after the windows ended",45000,45300,false,4,8,-1,0,4,-1,0,0,0,0,false,true,
+        {0,0,0,0,0,0,0},{0,0,0,0,0,196495,0},0x00000000u,0},
+    {"the reader started anew after they ended",45000,45300,false,4,12,-1,0,-1,6,0,0,0,0,false,true,
+        {0,0,0,0,0,0,0},{3,3,0,0,18,164503,6},0x00000033u,0},
+    {"stale, and a window stalled by damaged blocks",45000,45300,false,4,40,-1,0,-1,-1,26,0,0,0,false,false,
+        {40,41,0,0,1728,2615672,352},{4,5,0,0,19,546482,7},0x00000033u,0},
+    {"a good image with damaged blocks",0,0,false,4,12,-1,0,-1,-1,28,0,0,0,false,false,
+        {2,1,0,11,1,315574,0},{2,1,0,11,1,315574,0},0x00000000u,1},
+    {"the verified title's movie, good image",0,0,false,13,12,-1,0,-1,-1,0,0,0,0,true,false,
+        {1,0,0,13,1,573971,0},{1,0,0,13,1,573971,0},0x00000000u,1},
+    {"the verified title's movie over stale sectors",45000,45300,false,13,12,-1,0,-1,-1,0,0,0,0,true,false,
+        {13,13,0,0,581,1169840,117},{3,3,0,0,17,516156,6},0x00000033u,0},
+};
+static void shut_open(bool movie) {
+    if(movie) open_movie(2000u, false, true);
+    else open_card(2000u, false, true, (struct kui_toy_movie_range){45290u, 8u}, false);
+}
+static void shut_case(const struct shut_case *s) {
+    if(s->rule_only && !KUI_TOY_WIRE_SHUT) return;
+    fail_lo = s->lo; fail_hi = s->hi; fail_addr = s->addr;
+    const uint32_t light_before = light_bad_expected;
+    light_bad_expected = 100000u;
+    shut_block_ticks = s->block; shut_frame = s->frame; shut_calls = s->calls;
+    const bool paced = shut_calls || shut_frame;
+    shut_case_running = true;
+    shut_open(s->movie);
+    shut_blocks_seen = 0u;
+    clock_more_hook = shut_block_time;
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
+    const uint32_t *staged = c->diagnostics.stage_result[KUI_NATIVE_RA_STAGE_NONE];
+    uint32_t lba = s->movie ? FIRST : 45010u;
+    for(unsigned i = 0u; i <= s->n; ++i) {
+        if((int)i == s->jump_at) lba = s->jump_lba;
+        if(lba + s->r > (s->movie ? WINDOW_END : 45289u)) break;
+        const unsigned count = i || s->movie ? s->r : 5u;
+        if(s->crc && i == 1u) {
+            /* Whatever block the card sends next, changed by more than the
+             * low reader can put right from its CRC16. */
+            card.corrupt_lba = 0u; card.corrupt_span = 0xffffffffu; card.corrupt_count = s->crc;
+            card.corrupt_custom = true; card.corrupt_index = 100u; card.corrupt_mask = 0xffu; card.corrupt_fits = false;
+        }
+        if(s->movie) {
+            memset(ram + (OUTPUT - BEGIN), 0xa5, 64u * 2352u + 16u);
+            const uint32_t token = (uint32_t)request(lba, count, OUTPUT);
+            invariants();
+            for(unsigned n = 0u; R.shared.service.pending; ++n) {
+                CHECK(n < 200000u && !R.engine.failed);
+                const bool moved = hardware();
+                if(!moved || n % 3u == 0u) game_poll();
+            }
+            CHECK(sdk_poll(KUI_GD_CHECK, token, movie_async_poll) == KUI_GD_COMPLETED);
+            CHECK(get(STATUS + 8u) == count * KUI_GAME_DATA_BYTES && !get(STATUS + 4u));
+            compare(lba, count, OUTPUT);
+            invariants();
+        } else if(paced) paced_read(lba, count);
+        else plain_read(lba, count);
+        lba += count;
+        if((int)i == s->gesture) CHECK(kui_native_readahead_aux_visit(KUI_NATIVE_RA_CAPTURE_START, 0u, &R, 0u) == 1u);
+        if((int)i == s->restart) {
+            /* A new launch: a source of windows again, and no row. */
+            shut_open(s->movie);
+            CHECK(!w->shut && c->suite_source == 1u);
+        }
+    }
+    const struct shut_counts got = {s->movie ? staged[2] + staged[3] : w->other_windows,
+        w->drops[KUI_TOY_WIRE_DROP_ERROR] + c->stats.abandoned, w->drops[KUI_TOY_WIRE_DROP_WAITING],
+        c->stats.hit_requests, w->seek_blocks, card.clocks, w->check_bad};
+    const struct shut_counts *want = KUI_TOY_WIRE_SHUT ? &s->rule : &s->today;
+    printf("  %-48s windows %2u, given up %2u, waiting %2u, served %3u, blocks %4u, card bytes %7u, failed checks %3u, "
+           "word %08x, source %u\n", s->what, (unsigned)got.open, (unsigned)got.gone, (unsigned)got.wait, (unsigned)got.hit,
+        (unsigned)got.blocks, (unsigned)got.bytes, (unsigned)got.bad, (unsigned)w->shut, (unsigned)c->suite_source);
+    CHECK(got.open == want->open && got.gone == want->gone && got.wait == want->wait && got.hit == want->hit);
+    CHECK(got.blocks == want->blocks && got.bytes == want->bytes && got.bad == want->bad);
+    if(KUI_TOY_WIRE_SHUT) CHECK(w->shut == s->word && c->suite_source == s->src);
+    else CHECK(!w->shut && c->suite_source == 1u);
+    fail_lo = fail_hi = 0u; fail_addr = false;
+    light_bad_expected = light_before;
+    shut_block_ticks = shut_frame = 0u; shut_calls = 0u;
+    clock_more_hook = NULL;
+    /* A good image again, and no word, for the scenarios that follow. */
+    shut_open(false);
+    shut_case_running = false;
+}
+static void shut_scenarios(void) {
+    printf("Test 105 (SHUT %s): images whose sectors fail the window's check as stored:\n", KUI_TOY_WIRE_SHUT ? "on" : "off");
+    for(unsigned i = 0u; i < sizeof(shut_cases) / sizeof(shut_cases[0]); ++i) shut_case(&shut_cases[i]);
+}
+#endif
 
 /* Reads that reach over the track's end into the next track. One that
  * begins at an open window's first sector is given up for, like any read
@@ -4796,6 +5027,11 @@ int main(void) {
 #else
     /* Test 66's own chunk classification is untouched by the switch. */
     movie_chunk_classification();
+#endif
+#if KUI_TOY_WIRE_WHOSE
+    shut_scenarios();
+    /* The rule's scenarios by themselves (toy-wire-shut-mutation-check). */
+    if(getenv("KUI_SHUT_ONLY")) return 0;
 #endif
     printf("Test %u reader, real low reader + auxiliary + stream on the card model:\n", KUI_TOY_WIRE_TICK ? 69u : KUI_TOY_WIRE_TIMER ? 81u : KUI_TOY_WIRE_QUERY ? 80u : KUI_TOY_WIRE_TITLES ? 79u : KUI_TOY_WIRE_ANY ? 78u : KUI_TOY_WIRE_SEQ ? 77u : KUI_TOY_WIRE_FLUID ? 76u : KUI_TOY_WIRE_STEADY ? 75u : KUI_TOY_WIRE_LEAN ? 74u : KUI_TOY_WIRE_IDLE ? 73u : KUI_TOY_WIRE_PACE ? 72u : KUI_TOY_WIRE_WORDS ? 71u : KUI_TOY_WIRE_CACHED ? 70u : 68u);
 #if KUI_TOY_WIRE_MSB

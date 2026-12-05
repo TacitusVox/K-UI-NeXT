@@ -107,6 +107,9 @@ enum kui_loader_sd_result kui_sci_sd_acquire(void) {
 }
 void kui_sci_sd_release(void) { R.shared.port.acquired = false; }
 
+/* More ticks for the reader's clock at its next look, if a test wants time
+ * to pass with something it counts (tests/test_toy_wire_integration.c). */
+static uint32_t (*clock_more_hook)(void);
 uint32_t kui_native_readahead_aux_test_read(uint32_t address, unsigned width) {
     switch(address) {
     case UINT32_C(0xffc00000): return 0xe0au;
@@ -115,7 +118,7 @@ uint32_t kui_native_readahead_aux_test_read(uint32_t address, unsigned width) {
 #if KUI_TOY_SUITE_REFILL_SLICE
     case UINT32_C(0xffd80004): return refill_clock_valid ? 1u : 0u;
     case UINT32_C(0xffd8000c):
-        clock_counter -= refill_clock_extra_ticks;
+        clock_counter -= refill_clock_extra_ticks + (clock_more_hook ? clock_more_hook() : 0u);
         return kui_retail_async_test_read32(address);
 #else
     case UINT32_C(0xffd80004): return 1u;
