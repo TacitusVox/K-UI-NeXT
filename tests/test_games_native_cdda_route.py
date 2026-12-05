@@ -6,8 +6,9 @@ The actual Games launcher (src/apps/games_retail.c, built with its
 virtual-card code and launch timing) prepares launches on FAT32 and exFAT
 card images (tests/test_games_native_cdda_route.c). The Games options send
 KUI_RETAIL_READER_ASYNC|KUI_GAMES_RETAIL_CDDA (0x801). An executable that
-binds Toy Commander's or MDK2's adapter keeps it, exactly as 0x800 does;
-every other one takes the CD music reader at retail-native-cdda.kui, or is
+binds Toy Commander's or MDK2's adapter keeps it, exactly as 0x800 does,
+but for the US Toy Commander with Virtual VMU Off (B2 round 1); it and
+every other one take the CD music reader at retail-native-cdda.kui, or are
 refused with the setting that starts the game. A refusal leaves the card byte
 for byte as it was and writes nothing.
 
@@ -52,6 +53,7 @@ TOY = ("Toy Commander", 748444, 0xCDC493B3, "cdda-native-toy-raw.kui")
 MDK2 = ("MDK2", 750804, 0x682D90E3, "cdda-native-mdk2.kui")
 
 TAKES = "CD music: New (X) with Virtual VMU Off takes the CD music reader"
+US_TOY = "CD music: the US Toy Commander takes the CD music reader"
 DRIVERS = "CD music reader: music plays with MANATEE or NAMIHEI drivers only"
 READER = "Retail boot reader: CD music reader, New (X), physical VMUs"
 BOTH = " Set CD music Off and Background loading Off"
@@ -799,6 +801,29 @@ def audit(module_file=None):
             refused(full, full.refusal, admitted=True, module_line=module_line)
             row("R5 data pieces exceed the map (99 tracks, fragmented data track)", full)
 
+            def us_toy_reader(standard, music, size, crc, package, first=21):
+                """The US Toy Commander, Virtual VMU Off: 0x800 keeps its adapter; 0x801 takes the reader."""
+                assert US_TOY in music.log and music.log.index(US_TOY) + 1 == music.log.index(TAKES), music.log
+                assert not any(line.startswith("CD music: this executable keeps") for line in music.log + standard.log)
+                assert US_TOY not in standard.log and TAKES not in standard.log
+                assert music.prepared and not music.refusal and READER in music.log, music.stdout[-4000:]
+                assert music.before("Retail boot prepared: ") == module_line
+                assert music.staged == dict(build=build_id, crc32=module_crc, payload=module_bytes)
+                assert music.map["reader"] == NEW_X and music.map["boot_bytes"] == size and music.map["boot_crc"] == crc
+                assert music.opened(CDDA_PATH) == 1 and not any(music.opened(GAMES + name) for name in EXACT + COMPAT)
+                # Read twice, as any program of this size is: the binding check, then the SDK preflight.
+                assert music.route["source-passes"] == 1 and music.route["crc-passes"] == 0 and music.route["builds"] == 1
+                assert exec_reads(music, size, first) == [2] and exec_reads(standard, size, first) == [1]
+                assert (music.report["reader"], music.report["profile"], music.report["cd music"], music.report["package"]) == (
+                    "CD music reader, New (X)", "CD music reader", "on", "/kui/apps/games/retail-native-cdda.kui")
+                assert not standard.opened(CDDA_PATH) and not standard.route["builds"]
+                if package is None:
+                    assert standard.refusal == ADAPTER_ABSENT and not standard.changed
+                else:
+                    assert standard.prepared and standard.opened(GAMES + package) == 1
+                    assert standard.report["profile"] == "Native admitted profile"
+                    assert standard.report["package"] == "/kui/apps/games/" + package and standard.map["reader"] == 0
+
             # Other readers with CD music keep their early refusals; 0x800 without a binding too.
             [eager] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host["module"])],
                                      [("ready", "whole", CDDA | LEGACY_Y)])
@@ -839,7 +864,8 @@ def audit(module_file=None):
             row("748,444 bytes, another CRC: the CD music reader", other, executable_sector_reads=[2],
                 note="read twice: the binding check, then the SDK preflight")
 
-            # Toy Commander and MDK2: 0x801 takes exactly 0x800's adapter route.
+            # Toy Commander and MDK2: 0x801 takes exactly 0x800's adapter route, but for the US
+            # Toy Commander with Virtual VMU Off, which takes the CD music reader.
             for title, size, crc, compat in (TOY, MDK2):
                 game, _ = fixture(title, executable=toy_exe if title == TOY[0] else mdk2_exe)
                 keeps = f"CD music: this executable keeps its {title} adapter"
@@ -851,6 +877,13 @@ def audit(module_file=None):
                 for label, case, vmu, installs in variants:
                     standard, music = cards.launches(game, case, vmu, [(CDDA_PATH, host["module"])] + installs,
                                                      [("ready", "whole", CDDA), ("ready", "whole", CDDA | NEW_X)])
+                    if title == TOY[0] and vmu == "off" and not label.endswith("SCIF"):
+                        us_toy_reader(standard, music, size, crc, None if label == "checked adapters absent" else compat)
+                        row(f"{title} {label}, Virtual VMU Off: 0x801 takes the CD music reader", music,
+                            outcome="prepared with retail-native-cdda.kui", same_as_0x800=False,
+                            cd_music_reader_opened=True,
+                            executable_sector_reads={"0x800": exec_reads(standard, size), "0x801": exec_reads(music, size)})
+                        continue
                     # On SCIF both are refused before the binding: no "keeps" line, no read.
                     assert (keeps in music.log) == (not label.endswith("SCIF")) and keeps not in standard.log
                     assert [line for line in music.log if line != keeps] == standard.log, "0x801 took another route"
@@ -904,6 +937,14 @@ def audit(module_file=None):
                     standard, music = cards.launches(game, "cdda-reader", "off", [(CDDA_PATH, host["module"])] + installs,
                                                      [("ready", "whole", CDDA), ("ready", "whole", CDDA | NEW_X)], clean=large)
                     assert standard.prepared and music.prepared, (title, label, standard.stdout[-5000:])
+                    if title == TOY[0]:
+                        us_toy_reader(standard, music, size, crc, package, boot_first)
+                        assert music.map["tracks"] == len(layout["starts"])
+                        assert [(start, end) for _, start, end, _, _ in music.map_tracks] == list(zip(layout["starts"], layout["ends"]))
+                        row(f"{title} owner's layout, {label}: 0x801 takes the CD music reader", music,
+                            outcome="prepared with retail-native-cdda.kui", same_as_0x800=False,
+                            cd_music_reader_opened=True)
+                        continue
                     assert keeps in music.log and [line for line in music.log if line != keeps] == standard.log
                     assert music.payload == standard.payload and music.map == standard.map and music.map_tracks == standard.map_tracks
                     assert music.staged == standard.staged and music.staged["build"] == adapters[package][0]
@@ -950,5 +991,6 @@ if __name__ == "__main__":
     report = audit(args.module.resolve() if args.module else None)
     print(json.dumps(report, indent=2))
     print(f"PASS CD music reader routes: {len(report['cases'])} cases on FAT32 and exFAT; "
-          "0x801 stages CD music Off's bytes; Toy Commander and MDK2 keep 0x800's adapter route; "
+          "0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's "
+          "adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; "
           "each refusal names its setting and leaves the card unchanged")

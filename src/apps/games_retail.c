@@ -1259,7 +1259,9 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
          * (native_cdda_compat.h): such an executable keeps its adapter, with
          * the Standard reader, on the image that launches, and its CRC is
          * read once. Every other one takes the CD music reader, which has no
-         * virtual VMU. */
+         * virtual VMU. The US Toy Commander takes it too with Virtual VMU
+         * Off, as the PAL one does (the reader's rule knows both programs);
+         * with Virtual VMU On it keeps its adapter, which has one. */
         if(!cdda_profile_supported(&metadata,image,map)) {problem=cdda_profile_refusal;goto done;}
         enum kui_native_cdda_binding binding=KUI_NATIVE_CDDA_NONE;
         if(metadata.boot_bytes==748444u || metadata.boot_bytes==750804u) {
@@ -1269,6 +1271,10 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             if(r==KUI_GAME_MODE) log_bad_sector(image,failed,log);
             if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
             binding=kui_native_cdda_boot_binding(metadata.boot_bytes,crc);
+            if(binding==KUI_NATIVE_CDDA_TOY && !emulation_enabled) {
+                log("CD music: the US Toy Commander takes the CD music reader");
+                binding=KUI_NATIVE_CDDA_NONE;
+            }
             if(binding!=KUI_NATIVE_CDDA_NONE && epoch==kui_media_mutation_epoch())
                 cdda_binding_proof=(struct extent_crc_proof){image,epoch,
                     metadata.boot_lba,metadata.boot_bytes,crc,true};
