@@ -50,3 +50,24 @@ Free checks that tell the two apart (no build):
 - At the failure: does the Dreamcast logo or K-UI come back (a reset), or does the picture only
   roll or go dark? With sound on: is there any game sound after the bootstrap screen?
 - Does Monaco ask 50 or 60 Hz anywhere before the failure (as Giga Wing PAL did)?
+
+After the owner's answers. Monaco is a hard reboot right after the bootstrap screen, with no
+question asked: a crash or a jump into the firmware, not a picture setting. The PAL-video reading
+is set aside for the reboot (it may still be what the other readers' black screen is).
+
+Seen before (the records):
+- Quake III Arena PAL (MK-5106150), Test 89, 28 November: a restart after the bootstrap
+  (cdda-background-test-89.md). Explained: its boot file is a small loader; the program it copies
+  in overwrites the reader's memory (native-foreground-control.md, native-sdk-shutdown-test.md).
+  It ran only with the low foreground control and every service off (2 November).
+- Dreamcast Generator (US), sweep of 4 December: restarts, the same with CD music Off; a disc whose
+  menu starts other programs (cdda-coverage-plan.md).
+- Background reader da60895201d3, 3 October: a crash and reboot right after the bootstrap from the
+  reader's own interrupt handling; fixed in that work, not this route.
+The common thread of the first two: a second program, or its start-up, lands on memory a reader
+still uses. Monaco differs: its boot file is the 2 MB game, and the corpus lists it as a game
+(rule a), not a loader. Whether it loads another program, or clears or uses memory a reader
+keeps (the low resident below 8C008000, the stage's area above 8CE00000), is not known. It fails
+with Standard and CD music Off as well, so the cause lies in what every reader shares.
+Needed for that study: Monaco's startup bundle again (its program is not in this session), or
+the disc's file list (other .BIN files beside 1ST_READ.BIN).

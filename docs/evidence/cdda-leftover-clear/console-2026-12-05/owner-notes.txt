@@ -3,3 +3,9 @@ The owner, 5 December 2026, with STREAM.TXT:
 bootstrap. I noticed nothing wrong in the other games."
 Then: "Analyze stream.txt. Maybe come up with an idea why Monaco is still wrong. Maybe it's PAL
 video settings? Because Giga Wing was all screwed up with PAL video settings"
+
+Later: "Kanon is yet another visual novel game. The raw files are pretty small - I imagine the CD
+audio is situational. I did hear music in the background when I was playing Kanon but obviously
+I'm not playing it all the way through.
+Monaco completely reboots the system. It's a hard reboot. Monaco doesn't ask anything it just hard
+reboots following the bootstrap. I feel like we've seen this before..."
