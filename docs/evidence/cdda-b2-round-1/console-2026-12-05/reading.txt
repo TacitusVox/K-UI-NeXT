@@ -55,3 +55,15 @@ number only, which fits both: the README's fault. Rule e has not run.
 
 Not reported, so not established: the soft reset on any rule (README step 9), and Motto Pro
 Yakyuu's refusal (step 8).
+
+After the owner's answers (STREAM-2.TXT, reports-2.txt; slots 000 to 014 as before):
+slot 015  F1 World Grand Prix T3001N (US, V1.006, 1,039,524 bytes): plays; 51.1 s of music, 0 run
+dry, MANATEE 2, first error 0000. This is a third F1 disc. It is not in group B: today's check
+already passes it, so no rule ran. Rule e (T3001M V2.002) has still not run. The disc is a new
+title heard playing on the reader.
+Kanon: the page comes right at the start. Monaco: the restart comes before the bootstrap screen;
+its launch record is on the card, so the reader's first stage had begun.
+Giga Wing PAL: the game's own 50/60 Hz choice; with the 60 Hz choice the picture is right. Not
+this work. Closed.
+"This game worked with CD music off" (answer 4): which game is meant is not clear from the
+numbering; asked.

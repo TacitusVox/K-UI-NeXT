@@ -19,3 +19,10 @@ Two photographs (not kept here). Kanon's page, transcribed:
   FRAME PR SR COPY PR SR              8C1D1EC8 8C07646A 600001F1 00000000 00000000
   PHOTO / POWER OFF / IMAGE/JOURNAL ONLY
 The other shows the PAL Giga Wing's title picture drawn in the lower two thirds of the screen.
+
+The owner's answers the same day, with a second report file (STREAM-2.TXT, one more slot):
+"1. Kanon happens right at the start.. Monaco happens before bootstrap
+2. There's a mode select in the beginning of the game where the screen is skewed. If I choose what I
+think is NTSC, it fixes the picture. PAL is screwed up.
+3. Ran it and attached stream.txt
+4. This game worked with CD music off. Forgot to mention."
