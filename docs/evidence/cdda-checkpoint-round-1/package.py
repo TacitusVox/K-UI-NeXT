@@ -9,7 +9,7 @@ GUI_SHA = "df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194"
 READER_SHA = "1c64649e0c3b16c14fef4b1724795ac16e3ab5583453fb0857a121caf0451794"
 DELIVERED = ("KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip",
              "c1b9168d1ff1dfd0dbd2b208efb0a48d82306a1371716af2d4391127b2018fe1")
-TAG = "cdda-round-1-checkpoint"
+RECORD = "docs/cdda-checkpoint-round-1.md"
 E, D = "docs/evidence/cdda-b2-round-1", "docs/evidence/cdda-checkpoint-round-1"
 commit = subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"], text=True).strip()
 subprocess.check_call(["git", "-C", repo, "merge-base", "--is-ancestor", SOURCE, "HEAD"])
@@ -42,7 +42,7 @@ inventory = {
     "schema": "kui.manual-copy-inventory.v1", "package": name,
     "prepared": now.strftime("%Y-%m-%d %H:%M ") + zone + " (America/Chicago)",
     "round": "checkpoint: CD music round 1, to go back to at any time (docs/cdda-checkpoint-round-1.md)",
-    "source_commit": SOURCE, "packaged_at": commit, "tag": TAG,
+    "source_commit": SOURCE, "packaged_at": commit, "record": RECORD,
     "first_delivered_as": {"package": DELIVERED[0], "sha256": DELIVERED[1]},
     "gui": {"build": BUILD, "replaced": "only if the Diagnostics first line names another build, and only after asking: a newer K-UI may carry other work"},
     "restore": [
@@ -61,7 +61,7 @@ inventory = {
 }
 text = open(os.path.join(repo, D, "README.template.txt")).read()
 for k, v in {"@BUILD@": BUILD, "@READERBYTES@": format(len(reader), ","), "@READERCRC@": rr["crc32"].upper(),
-             "@GUIBYTES@": format(len(gui), ","), "@GUICRC@": rg["crc32"].upper(), "@TAG@": TAG}.items():
+             "@GUIBYTES@": format(len(gui), ","), "@GUICRC@": rg["crc32"].upper(), "@RECORD@": RECORD}.items():
     assert k in text, k
     text = text.replace(k, v)
 assert "@" not in text

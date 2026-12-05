@@ -28,5 +28,5 @@ FILES
 KUI/apps/games/retail-native-cdda.kui   @READERBYTES@ bytes, build @BUILD@, CRC @READERCRC@
 KUI/boot.kui, KUI/runtime.kui           @GUIBYTES@ bytes each, build @BUILD@, CRC @GUICRC@
 INVENTORY.json lists the files and their hashes; SHA256SUMS.txt has
-every file's hash. The project keeps the same source and bytes under
-the checkpoint name @TAG@.
+every file's hash. The project keeps the same files, their source and
+how to rebuild them in @RECORD@.

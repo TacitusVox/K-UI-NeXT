@@ -28,5 +28,5 @@ FILES
 KUI/apps/games/retail-native-cdda.kui   353,464 bytes, build f178e0bc09d5, CRC ABE8FA2E
 KUI/boot.kui, KUI/runtime.kui           3,847,860 bytes each, build f178e0bc09d5, CRC ADDF6248
 INVENTORY.json lists the files and their hashes; SHA256SUMS.txt has
-every file's hash. The project keeps the same source and bytes under
-the checkpoint name cdda-round-1-checkpoint.
+every file's hash. The project keeps the same files, their source and
+how to rebuild them in docs/cdda-checkpoint-round-1.md.

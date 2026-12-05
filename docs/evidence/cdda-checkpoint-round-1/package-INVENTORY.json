@@ -1,11 +1,11 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-CD-Music-Checkpoint-Round-1-05DEC2026-1504-CST-f178e0b.zip",
-  "prepared": "2026-12-05 15:04 CST (America/Chicago)",
+  "package": "KUI-CD-Music-Checkpoint-Round-1-05DEC2026-1506-CST-f178e0b.zip",
+  "prepared": "2026-12-05 15:06 CST (America/Chicago)",
   "round": "checkpoint: CD music round 1, to go back to at any time (docs/cdda-checkpoint-round-1.md)",
   "source_commit": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
-  "packaged_at": "10ad220135f6333153fbcbbe186a8d156be5377c",
-  "tag": "cdda-round-1-checkpoint",
+  "packaged_at": "e432ed95536370d808330aa80457024bacec3e29",
+  "record": "docs/cdda-checkpoint-round-1.md",
   "first_delivered_as": {
     "package": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip",
     "sha256": "c1b9168d1ff1dfd0dbd2b208efb0a48d82306a1371716af2d4391127b2018fe1"

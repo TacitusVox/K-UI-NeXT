@@ -18,19 +18,24 @@ checkpoint is round 1 itself.
 | `KUI/boot.kui`, `KUI/runtime.kui` (the same file) | `f178e0bc09d5` | 3,847,860 | `ADDF6248` | `df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194` | `docs/evidence/cdda-b2-round-1/kui-runtime-f178e0bc09d5.kui` |
 
 - **Source:** commit `f178e0bc09d5c8974bdd30aa32d643dea3229bf3`.
-- **Git tag:** `cdda-round-1-checkpoint`, annotated, on the commit that adds
-  this page. Its history holds the source commit; its tree holds the exact
-  bytes above, round 1's records and this checkpoint's packager. A tag
-  stays when the branch moves on.
+- **Where it lives:** branch `claude/hopeful-franklin-iw92h9`, from the
+  commit that adds this page. Its history holds the source commit; its tree
+  holds the exact bytes above, round 1's records and this checkpoint's
+  packager. A tag `cdda-round-1-checkpoint` was made, but this session may
+  push only its own branch and GitHub refused the tag (HTTP 403), so there
+  is none on GitHub. The branch is never rewritten; to keep the checkpoint
+  if the branch is ever deleted, the owner can add that tag on GitHub at
+  the commit that adds this page.
 - **First delivered as** `KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip`
   (SHA-256 `c1b9168d1ff1dfd0dbd2b208efb0a48d82306a1371716af2d4391127b2018fe1`).
 
 ## The restore archive
 
-`KUI-CD-Music-Checkpoint-Round-1-05DEC2026-1504-CST-f178e0b.zip`, 5,884,921
+`KUI-CD-Music-Checkpoint-Round-1-05DEC2026-1506-CST-f178e0b.zip`, 5,884,930
 bytes, SHA-256
-`43b58aabdb68d5f4dd30bc5dc649e46afebd8f4e12d2aca34a52104af8d85bed`, sent to
-the owner on 5 December 2026. It holds the three files above, `README.txt`,
+`29da994717d18e9f6f0ee6e62aa6225c688220528b9540f1ec5d53348af1bb37`, sent to
+the owner on 5 December 2026. (A first build two minutes earlier named the
+tag in its README and was never sent.) It holds the three files above, `README.txt`,
 `INVENTORY.json` and `SHA256SUMS.txt`: no report file, `CONTROL/`, updater
 package, activation record, bank or user data. Round 1's reader writes no
 report into a report file of another round and otherwise runs the same, so
@@ -48,8 +53,8 @@ beside it.
 - **The owner:** the archive's README. If the Diagnostics first line names
   `f178e0bc09d5`, copy only the reader. If it names another K-UI, ask
   first: a newer K-UI may carry other work (the Windows CE line's).
-- **A later session:** `git fetch origin tag cdda-round-1-checkpoint`, then
-  run the packager from that checkout. To rebuild instead of copying, the
+- **A later session:** fetch the branch, then run the packager from that
+  checkout. To rebuild instead of copying, the
   recipes are in the restore archive's inventory. On 5 December 2026 the
   reader recipe at the third diagnostic's source, with its switch off and
   label `f178e0bc09d5`, still gave round 1's file byte for byte.
