@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 95), each
+"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 104), each
 with its CD rows spelled out.
 
 usage: python3 -I tools/toy_cdda_report.py STREAM.TXT
@@ -9,7 +9,9 @@ The file is the survey file of tools/toy_survey.py: a header sector and
 three sectors a slot (the launch record and two of report text). Every
 slot that was launched is printed as it stands, and under it what the rows
 CD P, CD ST, CD O and CD C say (docs/cdda-background-test-85.md to
-docs/cdda-background-test-90.md, The report). Nothing is written."""
+docs/cdda-background-test-90.md, The report), and from Test 104 on what CD T
+and CD TF say of the game's two spare timers
+(docs/cdda-background-test-104.md). Nothing is written."""
 import sys
 
 TICK = 781250.0
@@ -32,6 +34,15 @@ KIND = {0: '16-bit samples in a place of the table\'s', 1: 'ADPCM in a place of 
 SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000, 5: 0xd000}
 STEP = 65536.0                  # (RT's high half: the holds in whole 2^16 ticks of TMU0)
 LEND_ROW = 'CD O MX MV L2 WR LOST'   # (Test 95, LEND)
+# Test 104 (WHOSE): why the reader let go of a spare timer of the game's
+# (include/kui/toy_wire_report.h, KUI_WIRE_LOST_*).
+LET_GO = {1: 'a handler of the game\'s was in the timer\'s entry', 2: 'outside a wait the timer was running',
+          3: 'outside a wait it was stopped, but its registers were not as the reader left them',
+          4: 'under a wait its control was not the reader\'s',
+          5: 'under a wait its control was the reader\'s, but it was stopped, or its reload or count was not the '
+             'reader\'s',
+          6: 'the game\'s vector base was no longer the admitted one', 7: 'the game\'s table had been set up anew'}
+TIMERS_ROW, FIRST_ROW = 'CD T ON OFF ST LS COR CNT', 'CD TF A B'
 
 
 def pitch(word):
@@ -42,6 +53,46 @@ def pitch(word):
 
 def ms(ticks):
     return '%.2f ms' % (ticks * 1000.0 / TICK)
+
+
+def which(bits):
+    """Bit 1 TMU1, bit 2 TMU2."""
+    names = [name for bit, name in ((2, 'TMU1'), (4, 'TMU2')) if bits & bit]
+    return ' and '.join(names) if names else 'none'
+
+
+def timers(t, f):
+    """Test 104 (WHOSE): the session's memory of the game's two spare timers."""
+    on, off, state = t[0], t[1], t[2]
+    let_go, reason, mode = state >> 16 & 255, state >> 8 & 15, state >> 12 & 15
+    print('   the reader\'s timer (Test 104): %s streams begun with a spare timer of the game\'s, %s without one; a stream '
+          'has had: %s; not taken again in this session: %s' %
+          ('%d' % on if on < 0xffff else '65535 or more', '%d' % off if off < 0xffff else '65535 or more',
+           which(state >> 4 & 15), which(state & 15)))
+    print('   timers let go: %s; waits under a timer that the clock ended: %s; entries of the timer\'s callback outside a '
+          'wait: %s' % ('%d' % let_go if let_go < 255 else '255 or more', '%d' % (state >> 24 & 15) if
+                        (state >> 24 & 15) < 15 else '15 or more', '%d' % (state >> 28) if state >> 28 < 15 else
+                        '15 or more'))
+    if reason:
+        print('   the first let go: TMU%d, %s: %s; as the reader read it before writing anything: start bits %02X, control '
+              '%04X, reload %08X, count %08X' %
+              (mode & 7, 'a wait stood armed' if mode & 8 else 'no wait stood armed', LET_GO.get(reason, 'reason %d' % reason),
+               t[3] & 0xff, t[3] >> 8 & 0xffff, t[4], t[5]))
+    if f is None:
+        return
+    a, b = f
+    if not a & 0x80000000:
+        print('   no stream start recorded in this session')
+    else:
+        entries = ('the vector base was not the admitted one, the entries not read' if a & 1 << 26 else
+                   'entries not the game\'s default: %s' % which(a >> 23 & 6))
+        chosen = [name for bit, name in ((27, 'reload'), (28, 'count')) if a & 1 << bit]
+        print('   at the session\'s first stream start: start bits %02X, priorities %04X; %s; TMU1\'s control %04X, TMU2\'s '
+              '%04X%s' % (a & 0xff, a >> 8 & 0xffff, entries, b & 0xffff, b >> 16,
+                          '; the chosen timer\'s %s read all ones' % ' and '.join(chosen) if chosen else ''))
+    marks = [text for bit, text in ((29, 'a control read back at arming was not 0022'),
+                                    (30, 'a timer put back did not read back as found')) if a & 1 << bit]
+    print('   read-back marks: %s' % ('; '.join(marks) if marks else 'none'))
 
 
 def read(rows, v):
@@ -357,6 +408,9 @@ def read(rows, v):
               'ring, the longest heartbeat %s, the longest reading visit %s; programmed reads %s' %
               (c[0], c[2], c[0] / c[2] if c[2] else 0, ms(c[1]), ms(c[1] / c[0]) if c[0] else '-', ms(c[3]), ms(c[4]),
                ms(c[5])))
+    if TIMERS_ROW in v and len(v[TIMERS_ROW]) == 6:
+        first = v.get(FIRST_ROW)
+        timers(v[TIMERS_ROW], first if first and len(first) == 2 else None)
 
 
 def main():

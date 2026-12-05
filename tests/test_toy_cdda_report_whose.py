@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Test 104 (WHOSE): the CD-music report tool (tools/toy_cdda_report.py) on the
+rows CD T and CD TF, and on Test 103's reports, which have neither.
+
+usage: test_toy_cdda_report_whose.py HARNESS STREAM_OUT
+
+HARNESS (tests/test_toy_cdda_report_whose.c, built with the recipe's
+switches) first checks the report's room with every counter at its widest,
+then writes STREAM_OUT, a survey file whose slots hold the report the
+production formatter writes for an authored memory of the game's spare
+timers. Of each slot the tool must say what is listed below. Test 103's
+console STREAM.TXT (docs/evidence/cdda-background-test-103/console-2026-12-05)
+must still read as its recorded reports.txt, byte for byte, and say nothing
+of the timers. Run from the repository root.
+"""
+import os
+import subprocess
+import sys
+
+TOOL = os.path.join("tools", "toy_cdda_report.py")
+BEFORE = os.path.join("docs", "evidence", "cdda-background-test-103", "console-2026-12-05")
+
+WANTED = {
+    "001": ["TEST 104", "CD T ON OFF ST LS COR CNT", "25 0 40 0 0 0", "CD TF A B", "80000001 20002",
+            "the reader's timer (Test 104): 37 streams begun with a spare timer of the game's, 0 without one; a stream "
+            "has had: TMU2; not taken again in this session: none",
+            "timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a "
+            "wait: 0",
+            "at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; "
+            "TMU1's control 0002, TMU2's 0002",
+            "read-back marks: none"],
+    "002": ["15 2 2301A464 405 12345 12000", "80001001 20002",
+            "21 streams begun with a spare timer of the game's, 2 without one; a stream has had: TMU1 and TMU2; not "
+            "taken again in this session: TMU2",
+            "timers let go: 1; waits under a timer that the clock ended: 3; entries of the timer's callback outside a "
+            "wait: 2",
+            "the first let go: TMU2, a wait stood armed: under a wait its control was not the reader's; as the reader "
+            "read it before writing anything: start bits 05, control 0004, reload 00012345, count 00012000",
+            "start bits 01, priorities 0010; entries not the game's default: none; TMU1's control 0002, TMU2's 0002",
+            "read-back marks: none"],
+    "003": ["0 9 6 0 0 0", "83000007 220022",
+            "0 streams begun with a spare timer of the game's, 9 without one; a stream has had: none; not taken again "
+            "in this session: TMU1 and TMU2",
+            "timers let go: 0;",
+            "start bits 07, priorities 0000; entries not the game's default: TMU1 and TMU2; TMU1's control 0022, "
+            "TMU2's 0022"],
+    "004": ["FFFF FFFF FFFF1232 2203 FFFFFFFF 10", "FC001001 2",
+            "65535 or more streams begun with a spare timer of the game's, 65535 or more without one; a stream has had: "
+            "TMU1; not taken again in this session: TMU1",
+            "timers let go: 255 or more; waits under a timer that the clock ended: 15 or more; entries of the timer's "
+            "callback outside a wait: 15 or more",
+            "the first let go: TMU1, no wait stood armed: outside a wait the timer was running; as the reader read it "
+            "before writing anything: start bits 03, control 0022, reload FFFFFFFF, count 00000010",
+            "start bits 01, priorities 0010; the vector base was not the admitted one, the entries not read; TMU1's "
+            "control 0002, TMU2's 0000; the chosen timer's reload and count read all ones",
+            "read-back marks: a control read back at arming was not 0022; a timer put back did not read back as found"],
+}
+# What a slot must not say.
+NEVER = {"001": ["the first let go"], "003": ["the first let go"]}
+
+
+def slots(text):
+    found, name = {}, None
+    for line in text.split("\n"):
+        if line.startswith("==== SLOT "):
+            name = line.split()[2]
+            found[name] = []
+        elif name:
+            found[name].append(line)
+    return found
+
+
+def main():
+    harness, stream = sys.argv[1:3]
+    done = subprocess.run([harness, stream], capture_output=True, text=True)
+    if done.returncode:
+        sys.exit("FAIL the report's harness: %s" % (done.stderr.strip() or done.stdout.strip()))
+    print(done.stdout.strip())
+    tool = subprocess.run([sys.executable, "-I", TOOL, stream], capture_output=True, text=True)
+    if tool.returncode:
+        sys.exit("FAIL the tool on the formatter's slots: %s" % tool.stderr.strip())
+    found, problems = slots(tool.stdout), []
+    if sorted(found) != sorted(WANTED):
+        problems.append("slots %s, not %s" % (sorted(found), sorted(WANTED)))
+    for name, wanted in WANTED.items():
+        text = "\n".join(found.get(name, []))
+        problems += ["slot %s lacks: %s" % (name, w) for w in wanted if w not in text]
+        problems += ["slot %s says: %s" % (name, w) for w in NEVER.get(name, []) if w in text]
+    old = subprocess.run([sys.executable, "-I", TOOL, os.path.join(BEFORE, "STREAM.TXT")], capture_output=True)
+    with open(os.path.join(BEFORE, "reports.txt"), "rb") as handle:
+        recorded = handle.read()
+    if old.returncode or old.stdout != recorded:
+        problems.append("Test 103's console STREAM.TXT does not read as its recorded reports.txt")
+    if b"the reader's timer" in old.stdout or b"CD T ON" in old.stdout:
+        problems.append("Test 103's reports say something of the timers")
+    if problems:
+        sys.exit("FAIL Test 104 report tool:\n  " + "\n  ".join(problems))
+    print("PASS Test 104 report tool: %d slots of the production formatter read in words (a timer kept; one let go "
+          "under a wait and barred; no timer for a game that uses both; the marks and every count at its end); "
+          "Test 103's console reports read as recorded, byte for byte, with nothing said of the timers" % len(WANTED))
+
+
+if __name__ == "__main__":
+    main()

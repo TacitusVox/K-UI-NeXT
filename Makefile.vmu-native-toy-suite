@@ -1454,6 +1454,21 @@ endif
 	 tests/test_toy_cdda_report_slots.c -o $(BUILD)/test-toy-cdda-report-slots
 	ASAN_OPTIONS=detect_leaks=0 python3 -I tests/test_toy_cdda_report.py $(BUILD)/test-toy-cdda-report-slots \
 	 $(BUILD)/toy-cdda-report-slots.txt
+# Test 104 (WHOSE): the report with CD T and CD TF. With every counter at
+# its widest every row and the end mark are still there
+# (tests/test_toy_cdda_report_whose.c); the tool reads the two rows in
+# words, and Test 103's console reports as recorded
+# (tests/test_toy_cdda_report_whose.py).
+.PHONY: toy-cdda-report-whose-test
+toy-cdda-report-whose-test:
+ifneq ($(TOY_WIRE_WHOSE),1)
+	$(error toy-cdda-report-whose-test reads Test 104's rows: run it with the recipe's switches and TOY_WIRE_WHOSE=1)
+endif
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(filter-out -Wpedantic,$(TOY_WIRE_HOST_FLAGS)) $(TOY_WIRE_TICK_FLAG) $(TOY_CDDA_OUTPUT_FLAGS) \
+	 tests/test_toy_cdda_report_whose.c -o $(BUILD)/test-toy-cdda-report-whose
+	ASAN_OPTIONS=detect_leaks=0 python3 -I tests/test_toy_cdda_report_whose.py $(BUILD)/test-toy-cdda-report-whose \
+	 $(BUILD)/toy-cdda-report-whose.txt
 .PHONY: toy-survey-mixed-pad-host-test
 TOY_SURVEY_MIXED_PAD_HOST_FLAGS = $(PASSIVE_HOST_FLAGS) -DKUI_VMU_EXPERIMENTAL=1 \
  -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 \

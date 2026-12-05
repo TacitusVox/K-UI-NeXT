@@ -116,6 +116,7 @@ static void slot(FILE *file, unsigned number, const char *what) {
     assert(fwrite(text, 1, KUI_TOY_REPORT_FILE_BYTES, file) == KUI_TOY_REPORT_FILE_BYTES);
 }
 
+#ifndef KUI_TOY_CDDA_REPORT_WHOSE /* (tests/test_toy_cdda_report_whose.c has its own) */
 int main(int argc, char **argv) {
     (void)toy_suite_save_report;
 #if KUI_TOY_WIRE_TITLES
@@ -216,3 +217,4 @@ int main(int argc, char **argv) {
     assert(!fclose(file));
     return 0;
 }
+#endif

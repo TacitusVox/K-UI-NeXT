@@ -426,6 +426,22 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
             (uint32_t[]){m->visits,m->visit_ticks,m->heartbeats,m->longest,m->round_longest,m->seek_ticks},6u);
     }
 #endif
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104 (WHOSE), what the session remembers of the title's two spare
+     * timers (include/kui/toy_wire_report.h, struct kui_wire_timers). ON:
+     * streams begun with a timer. OFF: without one. ST: its state word:
+     * timers not taken again, timers a stream has had, why and which the
+     * first was let go, timers let go, waits under a timer that the clock
+     * ended, entries of the callback outside a wait. LS COR CNT: at the
+     * first let-go, the start bits with the control <<8, the reload and the
+     * count as read before anything was written.
+     * TF: at the session's first stream start. A: the start bits, the
+     * priorities <<8, and the marks from bit 24. B: both timers' controls. */
+    toy_report_short(at,end,"CD T ON OFF ST LS COR CNT",
+        (uint32_t[]){w->timers.begun&0xffffu,w->timers.begun>>16,w->timers.state,
+            w->timers.lost[0],w->timers.lost[1],w->timers.lost[2]},6u);
+    toy_report_short(at,end,"CD TF A B",(uint32_t[]){w->timers.first[0],w->timers.first[1]},2u);
+#endif
 #else
     toy_report_short(at,end,"BIG N S BACK",
         (uint32_t[]){w->large_requests,w->large_sectors,w->large_returned},3u);
@@ -927,7 +943,11 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * spending no start over (LEND); Test 96: Test 95's with ports 62 and
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
-#if defined(KUI_TOY_CDDA_SLIM) && KUI_TOY_CDDA_SLIM
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: Test 103's with the rule of whose a borrowed timer is
+     * (WHOSE). */
+    test=104u;
+#elif defined(KUI_TOY_CDDA_SLIM) && KUI_TOY_CDDA_SLIM
     /* Test 103: Test 102's reader with room made (SLIM, and PAGE with it):
      * nothing a game gets changes. */
     test=103u;
