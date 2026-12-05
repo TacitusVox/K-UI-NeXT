@@ -1,0 +1,18 @@
+Each shared source the round touched, preprocessed with neither exit-rule condition set, as C tokens:
+the tree before the round (cd0d0e09) against the round's last source commit (f7ebaa8e). tokens.py.
+
+same  15284 tokens  src/core/vmu_native_exit.c 
+same  15284 tokens  src/core/vmu_native_exit.c -DKUI_GUI_DIGEST_REUSE=1
+same  15370 tokens  src/core/vmu_native_exit.c -DKUI_NATIVE_STAGE_FAST_SCAN=1
+same  15284 tokens  src/core/vmu_native_exit.c -DKUI_VMU_NATIVE_HEAP_PROBE=1 -DKUI_VMU_NATIVE_PASSIVE_PROBE=1
+same  11557 tokens  src/core/vmu_native_resolution_cache.c 
+same  11557 tokens  src/core/vmu_native_resolution_cache.c -DKUI_GUI_DIGEST_REUSE=1
+same  11557 tokens  src/core/vmu_native_resolution_cache.c -DKUI_NATIVE_STAGE_FAST_SCAN=1
+same  11557 tokens  src/core/vmu_native_resolution_cache.c -DKUI_VMU_NATIVE_HEAP_PROBE=1 -DKUI_VMU_NATIVE_PASSIVE_PROBE=1
+same   2294 tokens  include/kui/vmu_native_exit.h
+same   4213 tokens  include/kui/vmu_native_resolution_cache.h
+DIFFERENT (4450 -> 4705 tokens)  include/kui/native_sdk_proof_capability.h
+
+native_sdk_proof_capability.h differs in its C part only (the admission clause for families 12 and
+higher and the header it includes). Its C part is compiled by K-UI alone (src/apps/games_native_cache.inc,
+games_native_cache_hint.inc); readers include it from src/loader/retail_entry.S, where that part is skipped.

@@ -1,0 +1,88 @@
+The K-UI of round 1, build f178e0bc09d5, built in the clean worktree of that commit (final.sh).
+Recipe: python3 tools/check_gui_lines.py; bash tools/build_distribution_gui.sh --candidate;
+python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f178e0bc09d5;
+boot.kui is a copy of runtime.kui.
+
+== tools/check_gui_lines.py
+ok    main                                 31279870aa3a contained
+ok    claude/hopeful-franklin-iw92h9       f178e0bc09d5 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build f178e0bc09d5 contains every active line of docs/gui-lines.json
+
+== The distribution's record of reader sources equals tools/stage_distribution.py --print-reader-inputs: yes
+
+== tools/runtime_package.py verify runtime.kui (file 3,847,860 bytes, SHA-256 df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194)
+{
+  "format": 1,
+  "build": "f178e0bc09d5",
+  "payload_bytes": 3847796,
+  "memory_bytes": 8215556,
+  "crc32": "addf6248"
+}
+   The installed K-UI 8e1161da2808: payload 3,847,580, memory 8,215,332. This one: 216 more payload bytes, 224 more memory bytes;
+   payload under 4 MiB (4,194,304), memory under 8 MiB (8,388,608).
+
+== The compile receipt (build/kui-runtime.compile.json)
+{
+  "commit": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
+  "source_dirty": false,
+  "elf_sha256": "673dd20d9f69a11f0c9e09fa2b67c636126660a4688638e72a45e367d34352e1"
+}
+
+== tools/stage_distribution.py --verify-gui runtime.kui (against a stage made by --output)
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+
+== The updater engine's marker, by its own rule (kui_update_engine_level): one initialized KUIENG3! record of level 3,
+   no initialized KUIENG2! record, one KUIBANK1 record (package.py asserts all three on the packaged file).
+   No updater source differs from the installed K-UI's: git diff 8e1161da2808 f178e0bc09d5 names no update file.
+
+== The K-UI's objects against the installed K-UI's build (objcmp.py; 8e1161da2808 rebuilt in its own worktree)
+DIFFER main-runtime.o: 202 sections equal; differ: .rodata.main.str1.4 (4690 -> 4690), 
+.rodata.storage_test_operation.str1.4 (503 -> 503), .text.update_failure (192 -> 192), 
+.text.update_work.constprop.0 (9092 -> 9092)
+DIFFER src/apps/games_library.o: 94 sections equal; differ: .rodata.scan_checkpoint.part.0.str1.4 (229 -> 229)
+DIFFER src/apps/games_retail.o: 153 sections equal; differ: .rodata.CSWTCH.412 (24 -> absent), 
+.rodata.CSWTCH.414 (absent -> 24), .rodata.CSWTCH.418 (28 -> absent), .rodata.CSWTCH.420 (absent -> 28), 
+.rodata.CSWTCH.432 (20 -> absent), .rodata.CSWTCH.434 (absent -> 20), .rodata.CSWTCH.580 (12 -> absent), 
+.rodata.CSWTCH.585 (absent -> 12), .rodata.blank.34 (16 -> absent), .rodata.blank.35 (absent -> 16), 
+.rodata.cap.19 (16 -> absent), .rodata.cap.20 (absent -> 16), .rodata.cdda_reader_file.36 (128 -> absent), 
+.rodata.cdda_reader_file.37 (absent -> 128), .rodata.cdda_reader_refused.35 (130 -> absent), 
+.rodata.cdda_reader_refused.36 (absent -> 130), .rodata.cooked_sha.25 (32 -> absent), .rodata.cooked_sha.26 
+(absent -> 32), .rodata.descriptors.23 (384 -> absent), .rodata.descriptors.24 (absent -> 384), 
+.rodata.domain.20 (38 -> absent), .rodata.domain.21 (absent -> 38), .rodata.empty_kernel.30 (16 -> absent), 
+.rodata.empty_kernel.31 (absent -> 16), .rodata.ends.26 (60 -> absent), .rodata.ends.27 (absent -> 60), 
+.rodata.ends.28 (124 -> absent), .rodata.ends.29 (absent -> 124), .rodata.hashes.31 (128 -> absent), 
+.rodata.hashes.32 (absent -> 128), .rodata.head.18 (absent -> 12), .rodata.magic.32 (8 -> absent), 
+.rodata.magic.33 (absent -> 8), .rodata.native_cache_prepare_repeat.str1.4 (1209 -> 1297), .rodata.own.21 (39 
+-> absent), .rodata.own.22 (absent -> 39), .rodata.prepare_source.str1.4 (13023 -> 13090), .rodata.raw_sha.24 
+(32 -> absent), .rodata.raw_sha.25 (absent -> 32), .rodata.sha.22 (32 -> absent), .rodata.sha.23 (absent -> 
+32), .rodata.starts.27 (60 -> absent), .rodata.starts.28 (absent -> 60), .rodata.starts.29 (124 -> absent), 
+.rodata.starts.30 (absent -> 124), .text.kui_native_cdda_boot_binding (52 -> absent), .text.map_cdda_tracks 
+(absent -> 216), .text.native_cache_alias_publish (488 -> 528), .text.native_cache_hint_admitted.isra.0 (428 
+-> 576), .text.native_cache_prepare_repeat (5248 -> 5988), .text.prepare_source (22472 -> 22444)
+DIFFER src/core/vmu_native_exit.o: 26 sections equal; differ: .rodata.calls.3 (12 -> 14), .rodata.calls.5 (14 
+-> absent), .rodata.calls.7 (absent -> 12), .rodata.kui_vmu_native_exit_shape_words.14 (absent -> 34), 
+.rodata.pvr_tail.5 (absent -> 52), .rodata.pvr_tail.7 (52 -> absent), .rodata.tail.4 (absent -> 48), 
+.rodata.tail.6 (48 -> absent), .rodata.w.4 (132 -> absent), .rodata.w.6 (absent -> 144), .rodata.w.8 (144 -> 
+132), .text.consumers (444 -> 512), .text.exec_loader (absent -> 760), .text.exit_discover (absent -> 8140), 
+.text.exit_rule_family (absent -> 64), .text.firmware_exit_extra.constprop.0 (2168 -> 2200), 
+.text.firmware_exit_no_crt (absent -> 84), .text.kui_vmu_native_exit_discover (28 -> 32), 
+.text.kui_vmu_native_exit_discover_guarded (6820 -> 32), .text.kui_vmu_native_exit_discover_rules (absent -> 
+24), .text.kui_vmu_native_exit_literal_pool_valid (524 -> 524), .text.kui_vmu_native_exit_shape_valid (absent 
+-> 276)
+DIFFER src/core/vmu_native_resolution_cache.o: 13 sections equal; differ: 
+.rodata.kui_vmu_native_exit_shape_words.0 (22 -> 34), .text.build (340 -> 348), .text.decode (552 -> 552), 
+.text.discover (660 -> 740), .text.kind (180 -> 188), .text.kui_vmu_native_resolution_cache_build (32 -> 36), 
+.text.kui_vmu_native_resolution_cache_build_prefixed (372 -> 36), 
+.text.kui_vmu_native_resolution_cache_build_rules (absent -> 384), 
+.text.kui_vmu_native_resolution_cache_validate_untrusted (208 -> 212), .text.schema (604 -> 728)
+265 objects identical, 5 differ
+   main-runtime.o: its two string sections differ in the build label only (8e1161da2808 -> f178e0bc09d5); its two code
+   sections differ in 12 and 24 bytes, each the label's characters. games_library.o: the label in one string section.
+   games_retail.o, vmu_native_exit.o, vmu_native_resolution_cache.o: this round's sources (the second pass and its
+   lines, the US Toy Commander's route, the driver line; the rules; the record forms).
+
+== The installed K-UI 8e1161da2808's admission of the delivered reader (its own module check, built from its source)
+cdda build/new/retail-toy-test-105.kui: build=f178e0bc09d5 payload=353400 crc32=ABE8FA2E layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+
+== This K-UI's launch path with the packaged reader: host-tests.txt (make test-games-native-cdda-route, 94 cases)

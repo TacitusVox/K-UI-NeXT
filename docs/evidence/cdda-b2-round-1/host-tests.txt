@@ -1,0 +1,119 @@
+Host tests of the delivered commit f178e0bc09d5, in its clean worktree (final.sh). Every step ended 0.
+
+== make test-native-exit-rules: the exit check's tests in three build states
+   off = neither condition (every other module); forms = KUI_NATIVE_EXIT_RULE_FORMS (the reader's stage and worker);
+   rules = both (K-UI's launch check)
+== exit rules: off ==
+Exit descriptor reference: 2550536 checks across eleven families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 13382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 38952 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool, SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+Native launcher cache: 149333 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1688 checks passed
+== exit rules: forms ==
+Exit descriptor reference: 15354591 checks across seventeen families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 13382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 75961 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool, SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+Native launcher cache: 149333 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1802 checks passed
+== exit rules: rules ==
+Exit descriptor reference: 15354591 checks across seventeen families, null roles, aliases, wrap, invalid tags and bit mutants
+Native exit/exec family: 14382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 75961 checks passed
+PASS native pool placement: 8 KiB live overlap refuses every RAM alias; adjacent pool in reclaimed tail admits; single source read
+PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers
+PASS native unsupported executable: unproved extent or unrecognized SDK answers for the combined module; Standard, seedless and unread launches keep theirs
+PASS native large program: read once in pieces for its CRC; no witness answers for the combined module, 60 witness places and 8 lengths are unchecked or answer as the whole-program loop does
+PASS native large program against the real discovery: 851 driver bodies the discovery counts are all found in pieces, 854 more hold the 32 words where it cannot accept, 1705 with one word changed are refused by both
+PASS native refusal text: a pool, SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent
+PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it
+PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record
+PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache
+Native launcher cache: 150567 checks passed
+PASS combined-module hints: only the image's own indexed record seeds a combined module; a scanned record, an alias under the earlier name and a record whose pool cannot spare the lease do not; the Standard module's scan and names are unchanged
+PASS indexed native hints: canonical path/extent/epoch/class/lease keys,257-directory-call old control versus one direct read/no writes, unchanged NVR bytes, bad-alias fallback and failed publication
+PASS shorter advisory record: old production equality rejects; shared directory/index selection succeeds; fresh full lifetime/length/SHA checks still reject unproved truncation and changed prefix
+Native mapping hints: 1802 checks passed
+Exit rule builder: 5643 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path
+Exit rules: 81598 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Exit rules: the host tests passed in each build state
+
+== make test-games-native-cdda-route: K-UI's launch path on FAT32 and exFAT card images
+-- with the test's authored module:
+PASS CD music reader routes: 96 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+-- with the packaged reader f178e0bc09d5 (two cases need an authored module older than the tail-call proof; see not_covered R9):
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+-- with Test 105's delivered file (CONTROL):
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+
+== The recipe's linked checks on the delivered reader (toy-wire-linked-check)
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+PASS Test 103 PAGE images through the production loader: 239684 checks
+PASS cached gate at 0x8c427224: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 and 0xac427ff0 as before
+PASS auxiliary stack bound: 1044 bytes deepest with every indirect call charged 352 or the player 88, 1100 with the gate; 1776 usable of 1792 (1.61 x)
+PASS Test 85 consumer linked: 4 bytes deep on the worker's stack, fixed frames throughout, the gate's 24 bytes and a take of 104 among them; called from the completion only (2 sites, each after stack_valid); on the least stack stack_valid admits (256 bytes above the low end, 64 of guard) it stays 18
+PASS Test 85 output linked: the consumer is the output's gate (the 4 bytes above are the gate and its question); the output behind it is 304 bytes deep, the card's heartbeat, the visit gate and its take among them, and is called only with 768 bytes of the private stack below the gate: 704 clear of t
+PASS Test 85 consumer linked, self-test: all 19 altered readings refused
+PASS kui_toy_cdda_squeeze as linked: 20000 words of eight samples equal to the test's own coder, every code, both ends of the signal and of the step and the moves it must not ask for among them; 776 instructions for eight samples at the most; no stack, no register and nothing beside its samples and 
+PASS the frames' way into the ring as linked: the words stored are the coder's, in their planes and round the ring's end, the write position and both coders in step, the G2 FIFO asked before each eight stores, a stretch out of time stopped between units; a kilobyte of frames takes 32947 instructions
+PASS kui_wire_words_lsb as linked: 400 runs equal to the byte steps, a block's CRC16 taken to zero and a damaged block's not; 41 instructions, 9 loads and 4 stores for four bytes; registers, stack and everything around the destination left alone
+PASS kui_wire_words_true as linked: 400 runs equal to the byte steps, a block's CRC16 taken to zero and a damaged block's not; 34 instructions, 5 loads and 4 stores for four bytes; registers, stack and everything around the destination left alone
+PASS linked cache view: 6096 runs, every line of a run dropped once and nothing else (242409 lines); short runs left uncached; no memory but the stack touched
+PASS the window's state, the context's last three cache lines at 0xac421720, is used at its cached address 0x8c421720 only: 24 constants in the linked code, none at the uncached address
+PASS kui_wire_copy as linked: 3302 copies exact, destinations and sources at every word of a line, nothing outside the destination written; 18797 lines claimed by MOVCA.L, each wholly inside its destination and wholly stored, its eight words loaded first; 20 instructions a line, 338 for a block of 5
+
+== The package test (toy-wire-package-test)
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude -Isrc/loader -Ifatfs/source tests/test_toy_reader_package.c \
+ src/core/runtime_image.c src/core/native_session.c src/core/vmu_native_cache_seed.c \
+ src/core/vmu_game_card.c src/core/vmu_persist_profile.c src/core/retail_image.c src/core/hash.c src/core/data.c \
+ -o build/new/test-toy-reader-package
+ASAN_OPTIONS=detect_leaks=0 build/new/test-toy-reader-package build/new/retail-toy-test-105.kui \
+ 
+envelope: OK build=f178e0bc09d5 payload=353400 memory=353400 crc=abe8fa2e
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x414a4 lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x3d0dc
+emulation Off: ok, mode slot at 0x23360 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x3a060
+toy report seed: blank slot at 0x23380
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+
+== VGA
+PASS native test reader VGA handoff, catalog and packaged boot stage
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+
+== make test-toy-test-switches
+PASS toy test switches: 15 resolver cases; 30 shared sources keep their production text
+
+Not run: tests/test_asm_audit.py and the recipe's older collection toy-wire-host-tests (they fail as in Test 105's record).

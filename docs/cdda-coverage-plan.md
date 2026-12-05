@@ -13,6 +13,8 @@ console result, study B2 with round 1's written spec
 written spec ([study](cdda-edc-rule-study.md)), then built and delivered
 as Test 105 ([record](cdda-background-test-105.md)), which passed on the
 console the same day.
+Round 1 (R1) was built from B2's spec and delivered the same day, K-UI and
+reader `f178e0bc09d5`, console test pending ([record](cdda-b2-round-1.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -244,7 +246,7 @@ named now:
 | Cause | Discs in A | What a fix needs |
 |---|---|---|
 | An AUDIO64 game takes channels 62 and 63 for its own sounds | 25 carry AUDIO64 (10 alone, 15 beside MANATEE) | A reading of that game's program, as Toy Commander had. First: which programs share a port picker, so one rule serves many. **First look, 5 December** ([study](cdda-group-b-exit-study.md)): the shared picker is the SDK library's own; of group A's 25, 12 let it pick (3 only through it), 8 open ports from their own code, 5 are not classed. Toy Ranger carries Toy Commander's allocator at other addresses |
-| The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program |
+| The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program. **Built in round 1** (`a148f332`, with Virtual VMU Off; with it On the adapter stays, as it has a virtual VMU); console test pending |
 | An AUDIO64 MIDI/DA hybrid | 2 | Its own driver reading |
 | No two stream ports free: Bangai-O (3 discs, one run), Jet Coaster Dream 2 (run), Coaster Works (2, the US one run), Jet Coaster Dream | 7 | A study: where else the music's two channels can come from. The largest single cause in group A now |
 | A disc of several programs, whose menu starts the games: Dorimaga GD Vol 1, DreamOn 4, Generator | 3 run; about twenty such discs in the 426 by title [estimate] | **Not CD music work**: they fail the same with CD music Off (the owner, 4 December). A reader with a worker stops, by design, when a game starts another program [code]. They need a stage for the disc's launcher, as Sega Smash Pack has: a design of its own, not planned here |
@@ -475,8 +477,9 @@ report file, which has 91 free slots.**
 again, complete and equal to the recorded corpus in every program's hash
 ([intake](evidence/cd-audio-corpus-2026-11-20/reupload-2026-12-05.txt)).
 **B2 is done, 5 December:** [the study and round 1's written spec](cdda-group-b-exit-study.md).
-Round 1 (R1) can be built from it; four decisions in it are the owner's,
-each with a recommendation. As asked on 4 December:
+Round 1 (R1) was built from it on the owner's word of 5 December ("Build B2
+round 1"), with the recommended option under each of its four decisions, and
+delivered: [record](cdda-b2-round-1.md). Console test pending. As asked on 4 December:
 **The owner (A2):** upload the ten `CD-audio-NN.zip` parts of the 20
 November run again (`tools/kui-library-startup-bundle-README.md`, `--cd-audio`;
 the sound-driver archive is still here).
@@ -488,7 +491,7 @@ the sound-driver archive is still here).
 | B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed. Done 4 December for the first sitting (Stage 1a, above); five faults still want a cause | A1 | Which discs of group A play, and each fault's cause |
 | B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker. **Done 5 December**: [study and spec](cdda-group-b-exit-study.md) | A2 | A written spec for round 1, or the finding that B needs the larger design. Given: the spec; B does not need the larger design for its first 14 |
 | B3 | Design note: room in the reader. Done 4 December: [room note](cdda-reader-room-note.md), and the room round's [written spec](cdda-background-test-103.md), built and delivered the same day as Test 103 (console test pending) | nothing | Where the next rules' bytes come from: the unused VMU memory in the worker, then a page moved to the auxiliary |
-| R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | 13 discs offered the reader by the host's whole launch check (14 pass the exit check; one is then refused by the pool rule); Toy Racer among them, with drop-outs expected until it has a port rule. Not 39: see the study |
+| R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line. **Built and delivered 5 December**, `f178e0bc09d5`: [record](cdda-b2-round-1.md); not yet run on a console | B2 | 13 discs offered the reader by the host's whole launch check (14 pass the exit check; one is then refused by the pool rule); Toy Racer among them, with drop-outs expected until it has a port rule. Not 39: see the study |
 | R2 on | One cause from B1 a round, the room round, the timer rule, the EDC rule | B1, B3 | Group A finished |
 | B4 | Host study of C and D, by B2's finding | A2 | The spec for the next widenings |
 

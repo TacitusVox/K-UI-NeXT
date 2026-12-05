@@ -1,0 +1,52 @@
+One independent read of the round's nine source commits (cd0d0e09..f7ebaa8e) against the spec
+(docs/cdda-group-b-exit-study.md, "Round 1's spec"), before packaging. Read only, by a second
+reader that had not written the code. 5 December 2026.
+
+Verdict: nothing that should stop a console test. Each rule, the second pass, admission, where
+records are kept, and the US Toy Commander's route were read end to end; none accepts more than
+the spec allows.
+
+Read and found as the spec has it
+- Rule a: only with no loader, no loader prologue and the firmware answer 0; a terminal-dispatch
+  hit beside a PVR pair refuses.
+- Rule b: the ordinary loader is tried only beside a PVR pair at a place nothing else matched,
+  with the halfword at +114 held to 0; a second loader refuses.
+- Rule c: the ordinary loader is tried only where the compact loader failed; a PVR loader or a
+  filled ordinary loader refuses; the boot load is expected at +108; the firmware check is never
+  asked.
+- Rule d: the firmware question is asked only beside the PVR pair with exactly one compact
+  loader; an answer of none, or a restart routine, refuses; two boot loads are required.
+- Rule e: only with the ordinary pair; every tail word but the last, and the last must be 0xffff.
+- Rule f: the closure covers 0xa8 bytes with the start and +112 as the only ways in; only hits
+  inside [+0x7c, +0xa8) count as data; more than one refuses; a restart routine refuses.
+- Exactly one rule: each rule marks only its own path; the family is checked before the record
+  is written. With no rule bit every new condition is false: the first pass is today's check.
+- K-UI's second pass: only after today's check fails, only with a rule bit, never for the
+  deferred controller start-up. The bits are the module's and K-UI's own, for the combined
+  reader only.
+- Admission's clause stands before the early return for ordinary records; fresh records, the
+  repeat-launch store's and hints all pass it.
+- No record of family 12 to 17 is written under KUI/VMU/native-cache: both writers are guarded.
+- Makefile.dc's K-UI flags reach K-UI objects only; the readers it also builds get neither
+  condition.
+
+Findings, all low, none a defect in a rule
+1. The US Toy Commander's program is read twice on its new route (the binding check, then the
+   launch check): about 0.75 MB more read before the bootstrap on this disc only. Known and in
+   the record (Where this departs from the spec). No stale-proof risk.
+2. The Smash Pack owner path reads KUI/VMU/native-cache without the admission clause. This K-UI
+   cannot write a record of a new family there; a file placed by hand would be refused by the
+   Smash stage, which has no record forms, and the program read again. Plausible only; harmless.
+   Not changed.
+3. Record kind 6 takes the place of kinds 4 and 5 for a record of family 12 or higher. K-UI's
+   admission still tests the tail and extended properties from the record's content. A note.
+
+Doubts, checked afterwards
+- "Is rule c without a closure the owner's decision?" It is the spec's recommended option under its decision 2 (three Giga Wings, held as family 1 holds the same loader). The owner asked for the round to be built from the spec and named no other option.
+- "Does the built worker use the 8-byte window for family 14 (Giga Wing)?" Yes. The worker's
+  arming function differs between the builds with the forms off and on exactly there: with them
+  on it tests the family against the mask 0x9b counted from family 7, which is families 7, 8,
+  10, 11 and 14. (sh-elf-objdump of .text.kui_vmu_native_passive_arm in both builds.)
+
+Not read by the reader: the test sources, the built binaries, the worker's room, how the
+recipe's flags reach its sub-builds beyond the diff, K-UI outside the CD music route.

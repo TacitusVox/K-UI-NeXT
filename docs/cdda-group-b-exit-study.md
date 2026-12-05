@@ -1,6 +1,9 @@
 # CD music reader: group B's exit check, and round 1's written spec (study B2)
 
-Status: **host study, 5 December 2026. Nothing built, nothing delivered.**
+Status: **host study, 5 December 2026.** Round 1 was built from the spec below
+and delivered the same day, K-UI and reader `f178e0bc09d5`, not yet run on a
+console ([record](cdda-b2-round-1.md)). The study itself built and delivered
+nothing.
 Baseline: Test 104 (`1693ca28a8cd`) with K-UI `8e1161da2808`
 ([record](cdda-background-test-104.md)). This is step B2 of the
 [plan](cdda-coverage-plan.md). Every number here is a host reading of the

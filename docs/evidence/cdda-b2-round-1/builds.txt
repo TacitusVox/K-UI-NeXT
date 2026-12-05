@@ -1,0 +1,18 @@
+The CD music reader, built three ways from f178e0bc09d5 (a clean worktree), by summary.py.
+Recipe: make -f Makefile.vmu-native-toy-suite <Test 105's switches> TOY_WIRE_SHUT=1 [TOY_EXIT_RULE_FORMS=1] BUILD_ID=<label>
+
+== new switch off, label 0b7ba38f8142 (must be Test 105's delivered file)
+   retail-toy-test-105.kui: 353260 bytes, SHA-256 2729962b517cfb8ced7dacf897e28c1fd5f438de2eec58df30b3dfd979bdf677
+   parts: resident-legacy.bin 15124 d0cbd936019e1801; resident-sci.bin 15848 777862d723ea4c59; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 498457ebc26c4adb; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49280 acc2545d4a21300b; stage.bin 345004 672211d86622f633
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46704, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+== TOY_EXIT_RULE_FORMS=1, label 0b7ba38f8142 (the comparison at one label)
+   retail-toy-test-105.kui: 353464 bytes, SHA-256 a4e341b7c7c797eea6c37c47e0d3b9c4738ed7e58405b0a0736edbe326cf55c0
+   parts: resident-legacy.bin 15124 d0cbd936019e1801; resident-sci.bin 15848 777862d723ea4c59; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 498457ebc26c4adb; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49376 0cd16160a1081588; stage.bin 345208 5b0d4ba5863f3cec
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46788, .rodata 2468, .data at 0xac10c0c0, state ends 0xac10fe80, stack from 0xac110400: 1408 between
+== TOY_EXIT_RULE_FORMS=1, label f178e0bc09d5 (delivered)
+   retail-toy-test-105.kui: 353464 bytes, SHA-256 1c64649e0c3b16c14fef4b1724795ac16e3ab5583453fb0857a121caf0451794
+   parts: resident-legacy.bin 15124 639c1bd1c0f99b94; resident-sci.bin 15848 a27d7d543612c8e6; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 3fea0a7b9217a2ab; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49376 3aa8038b632565c5; stage.bin 345208 08d97533f1c94502
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46788, .rodata 2468, .data at 0xac10c0c0, state ends 0xac10fe80, stack from 0xac110400: 1408 between

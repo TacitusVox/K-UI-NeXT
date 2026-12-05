@@ -1,0 +1,23 @@
+Round 1, production build against the study (docs/evidence/cdda-b2-study-2026-12-05): 426 programs, 0 the harness could not read.
+
+Today's records (no rule bit): 122 of the study's 122 with the same digest; programs with a record the study has none for: 0.
+Those records under each rule's bit alone and under all six: unchanged for 122 of 122.
+New under all six: 14 in the study, 14 in the production build; the same programs: yes.
+
+rule f family 17 entries 3 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  BOKU DORAEMON                      J   T41802M
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  BOKU NO TENNIS JINSEI              J   T41202M
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  SEIMATAISEN                        J   T46901M
+rule d family 15 entries 4 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  TOY RACER                          E   MK-5114950
+rule b family 13 entries 3 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  CLOSE TO                           J   T19704M
+rule e family 16 entries 3 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  F1 WORLD GRAND PRIX FOR DREAMCAST  J   T3001M
+rule c family 14 entries 3 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  GIGA WING                          E   T7008D  50
+rule c family 14 entries 3 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  GIGAWING                           J   T1208M
+rule c family 14 entries 3 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  GIGAWING                           U   T1209N
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  GUNDAM BATTLE ONLINE               J   T13304M
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  GUNDAM BATTLE ONLINE TRIAL         J   6108039
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  KANON                              J   T20105M
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  MOTTO PROYAKYU TEAM WO TUKUROU     J   HDR-0092
+rule a family 12 entries 2 kind 6  record as the study: yes  under its bit alone, same record: yes  replay: yes  MONACO GRAND PRIX RACING SIMULATIO E   T-45006D50
+
+Programs that one rule alone resolves and all six do not: 0.
+Rows or totals that do not hold: 0.

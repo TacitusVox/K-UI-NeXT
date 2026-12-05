@@ -56,6 +56,58 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music round 1 (six exit rules, a new K-UI and reader): built and delivered 5 December, f178e0bc09d5, 2026-12-05
+
+Built from the B2 study's written spec and delivered; **not yet run on a
+console** ([record](cdda-b2-round-1.md),
+[host tests](evidence/cdda-b2-round-1/host-tests.txt),
+[K-UI checks](evidence/cdda-b2-round-1/kui-checks.txt)). The owner, 5
+December: "Build B2 round 1 then tell me what we have left before CDDA is
+done". Baseline: Test 105's reader (`0b7ba38f8142`) and K-UI
+`8e1161da2808`; both are in the archive's `CONTROL/` in their exact
+bytes. It is host/linked-qualified only.
+- Delivered: `KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip`
+  (SHA-256 `c1b9168d...8fe1`), manual copy. `KUI/boot.kui` and
+  `KUI/runtime.kui` are one file, K-UI build `f178e0bc09d5`, 3,847,860
+  bytes, payload CRC32 `ADDF6248`.
+  `KUI/apps/games/retail-native-cdda.kui` is build `f178e0bc09d5`,
+  353,464 bytes, payload CRC32 `ABE8FA2E`; its report still says
+  `TEST 105`. A blank report file of 100 slots. No updater package,
+  activation record, bank or user data.
+- What changed: K-UI runs today's exit check first; only where it fails,
+  and only with a reader that publishes the record `KUIXRL01`, it runs
+  the check once more with six rules (families 12 to 17), exactly one of
+  which must give the result. The reader gets no rule code: its stage and
+  worker accept the six new families and its entry publishes the record.
+  The US Toy Commander with Virtual VMU Off now takes the CD music
+  reader; with it On it keeps its adapter. One Diagnostics line names
+  AUDIO64. Nine source commits, `54e34656` to `f7ebaa8e`, one behaviour
+  each, and `f178e0bc` for the distribution's record of reader sources.
+- The owner's 426 programs, read in place: the 14 the study named, each
+  by exactly one rule, and no other program's result changed
+  ([result](evidence/cdda-b2-round-1/corpus-426.txt)). One of the 14
+  (Motto Pro Yakyuu Team wo Tsukurou) is then refused by the pool rule,
+  as the study said.
+- Preservation, measured: with the new switch off the reader is Test
+  105's delivered file byte for byte. With it on, at one label, both low
+  readers, the VMU profile, the small worker and the auxiliary are the
+  same bytes; the worker's shape check and the stage's record decoding
+  differ; worker room 1,504 to 1,408 bytes free. All 24 Windows CE
+  recipes, the installed New reader's, Test 84's and the Standard
+  physical reader build the same bytes before and after
+  ([list](evidence/cdda-b2-round-1/other-modules.txt)). Of the K-UI's 270
+  objects, 265 equal the installed K-UI's; three are this round's and two
+  differ in the build label alone. No updater, menu, start-up or branding
+  source changed. `tools/check_gui_lines.py` passes; Main is `31279870`.
+- Not established: anything on a console; that every exit of each game
+  is found (the soft reset is the check); whether the 14 play their music
+  (Toy Racer needs a port rule and is expected to drop out); K-UI's time
+  for the second pass, which was not timed. `tests/test_asm_audit.py` and
+  the recipe's older test collection were not run.
+- The delivered K-UI is recorded as `installed` in `docs/gui-lines.json`;
+  no owner's log names it yet, so a console result is read against the
+  build its Diagnostics page names.
+
 ## CD music reader, the EDC rule (Test 105): on the console 5 December, 0b7ba38f8142, 2026-12-05
 
 Seven reports from build `0b7ba38f8142`

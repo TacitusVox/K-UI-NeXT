@@ -1,0 +1,131 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip",
+  "prepared": "2026-12-05 09:48 CST (America/Chicago)",
+  "round": "CD music round 1 (docs/cdda-group-b-exit-study.md, Round 1's spec; docs/cdda-b2-round-1.md)",
+  "source_commit": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
+  "source_commits": "54e34656 (the record forms and the second pass, no rule), cb13bcf7, 6bfaef80, 34f5d2c4, 71756d50, 5d4f451a, 37157824 (exit rules a to f, families 12 to 17), a148f332 (the US Toy Commander's route), f7ebaa8e (the driver line); the delivered commit adds the distribution's reader-input record only",
+  "gui": {
+    "build": "f178e0bc09d5",
+    "replaced": true,
+    "previous": "8e1161da2808",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: Main 31279870, this line and the Windows CE line 3f757bc2 contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3847860,
+      "sha256": "df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194",
+      "runtime": {
+        "format": 1,
+        "build": "f178e0bc09d5",
+        "payload_bytes": 3847796,
+        "memory_bytes": 8215556,
+        "crc32": "addf6248"
+      },
+      "status": "replaced: K-UI f178e0bc09d5; identical to KUI/runtime.kui",
+      "recipe": "at commit f178e0bc09d5c8974bdd30aa32d643dea3229bf3, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f178e0bc09d5 (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3847860,
+      "sha256": "df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194",
+      "runtime": {
+        "format": 1,
+        "build": "f178e0bc09d5",
+        "payload_bytes": 3847796,
+        "memory_bytes": 8215556,
+        "crc32": "addf6248"
+      },
+      "status": "replaced: K-UI f178e0bc09d5. Against K-UI 8e1161da2808: for a program whose exit check fails, and only when the selected reader publishes the record KUIXRL01, the exit check runs once more with six exit rules (families 12 to 17); a result must come through exactly one rule. The US Toy Commander with CD music On, Background loading New (X) and Virtual VMU Off takes the CD music reader. One Diagnostics line names AUDIO64. No menu, start-up, branding or updater change",
+      "recipe": "at commit f178e0bc09d5c8974bdd30aa32d643dea3229bf3, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f178e0bc09d5 (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 353464,
+      "sha256": "1c64649e0c3b16c14fef4b1724795ac16e3ab5583453fb0857a121caf0451794",
+      "runtime": {
+        "format": 1,
+        "build": "f178e0bc09d5",
+        "payload_bytes": 353400,
+        "memory_bytes": 353400,
+        "crc32": "abe8fa2e"
+      },
+      "status": "replaced: the CD music reader, Test 105's reader with the record forms of exit families 12 to 17: its stage's record decoding and its worker's shape check take them, and its entry publishes KUIXRL01 (version 1, bits 0x3f) at payload 0x150. It holds no rule code. Both low readers, the VMU profile and the auxiliary are Test 105's bytes at one label; built without TOY_EXIT_RULE_FORMS at Test 105's label it is Test 105's delivered file. Report: TEST 105 still; manual copy only, no updater catalog entry",
+      "recipe": "at commit f178e0bc09d5c8974bdd30aa32d643dea3229bf3: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 BUILD_ID=f178e0bc09d5 BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui (never the recipe's intermediate build/new/retail-native-dual.kui)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "b5c2d7f613f36391c2b6ed012e870c2d1087cb7b4b9800d70b3381560aed4866",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 53D8118E04A469AC74D910B0BC1EA01E; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 353260,
+      "sha256": "2729962b517cfb8ced7dacf897e28c1fd5f438de2eec58df30b3dfd979bdf677",
+      "runtime": {
+        "format": 1,
+        "build": "0b7ba38f8142",
+        "payload_bytes": 353196,
+        "memory_bytes": 353196,
+        "crc32": "078f71a7"
+      },
+      "status": "only if one of the three known games differs: Test 105's delivered file, its exact bytes (the file on the owner's card before this copy); works with either K-UI; with it the fourteen programs are refused again",
+      "recipe": "not rebuilt: the copy kept in docs/evidence/cdda-background-test-105/; its recipe is in that test's inventory. The delivered source built with TOY_EXIT_RULE_FORMS off at label 0b7ba38f8142 gives the same bytes"
+    },
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3847644,
+      "sha256": "6c70b800306b53d0a84df0d6ceafc3bb5a117c12a13c5d2a85e7d8face6560fa",
+      "runtime": {
+        "format": 1,
+        "build": "8e1161da2808",
+        "payload_bytes": 3847580,
+        "memory_bytes": 8215332,
+        "crc32": "5a44a8e5"
+      },
+      "status": "only to go back: K-UI 8e1161da2808, the one on the owner's card before this copy, its exact delivered bytes (Test 91's archive), the same file twice",
+      "recipe": "not rebuilt: the copy kept in docs/evidence/cdda-background-test-91/"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-dual.kui": {
+      "role": "the owner's own New reader, for CD music Off; never replaced or read for CD music On",
+      "expected": "290,104 bytes (f8807cb16561, installed) or 313,696 bytes (Main's VGA build)"
+    },
+    "KUI/apps/games/cdda-toy-raw.kui": {
+      "role": "Toy Commander's exact CD music adapter: still the US Toy Commander's file with Virtual VMU On, and with Background loading Off or Legacy (Y)",
+      "expected": {
+        "this line's resource": {
+          "bytes": 85376,
+          "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2",
+          "build": "f8807cb16561",
+          "payload_crc32": "0f2775eb"
+        }
+      }
+    },
+    "KUI/apps/games/retail-cdda-mdk2.kui": {
+      "role": "MDK2's exact CD music adapter, as before",
+      "expected": {
+        "this line's resource": {
+          "bytes": 67396,
+          "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56",
+          "build": "f8807cb16561",
+          "payload_crc32": "af320cfd"
+        }
+      }
+    },
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f178e0bc09d5",
+  "report_file": {
+    "id": "53D8118E04A469AC74D910B0BC1EA01E",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}
