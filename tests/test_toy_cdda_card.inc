@@ -471,6 +471,12 @@ static void cd_steady(unsigned which, uint32_t mean, unsigned dense) {
      * card a byte. */
     CHECK(cd_interrupt_visits && eris);
     if(mean) CHECK(cd_timer_visits && timers);
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: the audio's streams are in the session's memory with the
+     * window's: each had the second spare timer, none was let go. */
+    CHECK((report()->timers.begun & 0xffffu) && !(report()->timers.begun >> 16));
+    CHECK((report()->timers.state & UINT32_C(0x00ffffff)) == 0x00000040u);
+#endif
     /* STOP: the consumer asks for nothing and the audio leaves the card. */
     stall_mean = 0u;
     plain_command(KUI_GD_STOP, 0u);

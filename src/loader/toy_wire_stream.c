@@ -17,6 +17,9 @@
 #if defined(KUI_WIRE_STREAM_TEST) && KUI_TOY_WIRE_WORDS
 #include <assert.h>
 #endif
+#if KUI_TOY_WIRE_WHOSE
+#include "kui/toy_pilot_clock.h"
+#endif
 
 #define SMR UINT32_C(0xffe00000)
 #define BRR UINT32_C(0xffe00004)
@@ -36,6 +39,16 @@
 #define TSTR UINT32_C(0xffd80004)
 #define TCOR0 UINT32_C(0xffd80008)
 #define TCNT0 UINT32_C(0xffd8000c)
+#if KUI_TOY_WIRE_WHOSE
+#define FRQCR UINT32_C(0xffc00000)
+#define ONES UINT32_C(0xffffffff)
+#define UNF 0x0100u
+/* w->timer_armed while a wait's timer stands armed: the control as it read
+ * back, and this bit. */
+#define ARMED UINT32_C(0x10000)
+/* A look's occasions (timer_look). */
+enum { LOOK, ENTERED, ENDING, BEGIN };
+#endif
 /* Channel 1: SCI receive request, byte units, destination incrementing, no
  * completion interrupt. RIE+RE clock the card without a transmitter; with
  * SPTR.EIO only the receiver's error reaches the CPU. */
@@ -187,7 +200,7 @@ INLINE void timer_arm(const struct kui_wire_stream *w, uint32_t ticks) {
     wr8(TSTR, rd8(TSTR) | w->timer_bit);
 }
 
-#if KUI_TOY_WIRE_TIMER
+#if KUI_TOY_WIRE_TIMER && !KUI_TOY_WIRE_WHOSE
 /* Test 81. The timer goes back to the title, and the stream writes
  * nothing of it afterwards. What is still the stream's of it is put back
  * as it was found: its entry in the table while that holds the stream's
@@ -214,13 +227,157 @@ static void timer_release(struct kui_wire_stream *w, bool armed) {
     w->mode = 0;
 }
 #endif
+#if KUI_TOY_WIRE_WHOSE
+/* Test 104 (docs/cdda-background-test-104.md, "The rule"). The timer's
+ * routines lie in the auxiliary's front page: once per wait and per look,
+ * never per byte or per block. They keep no data there, and no table of
+ * the compiler's (no switch statement). */
+#ifdef KUI_WIRE_STREAM_TEST
+#define FRONT static
+#else
+#define FRONT static __attribute__((__noinline__, __section__(".native_ra_front_code")))
+#endif
+
+/* The title's clock, on the profile the reader's other timings ask, says
+ * twice the wait's length has passed. Off the profile it says nothing. */
+INLINE bool wire_clock_twice(const struct kui_wire_stream *w) {
+    return kui_toy_pilot_clock_profile(rd16(FRQCR), rd32(TCOR0), rd16(TCOR0 + 8u), rd8(TSTR)) &&
+        w->wait_tick - rd32(TCNT0) >= 2u * w->wait_ticks;
+}
+
+/* A look before every write: the vector base, the entry, the start bit,
+ * the reload, the count and then the control, each read once. (The count
+ * before the control: an underflow between the two reads then shows a
+ * small count and a set flag, the wait's end, and not the picture of a
+ * count the title wrote.) What the look finds decides what is written,
+ * row by row as the spec's two tables have it, and nothing else is.
+ *
+ * Returns true where the timer is still the stream's and, under an armed
+ * wait, the wait is over by it. Returns false where the wait goes on, and
+ * where the timer has been let go (w->mode is then 0, and the wait ends by
+ * the clock as waits without a timer do). */
+FRONT bool timer_look(struct kui_wire_stream *w, uint32_t how) {
+    struct kui_wire_timers *const t = w->timers;
+    const uint32_t reg = w->timer_reg, bit = w->timer_bit, armed = w->timer_armed;
+    const bool moved = vector_base() != w->timer_vbr;
+    /* With the base moved the admitted table is no longer the one the
+     * title's interrupts go through: its entry is not judged. */
+    const uint32_t entry = moved ? w->timer_callback : word_read(w->timer_slot);
+    const uint32_t start = rd8(TSTR), reload = rd32(reg), count = rd32(reg + 4u), control = rd16(reg + 8u);
+    const bool runs = (start & bit) != 0u, flag = (control & UNF) != 0u;
+    bool ours = false, mine = false, sound, over = false;
+    uint32_t reason;
+    if(armed) {
+        /* As armed: started, the reload all ones, the stream's control
+         * with or without the flag, and a count of the stream's: the flag
+         * set, or at most the wait's length. Entered through its callback
+         * with the first three, the event stands for the flag. */
+        ours = !((control ^ armed) & 0xfeffu);
+        const bool whole = ours && runs && reload == ONES;
+        mine = flag || count <= w->wait_ticks || (how == ENTERED && whole);
+        sound = whole && mine;
+        reason = ours ? KUI_WIRE_LOST_PARTLY : KUI_WIRE_LOST_CONTROL;
+    } else {
+        /* As left: stopped, and the three registers as they read back
+         * after the stream's last write (before its first: as found). */
+        sound = !runs && reload == w->timer_left[0] && count == w->timer_left[1] && control == w->timer_left[2];
+        reason = runs ? KUI_WIRE_LOST_RUNNING : KUI_WIRE_LOST_CHANGED;
+    }
+    if(moved) reason = KUI_WIRE_LOST_BASE;
+    else if(entry != w->timer_callback && entry != w->timer_default) reason = KUI_WIRE_LOST_HANDLER;
+    else if(sound) reason = entry == w->timer_default ? KUI_WIRE_LOST_TABLE : 0u;
+    if(armed && !reason) {
+        if(flag || how == ENTERED || how == ENDING) over = true;
+        else {
+            /* The SDK may rewrite the priority register for its own devices. */
+            if(!((rd16(IPRA) >> w->timer_shift) & 15u)) wr16(IPRA, rd16(IPRA) | 1u << w->timer_shift);
+            if(wire_clock_twice(w)) {
+                over = true;
+                if((t->state >> 24 & 15u) != 15u) t->state += UINT32_C(1) << 24;
+            }
+        }
+    }
+    /* The put-back, with the look's own values. Only where the control is
+     * the stream's, and of the other two only what is the stream's by its
+     * content. A timer the title started with a count of its own under
+     * the wait runs on with it. */
+    if(ours && reason != KUI_WIRE_LOST_HANDLER && (reason || over)) {
+        if(runs) wr8(TSTR, start & ~bit);
+        wr16(reg + 8u, w->timer_saved[2]);
+        (void)rd16(reg + 8u);
+        if(reload == ONES) wr32(reg, w->timer_saved[0]);
+        if(mine) wr32(reg + 4u, w->timer_saved[1]);
+        else if(runs) wr8(TSTR, start);
+    }
+    if(reason || how == ENDING) {
+        /* The entry and the priority go back where they are still the
+         * stream's. With a handler of the title's in the entry nothing is
+         * written at all. */
+        if(reason != KUI_WIRE_LOST_HANDLER) {
+            if(((rd16(IPRA) >> w->timer_shift) & 15u) == 1u) wr16(IPRA, rd16(IPRA) & ~(1u << w->timer_shift));
+            if(word_read(w->timer_slot) == w->timer_callback) word_publish(w->timer_slot, w->timer_default);
+        }
+        if(reason) {
+            uint32_t state = t->state;
+            if(!(state & 0xf00u)) {
+                /* The first let-go, as read before anything was written. */
+                state |= reason << 8 | (w->mode | (armed ? 8u : 0u)) << 12;
+                t->lost[0] = start | control << 8;
+                t->lost[1] = reload;
+                t->lost[2] = count;
+            }
+            if((state >> 16 & 0xffu) != 0xffu) state += UINT32_C(1) << 16;
+            /* Seen in the title's hands: not taken again in this session.
+             * A moved base and a table set up anew show no hand on the
+             * timer by themselves. */
+            if(reason == KUI_WIRE_LOST_HANDLER || !sound) state |= bit;
+            t->state = state;
+        }
+        w->timer_armed = 0;
+        w->mode = 0;
+        return false;
+    }
+    if(!armed) {
+        if(how == BEGIN) {
+            /* A wait begins: one shot, as up to here. The control is read
+             * back once; "the stream's control" is what it returned. */
+            wr8(TSTR, start & ~bit);
+            wr32(reg, ONES);
+            wr32(reg + 4u, w->wait_ticks);
+            wr16(reg + 8u, 0x0022u); /* underflow interrupt, Pphi/64 */
+            const uint32_t back = rd16(reg + 8u);
+            if(back != 0x0022u) t->first[0] |= KUI_WIRE_TIMERS_ARMED;
+            w->timer_armed = back | ARMED;
+            wr8(TSTR, start | bit);
+        }
+        /* Outside a wait only the callback comes as far as here. */
+        else if((t->state >> 28) != 15u) t->state += UINT32_C(1) << 28;
+        return true;
+    }
+    if(!over) return false;
+    /* The wait's end. The timer stays the stream's: what the three
+     * registers return now is what the next look compares with. */
+    w->timer_armed = 0;
+    w->timer_left[0] = rd32(reg);
+    w->timer_left[1] = rd32(reg + 4u);
+    w->timer_left[2] = rd16(reg + 8u);
+    if(w->timer_left[0] != w->timer_saved[0] || w->timer_left[1] != w->timer_saved[1] ||
+       ((w->timer_left[2] ^ w->timer_saved[2]) & 0xfeffu))
+        t->first[0] |= KUI_WIRE_TIMERS_PICTURE;
+    return true;
+}
+#endif
 
 static void wire_fault(struct kui_wire_stream *w, uint32_t error, uint32_t detail) {
     wr8(SCR, 0);
 #if KUI_TOY_WIRE_TIMER
     /* Test 81: no write to a timer the title may have taken since the
      * stream last looked. It goes back by the one rule. */
+#if KUI_TOY_WIRE_WHOSE
+    if(w->mode) (void)timer_look(w, ENDING);
+#else
     if(w->mode) timer_release(w, w->state == KUI_WIRE_WAIT);
+#endif
 #else
     if(w->mode) timer_cancel(w);
 #endif
@@ -441,10 +598,18 @@ static void wire_stopped(struct kui_wire_stream *w) {
      * started the timer, has it: the stream writes nothing of the timer
      * from here on, gives back the entry if it still holds it, and its
      * waits end as they do without one. */
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: the look decides, and arms the timer where it is as the
+     * stream left it. */
+    if(w->mode) (void)timer_look(w, BEGIN);
+#else
     if(w->mode && (word_read(w->timer_slot) != w->timer_callback || (rd8(TSTR) & w->timer_bit)))
         timer_release(w, false);
 #endif
+#endif
+#if !KUI_TOY_WIRE_WHOSE
     if(w->mode) timer_arm(w, w->backoff);
+#endif
     if(w->backoff < KUI_WIRE_BACKOFF_MAX) w->backoff <<= 1;
 }
 
@@ -472,6 +637,13 @@ static bool wire_waited(const struct kui_wire_stream *w) {
 
 void kui_wire_timer(struct kui_wire_stream *w) {
     if(w->state == KUI_WIRE_OFF || w->state == KUI_WIRE_FAULT || !w->mode) return;
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: the same look as every other. Under an armed wait the
+     * event stands for the flag; outside one the entry is counted, and
+     * costs the stream nothing while the timer is as it left it. */
+    if(timer_look(w, ENTERED) && w->state == KUI_WIRE_WAIT) wire_resume(w);
+}
+#else
 #if KUI_TOY_WIRE_TIMER
     /* Test 81: the stream arms the timer for a wait and for nothing else.
      * An underflow outside one is of a timer the title has started under
@@ -485,6 +657,7 @@ void kui_wire_timer(struct kui_wire_stream *w) {
     timer_cancel(w);
     if(w->state == KUI_WIRE_WAIT) wire_resume(w);
 }
+#endif
 
 #if KUI_TOY_WIRE_TICK
 bool kui_wire_tick(struct kui_wire_stream *w, uint32_t ticks) {
@@ -500,7 +673,12 @@ bool kui_wire_tick(struct kui_wire_stream *w, uint32_t ticks) {
 #if KUI_TOY_WIRE_PACE
 bool kui_wire_overdue(const struct kui_wire_stream *w) {
     if(w->state == KUI_WIRE_RUN) return (rd8(SSR) & ORER) != 0u;
-#if KUI_TOY_WIRE_TITLES
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: and a wait whose timer has not answered after twice its
+     * length, by the title's clock. */
+    if(w->state == KUI_WIRE_WAIT)
+        return w->mode ? (rd16(w->timer_reg + 8u) & UNF) != 0u || wire_clock_twice(w) : wire_waited(w);
+#elif KUI_TOY_WIRE_TITLES
     if(w->state == KUI_WIRE_WAIT) return w->mode ? (rd16(w->timer_reg + 8u) & 0x0100u) != 0u : wire_waited(w);
 #else
     if(w->state == KUI_WIRE_WAIT) return !w->mode || (rd16(w->timer_reg + 8u) & 0x0100u) != 0u;
@@ -526,6 +704,10 @@ void kui_wire_service(struct kui_wire_stream *w) {
 #else
         if(!w->mode) wire_resume(w);
 #endif
+#if KUI_TOY_WIRE_WHOSE
+        /* Test 104: one look, the timer interrupt's own. */
+        else if(timer_look(w, LOOK)) wire_resume(w);
+#else
 #if KUI_TOY_WIRE_TIMER
         /* The entry is no longer the stream's. With a handler of the
          * title's in it the timer is the title's since the wait began:
@@ -538,6 +720,7 @@ void kui_wire_service(struct kui_wire_stream *w) {
         else if(!((rd16(IPRA) >> w->timer_shift) & 15u))
             /* The SDK may rewrite the priority register for its own devices. */
             wr16(IPRA, rd16(IPRA) | 1u << w->timer_shift);
+#endif
         break;
     case KUI_WIRE_FULL:
 #if KUI_TOY_WIRE_LEAN && !KUI_TOY_WIRE_STEADY
@@ -550,7 +733,62 @@ void kui_wire_service(struct kui_wire_stream *w) {
     }
 }
 
-#if KUI_TOY_WIRE_TIMER
+#if KUI_TOY_WIRE_WHOSE
+/* Test 104: Test 81's choice (below, kept for the builds before this
+ * one) with the session's memory. Both timers are looked at every time. A
+ * timer seen in the title's use, while the title's vector base is the
+ * admitted one, is not taken again in this session; neither is one a
+ * look has let go for the title's hand on it. The session's first start
+ * is recorded as it was found. */
+FRONT void timer_choose(struct kui_wire_stream *w, uint32_t callback, uint32_t vbr, uint32_t fallback) {
+    struct kui_wire_timers *const t = w->timers;
+    const bool here = callback && vbr && vector_base() == vbr;
+    const uint32_t running = rd8(TSTR), levels = rd16(IPRA);
+    uint32_t first = running | levels << 8 | (here ? 0u : UINT32_C(1) << 26), controls = 0;
+    w->mode = 0;
+    w->timer_vbr = vbr;
+    for(unsigned k = 2u; k; --k) {
+        const uint32_t reg = TCOR0 + 12u * k, event = 0x400u + 0x20u * k, shift = 12u - 4u * k;
+        const uint32_t slot = vbr + (slot_of(event) - SDK_VBR), control = rd16(reg + 8u);
+        controls |= control << (16u * (k - 1u));
+        if(!here) continue;
+        const bool untouched = word_read(slot) == fallback;
+        if(!untouched) first |= UINT32_C(1) << (23u + k);
+        if((running & (1u << k)) || (control & 0x0020u) || ((levels >> shift) & 15u) || !untouched) {
+            t->state |= 1u << k;
+            continue;
+        }
+        if((t->state & (1u << k)) || w->mode) continue;
+        w->timer_reg = reg; w->timer_bit = 1u << k; w->timer_event = event;
+        w->timer_slot = slot; w->timer_shift = shift;
+        w->timer_callback = callback;
+        w->timer_default = fallback;
+        w->mode = k;
+    }
+    if(!(t->first[0] & KUI_WIRE_TIMERS_FIRST)) {
+        if(w->mode) {
+            if(rd32(w->timer_reg) == ONES) first |= UINT32_C(1) << 27;
+            if(rd32(w->timer_reg + 4u) == ONES) first |= UINT32_C(1) << 28;
+        }
+        t->first[0] |= first | KUI_WIRE_TIMERS_FIRST;
+        t->first[1] = controls;
+    }
+}
+/* The chosen timer becomes the stream's: its three registers are kept as
+ * found and are not written; its entry and its priority are the
+ * stream's from here. */
+FRONT void timer_take(struct kui_wire_stream *w) {
+    struct kui_wire_timers *const t = w->timers;
+    const uint32_t half = w->mode ? 0u : 16u;
+    if((t->begun >> half & 0xffffu) != 0xffffu) t->begun += UINT32_C(1) << half;
+    if(!w->mode) return;
+    for(unsigned i = 0; i < 2u; ++i) w->timer_saved[i] = w->timer_left[i] = rd32(w->timer_reg + 4u * i);
+    w->timer_saved[2] = w->timer_left[2] = rd16(w->timer_reg + 8u);
+    word_publish(w->timer_slot, w->timer_callback);
+    wr16(IPRA, rd16(IPRA) | 1u << w->timer_shift);
+    t->state |= UINT32_C(16) << w->mode;
+}
+#elif KUI_TOY_WIRE_TIMER
 /* Test 81: by the title's own table and its own default callback, as the
  * low resident admitted them for the SCI (kui_wire_start). The table's
  * entries lie where Toy Commander's lie from its vector base: the cold
@@ -649,6 +887,9 @@ bool kui_wire_start(struct kui_wire_stream *w, struct kui_wire_counters *counter
 #if KUI_TOY_WIRE_TIMER
     , uint32_t timer_vbr, uint32_t timer_default
 #endif
+#if KUI_TOY_WIRE_WHOSE
+    , struct kui_wire_timers *timers
+#endif
     ) {
     /* Everything but the block buffer and the logs, whose live parts are
      * written before they are read. */
@@ -681,7 +922,10 @@ bool kui_wire_start(struct kui_wire_stream *w, struct kui_wire_counters *counter
 #endif
     purge(ring, KUI_WIRE_RING_BYTES);
     for(unsigned i = 0; i < 4u; ++i) w->saved_dma[i] = rd32(SAR1 + 4u * i);
-#if KUI_TOY_WIRE_TIMER
+#if KUI_TOY_WIRE_WHOSE
+    w->timers = timers;
+    timer_choose(w, timer_callback, timer_vbr, timer_default);
+#elif KUI_TOY_WIRE_TIMER
     timer_select(w, timer_callback, timer_vbr, timer_default);
 #else
     timer_select(w, timer_callback);
@@ -695,6 +939,10 @@ bool kui_wire_start(struct kui_wire_stream *w, struct kui_wire_counters *counter
         w->mode = 0;
         return false;
     }
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: nothing of the timer's registers is written here. */
+    timer_take(w);
+#else
     if(w->mode) {
 #if KUI_TOY_WIRE_TIMER
         /* The title's timer as it is found: put back when it is let go. */
@@ -706,6 +954,7 @@ bool kui_wire_start(struct kui_wire_stream *w, struct kui_wire_counters *counter
         timer_cancel(w);
         wr16(IPRA, rd16(IPRA) | 1u << w->timer_shift);
     }
+#endif
     w->seg_len = KUI_WIRE_SEGMENT_MAX;
     w->state = KUI_WIRE_RUN;
     ++w->n->starts;
@@ -719,7 +968,11 @@ bool kui_wire_stop(struct kui_wire_stream *w) {
 #if KUI_TOY_WIRE_TIMER
     /* Test 81: the timer goes back to the title, as it was found where
      * it is still the stream's. */
+#if KUI_TOY_WIRE_WHOSE
+    if(w->mode) (void)timer_look(w, ENDING);
+#else
     if(w->mode) timer_release(w, state == KUI_WIRE_WAIT);
+#endif
 #else
     if(w->mode) {
         timer_cancel(w);

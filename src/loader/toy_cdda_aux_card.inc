@@ -152,7 +152,13 @@ static void toy_cdda_take_over(kui_retail_async_region_type *r,struct kui_toy_cd
            toy_resume_data()+TOY_WIRE_TABLE_OFFSET,r->shared.stream.sptr,
            (uint32_t)(uintptr_t)kui_toy_wire_timer_callback,
            r->vector600[KUI_NATIVE_SDK_SCI_VBR_INDEX],
-           r->vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX])) {
+           r->vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX]
+#if KUI_TOY_WIRE_WHOSE
+           /* Test 104: the session's one memory of the title's timers,
+            * the window's stream's too. */
+           ,&toy_wire_keep()->report.timers
+#endif
+           )) {
         if(!m->first_error && r->engine.hooked && r->engine.release.armed==0x10u) {
             m->first_error=w->error;
             m->first_detail=w->detail;

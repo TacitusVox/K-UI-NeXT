@@ -134,6 +134,11 @@ static bool stream_on(void) {
 uint32_t kui_wire_test_read(uint32_t address, unsigned width) {
     if(address == 0xffd00004u) return wx.ipra;
     if(address == 0xffd80004u) return wx.tstr;
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: a look under an armed wait asks whether the game's clock
+     * is the one the reader knows, and then what it says. */
+    if(address == 0xffc00000u) return 0x0e0au;
+#endif
     /* The stream reckons its waits' length by the game's clock, and here
      * on a count of its own, which its looks alone move: the scenarios
      * that account for every tick of the reader's clock rest on that.
@@ -472,6 +477,7 @@ static void open_card(unsigned extent_blocks, bool scattered, bool with_parity,
     for(unsigned i = 0; i < 64u; ++i) wx.slots[i] = UINT32_C(0x8c0be408);
     wx.tcnt0 = UINT32_C(0x60000000);
     wx.tstr = 1u; /* the game's clock, TMU0, runs */
+    wx.tcor[0] = UINT32_C(0xffffffff); wx.tcr[0] = 0x0002u; /* as the game sets its clock up */
 #if KUI_TOY_WIRE_TIMER
     /* Test 81: the stream takes its timer by what the low resident holds
      * of the title's table. The table modelled here is Toy Commander's:
@@ -784,6 +790,11 @@ static void steady(unsigned extent_blocks, bool scattered, uint32_t mean, unsign
     CHECK(kui_native_readahead_aux_context.stats.hit_requests == requests);
     CHECK(w->magic == KUI_TOY_WIRE_REPORT_MAGIC && !w->first_error && !w->declined);
     CHECK(w->parity == (KUI_TOY_WIRE_CLEAN ? 0u : 1u) && w->timer_mode == 2u);
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: every stream had Toy Commander's second spare timer, and
+     * none was let go. */
+    CHECK((w->timers.begun & 0xffffu) && !(w->timers.begun >> 16) && (w->timers.state & UINT32_C(0x00ffffff)) == 0x00000040u);
+#endif
     CHECK(w->n.cuts + w->n.segments >= 1u && w->n.blocks >= 1u);
 #if KUI_TOY_WIRE_CLEAN
     /* Every sector the window took was taken one way or the other; the
@@ -900,6 +911,11 @@ static unsigned playing(uint32_t mean, unsigned dense, uint32_t pace) {
     m.delay = 0u;
     CHECK(kui_native_readahead_aux_context.stats.hit_requests == requests + 1u);
     CHECK(!w->first_error && !w->declined && !w->stops[KUI_TOY_WIRE_STOP_FAULT] && w->timer_mode == 2u);
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: every stream had Toy Commander's second spare timer, and
+     * none was let go. */
+    CHECK((w->timers.begun & 0xffffu) && !(w->timers.begun >> 16) && (w->timers.state & UINT32_C(0x00ffffff)) == 0x00000040u);
+#endif
     visits_accounted();
 #if KUI_TOY_WIRE_TICK
     /* With stalls far denser than any console run the wire itself and the
@@ -3685,6 +3701,40 @@ static void other_table_kept(const struct kui_toy_wire_report *w) {
             CHECK(wx.tcor[k] == OTHER_RELOAD + k && wx.tcnt[k] == OTHER_COUNT + k && wx.tcr[k] == OTHER_CONTROL + k);
 #endif
 }
+#if KUI_TOY_WIRE_WHOSE
+/* Test 104: what the session remembers of the title's timers. A gesture
+ * that opens a statistics window zeroes the counters and leaves it; the
+ * reader's start alone zeroes it (titles_other's first check). */
+static void timers_remembered(bool source) {
+    const struct kui_toy_wire_report *w = report();
+    const struct kui_wire_timers before = w->timers;
+    if(!source) {
+        /* No stream was begun: nothing is recorded. */
+        static const struct kui_wire_timers none;
+        CHECK(!memcmp(&before, &none, sizeof(none)));
+    } else if(OTHER_TIMER) {
+        /* Every stream had the title's second spare timer, found stopped
+         * with the title's own values and never let go. Where the model's
+         * shared clock ran twice a wait's length before the model let the
+         * timer run out, the clock ended that wait: counted, to 15. */
+        CHECK((before.begun & 0xffffu) == w->n.starts && !(before.begun >> 16));
+        CHECK((before.state & UINT32_C(0xf0ffffff)) == 0x00000040u && (w->n.waits || !(before.state >> 24)));
+        CHECK(before.first[0] == (KUI_WIRE_TIMERS_FIRST | 1u));
+        CHECK(before.first[1] == ((OTHER_CONTROL + 1u) | (uint32_t)(OTHER_CONTROL + 2u) << 16));
+        CHECK(!before.lost[0] && !before.lost[1] && !before.lost[2]);
+    } else {
+        /* The title has its own handlers in both entries: no stream had a
+         * timer, both are barred, and the first start says why. */
+        CHECK(!(before.begun & 0xffffu) && (before.begun >> 16) == w->n.starts && before.state == 0x00000006u);
+        CHECK(before.first[0] == (KUI_WIRE_TIMERS_FIRST | 1u | UINT32_C(3) << 24));
+    }
+    CHECK(w->n.starts || !source);
+    CHECK(kui_native_readahead_aux_visit(KUI_NATIVE_RA_CAPTURE_START, 0u, &R, 0u) == 1u);
+    CHECK(!w->n.starts && !w->n.waits && !memcmp(&w->timers, &before, sizeof(before)));
+}
+#else
+static void timers_remembered(bool source) { (void)source; }
+#endif
 static void titles_other(bool source, uint32_t mean, unsigned dense) {
     open_card(2000u, false, true, file_amid, false);
 #if KUI_TOY_WIRE_TIMER
@@ -3703,6 +3753,13 @@ static void titles_other(bool source, uint32_t mean, unsigned dense) {
     const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
     const uint32_t *trace = c->diagnostics.stage_result[KUI_NATIVE_RA_STAGE_NONE];
     CHECK(!c->demand.owner_verified);
+#if KUI_TOY_WIRE_WHOSE
+    {
+        /* The reader's start zeroed what the scenario before remembered. */
+        static const struct kui_wire_timers none;
+        CHECK(!memcmp(&w->timers, &none, sizeof(none)));
+    }
+#endif
     uint32_t lba = 45002u;
     static const uint32_t sizes[5] = {73u, 50u, 73u, 50u, 52u};
     for(unsigned i = 0u; i < 5u; lba += sizes[i++]) {
@@ -3727,6 +3784,7 @@ static void titles_other(bool source, uint32_t mean, unsigned dense) {
                "of the timer; %u requests of five from %u windows, %u streams begun; data exact\n",
             (unsigned)mean, dense, (unsigned)w->n.waits, timers, (unsigned)c->stats.hit_requests,
             (unsigned)w->other_windows, (unsigned)w->n.starts);
+        timers_remembered(source);
         return;
     }
     if(source && mean) {
@@ -3743,6 +3801,7 @@ static void titles_other(bool source, uint32_t mean, unsigned dense) {
                "%u requests of five from %u windows, %u streams begun; data exact\n", (unsigned)mean, dense,
             (unsigned)w->n.waits, (unsigned)w->n.wait_ticks, (unsigned)c->stats.hit_requests,
             (unsigned)w->other_windows, (unsigned)w->n.starts);
+        timers_remembered(source);
         return;
     }
     no_drops(w);
@@ -3760,6 +3819,7 @@ static void titles_other(bool source, uint32_t mean, unsigned dense) {
         printf("  another title on a disc the stage did not call a source: no window, the low reader read all "
                "five requests in one card command\n");
     }
+    timers_remembered(source);
 }
 #endif
 #endif

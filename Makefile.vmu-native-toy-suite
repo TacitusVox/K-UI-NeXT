@@ -81,6 +81,11 @@ TOY_CDDA_SLIM ?= 0
 # the switch, both low readers among them. No behaviour changes but one
 # start-up check of the new page (docs/cdda-background-test-103.md).
 TOY_CDDA_PAGE ?= 0
+# Test 104 (WHOSE): whose the stream's timer is. Between waits the timer
+# holds what the title left in it, the stream looks before every write, and
+# a timer the title has touched is let go and not taken again in the session
+# (include/kui/toy_wire_report.h, docs/cdda-background-test-104.md).
+TOY_WIRE_WHOSE ?= 0
 TOY_WIRE_STAY ?= $(TOY_WIRE_STEADY)
 # Test 76 leaves LATER out unless a build asks for it.
 TOY_WIRE_LATER ?= $(if $(filter 1,$(TOY_WIRE_FLUID)),0,$(TOY_WIRE_STEADY))
@@ -103,6 +108,8 @@ endif
 ifeq ($(TOY_WIRE_STREAM),1)
 ifeq ($(TOY_WIRE_TICK),1)
 TOY_WIRE_TEST := 69
+else ifeq ($(TOY_WIRE_WHOSE),1)
+TOY_WIRE_TEST := 104
 else ifeq ($(TOY_CDDA_SLIM),1)
 TOY_WIRE_TEST := 103
 else ifeq ($(TOY_CDDA_PICKUP),1)
@@ -681,6 +688,27 @@ $(BUILD)/native-worker.elf: src/loader/toy_cdda_page_worker.ld src/loader/vmu_na
 else ifneq ($(TOY_CDDA_PAGE),0)
 $(error TOY_CDDA_PAGE must be 0 or 1)
 endif
+ifeq ($(TOY_WIRE_WHOSE),1)
+# Test 104 (WHOSE): see above. The rule's code lies in the auxiliary's front
+# page; it is Test 81's timer with a look before every write; and it is not
+# for a build that arms the timer outside waits.
+ifneq ($(TOY_CDDA_PAGE),1)
+$(error TOY_WIRE_WHOSE keeps its code in the front page: use TOY_CDDA_PAGE=1)
+endif
+ifneq ($(TOY_WIRE_TIMER),1)
+$(error TOY_WIRE_WHOSE builds on Test 81's timer: use TOY_WIRE_TIMER=1)
+endif
+ifeq ($(TOY_WIRE_TICK),1)
+$(error TOY_WIRE_WHOSE is not for a build that arms the timer outside waits: not with TOY_WIRE_TICK=1)
+endif
+TOY_WIRE_WHOSE_FLAGS := -DKUI_TOY_WIRE_WHOSE=1
+FLAGS += $(TOY_WIRE_WHOSE_FLAGS)
+NATIVE_FLAGS += $(TOY_WIRE_WHOSE_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_WIRE_WHOSE_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_WIRE_WHOSE_FLAGS)
+else ifneq ($(TOY_WIRE_WHOSE),0)
+$(error TOY_WIRE_WHOSE must be 0 or 1)
+endif
 ifeq ($(TOY_CDDA_SURVEY),1)
 # Test 84 (SURVEY): while the drive plays, the worker's heartbeat reads the
 # sound chip, and only reads it: the driver, the records of the two channels
@@ -893,7 +921,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
 
 $(BUILD)/toy-suite-config: force-mode-config
 	@mkdir -p $(BUILD)
-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') > $@.tmp
+	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') > $@.tmp
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
 
@@ -977,7 +1005,7 @@ ifeq ($(TOY_CDDA_PAGE),1)
 	$(HOST_CC) -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -Iinclude \
 	 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_NATIVE_BACKGROUND_MAP160=1 \
 	 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_STREAM=1 \
-	 -DKUI_TOY_CDDA_ROOM=1 $(TOY_CDDA_PAGE_FLAGS) tests/test_toy_cdda_page_relocate.c \
+	 -DKUI_TOY_CDDA_ROOM=1 $(TOY_CDDA_PAGE_FLAGS) $(TOY_WIRE_WHOSE_FLAGS) tests/test_toy_cdda_page_relocate.c \
 	 src/core/vmu_native_relocate.c src/core/hash.c src/core/data.c -o $(BUILD)/test-toy-cdda-page-relocate
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-toy-cdda-page-relocate $(BUILD)/native-ra-aux.bin \
 	 $(BUILD)/native-ra-aux.reloc $(BUILD)/native-worker.bin $(BUILD)/native-worker.reloc
@@ -1077,6 +1105,33 @@ endif
 # Whether the audio's scenarios, the gesture test and the sound output's
 # window test notice a defect in the audio's card work: each of a list, in a
 # copy of the sources.
+# Test 104 (WHOSE). The stream's model with the rule and without it over the
+# same courses, in which no title touches a timer: the same blocks and
+# counters, and the writes to the timers, the priorities and the table equal
+# but for what the rule leaves out and adds. Then whether the rule's scenarios
+# notice a defect in each comparison, write and read of the rule.
+.PHONY: toy-wire-whose-host-test toy-wire-whose-mutation-check
+toy-wire-whose-host-test:
+ifneq ($(TOY_WIRE_WHOSE),1)
+	$(error toy-wire-whose-host-test is Test 104's WHOSE: use TOY_WIRE_WHOSE=1)
+endif
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(TOY_WIRE_TICK_FLAG) tests/test_toy_wire_stream.c \
+	 src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
+	 tests/test_toy_wire_stream.c src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream-before
+	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-whose.txt $(BUILD)/test-toy-wire-stream > $(BUILD)/toy-wire-stream-whose.txt
+	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-before.txt $(BUILD)/test-toy-wire-stream-before > $(BUILD)/toy-wire-stream-before.txt
+	@tail -n 2 $(BUILD)/toy-wire-stream-whose.txt
+	python3 tests/test_toy_wire_whose_writes.py $(BUILD)/toy-wire-writes-before.txt $(BUILD)/toy-wire-writes-whose.txt \
+	 $(BUILD)/toy-wire-stream-before.txt $(BUILD)/toy-wire-stream-whose.txt
+toy-wire-whose-mutation-check:
+ifneq ($(TOY_WIRE_WHOSE),1)
+	$(error toy-wire-whose-mutation-check is Test 104's WHOSE: use TOY_WIRE_WHOSE=1)
+endif
+	CC="$(HOST_CC)" TOY_WIRE_WHOSE=1 TOY_WIRE_DEFINES="$(TOY_WIRE_TICK_FLAG)" \
+	 TOY_WIRE_SWITCHES="$(filter-out TOY_SUITE_MODE=% TOY_WIRE_STREAM=% BUILD=% BUILD_ID=%,$(MAKEOVERRIDES))" \
+	 python3 tests/test_toy_wire_stream_mutations.py
 .PHONY: toy-cdda-card-mutation-check toy-cdda-card-quiet-check
 toy-cdda-card-mutation-check:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_cdda_card_mutations.py

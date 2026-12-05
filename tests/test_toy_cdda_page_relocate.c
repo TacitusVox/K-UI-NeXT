@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef KUI_TOY_WIRE_WHOSE
+#define KUI_TOY_WIRE_WHOSE 0
+#endif
 /* Test 103 (PAGE): the built auxiliary and worker images and their fix-up
  * tables through the production loader (src/core/vmu_native_relocate.c),
  * with the arguments the stage gives it under the switch
@@ -87,9 +90,38 @@ static void auxiliary(const uint8_t *image,size_t n,const uint8_t *table,size_t 
      * word at its byte 8 and hands it back; it must be the visit entry. */
     CHECK(word(page,0u)==UINT32_C(0x2502d001) && word(page,4u)==UINT32_C(0xe000000b));
     CHECK(word(page,8u)==visit);
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: the timer's routines lie behind the probe, and zeros behind
+     * their last byte. A place of the table that lies in the page is the
+     * probe's one word or lies in that code; a fixed-up word that names an
+     * address in the page (a call into it from the main code) names one in
+     * that code. Each was checked word for word above. */
+    size_t used=front;
+    while(used>12u && !page[used-1u]) --used;
+    CHECK(used>12u && used<=front);
+    const uint32_t page_link=UINT32_C(0x8c421000)-front;
+    uint32_t places=0,calls=0,count=word(table,28u);
+    for(uint32_t i=0;i<count;i++) {
+        const uint32_t place=word(table,72u+8u*i),linked=word(table,76u+8u*i);
+        if(place<front) {
+            CHECK(place==8u || (place>=12u && place+4u<=((used+3u)&~(size_t)3u)));
+            ++places;
+        }
+        if(linked>=page_link && linked<page_link+front) {
+            CHECK(!(linked&1u) && linked>=page_link+12u && linked<page_link+used);
+            ++calls;
+        }
+    }
+    CHECK(places>=1u && calls>=1u);
+    printf("  auxiliary at lease 0x%08x: front page 0x%08x, header 0x%08x, visit 0x%08x, probe's word 0x%08x, "
+        "%u bytes of the page used, %u fixed-up words in it, %u words that name its code\n",
+        (unsigned)lease,(unsigned)(load-front),(unsigned)load,(unsigned)visit,(unsigned)word(page,8u),
+        (unsigned)used,(unsigned)places,(unsigned)calls);
+#else
     for(size_t i=12u;i<front;i++) CHECK(page[i]==0u);
     printf("  auxiliary at lease 0x%08x: front page 0x%08x, header 0x%08x, visit 0x%08x, probe's word 0x%08x\n",
         (unsigned)lease,(unsigned)(load-front),(unsigned)load,(unsigned)visit,(unsigned)word(page,8u));
+#endif
     free(raw);
 }
 static void worker(const uint8_t *image,size_t n,const uint8_t *table,size_t bytes,uint32_t lease) {

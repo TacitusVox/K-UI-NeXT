@@ -28,9 +28,11 @@ SECTIONS {
     ASSERT(__native_ra_extra_code == 0x3900 && __native_ra_stack_bytes == 0x700,
            "The front page lies in front of Test 84's layout only")
     . = 0x8c421000 - __native_ra_front_bytes;
-    .front : { KEEP(*(.native_ra_front)) } :front
+    .front : { KEEP(*(.native_ra_front)) *(.native_ra_front_code) } :front
     ASSERT(SIZEOF(.front) > 0 && . <= 0x8c421000,
            "The front page holds its code and ends before the header")
+    ASSERT(_kui_toy_cdda_page_probe == ADDR(.front),
+           "The probe is the front page's first code")
     . = 0x8c421000;
     .exports : { KEEP(*(.native_ra_exports)) } :exports
     ASSERT(SIZEOF(.exports)==64,"Read-ahead exports must be64bytes")

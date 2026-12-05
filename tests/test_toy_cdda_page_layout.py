@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-ADDED = 14
+ADDED = 16
 
 
 def main():
@@ -30,7 +30,8 @@ def main():
     text = '\n'.join(added)
     for needed in ('front PT_LOAD FLAGS(5);', '__native_ra_front_bytes = 0x1000;',
                    '. = 0x8c421000 - __native_ra_front_bytes;',
-                   '.front : { KEEP(*(.native_ra_front)) } :front',
+                   '.front : { KEEP(*(.native_ra_front)) *(.native_ra_front_code) } :front',
+                   '_kui_toy_cdda_page_probe == ADDR(.front)',
                    '__native_ra_extra_code == 0x3900 && __native_ra_stack_bytes == 0x700',
                    'SIZEOF(.front) > 0 && . <= 0x8c421000'):
         if needed not in text:

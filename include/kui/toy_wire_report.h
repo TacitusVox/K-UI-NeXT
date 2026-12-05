@@ -306,6 +306,28 @@
 #if KUI_TOY_WIRE_STAND && !KUI_TOY_WIRE_TIMER
 #error "Test 92 builds on Test 81"
 #endif
+/* Test 104 (WHOSE): whose the stream's timer is
+ * (docs/cdda-background-test-104.md). Up to here a timer the stream has
+ * taken holds the stream's values from the stream's start to its end, and
+ * the stream looks at nothing of it but its entry and its start bit before
+ * it writes. With this switch:
+ *   - between waits the timer holds what the title left in it: nothing of
+ *     its registers is written at a stream's start, and every wait's end
+ *     writes back control, reload and count as found;
+ *   - before every write the stream reads the timer and compares it with
+ *     what it read back after its own last write. A timer the title has
+ *     touched is not written where the title wrote, is let go, and is not
+ *     taken again in this session (struct kui_wire_timers, kept by the
+ *     caller across streams and shared by the window and the audio);
+ *   - the vector base is asked again at every look;
+ *   - a wait whose timer stands as armed after twice its length is ended
+ *     by the title's clock, where that clock is on the reader's profile. */
+#ifndef KUI_TOY_WIRE_WHOSE
+#define KUI_TOY_WIRE_WHOSE 0
+#endif
+#if KUI_TOY_WIRE_WHOSE && (!KUI_TOY_WIRE_TIMER || KUI_TOY_WIRE_TICK)
+#error "Test 104 builds on Test 81's timer, and not on a build that arms it outside waits"
+#endif
 /* Test 101 (WAIT), the audio's card stream only (toy_cdda_aux_card.inc).
  * Test 100's long run read a block again 7.8 times a second, each time
  * because two of its bytes were lost: the stream received on at once behind
@@ -466,6 +488,44 @@ enum kui_wire_order {
     KUI_WIRE_ORDER_BACK    /* the token came MSB first but the first block check failed: LSB first again */
 };
 #endif
+#if KUI_TOY_WIRE_WHOSE
+/* Test 104: what the streams of one session know of the title's two spare
+ * timers. Zeroed when the reader starts and at no other time. */
+enum {
+    KUI_WIRE_LOST_HANDLER = 1,  /* a handler of the title's in the timer's entry */
+    KUI_WIRE_LOST_RUNNING = 2,  /* outside a wait: the timer runs */
+    KUI_WIRE_LOST_CHANGED = 3,  /* outside a wait: stopped, its registers not as left */
+    KUI_WIRE_LOST_CONTROL = 4,  /* under a wait: a control that is not the stream's */
+    KUI_WIRE_LOST_PARTLY = 5,   /* under a wait: the stream's control, but stopped, or reload or count not the stream's */
+    KUI_WIRE_LOST_BASE = 6,     /* the vector base is no longer the admitted one */
+    KUI_WIRE_LOST_TABLE = 7     /* the title's default in the entry: its table was set up anew */
+};
+#define KUI_WIRE_TIMERS_FIRST UINT32_C(0x80000000)   /* first[0]: recorded */
+#define KUI_WIRE_TIMERS_PICTURE UINT32_C(0x40000000) /* first[0]: a put-back did not read back as found */
+#define KUI_WIRE_TIMERS_ARMED UINT32_C(0x20000000)   /* first[0]: a control read back at arming was not 0x0022 */
+struct kui_wire_timers {
+    /* Streams begun: with a timer in bits 0..15, without one in bits
+     * 16..31, each at most 65,535. */
+    uint32_t begun;
+    /* Bits 0..3: timers not taken again (bit 1 TMU1, bit 2 TMU2). 4..7:
+     * timers a stream has had. 8..11: why the first timer was let go
+     * (above). 12..15: which, plus 8 if a wait stood armed. 16..23: timers
+     * let go, at most 255. 24..27: waits under a timer that the clock
+     * ended, at most 15. 28..31: entries of the stream's callback outside
+     * a wait with the timer as left, at most 15. */
+    uint32_t state;
+    /* At the first let-go, as read before anything was written: TSTR and
+     * the control shifted left by 8; the reload; the count. */
+    uint32_t lost[3];
+    /* At the session's first stream start: TSTR; IPRA shifted left by 8;
+     * bit 24 TMU1's entry is not the title's default, 25 TMU2's; 26 the
+     * vector base was not the admitted one (the entries are then not
+     * read); 27 the chosen timer's reload read all ones, 28 its count; 31
+     * recorded. Bits 29 and 30 are the session's two marks above. Then
+     * TMU1's control, and TMU2's shifted left by 16. */
+    uint32_t first[2];
+};
+#endif
 struct kui_toy_wire_report {
     uint32_t magic;
     struct kui_wire_counters n;
@@ -614,6 +674,11 @@ struct kui_toy_wire_report {
 #endif
 #else
     uint32_t handler_ticks, handler_calls, handler_max; /* SCI interrupt visits while streaming */
+#endif
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: the last member. A statistics reset keeps it
+     * (toy_wire_reset). */
+    struct kui_wire_timers timers;
 #endif
 };
 #endif

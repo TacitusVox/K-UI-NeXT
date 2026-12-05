@@ -208,7 +208,13 @@ extern uint32_t kui_native_readahead_aux_visit(uint32_t,uint32_t,
 /* Zero the counters; all of it when no stream can be running. */
 static void toy_wire_reset(bool all) {
     struct toy_wire_keep *k=toy_wire_keep();
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104: what the session knows of the title's timers is zeroed
+     * when the reader starts and at no other time. */
+    memset(k,0,all?sizeof(*k):offsetof(struct kui_toy_wire_report,timers));
+#else
     memset(k,0,all?sizeof(*k):sizeof(k->report));
+#endif
     k->report.magic=KUI_TOY_WIRE_REPORT_MAGIC;
 #if KUI_TOY_WIRE_FLUID
     /* The stream's counters start again with the report. */
@@ -508,7 +514,11 @@ static bool toy_wire_take_over(kui_retail_async_region_type *r) {
 #if KUI_TOY_WIRE_TIMER
            (uint32_t)(uintptr_t)kui_toy_wire_timer_callback,
            r->vector600[KUI_NATIVE_SDK_SCI_VBR_INDEX],
-           r->vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX])) {
+           r->vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX]
+#if KUI_TOY_WIRE_WHOSE
+           ,&k->report.timers
+#endif
+           )) {
 #else
            (uint32_t)(uintptr_t)kui_toy_wire_timer_callback)) {
 #endif
