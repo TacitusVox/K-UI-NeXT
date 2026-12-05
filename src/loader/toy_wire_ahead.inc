@@ -489,7 +489,9 @@ static bool toy_wire_sector(struct toy_wire_keep *k,uint8_t *raw,uint32_t lba) {
             return false;
         }
     }
-    if(raw[15]!=1u || !kui_sector_edc_valid_at(raw,lba+150u)) {
+    /* (Test 105's forced build answers every sector that takes the full
+     * check as failed, as an image whose sectors fail as stored would.) */
+    if(KUI_TOY_WIRE_SHUT_CONTROL || raw[15]!=1u || !kui_sector_edc_valid_at(raw,lba+150u)) {
         ++k->report.check_bad;
         return false;
     }

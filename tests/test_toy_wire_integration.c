@@ -2669,8 +2669,22 @@ static void shut_case(const struct shut_case *s) {
     shut_case_running = false;
 }
 static void shut_scenarios(void) {
-    printf("Test 105 (SHUT %s): images whose sectors fail the window's check as stored:\n", KUI_TOY_WIRE_SHUT ? "on" : "off");
-    for(unsigned i = 0u; i < sizeof(shut_cases) / sizeof(shut_cases[0]); ++i) shut_case(&shut_cases[i]);
+    /* The forced launch's build answers every sector that takes the full
+     * check as failed: a good image then counts as one whose every sector
+     * fails as stored, at the model's own pace and at two of a game's. */
+    static const struct shut_case forced[] = {
+        {"the forced build on a good image, reads of 4",0,0,false,4,40,-1,0,-1,-1,0,0,0,0,false,true,
+            {0,0,0,0,0,0,0},{3,3,0,0,19,499903,6},0x33u,0},
+        {"the same, 60 rounds a second, two calls",0,0,false,4,40,-1,0,-1,-1,0,953,13021,2,false,true,
+            {0,0,0,0,0,0,0},{3,3,0,0,19,499903,6},0x33u,0},
+        {"the same, one call a round, the slower block",0,0,false,4,40,-1,0,-1,-1,0,1383,13021,1,false,true,
+            {0,0,0,0,0,0,0},{3,3,0,0,19,499903,6},0x33u,0},
+    };
+    const struct shut_case *list = KUI_TOY_WIRE_SHUT_CONTROL ? forced : shut_cases;
+    const unsigned count = KUI_TOY_WIRE_SHUT_CONTROL ? sizeof(forced) / sizeof(forced[0]) : sizeof(shut_cases) / sizeof(shut_cases[0]);
+    printf("Test 105 (SHUT %s): images whose sectors fail the window's check as stored:\n",
+        KUI_TOY_WIRE_SHUT_CONTROL ? "on, the forced launch's build" : KUI_TOY_WIRE_SHUT ? "on" : "off");
+    for(unsigned i = 0u; i < count; ++i) shut_case(&list[i]);
 }
 #endif
 
@@ -5032,6 +5046,11 @@ int main(void) {
     shut_scenarios();
     /* The rule's scenarios by themselves (toy-wire-shut-mutation-check). */
     if(getenv("KUI_SHUT_ONLY")) return 0;
+    if(KUI_TOY_WIRE_SHUT_CONTROL) {
+        /* No other scenario is for a build that accepts no sector. */
+        printf("PASS Test 105 forced build: three windows, then none, at each pace\n");
+        return 0;
+    }
 #endif
     printf("Test %u reader, real low reader + auxiliary + stream on the card model:\n", KUI_TOY_WIRE_TICK ? 69u : KUI_TOY_WIRE_TIMER ? 81u : KUI_TOY_WIRE_QUERY ? 80u : KUI_TOY_WIRE_TITLES ? 79u : KUI_TOY_WIRE_ANY ? 78u : KUI_TOY_WIRE_SEQ ? 77u : KUI_TOY_WIRE_FLUID ? 76u : KUI_TOY_WIRE_STEADY ? 75u : KUI_TOY_WIRE_LEAN ? 74u : KUI_TOY_WIRE_IDLE ? 73u : KUI_TOY_WIRE_PACE ? 72u : KUI_TOY_WIRE_WORDS ? 71u : KUI_TOY_WIRE_CACHED ? 70u : 68u);
 #if KUI_TOY_WIRE_MSB
