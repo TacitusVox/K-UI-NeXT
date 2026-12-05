@@ -564,6 +564,16 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             matched=exec_loader(p,bytes,load,at,load+(uint32_t)pair,pvr,&shape);
         else if(pvr && u16(p+at+2u)==UINT16_C(0x4f22) && u16(p+at+4u)==UINT16_C(0x7ff4))
             matched=exec_compact(p,bytes,load,at,&shape);
+#if KUI_NATIVE_EXIT_RULES
+        /* Rule b, family 13: beside a PVR pair the ordinary loader's shape
+         * is tried as well, with its unused halfword 0. The census below is
+         * family 1's with the PVR pair's shape; a restart routine is not
+         * added to it. */
+        if(!matched && pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER)) &&
+           exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape)) {
+            matched=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER);
+        }
+#endif
         if(matched) {exec=at;exec_shape=shape;if(++count>1u) return false;}
     }
     uint32_t entries=3u;bool firmware=false;

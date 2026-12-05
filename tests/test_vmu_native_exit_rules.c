@@ -183,9 +183,70 @@ static void rule_a_tests(void) {
     }
     heap_known=false;
 }
+static unsigned char kept[0x100];
+/* A restart routine at 0x600, as crt_fixture() authors it, added to the
+ * program in hand. */
+static void add_restart_routine(void) {
+    static unsigned char program[sizeof(image)],routine[0x4cu];
+    memcpy(program,image,sizeof(image));crt_fixture();memcpy(routine,image+0x600u,sizeof(routine));
+    memcpy(image,program,sizeof(image));memcpy(image+0x600u,routine,sizeof(routine));
+}
+/* Rule b's shape: the PVR pair beside the ordinary loader of fixture(). */
+static void pvr_pair_ordinary_loader(void) {
+    pvr_fixture(false);memcpy(kept,image+pair,0x6cu);
+    fixture();memset(image+pair,0,0x6cu);memcpy(image+pair,kept,0x6cu);
+}
+/* Rule b, family 13: a PVR pair and exactly one loader, the ordinary one
+ * with its unused halfword 0. */
+static void rule_b_tests(void) {
+    struct kui_vmu_native_exit out;
+    pvr_pair_ordinary_loader();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER,&out);
+    CHECK(out.count==3u && out.entries[0]==load+pair && out.entries[1]==load+pair+54u &&
+        out.entries[2]==load+exec && !out.entries[3] && out.exec_thunk==load+exec+106u);
+    CHECK(out.bios_vector_literal==load+pair+0x64u && out.cleanup==load+0x760u);
+    for(unsigned i=0u;i<3u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    windows_and_aliases(KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER,pair,pair+54u);
+    pvr_pair_ordinary_loader();word(image,load+exec+2u);no_rule(image,sizeof(image));
+    /* Every instruction of the loader and of the pair, and the loader's
+     * unused halfword in either fill value but 0. */
+    for(unsigned at=0u;at<sizeof(exec_words);at+=2u) {
+        pvr_pair_ordinary_loader();image[exec+at]^=1u;no_rule(image,sizeof(image));
+    }
+    for(unsigned at=0u;at<0x48u;at+=2u) {
+        pvr_pair_ordinary_loader();image[pair+at]^=1u;no_rule(image,sizeof(image));
+    }
+    pvr_pair_ordinary_loader();halfword(image+exec+114u,0xffffu);no_rule(image,sizeof(image));
+    /* Its pool: the context, each call target, the pair's first routine as
+     * the seventh, the boot entry and the thunk's context. */
+    pvr_pair_ordinary_loader();word(image+exec+0x74u,load+0x741u);no_rule(image,sizeof(image));
+    for(unsigned i=0u;i<6u;i++) {
+        pvr_pair_ordinary_loader();word(image+exec+0x78u+i*4u,UINT32_C(0xff000000));no_rule(image,sizeof(image));
+    }
+    pvr_pair_ordinary_loader();word(image+exec+0x90u,load+pair+54u);no_rule(image,sizeof(image));
+    pvr_pair_ordinary_loader();word(image+exec+0x94u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    pvr_pair_ordinary_loader();word(image+exec+0x98u,load+0x748u);no_rule(image,sizeof(image));
+    /* A second loader of either kind, and an unknown consumer. */
+    pvr_pair_ordinary_loader();memcpy(image+0x600u,image+exec,0x9cu);no_rule(image,sizeof(image));
+    pvr_fixture(false);memcpy(kept,image+exec,0xa8u);pvr_pair_ordinary_loader();
+    memcpy(image+0x600u,kept,0xa8u);no_rule(image,sizeof(image));
+    for(unsigned target=0u;target<2u;target++) {
+        pvr_pair_ordinary_loader();
+        long_load(0x80u,3u,0x100u,target?UINT32_C(0x8c008300):UINT32_C(0x8c0000e0));no_rule(image,sizeof(image));
+    }
+    /* A restart routine is family 6's, beside the PVR loader only: there it
+     * is today's program, here it refuses. A firmware check refuses too. */
+    crt_fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_CRT_BOOTSTRAP);
+    no_rule(image,sizeof(image));
+    pvr_pair_ordinary_loader();add_restart_routine();no_rule(image,sizeof(image));
+    pvr_pair_ordinary_loader();firmware_check();no_rule(image,sizeof(image));
+    /* The ordinary pair beside the same loader is family 1's, today's. */
+    fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FAMILY);
+    no_rule(image,sizeof(image));
+}
 int main(void) {
     checks=0u;
     rule_a_tests();
+    rule_b_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }
