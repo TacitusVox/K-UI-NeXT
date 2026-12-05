@@ -68,7 +68,8 @@ model's row exactly, and the game played. **Test 105 is the measured
 baseline.** Toy Commander, first run on Test 104's code: every stream had
 a spare timer. The owner noted a possible slight lag in Toy Commander,
 "nothing substantial"; the reports show no cause and it was not compared
-with `CONTROL/`. No launch times were sent.
+with `CONTROL/`. On launch times, the owner: "Didn't notice anything
+substantial with launch times" (no stopwatch times were asked for).
 
 ## CD music reader, the EDC rule (Test 105): built and delivered 5 December, 0b7ba38f8142, 2026-12-05
 

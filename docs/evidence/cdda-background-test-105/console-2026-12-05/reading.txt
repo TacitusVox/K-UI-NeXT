@@ -40,4 +40,7 @@ The owner's "slight lag" in Toy Commander: the reports show no cause. Its rates 
 inside its earlier sessions' and the rule did nothing in either launch. It is recorded as
 an impression; it was not compared with CONTROL/.
 
-Not sent, so not read: a list of the launches, launch times.
+Launch times: the owner, "Didn't notice anything substantial with launch times." The
+README asked for no stopwatch times; its two lines asking for a short list of the
+launches were not read as a request, and no list is read here. (Corrected 5 December
+2026: this line first said "Not sent, so not read".)

@@ -5,4 +5,15 @@ The owner, 5 December 2026, with the report file (STREAM.TXT, ID
 exactly pushing the limits of Dreamcast hardware. Toy Commander might have had some
 slight lag in the normal test. Nothing substantial"
 
-No list of the launches and no launch times were sent. CONTROL/ was not reported used.
+CONTROL/ was not reported used.
+
+The owner, later the same day, on launch times: "Didn't notice anything substantial with
+launch times."
+
+The owner, with that: "You didn't ask for a launch list or launch times."
+
+Correction, 5 December 2026: this file first said "No list of the launches and no launch
+times were sent." The README asked for no stopwatch times. It did ask, in two lines inside
+"Read this first" and step 6, for a short list of the launches and whether a start took
+longer than the owner is used to; the owner did not read them as a request. The owner's
+answer on launch times is the line above, and it is the answer the round needed.

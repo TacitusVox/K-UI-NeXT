@@ -11,7 +11,10 @@ exactly (`OW` 3, `ER` 3, `WT` 0, `BAD` 6, `ST` 33, `SRC` 0) and the game
 played with its music. The owner: little difference in the forced
 launch; "Toy Commander might have had some slight lag in the normal
 test. Nothing substantial". The reports show no cause for that; it was
-not compared with `CONTROL/`. No launch list or launch times were sent.
+not compared with `CONTROL/`. On launch times, the owner: "Didn't notice
+anything substantial with launch times." (No stopwatch times were asked
+for; the README's two lines asking for a short list of the launches were
+not read as a request.)
 Toy Commander's first run on Test 104's rows: it leaves a spare timer
 free and every stream had it. Built and delivered the same day.
 Build `0b7ba38f8142`, module-only, against K-UI `8e1161da2808`. Baseline
