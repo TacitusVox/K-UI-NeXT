@@ -1,0 +1,63 @@
+The prototype's builds (study of 5 December 2026). Every build at the label 1693ca28a8cd,
+with the recipe in switches.txt; the source is the committed tree (fa115136; src, include,
+tests and the recipes unchanged since Test 104's last commit, df32f521) with
+rule_prototype.py applied in a scratch copy. None was packaged and none is a delivery.
+
+== Test 104, reproduced from the committed source
+   retail-toy-test-104.kui: 353068 bytes, SHA-256 b2e4db4ae0699638108d8b05f1bc309866b1985ba5e62435a913ed84ff4b28f2
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30592 bbbb40eb70a5f187; native-worker.bin 49184 abd66ee09097d888; stage.bin 344812 1444c178ea7c5a29
+   auxiliary: front page 1496 of 4,096 used; main code .text 22356 at 0x8c422000, .rodata 12 at 0x8c427754, ends 0x8c427760; the stack's line 0x8c427900: 416 free
+   worker: .text 46628, .rodata 2428, .data at 0xac10c000, state ends 0xac10fdc0, stack from 0xac110400: 1600 between
+
+== every new switch off, in the tree that carries the rule, the row and the control
+   retail-toy-test-104.kui: 353068 bytes, SHA-256 b2e4db4ae0699638108d8b05f1bc309866b1985ba5e62435a913ed84ff4b28f2
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30592 bbbb40eb70a5f187; native-worker.bin 49184 abd66ee09097d888; stage.bin 344812 1444c178ea7c5a29
+   auxiliary: front page 1496 of 4,096 used; main code .text 22356 at 0x8c422000, .rodata 12 at 0x8c427754, ends 0x8c427760; the stack's line 0x8c427900: 416 free
+   worker: .text 46628, .rodata 2428, .data at 0xac10c000, state ends 0xac10fdc0, stack from 0xac110400: 1600 between
+
+== the rule (TOY_WIRE_SHUT=1; the round's commit 1)
+   retail-toy-test-104.kui: 353132 bytes, SHA-256 05665566ddfa218c02b76c8027c845150d9a72b9370b5cad2d7617a41342d955
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30656 7a43200e46da38d4; native-worker.bin 49184 abd66ee09097d888; stage.bin 344876 e74beb06d53c30e7
+   auxiliary: front page 1496 of 4,096 used; main code .text 22428 at 0x8c422000, .rodata 12 at 0x8c42779c, ends 0x8c4277a8; the stack's line 0x8c427900: 344 free
+   worker: .text 46628, .rodata 2428, .data at 0xac10c000, state ends 0xac10fdc0, stack from 0xac110400: 1600 between
+
+== the rule and the row (the round's commit 2)
+   retail-toy-test-105.kui: 353260 bytes, SHA-256 bca9c132fc61b3eb23db2d089ee09b116337685c7713ac11fa4e41d8852665f4
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30656 7a43200e46da38d4; native-worker.bin 49280 917086fc15609e1f; stage.bin 345004 af551ae2affe163e
+   auxiliary: front page 1496 of 4,096 used; main code .text 22428 at 0x8c422000, .rodata 12 at 0x8c42779c, ends 0x8c4277a8; the stack's line 0x8c427900: 344 free
+   worker: .text 46708, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+== the same from the tree that also carries the control, its switch off
+   retail-toy-test-105.kui: 353260 bytes, SHA-256 bca9c132fc61b3eb23db2d089ee09b116337685c7713ac11fa4e41d8852665f4
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30656 7a43200e46da38d4; native-worker.bin 49280 917086fc15609e1f; stage.bin 345004 af551ae2affe163e
+   auxiliary: front page 1496 of 4,096 used; main code .text 22428 at 0x8c422000, .rodata 12 at 0x8c42779c, ends 0x8c4277a8; the stack's line 0x8c427900: 344 free
+   worker: .text 46708, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+== the control (TOY_WIRE_SHUT_CONTROL=1)
+   retail-toy-test-105.kui: 353196 bytes, SHA-256 7d4d1b3bc7a4c0c44e4b2be296a4f81512ba08b4c3dfbd84fdbf3a95866b57be
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30592 6d27b2c48fd0750d; native-worker.bin 49280 1b673e1da3ad7f5b; stage.bin 344940 064e532891f180c0
+   auxiliary: front page 1496 of 4,096 used; main code .text 22384 at 0x8c422000, .rodata 12 at 0x8c427770, ends 0x8c42777c; the stack's line 0x8c427900: 388 free
+   worker: .text 46708, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+Read together:
+- With every new switch off the module is Test 104's delivered file, byte for byte
+  (353,068 bytes, SHA-256 b2e4db4a...28f2).
+- Both low readers (resident-legacy.bin, resident-sci.bin), the VMU profile and the small
+  worker are the same bytes in all six builds. The rule changes the auxiliary alone;
+  the row changes the native worker alone; the stage differs because it embeds them.
+- The rule costs 72 bytes of the auxiliary's main code (416 free in Test 104, 344 with it)
+  and 64 bytes of the module (alignment). The front page is not touched (1,496 used).
+- The row costs 96 bytes of the worker's room (1,600 between state and stack in Test 104,
+  1,504 with it) and 128 bytes of the module.
+- The control tree with the control's switch off gives the rule-and-row module byte for byte.
+- The control's auxiliary is 44 bytes shorter than the rule's: with every sector answered as
+  failed the compiler leaves out what follows an accepted EDC in toy_ahead_write.
+
+== the guard on the shared sources' text (tests/test_toy_test_switches.py, `make test-toy-test-switches`)
+   the tree with the rule:                     PASS toy test switches: 15 resolver cases; 30 shared sources keep their production text
+   the tree with the rule and the row:         PASS toy test switches: 15 resolver cases; 30 shared sources keep their production text
+   the tree with the rule, row and control:    PASS toy test switches: 15 resolver cases; 30 shared sources keep their production text
+   the repository (Test 104's source):         PASS toy test switches: 15 resolver cases; 30 shared sources keep their production text
+- The three files the prototype changes beside the recipe (include/kui/toy_wire_report.h,
+  src/loader/toy_wire_ahead.inc, src/loader/toy_suite_report_save.inc) are not among the 30
+  sources whose text that guard pins.

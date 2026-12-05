@@ -1,0 +1,52 @@
+Wrong versions of the prototype rule, and the study's tables that tell each from it
+(study of 5 December 2026; mutants.py). Each is one edit of the rule's six lines or of its
+limit, built as the host model with the measuring scenario and run in 16 arrangements;
+the rule's own tables are out/*-rule.txt. A table tells a wrong version apart when its
+text differs in any place (a count, the word, the flag) or a check of the model fails.
+
+the limit at two
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, two-then-good, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+the limit at four
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+counted without the mark of the rewind before
+    told apart by: crc26-all
+counted at every failed programmed read, not at the stall limit
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, single-45065, single-45081, single-45090, two-then-good, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+counted one stall early as well
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, single-45065, single-45081, single-45090, two-then-good, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+counted only past the stall limit (never)
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, single-45065, single-45081, single-45090, two-then-good, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+counted for any reason of the rewind
+    NOT told apart by any table
+counted with the window's error already set
+    NOT told apart by any table
+the row never begun anew over an address
+    told apart by: region-r4, region-r16, single-45065, single-45081, single-45090
+the row not ended by an accepted sector (all such windows counted)
+    told apart by: region-r4, region-r16, single-45065, single-45081, gesture-2
+a row begun anew starts at none, not at one
+    told apart by: region-r4, region-r16, single-45065, single-45081, single-45090
+the flag set to 2, not 0
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+the flag not cleared
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+the word's count stepped by one, not sixteen
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, single-45065, single-45081, single-45090, two-then-good, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+the word without the row
+    told apart by: all-r1, all-r4, all-r16, region-r4, region-r16, single-45065, single-45081, single-45090, two-then-good, three-starts, gesture-2, gesture-4, crc26-all, movie-all
+
+Read: 13 of the 15 are told apart. The two that are not are two terms of the condition
+that no run of the reader can separate from the rule:
+- "counted for any reason of the rewind" (the term why==KUI_TOY_WIRE_STOP_SECTOR left out):
+  while the mark of the rewind before stands at the sector no stream has run since (the stream
+  cannot take over while it stands, toy_wire_ahead.inc:566-567), so this rewind is the seek's,
+  which passes that reason; the drain's rewinds need the stream.
+- "counted with the window's error already set" (the term !A.error left out): the error can
+  be set at that point only by the cursor's feed failing in the very block that completes
+  the failed sector (toy_wire_ahead.inc:596); the model has no such failure, and the window
+  is given up either way.
+"counted without the mark of the rewind before" needs the arrangement crc26-all: the card's
+blocks arrive damaged until eight read stalls are counted, then the stale sector fails its
+check once. The rule does not count that window (word 00000000 behind it, the windows end
+at the fourth); the wrong version counts it (the windows end at the third).
+"the flag set to 2, not 0" behaves as the rule and is told apart by the printed flag alone.

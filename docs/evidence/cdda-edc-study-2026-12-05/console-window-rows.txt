@@ -1,0 +1,18 @@
+The window's counts in the console reports kept under docs/evidence (58 files read).
+Each report once: 95 reports carry at least one of the rows below, Tests 68 to 98.
+
+Row X OW E I C W O (windows opened for ordinary reads, and why a window was dropped): 83 reports, Tests 77 to 98
+  windows opened 3621; dropped for an error 0; idle 0; a command that is not a read 1138; a waiting read 14; another read 2376
+
+Row AHEAD ... HIT EDC STOP (requests served from a window; windows abandoned behind the pump): 95 reports
+  requests served 88468; windows abandoned 0
+
+Row W FILL ... REF BAD (stream refills; refills refused; sectors that failed their check): 32 reports
+  refills 42201; refused 90; sectors that failed their check 211, in 26 reports; of those reports 0 also dropped a window for an error
+
+Row K LIGHT EDC MEND MB LB (sectors passed by the lighter check; through the EDC; sampled sectors that failed it): 19 reports
+  lighter check 320260; through the EDC 64686 (17% of both); sampled sectors that failed the EDC 0
+
+Reports in which a window was given up for an error, by either count: 0.
+Rows by test: K (LIGHT, EDC, LB) to Test 81; W FILL (BAD) to Test 84; X and AHEAD to Test 98.
+From Test 99 on the CD music reader's report prints none of them (left out for room).

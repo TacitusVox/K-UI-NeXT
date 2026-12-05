@@ -1,0 +1,38 @@
+What a programmed block of the window's seek costs on the console (seek ticks over seek blocks).
+25 reports carry both rows, Tests 75 to 84.
+
+TEST  BUILD         TITLE                      seek ticks   blocks  ms/block
+75    bf6f1c703add  ?                              698018      490      1.82
+75    bf6f1c703add  ?                              748400      527      1.82
+76    7fe7e83c2082  ?                             1012991      711      1.82
+76    7fe7e83c2082  ?                             1034830      732      1.81
+77    ded3083ecdf8  ?                             1047680      749      1.79
+77    ded3083ecdf8  ?                             1045447      763      1.75
+78    1d0e5bab78ba  ?                             1202886      859      1.79
+79    9F183A7F72F5  ?                             1400132     1062      1.69
+79    9F183A7F72F5  ?                              661582      520      1.63
+80    E58DD2E6B641  ?                              385994      337      1.47
+81    684F485644E5  ?                              222503      151      1.89
+81    684F485644E5  ?                              407715      298      1.75
+81    c27892faf747  BANGAI-O                       344712      233      1.89
+81    3bd4bed2fca2  CHUCHU ROCKET                    5430        4      1.74
+81    1d80f771f081  MDK2                            12229       20      0.78
+81    1d80f771f081  OMIKRON THE NOMAD SOUL         177703      129      1.76
+84    4abc63b0cc58  BANGAI-O                       347024      234      1.90
+84    4abc63b0cc58  CHUCHU ROCKET                    5504        4      1.76
+84    4abc63b0cc58  EVOLUTION2                     210774      150      1.80
+84    4abc63b0cc58  MDK2                             6320       15      0.54
+84    4abc63b0cc58  OMIKRON THE NOMAD SOUL          74321       59      1.61
+84    4abc63b0cc58  POD SPEEDZONE                  257957      243      1.36
+84    4abc63b0cc58  THE KING OF FIGHTERS DREAM     186396      141      1.69
+84    4abc63b0cc58  TOY COMMANDER                  356022      263      1.73
+84    4abc63b0cc58  TOY COMMANDER                  997197      722      1.77
+
+All together: 12849767 ticks over 9416 blocks, 1.75 ms a block.
+Reports with 50 blocks or more (21): 1.36 to 1.90 ms a block, median 1.77.
+
+The seek's time holds the card's commands and the wait for the first block as well as the
+transfer: a seek on a good image is mostly one block behind a new multi-block read. A window
+that fails reads about five blocks behind each of its nine new reads, so its blocks may cost
+less each than these; how much less has not been measured. The transfer alone was measured
+at 1.22 ms a programmed block (docs/cdda-normal-use-plan.md, docs/cdda-dry-rings-study.md).

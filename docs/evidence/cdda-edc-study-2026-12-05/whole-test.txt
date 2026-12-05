@@ -1,0 +1,26 @@
+The whole reader's test with the rule compiled in (study of 5 December 2026).
+
+tests/test_toy_wire_integration.c, built by the recipe's toy-wire-integration-host-test with
+TOY_WIRE_SHUT=1 from the scratch tree that carries the prototype rule, and run without
+EDC_PROTO (the model's own scenarios, about 51 seconds).
+
+Its last lines:
+    29189 of the stream's interrupts and 26115 of its timer's answered in the audio's scenarios, no visit of theirs with a byte to the card
+  PASS Test 85 reader integration: 468386124 checks
+
+Beside today's run (the committed source, the same recipe): 249 lines, and
+the run with the rule is equal to it line for line
+(diff of the two logs without the shell's timing lines: 0 lines).
+
+With the rule's word noted at every step of every scenario (word_seen.py):
+  the rule's word in the model's own scenarios: largest value 00000000, 0 steps that found a new value other than 0
+  PASS Test 85 reader integration: 468386124 checks
+
+Read: none of the model's own scenarios gives a window up at the stall limit for a sector
+that failed its check when the low reader read it. They hold sectors that fail on the wire
+and are right when read again (the heavy-stall runs, the image without parity, the block
+stored wrong once with a fitting CRC16), a window given up at the stall limit for a block
+that neither the stream nor the low reader can read (every try ends at its CRC16; no
+sector's check fails), and windows dropped for an error the test sets by hand. An image
+whose stored sector fails every time is new to the model: scenario.py adds it for the
+study, and the round's first commit must add it for good.

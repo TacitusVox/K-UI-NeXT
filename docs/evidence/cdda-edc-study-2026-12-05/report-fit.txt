@@ -1,0 +1,27 @@
+== the prototype with the row (TOY_WIRE_SHUT=1)
+a title not held for the verified Toy Commander: 13 rows with every counter at zero (485 places), 13 with every counter at its widest (910 of 1012 places, 102 free)
+  from CD TF at the widest:
+    CD TF A B
+    FFFFFFFF FFFFFFFF
+    CD E OW ER BAD LB ST SRC
+    FFFFFFFF FFFFFFFE FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF
+with the verified title's five movie rows: 18 rows with every counter at zero (651 places), 14 with every counter at its widest (970 of 1012 places, 42 free)
+  left out whole at the widest: I FIRST LAST SKIP EXIT SF, B SUBMIT CADENCE MAX AT, IP ON OT OC OI SN ST, BP ON OT OC OI SN ST
+  from CD TF at the widest:
+    CD TF A B
+    FFFFFFFF FFFFFFFF
+    CD E OW ER BAD LB ST SRC
+    FFFFFFFF FFFFFFFE FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF
+
+== Test 104
+a title not held for the verified Toy Commander: 12 rows with every counter at zero (448 places), 12 with every counter at its widest (831 of 1012 places, 181 free)
+  from CD TF at the widest:
+    CD TF A B
+    FFFFFFFF FFFFFFFF
+with the verified title's five movie rows: 17 rows with every counter at zero (614 places), 14 with every counter at its widest (962 of 1012 places, 50 free)
+  left out whole at the widest: B SUBMIT CADENCE MAX AT, IP ON OT OC OI SN ST, BP ON OT OC OI SN ST
+  from CD TF at the widest:
+    CD TF A B
+    FFFFFFFF FFFFFFFF
+    I SUBMIT CADENCE MAX AT
+    FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF

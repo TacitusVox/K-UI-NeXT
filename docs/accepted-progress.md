@@ -56,6 +56,56 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the EDC rule's study and written spec: written 5 December, 2026-12-05
+
+Host study, nothing built or delivered
+([study and spec](cdda-edc-rule-study.md),
+[evidence](evidence/cdda-edc-study-2026-12-05/README.md)). The owner, 5
+December: "do the B2 study first. Upon conclusion of that study, do the
+EDC study. Don't build either zip, just finish the studies." Baseline:
+Test 104 (`1693ca28a8cd`), K-UI `8e1161da2808`. Every count is a reading
+of the computer's model of the reader, of scratch builds of a prototype,
+or of console reports already in the repository.
+- What the plans owed: the window accepts a sector only if its EDC
+  agrees, and the plain path does not look at the EDC. On a raw image
+  without a valid EDC every read that follows another opens a window that
+  fails first. On the model, every EDC stale, 41 reads of four sectors:
+  40 windows opened and given up, 2.6 million card bytes, 241 of the
+  game's calls. Data exact.
+- The console has not had it: the 95 reports of Tests 68 to 98 hold
+  3,621 windows, none given up for an error.
+- The rule: three windows in a row, each given up at its stall limit by
+  a sector that failed its check when the low reader had read it whole by
+  programmed reads, with no sector accepted between them, end the windows
+  for the session. Every read then takes the plain path. The check is
+  not loosened (decision of 29 November).
+- In code: six lines in `toy_wire_rewind` under a new switch
+  (`TOY_WIRE_SHUT`, off by default). The row is kept in the word that
+  holds the address of the sector accepted last; "no more windows" clears
+  the flag `suite_raw` already asks. With it on the model: 3 windows,
+  0.56 million card bytes, 56 calls. A good image gives the same counts
+  with and without it, and the whole reader's test (468,386,124 checks)
+  the same log.
+- Scratch builds of the prototype: 72 bytes of the auxiliary's 416 free;
+  one function changed, the other 80 the same instructions; both low
+  readers the same bytes; with every new switch off the module is Test
+  104's delivered file byte for byte. One new report row
+  (`CD E OW ER BAD LB ST SRC`) takes 96 bytes of the worker's 1,600.
+- Fifteen wrong versions of the rule: the model's tables tell thirteen
+  apart; the other two are terms no run can tell from the rule.
+- Not bounded by it: a stale sector among good ones costs failed windows
+  while the game's reads come up to it (2 to 21 by the size of the reads,
+  in the model), with and without the rule.
+- The round, when asked for: the rule; the test number and the row;
+  optionally a test-only build that forces the failure for one launch.
+  Module-only against K-UI `8e1161da2808`; three games.
+- The owner's decisions, each with a recommendation in the study: for
+  the session or a way back; the forced launch; three later options; and
+  which round is built first, this one or study B2's round 1.
+- Not console-tested: all of it. Not established: that any image in the
+  owner's library has such sectors. Next for this line: the build from
+  the spec (high effort), when the owner asks for it.
+
 ## CD music reader, group B's exit check (study B2) and round 1's written spec: written 5 December, 2026-12-05
 
 Host study, nothing built or delivered

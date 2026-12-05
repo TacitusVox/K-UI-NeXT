@@ -8,8 +8,9 @@ findings and the owner's decisions of 29 November stand. Brought up to date
 the same day with the owner's decisions, the room note, the sweep's
 first sitting (Stage 1a), the room round's written spec and its build
 (Test 103, delivered, console test pending). On 5 December: Test 104's
-console result, and study B2 with round 1's written spec
-([study](cdda-group-b-exit-study.md)).
+console result, study B2 with round 1's written spec
+([study](cdda-group-b-exit-study.md)), and the EDC rule's study with its
+written spec ([study](cdda-edc-rule-study.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -163,7 +164,9 @@ Soundtrack games by group, as examples:
   POD SpeedZone's breaks are gone; the plan's "music through loading" is
   given up for games that read while their music plays.
 - **Still owed from the last plan:** the rule after repeated EDC failures,
-  the rule for whose the timer is, and the module for normal use.
+  the rule for whose the timer is, and the module for normal use. (5
+  December: the timer rule is Test 104; the EDC rule has its
+  [written spec](cdda-edc-rule-study.md) and is not built.)
 - **Room is nearly gone** [doc, Tests 100 to 102]: the worker has 224 bytes
   free and the auxiliary 15. Every rule since Test 96 was paid for with rows
   of the report.
@@ -299,6 +302,19 @@ and bars a timer the game has touched for the rest of the session. Its
 report rows also say, for the first time, whether a game leaves a timer
 free at all.
 
+The EDC rule is studied and specified, 5 December
+([study and spec](cdda-edc-rule-study.md)); nothing is built. The
+window's check stays as it is. Three windows in a row given up at a
+sector that failed its check when the reader read it whole, with no
+sector accepted between them, end the windows for that session: six
+lines in one function that runs only when a window stumbles, 72 bytes of
+the auxiliary's 416 free [build, a prototype]. No console run has had a
+window given up for an error (3,621 windows in 95 reports), so the round
+also brings one report row that would show one, and, if the owner wants
+it, one launch of a test-only build that forces the failure. A stale
+sector among good ones is left as it is today. A module-only round
+against K-UI `8e1161da2808`, three games.
+
 ### Stage 2: widen the door (groups B, C and D: 133 discs, 51 with soundtracks)
 
 These programs lack what the virtual VMU needs. The roadmap's premise is that
@@ -384,7 +400,7 @@ or low for packaging, records and routine reading.
 | 4 | Room for the reader (a short design note, then one round) | Me, then a console round | The note: strongest, max. The build: high |
 | 5 | Fixes from the sweep, one cause a round | Me, then a console round each | A study or a console diagnosis: strongest, max. A build from a written spec: high. Packaging and records: medium |
 | 6 | The first widening (B, if the study bears it out), with a new K-UI. The study bears it out for 14 of the 39; the [spec is written](cdda-group-b-exit-study.md) | Me, then a console round | The spec: strongest, max (done). The build: high |
-| 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule | Me, a round each | High |
+| 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule (the [spec is written](cdda-edc-rule-study.md), 5 December) | Me, a round each | The spec: strongest, max (done). The build: high |
 | 8 | C and D, by the study's choice | | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
 | 10 | Stage 3's sizing study | Me | Strongest, max; ultracode on (broad) |

@@ -1,0 +1,33 @@
+Where the reader uses the flag that makes the disc a source of windows (study of 5 December 2026).
+
+The auxiliary's one source file as the recipe compiles it (the compile command of the build
+log, with -E -P in the place of -c), every line that names suite_source.
+
+== Test 104's source
+  line 1060: uint32_t suite_source;
+  line 1160: uint32_t suite[5], suite_source;
+  line 1308: uint32_t suite[5], suite_source;
+  line 1674: if(c->suite_source>2u || seed->count[0]>max_seed || seed->count[1]>max_seed-seed->count[0] ||
+  line 1680: kui_native_readahead_aux_context.suite_source=c->suite_source;
+  line 1694: if(kui_native_readahead_aux_context.suite_source!=1u || !e->active || e->failed || !s->pending || e->token!=s->token ||
+
+== with the prototype rule (TOY_WIRE_SHUT=1)
+  line 1060: uint32_t suite_source;
+  line 1160: uint32_t suite[5], suite_source;
+  line 1312: uint32_t suite[5], suite_source;
+  line 1678: if(c->suite_source>2u || seed->count[0]>max_seed || seed->count[1]>max_seed-seed->count[0] ||
+  line 1684: kui_native_readahead_aux_context.suite_source=c->suite_source;
+  line 1698: if(kui_native_readahead_aux_context.suite_source!=1u || !e->active || e->failed || !s->pending || e->token!=s->token ||
+  line 2154: if(k->head_fad==KUI_TOY_WIRE_SHUT_AFTER)kui_native_readahead_aux_context.suite_source=0u;
+
+Read: three declarations (the configuration, the public view of the context, the context);
+the start's range check and its copy from the configuration (native_readahead_aux.c:233, :249);
+one question, in suite_raw (:513); and, with the rule, the store in toy_wire_rewind. The
+source's other questions (:534, :1874, :1903, toy_suite_quiet_burst.inc:96) belong to other
+recipes and are not compiled here.
+
+The worker's side: the report rows and screen lines that show the flag (MAPPED SOURCE,
+SOURCE TOKEN REPAIR AHEAD DEFER, the TOY TEST 5 lines) are not in this recipe's worker.
+Texts of the linked worker that hold SOURCE or SRC:
+  Test 104:           0
+  the rule and the row: CD E OW ER BAD LB ST SRC;

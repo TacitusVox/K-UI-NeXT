@@ -1,0 +1,280 @@
+Function by function (study of 5 December 2026), with Test 103's comparison tool
+(docs/evidence/cdda-background-test-103/compare_linked.py: a function is equal when its
+instructions and what they refer to are equal, wherever it stands). The builds are those of
+prototype-builds.txt. The tool does not read the low readers' linked images (link-time
+optimised, without the sections it needs): their .bin files are compared by hash there, and
+are equal in every build.
+
+==== native-ra-aux: Test-104 beside the-rule
+functions: 81 and 81
+DIFFERS: _toy_wire_rewind, 164 and 236 bytes, 75 of 76 units differ
+equal functions: 80 (63 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22356 and 22428 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== native-worker: Test-104 beside the-rule
+functions: 169 and 169
+equal functions: 169 (0 of them at another address)
+section .rodata: 2428 and 2428 bytes, equal
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46628 and 46628 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+
+==== native-ra-aux: the-rule beside the-rule-and-the-row
+functions: 81 and 81
+equal functions: 81 (0 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22428 and 22428 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== native-worker: the-rule beside the-rule-and-the-row
+functions: 169 and 169
+DIFFERS: _toy_report_wire.isra.0, 1300 and 1380 bytes, 505 of 619 units differ
+equal functions: 168 (147 of them at another address)
+section .rodata: 2428 and 2456 bytes, DIFFERS in 982 units
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46628 and 46708 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+
+==== native-ra-aux: the-rule-and-the-row beside the-control
+functions: 81 and 81
+DIFFERS: _toy_ahead_write, 1008 and 964 bytes, 378 of 475 units differ
+equal functions: 80 (51 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22428 and 22384 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== native-worker: the-rule-and-the-row beside the-control
+functions: 169 and 169
+DIFFERS: _toy_report_wire.isra.0, 1380 and 1380 bytes, 1 of 658 units differ
+    unit 534: reloc rodata:43442045204f5720455220424144204c  ->  reloc rodata:4344204543204f572045522042414420
+equal functions: 168 (0 of them at another address)
+section .rodata: 2456 and 2456 bytes, DIFFERS in 11 units
+    unit 150: 0x4f20  ->  0x2043
+    unit 151: 0x2057  ->  0x574f
+    unit 152: 0x5245  ->  0x4520
+    unit 153: 0x4220  ->  0x2052
+    unit 154: 0x4441  ->  0x4142
+    unit 155: 0x4c20  ->  0x2044
+    unit 156: 0x2042  ->  0x424c
+    unit 157: 0x5453  ->  0x5320
+    unit 158: 0x5320  ->  0x2054
+    unit 159: 0x4352  ->  0x5253
+    unit 160: 0x0000  ->  0x0043
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46708 and 46708 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+
+
+==== the one function the rule changes, instruction by instruction (shape_diff.py)
+_toy_wire_rewind: 82 and 118 lines; 36 in common, in order
+  replace at line 2 of the first (1 lines) / line 2 of the second (3 lines)
+    - mov r5,r8
+    + mov.l r9,@-r15
+    + mov.l r10,@-r15
+    + mov r5,r10
+  replace at line 9 of the first (1 lines) / line 11 of the second (3 lines)
+    - mov r8,r5
+    + mov r0,r8
+    + mov r10,r5
+    + jsr @r1
+  replace at line 11 of the first (5 lines) / line 15 of the second (34 lines)
+    - jsr @r1
+    - mov.l r0,@(12,r15)
+    - mov.l @(12,r15),r0
+    - mov #0,r1
+    - mov.w ADDR ,r2
+    + mov.l ADDR ,r5
+    + mov #0,r2
+    + mov.w ADDR ,r1
+    + mov.w ADDR ,r7
+    + mov r5,r9
+    + add #64,r9
+    + mov.b @(5,r9),r0
+    + add r8,r1
+    + mov.l r2,@(40,r1)
+    + add r8,r7
+    + mov.l r2,@(52,r1)
+    + extu.b r0,r3
+    + mov.l r2,@(24,r7)
+    + mov r10,r0
+    + cmp/eq #2,r0
+    + bf.s ADDR
+    + mov.l r2,@(20,r7)
+    + mov.l @(56,r5),r2
+    + mov.l @(48,r1),r6
+    + add #1,r2
+    + cmp/eq r2,r6
+    + bf.s ADDR
+    + mov #7,r6
+    + mov.l @(44,r1),r4
+    + cmp/hi r6,r4
+    + bf.s ADDR
+    + tst r3,r3
+    + bf ADDR
+    + mov.l @(36,r7),r3
+    + cmp/hi r10,r3
+    + bt.s ADDR
+    + mov #1,r0
+    + mov r3,r0
+    + add #1,r0
+  replace at line 17 of the first (9 lines) / line 50 of the second (8 lines)
+    - add r0,r2
+    - mov.l r1,@(40,r2)
+    - add r3,r0
+    - mov.l r1,@(52,r2)
+    - mov.l r1,@(24,r0)
+    - mov.l r1,@(20,r0)
+    - mov r8,r0
+    - cmp/eq #2,r0
+    - mov.l ADDR ,r1
+    + cmp/eq #3,r0
+    + mov.l r0,@(36,r7)
+    + mov #-16,r7
+    + add r3,r8
+    + mov.l @(52,r8),r3
+    + and r7,r3
+    + add #16,r3
+    + or r0,r3
+  replace at line 27 of the first (16 lines) / line 59 of the second (12 lines)
+    - mov #0,r3
+    - mov.l @(56,r1),r3
+    - add #1,r3
+    - mov.l ADDR ,r8
+    - mov.l r3,@(48,r2)
+    - mov.b @(5,r8),r0
+    - extu.b r0,r0
+    - tst r0,r0
+    - bf ADDR
+    - mov.l @(44,r2),r3
+    - mov.l @(12,r1),r7
+    - add #1,r3
+    - mov.l @(16,r1),r6
+    - mov.l r3,@(44,r2)
+    - mov #8,r2
+    - cmp/hi r2,r3
+    + mov.l r3,@(52,r8)
+    + mov.l ADDR ,r3
+    + mov #0,r7
+    + mov.l r7,@(52,r3)
+    + mov.l r2,@(48,r1)
+    + mov.l @(44,r1),r2
+    + mov.l @(12,r5),r7
+    + add #1,r2
+    + mov.l @(16,r5),r3
+    + mov.l r2,@(44,r1)
+    + mov #8,r1
+    + cmp/hi r1,r2
+  replace at line 45 of the first (1 lines) / line 73 of the second (5 lines)
+    - mov.b r0,@(5,r8)
+    + bra ADDR
+    + mov.b r0,@(5,r9)
+    + tst r3,r3
+    + bt.s ADDR
+    + mov.l r2,@(48,r1)
+  insert at line 48 of the first (0 lines) / line 80 of the second (2 lines)
+    + mov.l @r15+,r10
+    + mov.l @r15+,r9
+  replace at line 50 of the first (2 lines) / line 84 of the second (2 lines)
+    - add r6,r7
+    - mov.l @(56,r1),r6
+    + mov.l @(56,r5),r6
+    + add r3,r7
+  replace at line 54 of the first (2 lines) / line 88 of the second (4 lines)
+    - mov r8,r4
+    - mov.l r0,@(8,r15)
+    + mov #1,r0
+    + mov.l ADDR ,r2
+    + mov #0,r1
+    + mov.l ADDR ,r0
+  replace at line 57 of the first (4 lines) / line 93 of the second (1 lines)
+    - mov.l r0,@r15
+    - mov.l ADDR ,r2
+    - add #-64,r4
+    - mov.l ADDR ,r0
+    + mov.l r1,@(8,r15)
+  insert at line 62 of the first (0 lines) / line 95 of the second (2 lines)
+    + mov.l r1,@r15
+    + mov.l ADDR ,r4
+  replace at line 63 of the first (1 lines) / line 98 of the second (1 lines)
+    - mov.l @r1,r5
+    + mov.l @r5,r5
+  insert at line 70 of the first (0 lines) / line 105 of the second (1 lines)
+    + mov.b @(r0,r11),r0
+  replace at line 77 of the first (1 lines) / line 113 of the second (3 lines)
+    - mov.l r6,@(0,r7)
+    + mov.l r15,@(48,r3)
+    + bra ADDR
+    + cmp/str r0,r12
+  replace at line 79 of the first (1 lines) / line 117 of the second (1 lines)
+    - mov.b r12,@-r11
+    + swap.b r3,r15
+  delete at line 81 of the first (2 lines) / line 119 of the second (0 lines)
+    - mov.b @r15,r14
+    - .word W
+
+(The last lines of both listings are the function's literal pool read as instructions.)
+shape_diff.py is a rough view: it leaves addresses out only where the disassembler prints
+them as such, so a function compare_linked.py calls equal can show a few lines here:
+_toy_movie_ahead: 704 and 704 lines; 698 in common, in order
+_toy_ahead_write: 504 and 504 lines; 500 in common, in order
+_kui_native_readahead_aux_dispatch: 1940 and 1940 lines; 1921 in common, in order
+_toy_ahead_pump: 808 and 808 lines; 803 in common, in order
+_toy_wire_seek: 0 and 0 lines; 0 in common, in order
+
+==== two earlier forms of the rule, measured the same way and rejected
+
+Form 1: a word of its own, set to zero at every accepted sector in toy_ahead_write, saved
+and put back around the statistics reset in toy_wire_reset, and asked in toy_ahead_begin.
+The auxiliary's code grows by 132 bytes. Test 104 beside it:
+functions: 81 and 82
+only in the second: _toy_wire_reset (88 bytes)
+DIFFERS: _kui_native_readahead_aux_dispatch, 3880 and 3852 bytes, 1182 of 1848 units differ
+DIFFERS: _kui_native_readahead_aux_init, 988 and 960 bytes, 58 of 465 units differ
+DIFFERS: _toy_ahead_write, 1008 and 1024 bytes, 81 of 497 units differ
+DIFFERS: _toy_movie_ahead, 1406 and 1452 bytes, 657 of 680 units differ
+DIFFERS: _toy_wire_rewind, 164 and 204 bytes, 74 of 76 units differ
+equal functions: 76 (63 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22356 and 22488 bytes
+section .bss: 2144 and 2144 bytes
+
+Form 2: the row kept in head_fad as in the final form, and a gate in toy_ahead_begin that
+refuses to open a window once the row stands at three, with a count of refused openings.
+The auxiliary's code grows by 120 bytes (the final form: 72). Test 104 beside it:
+functions: 81 and 81
+DIFFERS: _toy_movie_ahead, 1406 and 1468 bytes, 656 of 680 units differ
+DIFFERS: _toy_wire_rewind, 164 and 224 bytes, 75 of 76 units differ
+equal functions: 79 (62 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22356 and 22476 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+_toy_movie_ahead: 704 and 734 lines; 338 in common, in order
+and with the gate as a function of its own that the compiler may not inline:
+_toy_movie_ahead: 704 and 716 lines; 385 in common, in order
+
+Form 1 changes the routine every sector passes through and the dispatcher. Form 2 leaves
+both alone but has the compiler choose its registers anew through the whole of
+toy_movie_ahead, the routine every request passes through. The final form adds no gate:
+it clears the flag the dispatcher already asks, and changes toy_wire_rewind alone.

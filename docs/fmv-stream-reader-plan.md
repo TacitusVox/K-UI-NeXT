@@ -434,6 +434,9 @@ What the reviews add to the work behind them, none of it built:
   read behind another opens a window that fails first. A rule that
   stops opening windows after a few in a row have failed is owed with
   the standing-stream rule, before the reader is anyone's default.
+  (5 December 2026: studied and specified for the CD music reader,
+  [cdda-edc-rule-study.md](cdda-edc-rule-study.md); not built. The code
+  is shared; this reader would take the switch in a round of its own.)
 - **A large request in one visit.** A call of the game's hands over 32
   sectors of a large request at most. The bound is for interrupt
   visits; a call of the game's could hand over all the window holds, as

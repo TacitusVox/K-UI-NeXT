@@ -1,0 +1,68 @@
+The linked checks on the prototype with the rule and the row (study of 5 December 2026).
+make -f Makefile.vmu-native-toy-suite <switches.txt> TOY_WIRE_SHUT=1 BUILD_ID=1693ca28a8cd
+BUILD=build/t105b toy-wire-linked-check, in the scratch tree. Lines cut at 260 places.
+
+python3 tests/test_toy_cdda_page_layout.py
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -Iinclude \
+ -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_NATIVE_BACKGROUND_MAP160=1 \
+ -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_STREAM=1 \
+ -DKUI_TOY_CDDA_ROOM=1 -DKUI_TOY_CDDA_PAGE=1 -DKUI_TOY_WIRE_WHOSE=1 tests/test_toy_cdda_page_relocate.c \
+ src/core/vmu_native_relocate.c src/core/hash.c src/core/data.c -o build/t105b/test-toy-cdda-page-relocate
+ASAN_OPTIONS=detect_leaks=0 build/t105b/test-toy-cdda-page-relocate build/t105b/native-ra-aux.bin \
+ build/t105b/native-ra-aux.reloc build/t105b/native-worker.bin build/t105b/native-worker.reloc
+  auxiliary at lease 0x8c40e000: front page 0x8c420000, header 0x8c421000, visit 0x8c427228, probe's word 0x8c427228, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code
+  auxiliary at lease 0x8c40c000: front page 0x8c41e000, header 0x8c41f000, visit 0x8c425228, probe's word 0x8c425228, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code
+  auxiliary at lease 0x8c410000: front page 0x8c422000, header 0x8c423000, visit 0x8c429228, probe's word 0x8c429228, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code
+  worker at lease 0x8c100000: state ends 0xac10fe20, stack 0xac110400 to 0xac111000, 1504 bytes between
+  worker at lease 0x8c0fe000: state ends 0xac10de20, stack 0xac10e400 to 0xac10f000, 1504 bytes between
+  worker at lease 0x8c102000: state ends 0xac111e20, stack 0xac112400 to 0xac113000, 1504 bytes between
+  auxiliary at lease 0x8cf00020: front page 0x8cf12020, header 0x8cf13020, visit 0x8cf19248, probe's word 0x8cf19248, 1496 bytes of the page used, 1 fixed-up words in it, 6 words that name its code
+  worker at lease 0x8cf00020: state ends 0xacf0fe40, stack 0xacf10420 to 0xacf11020, 1504 bytes between
+PASS Test 103 PAGE images through the production loader: 239972 checks
+python3 tests/test_toy_wire_cached_stack.py build/t105b/native-ra-aux.elf cached 0x700
+PASS cached gate at 0x8c427228: with the MMU off the stack is used at 0x0c427fe0 and the guards read at 0x0c427900 and 0x0c427ff0; with it on at 0xac427fe0, 0xac427900 and 0xac427ff0 as before
+python3 tests/test_toy_cdda_stack_bound.py build/t105b --player build/t105b/native-worker.elf build/t105b/native _kui_toy_cdda_player_visit
+  _kui_native_readahead_aux_dispatch        1044  _kui_native_readahead_aux_dispatch 176 -> _toy_movie_ahead 88 -> _toy_ahead_pump 144 -> _toy_wire_stand 28 -> _toy_ahead_clear 16 -> indirect(592)
+  _kui_native_readahead_aux_init             112  _kui_native_readahead_aux_init 96 -> _kui_native_ra_cache_init 16
+PASS auxiliary stack bound: 1044 bytes deepest with every indirect call charged 352 or the player 88, 1100 with the gate; 1776 usable of 1792 (1.61 x)
+python3 tests/test_toy_cdda_card_linked.py build/t105b/native-worker.elf build/t105b/native build/t105b/native-ra-aux.elf
+  kui_toy_cdda_consumer_heartbeat 4 -> kui_toy_cdda_output_heartbeat 116 -> fill 56 -> kui_toy_cdda_card_heartbeat 28 -> take 12 -> feed 32 -> pour 52 -> drain 8
+  behind its gate, with 768 bytes asked for: kui_toy_cdda_output_heartbeat 116 -> fill 56 -> kui_toy_cdda_card_heartbeat 28 -> take 12 -> feed 32 -> pour 52 -> drain 8
+  call at 0x8c10451c (stack offset 0): lowest point 376 above the low end, 312 clear of the guard
+  call at 0x8c1045aa (stack offset -124): lowest point 252 above the low end, 188 clear of the guard
+PASS Test 85 consumer linked: 4 bytes deep on the worker's stack, fixed frames throughout, the gate's 24 bytes and a take of 104 among them; called from the completion only (2 sites, each after stack_valid); on the least stack stack_valid admits (256 bytes abo
+PASS Test 85 output linked: the consumer is the output's gate (the 4 bytes above are the gate and its question); the output behind it is 304 bytes deep, the card's heartbeat, the visit gate and its take among them, and is called only with 768 bytes of the priv
+python3 tests/test_toy_cdda_card_linked.py --self-test build/t105b/native-worker.elf build/t105b/native build/t105b/native-ra-aux.elf
+  refused  a larger heartbeat frame, linked and compiled: with the 768 bytes the output asks for, 704 clear of the guard for an output of 876 (needs
+  refused  a frame the linked code does not have: kui_toy_cdda_card_heartbeat: linked frame 28, the compiler's 60
+  refused  a frame of no fixed size: kui_toy_cdda_consumer_heartbeat has a dynamic frame, not a fixed one
+  refused  a take that goes deep: with the 768 bytes the output asks for, 704 clear of the guard for an output of 2292 (need
+  refused  a take that calls on, deep: with the 768 bytes the output asks for, 704 clear of the guard for an output of 2212 (need
+  refused  a take through a pointer: src/loader/toy_cdda_output.c:take calls through a pointer
+  refused  a routine outside the graph with a frame: _kui_toy_cdda_squeeze, which the compiler's graph does not name, uses the stack (frame 16,
+  refused  a routine outside the graph with a frame: _memset, which the compiler's graph does not name, uses the stack (frame 16, 0 calls)
+  refused  less room asked for the output: with the 256 bytes the output asks for, 192 clear of the guard for an output of 304 (needs
+  refused  the output ahead of the gate's question: the gate does not ask for its room first: [['kui_toy_cdda_output_heartbeat'], ['kui_vmu_na
+  refused  the output called past its gate: recursion through kui_toy_cdda_consumer_heartbeat -> kui_toy_cdda_output_heartbeat -> kui_
+  refused  a gate that calls on: the output's gate calls ['kui_toy_cdda_card_tick', 'kui_toy_cdda_output_heartbeat', 'kui_v
+  refused  a gate that saves more: with the 768 bytes the output asks for, 704 clear of the guard for an output of 808 (needs
+  refused  another caller: the consumer is called by ['kui_vmu_native_passive_complete', 'reader_cooperative_service'
+  refused  a call through a pointer elsewhere: kui_toy_cdda_consumer_heartbeat calls through a pointer
+  refused  a call before stack_valid: a call of the consumer not after stack_valid on every path
+  refused  the consumer's address in a table: the consumer's address is in the linked image outside the completion's literals
+  refused  less room in stack_valid: on the least stack admitted, 0 bytes for a consumer of 4 (needs 1.5 x)
+  refused  recursion: recursion through kui_toy_cdda_consumer_heartbeat -> kui_toy_cdda_output_heartbeat -> kui_
+PASS Test 85 consumer linked, self-test: all 19 altered readings refused
+python3 tests/test_toy_cdda_output_linked.py build/t105b/native-worker.elf
+PASS kui_toy_cdda_squeeze as linked: 20000 words of eight samples equal to the test's own coder, every code, both ends of the signal and of the step and the moves it must not ask for among them; 776 instructions for eight samples at the most; no stack, no regi
+PASS the frames' way into the ring as linked: the words stored are the coder's, in their planes and round the ring's end, the write position and both coders in step, the G2 FIFO asked before each eight stores, a stretch out of time stopped between units; a kil
+python3 tests/test_toy_wire_linked_loops.py  build/t105b/native-ra-aux.elf 
+PASS kui_wire_words_lsb as linked: 400 runs equal to the byte steps, a block's CRC16 taken to zero and a damaged block's not; 41 instructions, 9 loads and 4 stores for four bytes; registers, stack and everything around the destination left alone
+PASS kui_wire_words_true as linked: 400 runs equal to the byte steps, a block's CRC16 taken to zero and a damaged block's not; 34 instructions, 5 loads and 4 stores for four bytes; registers, stack and everything around the destination left alone
+python3 tests/test_toy_wire_linked_ring.py build/t105b/native-ra-aux.elf
+PASS linked cache view: 6096 runs, every line of a run dropped once and nothing else (242409 lines); short runs left uncached; no memory but the stack touched
+python3 tests/test_toy_wire_linked_hot.py build/t105b/native-ra-aux.elf 
+PASS the window's state, the context's last three cache lines at 0xac421720, is used at its cached address 0x8c421720 only: 24 constants in the linked code, none at the uncached address
+python3 tests/test_toy_wire_linked_copy.py build/t105b/native-ra-aux.elf
+PASS kui_wire_copy as linked: 3302 copies exact, destinations and sources at every word of a line, nothing outside the destination written; 18797 lines claimed by MOVCA.L, each wholly inside its destination and wholly stored, its eight words loaded first; 20 i
