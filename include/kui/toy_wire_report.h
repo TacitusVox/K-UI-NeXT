@@ -335,6 +335,15 @@
  * another at a sector that failed its check when the low reader read it,
  * with no sector accepted between them, after which no window is opened. */
 enum { KUI_TOY_WIRE_SHUT_AFTER = 3 };
+/* The forced launch's build: every sector that takes the full check is
+ * answered as failed, and the report's row is labelled CD EC. Never the
+ * delivered main file. */
+#ifndef KUI_TOY_WIRE_SHUT_CONTROL
+#define KUI_TOY_WIRE_SHUT_CONTROL 0
+#endif
+#if KUI_TOY_WIRE_SHUT_CONTROL && !KUI_TOY_WIRE_SHUT
+#error "the control is Test 105's: build it with TOY_WIRE_SHUT=1"
+#endif
 _Static_assert(KUI_TOY_WIRE_SHUT_AFTER >= 1 && KUI_TOY_WIRE_SHUT_AFTER <= 15,
     "the row has four bits of the report's word, and lies below every sector address");
 #if KUI_TOY_WIRE_WHOSE && (!KUI_TOY_WIRE_TIMER || KUI_TOY_WIRE_TICK)

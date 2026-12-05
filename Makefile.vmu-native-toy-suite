@@ -112,6 +112,8 @@ endif
 ifeq ($(TOY_WIRE_STREAM),1)
 ifeq ($(TOY_WIRE_TICK),1)
 TOY_WIRE_TEST := 69
+else ifeq ($(TOY_WIRE_SHUT),1)
+TOY_WIRE_TEST := 105
 else ifeq ($(TOY_WIRE_WHOSE),1)
 TOY_WIRE_TEST := 104
 else ifeq ($(TOY_CDDA_SLIM),1)

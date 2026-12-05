@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 104), each
+"""The saved reports of a CD-music test's STREAM.TXT (Tests 84 to 105), each
 with its CD rows spelled out.
 
 usage: python3 -I tools/toy_cdda_report.py STREAM.TXT
@@ -43,6 +43,10 @@ LET_GO = {1: 'a handler of the game\'s was in the timer\'s entry', 2: 'outside a
              'reader\'s',
           6: 'the game\'s vector base was no longer the admitted one', 7: 'the game\'s table had been set up anew'}
 TIMERS_ROW, FIRST_ROW = 'CD T ON OFF ST LS COR CNT', 'CD TF A B'
+# Test 105 (SHUT): the windows given up at sectors that fail as stored, and
+# whether the rule ended the windows (docs/cdda-edc-rule-study.md). The
+# second label is the forced launch's build.
+SHUT_ROWS = ('CD E OW ER WT BAD ST SRC', 'CD EC OW ER WT BAD ST SRC')
 
 
 def pitch(word):
@@ -59,6 +63,24 @@ def which(bits):
     """Bit 1 TMU1, bit 2 TMU2."""
     names = [name for bit, name in ((2, 'TMU1'), (4, 'TMU2')) if bits & bit]
     return ' and '.join(names) if names else 'none'
+
+
+def shut(e, forced):
+    """Test 105 (SHUT): the read-ahead windows, and the rule after three that fail as stored."""
+    opened, errors, waiting, bad, word, source = e
+    counted, row = word >> 4, word & 15
+    print('   read-ahead windows (Test 105%s): %d opened for ordinary reads, %d given up for an error, %d given up '
+          'because a waiting read saw no growth for a quarter second; %d sectors failed their check' %
+          (', the forced launch\'s build' if forced else '', opened, errors, waiting, bad))
+    if source:
+        state = 'the disc is a source of windows'
+    elif row >= 3:
+        state = 'the rule has ended the windows for this session'
+    else:
+        state = ('the disc is no source of windows: the rule ended them before these statistics began, or the disc '
+                 'never was one')
+    print('   the rule: %d windows that held nothing given up at a sector that failed twice as stored, the row at %d; '
+          '%s' % (counted, row, state))
 
 
 def timers(t, f):
@@ -411,6 +433,9 @@ def read(rows, v):
     if TIMERS_ROW in v and len(v[TIMERS_ROW]) == 6:
         first = v.get(FIRST_ROW)
         timers(v[TIMERS_ROW], first if first and len(first) == 2 else None)
+    for label in SHUT_ROWS:
+        if label in v and len(v[label]) == 6:
+            shut(v[label], label != SHUT_ROWS[0])
 
 
 def main():

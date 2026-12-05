@@ -20,6 +20,26 @@ import sys
 
 TOOL = os.path.join("tools", "toy_cdda_report.py")
 BEFORE = os.path.join("docs", "evidence", "cdda-background-test-103", "console-2026-12-05")
+# Test 105 (SHUT): Test 104's console reports must read as recorded too, and
+# a harness built with the rule writes the windows' row, which the tool says
+# in words.
+TEST104 = os.path.join("docs", "evidence", "cdda-background-test-104", "console-2026-12-05")
+SHUT = {
+    "001": ["CD E OW ER WT BAD ST SRC", "25 0 2 5 0 1",
+            "read-ahead windows (Test 105): 37 opened for ordinary reads, 0 given up for an error, 2 given up because "
+            "a waiting read saw no growth for a quarter second; 5 sectors failed their check",
+            "the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; "
+            "the disc is a source of windows"],
+    "002": ["3 3 0 6 33 0", "3 opened for ordinary reads, 3 given up for an error, 0 given up because",
+            "the rule: 3 windows that held nothing given up at a sector that failed twice as stored, the row at 3; "
+            "the rule has ended the windows for this session"],
+    "003": ["13 12 4 97 21 1", "19 opened for ordinary reads, 18 given up for an error, 4 given up because",
+            "the rule: 2 windows that held nothing given up at a sector that failed twice as stored, the row at 1; "
+            "the disc is a source of windows"],
+    "004": ["0 0 0 0 0 0", "the rule: 0 windows that held nothing given up at a sector that failed twice as stored, "
+            "the row at 0; the disc is no source of windows: the rule ended them before these statistics began, or "
+            "the disc never was one"],
+}
 
 WANTED = {
     "001": ["TEST 104", "CD T ON OFF ST LS COR CNT", "25 0 40 0 0 0", "CD TF A B", "80000001 20002",
@@ -81,12 +101,17 @@ def main():
     if tool.returncode:
         sys.exit("FAIL the tool on the formatter's slots: %s" % tool.stderr.strip())
     found, problems = slots(tool.stdout), []
+    shut = "TEST 105" in tool.stdout
+    wanted_all = {name: [w.replace("TEST 104", "TEST 105") if shut else w for w in wanted] + (SHUT[name] if shut else [])
+                  for name, wanted in WANTED.items()}
     if sorted(found) != sorted(WANTED):
         problems.append("slots %s, not %s" % (sorted(found), sorted(WANTED)))
-    for name, wanted in WANTED.items():
+    for name, wanted in wanted_all.items():
         text = "\n".join(found.get(name, []))
         problems += ["slot %s lacks: %s" % (name, w) for w in wanted if w not in text]
         problems += ["slot %s says: %s" % (name, w) for w in NEVER.get(name, []) if w in text]
+        if not shut and "read-ahead windows (Test 105" in text:
+            problems.append("slot %s says something of Test 105's row" % name)
     old = subprocess.run([sys.executable, "-I", TOOL, os.path.join(BEFORE, "STREAM.TXT")], capture_output=True)
     with open(os.path.join(BEFORE, "reports.txt"), "rb") as handle:
         recorded = handle.read()
@@ -94,11 +119,21 @@ def main():
         problems.append("Test 103's console STREAM.TXT does not read as its recorded reports.txt")
     if b"the reader's timer" in old.stdout or b"CD T ON" in old.stdout:
         problems.append("Test 103's reports say something of the timers")
+    for folder, number in ((TEST104, 104),):
+        old = subprocess.run([sys.executable, "-I", TOOL, os.path.join(folder, "STREAM.TXT")], capture_output=True)
+        with open(os.path.join(folder, "reports.txt"), "rb") as handle:
+            recorded = handle.read()
+        if old.returncode or old.stdout != recorded:
+            problems.append("Test %d's console STREAM.TXT does not read as its recorded reports.txt" % number)
+        if b"read-ahead windows (Test 105" in old.stdout:
+            problems.append("Test %d's reports say something of Test 105's row" % number)
     if problems:
-        sys.exit("FAIL Test 104 report tool:\n  " + "\n  ".join(problems))
-    print("PASS Test 104 report tool: %d slots of the production formatter read in words (a timer kept; one let go "
+        sys.exit("FAIL Test %d report tool:\n  " % (105 if shut else 104) + "\n  ".join(problems))
+    print("PASS Test %d report tool: %d slots of the production formatter read in words (a timer kept; one let go "
           "under a wait and barred; no timer for a game that uses both; the marks and every count at its end); "
-          "Test 103's console reports read as recorded, byte for byte, with nothing said of the timers" % len(WANTED))
+          "Test 103's console reports read as recorded, byte for byte, with nothing said of the timers; Test 104's "
+          "read as recorded%s" % (105 if shut else 104, len(WANTED), "; Test 105's row of the windows read in words "
+          "in each slot" if shut else ""))
 
 
 if __name__ == "__main__":

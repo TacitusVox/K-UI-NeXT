@@ -99,19 +99,32 @@ int main(int argc, char **argv) {
     fill(0xff, false);
     format(text_[1]);
     unsigned rows_zero = labels(text_[0], zero, 64u, &used_zero), rows_full = labels(text_[1], full, 64u, &used_full);
-    assert(!strncmp(text_[1], "K-UI TOY COMMANDER REPORT\nTEST 104\nBUILD DEADBEEF0123\n", 54u));
+    assert(!strncmp(text_[1], KUI_TOY_WIRE_SHUT ? "K-UI TOY COMMANDER REPORT\nTEST 105\nBUILD DEADBEEF0123\n" :
+        "K-UI TOY COMMANDER REPORT\nTEST 104\nBUILD DEADBEEF0123\n", 54u));
     assert(rows_zero == rows_full);
     for(unsigned i = 0; i < rows_zero; ++i) assert(same_line(zero[i], full[i]));
     /* The two rows, the report's last, behind the music's, with all their
      * digits and with none. */
     assert(!strncmp(row(text_[1], "CD C VIS TICK HB LONG RND SEEK") + 54u, "CD T ON OFF ST LS COR CNT\n", 26u));
     assert(!strncmp(row(text_[1], "CD T ON OFF ST LS COR CNT"),
-        "FFFF FFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF\nCD TF A B\nFFFFFFFF FFFFFFFF\n ", 74u));
-    assert(!strncmp(row(text_[0], "CD T ON OFF ST LS COR CNT"), "0 0 0 0 0 0\nCD TF A B\n0 0\n ", 27u));
+        "FFFF FFFF FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF\nCD TF A B\nFFFFFFFF FFFFFFFF\n ", KUI_TOY_WIRE_SHUT ? 73u : 74u));
+    assert(!strncmp(row(text_[0], "CD T ON OFF ST LS COR CNT"), "0 0 0 0 0 0\nCD TF A B\n0 0\n ", KUI_TOY_WIRE_SHUT ? 26u : 27u));
+#if KUI_TOY_WIRE_SHUT
+    /* Test 105 (SHUT): its row is the report's last, behind them. */
+#define SHUT_ROW (KUI_TOY_WIRE_SHUT_CONTROL ? "CD EC OW ER WT BAD ST SRC" : "CD E OW ER WT BAD ST SRC")
+    assert(!strncmp(row(text_[1], "CD TF A B") + 18u, SHUT_ROW, strlen(SHUT_ROW)));
+    printf("  the row %s at its widest: %.*s; with every counter at zero: %.*s\n", SHUT_ROW,
+        (int)strcspn(row(text_[1], SHUT_ROW), "\n"), row(text_[1], SHUT_ROW),
+        (int)strcspn(row(text_[0], SHUT_ROW), "\n"), row(text_[0], SHUT_ROW));
+    fflush(stdout);
+    assert(!strncmp(row(text_[1], SHUT_ROW), "FFFFFFFF FFFFFFFE FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF\n ", 55u));
+    assert(!strncmp(row(text_[0], SHUT_ROW), "0 0 0 0 0 0\n ", 13u));
+#endif
     const unsigned room = KUI_TOY_REPORT_FILE_BYTES - 12u;
-    printf("PASS Test 104 report at its widest: %u rows, each of the report with every counter at zero, in its order, "
-           "CD T and CD TF with all their digits behind the music's rows, and the end mark; %u of %u places used, %u "
-           "free (the two rows take 100 of them)\n", rows_full - 4u, used_full, room, room - used_full);
+    printf("PASS Test %u report at its widest: %u rows, each of the report with every counter at zero, in its order, "
+           "CD T and CD TF with all their digits behind the music's rows%s, and the end mark; %u of %u places used, %u "
+           "free (Test 104's two rows take 100 of them)\n", KUI_TOY_WIRE_SHUT ? 105u : 104u, rows_full - 4u,
+        KUI_TOY_WIRE_SHUT ? ", Test 105's row behind them" : "", used_full, room, room - used_full);
     /* With the verified title's movie rows. */
     const unsigned music = rows_full;
     fill(0, true);
@@ -120,7 +133,8 @@ int main(int argc, char **argv) {
     format(text_[1]);
     rows_zero = labels(text_[0], zero, 64u, &used_zero);
     rows_full = labels(text_[1], full, 64u, &used_full);
-    assert(rows_zero == music + 5u && rows_full == music + 2u);
+    /* (Test 105's row at its widest takes the room of one more of them.) */
+    assert(rows_zero == music + 5u && rows_full == music + (KUI_TOY_WIRE_SHUT ? 1u : 2u));
     for(unsigned i = 0; i < rows_full; ++i) assert(same_line(zero[i], full[i]));
     printf("  with the verified title's five movie rows behind them: every CD row and the end mark; at the widest %u "
            "movie rows are left out whole (", rows_zero - rows_full);
@@ -135,6 +149,15 @@ int main(int argc, char **argv) {
     memset(sector, ' ', sizeof(sector));
     memcpy(sector, "HEADER\n", 7u);
     assert(fwrite(sector, 1, sizeof(sector), file) == sizeof(sector));
+    /* Test 105 (SHUT): the windows' row of each slot. 1: windows and no
+     * failure. 2: three windows counted from the start, and no source
+     * any more. 3: failing windows that held sectors, two counted, the
+     * windows going on; some given up waiting. 4: no source and no word:
+     * the rule acted before the statistics began anew. */
+    static const struct { uint32_t open, error, abandoned, waiting, bad, shut, source; } windows[] = {
+        {37u, 0u, 0u, 2u, 5u, 0u, 1u}, {3u, 3u, 0u, 0u, 6u, 0x33u, 0u}, {19u, 17u, 1u, 4u, 151u, 0x21u, 1u},
+        {0u, 0u, 0u, 0u, 0u, 0u, 0u},
+    };
     static const struct { const char *what; struct kui_wire_timers timers; } slots[] = {
         /* 1: 37 streams, each with TMU2, as found at the first start: TMU0
          * running, no priority, both controls 0002; nothing else. */
@@ -163,6 +186,13 @@ int main(int argc, char **argv) {
         memset(&wire, 0, sizeof(wire));
         wire.magic = KUI_TOY_WIRE_REPORT_MAGIC;
         wire.timers = slots[i].timers;
+        wire.other_windows = windows[i].open;
+        wire.drops[KUI_TOY_WIRE_DROP_ERROR] = windows[i].error;
+        wire.drops[KUI_TOY_WIRE_DROP_WAITING] = windows[i].waiting;
+        wire.check_bad = windows[i].bad;
+        wire.shut = windows[i].shut;
+        ra_.stats.abandoned = windows[i].abandoned;
+        ra_.suite_source = windows[i].source;
         memset(sector, ' ', sizeof(sector));
         const int n = snprintf(sector, sizeof(sector), "==== SLOT %03u ==== LAUNCH ====\nSURVEY 83 BUILD DEADBEEF0123\n%s\n",
             i + 1u, slots[i].what);

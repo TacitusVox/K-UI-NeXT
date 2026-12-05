@@ -442,6 +442,18 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
             w->timers.lost[0],w->timers.lost[1],w->timers.lost[2]},6u);
     toy_report_short(at,end,"CD TF A B",(uint32_t[]){w->timers.first[0],w->timers.first[1]},2u);
 #endif
+#if KUI_TOY_WIRE_SHUT
+    /* Test 105 (SHUT). OW: windows opened for ordinary reads. ER:
+     * windows given up for an error of any kind. WT: windows given
+     * up because a read waited at them and they did not grow. BAD:
+     * sectors that failed their check. ST: the rule's word
+     * (include/kui/toy_wire_report.h). SRC: 1 while the disc is a
+     * source of windows, 0 once the rule has ended that (or it
+     * never was one). The forced launch's row is CD EC. */
+    toy_report_short(at,end,KUI_TOY_WIRE_SHUT_CONTROL?"CD EC OW ER WT BAD ST SRC":"CD E OW ER WT BAD ST SRC",
+        (uint32_t[]){w->other_windows,w->drops[KUI_TOY_WIRE_DROP_ERROR]+ra->stats.abandoned,
+            w->drops[KUI_TOY_WIRE_DROP_WAITING],w->check_bad,w->shut,ra->suite_source},6u);
+#endif
 #else
     toy_report_short(at,end,"BIG N S BACK",
         (uint32_t[]){w->large_requests,w->large_sectors,w->large_returned},3u);
@@ -943,7 +955,11 @@ static void toy_report_format(char *text,const struct kui_native_ra_public *ra,
      * spending no start over (LEND); Test 96: Test 95's with ports 62 and
      * 63 marked playing while the music is keyed (RESERVE); Test 97: marked
      * from the prime on (RESERVE). */
-#if KUI_TOY_WIRE_WHOSE
+#if KUI_TOY_WIRE_SHUT
+    /* Test 105: Test 104's with the rule after windows that fail as stored
+     * (SHUT). */
+    test=105u;
+#elif KUI_TOY_WIRE_WHOSE
     /* Test 104: Test 103's with the rule of whose a borrowed timer is
      * (WHOSE). */
     test=104u;
