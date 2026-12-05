@@ -1288,7 +1288,7 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         } else {
             cdda_reader=true;
             log("CD music: New (X) with Virtual VMU Off takes the CD music reader");
-            log("CD music reader: music plays with MANATEE or NAMIHEI drivers only");
+            log("CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only");
             /* The owner's images have raw tracks; cooked ones are untested. */
             for(unsigned i=0;i<image->count;i++)
                 if(image->tracks[i].sector_bytes==KUI_GAME_DATA_BYTES) {

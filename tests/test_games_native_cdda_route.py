@@ -54,7 +54,7 @@ MDK2 = ("MDK2", 750804, 0x682D90E3, "cdda-native-mdk2.kui")
 
 TAKES = "CD music: New (X) with Virtual VMU Off takes the CD music reader"
 US_TOY = "CD music: the US Toy Commander takes the CD music reader"
-DRIVERS = "CD music reader: music plays with MANATEE or NAMIHEI drivers only"
+DRIVERS = "CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only"
 READER = "Retail boot reader: CD music reader, New (X), physical VMUs"
 BOTH = " Set CD music Off and Background loading Off"
 MUSIC = " Set CD music Off"
