@@ -577,4 +577,11 @@ behind before a game starts. It is shared start-up code for every reader
 and every game, so it needs its own study: which ranges (the game's
 free memory above its program, less the reader's resident parts,
 lease and the running stage), the time it adds to each launch, and
-the console comparison the launch policy asks for. Not started.
+the console comparison the launch policy asks for.
+
+The owner asked for it on 5 December 2026, with round 1 kept as a
+checkpoint first ([cdda-checkpoint-round-1.md](cdda-checkpoint-round-1.md)).
+The design, for the CD music reader only: zero the memory from the
+program's end to the stage (`8CE00000`) right after the program's
+checksum, with its time in the launch record:
+[cdda-leftover-memory-clear.md](cdda-leftover-memory-clear.md). Not built.

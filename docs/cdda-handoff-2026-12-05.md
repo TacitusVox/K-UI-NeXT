@@ -48,6 +48,10 @@ withdrawn.
    288,060, inside TITLE.PAK. So the exit rule is not the cause.
    Diagnosis, free checks and a diagnostic reader's spec:
    [cdda-kanon-monaco-diagnosis.md](cdda-kanon-monaco-diagnosis.md).
+   Since then: the third diagnostic found the cause (a length word Kanon
+   never sets, holding K-UI's leftover memory), and the next reader is
+   designed, not built:
+   [cdda-leftover-memory-clear.md](cdda-leftover-memory-clear.md).
 2. **Monaco Grand Prix PAL (rule a) restarts before the bootstrap
    screen.** Its launch record is on the card, so the reader's first
    stage had begun. Program 2,092,772 bytes, the largest of the 14.
