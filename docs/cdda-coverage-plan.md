@@ -444,6 +444,10 @@ report file, which has 91 free slots.**
    freeze). For a refusal, the sentence on screen.
 5. Afterwards send `KUI/SURVEY/STREAM.TXT` and the notes. No timing files.
 
+**A2 is done, 5 December:** the ten parts and the sound-driver archive came
+again, complete and equal to the recorded corpus in every program's hash
+([intake](evidence/cd-audio-corpus-2026-11-20/reupload-2026-12-05.txt)).
+B2 is the next step. As asked on 4 December:
 **The owner (A2):** upload the ten `CD-audio-NN.zip` parts of the 20
 November run again (`tools/kui-library-startup-bundle-README.md`, `--cd-audio`;
 the sound-driver archive is still here).

@@ -1,0 +1,34 @@
+The CD-audio startup bundle of 20 November, uploaded again on 5 December 2026 (step A2
+of docs/cdda-coverage-plan.md). The archives hold game programs and stay outside the
+repository; this file lists them by hash so a later study can name its inputs.
+
+Archives as received (SHA-256, bytes, name):
+  ec0e7811aa789e76434046ce88c6452a59983bf2c529ef42c255f688bcbce112  25677866  CD-audio-01.zip
+  bd63059fe92acfee192ec8ce0324c662f785afbedb871ee1405c0b5805e16593  25744829  CD-audio-02.zip
+  3aed3a4a7192eabf3991ceaf219b21e8b1f54aaa5821d01527e09aa07696cbe8  25862397  CD-audio-03.zip
+  1dffc0d4d2dce71e2c32ccee85dce4a0ea63c8f613d10f9931de1247f9228900  26104129  CD-audio-04.zip
+  c27ca4a15a5dd8ce598451b4474c579043dd6e40785ca0fe59dff34f39721b77  26157120  CD-audio-05.zip
+  68613b353669d5fac54ef0da33d64b1ea541960c27129d0df930815ebc3f7b64  26084069  CD-audio-06.zip
+  f69e103a294bcef4ce152a0e6099251365788a644a18a3810d08281615f9a636  25965525  CD-audio-07.zip
+  8c4db0e4d61cda36ab46b6846481b9d4c5bb132da9271e2559ed8b8007edf41c  26185081  CD-audio-08.zip
+  28ee58e167725fbadf20ec549108ce5bc5fe5786e93e76e5d0c8925284dda823  26224535  CD-audio-09.zip
+  6316e8b9762781356313ba2c1caa93f785a72e92c5d35ee9267b2978c0b32e96  14072282  CD-audio-10.zip
+  b35152da53db2465aab89d0c928867d01edbede8732722111ca3d8e3b1ef3b0d   8766199  CD-audio-sound-drivers.zip
+
+Checked on the computer, nothing run on a console:
+  The ten parts are one run (run_id bd6f4d699a384498895f8990a848ab8e, library version
+  2.5, --cd-audio): every part tests clean and lists the same 1,484 images (426 bundled,
+  74 duplicates of a bundled startup, 952 without CD audio, 32 unreadable).
+  All 426 per-game archives are present, each in the part its entry names, each tests
+  clean; unpacked: 2,617 files, 989,551,655 bytes.
+  The 426 ids are the 426 of games.json here, and every program's size and SHA-256
+  equals the recorded one. Every unpacked boot file was hashed again: 426 of 426 equal.
+  The sound-driver archive is byte for byte the one received on 28 November.
+  By gates.json and the coverage plan's grouping: A 82, B 39, C 51, D 43, E 148, F 63.
+  Group B: 39 discs, 39 distinct programs, all present. By the recorded gates, 34 have
+  no exit place found and 5 have exits found that are not guarded (Tantei Shinshi Dash,
+  Unreal Tournament, Donald Duck Goin' Quackers, Yamazaki, Record of Lodoss War J).
+  Four of the 39 are discs of several programs (DreamOn HW2, DreamOn 5, Dreamcast
+  Generator, Official Sega Dreamcast Magazine January 2000).
+
+Not done here: the study of group B's programs (B2). This is the intake only.
