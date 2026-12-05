@@ -1,0 +1,43 @@
+Test 105 on the console, 5 December 2026: seven saved reports, read with
+tools/toy_cdda_report.py (reports.txt). Every one says TEST 105, BUILD 0b7ba38f8142.
+The owner saved a report on both launches of each game, so there are two of each.
+
+slot game            build's row  music s  windows  given up  waiting  failed  word  SRC  read again/s  rebuilt  run dry  timer
+000  POD SpeedZone   CD E             0.0       19         0        0       0     0    1             -        -        0  none (54 streams)
+001  POD SpeedZone   CD E           117.7       58         0        2       2     0    1          0.31     6.4%        0  none (219)
+002  Toy Commander   CD E             1.4       27         0        0      11     0    1             -     9.7%        0  TMU (785)
+003  Toy Commander   CD E           345.9       32         0        0       0     0    1          2.32     8.5%        0  TMU (864)
+004  ChuChu Rocket   CD E            13.8        3         0        0       1     0    1             -     6.5%        0  TMU (9)
+005  ChuChu Rocket   CD E            92.2        9         0        0       0     0    1          0.50     6.9%        0  TMU (73)
+006  ChuChu Rocket   CD EC (forced)  86.9        3         3        0       6    33    0          0.25     6.6%        0  TMU (34)
+
+(windows: opened for ordinary reads; failed: sectors that failed the window's check;
+read again/s: card blocks read again a second of music; "-": too little music to rate.)
+
+All seven: no ring run dry, no play refused or lost, first error 0000, no timer let go,
+no wait ended by the clock.
+
+The six ordinary sessions: the rule never acted (given up for an error 0, word 0, SRC 1),
+as hoped. Sectors that failed their check (2, 11, 1) were damaged on the wire and read
+again, as in earlier tests; none failed twice running. POD's 2 waiting windows are of the
+kind seen before (14 in 3,621).
+
+The forced launch: exactly the model's row. Three windows opened, three given up at the
+second failed check, none waiting, six failed checks, the word 33, the flag 0, and no
+window after. The game played with its music; the owner noticed little difference. So
+the rule is reached at ChuChu Rocket's pace of calls, and a window given up for an error,
+which no console run had had, comes out on the console as on the model.
+
+Beside earlier sessions: POD read again 0.31 a second (Test 104: 0.51), rebuilt 6.4%
+(6.44%). ChuChu Rocket 0.50 (0.34), rebuilt 6.9% (6.64%). Toy Commander, its first run on
+Test 104's code: 2.32 a second and 8.5% (Test 103's two sessions: 3.67 and 2.41, 9.49% and
+8.22%; Tests 101 and 102: 3.69 and 4.42). Nothing outside what those games showed before.
+
+New from Toy Commander on Test 104's rows: it leaves a spare timer free and every stream
+had it (785 and 864 streams); none let go.
+
+The owner's "slight lag" in Toy Commander: the reports show no cause. Its rates are
+inside its earlier sessions' and the rule did nothing in either launch. It is recorded as
+an impression; it was not compared with CONTROL/.
+
+Not sent, so not read: a list of the launches, launch times.

@@ -56,6 +56,20 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the EDC rule (Test 105): on the console 5 December, 0b7ba38f8142, 2026-12-05
+
+Seven reports from build `0b7ba38f8142`
+([reading](evidence/cdda-background-test-105/console-2026-12-05/reading.txt)).
+POD SpeedZone, PAL Toy Commander and ChuChu Rocket, two launches each:
+the rule never acted, no ring run dry, no play refused or lost, no first
+error, no timer let go, rates inside each game's earlier sessions. The
+forced launch of ChuChu Rocket: three windows given up, then none, the
+model's row exactly, and the game played. **Test 105 is the measured
+baseline.** Toy Commander, first run on Test 104's code: every stream had
+a spare timer. The owner noted a possible slight lag in Toy Commander,
+"nothing substantial"; the reports show no cause and it was not compared
+with `CONTROL/`. No launch times were sent.
+
 ## CD music reader, the EDC rule (Test 105): built and delivered 5 December, 0b7ba38f8142, 2026-12-05
 
 Built from the written spec and delivered; **not yet run on a console**
