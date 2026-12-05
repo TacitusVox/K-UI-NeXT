@@ -393,11 +393,22 @@ C(kui_vmu_native_passive_terminal):
     stc sr,r0
     or #0xf0,r0
     ldc r0,sr
+#if KUI_TOY_EXIT_STACK
+    /* Diagnostic: keep the exit's return address and the game's stack
+     * pointer for the page. The game never comes back here, so r1 is free. */
+    mov.l .Lterminal_witness,r0
+    sts pr,r1
+    mov.l r1,@r0
+    mov.l r15,@(4,r0)
+#endif
     mov.l .Lterminal_stack,r15
     mov.l .Lterminal_report,r0
     jmp @r0
     nop
     .align 2
+#if KUI_TOY_EXIT_STACK
+.Lterminal_witness: .long C(kui_toy_exit_witness)
+#endif
 .Lterminal_stack: .long RUNTIME_STACK_TOP
 .Lterminal_report: .long C(kui_vmu_native_passive_report)
     .size C(kui_vmu_native_passive_terminal),.-C(kui_vmu_native_passive_terminal)

@@ -1505,6 +1505,36 @@ static void toy_storage_page(const struct kui_native_ra_public *ra,
 }
 #endif
 #endif
+#if KUI_TOY_EXIT_STACK
+/* Diagnostic: the terminal hook writes the exit's PR and the game's SP here
+ * (vmu_native_passive_hooks.S). For a caught exit (0x100) the page shows
+ * them and 256 bytes of the game's stack, 128 on each of two pages. The
+ * bytes are read through the address the game used: its newest stack words
+ * may still be in the write-back data cache. */
+uint32_t kui_toy_exit_witness[2];
+static bool toy_exit_stack_rows(unsigned page) {
+    uint32_t sp=kui_toy_exit_witness[1];
+    if(state.error!=UINT32_C(0x100) || !sp) return false;
+    retail_display_values("EXIT PR SP BYTES FROM",(uint32_t[3]){
+        kui_toy_exit_witness[0],sp,page*128u},3u);
+    if((sp&3u) || sp<UINT32_C(0x8c000000) || sp>UINT32_C(0x8d000000)-256u) {
+        retail_display_line("EXIT SP OUT OF RAM");
+        return true;
+    }
+    const uint32_t *words=(const uint32_t *)(uintptr_t)(sp+page*128u);
+    for(unsigned i=0u;i<32u;i+=5u) {
+        char line[48],*out=line;
+        for(unsigned k=i;k<i+5u && k<32u;k++) {
+            uint32_t value=words[k];
+            for(unsigned d=0u;d<8u;d++) *out++="0123456789ABCDEF"[(value>>(28u-4u*d))&15u];
+            *out++=' ';
+        }
+        out[-1]=0;
+        retail_display_line(line);
+    }
+    return true;
+}
+#endif
 static void report(void) {
 #if KUI_TOY_CDDA_OUTPUT
     /* Test 85 (OUTPUT): nothing of the CD music sounds on behind the
@@ -1594,6 +1624,9 @@ static void report(void) {
     }
 #endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_TOY_EXIT_STACK
+    for(unsigned exit_page=0u;;exit_page^=1u) {
+#endif
 #if KUI_NATIVE_TOY_HEADER_REPLAY || KUI_TOY_SUITE_MODE
     retail_display_values("FAULT CODE AT VALUE EXPECT RESULT",(uint32_t[5]){
         state.error,state.fault_at,state.fault_value,state.fault_expect,state.runtime_result},5u);
@@ -1645,6 +1678,13 @@ static void report(void) {
 #endif
     retail_display_values("FRAME PR SR COPY PR SR",(uint32_t[5]){
         state.frame_address,state.frame_pr,state.frame_sr,completion_frame.pr,completion_frame.sr},5u);
+#if KUI_TOY_EXIT_STACK
+    if(!toy_exit_stack_rows(exit_page)) break;
+    retail_display_line(exit_page?"PAGE 2 OF 2 / PHOTO BOTH / POWER OFF":"PAGE 1 OF 2 / PHOTO BOTH / POWER OFF");
+    retail_display_pause(360u);
+    retail_display_restore(&display);
+    }
+#endif
     retail_display_line("PHOTO / POWER OFF");
 #elif KUI_VMU_NATIVE_READONLY_PROBE
     retail_display_line("AUTOMATIC NATIVE READ-ONLY VMU TEST");
