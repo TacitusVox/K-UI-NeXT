@@ -3,6 +3,17 @@
 #include "kui/vmu_native_patch.h"
 #include "kui/vmu_native_terminal_dispatch.h"
 #include <string.h>
+/* An argument, a value or an expression that only K-UI's second pass has
+ * (KUI_NATIVE_EXIT_RULES). Without it each expands to today's text. */
+#if KUI_NATIVE_EXIT_RULES
+#define EXIT_RULES_PARAM(declaration) ,declaration
+#define EXIT_RULES_VALUE(value) ,value
+#define EXIT_RULES_PICK(rules_text,today_text) rules_text
+#else
+#define EXIT_RULES_PARAM(declaration)
+#define EXIT_RULES_VALUE(value)
+#define EXIT_RULES_PICK(rules_text,today_text) today_text
+#endif
 struct witness {uint16_t at,word;};
 #if KUI_NATIVE_STAGE_FAST_SCAN
 #include "kui/native_scan_bytes.h"
@@ -75,7 +86,7 @@ static bool exit_early_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t a
  * loader may own one bootstrap load; an unknown consumer never becomes safe
  * merely because both adjacent SDK exits can be intercepted. */
 static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,
-    size_t exec) {
+    size_t exec EXIT_RULES_PARAM(size_t boot)) {
     unsigned vectors=0u,boots=0u;
     for(size_t at=0;at+2u<=bytes;at+=2u) {
         uint16_t op=u16(p+at);uint32_t address,value;
@@ -85,7 +96,7 @@ static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t p
             if(at!=pair && at!=pair+16u) return false;
             ++vectors;
         } else if(physical(value)==UINT32_C(0x0c008300)) {
-            if(exec==SIZE_MAX || at!=exec+78u) return false;
+            if(exec==SIZE_MAX || at!=exec+EXIT_RULES_PICK(boot,78u)) return false;
             ++boots;
         }
     }
@@ -510,6 +521,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
     if(early) {
         unsigned loaders=0u,prologues=0u;
         size_t selected=SIZE_MAX;
+#if KUI_NATIVE_EXIT_RULES
+        bool ordinary=false;
+#endif
         for(size_t at=0;at+24u<=bytes;at+=4u) {
             if(u16(p+at)!=UINT16_C(0x2fe6)) continue;
             if(exec_prologue(p,bytes,at)) ++prologues;
@@ -518,6 +532,18 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
                 selected=at;
                 if(++loaders>1u) return false;
             }
+#if KUI_NATIVE_EXIT_RULES
+            /* Rule c, family 14: beside the early pair the ordinary loader's
+             * shape counts as the loader, with its unused halfword 0 and its
+             * seventh call reaching the pair's first routine. It is held as
+             * family 1 holds the same loader: its entry window and the
+             * census, with its load of the boot entry at + 108. */
+            else if((rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_EARLY_LOADER)) &&
+               exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape)) {
+                selected=at;ordinary=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_EARLY_LOADER);
+                if(++loaders>1u) return false;
+            }
+#endif
         }
         /* A corrupted bootstrap literal/thunk must not erase evidence of a
          * loader and downgrade the image to the pair-only capability. */
@@ -525,8 +551,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         int firmware=loaders||prologues?0:
             firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry);
         if(firmware<0 || (firmware && !firmware_exit_no_crt(p,bytes)) || prologues!=loaders ||
-           (!firmware && !early_consumers(p,bytes,load,pair,selected)) ||
-           (loaders && !exec_compact_no_external_interiors(p,bytes,load,selected))) return false;
+           (!firmware && !early_consumers(p,bytes,load,pair,selected EXIT_RULES_VALUE(ordinary?108u:78u))) ||
+           (EXIT_RULES_PICK(loaders && !ordinary,loaders) &&
+            !exec_compact_no_external_interiors(p,bytes,load,selected))) return false;
         uint32_t entries=loaders||firmware?3u:2u;
         struct kui_vmu_native_patch_window windows[8]={
             {load+(uint32_t)pair,8u},{load+(uint32_t)pair+8u,12u}};
@@ -544,7 +571,8 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             .load=load,.image_bytes=(uint32_t)bytes,.count=entries,
             .entries={load+(uint32_t)pair,load+(uint32_t)pair+8u,entries==3u?windows[2].begin:0u,0u},
             .bios_vector_literal=load+(uint32_t)pair+0x1cu,
-            .exec_thunk=loaders?load+(uint32_t)selected+76u:0u,.cleanup=cleanup};
+            .exec_thunk=loaders?load+(uint32_t)selected+EXIT_RULES_PICK((ordinary?106u:76u),76u):0u,
+            .cleanup=cleanup};
 #if KUI_NATIVE_EXIT_RULES
         if(rule_family) {
             out->family=rule_family;

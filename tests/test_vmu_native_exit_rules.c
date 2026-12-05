@@ -243,10 +243,72 @@ static void rule_b_tests(void) {
     fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FAMILY);
     no_rule(image,sizeof(image));
 }
+/* Rule c's shape: the early pair of early_fixture() and the ordinary loader
+ * of fixture(), whose seventh call reaches the pair's first routine. */
+static void early_pair_ordinary_loader(uint16_t fill) {
+    fixture();memcpy(kept,image+exec,0x9cu);
+    early_fixture(fill);memcpy(image+exec,kept,0x9cu);word(image+exec+0x90u,load+early);
+}
+/* Rule c, family 14: the early pair and exactly one loader, the ordinary one
+ * with its unused halfword 0. */
+static void rule_c_tests(void) {
+    struct kui_vmu_native_exit out;
+    for(unsigned f=0u;f<2u;f++) {
+        /* The pair's own fill halfword is either value, as for family 7. */
+        early_pair_ordinary_loader(f?UINT16_C(0xffff):0u);
+        is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_EARLY_LOADER,&out);
+        CHECK(out.count==3u && out.entries[0]==load+early && out.entries[1]==load+early+8u &&
+            out.entries[2]==load+exec && !out.entries[3] && out.exec_thunk==load+exec+106u);
+        CHECK(out.bios_vector_literal==load+early+0x1cu && out.cleanup==load+0x760u);
+        CHECK(kui_vmu_native_exit_window(&out,0u)==8u && kui_vmu_native_exit_window(&out,1u)==12u &&
+            kui_vmu_native_exit_window(&out,2u)==12u);
+    }
+    early_pair_ordinary_loader(0u);windows_and_aliases(KUI_VMU_NATIVE_EXIT_EARLY_LOADER,early,early+8u);
+    /* The loader's entry window is scanned; its body past the window is
+     * held as family 1 holds it, by the census and not by a closure. */
+    early_pair_ordinary_loader(0u);word(image,load+exec+2u);no_rule(image,sizeof(image));
+    early_pair_ordinary_loader(0u);word(image,load+exec+40u);
+    is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_EARLY_LOADER,&out);
+    /* Every instruction of the loader and of the pair, and the loader's
+     * unused halfword as 0xffff. */
+    for(unsigned at=0u;at<sizeof(exec_words);at+=2u) {
+        early_pair_ordinary_loader(0u);image[exec+at]^=1u;no_rule(image,sizeof(image));
+    }
+    for(unsigned at=0u;at<0x1au;at+=2u) {
+        early_pair_ordinary_loader(0u);image[early+at]^=1u;no_rule(image,sizeof(image));
+    }
+    early_pair_ordinary_loader(0u);halfword(image+exec+114u,0xffffu);no_rule(image,sizeof(image));
+    /* The seventh call must reach the pair's first routine; the boot entry
+     * and the thunk's context are the loader's own. */
+    early_pair_ordinary_loader(0u);word(image+exec+0x90u,load+early+8u);no_rule(image,sizeof(image));
+    early_pair_ordinary_loader(0u);word(image+exec+0x90u,load+0x720u);no_rule(image,sizeof(image));
+    early_pair_ordinary_loader(0u);word(image+exec+0x94u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    early_pair_ordinary_loader(0u);word(image+exec+0x98u,load+0x748u);no_rule(image,sizeof(image));
+    /* At most one loader of any kind: a second ordinary one, a compact one
+     * as well, and a loader prologue without its loader. */
+    early_pair_ordinary_loader(0u);memcpy(image+0x600u,image+exec,0x9cu);no_rule(image,sizeof(image));
+    pvr_fixture(true);memcpy(kept,image+exec,0x78u);early_pair_ordinary_loader(0u);
+    memcpy(image+0x600u,kept,0x78u);no_rule(image,sizeof(image));
+    early_pair_ordinary_loader(0u);memcpy(image+0x600u,image+exec,24u);no_rule(image,sizeof(image));
+    /* The PVR loader beside the early pair is not a rule of this round. */
+    pvr_fixture(false);memcpy(kept,image+exec,0xa8u);early_fixture(0u);
+    memcpy(image+exec,kept,0xa8u);word(image+exec+0x98u,load+early);no_rule(image,sizeof(image));
+    /* An unknown consumer, a load of the boot entry anywhere but the
+     * loader's, and a firmware check beside the loader. */
+    for(unsigned target=0u;target<2u;target++) {
+        early_pair_ordinary_loader(0u);
+        long_load(0x80u,3u,0x100u,target?UINT32_C(0x8c008300):UINT32_C(0x8c0000e0));no_rule(image,sizeof(image));
+    }
+    early_pair_ordinary_loader(0u);firmware_check();no_rule(image,sizeof(image));
+    /* The early pair alone is family 7's, today's. */
+    early_fixture(0u);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR);
+    no_rule(image,sizeof(image));
+}
 int main(void) {
     checks=0u;
     rule_a_tests();
     rule_b_tests();
+    rule_c_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }
