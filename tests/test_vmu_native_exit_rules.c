@@ -304,11 +304,72 @@ static void rule_c_tests(void) {
     early_fixture(0u);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR);
     no_rule(image,sizeof(image));
 }
+/* Rule d's shape: the PVR pair, the compact loader and the firmware check. */
+static void pvr_compact_firmware(void) {pvr_fixture(true);firmware_check();}
+/* Rule d, family 15: a PVR pair, exactly one loader and it is the compact
+ * one, and the firmware check as the fourth entry. */
+static void rule_d_tests(void) {
+    struct kui_vmu_native_exit out;
+    pvr_compact_firmware();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE,&out);
+    CHECK(out.count==4u && out.entries[0]==load+pair && out.entries[1]==load+pair+54u &&
+        out.entries[2]==load+exec && out.entries[3]==load+fw && out.exec_thunk==load+exec+76u);
+    CHECK(out.bios_vector_literal==load+pair+0x64u && out.cleanup==load+0x760u);
+    for(unsigned i=0u;i<4u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    windows_and_aliases(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE,pair,pair+54u);
+    pvr_compact_firmware();word(image,load+exec+2u);no_rule(image,sizeof(image));
+    pvr_compact_firmware();word(image,load+fw+2u);no_rule(image,sizeof(image));
+    /* No firmware check: the plain arrangement is family 3's, today's. */
+    pvr_fixture(true);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_PVR_COMPACT);
+    no_rule(image,sizeof(image));
+    /* Every instruction and constant of the check, of the loader and of
+     * the pair. */
+    for(unsigned at=0u;at<62u;at+=2u) {
+        pvr_compact_firmware();image[fw+at]^=1u;no_rule(image,sizeof(image));
+    }
+    for(unsigned at=0u;at<0x54u;at+=2u) {
+        pvr_compact_firmware();image[exec+at]^=1u;no_rule(image,sizeof(image));
+    }
+    for(unsigned at=0u;at<0x48u;at+=2u) {
+        pvr_compact_firmware();image[pair+at]^=1u;no_rule(image,sizeof(image));
+    }
+    /* The loader's load of the boot entry is the one the question is told
+     * of: a changed boot word, and a load of the boot entry or of the
+     * vector anywhere else, make the answer negative. */
+    pvr_compact_firmware();word(image+exec+0x70u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    pvr_compact_firmware();word(image+exec+0x74u,load+0x748u);no_rule(image,sizeof(image));
+    for(unsigned a=0u;a<3u;a++) for(unsigned target=0u;target<2u;target++) {
+        pvr_compact_firmware();
+        long_load(0x80u,3u,0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        no_rule(image,sizeof(image));
+    }
+    /* The check's body reads four of its six words itself. The other two
+     * (the first and the third) must be loaded by code before its entry:
+     * without either load the question finds no check. */
+    for(unsigned i=0u;i<3u;i+=2u) {
+        pvr_compact_firmware();halfword(image+0x510u+4u*i,0x0009u);no_rule(image,sizeof(image));
+    }
+    /* A restart routine's first instructions anywhere in the program. */
+    pvr_compact_firmware();
+    {static const uint16_t start[]={0x006a,0xc906,0x406a,0xc70e,0x6f02};
+     for(unsigned i=0u;i<5u;i++) halfword(image+0x680u+2u*i,start[i]);}
+    no_rule(image,sizeof(image));
+    /* A second loader, and a second check. */
+    pvr_compact_firmware();memcpy(image+0x680u,image+exec,0x78u);no_rule(image,sizeof(image));
+    pvr_compact_firmware();memcpy(image+0x700u,image+fw-4u,66u);no_rule(image,sizeof(image));
+    /* The question is asked beside the compact loader only. Beside the PVR
+     * loader the check's own loads of the vector are unknown consumers of
+     * today's census, and the ordinary pair with a compact loader is no
+     * rule of this round. */
+    pvr_fixture(false);firmware_check();no_rule(image,sizeof(image));
+    pvr_fixture(true);memcpy(kept,image+exec,0x78u);fixture();memset(image+exec,0,0x9cu);
+    memcpy(image+exec,kept,0x78u);firmware_check();no_rule(image,sizeof(image));
+}
 int main(void) {
     checks=0u;
     rule_a_tests();
     rule_b_tests();
     rule_c_tests();
+    rule_d_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }

@@ -179,7 +179,8 @@ static int firmware_exit_closed(const uint8_t *p,size_t bytes,uint32_t load,size
     return references!=63u?0:(global_pool==SIZE_MAX?1:2);
 }
 static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
-    size_t pair,bool early,bool pvr,const struct exit_shape *pair_shape,size_t *entry_out) {
+    size_t pair,bool early,bool pvr,const struct exit_shape *pair_shape,size_t *entry_out
+    EXIT_RULES_PARAM(size_t loader_boot)) {
     if(!p || !entry_out || bytes<62u || bytes>UINT32_C(0xc00000) ||
        (load&3u) || !direct(load) || physical(load)<UINT32_C(0x0c010000) ||
        bytes>UINT32_C(0x0d000000)-physical(load) || pair>bytes ||
@@ -215,11 +216,15 @@ static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
                 ++extra;
             }
         } else if(physical(value)==UINT32_C(0x0c008300)) {
-            if(early || at!=pair+pair_shape->boot) return -1;
+            /* K-UI's second pass, rule d: beside one compact loader, that
+             * loader's load of the boot entry stands beside the pair's. */
+            if(early || EXIT_RULES_PICK((at!=pair+pair_shape->boot && at!=loader_boot),
+                at!=pair+pair_shape->boot)) return -1;
             ++boots;
         }
     }
-    if(vectors!=(early?2u:3u) || boots!=(early?0u:1u)) return -1;
+    if(vectors!=(early?2u:3u) ||
+       boots!=(early?0u:EXIT_RULES_PICK((loader_boot==SIZE_MAX?1u:2u),1u))) return -1;
     if(!matches) return 0;
     int closed=extra==2u?firmware_exit_closed(p,bytes,load,selected,pair,pvr,early):0;
     if(!closed) return -1;

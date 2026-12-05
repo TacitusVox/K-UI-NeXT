@@ -549,7 +549,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
          * loader and downgrade the image to the pair-only capability. */
         size_t firmware_entry=SIZE_MAX;
         int firmware=loaders||prologues?0:
-            firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry);
+            firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry EXIT_RULES_VALUE(SIZE_MAX));
         if(firmware<0 || (firmware && !firmware_exit_no_crt(p,bytes)) || prologues!=loaders ||
            (!firmware && !early_consumers(p,bytes,load,pair,selected EXIT_RULES_VALUE(ordinary?108u:78u))) ||
            (EXIT_RULES_PICK(loaders && !ordinary,loaders) &&
@@ -605,9 +605,27 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         if(matched) {exec=at;exec_shape=shape;if(++count>1u) return false;}
     }
     uint32_t entries=3u;bool firmware=false;
+#if KUI_NATIVE_EXIT_RULES
+    /* Rule d, family 15: beside a PVR pair and exactly one loader, the
+     * compact one, the firmware question is asked as well, with the place
+     * of the loader's load of the boot entry. Its answer must be the
+     * firmware check, in a program without a restart routine: the check is
+     * the fourth entry and its census stands in place of consumers(), as
+     * for family 9. No check, or a negative answer, refuses. The question
+     * is asked beside no other loader. */
+    size_t fourth=SIZE_MAX;
+    if(count==1u && pvr && exec_shape.family==KUI_VMU_NATIVE_EXIT_PVR_COMPACT &&
+       (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE))) {
+        size_t firmware_entry=SIZE_MAX;
+        if(firmware_exit_extra(p,bytes,load,pair,false,true,&pair_shape,&firmware_entry,
+               exec+exec_shape.boot)<=0 || !firmware_exit_no_crt(p,bytes)) return false;
+        fourth=firmware_entry;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE);
+    }
+#endif
     if(!count && !loader_prologue) {
         size_t firmware_entry=SIZE_MAX;
-        int capability=firmware_exit_extra(p,bytes,load,pair,false,pvr,&pair_shape,&firmware_entry);
+        int capability=firmware_exit_extra(p,bytes,load,pair,false,pvr,&pair_shape,&firmware_entry
+            EXIT_RULES_VALUE(SIZE_MAX));
         if(capability<0) return false;
         if(capability) {
             if(!firmware_exit_no_crt(p,bytes)) return false;
@@ -626,7 +644,8 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         } else return false;
     } else if(count!=1u) return false;
     size_t crt=SIZE_MAX;
-    bool ordinary_consumers=firmware || consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,SIZE_MAX);
+    bool ordinary_consumers=firmware || EXIT_RULES_PICK(fourth!=SIZE_MAX ||,)
+        consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,SIZE_MAX);
     if(exec_shape.family==KUI_VMU_NATIVE_EXIT_PVR_CLEAR) {
         /* The reviewed extension is the PVR-clear executable family with
          * exactly one complete additional CRT restart entry. A malformed or
@@ -658,6 +677,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             exec=(size_t)(physical(common)-physical(load));entries=3u;
         }
     }
+#if KUI_NATIVE_EXIT_RULES
+    if(fourth!=SIZE_MAX) {entries=4u;crt=fourth;}
+#endif
     struct kui_vmu_native_patch_window windows[9]={
         {load+(uint32_t)pair,12u},{load+(uint32_t)pair+pair_shape.second,12u},{load+(uint32_t)exec,12u}};
     if(entries==4u) windows[3]=(struct kui_vmu_native_patch_window){load+(uint32_t)crt,12u};

@@ -34,7 +34,7 @@ static void firmware_fixture(unsigned kind) {
 static int result_at(const uint8_t *p,size_t n,uint32_t address,unsigned kind,size_t *out) {
     struct exit_shape shape=kind?(struct exit_shape){54u,0x64u,26u,{38u,46u,62u}}:
         (struct exit_shape){48u,0x58u,20u,{32u,40u,56u}};
-    return firmware_exit_extra(p,n,address,kind==2u?early:pair,kind==2u,kind==1u,&shape,out);
+    return firmware_exit_extra(p,n,address,kind==2u?early:pair,kind==2u,kind==1u,&shape,out EXIT_RULES_VALUE(SIZE_MAX));
 }
 static int result(unsigned kind) {
     size_t out=SIZE_MAX-1u;int status=result_at(image,sizeof(image),load,kind,&out);
@@ -98,9 +98,9 @@ static void synthetic(void) {
         }
     }
     firmware_fixture(0u);size_t out=123u;
-    CHECK(firmware_exit_extra(NULL,sizeof(image),load,pair,false,false,NULL,&out)==-1);
-    CHECK(firmware_exit_extra(image,sizeof(image),load,pair,false,false,NULL,&out)==-1);
-    CHECK(firmware_exit_extra(image,sizeof(image),load,pair,true,true,NULL,&out)==-1);
+    CHECK(firmware_exit_extra(NULL,sizeof(image),load,pair,false,false,NULL,&out EXIT_RULES_VALUE(SIZE_MAX))==-1);
+    CHECK(firmware_exit_extra(image,sizeof(image),load,pair,false,false,NULL,&out EXIT_RULES_VALUE(SIZE_MAX))==-1);
+    CHECK(firmware_exit_extra(image,sizeof(image),load,pair,true,true,NULL,&out EXIT_RULES_VALUE(SIZE_MAX))==-1);
     CHECK(out==123u);
     /* The peripheral-pointer source role closes its entire source pool,
      * including its start, rather than trusting a value or a code offset. */
@@ -127,7 +127,7 @@ static void synthetic(void) {
         firmware_fixture(1u);struct exit_shape shape={54u,0x64u,26u,{38u,46u,62u}};
         uint32_t fields[6];memcpy(fields,&shape,sizeof(fields));fields[field]^=UINT32_C(1)<<bit;
         memcpy(&shape,fields,sizeof(shape));out=123u;
-        CHECK(firmware_exit_extra(image,sizeof(image),load,pair,false,true,&shape,&out)==-1);CHECK(out==123u);
+        CHECK(firmware_exit_extra(image,sizeof(image),load,pair,false,true,&shape,&out EXIT_RULES_VALUE(SIZE_MAX))==-1);CHECK(out==123u);
     }
 #ifdef FIRMWARE_EXIT_INTEGRATED
     struct kui_vmu_native_exit e;
@@ -219,7 +219,7 @@ static void original(const char *path,int expected) {
         }
     }
     CHECK(found_pair!=SIZE_MAX);size_t out=123u;
-    int actual=firmware_exit_extra(p,(size_t)length,load,found_pair,is_early,is_pvr,&shape,&out);
+    int actual=firmware_exit_extra(p,(size_t)length,load,found_pair,is_early,is_pvr,&shape,&out EXIT_RULES_VALUE(SIZE_MAX));
     if(actual!=expected) for(size_t at=0;at+8u<=(size_t)length;at+=2u)
         if(firmware_exit_prefix(p,(size_t)length,at))
             fprintf(stderr,"firmware mismatch: result=%d expected=%d pair=%zx helper=%zx body=%d closed=%d\n",
@@ -248,7 +248,7 @@ static void original(const char *path,int expected) {
         CHECK(firmware_exit_body(p,(size_t)length,out));
         for(unsigned byte=0;byte<62u;byte++) for(unsigned bit=0;bit<8u;bit++) {
             p[out+byte]^=(unsigned char)(1u<<bit);size_t unchanged=123u;
-            CHECK(firmware_exit_extra(p,(size_t)length,load,found_pair,is_early,is_pvr,&shape,&unchanged)==-1);
+            CHECK(firmware_exit_extra(p,(size_t)length,load,found_pair,is_early,is_pvr,&shape,&unchanged EXIT_RULES_VALUE(SIZE_MAX))==-1);
             CHECK(unchanged==123u);p[out+byte]^=(unsigned char)(1u<<bit);
         }
     }
