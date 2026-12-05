@@ -1,0 +1,59 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Checkpoint-Round-1-05DEC2026-1504-CST-f178e0b.zip",
+  "prepared": "2026-12-05 15:04 CST (America/Chicago)",
+  "round": "checkpoint: CD music round 1, to go back to at any time (docs/cdda-checkpoint-round-1.md)",
+  "source_commit": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
+  "packaged_at": "10ad220135f6333153fbcbbe186a8d156be5377c",
+  "tag": "cdda-round-1-checkpoint",
+  "first_delivered_as": {
+    "package": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip",
+    "sha256": "c1b9168d1ff1dfd0dbd2b208efb0a48d82306a1371716af2d4391127b2018fe1"
+  },
+  "gui": {
+    "build": "f178e0bc09d5",
+    "replaced": "only if the Diagnostics first line names another build, and only after asking: a newer K-UI may carry other work"
+  },
+  "restore": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 353464,
+      "sha256": "1c64649e0c3b16c14fef4b1724795ac16e3ab5583453fb0857a121caf0451794",
+      "runtime": {
+        "build": "f178e0bc09d5",
+        "payload_bytes": 353400,
+        "crc32": "abe8fa2e"
+      },
+      "status": "round 1's CD music reader, its exact delivered bytes (docs/evidence/cdda-b2-round-1/); report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit f178e0bc09d5c8974bdd30aa32d643dea3229bf3: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 BUILD_ID=f178e0bc09d5 BUILD=build/<dir> build/<dir>/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    },
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3847860,
+      "sha256": "df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194",
+      "runtime": {
+        "build": "f178e0bc09d5",
+        "payload_bytes": 3847796,
+        "crc32": "addf6248"
+      },
+      "status": "K-UI f178e0bc09d5, its exact delivered bytes; identical to KUI/runtime.kui",
+      "recipe": "at commit f178e0bc09d5c8974bdd30aa32d643dea3229bf3, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f178e0bc09d5"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3847860,
+      "sha256": "df546ca83e47cd20326e4718b1dba61e0317676a245e2a03f4d6e8a75b669194",
+      "runtime": {
+        "build": "f178e0bc09d5",
+        "payload_bytes": 3847796,
+        "crc32": "addf6248"
+      },
+      "status": "K-UI f178e0bc09d5, its exact delivered bytes; identical to KUI/boot.kui",
+      "recipe": "at commit f178e0bc09d5c8974bdd30aa32d643dea3229bf3, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f178e0bc09d5"
+    }
+  ],
+  "retained": "KUI/SURVEY/STREAM.TXT (the test report file: round 1's reader writes no report into a different one and runs the same), every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "the report file, CONTROL files, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f178e0bc09d5",
+  "console": "not run again: the same bytes as round 1's delivered files, which the owner ran on 5 December 2026"
+}

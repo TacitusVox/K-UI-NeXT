@@ -9,7 +9,12 @@ pushed. Nothing is half-built.
 
 - **On the owner's card:** K-UI and CD music reader `f178e0bc09d5`
   (round 1), confirmed by Diagnostics. Going back: the archive's `CONTROL/`
-  (reader `0b7ba38f8142`, K-UI `8e1161da2808`).
+  (reader `0b7ba38f8142`, K-UI `8e1161da2808`). Since then the CD music
+  reader is the third exit diagnostic `c6cac9e5d0d9` (round 1's reader
+  plus a page for a caught exit).
+- **Checkpoint:** round 1's K-UI and CD music reader are kept as the tag
+  `cdda-round-1-checkpoint` with a restore archive:
+  [cdda-checkpoint-round-1.md](cdda-checkpoint-round-1.md).
 - **Round 1's record:** [cdda-b2-round-1.md](cdda-b2-round-1.md); console
   reading in `evidence/cdda-b2-round-1/console-2026-12-05/reading.txt`.
 - **The plan and what is left:** [cdda-coverage-plan.md](cdda-coverage-plan.md).
