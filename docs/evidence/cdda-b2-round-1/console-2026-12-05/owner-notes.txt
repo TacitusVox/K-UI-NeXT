@@ -26,3 +26,10 @@ The owner's answers the same day, with a second report file (STREAM-2.TXT, one m
 think is NTSC, it fixes the picture. PAL is screwed up.
 3. Ran it and attached stream.txt
 4. This game worked with CD music off. Forgot to mention."
+
+The owner, later the same day, with a third report file (STREAM-3.TXT) and a photograph:
+"Okay, THAT should be what you need. As for resets (9), universally I get a screen like what's
+attached. No option to reboot. I was talking about 8 for what worked with CD music off."
+The photographed page: HYBRID / BUILD F178E0BC09D5 / NATIVE; FAULT CODE AT VALUE EXPECT RESULT
+00000100 A05F6C04 0CFF0000 0C2355A0 00020020; FRAME PR SR COPY PR SR 8C39774C 8C0DE87A 600000F1
+00000000 00000000; PHOTO / POWER OFF; IMAGE/JOURNAL ONLY.

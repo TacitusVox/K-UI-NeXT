@@ -69,7 +69,12 @@ no Tennis Jinsei is silent for want of two free stream ports, a listed
 cause. The PAL Giga Wing's picture sits low on the owner's NTSC set.
 **Rule e has not run:** the owner's launch was the other F1 disc
 (V1.011), which is still refused as the study says. The soft resets and
-Motto Pro Yakyuu's refusal were not reported. Nothing is withdrawn.
+Motto Pro Yakyuu's refusal were not reported. Nothing is withdrawn. Later
+the same day: rule e's disc (V2.002) starts and plays; the soft reset on
+rules a, b, c, e and f is caught by the reader (its page, code `0x100`);
+Kanon leaves at the start and Monaco restarts before the bootstrap
+screen, both unexplained
+([handoff note](cdda-handoff-2026-12-05.md)).
 
 ## CD music round 1 (six exit rules, a new K-UI and reader): built and delivered 5 December, f178e0bc09d5, 2026-12-05
 

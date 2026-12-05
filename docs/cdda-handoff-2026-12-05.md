@@ -1,0 +1,86 @@
+# CD music: handoff note, 5 December 2026
+
+For whoever continues this thread. Read `AGENTS.md` first (the two standing
+requests at its end govern every step), then this page, then the pages it
+links. Branch: `claude/hopeful-franklin-iw92h9`. Everything is committed and
+pushed. Nothing is half-built.
+
+## Where it stands
+
+- **On the owner's card:** K-UI and CD music reader `f178e0bc09d5`
+  (round 1), confirmed by Diagnostics. Going back: the archive's `CONTROL/`
+  (reader `0b7ba38f8142`, K-UI `8e1161da2808`).
+- **Round 1's record:** [cdda-b2-round-1.md](cdda-b2-round-1.md); console
+  reading in `evidence/cdda-b2-round-1/console-2026-12-05/reading.txt`.
+- **The plan and what is left:** [cdda-coverage-plan.md](cdda-coverage-plan.md).
+- **Scoreboard of accepted work:** [accepted-progress.md](accepted-progress.md).
+
+## Round 1's result in one table
+
+| Rule | Discs run | Starts and runs | Soft reset caught |
+|---|---|---|---|
+| a | Tennis, Seimataisen, Gundam, Kanon, Monaco | 3 of 5 | yes (Tennis) |
+| b | Close To | yes | yes |
+| c | Giga Wing PAL, J, U | yes | yes (J) |
+| d | Toy Racer | yes, 1 dropout in 160 s | not tried |
+| e | F1 World Grand Prix T3001M V2.002 | yes, plays | yes |
+| f | Boku Doraemon | yes | yes |
+
+The known games and the US Toy Commander's route hold. No rule is
+withdrawn.
+
+## Open items, in the order I would take them
+
+1. **Kanon (rule a) leaves by itself right at the start.** The reader's
+   page with code `0x100` means the game reached a hooked exit with no
+   error. The exit routine is at `0x8C05DDE4`; the program calls it from
+   seven places (literals at `0x8C0179E8`, `0x8C01DA34`, `0x8C01EE1C`,
+   `0x8C01F0CC`, `0x8C01F38C`, `0x8C03E3D0`, `0x8C04030C`); two follow a
+   test by the routine at `0x8C040584`. Not known: which one runs, what
+   it tests, and whether Kanon starts under any other reader (ask the
+   owner for one launch with CD music Off; it costs nothing).
+2. **Monaco Grand Prix PAL (rule a) restarts before the bootstrap
+   screen.** Its launch record is on the card, so the reader's first
+   stage had begun. Program 2,092,772 bytes, the largest of the 14. Not
+   read yet.
+3. **The soft reset page in this test build** has no way out but the
+   power switch. That is the build's page for a caught exit, not a fault.
+   Round 1's README wrongly promised report pages there. If the owner
+   wants a restart from that page, it is a small reader change of its
+   own; ask first.
+4. **Boku no Tennis Jinsei is silent:** no two stream ports free, the
+   cause already in the plan (Bangai-O's group; a study).
+5. Then the plan's Stage 1 and 2 items as listed there.
+
+Closed: Giga Wing PAL's low picture (the game's own 50/60 Hz choice); the
+F1 refusal (the owner had launched V1.011, which is still refused by
+design; the library has three F1 discs).
+
+## Working rules that cost the owner usage when broken
+
+- Do only the step asked and what its spec names. Ask before any further
+  build, sweep, rerun or review, with what it answers and what it costs.
+- Recommend model, effort and ultracode at every step. Studies and
+  diagnoses of a failed console result: strongest model, max. Builds from
+  a written spec: high. Packaging, records, reading a clean result:
+  medium or low. Ultracode off unless the question is broad.
+- A README for the owner names what is needed back in its first lines,
+  and names a disc by product number **and version** when the library
+  has more than one.
+- Manual-copy ZIPs; a K-UI delivery carries identical `boot.kui` and
+  `runtime.kui`; run `tools/check_gui_lines.py` first and record the
+  delivered K-UI in `docs/gui-lines.json`.
+- The owner's game programs are never committed. In this session they
+  were read in place from a scratch folder that a new session will not
+  have; a study of Kanon or Monaco needs the owner's two startup bundles
+  (or the ten `CD-audio-NN.zip` parts) uploaded again.
+
+## Build recipes (round 1)
+
+- Reader: `make -f Makefile.vmu-native-toy-suite $(cat docs/evidence/cdda-edc-study-2026-12-05/switches.txt) TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 BUILD_ID=<12 hex> BUILD=build/<dir> build/<dir>/retail-toy-test-105.kui`
+- K-UI: `bash tools/build_distribution_gui.sh --candidate`, then
+  `python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id <12 hex>`.
+- Packaging and its checks: `docs/evidence/cdda-b2-round-1/package.py`.
+- The next round's `CONTROL/` files are
+  `docs/evidence/cdda-b2-round-1/kui-runtime-f178e0bc09d5.kui` and
+  `retail-native-cdda-f178e0bc09d5.kui`.

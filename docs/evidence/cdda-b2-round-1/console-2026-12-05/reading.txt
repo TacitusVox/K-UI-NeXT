@@ -67,3 +67,17 @@ Giga Wing PAL: the game's own 50/60 Hz choice; with the 60 Hz choice the picture
 this work. Closed.
 "This game worked with CD music off" (answer 4): which game is meant is not clear from the
 numbering; asked.
+
+Third report file (STREAM-3.TXT, reports-3.txt; slots 000 to 015 as before):
+slot 016  F1 World Grand Prix T3001M V2.002 (1,039,236 bytes, rule e's disc): starts and plays;
+55.4 s of music, 0 run dry, MANATEE 2, first error 0000. RULE E HOLDS for starting and playing.
+slots 017-021: Boku no Tennis Jinsei (a), Close To (b), Giga Wing J (c), Boku Doraemon (f), F1
+V2.002 (e), each launched again with no report saved: the soft resets. The owner: every one ends
+on the page photographed, code 0x100, with no way to restart but the power switch.
+Reading: code 0x100 is the page this test build shows when the game reaches a hooked exit with no
+error. So on all five rules tried the soft reset reached an exit the rule had found, and the
+reader caught it: no restart by itself, no black screen. That is the result the rules needed.
+The README was wrong to promise the two report pages and a Start to restart there; in this build
+only the report gesture gives those. Rule d (Toy Racer) has no soft reset on record.
+Kanon's page is the same page: Kanon reaches its own exit right at the start.
+Motto Pro Yakyuu (step 8): the owner's answer 4 was about it; it works with CD music Off.

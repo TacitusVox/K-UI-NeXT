@@ -238,6 +238,15 @@ stop after the bootstrap or a failed soft reset. Ultracode off.
 - **Not reported:** the soft reset on any rule, and Motto Pro Yakyuu's
   refusal.
 
+**Later the same day** (the owner's answers and two more report files):
+rule e's disc (T3001M V2.002) starts and plays, 55 s of music with no
+ring run dry. The soft reset on rules a, b, c, e and f ends on the
+reader's page with code `0x100`: the exit was one the rule had found and
+the reader caught it. That page has no restart in this test build; the
+README was wrong to promise the report pages there. Kanon leaves right
+at the start; Monaco restarts before the bootstrap screen. The PAL Giga
+Wing's picture is the game's own 50/60 Hz choice. Motto Pro Yakyuu works
+with CD music Off. [Handoff note](cdda-handoff-2026-12-05.md).
+
 Open after this round: why Kanon leaves and Monaco restarts (a reading
-of their two programs; the strongest model at max, ultracode off); rule
-e's disc; the soft resets.
+of their two programs; the strongest model at max, ultracode off).
