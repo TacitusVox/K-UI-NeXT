@@ -7,7 +7,9 @@ no source, recipe or delivered file changed. It replaces the order of
 findings and the owner's decisions of 29 November stand. Brought up to date
 the same day with the owner's decisions, the room note, the sweep's
 first sitting (Stage 1a), the room round's written spec and its build
-(Test 103, delivered, console test pending).
+(Test 103, delivered, console test pending). On 5 December: Test 104's
+console result, and study B2 with round 1's written spec
+([study](cdda-group-b-exit-study.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -235,7 +237,7 @@ named now:
 
 | Cause | Discs in A | What a fix needs |
 |---|---|---|
-| An AUDIO64 game takes channels 62 and 63 for its own sounds | 25 carry AUDIO64 (10 alone, 15 beside MANATEE) | A reading of that game's program, as Toy Commander had. First: which programs share a port picker, so one rule serves many |
+| An AUDIO64 game takes channels 62 and 63 for its own sounds | 25 carry AUDIO64 (10 alone, 15 beside MANATEE) | A reading of that game's program, as Toy Commander had. First: which programs share a port picker, so one rule serves many. **First look, 5 December** ([study](cdda-group-b-exit-study.md)): the shared picker is the SDK library's own; of group A's 25, 12 let it pick (3 only through it), 8 open ports from their own code, 5 are not classed. Toy Ranger carries Toy Commander's allocator at other addresses |
 | The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program |
 | An AUDIO64 MIDI/DA hybrid | 2 | Its own driver reading |
 | No two stream ports free: Bangai-O (3 discs, one run), Jet Coaster Dream 2 (run), Coaster Works (2, the US one run), Jet Coaster Dream | 7 | A study: where else the music's two channels can come from. The largest single cause in group A now |
@@ -312,7 +314,7 @@ What the study must answer:
 
 | Group | Question | Known today |
 |---|---|---|
-| B (39) | Which exit shapes do these programs have, and do a few cover most? Or can a reader with Virtual VMU Off run safely without the exit hooks, when a game loads another program? | The standalone New reader takes all 39 today with no exit hooks, but it holds none of the game's memory [count, doc] |
+| B (39) | Which exit shapes do these programs have, and do a few cover most? Or can a reader with Virtual VMU Off run safely without the exit hooks, when a game loads another program? | The standalone New reader takes all 39 today with no exit hooks, but it holds none of the game's memory [count, doc]. **Answered 5 December** ([study](cdda-group-b-exit-study.md)) [host]: gate by gate works for B. Six rules, each one arrangement of exit code the check already knows in parts, admit 14 of the 39; 13 pass the whole launch check. 12 more wait on the scanner's reading of data words, 6 are launcher discs, 7 have exit code of their own. Without the exit hooks the reader is not safe as it stands; that way belongs with step 6 |
 | C (51) | Each pool's place and size, and where else a lease could go when the pool covers the program | Pool sizes are recorded for four programs only [doc]. Tokyo Xtreme Racer leaves 272 bytes of its pool, so a smaller lease does not help it |
 | D (43) | A heartbeat without the controller hook: the game's own drive calls, with a borrowed timer behind them | Designed on paper on 29 November, not built. It changes the low residents every native reader shares, and wants one read-only measuring round first (`cdda-normal-use-plan.md`, Step 6 later) |
 
@@ -378,10 +380,10 @@ or low for packaging, records and routine reading.
 |---|---|---|---|
 | 1 | Sweep the untried games of group A on Test 102's file | Owner, one or two sittings | Reading the reports: medium. A game that misbehaves: strongest, max. Ultracode off |
 | 2 | Upload the `--cd-audio` startup bundle again (the ten archives of 20 November) | Owner | None |
-| 3 | Stage 2's study on the host, with a first look at which AUDIO64 programs share a port picker | Me | Strongest, max. Ultracode off if taken one group at a time (B first); on only if the owner wants B, C and D and the AUDIO64 programs read in one run |
+| 3 | Stage 2's study on the host, with a first look at which AUDIO64 programs share a port picker. **B and the AUDIO64 look: done 5 December** ([study](cdda-group-b-exit-study.md)); C and D are step B4 | Me | Strongest, max. Ultracode off if taken one group at a time (B first); on only if the owner wants B, C and D and the AUDIO64 programs read in one run |
 | 4 | Room for the reader (a short design note, then one round) | Me, then a console round | The note: strongest, max. The build: high |
 | 5 | Fixes from the sweep, one cause a round | Me, then a console round each | A study or a console diagnosis: strongest, max. A build from a written spec: high. Packaging and records: medium |
-| 6 | The first widening (B, if the study bears it out), with a new K-UI | Me, then a console round | The spec: strongest, max. The build: high |
+| 6 | The first widening (B, if the study bears it out), with a new K-UI. The study bears it out for 14 of the 39; the [spec is written](cdda-group-b-exit-study.md) | Me, then a console round | The spec: strongest, max (done). The build: high |
 | 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule | Me, a round each | High |
 | 8 | C and D, by the study's choice | | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
@@ -447,7 +449,9 @@ report file, which has 91 free slots.**
 **A2 is done, 5 December:** the ten parts and the sound-driver archive came
 again, complete and equal to the recorded corpus in every program's hash
 ([intake](evidence/cd-audio-corpus-2026-11-20/reupload-2026-12-05.txt)).
-B2 is the next step. As asked on 4 December:
+**B2 is done, 5 December:** [the study and round 1's written spec](cdda-group-b-exit-study.md).
+Round 1 (R1) can be built from it; four decisions in it are the owner's,
+each with a recommendation. As asked on 4 December:
 **The owner (A2):** upload the ten `CD-audio-NN.zip` parts of the 20
 November run again (`tools/kui-library-startup-bundle-README.md`, `--cd-audio`;
 the sound-driver archive is still here).
@@ -457,9 +461,9 @@ the sound-driver archive is still here).
 | # | What | Needs | Gives |
 |---|---|---|---|
 | B1 | Read the sweep's reports; the scoreboard brought up to date; the causes listed. Done 4 December for the first sitting (Stage 1a, above); five faults still want a cause | A1 | Which discs of group A play, and each fault's cause |
-| B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker | A2 | A written spec for round 1, or the finding that B needs the larger design |
+| B2 | Host study of group B's 39 programs: their exit shapes, and whether the reader can do without the hooks. With it, which AUDIO64 programs share a port picker. **Done 5 December**: [study and spec](cdda-group-b-exit-study.md) | A2 | A written spec for round 1, or the finding that B needs the larger design. Given: the spec; B does not need the larger design for its first 14 |
 | B3 | Design note: room in the reader. Done 4 December: [room note](cdda-reader-room-note.md), and the room round's [written spec](cdda-background-test-103.md), built and delivered the same day as Test 103 (console test pending) | nothing | Where the next rules' bytes come from: the unused VMU memory in the worker, then a page moved to the auxiliary |
-| R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | Up to 39 discs offered the reader; Toy Racer among them |
+| R1 | Round 1, a new K-UI and reader: group B's check, the US Toy Commander's route (its own commit), the K-UI's out-of-date driver line | B2 | 13 discs offered the reader by the host's whole launch check (14 pass the exit check; one is then refused by the pool rule); Toy Racer among them, with drop-outs expected until it has a port rule. Not 39: see the study |
 | R2 on | One cause from B1 a round, the room round, the timer rule, the EDC rule | B1, B3 | Group A finished |
 | B4 | Host study of C and D, by B2's finding | A2 | The spec for the next widenings |
 
@@ -489,11 +493,15 @@ is one launch of a minute or so, with nothing to play:
   as well: which of the readers' stops each one meets, and whether they
   run with Background loading Off. Not this plan's work.
 - Which driver runs in the discs that carry two.
-- How many AUDIO64 programs share a port picker.
-- Any exit shape, pool size or drive-call rate of groups B to D.
+- How many AUDIO64 programs share a port picker: a first look is in the
+  [B2 study](cdda-group-b-exit-study.md) (75 of 173 let the library's own
+  picker choose; 50 not classed). No console run on any of them yet.
+- Any pool size or drive-call rate of groups B to D, and any exit shape of
+  C and D. Group B's exit shapes are in the B2 study.
 - How much of the auxiliary's stack is spare today.
 - Whether a reader without exit hooks is safe when a game loads another
-  program.
+  program: as it stands it is not (B2 study); what would make it safe is
+  listed there and not designed.
 - Anything about groups E and F beyond the corpus's pass and fail.
 - Bootstrap-to-game times on Test 102, and a save, power cycle and reload on
   it.

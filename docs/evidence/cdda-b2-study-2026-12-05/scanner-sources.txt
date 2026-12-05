@@ -1,0 +1,40 @@
+The 12 discs of group B that only the interior scanner holds back: the window it refuses, what refers into it,
+and the PC-relative load that reads the same word as a literal (scanner_sources.py). The exit windows come first
+in the harness's list, then the controller hook's, the start-up hook's and the release hook's.
+
+DISNEY S DONALD DUCK GOIN QUACKER U T17714D50 (start-up hook at 810880, 12 bytes)
+window 810880: source 811784 (branch12) lands at window+4; read as a literal by mov.l at 811638, mov.l at 811676
+
+RECODE OF LODOSS WAR J T27903M (release hook at 2728272, 20 bytes)
+window 2728272: source 2726304 (branch12) lands at window+16; read as a literal by mov.l at 2726198
+
+TANTEISHINSHIDASH J T44401M (start-up hook at 306092, 12 bytes)
+window 306092: source 303328 (branch12) lands at window+4; read as a literal by mov.l at 303066
+
+UNREAL TOURNAMENT U T15125N (controller hook at 149040, 12 bytes)
+window 149040: source 149148 (branch8) lands at window+8; read as a literal by mov.l at 148852
+
+YAMAZAKI J HDR-0050 (controller hook at 677368, 12 bytes)
+window 677368: source 673580 (branch12) lands at window+8; read as a literal by mov.l at 673400, mov.l at 673472, mov.l at 673544
+
+GIGAWING J 6107358 (release hook at 1081544, 20 bytes)
+window 1081544: source 1082736 (branch12) lands at window+4; read as a literal by mov.l at 1082588
+window 1081544: source 1082740 (branch12) lands at window+16; read as a literal by mov.l at 1082592
+
+SEGAGT E MK-5105350 (release hook at 1276104, 20 bytes)
+window 1276104: source 1278488 (branch12) lands at window+12; read as a literal by mov.l at 1278290
+
+YUME NO TSUBASA J T19706M (controller hook at 629296, 12 bytes)
+window 629296: source 628840 (branch12) lands at window+4; read as a literal by mov.l at 628684
+
+L.O.L. J T2106M (second exit at 412480, 12 bytes)
+window 412480: source 408712 (branch12) lands at window+4; read as a literal by mov.l at 408394, mov.l at 408454, mov.l at 408578
+
+POD 2 E T-17710D50 (loader or third entry at 1303120, 12 bytes)
+window 1303120: source 1302916 (branch8) lands at window+8; read as a literal by mov.l at 1302760
+
+RAYBLADE TRIAL1 J 6107747 (second exit at 432116, 12 bytes)
+window 432116: source 435512 (branch12) lands at window+4; read as a literal by mov.l at 435264
+
+SHIN HONKAKU HANAFUDA J T16601M (second exit at 374540, 12 bytes)
+window 374540: source 370752 (branch12) lands at window+8; read as a literal by mov.l at 370196

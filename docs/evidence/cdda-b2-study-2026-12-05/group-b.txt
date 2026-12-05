@@ -1,0 +1,45 @@
+Group B (only the exit check fails): 39 discs, and what the study found for each.
+rule a-f: the one rule of round 1 that admits the disc's exit code (full path, hook windows included).
+offered: the whole launch check on the host, K-UI's two pool rules for the 284 KiB lease included.
+
+own       1-3   MANATEE          J   T6807M       AERO DANCING I                               ordinary pair with the compact loader, and three more firmware references of its own
+own       1-3   MANATEE          J   T6809M       AERO DANCING I/JIKAI-SAKU MADE MATEMASEN     ordinary pair with the compact loader, and three more firmware references of its own
+rule f    short MANATEE          J   T41802M      BOKU DORAEMON                                PVR pair and PVR loader, one data word of the loader's own pool; offered
+rule a    4+    MANATEE          J   T41202M      BOKU NO TENNIS JINSEI                        PVR pair alone; offered
+rule b    1-3   MANATEE          J   T19704M      CLOSE TO                                     PVR pair, ordinary loader; offered
+scanner   1-3   MANATEE          U   T17714D50    DISNEY S DONALD DUCK GOIN QUACKER            exit check passes today; the start-up hook's window: a data word reads like a branch into it
+own       short AUDIO64          U   T40203N      DRACONUS CULT OF THE WYRM                    a restart body of its own that the present witness does not take; a hook window trips as well
+own       1-3   AUDIO64+MANATEE  E   T12503D-50   DRAGONS_BLOOD                                a restart body of its own that the present witness does not take
+launcher  4+    AICADRV          J   51034        DREAMCAST GENERATOR                          a launcher or browser disc: firmware calls of its own
+launcher  1-3   MANATEE          E   832004646    DREAMKEY2 C                                  a launcher or browser disc: firmware calls of its own
+launcher  1-3   MANATEE          E   832006946    DREAMKEY31PORTUGAL                           a launcher or browser disc: firmware calls of its own
+launcher  1-3   AUDIO64+MANATEE  E   8320012 50   DREAMON 5                                    a launcher or browser disc: firmware calls of its own
+launcher  4+    AUDIO64+MANATEE  E   8320021 50   DREAMON HW2                                  a launcher or browser disc: firmware calls of its own
+rule e    4+    MANATEE          J   T3001M       F1 WORLD GRAND PRIX FOR DREAMCAST            ordinary pair and loader, the loader's fill halfword 0xffff; offered
+own       4+    MANATEE          J   T3001M       F1 WORLD GRAND PRIX FOR DREAMCAST            two things at once: rule e's fill, and a data word before the pair that reads like a firmware load
+rule c    4+    MANATEE          E   T7008D  50   GIGA WING                                    early pair, ordinary loader; offered
+scanner   4+    MANATEE          J   6107358      GIGAWING                                     rule c's shape; then the release hook's window: two data words read like branches into it
+rule c    4+    MANATEE          J   T1208M       GIGAWING                                     early pair, ordinary loader (with family 1's standard only; the closure refuses it); offered
+rule c    4+    MANATEE          U   T1209N       GIGAWING                                     early pair, ordinary loader (with family 1's standard only; the closure refuses it); offered
+rule a    short MANATEE          J   T13304M      GUNDAM BATTLE ONLINE                         PVR pair alone; offered
+rule a    short MANATEE          J   6108039      GUNDAM BATTLE ONLINE TRIAL                   PVR pair alone; offered
+rule a    1-3   MANATEE          J   T20105M      KANON                                        PVR pair alone; offered
+scanner   4+    MANATEE          J   T2106M       L.O.L.                                       the second exit's window: a data word reads like a branch into it
+own       4+    AUDIO64          E   T40207D 50   MAGFORCE RACING                              a restart body of its own that the present witness does not take
+own       4+    AUDIO64+MANATEE  U   T40208N      MAGFORCE RACING                              a restart body of its own that the present witness does not take; a hook window trips as well
+rule a    4+    MANATEE          E   T-45006D50   MONACO GRAND PRIX RACING SIMULATION 2 ON-LIN PVR pair alone; offered
+rule a    1-3   MANATEE          J   HDR-0092     MOTTO PROYAKYU TEAM WO TUKUROU               PVR pair alone; NOT offered: the pool rule (pool of 524288 bytes)
+launcher  1-3   AUDIO64+MANATEE  U   IGN2         OFFICIAL SEGA DREAMCAST MAGAZINE JANUARY 200 a launcher or browser disc: firmware calls of its own
+scanner   4+    MANATEE          E   T-17710D50   POD 2                                        the loader's window: a data word reads like a branch into it
+scanner   short MANATEE          J   6107747      RAYBLADE TRIAL1                              the second exit's window: a data word reads like a branch into it
+scanner   1-3   MANATEE          J   T27903M      RECODE OF LODOSS WAR                         exit check passes today; the release hook's window: a data word reads like a branch into it
+scanner   4+    MANATEE          E   MK-5105350   SEGAGT                                       ordinary pair with the compact loader (no rule of round 1); then the release hook's window: a data word
+rule a    4+    MANATEE          J   T46901M      SEIMATAISEN                                  PVR pair alone; offered
+scanner   4+    MANATEE          J   T16601M      SHIN HONKAKU HANAFUDA                        the second exit's window (early pair): a data word reads like a branch into it
+scanner   short MANATEE          J   T44401M      TANTEISHINSHIDASH                            exit check passes today; the start-up hook's window: a data word reads like a branch into it
+rule d    4+    AUDIO64+MANATEE  E   MK-5114950   TOY RACER                                    PVR pair, compact loader, firmware check body; offered
+scanner   4+    MANATEE          U   T15125N      UNREAL TOURNAMENT                            exit check passes today; the controller hook's window: a data word reads like a branch into it. A launcher with a loader of its own
+scanner   4+    MANATEE          J   HDR-0050     YAMAZAKI                                     exit check passes today; the controller hook's window: a data word reads like a branch into it
+scanner   1-3   MANATEE          J   T19706M      YUME NO TSUBASA                              rule b's shape; then the controller hook's window: a data word reads like a branch into it
+
+counts: launcher 6, own 7, rule a 7, rule b 1, rule c 3, rule d 1, rule e 1, rule f 1, scanner 12

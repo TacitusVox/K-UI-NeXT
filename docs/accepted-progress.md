@@ -56,6 +56,48 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, group B's exit check (study B2) and round 1's written spec: written 5 December, 2026-12-05
+
+Host study, nothing built or delivered
+([study and spec](cdda-group-b-exit-study.md),
+[evidence](evidence/cdda-b2-study-2026-12-05/README.md)). The owner, 5
+December: "do the B2 study first. Upon conclusion of that study, do the
+EDC study. Don't build either zip, just finish the studies." Baseline:
+Test 104 (`1693ca28a8cd`), K-UI `8e1161da2808`. All counts are host
+readings of the owner's 426 startup programs, read in place.
+- Group B (39, only the exit check fails): six rules, each one
+  arrangement of exit routines the check knows in parts, admit 14. On the
+  whole launch check (record, replay, K-UI's pool rules for the 284 KiB
+  lease) 13 would be offered the CD music reader; Motto Pro Yakyuu Team wo
+  Tsukurou is then refused by the pool rule. Of the other 25: 12 are held
+  only by the scanner reading a data word as a branch, 6 are launcher
+  discs, 7 have exit code of their own.
+- Preservation, measured on a prototype of the production code: with the
+  rules tried only after today's check fails, all 426 programs give
+  today's answer, and the 122 that give a record today give the same
+  record digest. The 14 records replay without any rule code, so the
+  reader's stage needs none.
+- Round 1's spec: K-UI runs today's check, then one second pass with the
+  rules if the module publishes a new 16-byte record; a result through
+  exactly one rule gets a record of its own form (exit families 12 to 17,
+  record kind 6; detector epoch unchanged). The reader gets the six
+  record rows and the record, no rule code. One build switch, off by
+  default, keeps every other module byte for byte. Commits: groundwork,
+  one per rule, the US Toy Commander's route, the K-UI's driver line.
+- Without the exit hooks the reader is not safe as it stands; that way
+  belongs with the roadmap's step 6.
+- AUDIO64, a first look at 173 programs: the shared port picker is the
+  SDK library's own (75 let it pick, 48 open ports from their own code,
+  50 not classed). Toy Ranger carries Toy Commander's allocator at other
+  addresses; Toy Racer has a later version of the engine and ranges over
+  all 64 ports.
+- The owner's decisions, each with a recommendation in the study: one
+  delivery for the six rules; how strictly rule c holds Giga Wing's
+  loader; the launcher discs left out; Toy Racer's and Toy Ranger's port
+  rules as later rounds.
+- Not console-tested: every rule. Next for this line: round 1's build
+  from the spec (high effort), when the owner asks for it.
+
 ## CD music reader, the timer rule (Test 104): on the console 5 December, 1693ca28a8cd, 2026-12-05
 
 Console, 5 December, the delivered file on six of the seven regression
