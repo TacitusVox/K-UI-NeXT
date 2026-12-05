@@ -276,3 +276,15 @@ work.
 - **Medium or low effort:** packaging, records and routine reading.
 - **Ultracode:** on only for multi-agent studies or reviews whose question is
   broad.
+
+## Owner's standing request: do only what the step names
+
+From 5 December 2026. The owner's usage is limited and is not to be spent
+unasked, whether or not the owner is watching.
+- Do the step that was asked for and what its written spec names: its
+  measurements, its checks, its one review. No more.
+- Before any further measurement, build, sweep, rerun or review pass beyond
+  that, ask the owner first, with what it would answer and roughly what it
+  costs.
+- Where something is left unmeasured for that reason, say so plainly in the
+  record and the report. Do not widen the work to close it.
