@@ -1,0 +1,37 @@
+Test 104, the delivered module and its control (5 December 2026, UTC; the package's name
+carries Chicago time, 4 December 21:38 CST). Built in a clean checkout.
+
+KUI/apps/games/retail-native-cdda.kui            commit 1693ca28a8cd (Test 103's recipe and TOY_WIRE_WHOSE=1)
+  {"format":1,"build":"1693ca28a8cd","payload_bytes":353004,"memory_bytes":353004,"crc32":"0bbc8915"}
+  353,068 bytes, SHA-256 b2e4db4ae0699638108d8b05f1bc309866b1985ba5e62435a913ed84ff4b28f2
+  worker: text 46628 rodata 2428 data 12 bss 15776, state ends ac10fdc0, stack from
+  ac110400 to ac111000: 1,600 bytes free; image 49,184 bytes
+  auxiliary: front page 8c420000 (1,496 bytes used: the probe's 12 and the rule's 1,484;
+  2,600 free), header 8c421000, code 22,356 bytes from 8c422000 and 12 of constants,
+  ending 8c427760; stack 8c427900 to 8c428000; image 30,592 bytes
+  stage.bin 344,812 bytes
+
+CONTROL/KUI/apps/games/retail-native-cdda.kui    commit f32be88a41f8 (Test 103 as delivered)
+  {"format":1,"build":"f32be88a41f8","payload_bytes":353228,"memory_bytes":353228,"crc32":"5283b16d"}
+  353,292 bytes, SHA-256 24464753a3a267118d7b4bfad3c925a8c61a73b3ef2bfbc8cfe0d4540669affe
+  Not rebuilt: the package script takes the copy recorded with Test 103's evidence and
+  refuses any other bytes.
+
+Package: KUI-CD-Music-Reader-Test-104-04DEC2026-2138-CST-1693ca2.zip
+  421,568 bytes, SHA-256 d19e27f7db82e8858d545ab5f8397cc961f319ed8196086c77b423fbd6e41c66
+  KUI/SURVEY/STREAM.TXT: blank, 100 slots, 154,112 bytes, ID 65c72f4ff3582fd5360053f8c101e796
+  Unpacked into an empty folder afterwards: SHA256SUMS.txt verifies every file; the KUI/
+  file equals the build's; the CONTROL/ file equals Test 103's recorded copy; no K-UI,
+  no updater package, no bank, no user or game data.
+
+The packaged file equals the VGA-checked retail-maple-observe.kui of its build.
+In the clean checkout of 1693ca28a8cd: build, toy-wire-linked-check,
+check_native_test_vga.py, make test-game-vga, toy-wire-package-test,
+make test-toy-test-switches, check_gui_lines --installed-has 72ffad13, the installed
+K-UI's admission, the drive, card, integration and quiet host checks, the rule's model
+(toy-wire-whose-host-test), the report's fit check and the page layout check: all
+returned 0, and the checkout was clean before and after.
+In a clean checkout of df32f521 (checks only) at the same label: the built module is
+this file, byte for byte; the rule's model returned 0; the mutation list is in
+mutations.txt.
+PASS the installed K-UI 8e1161da2808 contains 72ffad13f3df

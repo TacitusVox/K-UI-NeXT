@@ -1,0 +1,67 @@
+Test 104: why the whole reader's test prints other counters than Test 103's
+(5 December 2026). An experiment on the computer; none of these builds is delivered.
+
+The quiet check (toy-cdda-card-quiet-check, run with TOY_CDDA_RESERVE=0 as in Test 103)
+folds the whole-reader test's traffic into one number: every programmed byte's place on
+the card, the card's commands, every admitted visit with its answer, the service's
+answers after each of the game's calls.
+
+  Test 103, and the delivered source with TOY_WIRE_WHOSE off     6c237de7
+  The delivered source (the rule on)                              b889a267
+  The rule on, the clock's question answered "no" without a read  094d0a27
+  The same, and the test's own check of the session's memory
+  (timers_remembered, 14 statistics visits) left out              6c237de7
+
+With the rule on, several courses print other counters than with it off: for example
+"ERI 5, timer 2" becomes "ERI 4, timer 1" in the first course, and 42 streams become 44
+in a stalled one.
+
+The cause is the model, not the rule. In this test the stream's clock (TMU0's count) is
+a count that moves only when it is read, by one step a read, and the borrowed timer
+does not count: it runs out when the model's next moment comes. The rule's look reads
+the clock once under every armed wait (the clock behind an armed wait). Each such read
+moves the model's clock, so in the model the clock reaches twice a wait's length before
+the model lets the timer run out, and the look ends that wait by the clock. The session's
+memory counts those ends (state bits 24 to 27), and the test's check allows them.
+
+Third line: with the clock's question answered "no" without reading the clock, every
+counter of every course is equal to the rule-off run's, line for line; the test hands on
+14 more visits (its own statistics gestures) and makes 200 more checks, and nothing else
+differs. Fourth line: with those 14 visits left out as well, the fold is Test 103's.
+
+So, apart from the clock's question, the reader with the rule sends the card the same
+and answers every visit the same as Test 103 through the whole course of that test.
+
+On a console the clock and the borrowed timer count the same ticks (both at the
+peripheral clock divided by 64, on the profile the clock's question requires), and the
+timer is armed after the wait's first tick was taken. Its flag therefore stands before
+the clock says twice, and a look that finds the flag ends the wait as the timer's
+interrupt would. The report's row counts waits ended by the clock; on the seven
+regression games it should read 0. That is a console question, not settled here.
+
+The experiment's change (to a scratch checkout of 1693ca28a8cd; never committed):
+
+diff --git a/src/loader/toy_wire_stream.c b/src/loader/toy_wire_stream.c
+index fa2f60dd..67152c05 100644
+--- a/src/loader/toy_wire_stream.c
++++ b/src/loader/toy_wire_stream.c
+@@ -241,6 +241,7 @@ static void timer_release(struct kui_wire_stream *w, bool armed) {
+ /* The title's clock, on the profile the reader's other timings ask, says
+  * twice the wait's length has passed. Off the profile it says nothing. */
+ INLINE bool wire_clock_twice(const struct kui_wire_stream *w) {
++    if(w) return false;
+     return kui_toy_pilot_clock_profile(rd16(FRQCR), rd32(TCOR0), rd16(TCOR0 + 8u), rd8(TSTR)) &&
+         w->wait_tick - rd32(TCNT0) >= 2u * w->wait_ticks;
+ }
+diff --git a/tests/test_toy_wire_integration.c b/tests/test_toy_wire_integration.c
+index 90fe986f..18150453 100644
+--- a/tests/test_toy_wire_integration.c
++++ b/tests/test_toy_wire_integration.c
+@@ -3706,6 +3706,7 @@ static void other_table_kept(const struct kui_toy_wire_report *w) {
+  * that opens a statistics window zeroes the counters and leaves it; the
+  * reader's start alone zeroes it (titles_other's first check). */
+ static void timers_remembered(bool source) {
++    if(source || !source) return;
+     const struct kui_toy_wire_report *w = report();
+     const struct kui_wire_timers before = w->timers;
+     if(!source) {

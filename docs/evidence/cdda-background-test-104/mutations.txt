@@ -1,0 +1,119 @@
+== mutations: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 BUILD_ID=1693ca28a8cd BUILD=build/t104 toy-wire-whose-mutation-check
+CC="cc" TOY_WIRE_WHOSE=1 TOY_WIRE_DEFINES="-DKUI_TOY_WIRE_CACHED=1 -DKUI_TOY_WIRE_WORDS=1 -DKUI_TOY_WIRE_PACE=1 -DKUI_TOY_WIRE_IDLE=1 -DKUI_TOY_WIRE_LEAN=1 -DKUI_TOY_WIRE_STEADY=1 -DKUI_TOY_WIRE_LATER=0 -DKUI_TOY_WIRE_FLUID=1 -DKUI_TOY_WIRE_GAP=0 -DKUI_TOY_WIRE_SEQ=1 -DKUI_TOY_WIRE_ANY=1 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_WIRE_QUERY=1 -DKUI_TOY_WIRE_TIMER=1 -DKUI_TOY_WIRE_STAND=1 -DKUI_TOY_CDDA_ROOM=1 -DKUI_TOY_CDDA_HOOK=1 -DKUI_TOY_CDDA_DRIVE=1 -DKUI_TOY_CDDA_KEEP=1 -DKUI_TOY_CDDA_PICKUP=1 -DKUI_TOY_WIRE_WHOSE=1 -DKUI_TOY_CDDA_CARD=1 -DKUI_TOY_CDDA_YIELD=1 -DKUI_TOY_CDDA_WAIT=1" \
+ TOY_WIRE_SWITCHES="TOY_WIRE_WHOSE=1 TOY_CDDA_PAGE=1 TOY_CDDA_SLIM=1 TOY_CDDA_PICKUP=1 TOY_CDDA_WAIT=1 TOY_CDDA_RESERVE=1 TOY_CDDA_LEND=1 TOY_CDDA_RETURN=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_SPARE=1 TOY_CDDA_ADPCM=1 TOY_CDDA_VOLUME=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_YIELD=1 TOY_CDDA_CARD=1 TOY_CDDA_SURVEY=0 TOY_CDDA_KEEP=1 TOY_CDDA_DRIVE=1 TOY_CDDA_HOOK=1 TOY_CDDA_ROOM=1 TOY_SURVEY_MIXED_PAD=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_WIRE_SAVE=1 TOY_WIRE_STAND=1 TOY_WIRE_TIMER=1 TOY_WIRE_QUERY=1 TOY_WIRE_TITLES=1 TOY_WIRE_ANY=1 TOY_WIRE_SEQ=1 TOY_WIRE_FLUID=1 TOY_WIRE_STEADY=1 TOY_WIRE_LEAN=1 TOY_WIRE_IDLE=1 TOY_WIRE_PACE=1 TOY_WIRE_WORDS=1 TOY_WIRE_CACHED=1" \
+ python3 tests/test_toy_wire_stream_mutations.py
+passes  the tests without a mutation
+caught  a look reads the control before the count
+caught  a look reads the entry of a table the title has left
+caught  the vector base is not asked again
+caught  under a wait any control is taken for the stream's
+caught  the stream's control is a constant, not what read back
+caught  the stream's control must not show the flag
+caught  a timer stopped under a wait is taken for armed
+caught  a reload of the title's under a wait is not seen
+caught  a set flag does not make the count the stream's
+caught  any count under a wait is the stream's
+caught  the callback's event does not stand for the flag
+caught  the callback's event waves a reload of the title's through
+caught  a count of the title's under a wait is not seen
+caught  outside a wait a running timer is taken for the stream's
+caught  outside a wait the reload is not compared
+caught  outside a wait the count is not compared
+caught  outside a wait the control is not compared
+caught  outside a wait the count is compared with what was found, not with what read back
+caught  outside a wait the control is compared with what was found, not with what read back
+caught  a running timer is recorded as a changed one
+caught  a control of the title's is recorded as the stream's
+caught  a handler of the title's in the entry is not seen
+caught  a table set up anew is not seen
+caught  a moved base is recorded by the registers
+caught  a set flag does not end the wait
+caught  the callback's event does not end the wait
+caught  a stream ended under an armed wait leaves its timer armed
+caught  the priority the SDK cleared does not come back
+caught  the clock does not end an armed wait
+caught  a wait the clock ended is not counted
+caught  the clock ends an armed wait after its length, not twice it
+caught  the clock is believed off its profile
+caught  a wait the clock has ended is not overdue
+caught  a wait whose timer ran out is not overdue
+caught  the put-back writes over a control of the title's
+caught  the put-back writes a timer the title took by a handler
+caught  a timer let go under a wait is not put back
+caught  the put-back stops a timer that does not run
+caught  the put-back does not stop the timer
+caught  the put-back leaves the stream's control without its interrupt, not the control found
+caught  the put-back writes the reload before the control
+caught  the put-back writes over a reload of the title's
+caught  the put-back does not write the reload back
+caught  the put-back writes over a count of the title's
+caught  the put-back does not write the count back
+caught  a timer the title started with its own count is left stopped
+caught  a timer the title stopped with its own count is started
+caught  a stream's end does not give the entry and the priority back
+caught  the priority is taken from a title that took the timer by a handler
+caught  a priority of the title's own is taken away
+caught  the stream's priority is not given back
+caught  an entry that is not the stream's is written
+caught  the stream's entry is not given back
+caught  the entry goes back before the priority
+caught  a later let-go writes over the first one's record
+caught  the record does not say that a wait stood armed
+caught  the record does not name the timer
+caught  the record does not hold the control
+caught  the record does not hold the reload
+caught  the record holds the reload for the count
+caught  a let-go is not counted
+caught  a timer the title took by a handler, its registers as left, is taken again
+caught  a timer let go for a moved base or a table set up anew is not taken again
+caught  a timer with the title's hand on its registers is taken again
+caught  arming does not stop the timer first
+caught  arming leaves the reload as found
+caught  a control that read back other than written is not marked
+caught  the stream's control is what was written, not what read back
+caught  the callback outside a wait is not counted
+caught  the next look compares the count with what was written back, not with what read back
+caught  the next look compares the control with what was written back, not with what read back
+caught  a put-back that read back other than found is not marked
+caught  a flag gone with a wait cut short is marked as a register that read back wrong
+caught  a count that read back other than found is not looked at for the mark
+caught  a timer in the title's use at a start is not remembered
+caught  a timer not to be taken again is taken where it looks free
+caught  the first timer chosen is replaced by the second
+caught  timers are judged at a vector base that is not the admitted one
+caught  a later start writes over the first start's record
+caught  the first start's record does not say whose the entries were
+caught  the first start's record does not say the base was another
+caught  the first start's record lacks the priorities
+caught  the first start's record lacks the controls
+caught  the first start's record does not say the reload was all ones
+caught  the first start's record does not say the count was all ones
+caught  a stream begun without a timer is not counted
+caught  a stream begun with a timer is not counted
+caught  no stream begun is counted
+caught  a count of streams begun runs past 65,535 into its neighbour
+caught  the timers a stream has had are not recorded
+caught  a stream's start stops its timer and writes its control, as before the rule
+caught  the first look compares with nothing: what was found is not kept as the picture
+caught  the callback's entry is looked at as a passing visit
+caught  a passing visit is looked at as the callback's entry
+caught  a wait is begun without arming the timer
+caught  a fault leaves the timer, its entry and its priority the stream's
+caught  a stream's end looks at its timer as a passing visit
+caught  a stream's start takes the armed control from whatever its memory held
+caught  at the callback's entry under a wait any control is the stream's
+caught  a moved vector base is not seen at the callback's entry
+caught  a timer the title stopped is taken for armed at the callback's entry
+caught  every let-go at the callback's entry bars the timer
+caught  a level of the title's under a wait is written over with the stream's
+caught  the count of waits the clock ended runs past 15 into its neighbour
+caught  the count of let-goes runs past 255 into its neighbour
+caught  the count of callback entries outside a wait runs past 15 out of the word
+caught  the picture's reload is what was written, not what read back
+caught  the control is not read back after the put-back's write
+caught  a start that failed is counted as a stream begun without a timer
+caught  a wait the flag ended is counted as the clock's where the look came late
+caught  a cleared level is restored at the callback's entry and at the stream's end too
+caught  a gesture's statistics window zeroes what the session remembers of the timers
+caught  the reader's start keeps what the session before remembered of the timers
+113 of 113 mutations caught

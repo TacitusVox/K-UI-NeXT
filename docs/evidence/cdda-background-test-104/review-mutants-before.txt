@@ -1,0 +1,16 @@
+passes  the tests without a mutation
+MISSED  at the callback's entry under a wait any control is the stream's
+MISSED  a moved vector base is not seen at the callback's entry
+MISSED  a timer the title stopped is taken for armed at the callback's entry
+MISSED  every let-go at the callback's entry bars the timer
+MISSED  a level of the title's under a wait is written over with the stream's
+MISSED  the count of waits the clock ended runs past 15 into its neighbour
+MISSED  the count of let-goes runs past 255 into its neighbour
+MISSED  the count of callback entries outside a wait runs past 15 out of the word
+MISSED  the picture's reload is what was written, not what read back
+MISSED  the control is not read back after the put-back's write
+MISSED  a start that failed is counted as a stream begun without a timer
+MISSED  a wait the flag ended is counted as the clock's where the look came late
+MISSED  a cleared level is restored at the callback's entry and at the stream's end too
+0 of 13 mutations caught
+make: *** [Makefile.vmu-native-toy-suite:1132: toy-wire-whose-mutation-check] Error 1

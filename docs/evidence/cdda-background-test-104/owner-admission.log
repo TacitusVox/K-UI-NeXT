@@ -1,0 +1,2 @@
+== admission: owner_admission91f cdda build/t104/retail-toy-test-104.kui
+cdda build/t104/retail-toy-test-104.kui: build=1693ca28a8cd payload=353004 crc32=0BBC8915 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED

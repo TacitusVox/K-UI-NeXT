@@ -1,0 +1,222 @@
+Test 104, checks on the computer (5 December 2026). Nothing here ran on a console.
+
+Three source commits: 27ea3895 (the rule, switch TOY_WIRE_WHOSE), 6b64d005 (the report:
+TEST 104 and two rows), 1693ca28 (the rule's six words moved behind the stream's state;
+see "The third commit"). The delivered file is 1693ca28a8cd built with Test 103's recipe
+and TOY_WIRE_WHOSE=1. CONTROL/ is Test 103's delivered file, its exact bytes. A fourth
+commit, df32f521, changes checks only and no byte of any build (see "The independent
+read"). Every check below ran in a clean checkout of its commit unless it says otherwise.
+
+The third commit (1693ca28)
+  Not in the spec. The comparison with Test 103 showed that commit 1 had changed the
+  routines that receive blocks: the rule's six new words stood in the middle of the
+  stream's state, every field behind them had moved, and the compiler wrote those
+  routines differently. The spec promises them unchanged. The six words now lie behind
+  everything else in the state, and the receiving routines are Test 103's instruction
+  for instruction (below). Moving them exposed a fault the whole-reader test caught at
+  once: a stream's start clears the state only up to its logs, and the armed control
+  now lay behind that point, in memory the reader stages other data over between two
+  streams. The choice at a stream's start clears it. The model starts every stream of
+  the rule's scenarios over memory filled with 0xA5, and a mutant that removes the
+  clearing is caught.
+
+The switch off (clean checkout of 1693ca28a8cd)
+  TOY_WIRE_WHOSE off, BUILD_ID=f32be88a41f8: byte for byte Test 103's delivered module
+  (353,292 bytes, SHA-256 24464753...affe). The change is wholly behind its switch.
+  The same held for the trees of commits 1 and 2 when each was made.
+  make test-toy-test-switches: PASS, 15 resolver cases; 30 shared sources keep their
+  production text.
+
+The delivered build beside Test 103, one label (compare-whose.txt, compare_whose.py;
+compare-functions.txt; compare-objects.txt)
+  Three builds at label 1693ca28a8cd: T103 (the switch off), DELIVERED, and a control,
+  CONTROL-PAD: T103's source with seven unused words added at the end of the report's
+  struct and nothing else.
+  Both low readers, the VMU profile and the worker's resident copy (worker.bin): equal in
+  every byte in all three.
+  Of the build's 120 compiled objects five differ: the stream (toy_wire_stream.o), the
+  auxiliary's glue (native_readahead_aux.o), the worker's report (vmu_native_passive.o),
+  and the two that only carry the parts (the stage object's two embedded images; the
+  package's entry with its sizes and checksums). The stage's own 39 other objects are
+  equal in bytes and fix-ups: the stage's code is Test 103's.
+  Auxiliary, by function:
+    new, in the front page behind the probe: timer_look 952 bytes, timer_choose 404,
+    timer_take 128. New in the main code: wire_resume 36 (it was inlined before).
+    Gone: timer_release 128.
+    differ by the rule, all in the main code: kui_wire_start 808 -> 592 (the choice left
+    it), kui_wire_service 596 -> 440, kui_wire_stop 332 -> 332, kui_wire_overdue 80 -> 164,
+    kui_wire_timer 100 -> 60, wire_fault 68 -> 64.
+    differ as the stream's users: toy_ahead_pump (toy_wire_take_over is inlined in it)
+    and toy_cdda_fill (toy_cdda_take_over) hand the session's memory to the start;
+    kui_native_readahead_aux_dispatch (toy_wire_reset) keeps it.
+    differ only because the kept block's fields behind the report lie 28 bytes further
+    on: ten more glue functions (kui_native_readahead_aux_init, kui_toy_movie_ahead_update,
+    toy_ahead_write, toy_cdda_halt, toy_cdda_seen, toy_movie_ahead, toy_wire_foreground_due,
+    toy_wire_halt, toy_wire_rewind, toy_wire_stand). Each is equal to CONTROL-PAD's in
+    every instruction, and CONTROL-PAD differs from T103 in exactly these ten and the
+    three users above. The spec did not name these ten; see "As built" in the spec.
+    Every other function is equal to Test 103's: 58 of 77. Among them the whole
+    reception path (kui_wire_next, wire_arm, wire_tables, wire_capture, wire_handoff,
+    wire_hole).
+  The probe is at the front page's first address, 0x8c420000. The front page holds the
+  probe and the three routines and nothing else: 1,496 bytes used, 2,600 free.
+  Fix-up table: 323 -> 325 places. Inside the front page: the probe's one word, as
+  before; the rule's code there has no fixed-up word. Six words in the main code name
+  the page's code, each a call of the rule's from a function of the rule's (wire_fault,
+  kui_wire_timer, kui_wire_service and kui_wire_stop name timer_look; kui_wire_start
+  names timer_choose and timer_take). Every function equal to Test 103's keeps its
+  number of places.
+  Worker, by function: toy_report_wire (1,200 -> 1,300 bytes) and toy_report_format (one
+  character, TEST 103 -> TEST 104) differ; 167 are equal.
+
+Commit 2 beside commit 1, one label (compare-commit2.txt)
+  Both low readers, the VMU profile, worker.bin, the auxiliary and its fix-up table:
+  equal in every byte. The worker differs (the report's two functions and its strings,
+  +128 bytes of image); of the stage's 40 objects one differs, in the embedded worker
+  only.
+  Commit 1's worker beside Test 103's: one number in toy_report_wire, the report
+  block's length, 772 -> 800 (0x304 -> 0x320), and nothing else.
+
+Room, measured on the delivered build
+  Front page          4,084 free -> 2,600 (the rule: 1,484 bytes)
+  Main code           22,756 -> 22,356 bytes and 12 of constants; they end at 0x8c427760,
+                      416 bytes below the stack's line at 0x8c427900 (Test 103: 16)
+  Kept block          988 -> 1,016 of 1,024: 8 free
+  Stream's state      1,308 -> 1,332 bytes: 300 free
+  Private stack       1,044 bytes deepest, 1,100 with the gate, of 1,776 usable: 1.61 x
+                      (Test 103: 1,040 / 1,096, 1.62 x; the check asks 1.5)
+  Worker              1,728 -> 1,600 bytes between its state and its stack
+  Report text         at the widest 831 of 1,012 places: 181 free
+  The image: auxiliary 30,976 -> 30,592 bytes, worker 49,056 -> 49,184, stage.bin
+  345,036 -> 344,812, the module 353,292 -> 353,068.
+
+The model on the computer (tests/test_toy_wire_stream.c; toy-wire-whose-host-test)
+  PASS. The stream's source against modelled registers, with the rule: nothing of a
+  timer's registers written at a stream's start, and control, reload and count as found
+  after every wait and at the stream's end; every row of both tables with what was
+  written, in its order, and what was not; the look's six reads in their order; a timer
+  the title had its hand on not taken again by either user, one let go for a moved base
+  or a table set up anew taken again; the first start's and the first let-go's records
+  word for word; the callback outside a wait counted and kept; an underflow between any
+  two reads of a look the wait's end; the clock's end on its profile only; a standing
+  flag kept through a wait that underflows; registers that read back other than written
+  marked, not let go. Test 81's orders are among the rows. A stream's start over memory
+  filled with other bytes is among them (the third commit's case).
+  The existing scenarios pass: 179,994 blocks checked against the card over 527,406
+  overruns (527,717 with the scenarios df32f521 added), the same counters with the rule
+  and without it in each of the 12 long courses.
+  The two write logs (tests/test_toy_wire_whose_writes.py): 12 courses with equal
+  counters; 9,772 writes to the priorities and the table equal; 416,216 armings equal;
+  at 2,443 stream starts the stop and the control 0x0002 are not written; at 414,809
+  wait ends the timer is put back as found where it was stopped with control 0x0002;
+  at 1,036 stream ends outside a wait nothing of the timer is written; at 1,407 stream
+  ends under an armed wait it is put back.
+  The mutation list (tests/test_toy_wire_stream_mutations.py, toy-wire-whose-mutation-
+  check; mutations.txt): 113 of 113 caught, in a clean checkout of df32f521. 100 of
+  them were there before the independent read (100 of 100 caught at 1693ca28a8cd).
+
+The whole reader with the rule (the delivered recipe)
+  toy-wire-integration-host-test: PASS, 468,386,124 checks (Test 103: 468,373,197; the
+  more are the rule's: the session's memory at every take-over and after the statistics
+  reset).
+  toy-cdda-card-host-test: PASS, 93,678,284 checks (Test 103: 93,678,260).
+  toy-cdda-drive-host-test: PASS, 14 scenarios, 12,781 checks, as Test 103.
+  toy-cdda-card-quiet-check: PASS, fold b889a267 with the audio's card work built in
+  and without it. Test 103's fold was 6c237de7, and several courses of the whole-reader
+  test print other counters than Test 103's. fold-experiment.txt shows why: in that
+  test's model the clock moves only when it is read, the rule's look reads it, and so
+  the clock ends armed waits there. With the clock's question answered "no" without a
+  read, every counter of every course is the rule-off run's, and with the test's own 14
+  added statistics visits left out as well the fold is 6c237de7. On a console the clock
+  and the borrowed timer count the same ticks; the report's row counts waits ended by
+  the clock and should read 0. That is a console question.
+
+The report (toy-cdda-report-whose-test)
+  PASS. At its widest, every counter all ones: 12 rows and the end mark, 831 of 1,012
+  places, 181 free; the two new rows take 100. With the verified title's five movie
+  rows behind them every CD row and the end mark still hold; three movie rows are then
+  left out whole (one without the new rows, by the same arithmetic). Test 103's console
+  reports have none of those rows and use 460 to 490 places.
+  The tool (tools/toy_cdda_report.py) reads four slots of the production formatter in
+  words (a timer kept; one let go under a wait and barred; no timer for a game that uses
+  both; the marks and every count at its end), and reads Test 103's console reports as
+  recorded, byte for byte.
+
+The images through the real loader (tests/test_toy_cdda_page_relocate.c, in the linked
+check)
+  PASS, 240,448 checks: the built auxiliary and worker with their tables through
+  kui_vmu_native_relocate at the linked place, 0x2000 either side and a far lease; the
+  probe's word equals the header's visit; 1,496 bytes of the page used, one fixed-up
+  word in it, six words that name its code and move with the lease; no other byte
+  changed. tests/test_toy_cdda_page_layout.py: PASS, the auxiliary's script is the
+  shared one plus 16 lines (Test 103: 14; the two more place the rule's code section
+  behind the probe and hold the probe's address).
+
+Linked checks on the delivered file (linked-check-delivered.txt)
+  toy-wire-linked-check: every check PASS, both stack audits among them. Auxiliary
+  stack: 1,044 bytes deepest, 1,100 with the gate, of 1,776 usable (1.61 x).
+  tools/check_native_test_vga.py: PASS. make test-game-vga: PASS, 64 profiles.
+  toy-wire-package-test: admitted by Card Tools' module checks, report seed bound.
+  The installed K-UI's admission (owner-admission.log): ADMITTED, build 1693ca28a8cd,
+  payload 353,004, CRC32 0BBC8915, 160 slots.
+  python3 tools/check_gui_lines.py --installed-has 72ffad13: PASS (K-UI 8e1161da2808).
+  Main is 31279870, merged before the round; it has not moved.
+  The packaged file equals the VGA-checked retail-maple-observe.kui of its build
+  (SHA-256 b2e4db4a...28f2). The checkout was clean before and after the run.
+
+The independent read (one reviewer, the three source commits against the spec, before
+packaging; read-only, in its own scratch copy; it could not build the console image and
+ran the computer's tests with its own programs)
+  Its verdict: no fault found in the reader's code. timer_look, timer_choose and
+  timer_take do what the spec's two tables and the put-back's steps say; none of the six
+  moved words is read before it is written; with the switch off the source is the old
+  text.
+  What the reviewer reports having run (its results, not re-run here):
+    a differential test of the look against an oracle written from the spec alone:
+    6,000,000 random looks agree on the writes and their order, the answer, the state
+    word, the first let-go's record, the six reads in their order, the mode and the
+    armed word; every reason 0 to 7 met several hundred thousand times.
+    a sequence test through the public calls with a "game" changing the timers, the
+    entry, the priorities and the base at random between calls: 960,000 calls, 227,499
+    waits, 5,846 let-goes, 4,662 bars; no write with a handler in the entry, none after
+    a let-go, none to the other timer, to TMU0's start bit or to other priority fields;
+    no barred timer taken again; no callback left in the entry at a stream's end; no
+    wait past twice its length on the clock's profile.
+    the preprocessed text of all 117 compile units of the recipe with the switch off,
+    beside the spec's commit: the same tokens (two units differ by a line break).
+  Findings, each checked here:
+    1. Thirteen wrong versions of the code that the scenarios let through (test gaps;
+       the code itself is right in each). Confirmed: 0 of the 13 caught by the tests as
+       they were at 1693ca28a8cd (review-mutants-before.txt). Closed by df32f521, tests
+       only: every row under an armed wait is also tried at the callback's entry; a
+       level of the title's under a wait; a cleared level at the entry and at the end;
+       the state's three counts at their ends (15, 255, 15); a reload that reads back
+       other than written; the control's read-back after the put-back's write; a start
+       that fails; a wait the flag ends while the clock says twice. 13 of 13 caught
+       now. The new scenarios pass against the code as committed: none found a fault.
+       The build from df32f521 at label 1693ca28a8cd is the delivered file, byte for
+       byte.
+    2. A game's own read-modify-write of the timer start register or the priority
+       register, cut by a visit of the reader's, reads as the game's hand and bars the
+       timer for the session (reason 2 or 5 in a game that never uses the timer). By
+       reading; not a departure from the spec's tables. Before the rule the first case
+       was a wait without end. Recorded in the spec as not established.
+    3. After a let-go in the music's stream the waits of that stream keep the fixed
+       2.62 ms without a timer: each ends at the first visit after its time. By reading;
+       no wait without end. Recorded.
+    4. The report leaves a row out whole where it does not fit; the fit check says
+       which (above). Known.
+    5. The tool takes any line that begins with "CD " for a label, and a values line
+       whose first value is CD (205 streams with a timer) begins so. Checked in
+       tools/toy_cdda_report.py: the real row is still read; the stray entry is an odd
+       key or is dropped. Harmless; older than this round. Not changed.
+  The reviewer also noted that the switch-off file it found (a working-tree build) was
+  made before the third commit existed. The switch-off identity above was rebuilt since
+  in a clean checkout of the delivered commit.
+
+Known gaps, not this round's
+  The older report test (toy-wire-host-tests) still expects Test 95's rows and stops in
+  the report's test; toy-cdda-report-tool-test stops at its slot rows. The quiet check's
+  sub-builds do not say later switches off; it is run with TOY_CDDA_RESERVE=0 as before.
+  The let-go paths have run on the computer's model only: no game is known that sets
+  them off.
