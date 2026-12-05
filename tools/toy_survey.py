@@ -18,6 +18,9 @@ A slot's state, as `read` lists it:
   damaged                     the first sector is neither blank nor this slot's launch record,
                               or it is blank and the others are not
 A launch record whose lines are not all read is listed with the line it stops at.
+A record of a reader that clears K-UI's leftover memory may end with
+CLEAR <begin> <end> VB <n> (docs/cdda-leftover-memory-clear.md): the range
+and the vertical blanks the clear took. Records without it read as before.
 """
 import argparse
 import json
@@ -87,6 +90,7 @@ LAUNCH_FIELDS = (
      ('tracks', 'raw', 'cooked', 'audio', 'audio_high', 'audio_mapped', 'other', 'extents')),
     ('session', r'SESSION ([0-9A-F]{8}) BOOTLBA ([0-9A-F]{8})\n', ('session_lba', 'boot_lba')),
 )
+CLEAR_FIELD = re.compile(r'CLEAR ([0-9A-F]{8}) ([0-9A-F]{8}) VB ([0-9A-F]{2})\n')
 DECIMAL = {'survey', 'tracks', 'raw', 'cooked', 'audio', 'audio_high', 'audio_mapped', 'other', 'extents'}
 TEXT = {'build', 'product', 'title', 'bootfile', 'region'}
 
@@ -105,6 +109,10 @@ def parse_launch(file_id, slot, data):
         for key, value in zip(keys, match.groups()):
             record[key] = value if key in TEXT else int(value, 10 if key in DECIMAL else 16)
         at = match.end()
+    match = CLEAR_FIELD.match(text, at)
+    if match:
+        record.update(clear_begin=int(match.group(1), 16), clear_end=int(match.group(2), 16),
+                      clear_vb=int(match.group(3), 16))
     return record
 
 
@@ -156,6 +164,8 @@ def listing(name, result):
             line += ': %s %s (build %s; source %s; tracks %s, CD music tracks %s)' % (
                 launch.get('product', '?'), launch.get('title', '?'), launch.get('build', '?'),
                 launch.get('source', '?'), launch.get('tracks', '?'), launch.get('audio_high', '?'))
+        if 'clear_vb' in launch:
+            line += '; cleared %08X-%08X in %d VB' % (launch['clear_begin'], launch['clear_end'], launch['clear_vb'])
         if 'damaged' in launch:
             line += '; LAUNCH RECORD DAMAGED at its %s line' % launch['damaged']
         lines.append(line)

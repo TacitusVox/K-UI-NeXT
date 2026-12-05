@@ -72,6 +72,11 @@ struct kui_toy_survey_launch {
      * music), and those the map holds the card's place of. */
     uint32_t audio,audio_high,audio_mapped;
     uint32_t session_lba,boot_lba;
+#if KUI_STAGE_LEFTOVER_CLEAR
+    /* docs/cdda-leftover-memory-clear.md: the range the stage zeroed and
+     * the vertical blanks it took; no line when clear_end is 0. */
+    uint32_t clear_begin,clear_end,clear_vb;
+#endif
 };
 /* The launch record of a slot: its first line names the file, the slot and
  * the part as the blank sector does, with LAUNCH for EMPTY. */

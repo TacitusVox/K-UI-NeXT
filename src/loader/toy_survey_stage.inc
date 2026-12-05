@@ -145,6 +145,10 @@ static void toy_survey_look(void) {
         .reader=manifest.reader,.transport=manifest.storage_transport,.flags=manifest.flags,
         .source=toy_suite_source,.tracks=manifest.track_count,.extents=manifest.extent_count,
         .session_lba=manifest.session_lba,.boot_lba=manifest.boot_lba};
+#if KUI_STAGE_LEFTOVER_CLEAR
+    launch.clear_begin=leftover_clear_begin;launch.clear_end=leftover_clear_end;
+    launch.clear_vb=leftover_clear_vb;
+#endif
     for(uint32_t i=0u;i<manifest.track_count;i++) {
         const struct kui_retail_track *track=&manifest.slots[i].track;
         if(!kui_retail_track_control(track)) {

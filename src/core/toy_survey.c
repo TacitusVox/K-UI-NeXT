@@ -121,6 +121,15 @@ void kui_toy_survey_launch_sector(const struct kui_toy_survey_file *file,uint32_
     puts_(&t,"\nSESSION ");put_hex(&t,launch->session_lba,8u);
     puts_(&t," BOOTLBA ");put_hex(&t,launch->boot_lba,8u);
     put(&t,'\n');
+#if KUI_STAGE_LEFTOVER_CLEAR
+    /* Written only whole: CLEAR, two addresses and VB, 30 characters. */
+    if(launch->clear_end && t.at+30u<=KUI_TOY_SURVEY_SECTOR-1u) {
+        puts_(&t,"CLEAR ");put_hex(&t,launch->clear_begin,8u);
+        put(&t,' ');put_hex(&t,launch->clear_end,8u);
+        puts_(&t," VB ");put_hex(&t,launch->clear_vb>0xffu?0xffu:launch->clear_vb,2u);
+        put(&t,'\n');
+    }
+#endif
 }
 
 static int claim_read(const struct kui_wce_probe_volume *v,const struct kui_wce_probe_layout *layout,
