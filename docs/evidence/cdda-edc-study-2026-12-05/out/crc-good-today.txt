@@ -1,0 +1,17 @@
+stale EDC in [0,0), requests of 4 sectors from 45010
+   lba   n | open gone wait  hit | seekb cardbyte rounds    ticks |  bad  LB light   edc |     word src
+ 45010   5 |    0    0    0    0 |     0    12394      1      228 |    0   0     0     0 | 00000000   1
+  -- the next 28 blocks from the card arrive damaged --
+ 45015   4 |    1    1    0    0 |     1    24646      6     1159 |    0   0     0     0 | 00000000   1
+ 45019   4 |    2    1    0    1 |     0   122888      1     3990 |    0   0    36     4 | 00000000   1
+ 45023   4 |    2    1    0    2 |     0    73722      1     2793 |    0   0    63     6 | 00000000   1
+ 45027   4 |    2    1    0    3 |     0     8194      1      513 |    0   0    67     6 | 00000000   1
+ 45031   4 |    2    1    0    4 |     0     8194      1      513 |    0   0    69     8 | 00000000   1
+ 45035   4 |    2    1    0    5 |     0     8194      1      532 |    0   0    73     8 | 00000000   1
+ 45039   4 |    2    1    0    6 |     0     8186      1      513 |    0   0    77     8 | 00000000   1
+ 45043   4 |    2    1    0    7 |     0     8194      1      532 |    0   0    81     8 | 00000000   1
+ 45047   4 |    2    1    0    8 |     0     8194      1      513 |    0   0    85     8 | 00000000   1
+ 45051   4 |    2    1    0    9 |     0    16380      1      513 |    0   0    89     8 | 00000000   1
+ 45055   4 |    2    1    0   10 |     0     8194      1      532 |    0   0    93     8 | 00000000   1
+ 45059   4 |    2    1    0   11 |     0     8194      1      513 |    0   0    97     8 | 00000000   1
+totals: requests 13, windows opened 2, given up for an error 1, given up waiting 0, requests served from a window 11, programmed blocks of the window 1, card bytes 315574, rounds 18, ticks 12844, checks failed 0, sampled EDC failed 0, CMD18 10, CMD12 9

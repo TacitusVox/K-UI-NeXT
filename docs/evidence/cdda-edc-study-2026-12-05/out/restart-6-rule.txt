@@ -1,0 +1,17 @@
+stale EDC in [45000,45300), requests of 4 sectors from 45010
+   lba   n | open gone wait  hit | seekb cardbyte rounds    ticks |  bad  LB light   edc |     word src
+ 45010   5 |    0    0    0    0 |     0    12394      1      228 |    0   0     0     0 | 00000000   1
+ 45015   4 |    1    1    0    0 |     7    45715      1      570 |    2   0     0     2 | 00000011   1
+ 45019   4 |    2    2    0    0 |     5    45199      1      551 |    4   0     0     4 | 00000022   1
+ 45023   4 |    3    3    0    0 |     7    45715      1      570 |    6   0     0     6 | 00000033   0
+ 45027   4 |    3    3    0    0 |     0     9288      1      190 |    6   0     0     6 | 00000033   0
+ 45031   4 |    3    3    0    0 |     0     9804      1      190 |    6   0     0     6 | 00000033   0
+ 45035   4 |    3    3    0    0 |     0     9288      1      190 |    6   0     0     6 | 00000033   0
+  -- the reader started anew: word 00000000, src 1 --
+ 45039   4 |    0    0    0    0 |     0     9298      1      190 |    0   0     0     0 | 00000000   1
+ 45043   4 |    1    1    0    0 |     6    45715      1      589 |    2   0     0     2 | 00000011   1
+ 45047   4 |    2    2    0    0 |     7    45715      1      570 |    4   0     0     4 | 00000022   1
+ 45051   4 |    3    3    0    0 |     5    45199      1      551 |    6   0     0     6 | 00000033   0
+ 45055   4 |    3    3    0    0 |     0     9288      1      190 |    6   0     0     6 | 00000033   0
+ 45059   4 |    3    3    0    0 |     0     9288      1      190 |    6   0     0     6 | 00000033   0
+totals: requests 13, windows opened 3, given up for an error 3, given up waiting 0, requests served from a window 0, programmed blocks of the window 18, card bytes 164503, rounds 13, ticks 4769, checks failed 6, sampled EDC failed 0, CMD18 7, CMD12 6

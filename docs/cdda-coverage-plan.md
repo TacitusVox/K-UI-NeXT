@@ -302,18 +302,22 @@ and bars a timer the game has touched for the rest of the session. Its
 report rows also say, for the first time, whether a game leaves a timer
 free at all.
 
-The EDC rule is studied and specified, 5 December
+The EDC rule is studied and specified, 5 December, and corrected the
+same day after one independent read
 ([study and spec](cdda-edc-rule-study.md)); nothing is built. The
-window's check stays as it is. Three windows in a row given up at a
-sector that failed its check when the reader read it whole, with no
-sector accepted between them, end the windows for that session: six
-lines in one function that runs only when a window stumbles, 72 bytes of
-the auxiliary's 416 free [build, a prototype]. No console run has had a
-window given up for an error (3,621 windows in 95 reports), so the round
-also brings one report row that would show one, and, if the owner wants
-it, one launch of a test-only build that forces the failure. A stale
-sector among good ones is left as it is today. A module-only round
-against K-UI `8e1161da2808`, three games.
+window's check stays as it is. A window that holds nothing for the game
+is given up when its next sector fails its check a second time, read
+whole by the reader; three such windows in a row, with no sector
+accepted between them, end the windows for that session. A few lines in
+one function that runs only when a window stumbles; its size is not
+measured (the first form's was 72 bytes of the auxiliary's 416 free
+[build, a prototype]). No console run has had a window given up for an
+error (3,621 windows in 95 reports), so the round also brings one report
+row that would show one, and one launch of a test-only build that forces
+the failure, which is also the only console proof that the rule is
+reached at a real game's pace of calls. A failing sector among good ones
+is left as it is today. A module-only round against K-UI `8e1161da2808`,
+three games.
 
 ### Stage 2: widen the door (groups B, C and D: 133 discs, 51 with soundtracks)
 

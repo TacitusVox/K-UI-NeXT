@@ -74,34 +74,51 @@ or of console reports already in the repository.
   game's calls. Data exact.
 - The console has not had it: the 95 reports of Tests 68 to 98 hold
   3,621 windows, none given up for an error.
-- The rule: three windows in a row, each given up at its stall limit by
-  a sector that failed its check when the low reader had read it whole by
-  programmed reads, with no sector accepted between them, end the windows
-  for the session. Every read then takes the plain path. The check is
-  not loosened (decision of 29 November).
-- In code: six lines in `toy_wire_rewind` under a new switch
-  (`TOY_WIRE_SHUT`, off by default). The row is kept in the word that
-  holds the address of the sector accepted last; "no more windows" clears
-  the flag `suite_raw` already asks. With it on the model: 3 windows,
-  0.56 million card bytes, 56 calls. A good image gives the same counts
-  with and without it, and the whole reader's test (468,386,124 checks)
-  the same log.
-- Scratch builds of the prototype: 72 bytes of the auxiliary's 416 free;
-  one function changed, the other 80 the same instructions; both low
-  readers the same bytes; with every new switch off the module is Test
-  104's delivered file byte for byte. One new report row
-  (`CD E OW ER BAD LB ST SRC`) takes 96 bytes of the worker's 1,600.
-- Fifteen wrong versions of the rule: the model's tables tell thirteen
-  apart; the other two are terms no run can tell from the rule.
-- Not bounded by it: a stale sector among good ones costs failed windows
-  while the game's reads come up to it (2 to 21 by the size of the reads,
-  in the model), with and without the rule.
-- The round, when asked for: the rule; the test number and the row;
-  optionally a test-only build that forces the failure for one launch.
-  Module-only against K-UI `8e1161da2808`; three games.
-- The owner's decisions, each with a recommendation in the study: for
-  the session or a way back; the forced launch; three later options; and
-  which round is built first, this one or study B2's round 1.
+- Corrected the same day after one independent read of commit
+  `f0fe8b99`. It found that the first rule, which counted a window at its
+  ninth try, is not reached by a game whose disc calls come about a frame
+  apart: the waiting read gives its window up after a quarter second
+  first. Confirmed in the code and, with a clock added to the scenario,
+  on the model: at six of the eight paces run the first rule changed
+  nothing.
+- The rule as corrected: a window that holds nothing for the game, whose
+  next sector has failed its check twice running, the second time read
+  whole by programmed reads, is given up there and counted. Three such
+  windows in a row with no sector accepted between them end the windows
+  for the session (four after accepted sectors: the first only begins the
+  row). The check is not loosened (decision of 29 November).
+- In code: one condition and four statements in `toy_wire_rewind` under a
+  new switch (`TOY_WIRE_SHUT`, off by default). The row is kept in the
+  word that holds the address of the sector accepted last; "no more
+  windows" clears the flag `suite_raw` already asks.
+- On the model, every sector failing, 41 reads of four: today 40 windows,
+  1,775 programmed blocks, 2.6 million card bytes; with the rule 3
+  windows, 19 blocks, 0.5 million. The same three windows at every pace
+  run down to ten rounds of the game's loop a second; not reached at
+  five. A good image gives the same counts with and without it, and the
+  whole reader's test passes with it (468,386,124 checks, the rule's word
+  0 throughout).
+- Also found: the window refuses a sector whose header carries another
+  address than its place, and the plain path does not look. Such an image
+  behaves as one with stale EDC fields (measured). A sector with another
+  mode byte than the track's is refused by both paths.
+- One failing sector among good ones: as today, or one window more in
+  reads of one or two sectors. Not bounded by the rule.
+- One new report row, `CD E OW ER WT BAD ST SRC`.
+- Not measured for the corrected rule, the owner having stopped further
+  measuring: its size and room, the function comparison, the linked
+  checks, the report's fit, its wrong versions beyond two, and the log's
+  line-for-line comparison. The first form's are in the evidence (72
+  bytes of the auxiliary's 416 free; its row 96 of the worker's 1,600; 13
+  of 15 wrong versions told apart). The corrected rule has had no
+  independent read; the round's read before packaging is its first.
+- The round, when asked for: the rule; the test number and the row; a
+  test-only build that forces the failure for one launch. Module-only
+  against K-UI `8e1161da2808`; three games.
+- The owner's decisions, each with a recommendation in the study: the
+  corrected form or the first; for the session or a way back; the forced
+  launch; three later options; and which round is built first, this one
+  or study B2's round 1.
 - Not console-tested: all of it. Not established: that any image in the
   owner's library has such sectors. Next for this line: the build from
   the spec (high effort), when the owner asks for it.

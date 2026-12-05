@@ -1,0 +1,19 @@
+stale EDC in [45000,45300), requests of 16 sectors from 45010
+pace: a programmed block of the window 953 ticks, 13021 ticks between rounds, EXEC and CHECK each round
+   lba   n | open gone wait  hit | seekb cardbyte rounds    ticks |  bad  LB light   edc |     word src
+ 45010   5 |    0    0    0    0 |     0    12394      1      228 |    0   0     0     0 | 00000000   1
+ 45015  16 |    1    1    0    0 |     7    74095      3    33777 |    2   0     0     2 | 00000011   1
+ 45031  16 |    2    2    0    0 |     5    73579      3    31852 |    4   0     0     4 | 00000022   1
+ 45047  16 |    3    3    0    0 |     7    74095      3    33777 |    6   0     0     6 | 00000033   0
+ 45063  16 |    3    3    0    0 |     0    38184      2    13363 |    6   0     0     6 | 00000033   0
+ 45079  16 |    3    3    0    0 |     0    37668      2    13363 |    6   0     0     6 | 00000033   0
+ 45095  16 |    3    3    0    0 |     0    38184      2    13363 |    6   0     0     6 | 00000033   0
+ 45111  16 |    3    3    0    0 |     0    37668      2    13363 |    6   0     0     6 | 00000033   0
+ 45127  16 |    3    3    0    0 |     0    38184      2    13363 |    6   0     0     6 | 00000033   0
+ 45143  16 |    3    3    0    0 |     0    37668      2    13363 |    6   0     0     6 | 00000033   0
+ 45159  16 |    3    3    0    0 |     0    38184      2    13363 |    6   0     0     6 | 00000033   0
+ 45175  16 |    3    3    0    0 |     0    37668      2    13363 |    6   0     0     6 | 00000033   0
+ 45191  16 |    3    3    0    0 |     0    38184      2    13363 |    6   0     0     6 | 00000033   0
+ 45207  16 |    3    3    0    0 |     0    37668      2    13363 |    6   0     0     6 | 00000033   0
+ 45223  16 |    3    3    0    0 |     0    38184      2    13363 |    6   0     0     6 | 00000033   0
+totals: requests 15, windows opened 3, given up for an error 3, given up waiting 0, requests served from a window 0, programmed blocks of the window 19, card bytes 651607, rounds 32, ticks 246627, checks failed 6, sampled EDC failed 0, CMD18 7, CMD12 6

@@ -1,0 +1,8 @@
+The whole reader's host test with the corrected rule compiled in (5 December 2026, after the independent read).
+tests/test_toy_wire_integration.c, the recipe's toy-wire-integration-host-test with TOY_WIRE_SHUT=1, from a scratch tree
+with rule_prototype.py and word_seen.py applied. Its last lines:
+the rule's word in the model's own scenarios: largest value 00000000, 0 steps that found a new value other than 0
+PASS Test 85 reader integration: 468386124 checks
+
+Not repeated for this form: the line-for-line comparison of the log with today's. It was made on the form
+without the term A.verified==A.first (245 lines, equal), and on the first form (whole-test.txt).

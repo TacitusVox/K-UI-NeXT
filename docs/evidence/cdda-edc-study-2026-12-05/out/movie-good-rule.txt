@@ -1,17 +1,17 @@
 stale EDC in [0,0), requests of 13 sectors from 45001
-   lba   n | open gone  hit | seekb cardbyte calls |  bad  LB light   edc |     word src
- 45001  13 |    1    0    1 |     1    90645     1 |    0   0    25     2 | 00000000   1
- 45014  13 |    1    0    2 |     0    65536     0 |    0   0    50     4 | 00000000   1
- 45027  13 |    1    0    3 |     0    65536     0 |    0   0    77     4 | 00000000   1
- 45040  13 |    1    0    4 |     0    65536     0 |    0   0   104     4 | 00000000   1
- 45053  13 |    1    0    5 |     0    40954     0 |    0   0   120     6 | 00000000   1
- 45066  13 |    1    0    6 |     0    32768     0 |    0   0   131     8 | 00000000   1
- 45079  13 |    1    0    7 |     0    24582     0 |    0   0   144     8 | 00000000   1
- 45092  13 |    1    0    8 |     0    32768     0 |    0   0   157     8 | 00000000   1
- 45105  13 |    1    0    9 |     0    32768     0 |    0   0   168    10 | 00000000   1
- 45118  13 |    1    0   10 |     0    32768     0 |    0   0   181    10 | 00000000   1
- 45131  13 |    1    0   11 |     0    32768     0 |    0   0   192    12 | 00000000   1
- 45144  13 |    1    0   12 |     0    24574     0 |    0   0   204    13 | 00000000   1
- 45157  13 |    1    0   13 |     0    32768     0 |    0   0   217    13 | 00000000   1
-totals: requests 13, windows opened 1, given up for an error 0, requests served from a window 13, programmed blocks of the window 1, card bytes 573971, calls 1, checks failed 0, sampled EDC failed 0, CMD18 1, CMD12 0
-the low reader's movie path: requests it began again on the plain path after its own check 0
+   lba   n | open gone wait  hit | seekb cardbyte rounds    ticks |  bad  LB light   edc |     word src
+ 45001  13 |    1    0    0    1 |     1    90645      1     2717 |    0   0    25     2 | 00000000   1
+ 45014  13 |    1    0    0    2 |     0    65536      0     2584 |    0   0    50     4 | 00000000   1
+ 45027  13 |    1    0    0    3 |     0    65536      0     2584 |    0   0    77     4 | 00000000   1
+ 45040  13 |    1    0    0    4 |     0    65536      0     2584 |    0   0   104     4 | 00000000   1
+ 45053  13 |    1    0    0    5 |     0    40954      0     1767 |    0   0   120     6 | 00000000   1
+ 45066  13 |    1    0    0    6 |     0    32768      0     1292 |    0   0   131     8 | 00000000   1
+ 45079  13 |    1    0    0    7 |     0    24582      0     1273 |    0   0   144     8 | 00000000   1
+ 45092  13 |    1    0    0    8 |     0    32768      0     1292 |    0   0   157     8 | 00000000   1
+ 45105  13 |    1    0    0    9 |     0    32768      0     1292 |    0   0   168    10 | 00000000   1
+ 45118  13 |    1    0    0   10 |     0    32768      0     1273 |    0   0   181    10 | 00000000   1
+ 45131  13 |    1    0    0   11 |     0    32768      0     1292 |    0   0   192    12 | 00000000   1
+ 45144  13 |    1    0    0   12 |     0    24574      0     1292 |    0   0   204    13 | 00000000   1
+ 45157  13 |    1    0    0   13 |     0    32768      0     1292 |    0   0   217    13 | 00000000   1
+totals: requests 13, windows opened 1, given up for an error 0, given up waiting 0, requests served from a window 13, programmed blocks of the window 1, card bytes 573971, rounds 1, ticks 22534, checks failed 0, sampled EDC failed 0, CMD18 1, CMD12 0
+the auxiliary's movie path: requests it began again on the plain path after its own check 0
