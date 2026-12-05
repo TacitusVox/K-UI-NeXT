@@ -1,0 +1,150 @@
+# Kanon and Monaco after round 1: what is known, and one diagnostic reader
+
+5 December 2026. Read on the computer only: no build and no console run were
+made for this page. Labels: [console] the owner's result; [program] read in
+the game's own program, which is never committed; [code] this repository's
+source; [inference] reasoned, not measured.
+
+## Kanon (T20105M), rule a
+
+What is known:
+
+- Under both New readers Kanon leaves by itself right at the start
+  [console]. The CD music reader (`f178e0bc09d5`) shows its page for a
+  caught exit, code `0x100`. The standalone New reader (`e5af01888606`, CD
+  music Off) shows its RET page: the game left by the firmware's menu
+  return. So the exit rule is not the cause.
+- The standalone reader's page: last disc call EXEC (function 2), last
+  command DMAREAD (17), 10 sectors at LBA 288,060 (`0x4653C`) to
+  `0x0C92A000` [console]. That LBA is inside TITLE.PAK.
+- Kanon's memory pool runs from `0x8C255420` to the end of RAM. Its cache
+  pool, 7,168,000 bytes, is the top of RAM, `0x8C92A000` to `0x8D000000`.
+  The read above was the first load into that cache, and nothing was asked
+  of the disc after it [program, console].
+- Every fatal error of Kanon's own leaves for the firmware's menu at once in
+  a release run (its debug flag at `0x8C1972D0` is 0), so the game never
+  shows why [program]. Its common error routine formats the message on its
+  stack and calls the exit routine (`0x8C05DDE4`) from `0x8C017950`, with the
+  text at the stack pointer plus 12 [program]. Six other places call the
+  same exit [program].
+- Kanon's disc loader waits 20 frames (about 1/3 s) for an open, a seek or a
+  request to be taken, and 1,200 frames (about 20 s) for a read to finish
+  [program].
+- Ruled out earlier: the lid, the AFS timeout, the stream command 28.
+
+Not known: which of the seven calls ran, and why. The candidates:
+
+1. The read was refused, or its end was not seen in time, and the loader
+   gave up.
+2. A fatal error after the read: memory (the reader's 290,816-byte lease is
+   taken from the head of Kanon's pool, so Kanon has that much less and an
+   allocation may fail), or the data read.
+3. Nothing to do with the New readers: Kanon has never run through K-UI on
+   record.
+
+Free checks (a few minutes of the owner's time, no usage):
+
+- Kanon with Background loading Off (Standard). If it starts, the New
+  readers are the cause (their lease or their reading). If it leaves too,
+  they are not.
+- With CD music On, the time from the reader's screen to the page: at once,
+  about 1/3 s, or about 20 s.
+
+## The diagnostic reader (spec)
+
+One reader file: the CD music reader from round 1's recipe with a new build
+ID and one source commit. No K-UI change: it runs with K-UI `f178e0bc09d5`,
+which is on the owner's card. Nothing changes before a hooked exit; every
+other game runs as in round 1.
+
+The change, in the worker only:
+
+1. `kui_vmu_native_passive_terminal` (`src/loader/vmu_native_passive_hooks.S`):
+   after interrupts are masked and before the stack is switched, store PR
+   and r15 in two new worker words (the exit's return address and stack
+   pointer). The game never comes back from this exit, so r1 is free.
+2. The page for a caught exit (`report()` in
+   `src/loader/vmu_native_passive.c`, the suite's persistent-probe page),
+   for error `0x100` only: a line `EXIT PR SP` with both words, then 256
+   bytes from that stack pointer as hex rows, then the same bytes as text
+   (letters and digits; any other byte as a space). Read the bytes through
+   the cached address the game used, not the uncached one: the data cache
+   writes back, so the newest stack bytes may not be in RAM yet. Only when
+   the stack pointer is a multiple of 4 and all 256 bytes lie in
+   `0x8C000000` to `0x8D000000`; otherwise one line, `EXIT SP OUT OF RAM`.
+3. Every other code: the page as it is.
+
+What one Kanon run then shows: PR names the caller when the hook took the
+start of the exit routine; otherwise the saved return addresses are among
+the 256 bytes. If the common error routine ran, its message is in those
+bytes (plain letters or Japanese text; the hex rows carry it either way).
+
+Checks: the host render of the page (`KUI_VMU_NATIVE_REPORT_HOST_RENDER`)
+shows every line on one page; the worker's free room after the change
+(round 1 left 1,408 bytes); the linked worker differs from round 1's only
+in the hook, the page and the build ID; `make test-game-vga` and
+`tools/check_native_test_vga.py`; `python3 tools/check_gui_lines.py
+--installed-has` with K-UI `f178e0bc09d5`'s change. No independent read
+unless the owner asks for one.
+
+Delivery: a module-only manual-copy ZIP with
+`KUI/apps/games/retail-native-cdda.kui`, round 1's file in `CONTROL/`, and a
+README whose first lines say what is needed back (a photo of Kanon's page)
+and ask the owner to confirm the Diagnostics page's first line (K-UI
+`f178e0bc09d5`) first. Kanon is named by product number T20105M and the
+version in its IP.
+
+Effort: the build from this spec, high; packaging and records, medium;
+ultracode off. Reading the photo: medium, unless it opens a new question
+(then the strongest model at max).
+
+## Monaco (T-45006D50, PAL), rule a
+
+What is known:
+
+- CD music reader: a restart, with no page and no report [console]. Its
+  launch record (slot 9) is on the card [console]. The reader's stage writes
+  that record once the program is loaded and prints a survey line on its
+  screen as it does [code], so the stage's screen was up then, if only
+  briefly, and the program (2,092,772 bytes, `0x8C010000` to `0x8C20EEE4`)
+  had been read.
+- After that the stage installs the low reader, enters the game's
+  bootstrap 2, comes back, finds the game's parts, arms its hooks, and the
+  game starts [code]. Each refusal read in that stage ends on a page
+  ("PROBE REFUSED - PHOTO THEN POWER OFF") [code], so a silent refusal there
+  is not the answer. What is left is a crash, in the stage or in the game
+  after the CD music reader's hooks [inference].
+- Not the cause, by the records: the disc's 21 tracks (18 audio, 21
+  extents), since Seimataisen (27 tracks, 27 extents) and Boku no Tennis
+  Jinsei (26 tracks, 28 extents) start [console]. The stage, `0x8CE00000`
+  to `0x8CECD768`, does not overlap Monaco's program, its zeroed data (to
+  `0x8C493D20`) or the lease (from `0x8C493D40`) [code, program], and the
+  reader keeps no fixed area between them [code].
+- Monaco's program is 334 KB larger than that of any game that started in
+  round 1 (POD SpeedZone, 1,758,340 bytes) [console].
+- Standalone New reader (CD music Off): the bootstrap screen comes, then the
+  whole picture distorts and stays black [console]: a later point. A PAL
+  game that switches to 50 Hz on a television or VGA box that cannot show
+  it looks like this [inference; Giga Wing PAL's low picture was its own
+  50/60 Hz choice].
+
+Not known: the point of the restart, and whether Monaco starts under any
+reader.
+
+Free checks:
+
+- With CD music On: film the screen from the launch to the restart. The
+  last lines on the reader's screen tell which part ran last.
+- Monaco with Background loading Off (Standard).
+- The display: VGA box or television cable, and whether it shows a 50 Hz
+  picture. With CD music Off, left 60 s on the black screen: does anything
+  come?
+
+No reader change is proposed for Monaco until those are back. The film
+decides the next step; any diagnostic for it is its own step, asked first.
+
+## Not measured
+
+Nothing on this page was run. The Kanon candidates, the memory reading and
+Monaco's crash are inferences until the free checks and the diagnostic
+reader's photo are back.

@@ -41,11 +41,14 @@ withdrawn.
    (`e5af01888606`) shows its "RET" page at the start too: Kanon left by
    the firmware's menu return there as well; last read 10 sectors at LBA
    288,060, inside TITLE.PAK. So the exit rule is not the cause.
+   Diagnosis, free checks and a diagnostic reader's spec:
+   [cdda-kanon-monaco-diagnosis.md](cdda-kanon-monaco-diagnosis.md).
 2. **Monaco Grand Prix PAL (rule a) restarts before the bootstrap
    screen.** Its launch record is on the card, so the reader's first
    stage had begun. Program 2,092,772 bytes, the largest of the 14.
    **With CD music Off** the bootstrap screen comes, then the picture
-   distorts and stays black: a different failure point.
+   distorts and stays black: a different failure point. Free checks
+   first (same page); no reader change proposed yet.
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.
    Round 1's README wrongly promised report pages there. If the owner
