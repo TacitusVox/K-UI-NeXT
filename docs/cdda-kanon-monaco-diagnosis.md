@@ -186,3 +186,41 @@ CRC `9af03444`, 353,944 bytes, SHA-256 `a61dca0f…19b48`.
   418,543 bytes, SHA-256 `ca840c7f…23becd`. Packager, README, inventory
   and hashes in `evidence/cdda-exit-stack-diagnostic/`. Not run on a
   console. No independent read (not asked for).
+
+## The diagnostic's result, Kanon, 5 December 2026
+
+Two photos of the page, reader `2980b8725376` [console]:
+
+    FAULT CODE AT VALUE EXPECT RESULT
+    00000100 8C4E78A0 8C4E78A0 8C255440 00000000
+    FRAME PR SR COPY PR SR
+    8C1D1EC8 8C07646A 600001F1 00000000 00000000
+    EXIT PR SP BYTES FROM
+    8C005AF4 AC007FB8 00000000   (page 2: 00000080)
+    EXIT SP OUT OF RAM
+
+Reading:
+
+- The exit's return address `0x8C005AF4` is in the reader's own low
+  resident, just after its call to the worker's terminal inside
+  `kui_vmu_observe_low_failure` (`0x8C005AD0`) [build, the linked
+  resident]. The stack pointer `0xAC007FB8` is the resident's own stack,
+  uncached, under `0x8C008000` (so the page refused to read it, as
+  specified: it is not a cached RAM address of the game).
+- So Kanon's page did not come from Kanon's exit routine. It came from
+  the low resident's failure path, which round 1 also showed as `0x100`.
+  That path has two callers in this reader [code]: the destination guard
+  (`native_background_map`: the game asked for disc data where the guard
+  refuses it: outside RAM, or over the reader's lease) and the resident's
+  reader fault (`report_fault`, `retail_resident.c`). Which one is not
+  shown: `kui_vmu_observe_low_failure` does not keep its caller.
+- The FRAME row's PR `0x8C07646A` is in Kanon's program, after a call to
+  `0x8C096A2E` [program]; what the worker's FRAME row holds at this exit
+  is not established here.
+- Kanon also fails with everything off (Standard), which has neither this
+  guard nor a lease [console]. Whether the Standard failure has the same
+  cause is not known.
+
+Not established: which caller, and the address or function that was
+refused. The low residents have 0 and 32 bytes of room [record], so
+recording that there is its own design question. Monaco: nothing new.
