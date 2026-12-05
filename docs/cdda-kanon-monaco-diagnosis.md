@@ -270,29 +270,34 @@ exit taken, the saved PR is `0x8C017954` and the saved r12 points at
 Kanon's message. The diagnostic page did not read these words: it
 accepted only a cached stack address, by its spec.
 
-**A new fact: the card's Kanon has five tracks, the library's six.**
-The launch record says TRACKS 5 (three data, two audio, one of them in
-the high-density area) [console]. The bundle the owner made from the
-library on 20 November has the same IP and program (CRCs `9E98FF71`,
-`FACAC9EA`) but six tracks: data, audio, data (45000), audio (166909),
-audio (178386), data (206436) [bundle]. K-UI's parser takes the
-descriptor's own count and never merges tracks (`src/core/game_image.c`)
-[code], so the card's descriptor lists five: most likely the two
-adjacent audio tracks 4 and 5, which have no gap between them, as one.
-Every reader presents the card's five-track table to the game. That
-would explain a failure under all three readers, Standard included; it
-is not established. Monaco's card image has 21 tracks, like the
-library's, so this does not explain Monaco.
+**Withdrawn the same day: "the card's Kanon has five tracks".** I
+quoted the wrong launch record. The line `TRACKS 5 RAW 3 COOKED 0 AUDIO 2
+HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 6` is Boku Doraemon's (T41802M), not
+Kanon's. Kanon's own record reads `TRACKS 6 RAW 3 COOKED 0 AUDIO 3
+HDAUDIO 2 MAPPED 3 OTHER 0 EXTENTS 6` [console]: the same six tracks as
+the library's copy. The owner sent the descriptor with a view of its
+folder (the descriptor and six track files) [owner]:
+
+    6
+    1 0 4 2352 "Kanon (Japan)01.bin" 0
+    2 600 0 2352 "Kanon (Japan)02.raw" 0
+    3 45000 4 2352 "Kanon (Japan)03.bin" 0
+    4 166909 0 2352 "Kanon (Japan)04.raw" 0
+    5 178386 0 2352 "Kanon (Japan)05.raw" 0
+    6 206436 4 2352 "Kanon (Japan)06.bin" 0
+
+K-UI's parser accepts exactly the count on the first line
+(`src/core/game_image.c`), and the track mapper gives each line its own
+slot (`map_tracks`, `src/apps/games_retail.c`) [code]. Kanon's image is
+not a lead.
 
 ### What would settle it
 
-1. **Free (no usage):** copy the six-track Kanon from the library to
-   the card, or send the text of the card's Kanon `.gdi`; launch with
-   Background loading Off. If the six-track copy starts, the card's image
-   was the cause and no reader change is needed for it.
-2. **If it still fails:** one more diagnostic reader file (spec below).
+The free check is done (above). What remains is one more diagnostic
+reader file (spec below): one Kanon launch would name the exit call and
+show Kanon's own message. Not built; the owner decides.
 
-### Spec: the second diagnostic page (only if step 1 does not settle it)
+### Spec: the second diagnostic page
 
 Same switch and reader as `2980b8725376`, one source commit, the page
 only. For code `0x100`, when the saved SP lies in the resident's hook
@@ -320,6 +325,4 @@ photo medium.
 ### Not established
 
 - Which exit call Kanon made, and its message.
-- Whether the five-track image causes it.
-- What the five-track descriptor holds exactly (not seen).
 - Monaco: unchanged; the free checks listed above still stand.
