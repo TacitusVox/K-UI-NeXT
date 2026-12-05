@@ -146,12 +146,6 @@ struct kui_wire_stream {
     uint32_t timer_default; /* what the timer's entry in the title's table held, and gets back */
     uint32_t timer_saved[3]; /* the timer's reload, count and control as the title left them */
 #endif
-#if KUI_TOY_WIRE_WHOSE
-    struct kui_wire_timers *timers; /* the session's, kept by the caller across streams */
-    uint32_t timer_vbr;     /* the admitted vector base, asked for again at every look */
-    uint32_t timer_left[3]; /* reload, count and control as read back after the last put-back */
-    uint32_t timer_armed;   /* the control as read back at the last arming */
-#endif
     uint32_t ring_physical;
     uint8_t *ring;         /* uncached view of KUI_WIRE_RING_BYTES, 32-byte aligned */
 #if KUI_TOY_WIRE_APART
@@ -185,6 +179,14 @@ struct kui_wire_stream {
     uint16_t lost[KUI_WIRE_BLOCK_LOST];
 #if !KUI_TOY_WIRE_APART
     _Alignas(4) uint8_t block[512];
+#endif
+#if KUI_TOY_WIRE_WHOSE
+    /* Test 104. Behind everything else: no other word of the state moves,
+     * and the code that receives is Test 103's. */
+    struct kui_wire_timers *timers; /* the session's, kept by the caller across streams */
+    uint32_t timer_vbr;     /* the admitted vector base, asked for again at every look */
+    uint32_t timer_left[3]; /* reload, count and control as read back after the last put-back */
+    uint32_t timer_armed;   /* the control as read back at the last arming */
 #endif
 };
 

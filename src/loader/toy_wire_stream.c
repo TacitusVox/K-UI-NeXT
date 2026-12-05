@@ -746,6 +746,9 @@ FRONT void timer_choose(struct kui_wire_stream *w, uint32_t callback, uint32_t v
     const uint32_t running = rd8(TSTR), levels = rd16(IPRA);
     uint32_t first = running | levels << 8 | (here ? 0u : UINT32_C(1) << 26), controls = 0;
     w->mode = 0;
+    /* The start clears the state up to its logs. These words lie behind
+     * them, where the memory may hold anything between two streams. */
+    w->timer_armed = 0;
     w->timer_vbr = vbr;
     for(unsigned k = 2u; k; --k) {
         const uint32_t reg = TCOR0 + 12u * k, event = 0x400u + 0x20u * k, shift = 12u - 4u * k;

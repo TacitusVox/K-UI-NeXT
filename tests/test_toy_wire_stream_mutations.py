@@ -1477,6 +1477,8 @@ WHOSE_MUTATIONS = [
  (STREAM, "a stream's end looks at its timer as a passing visit",
   "#if KUI_TOY_WIRE_WHOSE\n    if(w->mode) (void)timer_look(w, ENDING);\n#else\n    if(w->mode) timer_release(w, state == KUI_WIRE_WAIT);",
   "#if KUI_TOY_WIRE_WHOSE\n    if(w->mode) (void)timer_look(w, LOOK);\n    w->mode = 0;\n#else\n    if(w->mode) timer_release(w, state == KUI_WIRE_WAIT);"),
+ (STREAM, "a stream's start takes the armed control from whatever its memory held",
+  "    w->timer_armed = 0;\n    w->timer_vbr = vbr;\n", "    w->timer_vbr = vbr;\n"),
  (GLUE, "a gesture's statistics window zeroes what the session remembers of the timers",
   "    memset(k,0,all?sizeof(*k):offsetof(struct kui_toy_wire_report,timers));",
   "    memset(k,0,all?sizeof(*k):sizeof(k->report));"),

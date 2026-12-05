@@ -818,7 +818,9 @@ static void whose_session(uint32_t with_seed) {
 }
 static void whose_stream(struct kui_wire_counters *counters) {
     card_block = 1; card_at = 0;
-    memset(&w, 0, sizeof w); memset(counters, 0, sizeof *counters);
+    /* Between two streams the state's memory is not the stream's: the
+     * reader stages other data over it. A start finds anything there. */
+    memset(&w, 0xa5, sizeof w); memset(counters, 0, sizeof *counters);
     command_framing();
     memset(ring, 0xa5, sizeof ring);
     lose_count = 0;
