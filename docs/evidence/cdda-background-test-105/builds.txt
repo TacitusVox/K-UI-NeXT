@@ -1,0 +1,60 @@
+Test 105's builds (5 December 2026), each from a clean checkout of the commit named, with the recipe in
+docs/evidence/cdda-edc-study-2026-12-05/switches.txt and the switches and label named. Built one after another.
+
+== commit 0b7ba38f, every new switch off, label 1693ca28a8cd (must be Test 104's delivered file)
+   retail-toy-test-104.kui: 353068 bytes, SHA-256 b2e4db4ae0699638108d8b05f1bc309866b1985ba5e62435a913ed84ff4b28f2
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30592 bbbb40eb70a5f187; native-worker.bin 49184 abd66ee09097d888; stage.bin 344812 1444c178ea7c5a29
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22356 at 0x8c422000, .rodata 12 at 0x8c427754, ends 0x8c427760; the stack's line 0x8c427900: 416 free
+   worker: .text 46628, .rodata 2428, .data at 0xac10c000, state ends 0xac10fdc0, stack from 0xac110400: 1600 between
+
+== commit 892c9f9a (the rule), TOY_WIRE_SHUT=1, label 1693ca28a8cd
+   retail-toy-test-104.kui: 353132 bytes, SHA-256 94a41041a730ac94b0ded2b998a5846ad42e26992dced3358d8e5ec654168b20
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49184 abd66ee09097d888; stage.bin 344876 fdcfbd37c918bb7a
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46628, .rodata 2428, .data at 0xac10c000, state ends 0xac10fdc0, stack from 0xac110400: 1600 between
+
+== commit 0b7ba38f (rule, row; the forced switch off), TOY_WIRE_SHUT=1, label 1693ca28a8cd
+   retail-toy-test-105.kui: 353260 bytes, SHA-256 d0dc3d7bb04c310a110e382f15e6ae4363dc79975fd490bd83ee0fe152d3f08b
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49280 5dd380efd7bb4f00; stage.bin 345004 30d2786a8c9987d9
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46704, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+== DELIVERED: commit 0b7ba38f, TOY_WIRE_SHUT=1, label 0b7ba38f8142
+   retail-toy-test-105.kui: 353260 bytes, SHA-256 2729962b517cfb8ced7dacf897e28c1fd5f438de2eec58df30b3dfd979bdf677
+   parts: resident-legacy.bin 15124 d0cbd936019e1801; resident-sci.bin 15848 777862d723ea4c59; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 498457ebc26c4adb; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49280 acc2545d4a21300b; stage.bin 345004 672211d86622f633
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46704, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+== FORCED: commit 0b7ba38f, TOY_WIRE_SHUT=1 TOY_WIRE_SHUT_CONTROL=1, label 0b7ba38f8142
+   retail-toy-test-105.kui: 353196 bytes, SHA-256 f1f62dbcda4b649610030ddde2169405e3c215c063df31373366a702068390ca
+   parts: resident-legacy.bin 15124 d0cbd936019e1801; resident-sci.bin 15848 777862d723ea4c59; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 498457ebc26c4adb; native-ra-aux.bin 30592 be73c3c0ecf06c1a; native-worker.bin 49280 ef5ed47a4d058160; stage.bin 344940 c96d952650facab8
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22380 at 0x8c422000, .rodata 12 at 0x8c42776c, ends 0x8c427778; the stack's line 0x8c427900: 392 free
+   worker: .text 46704, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+== commit 38ffba75 (rule and row, before the forced switch existed), TOY_WIRE_SHUT=1, label 1693ca28a8cd
+   retail-toy-test-105.kui: 353260 bytes, SHA-256 d0dc3d7bb04c310a110e382f15e6ae4363dc79975fd490bd83ee0fe152d3f08b
+   parts: resident-legacy.bin 15124 30ac73627974dbbe; resident-sci.bin 15848 112cb73ce14e534b; vmu-sd-profile.bin 4096 147eb84a549e91b8; worker.bin 5316 564ac388c788c77e; native-ra-aux.bin 30656 a7370da6472f8dab; native-worker.bin 49280 5dd380efd7bb4f00; stage.bin 345004 30d2786a8c9987d9
+   auxiliary: front page 1496 of 4,096 used (2600 free); main code .text 22424 at 0x8c422000, .rodata 12 at 0x8c427798, ends 0x8c4277a4; the stack's line 0x8c427900: 348 free
+   worker: .text 46704, .rodata 2456, .data at 0xac10c060, state ends 0xac10fe20, stack from 0xac110400: 1504 between
+
+Read together:
+- With every new switch off the module is Test 104's delivered file, byte for byte
+  (353,068 bytes, SHA-256 b2e4db4a...28f2). The change is wholly behind its switch.
+- Both low readers (resident-legacy.bin, resident-sci.bin), the VMU profile and the small
+  worker are the same bytes in every build of one label. (They carry the label, so the
+  delivered pair differs from Test 104's by the label alone; at Test 104's label they are
+  Test 104's bytes.) The rule changes the auxiliary alone; the row changes the native
+  worker alone; the stage differs because it embeds them.
+- The rule costs 68 bytes of the auxiliary's main code (416 free in Test 104, 348 with it)
+  and 64 bytes of the module (alignment). The front page is not touched (1,496 used,
+  2,600 free).
+- The row costs 96 bytes of the worker's room (1,600 between state and stack in Test 104,
+  1,504 with it) and 128 bytes of the module.
+- Commit 3 with the forced switch off gives commit 2's module byte for byte
+  (d0dc3d7b...f08b both).
+- The forced build's auxiliary is 44 bytes shorter than the delivered one: with every sector
+  answered as failed the compiler leaves out what follows an accepted check in
+  toy_ahead_write (compare-functions.txt).
+- The kept block was not measured apart: the auxiliary's context is 1,856 bytes and equal
+  in Test 104 and with the rule (compare-functions.txt), and the rule's word stands in
+  parity's place, so Test 104's 8 bytes free stand.

@@ -1,0 +1,86 @@
+Test 105: the auxiliary and the worker function by function, with Test 103's comparison tool
+(docs/evidence/cdda-background-test-103/compare_linked.py: a function is equal when its
+instructions and what they refer to are equal, wherever it stands). The builds are those of
+builds.txt: Test-104 = commit 0b7ba38f with every new switch off; the-rule = commit 892c9f9a;
+rule-and-row = commit 0b7ba38f with the forced switch off; all three at label 1693ca28a8cd.
+DELIVERED and FORCED are the two packaged builds at label 0b7ba38f8142. The tool does not
+read the low readers' linked images; their .bin files are compared by hash in builds.txt.
+
+==== native-ra-aux: Test-104 beside the-rule
+functions: 81 and 81
+DIFFERS: _toy_wire_rewind, 164 and 232 bytes, 75 of 76 units differ
+equal functions: 80 (63 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22356 and 22424 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== native-worker: Test-104 beside the-rule
+functions: 169 and 169
+equal functions: 169 (0 of them at another address)
+section .rodata: 2428 and 2428 bytes, equal
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46628 and 46628 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+
+==== native-ra-aux: the-rule beside rule-and-row
+functions: 81 and 81
+equal functions: 81 (0 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22424 and 22424 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== native-worker: the-rule beside rule-and-row
+functions: 169 and 169
+DIFFERS: _toy_report_format.constprop.0.isra.0, 144 and 144 bytes, 1 of 62 units differ
+    unit 51: 0x3430  ->  0x3530
+DIFFERS: _toy_report_wire.isra.0, 1300 and 1376 bytes, 506 of 619 units differ
+equal functions: 167 (146 of them at another address)
+section .rodata: 2428 and 2456 bytes, DIFFERS in 982 units
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46628 and 46704 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+
+==== native-ra-aux: DELIVERED beside FORCED
+functions: 81 and 81
+DIFFERS: _toy_ahead_write, 1008 and 964 bytes, 378 of 475 units differ
+equal functions: 80 (51 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22424 and 22380 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== native-worker: DELIVERED beside FORCED
+functions: 169 and 169
+DIFFERS: _toy_report_wire.isra.0, 1376 and 1376 bytes, 1 of 656 units differ
+    unit 534: reloc rodata:43442045204f57204552205754204241  ->  reloc rodata:4344204543204f572045522057542042
+equal functions: 168 (0 of them at another address)
+section .rodata: 2456 and 2456 bytes, DIFFERS in 11 units
+    unit 150: 0x4f20  ->  0x2043
+    unit 151: 0x2057  ->  0x574f
+    unit 152: 0x5245  ->  0x4520
+    unit 153: 0x5720  ->  0x2052
+    unit 154: 0x2054  ->  0x5457
+    unit 155: 0x4142  ->  0x4220
+    unit 156: 0x2044  ->  0x4441
+    unit 157: 0x5453  ->  0x5320
+    unit 158: 0x5320  ->  0x2054
+    unit 159: 0x4352  ->  0x5253
+    unit 160: 0x0000  ->  0x0043
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46704 and 46704 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+

@@ -1,0 +1,46 @@
+== the installed K-UI's admission (owner_admission91f of Test 91's K-UI source 8e1161da2808), run in the clean checkout
+cdda build/t105/retail-toy-test-105.kui: build=0b7ba38f8142 payload=353196 crc32=078F71A7 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+cdda build/t105f/retail-toy-test-105.kui: build=0b7ba38f8142 payload=353132 crc32=DAA40DB7 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+cdda docs/evidence/cdda-background-test-104/retail-native-cdda-1693ca28a8cd.kui: build=1693ca28a8cd payload=353004 crc32=0BBC8915 layout=1 dual=1 session=0 standalone=0 slots=160 off-mode=1 standard=refused => ADMITTED
+
+== toy-wire-package-test, delivered
+ 
+envelope: OK build=0b7ba38f8142 payload=353196 memory=353196 crc=078f71a7
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x413e4 lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x3d01c
+emulation Off: ok, mode slot at 0x23300 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x39fa0
+toy report seed: blank slot at 0x23320
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+
+== toy-wire-package-test, forced
+ 
+envelope: OK build=0b7ba38f8142 payload=353132 memory=353132 crc=daa40db7
+payload CRC32: ok
+layout_codec: ok
+dual descriptor: 1 at 0x413a4 lease=0x47000
+session descriptor: 0
+background_module_matches(ASYNC): ok
+toggle capability: 1 at 0x3cfdc
+emulation Off: ok, mode slot at 0x23300 (GUI writes 7 at +16)
+native cache seed: blank slot at 0x39f60
+toy report seed: blank slot at 0x23320
+handoff staging limit 0x112000: ok
+RESULT: admitted by Card Tools' module checks, report seed bound
+
+== tools/check_native_test_vga.py build/t105
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== tools/check_native_test_vga.py build/t105f
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== make test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+== make test-toy-test-switches
+PASS toy test switches: 15 resolver cases; 30 shared sources keep their production text
+== python3 tools/check_gui_lines.py --installed-has 72ffad13
+PASS the installed K-UI 8e1161da2808 contains 72ffad13f3df
+== Main: origin/main is 31279870, the branch is 0 commits behind it

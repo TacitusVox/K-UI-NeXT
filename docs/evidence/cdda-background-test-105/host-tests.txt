@@ -1,0 +1,125 @@
+Test 105, checks on the computer (5 December 2026). Nothing here ran on a console.
+
+Three source commits behind one switch: 892c9f9a (the rule, TOY_WIRE_SHUT), 38ffba75 (the
+report: TEST 105 and the windows' row), 0b7ba38f (the forced launch's build,
+TOY_WIRE_SHUT_CONTROL, test only). The delivered file is 0b7ba38f8142 built with Test 104's
+recipe (docs/evidence/cdda-edc-study-2026-12-05/switches.txt) and TOY_WIRE_SHUT=1. FORCED/
+is the same source with TOY_WIRE_SHUT_CONTROL=1. CONTROL/ is Test 104's delivered file, its
+exact bytes. A later commit changes one sentence of the report tool and no byte of any
+build (see "The independent read").
+
+Where each check ran: the module builds, the linked checks, VGA, package and admission
+in clean checkouts of the commit named. The model's runs of "The rule's model" and the
+wrong versions ran in the working tree as each commit was made, before it was committed;
+the independent reader ran the rule's scenarios again at 0b7ba38f.
+
+The switch off
+  Clean checkout of 0b7ba38f, every new switch off, BUILD_ID=1693ca28a8cd: byte for byte
+  Test 104's delivered module (353,068 bytes, SHA-256 b2e4db4a...28f2). builds.txt.
+  The model (toy-wire-integration-host-test) with the switch off: PASS, 522,535,494
+  checks, the counts of every scenario as before the change.
+  make test-toy-test-switches: PASS, 15 resolver cases; 30 shared sources keep their
+  production text.
+
+Commit 1 beside Test 104, one label (builds.txt, compare-functions.txt)
+  Both low readers, the VMU profile, the small worker and the native worker: equal in
+  every byte. The auxiliary: 81 functions in both; toy_wire_rewind differs (164 and 232
+  bytes) and no other function's instructions do (80 equal, 63 of them moved by 68
+  bytes); .rodata, .exports and .context equal.
+  The flag's uses as compiled: set at the start, asked in suite_raw, cleared in
+  toy_wire_rewind, nowhere else (source-flag-uses.txt).
+
+Commit 2 beside commit 1, one label
+  The auxiliary equal in every function, none moved. The worker: toy_report_wire (1,300
+  and 1,376 bytes) and one unit of toy_report_format (the test number) differ, and the
+  texts; 167 other functions equal.
+  Commit 3 with the forced switch off: commit 2's module byte for byte (d0dc3d7b...f08b).
+
+The delivered file beside the forced one (same label)
+  The auxiliary: toy_ahead_write differs (the full check is compiled into it; 1,008 and
+  964 bytes); 80 functions equal. The worker: one unit of toy_report_wire and the row's
+  label.
+
+Room, measured on the delivered build (builds.txt, linked-check-delivered.txt)
+  Place                     Test 104 free   Test 105 free
+  Auxiliary, main code      416             348 (the rule: 68 bytes)
+  Auxiliary, front page     2,600           2,600 (not touched)
+  Kept block                8               8 (not measured apart; the context is equal)
+  Private stack             1.61 times      1.61 times (1,044 deepest of 1,776 usable)
+  Worker                    1,600           1,504 (the row: 96 bytes)
+  Report text, at widest    181 places      102 (910 of 1,012)
+  The forced build: main code 392 free, private stack 1.60 times (1,052 deepest).
+
+The rule's model (tests/test_toy_wire_integration.c, 34 cases; with the switch on)
+  PASS Test 85 reader integration: 522,856,331 checks. Every case of the spec's table
+  with the study's counts (docs/evidence/cdda-edc-study-2026-12-05/out/totals.txt):
+  every sector failing by a stale EDC and by another header address, reads of 1, 2, 4
+  and 16, at the model's own pace and at the paced ones; a failing stretch behind good
+  sectors; one failing sector at four places and in reads of 1, 2, 4 and 16; two and
+  three side by side; two failed windows then good sectors; three reads from the start;
+  good reads then a failing stretch; the statistics reset; the reader started anew; the
+  verified title's movie over a failing track; a good image at both paces; damaged card
+  blocks on the failing image and on a good one. Each checks every request's data.
+  The model's existing scenarios pass with the switch on; the two logs differ only in
+  compile lines and the rule's own lines, and the word is 0 in every existing scenario
+  (checked by the test at every step).
+
+Wrong versions (tests/test_toy_wire_shut_mutations.py, mutations.txt)
+  15 of 15 caught, each by a scenario above.
+
+The forced build's model
+  PASS Test 105 forced build: three windows, then none, at each pace (own pace, sixty
+  rounds a second with two calls, sixty with one at the slower block): 3 opened, 3 given
+  up for an error, none waiting, 6 failed checks, the word 33, the flag 0.
+
+The report (toy-cdda-report-whose-test)
+  Switch on: 910 of 1,012 places at the widest, 102 free; with the verified title's
+  movie rows four are left out whole at the widest, 42 places free. PASS Test 105 report
+  tool: the row read in words; Test 104's console reports read as recorded.
+  Switch off: 831 of 1,012, 181 free; PASS Test 104.
+
+Linked, on the delivered file and on the forced one (linked-check-delivered.txt,
+linked-check-forced.txt, owner-admission.log)
+  toy-wire-linked-check with both stack audits and the loader's fix-up run over the built
+  image: 14 PASS lines each. tools/check_native_test_vga.py: PASS for both.
+  make test-game-vga: PASS, 64 profiles. toy-wire-package-test: admitted, both.
+  The installed K-UI's admission: ADMITTED for the delivered file (payload 353,196,
+  CRC32 078F71A7), the forced one (353,132, DAA40DB7) and CONTROL (353,004, 0BBC8915).
+  check_gui_lines.py --installed-has 72ffad13: PASS. Main has not moved from 31279870.
+
+toy-wire-host-tests (the recipe's older collection)
+  Run once on the untouched Test 104 source (f0551857) and once on 0b7ba38f with the
+  switch on. Both stop at the same place, tests/test_toy_wire_report.c:423: that older
+  report test still expects an earlier test's header. It is the gap Test 104's record
+  names; it is not this round's and was not repaired here. What follows it in that
+  target did not run in either tree.
+
+The independent read (one, before packaging; a reader that had not seen the reasoning)
+  Nothing that stops delivery. It read the three commits against the spec and ran the
+  rule's 34 cases at 0b7ba38f: all pass. Its questions on the rule's state after a
+  give-up, on the mark, on the flag's uses, on the row's values and order, on the forced
+  line and on the wrong versions found nothing. Its findings, checked by me in the code:
+  1. The forced build has the delivered one's file name and test number; only the row's
+     label (CD EC) and the payload CRC tell them apart. The package tool asserts both
+     labels and both CRCs; the README gives both.
+  2. TOY_WIRE_SHUT_CONTROL=1 without TOY_WIRE_SHUT=1 is ignored by the recipe, not
+     refused as the spec and the commit message say (the header's #error refuses the
+     bare flag). Wording only; no build is affected. Left as it is; to be put right
+     with the next change to the recipe.
+  3. The report tool read SRC 2 as "a source of windows". The start sets 2 for a disc
+     whose data track is stored as 2,048-byte sectors, and the reader opens windows at 1
+     only. The tool now says so (a later commit; no build byte changes). So on such an
+     image the row reads OW 0, SRC 2 from the start, and that is not the rule.
+  4. Reasoned, not run: on the verified title, in the call where the rule ends the
+     windows, a movie read already chosen for the movie path is retried on the plain
+     path and counted as a movie-path failure. The data stays right (the movie case
+     over a failing track compares it). The forced launch is not that title.
+  5. Not covered by a scenario or a wrong version: with the rule on no case of the test
+     has a window dropped after the quarter second (a game that calls the disc only a
+     few times a second; the study's tables have that pace, the test does not); the terms !A.error and why==... have no wrong version (the
+     spec says why); no request above the reader's largest slice runs with the rule; the
+     forced build has no movie case.
+
+Not measured, and left so
+  Anything on a console. Launch times. The whole test's log line for line beyond the
+  comparison above. Item 4 and the cases of item 5.

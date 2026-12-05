@@ -56,6 +56,56 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the EDC rule (Test 105): built and delivered 5 December, 0b7ba38f8142, 2026-12-05
+
+Built from the written spec and delivered; **not yet run on a console**
+([record](cdda-background-test-105.md),
+[checks](evidence/cdda-background-test-105/host-tests.txt)). The owner, 5
+December: "Build From the spec either the B2 study or the EDC study,
+whichever you think I should test first." Baseline: the delivered Test 104
+reader (`1693ca28a8cd`), K-UI `8e1161da2808`; both unchanged. It is
+host/linked-qualified only.
+- Delivered: `KUI-CD-Music-Reader-Test-105-05DEC2026-0524-CST-0b7ba38.zip`
+  (SHA-256 `6fe31fbc...0ce4`), module-only.
+  `KUI/apps/games/retail-native-cdda.kui` is build `0b7ba38f8142`, 353,260
+  bytes, payload CRC32 `078F71A7`. `FORCED/` is the same source built to
+  answer every sector as failed (353,196 bytes, `DAA40DB7`, row `CD EC`),
+  for one launch and never left on the card. `CONTROL/` is Test 104's
+  delivered file in its exact bytes. A blank report file of 100 slots. No
+  K-UI, updater package, bank or user data.
+- One behaviour change behind `TOY_WIRE_SHUT`: a window that holds nothing
+  is given up when its next sector fails its check a second time, read
+  whole; after three such in a row no window is opened for the session.
+  Commits `892c9f9a` (the rule), `38ffba75` (`TEST 105` and the row
+  `CD E OW ER WT BAD ST SRC`), `0b7ba38f` (the forced build's switch; with
+  it off, commit 2's module byte for byte).
+- Preservation, measured: with every new switch off the clean checkout
+  builds Test 104's delivered file byte for byte. With the rule on, at
+  one label, both low readers, the VMU profile and both workers are Test
+  104's in every byte and one function of the auxiliary differs
+  (`toy_wire_rewind`); 63 others moved by 68 bytes.
+- Room: auxiliary main code 348 bytes free, front page 2,600, kept block
+  8, worker 1,504, private stack 1.61 times, report text 102 places at
+  its widest.
+- Checks: the rule's model with every row of the spec's table (34 cases),
+  15 of 15 wrong versions caught, the forced build's model, the report's
+  fit and tool; on the delivered and the forced file the linked checks
+  with both stack audits, VGA (64 profiles), package and the installed
+  K-UI's admission; `check_gui_lines.py --installed-has 72ffad13`. One
+  independent read before packaging found nothing that stops delivery.
+- Read a console result against this entry's limits: the rule has acted
+  on the computer's model only, and no console run has had a window given
+  up for an error; `SRC` 2 means a data track stored as 2,048-byte
+  sectors (no windows from the start, not the rule); the launch times are
+  the owner's impression, not stopwatch times; the recipe's older test
+  collection stops at an older report test on Test 104's source and this
+  one alike.
+- Console question: POD SpeedZone, PAL Toy Commander and ChuChu Rocket
+  against Test 104, each launched twice, with Virtual VMU Off, Background
+  loading On - New, CD music On; then one launch of ChuChu Rocket with
+  `FORCED/`. Hoped for: all as Test 104 with `ER` 0, `ST` 0, `SRC` 1; the
+  forced launch plays with `OW` 3, `ER` 3, `ST` 33, `SRC` 0.
+
 ## CD music reader, the EDC rule's study and written spec: written 5 December, 2026-12-05
 
 Host study, nothing built or delivered

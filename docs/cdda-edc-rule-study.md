@@ -1,7 +1,9 @@
 # CD music reader: the rule after repeated EDC failures (study, and the round's written spec)
 
 Status: **host study, 5 December 2026, corrected the same day after one
-independent read. Nothing built for a console, nothing delivered.**
+independent read. Built and delivered the same day as Test 105
+([record](cdda-background-test-105.md)); the text below is kept as
+written before the build, except the measured column under Room.**
 Baseline: Test 104 (`1693ca28a8cd`) with K-UI `8e1161da2808`
 ([record](cdda-background-test-104.md)). This is the EDC rule of the
 [plan](cdda-coverage-plan.md) (1c, step 7), for the CD music reader at
@@ -717,14 +719,14 @@ form's [build] (`prototype-builds.txt`, `compare-functions.txt`), at
 Test 104's label. The corrected rule differs from it by one comparison
 and one more store in the same function.
 
-| Place | Test 104 free | First form, with its row |
-|---|---:|---:|
-| Auxiliary, main code | 416 | 344 (the rule: 72 bytes) |
-| Auxiliary, front page | 2,600 | 2,600 (not touched) |
-| Kept block | 8 | 8 (the word is in `parity`'s place) |
-| Private stack | 1.61 times | 1.61 times |
-| Worker | 1,600 | 1,504 (the row: 96 bytes) |
-| Report text | 181 places at the widest | 102 (910 of 1,012) |
+| Place | Test 104 free | First form, with its row | Test 105 as built |
+|---|---:|---:|---:|
+| Auxiliary, main code | 416 | 344 (the rule: 72 bytes) | 348 (68 bytes) |
+| Auxiliary, front page | 2,600 | 2,600 (not touched) | 2,600 |
+| Kept block | 8 | 8 (the word is in `parity`'s place) | 8 (not measured apart) |
+| Private stack | 1.61 times | 1.61 times | 1.61 times |
+| Worker | 1,600 | 1,504 (the row: 96 bytes) | 1,504 |
+| Report text | 181 places at the widest | 102 (910 of 1,012) | 102 |
 
 The round's build measures every row anew and records it. Study B2's
 round 1 counts on the worker's room after this row if this round goes

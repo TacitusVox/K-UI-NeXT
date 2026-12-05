@@ -10,7 +10,8 @@ first sitting (Stage 1a), the room round's written spec and its build
 (Test 103, delivered, console test pending). On 5 December: Test 104's
 console result, study B2 with round 1's written spec
 ([study](cdda-group-b-exit-study.md)), and the EDC rule's study with its
-written spec ([study](cdda-edc-rule-study.md)).
+written spec ([study](cdda-edc-rule-study.md)), then built and delivered
+as Test 105 ([record](cdda-background-test-105.md); console test pending).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -166,7 +167,8 @@ Soundtrack games by group, as examples:
 - **Still owed from the last plan:** the rule after repeated EDC failures,
   the rule for whose the timer is, and the module for normal use. (5
   December: the timer rule is Test 104; the EDC rule has its
-  [written spec](cdda-edc-rule-study.md) and is not built.)
+  [written spec](cdda-edc-rule-study.md) and is built and delivered as
+  [Test 105](cdda-background-test-105.md), console test pending.)
 - **Room is nearly gone** [doc, Tests 100 to 102]: the worker has 224 bytes
   free and the auxiliary 15. Every rule since Test 96 was paid for with rows
   of the report.
@@ -304,7 +306,9 @@ free at all.
 
 The EDC rule is studied and specified, 5 December, and corrected the
 same day after one independent read
-([study and spec](cdda-edc-rule-study.md)); nothing is built. The
+([study and spec](cdda-edc-rule-study.md)). It is built and delivered as
+[Test 105](cdda-background-test-105.md), build `0b7ba38f8142`; the
+console test is pending. The
 window's check stays as it is. A window that holds nothing for the game
 is given up when its next sector fails its check a second time, read
 whole by the reader; three such windows in a row, with no sector
@@ -404,7 +408,7 @@ or low for packaging, records and routine reading.
 | 4 | Room for the reader (a short design note, then one round) | Me, then a console round | The note: strongest, max. The build: high |
 | 5 | Fixes from the sweep, one cause a round | Me, then a console round each | A study or a console diagnosis: strongest, max. A build from a written spec: high. Packaging and records: medium |
 | 6 | The first widening (B, if the study bears it out), with a new K-UI. The study bears it out for 14 of the 39; the [spec is written](cdda-group-b-exit-study.md) | Me, then a console round | The spec: strongest, max (done). The build: high |
-| 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule (the [spec is written](cdda-edc-rule-study.md), 5 December) | Me, a round each | The spec: strongest, max (done). The build: high |
+| 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule (the [spec](cdda-edc-rule-study.md) is built and delivered as [Test 105](cdda-background-test-105.md), 5 December; console test pending) | Me, a round each | The spec: strongest, max (done). The build: high |
 | 8 | C and D, by the study's choice | | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
 | 10 | Stage 3's sizing study | Me | Strongest, max; ultracode on (broad) |

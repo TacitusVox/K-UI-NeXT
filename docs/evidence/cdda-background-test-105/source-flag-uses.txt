@@ -1,0 +1,22 @@
+Where the reader uses the flag that makes the disc a source of windows, in the delivered build.
+
+The auxiliary's one source file as the delivered recipe compiles it (the compile command of
+the build log at commit 0b7ba38f, with -E -P in the place of -c), every line that names
+suite_source:
+
+  line 1060: uint32_t suite_source;
+  line 1160: uint32_t suite[5], suite_source;
+  line 1314: uint32_t suite[5], suite_source;
+  line 1680: if(c->suite_source>2u || seed->count[0]>max_seed || seed->count[1]>max_seed-seed->count[0] ||
+  line 1686: kui_native_readahead_aux_context.suite_source=c->suite_source;
+  line 1700: if(kui_native_readahead_aux_context.suite_source!=1u || !e->active || e->failed || !s->pending || e->token!=s->token ||
+  line 2156: if(k->head_fad==KUI_TOY_WIRE_SHUT_AFTER)kui_native_readahead_aux_context.suite_source=0u;
+
+Read: three declarations; the start's range check and its copy from the configuration;
+one question, in suite_raw; and the rule's store in toy_wire_rewind. Set at the start,
+asked in suite_raw, cleared by the rule, and nowhere else. (The independent read checked
+the same over src/loader and include/kui: config.suite_source is not read again, a
+restart copies the flag back from the configuration, the worker only prints it.)
+
+The full check in the forced build, the same way (TOY_WIRE_SHUT_CONTROL=1):
+  if(1 || raw[15]!=1u || !kui_sector_edc_valid_at(raw,lba+150u)) {
