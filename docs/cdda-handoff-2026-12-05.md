@@ -58,7 +58,13 @@ withdrawn.
    stage had begun. Program 2,092,772 bytes, the largest of the 14.
    **With CD music Off** the bootstrap screen comes, then the picture
    distorts and stays black: a different failure point. Free checks
-   first (same page); no reader change proposed yet.
+   first (same page); no reader change proposed yet. Since then, the
+   study (same page, "Monaco: the study"): any crash or unhandled
+   interrupt after Monaco's SDK set-up leaves through the firmware's
+   system return, which is the silent restart. Only the CD music reader
+   runs inside Monaco's start-up (its lease, at the heap initializer).
+   The event that fires is not known; a diagnostic is described there,
+   not built.
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.
    Round 1's README wrongly promised report pages there. If the owner

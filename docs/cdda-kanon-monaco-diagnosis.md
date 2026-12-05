@@ -613,5 +613,170 @@ What the bundle settles before any study:
   on-line game with its own network system; it reads the flash
   (`KATANA_FLASH____`).
 
-Not looked at yet: what the start-up touches between `8C18DCE0` and the
-reboot. That is the study.
+What the start-up touches between `8C18DCE0` and the reboot is the
+study, next.
+
+## Monaco: the study, 5 December 2026
+
+Static only: Monaco's program (above) read instruction by instruction beside
+K-UI's sources. Nothing was run. [code] is Monaco's machine code or K-UI's
+source, [console] the owner's reports, [inference] reasoning.
+
+### Why the restart shows nothing
+
+- Monaco's SDK hardware set-up (syHwInit at `8C19EFC0`, the first call in
+  sbInitSystem at `8C110020`) copies its own exception and interrupt stubs
+  to `VBR+0`, `+0x100`, `+0x400` and `+0x600`, with VBR left at the
+  bootstrap's `8C00F400`. It then points every slot of its handler table,
+  events `0x040` to `0x800`, at one default handler, `8C1BEB34` [code:
+  installer `8C1BEC4C`, table loop at `8C1BEDDE`]. Later the SDK replaces
+  single slots as it adds handlers: the timers and the video chip write
+  their own, and the chain functions add (`8C19E7CC`) or remove
+  (`8C19EAD4`, which puts the default back) [code].
+- The default never returns to the game. It blocks interrupts (SR.BL),
+  saves every register, and calls a debug printer that acts only for four
+  development-kit events (`0x300`, `0x340`, `0x380`, `0x3C0`; its text is
+  "ADDRESS CHECKER TRAP"). Then it restores the registers and jumps to
+  `0xAC000010` [code: `8C1BEB34` to `8C1BEC16`]. That is the system return
+  the project already found as this SDK family's default
+  ([native-zr-family.md](native-zr-family.md)). On the owner's console it
+  is a restart [console: "a hard reboot"; the mechanism is inference].
+- So once that set-up has run, two things restart the console: any CPU
+  exception (a bad address, an illegal instruction, a floating-point
+  fault, a trap), and any interrupt the game has no handler for. The path
+  goes neither through the exit pair the reader hooks (rule a) nor through
+  the firmware vectors `8C0000E0` and `8C008300`. So the reader sees
+  nothing: no page and no report [code].
+- A fault in the reader's own code while it blocks interrupts (SR.BL)
+  resets the CPU directly, with the same result [code: an SH-4 exception
+  taken with SR.BL set resets the CPU].
+- This is the SDK's ordinary behaviour, on a disc boot too. It explains
+  why Monaco's failure is a silent restart. It does not tell which event
+  fired.
+
+### Monaco's start-up, up to the reader's hook
+
+| Step | Where | What it does | Against what every reader keeps |
+|---:|---|---|---|
+| 1 | `8C010000` | sets the cache control register, jumps to the start-up | none |
+| 2 | `8C18DCE0` | fills `8C00C000`–`8C00F3FF` with the stack marker `SEGA` | every resident and service stack ends below `8C00C000` (DOA2's marker, already allowed for in `retail_loader_layout.h`) |
+| 3 | `8C18DD20` | zeroes `8C20EF00`–`8C41EE00` and its uninitialised data `8C41EE00`–`8C493D20`; copies 12 bytes | all below the stage at `8CE00000` |
+| 4 | `8C106240` (main) | takes a 16,392-byte frame; the stack is about `8C00B3B0` at the hook | inside the hook's checked window, `0C008100` to `0C00F400` (Rayman's case) |
+| 5 | `8C0CED40` | reads the cable (port A bits 8 and 9) and sets 50 Hz | read only |
+| 6 | `8C10CE06` → `8C10F4A0` | stops all three timers and restarts timers 0 and 1 at Pφ/4; timer 2 stays stopped | the readers read timer 0 only; step 7 puts it back at the SDK's Pφ/64 before the hook |
+| 7 | `8C19EFC0` (syHwInit) | interrupts masked (IMASK 15), every interrupt priority 0, the serial port's pins, the system bus, Maple, G2 and PVR DMA defaults (none started), the vectors and table above, the cache, timer 0 | the SDK's normal set-up; it writes nothing in the readers' areas |
+| 8 | `8C110086` | calls the heap initializer `8C18F5E4` through the slot the lease readers hook; the pool is `8C493D40`–`8D000000` | the initializer writes the pool's first header and its own list only; it does not clear the pool, so the stage at `8CE00000` is whole when the hook goes back into it |
+| 9 | `8C110090` → `8C193FB2` | first video register write (`A05F80E8`), then the rest of the picture set-up: 50 Hz on a television cable | after the hook |
+
+Also checked [code]:
+
+- No instruction writes into the low resident area (`8C004000` to
+  `8C008000`) or the firmware vectors; every literal there is data.
+- Nothing writes into `8CE00000`–`8D000000` before step 8. The SDK's DMA
+  defaults name `0CFF0000` without starting a transfer.
+- The flash is read through the firmware's flash call (syCfg, `8C1A4F18`),
+  as other SDK games do. The NexGen network drivers use the broadband
+  adapter's bridge registers; when they first run was not traced.
+- Before main, `8C18E0F6` uses a small registry at `8C00FC00`. Its
+  pointer at `8C00FFF0` is zero on entry, as on a disc boot, and no reader
+  keeps anything there.
+- `8C1BEF46` converts an address (store queue to RAM); it writes nothing.
+
+### What differs between the readers
+
+- Standard and the standalone New reader (`e5af01888606`, a demand reader
+  with no lease) are done with their stage once the game starts. Under them
+  Monaco shows the bootstrap screen, then within a couple of seconds the
+  picture distorts and stays black [console]. Monaco sets 50 Hz on a
+  television cable (mode `0x7A`; VGA gets 60 Hz, mode 1) [code], which
+  fits that picture on the owner's NTSC set. Whether the game keeps
+  running behind it is not established.
+- Only the CD music reader runs again inside Monaco's start-up. At step 8,
+  with interrupts blocked (SR.BL, IMASK 15), its hook calls Monaco's
+  initializer, goes back into the stage, takes its lease from the pool's
+  bottom through Monaco's own allocator, places and starts the worker, and
+  returns [code: `vmu_maple_observe_boot.S`,
+  `vmu_native_heap_probe_stage.c`].
+- From then on its worker and its card callbacks run inside Monaco, on
+  Monaco's vectors. The two serial slots (`VBR+0x25C`, `+0x260`) hold the
+  reader's callbacks; every other slot holds the default [code]. K-UI's own
+  finder, built for the host (`tools/native_sci_family_probe.c`) and run on
+  Monaco's program, finds its vector family: stub `8C1CB614`, common
+  handler `8C1CB6A0`, and as the original, where a serial event that is
+  not the reader's is passed on, the default `8C1BEB34` [code, host run].
+  So such an event restarts Monaco. Which low reader the launch picked was
+  not read from its launch record.
+- Every refusal in that section ends on a page ("PROBE REFUSED", "MAPLE
+  OBSERVER STOPPED") [code]; none was seen [console]. Monaco's picture
+  changes only at step 9, after the hook [code]. The owner describes the
+  CD music reader's restart as coming right after the bootstrap screen,
+  with no mention of the distorted picture seen under the other readers
+  [console]. So the restart most likely comes at the hook or in the next
+  few calls, before Monaco's first picture [inference].
+- Round 1's reader restarted Monaco "before" the bootstrap screen, the
+  leftover-clear reader "after" it [console]. The clear keeps K-UI's screen
+  up about 0.17 s longer (10 to 11 VB) before the game starts. Both fit one
+  restart point right after the game starts [inference].
+
+### Candidates for the CD music reader's restart (none established)
+
+1. A fault inside the hook's blocked section: the stage's heap checks, the
+   allocation, or the worker's placement or start. That resets the CPU
+   directly. What in Monaco's case would cause it is not known.
+2. An interrupt or exception from the worker or its callbacks after the
+   hook, reaching Monaco's default. It could be a serial event passed on as
+   foreign, or an interrupt the reader enables that has no slot of its own.
+3. Monaco's own next calls failing with the reader in place and ending in
+   an exception. One example is a shortage of the memory the lease takes (a
+   few hundred KiB from the bottom of an 11.4 MiB pool). Monaco's
+   allocations after the hook were not examined.
+
+Ruled out [code]:
+
+- a menu return or a hooked exit, since each shows the third diagnostic's
+  page;
+- a write by Monaco into the reader's low area, into the stage before the
+  hook, or into the firmware vectors;
+- a second program (Quake III's case);
+- the stack and timer changes above.
+
+### Not measured
+
+Everything here is static. Not examined:
+
+- Monaco's code after step 9;
+- its allocations after the hook;
+- when its network drivers first run;
+- the firmware's code at `0xAC000010` (its effect is taken from the
+  console result).
+
+### Free checks (no build)
+
+- CD music On: film the screen from the launch to the restart. If K-UI's
+  screen goes straight to the Dreamcast logo, the restart comes before
+  Monaco's first picture (candidate 1 or 2, near the hook). If a distorted
+  or black picture comes first, it comes later.
+- Background loading Off (Standard), on the black screen: is there any
+  sound, such as music, or menu sounds when buttons are pressed? Sound
+  means Monaco runs, and the black picture is its 50 Hz picture on this
+  set.
+- If a VGA box is ever at hand: Monaco picks 60 Hz there, so its picture
+  would show whether it runs under the readers.
+
+### A diagnostic, if the owner asks (not designed, not built)
+
+A CD music reader built from the leftover-clear reader's source with two
+additions:
+
+- The stage's progress lines at the hook ("COLD 20 HEAP INITIALIZER
+  RETURNED" to "COLD 22 HEAP ALLOCATION VERIFIED", an existing switch) show
+  how far the blocked section got before a direct reset. Whether the CD
+  music reader's build accepts that switch is for the spec.
+- A catch for Monaco's default: when the lease is taken, every slot still
+  holding the default (not the two serial slots) points at a reader page.
+  The page shows the event code, the address it came from, SR and PR, and
+  then stops. Where that page lives (the worker or the low reader) and its
+  room are for the spec.
+
+It would answer which event restarts Monaco, and where. It costs a written
+spec, a build, packaging and one console launch with a photo.
