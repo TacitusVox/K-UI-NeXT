@@ -11,12 +11,16 @@
 
 #ifndef __ASSEMBLER__
 #include "kui/native_heap_capability.h"
+#include "kui/native_exit_rule_capability.h"
 #include "kui/vmu_native_resolution_cache.h"
 
 static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t bytes,bool dual,
     const struct kui_vmu_native_resolution *r) {
     if(kui_vmu_native_heap_call_is_tail(&r->heap,&r->call) &&
        (!dual || !kui_native_heap_tail_supported(module,bytes)))return false;
+    /* A record of an exit rule (family 12 or higher), fresh or stored, before
+     * the acceptance of every ordinary record below. */
+    if(!kui_native_exit_rule_admitted(module,bytes,dual,r->exits.family))return false;
     if(!kui_vmu_native_extended_sdk_proof(r))return true;
     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
         KUI_NATIVE_SDK_PROOF_VERSION,0,0,0,KUI_NATIVE_SDK_PROOF_EXTENDED,0,0,0 };

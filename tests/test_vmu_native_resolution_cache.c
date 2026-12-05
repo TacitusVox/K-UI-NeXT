@@ -174,6 +174,94 @@ static void direct_codec_tests(void) {
     source.call.return_pr=source.call.call+4u;source.call.entry_bytes=0x100u;
     CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
 }
+#if KUI_NATIVE_EXIT_RULE_FORMS
+/* An authored record of an exit rule family (12 to 17), in its form. */
+static void rule_exits(struct kui_vmu_native_resolution *r,uint32_t family) {
+    const uint32_t pair=family==14u?8u:family==16u?48u:54u;
+    const uint32_t thunk=family==15u?76u:family==17u?112u:106u;
+    r->exits.family=family;r->exits.count=3u;
+    r->exits.entries[0]=load+0x200u;r->exits.entries[1]=load+0x200u+pair;
+    r->exits.entries[2]=load+0x300u;r->exits.entries[3]=0u;r->exits.exec_thunk=load+0x300u+thunk;
+    if(family==12u) {r->exits.count=2u;r->exits.entries[2]=r->exits.exec_thunk=0u;}
+    if(family==15u) {r->exits.count=4u;r->exits.entries[3]=load+0x380u;}
+}
+/* The record forms alone, as a reader's stage has them: a record of each
+ * rule family is kind 6, replays word against word, and is refused with one
+ * field wrong. No rule's code is needed for any of this. */
+static void exit_rule_form_tests(void) {
+    uint8_t image[1024],wire[1024],other[1024],pin[32],fresh[32];
+    for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
+    digest(image,sizeof(image),fresh);
+    struct kui_vmu_native_resolution source,out;
+    for(uint32_t family=12u;family<=17u;family++) {
+        mock(image,sizeof(image),&source);rule_exits(&source,family);
+        CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==6u);
+        CHECK(get32(wire+708u)==family);
+        CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+        CHECK(replay(image,sizeof(image),load,wire,sizeof(wire),pin,&out) && !memcmp(&source,&out,sizeof(out)));
+        CHECK(replay_hashed(image,sizeof(image),load,wire,sizeof(wire),pin,fresh,&out) &&
+            !memcmp(&source,&out,sizeof(out)));
+        /* No rule runs on a replay or in the strict path: the authored
+         * image has no SDK in it, and the strict path keeps today's check. */
+        CHECK(!strict(image,sizeof(image),load,wire,sizeof(wire),&out));
+        for(unsigned wrong=0;wrong<6u;wrong++) {
+            struct kui_vmu_native_resolution bad=source;
+            if(wrong==0u)bad.exits.entries[1]+=2u;
+            if(wrong==1u) {bad.exits.entries[1]-=bad.exits.entries[0];bad.exits.entries[0]=0u;}
+            if(wrong==2u)bad.exits.count^=1u;
+            if(wrong==3u)bad.exits.entries[3]=family==15u?0u:load+0x380u;
+            if(wrong==4u)bad.exits.exec_thunk+=2u;
+            if(wrong==5u)bad.exits.entries[2]=family==12u?load+0x300u:0u;
+            memset(other,0xa5,sizeof(other));
+            CHECK(!kui_vmu_native_resolution_cache_encode(&bad,other,sizeof(other)));
+            for(unsigned i=0;i<sizeof(other);i++)CHECK(other[i]==0xa5u);
+        }
+        /* The kind follows the family: a rule family's record under an older
+         * kind, resealed, is no record. */
+        for(uint32_t forged=1u;forged<=5u;forged++) {
+            memcpy(other,wire,sizeof(other));other[20]=(uint8_t)forged;seal(other);
+            CHECK(!kui_vmu_native_resolution_cache_record_digest(other,sizeof(other),pin));
+        }
+        /* A program with the deferred controller start-up: a replay runs
+         * today's exit check again and refuses the record. K-UI's builder
+         * never makes one (the builder's own test). */
+        mock(image,sizeof(image),&source);direct_record(&source);rule_exits(&source,family);
+        source.driver.family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+        source.call.call=load+0x80u;source.call.load=source.call.call-12u;
+        source.call.return_pr=source.call.call+4u;source.layout.initializer_call=source.call.call+44u;
+        CHECK(kui_vmu_native_deferred_maple_startup(source.driver.family,source.call.call,source.layout.initializer_call));
+        CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==6u);
+        CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+        CHECK(!replay(image,sizeof(image),load,wire,sizeof(wire),pin,&out));
+        CHECK(!replay_hashed(image,sizeof(image),load,wire,sizeof(wire),pin,fresh,&out));
+    }
+    /* An ordinary record does not become kind 6 by its header. */
+    mock(image,sizeof(image),&source);
+    CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==1u);
+    wire[20]=6u;seal(wire);CHECK(!kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+    mock(image,sizeof(image),&source);source.exits.family=18u;
+    CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
+}
+#else
+/* Without the record forms a rule family is an unknown family, and kind 6 an
+ * unknown kind: what every reader from before the rules does. */
+static void exit_rule_form_tests(void) {
+    uint8_t image[1024],wire[1024],pin[32];
+    for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
+    struct kui_vmu_native_resolution source;
+    for(uint32_t family=12u;family<=17u;family++) {
+        mock(image,sizeof(image),&source);source.exits.family=family;
+        source.exits.entries[0]=load+0x200u;source.exits.entries[1]=load+0x200u+(family==14u?8u:family==16u?48u:54u);
+        source.exits.entries[2]=load+0x300u;source.exits.exec_thunk=load+0x300u+(family==15u?76u:family==17u?112u:106u);
+        if(family==12u) {source.exits.count=2u;source.exits.entries[2]=source.exits.exec_thunk=0u;}
+        if(family==15u) {source.exits.count=4u;source.exits.entries[3]=load+0x380u;}
+        CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
+    }
+    mock(image,sizeof(image),&source);
+    CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==1u);
+    wire[20]=6u;seal(wire);CHECK(!kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+}
+#endif
 static void codec_and_trust_tests(void) {
     uint8_t image[1024],wire[1024],original[1024],pin[32],changed[32];
     for(unsigned i=0;i<sizeof(image);i++) image[i]=(uint8_t)(i*17u+1u);
@@ -577,6 +665,7 @@ static void generic_actual_tests(const char *path) {
 }
 int main(int argc,char **argv) {
     CHECK(argc>=1);codec_and_trust_tests();direct_codec_tests();fresh_hash_replay_tests();tail_codec_tests();
+    exit_rule_form_tests();
     if(argc>=2 && strcmp(argv[1],"--generic")) actual_tests(argv[1]);
     for(int i=2;i<argc;i++) generic_actual_tests(argv[i]);
     printf("Native complete resolution cache: %u checks passed%s\n",checks,argc>=2?" including actual images, stale/forged records and first-build mutations":"");

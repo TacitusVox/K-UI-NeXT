@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Actual hint include and canonical cache/seed/replay APIs. Fake directory
  * I/O exercises conservative selection without any executable read adapter. */
+#include <stdint.h>
+/* K-UI's exit rule bits are this test's to set: the alias publisher's own
+ * refusal of a rule record is then the only thing between it and a file. */
+static uint32_t test_kui_exit_rule_bits;
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS test_kui_exit_rule_bits
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
 #undef main
@@ -369,6 +374,33 @@ static void failure_tests(void) {
         setup();add_regular('a');io.cancel_at=cancel_at;CHECK(prepare(false)==NATIVE_CACHE_CANCELLED);
     }
 }
+#if KUI_NATIVE_EXIT_RULE_FORMS
+/* A record of an exit rule (family 12 to 17) gets no alias file, even where
+ * the module publishes the family and K-UI holds the rule, so that the
+ * admission of the record cannot be what refuses it. The same module and
+ * image with a record of family 1 get their alias. */
+static void exit_rule_alias_tests(void) {
+    for(uint32_t family=KUI_VMU_NATIVE_EXIT_RULE_FIRST;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;++family)
+        for(unsigned rule=0u;rule<2u;++rule) {
+            const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
+            const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,(uint8_t)all,0,0,0};
+            setup();memset(module,0x59,sizeof(module));
+            kui_vmu_native_cache_seed_template(module+2560u);
+            memcpy(module+KUI_NATIVE_EXIT_RULE_OFFSET,entry,sizeof(entry));
+            dual_module(KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES);
+            test_kui_exit_rule_bits=all;
+            struct kui_vmu_native_resolution r;mock(image,sizeof(image),&r);
+            if(rule)rule_exits(&r,family);
+            uint8_t wire[1024];CHECK(kui_vmu_native_resolution_cache_encode(&r,wire,sizeof(wire)));
+            CHECK(native_cache_hint_admitted(&map,true,&package,&r));
+            CHECK(kui_vmu_native_cache_seed_find(module,sizeof(module))==2560u);
+            CHECK(kui_vmu_native_cache_seed_fill(module+2560u,KUI_VMU_NATIVE_CACHE_SEED_BYTES,wire,1024u));
+            CHECK(native_cache_alias_publish(selected_image,&map,true,&package,"/Games/Test",cancelled)==!rule);
+            CHECK(io.alias_present==!rule && io.publishes==(rule?0u:1u));
+            test_kui_exit_rule_bits=0u;
+        }
+}
+#endif
 static void stale_hint_tests(void) {
     setup();add_regular('a');CHECK(prepare(false)==NATIVE_CACHE_READY);
     CHECK(native_cache_alias_publish("/Games/Test/Test.gdi",&map,false,&package,"/Games/Test",cancelled));
@@ -551,6 +583,9 @@ static void actual_module_slot(const char *path) {
 }
 int main(int argc,char **argv) {
     inspect_tests();tail_reader_capability();extended_reader_capability();overlapping_hint();combined_hint_tests();selection_tests();module_tests();failure_tests();stale_hint_tests();indexed_hint_tests();prefix_candidate_tests();
+#if KUI_NATIVE_EXIT_RULE_FORMS
+    exit_rule_alias_tests();
+#endif
     bool modules=argc>1 && !strcmp(argv[1],"--modules");
     if(modules) {CHECK(argc>2);for(int i=2;i<argc;i++)actual_module_slot(argv[i]);}
     else if(argc>1)actual_rediscovery(argv[1]);

@@ -203,6 +203,18 @@ _start:
     .ascii "KUIAVM01"
     .long 1,4096
 #endif
+#if KUI_NATIVE_EXIT_RULE_FORMS
+    /* A regular-game reader that accepts records of the exit rule families
+     * (the CD music reader). K-UI reads this record at payload 0x150, the
+     * slot of the Armada record above, which such a reader never carries. */
+#if KUI_ARMADA_CE_CDDA_VMU
+#error "The exit rule record and the Armada record share payload 0x150"
+#endif
+#include "kui/native_exit_rule_capability.h"
+    .section .armada_all_on_capability,"a"
+    .ascii KUI_NATIVE_EXIT_RULE_MAGIC
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS
+#endif
 #if KUI_NATIVE_SURVEY_EXTENDED_SDK
 #include "kui/native_sdk_proof_capability.h"
     .section .native_sdk_proof_capability,"a"

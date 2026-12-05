@@ -443,8 +443,41 @@ static void pair_fill_tests(void) {
         image[pair+64u]^=1u;CHECK(!discover(image,sizeof(image),load,&out));
     }
 }
+#if KUI_NATIVE_EXIT_RULES
+/* K-UI's second pass returns a result only where exactly one rule carried
+ * it. A program today's check accepts is not a rule's program: the second
+ * pass refuses it under every set of bits, and with no bit it refuses. */
+static bool second_pass(uint32_t rules,struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));
+    bool result=kui_vmu_native_exit_discover_rules(image,sizeof(image),load,NULL,0u,rules,out);
+    if(!result) {struct kui_vmu_native_exit zero={0};CHECK(!memcmp(out,&zero,sizeof(*out)));}
+    else CHECK(out->family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST && out->family<=KUI_VMU_NATIVE_EXIT_RULE_LAST &&
+        (rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(out->family)) && kui_vmu_native_exit_shape_valid(out));
+    return result;
+}
+static void first_pass_programs_are_no_rule_programs(void) {
+    struct kui_vmu_native_exit out;
+    const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
+    for(unsigned kind=0u;kind<7u;++kind) {
+        if(kind==0u)fixture();
+        else if(kind==1u)pvr_fixture(false);
+        else if(kind==2u)pvr_fixture(true);
+        else if(kind==3u)crt_fixture();
+        else if(kind==4u)early_fixture(0u);
+        else if(kind==5u) {fixture();memset(image+exec,0,0x9cu);}
+        else memset(image,0,sizeof(image));
+        bool today=discover(image,sizeof(image),load,&out);CHECK(today==(kind!=6u));
+        for(uint32_t rules=0u;rules<=all;++rules)CHECK(!second_pass(rules,&out));
+        CHECK(!second_pass(UINT32_MAX,&out));
+        CHECK(discover(image,sizeof(image),load,&out)==today);
+    }
+}
+#endif
 int main(int argc,char **argv) {
     struct kui_vmu_native_exit out;
+#if KUI_NATIVE_EXIT_RULES
+    first_pass_programs_are_no_rule_programs();
+#endif
     pvr_tests();pair_only_tests();early_pair_tests();pair_fill_tests();crt_tests();
     fixture();CHECK(discover(image,sizeof(image),load,&out));
     CHECK(out.version==KUI_VMU_NATIVE_EXIT_VERSION && out.family==1u && out.bytes==sizeof(out) && out.count==3u);

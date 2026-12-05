@@ -1,0 +1,56 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef KUI_NATIVE_EXIT_RULE_CAPABILITY_H
+#define KUI_NATIVE_EXIT_RULE_CAPABILITY_H
+
+/* Fixed in the package entry: which exit rule families (12 and higher) the
+ * module's stage and worker accept in a record K-UI hands them. Sixteen
+ * bytes at payload 0x150: the magic, version 1, and a word with one bit per
+ * family, bit 0 for family 12. Another version is no record. The slot is the
+ * one only the Windows CE Armada module uses ("KUIAVM01"); a regular-game
+ * reader cannot be that module. The record at 0x1f0 stays as it is: K-UI
+ * compares all sixteen of its bytes.
+ * docs/cdda-group-b-exit-study.md, "Round 1's spec". */
+#define KUI_NATIVE_EXIT_RULE_OFFSET 0x150
+#define KUI_NATIVE_EXIT_RULE_MAGIC "KUIXRL01"
+#define KUI_NATIVE_EXIT_RULE_VERSION 1
+/* The families the CD music reader publishes, and the rules K-UI runs and
+ * admits. K-UI withdraws a rule by dropping its bit here: fresh and stored
+ * records of that family are then refused, with no new reader. */
+#define KUI_NATIVE_EXIT_RULE_READER_BITS 0
+#ifndef KUI_NATIVE_EXIT_RULE_KUI_BITS
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0
+#endif
+
+#ifndef __ASSEMBLER__
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "kui/vmu_native_exit.h"
+
+/* The module's bits, or none without the record. Bits K-UI does not know
+ * are the caller's to ignore. */
+static inline uint32_t kui_native_exit_rules_published(const void *module,size_t bytes) {
+    static const uint8_t head[12]={ 'K','U','I','X','R','L','0','1',
+        KUI_NATIVE_EXIT_RULE_VERSION,0,0,0 };
+    if(!module || bytes<KUI_NATIVE_EXIT_RULE_OFFSET+16u ||
+       memcmp((const uint8_t *)module+KUI_NATIVE_EXIT_RULE_OFFSET,head,sizeof(head)))return 0u;
+    const uint8_t *p=(const uint8_t *)module+KUI_NATIVE_EXIT_RULE_OFFSET+12u;
+    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
+/* The rule bits K-UI's second pass may use for this module: the module's
+ * and K-UI's own, and none unless the module is the combined reader. */
+static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t bytes,bool dual) {
+    return dual?kui_native_exit_rules_published(module,bytes)&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS):0u;
+}
+/* A record of family 12 or higher is for the combined reader only, where the
+ * module publishes that family's bit and K-UI knows the rule. Records of the
+ * families before them are not this function's to judge. */
+static inline bool kui_native_exit_rule_admitted(const void *module,size_t bytes,bool dual,
+    uint32_t family) {
+    if(family<KUI_VMU_NATIVE_EXIT_RULE_FIRST)return true;
+    return family<=KUI_VMU_NATIVE_EXIT_RULE_LAST &&
+        (kui_native_exit_rules_allowed(module,bytes,dual)&KUI_VMU_NATIVE_EXIT_RULE_BIT(family))!=0u;
+}
+#endif
+#endif

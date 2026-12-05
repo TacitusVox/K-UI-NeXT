@@ -23,6 +23,40 @@
 #define KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_CHECK 10u
 /* Same hooks as EARLY_FIRMWARE_CHECK, with a separately proved SDK literal pool. */
 #define KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL 11u
+/* Exit rules (docs/cdda-group-b-exit-study.md, "Round 1's spec"). K-UI's
+ * second pass admits a program through exactly one rule and gives its record
+ * the rule's own family. A rule is never changed under its number: a changed
+ * rule takes the next free family and bit.
+ * KUI_NATIVE_EXIT_RULE_FORMS: this build knows the record forms of families
+ * 12 and higher (the rows, the window, record kind 6). Off by default, so
+ * every module without it is preprocessed as before.
+ * KUI_NATIVE_EXIT_RULES: this build also holds the rules' code and the second
+ * pass. K-UI and host tests only; never a reader's recipe. */
+#ifndef KUI_NATIVE_EXIT_RULE_FORMS
+#define KUI_NATIVE_EXIT_RULE_FORMS 0
+#endif
+#ifndef KUI_NATIVE_EXIT_RULES
+#define KUI_NATIVE_EXIT_RULES 0
+#endif
+#if KUI_NATIVE_EXIT_RULES && !KUI_NATIVE_EXIT_RULE_FORMS
+#error "The exit rules need the record forms (KUI_NATIVE_EXIT_RULE_FORMS=1)"
+#endif
+/* Rule a: a PVR pair with no loader and no firmware check. */
+#define KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY 12u
+/* Rule b: a PVR pair beside the ordinary loader. */
+#define KUI_VMU_NATIVE_EXIT_PVR_PAIR_LOADER 13u
+/* Rule c: the early pair beside the ordinary loader. */
+#define KUI_VMU_NATIVE_EXIT_EARLY_LOADER 14u
+/* Rule d: a PVR pair, the compact loader and the firmware check. */
+#define KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE 15u
+/* Rule e: the ordinary pair and loader, the loader's unused halfword ffff. */
+#define KUI_VMU_NATIVE_EXIT_FAMILY_FILL 16u
+/* Rule f: a PVR pair and loader, one data word of the loader's own table. */
+#define KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL 17u
+#define KUI_VMU_NATIVE_EXIT_RULE_FIRST KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL
+/* A rule's bit, in the module's record and in K-UI's own set. */
+#define KUI_VMU_NATIVE_EXIT_RULE_BIT(family) (UINT32_C(1)<<((family)-KUI_VMU_NATIVE_EXIT_RULE_FIRST))
 #define KUI_VMU_NATIVE_EXIT_ENTRIES 4u
 struct kui_vmu_native_exit {
     uint32_t version,bytes,family,load,image_bytes,count;
@@ -53,7 +87,16 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
      * Zero-field bits name entries[2], exec_thunk and entries[3], respectively.
      * Each row constrains only the bits in its mask; the other words retain
      * their family's existing meaning. Pair/compact flags add role relations. */
+#if KUI_NATIVE_EXIT_RULE_FORMS
+    /* The rule families fix more of the record than the rows before them:
+     * the distance between the pair's two entries (PVRPAIR 54, PAIR48 48,
+     * PAIRED 8) and between the loader and its thunk (THUNK106, THUNK112,
+     * COMPACT 76). Each of the three pair flags wants a first entry. */
+    enum { THIRD=1u,THUNK=2u,FOURTH=4u,PAIRED=512u,COMPACT=1024u,
+        PVRPAIR=2048u,THUNK106=4096u,PAIR48=8192u,THUNK112=16384u };
+#else
     enum { THIRD=1u,THUNK=2u,FOURTH=4u,PAIRED=512u,COMPACT=1024u };
+#endif
 #define KUI_EXIT_SHAPE_WORD(count,mask,zero,flags) \
     ((uint16_t)((count)|((mask)<<3)|((zero)<<6)|(flags)))
     static const uint16_t kui_vmu_native_exit_shape_words[]={
@@ -68,6 +111,14 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,THUNK|FOURTH,0u),
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,THUNK|FOURTH,PAIRED),
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,THUNK|FOURTH,PAIRED)
+#if KUI_NATIVE_EXIT_RULE_FORMS
+        ,KUI_EXIT_SHAPE_WORD(2u,THIRD|THUNK|FOURTH,THIRD|THUNK|FOURTH,PVRPAIR), /* 12 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PVRPAIR|THUNK106),    /* 13 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIRED|THUNK106),     /* 14 */
+        KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,0u,PVRPAIR|COMPACT),         /* 15 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIR48|THUNK106),     /* 16 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PVRPAIR|THUNK112)     /* 17 */
+#endif
     };
 #undef KUI_EXIT_SHAPE_WORD
     uint32_t family=e->family-1u;
@@ -77,6 +128,12 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
     uint32_t zero=(!e->entries[2])|((!e->exec_thunk)<<1)|((!e->entries[3])<<2);
     if((zero&((shape>>3)&7u))!=((shape>>6)&7u)) return false;
     if((shape&PAIRED) && (!e->entries[0] || e->entries[1]!=e->entries[0]+8u)) return false;
+#if KUI_NATIVE_EXIT_RULE_FORMS
+    if((shape&PVRPAIR) && (!e->entries[0] || e->entries[1]!=e->entries[0]+54u)) return false;
+    if((shape&PAIR48) && (!e->entries[0] || e->entries[1]!=e->entries[0]+48u)) return false;
+    if((shape&THUNK106) && e->exec_thunk!=e->entries[2]+106u) return false;
+    if((shape&THUNK112) && e->exec_thunk!=e->entries[2]+112u) return false;
+#endif
     return !(shape&COMPACT) || e->exec_thunk==e->entries[2]+76u;
 }
 /* Bytes a hook replaces at entry i: twelve, except the early pair's first
@@ -85,7 +142,11 @@ static inline uint32_t kui_vmu_native_exit_window(const struct kui_vmu_native_ex
     return (e->family==KUI_VMU_NATIVE_EXIT_EARLY_PAIR ||
         e->family==KUI_VMU_NATIVE_EXIT_EARLY_COMPACT ||
         e->family==KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_CHECK ||
-        e->family==KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL) && !i?8u:12u;
+        e->family==KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL
+#if KUI_NATIVE_EXIT_RULE_FORMS
+        || e->family==KUI_VMU_NATIVE_EXIT_EARLY_LOADER
+#endif
+        ) && !i?8u:12u;
 }
 /* Fresh immutable-image discovery for three strict SDK exit/exec shapes or
  * an exact legacy pair with no additional encoded firmware consumers and no
@@ -120,4 +181,14 @@ bool kui_vmu_native_exit_literal_pool_valid(const void *,size_t,const struct kui
 bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,
     struct kui_vmu_native_exit *out);
+#if KUI_NATIVE_EXIT_RULES
+/* K-UI's second pass, for a program the function above refused. The same
+ * complete check with the rules of the given bits allowed. It succeeds only
+ * where the result came through exactly one of them, and returns that rule's
+ * family (12 to 17). With no bit it refuses. Everything a rule does not name
+ * is checked as above; out and overlap behave as above. */
+bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
+    struct kui_vmu_native_exit *out);
+#endif
 #endif

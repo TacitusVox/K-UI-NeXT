@@ -443,9 +443,32 @@ static bool aliases_overlap(uintptr_t a,size_t an,uintptr_t b,size_t bn) {
         physical((uint32_t)a)<physical((uint32_t)b)+bn &&
         physical((uint32_t)b)<physical((uint32_t)a)+an;
 }
+#if KUI_NATIVE_EXIT_RULES
+/* K-UI's second pass (docs/cdda-group-b-exit-study.md, "Round 1's spec").
+ * The one body below serves both passes. `rules` holds the bits of the rules
+ * a pass may use, and EXIT_RULES_SECOND marks the second pass. The first
+ * pass has no bit: every rule's condition is then false and the check is the
+ * one every other build compiles. `used` collects the rule a result came
+ * through; the second pass returns a result only for exactly one, under
+ * that rule's own family. */
+#define EXIT_RULES_SECOND UINT32_C(0x80000000)
+#define EXIT_RULE(family) KUI_VMU_NATIVE_EXIT_RULE_BIT(family)
+static bool exit_rule_family(uint32_t used,uint32_t *family) {
+    if(!used || (used&(used-1u))) return false;
+    uint32_t index=0u;
+    while(!(used>>index&1u)) ++index;
+    if(index>KUI_VMU_NATIVE_EXIT_RULE_LAST-KUI_VMU_NATIVE_EXIT_RULE_FIRST) return false;
+    *family=KUI_VMU_NATIVE_EXIT_RULE_FIRST+index;return true;
+}
+static bool exit_discover(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,
+    struct kui_vmu_native_exit *out,uint32_t rules) {
+    uint32_t used=0u,rule_family=0u;
+#else
 bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
     struct kui_vmu_native_exit *out) {
+#endif
     if(!out) return false;
     uintptr_t begin=(uintptr_t)image,dest=(uintptr_t)out;
     if(bytes>UINTPTR_MAX-begin || sizeof(*out)>UINTPTR_MAX-dest ||
@@ -511,6 +534,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         if(firmware) windows[2]=(struct kui_vmu_native_patch_window){load+(uint32_t)firmware_entry,12u};
         for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
         if(!kui_vmu_native_patch_no_interiors(image,bytes,load,windows,entries+extra_count)) return false;
+#if KUI_NATIVE_EXIT_RULES
+        if(rules && !exit_rule_family(used,&rule_family)) return false;
+#endif
         *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
             .family=firmware==2?KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL:
                 firmware?KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_CHECK:
@@ -519,6 +545,12 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             .entries={load+(uint32_t)pair,load+(uint32_t)pair+8u,entries==3u?windows[2].begin:0u,0u},
             .bios_vector_literal=load+(uint32_t)pair+0x1cu,
             .exec_thunk=loaders?load+(uint32_t)selected+76u:0u,.cleanup=cleanup};
+#if KUI_NATIVE_EXIT_RULES
+        if(rule_family) {
+            out->family=rule_family;
+            if(!kui_vmu_native_exit_shape_valid(out)) {memset(out,0,sizeof(*out));return false;}
+        }
+#endif
         return true;
     }
     count=0u;bool loader_prologue=false;
@@ -581,6 +613,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
     if(entries==4u) windows[3]=(struct kui_vmu_native_patch_window){load+(uint32_t)crt,12u};
     for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
     if(!kui_vmu_native_patch_no_interiors(image,bytes,load,windows,entries+extra_count)) return false;
+#if KUI_NATIVE_EXIT_RULES
+    if(rules && !exit_rule_family(used,&rule_family)) return false;
+#endif
     *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
         .family=exec_shape.family,.load=load,.image_bytes=(uint32_t)bytes,.count=entries,
         .entries={windows[0].begin,windows[1].begin,entries>=3u?windows[2].begin:0u,
@@ -589,8 +624,27 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         .exec_thunk=terminal_table||firmware?0u:
             entries>=3u?load+(uint32_t)exec+exec_shape.thunk:0u,.cleanup=cleanup};
     if(terminal_table) out->terminal_dispatch.table=terminal_table;
+#if KUI_NATIVE_EXIT_RULES
+    if(rule_family) {
+        out->family=rule_family;
+        if(!kui_vmu_native_exit_shape_valid(out)) {memset(out,0,sizeof(*out));return false;}
+    }
+#endif
     return true;
 }
+#if KUI_NATIVE_EXIT_RULES
+bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,
+    struct kui_vmu_native_exit *out) {
+    return exit_discover(image,bytes,load,additional,extra_count,out,0u);
+}
+bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
+    struct kui_vmu_native_exit *out) {
+    return exit_discover(image,bytes,load,additional,extra_count,out,
+        (rules&~EXIT_RULES_SECOND)|EXIT_RULES_SECOND);
+}
+#endif
 bool kui_vmu_native_exit_discover(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_exit *out) {
     return kui_vmu_native_exit_discover_guarded(image,bytes,load,NULL,0u,out);

@@ -54,6 +54,18 @@ bool kui_vmu_native_resolution_cache_build(const void *image,size_t image_bytes,
 bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source);
+#if KUI_NATIVE_EXIT_RULES
+/* K-UI's launch check only. The build above, and for a program with an SDK
+ * allocator whose exit check fails a second pass of that check with the
+ * exit rules of the given bits (kui_vmu_native_exit_discover_rules). A
+ * result of the second pass is a record of family 12 to 17 and kind 6. A
+ * program with the deferred controller start-up gets no second pass. With
+ * no bit this is the build above. Nothing else is run twice or changed:
+ * the reviewed programs without an SDK allocator keep today's check. */
+bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_bytes,
+    uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
+    const struct kui_sha256_prefix *source,uint32_t rules);
+#endif
 /* Encode already completely discovered metadata. This only checks schema;
  * it does NOT certify that discovery took place. A caller that pins this
  * record must independently establish the same complete fresh proof. */

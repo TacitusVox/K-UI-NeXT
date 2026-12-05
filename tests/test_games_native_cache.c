@@ -1,12 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Actual frontend include, actual seed/cache codecs and detector; bounded
  * fake file/image I/O injects failures at publication boundaries. */
+#if KUI_NATIVE_EXIT_RULES
+/* K-UI's own exit rule bits are a variable here, so that a test can drop
+ * one, as K-UI does to withdraw a rule. */
+#include <stdint.h>
+static uint32_t test_kui_exit_rule_bits;
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS test_kui_exit_rule_bits
+#endif
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
 #undef main
 #define KUI_PROBE_H
 typedef void (*kui_log_fn)(const char *,...);
 typedef bool (*kui_cancel_fn)(void);
+#include <stdarg.h>
 #include "kui/runtime.h"
 #include "kui/retail_image.h"
 #include "kui/retail_loader_layout.h"
@@ -34,6 +42,9 @@ static struct {
     /* A program read in pieces: the piece (from 1) whose read fails or is
      * cancelled, and the largest piece seen. */
     unsigned fail_piece,cancel_piece,largest_piece;
+    /* Exit rules: the family whose rule alone admits the authored program
+     * (0: an ordinary program), and the bits the launch check handed over. */
+    uint32_t rule_family,rules_seen;unsigned rule_builds;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
 void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t bytes) {
@@ -163,6 +174,29 @@ static bool fixture_build_prefixed(const void *image,size_t bytes,uint32_t addre
     }
     return kui_vmu_native_resolution_cache_build_prefixed(image,bytes,address,wire,wire_bytes,out,marks);
 }
+#if KUI_NATIVE_EXIT_RULES
+/* A program that only an exit rule admits: without that rule's bit the
+ * builder refuses it, as today's check does; with it the record is the
+ * rule's family, kind 6. */
+static bool fixture_build_rules(const void *image,size_t bytes,uint32_t address,void *wire,
+    size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules) {
+    io.rules_seen=rules;++io.rule_builds;
+    if(io.authored_resolution && io.rule_family) {
+        ++io.builds;
+        if(!(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(io.rule_family)))return false;
+        mock(image,bytes,out);rule_exits(out,io.rule_family);
+        if(io.forced_pool) {
+            out->call.entry_begin=io.forced_pool;
+            out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
+        }
+        return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
+    }
+    if(io.authored_resolution)return fixture_build_prefixed(image,bytes,address,wire,wire_bytes,out,marks);
+    ++io.builds;
+    return kui_vmu_native_resolution_cache_build_rules(image,bytes,address,wire,wire_bytes,out,marks,rules);
+}
+#define kui_vmu_native_resolution_cache_build_rules fixture_build_rules
+#endif
 static void *fixture_malloc(size_t bytes) {
     ++io.allocations;
     if(io.allocations==io.allocation_at || io.allocations==io.allocation_also) return NULL;
@@ -175,6 +209,7 @@ static void *fixture_malloc(size_t bytes) {
 #include "../src/apps/games_native_cache.inc"
 #undef malloc
 #undef kui_vmu_native_resolution_cache_build_prefixed
+#undef kui_vmu_native_resolution_cache_build_rules
 #undef kui_vmu_native_resolution_cache_replay_hashed
 #undef kui_vmu_native_program_extent
 
@@ -189,7 +224,27 @@ static bool cancelled(void) {
     return io.cancelled;
 }
 static bool allow_persistent_cache=true;
-static void logger(const char *format,...) {CHECK(format);++io.logs;}
+/* The lines of one launch, each ended by a newline, for the tests that tie
+ * a refusal to its line. */
+static char log_text[4096];static size_t log_used;
+static void logger(const char *format,...) {
+    CHECK(format);++io.logs;
+    va_list arguments;va_start(arguments,format);
+    if(log_used<sizeof(log_text)-2u) {
+        int n=vsnprintf(log_text+log_used,sizeof(log_text)-1u-log_used,format,arguments);
+        if(n>0)log_used+=(size_t)n<sizeof(log_text)-1u-log_used?(size_t)n:sizeof(log_text)-2u-log_used;
+        log_text[log_used++]='\n';log_text[log_used]=0;
+    }
+    va_end(arguments);
+}
+#if KUI_NATIVE_EXIT_RULES
+static bool logged(const char *line) {
+    const size_t n=strlen(line);
+    for(const char *at=log_text;(at=strstr(at,line))!=NULL;at+=n)
+        if((at==log_text || at[-1]=='\n') && at[n]=='\n')return true;
+    return false;
+}
+#endif
 static void setup(const uint8_t *boot,size_t bytes) {
     allow_persistent_cache=true;
     memset(&io,0,sizeof(io));memset(disk,0,sizeof(disk));io.boot=boot;io.bytes=bytes;
@@ -1072,6 +1127,151 @@ static void actual_frontend(const char *path) {
     }
     repeat_tests(boot,bytes,false);free(boot);
 }
+#if KUI_NATIVE_EXIT_RULES
+/* K-UI's launch check and the exit rules (docs/cdda-group-b-exit-study.md,
+ * "K-UI's check"). The module is a combined reader with its seed moved off
+ * payload 0x150, where the rule record stands. */
+enum {RULE_SEED_AT=1280u};
+static void rule_module(const uint8_t *boot,size_t bytes,bool record,uint32_t module_bits) {
+    const struct kui_native_dual_capability cap={KUI_NATIVE_DUAL_MAGIC0,KUI_NATIVE_DUAL_MAGIC1,
+        1u,KUI_NATIVE_DUAL_CAPABILITY_BYTES,KUI_RETAIL_READER_ASYNC,
+        KUI_RETAIL_READER_ASYNC_EAGER,KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES,0u};
+    setup(boot,bytes);map.reader=KUI_RETAIL_READER_ASYNC;
+    memset(module,0x59,sizeof(module));kui_vmu_native_cache_seed_template(module+RULE_SEED_AT);
+    memcpy(module+3072u,&cap,sizeof(cap));
+    if(record) {
+        const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,
+            (uint8_t)module_bits,(uint8_t)(module_bits>>8),(uint8_t)(module_bits>>16),(uint8_t)(module_bits>>24)};
+        memcpy(module+KUI_NATIVE_EXIT_RULE_OFFSET,entry,sizeof(entry));
+    }
+    memcpy(before,module,sizeof(module));
+    memcpy(package.info.build,"0123456789ab",13u);package.info.crc32=kui_crc32(0,module,sizeof(module));
+}
+static bool cache_tree_touched(void) {
+    for(unsigned i=0;i<20u;i++)
+        if(disk[i].exists && !strncmp(disk[i].path,"0:/KUI/VMU",10u))return true;
+    return false;
+}
+/* One launch on the disk as it stands, with a fresh package and fresh RAM. */
+static enum native_cache_result rule_launch(const uint8_t *boot,size_t bytes,uint32_t family,bool vmu_on,
+    uint32_t pool_bytes,bool publish) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;io.rule_family=family;
+    if(pool_bytes) {io.forced_pool=UINT32_C(0x8cdb0000);io.forced_pool_bytes=pool_bytes;}
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Rules",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed && !standalone);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        size_t program_bytes;CHECK(kui_vmu_native_program_extent(boot,bytes,load,&program_bytes));
+        /* What the reader's stage does with the seed: a replay, word
+         * against word. */
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,program_bytes,load,wire,1024u,pin,&out));
+        CHECK(out.exits.family==(family?family:KUI_VMU_NATIVE_EXIT_FAMILY) && get32(wire+20u)==(family?6u:1u));
+    } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {if(publish)native_repeat_publish(pending,logger,cancelled);free(pending);}
+    /* Virtual VMU On looks for a saved proof there, as for every program;
+     * nothing is ever created there for a rule family's record. */
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+static void exit_rule_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
+    const uint32_t all=63u;
+    char line[80],refused[80];
+    for(uint32_t family=12u;family<=17u;family++) {
+        const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(family);
+        snprintf(line,sizeof(line),"Native reader: exit rule family %u",(unsigned)family);
+        snprintf(refused,sizeof(refused),"Native reader: exit rule family %u is not accepted",(unsigned)family);
+        /* A module without the record, or one of another version: today's
+         * answer for a program only a rule admits. The builder gets no bit. */
+        test_kui_exit_rule_bits=all;
+        for(unsigned kind=0;kind<3u;kind++) {
+            rule_module(boot,sizeof(boot),kind!=0u,all);
+            if(kind==2u) {module[KUI_NATIVE_EXIT_RULE_OFFSET+8u]=2u;memcpy(before,module,sizeof(module));}
+            CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==(kind==1u?NATIVE_CACHE_READY:NATIVE_CACHE_UNSUPPORTED));
+            if(kind!=1u) {
+                CHECK(io.rule_builds==1u && !io.rules_seen && logged("Native reader: SDK not recognized; the stage would stop"));
+                CHECK(!logged(line) && !logged(refused));
+            }
+        }
+        /* The record and K-UI's bit: READY, the family's line, and the
+         * repeat-launch record handed back and published. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+        CHECK(io.rule_builds==1u && io.rules_seen==all && logged(line) && !logged(refused));
+        unsigned stored=0u;
+        for(unsigned i=0;i<20u;i++)
+            if(disk[i].exists && !disk[i].directory && !strncmp(disk[i].path,"0:/KUI/GMCACHE/",15u))++stored;
+        CHECK(stored==1u);
+        /* Read back, replayed and admitted, with the line again. */
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY);
+        CHECK(!io.rule_builds && !io.builds && io.replays==1u && logged(line) && !logged(refused));
+        /* The same stored record with K-UI's bit dropped: refused, with its
+         * line and no family line. The bits K-UI does not hold are not
+         * handed to the builder either. */
+        test_kui_exit_rule_bits=all&~bit;
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READER_TOO_OLD);
+        CHECK(!io.rule_builds && io.replays==1u && logged(refused) && !logged(line));
+        test_kui_exit_rule_bits=all;
+        /* The same stored record and a module that lacks the bit. The
+         * store's key names the module by build, size and checksum, so the
+         * test keeps those: the record alone differs. */
+        const uint32_t crc=package.info.crc32;
+        module[KUI_NATIVE_EXIT_RULE_OFFSET+12u]=(uint8_t)(all&~bit);memcpy(before,module,sizeof(module));
+        package.info.crc32=crc;
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READER_TOO_OLD);
+        CHECK(!io.rule_builds && logged(refused) && !logged(line));
+        /* Fresh, each way: the builder is handed the module's bits and
+         * K-UI's own only, and answers as today without the rule's. */
+        rule_module(boot,sizeof(boot),true,all&~bit);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(io.rules_seen==(all&~bit) && !logged(line) && !logged(refused));
+        rule_module(boot,sizeof(boot),true,all|UINT32_C(0xffffffc0));test_kui_exit_rule_bits=bit;
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READY && io.rules_seen==bit);
+        test_kui_exit_rule_bits=all&~bit;
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(io.rules_seen==(all&~bit) && !logged(line) && !logged(refused));
+        test_kui_exit_rule_bits=all;
+        /* A rule-admitted program that the pool rule then refuses still
+         * logs its family, before the pool's line. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(rule_launch(boot,sizeof(boot),family,false,0x80000u,true)==NATIVE_CACHE_POOL_SMALL);
+        CHECK(logged(line) && strstr(log_text,"cannot spare the") &&
+            strstr(log_text,line)<strstr(log_text,"cannot spare the"));
+        /* With the saved-proof file allowed (Virtual VMU On) a rule family's
+         * record is still never written under KUI/VMU/native-cache. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(rule_launch(boot,sizeof(boot),family,true,0u,true)==NATIVE_CACHE_READY && logged(line));
+        CHECK(!io.writes && !io.renames);
+    }
+    /* An ordinary program is not touched by any of this: the same record
+     * and the same answer with and without the module's record. */
+    for(unsigned record=0;record<2u;record++) {
+        rule_module(boot,sizeof(boot),record!=0u,all);
+        CHECK(rule_launch(boot,sizeof(boot),0u,false,0u,false)==NATIVE_CACHE_READY);
+        CHECK(io.rules_seen==(record?all:0u) && !strstr(log_text,"exit rule family"));
+    }
+    /* A module that is not the combined reader gets no bit, record or not. */
+    rule_module(boot,sizeof(boot),true,all);memset(module+3072u,0x59,sizeof(struct kui_native_dual_capability));
+    memcpy(before,module,sizeof(module));map.reader=0u;
+    {
+        memset(&io,0,sizeof(io));io.boot=boot;io.bytes=sizeof(boot);io.authored_resolution=true;io.rule_family=12u;
+        log_used=0u;log_text[0]=0;bool standalone=false;struct native_cache_source_proof proof={0};
+        allow_persistent_cache=false;
+        CHECK(native_cache_prepare(&game,&map,true,0u,false,&package,"/Games/Rules",false,logger,cancelled,
+            &proof,&standalone)==NATIVE_CACHE_SKIPPED);
+        CHECK(io.rule_builds==1u && !io.rules_seen && !strstr(log_text,"exit rule family"));
+    }
+    test_kui_exit_rule_bits=0u;
+    puts("PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache");
+}
+#endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
 #endif
@@ -1105,6 +1305,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     fixed_arena_needs_dual();arena_needs_compact_dual();pool_placement_tests();pool_size_tests();unsupported_tests();large_program_tests();
     large_program_discovery_tests();refusal_tests();cdda_refusal_tests();
     advisory_alias_publication_faults();
+#if KUI_NATIVE_EXIT_RULES
+    exit_rule_tests();
+#endif
     uint8_t authored[1024];
     for(unsigned i=0;i<sizeof(authored);i++)authored[i]=(uint8_t)(i*17u+1u);
     repeat_tests(authored,sizeof(authored),true);

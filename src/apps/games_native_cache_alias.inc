@@ -43,7 +43,10 @@ static bool native_cache_alias_publish(const char *selected,const struct kui_ret
     if(!work)return false;
     bool valid=kui_vmu_native_resolution_cache_inspect_config(wire,
         KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES,&work->resolution) &&
-        native_cache_hint_admitted(map,dual,package,&work->resolution);
+        native_cache_hint_admitted(map,dual,package,&work->resolution) &&
+        /* A record of an exit rule (family 12 or higher) gets no alias: the
+         * alias is for Virtual VMU On, where no reader takes such a record. */
+        work->resolution.exits.family<KUI_VMU_NATIVE_EXIT_RULE_FIRST;
     /* Existing aliases and every direct hit are read-only. Publishing a
      * changed alias must precede card authority and invalidate source reuse. */
     if(valid && native_cache_file_read(path,work->wire) && !memcmp(wire,work->wire,sizeof(work->wire))) {

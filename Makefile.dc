@@ -271,6 +271,16 @@ GUI_DIGEST_OBJECTS := build/dc/src/core/vmu_native_resolution_cache.o \
     build/dc/src/core/vmu_native_discovery.o build/dc/src/core/vmu_native_layout.o
 $(GUI_DIGEST_OBJECTS): CPPFLAGS += -DKUI_GUI_DIGEST_REUSE=1
 $(GUI_DIGEST_OBJECTS): Makefile.dc
+# The exit rules (docs/cdda-group-b-exit-study.md, "Round 1's spec"). Every
+# object of K-UI knows the record forms of exit families 12 and higher. The
+# rules' code and the second pass are K-UI's alone: the exit check, the
+# record builder and the launch check. Never set either in a reader's recipe
+# from here; the CD music reader's own recipe turns its record forms on.
+CPPFLAGS += -DKUI_NATIVE_EXIT_RULE_FORMS=1
+GUI_EXIT_RULE_OBJECTS := build/dc/src/core/vmu_native_exit.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+$(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
+$(GUI_EXIT_RULE_OBJECTS): Makefile.dc
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

@@ -409,8 +409,19 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
         if(log)log("Native VMU mapping: scanning SDK families");
         KUI_SMASH_TIME_SPAN(discover_time,KUI_SMASH_UI_SDK_DISCOVERY);
+#if KUI_NATIVE_EXIT_RULES
+        /* The exit rules (docs/cdda-group-b-exit-study.md, "Round 1's spec"):
+         * for a combined reader that publishes their record, the builder
+         * runs the exit check a second time where today's check fails, with
+         * the rules the module accepts and K-UI knows. With no bit this is
+         * the call below. */
+        bool resolved=kui_vmu_native_resolution_cache_build_rules(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
+            work->wire,sizeof(work->wire),&work->resolution,&image_marks,
+            kui_native_exit_rules_allowed(package->data,package->info.payload_bytes,dual));
+#else
         bool resolved=kui_vmu_native_resolution_cache_build_prefixed(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks);
+#endif
         KUI_SMASH_TIME_END(discover_time);
         if(!resolved) {
             native_cache_standalone(boot,map,standalone);
@@ -421,8 +432,10 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             goto finished;
         }
         if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
-        /* A launch this preflight refuses leaves no record on the card. */
-        if(disk && (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
+        /* A launch this preflight refuses leaves no record on the card, and
+         * a record of an exit rule (family 12 or higher) is never saved
+         * here: this file is for Virtual VMU On, where no reader takes one. */
+        if(disk && work->resolution.exits.family<KUI_VMU_NATIVE_EXIT_RULE_FIRST && (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
                               !native_cache_pool_small(dual_lease,&work->resolution))) &&
            kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution) &&
            !native_cache_file_publish(path,work->wire,work->compare,cancel)) {
@@ -434,12 +447,19 @@ admit:
     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
     /* Cached and freshly discovered proofs have the same reader requirements. */
     if(!kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution)) {
+        if(log && !kui_native_exit_rule_admitted(package->data,package->info.payload_bytes,dual,
+            work->resolution.exits.family))
+            log("Native reader: exit rule family %u is not accepted",(unsigned)work->resolution.exits.family);
         if(dual) {
             native_cache_standalone(boot,map,standalone);
             result=NATIVE_CACHE_READER_TOO_OLD;
         }
         goto finished;
     }
+    /* Ties a console note to its rule, also for a program the pool rules
+     * below then refuse. */
+    if(log && work->resolution.exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)
+        log("Native reader: exit rule family %u",(unsigned)work->resolution.exits.family);
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
      * that only the combined module's stage redirects. Other modules are
      * never seeded with one; their stage refuses the game as before. An

@@ -457,6 +457,11 @@ build/test-smash-complete-source-owner: tests/test_smash_complete_source_owner.c
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude -Wl,--wrap=kui_sha256_update tests/test_smash_complete_source_owner.c src/core/hash.c src/core/data.c -o $@
 test-smash-complete-source-owner: build/test-smash-complete-source-owner
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-smash-complete-source-owner
+# The exit check's host tests with the exit rules off, with their record
+# forms, and with K-UI's second pass (docs/cdda-group-b-exit-study.md).
+.PHONY: test-native-exit-rules
+test-native-exit-rules:
+	CC='$(CC)' tests/run_native_exit_rules.sh build/native-exit-rules
 .PHONY: test-games-native-cache
 test-games-native-cache: build/test-games-native-cache build/test-sha256-prefix
 	./build/test-sha256-prefix

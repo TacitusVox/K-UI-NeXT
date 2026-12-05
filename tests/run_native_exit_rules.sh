@@ -1,0 +1,54 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+# The exit check's host tests in each build state of the exit rules
+# (docs/cdda-group-b-exit-study.md, "Round 1's spec"):
+#   off    neither condition: every other module's build
+#   forms  KUI_NATIVE_EXIT_RULE_FORMS: the CD music reader's stage and worker
+#   rules  the forms and KUI_NATIVE_EXIT_RULES: K-UI's launch check
+# Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
+set -eu
+cd "$(dirname "$0")/.."
+build=${1:-build/native-exit-rules}
+cc=${CC:-cc}
+mkdir -p "$build"
+base="-std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie"
+passive="$base -ffunction-sections -fdata-sections -Iinclude -Isrc/loader"
+cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c
+ src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c
+ src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c"
+export ASAN_OPTIONS=detect_leaks=0
+for state in off forms rules; do
+    case $state in
+    off) flags= ;;
+    forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
+    rules) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1" ;;
+    esac
+    out=$build/$state
+    mkdir -p "$out"
+    echo "== exit rules: $state =="
+    $cc $passive $flags tests/test_vmu_native_exit_shape.c -o "$out/test-exit-shape"
+    "$out/test-exit-shape"
+    $cc $passive $flags tests/test_vmu_native_exit.c src/core/vmu_native_program.c src/core/vmu_native_heap.c \
+        src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit"
+    "$out/test-exit"
+    $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
+        src/core/vmu_native_patch.c src/core/vmu_native_heap.c -o "$out/test-early-compact"
+    "$out/test-early-compact"
+    CC="$cc $flags" python3 tests/test_vmu_native_firmware_exit.py --report "$out/firmware-exit-host.json"
+    $cc $passive $flags tests/test_vmu_native_resolution_cache.c $cache src/core/hash.c src/core/data.c \
+        -o "$out/test-cache"
+    "$out/test-cache"
+    $cc $base $flags -Wl,--wrap=kui_sha256_update -Iinclude tests/test_games_native_cache.c $cache \
+        src/core/hash.c src/core/data.c -o "$out/test-games-native-cache"
+    "$out/test-games-native-cache"
+    $cc $base $flags -Iinclude -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include \
+        tests/test_games_native_cache_hint.c $cache src/core/hash.c src/core/data.c \
+        src/core/game_launch_settings.c src/core/game_ram_patches.c -o "$out/test-games-native-cache-hint"
+    "$out/test-games-native-cache-hint"
+    if [ $state = rules ]; then
+        $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
+            -o "$out/test-exit-rule-builder"
+        "$out/test-exit-rule-builder"
+    fi
+done
+echo "Exit rules: the host tests passed in each build state"
