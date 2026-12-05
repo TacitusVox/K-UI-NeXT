@@ -380,3 +380,115 @@ Two photos, reader `ff94e8353a22`, CD music On, New (X) [console]:
   of it is not yet known. Next: a study of `DCTextLine` and
   `AllocateResource` in Kanon's program (needs the owner's Kanon bundle
   in a new session). Not started; the owner decides.
+
+## Study: what ran out, 5 December 2026
+
+Read on the computer only; no build and no console run. Sources: Kanon's
+program from the owner's 20 November bundle [program], the second
+diagnostic's photos [console], this repository [code].
+
+**What AllocateResource takes.** One cell of Kanon's character cache: a
+table of 609 records of 16 bytes at `0x8C1A6C68`, in Kanon's own memory
+that its start-up code clears (`0x8C0DCB00` to `0x8C255400`); 609 is a
+constant in the program (`0x8C04BB88`). A record in use holds 1 at +12;
+the line keeps the record's number at +0x1F0 + 4 x character [program].
+Its only caller is the text line's layout routine (`0x8C0425E4`), whose
+only caller is the routine that lays out every line of a text set
+(`0x8C0417EC`, returning to `0x8C0418C0`) [program]. So it is not heap
+memory, video RAM or sound RAM, and nothing of K-UI or the readers is in
+that table [program, code].
+
+**One line took all 609 cells.** The layout frees the line's cells, then
+takes one cell per character while its byte position is below the
+line's length word (line + 0); r13 counts the characters. The photo's
+r13 is `0x261`, 609, and the error routine leaves r13 alone: this one
+line held every cell and asked for a 610th [console, program].
+
+**The length word was not one Kanon set.** Only SetText (`0x8C0423BC`)
+writes it: it copies at most 49 bytes and stores their length, so at
+most 49. The constructor (`0x8C042190`) leaves it unset [program]. So
+when the layout began, the line's length word was 610 or more and its
+active word (line + 0x40) was not 0: both written over after SetText,
+or the set's pointer led to memory that was not that line.
+
+**The line was in RAM, not a missing object.** The layout writes each
+character's width (16.0, bytes `00 00 80 41`) at line + 0x44 + 4 x
+character, over the bytes it reads as characters from line + 8 on. At
+character 609 it reads bytes 609 and 610, which are bytes 1 and 2 of the
+width it wrote for character 137: `0x00`, `0x80`. The photo's r10, the
+character being placed, is `0x0080` [console, program]. A zero pointer
+would have read the console's boot ROM instead, which is not here to
+compare, so this is strong evidence, not proof. Kanon's allocator stops
+with its own message (`myMalloc(%dB,%s,%dL)`) when memory runs out, so a
+failed allocation would not have reached this message [program].
+
+**What could have written over it.** Program facts; none is established
+as the cause:
+
+- A line has 40 glyph records but SetText takes 49 bytes, and the plain
+  call (`0x8C042380`) lays out byte by byte. A 41- to 49-byte text
+  writes glyph records past the line's end. Kanon's heap takes blocks
+  from the top of a free block (32-byte header, 32-byte units; a line
+  takes `0x2CA0` bytes), so the overflow lands in the block above: in a
+  set, the previous line's count, text, positions, cell numbers and
+  glyph records, not its length or active words. Not this failure by
+  itself. The fixed texts in the program are at most 40 bytes; texts
+  from the disc (TITLE.PAK, SCRIPT.PAK) were not read.
+- A text set has 33 per-line flags (+24) before its line pointers
+  (+0x9C); a set of more than 33 lines zeroes earlier pointers. That
+  gives a zero pointer, against the r10 reading.
+- A line or set used after it was freed and its memory reused, for
+  example when a screen changes while a load ends sooner than on a
+  GD-ROM drive. Not looked for.
+
+**What the readers occupy.** The table and the heap are Kanon's own;
+Standard, with no lease, fails the same way [console]. No reader memory
+is known to overlap the line; that was not checked at run time.
+
+### Spec: the third diagnostic page
+
+Kanon only. Same switch (`TOY_EXIT_STACK`), reader recipe and checks as
+the second; a new build ID; one source commit; the page only. With the
+switch off the source still gives round 1's file byte for byte.
+
+For code `0x100` with the saved SP in the hook stack, the FAULT, GAME and
+R10 rows stay as they are; FROM now shows the address of that page's
+bytes. Bytes are read through the cached alias, as now.
+
+- Page 1: 128 bytes from the game's r12 + `0x410`, when they lie in RAM;
+  otherwise `R12 NOT IN RAM`. In Kanon's frames these are the error
+  routine's saved PR and r8 to r14 (r11 the byte position, r14 the line,
+  at r12 + `0x42C`), the message pointer, the layout routine's saved
+  registers (its caller's PR, r13 the line's number in its set, r14 the
+  set), and the set routine's caller at r12 + `0x468` (which screen).
+- Page 2: the word at r12 + `0x42C` (the line). When line - 32 to
+  line + 96 lies in RAM: 128 bytes from line - 32 (Kanon's heap block
+  header, then the line's length word, character count, 50-byte text,
+  active word and first widths); otherwise `LINE <value> NOT IN RAM`.
+- On another game's `0x100` exit these offsets show other bytes; nothing
+  else changes.
+
+What each answer would mean:
+
+- Header + 4 = 357 (units) and readable text: a live line whose length
+  and active words were written over; next, find the writer.
+- Another size, or file or picture data: the set used a freed line;
+  next, the screen (page 1) and what it waits for.
+- Floats where the text should be: an overflow from the line below;
+  next, the text over 40 bytes.
+- `LINE 00000000`: a zero pointer after all.
+
+Checks: switch off gives round 1's file; the linked worker differs only
+in the page code; room (640 bytes free now); `make test-game-vga` and
+the recipe's VGA check; `tools/check_gui_lines.py --installed-has` for
+`f7ebaa8e` and `37157824`; packaging as the second
+(`KUI-CD-Music-Exit-Diagnostic-3-...`). Effort: build high; packaging and
+records medium; reading the photos strongest model, max (a wrong reading
+costs a console round).
+
+### Not established
+
+- What wrote over the line, or whether the set's pointer was stale.
+- Whether Kanon starts from this image anywhere else (another loader or
+  an emulator): a free check for the owner, not asked yet.
+- Monaco: unchanged.
