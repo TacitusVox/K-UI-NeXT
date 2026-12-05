@@ -1508,7 +1508,7 @@ static void toy_storage_page(const struct kui_native_ra_public *ra,
 #if KUI_TOY_EXIT_STACK
 /* Diagnostic: the terminal hook writes the exit's PR and the game's SP here
  * (vmu_native_passive_hooks.S). For a caught exit (0x100) the page shows
- * them and 256 bytes of the game's stack, 128 on each of two pages. The
+ * them and 256 bytes of the game's memory, 128 on each of two pages. The
  * bytes are read through the address the game used: its newest stack words
  * may still be in the write-back data cache. */
 uint32_t kui_toy_exit_witness[2];
@@ -1539,15 +1539,26 @@ static bool toy_exit_stack_rows(unsigned page) {
     if(state.error!=UINT32_C(0x100) || !sp) return false;
     const uint32_t *saved=toy_exit_saved();
     if(saved) {
-        /* The game's r12 is read through its cached alias: the buffer it
-         * names may be on the game's stack, still in the data cache. */
-        uint32_t r12=saved[5],physical=r12&UINT32_C(0x1fffffff);
+        /* Kanon only (docs/cdda-kanon-monaco-diagnosis.md, the third page).
+         * Page 1: its error and layout frames, 128 bytes from r12+0x410.
+         * Page 2: the text line it names at r12+0x42C, 128 bytes from its
+         * heap block header (line-32). Both are read through the cached
+         * alias: the stack may still be in the data cache. FROM is the
+         * address of the bytes shown. */
+        uint32_t from=saved[5]+UINT32_C(0x410),physical=from&UINT32_C(0x1fffffff);
+        bool frame=!(from&3u) && physical>=UINT32_C(0x0c000000) &&
+            physical<=UINT32_C(0x0d000000)-128u;
+        if(page && frame) {
+            from=*(const uint32_t *)(uintptr_t)((physical|UINT32_C(0x80000000))+0x1cu)-32u;
+            physical=from&UINT32_C(0x1fffffff);
+        }
         retail_display_values("GAME PR R14 R13 R12 R11",saved+2,5u);
         retail_display_values("R10 R9 R8 SP FROM",(uint32_t[5]){
-            saved[7],saved[8],saved[9],sp,page*128u},5u);
-        if((r12&3u) || physical<UINT32_C(0x0c000000) || physical>UINT32_C(0x0d000000)-256u)
-            retail_display_line("R12 NOT IN RAM");
-        else toy_exit_byte_rows((const uint8_t *)(uintptr_t)((physical|UINT32_C(0x80000000))+page*128u));
+            saved[7],saved[8],saved[9],sp,from},5u);
+        if(!frame) retail_display_line("R12 NOT IN RAM");
+        else if((from&3u) || physical<UINT32_C(0x0c000000) || physical>UINT32_C(0x0d000000)-128u)
+            retail_display_values("LINE NOT IN RAM",(uint32_t[1]){from+32u},1u);
+        else toy_exit_byte_rows((const uint8_t *)(uintptr_t)(physical|UINT32_C(0x80000000)));
         return true;
     }
     retail_display_values("EXIT PR SP BYTES FROM",(uint32_t[3]){
