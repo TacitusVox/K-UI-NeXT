@@ -148,3 +148,41 @@ decides the next step; any diagnostic for it is its own step, asked first.
 Nothing on this page was run. The Kanon candidates, the memory reading and
 Monaco's crash are inferences until the free checks and the diagnostic
 reader's photo are back.
+
+## The owner's answers, later on 5 December
+
+- Kanon and Monaco still fail with Background loading Off and CD music
+  Off (Standard) [console]. So neither failure is caused by the New
+  readers or the CD music reader: Kanon's candidate 3 holds, and the
+  lease-memory reading (candidate 2's memory part) is ruled out for it.
+- Both fail within a couple of seconds after the bootstrap completes
+  [console].
+- Display: regular TV cables [console]. Monaco's distortion on a PAL
+  50 Hz switch stays possible; not established.
+
+## As built, 5 December 2026
+
+The owner asked for the diagnostic reader. Source commit `2980b8725376`
+(switch `TOY_EXIT_STACK`, off by default); build `2980b8725376`, payload
+CRC `9af03444`, 353,944 bytes, SHA-256 `a61dca0f…19b48`.
+
+- With the switch off at label `f178e0bc09d5` the source gives round 1's
+  delivered file byte for byte (SHA-256 `1c64649e…51794`).
+- Linked worker against round 1's: only the terminal hook (24 to 36
+  bytes), `report` (1,164 to 1,436) and the new 8-byte witness differ,
+  besides a compiler table's renamed label. The auxiliary and both low
+  readers are the same bytes. Worker room: 1,408 to 992 bytes free.
+- The hook's machine code stores PR, then r15, into the witness before
+  the stack switch, as the spec says.
+- Page lines, counted from the source (no host render was run): the
+  page starts at row 108 with a 22-pixel pitch, 16 rows before it wraps;
+  each exit page uses 14 (FAULT 2, FRAME 2, EXIT 2, seven hex rows of
+  five words, the page line). The text line was left out: it did not fit
+  beside 128 bytes of hex; the hex carries the same bytes.
+- `make test-game-vga` and the recipe's VGA check pass;
+  `tools/check_gui_lines.py --installed-has` passes for `f7ebaa8e` and
+  `37157824` (installed K-UI `f178e0bc09d5`).
+- Delivered: `KUI-CD-Music-Exit-Diagnostic-05DEC2026-1347-CST-2980b87.zip`,
+  418,543 bytes, SHA-256 `ca840c7f…23becd`. Packager, README, inventory
+  and hashes in `evidence/cdda-exit-stack-diagnostic/`. Not run on a
+  console. No independent read (not asked for).
