@@ -1,0 +1,57 @@
+CD music round 1 on the console, 5 December 2026. K-UI and reader f178e0bc09d5 (Diagnostics' first
+line and every launch record name it). 15 launches in STREAM.TXT, 13 with a saved report
+(reports.txt, by tools/toy_cdda_report.py); diagnostics.txt is the owner's log of the F1 refusal.
+
+slot game                         rule   result                music at the save        notes
+001  POD SpeedZone                 -     as before             84.9 s, 0 run dry        MANATEE 1; rebuilt 6.4%
+002  Toy Commander MK-5102050      -     as before             69.6 s, 0 run dry        AUDIO64 1.80d; rebuilt 8.5%
+004  Toy Commander MK-57020        -     plays on the reader   130.2 s, 0 run dry       AUDIO64 1.80d; rebuilt 8.6%
+003  ChuChu Rocket                 -     as before             68.9 s, 0 run dry        MANATEE 2; rebuilt 6.7%
+000  Toy Racer                     d     plays                 160.1 s, 1 run dry       AUDIO64 1.90h on channels 62 and 63, none taken by the game
+005  Boku no Tennis Jinsei         a     runs, no music        0 s; 20 PLAYs asked      "the split leaves no two stream ports" (MANATEE 2)
+006  Seimataisen                   a     runs                  the game asked for none  0 PLAY in the session
+007  Gundam Battle Online          a     runs                  the game asked for none  0 PLAY
+008  Kanon                         a     the reader's page     no report                code 0x100, below
+009  Monaco GP Racing Sim 2 (PAL)  a     restarts              no report                nothing recorded but the launch
+010  Close To                      b     runs                  the game asked for none  0 PLAY
+011  Giga Wing PAL                 c     plays; picture low    9.3 s, 0 run dry         MANATEE 1 (1.01.38)
+012  Giga Wing J                   c     plays                 7.6 s, 0 run dry
+013  Giga Wing U                   c     plays                 7.2 s, 0 run dry
+014  Boku Doraemon                 f     runs                  the game asked for none  0 PLAY
+ -   F1 World Grand Prix V1.011    -     refused before launch                          not rule e's disc, below
+
+Every saved report: first error 0000, no play refused or lost, no window given up, no timer let go.
+
+The three known games and the US Toy Commander: nothing outside their earlier sessions. So the new
+reader file changed nothing for them, and the US Toy Commander's route works.
+
+Rules b, c, d, f: every disc run starts and runs. Rule a: three of five run.
+
+Kanon. The page is the reader's own, with code 0x100: that is not a fault the reader found. It is
+what this test build shows when the game reaches one of its exits with no error
+(kui_vmu_native_passive_report). The AT, VALUE and EXPECT fields are left over from the last
+ordinary check (a memory release) and the FRAME row from the last controller visit; they do not
+say where the exit was called. So the rule's hook was on a real exit and caught it: the two
+entries rule a found in Kanon (0x8C05DDE4, 0x8C05DE1A) are the routines that jump to the
+firmware's exit call. Kanon's program calls the first from seven places; two of them follow a
+test by one routine (0x8C040584). Which one ran, and why the game chose to leave, is not known.
+Not known either: whether Kanon starts under any other reader, and at what moment the page came.
+
+Monaco. A restart with no report and no page. One reading: the same as Kanon, by an exit the rule
+did not hook, which goes on into the firmware. Another: a crash. The launch record cannot tell them
+apart.
+
+Boku no Tennis Jinsei. Recognized and running. Its silence is the cause already listed for
+Bangai-O and the Coaster games: the game leaves no two stream ports free. Not an exit rule matter.
+
+Giga Wing PAL. The picture's top third is black on the owner's NTSC set. The report shows nothing
+on it (the reader does not touch the picture). Not known: whether it is the same with CD music Off.
+
+F1 World Grand Prix. The library holds two discs with the product number T3001M. Rule e covers
+V2.002 (program 1,039,236 bytes, disc 431 of the corpus). The owner launched V1.011 (1,032,644
+bytes, disc 432), which the study lists among the 25 still refused ("two things at once").
+Diagnostics shows the expected refusal for it. The README named the game by title and product
+number only, which fits both: the README's fault. Rule e has not run.
+
+Not reported, so not established: the soft reset on any rule (README step 9), and Motto Pro
+Yakyuu's refusal (step 8).

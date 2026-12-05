@@ -1,7 +1,7 @@
 # CD music round 1: six exit rules, a new K-UI and reader
 
-Status: **built and delivered 5 December 2026; not yet run on a
-console.** K-UI and CD music reader, build `f178e0bc09d5`, one manual-copy
+Status: **built and delivered 5 December 2026; run on the console the
+same day** ([result](#on-the-console-5-december) below). K-UI and CD music reader, build `f178e0bc09d5`, one manual-copy
 archive. Baseline and `CONTROL/`: Test 105's reader (`0b7ba38f8142`,
 [record](cdda-background-test-105.md)) and K-UI `8e1161da2808`
 ([Test 91](cdda-background-test-91.md)). The spec is
@@ -206,3 +206,38 @@ Yakyuu refused, with a photo of Diagnostics; a soft reset once per rule.
 Reading the result: medium effort if every rule's discs start, play and
 leave by the report pages; the strongest model at max for a refusal, a
 stop after the bootstrap or a failed soft reset. Ultracode off.
+
+## On the console, 5 December
+
+[Reading](evidence/cdda-b2-round-1/console-2026-12-05/reading.txt),
+[the owner's notes](evidence/cdda-b2-round-1/console-2026-12-05/owner-notes.txt),
+[reports](evidence/cdda-b2-round-1/console-2026-12-05/reports.txt).
+
+- **The known games:** POD SpeedZone, PAL Toy Commander and ChuChu
+  Rocket as before; no ring run dry. The owner: "maybe even smoother
+  than before".
+- **The US Toy Commander** plays on the reader (130 s of music, no ring
+  run dry).
+- **Rule d, Toy Racer:** plays; one ring run dry in 160 s. The game took
+  neither of the music's channels in this session.
+- **Rule b (Close To), rule f (Boku Doraemon):** start and run; neither
+  asked for CD music in its session.
+- **Rule c, the three Giga Wings:** start and play. The PAL disc's
+  picture sits low on the owner's NTSC set (top third black); whether
+  that is so with CD music Off is not known.
+- **Rule a:** Seimataisen and Gundam Battle Online run (no CD music asked
+  for). Boku no Tennis Jinsei runs with no music: the game leaves no two
+  stream ports free, the cause already listed for Bangai-O. **Kanon**
+  ends on the reader's page with code `0x100`: the game reached one of
+  its exits by itself, and the hook caught it. Why it leaves is not
+  known. **Monaco Grand Prix** restarts with no report.
+- **Rule e has not run.** The library has two F1 World Grand Prix discs
+  under T3001M. The rule covers V2.002; the owner launched V1.011, one of
+  the 25 still refused, and Diagnostics shows that refusal. The README
+  did not say which disc.
+- **Not reported:** the soft reset on any rule, and Motto Pro Yakyuu's
+  refusal.
+
+Open after this round: why Kanon leaves and Monaco restarts (a reading
+of their two programs; the strongest model at max, ultracode off); rule
+e's disc; the soft resets.

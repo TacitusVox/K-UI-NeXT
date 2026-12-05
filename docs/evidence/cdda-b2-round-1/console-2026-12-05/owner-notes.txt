@@ -1,0 +1,21 @@
+The owner's notes with the report file and a Diagnostics log, 5 December 2026 (K-UI and reader f178e0bc09d5):
+
+"Everything from before runs great, maybe even smoother than before. Controls feel slightly more
+responsive in Toy Commander. US Toy Commander works so I can stop playing PAL if we need to continue
+here. Also, Toy Racer, despite you not expecting to run well, was near flawless with one split-second
+music dropout.
+
+Rule A: Kanon blue screens (picture), Monaco just reboots. Tennis game doesn't seem to play audio. All
+others were fine
+Rule B: Works fine
+Rule C: European Giga Wing shifts the screen so the top 1/3 is black. Other two work fine
+Rule D: As described above
+Rule E: Does not boot, report attached
+Rule F: No problems"
+
+Two photographs (not kept here). Kanon's page, transcribed:
+  HYBRID / BUILD F178E0BC09D5 / NATIVE
+  FAULT CODE AT VALUE EXPECT RESULT   00000100 8C4E78A0 8C4E78A0 8C255440 00000000
+  FRAME PR SR COPY PR SR              8C1D1EC8 8C07646A 600001F1 00000000 00000000
+  PHOTO / POWER OFF / IMAGE/JOURNAL ONLY
+The other shows the PAL Giga Wing's title picture drawn in the lower two thirds of the screen.

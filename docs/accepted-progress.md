@@ -56,6 +56,21 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music round 1: on the console 5 December, f178e0bc09d5, 2026-12-05
+
+Fifteen launches on K-UI and reader `f178e0bc09d5`
+([reading](evidence/cdda-b2-round-1/console-2026-12-05/reading.txt)).
+The three known games as before, and the US Toy Commander plays on the
+reader. Rules b, c, d and f: every disc run starts and runs (Toy Racer:
+160 s of music, one ring run dry). Rule a: three of five run; **Kanon
+reaches one of its own exits and ends on the reader's page (code
+`0x100`), and Monaco Grand Prix restarts; neither cause is known.** Boku
+no Tennis Jinsei is silent for want of two free stream ports, a listed
+cause. The PAL Giga Wing's picture sits low on the owner's NTSC set.
+**Rule e has not run:** the owner's launch was the other F1 disc
+(V1.011), which is still refused as the study says. The soft resets and
+Motto Pro Yakyuu's refusal were not reported. Nothing is withdrawn.
+
 ## CD music round 1 (six exit rules, a new K-UI and reader): built and delivered 5 December, f178e0bc09d5, 2026-12-05
 
 Built from the B2 study's written spec and delivered; **not yet run on a
