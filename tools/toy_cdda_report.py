@@ -72,8 +72,13 @@ def shut(e, forced):
     print('   read-ahead windows (Test 105%s): %d opened for ordinary reads, %d given up for an error, %d given up '
           'because a waiting read saw no growth for a quarter second; %d sectors failed their check' %
           (', the forced launch\'s build' if forced else '', opened, errors, waiting, bad))
-    if source:
+    if source == 1:
         state = 'the disc is a source of windows'
+    elif source:
+        # 2: the stage found the data track stored as 2,048-byte sectors (toy_movie_iso_stage.inc), which
+        # carry no check words; the reader asks for 1 exactly, so there are no windows on such a disc.
+        state = ('the disc is no source of windows: its data track is stored without the sectors\' check words '
+                 '(source %d, set at the start; not the rule)' % source)
     elif row >= 3:
         state = 'the rule has ended the windows for this session'
     else:
