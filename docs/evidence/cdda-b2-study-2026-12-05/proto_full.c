@@ -69,6 +69,9 @@ int main(int argc,char **argv) {
     size_t n=extent?selected:bytes;
 #ifdef B2_PROD
     static const unsigned rules[]={0u};
+#elif defined(B2_SINGLE)
+    /* Each rule's bit alone (4: rule c with the whole-body closure, 68: without), then all six both ways. */
+    static const unsigned rules[]={0u,1u,2u,4u,68u,8u,16u,32u,63u,127u};
 #else
     static const unsigned rules[]={0u,63u,127u};
 #endif

@@ -9,6 +9,8 @@
 #   mask bit 32 the loader's alignment halfword may be either canonical fill value (0 or 0xffff), as the pairs' is
 #   mask bit 64 with bit 4: the early pair's ordinary/PVR loader is held to the entry-window scan and the census only,
 #               as the same loader is beside a non-early pair today (no whole-body closure)
+# Environment, for rule_d_question.py only: B2_SAY prints the answer of mask bit 8's question beside one loader;
+# B2_NEG_ANY / B2_NEG_COMPACT make a negative answer refuse beside any one loader / beside the compact loader.
 import sys, pathlib
 repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 src = (repo/'src/core/vmu_native_exit.c').read_text()
@@ -151,7 +153,7 @@ src = rep(src, '''    uint32_t entries=3u;bool firmware=false;
         if(capability>0) {
             if(!firmware_exit_no_crt(p,bytes)) return (b2_reason=9021,false);
             fourth=firmware_entry;
-        }
+        } else if(capability<0 && getenv("B2_NEG_ANY")) return (b2_reason=9022,false); else if(capability<0 && getenv("B2_NEG_COMPACT") && exec_shape.family==KUI_VMU_NATIVE_EXIT_PVR_COMPACT) return (b2_reason=9023,false); if(getenv("B2_SAY")) fprintf(stderr,"%u %d\\n",(unsigned)exec_shape.family,capability);
     }
     if(!count && !loader_prologue) {
         size_t firmware_entry=SIZE_MAX;
@@ -188,6 +190,8 @@ src = rep(src, '''        if(loaders && (early_compact?!exec_compact_no_external
            !exec_no_external_interiors(p,bytes,load,selected,exec_span(&early_shape),early_shape.thunk)))''',
 '''        if(loaders && (early_compact?!exec_compact_no_external_interiors(p,bytes,load,selected):
            (!(b2_mode&64u) && !exec_no_external_interiors(p,bytes,load,selected,exec_span(&early_shape),early_shape.thunk))))''')
-(out/'vmu_native_exit.c').write_text(src)
+# The two headers are for the variants of mask bit 8 (each on one generated line); #line keeps the step codes
+# (__LINE__ of the generated file) the recorded ones.
+(out/'vmu_native_exit.c').write_text('#include <stdlib.h>\n#include <stdio.h>\n#line 1\n' + src)
 (out/'vmu_native_firmware_exit.inc').write_text(inc)
 print('written')

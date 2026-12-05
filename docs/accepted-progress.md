@@ -81,9 +81,20 @@ readings of the owner's 426 startup programs, read in place.
   rules if the module publishes a new 16-byte record; a result through
   exactly one rule gets a record of its own form (exit families 12 to 17,
   record kind 6; detector epoch unchanged). The reader gets the six
-  record rows and the record, no rule code. One build switch, off by
-  default, keeps every other module byte for byte. Commits: groundwork,
-  one per rule, the US Toy Commander's route, the K-UI's driver line.
+  record rows and the record, no rule code. Two build conditions, both
+  off by default, keep every other module byte for byte: the record
+  forms (on in K-UI and in the reader) and the rule code (K-UI only).
+  Commits: groundwork, one per rule, the US Toy Commander's route, the
+  K-UI's driver line.
+- Corrected the same day after one independent read against the code; no
+  count changed. K-UI refuses a second-pass result for a program whose
+  controller start-up is the deferred form, where the stage runs the
+  exit check itself (none of the 14). The sentence on screen is the same
+  for every cause of a refusal, so the console rows go by the
+  Diagnostics log, whose lines the spec now names. Rule d's question is
+  asked beside the compact loader only (measured on the 426 programs).
+  New tables: each rule alone gives each of the 14 the same record as
+  all six together.
 - Without the exit hooks the reader is not safe as it stands; that way
   belongs with the roadmap's step 6.
 - AUDIO64, a first look at 173 programs: the shared port picker is the

@@ -1,0 +1,33 @@
+Each rule of round 1 on alone, against all six at once: the whole record path on the host, all 426 programs.
+Rule sets are the harness mask bits (README). "new" is a program with no record today.
+
+rule a alone:                              records of today unchanged 122 of 122; new  7 (family 12: 7)
+rule b alone:                              records of today unchanged 122 of 122; new  1 (family 13: 1)
+rule c alone, whole-body closure:          records of today unchanged 122 of 122; new  1 (family 14: 1)
+rule c alone, family 1's standard:         records of today unchanged 122 of 122; new  3 (family 14: 3)
+rule d alone:                              records of today unchanged 122 of 122; new  1 (family 15: 1)
+rule e alone:                              records of today unchanged 122 of 122; new  1 (family 16: 1)
+rule f alone:                              records of today unchanged 122 of 122; new  1 (family 17: 1)
+all six, rule c with the closure:          records of today unchanged 122 of 122; new 12 (family 12: 7, family 13: 1, family 14: 1, family 15: 1, family 16: 1, family 17: 1)
+all six, rule c with family 1's standard:  records of today unchanged 122 of 122; new 14 (family 12: 7, family 13: 1, family 14: 3, family 15: 1, family 16: 1, family 17: 1)
+
+The 14 programs new under all six, one row each: the single rule sets that resolve it,
+and whether each gives the record all six give (digest equal). The controller start-up's deferred form: none of them.
+
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     BOKU NO TENNIS JINSEI              J   T41202M
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     GUNDAM BATTLE ONLINE               J   T13304M
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     GUNDAM BATTLE ONLINE TRIAL         J   6108039
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     KANON                              J   T20105M
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     MONACO GRAND PRIX RACING SIMULATIO E   T-45006D50
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     MOTTO PROYAKYU TEAM WO TUKUROU     J   HDR-0092
+rule a family 12  alone under: 1        same record: yes  all six with the closure: also     SEIMATAISEN                        J   T46901M
+rule b family 13  alone under: 2        same record: yes  all six with the closure: also     CLOSE TO                           J   T19704M
+rule c family 14  alone under: 4,68     same record: yes  all six with the closure: also     GIGA WING                          E   T7008D  50
+rule c family 14  alone under: 68       same record: yes  all six with the closure: refused  GIGAWING                           J   T1208M
+rule c family 14  alone under: 68       same record: yes  all six with the closure: refused  GIGAWING                           U   T1209N
+rule d family 15  alone under: 8        same record: yes  all six with the closure: also     TOY RACER                          E   MK-5114950
+rule e family 16  alone under: 32       same record: yes  all six with the closure: also     F1 WORLD GRAND PRIX FOR DREAMCAST  J   T3001M
+rule f family 17  alone under: 16       same record: yes  all six with the closure: also     BOKU DORAEMON                      J   T41802M
+
+Programs that a single rule set resolves and all six do not: 0.
+Rows above that do not hold (a second rule set, or another record): 0.

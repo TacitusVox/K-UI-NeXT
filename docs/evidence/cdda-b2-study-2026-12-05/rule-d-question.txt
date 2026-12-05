@@ -1,0 +1,30 @@
+Rule d's question (the firmware check beside one loader), asked by the prototype beside any one loader.
+Answers: 1 the firmware check is there, 0 it is not, -1 the census does not hold with it.
+
+Asked in 19 of 426 programs; answers by loader kind:
+  PVR      loader, answer -1: 1
+  PVR      loader, answer  0: 3
+  compact  loader, answer -1: 7
+  compact  loader, answer  0: 2
+  compact  loader, answer  1: 1
+  ordinary loader, answer -1: 1
+  ordinary loader, answer  0: 4
+
+The 14 newly resolved programs:
+  BOKU DORAEMON                      J   PVR loader, answer -1
+  BOKU NO TENNIS JINSEI              J   not asked (no loader, or the early pair's flow)
+  CLOSE TO                           J   ordinary loader, answer 0
+  F1 WORLD GRAND PRIX FOR DREAMCAST  J   ordinary loader, answer 0
+  GIGA WING                          E   not asked (no loader, or the early pair's flow)
+  GIGAWING                           J   not asked (no loader, or the early pair's flow)
+  GIGAWING                           U   not asked (no loader, or the early pair's flow)
+  GUNDAM BATTLE ONLINE               J   not asked (no loader, or the early pair's flow)
+  GUNDAM BATTLE ONLINE TRIAL         J   not asked (no loader, or the early pair's flow)
+  KANON                              J   not asked (no loader, or the early pair's flow)
+  MONACO GRAND PRIX RACING SIMULATIO E   not asked (no loader, or the early pair's flow)
+  MOTTO PROYAKYU TEAM WO TUKUROU     J   not asked (no loader, or the early pair's flow)
+  SEIMATAISEN                        J   not asked (no loader, or the early pair's flow)
+  TOY RACER                          E   compact loader, answer 1
+
+If a negative answer beside ANY one loader refuses: 1 of 426 programs change their answer: BOKU DORAEMON J
+If a negative answer beside the COMPACT loader refuses (the spec): 0 of 426 programs change their answer

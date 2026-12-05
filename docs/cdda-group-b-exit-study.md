@@ -119,8 +119,9 @@ Monaco Grand Prix, Seimataisen, the three Giga Wings, Toy Racer, F1 World
 Grand Prix); three have one to three (Kanon, Motto Pro Yakyuu, Close To);
 three have one short track (the two Gundams, Boku Doraemon).
 
-Each of the 14 passes by exactly one rule. With all six on at once each
-gives the same record as under its one rule alone.
+Each of the 14 passes by exactly one rule: with that rule on alone it
+gives the record it gives with all six on at once, and no other rule on
+alone resolves it (`single-rule.txt`).
 
 ### The 12 the scanner holds back
 
@@ -180,12 +181,14 @@ for the reader's 284 KiB lease (`full-path.txt`, `full-path.json`).
 | Programs that give a record today | 122 (A 82, C 35, F 5): group A's 82 are all among them |
 | The same 122 with the six rules on | 122 unchanged records |
 | Newly resolved with the six rules | 14, all in group B |
-| Their records replay as the reader's stage replays them | 14 of 14, and without any rule code: the stage needs none |
+| Their records replay as the reader's stage replays them | 14 of 14, and without any rule code. None of the 14 has the start-up form for which the stage runs the exit check again (the design in short) |
 | K-UI's pool rules on the 14 | 13 pass; Motto Pro Yakyuu's pool is 512 KiB, too small for the lease |
 
-So round 1 offers the CD music reader to **13 discs**; a fourteenth passes
-the exit check and gets today's pool sentence. With rule c held to the
-stricter standard (decision 2) it is 12 resolved and 11 offered.
+So round 1 offers the CD music reader to **13 discs**. The fourteenth,
+Motto Pro Yakyuu, passes the exit check and is refused by the pool rule:
+on screen it shows the sentence it shows today, and only the Diagnostics
+log changes (console tests). With rule c held to the stricter standard
+(decision 2) it is 12 resolved and 11 offered.
 
 Outside group B three more programs have a round-1 shape (Heisei
 Mahjong-sou in D by rule b; Fire Prowrestling D by rule b and Alienfront
@@ -198,15 +201,24 @@ Round 1 is a new K-UI and a new CD music reader, delivered together. This
 section is its written spec for the exit check. The round's other two
 items are at the end of the section.
 
-### The design in one paragraph
+### The design in short
 
-K-UI runs today's check first, unchanged. Only if it fails, and only if
-the selected module says it accepts the new record forms, K-UI runs the
-check once more with the six rules allowed. A result must have come
-through exactly one rule. It gets a record of its own form: a new exit
-family per rule (12 to 17) and a new record kind (6). The reader gets no
-rule code: its stage replays K-UI's record as it does today, and its
-installer already works from the record's entry count and window sizes.
+K-UI runs today's check first, unchanged. Only if its exit check fails,
+and only if the selected module says it accepts the new record forms,
+K-UI runs the exit check once more with the six rules allowed. A result
+must have come through exactly one rule. It gets a record of its own
+form: a new exit family per rule (12 to 17) and a new record kind (6).
+
+The reader gets no rule code: its stage replays K-UI's record as it does
+today, word against word, and its installer already works from the
+record's entry count and window sizes. One case is shut out for that
+reason. For a program whose controller start-up is the *deferred* form
+(`kui_vmu_native_deferred_maple_startup`) the stage's replay does not
+compare words: it runs the exit check again, with today's rules, and
+would stop the launch after the bootstrap. K-UI therefore refuses a
+second-pass result for such a program. None of the 14 is one; two
+programs of group A are, and they pass the first pass.
+
 An older reader does not know kind 6 and is never handed one, because
 K-UI asks the module first. An older K-UI never runs the rules. Every
 other module built from the new source stays byte for byte as it is.
@@ -216,16 +228,29 @@ other module built from the new source stays byte for byte as it is.
 In the terms of `src/core/vmu_native_exit.c`. The measured behaviour is
 the prototype's (`make_proto.py` and `proto_full.c` in the evidence
 folder); the production code is written fresh and must reproduce
-`full-path.json`. Rule bit = `1 << (family - 12)`.
+`full-path.json` (its `rules` or its `rules_closure`, as decision 2
+falls) and `single-rule.txt`. The prototype is wider than this spec in
+three places and the tables hold for the spec all the same; the evidence
+README lists them. Rule bit = `1 << (family - 12)`.
 
 Common to all six:
 
 - They apply in the second pass only. The first pass is today's function
   with not one condition changed.
+- The second pass is an entry point of its own, in K-UI's build only
+  (below). Today's six-argument function and every caller of it stay as
+  they are: the record builder's call for reviewed programs without an
+  SDK allocator, the replay, the program-extent step, the stage, the
+  physical-disc VMU launcher and the host tools all keep today's rules.
 - A second-pass result that used no rule, or would need two, is refused.
 - Everything a rule does not name stays as today: one pair only, at most
   one loader, the census, the scan of every exit window together with
   the caller's hook windows.
+- A rule is never changed under its number once a K-UI with it has been
+  delivered. A stored record does not name the K-UI that made it (K-UI's
+  check, item 5), and the replay checks a record's shape, not the rule's
+  conditions on the whole program. A changed rule takes the next free
+  family number and bit, and K-UI drops the old bit.
 
 **Rule a, family 12: PVR pair alone.** In the flow for the ordinary and
 PVR pairs: a PVR pair is found, no loader and no loader prologue, and
@@ -249,9 +274,12 @@ Windows: pair, pair + 54, loader. Record: 3 entries, thunk at loader +
 **Rule c, family 14: early pair, ordinary loader.** In the early pair's
 flow, where today only the compact loader counts as a loader and a loader
 prologue without one refuses: the ordinary loader's shape is tried at the
-prologue and counts as the loader. At most one loader of any kind. No
-firmware check beside it. `early_consumers` expects the loader's load of
-the boot entry at loader + 108 (the compact loader's is at + 78).
+prologue and counts as the loader, with its unused halfword 0. Its
+seventh call must reach the pair's first routine, as it must in families
+1 and 2 (the prototype hands `exec_loader` the pair's first entry). At
+most one loader of any kind. No firmware check beside it.
+`early_consumers` expects the loader's load of the boot entry at loader
++ 108 (the compact loader's is at + 78).
 Windows: pair (8 bytes), pair + 8 (12), loader (12). Record: 3 entries,
 thunk at loader + 106, first window 8 bytes. How strictly the loader's
 body is held is decision 2: as family 1 holds the same loader today (the
@@ -259,16 +287,21 @@ scan of its entry window and the census), or with family 8's closure of
 the whole body as well.
 
 **Rule d, family 15: PVR pair, compact loader, firmware check.** Same
-flow as a, PVR pair, exactly one loader and it is the compact one.
-`firmware_exit_extra` is asked as well and is told where the loader loads
-the boot entry (loader + 78), so that it expects two loads of the boot
-entry, the pair's and the loader's, beside its three loads of the vector.
-It finds the firmware check: `firmware_exit_no_crt` must hold, the check
-becomes the fourth entry, and its census stands in place of
-`consumers()`, as for family 9 today. It finds none: no rule used, so
-refused (the plain arrangement is family 3's and passed the first pass).
-A negative answer refuses. Windows: pair, pair + 54, loader, firmware
-check. Record: 4 entries, thunk at loader + 76.
+flow as a, PVR pair, exactly one loader and it is the compact one. Only
+then `firmware_exit_extra` is asked as well, and is told where the loader
+loads the boot entry (loader + 78), so that it expects two loads of the
+boot entry, the pair's and the loader's, beside its three loads of the
+vector. It finds the firmware check: `firmware_exit_no_crt` must hold,
+the check becomes the fourth entry, and its census stands in place of
+`consumers()`, as for family 9 today. It finds none, or answers
+negative: refused. Beside a compact loader no other rule applies, and
+the plain arrangement is family 3's and belongs to the first pass. The
+question must not be asked beside another loader: beside Boku Doraemon's
+PVR loader it answers negative, and a refusal there would take rule f's
+disc. Measured on the 426 programs (`rule-d-question.txt`): refusing on
+a negative answer beside the compact loader changes none. Windows: pair,
+pair + 54, loader, firmware check. Record: 4 entries, thunk at loader +
+76.
 
 **Rule e, family 16: the loader's unused halfword.** Same flow, ordinary
 pair, ordinary loader whose shape matches in every word but the halfword
@@ -276,8 +309,9 @@ at loader + 114, which is `0xffff`. That halfword stands between the
 thunk's last instruction (the delay slot of its unconditional branch, at
 + 112) and the loader's table of literals at + 116. It is never run and
 never read; linkers fill such gaps with 0 or `0xffff`, and the check
-already accepts either in the pairs. All else as family 1. Record: 3
-entries (pair, pair + 48, loader), thunk at loader + 106.
+already accepts either after the ordinary and the early pair (the PVR
+pair's is held to 0). All else as family 1. Record: 3 entries (pair,
+pair + 48, loader), thunk at loader + 106.
 
 **Rule f, family 17: one data word of the PVR loader's own table.** Same
 flow, PVR pair, PVR loader, exactly one loader. First the loader's whole
@@ -308,8 +342,9 @@ In `include/kui/vmu_native_exit.h` and
 - **Six rows** in `kui_vmu_native_exit_shape_valid`, each stricter than
   today's rows: beside the entry count and the unused words they fix the
   distance between the pair's two entries (54, 48, or 8 for the early
-  pair) and between the loader and its thunk (106, 112 or 76). Four new
-  relation flags in the row's spare bits do this.
+  pair) and between the loader and its thunk (106, 112 or 76), and each
+  wants a first entry that is not zero. Four new relation flags in the
+  row's spare bits do this.
 
   | Family | Entries | Must be zero | Pair distance | Thunk |
   |---:|---:|---|---:|---:|
@@ -341,35 +376,64 @@ the headers it uses.
 1. **What the module accepts.** A new 16-byte record in the module's
    entry area: `"KUIXRL01"`, version 1, and a word with one bit per
    accepted family (bit 0 for family 12 up to bit 5 for family 17).
-   K-UI reads it at payload offset `0x150` and uses only the bits it
-   knows itself. The offset is the slot of a record that only Windows CE
-   modules carry, and a regular-game reader cannot be one; the linker
-   script asserts that the two never meet. The existing record at `0x1f0`
-   is left alone on purpose: K-UI compares all 16 of its bytes, so one
-   more flag there would make today's K-UI refuse some games on the new
-   reader.
+   K-UI reads it at payload offset `0x150`. Another version is no
+   record. Bits K-UI does not know are ignored. The offset is the slot
+   of a record that only the Windows CE Armada module carries
+   (`"KUIAVM01"`), and a regular-game reader cannot be one. The entry
+   source puts the new record into that slot's existing section, with a
+   build error if both are asked for, so the linker script every module
+   shares (`src/loader/retail_entry.ld`) keeps its rules. The existing
+   record at `0x1f0` is left alone on purpose: K-UI compares all 16 of
+   its bytes, so one more flag there would make today's K-UI refuse some
+   games on the new reader.
 2. **Two passes.** Where the check today builds the record on a miss, it
-   passes the rule bits: the module's bits and K-UI's own, and none
-   unless the module is the combined reader. The record builder hands
-   them to the exit check for programs with an SDK allocator; the path
-   for reviewed exact programs without one keeps today's rules, and so
-   does the program-extent step (no program of the corpus has a
-   reclaimed tail).
-3. **Admission.** `kui_native_reader_admits_sdk_proof` refuses a record
+   calls a new entry point of the record builder with the rule bits: the
+   module's bits and K-UI's own, and none unless the module is the
+   combined reader. With no bit it is today's call. Inside, the exit
+   check of a program with an SDK allocator (the three-window call in
+   `discover()`) runs today's function first, and the second pass only
+   where that fails. Nothing else is run twice or changed: the
+   program-extent step before it keeps today's rules (three programs of
+   the corpus fail there, 4 Wheel Thunder E and U and Memories Off 2nd
+   Making Disc; none is in group B), and so does the path for reviewed
+   programs without an SDK allocator. The rule argument exists in K-UI's
+   build only, carried the way `GUI_DIGEST_ARG` carries the digest
+   argument through the same functions today.
+3. **The deferred start-up.** A second-pass result is refused where
+   `kui_vmu_native_deferred_maple_startup` holds for the program (the
+   design in short).
+4. **Admission.** `kui_native_reader_admits_sdk_proof` refuses a record
    of family 12 or higher unless the module is the combined reader and
-   publishes that family's bit and K-UI knows the rule. Fresh records
-   and the repeat-launch store both pass through it. The store's key
-   already holds the reader file's build, size and checksum.
-4. **No saved-proof file.** A record of family 12 or higher is not
-   written to `KUI/VMU/native-cache`. The CD music reader runs with
-   Virtual VMU Off, where that file is not used; the condition keeps it
-   so.
-5. **Everything after is today's:** the pool rules and their sentences,
+   publishes that family's bit and K-UI knows the rule. The clause
+   stands before the function's early return for ordinary records, which
+   accepts for every module. Fresh records and the repeat-launch store
+   both pass through it.
+5. **Where a record of family 12 or higher is kept.**
+   - *The repeat-launch store* (`0:/KUI/GMCACHE`; written after the
+     first launch K-UI admitted, read before the next): as for every
+     program. Its key holds the program's hash and the reader file's
+     build, size and checksum, and nothing of K-UI. So a stored record
+     is replayed and passes admission (item 4) on every launch, and a
+     rule is never changed under its number. A K-UI from before round 1
+     does not know kind 6: it misses and refuses as today.
+   - *The saved-proof file and its alias* (`KUI/VMU/native-cache`; two
+     writers, `native_cache_prepare_repeat` and
+     `native_cache_alias_publish`): never. Both are used with Virtual
+     VMU On only, where the CD music reader is not offered; a condition
+     on the family keeps it so in both.
+6. **Other builders get no rule.** The physical-disc VMU launcher
+   (`src/apps/disc_vmu_launcher.c`) builds a record with no admission
+   call, and the Smash Pack route (`src/apps/games_native_owner_cache.inc`)
+   reads a saved one. Both keep today's call.
+7. **Everything after is today's:** the pool rules and their sentences,
    the seed, the launch. With CD music Off these discs stay where they
    are today, because only the CD music reader publishes the record.
-6. **One log line** when a rule admitted the program, naming the exit
-   family, beside the lines the check writes today. It lets a console
-   note be tied to a rule.
+8. **Two log lines**, beside the lines the check writes today:
+   "Native reader: exit rule family N" where a record of family 12 or
+   higher passes admission, fresh or stored, before the pool rules; and
+   "Native reader: exit rule family N is not accepted" where admission
+   refuses one. They tie a console note to a rule, also for a disc that
+   the pool rule then refuses.
 
 To withdraw a rule after a console result, K-UI drops its bit: fresh and
 stored records of that family are then refused, with no new reader.
@@ -382,34 +446,56 @@ one new one.
 - The six rows, the window function and kind 6, so that its stage
   replays K-UI's record and its worker accepts the configuration.
 - The 16-byte record with all six bits.
-- Nothing else. The stage's own discovery, used when it has no record,
-  keeps today's rules: it stops with its report as today. The installer
-  is not changed: it arms `count` entries with the window function's
-  sizes, and it already places a hook on a halfword-aligned second entry
-  (families 2, 3 and three programs of family 9 have a PVR pair today).
-  The fourth entry of family 15 is armed with the others; the early
-  arming of a fourth entry stays family 6's alone.
+- Nothing else, and no rule code. The stage links the exit check
+  (`src/core/vmu_native_exit.c`) for its own discovery, and that object
+  must come out as today's. The stage's own discovery, used when K-UI
+  handed it no record, keeps today's rules: it stops with its report as
+  today. The installer is not changed: it arms `count` entries with the
+  window function's sizes, and it already places a hook on a
+  halfword-aligned second entry (families 2, 3 and three programs of
+  family 9 have a PVR pair today). The fourth entry of family 15 is
+  armed with the others; the early arming of a fourth entry stays
+  family 6's alone.
+- The switch must reach the stage's, the worker's and the entry's
+  compile flags. It is off in the recipe's comparison sub-builds: they
+  are started without the command line's variables, so a switch that is
+  off by default is off there.
 - Room: the rows and the window function are a few dozen bytes in the
   stage and in the worker. The worker has 1,600 bytes free after Test
-  104; the low readers do not include this code.
+  104 (1,504 if the EDC round's report row goes in first); the low
+  readers do not include this code.
 
-### One switch, and every other module unchanged
+### Two build conditions, and every other module unchanged
 
-All new text stands behind one build switch, off by default: the rows,
-the window, kind 6, the rule code, the entry record. It is on in K-UI's
-build and in the CD music reader's recipe. Off, the preprocessed source
-is today's, so every other module rebuilt from the new source must come
-out byte for byte, which the K-UI delivery rule checks anyway
-(`docs/gui-lines.md`).
+- **The record forms** (the rows, the window, kind 6, the entry record):
+  one switch, off by default. On in K-UI's build, for every object of
+  it, and in the CD music reader's recipe.
+- **The rule code** (the second pass, the builder's new entry point,
+  K-UI's use of them): a K-UI-only condition, set in K-UI's own recipe
+  (`Makefile.dc`) the way `KUI_GUI_DIGEST_REUSE` is set there today for
+  the record builder's objects, and on in host tests. It is never set in
+  a reader's recipe, and it needs the first.
+
+With both off the preprocessed source is today's, so every other module
+rebuilt from the new source must come out byte for byte. The K-UI
+delivery rule asks for that comparison by hand (`docs/gui-lines.md`,
+rule 1: rebuild each line's delivered modules from the merge and compare
+their bytes); `tools/check_gui_lines.py` itself checks only that the
+build holds every line's commits. The modules to compare are each line's
+delivered ones in `docs/gui-lines.json`; K-UI's bound inputs keep their
+recorded hashes. With the forms on and the rule code off, the exit
+check's object in the reader's stage is today's, function for function.
 
 ### Commits
 
 Source commits, in this order, each with its host tests; documentation
 commits apart.
 
-1. Groundwork with no rule: the switch, the rows, the window, kind 6,
-   the entry record with no bit set, K-UI's reading of it, the rule
-   argument passed through. Nothing changes for any program.
+1. Groundwork with no rule: the two conditions, the rows, the window,
+   kind 6, the entry record with no bit set, K-UI's reading of it, the
+   builder's new entry point with no rule in it, admission's clause, the
+   deferred start-up's refusal, the two conditions on where a record is
+   kept, the two log lines. Nothing changes for any program.
 2. to 7. One rule each, a to f: its code, its bit in K-UI and in the
    reader, its authored fixtures.
 8. The US Toy Commander's route (its own commit, K-UI only; plan, "What
@@ -428,22 +514,40 @@ Whether the six rules go out in one delivery is decision 1.
   `test_vmu_native_resolution_cache.c`): the rule's shape passes; each
   condition it names, broken alone, refuses; two rules' shapes in one
   image refuse; a record of each new family with one field wrong fails
-  the shape check; the first pass is called with no rule.
+  the shape check; the first pass is called with no rule; a second-pass
+  result for a program with the deferred start-up is refused; rule d's
+  question is not asked beside a PVR or an ordinary loader.
+- **The existing tests in both states.** They hold today's table
+  (`tests/test_vmu_native_exit_shape.c` takes family 12 for an invalid
+  one). With the forms off they pass unchanged; with the forms on, in
+  their extended form.
 - **The owner's programs**, all 426, read in place: the production build
   gives `full-path.json` again. Same 122 records with the same digests;
   the same 14 new ones with the same families, entries and digests; no
-  other program resolved. This is the original-backed check; the input
+  other program resolved; each of the 14 under its one bit alone
+  (`single-rule.txt`). This is the original-backed check; the input
   inventory with full hashes is `docs/evidence/cd-audio-corpus-2026-11-20`.
 - **K-UI's launch check on the host** (`tests/test_games_native_cache.c`):
   a module without the record gets today's answer for a rule-only
-  program; with it, READY and a filled seed; the admission function on a
-  stored record with the bit dropped; no file written.
+  program; with it, READY, a filled seed and the repeat-launch record
+  handed back for publishing; that record read back, replayed and
+  admitted; the same record with K-UI's bit dropped, or with a module
+  that lacks the bit, refused with its log line; a rule-admitted program
+  that the pool rule refuses still logs its family; no file under
+  `KUI/VMU/native-cache` in any of these.
+- **The reader's stage and worker take each new family.** The stage's
+  replay and the worker's shape check, built for the host with the
+  reader's flags (forms on, rule code off), accept an authored record of
+  each family 12 to 17 and refuse each with one field wrong. In the
+  built module the table of 17 rows is found in the stage and in the
+  worker.
 - **Other modules byte for byte** from the merged source, per line of
-  `docs/gui-lines.json`; `python3 tools/check_gui_lines.py`.
+  `docs/gui-lines.json` (the comparison by hand, above), and
+  `python3 tools/check_gui_lines.py`.
 - **The packaged reader through K-UI's production admission path**, and
   the linked checks of a reader round as in Test 104's record: room,
   `make test-game-vga`, the VGA handoff in the module K-UI selects.
-- **The switch off at Test 104's label:** Test 104's delivered file.
+- **Both conditions off at Test 104's label:** Test 104's delivered file.
 
 ### Console tests
 
@@ -454,7 +558,7 @@ the copied files, K-UI's Diagnostics first line confirmed first.
 |---|---|---|
 | The reader is the baseline still | POD SpeedZone, PAL Toy Commander and one ordinary game, where the build comparisons show the music's paths unchanged (the owner's and my agreement of 5 December); otherwise Test 104's seven | As Test 104 |
 | Rule a | Monaco Grand Prix 2 On-line, Seimataisen, Boku no Tennis Jinsei (music); Kanon; Gundam Battle Online or its Trial | Offered, starts, music where the game plays it, report saved |
-| Rule a, the pool rule | Motto Pro Yakyuu Team wo Tsukurou | Refused before launch with the pool sentence |
+| Rule a, the pool rule | Motto Pro Yakyuu Team wo Tsukurou | Refused before launch with the sentence it shows today (by the code "Only standalone New can take this game, but it has no CD music.", as Toy Racer showed in Test 102). New is the Diagnostics log: "exit rule family 12" and "SDK pool 512 KiB cannot spare the 284 KiB lease", where today it says "SDK not recognized" |
 | Rule b | Close To | As rule a |
 | Rule c | Giga Wing, each region the owner has | As rule a |
 | Rule d | Toy Racer | Offered and starts; music expected with drop-outs |
@@ -468,7 +572,8 @@ by its own discs.
 | If the console shows | It means | Then |
 |---|---|---|
 | Every disc of a rule starts, plays and stops in the reader's page | The rule holds | It stays |
-| A disc is refused before launch | The owner's copy differs from the corpus copy, or K-UI and reader are not the pair delivered | The sentence on screen and the Diagnostics line say which |
+| A disc of the 14 is refused before launch | The sentence on screen is the same for every cause (it is chosen first, wherever the SDK's SCI family is found), so the Diagnostics log decides. "SDK not recognized": no rule admitted this program; the owner's copy differs from the corpus copy, or the K-UI or the reader is not the one delivered. "exit rule family N is not accepted": K-UI and reader are not the pair delivered. "exit rule family N" and a pool line: the pool rule, as for Motto | The program's size and hash against the corpus record; K-UI's first Diagnostics line; the reader's build in the log |
+| A disc starts and stops after the bootstrap with the stage's report | K-UI's check gave no answer (the program could not be read, or the launch is one its check does not cover), or the stage did not take K-UI's record; the stage's own discovery keeps today's rules and refused | The Diagnostics log of that launch; a diagnosis (strongest model, max) |
 | A soft reset restarts the console or leaves a black screen | An exit the rule did not account for | That rule's bit is dropped in K-UI; a diagnosis (strongest model, max) |
 | A regression game differs from Test 104 | The new reader, not a rule: the rules never run for those games | Compare builds; the stage and worker differ only in the rows |
 
@@ -601,6 +706,10 @@ Each with my recommendation; none blocks the EDC study.
 - Anything on the console. No rule has run on a Dreamcast.
 - That the owner's discs of the 14 are the corpus copies. A different
   pressing can have another program.
+- The sentence each of the 14 shows where it is refused. By the code it
+  is the standalone sentence wherever the SDK's SCI family is found
+  once; the corpus table has that family for all 39 of group B, and one
+  console launch (Toy Racer, Test 102) showed it.
 - How long the second pass takes on the console. It is one more exit
   check, on programs that are refused today.
 - Whether any of the 14 starts a second program in normal play, and what
@@ -618,6 +727,30 @@ Each with my recommendation; none blocks the EDC study.
   this spec's choice, not a requirement.
 - The data-word proof's design, and how many of the 12 it takes.
 
+## The independent read
+
+One fresh reader checked this spec against the code and the tables after
+it was written. It found no wrong count. Each finding was checked in the
+code again before it was taken; they changed the spec in these places:
+
+- The stage runs the exit check again for a program with the deferred
+  start-up, so K-UI refuses a second-pass result there.
+- The sentence on screen is the same for every cause of a refusal:
+  Motto's console row and the diagnosis table now go by the Diagnostics
+  log, and its lines are specified.
+- "One switch" could not be on in the reader and keep the reader free of
+  rule code: two build conditions, and the second pass as an entry point
+  of its own.
+- The repeat-launch store keeps rule records; the saved-proof file has a
+  second writer; two other builders must never get a rule; admission's
+  clause must stand before an early return.
+- Rule d's question is asked beside the compact loader only (measured
+  afterwards, `rule-d-question.txt`); rule c names the call the loader
+  must make; rule e's remark on the pairs was too wide; three programs
+  fail at the extent step.
+- That each of the 14 gives the same record under its one rule alone had
+  no table: `single-rule.txt`.
+
 ## Effort for the next steps
 
 | Step | Effort |
@@ -634,8 +767,9 @@ Ultracode off for each.
 
 `docs/evidence/cdda-b2-study-2026-12-05` (its README lists every file
 and how to run it again). Tables: `group-b.txt`, `full-path.txt`,
-`full-path.json`, `scanner-sources.txt`, `audio64.txt`,
-`audio64-classes.json`. They hold titles, counts, offsets and digests.
+`full-path.json`, `single-rule.txt`, `rule-d-question.txt`,
+`scanner-sources.txt`, `audio64.txt`, `audio64-classes.json`. They hold
+titles, counts, offsets and digests.
 No program bytes are in the repository; the programs were read in place
 in the session's scratch folder, and the disassembly read for this study
 stayed there.
