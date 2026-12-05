@@ -1,7 +1,16 @@
 # Test 104 (spec): whose the timer is
 
-Status: **built and delivered, 5 December 2026. Not yet run on a
-console.** Build `1693ca28a8cd`, module-only, against K-UI `8e1161da2808`;
+Status: **passed on the console, 5 December 2026, on six of the seven
+regression games: the measured baseline.** No difference reported; seven
+reports from build `1693ca28a8cd` with no ring run dry, no play refused or
+lost, no first error, no timer let go, no wait ended by the clock, and
+rates inside Test 103's
+([reading](evidence/cdda-background-test-104/console-2026-12-05/rates.txt)).
+Six games leave TMU1 free and the reader used it for every stream; POD
+SpeedZone leaves neither spare timer free, so its music has run without a
+timer all along. Toy Commander was not run. Nasubi no Heya is slow and
+locks up with CD music On and Off alike: not the timer, not the music;
+parked. `CONTROL/` was not needed. Build `1693ca28a8cd`, module-only, against K-UI `8e1161da2808`;
 `CONTROL/` is Test 103's delivered file. The spec below was written first,
 the same day, with nothing built; it is kept as written, and
 [As built](#as-built-5-december-2026) says what the build measured and

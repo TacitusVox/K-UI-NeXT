@@ -56,6 +56,32 @@ may select a stale bank, while cold ROOT boot bypasses selectors. The physical
 card is unavailable, so existing banks are not assumed present or absent.
 Claude's original-backed SA1 result is recorded as an external report only.
 
+## CD music reader, the timer rule (Test 104): on the console 5 December, 1693ca28a8cd, 2026-12-05
+
+Console, 5 December, the delivered file on six of the seven regression
+games (POD SpeedZone, ChuChu Rocket, KOF Dream Match 1999, Mr. Driller,
+Tetsuman, Sega GT; Toy Commander not run) and Nasubi no Heya
+([files and reading](evidence/cdda-background-test-104/console-2026-12-05/owner-notes.txt)).
+The owner reported no difference in the six. Their reports: no ring run
+dry, no play refused or lost, no first error, rates inside Test 103's; no
+timer let go, no wait ended by the clock. **Test 104 is the measured
+baseline for the next round**, with Toy Commander owed its first run on
+it.
+- New facts from the rows: ChuChu Rocket, KOF, Mr. Driller, Tetsuman,
+  Sega GT and Nasubi no Heya leave TMU1 free (control 0000, reload and
+  count all ones) and the reader used it for every stream; TMU2 is not
+  free in any of them (control 0020). POD SpeedZone leaves neither free:
+  all 272 streams ran without a timer, as they must have in Tests 102 and
+  103.
+- Nasubi no Heya (T14305M): about 5 frames a second, then a lock-up, with
+  the CD music reader and with the normal reader (`43d9c8be4c02`) alike.
+  Not the borrowed timer and not the CD music. Not tested without
+  background loading. The owner: not a priority. Parked.
+- The owner asked whether every test is needed. From here a round whose
+  comparisons show the shared paths unchanged asks for three games (POD
+  SpeedZone, PAL Toy Commander, one ordinary game), not seven; the full
+  seven before a module becomes the one for normal use.
+
 ## CD music reader, the timer rule (Test 104): built and delivered 5 December, 1693ca28a8cd, 2026-12-05
 
 Built from the written spec and delivered; **not yet run on a console**

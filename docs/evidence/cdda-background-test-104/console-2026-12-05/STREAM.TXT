@@ -1,0 +1,890 @@
+K-UI STREAM SURVEY FILE 1
+ID 65C72F4FF3582FD5360053F8C101E796
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT T-17713N
+TITLE POD SPEEDZONE
+BOOT 1ST_READ.BIN REGION U
+IPCRC 03BD916E GDICRC 32104403 BOOTCRC E41C2053 BOOTBYTES 001AD484
+EXECCRC E41C2053 EXECBYTES 001AD484
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 11 RAW 3 COOKED 0 AUDIO 8 HDAUDIO 7 MAPPED 8 OTHER 0 EXTENTS 12
+SESSION 0000AFC8 BOOTLBA 00085D2D
+                                                                                      
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+0 4E0000 D0C012C
+CD P P2 PA RE END LAP
+3 0 0 0 0 1
+CD ST RD KEEP REF LOST PJ
+5FF0501 2 0 0 0 3
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+2382 664A 0
+CD O MX LOST
+A00 0
+CD C BLK RB RR PIO WAIT YLD
+CC43 D26 4E 52 52 0
+CD C HD HO HX REF DCL ERR
+2 4F 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+70D1 637AFB 237D 908 161 1329E
+CD T ON OFF ST LS COR CNT
+0 110 6 0 0 0
+CD TF A B
+80000003 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+END REPORT
+==== SLOT 001 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT MK-51049
+TITLE CHUCHU ROCKET
+BOOT 1ST_READ.BIN REGION U
+IPCRC D5E11389 GDICRC B7D94F1F BOOTCRC 83E2CA42 BOOTBYTES 00176160
+EXECCRC 83E2CA42 EXECBYTES 00176160
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 19 RAW 3 COOKED 0 AUDIO 16 HDAUDIO 15 MAPPED 16 OTHER 0 EXTENTS 20
+SESSION 0000AFC8 BOOTLBA 00085D9B
+                                                                                   
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+10000 340000 D3D0150
+CD P P2 PA RE END LAP
+10 0 16 0 1 0
+CD ST RD KEEP REF LOST PJ
+50F1301 2 0 0 0 20
+CD O ST V ID RT N
+102 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+10 0 0 0 0 0
+CD O HB KB SKIP
+23FB 6862 0
+CD O MX LOST
+F1F0F0F 0
+CD C BLK RB RR PIO WAIT YLD
+D046 DD3 35 45 45 0
+CD C HD HO HX REF DCL ERR
+2 42 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+72D1 6569DB 23E4 8F7 177 101DA
+CD T ON OFF ST LS COR CNT
+50 0 24 0 0 0
+CD TF A B
+98000001 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+END REPORT
+==== SLOT 002 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT T3101N
+TITLE THE KING OF FIGHTERS DREAM MATCH 1999
+BOOT 1ST_READ.BIN REGION U
+IPCRC 6BCC3355 GDICRC 805EF0C1 BOOTCRC 961A5FE5 BOOTBYTES 002428E4
+EXECCRC 961A5FE5 EXECBYTES 002428E4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 43 RAW 3 COOKED 0 AUDIO 40 HDAUDIO 39 MAPPED 40 OTHER 0 EXTENTS 49
+SESSION 0000AFC8 BOOTLBA 00085C02
+                                                             
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+0 1A0000 97E0079
+CD P P2 PA RE END LAP
+5 0 A 0 0 0
+CD ST RD KEEP REF LOST PJ
+130F0501 0 0 0 0 962
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+5 0 0 0 0 0
+CD O HB KB SKIP
+1A2E 4BE5 0
+CD O MX LOST
+F170F08 0
+CD C BLK RB RR PIO WAIT YLD
+97AD 9CF 1A 1F 1F 0
+CD C HD HO HX REF DCL ERR
+0 1E 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+5376 4A723A 1A27 8FC 173 73F3
+CD T ON OFF ST LS COR CNT
+7F 0 24 0 0 0
+CD TF A B
+98000001 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
+END REPORT
+==== SLOT 003 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT T1402N
+TITLE MR.DRILLER
+BOOT 1ST_READ.BIN REGION U
+IPCRC 1EA45EE5 GDICRC BFBECDB9 BOOTCRC 36FF13AA BOOTBYTES 000E55E0
+EXECCRC 36FF13AA EXECBYTES 000E55E0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 29 RAW 3 COOKED 0 AUDIO 26 HDAUDIO 25 MAPPED 26 OTHER 0 EXTENTS 30
+SESSION 0000AFC8 BOOTLBA 00085EBD
+                                                                                        
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+0 150000 9BD0043
+CD P P2 PA RE END LAP
+5 0 4 0 0 0
+CD ST RD KEEP REF LOST PJ
+120F0501 0 0 0 0 7
+CD O ST V ID RT N
+102 20202 3F3E8AF6 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+5 0 0 0 0 0
+CD O HB KB SKIP
+1AC3 4D29 0
+CD O MX LOST
+F000F00 0
+CD C BLK RB RR PIO WAIT YLD
+9A3C 9E1 15 1A 1A 0
+CD C HD HO HX REF DCL ERR
+0 19 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+54DB 4C2D4B 1ABD 8D3 16B 617D
+CD T ON OFF ST LS COR CNT
+31 0 24 0 0 0
+CD TF A B
+98000005 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+END REPORT
+==== SLOT 004 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT T18701M
+TITLE TETSUMAN MENKYOKAIDEN
+BOOT 1ST_READ.BIN REGION J
+IPCRC 9EE106FA GDICRC 88B070E1 BOOTCRC 783B9B2C BOOTBYTES 0005FA00
+EXECCRC 783B9B2C EXECBYTES 0005FA00
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 29 RAW 3 COOKED 0 AUDIO 26 HDAUDIO 25 MAPPED 26 OTHER 0 EXTENTS 30
+SESSION 0000AFC8 BOOTLBA 00085FC8
+                                                                            
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+0 E0000 6AC00BC
+CD P P2 PA RE END LAP
+3 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+A000301 0 0 0 0 34B
+CD O ST V ID RT N
+202 400101 3E3D2CF9 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+11B9 333C 0
+CD O MX LOST
+D080D17 0
+CD C BLK RB RR PIO WAIT YLD
+6669 6FD E 11 11 0
+CD C HD HO HX REF DCL ERR
+0 10 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+3847 3152A9 11B4 8F2 160 4035
+CD T ON OFF ST LS COR CNT
+20 0 24 0 0 0
+CD TF A B
+98000001 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+END REPORT
+==== SLOT 005 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT HDR-0054
+TITLE SEGAGT HOMOLOGATION SPECIAL
+BOOT 1ST_READ.BIN REGION J
+IPCRC 4994E53C GDICRC 61C7120B BOOTCRC 978105A9 BOOTBYTES 001B2880
+EXECCRC 978105A9 EXECBYTES 001B2880
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 15 RAW 3 COOKED 0 AUDIO 12 HDAUDIO 11 MAPPED 12 OTHER 0 EXTENTS 15
+SESSION 0000AFC8 BOOTLBA 00085D22
+                                                                     
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+0 150000 7FC0052
+CD P P2 PA RE END LAP
+3 0 4 1 0 0
+CD ST RD KEEP REF LOST PJ
+90F0302 0 0 0 0 6
+CD O ST V ID RT N
+100 90002 3F3EC46D 0 3001FC0
+CD O KEY RST UND CLK DRP TK
+5 1 0 0 1 0
+CD O HB KB SKIP
+15FE 3F6E 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+7EC5 826 15 1A 1A 0
+CD C HD HO HX REF DCL ERR
+0 1A 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+45C2 3D2018 15F8 8EB 165 611E
+CD T ON OFF ST LS COR CNT
+24 0 24 0 0 0
+CD TF A B
+98000001 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+END REPORT
+==== SLOT 006 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 1693ca28a8cd
+PRODUCT T14305M
+TITLE NASUBI NO HEYA
+BOOT 0.BIN REGION J
+IPCRC A7A9B203 GDICRC 4EA0D6DE BOOTCRC 92927296 BOOTBYTES 00153C44
+EXECCRC 92927296 EXECBYTES 00153C44
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 6 RAW 3 COOKED 0 AUDIO 3 HDAUDIO 2 MAPPED 3 OTHER 0 EXTENTS 13
+SESSION 0000AFC8 BOOTLBA 00085DE0
+                                                                                              
+K-UI TOY COMMANDER REPORT
+TEST 104
+BUILD 1693ca28a8cd
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 1F0003
+CD P P2 PA RE END LAP
+1 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+40F0102 0 0 0 0 217
+CD O ST V ID RT N
+200 380101 3E3D6EDE 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+1 0 0 0 0 0
+CD O HB KB SKIP
+4D F4 0
+CD O MX LOST
+D000D00 0
+CD C BLK RB RR PIO WAIT YLD
+1E8 21 0 1 1 0
+CD C HD HO HX REF DCL ERR
+0 1 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+10D F988 4A 8E5 15F 3B3
+CD T ON OFF ST LS COR CNT
+2F 0 24 0 0 0
+CD TF A B
+98000001 200000
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+END REPORT
+==== SLOT 007 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== LAUNCH ====
+SURVEY 83 BUILD 43d9c8be4c02
+PRODUCT T14305M
+TITLE NASUBI NO HEYA
+BOOT 0.BIN REGION J
+IPCRC A7A9B203 GDICRC 4EA0D6DE BOOTCRC 92927296 BOOTBYTES 00153C44
+EXECCRC 92927296 EXECBYTES 00153C44
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 6 RAW 3 COOKED 0 AUDIO 3 HDAUDIO 2 MAPPED 3 OTHER 0 EXTENTS 13
+SESSION 0000AFC8 BOOTLBA 00085DE0
+                                                                                              
+K-UI TOY COMMANDER REPORT
+TEST 90
+BUILD 43d9c8be4c02
+HEX / 781250 HZ
+PIPE B I CALLS IRQ STAY PT
+0 0 2EA6B 787 E2 1FBD
+AHEAD B I HIT EDC STOP OS
+0 0 12A 2089 0 1EAD
+X OW E I C W O
+20 0 0 2 0 1D
+SD BLK PIO OVR CRC DECL
+2450 11 BC 0 0
+CD T F0 F1 RA RB RC
+0 0 17D30000 17D60040 17D90000
+CD P P2 PA RE END LAP
+1 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+40F0102 0 0 0 0 15D
+CD O ST V ID RING N
+200 380101 3E3D6EDE 15000 3012FC0
+CD O KEY RST UND CLK DRP TK
+1 0 0 0 0 0
+CD O HB LONG TICK KB SKIP LV
+69 9BF 1D056 144 0 D0F0D1F
+CD O MX LD L2 AT TM LOST
+D000D00 CB1307 23A1 190 130B79 0
+CD C BLK RB RR PIO WAIT YLD
+287 4F 1 2 2 0
+CD C HD HO HX REF DCL ERR
+0 2 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+165 158E7 66 879 170 761
+                                                                                                                                                                                                                                                                                                                
+END REPORT
+==== SLOT 008 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID 65C72F4FF3582FD5360053F8C101E796 ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 

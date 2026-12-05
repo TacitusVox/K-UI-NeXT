@@ -1,0 +1,29 @@
+Test 104 on the console, received 5 December 2026: the delivered file (1693ca28a8cd),
+K-UI 8e1161da2808.
+
+The owner's words
+-----------------
+"Are all these tests necessary? Also, whether music was on or off, Nasubi ran at about
+5 fps until it just locked up, but I could still trigger the report. I don't know what's
+with Nasubi but it runs like garbage. It's a weird game, not a priority"
+
+Not said: anything about the six regression games (no difference reported), the cable.
+The report file holds eight sessions: POD SpeedZone, ChuChu Rocket, The King of Fighters
+Dream Match 1999, Mr. Driller, Tetsuman, Sega GT, Nasubi no Heya with CD music On
+(build 1693ca28a8cd), Nasubi no Heya with CD music Off (the normal reader,
+build 43d9c8be4c02, report headed TEST 90). Toy Commander was not run.
+
+Files here
+----------
+STREAM.TXT   the report file as uploaded (154,112 bytes, SHA-256
+             adb11311bf24762b0e58c9a661481820ead873e607f09ad8a37b8c513dd5ead5)
+reports.txt  python3 -I tools/toy_cdda_report.py STREAM.TXT
+rates.txt    the per-session rates, the reading beside Test 103, and the new rows
+
+Nasubi no Heya
+--------------
+About 5 frames a second and then a lock-up with both readers. With the CD music reader:
+TMU1 borrowed for 47 streams, no timer let go, 1.4 s of music in the session. So the
+slowness is not the borrowed timer and not the CD music. Both readers load in the
+background (Background loading On - New); whether the game is slow without that, or
+from the SD card at all, is not tested. The owner: not a priority. Parked.
