@@ -1,0 +1,57 @@
+Parts, Test 103 / the padded control / the delivered build
+  resident-sci.bin         15848   15848   15848  equal in every byte in all three
+  resident-legacy.bin      15124   15124   15124  equal in every byte in all three
+  vmu-sd-profile.bin        4096    4096    4096  equal in every byte in all three
+  worker.bin                5316    5316    5316  equal in every byte in all three
+  native-ra-aux.bin        30976   30976   30592  differs
+  native-ra-aux.reloc       2656    2656    2672  differs
+  native-worker.bin        49056   49056   49184  differs
+  native-worker.reloc       6480    6480    6496  differs
+  stage.bin               345036  345036  344812  differs
+
+Auxiliary, the padded control beside the delivered build (what the rule changes)
+  new   _timer_choose                            404 bytes, front page at 0x8c4203c4
+  new   _timer_look                              952 bytes, front page at 0x8c42000c
+  new   _timer_take                              128 bytes, front page at 0x8c420558
+  new   _wire_resume                              36 bytes, main code at 0x8c4259d0
+  gone  _timer_release                           128 bytes
+  differs _kui_native_readahead_aux_dispatch    3880 ->  3880 bytes, main code: toy_wire_reset is inlined here: it keeps the session memory
+  differs _kui_wire_overdue                       80 ->   164 bytes, main code: the clock behind an armed wait
+  differs _kui_wire_service                      596 ->   440 bytes, main code: a wait's arming and end go through the look
+  differs _kui_wire_start                        808 ->   592 bytes, main code: the timer's choice left it for the front page
+  differs _kui_wire_stop                         332 ->   332 bytes, main code: gives the timer back by the rule
+  differs _kui_wire_timer                        100 ->    60 bytes, main code: the callback calls the look
+  differs _toy_ahead_pump                       1592 ->  1616 bytes, main code: toy_wire_take_over is inlined here: one more argument to the start
+  differs _toy_cdda_fill                        1304 ->  1324 bytes, main code: toy_cdda_take_over is inlined here: one more argument to the start
+  differs _wire_fault                             68 ->    64 bytes, main code: a fault's end of a wait goes through the look
+  equal: 68 functions
+  front page: the probe at 0x8c420000, then timer_look 952, timer_choose 404, timer_take 128; 1496 bytes used, 2600 free
+
+Auxiliary, Test 103 beside the padded control (the kept block's fields 28 bytes further on, nothing else)
+  differ: kui_native_readahead_aux_dispatch, kui_native_readahead_aux_init, kui_toy_movie_ahead_update, toy_ahead_pump, toy_ahead_write, toy_cdda_fill, toy_cdda_halt, toy_cdda_seen, toy_movie_ahead, toy_wire_foreground_due, toy_wire_halt, toy_wire_rewind, toy_wire_stand
+  added or gone: none; equal: 65 functions
+
+Auxiliary, Test 103 beside the delivered build
+  19 functions differ, 58 equal; added ['timer_choose', 'timer_look', 'timer_take', 'wire_resume']; gone ['timer_release']
+  the 19 are the rule's 6 and the kept block's 13 users; every other function is equal
+  10 of the kept block's users are equal to the control in every instruction: kui_native_readahead_aux_init, kui_toy_movie_ahead_update, toy_ahead_write, toy_cdda_halt, toy_cdda_seen, toy_movie_ahead, toy_wire_foreground_due, toy_wire_halt, toy_wire_rewind, toy_wire_stand
+  the reception path is Test 103's: kui_wire_next, wire_arm, wire_tables, wire_capture, wire_handoff, wire_hole
+
+Fix-up table of the delivered auxiliary
+  base 0x8c420000 span 0x8000, 325 places (Test 103: 323)
+  places inside the front page: offset 0x8
+  0x8c4258ac in wire_fault names timer_look (0x8c42000c)
+  0x8c425e10 in kui_wire_timer names timer_look (0x8c42000c)
+  0x8c426068 in kui_wire_service names timer_look (0x8c42000c)
+  0x8c42625c in kui_wire_start names timer_choose (0x8c4203c4)
+  0x8c4262c0 in kui_wire_start names timer_take (0x8c420558)
+  0x8c4263e4 in kui_wire_stop names timer_look (0x8c42000c)
+  places in kui_wire_service                     6 -> 5
+  places in kui_wire_start                       2 -> 4
+  places in wire_resume                          0 -> 1
+  every function equal to Test 103's keeps its number of places
+
+Worker, Test 103 beside the delivered build
+  differ: toy_report_format.constprop.0.isra.0, toy_report_wire.isra.0; added or gone: none; equal: 167 functions
+
+PASS Test 104 beside Test 103: the low readers, the VMU profile and the worker's resident copy are equal in every byte; in the auxiliary the rule's functions and the stream's users differ, the kept block's other users differ only as the padded control does, and every other function is equal; the worker differs in the report's two functions

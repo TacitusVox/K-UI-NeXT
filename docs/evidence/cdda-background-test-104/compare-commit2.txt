@@ -1,0 +1,44 @@
+Test 104: commit 2 (6b64d005, the report) beside commit 1 (27ea3895, the rule), both built in clean checkouts with the delivered recipe at one label, 27ea3895bcbe.
+resident-sci.bin              15848    15848  equal in every byte
+resident-legacy.bin           15124    15124  equal in every byte
+vmu-sd-profile.bin             4096     4096  equal in every byte
+worker.bin                     5316     5316  equal in every byte
+native-ra-aux.bin             30624    30624  equal in every byte
+native-ra-aux.reloc            2672     2672  equal in every byte
+native-worker.bin             49056    49184  differs
+native-worker.reloc            6480     6496  differs
+stage.bin                    344716   344844  differs
+retail-toy-test-104.kui      352972   353100  differs
+
+Stage objects other than the embedded parts:
+### stage/src/loader/vmu_native_heap_probe_stage.o
+DIFFERS: .rodata.native_worker, 55536 and 55680 bytes
+40 stage objects, 1 differ
+
+==== worker, commit 1 beside commit 2
+functions: 169 and 169
+DIFFERS: _toy_report_format.constprop.0.isra.0, 144 and 144 bytes, 1 of 62 units differ
+DIFFERS: _toy_report_wire.isra.0, 1200 and 1300 bytes, 505 of 571 units differ
+equal functions: 167 (146 of them at another address)
+section .rodata: 2388 and 2428 bytes, DIFFERS in 1029 units
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46528 and 46628 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
+
+==== worker's object, Test 103 (label 1693ca28a8cd) beside commit 1 (label 27ea3895bcbe)
+loaded sections: 94 and 94
+DIFFERS: .rodata.toy_report_format.constprop.0.isra.0.str1.4, 85 and 85 bytes
+DIFFERS: .text.toy_report_wire.isra.0, 1200 and 1200 bytes
+    --- first
+    +++ second
+    @@ -26 +26 @@
+    -d7 96       	mov.w	1e4 <_toy_report_wire.isra.0+0x1e4>,r6	! 304
+    +d7 96       	mov.w	1e4 <_toy_report_wire.isra.0+0x1e4>,r6	! 320
+    @@ -243 +243 @@
+    -04 03       	mov.b	r0,@(r0,r3)
+    +20 03       	.word 0x0320
+equal in bytes and relocations: 92 sections
+
+The one string section that differs holds the build label (BUILD 1693ca28a8cd, BUILD 27ea3895bcbe) and nothing else that differs.

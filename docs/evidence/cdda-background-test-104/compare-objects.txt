@@ -1,0 +1,53 @@
+Test 104: every compiled object of the build, Test 103 (the delivered source, switch off) beside the delivered build, one label (compare_objects.py of Test 103's evidence).
+
+### ./entry_asm.o
+loaded sections: 10 and 10
+DIFFERS: .entry, 56 and 56 bytes
+DIFFERS: .package_header, 64 and 64 bytes
+DIFFERS: .stage_blob, 345036 and 344812 bytes
+equal in bytes and relocations: 7 sections
+
+### ./native/src/loader/vmu_native_passive.o
+loaded sections: 94 and 94
+DIFFERS: .rodata.toy_report_wire.isra.0.str1.4, 357 and 397 bytes
+DIFFERS: .text.toy_report_format.constprop.0.isra.0, 144 and 144 bytes
+DIFFERS: .text.toy_report_wire.isra.0, 1200 and 1300 bytes
+equal in bytes and relocations: 91 sections
+
+### ./ra/src/loader/native_readahead_aux.o
+loaded sections: 46 and 46
+DIFFERS: .text.kui_native_readahead_aux_dispatch, 3880 and 3880 bytes
+DIFFERS: .text.kui_native_readahead_aux_init, 988 and 988 bytes
+DIFFERS: .text.kui_toy_movie_ahead_update, 356 and 356 bytes
+DIFFERS: .text.toy_ahead_pump, 1592 and 1616 bytes
+DIFFERS: .text.toy_ahead_write, 1020 and 1008 bytes
+DIFFERS: .text.toy_cdda_fill, 1304 and 1324 bytes
+DIFFERS: .text.toy_cdda_halt, 168 and 168 bytes
+DIFFERS: .text.toy_cdda_seen, 72 and 72 bytes
+DIFFERS: .text.toy_movie_ahead, 1416 and 1408 bytes
+DIFFERS: .text.toy_wire_foreground_due, 252 and 252 bytes
+DIFFERS: .text.toy_wire_halt, 212 and 212 bytes
+DIFFERS: .text.toy_wire_rewind, 164 and 164 bytes
+DIFFERS: .text.toy_wire_stand, 252 and 252 bytes
+equal in bytes and relocations: 33 sections
+
+### ./ra/src/loader/toy_wire_stream.o
+loaded sections: 17 and 18
+only in the first: .text.timer_release (128 bytes)
+only in the second: .native_ra_front_code (1484 bytes)
+only in the second: .text.wire_resume (36 bytes)
+DIFFERS: .text.kui_wire_overdue, 80 and 164 bytes
+DIFFERS: .text.kui_wire_service, 596 and 440 bytes
+DIFFERS: .text.kui_wire_start, 808 and 592 bytes
+DIFFERS: .text.kui_wire_stop, 332 and 332 bytes
+DIFFERS: .text.kui_wire_timer, 100 and 60 bytes
+DIFFERS: .text.wire_fault, 68 and 64 bytes
+equal in bytes and relocations: 10 sections
+
+### ./stage/src/loader/vmu_native_heap_probe_stage.o
+loaded sections: 626 and 626
+DIFFERS: .rodata.native_ra_aux, 33632 and 33264 bytes
+DIFFERS: .rodata.native_worker, 55536 and 55680 bytes
+equal in bytes and relocations: 624 sections
+
+120 objects in each build, the same set; 5 differ, listed above; every other object is equal in the bytes and the fix-ups of every loaded section.

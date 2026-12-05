@@ -1,0 +1,206 @@
+Test 104: the auxiliary and the worker function by function (compare_linked.py of Test 103's evidence).
+T103 = the delivered source with TOY_WIRE_WHOSE off, CONTROL-PAD = the same with seven unused words at the report's end, DELIVERED = the delivered build. All three at label 1693ca28a8cd.
+
+==== auxiliary: CONTROL-PAD beside DELIVERED
+functions: 78 and 81
+only in the first:  _timer_release (128 bytes)
+only in the second: _timer_choose (404 bytes)
+only in the second: _timer_look (952 bytes)
+only in the second: _timer_take (128 bytes)
+only in the second: _wire_resume (36 bytes)
+DIFFERS: _kui_native_readahead_aux_dispatch, 3876 and 3880 bytes, 1168 of 1860 units differ
+DIFFERS: _kui_wire_overdue, 80 and 164 bytes, 27 of 40 units differ
+DIFFERS: _kui_wire_service, 596 and 440 bytes, 213 of 215 units differ
+DIFFERS: _kui_wire_start, 808 and 592 bytes, 289 of 292 units differ
+DIFFERS: _kui_wire_stop, 332 and 332 bytes, 133 of 163 units differ
+    unit 8: 0x8d56  ->  0x8d55
+    unit 12: 0x8d05  ->  0x8d04
+    unit 14: 0xd140  ->  0xd040
+    unit 15: 0x8802  ->  0x400b
+    unit 16: 0x410b  ->  0xe502
+    unit 17: 0x0529  ->  0x6093
+    unit 18: 0x6093  ->  0x8801
+    unit 19: 0x8801  ->  0x8f51
+    unit 20: 0x8f51  ->  0x6a83
+    unit 21: 0x6a83  ->  0x9276
+    unit 22: 0x9276  ->  0x5185
+    unit 23: 0x5185  ->  0x7a7c
+DIFFERS: _kui_wire_timer, 100 and 60 bytes, 28 of 28 units differ
+DIFFERS: _toy_ahead_pump, 1600 and 1616 bytes, 522 of 774 units differ
+DIFFERS: _toy_cdda_fill, 1304 and 1324 bytes, 178 of 630 units differ
+DIFFERS: _wire_fault, 68 and 64 bytes, 21 of 31 units differ
+equal functions: 68 (40 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22740 and 22356 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== auxiliary: T103 beside CONTROL-PAD
+functions: 78 and 78
+DIFFERS: _kui_native_readahead_aux_dispatch, 3880 and 3876 bytes, 1171 of 1860 units differ
+DIFFERS: _kui_native_readahead_aux_init, 988 and 988 bytes, 2 of 479 units differ
+    unit 452: 0x1810  ->  0x1817
+    unit 458: 0x03dc  ->  0x03f8
+DIFFERS: _kui_toy_movie_ahead_update, 356 and 356 bytes, 12 of 170 units differ
+    unit 46: 0x521b  ->  0x5212
+    unit 56: 0x521d  ->  0x5214
+    unit 69: 0x521c  ->  0x5213
+    unit 88: 0x5a1f  ->  0x5a16
+    unit 96: 0x551e  ->  0x5515
+    unit 101: 0x114b  ->  0x1142
+    unit 102: 0x116c  ->  0x1163
+    unit 103: 0x117d  ->  0x1174
+    unit 104: 0x113e  ->  0x1135
+    unit 105: 0x110f  ->  0x1106
+    unit 124: 0x521d  ->  0x5214
+    unit 152: 0x037c  ->  0x03bc
+DIFFERS: _toy_ahead_pump, 1592 and 1600 bytes, 741 of 770 units differ
+DIFFERS: _toy_ahead_write, 1020 and 1008 bytes, 234 of 497 units differ
+DIFFERS: _toy_cdda_fill, 1304 and 1304 bytes, 1 of 630 units differ
+    unit 535: 0x1022  ->  0x1029
+DIFFERS: _toy_cdda_halt, 168 and 168 bytes, 1 of 80 units differ
+    unit 71: 0x10a2  ->  0x10a9
+DIFFERS: _toy_cdda_seen, 72 and 72 bytes, 1 of 34 units differ
+    unit 12: 0x5002  ->  0x5009
+DIFFERS: _toy_movie_ahead, 1414 and 1406 bytes, 218 of 680 units differ
+DIFFERS: _toy_wire_foreground_due, 252 and 252 bytes, 5 of 121 units differ
+    unit 40: 0x5112  ->  0x5119
+    unit 77: 0x521a  ->  0x5211
+    unit 80: 0x5219  ->  0x5210
+    unit 88: 0x1139  ->  0x1130
+    unit 109: 0x037c  ->  0x03bc
+DIFFERS: _toy_wire_halt, 212 and 212 bytes, 2 of 102 units differ
+    unit 14: 0x51c2  ->  0x51c9
+    unit 72: 0x1c12  ->  0x1c19
+DIFFERS: _toy_wire_rewind, 164 and 164 bytes, 8 of 76 units differ
+    unit 17: 0x1213  ->  0x121a
+    unit 19: 0x1216  ->  0x121d
+    unit 20: 0x101f  ->  0x1016
+    unit 21: 0x101e  ->  0x1015
+    unit 30: 0x1235  ->  0x123c
+    unit 35: 0x5324  ->  0x532b
+    unit 39: 0x1234  ->  0x123b
+    unit 68: 0x033c  ->  0x037c
+DIFFERS: _toy_wire_stand, 252 and 252 bytes, 10 of 120 units differ
+    unit 15: 0x51b2  ->  0x51b9
+    unit 26: 0x1837  ->  0x183e
+    unit 27: 0x5c87  ->  0x5c8e
+    unit 43: 0x1895  ->  0x189c
+    unit 57: 0x5185  ->  0x518c
+    unit 60: 0x1895  ->  0x189c
+    unit 62: 0x1806  ->  0x180d
+    unit 63: 0x5186  ->  0x518d
+    unit 96: 0x1817  ->  0x181e
+    unit 105: 0x1817  ->  0x181e
+equal functions: 65 (45 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22756 and 22740 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== auxiliary: T103 beside DELIVERED
+functions: 78 and 81
+only in the first:  _timer_release (128 bytes)
+only in the second: _timer_choose (404 bytes)
+only in the second: _timer_look (952 bytes)
+only in the second: _timer_take (128 bytes)
+only in the second: _wire_resume (36 bytes)
+DIFFERS: _kui_native_readahead_aux_dispatch, 3880 and 3880 bytes, 3 of 1862 units differ
+    unit 498: 0x5112  ->  0x5119
+    unit 535: 0x1120  ->  0x1127
+    unit 699: 0x18a0  ->  0x18a7
+DIFFERS: _kui_native_readahead_aux_init, 988 and 988 bytes, 2 of 479 units differ
+    unit 452: 0x1810  ->  0x1817
+    unit 458: 0x03dc  ->  0x03f8
+DIFFERS: _kui_toy_movie_ahead_update, 356 and 356 bytes, 12 of 170 units differ
+    unit 46: 0x521b  ->  0x5212
+    unit 56: 0x521d  ->  0x5214
+    unit 69: 0x521c  ->  0x5213
+    unit 88: 0x5a1f  ->  0x5a16
+    unit 96: 0x551e  ->  0x5515
+    unit 101: 0x114b  ->  0x1142
+    unit 102: 0x116c  ->  0x1163
+    unit 103: 0x117d  ->  0x1174
+    unit 104: 0x113e  ->  0x1135
+    unit 105: 0x110f  ->  0x1106
+    unit 124: 0x521d  ->  0x5214
+    unit 152: 0x037c  ->  0x03bc
+DIFFERS: _kui_wire_overdue, 80 and 164 bytes, 27 of 40 units differ
+DIFFERS: _kui_wire_service, 596 and 440 bytes, 213 of 215 units differ
+DIFFERS: _kui_wire_start, 808 and 592 bytes, 289 of 292 units differ
+DIFFERS: _kui_wire_stop, 332 and 332 bytes, 133 of 163 units differ
+    unit 8: 0x8d56  ->  0x8d55
+    unit 12: 0x8d05  ->  0x8d04
+    unit 14: 0xd140  ->  0xd040
+    unit 15: 0x8802  ->  0x400b
+    unit 16: 0x410b  ->  0xe502
+    unit 17: 0x0529  ->  0x6093
+    unit 18: 0x6093  ->  0x8801
+    unit 19: 0x8801  ->  0x8f51
+    unit 20: 0x8f51  ->  0x6a83
+    unit 21: 0x6a83  ->  0x9276
+    unit 22: 0x9276  ->  0x5185
+    unit 23: 0x5185  ->  0x7a7c
+DIFFERS: _kui_wire_timer, 100 and 60 bytes, 28 of 28 units differ
+DIFFERS: _toy_ahead_pump, 1592 and 1616 bytes, 744 of 770 units differ
+DIFFERS: _toy_ahead_write, 1020 and 1008 bytes, 234 of 497 units differ
+DIFFERS: _toy_cdda_fill, 1304 and 1324 bytes, 178 of 630 units differ
+DIFFERS: _toy_cdda_halt, 168 and 168 bytes, 1 of 80 units differ
+    unit 71: 0x10a2  ->  0x10a9
+DIFFERS: _toy_cdda_seen, 72 and 72 bytes, 1 of 34 units differ
+    unit 12: 0x5002  ->  0x5009
+DIFFERS: _toy_movie_ahead, 1414 and 1406 bytes, 218 of 680 units differ
+DIFFERS: _toy_wire_foreground_due, 252 and 252 bytes, 5 of 121 units differ
+    unit 40: 0x5112  ->  0x5119
+    unit 77: 0x521a  ->  0x5211
+    unit 80: 0x5219  ->  0x5210
+    unit 88: 0x1139  ->  0x1130
+    unit 109: 0x037c  ->  0x03bc
+DIFFERS: _toy_wire_halt, 212 and 212 bytes, 2 of 102 units differ
+    unit 14: 0x51c2  ->  0x51c9
+    unit 72: 0x1c12  ->  0x1c19
+DIFFERS: _toy_wire_rewind, 164 and 164 bytes, 8 of 76 units differ
+    unit 17: 0x1213  ->  0x121a
+    unit 19: 0x1216  ->  0x121d
+    unit 20: 0x101f  ->  0x1016
+    unit 21: 0x101e  ->  0x1015
+    unit 30: 0x1235  ->  0x123c
+    unit 35: 0x5324  ->  0x532b
+    unit 39: 0x1234  ->  0x123b
+    unit 68: 0x033c  ->  0x037c
+DIFFERS: _toy_wire_stand, 252 and 252 bytes, 10 of 120 units differ
+    unit 15: 0x51b2  ->  0x51b9
+    unit 26: 0x1837  ->  0x183e
+    unit 27: 0x5c87  ->  0x5c8e
+    unit 43: 0x1895  ->  0x189c
+    unit 57: 0x5185  ->  0x518c
+    unit 60: 0x1895  ->  0x189c
+    unit 62: 0x1806  ->  0x180d
+    unit 63: 0x5186  ->  0x518d
+    unit 96: 0x1817  ->  0x181e
+    unit 105: 0x1817  ->  0x181e
+DIFFERS: _wire_fault, 68 and 64 bytes, 21 of 31 units differ
+equal functions: 58 (38 of them at another address)
+section .rodata: 12 and 12 bytes, equal
+section .exports: 64 and 64 bytes, equal
+section .context: 1856 and 1856 bytes, equal
+section .text: 22756 and 22356 bytes
+section .bss: 2144 and 2144 bytes
+section .stack: 1792 and 1792 bytes
+
+==== worker: T103 beside DELIVERED
+functions: 169 and 169
+DIFFERS: _toy_report_format.constprop.0.isra.0, 144 and 144 bytes, 1 of 62 units differ
+    unit 51: 0x3330  ->  0x3430
+DIFFERS: _toy_report_wire.isra.0, 1200 and 1300 bytes, 505 of 571 units differ
+equal functions: 167 (146 of them at another address)
+section .rodata: 2388 and 2428 bytes, DIFFERS in 1029 units
+section .data: 12 and 12 bytes, equal
+section .vmu_native_worker_exports: 80 and 80 bytes, equal
+section .text: 46528 and 46628 bytes
+section .bss: 15776 and 15776 bytes
+section .stack: 3072 and 3072 bytes
