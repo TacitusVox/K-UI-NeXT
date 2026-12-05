@@ -585,3 +585,33 @@ The design, for the CD music reader only: zero the memory from the
 program's end to the stage (`8CE00000`) right after the program's
 checksum, with its time in the launch record:
 [cdda-leftover-memory-clear.md](cdda-leftover-memory-clear.md). Not built.
+
+## Monaco: the study's inputs, 5 December 2026
+
+The owner made `Monaco-startup.zip` with `tools/kui-cdda-startup-bundle.py`
+(extractor version 2) from "Racing Simulation 2 - Monaco Grand Prix On-Line
+(Europe).gdi", raw 2352-byte data. It is kept in the session's scratch
+folder only, never committed. A later session needs it uploaded again.
+
+| File | Bytes | SHA-256 | Note |
+|---|---:|---|---|
+| `1ST_READ.BIN` | 2,092,772 | `daa1baecf40a2358b79934a050615ec5601ef0c708c68f196d3749cb020e63ad` | CRC32 matches the card's launch record (377,076,673); not scrambled |
+| `IP.BIN` | 32,768 | `8fc3debf7628adde5e05dfabfb43c9e60c2e8648634db97914e42157e2edf367` | T-45006D50 V1.002, 2001-06-05, area E; CRC32 matches the record |
+| `DATAB/SOUND/MANATEE.DRV` | 33,288 | `8631470a329d0675ff07e2b62ba67c030c628e37d2bbc5fb793e0e5f068e8385` | the game's sound driver |
+
+What the bundle settles before any study:
+
+- **No second program.** The disc's 545 files hold two `.BIN`:
+  `1ST_READ.BIN` and `DATAB/CIRCUITS/REALHIST.BIN` (19,808 bytes, which
+  the program names as circuit data). No GIN files, no other executable.
+  So Monaco is not Quake III's case (a loader whose second program
+  overwrites the reader).
+- **The program:** its first instructions set CCR and jump to its start-up
+  at `8C18DCE0`. Libraries named in it: Shinobi 1.73 (October 2000),
+  Ninja, Kamui 1.10, CRI ADX/SFD/MWGSC, and NexGen's network stack
+  (NexGenOS, IP, PPP, PPPoE, modem and DC LAN 1.2, November 2000): an
+  on-line game with its own network system; it reads the flash
+  (`KATANA_FLASH____`).
+
+Not looked at yet: what the start-up touches between `8C18DCE0` and the
+reboot. That is the study.
