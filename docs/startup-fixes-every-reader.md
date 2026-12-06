@@ -359,3 +359,15 @@ everywhere only when every routed reader carries it.
   music reader's three fixes (`da41b0f76480`, `a33a7ad36e7e`,
   `b3fd7835b486`). Not added in this commit; the round's record commit adds
   them if the owner agrees.
+
+## The owner's decisions, 6 December 2026
+
+"Alright, go with your suggestions on this next build." So round 1 is the
+six SD readers with K-UI unchanged, one console round for both fixes, the
+put-back later and GD Play later.
+
+On the virtual VMU, the owner: "I think virtual VMU will definitely have to
+be revisited later as we've learned a lot in this process. That might be a
+job for Fable after we've fixed compatibility for all CDDA games." Recorded
+as a later study; it changes nothing in round 1, where the virtual card's
+memory is only audited so that the clear cannot touch it.
