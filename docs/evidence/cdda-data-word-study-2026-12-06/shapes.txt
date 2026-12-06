@@ -1,0 +1,25 @@
+DISNEY S DONALD DUCK GOIN QUACKER U T17714D50 (start-up hook at 810880)
+  source 811784: opened by jmp (delay slot: nop) at 811772; 1 two-byte constants, an alignment halfword, 3 words (0 not RAM addresses); source in word 1 of 3; 0 halfwords of its own data read as branches into it
+RECODE OF LODOSS WAR J T27903M (release hook at 2728272)
+  source 2726304: opened by bra (delay slot: other) at 2726296; 0 two-byte constants, 6 words (0 not RAM addresses); source in word 1 of 6; 0 halfwords of its own data read as branches into it
+TANTEISHINSHIDASH J T44401M (start-up hook at 306092)
+  source 303328: opened by bra (delay slot: other) at 303324; 0 two-byte constants, 21 words (0 not RAM addresses); source in word 0 of 21; 0 halfwords of its own data read as branches into it
+UNREAL TOURNAMENT U T15125N (controller hook at 149040)
+  source 149148: opened by bra (delay slot: other) at 149114; 12 two-byte constants, an alignment halfword, 6 words (1 not RAM addresses); source in word 1 of 6; 0 halfwords of its own data read as branches into it
+YAMAZAKI J HDR-0050 (controller hook at 677368)
+  source 673580: opened by bra (delay slot: nop) at 673570; 1 two-byte constants, 5 words (0 not RAM addresses); source in word 1 of 5; 0 halfwords of its own data read as branches into it
+GIGAWING J 6107358 (release hook at 1081544)
+  source 1082736: opened by rts (delay slot: other) at 1082686; 5 two-byte constants, 14 words (9 not RAM addresses); source in word 9 of 14; 0 halfwords of its own data read as branches into it
+  source 1082740: opened by rts (delay slot: other) at 1082686; 5 two-byte constants, 14 words (9 not RAM addresses); source in word 10 of 14; 0 halfwords of its own data read as branches into it
+SEGAGT E MK-5105350 (release hook at 1276104)
+  source 1278488: opened by rts (delay slot: nop) at 1278476; 2 two-byte constants, 19 words (7 not RAM addresses); source in word 1 of 19; 1 halfwords of its own data read as branches into it
+YUME NO TSUBASA J T19706M (controller hook at 629296)
+  source 628840: opened by bra (delay slot: other) at 628836; 0 two-byte constants, 4 words (1 not RAM addresses); source in word 0 of 4; 0 halfwords of its own data read as branches into it
+L.O.L. J T2106M (second exit at 412480)
+  source 408712: opened by bra (delay slot: other) at 408708; 0 two-byte constants, 6 words (0 not RAM addresses); source in word 0 of 6; 0 halfwords of its own data read as branches into it
+POD 2 E T-17710D50 (loader or third entry at 1303120)
+  source 1302916: opened by rts (delay slot: nop) at 1302880; 3 two-byte constants, an alignment halfword, 12 words (0 not RAM addresses); source in word 6 of 12; 0 halfwords of its own data read as branches into it
+RAYBLADE TRIAL1 J 6107747 (second exit at 432116)
+  source 435512: opened by rts (delay slot: other) at 435494; 1 two-byte constants, 14 words (2 not RAM addresses, 1 read by MOVA only); source in word 3 of 14; 0 halfwords of its own data read as branches into it
+SHIN HONKAKU HANAFUDA J T16601M (second exit at 374540)
+  source 370752: opened by bra (delay slot: other) at 370748; 0 two-byte constants, 20 words (0 not RAM addresses); source in word 0 of 20; 0 halfwords of its own data read as branches into it

@@ -1,0 +1,29 @@
+The data-word proof on the whole record path, all 426 programs (dw_full.c over the production code of K-UI
+f178e0bc09d5's record path, with round 1's six rules; the proof runs only where that path refuses).
+Column "proof": the proof as specified (variant 97). Column "MOVA": the same with a MOVA read counted (variant 99).
+offered: K-UI's two pool rules for the CD music reader's 284 KiB lease pass. Every record replays as the reader replays
+it, with no proof code (replay true for all), and none has the deferred controller start-up.
+
+Programs that give a record today: 136. With the proof: the same 136, each with the same record digest.
+Newly resolved: 17 (12 offered); with MOVA counted: 18 (13 offered).
+Programs where the proof was tried: 18; at most 2 islands in one program, each one more pass over the program.
+
+grp product      rg title                                    proof                                      MOVA
+B  T17714D50    U  DISNEY S DONALD DUCK GOIN QUACKER        family 1, offered                          same
+B  6107358      J  GIGAWING                                 family 14 (rule c), offered                same
+B  T2106M       J  L.O.L.                                   family 4, offered                          same
+B  T-17710D50   E  POD 2                                    family 3, offered                          same
+B  6107747      J  RAYBLADE TRIAL1                          refused                                    family 4, offered
+B  T27903M      J  RECODE OF LODOSS WAR                     family 5, offered                          same
+B  T16601M      J  SHIN HONKAKU HANAFUDA                    family 7, offered                          same
+B  T44401M      J  TANTEISHINSHIDASH                        family 2, offered                          same
+B  T15125N      U  UNREAL TOURNAMENT                        family 9, offered                          same
+B  HDR-0050     J  YAMAZAKI                                 family 4, offered                          same
+B  T19706M      J  YUME NO TSUBASA                          family 13 (rule b), offered                same
+C  T15104N      U  EXPENDABLE                               family 10, resolved; refused by the pool rule (the pool overlaps the program) same
+C  HDR-0126     J  SAKATUKUTOKUDAIGO                        family 2, offered                          same
+C  HDR-0183     J  SAKATUKUTOKUDAIGO2                       family 2, offered                          same
+C  T13008N      E  SPIDER-MAN                               family 9, resolved; refused by the pool rule (the pool overlaps the program) same
+C  T13008N      U  SPIDER-MAN                               family 9, resolved; refused by the pool rule (the pool overlaps the program) same
+C  T40205N      U  TONY HAWK'S PRO SKATER                   family 9, resolved; refused by the pool rule (the pool overlaps the program) same
+C  T40204D 50   E  TONY HAWKS SKATEBOARDING                 family 9, resolved; refused by the pool rule (the pool overlaps the program) same

@@ -1,0 +1,948 @@
+{
+ "1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+  "group": "C",
+  "product": "HDR-0126",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "c7a71c7440ca447e3374318529b40e6d574de5c5734442e81f9595ff40c6928f",
+   "entries": [
+    70684,
+    70738,
+    10984
+   ],
+   "family": 2,
+   "kind": 1,
+   "max_bytes": 38,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    765284,
+    59716,
+    60148
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "c7a71c7440ca447e3374318529b40e6d574de5c5734442e81f9595ff40c6928f",
+   "entries": [
+    70684,
+    70738,
+    10984
+   ],
+   "family": 2,
+   "kind": 1,
+   "max_bytes": 38,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    765284,
+    59716,
+    60148
+   ]
+  },
+  "region": "J",
+  "title": "SAKATUKUTOKUDAIGO"
+ },
+ "1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+  "group": "C",
+  "product": "HDR-0183",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "a8d32e3cdde461bfc5144f92dac735fbd8ff281f265250e098458ee715b943f5",
+   "entries": [
+    70684,
+    70738,
+    10984
+   ],
+   "family": 2,
+   "kind": 1,
+   "max_bytes": 38,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    765284,
+    59716,
+    60148
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "a8d32e3cdde461bfc5144f92dac735fbd8ff281f265250e098458ee715b943f5",
+   "entries": [
+    70684,
+    70738,
+    10984
+   ],
+   "family": 2,
+   "kind": 1,
+   "max_bytes": 38,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    765284,
+    59716,
+    60148
+   ]
+  },
+  "region": "J",
+  "title": "SAKATUKUTOKUDAIGO2"
+ },
+ "1096-6107747-RAYBLADE-TRIAL1": {
+  "group": "B",
+  "product": "6107747",
+  "proof": {
+   "calls": 2,
+   "ok": false,
+   "scans": 0
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "c582ce6756a4cf7dc3613db3e6b2382100090e7e8983ea380cbc109472c31a06",
+   "entries": [
+    432068,
+    432116
+   ],
+   "family": 4,
+   "kind": 1,
+   "max_bytes": 62,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    642048,
+    424440,
+    424872
+   ]
+  },
+  "region": "J",
+  "title": "RAYBLADE TRIAL1"
+ },
+ "1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+  "group": "B",
+  "product": "T16601M",
+  "proof": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "a9eb5c38db9798716944a62212792ac7c9815b165d5ab02ced05161fd554657f",
+   "entries": [
+    374532,
+    374540
+   ],
+   "family": 7,
+   "kind": 1,
+   "max_bytes": 84,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    556844,
+    368136,
+    368488
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "a9eb5c38db9798716944a62212792ac7c9815b165d5ab02ced05161fd554657f",
+   "entries": [
+    374532,
+    374540
+   ],
+   "family": 7,
+   "kind": 1,
+   "max_bytes": 84,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    556844,
+    368136,
+    368488
+   ]
+  },
+  "region": "J",
+  "title": "SHIN HONKAKU HANAFUDA"
+ },
+ "1223-T13008N-SPIDER-MAN": {
+  "group": "C",
+  "product": "T13008N",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "9f6fa5225eec001a14b90c795cf0a6fb123825d4b45ee01e59877ce0776e0330",
+   "entries": [
+    222160,
+    222208,
+    206842
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    269816,
+    232484,
+    232916
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "9f6fa5225eec001a14b90c795cf0a6fb123825d4b45ee01e59877ce0776e0330",
+   "entries": [
+    222160,
+    222208,
+    206842
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    269816,
+    232484,
+    232916
+   ]
+  },
+  "region": "E",
+  "title": "SPIDER-MAN"
+ },
+ "1224-T13008N-SPIDER-MAN": {
+  "group": "C",
+  "product": "T13008N",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "a757256f83a77ff50ea05aa7629c2e2bb5b7b13be6ee31e05980dda8ded756df",
+   "entries": [
+    222160,
+    222208,
+    206842
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    269816,
+    232484,
+    232916
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "a757256f83a77ff50ea05aa7629c2e2bb5b7b13be6ee31e05980dda8ded756df",
+   "entries": [
+    222160,
+    222208,
+    206842
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    269816,
+    232484,
+    232916
+   ]
+  },
+  "region": "U",
+  "title": "SPIDER-MAN"
+ },
+ "1303-T44401M-TANTEISHINSHIDASH": {
+  "group": "B",
+  "product": "T44401M",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "52e83dbf5674fdd99eca125b18aedd17cafb637cddba3bfc8c7cd8d6089d42c9",
+   "entries": [
+    291112,
+    291166,
+    209428
+   ],
+   "family": 2,
+   "kind": 1,
+   "max_bytes": 88,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    279288,
+    306092,
+    306524
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "52e83dbf5674fdd99eca125b18aedd17cafb637cddba3bfc8c7cd8d6089d42c9",
+   "entries": [
+    291112,
+    291166,
+    209428
+   ],
+   "family": 2,
+   "kind": 1,
+   "max_bytes": 88,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    279288,
+    306092,
+    306524
+   ]
+  },
+  "region": "J",
+  "title": "TANTEISHINSHIDASH"
+ },
+ "1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+  "group": "C",
+  "product": "T40205N",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "b7c5063c5bda7a16029f5b96f4232948d58636060560c59822fdbcce0b8e77f0",
+   "entries": [
+    218384,
+    218432,
+    203058
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 36,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    266040,
+    228708,
+    229140
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "b7c5063c5bda7a16029f5b96f4232948d58636060560c59822fdbcce0b8e77f0",
+   "entries": [
+    218384,
+    218432,
+    203058
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 36,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    266040,
+    228708,
+    229140
+   ]
+  },
+  "region": "U",
+  "title": "TONY HAWK'S PRO SKATER"
+ },
+ "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+  "group": "C",
+  "product": "T40204D 50",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "68c15ba088a8ed38f4389082a8935b71c2c52f85370c73dac032ae099100b871",
+   "entries": [
+    218384,
+    218432,
+    203058
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 36,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    266040,
+    228708,
+    229140
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "68c15ba088a8ed38f4389082a8935b71c2c52f85370c73dac032ae099100b871",
+   "entries": [
+    218384,
+    218432,
+    203058
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 36,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    266040,
+    228708,
+    229140
+   ]
+  },
+  "region": "E",
+  "title": "TONY HAWKS SKATEBOARDING"
+ },
+ "1389-T15125N-UNREAL-TOURNAMENT": {
+  "group": "B",
+  "product": "T15125N",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "68f1d6222f447ded21c47b96d83356c30d7d0d7fd67424bcca11232eb7ab88e0",
+   "entries": [
+    45968,
+    46022,
+    81710
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 54,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    149040,
+    42936,
+    43368
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "68f1d6222f447ded21c47b96d83356c30d7d0d7fd67424bcca11232eb7ab88e0",
+   "entries": [
+    45968,
+    46022,
+    81710
+   ],
+   "family": 9,
+   "kind": 1,
+   "max_bytes": 54,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    149040,
+    42936,
+    43368
+   ]
+  },
+  "region": "U",
+  "title": "UNREAL TOURNAMENT"
+ },
+ "1473-T19706M-YUME-NO-TSUBASA": {
+  "group": "B",
+  "product": "T19706M",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "41bbe36056877829c9b00e723d598f4f990d8d344188ee08326ef06ff1412f2f",
+   "entries": [
+    640912,
+    640966,
+    810916
+   ],
+   "family": 13,
+   "kind": 6,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    629296,
+    655928,
+    656360
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "41bbe36056877829c9b00e723d598f4f990d8d344188ee08326ef06ff1412f2f",
+   "entries": [
+    640912,
+    640966,
+    810916
+   ],
+   "family": 13,
+   "kind": 6,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    629296,
+    655928,
+    656360
+   ]
+  },
+  "region": "J",
+  "title": "YUME NO TSUBASA"
+ },
+ "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+  "group": "B",
+  "product": "T17714D50",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "a516172beeffd217a193326b0523b36e80ea22e3955781d8b7d0c51dda911fba",
+   "entries": [
+    812680,
+    812728,
+    815880
+   ],
+   "family": 1,
+   "kind": 1,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    927236,
+    810880,
+    811312
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "a516172beeffd217a193326b0523b36e80ea22e3955781d8b7d0c51dda911fba",
+   "entries": [
+    812680,
+    812728,
+    815880
+   ],
+   "family": 1,
+   "kind": 1,
+   "max_bytes": 20,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    927236,
+    810880,
+    811312
+   ]
+  },
+  "region": "U",
+  "title": "DISNEY S DONALD DUCK GOIN QUACKER"
+ },
+ "424-T15104N-EXPENDABLE": {
+  "group": "C",
+  "product": "T15104N",
+  "proof": {
+   "calls": 2,
+   "count": 3,
+   "deferred": false,
+   "digest": "19fb25b45c19359854d5c4be3a31ad9550c4a4e8d22da3491ddf4950cb070960",
+   "entries": [
+    705368,
+    705376,
+    771938
+   ],
+   "family": 10,
+   "kind": 1,
+   "max_bytes": 62,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 2,
+   "small": false,
+   "windows": [
+    871260,
+    698144,
+    698496
+   ]
+  },
+  "proof_mova": {
+   "calls": 2,
+   "count": 3,
+   "deferred": false,
+   "digest": "19fb25b45c19359854d5c4be3a31ad9550c4a4e8d22da3491ddf4950cb070960",
+   "entries": [
+    705368,
+    705376,
+    771938
+   ],
+   "family": 10,
+   "kind": 1,
+   "max_bytes": 62,
+   "ok": true,
+   "overlap": true,
+   "replay": true,
+   "scans": 2,
+   "small": false,
+   "windows": [
+    871260,
+    698144,
+    698496
+   ]
+  },
+  "region": "U",
+  "title": "EXPENDABLE"
+ },
+ "473-HDR-0050-YAMAZAKI": {
+  "group": "B",
+  "product": "HDR-0050",
+  "proof": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "3b2853b56e5e33deeca6b4489d22a4118813310bfbb2b0caaec0f38840692c16",
+   "entries": [
+    391800,
+    391848
+   ],
+   "family": 4,
+   "kind": 1,
+   "max_bytes": 26,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    677368,
+    383568,
+    384000
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "3b2853b56e5e33deeca6b4489d22a4118813310bfbb2b0caaec0f38840692c16",
+   "entries": [
+    391800,
+    391848
+   ],
+   "family": 4,
+   "kind": 1,
+   "max_bytes": 26,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    677368,
+    383568,
+    384000
+   ]
+  },
+  "region": "J",
+  "title": "YAMAZAKI"
+ },
+ "496-6107358-GIGAWING": {
+  "group": "B",
+  "product": "6107358",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "63404b99e6f45178a155c0e2747bbbd678fe17921a1f12abb1a34b681b21a289",
+   "entries": [
+    1088516,
+    1088524,
+    1070200
+   ],
+   "family": 14,
+   "kind": 6,
+   "max_bytes": 70,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    1219044,
+    1081192,
+    1081544
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "63404b99e6f45178a155c0e2747bbbd678fe17921a1f12abb1a34b681b21a289",
+   "entries": [
+    1088516,
+    1088524,
+    1070200
+   ],
+   "family": 14,
+   "kind": 6,
+   "max_bytes": 70,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    1219044,
+    1081192,
+    1081544
+   ]
+  },
+  "region": "J",
+  "title": "GIGAWING"
+ },
+ "662-T2106M-L-O-L": {
+  "group": "B",
+  "product": "T2106M",
+  "proof": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "8b8612a05e905363c21a47ccd4e465a8eeeed96f4b98b79edaa4e90fdcb6dfc3",
+   "entries": [
+    412432,
+    412480
+   ],
+   "family": 4,
+   "kind": 1,
+   "max_bytes": 28,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    763968,
+    404804,
+    405236
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 2,
+   "deferred": false,
+   "digest": "8b8612a05e905363c21a47ccd4e465a8eeeed96f4b98b79edaa4e90fdcb6dfc3",
+   "entries": [
+    412432,
+    412480
+   ],
+   "family": 4,
+   "kind": 1,
+   "max_bytes": 28,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    763968,
+    404804,
+    405236
+   ]
+  },
+  "region": "J",
+  "title": "L.O.L."
+ },
+ "860-T-17710D50-POD-2": {
+  "group": "B",
+  "product": "T-17710D50",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "0ba1219e3053a9e172ce92327f2d1dc16baef9bb31ee64edfc689f53b0c156a3",
+   "entries": [
+    1256876,
+    1256930,
+    1303120
+   ],
+   "family": 3,
+   "kind": 1,
+   "max_bytes": 60,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    1424088,
+    1248640,
+    1249072
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "0ba1219e3053a9e172ce92327f2d1dc16baef9bb31ee64edfc689f53b0c156a3",
+   "entries": [
+    1256876,
+    1256930,
+    1303120
+   ],
+   "family": 3,
+   "kind": 1,
+   "max_bytes": 60,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    1424088,
+    1248640,
+    1249072
+   ]
+  },
+  "region": "E",
+  "title": "POD 2"
+ },
+ "982-T27903M-RECODE-OF-LODOSS-WAR": {
+  "group": "B",
+  "product": "T27903M",
+  "proof": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "45f256137f861e78191909db427815ee9d2542359654decff022c1e6b2ece73e",
+   "entries": [
+    2736908,
+    2736956,
+    1766
+   ],
+   "family": 5,
+   "kind": 1,
+   "max_bytes": 28,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    3060768,
+    2727840,
+    2728272
+   ]
+  },
+  "proof_mova": {
+   "calls": 1,
+   "count": 3,
+   "deferred": false,
+   "digest": "45f256137f861e78191909db427815ee9d2542359654decff022c1e6b2ece73e",
+   "entries": [
+    2736908,
+    2736956,
+    1766
+   ],
+   "family": 5,
+   "kind": 1,
+   "max_bytes": 28,
+   "ok": true,
+   "overlap": false,
+   "replay": true,
+   "scans": 1,
+   "small": false,
+   "windows": [
+    3060768,
+    2727840,
+    2728272
+   ]
+  },
+  "region": "J",
+  "title": "RECODE OF LODOSS WAR"
+ }
+}

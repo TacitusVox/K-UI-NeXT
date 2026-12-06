@@ -1,0 +1,15 @@
+The interior scanner alone on the window the B2 study found refused (scanner-sources.txt), without and with the
+proof (dw_window.c). Variant 97: the proof as specified; 99: with a MOVA read counted.
+
+DISNEY S DONALD DUCK GOIN QUACKER U T17714D50  start-up hook          at   810880: today refused; proof passes; MOVA passes
+RECODE OF LODOSS WAR J T27903M                 release hook           at  2728272: today refused; proof passes; MOVA passes
+TANTEISHINSHIDASH J T44401M                    start-up hook          at   306092: today refused; proof passes; MOVA passes
+UNREAL TOURNAMENT U T15125N                    controller hook        at   149040: today refused; proof passes; MOVA passes
+YAMAZAKI J HDR-0050                            controller hook        at   677368: today refused; proof passes; MOVA passes
+GIGAWING J 6107358                             release hook           at  1081544: today refused; proof passes; MOVA passes
+SEGAGT E MK-5105350                            release hook           at  1276104: today refused; proof passes; MOVA passes
+YUME NO TSUBASA J T19706M                      controller hook        at   629296: today refused; proof passes; MOVA passes
+L.O.L. J T2106M                                second exit            at   412480: today refused; proof passes; MOVA passes
+POD 2 E T-17710D50                             loader or third entry  at  1303120: today refused; proof passes; MOVA passes
+RAYBLADE TRIAL1 J 6107747                      second exit            at   432116: today refused; proof refuses; MOVA passes
+SHIN HONKAKU HANAFUDA J T16601M                second exit            at   374540: today refused; proof passes; MOVA passes

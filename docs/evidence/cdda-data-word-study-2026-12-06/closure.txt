@@ -1,0 +1,20 @@
+Rule c's whole-body closure (decision 2 of the B2 study) on the Japanese and US Giga Wing, with the loader body split
+at its thunk into two windows of the interior scanner (dw_closure.c), so that the scanner refuses what the closure
+refuses among branches and RAM words. Apparent branches into the body: closure.py of the B2 study.
+
+497-T1208M-GIGAWING, loader at 1070552 (156 bytes, thunk at +106)
+  source 1066772 (branch12) -> body+120
+  source 1066776 (branch12) -> body+132
+  variant 97: without the proof refuses ; with it refuses
+  variant 99: without the proof refuses ; with it refuses
+  variant 1: without the proof refuses ; with it refuses
+498-T1209N-GIGAWING, loader at 1072408 (156 bytes, thunk at +106)
+  source 1071636 (branch12) -> body+32
+  source 1071752 (branch12) -> body+148
+  source 1072064 (branch12) -> body+52
+  source 1072156 (branch12) -> body+152
+  variant 97: without the proof refuses ; with it refuses
+  variant 99: without the proof refuses ; with it refuses
+  variant 1: without the proof refuses ; with it refuses
+
+Variant 1 is the widest form measured (a second island may vouch for a source); it does not pass either.

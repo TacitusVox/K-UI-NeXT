@@ -696,7 +696,9 @@ Each with my recommendation; none blocks the EDC study.
 - **The data-word proof for the scanner:** up to 11 more discs of group B
   with no new exit rule (the 12, less Sega GT PAL), and Giga Wing J and U
   under the stricter standard. Its own study: the scanner guards every
-  hook.
+  hook. Studied in [cdda-data-word-proof.md](cdda-data-word-proof.md):
+  10 of the 12 would be offered (11 with a `mova` read counted), and the
+  two Sakatsuku discs of group C; Giga Wing J and U are not cleared by it.
 - **An ordinary pair with the compact loader** as a seventh rule: Sega GT
   PAL with the proof above, and four discs of groups D and E once their
   other gates open (Cyber Troopers Virtual-On, Guilty Gear X, Surf Rocket

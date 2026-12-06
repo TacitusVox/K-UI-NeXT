@@ -1,0 +1,14 @@
+The independent check (dw_audit.c) on all 426 programs, each to the extent the record path uses.
+Islands: every island the rules can form (from RTS, BRA, JMP, BRAF and RTE alike), and the largest set of them
+that satisfies the rules together. Every proof the scanner can establish lies inside that set.
+Code: a recursive-descent walk from the program's entry (fall-through, direct branches and calls, calls and jumps
+through a register loaded from a literal, and literal-loaded addresses that start with a usual prologue).
+An overlap is a halfword in a standing island that the walk reaches as code.
+
+Halfwords walked as code: 56948266 of 438783909 (the walk does not follow tables of addresses; the rest is data or code it
+does not reach). Halfwords inside standing islands: 18118993.
+
+rules         islands standing   2089926 of   2248460; programs with an overlap   0; halfwords in both 0   (the proof's rules)
+mova          islands standing   2149904 of   2295208; programs with an overlap   0; halfwords in both 0   (the same, a MOVA read counted)
+any-halfword  islands standing 106206957 of 114228833; programs with an overlap 426; halfwords in both 1019028   (check of the check: any halfword may open an island)
+calls         islands standing   2658328 of   2965534; programs with an overlap 367; halfwords in both 7940   (check of the check: a BSR or JSR may open an island)
