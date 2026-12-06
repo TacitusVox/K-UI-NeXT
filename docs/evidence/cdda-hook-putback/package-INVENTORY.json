@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Hook-Putback-05DEC2026-1953-CST-63fd1c5.zip",
+  "prepared": "2026-12-05 19:53 CST (America/Chicago)",
+  "round": "the low reader put back at the heap hook (docs/cdda-hook-putback.md)",
+  "source_commit": "63fd1c547a916d27c7cbc77387360ccb84d6bc9a",
+  "packaged_at": "63fd1c547a916d27c7cbc77387360ccb84d6bc9a",
+  "gui": {
+    "build": "f178e0bc09d5",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has f7ebaa8e --installed-has 37157824: PASS (installed K-UI f178e0bc09d5)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 356508,
+      "sha256": "0e6672267b17591be97945dc1d6610f828b8332ca935e7d7e37f3c9e538a204f",
+      "runtime": {
+        "build": "63fd1c547a91",
+        "payload_bytes": 356444,
+        "crc32": "10642997"
+      },
+      "status": "replaced: the leftover-clear reader da41b0f76480 with TOY_HOOK_PUTBACK: the relay's last statement copies 8C004000-8C007E8F with its CRC; the hooked slot (or the fixed-call trampoline's second call) leads to a stage entry that writes the reader's heap hook back into the slot and, within the reader's stack window, puts back every changed code, constant, padding and guard word, and the variables only when an armed word changed; after a put-back it publishes 8C004000-8C007E90, compares again, shows two lines for 60 frames, then enters the reader's heap hook. Stage only: worker, auxiliary, both low residents and the maple worker the same bytes as the same-label build without the switch; with the switch off the source gives da41b0f76480's file byte for byte. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 63fd1c547a916d27c7cbc77387360ccb84d6bc9a: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 BUILD_ID=63fd1c547a91 BUILD=build/hp-63fd1c547a91 build/hp-63fd1c547a91/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 355112,
+      "sha256": "b2bd8ea702c2b341f425748eb7b9abfc796ab90b5d6b88b87e35fc028d556e1f",
+      "runtime": {
+        "build": "da41b0f76480",
+        "payload_bytes": 355048,
+        "crc32": "307800fa"
+      },
+      "status": "to go back: the leftover-clear reader, its exact delivered bytes (docs/cdda-leftover-memory-clear.md)"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI f178e0bc09d5), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f178e0bc09d5",
+  "console": "not run on a console"
+}
