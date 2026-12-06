@@ -16,53 +16,67 @@
   }
  ],
  "installed": {
-  "build": "f178e0bc09d5",
-  "source": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
-  "delivered": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip (5 December 2026, 09:48 CST), docs/cdda-b2-round-1.md",
+  "build": "f7ed1419c4bc",
+  "source": "f7ed1419c4bc77fdbb1386e0db7e60d57f7d2213",
+  "delivered": "KUI-CD-Music-Round-2-06DEC2026-0059-CST-f7ed141.zip (6 December 2026, 00:59 CST), docs/cdda-data-word-round-2.md",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "the owner's Diagnostics log of 5 December 2026, whose first line names f178e0bc09d5, and every launch record of round 1's report file (docs/evidence/cdda-b2-round-1/console-2026-12-05)",
+  "seen": "not yet: no log of the owner's names it",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
    "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-   "CD music round 1: the exit rules' groundwork 54e34656 and rules cb13bcf7, 6bfaef80, 34f5d2c4, 71756d50, 5d4f451a, 37157824; the US Toy Commander's route a148f332; the driver line f7ebaa8e; the reader-inputs record f178e0bc (docs/cdda-b2-round-1.md)",
-   "Test 91's CD music reader route (8e1161da2808 and before)"
+   "CD music round 2: the literal island proof afb9ba8c and the proof pass 2f309e8f; the reader-inputs record f7ed1419 (docs/cdda-data-word-round-2.md)",
+   "CD music round 1 (f178e0bc09d5 and before)"
   ],
   "previous": {
-   "build": "8e1161da2808",
-   "source": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
-   "delivered": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip (29 November 2026, 02:45 CST), docs/cdda-background-test-91.md",
+   "build": "f178e0bc09d5",
+   "source": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
+   "delivered": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip (5 December 2026, 09:48 CST), docs/cdda-b2-round-1.md",
    "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-   "seen": "the owner's support reports of 29 November 2026, whose session logs begin 'Running K-UI 3.0 RC1 SD runtime build 8e1161da2808', and every launch record and timing file of Test 91's round (docs/evidence/cdda-background-test-91/console-2026-11-29)",
+   "seen": "the owner's Diagnostics log of 5 December 2026, whose first line names f178e0bc09d5, and every launch record of round 1's report file (docs/evidence/cdda-b2-round-1/console-2026-12-05)",
    "line": "claude/hopeful-franklin-iw92h9",
    "contains": [
-    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",
+    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
     "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-    "Test 91: the CD music reader route 72ffad13, its host test and first fix 2644b155, the review fixes 60a9b95e and f2043d3c and the test 8e1161da; the module abcb2fac and its record b9dcb2ad (docs/cdda-background-test-91.md)"
+    "CD music round 1: the exit rules' groundwork 54e34656 and rules cb13bcf7, 6bfaef80, 34f5d2c4, 71756d50, 5d4f451a, 37157824; the US Toy Commander's route a148f332; the driver line f7ebaa8e; the reader-inputs record f178e0bc (docs/cdda-b2-round-1.md)",
+    "Test 91's CD music reader route (8e1161da2808 and before)"
    ],
    "before": {
-    "build": "aaaba0ea3640",
-    "source": "aaaba0ea364027e35d2b309db51541ea62180498",
-    "delivered": "KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip (27 November 2026, 09:18 CST), docs/background-launch-checks.md",
-    "line": "claude/hopeful-dijkstra-r2g7c4",
-    "seen": "not yet: no owner's log names aaaba0ea3640. Until one does, a console result may still come from 'previous'",
+    "build": "8e1161da2808",
+    "source": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
+    "delivered": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip (29 November 2026, 02:45 CST), docs/cdda-background-test-91.md",
+    "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
+    "seen": "the owner's support reports of 29 November 2026, whose session logs begin 'Running K-UI 3.0 RC1 SD runtime build 8e1161da2808', and every launch record and timing file of Test 91's round (docs/evidence/cdda-background-test-91/console-2026-11-29)",
+    "line": "claude/hopeful-franklin-iw92h9",
+    "contains": [
+     "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",
+     "claude/great-darwin-yjmgfi 3f757bc2ac0a",
+     "Test 91: the CD music reader route 72ffad13, its host test and first fix 2644b155, the review fixes 60a9b95e and f2043d3c and the test 8e1161da; the module abcb2fac and its record b9dcb2ad (docs/cdda-background-test-91.md)"
+    ],
     "before": {
-     "build": "53a33ec708ab",
-     "source": "53a33ec708ab758386f4d6b5a799a92865337336",
-     "delivered": "KUI-Background-Large-Programs-27NOV2026-0252-CST-53a33ec.zip (27 November 2026, 02:52 CST), docs/background-launch-checks.md",
+     "build": "aaaba0ea3640",
+     "source": "aaaba0ea364027e35d2b309db51541ea62180498",
+     "delivered": "KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip (27 November 2026, 09:18 CST), docs/background-launch-checks.md",
      "line": "claude/hopeful-dijkstra-r2g7c4",
-     "seen": "the owner's diagnostics log of 27 November 2026, whose first line names 53a33ec708ab (docs/evidence/kui-large-games-aaaba0e/console-2026-11-27-53a33ec708ab.md)",
+     "seen": "not yet: no owner's log names aaaba0ea3640. Until one does, a console result may still come from 'previous'",
      "before": {
-      "build": "d41a04f40f23",
-      "source": "d41a04f40f23e18fb65cde9bb487a39bf194bbd6",
-      "delivered": "KUI-Background-Launch-Checks-26NOV2026-2356-CST-d41a04f.zip (26 November 2026, 23:56 CST), docs/background-launch-checks.md",
+      "build": "53a33ec708ab",
+      "source": "53a33ec708ab758386f4d6b5a799a92865337336",
+      "delivered": "KUI-Background-Large-Programs-27NOV2026-0252-CST-53a33ec.zip (27 November 2026, 02:52 CST), docs/background-launch-checks.md",
       "line": "claude/hopeful-dijkstra-r2g7c4",
-      "seen": "by its behaviour, not by a log: the owner's console result of 27 November 2026 (Tokyo Xtreme Racer boots with Background loading on, which 64ae07435de5 does not do; docs/evidence/kui-large-program-53a33ec/console-2026-11-27.md)",
+      "seen": "the owner's diagnostics log of 27 November 2026, whose first line names 53a33ec708ab (docs/evidence/kui-large-games-aaaba0e/console-2026-11-27-53a33ec708ab.md)",
       "before": {
-       "build": "64ae07435de5",
-       "source": "64ae07435de5aefa212d1fdfe21742bbf0c94b13",
-       "seen": "the owner's launch reports of 26 November 2026 (sequences 651 to 654) and diagnostics log of 22 November 2026",
-       "record": "docs/one-kui-both-threads.md; its equivalence with the merge 89a241cd is docs/evidence/one-kui-64ae074/merge-89a241cd.txt"
+       "build": "d41a04f40f23",
+       "source": "d41a04f40f23e18fb65cde9bb487a39bf194bbd6",
+       "delivered": "KUI-Background-Launch-Checks-26NOV2026-2356-CST-d41a04f.zip (26 November 2026, 23:56 CST), docs/background-launch-checks.md",
+       "line": "claude/hopeful-dijkstra-r2g7c4",
+       "seen": "by its behaviour, not by a log: the owner's console result of 27 November 2026 (Tokyo Xtreme Racer boots with Background loading on, which 64ae07435de5 does not do; docs/evidence/kui-large-program-53a33ec/console-2026-11-27.md)",
+       "before": {
+        "build": "64ae07435de5",
+        "source": "64ae07435de5aefa212d1fdfe21742bbf0c94b13",
+        "seen": "the owner's launch reports of 26 November 2026 (sequences 651 to 654) and diagnostics log of 22 November 2026",
+        "record": "docs/one-kui-both-threads.md; its equivalence with the merge 89a241cd is docs/evidence/one-kui-64ae074/merge-89a241cd.txt"
+       }
       }
      }
     }

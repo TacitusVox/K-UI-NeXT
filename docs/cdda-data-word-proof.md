@@ -10,6 +10,9 @@ and the installed CD music reader `b3fd7835b486`
 of the owner's 426 startup programs, read in place. Evidence and tools:
 `docs/evidence/cdda-data-word-study-2026-12-06`.
 
+Round 2 was built from this spec the same day (decisions 1 and 2 as
+recommended): K-UI `f7ed1419c4bc`, [record](cdda-data-word-round-2.md).
+
 ## The answer in short
 
 - **All 12 are compiler literal pools.** In each of the 12 group B discs
