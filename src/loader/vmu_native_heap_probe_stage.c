@@ -589,6 +589,17 @@ static void low_check_compare(struct kui_stage_low_result *cpu,uint32_t *memory)
         low_check_copy,low_check_bytes/4u,KUI_RETAIL_RESIDENT_ADDRESS,&ram);
     *memory=ram.changed;
 }
+#if KUI_STAGE_LOW_REPAIR
+extern void kui_native_passive_publish(uint32_t,uint32_t);
+static void low_check_repair(void) {
+    volatile uint32_t *cached=(volatile uint32_t *)(uintptr_t)KUI_RETAIL_RESIDENT_ADDRESS;
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)
+        (KUI_RETAIL_RESIDENT_ADDRESS|UINT32_C(0x20000000));
+    for(uint32_t i=0;i<low_check_bytes/4u;++i)
+        if(cached[i]!=low_check_copy[i] || ram[i]!=low_check_copy[i])cached[i]=low_check_copy[i];
+    kui_native_passive_publish(KUI_RETAIL_RESIDENT_ADDRESS,KUI_RETAIL_RESIDENT_ADDRESS+low_check_bytes);
+}
+#endif
 static void low_check_at_hook(uint32_t sp) {
     struct kui_stage_low_result cpu;uint32_t memory;
     if(!low_check_bytes || low_check_bytes>sizeof(low_check_copy))
@@ -601,7 +612,24 @@ static void low_check_at_hook(uint32_t sp) {
         return;
     }
     low_check_page("LOW AREA CHANGED BEFORE HEAP HOOK",&cpu,memory,sp);
+#if KUI_STAGE_LOW_REPAIR
+    /* The owner's request of 5 December: after the photo, put the low
+     * reader's bytes back and go on. Monaco's step 5 has returned, so its
+     * frames there are dead. Every word that differs in either view is
+     * written through P1, then the span is written back to RAM and the
+     * instruction cache reset from P2, keeping the owner's CCR. */
+    retail_display_line("PHOTO NOW - READER PUT BACK IN 10 S");
+    retail_display_pause(600u);
+    low_check_repair();
+    low_check_compare(&cpu,&memory);
+    retail_display_values("PUT BACK - CHANGED NOW CPU  MEMORY",
+        (const uint32_t[2]){cpu.changed,memory},2u);
+    if(cpu.changed || memory)
+        stopped("LOW AREA REPAIR FAILED - PHOTO THEN POWER OFF",cpu.changed+memory);
+    retail_display_pause(120u);
+#else
     stopped("LOW AREA CHANGED - PHOTO THEN POWER OFF",cpu.changed);
+#endif
 }
 #endif
 void kui_vmu_observe_stage_install(void) {

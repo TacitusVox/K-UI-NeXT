@@ -14,7 +14,8 @@ stage: the copy is 16,000 bytes of stage memory between 8CE00000 and the
 stage's memory end; both low readers fit it in whole words; the copy into
 it is the last thing before the call to bootstrap 2; at the heap hook the
 comparison comes before any call but the control block, the refusal page
-and the stop.
+and the stop. With TOY_LOW_REPAIR=1 the put-back is published (written back
+and the instruction cache reset) and compared again right after.
 
 usage: test_stage_low_check.py [--build DIR] [--cc CC]"""
 import argparse
@@ -155,11 +156,20 @@ def linked(build, tools):
     seen = []
     for i, target in calls(install):
         seen.append(target)
-        if 'low_compare' in target:
+        if 'compare' in target and 'low' in target:
             break
-    require(seen and 'low_compare' in seen[-1], 'no comparison at the hook')
+    require(seen and 'compare' in seen[-1] and 'low' in seen[-1], 'no comparison at the hook')
     require(set(seen[:-1]) <= {'_control', '_native_report', '_stopped'},
             f'calls before the comparison: {seen[:-1]}')
+    if 'TOY_LOW_REPAIR=1' in (build / 'toy-suite-config').read_text().split():
+        targets = [t for i, t in calls(install)]
+        first = next(i for i, t in enumerate(targets) if 'compare' in t and 'low' in t)
+        rest = targets[first + 1:]
+        require('_kui_native_passive_publish' in rest, 'repair does not publish')
+        after = rest[rest.index('_kui_native_passive_publish') + 1:]
+        require(after and 'compare' in after[0] and 'low' in after[0],
+                'no second comparison right after the repair')
+        print('PASS linked repair: put back, published, compared again')
     print('PASS linked stage: the copy last before bootstrap 2, the comparison first at the hook')
 
 

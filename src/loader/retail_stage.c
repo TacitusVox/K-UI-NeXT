@@ -1429,6 +1429,9 @@ static void leftover_clear(void) {
     !KUI_STAGE_LEFTOVER_CLEAR
 #error "The low-area check belongs to the native CD music reader's stage only"
 #endif
+#if KUI_STAGE_LOW_REPAIR && !KUI_VMU_NATIVE_PASSIVE_PROBE
+#error "The low-area repair publishes through the passive stage's code publisher"
+#endif
 #include "kui/stage_low_check.h"
 /* docs/cdda-kanon-monaco-diagnosis.md ("Monaco: the start-up stack reaches
  * the low reader"). The low reader's linked bytes as they stand just before
