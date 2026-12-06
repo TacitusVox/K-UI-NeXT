@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Rebuild the installed SD readers with the start-up fixes in their stage only.
+
+docs/startup-fixes-every-reader.md. For each reader this replays Main's VGA
+build exactly as tools/build_vga_sd.py does (the reader's recorded source,
+then Main's VGA stage change) and requires Main's shipped bytes. It then adds
+the start-up fixes of --revision to the stage, rebuilds, and requires every
+part that runs during play (the residents, the worker, their relocation
+tables) to be the same bytes. Source .deps/kos/environ.sh first; the output
+directory must be new.
+"""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+import build_vga_sd as vga
+from runtime_package import envelope, verify
+
+ROOT = vga.ROOT
+VGA_REVISION = "5032d31d211d56389ed2c845f7a8663cf79aae63"
+# Round 1 (the owner's decision of 6 December 2026): Standard VMU On is
+# admitted by exact bytes and waits for a K-UI round.
+ROLES = ("retail-native-dual", "retail-native-dual-a1", "retail-physical",
+         "zso-boot", "lzo-boot", "retail-native-standalone")
+STAGE_END_LIMIT = 0x8cf00000
+# Whole files the fixes add or change. native_game_vga_stage.inc must be
+# Main's 5032d31d version in the replayed tree before it is replaced.
+FILES = ("include/kui/stage_leftover_clear.h", "include/kui/game_tv60.h",
+         "include/kui/game_tv60_catalog.inc", "src/loader/stage_startup_fix_policy.h",
+         "src/loader/stage_leftover_clear_leaf.inc", "src/loader/native_game_vga_stage.inc")
+STAGE = "src/loader/retail_stage.c"
+# The fixes' own lines in retail_stage.c, each found exactly once in the
+# revision and placed after an anchor found exactly once in the replayed tree.
+POLICY_INCLUDE = '#include "stage_startup_fix_policy.h"\n'
+CLEAR_BEGIN = "#if KUI_STAGE_LEFTOVER_CLEAR\n#if defined(KUI_RETAIL_CE)"
+CLEAR_CALL = "#if KUI_STAGE_LEFTOVER_CLEAR\n    leftover_clear();\n#endif\n"
+TV60_CALL = "#if KUI_NATIVE_GAME_VGA_STAGE && KUI_GAME_TV60\n    native_tv60_identify(ip);\n#endif\n"
+TV60_ERROR = ("#if defined(KUI_GAME_TV60) && KUI_GAME_TV60 && !KUI_NATIVE_GAME_VGA_STAGE\n"
+              '#error "KUI_GAME_TV60 needs the VGA catalog\'s stage (docs/pal-60hz-tv-catalog.md)"\n#endif\n')
+VGA_INCLUDE = '#include "native_game_vga_policy.h"\n'
+VGA_INC_BLOCK = '#if KUI_NATIVE_GAME_VGA_STAGE\n#include "native_game_vga_stage.inc"\n#endif\n'
+CRC_LINE = "    boot_crc = kui_retail_crc32(0, boot, exec_bytes);\n"
+VGA_CALL = "#if KUI_NATIVE_GAME_VGA_STAGE\n    native_vga_identify(ip,boot);\n#endif\n"
+MAIN = "void kui_retail_stage_main(const uint8_t *wire) {\n"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def once(text, needle, what):
+    require(text.count(needle) == 1, what + ": expected exactly once")
+    return text.index(needle)
+
+
+def show(revision, name):
+    return vga.git("show", revision + ":" + name)
+
+
+def clear_block(source):
+    """The leftover clear's definition, from its #if to the matching #endif."""
+    begin = once(source, CLEAR_BEGIN, "leftover clear definition")
+    end = once(source[begin:], "\n#endif\n\n#if KUI_STAGE_LOW_CHECK", "leftover clear end")
+    return source[begin:begin + end] + "\n#endif\n"
+
+
+def fix_update(tree, revision, log):
+    """Add the revision's start-up fixes to a tree holding Main's VGA stage."""
+    names = vga.git("ls-tree", "--name-only", revision, "--", *FILES).decode().split()
+    if "src/loader/stage_startup_fix_policy.h" not in names:
+        return []  # no start-up fix is a default yet: the parent is rebuilt as is
+    require(set(names) == set(FILES), "Start-up fix files incomplete at " + revision)
+    inc = FILES[-1]
+    require((tree / inc).read_bytes() == show(VGA_REVISION, inc),
+            "Replayed tree's VGA stage is not Main's 5032d31d version")
+    for name in FILES:
+        (tree / name).parent.mkdir(parents=True, exist_ok=True)
+        (tree / name).write_bytes(show(revision, name))
+    new = show(revision, STAGE).decode()
+    for needle, what in ((POLICY_INCLUDE, "policy include"), (CLEAR_CALL, "clear call"),
+                         (TV60_CALL, "TV call"), (TV60_ERROR, "TV error")):
+        once(new, needle, what + " in the revision")
+    block = clear_block(new)
+    old = (tree / STAGE).read_text()
+    for needle, what in ((VGA_INCLUDE, "VGA policy include"), (VGA_INC_BLOCK, "VGA stage include"),
+                         (CRC_LINE + VGA_CALL, "CRC and VGA identify"), (MAIN, "stage main")):
+        once(old, needle, what + " in the replayed stage")
+    require("KUI_STAGE_LEFTOVER_CLEAR" not in old and "KUI_GAME_TV60" not in old,
+            "Replayed stage already names a start-up fix")
+    old = old.replace(VGA_INCLUDE, VGA_INCLUDE + POLICY_INCLUDE)
+    old = old.replace(VGA_INC_BLOCK, VGA_INC_BLOCK + TV60_ERROR)
+    old = old.replace(CRC_LINE + VGA_CALL, CRC_LINE + CLEAR_CALL + VGA_CALL + TV60_CALL)
+    old = old.replace(MAIN, block + MAIN)
+    (tree / STAGE).write_text(old)
+    with log.open("a") as f:
+        f.write("start-up fixes from %s: %s and %s\n" % (revision, ", ".join(FILES), STAGE))
+    return list(FILES) + [STAGE]
+
+
+def stage_facts(directory):
+    """The stage's highest allocated address and the fixes' linked symbols."""
+    elf = directory / "stage.elf"
+    headers = subprocess.check_output(["sh-elf-readelf", "-SW", str(elf)]).decode().splitlines()
+    end = 0
+    for line in headers:
+        fields = line.replace("[ ", "[").split()
+        if len(fields) > 7 and fields[0].startswith("[") and "A" in fields[7]:
+            end = max(end, int(fields[3], 16) + int(fields[5], 16))
+    symbols = subprocess.check_output(["sh-elf-nm", str(elf)]).decode()
+    names = {line.split()[-1] for line in symbols.splitlines() if line.split()}
+    return {"stage_end": "%08X" % end,
+            "leftover_clear": "_kui_stage_leftover_clear" in names and "_leftover_clear" in names,
+            "tv60": "_native_tv60_profile" in names and "_native_tv60_identify" in names,
+            "vga": "_kui_native_vga_handoff" in names}
+
+
+def qualify(dest, revision, jobs):
+    results = {}
+    for baseline, label, roles in vga.GROUPS:
+        roles = tuple(r for r in roles if r[0] in ROLES)
+        if not roles:
+            continue
+        with tempfile.TemporaryDirectory(prefix="startup-fixes-") as folder:
+            tree = Path(folder) / "source"
+            vga.git("worktree", "add", "-q", "--detach", str(tree), baseline)
+            try:
+                (tree / ".deps").symlink_to((ROOT / ".deps").resolve(), target_is_directory=True)
+                log = dest / (label + ".log")
+                before = vga.compile_roles(tree, roles, label, jobs, dest / (label + "-original.log"))
+                residents = {}
+                for name, (payload, mem, directory) in before.items():
+                    shipped = vga.git("show", vga.BASE + ":resources/distribution/apps/games/" + name + ".kui")
+                    require(envelope(payload, mem, label) == shipped, "Recorded source no longer gives " + name)
+                    residents[name] = vga.resident_files(directory)
+                vga.source_update(tree, VGA_REVISION, any(r[1] == "Makefile.dc" for r in roles))
+                parents = vga.compile_roles(tree, roles, label, jobs, dest / (label + "-vga.log"))
+                parent_sha = {}
+                for name, (payload, mem, directory) in parents.items():
+                    shipped = (ROOT / "resources/distribution/apps/games" / (name + ".kui")).read_bytes()
+                    require(envelope(payload, mem, VGA_REVISION[:12]) == shipped,
+                            "Main's VGA build not reproduced: " + name)
+                    require(vga.resident_files(directory) == residents[name], "VGA parent residents: " + name)
+                    parent_sha[name] = vga.sha(shipped)
+                changed = fix_update(tree, revision, log)
+                after = vga.compile_roles(tree, roles, label, jobs, dest / (label + "-fixes.log"))
+                for name, (payload, mem, directory) in after.items():
+                    require(vga.resident_files(directory) == residents[name],
+                            "Game-time reader, worker or relocation table changed: " + name)
+                    facts = stage_facts(directory)
+                    require(facts["vga"], "VGA stage missing: " + name)
+                    require(int(facts["stage_end"], 16) <= STAGE_END_LIMIT, "Stage too large: " + name)
+                    blob = envelope(payload, mem, revision[:12])
+                    (dest / "release" / (name + ".kui")).write_bytes(blob)
+                    shutil.copyfile(directory / "stage.elf", dest / "stage" / (name + ".elf"))
+                    shutil.copyfile(directory / "stage.map", dest / "stage" / (name + ".map"))
+                    results[name] = dict(source=baseline, label=label, parent_sha256=parent_sha[name],
+                                         sha256=vga.sha(blob), bytes=len(blob), runtime=verify(blob),
+                                         retained=residents[name], stage=facts, changed=changed)
+            finally:
+                vga.git("worktree", "remove", "--force", str(tree))
+    require(set(results) == set(ROLES), "Not every round 1 reader was built")
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--revision", default="HEAD")
+    parser.add_argument("--jobs", type=int, default=4)
+    args = parser.parse_args()
+    dest = args.output.resolve()
+    if dest.exists() or args.jobs <= 0 or not shutil.which("sh-elf-gcc"):
+        parser.error("use a new output directory, a positive jobs count and the KOS environment")
+    revision = vga.git("rev-parse", "--verify", "--end-of-options", args.revision + "^{commit}").decode().strip()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        out = Path(tmp) / "qualified"
+        (out / "release").mkdir(parents=True)
+        (out / "stage").mkdir()
+        results = qualify(out, revision, args.jobs)
+        (out / "qualification.json").write_text(json.dumps(
+            dict(revision=revision, vga_revision=VGA_REVISION, readers=results), indent=2, sort_keys=True) + "\n")
+        out.rename(dest)
+
+
+if __name__ == "__main__":
+    main()
