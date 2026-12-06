@@ -1,0 +1,5 @@
+Option A2 over the 426 programs, 6 December 2026: sweep_a2.c (K-UI's kui_vmu_native_pool_meets_stage added to
+../cdda-sakatsuku-diagnosis/sweep.c), run with that folder's run_sweep.py, NEW_END 8cec5ae8, CDDA_END 8ced3728;
+tally.py asserts every earlier field is unchanged.
+new  pass K-UI pool checks  80; meet the window []; refused by the reader placement []; placed and meeting 0
+cdda pass K-UI pool checks 106; meet the window ['1033-HDR-0126-SAKATUKUTOKUDAIGO', '1035-HDR-0183-SAKATUKUTOKUDAIGO2']; refused by the reader placement ['1033-HDR-0126-SAKATUKUTOKUDAIGO', '1035-HDR-0183-SAKATUKUTOKUDAIGO2']; placed and meeting 0

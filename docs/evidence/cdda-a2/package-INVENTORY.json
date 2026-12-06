@@ -1,0 +1,82 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Sakatsuku-A2-06DEC2026-0928-CST-0d54cb6.zip",
+  "prepared": "2026-12-06 09:28 CST (America/Chicago)",
+  "round": "CD music, option A2: K-UI refuses before launch a pool whose lease meets the reader stage (docs/cdda-sakatsuku-diagnosis.md, Option A2; docs/cdda-a2-delivery.md)",
+  "source_commit": "0d54cb6e4771d27a6604f801b6192bdd18665621",
+  "source_commits": "0d54cb6e (the stage-window check, its refusal lines, the saved-proof and mapping-hint exclusions, tests)",
+  "gui": {
+    "build": "0d54cb6e4771",
+    "replaced": true,
+    "previous": "f7ed1419c4bc",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: Main 31279870, this line and the Windows CE line 3f757bc2 contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3856780,
+      "sha256": "73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07",
+      "runtime": {
+        "format": 1,
+        "build": "0d54cb6e4771",
+        "payload_bytes": 3856716,
+        "memory_bytes": 8224484,
+        "crc32": "b9451e92"
+      },
+      "status": "replaced: K-UI 0d54cb6e4771; identical to KUI/runtime.kui",
+      "recipe": "at commit 0d54cb6e4771d27a6604f801b6192bdd18665621, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 0d54cb6e4771 (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3856780,
+      "sha256": "73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07",
+      "runtime": {
+        "format": 1,
+        "build": "0d54cb6e4771",
+        "payload_bytes": 3856716,
+        "memory_bytes": 8224484,
+        "crc32": "b9451e92"
+      },
+      "status": "replaced: K-UI 0d54cb6e4771. Against K-UI f7ed1419c4bc: for either Background reader, after the pool-overlap and pool-size checks, a pool whose stage lease (lease plus two 32-byte headers from the bottom, or the whole arena) meets 8CE00000..8CF00000 in any RAM alias is refused before launch with a line naming the setting that starts the game, as for a small pool; no saved proof is published and no mapping hint used for it. No menu, start-up, branding or updater change",
+      "recipe": "at commit 0d54cb6e4771d27a6604f801b6192bdd18665621, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 0d54cb6e4771 (docs/gui-lines.md, Building the owner's K-UI)"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3856104,
+      "sha256": "c04a8cc3afcc1de040b9145ebdb991a37bfbcf68f61cce21ca964ba2c33fd4df",
+      "runtime": {
+        "format": 1,
+        "build": "f7ed1419c4bc",
+        "payload_bytes": 3856040,
+        "memory_bytes": 8223812,
+        "crc32": "cd3d4e56"
+      },
+      "status": "only to go back: K-UI f7ed1419c4bc, the one on the owner's card before this copy, its exact delivered bytes (round 2's archive), the same file twice",
+      "recipe": "not rebuilt for the archive: the copy kept in docs/evidence/cdda-data-word-round-2/ (a rebuild at f7ed1419 gives the same bytes, docs/evidence/cdda-a2/gui.txt)"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": {
+      "role": "the CD music reader, unchanged, not in this archive",
+      "expected": {
+        "bytes": 357248,
+        "sha256": "35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1",
+        "runtime": {
+          "format": 1,
+          "build": "b3fd7835b486",
+          "payload_bytes": 357184,
+          "memory_bytes": 357184,
+          "crc32": "6f3c8087"
+        }
+      }
+    },
+    "KUI/SURVEY/STREAM.TXT": "the report file on the card, unchanged, not in this archive",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every reader module and helper, report files, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 0d54cb6e4771",
+  "console": "not run on a console"
+}

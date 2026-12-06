@@ -1,0 +1,18 @@
+commit 0d54cb6e4771d27a6604f801b6192bdd18665621; build 0d54cb6e4771; worktree changes: 0
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   stage-output
+ok   verify-gui
+ok   installed-gui-build
+ok   installed-gui-package
+ok   objects
+73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07  runtime.kui
+73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07  boot.kui
+c04a8cc3afcc1de040b9145ebdb991a37bfbcf68f61cce21ca964ba2c33fd4df  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/a2/wtI/runtime.kui
+c04a8cc3afcc1de040b9145ebdb991a37bfbcf68f61cce21ca964ba2c33fd4df  /home/user/K-UI-NeXT/docs/evidence/cdda-data-word-round-2/kui-runtime-f7ed1419c4bc.kui
+-rw-r--r-- 1 root root 3856780 Dec  6 15:26 runtime.kui
+worktree changes after: 0
+done
