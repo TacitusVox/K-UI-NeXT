@@ -1229,7 +1229,8 @@ From `build/lr-e224d4a93bf9/resident-sci.elf` (the same low reader as
    when it arms the hook, and the guard, must come back too. How, and
    whether the check's page stays as a first step, is for the spec. It
    applies to every lease game, not only Monaco. It covers writes before
-   the hook, not writes during play.
+   the hook, not writes during play. **Specified** (the owner's choice, 5
+   December): [cdda-hook-putback.md](cdda-hook-putback.md). Not built.
 2. **Monaco only:** give step 5 another buffer with a patch for Monaco's
    exact program. Smaller, but a title rule.
 3. **Keep the reader's top clear:** no room. The low reader is 15,848 of
