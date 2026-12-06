@@ -75,7 +75,8 @@ its output.
 CD music Off. K-UI then routes both discs as before round 2. The library
 table gives New without the virtual VMU: the reader-only module, which
 takes nothing from the game's pool (without that module, the Standard
-reader). This round did not run that on the console.
+reader). The owner, 6 December 2026: "These two games do work with CD
+music off, by the way" (K-UI build not stated).
 
 ## Next steps
 
@@ -136,7 +137,6 @@ games". Option B is a later step and is not started.
   when it stops. On the computer both refuse with these numbers.
 - Programs outside the CD-audio corpus.
 - Whether Sakatsuku plays its audio track.
-- Sakatsuku with CD music Off on K-UI `f7ed1419c4bc`.
 
 ## Effort
 

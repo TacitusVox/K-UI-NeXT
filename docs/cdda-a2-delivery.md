@@ -75,7 +75,8 @@ README, inventory and sums: `package-README.txt`, `package-INVENTORY.json`,
 - Not run on a console.
 - Which of the two lines Sakatsuku shows. That depends on the standalone
   New reader's SDK family check, which was not run on these programs.
-- Sakatsuku with CD music Off on this K-UI (nor on `f7ed1419c4bc`).
+- Sakatsuku with CD music Off on this K-UI. The owner reports both discs
+  work with CD music Off (6 December 2026, K-UI build not stated).
 - Programs outside the CD-audio corpus. A2 assumes every stage reaches
   `8CF00000`. A future pool that a reader would place between its stage's
   end and `8CF00000` would be refused.
