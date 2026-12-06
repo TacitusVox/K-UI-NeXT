@@ -1,10 +1,11 @@
-K-UI start-up fixes, round 1: six readers, build bb45b4d601cd
+K-UI start-up fixes, round 1: six readers, build 6df3ccca1988
 
 WHAT I NEED BACK (send these first)
 1. A photo of the Diagnostics page's first line (READ THIS FIRST).
 2. For Kanon and Monaco on each route: a photo or short video of the
    reader's screen before the game starts. It shows the two new lines.
-3. KUI/launch-timing.txt from the card, as it is, after the launches.
+3. KUI/apps/games/launch-timing.txt from the card, as it is, after
+   the launches.
 4. A word per launch: plays, exits, restarts, black screen, and so on.
 
 READ THIS FIRST
@@ -90,17 +91,17 @@ that worked before fails, copy the CONTROL file for that route back and
 run the same game again.
 
 FILES
-KUI/apps/games/retail-native-dual.kui   314,852 bytes, build bb45b4d601cd, CRC 5E63D0B4
+KUI/apps/games/retail-native-dual.kui   314,852 bytes, build 6df3ccca1988, CRC 5E63D0B4
   CONTROL: 313,696 bytes, build 5032d31d211d, CRC 7874CE5D
-KUI/apps/games/retail-native-dual-a1.kui   314,884 bytes, build bb45b4d601cd, CRC 5CFA2FAE
+KUI/apps/games/retail-native-dual-a1.kui   314,884 bytes, build 6df3ccca1988, CRC 5CFA2FAE
   CONTROL: 313,728 bytes, build 5032d31d211d, CRC 3BDAE0A6
-KUI/apps/games/retail-physical.kui   102,252 bytes, build bb45b4d601cd, CRC 2582796C
+KUI/apps/games/retail-physical.kui   102,252 bytes, build 6df3ccca1988, CRC 2582796C
   CONTROL: 101,072 bytes, build 5032d31d211d, CRC E6EC7B4D
-KUI/apps/games/retail-native-standalone.kui   73,988 bytes, build bb45b4d601cd, CRC D2C26361
+KUI/apps/games/retail-native-standalone.kui   73,988 bytes, build 6df3ccca1988, CRC D2C26361
   CONTROL: 72,848 bytes, build 5032d31d211d, CRC C3E5A00E
-KUI/apps/games/zso-boot.kui   63,484 bytes, build bb45b4d601cd, CRC 953B2817
+KUI/apps/games/zso-boot.kui   63,484 bytes, build 6df3ccca1988, CRC 953B2817
   CONTROL: 62,240 bytes, build 5032d31d211d, CRC 916ECAD0
-KUI/apps/games/lzo-boot.kui   64,256 bytes, build bb45b4d601cd, CRC 44177BB7
+KUI/apps/games/lzo-boot.kui   64,256 bytes, build 6df3ccca1988, CRC 44177BB7
   CONTROL: 63,012 bytes, build 5032d31d211d, CRC 02FEBD3D
 INVENTORY.json lists every file with its full hash, build, CRC, parent
 and source; SHA256SUMS.txt has every file's hash.

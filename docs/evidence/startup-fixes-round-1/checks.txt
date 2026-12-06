@@ -7,12 +7,12 @@ PASS retail-physical: leaf executed, TV table and handoff, VGA relay and package
 PASS zso-boot: leaf executed, TV table and handoff, VGA relay and package, order 604<679<761<1065
 
 # tests/test_startup_fixes_admission.py (installed K-UI f178e0bc09d5's admission functions)
-PASS lzo-boot (build bb45b4d601cd, CRC32 44177bb7): admitted on the lzo route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=1 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
-PASS retail-native-dual (build bb45b4d601cd, CRC32 5e63d0b4): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
-PASS retail-native-dual-a1 (build bb45b4d601cd, CRC32 5cfa2fae): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
-PASS retail-native-standalone (build bb45b4d601cd, CRC32 d2c26361): admitted on the standalone route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
-PASS retail-physical (build bb45b4d601cd, CRC32 2582796c): admitted on the physical route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=1 toggle=0
-PASS zso-boot (build bb45b4d601cd, CRC32 953b2817): admitted on the zso route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=0 layout_zso=1 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
+PASS lzo-boot (build 6df3ccca1988, CRC32 44177bb7): admitted on the lzo route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=1 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
+PASS retail-native-dual (build 6df3ccca1988, CRC32 5e63d0b4): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+PASS retail-native-dual-a1 (build 6df3ccca1988, CRC32 5cfa2fae): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+PASS retail-native-standalone (build 6df3ccca1988, CRC32 d2c26361): admitted on the standalone route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+PASS retail-physical (build 6df3ccca1988, CRC32 2582796c): admitted on the physical route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=1 toggle=0
+PASS zso-boot (build 6df3ccca1988, CRC32 953b2817): admitted on the zso route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=0 layout_zso=1 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
 
 # make test-game-vga
 PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
@@ -20,7 +20,10 @@ PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and 
 test_game_tv60: ok (synthetic only)
 # tools/check_gui_lines.py --installed-has 5032d31d211d56389ed2c845f7a8663cf79aae63
 PASS the installed K-UI f178e0bc09d5 contains 5032d31d211d
-# CD music reader rebuilt at 27adf9e2 and bb45b4d6 with BUILD_ID=b3fd7835b486
+# CD music reader rebuilt at 27adf9e2, bb45b4d6 and 6df3ccca with BUILD_ID=b3fd7835b486
 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  sf-cdda-c2/retail-toy-test-105.kui
 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  sf-cdda-c3/retail-toy-test-105.kui
+35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  sf-cdda-c4/retail-toy-test-105.kui
 delivered: 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1
+# payloads equal to the reviewed bb45b4d601cd build (only the envelope build differs): all six
+# tests/test_asm_audit.raw_target_macros: the 3 earlier entries (games_retail.c 46, 131; vmu_native_passive.c 404), none from this round

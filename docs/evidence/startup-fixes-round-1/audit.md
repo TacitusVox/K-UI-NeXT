@@ -2,7 +2,7 @@
 
 [docs/startup-fixes-every-reader.md](../../startup-fixes-every-reader.md).
 Read from the linked stages and residents that `tools/build_startup_fixes.py
---revision bb45b4d6` built (`qualification.json` here). Host reading only:
+--revision 6df3ccca1988` (the same payloads as the reviewed `bb45b4d6` build) built (`qualification.json` here). Host reading only:
 no console, no game.
 
 ## The clear's range holds nothing of the launch

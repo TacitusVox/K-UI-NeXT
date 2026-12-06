@@ -376,21 +376,24 @@ memory is only audited so that the clear cannot touch it.
 
 Source: commits `33063ea4` (the tool), `27adf9e2` (the clear by default),
 `bb45b4d6` (the TV catalog by default), `94e5c0d6` and `2986ac49` (checks,
-no reader byte). Built with `python3 tools/build_startup_fixes.py OUT
---revision bb45b4d6`; three runs gave the same bytes. Evidence:
+no reader byte), and after the independent read `6df3ccca` (the policy
+kept to the audited families) and its tool fix. Built with `python3
+tools/build_startup_fixes.py OUT --revision 6df3ccca1988`; every run gave
+the same payloads, and the reviewed `bb45b4d6` build's payloads are the
+same bytes. Evidence:
 [evidence/startup-fixes-round-1](evidence/startup-fixes-round-1).
 
 | Reader | Recorded source | Screen build | Main's VGA file (CONTROL) | New file | CRC32 | Bytes | Stage end |
 |---|---|---|---|---|---|---|---|
-| `retail-native-dual` | `e79da8ce` | `f8807cb16561` | `8afd7790c74c` | `c627e6fb7886` | `5E63D0B4` | 314852 | `8CEC49E8` |
-| `retail-native-dual-a1` | `ec04bb0b` | `9e3295bcfaec` | `ce1e2bbc899f` | `9236a85b8845` | `5CFA2FAE` | 314884 | `8CEC4A08` |
-| `retail-physical` | `e79da8ce` | `f8807cb16561` | `fa0ef2183584` | `fa89a0c6d9b2` | `2582796C` | 102252 | `8CE440E8` |
-| `retail-native-standalone` | `bcbd183b` | `e5af01888606` | `0b657f029ae7` | `21cb94164670` | `D2C26361` | 73988 | `8CE3D288` |
-| `zso-boot` | `e79da8ce` | `f8807cb16561` | `da5822834b84` | `958bed2eaa1c` | `953B2817` | 63484 | `8CE3A0E8` |
-| `lzo-boot` | `e79da8ce` | `f8807cb16561` | `c78853690920` | `6e02d1344f53` | `44177BB7` | 64256 | `8CE3A3E8` |
+| `retail-native-dual` | `e79da8ce` | `f8807cb16561` | `8afd7790c74c` | `a8089509cf18` | `5E63D0B4` | 314852 | `8CEC49E8` |
+| `retail-native-dual-a1` | `ec04bb0b` | `9e3295bcfaec` | `ce1e2bbc899f` | `aafe03ab6496` | `5CFA2FAE` | 314884 | `8CEC4A08` |
+| `retail-physical` | `e79da8ce` | `f8807cb16561` | `fa0ef2183584` | `0a08c6e50871` | `2582796C` | 102252 | `8CE440E8` |
+| `retail-native-standalone` | `bcbd183b` | `e5af01888606` | `0b657f029ae7` | `848e0346084c` | `D2C26361` | 73988 | `8CE3D288` |
+| `zso-boot` | `e79da8ce` | `f8807cb16561` | `da5822834b84` | `e2eb2d850267` | `953B2817` | 63484 | `8CE3A0E8` |
+| `lzo-boot` | `e79da8ce` | `f8807cb16561` | `c78853690920` | `32c6356c8938` | `44177BB7` | 64256 | `8CE3A3E8` |
 
 Hashes are SHA-256 prefixes; the full ones are in the evidence. Each file's
-envelope build is `bb45b4d601cd`. The reader's screen still shows the
+envelope build is `6df3ccca1988`. The reader's screen still shows the
 build of its game-time code (the column above): those parts are Main's
 bytes, and their build string cannot change without changing them. The
 new files are told apart on the console by `LEFTOVER CLEARED` and by
@@ -401,7 +404,7 @@ the same sixteen instructions as `stage_leftover_clear.S` as a top-level
 `asm` in the stage's C file, so no recipe changes. The CD music recipe
 keeps its object (`KUI_STAGE_LEFTOVER_CLEAR_LEAF_OBJECT=1`) and names both
 switches either way; rebuilt at `27adf9e2` and `bb45b4d6` with
-`BUILD_ID=b3fd7835b486` it gives the delivered bytes.
+`BUILD_ID=b3fd7835b486` it gives the delivered bytes (also at `6df3ccca`).
 
 Checks run (the spec's list, nothing more):
 
@@ -423,6 +426,18 @@ Checks run (the spec's list, nothing more):
   stage. In the hook readers Monaco's start-up would reach the heap hook
   and the SD lease (a restart on New with a virtual card is the expected
   reading); in the others only data.
+
+The independent read (one, as the spec names) found no blocking defect
+and refuted none of the audit. It found two low issues, both fixed in
+`6df3ccca`: the header tested raw `__sh__`, which
+`tests/test_asm_audit.py` keeps to `kui/target.h`; and this branch's source
+gave both fixes to the VMU lite reader (Standard VMU On) and the TV catalog
+to physical-disc stages. The header now uses `KUI_SH_COMPILER` and leaves
+Windows CE, Smash, the physical disc and the VMU lite reader off for both
+(checked with the preprocessor for each family; off on the host). Other
+SH tests of this branch that build `retail_stage.c` with the VGA stage on
+(for example `test_retail_low_resident.py`) now see the fixes in their
+stages; they were not run.
 
 Not done or not established: no console run; `retail-boot` (Standard VMU
 On) and GD Play unchanged; no put-back in the hook readers; the original

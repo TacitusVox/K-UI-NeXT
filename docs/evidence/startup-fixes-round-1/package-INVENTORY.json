@@ -1,10 +1,10 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-Startup-Fixes-05DEC2026-2312-CST-bb45b4d601cd.zip",
-  "prepared": "2026-12-05 23:12 CST (America/Chicago)",
+  "package": "KUI-Startup-Fixes-05DEC2026-2320-CST-6df3ccca1988.zip",
+  "prepared": "2026-12-05 23:20 CST (America/Chicago)",
   "round": "Start-up fixes round 1: the leftover clear and the TV 60 Hz catalog in six SD readers (docs/startup-fixes-every-reader.md)",
-  "source_commit": "bb45b4d601cd2e165f240a5d77aafd4c53f780bf",
-  "packaged_at": "5c1078ae2adb6feeae38690bcd9c8cee19b64a19",
+  "source_commit": "6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f",
+  "packaged_at": "da9386801b10348c8fe8a6e78320c7401462403d",
   "gui": {
     "build": "f178e0bc09d5",
     "replaced": false,
@@ -14,9 +14,9 @@
     {
       "path": "KUI/apps/games/retail-native-dual.kui",
       "bytes": 314852,
-      "sha256": "c627e6fb78863a18a8fa244c2bbe5ac98672937ee667875c42523691a452ace4",
+      "sha256": "a8089509cf18f5c6588e63127a701402649f58e9b7340fac9db760aff660ed5a",
       "runtime": {
-        "build": "bb45b4d601cd",
+        "build": "6df3ccca1988",
         "payload_bytes": 314788,
         "crc32": "5e63d0b4"
       },
@@ -41,14 +41,14 @@
         "worker.bin": "5af51f11805f5418c2849988c4e62a924862fd4b89dc7d93883bbaddd7cbe668"
       },
       "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
-      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f (tool at da9386801b10348c8fe8a6e78320c7401462403d): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f"
     },
     {
       "path": "KUI/apps/games/retail-native-dual-a1.kui",
       "bytes": 314884,
-      "sha256": "9236a85b88453c3bd29d6b411d3c2345c75b39878ce813f74011b331a1df793b",
+      "sha256": "aafe03ab6496261bf853b25365b2662ec206b031b85f93754db97a6748a62d1c",
       "runtime": {
-        "build": "bb45b4d601cd",
+        "build": "6df3ccca1988",
         "payload_bytes": 314820,
         "crc32": "5cfa2fae"
       },
@@ -73,14 +73,14 @@
         "worker.bin": "118d3853b44f5282359c87643fe8286672f7f470d19a02c20d253b6ffedb424d"
       },
       "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
-      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source ec04bb0be564015650d79b61fad85f914ad502b0, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f (tool at da9386801b10348c8fe8a6e78320c7401462403d): the recorded source ec04bb0be564015650d79b61fad85f914ad502b0, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f"
     },
     {
       "path": "KUI/apps/games/retail-physical.kui",
       "bytes": 102252,
-      "sha256": "fa89a0c6d9b2ad727f9146e0a0d8818fa6b75d2b69ed11063f7a983f3497e7a7",
+      "sha256": "0a08c6e508717408adbd66d9bafb7a8c5fec15461d0749fc19515e1d693a743a",
       "runtime": {
-        "build": "bb45b4d601cd",
+        "build": "6df3ccca1988",
         "payload_bytes": 102188,
         "crc32": "2582796c"
       },
@@ -101,14 +101,14 @@
         "resident-scif.bin": "f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854"
       },
       "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
-      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f (tool at da9386801b10348c8fe8a6e78320c7401462403d): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f"
     },
     {
       "path": "KUI/apps/games/retail-native-standalone.kui",
       "bytes": 73988,
-      "sha256": "21cb94164670ddf5bb0bbdef7a0e2a184ac8cc70324d5b62b4883f7d7fd932dc",
+      "sha256": "848e0346084c99cf3105a4781e3acefb1d125705a34a122e7161a3d2bb7d2a77",
       "runtime": {
-        "build": "bb45b4d601cd",
+        "build": "6df3ccca1988",
         "payload_bytes": 73924,
         "crc32": "d2c26361"
       },
@@ -126,14 +126,14 @@
         "resident-sci.bin": "240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab"
       },
       "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
-      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f (tool at da9386801b10348c8fe8a6e78320c7401462403d): the recorded source bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f"
     },
     {
       "path": "KUI/apps/games/zso-boot.kui",
       "bytes": 63484,
-      "sha256": "958bed2eaa1cb190d327f9d9bfa9c41771ae9a9fb0e50e024903b20f66e16f55",
+      "sha256": "e2eb2d850267f0df0ada005613aec0187dce064170f52a5aad44167c1a503fbe",
       "runtime": {
-        "build": "bb45b4d601cd",
+        "build": "6df3ccca1988",
         "payload_bytes": 63420,
         "crc32": "953b2817"
       },
@@ -151,14 +151,14 @@
         "resident-sci.bin": "406306544657f7e84f4065b4ead7e4ec61dfbb597bf7cd3dc56299fa06afd352"
       },
       "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
-      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f (tool at da9386801b10348c8fe8a6e78320c7401462403d): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f"
     },
     {
       "path": "KUI/apps/games/lzo-boot.kui",
       "bytes": 64256,
-      "sha256": "6e02d1344f5373c46b5befb7d1a2824947419d6f36e5d2bb57885b2a2c48b0e8",
+      "sha256": "32c6356c89382e1caf2c4cbbdeb93337e2bea3b525121772a76bdb20d91767cf",
       "runtime": {
-        "build": "bb45b4d601cd",
+        "build": "6df3ccca1988",
         "payload_bytes": 64192,
         "crc32": "44177bb7"
       },
@@ -176,7 +176,7 @@
         "resident-sci.bin": "5a94e5d76d96d1b22929494520db917c273871ff7c69a904527fbf1dce807558"
       },
       "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
-      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f (tool at da9386801b10348c8fe8a6e78320c7401462403d): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from 6df3ccca1988000203fcdd5af5bbd3a42a2fbf5f"
     }
   ],
   "control": [
@@ -189,7 +189,7 @@
         "payload_bytes": 313632,
         "crc32": "7874ce5d"
       },
-      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+      "status": "to go back: Main's VGA build (resources/distribution at da9386801b10), the same reader without the two fixes"
     },
     {
       "path": "CONTROL/KUI/apps/games/retail-native-dual-a1.kui",
@@ -200,7 +200,7 @@
         "payload_bytes": 313664,
         "crc32": "3bdae0a6"
       },
-      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+      "status": "to go back: Main's VGA build (resources/distribution at da9386801b10), the same reader without the two fixes"
     },
     {
       "path": "CONTROL/KUI/apps/games/retail-physical.kui",
@@ -211,7 +211,7 @@
         "payload_bytes": 101008,
         "crc32": "e6ec7b4d"
       },
-      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+      "status": "to go back: Main's VGA build (resources/distribution at da9386801b10), the same reader without the two fixes"
     },
     {
       "path": "CONTROL/KUI/apps/games/retail-native-standalone.kui",
@@ -222,7 +222,7 @@
         "payload_bytes": 72784,
         "crc32": "c3e5a00e"
       },
-      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+      "status": "to go back: Main's VGA build (resources/distribution at da9386801b10), the same reader without the two fixes"
     },
     {
       "path": "CONTROL/KUI/apps/games/zso-boot.kui",
@@ -233,7 +233,7 @@
         "payload_bytes": 62176,
         "crc32": "916ecad0"
       },
-      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+      "status": "to go back: Main's VGA build (resources/distribution at da9386801b10), the same reader without the two fixes"
     },
     {
       "path": "CONTROL/KUI/apps/games/lzo-boot.kui",
@@ -244,7 +244,7 @@
         "payload_bytes": 62948,
         "crc32": "02febd3d"
       },
-      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+      "status": "to go back: Main's VGA build (resources/distribution at da9386801b10), the same reader without the two fixes"
     }
   ],
   "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI f178e0bc09d5), retail-native-cdda.kui (b3fd7835b486), retail-boot.kui, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
