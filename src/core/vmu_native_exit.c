@@ -9,7 +9,15 @@
 #define EXIT_RULES_PARAM(declaration) ,declaration
 #define EXIT_RULES_VALUE(value) ,value
 #define EXIT_RULES_PICK(rules_text,today_text) rules_text
+/* The data-word proof pass (docs/cdda-data-word-proof.md) runs every
+ * interior scan of its check with the island proof. */
+#define EXIT_NO_INTERIORS(islands) \
+    ((islands)?kui_vmu_native_patch_no_interiors_islands:kui_vmu_native_patch_no_interiors)
+#define EXIT_NO_INTERIOR(islands) \
+    ((islands)?kui_vmu_native_patch_no_interior_islands:kui_vmu_native_patch_no_interior)
 #else
+#define EXIT_NO_INTERIORS(islands) kui_vmu_native_patch_no_interiors
+#define EXIT_NO_INTERIOR(islands) kui_vmu_native_patch_no_interior
 #define EXIT_RULES_PARAM(declaration)
 #define EXIT_RULES_VALUE(value)
 #define EXIT_RULES_PICK(rules_text,today_text) today_text
@@ -515,6 +523,8 @@ static bool aliases_overlap(uintptr_t a,size_t an,uintptr_t b,size_t bn) {
  * through; the second pass returns a result only for exactly one, under
  * that rule's own family. */
 #define EXIT_RULES_SECOND UINT32_C(0x80000000)
+/* The data-word proof pass: every interior scan with the island proof. */
+#define EXIT_RULES_ISLANDS UINT32_C(0x40000000)
 #define EXIT_RULE(family) KUI_VMU_NATIVE_EXIT_RULE_BIT(family)
 static bool exit_rule_family(uint32_t used,uint32_t *family) {
     if(!used || (used&(used-1u))) return false;
@@ -527,6 +537,7 @@ static bool exit_discover(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
     struct kui_vmu_native_exit *out,uint32_t rules) {
     uint32_t used=0u,rule_family=0u;
+    const bool islands=(rules&EXIT_RULES_ISLANDS)!=0u;
 #else
 bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,
@@ -601,7 +612,8 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
          * loader and downgrade the image to the pair-only capability. */
         size_t firmware_entry=SIZE_MAX;
         int firmware=loaders||prologues?0:
-            firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry EXIT_RULES_VALUE(SIZE_MAX));
+            firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry EXIT_RULES_VALUE(SIZE_MAX)
+                EXIT_RULES_VALUE(islands));
         if(firmware<0 || (firmware && !firmware_exit_no_crt(p,bytes)) || prologues!=loaders ||
            (!firmware && !early_consumers(p,bytes,load,pair,selected EXIT_RULES_VALUE(ordinary?108u:78u))) ||
            (EXIT_RULES_PICK(loaders && !ordinary,loaders) &&
@@ -612,9 +624,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         if(loaders) windows[2]=(struct kui_vmu_native_patch_window){load+(uint32_t)selected,12u};
         if(firmware) windows[2]=(struct kui_vmu_native_patch_window){load+(uint32_t)firmware_entry,12u};
         for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
-        if(!kui_vmu_native_patch_no_interiors(image,bytes,load,windows,entries+extra_count)) return false;
+        if(!EXIT_NO_INTERIORS(islands)(image,bytes,load,windows,entries+extra_count)) return false;
 #if KUI_NATIVE_EXIT_RULES
-        if(rules && !exit_rule_family(used,&rule_family)) return false;
+        if((rules&EXIT_RULES_SECOND) && !exit_rule_family(used,&rule_family)) return false;
 #endif
         *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
             .family=firmware==2?KUI_VMU_NATIVE_EXIT_EARLY_FIRMWARE_LITERAL_POOL:
@@ -677,14 +689,14 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
        (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE))) {
         size_t firmware_entry=SIZE_MAX;
         if(firmware_exit_extra(p,bytes,load,pair,false,true,&pair_shape,&firmware_entry,
-               exec+exec_shape.boot)<=0 || !firmware_exit_no_crt(p,bytes)) return false;
+               exec+exec_shape.boot,islands)<=0 || !firmware_exit_no_crt(p,bytes)) return false;
         fourth=firmware_entry;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE);
     }
 #endif
     if(!count && !loader_prologue) {
         size_t firmware_entry=SIZE_MAX;
         int capability=firmware_exit_extra(p,bytes,load,pair,false,pvr,&pair_shape,&firmware_entry
-            EXIT_RULES_VALUE(SIZE_MAX));
+            EXIT_RULES_VALUE(SIZE_MAX) EXIT_RULES_VALUE(islands));
         if(capability<0) return false;
         if(capability) {
             if(!firmware_exit_no_crt(p,bytes)) return false;
@@ -761,9 +773,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         {load+(uint32_t)pair,12u},{load+(uint32_t)pair+pair_shape.second,12u},{load+(uint32_t)exec,12u}};
     if(entries==4u) windows[3]=(struct kui_vmu_native_patch_window){load+(uint32_t)crt,12u};
     for(size_t i=0;i<extra_count;i++) windows[entries+i]=additional[i];
-    if(!kui_vmu_native_patch_no_interiors(image,bytes,load,windows,entries+extra_count)) return false;
+    if(!EXIT_NO_INTERIORS(islands)(image,bytes,load,windows,entries+extra_count)) return false;
 #if KUI_NATIVE_EXIT_RULES
-    if(rules && !exit_rule_family(used,&rule_family)) return false;
+    if((rules&EXIT_RULES_SECOND) && !exit_rule_family(used,&rule_family)) return false;
 #endif
     *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
         .family=exec_shape.family,.load=load,.image_bytes=(uint32_t)bytes,.count=entries,
@@ -791,7 +803,14 @@ bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t 
     const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
     struct kui_vmu_native_exit *out) {
     return exit_discover(image,bytes,load,additional,extra_count,out,
-        (rules&~EXIT_RULES_SECOND)|EXIT_RULES_SECOND);
+        (rules&~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS))|EXIT_RULES_SECOND);
+}
+bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t extra_count,uint32_t rules,
+    struct kui_vmu_native_exit *out) {
+    rules&=~(EXIT_RULES_SECOND|EXIT_RULES_ISLANDS);
+    return exit_discover(image,bytes,load,additional,extra_count,out,
+        rules?rules|EXIT_RULES_SECOND|EXIT_RULES_ISLANDS:EXIT_RULES_ISLANDS);
 }
 #endif
 bool kui_vmu_native_exit_discover(const void *image,size_t bytes,uint32_t load,

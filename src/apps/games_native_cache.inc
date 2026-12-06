@@ -323,6 +323,14 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     struct native_repeat_record *repeat=NULL;
     uint8_t repeat_key[32];
     bool hit=false;
+#if KUI_NATIVE_EXIT_RULES
+    /* The data-word proof (docs/cdda-data-word-proof.md) runs where the exit
+     * rules may run and K-UI's switch is on. Its reader has no virtual card,
+     * so neither saved-proof writer (Virtual VMU On) ever sees its result. */
+    const uint32_t exit_rules=kui_native_exit_rules_allowed(package->data,package->info.payload_bytes,dual);
+    const bool proof_allowed=KUI_NATIVE_DATA_WORD_PROOF && exit_rules && !allow_persistent_cache;
+    bool proof=false;uint8_t proof_key[32];
+#endif
     /* One SHA-256 pass over the executable also keeps resumable 64 KiB
      * states, so the proved program prefix needs at most 64 KiB more hashing
      * instead of a second pass over the whole executable. */
@@ -351,10 +359,22 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
        !native_cache_in_tree(source_root,"/kui/gmcache")) {
         repeat=malloc(sizeof(*repeat));
         if(repeat) {
-            native_repeat_key(repeat_key,image_hash,map,package,dual);
+            native_repeat_key(repeat_key,image_hash,map,package,dual
+#if KUI_NATIVE_EXIT_RULES
+                ,false
+#endif
+                );
             kui_smash_launch_timing_phase(KUI_SMASH_UI_MDE_PROOF);
             KUI_SMASH_TIME_SPAN(repeat_replay,KUI_SMASH_UI_SDK_REPLAY);
             hit=native_repeat_read(repeat,repeat_key,boot,map,package,dual,&image_marks,image_hash,work);
+#if KUI_NATIVE_EXIT_RULES
+            /* Then a record stored through the data-word proof, under its
+             * own key; a K-UI without the proof never reads it. */
+            if(!hit && proof_allowed) {
+                native_repeat_key(proof_key,image_hash,map,package,dual,true);
+                proof=hit=native_repeat_read(repeat,proof_key,boot,map,package,dual,&image_marks,image_hash,work);
+            }
+#endif
             KUI_SMASH_TIME_END(repeat_replay);
             if(hit) {
                 kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,work->resolution.driver.image_bytes);
@@ -415,9 +435,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
          * runs the exit check a second time where today's check fails, with
          * the rules the module accepts and K-UI knows. With no bit this is
          * the call below. */
-        bool resolved=kui_vmu_native_resolution_cache_build_rules(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
+        bool resolved=kui_vmu_native_resolution_cache_build_proof(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
-            kui_native_exit_rules_allowed(package->data,package->info.payload_bytes,dual));
+            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof);
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_prefixed(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks);
@@ -434,8 +454,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
         /* A launch this preflight refuses leaves no record on the card, and
          * a record of an exit rule (family 12 or higher) is never saved
-         * here: this file is for Virtual VMU On, where no reader takes one. */
-        if(disk && work->resolution.exits.family<KUI_VMU_NATIVE_EXIT_RULE_FIRST && (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
+         * here: this file is for Virtual VMU On, where no reader takes one.
+         * Nor is a record through the data-word proof. */
+        if(disk && work->resolution.exits.family<KUI_VMU_NATIVE_EXIT_RULE_FIRST &&
+#if KUI_NATIVE_EXIT_RULES
+           !proof &&
+#endif
+           (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
                               !native_cache_pool_small(dual_lease,&work->resolution))) &&
            kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution) &&
            !native_cache_file_publish(path,work->wire,work->compare,cancel)) {
@@ -460,6 +485,10 @@ admit:
      * below then refuse. */
     if(log && work->resolution.exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)
         log("Native reader: exit rule family %u",(unsigned)work->resolution.exits.family);
+#if KUI_NATIVE_EXIT_RULES
+    /* The same for a result through the data-word proof, fresh or stored. */
+    if(log && proof)log("Native reader: data-word proof");
+#endif
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
      * that only the combined module's stage redirects. Other modules are
      * never seeded with one; their stage refuses the game as before. An
@@ -495,7 +524,11 @@ admit:
         KUI_VMU_NATIVE_CACHE_SEED_BYTES,work->wire,sizeof(work->wire))) {
         result=NATIVE_CACHE_READY;
         if(repeat && !hit && !allow_persistent_cache) {
+#if KUI_NATIVE_EXIT_RULES
+            memcpy(repeat->key,proof?proof_key:repeat_key,sizeof(repeat->key));
+#else
             memcpy(repeat->key,repeat_key,sizeof(repeat->key));
+#endif
             memcpy(repeat->wire,work->wire,sizeof(repeat->wire));
             native_repeat_seal(repeat,repeat->seal);
             *pending=repeat;repeat=NULL;

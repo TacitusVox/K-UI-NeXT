@@ -10,7 +10,11 @@ struct native_repeat_record {
     uint8_t key[32],seal[32],wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
 };
 static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
-    const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual) {
+    const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual
+#if KUI_NATIVE_EXIT_RULES
+    ,bool proof
+#endif
+    ) {
     /* Bump the format domain for incompatible lifetime/receipt semantics,
      * even if the underlying NVR detector and module did not change. */
     static const char domain[]="K-UI complete native reader proof v1";
@@ -19,6 +23,12 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
         package->info.payload_bytes,package->info.memory_bytes,package->info.crc32};
     struct kui_sha256 hash;kui_sha256_init(&hash);
     kui_sha256_update(&hash,domain,sizeof(domain));
+#if KUI_NATIVE_EXIT_RULES
+    /* A record through the data-word proof has its own key: the domain with
+     * this text added. Only a K-UI with the proof reads it. */
+    static const char data_word[]="data-word proof 1";
+    if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
+#endif
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));
     for(unsigned i=0u;i<sizeof(identity)/sizeof(identity[0]);++i) {

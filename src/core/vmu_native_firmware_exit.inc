@@ -62,7 +62,7 @@ static bool firmware_exit_pvr_pool(const uint8_t *p,size_t bytes,uint32_t load,s
  * A global address can resemble a MOV.W that reads part of the firmware
  * routine. Establish the entire pool's data role before discounting it. */
 static bool firmware_global_pool(const uint8_t *p,size_t n,uint32_t load,size_t source,
-    bool close_control,size_t *pool_out) {
+    bool close_control,size_t *pool_out EXIT_RULES_PARAM(bool islands)) {
     if(source&3u) return false;
     for(unsigned lane=0u;lane<4u;lane++) {
         size_t prefix=20u+4u*lane;
@@ -82,7 +82,7 @@ static bool firmware_global_pool(const uint8_t *p,size_t n,uint32_t load,size_t 
         }
         uint32_t function=u32(p+pool+36u);
         if(!globals || (function&1u) || !in_image(function,load,n,2u) ||
-           (close_control && !kui_vmu_native_patch_no_interior(p,n,load,load+(uint32_t)ret,
+           (close_control && !EXIT_NO_INTERIOR(islands)(p,n,load,load+(uint32_t)ret,
                (uint32_t)(pool+40u-ret)))) continue;
 
         /* Every occupied lane must have an encoded read of its declared
@@ -113,19 +113,20 @@ static bool firmware_global_pool(const uint8_t *p,size_t n,uint32_t load,size_t 
     return false;
 }
 static bool firmware_partial_from_pool(const uint8_t *p,size_t n,uint32_t load,
-    size_t source,bool close_control,size_t *pool) {
-    if(*pool==SIZE_MAX && !firmware_global_pool(p,n,load,source,close_control,pool)) return false;
+    size_t source,bool close_control,size_t *pool EXIT_RULES_PARAM(bool islands)) {
+    if(*pool==SIZE_MAX && !firmware_global_pool(p,n,load,source,close_control,pool
+       EXIT_RULES_VALUE(islands))) return false;
     return !(source&3u) && source>=*pool+20u && source<*pool+36u;
 }
 static int firmware_exit_closed(const uint8_t *p,size_t bytes,uint32_t load,size_t entry,
-    size_t pair,bool pvr,bool early) {
+    size_t pair,bool pvr,bool early EXIT_RULES_PARAM(bool islands)) {
     /* Split at the two exact internal branch destinations and the one
      * possible PVR-pool apparent branch destination. The separate scans
      * close every boundary and independently prove that source pool. */
     const struct kui_vmu_native_patch_window windows[4]={
         {load+(uint32_t)entry,16u},{load+(uint32_t)entry+16u,8u},
         {load+(uint32_t)entry+24u,30u},{load+(uint32_t)entry+54u,8u}};
-    if(!kui_vmu_native_patch_no_interiors(p,bytes,load,windows,4u)) return false;
+    if(!EXIT_NO_INTERIORS(islands)(p,bytes,load,windows,4u)) return false;
     if(pvr && !firmware_exit_pvr_pool(p,bytes,load,pair)) return false;
     uint32_t first=physical(load)+(uint32_t)entry,last=first+62u;
     /* The exact body references words 1,3,4,5. The two remaining shared
@@ -172,7 +173,8 @@ static int firmware_exit_closed(const uint8_t *p,size_t bytes,uint32_t load,size
             /* An apparent partial-word read is still refused when its
              * source has no independently proved public data role. */
             if(target>=first && target<last) {
-                if(!early || !firmware_partial_from_pool(p,bytes,load,at,true,&global_pool)) return false;
+                if(!early || !firmware_partial_from_pool(p,bytes,load,at,true,&global_pool
+                   EXIT_RULES_VALUE(islands))) return false;
             }
         }
     }
@@ -180,7 +182,7 @@ static int firmware_exit_closed(const uint8_t *p,size_t bytes,uint32_t load,size
 }
 static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
     size_t pair,bool early,bool pvr,const struct exit_shape *pair_shape,size_t *entry_out
-    EXIT_RULES_PARAM(size_t loader_boot)) {
+    EXIT_RULES_PARAM(size_t loader_boot) EXIT_RULES_PARAM(bool islands)) {
     if(!p || !entry_out || bytes<62u || bytes>UINT32_C(0xc00000) ||
        (load&3u) || !direct(load) || physical(load)<UINT32_C(0x0c010000) ||
        bytes>UINT32_C(0x0d000000)-physical(load) || pair>bytes ||
@@ -226,7 +228,7 @@ static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
     if(vectors!=(early?2u:3u) ||
        boots!=(early?0u:EXIT_RULES_PICK((loader_boot==SIZE_MAX?1u:2u),1u))) return -1;
     if(!matches) return 0;
-    int closed=extra==2u?firmware_exit_closed(p,bytes,load,selected,pair,pvr,early):0;
+    int closed=extra==2u?firmware_exit_closed(p,bytes,load,selected,pair,pvr,early EXIT_RULES_VALUE(islands)):0;
     if(!closed) return -1;
     *entry_out=selected;return closed;
 }
@@ -253,7 +255,7 @@ bool kui_vmu_native_exit_literal_pool_valid(const void *image,size_t n,
         if((op&0xf000u)!=0x9000u) continue;
         size_t target=at+4u+2u*(op&255u);
         if(target>=entry && target<entry+62u &&
-           !firmware_partial_from_pool(p,n,e->load,at,false,&pool)) return false;
+           !firmware_partial_from_pool(p,n,e->load,at,false,&pool EXIT_RULES_VALUE(false))) return false;
     }
     return pool!=SIZE_MAX;
 }

@@ -190,5 +190,13 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
     struct kui_vmu_native_exit *out);
+/* The data-word proof pass (docs/cdda-data-word-proof.md), for a program
+ * both calls above refused: the same complete check with every interior scan
+ * using the literal island proof. With no rule bit it is the first call's
+ * check (an ordinary family); with bits it is the second call's (exactly one
+ * rule, its family). Out and overlap behave as above. */
+bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
+    struct kui_vmu_native_exit *out);
 #endif
 #endif

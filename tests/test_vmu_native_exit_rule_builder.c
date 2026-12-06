@@ -22,6 +22,7 @@
 #define kui_vmu_native_exit_literal_pool_valid fake_pool
 #define kui_vmu_native_exit_discover_guarded fake_first
 #define kui_vmu_native_exit_discover_rules fake_second
+#define kui_vmu_native_exit_discover_proof fake_third
 #include "../src/core/vmu_native_resolution_cache.c"
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,6 +35,11 @@ static struct {
     uint32_t second_family; /* 0: the second pass refuses */
     unsigned first_calls,second_calls,first_windows,second_windows;
     uint32_t second_rules;
+    /* The data-word proof pass: the family each of its two calls gives (0:
+     * it refuses), and the bits each call was handed. */
+    uint32_t third_family_plain,third_family_rules;
+    unsigned third_calls,third_windows;
+    uint32_t third_rules[2];
 } io;
 static const uint32_t submit=UINT32_C(0x8c010100),initializer=UINT32_C(0x8c010200),release_at=UINT32_C(0x8c010300);
 bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
@@ -110,6 +116,18 @@ bool fake_second(const void *image,size_t n,uint32_t address,const struct kui_vm
     if(!io.second_family)return false;
     exits(out,n,io.second_family);return true;
 }
+bool fake_third(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
+    size_t count,uint32_t rules,struct kui_vmu_native_exit *out) {
+    (void)image;CHECK(address==load);windows_checked(w,count);
+    /* Only after both passes refused, on the same program; no rule first. */
+    CHECK(io.first_calls==1u && io.second_calls==1u && io.third_calls<2u);
+    CHECK(io.third_calls?rules!=0u:rules==0u);
+    io.third_rules[io.third_calls++]=rules;io.third_windows=(unsigned)count;
+    memset(out,0,sizeof(*out));
+    uint32_t family=rules?io.third_family_rules:io.third_family_plain;
+    if(!family)return false;
+    exits(out,n,family);return true;
+}
 static uint8_t image[1024],wire[1024];
 static void program(void) {
     for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
@@ -119,12 +137,19 @@ static void program(void) {
     for(unsigned i=0;i<10u;i++) {p[2u*i]=(uint8_t)ops[i];p[2u*i+1u]=(uint8_t)(ops[i]>>8);}
     p[6u+2u*7u]=0x0fu;p[6u+2u*7u+1u]=0xffu;
 }
+static bool proof_out;
 static bool run(uint32_t rules,struct kui_vmu_native_resolution *out) {
     io.first_calls=io.second_calls=io.first_windows=io.second_windows=0u;io.second_rules=0u;
+    io.third_calls=io.third_windows=0u;io.third_rules[0]=io.third_rules[1]=0u;
     struct kui_sha256_prefix marks={0};uint8_t whole[32];
     kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
     memset(wire,0xa5,sizeof(wire));
-    bool result=kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),out,&marks,rules);
+    proof_out=true;
+    bool result=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)?
+        kui_vmu_native_resolution_cache_build_proof(image,sizeof(image),load,wire,sizeof(wire),out,&marks,rules,&proof_out):
+        kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),out,&marks,rules);
+    if(!(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF))proof_out=false;
+    else if(!result)CHECK(!proof_out);
     kui_sha256_prefix_free(&marks);
     if(!result) for(unsigned i=0;i<sizeof(wire);i++) CHECK(wire[i]==0xa5u);
     return result;
@@ -186,7 +211,64 @@ int main(void) {
     io.first_calls=io.second_calls=0u;
     CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
         io.first_calls==1u && !io.second_calls);
+    /* The data-word proof pass (docs/cdda-data-word-proof.md). */
+    const uint32_t P=KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+    io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.deferred=false;
+    /* Today's check or round 1's pass gives the record: no proof pass. */
+    io.first_passes=true;io.third_family_plain=io.third_family_rules=KUI_VMU_NATIVE_EXIT_FAMILY;
+    CHECK(run(63u|P,&out) && !io.second_calls && !io.third_calls && !proof_out && wire[20]==1u);
+    io.first_passes=false;io.second_family=12u;
+    CHECK(run(63u|P,&out) && io.second_calls==1u && io.second_rules==63u && !io.third_calls && !proof_out);
+    CHECK(out.exits.family==12u);
+    /* Both refuse. Without the bit: no proof pass (build_rules drops the
+     * bit as well). With it: first with no rule, an ordinary record. */
+    io.second_family=0u;
+    CHECK(!run(63u,&out) && !io.third_calls);
+    {
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        io.first_calls=io.second_calls=io.third_calls=0u;
+        CHECK(!kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,63u|P) &&
+            io.second_calls==1u && io.second_rules==63u && !io.third_calls);
+        kui_sha256_prefix_free(&marks);
+    }
+    io.third_family_plain=KUI_VMU_NATIVE_EXIT_FAMILY;io.third_family_rules=0u;
+    CHECK(run(63u|P,&out) && io.third_calls==1u && io.third_rules[0]==0u && io.third_windows==3u && proof_out);
+    CHECK(out.exits.family==KUI_VMU_NATIVE_EXIT_FAMILY && wire[20]==1u);
+    /* The plain one refuses: then with the rules, exactly the rule bits;
+     * the result is that rule's family and kind 6. */
+    io.third_family_plain=0u;io.third_family_rules=12u;
+    for(uint32_t rules=1u;rules<64u;rules+=5u) {
+        CHECK(run(rules|P,&out) && io.third_calls==2u && io.third_rules[1]==rules && proof_out);
+        CHECK(out.exits.family==12u && wire[20]==6u);
+    }
+    /* Both refuse: no record, and the output says no proof. */
+    io.third_family_rules=0u;
+    CHECK(!run(63u|P,&out) && io.third_calls==2u && !proof_out);
+    /* A proof-pass result that is not a rule family's record is no record. */
+    io.third_family_rules=18u;
+    CHECK(!run(63u|P,&out) && io.third_calls==2u && !proof_out);
+    /* The bit alone, with no rule bit: nothing past today's check. */
+    io.third_family_plain=KUI_VMU_NATIVE_EXIT_FAMILY;
+    CHECK(!run(P,&out) && io.first_calls==1u && !io.second_calls && !io.third_calls && !proof_out);
+    /* Never for the deferred start-up, nor without an SDK allocator. */
+    io.deferred=true;
+    CHECK(!run(63u|P,&out) && !io.second_calls && !io.third_calls && !proof_out);
+    io.deferred=false;io.heap=KUI_VMU_NATIVE_HEAP_NONE;
+    CHECK(!run(63u|P,&out) && io.first_windows==1u && !io.second_calls && !io.third_calls && !proof_out);
+    io.heap=KUI_VMU_NATIVE_HEAP_FOUND;
+    /* The strict path for an untrusted record has no proof pass: a record
+     * through the proof is refused there. */
+    io.third_family_plain=KUI_VMU_NATIVE_EXIT_FAMILY;
+    CHECK(run(63u|P,&out) && proof_out);
+    {
+        uint8_t record[1024];memcpy(record,wire,sizeof(record));
+        io.first_calls=io.second_calls=io.third_calls=0u;
+        CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
+            io.first_calls==1u && !io.second_calls && !io.third_calls);
+    }
     printf("Exit rule builder: %u checks passed; second pass only after a failed first, with the given bits, "
-        "never for the deferred start-up, a program without an SDK allocator or the strict path\n",checks);
+        "never for the deferred start-up, a program without an SDK allocator or the strict path; "
+        "the data-word proof pass only after both, only with its bit, no rule first\n",checks);
     return 0;
 }

@@ -7,6 +7,11 @@
 #include <stdint.h>
 static uint32_t test_kui_exit_rule_bits;
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS test_kui_exit_rule_bits
+/* K-UI's data-word proof switch, a variable here so that a test can turn
+ * it off as K-UI's recipe would (docs/cdda-data-word-proof.md). */
+#include <stdbool.h>
+static bool test_kui_data_word_proof=true;
+#define KUI_NATIVE_DATA_WORD_PROOF test_kui_data_word_proof
 #endif
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
@@ -45,6 +50,9 @@ static struct {
     /* Exit rules: the family whose rule alone admits the authored program
      * (0: an ordinary program), and the bits the launch check handed over. */
     uint32_t rule_family,rules_seen;unsigned rule_builds;
+    /* The data-word proof: the family a program gets only through it (0:
+     * none), and whether the launch check asked for it. */
+    uint32_t proof_family;bool proof_seen;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
 void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t bytes) {
@@ -196,6 +204,31 @@ static bool fixture_build_rules(const void *image,size_t bytes,uint32_t address,
     return kui_vmu_native_resolution_cache_build_rules(image,bytes,address,wire,wire_bytes,out,marks,rules);
 }
 #define kui_vmu_native_resolution_cache_build_rules fixture_build_rules
+/* A program only the data-word proof admits: refused without its bit (or
+ * without a rule bit beside it); with it the record of its family. */
+static bool fixture_build_proof(const void *image,size_t bytes,uint32_t address,void *wire,
+    size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
+    bool *proof) {
+    if(proof)*proof=false;
+    io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+    if(io.authored_resolution && io.proof_family) {
+        io.rules_seen=rules;++io.rule_builds;++io.builds;
+        if(!io.proof_seen || !rules ||
+           (io.proof_family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST &&
+            !(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(io.proof_family))))return false;
+        mock(image,bytes,out);
+        if(io.proof_family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)rule_exits(out,io.proof_family);
+        if(io.forced_pool) {
+            out->call.entry_begin=io.forced_pool;
+            out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
+        }
+        if(proof)*proof=true;
+        return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
+    }
+    return fixture_build_rules(image,bytes,address,wire,wire_bytes,out,marks,rules);
+}
+#define kui_vmu_native_resolution_cache_build_proof fixture_build_proof
 #endif
 static void *fixture_malloc(size_t bytes) {
     ++io.allocations;
@@ -210,6 +243,7 @@ static void *fixture_malloc(size_t bytes) {
 #undef malloc
 #undef kui_vmu_native_resolution_cache_build_prefixed
 #undef kui_vmu_native_resolution_cache_build_rules
+#undef kui_vmu_native_resolution_cache_build_proof
 #undef kui_vmu_native_resolution_cache_replay_hashed
 #undef kui_vmu_native_program_extent
 
@@ -1272,6 +1306,108 @@ static void exit_rule_tests(void) {
     puts("PASS exit rules in the launch check: module record and K-UI's bits, fresh and stored, refusals with their lines, the pool rule after the family's line, nothing under KUI/VMU/native-cache");
 }
 #endif
+#if KUI_NATIVE_EXIT_RULES
+/* The data-word proof in K-UI's launch check (docs/cdda-data-word-proof.md,
+ * round 2's spec, K-UI items 1 to 5). */
+static enum native_cache_result proof_launch(const uint8_t *boot,size_t bytes,uint32_t family,bool vmu_on,
+    uint32_t pool_bytes) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;io.proof_family=family;
+    if(pool_bytes) {io.forced_pool=UINT32_C(0x8cdb0000);io.forced_pool_bytes=pool_bytes;}
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Proof",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed && !standalone);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        size_t program_bytes;CHECK(kui_vmu_native_program_extent(boot,bytes,load,&program_bytes));
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,program_bytes,load,wire,1024u,pin,&out));
+        const bool rule=family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST;
+        CHECK(out.exits.family==(rule?family:KUI_VMU_NATIVE_EXIT_FAMILY) && get32(wire+20u)==(rule?6u:1u));
+    } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {
+    uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
+    native_repeat_key(key,hash,&map,&package,true,proof);native_repeat_path(path,key);
+    int at=node_find(path);return at>=0 && disk[at].exists;
+}
+static unsigned stored_count(void) {
+    unsigned stored=0u;
+    for(unsigned i=0;i<20u;i++)
+        if(disk[i].exists && !disk[i].directory && !strncmp(disk[i].path,"0:/KUI/GMCACHE/",15u))++stored;
+    return stored;
+}
+static void data_word_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
+    const uint32_t all=63u;const char *line="Native reader: data-word proof";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;
+    const uint32_t families[]={KUI_VMU_NATIVE_EXIT_FAMILY,12u,14u,17u};
+    for(unsigned f=0;f<sizeof(families)/sizeof(families[0]);f++) {
+        const uint32_t family=families[f];const bool rule=family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST;
+        char family_line[80];snprintf(family_line,sizeof(family_line),"Native reader: exit rule family %u",(unsigned)family);
+        /* A module without the record, or one of another version: no proof,
+         * today's answer. */
+        for(unsigned kind=0;kind<2u;kind++) {
+            rule_module(boot,sizeof(boot),kind!=0u,all);
+            if(kind) {module[KUI_NATIVE_EXIT_RULE_OFFSET+8u]=2u;memcpy(before,module,sizeof(module));}
+            CHECK(proof_launch(boot,sizeof(boot),family,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+            CHECK(!io.proof_seen && !logged(line) && logged("Native reader: SDK not recognized; the stage would stop"));
+        }
+        /* The record, K-UI's switch, Virtual VMU Off: READY, the line, and
+         * the repeat record under the proof's own key only. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(proof_launch(boot,sizeof(boot),family,false,0u)==NATIVE_CACHE_READY);
+        CHECK(io.proof_seen && io.rules_seen==all && logged(line) && logged(family_line)==rule);
+        CHECK(stored_count()==1u && stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
+        if(rule) CHECK(strstr(log_text,family_line)<strstr(log_text,line));
+        /* Read back, replayed and admitted, with the line again. */
+        CHECK(proof_launch(boot,sizeof(boot),family,false,0u)==NATIVE_CACHE_READY);
+        CHECK(!io.builds && io.replays==1u && logged(line) && logged(family_line)==rule);
+        /* K-UI's switch off: the stored record is never read, the program
+         * is refused as today, and nothing is asked of the builder. */
+        test_kui_data_word_proof=false;
+        CHECK(proof_launch(boot,sizeof(boot),family,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.replays && !io.proof_seen && io.builds==1u && !logged(line));
+        test_kui_data_word_proof=true;
+        /* K-UI's rule bits all dropped: no proof either. */
+        test_kui_exit_rule_bits=0u;
+        CHECK(proof_launch(boot,sizeof(boot),family,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.replays && !io.proof_seen && !logged(line));
+        test_kui_exit_rule_bits=all;
+        /* Virtual VMU On: the proof's reader has no virtual card; the proof
+         * is not asked for and nothing is written under KUI/VMU/native-cache. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(proof_launch(boot,sizeof(boot),family,true,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.proof_seen && !logged(line));
+        /* The pool rule refuses after the proof's line. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(proof_launch(boot,sizeof(boot),family,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
+        CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the"));
+        /* A rule family through the proof needs that rule's bit. */
+        if(rule) {
+            rule_module(boot,sizeof(boot),true,all&~KUI_VMU_NATIVE_EXIT_RULE_BIT(family));
+            CHECK(proof_launch(boot,sizeof(boot),family,false,0u)==NATIVE_CACHE_UNSUPPORTED && !logged(line));
+        }
+    }
+    /* An ordinary program and a rule's program: asked for nothing new, no
+     * line, stored under the present key as before. */
+    rule_module(boot,sizeof(boot),true,all);
+    CHECK(rule_launch(boot,sizeof(boot),0u,false,0u,true)==NATIVE_CACHE_READY && !logged(line));
+    CHECK(stored_count()==1u && stored_at(boot,sizeof(boot),false));
+    rule_module(boot,sizeof(boot),true,all);
+    CHECK(rule_launch(boot,sizeof(boot),13u,false,0u,true)==NATIVE_CACHE_READY && !logged(line));
+    CHECK(stored_at(boot,sizeof(boot),false) && !stored_at(boot,sizeof(boot),true));
+    test_kui_exit_rule_bits=0u;
+    puts("PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, "
+        "its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache");
+}
+#endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
 #endif
@@ -1307,6 +1443,7 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     advisory_alias_publication_faults();
 #if KUI_NATIVE_EXIT_RULES
     exit_rule_tests();
+    data_word_tests();
 #endif
     uint8_t authored[1024];
     for(unsigned i=0;i<sizeof(authored);i++)authored[i]=(uint8_t)(i*17u+1u);

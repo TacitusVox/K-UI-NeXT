@@ -65,6 +65,17 @@ bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t ima
 bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules);
+/* The data-word proof (docs/cdda-data-word-proof.md). With this bit beside
+ * at least one rule bit, where both passes above refuse a program that has
+ * an SDK allocator and not the deferred start-up, the builder runs the same
+ * two checks once more with the literal island proof in every interior scan
+ * (kui_vmu_native_exit_discover_proof): first with no rule, then with the
+ * rules. *proof (if given) says whether the result came through it. Without
+ * the bit this is the call above, and *proof is false. */
+#define KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF UINT32_C(0x40000000)
+bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
+    uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
+    const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);
 #endif
 /* Encode already completely discovered metadata. This only checks schema;
  * it does NOT certify that discovery took place. A caller that pins this

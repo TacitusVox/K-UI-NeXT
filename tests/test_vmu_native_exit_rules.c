@@ -517,8 +517,61 @@ static void rule_f_tests(void) {
     fixture();enlarge();data_word(exec+0x78u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
     pvr_pair_ordinary_loader();enlarge();data_word(exec+0x78u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
 }
+/* The data-word proof pass (docs/cdda-data-word-proof.md): the same check
+ * with the literal island proof in every interior scan. An island at 0x5a0
+ * whose 2-byte constant reads as a BRA into the pair's first window: today's
+ * check and the second pass refuse it, the proof pass gives the program's
+ * own record, and without the constant's load it refuses as well. */
+static void island_into_pair(void) {
+    halfword(image+0x5a0u,0x000bu);halfword(image+0x5a2u,9u);
+    halfword(image+0x5a4u,(uint16_t)(0xa000u|((0x202u-0x5a8u)/2u&4095u)));
+    short_load(0x560u,2u,0x5a4u,(uint16_t)(0xa000u|((0x202u-0x5a8u)/2u&4095u)));
+}
+static bool proof_pass(const unsigned char *data,size_t bytes,uint32_t rules,struct kui_vmu_native_exit *out) {
+    memset(out,0xa5,sizeof(*out));
+    bool result=kui_vmu_native_exit_discover_proof(data,bytes,load,NULL,0u,rules,out);
+    if(!result) {struct kui_vmu_native_exit zero={0};CHECK(!memcmp(out,&zero,sizeof(*out)));}
+    return result;
+}
+static void proof_tests(void) {
+    struct kui_vmu_native_exit plain,proved;
+    /* Today's program: the proof pass with no rule is today's answer, with
+     * the rules it is no rule's (no rule took it). */
+    fixture();CHECK(today(image,sizeof(image),&plain));
+    CHECK(proof_pass(image,sizeof(image),0u,&proved) && !memcmp(&plain,&proved,sizeof(plain)));
+    CHECK(!proof_pass(image,sizeof(image),all_rules,&proved));
+    /* With the island: refused by today's check and every rule; the proof
+     * pass with no rule gives the same ordinary record. */
+    fixture();island_into_pair();
+    CHECK(!today(image,sizeof(image),&proved));no_rule(image,sizeof(image));
+    CHECK(proof_pass(image,sizeof(image),0u,&proved) && !memcmp(&plain,&proved,sizeof(plain)));
+    CHECK(proved.family<KUI_VMU_NATIVE_EXIT_RULE_FIRST);
+    CHECK(!proof_pass(image,sizeof(image),all_rules,&proved));
+    /* The constant unread, or the island opened by BSR: refused. */
+    fixture();island_into_pair();halfword(image+0x560u,9u);
+    CHECK(!proof_pass(image,sizeof(image),0u,&proved));
+    fixture();island_into_pair();halfword(image+0x5a0u,0xb000u|((0x700u-0x5a4u)/2u));
+    CHECK(!proof_pass(image,sizeof(image),0u,&proved));
+    /* A rule's program with the island: the second pass refuses it, the
+     * proof pass gives the rule's own record under its bit alone. */
+    struct kui_vmu_native_exit rule;
+    pvr_pair_alone();CHECK(rules_pass(image,sizeof(image),load,NULL,0u,
+        KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY),&rule));
+    island_into_pair();no_rule(image,sizeof(image));
+    CHECK(!proof_pass(image,sizeof(image),0u,&proved));
+    for(uint32_t rules=1u;rules<=all_rules;++rules) {
+        bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY))!=0u;
+        CHECK(proof_pass(image,sizeof(image),rules,&proved)==expected);
+        if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
+    }
+    /* Out overlapping the image refuses without a write, as the others. */
+    fixture();island_into_pair();
+    CHECK(!kui_vmu_native_exit_discover_proof(image,sizeof(image),load,NULL,0u,0u,
+        (struct kui_vmu_native_exit *)(void *)(image+0x700u)));
+}
 int main(void) {
     checks=0u;
+    proof_tests();
     rule_a_tests();
     rule_b_tests();
     rule_c_tests();

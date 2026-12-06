@@ -20,6 +20,12 @@
 #ifndef KUI_NATIVE_EXIT_RULE_KUI_BITS
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3f
 #endif
+/* The data-word proof (docs/cdda-data-word-proof.md): K-UI runs it where the
+ * rules above may run. 1 in K-UI's recipe; K-UI withdraws it by 0, with no
+ * new reader: a K-UI without it never reads a record stored through it. */
+#ifndef KUI_NATIVE_DATA_WORD_PROOF
+#define KUI_NATIVE_DATA_WORD_PROOF 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
