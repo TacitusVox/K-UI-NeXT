@@ -165,6 +165,18 @@ _start:
     .ascii "KUICEM01"
     .long 1,KUI_RETAIL_CE_MAP_RECORD
 #endif
+#if defined(KUI_RETAIL_STAGE_LIVE_LIMIT) && KUI_RETAIL_STAGE_LIVE_LIMIT
+    /* docs/cdda-sakatsuku-option-b.md, design B1: the stage's live limit.
+     * K-UI admits an SDK pool from this limit up only on a module with this
+     * record at payload 0x140, the CE map record's slot above. */
+#if KUI_RETAIL_CE_MAP_RECORD
+#error "The stage live limit record and the CE map record share payload 0x140"
+#endif
+#include "kui/stage_live_limit.h"
+    .section .ce_map_capability,"a"
+    .ascii KUI_STAGE_LIVE_LIMIT_MAGIC
+    .long KUI_STAGE_LIVE_LIMIT_VERSION,KUI_RETAIL_STAGE_LIVE_LIMIT
+#endif
 #if KUI_NATIVE_BACKGROUND_MAP160 || KUI_NATIVE_STANDALONE_MAP128
 #include "kui/native_map_capacity.h"
     .section .native_map_capability,"a"

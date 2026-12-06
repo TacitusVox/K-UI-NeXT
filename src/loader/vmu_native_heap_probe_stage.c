@@ -4,6 +4,7 @@
 #error Native heap adapter requires its isolated native build
 #endif
 #include "kui/vmu_native_mode.h"
+#include "kui/stage_live_limit.h"
 #include "kui/vmu_native_background.h"
 #include "kui/native_session.h"
 #if KUI_SMASH_PHASE_DIAGNOSTIC
@@ -288,12 +289,22 @@ static uint32_t native_arena;
  * stage memory: a legal tail allocation may contain the old relay stack. */
 static uint8_t native_installer_stack[UINT32_C(0x10000)] __attribute__((aligned(32)));
 extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
+#if defined(KUI_RETAIL_STAGE_LIVE_LIMIT) && KUI_RETAIL_STAGE_LIVE_LIMIT
+/* docs/cdda-sakatsuku-option-b.md, design B1: once the game's heap
+ * initializer has run, the stage uses nothing at or above its live limit
+ * (retail_stage.ld places the relay-only buffers there and checks the rest).
+ * The bottom placement is the one that runs after it; the arena keeps the
+ * whole BSS. */
+#define NATIVE_BOTTOM_STAGE_END UINT32_C(KUI_RETAIL_STAGE_LIVE_LIMIT)
+#else
+#define NATIVE_BOTTOM_STAGE_END ((uint32_t)(uintptr_t)__retail_stage_bss_end)
+#endif
 static bool __attribute__((noipa)) allocation_safe(uint32_t begin,uint32_t bytes) {
     if(native_arena) return kui_vmu_native_stage_arena_safe(exec_bytes,
         KUI_RETAIL_STAGE_ADDRESS,(uint32_t)(uintptr_t)__retail_stage_bss_end,begin,bytes);
 #if KUI_NATIVE_CURRENT_BOTTOM_HEAP
     return kui_vmu_native_stage_bottom_allocation_safe(&native_heap,exec_bytes,
-        KUI_RETAIL_STAGE_ADDRESS,(uint32_t)(uintptr_t)__retail_stage_bss_end,begin,bytes);
+        KUI_RETAIL_STAGE_ADDRESS,NATIVE_BOTTOM_STAGE_END,begin,bytes);
 #else
     return kui_vmu_native_stage_allocation_safe(&native_heap,exec_bytes,
         KUI_RETAIL_STAGE_ADDRESS,(uint32_t)(uintptr_t)__retail_stage_bss_end,begin,bytes);
