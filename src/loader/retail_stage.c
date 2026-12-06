@@ -1423,6 +1423,29 @@ static void leftover_clear(void) {
     retail_display_values("LEFTOVER CLEARED BEGIN END VB",(uint32_t[3]){begin,end,vb},3u);
 }
 #endif
+
+#if KUI_STAGE_LOW_CHECK
+#if defined(KUI_RETAIL_CE) || !KUI_RETAIL_LOW_RESIDENT || !defined(KUI_RETAIL_LOW_ASYNC_LIMIT) || \
+    !KUI_STAGE_LEFTOVER_CLEAR
+#error "The low-area check belongs to the native CD music reader's stage only"
+#endif
+#include "kui/stage_low_check.h"
+/* docs/cdda-kanon-monaco-diagnosis.md ("Monaco: the start-up stack reaches
+ * the low reader"). The low reader's linked bytes as they stand just before
+ * bootstrap 2, after its own start; the heap hook compares the live bytes
+ * with them. The copy is stage memory, above 8CE00000. */
+#define LOW_CHECK_BYTES (KUI_RETAIL_LOW_ASYNC_LIMIT-KUI_RETAIL_LOW_RESIDENT_ADDRESS)
+static uint32_t low_check_copy[LOW_CHECK_BYTES/4u];
+static uint32_t low_check_bytes;
+static void low_check_snapshot(void) {
+    if(!resident_bytes || resident_bytes>sizeof(low_check_copy) || (resident_bytes&3u) ||
+       KUI_RETAIL_RESIDENT_ADDRESS!=KUI_RETAIL_LOW_RESIDENT_ADDRESS)
+        stopped("LOW CHECK COPY BOUNDS FAILED",(uint32_t)resident_bytes);
+    const volatile uint32_t *low=(const volatile uint32_t *)(uintptr_t)KUI_RETAIL_RESIDENT_ADDRESS;
+    for(uint32_t i=0;i<resident_bytes/4u;++i)low_check_copy[i]=low[i];
+    low_check_bytes=(uint32_t)resident_bytes;
+}
+#endif
 static void install_resident(void) {
     size_t bytes=resident_bytes;
     if(!bytes || bytes>resident_limit-KUI_RETAIL_RESIDENT_ADDRESS)
@@ -1824,6 +1847,11 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #endif
 #if KUI_SMASH_MENU_LOADER && KUI_SMASH_CARD_SESSION && KUI_SMASH_PHASE_DIAGNOSTIC
     smash_outer_return_mark(UINT32_C(0x115));
+#endif
+#if KUI_STAGE_LOW_CHECK
+    /* The last thing before bootstrap 2: nothing of the stage writes into
+     * the low area after this copy. */
+    low_check_snapshot();
 #endif
     kui_retail_bootstrap_enter();
 #endif

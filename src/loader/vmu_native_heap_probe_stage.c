@@ -557,6 +557,53 @@ static void __attribute__((noipa)) native_arena_install(volatile struct kui_vmu_
 #endif
 }
 #endif
+#if KUI_STAGE_LOW_CHECK
+/* docs/cdda-kanon-monaco-diagnosis.md ("Monaco: the start-up stack reaches
+ * the low reader"). At the heap hook, before anything of the hook uses the
+ * low reader, compare it with the copy taken just before bootstrap 2:
+ * through P1 (what the CPU sees) and P2 (what RAM holds, which an
+ * instruction fetch gets). Monaco's step 5 is predicted to have written
+ * its saved registers at 8C0073C0..8C0073DF; those two rows are shown. */
+#define LOW_CHECK_WORDS_AT UINT32_C(0x8c0073c0)
+static void low_check_page(const char *title,const struct kui_stage_low_result *cpu,
+                           uint32_t memory,uint32_t sp) {
+    retail_display_restore(&display);
+    retail_display_line(title);
+    retail_display_values("LOW BYTES  SP AT HOOK",(const uint32_t[2]){low_check_bytes,sp},2u);
+    retail_display_values("CHANGED WORDS CPU  MEMORY",(const uint32_t[2]){cpu->changed,memory},2u);
+    if(!cpu->changed)return;
+    retail_display_values("RUNS  FIRST  LAST",(const uint32_t[3]){cpu->runs,cpu->first,cpu->last},3u);
+    for(uint32_t i=0;i<cpu->runs && i<KUI_STAGE_LOW_RUNS;++i)
+        retail_display_values("",(const uint32_t[3]){i+1u,cpu->run_begin[i],cpu->run_end[i]},3u);
+    const volatile uint32_t *w=(const volatile uint32_t *)(uintptr_t)LOW_CHECK_WORDS_AT;
+    retail_display_values("WORDS 8C0073C0",(const uint32_t[4]){w[0],w[1],w[2],w[3]},4u);
+    retail_display_values("WORDS 8C0073D0",(const uint32_t[4]){w[4],w[5],w[6],w[7]},4u);
+    retail_display_hex("GUARD",*(const volatile uint32_t *)(uintptr_t)KUI_RETAIL_HOOK_STACK_BOTTOM);
+}
+static void low_check_compare(struct kui_stage_low_result *cpu,uint32_t *memory) {
+    struct kui_stage_low_result ram;
+    kui_stage_low_compare((const volatile uint32_t *)(uintptr_t)KUI_RETAIL_RESIDENT_ADDRESS,
+        low_check_copy,low_check_bytes/4u,KUI_RETAIL_RESIDENT_ADDRESS,cpu);
+    kui_stage_low_compare((const volatile uint32_t *)(uintptr_t)
+        (KUI_RETAIL_RESIDENT_ADDRESS|UINT32_C(0x20000000)),
+        low_check_copy,low_check_bytes/4u,KUI_RETAIL_RESIDENT_ADDRESS,&ram);
+    *memory=ram.changed;
+}
+static void low_check_at_hook(uint32_t sp) {
+    struct kui_stage_low_result cpu;uint32_t memory;
+    if(!low_check_bytes || low_check_bytes>sizeof(low_check_copy))
+        stopped("LOW CHECK HAS NO COPY",low_check_bytes);
+    low_check_compare(&cpu,&memory);
+    if(!cpu.changed && !memory) {
+        retail_display_line("LOW AREA UNCHANGED AT HEAP HOOK");
+        retail_display_hex("SP AT HOOK",sp);
+        retail_display_pause(180u);
+        return;
+    }
+    low_check_page("LOW AREA CHANGED BEFORE HEAP HOOK",&cpu,memory,sp);
+    stopped("LOW AREA CHANGED - PHOTO THEN POWER OFF",cpu.changed);
+}
+#endif
 void kui_vmu_observe_stage_install(void) {
 #if KUI_SMASH_PHASE_TEXT
     kui_smash_phase_stage_mark(KUI_SMASH_PHASE_INSTALL_BEGIN);
@@ -565,6 +612,9 @@ void kui_vmu_observe_stage_install(void) {
     uint32_t sr;__asm__ volatile("stc sr,%0":"=r"(sr));
     if(((sr>>4)&15u)!=15u || c->status!=KUI_VMU_OBS_BOOT_INITIALIZING)
         native_report(3u,sr);
+#if KUI_STAGE_LOW_CHECK
+    low_check_at_hook(c->entry_sp);
+#endif
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 20 HEAP INITIALIZER RETURNED");
 #endif
