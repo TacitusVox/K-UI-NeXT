@@ -1,0 +1,96 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Sakatsuku-Pool-Watch-06DEC2026-1548-CST-389f5ac-5b44639.zip",
+  "prepared": "2026-12-06 15:48 CST (America/Chicago)",
+  "round": "CD music, Sakatsuku with CD music On: the pool-watch run, one test run (docs/cdda-sakatsuku-pool-watch.md)",
+  "source_commit": "5b44639a2379bcd6414e270953eb5f149b99304d",
+  "source_commits": "2cd718eb and 24c176ea (B1's reader commits 57a44eac and 41d5b94a reapplied), 5b44639a (the pool watch)",
+  "gui": {
+    "build": "389f5acbe5d2",
+    "replaced": true,
+    "previous": "0d54cb6e4771",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py --commit 389f5acb: Main 31279870 and the Windows CE line 3f757bc2 contained; this line's missing commits are only B1's own withdrawal (its reverts and record)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3856792,
+      "sha256": "15ba72fcb82ca4b4608b43179c13a54e13dbb825d1caa26a2111f7b805ba948d",
+      "runtime": {
+        "format": 1,
+        "build": "389f5acbe5d2",
+        "payload_bytes": 3856728,
+        "memory_bytes": 8224484,
+        "crc32": "ec486583"
+      },
+      "status": "replaced: K-UI 389f5acbe5d2 (B1's, its delivered bytes); identical to KUI/runtime.kui",
+      "recipe": "the B1 delivery's bytes, kept in docs/evidence/cdda-sakatsuku-b1/kui-runtime-389f5acbe5d2.kui"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3856792,
+      "sha256": "15ba72fcb82ca4b4608b43179c13a54e13dbb825d1caa26a2111f7b805ba948d",
+      "runtime": {
+        "format": 1,
+        "build": "389f5acbe5d2",
+        "payload_bytes": 3856728,
+        "memory_bytes": 8224484,
+        "crc32": "ec486583"
+      },
+      "status": "replaced: K-UI 389f5acbe5d2, the K-UI of the failing B1 run. Against A2 0d54cb6e4771: for an SDK pool on a reader module that records a stage live limit, the stage window ends at that limit",
+      "recipe": "the B1 delivery's bytes, kept in docs/evidence/cdda-sakatsuku-b1/kui-runtime-389f5acbe5d2.kui"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 358172,
+      "sha256": "161f1edb3a30b7aa7bc90a67b2f96f8f6b316fea060c037732b94b68ac934723",
+      "runtime": {
+        "format": 1,
+        "build": "5b44639a2379",
+        "payload_bytes": 358108,
+        "memory_bytes": 358108,
+        "crc32": "ac05ef70"
+      },
+      "status": "replaced: the pool-watch test reader 5b44639a2379, B1's reader 41d5b94ad737 with TOY_POOL_WATCH on: a veneer over the tail32 allocator's failure tail stops the game on a page at its first failed allocation; a self-test at install; POOL WATCH READY after the install's last line. A test for Sakatsuku only",
+      "recipe": "at commit 5b44639a2379bcd6414e270953eb5f149b99304d: B1's recipe (../cdda-sakatsuku-b1/recipe.txt) with TOY_POOL_WATCH=1 and BUILD_ID=5b44639a2379; build.sh here"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3856780,
+      "sha256": "73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07",
+      "runtime": {
+        "format": 1,
+        "build": "0d54cb6e4771",
+        "payload_bytes": 3856716,
+        "memory_bytes": 8224484,
+        "crc32": "b9451e92"
+      },
+      "status": "only to go back: K-UI 0d54cb6e4771 (A2), its exact delivered bytes, the same file twice",
+      "recipe": "the CONTROL copy of the B1 archive (../cdda-sakatsuku-b1/package-INVENTORY.json)"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357248,
+      "sha256": "35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1",
+      "runtime": {
+        "format": 1,
+        "build": "b3fd7835b486",
+        "payload_bytes": 357184,
+        "memory_bytes": 357184,
+        "crc32": "6f3c8087"
+      },
+      "status": "only to go back: the CD music reader b3fd7835b486, its exact delivered bytes",
+      "recipe": "the copy kept in docs/evidence/pal-60hz-tv/ (its recipe rebuilds the same bytes at 5b44639a with both switches off)"
+    }
+  ],
+  "retained": {
+    "KUI/SURVEY/STREAM.TXT": "the report file on the card, unchanged, not in this archive",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every other module and helper, report files, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 389f5acbe5d2",
+  "console": "not run on a console"
+}

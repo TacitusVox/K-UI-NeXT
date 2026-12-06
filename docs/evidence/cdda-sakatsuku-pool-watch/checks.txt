@@ -1,0 +1,76 @@
+reader 161f1edb3a30b7aa7bc90a67b2f96f8f6b316fea060c037732b94b68ac934723 358172 bytes
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== check 2
+b1-41d5b94ad737: lease 00047000, worker span 0x00011000, bss end 0xac110200, stack bottom 0xac110400, worker end 0xac111000, live end 8ce6f6e8 limit 8ce80000
+pw-5b44639a2379: lease 00047000, worker span 0x00011000, bss end 0xac110400, stack bottom 0xac110400, worker end 0xac111000, live end 8ce6fa88 limit 8ce80000
+POOL WATCH / ALLOCATION FAILED
+POOL WATCH READY FREE BIG
+COLD 45 READ AHEAD BOUND
+72 KIB VMU / 284 KIB BACKGROUND
+== check 3
+exports 4B4E5031 v4 80 bytes; allocation_failure_hook slot 8C10B590; gateway symbol 8c10b590
+reviewed body: 5 branches, 0 land in +96..+AD
+reviewed words 74-79 equal the stage's compared bytes: yes
+program 1: 2949120 bytes, discover 1 family 1 allocate 8C01EA26 release 8C01EAF4 sentinel 8C196B98
+  site 8C01EABA (address&2=2): body words match yes, 12 bytes match yes, release+AE FF0F, no branch or pool into the window in the whole program: yes
+  veneer D001 402B 0009 B5B0 8CE8 0009: mov.l @(4,pc),r0 reads +6 = 8CE8B5B0; jmp @r0; nop. Gateway 8CE8B5B0: yes
+  veneer D001 402B 0009 B5B0 ACE8 0009: mov.l @(4,pc),r0 reads +6 = ACE8B5B0; jmp @r0; nop. Gateway ACE8B5B0: yes
+program 2: 2949120 bytes, discover 1 family 1 allocate 8C01EA26 release 8C01EAF4 sentinel 8C196B98
+  site 8C01EABA (address&2=2): body words match yes, 12 bytes match yes, release+AE FF0F, no branch or pool into the window in the whole program: yes
+  veneer D001 402B 0009 B5B0 8CE8 0009: mov.l @(4,pc),r0 reads +6 = 8CE8B5B0; jmp @r0; nop. Gateway 8CE8B5B0: yes
+  veneer D001 402B 0009 B5B0 ACE8 0009: mov.l @(4,pc),r0 reads +6 = ACE8B5B0; jmp @r0; nop. Gateway ACE8B5B0: yes
+result: PASS
+== check 4: the linked gateway, then Sakatsuku 2's own tail
+8c10b590 <_kui_toy_pool_watch_hook>:
+8c10b590:	0d d0       	mov.l	8c10b5c8 <_kui_toy_pool_watch_hook+0x38>,r0	! 4b505754
+8c10b592:	00 38       	cmp/eq	r0,r8
+8c10b594:	10 8b       	bf	8c10b5b8 <_kui_toy_pool_watch_hook+0x28>
+8c10b596:	07 60       	not	r0,r0
+8c10b598:	00 39       	cmp/eq	r0,r9
+8c10b59a:	0d 8b       	bf	8c10b5b8 <_kui_toy_pool_watch_hook+0x28>
+8c10b59c:	53 61       	mov	r5,r1
+8c10b59e:	02 03       	stc	sr,r3
+8c10b5a0:	73 60       	mov	r7,r0
+8c10b5a2:	0a d2       	mov.l	8c10b5cc <_kui_toy_pool_watch_hook+0x3c>,r2	! ffffff0f
+8c10b5a4:	0f c9       	and	#15,r0
+8c10b5a6:	08 40       	shll2	r0
+8c10b5a8:	29 23       	and	r2,r3
+8c10b5aa:	08 40       	shll2	r0
+8c10b5ac:	3b 20       	or	r3,r0
+8c10b5ae:	0e 40       	ldc	r0,sr
+8c10b5b0:	00 e0       	mov	#0,r0
+8c10b5b2:	04 7f       	add	#4,r15
+8c10b5b4:	0b 00       	rts	
+8c10b5b6:	f6 6e       	mov.l	@r15+,r14
+8c10b5b8:	53 64       	mov	r5,r4
+8c10b5ba:	2a 05       	sts	pr,r5
+8c10b5bc:	f3 66       	mov	r15,r6
+8c10b5be:	04 df       	mov.l	8c10b5d0 <_kui_toy_pool_watch_hook+0x40>,r15	! 8c111000
+8c10b5c0:	04 d0       	mov.l	8c10b5d4 <_kui_toy_pool_watch_hook+0x44>,r0	! 8c102d7c <_kui_toy_pool_watch_fault>
+8c10b5c2:	2b 40       	jmp	@r0
+8c10b5c4:	09 00       	nop	
+8c10b5c6:	09 00       	nop	
+8c10b5c8:	54 57       	mov.l	@(16,r5),r7
+8c10b5ca:	50 4b       	.word 0x4b50
+8c10b5cc:	0f ff       	.word 0xff0f
+8c10b5ce:	ff ff       	.word 0xffff
+8c10b5d0:	00 10       	mov.l	r0,@(0,r0)
+8c10b5d2:	11 8c       	.word 0x8c11
+8c10b5d4:	7c 2d       	cmp/str	r7,r13
+8c10b5d6:	10 8c       	.word 0x8c10
+
+(Sakatsuku 1's tail bytes are the same)
+Sakatsuku's own tail at 8C01EABA, 26 bytes, sha256 4c15e7c2ef8169827c1edef376d000dca8fe2c8d4e4656dcc0016e6c4abf8703 (both discs)
+its 13 halfwords equal the gateway's replay from stc sr,r3 to mov.l @r15+,r14, apart from the mask load (mov.w 9270 there): yes
+(the game's disassembly, printed at the build and read there, is left out of this record: no game code is kept here)
+== the stage's self-test call
+8ce01eb4:	22 d8       	mov.l	8ce01f40 <_native_pool_watch_install+0x128>,r8	! 4b505754
+8ce01eb6:	a3 64       	mov	r10,r4
+8ce01eb8:	22 d9       	mov.l	8ce01f44 <_native_pool_watch_install+0x12c>,r9	! b4afa8ab
+8ce01eba:	0b 42       	jsr	@r2
+8ce01ebc:	09 00       	nop	
+8ce01ebe:	08 20       	tst	r0,r0
+== check 5 (make -f Makefile.vmu-heap-test pool-watch, at 5b44639a)
+PASS toy pool watch walk: 15 lists, malformed ones reported and not followed
+== check 7 (make test-game-vga, at 5b44639a)
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle

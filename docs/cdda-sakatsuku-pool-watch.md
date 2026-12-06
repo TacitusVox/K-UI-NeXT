@@ -1,6 +1,6 @@
 # Sakatsuku with CD music: the pool-watch run (spec)
 
-Status: **spec, 6 December 2026. Nothing built.**
+Status: **spec, 6 December 2026. Built and delivered the same day: [the delivery](cdda-sakatsuku-pool-watch-delivery.md). Not yet run on a console.**
 Background: [the B1 delivery](cdda-sakatsuku-b1-delivery.md) and its
 console reading,
 `docs/evidence/cdda-sakatsuku-b1/console-2026-12-06/reading.txt`.

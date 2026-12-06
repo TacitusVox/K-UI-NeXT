@@ -1,0 +1,22 @@
+ok   B-cdda
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   A-cdda
+ok   A-dual-installed
+ok   A-dual-t84
+ok   A-physical
+A 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+A 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+A a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+A 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+FAIL ce-compare (exit 1)
+reader inputs at A: 4950e56afa074879b5d237c2fa006661371057c7f23a6b740eb0e60c75b3d668
+recorded at A:      b7beda1fd168e29be5e24170d7c765d29c22678e1689815ec8917f25cd00d547
+done
+(ce-compare first failed for want of its output folder; rerun with the folder made:)
+24 recipes, 0 differ or failed

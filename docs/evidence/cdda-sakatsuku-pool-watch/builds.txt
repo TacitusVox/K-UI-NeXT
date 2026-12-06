@@ -1,0 +1,13 @@
+The pool-watch round's builds, 6 December 2026 (build.sh, clean worktree at 5b44639a, the fix after the independent read).
+worktree at 5b44639a2379bcd6414e270953eb5f149b99304d
+ok   pool-watch
+ok   b1-off
+ok   cdda-off
+ok   dual-installed
+161f1edb3a30b7aa7bc90a67b2f96f8f6b316fea060c037732b94b68ac934723  build/pw-5b44639a2379/retail-toy-test-105.kui
+e4bb11fec5b4db6f585a8ba339e2e0ab84658b71a314199809c89f3f40ea2634  build/b1/retail-toy-test-105.kui
+35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+
+At c66b5d82 (before the fix), the same three switch-off builds gave the same three hashes; the switch-on reader was a2ad4711... (superseded).
+2cd718eb and 24c176ea have the same build inputs as B1's 41d5b94a (git diff 41d5b94a 24c176ea -- src include tools Makefile* config tests: empty), so B1's builds.txt covers them.

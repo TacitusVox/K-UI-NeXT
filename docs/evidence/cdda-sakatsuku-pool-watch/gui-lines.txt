@@ -1,0 +1,14 @@
+ok    main                                 31279870aa3a contained
+MISS  claude/hopeful-franklin-iw92h9       c66b5d824305 Add the pool-watch test to the CD music reader (TOY_POOL_WATCH)
+MISS  claude/hopeful-franklin-iw92h9       24c176ea0ec9 Reapply the stage live limit's bottom placement and record (pool-watch test)
+MISS  claude/hopeful-franklin-iw92h9       2cd718eb5798 Reapply the stage live limit's switch, marks and linker check (pool-watch test)
+MISS  claude/hopeful-franklin-iw92h9       d01c3a2f389e Record the reader inputs after withdrawing B1 (round 2's again)
+MISS  claude/hopeful-franklin-iw92h9       c8d09574c6f8 Revert the stage live limit's switch, marks and linker check (B1 withdrawn)
+MISS  claude/hopeful-franklin-iw92h9       393c405b25bd Revert the stage live limit's bottom placement and record (B1 withdrawn)
+MISS  claude/hopeful-franklin-iw92h9       1609c522bffd Revert K-UI's window end from the module's record (B1 withdrawn)
+docs  claude/hopeful-franklin-iw92h9       d3b7086791a6 docs: spec the Sakatsuku pool-watch run; record the owner's answers
+docs  claude/hopeful-franklin-iw92h9       a6da70d31064 docs: B1 on the console (Sakatsuku hangs) and its withdrawal
+docs  claude/hopeful-franklin-iw92h9       6cab37502e2b docs: deliver design B1 (K-UI 389f5acbe5d2, CD music reader 41d5b94ad737)
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+FAIL  claude/hopeful-franklin-iw92h9: 7 commit(s) with code this build lacks; merge origin/claude/hopeful-franklin-iw92h9 first (regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains)
+FAIL K-UI build 389f5acbe5d2 lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI
