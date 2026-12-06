@@ -54,9 +54,9 @@ README, inventory and sums: `package-README.txt`, `package-INVENTORY.json`,
 | Corpus, K-UI's own function over 426 programs (`sweep_a2.txt`) | Refuses exactly Sakatsuku 1 and 2, the two the CD music reader's placement check refuses. On the New reader it refuses none. It refuses no program a reader places. Every field of the earlier sweep is unchanged |
 | `make test-games-native-cache` | 150,093 checks pass, with the new stage-window cases |
 | `make test-games-native-cache-hint` | 1,688 checks pass |
-| `make test-shared-game-launch` | Still running when this was written |
-| `make test-native-exit-rules` | Still running when this was written |
-| `make test-games-native-cdda-route` (synthetic, and with the delivered reader `b3fd7835b486`) | Still running when this was written |
+| `make test-shared-game-launch` | Exit 0; every PASS line, no failure |
+| `make test-native-exit-rules` | Pass in each build state |
+| `make test-games-native-cdda-route` (synthetic, and with the delivered reader `b3fd7835b486`) | Pass: 96 cases with the synthetic reader, 94 with `b3fd7835b486` |
 
 ## On the console (asked for in the README)
 
