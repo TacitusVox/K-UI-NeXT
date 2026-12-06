@@ -1,0 +1,26 @@
+== 1033-HDR-0126-SAKATUKUTOKUDAIGO
+1ST_READ.BIN         2949120 bytes  crc32 b5fa50c3  sha256 458dfc324d782f1f8b8cb02a983a8fa67acd57d22dcded1bb78bffa706659718
+MANATEE.DRV            36768 bytes  crc32 1297aa07  sha256 509589f6b96de2103dc4ba1c6196f636b37450f961d92dcdd947af04f87e4c56
+DPETC/MANATEE.DRV      36768 bytes  crc32 d27adc6c  sha256 3f6aabe1fc731f4b936b96e74ff25f36a1c6fe5235dde35bce01a15125b4bb5b
+NAMIHEI.DRV            32512 bytes  crc32 000b0f4c  sha256 5f0dff5a07b4d0d22833c7179e8cfa0380dd46840e8be67fadf2e22f24408ec6
+tracks: number, start LBA, control (0 audio, 4 data), sector bytes
+  1 0 4 2352
+  2 2530 0 2352
+  3 45000 4 2352
+  4 53542 0 2352  audio, high density: 5248 sectors, 69.97 s
+  5 58940 4 2352
+== 1035-HDR-0183-SAKATUKUTOKUDAIGO2
+1ST_READ.BIN         2949120 bytes  crc32 597c77e5  sha256 0a144c5eae82898d3c62cd02e4d7799793fc774baffe1930a8ea8153afd8bcd0
+MANATEE.DRV            36768 bytes  crc32 1297aa07  sha256 509589f6b96de2103dc4ba1c6196f636b37450f961d92dcdd947af04f87e4c56
+DPETC/MANATEE.DRV      36768 bytes  crc32 d27adc6c  sha256 3f6aabe1fc731f4b936b96e74ff25f36a1c6fe5235dde35bce01a15125b4bb5b
+NAMIHEI.DRV            32512 bytes  crc32 000b0f4c  sha256 5f0dff5a07b4d0d22833c7179e8cfa0380dd46840e8be67fadf2e22f24408ec6
+tracks: number, start LBA, control (0 audio, 4 data), sector bytes
+  1 0 4 2352
+  2 2530 0 2352
+  3 45000 4 2352
+  4 51492 0 2352  audio, high density: 5248 sectors, 69.97 s
+  5 56890 4 2352
+check: 682-T12502N-MDK2 program 750804 bytes, crc32 682d90e3 (K-UI binds 682d90e3)
+corpus: 426 discs, 426 boot programs found, 2 of 2949120 bytes:
+   1033-HDR-0126-SAKATUKUTOKUDAIGO
+   1035-HDR-0183-SAKATUKUTOKUDAIGO2

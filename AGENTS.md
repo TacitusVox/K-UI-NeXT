@@ -297,7 +297,7 @@ pool gradually then hangs later, with no reader page, even though K-UI's
 quarter rule passed it (Sakatsuku 2, 6 December 2026). When a game hangs
 only with such a reader, read
 [docs/lease-starves-pool.md](docs/lease-starves-pool.md) before any other
-study. A smaller lease is designed, not built:
+study. For Sakatsuku 1 and 2, a reader of their own is designed, not built:
 [docs/cdda-small-lease.md](docs/cdda-small-lease.md).
 
 ## Shelved work

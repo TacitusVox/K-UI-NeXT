@@ -1,64 +1,127 @@
-# A smaller lease for the CD music reader (design)
+# CD music for Sakatsuku 1 and 2: a reader of their own (design)
 
-Design only, 6 December 2026. Nothing is built. The owner asked for it
-after the pool-watch run showed that the reader's lease starves Sakatsuku
-2's pool:
+Design only, 6 December 2026. Nothing is built.
+
+The owner, the same day:
 
 > I think the smaller lease could be useful for other games in the future.
 > Looks like the lease would have to come under 100kb then. I approve
 > designing this smaller lease at MAX.
 
-[The standing note](lease-starves-pool.md) describes the problem itself,
-for any reader and game.
+> Why would K-UI have to change with it? It could be a reader specific to
+> those three games and just be done with those.
+
+> Rewrite it that way and do the design for those two games
+
+- **This file first held a general design:** a smaller lease for any game
+  whose pool is 1 to 4 MiB, chosen by pool size (commit `7509e451`). It now
+  holds a design for Sakatsuku 1 and 2 alone. It keeps its name, which
+  other records link to.
+- **The third game, L.O.L., is left out.** K-UI refuses it for another
+  reason: it cannot check its 5.5 MB program whole. It was never shown
+  short of memory. [record: `docs/cdda-data-word-round-2.md`]
+- [The standing note](lease-starves-pool.md) describes the problem itself,
+  for any reader and game.
 
 Labels:
 
-- **[build]**: measured in a linked build;
+- **[build]**: measured in a linked build or computed on the files;
 - **[code]**: read in the source or in the game's code;
-- **[record]**: from a recorded console result;
+- **[record]**: from a recorded console result or survey;
 - **[inference]**: reasoned, not measured.
 
 The numbers come from [the evidence](evidence/cdda-small-lease/README.md).
 
 ## In short
 
-- **The limit.** For Sakatsuku 2's first failing request to fit, the
-  lease can be at most 112,608 bytes with its headers (110 KiB). The game's
-  later demand is not known, and it can only lower that limit. [record]
-- **Today's lease is 284 KiB.** The read-ahead buffer is 142 KiB of it.
-  The other parts already take 104 KiB before the music's ring. Taking out
-  only the read-ahead buffer leaves 142 KiB. [build]
-- **Trimming today's reader** gives about 104–116 KiB: no read-ahead
-  buffer, no virtual VMU, a 16 KiB ring. That is around the 110 KiB limit,
-  and not under 100 KiB. [inference]
-- **Under 100 KiB** needs two more changes: the worker and the auxiliary
-  merged into one image, and an 8 KiB ring. That gives about 90–104 KiB.
-  Both change things the console tuned in Tests 67–104. [inference]
-- **Measure first.** A gauge run can show how much room Sakatsuku really
-  leaves over a whole session, for a small part of the small reader's cost.
-  If the room is well under 100 KiB, no lease in the pool can carry the
-  music for this game. Then the choice is a home outside the pool, or
-  CD music Off.
-- **Few known games need it.** The CD music reader admits 154 programs.
-  Only three have pools between 1 and 4 MiB: Sakatsuku 1, Sakatsuku 2 and
-  L.O.L. [build] The ten under 1 MiB stay refused. Their pools are sized
-  for the game alone (K-UI's comment), and no lease can fit beside Tokyo
-  Xtreme Racer's.
-- **K-UI must change with it.**
-  - K-UI accepts only three reviewed lease sizes. [code]
-  - With a 100 KiB lease, the quarter rule alone would newly admit some
-    small pools. Among them are the 448 KiB pools of Tokyo Xtreme Racer and
-    its two siblings, and those games take the whole pool at startup.
-    [code]
+- **Only two programs.** K-UI would know each Sakatsuku by its program's size
+  and CRC-32, as it already knows the Toy Commander and MDK2 programs that
+  keep their own adapters. Every other program keeps today's route, and so
+  does a Sakatsuku program with other bytes. With no rule by pool size, no
+  other pool is offered a lease. [code]
+- **The music at stake is small.** Each disc has one CD audio track: track
+  4, 70 seconds. Whether the game ever plays it is not known. [record] The
+  game's other music comes from its own sound files and does not need CD
+  music. [inference] So the payoff is at most one 70-second track per game,
+  and it may be none.
+- **Why the games hang now.** The CD music reader's 284 KiB lease comes
+  from the bottom of the game's 1.5 MiB pool. About 4 seconds in, the game
+  asks for a 272 KiB table and is 178,272 bytes short. [record]
+- **Two homes for the lease. A RAM map decides between them.**
+  - **Home 1, outside the pool: the first choice.** The whole lease,
+    unchanged, sits in RAM the game never writes. The House of the Dead 2's
+    arena is the precedent. It needs three untouched 128 KiB pages in a
+    row. The music, read-ahead and card stream stay as the console tuned
+    them. Whether the game leaves such RAM is the RAM map's question.
+  - **Home 2, a small lease in the pool.** A music-only lease of about
+    94–116 KiB. [inference] For the request seen, at most 110 KiB fits
+    [record], and later requests are not known. It also shrinks the ring
+    the console tuned.
+  - **Neither:** CD music Off, as today.
+- **K-UI changes for these two programs only.** Today it refuses them before
+  launch (A2's stage rule), and it accepts only reviewed reader files. On
+  the new route it sends them to their own file and accepts that file only
+  there. [code]
+- **The cheapest step comes first:** read both programs for the drive's
+  play command. If the game never plays track 4, the work stops there.
+  [inference]
+
+## The two programs
+
+[build: `sakatsuku-programs.txt`; code:
+`docs/evidence/cdda-sakatsuku-diagnosis/placement.txt`]
+
+| | Sakatsuku 1 | Sakatsuku 2 |
+|---|---|---|
+| Product | HDR-0126 | HDR-0183 |
+| Program (`1ST_READ.BIN`) | 2,949,120 bytes | 2,949,120 bytes |
+| CRC-32, as K-UI computes it | `b5fa50c3` | `597c77e5` |
+| SHA-256 | `458dfc32…06659718` | `0a144c5e…afd8bcd0` |
+| The program ends at | `8C2E0000` | `8C2E0000` |
+| SDK pool | 1.5 MiB at `8CE80000`, `TAIL32` | The same |
+| The pool's start | The game calls its initializer at `8C159DCC` | The same address |
+| CD audio | Track 4, 5,248 sectors (70 s) | The same length |
+
+- **The CRC.** K-UI checks a program with the standard CRC-32. MDK2's
+  program gives `682d90e3`, the value K-UI binds for it. [build; code:
+  `include/kui/native_cdda_compat.h`]
+- **The size alone.** Of the corpus's 426 boot programs, only these two are
+  2,949,120 bytes. [build]
+- **The two programs share their allocator's addresses.** [code]
+
+## What the music is worth
+
+- **One track each.** Track 4 is each disc's only high-density audio track.
+  The survey notes that a track layout shows candidates only, not whether
+  the game plays them. [record:
+  `docs/evidence/jpn-cd-audio-survey-2026-11-10.json`]
+- **The rest of the game's music** comes from its own sound files, through
+  its sound driver. The `SOUND` folder on both discs holds banks such as
+  `ENDING`, `VICTORY` and `GAME_OVER`. [build: the corpus's startup
+  records] That music does not use CD music, so it should play with CD
+  music Off. [inference]
+- **The drivers.** Each disc carries three: MANATEE 2.02.07 at the root,
+  MANATEE 2.02.05 in `DPETC`, and NAMIHEI 1.00.0d. [build]
+  - The reader's music output passes its host check for all three.
+    [record: `docs/evidence/cdda-background-test-90/output-drivers.log`]
+  - 2.02.05 has played CD music on the console: Jah-Mong, in the 4 December
+    sweep, with no dry ring. [record: `docs/cdda-background-test-102.md`]
+    The records read for this design show no console play of 2.02.07 or of
+    NAMIHEI 1.00.0d.
+  - Which driver the game runs is not known. Test 89 found that the build
+    that runs is not always the one a disc's files suggest. The reader's
+    report names it.
+- **No K-UI run has reached it.** The pool-watch run stopped about 4
+  seconds in, and B1 hung. [record]
 
 ## What the lease must fit
 
-Sakatsuku 2's pool is 1,572,864 bytes at `8CE80000` [code]. The game
-allocates from the top of the pool. The lease sits at the bottom, so the
-free block right after the lease is the one the game grows into last. A
-smaller lease makes that block larger by the difference.
+Sakatsuku 2's pool is 1,572,864 bytes at `8CE80000`. Sakatsuku 1's has the
+same layout and was not run. [code] The game allocates from the top of the
+pool. The lease sits at the bottom, so the free block right after the lease
+is the one the game grows into last.
 
-The pool-watch page, 6 December 2026, [record]:
+The pool-watch page, 6 December 2026 [record]:
 
 | | Bytes |
 |---|---|
@@ -68,9 +131,9 @@ The pool-watch page, 6 December 2026, [record]:
 | Asked for, with its header | 278,560 |
 | Shortfall | 178,272 |
 
-- **The largest lease for this request:**
-  100,288 + 290,880 − 278,560 = **112,608 bytes**, headers included. That
-  is a payload of at most 112,544 bytes.
+- **The largest lease in the pool for this request:**
+  100,288 + 290,880 − 278,560 = **112,608 bytes**, headers included. That is
+  a payload of at most 112,544 bytes.
 - **The game's room at that moment.** With no lease at all, the game would
   have 112,608 bytes left right after this allocation.
 - **Against the owner's target.** A 100 KiB lease (102,464 bytes with
@@ -100,7 +163,60 @@ The pool-watch page, 6 December 2026, [record]:
   the file at (sectors << 11) + 8 bytes, and 64 KiB buffers. What the game
   holds depends on what it loads. Its peak cannot be totalled from the code.
 
-## What the lease holds today
+## Home 1: outside the pool
+
+- **The room.** The game's program ends at `8C2E0000`, and the reader's
+  stage starts at `8CE00000`. The 11.1 MiB between them is the game's, and
+  how the game uses it is not known. [code] If a stretch of it is never
+  written, the lease can live there, and the pool stays whole for the game.
+- **How much.** The unchanged lease is `0x47000`, 290,816 bytes. With the
+  RAM map's 128 KiB pages, that is three untouched pages in a row. [code]
+- **The precedent.** The House of the Dead 2 links no SDK allocator. Its
+  lease is a reviewed arena at `8CDB9000`, pinned to the exact program by
+  size and SHA-256, ending where the stage begins.
+  - The stage borrows the game's one call into the SDK hardware init. It
+    makes that call, then installs the worker into the arena.
+  - With an arena lease, the worker hooks neither the allocator's release
+    nor its initializer.
+  - [code: `src/loader/vmu_native_heap_probe_stage.c`; record:
+    `docs/native-zr-family.md`]
+- **What is new: an arena beside a live pool.**
+  - Today an arena goes only to a program without an initializer slot.
+    [code: `src/apps/games_native_cache.inc`] Sakatsuku has one, and its own
+    pool.
+  - The title route would take the arena instead of the pool for these two
+    programs. The game keeps its whole pool, and nothing hooks its
+    allocator.
+- **When to install. Two candidates:**
+  - **The SDK hardware init call, as for The House of the Dead 2.** If the
+    game makes it before it starts its pool, the stage is gone before the
+    game first writes the pool. The stage may then overlap the pool, and B1's
+    limit and record are not needed, in the reader or in K-UI. Whether the
+    call meets the borrowed-call rules is for the spec to read in the
+    programs. [inference; the rules: `include/kui/vmu_native_heap.h`]
+  - **The pool's own initializer call, at `8C159DCC`.** The lease installed
+    at this moment on the console, in B1 and in the pool-watch run.
+    [record] But the game writes its pool's first header at `8CE80000`
+    while the stage still runs. So this one needs B1's live limit and
+    record, and a K-UI check of the pool against that limit on this route.
+    [code]
+  - **Recommendation:** the first, if the call qualifies.
+- **What stays as accepted:** the lease's layout, the read-ahead window, the
+  32 KiB ring, the card stream and the music code. Loading works as with
+  the CD music reader. [inference]
+- **The risk.** "Never written" rests on the sessions played. A mode not
+  played could write the arena and overwrite the worker. The arena route
+  notices only an overwrite of the arena's start. [code]
+- **With one or two free pages,** home 2's small lease could live there
+  instead, free of the pool's limit. [inference]
+
+## Home 2: a small lease in the pool
+
+The lease stays at the pool's bottom, as today, and holds only what the
+music needs. It is taken at the pool initializer call, while the stage
+still runs, so it needs B1's live limit and record. [record: B1]
+
+### What the lease holds today
 
 [build] These are the CD music reader's link maps. The build is from the
 pool-watch branch at `5b44639a2379`, with the recipe's defaults: the watch
@@ -166,33 +282,30 @@ The arena starts at `0x1a000`.
 - **The low residents.** They sit outside the lease with 0–32 bytes spare,
   so nothing can move into them. [build]
 
-## Size budget
+### Size budget
 
 All estimates are [inference]. The "Today" column is [build].
 
-| Part | Today | Trimmed: two images, 16 KiB ring | Merged: one image, 8 KiB ring |
+| Part, KiB | Today | Two images, 16 KiB ring | One image, 8 KiB ring |
 |---|---|---|---|
-| Worker | 68 KiB | 58–64 | merged with the auxiliary below |
+| Worker | 68 | 60–64 | Merged below |
 | Map page | 4 | 4 | 4 |
-| Auxiliary with its front page | 32 | 20–24 | merged |
-| Worker and auxiliary as one image | — | — | 72–84 |
+| Auxiliary with its front page | 32 | 20–24 | Merged below |
+| Worker and auxiliary as one image | — | — | 76–84 |
 | Stream state, buffers, tables, counters | 6 | 6–8 | 6–8 |
 | Ring | 32 | 16 | 8 |
 | Read-ahead buffer | 142.4 | 0 | 0 |
-| **Total** | **284** | **104–116** | **90–104** |
+| **Total** | **284** | **106–116** | **94–104** |
 
 What each trim is:
 
-- **Worker, 68 to 58–64 KiB.** Compile out the virtual VMU for a
-  music-only module, which runs with VMU Off:
-  - the framework's VMU paths;
-  - the card backing;
-  - the SD storage and reader (2 KB), if the report's save does not use
-    them.
-
-  The estimate is 4–8 KB of code.
-  - A further 4 KiB if the exit controller's workspace can share the
-    chain capture. That needs the exit path's review.
+- **Worker, 68 to 60–64 KiB.** Test 103's SLIM already replaced the virtual
+  VMU's data with stand-ins, so what is left to take out is code: the
+  framework's VMU paths and the card backing (`vmu_backing`, 638 bytes).
+  The estimate is 2–6 KB, which the build measures.
+  - The SD storage and reader stay if the report's save uses them.
+  - A further 4 KiB if the exit controller's workspace can share the chain
+    capture. That needs the exit path's review.
 - **Auxiliary, 32 to 20–24 KiB.** Leave out:
   - the read-ahead window's own code (about 6 KB) and part of the
     dispatch;
@@ -205,196 +318,212 @@ What each trim is:
     stream's waits. So a smaller ring is a console question, not a host
     one.
 - **One image.** One stack, no page rounding between the two images, and
-  one copy of the shared helpers. The estimate is 4–6 KiB.
+  one copy of the shared helpers: 4–6 KiB.
 
 **What the budget says.**
 
-- Trimming the two images lands around Sakatsuku's 110 KiB limit for its
-  first failing request. It may not even get past that request.
-- Under 100 KiB is within reach only with the merged image and the 8 KiB
-  ring, and even there it is not certain until built.
-- A purpose-built core with a different heartbeat could be smaller. But it
-  would give up the Maple-completion heartbeat and the card rules that the
-  console settled in Tests 85–104. It is not proposed.
+- Two images land around the 110 KiB that the first request allows. They
+  may not even get past that request.
+- One image reaches the owner's 100 KiB only at the low end. It then leaves
+  10–16 KiB for every later request.
+- So home 2 needs a gauge that shows the pool's least room clearly above
+  the lease.
 
-## Where else the memory could come from
+## The reader file
 
-- **The low residents:** full. [build]
-- **Sound RAM and video RAM:** the game's. The music's sound ring already
-  lives in sound RAM, and no reader code runs there or in video RAM. [code]
-- **The game's own RAM outside the pool.**
-  - Sakatsuku's program ends at `8C2E0000`. The 11.6 MiB from there to
-    `8CE00000` is the game's own, and how the game uses it is not known.
-    [code: `docs/evidence/cdda-sakatsuku-diagnosis/placement.txt`]
-  - A stretch the game never writes could hold the whole lease, read-ahead
-    included, as a reviewed fixed arena. The precedent is the
-    [RAM-map test](native-ram-map-test.md) and the fixed arenas.
-  - The limits:
-    - it works per title;
-    - "never written" rests on the sessions played;
-    - a fixed arena beside a pool is a new route. Today K-UI gives a fixed
-      arena only to a game with no initializer slot.
-      [code: `src/apps/games_native_cache.inc`]
+- **`KUI/apps/games/retail-native-cdda-sakatsuku.kui`.** Manual copy only,
+  with no updater catalog entry, like the CD music reader (the owner's 29
+  November decision).
+- **The source** is the CD music reader's source and recipe, with one title
+  switch. The switch:
+  - stops on a page for any program other than the two, by size and
+    SHA-256;
+  - gives the reader's descriptor a title flag. K-UI's other routes refuse a
+    file with that flag, and the title route accepts no file without it;
+  - for home 1, binds the arena plan for the two programs;
+  - for home 2, builds the trimmed layout and its lease size.
+- **B1's stage limit.** Home 2, and home 1 at the pool-initializer moment,
+  also set B1's `TOY_STAGE_LIVE_LIMIT=0x8ce80000`, which writes the
+  `KUISTL01` record. The pool-watch branch reapplied B1's reader commits as
+  `2cd718eb` and `24c176ea`.
+- **With the switch off,** the accepted CD music reader and every other
+  recipe rebuild byte-identical. Check after each commit, as B1's round
+  did.
+- **No virtual VMU,** as with the CD music reader. Saves need a real VMU.
 
-## Giving memory back (a safety net, later)
+## K-UI's route
 
-The pool watch's hook sits in the allocate body's failure tail. It costs
-nothing while allocations succeed. A later design could use the same place,
-at the first failure, to give part of the lease back and retry, instead of
-the game hanging.
+Where: the CD music branch in `src/apps/games_retail.c`, beside the
+exact-adapter binding, and the native cache step in
+`src/apps/games_native_cache.inc`. [code]
 
-- **Level 1:** give back a part at the lease's top, which borders the free
-  block. Today the ring sits at the top, so the layout would change.
-- **Level 2:** stop the music and give back the rest. This is not possible
-  as things are. The low residents route the game's reads through the
-  auxiliary [inference], and they have no room for another route.
-- **Coverage.** Both allocator families the reader admits are the same
-  32-byte tail allocator [code; counts: build]:
-
-  | Family | Programs | Failure tail |
-  |---|---|---|
-  | `TAIL32` | 93 of the 154 | Reviewed for the pool watch |
-  | `DIRECT32` | 61 | Not reviewed |
-- **For Sakatsuku, level 1 is not enough with today's core.** The lease
-  without its read-ahead buffer is 145,056 bytes with headers, 32,448 over
-  the limit.
-
-So giving memory back helps only once the core is small. It is a safety net
-for games that fill their pool gradually, not a way to fit the music.
-
-## How K-UI would choose it
-
-- **The size.** K-UI admits a combined module only with one of three
-  reviewed lease sizes: `0x47000`, `0x51000` and `0x55000`.
-  [code: `include/kui/native_dual_reader.h`]
-  - A small lease is a fourth size, so the small reader needs a K-UI
-    change. A module-only delivery cannot bring it.
-- **A separate build.** The small reader would be a second build of the
-  same source, with its own switches and layout, installed as its own file.
-  - The accepted CD music reader stays byte-identical.
-  - A later fix reaches both builds through the same source, and each change
-    is checked in both.
-  - Like the CD music reader, it is manual-copy only, with no updater
-    catalog entry (the owner's 29 November decision).
-- **By pool size, not by title.** Proposed bands [inference]:
-
-  | The game's pool | Lease offered |
-  |---|---|
-  | Under 1 MiB | None, as today |
-  | 1 to 4 MiB | The small lease if that reader is installed; otherwise none, with the reason shown |
-  | 4 MiB or more | Today's lease |
-
-  The bands come from the sweep and the two known cases. No pool of 4 MiB
-  or more has shown the problem. None has been run with CD music to show
-  that it does not.
-- **The quarter rule stays,** and the under-1 MiB band is needed beside it.
-  - With a 100 KiB lease, the quarter rule alone admits pools from
-    409,728 bytes.
-  - That would offer Tokyo Xtreme Racer's 448 KiB pool, where the game
-    asks for 458,480 of its 458,752 bytes at startup, leaving 272.
-  - It would also offer the three 512 KiB Pro Yakyuu pools.
-- **The reason shown** where K-UI refuses, under the owner's 29 November
-  exception.
+- **Recognize.** With CD music On and Background New (X), K-UI reads the CRC
+  of a program of 2,949,120 bytes once, as it does for the adapters'
+  programs, and the map step reuses it. One of the two values takes the
+  title route. Any other value takes today's route.
+- **Virtual VMU On:** refused, with today's sentence.
+- **The file.** If it is missing, or its descriptor is refused, the launch
+  is refused. The reason names the file, and CD music Off as the setting
+  that starts the game. This is the owner's 29 November exception: the
+  reason where it cannot.
+- **The lease.**
+  - **Home 1:** the arena from the title plan, in place of the pool.
+    - The checks for any arena apply: outside the program and outside the
+      stage window.
+    - The quarter rule does not apply: nothing comes from the pool.
+    - With the pool-initializer moment only: the pool's start must be at or
+      above the stage's recorded live limit.
+  - **Home 2:** the pool's bottom, as today.
+    - The quarter rule applies, and passes: about 7% of the pool.
+    - The stage window ends at the file's recorded live limit, read as B1's
+      `kui_vmu_native_stage_live_limit` read it, on this route only.
+- **Stored proofs.** K-UI keeps a program's proved resolution between
+  launches. The title route's resolution must not reach any other route,
+  CD music Off included. [code: the repeat cache in
+  `games_native_cache.inc`]
+- **Unchanged:**
+  - every other program, and A2 for each of them;
+  - Sakatsuku with CD music Off;
+  - the CD music reader's route;
+  - menus, Diagnostics and the updater.
 - **One K-UI for every thread** ([gui-lines](gui-lines.md)).
-- **For Sakatsuku, B1's stage limit as well.**
-  - The stage meets the pool at `8CE80000`, so A2's rule refuses the disc.
-  - B1's live limit (`KUISTL01`) let the stage finish on the console. The
-    pool-watch reader is B1's reader with the watch. It installed through
-    COLD 45 and ran the game until the pool ran out. [record]
-  - A smaller module may also shrink the stage. Whether the stage then ends
-    below `8CE80000` is for the build to show.
-- **No game in this band is offered a lease today.**
-  - Sakatsuku is refused by A2's stage rule.
-  - L.O.L. is refused because K-UI cannot check its 5.5 MB program whole.
-    [record: `docs/cdda-data-word-round-2.md`]
-  - Lifting either refusal without the band rule would offer today's lease
-    into this band.
 
-## The gauge: measure the room first
+## The gauge: a RAM map first
 
-The gauge measures the least room the game leaves in its pool over a real
-session. It must run with no lease that changes that room.
+[code: [the RAM-map test](native-ram-map-test.md),
+`src/loader/native_ram_map_stage.inc`]
 
-| Vehicle | What it reads | Cost | Open question |
-|---|---|---|---|
-| A. The RAM-map recipe with its pages set to the pool: 128 pages of 12 KiB from `8CE80000` for Sakatsuku | The lowest page the game ever wrote above the first, to 12 KiB. The first page holds the free block's header, so it is always written. With the recipe's usual settings, a second run also finds pages below the pool the game never writes | An existing recipe with two constants changed. Runs with CD music Off on New (X) | Its stage starts at `0x8CE00000` and is skipped by its own marking. If the stage reaches past the pool's start, it cannot mark the pool's bottom, where the answer lies. And if the game clears its pool at startup, every page reads as written |
-| B. A pool sampler in a small worker's heartbeat, for example the 72 KiB VMU-lite candidate | The smallest free block beside the lease, sampled each heartbeat. On a failure, the watch's page | A new switch in a candidate module that is not accepted. Virtual A2 is forced on | It misses peaks shorter than a heartbeat |
-| C. The small reader itself, built with the watch and a sampler | Whether it fits, and by how much | The whole small reader first | It spends the large build before knowing |
+- **The vehicle.** `Makefile.native-standalone-ram-map` builds the New
+  standalone reader with a RAM map.
+  - Before the game starts, it marks every 128 KiB page from the program's
+    end to the end of RAM. It skips its own stage's pages, from
+    `8CE00000`, and the last page.
+  - At menu return it shows a RAM row: the pages no write touched.
+  - It installs as `KUI/apps/games/retail-native-standalone.kui`. With CD
+    music Off, New (X) sends Sakatsuku to that file today, because A2
+    refuses the combined module. [code]
+  - It needs no new code: the recipe is rebuilt at the current source.
+- **What it answers:** home 1's question, over the 89 pages from
+  `8C2E0000` to `8CE00000`.
+- **The sessions.** Two or more long sessions of each game, across its
+  modes, each from a full power-off. A page counts only if no session wrote
+  it. [record: the RAM-map test]
+- **Not home 2's question.** 128 KiB pages are too coarse to size a 100 KiB
+  lease. That needs a second run with smaller pages over the pool.
+  - Every allocation writes its header at its own start. So the lowest page
+    written above the pool's first page marks the game's deepest
+    allocation, to one page. [code: the tail allocator; inference]
+  - The page size must be a power of two: 8 or 16 KiB. The earlier version
+    of this design gave 12 KiB, which the recipe cannot use.
+  - The run skips the stage's own pages. Whether it can mark the pool's
+    bottom depends on where the standalone stage ends.
+- **Open before the build:** whether the recipe still fits. When the test
+  was written, its resident ended exactly at its guarded stack, with no
+  spare bytes. [record]
 
-**Recommendation.** Use A if its stage leaves the pool's bottom free;
-otherwise use B. A short gauge spec settles which. It reads the
-standalone stage's end from a build map and checks the game's pool set-up
-in its code. Running New (X) on Sakatsuku should work: the CD music reader
-ran the game, and it needs the same SDK SCI family as the standalone
-reader [inference].
+## Decision after the gauge
 
-**What the result decides.**
-
-| The least room seen | Next |
+| Pages no session wrote below `8CE00000`, in both games | Next |
 |---|---|
-| 100 KiB or more, over sessions that cover the game's modes | The small reader |
-| Clearly under 100 KiB | No lease in the pool can carry the music. Use a home outside the pool if the RAM map finds one; otherwise CD music Off for this game |
+| Three or more in a row | Home 1 with the unchanged lease |
+| One or two in a row | The small lease as an arena there; or home 2, if a second run shows room in the pool |
+| None | Home 2 only if a second run shows the pool's least room clearly above the small lease. Otherwise CD music Off stays |
 
 ## Rounds
 
-Each round makes one behaviour change and gets its console result before
-the next, per the checkpoint rule. Before any build, read
-`docs/accepted-progress.md` and `docs/gui-lines.json`.
+Each source commit makes one behaviour change, and each delivered round
+gets its console result before the next, per the checkpoint rule. Before
+any build, read `docs/accepted-progress.md` and `docs/gui-lines.json`.
 
-| Round | What | Question | Console |
+| Round | What | Answers | Console |
 |---|---|---|---|
-| 0a | Gauge spec, docs only | Which vehicle, and its exact settings | — |
-| 0b | Gauge build and package | Sakatsuku's least room | The owner plays Sakatsuku 2, and 1 if possible, through long sessions with CD music Off, and photographs the RAM row at menu return |
-| Decision | Read the gauge | Small reader, home outside the pool, or CD music Off | — |
-| 1 | Small-reader spec, docs only | The exact layout, switches and checks | — |
-| 2 onward | Small-reader builds, one change per commit | See the list below | 2–4 rounds |
-| Later, only if needed | Merged image, 8 KiB ring | Only if the first build does not fit | As needed |
-| Later | Giving memory back | | |
+| 0a | Read both programs for the drive's play command | Does the game ever play track 4? If not, stop | — |
+| 0b | The RAM-map build, and a run sheet | Which RAM outside the pool the game never writes | Each game in long sessions: CD music Off, New (X), Virtual VMU Off. A photo of the RAM row at each menu return |
+| Decision | Read the rows | Home 1, a small arena, home 2, or stop | — |
+| 1 | The title reader's spec, docs only | The arena or layout, the moment, the switch, K-UI's route, the checks | — |
+| 2 | Builds, one behaviour per commit | — | Sakatsuku 2 and 1 with CD music On, and the no-change games |
 
-The small-reader builds, one change per commit:
+**The commits for home 1,** one behaviour each:
 
-1. the worker without virtual VMU;
-2. the auxiliary without the read-ahead buffer or movie code;
-3. the 16 KiB ring;
-4. the layout and its lease size;
-5. in K-UI, the fourth size and the band rule.
+1. reader: the title switch, with its program check and the descriptor's
+   flag;
+2. reader: the arena plan beside a live pool;
+3. K-UI: the title route: recognition, the file and the refusals;
+4. K-UI: the arena in place of the pool for the two programs;
+5. only with the pool-initializer moment: B1's limit and record, in the
+   reader and in K-UI's check.
 
-Each has its host and linked checks: `make test-game-vga`, the linked
-catalog, and the module the GUI selects. On the console, first one accepted
-CD music game is forced onto the small reader by a test K-UI, to compare
-its music and report rows with the full reader on the same game. Then come
-Sakatsuku 2 and 1.
+**For home 2:** B1's limit and record; the worker without its VMU paths;
+the auxiliary without the window; the 16 KiB ring; the layout and its size;
+K-UI's route and size. Then, only if needed, the merged image and the 8 KiB
+ring.
+
+**Checks for each build:**
+
+- the byte comparisons with the switch off;
+- `make test-game-vga`, and the reader's own VGA handoff check;
+- the placement check (`placement.c`) on both programs;
+- K-UI's host tests with title cases: both programs, a one-bit CRC change,
+  Virtual VMU On, a missing file, a file without the flag, and the general
+  file;
+- K-UI's functions over the 426-program corpus. The answer changes for
+  exactly the two programs;
+- `check_gui_lines.py` and `--verify-gui`;
+- the production admission path against the packaged bytes.
+
+**On the console:**
+
+- Diagnostics' first line names the K-UI, and the title reader's pages name
+  its build.
+- Sakatsuku 2, then 1: CD music On, New (X), Virtual VMU Off, a real VMU.
+  Play long, save once, note where the CD music plays, and save
+  `STREAM.TXT`.
+- No change expected: one accepted CD music game, and Sakatsuku with CD
+  music Off.
 
 **Rough cost** [inference]:
 
-- Round 0 is one short spec, one small build and one console session.
-- The small reader is about the size of the room round (Tests 103–104):
-  five to seven commits and two to four console rounds.
+- 0a: one short reading session, no console.
+- 0b: one small build and package, and the owner's sessions.
+- Home 1: one spec, one round of four or five commits, one or two console
+  rounds.
+- Home 2: a second gauge run, one spec, six to eight commits, two to four
+  console rounds.
+
+## Not proposed
+
+- **A rule by pool size for every game,** and **giving memory back** at the
+  first failure. Both are in the earlier version (commit `7509e451`). The
+  owner chose a route for two programs.
+- **A purpose-built core with another heartbeat.** It would give up the
+  Maple-completion heartbeat and the card rules that the console settled in
+  Tests 85–104.
 
 ## Not measured
 
 The owner's standing request asks to stop at the step. So each of these is
-left open, and none is needed for this design:
+left open:
 
-- Sakatsuku's room after the 272 KiB table.
-- Sakatsuku 1: same pool layout, not run.
-- L.O.L.'s pool use: never run with a lease.
-- Whether pools of 4 to 8 MiB fill gradually.
-- The VMU-only share of the worker's code. It is estimated from the link
-  map by part, not built.
-- Whether the music holds with a 16 or 8 KiB ring.
-- Whether the exit controller's workspace can share the chain capture.
-- `DIRECT32`'s failure tail: not reviewed.
-- The gauge's open questions: where the standalone stage ends, and whether
-  Sakatsuku clears its pool at startup.
+- whether either game plays track 4, and where;
+- which sound driver the game runs;
+- the game's use of its RAM outside the pool;
+- the pool's least room over a session, after the first 272 KiB table;
+- Sakatsuku 1 with any lease: not run;
+- whether the RAM-map recipe still fits its resident;
+- whether the hardware init call meets the borrowed-call rules and comes
+  before the pool's start;
+- the VMU-only share of the worker's code: estimated from the link map by
+  part, not built;
+- whether the music holds with a 16 or 8 KiB ring;
+- whether the exit controller's workspace can share the chain capture.
 
 ## Model and effort
 
 | Step | Model and effort |
 |---|---|
-| This design and the note | Max effort, as the owner approved. Ultracode off |
-| Gauge spec | Fable at max: a design decision that sets console rounds |
-| Gauge build | Opus at high; packaging and records at medium |
-| Reading the gauge | Medium for a clear row; Fable at max if the decision is close |
-| Small-reader spec | Fable at max |
-| Small-reader builds | Opus at high |
+| This design | Max effort, as the owner approved. Ultracode off |
+| 0a, the play-command read | Opus at high: a narrow question. If the answer is not clear, stop and report |
+| 0b, the RAM-map build and run sheet | Opus at high; packaging at medium |
+| Reading the RAM rows | Medium if clear; Fable at max if the decision is close |
+| The title reader's spec | Fable at max: it sets the console rounds |
+| The builds | Opus at high; packaging and records at medium |

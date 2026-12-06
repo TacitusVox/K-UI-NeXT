@@ -109,8 +109,12 @@ A stage that meets the pool is a different fault, with its own signs:
     (`include/kui/native_dual_reader.h`).
   - A lease of about 100 KiB would pass the quarter rule for the 448 KiB
     pools that are taken all at once, so they need a rule of their own.
-- **The fixes under design** are in [the small-lease design](cdda-small-lease.md):
-  - a gauge to measure a game's real room;
-  - a smaller lease;
-  - a home outside the pool;
-  - giving memory back at the first failure.
+- **For Sakatsuku 1 and 2,** a reader of their own is designed, not built
+  ([design](cdda-small-lease.md)).
+  - K-UI would send only those two exact programs to it.
+  - Its lease would go to RAM outside the pool that the game never writes,
+    if a RAM map finds some. Otherwise it would be a small lease in the
+    pool.
+- **For another game,** take the same steps. The design's earlier version
+  (commit `7509e451`) has a rule by pool size and a way to give memory back
+  at the first failure. Neither is built.
