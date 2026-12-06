@@ -29,8 +29,10 @@ new kind of game patch, the owner's decision (below).
 Step 5 of Monaco's start-up (`8C0CED40`) [program]:
 1. stores the constant `'2'` (Europe) at `8C308818`;
 2. calls the SDK's system-setting read (`8C1912F0`), which writes the
-   console's setting into `8C30881C`;
-3. immediately stores 1 into `8C30881C`, over that result;
+   console's language setting into `8C30881C` (corrected 6 December: the
+   word's readers branch on 1, 2, 4 and 5 and pick per-language files; it
+   is not a TV setting);
+3. immediately stores 1 (English) into `8C30881C`, over that result;
 4. reads the cable (`8C117864`, the SDK cable check: port A bits 8–9).
    VGA: mode 0. Otherwise, if `8C308818` is `'2'`: mode 2 with step
    `0x51F`; else mode 1 with step `0x444`.
@@ -66,10 +68,15 @@ a matched game in RAM before it starts, but only with a VGA cable [code].
 A 60 Hz fix for TV cables would be a second, opt-in catalog of the same
 kind, one checked edit per game:
 - Monaco: make the comparison at `8C0CED7E` fail, so a TV cable takes the
-  game's own mode 1 (60 Hz, step `0x444`). Two bytes.
-- Giga Wing: set the flag (for example its initial value) so the game's
-  own switch picks mode `0x38`. Its first picture would still be `0x3A`
-  until the routine runs; not checked further.
+  game's own mode 1 (60 Hz, step `0x444`). Corrected 6 December: that
+  alone is not enough. The display start-up (`8C10CE4C`) and the intro
+  movie (`8C1061C0`) also follow the forced region letter, so the spec has
+  three edits.
+- Giga Wing: corrected 6 December: the spec changes the start-up's mode
+  `0x3A` to the game's own `0x38`. The game then skips its 50/60 question
+  and sets the flag itself.
+
+The spec: [pal-60hz-tv-catalog.md](pal-60hz-tv-catalog.md).
 
 Open points for that decision:
 - It is a new behavior in the shared start-up stage that every installed
@@ -93,3 +100,41 @@ Like if it's set to on, it will force NTSC in any PAL game on a regular
 cable. It's just a ram patch, I think". A settings entry is outside the
 scope AGENTS.md now authorizes (menus and settings excluded except the CD
 music option); the owner's word on a spec would extend it. Not designed.
+
+Later the same day the owner relayed ChatGPT's suggestion of per-game
+fixes applied automatically on a TV cable, and called it "a good point".
+The spec follows it: [pal-60hz-tv-catalog.md](pal-60hz-tv-catalog.md).
+It needs no menu entry.
+
+## The general route (outline only, not designed for build)
+
+Researched on 6 December before the owner's per-game decision. Recorded
+so it need not be found again [program]:
+- **The shared library.** Monaco and Giga Wing contain the same SDK
+  display library: the same instructions, apart from literal addresses.
+  - Its start-up mode set is at Monaco `8C193FB2` and Giga Wing `8C11D1A2`.
+  - Its mode change is at Monaco `8C194270` and Giga Wing `8C11D460`.
+- **The mode code.** The library takes a mode code:
+  - bits 0–1: 0 NTSC, 1 VGA, 2 PAL;
+  - `0x10`: 640 wide;
+  - `0x20`: 480 high.
+  Both games use `0x38` for 60 Hz on a TV. Monaco uses `0x7A` and Giga
+  Wing `0x3A` for 50 Hz. The meaning of bits `0x08` and `0x40` is not
+  established.
+- **The cable checks.** A VGA request (1) takes its own branch, which sets
+  640×480 and VGA output and never reads the cable. Every other request
+  reads the cable (Monaco `8C117864`, Giga Wing `8C0B5F60`) and sets the
+  output from it: 2 gives `0x200`, 3 gives `0x300`, 1 gives `0x100`,
+  anything else `0x300`.
+- **The idea.** Tell the game that a VGA cable is connected, so it takes
+  its own 60 Hz timing. Turn the library's VGA request into `0x38`, and
+  leave the library's own cable read untouched.
+- **Open points:**
+  - Monaco's outer start-up (`8C110020`) keeps its own copy of the mode and
+    calls `8C195B4C` (the mode's two low bits) and `8C195BDC` (the mode)
+    again after the mode set. Giga Wing's outer layer is different code.
+    The translation would have to reach all of these.
+  - Games that refuse VGA would need their VGA catalog entry first.
+    Caesars Palace 2000 has no known fix
+    ([community index](evidence/automatic-vga/expanded/community-index.md)).
+  - Coverage beyond this one library version is unknown.
