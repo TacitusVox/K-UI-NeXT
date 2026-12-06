@@ -314,3 +314,17 @@ video (Monaco, 45 s) [console]:
 - Then the game's logos and title screen, as before.
 
 Not established: either entry's effect on a console.
+
+## Console result, 5 December 2026 (second try)
+
+The owner, after copying the right file: "Looks to have worked. No
+regressions - Toy Commander works too." The video (Monaco, 37 s) [console]:
+- The reader's header reads `BUILD B3FD7835B486`; the put-back line shows
+  `000002D5 8C007338 8C007E8C 00000020`, as before.
+- The CRI, GameLoft, NexGen, Swing! and Ubi Soft logos, then the intro
+  movie of the cars: each fills the screen, centred, with no black band
+  at the top and nothing cut off at the bottom.
+- Giga Wing and Toy Commander PAL: the owner's report only (no video).
+
+Not established from the video: the speed, the menus and a race; the
+`PAL 60 HZ ON TV` line is not legible in it.
