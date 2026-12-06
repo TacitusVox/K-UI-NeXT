@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-PAL60-TV-05DEC2026-2209-CST-b3fd783.zip",
+  "prepared": "2026-12-05 22:09 CST (America/Chicago)",
+  "round": "PAL games at 60 Hz on a TV cable (docs/pal-60hz-tv-catalog.md)",
+  "source_commit": "b3fd7835b48629383d2a564bcfaca73355dab874",
+  "packaged_at": "b3fd7835b48629383d2a564bcfaca73355dab874",
+  "gui": {
+    "build": "f178e0bc09d5",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has f7ebaa8e --installed-has 37157824: PASS (installed K-UI f178e0bc09d5)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357248,
+      "sha256": "35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1",
+      "runtime": {
+        "build": "b3fd7835b486",
+        "payload_bytes": 357184,
+        "crc32": "6f3c8087"
+      },
+      "status": "replaced: the hook put-back reader a33a7ad36e7e with TOY_TV60: a per-game TV catalog beside the VGA catalog. With a TV cable (code 2 or 3) on a JP/US console (flash A021A000 '00000' or '00110'), Giga Wing PAL T7008D 50 V1.000 gets 2 halfword edits (its own 60 Hz mode 0x38) and Monaco Online PAL T-45006D50 V1.002 gets 3 (its own NTSC timing step, display 0x38 at 60 and intro_n.sfv), applied at the VGA handoff after every expected value checks, all or nothing. Stage only; with the switch off the source gives a33a7ad36e7e's file byte for byte. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit b3fd7835b48629383d2a564bcfaca73355dab874: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 BUILD_ID=b3fd7835b486 BUILD=build/tv60-b3fd7835b486 build/tv60-b3fd7835b486/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 356508,
+      "sha256": "68f1b7068f675cd692adf8f9a12ad0f61682dad928ae76de14aac06e8449e604",
+      "runtime": {
+        "build": "a33a7ad36e7e",
+        "payload_bytes": 356444,
+        "crc32": "66909380"
+      },
+      "status": "to go back: the hook put-back reader, its exact delivered bytes (docs/cdda-hook-putback.md)"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI f178e0bc09d5), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f178e0bc09d5",
+  "console": "not run on a console"
+}

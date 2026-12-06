@@ -25,22 +25,22 @@ Your usual TV cable. Every launch: CD music On, Background loading
 "On - New (X)".
 1. Giga Wing, T7008D 50, V1.000 (the PAL disc). Film from the launch.
    Among the reader's lines you should see
-     PAL 60 HZ ON TV  T7008D  50
-   (the screen shows the colon and dash as blanks). Then I expect no
+     PAL 60 HZ ON TV: T7008D  50
+   Then I expect no
    50/60 question, a centred picture from the first screen, and normal
    speed. Note the speed and the music.
 2. Monaco Grand Prix Racing Simulation 2 On-line, T-45006D50, V1.002
    (the PAL disc). Film from the launch. Line expected:
-     PAL 60 HZ ON TV  T 45006D50
+     PAL 60 HZ ON TV: T-45006D50
    Note whether the picture is centred and whole everywhere and the
    speed normal. If the picture is too tall or the bottom is cut off
    anywhere, say where: logo, intro, menu or race.
 3. Toy Commander PAL, MK-5102050, V1.021: no PAL 60 HZ line, and it
    plays as before.
 If you see
-  PAL 60 HZ ON TV  NOT APPLIED   CONSOLE REGION xxxxx
+  PAL 60 HZ ON TV: NOT APPLIED - REGION xxxxx
 photograph it: the five characters tell me where your console keeps
-its region.
+its region (a dot is a byte that is not a letter or digit).
 
 WHAT THIS FILE IS
 The hook put-back reader (@CTRL@, the one you have now) plus one change
