@@ -22,8 +22,53 @@ static void native_vga_identify(const uint8_t *ip, const uint8_t *boot) {
     native_vga_adler = kui_game_vga_capture(profile, boot, exec_bytes, boot_crc, native_vga_sha);
 }
 
+#ifndef KUI_GAME_TV60
+#define KUI_GAME_TV60 0
+#endif
+#if KUI_GAME_TV60
+#include "kui/game_tv60.h"
+/* docs/pal-60hz-tv-catalog.md: a matched PAL game on a TV cable on an NTSC
+ * console gets its 60 Hz edits at the same handoff. A VGA cable and a TV
+ * cable exclude each other, so at most one catalog applies. */
+static const struct kui_game_vga_profile *native_tv60_profile;
+
+static void native_tv60_identify(const uint8_t *ip) {
+    const struct kui_game_vga_profile *profile = kui_game_tv60_candidate(ip, exec_bytes, boot_crc);
+    native_tv60_profile = NULL;
+    if (!profile) return;
+    const volatile uint32_t *control = (const volatile uint32_t *)(uintptr_t)0xff80002cu;
+    const volatile uint16_t *data = (const volatile uint16_t *)(uintptr_t)0xff800030u;
+    bool tv = kui_game_tv60_cable_is_tv(*control, *data);
+    uint8_t region[KUI_GAME_TV60_REGION_BYTES];
+    const volatile uint8_t *flash = (const volatile uint8_t *)(uintptr_t)KUI_GAME_TV60_REGION_ADDRESS;
+    for (unsigned i = 0; i < KUI_GAME_TV60_REGION_BYTES; ++i) region[i] = flash[i];
+    enum kui_game_tv60_outcome outcome = kui_game_tv60_decide(profile, tv, region);
+    if (outcome == KUI_GAME_TV60_NONE) return;
+    static const char applied[] = "PAL 60 HZ ON TV: ";
+    static const char refused[] = "PAL 60 HZ ON TV: NOT APPLIED - CONSOLE REGION ";
+    char line[sizeof refused + KUI_GAME_TV60_REGION_BYTES];
+    const char *head = outcome == KUI_GAME_TV60_APPLY ? applied : refused;
+    unsigned n = 0;
+    while (head[n]) { line[n] = head[n]; ++n; }
+    if (outcome == KUI_GAME_TV60_APPLY) {
+        for (unsigned i = 0; i < 10; ++i) line[n++] = (char)ip[0x40 + i];
+        native_tv60_profile = profile;
+    } else {
+        for (unsigned i = 0; i < KUI_GAME_TV60_REGION_BYTES; ++i)
+            line[n++] = region[i] >= 0x20 && region[i] < 0x7f ? (char)region[i] : '?';
+    }
+    line[n] = 0;
+    retail_display_line(line);
+}
+#endif
+
 void kui_native_vga_handoff(void) {
     if (native_vga_profile)
         kui_game_vga_apply_profile(native_vga_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
             exec_bytes, boot_crc, native_vga_sha, native_vga_adler);
+#if KUI_GAME_TV60
+    if (native_tv60_profile)
+        kui_game_tv60_apply(native_tv60_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+            exec_bytes, boot_crc);
+#endif
 }

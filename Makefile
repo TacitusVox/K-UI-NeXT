@@ -1811,6 +1811,14 @@ test-game-vga: build/test-game-vga
 
 test: test-game-vga
 
+# docs/pal-60hz-tv-catalog.md, check 1 (synthetic; the original-backed run
+# takes the owner's files as arguments to tests/test_game_tv60.py).
+.PHONY: test-game-tv60
+test-game-tv60:
+	python3 tests/test_game_tv60.py
+
+test: test-game-tv60
+
 build/test-game-ram-patches: tests/test_game_ram_patches.c src/core/game_ram_patches.c include/kui/game_ram_patches.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/game_ram_patches.c tests/test_game_ram_patches.c -o $@

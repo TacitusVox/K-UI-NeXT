@@ -1,0 +1,30 @@
+/* PAL games at 60 Hz on a TV cable. See docs/pal-60hz-tv-catalog.md for
+ * each entry's reading of the game's own code. Offsets are in the
+ * executable; halfwords little-endian. No game data is shipped. */
+
+/* Giga Wing PAL: start-up gives the game's own 60 Hz mode 0x38 instead of
+ * 0x3A (8C02D400 the display start-up's mode, 8C02D402 the current-mode
+ * word). The game then skips its 50/60 question and sets its 60 Hz flag. */
+static const struct kui_game_vga_edit kui_tv60_giga_wing_pal[] = {
+    {0x01d400, 0xe43a, 0xe438},
+    {0x01d402, 0xe33a, 0xe338},
+};
+
+/* Monaco Grand Prix Online PAL: the forced region letter '2' sets the
+ * timing, the display start-up and the intro movie. Each takes the game's
+ * own NTSC path: step 0x444 (8C0CED7E), display 0x38 at 60 (8C10CE5A),
+ * intro_n.sfv (8C1061E6). Region and language are left as the game sets. */
+static const struct kui_game_vga_edit kui_tv60_monaco_online_pal[] = {
+    {0x0bed7e, 0x8832, 0x88ff},
+    {0x0fce5a, 0x8b51, 0x0009},
+    {0x0f61e6, 0x8b02, 0x0009},
+};
+
+static const struct kui_game_vga_profile kui_game_tv60_profiles[] = {
+    {"T7008D  50", "V1.000", 'E', 1551232u, 0xf9217d1du,
+        kui_tv60_giga_wing_pal, sizeof(kui_tv60_giga_wing_pal) / sizeof(kui_tv60_giga_wing_pal[0]),
+        NULL, 0, NULL, 0},
+    {"T-45006D50", "V1.002", 'E', 2092772u, 0x1679bbc1u,
+        kui_tv60_monaco_online_pal, sizeof(kui_tv60_monaco_online_pal) / sizeof(kui_tv60_monaco_online_pal[0]),
+        NULL, 0, NULL, 0},
+};

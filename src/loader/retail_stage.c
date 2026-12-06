@@ -350,6 +350,9 @@ static uint32_t exec_bytes;
 #if KUI_NATIVE_GAME_VGA_STAGE
 #include "native_game_vga_stage.inc"
 #endif
+#if defined(KUI_GAME_TV60) && KUI_GAME_TV60 && !KUI_NATIVE_GAME_VGA_STAGE
+#error "KUI_GAME_TV60 needs the VGA catalog's stage (docs/pal-60hz-tv-catalog.md)"
+#endif
 static const uint8_t *resident_blob;
 static size_t resident_bytes;
 static uint32_t resident_limit;
@@ -1775,6 +1778,9 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #endif
 #if KUI_NATIVE_GAME_VGA_STAGE
     native_vga_identify(ip,boot);
+#endif
+#if KUI_NATIVE_GAME_VGA_STAGE && KUI_GAME_TV60
+    native_tv60_identify(ip);
 #endif
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_CE)
     probe_stage_prepare(ip);
