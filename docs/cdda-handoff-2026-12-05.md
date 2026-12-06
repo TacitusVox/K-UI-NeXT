@@ -16,7 +16,7 @@ pushed. Nothing is half-built.
   `e224d4a93bf9`: one Monaco launch, no page, the same restart (the
   hook's own code is overwritten before Monaco calls it; item 2). Its
   `CONTROL/` puts back `da41b0f76480`. The fix, putting the reader back at
-  the hook, is built as reader `63fd1c547a91`, not yet run (item 2).
+  the hook, is built as reader `a33a7ad36e7e`, not yet run (item 2).
 - **Checkpoint:** round 1's K-UI and CD music reader, kept with a restore
   archive (GitHub refused a tag from this session):
   [cdda-checkpoint-round-1.md](cdda-checkpoint-round-1.md).
@@ -87,7 +87,7 @@ withdrawn.
    directions are listed there. The owner chose the first: put the reader
    back at the heap hook, for every lease game. Its spec:
    [cdda-hook-putback.md](cdda-hook-putback.md). Built at the owner's word
-   as reader `63fd1c547a91` and delivered as a module-only ZIP (same page,
+   as reader `a33a7ad36e7e` and delivered as a module-only ZIP (same page,
    "As built"); the console test is to be asked first.
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.

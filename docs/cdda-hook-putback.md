@@ -1,6 +1,6 @@
 # CD music reader: the low reader put back at the heap hook (spec)
 
-5 December 2026. **Built at the owner's word as reader `63fd1c547a91`;
+5 December 2026. **Built at the owner's word as reader `a33a7ad36e7e`;
 see "As built" at the end. Not yet run on a console.** The owner chose this direction ("option 1 as you suggest. It has a
 better chance of being applicable to more games") and asked: "This won't
 break other games running on the CD music reader will it?"
@@ -206,7 +206,10 @@ this order:
      every word that differs in either view is written back.
    - **The guard** (`8C007E80`–`8C007E8F`): the same.
    - **The variables** (from their start up to `8C007E80`): only if a word of
-     the control block or the heap original differs in either view. Those
+     the control block or the heap original differs in either view.
+     **Corrected in the build:** the heap original's first four words only;
+     its words 4–7 are Time Stalkers' deferred clear, written before the
+     hook (see "As built"). Those
      words are set at arming and change only in the reader's hook [code].
      Then every differing word there is written back. Otherwise the variables
      stay as they are, because disc calls before the hook legitimately change
@@ -413,25 +416,26 @@ Then put the `CONTROL/` file back.
 Built from this spec at the owner's word ("Build from spec"). Not yet run
 on a console.
 
-**Source:** `63fd1c547a91`, one code commit: the switch
+**Source:** `63fd1c547a91`, the code commit: the switch
 `TOY_HOOK_PUTBACK=1`, `include/kui/stage_hook_putback.h`,
 `tools/hook_putback_symbols.py` (the generated reader header), the copy,
 the entry, the arming changes and `tests/test_stage_hook_putback.py`.
-Record and evidence are separate commits.
+Then `a33a7ad36e7e`, the review's fix (below): only the heap original's
+first four words count as armed. Record and evidence are separate commits.
 
 **Recipe:** `make -f Makefile.vmu-native-toy-suite $(cat
 docs/evidence/cdda-edc-study-2026-12-05/switches.txt) TOY_WIRE_SHUT=1
 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1
-TOY_HOOK_PUTBACK=1 BUILD_ID=63fd1c547a91 BUILD=build/hp-63fd1c547a91
-build/hp-63fd1c547a91/retail-toy-test-105.kui`.
+TOY_HOOK_PUTBACK=1 BUILD_ID=a33a7ad36e7e BUILD=build/hp-a33a7ad36e7e
+build/hp-a33a7ad36e7e/retail-toy-test-105.kui`.
 
-**As linked** [code: `build/hp-63fd1c547a91/stage.elf`]:
+**As linked** [code: `build/hp-a33a7ad36e7e/stage.elf`]:
 - The copy (16,016 bytes) and the block (76 bytes) are stage BSS; the
   stage's memory now ends at `8CED3448` (was `8CECEFE8`), below Crazy
   Taxi 2's arena at `8CF00000`.
 - Both readers' layouts, from their ELFs: SDK-route reader variables
   `8C007E00`, control block `8C007E20` (56 bytes), heap original
-  `8C007E60` (32 bytes); the other reader `8C007B20`, `8C007B40`,
+  `8C007E60` (32 bytes, of which the first 16 are armed); the other reader `8C007B20`, `8C007B40`,
   `8C007B80`. Neither has a `.data` section: everything below the
   variables is code or read-only. The other reader's hook stack
   (`8C007BA0`–`8C007D00`) lies inside its variables, so it is put back
@@ -445,38 +449,62 @@ build/hp-63fd1c547a91/retail-toy-test-105.kui`.
   call, so no FPU instruction is reachable from the entry.
 
 **The file:** `KUI/apps/games/retail-native-cdda.kui`, 356,508 bytes,
-SHA-256 `0e6672267b17591be97945dc1d6610f828b8332ca935e7d7e37f3c9e538a204f`,
-build `63fd1c547a91`, payload 356,444 bytes, CRC `10642997`. Copy in
-`docs/evidence/cdda-hook-putback/retail-native-cdda-63fd1c547a91.kui`.
+SHA-256 `68f1b7068f675cd692adf8f9a12ad0f61682dad928ae76de14aac06e8449e604`,
+build `a33a7ad36e7e`, payload 356,444 bytes, CRC `66909380`. Copy in
+`docs/evidence/cdda-hook-putback/retail-native-cdda-a33a7ad36e7e.kui`.
+Superseded and never delivered: `63fd1c547a91` (SHA-256 `0e667226…`, CRC
+`10642997`, ZIP `…-1953-CST-63fd1c5.zip`); its file stays in the same
+folder as the record of what the review read.
 
-**The ZIP:** `KUI-CD-Music-Hook-Putback-05DEC2026-1953-CST-63fd1c5.zip`,
-422,367 bytes, SHA-256
-`f85a045bc53acbeff6db2c3bffad34e82f2172859613b11496e4387b9235ed5f`.
+**The ZIP:** `KUI-CD-Music-Hook-Putback-05DEC2026-1959-CST-a33a7ad.zip`,
+422,364 bytes, SHA-256
+`f4cac83384b0375ea10d3a680759792f752345ca4c278cecacddb2d54d2da5e2`.
 `CONTROL/` holds `da41b0f76480` (SHA-256 `b2bd8ea7…`, CRC `307800fa`).
 README, inventory and sums in `docs/evidence/cdda-hook-putback/package-*`;
 the packager is `docs/evidence/cdda-hook-putback/package.py`.
 
-**The build's checks, all PASS:**
+**The build's checks, all PASS at `a33a7ad36e7e`** (checks 1–6 were run at
+`63fd1c547a91` too, also PASS):
 1. Switch off at label `da41b0f76480`: `b2bd8ea7…`, the delivered reader
    byte for byte.
-2. Switch on and off at `63fd1c547a91`: `native-worker.bin`,
+2. Switch on and off at `a33a7ad36e7e`: `native-worker.bin`,
    `native-ra-aux.bin`, `resident-sci.bin`, `resident-legacy.bin`,
    `worker.bin` (the maple worker) and `vmu-sd-profile.bin` identical;
    only `stage.bin` differs.
-3. Host: 21 cases (the spec's table, plus each window edge, a P2 stack
-   pointer, an invalid layout, the heap original's cached view alone, and
-   the other reader's control block in RAM alone). Monaco's pattern puts
+3. Host: 23 cases (the spec's table, plus each window edge, a P2 stack
+   pointer, an invalid layout, the heap original's cached view alone, the
+   other reader's control block in RAM alone, and Time Stalkers' deferred
+   record under each reader, which must put back nothing). Monaco's pattern puts
    back 745 words, `8C0072EC` to `8C007E8C`, with 32 variable words for
    the SDK-route reader and 216 for the other. All eight mutations fail
    at least one case.
-4. Linked (`--build build/hp-63fd1c547a91`): every item of the spec's
+4. Linked (`--build build/hp-a33a7ad36e7e`): every item of the spec's
    list, including the publish call's arguments `8C004000` and
-   `8C007E90`.
+   `8C007E90`, and the recorded sizes (control block 56, heap original 16).
 5. `make test-game-vga` and `tools/check_native_test_vga.py`.
 6. `tools/check_gui_lines.py --installed-has f7ebaa8e --installed-has
    37157824` (K-UI `f178e0bc09d5` installed).
-7. One independent read: running when this record was committed; its
-   result follows in the next documentation commit.
+7. One independent read, of `63fd1c547a91`. Its findings:
+   - **Time Stalkers would stop (confirmed, fixed in `a33a7ad36e7e`).**
+     Its preclear hook writes the deferred record into the heap original's
+     words 4–7 before the heap hook, while the status is ARMED
+     (`vmu_native_preclear_stage.inc`). Counting all 32 bytes as armed
+     words, the put-back would have put the variables back, cleared the
+     record, and `kui_native_preclear_finish` would have stopped at `0x57`.
+     The spec's "those words change only in the reader's hook" was wrong
+     for this route. Now only words 0–3 count; host cases and a linked
+     check added. Not read again by a reviewer after the fix.
+   - **The guard words are the SDK-route reader's.** The other reader's
+     own guard and hook stack (`8C007BA0`–`8C007CFF`) lie inside its
+     variables, put back only with them; `8C007E80`–`8C007E8F` are not its
+     guard. A game that wrote over only that reader's guard is not repaired,
+     and the reader refuses as today. No working game is affected unless one
+     legitimately writes `8C007E80`–`8C007E8F` on that route. Not changed.
+   - **Cache (low confidence, not shown to fail).** In the intact case the
+     compare leaves the low area's lines cached (clean) under the game's
+     CCR. A later P2 write followed by a P1 read of the same reader word
+     would see a stale line; the reviewer found no such pair (the control
+     block and heap original are reached through P2 only). Not changed.
 
 **Not established:** anything on a console. The predicted Monaco numbers
 are the spec's static estimate; the host's 745 words is the spec's upper
