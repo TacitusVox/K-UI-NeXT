@@ -1,0 +1,89 @@
+roots: _kui_native_hook_putback _kui_native_hook_putback_run _native_preclear_hook
+reached functions (entered at their symbol): 15; instructions: 1132
+functions with any reached instruction: 15
+BSS objects named by reached code: 13
+  8ce55340      4 _kui_native_preclear_deferred      _native_preclear_hook
+  8ce55344      4 _native_preclear_bytes             _native_preclear_hook
+  8ce55348      4 _native_preclear_begin             _native_preclear_hook
+  8ce5534c     14 _native_preclear                   _native_preclear_hook
+  8ce55860   3e90 _hook_putback_copy                 _kui_native_hook_putback_run
+  8ce59700     4c _hook_putback                      _kui_native_hook_putback, _kui_native_hook_putback_run
+  8ce697a4     14 _native_call                       _native_report
+  8ce697b8     48 _native_heap                       _native_report
+  8ce69800     68 _native_driver                     _native_report
+  8ced1168     38 _display                           _native_report
+  8ced1b80    87c _manifest                          _native_low_bindings
+  8ced347c      1 _toy_survey_wrote                  _stopped
+  8ced3724      4 _row                               _retail_display_line, _retail_display_restore
+total bytes: 0x4879 (18553)
+BSS objects NOT named by reached code: 58, 0x79af5 bytes
+  8ce55360    2b0 _native_cached_resolution
+  8ce55610     14 _readonly_release_window
+  8ce55624      c _readonly_init_window
+  8ce55630     30 _persistent_exit_windows
+  8ce55660     34 _native_exits
+  8ce55694    1b8 _passive_layout
+  8ce5584c      4 _toy_cdda_mail_address
+  8ce55850      4 _toy_cdda_player_entry
+  8ce5974c     18 _native_fixed_call
+  8ce59764      4 _native_fixed
+  8ce59768      8 _native_fixed_hook
+  8ce59780  10000 _native_installer_stack
+  8ce69780      4 _native_arena
+  8ce69784     20 _native_heap_code_sha
+  8ce69880  28660 _native_persist_read_cache
+  8ce91ee0   4080 _smash_fat_read_cache
+  8ce95f60      1 _native_persist_ready
+  8ce95f64    4f8 _native_persist_handoff
+  8ce9645c   e654 _native_persist_work
+  8cea4ab0    aa8 _native_persist_profile
+  8cea5560    200 _toy_survey_text
+  8cea5760    200 _toy_survey_work
+  8cea5960     34 _toy_survey_claim
+  8cea5994    408 _toy_survey_layout
+  8cea5d9c     40 _toy_survey_seed
+  8cea5ddc      4 _toy_suite_source
+  8cea5de0     10 _toy_suite_seed
+  8cea5df0     20 _toy_movie_ranges
+  8cea5e10      4 _leftover_clear_vb
+  8cea5e14      4 _leftover_clear_end
+  8cea5e18      4 _leftover_clear_begin
+  8cea5e1c      4 _resident_limit
+  8cea5e20      4 _resident_bytes
+  8cea5e24      4 _resident_blob
+  8cea5e28      4 _native_tv60_profile
+  8cea5e2c      4 _native_vga_adler
+  8cea5e30     20 _native_vga_sha
+  8cea5e50      4 _native_vga_profile
+  8cea5e54      4 _exec_bytes
+  8cea5e58   2000 _scramble_seen
+  8cea7e58  20000 _scramble_index
+  8cec7e58      4 _boot_cooked
+  8cec7e5c      4 _source_boot_crc
+  8cec7e60      4 _boot_crc
+  8cec7e64   9300 _raw_boot
+  8ced1164      4 _last_card_result
+  8ced11a0     48 _card
+  8ced1200    760 _native_background_boot_region
+  8ced1960    220 _image
+  8ced23fc     80 _original_entry
+  8ced247c   1000 _wire_copy
+  8ced3480     10 _port
+  8ced34a0    200 _dma_write_buffer
+  8ced36a0      4 _profile_context
+  8ced36a4      4 _profile_clock
+  8ced36a8     40 _stats
+  8ced36e8     28 _first_fault
+  8ced3710     14 _port
+data/rodata objects named: _glyphs _native_low_bindings_refused _native_low_bindings_table _offsets _table.19
+literal BSS addresses outside any sized object: 
+unresolved indirect transfers: 5
+  8ce000f0 _kui_native_hook_putback+0x5c                    jmp @r2  [mov.l @(12,r0),r2 at 8ce000ea]
+  8ce02218 _native_preclear_hook+0xac                       jsr @r2  [mov.l @(4,r9),r2 at 8ce02210]
+  8ce0222e _native_preclear_hook+0xc2                       jsr @r2  [mov.l @(4,r15),r2 at 8ce02224]
+  8ce02232 _native_preclear_hook+0xc6                       jsr @r13  [window]
+  8ce0a09a _retail_display_values+0x3e                      jsr @r3  [mov r8,r3 at 8ce0a07a]
+reached instructions that a reached load reads as data: 
+descent ran into data or undecodable halfwords at: 1 sites
+  8ce01a54 _native_low_bindings+0x30
+functions reached: _control _kui_native_hook_putback _kui_native_hook_putback_run _kui_putback_layout_valid _kui_putback_range_differs.constprop.0 _kui_stage_crc32 _native_low_bindings _native_preclear_hook _native_report _retail_display_hex _retail_display_line _retail_display_pause _retail_display_restore _retail_display_values _stopped

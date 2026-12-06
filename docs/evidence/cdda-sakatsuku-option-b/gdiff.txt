@@ -1,0 +1,6 @@
+program 1: 2949120 bytes, sha256 458dfc324d782f1f8b8cb02a983a8fa67acd57d22dcded1bb78bffa706659718
+program 2: 2949120 bytes, sha256 0a144c5eae82898d3c62cd02e4d7799793fc774baffe1930a8ea8153afd8bcd0
+differing bytes: 47165, in 77 runs (gaps of 64 bytes or less merged), first 8c011078, last 8c16eeba
+runs below 8C159000: 8c011078..8c011079 8c011194..8c01119d 8c0112b4..8c0112b5
+disc 1: 1955 instructions reached before the heap call; differing bytes inside them 0, inside the literal words they load 0
+disc 2: 1955 instructions reached before the heap call; differing bytes inside them 0, inside the literal words they load 0

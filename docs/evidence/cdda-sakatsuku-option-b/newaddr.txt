@@ -1,0 +1,52 @@
+live end 8ce6f6e8; BSS end 8ced3734 (now 8ced3728; the difference is alignment padding before the moved buffers)
+sections that keep their address: every one before 8ce69880
+section                                       now    moved  bytes carries relay state / new bytes over old dead data
+.bss.native_persist_read_cache           8ce69880 8ce6f700  28660 moved up, early-only
+.bss.smash_fat_read_cache                8ce91ee0 8ce97d60   4080 moved up, early-only
+.bss.native_persist_ready                8ce95f60 8ce69868      1 yes, 1 new
+.bss.native_persist_handoff              8ce95f64 8ce6986c    4f8 yes, 1272 new
+.bss.native_persist_work                 8ce9645c 8ce9bde0   e654 moved up, early-only
+.bss.native_persist_profile              8cea4ab0 8ce69d64    aa8 yes, 2728 new
+.bss.toy_survey_text                     8cea5560 8ce6a820    200 no (early-only)
+.bss.toy_survey_work                     8cea5760 8ce6aa20    200 no (early-only)
+.bss.toy_survey_claim                    8cea5960 8ce6ac20     34 no (early-only)
+.bss.toy_survey_layout                   8cea5994 8ce6ac54    408 no (early-only)
+.bss.toy_survey_seed                     8cea5d9c 8ce6b05c     40 yes, 64 new
+.bss.toy_suite_source                    8cea5ddc 8ce6b09c      4 yes, 4 new
+.bss.toy_suite_seed                      8cea5de0 8ce6b0a0     10 yes, 16 new
+.bss.toy_movie_ranges                    8cea5df0 8ce6b0b0     20 yes, 32 new
+.bss.leftover_clear_vb                   8cea5e10 8ce6b0d0      4 no (early-only)
+.bss.leftover_clear_end                  8cea5e14 8ce6b0d4      4 no (early-only)
+.bss.leftover_clear_begin                8cea5e18 8ce6b0d8      4 no (early-only)
+.bss.resident_limit                      8cea5e1c 8ce6b0dc      4 yes, 4 new
+.bss.resident_bytes                      8cea5e20 8ce6b0e0      4 yes, 4 new
+.bss.resident_blob                       8cea5e24 8ce6b0e4      4 yes, 4 new
+.bss.native_tv60_profile                 8cea5e28 8ce6b0e8      4 no (early-only)
+.bss.native_vga_adler                    8cea5e2c 8ce6b0ec      4 no (early-only)
+.bss.native_vga_sha                      8cea5e30 8ce6b0f0     20 no (early-only)
+.bss.native_vga_profile                  8cea5e50 8ce6b110      4 no (early-only)
+.bss.exec_bytes                          8cea5e54 8ce6b114      4 yes, 4 new
+.bss.scramble_seen                       8cea5e58 8ce6b118   2000 no (early-only)
+.bss.scramble_index                      8cea7e58 8ceaa434  20000 moved up, early-only
+.bss.boot_cooked                         8cec7e58 8ce6d118      4 no (early-only)
+.bss.source_boot_crc                     8cec7e5c 8ce6d11c      4 no (early-only)
+.bss.boot_crc                            8cec7e60 8ce6d120      4 no (early-only)
+.bss.raw_boot                            8cec7e64 8ceca434   9300 moved up, early-only
+.bss.last_card_result                    8ced1164 8ce6d124      4 no (early-only)
+.bss.display                             8ced1168 8ce6d128     38 yes, 56 new
+.bss.card                                8ced11a0 8ce6d160     48 yes, 72 new
+.bss.native_background_boot_region       8ced1200 8ce6d1c0    760 yes, 1888 new
+.bss.image                               8ced1960 8ce6d920    220 no (early-only)
+.bss.manifest                            8ced1b80 8ce6db40    87c yes, 2172 new
+.bss.original_entry                      8ced23fc 8ce6e3bc     80 no (early-only)
+.bss.wire_copy                           8ced247c 8ce6e43c   1000 no (early-only)
+.bss.toy_survey_wrote                    8ced347c 8ce6f43c      1 yes, 1 new
+.bss.port                                8ced3480 8ce6f440     10 no (early-only)
+.bss.dma_write_buffer                    8ced34a0 8ce6f460    200 no (early-only)
+.bss.profile_context                     8ced36a0 8ce6f660      4 no (early-only)
+.bss.profile_clock                       8ced36a4 8ce6f664      4 no (early-only)
+.bss.stats                               8ced36a8 8ce6f668     40 no (early-only)
+.bss.first_fault                         8ced36e8 8ce6f6a8     28 no (early-only)
+.bss.port                                8ced3710 8ce6f6d0     14 no (early-only)
+.bss.row                                 8ced3724 8ce6f6e4      4 yes, 4 new
+relay-state bytes that land on addresses holding only early-only data before: 8326

@@ -1,0 +1,8 @@
+crt0 entry 8C010000: jmp at 8c01001c -> 8c017120
+crt0 body 8C017120: bsr at 8c017136 -> 0x8c017160; bsr at 8c01713a -> 0x8c017150; jsr at 8c017140 -> 8c159c94; bsr at 8c017144 -> 0x8c017158; rts at 8c01714c
+crt0 stub 8C017150: jmp at 8c017154 -> 8c01b5a2
+8C159C94 up to 8C15FFCC: jsr at 8c159cd0 -> 8c15ffcc
+8C15FFCC up to 8C159DA0: jsr at 8c15ffd8 -> 8c01b328; jsr at 8c15ffde -> 8c025a38; jsr at 8c15ffe8 -> 8c159da0
+8C159DA0 up to 8C01E944: jsr at 8c159dc2 -> 8c01f3e4; jsr at 8c159dcc -> 8c01e944
+crt0 table 8C016B68: 8c017100 8c017120 8c017120 8c017120 8c017120 8c017120 8c16f800 8c193c30 8c239000 8c299400
+crt0 table 8C10DBEC: 8c134b24 8c13ba60 8c13bae0 8c13bae0 8c13bae0 8c13bae0 8c193c30 8c1f9fc0 8c1f9fc0 8c1fc180

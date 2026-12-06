@@ -1,0 +1,205 @@
+roots: _kui_vmu_observe_stage_install _kui_native_preclear_stage_install _kui_native_preclear_finish
+reached functions (entered at their symbol): 125; instructions: 15292
+functions with any reached instruction: 125
+BSS objects named by reached code: 35
+  8ce55340      4 _kui_native_preclear_deferred      _kui_native_preclear_finish
+  8ce55344      4 _native_preclear_bytes             _kui_native_preclear_finish
+  8ce55348      4 _native_preclear_begin             _kui_native_preclear_finish
+  8ce5534c     14 _native_preclear                   _kui_native_preclear_finish
+  8ce55610     14 _readonly_release_window           _native_passive_run
+  8ce55624      c _readonly_init_window              _native_passive_run
+  8ce55630     30 _persistent_exit_windows           _native_passive_lease_only, _native_passive_run
+  8ce55660     34 _native_exits                      _native_passive_lease_only, _native_passive_run, _native_sdk_coherence_slot, _readonly_patch_entry
+  8ce55694    1b8 _passive_layout                    _native_passive_run, _native_sdk_coherence_install, _native_sdk_coherence_slot, _native_sdk_coherence_window_valid
+  8ce5584c      4 _toy_cdda_mail_address             _native_loader_timeline_bind, _native_readahead_bind
+  8ce55850      4 _toy_cdda_player_entry             _native_loader_timeline_bind, _native_readahead_bind
+  8ce59764      4 _native_fixed                      _kui_vmu_observe_stage_install, _native_arena_install, _native_passive_lease_only
+  8ce59768      8 _native_fixed_hook                 _native_passive_lease_only
+  8ce69780      4 _native_arena                      _allocation_safe, _code_sha, _kui_vmu_observe_stage_install, _native_passive_run
+  8ce69784     20 _native_heap_code_sha              _kui_vmu_observe_stage_install, _native_allocator_unchanged
+  8ce697a4     14 _native_call                       _code_sha, _kui_vmu_observe_stage_install, _native_arena_install, _native_budget_prepare, _native_report
+  8ce697b8     48 _native_heap                       _allocation_safe, _code_sha, _kui_vmu_observe_stage_install, _native_allocate_bottom, _native_arena_install +8
+  8ce69800     68 _native_driver                     _native_passive_lease_only, _native_passive_run, _native_readahead_bind, _native_report, _native_sdk_coherence_install +4
+  8ce95f60      1 _native_persist_ready              _native_passive_run
+  8ce95f64    4f8 _native_persist_handoff            _native_passive_run
+  8cea4ab0    aa8 _native_persist_profile            _native_passive_run
+  8cea5d9c     40 _toy_survey_seed                   _native_passive_run
+  8cea5ddc      4 _toy_suite_source                  _native_passive_run, _native_readahead_bind
+  8cea5de0     10 _toy_suite_seed                    _native_readahead_bind
+  8cea5df0     20 _toy_movie_ranges                  _native_readahead_bind
+  8cea5e1c      4 _resident_limit                    _native_readahead_bind, _native_sdk_sci_route_bind
+  8cea5e20      4 _resident_bytes                    _native_readahead_bind, _native_sdk_sci_route_bind
+  8cea5e24      4 _resident_blob                     _native_readahead_bind, _native_sdk_sci_route_bind
+  8cea5e54      4 _exec_bytes                        _allocation_safe, _native_budget_prepare, _native_passive_run, _native_readahead_bind, _native_sdk_coherence_span +3
+  8ced1168     38 _display                           _native_passive_run, _native_report
+  8ced11a0     48 _card                              _native_passive_run
+  8ced1200    760 _native_background_boot_region     _native_passive_run
+  8ced1b80    87c _manifest                          _native_dual_reader_bind, _native_low_bindings, _native_passive_run
+  8ced347c      1 _toy_survey_wrote                  _stopped
+  8ced3724      4 _row                               _retail_display_line, _retail_display_restore
+total bytes: 0x23de (9182)
+BSS objects NOT named by reached code: 36, 0x7bf90 bytes
+  8ce55360    2b0 _native_cached_resolution
+  8ce55860   3e90 _hook_putback_copy
+  8ce59700     4c _hook_putback
+  8ce5974c     18 _native_fixed_call
+  8ce59780  10000 _native_installer_stack
+  8ce69880  28660 _native_persist_read_cache
+  8ce91ee0   4080 _smash_fat_read_cache
+  8ce9645c   e654 _native_persist_work
+  8cea5560    200 _toy_survey_text
+  8cea5760    200 _toy_survey_work
+  8cea5960     34 _toy_survey_claim
+  8cea5994    408 _toy_survey_layout
+  8cea5e10      4 _leftover_clear_vb
+  8cea5e14      4 _leftover_clear_end
+  8cea5e18      4 _leftover_clear_begin
+  8cea5e28      4 _native_tv60_profile
+  8cea5e2c      4 _native_vga_adler
+  8cea5e30     20 _native_vga_sha
+  8cea5e50      4 _native_vga_profile
+  8cea5e58   2000 _scramble_seen
+  8cea7e58  20000 _scramble_index
+  8cec7e58      4 _boot_cooked
+  8cec7e5c      4 _source_boot_crc
+  8cec7e60      4 _boot_crc
+  8cec7e64   9300 _raw_boot
+  8ced1164      4 _last_card_result
+  8ced1960    220 _image
+  8ced23fc     80 _original_entry
+  8ced247c   1000 _wire_copy
+  8ced3480     10 _port
+  8ced34a0    200 _dma_write_buffer
+  8ced36a0      4 _profile_context
+  8ced36a4      4 _profile_clock
+  8ced36a8     40 _stats
+  8ced36e8     28 _first_fault
+  8ced3710     14 _port
+data/rodata objects named: _CSWTCH.425 ___clz_tab __native_runtime_mode_start __toy_suite_report_seed _alternate.6 _child_code _code.0 _code.1 _compact_default _compact_fpu _compact_normal _default_holes.6 _digest.4 _early_common _early_common_hole.4 _early_default _early_default_holes.2 _early_expevt _early_init_holes.3 _early_install _early_intevt _early_nesting _early_stub_holes.5 _early_uniform.7 _family_default _family_fpu _family_init _family_normal _family_vector _family_vector_prefix _glyphs _heap_bottom_allocate_words _heap_bottom_release_words _heap_shapes _helper_windows _init_holes.8 _k.5 _kui_vmu_native_toggle_capability _magic.0 _native_low_bindings_refused _native_low_bindings_table _nesting_hole.1 _nibble.0 _offsets _original.10 _owners _parent_code _persist_profile_file_bytes _persist_profile_file_limits _persist_profile_file_sectors _persist_profile_marker_sha _persist_profile_prefix.1 _table.1 _table.19 _toy_poll_digest.1 _uniform.5 _uniform.8 _variable.9 _vector_holes.7 _witness.3 _zero.0 _zero_fpu _zero_normal
+literal BSS addresses outside any sized object: 
+unresolved indirect transfers: 121
+  8ce01c30 _native_loader_timeline_bind+0xac                jsr @r1  [mov.l @r15,r1 at 8ce01bee]
+  8ce01f0c _native_allocate_bottom+0x38                     jsr @r13  [mov.l @(36,r9),r13 at 8ce01f00]
+  8ce01f34 _native_allocate_bottom+0x60                     jsr @r13  [mov.l @(36,r9),r13 at 8ce01f00]
+  8ce01f82 _native_allocate_bottom+0xae                     jsr @r14  [window]
+  8ce01f8c _native_allocate_bottom+0xb8                     jsr @r1  [mov.l @(8,r15),r1 at 8ce01f8a]
+  8ce01f90 _native_allocate_bottom+0xbc                     jsr @r11  [window]
+  8ce020d8 _native_passive_lease_only+0xd4                  jmp @r1  [mov r8,r1 at 8ce020c8]
+  8ce02164 _native_low_bind_map+0x14                        jmp @r0  [mov.l @(20,r0),r0 at 8ce0215e]
+  8ce02b3e _native_sdk_coherence_slot+0x136                 jsr @r2  [mov.l @r15,r2 at 8ce02b2a]
+  8ce02b76 _native_sdk_coherence_slot+0x16e                 jsr @r14  [window]
+  8ce03524 _native_readahead_bind+0xd8                      jsr @r11  [window]
+  8ce0389a _native_readahead_bind+0x44e                     jsr @r9  [window]
+  8ce0392e _native_readahead_bind+0x4e2                     jsr @r7  [mov.l @(20,r15),r7 at 8ce03900]
+  8ce03dc4 _native_passive_run+0xd4                         jsr @r10  [window]
+  8ce03df8 _native_passive_run+0x108                        jsr @r8  [window]
+  8ce03e88 _native_passive_run+0x198                        jsr @r8  [undecodable before]
+  8ce03e9a _native_passive_run+0x1aa                        jsr @r8  [undecodable before]
+  8ce0402a _native_passive_run+0x33a                        jsr @r12  [undecodable before]
+  8ce04072 _native_passive_run+0x382                        jsr @r9  [window]
+  8ce04082 _native_passive_run+0x392                        jsr @r9  [window]
+  8ce04088 _native_passive_run+0x398                        jsr @r9  [window]
+  8ce040bc _native_passive_run+0x3cc                        jsr @r9  [window]
+  8ce0420c _native_passive_run+0x51c                        jsr @r9  [undecodable before]
+  8ce04218 _native_passive_run+0x528                        jsr @r9  [undecodable before]
+  8ce04224 _native_passive_run+0x534                        jsr @r9  [undecodable before]
+  8ce0423a _native_passive_run+0x54a                        jsr @r9  [undecodable before]
+  8ce0438e _native_passive_run+0x69e                        jsr @r14  [mov.l @r15+,r14 at 8ce0435c]
+  8ce043a0 _native_passive_run+0x6b0                        jsr @r2  [mov.l @(16,r15),r2 at 8ce0439c]
+  8ce0441c _native_passive_run+0x72c                        jsr @r14  [window]
+  8ce04430 _native_passive_run+0x740                        jsr @r9  [window]
+  8ce04442 _native_passive_run+0x752                        jsr @r9  [window]
+  8ce04506 _native_passive_run+0x816                        jsr @r9  [undecodable before]
+  8ce04538 _native_passive_run+0x848                        jsr @r10  [undecodable before]
+  8ce0454c _native_passive_run+0x85c                        jsr @r9  [window]
+  8ce04828 _kui_vmu_observe_stage_install+0x11c             jsr @r11  [window]
+  8ce0484c _kui_vmu_observe_stage_install+0x140             jsr @r11  [window]
+  8ce06790 _kui_native_preclear_finish+0x74                 jsr @r10  [window]
+  8ce067e0 _kui_native_preclear_finish+0xc4                 jsr @r10  [window]
+  8ce0c29a _metadata+0xe6                                   jsr @r11  [window]
+  8ce0c33a _metadata+0x186                                  jsr @r11  [window]
+  8ce0c344 _metadata+0x190                                  jsr @r11  [window]
+  8ce0c774 _read_is+0x38                                    jsr @r9  [mov.l @r15+,r9 at 8ce0c756]
+  8ce0c904 _identity+0x178                                  jsr @r10  [window]
+  8ce0c910 _identity+0x184                                  jsr @r10  [window]
+  8ce0c91e _identity+0x192                                  jsr @r10  [window]
+  8ce0ca28 _heap_bottom_halfword+0x14                       jsr @r0  [mov r4,r0 at 8ce0ca16]
+  8ce0e44c _kui_vmu_native_heap_lease_valid_with_release+0x78 jsr @r10  [window]
+  8ce0e480 _kui_vmu_native_heap_lease_valid_with_release+0xac jsr @r10  [window]
+  8ce0e48e _kui_vmu_native_heap_lease_valid_with_release+0xba jsr @r10  [window]
+  8ce0e53e _kui_vmu_native_heap_lease_valid_with_release+0x16a jsr @r10  [mov.l @r15+,r10 at 8ce0e4e4]
+  8ce0e592 _kui_vmu_native_heap_lease_valid_with_release+0x1be jsr @r10  [window]
+  8ce0e712 _kui_vmu_native_heap_bottom_code_valid+0x10a     jsr @r2  [window]
+  8ce0e822 _kui_vmu_native_heap_bottom_code_valid+0x21a     jsr @r2  [mov.l @r15,r2 at 8ce0e808]
+  8ce0e88e _kui_vmu_native_heap_bottom_code_valid+0x286     jsr @r10  [window]
+  8ce0e8b0 _kui_vmu_native_heap_bottom_code_valid+0x2a8     jsr @r10  [window]
+  8ce0f2ec _kui_vmu_native_stage_bottom_allocation_safe+0x40 jsr @r1  [mov.l @r15,r1 at 8ce0f2ea]
+  8ce0f7cc _kui_vmu_native_heap_budget_prepare+0x12c        jsr @r9  [window]
+  8ce0f7dc _kui_vmu_native_heap_budget_prepare+0x13c        jsr @r9  [window]
+  8ce0f82c _kui_vmu_native_heap_budget_prepare+0x18c        jsr @r9  [undecodable before]
+  8ce0f97e _kui_vmu_native_heap_budget_prepare+0x2de        jsr @r11  [window]
+  8ce0f9fc _kui_vmu_native_heap_budget_prepare+0x35c        jsr @r11  [undecodable before]
+  8ce0fa1c _kui_vmu_native_heap_budget_prepare+0x37c        jsr @r11  [undecodable before]
+  8ce0fa38 _kui_vmu_native_heap_budget_prepare+0x398        jsr @r11  [undecodable before]
+  8ce0fa5a _kui_vmu_native_heap_budget_prepare+0x3ba        jsr @r11  [window]
+  8ce0fac6 _kui_vmu_native_heap_budget_prepare+0x426        jsr @r11  [window]
+  8ce0faea _kui_vmu_native_heap_budget_prepare+0x44a        jsr @r13  [mov r11,r13 at 8ce0fac4]
+  8ce0fb10 _kui_vmu_native_heap_budget_prepare+0x470        jsr @r13  [mov r11,r13 at 8ce0fac4]
+  8ce0fdf8 _kui_vmu_native_heap_budget_prepare+0x758        jsr @r7  [mov.l @(56,r3),r7 at 8ce0fdf4]
+  8ce0fe0c _kui_vmu_native_heap_budget_prepare+0x76c        jsr @r2  [mov.l @(56,r1),r2 at 8ce0fe08]
+  8ce0fe24 _kui_vmu_native_heap_budget_prepare+0x784        jsr @r1  [mov.l @(56,r7),r1 at 8ce0fe1c]
+  8ce0fe36 _kui_vmu_native_heap_budget_prepare+0x796        jsr @r3  [mov.l @(56,r6),r3 at 8ce0fe34]
+  8ce0fe4e _kui_vmu_native_heap_budget_prepare+0x7ae        jsr @r1  [mov.l @(56,r7),r1 at 8ce0fe4a]
+  8ce0fe6c _kui_vmu_native_heap_budget_prepare+0x7cc        jsr @r7  [mov.l @(56,r3),r7 at 8ce0fe68]
+  8ce0fea8 _kui_vmu_native_heap_budget_prepare+0x808        jsr @r1  [mov.l @(r0,r15),r1 at 8ce0fea6]
+  8ce0fed2 _kui_vmu_native_heap_budget_prepare+0x832        jsr @r9  [undecodable before]
+  8ce100b8 _overlap+0x40                                    jsr @r10  [mov.l @r15+,r10 at 8ce100ae]
+  8ce101dc _kui_vmu_native_relocate+0xb4                    jsr @r11  [mov.l @r15+,r11 at 8ce101d0]
+  8ce101e6 _kui_vmu_native_relocate+0xbe                    jsr @r11  [mov.l @r15+,r11 at 8ce101d0]
+  8ce101f0 _kui_vmu_native_relocate+0xc8                    jsr @r11  [mov.l @r15+,r11 at 8ce101d0]
+  8ce10216 _kui_vmu_native_relocate+0xee                    jsr @r11  [mov.l @r15+,r11 at 8ce101d0]
+  8ce10268 _kui_vmu_native_relocate+0x140                   jsr @r11  [window]
+  8ce1319a _pool_node+0xf2                                  jsr @r2  [undecodable before]
+  8ce131a0 _pool_node+0xf8                                  jsr @r12  [undecodable before]
+  8ce131f0 _pool_node+0x148                                 jsr @r3  [mov.l @r15,r3 at 8ce131e8]
+  8ce1762a _kui_vmu_persist_profile_validate_ownership+0xee jsr @r13  [window]
+  8ce17638 _kui_vmu_persist_profile_validate_ownership+0xfc jsr @r13  [window]
+  8ce17928 _kui_vmu_persist_profile_validate_ownership+0x3ec jsr @r2  [undecodable before]
+  8ce17952 _kui_vmu_persist_profile_validate_ownership+0x416 jsr @r2  [mov.l @(12,r15),r2 at 8ce17930]
+  8ce17a40 _kui_vmu_persist_profile_validate_ownership+0x504 jsr @r10  [window]
+  8ce1ed40 _live_words+0x28                                 jsr @r1  [mov.l @r15,r1 at 8ce1ed38]
+  8ce1ed56 _live_words+0x3e                                 jsr @r9  [mov.l @r15+,r9 at 8ce1ed50]
+  8ce1ee92 _normalized+0x92                                 jsr @r10  [mov.l @r15+,r10 at 8ce1ee66]
+  8ce1ee9c _normalized+0x9c                                 jsr @r10  [mov.l @r15+,r10 at 8ce1ee66]
+  8ce1f138 _kui_native_sdk_sci_route_admit+0x200            jsr @r2  [mov.l @(24,r1),r2 at 8ce1f136]
+  8ce1f196 _kui_native_sdk_sci_route_admit+0x25e            jsr @r7  [mov.l @(24,r3),r7 at 8ce1f18c]
+  8ce1f1ac _kui_native_sdk_sci_route_admit+0x274            jsr @r2  [mov.l @(24,r1),r2 at 8ce1f1a8]
+  8ce1f214 _kui_native_sdk_sci_route_admit+0x2dc            jsr @r9  [window]
+  8ce1f43a _kui_native_sdk_sci_route_discover+0x1e6         jsr @r11  [window]
+  8ce1f444 _kui_native_sdk_sci_route_discover+0x1f0         jsr @r11  [window]
+  8ce1f450 _kui_native_sdk_sci_route_discover+0x1fc         jsr @r11  [window]
+  8ce1f474 _kui_native_sdk_sci_route_discover+0x220         jsr @r11  [window]
+  8ce1f6de _kui_native_sdk_sci_route_discover+0x48a         jsr @r11  [window]
+  8ce1f7d8 _kui_native_sdk_sci_route_discover+0x584         jsr @r7  [mov.l @(0,r3),r7 at 8ce1f7d2]
+  8ce1f7f2 _kui_native_sdk_sci_route_discover+0x59e         jsr @r7  [mov.l @(0,r3),r7 at 8ce1f7ec]
+  8ce1f878 _kui_native_sdk_sci_route_discover+0x624         jsr @r2  [mov.l @(0,r1),r2 at 8ce1f876]
+  8ce1f880 _kui_native_sdk_sci_route_discover+0x62c         jsr @r11  [add #4,r11 at 8ce1f86c]
+  8ce1fa5e _kui_native_sdk_sci_route_discover+0x80a         jsr @r1  [mov.l @(12,r15),r1 at 8ce1fa34]
+  8ce1fade _kui_native_sdk_sci_route_discover+0x88a         jsr @r10  [undecodable before]
+  8ce1faf4 _kui_native_sdk_sci_route_discover+0x8a0         jsr @r10  [undecodable before]
+  8ce1fb02 _kui_native_sdk_sci_route_discover+0x8ae         jsr @r10  [undecodable before]
+  8ce1fb10 _kui_native_sdk_sci_route_discover+0x8bc         jsr @r10  [undecodable before]
+  8ce1fb24 _kui_native_sdk_sci_route_discover+0x8d0         jsr @r10  [undecodable before]
+  8ce1fca4 _kui_native_sdk_sci_route_discover+0xa50         jsr @r0  [undecodable before]
+  8ce1fd3a _kui_native_sdk_sci_route_discover+0xae6         jsr @r2  [mov.l @(0,r1),r2 at 8ce1fd38]
+  8ce1fdf2 _kui_native_sdk_sci_route_discover+0xb9e         jsr @r7  [mov.l @(0,r3),r7 at 8ce1fdec]
+  8ce1fe52 _kui_native_sdk_sci_route_discover+0xbfe         jsr @r7  [mov.l @(0,r3),r7 at 8ce1fe4c]
+  8ce1fedc _kui_native_sdk_sci_route_discover+0xc88         jsr @r12  [window]
+  8ce215f6 _kui_native_preclear_stage_install+0x22          jmp @r3  [mov.l @r2,r3 at 8ce215e8]
+  8ce21662 _kui_vmu_native_worker_call+0x5e                 jsr @r9  [mov r4,r9 at 8ce2165a]
+  8ce21b80 ___umoddi3+0x198                                 jsr @r9  [mov.l @(4,r15),r9 at 8ce21b78]
+  8ce21b86 ___umoddi3+0x19e                                 jsr @r9  [mov.l @(4,r15),r9 at 8ce21b78]
+reached instructions that a reached load reads as data: 
+descent ran into data or undecodable halfwords at: 1 sites
+  8ce01a54 _native_low_bindings+0x30
+functions reached: ___lshrdi3 ___udiv_qrnnd_16 ___udivdi3 ___udivsi3 ___umoddi3 _alias _aligned32 _allocation_safe _allocator_state_excludes_stage _arena_lease _at _code_sha _control _direct _durable_card_geometry _durable_card_zero _excludes_stage _fingerprint _fresh _get32 _heap_bottom_code_span _heap_bottom_halfword _identity _index _internal _kui_crc32 _kui_native_preclear_finish _kui_native_preclear_stage_install _kui_native_sdk_sci_route_admit _kui_native_sdk_sci_route_discover _kui_retail_crc32 _kui_sha256_digest _kui_sha256_init _kui_sha256_update _kui_stage_crc32 _kui_vmu_durable_handoff_validate _kui_vmu_native_background_map_address _kui_vmu_native_heap_arena_lease _kui_vmu_native_heap_bottom_allocated _kui_vmu_native_heap_bottom_code_valid _kui_vmu_native_heap_bottom_fresh _kui_vmu_native_heap_bottom_placeholder _kui_vmu_native_heap_bottom_ready _kui_vmu_native_heap_budget_prepare _kui_vmu_native_heap_fresh _kui_vmu_native_heap_lease_identity_valid _kui_vmu_native_heap_lease_valid _kui_vmu_native_heap_lease_valid_with_release _kui_vmu_native_heap_metadata_valid _kui_vmu_native_heap_preallocate _kui_vmu_native_mode_decode _kui_vmu_native_patch_encode _kui_vmu_native_patch_encode_head _kui_vmu_native_patch_no_interior _kui_vmu_native_patch_no_interiors _kui_vmu_native_relocate _kui_vmu_native_stage_arena_safe _kui_vmu_native_stage_bottom_allocation_safe _kui_vmu_native_worker_call _kui_vmu_observe_stage_install _kui_vmu_persist_profile_validate _kui_vmu_persist_profile_validate_ownership _kui_vmu_persist_stage_handoff_matches _le32 _literal_at _little32 _live_words _long_literal _memcmp _memcpy _memset _metadata _native_allocate_bottom _native_allocator_unchanged _native_arena_install _native_budget_prepare _native_budget_publish _native_dual_reader_bind _native_evolution_trace_install _native_loader_timeline_bind _native_low_bind_map _native_low_bindings _native_low_configure _native_passive_lease_only _native_passive_run _native_ra_code _native_ra_stack_valid _native_read _native_readahead_bind _native_report _native_runtime_diagnostics _native_runtime_mode _native_sdk_coherence_install _native_sdk_coherence_literal _native_sdk_coherence_slot _native_sdk_coherence_span _native_sdk_coherence_window_valid _native_sdk_sci_route_bind _normalized _overlap _overlap.constprop.0 _overlaps _overlaps.constprop.0 _owner_span.constprop.0 _passive_entry _persist_profile_cluster _persist_profile_contains _persist_profile_map _persist_profile_zero _pointer _pool_mixed_shape _pool_node _pool_return_delay _ram _read_is _readonly_patch_entry _readonly_release_replay_valid _retail_display_hex _retail_display_line _retail_display_restore _span _stopped _u32 _valid_span _word

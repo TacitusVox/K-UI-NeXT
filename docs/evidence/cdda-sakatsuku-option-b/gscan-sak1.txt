@@ -1,0 +1,10 @@
+literals naming 8CD00000..8D000000: 9 values, 12 loads
+  8cd5c000    2 loads  8c15e738 8c160262
+  8ce02000    2 loads  8c15d9f4 8c16026e
+  8ce2c000    2 loads  8c15da26 8c16027a
+  8ce4c000    1 loads  8c164ab8
+  8ce4c004    1 loads  8c164210
+  8ce5c000    1 loads  8c160286
+  8ce80000    1 loads  8c159dc8
+  0cff0000    1 loads  8c0caf86
+  0cffffff    1 loads  8c0997b0

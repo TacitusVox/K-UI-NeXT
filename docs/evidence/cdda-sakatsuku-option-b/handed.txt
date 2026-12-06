@@ -1,0 +1,48 @@
+stage functions whose address stage code hands on as a value: 47
+  ___udiv_qrnnd_16                                 LATE       mov.l r9,@(4,r15) in ___umoddi3
+  _bus_begin                                       early-only mov.l r1,@(8,r15) in _kui_retail_sd_init
+  _bus_end                                         early-only mov.l r1,@(12,r15) in _kui_retail_sd_init
+  _bus_select                                      early-only mov.l r1,@(16,r15) in _kui_retail_sd_init
+  _bus_ticks                                       early-only mov.l r1,@(24,r15) in _kui_retail_sd_init
+  _bus_transfer                                    early-only mov.l r1,@(20,r15) in _kui_retail_sd_init
+  _code_at                                         early-only mov.l r2,@(12,r15) in _exec_compact; mov.l r3,@(28,r15) in _kui_vmu_native_exit_discover_guarded
+  _direct                                          LATE       mov.l r1,@(16,r15) in _kui_vmu_native_exit_discover_guarded
+  _heap_bottom_halfword                            LATE       mov.l r2,@r15 in _kui_vmu_native_heap_bottom_code_valid
+  _kui_native_hook_putback                         LATE       mov.l r2,@(20,r1) in _native_arm_fixed_call; mov.l r2,@r1 in _native_arm_heap_hook
+  _kui_native_preclear_stage_install               LATE       mov.l r1,@r3 in _native_arm_heap_hook
+  _kui_retail_image_check_validated                early-only mov.l r3,@(4,r15) in _kui_retail_stage_main
+  _kui_retail_storage_init                         early-only mov r14,r1 in _native_persist_storage_init
+  _kui_retail_storage_read_run                     early-only mov.l r3,@(4,r15) in _native_persist_fat_read_window
+  _kui_vmu_observe_stage_install                   LATE       mov.l r1,@r13 in _native_arm_fixed_call
+  _le32                                            LATE       mov.l r2,@r15 in _kui_wce_probe_fat_find
+  _literal                                         early-only mov.l r1,@(8,r15) in _uniform_root_registers.constprop.0; mov.l r1,@(8,r15) in _variable_from_bound; mov.l r2,@(32,r15) in _uniform_from_bound; mov.l r2,@(8,r15) in _gun
+  _memcmp                                          LATE       mov.l r1,@(16,r15) in _kui_vmu_native_program_extent; mov.l r2,@(16,r15) in _vmu_fs_scan
+  _native_persist_fat_read_one                     early-only mov.l r1,@(24,r15) in _native_persist_read
+  _native_persist_fat_read_window                  early-only mov.l r1,@(28,r15) in _native_persist_read
+  _native_persist_healthy                          early-only mov.l r2,@(16,r15) in _native_persist_storage_init; mov.l r2,@(4,r0) in _native_persist_storage_init
+  _native_persist_identity                         early-only mov.l r2,@(52,r15) in _native_persist_storage_init
+  _native_persist_read                             early-only mov.l r2,@(56,r15) in _native_persist_storage_init
+  _native_persist_read_run                         early-only mov.l r1,@(12,r15) in _native_persist_read; mov.l r1,@(8,r15) in _native_persist_fat_read_one
+  _native_persist_sync                             early-only mov.l r2,@(0,r0) in _native_persist_storage_init
+  _native_persist_write                            early-only mov.l r2,@(60,r15) in _native_persist_storage_init
+  _native_preclear_hook                            LATE       mov.l r2,@r1 in _native_preclear_arm
+  _native_read                                     LATE       mov.l r1,@r15 in _native_budget_prepare; mov.l r14,@(12,r15) in _native_sdk_sci_route_bind
+  _native_sdk_coherence_literal                    LATE       mov.l r2,@r15 in _native_sdk_coherence_slot
+  _overlaps                                        LATE       mov.l r3,@(16,r15) in _layout_from_bound
+  _passive_entry                                   LATE       mov.l r1,@r15 in _native_loader_timeline_bind
+  _persist_profile_map                             LATE       mov.l r2,@(12,r15) in _kui_vmu_persist_profile_validate_ownership
+  _physical_run                                    early-only mov.l r1,@(8,r9) in _kui_retail_stage_main
+  _pointer                                         LATE       mov.l r3,@r15 in _pool_node
+  _reverse                                         early-only mov.l r1,@(4,r15) in _transfer_block
+  _toy_survey_read                                 early-only mov.l r11,@(16,r3) in _kui_retail_stage_main
+  _u32                                             LATE       mov.l r1,@(16,r15) in _kui_vmu_native_discover
+  _vmu_fs_read                                     early-only mov.l r2,@r15 in _vmu_fs_fat_sector
+  _vmu_fs_u32                                      early-only mov.l r2,@(16,r15) in _vmu_fs_scan
+  _vmu_fs_zero                                     early-only mov.l r2,@r15 in _vmu_fs_input_valid
+  _vmu_session_bound_read                          early-only mov.l r1,@(24,r15) in _kui_vmu_persist_session_init
+  _vmu_session_bound_sync                          early-only mov.l r1,@(32,r15) in _kui_vmu_persist_session_init
+  _vmu_session_bound_write                         early-only mov.l r1,@(28,r15) in _kui_vmu_persist_session_init
+  _vmu_session_end                                 early-only mov r9,r1 in _kui_vmu_persist_session_init
+  _vmu_session_fs_read                             early-only mov.l r1,@(12,r2) in _kui_vmu_persist_session_init
+  _vmu_session_image_read                          early-only mov.l r1,@(4,r15) in _vmu_session_refresh
+  _word                                            LATE       mov.l r1,@(4,r15) in _kui_vmu_native_heap_budget_prepare

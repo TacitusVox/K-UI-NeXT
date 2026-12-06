@@ -1,0 +1,4 @@
+BSS begin 8ce55340, 71 input sections, current end 8ced3728
+move 3: persist read cache, scramble index, persist work: moved 0x56cb4 (355508) bytes; live end 8ce7ca88; room below 8CE80000: 0x3578 (13688)
+move 5: the 3 + raw boot sectors, FAT read cache: moved 0x64034 (409652) bytes; live end 8ce6f6e8; room below 8CE80000: 0x10918 (67864)
+no change: live end = BSS end 8ced3728

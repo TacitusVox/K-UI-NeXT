@@ -1,7 +1,8 @@
 # Sakatsuku Tokudaigo 1 and 2: the CD music reader's stop page
 
 Status: **diagnosis, 6 December 2026. Option A2 built the same day (below).** The console result
-is in [round 2's record](cdda-data-word-round-2.md#on-the-console-6-december).
+is in [round 2's record](cdda-data-word-round-2.md#on-the-console-6-december). Option B is
+studied in [cdda-sakatsuku-option-b.md](cdda-sakatsuku-option-b.md) (nothing built).
 Evidence: `docs/evidence/cdda-sakatsuku-diagnosis/`.
 
 The owner, 6 December 2026: "CD music off works for Unreal Tournament.

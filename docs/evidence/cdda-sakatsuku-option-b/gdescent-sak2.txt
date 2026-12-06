@@ -1,0 +1,60 @@
+roots: 8c01b5a2 8c01b328 8c025a38 8c01f3e4 stop at 8c01e944
+instructions reached: 1955; call targets: 65
+literals naming 8CD00000..8D000000 (any alias): 0
+unresolved: 56
+   8c01f404 jsr through a register
+   8c099422 jsr through a register
+   8c10de32 ran into data
+   8c10e200 ran into data
+   8c0c9e78 jmp through a register
+   8c0fffde jsr through a register
+   8c0fffea jsr through a register
+   8c0ffff8 jsr through a register
+   8c100000 jsr through a register
+   8c100006 jsr through a register
+   8c10000e jsr through a register
+   8c100014 jsr through a register
+   8c10001a jsr through a register
+   8c100020 jsr through a register
+   8c100028 jsr through a register
+   8c10002e jsr through a register
+   8c100036 jsr through a register
+   8c10003c jsr through a register
+   8c100044 jsr through a register
+   8c1000e2 jsr through a register
+   8c1000ee jsr through a register
+   8c1000f4 jsr through a register
+   8c1000fa jsr through a register
+   8c1000fe jsr through a register
+   8c100108 jsr through a register
+   8c100122 jsr through a register
+   8c0ca000 jsr through a register
+   8c0ca0a0 jmp through a register
+   8c0ca18c jsr through a register
+   8c0ca23a jmp through a register
+   8c0c9ec6 ran into data
+   8c0c9f22 ran into data
+   8c10e136 ran into data
+   8c01e836 jmp through a register
+   8c1149e6 ran into data
+   8c114a32 ran into data
+   8c1149be ran into data
+   8c1149ba ran into data
+   8c1149b4 ran into data
+   8c1149ac ran into data
+   8c1149a6 ran into data
+   8c11499e ran into data
+   8c114996 ran into data
+   8c11498e ran into data
+   8c114982 ran into data
+   8c11497e ran into data
+   8c114970 ran into data
+   8c114966 ran into data
+   8c114958 ran into data
+   8c114948 ran into data
+   8c11493a ran into data
+   8c114930 ran into data
+   8c11492a ran into data
+   8c114918 ran into data
+   8c114912 ran into data
+   8c1148ec ran into data

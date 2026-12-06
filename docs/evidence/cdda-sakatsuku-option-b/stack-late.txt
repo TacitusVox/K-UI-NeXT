@@ -1,0 +1,39 @@
+root _kui_vmu_observe_stage_install: deepest chain 3900 bytes
+      212 su       _kui_vmu_observe_stage_install
+      136 su       _native_arena_install
+     2464 su       _native_passive_run
+       12 su       _native_dual_reader_bind
+      112 su       _native_sdk_sci_route_bind
+      200 su       _kui_native_sdk_sci_route_admit
+      152 su       _fingerprint
+      268 su       _kui_sha256_digest
+      340 su       _kui_sha256_update
+        4 su       _memcpy
+root _kui_native_preclear_stage_install: deepest chain 3904 bytes
+        4 prologue _kui_native_preclear_stage_install
+      212 su       _kui_vmu_observe_stage_install
+      136 su       _native_arena_install
+     2464 su       _native_passive_run
+       12 su       _native_dual_reader_bind
+      112 su       _native_sdk_sci_route_bind
+      200 su       _kui_native_sdk_sci_route_admit
+      152 su       _fingerprint
+      268 su       _kui_sha256_digest
+      340 su       _kui_sha256_update
+        4 su       _memcpy
+root _kui_native_preclear_finish: deepest chain 176 bytes
+       28 su       _kui_native_preclear_finish
+       20 su       _native_report
+        4 su       _control
+        4 su       _native_low_bindings
+       12 su       _stopped
+       60 su       _retail_display_hex
+       48 su       _retail_display_line
+functions sized by prologue scan (no .su entry):
+        0 ___lshrdi3
+        0 ___udiv_qrnnd_16
+       20 ___udivdi3
+        4 ___udivsi3
+       28 ___umoddi3
+        4 _kui_native_preclear_stage_install
+       52 _kui_vmu_native_worker_call

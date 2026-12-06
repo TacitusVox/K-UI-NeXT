@@ -1,0 +1,331 @@
+address-taken stage functions: 461; reached by the installer descent: 132
+address-taken, NOT reached (could only run late through an indirect call):
+  ___ashldi3                                       literal in _kui_loader_sd_init_bus, literal in _kui_wce_probe_fat_find
+  ___movstrSI12_i4                                 literal in _exec_compact, literal in _vmu_fs_scan
+  _activate                                        table _bus.1
+  _aliases_overlap.constprop.0                     literal in _kui_vmu_native_exit_discover_guarded
+  _begin                                           literal in _kui_ata_init, literal in _kui_ata_read_run, table _bus
+  _borrowed_call                                   literal in _kui_vmu_native_heap_arena_plan, literal in _kui_vmu_native_heap_fixed_plan
+  _bsr_code                                        literal in _uniform_from_bound, literal in _variable_from_bound
+  _bus_begin                                       literal in _kui_retail_sd_init
+  _bus_end                                         literal in _kui_retail_sd_init
+  _bus_select                                      literal in _kui_retail_sd_init
+  _bus_ticks                                       literal in _kui_retail_sd_init
+  _bus_transfer                                    literal in _kui_retail_sd_init
+  _byte                                            literal in _kui_vmu_sd_identity_read, literal in _wait_byte
+  _call_discover                                   literal in _kui_vmu_native_heap_call_discover, literal in _kui_vmu_native_heap_discover
+  _called_once                                     literal in _uniform_from_bound, literal in _variable_from_bound
+  _claim_read                                      literal in _kui_toy_survey_claim_find
+  _code                                            literal in _borrowed_call
+  _code_at                                         literal in _exec_compact, literal in _exit_early_pair, literal in _exit_pair, literal in _exit_pvr_pair +1
+  _codec.constprop.0                               literal in _decode
+  _command                                         literal in _kui_loader_sd_init_bus, literal in _kui_loader_sd_read
+  _command_crc.constprop.0                         literal in _command, literal in _multi_command.constprop.0
+  _consumers                                       literal in _kui_vmu_native_exit_discover_guarded
+  _crt_prologue                                    literal in _kui_vmu_native_exit_discover_guarded
+  _data_header                                     literal in _kui_retail_image_read
+  _decode                                          literal in _kui_vmu_native_resolution_cache_record_digest, literal in _kui_vmu_native_resolution_cache_replay
+  _direct_ram_span                                 literal in _kui_vmu_native_discover
+  _dma_busy                                        table _bus.1
+  _early_p2_call_sites                             literal in _kui_vmu_native_early_p2_calls_valid, literal in _kui_vmu_native_early_p2_layout_call_valid
+  _end                                             literal in _finish_read, literal in _kui_ata_init, literal in _kui_ata_read_run, table _bus
+  _exact_literal                                   literal in _timers, literal in _variable_from_bound
+  _exec_compact                                    literal in _kui_vmu_native_exit_discover_guarded
+  _exec_prologue.part.0                            literal in _kui_vmu_native_exit_discover_guarded
+  _exit_early_pair                                 literal in _firmware_exit_extra.constprop.0, literal in _kui_vmu_native_exit_discover_guarded, literal in _kui_vmu_native_exit_literal_pool_valid
+  _exit_pair                                       literal in _firmware_exit_extra.constprop.0, literal in _kui_vmu_native_exit_discover_guarded
+  _exit_pvr_pair                                   literal in _firmware_exit_extra.constprop.0, literal in _kui_vmu_native_exit_discover_guarded
+  _extents_valid                                   literal in _kui_vmu_store_open
+  _fat_next                                        literal in _kui_wce_probe_fat_find
+  _file_read                                       literal in _data_header, literal in _kui_retail_image_read
+  _finish_read                                     literal in _kui_ata_read_run, literal in _kui_ata_read_stop
+  _firmware_exit_body                              literal in _firmware_exit_extra.constprop.0, literal in _kui_vmu_native_exit_literal_pool_valid
+  _firmware_exit_extra.constprop.0                 literal in _kui_vmu_native_exit_discover_guarded
+  _firmware_global_pool                            literal in _firmware_exit_extra.constprop.0, literal in _kui_vmu_native_exit_literal_pool_valid
+  _get64                                           literal in _kui_retail_manifest_decode
+  _gun                                             literal in _uniform_from_bound, literal in _variable_from_bound
+  _hash                                            literal in _decode, literal in _kui_vmu_native_resolution_cache_replay
+  _hook_putback_arm                                literal in _native_arm_fixed_call, literal in _native_arm_heap_hook
+  _hook_putback_take                               literal in _kui_retail_stage_relay
+  _image_valid                                     literal in _replay_arguments
+  _image_word                                      literal in _kui_vmu_native_heap_discover
+  _in_image                                        literal in _code_at, literal in _exec_compact, literal in _firmware_global_pool, literal in _kui_vmu_native_exit_discover_guarded +1
+  _index_of                                        literal in _kui_vmu_native_discover, literal in _pc_literal, literal in _startup_p2.constprop.0
+  _issue_transfer                                  literal in _kui_ata_read_run
+  _kind                                            literal in _decode
+  _kui_ata_init                                    literal in _kui_retail_storage_init
+  _kui_ata_native_bus                              literal in _kui_retail_storage_init
+  _kui_ata_read_run                                literal in _kui_retail_storage_read_run
+  _kui_ata_read_stop                               literal in _kui_ata_read_run, literal in _kui_retail_storage_stop
+  _kui_game_vga_adler_update                       literal in _kui_game_vga_span_guard.constprop.0, literal in _kui_retail_stage_main
+  _kui_game_vga_apply_profile.constprop.0.isra.0   literal in _kui_native_vga_handoff
+  _kui_game_vga_field                              literal in _kui_retail_stage_main
+  _kui_game_vga_sha_matches.part.0                 literal in _kui_game_vga_source_sha_matches, literal in _kui_retail_stage_main
+  _kui_game_vga_source_sha_matches                 literal in _kui_game_vga_apply_profile.constprop.0.isra.0, literal in _kui_retail_stage_main
+  _kui_game_vga_span_guard.constprop.0             literal in _kui_game_vga_apply_profile.constprop.0.isra.0, literal in _kui_retail_stage_main
+  _kui_game_vga_target_sha.isra.0                  literal in _kui_game_vga_apply_profile.constprop.0.isra.0, literal in _kui_retail_stage_main
+  _kui_loader_sd_init_bus                          literal in _kui_retail_sd_init, literal in _kui_retail_storage_init
+  _kui_loader_sd_read                              literal in _native_persist_read_run
+  _kui_loader_sd_stream_next                       literal in _kui_retail_sd_read_run
+  _kui_loader_sd_stream_start                      literal in _kui_retail_sd_read_run
+  _kui_loader_sd_stream_stop                       literal in _kui_retail_sd_read_run, literal in _kui_retail_storage_stop
+  _kui_native_dual_u32                             literal in _select_resident
+  _kui_native_fixed_call_hook                      literal in _native_arm_fixed_call
+  _kui_native_fixed_call_noop                      literal in _native_arm_fixed_call
+  _kui_native_heap_base_relay                      literal in _kui_retail_stage_relay
+  _kui_native_stage_cached_crc32                   literal in _kui_native_heap_base_relay
+  _kui_native_stage_cached_discover_image          literal in _kui_retail_stage_relay
+  _kui_native_stage_discover_image                 literal in _kui_native_stage_cached_discover_image
+  _kui_retail_image_check_validated                literal in _kui_retail_image_read, literal in _kui_retail_stage_main
+  _kui_retail_image_init                           literal in _kui_retail_stage_main
+  _kui_retail_image_read                           literal in _movie_iso_read, literal in _read_sectors
+  _kui_retail_manifest_decode                      literal in _kui_retail_stage_main
+  _kui_retail_manifest_validate                    literal in _kui_retail_image_init, literal in _kui_retail_manifest_decode, literal in _kui_vmu_persist_stage_admit
+  _kui_retail_map_diagnostic_crc.part.0            literal in _kui_retail_stage_main
+  _kui_retail_map_diagnostic_text                  literal in _kui_retail_stage_main
+  _kui_retail_map_diagnostic_u32                   literal in _kui_retail_map_diagnostic_u64, literal in _kui_retail_stage_main
+  _kui_retail_map_diagnostic_u64                   literal in _kui_retail_stage_main
+  _kui_retail_observe_native_ip                    literal in _kui_retail_stage_relay
+  _kui_retail_sd_acquire                           literal in _kui_retail_sd_init, literal in _kui_retail_storage_acquire
+  _kui_retail_sd_init                              literal in _kui_retail_storage_init
+  _kui_retail_sd_read_run                          literal in _kui_retail_storage_read_run
+  _kui_retail_sd_release                           literal in _bus_end, literal in _kui_retail_sd_init, literal in _kui_retail_storage_release
+  _kui_retail_sector_header                        literal in _kui_retail_stage_main
+  _kui_retail_stage_crc32_leaf                     literal in _kui_native_stage_cached_crc32
+  _kui_retail_storage_acquire                      literal in _kui_retail_stage_main, literal in _native_persist_storage_init, literal in _read_sectors, literal in _toy_survey_read +1
+  _kui_retail_storage_blocks                       literal in _kui_retail_stage_main
+  _kui_retail_storage_init                         literal in _native_persist_storage_init
+  _kui_retail_storage_name                         literal in _kui_retail_stage_main
+  _kui_retail_storage_read_run                     literal in _native_persist_fat_read_window, literal in _native_persist_read_run, literal in _physical_read, literal in _physical_run +1
+  _kui_retail_storage_release                      literal in _kui_retail_stage_main, literal in _native_persist_storage_init, literal in _read_sectors, literal in _toy_survey_read +1
+  _kui_retail_storage_stop                         literal in _kui_retail_stage_main, literal in _native_persist_fat_read_window, literal in _native_persist_read_run, literal in _native_persist_storage_init +2
+  _kui_retail_track_file_offset.isra.0             literal in _file_read, literal in _kui_retail_image_read, literal in _kui_retail_manifest_validate
+  _kui_retail_track_header_bytes.isra.0            literal in _data_header, literal in _kui_retail_image_read, literal in _kui_retail_stage_main
+  _kui_retail_track_sector_bytes.isra.0            literal in _kui_retail_image_read, literal in _kui_retail_manifest_validate, literal in _kui_retail_stage_main
+  _kui_sci_sd_acquire                              literal in _kui_retail_storage_acquire, literal in _kui_retail_storage_init
+  _kui_sci_sd_bus                                  literal in _kui_retail_storage_init
+  _kui_sci_sd_faulted                              literal in _kui_retail_stage_main, literal in _native_persist_healthy, literal in _native_persist_storage_init, literal in _toy_survey_settle
+  _kui_sci_sd_healthy                              literal in _kui_retail_stage_main, literal in _kui_retail_storage_init, literal in _kui_retail_storage_stop, literal in _native_persist_healthy +1
+  _kui_sci_sd_release                              literal in _end, literal in _kui_retail_storage_init, literal in _kui_retail_storage_release
+  _kui_sci_sd_sync                                 literal in _native_persist_sync, literal in _toy_survey_settle
+  _kui_sci_sd_write                                literal in _kui_retail_stage_main, literal in _native_persist_pio_write
+  _kui_smash_fat_cache_begin_epoch                 literal in _kui_smash_fat_cache_configure, literal in _kui_smash_fat_cache_read, literal in _native_persist_identity, literal in _native_persist_sync +1
+  _kui_smash_fat_cache_configure                   literal in _native_persist_storage_init
+  _kui_smash_fat_cache_read                        literal in _native_persist_read
+  _kui_stage_leftover_clear                        literal in _kui_retail_stage_main
+  _kui_toy_survey_blank_sector                     literal in _kui_toy_survey_claim_find
+  _kui_toy_survey_claim_find                       literal in _kui_retail_stage_main
+  _kui_toy_survey_file_parse                       literal in _kui_toy_survey_claim_find
+  _kui_toy_survey_file_sector                      literal in _kui_toy_survey_file_parse
+  _kui_toy_survey_launch_sector                    literal in _kui_retail_stage_main
+  _kui_toy_survey_seed_build                       literal in _kui_retail_stage_main
+  _kui_vc2_ce_vmu_stage_cache_admission_peek       literal in _native_persist_read
+  _kui_vc2_ce_vmu_stage_cache_admission_store      literal in _native_persist_fat_read_window
+  _kui_vc2_ce_vmu_stage_cache_invalidate           literal in _native_persist_identity, literal in _native_persist_sync, literal in _native_persist_write, literal in _vc2_stage_read
+  _kui_vc2_ce_vmu_stage_cache_metadata_read        literal in _native_persist_fat_read_one
+  _kui_vc2_ce_vmu_stage_cache_read                 literal in _native_persist_read
+  _kui_vmu_durable_handoff_seal                    literal in _vmu_persist_stage_finish
+  _kui_vmu_fs_admit                                literal in _kui_vmu_persist_session_init
+  _kui_vmu_image_validate                          literal in _vmu_session_refresh
+  _kui_vmu_native_cache_seed_read                  literal in _native_resolution_replay
+  _kui_vmu_native_cached_extent                    literal in _kui_retail_stage_relay
+  _kui_vmu_native_cached_resolution_replay         literal in _native_resolution_replay
+  _kui_vmu_native_discover                         literal in _kui_vmu_native_discover_layout
+  _kui_vmu_native_discover_layout                  literal in _kui_native_stage_discover_image
+  _kui_vmu_native_early_p2_calls_valid             literal in _kui_vmu_native_resolution_cache_replay, literal in _native_passive_prepare_image
+  _kui_vmu_native_early_p2_layout_call_valid       literal in _layout_from_bound
+  _kui_vmu_native_exit_discover                    literal in _reclaimed
+  _kui_vmu_native_exit_discover_guarded            literal in _kui_vmu_native_exit_discover, literal in _kui_vmu_native_resolution_cache_replay, literal in _native_passive_prepare_image
+  _kui_vmu_native_exit_literal_pool_valid          literal in _kui_vmu_native_resolution_cache_replay
+  _kui_vmu_native_heap_arena_plan                  literal in _native_arena_plan_bind
+  _kui_vmu_native_heap_call_discover               literal in _kui_native_stage_discover_image, literal in _kui_vmu_native_resolution_cache_replay, literal in _reclaimed
+  _kui_vmu_native_heap_call_is_tail                literal in _kind, literal in _kui_vmu_native_resolution_cache_replay
+  _kui_vmu_native_heap_discover                    literal in _kui_native_stage_discover_image, literal in _kui_vmu_native_exit_discover_guarded, literal in _reclaimed
+  _kui_vmu_native_heap_fixed_plan                  literal in _native_fixed_plan_bind
+  _kui_vmu_native_heap_preclear_plan               literal in _native_preclear_prepare
+  _kui_vmu_native_program_extent                   literal in _kui_vmu_native_cached_extent
+  _kui_vmu_native_resolution_cache_record_digest   literal in _valid
+  _kui_vmu_native_resolution_cache_replay          literal in _kui_vmu_native_cached_resolution_replay
+  _kui_vmu_persist_disc_stage_admit                literal in _vmu_persist_stage_prepare
+  _kui_vmu_persist_profile_decode                  literal in _native_persist_storage_init
+  _kui_vmu_persist_profile_map_lba                 literal in _vmu_persist_stage_finish
+  _kui_vmu_persist_profile_same_ownership          literal in _kui_vmu_fs_admit
+  _kui_vmu_persist_session_checkpoint              literal in _vmu_persist_stage_finish
+  _kui_vmu_persist_session_init                    literal in _vmu_persist_stage_prepare
+  _kui_vmu_persist_session_poison                  literal in _native_persist_storage_init, literal in _vmu_persist_stage_fail
+  _kui_vmu_persist_session_refresh                 literal in _vmu_persist_stage_finish
+  _kui_vmu_persist_stage_admit                     literal in _native_persist_storage_init, literal in _vmu_persist_stage_prepare
+  _kui_vmu_persist_stage_prepare_policy            literal in _native_persist_storage_init
+  _kui_vmu_sd_identity_read                        literal in _kui_retail_stage_main, literal in _native_persist_identity
+  _kui_vmu_store_checkpoint                        literal in _kui_vmu_persist_session_checkpoint
+  _kui_vmu_store_open                              literal in _kui_vmu_persist_session_init
+  _kui_vmu_store_read                              literal in _vmu_session_image_read, literal in _vmu_session_refresh
+  _kui_vmu_store_sync                              literal in _kui_vmu_store_checkpoint
+  _kui_wce_probe_fat_find                          literal in _kui_retail_stage_main
+  _kui_wce_probe_lba                               literal in _claim_read
+  _layout_arguments                                literal in _kui_vmu_native_discover_layout
+  _layout_from_bound                               literal in _kui_vmu_native_discover_layout
+  _literal                                         literal in _borrowed_call, literal in _call_discover, literal in _called_once, literal in _code_at +14
+  _low_firmware_code                               literal in _kui_retail_stage_main
+  _main_ram_object                                 literal in _object_overlap
+  _movie_iso_dual32                                literal in _kui_retail_stage_main
+  _movie_iso_read                                  literal in _kui_retail_stage_main
+  _multi_active                                    literal in _kui_loader_sd_stream_next, literal in _kui_loader_sd_stream_start, literal in _multi_command.constprop.0, literal in _multi_ready
+  _multi_command.constprop.0                       literal in _kui_loader_sd_stream_start, literal in _stream_finish
+  _multi_ready                                     literal in _kui_loader_sd_stream_start, literal in _stream_finish
+  _native_arena_plan_bind                          literal in _kui_native_stage_discover_image, literal in _native_resolution_replay
+  _native_arm_fixed_call                           literal in _kui_retail_stage_relay
+  _native_arm_heap_hook                            literal in _kui_retail_stage_relay
+  _native_crt_bootstrap_prearm                     literal in _kui_retail_stage_relay
+  _native_fixed_plan_bind                          literal in _kui_native_stage_discover_image, literal in _native_resolution_replay
+  _native_passive_capture_windows                  literal in _native_passive_prepare_finish, literal in _native_resolution_replay
+  _native_passive_prepare_finish                   literal in _kui_retail_stage_relay
+  _native_passive_prepare_image                    literal in _kui_native_stage_discover_image
+  _native_persist_fat_read_one                     literal in _native_persist_read
+  _native_persist_fat_read_window                  literal in _native_persist_read
+  _native_persist_healthy                          literal in _native_persist_fat_read_window, literal in _native_persist_read_run, literal in _native_persist_storage_init
+  _native_persist_identity                         literal in _native_persist_storage_init
+  _native_persist_pio_write                        literal in _native_persist_write
+  _native_persist_read                             literal in _native_persist_storage_init
+  _native_persist_read_run                         literal in _native_persist_fat_read_one, literal in _native_persist_read
+  _native_persist_storage_init                     literal in _kui_retail_stage_main
+  _native_persist_sync                             literal in _native_persist_storage_init
+  _native_persist_write                            literal in _native_persist_storage_init
+  _native_preclear_arm                             literal in _kui_retail_stage_relay
+  _native_preclear_prepare                         literal in _kui_retail_stage_relay
+  _native_resolution_replay                        literal in _kui_retail_stage_relay
+  _native_sdk_coherence_after_image_proof          literal in _native_passive_prepare_finish, literal in _native_resolution_replay
+  _object                                          literal in _decode, literal in _image_valid, literal in _kui_vmu_native_resolution_cache_record_digest, literal in _kui_vmu_native_resolution_cache_replay +2
+  _object_overlap                                  literal in _kui_vmu_native_discover_layout, literal in _layout_arguments
+  _pc_literal                                      literal in _kui_vmu_native_discover, literal in _startup_p2.constprop.0
+  _pc_word.isra.0                                  literal in _kui_vmu_native_discover, literal in _startup_p2.constprop.0
+  _persist_profile_get32                           literal in _kui_vmu_persist_profile_decode, literal in _persist_profile_get64
+  _persist_profile_get64                           literal in _kui_vmu_persist_profile_decode
+  _persist_profile_wire_crc                        literal in _kui_vmu_persist_profile_decode
+  _physical_read                                   literal in _kui_retail_stage_main
+  _physical_run                                    literal in _kui_retail_stage_main
+  _prefix_references                               literal in _kui_vmu_native_program_extent
+  _prepare                                         literal in _transfer, literal in _transfer_block, table _bus.1
+  _profile_time                                    literal in _transfer_block
+  _put                                             literal in _kui_toy_survey_launch_sector, literal in _put_decimal, literal in _put_field, literal in _put_hex +1
+  _put64                                           literal in _kui_vmu_store_open
+  _put_count                                       literal in _kui_toy_survey_launch_sector
+  _put_decimal                                     literal in _kui_toy_survey_file_sector, literal in _put_count, literal in _slot_line
+  _put_field                                       literal in _kui_toy_survey_launch_sector
+  _put_hex                                         literal in _kui_toy_survey_file_sector, literal in _kui_toy_survey_launch_sector, literal in _slot_line
+  _puts_                                           literal in _kui_toy_survey_file_sector, literal in _kui_toy_survey_launch_sector, literal in _slot_line
+  _ram_span                                        literal in _image_valid, literal in _overlap
+  _range_check                                     literal in _kui_retail_image_check_validated, literal in _kui_retail_manifest_validate
+  _rd.isra.0                                       literal in _begin, literal in _end, literal in _settle, literal in _wait_status
+  _read16                                          table _bus.1
+  _read8                                           table _bus.1
+  _read_data                                       literal in _kui_loader_sd_init_bus, literal in _kui_loader_sd_read
+  _read_payload                                    literal in _kui_loader_sd_stream_next, literal in _read_data
+  _read_sector                                     literal in _fat_next, literal in _kui_wce_probe_fat_find, table _bus.1
+  _read_sectors                                    literal in _kui_retail_stage_main
+  _reclaimed                                       literal in _kui_vmu_native_program_extent
+  _relay_stopped                                   literal in _kui_native_heap_base_relay
+  _release                                         literal in _kui_loader_sd_init_bus, literal in _kui_loader_sd_read, literal in _kui_loader_sd_stream_start, literal in _stream_finish
+  _replay_arguments                                literal in _kui_vmu_native_resolution_cache_replay
+  _retail_display_capture                          literal in _kui_retail_stage_main
+  _retail_display_progress                         literal in _kui_retail_stage_main
+  _reverse                                         literal in _transfer, literal in _transfer_block
+  _ring_image_location                             literal in _layout_from_bound
+  _schema                                          literal in _decode
+  _sci_storage_byte                                literal in _kui_sci_sd_write, literal in _sci_storage_command, literal in _sci_storage_ready, literal in _sci_storage_release +1
+  _sci_storage_command                             literal in _kui_sci_sd_write, literal in _sci_storage_status
+  _sci_storage_ready                               literal in _kui_sci_sd_write, literal in _sci_storage_command
+  _sci_storage_release                             literal in _kui_sci_sd_sync, literal in _kui_sci_sd_write
+  _sci_storage_status                              literal in _kui_sci_sd_sync, literal in _kui_sci_sd_write
+  _sector_lba                                      literal in _kui_vmu_store_checkpoint, literal in _kui_vmu_store_open, literal in _kui_vmu_store_read
+  _select_card                                     table _bus
+  _select_resident                                 literal in _kui_retail_stage_main
+  _settle                                          literal in _begin, literal in _end, literal in _issue_transfer, literal in _kui_ata_init +1
+  _short_at.constprop.0                            literal in _exit_pvr_pair, literal in _kui_vmu_native_exit_discover_guarded
+  _slot_line                                       literal in _kui_toy_survey_blank_sector, literal in _kui_toy_survey_launch_sector
+  _source_code                                     literal in _startup_p2.constprop.0
+  _startup_p2.constprop.0                          literal in _early_p2_call_sites, literal in _kui_vmu_native_discover
+  _startup_words                                   literal in _startup_p2.constprop.0
+  _store_put32                                     literal in _kui_vmu_store_open, literal in _put64
+  _strcmp                                          literal in _vmu_fs_object_next
+  _stream_finish                                   literal in _kui_loader_sd_stream_next, literal in _kui_loader_sd_stream_start, literal in _kui_loader_sd_stream_stop
+  _strlen                                          literal in _kui_wce_probe_fat_find
+  _target                                          literal in _uniform_from_bound, literal in _uniform_root_registers.constprop.0, literal in _variable_from_bound
+  _text_valid                                      literal in _kui_retail_manifest_validate
+  _ticks                                           literal in _command, literal in _kui_loader_sd_init_bus, literal in _kui_loader_sd_read, literal in _kui_loader_sd_stream_next +6
+  _timers                                          literal in _uniform_from_bound, literal in _variable_from_bound
+  _toy_survey_place                                literal in _kui_retail_stage_main
+  _toy_survey_read                                 literal in _kui_retail_stage_main
+  _toy_survey_settle                               literal in _kui_retail_stage_main
+  _tracks_valid                                    literal in _kui_retail_manifest_validate
+  _transfer                                        literal in _command, literal in _kui_loader_sd_init_bus, literal in _kui_loader_sd_stream_next, literal in _multi_command.constprop.0 +5
+  _transfer_block                                  table _bus
+  _transfer_sector                                 literal in _kui_ata_read_run, literal in _kui_ata_read_stop
+  _uniform_from_bound                              literal in _layout_from_bound
+  _uniform_root_registers.constprop.0              literal in _uniform_from_bound
+  _upper_context                                   literal in _uniform_from_bound, literal in _variable_from_bound
+  _useful_cid                                      literal in _kui_vmu_sd_identity_read
+  _valid                                           literal in _early_p2_call_sites, literal in _kui_vmu_native_cache_seed_read, literal in _kui_vmu_native_discover
+  _value_at                                        literal in _exec_compact, literal in _exit_early_pair, literal in _exit_pair, literal in _exit_pvr_pair +1
+  _variable_from_bound                             literal in _layout_from_bound
+  _vc2_stage_memo_get                              literal in _kui_vc2_ce_vmu_stage_cache_admission_peek, literal in _vc2_stage_read
+  _vc2_stage_memo_put                              literal in _vc2_stage_read
+  _vc2_stage_read                                  literal in _kui_vc2_ce_vmu_stage_cache_metadata_read, literal in _kui_vc2_ce_vmu_stage_cache_read
+  _vc2_stage_run                                   literal in _vc2_stage_read
+  _vc2_stage_u32                                   literal in _vc2_stage_read
+  _vmu_fs_add_extent                               literal in _vmu_fs_scan
+  _vmu_fs_bitmap_bit                               literal in _vmu_fs_scan, literal in _vmu_fs_visit_cluster
+  _vmu_fs_cluster                                  literal in _vmu_fs_next_cluster, literal in _vmu_fs_object_next, literal in _vmu_fs_open_dir, literal in _vmu_fs_scan +1
+  _vmu_fs_clusters.isra.0                          literal in _vmu_fs_dir_advance, literal in _vmu_fs_object_next, literal in _vmu_fs_open_dir, literal in _vmu_fs_scan
+  _vmu_fs_dir_advance                              literal in _vmu_fs_finish_dir, literal in _vmu_fs_slot
+  _vmu_fs_fail                                     literal in _vmu_fs_add_extent, literal in _vmu_fs_bitmap_bit, literal in _vmu_fs_dir_advance, literal in _vmu_fs_fat_sector +8
+  _vmu_fs_fat_sector                               literal in _vmu_fs_fat_value, literal in _vmu_fs_scan
+  _vmu_fs_fat_value                                literal in _vmu_fs_next_cluster, literal in _vmu_fs_scan
+  _vmu_fs_finish_dir                               literal in _vmu_fs_object_next
+  _vmu_fs_input_valid                              literal in _kui_vmu_fs_admit
+  _vmu_fs_link                                     literal in _vmu_fs_scan
+  _vmu_fs_name_equal                               literal in _vmu_fs_scan
+  _vmu_fs_next_cluster                             literal in _vmu_fs_dir_advance, literal in _vmu_fs_scan
+  _vmu_fs_object_next                              literal in _vmu_fs_scan
+  _vmu_fs_open_dir                                 literal in _vmu_fs_scan
+  _vmu_fs_pointer_overlap                          literal in _kui_vmu_fs_admit
+  _vmu_fs_read                                     literal in _vmu_fs_bitmap_bit, literal in _vmu_fs_fat_sector, literal in _vmu_fs_scan, literal in _vmu_fs_slot
+  _vmu_fs_scan                                     literal in _kui_vmu_fs_admit
+  _vmu_fs_slot                                     literal in _vmu_fs_object_next
+  _vmu_fs_system_cluster                           literal in _vmu_fs_scan, literal in _vmu_fs_visit_cluster
+  _vmu_fs_target_index                             literal in _vmu_fs_link, literal in _vmu_fs_scan, literal in _vmu_fs_visit_cluster
+  _vmu_fs_u32                                      literal in _vmu_fs_object_next, literal in _vmu_fs_scan, literal in _vmu_fs_u64
+  _vmu_fs_u64                                      literal in _vmu_fs_object_next, literal in _vmu_fs_scan
+  _vmu_fs_visit_cluster                            literal in _vmu_fs_finish_dir, literal in _vmu_fs_slot
+  _vmu_fs_zero                                     literal in _vmu_fs_input_valid, literal in _vmu_fs_object_next
+  _vmu_persist_stage_fail                          literal in _vmu_persist_stage_finish, literal in _vmu_persist_stage_prepare
+  _vmu_persist_stage_final_identity                literal in _vmu_persist_stage_finish
+  _vmu_persist_stage_finish                        literal in _vmu_persist_stage_prepare
+  _vmu_persist_stage_overlap                       literal in _vmu_persist_stage_prepare
+  _vmu_persist_stage_policy_valid                  literal in _vmu_persist_stage_prepare
+  _vmu_persist_stage_prepare                       literal in _kui_vmu_persist_stage_prepare_policy
+  _vmu_session_allowed                             literal in _vmu_session_bound_read, literal in _vmu_session_bound_write
+  _vmu_session_begin                               literal in _kui_vmu_persist_session_checkpoint, literal in _kui_vmu_persist_session_refresh
+  _vmu_session_bound_read                          literal in _kui_vmu_persist_session_checkpoint, literal in _kui_vmu_persist_session_init
+  _vmu_session_bound_sync                          literal in _kui_vmu_persist_session_init
+  _vmu_session_bound_write                         literal in _kui_vmu_persist_session_init
+  _vmu_session_end                                 literal in _kui_vmu_persist_session_checkpoint, literal in _kui_vmu_persist_session_init, literal in _kui_vmu_persist_session_refresh
+  _vmu_session_fail                                literal in _kui_vmu_persist_session_poison, literal in _vmu_session_bound_read, literal in _vmu_session_bound_sync, literal in _vmu_session_bound_write +6
+  _vmu_session_fs_read                             literal in _kui_vmu_persist_session_init
+  _vmu_session_health                              literal in _vmu_session_bound_sync, literal in _vmu_session_bound_write, literal in _vmu_session_identity, literal in _vmu_session_raw_read
+  _vmu_session_identity                            literal in _kui_vmu_persist_session_checkpoint, literal in _kui_vmu_persist_session_init, literal in _kui_vmu_persist_session_refresh, literal in _vmu_session_bound_sync +2
+  _vmu_session_image_read                          literal in _vmu_session_refresh
+  _vmu_session_overlap                             literal in _kui_vmu_persist_session_init, literal in _kui_vmu_persist_session_refresh
+  _vmu_session_raw_read                            literal in _vmu_session_bound_read, literal in _vmu_session_fs_read
+  _vmu_session_refresh                             literal in _kui_vmu_persist_session_init, literal in _kui_vmu_persist_session_refresh
+  _wait_byte                                       literal in _kui_vmu_sd_identity_read
+  _wait_flag                                       literal in _kui_sci_sd_release, literal in _prepare, literal in _select_card, literal in _transfer +1
+  _wait_status                                     literal in _begin, literal in _finish_read, literal in _issue_transfer, literal in _kui_ata_init +1
+  _wire_crc                                        literal in _kui_retail_manifest_decode
+  _word_literal                                    literal in _gun, literal in _timers, literal in _uniform_from_bound, literal in _upper_context +1
+  _words                                           literal in _exec_compact, literal in _exit_early_pair, literal in _exit_pair, literal in _exit_pvr_pair +6
+  _wr.isra.0                                       literal in _begin, literal in _end, literal in _issue_transfer, literal in _kui_ata_init
+  _write16                                         table _bus.1
+  _write8                                          table _bus.1
+  _write_sector                                    table _bus.1
+  _write_sync                                      literal in _kui_vmu_store_checkpoint, literal in _kui_vmu_store_open

@@ -1,0 +1,19 @@
+root _kui_native_hook_putback: deepest chain 292 bytes
+       60 prologue _kui_native_hook_putback
+       84 su       _kui_native_hook_putback_run
+       20 su       _native_report
+        4 su       _control
+        4 su       _native_low_bindings
+       12 su       _stopped
+       60 su       _retail_display_hex
+       48 su       _retail_display_line
+root _kui_native_hook_putback_run: deepest chain 232 bytes
+       84 su       _kui_native_hook_putback_run
+       20 su       _native_report
+        4 su       _control
+        4 su       _native_low_bindings
+       12 su       _stopped
+       60 su       _retail_display_hex
+       48 su       _retail_display_line
+functions sized by prologue scan (no .su entry):
+       60 _kui_native_hook_putback

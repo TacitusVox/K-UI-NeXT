@@ -1,0 +1,124 @@
+roots: _kui_vmu_observe_stage_install _kui_native_preclear_stage_install _kui_native_preclear_finish
+unresolved indirect transfers in late2.py: 121
+by the last write to the register: copy 11, literal 69, memory/other: 28, stack 13
+  8ce01c30 _native_loader_timeline_bind+0xac              jsr @r1   stack slot 0 stored at 8ce01be4 from r1 <- literal _passive_entry (in late set)
+  8ce01f0c _native_allocate_bottom+0x38                   jsr @r13  memory/other: mov.l @(36,r9),r13 at 8ce01f00
+  8ce01f34 _native_allocate_bottom+0x60                   jsr @r13  memory/other: mov.l @(36,r9),r13 at 8ce01f00
+  8ce01f82 _native_allocate_bottom+0xae                   jsr @r14  literal _kui_vmu_native_heap_bottom_code_valid (in late set)
+  8ce01f8c _native_allocate_bottom+0xb8                   jsr @r1   stack slot 8 stored at 8ce01f04 from r1 <- memory/other: mov.l @(40,r9),r1 at 8ce01efa
+  8ce01f90 _native_allocate_bottom+0xbc                   jsr @r11  literal _native_allocator_unchanged (in late set)
+  8ce020d8 _native_passive_lease_only+0xd4                jmp @r1   copy of r8 at 8ce020c8 <- literal _retail_display_line (in late set)
+  8ce02164 _native_low_bind_map+0x14                      jmp @r0   memory/other: mov.l @(20,r0),r0 at 8ce0215e
+  8ce02b3e _native_sdk_coherence_slot+0x136               jsr @r2   stack slot 0 stored at 8ce02b1a from r2 <- literal _native_sdk_coherence_literal (in late set)
+  8ce02b76 _native_sdk_coherence_slot+0x16e               jsr @r14  literal _native_sdk_coherence_span (in late set)
+  8ce03524 _native_readahead_bind+0xd8                    jsr @r11  literal _memcpy (in late set)
+  8ce0389a _native_readahead_bind+0x44e                   jsr @r9   literal _native_ra_code (in late set)
+  8ce0392e _native_readahead_bind+0x4e2                   jsr @r7   stack slot 20 stored at 8ce038f6 from r7 <- literal _native_ra_code (in late set)
+  8ce03dc4 _native_passive_run+0xd4                       jsr @r10  literal _memset (in late set)
+  8ce03df8 _native_passive_run+0x108                      jsr @r8   literal _memcpy (in late set)
+  8ce03e88 _native_passive_run+0x198                      jsr @r8   literal _memcpy (in late set)
+  8ce03e9a _native_passive_run+0x1aa                      jsr @r8   literal _memcpy (in late set)
+  8ce0402a _native_passive_run+0x33a                      jsr @r12  literal _kui_vmu_native_background_map_address (in late set)
+  8ce04072 _native_passive_run+0x382                      jsr @r9   literal _retail_display_line (in late set)
+  8ce04082 _native_passive_run+0x392                      jsr @r9   literal _retail_display_line (in late set)
+  8ce04088 _native_passive_run+0x398                      jsr @r9   literal _retail_display_line (in late set)
+  8ce040bc _native_passive_run+0x3cc                      jsr @r9   literal _retail_display_line (in late set)
+  8ce0420c _native_passive_run+0x51c                      jsr @r9   literal _passive_entry (in late set)
+  8ce04218 _native_passive_run+0x528                      jsr @r9   literal _passive_entry (in late set)
+  8ce04224 _native_passive_run+0x534                      jsr @r9   literal _passive_entry (in late set)
+  8ce0423a _native_passive_run+0x54a                      jsr @r9   literal _passive_entry (in late set)
+  8ce0438e _native_passive_run+0x69e                      jsr @r14  literal _native_low_bindings (in late set)
+  8ce043a0 _native_passive_run+0x6b0                      jsr @r2   stack slot 16 stored at 8ce0439a from r2 <- literal _readonly_patch_entry (in late set)
+  8ce0441c _native_passive_run+0x72c                      jsr @r14  literal _native_low_bindings (in late set)
+  8ce04430 _native_passive_run+0x740                      jsr @r9   literal _memcmp (in late set)
+  8ce04442 _native_passive_run+0x752                      jsr @r9   literal _memcmp (in late set)
+  8ce04506 _native_passive_run+0x816                      jsr @r9   literal _memcmp (in late set)
+  8ce04538 _native_passive_run+0x848                      jsr @r10  literal _memcpy (in late set)
+  8ce0454c _native_passive_run+0x85c                      jsr @r9   literal _memcmp (in late set)
+  8ce04828 _kui_vmu_observe_stage_install+0x11c           jsr @r11  literal _retail_display_line (in late set)
+  8ce0484c _kui_vmu_observe_stage_install+0x140           jsr @r11  literal _retail_display_line (in late set)
+  8ce06790 _kui_native_preclear_finish+0x74               jsr @r10  literal _native_low_bindings (in late set)
+  8ce067e0 _kui_native_preclear_finish+0xc4               jsr @r10  literal _native_low_bindings (in late set)
+  8ce0c29a _metadata+0xe6                                 jsr @r11  literal _span (in late set)
+  8ce0c33a _metadata+0x186                                jsr @r11  literal _span (in late set)
+  8ce0c344 _metadata+0x190                                jsr @r11  literal _span (in late set)
+  8ce0c774 _read_is+0x38                                  jsr @r9   copy of r4 at 8ce0c748 <- not written in this function (argument r4)
+  8ce0c904 _identity+0x178                                jsr @r10  literal _read_is (in late set)
+  8ce0c910 _identity+0x184                                jsr @r10  literal _read_is (in late set)
+  8ce0c91e _identity+0x192                                jsr @r10  literal _read_is (in late set)
+  8ce0ca28 _heap_bottom_halfword+0x14                     jsr @r0   copy of r4 at 8ce0ca16 <- not written in this function (argument r4)
+  8ce0e44c _kui_vmu_native_heap_lease_valid_with_release+0x78 jsr @r10  copy of r5 at 8ce0e3da <- not written in this function (argument r5)
+  8ce0e480 _kui_vmu_native_heap_lease_valid_with_release+0xac jsr @r10  copy of r5 at 8ce0e3da <- not written in this function (argument r5)
+  8ce0e48e _kui_vmu_native_heap_lease_valid_with_release+0xba jsr @r10  copy of r5 at 8ce0e3da <- not written in this function (argument r5)
+  8ce0e53e _kui_vmu_native_heap_lease_valid_with_release+0x16a jsr @r10  copy of r5 at 8ce0e3da <- not written in this function (argument r5)
+  8ce0e592 _kui_vmu_native_heap_lease_valid_with_release+0x1be jsr @r10  copy of r5 at 8ce0e3da <- not written in this function (argument r5)
+  8ce0e712 _kui_vmu_native_heap_bottom_code_valid+0x10a   jsr @r2   literal _heap_bottom_halfword (in late set)
+  8ce0e822 _kui_vmu_native_heap_bottom_code_valid+0x21a   jsr @r2   stack slot 0 stored at 8ce0e7fc from r2 <- literal _heap_bottom_halfword (in late set)
+  8ce0e88e _kui_vmu_native_heap_bottom_code_valid+0x286   jsr @r10  literal _read_is (in late set)
+  8ce0e8b0 _kui_vmu_native_heap_bottom_code_valid+0x2a8   jsr @r10  literal _read_is (in late set)
+  8ce0f2ec _kui_vmu_native_stage_bottom_allocation_safe+0x40 jsr @r1   stack slot 0 stored at 8ce0f2e4 from r1 <- literal _alias (in late set)
+  8ce0f7cc _kui_vmu_native_heap_budget_prepare+0x12c      jsr @r9   literal _ram (in late set)
+  8ce0f7dc _kui_vmu_native_heap_budget_prepare+0x13c      jsr @r9   literal _ram (in late set)
+  8ce0f82c _kui_vmu_native_heap_budget_prepare+0x18c      jsr @r9   literal _ram (in late set)
+  8ce0f97e _kui_vmu_native_heap_budget_prepare+0x2de      jsr @r11  literal _long_literal (in late set)
+  8ce0f9fc _kui_vmu_native_heap_budget_prepare+0x35c      jsr @r11  literal _long_literal (in late set)
+  8ce0fa1c _kui_vmu_native_heap_budget_prepare+0x37c      jsr @r11  literal _long_literal (in late set)
+  8ce0fa38 _kui_vmu_native_heap_budget_prepare+0x398      jsr @r11  literal _long_literal (in late set)
+  8ce0fa5a _kui_vmu_native_heap_budget_prepare+0x3ba      jsr @r11  literal _long_literal (in late set)
+  8ce0fac6 _kui_vmu_native_heap_budget_prepare+0x426      jsr @r11  literal _long_literal (in late set)
+  8ce0faea _kui_vmu_native_heap_budget_prepare+0x44a      jsr @r13  copy of r11 at 8ce0fac4 <- literal _long_literal (in late set)
+  8ce0fb10 _kui_vmu_native_heap_budget_prepare+0x470      jsr @r13  copy of r11 at 8ce0fac4 <- literal _long_literal (in late set)
+  8ce0fdf8 _kui_vmu_native_heap_budget_prepare+0x758      jsr @r7   memory/other: mov.l @(56,r3),r7 at 8ce0fdf4
+  8ce0fe0c _kui_vmu_native_heap_budget_prepare+0x76c      jsr @r2   memory/other: mov.l @(56,r1),r2 at 8ce0fe08
+  8ce0fe24 _kui_vmu_native_heap_budget_prepare+0x784      jsr @r1   memory/other: mov.l @(56,r7),r1 at 8ce0fe1c
+  8ce0fe36 _kui_vmu_native_heap_budget_prepare+0x796      jsr @r3   memory/other: mov.l @(56,r6),r3 at 8ce0fe34
+  8ce0fe4e _kui_vmu_native_heap_budget_prepare+0x7ae      jsr @r1   memory/other: mov.l @(56,r7),r1 at 8ce0fe4a
+  8ce0fe6c _kui_vmu_native_heap_budget_prepare+0x7cc      jsr @r7   memory/other: mov.l @(56,r3),r7 at 8ce0fe68
+  8ce0fea8 _kui_vmu_native_heap_budget_prepare+0x808      jsr @r1   memory/other: mov.l @(r0,r15),r1 at 8ce0fea6
+  8ce0fed2 _kui_vmu_native_heap_budget_prepare+0x832      jsr @r9   literal _ram (in late set)
+  8ce100b8 _overlap+0x40                                  jsr @r10  literal _direct (in late set)
+  8ce101dc _kui_vmu_native_relocate+0xb4                  jsr @r11  memory/other: mov #-2,r11 at 8ce101c0
+  8ce101e6 _kui_vmu_native_relocate+0xbe                  jsr @r11  memory/other: mov #-2,r11 at 8ce101c0
+  8ce101f0 _kui_vmu_native_relocate+0xc8                  jsr @r11  memory/other: mov #-2,r11 at 8ce101c0
+  8ce10216 _kui_vmu_native_relocate+0xee                  jsr @r11  memory/other: mov #-2,r11 at 8ce101c0
+  8ce10268 _kui_vmu_native_relocate+0x140                 jsr @r11  memory/other: mov #-2,r11 at 8ce101c0
+  8ce1319a _pool_node+0xf2                                jsr @r2   literal _pointer (in late set)
+  8ce131a0 _pool_node+0xf8                                jsr @r12  literal _ram (in late set)
+  8ce131f0 _pool_node+0x148                               jsr @r3   stack slot 0 stored at 8ce131d6 from r3 <- literal _pointer (in late set)
+  8ce1762a _kui_vmu_persist_profile_validate_ownership+0xee jsr @r13  literal _persist_profile_zero (in late set)
+  8ce17638 _kui_vmu_persist_profile_validate_ownership+0xfc jsr @r13  literal _persist_profile_zero (in late set)
+  8ce17928 _kui_vmu_persist_profile_validate_ownership+0x3ec jsr @r2   literal _persist_profile_map (in late set)
+  8ce17952 _kui_vmu_persist_profile_validate_ownership+0x416 jsr @r2   stack slot 12 stored at 8ce178f6 from r2 <- literal _persist_profile_map (in late set)
+  8ce17a40 _kui_vmu_persist_profile_validate_ownership+0x504 jsr @r10  literal _persist_profile_contains (in late set)
+  8ce1ed40 _live_words+0x28                               jsr @r1   stack slot 0 stored at 8ce1ed24 from r4 <- not written in this function (argument r4)
+  8ce1ed56 _live_words+0x3e                               jsr @r9   literal _u32 (in late set)
+  8ce1ee92 _normalized+0x92                               jsr @r10  literal _kui_sha256_update (in late set)
+  8ce1ee9c _normalized+0x9c                               jsr @r10  literal _kui_sha256_update (in late set)
+  8ce1f138 _kui_native_sdk_sci_route_admit+0x200          jsr @r2   memory/other: mov.l @(24,r1),r2 at 8ce1f136
+  8ce1f196 _kui_native_sdk_sci_route_admit+0x25e          jsr @r7   memory/other: mov.l @(24,r3),r7 at 8ce1f18c
+  8ce1f1ac _kui_native_sdk_sci_route_admit+0x274          jsr @r2   memory/other: mov.l @(24,r1),r2 at 8ce1f1a8
+  8ce1f214 _kui_native_sdk_sci_route_admit+0x2dc          jsr @r9   memory/other: mov.l @(12,r10),r9 at 8ce1f194
+  8ce1f43a _kui_native_sdk_sci_route_discover+0x1e6       jsr @r11  literal _u32 (in late set)
+  8ce1f444 _kui_native_sdk_sci_route_discover+0x1f0       jsr @r11  literal _u32 (in late set)
+  8ce1f450 _kui_native_sdk_sci_route_discover+0x1fc       jsr @r11  literal _u32 (in late set)
+  8ce1f474 _kui_native_sdk_sci_route_discover+0x220       jsr @r11  literal _u32 (in late set)
+  8ce1f6de _kui_native_sdk_sci_route_discover+0x48a       jsr @r11  literal _u32 (in late set)
+  8ce1f7d8 _kui_native_sdk_sci_route_discover+0x584       jsr @r7   memory/other: mov.l @(0,r3),r7 at 8ce1f7d2
+  8ce1f7f2 _kui_native_sdk_sci_route_discover+0x59e       jsr @r7   memory/other: mov.l @(0,r3),r7 at 8ce1f7ec
+  8ce1f878 _kui_native_sdk_sci_route_discover+0x624       jsr @r2   memory/other: mov.l @(0,r1),r2 at 8ce1f876
+  8ce1f880 _kui_native_sdk_sci_route_discover+0x62c       jsr @r11  memory/other: add #4,r11 at 8ce1f86c
+  8ce1fa5e _kui_native_sdk_sci_route_discover+0x80a       jsr @r1   stack slot 12 stored at 8ce1fa26 from r1 <- literal _u32 (in late set)
+  8ce1fade _kui_native_sdk_sci_route_discover+0x88a       jsr @r10  literal _u32 (in late set)
+  8ce1faf4 _kui_native_sdk_sci_route_discover+0x8a0       jsr @r10  literal _u32 (in late set)
+  8ce1fb02 _kui_native_sdk_sci_route_discover+0x8ae       jsr @r10  literal _u32 (in late set)
+  8ce1fb10 _kui_native_sdk_sci_route_discover+0x8bc       jsr @r10  literal _u32 (in late set)
+  8ce1fb24 _kui_native_sdk_sci_route_discover+0x8d0       jsr @r10  literal _u32 (in late set)
+  8ce1fca4 _kui_native_sdk_sci_route_discover+0xa50       jsr @r0   literal _normalized (in late set)
+  8ce1fd3a _kui_native_sdk_sci_route_discover+0xae6       jsr @r2   memory/other: mov.l @(0,r1),r2 at 8ce1fd38
+  8ce1fdf2 _kui_native_sdk_sci_route_discover+0xb9e       jsr @r7   memory/other: mov.l @(0,r3),r7 at 8ce1fdec
+  8ce1fe52 _kui_native_sdk_sci_route_discover+0xbfe       jsr @r7   memory/other: mov.l @(0,r3),r7 at 8ce1fe4c
+  8ce1fedc _kui_native_sdk_sci_route_discover+0xc88       jsr @r12  memory/other: add r9,r12 at 8ce1fdba
+  8ce215f6 _kui_native_preclear_stage_install+0x22        jmp @r3   memory/other: mov.l @r2,r3 at 8ce215e8
+  8ce21662 _kui_vmu_native_worker_call+0x5e               jsr @r9   copy of r4 at 8ce2165a <- not written in this function (argument r4)
+  8ce21b80 ___umoddi3+0x198                               jsr @r9   stack slot 4 stored at 8ce21b54 from r9 <- literal ___udiv_qrnnd_16 (in late set)
+  8ce21b86 ___umoddi3+0x19e                               jsr @r9   stack slot 4 stored at 8ce21b54 from r9 <- literal ___udiv_qrnnd_16 (in late set)

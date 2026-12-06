@@ -1,0 +1,57 @@
+Option B study: hand review of the indirect calls in steps 3 and 5 that late2.py leaves open
+(docs/cdda-sakatsuku-option-b.md). Reader b3fd7835b486, its stage as in inputs.txt.
+
+late2.py reports 121 jsr/jmp through a register in the code reached from the installer roots.
+resolve.py (resolve-late.txt) takes the last write to each register:
+  69 a literal naming a function already in the reached set
+  52 another write:
+     14 a stack slot or a copy that holds such a literal (resolve-late.txt says "(in late set)")
+      9 a function argument
+     29 a load from memory (or a write the tool cannot follow)
+The 38 below are the argument and memory cases. Each was read against the source.
+
+Function (sites)                                  Target and where the source shows it
+_native_allocate_bottom (3)                       native_heap.allocate and native_heap.release: the
+  8ce01f0c 8ce01f34 8ce01f8c                      game's own allocator, in the game program
+                                                  (vmu_native_heap_probe_stage.c, native_allocate_bottom)
+_native_low_bind_map (1)                          native_low_bindings()->background_bind: the low
+  8ce02164                                        resident's bind (vmu_native_passive_stage.inc:29-33)
+_kui_vmu_native_heap_budget_prepare (7)           its read argument, kept in its frame; the one caller
+  8ce0fdf8 8ce0fe0c 8ce0fe24 8ce0fe36             passes native_read (vmu_native_heap_probe_stage.c:558-560)
+  8ce0fe4e 8ce0fe6c 8ce0fea8
+_kui_vmu_native_relocate (5)                      _get32: r11 is loaded with it at 8ce10198; the
+  8ce101dc 8ce101e6 8ce101f0 8ce10216 8ce10268    "mov #-2,r11" the tool found is the failure path,
+                                                  which returns
+_kui_native_sdk_sci_route_admit (4)               the read argument: native_sdk_sci_route.c has no other
+  8ce1f138 8ce1f196 8ce1f1ac 8ce1f214             function pointer (struct owner holds none); the stage
+_kui_native_sdk_sci_route_discover (8)            passes native_read (vmu_native_sdk_sci_route_stage.inc:
+  8ce1f7d8 8ce1f7f2 8ce1f878 8ce1f880             100-108)
+  8ce1fd3a 8ce1fdf2 8ce1fe52 8ce1fedc
+_kui_native_preclear_stage_install (1)            c->installer, set at arming to
+  8ce215f6                                        kui_vmu_observe_stage_install
+                                                  (vmu_native_heap_probe_stage.c:861-865), a root
+_read_is (1), _heap_bottom_halfword (1),          the read argument (kui_vmu_native_heap_read,
+_kui_vmu_native_heap_lease_valid_with_release (5) kui_native_sdk_sci_route_read); the callers in the
+_live_words (1)                                   set pass native_read
+  8ce0c774 8ce0ca28 8ce0e44c 8ce0e480 8ce0e48e
+  8ce0e53e 8ce0e592 8ce1ed40
+_kui_vmu_native_worker_call (1)                   its entry argument: the worker's entry in the lease
+  8ce21662                                        (vmu_native_passive_stage.inc:561), relocated worker
+                                                  code, not stage code
+
+So every indirect call in steps 3 and 5 goes to the game's allocator, the low resident, the
+worker in the lease, or a stage function the descent already reached (native_read, _get32,
+kui_vmu_observe_stage_install). None reaches the 9 functions that name the five buffers
+(buffers.txt): their addresses are taken only inside that storage group and by
+_kui_retail_stage_main, the relay, which the descent never reaches.
+
+Step 3's own descent (pre-set.txt) leaves 5 transfers open:
+  8ce000f0 _kui_native_hook_putback     the put-back block's word at offset 12, heap_hook: the
+                                        low resident's heap hook (vmu_native_heap_probe_stage.c:
+                                        450-451 and 496)
+  8ce02218 8ce0222e _native_preclear_hook  native_preclear.target (offset 4 of _native_preclear,
+                                        or its copy in the frame): the game's own clear routine
+                                        (vmu_native_preclear_stage.inc:40-43)
+  8ce02232 _native_preclear_hook        r13 = _native_low_bindings, loaded at 8ce02192
+  8ce0a09a _retail_display_values       r3 = r8 = _retail_display_line, loaded at 8ce0a066
+The last two are stage functions already in the set; the rest are game or low-resident code.
