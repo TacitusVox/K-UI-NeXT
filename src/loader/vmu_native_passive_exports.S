@@ -26,6 +26,11 @@ C(kui_vmu_native_worker_exports):
 #endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     .long C(kui_vmu_native_persistent_sd_transaction)
+#if KUI_TOY_POOL_WATCH
+    /* The pool-watch test's gateway takes the allocation-failure slot. */
+    .long C(kui_vmu_native_runtime_fault_hook),C(kui_toy_pool_watch_hook),C(kui_vmu_native_trace_exports)
+#else
     .long C(kui_vmu_native_runtime_fault_hook),C(kui_vmu_native_allocation_failure_hook),C(kui_vmu_native_trace_exports)
+#endif
 #endif
     .size C(kui_vmu_native_worker_exports),.-C(kui_vmu_native_worker_exports)

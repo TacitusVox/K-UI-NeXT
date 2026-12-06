@@ -134,5 +134,9 @@ void kui_vmu_native_passive_terminal(void) __attribute__((noreturn));
 void kui_vmu_native_runtime_fault_hook(uint32_t,uint32_t,uint32_t,uint32_t) __attribute__((noreturn));
 void kui_vmu_native_allocation_failure_hook(void) __attribute__((noreturn));
 void kui_vmu_native_runtime_fault(uint32_t,uint32_t,uint32_t,uint32_t) __attribute__((noreturn));
+#if KUI_TOY_POOL_WATCH
+/* The pool-watch test's stop page: units asked, the caller's PR, its SP. */
+void kui_toy_pool_watch_fault(uint32_t,uint32_t,uint32_t) __attribute__((noreturn));
+#endif
 #endif
 #endif

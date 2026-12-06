@@ -2,6 +2,9 @@
 #include "kui/toy_test_build.h"
 /* Passive one-pair proof, or a separately enabled bounded read-only bridge. */
 #include "kui/vmu_native_passive.h"
+#if KUI_TOY_POOL_WATCH
+#include "kui/toy_pool_watch.h"
+#endif
 #include "kui/vmu_native_background.h"
 #include "kui/native_session.h"
 #if KUI_TOY_TEST_BUILD
@@ -1051,6 +1054,13 @@ static bool prepare_installed_hooks(void) {
     for(unsigned i=0;i<config.exits.count;i++)
         if(!prepare_hook_entry(config.exits.entries[i],config.low_terminal,
                                kui_vmu_native_exit_window(&config.exits,i))) return false;
+#if KUI_TOY_POOL_WATCH
+    /* The stage writes the pool-watch veneer at allocate+0x94 for a tail32
+     * allocator only; any other stops the install with its own page. */
+    if(config.lease.owner.family==KUI_VMU_NATIVE_HEAP_TAIL32 &&
+       !prepare_hook_entry(config.lease.owner.allocate+KUI_TOY_POOL_WATCH_TAIL,
+           kui_vmu_native_worker_exports.allocation_failure_hook,12u)) return false;
+#endif
 #ifndef KUI_VMU_NATIVE_PASSIVE_HOST_TEST
     /* Witness the original initializer call-target word, independently
      * decoded from its exact wrapper, alongside the ordinary DMA hooks. */
@@ -1812,6 +1822,30 @@ void kui_vmu_native_runtime_fault(uint32_t kind,uint32_t value,uint32_t context1
     retail_display_line("PHOTO / POWER OFF");
     for(;;) __asm__ volatile("nop");
 #endif
+}
+#endif
+#if KUI_TOY_POOL_WATCH
+/* The pool-watch test (docs/cdda-sakatsuku-pool-watch.md): the game's
+ * allocator found no block. The gateway has kept IMASK 15 and moved to the
+ * worker's stack; nothing returns to the game. Silence the CD music, then
+ * walk the free list once (it only reads) and show what it holds. */
+void kui_toy_pool_watch_fault(uint32_t units,uint32_t caller,uint32_t sp) {
+#if KUI_TOY_CDDA_OUTPUT
+    kui_toy_cdda_output_terminal();
+#endif
+    const struct kui_vmu_native_heap_lease *l=&config.lease;
+    const struct kui_toy_pool_watch_free f=kui_toy_pool_watch_walk(l->owner.sentinel,
+        l->begin,l->heap_bytes,l->header+l->units*32u);
+    struct retail_display_state display;memcpy(display.regs,config.display,sizeof(display.regs));
+    retail_display_restore(&display);
+    retail_display_line("POOL WATCH / ALLOCATION FAILED");
+    retail_display_values("ASKED LARGEST FREE CALLER",(uint32_t[4]){
+        units*32u,f.largest,f.total,caller},4u);
+    retail_display_values("AFTER BLOCKS STATUS SP",(uint32_t[4]){f.after,f.blocks,f.status,sp},4u);
+    retail_display_values("LEASE N HEAP N",(uint32_t[4]){
+        l->payload,l->lease_bytes,l->begin,l->heap_bytes},4u);
+    retail_display_line("PHOTO / POWER OFF");
+    for(;;) __asm__ volatile("nop");
 }
 #endif
 static void fail(uint32_t code) {state.error=code;

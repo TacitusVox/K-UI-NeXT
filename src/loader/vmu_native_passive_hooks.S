@@ -4,6 +4,9 @@
 #define JOIN_I(a,b) a##b
 #define JOIN(a,b) JOIN_I(a,b)
 #define C(name) JOIN(__USER_LABEL_PREFIX__,name)
+#if KUI_TOY_POOL_WATCH
+#include "kui/toy_pool_watch.h"
+#endif
 #if KUI_VMU_NATIVE_CACHED_CODE
 /* The reservation/export symbols retain P2. Every runtime C entry shares
  * one P1 stack alias, including failure-only entries: stale dirty P1 frames
@@ -432,6 +435,55 @@ C(kui_vmu_native_runtime_fault_hook):
 .Lruntime_fault_report: .long C(kui_vmu_native_runtime_fault)
     .size C(kui_vmu_native_runtime_fault_hook),.-C(kui_vmu_native_runtime_fault_hook)
 
+#if KUI_TOY_POOL_WATCH
+    /* The pool-watch test (docs/cdda-sakatsuku-pool-watch.md). The stage's
+     * veneer at the tail32 allocate body's +0x94 reaches this entry, with
+     * only R0 changed, when a search has found no block. There R5 holds the
+     * units asked, R7 the caller's saved mask and PR the caller; IMASK is 15.
+     * With the stage's marks in R8/R9 (its self-test), hand the units back
+     * in R1 and replay the original tail: restore the caller's mask, return
+     * 0. The tail's mask is a mov.w of release+0xAE, which the stage checks
+     * reads 0xFF0F; here it is a long, the same value. Any other caller is a
+     * game: stop on the worker's stack with the units, PR and SP. */
+    .align 2
+    .global C(kui_toy_pool_watch_hook)
+    .type C(kui_toy_pool_watch_hook),@function
+C(kui_toy_pool_watch_hook):
+    mov.l .Lpool_watch_mark,r0
+    cmp/eq r0,r8
+    bf .Lpool_watch_stop
+    not r0,r0
+    cmp/eq r0,r9
+    bf .Lpool_watch_stop
+    mov r5,r1
+    stc sr,r3
+    mov r7,r0
+    mov.l .Lpool_watch_mask,r2
+    and #15,r0
+    shll2 r0
+    and r2,r3
+    shll2 r0
+    or r3,r0
+    ldc r0,sr
+    mov #0,r0
+    add #4,r15
+    rts
+    mov.l @r15+,r14
+.Lpool_watch_stop:
+    mov r5,r4
+    sts pr,r5
+    mov r15,r6
+    mov.l .Lpool_watch_stack,r15
+    mov.l .Lpool_watch_fault,r0
+    jmp @r0
+    nop
+    .align 2
+.Lpool_watch_mark: .long KUI_TOY_POOL_WATCH_MARK
+.Lpool_watch_mask: .long 0xffffff0f
+.Lpool_watch_stack: .long RUNTIME_STACK_TOP
+.Lpool_watch_fault: .long C(kui_toy_pool_watch_fault)
+    .size C(kui_toy_pool_watch_hook),.-C(kui_toy_pool_watch_hook)
+#else
     /* The exact Evolution malloc-failure block has the rounded request in
      * R14 and the saved owner caller at SP+4. The reviewed stage veneer
      * reaches this entry without modifying those inputs or SP. */
@@ -449,6 +501,7 @@ C(kui_vmu_native_allocation_failure_hook):
     .align 2
 .Lallocation_runtime_fault: .long C(kui_vmu_native_runtime_fault_hook)
     .size C(kui_vmu_native_allocation_failure_hook),.-C(kui_vmu_native_allocation_failure_hook)
+#endif
 #endif
 
 #if KUI_SMASH_NATIVE_MENU

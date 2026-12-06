@@ -35,7 +35,11 @@ static int __attribute__((noipa)) native_low_bind_map(
 #endif
 #endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_TOY_POOL_WATCH
+#include "toy_pool_watch_stage.inc"
+#else
 #include "vmu_native_evolution_fault_stage.inc"
+#endif
 #endif
 __asm__(".section .rodata.native_worker,\"a\"\n.balign 32\n"
     ".global __native_worker_blob_begin\n__native_worker_blob_begin:\n.incbin \"" KUI_NATIVE_WORKER_BIN "\"\n"
@@ -610,11 +614,17 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
        memcmp((const void *)(uintptr_t)(native_driver.submit|0x20000000u),patch,sizeof(patch)))
         native_report(9u,4u);
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_TOY_POOL_WATCH
+    /* The pool-watch test: its gateway holds the allocation-failure slot,
+     * so the Evolution install is left out of this reader. */
+    native_pool_watch_install(e,lease);
+#else
     /* Exact Evolution revision only: replace its existing malloc-failure
      * arm with a private diagnostic. Successful allocations are untouched. */
     if(native_evolution_fault_install(&native_driver,(void *)KUI_RETAIL_EXEC_ADDRESS,
        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,e->allocation_failure_hook,
        kui_native_passive_publish)<0) native_report(9u,0x45u);
+#endif
     if(native_evolution_trace_install(e,dest,bytes,cfg.diagnostics)<0) native_report(9u,0x46u);
 #endif
     volatile struct kui_vmu_observe_boot_control *c=control();
@@ -739,5 +749,8 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_SMASH_PHASE_TEXT
     kui_smash_phase_stage_mark(KUI_SMASH_PHASE_INSTALL_DONE);
     smash_phase_stage_text_write();
+#endif
+#if KUI_TOY_POOL_WATCH
+    native_pool_watch_ready(lease);
 #endif
 }

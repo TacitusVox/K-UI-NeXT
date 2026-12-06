@@ -7,7 +7,7 @@ BUDGET_INPUTS ?=
 HOST_FLAGS := -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
  -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie
 .DEFAULT_GOAL := test
-.PHONY: test native-object
+.PHONY: test native-object pool-watch
 $(BUILD)/heap: tests/test_vmu_native_heap.c src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc include/kui/vmu_native_heap.h
 	@mkdir -p $(@D)
 	$(HOST_CC) $(HOST_FLAGS) -Iinclude tests/test_vmu_native_heap.c -o $@
@@ -26,6 +26,12 @@ test: $(BUILD)/heap $(BUILD)/heap-bottom $(BUILD)/heap-bottom-code $(BUILD)/heap
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-budget $(BUDGET_INPUTS)
 	python3 tests/test_native_private_pool_budget_cli.py
+# The pool-watch test's free-list walk (docs/cdda-sakatsuku-pool-watch.md).
+$(BUILD)/toy-pool-watch: tests/test_toy_pool_watch.c include/kui/toy_pool_watch.h
+	@mkdir -p $(@D)
+	$(HOST_CC) $(HOST_FLAGS) -Iinclude tests/test_toy_pool_watch.c -o $@
+pool-watch: $(BUILD)/toy-pool-watch
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/toy-pool-watch
 native-object:
 	@mkdir -p $(BUILD)
 	sh-elf-gcc -std=c11 -Os -Wall -Wextra -Werror -m4-single -ml -ffreestanding \
