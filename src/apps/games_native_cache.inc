@@ -473,9 +473,7 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #endif
            (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
                               !native_cache_pool_small(dual_lease,&work->resolution) &&
-                              !kui_vmu_native_pool_meets_stage_window(dual_lease,&work->resolution,
-                                  kui_vmu_native_stage_window_end(package->data,package->info.payload_bytes,
-                                      &work->resolution)))) &&
+                              !kui_vmu_native_pool_meets_stage(dual_lease,&work->resolution))) &&
            kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution) &&
            !native_cache_file_publish(path,work->wire,work->compare,cancel)) {
             if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
@@ -524,14 +522,10 @@ admit:
         goto finished;
     }
     /* docs/cdda-sakatsuku-diagnosis.md: the stage still runs where it takes
-     * the lease, and its own placement check would stop after the bootstrap.
-     * docs/cdda-sakatsuku-option-b.md: up to the module's recorded live
-     * limit, for an SDK pool. */
-    const uint32_t window_end=kui_vmu_native_stage_window_end(package->data,
-        package->info.payload_bytes,&work->resolution);
-    if(dual && kui_vmu_native_pool_meets_stage_window(dual_lease,&work->resolution,window_end)) {
-        if(log)log("Native reader: SDK pool at %08X meets the reader's memory (8CE00000-%08X)",
-            (unsigned)work->resolution.call.entry_begin,(unsigned)(window_end|UINT32_C(0x80000000)));
+     * the lease, and its own placement check would stop after the bootstrap. */
+    if(dual && kui_vmu_native_pool_meets_stage(dual_lease,&work->resolution)) {
+        if(log)log("Native reader: SDK pool at %08X meets the reader's memory (8CE00000-8CF00000)",
+            (unsigned)work->resolution.call.entry_begin);
         native_cache_standalone(boot,map,standalone);
         result=NATIVE_CACHE_POOL_STAGE;
         goto finished;
