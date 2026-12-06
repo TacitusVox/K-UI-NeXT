@@ -1,0 +1,18 @@
+The sweep, 6 December 2026 (sweep.c, run_sweep.py): the 426 programs of the 20 November CD-audio corpus, read in
+place, each through K-UI's record for two readers, K-UI's two pool checks (the pool misses the program; the pool is
+not too small for the 284 KiB lease), and the reader's own placement check against its stage (stage from 8CE00000).
+
+Stage ends: the installed New reader (its recipe, make -f Makefile.vmu-native-background-compact
+KUI_NATIVE_BACKGROUND_MAP160=0 BUILD_ID=f8807cb16561 at f7ed1419, gives 0ef7235d..., the bytes readers.txt of round 2
+records): 8CEC5AE8. The CD music reader b3fd7835b486: 8CED3728.
+
+Reader                    records   pass K-UI's pool checks   then refused by the reader's placement
+installed New (no rule)     122          80                        0
+CD music (rules, proof)     154         106                        2: Sakatsuku Tokudaigo (HDR-0126) and
+                                                                      Sakatsuku Tokudaigo 2 (HDR-0183), pool 8CE80000+1.5 MB
+
+Option A2 (K-UI assumes every stage reaches 8CF00000; the same run with both ends 8CF00000): it would refuse no
+program that the readers' own checks accept today, on either reader.
+
+Not modelled: K-UI's other refusals (the track map, the whole-program size); the corpus holds only discs with audio
+tracks. Most common pool starts among the 154: 8C33BB80 (5), 8C400000 (4), 8C600000 (4), 8CDB0000 (3), 8CF80000 (3).

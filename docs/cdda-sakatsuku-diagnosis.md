@@ -85,22 +85,27 @@ reader). This round did not run that on the console.
 | A2. K-UI alone | K-UI assumes every stage may reach `8CF00000`, the limit each stage build is held to | The same | K-UI only. It may refuse a pool the reader accepts today (one starting between a stage's end and `8CF00000`), so it needs the sweep below first |
 | B. The reader serves such pools | Keep the memory the stage still needs below `8CE80000`: 512 KiB where it now uses 846 KiB | Plays with CD music | A study first (which buffers are no longer needed when the lease is taken), then a reader round |
 
-**The sweep, not run** (the owner's rule of 5 December). It would run
-`placement.c` over the 426 programs, against this reader's stage and the
-installed New reader's stage. It answers three questions: which games'
-pools meet a stage; which of those K-UI offers today; and whether A2
-would refuse anything that runs today. About ten minutes of computing.
+**The sweep** (run 6 December at the owner's word, `sweep.txt`):
+`sweep.c` over the 426 programs, against this reader's stage and the
+installed New reader's stage (`8CEC5AE8`).
 
-B is worth a study only if the sweep finds games with real CD music
-behind this gate. Each Sakatsuku disc has one 70-second audio track.
-Whether the game plays it is not known.
+- **Only the two Sakatsuku discs** meet a stage. On the CD music reader,
+  106 programs pass K-UI's pool checks and 2 of them, Sakatsuku 1 and 2,
+  fail the reader's placement check. On the installed New reader, 80 pass
+  and none fail.
+- **Option A2 costs nothing today:** with every stage assumed to reach
+  `8CF00000`, no program the readers accept now would be refused.
+- Not modelled: K-UI's other refusals (track map, program size); the
+  corpus holds only discs with audio tracks.
+
+So option B would win two discs, each with one 70-second audio track
+that may or may not be played. Options A or A2 give both a clean refusal.
 
 ## Not established
 
 - Which of the reader's two scans drew the page: the screen is cleared
   when it stops. On the computer both refuse with these numbers.
-- How many other programs have a pool that meets a reader's stage (the
-  sweep).
+- Programs outside the CD-audio corpus.
 - Whether Sakatsuku plays its audio track.
 - Sakatsuku with CD music Off on K-UI `f7ed1419c4bc`.
 
@@ -108,7 +113,7 @@ Whether the game plays it is not known.
 
 | Step | Model and effort |
 |---|---|
-| The sweep | Medium |
+| The sweep | Medium (done) |
 | Option A's spec | High. The reader's check already exists, and the record follows `KUIXRL01` |
 | Option A's build | High |
 | Packaging | Medium |
