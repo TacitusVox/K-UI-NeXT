@@ -1,0 +1,254 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Startup-Fixes-05DEC2026-2312-CST-bb45b4d601cd.zip",
+  "prepared": "2026-12-05 23:12 CST (America/Chicago)",
+  "round": "Start-up fixes round 1: the leftover clear and the TV 60 Hz catalog in six SD readers (docs/startup-fixes-every-reader.md)",
+  "source_commit": "bb45b4d601cd2e165f240a5d77aafd4c53f780bf",
+  "packaged_at": "5c1078ae2adb6feeae38690bcd9c8cee19b64a19",
+  "gui": {
+    "build": "f178e0bc09d5",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 5032d31d211d56389ed2c845f7a8663cf79aae63: PASS (installed K-UI f178e0bc09d5); K-UI's own admission functions of f178e0bc09d5 admit each file as they admit its parent (tests/test_startup_fixes_admission.py)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-dual.kui",
+      "bytes": 314852,
+      "sha256": "c627e6fb78863a18a8fa244c2bbe5ac98672937ee667875c42523691a452ace4",
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "payload_bytes": 314788,
+        "crc32": "5e63d0b4"
+      },
+      "route": "Background loading On - New (X), Virtual VMU On (and Virtual VMU Off when the combined module admits the game)",
+      "screen_build": "f8807cb16561",
+      "parent": {
+        "sha256": "8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85",
+        "build": "5032d31d211d",
+        "payload_bytes": 313632,
+        "crc32": "7874ce5d"
+      },
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CEC49E8",
+      "retained_game_time_files": {
+        "native-ra-aux.bin": "bcd2d79ec6c60962e5a89d7492750231b8a554e0f3a5b7935cf98732bebac073",
+        "native-ra-aux.reloc": "a07740a1138ae855939308a41c541faf09879344e4da5129d2966f738794909e",
+        "native-worker.bin": "2279920728e94c48821035bb4a6bbbfac87258aa8084a8747dad6f8227d8a693",
+        "native-worker.reloc": "aa7a1dda78bb0cb70ec0bb9740dcc8ad2072a2ff85226f41203bf4a1738836d0",
+        "resident-legacy.bin": "ed50975b93354452ad2c1b8e7c3fdc47869885e173739040b1219d2c1b53b722",
+        "resident-sci.bin": "1a9dc592fc6fe92629f48080ecd531519c2903c94c453e193eee290e454b65b0",
+        "vmu-sd-profile.bin": "147eb84a549e91b8121f363980f601bd2d80212c880f24ffeaa4fb180b6e9860",
+        "worker.bin": "5af51f11805f5418c2849988c4e62a924862fd4b89dc7d93883bbaddd7cbe668"
+      },
+      "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-dual-a1.kui",
+      "bytes": 314884,
+      "sha256": "9236a85b88453c3bd29d6b411d3c2345c75b39878ce813f74011b331a1df793b",
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "payload_bytes": 314820,
+        "crc32": "5cfa2fae"
+      },
+      "route": "the same, with the game's Virtual VMU card in A1",
+      "screen_build": "9e3295bcfaec",
+      "parent": {
+        "sha256": "ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce",
+        "build": "5032d31d211d",
+        "payload_bytes": 313664,
+        "crc32": "3bdae0a6"
+      },
+      "recorded_source": "ec04bb0be564015650d79b61fad85f914ad502b0",
+      "stage_end": "8CEC4A08",
+      "retained_game_time_files": {
+        "native-ra-aux.bin": "bcd2d79ec6c60962e5a89d7492750231b8a554e0f3a5b7935cf98732bebac073",
+        "native-ra-aux.reloc": "a07740a1138ae855939308a41c541faf09879344e4da5129d2966f738794909e",
+        "native-worker.bin": "e7e2cd6ac81c069b39b2eecd852c7a3e8c00a627ed9e8d0a1995a0c7f69a2521",
+        "native-worker.reloc": "db6b7b5ef209c320a305fb43cb62af7b3cbe89a939ba8699d7d65049498ae74c",
+        "resident-legacy.bin": "0be696412c177c89209c9eb6b40749f19e2d4bf0493a8a17d03bb179feeae820",
+        "resident-sci.bin": "39db0ec311f7237b6d5ab6c05f389e55f49df320dd9dabf39941453b55bdf63d",
+        "vmu-sd-profile.bin": "147eb84a549e91b8121f363980f601bd2d80212c880f24ffeaa4fb180b6e9860",
+        "worker.bin": "118d3853b44f5282359c87643fe8286672f7f470d19a02c20d253b6ffedb424d"
+      },
+      "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source ec04bb0be564015650d79b61fad85f914ad502b0, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+    },
+    {
+      "path": "KUI/apps/games/retail-physical.kui",
+      "bytes": 102252,
+      "sha256": "fa89a0c6d9b2ad727f9146e0a0d8818fa6b75d2b69ed11063f7a983f3497e7a7",
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "payload_bytes": 102188,
+        "crc32": "2582796c"
+      },
+      "route": "Background loading Off, Virtual VMU Off",
+      "screen_build": "f8807cb16561",
+      "parent": {
+        "sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6",
+        "build": "5032d31d211d",
+        "payload_bytes": 101008,
+        "crc32": "e6ec7b4d"
+      },
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CE440E8",
+      "retained_game_time_files": {
+        "resident-ide.bin": "8f6a542fc1ab98b2b69f08c7f337d8a94bf7b2b04bc3e337c6ea481c2448cf19",
+        "resident-sci.bin": "7f3228be6790fb56821df711c87b630e478ed1ba1be40463d6069a30ead120d5",
+        "resident-scia.bin": "fe758a9f0449b46249dbe18c31d3bf2e41dc633d3cb9a6ed306e883144d5812b",
+        "resident-scif.bin": "f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854"
+      },
+      "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 73988,
+      "sha256": "21cb94164670ddf5bb0bbdef7a0e2a184ac8cc70324d5b62b4883f7d7fd932dc",
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "payload_bytes": 73924,
+        "crc32": "d2c26361"
+      },
+      "route": "New (X), Virtual VMU Off, when the combined module refuses the game",
+      "screen_build": "e5af01888606",
+      "parent": {
+        "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+        "build": "5032d31d211d",
+        "payload_bytes": 72784,
+        "crc32": "c3e5a00e"
+      },
+      "recorded_source": "bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2",
+      "stage_end": "8CE3D288",
+      "retained_game_time_files": {
+        "resident-sci.bin": "240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab"
+      },
+      "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+    },
+    {
+      "path": "KUI/apps/games/zso-boot.kui",
+      "bytes": 63484,
+      "sha256": "958bed2eaa1cb190d327f9d9bfa9c41771ae9a9fb0e50e024903b20f66e16f55",
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "payload_bytes": 63420,
+        "crc32": "953b2817"
+      },
+      "route": ".zso images",
+      "screen_build": "f8807cb16561",
+      "parent": {
+        "sha256": "da5822834b84f109e4d0731e456d3f61c4a1536bb7da48f6d09f9fb9d5b4223a",
+        "build": "5032d31d211d",
+        "payload_bytes": 62176,
+        "crc32": "916ecad0"
+      },
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CE3A0E8",
+      "retained_game_time_files": {
+        "resident-sci.bin": "406306544657f7e84f4065b4ead7e4ec61dfbb597bf7cd3dc56299fa06afd352"
+      },
+      "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+    },
+    {
+      "path": "KUI/apps/games/lzo-boot.kui",
+      "bytes": 64256,
+      "sha256": "6e02d1344f5373c46b5befb7d1a2824947419d6f36e5d2bb57885b2a2c48b0e8",
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "payload_bytes": 64192,
+        "crc32": "44177bb7"
+      },
+      "route": ".lzo images",
+      "screen_build": "f8807cb16561",
+      "parent": {
+        "sha256": "c78853690920569f52b47e0487cae89e0ea0de9c0353f79835aeca99e2812fed",
+        "build": "5032d31d211d",
+        "payload_bytes": 62948,
+        "crc32": "02febd3d"
+      },
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CE3A3E8",
+      "retained_game_time_files": {
+        "resident-sci.bin": "5a94e5d76d96d1b22929494520db917c273871ff7c69a904527fbf1dce807558"
+      },
+      "status": "replaced: Main's VGA build with the leftover clear and the TV 60 Hz catalog in the stage only; the residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision bb45b4d601cd2e165f240a5d77aafd4c53f780bf (tool at 5c1078ae2adb6feeae38690bcd9c8cee19b64a19): the recorded source e79da8cee44d95cda518721df7a97a83965ee2c3, Main's VGA change from 5032d31d211d, then the fixes' files and stage lines from bb45b4d601cd2e165f240a5d77aafd4c53f780bf"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-dual.kui",
+      "bytes": 313696,
+      "sha256": "8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85",
+      "runtime": {
+        "build": "5032d31d211d",
+        "payload_bytes": 313632,
+        "crc32": "7874ce5d"
+      },
+      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-dual-a1.kui",
+      "bytes": 313728,
+      "sha256": "ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce",
+      "runtime": {
+        "build": "5032d31d211d",
+        "payload_bytes": 313664,
+        "crc32": "3bdae0a6"
+      },
+      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-physical.kui",
+      "bytes": 101072,
+      "sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6",
+      "runtime": {
+        "build": "5032d31d211d",
+        "payload_bytes": 101008,
+        "crc32": "e6ec7b4d"
+      },
+      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 72848,
+      "sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "runtime": {
+        "build": "5032d31d211d",
+        "payload_bytes": 72784,
+        "crc32": "c3e5a00e"
+      },
+      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/zso-boot.kui",
+      "bytes": 62240,
+      "sha256": "da5822834b84f109e4d0731e456d3f61c4a1536bb7da48f6d09f9fb9d5b4223a",
+      "runtime": {
+        "build": "5032d31d211d",
+        "payload_bytes": 62176,
+        "crc32": "916ecad0"
+      },
+      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/lzo-boot.kui",
+      "bytes": 63012,
+      "sha256": "c78853690920569f52b47e0487cae89e0ea0de9c0353f79835aeca99e2812fed",
+      "runtime": {
+        "build": "5032d31d211d",
+        "payload_bytes": 62948,
+        "crc32": "02febd3d"
+      },
+      "status": "to go back: Main's VGA build (resources/distribution at 5c1078ae2adb), the same reader without the two fixes"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI f178e0bc09d5), retail-native-cdda.kui (b3fd7835b486), retail-boot.kui, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f178e0bc09d5",
+  "console": "not run on a console"
+}

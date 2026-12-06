@@ -268,7 +268,7 @@ A manual-copy ZIP, `KUI-Startup-Fixes-<DDMONYYYY>-<HHMM>-CST-<build>.zip`:
   included), the CD music reader (stays `b3fd7835b486`), `retail-boot.kui`,
   and no KUPs, banks, saves or settings.
 - The README: first check the Diagnostics page's first line
-  (`K-UI V2.0.0 SD runtime f178e0bc09d5`); cold boot from the CD, not Restart
+  (`Running K-UI 3.0 RC1 SD runtime build f178e0bc09d5`); cold boot from the CD, not Restart
   K-UI (which can pick a saved bank); the games by product number and
   version; what to send back first.
 - An inventory with each file's full hash, build, payload CRC, its parent
@@ -371,3 +371,60 @@ be revisited later as we've learned a lot in this process. That might be a
 job for Fable after we've fixed compatibility for all CDDA games." Recorded
 as a later study; it changes nothing in round 1, where the virtual card's
 memory is only audited so that the clear cannot touch it.
+
+## As built (round 1, 6 December 2026)
+
+Source: commits `33063ea4` (the tool), `27adf9e2` (the clear by default),
+`bb45b4d6` (the TV catalog by default), `94e5c0d6` and `2986ac49` (checks,
+no reader byte). Built with `python3 tools/build_startup_fixes.py OUT
+--revision bb45b4d6`; three runs gave the same bytes. Evidence:
+[evidence/startup-fixes-round-1](evidence/startup-fixes-round-1).
+
+| Reader | Recorded source | Screen build | Main's VGA file (CONTROL) | New file | CRC32 | Bytes | Stage end |
+|---|---|---|---|---|---|---|---|
+| `retail-native-dual` | `e79da8ce` | `f8807cb16561` | `8afd7790c74c` | `c627e6fb7886` | `5E63D0B4` | 314852 | `8CEC49E8` |
+| `retail-native-dual-a1` | `ec04bb0b` | `9e3295bcfaec` | `ce1e2bbc899f` | `9236a85b8845` | `5CFA2FAE` | 314884 | `8CEC4A08` |
+| `retail-physical` | `e79da8ce` | `f8807cb16561` | `fa0ef2183584` | `fa89a0c6d9b2` | `2582796C` | 102252 | `8CE440E8` |
+| `retail-native-standalone` | `bcbd183b` | `e5af01888606` | `0b657f029ae7` | `21cb94164670` | `D2C26361` | 73988 | `8CE3D288` |
+| `zso-boot` | `e79da8ce` | `f8807cb16561` | `da5822834b84` | `958bed2eaa1c` | `953B2817` | 63484 | `8CE3A0E8` |
+| `lzo-boot` | `e79da8ce` | `f8807cb16561` | `c78853690920` | `6e02d1344f53` | `44177BB7` | 64256 | `8CE3A3E8` |
+
+Hashes are SHA-256 prefixes; the full ones are in the evidence. Each file's
+envelope build is `bb45b4d601cd`. The reader's screen still shows the
+build of its game-time code (the column above): those parts are Main's
+bytes, and their build string cannot change without changing them. The
+new files are told apart on the console by `LEFTOVER CLEARED` and by
+their CRC in `launch-timing.txt`.
+
+How the leaf reaches the old recipes: `src/loader/stage_leftover_clear_leaf.inc`,
+the same sixteen instructions as `stage_leftover_clear.S` as a top-level
+`asm` in the stage's C file, so no recipe changes. The CD music recipe
+keeps its object (`KUI_STAGE_LEFTOVER_CLEAR_LEAF_OBJECT=1`) and names both
+switches either way; rebuilt at `27adf9e2` and `bb45b4d6` with
+`BUILD_ID=b3fd7835b486` it gives the delivered bytes.
+
+Checks run (the spec's list, nothing more):
+
+- The tool: each recorded source gives its shipped file; Main's VGA change
+  gives Main's file; with the fixes the residents, worker and relocation
+  files are unchanged; the stage is at `8CE00000`, ends below `8CF00000`
+  and carries the leaf and the TV table.
+- `tests/test_startup_fixes_readers.py`: the linked leaf executed, the TV
+  table and the handoff's order, the VGA relay and the packaged stage, and
+  the order CRC, clear, VGA identify, TV identify in each stage main.
+- `tests/test_startup_fixes_admission.py`: the installed K-UI
+  `f178e0bc09d5`'s own admission functions admit each new file on its
+  route and give every answer they give Main's file.
+- `make test-game-vga`, `make test-game-tv60`,
+  `tools/check_gui_lines.py --installed-has 5032d31d211d...`: pass.
+- The audits and the low layout read:
+  [audit.md](evidence/startup-fixes-round-1/audit.md). No family finds
+  launch data in the cleared range; the virtual card's state is in the
+  stage. In the hook readers Monaco's start-up would reach the heap hook
+  and the SD lease (a restart on New with a virtual card is the expected
+  reading); in the others only data.
+
+Not done or not established: no console run; `retail-boot` (Standard VMU
+On) and GD Play unchanged; no put-back in the hook readers; the original
+game executables were not run on the host for this round (the TV catalog's
+original-backed run is the CD music round's).
