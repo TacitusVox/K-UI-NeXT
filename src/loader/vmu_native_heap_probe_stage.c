@@ -569,7 +569,8 @@ static void low_check_page(const char *title,const struct kui_stage_low_result *
                            uint32_t memory,uint32_t sp) {
     retail_display_restore(&display);
     retail_display_line(title);
-    retail_display_values("LOW BYTES  SP AT HOOK",(const uint32_t[2]){low_check_bytes,sp},2u);
+    retail_display_values("READER  LOW BYTES  SP AT HOOK",
+        (const uint32_t[3]){manifest.reader,low_check_bytes,sp},3u);
     retail_display_values("CHANGED WORDS CPU  MEMORY",(const uint32_t[2]){cpu->changed,memory},2u);
     if(!cpu->changed)return;
     retail_display_values("RUNS  FIRST  LAST",(const uint32_t[3]){cpu->runs,cpu->first,cpu->last},3u);
@@ -580,14 +581,17 @@ static void low_check_page(const char *title,const struct kui_stage_low_result *
     retail_display_values("WORDS 8C0073D0",(const uint32_t[4]){w[4],w[5],w[6],w[7]},4u);
     retail_display_hex("GUARD",*(const volatile uint32_t *)(uintptr_t)KUI_RETAIL_HOOK_STACK_BOTTOM);
 }
+/* RAM first: the P1 pass reads the copy through the operand cache, whose
+ * lines share slots with the low area and would write the game's dirty
+ * lines back before a later P2 pass could see they were still cache-only. */
 static void low_check_compare(struct kui_stage_low_result *cpu,uint32_t *memory) {
     struct kui_stage_low_result ram;
-    kui_stage_low_compare((const volatile uint32_t *)(uintptr_t)KUI_RETAIL_RESIDENT_ADDRESS,
-        low_check_copy,low_check_bytes/4u,KUI_RETAIL_RESIDENT_ADDRESS,cpu);
     kui_stage_low_compare((const volatile uint32_t *)(uintptr_t)
         (KUI_RETAIL_RESIDENT_ADDRESS|UINT32_C(0x20000000)),
         low_check_copy,low_check_bytes/4u,KUI_RETAIL_RESIDENT_ADDRESS,&ram);
     *memory=ram.changed;
+    kui_stage_low_compare((const volatile uint32_t *)(uintptr_t)KUI_RETAIL_RESIDENT_ADDRESS,
+        low_check_copy,low_check_bytes/4u,KUI_RETAIL_RESIDENT_ADDRESS,cpu);
 }
 #if KUI_STAGE_LOW_REPAIR
 extern void kui_native_passive_publish(uint32_t,uint32_t);

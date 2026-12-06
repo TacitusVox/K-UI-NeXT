@@ -161,6 +161,21 @@ def linked(build, tools):
     require(seen and 'compare' in seen[-1] and 'low' in seen[-1], 'no comparison at the hook')
     require(set(seen[:-1]) <= {'_control', '_native_report', '_stopped'},
             f'calls before the comparison: {seen[:-1]}')
+    # RAM (P2) is compared before the CPU's view (P1): the P1 pass would
+    # write the game's dirty lines back first (shared operand-cache slots).
+    for name in ('_low_check_compare', '_kui_vmu_observe_stage_install'):
+        try:
+            body = function(dis, name)
+        except AssertionError:
+            continue
+        p2 = [i for i, line in enumerate(body) if re.search(r'! ac004000$', line)]
+        p1 = [i for i, line in enumerate(body) if re.search(r'! 8c004000$', line)]
+        if p2 and p1:
+            require(min(p2) < min(p1), f'{name}: P1 compared before P2')
+            print(f'PASS {name}: RAM compared before the cached view')
+            break
+    else:
+        raise AssertionError('compare views not found')
     if 'TOY_LOW_REPAIR=1' in (build / 'toy-suite-config').read_text().split():
         targets = [t for i, t in calls(install)]
         first = next(i for i, t in enumerate(targets) if 'compare' in t and 'low' in t)
