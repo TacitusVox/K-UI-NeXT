@@ -300,3 +300,17 @@ movie; whether his patch changes them is not known.
    37157824`: PASS (installed K-UI `f178e0bc09d5`).
 
 Not run: any console test.
+
+## Console result, 5 December 2026 (first try)
+
+The owner: "That didn't fix anything. Neither Monaco nor Giga wing." One
+video (Monaco, 45 s) [console]:
+- The reader's header reads `BUILD A33A7AD36E7E`: the hook put-back
+  reader, not `b3fd7835b486`. Its put-back line shows `000002D5 8C007338
+  8C007E8C 00000020`. No `PAL 60 HZ ON TV` line.
+- So this run had no TV catalog, and it does not test the edits. The ZIP's
+  `CONTROL/` file has the same name and is `a33a7ad36e7e` [inference: the
+  likely file copied].
+- Then the game's logos and title screen, as before.
+
+Not established: either entry's effect on a console.
