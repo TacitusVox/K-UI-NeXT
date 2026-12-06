@@ -786,7 +786,10 @@ static void __attribute__((noipa)) hook_putback_take(void) {
     b->layout.variables=kui_native_reader_uses_sdk(manifest.reader)?
         KUI_PUTBACK_SDK_VARIABLES:KUI_PUTBACK_LEGACY_VARIABLES;
     b->layout.control=low->control;b->layout.control_bytes=sizeof(struct kui_vmu_observe_boot_control);
-    b->layout.original=low->heap_original;b->layout.original_bytes=32u;
+    /* The heap original's first four words only: set at arming, read only
+     * by the hook. Words 4-7 carry Time Stalkers' deferred clear, written
+     * by native_preclear_hook before the hook. */
+    b->layout.original=low->heap_original;b->layout.original_bytes=16u;
     struct kui_putback_layout layout={b->layout.variables,b->layout.control,b->layout.control_bytes,
         b->layout.original,b->layout.original_bytes};
     if(!kui_putback_layout_valid(&layout) || b->heap_hook!=low->heap_hook || !b->slot || !b->stack)

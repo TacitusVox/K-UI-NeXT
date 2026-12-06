@@ -41,6 +41,9 @@ READERS = {
     'legacy': {'variables': 0x8C007B20, 'control': 0x8C007B40, 'original': 0x8C007B80},
 }
 CONTROL_BYTES = 56  # sizeof(struct kui_vmu_observe_boot_control)
+# The heap original's armed words: its first four. Words 4-7 are Time
+# Stalkers' deferred clear, written by the preclear hook before the hook.
+ORIGINAL_BYTES = 16
 
 HOST = r'''
 #include <stdio.h>
@@ -60,7 +63,7 @@ static uint32_t ix(uint32_t at){return (at-KUI_PUTBACK_BASE)/4u;}
 static void reset(uint32_t variables,uint32_t control,uint32_t original){
     for(uint32_t i=0;i<KUI_PUTBACK_WORDS;++i)cpu[i]=ram[i]=copy[i]=0x51000000u+i*0x1013u;
     copy_good=1;copy_asked=0;
-    layout=(struct kui_putback_layout){variables,control,%(control_bytes)du,original,32u};
+    layout=(struct kui_putback_layout){variables,control,%(control_bytes)du,original,%(original_bytes)du};
 }
 static void sdk(void){reset(0x8c007e00u,0x8c007e20u,0x8c007e60u);}
 static void legacy(void){reset(0x8c007b20u,0x8c007b40u,0x8c007b80u);}
@@ -94,6 +97,9 @@ int main(void){
     sdk();both(0x8c007e84u,9u);run("guard",sp,false);
     sdk();both(0x8c007e24u,3u);both(0x8c007e04u,4u);run("control",sp,false);
     sdk();cpu[ix(0x8c007e64u)]=3u;both(0x8c007e08u,4u);run("original-cpu",sp,false);
+    /* Time Stalkers: the preclear hook's deferred record, heap original +16..+31. */
+    sdk();for(uint32_t k=0;k<4u;++k)both(0x8c007e70u+k*4u,0x8c01c6e8u+k);run("preclear-sdk",sp,false);
+    legacy();for(uint32_t k=0;k<4u;++k)both(0x8c007b90u+k*4u,0x8c01c6e8u+k);run("preclear-legacy",sp,false);
     legacy();ram[ix(0x8c007b44u)]=3u;both(0x8c007c00u,4u);run("legacy-control-ram",sp,false);
     sdk();monaco();run("monaco-sdk",sp,false);
     legacy();monaco();run("monaco-legacy",sp,false);
@@ -109,7 +115,7 @@ int main(void){
     sdk();both(KUI_PUTBACK_BASE,5u);both(KUI_PUTBACK_END-4u,6u);run("ends",sp,false);
     return 0;
 }
-''' % {'control_bytes': CONTROL_BYTES}
+''' % {'control_bytes': CONTROL_BYTES, 'original_bytes': ORIGINAL_BYTES}
 
 # outcome words variables armed first last asked=N [written...] changed=N left=N
 INTACT, RESTORED, STACK, COPY, AGAIN = 1, 2, 3, 4, 5
@@ -142,6 +148,8 @@ EXPECT = {
     'guard': row(RESTORED, 1, 0, 0, 0x8C007E84, 0x8C007E84, 1, [0x8C007E84], 1),
     'control': row(RESTORED, 2, 2, 1, 0x8C007E04, 0x8C007E24, 1, [0x8C007E04, 0x8C007E24], 2),
     'original-cpu': row(RESTORED, 2, 2, 1, 0x8C007E08, 0x8C007E64, 1, [0x8C007E08, 0x8C007E64], 2),
+    'preclear-sdk': NONE,
+    'preclear-legacy': NONE,
     'legacy-control-ram': row(RESTORED, 2, 2, 1, 0x8C007B44, 0x8C007C00, 1, [0x8C007C00], 1),
     'monaco-sdk': monaco('sdk'),
     'monaco-legacy': monaco('legacy'),
@@ -469,6 +477,7 @@ def linked(build, tools):
         want = READERS['sdk' if key == 'SDK' else 'legacy']['variables']
         require(begin == want, f'{name}: variables at {begin:08x}, the host cases use {want:08x}')
         rt = symbols(nm, build / name)
+        # The rule covers the first ORIGINAL_BYTES of the 32-byte heap original.
         require(rt['_kui_vmu_observe_boot_control'][:2] ==
                 (READERS['sdk' if key == 'SDK' else 'legacy']['control'], CONTROL_BYTES) and
                 rt['_kui_vmu_native_heap_original'][:2] ==
@@ -477,6 +486,9 @@ def linked(build, tools):
     take = code(fn['_hook_putback_take'])
     require(any(o == 'mov' and r.startswith('#%d,' % CONTROL_BYTES) for a, o, r, c in take),
             'the copy does not record the control block\'s size')
+    require(any(o == 'mov' and r.startswith('#%d,' % ORIGINAL_BYTES) for a, o, r, c in take) and
+            not any(o == 'mov' and r.startswith('#32,') for a, o, r, c in take),
+            'the copy does not record the heap original\'s first four words only')
     values = {literal(c)[0] for a, o, r, c in take if c}
     require({READERS['sdk']['variables'], READERS['legacy']['variables']} <= values,
             'the copy does not select between the two readers\' starts')

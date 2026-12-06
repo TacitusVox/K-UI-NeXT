@@ -15,7 +15,9 @@
  *  - code, constants, padding and the guard: every word differing in RAM
  *    or in the CPU's view is written back;
  *  - the variables (their start up to the guard): only when a word of the
- *    armed control block or heap original differs; then every differing
+ *    armed control block or of the heap original's first four words (the
+ *    layout's original_bytes; words 4-7 are Time Stalkers' deferred clear,
+ *    written before the hook) differs; then every differing
  *    variable word. Otherwise disc calls before the hook may legitimately
  *    have changed some of them, and they are left as they are. */
 #define KUI_PUTBACK_BASE UINT32_C(0x8c004000)
