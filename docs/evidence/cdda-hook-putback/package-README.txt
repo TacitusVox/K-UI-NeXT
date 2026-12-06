@@ -1,4 +1,4 @@
-K-UI CD music: the low reader put back at the heap hook - CD music reader 63fd1c547a91
+K-UI CD music: the low reader put back at the heap hook - CD music reader a33a7ad36e7e
 
 WHAT I NEED BACK (four things)
 1. A video of Monaco from the launch: the reader's lines, any
@@ -56,7 +56,7 @@ CONTROL/KUI/apps/games/retail-native-cdda.kui is the leftover-clear
 reader (da41b0f76480), its exact bytes. Copy it the same way.
 
 FILES
-KUI/apps/games/retail-native-cdda.kui   356,508 bytes, build 63fd1c547a91, CRC 10642997
+KUI/apps/games/retail-native-cdda.kui   356,508 bytes, build a33a7ad36e7e, CRC 66909380
 CONTROL/KUI/apps/games/retail-native-cdda.kui   355,112 bytes, build da41b0f76480, CRC 307800FA
 INVENTORY.json lists what changes and what stays; SHA256SUMS.txt has
 every file's hash.

@@ -1,10 +1,10 @@
 {
   "schema": "kui.manual-copy-inventory.v1",
-  "package": "KUI-CD-Music-Hook-Putback-05DEC2026-1953-CST-63fd1c5.zip",
-  "prepared": "2026-12-05 19:53 CST (America/Chicago)",
+  "package": "KUI-CD-Music-Hook-Putback-05DEC2026-1959-CST-a33a7ad.zip",
+  "prepared": "2026-12-05 19:59 CST (America/Chicago)",
   "round": "the low reader put back at the heap hook (docs/cdda-hook-putback.md)",
-  "source_commit": "63fd1c547a916d27c7cbc77387360ccb84d6bc9a",
-  "packaged_at": "63fd1c547a916d27c7cbc77387360ccb84d6bc9a",
+  "source_commit": "a33a7ad36e7e3bba1a1d9fa886c7eb2d7629bad8",
+  "packaged_at": "a33a7ad36e7e3bba1a1d9fa886c7eb2d7629bad8",
   "gui": {
     "build": "f178e0bc09d5",
     "replaced": false,
@@ -14,14 +14,14 @@
     {
       "path": "KUI/apps/games/retail-native-cdda.kui",
       "bytes": 356508,
-      "sha256": "0e6672267b17591be97945dc1d6610f828b8332ca935e7d7e37f3c9e538a204f",
+      "sha256": "68f1b7068f675cd692adf8f9a12ad0f61682dad928ae76de14aac06e8449e604",
       "runtime": {
-        "build": "63fd1c547a91",
+        "build": "a33a7ad36e7e",
         "payload_bytes": 356444,
-        "crc32": "10642997"
+        "crc32": "66909380"
       },
       "status": "replaced: the leftover-clear reader da41b0f76480 with TOY_HOOK_PUTBACK: the relay's last statement copies 8C004000-8C007E8F with its CRC; the hooked slot (or the fixed-call trampoline's second call) leads to a stage entry that writes the reader's heap hook back into the slot and, within the reader's stack window, puts back every changed code, constant, padding and guard word, and the variables only when an armed word changed; after a put-back it publishes 8C004000-8C007E90, compares again, shows two lines for 60 frames, then enters the reader's heap hook. Stage only: worker, auxiliary, both low residents and the maple worker the same bytes as the same-label build without the switch; with the switch off the source gives da41b0f76480's file byte for byte. Report still TEST 105; manual copy only, no updater catalog entry",
-      "recipe": "at commit 63fd1c547a916d27c7cbc77387360ccb84d6bc9a: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 BUILD_ID=63fd1c547a91 BUILD=build/hp-63fd1c547a91 build/hp-63fd1c547a91/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+      "recipe": "at commit a33a7ad36e7e3bba1a1d9fa886c7eb2d7629bad8: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 BUILD_ID=a33a7ad36e7e BUILD=build/hp-a33a7ad36e7e build/hp-a33a7ad36e7e/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
     }
   ],
   "control": [
