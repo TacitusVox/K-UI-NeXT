@@ -1,7 +1,7 @@
 # CD music reader: the low reader put back at the heap hook (spec)
 
-5 December 2026. **Spec only. Nothing is built from it without the owner's
-word.** The owner chose this direction ("option 1 as you suggest. It has a
+5 December 2026. **Built at the owner's word as reader `63fd1c547a91`;
+see "As built" at the end. Not yet run on a console.** The owner chose this direction ("option 1 as you suggest. It has a
 better chance of being applicable to more games") and asked: "This won't
 break other games running on the CD music reader will it?"
 
@@ -407,3 +407,77 @@ Then put the `CONTROL/` file back.
   Kanon and Toy Commander rests on the linked checks (every armed launch goes
   through it), not on the console.
 - **The costs above are estimates.**
+
+## As built, 5 December 2026 (CST)
+
+Built from this spec at the owner's word ("Build from spec"). Not yet run
+on a console.
+
+**Source:** `63fd1c547a91`, one code commit: the switch
+`TOY_HOOK_PUTBACK=1`, `include/kui/stage_hook_putback.h`,
+`tools/hook_putback_symbols.py` (the generated reader header), the copy,
+the entry, the arming changes and `tests/test_stage_hook_putback.py`.
+Record and evidence are separate commits.
+
+**Recipe:** `make -f Makefile.vmu-native-toy-suite $(cat
+docs/evidence/cdda-edc-study-2026-12-05/switches.txt) TOY_WIRE_SHUT=1
+TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1
+TOY_HOOK_PUTBACK=1 BUILD_ID=63fd1c547a91 BUILD=build/hp-63fd1c547a91
+build/hp-63fd1c547a91/retail-toy-test-105.kui`.
+
+**As linked** [code: `build/hp-63fd1c547a91/stage.elf`]:
+- The copy (16,016 bytes) and the block (76 bytes) are stage BSS; the
+  stage's memory now ends at `8CED3448` (was `8CECEFE8`), below Crazy
+  Taxi 2's arena at `8CF00000`.
+- Both readers' layouts, from their ELFs: SDK-route reader variables
+  `8C007E00`, control block `8C007E20` (56 bytes), heap original
+  `8C007E60` (32 bytes); the other reader `8C007B20`, `8C007B40`,
+  `8C007B80`. Neither has a `.data` section: everything below the
+  variables is code or read-only. The other reader's hook stack
+  (`8C007BA0`–`8C007D00`) lies inside its variables, so it is put back
+  only with them.
+- The relay's straight-line tail is: arming (fixed or heap), the preclear
+  arm, the CRT prearm, the copy, then the epilogue. After the relay only
+  the VGA handoff runs; nothing it reaches addresses the low area.
+- The compiler kept `kui_putback_layout_valid` and
+  `kui_putback_range_differs` out of line; the C part calls them. The
+  stage is built with the FPU registers fixed and integer division by
+  call, so no FPU instruction is reachable from the entry.
+
+**The file:** `KUI/apps/games/retail-native-cdda.kui`, 356,508 bytes,
+SHA-256 `0e6672267b17591be97945dc1d6610f828b8332ca935e7d7e37f3c9e538a204f`,
+build `63fd1c547a91`, payload 356,444 bytes, CRC `10642997`. Copy in
+`docs/evidence/cdda-hook-putback/retail-native-cdda-63fd1c547a91.kui`.
+
+**The ZIP:** `KUI-CD-Music-Hook-Putback-05DEC2026-1953-CST-63fd1c5.zip`,
+422,367 bytes, SHA-256
+`f85a045bc53acbeff6db2c3bffad34e82f2172859613b11496e4387b9235ed5f`.
+`CONTROL/` holds `da41b0f76480` (SHA-256 `b2bd8ea7…`, CRC `307800fa`).
+README, inventory and sums in `docs/evidence/cdda-hook-putback/package-*`;
+the packager is `docs/evidence/cdda-hook-putback/package.py`.
+
+**The build's checks, all PASS:**
+1. Switch off at label `da41b0f76480`: `b2bd8ea7…`, the delivered reader
+   byte for byte.
+2. Switch on and off at `63fd1c547a91`: `native-worker.bin`,
+   `native-ra-aux.bin`, `resident-sci.bin`, `resident-legacy.bin`,
+   `worker.bin` (the maple worker) and `vmu-sd-profile.bin` identical;
+   only `stage.bin` differs.
+3. Host: 21 cases (the spec's table, plus each window edge, a P2 stack
+   pointer, an invalid layout, the heap original's cached view alone, and
+   the other reader's control block in RAM alone). Monaco's pattern puts
+   back 745 words, `8C0072EC` to `8C007E8C`, with 32 variable words for
+   the SDK-route reader and 216 for the other. All eight mutations fail
+   at least one case.
+4. Linked (`--build build/hp-63fd1c547a91`): every item of the spec's
+   list, including the publish call's arguments `8C004000` and
+   `8C007E90`.
+5. `make test-game-vga` and `tools/check_native_test_vga.py`.
+6. `tools/check_gui_lines.py --installed-has f7ebaa8e --installed-has
+   37157824` (K-UI `f178e0bc09d5` installed).
+7. One independent read: running when this record was committed; its
+   result follows in the next documentation commit.
+
+**Not established:** anything on a console. The predicted Monaco numbers
+are the spec's static estimate; the host's 745 words is the spec's upper
+end by construction, not a measurement.
