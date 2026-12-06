@@ -209,6 +209,125 @@ static bool pointer_pool(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
     }
     *pool_begin=graph->nodes[root].begin;*pool_end=graph->nodes[root].end;return true;
 }
+#if KUI_VMU_NATIVE_PATCH_ISLANDS
+/* The literal island proof (docs/cdda-data-word-proof.md, "The rule,
+ * exactly"). K-UI's builds and host tests only; every other build has none
+ * of this text. After the pool proof above refuses an apparent branch S, S
+ * is data when it lies in one island: the halfwords after an opener T (RTS,
+ * BRA or JMP @Rn) and its non-branch delay slot, first 2-byte constants
+ * each read by a MOV.W, then at most one alignment halfword (0009 or 0000)
+ * nothing reads, then 4-byte words each read whole by a MOV.L or a MOVA.
+ * One pass over the program, the island's own halfwords skipped as
+ * sources: no RAM word anywhere names the guarded range [T+2,end), no load
+ * reads it except whole constants of the island, no direct branch enters
+ * it, and every constant is read. Nothing outside can then reach a halfword
+ * of the island, so none of it runs. A second island never vouches for a
+ * source; no window may overlap the range. */
+enum {ISLAND_REACH=1024u,ISLAND_MAP=2u*ISLAND_REACH/2u};
+enum {ISLAND_LONG=1u,ISLAND_WORD=2u,ISLAND_ADDRESS=4u};
+struct island {uint32_t t,split,end;uint32_t low;uint8_t read[ISLAND_MAP];};
+static bool island_opener(uint16_t op) {
+    return op==0x000bu || (op&0xf000u)==0xa000u || (op&0xf0ffu)==0x402bu;
+}
+/* A legal delay slot is none of: BRA, BSR, BT, BF, BT/S, BF/S, RTS, RTE,
+ * JMP, JSR, BRAF, BSRF. */
+static bool island_branchlike(uint16_t op) {
+    return (op&0xe000u)==0xa000u || (op&0xf900u)==0x8900u || op==0x000bu || op==0x002bu ||
+        (op&0xf0dfu)==0x400bu || (op&0xf0dfu)==0x0003u;
+}
+static uint32_t island_literal(uint32_t load,uint32_t at,uint16_t op) {
+    return ((physical(load)+at+4u)&~3u)+4u*(op&255u)-physical(load);
+}
+/* Which halfwords of [low,low+2*ISLAND_REACH) some load names, from any
+ * position: a load reaches at most 1,024 bytes ahead of itself. */
+static void island_reads(const uint8_t *p,uint32_t bytes,uint32_t load,struct island *s) {
+    for(unsigned i=0;i<ISLAND_MAP;i++) s->read[i]=0u;
+    uint32_t from=s->low>ISLAND_REACH?s->low-ISLAND_REACH:0u,to=s->low+2u*ISLAND_REACH;
+    if(to>bytes) to=bytes;
+    for(uint32_t at=from;at+2u<=to;at+=2u) {
+        uint16_t op=halfword(p+at);uint32_t target,width;uint8_t kind;
+        if((op&0xf000u)==0xd000u) {target=island_literal(load,at,op);width=4u;kind=ISLAND_LONG;}
+        else if((op&0xff00u)==0xc700u) {target=island_literal(load,at,op);width=4u;kind=ISLAND_ADDRESS;}
+        else if((op&0xf000u)==0x9000u) {target=at+4u+2u*(op&255u);width=2u;kind=ISLAND_WORD;}
+        else continue;
+        if(target>=s->low && target-s->low<2u*ISLAND_REACH && target+width<=bytes)
+            s->read[(target-s->low)/2u]|=kind;
+    }
+}
+static uint8_t island_read(const struct island *s,uint32_t at) {
+    return at>=s->low && at-s->low<2u*ISLAND_REACH?s->read[(at-s->low)/2u]:0u;
+}
+/* The nearest opener behind `at` whose island holds it. */
+static bool island_shape(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,struct island *s) {
+    if(at<4u) return false;
+    s->low=at>ISLAND_REACH?at-ISLAND_REACH:0u;
+    island_reads(p,bytes,load,s);
+    for(uint32_t t=at-4u;;t-=2u) {
+        if(island_opener(halfword(p+t)) && !island_branchlike(halfword(p+t+2u))) {
+            uint32_t pos=t+4u;
+            while(pos+2u<=bytes && pos+2u-t<=ISLAND_REACH && island_read(s,pos)==ISLAND_WORD) pos+=2u;
+            uint32_t split=pos;
+            if(((physical(load)+pos)&3u) && pos+2u<=bytes && pos+2u-t<=ISLAND_REACH &&
+               (halfword(p+pos)==0x0009u || !halfword(p+pos)) && !island_read(s,pos)) pos+=2u;
+            if(!((physical(load)+pos)&3u))
+                while(pos+4u<=bytes && pos+4u-t<=ISLAND_REACH &&
+                      (island_read(s,pos)&(ISLAND_LONG|ISLAND_ADDRESS)) && !island_read(s,pos+2u)) pos+=4u;
+            if(at<pos) {s->t=t;s->split=split;s->end=pos;return true;}
+        }
+        if(t<s->low+2u) return false;
+    }
+}
+static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,
+    const uint32_t *begins,const uint32_t *ends,size_t windows,uint32_t *first,uint32_t *last) {
+    struct island s;
+    if(!island_shape(p,bytes,load,at,&s)) return false;
+    const uint32_t guard=s.t+2u,begin=s.t+4u;
+    for(size_t i=0;i<windows;i++)
+        if(physical(load)+guard<ends[i] && begins[i]<physical(load)+s.end) return false;
+    uint32_t marks[ISLAND_REACH/64u]={0};
+    for(uint32_t pos=0;pos+2u<=bytes;pos+=2u) {
+        uint16_t op=halfword(p+pos);uint32_t target;
+        if(!((physical(load)+pos)&3u) && pos+4u<=bytes) {
+            uint32_t value=pointer(p+pos);
+            if(ram(value,1u) && physical(value)>=physical(load)+guard &&
+               physical(value)<physical(load)+s.end) return false;
+        }
+        if(pos>=begin && pos<s.end) continue;   /* the island's own halfwords never run */
+        if((op&0xf000u)==0xd000u || (op&0xff00u)==0xc700u) {
+            target=island_literal(load,pos,op);
+            if(target>=guard && target<s.end) {
+                if(target<s.split || ((physical(load)+target)&3u) || target+4u>s.end) return false;
+                marks[(target-s.t)/64u]|=UINT32_C(1)<<((target-s.t)/2u%32u);
+            }
+        } else if((op&0xf000u)==0x9000u) {
+            target=pos+4u+2u*(op&255u);
+            if(target>=guard && target<s.end) {
+                if(target<begin || target>=s.split) return false;
+                marks[(target-s.t)/64u]|=UINT32_C(1)<<((target-s.t)/2u%32u);
+            }
+        }
+        if(branch_target(op,load+pos,&target) && target>=physical(load)+guard &&
+           target<physical(load)+s.end) return false;
+    }
+    for(uint32_t e=begin;e<s.end;) {
+        bool word=e>=s.split && !((physical(load)+e)&3u);
+        if(!word && e>=s.split) {e+=2u;continue;}   /* the alignment halfword */
+        if(!(marks[(e-s.t)/64u]>>((e-s.t)/2u%32u)&1u)) return false;
+        e+=word?4u:2u;
+    }
+    *first=guard;*last=s.end;return true;
+}
+/* Today's pool proof, then the island proof where it refuses. A refused
+ * pool attempt leaves no node of its own behind. */
+static bool pool_or_island(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,
+    struct pointer_pool_graph *graph,uint32_t *pool_begin,uint32_t *pool_end,bool islands) {
+    if(!islands) return pointer_pool(p,bytes,load,at,graph,pool_begin,pool_end);
+    struct pointer_pool_graph saved=*graph;
+    if(pointer_pool(p,bytes,load,at,graph,pool_begin,pool_end)) return true;
+    *graph=saved;
+    return island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end);
+}
+#endif
 bool kui_vmu_native_patch_encode(uint32_t address,uint32_t target,uint16_t out[6]) {
     uint32_t area=target&UINT32_C(0xe0000000);
     if(!out || (address&1u) || (target&1u) || !ram(address,12u) ||
@@ -226,8 +345,13 @@ bool kui_vmu_native_patch_encode_head(uint32_t address,uint16_t out[4]) {
     for(unsigned i=0;i<4u;i++) out[i]=head[i];
     return true;
 }
+#if KUI_VMU_NATIVE_PATCH_ISLANDS
+static bool interiors(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *windows,size_t count,bool islands) {
+#else
 bool kui_vmu_native_patch_no_interiors(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *windows,size_t count) {
+#endif
     if(!image || bytes>0xc00000u || bytes<2u ||
        bytes>UINTPTR_MAX-(uintptr_t)image || !ram(load,(uint32_t)bytes) ||
        !windows || !count || count>9u || (load&1u)) return false;
@@ -265,7 +389,11 @@ bool kui_vmu_native_patch_no_interiors(const void *image,size_t bytes,uint32_t l
             if(target>first && target<last)
                 for(size_t i=0;i<count;i++) if(target>begins[i] && target<ends[i]) {
                     if(!(at>=pool_begin && at<pool_end) &&
+#if KUI_VMU_NATIVE_PATCH_ISLANDS
+                       !pool_or_island(data,(uint32_t)bytes,load,at,&pools,&pool_begin,&pool_end,islands)) return false;
+#else
                        !pointer_pool(data,(uint32_t)bytes,load,at,&pools,&pool_begin,&pool_end)) return false;
+#endif
                     for(size_t j=0;j<count;j++)
                         if(physical(load)+pool_begin<ends[j] &&
                            begins[j]<physical(load)+pool_end) return false;
@@ -281,6 +409,21 @@ bool kui_vmu_native_patch_no_interiors(const void *image,size_t bytes,uint32_t l
     }
     return true;
 }
+#if KUI_VMU_NATIVE_PATCH_ISLANDS
+bool kui_vmu_native_patch_no_interiors(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *windows,size_t count) {
+    return interiors(image,bytes,load,windows,count,false);
+}
+bool kui_vmu_native_patch_no_interiors_islands(const void *image,size_t bytes,uint32_t load,
+    const struct kui_vmu_native_patch_window *windows,size_t count) {
+    return interiors(image,bytes,load,windows,count,true);
+}
+bool kui_vmu_native_patch_no_interior_islands(const void *image,size_t bytes,uint32_t load,
+    uint32_t begin,uint32_t span) {
+    const struct kui_vmu_native_patch_window window={begin,span};
+    return interiors(image,bytes,load,&window,1u,true);
+}
+#endif
 bool kui_vmu_native_patch_no_interior(const void *image,size_t bytes,uint32_t load,
     uint32_t begin,uint32_t span) {
     const struct kui_vmu_native_patch_window window={begin,span};

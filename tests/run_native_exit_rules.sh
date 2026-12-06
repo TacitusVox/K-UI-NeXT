@@ -52,6 +52,18 @@ for state in off forms rules; do
         $cc $passive $flags tests/test_vmu_native_exit_rules.c src/core/vmu_native_program.c \
             src/core/vmu_native_heap.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit-rules"
         "$out/test-exit-rules"
+        # The data-word proof (docs/cdda-data-word-proof.md): its fixtures,
+        # and every existing scanner test through the unchanged calls.
+        $cc $passive $flags tests/test_vmu_native_patch_islands.c src/core/vmu_native_patch.c \
+            -o "$out/test-patch-islands"
+        "$out/test-patch-islands"
+        for test in patch patch_literal_pool patch_pool_dag; do
+            $cc $passive $flags tests/test_vmu_native_$test.c src/core/vmu_native_patch.c -o "$out/test-$test"
+            "$out/test-$test"
+        done
+        $cc $passive $flags tests/test_vmu_native_patch_mixed_pool.c \
+            src/core/vmu_native_runtime.c $cache src/core/hash.c src/core/data.c -o "$out/test-patch_mixed_pool"
+        "$out/test-patch_mixed_pool"
     fi
 done
 echo "Exit rules: the host tests passed in each build state"

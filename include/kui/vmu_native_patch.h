@@ -43,4 +43,17 @@ bool kui_vmu_native_patch_encode_head(uint32_t address,uint16_t out[4]);
 /* One immutable-image pass for several disjoint entry windows. */
 bool kui_vmu_native_patch_no_interiors(const void *,size_t,uint32_t load,
     const struct kui_vmu_native_patch_window *,size_t count);
+/* The literal island proof (docs/cdda-data-word-proof.md): K-UI's builds and
+ * host tests only (KUI_NATIVE_EXIT_RULES), never a reader's recipe, so every
+ * other build keeps its bytes. The two calls below are the two above with
+ * that proof behind the pool proof; the calls above are unchanged. */
+#if defined(KUI_NATIVE_EXIT_RULES) && KUI_NATIVE_EXIT_RULES
+#define KUI_VMU_NATIVE_PATCH_ISLANDS 1
+bool kui_vmu_native_patch_no_interiors_islands(const void *,size_t,uint32_t load,
+    const struct kui_vmu_native_patch_window *,size_t count);
+bool kui_vmu_native_patch_no_interior_islands(const void *,size_t,uint32_t load,
+    uint32_t begin,uint32_t bytes);
+#else
+#define KUI_VMU_NATIVE_PATCH_ISLANDS 0
+#endif
 #endif
