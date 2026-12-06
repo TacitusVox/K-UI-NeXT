@@ -3,8 +3,10 @@
 """docs/pal-60hz-tv-catalog.md, check 3: the TV catalog in a linked build.
 
 usage: test_stage_tv60.py --build DIR [--tools PREFIX]
+       test_stage_tv60.py --stage DIR --module KUI [--tools PREFIX]
 
-DIR is a TOY_TV60=1 build. Checks: the table and both edit lists are in the
+DIR is a TOY_TV60=1 build, or (docs/startup-fixes-every-reader.md) a folder
+holding another reader's stage.elf and stage.bin with its packaged module. Checks: the table and both edit lists are in the
 stage with the spec's values and reach the packaged module; the VGA handoff
 applies the TV profile after the VGA one with no SHA, no spans and the
 stage's CRC; the stage main reads PCTRA, PDTRA and the region address
@@ -42,15 +44,23 @@ def loads(body):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--build', type=Path, required=True)
+    parser.add_argument('--build', type=Path)
+    parser.add_argument('--stage', type=Path)
+    parser.add_argument('--module', type=Path)
     parser.add_argument('--tools', default='sh-elf-')
     args = parser.parse_args()
-    build = args.build
-    require('TOY_TV60=1' in (build / 'toy-suite-config').read_text().split(), 'not a TOY_TV60=1 build')
+    if args.build and not args.stage and not args.module:
+        build = args.build
+        require('TOY_TV60=1' in (build / 'toy-suite-config').read_text().split(), 'not a TOY_TV60=1 build')
+        module = (build / 'retail-toy-test-105.kui').read_bytes()
+    elif args.stage and args.module and not args.build:
+        build = args.stage
+        module = args.module.read_bytes()
+    else:
+        parser.error('give --build, or --stage with --module')
     elf = build / 'stage.elf'
     table = symbols(args.tools + 'nm', elf)
     image = (build / 'stage.bin').read_bytes()
-    module = (build / 'retail-toy-test-105.kui').read_bytes()
     require(module.find(image) >= 0, 'stage.bin is not in the packaged module')
 
     profiles, psize, _ = table['_kui_game_tv60_profiles']

@@ -114,8 +114,10 @@ def stage_facts(directory):
     symbols = subprocess.check_output(["sh-elf-nm", str(elf)]).decode()
     names = {line.split()[-1] for line in symbols.splitlines() if line.split()}
     return {"stage_end": "%08X" % end,
-            "leftover_clear": "_kui_stage_leftover_clear" in names and "_leftover_clear" in names,
-            "tv60": "_native_tv60_profile" in names and "_native_tv60_identify" in names,
+            "start": "%08X" % int(next(line.split()[0] for line in symbols.splitlines()
+                                       if line.split()[-1:] == ["_start"]), 16),
+            "leftover_clear": "_kui_stage_leftover_clear" in names and "__kui_stage_leftover_clear" in names,
+            "tv60": "_kui_game_tv60_profiles" in names and "_native_tv60_profile" in names,
             "vga": "_kui_native_vga_handoff" in names}
 
 
@@ -153,11 +155,20 @@ def qualify(dest, revision, jobs):
                             "Game-time reader, worker or relocation table changed: " + name)
                     facts = stage_facts(directory)
                     require(facts["vga"], "VGA stage missing: " + name)
+                    require(facts["start"] == "8CE00000", "Stage not at 8CE00000: " + name)
+                    require(not changed or (facts["leftover_clear"] and facts["tv60"]),
+                            "Start-up fixes missing from the linked stage: " + name)
                     require(int(facts["stage_end"], 16) <= STAGE_END_LIMIT, "Stage too large: " + name)
                     blob = envelope(payload, mem, revision[:12])
                     (dest / "release" / (name + ".kui")).write_bytes(blob)
-                    shutil.copyfile(directory / "stage.elf", dest / "stage" / (name + ".elf"))
-                    shutil.copyfile(directory / "stage.map", dest / "stage" / (name + ".map"))
+                    kept = dest / "stage" / name
+                    kept.mkdir()
+                    for part in ("stage.elf", "stage.map", "stage.bin"):
+                        require((directory / part).is_file(), "No %s for %s" % (part, name))
+                        shutil.copyfile(directory / part, kept / part)
+                    relay = sorted(directory.rglob("*stage_asm.o"))  # the recipes name it differently
+                    require(len(relay) == 1, "No single stage relay object for " + name)
+                    shutil.copyfile(relay[0], kept / "stage_asm.o")
                     results[name] = dict(source=baseline, label=label, parent_sha256=parent_sha[name],
                                          sha256=vga.sha(blob), bytes=len(blob), runtime=verify(blob),
                                          retained=residents[name], stage=facts, changed=changed)
