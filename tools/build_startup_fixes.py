@@ -82,12 +82,22 @@ def fix_update(tree, revision, log):
     for name in FILES:
         (tree / name).parent.mkdir(parents=True, exist_ok=True)
         (tree / name).write_bytes(show(revision, name))
-    # The policy header's target macro: older sources lack the header, which
-    # only defines KUI_ON_CONSOLE and KUI_SH_COMPILER.
+    # The policy header's target macro. Older sources have kui/target.h
+    # without KUI_SH_COMPILER: they get the revision's, which must be theirs
+    # plus that one block, and nothing in them may name the macro already.
     target = tree / TARGET
-    require(not target.exists() or target.read_bytes() == show(revision, TARGET),
-            "Replayed tree has another " + TARGET)
-    target.write_bytes(show(revision, TARGET))
+    ours = show(revision, TARGET).decode()
+    tail = "#define KUI_SH_COMPILER 1\n#endif\n"
+    block = ours[ours.index("/* The compiler emits SH code"):ours.index(tail) + len(tail)]
+    theirs = target.read_text()
+    if "KUI_SH_COMPILER" not in theirs:
+        require(theirs == ours.replace(block + "\n", ""), "Replayed tree's " + TARGET + " is not the revision's less KUI_SH_COMPILER")
+        named = subprocess.run(["grep", "-rl", "KUI_SH_COMPILER", "src", "include"], cwd=tree,
+                               capture_output=True, text=True).stdout.split()
+        require(not [n for n in named if n not in FILES], "Replayed tree already names KUI_SH_COMPILER: %s" % named)
+        target.write_text(ours)
+    else:
+        require(theirs == ours, "Replayed tree has another " + TARGET)
     new = show(revision, STAGE).decode()
     for needle, what in ((POLICY_INCLUDE, "policy include"), (CLEAR_CALL, "clear call"),
                          (TV60_CALL, "TV call"), (TV60_ERROR, "TV error")):
