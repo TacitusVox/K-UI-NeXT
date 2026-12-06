@@ -1,7 +1,7 @@
 # PAL games at 60 Hz on a TV cable: the TV catalog (spec)
 
-6 December 2026 (CST). Spec only: nothing is built from it until the owner
-says so. It follows the study [pal-50hz-on-tv.md](pal-50hz-on-tv.md).
+6 December 2026 (CST). Spec; built at the owner's word the same day
+("Build it I guess, we shall see"): see "As built" at the end. It follows the study [pal-50hz-on-tv.md](pal-50hz-on-tv.md).
 Tags: [program] the game's machine code, read statically; [code] this
 repository; [console] the owner's reports; [inference].
 
@@ -242,3 +242,61 @@ the Diagnostics page's first line.
 - The flash address of the console's region on the console (the line
   shows it).
 - Coverage beyond these two games.
+
+## As built (5 December 2026, 22:09 CST)
+
+The owner's word: "It looks like Derek patched the whole game. The google
+drive link is a 729mb zip. Build it I guess, we shall see." The published
+patch is a whole disc image, so its bytes were not compared.
+
+**Derek's description against Entry 2.** The owner later pasted the
+author's own words: he forced the Kamui library to run `_kmInitNTSC` and
+changed `_kmSetDisplayMode`'s `nDisplayMode` from `KM_DSPMODE_PALNI320x240`
+to `KM_DSPMODE_NTSCNI320x240`, comparing with the NTSC-U release. In this
+executable both come from one value [program]:
+- The display start-up (8C10CE3A) calls the game's outer display start-up
+  8C110020 with mode `0x38` on its `'1'`/`'0'` path and `0x7A` otherwise.
+- 8C110020 passes that mode to the library's mode set (8C193FB2), its low
+  two bits to 8C195B4C (NTSC 0, PAL 2) and the whole mode to 8C195BDC.
+- The library's own later calls (8C194132, 8C1943C8) reuse its stored mode.
+  8C110020 has one caller.
+So the second edit gives both of Derek's changes with the game's own NTSC
+value. His description does not mention the timing step or the intro
+movie; whether his patch changes them is not known.
+
+**Commits.**
+- `933f238b9839`: the catalog, identify and apply, `TOY_TV60`, host test.
+- `0347e99f`: the linked check, `tests/test_stage_tv60.py`.
+- `b3fd7835b486`: the review's one finding fixed. The refused line was 51
+  characters, one past the 50 that `retail_display_line` draws, so the
+  fifth region character was lost. It now reads
+  `PAL 60 HZ ON TV: NOT APPLIED - REGION <5>` (43 characters); a byte that
+  is not a letter or digit shows as `.`. Both widths are asserted at
+  compile time. The stage font draws `:` and `-`, so the lines show as
+  written.
+
+**Reader.** `b3fd7835b486`, 357,248 bytes, SHA-256
+`35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1`, payload
+357,184, CRC `6F3C8087`. Recipe: `a33a7ad36e7e`'s plus `TOY_TV60=1`
+(`docs/evidence/pal-60hz-tv/package-INVENTORY.json`). Stage memory ends at
+8CED3728 (`a33a7ad36e7e`: 8CED3448).
+
+**Checks**, as listed above:
+1. `tests/test_game_tv60.py`: synthetic, and against both originals
+   (SHA-256 and CRC-32 as above). All four mutants fail: cable check
+   dropped, region check dropped, and one expected value altered in each
+   entry. Run on the header at `933f238b9839`; `b3fd7835b486` changes only
+   the stage's line.
+2. `make test-game-vga`: PASS. `tools/check_native_test_vga.py`: PASS.
+3. `tests/test_stage_tv60.py --build`: PASS. `tests/test_stage_hook_putback.py
+   --build`: PASS.
+4. The parent recipe rebuilt at `b3fd7835b486` gives `a33a7ad36e7e`'s
+   SHA-256 `68f1b706...`.
+5. One independent review: one finding (the line width, fixed) and a nit
+   ('?' draws blank, fixed with the same commit); no other defect.
+6. `KUI-CD-Music-PAL60-TV-05DEC2026-2209-CST-b3fd783.zip`, 423,885 bytes,
+   SHA-256 `b70ebab4da29fd6100e4b9761f420cca003f2ea155ff9f898c3c1dc3b63ca679`.
+   `tools/check_gui_lines.py --installed-has f7ebaa8e --installed-has
+   37157824`: PASS (installed K-UI `f178e0bc09d5`).
+
+Not run: any console test.
