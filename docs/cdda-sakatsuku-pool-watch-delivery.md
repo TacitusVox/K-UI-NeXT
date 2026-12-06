@@ -1,6 +1,6 @@
 # Sakatsuku with CD music: the pool-watch run (delivery)
 
-Status: **delivered 6 December 2026, 15:48 CST. Not yet run on a console.**
+Status: **delivered 6 December 2026, 15:48 CST. Run on the console the same day: the game ran out of pool because of the lease (below).**
 Spec: [cdda-sakatsuku-pool-watch.md](cdda-sakatsuku-pool-watch.md).
 Evidence: `docs/evidence/cdda-sakatsuku-pool-watch/`.
 
@@ -130,6 +130,35 @@ since B1, so no K-UI was rebuilt (`gui-lines.txt`).
   `8C01EA26` here.
 - **Witness capacity.** At the worst case the witness list is at 32 of
   32. Sakatsuku's plan is below that.
+
+## Console result, 6 December 2026
+
+The owner's video at 16:04 CST, read in `docs/evidence/cdda-sakatsuku-pool-watch/console-2026-12-06/reading.txt`:
+
+- **Builds on screen:** the K-UI launch page names `389f5acbe5d2` and the reader pages name `5B44639A2379`.
+- **Install:** it ran through COLD 45 with no 9/5x page, so the self-test passed. The READY line flashed by overprinted, and its numbers are not legible with confidence.
+- **The game:** it ran for about 4 seconds, then stopped on the pool-watch page.
+
+| On the page | Value | Meaning |
+|---|---|---|
+| UNITS | `00002201` | 278,560 bytes with the header: a request of exactly 272 KiB (`0x44000`) |
+| LARGEST, FREE, AFTER | `000187C0` each | 100,288 bytes: one free block, the one right after the lease |
+| BLOCKS, STATUS | 1, 0 | The free list is well formed |
+| CALLER | `8C15D670` | The call site's return address in the game |
+| SP | `8C00F35C` | The game's stack |
+| LEASE, HEAP | `8CE80020 00047000 8CE80000 00180000` | As built |
+
+**The fit test:** 278,560 ≤ 100,288 + 290,880 = 391,168. This is row 1 of the reading table: **the game ran out because of the lease.**
+- The shortfall is 178,272 bytes.
+- For this one request to fit, the lease could be at most 112,608 bytes with its header, against 290,880 now.
+
+**Not known:**
+- Only the first failure is seen, so whether later requests need more is not known.
+- The caller was not read against the game's code.
+
+**Next, by the table:** a design question.
+- A smaller lease for this pool, or a home for the worker outside the pool.
+- The lease holds the 284 KiB background buffer (`72 KIB VMU / 284 KIB BACKGROUND`).
 
 ## Not measured
 

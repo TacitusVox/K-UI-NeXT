@@ -1,0 +1,40 @@
+The owner's video of 6 December 2026, 16:04 CST (20 seconds, 1280x720), read frame by frame.
+The video is not kept here.
+
+Game: Sakatsuku Tokudai-gou 2 (J.League Pro Soccer Club wo Tsukurou! 2), CD music On, Background loading On - New.
+K-UI launch page: K-UI 3.0 RC1, header build 389f5acbe5d2.
+Reader pages: HYBRID / BUILD 5B44639A2379 / NATIVE.
+
+Install, as on screen:
+  LAUNCHER HAS SHUT DOWN ... LEFTOVER CLEARED ... ENTERING OWNER BOOTSTRAP 2
+  BOOTSTRAP 2 RETURNED, COLD 01-06, NATIVE DISCOVERY COMPLETE - ARMING HOOK
+  COLD 32-37 (worker relocated and armed; SDK HOOKS INSTALLED), so the self-test passed (no 9/5x page)
+  COLD 40-45, SDK SCI ROUTE READY / LEVEL 1, 72 KIB VMU / 284 KIB BACKGROUND
+  POOL WATCH READY FREE BIG: shown on one frame only, overprinted by the scrolling lines.
+    Its two numbers are not legible with confidence. They are consistent with 00138FC0 twice,
+    the whole pool after the lease in one block (1,572,864 - 290,880 = 1,281,984).
+Then the screen goes black for about 4 seconds (the game running), then the stop page.
+
+The stop page, legible on several frames:
+  POOL WATCH / ALLOCATION FAILED
+  UNITS LARGEST FREE CALLER   00002201 000187C0 000187C0 8C15D670
+  AFTER BLOCKS STATUS SP      000187C0 00000001 00000000 8C00F35C
+  LEASE N HEAP N              8CE80020 00047000 8CE80000 00180000
+  PHOTO / POWER OFF
+
+Reading:
+  units asked     0x2201 = 8,705 units x 32 = 278,560 bytes with the header unit,
+                  a request of 278,528 bytes = 0x44000 = 272 KiB
+  largest free    0x187C0 = 100,288 bytes; the only free block (BLOCKS 1, FREE = LARGEST),
+                  and it is the block right after the lease (AFTER = LARGEST)
+  walk status     0: the free list is well formed
+  lease           payload 8CE80020, constant 0x47000, heap 8CE80000 + 0x180000: as built
+  in use          1,572,864 - 290,880 - 100,288 = 1,181,696 bytes held by the game
+  fit test        units x 32 <= after + 290,880: 278,560 <= 391,168: yes
+  shortfall       278,560 - 100,288 = 178,272 bytes
+  largest lease   with which this one request fits: 391,168 - 278,560 = 112,608 bytes with header
+
+Row 1 of the spec's reading table: the game ran out because of the lease.
+Only the first failure is seen. Whether later requests would also need more is not known.
+Caller 8C15D670 is the call site's return address in the game. It was not read against the
+game's code in this reading.

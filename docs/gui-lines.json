@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-Sakatsuku-Pool-Watch-06DEC2026-1548-CST-389f5ac-5b44639.zip (6 December 2026, 15:48 CST), docs/cdda-sakatsuku-pool-watch-delivery.md: B1's K-UI again, its delivered bytes, with the pool-watch test reader 5b44639a2379, for one test run",
   "test": "Installed for the pool-watch run only (docs/cdda-sakatsuku-pool-watch.md). Its own B1 commits stay withdrawn on this line (reverted by 1609c522, 393c405b, c8d09574, d01c3a2f); build nothing against it. After the run the owner copies CONTROL/ back to A2 0d54cb6e4771, and the result record puts 'previous' back here",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet for this run: no owner's log names 389f5acbe5d2. Until one does, a console result may still come from 'previous', A2",
+  "seen": "the owner's video of 6 December 2026: the K-UI launch page's header names 389f5acbe5d2 and the reader pages 5B44639A2379; the pool watch stopped Sakatsuku 2 on its allocation-failure page. No log names this K-UI (docs/evidence/cdda-sakatsuku-pool-watch/console-2026-12-06/reading.txt)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
