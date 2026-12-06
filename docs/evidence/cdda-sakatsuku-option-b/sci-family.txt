@@ -1,0 +1,5 @@
+1033-HDR-0126-SAKATUKUTOKUDAIGO sdk_sci_family=1 sci_vector=8C0C9EC8 sci_normal=8C0C9F54 sci_fpu=8C0CA0BC sci_original=8C0C9D98
+1035-HDR-0183-SAKATUKUTOKUDAIGO2 sdk_sci_family=1 sci_vector=8C0C9EC8 sci_normal=8C0C9F54 sci_fpu=8C0CA0BC sci_original=8C0C9D98
+859-T-17713N-POD-SPEEDZONE sdk_sci_family=1 sci_vector=8C1737A8 sci_normal=8C173834 sci_fpu=8C17399C sci_original=8C158060
+255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER sdk_sci_family=1 sci_vector=8C0F16F4 sci_normal=8C0F1780 sci_fpu=8C0F18E8 sci_original=8C0DBECC
+1473-T19706M-YUME-NO-TSUBASA sdk_sci_family=1 sci_vector=8C0AFE94 sci_normal=8C0AFF20 sci_fpu=8C0B0088 sci_original=8C0AF8EC

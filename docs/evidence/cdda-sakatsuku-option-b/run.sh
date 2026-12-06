@@ -50,6 +50,16 @@ for n in 1 2; do
   $P $E/gdescent.py $S/sak$n.dis 8c01e944 $ROOTS > $E/gdescent-sak$n.txt
   $P $E/gscan.py $S/sak$n.dis > $E/gscan-sak$n.txt
 done
+# Host check 1: the SCI family finder (the install's structural SCI route) on both programs and
+# three games that played with CD music in round 2.
+cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -I include tools/native_sci_family_probe.c \
+  src/core/native_sdk_sci_family.c src/core/hash.c src/core/data.c -o $S/sci-probe
+for d in $D1 $D2 859-T-17713N-POD-SPEEDZONE 255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER \
+    1473-T19706M-YUME-NO-TSUBASA; do
+  printf '%s ' $d; $S/sci-probe $C/games/$d/1ST_READ.BIN | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(" ".join("%s=%s" % (k, d[k] if k == "sdk_sci_family" else "%08X" % d[k]) for k in d))'
+done > $E/sci-family.txt
+# Host check 2: fixed addresses in the newly needed and the freed range, over all 426 programs.
+B2_CORPUS=$C $P $E/litscan.py docs/evidence/cdda-sakatsuku-diagnosis/sweep.json > $E/litscan.txt
 $P $E/gdiff.py $C/games/$D1/1ST_READ.BIN $S/sak1.dis $C/games/$D2/1ST_READ.BIN $S/sak2.dis 8c01e944 $ROOTS > $E/gdiff.txt
 head -6 $E/late-set.txt $E/pre-set.txt $E/relayout.txt $E/newaddr.txt
 tail -1 $E/newaddr.txt; head -4 $E/gdescent-sak1.txt; cat $E/gdiff.txt

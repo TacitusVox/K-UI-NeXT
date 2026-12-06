@@ -1,0 +1,296 @@
+programs scanned: 426; taken by the CD music reader (pass K-UI's pool checks): 106
+
+newly needed range 8CE69868..8CE6F6E8, 4-byte-aligned values only: 51 programs, 7 taken by the CD music reader: 1217 130 603 650 651 681 682
+
+freed range 8CE95F60..8CED3728, 4-byte-aligned values only: 152 programs, 41 taken by the CD music reader: 1096 1097 130 1356 1453 152 153 154 155 236 240 426 427 431 441 442 443 444 495 496 497 498 529 530 650 651 703 704 705 762 763 764 859 860 951 978 979 980 981 982 984
+
+newly needed range 8CE69868..8CE6F6E8: 82 programs hold such a word, 11 of them taken by the CD music reader
+  -     040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGH 8ce6d005 8ce6d006 8ce6d007 8ce6d00a
+  -     042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGH 8ce6d005 8ce6d006 8ce6d007 8ce6d00a
+  -     046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTM 8ce6d005 8ce6d006 8ce6d007 8ce6d00a
+  -     055-T-9715N-ARMY-MEN-SARGES-HEROES           8ce6e048
+  -     056-T-9715N-ARMY-MEN-SARGES-HEROES           8ce6e048
+  -     1017-MK-51010-RIPPIN-RIDERS                  8ce6a004
+  -     1077-MK-5108150-SEGA-EXTREME-SPORTS          8ce6d009
+  -     1078-HDR-0146-SEGA-EXTREME-SPORTS            8ce6d009
+  -     1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000    8ce69bbf 8ce6a033
+  -     1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000    8ce69bbf 8ce6a033
+  -     1094-MK51083-50-SWWS-2000-EE                 8ce6a03c 8ce6d219
+  -     1108-T41301N-SEVENTH-CROSS-EVOLUTION         8ce6f49d
+  -     1125-HDR-0016-SHENMUE                        8ce6e054
+  -     1126-HDR-0016-SHENMUE                        8ce6e054
+  -     1173-MK-5101050-SNOW-SURFERS                 8ce6a004
+  -     1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD        8ce6e078
+  TAKEN 1217-T41704N-SPECOPS-OMEGA-SQUAD             8ce6e078
+  -     1252-T22904D-50-STUNT-GP                     8ce6a002
+  -     1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACIN 8ce6d308
+  -     1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING   8ce6d308
+  -     1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VID 8ce6d00d 8ce6d03f 8ce6e05c
+  -     1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VID 8ce6d00d 8ce6d03f 8ce6e05c
+  -     1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VID 8ce6d00d 8ce6d03f 8ce6e05c
+  -     1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VID 8ce6d00d 8ce6d03f 8ce6e05c
+  -     1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VID 8ce6d00d 8ce6d03f 8ce6e05c
+  -     1294-T1237M-SYDNEY2000                       8ce6d00d 8ce6d03f 8ce6e05c
+  -     1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VID 8ce6d00d 8ce6d03f 8ce6e05c
+  -     1296-T36808N-SYDNEY-2000                     8ce6d00d 8ce6d03f 8ce6e05c
+  TAKEN 130-T46901M-SEIMATAISEN                      8ce6d800 8ce6eb05
+  -     1314-T15110N-TEST-DRIVE-V-RALLY              8ce6d31b
+  -     1358-T-8101D-50-TRICKSTYLE                   8ce6a007
+  -     1359-T-8102N-TRICKSTYLE                      8ce6a007
+  -     1370-MK-5109505-UEFA-DREAM-SOCCER            8ce6a03c
+  -     1393-T15105D-50-V-RALLY-2-EXPERT-EDITION     8ce6d31b
+  -     142-T36814D-87-CHICKEN-RUN                   8ce6e068
+  -     1421-6107801-VISUALPARK                      8ce6d011 8ce6d504
+  -     143-T36814D-05-CHICKEN-RUN                   8ce6e068
+  -     1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0     8ce6e5ff
+  -     1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0 8ce6e5ff
+  -     144-T36811N-CHICKEN-RUN                      8ce6e068
+  -     1467-T15126N-XTREME-SPORTS                   8ce6d009
+  -     156-T16603M-CLEOPATRA-FORTUNE                8ce6ee00
+  -     169-6107174-COOL-BOARDERS-BURRRN             8ce6a004 8ce6a486
+  -     170-T36901M-COOL-BOARDERS-BURRRN             8ce6a004
+  -     206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       8ce6e060
+  -     207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         8ce6e060
+  -     257-T13005D-05-BUZZ-2000                     8ce6e050 8ce6e054 8ce6e068 8ce6e06c 8ce6e070
+  -     258-T13007N-BUZZ-2000                        8ce6e050 8ce6e054 8ce6e068 8ce6e06c 8ce6e070
+  -     259-T13005D-18-BUZZ-2000                     8ce6e050 8ce6e054 8ce6e068 8ce6e06c 8ce6e070
+  -     260-T13005D-09-BUZZ-2000                     8ce6e050 8ce6e054 8ce6e068 8ce6e06c 8ce6e070
+  -     276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5     8ce6d011
+  -     283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-O 8ce6d033
+  -     284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-P 8ce6d033
+  -     292-6107055-Dream-Passport                   8ce69aeb 8ce6d504
+  -     302-6107709-DREAMCAST-EXPRESS-EXTRA          8ce6d011
+  -     308-6107110-05-DREAMCAST-EXPRESS-VOL5        8ce6d011
+  -     325-832006946-DREAMKEY31PORTUGAL             8ce69aeb
+  -     327-832004646-DREAMKEY2-C                    8ce69aeb 8ce6e068
+  -     380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF- 8ce6d01a 8ce6d01c 8ce6d048 8ce6d049 8ce6e04c 8ce6e050 +2
+  -     381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-TH 8ce6d01a 8ce6d01c 8ce6d048 8ce6d049 8ce6e04c 8ce6e050 +2
+  -     382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-TH 8ce6d01a 8ce6d01c 8ce6d048 8ce6d049 8ce6e04c 8ce6e050 +2
+  -     416-T46605D-71-EVILTWIN                      8ce6d004 8ce6d005 8ce6e058
+  -     417-T46605D-80-EVILTWIN                      8ce6d004 8ce6d005 8ce6e058
+  TAKEN 426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR 8ce6a051
+  -     449-T18805M-FIRE-PROWRESTLING-D              8ce6d504
+  -     465-T40604N-FROGGER-2                        8ce6a00e 8ce6e040 8ce6e044 8ce6e064
+  TAKEN 495-T7008D-50-GIGA-WING                      8ce6d22b
+  TAKEN 498-T1209N-GIGAWING                          8ce6d22b
+  -     524-T-2402M-GUILTY-GEAR-X                    8ce6d43d
+  -     574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU        8ce6d222
+  -     583-T15001M-INCOMING                         8ce6a036
+  TAKEN 603-T-43401M-JAH-MONG                        8ce6d6b8 8ce6e058
+  TAKEN 650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH- 8ce6e044 8ce6e048 8ce6e050
+  TAKEN 651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH- 8ce6e044 8ce6e048 8ce6e050
+  TAKEN 681-T12501D-50-MDK2                          8ce6e040
+  TAKEN 682-T12502N-MDK2                             8ce6e040
+  -     748-T40508D-50-MOHO                          8ce6d008 8ce6d070 8ce6d07b
+  -     752-17701N-MONACO-GRAND-PRIX                 8ce6a007
+  -     940-6107109-PUYO4                            8ce6a00b 8ce6d34c 8ce6d44d 8ce6d81e 8ce6da1d 8ce6db1c +2
+  -     941-HDR-0014-PUYOPUYO4                       8ce6d34e 8ce6d429 8ce6d44c 8ce6e300 8ce6e301 8ce6e304
+  -     950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI 8ce6a007
+  TAKEN 951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMU 8ce6a007
+
+freed range 8CE95F60..8CED3728: 205 programs hold such a word, 49 of them taken by the CD music reader
+  -     022-T6807M-AERO-DANCING-I                    8ceae002 8ceb034c 8ceb1d4f 8ceb58be 8cec0ce0 8cec8902 +2
+  -     023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MA 8ceae002 8ceb034c 8ceb1d4f 8ceb58be 8cec0ce0 8cec8902 +2
+  -     032-T9502M-AIRFORCE-DELTA                    8cec0798
+  -     033-T9501N-AIRFORCE-DELTA                    8cec0798
+  -     039-MK-51171-ALIENFRONT-ONLINE               8ceb034c 8ceb1d4f 8ceb58be 8cece039
+  -     054-T9708D-50-ARMY-MEN-SARGES-HEROES         8cea0788 8ceb133e
+  -     055-T-9715N-ARMY-MEN-SARGES-HEROES           8cea0788 8ceb133e
+  -     056-T-9715N-ARMY-MEN-SARGES-HEROES           8cea0788 8ceb133e
+  TAKEN 063-T38702M-BAKURETSUMUTEKI-BANGAIOH         8cece01e 8cece01f
+  TAKEN 066-T7011D-50-BANGAI-O                       8cece01e 8cece01f
+  TAKEN 067-T40217N-BANGAI-O                         8cece01e 8cece01f
+  -     1017-MK-51010-RIPPIN-RIDERS                  8cebf342
+  -     1022-T19502M-ROOMMATENOVEL-YUKA-SATO         8ced0ceb
+  -     107-T45801M-PACHITTECHONMAGE                 8ce98f7b 8ce98fef 8cea89a0 8cea89b2 8cea93ab 8ceb034c +7
+  -     1077-MK-5108150-SEGA-EXTREME-SPORTS          8ceb8901
+  -     1078-HDR-0146-SEGA-EXTREME-SPORTS            8ceb8901
+  -     1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000    8cece010 8cece011 8ced1f35
+  -     1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000    8cece010 8cece011 8ced1f35
+  -     1094-MK51083-50-SWWS-2000-EE                 8ce96df6 8cec700c 8cece010 8cece011 8cece60c 8ced1f14
+  TAKEN 1096-6107747-RAYBLADE-TRIAL1                 8cea25eb 8cea9608 8ceb8901
+  TAKEN 1097-T42201M-RAYBLADE                        8cea0c3e 8cea1408 8cea25eb
+  -     1107-T38802M-SEVENTH-CROSS                   8cebe4ec
+  -     1108-T41301N-SEVENTH-CROSS-EVOLUTION         8ce9faeb
+  -     1114-MK-5105950-SHENMUE                      8cec4b00 8cec51db 8cec8907 8cec9057 8cece06c 8cecffe0 +1
+  -     1117-MK-5105950-SHENMUE                      8ceb034c 8ceb1d4f 8ceb58be 8cec4b00 8cec51db 8cec8907 +3
+  -     1118-MK-51059-SHENMUE                        8cec4b00 8cec51db 8cec8907 8cec9057 8cece06c 8cecffe0 +1
+  -     1121-MK-51059-SHENMUE                        8ceb034c 8ceb1d4f 8ceb58be 8cec4b00 8cec51db 8cec8907 +3
+  -     1122-HDR-0016-SHENMUE                        8cec4b00 8cec51db 8cec8907 8cec9057 8cece06c 8cecffe0 +1
+  -     1125-HDR-0016-SHENMUE                        8ceb034c 8ceb1d4f 8ceb58be 8cec51db 8cec8907 8cec9054 +3
+  -     1126-HDR-0016-SHENMUE                        8ceb034c 8ceb1d4f 8ceb58be 8cec51db 8cec8907 8cec9054 +3
+  -     1127-MK-5118450-SHENMUE2-EU                  8cea6482 8cebffe0 8cec0000
+  -     1131-HDR-0164-SHENMUE2                       8cea6482 8cebffe0 8cec0000
+  -     1146-6107134-SHUTOKOU-BATTLE                 8cea0cea 8cec0ceb 8ceca042 8ced0cec
+  -     1147-T30801M-SHUTOKOU-BATTLE                 8cea0cea 8cebac00 8cec0ceb 8ced0cec
+  -     1173-MK-5101050-SNOW-SURFERS                 8cebf342
+  -     1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD        8cecd018
+  -     1230-6107181-STAR-GLADIATOR-2                8cec9080
+  -     1231-T1204M-STAR-GLADIATOR-2                 8cec9080
+  -     1232-T13010D-05-STAR-WARS-DEMOLITION         8cea0009 8cea8b01
+  -     1233-T23003N-STAR-WARS-DEMOLITION            8cea0009
+  -     1282-T17721D-50-SURF-ROCKET-RACERS           8ceae002
+  -     1283-T40216N-SURF-ROCKET-RACERS              8ceae002
+  -     1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VID 8cec6023 8cec6053 8cec64d3
+  -     1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VID 8cec6023 8cec6053 8cec64d3
+  -     1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VID 8cec6023 8cec6053 8cec64d3
+  -     1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VID 8cec6023 8cec6053 8cec64d3
+  -     1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VID 8cec6023 8cec6053 8cec64d3
+  -     1294-T1237M-SYDNEY2000                       8cec6023 8cec6053 8cec64d3
+  -     1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VID 8cec6023 8cec6053 8cec64d3
+  -     1296-T36808N-SYDNEY-2000                     8cec6023 8cec6053 8cec64d3
+  TAKEN 130-T46901M-SEIMATAISEN                      8ce97800 8ce9b000 8ce9d800 8cea5000 8cea8800 8cead240 +8
+  TAKEN 1302-T44401M-TANTEISHINSHIDASH               8cec6063 8cec6073 8cec6093
+  TAKEN 1303-T44401M-TANTEISHINSHIDASH               8cec6063 8cec6073 8cec6093
+  -     131-T40602N-CENTIPEDE                        8cea0009 8ced0cea
+  TAKEN 1312-T15102N-TEST-DRIVE-6                    8cec4f22 8cec6043
+  -     1314-T15110N-TEST-DRIVE-V-RALLY              8cec2212 8cec53ea 8cece035 8cece04b
+  -     1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE      8cea0cea 8cebac00 8cec0ceb 8ced0cec
+  -     1324-T40202N-TOKYO-XTREME-RACER              8cea0cea 8cebac00 8cec0ceb 8ced0cec
+  -     1347-T40205N-TONY-HAWK-S-PRO-SKATER          8cec709c 8cec9108 8cec91e4 8cec928b 8cec92a1
+  -     1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2      8cece004 8ced2911
+  -     1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2      8cece004 8ced2911
+  -     1350-T13006N-TONY-HAWKS-PRO-SKATER-2         8cece004 8ced2911
+  -     1351-T40204D-50-TONY-HAWKS-SKATEBOARDING     8cec709c 8cec9108 8cec91e4 8cec928b 8cec92a1
+  TAKEN 1356-MK-5114950-TOY-RACER                    8ceb034c 8ceb1d4f 8ceb58be 8cece039
+  -     1358-T-8101D-50-TRICKSTYLE                   8cebfff9
+  -     1359-T-8102N-TRICKSTYLE                      8cebfff9
+  -     1368-HDR-0067-THE-TYPING-OF-THE-DEAD         8ceb0cea 8ceb5800 8ceb5a00 8cecd327 8ced0cec
+  -     1369-MK-51144-THE-TYPING-OF-THE-DEAD         8ceb0cea 8ceb5800 8ceb5a00 8cecd327 8ced0cec
+  -     1370-MK-5109505-UEFA-DREAM-SOCCER            8cec700c 8cece010 8cece011 8cece60c
+  -     1376-HDR-0156-US-SHENMUE                     8cec4b00 8cec51db 8cec8907 8cec9057 8cece06c 8cecffe0 +1
+  -     1379-HDR-0156-US-SHENMUE                     8ceb034c 8ceb1d4f 8ceb58be 8cec4b00 8cec51db 8cec8907 +3
+  -     1388-T15113D-50-UNREAL-TOURNAMENT            8ceb034c 8ceb1d4f 8ceb58be 8cec90a0 8cec9216 8cece039
+  -     1393-T15105D-50-V-RALLY-2-EXPERT-EDITION     8cec2212 8cec53ea 8cece035 8cece04b
+  -     1395-T-8110D-50-VANISHING-POINT              8ceb034c 8ceb1d4f 8ceb58be 8cec9162 8cece010
+  -     1396-T-8110N-VANISHING-POINT                 8ceb034c 8ceb1d4f 8ceb58be 8cec9162 8cece010
+  -     1421-6107801-VISUALPARK                      8ce98b00 8ce98f00 8ce98fd4 8ce99600 8ce99688 8ce9a204 +90
+  -     1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGI 8ceb8901
+  -     1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL 8ceb8901
+  -     1436-MK-51027A-SEGA-DREAMCAST-BROWSER        8ceb034c 8ceb1d4f 8ceb58be 8cec4f22
+  -     1437-MK-51027-SEGA-DREAMCAST-BROWSER         8ceb034c 8ceb1d4f 8ceb58be 8cec4f22
+  -     1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0     8ceb034c 8ceb1d4f 8ceb58be 8cec4f22 8cecc0c1 8cece07f +1
+  -     1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0 8ceb034c 8ceb1d4f 8ceb58be 8cec4f22 8cecc0c1 8cece07f +1
+  -     1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62    8ceb034c 8ceb1d4f 8ceb58be 8cec0ce8 8cec4f22 8cecc0c1 +2
+  -     1445-6107179-WHATS-SHENMUE                   8cec51db 8cec627c 8cec6b7c 8cec70d5 8cec8907 8cec900e +3
+  TAKEN 1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-D 8ce98ce8 8cea8f71 8ceb0009 8ceb8cea 8cec60c3
+  -     1467-T15126N-XTREME-SPORTS                   8ceb8901
+  -     1469-6108099-YS-GAME-WORKS-VOL-1             8cea6482 8cebffe0 8cec0000
+  TAKEN 152-6107384-CHUCHUTENTOU                     8ceb034c 8ceb1d4f 8ceb58be 8cec8902
+  TAKEN 153-HDR-0039-CHUCHUROCKET                    8ceb034c 8ceb1d4f 8ceb58be 8cec8902
+  TAKEN 154-MK-5104950-CHUCHU-ROCKET                 8ceb034c 8ceb1d4f 8ceb58be 8cec8902
+  TAKEN 155-MK-51049-CHUCHU-ROCKET                   8ceb034c 8ceb1d4f 8ceb58be 8cec8902
+  -     167-T46604D-CONFLICT-ZONE                    8cec6600
+  -     168-T17721N-CONFLICT-ZONE                    8cec0102 8cec0182
+  -     169-6107174-COOL-BOARDERS-BURRRN             8ce994a6 8ce994ea 8ce99c45 8cea8065 8cea88c8 8ceb8ceb
+  -     170-T36901M-COOL-BOARDERS-BURRRN             8cebf342
+  -     206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       8cec0200 8cec9044
+  -     207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         8cec0200 8cec9044
+  -     226-T17704D-05-DEEP-FIGHTER                  8cec6d53 8cece03f
+  -     228-T17704D-09-DEEP-FIGHTER                  8cec6d53 8cece03f
+  -     230-T17704D-18-DEEP-FIGHTER                  8cec6d53 8cece03f
+  -     232-T17705N-DEEP-FIGHTER                     8cec6d53 8cece03f
+  TAKEN 236-T15112N-DEMOLITION-RACER-NO-EXIT-DC      8cea8ce8 8ceb8ce9 8cec1f61 8cec4f22 8cec9039 8ced1ed7
+  -     239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATO 8ceb034c 8ceb1d4f 8ceb58be
+  TAKEN 240-T14305M-NASUBI-NO-HEYA                   8ce982c8 8ce982ce 8ce98800 8ce98fef 8ce99600 8ce9a604 +39
+  -     243-T37001M-MY-TRACKMAN                      8cea0082 8ceb0022 8ceb034c 8ceb1d4f 8ceb58be 8cec8902 +3
+  -     257-T13005D-05-BUZZ-2000                     8ceb2c01 8ceb42e8 8ceb42ec 8ceb42f0 8ceb42f4 8cec02f8 +222
+  -     258-T13007N-BUZZ-2000                        8ceb24d8 8ceb24dc 8ceb24e0 8ceb24e4 8cebe4e8 8cebe528 +217
+  -     259-T13005D-18-BUZZ-2000                     8ceb3f48 8ceb3f4c 8ceb3f50 8ceb3f54 8cebff58 8cebff98 +221
+  -     260-T13005D-09-BUZZ-2000                     8ceb44a8 8ceb44ac 8ceb44b0 8ceb44b4 8cec04b8 8cec04f8 +221
+  -     265-T9101M-DOGU-SENKI-HAOH                   8ce982b1 8ce982b7 8ce982e6 8ce982e7 8ceb8acc 8ceb8ae9
+  -     285-T12503D-50-DRAGONS-BLOOD                 8cea18dc
+  -     292-6107055-Dream-Passport                   8ce98288 8ce98f76 8ce98f85 8ce98fc3 8ce99400 8ce99688 +84
+  -     325-832006946-DREAMKEY31PORTUGAL             8ce9af99 8cea0020 8ceb034c 8ceb1d4f 8ceb58be 8cebe677 +4
+  -     327-832004646-DREAMKEY2-C                    8ce9af99 8cea0020 8ceb034c 8ceb1d4f 8ceb58be 8cebe677 +4
+  -     372-T8119D-50-ECW-ANARCHY-RULZ               8ceb8901 8ced2b49
+  -     373-T-8114N-ECW-ANARCHY-RULZ                 8ceb8901 8ced2b49
+  -     374-T-8111D-50-ECW-HARDCORE-REVOLUTION       8cec4f22 8ced2b49
+  -     375-T-8111D-58-ECW-HARDCORE-REVOLUTION       8cec4f22 8ced2b49
+  -     376-T-8112N-ECW-HARDCORE-REVOLUTION          8cec4f22 8ced2b49
+  -     423-T44404M-EXODUSGUILTYNEOS                 8cec90ce
+  -     425-17706D-50-F1-RACING-CHAMPIONSHIP         8cec0710 8cecd017 8cece01f
+  TAKEN 426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR 8cec02c0 8cec0800 8cec083c 8cec0d00 8cec0d10 8cec0d30
+  TAKEN 427-T3001N-F1-WORLD-GRAND-PRIX               8cec02c0 8cec083c 8cec0d00 8cec0d10 8cec0d30
+  TAKEN 431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST 8cec02c0 8cec083c 8cec0d00 8cec0d10 8cec0d30
+  -     432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST 8cec02c0 8cec0800 8cec083c 8cec0d00 8cec0d10 8cec0d30
+  -     439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES    8cea6960 8cea6961 8cea6962 8cea6964 8cea6966 8cea6968 +189
+  TAKEN 441-36802D-80-FIGHTING-FORCE-2               8cec6320 8cec63e3 8cec890e 8cecd622 8cecdb20 8cece02d +1
+  TAKEN 442-36802D-18-FIGHTING-FORCE-2               8cec6320 8cec63e3 8cec890e 8cecd622 8cecdb20 8cece02d +1
+  TAKEN 443-36801N-FIGHTING-FORCE-2                  8cec6320 8cec63e3 8cec890e 8cecd622 8cecdb20 8cece02d +1
+  TAKEN 444-36801N-FIGHTING-FORCE-2                  8ceb0654 8cec6320 8cec63e3 8cec890e 8cecd622 8cecdb20 +2
+  -     449-T18805M-FIRE-PROWRESTLING-D              8ce995ac 8ce99600 8ce99688 8ce9a604 8ce9a606 8ce9af04 +56
+  -     454-T9105M-FISHEYESWILD                      8cec2fb0 8cec70f8 8cec903c
+  -     457-T-45003D50-VIVA-ROCK-VEGAS               8ce97c38
+  -     458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S 8ceb034c 8ceb1d4f 8ceb58be
+  -     459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S 8ceb034c 8ceb1d4f 8ceb58be
+  -     465-T40604N-FROGGER-2                        8cece01c
+  -     470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGA 8ce982c8 8ce982ce 8ce98800 8ce98fef 8ce99600 8ce9a604 +37
+  -     480-T3108M-GAROU-MARK-OF-THE-WOLVES          8cea6900 8cea6901 8cea6902 8cea6904 8cea6906 8cea6908 +189
+  TAKEN 495-T7008D-50-GIGA-WING                      8cec909e 8cec90de 8cecd220 8cecffea
+  TAKEN 496-6107358-GIGAWING                         8cea89b2 8cea93ab 8cec9081 8cec909e 8cec90ce 8cecd220 +1
+  TAKEN 497-T1208M-GIGAWING                          8cea89b2 8cea93ab 8cec9081 8cec909e 8cec90ce 8cecd220 +1
+  TAKEN 498-T1209N-GIGAWING                          8cec909e 8cec90de 8cecd220 8cecffea
+  -     509-T40502D-93-GRAND-THEFT-AUTO-2            8cec0ce8
+  -     511-T42102N-GRAND-THEFT-AUTO-2               8cec0ce8 8cec912c 8cec9333
+  -     522-T9503D-THE-GRINCH                        8cec0ce8 8cec0cf0
+  -     523-T9512N-THE-GRINCH                        8cec0ce8 8cec0cf0
+  -     524-T-2402M-GUILTY-GEAR-X                    8cec4f22
+  -     525-6107937-GUILTY-GEAR-X-SAMPLE             8ce97a00 8cec4f22
+  TAKEN 529-T13304M-GUNDAM-BATTLE-ONLINE             8ceb034c 8ceb1d4f 8ceb58be 8cec2f22 8cec8902 8cece039
+  TAKEN 530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL       8ceb034c 8ceb1d4f 8ceb58be 8cec2f22 8cec8902 8cece039
+  -     550-T2202M-HEISEI-MAJANSOU                   8ce982c8 8ce982ce 8ce98800 8ce98fef 8ce99600 8ce9a604 +40
+  -     581-T40701D-50-INCOMING                      8ceccdce 8cecdeec
+  -     582-T12503N-INCOMING                         8ceccdce 8cecdeec
+  -     583-T15001M-INCOMING                         8ceccdce 8cecdeec
+  -     599-T42501M-JRAPAT-FOR-DREAMCAST             8ceb034c 8ceb1d4f 8ceb58be
+  TAKEN 603-T-43401M-JAH-MONG                        8cea39ba 8cea8bf2 8cea8cc5 8ceabae2 8ceb10c6
+  -     647-T47303M-THE-KING-OF-FIGHTERS-2000        8ce96844 8ce9684c 8ce9684e 8ce96850 8ce96852 8ce96854 +167
+  -     648-T47304M-THE-KING-OF-FIGHTERS-2001        8ce9aac0 8ce9aac4 8cea3bc0 8cea3bc1 8cea3bc3 8cea3bc4 +246
+  -     649-T47305M-THE-KING-OF-FIGHTERS-2002        8ce9fb60 8ce9fb61 8ce9fb63 8ce9fb64 8ce9fb68 8ce9fb6c +146
+  TAKEN 650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH- 8ceb6df6 8cec902e 8cecd43c
+  TAKEN 651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH- 8cea7501 8cec902e 8cecd43c
+  -     658-T9905M-KONOHANA-TRUEREPORT               8ce98000 8ce98440 8ced07da
+  -     665-T44305N-THE-LAST-BLADE-2                 8cea0009 8cea2600
+  -     670-T36802N-SOUL-REAVER                      8cec1911 8cec22d0 8ced0ce9 8ced0cf0
+  -     671-T36802N-SOUL-REAVER                      8cec1911 8cec22d0 8ced0ce9 8ced0cf0
+  -     672-T36802N-SOUL-REAVER                      8cec1911 8cec22d0 8ced0ce9 8ced0cf0
+  -     673-T36802N-SOUL-REAVER                      8cec1911 8cec22d0 8ced0ce9 8ced0cf0
+  -     674-T36802N-SOUL-REAVER                      8cec1911 8cec22d0 8ced0ce9 8ced0cf0
+  -     699-HDR-0116-MAGIC-THE-GATHERING             8ce982f1
+  TAKEN 703-MK-5105050-MAKEN-X                       8cea2000 8ceca000
+  TAKEN 704-T14401M-MAKEN-X                          8ceae000 8cece000
+  TAKEN 705-MK-51050-MAKEN-X                         8cea2000 8ceca000
+  -     715-T2204M-MARIONETTE-HANDLER2               8ce99fff 8ce9a8bc 8ce9bdbf 8ce9dfbf 8cea7687 8cea76de +27
+  -     726-T13005N-MAT-HOFFMANS-PRO-BMX             8cec0ce8 8cec0cf0
+  -     727-T41402N-MAX-STEEL-COV                    8cec0018 8cec30fa
+  -     752-17701N-MONACO-GRAND-PRIX                 8cec0710 8cec435a 8cecd047
+  -     757-T9701D-MORTAL-KOMBAT-GOLD                8cebbaae
+  -     758-T-9701N-MORTAL-KOMBAT-GOLD               8cebbaae
+  -     759-T-9701N-MORTAL-KOMBAT-GOLD               8cebbaae
+  TAKEN 762-T7020D-MR-DRILLER                        8ce9ecae 8ceaa966 8ceba706 8cec0080 8cec0ce4
+  TAKEN 763-T1402M-MR-DRILLER                        8ce9ecae 8ceaa966 8ceba706 8cec04b0 8cec0ca0 8cec10c4 +1
+  TAKEN 764-T1402N-MR-DRILLER                        8ce9ecae 8ceaa966 8ceba706 8cec0ce0
+  -     765-T1404N-MS-PAC-MAN-MAZE-MADNESS           8ce9f68d 8ced096f
+  -     792-T9712N-NFL-BLITZ-2001                    8cec0009
+  -     850-MK-51140-OOGA-BOOGA                      8ceb034c 8ceb1d4f 8ceb58be
+  TAKEN 859-T-17713N-POD-SPEEDZONE                   8ceb034c 8ceb1d4f 8ceb58be
+  TAKEN 860-T-17710D50-POD-2                         8ceb034c 8ceb1d4f 8ceb58be
+  -     867-T15103D-50-PENPEN                        8cec0cbc
+  -     871-T15105N-PENPEN-TRIICELON                 8cec0cbc
+  -     890-T7005D-50-PLASMA-SWORD                   8cec9080
+  -     891-T1207N-PLASMA-SWORD                      8cec9080
+  -     898-T6806M-POWER-JET-RACING-2001             8cea00c0 8ceae002
+  TAKEN 913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA  8ceb6293
+  -     927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU     8cece010 8cece011 8cece024 8ced306c
+  -     928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU     8cece010 8cece011 8cece024 8ced306c
+  -     950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATI 8cec0710 8cec435a 8cecd047
+  TAKEN 951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMU 8ceb034c 8ceb1d4f 8ceb58be 8cec0710 8cec435a
+  TAKEN 978-T7012D-05-RECORD-OF-LODOSS-WAR           8cea058c 8cea0ce9 8ceb0ce8 8ceb0cea 8cec0ceb 8ced0100 +3
+  TAKEN 979-T7012D-09-RECORD-OF-LODOSS-WAR           8cea0ce9 8ceb0ce8 8ceb0cea 8cec038c 8cec0ceb 8ced0cea +2
+  TAKEN 980-T7012D-18-RECODE-OF-LODOSS-WAR           8cea0ce9 8ceb0ce8 8ceb0cea 8cec0ceb 8cec0f8c 8ced0cea +2
+  TAKEN 981-T40218N-RECORD-OF-LODOSS-WAR             8cea0ce9 8ceb0ce8 8ceb0cea 8cec0ceb 8ced0cea 8ced0ceb +1
+  TAKEN 982-T27903M-RECODE-OF-LODOSS-WAR             8ce982b7 8ce982c8 8ce982fc 8cea0ce9 8cea8ec1 8ceb0ce8 +6
+  -     983-6107816-RECODE-OF-LODOSS-WAR             8ce982b7 8ce982c8 8ce982fc 8cea8ec1 8cec014c 8ced0cec +1
+  TAKEN 984-T27903M-RECODE-OF-LODOSS-WAR             8ce982b7 8ce982c8 8ce982fc 8cea0ce9 8cea8ec1 8ceb0ce8 +7
+  -     989-T44303N-REELFISHINGWILD                  8cec2fb0 8cec70f8 8cec903c 8cecd11f

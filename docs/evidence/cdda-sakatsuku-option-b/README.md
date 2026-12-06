@@ -53,6 +53,13 @@ function lists. `handed.py`, `addrtaken.py` and `buffers.py` read it.
 | `gscan-sak1.txt`, `gscan-sak2.txt` | `gscan.py` | Every literal in the whole program that names `8CD00000`..`8D000000`, with its load sites |
 | `gdiff.txt` | `gdiff.py` | Where the two programs differ, and whether any difference lies in the code reached before the heap call |
 
+## The two host checks
+
+| Output | Script | What it holds |
+|---|---|---|
+| `sci-family.txt` | `tools/native_sci_family_probe.c` | The SCI family finder on both programs and three round-2 controls |
+| `litscan.txt` | `litscan.py` | Over all 426 programs: aligned words naming the newly needed range and, as the control, the range live today. Titles, counts and addresses only. Reads the diagnosis's `sweep.json` for which programs the CD music reader takes |
+
 ## Read by hand
 
 - **crt0's entry, `8C010000`.** It sets the cache control register and

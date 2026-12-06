@@ -314,13 +314,8 @@ console round tests all three.
   `runtime.kui`, identical) and the CD music reader. The installed copies
   of both go in `CONTROL/`.
 
-**Worth running before a build (not run; ask first):**
-
-- **The SCI family finder** (`tools/native_sci_family_probe.c`) on both
-  programs. The install's SCI route check is the later check most likely
-  to refuse a program it has never seen. It costs minutes.
-- **A literal scan of the 426 programs for `8CE69868`..`8CE6F6E8`.** It
-  costs minutes. It finds only fixed addresses, not computed ones.
+**Before a build: the two host checks** (run 6 December at the owner's
+word, "Run the two host checks"; results [below](#host-checks-6-december)).
 
 **On the console:** with the B1 K-UI and reader, Virtual VMU Off, and a
 real VMU in port A:
@@ -331,6 +326,59 @@ real VMU in port A:
 - **No change expected:** POD SpeedZone with CD music On, one round-2 game
   that played with CD music, and Time Stalkers if owned (the early-clear
   path).
+- **If owned, for the new layout:** one of the seven games the CD music
+  reader takes that hold an aligned address in the newly needed range
+  (host check 2): Spec Ops: Omega Squad, Seimataisen, Jah Mong, The King
+  of Fighters Dream Match, MDK2.
+
+## Host checks (6 December)
+
+The owner: "Run the two host checks". Evidence: `sci-family.txt`,
+`litscan.txt` (`run.sh` repeats both).
+
+**1. The SCI family finder** (`tools/native_sci_family_probe.c`, built as
+`tools/native_library_sweep.py` builds it). The stage's install runs the
+SCI route check: a known program first, then the structural family
+(`kui_native_sdk_sci_route_discover`, which is in the stage).
+
+| Program | Family | Vector | Original handler |
+|---|---|---|---|
+| Sakatsuku Tokudaigo | found | `8C0C9EC8` | `8C0C9D98` |
+| Sakatsuku Tokudaigo 2 | found | `8C0C9EC8` | `8C0C9D98` |
+| POD SpeedZone (control) | found | `8C1737A8` | `8C158060` |
+| Donald Duck (control) | found | `8C0F16F4` | `8C0DBECC` |
+| Yume no Tsubasa (control) | found | `8C0AFE94` | `8C0AF8EC` |
+
+- **Both discs have the SCI family**, at the same addresses, like the
+  three controls that played with CD music in round 2.
+- **Not covered:** the finder reads the program file only. At install the
+  route also checks the live state, the game's vector base and status
+  register, and the two slots it reads from memory. That part runs only
+  on the console.
+
+**2. Fixed addresses in the newly needed range** (`litscan.py`). Every
+aligned 32-bit word of each of the 426 programs whose RAM address falls
+in the range, any alias. The range that is live today is the control.
+
+| Range | Programs with such a word | Taken by the CD music reader | 4-byte-aligned values only | Of them taken |
+|---|---|---|---|---|
+| Newly needed, `8CE69868`..`8CE6F6E8` | 82 | 11 | 51 | 7 |
+| Freed (live today), `8CE95F60`..`8CED3728` | 205 | 49 | 152 | 41 |
+
+- **Such words are common, and are not evidence of a write.** The range
+  that is live today holds aligned values in 41 programs the reader
+  takes, among them POD SpeedZone and POD 2, which played on the console
+  with today's layout. Many values are odd, or recur in unrelated games,
+  so they are code or data bit patterns rather than addresses.
+- **The newly needed range is less crowded than today's** in every
+  column.
+- **The seven taken programs with an aligned value there:** Spec Ops:
+  Omega Squad (US), Seimataisen, Jah Mong, The King of Fighters Dream
+  Match (two discs), MDK2 (two discs). Whether any of them writes there
+  before its heap call was not traced; the console list above names them
+  as optional no-change checks.
+- **Not covered:** computed addresses, and the live bytes are only 8,326
+  of the range's 24,192, so a value may land in a gap.
 
 ## Not established
 
@@ -339,15 +387,17 @@ real VMU in port A:
   Sakatsuku runs with 1,281,984 of its 1,572,864 bytes is unknown. With
   CD music Off the reader takes no lease.
 - **The install's later checks never ran on these programs:** the
-  allocator's shape, the lease's validation, the budget, the SCI route,
-  read-ahead. Each could still stop the reader with its own page.
+  allocator's shape, the lease's validation, the budget, the SCI route's
+  live part, read-ahead. Each could still stop the reader with its own
+  page. The SCI route's family is found in both programs (host check 1).
 - **The game side:**
   - the 56 open sites in the descent before the heap call (29 through a
     register, 27 into data) were not followed;
   - the game's interrupt handlers were not read.
-- **Other programs and the newly needed range:** whether any of them
-  writes into `8CE69868`..`8CE6F6E8` before its heap call was not looked
-  for.
+- **Other programs and the newly needed range:** host check 2 found
+  only fixed words, common in the range live today too. Whether any
+  program writes into `8CE69868`..`8CE6F6E8` before its heap call was not
+  traced.
 - **The new layout is modelled from today's map.** Only a build's map
   confirms it.
 - **Whether Sakatsuku plays its audio track at all** (one track of about
@@ -359,7 +409,7 @@ real VMU in port A:
 | Step | Model and effort |
 |---|---|
 | This study | Opus at max (the owner's choice) |
-| The two host checks before a build | Medium, minutes each |
+| The two host checks | Medium (done) |
 | The build round | High for the code (Opus is enough; Fable is not needed), then medium for packaging and records |
 | Reading the console result | Medium; the strongest model at max if a stop page needs diagnosis |
 | Ultracode | Off |
