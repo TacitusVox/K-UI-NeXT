@@ -42,3 +42,7 @@ check through round 1). Whether it runs with CD music Off, or with Background lo
 Yamazaki and L.O.L. were refused by two of K-UI's checks that the data-word study never ran: the reader's track map
 (Yamazaki: 99 tracks, track 99 alone in 17 pieces on the card) and the whole-program check (L.O.L.: 5,502,328 bytes,
 "the SDK's Maple code is in it; the full check needs it whole"). The study's count of 13 offered should have been 11.
+
+Later, 6 December. The owner: "CD music off works for Unreal Tournament." Sakatsuku's page, diagnosed
+(docs/cdda-sakatsuku-diagnosis.md): not the hook's arming. The game's pool (8CE80000..8D000000) begins inside the
+reader's stage memory (8CE00000..8CED3728), and the reader's placement check refuses before the hook is armed.

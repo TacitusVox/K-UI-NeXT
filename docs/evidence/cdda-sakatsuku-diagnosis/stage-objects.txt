@@ -1,0 +1,19 @@
+b3fd7835b486's stage (stage.elf of its recipe): objects of 1 KiB or more in its memory past the binary
+(__retail_stage_binary_end .. __retail_stage_bss_end), address, size, name
+8ce55860 00003e90 _hook_putback_copy
+8ce59780 00010000 _native_installer_stack
+8ce69880 00028660 _native_persist_read_cache
+8ce91ee0 00004080 _smash_fat_read_cache
+8ce95f64 000004f8 _native_persist_handoff
+8ce9645c 0000e654 _native_persist_work
+8cea4ab0 00000aa8 _native_persist_profile
+8cea5994 00000408 _toy_survey_layout
+8cea5e58 00002000 _scramble_seen
+8cea7e58 00020000 _scramble_index
+8cec7e64 00009300 _raw_boot
+8ced1200 00000760 _native_background_boot_region
+8ced1b80 0000087c _manifest
+8ced247c 00001000 _wire_copy
+8ce00000 _start
+8ce55340 __retail_stage_binary_end
+8ced3728 __retail_stage_bss_end

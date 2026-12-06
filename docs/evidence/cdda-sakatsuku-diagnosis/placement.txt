@@ -1,0 +1,28 @@
+== 1033-HDR-0126-SAKATUKUTOKUDAIGO, 1ST_READ.BIN sha256 458dfc324d782f1f8b8cb02a983a8fa67acd57d22dcded1bb78bffa706659718
+file 2949120 bytes, program extent 2949120 (0x2d0000), ends 8c2e0000
+record y, through the data-word proof y
+driver: family 1, SDK submit 8c0cad64
+heap: family 1, layout 1, initializer 8c01e944, slot 8c159ea0, target 8c01e944, allocate 8c01ea26, release 8c01eaf4
+heap: dispatch cell 8c196b94, table 8c10e038, sentinel 8c196b98, cursor 8c196bb8, begin cell 8c196bbc, bytes cell 8c196bc0
+call: load 8c159dc6, call 8c159dcc, return 8c159dd0, pool begin 8ce80000, bytes 00180000 (pool ends 8d000000)
+slot 8c159ea0 in the file (offset 0x149ea0) holds the record's target: y
+K-UI: pool overlaps the program n; pool too small for the lease n
+reader stage 8ce00000..8ced3728; bottom lease with its headers 8ce80000..8cec7040
+reader, bottom lease (the CD music reader's): allocation safe n
+reader, tail lease: allocation safe n
+the same, stage ending at the pool's start 8ce80000: bottom y, tail y
+the same, stage ending 32 bytes past it: bottom n
+== 1035-HDR-0183-SAKATUKUTOKUDAIGO2, 1ST_READ.BIN sha256 0a144c5eae82898d3c62cd02e4d7799793fc774baffe1930a8ea8153afd8bcd0
+file 2949120 bytes, program extent 2949120 (0x2d0000), ends 8c2e0000
+record y, through the data-word proof y
+driver: family 1, SDK submit 8c0cad64
+heap: family 1, layout 1, initializer 8c01e944, slot 8c159ea0, target 8c01e944, allocate 8c01ea26, release 8c01eaf4
+heap: dispatch cell 8c196b94, table 8c10e038, sentinel 8c196b98, cursor 8c196bb8, begin cell 8c196bbc, bytes cell 8c196bc0
+call: load 8c159dc6, call 8c159dcc, return 8c159dd0, pool begin 8ce80000, bytes 00180000 (pool ends 8d000000)
+slot 8c159ea0 in the file (offset 0x149ea0) holds the record's target: y
+K-UI: pool overlaps the program n; pool too small for the lease n
+reader stage 8ce00000..8ced3728; bottom lease with its headers 8ce80000..8cec7040
+reader, bottom lease (the CD music reader's): allocation safe n
+reader, tail lease: allocation safe n
+the same, stage ending at the pool's start 8ce80000: bottom y, tail y
+the same, stage ending 32 bytes past it: bottom n

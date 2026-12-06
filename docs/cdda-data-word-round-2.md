@@ -151,16 +151,26 @@ seen only for a game then refused, before the pool line.
 - **Start and run, no CD music asked for in the session:** Donald Duck,
   Record of Lodoss War, Rayblade Trial, Tantei Shinshi Dash, Yume no
   Tsubasa.
-- **Sakatsuku Tokudaigo 1 and 2:** the reader's stop page at the heap
-  hook's arming (phase 2, the initializer slot `8C159EA0`). Nothing
-  written but the report file.
+- **Sakatsuku Tokudaigo 1 and 2:** the reader's stop page (phase 2, the
+  initializer slot `8C159EA0`). Nothing written but the report file.
+  Diagnosed the same day ([diagnosis](cdda-sakatsuku-diagnosis.md)): the
+  game's memory pool begins at `8CE80000`, inside the reader's own stage
+  memory (to `8CED3728`), and the reader's placement check refuses before
+  it arms its hook. K-UI has no such check, so it offered both discs.
 - **Unreal Tournament:** restarts after the bootstrap screen; no report.
+  With CD music Off it works (the owner, later the same day).
 - **Refused before launch by checks the study did not run:** Yamazaki
   (the reader's track map) and L.O.L. (a 5.5 MB program K-UI cannot check
   whole). The study's "13 offered" should have read 11.
 
-The proof held: every program it cleared passed K-UI's check and started,
-and none crashed in play. It stays. Open: Sakatsuku's stop and Unreal
-Tournament's restart (diagnoses, the strongest model at max), POD 2's
-picture (a TV 60 Hz entry), and why Yamazaki and L.O.L. are refused (two
-short readings).
+The proof held where the games reached play: none crashed in play. It
+stays. Sakatsuku stopped at the reader's placement check, which has
+nothing to do with the proof. Unreal Tournament's restart with CD music
+On is not diagnosed. (Corrected after the diagnosis: this paragraph first
+said every program the proof cleared started.)
+
+Open: Unreal Tournament's restart with CD music On (a diagnosis, the
+strongest model at max); Sakatsuku's next step (the diagnosis's options:
+a K-UI refusal before launch, recommended, after a sweep); POD 2's picture
+(a TV 60 Hz entry); and why Yamazaki and L.O.L. are refused (two short
+readings).
