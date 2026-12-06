@@ -1,7 +1,7 @@
 # CD music reader: the low reader put back at the heap hook (spec)
 
 5 December 2026. **Built at the owner's word as reader `a33a7ad36e7e`;
-see "As built" at the end. Not yet run on a console.** The owner chose this direction ("option 1 as you suggest. It has a
+see "As built" and "Console result" at the end.** The owner chose this direction ("option 1 as you suggest. It has a
 better chance of being applicable to more games") and asked: "This won't
 break other games running on the CD music reader will it?"
 
@@ -509,3 +509,27 @@ the packager is `docs/evidence/cdda-hook-putback/package.py`.
 **Not established:** anything on a console. The predicted Monaco numbers
 are the spec's static estimate; the host's 745 words is the spec's upper
 end by construction, not a measurement.
+
+## Console result, 5 December 2026
+
+The owner ran reader `a33a7ad36e7e` on Monaco, Kanon and Toy Commander
+(CD music On, New (X)); `STREAM.TXT` names that build and READER 1 for
+all three. Evidence: `evidence/cdda-hook-putback/console-2026-12-05/`.
+
+- **Monaco Grand Prix Racing Simulation 2 On-line, T-45006D50, V1.002
+  (PAL): fixed.** The put-back line showed `2D5 8C007338 8C007E8C 20`:
+  725 words, first `8C007338`, last `8C007E8C`, 32 variable words, all
+  within the prediction. Then the worker's page, Monaco's start and its
+  Sofdec logo; the owner: "Monaco actually played". It wrote a full
+  report with CD music activity, where the previous reader restarted
+  before the hook. The table's first row: the fill caused the restart,
+  and the put-back carries Monaco past it.
+- **Monaco's picture sits about a third low**, as Giga Wing PAL's does
+  (closed there as the game's own 50/60 Hz choice). Not studied for
+  Monaco.
+- **Kanon (T20105M, V1.005) and Toy Commander PAL (MK-5102050, V1.021):
+  played as before** (the owner), and their reports have the same shape as
+  on `da41b0f76480`.
+
+Not established: whether the put-back ran a non-empty pass on Kanon or Toy
+Commander (the intact case shows nothing); the Diagnostics line (no photo).

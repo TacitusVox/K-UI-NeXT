@@ -1,0 +1,13 @@
+The owner, 5 December 2026, with STREAM.TXT (SHA-256 b0dd2fdbd9be310e45b1447df21650e830ff5b28b16dfd216d59b8874caf3aa7) and a phone video of the Monaco
+launch (filmed 20:49 CST; not kept in the repository; SHA-256 9bb4daa4255467e4688000adb2c3ae11af4038c07ac7dcc8b385434df425b480,
+11784608 bytes, 12.91 s at 59.94 frames a second):
+"I mean, I guess the fix worked. Picture was all screwed up though, kind of like Gigawing PAL.
+Nothing seems broken. I tried to run Kanon longer but Jesus Christ that's a lot of Japanese
+reading. Is it even a game or is it a book?
+
+Kanon and Toy Commander seemed to play as before."
+Then: "Monaco actually played, but the picture was like 1/3 low, just like Giga Wing"
+
+The reader: a33a7ad36e7e from KUI-CD-Music-Hook-Putback-05DEC2026-1959-CST-a33a7ad.zip, named
+by every launch record and report in STREAM.TXT. No Diagnostics photo came back; K-UI
+f178e0bc09d5 is the README's precondition, not confirmed by a photo.

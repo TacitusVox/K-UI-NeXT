@@ -1,0 +1,36 @@
+The hook put-back reader a33a7ad36e7e on the console, 5 December 2026.
+
+STREAM.TXT, slots 009-011 (this round; slots 001-008 are earlier rounds on da41b0f76480 and
+e224d4a93bf9): every launch record and report names BUILD a33a7ad36e7e, READER 1 (New (X), the
+SDK serial route).
+  slot 009  Monaco Grand Prix Racing Simulation 2 On-line, T-45006D50 (BOOTCRC 1679BBC1): a full
+            report, with CD music activity (CD W, CD O, CD C rows nonzero). Under e224d4a93bf9
+            (slots 007, 008) Monaco wrote only its launch record and restarted.
+  slot 010  Kanon, T20105M: the report has the same shape as slots 001-002 on da41b0f76480 (no
+            CD music stream started in the part played; CD T ON grew with the longer session).
+  slot 011  Toy Commander, MK-5102050 (1GUTH.BIN, BOOTCRC 8D0D37B1): the report has the same
+            shape as slots 003-004 on da41b0f76480 (CD O ST V ID, MX LOST D0F0D1F 8300 equal; the
+            counts larger with the longer session).
+
+The video (Monaco), frame by frame:
+  0.0-3.5 s   the stage's usual lines, through "NATIVE DISCOVERY COMPLETE - ARMING HOOK"
+  ~3.5 s      "LOW AREA PUT BACK BEFORE HEAP HOOK" and "WORDS  FIRST  LAST  VARIABLES"; the four
+              values wrapped to the top of the page, over "BOOTSTRAP 2 RETURNED":
+                000002D5  8C007338  8C007E8C  00000020
+              i.e. 725 words written, first 8C007338, last 8C007E8C, 32 of them variables
+  ~4.5 s      the worker's page: "RELOCATING PASSIVE MAPLE WORKER", COLD 32-40 up to
+              "SDK ROUTE BIND BEGIN"
+  ~5-11 s     black (Monaco's start)
+  ~11.5 s     the MPEG Sofdec logo; the video ends at 12.9 s
+
+Against the spec's prediction (docs/cdda-hook-putback.md, "What the reader's hook then finds"):
+WORDS 725 within 700-745; FIRST 8C007338 within 8C0072EC-8C007340; LAST 8C007E8C and VARIABLES
+32 exact. 8C007338-8C007E8C is 726 words; one of them equalled the copy.
+
+Reading (the spec's table, first row): the fill caused the restart; the put-back carries Monaco
+past the hook. Monaco then plays (the owner) with its picture about a third low, as Giga Wing
+PAL's (closed there as the game's own 50/60 Hz choice); not studied for Monaco.
+
+Not established: Monaco's play beyond what the owner saw; whether Kanon's or Toy Commander's
+launch put anything back (the intact case shows nothing and no video of them came back; their
+reports and the owner's word say they played as before); the Diagnostics line.

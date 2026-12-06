@@ -16,7 +16,9 @@ pushed. Nothing is half-built.
   `e224d4a93bf9`: one Monaco launch, no page, the same restart (the
   hook's own code is overwritten before Monaco calls it; item 2). Its
   `CONTROL/` puts back `da41b0f76480`. The fix, putting the reader back at
-  the hook, is built as reader `a33a7ad36e7e`, not yet run (item 2).
+  the hook, is reader `a33a7ad36e7e`: on the console it fixed Monaco and
+  kept Kanon and Toy Commander (item 2). Whether the owner keeps it on the
+  card or goes back to `CONTROL/` was not said.
 - **Checkpoint:** round 1's K-UI and CD music reader, kept with a restore
   archive (GitHub refused a tag from this session):
   [cdda-checkpoint-round-1.md](cdda-checkpoint-round-1.md).
@@ -88,7 +90,9 @@ withdrawn.
    back at the heap hook, for every lease game. Its spec:
    [cdda-hook-putback.md](cdda-hook-putback.md). Built at the owner's word
    as reader `a33a7ad36e7e` and delivered as a module-only ZIP (same page,
-   "As built"); the console test is to be asked first.
+   "As built"). **On the console it fixed Monaco** (same page, "Console
+   result"): the put-back line, then Monaco plays, its picture about a third
+   low as Giga Wing PAL's; Kanon and Toy Commander play as before.
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.
    Round 1's README wrongly promised report pages there. If the owner
