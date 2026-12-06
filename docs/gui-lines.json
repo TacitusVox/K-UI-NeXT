@@ -16,31 +16,33 @@
   }
  ],
  "installed": {
-  "build": "389f5acbe5d2",
-  "source": "389f5acbe5d2b9f5a758090bd20e78f35df8eef8",
-  "delivered": "KUI-CD-Music-Sakatsuku-B1-06DEC2026-1312-CST-389f5ac-41d5b94.zip (6 December 2026, 13:12 CST), docs/cdda-sakatsuku-b1-delivery.md",
+  "build": "0d54cb6e4771",
+  "source": "0d54cb6e4771d27a6604f801b6192bdd18665621",
+  "delivered": "KUI-CD-Music-Sakatsuku-A2-06DEC2026-0928-CST-0d54cb6.zip (6 December 2026, 09:28 CST), docs/cdda-a2-delivery.md. The same bytes are the CONTROL/ K-UI of the B1 ZIP, which the owner was asked on 6 December 2026 to copy back when B1 was withdrawn (docs/cdda-sakatsuku-b1-delivery.md, Withdrawn)",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no owner's log names 389f5acbe5d2. Until one does, a console result may still come from 'previous'",
+  "seen": "not yet: no owner's log names 0d54cb6e4771. Until one does, a console result may still come from 'previous', the withdrawn B1 K-UI",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
    "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-   "CD music option B (design B1): the stage live limit 57a44eac and 41d5b94a (readers, switch off but in the CD music reader), K-UI's window end from the record ac07d57f, the reader-inputs record 389f5acb (docs/cdda-sakatsuku-option-b.md, docs/cdda-sakatsuku-b1-delivery.md)",
-   "CD music option A2 (0d54cb6e4771 and before)"
+   "CD music option A2: the stage-window check 0d54cb6e (docs/cdda-sakatsuku-diagnosis.md, Option A2)",
+   "CD music round 2 (f7ed1419c4bc and before)"
   ],
   "previous": {
-   "build": "0d54cb6e4771",
-   "source": "0d54cb6e4771d27a6604f801b6192bdd18665621",
-   "delivered": "KUI-CD-Music-Sakatsuku-A2-06DEC2026-0928-CST-0d54cb6.zip (6 December 2026, 09:28 CST), docs/cdda-a2-delivery.md",
+   "build": "389f5acbe5d2",
+   "source": "389f5acbe5d2b9f5a758090bd20e78f35df8eef8",
+   "delivered": "KUI-CD-Music-Sakatsuku-B1-06DEC2026-1312-CST-389f5ac-41d5b94.zip (6 December 2026, 13:12 CST), docs/cdda-sakatsuku-b1-delivery.md",
+   "withdrawn": "6 December 2026: with CD music On, Sakatsuku hung after the reader's start-up (docs/cdda-sakatsuku-b1-delivery.md, On the console). Its commits are reverted by 1609c522, 393c405b, c8d09574 and d01c3a2f. Build nothing against it",
    "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-   "seen": "not yet: no owner's log names 0d54cb6e4771. The B1 K-UI 389f5acbe5d2 replaces it",
+   "seen": "the owner's video of 6 December 2026: the B1 reader 41d5b94ad737 runs Sakatsuku with CD music On, which this K-UI allows and A2's refuses. No log names this K-UI (docs/evidence/cdda-sakatsuku-b1/console-2026-12-06/reading.txt)",
    "line": "claude/hopeful-franklin-iw92h9",
    "contains": [
     "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
     "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-    "CD music option A2: the stage-window check 0d54cb6e (docs/cdda-sakatsuku-diagnosis.md, Option A2)",
-    "CD music round 2 (f7ed1419c4bc and before)"
+    "CD music option B (design B1): the stage live limit 57a44eac and 41d5b94a (readers, switch off but in the CD music reader), K-UI's window end from the record ac07d57f, the reader-inputs record 389f5acb (docs/cdda-sakatsuku-option-b.md, docs/cdda-sakatsuku-b1-delivery.md)",
+    "CD music option A2 (0d54cb6e4771 and before)"
    ],
+   "note": "Delivered after 'installed' and replaced it until it was withdrawn. 'before' is the K-UI that both of them replaced",
    "before": {
     "build": "f7ed1419c4bc",
     "source": "f7ed1419c4bc77fdbb1386e0db7e60d57f7d2213",

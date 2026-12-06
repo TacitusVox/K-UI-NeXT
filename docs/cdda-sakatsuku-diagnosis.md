@@ -2,7 +2,9 @@
 
 Status: **diagnosis, 6 December 2026. Option A2 built the same day (below).** The console result
 is in [round 2's record](cdda-data-word-round-2.md#on-the-console-6-december). Option B is
-studied in [cdda-sakatsuku-option-b.md](cdda-sakatsuku-option-b.md) (nothing built).
+studied in [cdda-sakatsuku-option-b.md](cdda-sakatsuku-option-b.md). Its design B1 was built,
+hung on the console and was withdrawn the same day
+([the B1 delivery](cdda-sakatsuku-b1-delivery.md#withdrawn)).
 Evidence: `docs/evidence/cdda-sakatsuku-diagnosis/`.
 
 The owner, 6 December 2026: "CD music off works for Unreal Tournament.

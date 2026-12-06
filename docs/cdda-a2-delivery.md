@@ -1,6 +1,9 @@
 # CD music, option A2: the K-UI that refuses Sakatsuku before launch
 
-Status: **delivered 6 December 2026, 09:28 CST. Not run on a console.**
+Status: **delivered 6 December 2026, 09:28 CST. Not run on a console.** Design
+B1 replaced it at 13:12 and was withdrawn the same day
+([the B1 delivery](cdda-sakatsuku-b1-delivery.md#withdrawn)). A2 is again the
+K-UI to run: the B1 archive's `CONTROL/` folder holds its bytes.
 Spec and reasons: [the Sakatsuku diagnosis](cdda-sakatsuku-diagnosis.md#option-a2-the-build).
 Evidence: `docs/evidence/cdda-a2/`.
 

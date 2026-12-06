@@ -1,0 +1,143 @@
+Design B1 on the console: the owner's video of 6 December 2026
+
+What came in
+- One phone video of the TV: 14.95 s, 1280x720, about 30 frames a
+  second. It is not kept in this repository.
+- The owner's words: "I don't know what you did but it broke the two
+  games you were trying to fix. Figure out why. This was a regression.
+  It needs to be fixed. The games do not boot".
+- No log and no report file came with it.
+
+Which software
+- Every reader page is headed HYBRID / BUILD 41D5B94AD737 / NATIVE:
+  the B1 CD music reader 41d5b94ad737
+  (KUI/apps/games/retail-native-cdda.kui of
+  KUI-CD-Music-Sakatsuku-B1-06DEC2026-1312-CST-389f5ac-41d5b94.zip).
+- The K-UI is not on screen, and no log names it.
+  - The B1 ZIP's K-UI, 389f5acbe5d2, sends Sakatsuku to this reader
+    with CD music On.
+  - A2's K-UI, 0d54cb6e4771, refuses it before launch.
+  - Round 2's K-UI, f7ed1419c4bc, has no stage-window check. It would
+    also send it here, but only if the reader had been copied without
+    its K-UI.
+- The game. The owner names the two games B1 was for, Sakatsuku 1
+  and 2. The video shows one launch, and no page names its game.
+- The settings: the bootstrap's page reads BACKGROUND X (New) and SDK
+  SCI. K-UI runs this reader only with CD music On, and its last page
+  names the lease (72 KIB VMU / 284 KIB BACKGROUND).
+
+Timeline (each frame's own time)
+0.00 s      The bootstrap's page, already complete:
+              LAUNCHER HAS SHUT DOWN
+              SCI MICROSD
+              BACKGROUND X - SDK SCI / PIO CACHE
+              LOADING OWNER IP AND EXECUTABLE
+              LEFTOVER CLEARED BEGIN END VB
+              8C2E0000 8CE00000 00000009
+              SURVEY ON / REPORT SAVES TO SLOT 012
+              IP AND EXECUTABLE CHECKSUMS PASSED
+              BOOT BYTES 002D0000
+              STORAGE BLOCKS READ 00001A21
+              NATIVE LOW RESIDENT
+0.70 s      The stage's first page begins.
+3.25 s      The first page is complete:
+              BOOTSTRAP 2 RETURNED
+              VERIFYING EXECUTABLE AND RESIDENT
+              COLD 01 BASE RELAY BEGIN
+              ENTIRE EXECUTABLE VERIFIED
+              ENTIRE RESIDENT VERIFIED
+              COLD 02 BASE RELAY VERIFIED
+              VERIFYING EXECUTABLE LIFETIME EXTENT
+              COLD 03 EXECUTABLE EXTENT BEGIN
+              COLD 04 EXECUTABLE EXTENT VERIFIED
+              VERIFYING NATIVE CACHE AND IMAGE SHA256
+              COLD 05 NATIVE RESOLUTION BEGIN
+              USING VERIFIED NATIVE MAPPING CACHE
+              COLD 06 NATIVE RESOLUTION VERIFIED
+              NATIVE DISCOVERY COMPLETE - ARMING HOOK
+3.3-3.4 s   The game runs to its heap call. The lines written at the heap
+            hook show faintly at the top for a frame or two. COLD 22 HEAP
+            ALLOCATION VERIFIED can be read. A second line matches COLD
+            30 READER MAP BIND BEGIN. The others are too brief to read.
+3.74 s      The second page is complete. Some lines are blurred; each
+            matches the reader's own text:
+              RELOCATING PASSIVE MAPLE WORKER
+              COLD 32 WORKER RELOCATION BEGIN
+              COLD 33 WORKER RELOCATED
+              COLD 34 WORKER ARM BEGIN
+              COLD 35 WORKER ARMED
+              COLD 36 SDK HOOK PUBLICATION BEGIN
+              COLD 37 SDK HOOKS INSTALLED
+              COLD 40 SDK ROUTE BIND BEGIN
+              SDK SCI ROUTE READY / LEVEL 1
+              COLD 41 SDK ROUTE BOUND
+              COLD 42 READ AHEAD BIND BEGIN
+              COLD 43 AUXILIARY INITIALIZE BEGIN
+              COLD 44 AUXILIARY INITIALIZED
+              SDK STREAM READ AHEAD READY
+              COLD 45 READ AHEAD BOUND
+              72 KIB VMU / 284 KIB BACKGROUND
+            This is the install's last page. The reader hands back to
+            the game here.
+3.77-3.90 s The page fades to black.
+3.9-6.6 s   Black, about 2.7 s.
+6.61-6.67 s A white band with vertical stripes spreads across the screen.
+6.7-14.95 s A white screen with vertical stripes, unchanged to the end
+            (about 8.3 s). The camera's exposure settles in its first 2 s.
+
+Reading
+- The reader's install finished. Every line through COLD 45 appears,
+  and none of its stop pages.
+  - The lease was taken and checked (COLD 22).
+  - The worker was moved into it and armed (COLD 32-35).
+  - The SDK hooks, the SCI route and read-ahead were bound (COLD 36-45).
+- The game then ran on a black screen for about 2.7 s and stopped on a
+  white screen with vertical stripes. That is a hang after the reader
+  handed back, not a reader's stop page.
+- What B1 changed on this route: the reader's stage keeps its five
+  relay-only buffers above the limit 8CE80000, and K-UI admits the
+  game's pool at 8CE80000. Before B1, K-UI refused this launch (A2), or
+  the reader stopped at its placement check (round 2). Sakatsuku never
+  ran with CD music On before.
+- CD music Off: the owner reports that both games play (6 December
+  2026). That route uses the New reader-only module, which takes no
+  lease. B1 left it byte-identical (builds.txt), and it left K-UI's CD
+  music Off path unchanged.
+
+Ruled out
+- The reader's install checks: all passed.
+- The Time Stalkers early clear: it acts on an exact program match only.
+- The serial port. The card uses SCI (FFE00000), with GPIO7 as its chip
+  select. The game sets up SCIF (FFE80000) at 38400 baud, which the card
+  does not use.
+- K-UI's CD music Off route: B1 did not change it.
+
+Most likely, not proven: the game's own memory
+- The lease takes 290,880 bytes of the 1,572,864-byte pool, headers
+  included. That leaves the game 1,281,984 bytes. The game's allocator
+  hands out from the top, so its first calls succeed. The shortfall
+  shows only once the game needs more than is left.
+- Pool sizes. K-UI's own note on the pool rule says the pools seen were
+  4 MiB or more, or 512 KiB or less and sized for the game alone. This
+  pool, at 1.5 MiB, is between the two.
+- K-UI refuses a lease above a quarter of the pool. Its note gives the
+  case: Tokyo Xtreme Racer "stays black once a 284 KiB lease is gone".
+  Here the lease is 18.5% of the pool, so that rule let it through.
+- On a failed allocation, the game's malloc wrapper prints "can't malloc
+  size:%ld" and returns 0. The print goes nowhere: the game's start-up
+  code clears its debug flag. So nothing on screen would show the
+  shortfall.
+
+Not ruled out
+- A part of the combined reader that first ran on these programs: the
+  worker, the SDK hooks, read-ahead or the CD music itself.
+- B1's own change: one of the five buffers in use after the lease,
+  against the study's descent (a reading of the code, not a run).
+
+Not established
+- Which of the two games the video shows.
+- Whether the game ran during the black 2.7 s, and what it did then.
+- Report slot 012 in KUI/SURVEY/STREAM.TXT on the card. It may hold
+  this launch's record, but the file was not returned.
+- Sakatsuku with CD music Off on the B1 K-UI. That route is unchanged,
+  but this K-UI was not run with it.

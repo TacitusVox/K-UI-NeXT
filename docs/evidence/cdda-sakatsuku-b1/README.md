@@ -1,7 +1,8 @@
 # Design B1: evidence
 
 For [the B1 delivery](../../cdda-sakatsuku-b1-delivery.md), 6 December 2026.
-None of it ran on a console.
+None of it ran on a console, apart from `console-2026-12-06/`: the owner's
+video of B1 on Sakatsuku, read in `reading.txt`. The video is not kept here.
 
 No game bytes, game code or disassembly are in this folder. The game
 outputs carry only titles, addresses, sizes, digests and results. The
@@ -39,4 +40,5 @@ from `../cdda-sakatsuku-diagnosis/`.
 | `host-tests.txt` | The K-UI host tests |
 | `gui.txt` | The K-UI build, `check_gui_lines`, the object comparison and `--verify-gui` |
 | `package-README.txt`, `package-INVENTORY.json`, `package-SHA256SUMS.txt` | As in the archive |
-| `kui-runtime-389f5acbe5d2.kui`, `retail-native-cdda-41d5b94ad737.kui` | The delivered K-UI and reader |
+| `kui-runtime-389f5acbe5d2.kui`, `retail-native-cdda-41d5b94ad737.kui` | The delivered K-UI and reader (withdrawn 6 December 2026) |
+| `console-2026-12-06/reading.txt` | The owner's video of 6 December, page by page, and its reading |

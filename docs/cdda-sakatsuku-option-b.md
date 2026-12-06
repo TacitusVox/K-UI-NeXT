@@ -1,7 +1,8 @@
 # Sakatsuku with CD music: option B, the study
 
-Status: **study, 6 December 2026. Design B1 built and delivered the same day
-([the B1 delivery](cdda-sakatsuku-b1-delivery.md)); not run on a console.**
+Status: **study, 6 December 2026. Design B1 was built and delivered the same
+day, then withdrawn: on the console Sakatsuku hung after the reader's start-up
+([the B1 delivery](cdda-sakatsuku-b1-delivery.md#on-the-console-6-december-sakatsuku-hangs)).**
 Evidence: `docs/evidence/cdda-sakatsuku-option-b/` (its README lists each
 file). Background: [the diagnosis](cdda-sakatsuku-diagnosis.md) and
 [A2](cdda-a2-delivery.md).

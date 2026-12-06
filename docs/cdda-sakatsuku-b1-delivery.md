@@ -1,6 +1,10 @@
 # Sakatsuku with CD music: design B1, built and delivered
 
-Status: **delivered 6 December 2026, 13:12 CST. Not run on a console.**
+Status: **withdrawn 6 December 2026.** It was delivered at 13:12 CST. On the
+console the same day, Sakatsuku hung after the reader's start-up with CD music
+On ([below](#on-the-console-6-december-sakatsuku-hangs)). The source is
+reverted to A2, and the owner goes back with this archive's `CONTROL/` files
+([Withdrawn](#withdrawn)).
 Spec: [the option B study](cdda-sakatsuku-option-b.md#the-design-b1) and its
 [build round](cdda-sakatsuku-option-b.md#a-build-round-if-wanted).
 Evidence: `docs/evidence/cdda-sakatsuku-b1/` (its README lists each file).
@@ -114,28 +118,112 @@ Virtual VMU Off, with a real VMU in port A.
   King of Fighters Dream Match or MDK2. Each holds an aligned value in
   the newly needed range (host check 2).
 
+## On the console, 6 December: Sakatsuku hangs
+
+The owner sent a video of one launch, with these words: "I don't know what
+you did but it broke the two games you were trying to fix. Figure out why.
+This was a regression. It needs to be fixed. The games do not boot". The full
+reading, with each page's text, is in
+`docs/evidence/cdda-sakatsuku-b1/console-2026-12-06/reading.txt`.
+
+- **The software.** Every reader page names the B1 reader `41d5b94ad737`. No
+  log names the K-UI. With this archive copied, only its K-UI `389f5acbe5d2`
+  sends Sakatsuku to the CD music reader.
+- **The reader's install finished.** Every page line through COLD 45
+  appears, ending with the lease line "72 KIB VMU / 284 KIB BACKGROUND".
+  There is no stop page.
+- **Then the game hung.** The screen was black for about 2.7 s. Then a white
+  screen with vertical stripes stayed to the end of the video, 8.3 s more.
+- **Compared with before.** A2 refused this launch before it started, with a
+  reason. Round 2's reader stopped at its placement check. B1 turned that
+  clear refusal into a hang, so the games did not boot with CD music On: a
+  regression. B1 did not touch the CD music Off route, but this K-UI was not
+  run with it.
+
+**Most likely cause, not proven: the game's own memory.**
+- The lease takes 290,880 bytes of the 1,572,864-byte pool, headers included,
+  which leaves the game 1,281,984. The game's allocator hands out from the
+  top, so its first calls succeed. A shortfall shows only once the game needs
+  more than is left.
+- K-UI's note on its pool rule records pools of 4 MiB or more, or 512 KiB or
+  less and sized for the game alone. Sakatsuku's 1.5 MiB pool is between the
+  two.
+- K-UI refuses a lease that takes more than a quarter of the pool. Its note
+  gives the case: Tokyo Xtreme Racer "stays black once a 284 KiB lease is
+  gone". Here the lease takes 18.5%, so the rule let it through.
+- When an allocation fails, the game's malloc wrapper prints "can't malloc
+  size:%ld" and returns 0. The print goes nowhere, because the game's
+  start-up code clears its debug flag. So nothing on screen would show the
+  shortfall.
+
+**Ruled out.**
+- The install's checks: all passed.
+- The Time Stalkers early clear: it acts on an exact program match only.
+- The serial port. The card uses SCI; the game sets up SCIF, which the card
+  does not use.
+- K-UI's CD music Off route: B1 did not change it.
+
+**Not ruled out.**
+- Another part of the combined reader, first run on these programs: the
+  worker, the SDK hooks, read-ahead or the CD music itself.
+- B1's own change: one of the five buffers in use after the lease. The
+  study's descent rules that out by reading the code, not by a run.
+
+## Withdrawn
+
+- **The source** is back at A2. Four commits each revert one B1 commit:
+  - `1609c522` reverts `ac07d57f` (K-UI);
+  - `393c405b` reverts `41d5b94a` (the reader's bottom placement and record);
+  - `c8d09574` reverts `57a44eac` (the reader's switch, marks and linker
+    check);
+  - `d01c3a2f` reverts `389f5acb` (the reader-inputs record, round 2's
+    `b7beda1f…` again).
+- **Checked.** Outside `docs/`, the tree is identical to A2's `0d54cb6e`.
+  `make test-games-native-cache` passes (150,093 checks).
+- **Nothing to build or deliver.** The K-UI to go back to is A2's delivered
+  bytes, kept in this archive's `CONTROL/` folder with the CD music reader
+  `b3fd7835b486`.
+- **Going back**, as the README says:
+  - Copy `CONTROL/KUI/boot.kui`, `CONTROL/KUI/runtime.kui` and
+    `CONTROL/KUI/apps/games/retail-native-cdda.kui` over the card's files of
+    the same names, all three together.
+  - Boot cold from the CD.
+  - Diagnostics' first line then names `0d54cb6e4771`.
+  - With CD music On, Sakatsuku is refused before launch, with a reason
+    ([A2](cdda-a2-delivery.md#on-the-console-asked-for-in-the-readme)). With
+    CD music Off it plays, as the owner reports.
+- **`docs/gui-lines.json`.** `0d54cb6e4771` is the installed K-UI again.
+  `389f5acbe5d2` is listed as "previous", marked withdrawn.
+
+## Next, only if the owner asks
+
+- **The report file.** If the card is unchanged, `KUI/SURVEY/STREAM.TXT` may
+  hold this launch in slot 012. Reading it needs no build.
+- **A one-run diagnostic.** This is the B1 pair again, with one addition: the
+  game's pool is watched, and how much was free is recorded when an
+  allocation fails. It answers whether the pool is the cause, and by how
+  much. Cost: a written spec, one reader and K-UI build, and one console run.
+- **Or stop here.** Sakatsuku stays on CD music Off.
+
 ## Not established
 
-- **Not run on a console.**
-- **Whether Sakatsuku runs with its reduced pool.** The reader's lease
-  takes 290,880 of its 1,572,864-byte pool.
-- **The install's later checks, never run on these programs:**
-  - the allocator's shape;
-  - the lease's validation;
-  - the budget;
-  - the SCI route's live part;
-  - read-ahead.
-  Each could still stop the reader with its own page.
-- **The seven programs with a fixed value in the newly needed range.**
-  Whether any of them writes there before its heap call was not traced.
-- **Outside the CD-audio corpus.** A game whose pool lies between
-  `8CE6F6E8` and the limit is still refused, by K-UI and by the reader
-  alike.
+- **Whether the pool is the cause.** Nothing on screen shows an allocation.
+- **Which of the two games the video shows.** The owner reports that neither
+  boots.
+- **The B1 K-UI with CD music Off.** That route is unchanged, but it was not
+  run.
+- **The rest of the README's asks:** the no-change games, and the five "if
+  owned" ones. They were not reported, and the revert makes them moot.
+- **A2 on a console.** A2 has not been seen yet. Its Diagnostics line and its
+  refusal are the check after going back.
 
 ## Effort
 
 | Step | Model and effort |
 |---|---|
-| This build | Opus at high; packaging and records at medium |
-| Reading the console result | Medium. The strongest model at max only if Sakatsuku stops after the bootstrap with a check page nobody has seen before |
+| The build (done) | Opus at high; packaging and records at medium |
+| This reading and the revert (done) | Opus at max: a console-result diagnosis |
+| Reading the report file, if sent | Medium |
+| The diagnostic's spec, if wanted | Opus at max: a design decision, where a wrong one costs console rounds |
+| Its build | Opus at high |
 | Ultracode | Off |
