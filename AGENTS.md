@@ -288,3 +288,9 @@ unasked, whether or not the owner is watching.
   costs.
 - Where something is left unmeasured for that reason, say so plainly in the
   record and the report. Do not widen the work to close it.
+
+## Shelved work
+
+When the owner asks what is left to fix (for example "What can we still
+fix?"), bring up [docs/shelved.md](docs/shelved.md). Do not start any of it
+unasked.
