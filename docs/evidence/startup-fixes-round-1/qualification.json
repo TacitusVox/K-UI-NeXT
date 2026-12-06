@@ -1,0 +1,221 @@
+{
+  "readers": {
+    "lzo-boot": {
+      "bytes": 64256,
+      "changed": [
+        "include/kui/stage_leftover_clear.h",
+        "include/kui/game_tv60.h",
+        "include/kui/game_tv60_catalog.inc",
+        "src/loader/stage_startup_fix_policy.h",
+        "src/loader/stage_leftover_clear_leaf.inc",
+        "src/loader/native_game_vga_stage.inc",
+        "src/loader/retail_stage.c"
+      ],
+      "label": "f8807cb16561",
+      "parent_sha256": "c78853690920569f52b47e0487cae89e0ea0de9c0353f79835aeca99e2812fed",
+      "retained": {
+        "resident-sci.bin": "5a94e5d76d96d1b22929494520db917c273871ff7c69a904527fbf1dce807558"
+      },
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "crc32": "44177bb7",
+        "format": 1,
+        "memory_bytes": 64192,
+        "payload_bytes": 64192
+      },
+      "sha256": "6e02d1344f5373c46b5befb7d1a2824947419d6f36e5d2bb57885b2a2c48b0e8",
+      "source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage": {
+        "leftover_clear": true,
+        "stage_end": "8CE3A3E8",
+        "start": "8CE00000",
+        "tv60": true,
+        "vga": true
+      }
+    },
+    "retail-native-dual": {
+      "bytes": 314852,
+      "changed": [
+        "include/kui/stage_leftover_clear.h",
+        "include/kui/game_tv60.h",
+        "include/kui/game_tv60_catalog.inc",
+        "src/loader/stage_startup_fix_policy.h",
+        "src/loader/stage_leftover_clear_leaf.inc",
+        "src/loader/native_game_vga_stage.inc",
+        "src/loader/retail_stage.c"
+      ],
+      "label": "f8807cb16561",
+      "parent_sha256": "8afd7790c74ca47de4ca2e776bd42b2fc0634b648640c9c735e66709b3575f85",
+      "retained": {
+        "native-ra-aux.bin": "bcd2d79ec6c60962e5a89d7492750231b8a554e0f3a5b7935cf98732bebac073",
+        "native-ra-aux.reloc": "a07740a1138ae855939308a41c541faf09879344e4da5129d2966f738794909e",
+        "native-worker.bin": "2279920728e94c48821035bb4a6bbbfac87258aa8084a8747dad6f8227d8a693",
+        "native-worker.reloc": "aa7a1dda78bb0cb70ec0bb9740dcc8ad2072a2ff85226f41203bf4a1738836d0",
+        "resident-legacy.bin": "ed50975b93354452ad2c1b8e7c3fdc47869885e173739040b1219d2c1b53b722",
+        "resident-sci.bin": "1a9dc592fc6fe92629f48080ecd531519c2903c94c453e193eee290e454b65b0",
+        "vmu-sd-profile.bin": "147eb84a549e91b8121f363980f601bd2d80212c880f24ffeaa4fb180b6e9860",
+        "worker.bin": "5af51f11805f5418c2849988c4e62a924862fd4b89dc7d93883bbaddd7cbe668"
+      },
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "crc32": "5e63d0b4",
+        "format": 1,
+        "memory_bytes": 314788,
+        "payload_bytes": 314788
+      },
+      "sha256": "c627e6fb78863a18a8fa244c2bbe5ac98672937ee667875c42523691a452ace4",
+      "source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage": {
+        "leftover_clear": true,
+        "stage_end": "8CEC49E8",
+        "start": "8CE00000",
+        "tv60": true,
+        "vga": true
+      }
+    },
+    "retail-native-dual-a1": {
+      "bytes": 314884,
+      "changed": [
+        "include/kui/stage_leftover_clear.h",
+        "include/kui/game_tv60.h",
+        "include/kui/game_tv60_catalog.inc",
+        "src/loader/stage_startup_fix_policy.h",
+        "src/loader/stage_leftover_clear_leaf.inc",
+        "src/loader/native_game_vga_stage.inc",
+        "src/loader/retail_stage.c"
+      ],
+      "label": "9e3295bcfaec",
+      "parent_sha256": "ce1e2bbc899fcd498fbb8ac259a053d6fb31f59ec514c9d802ce0ef4365cc0ce",
+      "retained": {
+        "native-ra-aux.bin": "bcd2d79ec6c60962e5a89d7492750231b8a554e0f3a5b7935cf98732bebac073",
+        "native-ra-aux.reloc": "a07740a1138ae855939308a41c541faf09879344e4da5129d2966f738794909e",
+        "native-worker.bin": "e7e2cd6ac81c069b39b2eecd852c7a3e8c00a627ed9e8d0a1995a0c7f69a2521",
+        "native-worker.reloc": "db6b7b5ef209c320a305fb43cb62af7b3cbe89a939ba8699d7d65049498ae74c",
+        "resident-legacy.bin": "0be696412c177c89209c9eb6b40749f19e2d4bf0493a8a17d03bb179feeae820",
+        "resident-sci.bin": "39db0ec311f7237b6d5ab6c05f389e55f49df320dd9dabf39941453b55bdf63d",
+        "vmu-sd-profile.bin": "147eb84a549e91b8121f363980f601bd2d80212c880f24ffeaa4fb180b6e9860",
+        "worker.bin": "118d3853b44f5282359c87643fe8286672f7f470d19a02c20d253b6ffedb424d"
+      },
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "crc32": "5cfa2fae",
+        "format": 1,
+        "memory_bytes": 314820,
+        "payload_bytes": 314820
+      },
+      "sha256": "9236a85b88453c3bd29d6b411d3c2345c75b39878ce813f74011b331a1df793b",
+      "source": "ec04bb0be564015650d79b61fad85f914ad502b0",
+      "stage": {
+        "leftover_clear": true,
+        "stage_end": "8CEC4A08",
+        "start": "8CE00000",
+        "tv60": true,
+        "vga": true
+      }
+    },
+    "retail-native-standalone": {
+      "bytes": 73988,
+      "changed": [
+        "include/kui/stage_leftover_clear.h",
+        "include/kui/game_tv60.h",
+        "include/kui/game_tv60_catalog.inc",
+        "src/loader/stage_startup_fix_policy.h",
+        "src/loader/stage_leftover_clear_leaf.inc",
+        "src/loader/native_game_vga_stage.inc",
+        "src/loader/retail_stage.c"
+      ],
+      "label": "e5af01888606",
+      "parent_sha256": "0b657f029ae7e95a0747eeee3c86748d4c9072b5cf804ba2c13881f0adfa8ffb",
+      "retained": {
+        "resident-sci.bin": "240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab"
+      },
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "crc32": "d2c26361",
+        "format": 1,
+        "memory_bytes": 73924,
+        "payload_bytes": 73924
+      },
+      "sha256": "21cb94164670ddf5bb0bbdef7a0e2a184ac8cc70324d5b62b4883f7d7fd932dc",
+      "source": "bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2",
+      "stage": {
+        "leftover_clear": true,
+        "stage_end": "8CE3D288",
+        "start": "8CE00000",
+        "tv60": true,
+        "vga": true
+      }
+    },
+    "retail-physical": {
+      "bytes": 102252,
+      "changed": [
+        "include/kui/stage_leftover_clear.h",
+        "include/kui/game_tv60.h",
+        "include/kui/game_tv60_catalog.inc",
+        "src/loader/stage_startup_fix_policy.h",
+        "src/loader/stage_leftover_clear_leaf.inc",
+        "src/loader/native_game_vga_stage.inc",
+        "src/loader/retail_stage.c"
+      ],
+      "label": "f8807cb16561",
+      "parent_sha256": "fa0ef2183584baba718a3910cb1a712fae907be8adc19dd7963f70a6e21d76f6",
+      "retained": {
+        "resident-ide.bin": "8f6a542fc1ab98b2b69f08c7f337d8a94bf7b2b04bc3e337c6ea481c2448cf19",
+        "resident-sci.bin": "7f3228be6790fb56821df711c87b630e478ed1ba1be40463d6069a30ead120d5",
+        "resident-scia.bin": "fe758a9f0449b46249dbe18c31d3bf2e41dc633d3cb9a6ed306e883144d5812b",
+        "resident-scif.bin": "f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854"
+      },
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "crc32": "2582796c",
+        "format": 1,
+        "memory_bytes": 102188,
+        "payload_bytes": 102188
+      },
+      "sha256": "fa89a0c6d9b2ad727f9146e0a0d8818fa6b75d2b69ed11063f7a983f3497e7a7",
+      "source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage": {
+        "leftover_clear": true,
+        "stage_end": "8CE440E8",
+        "start": "8CE00000",
+        "tv60": true,
+        "vga": true
+      }
+    },
+    "zso-boot": {
+      "bytes": 63484,
+      "changed": [
+        "include/kui/stage_leftover_clear.h",
+        "include/kui/game_tv60.h",
+        "include/kui/game_tv60_catalog.inc",
+        "src/loader/stage_startup_fix_policy.h",
+        "src/loader/stage_leftover_clear_leaf.inc",
+        "src/loader/native_game_vga_stage.inc",
+        "src/loader/retail_stage.c"
+      ],
+      "label": "f8807cb16561",
+      "parent_sha256": "da5822834b84f109e4d0731e456d3f61c4a1536bb7da48f6d09f9fb9d5b4223a",
+      "retained": {
+        "resident-sci.bin": "406306544657f7e84f4065b4ead7e4ec61dfbb597bf7cd3dc56299fa06afd352"
+      },
+      "runtime": {
+        "build": "bb45b4d601cd",
+        "crc32": "953b2817",
+        "format": 1,
+        "memory_bytes": 63420,
+        "payload_bytes": 63420
+      },
+      "sha256": "958bed2eaa1cb190d327f9d9bfa9c41771ae9a9fb0e50e024903b20f66e16f55",
+      "source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage": {
+        "leftover_clear": true,
+        "stage_end": "8CE3A0E8",
+        "start": "8CE00000",
+        "tv60": true,
+        "vga": true
+      }
+    }
+  },
+  "revision": "bb45b4d601cd2e165f240a5d77aafd4c53f780bf",
+  "vga_revision": "5032d31d211d56389ed2c845f7a8663cf79aae63"
+}
