@@ -1,0 +1,44 @@
+CD music round 2 on the console, 6 December 2026. K-UI f7ed1419c4bc (both Diagnostics logs' first line), CD music
+reader b3fd7835b486 (every launch record). Virtual VMU Off, Background loading New (X), CD music On.
+STREAM.TXT: the first report file the owner sent (10 launches); STREAM-2.TXT: the same file later, with Unreal
+Tournament's launch (slot 010) added. reports.txt is tools/toy_cdda_report.py of STREAM-2.TXT. diagnostics-yamazaki.txt
+and diagnostics-lol.txt: the owner's saved logs of the two refusals. The Sakatsuku stop page: two photos (transcribed
+below; the photos are not kept here).
+
+slot game                          record      result                         music at the save
+000  Donald Duck Goin' Quackers    family 1    runs                           the game asked for none (0 PLAY)
+001  Giga Wing (J, 6107358)        family 14   plays                          10.4 s, 0 run dry (MANATEE 1.01.38)
+002  POD 2 (E, T-17710D50)         family 3    plays; picture offset          38.0 s, 0 run dry (MANATEE 1.01.3F)
+003  Record of Lodoss War          family 5    runs                           the game asked for none
+004  Sakatsuku Tokudaigo           family 2    the reader's stop page         no report
+005  Sakatsuku Tokudaigo 2         family 2    the reader's stop page         no report
+006  Rayblade Trial                family 4    runs                           the game asked for none
+007  Shin Honkaku Hanafuda         family 7    plays                          41.6 s, 0 run dry (MANATEE 1.01.3B)
+008  Tantei Shinshi Dash           family 2    runs                           the game asked for none
+009  Yume no Tsubasa               family 13   runs                           the game asked for none
+010  Unreal Tournament (U)         family 9    restarts after the bootstrap   no report
+ -   Yamazaki (J, HDR-0050)        -           refused before launch          "This CD music reader's map cannot hold
+                                                                               this game's audio files."
+ -   L.O.L. (J, T2106M)            -           refused before launch          "This game's program is still too large
+                                                                               for the CD music reader."
+
+Every saved report: first error 0000, no play refused or lost, no ring run dry. The owner: everything not named
+here "worked fine" (soft resets were not reported game by game).
+
+The proof itself: every program it cleared passed K-UI's check and started. No crash during play.
+
+Sakatsuku 1 and 2, the same page (vmu_native_heap_probe_stage.c, native_report): AUTOMATIC NATIVE ALLOCATOR PROBE;
+PHASE 2, DETAIL 8C159EA0; SDK SUBMIT 8C0CAD64; INITIALIZER 8C01E944; INITIALIZER SLOT 8C159EA0; ALLOCATE 8C01EA26;
+SCANNED HEAP BEGIN 8CE80000, BYTES 00180000; PROBE REFUSED, DETAIL 2. Phase 2 with the slot as detail is the stage's
+check at arming the heap hook: the slot did not hold the initializer K-UI's record names, or the hook written into it
+did not read back (native_arm_heap_hook; or the put-back entry's write). Both discs, the same addresses. Why is not
+read. Note: the scanned heap runs 8CE80000..8D000000, over the stage's own memory (it ends 8CED3728).
+
+Unreal Tournament: the launch record (BOOT 1ST_READ.BIN, 170,208 bytes; CLEAR 8C0398E0..8CE00000), then a restart and
+no report. Its first program is a small launcher that loads a program of its own (the B2 study and the data-word
+study listed this as not established). It had never been offered to the CD music reader before (refused by the exit
+check through round 1). Whether it runs with CD music Off, or with Background loading Off, is not known here.
+
+Yamazaki and L.O.L. were refused by two of K-UI's checks that the data-word study never ran: the reader's track map
+(Yamazaki: 99 tracks, track 99 alone in 17 pieces on the card) and the whole-program check (L.O.L.: 5,502,328 bytes,
+"the SDK's Maple code is in it; the full check needs it whole"). The study's count of 13 offered should have been 11.

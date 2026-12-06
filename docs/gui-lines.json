@@ -20,7 +20,7 @@
   "source": "f7ed1419c4bc77fdbb1386e0db7e60d57f7d2213",
   "delivered": "KUI-CD-Music-Round-2-06DEC2026-0059-CST-f7ed141.zip (6 December 2026, 00:59 CST), docs/cdda-data-word-round-2.md",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no log of the owner's names it",
+  "seen": "the owner's two Diagnostics logs of 6 December 2026, whose first line names f7ed1419c4bc (docs/evidence/cdda-data-word-round-2/console-2026-12-06)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",

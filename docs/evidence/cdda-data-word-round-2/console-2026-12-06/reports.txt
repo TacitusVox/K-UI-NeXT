@@ -1,0 +1,637 @@
+==============================================================================
+==== SLOT 000 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T17714D50
+TITLE DISNEY S DONALD DUCK GOIN QUACKER
+BOOT 1ST_READ.BIN REGION U
+IPCRC E3BBA791 GDICRC 8548F13C BOOTCRC 354F3674 BOOTBYTES 001188E0
+EXECCRC 354F3674 EXECBYTES 001188E0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 7
+SESSION 0000AFC8 BOOTLBA 00085E56
+CLEAR 8C1288E0 8CE00000 VB 0A
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+27B 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+19 0 0 F 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 0 PLAY, 0 PLAY2, 0 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: idle, first track 0, repeat byte 00, generation byte 00; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 0 positions from the play
+   the output: off; reason (the present silence's): none; family none; keys dropped in the play 0
+   the driver seen: version word 00000000 (0.00.00), date hash 0000; channels 0 and 0
+   the ring: none placed; places not counted (Test 95)
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 lent plays not followed by a return (the driver was lost or started again, which ends a lent play; the takes' family is not in the report)
+   0 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   0 heartbeats used the bus: 0.00 ms in all, - each on average, the longest 0.00 ms; 0 KiB of audio taken (0.0 s of music)
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   the CD mixers as last read: 0000 and 0000; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 0 of 0 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 0; overruns inside a run 0, runs not started again for want of room 0
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 0 blocks handed on (0 rebuilt from their CRC, 0.0%), 0 read again, 0 by programmed transfers, 0 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 0, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   0 visits for the audio in 0 heartbeats (0.00 each): 0.00 ms in all, - a visit with the bytes' way into the ring, the longest heartbeat 0.00 ms, the longest reading visit 0.00 ms; programmed reads 0.00 ms
+   the reader's timer (Test 104): 635 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0120; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 25 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 15 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 001 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT 6107358
+TITLE GIGAWING
+BOOT 1ST_READ.BIN REGION J
+IPCRC 0791D41C GDICRC 5E1DEFEF BOOTCRC 9FDCB4C0 BOOTBYTES 001773A0
+EXECCRC 9FDCB4C0 EXECBYTES 001773A0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 12 RAW 3 COOKED 0 AUDIO 9 HDAUDIO 8 MAPPED 9 OTHER 0 EXTENTS 12
+SESSION 0000AFC8 BOOTLBA 00085D99
+CLEAR 8C1873A0 8CE00000 VB 0A
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 E2000B
+CD P P2 PA RE END LAP
+3 0 6 0 0 0
+CD ST RD KEEP REF LOST PJ
+5000302 0 0 0 0 11
+CD O ST V ID RT N
+200 380101 3E3D6EDE 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+256 706 0
+CD O MX LOST
+E0F0E1F 0
+CD C BLK RB RR PIO WAIT YLD
+E0B EC 0 3 3 0
+CD C HD HO HX REF DCL ERR
+0 3 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+7AE 6EB47 251 8CF 167 B37
+CD T ON OFF ST LS COR CNT
+E1 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+6F 0 0 0 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 3 PLAY, 0 PLAY2, 6 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: paused, first track 5, repeat byte 00, generation byte 03; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 17 positions from the play
+   the output: off; reason (the present silence's): none; family MANATEE 1 from 1.01.37; keys dropped in the play 0
+   the driver seen: version word 00380101 (1.01.38), date hash 6EDE; channels 61 and 62
+   the ring: at 0x015000 (the family's spare memory: RT has RING's place), 12224 frames a plane (277 ms); the game's plays over the marks, seen while the music was silent: 0; ADPCM in the driver's spare memory
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 takes not followed by a return (under this family a take is the play's end)
+   3 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   598 heartbeats used the bus: 0.00 ms in all, 0.00 ms each on average, the longest 0.00 ms; 1798 KiB of audio taken (10.4 s of music)
+   so 3079 bytes of audio a heartbeat, and 57.3 heartbeats a second of music
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   rings run dry 0 in 10.4 s of music: 0.00 a minute
+   the CD mixers as last read: 0E1F and 0E0F; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 5 of 598 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 0; overruns inside a run 11, runs not started again for want of room 226
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 3595 blocks handed on (236 rebuilt from their CRC, 6.6%), 0 read again, 3 by programmed transfers, 3 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 3, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   1966 visits for the audio in 593 heartbeats (3.32 each): 580.41 ms in all, 0.30 ms a visit with the bytes' way into the ring, the longest heartbeat 2.89 ms, the longest reading visit 0.46 ms; programmed reads 3.67 ms
+   the reader's timer (Test 104): 225 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0120; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 111 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 0 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 002 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T-17710D50
+TITLE POD 2
+BOOT 1ST_READ.BIN REGION E
+IPCRC 57D25A41 GDICRC C2B2FD38 BOOTCRC 3D621DBF BOOTBYTES 001A4B04
+EXECCRC 3D621DBF EXECBYTES 001A4B04
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 11 RAW 3 COOKED 0 AUDIO 8 HDAUDIO 7 MAPPED 8 OTHER 0 EXTENTS 11
+SESSION 0000AFC8 BOOTLBA 00085D3E
+CLEAR 8C1B4B04 8CE00000 VB 0A
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 100000 34C003D
+CD P P2 PA RE END LAP
+3 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+4FF0501 2 0 0 0 3
+CD O ST V ID RT N
+202 3F0101 3E3DFE7F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+761 1994 0
+CD O MX LOST
+A00 0
+CD C BLK RB RR PIO WAIT YLD
+3318 339 10 13 13 0
+CD C HD HO HX REF DCL ERR
+2 10 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+1CE0 1B7FC3 75C 8D9 16C 470E
+CD T ON OFF ST LS COR CNT
+0 A4 6 0 0 0
+CD TF A B
+80000003 1200000
+CD E OW ER WT BAD ST SRC
+3C 0 4 3 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 3 PLAY, 0 PLAY2, 0 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: playing, first track 4, repeat byte FF, generation byte 05; 2 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 3 positions from the play
+   the output: playing; reason (the present silence's): none; family MANATEE 1 from 1.01.37; keys dropped in the play 0
+   the driver seen: version word 003F0101 (1.01.3F), date hash FE7F; channels 61 and 62
+   the ring: at 0x015000 (the family's spare memory: RT has RING's place), 12224 frames a plane (277 ms); the game's plays over the marks, seen while the music was silent: 0; ADPCM in the driver's spare memory
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 takes not followed by a return (under this family a take is the play's end)
+   3 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   1889 heartbeats used the bus: 0.00 ms in all, 0.00 ms each on average, the longest 0.00 ms; 6548 KiB of audio taken (38.0 s of music)
+   so 3550 bytes of audio a heartbeat, and 49.7 heartbeats a second of music
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   rings run dry 0 in 38.0 s of music: 0.00 a minute
+   the CD mixers as last read: 0A00 and 0000; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 5 of 1889 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 16; overruns inside a run 61, runs not started again for want of room 844
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 13080 blocks handed on (825 rebuilt from their CRC, 6.3%), 16 read again, 19 by programmed transfers, 19 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 2, by the audio 16, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   7392 visits for the audio in 1884 heartbeats (3.92 each): 2306.79 ms in all, 0.31 ms a visit with the bytes' way into the ring, the longest heartbeat 2.90 ms, the longest reading visit 0.47 ms; programmed reads 23.28 ms
+   the reader's timer (Test 104): 0 streams begun with a spare timer of the game's, 164 without one; a stream has had: none; not taken again in this session: TMU1 and TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 03, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0120
+   read-back marks: none
+   read-ahead windows (Test 105): 60 opened for ordinary reads, 0 given up for an error, 4 given up because a waiting read saw no growth for a quarter second; 3 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 003 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T27903M
+TITLE RECODE OF LODOSS WAR
+BOOT 1NOSDC.BIN REGION J
+IPCRC 2492BD0E GDICRC 1D708390 BOOTCRC 55D54262 BOOTBYTES 003525E4
+EXECCRC 55D54262 EXECBYTES 003525E4
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 5
+SESSION 0000AFC8 BOOTLBA 000859E3
+CLEAR 8C3625E4 8CE00000 VB 08
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+97 0 24 0 0 0
+CD TF A B
+98000005 220000
+CD E OW ER WT BAD ST SRC
+4A 0 0 3 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 0 PLAY, 0 PLAY2, 0 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: idle, first track 0, repeat byte 00, generation byte 00; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 0 positions from the play
+   the output: off; reason (the present silence's): none; family none; keys dropped in the play 0
+   the driver seen: version word 00000000 (0.00.00), date hash 0000; channels 0 and 0
+   the ring: none placed; places not counted (Test 95)
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 lent plays not followed by a return (the driver was lost or started again, which ends a lent play; the takes' family is not in the report)
+   0 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   0 heartbeats used the bus: 0.00 ms in all, - each on average, the longest 0.00 ms; 0 KiB of audio taken (0.0 s of music)
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   the CD mixers as last read: 0000 and 0000; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 0 of 0 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 0; overruns inside a run 0, runs not started again for want of room 0
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 0 blocks handed on (0 rebuilt from their CRC, 0.0%), 0 read again, 0 by programmed transfers, 0 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 0, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   0 visits for the audio in 0 heartbeats (0.00 each): 0.00 ms in all, - a visit with the bytes' way into the ring, the longest heartbeat 0.00 ms, the longest reading visit 0.00 ms; programmed reads 0.00 ms
+   the reader's timer (Test 104): 151 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 05, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0022; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 74 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 3 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 004 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT HDR-0126
+TITLE SAKATUKUTOKUDAIGO
+BOOT 1ST_READ.BIN REGION J
+IPCRC 5A24AFE6 GDICRC AC375681 BOOTCRC B5FA50C3 BOOTBYTES 002D0000
+EXECCRC B5FA50C3 EXECBYTES 002D0000
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 5
+SESSION 0000AFC8 BOOTLBA 00085AE8
+CLEAR 8C2E0000 8CE00000 VB 08
+(no report saved)
+==============================================================================
+==== SLOT 005 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT HDR-0183
+TITLE SAKATUKUTOKUDAIGO2
+BOOT 1ST_READ.BIN REGION J
+IPCRC 718C6DAD GDICRC 211E399B BOOTCRC 597C77E5 BOOTBYTES 002D0000
+EXECCRC 597C77E5 EXECBYTES 002D0000
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 5
+SESSION 0000AFC8 BOOTLBA 00085AE8
+CLEAR 8C2E0000 8CE00000 VB 09
+(no report saved)
+==============================================================================
+==== SLOT 006 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT 6107747
+TITLE RAYBLADE TRIAL1
+BOOT 1ST_READ.BIN REGION J
+IPCRC 5D544551 GDICRC A1F9CBDC BOOTCRC B793B951 BOOTBYTES 000E6884
+EXECCRC B793B951 EXECBYTES 000E6884
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 5
+SESSION 0000AFC8 BOOTLBA 00085EBA
+CLEAR 8C0F6884 8CE00000 VB 0B
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+C6 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+E 0 0 6 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 0 PLAY, 0 PLAY2, 0 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: idle, first track 0, repeat byte 00, generation byte 00; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 0 positions from the play
+   the output: off; reason (the present silence's): none; family none; keys dropped in the play 0
+   the driver seen: version word 00000000 (0.00.00), date hash 0000; channels 0 and 0
+   the ring: none placed; places not counted (Test 95)
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 lent plays not followed by a return (the driver was lost or started again, which ends a lent play; the takes' family is not in the report)
+   0 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   0 heartbeats used the bus: 0.00 ms in all, - each on average, the longest 0.00 ms; 0 KiB of audio taken (0.0 s of music)
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   the CD mixers as last read: 0000 and 0000; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 0 of 0 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 0; overruns inside a run 0, runs not started again for want of room 0
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 0 blocks handed on (0 rebuilt from their CRC, 0.0%), 0 read again, 0 by programmed transfers, 0 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 0, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   0 visits for the audio in 0 heartbeats (0.00 each): 0.00 ms in all, - a visit with the bytes' way into the ring, the longest heartbeat 0.00 ms, the longest reading visit 0.00 ms; programmed reads 0.00 ms
+   the reader's timer (Test 104): 198 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0020; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 14 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 6 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 007 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T16601M
+TITLE SHIN HONKAKU HANAFUDA
+BOOT 1HH_READ.BIN REGION J
+IPCRC D8A0C5C8 GDICRC 87F96F51 BOOTCRC 5166951E BOOTBYTES 000FAAA0
+EXECCRC 5166951E EXECBYTES 000FAAA0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 15 RAW 3 COOKED 0 AUDIO 12 HDAUDIO 11 MAPPED 12 OTHER 0 EXTENTS 61
+SESSION 0000AFC8 BOOTLBA 00085E92
+CLEAR 8C10AAA0 8CE00000 VB 0A
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 90000 3850032
+CD P P2 PA RE END LAP
+6 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+C0F0801 2 0 0 0 8
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+6 0 0 0 0 0
+CD O HB KB SKIP
+986 1C03 0
+CD O MX LOST
+C0F0C1F 0
+CD C BLK RB RR PIO WAIT YLD
+37F9 3A4 9 F F 0
+CD C HD HO HX REF DCL ERR
+2 C 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+1EC3 1B366E 97E 8FE 167 37FE
+CD T ON OFF ST LS COR CNT
+13 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+3 0 0 0 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 6 PLAY, 0 PLAY2, 2 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: playing, first track 12, repeat byte 0F, generation byte 08; 2 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 8 positions from the play
+   the output: playing; reason (the present silence's): none; family MANATEE 1 from 1.01.37; keys dropped in the play 0
+   the driver seen: version word 003B0101 (1.01.3B), date hash 1C1F; channels 61 and 62
+   the ring: at 0x015000 (the family's spare memory: RT has RING's place), 12224 frames a plane (277 ms); the game's plays over the marks, seen while the music was silent: 0; ADPCM in the driver's spare memory
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 takes not followed by a return (under this family a take is the play's end)
+   6 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   2438 heartbeats used the bus: 0.00 ms in all, 0.00 ms each on average, the longest 0.00 ms; 7171 KiB of audio taken (41.6 s of music)
+   so 3012 bytes of audio a heartbeat, and 58.6 heartbeats a second of music
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   rings run dry 0 in 41.6 s of music: 0.00 a minute
+   the CD mixers as last read: 0C1F and 0C0F; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 8 of 2438 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 9; overruns inside a run 50, runs not started again for want of room 901
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 14329 blocks handed on (932 rebuilt from their CRC, 6.5%), 9 read again, 15 by programmed transfers, 15 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 2, by the audio 12, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   7875 visits for the audio in 2430 heartbeats (3.24 each): 2282.76 ms in all, 0.29 ms a visit with the bytes' way into the ring, the longest heartbeat 2.95 ms, the longest reading visit 0.46 ms; programmed reads 18.35 ms
+   the reader's timer (Test 104): 19 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0120; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 3 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 0 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 008 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T44401M
+TITLE TANTEISHINSHIDASH
+BOOT 1ST_READ.BIN REGION J
+IPCRC 1F017C3B GDICRC E0CCFDCF BOOTCRC D015AB66 BOOTBYTES 000A2B64
+EXECCRC D015AB66 EXECBYTES 000A2B64
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 19
+SESSION 0000AFC8 BOOTLBA 00085F42
+CLEAR 8C0B2B64 8CE00000 VB 0B
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+DA 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+1C 0 0 7 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 0 PLAY, 0 PLAY2, 0 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: idle, first track 0, repeat byte 00, generation byte 00; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 0 positions from the play
+   the output: off; reason (the present silence's): none; family none; keys dropped in the play 0
+   the driver seen: version word 00000000 (0.00.00), date hash 0000; channels 0 and 0
+   the ring: none placed; places not counted (Test 95)
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 lent plays not followed by a return (the driver was lost or started again, which ends a lent play; the takes' family is not in the report)
+   0 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   0 heartbeats used the bus: 0.00 ms in all, - each on average, the longest 0.00 ms; 0 KiB of audio taken (0.0 s of music)
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   the CD mixers as last read: 0000 and 0000; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 0 of 0 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 0; overruns inside a run 0, runs not started again for want of room 0
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 0 blocks handed on (0 rebuilt from their CRC, 0.0%), 0 read again, 0 by programmed transfers, 0 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 0, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   0 visits for the audio in 0 heartbeats (0.00 each): 0.00 ms in all, - a visit with the bytes' way into the ring, the longest heartbeat 0.00 ms, the longest reading visit 0.00 ms; programmed reads 0.00 ms
+   the reader's timer (Test 104): 218 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0020; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 28 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 7 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 009 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T19706M
+TITLE YUME NO TSUBASA
+BOOT 1ST_READ.BIN REGION J
+IPCRC 3E6A5D30 GDICRC C19B9FBD BOOTCRC D22FF2F1 BOOTBYTES 0011F464
+EXECCRC D22FF2F1 EXECBYTES 0011F464
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 5 RAW 3 COOKED 0 AUDIO 2 HDAUDIO 1 MAPPED 2 OTHER 0 EXTENTS 8
+SESSION 0000AFC8 BOOTLBA 00085E49
+CLEAR 8C12F464 8CE00000 VB 0A
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD b3fd7835b486
+HEX / 781250 HZ
+CD W BL AH CU
+0 0 0
+CD P P2 PA RE END LAP
+0 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+0 0 0 0 0 0
+CD O ST V ID RT N
+0 0 0 0 1000000
+CD O KEY RST UND CLK DRP TK
+0 0 0 0 0 0
+CD O HB KB SKIP
+0 0 0
+CD O MX LOST
+0 0
+CD C BLK RB RR PIO WAIT YLD
+0 0 0 0 0 0
+CD C HD HO HX REF DCL ERR
+0 0 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+0 0 0 0 0 0
+CD T ON OFF ST LS COR CNT
+30 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+16 0 0 0 0 1
+END REPORT
+-- read:
+   Test 96 (RESERVE): MV, L2, WR, LONG and TICK not kept; the numbers below from them are 0, not counts
+   the game: 0 PLAY, 0 PLAY2, 0 PAUSE, 0 RELEASE; 0 plays ended, 0 laps
+   the drive at the save: idle, first track 0, repeat byte 00, generation byte 00; 0 plays ended by a data read of the game's, 0 read steps kept at 3; 0 plays refused, 0 lost; 0 positions from the play
+   the output: off; reason (the present silence's): none; family none; keys dropped in the play 0
+   the driver seen: version word 00000000 (0.00.00), date hash 0000; channels 0 and 0
+   the ring: none placed; places not counted (Test 95)
+   0 returns (RT: each a second of both ports' playing bytes 0 passed in a lent play, the ring begun again; not that the music was heard again); the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 lent plays not followed by a return (the driver was lost or started again, which ends a lent play; the takes' family is not in the report)
+   0 key-ons; 0 rings begun again (0 for a ring run dry, 0 for a count TMU0 did not bear out); 0 keys dropped by the driver, 0 channels found keyed on; 0 channels taken, 0 registers put back
+   of the 0 rings begun again: 0 run dry, 0 for the clock, 0 for a register the game moved a second and more into the ring (no start over spent); the other 0 for a key dropped, a guard lost or bytes lost in a fill, or a register moved (a start over spent)
+   0 heartbeats used the bus: 0.00 ms in all, - each on average, the longest 0.00 ms; 0 KiB of audio taken (0.0 s of music)
+   heartbeats not made for SR.BL 0, for a G2 transfer 0; bus waits run out 0; stores refused 0; levels not kept (they follow from MX, the CD mixers)
+   the CD mixers as last read: 0000 and 0000; MANATEE 2's level bytes stood in 0 times
+   the least a look a second and more into its ring found the ring ahead of the chip: no such look (the least of every look, and the longest wait between two looks, not kept)
+   rings begun again for a register the game moved a second and more into the ring: 0; no pitch the game wrote found by a running look
+   looks of a lent play with both ports idle: 0 (about 0.0 s at 60 a second); 0 of them found a pitch the game had written, put back (each look reads one of the two channels, in turn)
+   plays lent for a register the game moved within a second of the key-on of a ring begun again for a moved register: 0; AT and TM (the driver's count beside TMU0) not kept (Test 95)
+   (lends and RT rising together, about 40 a minute, with MV near 0 would be a play lent and returned over and over: a game writing a pitch every second or two)
+   heartbeats without a visit of the card's: 0 of 0 (mostly looks of a silent play while the drive played: about 0 s at 60 a second)
+   why the audio's stream ended at a block: a CRC16 that fails 0, a lost start token 0, two readings 0, lost bytes the CRC16 does not mend 0; overruns inside a run 0, runs not started again for want of room 0
+   rings lost to a guard 0; heartbeats without the stack 0
+   the game's own table of slots at the last heartbeat: not Toy Commander's program: nothing read or stored
+   the card: 0 blocks handed on (0 rebuilt from their CRC, 0.0%), 0 read again, 0 by programmed transfers, 0 visits left one waiting, 0 windows given up
+   streams ended for a read of the game's 0, by the audio 0, found ended 0; segments refused 0 (reason 0); streams not begun 0; first error 0000 detail 0000
+   0 visits for the audio in 0 heartbeats (0.00 each): 0.00 ms in all, - a visit with the bytes' way into the ring, the longest heartbeat 0.00 ms, the longest reading visit 0.00 ms; programmed reads 0.00 ms
+   the reader's timer (Test 104): 48 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+   timers let go: 0; waits under a timer that the clock ended: 0; entries of the timer's callback outside a wait: 0
+   at the session's first stream start: start bits 01, priorities 0000; entries not the game's default: none; TMU1's control 0000, TMU2's 0120; the chosen timer's reload and count read all ones
+   read-back marks: none
+   read-ahead windows (Test 105): 22 opened for ordinary reads, 0 given up for an error, 0 given up because a waiting read saw no growth for a quarter second; 0 sectors failed their check
+   the rule: 0 windows that held nothing given up at a sector that failed twice as stored, the row at 0; the disc is a source of windows
+==============================================================================
+==== SLOT 010 PART 0 ==== ID ECEC49C881335D20866DFE28F9D35A78 ==== LAUNCH ====
+SURVEY 83 BUILD b3fd7835b486
+PRODUCT T15125N
+TITLE UNREAL TOURNAMENT
+BOOT 1ST_READ.BIN REGION U
+IPCRC FE2B9B73 GDICRC 8D10B2AE BOOTCRC 14F8AA93 BOOTBYTES 000298E0
+EXECCRC 14F8AA93 EXECBYTES 000298E0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 23 RAW 3 COOKED 0 AUDIO 20 HDAUDIO 19 MAPPED 20 OTHER 0 EXTENTS 29
+SESSION 0000AFC8 BOOTLBA 00086034
+CLEAR 8C0398E0 8CE00000 VB 0B
+(no report saved)

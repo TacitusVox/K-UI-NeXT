@@ -1,6 +1,7 @@
 # CD music round 2: the data-word proof, a new K-UI
 
-Status: **built and delivered 6 December 2026 (00:59 CST); not yet run on a console.**
+Status: **built and delivered 6 December 2026 (00:59 CST); run on the console
+the same day** ([result](#on-the-console-6-december) below).
 K-UI build `f7ed1419c4bc`, one manual-copy archive, K-UI only. The CD music
 reader stays `b3fd7835b486` ([record](pal-60hz-tv-catalog.md)); no reader
 file is in the archive. `CONTROL/`: K-UI `f178e0bc09d5`
@@ -137,3 +138,29 @@ seen only for a game then refused, before the pool line.
 | Step | Model and effort |
 |---|---|
 | Reading this round's console result | Medium if every disc starts and plays; the strongest model at max for a crash, a restart or a refusal |
+
+## On the console, 6 December
+
+[Reading](evidence/cdda-data-word-round-2/console-2026-12-06/reading.txt),
+[reports](evidence/cdda-data-word-round-2/console-2026-12-06/reports.txt).
+
+- **Play with CD music:** Giga Wing (6107358), Shin Honkaku Hanafuda and
+  POD 2, each with no ring run dry. POD 2's picture is offset on the
+  owner's NTSC set (a PAL disc, as Giga Wing PAL and Monaco were before
+  their TV 60 Hz entries).
+- **Start and run, no CD music asked for in the session:** Donald Duck,
+  Record of Lodoss War, Rayblade Trial, Tantei Shinshi Dash, Yume no
+  Tsubasa.
+- **Sakatsuku Tokudaigo 1 and 2:** the reader's stop page at the heap
+  hook's arming (phase 2, the initializer slot `8C159EA0`). Nothing
+  written but the report file.
+- **Unreal Tournament:** restarts after the bootstrap screen; no report.
+- **Refused before launch by checks the study did not run:** Yamazaki
+  (the reader's track map) and L.O.L. (a 5.5 MB program K-UI cannot check
+  whole). The study's "13 offered" should have read 11.
+
+The proof held: every program it cleared passed K-UI's check and started,
+and none crashed in play. It stays. Open: Sakatsuku's stop and Unreal
+Tournament's restart (diagnoses, the strongest model at max), POD 2's
+picture (a TV 60 Hz entry), and why Yamazaki and L.O.L. are refused (two
+short readings).

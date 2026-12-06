@@ -1,0 +1,225 @@
+K-UI 3.0 RC1 SD runtime f7ed1419c4bc
+Log truncated: no
+Report trigger: manual
+Operation result: see operation log
+DMA failure latch: not observed this boot
+Running K-UI 3.0 RC1 SD runtime build f7ed1419c4bc
+Clock: 2026-12-06 09:15:39 local (RTC); new file dates follow it
+Video: 640x480 NTSC interlaced, buffered
+Diagnostic code and fonts are loaded entirely in RAM.
+Replace boot CD with a known-good retail GD-ROM; close lid.
+Diagnostics page: A disc samples; X SD test; Y save log.
+Use a spare test card for write tests. No formatting; existing files preserv
+ed.
+K-UI launcher: Disc Ripper, VMU, Memory, Network, Settings, Diagnostics, GD 
+Play and Music.
+B skips the startup splash/chime. Home Y cycles menu music volume/off.
+Ripper: A new dump (confirm), X resume latest matching disc, Y verify.
+B returns home while idle; during work it stops and checkpoints.
+New dumps use game-named folders in /Games; duplicates get a number.
+Home/Ripper L/R: previous/next song. Ripper Start: Advanced, destination and
+ settings.
+Newly inserted GD-ROM titles appear while idle; the drive stays ready for 45
+ seconds.
+The boot disc stays stopped; disc apps start the drive when requested.
+System Settings: video, memory display and menu music. Hold Y on runtime sta
+rt for safe video.
+Reports say if a dump matches Redump/TOSEC (copy data/known-dumps/*.db to KU
+I/).
+Capture defaults: CRC32, no automatic readback. Y Verify rereads saved files
+.
+Saved preferences apply first; explicit /KUI/bench.cfg keys override them.
+Capture/Resume/Verify auto-save a report after ending. Wait for READY.
+Diagnostics R trigger: isolated benchmarks from /KUI/bench.cfg.
+The screen redraws 2x a second while working, which frees CPU (ui_hz=full: o
+ff).
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Loaded /KUI/settings-b.bin sequence=2
+Loaded destination /Games sequence=3
+Settings load: complete
+Disc stopped; idle checks do not initialize or read it.
+mstats [runtime ready] (bytes; main RAM excludes VRAM/audio)
+RAM total=16777216 used/reserved~=9092296 available~=7684920
+RAM sampled peak used/reserved=9092296
+Image+BSS=8223812 firmware reserve=65536 main stack reserve=65536
+Heap max system bytes=738236
+Heap system bytes=738236 in use bytes=737412 free bytes=824
+Unclaimed main RAM=7684096; worker stacks included in heap
+Video framebuffers=7987200 bytes in separate VRAM
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Previous Games scan report:
+build=f7ed1419c4bc
+phase=complete
+last_work_phase=commit-readback
+root=/Games
+entry_index=11
+entry_count=11
+page_offset=8
+image_path=
+transport=1
+stack_pointer=8c8976ac
+Loaded /KUI/apps/system/settings-a.bin sequence=41
+System settings load: complete
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Disc insertion: CD inserted - insert a retail GD-ROM; BIOS result=0 status=2
+ type=32
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Games list: 28 ms, 8/12 rows /Games/Round 2
+Operation ended. Diagnostics page: Y saves the log to SD.
+Games inspect: /Games/Round 2/Gakkyuu-ou Yamazaki - Yamazaki Oukoku Daifunso
+u! (Japan)/Gakkyuu-ou Yamazaki - Yamazaki Oukoku Daifunsou! (Japan).gdi
+Games result: Image inspected; optional CD music uses checked experimental a
+dapters
+Games format: GDI; boot=plain
+Games title: YAMAZAKI; product=HDR-0050 region=J
+Games tracks=99 data=3 audio=96 bytes=1187849376
+Games audio: playback candidates=95 low-density tracks=1; inventory=represen
+ted by descriptor
+Games boot: 1ST_READ.BIN LBA=548555 bytes=911140
+Games inspection bytes read=15357; tested audio status=0; no complete-disc v
+erification or launch
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Saved game launch settings sequence=254
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Native VMU emulation: Off; background reader selection is unchanged
+Retail boot storage: SCI microSD
+Retail image: GDI, session LBA 45000
+CD music: New (X) with Virtual VMU Off takes the CD music reader
+CD music reader: music plays with MANATEE, NAMIHEI or AUDIO64 drivers only
+Loading /KUI/apps/games/retail-native-cdda.kui
+Package b3fd7835b486 (357184 bytes)
+Retail boot: YAMAZAKI; product=HDR-0050 version=V1.005 region=J
+Retail boot: mapping 99 tracks
+Retail map T01: 2352-byte sectors, 1 extents
+Retail map T03: 2352-byte sectors, 2 extents
+Retail map T99: 2352-byte sectors, 17 extents
+CD music reader b3fd7835b486 CRC32 6F3C8087 357184 bytes
+Retail boot: This CD music reader's map cannot hold this game's audio files.
+ Set CD music Off and Background loading Off
+Native UI action-to-ready: 7136 ms (failed); diagnostic I/O excluded
+UI early ms: setup=144 meta=4088 menu=0 map=2073
+UI loader ms: module=0 read/hash=0 extent=0 proof=0
+UI tail ms: card=0 caps=0 report=0 activity=0 audio=0
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Launch UI timing saved: /KUI/apps/games/launch-timing.txt
+UI diagnostic report I/O: 42 ms (outside action-to-ready)
+Retail boot: This CD music reader's map cannot hold this game's audio files.
+ Set CD music Off and Background loading Off
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Theme operation 133: complete, 147 ms
+Operation ended. Diagnostics page: Y saves the log to SD.
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+mstats [save log] (bytes; main RAM excludes VRAM/audio)
+RAM total=16777216 used/reserved~=10752976 available~=6024240
+RAM sampled peak used/reserved=11048920
+Image+BSS=8223812 firmware reserve=65536 main stack reserve=65536
+Heap max system bytes=3417020
+Heap system bytes=3417020 in use bytes=2398092 free bytes=1018928
+Unclaimed main RAM=5005312; worker stacks included in heap
+Video framebuffers=7987200 bytes in separate VRAM
+Music RAM [save log]: cached=1111209 (decoder 393231) loading=0 peak files=1
+504440 budget=8388608 bytes
+Music file allocations=12 frees=5 cached mask=0x3f missing mask=0x0; Stop/mu
+te retains cache
+SD exFAT, 249997312 sectors, cluster=131072 bytes
+Volume start=2048 (partition)
+Storage: SCI SD (12.5 MHz, bounded sector DMA with PIO fallback, CRC checked
+)
+SCI filesystem reads: CMD17 for one block; CMD18 for multiple blocks
