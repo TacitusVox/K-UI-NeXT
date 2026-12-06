@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Temporary high-stage preparation using the established live ownership and
  * recovery pipeline. Only the compact sealed handoff is copied to the worker. */
-#include "kui/stage_live_limit.h"
 #include "kui/vmu_persist_stage.h"
 #include "kui/vmu_backing.h"
 #include "../dreamcast/sci_sd_storage.h"
@@ -19,7 +18,7 @@ __asm__(".section .rodata.vmu_sd_profile,\"a\"\n.balign 4\n"
 extern const uint8_t native_persist_wire[] __asm__("__vmu_sd_profile_blob_start");
 extern const uint8_t native_persist_wire_end[] __asm__("__vmu_sd_profile_blob_end");
 static struct kui_vmu_persist_profile native_persist_profile;
-static struct kui_vmu_persist_stage_workspace native_persist_work KUI_STAGE_EARLY(native_persist_work);
+static struct kui_vmu_persist_stage_workspace native_persist_work;
 static struct kui_vmu_durable_handoff native_persist_handoff;
 static bool native_persist_ready;
 #include "kui/smash_fat_read_cache.h"
@@ -30,9 +29,9 @@ __asm__(".global __kui_native_fat_read_cache\n.set __kui_native_fat_read_cache,1
 #if KUI_SMASH_NATIVE_MENU
 __asm__(".global __kui_smash_native_fat_read_cache\n.set __kui_smash_native_fat_read_cache,1\n");
 #endif
-static struct kui_smash_fat_read_cache smash_fat_read_cache KUI_STAGE_EARLY(smash_fat_read_cache);
+static struct kui_smash_fat_read_cache smash_fat_read_cache;
 /* Temporary cold-stage scratch. It does not enlarge the resident worker. */
-static struct kui_vc2_ce_vmu_stage_cache native_persist_read_cache KUI_STAGE_EARLY(native_persist_read_cache);
+static struct kui_vc2_ce_vmu_stage_cache native_persist_read_cache;
 static int native_persist_identity(void *context,struct kui_vmu_persist_session_identity *out) {
     struct kui_retail_storage *storage=context;struct kui_vmu_sd_identity id;
     kui_smash_fat_cache_begin_epoch(&smash_fat_read_cache);
