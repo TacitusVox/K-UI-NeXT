@@ -541,7 +541,8 @@ static void pool_placement_tests(void) {
  * costs one source read. Overlap is still reported first. */
 static void pool_size_tests(void) {
     uint8_t boot[0x9000]={0};
-    const uint32_t live=0x8000u,begin=0x8cdb0000u;
+    /* Below the stage window for every lease size (stage_window_tests). */
+    const uint32_t live=0x8000u,begin=0x8c800000u;
     const uint32_t leases[]={KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES,KUI_NATIVE_DUAL_GENERAL_LEASE_BYTES,
         KUI_NATIVE_DUAL_DIAGNOSTIC_LEASE_BYTES};
     unsigned small=0u,ready=0u;
@@ -611,6 +612,53 @@ static void pool_size_tests(void) {
             CHECK(io.reads==1u && io.replays==1u && !io.builds && !io.writes && !io.renames);
         }
     puts("PASS native pool size: a lease over a quarter of the SDK pool is refused for the combined module at three lease sizes; edge, fixed arena, Standard module and saved records keep their answers");
+}
+/* docs/cdda-sakatsuku-diagnosis.md (option A2). Every combined module's
+ * stage runs at 8CE00000..8CF00000 when it takes its lease, with its header
+ * and the placeholder's, from the bottom of the SDK pool. A pool whose lease
+ * span meets that window is refused before launch (Sakatsuku's 8CE80000);
+ * one that ends exactly at the window is admitted. A small pool keeps the
+ * small answer. Nothing is written and the module is unchanged. */
+static void stage_window_tests(void) {
+    uint8_t boot[0x9000]={0};
+    const uint32_t live=0x8000u,lease=KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES,span=lease+64u;
+    const struct kui_native_dual_capability compact={KUI_NATIVE_DUAL_MAGIC0,KUI_NATIVE_DUAL_MAGIC1,
+        1u,KUI_NATIVE_DUAL_CAPABILITY_BYTES,KUI_RETAIL_READER_ASYNC,KUI_RETAIL_READER_ASYNC_EAGER,lease,0u};
+    const struct {uint32_t begin,bytes;enum native_cache_result result;} cases[]={
+        {0x8cdb0000u,0x180000u,NATIVE_CACHE_READY},
+        {0x8ce00000u-span,0x180000u,NATIVE_CACHE_READY},
+        {0x8ce00000u-span+32u,0x180000u,NATIVE_CACHE_POOL_STAGE},
+        {0x8ce80000u,0x180000u,NATIVE_CACHE_POOL_STAGE},
+        {0x0ce80000u,0x180000u,NATIVE_CACHE_POOL_STAGE},
+        {0xace80000u,0x180000u,NATIVE_CACHE_POOL_STAGE},
+        {0x8ce00000u,0x200000u,NATIVE_CACHE_POOL_STAGE},
+        {0x8cefffe0u,0x100020u,NATIVE_CACHE_POOL_SMALL},
+        {0x8c800000u,0x800000u,NATIVE_CACHE_READY}};
+    unsigned refused=0u;
+    for(unsigned i=0;i<sizeof(cases)/sizeof(cases[0]);++i)
+        for(unsigned reader=KUI_RETAIL_READER_ASYNC;reader<=KUI_RETAIL_READER_ASYNC_EAGER;++reader)
+            for(unsigned vmu=0u;vmu<2u;++vmu) {
+                setup(boot,sizeof(boot));allow_persistent_cache=vmu;map.reader=reader;
+                memcpy(module+3072u,&compact,sizeof(compact));memcpy(before,module,sizeof(module));
+                io.forced_program_bytes=live;io.forced_pool=cases[i].begin;io.forced_pool_bytes=cases[i].bytes;
+                io.authored_resolution=true;
+                CHECK(prepare(true,reader,false,"/Games/Stage")==cases[i].result);
+                const bool ready=cases[i].result==NATIVE_CACHE_READY;
+                CHECK(io.reads==1u && io.builds==1u && (io.writes!=0u)==(ready && vmu));
+                if(!ready) {CHECK(!memcmp(before,module,sizeof(module)));++refused;}
+            }
+    CHECK(refused==24u);
+    /* The window is the whole stage range for every lease size; an arena
+     * lease is the whole arena. */
+    struct kui_vmu_native_resolution r={0};
+    r.heap.family=KUI_VMU_NATIVE_HEAP_ARENA;r.call.entry_begin=0x8cf00000u;r.call.entry_bytes=lease;
+    CHECK(!kui_vmu_native_pool_meets_stage(lease,&r));
+    r.call.entry_begin=0x8ce00000u-lease+4u;CHECK(kui_vmu_native_pool_meets_stage(lease,&r));
+    r.call.entry_begin=0x8ce00000u-lease;
+    CHECK(!kui_vmu_native_pool_meets_stage(lease,&r));
+    r.heap.family=KUI_VMU_NATIVE_HEAP_TAIL32;r.call.entry_begin=0x8ce00000u-span;
+    CHECK(!kui_vmu_native_pool_meets_stage(lease,&r) && kui_vmu_native_pool_meets_stage(lease+4u,&r));
+    puts("PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written");
 }
 /* The combined module's stage repeats this complete check on the loaded
  * executable and stops after the bootstrap where it fails. An unproved extent
@@ -919,14 +967,15 @@ static void refusal_tests(void) {
     static const char background[]=" Set Background loading Off";
     static const char install[]=" Install the standalone New reader, or set Background loading Off";
     static const char large[]="This game's program is too large for the Background reader yet.";
+    static const char stage[]="This game's SDK pool lies where the Background reader must run.";
     unsigned spoken=0u,silent=0u;
-    for(int result=NATIVE_CACHE_SKIPPED;result<=NATIVE_CACHE_UNCHECKED;++result)
+    for(int result=NATIVE_CACHE_SKIPPED;result<=NATIVE_CACHE_POOL_STAGE;++result)
         for(unsigned vmu=0u;vmu<2u;++vmu)for(unsigned reader_only=0u;reader_only<2u;++reader_only)
             for(unsigned installed=0u;installed<2u;++installed) {
                 const char *said=native_cache_refusal((enum native_cache_result)result,vmu,reader_only,installed);
                 const bool runs=reader_only && installed;
                 const char *expected=NULL;
-                if(result==NATIVE_CACHE_POOL_SMALL)
+                if(result==NATIVE_CACHE_POOL_SMALL || result==NATIVE_CACHE_POOL_STAGE)
                     expected=vmu?(runs?vmu_off:both):runs?NULL:reader_only?install:background;
                 if(result==NATIVE_CACHE_UNSUPPORTED)
                     expected=runs?NULL:vmu?both:reader_only?install:background;
@@ -935,13 +984,14 @@ static void refusal_tests(void) {
                 if(result==NATIVE_CACHE_UNCHECKED)expected=vmu?both:background;
                 if(!expected) {CHECK(!said);++silent;continue;}
                 /* "Retail boot: " and the first sentence fill a 76-column line. */
-                const char *first=result==NATIVE_CACHE_POOL_SMALL?pool:result==NATIVE_CACHE_UNCHECKED?large:sdk;
+                const char *first=result==NATIVE_CACHE_POOL_SMALL?pool:result==NATIVE_CACHE_UNCHECKED?large:
+                    result==NATIVE_CACHE_POOL_STAGE?stage:sdk;
                 CHECK(said && strlen(first)==76u-13u && !strncmp(said,first,strlen(first)));
                 CHECK(!strcmp(said+strlen(first),expected) && strlen(expected)<=76u);
                 ++spoken;
             }
-    CHECK(spoken==21u && silent==43u);
-    puts("PASS native refusal text: a pool, SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent");
+    CHECK(spoken==28u && silent==44u);
+    puts("PASS native refusal text: a pool (small or in the stage's memory), SDK or unchecked-program refusal names one whole setting that starts the game for each Virtual VMU, reader-only and installed state; every other result is silent");
 }
 /* Test 91: the CD music reader. Its own check refuses with the setting that
  * starts the game: CD music Off alone only where the standalone New module
@@ -952,11 +1002,12 @@ static void cdda_refusal_tests(void) {
         [NATIVE_CACHE_READER_TOO_OLD]="This CD music reader is too old for this game's system library.",
         [NATIVE_CACHE_POOL_SMALL]="This game's pool is too small for the CD music reader's worker.",
         [NATIVE_CACHE_UNSUPPORTED]="The CD music reader can't recognize this game's system library.",
-        [NATIVE_CACHE_UNCHECKED]="This game's program is still too large for the CD music reader."};
+        [NATIVE_CACHE_UNCHECKED]="This game's program is still too large for the CD music reader.",
+        [NATIVE_CACHE_POOL_STAGE]="This game's SDK pool lies where the CD music reader has to run."};
     static const char standalone_first[]="Only standalone New can take this game, but it has no CD music.";
     static const char music[]=" Set CD music Off",both[]=" Set CD music Off and Background loading Off";
     unsigned spoken=0u,silent=0u;
-    for(int result=NATIVE_CACHE_SKIPPED;result<=NATIVE_CACHE_UNCHECKED;++result)
+    for(int result=NATIVE_CACHE_SKIPPED;result<=NATIVE_CACHE_POOL_STAGE;++result)
         for(unsigned standalone=0u;standalone<2u;++standalone)
             for(unsigned installed=0u;installed<2u;++installed) {
                 const char *said=native_cache_cdda_refusal((enum native_cache_result)result,standalone,installed);
@@ -974,7 +1025,7 @@ static void cdda_refusal_tests(void) {
                     !strcmp(said+strlen(sentence),setting) && strlen(setting)<=76u);
                 ++spoken;
             }
-    CHECK(spoken==26u && silent==6u);
+    CHECK(spoken==30u && silent==6u);
     puts("PASS CD music reader refusal text: each refusal names the setting that starts the game; CD music Off alone only where the installed standalone New module takes it");
 }
 /* Exercise a new launch with the disk left intact but fresh package and RAM.
@@ -1445,6 +1496,7 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     exit_rule_tests();
     data_word_tests();
 #endif
+    stage_window_tests();
     uint8_t authored[1024];
     for(unsigned i=0;i<sizeof(authored);i++)authored[i]=(uint8_t)(i*17u+1u);
     repeat_tests(authored,sizeof(authored),true);

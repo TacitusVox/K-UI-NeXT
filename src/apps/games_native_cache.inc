@@ -5,6 +5,7 @@
  * The stage rehashes the loaded executable and always rebinds live ownership. */
 #include "kui/vmu_native_cache_seed.h"
 #include "kui/vmu_native_resolution_cache.h"
+#include "kui/vmu_native_stage_window.h"
 #include "kui/vmu_native_program.h"
 #include "kui/native_sdk_sci_family.h"
 #include "kui/native_sdk_proof_capability.h"
@@ -15,7 +16,7 @@
 
 enum native_cache_result {NATIVE_CACHE_SKIPPED,NATIVE_CACHE_READY,NATIVE_CACHE_CANCELLED,
     NATIVE_CACHE_POOL_OVERLAP,NATIVE_CACHE_READER_TOO_OLD,NATIVE_CACHE_POOL_SMALL,
-    NATIVE_CACHE_UNSUPPORTED,NATIVE_CACHE_UNCHECKED};
+    NATIVE_CACHE_UNSUPPORTED,NATIVE_CACHE_UNCHECKED,NATIVE_CACHE_POOL_STAGE};
 /* This reports only a completed source read, independently of whether an
  * optional SDK mapping can be built. It never grants cache/live ownership.
  * crc_known alone is a program read in pieces because it could not be held
@@ -142,6 +143,7 @@ static bool native_cache_pool_small(uint32_t lease,const struct kui_vmu_native_r
 #define NATIVE_CACHE_SAYS_POOL "This game's memory pool is too small for the Background worker."
 #define NATIVE_CACHE_SAYS_SDK "Background loading cannot recognize this game's system library."
 #define NATIVE_CACHE_SAYS_LARGE "This game's program is too large for the Background reader yet."
+#define NATIVE_CACHE_SAYS_STAGE "This game's SDK pool lies where the Background reader must run."
 #define NATIVE_CACHE_SET_BOTH " Set Background loading Off and Virtual VMU Off; saves then need a real VMU"
 #define NATIVE_CACHE_SET_VMU " Set Virtual VMU Off; saves then need a real VMU"
 #define NATIVE_CACHE_SET_BACKGROUND " Set Background loading Off"
@@ -156,6 +158,13 @@ static const char *native_cache_refusal(enum native_cache_result result,bool vmu
             NATIVE_CACHE_SAYS_POOL NATIVE_CACHE_SET_BOTH;
         if(!runs)return reader_only?NATIVE_CACHE_SAYS_POOL NATIVE_CACHE_SET_INSTALL:
             NATIVE_CACHE_SAYS_POOL NATIVE_CACHE_SET_BACKGROUND;
+    }
+    /* A pool in the stage's window: the same settings as a small pool. */
+    if(result==NATIVE_CACHE_POOL_STAGE) {
+        if(vmu_on)return runs?NATIVE_CACHE_SAYS_STAGE NATIVE_CACHE_SET_VMU:
+            NATIVE_CACHE_SAYS_STAGE NATIVE_CACHE_SET_BOTH;
+        if(!runs)return reader_only?NATIVE_CACHE_SAYS_STAGE NATIVE_CACHE_SET_INSTALL:
+            NATIVE_CACHE_SAYS_STAGE NATIVE_CACHE_SET_BACKGROUND;
     }
     /* An executable the SDK check does not recognize runs with the
      * reader-only module under Virtual VMU On too, without a virtual card,
@@ -190,6 +199,7 @@ static const char *native_cache_refusal(enum native_cache_result result,bool vmu
 #define NATIVE_CACHE_CDDA_SAYS_LARGE "This game's program is still too large for the CD music reader."
 #define NATIVE_CACHE_CDDA_SAYS_OLD "This CD music reader is too old for this game's system library."
 #define NATIVE_CACHE_CDDA_SAYS_OVERLAP "This game's SDK pool covers its program; no lease for CD music."
+#define NATIVE_CACHE_CDDA_SAYS_STAGE "This game's SDK pool lies where the CD music reader has to run."
 #define NATIVE_CACHE_CDDA_SAYS_STANDALONE "Only standalone New can take this game, but it has no CD music."
 #define NATIVE_CACHE_CDDA_SET_MUSIC " Set CD music Off"
 #define NATIVE_CACHE_CDDA_SET_BOTH " Set CD music Off and Background loading Off"
@@ -205,6 +215,7 @@ static const char *native_cache_cdda_refusal(enum native_cache_result result,boo
     case NATIVE_CACHE_UNCHECKED:return NATIVE_CACHE_CDDA_SAYS_LARGE NATIVE_CACHE_CDDA_SET_BOTH;
     case NATIVE_CACHE_READER_TOO_OLD:return NATIVE_CACHE_CDDA_SAYS_OLD NATIVE_CACHE_CDDA_SET_BOTH;
     case NATIVE_CACHE_POOL_OVERLAP:return NATIVE_CACHE_CDDA_SAYS_OVERLAP NATIVE_CACHE_CDDA_SET_BOTH;
+    case NATIVE_CACHE_POOL_STAGE:return NATIVE_CACHE_CDDA_SAYS_STAGE NATIVE_CACHE_CDDA_SET_BOTH;
     default:return NULL;
     }
 }
@@ -461,7 +472,8 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
            !proof &&
 #endif
            (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
-                              !native_cache_pool_small(dual_lease,&work->resolution))) &&
+                              !native_cache_pool_small(dual_lease,&work->resolution) &&
+                              !kui_vmu_native_pool_meets_stage(dual_lease,&work->resolution))) &&
            kui_native_reader_admits_sdk_proof(package->data,package->info.payload_bytes,dual,&work->resolution) &&
            !native_cache_file_publish(path,work->wire,work->compare,cancel)) {
             if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
@@ -507,6 +519,15 @@ admit:
             work->resolution.call.entry_bytes/1024u,dual_lease/1024u);
         native_cache_standalone(boot,map,standalone);
         result=NATIVE_CACHE_POOL_SMALL;
+        goto finished;
+    }
+    /* docs/cdda-sakatsuku-diagnosis.md: the stage still runs where it takes
+     * the lease, and its own placement check would stop after the bootstrap. */
+    if(dual && kui_vmu_native_pool_meets_stage(dual_lease,&work->resolution)) {
+        if(log)log("Native reader: SDK pool at %08X meets the reader's memory (8CE00000-8CF00000)",
+            (unsigned)work->resolution.call.entry_begin);
+        native_cache_standalone(boot,map,standalone);
+        result=NATIVE_CACHE_POOL_STAGE;
         goto finished;
     }
     const bool arena=work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_ARENA;
