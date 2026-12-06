@@ -176,3 +176,11 @@ dirty aliases have retired. Never refresh the expected checksum from changed
 guest memory, ignore padding, or execute an unchecked repair. Apply the same
 lifetime rule to shared loader integrations; it is not a title-specific CRC
 exception. Preservation and console qualification remain separate checks.
+
+## Leases from the game's pool
+
+A reader's lease can starve a game whose pool passes K-UI's quarter rule:
+the game fills its pool gradually and hangs later. Before changing a lease's
+size or the pool rules, check every band of pools in the sweep against
+[the standing note](lease-starves-pool.md). A smaller lease must not newly
+admit a pool that the game takes all at once at startup.

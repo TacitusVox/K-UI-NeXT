@@ -289,6 +289,17 @@ unasked, whether or not the owner is watching.
 - Where something is left unmeasured for that reason, say so plainly in the
   record and the report. Do not widen the work to close it.
 
+## A reader's lease can starve the game
+
+A reader that keeps running beside the game (Background New, CD music)
+takes a lease from the bottom of the game's SDK pool. A game that fills its
+pool gradually then hangs later, with no reader page, even though K-UI's
+quarter rule passed it (Sakatsuku 2, 6 December 2026). When a game hangs
+only with such a reader, read
+[docs/lease-starves-pool.md](docs/lease-starves-pool.md) before any other
+study. A smaller lease is designed, not built:
+[docs/cdda-small-lease.md](docs/cdda-small-lease.md).
+
 ## Shelved work
 
 When the owner asks what is left to fix (for example "What can we still

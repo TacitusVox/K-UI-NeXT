@@ -56,6 +56,10 @@ allocator descriptor is the diagnosis's
   - one call at `8C162460` whose size is set by earlier calls.
   Sizes computed at run time cannot be totalled from the code, so a run is
   needed.
+  - Correction, 6 December 2026: a second stub, `8C01EA12`, reaches the
+    same body with eleven more callers, among them the failing call. The
+    hook sits in the body, so the run saw them all
+    ([the small-lease design](cdda-small-lease.md#what-the-game-asks-for)).
 - **The failure path.** The allocate body is the reviewed one
   (`heap_bottom_allocate_words`, 103 halfwords, bound in full before the
   lease is taken). When its search wraps around without a fit, it falls

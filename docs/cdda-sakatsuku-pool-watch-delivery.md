@@ -154,7 +154,8 @@ The owner's video at 16:04 CST, read in `docs/evidence/cdda-sakatsuku-pool-watch
 
 **Not known:**
 - Only the first failure is seen, so whether later requests need more is not known.
-- The caller was not read against the game's code.
+- The caller was not read against the game's code. Read since:
+  [the small-lease design](cdda-small-lease.md#what-the-game-asks-for).
 
 **Next, by the table:** a design question.
 - A smaller lease for this pool, or a home for the worker outside the pool.

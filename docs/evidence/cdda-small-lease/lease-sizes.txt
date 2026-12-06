@@ -1,0 +1,121 @@
+== native-worker
+text 47460
+   18820 vmu_native_passive
+    7556 toy_cdda_output
+    3988 vmu_native_layout
+    2884 vmu_native_runtime
+    2064 vmu_native_heap
+    2034 vmu_native_live
+    1630 toy_cdda_player
+    1062 sci_sd_storage
+     932 sd_reader
+     916 vmu_native_lifetime
+     816 retail_display
+     704 native_return_hardware
+     688 native_trace_hooks
+     638 vmu_backing
+     532 native_passive_hooks
+     512 native_sdk_coherence_hooks
+     504 vmu_native_sdk_coherence
+     504 toy_cdda_card
+     248 vmu_native_patch
+     228 toy_return_hardware
+     132 minic
+rodata 2657
+    2144 vmu_native_passive
+     280 retail_display
+data 12
+bss 15745
+   13864 vmu_native_passive
+    1344 toy_cdda_card
+     348 toy_cdda_output
+     136 toy_cdda_player
+data and bss symbols of 128 bytes or more
+    4096 _issued_chain_storage
+    4096 _captured
+    3072 __vmu_native_worker_stack_bottom
+    2368 _config
+    1312 _kui_toy_cdda_mail
+     640 _chain_frames
+     616 _lifetime_plan
+     512 _protected_ranges
+     456 _live_plan
+     384 _hook_witness
+     348 _kui_toy_cdda_output
+     192 _receivers
+     188 _controller_pair
+     136 _kui_toy_cdda_drive
+code symbols of 300 bytes or more
+    3740 _kui_vmu_native_layout_bind_checked
+    3296 _kui_toy_cdda_output_heartbeat
+    2644 _kui_vmu_native_runtime_check
+    2400 _kui_vmu_native_passive_complete
+    2196 _kui_vmu_native_passive_arm
+    1760 _report
+    1412 _kui_vmu_native_live_check
+    1376 _toy_report_wire.isra.0
+    1096 _kui_vmu_native_passive_submit
+    1092 _owned
+     884 _kui_vmu_native_passive_split_submit
+     792 _kui_toy_cdda_player_visit
+     752 _kui_vmu_native_lifetime_prepare
+     748 _controller_layout_valid
+     704 _chain
+     640 _kui_vmu_native_readonly_release_check
+     592 _kui_sci_sd_write
+     584 _kui_vmu_native_live_prepare
+     560 _controller_shutdown_source
+     512 _kui_vmu_native_heap_lease_valid_with_release
+     504 _transfer_frame_valid
+     468 _kui_vmu_sd_identity_read
+     444 _identity
+     436 _metadata
+     436 _fill
+     428 _kui_vmu_native_persistent_sd_transaction
+     420 _kui_vmu_native_sdk_coherence_prepare
+     420 _kui_toy_cdda_card_heartbeat
+     400 _retail_display_line
+     388 _transfer_sdk_context_valid
+     376 _controller_visit
+     364 _controller_suspended
+     308 _kui_vmu_native_runtime_fault
+== native-ra-aux
+text 22420
+   14248 native_readahead_aux
+    4558 toy_wire_stream
+    1288 native_ra_aux_entry
+     832 mode1_erasure
+     584 hash
+     442 retail_cursor
+     136 native_readahead_cache
+     132 minic
+     108 libgcc.a(_udivsi3
+rodata 12
+data 1856
+    1856 native_readahead_aux
+bss 2125
+    2049 hash
+data and bss symbols of 128 bytes or more
+    2048 _table.1
+    1856 _kui_native_readahead_aux_context
+    1792 __native_ra_stack_bottom
+code symbols of 300 bytes or more
+    3880 _kui_native_readahead_aux_dispatch
+    1616 _toy_ahead_pump
+    1500 _kui_wire_next
+    1406 _toy_movie_ahead
+    1324 _toy_cdda_fill
+    1008 _toy_ahead_write
+     988 _kui_native_readahead_aux_init
+     952 _timer_look
+     608 _kui_mode1_fill_lost
+     592 _kui_wire_start
+     470 _kui_toy_movie_exit_hook
+     440 _kui_wire_service
+     404 _timer_choose
+     400 _wire_handoff
+     376 _toy_ahead_publish
+     366 _locate
+     356 _kui_toy_movie_ahead_update
+     332 _kui_wire_stop
+     320 _wire_capture
