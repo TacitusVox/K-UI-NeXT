@@ -1,6 +1,6 @@
 # Sakatsuku Tokudaigo 1 and 2: the CD music reader's stop page
 
-Status: **diagnosis, 6 December 2026. Nothing built.** The console result
+Status: **diagnosis, 6 December 2026. Option A2 built the same day (below).** The console result
 is in [round 2's record](cdda-data-word-round-2.md#on-the-console-6-december).
 Evidence: `docs/evidence/cdda-sakatsuku-diagnosis/`.
 
@@ -100,6 +100,35 @@ installed New reader's stage (`8CEC5AE8`).
 
 So option B would win two discs, each with one 70-second audio track
 that may or may not be played. Options A or A2 give both a clean refusal.
+
+## Option A2: the build
+
+The owner, 6 December 2026: "I kind of want to not deal with those two
+games again, so build A2 so we can figure out how to fix it for those two
+games". Option B is a later step and is not started.
+
+- **The rule** (`include/kui/vmu_native_stage_window.h`). For either
+  Background reader, K-UI takes the memory the stage's lease would cover:
+  the lease and its two 32-byte headers from the bottom of the pool, or
+  the whole arena for an arena pool. If that memory meets `8CE00000` to
+  `8CF00000` in any RAM alias, K-UI refuses before launch. A span that
+  ends exactly at `8CE00000` is admitted.
+- **The order.** After the program-overlap and pool-size checks: a pool
+  too small keeps its own line. A saved proof record is not published
+  for such a pool, and a saved mapping hint is not used for it.
+- **The lines.** Like the pool-size refusal, each names a whole setting
+  that starts the game:
+  - CD music reader: where the installed standalone New reader takes the
+    game, the existing line "Only standalone New can take this game, but
+    it has no CD music. Set CD music Off". Otherwise "This game's SDK pool
+    lies where the CD music reader has to run. Set CD music Off and
+    Background loading Off".
+  - New and New (eager): "This game's SDK pool lies where the Background
+    reader must run.", then the same setting a small pool names
+    (Virtual VMU Off, the standalone reader, or Background loading Off).
+- **Not changed.** The Standard reader, the readers' own checks, every
+  module, every other refusal.
+- **Cost.** By the sweep above, Sakatsuku 1 and 2 only.
 
 ## Not established
 
