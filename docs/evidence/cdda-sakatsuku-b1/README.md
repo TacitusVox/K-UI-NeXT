@@ -42,3 +42,4 @@ from `../cdda-sakatsuku-diagnosis/`.
 | `package-README.txt`, `package-INVENTORY.json`, `package-SHA256SUMS.txt` | As in the archive |
 | `kui-runtime-389f5acbe5d2.kui`, `retail-native-cdda-41d5b94ad737.kui` | The delivered K-UI and reader (withdrawn 6 December 2026) |
 | `console-2026-12-06/reading.txt` | The owner's video of 6 December, page by page, and its reading |
+| `console-2026-12-06/STREAM.TXT` | The owner's report file, returned the same day: slots 011 and 012 are the two B1 launches |

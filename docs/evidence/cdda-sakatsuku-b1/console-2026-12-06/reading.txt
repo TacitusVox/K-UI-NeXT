@@ -135,9 +135,10 @@ Not ruled out
   against the study's descent (a reading of the code, not a run).
 
 Not established
-- Which of the two games the video shows.
+- Which of the two games the video shows. Later answered by the report
+  file (STREAM.TXT, returned the same day): slot 012, Sakatsuku 2.
 - Whether the game ran during the black 2.7 s, and what it did then.
-- Report slot 012 in KUI/SURVEY/STREAM.TXT on the card. It may hold
-  this launch's record, but the file was not returned.
-- Sakatsuku with CD music Off on the B1 K-UI. That route is unchanged,
-  but this K-UI was not run with it.
+- Report slot 012: returned later the same day. It holds the launch
+  record only; its later parts are empty.
+- Sakatsuku with CD music Off on the B1 K-UI. The owner, later the same
+  day: "I tried them with CD music off and they booted fine".

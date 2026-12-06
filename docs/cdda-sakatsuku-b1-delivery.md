@@ -199,7 +199,7 @@ reading, with each page's text, is in
 
 - **The report file.** If the card is unchanged, `KUI/SURVEY/STREAM.TXT` may
   hold this launch in slot 012. Reading it needs no build.
-- **A one-run diagnostic.** This is the B1 pair again, with one addition: the
+- **A one-run diagnostic** ([its spec](cdda-sakatsuku-pool-watch.md)). This is the B1 pair again, with one addition: the
   game's pool is watched, and how much was free is recorded when an
   allocation fails. It answers whether the pool is the cause, and by how
   much. Cost: a written spec, one reader and K-UI build, and one console run.
@@ -208,10 +208,12 @@ reading, with each page's text, is in
 ## Not established
 
 - **Whether the pool is the cause.** Nothing on screen shows an allocation.
-- **Which of the two games the video shows.** The owner reports that neither
-  boots.
-- **The B1 K-UI with CD music Off.** That route is unchanged, but it was not
-  run.
+- **Which game the video shows:** Sakatsuku 2. The report file
+  (`console-2026-12-06/STREAM.TXT`) has slot 011 for Sakatsuku 1 and slot
+  012 for Sakatsuku 2, both on reader `41d5b94ad737`, and slot 012 matches
+  the video. Its later parts are empty: nothing was saved after hand-back.
+- **The B1 K-UI with CD music Off:** the owner, 6 December 2026: "I tried
+  them with CD music off and they booted fine".
 - **The rest of the README's asks:** the no-change games, and the five "if
   owned" ones. They were not reported, and the revert makes them moot.
 - **A2 on a console.** A2 has not been seen yet. Its Diagnostics line and its
