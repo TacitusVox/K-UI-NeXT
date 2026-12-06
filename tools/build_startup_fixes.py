@@ -33,6 +33,7 @@ FILES = ("include/kui/stage_leftover_clear.h", "include/kui/game_tv60.h",
          "include/kui/game_tv60_catalog.inc", "src/loader/stage_startup_fix_policy.h",
          "src/loader/stage_leftover_clear_leaf.inc", "src/loader/native_game_vga_stage.inc")
 STAGE = "src/loader/retail_stage.c"
+TARGET = "include/kui/target.h"
 # The fixes' own lines in retail_stage.c, each found exactly once in the
 # revision and placed after an anchor found exactly once in the replayed tree.
 POLICY_INCLUDE = '#include "stage_startup_fix_policy.h"\n'
@@ -81,6 +82,12 @@ def fix_update(tree, revision, log):
     for name in FILES:
         (tree / name).parent.mkdir(parents=True, exist_ok=True)
         (tree / name).write_bytes(show(revision, name))
+    # The policy header's target macro: older sources lack the header, which
+    # only defines KUI_ON_CONSOLE and KUI_SH_COMPILER.
+    target = tree / TARGET
+    require(not target.exists() or target.read_bytes() == show(revision, TARGET),
+            "Replayed tree has another " + TARGET)
+    target.write_bytes(show(revision, TARGET))
     new = show(revision, STAGE).decode()
     for needle, what in ((POLICY_INCLUDE, "policy include"), (CLEAR_CALL, "clear call"),
                          (TV60_CALL, "TV call"), (TV60_ERROR, "TV error")):
@@ -99,7 +106,7 @@ def fix_update(tree, revision, log):
     (tree / STAGE).write_text(old)
     with log.open("a") as f:
         f.write("start-up fixes from %s: %s and %s\n" % (revision, ", ".join(FILES), STAGE))
-    return list(FILES) + [STAGE]
+    return list(FILES) + [TARGET, STAGE]
 
 
 def stage_facts(directory):
