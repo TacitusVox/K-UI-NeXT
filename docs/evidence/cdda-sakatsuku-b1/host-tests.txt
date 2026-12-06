@@ -1,0 +1,14 @@
+K-UI host tests after commit 3 (ac07d57f), 6 December 2026, in the session checkout.
+
+make test-games-native-cache        Native launcher cache: 151118 checks passed. New line:
+  PASS native stage live limit: the KUISTL01 record ends the window at its limit for an SDK pool; Sakatsuku's pool is
+  admitted only with it, in every alias, reader and Virtual VMU setting; a wrong version, a limit out of range, the CE
+  record and an arena keep the whole window; pools below the limit still refused
+make test-games-native-cache-hint   Native mapping hints: 1688 checks passed
+make test-native-exit-rules         Exit rules: the host tests passed in each build state
+make test-shared-game-launch        exit 0 (synthetic CD music reader)
+make test-games-native-cdda-route CDDA_READER_MODULE=build/b1-41d5b94ad737/retail-toy-test-105.kui
+                                    exit 0: PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD
+                                    music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter
+                                    route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each
+                                    refusal names its setting and leaves the card unchanged

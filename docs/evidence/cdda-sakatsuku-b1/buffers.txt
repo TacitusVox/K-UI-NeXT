@@ -1,0 +1,25 @@
+_native_persist_read_cache 8ce6f700..8ce97d60 (165472 bytes): named by 7 functions
+  _allocation_safe                             REACHED       address taken: literal in _kui_native_stage_discover_image, literal in _kui_vmu_observe_stage_install, literal in _native_arena_install, literal in _native_resolution_replay
+  _native_persist_fat_read_one                 not reached   address taken: literal in _native_persist_read
+  _native_persist_fat_read_window              not reached   address taken: literal in _native_persist_read
+  _native_persist_identity                     not reached   address taken: literal in _native_persist_storage_init
+  _native_persist_read                         not reached   address taken: literal in _native_persist_storage_init
+  _native_persist_sync                         not reached   address taken: literal in _native_persist_identity, literal in _native_persist_storage_init
+  _native_persist_write                        not reached   address taken: literal in _native_persist_storage_init
+_scramble_index 8ceaa434..8ceca434 (131072 bytes): named by 1 functions
+  _kui_retail_stage_main                       not reached   address taken: nowhere
+_native_persist_work 8ce9bde0..8ceaa434 (58964 bytes): named by 4 functions
+  _native_persist_fat_read_one                 not reached   address taken: literal in _native_persist_read
+  _native_persist_fat_read_window              not reached   address taken: literal in _native_persist_read
+  _native_persist_read                         not reached   address taken: literal in _native_persist_storage_init
+  _native_persist_storage_init                 not reached   address taken: literal in _kui_retail_stage_main
+_raw_boot 8ceca434..8ced3734 (37632 bytes): named by 2 functions
+  _kui_retail_stage_main                       not reached   address taken: nowhere
+  _movie_iso_read                              not reached   address taken: literal in _kui_retail_stage_main
+_smash_fat_read_cache 8ce97d60..8ce9bde0 (16512 bytes): named by 6 functions
+  _native_persist_identity                     not reached   address taken: literal in _native_persist_storage_init
+  _native_persist_read                         not reached   address taken: literal in _native_persist_storage_init
+  _native_persist_storage_init                 not reached   address taken: literal in _kui_retail_stage_main
+  _native_persist_sync                         not reached   address taken: literal in _native_persist_identity, literal in _native_persist_storage_init
+  _native_persist_write                        not reached   address taken: literal in _native_persist_storage_init
+  _physical_read                               not reached   address taken: literal in _kui_retail_stage_main

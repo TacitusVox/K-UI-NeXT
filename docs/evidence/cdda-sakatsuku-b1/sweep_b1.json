@@ -1,0 +1,4832 @@
+{
+"002-T36813D-05-102-DALMATIANS": {
+"bytes": 734176,
+"cdda": {
+"ok": false
+},
+"extent": 734176
+},
+"007-T-9706D-50-4WHEELTHUNDER": {
+"bytes": 3662048,
+"cdda": {
+"ok": false
+},
+"extent": 3662048
+},
+"008-T-9708N-4WHEELTHUNDER": {
+"bytes": 3661856,
+"cdda": {
+"ok": false
+},
+"extent": 3661856
+},
+"022-T6807M-AERO-DANCING-I": {
+"bytes": 7191794,
+"cdda": {
+"ok": false
+},
+"extent": 7191794
+},
+"023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+"bytes": 7254546,
+"cdda": {
+"ok": false
+},
+"extent": 7254546
+},
+"032-T9502M-AIRFORCE-DELTA": {
+"bytes": 1641376,
+"cdda": {
+"ok": false
+},
+"extent": 1641376
+},
+"033-T9501N-AIRFORCE-DELTA": {
+"bytes": 1639040,
+"cdda": {
+"ok": false
+},
+"extent": 1639040
+},
+"039-MK-51171-ALIENFRONT-ONLINE": {
+"bytes": 2307169,
+"cdda": {
+"ok": false
+},
+"extent": 2307169
+},
+"040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+"bytes": 820304,
+"cdda": {
+"ok": false
+},
+"extent": 820304
+},
+"042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+"bytes": 820336,
+"cdda": {
+"ok": false
+},
+"extent": 820336
+},
+"046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+"bytes": 820400,
+"cdda": {
+"ok": false
+},
+"extent": 820400
+},
+"052-T40509D-50-AQUA-GT": {
+"bytes": 515276,
+"cdda": {
+"ok": false
+},
+"extent": 515276
+},
+"054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+"bytes": 1609084,
+"cdda": {
+"ok": false
+},
+"extent": 1609084
+},
+"055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+"bytes": 2035892,
+"cdda": {
+"ok": false
+},
+"extent": 2035892
+},
+"056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+"bytes": 2024780,
+"cdda": {
+"ok": false
+},
+"extent": 2024780
+},
+"063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+"bytes": 559616,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354221888,
+"pool_bytes": 11365568,
+"proof": false,
+"small": false
+},
+"extent": 559616
+},
+"066-T7011D-50-BANGAI-O": {
+"bytes": 564160,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354226624,
+"pool_bytes": 11360832,
+"proof": false,
+"small": false
+},
+"extent": 564160
+},
+"067-T40217N-BANGAI-O": {
+"bytes": 564160,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354226656,
+"pool_bytes": 11360800,
+"proof": false,
+"small": false
+},
+"extent": 564160
+},
+"094-T41802M-BOKU-DORAEMON": {
+"bytes": 978148,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351580992,
+"pool_bytes": 14006464,
+"proof": false,
+"small": false
+},
+"extent": 978148
+},
+"095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+"bytes": 1492928,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351796384,
+"pool_bytes": 13791072,
+"proof": false,
+"small": false
+},
+"extent": 1492928
+},
+"1017-MK-51010-RIPPIN-RIDERS": {
+"bytes": 1395392,
+"cdda": {
+"ok": false
+},
+"extent": 1395392
+},
+"1018-T22901D-50-ROADSTERS": {
+"bytes": 840576,
+"cdda": {
+"ok": false
+},
+"extent": 840576
+},
+"1019-T22901N-ROADSTERS-RC7": {
+"bytes": 815104,
+"cdda": {
+"ok": false
+},
+"extent": 815104
+},
+"1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+"bytes": 547588,
+"cdda": {
+"ok": false
+},
+"extent": 547588
+},
+"1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+"bytes": 583904,
+"cdda": {
+"ok": false
+},
+"extent": 583904
+},
+"1024-T40001M-RUNE-CASTER": {
+"bytes": 975748,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2361393152,
+"pool_bytes": 4194304,
+"proof": false,
+"small": false
+},
+"extent": 975748
+},
+"1026-9D-0800-50-RUSH-2049": {
+"bytes": 1131300,
+"cdda": {
+"ok": false
+},
+"extent": 1131300
+},
+"1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+"bytes": 2949120,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": true,
+"meets_window": true,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2364014592,
+"pool_bytes": 1572864,
+"proof": true,
+"small": false
+},
+"extent": 2949120
+},
+"1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+"bytes": 2949120,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": true,
+"meets_window": true,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2364014592,
+"pool_bytes": 1572864,
+"proof": true,
+"small": false
+},
+"extent": 2949120
+},
+"1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+"bytes": 1122692,
+"cdda": {
+"ok": false
+},
+"extent": 1122692
+},
+"1068-T-9707N-RUSH-2049": {
+"bytes": 1123492,
+"cdda": {
+"ok": false
+},
+"extent": 1123492
+},
+"107-T45801M-PACHITTECHONMAGE": {
+"bytes": 1586164,
+"cdda": {
+"ok": false
+},
+"extent": 1586164
+},
+"1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+"bytes": 1952868,
+"cdda": {
+"ok": false
+},
+"extent": 1952868
+},
+"1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+"bytes": 1992228,
+"cdda": {
+"ok": false
+},
+"extent": 1992228
+},
+"1079-MK-5105350-SEGAGT": {
+"bytes": 1956804,
+"cdda": {
+"ok": false
+},
+"extent": 1956804
+},
+"1080-MK-51053-SEGAGT": {
+"bytes": 1763040,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354701344,
+"pool_bytes": 10886112,
+"proof": false,
+"small": false
+},
+"extent": 1763040
+},
+"1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+"bytes": 1768480,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354222656,
+"pool_bytes": 11364800,
+"proof": false,
+"small": false
+},
+"extent": 1768480
+},
+"1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+"bytes": 1779840,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354772864,
+"pool_bytes": 10814592,
+"proof": false,
+"small": false
+},
+"extent": 1779840
+},
+"1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+"bytes": 212324,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349293664,
+"pool_bytes": 16293792,
+"proof": false,
+"small": false
+},
+"extent": 212324
+},
+"1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+"bytes": 1089680,
+"cdda": {
+"ok": false
+},
+"extent": 1089680
+},
+"1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+"bytes": 1089744,
+"cdda": {
+"ok": false
+},
+"extent": 1089744
+},
+"1094-MK51083-50-SWWS-2000-EE": {
+"bytes": 1386340,
+"cdda": {
+"ok": false
+},
+"extent": 1386340
+},
+"1096-6107747-RAYBLADE-TRIAL1": {
+"bytes": 944260,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353784224,
+"pool_bytes": 11803232,
+"proof": true,
+"small": false
+},
+"extent": 944260
+},
+"1097-T42201M-RAYBLADE": {
+"bytes": 1135588,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353671872,
+"pool_bytes": 11915584,
+"proof": false,
+"small": false
+},
+"extent": 1135588
+},
+"1098-T15003M-EXPENDABLE": {
+"bytes": 4932582,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2353808352,
+"pool_bytes": 11779104,
+"proof": false,
+"small": false
+},
+"extent": 4932582
+},
+"1102-T38805M-SENGOKUTURB-FID": {
+"bytes": 390788,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350935968,
+"pool_bytes": 14651488,
+"proof": false,
+"small": false
+},
+"extent": 390788
+},
+"1107-T38802M-SEVENTH-CROSS": {
+"bytes": 1725088,
+"cdda": {
+"ok": false
+},
+"extent": 1725088
+},
+"1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+"bytes": 1709892,
+"cdda": {
+"ok": false
+},
+"extent": 1709892
+},
+"1109-T8104D-58-SHADOWMAN": {
+"bytes": 1613020,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352016224,
+"pool_bytes": 13571232,
+"proof": false,
+"small": false
+},
+"extent": 1613020
+},
+"1110-T8104D-18-SHADOWMAN": {
+"bytes": 1611260,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352014464,
+"pool_bytes": 13572992,
+"proof": false,
+"small": false
+},
+"extent": 1611260
+},
+"1111-T-8106N-SHADOWMAN": {
+"bytes": 1612476,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352015680,
+"pool_bytes": 13571776,
+"proof": false,
+"small": false
+},
+"extent": 1612476
+},
+"1112-T-8106N-SHADOWMAN": {
+"bytes": 1610812,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352014016,
+"pool_bytes": 13573440,
+"proof": false,
+"small": false
+},
+"extent": 1610812
+},
+"1114-MK-5105950-SHENMUE": {
+"bytes": 2755492,
+"cdda": {
+"ok": false
+},
+"extent": 2755492
+},
+"1117-MK-5105950-SHENMUE": {
+"bytes": 5054464,
+"cdda": {
+"ok": false
+},
+"extent": 5054464
+},
+"1118-MK-51059-SHENMUE": {
+"bytes": 2695540,
+"cdda": {
+"ok": false
+},
+"extent": 2695540
+},
+"1121-MK-51059-SHENMUE": {
+"bytes": 5054464,
+"cdda": {
+"ok": false
+},
+"extent": 5054464
+},
+"1122-HDR-0016-SHENMUE": {
+"bytes": 2709860,
+"cdda": {
+"ok": false
+},
+"extent": 2709860
+},
+"1125-HDR-0016-SHENMUE": {
+"bytes": 5054464,
+"cdda": {
+"ok": false
+},
+"extent": 5054464
+},
+"1126-HDR-0016-SHENMUE": {
+"bytes": 5054464,
+"cdda": {
+"ok": false
+},
+"extent": 5054464
+},
+"1127-MK-5118450-SHENMUE2-EU": {
+"bytes": 3196456,
+"cdda": {
+"ok": false
+},
+"extent": 3196456
+},
+"1131-HDR-0164-SHENMUE2": {
+"bytes": 3179576,
+"cdda": {
+"ok": false
+},
+"extent": 3179576
+},
+"1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+"bytes": 1026720,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350554560,
+"pool_bytes": 15032896,
+"proof": true,
+"small": false
+},
+"extent": 1026720
+},
+"1146-6107134-SHUTOKOU-BATTLE": {
+"bytes": 1089504,
+"cdda": {
+"ok": false
+},
+"extent": 1089504
+},
+"1147-T30801M-SHUTOKOU-BATTLE": {
+"bytes": 1071264,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2363162624,
+"pool_bytes": 458752,
+"proof": false,
+"small": true
+},
+"extent": 1071264
+},
+"1167-T15104D-50-SLAVE-ZERO": {
+"bytes": 1327792,
+"cdda": {
+"ok": false
+},
+"extent": 1327792
+},
+"1168-T15106N-SLAVE-ZERO": {
+"bytes": 1325808,
+"cdda": {
+"ok": false
+},
+"extent": 1325808
+},
+"1169-T15106N-SLAVE-ZERO": {
+"bytes": 1326320,
+"cdda": {
+"ok": false
+},
+"extent": 1326320
+},
+"1173-MK-5101050-SNOW-SURFERS": {
+"bytes": 1396352,
+"cdda": {
+"ok": false
+},
+"extent": 1396352
+},
+"1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+"bytes": 773008,
+"cdda": {
+"ok": false
+},
+"extent": 773008
+},
+"1195-T41401D-50-SOUL-FIGHTER": {
+"bytes": 677220,
+"cdda": {
+"ok": false
+},
+"extent": 677220
+},
+"1196-T41401N-SOUL-FIGHTER": {
+"bytes": 675204,
+"cdda": {
+"ok": false
+},
+"extent": 675204
+},
+"1204-T-8112D-50-SOUTH-PARK-RALLY": {
+"bytes": 1184772,
+"cdda": {
+"ok": false
+},
+"extent": 1184772
+},
+"1205-T-8116N-SOUTH-PARK-RALLY": {
+"bytes": 1182628,
+"cdda": {
+"ok": false
+},
+"extent": 1182628
+},
+"1208-6107368-SPACECHANNEL5": {
+"bytes": 2555904,
+"cdda": {
+"ok": false
+},
+"extent": 2555904
+},
+"1209-HDR-0029-SPACECHANNEL5": {
+"bytes": 2490368,
+"cdda": {
+"ok": false
+},
+"extent": 2490368
+},
+"1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+"bytes": 1004180,
+"cdda": {
+"ok": false
+},
+"extent": 1004180
+},
+"1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+"bytes": 847492,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354223040,
+"pool_bytes": 11364416,
+"proof": false,
+"small": false
+},
+"extent": 847492
+},
+"1218-T17702D-50-SPEED-DEVILS": {
+"bytes": 3565030,
+"cdda": {
+"ok": false
+},
+"extent": 3565030
+},
+"1219-T17702M-SPEED-DEVILS": {
+"bytes": 3564678,
+"cdda": {
+"ok": false
+},
+"extent": 3564678
+},
+"1220-T17702N-SPEED-DEVILS": {
+"bytes": 3564486,
+"cdda": {
+"ok": false
+},
+"extent": 3564486
+},
+"1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+"bytes": 506932,
+"cdda": {
+"ok": false
+},
+"extent": 506932
+},
+"1223-T13008N-SPIDER-MAN": {
+"bytes": 3854308,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352599040,
+"pool_bytes": 12988416,
+"proof": true,
+"small": false
+},
+"extent": 3854308
+},
+"1224-T13008N-SPIDER-MAN": {
+"bytes": 3851620,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352596352,
+"pool_bytes": 12991104,
+"proof": true,
+"small": false
+},
+"extent": 3851620
+},
+"1230-6107181-STAR-GLADIATOR-2": {
+"bytes": 9513816,
+"cdda": {
+"ok": false
+},
+"extent": 9513816
+},
+"1231-T1204M-STAR-GLADIATOR-2": {
+"bytes": 9514072,
+"cdda": {
+"ok": false
+},
+"extent": 9514072
+},
+"1232-T13010D-05-STAR-WARS-DEMOLITION": {
+"bytes": 3812260,
+"cdda": {
+"ok": false
+},
+"extent": 3812260
+},
+"1233-T23003N-STAR-WARS-DEMOLITION": {
+"bytes": 3813220,
+"cdda": {
+"ok": false
+},
+"extent": 3813220
+},
+"1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+"bytes": 1586880,
+"cdda": {
+"ok": false
+},
+"extent": 1586880
+},
+"1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+"bytes": 1588032,
+"cdda": {
+"ok": false
+},
+"extent": 1588032
+},
+"1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+"bytes": 1020436,
+"cdda": {
+"ok": false
+},
+"extent": 1020436
+},
+"1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+"bytes": 1017620,
+"cdda": {
+"ok": false
+},
+"extent": 1017620
+},
+"125-T44406M-CARDOFDESTINY": {
+"bytes": 837444,
+"cdda": {
+"ok": false
+},
+"extent": 837444
+},
+"1251-T15111N-STRIKER-PRO-2000": {
+"bytes": 187808,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349410176,
+"pool_bytes": 16177280,
+"proof": false,
+"small": false
+},
+"extent": 187808
+},
+"1252-T22904D-50-STUNT-GP": {
+"bytes": 2290668,
+"cdda": {
+"ok": false
+},
+"extent": 2290668
+},
+"1264-T15006M-SUPER-EURO-SOCCER-2000": {
+"bytes": 2644978,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2351402400,
+"pool_bytes": 14185056,
+"proof": false,
+"small": false
+},
+"extent": 2644978
+},
+"1280-HDR-0013-SUPER-SPEED-RACING": {
+"bytes": 1219236,
+"cdda": {
+"ok": false
+},
+"extent": 1219236
+},
+"1282-T17721D-50-SURF-ROCKET-RACERS": {
+"bytes": 2079724,
+"cdda": {
+"ok": false
+},
+"extent": 2079724
+},
+"1283-T40216N-SURF-ROCKET-RACERS": {
+"bytes": 2079596,
+"cdda": {
+"ok": false
+},
+"extent": 2079596
+},
+"1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+"bytes": 1033152,
+"cdda": {
+"ok": false
+},
+"extent": 1033152
+},
+"1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+"bytes": 1032768,
+"cdda": {
+"ok": false
+},
+"extent": 1032768
+},
+"1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"bytes": 1647624,
+"cdda": {
+"ok": false
+},
+"extent": 1647624
+},
+"1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"bytes": 1647624,
+"cdda": {
+"ok": false
+},
+"extent": 1647624
+},
+"1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"bytes": 1647688,
+"cdda": {
+"ok": false
+},
+"extent": 1647688
+},
+"1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"bytes": 1647688,
+"cdda": {
+"ok": false
+},
+"extent": 1647688
+},
+"1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"bytes": 1647688,
+"cdda": {
+"ok": false
+},
+"extent": 1647688
+},
+"1294-T1237M-SYDNEY2000": {
+"bytes": 1661320,
+"cdda": {
+"ok": false
+},
+"extent": 1661320
+},
+"1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"bytes": 1647624,
+"cdda": {
+"ok": false
+},
+"extent": 1647624
+},
+"1296-T36808N-SYDNEY-2000": {
+"bytes": 1647368,
+"cdda": {
+"ok": false
+},
+"extent": 1647368
+},
+"130-T46901M-SEIMATAISEN": {
+"bytes": 938788,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350831264,
+"pool_bytes": 14756192,
+"proof": false,
+"small": false
+},
+"extent": 938788
+},
+"1302-T44401M-TANTEISHINSHIDASH": {
+"bytes": 666532,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352398816,
+"pool_bytes": 13188640,
+"proof": false,
+"small": false
+},
+"extent": 666532
+},
+"1303-T44401M-TANTEISHINSHIDASH": {
+"bytes": 666468,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352398752,
+"pool_bytes": 13188704,
+"proof": true,
+"small": false
+},
+"extent": 666468
+},
+"131-T40602N-CENTIPEDE": {
+"bytes": 3332420,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352077152,
+"pool_bytes": 13510304,
+"proof": false,
+"small": false
+},
+"extent": 3332420
+},
+"1312-T15102N-TEST-DRIVE-6": {
+"bytes": 1082116,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350998176,
+"pool_bytes": 14589280,
+"proof": false,
+"small": false
+},
+"extent": 1082116
+},
+"1313-T15123N-TEST-DRIVE-LE-MANS": {
+"bytes": 108376,
+"cdda": {
+"ok": false
+},
+"extent": 108376
+},
+"1314-T15110N-TEST-DRIVE-V-RALLY": {
+"bytes": 2401060,
+"cdda": {
+"ok": false
+},
+"extent": 2401060
+},
+"1315-T20801M-TETRIS-4D": {
+"bytes": 1045056,
+"cdda": {
+"ok": false
+},
+"extent": 1045056
+},
+"1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+"bytes": 1066976,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2363162624,
+"pool_bytes": 458752,
+"proof": false,
+"small": true
+},
+"extent": 1066976
+},
+"1324-T40202N-TOKYO-XTREME-RACER": {
+"bytes": 1066880,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2363162624,
+"pool_bytes": 458752,
+"proof": false,
+"small": true
+},
+"extent": 1066880
+},
+"1326-T45002D-05-ROGUE-SPEAR": {
+"bytes": 169120,
+"cdda": {
+"ok": false
+},
+"extent": 169120
+},
+"1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+"bytes": 2867780,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2351612512,
+"pool_bytes": 13974944,
+"proof": true,
+"small": false
+},
+"extent": 2867780
+},
+"1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+"bytes": 3511684,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352256416,
+"pool_bytes": 13331040,
+"proof": false,
+"small": false
+},
+"extent": 3511684
+},
+"1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+"bytes": 3513828,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352258560,
+"pool_bytes": 13328896,
+"proof": false,
+"small": false
+},
+"extent": 3513828
+},
+"1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+"bytes": 3510532,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352255264,
+"pool_bytes": 13332192,
+"proof": false,
+"small": false
+},
+"extent": 3510532
+},
+"1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+"bytes": 2867780,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2351612512,
+"pool_bytes": 13974944,
+"proof": true,
+"small": false
+},
+"extent": 2867780
+},
+"1352-HDR-0052-TOY-RANGER": {
+"bytes": 772316,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350040960,
+"pool_bytes": 15546496,
+"proof": false,
+"small": false
+},
+"extent": 772316
+},
+"1354-MK-5102050-TOY-COMMANDER": {
+"bytes": 748444,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350007104,
+"pool_bytes": 15580352,
+"proof": false,
+"small": false
+},
+"extent": 748444
+},
+"1355-MK-57020-TOY-COMMANDER": {
+"bytes": 748444,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350007104,
+"pool_bytes": 15580352,
+"proof": false,
+"small": false
+},
+"extent": 748444
+},
+"1356-MK-5114950-TOY-RACER": {
+"bytes": 972324,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350751104,
+"pool_bytes": 14836352,
+"proof": false,
+"small": false
+},
+"extent": 972324
+},
+"1358-T-8101D-50-TRICKSTYLE": {
+"bytes": 1100316,
+"cdda": {
+"ok": false
+},
+"extent": 1100316
+},
+"1359-T-8102N-TRICKSTYLE": {
+"bytes": 1096412,
+"cdda": {
+"ok": false
+},
+"extent": 1096412
+},
+"1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+"bytes": 1098316,
+"cdda": {
+"ok": false
+},
+"extent": 1098316
+},
+"1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+"bytes": 1104268,
+"cdda": {
+"ok": false
+},
+"extent": 1104268
+},
+"1370-MK-5109505-UEFA-DREAM-SOCCER": {
+"bytes": 1670980,
+"cdda": {
+"ok": false
+},
+"extent": 1670980
+},
+"1376-HDR-0156-US-SHENMUE": {
+"bytes": 2716940,
+"cdda": {
+"ok": false
+},
+"extent": 2716940
+},
+"1379-HDR-0156-US-SHENMUE": {
+"bytes": 5054464,
+"cdda": {
+"ok": false
+},
+"extent": 5054464
+},
+"1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"bytes": 1038244,
+"cdda": {
+"ok": false
+},
+"extent": 1038244
+},
+"1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"bytes": 719652,
+"cdda": {
+"ok": false
+},
+"extent": 719652
+},
+"1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"bytes": 1033508,
+"cdda": {
+"ok": false
+},
+"extent": 1033508
+},
+"1388-T15113D-50-UNREAL-TOURNAMENT": {
+"bytes": 2611836,
+"cdda": {
+"ok": false
+},
+"extent": 2611836
+},
+"1389-T15125N-UNREAL-TOURNAMENT": {
+"bytes": 170208,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349426080,
+"pool_bytes": 16161376,
+"proof": true,
+"small": false
+},
+"extent": 170208
+},
+"1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+"bytes": 2399460,
+"cdda": {
+"ok": false
+},
+"extent": 2399460
+},
+"1395-T-8110D-50-VANISHING-POINT": {
+"bytes": 1514304,
+"cdda": {
+"ok": false
+},
+"extent": 1514304
+},
+"1396-T-8110N-VANISHING-POINT": {
+"bytes": 1512224,
+"cdda": {
+"ok": false
+},
+"extent": 1512224
+},
+"1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+"bytes": 3556324,
+"cdda": {
+"ok": false
+},
+"extent": 3556324
+},
+"1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+"bytes": 3531172,
+"cdda": {
+"ok": false
+},
+"extent": 3531172
+},
+"1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+"bytes": 3530372,
+"cdda": {
+"ok": false
+},
+"extent": 3530372
+},
+"142-T36814D-87-CHICKEN-RUN": {
+"bytes": 945732,
+"cdda": {
+"ok": false
+},
+"extent": 945732
+},
+"1421-6107801-VISUALPARK": {
+"bytes": 2274828,
+"cdda": {
+"ok": false
+},
+"extent": 2274828
+},
+"1424-T-8103N-50-WWF-ATTITUDE": {
+"bytes": 3030956,
+"cdda": {
+"ok": false
+},
+"extent": 3030956
+},
+"1426-T-8103N-WWF-ATTITUDE": {
+"bytes": 3033356,
+"cdda": {
+"ok": false
+},
+"extent": 3033356
+},
+"143-T36814D-05-CHICKEN-RUN": {
+"bytes": 945540,
+"cdda": {
+"ok": false
+},
+"extent": 945540
+},
+"1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+"bytes": 2510468,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2351255200,
+"pool_bytes": 14332256,
+"proof": false,
+"small": false
+},
+"extent": 2510468
+},
+"1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+"bytes": 2510340,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2351255072,
+"pool_bytes": 14332384,
+"proof": false,
+"small": false
+},
+"extent": 2510340
+},
+"1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+"bytes": 1490724,
+"cdda": {
+"ok": false
+},
+"extent": 1490724
+},
+"1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+"bytes": 1490180,
+"cdda": {
+"ok": false
+},
+"extent": 1490180
+},
+"1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+"bytes": 3604480,
+"cdda": {
+"ok": false
+},
+"extent": 3604480
+},
+"1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+"bytes": 3604480,
+"cdda": {
+"ok": false
+},
+"extent": 3604480
+},
+"144-T36811N-CHICKEN-RUN": {
+"bytes": 945060,
+"cdda": {
+"ok": false
+},
+"extent": 945060
+},
+"1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+"bytes": 3604480,
+"cdda": {
+"ok": false
+},
+"extent": 3604480
+},
+"1443-T40504D-50-WETRIXPLUS": {
+"bytes": 1476416,
+"cdda": {
+"ok": false
+},
+"extent": 1476416
+},
+"1444-T8111N-WETRIXPLUS": {
+"bytes": 1475872,
+"cdda": {
+"ok": false
+},
+"extent": 1475872
+},
+"1445-6107179-WHATS-SHENMUE": {
+"bytes": 2491396,
+"cdda": {
+"ok": false
+},
+"extent": 2491396
+},
+"1446-T36811D-05-WWTBAM": {
+"bytes": 518148,
+"cdda": {
+"ok": false
+},
+"extent": 518148
+},
+"1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+"bytes": 1992752,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352861472,
+"pool_bytes": 12725984,
+"proof": false,
+"small": false
+},
+"extent": 1992752
+},
+"1467-T15126N-XTREME-SPORTS": {
+"bytes": 1951812,
+"cdda": {
+"ok": false
+},
+"extent": 1951812
+},
+"1469-6108099-YS-GAME-WORKS-VOL-1": {
+"bytes": 3167736,
+"cdda": {
+"ok": false
+},
+"extent": 3167736
+},
+"1473-T19706M-YUME-NO-TSUBASA": {
+"bytes": 1176676,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352234784,
+"pool_bytes": 13352672,
+"proof": true,
+"small": false
+},
+"extent": 1176676
+},
+"1474-T27801M-PERPETUAL-BLUE": {
+"bytes": 948228,
+"cdda": {
+"ok": false
+},
+"extent": 948228
+},
+"1481-T43301M-ZUSAR-VASAR": {
+"bytes": 1718240,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353976512,
+"pool_bytes": 11610944,
+"proof": false,
+"small": false
+},
+"extent": 1718240
+},
+"1482-6107846-ZUSAR-VASAR": {
+"bytes": 1489472,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353713920,
+"pool_bytes": 11873536,
+"proof": false,
+"small": false
+},
+"extent": 1489472
+},
+"152-6107384-CHUCHUTENTOU": {
+"bytes": 3524664,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353004544,
+"pool_bytes": 12582912,
+"proof": false,
+"small": false
+},
+"extent": 3524664
+},
+"153-HDR-0039-CHUCHUROCKET": {
+"bytes": 3203032,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353004544,
+"pool_bytes": 12582912,
+"proof": false,
+"small": false
+},
+"extent": 3203032
+},
+"154-MK-5104950-CHUCHU-ROCKET": {
+"bytes": 1587424,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353004544,
+"pool_bytes": 12582912,
+"proof": false,
+"small": false
+},
+"extent": 1587424
+},
+"155-MK-51049-CHUCHU-ROCKET": {
+"bytes": 1532256,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353004544,
+"pool_bytes": 12582912,
+"proof": false,
+"small": false
+},
+"extent": 1532256
+},
+"156-T16603M-CLEOPATRA-FORTUNE": {
+"bytes": 558756,
+"cdda": {
+"ok": false
+},
+"extent": 558756
+},
+"159-T19704M-CLOSE-TO": {
+"bytes": 1070628,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352100704,
+"pool_bytes": 13486752,
+"proof": false,
+"small": false
+},
+"extent": 1070628
+},
+"160-T44903D-50-COASTER-WORKS": {
+"bytes": 1135424,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352298624,
+"pool_bytes": 13288832,
+"proof": false,
+"small": false
+},
+"extent": 1135424
+},
+"161-T15128N-COASTER-WORKS": {
+"bytes": 1028672,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352211104,
+"pool_bytes": 13376352,
+"proof": false,
+"small": false
+},
+"extent": 1028672
+},
+"167-T46604D-CONFLICT-ZONE": {
+"bytes": 2471228,
+"cdda": {
+"ok": false
+},
+"extent": 2471228
+},
+"168-T17721N-CONFLICT-ZONE": {
+"bytes": 2457916,
+"cdda": {
+"ok": false
+},
+"extent": 2457916
+},
+"169-6107174-COOL-BOARDERS-BURRRN": {
+"bytes": 1232256,
+"cdda": {
+"ok": false
+},
+"extent": 1232256
+},
+"170-T36901M-COOL-BOARDERS-BURRRN": {
+"bytes": 1360672,
+"cdda": {
+"ok": false
+},
+"extent": 1360672
+},
+"183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+"bytes": 1633612,
+"cdda": {
+"ok": false
+},
+"extent": 1633612
+},
+"206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+"bytes": 3843492,
+"cdda": {
+"ok": false
+},
+"extent": 3843492
+},
+"207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+"bytes": 3886244,
+"cdda": {
+"ok": false
+},
+"extent": 3886244
+},
+"220-T9501N-50-DEADLY-SKIES": {
+"bytes": 1864896,
+"cdda": {
+"ok": false
+},
+"extent": 1864896
+},
+"226-T17704D-05-DEEP-FIGHTER": {
+"bytes": 1855868,
+"cdda": {
+"ok": false
+},
+"extent": 1855868
+},
+"228-T17704D-09-DEEP-FIGHTER": {
+"bytes": 1856700,
+"cdda": {
+"ok": false
+},
+"extent": 1856700
+},
+"230-T17704D-18-DEEP-FIGHTER": {
+"bytes": 1855868,
+"cdda": {
+"ok": false
+},
+"extent": 1855868
+},
+"232-T17705N-DEEP-FIGHTER": {
+"bytes": 1856380,
+"cdda": {
+"ok": false
+},
+"extent": 1856380
+},
+"235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+"bytes": 161952,
+"cdda": {
+"ok": false
+},
+"extent": 161952
+},
+"236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+"bytes": 1544900,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351973568,
+"pool_bytes": 13613888,
+"proof": false,
+"small": false
+},
+"extent": 1544900
+},
+"239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+"bytes": 2346028,
+"cdda": {
+"ok": false
+},
+"extent": 2346028
+},
+"240-T14305M-NASUBI-NO-HEYA": {
+"bytes": 1391684,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351884416,
+"pool_bytes": 13703040,
+"proof": false,
+"small": false
+},
+"extent": 1391684
+},
+"243-T37001M-MY-TRACKMAN": {
+"bytes": 4433024,
+"cdda": {
+"ok": false
+},
+"extent": 4433024
+},
+"251-T36813D-50-102-DALMATIANS": {
+"bytes": 735776,
+"cdda": {
+"ok": false
+},
+"extent": 735776
+},
+"252-T36803N-102-DALMATIANS": {
+"bytes": 728640,
+"cdda": {
+"ok": false
+},
+"extent": 728640
+},
+"255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+"bytes": 1149152,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352481184,
+"pool_bytes": 13106272,
+"proof": true,
+"small": false
+},
+"extent": 1149152
+},
+"257-T13005D-05-BUZZ-2000": {
+"bytes": 993060,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": false,
+"pool": 2365382528,
+"pool_bytes": 204928,
+"proof": false,
+"small": true
+},
+"extent": 993060
+},
+"258-T13007N-BUZZ-2000": {
+"bytes": 985380,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": false,
+"pool": 2365374816,
+"pool_bytes": 212640,
+"proof": false,
+"small": true
+},
+"extent": 985380
+},
+"259-T13005D-18-BUZZ-2000": {
+"bytes": 992132,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": false,
+"pool": 2365381600,
+"pool_bytes": 205856,
+"proof": false,
+"small": true
+},
+"extent": 992132
+},
+"260-T13005D-09-BUZZ-2000": {
+"bytes": 993508,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": false,
+"pool": 2365382976,
+"pool_bytes": 204480,
+"proof": false,
+"small": true
+},
+"extent": 993508
+},
+"265-T9101M-DOGU-SENKI-HAOH": {
+"bytes": 1492260,
+"cdda": {
+"ok": false
+},
+"extent": 1492260
+},
+"268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+"bytes": 203680,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349496928,
+"pool_bytes": 16090528,
+"proof": false,
+"small": false
+},
+"extent": 203680
+},
+"272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+"bytes": 507200,
+"cdda": {
+"ok": false
+},
+"extent": 507200
+},
+"274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+"bytes": 565600,
+"cdda": {
+"ok": false
+},
+"extent": 565600
+},
+"276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+"bytes": 621608,
+"cdda": {
+"ok": false
+},
+"extent": 621608
+},
+"279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+"bytes": 736520,
+"cdda": {
+"ok": false
+},
+"extent": 736520
+},
+"282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+"bytes": 2339580,
+"cdda": {
+"ok": false
+},
+"extent": 2339580
+},
+"283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+"bytes": 1138972,
+"cdda": {
+"ok": false
+},
+"extent": 1138972
+},
+"284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+"bytes": 1140092,
+"cdda": {
+"ok": false
+},
+"extent": 1140092
+},
+"285-T12503D-50-DRAGONS-BLOOD": {
+"bytes": 2336444,
+"cdda": {
+"ok": false
+},
+"extent": 2336444
+},
+"292-6107055-Dream-Passport": {
+"bytes": 2470816,
+"cdda": {
+"ok": false
+},
+"extent": 2470816
+},
+"302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+"bytes": 564360,
+"cdda": {
+"ok": false
+},
+"extent": 564360
+},
+"305-610711003-DREAMCAST-EXPRESS-VOL3": {
+"bytes": 546752,
+"cdda": {
+"ok": false
+},
+"extent": 546752
+},
+"308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+"bytes": 564680,
+"cdda": {
+"ok": false
+},
+"extent": 564680
+},
+"325-832006946-DREAMKEY31PORTUGAL": {
+"bytes": 2829082,
+"cdda": {
+"ok": false
+},
+"extent": 2829082
+},
+"327-832004646-DREAMKEY2-C": {
+"bytes": 2833434,
+"cdda": {
+"ok": false
+},
+"extent": 2833434
+},
+"333-8320021-50-DREAMON-HW2": {
+"bytes": 1046784,
+"cdda": {
+"ok": false
+},
+"extent": 1046784
+},
+"336-8320002-50-DREAMON-1": {
+"bytes": 997952,
+"cdda": {
+"ok": false
+},
+"extent": 997952
+},
+"337-8320028-50-DREAMON10": {
+"bytes": 1047968,
+"cdda": {
+"ok": false
+},
+"extent": 1047968
+},
+"340-8320032-50-DREAMON-11": {
+"bytes": 1048160,
+"cdda": {
+"ok": false
+},
+"extent": 1048160
+},
+"343-8320043-50-DREAMON-14": {
+"bytes": 1050240,
+"cdda": {
+"ok": false
+},
+"extent": 1050240
+},
+"349-8320001-50-DREAMON-2": {
+"bytes": 997984,
+"cdda": {
+"ok": false
+},
+"extent": 997984
+},
+"354-8320011-50-DREAMON-4": {
+"bytes": 996960,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351117152,
+"pool_bytes": 14470304,
+"proof": false,
+"small": false
+},
+"extent": 996960
+},
+"355-8320012-50-DREAMON-5": {
+"bytes": 1046208,
+"cdda": {
+"ok": false
+},
+"extent": 1046208
+},
+"372-T8119D-50-ECW-ANARCHY-RULZ": {
+"bytes": 4471892,
+"cdda": {
+"ok": false
+},
+"extent": 4471892
+},
+"373-T-8114N-ECW-ANARCHY-RULZ": {
+"bytes": 4471636,
+"cdda": {
+"ok": false
+},
+"extent": 4471636
+},
+"374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+"bytes": 2727768,
+"cdda": {
+"ok": false
+},
+"extent": 2727768
+},
+"375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+"bytes": 2725016,
+"cdda": {
+"ok": false
+},
+"extent": 2725016
+},
+"376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+"bytes": 2727768,
+"cdda": {
+"ok": false
+},
+"extent": 2727768
+},
+"379-T9505N-ESPN-NBA2NIGHT": {
+"bytes": 167136,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349423072,
+"pool_bytes": 16164384,
+"proof": false,
+"small": false
+},
+"extent": 167136
+},
+"380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"bytes": 2969164,
+"cdda": {
+"ok": false
+},
+"extent": 2969164
+},
+"381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"bytes": 2996088,
+"cdda": {
+"ok": false
+},
+"extent": 2996088
+},
+"382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"bytes": 2976396,
+"cdda": {
+"ok": false
+},
+"extent": 2976396
+},
+"413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+"bytes": 8653732,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2357398464,
+"pool_bytes": 8188992,
+"proof": false,
+"small": false
+},
+"extent": 8653732
+},
+"415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+"bytes": 8653540,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2357398272,
+"pool_bytes": 8189184,
+"proof": false,
+"small": false
+},
+"extent": 8653540
+},
+"416-T46605D-71-EVILTWIN": {
+"bytes": 2025396,
+"cdda": {
+"ok": false
+},
+"extent": 2025396
+},
+"417-T46605D-80-EVILTWIN": {
+"bytes": 2025460,
+"cdda": {
+"ok": false
+},
+"extent": 2025460
+},
+"422-T22903D-50-EOS": {
+"bytes": 1029796,
+"cdda": {
+"ok": false
+},
+"extent": 1029796
+},
+"423-T44404M-EXODUSGUILTYNEOS": {
+"bytes": 854484,
+"cdda": {
+"ok": false
+},
+"extent": 854484
+},
+"424-T15104N-EXPENDABLE": {
+"bytes": 4936230,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2353812000,
+"pool_bytes": 11775456,
+"proof": true,
+"small": false
+},
+"extent": 4936230
+},
+"425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+"bytes": 2064580,
+"cdda": {
+"ok": false
+},
+"extent": 2064580
+},
+"426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"bytes": 1025636,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353011456,
+"pool_bytes": 12576000,
+"proof": false,
+"small": false
+},
+"extent": 1025636
+},
+"427-T3001N-F1-WORLD-GRAND-PRIX": {
+"bytes": 1039524,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353024384,
+"pool_bytes": 12563072,
+"proof": false,
+"small": false
+},
+"extent": 1039524
+},
+"428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+"bytes": 1210628,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352896960,
+"pool_bytes": 12690496,
+"proof": false,
+"small": false
+},
+"extent": 1210628
+},
+"429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+"bytes": 1206564,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352892832,
+"pool_bytes": 12694624,
+"proof": false,
+"small": false
+},
+"extent": 1206564
+},
+"430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+"bytes": 1209284,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352895584,
+"pool_bytes": 12691872,
+"proof": false,
+"small": false
+},
+"extent": 1209284
+},
+"431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"bytes": 1039236,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353024064,
+"pool_bytes": 12563392,
+"proof": false,
+"small": false
+},
+"extent": 1039236
+},
+"432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"bytes": 1032644,
+"cdda": {
+"ok": false
+},
+"extent": 1032644
+},
+"439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+"bytes": 1527696,
+"cdda": {
+"ok": false
+},
+"extent": 1527696
+},
+"441-36802D-80-FIGHTING-FORCE-2": {
+"bytes": 4030408,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2355101696,
+"pool_bytes": 10485760,
+"proof": false,
+"small": false
+},
+"extent": 4030408
+},
+"442-36802D-18-FIGHTING-FORCE-2": {
+"bytes": 4030088,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2355101696,
+"pool_bytes": 10485760,
+"proof": false,
+"small": false
+},
+"extent": 4030088
+},
+"443-36801N-FIGHTING-FORCE-2": {
+"bytes": 4030728,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2355101696,
+"pool_bytes": 10485760,
+"proof": false,
+"small": false
+},
+"extent": 4030728
+},
+"444-36801N-FIGHTING-FORCE-2": {
+"bytes": 4029896,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2355101696,
+"pool_bytes": 10485760,
+"proof": false,
+"small": false
+},
+"extent": 4029896
+},
+"449-T18805M-FIRE-PROWRESTLING-D": {
+"bytes": 1653248,
+"cdda": {
+"ok": false
+},
+"extent": 1653248
+},
+"454-T9105M-FISHEYESWILD": {
+"bytes": 1816900,
+"cdda": {
+"ok": false
+},
+"extent": 1816900
+},
+"455-MK-51007-CART-RACING": {
+"bytes": 1219876,
+"cdda": {
+"ok": false
+},
+"extent": 1219876
+},
+"457-T-45003D50-VIVA-ROCK-VEGAS": {
+"bytes": 1581356,
+"cdda": {
+"ok": false
+},
+"extent": 1581356
+},
+"458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+"bytes": 868456,
+"cdda": {
+"ok": false
+},
+"extent": 868456
+},
+"459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+"bytes": 868488,
+"cdda": {
+"ok": false
+},
+"extent": 868488
+},
+"464-T40214D-50-FREESTYLE-SCOOTER": {
+"bytes": 849824,
+"cdda": {
+"ok": false
+},
+"extent": 849824
+},
+"465-T40604N-FROGGER-2": {
+"bytes": 838468,
+"cdda": {
+"ok": false
+},
+"extent": 838468
+},
+"469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+"bytes": 1115168,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2361393152,
+"pool_bytes": 4194304,
+"proof": false,
+"small": false
+},
+"extent": 1115168
+},
+"470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+"bytes": 1941796,
+"cdda": {
+"ok": false
+},
+"extent": 1941796
+},
+"473-HDR-0050-YAMAZAKI": {
+"bytes": 911140,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2358499744,
+"pool_bytes": 7087712,
+"proof": true,
+"small": false
+},
+"extent": 911140
+},
+"480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+"bytes": 1527600,
+"cdda": {
+"ok": false
+},
+"extent": 1527600
+},
+"481-T9707D-50-GAUNTLET-LEGENDS": {
+"bytes": 3638788,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352383520,
+"pool_bytes": 13203936,
+"proof": false,
+"small": false
+},
+"extent": 3638788
+},
+"482-T9710N-GAUNTLET-LEGENDS": {
+"bytes": 3761284,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352506016,
+"pool_bytes": 13081440,
+"proof": false,
+"small": false
+},
+"extent": 3761284
+},
+"483-51034-DREAMCAST-GENERATOR": {
+"bytes": 163008,
+"cdda": {
+"ok": false
+},
+"extent": 163008
+},
+"484-51034-DREAMCAST-GENERATOR": {
+"bytes": 162784,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349385152,
+"pool_bytes": 16202304,
+"proof": false,
+"small": false
+},
+"extent": 162784
+},
+"495-T7008D-50-GIGA-WING": {
+"bytes": 1551232,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352434368,
+"pool_bytes": 13153088,
+"proof": false,
+"small": false
+},
+"extent": 1551232
+},
+"496-6107358-GIGAWING": {
+"bytes": 1536928,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352419392,
+"pool_bytes": 13168064,
+"proof": true,
+"small": false
+},
+"extent": 1536928
+},
+"497-T1208M-GIGAWING": {
+"bytes": 1537280,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352419744,
+"pool_bytes": 13167712,
+"proof": false,
+"small": false
+},
+"extent": 1537280
+},
+"498-T1209N-GIGAWING": {
+"bytes": 1539136,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352421664,
+"pool_bytes": 13165792,
+"proof": false,
+"small": false
+},
+"extent": 1539136
+},
+"502-HDR-0004-GODZILLA-GENERATIONS": {
+"bytes": 1354688,
+"cdda": {
+"ok": false
+},
+"extent": 1354688
+},
+"509-T40502D-93-GRAND-THEFT-AUTO-2": {
+"bytes": 4553284,
+"cdda": {
+"ok": false
+},
+"extent": 4553284
+},
+"511-T42102N-GRAND-THEFT-AUTO-2": {
+"bytes": 4500292,
+"cdda": {
+"ok": false
+},
+"extent": 4500292
+},
+"512-T17715D-GRANDIA2": {
+"bytes": 1279204,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353004576,
+"pool_bytes": 12517344,
+"proof": false,
+"small": false
+},
+"extent": 1279204
+},
+"515-T17716N-GRANDIA2": {
+"bytes": 1279172,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353004576,
+"pool_bytes": 12517344,
+"proof": false,
+"small": false
+},
+"extent": 1279172
+},
+"522-T9503D-THE-GRINCH": {
+"bytes": 1641884,
+"cdda": {
+"ok": false
+},
+"extent": 1641884
+},
+"523-T9512N-THE-GRINCH": {
+"bytes": 820816,
+"cdda": {
+"ok": false
+},
+"extent": 820816
+},
+"524-T-2402M-GUILTY-GEAR-X": {
+"bytes": 1480640,
+"cdda": {
+"ok": false
+},
+"extent": 1480640
+},
+"525-6107937-GUILTY-GEAR-X-SAMPLE": {
+"bytes": 1419392,
+"cdda": {
+"ok": false
+},
+"extent": 1419392
+},
+"529-T13304M-GUNDAM-BATTLE-ONLINE": {
+"bytes": 1033220,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2361262080,
+"pool_bytes": 4194304,
+"proof": false,
+"small": false
+},
+"extent": 1033220
+},
+"530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+"bytes": 1005636,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2361262080,
+"pool_bytes": 4194304,
+"proof": false,
+"small": false
+},
+"extent": 1005636
+},
+"550-T2202M-HEISEI-MAJANSOU": {
+"bytes": 1806532,
+"cdda": {
+"ok": false
+},
+"extent": 1806532
+},
+"571-T-9702D-50-HYDRO-THUNDER": {
+"bytes": 1888290,
+"cdda": {
+"ok": false
+},
+"extent": 1888290
+},
+"573-T-9702N-HYDRO-THUNDER": {
+"bytes": 1922582,
+"cdda": {
+"ok": false
+},
+"extent": 1922582
+},
+"574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+"bytes": 995184,
+"cdda": {
+"ok": false
+},
+"extent": 995184
+},
+"581-T40701D-50-INCOMING": {
+"bytes": 11448614,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2360324384,
+"pool_bytes": 5263072,
+"proof": false,
+"small": false
+},
+"extent": 11448614
+},
+"582-T12503N-INCOMING": {
+"bytes": 11454022,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2360329792,
+"pool_bytes": 5257664,
+"proof": false,
+"small": false
+},
+"extent": 11454022
+},
+"583-T15001M-INCOMING": {
+"bytes": 740128,
+"cdda": {
+"ok": false
+},
+"extent": 740128
+},
+"587-T19505M-RYOKO-INOUE-ROOMMATE": {
+"bytes": 533120,
+"cdda": {
+"ok": false
+},
+"extent": 533120
+},
+"596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+"bytes": 1435246,
+"cdda": {
+"ok": false
+},
+"extent": 1435246
+},
+"597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+"bytes": 1435274,
+"cdda": {
+"ok": false
+},
+"extent": 1435274
+},
+"599-T42501M-JRAPAT-FOR-DREAMCAST": {
+"bytes": 1417060,
+"cdda": {
+"ok": false
+},
+"extent": 1417060
+},
+"603-T-43401M-JAH-MONG": {
+"bytes": 797120,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350301568,
+"pool_bytes": 15285888,
+"proof": false,
+"small": false
+},
+"extent": 797120
+},
+"604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+"bytes": 1367172,
+"cdda": {
+"ok": false
+},
+"extent": 1367172
+},
+"605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+"bytes": 1328740,
+"cdda": {
+"ok": false
+},
+"extent": 1328740
+},
+"606-T40902M-JETCOASTER-DREAM": {
+"bytes": 1035136,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352100032,
+"pool_bytes": 13487424,
+"proof": false,
+"small": false
+},
+"extent": 1035136
+},
+"607-T41201M-JETCOASTER-DREAM2": {
+"bytes": 2162400,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353792928,
+"pool_bytes": 11794528,
+"proof": false,
+"small": false
+},
+"extent": 2162400
+},
+"627-T20105M-KANON": {
+"bytes": 838372,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351256608,
+"pool_bytes": 14330848,
+"proof": false,
+"small": false
+},
+"extent": 838372
+},
+"628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+"bytes": 2053856,
+"cdda": {
+"ok": false
+},
+"extent": 2053856
+},
+"629-T22902D-50-KAO-THE-KANGAROO": {
+"bytes": 841440,
+"cdda": {
+"ok": false
+},
+"extent": 841440
+},
+"630-T22903N-KAO-THE-KANGAROO": {
+"bytes": 840320,
+"cdda": {
+"ok": false
+},
+"extent": 840320
+},
+"647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+"bytes": 2845996,
+"cdda": {
+"ok": false
+},
+"extent": 2845996
+},
+"648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+"bytes": 3188676,
+"cdda": {
+"ok": false
+},
+"extent": 3188676
+},
+"649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+"bytes": 3440692,
+"cdda": {
+"ok": false
+},
+"extent": 3440692
+},
+"650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+"bytes": 2367844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2360003232,
+"pool_bytes": 5584224,
+"proof": false,
+"small": false
+},
+"extent": 2367844
+},
+"651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+"bytes": 2369764,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2360005152,
+"pool_bytes": 5582304,
+"proof": false,
+"small": false
+},
+"extent": 2369764
+},
+"653-T14306M-KITAHE-PHOTO-MEMORIES": {
+"bytes": 362976,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350040960,
+"pool_bytes": 15546496,
+"proof": false,
+"small": false
+},
+"extent": 362976
+},
+"658-T9905M-KONOHANA-TRUEREPORT": {
+"bytes": 554788,
+"cdda": {
+"ok": false
+},
+"extent": 554788
+},
+"659-T9906M-KONOHANA2": {
+"bytes": 586116,
+"cdda": {
+"ok": false
+},
+"extent": 586116
+},
+"662-T2106M-L-O-L": {
+"bytes": 5502328,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354378112,
+"pool_bytes": 2296448,
+"proof": true,
+"small": false
+},
+"extent": 5502328
+},
+"663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+"bytes": 1113092,
+"cdda": {
+"ok": false
+},
+"extent": 1113092
+},
+"665-T44305N-THE-LAST-BLADE-2": {
+"bytes": 1317784,
+"cdda": {
+"ok": false
+},
+"extent": 1317784
+},
+"668-T15111D-50-LE-MANS-24-HOURS": {
+"bytes": 108376,
+"cdda": {
+"ok": false
+},
+"extent": 108376
+},
+"670-T36802N-SOUL-REAVER": {
+"bytes": 3455844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352200576,
+"pool_bytes": 13386880,
+"proof": false,
+"small": false
+},
+"extent": 3455844
+},
+"671-T36802N-SOUL-REAVER": {
+"bytes": 3455844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352200576,
+"pool_bytes": 13386880,
+"proof": false,
+"small": false
+},
+"extent": 3455844
+},
+"672-T36802N-SOUL-REAVER": {
+"bytes": 3455844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352200576,
+"pool_bytes": 13386880,
+"proof": false,
+"small": false
+},
+"extent": 3455844
+},
+"673-T36802N-SOUL-REAVER": {
+"bytes": 3455844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352200576,
+"pool_bytes": 13386880,
+"proof": false,
+"small": false
+},
+"extent": 3455844
+},
+"674-T36802N-SOUL-REAVER": {
+"bytes": 3455844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352200576,
+"pool_bytes": 13386880,
+"proof": false,
+"small": false
+},
+"extent": 3455844
+},
+"677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+"bytes": 108344,
+"cdda": {
+"ok": false
+},
+"extent": 108344
+},
+"681-T12501D-50-MDK2": {
+"bytes": 751572,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354070272,
+"pool_bytes": 11517184,
+"proof": false,
+"small": false
+},
+"extent": 751572
+},
+"682-T12502N-MDK2": {
+"bytes": 750804,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354046976,
+"pool_bytes": 11540480,
+"proof": false,
+"small": false
+},
+"extent": 750804
+},
+"691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+"bytes": 922532,
+"cdda": {
+"ok": false
+},
+"extent": 922532
+},
+"692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+"bytes": 922852,
+"cdda": {
+"ok": false
+},
+"extent": 922852
+},
+"697-T40207D-50-MAGFORCE-RACING": {
+"bytes": 537376,
+"cdda": {
+"ok": false
+},
+"extent": 537376
+},
+"698-T40208N-MAGFORCE-RACING": {
+"bytes": 535880,
+"cdda": {
+"ok": false
+},
+"extent": 535880
+},
+"699-HDR-0116-MAGIC-THE-GATHERING": {
+"bytes": 2561220,
+"cdda": {
+"ok": false
+},
+"extent": 2561220
+},
+"703-MK-5105050-MAKEN-X": {
+"bytes": 1884160,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352496064,
+"pool_bytes": 13091392,
+"proof": false,
+"small": false
+},
+"extent": 1884160
+},
+"704-T14401M-MAKEN-X": {
+"bytes": 1874272,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352473472,
+"pool_bytes": 13113984,
+"proof": false,
+"small": false
+},
+"extent": 1874272
+},
+"705-MK-51050-MAKEN-X": {
+"bytes": 1869120,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352472064,
+"pool_bytes": 13115392,
+"proof": false,
+"small": false
+},
+"extent": 1869120
+},
+"714-T2201M-MARIONETTE-HANDLER": {
+"bytes": 1194948,
+"cdda": {
+"ok": false
+},
+"extent": 1194948
+},
+"715-T2204M-MARIONETTE-HANDLER2": {
+"bytes": 1650382,
+"cdda": {
+"ok": false
+},
+"extent": 1650382
+},
+"726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+"bytes": 6975588,
+"cdda": {
+"ok": false
+},
+"extent": 6975588
+},
+"727-T41402N-MAX-STEEL-COV": {
+"bytes": 2603020,
+"cdda": {
+"ok": false
+},
+"extent": 2603020
+},
+"731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+"bytes": 450204,
+"cdda": {
+"ok": false
+},
+"extent": 450204
+},
+"733-T19702M-MEMORIES-OFF-COMPLETE": {
+"bytes": 819652,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351809792,
+"pool_bytes": 13777664,
+"proof": false,
+"small": false
+},
+"extent": 819652
+},
+"742-T15101D-50-MILLENNIUM-SOLDIER": {
+"bytes": 4936198,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2353811968,
+"pool_bytes": 11775488,
+"proof": false,
+"small": false
+},
+"extent": 4936198
+},
+"748-T40508D-50-MOHO": {
+"bytes": 1144604,
+"cdda": {
+"ok": false
+},
+"extent": 1144604
+},
+"752-17701N-MONACO-GRAND-PRIX": {
+"bytes": 1399652,
+"cdda": {
+"ok": false
+},
+"extent": 1399652
+},
+"753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+"bytes": 1678946,
+"cdda": {
+"ok": false
+},
+"extent": 1678946
+},
+"757-T9701D-MORTAL-KOMBAT-GOLD": {
+"bytes": 6327873,
+"cdda": {
+"ok": false
+},
+"extent": 6327873
+},
+"758-T-9701N-MORTAL-KOMBAT-GOLD": {
+"bytes": 6326337,
+"cdda": {
+"ok": false
+},
+"extent": 6326337
+},
+"759-T-9701N-MORTAL-KOMBAT-GOLD": {
+"bytes": 6290273,
+"cdda": {
+"ok": false
+},
+"extent": 6290273
+},
+"760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+"bytes": 753792,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2365063168,
+"pool_bytes": 524288,
+"proof": false,
+"small": true
+},
+"extent": 753792
+},
+"762-T7020D-MR-DRILLER": {
+"bytes": 998816,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351061024,
+"pool_bytes": 14526432,
+"proof": false,
+"small": false
+},
+"extent": 998816
+},
+"763-T1402M-MR-DRILLER": {
+"bytes": 936608,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350943424,
+"pool_bytes": 14644032,
+"proof": false,
+"small": false
+},
+"extent": 936608
+},
+"764-T1402N-MR-DRILLER": {
+"bytes": 939488,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351001632,
+"pool_bytes": 14585824,
+"proof": false,
+"small": false
+},
+"extent": 939488
+},
+"765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+"bytes": 1375232,
+"cdda": {
+"ok": false
+},
+"extent": 1375232
+},
+"770-MK-5100450-NBA-2K": {
+"bytes": 3309732,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352054464,
+"pool_bytes": 13532992,
+"proof": false,
+"small": false
+},
+"extent": 3309732
+},
+"771-HDR-0069-NBA-2K": {
+"bytes": 3309092,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352053824,
+"pool_bytes": 13533632,
+"proof": false,
+"small": false
+},
+"extent": 3309092
+},
+"775-MK-51178-NBA2K2": {
+"bytes": 3309316,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352054048,
+"pool_bytes": 13533408,
+"proof": false,
+"small": false
+},
+"extent": 3309316
+},
+"778-T9713D-NBA-HOOPZ": {
+"bytes": 11683073,
+"cdda": {
+"ok": false
+},
+"extent": 11683073
+},
+"779-T9709N-NBA-HOOPZ": {
+"bytes": 11634177,
+"cdda": {
+"ok": false
+},
+"extent": 11634177
+},
+"780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+"bytes": 3175076,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353795616,
+"pool_bytes": 11791840,
+"proof": false,
+"small": false
+},
+"extent": 3175076
+},
+"782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+"bytes": 3309092,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352053824,
+"pool_bytes": 13533632,
+"proof": false,
+"small": false
+},
+"extent": 3309092
+},
+"783-HDR-0058-NFL-2K": {
+"bytes": 3309124,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352053856,
+"pool_bytes": 13533600,
+"proof": false,
+"small": false
+},
+"extent": 3309124
+},
+"784-MK-51003-NFL-2K": {
+"bytes": 3309092,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2352053824,
+"pool_bytes": 13533632,
+"proof": false,
+"small": false
+},
+"extent": 3309092
+},
+"789-T-9703D-50-NFL-BLITZ-2000": {
+"bytes": 2521060,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354224448,
+"pool_bytes": 11363008,
+"proof": false,
+"small": false
+},
+"extent": 2521060
+},
+"790-T-9703N-NFL-BLITZ-2000": {
+"bytes": 2510532,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354213920,
+"pool_bytes": 11373536,
+"proof": false,
+"small": false
+},
+"extent": 2510532
+},
+"791-T-9703N-NFL-BLITZ-2000": {
+"bytes": 2525092,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354230592,
+"pool_bytes": 11356864,
+"proof": false,
+"small": false
+},
+"extent": 2525092
+},
+"792-T9712N-NFL-BLITZ-2001": {
+"bytes": 1955320,
+"cdda": {
+"ok": false
+},
+"extent": 1955320
+},
+"796-MK-5102550-NHL-2K": {
+"bytes": 1458952,
+"cdda": {
+"ok": false
+},
+"extent": 1458952
+},
+"797-MK-51025-NHL-2K": {
+"bytes": 1453416,
+"cdda": {
+"ok": false
+},
+"extent": 1453416
+},
+"798-MK-51182-NHL2K2": {
+"bytes": 2694516,
+"cdda": {
+"ok": false
+},
+"extent": 2694516
+},
+"799-MK-51182-NHL2K2": {
+"bytes": 2694516,
+"cdda": {
+"ok": false
+},
+"extent": 2694516
+},
+"801-T1403N-NAMCO-MUSEUM": {
+"bytes": 1697028,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350441760,
+"pool_bytes": 15145696,
+"proof": false,
+"small": false
+},
+"extent": 1697028
+},
+"828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+"bytes": 391680,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351113504,
+"pool_bytes": 14473952,
+"proof": false,
+"small": false
+},
+"extent": 391680
+},
+"833-T36805D-61-THE-NOMAD-SOUL": {
+"bytes": 1063844,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352380800,
+"pool_bytes": 13206656,
+"proof": false,
+"small": false
+},
+"extent": 1063844
+},
+"841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+"bytes": 163008,
+"cdda": {
+"ok": false
+},
+"extent": 163008
+},
+"850-MK-51140-OOGA-BOOGA": {
+"bytes": 1389368,
+"cdda": {
+"ok": false
+},
+"extent": 1389368
+},
+"859-T-17713N-POD-SPEEDZONE": {
+"bytes": 1758340,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353628544,
+"pool_bytes": 11958912,
+"proof": false,
+"small": false
+},
+"extent": 1758340
+},
+"860-T-17710D50-POD-2": {
+"bytes": 1723140,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353585728,
+"pool_bytes": 12001728,
+"proof": true,
+"small": false
+},
+"extent": 1723140
+},
+"865-T2102M-PANZER-FRONT": {
+"bytes": 1396388,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2351609088,
+"pool_bytes": 13978368,
+"proof": false,
+"small": false
+},
+"extent": 1396388
+},
+"867-T15103D-50-PENPEN": {
+"bytes": 2286684,
+"cdda": {
+"ok": false
+},
+"extent": 2286684
+},
+"868-T17001M-PENPEN-TRIICELON": {
+"bytes": 2017440,
+"cdda": {
+"ok": false
+},
+"extent": 2017440
+},
+"869-6107102-PENPEN-TRIAL-VERSION": {
+"bytes": 2013696,
+"cdda": {
+"ok": false
+},
+"extent": 2013696
+},
+"870-T17001M-PENPEN-TRIICELON": {
+"bytes": 1969424,
+"cdda": {
+"ok": false
+},
+"extent": 1969424
+},
+"871-T15105N-PENPEN-TRIICELON": {
+"bytes": 2287804,
+"cdda": {
+"ok": false
+},
+"extent": 2287804
+},
+"875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+"bytes": 388420,
+"cdda": {
+"ok": false
+},
+"extent": 388420
+},
+"881-T20109M-WELCOME-TO-PIACARROT2-5": {
+"bytes": 612540,
+"cdda": {
+"ok": false
+},
+"extent": 612540
+},
+"890-T7005D-50-PLASMA-SWORD": {
+"bytes": 9518936,
+"cdda": {
+"ok": false
+},
+"extent": 9518936
+},
+"891-T1207N-PLASMA-SWORD": {
+"bytes": 9514104,
+"cdda": {
+"ok": false
+},
+"extent": 9514104
+},
+"898-T6806M-POWER-JET-RACING-2001": {
+"bytes": 2513004,
+"cdda": {
+"ok": false
+},
+"extent": 2513004
+},
+"913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+"bytes": 759680,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2350292736,
+"pool_bytes": 15294720,
+"proof": false,
+"small": false
+},
+"extent": 759680
+},
+"918-T22002M-PRISMATICALLIZATION": {
+"bytes": 419520,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2352877760,
+"pool_bytes": 12709696,
+"proof": false,
+"small": false
+},
+"extent": 419520
+},
+"919-T16801M-PRO-MAHJONG-KIWAME-D": {
+"bytes": 527648,
+"cdda": {
+"ok": false
+},
+"extent": 527648
+},
+"921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+"bytes": 771648,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2365063168,
+"pool_bytes": 524288,
+"proof": false,
+"small": true
+},
+"extent": 771648
+},
+"922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+"bytes": 728288,
+"cdda": {
+"ok": false
+},
+"extent": 728288
+},
+"923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+"bytes": 1072384,
+"cdda": {
+"ok": false
+},
+"extent": 1072384
+},
+"924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+"bytes": 728672,
+"cdda": {
+"ok": false
+},
+"extent": 728672
+},
+"926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+"bytes": 257792,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2365063168,
+"pool_bytes": 524288,
+"proof": false,
+"small": true
+},
+"extent": 257792
+},
+"927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+"bytes": 955392,
+"cdda": {
+"ok": false
+},
+"extent": 955392
+},
+"928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+"bytes": 955808,
+"cdda": {
+"ok": false
+},
+"extent": 955808
+},
+"940-6107109-PUYO4": {
+"bytes": 1342880,
+"cdda": {
+"ok": false
+},
+"extent": 1342880
+},
+"941-HDR-0014-PUYOPUYO4": {
+"bytes": 1811552,
+"cdda": {
+"ok": false
+},
+"extent": 1811552
+},
+"944-MK-5106150-QUAKE-3-ARENA": {
+"bytes": 98692,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349166816,
+"pool_bytes": 16420640,
+"proof": false,
+"small": false
+},
+"extent": 98692
+},
+"945-MK-51061-QUAKE-III-ARENA": {
+"bytes": 98692,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2349166816,
+"pool_bytes": 16420640,
+"proof": false,
+"small": false
+},
+"extent": 98692
+},
+"946-T36811D-05-WWTBAM": {
+"bytes": 508388,
+"cdda": {
+"ok": false
+},
+"extent": 508388
+},
+"950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+"bytes": 1399876,
+"cdda": {
+"ok": false
+},
+"extent": 1399876
+},
+"951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+"bytes": 2092772,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2353610048,
+"pool_bytes": 11977408,
+"proof": false,
+"small": false
+},
+"extent": 2092772
+},
+"961-6100003-50-RE-VOLT-DEMO": {
+"bytes": 3497668,
+"cdda": {
+"ok": false
+},
+"extent": 3497668
+},
+"962-T8107D-50-REVOLT": {
+"bytes": 2940068,
+"cdda": {
+"ok": false
+},
+"extent": 2940068
+},
+"963-T-8101M-RE-VOLT": {
+"bytes": 2940484,
+"cdda": {
+"ok": false
+},
+"extent": 2940484
+},
+"964-T-8109N-RE-VOLT": {
+"bytes": 2937156,
+"cdda": {
+"ok": false
+},
+"extent": 2937156
+},
+"965-T9704D-50-READY-2-RUMBLE-BOXING": {
+"bytes": 2060320,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350927904,
+"pool_bytes": 14659552,
+"proof": false,
+"small": false
+},
+"extent": 2060320
+},
+"966-T9704D-05-READY-2-RUMBLE-BOXING": {
+"bytes": 2060224,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350927808,
+"pool_bytes": 14659648,
+"proof": false,
+"small": false
+},
+"extent": 2060224
+},
+"967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+"bytes": 1935520,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350803104,
+"pool_bytes": 14784352,
+"proof": false,
+"small": false
+},
+"extent": 1935520
+},
+"968-T9704N-READY-2-RUMBLE-BOXING": {
+"bytes": 2051040,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350918624,
+"pool_bytes": 14668832,
+"proof": false,
+"small": false
+},
+"extent": 2051040
+},
+"969-T9704N-READY-2-RUMBLE-BOXING": {
+"bytes": 2060864,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350928448,
+"pool_bytes": 14659008,
+"proof": false,
+"small": false
+},
+"extent": 2060864
+},
+"970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+"bytes": 1412448,
+"cdda": {
+"ok": false
+},
+"extent": 1412448
+},
+"971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+"bytes": 1412448,
+"cdda": {
+"ok": false
+},
+"extent": 1412448
+},
+"972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+"bytes": 1412448,
+"cdda": {
+"ok": false
+},
+"extent": 1412448
+},
+"973-HDR-0051-READY-2-RUMBLE-BOXING": {
+"bytes": 2083808,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 3,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": true,
+"placed_b1_stage": false,
+"pool": 2350951392,
+"pool_bytes": 14636064,
+"proof": false,
+"small": false
+},
+"extent": 2083808
+},
+"978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+"bytes": 3475492,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354701728,
+"pool_bytes": 10885728,
+"proof": false,
+"small": false
+},
+"extent": 3475492
+},
+"979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+"bytes": 3496068,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354722304,
+"pool_bytes": 10865152,
+"proof": false,
+"small": false
+},
+"extent": 3496068
+},
+"980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+"bytes": 3473732,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354699968,
+"pool_bytes": 10887488,
+"proof": false,
+"small": false
+},
+"extent": 3473732
+},
+"981-T40218N-RECORD-OF-LODOSS-WAR": {
+"bytes": 3473412,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354699520,
+"pool_bytes": 10887936,
+"proof": false,
+"small": false
+},
+"extent": 3473412
+},
+"982-T27903M-RECODE-OF-LODOSS-WAR": {
+"bytes": 3483236,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354467200,
+"pool_bytes": 11120256,
+"proof": true,
+"small": false
+},
+"extent": 3483236
+},
+"983-6107816-RECODE-OF-LODOSS-WAR": {
+"bytes": 2939396,
+"cdda": {
+"ok": false
+},
+"extent": 2939396
+},
+"984-T27903M-RECODE-OF-LODOSS-WAR": {
+"bytes": 3483108,
+"cdda": {
+"b1_window_end": 216530944,
+"heap_family": 1,
+"installed_window_end": 217055232,
+"meets_b1": false,
+"meets_installed": false,
+"meets_window": false,
+"ok": true,
+"overlaps_program": false,
+"placed_b1_stage": true,
+"pool": 2354467072,
+"pool_bytes": 11120384,
+"proof": false,
+"small": false
+},
+"extent": 3483108
+},
+"987-T15002M-REDLINE-RACER": {
+"bytes": 901280,
+"cdda": {
+"ok": false
+},
+"extent": 901280
+},
+"989-T44303N-REELFISHINGWILD": {
+"bytes": 1819524,
+"cdda": {
+"ok": false
+},
+"extent": 1819524
+}
+}

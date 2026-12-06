@@ -1,0 +1,12 @@
+late-set: the same functions reached as on b3fd7835b486's stage
+pre-set: the same functions reached as on b3fd7835b486's stage
+live end 8ce6f6e8, BSS end 8ced3734, limit 8ce80000
+moved _native_persist_read_cache   8ce6f700..8ce97d60 after the live end
+moved _scramble_index              8ceaa434..8ceca434 after the live end
+moved _native_persist_work         8ce9bde0..8ceaa434 after the live end
+moved _raw_boot                    8ceca434..8ced3734 after the live end
+moved _smash_fat_read_cache        8ce97d60..8ce9bde0 after the live end
+late-set.txt: 36 objects named; ending at or below the limit: 35
+  above: 8ce6f700  28660 _native_persist_read_cache   by _allocation_safe -> the limit constant in _allocation_safe
+pre-set.txt: 13 objects named; ending at or below the limit: 13
+result: PASS

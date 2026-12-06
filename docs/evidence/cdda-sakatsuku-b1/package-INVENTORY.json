@@ -1,0 +1,97 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Sakatsuku-B1-06DEC2026-1312-CST-389f5ac-41d5b94.zip",
+  "prepared": "2026-12-06 13:12 CST (America/Chicago)",
+  "round": "CD music, option B (design B1): Sakatsuku Tokudaigo 1 and 2 with CD music On (docs/cdda-sakatsuku-option-b.md; docs/cdda-sakatsuku-b1-delivery.md)",
+  "source_commit": "389f5acbe5d2b9f5a758090bd20e78f35df8eef8",
+  "source_commits": "57a44eac (the switch, the five marks, the linker check), 41d5b94a (the bottom placement at the limit, the KUISTL01 record), ac07d57f (K-UI reads the record), and the reader-inputs record",
+  "gui": {
+    "build": "389f5acbe5d2",
+    "replaced": true,
+    "previous": "0d54cb6e4771",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: Main 31279870, this line and the Windows CE line 3f757bc2 contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3856792,
+      "sha256": "15ba72fcb82ca4b4608b43179c13a54e13dbb825d1caa26a2111f7b805ba948d",
+      "runtime": {
+        "format": 1,
+        "build": "389f5acbe5d2",
+        "payload_bytes": 3856728,
+        "memory_bytes": 8224484,
+        "crc32": "ec486583"
+      },
+      "status": "replaced: K-UI 389f5acbe5d2; identical to KUI/runtime.kui",
+      "recipe": "at commit 389f5acbe5d2b9f5a758090bd20e78f35df8eef8, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 389f5acbe5d2 (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3856792,
+      "sha256": "15ba72fcb82ca4b4608b43179c13a54e13dbb825d1caa26a2111f7b805ba948d",
+      "runtime": {
+        "format": 1,
+        "build": "389f5acbe5d2",
+        "payload_bytes": 3856728,
+        "memory_bytes": 8224484,
+        "crc32": "ec486583"
+      },
+      "status": "replaced: K-UI 389f5acbe5d2. Against K-UI 0d54cb6e4771: for an SDK pool on a reader module that records a stage live limit (KUISTL01 at payload 0x140), the stage window ends at that limit instead of 8CF00000; an arena lease and a module without the record keep the whole window. No menu, start-up, branding or updater change",
+      "recipe": "at commit 389f5acbe5d2b9f5a758090bd20e78f35df8eef8, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 389f5acbe5d2 (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357248,
+      "sha256": "e4bb11fec5b4db6f585a8ba339e2e0ab84658b71a314199809c89f3f40ea2634",
+      "runtime": {
+        "format": 1,
+        "build": "41d5b94ad737",
+        "payload_bytes": 357184,
+        "memory_bytes": 357184,
+        "crc32": "d5400dfc"
+      },
+      "status": "replaced: the CD music reader 41d5b94ad737. Against b3fd7835b486: the five buffers only the relay uses lie after the rest of the stage's memory, which ends at 8CE6F6E8, below the live limit 8CE80000; the bottom placement check uses the limit as the stage's end; the KUISTL01 record says so. Everything else as b3fd7835b486",
+      "recipe": "at commit 41d5b94ad737, b3fd7835b486's recipe (docs/evidence/pal-60hz-tv/package-INVENTORY.json) with TOY_STAGE_LIVE_LIMIT=0x8ce80000 and BUILD_ID=41d5b94ad737: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_STAGE_LIVE_LIMIT=0x8ce80000 BUILD_ID=41d5b94ad737 BUILD=build/b1-41d5b94ad737 build/b1-41d5b94ad737/retail-toy-test-105.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3856780,
+      "sha256": "73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07",
+      "runtime": {
+        "format": 1,
+        "build": "0d54cb6e4771",
+        "payload_bytes": 3856716,
+        "memory_bytes": 8224484,
+        "crc32": "b9451e92"
+      },
+      "status": "only to go back: K-UI 0d54cb6e4771 (A2), the one on the owner's card before this copy, its exact delivered bytes, the same file twice",
+      "recipe": "rebuilt at 0d54cb6e from its clean checkout (gui.sh's wtI); the same bytes as delivered (../cdda-a2/package-INVENTORY.json)"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357248,
+      "sha256": "35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1",
+      "runtime": {
+        "format": 1,
+        "build": "b3fd7835b486",
+        "payload_bytes": 357184,
+        "memory_bytes": 357184,
+        "crc32": "6f3c8087"
+      },
+      "status": "only to go back: the CD music reader b3fd7835b486, the one on the owner's card before this copy, its exact delivered bytes",
+      "recipe": "the copy kept in docs/evidence/pal-60hz-tv/ (its recipe rebuilds the same bytes after B1 with the switch off)"
+    }
+  ],
+  "retained": {
+    "KUI/SURVEY/STREAM.TXT": "the report file on the card, unchanged, not in this archive",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every other module and helper, report files, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 389f5acbe5d2",
+  "pairing": "both files go together: the B1 K-UI with the installed reader, or A2 with the B1 reader, still refuses Sakatsuku before launch",
+  "console": "not run on a console"
+}

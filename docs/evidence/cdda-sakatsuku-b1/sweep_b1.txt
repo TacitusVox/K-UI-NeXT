@@ -1,0 +1,8 @@
+CD music reader: 106 programs pass K-UI's other pool checks
+window end K-UI reads: B1 module ['0CE80000']; installed module ['0CF00000']
+refused for the window: A2 (whole window) ['1033-HDR-0126-SAKATUKUTOKUDAIGO', '1035-HDR-0183-SAKATUKUTOKUDAIGO2']
+                        B1 K-UI + installed reader ['1033-HDR-0126-SAKATUKUTOKUDAIGO', '1035-HDR-0183-SAKATUKUTOKUDAIGO2']
+                        B1 K-UI + B1 reader []
+admission changed by the B1 pair: ['1033-HDR-0126-SAKATUKUTOKUDAIGO', '1035-HDR-0183-SAKATUKUTOKUDAIGO2']
+B1 reader's own placement refuses: []
+admitted by K-UI on the B1 pair but refused by the B1 reader: []

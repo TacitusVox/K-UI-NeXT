@@ -1,0 +1,23 @@
+B1's reader builds, 6 December 2026, in the session checkout (sh-elf-gcc 15.2.0 from .deps).
+The CD music reader's recipe is b3fd7835b486's (../pal-60hz-tv/package-INVENTORY.json) with BUILD changed.
+
+Before any change (38961359), the recipe as delivered:
+  35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/b1-base/retail-toy-test-105.kui
+  (the delivered b3fd7835b486, byte for byte)
+
+After commit 1 (57a44eac, the switch, the marks, the linker check; switch off everywhere):
+  35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  CD music recipe, b3fd7835b486 label
+  0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  installed New reader's recipe (round 2's final.sh),
+                                                                    as round 2's rebuild at this source
+  With the switch off the stage's live end equals its BSS end (8CED3728).
+
+After commit 2 (41d5b94a, the bottom placement at the limit and the record; both under the switch):
+  35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  CD music recipe, switch off
+  0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  installed New reader's recipe
+  With TOY_STAGE_LIVE_LIMIT=0x8ce80000 and BUILD_ID=41d5b94ad737 (recipe.txt), the delivered reader:
+  e4bb11fec5b4db6f585a8ba339e2e0ab84658b71a314199809c89f3f40ea2634  build/b1-41d5b94ad737/retail-toy-test-105.kui
+  357,248 bytes, payload 357,184, CRC32 d5400dfc; "PASS native test reader VGA handoff, catalog and packaged boot
+  stage" in its own build. Its map, record and link check: map.txt.
+
+make test-game-vga (after commit 2): PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and
+Dream Match DCP oracle.

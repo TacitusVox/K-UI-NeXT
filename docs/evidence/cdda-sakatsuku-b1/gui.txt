@@ -1,0 +1,34 @@
+B1's K-UI (gui.sh), 6 December 2026
+commit 389f5acbe5d2b9f5a758090bd20e78f35df8eef8; build 389f5acbe5d2; worktree changes: 0
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   stage-output
+ok   verify-gui
+ok   installed-gui-build
+ok   installed-gui-package
+ok   objects
+15ba72fcb82ca4b4608b43179c13a54e13dbb825d1caa26a2111f7b805ba948d  runtime.kui
+15ba72fcb82ca4b4608b43179c13a54e13dbb825d1caa26a2111f7b805ba948d  boot.kui
+73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07  SCRATCH/b1gui/wtI/runtime.kui
+installed K-UI 0d54cb6e4771 as delivered: 73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07 (../cdda-a2/package-INVENTORY.json)
+-rw-r--r-- 1 root root 3856792 Dec  6 19:11 runtime.kui
+worktree changes after: 0
+done
+
+== check_gui_lines
+ok    main                                 31279870aa3a contained
+ok    claude/hopeful-franklin-iw92h9       38961359a34b contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build 389f5acbe5d2 contains every active line of docs/gui-lines.json
+
+== objects (against 0d54cb6e4771 rebuilt)
+DIFFER main-runtime.o: 202 sections equal; differ: .rodata.main.str1.4 (4690 -> 4690), .rodata.storage_test_operation.str1.4 (503 -> 503), .text.update_failure (192 -> 192), .text.update_work.constprop.0 (9092 -> 9092)
+DIFFER src/apps/games_library.o: 94 sections equal; differ: .rodata.scan_checkpoint.part.0.str1.4 (229 -> 229)
+DIFFER src/apps/games_retail.o: 166 sections equal; differ: .rodata.CSWTCH.592 (12 -> absent), .rodata.CSWTCH.594 (absent -> 12), .rodata.blank.36 (16 -> absent), .rodata.blank.37 (absent -> 16), .rodata.cdda_reader_file.38 (128 -> absent), .rodata.cdda_reader_file.39 (absent -> 128), .rodata.cdda_reader_refused.37 (130 -> absent), .rodata.cdda_reader_refused.38 (absent -> 130), .rodata.cooked_sha.27 (32 -> absent), .rodata.cooked_sha.28 (absent -> 32), .rodata.descriptors.25 (384 -> absent), .rodata.descriptors.26 (absent -> 384), .rodata.domain.22 (38 -> absent), .rodata.domain.23 (absent -> 38), .rodata.empty_kernel.32 (16 -> absent), .rodata.empty_kernel.33 (absent -> 16), .rodata.ends.28 (60 -> absent), .rodata.ends.29 (absent -> 60), .rodata.ends.30 (124 -> absent), .rodata.ends.31 (absent -> 124), .rodata.hashes.33 (128 -> absent), .rodata.hashes.34 (absent -> 128), .rodata.head.22 (absent -> 12), .rodata.magic.34 (8 -> absent), .rodata.magic.35 (absent -> 8), .rodata.native_cache_prepare_repeat.str1.4 (1385 -> 1381), .rodata.own.23 (39 -> absent), .rodata.own.24 (absent -> 39), .rodata.prepare_source.str1.4 (13566 -> 13566), .rodata.raw_sha.26 (32 -> absent), .rodata.raw_sha.27 (absent -> 32), .rodata.sha.24 (32 -> absent), .rodata.sha.25 (absent -> 32), .rodata.starts.29 (60 -> absent), .rodata.starts.30 (absent -> 60), .rodata.starts.31 (124 -> absent), .rodata.starts.32 (absent -> 124), .text.native_cache_hint_admitted.isra.0 (712 -> 832), .text.native_cache_prepare_repeat (5616 -> 5852)
+267 objects identical, 3 differ
+
+== verify-gui (last lines)
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable

@@ -1,0 +1,30 @@
+e4bb11fec5b4db6f585a8ba339e2e0ab84658b71a314199809c89f3f40ea2634 reader module retail-toy-test-105.kui
+7f42dacef41451b7c0889e49c4866f834b39ea898a5a6cd5395b6638f4fca34d stage.elf
+e841d125086401ef338efa38672474e769522fe395737bfe932fcdf353391975 stage.bin
+af26cc41c417c28fa0f87723b56b6813e98330baf436f8ebe29bdbdabd499383 stage.map
+map:
+8ce55340 B __retail_stage_bss_begin
+8ced3734 B __retail_stage_bss_end
+8ce6f6e8 B __retail_stage_live_end
+8ce80000 A __retail_stage_live_limit
+8ceca434 00009300 b _raw_boot
+8ceaa434 00020000 b _scramble_index
+8ce9bde0 0000e654 b _native_persist_work
+8ce97d60 00004080 b _smash_fat_read_cache
+8ce6f700 00028660 b _native_persist_read_cache
+.sbss.stage_early.
+.sbss.stage_early.native_persist_read_cache
+.sbss.stage_early.smash_fat_read_cache
+.sbss.stage_early.native_persist_work
+.sbss.stage_early.scramble_index
+.sbss.stage_early.raw_boot
+record (entry.elf .ce_map_capability):
+ 8c010140 4b554953 544c3031 01000000 0000e88c  KUISTL01........
+allocation_safe's bottom call:
+8ce01326:	0c d6       	mov.l	8ce01358 <_allocation_safe+0x48>,r6	! 8ced3734 <__retail_stage_bss_end>
+8ce01336:	0a d0       	mov.l	8ce01360 <_allocation_safe+0x50>,r0	! 8ce0f2b0 <_kui_vmu_native_stage_bottom_allocation_safe>
+8ce01340:	08 d7       	mov.l	8ce01364 <_allocation_safe+0x54>,r7	! 8ce80000 <__retail_stage_live_limit>
+link with limit 0x8ce6f6e4: fails: retail stage live part passes its live limit
+link with limit 0x8ce6f6e8: links
+link with limit 0x8ce80000: links
+the relink at 0x8ce80000 gives stage.bin again
