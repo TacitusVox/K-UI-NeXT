@@ -45,8 +45,11 @@ static void native_tv60_identify(const uint8_t *ip) {
     enum kui_game_tv60_outcome outcome = kui_game_tv60_decide(profile, tv, region);
     if (outcome == KUI_GAME_TV60_NONE) return;
     static const char applied[] = "PAL 60 HZ ON TV: ";
-    static const char refused[] = "PAL 60 HZ ON TV: NOT APPLIED - CONSOLE REGION ";
+    /* retail_display_line draws at most 50 characters: this one is 43. */
+    static const char refused[] = "PAL 60 HZ ON TV: NOT APPLIED - REGION ";
     char line[sizeof refused + KUI_GAME_TV60_REGION_BYTES];
+    _Static_assert(sizeof refused - 1 + KUI_GAME_TV60_REGION_BYTES <= 50, "line wider than the screen");
+    _Static_assert(sizeof applied - 1 + 10 <= 50, "line wider than the screen");
     const char *head = outcome == KUI_GAME_TV60_APPLY ? applied : refused;
     unsigned n = 0;
     while (head[n]) { line[n] = head[n]; ++n; }
@@ -55,7 +58,8 @@ static void native_tv60_identify(const uint8_t *ip) {
         native_tv60_profile = profile;
     } else {
         for (unsigned i = 0; i < KUI_GAME_TV60_REGION_BYTES; ++i)
-            line[n++] = region[i] >= 0x20 && region[i] < 0x7f ? (char)region[i] : '?';
+            line[n++] = (region[i] >= '0' && region[i] <= '9') || (region[i] >= 'A' && region[i] <= 'Z') ?
+                (char)region[i] : '.';  /* the stage font draws '.', not '?' */
     }
     line[n] = 0;
     retail_display_line(line);
