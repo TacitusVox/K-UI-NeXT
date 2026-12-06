@@ -19,8 +19,14 @@ SECTIONS {
   __retail_stage_bss_begin = .;
   *(.bss .bss.* COMMON)
   . = ALIGN(4);
+  /* docs/cdda-sakatsuku-option-b.md: the buffers only the relay uses
+   * (KUI_STAGE_EARLY) come last. Without them the live end is the BSS end. */
+  __retail_stage_live_end = .;
+  *(.sbss.stage_early.*)
+  . = ALIGN(4);
   __retail_stage_bss_end = .;
  } :image
+ ASSERT(__retail_stage_live_end<=(DEFINED(__retail_stage_live_limit) ? __retail_stage_live_limit : 0xffffffff),"retail stage live part passes its live limit")
  ASSERT(.<=0x8cfe0000,"retail stage overlaps high stack")
  /* A CE GIN continuation owns its original staged SAMPLE until the stage
   * authenticates and restores it. Other cold profiles need no such bound. */

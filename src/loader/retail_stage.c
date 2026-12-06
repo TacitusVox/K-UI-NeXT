@@ -3,6 +3,7 @@
 __asm__(".global __kui_smash_swirl_ce_vmu\n.set __kui_smash_swirl_ce_vmu,1\n");
 #endif
 #include "kui/retail_loader_layout.h"
+#include "kui/stage_live_limit.h"
 #include "native_cold_cache_policy.h"
 #include "kui/retail_image.h"
 #if KUI_SMASH_NATIVE_MENU
@@ -334,13 +335,13 @@ static enum kui_loader_sd_result last_card_result;
 #define BOOT_CHUNK_SECTORS 16u
 #if !KUI_SMASH_CE_CHILD
 #if !KUI_SMASH_NATIVE_GIN_ADOPT
-static uint8_t raw_boot[BOOT_CHUNK_SECTORS*KUI_GAME_RAW_BYTES];
+static uint8_t raw_boot[BOOT_CHUNK_SECTORS*KUI_GAME_RAW_BYTES] KUI_STAGE_EARLY(raw_boot);
 #endif
 #endif
 static uint32_t boot_crc;
 static uint32_t source_boot_crc, boot_cooked;
 #ifndef KUI_RETAIL_CE
-static uint16_t scramble_index[KUI_RETAIL_SCRAMBLE_SLICES];
+static uint16_t scramble_index[KUI_RETAIL_SCRAMBLE_SLICES] KUI_STAGE_EARLY(scramble_index);
 static uint8_t scramble_seen[KUI_RETAIL_SCRAMBLE_SLICES/8u];
 #endif
 /* Bytes of the executable at KUI_RETAIL_EXEC_ADDRESS: the boot file, or for
