@@ -10,8 +10,9 @@ pushed. Nothing is half-built.
 - **On the owner's card:** K-UI and CD music reader `f178e0bc09d5`
   (round 1), confirmed by Diagnostics. Going back: the archive's `CONTROL/`
   (reader `0b7ba38f8142`, K-UI `8e1161da2808`). Since then the CD music
-  reader is the third exit diagnostic `c6cac9e5d0d9` (round 1's reader
-  plus a page for a caught exit).
+  reader is the leftover-clear reader `da41b0f76480` (it fixed Kanon;
+  Monaco still restarts), after the third exit diagnostic
+  `c6cac9e5d0d9`.
 - **Checkpoint:** round 1's K-UI and CD music reader, kept with a restore
   archive (GitHub refused a tag from this session):
   [cdda-checkpoint-round-1.md](cdda-checkpoint-round-1.md).
@@ -64,7 +65,14 @@ withdrawn.
    system return, which is the silent restart. Only the CD music reader
    runs inside Monaco's start-up (its lease, at the heap initializer).
    The event that fires is not known; a diagnostic is described there,
-   not built.
+   not built. Later still (same page, "Monaco: the start-up stack reaches
+   the low reader"): Monaco's step 5 takes a second 16 KiB frame, so its
+   calls' frames are written over the CD music reader's serial entry and
+   division helper (`8C0072E4`–`8C0073E7`) before the hook; their first
+   use after the hook would restart the console [static, not yet seen on
+   the console]. The diagnostic that would show it is specified there,
+   not built. The study's "read only" for step 5 and "ruled out: the
+   stack" are withdrawn.
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.
    Round 1's README wrongly promised report pages there. If the owner

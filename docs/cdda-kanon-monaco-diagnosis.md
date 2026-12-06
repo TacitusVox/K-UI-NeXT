@@ -662,7 +662,7 @@ source, [console] the owner's reports, [inference] reasoning.
 | 2 | `8C18DCE0` | fills `8C00C000`–`8C00F3FF` with the stack marker `SEGA` | every resident and service stack ends below `8C00C000` (DOA2's marker, already allowed for in `retail_loader_layout.h`) |
 | 3 | `8C18DD20` | zeroes `8C20EF00`–`8C41EE00` and its uninitialised data `8C41EE00`–`8C493D20`; copies 12 bytes | all below the stage at `8CE00000` |
 | 4 | `8C106240` (main) | takes a 16,392-byte frame; the stack is about `8C00B3B0` at the hook | inside the hook's checked window, `0C008100` to `0C00F400` (Rayman's case) |
-| 5 | `8C0CED40` | reads the cable (port A bits 8 and 9) and sets 50 Hz | read only |
+| 5 | `8C0CED40` | reads the cable (port A bits 8 and 9) and sets 50 Hz | **withdrawn** ("read only"): it takes a 16,384-byte frame of its own, and the frames of its calls are written inside the low reader's area; see "Monaco: the start-up stack reaches the low reader" below |
 | 6 | `8C10CE06` → `8C10F4A0` | stops all three timers and restarts timers 0 and 1 at Pφ/4; timer 2 stays stopped | the readers read timer 0 only; step 7 puts it back at the SDK's Pφ/64 before the hook |
 | 7 | `8C19EFC0` (syHwInit) | interrupts masked (IMASK 15), every interrupt priority 0, the serial port's pins, the system bus, Maple, G2 and PVR DMA defaults (none started), the vectors and table above, the cache, timer 0 | the SDK's normal set-up; it writes nothing in the readers' areas |
 | 8 | `8C110086` | calls the heap initializer `8C18F5E4` through the slot the lease readers hook; the pool is `8C493D40`–`8D000000` | the initializer writes the pool's first header and its own list only; it does not clear the pool, so the stage at `8CE00000` is whole when the hook goes back into it |
@@ -672,6 +672,8 @@ Also checked [code]:
 
 - No instruction writes into the low resident area (`8C004000` to
   `8C008000`) or the firmware vectors; every literal there is data.
+  (True of addresses the code names. The stack names none, and it does
+  reach that area: see below.)
 - Nothing writes into `8CE00000`–`8D000000` before step 8. The SDK's DMA
   defaults name `0CFF0000` without starting a transfer.
 - The flash is read through the firmware's flash call (syCfg, `8C1A4F18`),
@@ -731,14 +733,20 @@ Also checked [code]:
    few hundred KiB from the bottom of an 11.4 MiB pool). Monaco's
    allocations after the hook were not examined.
 
+A fourth, found later the same day, is in "Monaco: the start-up stack reaches the low reader" below:
+Monaco's start-up stack writes into the reader's low area before the
+hook.
+
 Ruled out [code]:
 
 - a menu return or a hooked exit, since each shows the third diagnostic's
   page;
-- a write by Monaco into the reader's low area, into the stage before the
-  hook, or into the firmware vectors;
+- a write by Monaco into the stage before the hook, or into the firmware
+  vectors (a write into the reader's low area was listed here too:
+  **withdrawn**, see "Monaco: the start-up stack reaches the low reader" below);
 - a second program (Quake III's case);
-- the stack and timer changes above.
+- the timer changes above (the stack was listed here too: **withdrawn**,
+  see "Monaco: the start-up stack reaches the low reader" below).
 
 ### Not measured
 
@@ -765,6 +773,9 @@ Everything here is static. Not examined:
 
 ### A diagnostic, if the owner asks (not designed, not built)
 
+Superseded by the spec in "Monaco: the start-up stack reaches the low reader" below; the catch
+below is kept there as an appendix, not in that build.
+
 A CD music reader built from the leftover-clear reader's source with two
 additions:
 
@@ -780,3 +791,219 @@ additions:
 
 It would answer which event restarts Monaco, and where. It costs a written
 spec, a build, packaging and one console launch with a photo.
+
+## Monaco: the start-up stack reaches the low reader, and the diagnostic's spec, 5 December 2026
+
+Static: Monaco's program [program] read beside this repository's linked
+build of `da41b0f76480` [code]; nothing was run. It withdraws two lines of
+the study above. The owner, before it: "The film is not going to tell you
+anything. It reboots immediately after the bootstrap handoff." The owner
+then asked for this spec. No build is made from it without the owner's
+word.
+
+### Where Monaco's stack goes before the hook [program]
+
+- The start-up stack begins at the bootstrap's `8C00F400`. main
+  (`8C106240`) takes 16,392 bytes; step 5 is entered at about `8C00B3E4`.
+- Step 5, `8C0CED40`, saves PR at `8C00B3E0` and takes 16,384 bytes more
+  (`mov.w` of `0xC000`, then `add r0,r15`, at `8C0CED42`). Its stack
+  pointer is `8C0073E0`: below IP.BIN (`8C008000`), inside the area every
+  low reader occupies (`8C004000` to `8C008000`).
+- Those 16 KiB are not written in step 5. Their address goes to the
+  system configuration's work pointer (`8C191220` stores it at
+  `8C1FD958`; `8C191232` clears it before step 5 returns), and the flash
+  routine below never uses that buffer (`8C1A4F18` does not read r5).
+- The calls' own frames are written below it, in this order:
+  - `8C1912F0` saves r14 at `8C0073DC` and PR (`8C0CED5A`) at
+    `8C0073D8`, and reserves `8C0073D4`. The work pointer is set, so it
+    calls the flash routine.
+  - `8C1A4F18` saves r14 (`8C30881C`), r13, r12, r11 and PR (`8C19130E`)
+    from `8C0073D0` down to `8C0073C0`, then reserves 60 bytes,
+    `8C007384` to `8C0073BF`, as the place `8C1C1C5C` reads the flash
+    into. Its calls (`8C1C1ACC`, `8C1C1BD0`, `8C1C1C5C`, `8C1C1CD8`,
+    `8C1A4F04`) go lower, to about `8C0072EC`–`8C007340` at the deepest
+    [estimate: an approximate walk of their frames].
+  - Then `8C117864` (the cable read) saves PR (`8C0CED6A`) at
+    `8C0073DC`, over `8C1912F0`'s r14.
+- So at the hook the words `8C0073C0` to `8C0073DF` hold Monaco's saved
+  registers, and the words below hold whatever the flash calls left, down
+  to about `8C0072EC`–`8C007340`.
+
+### What the CD music reader keeps there [code]
+
+Monaco's launch record says `READER 1`: the low reader with the SDK
+serial route. In the linked build of `da41b0f76480`
+(`build/lc-da41b0f76480/resident-sci.elf`):
+
+| Address | What |
+|---|---|
+| `8C0072A8`–`8C0072E3` | the menu hook |
+| `8C0072E4`–`8C00739D` | `kui_retail_sdk_sci_entry`, the serial interrupt entry |
+| `8C00739E`–`8C0073E7` | `__udivsi3`, the compiler's division helper |
+| `8C0073E8`–`8C0074F7` | the heap hook |
+| `8C0074F8`–`8C007DE7` | the rest of the reader's code and constant data |
+| `8C007E00`–`8C007E7F` | its variables; the stack guard word is at `8C007E80` |
+
+- The serial entry is the callback the stage writes into Monaco's two
+  serial slots at the hook (the descriptor's callback, `8C0072E4`). It
+  runs on the card's serial interrupts. Its first four instructions set
+  SR.BL and IMASK 15, so a fault after them resets the CPU at once.
+- The division helper has one caller in the reader: the progress count of
+  `kui_retail_gd_progress`, inlined into `report` (`retail_async.c`, line
+  1102). It divides only while a disc read is pending, so it runs on
+  Monaco's disc reads.
+- The heap hook, everything above it, the variables and the guard are out
+  of reach: the highest byte step 5's calls write is `8C0073DF`.
+
+### What follows [inference]
+
+- By the hook, step 5 has written over the division helper's words
+  `8C0073C0` to `8C0073DF` for certain, and probably over most of the
+  serial entry. Nothing is expected to run them before the hook: the
+  bootstrap enters with interrupts masked (IMASK 15), syHwInit masks them
+  again, the serial slots get the reader's entry only at the hook, and no
+  disc read is made before step 8 [program, as in the study; not traced
+  instruction by instruction].
+- After the hook, the first serial interrupt or the first disc read runs
+  those bytes as code. With SR.BL set the fault resets the CPU; without
+  it, Monaco's default handler restarts the console. Either way a restart
+  with no page, which fits "immediately after the bootstrap handoff".
+- On a disc boot nothing in this area is used once the game runs; that is
+  why the low readers use it, and Monaco works as a release.
+- `retail_loader_layout.h` already allows for start-up stacks in IP.BIN's
+  area (`8C008000` to `8C00F400`: DOA2's marker, Rayman's window).
+  Monaco's is the first known to go below it.
+- Not established: that the console really holds these bytes at the hook
+  (the diagnostic below looks); Monaco's deepest stack later in the game;
+  the low layouts of the Standard reader and the standalone New reader
+  (`e5af01888606`) in this range. Their failure (the picture distorts and
+  stays black) may be this same cause or the 50 Hz picture. The owner's
+  set did show the PAL Giga Wing's picture, sitting low (round 1), which
+  weakens the picture reading without ruling it out.
+
+### The diagnostic (spec, not built)
+
+The question: did Monaco's start-up change the reader's low code before
+the hook, where, and with what?
+
+**Base:** `da41b0f76480`'s source and recipe (round 1's, with
+`TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1`). One stage-only change under a
+new switch, `TOY_LOW_CHECK=1`. It defines `KUI_STAGE_LOW_CHECK=1` for the
+stage's objects only, as `TOY_LEFTOVER_CLEAR` does, and is named in the
+build's switch record. Nothing else sees it.
+
+1. **Snapshot.** Immediately before `kui_retail_bootstrap_enter()` in
+   `retail_stage.c` (after `install_resident()`, its two lines and any
+   pause): copy the selected low reader's linked bytes, from
+   `KUI_RETAIL_RESIDENT_ADDRESS` for `resident_bytes`, into a static
+   buffer in the stage's memory of `KUI_RETAIL_LOW_ASYNC_LIMIT` minus
+   `KUI_RETAIL_LOW_RESIDENT_ADDRESS` bytes (16,000). The stage lies above
+   `8CE00000`, which nothing in Monaco writes before the hook and the
+   leftover clear does not touch. The build checks that both linked low
+   readers fit; the stage also stops with a page before the bootstrap if
+   one does not.
+2. **Compare.** In `kui_vmu_observe_stage_install`, right after its SR
+   and status check and before "COLD 20": compare the same range word by
+   word twice, through the cached view (what the CPU sees) and the
+   uncached view (what memory holds, which an instruction fetch gets).
+   Count the changed words in each. From the cached view, collect runs:
+   changed words less than 32 bytes apart join one run.
+3. **If anything changed:** a page, then the stage's usual stop:
+   - `LOW AREA CHANGED BEFORE HEAP HOOK`
+   - `READER` (the low reader the launch chose) and `SP AT HOOK`
+     (`c->entry_sp`)
+   - `CHANGED WORDS CPU` and `CHANGED WORDS MEMORY`
+   - `RUNS`, `FIRST` (the lowest changed word) and `LAST` (the highest)
+   - up to four runs, each with its start and end
+   - `WORDS 8C0073C0` and `WORDS 8C0073D0`: four words each, cached view
+   - `GUARD`: the word at `8C007E80`
+   - `LOW AREA CHANGED - PHOTO THEN POWER OFF`
+4. **If nothing changed:** `LOW AREA UNCHANGED AT HEAP HOOK` and `SP AT
+   HOOK`, held 180 frames (`retail_display_pause(180)`, 3 s), then on
+   exactly as `da41b0f76480` goes.
+5. Nothing else changes: nothing is written into the low area, and the
+   worker, the auxiliary, both low readers and K-UI are the same bytes.
+
+**Predicted** [inference, from the above]: the page comes, with one run;
+`FIRST` about `8C0072EC`–`8C007340`; `LAST` `8C0073DC`. `WORDS 8C0073C0`:
+`8C19130E`, then three of main's registers. `WORDS 8C0073D0`: `8C30881C`,
+an unknown or unchanged word, `8C0CED5A`, `8C0CED6A`. `SP AT HOOK` about
+`8C00B3B0`; `GUARD` `4B554947`. The memory count can be lower than the
+CPU count if some of those lines are still only in the cache.
+
+**Reading the result:**
+
+| The page | Reading | Next (each asked first) |
+|---|---|---|
+| Changed: one run ending at `8C0073DC`, the predicted words | Step 5's stack wrote over the reader's code: the cause | a fix, designed and specified first (below) |
+| Changed, elsewhere or other words | another writer in the low area; the runs say where | a static study of those addresses |
+| Unchanged, then the restart | the low area was whole at the hook; the restart comes later | the catch for Monaco's default (appendix), its own spec |
+| Unchanged, and Monaco plays | not predicted; the 3 s hold is the only difference | record and ask |
+| No page, then the restart | the restart came before the hook's stage side | a study of what runs between the bootstrap and the hook |
+
+**The build's checks** (nothing more without asking):
+
+1. Switch off: at label `da41b0f76480` the source gives the delivered file
+   byte for byte (SHA-256 `b2bd8ea7…`, payload CRC `307800FA`).
+2. Switch on: the worker, the auxiliary, both low readers and the worker
+   image the same bytes as the switch-off build; only the stage differs.
+3. The comparison on the host, from the same C source: nothing changed;
+   one word; Monaco's predicted pattern with one unwritten word inside
+   (one run); two areas more than 32 bytes apart (two runs); more than
+   four runs (the count right, the first four shown); cached and
+   uncached views that differ.
+4. The linked stage: the snapshot is the last call before the bootstrap
+   entry, after every stage write into the low area; the comparison is
+   the first call after the SR and status check; the buffer lies in the
+   stage's memory above `8CE00000` and below
+   `KUI_RETAIL_STAGE_MEMORY_END`; both low readers fit it.
+5. `make test-game-vga` and the recipe's VGA check.
+6. `python3 tools/check_gui_lines.py --installed-has f7ebaa8e 37157824`:
+   PASS (K-UI `f178e0bc09d5` installed).
+7. One independent read of the diff.
+
+**Delivery:** a module-only manual-copy ZIP against K-UI `f178e0bc09d5`:
+`KUI/apps/games/retail-native-cdda.kui` (the diagnostic) and
+`CONTROL/KUI/apps/games/retail-native-cdda.kui` (`da41b0f76480`, the
+reader that fixed Kanon, to put back after the test). Named like the last
+one: `KUI-CD-Music-Low-Check-<date>-<time>-CST-<label>.zip`. The README's
+first lines: send back a photo of the page (or say that none came),
+`KUI/SURVEY/STREAM.TXT`, and a photo of Diagnostics' first line, which
+must name `f178e0bc09d5`.
+
+**The console test:** one launch of Monaco Grand Prix Racing Simulation 2
+On-line, T-45006D50, V1.002 (PAL), with CD music On and Background
+loading "On - New (X)". Then the `CONTROL/` file goes back.
+
+**Cost:** a build from this spec, its checks, packaging, one launch and a
+photo.
+
+### Appendix: the catch for Monaco's default (not in this build)
+
+For "unchanged, then the restart". At the hook, only for Monaco's exact
+program and only when the bytes are the expected originals, replace the
+first 12 bytes of the default handler at `8C1BEB34` with
+`mov.l @(4,pc),r0` (`D001`), `jmp @r0` (`402B`), two `nop` (`0009`) and,
+at `8C1BEB3C`, the address of a reader entry. That entry reads the event
+code (r4), the interrupted PR, PC, SR and stack pointer from the common
+handler's frame (r15 plus 216, 220, 224 and 228), and TEA, EXPEVT and
+INTEVT; it shows them on the runtime fault page and stops. The patch is
+written back from the operand cache (OCBP) and the instruction cache is
+reset (CCR.ICI) from uncached code. Its own spec and checks when asked.
+
+### If the cause is confirmed: directions for a fix (not designed)
+
+- Keep live low code out of a start-up stack's reach: link the low reader
+  so that its top, next to IP.BIN, holds only what runs before the game
+  (the stage-time set-up), with the serial entry, the division helper and
+  the disc hook at the bottom. How deep a game's stack may go still needs
+  a bound.
+- Check the low area at the hook and put the reader's bytes back from the
+  stage's copy. Only the lease readers have a hook (not Standard or the
+  standalone New reader), and it does not cover a deep stack later in the
+  game.
+- A host sweep for this kind of failure over every program: large frames
+  on the start-up path before the hook, and how far below `8C008000` they
+  reach. It needs the programs uploaded again.
+
+Each is its own study and console comparison, asked first.
