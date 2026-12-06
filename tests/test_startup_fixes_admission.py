@@ -166,8 +166,8 @@ def main():
             require(admitted(ROUTES[name], old), name + ': Main\'s VGA build is not admitted: %r' % old)
             require(admitted(ROUTES[name], new), name + ': not admitted: %r' % new)
             require(new == old, name + ': answers differ from Main\'s VGA build: %r / %r' % (new, old))
-            print('PASS %s (%s, build %s, CRC32 %s): admitted on the %s route as Main\'s %s; %s' % (
-                name, new_info['build'], new_info['build'], new_info['crc32'], ROUTES[name], old_info['build'],
+            print('PASS %s (build %s, CRC32 %s): admitted on the %s route as Main\'s %s; %s' % (
+                name, new_info['build'], new_info['crc32'], ROUTES[name], old_info['build'],
                 ' '.join('%s=%s' % (k, v.split(' ')[0]) for k, v in sorted(new.items()))))
 
 

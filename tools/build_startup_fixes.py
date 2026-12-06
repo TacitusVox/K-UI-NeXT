@@ -169,6 +169,8 @@ def qualify(dest, revision, jobs):
                     relay = sorted(directory.rglob("*stage_asm.o"))  # the recipes name it differently
                     require(len(relay) == 1, "No single stage relay object for " + name)
                     shutil.copyfile(relay[0], kept / "stage_asm.o")
+                    for resident in sorted(directory.glob("resident*.elf")):  # for the low layout read
+                        shutil.copyfile(resident, kept / resident.name)
                     results[name] = dict(source=baseline, label=label, parent_sha256=parent_sha[name],
                                          sha256=vga.sha(blob), bytes=len(blob), runtime=verify(blob),
                                          retained=residents[name], stage=facts, changed=changed)
