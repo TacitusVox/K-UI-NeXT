@@ -1007,3 +1007,73 @@ reset (CCR.ICI) from uncached code. Its own spec and checks when asked.
   reach. It needs the programs uploaded again.
 
 Each is its own study and console comparison, asked first.
+
+## The low-area check as built, with the put-back, 5 December 2026
+
+Built from the spec above. At the owner's request ("Also try that obvious
+fix") the same reader also carries the second fix direction, the put-back,
+so this round stacks two changes: the check (`TOY_LOW_CHECK`) and the
+put-back (`TOY_LOW_REPAIR`). Not yet run on a console.
+
+**Source:** `523b48f5` (the check), `fb6389a2` (the put-back), `e224d4a9`
+(the reviewer's fixes, below). Evidence and packager: `3f8137ae` and the
+commit after this record.
+
+**What it does.** The stage copies the low reader's linked bytes (16,000
+bytes of stage memory, the length recorded) as the last step before
+bootstrap 2. At the heap hook, before anything else but the control
+block, it compares them with RAM (uncached, first) and with the CPU's
+cached view.
+- Unchanged: one line, "LOW AREA UNCHANGED AT HEAP HOOK", with the stack
+  pointer, for 3 s; then the reader goes on as before.
+- Changed: the page "LOW AREA CHANGED BEFORE HEAP HOOK" (reader, bytes,
+  stack pointer at the hook, changed words in each view, runs, first and
+  last, up to four runs, the words at `8C0073C0` and `8C0073D0`, the
+  guard) for 10 s; then the differing words are written back, the span is
+  published (written back from the operand cache, instruction cache reset
+  from uncached code), and compared again. All zero: "PUT BACK" for 2 s
+  and Monaco goes on. Anything left: "LOW AREA REPAIR FAILED" and a stop.
+
+**The file:** `KUI/apps/games/retail-native-cdda.kui`, 356,416 bytes,
+SHA-256 `e1a1a23166af83f1422ca463ab70a916945e11ee78ffde332957a738181ccbab`,
+build `e224d4a93bf9`, payload 356,352 bytes, CRC `b9885a17`. Copy in
+`docs/evidence/cdda-low-check/retail-native-cdda-e224d4a93bf9.kui`.
+
+**The ZIP:** `KUI-CD-Music-Low-Check-05DEC2026-1822-CST-e224d4a.zip`,
+421,979 bytes, SHA-256
+`2204d0d5299240474261a2215cffaaae34cbd35bf598d2c1e9965e516c97b802`.
+`CONTROL/` holds `da41b0f76480` (SHA-256 `b2bd8ea7…`, CRC `307800fa`).
+README, inventory and sums in `docs/evidence/cdda-low-check/package-*`.
+
+**Checks run, all PASS:**
+1. Switches off at label `da41b0f76480`: `b2bd8ea7…`, the delivered
+   reader byte for byte.
+2. Same label with and without the switches: worker, auxiliary, both low
+   residents and the maple worker identical; only the stage differs.
+3. `tests/test_stage_low_check.py --build build/lr-e224d4a93bf9`: seven
+   host cases of the comparison; in the linked stage the copy is 16,000
+   bytes in stage memory, both residents fit in whole words, no call
+   between the copy and bootstrap 2, the length recorded before it; at the
+   hook only the control block, the refusal page and the stop come before
+   the comparison; RAM compared before the cached view; the put-back
+   publishes and compares again right after.
+4. `make test-game-vga`.
+5. `tools/check_gui_lines.py --installed-has f7ebaa8e --installed-has
+   37157824` (K-UI `f178e0bc09d5` installed).
+6. One independent read. Its findings, fixed in `e224d4a9`: the cached
+   pass ran first, so its write-backs would have made RAM match and the
+   MEMORY count could never differ (now RAM first); the page lacked the
+   READER row (added); the test did not check the order of the views
+   (added).
+
+**Not checked, left unmeasured by the step's scope:** a host test of which
+words the put-back selects, and a linked check of the publish call's
+arguments (begin and length). Both were in the reviewer's list; adding
+them is a further pass to ask for first.
+
+**Reading the result** follows the spec's table. A page, then Monaco
+running, means the stack wrote over the low reader and putting it back is
+enough for the start. A page, then the same restart, means the write was
+real but the put-back is not the whole answer (a later write, or the
+cause is elsewhere). No page means the low area was intact at the hook,
+and the cause is elsewhere (the appendix's catch is then the next step).
