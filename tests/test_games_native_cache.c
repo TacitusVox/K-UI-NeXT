@@ -250,6 +250,8 @@ static void *fixture_malloc(size_t bytes) {
 static struct kui_game_image game;
 static struct kui_retail_manifest map;
 static uint8_t module[4096],before[4096];
+/* Where the fake module's seed slot lies (setup puts it at 128). */
+static size_t seed_at=128u;
 static struct kui_runtime_image package;
 static struct native_cache_source_proof source_proof;
 static bool cancelled(void) {
@@ -284,7 +286,7 @@ static void setup(const uint8_t *boot,size_t bytes) {
     memset(&io,0,sizeof(io));memset(disk,0,sizeof(disk));io.boot=boot;io.bytes=bytes;
     memset(&game,0,sizeof(game));game.format=KUI_GAME_IMAGE_GDI;
     memset(&map,0,sizeof(map));map.storage_transport=KUI_STORAGE_SCI;map.boot_lba=100u;map.boot_bytes=(uint32_t)bytes;
-    memset(module,0x59,sizeof(module));kui_vmu_native_cache_seed_template(module+128u);
+    seed_at=128u;memset(module,0x59,sizeof(module));kui_vmu_native_cache_seed_template(module+seed_at);
     memcpy(before,module,sizeof(module));package=(struct kui_runtime_image){.data=module,.info={.payload_bytes=sizeof(module)}};
 }
 static void cache_path(char out[120],const uint8_t *boot,size_t bytes) {
@@ -317,9 +319,10 @@ static enum native_cache_result prepare(bool native,uint32_t options,bool patche
     } else CHECK(!source_proof.crc32);
     if(result!=NATIVE_CACHE_READY) CHECK(!memcmp(module,before,sizeof(module)));
     else {
-        CHECK(!memcmp(module,before,128u) && !memcmp(module+128u+1120u,before+128u+1120u,sizeof(module)-128u-1120u));
+        CHECK(!memcmp(module,before,seed_at) &&
+            !memcmp(module+seed_at+1120u,before+seed_at+1120u,sizeof(module)-seed_at-1120u));
         const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
-        CHECK(kui_vmu_native_cache_seed_read(module+128u,1120u,&wire,&pin));
+        CHECK(kui_vmu_native_cache_seed_read(module+seed_at,1120u,&wire,&pin));
         size_t program_bytes=io.forced_program_bytes;
         if(!program_bytes)CHECK(kui_vmu_native_program_extent(io.boot,io.bytes,load,&program_bytes));
         CHECK(kui_vmu_native_resolution_cache_replay(io.boot,program_bytes,load,wire,1024u,pin,&out));
@@ -659,6 +662,87 @@ static void stage_window_tests(void) {
     r.heap.family=KUI_VMU_NATIVE_HEAP_TAIL32;r.call.entry_begin=0x8ce00000u-span;
     CHECK(!kui_vmu_native_pool_meets_stage(lease,&r) && kui_vmu_native_pool_meets_stage(lease+4u,&r));
     puts("PASS native stage window: a pool whose lease span meets 8CE00000..8CF00000 is refused before launch in every alias, reader and Virtual VMU setting; the edge admits; a small pool stays small; nothing written");
+}
+/* docs/cdda-sakatsuku-option-b.md, design B1: a module's KUISTL01 record at
+ * payload 0x140 ends the window at its live limit, for an SDK pool only. */
+static void put_live_limit(uint8_t *at,uint32_t version,uint32_t limit) {
+    memcpy(at,"KUISTL01",8u);
+    for(unsigned i=0;i<4u;++i) {at[8u+i]=(uint8_t)(version>>(8u*i));at[12u+i]=(uint8_t)(limit>>(8u*i));}
+}
+static void stage_live_limit_tests(void) {
+    uint8_t m[0x200]={0};
+    CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    put_live_limit(m+0x140u,1u,0x8ce80000u);
+    CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0x0ce80000u);
+    CHECK(kui_vmu_native_stage_live_limit(m,0x14fu)==0u && kui_vmu_native_stage_live_limit(NULL,sizeof(m))==0u);
+    CHECK(kui_vmu_native_stage_live_limit(m,0x150u)==0x0ce80000u);
+    put_live_limit(m+0x140u,1u,0xace80000u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0x0ce80000u);
+    put_live_limit(m+0x140u,1u,0x0ce80000u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0x0ce80000u);
+    put_live_limit(m+0x140u,2u,0x8ce80000u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    put_live_limit(m+0x140u,0u,0x8ce80000u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    put_live_limit(m+0x140u,1u,0x8ce00000u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    put_live_limit(m+0x140u,1u,0x8ce00004u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0x0ce00004u);
+    put_live_limit(m+0x140u,1u,0x8cf00000u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0x0cf00000u);
+    put_live_limit(m+0x140u,1u,0x8cf00004u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    put_live_limit(m+0x140u,1u,0u);CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    /* The Windows CE map record in the same slot is no live limit. */
+    put_live_limit(m+0x140u,1u,0x8ce80000u);memcpy(m+0x140u,"KUICEM01",8u);
+    CHECK(kui_vmu_native_stage_live_limit(m,sizeof(m))==0u);
+    put_live_limit(m+0x140u,1u,0x8ce80000u);
+    const uint32_t lease=KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES;
+    struct kui_vmu_native_resolution r={0};
+    r.heap.family=KUI_VMU_NATIVE_HEAP_TAIL32;r.call.entry_begin=0x8ce80000u;r.call.entry_bytes=0x180000u;
+    CHECK(kui_vmu_native_stage_window_end(m,sizeof(m),&r)==0x0ce80000u);
+    CHECK(!kui_vmu_native_pool_meets_stage_window(lease,&r,kui_vmu_native_stage_window_end(m,sizeof(m),&r)));
+    CHECK(kui_vmu_native_pool_meets_stage(lease,&r));
+    r.call.entry_begin=0x8ce7ffe0u;
+    CHECK(kui_vmu_native_pool_meets_stage_window(lease,&r,kui_vmu_native_stage_window_end(m,sizeof(m),&r)));
+    /* An arena lease keeps the whole window, record or not. */
+    r.heap.family=KUI_VMU_NATIVE_HEAP_ARENA;r.call.entry_begin=0x8ce80000u;r.call.entry_bytes=lease;
+    CHECK(kui_vmu_native_stage_window_end(m,sizeof(m),&r)==KUI_VMU_NATIVE_STAGE_WINDOW_END);
+    CHECK(kui_vmu_native_pool_meets_stage_window(lease,&r,kui_vmu_native_stage_window_end(m,sizeof(m),&r)));
+    memset(m+0x140u,0,16u);r.heap.family=KUI_VMU_NATIVE_HEAP_TAIL32;
+    CHECK(kui_vmu_native_stage_window_end(m,sizeof(m),&r)==KUI_VMU_NATIVE_STAGE_WINDOW_END);
+
+    /* Through the preflight: Sakatsuku's pool (8CE80000, 0x180000) on a
+     * module with and without the record, a wrong version and a limit out of
+     * range, and pools that still meet the window below the limit. */
+    uint8_t boot[0x9000]={0};
+    const uint32_t live=0x8000u,span=lease+64u;
+    const struct kui_native_dual_capability compact={KUI_NATIVE_DUAL_MAGIC0,KUI_NATIVE_DUAL_MAGIC1,
+        1u,KUI_NATIVE_DUAL_CAPABILITY_BYTES,KUI_RETAIL_READER_ASYNC,KUI_RETAIL_READER_ASYNC_EAGER,lease,0u};
+    const struct {uint32_t version,limit,begin;enum native_cache_result result;} cases[]={
+        {0u,0u,0x8ce80000u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8ce80000u,0x8ce80000u,NATIVE_CACHE_READY},
+        {1u,0x8ce80000u,0x0ce80000u,NATIVE_CACHE_READY},
+        {1u,0x8ce80000u,0xace80000u,NATIVE_CACHE_READY},
+        {2u,0x8ce80000u,0x8ce80000u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8cf00004u,0x8ce80000u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8ce00000u,0x8ce80000u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8ce80000u,0x8ce7ffe0u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8ce80000u,0x8ce00000u-span+32u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8ce80000u,0x8ce00000u-span,NATIVE_CACHE_READY},
+        {1u,0x8cf00000u,0x8ce80000u,NATIVE_CACHE_POOL_STAGE},
+        {1u,0x8cf00000u,0x8cf00000u,NATIVE_CACHE_READY}};
+    for(unsigned i=0;i<sizeof(cases)/sizeof(cases[0]);++i)
+        for(unsigned reader=KUI_RETAIL_READER_ASYNC;reader<=KUI_RETAIL_READER_ASYNC_EAGER;++reader)
+            for(unsigned vmu=0u;vmu<2u;++vmu) {
+                setup(boot,sizeof(boot));allow_persistent_cache=vmu;map.reader=reader;
+                /* The fake module's seed slot moves clear of payload 0x140;
+                 * a real module's is in its stage. */
+                memset(module,0x59,sizeof(module));seed_at=1600u;kui_vmu_native_cache_seed_template(module+seed_at);
+                memcpy(module+3072u,&compact,sizeof(compact));
+                if(cases[i].version)put_live_limit(module+0x140u,cases[i].version,cases[i].limit);
+                memcpy(before,module,sizeof(module));
+                io.forced_program_bytes=live;io.forced_pool=cases[i].begin;io.forced_pool_bytes=0x180000u;
+                io.authored_resolution=true;
+                CHECK(prepare(true,reader,false,"/Games/Stage")==cases[i].result);
+                const bool ready=cases[i].result==NATIVE_CACHE_READY;
+                CHECK(io.reads==1u && io.builds==1u && (io.writes!=0u)==(ready && vmu));
+                if(!ready)CHECK(!memcmp(before,module,sizeof(module)));
+            }
+    seed_at=128u;
+    puts("PASS native stage live limit: the KUISTL01 record ends the window at its limit for an SDK pool; Sakatsuku's pool is admitted only with it, in every alias, reader and Virtual VMU setting; a wrong version, a limit out of range, the CE record and an arena keep the whole window; pools below the limit still refused");
 }
 /* The combined module's stage repeats this complete check on the loaded
  * executable and stops after the bootstrap where it fails. An unproved extent
@@ -1497,6 +1581,7 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     data_word_tests();
 #endif
     stage_window_tests();
+    stage_live_limit_tests();
     uint8_t authored[1024];
     for(unsigned i=0;i<sizeof(authored);i++)authored[i]=(uint8_t)(i*17u+1u);
     repeat_tests(authored,sizeof(authored),true);
