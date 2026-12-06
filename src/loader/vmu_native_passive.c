@@ -1839,8 +1839,11 @@ void kui_toy_pool_watch_fault(uint32_t units,uint32_t caller,uint32_t sp) {
     struct retail_display_state display;memcpy(display.regs,config.display,sizeof(display.regs));
     retail_display_restore(&display);
     retail_display_line("POOL WATCH / ALLOCATION FAILED");
-    retail_display_values("ASKED LARGEST FREE CALLER",(uint32_t[4]){
-        units*32u,f.largest,f.total,caller},4u);
+    /* The units as asked, never times 32: a request near 2^32 bytes gives
+     * 2^27 units, and that product would wrap to 0. Bytes: units*32,
+     * the 32-byte header included. */
+    retail_display_values("UNITS LARGEST FREE CALLER",(uint32_t[4]){
+        units,f.largest,f.total,caller},4u);
     retail_display_values("AFTER BLOCKS STATUS SP",(uint32_t[4]){f.after,f.blocks,f.status,sp},4u);
     retail_display_values("LEASE N HEAP N",(uint32_t[4]){
         l->payload,l->lease_bytes,l->begin,l->heap_bytes},4u);
