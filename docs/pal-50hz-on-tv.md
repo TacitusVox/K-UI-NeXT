@@ -52,9 +52,12 @@ never picks it on a TV.
 - The same flag picks 240 or 200 frames for a timed wait (`8C02DE76`),
   60/50 again. So a set flag means 60 Hz and a clear flag 50 Hz
   [inference]; about 70 places read it.
-- The flag is 0 in the file, and a simple search found no store to it, so
-  whether the game offers a 60 Hz option (for example in a menu) is **not
-  established**.
+- The flag is 0 in the file, and a simple search found no store to it.
+- **The owner, 6 December:** "Giga Wing you can select the refresh rate at
+  start, but it starts in 50hz mode so you can't see the bottom of the
+  screen (where 60hz exists). I just guessed and it worked." So the game
+  has its own 50/60 Hz choice at start; on this set its 60 Hz entry falls
+  in the part of the 50 Hz picture that is cut off [console].
 
 ## What a fix would be (not designed, not built)
 
@@ -81,5 +84,12 @@ Open points for that decision:
 ## Not established
 
 - Anything on a console beyond the owner's two reports.
-- Whether Giga Wing offers its own 60 Hz option.
 - Which other PAL games in the library force 50 Hz on a TV.
+
+## The owner's request, 6 December
+
+"Couldn't we set it up as a selectable list in the settings or something?
+Like if it's set to on, it will force NTSC in any PAL game on a regular
+cable. It's just a ram patch, I think". A settings entry is outside the
+scope AGENTS.md now authorizes (menus and settings excluded except the CD
+music option); the owner's word on a spec would extend it. Not designed.
