@@ -809,7 +809,9 @@ word.
   (`mov.w` of `0xC000`, then `add r0,r15`, at `8C0CED42`). Its stack
   pointer is `8C0073E0`: below IP.BIN (`8C008000`), inside the area every
   low reader occupies (`8C004000` to `8C008000`).
-- Those 16 KiB are not written in step 5. Their address goes to the
+- **Withdrawn** (see "The low-area check's result, Monaco" below: the 16
+  KiB are written, filled with 0xFF by the flash routine): Those 16 KiB
+  are not written in step 5. Their address goes to the
   system configuration's work pointer (`8C191220` stores it at
   `8C1FD958`; `8C191232` clears it before step 5 returns), and the flash
   routine below never uses that buffer (`8C1A4F18` does not read r5).
@@ -852,10 +854,15 @@ serial route. In the linked build of `da41b0f76480`
   `kui_retail_gd_progress`, inlined into `report` (`retail_async.c`, line
   1102). It divides only while a disc read is pending, so it runs on
   Monaco's disc reads.
-- The heap hook, everything above it, the variables and the guard are out
-  of reach: the highest byte step 5's calls write is `8C0073DF`.
+- **Withdrawn** (see "The low-area check's result, Monaco" below: step 5
+  writes up to `8C00B3DF`): The heap hook, everything above it, the
+  variables and the guard are out of reach: the highest byte step 5's
+  calls write is `8C0073DF`.
 
 ### What follows [inference]
+
+Superseded by "The low-area check's result, Monaco" below: the restart
+comes at the hook itself, because the hook's own code is overwritten.
 
 - By the hook, step 5 has written over the division helper's words
   `8C0073C0` to `8C0073DF` for certain, and probably over most of the
@@ -924,7 +931,8 @@ build's switch record. Nothing else sees it.
 5. Nothing else changes: nothing is written into the low area, and the
    worker, the auxiliary, both low readers and K-UI are the same bytes.
 
-**Predicted** [inference, from the above]: the page comes, with one run;
+**Predicted** (**wrong**, see "The low-area check's result, Monaco" below:
+no page could come) [inference, from the above]: the page comes, with one run;
 `FIRST` about `8C0072EC`–`8C007340`; `LAST` `8C0073DC`. `WORDS 8C0073C0`:
 `8C19130E`, then three of main's registers. `WORDS 8C0073D0`: `8C30881C`,
 an unknown or unchanged word, `8C0CED5A`, `8C0CED6A`. `SP AT HOOK` about
@@ -1077,3 +1085,157 @@ enough for the start. A page, then the same restart, means the write was
 real but the put-back is not the whole answer (a later write, or the
 cause is elsewhere). No page means the low area was intact at the hook,
 and the cause is elsewhere (the appendix's catch is then the next step).
+**Withdrawn** (that last reading): no page also comes when the hook itself
+is overwritten, which is what happened; see the next section.
+
+## The low-area check's result, Monaco, 5 December 2026
+
+The owner filmed one launch of Monaco Grand Prix Racing Simulation 2
+On-line (T-45006D50, V1.002, PAL) with reader `e224d4a93bf9` and wrote:
+"Yeah that did nothing. Figure this out". No `STREAM.TXT` and no
+Diagnostics photo came back, so K-UI `f178e0bc09d5` and the selected
+module are the README's precondition, not confirmed; the launch's
+settings were not stated. Evidence (the owner's words and the video
+reading; the video is not kept):
+`evidence/cdda-low-check/console-2026-12-05/`.
+
+### The video [console]
+
+- The stage's lines come as usual, the last "ARMING HOOK" at 6.07 s. The
+  page then stays as it is, with no further line where the next one would
+  go (row 416, inside the picture on this set). At 6.73 s, 0.66 s (about
+  40 frames) later, the picture breaks and the console restarts.
+- Neither of the check's outputs came: no "LOW AREA UNCHANGED AT HEAP
+  HOOK" line, no "LOW AREA CHANGED BEFORE HEAP HOOK" page. The spec's row
+  is "No page, then the restart": the restart came before the stage's side
+  of the hook, and the next step is a study of what runs between the
+  bootstrap and the hook. Below is that study: static, Monaco's program
+  read beside the delivered build; nothing was run.
+
+### What runs between the bootstrap and the hook [program]
+
+1. main (`8C106240`) first calls step 5, `8C0CED40`. It saves PR, takes
+   16,384 bytes (`8C0CED42`–`8C0CED44`) and passes the new stack pointer,
+   `8C0073E0`, to `8C191220` (`8C0CED4A`), which stores it as the system
+   settings' work pointer at `8C1FD958`.
+2. `8C0CED56` calls `8C1912F0`. It loads that pointer into r5
+   (`8C191302`) and calls `8C1A4F18` with r4 = 0 (`8C19130A`).
+3. `8C1A4F18` leaves r5 as it is and calls `8C1C1ACC` with r4 = 2
+   (`8C1A4F24`–`8C1A4F2A`): open flash partition 2, the system settings,
+   with that work buffer.
+4. `8C1C1ACC` gets the partition's place and size from the firmware's
+   flash call (`8C1CC274`), reads its first 64 bytes (`8C1CC288`) and
+   checks them: `KATANA_FLASH____` (`8C1C1674` against the string at
+   `8C1F96BC`), the partition number, and a type of 0 or 1. When they
+   hold (a formatted settings partition: every console that keeps its
+   date and language), it records the work pointer in its state
+   (`8C1C1B32`), fills the buffer with 0xFF for the partition's size, 16
+   KiB (`8C1C1BAC`–`8C1C1BB4`, the byte loop at `8C1C16C0`), and then
+   (`8C1C17AA`) reads the header into the buffer's first 64 bytes and the
+   block map, the partition's last 64-byte block, into its last 64 bytes.
+5. So from step 5 on, `8C0073E0`–`8C00B3DF` holds the header
+   (`8C0073E0`–`8C00741F`), 0xFF, and the block map
+   (`8C00B3A0`–`8C00B3DF`). The calls' own frames lie below it, down to
+   about `8C0072EC`, as found before.
+6. Steps 6 and 7. In step 7, syHwInit's cache set-up (`8C19DE08`, run
+   uncached from `8C19EFD8`) first writes every data-cache line back and
+   empties it (`8C19E64C`, a write to each entry of the cache's address
+   array), then loads the cache control register and resets both caches.
+   Monaco's own saved return addresses sit in unwritten cache lines at that
+   moment and survive it, so the lines are written back first [code;
+   inference]. Memory, not only the cache, holds the fill by step 8.
+7. Step 8 (`8C110084`–`8C110086`): Monaco loads the slot at `8C1100FC`,
+   which the stage armed with the reader's heap hook `8C0073E8`, and calls
+   it. There it finds the header's bytes 8 to 63 (`LASH____` and the
+   partition's fields), then 0xFF.
+
+### What the fill covers in the reader [code]
+
+From `build/lr-e224d4a93bf9/resident-sci.elf` (the same low reader as
+`da41b0f76480`):
+
+| Address | The reader's | At step 8 |
+|---|---|---|
+| `8C0072A8`–`8C0072E3` | menu hook | not reached; the frames end about `8C0072EC` [estimate] |
+| `8C0072E4`–`8C00739D` | serial entry | the flash calls' frames, from about `8C0072EC` [estimate] |
+| `8C00739E`–`8C0073E7` | division helper | frames to `8C0073DF`; the header's first 8 bytes |
+| `8C0073E8`–`8C0074F7` | heap hook | the header's bytes 8 to 63, then 0xFF |
+| `8C0074F8`–`8C007DE7` | return hook, lease, finish, constants | 0xFF |
+| `8C007E00`–`8C007E7F` | variables: hook state, the menu original, the control block (`8C007E20`), the heap original (`8C007E60`) | 0xFF |
+| `8C007E80`–`8C007FDF` | guard and hook stack | 0xFF |
+
+### Why nothing showed, and the restart [code; inference where marked]
+
+- The check and the put-back are in the stage, and the heap hook calls
+  them. The hook's code was gone before Monaco called it, so neither ran.
+  Had the code survived, its variables would not have: the control block
+  reads 0xFFFFFFFF, not armed.
+- The CPU runs the header's bytes and the 0xFF as code. The first
+  undefined instruction or bad address raises an exception [which one:
+  inference]. Step 7 pointed Monaco's handler table at the default
+  `8C1BEB34`, which jumps to the system return `0xAC000010`: the restart,
+  with no page (as in "Why the restart shows nothing" above).
+- The 0.66 s from "ARMING HOOK" to the break covers the stage's last work
+  (the leftover clear, about 0.17 s, and the copy), Monaco's steps 1 to 7
+  and the firmware's restart. The split was not measured.
+- It fits every CD music reader result on Monaco so far: round 1 and the
+  leftover-clear reader both restart before Monaco's first picture [as
+  before, inference for the point].
+
+### Withdrawn
+
+- In "Where Monaco's stack goes before the hook": "Those 16 KiB are not
+  written in step 5 … (`8C1A4F18` does not read r5)". It does not read r5
+  itself, but it passes r5 on unchanged to `8C1C1ACC`, which fills the
+  buffer and reads into it.
+- In "What the CD music reader keeps there": "The heap hook, everything
+  above it, the variables and the guard are out of reach". All are
+  written.
+- "What follows" and the spec's prediction: the restart comes at the hook
+  itself, not at the first serial interrupt or disc read after it; the
+  predicted page (one run ending at `8C0073DC`) could not appear.
+- In "The low-area check as built": "No page means the low area was
+  intact at the hook". No page came because the hook itself was
+  overwritten.
+
+### Not established
+
+- Standard and the standalone New reader, where the picture distorts and
+  stays black: their low layouts in this range were not read. If code of
+  theirs that runs during play sits above `8C0072EC`, the same fill
+  reaches it; the 50 Hz picture is the other reading.
+- Monaco's stack later in play. Its other large frames are 11,660 bytes
+  (`8C01CF60`), 6,288 (`8C080620`) and 6,028 (`8C1475E6`, `8C146F2A`)
+  [program, a scan of frame sizes]. Whether any reaches below `8C008000`
+  depends on call depth, not traced. Monaco's other flash-settings reads
+  stay out of the low area: `8C01B082`, `8C01B0F0` and `8C115350` take 16
+  KiB from the heap; `8C125248`'s three callers pass no buffer, so it
+  takes the heap too; main's `8C106324` uses main's frame, above
+  `8C008000` [program].
+- Other games: whether any other program puts a start-up work buffer or
+  frame in `8C004000`–`8C008000` before its hook. A sweep needs the
+  programs uploaded again.
+
+### Directions for a fix (none designed or built)
+
+1. **Enter the hook from out of reach and put the reader back first.**
+   The stage arms the slot with a small entry in the stage's memory
+   (whole at the hook in Monaco; the installer already runs there)
+   instead of `8C0073E8`. With interrupts blocked, the entry copies the
+   reader's area back from the stage's copy, writes it back from the
+   cache, resets the instruction cache from uncached code, and then
+   enters the reader's own heap hook as now. The copy in `e224d4a93bf9`
+   holds the linked bytes only (15,848); the variables the stage sets
+   when it arms the hook, and the guard, must come back too. How, and
+   whether the check's page stays as a first step, is for the spec. It
+   applies to every lease game, not only Monaco. It covers writes before
+   the hook, not writes during play.
+2. **Monaco only:** give step 5 another buffer with a patch for Monaco's
+   exact program. Smaller, but a title rule.
+3. **Keep the reader's top clear:** no room. The low reader is 15,848 of
+   the 16,000 bytes, and nearly all of it is used after the hook.
+4. **A host sweep** of every program for start-up frames and work
+   buffers below `8C008000` before the hook, to tell how many games share
+   this. It needs the programs uploaded again.
+
+Each is asked first.

@@ -1,0 +1,8 @@
+The owner, 5 December 2026, with a phone video of one launch (filmed 18:39 CST; not kept in the
+repository; SHA-256 15e0aecda37e298c758ad5f3d75c49193f5a442ee9f16d55fa5816dfffc82333,
+8,067,429 bytes, 8.89 s at 59.94 frames a second):
+"Yeah that did nothing.  Figure this out"
+
+The launch: Monaco Grand Prix Racing Simulation 2 On-line, T-45006D50, V1.002 (PAL), with the
+low-area check reader e224d4a93bf9 from KUI-CD-Music-Low-Check-05DEC2026-1822-CST-e224d4a.zip.
+No STREAM.TXT and no Diagnostics photo came back with it.

@@ -1,0 +1,25 @@
+The low-area check reader e224d4a93bf9 on the console, 5 December 2026: one Monaco launch, read
+from the owner's video frame by frame. K-UI and the selected module were not confirmed by a
+Diagnostics photo or a report; the README's precondition is K-UI f178e0bc09d5.
+
+time in video   what is on the screen
+up to 6.07 s    the stage's usual lines on the blue page, ending with "ARMING HOOK" (6.07 s)
+6.07 to 6.73 s  the same page, unchanged; no further line where the next one would go (row 416,
+                inside the picture on this set)
+6.73 s          the picture breaks (about 40 frames, 0.66 s, after "ARMING HOOK")
+after           the console restarts
+
+Neither of the check's outputs came: no "LOW AREA UNCHANGED AT HEAP HOOK" line and no
+"LOW AREA CHANGED BEFORE HEAP HOOK" page. The spec's table row is "No page, then the restart":
+the restart came before the stage's side of the hook. Monaco changes the picture only after the
+hook (its step 9), so the break at 6.73 s is the restart itself.
+
+Why, from Monaco's program (static, in docs/cdda-kanon-monaco-diagnosis.md, "The low-area check's
+result, Monaco"): Monaco's start-up reads the system settings from the flash with a 16 KiB work
+buffer on its stack at 8C0073E0-8C00B3DF, fills that buffer with 0xFF and reads the flash
+header and block map into it. That covers the CD music reader's heap hook (8C0073E8) and
+everything above it to 8C008000 before Monaco calls the hook, so the hook's code was gone and the
+check, which the hook calls, never ran.
+
+Not measured: how the 0.66 s splits between the stage's last work, Monaco's start-up and the
+firmware's restart.
