@@ -347,6 +347,7 @@ static uint8_t scramble_seen[KUI_RETAIL_SCRAMBLE_SLICES/8u];
  * Windows CE its body (the file less its 2048-byte load prefix). */
 static uint32_t exec_bytes;
 #include "native_game_vga_policy.h"
+#include "stage_startup_fix_policy.h"
 #if KUI_NATIVE_GAME_VGA_STAGE
 #include "native_game_vga_stage.inc"
 #endif
@@ -1383,7 +1384,7 @@ static void low_firmware_preflight(uint32_t firmware) {
 #if KUI_STAGE_LEFTOVER_CLEAR
 #if defined(KUI_RETAIL_CE) || KUI_NATIVE_PHYSICAL_DISC || KUI_SMASH_CE_CHILD || KUI_SMASH_NATIVE_MENU || \
     KUI_SMASH_MENU_LOADER || KUI_SMASH_NATIVE_GIN_ADOPT || KUI_SMASH_CARD_SESSION
-#error "The leftover clear belongs to the native CD music reader's stage only"
+#error "The leftover clear is not audited for CE, physical-disc or Smash stages"
 #endif
 #include "kui/stage_leftover_clear.h"
 /* docs/cdda-leftover-memory-clear.md. Called once the program is loaded and
@@ -1393,6 +1394,9 @@ static void low_firmware_preflight(uint32_t firmware) {
  * heap call installs the worker from it. P1 is write-through here (CCR
  * 0x909), so no dirty line can cover the zeros; the full purges before the
  * resident's start and bootstrap 2 discard any clean old line. */
+#if !KUI_STAGE_LEFTOVER_CLEAR_LEAF_OBJECT
+#include "stage_leftover_clear_leaf.inc"
+#endif
 extern void kui_stage_leftover_clear(uint32_t begin,uint32_t end);
 extern const uint8_t leftover_stage_start[] __asm__("_start");
 extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
