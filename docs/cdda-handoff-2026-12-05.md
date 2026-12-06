@@ -92,7 +92,10 @@ withdrawn.
    as reader `a33a7ad36e7e` and delivered as a module-only ZIP (same page,
    "As built"). **On the console it fixed Monaco** (same page, "Console
    result"): the put-back line, then Monaco plays, its picture about a third
-   low as Giga Wing PAL's; Kanon and Toy Commander play as before.
+   low as Giga Wing PAL's; Kanon and Toy Commander play as before. The
+   low picture: each game's own 50 Hz choice on a TV cable (Monaco forces
+   it); a 60 Hz fix would be a new patch kind, the owner's decision:
+   [pal-50hz-on-tv.md](pal-50hz-on-tv.md).
 3. **The soft reset page in this test build** has no way out but the
    power switch. That is the build's page for a caught exit, not a fault.
    Round 1's README wrongly promised report pages there. If the owner
