@@ -402,7 +402,15 @@ static void native_report(uint32_t phase,uint32_t detail) {
  * SDK SCI route needs that vector. Then it returns to the caller. */
 static struct kui_vmu_native_heap_fixed_hook native_fixed_hook;
 static uint32_t native_fixed;
+#if KUI_STAGE_HOOK_PUTBACK
+/* docs/cdda-hook-putback.md: the trampoline's second call goes to the
+ * put-back entry (call, offset 20); the literal still gets heap_hook. */
+struct native_fixed_call {uint32_t heap_hook,begin,bytes,target,slot,call;};
+#define NATIVE_FIXED_CALL_TARGET "mov.l @(20,r0),r1\n"
+#else
 struct native_fixed_call {uint32_t heap_hook,begin,bytes,target,slot;};
+#define NATIVE_FIXED_CALL_TARGET "mov.l @r0,r1\n"
+#endif
 struct native_fixed_call native_fixed_call __attribute__((used));
 extern const char kui_native_fixed_call_hook[] __asm__("_kui_native_fixed_call_hook");
 extern const char kui_native_fixed_call_return[] __asm__("_kui_native_fixed_call_return");
@@ -414,7 +422,7 @@ __asm__(".section .text.native_fixed_call,\"ax\"\n.align 2\n"
     "_kui_native_fixed_call_hook:\n"
     "sts.l pr,@-r15\nmov.l 1f,r0\nmov.l @r0,r1\nmov.l @(16,r0),r2\nmov.l r1,@r2\nocbp @r2\n"
     "mov.l @(12,r0),r0\njsr @r0\nnop\n"
-    "mov.l r0,@-r15\nmov.l r1,@-r15\nmov.l 1f,r0\nmov.l @r0,r1\n"
+    "mov.l r0,@-r15\nmov.l r1,@-r15\nmov.l 1f,r0\n" NATIVE_FIXED_CALL_TARGET
     "mov.l @(4,r0),r4\nmov.l @(8,r0),r5\njsr @r1\nnop\n"
     ".global _kui_native_fixed_call_return\n_kui_native_fixed_call_return:\n"
     "mov.l @r15+,r1\nmov.l @r15+,r0\nlds.l @r15+,pr\nrts\nnop\n"
@@ -423,6 +431,71 @@ __asm__(".section .text.native_fixed_call,\"ax\"\n.align 2\n"
     ".global _kui_native_fixed_call_noop\n.type _kui_native_fixed_call_noop,@function\n"
     "_kui_native_fixed_call_noop:\nrts\nnop\n"
     ".size _kui_native_fixed_call_noop,.-_kui_native_fixed_call_noop\n.previous\n");
+#if KUI_STAGE_HOOK_PUTBACK
+#if !KUI_VMU_NATIVE_PASSIVE_PROBE || !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_RETAIL_LOW_RESIDENT || \
+    defined(KUI_RETAIL_CE) || KUI_NATIVE_PHYSICAL_DISC || KUI_STAGE_LOW_CHECK || !KUI_STAGE_LEFTOVER_CLEAR
+#error "The hook put-back belongs to the native CD music reader's stage only"
+#endif
+#include "kui/stage_hook_putback.h"
+#include "hook_putback_symbols.h"
+/* The readers' guard is their hook stack's bottom, the low async limit. */
+_Static_assert(KUI_RETAIL_LOW_ASYNC_LIMIT==KUI_PUTBACK_GUARD,"the guard ends the put-back's variables");
+_Static_assert(KUI_RETAIL_LOW_RESIDENT_ADDRESS==KUI_PUTBACK_BASE,"the low reader starts the put-back");
+/* docs/cdda-hook-putback.md. The block is stage memory, read and written
+ * through P2 only. The entry stores game_sp and game_sr and reads stack and
+ * heap_hook; the slot, stack and heap_hook are set at arming; the copy's
+ * checksum, the layout and armed at the end of the relay; the rest by the
+ * C part at the hook. */
+#define HOOK_PUTBACK_ARMED UINT32_C(0x4b555042)
+struct hook_putback_block {
+    uint32_t game_sp,game_sr,stack,heap_hook,slot,crc,armed,outcome;
+    struct kui_putback_layout layout;
+    struct kui_putback_result result;
+};
+struct hook_putback_block hook_putback __attribute__((used,aligned(32)));
+static uint32_t hook_putback_copy[KUI_PUTBACK_WORDS] __attribute__((aligned(32)));
+void kui_native_hook_putback_run(void) __attribute__((used,noipa));
+extern const char kui_native_hook_putback[] __asm__("_kui_native_hook_putback");
+static volatile struct hook_putback_block *hook_putback_p2(void) {
+    return (volatile struct hook_putback_block *)((uintptr_t)&hook_putback+UINT32_C(0x20000000));
+}
+static volatile uint32_t *hook_putback_copy_p2(void) {
+    return (volatile uint32_t *)((uintptr_t)hook_putback_copy+UINT32_C(0x20000000));
+}
+/* Called as the game's heap initializer (or by the fixed-call trampoline):
+ * r4/r5 the arena, PR the return, the caller's stack. Interrupts blocked
+ * (the reader's hook's own mask) before any store; nothing is written on
+ * the caller's stack. It returns into the reader's heap hook by jmp, with
+ * r4-r15, PR, GBR, MACH, MACL and SR as the caller left them; the hook
+ * writes r0-r3 before it reads them. */
+__asm__(".section .text.native_fixed_call,\"ax\"\n.align 2\n"
+    ".global _kui_native_hook_putback\n.type _kui_native_hook_putback,@function\n"
+    "_kui_native_hook_putback:\n"
+    "stc sr,r1\nmov.l 2f,r2\nor r1,r2\nldc r2,sr\n"
+    "mov.l 1f,r0\nmov.l r15,@r0\nmov.l r1,@(4,r0)\nmov.l @(8,r0),r15\n"
+    "mov.l r4,@-r15\nmov.l r5,@-r15\nmov.l r6,@-r15\nmov.l r7,@-r15\n"
+    "mov.l r8,@-r15\nmov.l r9,@-r15\nmov.l r10,@-r15\nmov.l r11,@-r15\n"
+    "mov.l r12,@-r15\nmov.l r13,@-r15\nmov.l r14,@-r15\n"
+    "sts.l pr,@-r15\nstc.l gbr,@-r15\nsts.l mach,@-r15\nsts.l macl,@-r15\n"
+    "mov.l 3f,r0\njsr @r0\nnop\n"
+    "lds.l @r15+,macl\nlds.l @r15+,mach\nldc.l @r15+,gbr\nlds.l @r15+,pr\n"
+    "mov.l @r15+,r14\nmov.l @r15+,r13\nmov.l @r15+,r12\nmov.l @r15+,r11\n"
+    "mov.l @r15+,r10\nmov.l @r15+,r9\nmov.l @r15+,r8\nmov.l @r15+,r7\n"
+    "mov.l @r15+,r6\nmov.l @r15+,r5\nmov.l @r15+,r4\n"
+    "mov.l 1f,r0\nmov.l @r0,r15\nmov.l @(12,r0),r2\nmov.l @(4,r0),r1\n"
+    "ldc r1,sr\njmp @r2\nnop\n"
+    ".align 2\n1: .long _hook_putback+0x20000000\n2: .long 0x100000f0\n"
+    "3: .long _kui_native_hook_putback_run\n"
+    ".size _kui_native_hook_putback,.-_kui_native_hook_putback\n.previous\n");
+/* At arming: the slot (or the fixed call) leads to the entry. */
+static void __attribute__((noipa)) hook_putback_arm(const struct native_low_bindings *low,uint32_t slot) {
+    volatile struct hook_putback_block *b=hook_putback_p2();
+    b->game_sp=b->game_sr=b->crc=b->armed=b->outcome=0u;
+    b->stack=(uint32_t)(uintptr_t)(native_installer_stack+sizeof(native_installer_stack)-32u);
+    b->heap_hook=low->heap_hook;b->slot=slot;
+}
+#define NATIVE_ARMED_HEAP_HOOK ((uint32_t)(uintptr_t)kui_native_hook_putback)
+#endif
 /* Select the reviewed plan for this exact image; a replayed record must
  * name exactly the planned call and arena. */
 static bool __attribute__((noipa)) native_fixed_plan_bind(bool replayed) {
@@ -701,6 +774,70 @@ void kui_vmu_observe_stage_install(void) {
     native_report(7u,lease.lease_bytes);
 #endif
 }
+#if KUI_STAGE_HOOK_PUTBACK
+/* The last statement of the relay (operand cache off): the low area as
+ * armed, its checksum and the selected reader's variables. */
+static void __attribute__((noipa)) hook_putback_take(void) {
+    const struct native_low_bindings *low=native_low_bindings();
+    volatile struct hook_putback_block *b=hook_putback_p2();
+    volatile uint32_t *copy=hook_putback_copy_p2();
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)(KUI_PUTBACK_BASE|UINT32_C(0x20000000));
+    for(uint32_t i=0;i<KUI_PUTBACK_WORDS;++i)copy[i]=ram[i];
+    b->layout.variables=kui_native_reader_uses_sdk(manifest.reader)?
+        KUI_PUTBACK_SDK_VARIABLES:KUI_PUTBACK_LEGACY_VARIABLES;
+    b->layout.control=low->control;b->layout.control_bytes=sizeof(struct kui_vmu_observe_boot_control);
+    b->layout.original=low->heap_original;b->layout.original_bytes=32u;
+    struct kui_putback_layout layout={b->layout.variables,b->layout.control,b->layout.control_bytes,
+        b->layout.original,b->layout.original_bytes};
+    if(!kui_putback_layout_valid(&layout) || b->heap_hook!=low->heap_hook || !b->slot || !b->stack)
+        native_report(2u,UINT32_C(0x50424b31));
+    b->crc=kui_stage_crc32(0u,(const void *)(uintptr_t)copy,KUI_PUTBACK_BYTES);
+    b->armed=HOOK_PUTBACK_ARMED;
+}
+static bool hook_putback_copy_ok(const volatile uint32_t *copy) {
+    volatile struct hook_putback_block *b=hook_putback_p2();
+    return b->armed==HOOK_PUTBACK_ARMED &&
+        kui_stage_crc32(0u,(const void *)(uintptr_t)copy,KUI_PUTBACK_BYTES)==b->crc;
+}
+/* The entry's C part, on the installer stack with BL held. */
+void kui_native_hook_putback_run(void) {
+    volatile struct hook_putback_block *b=hook_putback_p2();
+    bool again=b->outcome!=0u;
+    if(!again) {
+        /* From here the slot holds what today's build has at this moment. */
+        uint32_t slot=b->slot,hook=b->heap_hook;
+        *(volatile uint32_t *)(uintptr_t)slot=hook;
+        native_publish(slot);
+        if(native_word(slot|UINT32_C(0x20000000))!=hook) native_report(2u,slot);
+    }
+    struct kui_putback_layout layout={b->layout.variables,b->layout.control,b->layout.control_bytes,
+        b->layout.original,b->layout.original_bytes};
+    volatile uint32_t *cpu=(volatile uint32_t *)(uintptr_t)KUI_PUTBACK_BASE;
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)(KUI_PUTBACK_BASE|UINT32_C(0x20000000));
+    const volatile uint32_t *copy=hook_putback_copy_p2();
+    struct kui_putback_result r;
+    kui_putback_run(cpu,ram,copy,&layout,b->game_sp,KUI_VMU_NATIVE_OWNER_STACK_LOW,
+        KUI_VMU_NATIVE_OWNER_STACK_HIGH,again,hook_putback_copy_ok,&r);
+    b->outcome=r.outcome;b->result.outcome=r.outcome;b->result.words=r.words;
+    b->result.variables=r.variables;b->result.armed=r.armed;b->result.first=r.first;b->result.last=r.last;
+    if(r.outcome!=KUI_PUTBACK_RESTORED)return;
+    kui_native_passive_publish(KUI_PUTBACK_BASE,KUI_PUTBACK_END);
+    uint32_t left=kui_putback_left(cpu,ram,copy,&layout,r.armed!=0u);
+    if(left) stopped("LOW AREA PUT BACK FAILED - PHOTO THEN POWER OFF",left);
+    retail_display_line("LOW AREA PUT BACK BEFORE HEAP HOOK");
+    retail_display_values("WORDS  FIRST  LAST  VARIABLES",
+        (const uint32_t[4]){r.words,r.first,r.last,r.variables},4u);
+    retail_display_pause(60u);
+}
+#endif
+#ifndef NATIVE_ARMED_HEAP_HOOK
+#define NATIVE_ARMED_HEAP_HOOK NATIVE_LOW_HEAP_HOOK
+#endif
+#if KUI_STAGE_HOOK_PUTBACK
+#define NATIVE_ARMED_HEAP_HOOK_OF(low) NATIVE_ARMED_HEAP_HOOK
+#else
+#define NATIVE_ARMED_HEAP_HOOK_OF(low) (low)->heap_hook
+#endif
 #if KUI_NATIVE_CURRENT_BOTTOM_HEAP && !KUI_NATIVE_PHYSICAL_DISC
 #include "vmu_native_preclear_stage.inc"
 #endif
@@ -725,9 +862,14 @@ static void __attribute__((noipa)) native_arm_heap_hook(const uint32_t *frame) {
 #endif
     c->stage_stack=(uint32_t)(uintptr_t)(native_installer_stack+sizeof(native_installer_stack)-32u);
     c->status=KUI_VMU_OBS_BOOT_ARMED;
-    *(volatile uint32_t *)(uintptr_t)native_heap.initializer_slot=low->heap_hook;
+#if KUI_STAGE_HOOK_PUTBACK
+    /* docs/cdda-hook-putback.md: the slot leads to the put-back entry,
+     * which writes low->heap_hook back into it before entering the hook. */
+    hook_putback_arm(low,native_heap.initializer_slot);
+#endif
+    *(volatile uint32_t *)(uintptr_t)native_heap.initializer_slot=NATIVE_ARMED_HEAP_HOOK_OF(low);
     native_publish(native_heap.initializer_slot);
-    if(native_word(native_heap.initializer_slot|UINT32_C(0x20000000))!=low->heap_hook)
+    if(native_word(native_heap.initializer_slot|UINT32_C(0x20000000))!=NATIVE_ARMED_HEAP_HOOK_OF(low))
         native_report(2u,native_heap.initializer_slot);
     ((uint32_t *)(uintptr_t)frame)[5]=low->return_hook;
 }
@@ -750,8 +892,16 @@ static void __attribute__((noipa)) native_arm_fixed_call(const uint32_t *frame) 
     *original=native_arena?(uint32_t)(uintptr_t)kui_native_fixed_call_noop:native_heap.initializer_target;
     original[1]=native_call.entry_begin;original[2]=native_call.entry_bytes;
     original[3]=native_hook_return();
+#if KUI_STAGE_HOOK_PUTBACK
+    /* The literal still gets the reader's hook; the trampoline's second
+     * call goes to the put-back entry. */
+    hook_putback_arm(low,slot);
+    native_fixed_call=(struct native_fixed_call){low->heap_hook,native_call.entry_begin,
+        native_call.entry_bytes,native_fixed_hook.target,slot,(uint32_t)(uintptr_t)kui_native_hook_putback};
+#else
     native_fixed_call=(struct native_fixed_call){low->heap_hook,native_call.entry_begin,
         native_call.entry_bytes,native_fixed_hook.target,slot};
+#endif
     c->installer=(uint32_t)(uintptr_t)kui_vmu_observe_stage_install;
     c->stage_stack=(uint32_t)(uintptr_t)(native_installer_stack+sizeof(native_installer_stack)-32u);
     c->status=KUI_VMU_OBS_BOOT_ARMED;
@@ -984,6 +1134,10 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #if !KUI_SMASH_PHASE_TEXT
     smash_phase_stage_report();
 #endif
+#endif
+#if KUI_STAGE_HOOK_PUTBACK
+    /* docs/cdda-hook-putback.md: the copy is the relay's last statement. */
+    hook_putback_take();
 #endif
 }
 

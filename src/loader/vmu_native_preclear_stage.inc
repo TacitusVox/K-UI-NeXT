@@ -116,7 +116,7 @@ static void __attribute__((noipa)) native_preclear_prepare(void) {
 static void __attribute__((noipa)) native_preclear_arm(void) {
     if(!native_preclear.slot) return;
     if(control()->status!=KUI_VMU_OBS_BOOT_ARMED ||
-       native_word(native_heap.initializer_slot)!=NATIVE_LOW_HEAP_HOOK ||
+       native_word(native_heap.initializer_slot)!=NATIVE_ARMED_HEAP_HOOK ||
        native_word(native_preclear.slot)!=native_preclear.target)
         native_report(2u,UINT32_C(0x55));
     *(volatile uint32_t *)(uintptr_t)native_preclear.slot=(uint32_t)(uintptr_t)native_preclear_hook;
