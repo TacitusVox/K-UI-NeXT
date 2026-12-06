@@ -1036,7 +1036,11 @@ ifeq ($(TOY_TV60),1)
 # identified and applied in the stage only.
 $(STAGE_OBJ): private FLAGS += -DKUI_GAME_TV60=1
 $(STAGE_OBJ): include/kui/game_tv60.h include/kui/game_tv60_catalog.inc
-else ifneq ($(TOY_TV60),0)
+else ifeq ($(TOY_TV60),0)
+# The TV catalog is otherwise the default of every VGA stage
+# (src/loader/stage_startup_fix_policy.h): this recipe's switch decides.
+$(STAGE_OBJ): private FLAGS += -DKUI_GAME_TV60=0
+else
 $(error TOY_TV60 must be 0 or 1)
 endif
 

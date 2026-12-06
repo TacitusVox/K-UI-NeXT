@@ -17,5 +17,10 @@
 #define KUI_STAGE_LEFTOVER_CLEAR 0
 #endif
 #endif
+/* PAL 60 Hz on a TV cable (docs/pal-60hz-tv-catalog.md): the TV catalog
+ * goes wherever the VGA catalog's stage goes. */
+#ifndef KUI_GAME_TV60
+#define KUI_GAME_TV60 KUI_NATIVE_GAME_VGA_STAGE
+#endif
 #endif
 #endif
