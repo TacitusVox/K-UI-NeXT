@@ -443,3 +443,11 @@ Not done or not established: no console run; `retail-boot` (Standard VMU
 On) and GD Play unchanged; no put-back in the hook readers; the original
 game executables were not run on the host for this round (the TV catalog's
 original-backed run is the CD music round's).
+
+## Console result (6 December 2026)
+
+[evidence/startup-fixes-round-1/console-2026-12-06.md](evidence/startup-fixes-round-1/console-2026-12-06.md).
+Standard (Off/Off): every game boots except Monaco, broken as before. New
+(X) with Virtual VMU Off: Kanon and Monaco work. Virtual VMU On (dual and
+A1): not working; the owner shelved the virtual VMU routes for a later
+study. zso and lzo: not run yet (no images). Open: Monaco on Standard.
