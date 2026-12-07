@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Unreal Tournament round 2: delivery (CD music reader only)
 
-Status: **delivered 6 December 2026, 23:06 CST. Not yet run on a console.**
+Status: **delivered 6 December 2026, 23:06 CST. On the console 7 December
+2026: the level change into a match worked (`HEAP RESTARTS 1`); the match ran
+very slowly and the reader's free check then stopped it (0x30).** See
+[Console result](#console-result).
 Spec: [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
 Evidence: `docs/evidence/cdda-unreal-round-2/`.
 
@@ -89,12 +92,175 @@ PAL UT, Background loading New, CD music On, Virtual VMU Off:
 
 No change: POD SpeedZone with CD music On, and one other CD music game.
 
+## Console result
+
+The owner, 7 December 2026, with one photo of the reader's RETURN page (PAL
+UT, Background loading New, CD music On, reader `859afe7b367c`): "It worked
+but it also didn't. Music was running in the main menu and a match, but the
+match was INCREDIBLY slow. It then crashed. With CD music off it is not slow.
+It might not be completely lag free but it is playable with music off."
+
+No Diagnostics photo was sent; the K-UI is taken to be `f6210a1bc96f`. Only
+one level change was made, so POD SpeedZone and the other CD music game were
+not reached. No timings were asked for.
+
+### The page [page, code]
+
+| Field | Value | Meaning |
+|---|---|---|
+| BUILD | `859AFE7B367C` | The delivered reader |
+| FAULT CODE | `00000030` | The free check refused a free (`kui_vmu_native_readonly_release_check`). Not the handler (0x31, 0x33 to 0x36), not its exception (0x32), not the stage (phase 9) |
+| AT, VALUE | `8C733E40` | The freed payload, which the check writes before it tests anything. It is 3.8 MiB above the lease's end (`8C35A780`): not a free of the lease |
+| EXPECT | `8C313780` | The lease's payload, written by the same check |
+| RESULT | `00000000` | No runtime check ran |
+| HEAP RESTARTS | `00000001` | The handler carried the game through one level change, the menu to the match. **Round 2's change worked on the console for that change** |
+| FRAME, PR, SR | `8CFFFB94`, `8C01D442`, `600000F1` | Written by the maple completion hook, not by the free: the last controller poll before the stop. PR returns from UT's call at `8C01D43E` [program]; the frame is on UT's stack at the top of RAM; SR has IMASK 15 |
+| COPY PR, SR | `0`, `0` | The completion copy is written only on a path this route (Virtual VMU Off) does not take |
+
+So: one level change worked, the match played with CD music, and then a
+free in the match was refused. The menu was not reported slow.
+
+### Which part refused [code, inference]
+
+The check writes AT, VALUE and EXPECT first. It then tests a chain of
+conditions, and any of them stops with 0x30 without writing more, so the
+page cannot tell them apart. In order:
+
+1. the worker armed, IMASK 15, and the worker's stack: its bounds and 16
+   guard words (`stack_valid`);
+2. the release hook's resume word;
+3. the hook witnesses, up to 30 for UT (`installed_hooks_valid`);
+4. the lifetime plan's eight identity words;
+5. the freed block: its alias and alignment, inside the pool, a nonzero
+   header that fits, and wholly outside the lease and the protected SDK
+   spans;
+6. a walk of the whole free list from the sentinel, on every free. Every
+   block must be in address order, inside the pool, outside the lease and
+   not overlapping the freed block, and the cursor must be on the list.
+   **The walk stops at 1,024 blocks** (`KUI_VMU_NATIVE_HEAP_FREE_LIMIT`); a
+   longer list fails.
+
+Ranked [inference]:
+- **Most likely: UT's free list grew past 1,024 blocks** (6). This also fits
+  the slowness (below): the same walk runs on every free, and it costs more
+  as the list grows, until the limit stops the game.
+- **Possible: a malformed free by the game** (5 or 6), such as a block freed
+  twice or a header that does not fit. With CD music Off nothing checks UT's
+  frees, so such a free would pass unseen there.
+- **Unlikely: a hook or the stack guard changed** (1, 3). The deepest
+  measured stack path is 1,660 of 2,304 bytes, 580 bytes above the guard
+  words. The music played in the match, so the maple hooks were in place.
+- **Not the lease starving the pool**
+  ([lease-starves-pool.md](lease-starves-pool.md)). That case shows no reader
+  page, and has a pool under 4 MiB; UT's is 12.8 MiB.
+
+The walk and its limit are not new in round 2. Every reader that keeps a
+worker beside the game checks each free this way. Round 2 let UT reach a
+match, where they show.
+
+### Why the match is slow [code, record, estimate]
+
+Only the CD music route checks UT's frees. With CD music Off, K-UI starts the
+standalone New reader, which takes no lease
+([cdda-unreal-diagnosis.md](cdda-unreal-diagnosis.md)). With CD music On,
+every free UT makes first runs the whole check above, with interrupts
+masked. In the linked worker (`build/r2new/native-worker.elf`; check
+`8C1039D0`, walk loop `8C103B3E`..`8C103BE2`):
+
+- **A fixed part: about 230 uncached reads per free.**
+  - The worker's data is linked at `AC10…`, the uncached alias; its stack
+    (`8C111000`) and code are cached.
+  - Each hook witness costs six uncached reads: the count, the witness's
+    address, mask and value, the hooked word through `A…`, and the config
+    word that `normalize_heap_dispatch_if_routing` (`8C101534`) reads.
+  - Each identity word costs three, and the plan's scalars and the state add
+    about twenty more.
+- **A part for each block on the free list, for the whole list on every
+  free.** Each block costs a cache miss on its header, about 90
+  instructions, and two calls to `normalize_heap_dispatch_if_routing`, each
+  with one uncached read.
+- **Together** [estimate: 15 to 30 CPU cycles per uncached read, not
+  measured on this console]:
+  - about 20 to 40 µs per free;
+  - plus about 0.5 to 1 µs per block on the list;
+  - so about 0.6 to 1 ms per free once the list nears 1,024 blocks.
+- **UT's own release** walks part of the same list, with cached reads and a
+  few instructions per block.
+
+**Not measured:** how many frees UT makes in a frame, and how long its list
+grows. As an illustration only: 200 frees a frame with 500 blocks on the list
+would add about 60 to 100 ms to every frame.
+
+The other costs that come only with CD music On are smaller:
+- **The music's feed.** In Mr. Driller (Test 88) it took about 1.27 ms per
+  heartbeat at about 60 heartbeats a second: 6 to 8% of the CPU [record].
+  It skips a heartbeat while a G2 DMA channel is busy, and bounds each
+  stretch of bus work to 3 ms [code], so it never waits on UT.
+- **The maple polls.** They check the hooks and the eight identity words,
+  once per poll [code].
+
+**A known case may share it.** Nasubi no Heya ran at about 5 frames a second
+and then locked up (Test 104, [accepted-progress.md](accepted-progress.md)).
+It did so on the CD music reader and on Test 90's `43d9c8be4c02` alike, both
+builds of the same worker with this free check [record]. Not diagnosed; it
+stays parked.
+
+### Next (not started; the owner decides)
+
+1. **A cheap free check (recommended).**
+   - **What it keeps:** what protects the lease, at a fixed cost. The freed
+     block must lie wholly above the lease, inside the pool, aligned, with a
+     header that fits, and outside the protected spans; the lease header's
+     units must be unchanged.
+   - **What it drops, per free:** the free-list walk and the hook scan. The
+     maple polls still check the hooks.
+   - **Why that is enough:**
+     - the lease is the pool's lowest block;
+     - UT's allocator only splits or removes free blocks;
+     - its release links the freed block and joins blocks that touch;
+     - the reader takes every heap start (the initializer's patch and the
+       handler).
+
+     So no free above the lease can put the lease on the free list.
+   - **Codes:** each refusal gets its own code, so a stop would name its
+     condition.
+   - **Room:** the walk is inlined in the check, so dropping it gives back
+     worker room.
+   - **Expected** [inference]: the match at the CD music Off speed, less the
+     music's few per cent, and no stop unless the game frees a malformed
+     block.
+   - **Scope:** under `TOY_HEAP_RESTART`, for UT's two rows only. That is
+     one behaviour change, measured on the game that shows it. AGENTS.md
+     asks for performance mechanisms in every launch family. So once UT
+     confirms it, the same check for every CD music game would follow as its
+     own round, with the three-game set. The New reader stays as it is while
+     its console baseline is pending.
+   - **Cost:** a short spec, then a build round smaller than round 2's.
+2. **A diagnostic run first.**
+   - **What it does:** the same reader, with a code for each condition, the
+     longest walk, the frees per second and the time spent in the check.
+   - **For:** it answers the cause and changes no behaviour.
+   - **Against:** it costs a build and a console run, and fixes nothing.
+     Option 1's result answers the same question.
+3. **A cheaper walk, kept.**
+   - **What it does:** reads the config word once instead of for each
+     block, and raises the 1,024 limit.
+   - **Expected:** perhaps two or three times faster, but the cost still
+     grows with the list, and the limit moves rather than goes. Not
+     recommended.
+
+Until then, UT plays with CD music Off.
+
 ## Not established
 
 - **The stage's checks as linked.** They were run from source on the host
   (the harness compiles the same `.inc`), not as the linked stage.
-- **UT's sound restart:** whether the CD music survives a level change
-  (spec, section 9).
+- **UT's sound restart:** answered for one level change. The CD music played
+  in the match after it (the owner, 7 December). Several level changes were
+  not reached.
+- **Which condition refused the free** (Console result): the page cannot
+  tell. Also not measured: UT's frees per frame, its free-list length, and
+  the console's cost of an uncached read.
 - **The largest map's pool peak** against the 284 KiB lease.
 - **The US route:** K-UI does not start `UTDC.BIN`; its row is tested on
   the host only.
@@ -110,5 +276,8 @@ No change: POD SpeedZone with CD music On, and one other CD music game.
 | Step | Model and effort |
 |---|---|
 | This build, its checks and packaging | High, then medium |
-| Reading the console result | The strongest model at max if it fails; medium if it matches |
+| Reading the console result | Done, at max (it failed) |
+| Next: the cheap free check's spec (a design decision) | The strongest model at max |
+| Its build, checks and packaging | High, then medium |
+| Reading its console result | Medium if it matches; the strongest model at max if it fails |
 | Ultracode | Off |

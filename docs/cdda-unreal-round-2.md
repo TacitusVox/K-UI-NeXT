@@ -3,8 +3,13 @@
 
 7 December 2026. **Built and delivered as `859afe7b367c`** (the owner chose
 option 1 at the room gate: a 0x900 worker stack under this switch only):
-[cdda-unreal-round-2-delivery.md](cdda-unreal-round-2-delivery.md). Not yet
-run on a console. The owner: "Go ahead with the round 2 spec". It follows round 1's outline
+[cdda-unreal-round-2-delivery.md](cdda-unreal-round-2-delivery.md). On the
+console the same day:
+- the level change into a match worked (`HEAP RESTARTS 1`), with CD music;
+- the match ran very slowly;
+- then the reader's free check stopped it (0x30).
+
+The diagnosis is in the delivery record's Console result. The owner: "Go ahead with the round 2 spec". It follows round 1's outline
 ([cdda-unreal-round-1.md](cdda-unreal-round-1.md), section 6) and the stack
 fix, whose console result matched the prediction: the RETURN page when a match
 starts ([cdda-unreal-stack-delivery.md](cdda-unreal-stack-delivery.md)).
