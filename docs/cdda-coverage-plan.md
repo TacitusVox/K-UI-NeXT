@@ -17,8 +17,11 @@ Round 1 (R1) was built from B2's spec and delivered the same day, K-UI and
 reader `f178e0bc09d5`, console test pending ([record](cdda-b2-round-1.md)).
 On 7 December: the host study of groups C and D, with Round D-1's written
 spec ([study](cdda-groups-c-d-study.md)). The same day, Round D-1 (layout
-rules D2 and D1) was built and delivered, K-UI `945f4e0a836c` only, console
-test pending ([record](cdda-d1-round.md)).
+rules D2 and D1) was built and delivered, K-UI `945f4e0a836c` only, and run
+on the console: 0 of 2. The rules admitted both games, but Speed Devils
+stops after its intro when the game restarts its controller driver, and
+Heisei Mahjong stops in its first frame when the game starts its heap
+again. The owner chooses the next step ([record](cdda-d1-round.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -419,7 +422,7 @@ or low for packaging, records and routine reading.
 | 5 | Fixes from the sweep, one cause a round | Me, then a console round each | A study or a console diagnosis: strongest, max. A build from a written spec: high. Packaging and records: medium |
 | 6 | The first widening (B, if the study bears it out), with a new K-UI. The study bears it out for 14 of the 39; the [spec is written](cdda-group-b-exit-study.md) | Me, then a console round | The spec: strongest, max (done). The build: high |
 | 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule (the [spec](cdda-edc-rule-study.md) is built and delivered as [Test 105](cdda-background-test-105.md), 5 December; [passed on the console](cdda-background-test-105.md)) | Me, a round each | The spec: strongest, max (done). The build: high |
-| 8 | C and D, by the study's choice: Round D-1 (two layout rules, a new K-UI only), [spec written](cdda-groups-c-d-study.md); **built and delivered 7 December** ([record](cdda-d1-round.md)), console test pending | Me, then a console round | As 6 |
+| 8 | C and D, by the study's choice: Round D-1 (two layout rules, a new K-UI only), [spec written](cdda-groups-c-d-study.md); **built and delivered 7 December** ([record](cdda-d1-round.md)); on the console 0 of 2, both stops outside the rules (a driver restart, a second heap start); next step the owner's | Me, then a console round | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
 | 10 | Stage 3's sizing study | Me | Strongest, max; ultracode on (broad) |
 

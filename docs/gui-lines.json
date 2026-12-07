@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-Round-D1-07DEC2026-0859-CST-945f4e0.zip (7 December 2026, 08:59 CST), docs/cdda-d1-round.md: K-UI only; CONTROL/ is f6210a1bc96f",
   "test": "Round D-1 (docs/cdda-d1-round.md): CD music On, Background loading New, Virtual VMU Off; Speed Devils and Heisei Mahjong, newly admitted by layout rules D2 and D1, are expected to start with music and working controls with the CD music reader 1d6ac3d0ead4",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no owner's log names 945f4e0a836c",
+  "seen": "7 December 2026, by behaviour, not by a log: Speed Devils (US) and Heisei Mahjong started, which f6210a1bc96f refuses, and each stopped on the CD music reader 1d6ac3d0ead4's page (code 1 after the Sofdec intro; code 0x100 in the first frame). No owner's log names 945f4e0a836c (docs/cdda-d1-round.md, Console result)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",

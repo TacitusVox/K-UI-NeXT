@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music round D-1: layout rules D2 and D1, a new K-UI
 
-Status: **built and delivered 7 December 2026, 08:59 CST; not yet run on a console.**
+Status: **built and delivered 7 December 2026, 08:59 CST. On the console the
+same day: 0 of 2. Both games stop on the reader's page, for reasons outside
+the two rules ([Console result](#console-result-7-december-2026)). Nothing
+built since; the owner chooses the next step.**
 K-UI build `945f4e0a836c`, one manual-copy archive, K-UI only. The CD music
 reader stays `1d6ac3d0ead4` ([record](cdda-unreal-round-3-delivery.md)); no
 reader file is in the archive. `CONTROL/`: K-UI `f6210a1bc96f`, the
@@ -129,12 +132,145 @@ For a game that starts, the line "Native reader: layout rule D2" (or D1)
 cannot be seen on the console: the log of that boot ends at the launch.
 Its start is the sign, since K-UI `f6210a1bc96f` refuses it.
 
+## Console result, 7 December 2026
+
+The owner, with three photos: "0/2. Mahjong crashed immediately after
+bootstrap, and the other one booted in, showed MPEG Sofdec, and then blue
+screen". Each photo is the CD music reader's own stop page (`HYBRID`,
+`BUILD 1D6AC3D0EAD4`, `NATIVE`), so the reader is `1d6ac3d0ead4`. Both
+games started, which K-UI `f6210a1bc96f` refuses, so the rules admitted
+them; the K-UI build is inferred from that, since no log names
+`945f4e0a836c`. The settings were not restated with the photos.
+
+| Game | Rule | Page |
+|---|---|---|
+| Heisei Mahjong (T2202M) | D1 | FAULT CODE `00000100`, AT and VALUE `8CFF7000`, EXPECT `8C560140`, RESULT 0; HEAP RESTARTS 0; GAME PR `8C0101D6`, R14 `8C2B0BB0`, R13 `8C2B0BB8`, R12 `0000000A`, R11 0; R10 `8C0172BC`, R9 `8C2B0BB4`, R8 `00000006`, SP `AC007FB8`, FROM `0000041A`; "R12 NOT IN RAM". Pages 1 and 2 show the same rows |
+| Speed Devils (US, T17702N) | D2 | FAULT CODE `00000001`, AT and VALUE `8CECDA60`, EXPECT `8C376400`, RESULT 0; HEAP RESTARTS 0; FRAME `8C2FC270`, PR `8C0F7D66`, SR `600001F1`, COPY PR and SR 0 |
+
+EXPECT is the reader's lease, 0x20 above the record's pool: `8C560120`
+for Heisei Mahjong and `8C3763E0` for the US Speed Devils (E would show
+`8C376620`, J `8C3764C0`). So both discs are the builds read here
+(`1ST_READ.BIN` SHA-256 `138dcde30b203880126073f7d5525e1b455c143c0268ee5c634a5a9d776d7149`
+and `622b44d86fec45d0855f427e4de68337d0f986997c466f5d997acaa7822371bd`).
+AT and VALUE are only the game's last free before the stop (every free
+check writes them); they do not say what stopped.
+
+### Heisei Mahjong: the game starts its heap again
+
+- Code `0x100` is the reader's low stop: the hooks K-UI's record puts on
+  the game's exit entries and on the entry of its heap initializer. The
+  GAME rows are the game's registers there. FROM and "R12 NOT IN RAM" are
+  Kanon's rows (R12 + 0x410) and say nothing here.
+- GAME PR `8C0101D6` is the return from the call at `8C0101D2` in the
+  game's frame function (`8C01011C`), in its first state (`0x101`). The
+  call goes to `8C014F4C`, which works out a pool from the word at
+  `8C1A4A54` to `0x8D000000` and jumps (`jmp`, a tail call, not a call)
+  into the heap initializer `8C0E9BBC`. The record's own call of that
+  initializer is at `8C010694`; it armed the reader with its lease at the
+  pool's bottom, `8C560120`.
+- So in its first frame the game starts its heap again over the pool that
+  holds the lease, and the reader stops it at the initializer's entry,
+  before it runs. That is the stop the reader is built to make (K-UI's
+  heap proof: "Reinitialization by any entry remains intercepted
+  independently once the worker owns its lease"). K-UI's proof allows
+  other references to the initializer and does not count a `jmp` as a
+  call, so it admitted the program. Unreal Tournament's reviewed second
+  heap start covers only UT's rows.
+- Rule D1 does not cause the stop. Whether the reader's controller hook ran
+  on D1's layout before it is not shown.
+
+### Speed Devils: the game stops and restarts its controller driver
+
+- Code 1 is the reader's check at the controller submit
+  (`kui_vmu_native_passive_submit`, `src/loader/vmu_native_passive.c`):
+  not armed, a capture still pending, submitted ≠ completed, no frame, or
+  the reader's stack check. The page does not say which.
+- The FRAME row is the last completion before the stop. PR `8C0F7D66` is
+  the return from the driver's ordinary completion call at `8C0F7D62`,
+  through the slot `8C0F7E10` to the consumer `8C10922E`, the record's own
+  completion; SR `600001F1` is interrupt context. So the reader's
+  controller hook ran on D2's layout through the Sofdec intro.
+- From its second mode on, each mode change of the game (`8C01D8E0`) does
+  this (a flag at `8C0D0650` starts at 1, and the mode change clears it at
+  its end):
+  1. It resets the peripherals (`8C0E0670`). With the peripheral flag
+     `8C300BA4` set, that calls `8C0F7EC4`, which masks interrupts, clears
+     the controller bus's two interrupt enables (bits 12 and 13 of
+     `0xA05F6920`) and calls the driver's exit `8C1092D0`. The exit waits,
+     with a time limit, for the controller DMA to end, then switches the
+     DMA off and resets its registers. It never calls the consumer.
+  2. It runs the game's system start (`8C01D6E0`) again; the mode change
+     calls it from 11 places. With `8C0D0650` now 0 the heap start is
+     skipped (HEAP RESTARTS 0, no `0x100`). The system start calls the
+     peripheral start `8C0E0120`, which reaches the driver's init
+     `8C108BDC` through `8C0F79D8`; the init sets the driver's ready word
+     (manager + `0xFC0`) to 1 directly.
+  3. The game's controller handler then calls the driver's start
+     `8C109006`, which starts the DMA at `8C109118`, the record's submit,
+     where the reader's hook runs.
+- If the reader had captured a transfer that was not yet completed when
+  step 1 ran, it still holds it at step 3 (pending, submitted = completed
+  + 1), and the check stops with code 1. In the driver's own cycle a start
+  cannot meet a pending transfer: the start returns -3 until the consumer
+  path sets the ready word again. Only the init's direct write lets it.
+- The reader has two paths for a stopped driver: at a completion where the
+  driver has shut down (`controller_shutdown_valid`, which retires the
+  capture), and at a submit with nothing pending when the DMA is off.
+  Neither covers a driver stopped and started again with a capture
+  pending: no completion comes, and at the submit the code 1 check runs
+  first.
+- Inferred from the game's code and the page, not seen: the page does not
+  say which part of the check failed, nor that a transfer was pending at
+  the reset. How often a reset meets a pending transfer is not measured.
+- Rule D2 does not cause the stop: the reader's hook completed transfers
+  on D2's layout until the game restarted its driver.
+
+### What the test answers
+
+- K-UI's two rules admitted both games on the console.
+- The test's question, music and controls on a layout only a rule found,
+  is not answered: neither game reached play. On Speed Devils' D2 layout
+  the reader's controller hook completed transfers through the intro.
+  Nothing was seen of Heisei Mahjong's D1 layout.
+- Both stops come from what the games do after the launch (a second heap
+  start; a controller driver the game stops and starts again), not from
+  the layouts the rules found.
+
+### Choices for the owner
+
+No build until the owner asks.
+
+1. Keep `945f4e0a836c`. These two games stop on a page (power off). The
+   other seven rule records (Space Channel 5 J ×2, UFC E and U ×2, Speed
+   Devils E and J) are unrun.
+2. Go back to `f6210a1bc96f` (`CONTROL/KUI/` in the archive). All nine are
+   refused again.
+3. K-UI refuses the two patterns at the launch, so these games are refused
+   with a reason instead of stopping: a second entry into the heap
+   initializer other than the proven call (Heisei Mahjong's jump), and a
+   driver whose init the game reaches again after its exit (Speed Devils).
+   Each needs a written spec and a count over the 426 programs of what it
+   would newly refuse.
+4. The reader handles them. For Speed Devils: retire a pending capture when
+   the game stops and restarts its driver, as the stopped path does at a
+   completion. This is shared reader code, so every native reader's bytes
+   change. For Heisei Mahjong: a reviewed second heap start like UT's, if
+   its second start keeps the same pool. Each needs a study first.
+
+Not done, by the standing rule: a host read of the other seven rule
+records at the same places, to see whether they show either pattern. It
+needs no build, at medium effort. Ask first.
+
 ## Not established
 
-- Anything on the console: music, controls and saves on the 9 programs.
-- That the owner's discs are the corpus copies.
-- What the reader's controller hook does on a root only a rule found
-  (the console test's question).
+- On the console: music, controls and saves on all 9 programs. Two stopped
+  before play; seven are unrun.
+- That the owner's discs are byte for byte the corpus copies. The pages'
+  leases match the US Speed Devils and Heisei Mahjong builds read here.
+- What the reader's controller hook does on a root only a rule found (the
+  console test's question), beyond Speed Devils' intro.
+- Which part of the code 1 check failed on Speed Devils, and that a
+  transfer was pending at its reset (inferred from the game's code).
 - How long the rule passes take on the console.
 - The independent read's test gaps, recorded rather than closed (the
   round's checks did not ask for more): `reviewed_variable_words()` in
@@ -154,3 +290,7 @@ Its start is the sign, since K-UI `f6210a1bc96f` refuses it.
 | Step | Model and effort |
 |---|---|
 | Reading this round's console result | Medium if each game starts, plays music and takes the controller; the strongest model at max for a crash, a restart, dead controls or a refusal |
+| Choosing among the choices above | The owner |
+| A study for choice 3 or 4 | The strongest model at max effort, ultracode off |
+| A build from that study's written spec | High |
+| The host read of the other seven records; records and packaging | Medium |
