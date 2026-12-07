@@ -343,6 +343,13 @@ static uint32_t hook_witness_ready;
 extern struct kui_native_heap_restart_block kui_native_heap_restart_block;
 extern const char kui_native_heap_restart_entry[];
 #endif
+#if KUI_NATIVE_DRIVER_RESTART
+#if !KUI_TOY_SUITE_MODE || !KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION || !KUI_NATIVE_HEAP_RESTART
+#error "KUI_NATIVE_DRIVER_RESTART is the CD music reader's: suite mode, split isolation, heap restart"
+#endif
+/* docs/cdda-d1-spec-s-h1.md 2.4: retires of a capture whose driver restarted. */
+static uint32_t driver_restarts;
+#endif
 #include "vmu_native_metadata_cache.inc"
 static struct {
     struct kui_vmu_native_profile timing;
@@ -1711,6 +1718,9 @@ static void report(void) {
         state.error,state.fault_at,state.fault_value,state.fault_expect,state.runtime_result},5u);
 #if KUI_NATIVE_HEAP_RESTART
     retail_display_hex("HEAP RESTARTS",kui_native_heap_restart_block.count);
+#endif
+#if KUI_NATIVE_DRIVER_RESTART
+    retail_display_hex("DRIVER RESTARTS",driver_restarts);
 #endif
 #else
 #if KUI_NATIVE_MAPLE_DELAY_ISOLATION

@@ -12,11 +12,13 @@ __kui_native_worker_span = DEFINED(__kui_toy_cdda_page_worker_layout) ? 0x11000 
 /* The compact Background worker owns a 3 KiB stack (its deepest linked path
  * is under 2 KiB with every audited margin); the other layouts keep 4 KiB.
  * The heap restart reader (docs/cdda-unreal-round-2.md) gives 768 of
- * them to its handler's code. KUI_VMU_NATIVE_PASSIVE_STACK_BYTES selects the
- * same bytes in C. */
+ * them to its handler's code, and the driver restart reader
+ * (docs/cdda-d1-spec-s-h1.md) 320 more to its rule.
+ * KUI_VMU_NATIVE_PASSIVE_STACK_BYTES selects the same bytes in C. */
 __kui_native_worker_stack_limit = 0xac100000 + __kui_native_worker_span -
     (DEFINED(__kui_native_background_compact_worker_layout) ?
-     (DEFINED(__kui_native_heap_restart_worker_layout) ? 0x900 : 0xc00) : 0x1000);
+     (DEFINED(__kui_native_heap_restart_worker_layout) ?
+      (DEFINED(__kui_native_driver_restart_worker_layout) ? 0x7c0 : 0x900) : 0xc00) : 0x1000);
 PHDRS {
     exports PT_LOAD FLAGS(4);
     code PT_LOAD FLAGS(5);

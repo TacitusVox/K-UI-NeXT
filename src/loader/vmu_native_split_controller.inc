@@ -122,6 +122,42 @@ static inline __attribute__((always_inline)) bool split_controller_capture(
     }
     return false;
 }
+#if KUI_NATIVE_DRIVER_RESTART
+/* docs/cdda-d1-spec-s-h1.md 2.2-2.4 (fix S): a game whose controller driver
+ * shuts down and starts again (Speed Devils' mode change) drops the end of
+ * the capture it had started. Its next start, with the driver's ready word
+ * back at 1 and the DMA idle, retires that capture. The first condition that
+ * fails writes 0x7000n and leaves today's path (the full submit's code 1). */
+static void __attribute__((noinline)) driver_restart(
+    const struct kui_vmu_native_passive_frame *f) {
+    /* n, then AT, VALUE and EXPECT of the first condition that fails. */
+    if(!state.pending) return;
+    uint32_t n=1u,at=(uint32_t)(uintptr_t)&state.armed,read=state.armed,expect=1u;
+    if(!read) goto refuse;
+    n=2u;at=(uint32_t)(uintptr_t)&state.submitted;read=state.submitted;expect=state.completed+1u;
+    if(read!=expect) goto refuse;
+    n=3u;at=(uint32_t)(uintptr_t)&overlay.pending;read=overlay.pending;expect=0u;
+    if(read) goto refuse;
+    n=4u;at=0u;expect=1u;
+    if(!f) goto refuse;
+    at=12u;read=f->r12;
+    if(read!=1u) goto refuse;
+    at=14u;read=f->r14;expect=config.driver.manager_cell;
+    if(!ram(read,4u,4u) || physical(read)!=physical(expect)) goto refuse;
+    n=5u;at=read;read=UINT32_MAX;expect=config.driver.manager_initial;
+    if(!split_controller_word(at,&read) || !ram(read,0x1100u,4u) || physical(read)!=physical(expect))
+        goto refuse;
+    n=6u;at=read+0xfc0u;read=UINT32_MAX;expect=1u;
+    if(!split_controller_word(at,&read) || read!=expect) goto refuse;
+    n=7u;at=UINT32_C(0xa05f6c18);read=UINT32_MAX;expect=0u;
+    if(!split_controller_word(at,&read) || read) goto refuse;
+    controller_pair.pending=NATIVE_CONTROLLER_IDLE;state.pending=0u;++state.completed;
+    ++driver_restarts;return;
+refuse:
+    failure_witness(UINT32_C(0x70000)+n,at,read,expect);
+    __asm__ volatile(""); /* one shared exit, not a second tail-call epilogue: room */
+}
+#endif
 void __attribute__((noipa)) kui_vmu_native_passive_split_submit(
     const struct kui_vmu_native_passive_frame *f) {
     if(controller_pair.pending==NATIVE_CONTROLLER_STOPPED) {
@@ -130,6 +166,9 @@ void __attribute__((noipa)) kui_vmu_native_passive_split_submit(
          * the original MDST store; do not defer it through capture. */
         kui_vmu_native_passive_submit(f);return;
     }
+#if KUI_NATIVE_DRIVER_RESTART
+    driver_restart(f);
+#endif
 #if KUI_NATIVE_VMU_ONLY_FULL_SUBMIT
     /* Diagnostic control only. The retained full submit still chooses its
      * established physical-controller fast path or full virtual-card path.
