@@ -1,9 +1,14 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Fix S: delivery (CD music reader only)
 
-Status: **delivered 7 December 2026, 13:41 CST. Not yet run on a
-console.** Spec: [cdda-d1-spec-s-h1.md](cdda-d1-spec-s-h1.md), section 2.
-Evidence: `docs/evidence/cdda-d1-s/`.
+Status: **delivered 7 December 2026, 13:41 CST.** Spec:
+[cdda-d1-spec-s-h1.md](cdda-d1-spec-s-h1.md), section 2. Evidence:
+`docs/evidence/cdda-d1-s/`.
+
+**Console result, the same day:** Speed Devils US and PAL passed the intro
+into the menu. Both stopped, with no page, as a race began to load: a race
+does not fit in the game's pool beside the lease
+([result and diagnosis](cdda-d1-s-result.md)).
 
 The owner, 7 December 2026: "Option 1, build S". At the room question
 (spec 2.7), after the code measured 328 bytes against the 280 that a 0x800

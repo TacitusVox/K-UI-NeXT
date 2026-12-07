@@ -56,7 +56,9 @@ that comment did not foresee.
 2. **Suspect it first when all of these hold:**
    - the hang comes only with a reader that takes a lease;
    - the game runs without one;
-   - the pool is under 4 MiB.
+   - the pool is under 4 MiB, or the game takes most of a large pool at
+     once. Speed Devils takes 98.4% of its 12.5 MiB pool at each race
+     start ([result](cdda-d1-s-result.md)).
 
    Do this before any stage, cache or timer study.
 3. **Prove it with the pool watch** (`TOY_POOL_WATCH`,
@@ -93,6 +95,7 @@ A stage that meets the pool is a different fault, with its own signs:
 | Sakatsuku 2 | 1.5 MiB at `8CE80000` | Gradual. Confirmed on 6 December 2026 by the pool watch: 278,560 bytes asked, with 100,288 free right after the lease. For that request the lease could be at most 112,608 bytes with its headers |
 | B1's run on Sakatsuku 2, same day | Same | The same reader without the watch, which hung. Strongly supported as this case; not proved separately |
 | Sakatsuku 1 | Same layout | Not run |
+| Speed Devils E, J and U | 12.5 MiB at `8C3763E0` (US) | All at once, at each race start. Read in the program on 7 December 2026: three blocks take 98.4% of the pool, and the lease is 77,952 bytes too many (US). On the console, US and PAL stopped as a race began to load. Not proved by a pool watch: the game's allocator is `DIRECT32` ([result](cdda-d1-s-result.md)) |
 | L.O.L. | 2.2 MiB | In the middle band. Refused today for another reason: K-UI cannot check its 5.5 MB program whole |
 | Buzz 2000 (four programs), three Pro Yakyuu programs | About 200 KB; 512 KiB | Refused by the quarter rule. How they use their pools is not known |
 

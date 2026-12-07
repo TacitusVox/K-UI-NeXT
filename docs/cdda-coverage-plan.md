@@ -28,7 +28,11 @@ programs (Heisei Mahjong, Spec Ops US, Marionette Handler), the driver
 restart in Speed Devils E, J and U, and a full restart in 6 more of group
 A. Two fixes in the CD music reader only, S then H1, are recommended;
 nothing is built. Their spec is written
-([spec](cdda-d1-spec-s-h1.md)); S waits for the owner's answer on room.
+([spec](cdda-d1-spec-s-h1.md)). S was built and delivered the same day
+([record](cdda-d1-s-delivery.md)). On the console, Speed Devils US and PAL
+passed the intro into the menu. Then both stopped as a race began to load,
+because a race does not fit in the game's pool beside the lease
+([result](cdda-d1-s-result.md)). H1 is not built.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
