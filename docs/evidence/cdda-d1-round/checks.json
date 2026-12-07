@@ -1,0 +1,1415 @@
+{
+ "1208-6107368-SPACECHANNEL5": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 2555904,
+   "inputs": 12,
+   "layout": true,
+   "layout_rule": 2,
+   "lease": 2360344608,
+   "model_calls": 3,
+   "record": true,
+   "record_rule": 2,
+   "root": 193964,
+   "slots": true,
+   "uniform": false
+  },
+  "mutate": {
+   "extent": 2555904,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 193954,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 193954,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 193966,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 193950,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 193950,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 193950,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 193950,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 193948,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 193964,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": true,
+     "at": 2555904,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 228,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": true,
+   "record_rule": 2,
+   "refused": 10,
+   "root": 193964,
+   "uniform": false
+  },
+  "product": "6107368",
+  "region": "J",
+  "stage": {
+   "driver": 1,
+   "extent": 2555904,
+   "stage_layout": false
+  },
+  "title": "SPACECHANNEL5"
+ },
+ "1209-HDR-0029-SPACECHANNEL5": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 2490368,
+   "inputs": 12,
+   "layout": true,
+   "layout_rule": 2,
+   "lease": 2360344608,
+   "model_calls": 3,
+   "record": true,
+   "record_rule": 2,
+   "root": 272240,
+   "slots": true,
+   "uniform": false
+  },
+  "mutate": {
+   "extent": 2490368,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 272230,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 272230,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 272242,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 272226,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 272226,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 272226,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 272226,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 272224,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 272240,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": true,
+     "at": 2490368,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 228,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": true,
+   "record_rule": 2,
+   "refused": 10,
+   "root": 272240,
+   "uniform": false
+  },
+  "product": "HDR-0029",
+  "region": "J",
+  "stage": {
+   "driver": 1,
+   "extent": 2490368,
+   "stage_layout": false
+  },
+  "title": "SPACECHANNEL5"
+ },
+ "1218-T17702D-50-SPEED-DEVILS": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 3565030,
+   "inputs": 1,
+   "layout": true,
+   "layout_rule": 1,
+   "lease": 2352440864,
+   "model_calls": 4,
+   "record": true,
+   "record_rule": 1,
+   "root": 55140,
+   "slots": true,
+   "uniform": true
+  },
+  "mutate": {
+   "extent": 3565030,
+   "layout": true,
+   "layout_rule": 1,
+   "mutations": [
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R5"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R6"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes the target"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "pre-decrement store"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "displacement store"
+    },
+    {
+     "at": 55142,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 55130,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "after_program": true,
+     "at": 3565032,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 200,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 8,
+   "record": true,
+   "record_rule": 1,
+   "refused": 8,
+   "root": 55140,
+   "uniform": true
+  },
+  "product": "T17702D 50",
+  "region": "E",
+  "stage": {
+   "driver": 1,
+   "extent": 3565030,
+   "stage_layout": false
+  },
+  "title": "SPEED DEVILS"
+ },
+ "1219-T17702M-SPEED-DEVILS": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 3564678,
+   "inputs": 1,
+   "layout": true,
+   "layout_rule": 1,
+   "lease": 2352440512,
+   "model_calls": 4,
+   "record": true,
+   "record_rule": 1,
+   "root": 55136,
+   "slots": true,
+   "uniform": true
+  },
+  "mutate": {
+   "extent": 3564678,
+   "layout": true,
+   "layout_rule": 1,
+   "mutations": [
+    {
+     "at": 55128,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R5"
+    },
+    {
+     "at": 55128,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R6"
+    },
+    {
+     "at": 55128,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes the target"
+    },
+    {
+     "at": 55128,
+     "layout": false,
+     "record": false,
+     "what": "pre-decrement store"
+    },
+    {
+     "at": 55128,
+     "layout": false,
+     "record": false,
+     "what": "displacement store"
+    },
+    {
+     "at": 55138,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 55126,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "after_program": true,
+     "at": 3564680,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 172,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 8,
+   "record": true,
+   "record_rule": 1,
+   "refused": 8,
+   "root": 55136,
+   "uniform": true
+  },
+  "product": "T17702M",
+  "region": "J",
+  "stage": {
+   "driver": 1,
+   "extent": 3564678,
+   "stage_layout": false
+  },
+  "title": "SPEED DEVILS"
+ },
+ "1220-T17702N-SPEED-DEVILS": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 3564486,
+   "inputs": 1,
+   "layout": true,
+   "layout_rule": 1,
+   "lease": 2352440320,
+   "model_calls": 4,
+   "record": true,
+   "record_rule": 1,
+   "root": 55140,
+   "slots": true,
+   "uniform": true
+  },
+  "mutate": {
+   "extent": 3564486,
+   "layout": true,
+   "layout_rule": 1,
+   "mutations": [
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R5"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R6"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes the target"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "pre-decrement store"
+    },
+    {
+     "at": 55132,
+     "layout": false,
+     "record": false,
+     "what": "displacement store"
+    },
+    {
+     "at": 55142,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 55130,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "after_program": true,
+     "at": 3564488,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 200,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 8,
+   "record": true,
+   "record_rule": 1,
+   "refused": 8,
+   "root": 55140,
+   "uniform": true
+  },
+  "product": "T17702N",
+  "region": "U",
+  "stage": {
+   "driver": 1,
+   "extent": 3564486,
+   "stage_layout": false
+  },
+  "title": "SPEED DEVILS"
+ },
+ "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 1038244,
+   "inputs": 12,
+   "layout": true,
+   "layout_rule": 2,
+   "lease": 2351218272,
+   "model_calls": 3,
+   "record": true,
+   "record_rule": 2,
+   "root": 3232,
+   "slots": true,
+   "uniform": false
+  },
+  "mutate": {
+   "extent": 1038244,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 3222,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 3222,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 3234,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 3218,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 3218,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 3218,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 3218,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 3216,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 3232,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": false,
+     "at": 4096,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 236,
+     "tried": 2,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": true,
+   "record_rule": 2,
+   "refused": 10,
+   "root": 3232,
+   "uniform": false
+  },
+  "product": "T40203D 50",
+  "region": "E",
+  "stage": {
+   "driver": 1,
+   "extent": 1038244,
+   "stage_layout": false
+  },
+  "title": "ULTIMATE FIGHTING CHAMPIONSHIP"
+ },
+ "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 719652,
+   "inputs": 12,
+   "layout": true,
+   "layout_rule": 2,
+   "lease": 2350656736,
+   "model_calls": 3,
+   "record": true,
+   "record_rule": 2,
+   "root": 3400,
+   "slots": true,
+   "uniform": false
+  },
+  "mutate": {
+   "extent": 719652,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 3390,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 3390,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 3402,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 3386,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 3386,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 3386,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 3386,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 3384,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 3400,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": false,
+     "at": 4096,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 236,
+     "tried": 2,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": true,
+   "record_rule": 2,
+   "refused": 10,
+   "root": 3400,
+   "uniform": false
+  },
+  "product": "T40204D",
+  "region": "U",
+  "stage": {
+   "driver": 1,
+   "extent": 719652,
+   "stage_layout": false
+  },
+  "title": "ULTIMATE FIGHTING CHAMPIONSHIP"
+ },
+ "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 1033508,
+   "inputs": 12,
+   "layout": true,
+   "layout_rule": 2,
+   "lease": 2351213568,
+   "model_calls": 3,
+   "record": true,
+   "record_rule": 2,
+   "root": 3144,
+   "slots": true,
+   "uniform": false
+  },
+  "mutate": {
+   "extent": 1033508,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 3134,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 3134,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 3146,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 3130,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 3130,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 3130,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 3130,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 3128,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 3144,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": false,
+     "at": 4096,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 236,
+     "tried": 2,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": true,
+   "record_rule": 2,
+   "refused": 10,
+   "root": 3144,
+   "uniform": false
+  },
+  "product": "T40204N",
+  "region": "U",
+  "stage": {
+   "driver": 1,
+   "extent": 1033508,
+   "stage_layout": false
+  },
+  "title": "ULTIMATE FIGHTING CHAMPIONSHIP"
+ },
+ "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "mutate": {
+   "extent": 1633612,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 1442286,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 1442286,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 1442298,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 1442282,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 1442282,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 1442282,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 1442282,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 1442280,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 1442296,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": true,
+     "at": 1633612,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 104,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": false,
+   "record_rule": 0,
+   "refused": 10,
+   "root": 1442296,
+   "uniform": false
+  },
+  "product": "T13004N",
+  "region": "U",
+  "stage": {
+   "driver": 1,
+   "extent": 1633612,
+   "stage_layout": false
+  },
+  "title": "CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM"
+ },
+ "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "mutate": {
+   "extent": 2346028,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 2154766,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 2154766,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 2154778,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 2154762,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 2154762,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 2154762,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 2154762,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 2154760,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 2154776,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": true,
+     "at": 2346028,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 104,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": false,
+   "record_rule": 0,
+   "refused": 10,
+   "root": 2154776,
+   "uniform": false
+  },
+  "product": "HDR-0040",
+  "region": "J",
+  "stage": {
+   "driver": 1,
+   "extent": 2346028,
+   "stage_layout": false
+  },
+  "title": "CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM"
+ },
+ "449-T18805M-FIRE-PROWRESTLING-D": {
+  "mutate": {
+   "extent": 1653248,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 3544,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 3544,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 3556,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 3540,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 3540,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 3540,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 3540,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 3538,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 3554,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": true,
+     "at": 1653248,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 212,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": false,
+   "record_rule": 0,
+   "refused": 10,
+   "root": 3554,
+   "uniform": false
+  },
+  "product": "T18805M",
+  "region": "J",
+  "stage": {
+   "driver": 1,
+   "extent": 1653248,
+   "stage_layout": false
+  },
+  "title": "FIRE PROWRESTLING D"
+ },
+ "457-T-45003D50-VIVA-ROCK-VEGAS": {
+  "mutate": {
+   "extent": 1581356,
+   "layout": true,
+   "layout_rule": 1,
+   "mutations": [
+    {
+     "at": 660734,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R5"
+    },
+    {
+     "at": 660734,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R6"
+    },
+    {
+     "at": 660734,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes the target"
+    },
+    {
+     "at": 660734,
+     "layout": false,
+     "record": false,
+     "what": "pre-decrement store"
+    },
+    {
+     "at": 660734,
+     "layout": false,
+     "record": false,
+     "what": "displacement store"
+    },
+    {
+     "at": 660744,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 660732,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "after_program": true,
+     "at": 1581356,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 300,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 8,
+   "record": false,
+   "record_rule": 0,
+   "refused": 8,
+   "root": 660742,
+   "uniform": true
+  },
+  "product": "T-45003D50",
+  "region": "E",
+  "stage": {
+   "driver": 1,
+   "extent": 1581356,
+   "stage_layout": false
+  },
+  "title": "VIVA ROCK VEGAS"
+ },
+ "550-T2202M-HEISEI-MAJANSOU": {
+  "bind": {
+   "bound": true,
+   "diag": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "extent": 1806532,
+   "inputs": 12,
+   "layout": true,
+   "layout_rule": 2,
+   "lease": 2354446656,
+   "model_calls": 3,
+   "record": true,
+   "record_rule": 2,
+   "root": 1716,
+   "slots": true,
+   "uniform": false
+  },
+  "mutate": {
+   "extent": 1806532,
+   "layout": true,
+   "layout_rule": 2,
+   "mutations": [
+    {
+     "at": 1706,
+     "layout": false,
+     "record": false,
+     "what": "count 11"
+    },
+    {
+     "at": 1706,
+     "layout": false,
+     "record": false,
+     "what": "count 13"
+    },
+    {
+     "at": 1718,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 1702,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R5"
+    },
+    {
+     "at": 1702,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes R6"
+    },
+    {
+     "at": 1702,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot writes the target R2"
+    },
+    {
+     "at": 1702,
+     "layout": false,
+     "record": false,
+     "what": "earlier delay slot is a store"
+    },
+    {
+     "at": 1700,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "at": 1716,
+     "layout": false,
+     "record": false,
+     "what": "call through R3"
+    },
+    {
+     "after_program": true,
+     "at": 1806532,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 236,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 10,
+   "record": true,
+   "record_rule": 2,
+   "refused": 10,
+   "root": 1716,
+   "uniform": false
+  },
+  "product": "T2202M",
+  "region": "J",
+  "stage": {
+   "driver": 1,
+   "extent": 1806532,
+   "stage_layout": false
+  },
+  "title": "HEISEI MAJANSOU"
+ },
+ "752-17701N-MONACO-GRAND-PRIX": {
+  "mutate": {
+   "extent": 1399652,
+   "layout": true,
+   "layout_rule": 1,
+   "mutations": [
+    {
+     "at": 776250,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R5"
+    },
+    {
+     "at": 776250,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R6"
+    },
+    {
+     "at": 776250,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes the target"
+    },
+    {
+     "at": 776250,
+     "layout": false,
+     "record": false,
+     "what": "pre-decrement store"
+    },
+    {
+     "at": 776250,
+     "layout": false,
+     "record": false,
+     "what": "displacement store"
+    },
+    {
+     "at": 776260,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 776248,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "after_program": true,
+     "at": 1399652,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 152,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 8,
+   "record": false,
+   "record_rule": 0,
+   "refused": 8,
+   "root": 776258,
+   "uniform": true
+  },
+  "product": "17701N",
+  "region": "U",
+  "stage": {
+   "driver": 1,
+   "extent": 1399652,
+   "stage_layout": false
+  },
+  "title": "MONACO GRAND PRIX"
+ },
+ "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "mutate": {
+   "extent": 1399876,
+   "layout": true,
+   "layout_rule": 1,
+   "mutations": [
+    {
+     "at": 776474,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R5"
+    },
+    {
+     "at": 776474,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes R6"
+    },
+    {
+     "at": 776474,
+     "layout": false,
+     "record": false,
+     "what": "delay slot writes the target"
+    },
+    {
+     "at": 776474,
+     "layout": false,
+     "record": false,
+     "what": "pre-decrement store"
+    },
+    {
+     "at": 776474,
+     "layout": false,
+     "record": false,
+     "what": "displacement store"
+    },
+    {
+     "at": 776484,
+     "layout": false,
+     "record": false,
+     "what": "mode other than zero"
+    },
+    {
+     "at": 776472,
+     "layout": false,
+     "record": false,
+     "what": "earlier call not a JSR"
+    },
+    {
+     "after_program": true,
+     "at": 1399876,
+     "layout": false,
+     "placed": true,
+     "record": false,
+     "span": 152,
+     "tried": 1,
+     "what": "second root"
+    }
+   ],
+   "of": 8,
+   "record": false,
+   "record_rule": 0,
+   "refused": 8,
+   "root": 776482,
+   "uniform": true
+  },
+  "product": "17701D",
+  "region": "E",
+  "stage": {
+   "driver": 1,
+   "extent": 1399876,
+   "stage_layout": false
+  },
+  "title": "MONACO GRAND PRIX RACING SIMULATION 2"
+ }
+}

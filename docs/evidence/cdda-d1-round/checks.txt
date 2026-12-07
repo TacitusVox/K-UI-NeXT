@@ -1,0 +1,86 @@
+Host check 1: the record path over all 426 programs (d1_gates.c), K-UI's switch off and on.
+  off (build_proof, today's call): 426 of 426 rows equal the study's today.json field for field
+  off records 155; each replayed by the reader's replay and encoded again to the same wire: 0 failures
+  on  records 164; each replayed by the reader's replay and encoded again to the same wire: 0 failures
+  rows outside the rules' rows: 411, every field the same, record digest included (155 with a record)
+  rows the rules change: 15
+    J  6107368      SPACECHANNEL5  rule D1  record True  exit family 4, placed True, digest c7850bc9b533f66c
+    J  HDR-0029     SPACECHANNEL5  rule D1  record True  exit family 4, placed True, digest 03bd893387469871
+    E  T17702D 50   SPEED DEVILS  rule D2  record True  exit family 7, placed True, digest d0a8fedf8f5acd2b
+    J  T17702M      SPEED DEVILS  rule D2  record True  exit family 7, placed True, digest 77b7f089daa56628
+    U  T17702N      SPEED DEVILS  rule D2  record True  exit family 7, placed True, digest 79a1258f83a768a3
+    E  T40203D 50   ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  record True  exit family 4, placed True, digest dea53c1acadcae7b
+    U  T40204D      ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  record True  exit family 4, placed True, digest 993785859d273148
+    U  T40204N      ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  record True  exit family 4, placed True, digest aa35c48671697ce7
+    U  T13004N      CYBER TROOPERS VIRTUAL-ON ORATORIO  rule D1  record False layout only
+    J  HDR-0040     CYBER TROOPERS VIRTUAL-ON ORATORIO  rule D1  record False layout only
+    J  T18805M      FIRE PROWRESTLING D  rule D1  record False layout only
+    E  T-45003D50   VIVA ROCK VEGAS  rule D2  record False layout only
+    J  T2202M       HEISEI MAJANSOU  rule D1  record True  exit family 13, placed True, digest 9ded45e081aeb562
+    U  17701N       MONACO GRAND PRIX  rule D2  record False layout only
+    E  17701D       MONACO GRAND PRIX RACING SIMULATIO  rule D2  record False layout only
+
+Host check 2: the reader's binding (d1_checks.c bind): the root's transport on the SH model, then
+kui_vmu_native_layout_bind_checked with the lease at the record pool's bottom.
+    J  6107368      SPACECHANNEL5  rule D1  model calls 3  bound True  slots True  diagnostic 0
+    J  HDR-0029     SPACECHANNEL5  rule D1  model calls 3  bound True  slots True  diagnostic 0
+    E  T17702D 50   SPEED DEVILS  rule D2  model calls 4  bound True  slots True  diagnostic 0
+    J  T17702M      SPEED DEVILS  rule D2  model calls 4  bound True  slots True  diagnostic 0
+    U  T17702N      SPEED DEVILS  rule D2  model calls 4  bound True  slots True  diagnostic 0
+    E  T40203D 50   ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  model calls 3  bound True  slots True  diagnostic 0
+    U  T40204D      ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  model calls 3  bound True  slots True  diagnostic 0
+    U  T40204N      ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  model calls 3  bound True  slots True  diagnostic 0
+    J  T2202M       HEISEI MAJANSOU  rule D1  model calls 3  bound True  slots True  diagnostic 0
+
+Host check 3: the stage's own discovery as the reader builds it (d1_stage.c, KUI_ON_CONSOLE, no switch).
+    J  6107368      SPACECHANNEL5  driver 1  stage layout False
+    J  HDR-0029     SPACECHANNEL5  driver 1  stage layout False
+    E  T17702D 50   SPEED DEVILS  driver 1  stage layout False
+    J  T17702M      SPEED DEVILS  driver 1  stage layout False
+    U  T17702N      SPEED DEVILS  driver 1  stage layout False
+    E  T40203D 50   ULTIMATE FIGHTING CHAMPIONSHIP  driver 1  stage layout False
+    U  T40204D      ULTIMATE FIGHTING CHAMPIONSHIP  driver 1  stage layout False
+    U  T40204N      ULTIMATE FIGHTING CHAMPIONSHIP  driver 1  stage layout False
+    U  T13004N      CYBER TROOPERS VIRTUAL-ON ORATORIO  driver 1  stage layout False
+    J  HDR-0040     CYBER TROOPERS VIRTUAL-ON ORATORIO  driver 1  stage layout False
+    J  T18805M      FIRE PROWRESTLING D  driver 1  stage layout False
+    E  T-45003D50   VIVA ROCK VEGAS  driver 1  stage layout False
+    J  T2202M       HEISEI MAJANSOU  driver 1  stage layout False
+    U  17701N       MONACO GRAND PRIX  driver 1  stage layout False
+    E  17701D       MONACO GRAND PRIX RACING SIMULATIO  driver 1  stage layout False
+
+Host check 4: whole-proof mutations on the owner's programs (d1_checks.c mutate), each alone; refused means
+no layout with the rules asked for and no record. The second root has a control at the same place.
+    J  6107368      SPACECHANNEL5  rule D1  refused 10 of 10  (second root at 2555904, after the program)
+    J  HDR-0029     SPACECHANNEL5  rule D1  refused 10 of 10  (second root at 2490368, after the program)
+    E  T17702D 50   SPEED DEVILS  rule D2  refused 8 of 8  (second root at 3565032, after the program)
+    J  T17702M      SPEED DEVILS  rule D2  refused 8 of 8  (second root at 3564680, after the program)
+    U  T17702N      SPEED DEVILS  rule D2  refused 8 of 8  (second root at 3564488, after the program)
+    E  T40203D 50   ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  refused 10 of 10  (second root at 4096, inside it)
+    U  T40204D      ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  refused 10 of 10  (second root at 4096, inside it)
+    U  T40204N      ULTIMATE FIGHTING CHAMPIONSHIP  rule D1  refused 10 of 10  (second root at 4096, inside it)
+    U  T13004N      CYBER TROOPERS VIRTUAL-ON ORATORIO  rule D1  refused 10 of 10  (second root at 1633612, after the program)
+    J  HDR-0040     CYBER TROOPERS VIRTUAL-ON ORATORIO  rule D1  refused 10 of 10  (second root at 2346028, after the program)
+    J  T18805M      FIRE PROWRESTLING D  rule D1  refused 10 of 10  (second root at 1653248, after the program)
+    E  T-45003D50   VIVA ROCK VEGAS  rule D2  refused 8 of 8  (second root at 1581356, after the program)
+    J  T2202M       HEISEI MAJANSOU  rule D1  refused 10 of 10  (second root at 1806532, after the program)
+    U  17701N       MONACO GRAND PRIX  rule D2  refused 8 of 8  (second root at 1399652, after the program)
+    E  17701D       MONACO GRAND PRIX RACING SIMULATIO  rule D2  refused 8 of 8  (second root at 1399876, after the program)
+    D1  call through R3                            refused on 9 of 9 programs
+    D1  count 11                                   refused on 9 of 9 programs
+    D1  count 13                                   refused on 9 of 9 programs
+    D1  earlier call not a JSR                     refused on 9 of 9 programs
+    D1  earlier delay slot is a store              refused on 9 of 9 programs
+    D1  earlier delay slot writes R5               refused on 9 of 9 programs
+    D1  earlier delay slot writes R6               refused on 9 of 9 programs
+    D1  earlier delay slot writes the target R2    refused on 9 of 9 programs
+    D1  mode other than zero                       refused on 9 of 9 programs
+    D1  second root                                refused on 9 of 9 programs
+    D2  delay slot writes R5                       refused on 6 of 6 programs
+    D2  delay slot writes R6                       refused on 6 of 6 programs
+    D2  delay slot writes the target               refused on 6 of 6 programs
+    D2  displacement store                         refused on 6 of 6 programs
+    D2  earlier call not a JSR                     refused on 6 of 6 programs
+    D2  mode other than zero                       refused on 6 of 6 programs
+    D2  pre-decrement store                        refused on 6 of 6 programs
+    D2  second root                                refused on 6 of 6 programs
