@@ -1,0 +1,13 @@
+B acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c  build/control/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+U acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c  build/control/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered CD music reader 1d6ac3d0ead4: acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c
+commit 8e900dc4b1a82ee426b9a84324074c2459ff611a; build 8e900dc4b1a8; worktree changes: 0
+72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d  build/new/retail-toy-test-105.kui
+build/control:  *fill* 0xac1106fc 0x4  text 0x8c100050 0xbe0c data 0xac10c920
+build/new:  *fill* 0xac11083c 0x4  text 0x8c100050 0xbf44 data 0xac10ca60

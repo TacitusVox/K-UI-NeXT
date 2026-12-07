@@ -1,0 +1,77 @@
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 tests/test_native_driver_restart_host.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -Wl,--gc-sections -o <scratch>/s/wt/host-s/driver-restart/host-off
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 tests/test_native_driver_restart_host.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -Wl,--gc-sections -o <scratch>/s/wt/host-s/driver-restart/host-on
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fno-omit-frame-pointer -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 -Wno-maybe-uninitialized -fPIC -shared -DKUI_NATIVE_LAYOUT_RULES=1 tests/native_driver_restart/harness.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -o <scratch>/s/wt/host-s/driver-restart/link-off.so
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fno-omit-frame-pointer -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 -Wno-maybe-uninitialized -fPIC -shared -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -o <scratch>/s/wt/host-s/driver-restart/link-on.so
+KUI_DRIVER_RESTART_BUILD=<scratch>/s/wt/host-s/driver-restart python3 tests/test_native_driver_restart.py -v
+test_both_builds (__main__.Host.test_both_builds) ... ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+retire CAPTURED: submitted=4 completed=4 restarts=1
+retire PREPARED: submitted=4 completed=4 restarts=1
+retire general: submitted=4 completed=4 restarts=1
+five restarts: submitted=11 completed=11 restarts=5
+refusal 1 (condition 1): code=1 result=00070001 at=0159f080 value=00000000 expect=00000001
+refusal 2 (condition 2): code=1 result=00070002 at=0159f088 value=00000003 expect=00000002
+refusal 3 (condition 3): code=1 result=00070003 at=0159a8f8 value=00000001 expect=00000000
+refusal 4 (condition 4): code=1 result=00070004 at=00000000 value=00000000 expect=00000001
+refusal 5 (condition 4): code=1 result=00070004 at=0000000c value=00000002 expect=00000001
+refusal 6 (condition 4): code=1 result=00070004 at=0000000e value=0c011000 expect=0c3010fc
+refusal 7 (condition 5): code=1 result=00070005 at=0c3010fc value=0c302000 expect=0c300000
+refusal 8 (condition 6): code=1 result=00070006 at=0c300fc0 value=00000000 expect=00000001
+refusal 9 (condition 7): code=1 result=00070007 at=a05f6c18 value=00000001 expect=00000000
+late end, nothing pending: code=8
+late end, new transfer running: code=71 result=00040006 at=ac500400 value=a5a5a5a5 expect=03200008
+driver restart host model: 5626 checks
+ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+without switch CAPTURED: code=1 result=00000000
+without switch PREPARED: code=1 result=00000000
+without switch general: code=1 result=00000000
+driver restart host model: 1439 checks
+ok
+test_1_ordinary_frames (__main__.Linked.test_1_ordinary_frames)
+(1) Ordinary frames: no retire, count 0, and the same calls, reads ... ordinary switch=0: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+ordinary switch=1: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+ok
+test_2_d1_without_switch (__main__.Linked.test_2_d1_without_switch) ... D-1 without the switch, IMASK 0: code 1, result 0x0
+D-1 without the switch, IMASK 15: code 1, result 0x0
+ok
+test_3_stale_end_before_the_start (__main__.Linked.test_3_stale_end_before_the_start)
+(2) with the switch and (3): at game IMASK 0 the latched end is ... stale end before the start: gates [0, -1, 0, -1, 0, -1, 0], {'submitted': 9, 'completed': 9, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 1, 'switch': 1}
+ok
+test_4_stale_end_after_the_start (__main__.Linked.test_4_stale_end_after_the_start)
+(4) at game IMASK 15 the latched end waits until after the next ... stale end after the start: gates [-1, -1, 0], {'submitted': 5, 'completed': 5, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 4, 'restarts': 1, 'switch': 1}
+ok
+test_5_five_mode_changes (__main__.Linked.test_5_five_mode_changes)
+(5) Five mode changes in a row, at game IMASK 0 and 15. ... five mode changes, IMASK 0: {'submitted': 13, 'completed': 13, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 5, 'switch': 1}
+five mode changes, IMASK 15: {'submitted': 13, 'completed': 13, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 5, 'switch': 1}
+ok
+test_6_polled_completion_between (__main__.Linked.test_6_polled_completion_between)
+(6) A polled completion between the shutdown and the restart: ... polled completion between, switch=0: code 0x47, result 0x20020 at 0xa05f6c04 value 0xcff0000 expect 0xc139920, gates [0]
+polled completion between, switch=1: code 0x47, result 0x20020 at 0xa05f6c04 value 0xcff0000 expect 0xc139920, gates [0]
+ok
+test_e_and_j_match_us (__main__.Regions.test_e_and_j_match_us) ... E init: 118 instructions, 0 differ, 6 literal values differ (offset +0xa70)
+E start: 191 instructions, 0 differ, 7 literal values differ (offset +0xa70)
+E gate: 33 instructions, 0 differ, 3 literal values differ (offset +0xa70)
+E ready: 11 instructions, 0 differ, 2 literal values differ (offset +0xa70)
+E consumer: 65 instructions, 0 differ, 4 literal values differ (offset +0xa70)
+E exit: 82 instructions, 0 differ, 3 literal values differ (offset +0xa70)
+E shutdown: 51 instructions, 0 differ, 5 literal values differ (offset +0x460)
+E restart: 41 instructions, 0 differ, 2 literal values differ (offset +0x460)
+E registration: 82 instructions, 0 differ, 22 literal values differ (offset +0x460)
+J init: 118 instructions, 0 differ, 6 literal values differ (offset +0x80)
+J start: 191 instructions, 0 differ, 7 literal values differ (offset +0x80)
+J gate: 33 instructions, 0 differ, 3 literal values differ (offset +0x80)
+J ready: 11 instructions, 0 differ, 2 literal values differ (offset +0x80)
+J consumer: 65 instructions, 0 differ, 4 literal values differ (offset +0x80)
+J exit: 82 instructions, 0 differ, 3 literal values differ (offset +0x80)
+J shutdown: 51 instructions, 0 differ, 5 literal values differ (offset +0x80)
+J restart: 41 instructions, 0 differ, 2 literal values differ (offset +0x80)
+J registration: 82 instructions, 0 differ, 22 literal values differ (offset +0x80)
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.637s
+
+OK

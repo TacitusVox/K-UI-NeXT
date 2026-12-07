@@ -1,0 +1,129 @@
+== restart-test
+test_claim (__main__.FreeCheckTests.test_claim)
+  PAL claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+  US claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+test_cost (__main__.FreeCheckTests.test_cost)
+  PAL reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+  US reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+test_layout (__main__.FreeCheckTests.test_layout)
+test_lease_check (__main__.FreeCheckTests.test_lease_check)
+test_long_list (__main__.FreeCheckTests.test_long_list)
+test_refusals (__main__.FreeCheckTests.test_refusals)
+test_level_changes (__main__.HeapRestartTests.test_level_changes)
+test_mutations (__main__.HeapRestartTests.test_mutations) ... ok
+test_rows_match_kui (__main__.HeapRestartTests.test_rows_match_kui)
+test_stage (__main__.HeapRestartTests.test_stage)
+Ran 10 tests in 132.496s
+OK
+== free-differential
+Heap restart free check copy: 203428598 checks; the prepared fixtures (139775 copy calls), lists of 0 to 1,100 blocks, and without the walk 189 accepted and 276 refused as the canonical body on an empty list
+== lifetime-prepared
+Native prepared lifetime: 201530824 checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution
+== top-test
+PASS the top window on the host (26 installer cases and 13 put-back cases, 273 with the aliases)
+PASS mutation fails: top window low end 4 lower (21 cases, first: top, 4 below 0cff00fc 0c313760)
+PASS mutation fails: top window low end 4 higher (18 cases, first: top low end 0cff0100 0c313760)
+PASS mutation fails: top window high end 4 lower (18 cases, first: top high end 0d000000 0c313760)
+PASS mutation fails: top window high end 4 higher (21 cases, first: top, 4 above 0d000004 0c313760)
+PASS mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool-end rule dropped (45 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool start bound dropped (18 cases, first: pool starts above the relay top 0cfffe6c 0cff0004)
+PASS mutation fails: pool start alias kept (30 cases, first: UT 0cfffe6c 8c313760)
+PASS mutation fails: stack alias kept (66 cases, first: IP low end 8c008100 0c313760)
+PASS mutation fails: alignment dropped (30 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS mutation fails: IP window dropped from the installers (45 cases, first: IP low end 0c008100 0c313760)
+PASS mutation fails: top window dropped from the put-back (9 cases, first: put-back UT 0cfffe6c)
+PASS mutation fails: put-back always takes the top window (30 cases, first: put-back IP 0c00f000)
+PASS markers: the stage and the SCI hook carry the top window, the legacy hook does not
+PASS resident-sci ends 8c007dfc, 4 bytes before its variables; control and heap original unchanged; both resume offsets 0xa4
+PASS the SCI hook admits the IP window's ends, UT's 0cfffe6c, 0cff0100 and 0d000000, and refuses with fault 11 outside both windows, in the relay stack and in the pool; the legacy hook refuses the top window (378 runs, three aliases)
+PASS hook mutation fails: top window low end 4 lower (0cff00fc admitted)
+PASS hook mutation fails: top window high end 4 higher (0d000004 admitted)
+PASS the stage's linked predicate gives every installer case (234 with the aliases, two register seeds)
+PASS predicate mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS predicate mutation fails: top window low end 4 lower (9 cases, first: top, 4 below 0cff00fc 0c313760)
+PASS predicate mutation fails: top window high end 4 higher (9 cases, first: top, 4 above 0d000004 0c313760)
+PASS predicate mutation fails: IP window low end 4 lower (9 cases, first: IP, 4 below 0c0080fc 0c313760)
+PASS predicate mutation fails: alignment dropped (27 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS both installers pass the entry SP, pool start and pool size to the predicate and report 5 when it refuses
+PASS the put-back run carries both windows and calls kui_native_stack_in (its choice is the host cases; its order, tests/test_stage_hook_putback.py --build)
+PASS the control's SCI hook refuses UT's 0cfffe6c with fault 11, as on the console, and admits the IP window (90 runs)
+== putback-new
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced4348
+PASS the copy is the relay's last call; the 7 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+== putback-control
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced41a8
+PASS the copy is the relay's last call; the 7 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+== tv60-new
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4348
+== vga-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+== route-new
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+== xrl
+published 0x3f, allowed as the combined reader 0x3f, as another module 0x00, K-UI's proof switch 1
+== driver-restart
+test_both_builds (__main__.Host.test_both_builds) ... ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+test_1_ordinary_frames (__main__.Linked.test_1_ordinary_frames)
+(1) Ordinary frames: no retire, count 0, and the same calls, reads ... ordinary switch=0: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+ordinary switch=1: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+test_2_d1_without_switch (__main__.Linked.test_2_d1_without_switch) ... D-1 without the switch, IMASK 0: code 1, result 0x0
+test_3_stale_end_before_the_start (__main__.Linked.test_3_stale_end_before_the_start)
+(2) with the switch and (3): at game IMASK 0 the latched end is ... stale end before the start: gates [0, -1, 0, -1, 0, -1, 0], {'submitted': 9, 'completed': 9, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 1, 'switch': 1}
+test_4_stale_end_after_the_start (__main__.Linked.test_4_stale_end_after_the_start)
+(4) at game IMASK 15 the latched end waits until after the next ... stale end after the start: gates [-1, -1, 0], {'submitted': 5, 'completed': 5, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 4, 'restarts': 1, 'switch': 1}
+test_5_five_mode_changes (__main__.Linked.test_5_five_mode_changes)
+(5) Five mode changes in a row, at game IMASK 0 and 15. ... five mode changes, IMASK 0: {'submitted': 13, 'completed': 13, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 5, 'switch': 1}
+test_6_polled_completion_between (__main__.Linked.test_6_polled_completion_between)
+(6) A polled completion between the shutdown and the restart: ... polled completion between, switch=0: code 0x47, result 0x20020 at 0xa05f6c04 value 0xcff0000 expect 0xc139920, gates [0]
+test_e_and_j_match_us (__main__.Regions.test_e_and_j_match_us) ... E init: 118 instructions, 0 differ, 6 literal values differ (offset +0xa70)
+E start: 191 instructions, 0 differ, 7 literal values differ (offset +0xa70)
+E gate: 33 instructions, 0 differ, 3 literal values differ (offset +0xa70)
+E ready: 11 instructions, 0 differ, 2 literal values differ (offset +0xa70)
+E consumer: 65 instructions, 0 differ, 4 literal values differ (offset +0xa70)
+E exit: 82 instructions, 0 differ, 3 literal values differ (offset +0xa70)
+E shutdown: 51 instructions, 0 differ, 5 literal values differ (offset +0x460)
+E restart: 41 instructions, 0 differ, 2 literal values differ (offset +0x460)
+E registration: 82 instructions, 0 differ, 22 literal values differ (offset +0x460)
+J init: 118 instructions, 0 differ, 6 literal values differ (offset +0x80)
+J start: 191 instructions, 0 differ, 7 literal values differ (offset +0x80)
+J gate: 33 instructions, 0 differ, 3 literal values differ (offset +0x80)
+J ready: 11 instructions, 0 differ, 2 literal values differ (offset +0x80)
+J consumer: 65 instructions, 0 differ, 4 literal values differ (offset +0x80)
+J exit: 82 instructions, 0 differ, 3 literal values differ (offset +0x80)
+J shutdown: 51 instructions, 0 differ, 5 literal values differ (offset +0x80)
+J restart: 41 instructions, 0 differ, 2 literal values differ (offset +0x80)
+J registration: 82 instructions, 0 differ, 22 literal values differ (offset +0x80)
+Ran 8 tests in 3.637s
+OK
