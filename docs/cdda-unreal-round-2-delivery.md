@@ -4,8 +4,9 @@
 Status: **delivered 6 December 2026, 23:06 CST. On the console 7 December
 2026: the level change into a match worked (`HEAP RESTARTS 1`); the match ran
 very slowly and the reader's free check then stopped it (0x30).** See
-[Console result](#console-result). Round 3's spec, the cheap free check (not
-built): [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
+[Console result](#console-result). Round 3, the cheap free check:
+[cdda-unreal-round-3.md](cdda-unreal-round-3.md), delivered as `1d6ac3d0ead4`
+([delivery](cdda-unreal-round-3-delivery.md)).
 Spec: [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
 Evidence: `docs/evidence/cdda-unreal-round-2/`.
 
@@ -283,6 +284,6 @@ Until then, UT plays with CD music Off.
 | This build, its checks and packaging | High, then medium |
 | Reading the console result | Done, at max (it failed) |
 | Next: the cheap free check's spec (a design decision) | Done, at max ([round 3](cdda-unreal-round-3.md)) |
-| Its build, checks and packaging | High, then medium |
+| Its build, checks and packaging | Done ([delivery](cdda-unreal-round-3-delivery.md)) |
 | Reading its console result | Medium if it matches; the strongest model at max if it fails |
 | Ultracode | Off |

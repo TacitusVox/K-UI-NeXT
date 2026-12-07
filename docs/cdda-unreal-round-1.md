@@ -8,7 +8,8 @@ PAL `1ST_READ.BIN` (T15113D 50). No game bytes are in the repository.
 Built and delivered as K-UI `f6210a1bc96f`: [delivery](cdda-unreal-round-1-delivery.md).
 Round 2: [cdda-unreal-round-2.md](cdda-unreal-round-2.md), built and
 delivered as `859afe7b367c` ([delivery](cdda-unreal-round-2-delivery.md)).
-Round 3's spec (not built): [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
+Round 3: [cdda-unreal-round-3.md](cdda-unreal-round-3.md), built and
+delivered as `1d6ac3d0ead4` ([delivery](cdda-unreal-round-3-delivery.md)).
 
 ## In short
 
