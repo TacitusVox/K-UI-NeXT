@@ -6,6 +6,7 @@ game's programs were read privately: the US `UTDC.BIN` (T15125N) and the
 PAL `1ST_READ.BIN` (T15113D 50). No game bytes are in the repository.
 [Evidence](evidence/cdda-unreal-round-1/README.md).
 Built and delivered as K-UI `f6210a1bc96f`: [delivery](cdda-unreal-round-1-delivery.md).
+Round 2's spec (not built): [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
 
 ## In short
 
@@ -182,6 +183,16 @@ must build to the same bytes.
   `--verify-gui`, the object comparison against A2 `0d54cb6e4771`).
 
 ## 6. Round 2 (reader), outline only
+
+Specified on 7 December 2026 in [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
+Its open points below are answered there:
+- the release hook during the shutdown: its section 1;
+- the second slot: 5.2;
+- the room: 5.8;
+- the sound restart: a console question, section 8.
+
+The handler replays the initializer's first six instructions instead of
+needing an unpatched path.
 
 Re-take the lease at the second heap start, for the reviewed images only.
 Every other game keeps today's stop.

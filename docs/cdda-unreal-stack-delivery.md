@@ -106,8 +106,8 @@ reader's RETURN page (PAL UT, CD music reader `0cdf4e4cd875`):
 - No Diagnostics photo was sent; the K-UI is taken to be `f6210a1bc96f` as
   the README asked. No timings were asked for.
 
-Next: round 2, the reader carrying on through the second heap start
-(round 1's plan, section "Round 2"). Its spec is a new step.
+Next: round 2, the reader carrying on through the second heap start. Spec
+(7 December 2026; not built): [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
 
 ## Not established
 

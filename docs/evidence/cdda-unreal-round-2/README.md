@@ -1,0 +1,65 @@
+# Evidence: Unreal Tournament, round 2 (spec)
+
+For [docs/cdda-unreal-round-2.md](../../cdda-unreal-round-2.md). This folder
+holds flags, addresses, counts and digests only:
+- the owner's programs were read in place and are not copied here;
+- the owner's photos are not committed.
+
+## Inputs
+
+| Input | Size | SHA-256 | Use |
+|---|---|---|---|
+| PAL `1ST_READ.BIN` (T-15113D-50) | 2,611,836 | `101b81464233019e37b4e6c4c7dd5b9323c7aecfd42089a4544d06cc323e4da1` | Second start, initializer, allocator, release, cells |
+| US `UTDC.BIN` (T15125N) | 2,609,020 | `7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3` | The same, US addresses |
+| CD music reader `0cdf4e4cd875` (delivered) | 357,456 | `a003386413fc84c486add2b48c4b504fb1b165fda30025df745e5a7aa8788259` | Built again in a clean worktree for the stack fix; the same bytes as `../cdda-unreal-stack/retail-native-cdda-0cdf4e4cd875.kui` |
+| Its worker, `native-worker.elf` (same build) | — | `d723088bbb1d4b570ea604d3d09ee0b65c9a87c9202ec9c61d6ee9f537906ca9` | Room measurement |
+| The owner's two photos of the RETURN page | — | not committed | The page's fields (spec, section 1) |
+
+The two program digests are those in K-UI's reviewed table
+(`reviewed_reinits`, `src/core/vmu_native_heap.c`).
+
+## How the programs were read
+
+Each program was disassembled with:
+
+    sh-elf-objdump -D -EL -b binary -m sh4 --adjust-vma=0x8c010000 <program>
+
+The ranges were read with round 1's `../cdda-unreal-round-1/dr.py`.
+
+| Range (PAL; US where it differs) | What |
+|---|---|
+| `8C05B260..8C05B2A7` (US `8C05B1E0..8C05B227`) | The second heap start, its literal pool, the data word and the second slot |
+| `8C0163FC..8C016455` | The initializer and the dispatch reset (`8C016442`) |
+| `8C0164DE..8C016597` | The allocator |
+| `8C0165A2..8C016645` | The release wrapper and the release |
+| `8C016524..8C01653F`, `8C01665C`, `8C016660` | The cells in the literal pools |
+
+The cell literals, read from those pools:
+
+| Cell | PAL | US |
+|---|---|---|
+| Begin | `8C2ED59C` | `8C2ECB04` |
+| Begin copy | `8C2ED5A4` | `8C2ECB0C` |
+| Size | `8C2ED5A0` | `8C2ECB08` |
+| Sentinel | `8C2ED578` | `8C2ECAE0` |
+| Cursor | `8C2ED598` | `8C2ECB00` |
+| Dispatch | `8C2ED574` | `8C2ECADC` |
+
+## Room in the worker
+
+Read with `sh-elf-nm -n -S native-worker.elf`:
+
+    ac1100a0 0000015c B _kui_toy_cdda_output   (last data object; ends ac1101fc)
+    ac110200 B __vmu_native_worker_bss_end
+    ac110400 A __kui_native_worker_stack_limit
+    ac110400 B __vmu_native_worker_stack_bottom
+    ac111000 B __vmu_native_worker_stack_top
+
+So 512 bytes are free between the 32-byte-rounded end of the data and the
+stack. The linker script checks it (`vmu_native_performance.ld`: "Native
+persistent state overlaps its owned stack").
+
+## Not run
+
+No host model, linked model or build was run for this spec. The spec's
+section 6 lists them for the build.
