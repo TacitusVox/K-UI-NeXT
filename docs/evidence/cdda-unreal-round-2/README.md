@@ -63,3 +63,20 @@ persistent state overlaps its owned stack").
 
 No host model, linked model or build was run for this spec. The spec's
 section 6 lists them for the build.
+
+## Build stopped at the room gate (7 December 2026)
+
+`round2-room-gate-wip.patch` is the unfinished code for section 5 of
+[the spec](../../cdda-unreal-round-2.md): the switch, the stage's table and
+install, and the worker's handler, exception, slot witness and row. It is
+**not applied** to the source; the source is as before.
+
+With `TOY_HEAP_RESTART=1` the worker does not link: its data ends at
+`AC1106C0` and its stack starts at `AC110400`, so it is 704 bytes over
+(about 1,200 bytes used against 512 free; the spec estimated 450 to 550).
+The control recipe without the switch still gives `0cdf4e4cd875`'s bytes.
+The stage's room is not measured: the build stops at the worker.
+
+Waiting on the owner (spec 5.8): take 768 bytes from the worker's 3 KiB stack
+under this switch only, after measuring the deepest path again; leaving out
+the row alone (about 24 bytes) does not fit.

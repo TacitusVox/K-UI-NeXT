@@ -1,0 +1,534 @@
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 704dd8dc..c006d5c0 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -104,6 +104,7 @@ TOY_HOOK_PUTBACK ?= 0
+ # docs/cdda-unreal-stack.md: the first heap call may run on a stack at the
+ # top of RAM (the SCI low reader's hook, the installers and the put-back).
+ TOY_TOP_STACK ?= 0
++TOY_HEAP_RESTART ?= 0
+ # docs/pal-60hz-tv-catalog.md: PAL games at 60 Hz on a TV cable (stage only).
+ TOY_TV60 ?= 0
+ # docs/cdda-sakatsuku-option-b.md: the stage's live limit (0 is off, else
+@@ -1053,6 +1054,21 @@ $(BUILD)/stage/src/loader/vmu_native_heap_probe_stage.o: include/kui/native_top_
+ else ifneq ($(TOY_TOP_STACK),0)
+ $(error TOY_TOP_STACK must be 0 or 1)
+ endif
++ifeq ($(TOY_HEAP_RESTART),1)
++# docs/cdda-unreal-round-2.md: Unreal Tournament's second heap start, for the
++# two reviewed images only. The stage checks the row and writes the second
++# slot; the worker's handler runs the game's own initializer, allocator and
++# release on UT's stack, so it is built on the top-stack reader.
++ifneq ($(TOY_TOP_STACK),1)
++$(error TOY_HEAP_RESTART is built on the top-stack reader: it needs TOY_TOP_STACK=1)
++endif
++$(STAGE_OBJ): private FLAGS += -DKUI_NATIVE_HEAP_RESTART=1
++$(STAGE_OBJ): include/kui/native_heap_restart.h src/loader/native_heap_restart_stage.inc
++NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART=1
++$(NATIVE_OBJ): include/kui/native_heap_restart.h src/loader/native_heap_restart_worker.inc
++else ifneq ($(TOY_HEAP_RESTART),0)
++$(error TOY_HEAP_RESTART must be 0 or 1)
++endif
+ ifeq ($(TOY_TV60),1)
+ # docs/pal-60hz-tv-catalog.md: the TV catalog beside the VGA catalog,
+ # identified and applied in the stage only.
+@@ -1097,7 +1113,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/include/kui/native_heap_restart.h b/include/kui/native_heap_restart.h
+new file mode 100644
+index 00000000..2bce684a
+--- /dev/null
++++ b/include/kui/native_heap_restart.h
+@@ -0,0 +1,47 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++#ifndef KUI_NATIVE_HEAP_RESTART_H
++#define KUI_NATIVE_HEAP_RESTART_H
++/* docs/cdda-unreal-round-2.md. Unreal Tournament starts its pool a second
++ * time at every level change, through a second pointer to the initializer.
++ * The CD music reader's stage (KUI_NATIVE_HEAP_RESTART) points that slot at
++ * the worker's handler for the two images below only; the handler runs the
++ * game's own initializer, allocator and release to put the lease back where
++ * the first install left it. Shared with the host tests. */
++#define KUI_NATIVE_HEAP_RESTART_MAGIC 0x4b485231
++#define KUI_NATIVE_HEAP_RESTART_DATA 0x0cfdd000
++/* The handler's block in the worker's data: byte offsets (the handler's
++ * assembly uses them). The stage fills the first seven words before it arms
++ * the worker; count and armed start at 0. */
++#define KUI_NATIVE_HEAP_RESTART_SLOT 0
++#define KUI_NATIVE_HEAP_RESTART_PR 4
++#define KUI_NATIVE_HEAP_RESTART_BEGIN_CELL 8
++#define KUI_NATIVE_HEAP_RESTART_COPY_CELL 12
++#define KUI_NATIVE_HEAP_RESTART_RESUME 16
++#define KUI_NATIVE_HEAP_RESTART_ALLOCATE 20
++#define KUI_NATIVE_HEAP_RESTART_RELEASE 24
++#define KUI_NATIVE_HEAP_RESTART_COUNT 28
++#define KUI_NATIVE_HEAP_RESTART_ARMED 32
++#define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 36
++#ifndef __ASSEMBLER__
++#include <stdint.h>
++struct kui_native_heap_restart_block {
++    uint32_t slot,pr,begin_cell,begin_copy_cell,resume,allocate,release,count,armed;
++};
++_Static_assert(sizeof(struct kui_native_heap_restart_block)==KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES,
++    "Heap restart block layout");
++/* Keyed as K-UI's reviewed rows (src/core/vmu_native_heap.c): the image's
++ * size and SHA-256, its startup slot, the second slot and the data word below
++ * it, and the second call's return address. */
++struct kui_native_heap_restart_row {
++    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,data,pr;
++};
++static const struct kui_native_heap_restart_row kui_native_heap_restart_rows[2]={
++    {2609020u,{0x7d,0xa4,0x38,0x73,0x4a,0xb6,0x9a,0xa8,0x23,0x03,0x3d,0xa4,0x3d,0xca,0xda,0x5c,
++               0x2f,0x7a,0x28,0x1f,0x7e,0x07,0x8d,0x20,0x18,0x9d,0x73,0x73,0xa7,0x10,0xad,0xb3},
++     UINT32_C(0x8c05b17c),UINT32_C(0x8c05b224),UINT32_C(0x8c05b220),UINT32_C(0x8c05b208)},
++    {2611836u,{0x10,0x1b,0x81,0x46,0x42,0x33,0x01,0x9e,0x37,0xb4,0xe6,0xc4,0xc7,0xdd,0x5b,0x93,
++               0x23,0xc7,0xae,0xcf,0xd4,0x20,0x89,0xa4,0x54,0x4d,0x06,0xcc,0x32,0x3e,0x4d,0xa1},
++     UINT32_C(0x8c05b1fc),UINT32_C(0x8c05b2a4),UINT32_C(0x8c05b2a0),UINT32_C(0x8c05b288)},
++};
++#endif
++#endif
+diff --git a/src/loader/native_heap_restart_stage.inc b/src/loader/native_heap_restart_stage.inc
+new file mode 100644
+index 00000000..6783f3b3
+--- /dev/null
++++ b/src/loader/native_heap_restart_stage.inc
+@@ -0,0 +1,75 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* docs/cdda-unreal-round-2.md 5.2-5.4: the stage's side of Unreal
++ * Tournament's second heap start. For the two images of the reviewed table
++ * only, check the words the handler relies on (phase 9, 0x57), find the
++ * worker's handler behind the trace table (0x58) and fill its block before
++ * the worker is armed; then, after the release entry and the exits are
++ * patched, point the second slot at the handler (0x59). Any other image
++ * selects no row and nothing here happens. */
++#include "kui/native_heap_restart.h"
++static const struct kui_native_heap_restart_row *native_restart_row;
++static uint32_t native_restart_entry;
++static uint16_t native_restart_half(uint32_t address) {
++    return *(volatile const uint16_t *)(uintptr_t)address;
++}
++/* The literal a PC-relative long load at this address reads. */
++static uint32_t native_restart_literal(uint32_t at,uint16_t op) {
++    return ((at+4u)&~3u)+4u*(op&255u);
++}
++static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_native_passive_exports *e,
++    uint32_t dest,uint32_t bytes) {
++    native_restart_row=NULL;
++    for(unsigned i=0;i<2u;i++)
++        if(native_driver.image_bytes==kui_native_heap_restart_rows[i].bytes &&
++           !memcmp(native_driver.image_sha256,kui_native_heap_restart_rows[i].sha256,32u))
++            native_restart_row=&kui_native_heap_restart_rows[i];
++    const struct kui_native_heap_restart_row *row=native_restart_row;
++    if(!row) return;
++    /* In RAM, before any patch: the record's startup slot is the row's; the
++     * second slot holds the initializer; the data word below it holds
++     * 0CFDD000, whose low halfword is a load of the slot; the call loads
++     * the slot into R1, then ADD #-32,R5, SUB R4,R5, JSR @R1, ADD #32,R4 and
++     * returns to the row's address; and the initializer's original six
++     * instructions (the copy taken before any patch) are the ones the
++     * handler replays, their two loads naming the record's cells. */
++    const uint32_t pr=row->pr,init=native_heap.initializer;
++    const uint16_t load=native_restart_half(pr-10u),data=native_restart_half(row->data);
++    const uint16_t *w=readonly_init_window;
++    if(native_arena || native_heap.initializer_slot!=row->startup_slot ||
++       (native_word(row->slot)&0x1fffffffu)!=(init&0x1fffffffu) ||
++       native_word(row->data)!=KUI_NATIVE_HEAP_RESTART_DATA ||
++       (data&0xf000u)!=0xd000u || native_restart_literal(row->data,data)!=row->slot ||
++       (load&0xff00u)!=0xd100u || native_restart_literal(pr-10u,load)!=row->slot ||
++       native_restart_half(pr-8u)!=0x75e0u || native_restart_half(pr-6u)!=0x3548u ||
++       native_restart_half(pr-4u)!=0x410bu || native_restart_half(pr-2u)!=0x7420u ||
++       w[0]!=0x2fe6u || w[1]!=0x6e53u || w[2]!=0x741fu ||
++       (w[3]&0xff00u)!=0xd200u || (w[4]&0xff00u)!=0xd300u || w[5]!=0xe5e0u ||
++       native_word(native_restart_literal(init+6u,w[3]))!=native_heap.begin_copy_cell ||
++       native_word(native_restart_literal(init+8u,w[4]))!=native_heap.begin_cell)
++        native_report(9u,0x57u);
++    /* KHR1 behind the player's descriptor: the handler's entry inside the
++     * worker's image, its block inside the data this stage has cleared. */
++    const uint32_t table=e->trace_exports,at=table&0x1fffffffu,begin=dest&0x1fffffffu;
++    if((table&3u) || bytes<84u || at<begin || at-begin>bytes-84u) native_report(9u,0x58u);
++    const uint32_t *d=(const void *)(uintptr_t)(table+68u);
++    const uint32_t room=e->bss_end-e->bss_begin;
++    if(d[0]!=UINT32_C(KUI_NATIVE_HEAP_RESTART_MAGIC) || d[1]!=1u || !passive_entry(d[2],dest,bytes) ||
++       (d[3]&3u) || d[3]<e->bss_begin || room<KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES ||
++       d[3]-e->bss_begin>room-KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES) native_report(9u,0x58u);
++    volatile struct kui_native_heap_restart_block *k=(void *)(uintptr_t)d[3];
++    k->slot=row->slot;k->pr=row->pr;
++    k->begin_cell=native_heap.begin_cell;k->begin_copy_cell=native_heap.begin_copy_cell;
++    k->resume=init+12u;k->allocate=native_heap.allocate;k->release=native_heap.release;
++    k->count=0u;k->armed=0u;
++    native_restart_entry=d[2];
++}
++/* After the release entry and the exits are patched: the handler's entry
++ * into the second slot, as the release hook's entry is written; publish the
++ * line and read it back through P2. */
++static void __attribute__((noipa)) native_restart_install(void) {
++    const struct kui_native_heap_restart_row *row=native_restart_row;
++    if(!row) return;
++    *(volatile uint32_t *)(uintptr_t)row->slot=native_restart_entry;
++    native_publish(row->slot);
++    if(native_word(row->slot|0x20000000u)!=native_restart_entry) native_report(9u,0x59u);
++}
+diff --git a/src/loader/native_heap_restart_worker.inc b/src/loader/native_heap_restart_worker.inc
+new file mode 100644
+index 00000000..908cc7aa
+--- /dev/null
++++ b/src/loader/native_heap_restart_worker.inc
+@@ -0,0 +1,106 @@
++/* SPDX-License-Identifier: GPL-3.0-only */
++/* docs/cdda-unreal-round-2.md 5.5-5.7: the worker's side of Unreal
++ * Tournament's second heap start. The handler (vmu_native_passive_hooks.S)
++ * calls kui_native_heap_restart_step on this worker's stack between its game
++ * calls; the release check takes the one-shot exception (step 3a). Every stop
++ * names the first word that differed: AT, VALUE, EXPECT. AT is an address,
++ * or for a register 0 (R0), 4 (R4), 5 (R5) or 15 (SP); 0x10 the armed word,
++ * 0x11 the installed hooks, 0x12 the lease, 0x13 the worker's stack, 0x14
++ * the release's caller. The stage fills the block before arming. */
++#include "kui/native_heap_restart.h"
++#include "kui/native_top_stack.h"
++struct kui_native_heap_restart_block kui_native_heap_restart_block;
++extern const char kui_native_heap_restart_return[];
++static void __attribute__((noreturn,noinline)) heap_restart_stop(uint32_t at,uint32_t value,
++    uint32_t expected,uint32_t code) {
++    state.fault_at=at;state.fault_value=value;state.fault_expect=expected;fail(code);
++}
++static void heap_restart_same(uint32_t at,uint32_t value,uint32_t expected,uint32_t code) {
++    if(value!=expected) heap_restart_stop(at,value,expected,code);
++}
++/* The words each step checks, as one byte per word: the high nibble picks
++ * the address and the low nibble the word it must hold, both from the
++ * values below; the first byte is the count. An unreadable word reads as
++ * FFFFFFFF. S sentinel, H the lease's header, R the block above the lease,
++ * C the cursor cell, N the whole pool's units, U the lease's, M the rest. */
++enum {RS,RH,RH4,RR,RR4,RC,RN,RU,RM};
++#define P(a,v) (uint8_t)((a)<<4|(v))
++static const uint8_t heap_restart_one_block[]={4,P(RS,RH),P(RH,RS),P(RH4,RN),P(RC,RS)};
++static const uint8_t heap_restart_placeholder[]={5,P(RH4,RU),P(RR4,RM),P(RS,RH),P(RH,RS),P(RC,RS)};
++static const uint8_t heap_restart_leased[]={3,P(RS,RS),P(RC,RS),P(RH4,RU)};
++static const uint8_t heap_restart_installed[]={6,P(RS,RR),P(RR,RS),P(RR4,RM),P(RC,RS),P(RH,RS),P(RH4,RU)};
++static const uint8_t heap_restart_initialized[]={3,P(RH4,RN),P(RS,RS),P(RC,RS)};
++#undef P
++static void __attribute__((noinline)) heap_restart_words(const uint8_t *p,uint32_t code) {
++    const struct kui_vmu_native_heap_lease *l=&config.lease;
++    const uint32_t h=l->header,r=h+32u*l->units;
++    const uint32_t v[]={l->owner.sentinel,h,h+4u,r,r+4u,l->owner.cursor_cell,
++        l->heap_bytes/32u,l->units,l->remaining};
++    for(unsigned n=*p++;n;n--,p++) {
++        uint32_t value=UINT32_MAX,at=v[*p>>4];
++        if(!read_heap_proved(NULL,at,&value)) value=UINT32_MAX;
++        heap_restart_same(at,value,v[*p&15u],code);
++    }
++}
++uint32_t kui_native_heap_restart_step(uint32_t step,uint32_t a,uint32_t b,uint32_t c) {
++    struct kui_native_heap_restart_block *k=&kui_native_heap_restart_block;
++    const struct kui_vmu_native_heap_lease *l=&config.lease;
++    const uint32_t placeholder=l->header+32u*l->units+32u;
++    if(step==2u) {
++        /* The call: from the row's return address, with the record's pool,
++         * on a stack the first call would admit; the worker armed, its
++         * hooks (the second slot's included) and its lease intact. */
++        const uint32_t pr=((const uint32_t *)(uintptr_t)c)[4],sp=c+48u;
++        heap_restart_same(c+16u,(pr&1u)|physical(pr),physical(k->pr),0x31u);
++        heap_restart_same(4u,a,l->begin,0x31u);
++        heap_restart_same(5u,b,l->heap_bytes,0x31u);
++        if(!kui_native_owner_stack_ok(sp,a,b)) heap_restart_stop(15u,sp,KUI_VMU_NATIVE_TOP_STACK_LOW,0x31u);
++        heap_restart_same(0x10u,state.armed|state.error<<1,1u,0x31u);
++        heap_restart_same(0x11u,installed_hooks_valid(),1u,0x31u);
++        heap_restart_same(0x12u,lease_valid(),1u,0x31u);
++        heap_restart_same(0x13u,stack_valid(),1u,0x31u);
++        k->armed=l->payload;return 0u;
++    }
++    if(step==4u) {
++        /* The exception was used, and the pool is one free block. */
++        heap_restart_same((uint32_t)(uintptr_t)&k->armed,k->armed,0u,0x33u);
++        heap_restart_words(heap_restart_one_block,0x33u);
++        return l->heap_bytes-l->lease_bytes-64u;
++    }
++    if(step==5u) {
++        /* The temporary block is the stage's placeholder, above the lease. */
++        heap_restart_same(0u,a,placeholder,0x34u);
++        heap_restart_words(heap_restart_placeholder,0x34u);
++        return l->lease_bytes;
++    }
++    if(step==6u) {
++        /* The lease is the first install's, and no block is free. */
++        heap_restart_same(0u,a,l->payload,0x35u);
++        heap_restart_words(heap_restart_leased,0x35u);
++        return placeholder;
++    }
++    /* Step 8: the heap is as the first install left it. */
++    heap_restart_same(0x12u,lease_valid(),1u,0x36u);
++    heap_restart_words(heap_restart_installed,0x36u);
++    k->count++;return 0u;
++}
++/* Step 3a: while armed, exactly the initializer's own free of the whole
++ * pool, from the handler, before any block is in the list. It disarms. */
++static bool __attribute__((noinline)) heap_restart_release(const struct kui_vmu_native_passive_frame *f) {
++    struct kui_native_heap_restart_block *k=&kui_native_heap_restart_block;
++    if(!k->armed) return false;
++    const uint32_t payload=config.lease.payload;
++    heap_restart_same(0x10u,k->armed,payload,0x32u);
++    heap_restart_same(4u,f->r4,payload,0x32u);
++    heap_restart_same(0x14u,physical(f->pr),
++        physical((uint32_t)(uintptr_t)kui_native_heap_restart_return),0x32u);
++    heap_restart_same(0x11u,installed_hooks_valid(),1u,0x32u);
++    heap_restart_same(0x13u,stack_valid(),1u,0x32u);
++    for(unsigned i=0;i<7u;i++) {
++        uint32_t value=UINT32_MAX;const uint32_t at=lifetime_plan.identity[i].address;
++        if(!read_heap_proved(NULL,at,&value)) value=UINT32_MAX;
++        heap_restart_same(at,value,lifetime_plan.identity[i].value,0x32u);
++    }
++    heap_restart_words(heap_restart_initialized,0x32u);
++    k->armed=0u;return true;
++}
+diff --git a/src/loader/vmu_native_passive.c b/src/loader/vmu_native_passive.c
+index f542074a..66a28d00 100644
+--- a/src/loader/vmu_native_passive.c
++++ b/src/loader/vmu_native_passive.c
+@@ -338,6 +338,11 @@ static struct {uint32_t address,value,mask;} hook_witness[HOOK_WITNESSES];
+ #endif
+ static unsigned hook_witness_count;
+ static uint32_t hook_witness_ready;
++#if KUI_NATIVE_HEAP_RESTART
++#include "kui/native_heap_restart.h"
++extern struct kui_native_heap_restart_block kui_native_heap_restart_block;
++extern const char kui_native_heap_restart_entry[];
++#endif
+ #include "vmu_native_metadata_cache.inc"
+ static struct {
+     struct kui_vmu_native_profile timing;
+@@ -1065,6 +1070,13 @@ static bool prepare_installed_hooks(void) {
+     /* Witness the original initializer call-target word, independently
+      * decoded from its exact wrapper, alongside the ordinary DMA hooks. */
+     if(!prepare_sdk_coherence_hook()) return false;
++#endif
++#if KUI_NATIVE_HEAP_RESTART
++    /* docs/cdda-unreal-round-2.md 5.4: the second slot holds the handler
++     * (filled only for the reviewed rows; the stage writes it after arm). */
++    if(kui_native_heap_restart_block.slot &&
++       !hook_word(kui_native_heap_restart_block.slot,
++           (uint32_t)(uintptr_t)kui_native_heap_restart_entry,UINT32_MAX)) return false;
+ #endif
+     hook_witness_ready=UINT32_C(0x4e485031);return true;
+ }
+@@ -1686,6 +1698,9 @@ static void report(void) {
+ #if KUI_NATIVE_TOY_HEADER_REPLAY || KUI_TOY_SUITE_MODE
+     retail_display_values("FAULT CODE AT VALUE EXPECT RESULT",(uint32_t[5]){
+         state.error,state.fault_at,state.fault_value,state.fault_expect,state.runtime_result},5u);
++#if KUI_NATIVE_HEAP_RESTART
++    retail_display_hex("HEAP RESTARTS",kui_native_heap_restart_block.count);
++#endif
+ #else
+ #if KUI_NATIVE_MAPLE_DELAY_ISOLATION
+     if(state.error==0x4du) retail_display_line("MAPLE DELAY CLOCK REFUSED");
+@@ -2013,6 +2028,12 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
+ #endif
+     return 0;
+ }
++#if KUI_NATIVE_HEAP_RESTART
++#if !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_VMU_NATIVE_READONLY_PROBE
++#error The heap restart handler is the CD music reader's, on UT's stack
++#endif
++#include "native_heap_restart_worker.inc"
++#endif
+ #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
+ void kui_vmu_native_readonly_release_check(const struct kui_vmu_native_passive_frame *f) {
+ #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+@@ -2025,6 +2046,10 @@ void kui_vmu_native_readonly_release_check(const struct kui_vmu_native_passive_f
+     /* Normal game frees can occur while Maple DMA is pending. They may
+      * proceed only if their exact allocated chunk cannot touch this lease.
+      * An arena lease never hooks a release, so none can reach this. */
++#if KUI_NATIVE_HEAP_RESTART
++    /* docs/cdda-unreal-round-2.md 5.6: while armed, the exception instead. */
++    if(!f || !heap_restart_release(f))
++#endif
+     if(!state.armed || !f || !stack_valid() ||
+        config.lease.owner.family==KUI_VMU_NATIVE_HEAP_ARENA ||
+        kui_vmu_native_readonly_release_resume!=config.lease.owner.release+20u ||
+diff --git a/src/loader/vmu_native_passive_hooks.S b/src/loader/vmu_native_passive_hooks.S
+index 2e8d3885..1e575450 100644
+--- a/src/loader/vmu_native_passive_hooks.S
++++ b/src/loader/vmu_native_passive_hooks.S
+@@ -389,6 +389,120 @@ C(kui_vmu_native_readonly_release_hook):
+     .size C(kui_vmu_native_readonly_release_hook),.-C(kui_vmu_native_readonly_release_hook)
+ #endif
+ 
++#if KUI_NATIVE_HEAP_RESTART
++#include "kui/native_heap_restart.h"
++    /* docs/cdda-unreal-round-2.md 5.5: Unreal Tournament's second heap
++     * start calls here through its second slot, on the game's stack. The
++     * game's own code (its initializer, allocator and release) runs on that
++     * stack; the checks run at this worker's stack top, only between those
++     * calls, so they never meet the release hook's frames there. IMASK 15
++     * is held from step 1 to step 9. R8 is this frame, R9/R10 the call's
++     * R4/R5. The caller does not use R0. */
++    .align 2
++    .global C(kui_native_heap_restart_entry)
++    .type C(kui_native_heap_restart_entry),@function
++C(kui_native_heap_restart_entry):
++    mov.l r8,@-r15
++    mov.l r9,@-r15
++    mov.l r10,@-r15
++    mov.l r11,@-r15
++    mov.l r12,@-r15
++    mov.l r13,@-r15
++    mov.l r14,@-r15
++    sts.l pr,@-r15
++    stc.l gbr,@-r15
++    sts.l mach,@-r15
++    sts.l macl,@-r15
++    stc.l sr,@-r15
++    stc sr,r0
++    or #0xf0,r0
++    ldc r0,sr
++    mov r15,r8
++    mov r4,r9
++    mov r5,r10
++    /* Step 2: the call (R4, R5, this frame's PR and the game's SP). */
++    mov r4,r5
++    mov r10,r6
++    mov r8,r7
++    bsr .Lrestart_check
++    mov #2,r4
++    /* Step 3: the six instructions under the initializer's patch, then
++     * the rest of it. Its tail-called release reaches the release hook
++     * (the exception, step 3a) and returns here. */
++    mov.l .Lrestart_block,r1
++    mov r9,r4
++    mov.l r14,@-r15
++    mov r10,r14
++    add #31,r4
++    mov.l @(KUI_NATIVE_HEAP_RESTART_COPY_CELL,r1),r2
++    mov.l @(KUI_NATIVE_HEAP_RESTART_BEGIN_CELL,r1),r3
++    mov.l @(KUI_NATIVE_HEAP_RESTART_RESUME,r1),r1
++    jsr @r1
++    mov #-32,r5
++    .global C(kui_native_heap_restart_return)
++C(kui_native_heap_restart_return):
++    /* Step 4 checks the pool and gives the temporary request; steps 5 and
++     * 6 allocate it and the lease with the game's allocator, each checked
++     * (5a, 6a); step 7 frees the temporary block through the release entry,
++     * an ordinary free; step 8 checks the heap is as the first install
++     * left it. */
++    bsr .Lrestart_check
++    mov #4,r4
++    mov.l .Lrestart_block,r1
++    mov.l @(KUI_NATIVE_HEAP_RESTART_ALLOCATE,r1),r1
++    jsr @r1
++    mov r0,r4
++    mov r0,r5
++    bsr .Lrestart_check
++    mov #5,r4
++    mov.l .Lrestart_block,r1
++    mov.l @(KUI_NATIVE_HEAP_RESTART_ALLOCATE,r1),r1
++    jsr @r1
++    mov r0,r4
++    mov r0,r5
++    bsr .Lrestart_check
++    mov #6,r4
++    mov.l .Lrestart_block,r1
++    mov.l @(KUI_NATIVE_HEAP_RESTART_RELEASE,r1),r1
++    jsr @r1
++    mov r0,r4
++    bsr .Lrestart_check
++    mov #8,r4
++    /* Step 9: restore and return; SR last. */
++    mov.l @r15+,r1
++    lds.l @r15+,macl
++    lds.l @r15+,mach
++    ldc.l @r15+,gbr
++    lds.l @r15+,pr
++    mov.l @r15+,r14
++    mov.l @r15+,r13
++    mov.l @r15+,r12
++    mov.l @r15+,r11
++    mov.l @r15+,r10
++    mov.l @r15+,r9
++    mov.l @r15+,r8
++    ldc r1,sr
++    rts
++    nop
++    /* R4 the step, R5-R7 its words; R0 its answer. A failed check stops
++     * on the worker's page and never returns. */
++.Lrestart_check:
++    sts pr,r11
++    mov.l .Lrestart_stack,r15
++    mov.l .Lrestart_step,r0
++    jsr @r0
++    nop
++    mov r8,r15
++    lds r11,pr
++    rts
++    nop
++    .align 2
++.Lrestart_block: .long C(kui_native_heap_restart_block)
++.Lrestart_stack: .long RUNTIME_STACK_TOP
++.Lrestart_step: .long C(kui_native_heap_restart_step)
++    .size C(kui_native_heap_restart_entry),.-C(kui_native_heap_restart_entry)
++#endif
++
+     .align 2
+     .global C(kui_vmu_native_passive_terminal)
+     .type C(kui_vmu_native_passive_terminal),@function
+diff --git a/src/loader/vmu_native_passive_stage.inc b/src/loader/vmu_native_passive_stage.inc
+index 774b737a..cd06e7b4 100644
+--- a/src/loader/vmu_native_passive_stage.inc
++++ b/src/loader/vmu_native_passive_stage.inc
+@@ -377,6 +377,9 @@ static void __attribute__((noipa)) native_passive_lease_only(
+     retail_display_line("NO IN-GAME SAVE WRITES - STARTING GAME");
+ }
+ #endif
++#if KUI_NATIVE_HEAP_RESTART
++#include "native_heap_restart_stage.inc"
++#endif
+ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
+ #if KUI_NATIVE_E1_WAIT_CAPTURE || KUI_NATIVE_MAPLE_DELAY_ISOLATION || KUI_NATIVE_METADATA_CACHE_ISOLATION || KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION
+     /* These controls have exact Evolution contracts. Check the complete
+@@ -550,6 +553,9 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
+      * instructions once, after relocation and initialization, before entry.
+      * This preserves the game's cache mode; mutable state stays in P2. */
+     kui_native_passive_publish(load,load+bytes);
++#endif
++#if KUI_NATIVE_HEAP_RESTART
++    native_restart_bind(e,dest,bytes);
+ #endif
+     uint32_t unused=0;
+ #if KUI_NATIVE_PHYSICAL_DISC
+@@ -603,6 +609,9 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
+         readonly_patch_entry(native_exits.entries[i],NATIVE_LOW_RETURN_HOOK);
+     }
+ #endif
++#endif
++#if KUI_NATIVE_HEAP_RESTART
++    native_restart_install();
+ #endif
+     const uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
+         (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};
+diff --git a/src/loader/vmu_native_trace_hooks.S b/src/loader/vmu_native_trace_hooks.S
+index 0632656e..d724df42 100644
+--- a/src/loader/vmu_native_trace_hooks.S
++++ b/src/loader/vmu_native_trace_hooks.S
+@@ -205,4 +205,17 @@ C(kui_toy_cdda_player_exports):
+ #endif
+     .size C(kui_toy_cdda_player_exports),.-C(kui_toy_cdda_player_exports)
+ #endif
++#if KUI_NATIVE_HEAP_RESTART
++    /* docs/cdda-unreal-round-2.md 5.3: the heap restart handler's
++     * descriptor, right behind the player's at the trace table +68: its
++     * entry and its block in this worker's data. */
++#if !KUI_TOY_CDDA_CARD
++#error The heap restart descriptor follows the player's 16-byte descriptor
++#endif
++    .global C(kui_native_heap_restart_exports)
++    .type C(kui_native_heap_restart_exports),@object
++C(kui_native_heap_restart_exports):
++    .long 0x4b485231,1,C(kui_native_heap_restart_entry),C(kui_native_heap_restart_block)
++    .size C(kui_native_heap_restart_exports),.-C(kui_native_heap_restart_exports)
++#endif
+ #endif
