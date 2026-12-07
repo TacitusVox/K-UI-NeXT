@@ -1,0 +1,60 @@
+The candidate rules over all 426 programs, against today (rows whose gate row differs in any field).
+
+== The short-tail rule (make_direct_tail.py): the program extent's ordinary short-tail trim also for
+   DIRECT32 with the DIRECT layout, without the trailing IP bootstrap. Rows changed: 4.
+  4+    J   T15003M        EXPENDABLE  today C -> A  program 4932582 bytes: held at start-up only
+  4+    E   T40701D-50     INCOMING  today C -> A  program 11448614 bytes: too large: refused
+  4+    U   T12503N        INCOMING  today C -> A  program 11454022 bytes: too large: refused
+  4+    E   T15101D-50     MILLENNIUM SOLDIER  today C -> A  program 4936198 bytes: held at start-up only
+  4+    U   T15104N        EXPENDABLE  today C -> C  unchanged: the extent's plain exit check fails on the program
+
+== Layout rule D1: rows changed 9 (D->A 6, D->B 2, E->E 1).
+  4+    J   HDR-0040       CYBER TROOPERS VIRTUAL-ON ORATORIO TANGR  today D -> B  the exit check refuses
+  4+    U   T13004N        CYBER TROOPERS VIRTUAL-ON ORATORIO TANGR  today D -> B  the exit check refuses
+  4+    J   T18805M        FIRE PROWRESTLING D  today E -> E  layout found; still refused earlier (call)
+  4+    J   T2202M         HEISEI MAJANSOU  today D -> A  program 1806532 bytes: held
+  short J   6107368        SPACECHANNEL5  today D -> A  program 2555904 bytes: held
+  short J   HDR-0029       SPACECHANNEL5  today D -> A  program 2490368 bytes: held
+  1-3   E   T40203D 50     ULTIMATE FIGHTING CHAMPIONSHIP  today D -> A  program 1038244 bytes: held
+  short U   T40204D        ULTIMATE FIGHTING CHAMPIONSHIP  today D -> A  program 719652 bytes: held
+  short U   T40204N        ULTIMATE FIGHTING CHAMPIONSHIP  today D -> A  program 1033508 bytes: held
+
+== Layout rule D2: rows changed 6 (D->A 3, E->E 3).
+  4+    U   17701N         MONACO GRAND PRIX  today E -> E  layout found; still refused earlier (call)
+  4+    E   17701D         MONACO GRAND PRIX RACING SIMULATION 2  today E -> E  layout found; still refused earlier (call)
+  4+    E   T17702D 50     SPEED DEVILS  today D -> A  program 3565030 bytes: held
+  4+    J   T17702M        SPEED DEVILS  today D -> A  program 3564678 bytes: held
+  4+    U   T17702N        SPEED DEVILS  today D -> A  program 3564486 bytes: held
+  4+    E   T-45003D50     VIVA ROCK VEGAS  today E -> E  layout found; still refused earlier (call)
+
+== Layout rule D5: rows changed 5 (D->A 2, D->B 3).
+  4+    E   8320002 50     DREAMON 1  today D -> A  program 997952 bytes: held
+  1-3   E   8320032 50     DREAMON 11  today D -> B  the exit check refuses
+  1-3   E   8320043 50     DREAMON 14  today D -> B  the exit check refuses
+  1-3   E   8320001 50     DREAMON 2  today D -> A  program 997984 bytes: held
+  1-3   E   8320028 50     DREAMON10  today D -> B  the exit check refuses
+
+== Layout rule all three: rows changed 20 (D->A 11, D->B 5, E->E 4).
+  4+    J   HDR-0040       CYBER TROOPERS VIRTUAL-ON ORATORIO TANGR  today D -> B  the exit check refuses
+  4+    U   T13004N        CYBER TROOPERS VIRTUAL-ON ORATORIO TANGR  today D -> B  the exit check refuses
+  4+    E   8320002 50     DREAMON 1  today D -> A  program 997952 bytes: held
+  1-3   E   8320032 50     DREAMON 11  today D -> B  the exit check refuses
+  1-3   E   8320043 50     DREAMON 14  today D -> B  the exit check refuses
+  1-3   E   8320001 50     DREAMON 2  today D -> A  program 997984 bytes: held
+  1-3   E   8320028 50     DREAMON10  today D -> B  the exit check refuses
+  4+    J   T18805M        FIRE PROWRESTLING D  today E -> E  layout found; still refused earlier (call)
+  4+    J   T2202M         HEISEI MAJANSOU  today D -> A  program 1806532 bytes: held
+  4+    U   17701N         MONACO GRAND PRIX  today E -> E  layout found; still refused earlier (call)
+  4+    E   17701D         MONACO GRAND PRIX RACING SIMULATION 2  today E -> E  layout found; still refused earlier (call)
+  short J   6107368        SPACECHANNEL5  today D -> A  program 2555904 bytes: held
+  short J   HDR-0029       SPACECHANNEL5  today D -> A  program 2490368 bytes: held
+  4+    E   T17702D 50     SPEED DEVILS  today D -> A  program 3565030 bytes: held
+  4+    J   T17702M        SPEED DEVILS  today D -> A  program 3564678 bytes: held
+  4+    U   T17702N        SPEED DEVILS  today D -> A  program 3564486 bytes: held
+  1-3   E   T40203D 50     ULTIMATE FIGHTING CHAMPIONSHIP  today D -> A  program 1038244 bytes: held
+  short U   T40204D        ULTIMATE FIGHTING CHAMPIONSHIP  today D -> A  program 719652 bytes: held
+  short U   T40204N        ULTIMATE FIGHTING CHAMPIONSHIP  today D -> A  program 1033508 bytes: held
+  4+    E   T-45003D50     VIVA ROCK VEGAS  today E -> E  layout found; still refused earlier (call)
+
+With all three: 11 programs to A, 5 of them with four or more tracks; every row outside the list above is the same.
+The record digests were not compared: gates.c prints the record's fields, not its digest.

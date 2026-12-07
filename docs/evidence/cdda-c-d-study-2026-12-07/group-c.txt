@@ -1,0 +1,64 @@
+Group C today: the record is built, then one of K-UI's pool rules refuses (45 programs).
+class: what lies where the pool and the program meet (read from the program's last bytes, in place).
+pool: begin and bytes of the SDK pool the record names; program: bytes; inside: program bytes inside the pool.
+rule: the group with the short-tail rule (rules.txt); memory: K-UI holds the whole program at start-up
+(7,704,576 bytes) and after some use (4,730,880 bytes); a larger program is refused for the CD music reader.
+
+== short tail (5): the program ends 6 bytes past the pool's 32-byte begin (two no-op words); the extent's short-tail trim is today for TAIL32 only
+  DIRECT32 4+    J   T15003M        EXPENDABLE  pool 8c4c43e0  11779104  program   4932582  inside       6  rule A; plain exit check passes; held at start-up only
+  DIRECT32 4+    U   T15104N        EXPENDABLE  pool 8c4c5220  11775456  program   4936230  inside       6  rule C; plain exit check fails (needs the data-word proof); held at start-up only
+  DIRECT32 4+    E   T40701D-50     INCOMING  pool 8cafb120   5263072  program  11448614  inside       6  rule A; plain exit check passes; too large: refused
+  DIRECT32 4+    U   T12503N        INCOMING  pool 8cafc640   5257664  program  11454022  inside       6  rule A; plain exit check passes; too large: refused
+  DIRECT32 4+    E   T15101D-50     MILLENNIUM SOLDIER  pool 8c4c5200  11775488  program   4936198  inside       6  rule A; plain exit check passes; held at start-up only
+
+== stack (21): the start-up stack block: 131,040 zero bytes and a guard word 0xDEADDEAD end the file; the pool begins 131,044 bytes before its end
+  DIRECT32 4+    U   T40602N        CENTIPEDE  pool 8c31d960  13510304  program   3332420  inside  131044
+  DIRECT32 short U   T10003N        EVIL DEAD HAIL TO THE KING  pool 8c830b00   8189184  program   8653540  inside  131044
+  DIRECT32 1-3   E   T10005D 05     EVILDEAD HAIL TO THE KING  pool 8c830bc0   8188992  program   8653732  inside  131044
+  DIRECT32 short E   T9707D  50     GAUNTLET LEGENDS  pool 8c368620  13203936  program   3638788  inside  131044
+  DIRECT32 short U   T9710N         GAUNTLET LEGENDS  pool 8c3864a0  13081440  program   3761284  inside  131044
+  DIRECT32 short U   T1403N         NAMCO MUSEUM  pool 8c18e520  15145696  program   1697028  inside  131044
+  DIRECT32 short E   MK-5100450     NBA 2K  pool 8c3180c0  13532992  program   3309732  inside  131044
+  DIRECT32 short J   HDR-0069       NBA 2K  pool 8c317e40  13533632  program   3309092  inside  131044
+  DIRECT32 short E   MK-51178       NBA2K2  pool 8c317f20  13533408  program   3309316  inside  131044
+  DIRECT32 short U   MK-51176       NCAA COLLEGE FOOTBALL 2K2  pool 8c317e40  13533632  program   3309092  inside  131044
+  DIRECT32 short J   HDR-0058       NFL 2K  pool 8c317e60  13533600  program   3309124  inside  131044
+  DIRECT32 short U   MK-51003       NFL 2K  pool 8c317e40  13533632  program   3309092  inside  131044
+  TAIL32   1-3   E   T13008N        SPIDER-MAN  pool 8c39d000  12988416  program   3854308  inside  131044
+  TAIL32   short U   T13008N        SPIDER-MAN  pool 8c39c580  12991104  program   3851620  inside  131044
+  TAIL32   short U   T40205N        TONY HAWK'S PRO SKATER  pool 8c2ac260  13974944  program   2867780  inside  131044
+  TAIL32   1-3   E   T13008D 05     TONY HAWKS PRO SKATER 2  pool 8c3495a0  13331040  program   3511684  inside  131044
+  TAIL32   1-3   E   T13008D 18     TONY HAWKS PRO SKATER 2  pool 8c349e00  13328896  program   3513828  inside  131044
+  TAIL32   short U   T13006N        TONY HAWKS PRO SKATER 2  pool 8c349120  13332192  program   3510532  inside  131044
+  TAIL32   1-3   E   T40204D 50     TONY HAWKS SKATEBOARDING  pool 8c2ac260  13974944  program   2867780  inside  131044
+  DIRECT32 4+    U   T36804N        WALT DISNEY WORLD QUEST MAGICAL RACING T  pool 8c254e20  14332384  program   2510340  inside  131044
+  DIRECT32 4+    UE  T36809D 50     WALT DISNEY WORLD QUEST MAGICAL RACING T  pool 8c254ea0  14332256  program   2510468  inside  131044
+
+== zero block (6): an 8 KiB zero block ends the file inside the pool
+  DIRECT32 1-3   E   T9704D  05     READY 2 RUMBLE BOXING  pool 8c204fc0  14659648  program   2060224  inside    8192
+  DIRECT32 1-3   E   T9704D  50     READY 2 RUMBLE BOXING  pool 8c205020  14659552  program   2060320  inside    8192
+  DIRECT32 1-3   J   HDR-0051       READY 2 RUMBLE BOXING  pool 8c20abe0  14636064  program   2083808  inside    8192
+  DIRECT32 1-3   U   T9704N         READY 2 RUMBLE BOXING  pool 8c202be0  14668832  program   2051040  inside    8192
+  DIRECT32 1-3   U   T9704N         READY 2 RUMBLE BOXING  pool 8c205240  14659008  program   2060864  inside    8192
+  DIRECT32 1-3   JUE T9704N         READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY  pool 8c1e68a0  14784352  program   1935520  inside    8192
+
+== data (1): program data inside the pool
+  TAIL32   1-3   J   T15006M        SUPER EURO SOCCER 2000  pool 8c278da0  14185056  program   2644978  inside  118354
+
+== small (10): the pool is smaller than four leases
+  TAIL32   1-3   E   T13005D 05     BUZZ 2000  pool 8cfcdf80    204928  program    993060  inside       0
+  TAIL32   1-3   E   T13005D 09     BUZZ 2000  pool 8cfce140    204480  program    993508  inside       0
+  TAIL32   1-3   E   T13005D 18     BUZZ 2000  pool 8cfcdbe0    205856  program    992132  inside       0
+  TAIL32   short U   T13007N        BUZZ 2000  pool 8cfcc160    212640  program    985380  inside       0
+  TAIL32   1-3   J   HDR-0092       MOTTO PROYAKYU TEAM WO TUKUROU  pool 8cf80000    524288  program    753792  inside       0
+  TAIL32   1-3   J   HDR-0091       PROYAKYU TEAM DE ASOBOU NET  pool 8cf80000    524288  program    771648  inside       0
+  TAIL32   1-3   J   HDR-0173       PUROYAKYUU TIMU WO TUKUROU AND ASOBOU  pool 8cf80000    524288  program    257792  inside       0
+  DIRECT32 4+    J   T30801M        SHUTOKOU BATTLE  pool 8cdb0000    458752  program   1071264  inside       0
+  DIRECT32 4+    E   T40201D 50     TOKYO HIGHWAY CHALLENGE  pool 8cdb0000    458752  program   1066976  inside       0
+  DIRECT32 4+    U   T40202N        TOKYO XTREME RACER  pool 8cdb0000    458752  program   1066880  inside       0
+
+== stage (2): the pool meets the CD music reader's stage (Sakatsuku; a reader of its own is designed)
+  TAIL32   1-3   J   HDR-0126       SAKATUKUTOKUDAIGO  pool 8ce80000   1572864  program   2949120  inside       0
+  TAIL32   1-3   J   HDR-0183       SAKATUKUTOKUDAIGO2  pool 8ce80000   1572864  program   2949120  inside       0
+
+tracks by class: short tail: 4+ 5; stack: 4+ 3, 1-3 5, short 13; zero block: 1-3 6; data: 1-3 1; small: 4+ 3, 1-3 6, short 1; stage: 1-3 2
