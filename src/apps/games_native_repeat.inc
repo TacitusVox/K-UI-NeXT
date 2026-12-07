@@ -6,6 +6,9 @@
  * after that binding matches; the current prefix bytes still have to replay.
  * The detached stage independently checks lifetime, image and live ownership.
  * No failed discovery or choice of standalone reader is ever persisted. */
+#if KUI_NATIVE_LAYOUT_RULES && !KUI_NATIVE_EXIT_RULES
+#error "The layout rules run beside the exit rules in K-UI's launch check"
+#endif
 struct native_repeat_record {
     uint8_t key[32],seal[32],wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
 };
@@ -13,6 +16,9 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual
 #if KUI_NATIVE_EXIT_RULES
     ,bool proof
+#endif
+#if KUI_NATIVE_LAYOUT_RULES
+    ,uint32_t layout_rule
 #endif
     ) {
     /* Bump the format domain for incompatible lifetime/receipt semantics,
@@ -27,7 +33,16 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     /* A record through the data-word proof has its own key: the domain with
      * this text added. Only a K-UI with the proof reads it. */
     static const char data_word[]="data-word proof 1";
+#if KUI_NATIVE_LAYOUT_RULES
+    /* A record whose layout came from a rule pass (docs/cdda-groups-c-d-study.md,
+     * Round D-1) has a key of its own that names the proof and the rule. */
+    static const char rule_d2[]="layout rule D2 1",rule_d1[]="layout rule D1 1";
+    if(proof || layout_rule)kui_sha256_update(&hash,data_word,sizeof(data_word));
+    if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2)kui_sha256_update(&hash,rule_d2,sizeof(rule_d2));
+    else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
+#else
     if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
+#endif
 #endif
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));

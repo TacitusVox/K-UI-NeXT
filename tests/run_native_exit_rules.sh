@@ -5,6 +5,8 @@
 #   off    neither condition: every other module's build
 #   forms  KUI_NATIVE_EXIT_RULE_FORMS: the CD music reader's stage and worker
 #   rules  the forms and KUI_NATIVE_EXIT_RULES: K-UI's launch check
+#   layout the rules and KUI_NATIVE_LAYOUT_RULES: K-UI's layout rules
+#          (docs/cdda-groups-c-d-study.md, Round D-1)
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -17,11 +19,12 @@ cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/v
  src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c
  src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules; do
+for state in off forms rules layout; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
     rules) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1" ;;
+    layout) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1" ;;
     esac
     out=$build/$state
     mkdir -p "$out"
@@ -45,7 +48,13 @@ for state in off forms rules; do
         tests/test_games_native_cache_hint.c $cache src/core/hash.c src/core/data.c \
         src/core/game_launch_settings.c src/core/game_ram_patches.c -o "$out/test-games-native-cache-hint"
     "$out/test-games-native-cache-hint"
-    if [ $state = rules ]; then
+    if [ $state = layout ]; then
+        $cc $passive $flags tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
+            src/core/vmu_native_runtime.c src/core/hash.c src/core/data.c src/core/vmu_native_patch.c \
+            -o "$out/test-layout-rules"
+        "$out/test-layout-rules"
+    fi
+    if [ $state = rules ] || [ $state = layout ]; then
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"

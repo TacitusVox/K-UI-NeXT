@@ -76,6 +76,17 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);
+#if defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES
+/* The layout rules (docs/cdda-groups-c-d-study.md, Round D-1): the call
+ * above, and where the data-word proof's bit stands beside at least one rule
+ * bit (where the reviewed second heap start may run), the layout proof's
+ * rule passes as well (kui_vmu_native_discover_layout_rules). *layout_rule
+ * (if given) names the rule that found the layout, or 0. A record with a
+ * rule's layout has the ordinary layout forms: K-UI keeps it apart. */
+bool kui_vmu_native_resolution_cache_build_layout(const void *image,size_t image_bytes,
+    uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
+    const struct kui_sha256_prefix *source,uint32_t rules,bool *proof,uint32_t *layout_rule);
+#endif
 #endif
 /* Encode already completely discovered metadata. This only checks schema;
  * it does NOT certify that discovery took place. A caller that pins this

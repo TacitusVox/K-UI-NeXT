@@ -285,6 +285,13 @@ GUI_EXIT_RULE_OBJECTS := build/dc/src/core/vmu_native_exit.o \
 $(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
 $(GUI_EXIT_RULE_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1
+# The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) are K-UI's
+# alone: its layout proof, record builder and launch check. Never in a
+# reader's recipe: a reader replays K-UI's record and keeps its bytes.
+GUI_LAYOUT_RULE_OBJECTS := build/dc/src/core/vmu_native_layout.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+$(GUI_LAYOUT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LAYOUT_RULES=1
+$(GUI_LAYOUT_RULE_OBJECTS): Makefile.dc
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

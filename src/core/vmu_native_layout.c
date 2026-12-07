@@ -1,6 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_layout.h"
 #include <string.h>
+#if KUI_NATIVE_LAYOUT_RULES
+#if KUI_ON_CONSOLE && !KUI_GUI_DIGEST_REUSE
+#error "The layout rules are for K-UI's record builder and host tests"
+#endif
+/* K-UI's builds and host tests carry the rule passes' flags; every other
+ * build keeps the original signatures and code. */
+#define LAYOUT_RULES_ARG(value) ,value
+#else
+#define LAYOUT_RULES_ARG(value)
+#endif
 
 struct witness {uint16_t at,word;};
 static uint16_t u16(const uint8_t *p) {return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
@@ -364,7 +374,7 @@ static bool uniform_initializer(const uint8_t *p,size_t n,uint32_t base,
 }
 static bool uniform_root_registers(const uint8_t *p,size_t n,uint32_t base,size_t call,
     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx,
-    unsigned targets,bool after_r5) {
+    unsigned targets,bool after_r5 LAYOUT_RULES_ARG(bool after_store)) {
     if(call<8u || call>n || n-call<4u || (u16(p+call)&0xf0ffu)!=0x400bu) return false;
     unsigned target_reg=(u16(p+call)>>8)&15u;
     /* RX/TX/mode remain R5/R6/R4. The caller selects reviewed target
@@ -384,7 +394,14 @@ static bool uniform_root_registers(const uint8_t *p,size_t n,uint32_t base,size_
      * immediate into R5, which this root's own RX literal then replaces. */
     bool after_call=call>=10u && (u16(p+call-10u)&0xf0ffu)==0x400bu &&
         ((u16(p+call-8u)&0xfff0u)==0x54f0u ||
-         (after_r5 && (u16(p+call-8u)&0xff00u)==0xe500u));
+         (after_r5 && (u16(p+call-8u)&0xff00u)==0xe500u)
+#if KUI_NATIVE_LAYOUT_RULES
+         /* Rule D2, its own final pass only: a delay slot that stores a
+          * register to memory (MOV.L Rm,@Rn: no pre-decrement and no
+          * displacement), and so writes no register. */
+         || (after_store && (u16(p+call-8u)&0xf00fu)==0x2002u)
+#endif
+        );
     bool after_entry=call>=22u && WORDS(p,n,call-22u,entry);
     if((after_call || after_entry) && u16(p+call+2u)==0xe400u &&
        target(p,n,base,call-6u,target_reg,upper) &&
@@ -416,21 +433,29 @@ static bool uniform_root_registers(const uint8_t *p,size_t n,uint32_t base,size_
 }
 static bool uniform_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
-    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false);
+    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false LAYOUT_RULES_ARG(false));
 }
 /* Same self-contained argument transport with the independently reviewed R1
  * target allocation. Keep it as a final fallback so previous complete roots
  * retain their exact metadata and ambiguity checks. */
 static bool uniform_r1_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
-    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,2u,false);
+    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,2u,false LAYOUT_RULES_ARG(false));
 }
 /* Round-toward-zero startups: the reviewed root after a JSR whose delay slot
  * sets R5. Only the final fallback in layout_from_bound tries it. */
 static bool uniform_r5_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
-    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,true);
+    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,true LAYOUT_RULES_ARG(false));
 }
+#if KUI_NATIVE_LAYOUT_RULES
+/* Rule D2: the reviewed root after a JSR whose delay slot stores a register
+ * to memory. Only its own final pass in layout_from_bound tries it. */
+static bool uniform_store_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
+    uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
+    return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false,true);
+}
+#endif
 /* A reviewed uniform entry is a pure tail thunk: its three literal loads
  * supply the upper wrapper, RX and TX; JMP samples R3 before the zero-mode
  * delay slot and preserves the startup caller's PR. The thunk is named by
@@ -447,7 +472,8 @@ static bool uniform_tail_root(const uint8_t *p,size_t n,uint32_t base,size_t cal
     return true;
 }
 static bool uniform_from_bound(const void *image,size_t n,
-    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool tail,bool r1,bool r5) {
+    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool tail,bool r1,bool r5
+    LAYOUT_RULES_ARG(bool store)) {
     const uint8_t *p=image;uint32_t base=d->load_address;
     if(!uniform_initializer(p,n,base,d)) return false;
     static const struct witness wrap[]={
@@ -527,6 +553,15 @@ static bool uniform_from_bound(const void *image,size_t n,
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
+#if KUI_NATIVE_LAYOUT_RULES
+    if(!found && store) for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_store_root(p,n,base,s,base+(uint32_t)upper_site,
+           &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+        r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+    }
+#endif
     if(found!=1u || !ram(rx,0xc020u,4u) || !ram(tx,0x6020u,4u)) return false;
     r.version=1u;r.bytes=sizeof(r);r.initializer=d->initializer;r.initializer_wrapper=base+(uint32_t)wrapper;
     r.rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;r.inputs=1u;r.input_values[0]=rx;r.indices[0]=tx;
@@ -586,31 +621,44 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
     return true;
 }
 static bool layout_from_bound(const void *image,size_t n,
-    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
+    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out
+    LAYOUT_RULES_ARG(bool rules) LAYOUT_RULES_ARG(uint32_t *rule)) {
     struct kui_vmu_native_layout variable_layout,uniform_layout;
     bool variable_found=variable_from_bound(image,n,d,&variable_layout,false,false);
-    bool uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false);
+    bool uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false LAYOUT_RULES_ARG(false));
     /* The leaf root is tried only where no reviewed family resolves. Every
      * image with an earlier proof keeps exactly that proof, so cached
      * records stay current without a detector-epoch change. */
     if(!variable_found && !uniform_found)
         variable_found=variable_from_bound(image,n,d,&variable_layout,true,false);
     if(!variable_found && !uniform_found)
-        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,true,false,false);
+        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,true,false,false LAYOUT_RULES_ARG(false));
     if(!variable_found && !uniform_found)
-        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,true,false);
+        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,true,false LAYOUT_RULES_ARG(false));
     /* The zero-mode roots of the round-toward-zero startups come last, so
      * every image with an earlier proof keeps exactly that proof. */
     if(!variable_found && !uniform_found)
         variable_found=variable_from_bound(image,n,d,&variable_layout,false,true);
     if(!variable_found && !uniform_found)
-        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,true);
+        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,true LAYOUT_RULES_ARG(false));
+#if KUI_NATIVE_LAYOUT_RULES
+    /* The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) come after
+     * every reviewed pass and only where asked, so every image with an
+     * earlier proof keeps exactly that proof. */
+    uint32_t applied=0u;
+    if(rules && !variable_found && !uniform_found &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,true)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D2;
+#endif
     if(variable_found==uniform_found) return false;
     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
     if(d->family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_layout_call_valid(image,n,d,chosen.initializer_call)) return false;
     if(!source_buffers(image,n,d,&chosen,&infile)) return false;
     chosen.version=infile?KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION:KUI_VMU_NATIVE_LAYOUT_VERSION;
+#if KUI_NATIVE_LAYOUT_RULES
+    if(rule) *rule=applied;
+#endif
     *out=chosen;return true;
 }
 
@@ -640,9 +688,16 @@ bool kui_vmu_native_layout_discover(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
     if(!layout_arguments(image,n,d,out)) return false;
     memset(out,0,sizeof(*out));
-    return kui_vmu_native_discovery_cache_valid(d,image,n,d->load_address) && layout_from_bound(image,n,d,out);
+    return kui_vmu_native_discovery_cache_valid(d,image,n,d->load_address) &&
+        layout_from_bound(image,n,d,out LAYOUT_RULES_ARG(false) LAYOUT_RULES_ARG(NULL));
 }
-#if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
+#if KUI_NATIVE_LAYOUT_RULES
+bool kui_vmu_native_discover_layout_rules(const void *image,size_t n,uint32_t load,
+    struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
+    const struct kui_sha256_prefix *source,bool rules,uint32_t *rule) {
+    uint32_t applied=0u;
+    if(rule) *rule=0u;
+#elif !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t n,uint32_t load,
     struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
     const struct kui_sha256_prefix *source) {
@@ -659,9 +714,20 @@ bool kui_vmu_native_discover_layout(const void *image,size_t n,uint32_t load,
 #else
     enum kui_vmu_native_discovery_result result=kui_vmu_native_discover(image,n,load,&fresh);
 #endif
-    if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_bound(image,n,&fresh,&layout)) return false;
+    if(result!=KUI_VMU_NATIVE_RESOLVED ||
+       !layout_from_bound(image,n,&fresh,&layout LAYOUT_RULES_ARG(rules) LAYOUT_RULES_ARG(&applied))) return false;
+#if KUI_NATIVE_LAYOUT_RULES
+    if(rule) *rule=applied;
+#endif
     *driver=fresh;*out=layout;return true;
 }
+#if KUI_NATIVE_LAYOUT_RULES
+bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t n,uint32_t load,
+    struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
+    const struct kui_sha256_prefix *source) {
+    return kui_vmu_native_discover_layout_rules(image,n,load,driver,out,source,false,NULL);
+}
+#endif
 
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 bool kui_vmu_native_discover_layout(const void *image,size_t n,uint32_t load,

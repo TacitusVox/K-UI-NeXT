@@ -18,6 +18,14 @@
 #else
 #define EXIT_RULES_ARG(value)
 #endif
+#if KUI_NATIVE_LAYOUT_RULES
+#if !KUI_NATIVE_EXIT_RULES
+#error "The layout rules run beside the exit rules in K-UI's record builder"
+#endif
+#define LAYOUT_RULE_ARG(value) ,value
+#else
+#define LAYOUT_RULE_ARG(value)
+#endif
 #include <string.h>
 
 #define CACHE_HEADER_BYTES 64u
@@ -228,9 +236,18 @@ static bool release_window(const void *image,size_t n,uint32_t load,uint32_t rel
     p=(const uint8_t *)image+literal-base;return p[0]==0x0fu && p[1]==0xffu;
 }
 static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_native_resolution *r
-    GUI_DIGEST_ARG(const struct kui_sha256_prefix *source) EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)) {
+    GUI_DIGEST_ARG(const struct kui_sha256_prefix *source) EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)
+    LAYOUT_RULE_ARG(uint32_t *layout_rule)) {
     memset(r,0,sizeof(*r));
-#if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
+#if KUI_NATIVE_LAYOUT_RULES
+    /* The layout rules run where the reviewed second heap start may: the
+     * data-word proof asked for, beside at least one rule bit; and only for
+     * a caller that is told which rule applied. */
+    const bool layout_rules=layout_rule && (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+        (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF);
+    if(!kui_vmu_native_discover_layout_rules(image,n,load,&r->driver,&r->layout,source,layout_rules,layout_rule))
+        return false;
+#elif !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
     if(!kui_vmu_native_discover_layout_prefixed(image,n,load,&r->driver,&r->layout,source))return false;
 #else
     if(!kui_vmu_native_discover_layout(image,n,load,&r->driver,&r->layout)) return false;
@@ -295,7 +312,7 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 static bool build(const void *image,size_t n,uint32_t load,void *wire,size_t wire_bytes,
     struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source
-    EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)) {
+    EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof) LAYOUT_RULE_ARG(uint32_t *layout_rule)) {
 #else
 bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t load,
     void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out) {
@@ -309,9 +326,17 @@ bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t l
     bool through=false;
     if(proof) *proof=false;
 #endif
-    if(!discover(image,n,load,&fresh GUI_DIGEST_ARG(source) EXIT_RULES_ARG(rules) EXIT_RULES_ARG(&through)) || !kui_vmu_native_resolution_cache_encode(&fresh,wire,wire_bytes)) return false;
+#if KUI_NATIVE_LAYOUT_RULES
+    uint32_t applied=0u;
+    if(layout_rule) *layout_rule=0u;
+#endif
+    if(!discover(image,n,load,&fresh GUI_DIGEST_ARG(source) EXIT_RULES_ARG(rules) EXIT_RULES_ARG(&through)
+                 LAYOUT_RULE_ARG(layout_rule?&applied:NULL)) || !kui_vmu_native_resolution_cache_encode(&fresh,wire,wire_bytes)) return false;
 #if KUI_NATIVE_EXIT_RULES
     if(proof) *proof=through;
+#endif
+#if KUI_NATIVE_LAYOUT_RULES
+    if(layout_rule) *layout_rule=applied;
 #endif
     if(out) *out=fresh;
     return true;
@@ -319,7 +344,7 @@ bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t l
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t load,
     void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out) {
-    return build(image,n,load,wire,wire_bytes,out,NULL EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL));
+    return build(image,n,load,wire,wire_bytes,out,NULL EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL) LAYOUT_RULE_ARG(NULL));
 }
 #if KUI_NATIVE_EXIT_RULES
 bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t n,uint32_t load,
@@ -332,9 +357,21 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t n,uint
     return kui_vmu_native_resolution_cache_build_proof(image,n,load,wire,wire_bytes,out,source,
         rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF,NULL);
 }
+#if KUI_NATIVE_LAYOUT_RULES
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t n,uint32_t load,
     void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source,
     uint32_t rules,bool *proof) {
+    return kui_vmu_native_resolution_cache_build_layout(image,n,load,wire,wire_bytes,out,source,rules,proof,NULL);
+}
+bool kui_vmu_native_resolution_cache_build_layout(const void *image,size_t n,uint32_t load,
+    void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source,
+    uint32_t rules,bool *proof,uint32_t *layout_rule) {
+    if(layout_rule) *layout_rule=0u;
+#else
+bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t n,uint32_t load,
+    void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source,
+    uint32_t rules,bool *proof) {
+#endif
     if(proof) *proof=false;
 #else
 bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t n,uint32_t load,
@@ -351,7 +388,8 @@ bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t n,u
         if(overlap(wire,wire_bytes,source->marks,marks_bytes) ||
            (out && overlap(out,sizeof(*out),source->marks,marks_bytes)))return false;
     } else if(source->count)return false;
-    return build(image,n,load,wire,wire_bytes,out,source EXIT_RULES_ARG(rules) EXIT_RULES_ARG(proof));
+    return build(image,n,load,wire,wire_bytes,out,source EXIT_RULES_ARG(rules) EXIT_RULES_ARG(proof)
+                 LAYOUT_RULE_ARG(layout_rule));
 }
 #endif
 static bool replay_arguments(const void *image,size_t n,uint32_t load,const void *wire,size_t wire_bytes,
@@ -417,7 +455,8 @@ bool kui_vmu_native_resolution_cache_validate_untrusted(const void *image,size_t
     if(!replay_arguments(image,n,load,wire,wire_bytes,out)) return false;
     struct kui_vmu_native_resolution decoded,fresh;uint8_t digest[32];
     if(!decode(wire,wire_bytes,&decoded,digest) || decoded.driver.image_bytes!=n ||
-       decoded.driver.load_address!=load || !discover(image,n,load,&fresh GUI_DIGEST_ARG(NULL) EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL))) return false;
+       decoded.driver.load_address!=load || !discover(image,n,load,&fresh GUI_DIGEST_ARG(NULL) EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL)
+       LAYOUT_RULE_ARG(NULL))) return false;
     uint8_t canonical[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
     if(!kui_vmu_native_resolution_cache_encode(&fresh,canonical,sizeof(canonical)) ||
        memcmp(canonical,wire,sizeof(canonical))) return false;

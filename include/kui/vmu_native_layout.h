@@ -39,6 +39,18 @@ bool kui_vmu_native_discover_layout(const void *image,size_t bytes,uint32_t load
 bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_discovery *,struct kui_vmu_native_layout *,
     const struct kui_sha256_prefix *source);
+/* The layout rules (docs/cdda-groups-c-d-study.md, Round D-1): K-UI's record
+ * builder and host tests only (KUI_NATIVE_LAYOUT_RULES), never a reader's
+ * recipe. Each rule is a final pass of the layout proof, tried only where no
+ * earlier pass found a layout and only with `rules`. *rule (if given) names
+ * the rule that found it, or 0. Without `rules` this is the call above. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D2 1u
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D1 2u
+#if defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES
+bool kui_vmu_native_discover_layout_rules(const void *image,size_t bytes,uint32_t load,
+    struct kui_vmu_native_discovery *,struct kui_vmu_native_layout *,
+    const struct kui_sha256_prefix *source,bool rules,uint32_t *rule);
+#endif
 /* Layout must be freshly resolved from the immutable executable. An installed
  * hook/lifetime adapter remains independently necessary. Out is modified only
  * on success; the caller's prepopulated lease fields are preserved. */

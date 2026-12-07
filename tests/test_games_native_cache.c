@@ -53,6 +53,9 @@ static struct {
     /* The data-word proof: the family a program gets only through it (0:
      * none), and whether the launch check asked for it. */
     uint32_t proof_family;bool proof_seen;
+    /* The layout rules: the rule that alone finds the authored program's
+     * layout (0: none), and whether the builder was asked for its passes. */
+    uint32_t layout_rule;bool layout_seen;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
 void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t bytes) {
@@ -229,6 +232,33 @@ static bool fixture_build_proof(const void *image,size_t bytes,uint32_t address,
     return fixture_build_rules(image,bytes,address,wire,wire_bytes,out,marks,rules);
 }
 #define kui_vmu_native_resolution_cache_build_proof fixture_build_proof
+#if KUI_NATIVE_LAYOUT_RULES
+/* A program whose layout only a layout rule finds (docs/cdda-groups-c-d-study.md,
+ * Round D-1): the builder runs the rule passes only with the proof's bit
+ * beside a rule bit; then the record, and the rule named. */
+static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address,void *wire,
+    size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
+    bool *proof,uint32_t *layout_rule) {
+    if(layout_rule)*layout_rule=0u;
+    io.layout_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+        (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF);
+    if(io.authored_resolution && io.layout_rule) {
+        if(proof)*proof=false;
+        io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
+        io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
+        if(!io.layout_seen)return false;
+        mock(image,bytes,out);
+        if(io.forced_pool) {
+            out->call.entry_begin=io.forced_pool;
+            out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
+        }
+        if(layout_rule)*layout_rule=io.layout_rule;
+        return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
+    }
+    return fixture_build_proof(image,bytes,address,wire,wire_bytes,out,marks,rules,proof);
+}
+#define kui_vmu_native_resolution_cache_build_layout fixture_build_layout
+#endif
 #endif
 static void *fixture_malloc(size_t bytes) {
     ++io.allocations;
@@ -244,6 +274,7 @@ static void *fixture_malloc(size_t bytes) {
 #undef kui_vmu_native_resolution_cache_build_prefixed
 #undef kui_vmu_native_resolution_cache_build_rules
 #undef kui_vmu_native_resolution_cache_build_proof
+#undef kui_vmu_native_resolution_cache_build_layout
 #undef kui_vmu_native_resolution_cache_replay_hashed
 #undef kui_vmu_native_program_extent
 
@@ -1383,11 +1414,20 @@ static enum native_cache_result proof_launch(const uint8_t *boot,size_t bytes,ui
     CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
     return result;
 }
+#if KUI_NATIVE_LAYOUT_RULES
+static bool stored_rule_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule) {
+    uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
+    native_repeat_key(key,hash,&map,&package,true,proof,rule);native_repeat_path(path,key);
+    int at=node_find(path);return at>=0 && disk[at].exists;
+}
+static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {return stored_rule_at(boot,bytes,proof,0u);}
+#else
 static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {
     uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
     native_repeat_key(key,hash,&map,&package,true,proof);native_repeat_path(path,key);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
+#endif
 static unsigned stored_count(void) {
     unsigned stored=0u;
     for(unsigned i=0;i<20u;i++)
@@ -1459,6 +1499,79 @@ static void data_word_tests(void) {
         "its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache");
 }
 #endif
+#if KUI_NATIVE_LAYOUT_RULES
+/* The layout rules in K-UI's launch check (docs/cdda-groups-c-d-study.md,
+ * Round D-1, "Where the rules run"). */
+static enum native_cache_result layout_launch(const uint8_t *boot,size_t bytes,uint32_t rule,bool vmu_on,
+    uint32_t pool_bytes) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;io.layout_rule=rule;
+    if(pool_bytes) {io.forced_pool=UINT32_C(0x8cdb0000);io.forced_pool_bytes=pool_bytes;}
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Layout",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed && !standalone);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        size_t program_bytes;CHECK(kui_vmu_native_program_extent(boot,bytes,load,&program_bytes));
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,program_bytes,load,wire,1024u,pin,&out));
+    } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+static void layout_rule_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*29u+3u);
+    const uint32_t all=63u;
+    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2};
+    for(unsigned r=0;r<sizeof(rules)/sizeof(rules[0]);r++) {
+        const uint32_t rule=rules[r];
+        const char *line=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"Native reader: layout rule D2":"Native reader: layout rule D1";
+        test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;
+        for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+        /* A module without the exit-rule record: no rule passes, refused. */
+        rule_module(boot,sizeof(boot),false,all);
+        CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.layout_seen && !logged(line));
+        /* The record, K-UI's switch, Virtual VMU Off: READY, the line, and
+         * the repeat record under the rule's own key only. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
+        CHECK(io.layout_seen && logged(line) && !logged("Native reader: data-word proof"));
+        CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) &&
+            !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
+        /* Read back under that key, replayed and admitted, with the line. */
+        CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
+        CHECK(!io.builds && io.replays==1u && logged(line));
+        /* K-UI's proof switch off: the stored record is never read, the
+         * rule passes are not asked for, and the program is refused. */
+        test_kui_data_word_proof=false;
+        CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.replays && !io.layout_seen && io.builds==1u && !logged(line));
+        test_kui_data_word_proof=true;
+        /* K-UI's rule bits all dropped: no rule passes either. */
+        test_kui_exit_rule_bits=0u;
+        CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.replays && !io.layout_seen && !logged(line));
+        test_kui_exit_rule_bits=all;
+        /* Virtual VMU On: no rule passes, nothing written under
+         * KUI/VMU/native-cache. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(layout_launch(boot,sizeof(boot),rule,true,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.layout_seen && !logged(line));
+        /* The pool rule refuses after the rule's line. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(layout_launch(boot,sizeof(boot),rule,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
+        CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the"));
+    }
+    test_kui_exit_rule_bits=0u;
+    puts("PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, "
+        "the rule's own repeat key fresh and stored, the line before the pool rule");
+}
+#endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
 #endif
@@ -1495,6 +1608,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #if KUI_NATIVE_EXIT_RULES
     exit_rule_tests();
     data_word_tests();
+#endif
+#if KUI_NATIVE_LAYOUT_RULES
+    layout_rule_tests();
 #endif
     stage_window_tests();
     uint8_t authored[1024];

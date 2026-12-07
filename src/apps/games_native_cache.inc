@@ -342,6 +342,10 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     const bool proof_allowed=KUI_NATIVE_DATA_WORD_PROOF && exit_rules && !allow_persistent_cache;
     bool proof=false;uint8_t proof_key[32];
 #endif
+#if KUI_NATIVE_LAYOUT_RULES
+    /* A record whose layout came from a rule pass, and the rule. */
+    uint32_t layout_rule=0u;uint8_t rule_key[32];
+#endif
     /* One SHA-256 pass over the executable also keeps resumable 64 KiB
      * states, so the proved program prefix needs at most 64 KiB more hashing
      * instead of a second pass over the whole executable. */
@@ -374,6 +378,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #if KUI_NATIVE_EXIT_RULES
                 ,false
 #endif
+#if KUI_NATIVE_LAYOUT_RULES
+                ,0u
+#endif
                 );
             kui_smash_launch_timing_phase(KUI_SMASH_UI_MDE_PROOF);
             KUI_SMASH_TIME_SPAN(repeat_replay,KUI_SMASH_UI_SDK_REPLAY);
@@ -382,8 +389,22 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             /* Then a record stored through the data-word proof, under its
              * own key; a K-UI without the proof never reads it. */
             if(!hit && proof_allowed) {
-                native_repeat_key(proof_key,image_hash,map,package,dual,true);
+                native_repeat_key(proof_key,image_hash,map,package,dual,true
+#if KUI_NATIVE_LAYOUT_RULES
+                    ,0u
+#endif
+                    );
                 proof=hit=native_repeat_read(repeat,proof_key,boot,map,package,dual,&image_marks,image_hash,work);
+            }
+#endif
+#if KUI_NATIVE_LAYOUT_RULES
+            /* Then a record whose layout came from a rule, under its rule's
+             * key; a K-UI without the rules never reads it. */
+            if(!hit && proof_allowed) {
+                native_repeat_key(rule_key,image_hash,map,package,dual,true,KUI_VMU_NATIVE_LAYOUT_RULE_D2);
+                if(native_repeat_read(repeat,rule_key,boot,map,package,dual,&image_marks,image_hash,work)) {
+                    hit=true;layout_rule=KUI_VMU_NATIVE_LAYOUT_RULE_D2;
+                }
             }
 #endif
             KUI_SMASH_TIME_END(repeat_replay);
@@ -446,9 +467,17 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
          * runs the exit check a second time where today's check fails, with
          * the rules the module accepts and K-UI knows. With no bit this is
          * the call below. */
+#if KUI_NATIVE_LAYOUT_RULES
+        /* With the proof's bit the builder also runs the layout rules'
+         * passes (docs/cdda-groups-c-d-study.md, Round D-1). */
+        bool resolved=kui_vmu_native_resolution_cache_build_layout(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
+            work->wire,sizeof(work->wire),&work->resolution,&image_marks,
+            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof,&layout_rule);
+#else
         bool resolved=kui_vmu_native_resolution_cache_build_proof(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
             exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof);
+#endif
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_prefixed(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks);
@@ -466,10 +495,14 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         /* A launch this preflight refuses leaves no record on the card, and
          * a record of an exit rule (family 12 or higher) is never saved
          * here: this file is for Virtual VMU On, where no reader takes one.
-         * Nor is a record through the data-word proof. */
+         * Nor is a record through the data-word proof, or one whose layout
+         * came from a rule. */
         if(disk && work->resolution.exits.family<KUI_VMU_NATIVE_EXIT_RULE_FIRST &&
 #if KUI_NATIVE_EXIT_RULES
            !proof &&
+#endif
+#if KUI_NATIVE_LAYOUT_RULES
+           !layout_rule &&
 #endif
            (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
                               !native_cache_pool_small(dual_lease,&work->resolution) &&
@@ -502,6 +535,11 @@ admit:
     if(log && proof)log(kui_vmu_native_heap_reviewed_image(work->resolution.driver.image_sha256,
         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
         "Native reader: data-word proof");
+#endif
+#if KUI_NATIVE_LAYOUT_RULES
+    /* And for a layout a rule found, fresh or stored. */
+    if(log && layout_rule)log("Native reader: layout rule %s",
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":"D1");
 #endif
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
      * that only the combined module's stage redirects. Other modules are
@@ -547,7 +585,10 @@ admit:
         KUI_VMU_NATIVE_CACHE_SEED_BYTES,work->wire,sizeof(work->wire))) {
         result=NATIVE_CACHE_READY;
         if(repeat && !hit && !allow_persistent_cache) {
-#if KUI_NATIVE_EXIT_RULES
+#if KUI_NATIVE_LAYOUT_RULES
+            if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rule);
+            memcpy(repeat->key,layout_rule?rule_key:proof?proof_key:repeat_key,sizeof(repeat->key));
+#elif KUI_NATIVE_EXIT_RULES
             memcpy(repeat->key,proof?proof_key:repeat_key,sizeof(repeat->key));
 #else
             memcpy(repeat->key,repeat_key,sizeof(repeat->key));

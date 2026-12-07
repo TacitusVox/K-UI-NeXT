@@ -13,6 +13,9 @@
 #error "This test is for the build with the exit rules"
 #endif
 #define kui_vmu_native_discover_layout_prefixed fake_layout
+#if KUI_NATIVE_LAYOUT_RULES
+#define kui_vmu_native_discover_layout_rules fake_layout_rules
+#endif
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
@@ -55,6 +58,18 @@ bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_nati
         .rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48,.inputs=1u,.initializer_call=address+0x80u+(io.deferred?44u:26u)};
     return true;
 }
+#if KUI_NATIVE_LAYOUT_RULES
+/* The layout rules (docs/cdda-groups-c-d-study.md, Round D-1): how often
+ * they were asked for, and the rule the stand-in reports when they are. */
+static unsigned layout_calls,layout_asked;
+static uint32_t layout_gives;
+bool fake_layout_rules(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source,bool rules,uint32_t *rule) {
+    ++layout_calls;if(rules)++layout_asked;
+    if(rule)*rule=rules?layout_gives:0u;
+    return fake_layout(image,n,address,d,l,source);
+}
+#endif
 enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t address,
     struct kui_vmu_native_heap *h) {
     (void)image;
@@ -276,6 +291,47 @@ int main(void) {
         CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
             io.first_calls==1u && !io.second_calls && !io.third_calls);
     }
+#if KUI_NATIVE_LAYOUT_RULES
+    /* The layout rules are asked for only with the proof's bit beside a rule
+     * bit; the rule a pass applied comes out with the record, and none comes
+     * out of a build that gives no record or of any other entry point. */
+    io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.deferred=false;io.first_passes=true;
+    layout_gives=KUI_VMU_NATIVE_LAYOUT_RULE_D2;
+    for(uint32_t rules=0u;rules<64u;rules++) for(unsigned with=0;with<2u;with++) {
+        const uint32_t bits=rules|(with?P:0u);
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];bool proof=true;uint32_t rule=99u;
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        layout_calls=layout_asked=0u;io.first_calls=io.second_calls=io.third_calls=0u;
+        CHECK(kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            bits,&proof,&rule));
+        const bool asked=with && rules;
+        CHECK(layout_calls==1u && layout_asked==(asked?1u:0u) && rule==(asked?layout_gives:0u) && !proof);
+        kui_sha256_prefix_free(&marks);
+    }
+    {
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];uint32_t rule=99u;bool proof=true;
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        /* A layout the rule gave, then no exit: no record and no rule. */
+        io.first_passes=false;io.second_family=0u;io.third_family_plain=io.third_family_rules=0u;
+        layout_calls=layout_asked=0u;io.first_calls=io.second_calls=io.third_calls=0u;
+        CHECK(!kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            63u|P,&proof,&rule) && layout_asked==1u && !rule && !proof);
+        /* The other entry points, which are not told a rule, never ask for
+         * the rules. */
+        io.first_passes=true;layout_calls=layout_asked=0u;io.first_calls=io.second_calls=io.third_calls=0u;
+        CHECK(kui_vmu_native_resolution_cache_build_proof(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            63u|P,&proof) && layout_calls==1u && !layout_asked);
+        layout_calls=layout_asked=0u;
+        CHECK(kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            63u|P) && layout_calls==1u && !layout_asked);
+        CHECK(kui_vmu_native_resolution_cache_build(image,sizeof(image),load,wire,sizeof(wire),&out) && !layout_asked);
+        uint8_t record[1024];memcpy(record,wire,sizeof(record));
+        CHECK(kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
+            !layout_asked);
+        kui_sha256_prefix_free(&marks);
+    }
+    puts("Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record");
+#endif
     printf("Exit rule builder: %u checks passed; second pass only after a failed first, with the given bits, "
         "never for the deferred start-up, a program without an SDK allocator or the strict path; "
         "the data-word proof pass only after both, only with its bit, no rule first\n",checks);
