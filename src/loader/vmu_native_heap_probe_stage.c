@@ -55,6 +55,22 @@ __asm__(".global __kui_native_owner_stack_ip_stage\n"
 _Static_assert(KUI_VMU_NATIVE_OWNER_STACK_LOW-52u>
     (KUI_RETAIL_LOW_HOOK_STACK&UINT32_C(0x1fffffff))+32u,
     "Native inherited owner frame must clear retained reader/private stack");
+#if KUI_NATIVE_TOP_STACK
+/* docs/cdda-unreal-stack.md: the CD music reader also admits a caller's
+ * stack at the top of RAM (the SCI low reader's hook, both installers and
+ * the put-back). */
+#if !KUI_STAGE_HOOK_PUTBACK
+#error "The top stack window belongs to the CD music reader's stage (TOY_HOOK_PUTBACK=1)"
+#endif
+#include "kui/native_top_stack.h"
+__asm__(".global __kui_native_owner_stack_top_stage\n"
+        ".set __kui_native_owner_stack_top_stage,1\n");
+_Static_assert(KUI_VMU_NATIVE_TOP_STACK_LOW-52u>=(KUI_RETAIL_STAGE_STACK&UINT32_C(0x1fffffff)) &&
+    KUI_RETAIL_STAGE_MEMORY_END<=KUI_RETAIL_STAGE_STACK &&
+    KUI_NATIVE_TOP_STACK_POOL_END<=KUI_VMU_NATIVE_TOP_STACK_LOW-52u &&
+    KUI_VMU_NATIVE_TOP_STACK_HIGH==(KUI_RETAIL_RAM_END&UINT32_C(0x1fffffff)),
+    "The top window's save frame must stay above the relay stack, the stage and the pool");
+#endif
 #if KUI_VMU_NATIVE_CACHE_PROBE
 __asm__(".section .rodata.native_runtime_mode,\"a\"\n.balign 4\n"
     ".global __native_runtime_mode_start\n"
@@ -629,9 +645,15 @@ static void __attribute__((noipa)) native_arena_install(volatile struct kui_vmu_
        !kui_vmu_native_heap_arena_lease(&native_heap,c->heap_begin,c->heap_bytes,
            KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES,&lease))
         native_report(4u,c->heap_begin);
+#if KUI_NATIVE_TOP_STACK
+    uint32_t pr=c->original_pr&0x1fffffffu;
+    if((c->original_pr&1u) || pr!=native_hook_return() ||
+       !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes))
+#else
     uint32_t pr=c->original_pr&0x1fffffffu,sp=c->entry_sp&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
        (sp&3u) || sp<KUI_VMU_NATIVE_OWNER_STACK_LOW || sp>KUI_VMU_NATIVE_OWNER_STACK_HIGH)
+#endif
         native_report(5u,c->entry_sp);
     c->lease=lease.payload;c->status=KUI_VMU_OBS_BOOT_LEASED;
 #if KUI_VMU_NATIVE_PASSIVE_PROBE
@@ -750,10 +772,17 @@ void kui_vmu_observe_stage_install(void) {
 #endif
            KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES,&lease))
         native_report(4u,begin);
+#if KUI_NATIVE_TOP_STACK
+    uint32_t pr=c->original_pr&0x1fffffffu;
+    if((c->original_pr&1u) || pr!=native_hook_return() ||
+       !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes) ||
+       !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
+#else
     uint32_t pr=c->original_pr&0x1fffffffu,sp=c->entry_sp&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
        (sp&3u) || sp<KUI_VMU_NATIVE_OWNER_STACK_LOW || sp>KUI_VMU_NATIVE_OWNER_STACK_HIGH ||
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
+#endif
         native_report(5u,c->entry_sp);
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 21 HEAP ALLOCATION BEGIN");
@@ -830,8 +859,14 @@ void kui_native_hook_putback_run(void) {
     const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)(KUI_PUTBACK_BASE|UINT32_C(0x20000000));
     const volatile uint32_t *copy=hook_putback_copy_p2();
     struct kui_putback_result r;
+#if KUI_NATIVE_TOP_STACK
+    uint32_t game_sp=b->game_sp;
+    struct kui_native_stack_window window=kui_native_putback_window(game_sp);
+    kui_putback_run(cpu,ram,copy,&layout,game_sp,window.low,window.high,again,hook_putback_copy_ok,&r);
+#else
     kui_putback_run(cpu,ram,copy,&layout,b->game_sp,KUI_VMU_NATIVE_OWNER_STACK_LOW,
         KUI_VMU_NATIVE_OWNER_STACK_HIGH,again,hook_putback_copy_ok,&r);
+#endif
     b->outcome=r.outcome;b->result.outcome=r.outcome;b->result.words=r.words;
     b->result.variables=r.variables;b->result.armed=r.armed;b->result.first=r.first;b->result.last=r.last;
     if(r.outcome!=KUI_PUTBACK_RESTORED)return;

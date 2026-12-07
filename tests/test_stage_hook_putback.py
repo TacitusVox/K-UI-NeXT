@@ -443,10 +443,17 @@ def linked(build, tools):
             if pred(t, c):
                 return index
         raise AssertionError(f'C part: no {what}')
+    # A TOY_TOP_STACK=1 build (docs/cdda-unreal-stack.md) first chooses the
+    # window that holds the caller's stack; the window test, mask included, is
+    # then kui_native_stack_in (include/kui/native_top_stack.h).
+    if 'TOY_TOP_STACK=1' in config:
+        window = first(lambda t, c: '<_kui_native_stack_in>' in c, 'window choice')
+    else:
+        window = first(lambda t, c: c.startswith('1fffffff'), 'window mask')
     order = [
         ('second entry', first(lambda t, c: t.startswith('mov.l @(28,'), 'outcome read')),
         ('slot', first(lambda t, c: t.startswith('ocbp'), 'slot write-back')),
-        ('window', first(lambda t, c: c.startswith('1fffffff'), 'window mask')),
+        ('window', window),
         ('checksum', first(lambda t, c: '<_kui_stage_crc32>' in c, 'checksum')),
         ('compare and put back', first(lambda t, c: '<_kui_putback_range_differs' in c,
                                        'armed compare')),

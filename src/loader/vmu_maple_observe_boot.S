@@ -8,6 +8,9 @@
 #if !KUI_VMU_MAPLE_OBSERVE || !KUI_RETAIL_LOW_RESIDENT || defined(KUI_RETAIL_CE) || (defined(KUI_RETAIL_ASYNC) && !KUI_VMU_NATIVE_BACKGROUND)
 #error VMU observation bootstrap requires its separate native build
 #endif
+#if KUI_NATIVE_TOP_STACK && !KUI_VMU_NATIVE_HEAP_PROBE
+#error The top stack window extends the native heap hook's stack check
+#endif
 #define JOIN_I(a,b) a##b
 #define JOIN(a,b) JOIN_I(a,b)
 #define C(name) JOIN(__USER_LABEL_PREFIX__,name)
@@ -55,10 +58,23 @@ C(kui_vmu_observe_heap_hook):
     and r3,r1
     mov.l .Lentry_stack_low,r0
     cmp/hs r0,r1
+#if KUI_NATIVE_TOP_STACK
+    /* docs/cdda-unreal-stack.md: a stack outside the IP window may be in
+     * the top window (the CD music reader's SCI hook only). Its check is
+     * out of line, after the return, so every instruction up to the
+     * installer's resume point keeps the legacy hook's offset. */
+    bf .Ltop_stack
+#else
     bf .Lrepeat
+#endif
     mov.l .Lentry_stack_high,r0
     cmp/hi r0,r1
+#if KUI_NATIVE_TOP_STACK
+    bt .Ltop_stack
+.Lstack_ok:
+#else
     bt .Lrepeat
+#endif
 #endif
     /* Restore native SR/SP before the actual title heap initializer. */
     ldc.l @r15+,sr
@@ -135,6 +151,15 @@ C(kui_vmu_observe_heap_hook):
     ldc.l @r15+,sr
     rts
     nop
+#if KUI_NATIVE_TOP_STACK
+.Ltop_stack:
+    mov.l .Ltop_stack_low,r0
+    cmp/hs r0,r1
+    bf .Lrepeat
+    mov.l .Ltop_stack_high,r0
+    cmp/hi r0,r1
+    bf .Lstack_ok
+#endif
 .Lrepeat:
     mov #11,r1
     bra .Lfault
@@ -158,6 +183,12 @@ C(kui_vmu_observe_heap_hook):
 .Lphysical_mask: .long 0x1fffffff
 .Lentry_stack_low: .long KUI_VMU_NATIVE_OWNER_STACK_LOW
 .Lentry_stack_high: .long KUI_VMU_NATIVE_OWNER_STACK_HIGH
+#if KUI_NATIVE_TOP_STACK
+    .global __kui_native_owner_stack_top_hook
+    .set __kui_native_owner_stack_top_hook,1
+.Ltop_stack_low: .long KUI_VMU_NATIVE_TOP_STACK_LOW
+.Ltop_stack_high: .long KUI_VMU_NATIVE_TOP_STACK_HIGH
+#endif
 #else
 .Loriginal_init: .long KUI_VMU_OBS_HEAP_INIT
 #endif
