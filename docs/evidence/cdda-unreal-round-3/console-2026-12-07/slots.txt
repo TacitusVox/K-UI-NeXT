@@ -1,0 +1,6 @@
+docs/evidence/cdda-unreal-round-3/console-2026-12-07/STREAM.TXT: ID 8711284AE6971AA5671E7F7660A39B9F, 5 of 100 slots used
+slot 000: launched, no report saved: T15113D 50 UNREAL TOURNAMENT (build 859afe7b367c; source 1; tracks 23, CD music tracks 19); cleared 8C28DA7C-8CE00000 in 9 VB
+slot 001: report saved: T15113D 50 UNREAL TOURNAMENT (build 1d6ac3d0ead4; source 1; tracks 23, CD music tracks 19); cleared 8C28DA7C-8CE00000 in 9 VB
+slot 002: report saved: T-17713N POD SPEEDZONE (build 1d6ac3d0ead4; source 1; tracks 11, CD music tracks 7); cleared 8C1BD484-8CE00000 in 10 VB
+slot 003: report saved: MK-5102050 TOY COMMANDER (build 1d6ac3d0ead4; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 10 VB
+slot 004: report saved: T3101N THE KING OF FIGHTERS DREAM MATCH 1999 (build 1d6ac3d0ead4; source 1; tracks 43, CD music tracks 39); cleared 8C2528E4-8CE00000 in 9 VB
