@@ -1,0 +1,19 @@
+B dba0018424646f318f81bf26e69485c77c58fdb6; worktree changes: 0
+ok   B-cdda
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c  build/cdda/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+C 618a538c14e868ab6dd326180df0e12ab16bdaeb; worktree changes: 0
+ok   C-cdda
+ok   C-dual-installed
+ok   C-dual-t84
+ok   C-physical
+C acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c  build/cdda/retail-toy-test-105.kui
+C 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+C a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+C 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered CD music reader 1d6ac3d0ead4: acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c

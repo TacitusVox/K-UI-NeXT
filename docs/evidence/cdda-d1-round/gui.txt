@@ -1,0 +1,51 @@
+commit 945f4e0a836c90bb0c64961689c1048ca247b2b4; build 945f4e0a836c; worktree changes: 0
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   gui-receipt
+ok   layout-strings
+ok   stage-output
+ok   verify-gui
+ok   exit-rules-host
+ok   route-synthetic
+ok   route-installed-reader
+ok   xrl
+ok   installed-gui-build
+ok   installed-gui-package
+ok   objects
+61698c309f7e34d8c2b164e77087b4c81bda099a358f926ee9ee61a1b83eada6  runtime.kui
+61698c309f7e34d8c2b164e77087b4c81bda099a358f926ee9ee61a1b83eada6  boot.kui
+828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/d1b/wtI/runtime.kui
+828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c  /home/user/K-UI-NeXT/docs/evidence/cdda-d1-round/kui-runtime-f6210a1bc96f.kui
+-rw-r--r-- 1 root root 3857004 Dec  7 14:48 runtime.kui
+worktree changes after: 0
+done
+
+== check_gui_lines
+ok    main                                 31279870aa3a contained
+ok    claude/hopeful-franklin-iw92h9       760b98f7b55e contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build 945f4e0a836c contains every active line of docs/gui-lines.json
+== runtime.kui verify
+{
+  "format": 1,
+  "build": "945f4e0a836c",
+  "payload_bytes": 3856940,
+  "memory_bytes": 8224708,
+  "crc32": "53ef35e9"
+}
+== verify-gui
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+== layout strings (count of lines holding them)
+2
+== xrl with 1d6ac3d0ead4
+published 0x3f, allowed as the combined reader 0x3f, as another module 0x00, K-UI's proof switch 1
+== objects against f6210a1bc96f rebuilt (its rebuild equals the delivered bytes)
+DIFFER main-runtime.o: 202 sections equal; differ: .rodata.main.str1.4 (4690 -> 4690), .rodata.storage_test_operation.str1.4 (503 -> 503), .text.update_failure (192 -> 192), .text.update_work.constprop.0 (9092 -> 9092)
+DIFFER src/apps/games_library.o: 94 sections equal; differ: .rodata.scan_checkpoint.part.0.str1.4 (229 -> 229)
+DIFFER src/apps/games_retail.o: 157 sections equal; differ: .rodata.CSWTCH.421 (24 -> absent), .rodata.CSWTCH.427 (28 -> absent), .rodata.CSWTCH.428 (absent -> 24), .rodata.CSWTCH.434 (absent -> 28), .rodata.CSWTCH.442 (24 -> absent), .rodata.CSWTCH.449 (absent -> 24), .rodata.CSWTCH.593 (12 -> absent), .rodata.CSWTCH.600 (absent -> 12), .rodata.blank.36 (16 -> absent), .rodata.blank.39 (absent -> 16), .rodata.cap.21 (16 -> absent), .rodata.cap.24 (absent -> 16), .rodata.cdda_reader_file.38 (128 -> absent), .rodata.cdda_reader_file.41 (absent -> 128), .rodata.cdda_reader_refused.37 (130 -> absent), .rodata.cdda_reader_refused.40 (absent -> 130), .rodata.cooked_sha.27 (32 -> absent), .rodata.cooked_sha.30 (absent -> 32), .rodata.data_word.17 (18 -> absent), .rodata.data_word.19 (absent -> 18), .rodata.descriptors.25 (384 -> absent), .rodata.descriptors.28 (absent -> 384), .rodata.domain.18 (37 -> absent), .rodata.domain.20 (absent -> 37), .rodata.domain.22 (38 -> absent), .rodata.domain.25 (absent -> 38), .rodata.empty_kernel.32 (16 -> absent), .rodata.empty_kernel.35 (absent -> 16), .rodata.ends.28 (60 -> absent), .rodata.ends.30 (124 -> absent), .rodata.ends.31 (absent -> 60), .rodata.ends.33 (absent -> 124), .rodata.hashes.33 (128 -> absent), .rodata.hashes.36 (absent -> 128), .rodata.head.19 (12 -> absent), .rodata.head.22 (absent -> 12), .rodata.layout_rules.21 (absent -> 8), .rodata.magic.34 (8 -> absent), .rodata.magic.37 (absent -> 8), .rodata.native_cache_prepare_repeat.str1.4 (1429 -> 1469), .rodata.own.23 (39 -> absent), .rodata.own.26 (absent -> 39), .rodata.prepare_source.str1.4 (13566 -> 13566), .rodata.raw_sha.26 (32 -> absent), .rodata.raw_sha.29 (absent -> 32), .rodata.rule_d1.17 (absent -> 17), .rodata.rule_d2.18 (absent -> 17), .rodata.sha.24 (32 -> absent), .rodata.sha.27 (absent -> 32), .rodata.starts.29 (60 -> absent), .rodata.starts.31 (124 -> absent), .rodata.starts.32 (absent -> 60), .rodata.starts.34 (absent -> 124), .text.native_cache_prepare_repeat (5668 -> 6000), .text.native_repeat_key (216 -> 268), .text.prepare_source (22376 -> 22376), .text.smash_native_mapping_prepare.constprop.0 (740 -> 740)
+DIFFER src/core/vmu_native_layout.o: 16 sections equal; differ: .rodata.construct.1 (212 -> absent), .rodata.construct.10 (absent -> 208), .rodata.construct.2 (208 -> absent), .rodata.construct.9 (absent -> 212), .rodata.early_wrap.14 (absent -> 72), .rodata.early_wrap.6 (72 -> absent), .rodata.entry.0 (32 -> absent), .rodata.entry.8 (absent -> 32), .rodata.init.11 (absent -> 196), .rodata.init.3 (196 -> absent), .rodata.one.5 (absent -> 16), .rodata.one.8 (16 -> absent), .rodata.two.4 (absent -> 16), .rodata.two.7 (16 -> absent), .rodata.upper.12 (absent -> 124), .rodata.upper.13 (136 -> absent), .rodata.upper.2 (absent -> 136), .rodata.upper.4 (124 -> absent), .rodata.w.0 (absent -> 32), .rodata.w.1 (absent -> 472), .rodata.w.10 (76 -> absent), .rodata.w.11 (32 -> absent), .rodata.w.12 (472 -> absent), .rodata.w.6 (absent -> 48), .rodata.w.7 (absent -> 76), .rodata.w.9 (48 -> absent), .rodata.wrap.13 (absent -> 80), .rodata.wrap.14 (92 -> absent), .rodata.wrap.3 (absent -> 92), .rodata.wrap.5 (80 -> absent), .text.kui_vmu_native_discover_layout (28 -> 32), .text.kui_vmu_native_discover_layout_prefixed (316 -> 36), .text.kui_vmu_native_discover_layout_rules (absent -> 368), .text.kui_vmu_native_layout_discover (96 -> 100), .text.layout_from_bound (988 -> 1136), .text.uniform_from_bound (3872 -> 4132), .text.uniform_root_registers.constprop.0 (832 -> 868), .text.variable_after_call_root (absent -> 368), .text.variable_from_bound (3064 -> 3316)
+DIFFER src/core/vmu_native_resolution_cache.o: 17 sections equal; differ: .text.build (392 -> 428), .text.discover (952 -> 1012), .text.kui_vmu_native_resolution_cache_build (36 -> 40), .text.kui_vmu_native_resolution_cache_build_layout (absent -> 432), .text.kui_vmu_native_resolution_cache_build_prefixed (40 -> 40), .text.kui_vmu_native_resolution_cache_build_proof (416 -> 44), .text.kui_vmu_native_resolution_cache_build_rules (48 -> 52), .text.kui_vmu_native_resolution_cache_validate_untrusted (212 -> 216)
+265 objects identical, 5 differ

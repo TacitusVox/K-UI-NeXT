@@ -1,0 +1,92 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Round-D1-07DEC2026-0859-CST-945f4e0.zip",
+  "prepared": "2026-12-07 08:59 CST (America/Chicago)",
+  "round": "CD music round D-1: layout rules D2 and D1 (docs/cdda-groups-c-d-study.md, Round D-1: the written spec; docs/cdda-d1-round.md)",
+  "source_commit": "945f4e0a836c90bb0c64961689c1048ca247b2b4",
+  "source_commits": "9633dfdc (rule D2, the switch, gating, key and log line), 618a538c (rule D1), then the reader-input record",
+  "decisions": "the owner, 7 December 2026: Build Round D-1 with D2 and D1 (D5 not built)",
+  "gui": {
+    "build": "945f4e0a836c",
+    "replaced": true,
+    "previous": "f6210a1bc96f",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: every line in docs/gui-lines.json contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3857004,
+      "sha256": "61698c309f7e34d8c2b164e77087b4c81bda099a358f926ee9ee61a1b83eada6",
+      "runtime": {
+        "format": 1,
+        "build": "945f4e0a836c",
+        "payload_bytes": 3856940,
+        "memory_bytes": 8224708,
+        "crc32": "53ef35e9"
+      },
+      "status": "replaced: K-UI 945f4e0a836c; identical to KUI/runtime.kui",
+      "recipe": "at commit 945f4e0a836c90bb0c64961689c1048ca247b2b4, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 945f4e0a836c (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3857004,
+      "sha256": "61698c309f7e34d8c2b164e77087b4c81bda099a358f926ee9ee61a1b83eada6",
+      "runtime": {
+        "format": 1,
+        "build": "945f4e0a836c",
+        "payload_bytes": 3856940,
+        "memory_bytes": 8224708,
+        "crc32": "53ef35e9"
+      },
+      "status": "replaced: K-UI 945f4e0a836c. Against K-UI f6210a1bc96f: where no reviewed pass of the layout proof finds the controller root, and only where the data-word proof may run (the selected reader publishes KUIXRL01, K-UI's proof bit beside a rule bit, Virtual VMU Off), two final passes: D2 (the uniform root after a call whose delay slot is mov.l Rm,@Rn) and D1 (the variable root with call through R2 and count in R3, after a call with a no-op delay slot). A record through a rule is stored under its own repeat-launch key naming the rule, never in the saved-proof file, and logs 'Native reader: layout rule D2' or 'D1'. No menu, start-up, branding or updater change",
+      "recipe": "at commit 945f4e0a836c90bb0c64961689c1048ca247b2b4, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 945f4e0a836c (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "4ef33c94eba7d53a5f0d3d53e57c43b49a01618398f4ccb80e0e0bcdcad2257d",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID ED040EE050B0FD3C6073424B03D795B3; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3856924,
+      "sha256": "828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c",
+      "runtime": {
+        "format": 1,
+        "build": "f6210a1bc96f",
+        "payload_bytes": 3856860,
+        "memory_bytes": 8224612,
+        "crc32": "99eb646e"
+      },
+      "status": "only to go back: K-UI f6210a1bc96f, the one on the owner's card before this copy, its exact delivered bytes (Unreal Tournament round 1's archive), the same file twice; with it the newly offered games are refused again",
+      "recipe": "not rebuilt: the copy kept in docs/evidence/cdda-d1-round/"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": {
+      "role": "the CD music reader, unchanged, not in this archive",
+      "expected": {
+        "bytes": 359928,
+        "sha256": "acd495d5a06e9f075539cbdcf0684aca48f4604904569de167f41624e1825b2c",
+        "runtime": {
+          "format": 1,
+          "build": "1d6ac3d0ead4",
+          "payload_bytes": 359864,
+          "memory_bytes": 359864,
+          "crc32": "9d5f85a9"
+        }
+      }
+    },
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 945f4e0a836c",
+  "report_file": {
+    "id": "ED040EE050B0FD3C6073424B03D795B3",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

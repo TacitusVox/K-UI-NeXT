@@ -1,6 +1,8 @@
 # CD music reader: groups C and D, and the next round's written spec (study B4)
 
-Status: **host study, 7 December 2026. Nothing was built or delivered.**
+Status: **host study, 7 December 2026.** Round D-1 (D2 and D1, not D5) was
+built and delivered the same day on the owner's word, K-UI `945f4e0a836c`,
+console test pending: [record](cdda-d1-round.md).
 Asked by the owner on 7 December ("Do the C and D study while I do the
 check of the new reader on other games"). This is step B4 of the
 [plan](cdda-coverage-plan.md). Baseline: the installed K-UI `f6210a1bc96f`
