@@ -1725,6 +1725,26 @@ endif
 ifeq ($(TOY_SURVEY_MIXED_PAD),1)
 toy-wire-save-host-test: toy-survey-mixed-pad-host-test
 endif
+# docs/cdda-d1-spec-s-h1.md 2.8 (fix S): the host model with and without
+# TOY_DRIVER_RESTART's flag, the linked harness built both ways, and the
+# linked model on the supplied Speed Devils programs (KUI_SD_US_STARTUP,
+# KUI_SD_E_STARTUP, KUI_SD_J_STARTUP; the tests that need one are skipped and
+# say so). The harness is a shared object, so it drops the sanitizers.
+.PHONY: native-driver-restart-host-tests
+DRIVER_RESTART_HOST_FLAGS = $(TOY_SURVEY_MIXED_PAD_HOST_FLAGS) -DKUI_NATIVE_HEAP_RESTART=1
+DRIVER_RESTART_LINK_FLAGS = $(filter-out -fsanitize=% -fno-pie -no-pie,$(DRIVER_RESTART_HOST_FLAGS)) \
+ -Wno-maybe-uninitialized -fPIC -shared -DKUI_NATIVE_LAYOUT_RULES=1
+native-driver-restart-host-tests:
+	@mkdir -p $(BUILD)/driver-restart
+	$(HOST_CC) $(DRIVER_RESTART_HOST_FLAGS) tests/test_native_driver_restart_host.c \
+	 $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/driver-restart/host-off
+	$(HOST_CC) $(DRIVER_RESTART_HOST_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/test_native_driver_restart_host.c \
+	 $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/driver-restart/host-on
+	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) tests/native_driver_restart/harness.c \
+	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-off.so
+	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
+	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-on.so
+	KUI_DRIVER_RESTART_BUILD=$(BUILD)/driver-restart python3 tests/test_native_driver_restart.py -v
 toy-wire-save-host-test:
 	HOST_CC="$(HOST_CC)" python3 tests/test_toy_survey.py
 # Whether those tests notice a defect: each of a list, in a copy of the sources.
