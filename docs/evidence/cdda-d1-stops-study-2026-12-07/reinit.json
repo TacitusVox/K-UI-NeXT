@@ -1,0 +1,103 @@
+{
+"1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+"heap": 1,
+"heap_init": 2349411824,
+"hits": [
+{
+"callers": [
+[
+"jsr",
+2348951310
+]
+],
+"cell": 2349668992,
+"cell_value": 2354223008,
+"entry": 2348960342,
+"exact": true,
+"finish": 2349411914,
+"finish_is_rts": true,
+"head": true,
+"init": 2349411824,
+"pointers": []
+}
+],
+"pool": 2354223040,
+"pool_bytes": 11364416,
+"region": "U",
+"title": "SPECOPS OMEGA SQUAD"
+},
+"550-T2202M-HEISEI-MAJANSOU": {
+"heap": 1,
+"heap_init": 2349767612,
+"hits": [
+{
+"callers": [
+[
+"jsr",
+2348876242
+],
+[
+"jsr",
+2349163988
+]
+],
+"cell": 2350533204,
+"cell_value": 2354446592,
+"entry": 2348896076,
+"exact": true,
+"finish": 2349767702,
+"finish_is_rts": true,
+"head": true,
+"init": 2349767612,
+"pointers": []
+}
+],
+"pool": 2354446624,
+"pool_bytes": 11140832,
+"region": "J",
+"title": "HEISEI MAJANSOU"
+},
+"714-T2201M-MARIONETTE-HANDLER": {
+"heap": 1,
+"heap_init": 2349433672,
+"hits": [
+{
+"callers": [
+[
+"jsr",
+2348897496
+],
+[
+"jsr",
+2348957854
+],
+[
+"jsr",
+2348987092
+],
+[
+"jsr",
+2349139740
+],
+[
+"jsr",
+2349153674
+]
+],
+"cell": 2349968168,
+"cell_value": 2355609952,
+"entry": 2348911792,
+"exact": true,
+"finish": 2349433726,
+"finish_is_rts": true,
+"head": true,
+"init": 2349433672,
+"pointers": []
+}
+],
+"pool": 2355609984,
+"pool_bytes": 9977472,
+"region": "J",
+"title": "MARIONETTE HANDLER"
+}
+}

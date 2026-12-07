@@ -1,0 +1,4222 @@
+{
+"002-T36813D-05-102-DALMATIANS": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2349277056,
+"other_routes": [
+2348875904,
+2349198996
+],
+"start_call": 2349277124,
+"start_level": 1,
+"start_target": 2349275040,
+"stop_call": 2349277098,
+"stop_depth": 3,
+"stop_target": 2349283488
+}
+],
+"reach": 11,
+"start_set": 6,
+"start_sites": {
+"8C073720": 3
+},
+"starts": {
+"8C073720": "root"
+}
+},
+"007-T-9706D-50-4WHEELTHUNDER": null,
+"008-T-9708N-4WHEELTHUNDER": null,
+"022-T6807M-AERO-DANCING-I": null,
+"023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": null,
+"032-T9502M-AIRFORCE-DELTA": null,
+"033-T9501N-AIRFORCE-DELTA": null,
+"039-MK-51171-ALIENFRONT-ONLINE": null,
+"040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+"heap_guards": [],
+"hits": [],
+"reach": 43,
+"start_set": 3,
+"start_sites": {
+"8C01BC88": 3
+},
+"starts": {
+"8C01BC88": "root"
+}
+},
+"042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+"heap_guards": [],
+"hits": [],
+"reach": 43,
+"start_set": 3,
+"start_sites": {
+"8C01BC88": 3
+},
+"starts": {
+"8C01BC88": "root"
+}
+},
+"046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+"heap_guards": [],
+"hits": [],
+"reach": 43,
+"start_set": 3,
+"start_sites": {
+"8C01BC88": 3
+},
+"starts": {
+"8C01BC88": "root"
+}
+},
+"052-T40509D-50-AQUA-GT": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 2,
+"f_words": 0,
+"function": 2349138534,
+"other_routes": [
+2348971136
+],
+"start_call": 2349138628,
+"start_level": 0,
+"start_target": 2348974752,
+"stop_call": 2349138612,
+"stop_depth": 3,
+"stop_target": 2348975104
+}
+],
+"reach": 9,
+"start_set": 5,
+"start_sites": {
+"8C0282A0": 4
+},
+"starts": {
+"8C0282A0": "root"
+}
+},
+"054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C022CA8": 3
+},
+"starts": {
+"8C022CA8": "root"
+}
+},
+"055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 2,
+"start_sites": {
+"8C0223F8": 3
+},
+"starts": {
+"8C0223F8": "root"
+}
+},
+"056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 2,
+"start_sites": {
+"8C0223A4": 3
+},
+"starts": {
+"8C0223A4": "root"
+}
+},
+"063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C0108BC": 1
+},
+"starts": {
+"8C0108BC": "heaproot"
+}
+},
+"066-T7011D-50-BANGAI-O": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C01092E": 2
+},
+"starts": {
+"8C01092E": "heaproot"
+}
+},
+"067-T40217N-BANGAI-O": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C01093A": 3
+},
+"starts": {
+"8C01093A": "heaproot"
+}
+},
+"094-T41802M-BOKU-DORAEMON": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 3,
+"f_words": 0,
+"function": 2348876804,
+"other_routes": [
+2348875904
+],
+"start_call": 2348876858,
+"start_level": 2,
+"start_target": 2348876120,
+"stop_call": 2348876854,
+"stop_depth": 4,
+"stop_target": 2348877088
+}
+],
+"reach": 31,
+"start_set": 3,
+"start_sites": {
+"8C010474": 1
+},
+"starts": {
+"8C010474": "heaproot"
+}
+},
+"095-T41202M-BOKU-NO-TENNIS-JINSEI": null,
+"1017-MK-51010-RIPPIN-RIDERS": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 1,
+"start_sites": {
+"8C081880": 0
+},
+"starts": {
+"8C081880": "root"
+}
+},
+"1018-T22901D-50-ROADSTERS": {
+"heap_guards": [],
+"hits": [],
+"reach": 37,
+"start_set": 1,
+"start_sites": {
+"8C0155C0": 0
+},
+"starts": {
+"8C0155C0": "root"
+}
+},
+"1019-T22901N-ROADSTERS-RC7": {
+"heap_guards": [],
+"hits": [],
+"reach": 36,
+"start_set": 1,
+"start_sites": {
+"8C015440": 0
+},
+"starts": {
+"8C015440": "root"
+}
+},
+"1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C01058C": 0
+},
+"starts": {
+"8C01058C": "heap"
+}
+},
+"1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 1,
+"start_sites": {
+"8C010574": 0
+},
+"starts": {
+"8C010574": "heap"
+}
+},
+"1024-T40001M-RUNE-CASTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 62,
+"start_set": 3,
+"start_sites": {
+"8C011B18": 1
+},
+"starts": {
+"8C011B18": "heaproot"
+}
+},
+"1026-9D-0800-50-RUSH-2049": {
+"heap_guards": [],
+"hits": [],
+"reach": 22,
+"start_set": 3,
+"start_sites": {
+"8C0392CC": 1
+},
+"starts": {
+"8C0392CC": "root"
+}
+},
+"1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C159DA0": 1
+},
+"starts": {
+"8C159DA0": "heaproot"
+}
+},
+"1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C159DA0": 1
+},
+"starts": {
+"8C159DA0": "heaproot"
+}
+},
+"1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 4,
+"start_sites": {
+"8C039280": 1
+},
+"starts": {
+"8C039280": "root"
+}
+},
+"1068-T-9707N-RUSH-2049": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C039280": 1
+},
+"starts": {
+"8C039280": "root"
+}
+},
+"107-T45801M-PACHITTECHONMAGE": null,
+"1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+"heap_guards": [],
+"hits": [],
+"reach": 622,
+"start_set": 3,
+"start_sites": {
+"8C015658": 1
+},
+"starts": {
+"8C015658": "root"
+}
+},
+"1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+"heap_guards": [],
+"hits": [],
+"reach": 120,
+"start_set": 3,
+"start_sites": {
+"8C01579C": 1
+},
+"starts": {
+"8C01579C": "root"
+}
+},
+"1079-MK-5105350-SEGAGT": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C010F88": 3
+},
+"starts": {
+"8C010F88": "heaproot"
+}
+},
+"1080-MK-51053-SEGAGT": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C010C3C": 3
+},
+"starts": {
+"8C010C3C": "heaproot"
+}
+},
+"1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C010CCC": 3
+},
+"starts": {
+"8C010CCC": "heaproot"
+}
+},
+"1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C010C34": 3
+},
+"starts": {
+"8C010C34": "heaproot"
+}
+},
+"1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C012AB4": 1
+},
+"starts": {
+"8C012AB4": "heaproot"
+}
+},
+"1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": null,
+"1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": null,
+"1094-MK51083-50-SWWS-2000-EE": null,
+"1096-6107747-RAYBLADE-TRIAL1": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 0,
+"f_words": 1,
+"function": 2349007444,
+"other_routes": [
+2348908672
+],
+"start_call": 2349007462,
+"start_level": 1,
+"start_target": 2348910316,
+"stop_call": 2349007456,
+"stop_depth": 3,
+"stop_target": 2348911608
+}
+],
+"reach": 11,
+"start_set": 4,
+"start_sites": {
+"8C018AD0": 1
+},
+"starts": {
+"8C018AD0": "heaproot"
+}
+},
+"1097-T42201M-RAYBLADE": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 1,
+"function": 2349071574,
+"other_routes": [
+2348941524
+],
+"start_call": 2349071590,
+"start_level": 1,
+"start_target": 2348944540,
+"stop_call": 2349071584,
+"stop_depth": 4,
+"stop_target": 2348945932
+}
+],
+"reach": 13,
+"start_set": 4,
+"start_sites": {
+"8C021488": 1
+},
+"starts": {
+"8C021488": "heaproot"
+}
+},
+"1098-T15003M-EXPENDABLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 29,
+"start_set": 3,
+"start_sites": {
+"8C014900": 3
+},
+"starts": {
+"8C014900": "heaproot"
+}
+},
+"1102-T38805M-SENGOKUTURB-FID": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348882116,
+"other_routes": [
+2348877576,
+2348879188
+],
+"start_call": 2348882456,
+"start_level": 1,
+"start_target": 2348878602,
+"stop_call": 2348882252,
+"stop_depth": 4,
+"stop_target": 2348878456
+},
+{
+"boot_only": false,
+"f_sites": 3,
+"f_words": 0,
+"function": 2348877576,
+"other_routes": [
+2348879188,
+2348882116
+],
+"start_call": 2348877962,
+"start_level": 1,
+"start_target": 2348878602,
+"stop_call": 2348877706,
+"stop_depth": 4,
+"stop_target": 2348878456
+},
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348880554,
+"other_routes": [
+2348875904,
+2348881108
+],
+"start_call": 2348880736,
+"start_level": 2,
+"start_target": 2348882116,
+"stop_call": 2348880566,
+"stop_depth": 4,
+"stop_target": 2348878456
+},
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348879188,
+"other_routes": [
+2348875904,
+2348880554,
+2348881108
+],
+"start_call": 2348880496,
+"start_level": 2,
+"start_target": 2348877576,
+"stop_call": 2348880432,
+"stop_depth": 4,
+"stop_target": 2348878456
+}
+],
+"reach": 23,
+"start_set": 6,
+"start_sites": {
+"8C011B50": 4
+},
+"starts": {
+"8C011B50": "heaproot"
+}
+},
+"1107-T38802M-SEVENTH-CROSS": null,
+"1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 3,
+"start_sites": {
+"8C010080": 1
+},
+"starts": {
+"8C010080": "heap"
+}
+},
+"1109-T8104D-58-SHADOWMAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C0D71C0": 3
+},
+"starts": {
+"8C0D71C0": "heaproot"
+}
+},
+"1110-T8104D-18-SHADOWMAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C0D6C24": 3
+},
+"starts": {
+"8C0D6C24": "heaproot"
+}
+},
+"1111-T-8106N-SHADOWMAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C0D7084": 3
+},
+"starts": {
+"8C0D7084": "heaproot"
+}
+},
+"1112-T-8106N-SHADOWMAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 20,
+"start_set": 4,
+"start_sites": {
+"8C0D6A1C": 3
+},
+"starts": {
+"8C0D6A1C": "heaproot"
+}
+},
+"1114-MK-5105950-SHENMUE": null,
+"1117-MK-5105950-SHENMUE": null,
+"1118-MK-51059-SHENMUE": null,
+"1121-MK-51059-SHENMUE": null,
+"1122-HDR-0016-SHENMUE": null,
+"1125-HDR-0016-SHENMUE": null,
+"1126-HDR-0016-SHENMUE": null,
+"1127-MK-5118450-SHENMUE2-EU": null,
+"1131-HDR-0164-SHENMUE2": null,
+"1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348876892,
+"other_routes": [
+2348877260
+],
+"start_call": 2348876930,
+"start_level": 1,
+"start_target": 2348876580,
+"stop_call": 2348876926,
+"stop_depth": 3,
+"stop_target": 2348878328
+}
+],
+"reach": 11,
+"start_set": 4,
+"start_sites": {
+"8C010894": 2
+},
+"starts": {
+"8C010894": "heaproot"
+}
+},
+"1146-6107134-SHUTOKOU-BATTLE": null,
+"1147-T30801M-SHUTOKOU-BATTLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 1,
+"start_sites": {
+"8C0102C0": 0
+},
+"starts": {
+"8C0102C0": "heaproot"
+}
+},
+"1167-T15104D-50-SLAVE-ZERO": null,
+"1168-T15106N-SLAVE-ZERO": null,
+"1169-T15106N-SLAVE-ZERO": null,
+"1173-MK-5101050-SNOW-SURFERS": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C081BC0": 1
+},
+"starts": {
+"8C081BC0": "root"
+}
+},
+"1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C014CE0": 1
+},
+"starts": {
+"8C014CE0": "root"
+}
+},
+"1195-T41401D-50-SOUL-FIGHTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 22,
+"start_set": 3,
+"start_sites": {
+"8C0307DC": 1
+},
+"starts": {
+"8C0307DC": "heap"
+}
+},
+"1196-T41401N-SOUL-FIGHTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 21,
+"start_set": 3,
+"start_sites": {
+"8C030220": 1
+},
+"starts": {
+"8C030220": "heap"
+}
+},
+"1204-T-8112D-50-SOUTH-PARK-RALLY": null,
+"1205-T-8116N-SOUTH-PARK-RALLY": null,
+"1208-6107368-SPACECHANNEL5": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C03F560": 1
+},
+"starts": {
+"8C03F560": "heaproot"
+}
+},
+"1209-HDR-0029-SPACECHANNEL5": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C052724": 1
+},
+"starts": {
+"8C052724": "heaproot"
+}
+},
+"1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+"heap_guards": [],
+"hits": [],
+"reach": 41,
+"start_set": 4,
+"start_sites": {
+"8C04F1C8": 3
+},
+"starts": {
+"8C04F1C8": "root"
+}
+},
+"1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+"heap_guards": [],
+"hits": [],
+"reach": 42,
+"start_set": 1,
+"start_sites": {
+"8C0248E0": 0
+},
+"starts": {
+"8C0248E0": "heaproot"
+}
+},
+"1218-T17702D-50-SPEED-DEVILS": {
+"heap_guards": [
+"8C01D710"
+],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931492,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+},
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931540,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+},
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931660,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+},
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931708,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+},
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931732,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+},
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931780,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+},
+{
+"boot_only": false,
+"f_sites": 8,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931804,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729904
+}
+],
+"reach": 202,
+"start_set": 8,
+"start_sites": {
+"8C01D6E0": 11
+},
+"starts": {
+"8C01D6E0": "heaproot"
+}
+},
+"1219-T17702M-SPEED-DEVILS": {
+"heap_guards": [
+"8C01D70C"
+],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931460,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931508,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931628,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931676,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931700,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931748,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931264,
+"other_routes": [],
+"start_call": 2348931772,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931372,
+"stop_depth": 2,
+"stop_target": 2349729520
+}
+],
+"reach": 200,
+"start_set": 6,
+"start_sites": {
+"8C01D6E0": 11
+},
+"starts": {
+"8C01D6E0": "heaproot"
+}
+},
+"1220-T17702N-SPEED-DEVILS": {
+"heap_guards": [
+"8C01D710"
+],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931492,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931540,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931660,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931708,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931732,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931780,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+},
+{
+"boot_only": false,
+"f_sites": 5,
+"f_words": 2,
+"function": 2348931296,
+"other_routes": [],
+"start_call": 2348931804,
+"start_level": 0,
+"start_target": 2348930784,
+"stop_call": 2348931404,
+"stop_depth": 2,
+"stop_target": 2349729392
+}
+],
+"reach": 199,
+"start_set": 6,
+"start_sites": {
+"8C01D6E0": 11
+},
+"starts": {
+"8C01D6E0": "heaproot"
+}
+},
+"1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C015058": 1
+},
+"starts": {
+"8C015058": "root"
+}
+},
+"1223-T13008N-SPIDER-MAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 52,
+"start_set": 3,
+"start_sites": {
+"8C063500": 1
+},
+"starts": {
+"8C063500": "heaproot"
+}
+},
+"1224-T13008N-SPIDER-MAN": {
+"heap_guards": [],
+"hits": [],
+"reach": 76,
+"start_set": 3,
+"start_sites": {
+"8C063460": 1
+},
+"starts": {
+"8C063460": "heaproot"
+}
+},
+"1230-6107181-STAR-GLADIATOR-2": null,
+"1231-T1204M-STAR-GLADIATOR-2": null,
+"1232-T13010D-05-STAR-WARS-DEMOLITION": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 2,
+"start_sites": {
+"8C0C0820": 1
+},
+"starts": {
+"8C0C0820": "root"
+}
+},
+"1233-T23003N-STAR-WARS-DEMOLITION": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 2,
+"start_sites": {
+"8C0C0BC0": 1
+},
+"starts": {
+"8C0C0BC0": "root"
+}
+},
+"1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+"heap_guards": [],
+"hits": [],
+"reach": 23,
+"start_set": 2,
+"start_sites": {
+"8C07A060": 2
+},
+"starts": {
+"8C07A060": "root"
+}
+},
+"1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+"heap_guards": [],
+"hits": [],
+"reach": 23,
+"start_set": 2,
+"start_sites": {
+"8C07A0C0": 2
+},
+"starts": {
+"8C07A0C0": "root"
+}
+},
+"1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": null,
+"1237-T23001N-STAR-WARS-EPISODE-1-RACER": null,
+"125-T44406M-CARDOFDESTINY": null,
+"1251-T15111N-STRIKER-PRO-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 1,
+"start_sites": {
+"8C010360": 0
+},
+"starts": {
+"8C010360": "heaproot"
+}
+},
+"1252-T22904D-50-STUNT-GP": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 3,
+"start_sites": {
+"8C03C70E": 1
+},
+"starts": {
+"8C03C70E": "heap"
+}
+},
+"1264-T15006M-SUPER-EURO-SOCCER-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 34,
+"start_set": 17,
+"start_sites": {
+"8C02998C": 2
+},
+"starts": {
+"8C02998C": "heaproot"
+}
+},
+"1280-HDR-0013-SUPER-SPEED-RACING": null,
+"1282-T17721D-50-SURF-ROCKET-RACERS": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 4,
+"start_sites": {
+"8C1F90E0": 1
+},
+"starts": {
+"8C1F90E0": "root"
+}
+},
+"1283-T40216N-SURF-ROCKET-RACERS": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 4,
+"start_sites": {
+"8C1F9060": 1
+},
+"starts": {
+"8C1F9060": "root"
+}
+},
+"1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+"heap_guards": [],
+"hits": [],
+"reach": 43,
+"start_set": 2,
+"start_sites": {
+"8C081548": 1
+},
+"starts": {
+"8C081548": "root"
+}
+},
+"1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+"heap_guards": [],
+"hits": [],
+"reach": 45,
+"start_set": 2,
+"start_sites": {
+"8C0817A0": 1
+},
+"starts": {
+"8C0817A0": "root"
+}
+},
+"1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": null,
+"1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": null,
+"1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": null,
+"1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": null,
+"1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": null,
+"1294-T1237M-SYDNEY2000": null,
+"1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": null,
+"1296-T36808N-SYDNEY-2000": null,
+"130-T46901M-SEIMATAISEN": null,
+"1302-T44401M-TANTEISHINSHIDASH": {
+"heap_guards": [],
+"hits": [],
+"reach": 73,
+"start_set": 3,
+"start_sites": {
+"8C0136E4": 3
+},
+"starts": {
+"8C0136E4": "heaproot"
+}
+},
+"1303-T44401M-TANTEISHINSHIDASH": {
+"heap_guards": [],
+"hits": [],
+"reach": 73,
+"start_set": 3,
+"start_sites": {
+"8C0136E4": 3
+},
+"starts": {
+"8C0136E4": "heaproot"
+}
+},
+"131-T40602N-CENTIPEDE": {
+"heap_guards": [],
+"hits": [],
+"reach": 155,
+"start_set": 4,
+"start_sites": {
+"8C066C30": 1
+},
+"starts": {
+"8C066C30": "heaproot"
+}
+},
+"1312-T15102N-TEST-DRIVE-6": {
+"heap_guards": [],
+"hits": [],
+"reach": 36,
+"start_set": 3,
+"start_sites": {
+"8C06D180": 1
+},
+"starts": {
+"8C06D180": "heaproot"
+}
+},
+"1313-T15123N-TEST-DRIVE-LE-MANS": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C0100D0": 3
+},
+"starts": {
+"8C0100D0": "root"
+}
+},
+"1314-T15110N-TEST-DRIVE-V-RALLY": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C0B3274": 1
+},
+"starts": {
+"8C0B3274": "root"
+}
+},
+"1315-T20801M-TETRIS-4D": null,
+"1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 1,
+"start_sites": {
+"8C0102C0": 0
+},
+"starts": {
+"8C0102C0": "heaproot"
+}
+},
+"1324-T40202N-TOKYO-XTREME-RACER": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 1,
+"start_sites": {
+"8C0102C0": 0
+},
+"starts": {
+"8C0102C0": "heaproot"
+}
+},
+"1326-T45002D-05-ROGUE-SPEAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 1,
+"start_sites": {
+"8C010238": 0
+},
+"starts": {
+"8C010238": "root"
+}
+},
+"1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+"heap_guards": [],
+"hits": [],
+"reach": 44,
+"start_set": 3,
+"start_sites": {
+"8C060EC0": 1
+},
+"starts": {
+"8C060EC0": "heaproot"
+}
+},
+"1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C062DE0": 1
+},
+"starts": {
+"8C062DE0": "heaproot"
+}
+},
+"1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C062DC0": 1
+},
+"starts": {
+"8C062DC0": "heaproot"
+}
+},
+"1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C062DE0": 1
+},
+"starts": {
+"8C062DE0": "heaproot"
+}
+},
+"1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+"heap_guards": [],
+"hits": [],
+"reach": 44,
+"start_set": 3,
+"start_sites": {
+"8C060EC0": 1
+},
+"starts": {
+"8C060EC0": "heaproot"
+}
+},
+"1352-HDR-0052-TOY-RANGER": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C050A50": 1
+},
+"starts": {
+"8C050A50": "heaproot"
+}
+},
+"1354-MK-5102050-TOY-COMMANDER": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C04E8CE": 1
+},
+"starts": {
+"8C04E8CE": "heaproot"
+}
+},
+"1355-MK-57020-TOY-COMMANDER": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C04E8D6": 1
+},
+"starts": {
+"8C04E8D6": "heaproot"
+}
+},
+"1356-MK-5114950-TOY-RACER": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C05DAFE": 1
+},
+"starts": {
+"8C05DAFE": "heaproot"
+}
+},
+"1358-T-8101D-50-TRICKSTYLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 2,
+"start_sites": {
+"8C0BD388": 1
+},
+"starts": {
+"8C0BD388": "root"
+}
+},
+"1359-T-8102N-TRICKSTYLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 2,
+"start_sites": {
+"8C0BC900": 1
+},
+"starts": {
+"8C0BC900": "root"
+}
+},
+"1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C01EA28": 1
+},
+"starts": {
+"8C01EA28": "root"
+}
+},
+"1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 3,
+"start_sites": {
+"8C01F3C4": 1
+},
+"starts": {
+"8C01F3C4": "root"
+}
+},
+"1370-MK-5109505-UEFA-DREAM-SOCCER": null,
+"1376-HDR-0156-US-SHENMUE": null,
+"1379-HDR-0156-US-SHENMUE": null,
+"1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 1,
+"start_sites": {
+"8C010C38": 0
+},
+"starts": {
+"8C010C38": "heaproot"
+}
+},
+"1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C010CE0": 0
+},
+"starts": {
+"8C010CE0": "heaproot"
+}
+},
+"1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 1,
+"start_sites": {
+"8C010BE0": 0
+},
+"starts": {
+"8C010BE0": "heaproot"
+}
+},
+"1388-T15113D-50-UNREAL-TOURNAMENT": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C05B0C0": 2
+},
+"starts": {
+"8C05B0C0": "root"
+}
+},
+"1389-T15125N-UNREAL-TOURNAMENT": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C010238": 1
+},
+"starts": {
+"8C010238": "heaproot"
+}
+},
+"1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C0B2C44": 1
+},
+"starts": {
+"8C0B2C44": "root"
+}
+},
+"1395-T-8110D-50-VANISHING-POINT": null,
+"1396-T-8110N-VANISHING-POINT": null,
+"1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C05B720": 1
+},
+"starts": {
+"8C05B720": "root"
+}
+},
+"1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C05BA60": 1
+},
+"starts": {
+"8C05BA60": "root"
+}
+},
+"1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C05BA60": 1
+},
+"starts": {
+"8C05BA60": "root"
+}
+},
+"142-T36814D-87-CHICKEN-RUN": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C0138A8": 1
+},
+"starts": {
+"8C0138A8": "root"
+}
+},
+"1421-6107801-VISUALPARK": {
+"heap_guards": [
+"8C219FF8",
+"8C21A000"
+],
+"hits": [],
+"reach": 18,
+"start_set": 4,
+"start_sites": {
+"8C219FE0": 1
+},
+"starts": {
+"8C219FE0": "heaproot"
+}
+},
+"1424-T-8103N-50-WWF-ATTITUDE": null,
+"1426-T-8103N-WWF-ATTITUDE": null,
+"143-T36814D-05-CHICKEN-RUN": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C01385C": 1
+},
+"starts": {
+"8C01385C": "root"
+}
+},
+"1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+"heap_guards": [],
+"hits": [],
+"reach": 16,
+"start_set": 3,
+"start_sites": {
+"8C0670A0": 1
+},
+"starts": {
+"8C0670A0": "heaproot"
+}
+},
+"1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+"heap_guards": [],
+"hits": [],
+"reach": 16,
+"start_set": 3,
+"start_sites": {
+"8C0670E0": 1
+},
+"starts": {
+"8C0670E0": "heaproot"
+}
+},
+"1436-MK-51027A-SEGA-DREAMCAST-BROWSER": null,
+"1437-MK-51027-SEGA-DREAMCAST-BROWSER": null,
+"1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": null,
+"1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": null,
+"144-T36811N-CHICKEN-RUN": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C013828": 1
+},
+"starts": {
+"8C013828": "root"
+}
+},
+"1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": null,
+"1443-T40504D-50-WETRIXPLUS": null,
+"1444-T8111N-WETRIXPLUS": null,
+"1445-6107179-WHATS-SHENMUE": null,
+"1446-T36811D-05-WWTBAM": null,
+"1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 3,
+"start_sites": {
+"8C18437C": 1
+},
+"starts": {
+"8C18437C": "heaproot"
+}
+},
+"1467-T15126N-XTREME-SPORTS": {
+"heap_guards": [],
+"hits": [],
+"reach": 636,
+"start_set": 3,
+"start_sites": {
+"8C01565C": 1
+},
+"starts": {
+"8C01565C": "root"
+}
+},
+"1469-6108099-YS-GAME-WORKS-VOL-1": null,
+"1473-T19706M-YUME-NO-TSUBASA": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": true,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348930100,
+"other_routes": [],
+"start_call": 2348930296,
+"start_level": 1,
+"start_target": 2348931348,
+"stop_call": 2348930256,
+"stop_depth": 4,
+"stop_target": 2348932848
+}
+],
+"reach": 16,
+"start_set": 3,
+"start_sites": {
+"8C0252F8": 1
+},
+"starts": {
+"8C0252F8": "heaproot"
+}
+},
+"1474-T27801M-PERPETUAL-BLUE": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 2,
+"start_sites": {
+"8C057108": 1
+},
+"starts": {
+"8C057108": "heap"
+}
+},
+"1481-T43301M-ZUSAR-VASAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 56,
+"start_set": 3,
+"start_sites": {
+"8C04A170": 2
+},
+"starts": {
+"8C04A170": "heaproot"
+}
+},
+"1482-6107846-ZUSAR-VASAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 46,
+"start_set": 3,
+"start_sites": {
+"8C04145C": 2
+},
+"starts": {
+"8C04145C": "heaproot"
+}
+},
+"152-6107384-CHUCHUTENTOU": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C01E420": 2
+},
+"starts": {
+"8C01E420": "heaproot"
+}
+},
+"153-HDR-0039-CHUCHUROCKET": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C01E200": 1
+},
+"starts": {
+"8C01E200": "heaproot"
+}
+},
+"154-MK-5104950-CHUCHU-ROCKET": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C01EDC0": 2
+},
+"starts": {
+"8C01EDC0": "heaproot"
+}
+},
+"155-MK-51049-CHUCHU-ROCKET": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C01E820": 1
+},
+"starts": {
+"8C01E820": "heaproot"
+}
+},
+"156-T16603M-CLEOPATRA-FORTUNE": null,
+"159-T19704M-CLOSE-TO": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": true,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348944144,
+"other_routes": [],
+"start_call": 2348944318,
+"start_level": 1,
+"start_target": 2348945376,
+"stop_call": 2348944284,
+"stop_depth": 4,
+"stop_target": 2348946784
+}
+],
+"reach": 16,
+"start_set": 3,
+"start_sites": {
+"8C0294A0": 1
+},
+"starts": {
+"8C0294A0": "heaproot"
+}
+},
+"160-T44903D-50-COASTER-WORKS": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C0260A0": 0
+},
+"starts": {
+"8C0260A0": "heaproot"
+}
+},
+"161-T15128N-COASTER-WORKS": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C025A5C": 2
+},
+"starts": {
+"8C025A5C": "heaproot"
+}
+},
+"167-T46604D-CONFLICT-ZONE": {
+"heap_guards": [],
+"hits": [],
+"reach": 57,
+"start_set": 3,
+"start_sites": {
+"8C0AD7C4": 3
+},
+"starts": {
+"8C0AD7C4": "root"
+}
+},
+"168-T17721N-CONFLICT-ZONE": {
+"heap_guards": [],
+"hits": [],
+"reach": 57,
+"start_set": 3,
+"start_sites": {
+"8C0AD418": 3
+},
+"starts": {
+"8C0AD418": "root"
+}
+},
+"169-6107174-COOL-BOARDERS-BURRRN": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 1,
+"start_sites": {
+"8C0631E0": 0
+},
+"starts": {
+"8C0631E0": "root"
+}
+},
+"170-T36901M-COOL-BOARDERS-BURRRN": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 1,
+"start_sites": {
+"8C07BAA0": 0
+},
+"starts": {
+"8C07BAA0": "root"
+}
+},
+"183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+"heap_guards": [
+"8C1701B8",
+"8C1701C0"
+],
+"hits": [],
+"reach": 12,
+"start_set": 4,
+"start_sites": {
+"8C1701A0": 1
+},
+"starts": {
+"8C1701A0": "heaproot"
+}
+},
+"206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 2,
+"start_sites": {
+"8C1456E8": 1
+},
+"starts": {
+"8C1456E8": "root"
+}
+},
+"207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 2,
+"start_sites": {
+"8C14B828": 1
+},
+"starts": {
+"8C14B828": "root"
+}
+},
+"220-T9501N-50-DEADLY-SKIES": null,
+"226-T17704D-05-DEEP-FIGHTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 162,
+"start_set": 2,
+"start_sites": {
+"8C13FF08": 1
+},
+"starts": {
+"8C13FF08": "root"
+}
+},
+"228-T17704D-09-DEEP-FIGHTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 164,
+"start_set": 3,
+"start_sites": {
+"8C140248": 1
+},
+"starts": {
+"8C140248": "root"
+}
+},
+"230-T17704D-18-DEEP-FIGHTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 162,
+"start_set": 2,
+"start_sites": {
+"8C13FF08": 1
+},
+"starts": {
+"8C13FF08": "root"
+}
+},
+"232-T17705N-DEEP-FIGHTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 162,
+"start_set": 2,
+"start_sites": {
+"8C13FA88": 1
+},
+"starts": {
+"8C13FA88": "root"
+}
+},
+"235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": null,
+"236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+"heap_guards": [],
+"hits": [],
+"reach": 49,
+"start_set": 2,
+"start_sites": {
+"8C084780": 1
+},
+"starts": {
+"8C084780": "heaproot"
+}
+},
+"239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+"heap_guards": [
+"8C21E0D8",
+"8C21E0E0"
+],
+"hits": [],
+"reach": 12,
+"start_set": 4,
+"start_sites": {
+"8C21E0C0": 1
+},
+"starts": {
+"8C21E0C0": "heaproot"
+}
+},
+"240-T14305M-NASUBI-NO-HEYA": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348880302,
+"other_routes": [
+2348875936
+],
+"start_call": 2348880342,
+"start_level": 2,
+"start_target": 2348876248,
+"stop_call": 2348880336,
+"stop_depth": 3,
+"stop_target": 2348876646
+}
+],
+"reach": 16,
+"start_set": 3,
+"start_sites": {
+"8C01028C": 1
+},
+"starts": {
+"8C01028C": "heaproot"
+}
+},
+"243-T37001M-MY-TRACKMAN": null,
+"251-T36813D-50-102-DALMATIANS": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2349277632,
+"other_routes": [
+2348875904,
+2349198996
+],
+"start_call": 2349277700,
+"start_level": 1,
+"start_target": 2349275616,
+"stop_call": 2349277674,
+"stop_depth": 3,
+"stop_target": 2349284064
+}
+],
+"reach": 11,
+"start_set": 6,
+"start_sites": {
+"8C073960": 3
+},
+"starts": {
+"8C073960": "root"
+}
+},
+"252-T36803N-102-DALMATIANS": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": false,
+"f_sites": 1,
+"f_words": 0,
+"function": 2349276416,
+"other_routes": [
+2348875904,
+2349198932
+],
+"start_call": 2349276484,
+"start_level": 1,
+"start_target": 2349274400,
+"stop_call": 2349276458,
+"stop_depth": 3,
+"stop_target": 2349282720
+}
+],
+"reach": 11,
+"start_set": 6,
+"start_sites": {
+"8C073420": 2
+},
+"starts": {
+"8C073420": "root"
+}
+},
+"255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+"heap_guards": [],
+"hits": [],
+"reach": 55,
+"start_set": 3,
+"start_sites": {
+"8C014CC6": 1
+},
+"starts": {
+"8C014CC6": "heaproot"
+}
+},
+"257-T13005D-05-BUZZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 92,
+"start_set": 3,
+"start_sites": {
+"8C015F5E": 1
+},
+"starts": {
+"8C015F5E": "heaproot"
+}
+},
+"258-T13007N-BUZZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C015E9E": 1
+},
+"starts": {
+"8C015E9E": "heaproot"
+}
+},
+"259-T13005D-18-BUZZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 3,
+"start_sites": {
+"8C015F5E": 1
+},
+"starts": {
+"8C015F5E": "heaproot"
+}
+},
+"260-T13005D-09-BUZZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 3,
+"start_sites": {
+"8C015F5E": 1
+},
+"starts": {
+"8C015F5E": "heaproot"
+}
+},
+"265-T9101M-DOGU-SENKI-HAOH": null,
+"268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+"heap_guards": [],
+"hits": [],
+"reach": 19,
+"start_set": 4,
+"start_sites": {
+"8C011610": 2
+},
+"starts": {
+"8C011610": "heaproot"
+}
+},
+"272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+"heap_guards": [
+"8C071878",
+"8C071880"
+],
+"hits": [],
+"reach": 18,
+"start_set": 4,
+"start_sites": {
+"8C071860": 1
+},
+"starts": {
+"8C071860": "heaproot"
+}
+},
+"274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+"heap_guards": [
+"8C07E278",
+"8C07E280"
+],
+"hits": [],
+"reach": 18,
+"start_set": 4,
+"start_sites": {
+"8C07E260": 1
+},
+"starts": {
+"8C07E260": "heaproot"
+}
+},
+"276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+"heap_guards": [
+"8C086B18",
+"8C086B20"
+],
+"hits": [],
+"reach": 16,
+"start_set": 4,
+"start_sites": {
+"8C086B00": 1
+},
+"starts": {
+"8C086B00": "heaproot"
+}
+},
+"279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+"heap_guards": [
+"8C09C21A",
+"8C09C222"
+],
+"hits": [],
+"reach": 20,
+"start_set": 4,
+"start_sites": {
+"8C09C200": 1
+},
+"starts": {
+"8C09C200": "heaproot"
+}
+},
+"282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C013124": 3
+},
+"starts": {
+"8C013124": "heaproot"
+}
+},
+"283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+"heap_guards": [],
+"hits": [],
+"reach": 27,
+"start_set": 3,
+"start_sites": {
+"8C087468": 3
+},
+"starts": {
+"8C087468": "root"
+}
+},
+"284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+"heap_guards": [],
+"hits": [],
+"reach": 28,
+"start_set": 3,
+"start_sites": {
+"8C0877A8": 3
+},
+"starts": {
+"8C0877A8": "root"
+}
+},
+"285-T12503D-50-DRAGONS-BLOOD": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C013108": 3
+},
+"starts": {
+"8C013108": "heaproot"
+}
+},
+"292-6107055-Dream-Passport": null,
+"302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+"heap_guards": [
+"8C07CDF8",
+"8C07CE00"
+],
+"hits": [],
+"reach": 15,
+"start_set": 4,
+"start_sites": {
+"8C07CDE0": 1
+},
+"starts": {
+"8C07CDE0": "heaproot"
+}
+},
+"305-610711003-DREAMCAST-EXPRESS-VOL3": {
+"heap_guards": [
+"8C079878",
+"8C079880"
+],
+"hits": [],
+"reach": 19,
+"start_set": 4,
+"start_sites": {
+"8C079860": 1
+},
+"starts": {
+"8C079860": "heaproot"
+}
+},
+"308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+"heap_guards": [
+"8C07CF38",
+"8C07CF40"
+],
+"hits": [],
+"reach": 15,
+"start_set": 4,
+"start_sites": {
+"8C07CF20": 1
+},
+"starts": {
+"8C07CF20": "heaproot"
+}
+},
+"325-832006946-DREAMKEY31PORTUGAL": null,
+"327-832004646-DREAMKEY2-C": {
+"heap_guards": [],
+"hits": [],
+"reach": 19,
+"start_set": 3,
+"start_sites": {
+"8C0AAB84": 1
+},
+"starts": {
+"8C0AAB84": "heaproot"
+}
+},
+"333-8320021-50-DREAMON-HW2": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C016A58": 1
+},
+"starts": {
+"8C016A58": "heaproot"
+}
+},
+"336-8320002-50-DREAMON-1": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C014420": 1
+},
+"starts": {
+"8C014420": "heap"
+}
+},
+"337-8320028-50-DREAMON10": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C0149EC": 1
+},
+"starts": {
+"8C0149EC": "heap"
+}
+},
+"340-8320032-50-DREAMON-11": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C014AAC": 1
+},
+"starts": {
+"8C014AAC": "heap"
+}
+},
+"343-8320043-50-DREAMON-14": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C014ADC": 1
+},
+"starts": {
+"8C014ADC": "heap"
+}
+},
+"349-8320001-50-DREAMON-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C014420": 1
+},
+"starts": {
+"8C014420": "heap"
+}
+},
+"354-8320011-50-DREAMON-4": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C016110": 1
+},
+"starts": {
+"8C016110": "heaproot"
+}
+},
+"355-8320012-50-DREAMON-5": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C016A4C": 1
+},
+"starts": {
+"8C016A4C": "heaproot"
+}
+},
+"372-T8119D-50-ECW-ANARCHY-RULZ": null,
+"373-T-8114N-ECW-ANARCHY-RULZ": null,
+"374-T-8111D-50-ECW-HARDCORE-REVOLUTION": null,
+"375-T-8111D-58-ECW-HARDCORE-REVOLUTION": null,
+"376-T-8112N-ECW-HARDCORE-REVOLUTION": null,
+"379-T9505N-ESPN-NBA2NIGHT": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C010238": 1
+},
+"starts": {
+"8C010238": "heaproot"
+}
+},
+"380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C033210": 1
+},
+"starts": {
+"8C033210": "root"
+}
+},
+"381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C033724": 1
+},
+"starts": {
+"8C033724": "root"
+}
+},
+"382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C033234": 1
+},
+"starts": {
+"8C033234": "root"
+}
+},
+"413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+"heap_guards": [],
+"hits": [],
+"reach": 27,
+"start_set": 3,
+"start_sites": {
+"8C09AD00": 2
+},
+"starts": {
+"8C09AD00": "heaproot"
+}
+},
+"415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+"heap_guards": [],
+"hits": [],
+"reach": 27,
+"start_set": 3,
+"start_sites": {
+"8C09AC60": 1
+},
+"starts": {
+"8C09AC60": "heaproot"
+}
+},
+"416-T46605D-71-EVILTWIN": null,
+"417-T46605D-80-EVILTWIN": null,
+"422-T22903D-50-EOS": {
+"heap_guards": [],
+"hits": [],
+"reach": 46,
+"start_set": 1,
+"start_sites": {
+"8C018B5C": 0
+},
+"starts": {
+"8C018B5C": "root"
+}
+},
+"423-T44404M-EXODUSGUILTYNEOS": null,
+"424-T15104N-EXPENDABLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 21,
+"start_set": 3,
+"start_sites": {
+"8C0149AC": 4
+},
+"starts": {
+"8C0149AC": "heaproot"
+}
+},
+"425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+"heap_guards": [],
+"hits": [],
+"reach": 36,
+"start_set": 3,
+"start_sites": {
+"8C0CCF40": 1
+},
+"starts": {
+"8C0CCF40": "heap"
+}
+},
+"426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 27,
+"start_set": 3,
+"start_sites": {
+"8C03E540": 1
+},
+"starts": {
+"8C03E540": "heaproot"
+}
+},
+"427-T3001N-F1-WORLD-GRAND-PRIX": {
+"heap_guards": [],
+"hits": [],
+"reach": 28,
+"start_set": 3,
+"start_sites": {
+"8C03ED60": 1
+},
+"starts": {
+"8C03ED60": "heaproot"
+}
+},
+"428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+"heap_guards": [],
+"hits": [],
+"reach": 32,
+"start_set": 3,
+"start_sites": {
+"8C04D900": 1
+},
+"starts": {
+"8C04D900": "heaproot"
+}
+},
+"429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C04CF00": 1
+},
+"starts": {
+"8C04CF00": "heaproot"
+}
+},
+"430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 30,
+"start_set": 3,
+"start_sites": {
+"8C04D8C0": 1
+},
+"starts": {
+"8C04D8C0": "heaproot"
+}
+},
+"431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 27,
+"start_set": 3,
+"start_sites": {
+"8C03F200": 1
+},
+"starts": {
+"8C03F200": "heaproot"
+}
+},
+"432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 28,
+"start_set": 3,
+"start_sites": {
+"8C03F160": 1
+},
+"starts": {
+"8C03F160": "heaproot"
+}
+},
+"439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": null,
+"441-36802D-80-FIGHTING-FORCE-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C013B80": 0
+},
+"starts": {
+"8C013B80": "heaproot"
+}
+},
+"442-36802D-18-FIGHTING-FORCE-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C013B80": 0
+},
+"starts": {
+"8C013B80": "heaproot"
+}
+},
+"443-36801N-FIGHTING-FORCE-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C013C40": 0
+},
+"starts": {
+"8C013C40": "heaproot"
+}
+},
+"444-36801N-FIGHTING-FORCE-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C013B80": 0
+},
+"starts": {
+"8C013B80": "heaproot"
+}
+},
+"449-T18805M-FIRE-PROWRESTLING-D": {
+"heap_guards": [],
+"hits": [],
+"reach": 93,
+"start_set": 3,
+"start_sites": {
+"8C010DA0": 1
+},
+"starts": {
+"8C010DA0": "root"
+}
+},
+"454-T9105M-FISHEYESWILD": null,
+"455-MK-51007-CART-RACING": null,
+"457-T-45003D50-VIVA-ROCK-VEGAS": {
+"heap_guards": [],
+"hits": [],
+"reach": 17,
+"start_set": 4,
+"start_sites": {
+"8C0B1460": 1
+},
+"starts": {
+"8C0B1460": "root"
+}
+},
+"458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": null,
+"459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": null,
+"464-T40214D-50-FREESTYLE-SCOOTER": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 4,
+"start_sites": {
+"8C0A4CC0": 1
+},
+"starts": {
+"8C0A4CC0": "root"
+}
+},
+"465-T40604N-FROGGER-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C0691AC": 1
+},
+"starts": {
+"8C0691AC": "root"
+}
+},
+"469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C012E90": 3
+},
+"starts": {
+"8C012E90": "heaproot"
+}
+},
+"470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": null,
+"473-HDR-0050-YAMAZAKI": {
+"heap_guards": [],
+"hits": [],
+"reach": 42,
+"start_set": 3,
+"start_sites": {
+"8C013724": 1
+},
+"starts": {
+"8C013724": "heaproot"
+}
+},
+"480-T3108M-GAROU-MARK-OF-THE-WOLVES": null,
+"481-T9707D-50-GAUNTLET-LEGENDS": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C0D12E0": 2
+},
+"starts": {
+"8C0D12E0": "heaproot"
+}
+},
+"482-T9710N-GAUNTLET-LEGENDS": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C0D0E20": 2
+},
+"starts": {
+"8C0D0E20": "heaproot"
+}
+},
+"483-51034-DREAMCAST-GENERATOR": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 3,
+"start_sites": {
+"8C010360": 1
+},
+"starts": {
+"8C010360": "heaproot"
+}
+},
+"484-51034-DREAMCAST-GENERATOR": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 3,
+"start_sites": {
+"8C010360": 1
+},
+"starts": {
+"8C010360": "heaproot"
+}
+},
+"495-T7008D-50-GIGA-WING": {
+"heap_guards": [],
+"hits": [],
+"reach": 26,
+"start_set": 3,
+"start_sites": {
+"8C02DF0C": 2
+},
+"starts": {
+"8C02DF0C": "heaproot"
+}
+},
+"496-6107358-GIGAWING": {
+"heap_guards": [],
+"hits": [],
+"reach": 17,
+"start_set": 3,
+"start_sites": {
+"8C02D090": 2
+},
+"starts": {
+"8C02D090": "heaproot"
+}
+},
+"497-T1208M-GIGAWING": {
+"heap_guards": [],
+"hits": [],
+"reach": 24,
+"start_set": 3,
+"start_sites": {
+"8C02D064": 2
+},
+"starts": {
+"8C02D064": "heaproot"
+}
+},
+"498-T1209N-GIGAWING": {
+"heap_guards": [],
+"hits": [],
+"reach": 17,
+"start_set": 3,
+"start_sites": {
+"8C02D06C": 2
+},
+"starts": {
+"8C02D06C": "heaproot"
+}
+},
+"502-HDR-0004-GODZILLA-GENERATIONS": null,
+"509-T40502D-93-GRAND-THEFT-AUTO-2": null,
+"511-T42102N-GRAND-THEFT-AUTO-2": null,
+"512-T17715D-GRANDIA2": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 3,
+"start_sites": {
+"8C0105D0": 1
+},
+"starts": {
+"8C0105D0": "heaproot"
+}
+},
+"515-T17716N-GRANDIA2": {
+"heap_guards": [],
+"hits": [],
+"reach": 15,
+"start_set": 3,
+"start_sites": {
+"8C0105D0": 1
+},
+"starts": {
+"8C0105D0": "heaproot"
+}
+},
+"522-T9503D-THE-GRINCH": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C0215AC": 5
+},
+"starts": {
+"8C0215AC": "root"
+}
+},
+"523-T9512N-THE-GRINCH": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C0213EC": 3
+},
+"starts": {
+"8C0213EC": "root"
+}
+},
+"524-T-2402M-GUILTY-GEAR-X": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C01012A": 1
+},
+"starts": {
+"8C01012A": "heap"
+}
+},
+"525-6107937-GUILTY-GEAR-X-SAMPLE": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 3,
+"start_sites": {
+"8C01012A": 1
+},
+"starts": {
+"8C01012A": "heap"
+}
+},
+"529-T13304M-GUNDAM-BATTLE-ONLINE": {
+"heap_guards": [],
+"hits": [],
+"reach": 17,
+"start_set": 3,
+"start_sites": {
+"8C010EF8": 1
+},
+"starts": {
+"8C010EF8": "heaproot"
+}
+},
+"530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C010EF8": 1
+},
+"starts": {
+"8C010EF8": "heaproot"
+}
+},
+"550-T2202M-HEISEI-MAJANSOU": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C01064C": 2
+},
+"starts": {
+"8C01064C": "heaproot"
+}
+},
+"571-T-9702D-50-HYDRO-THUNDER": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C0963DE": 1
+},
+"starts": {
+"8C0963DE": "root"
+}
+},
+"573-T-9702N-HYDRO-THUNDER": null,
+"574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": null,
+"581-T40701D-50-INCOMING": {
+"heap_guards": [],
+"hits": [],
+"reach": 98,
+"start_set": 3,
+"start_sites": {
+"8C0501E4": 3
+},
+"starts": {
+"8C0501E4": "heaproot"
+}
+},
+"582-T12503N-INCOMING": {
+"heap_guards": [],
+"hits": [],
+"reach": 98,
+"start_set": 3,
+"start_sites": {
+"8C0502E0": 3
+},
+"starts": {
+"8C0502E0": "heaproot"
+}
+},
+"583-T15001M-INCOMING": null,
+"587-T19505M-RYOKO-INOUE-ROOMMATE": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 2,
+"start_sites": {
+"8C01053C": 1
+},
+"starts": {
+"8C01053C": "heap"
+}
+},
+"596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": null,
+"597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": true,
+"f_sites": 1,
+"f_words": 0,
+"function": 2350251752,
+"other_routes": [],
+"start_call": 2350251782,
+"start_level": 0,
+"start_target": 2350226808,
+"stop_call": 2350251766,
+"stop_depth": 4,
+"stop_target": 2348922144
+}
+],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C159D78": 1
+},
+"starts": {
+"8C159D78": "heaproot"
+}
+},
+"599-T42501M-JRAPAT-FOR-DREAMCAST": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C0103F4": 4
+},
+"starts": {
+"8C0103F4": "root"
+}
+},
+"603-T-43401M-JAH-MONG": {
+"heap_guards": [],
+"hits": [],
+"reach": 18,
+"start_set": 3,
+"start_sites": {
+"8C014278": 2
+},
+"starts": {
+"8C014278": "heaproot"
+}
+},
+"604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C0BFF80": 1
+},
+"starts": {
+"8C0BFF80": "root"
+}
+},
+"605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C0BFCC0": 1
+},
+"starts": {
+"8C0BFCC0": "root"
+}
+},
+"606-T40902M-JETCOASTER-DREAM": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C024F70": 2
+},
+"starts": {
+"8C024F70": "heaproot"
+}
+},
+"607-T41201M-JETCOASTER-DREAM2": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C02E384": 2
+},
+"starts": {
+"8C02E384": "heaproot"
+}
+},
+"627-T20105M-KANON": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C01F910": 2
+},
+"starts": {
+"8C01F910": "heaproot"
+}
+},
+"628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+"heap_guards": [],
+"hits": [],
+"reach": 223,
+"start_set": 3,
+"start_sites": {
+"8C017B08": 3
+},
+"starts": {
+"8C017B08": "root"
+}
+},
+"629-T22902D-50-KAO-THE-KANGAROO": {
+"heap_guards": [],
+"hits": [],
+"reach": 230,
+"start_set": 3,
+"start_sites": {
+"8C017BD8": 3
+},
+"starts": {
+"8C017BD8": "root"
+}
+},
+"630-T22903N-KAO-THE-KANGAROO": {
+"heap_guards": [],
+"hits": [],
+"reach": 229,
+"start_set": 3,
+"start_sites": {
+"8C017BD8": 3
+},
+"starts": {
+"8C017BD8": "root"
+}
+},
+"647-T47303M-THE-KING-OF-FIGHTERS-2000": null,
+"648-T47304M-THE-KING-OF-FIGHTERS-2001": null,
+"649-T47305M-THE-KING-OF-FIGHTERS-2002": null,
+"650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C01017C": 1
+},
+"starts": {
+"8C01017C": "heaproot"
+}
+},
+"651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C01017C": 1
+},
+"starts": {
+"8C01017C": "heaproot"
+}
+},
+"653-T14306M-KITAHE-PHOTO-MEMORIES": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C010818": 1
+},
+"starts": {
+"8C010818": "heaproot"
+}
+},
+"658-T9905M-KONOHANA-TRUEREPORT": null,
+"659-T9906M-KONOHANA2": null,
+"662-T2106M-L-O-L": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C010244": 1
+},
+"starts": {
+"8C010244": "heaproot"
+}
+},
+"663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": null,
+"665-T44305N-THE-LAST-BLADE-2": null,
+"668-T15111D-50-LE-MANS-24-HOURS": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C0100D0": 3
+},
+"starts": {
+"8C0100D0": "root"
+}
+},
+"670-T36802N-SOUL-REAVER": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C128B20": 3
+},
+"starts": {
+"8C128B20": "heaproot"
+}
+},
+"671-T36802N-SOUL-REAVER": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C128B20": 3
+},
+"starts": {
+"8C128B20": "heaproot"
+}
+},
+"672-T36802N-SOUL-REAVER": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C128B20": 3
+},
+"starts": {
+"8C128B20": "heaproot"
+}
+},
+"673-T36802N-SOUL-REAVER": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C128B20": 3
+},
+"starts": {
+"8C128B20": "heaproot"
+}
+},
+"674-T36802N-SOUL-REAVER": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C128B20": 3
+},
+"starts": {
+"8C128B20": "heaproot"
+}
+},
+"677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C0100D0": 3
+},
+"starts": {
+"8C0100D0": "root"
+}
+},
+"681-T12501D-50-MDK2": {
+"heap_guards": [],
+"hits": [],
+"reach": 182,
+"start_set": 5,
+"start_sites": {
+"8C06943C": 1
+},
+"starts": {
+"8C06943C": "heaproot"
+}
+},
+"682-T12502N-MDK2": {
+"heap_guards": [],
+"hits": [],
+"reach": 177,
+"start_set": 1,
+"start_sites": {
+"8C0691C8": 0
+},
+"starts": {
+"8C0691C8": "heaproot"
+}
+},
+"691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C01B860": 1
+},
+"starts": {
+"8C01B860": "root"
+}
+},
+"692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C01B9AC": 1
+},
+"starts": {
+"8C01B9AC": "root"
+}
+},
+"697-T40207D-50-MAGFORCE-RACING": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C021C0C": 3
+},
+"starts": {
+"8C021C0C": "heaproot"
+}
+},
+"698-T40208N-MAGFORCE-RACING": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 3,
+"start_sites": {
+"8C021B00": 3
+},
+"starts": {
+"8C021B00": "heaproot"
+}
+},
+"699-HDR-0116-MAGIC-THE-GATHERING": {
+"heap_guards": [],
+"hits": [],
+"reach": 6,
+"start_set": 2,
+"start_sites": {
+"8C010080": 1
+},
+"starts": {
+"8C010080": "heap"
+}
+},
+"703-MK-5105050-MAKEN-X": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C0353F8": 2
+},
+"starts": {
+"8C0353F8": "heaproot"
+}
+},
+"704-T14401M-MAKEN-X": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C0357A8": 1
+},
+"starts": {
+"8C0357A8": "heaproot"
+}
+},
+"705-MK-51050-MAKEN-X": {
+"heap_guards": [],
+"hits": [],
+"reach": 5,
+"start_set": 3,
+"start_sites": {
+"8C0353A0": 1
+},
+"starts": {
+"8C0353A0": "heaproot"
+}
+},
+"714-T2201M-MARIONETTE-HANDLER": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C015C34": 2
+},
+"starts": {
+"8C015C34": "heap"
+}
+},
+"715-T2204M-MARIONETTE-HANDLER2": null,
+"726-T13005N-MAT-HOFFMANS-PRO-BMX": null,
+"727-T41402N-MAX-STEEL-COV": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 3,
+"start_sites": {
+"8C1A8884": 3
+},
+"starts": {
+"8C1A8884": "heap"
+}
+},
+"731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": null,
+"733-T19702M-MEMORIES-OFF-COMPLETE": {
+"heap_guards": [],
+"hits": [
+{
+"boot_only": true,
+"f_sites": 1,
+"f_words": 0,
+"function": 2348894820,
+"other_routes": [],
+"start_call": 2348894898,
+"start_level": 1,
+"start_target": 2348895472,
+"stop_call": 2348894876,
+"stop_depth": 4,
+"stop_target": 2348896768
+}
+],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C010384": 1
+},
+"starts": {
+"8C010384": "heaproot"
+}
+},
+"742-T15101D-50-MILLENNIUM-SOLDIER": {
+"heap_guards": [],
+"hits": [],
+"reach": 25,
+"start_set": 3,
+"start_sites": {
+"8C0149AC": 4
+},
+"starts": {
+"8C0149AC": "heaproot"
+}
+},
+"748-T40508D-50-MOHO": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 3,
+"start_sites": {
+"8C08BB90": 1
+},
+"starts": {
+"8C08BB90": "root"
+}
+},
+"752-17701N-MONACO-GRAND-PRIX": {
+"heap_guards": [],
+"hits": [],
+"reach": 67,
+"start_set": 1,
+"start_sites": {
+"8C0CD730": 0
+},
+"starts": {
+"8C0CD730": "root"
+}
+},
+"753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": null,
+"757-T9701D-MORTAL-KOMBAT-GOLD": null,
+"758-T-9701N-MORTAL-KOMBAT-GOLD": null,
+"759-T-9701N-MORTAL-KOMBAT-GOLD": null,
+"760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": null,
+"762-T7020D-MR-DRILLER": {
+"heap_guards": [],
+"hits": [],
+"reach": 11,
+"start_set": 1,
+"start_sites": {
+"8C04F5E0": 0
+},
+"starts": {
+"8C04F5E0": "heaproot"
+}
+},
+"763-T1402M-MR-DRILLER": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 1,
+"start_sites": {
+"8C04E3A0": 0
+},
+"starts": {
+"8C04E3A0": "heaproot"
+}
+},
+"764-T1402N-MR-DRILLER": {
+"heap_guards": [],
+"hits": [],
+"reach": 9,
+"start_set": 1,
+"start_sites": {
+"8C04D9C0": 0
+},
+"starts": {
+"8C04D9C0": "heaproot"
+}
+},
+"765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+"heap_guards": [],
+"hits": [],
+"reach": 40,
+"start_set": 2,
+"start_sites": {
+"8C0FEF00": 1
+},
+"starts": {
+"8C0FEF00": "root"
+}
+},
+"770-MK-5100450-NBA-2K": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C05F100": 1
+},
+"starts": {
+"8C05F100": "heaproot"
+}
+},
+"771-HDR-0069-NBA-2K": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C05F0A0": 1
+},
+"starts": {
+"8C05F0A0": "heaproot"
+}
+},
+"775-MK-51178-NBA2K2": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C05F0A0": 1
+},
+"starts": {
+"8C05F0A0": "heaproot"
+}
+},
+"778-T9713D-NBA-HOOPZ": null,
+"779-T9709N-NBA-HOOPZ": null,
+"780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C0E0640": 3
+},
+"starts": {
+"8C0E0640": "heaproot"
+}
+},
+"782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C05F0A0": 1
+},
+"starts": {
+"8C05F0A0": "heaproot"
+}
+},
+"783-HDR-0058-NFL-2K": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C05F0A0": 1
+},
+"starts": {
+"8C05F0A0": "heaproot"
+}
+},
+"784-MK-51003-NFL-2K": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 4,
+"start_sites": {
+"8C05F0A0": 1
+},
+"starts": {
+"8C05F0A0": "heaproot"
+}
+},
+"789-T-9703D-50-NFL-BLITZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 21,
+"start_set": 1,
+"start_sites": {
+"8C0B5120": 0
+},
+"starts": {
+"8C0B5120": "heaproot"
+}
+},
+"790-T-9703N-NFL-BLITZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 21,
+"start_set": 1,
+"start_sites": {
+"8C0B50C0": 0
+},
+"starts": {
+"8C0B50C0": "heaproot"
+}
+},
+"791-T-9703N-NFL-BLITZ-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 21,
+"start_set": 1,
+"start_sites": {
+"8C0B64A0": 0
+},
+"starts": {
+"8C0B64A0": "heaproot"
+}
+},
+"792-T9712N-NFL-BLITZ-2001": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 2,
+"start_sites": {
+"8C1153E0": 1
+},
+"starts": {
+"8C1153E0": "root"
+}
+},
+"796-MK-5102550-NHL-2K": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C0470E0": 1
+},
+"starts": {
+"8C0470E0": "root"
+}
+},
+"797-MK-51025-NHL-2K": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C046C20": 1
+},
+"starts": {
+"8C046C20": "root"
+}
+},
+"798-MK-51182-NHL2K2": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C046CC0": 1
+},
+"starts": {
+"8C046CC0": "root"
+}
+},
+"799-MK-51182-NHL2K2": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 3,
+"start_sites": {
+"8C046CC0": 1
+},
+"starts": {
+"8C046CC0": "root"
+}
+},
+"801-T1403N-NAMCO-MUSEUM": {
+"heap_guards": [],
+"hits": [],
+"reach": 34,
+"start_set": 3,
+"start_sites": {
+"8C0A3C40": 1
+},
+"starts": {
+"8C0A3C40": "heaproot"
+}
+},
+"828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+"heap_guards": [],
+"hits": [],
+"reach": 58,
+"start_set": 3,
+"start_sites": {
+"8C010140": 3
+},
+"starts": {
+"8C010140": "heaproot"
+}
+},
+"833-T36805D-61-THE-NOMAD-SOUL": {
+"heap_guards": [],
+"hits": [],
+"reach": 4,
+"start_set": 1,
+"start_sites": {
+"8C012ACC": 1
+},
+"starts": {
+"8C012ACC": "heaproot"
+}
+},
+"841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 3,
+"start_sites": {
+"8C010360": 1
+},
+"starts": {
+"8C010360": "heaproot"
+}
+},
+"850-MK-51140-OOGA-BOOGA": null,
+"859-T-17713N-POD-SPEEDZONE": {
+"heap_guards": [],
+"hits": [],
+"reach": 198,
+"start_set": 3,
+"start_sites": {
+"8C01EFC0": 2
+},
+"starts": {
+"8C01EFC0": "heaproot"
+}
+},
+"860-T-17710D50-POD-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 199,
+"start_set": 3,
+"start_sites": {
+"8C01EFC0": 2
+},
+"starts": {
+"8C01EFC0": "heaproot"
+}
+},
+"865-T2102M-PANZER-FRONT": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 1,
+"start_sites": {
+"8C0104D4": 1
+},
+"starts": {
+"8C0104D4": "heaproot"
+}
+},
+"867-T15103D-50-PENPEN": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C010184": 1
+},
+"starts": {
+"8C010184": "root"
+}
+},
+"868-T17001M-PENPEN-TRIICELON": null,
+"869-6107102-PENPEN-TRIAL-VERSION": null,
+"870-T17001M-PENPEN-TRIICELON": null,
+"871-T15105N-PENPEN-TRIICELON": {
+"heap_guards": [],
+"hits": [],
+"reach": 12,
+"start_set": 3,
+"start_sites": {
+"8C010184": 1
+},
+"starts": {
+"8C010184": "root"
+}
+},
+"875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": null,
+"881-T20109M-WELCOME-TO-PIACARROT2-5": null,
+"890-T7005D-50-PLASMA-SWORD": null,
+"891-T1207N-PLASMA-SWORD": null,
+"898-T6806M-POWER-JET-RACING-2001": null,
+"913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C0A7940": 1
+},
+"starts": {
+"8C0A7940": "heaproot"
+}
+},
+"918-T22002M-PRISMATICALLIZATION": {
+"heap_guards": [],
+"hits": [],
+"reach": 8,
+"start_set": 3,
+"start_sites": {
+"8C010080": 1
+},
+"starts": {
+"8C010080": "heaproot"
+}
+},
+"919-T16801M-PRO-MAHJONG-KIWAME-D": null,
+"921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C011B2C": 2
+},
+"starts": {
+"8C011B2C": "heaproot"
+}
+},
+"922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": null,
+"923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": null,
+"924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": null,
+"926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": null,
+"927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": null,
+"928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": null,
+"940-6107109-PUYO4": null,
+"941-HDR-0014-PUYOPUYO4": null,
+"944-MK-5106150-QUAKE-3-ARENA": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 1,
+"start_sites": {
+"8C010254": 0
+},
+"starts": {
+"8C010254": "heaproot"
+}
+},
+"945-MK-51061-QUAKE-III-ARENA": {
+"heap_guards": [],
+"hits": [],
+"reach": 7,
+"start_set": 1,
+"start_sites": {
+"8C010254": 0
+},
+"starts": {
+"8C010254": "heaproot"
+}
+},
+"946-T36811D-05-WWTBAM": null,
+"950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+"heap_guards": [],
+"hits": [],
+"reach": 67,
+"start_set": 1,
+"start_sites": {
+"8C0CD810": 0
+},
+"starts": {
+"8C0CD810": "root"
+}
+},
+"951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+"heap_guards": [],
+"hits": [],
+"reach": 65,
+"start_set": 1,
+"start_sites": {
+"8C110020": 0
+},
+"starts": {
+"8C110020": "heaproot"
+}
+},
+"961-6100003-50-RE-VOLT-DEMO": null,
+"962-T8107D-50-REVOLT": null,
+"963-T-8101M-RE-VOLT": null,
+"964-T-8109N-RE-VOLT": null,
+"965-T9704D-50-READY-2-RUMBLE-BOXING": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C060960": 1
+},
+"starts": {
+"8C060960": "heaproot"
+}
+},
+"966-T9704D-05-READY-2-RUMBLE-BOXING": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C060960": 1
+},
+"starts": {
+"8C060960": "heaproot"
+}
+},
+"967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C04BC20": 1
+},
+"starts": {
+"8C04BC20": "heaproot"
+}
+},
+"968-T9704N-READY-2-RUMBLE-BOXING": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C05F0C0": 1
+},
+"starts": {
+"8C05F0C0": "heaproot"
+}
+},
+"969-T9704N-READY-2-RUMBLE-BOXING": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C05F380": 1
+},
+"starts": {
+"8C05F380": "heaproot"
+}
+},
+"970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": null,
+"971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": null,
+"972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": null,
+"973-HDR-0051-READY-2-RUMBLE-BOXING": {
+"heap_guards": [],
+"hits": [],
+"reach": 10,
+"start_set": 3,
+"start_sites": {
+"8C062400": 1
+},
+"starts": {
+"8C062400": "heaproot"
+}
+},
+"978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 4,
+"start_sites": {
+"8C010680": 1,
+"8C014240": 1
+},
+"starts": {
+"8C010680": "heap",
+"8C014240": "root"
+}
+},
+"979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 4,
+"start_sites": {
+"8C010680": 1,
+"8C014240": 1
+},
+"starts": {
+"8C010680": "heap",
+"8C014240": "root"
+}
+},
+"980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 4,
+"start_sites": {
+"8C010680": 1,
+"8C014240": 1
+},
+"starts": {
+"8C010680": "heap",
+"8C014240": "root"
+}
+},
+"981-T40218N-RECORD-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 14,
+"start_set": 4,
+"start_sites": {
+"8C010680": 1,
+"8C014240": 1
+},
+"starts": {
+"8C010680": "heap",
+"8C014240": "root"
+}
+},
+"982-T27903M-RECODE-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 4,
+"start_sites": {
+"8C010680": 1,
+"8C0141E0": 1
+},
+"starts": {
+"8C010680": "heap",
+"8C0141E0": "root"
+}
+},
+"983-6107816-RECODE-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 3,
+"start_sites": {
+"8C010640": 1
+},
+"starts": {
+"8C010640": "heap"
+}
+},
+"984-T27903M-RECODE-OF-LODOSS-WAR": {
+"heap_guards": [],
+"hits": [],
+"reach": 13,
+"start_set": 4,
+"start_sites": {
+"8C010680": 1,
+"8C0141E0": 1
+},
+"starts": {
+"8C010680": "heap",
+"8C0141E0": "root"
+}
+},
+"987-T15002M-REDLINE-RACER": null,
+"989-T44303N-REELFISHINGWILD": null
+}

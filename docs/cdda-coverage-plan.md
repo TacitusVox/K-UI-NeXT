@@ -22,6 +22,12 @@ on the console: 0 of 2. The rules admitted both games, but Speed Devils
 stops after its intro when the game restarts its controller driver, and
 Heisei Mahjong stops in its first frame when the game starts its heap
 again. The owner chooses the next step ([record](cdda-d1-round.md)).
+The owner asked for a study first, the same day
+([study](cdda-d1-stops-study.md), host only): the heap pattern is in 3
+programs (Heisei Mahjong, Spec Ops US, Marionette Handler), the driver
+restart in Speed Devils E, J and U, and a full restart in 6 more of group
+A. Two fixes in the CD music reader only, S then H1, are recommended;
+nothing is built.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."

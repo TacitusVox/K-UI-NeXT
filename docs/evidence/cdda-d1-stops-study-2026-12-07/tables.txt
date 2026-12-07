@@ -1,0 +1,31 @@
+group programs routine heap_then_controller controller boot_only
+A 114 2 6 3 3
+B 25 0 0 0 1
+C 45 0 0 0 0
+D 32 1 0 0 0
+E 147 0 0 4 0
+F 63 0 0 0 0
+A routine HEISEI MAJANSOU J (T2202M)
+A routine SPECOPS OMEGA SQUAD U (T41704N)
+A heap_then_controller BOKU DORAEMON J (T41802M)
+A heap_then_controller NASUBI NO HEYA J (T14305M)
+A heap_then_controller RAYBLADE J (T42201M)
+A heap_then_controller RAYBLADE TRIAL1 J (6107747)
+A heap_then_controller SENGOKUTURB FID J (T38805M)
+A heap_then_controller SHIN HONKAKU HANAFUDA J (T16601M)
+A controller SPEED DEVILS E (T17702D 50)
+A controller SPEED DEVILS J (T17702M)
+A controller SPEED DEVILS U (T17702N)
+A boot_only CLOSE TO J (T19704M)
+A boot_only MEMORIES OFF COMPLETE J (T19702M)
+A boot_only YUME NO TSUBASA J (T19706M)
+B boot_only SAKATSUKU FILE DOWNLOAD J (6107383)
+D routine MARIONETTE HANDLER J (T2201M)
+E controller 102 DALMATIANS E (T36813D 05)
+E controller 102 DALMATIANS E (T36813D 50)
+E controller 102 DALMATIANS U (T36803N)
+E controller AQUA GT E (T40509D 50)
+driver found / finish found / finish called, by group: A 114/112/112 B 25/22/22 C 45/43/43 D 20/20/20 E 141/136/136 F 5/5/5
+driver family 1: finish at consumer + 0xA2 / programs, by group: A 81/83 B 14/17 C 15/17 D 13/13 E 83/88 F 0/0
+driver family 2: finish at consumer + 0xA2 / programs, by group: A 29/29 B 8/8 C 28/28 D 7/7 E 53/53 F 5/5
+driver family 3: finish at consumer + 0xA2 / programs, by group: A 2/2 B 0/0 C 0/0 D 0/0 E 0/0 F 0/0
