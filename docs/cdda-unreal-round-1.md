@@ -6,7 +6,9 @@ game's programs were read privately: the US `UTDC.BIN` (T15125N) and the
 PAL `1ST_READ.BIN` (T15113D 50). No game bytes are in the repository.
 [Evidence](evidence/cdda-unreal-round-1/README.md).
 Built and delivered as K-UI `f6210a1bc96f`: [delivery](cdda-unreal-round-1-delivery.md).
-Round 2's spec (not built): [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
+Round 2: [cdda-unreal-round-2.md](cdda-unreal-round-2.md), built and
+delivered as `859afe7b367c` ([delivery](cdda-unreal-round-2-delivery.md)).
+Round 3's spec (not built): [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
 
 ## In short
 

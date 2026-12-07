@@ -4,7 +4,8 @@
 Status: **delivered 6 December 2026, 23:06 CST. On the console 7 December
 2026: the level change into a match worked (`HEAP RESTARTS 1`); the match ran
 very slowly and the reader's free check then stopped it (0x30).** See
-[Console result](#console-result).
+[Console result](#console-result). Round 3's spec, the cheap free check (not
+built): [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
 Spec: [cdda-unreal-round-2.md](cdda-unreal-round-2.md).
 Evidence: `docs/evidence/cdda-unreal-round-2/`.
 
@@ -137,11 +138,12 @@ page cannot tell them apart. In order:
 6. a walk of the whole free list from the sentinel, on every free. Every
    block must be in address order, inside the pool, outside the lease and
    not overlapping the freed block, and the cursor must be on the list.
-   **The walk stops at 1,024 blocks** (`KUI_VMU_NATIVE_HEAP_FREE_LIMIT`); a
-   longer list fails.
+   **The walk stops at 1,024 blocks** (`KUI_VMU_NATIVE_HEAP_FREE_LIMIT`): a
+   list of 1,024 blocks or more fails (corrected 7 December, with round 3's
+   spec; it first said "a longer list").
 
 Ranked [inference]:
-- **Most likely: UT's free list grew past 1,024 blocks** (6). This also fits
+- **Most likely: UT's free list reached 1,024 blocks** (6). This also fits
   the slowness (below): the same walk runs on every free, and it costs more
   as the list grows, until the limit stops the game.
 - **Possible: a malformed free by the game** (5 or 6), such as a block freed
@@ -206,6 +208,9 @@ builds of the same worker with this free check [record]. Not diagnosed; it
 stays parked.
 
 ### Next (not started; the owner decides)
+
+The owner chose option 1: "Option 1 please". Its spec, not built:
+[cdda-unreal-round-3.md](cdda-unreal-round-3.md).
 
 1. **A cheap free check (recommended).**
    - **What it keeps:** what protects the lease, at a fixed cost. The freed
@@ -277,7 +282,7 @@ Until then, UT plays with CD music Off.
 |---|---|
 | This build, its checks and packaging | High, then medium |
 | Reading the console result | Done, at max (it failed) |
-| Next: the cheap free check's spec (a design decision) | The strongest model at max |
+| Next: the cheap free check's spec (a design decision) | Done, at max ([round 3](cdda-unreal-round-3.md)) |
 | Its build, checks and packaging | High, then medium |
 | Reading its console result | Medium if it matches; the strongest model at max if it fails |
 | Ultracode | Off |

@@ -9,7 +9,10 @@ console the same day:
 - the match ran very slowly;
 - then the reader's free check stopped it (0x30).
 
-The diagnosis is in the delivery record's Console result. The owner: "Go ahead with the round 2 spec". It follows round 1's outline
+The diagnosis is in the delivery record's Console result. Round 3's spec, the
+cheap free check (not built): [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
+
+The owner: "Go ahead with the round 2 spec". It follows round 1's outline
 ([cdda-unreal-round-1.md](cdda-unreal-round-1.md), section 6) and the stack
 fix, whose console result matched the prediction: the RETURN page when a match
 starts ([cdda-unreal-stack-delivery.md](cdda-unreal-stack-delivery.md)).
