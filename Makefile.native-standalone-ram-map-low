@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Console RAM-map test with a second row, LOW: the RAM-map reader plus 128
+# pages of 8 KiB from 8C370000, over the bottom of a large SDK pool. It
+# installs as retail-native-standalone.kui. It keeps the production
+# standalone's layout (the 128-slot map), which the owner's runs used. Its
+# stop page has no FN CMD or LBA COUNT DEST rows: their bytes pay for LOW.
+# Spec: docs/cdda-speed-devils-ram-map.md.
+BUILD ?= build/native-standalone-ram-map-low
+KUI_NATIVE_STANDALONE_MAP128 := 1
+include Makefile.native-standalone-ram-map
+FLAGS += -DKUI_NATIVE_RAM_MAP_LOW=1

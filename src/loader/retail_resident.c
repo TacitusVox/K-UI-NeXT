@@ -798,9 +798,35 @@ static void __attribute__((noinline)) native_stream_report(void) {
 __asm__(".global __kui_native_ram_map_resident\n"
         ".set __kui_native_ram_map_resident,1\n");
 /* Terminal only: the game has asked to leave, or its GD call stopped, and
- * nothing resumes. A bit stays set only while every word of its 128 KiB page
- * still holds the stage's pattern. OCBP first writes back any line the game
- * left dirty, so the uncached read sees what the game finally stored. */
+ * nothing resumes. A bit stays set only while every word of its page still
+ * holds the stage's pattern. OCBP first writes back any line the game left
+ * dirty, so the uncached read sees what the game finally stored. */
+#if KUI_NATIVE_RAM_MAP_LOW
+_Static_assert(KUI_NATIVE_RAM_MAP_WORDS==4u &&
+               KUI_RETAIL_RAM_END-KUI_NATIVE_RAM_MAP_BEGIN==
+               KUI_NATIVE_RAM_MAP_ROW_PAGES*KUI_NATIVE_RAM_MAP_PAGE_BYTES,
+               "the RAM row is 128 pages");
+/* One row of 128 pages from a, each of page bytes; RAM, then LOW. */
+static void __attribute__((noinline)) ram_map_row(const char *label,uint32_t a,uint32_t page) {
+    uint32_t unused[4],*out=unused,word=0u,bit=1u;
+    do {
+        uint32_t same=bit;
+        do {
+            __asm__ volatile("ocbp @%0"::"r"(a):"memory");
+            if(*(volatile const uint32_t *)(uintptr_t)(a|0x20000000u)!=kui_native_ram_map_word(a))
+                same=0u;
+        } while((a+=4u)&(page-1u));
+        word|=same;
+        if(!(bit<<=1)) {*out++=word;word=0u;bit=1u;}
+    } while(out!=unused+4);
+    retail_display_values(label,unused,4u);
+}
+/* Inlined into its one caller: the low resident has 8 bytes to spare. */
+static void ram_map_report(void) {
+    ram_map_row("RAM",KUI_NATIVE_RAM_MAP_BEGIN,KUI_NATIVE_RAM_MAP_PAGE_BYTES);
+    ram_map_row("LOW",KUI_NATIVE_RAM_MAP_LOW_BEGIN,KUI_NATIVE_RAM_MAP_LOW_PAGE_BYTES);
+}
+#else
 static void __attribute__((noinline)) ram_map_report(void) {
     uint32_t unused[KUI_NATIVE_RAM_MAP_WORDS],*out=unused,word=0u,bit=1u;
     uint32_t a=KUI_NATIVE_RAM_MAP_BEGIN;
@@ -817,6 +843,7 @@ static void __attribute__((noinline)) ram_map_report(void) {
     /* A three-letter label: the low resident has no bytes to spare. */
     retail_display_values("RAM",unused,KUI_NATIVE_RAM_MAP_WORDS);
 }
+#endif
 #endif
 /* The separate VMU reader keeps compact terminal fields in its unchanged
  * low reservation; the worker owns the detailed VMU report. No counters or
@@ -845,8 +872,13 @@ static void __attribute__((noinline)) native_reader_report(const char *label
 #else
     retail_display_restore(&display);
     retail_display_line(label);
+    /* A LOW build gives these two rows' bytes to the LOW row: without them
+     * the low resident fits (the owner's choice, 7 December 2026,
+     * docs/cdda-speed-devils-ram-map.md). */
+#if !KUI_NATIVE_RAM_MAP_LOW
     retail_display_values("FN CMD",&service.diag.last_function,2u);
     retail_display_values("LBA COUNT DEST",&service.diag.last_lba,3u);
+#endif
 #if KUI_NATIVE_STREAM_REPORT
     /* Read existing totals only on terminal return or reader stop.
      * No sampling, reset or transport work is added during play. */

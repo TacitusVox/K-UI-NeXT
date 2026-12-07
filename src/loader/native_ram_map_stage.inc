@@ -8,6 +8,10 @@ __asm__(".global __kui_native_ram_map_stage\n"
 extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
 _Static_assert(!(KUI_RETAIL_STAGE_ADDRESS&(KUI_NATIVE_RAM_MAP_PAGE_BYTES-1u)),
                "the stage starts on a map page");
+#if KUI_NATIVE_RAM_MAP_LOW
+_Static_assert(KUI_NATIVE_RAM_MAP_LOW_BEGIN+(KUI_NATIVE_RAM_MAP_ROW_PAGES<<KUI_NATIVE_RAM_MAP_LOW_SHIFT)<=
+               KUI_RETAIL_STAGE_ADDRESS,"the LOW row ends below the stage");
+#endif
 _Static_assert(((KUI_RETAIL_STAGE_STACK+KUI_NATIVE_RAM_MAP_PAGE_BYTES-1u)&
                 ~(KUI_NATIVE_RAM_MAP_PAGE_BYTES-1u))==KUI_RETAIL_RAM_END,
                "the stage stack's page is the last map page");
@@ -17,7 +21,14 @@ _Static_assert(((KUI_RETAIL_STAGE_STACK+KUI_NATIVE_RAM_MAP_PAGE_BYTES-1u)&
  * its stack: those are still in use until the game's entry. */
 static void __attribute__((noinline)) ram_map_fill(void) {
     const uint32_t mask=KUI_NATIVE_RAM_MAP_PAGE_BYTES-1u;
+#if KUI_NATIVE_RAM_MAP_LOW
+    /* LOW's pages are 8 KiB: mark from the first whole one. A RAM page the
+     * executable ends in stays partly unmarked, so its bit stays clear. */
+    const uint32_t low=KUI_NATIVE_RAM_MAP_LOW_PAGE_BYTES-1u;
+    const uint32_t first=(KUI_RETAIL_EXEC_ADDRESS+exec_bytes+low)&~low;
+#else
     const uint32_t first=(KUI_RETAIL_EXEC_ADDRESS+exec_bytes+mask)&~mask;
+#endif
     const uint32_t stage=(((uint32_t)(uintptr_t)__retail_stage_bss_end+mask)&~mask)-
         KUI_RETAIL_STAGE_ADDRESS;
     for(uint32_t a=first;a<(KUI_RETAIL_STAGE_MEMORY_END&~mask);a+=4u) {
