@@ -205,4 +205,17 @@ C(kui_toy_cdda_player_exports):
 #endif
     .size C(kui_toy_cdda_player_exports),.-C(kui_toy_cdda_player_exports)
 #endif
+#if KUI_NATIVE_HEAP_RESTART
+    /* docs/cdda-unreal-round-2.md 5.3: the heap restart handler's
+     * descriptor, right behind the player's at the trace table +68: its
+     * entry and its block in this worker's data. */
+#if !KUI_TOY_CDDA_CARD
+#error The heap restart descriptor follows the player's 16-byte descriptor
+#endif
+    .global C(kui_native_heap_restart_exports)
+    .type C(kui_native_heap_restart_exports),@object
+C(kui_native_heap_restart_exports):
+    .long 0x4b485231,1,C(kui_native_heap_restart_entry),C(kui_native_heap_restart_block)
+    .size C(kui_native_heap_restart_exports),.-C(kui_native_heap_restart_exports)
+#endif
 #endif

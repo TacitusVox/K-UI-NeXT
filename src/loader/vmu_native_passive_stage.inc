@@ -377,6 +377,9 @@ static void __attribute__((noipa)) native_passive_lease_only(
     retail_display_line("NO IN-GAME SAVE WRITES - STARTING GAME");
 }
 #endif
+#if KUI_NATIVE_HEAP_RESTART
+#include "native_heap_restart_stage.inc"
+#endif
 static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_E1_WAIT_CAPTURE || KUI_NATIVE_MAPLE_DELAY_ISOLATION || KUI_NATIVE_METADATA_CACHE_ISOLATION || KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION
     /* These controls have exact Evolution contracts. Check the complete
@@ -551,6 +554,9 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
      * This preserves the game's cache mode; mutable state stays in P2. */
     kui_native_passive_publish(load,load+bytes);
 #endif
+#if KUI_NATIVE_HEAP_RESTART
+    native_restart_bind(e,dest,bytes);
+#endif
     uint32_t unused=0;
 #if KUI_NATIVE_PHYSICAL_DISC
     /* Unlike image readers, physical disc leaves all firmware RAM intact.
@@ -603,6 +609,9 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
         readonly_patch_entry(native_exits.entries[i],NATIVE_LOW_RETURN_HOOK);
     }
 #endif
+#endif
+#if KUI_NATIVE_HEAP_RESTART
+    native_restart_install();
 #endif
     const uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
         (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};

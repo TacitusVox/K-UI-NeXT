@@ -1,0 +1,179 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Host harness for tests/test_native_heap_restart.py: the heap restart's
+ * worker checks (src/loader/native_heap_restart_worker.inc) and stage checks
+ * (src/loader/native_heap_restart_stage.inc), compiled from their sources
+ * with the worker's and stage's surroundings replaced by host stand-ins. The
+ * lease check is the production one (src/core/vmu_native_heap.c); words are
+ * read through the test's callback (the SH model's memory), and the identity
+ * witnesses and ordinary release check are the production lifetime plan's
+ * (src/core/vmu_native_lifetime.c). A stop returns
+ * its code with AT, VALUE and EXPECT. K-UI's reviewed rows and call proof are
+ * compiled from the same source for the table test. */
+#include <setjmp.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+#include "kui/vmu_native_heap.h"
+#include "kui/vmu_native_passive.h"
+#include "../../src/core/vmu_native_heap.c"
+#include "../../src/core/vmu_native_lifetime.c"
+#include "kui/vmu_native_patch.h"
+
+typedef bool (*harness_read)(uint32_t,uint32_t *);
+static harness_read reader;
+static jmp_buf stop_point;
+static uint32_t stop_code;
+static struct {uint32_t fault_at,fault_value,fault_expect,armed,error;} state;
+static struct {struct kui_vmu_native_heap_lease lease;} config;
+static struct kui_vmu_native_lifetime_plan lifetime_plan;
+static uint32_t harness_return,harness_slot,harness_entry,harness_stack_ok=1;
+static void __attribute__((noreturn)) fail(uint32_t code) {stop_code=code;longjmp(stop_point,1);}
+static bool read_heap_proved(void *unused,uint32_t a,uint32_t *v) {(void)unused;return reader(a,v);}
+static bool heap_read(void *unused,uint32_t a,uint32_t *v) {(void)unused;return reader(a,v);}
+/* The one witness this change adds: the second slot holds the handler. */
+static bool installed_hooks_valid(void) {
+    uint32_t v;return !harness_slot || (reader(harness_slot,&v) && v==harness_entry);
+}
+static bool lease_valid(void) {return kui_vmu_native_heap_lease_valid(&config.lease,heap_read,NULL,1u);}
+static bool stack_valid(void) {return harness_stack_ok;}
+#define HEAP_RESTART_RETURN harness_return
+static uint32_t harness_frame_word(uint32_t a) {uint32_t v=UINT32_MAX;if(!reader(a,&v)) v=UINT32_MAX;return v;}
+#define HEAP_RESTART_FRAME_WORD(frame,index) harness_frame_word((frame)+4u*(index))
+#include "../../src/loader/native_heap_restart_worker.inc"
+
+/* Prepares the production lifetime plan from the live lease (as the worker
+ * does at arm); -1 if it refuses. Gives the plan's eight identity words. */
+int harness_setup(harness_read r,const struct kui_vmu_native_heap_lease *lease,uint32_t identity[16],
+    uint32_t ret,uint32_t slot,uint32_t entry,uint32_t armed,uint32_t error,uint32_t stack_ok) {
+    reader=r;config.lease=*lease;memset(&lifetime_plan,0,sizeof(lifetime_plan));
+    if(!kui_vmu_native_lifetime_prepare(&lifetime_plan,&config.lease,heap_read,NULL,1u,NULL,0u)) return -1;
+    for(unsigned i=0;i<8u;i++) {identity[2*i]=lifetime_plan.identity[i].address;identity[2*i+1]=lifetime_plan.identity[i].value;}
+    harness_return=ret;harness_slot=slot;harness_entry=entry;state.armed=armed;state.error=error;
+    harness_stack_ok=stack_ok;return (int)sizeof(struct kui_native_heap_restart_block);
+}
+struct kui_native_heap_restart_block *harness_block(void) {return &kui_native_heap_restart_block;}
+/* 0 and the step's answer, or the stop's code and its three words. */
+uint32_t harness_step(uint32_t step,uint32_t a,uint32_t b,uint32_t c,uint32_t out[4]) {
+    if(setjmp(stop_point)) {out[0]=state.fault_at;out[1]=state.fault_value;out[2]=state.fault_expect;return stop_code;}
+    out[3]=kui_native_heap_restart_step(step,a,b,c);return 0u;
+}
+uint32_t harness_release(uint32_t r4,uint32_t pr,uint32_t out[4]) {
+    if(setjmp(stop_point)) {out[0]=state.fault_at;out[1]=state.fault_value;out[2]=state.fault_expect;return stop_code;}
+    struct kui_vmu_native_passive_frame f;memset(&f,0,sizeof(f));f.r4=r4;f.pr=pr;
+    out[3]=heap_restart_release(&f);return 0u;
+}
+/* The release check's order (vmu_native_passive.c): the exception while
+ * armed, otherwise the ordinary prepared check (0x30 when it refuses).
+ * out[3] is 1 for the exception, 2 for an ordinary admission. */
+uint32_t harness_release_check(uint32_t r4,uint32_t pr,uint32_t out[4]) {
+    uint32_t code=harness_release(r4,pr,out);
+    if(code || out[3]) return code;
+    if(!state.armed || !stack_valid() || !installed_hooks_valid() ||
+       !kui_vmu_native_lifetime_release_prepared_inline(&lifetime_plan,read_heap_proved,NULL,1u,r4)) {
+        out[0]=out[1]=r4;out[2]=config.lease.payload;return 0x30u;
+    }
+    out[3]=2u;return 0u;
+}
+
+/* The stage's side over a host RAM image (physical 0C000000-0D000000). */
+static uint8_t ram[0x1000000];
+uint8_t *harness_ram(void) {return ram;}
+static void *ram_at(uint32_t a) {return &ram[(a&UINT32_C(0x1fffffff))-UINT32_C(0x0c000000)];}
+#define NATIVE_RESTART_POINTER(a) ram_at(a)
+static uint32_t native_word(uint32_t a) {uint32_t v;memcpy(&v,ram_at(a),4);return v;}
+/* A dropped publish leaves the P2 read-back on the old word (0x59). */
+static uint32_t drop_publish,publish_old;
+void harness_drop_publish(uint32_t on) {drop_publish=on;}
+static void native_publish(uint32_t a) {
+    if(drop_publish) memcpy(ram_at(a|UINT32_C(0x20000000)),&publish_old,4);
+}
+static uint32_t report_phase,report_code;
+static void __attribute__((noreturn)) native_report(uint32_t phase,uint32_t code) {
+    report_phase=phase;report_code=code;longjmp(stop_point,1);
+}
+static struct {uint32_t image_bytes;uint8_t image_sha256[32];} native_driver;
+static struct kui_vmu_native_heap native_heap;
+static uint32_t native_arena;
+static uint16_t readonly_init_window[6];
+static bool passive_entry(uint32_t entry,uint32_t begin,uint32_t bytes) {
+    begin-=UINT32_C(0x20000000);
+    return !(entry&1u) && entry>=begin+sizeof(struct kui_vmu_native_passive_exports) && entry<begin+bytes;
+}
+#include "../../src/loader/native_heap_restart_stage.inc"
+/* Bind (before arm) then install (after the patches). Returns 0, or the
+ * page's phase<<8|code; *selected says whether a row was chosen. */
+uint32_t harness_stage(uint32_t bytes,const uint8_t sha[32],const struct kui_vmu_native_heap *heap,uint32_t arena,
+    const uint16_t window[6],const struct kui_vmu_native_passive_exports *e,uint32_t dest,uint32_t worker_bytes,
+    uint32_t *selected) {
+    native_driver.image_bytes=bytes;memcpy(native_driver.image_sha256,sha,32);native_heap=*heap;
+    native_arena=arena;memcpy(readonly_init_window,window,12);*selected=0u;
+    if(setjmp(stop_point)) return report_phase<<8|report_code;
+    native_restart_bind(e,dest,worker_bytes);
+    *selected=native_restart_row!=NULL;
+    if(native_restart_row) publish_old=native_word(native_restart_row->slot);
+    native_restart_install();
+    return 0u;
+}
+
+/* K-UI's rows and proof (src/core/vmu_native_heap.c), for the table test. */
+unsigned harness_kui_rows(uint32_t out[][6],uint8_t sha[][32]) {
+    unsigned n=sizeof(reviewed_reinits)/sizeof(reviewed_reinits[0]);
+    for(unsigned i=0;i<n;i++) {
+        const struct reviewed_reinit *r=&reviewed_reinits[i];
+        out[i][0]=r->bytes;out[i][1]=r->slot;out[i][2]=r->data;out[i][3]=r->again;out[i][4]=r->again_data;
+        out[i][5]=r->data_value;memcpy(sha[i],r->sha256,32);
+    }
+    return n;
+}
+unsigned harness_rows(uint32_t out[][5],uint8_t sha[][32]) {
+    for(unsigned i=0;i<2u;i++) {
+        const struct kui_native_heap_restart_row *r=&kui_native_heap_restart_rows[i];
+        out[i][0]=r->bytes;out[i][1]=r->startup_slot;out[i][2]=r->slot;out[i][3]=r->data;out[i][4]=r->pr;
+        memcpy(sha[i],r->sha256,32);
+    }
+    return 2u;
+}
+/* K-UI's reviewed proof for the image; then the second slot's call, as the
+ * proof finds it. Gives the record and both calls. */
+int harness_kui_calls(const void *image,size_t n,uint32_t base,const uint8_t sha[32],
+    struct kui_vmu_native_heap *record,struct kui_vmu_native_heap_call *first,
+    struct kui_vmu_native_heap_call *second) {
+    if(!kui_vmu_native_heap_reviewed_reinit(image,n,base,sha,record,first)) return -1;
+    const struct reviewed_reinit *plan=reviewed_plan(sha,(uint32_t)n);
+    struct kui_vmu_native_heap again;
+    if(!plan || !reviewed_slot(image,n,base,record,plan->again,plan->again_data,plan->data_value,&again) ||
+       call_discover(image,n,&again,second,plan->again_data)!=1) return -2;
+    return 0;
+}
+
+/* The record's words in declaration order (struct kui_vmu_native_heap). */
+unsigned harness_heap_words(const struct kui_vmu_native_heap *h,uint32_t out[18]) {
+    _Static_assert(sizeof(*h)==18u*4u,"Heap record layout");
+    memcpy(out,h,sizeof(*h));return 18u;
+}
+/* The first install's bottom transaction, in the stage's order
+ * (vmu_native_heap_probe_stage.c native_allocate_bottom), with the game's
+ * allocate and release run by the test's model through call. 0 when the
+ * lease is ready, else the number of the check that refused. */
+typedef uint32_t (*harness_call)(uint32_t entry,uint32_t argument);
+uint32_t harness_bottom(harness_read r,harness_call call,const struct kui_vmu_native_heap *heap,
+    uint32_t begin,uint32_t bytes,uint32_t lease_bytes,struct kui_vmu_native_heap_lease *lease) {
+    reader=r;uint32_t release_bytes=0u;
+    if(!kui_vmu_native_heap_bottom_fresh(heap,heap_read,NULL,begin,bytes,1u,lease_bytes,lease)) return 1u;
+    if(!kui_vmu_native_heap_bottom_code_valid(heap,heap_read,NULL)) return 2u;
+    uint32_t temporary=call(heap->allocate,lease->heap_bytes-lease->lease_bytes-64u);
+    if(!kui_vmu_native_heap_bottom_placeholder(lease,heap_read,NULL,1u,temporary)) return 3u;
+    uint32_t payload=call(heap->allocate,lease->lease_bytes);
+    if(!kui_vmu_native_heap_bottom_allocated(lease,heap_read,NULL,1u,payload) ||
+       !kui_vmu_native_heap_lease_valid_with_release(lease,heap_read,NULL,1u,temporary,&release_bytes) ||
+       release_bytes!=lease->remaining*32u) return 4u;
+    call(heap->release,temporary);
+    if(!kui_vmu_native_heap_bottom_ready(lease,heap_read,NULL,1u) ||
+       !kui_vmu_native_heap_lease_valid(lease,heap_read,NULL,1u)) return 5u;
+    return 0u;
+}
+/* The production twelve-byte entry patch (src/core/vmu_native_patch.c,
+ * compiled beside this file). */
+int harness_patch(uint32_t address,uint32_t target,uint16_t out[6]) {
+    return kui_vmu_native_patch_encode(address,target,out);
+}

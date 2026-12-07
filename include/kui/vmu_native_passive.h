@@ -56,7 +56,11 @@ enum kui_vmu_native_diagnostics {
 /* The worker's owned stack: the last bytes of its span. The compact
  * Background worker's deepest linked call path needs under 2 KiB with every
  * audited margin, so it owns 3 KiB and leaves the fourth to code and state. */
-#if KUI_VMU_NATIVE_PERSISTENT_PROBE && KUI_NATIVE_BACKGROUND_COMPACT
+#if KUI_VMU_NATIVE_PERSISTENT_PROBE && KUI_NATIVE_BACKGROUND_COMPACT && KUI_NATIVE_HEAP_RESTART
+/* docs/cdda-unreal-round-2.md: the heap restart handler's code takes 768
+ * bytes of that stack; the deepest path is measured again for this build. */
+#define KUI_VMU_NATIVE_PASSIVE_STACK_BYTES 0x900u
+#elif KUI_VMU_NATIVE_PERSISTENT_PROBE && KUI_NATIVE_BACKGROUND_COMPACT
 #define KUI_VMU_NATIVE_PASSIVE_STACK_BYTES 0xc00u
 #else
 #define KUI_VMU_NATIVE_PASSIVE_STACK_BYTES 0x1000u

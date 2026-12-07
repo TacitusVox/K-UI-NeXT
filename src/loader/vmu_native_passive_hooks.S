@@ -389,6 +389,120 @@ C(kui_vmu_native_readonly_release_hook):
     .size C(kui_vmu_native_readonly_release_hook),.-C(kui_vmu_native_readonly_release_hook)
 #endif
 
+#if KUI_NATIVE_HEAP_RESTART
+#include "kui/native_heap_restart.h"
+    /* docs/cdda-unreal-round-2.md 5.5: Unreal Tournament's second heap
+     * start calls here through its second slot, on the game's stack. The
+     * game's own code (its initializer, allocator and release) runs on that
+     * stack; the checks run at this worker's stack top, only between those
+     * calls, so they never meet the release hook's frames there. IMASK 15
+     * is held from step 1 to step 9. R8 is this frame, R9/R10 the call's
+     * R4/R5. The caller does not use R0. */
+    .align 2
+    .global C(kui_native_heap_restart_entry)
+    .type C(kui_native_heap_restart_entry),@function
+C(kui_native_heap_restart_entry):
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    mov.l r10,@-r15
+    mov.l r11,@-r15
+    mov.l r12,@-r15
+    mov.l r13,@-r15
+    mov.l r14,@-r15
+    sts.l pr,@-r15
+    stc.l gbr,@-r15
+    sts.l mach,@-r15
+    sts.l macl,@-r15
+    stc.l sr,@-r15
+    stc sr,r0
+    or #0xf0,r0
+    ldc r0,sr
+    mov r15,r8
+    mov r4,r9
+    mov r5,r10
+    /* Step 2: the call (R4, R5, this frame's PR and the game's SP). */
+    mov r4,r5
+    mov r10,r6
+    mov r8,r7
+    bsr .Lrestart_check
+    mov #2,r4
+    /* Step 3: the six instructions under the initializer's patch, then
+     * the rest of it. Its tail-called release reaches the release hook
+     * (the exception, step 3a) and returns here. */
+    mov.l .Lrestart_block,r1
+    mov r9,r4
+    mov.l r14,@-r15
+    mov r10,r14
+    add #31,r4
+    mov.l @(KUI_NATIVE_HEAP_RESTART_COPY_CELL,r1),r2
+    mov.l @(KUI_NATIVE_HEAP_RESTART_BEGIN_CELL,r1),r3
+    mov.l @(KUI_NATIVE_HEAP_RESTART_RESUME,r1),r1
+    jsr @r1
+    mov #-32,r5
+    .global C(kui_native_heap_restart_return)
+C(kui_native_heap_restart_return):
+    /* Step 4 checks the pool and gives the temporary request; steps 5 and
+     * 6 allocate it and the lease with the game's allocator, each checked
+     * (5a, 6a); step 7 frees the temporary block through the release entry,
+     * an ordinary free; step 8 checks the heap is as the first install
+     * left it. */
+    bsr .Lrestart_check
+    mov #4,r4
+    mov.l .Lrestart_block,r1
+    mov.l @(KUI_NATIVE_HEAP_RESTART_ALLOCATE,r1),r1
+    jsr @r1
+    mov r0,r4
+    mov r0,r5
+    bsr .Lrestart_check
+    mov #5,r4
+    mov.l .Lrestart_block,r1
+    mov.l @(KUI_NATIVE_HEAP_RESTART_ALLOCATE,r1),r1
+    jsr @r1
+    mov r0,r4
+    mov r0,r5
+    bsr .Lrestart_check
+    mov #6,r4
+    mov.l .Lrestart_block,r1
+    mov.l @(KUI_NATIVE_HEAP_RESTART_RELEASE,r1),r1
+    jsr @r1
+    mov r0,r4
+    bsr .Lrestart_check
+    mov #8,r4
+    /* Step 9: restore and return; SR last. */
+    mov.l @r15+,r1
+    lds.l @r15+,macl
+    lds.l @r15+,mach
+    ldc.l @r15+,gbr
+    lds.l @r15+,pr
+    mov.l @r15+,r14
+    mov.l @r15+,r13
+    mov.l @r15+,r12
+    mov.l @r15+,r11
+    mov.l @r15+,r10
+    mov.l @r15+,r9
+    mov.l @r15+,r8
+    ldc r1,sr
+    rts
+    nop
+    /* R4 the step, R5-R7 its words; R0 its answer. A failed check stops
+     * on the worker's page and never returns. */
+.Lrestart_check:
+    sts pr,r11
+    mov.l .Lrestart_stack,r15
+    mov.l .Lrestart_step,r0
+    jsr @r0
+    nop
+    mov r8,r15
+    lds r11,pr
+    rts
+    nop
+    .align 2
+.Lrestart_block: .long C(kui_native_heap_restart_block)
+.Lrestart_stack: .long RUNTIME_STACK_TOP
+.Lrestart_step: .long C(kui_native_heap_restart_step)
+    .size C(kui_native_heap_restart_entry),.-C(kui_native_heap_restart_entry)
+#endif
+
     .align 2
     .global C(kui_vmu_native_passive_terminal)
     .type C(kui_vmu_native_passive_terminal),@function

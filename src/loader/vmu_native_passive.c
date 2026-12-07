@@ -338,6 +338,11 @@ static struct {uint32_t address,value,mask;} hook_witness[HOOK_WITNESSES];
 #endif
 static unsigned hook_witness_count;
 static uint32_t hook_witness_ready;
+#if KUI_NATIVE_HEAP_RESTART
+#include "kui/native_heap_restart.h"
+extern struct kui_native_heap_restart_block kui_native_heap_restart_block;
+extern const char kui_native_heap_restart_entry[];
+#endif
 #include "vmu_native_metadata_cache.inc"
 static struct {
     struct kui_vmu_native_profile timing;
@@ -1066,6 +1071,13 @@ static bool prepare_installed_hooks(void) {
      * decoded from its exact wrapper, alongside the ordinary DMA hooks. */
     if(!prepare_sdk_coherence_hook()) return false;
 #endif
+#if KUI_NATIVE_HEAP_RESTART
+    /* docs/cdda-unreal-round-2.md 5.4: the second slot holds the handler
+     * (filled only for the reviewed rows; the stage writes it after arm). */
+    if(kui_native_heap_restart_block.slot &&
+       !hook_word(kui_native_heap_restart_block.slot,
+           (uint32_t)(uintptr_t)kui_native_heap_restart_entry,UINT32_MAX)) return false;
+#endif
     hook_witness_ready=UINT32_C(0x4e485031);return true;
 }
 static bool installed_hooks_valid(void) {
@@ -1686,6 +1698,9 @@ static void report(void) {
 #if KUI_NATIVE_TOY_HEADER_REPLAY || KUI_TOY_SUITE_MODE
     retail_display_values("FAULT CODE AT VALUE EXPECT RESULT",(uint32_t[5]){
         state.error,state.fault_at,state.fault_value,state.fault_expect,state.runtime_result},5u);
+#if KUI_NATIVE_HEAP_RESTART
+    retail_display_hex("HEAP RESTARTS",kui_native_heap_restart_block.count);
+#endif
 #else
 #if KUI_NATIVE_MAPLE_DELAY_ISOLATION
     if(state.error==0x4du) retail_display_line("MAPLE DELAY CLOCK REFUSED");
@@ -2013,6 +2028,12 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
 #endif
     return 0;
 }
+#if KUI_NATIVE_HEAP_RESTART
+#if !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_VMU_NATIVE_READONLY_PROBE
+#error The heap restart handler is the CD music reader's, on UT's stack
+#endif
+#include "native_heap_restart_worker.inc"
+#endif
 #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
 void kui_vmu_native_readonly_release_check(const struct kui_vmu_native_passive_frame *f) {
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
@@ -2025,6 +2046,10 @@ void kui_vmu_native_readonly_release_check(const struct kui_vmu_native_passive_f
     /* Normal game frees can occur while Maple DMA is pending. They may
      * proceed only if their exact allocated chunk cannot touch this lease.
      * An arena lease never hooks a release, so none can reach this. */
+#if KUI_NATIVE_HEAP_RESTART
+    /* docs/cdda-unreal-round-2.md 5.6: while armed, the exception instead. */
+    if(!f || !heap_restart_release(f))
+#endif
     if(!state.armed || !f || !stack_valid() ||
        config.lease.owner.family==KUI_VMU_NATIVE_HEAP_ARENA ||
        kui_vmu_native_readonly_release_resume!=config.lease.owner.release+20u ||
