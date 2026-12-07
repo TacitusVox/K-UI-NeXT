@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Unreal Tournament round 3: delivery (CD music reader only)
 
-Status: **delivered 7 December 2026, 00:47 CST. Not yet on a console.**
+Status: **delivered 7 December 2026, 00:47 CST. On the console the same day:
+several matches played well with CD music, no stop page (Console result).
+The level-change count was not read.**
 Spec: [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
 Evidence: `docs/evidence/cdda-unreal-round-3/`.
 
@@ -160,12 +162,52 @@ No change: POD SpeedZone with CD music On, and one other CD music game.
   [lease-starves-pool.md](lease-starves-pool.md) first; then suspect the
   game's own heap, which round 3 no longer checks for UT.
 
+## Console result
+
+The owner, 7 December 2026, with two photos of the reader's L+R+A+B+X+Y
+report page (PAL UT, Background loading New, CD music On, reader
+`1d6ac3d0ead4`): "Game ran legitimately good, with working music. I played
+several matches. The only problem is whenever I pressed ABXY+Start it just
+reloaded the main menu. I never got a chance to trigger the blue screen. [...]
+I could only trigger the blue screen via LR+ABXY."
+
+- **Round 2's slow match and its 0x30 stop are gone** in these runs: several
+  matches, so several level changes, played well with music and no page.
+  That fits the inference that the walk was the cost, but no speed was
+  measured against CD music Off.
+- **A+B+X+Y+Start returned to UT's own main menu**, not to the reader's
+  RETURN page; the README's step 7 was wrong for UT [owner, inference: the
+  game handles that combination itself]. So `HEAP RESTARTS` was not read and
+  the exact count of level changes is not known.
+- Not reported: the match length (10 minutes or more), POD SpeedZone and the
+  other CD music game, and the Diagnostics first-line photo (the K-UI is
+  taken to be `f6210a1bc96f`).
+
+### The report page [page]
+
+The L+R+A+B+X+Y page (it still says TOY TEST 81, as in Test 84) names
+`BUILD 1D6AC3D0EAD4`, the delivered reader. It saved a report to the card,
+which was not sent.
+
+| Page 2 field | Values (hex) |
+|---|---|
+| SD BLOCKS, PIO, OVR, CRC | `24B8`, `3A6`, `A3`, `0` |
+| AHEAD B, I, REQS, VERIFIED, FALLBACK | `0`, `0`, `85B3`, `8F87`, `0` |
+| PIPE B, I, CALLS, IRQ, FAIL | `0`, `0`, `7FEE6`, `44F1`, `0` |
+| B and I WAIT/READ rows | all `0` |
+
+Page 1 (the Test 81 playback rows, B and I) is all zero. Nothing on either
+page reports a failure: no CRC errors, no fallbacks, no pipe failures. These
+counters were not studied further; that was not asked for.
+
 ## Not established
 
 - **No refusal codes** (Room). A 0x30 stop still cannot say which condition
   refused.
 - **Whether the free check was the main cost** of round 2's slow match:
-  only the console can tell.
+  the console says the match now plays well; no timing against CD music Off.
+- **The level-change count** (`HEAP RESTARTS`): A+B+X+Y+Start goes to UT's
+  menu, so it was not read.
 - **UT's frees per frame and its list's length**; the console's cost of an
   uncached read; the linked check's time (estimated from the disassembly
   above, not run).

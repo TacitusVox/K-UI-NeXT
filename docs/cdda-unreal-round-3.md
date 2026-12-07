@@ -3,7 +3,8 @@
 
 7 December 2026. **Built and delivered as `1d6ac3d0ead4`, with no refusal
 codes (the room gate):
-[cdda-unreal-round-3-delivery.md](cdda-unreal-round-3-delivery.md).** The
+[cdda-unreal-round-3-delivery.md](cdda-unreal-round-3-delivery.md). On the
+console: several matches played well with CD music, no stop page.** The
 owner, after round 2's console
 result: "Option 1 please". That is option 1 of the round 2 delivery record's
 [Next](cdda-unreal-round-2-delivery.md#next-not-started-the-owner-decides):
