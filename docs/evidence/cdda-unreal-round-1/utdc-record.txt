@@ -1,0 +1,1 @@
+{"bytes":2609020,"extent":2609020,"rules":{"ok":false,"proof":false},"proof":{"ok":true,"proof":true,"family":9,"count":3,"entries":[20008,20062,216318],"kind":1,"replay":true,"deferred":false,"digest":"82f9551cfbf05cdd34473515f68c180d6ad6bc1aa697c8a45dce9c7fba656f44"}}

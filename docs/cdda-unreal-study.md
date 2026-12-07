@@ -29,6 +29,8 @@ copies the game over the reader's lease.
   second call into a stop. In UT that call comes when the engine shuts down,
   either to leave the game or to restart the engine in place. What makes the
   in-place restart happen in ordinary play is not established.
+  *Settled by [round 1's study](cdda-unreal-round-1.md): every level change
+  restarts the engine.*
 - **Sound:** the game uses AUDIO64 (host library 11.0.h.2) and plays its
   music from the disc's audio tracks. Its driver file was not found on the
   disc's file list.
