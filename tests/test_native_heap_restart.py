@@ -537,7 +537,11 @@ class HeapRestartTests(unittest.TestCase):
         g.model.write(inside, first)
         g.model.write(inside + 4, 1)
         g.model.write(g.sentinel, inside)
-        self.expect(g, 0x31, 0x12)
+        # docs/cdda-unreal-round-3.md 2.3: once armed, step 2 checks UT's
+        # identity words, not the list. The initializer builds the list again
+        # and step 8 checks the one block exactly.
+        g.level_change()
+        self.assertEqual(g.state(), g.snapshot)
         # The exception (step 3a): 0x32, changed after the call was admitted.
         # (The initializer itself writes the cells, the dispatch cell and the
         # pool's header, so a change to those before its release is undone.)
@@ -634,6 +638,331 @@ class HeapRestartTests(unittest.TestCase):
         result, selected, before, after = g._stage(sha=bytes(sha))
         self.assertEqual((result, selected), (0, 0))
         self.assertEqual(before, after)
+
+
+class FreeCheckTests(unittest.TestCase):
+    """docs/cdda-unreal-round-3.md section 7: the free check without the walk
+    for UT's rows, and the lease check after arming. A game "with no row" is
+    the same program with the block's slot word cleared, as for every other
+    game on this reader."""
+
+    programs = HeapRestartTests.programs
+
+    @staticmethod
+    def check(g, payload):
+        out = (U32 * 4)()
+        return g.lib.harness_release_check(payload, HALT, out), out
+
+    @staticmethod
+    def pool_end(g):
+        return g.begin + g.heap_bytes
+
+    def walk(self, g, limit=200_000):
+        """The test's own walk of the game's free list: (start, end) pairs."""
+        m, blocks, seen = g.model, [], set()
+        node = m.read(g.sentinel)
+        while node != g.sentinel and node not in seen and len(blocks) < limit:
+            seen.add(node)
+            blocks.append((node, node + 32 * m.read(node + 4)))
+            node = m.read(node)
+        return blocks
+
+    def compare(self, g, payload):
+        """The copy (walk, no walk) and the canonical body; then the canonical
+        body on the same free with the list emptied."""
+        out, empty = (U32 * 3)(), (U32 * 3)()
+        g.lib.harness_free_compare(payload, out)
+        m = g.model
+        first, cursor = m.read(g.sentinel), m.read(g.cursor_cell)
+        m.write(g.sentinel, g.sentinel)
+        m.write(g.cursor_cell, g.sentinel)
+        g.lib.harness_free_compare(payload, empty)
+        m.write(g.sentinel, first)
+        m.write(g.cursor_cell, cursor)
+        self.assertEqual(out[0], out[2], hex(payload))
+        self.assertEqual(out[1], empty[2], hex(payload))
+        return out[1], out[2]
+
+    def test_layout(self):
+        """The differential on UT's own layout: the lease at the pool's bottom."""
+        for name, path in self.programs():
+            with self.subTest(program=name):
+                g = Game(self, path)
+                m, end = g.model, self.pool_end(g)
+                held = [g.alloc(0x100 + 0x20 * i) for i in range(40)]
+                for p in held[1::3]:
+                    g.free(p)
+                top = held[0]
+                self.assertEqual(top - 32 + 32 * m.read(top - 28), end, "the first block ends at the pool's end")
+                answers = []
+                for p in held:
+                    answers.append(self.compare(g, p))                  # allocated, or freed already
+                    m.write(p + 32 + 4, 1)
+                    answers.append(self.compare(g, p + 64))             # inside a block
+                for payload in (0, g.payload, g.payload + 64, g.upper, g.upper + 32, held[2] + 4,
+                                held[2] + 16, g.begin, end, end + 32, (held[2] & 0x1FFFFFFF) | 0xA0000000):
+                    answers.append(self.compare(g, payload))
+                units = m.read(top - 28)
+                m.write(top - 28, units + 1)                            # past the pool's end
+                self.assertEqual(self.compare(g, top), (0, 0))
+                m.write(top - 28, units)
+                self.assertEqual(self.compare(g, top), (1, 1))
+                saved = m.read(g.upper - 28)                            # a header inside the lease
+                m.write(g.upper - 28, 1)
+                self.assertEqual(self.compare(g, g.upper), (0, 0))
+                m.write(g.upper - 28, saved)
+                self.assertIn((1, 1), answers)
+                self.assertIn((1, 0), answers)                          # freed twice: only the walk refuses
+                self.assertIn((0, 0), answers)
+
+    def test_long_list(self):
+        """UT's own allocate and release make 1,501 free blocks. With UT's row
+        every free passes and a level change after it restores the install;
+        with no row the 1,025th free stops with 0x30."""
+        for name, path in self.programs():
+            for row in (True, False):
+                with self.subTest(program=name, row=row):
+                    self.long_list(path, row)
+
+    def long_list(self, path, row):
+        g = Game(self, path)
+        block = g.lib.harness_block().contents
+        if not row:
+            block[0] = 0
+        held = [g.alloc(32) for _ in range(3001)]
+        self.assertTrue(all(held))
+        g.releases = []
+        frees = held[1:3000:2]
+        if row:
+            for p in frees:
+                g.free(p)
+            self.assertEqual(g.releases, [2] * 1500)
+            self.assertEqual(len(self.walk(g)), 1501)
+            counts = (U32 * 2)()
+            g.lib.harness_lease_counts(counts)
+            full, identity = counts[0], counts[1]
+            g.level_change()
+            g.lib.harness_lease_counts(counts)
+            self.assertEqual((counts[0], counts[1]), (full, identity + 2),
+                             "steps 2 and 8: the identity words, not the walk")
+            self.assertEqual(g.state(), g.snapshot)
+            self.assertEqual((block[7], block[8]), (1, 0))
+            return
+        for i, p in enumerate(frees):
+            if i < 1023:
+                g.free(p)
+                continue
+            self.assertEqual(len(self.walk(g)), 1024)
+            with self.assertRaises(Stop) as stop:
+                g.free(p)
+            self.assertEqual((stop.exception.code, stop.exception.at, stop.exception.expect),
+                             (0x30, p, g.payload))
+            break
+        self.assertEqual(g.releases, [2] * 1023)
+
+    def test_lease_check(self):
+        """lease_valid: the full check before arming and with no row; the
+        identity words for UT once armed. A changed identity word refuses it,
+        and step 2 stops with 0x31 at 0x12."""
+        for name, path in self.programs():
+            with self.subTest(program=name):
+                g = Game(self, path)
+                lib, block, counts = g.lib, g.lib.harness_block().contents, (U32 * 2)()
+
+                def run():
+                    lib.harness_lease_counts(counts)
+                    before = list(counts)
+                    result = lib.harness_lease_valid()
+                    lib.harness_lease_counts(counts)
+                    return result & 1, counts[0] - before[0], counts[1] - before[1]
+                self.assertEqual(run(), (1, 0, 1))
+                lib.harness_set_armed(0)
+                self.assertEqual(run(), (1, 1, 0))
+                lib.harness_set_armed(1)
+                slot = block[0]
+                block[0] = 0
+                self.assertEqual(run(), (1, 1, 0))
+                block[0] = slot
+                for address in (g.header + 4, g.dispatch_cell, g.sentinel + 4):
+                    saved = g.model.read(address)
+                    g.model.write(address, saved + 1)
+                    self.assertEqual(run(), (0, 0, 1), hex(address))
+                    g.model.write(address, saved)
+                    self.assertEqual(run(), (1, 0, 1))
+                first = g.model.read(g.sentinel)                        # a list the walk refuses
+                g.model.write(g.sentinel, g.payload - 32)
+                self.assertEqual(run(), (1, 0, 1), "UT once armed: no walk")
+                block[0] = 0
+                self.assertEqual(run(), (0, 1, 0), "no row: the walk refuses")
+                block[0] = slot
+                g.model.write(g.sentinel, first)
+                g = Game(self, path)
+                g.model.write(g.header + 4, g.units + 1)
+                with self.assertRaises(Stop) as stop:
+                    g.level_change()
+                self.assertEqual((stop.exception.code, stop.exception.at), (0x31, 0x12))
+
+    def test_refusals(self):
+        """Each condition of 2.4 refuses with 0x30 on UT's path and on a
+        game with no row; the walk's own conditions refuse only with no row.
+        (No codes: docs/cdda-unreal-round-3-delivery.md, the room gate.)"""
+        for name, path in self.programs():
+            with self.subTest(program=name):
+                self.refusals(path)
+
+    def refusals(self, path):
+        def fresh():
+            g = Game(self, path)
+            g.held = [g.alloc(0x100) for _ in range(6)]
+            g.free(g.held[1])
+            return g
+        cases = {                     # name: (change, the freed payload)
+            "not armed": (lambda g, l: l.harness_set_armed(0), None),
+            "stack": (lambda g, l: l.harness_set_stack(0), None),
+            "resume word": (lambda g, l: l.harness_set_resume(g.release + 22), None),
+            "identity: begin cell": (lambda g, l: g.model.write(g.begin_cell, g.begin + 32), None),
+            "identity: dispatch cell": (lambda g, l: g.model.write(g.dispatch_cell, g.dispatch_table + 8), None),
+            "identity: sentinel size": (lambda g, l: g.model.write(g.sentinel + 4, 1), None),
+            "identity: lease header": (lambda g, l: g.model.write(g.header + 4, g.units + 1), None),
+            "alias": (None, lambda g: (g.held[3] & 0x1FFFFFFF) | 0xA0000000),
+            "misaligned": (None, lambda g: g.held[3] + 4),
+            "outside the pool": (None, lambda g: self.pool_end(g) + 32),
+            "inside the lease": (None, lambda g: g.payload + 64),
+            "units zero": (lambda g, l: g.model.write(g.held[3] - 28, 0), None),
+            "units past the end": (lambda g, l: g.model.write(g.held[3] - 28, 0x100000), None),
+            "over the lease": (lambda g, l: g.model.write(g.upper - 28, 1), lambda g: g.upper),
+            "a protected span": (lambda g, l: self.assertEqual(l.harness_prepare_ranges(
+                (U32 * 2)(g.held[3] - 32, 32), 1), 0), None),
+        }
+        walk_only = {
+            "freed twice": (None, lambda g: g.held[1]),
+            "over a free block": (lambda g, l: g.model.write(g.held[2] - 28, g.model.read(g.held[2] - 28) +
+                                                               g.model.read(g.held[1] - 28)), lambda g: g.held[2]),
+            "cursor off the list": (lambda g, l: g.model.write(g.cursor_cell, g.held[4] - 32), None),
+            "a malformed free block": (lambda g, l: g.model.write(g.held[1] - 28, 0), None),
+        }
+        for row in (True, False):
+            for name, (change, payload) in list(cases.items()) + list(walk_only.items()):
+                g = fresh()
+                if not row:
+                    g.lib.harness_block().contents[0] = 0
+                good = g.held[3]
+                self.assertEqual(self.check(g, good)[0], 0, name)
+                if change:
+                    change(g, g.lib)
+                freed = payload(g) if payload else good
+                code, out = self.check(g, freed)
+                refused = name in cases or not row
+                self.assertEqual(code, 0x30 if refused else 0, (name, row))
+                if refused:
+                    self.assertEqual((out[0], out[1], out[2]), (freed, freed, g.payload), (name, row))
+
+    def test_claim(self):
+        """Section 3: random runs of UT's allocate and release with every
+        free the reader admits for UT, blocks freed twice and frees over
+        other blocks included. After each step no free block touches the
+        lease or leaves the pool, nothing writes the worker's bytes, and no
+        allocation lands in the lease. A run ends where UT's own code would
+        loop on a damaged list."""
+        import random
+        for name, path in self.programs():
+            with self.subTest(program=name):
+                tally = {"twice": 0, "over": 0, "loops": 0, "steps": 0}
+                for seed in range(6):
+                    self.claim(path, random.Random(seed), tally)
+                print(f"\n  {name} claim runs: {tally}")
+                self.assertTrue(tally["twice"] and tally["over"])
+
+    def claim(self, path, rnd, tally):
+        g = Game(self, path)
+        m, end, lease_end = g.model, self.pool_end(g), g.upper
+        payload_bytes = m.block(g.payload, g.upper - g.payload)
+        live, freed, steps = [], [], 0
+        for steps in range(400):
+            first = len(m.writes)
+            kind = rnd.random()
+            try:
+                if kind < 0.50 or not live:
+                    p = g.alloc(rnd.choice((16, 40, 100, 0x200, 0x1000, 0x8000)))
+                    if p:
+                        self.assertTrue(lease_end < (p & 0x1FFFFFFF | 0x80000000) - 32 < end, hex(p))
+                        live.append(p)
+                elif kind < 0.92:
+                    p = live.pop(rnd.randrange(len(live)))
+                    g.free(p)
+                    freed.append(p)
+                elif kind < 0.96 and freed:
+                    p = rnd.choice(freed)                    # freed again
+                    if self.check(g, p)[0]:
+                        continue
+                    g.free(p)
+                    tally["twice"] += 1
+                else:
+                    base = rnd.choice(live)                  # a free over part of a block
+                    p = base + 32 * rnd.randrange(1, 4)
+                    # The game writes a header word in memory it holds. A
+                    # write into a free block is a stray write (section 3
+                    # does not cover it), so none is made there.
+                    if any(start <= p - 28 < stop for start, stop in self.walk(g)):
+                        continue
+                    saved = m.read(p - 28)
+                    m.write(p - 28, rnd.randrange(1, 6))
+                    if self.check(g, p)[0]:
+                        m.write(p - 28, saved)
+                        continue
+                    g.free(p)
+                    tally["over"] += 1
+            except AssertionError as e:
+                if "instruction bound" in str(e):
+                    tally["loops"] += 1
+                    break                                    # UT's own code loops on this list
+                raise
+            for start, stop in self.walk(g):
+                self.assertTrue(lease_end <= start and stop <= end and start < stop,
+                                (hex(start), hex(stop), steps))
+            touched = [w for w in m.writes[first:] if w[1] & 0x1FFFFFFF < g.upper & 0x1FFFFFFF and
+                       (w[1] + w[3]) & 0x1FFFFFFF > g.payload & 0x1FFFFFFF]
+            self.assertEqual(touched, [])
+            tally["steps"] += 1
+        self.assertEqual(m.block(g.payload, g.upper - g.payload), payload_bytes)
+        self.assertEqual({a: m.read(a) for a in (g.header, g.header + 4)},
+                         {g.header: g.snapshot[g.header], g.header + 4: g.snapshot[g.header + 4]})
+
+    def test_cost(self):
+        """Game-memory reads of one free check with 10, 1,000 and 1,500 free
+        blocks: the walk (round 2, and any game with no row) and without it
+        (UT). The hook scan is not in this count: the harness's stand-in
+        reads one word; the linked worker's cost is in the build record."""
+        for name, path in self.programs():
+            with self.subTest(program=name):
+                g = Game(self, path)
+                reads = {"n": 0}
+                original = g._read
+
+                def counted(address, out):
+                    reads["n"] += 1
+                    return original(address, out)
+                g.read_cb = READ(counted)
+                g.lib.harness_setup(g.read_cb, g.lease, g.identity, g.ret, g.row[2], g.entry, 1, 0, 1)
+                held = [g.alloc(32) for _ in range(3003)]
+                frees, done, rows = held[1:3002:2], 0, []
+                block = g.lib.harness_block().contents
+                for n in (10, 1000, 1500):
+                    while done < n - 1:
+                        g.free(frees[done])
+                        done += 1
+                    count = []
+                    for slot in (0, block[0]):
+                        saved, block[0] = block[0], slot
+                        reads["n"] = 0
+                        out = (U32 * 4)()
+                        g.lib.harness_release_check(held[-1], HALT, out)
+                        block[0] = saved
+                        count.append(reads["n"])
+                    rows.append((len(self.walk(g)), count[0], count[1]))
+                print(f"\n  {name} reads per free (blocks, walk, UT without walk): {rows}")
+                self.assertEqual(len({r[2] for r in rows}), 1, "UT: the same whatever the list's length")
+                self.assertLess(rows[0][2], rows[0][1])
 
 
 if __name__ == "__main__":

@@ -113,3 +113,17 @@ static bool __attribute__((noinline)) heap_restart_release(const struct kui_vmu_
     heap_restart_words(heap_restart_initialized,0x32u);
     k->armed=0u;return true;
 }
+#include "native_heap_restart_free.inc"
+/* The release check's ordinary admission (vmu_native_passive.c), in its
+ * order. For UT's rows (the stage filled the block's slot) neither the hook
+ * scan nor the walk runs: the maple polls and a level change's step 2 still
+ * scan the hooks. Every other game keeps both. */
+static inline __attribute__((always_inline)) bool heap_restart_free_admitted(
+    const struct kui_vmu_native_passive_frame *f) {
+    const bool walk=!kui_native_heap_restart_block.slot;
+    return state.armed && f && stack_valid() &&
+        config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA &&
+        kui_vmu_native_readonly_release_resume==config.lease.owner.release+20u &&
+        (!walk || installed_hooks_valid()) &&
+        heap_restart_free_body(&lifetime_plan,read_heap_proved,NULL,1u,f->r4,walk);
+}

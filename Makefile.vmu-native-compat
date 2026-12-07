@@ -33,7 +33,7 @@ COMPAT_CACHE_HOST_SRC = src/core/vmu_native_program.c src/core/vmu_native_resolu
  src/core/vmu_native_layout.c src/core/vmu_native_heap.c src/core/vmu_native_exit.c \
  src/core/vmu_native_patch.c src/core/hash.c src/core/data.c
 
-.PHONY: compat-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-evolution-context-host-tests native-evolution-fault-host-tests
+.PHONY: compat-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-heap-restart-free-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-evolution-context-host-tests native-evolution-fault-host-tests
 .PHONY: native-evolution-trace-host-tests native-evolution-trace-persistent-host-tests
 .PHONY: native-exception-capture-host-tests
 .PHONY: native-patch-pool-host-tests native-early-compact-host-tests native-allocator-stage-host-tests
@@ -208,6 +208,13 @@ native-lifetime-prepared-host-tests:
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared
 
+# docs/cdda-unreal-round-3.md section 7: UT's free check copy against the canonical body.
+native-heap-restart-free-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/native_heap_restart/free_differential.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free
+
 native-lease-alias-host-tests:
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_VMU_EXPERIMENTAL=1 tests/test_vmu_native_lease_alias.c \
@@ -246,7 +253,7 @@ native-placement-host-tests: $(BUILD)/stage.elf $(BUILD)/native-worker.bin
 	 $(if $(EVOLUTION1_STARTUP),--evolution1 '$(EVOLUTION1_STARTUP)',) $(if $(EVOLUTION2_STARTUP),--evolution2 '$(EVOLUTION2_STARTUP)',) $(if $(JGR_STARTUP),--jgr '$(JGR_STARTUP)',)
 	python3 tests/test_vmu_native_stage_stack_artifact.py
 
-compat-host-tests: native-infile-buffers-host-tests native-program-host-tests native-crt-prearm-host-tests native-timer-registration-host-tests $(BUILD)/retail-maple-observe.kui persistent-host-tests passive-host-tests readonly-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-controller-fast-host-tests native-phase-host-tests native-cached-stack-host-tests
+compat-host-tests: native-infile-buffers-host-tests native-program-host-tests native-crt-prearm-host-tests native-timer-registration-host-tests $(BUILD)/retail-maple-observe.kui persistent-host-tests passive-host-tests readonly-host-tests native-placement-host-tests native-lease-alias-host-tests native-lifetime-prepared-host-tests native-heap-restart-free-host-tests native-layout-root-host-tests native-layout-leaf-host-tests native-layout-tail-host-tests native-heap-fixed-host-tests native-heap-arena-host-tests native-controller-fast-host-tests native-phase-host-tests native-cached-stack-host-tests
 	KUI_NATIVE_ARTIFACT_DIR=$(BUILD) python3 tests/test_vmu_native_prepared_artifact.py
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_mode.c src/core/vmu_native_mode.c -o $(BUILD)/test-mode
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-mode

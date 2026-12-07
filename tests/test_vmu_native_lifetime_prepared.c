@@ -305,9 +305,13 @@ static void direct_identity(void) {
         compare(candidate,NULL,0u,true);compare(0u,NULL,0u,true);
     }
 }
+/* tests/native_heap_restart/free_differential.c runs these fixtures on its
+ * own copy of the body, from its own main. */
+#ifndef LIFETIME_PREPARED_FIXTURES_ONLY
 int main(void) {
     valid_lists();malformed_lists();intervals();preparation_errors();identity_cases();direct_identity();
     evolution(0u);evolution(UINT32_C(0x80000000));evolution(UINT32_C(0xa0000000));
     printf("Native prepared lifetime: %u checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution\n",checks);
     return 0;
 }
+#endif

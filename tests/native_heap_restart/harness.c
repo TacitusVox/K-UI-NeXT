@@ -34,8 +34,25 @@ static bool heap_read(void *unused,uint32_t a,uint32_t *v) {(void)unused;return 
 static bool installed_hooks_valid(void) {
     uint32_t v;return !harness_slot || (reader(harness_slot,&v) && v==harness_entry);
 }
-static bool lease_valid(void) {return kui_vmu_native_heap_lease_valid(&config.lease,heap_read,NULL,1u);}
+/* lease_valid as vmu_native_passive.c has it under the switch
+ * (docs/cdda-unreal-round-3.md 2.3): once armed, UT's rows check the
+ * identity words as the maple polls do (poll_lease_valid's predicate is the
+ * prepared identity check); otherwise the full check with the walk. */
+#include "kui/native_heap_restart.h"
+extern struct kui_native_heap_restart_block kui_native_heap_restart_block;
+static unsigned lease_checks_full,lease_checks_identity;
+static bool poll_lease_valid(void) {
+    lease_checks_identity++;
+    return kui_vmu_native_lifetime_identity_prepared_inline(&lifetime_plan,heap_read,NULL,1u);
+}
+static bool lease_valid(void) {
+    if(state.armed && kui_native_heap_restart_block.slot) return poll_lease_valid();
+    lease_checks_full++;
+    return kui_vmu_native_heap_lease_valid(&config.lease,heap_read,NULL,1u);
+}
 static bool stack_valid(void) {return harness_stack_ok;}
+/* The release hook's resume word (the worker's data); setup makes it right. */
+uint32_t kui_vmu_native_readonly_release_resume;
 #define HEAP_RESTART_RETURN harness_return
 static uint32_t harness_frame_word(uint32_t a) {uint32_t v=UINT32_MAX;if(!reader(a,&v)) v=UINT32_MAX;return v;}
 #define HEAP_RESTART_FRAME_WORD(frame,index) harness_frame_word((frame)+4u*(index))
@@ -49,7 +66,27 @@ int harness_setup(harness_read r,const struct kui_vmu_native_heap_lease *lease,u
     if(!kui_vmu_native_lifetime_prepare(&lifetime_plan,&config.lease,heap_read,NULL,1u,NULL,0u)) return -1;
     for(unsigned i=0;i<8u;i++) {identity[2*i]=lifetime_plan.identity[i].address;identity[2*i+1]=lifetime_plan.identity[i].value;}
     harness_return=ret;harness_slot=slot;harness_entry=entry;state.armed=armed;state.error=error;
-    harness_stack_ok=stack_ok;return (int)sizeof(struct kui_native_heap_restart_block);
+    harness_stack_ok=stack_ok;kui_vmu_native_readonly_release_resume=lease->owner.release+20u;
+    return (int)sizeof(struct kui_native_heap_restart_block);
+}
+/* The plan again, with protected spans (begin, bytes pairs). */
+int harness_prepare_ranges(const uint32_t *pairs,unsigned count) {
+    struct kui_vmu_native_lifetime_range r[KUI_VMU_NATIVE_LIFETIME_RANGES];
+    if(count>KUI_VMU_NATIVE_LIFETIME_RANGES) return -1;
+    for(unsigned i=0;i<count;i++) {r[i].begin=pairs[2*i];r[i].bytes=pairs[2*i+1];}
+    memset(&lifetime_plan,0,sizeof(lifetime_plan));
+    return kui_vmu_native_lifetime_prepare(&lifetime_plan,&config.lease,heap_read,NULL,1u,count?r:NULL,count)?0:-1;
+}
+void harness_set_armed(uint32_t armed) {state.armed=armed;}
+void harness_set_resume(uint32_t v) {kui_vmu_native_readonly_release_resume=v;}
+void harness_set_stack(uint32_t ok) {harness_stack_ok=ok;}
+void harness_lease_counts(uint32_t out[2]) {out[0]=lease_checks_full;out[1]=lease_checks_identity;}
+uint32_t harness_lease_valid(void) {return lease_valid();}
+/* The copy (walk and no walk) beside the canonical body, on one free. */
+void harness_free_compare(uint32_t payload,uint32_t out[3]) {
+    out[0]=heap_restart_free_body(&lifetime_plan,read_heap_proved,NULL,1u,payload,true);
+    out[1]=heap_restart_free_body(&lifetime_plan,read_heap_proved,NULL,1u,payload,false);
+    out[2]=kui_vmu_native_lifetime_release_prepared_inline(&lifetime_plan,read_heap_proved,NULL,1u,payload);
 }
 struct kui_native_heap_restart_block *harness_block(void) {return &kui_native_heap_restart_block;}
 /* 0 and the step's answer, or the stop's code and its three words. */
@@ -63,13 +100,14 @@ uint32_t harness_release(uint32_t r4,uint32_t pr,uint32_t out[4]) {
     out[3]=heap_restart_release(&f);return 0u;
 }
 /* The release check's order (vmu_native_passive.c): the exception while
- * armed, otherwise the ordinary prepared check (0x30 when it refuses).
- * out[3] is 1 for the exception, 2 for an ordinary admission. */
+ * armed, otherwise the production admission heap_restart_free_admitted
+ * (0x30 when it refuses). out[3] is 1 for the exception, 2 for an ordinary
+ * admission. */
 uint32_t harness_release_check(uint32_t r4,uint32_t pr,uint32_t out[4]) {
     uint32_t code=harness_release(r4,pr,out);
     if(code || out[3]) return code;
-    if(!state.armed || !stack_valid() || !installed_hooks_valid() ||
-       !kui_vmu_native_lifetime_release_prepared_inline(&lifetime_plan,read_heap_proved,NULL,1u,r4)) {
+    struct kui_vmu_native_passive_frame f;memset(&f,0,sizeof(f));f.r4=r4;f.pr=pr;
+    if(!heap_restart_free_admitted(&f)) {
         out[0]=out[1]=r4;out[2]=config.lease.payload;return 0x30u;
     }
     out[3]=2u;return 0u;

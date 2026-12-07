@@ -595,8 +595,19 @@ static bool stack_valid(void) {
     for(unsigned i=0;i<16u;i++) if(guard(sp,i)!=GUARD) return false;
     return true;
 }
+#if KUI_NATIVE_HEAP_RESTART
+#include "kui/native_heap_restart.h"
+extern struct kui_native_heap_restart_block kui_native_heap_restart_block;
+static bool poll_lease_valid(void);
+#endif
 static bool lease_valid(void) {
     RECORD_WORK(heap);
+#if KUI_NATIVE_HEAP_RESTART
+    /* docs/cdda-unreal-round-3.md 2.3: once armed, UT's rows (the stage
+     * filled the restart block's slot) check the lease as the maple polls
+     * do, without walking the free list. Arming still walks it in full. */
+    if(state.armed && kui_native_heap_restart_block.slot) return poll_lease_valid();
+#endif
     return kui_vmu_native_heap_lease_valid(&config.lease,read_heap,NULL,1u);
 }
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
@@ -2047,9 +2058,10 @@ void kui_vmu_native_readonly_release_check(const struct kui_vmu_native_passive_f
      * proceed only if their exact allocated chunk cannot touch this lease.
      * An arena lease never hooks a release, so none can reach this. */
 #if KUI_NATIVE_HEAP_RESTART
-    /* docs/cdda-unreal-round-2.md 5.6: while armed, the exception instead. */
-    if(!f || !heap_restart_release(f))
-#endif
+    /* docs/cdda-unreal-round-2.md 5.6: while armed, the exception instead;
+     * otherwise docs/cdda-unreal-round-3.md 2.2 (native_heap_restart_worker.inc). */
+    if((!f || !heap_restart_release(f)) && !heap_restart_free_admitted(f)) fail(0x30u);
+#else
     if(!state.armed || !f || !stack_valid() ||
        config.lease.owner.family==KUI_VMU_NATIVE_HEAP_ARENA ||
        kui_vmu_native_readonly_release_resume!=config.lease.owner.release+20u ||
@@ -2058,6 +2070,7 @@ void kui_vmu_native_readonly_release_check(const struct kui_vmu_native_passive_f
        !kui_vmu_native_lifetime_release_prepared_inline(&lifetime_plan,read_heap_proved,NULL,1u,f->r4)) fail(0x30u);
 #else
        !kui_vmu_native_lifetime_release_safe(&config.lease,read_heap,NULL,1u,f->r4)) fail(0x30u);
+#endif
 #endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if((!KUI_NATIVE_E1_WAIT_CAPTURE && !KUI_NATIVE_METADATA_CACHE_ISOLATION && !KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION && config.diagnostics==KUI_VMU_NATIVE_DIAGNOSTICS_PROFILE)) diagnostic_end(KUI_VMU_NATIVE_PROFILE_FREE,&span);
