@@ -281,7 +281,7 @@ CPPFLAGS += -DKUI_NATIVE_EXIT_RULE_FORMS=1
 # the same condition, and K-UI's switch turns it on in the launch check.
 GUI_EXIT_RULE_OBJECTS := build/dc/src/core/vmu_native_exit.o \
     build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o \
-    build/dc/src/core/vmu_native_patch.o
+    build/dc/src/core/vmu_native_patch.o build/dc/src/core/vmu_native_heap.o
 $(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
 $(GUI_EXIT_RULE_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1

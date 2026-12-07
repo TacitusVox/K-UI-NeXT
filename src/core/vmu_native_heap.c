@@ -143,8 +143,15 @@ static bool direct_candidate(const uint8_t *p,size_t n,uint32_t base,size_t at,
     struct heap_image image={p,n,base};
     return metadata(h) && kui_vmu_native_heap_bottom_code_valid(h,image_word,&image);
 }
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+#define REVIEWED_SKIP_PARAM ,uint32_t skip
+#define REVIEWED_SKIP(x) ,x
+#else
+#define REVIEWED_SKIP_PARAM
+#define REVIEWED_SKIP(x)
+#endif
 static int call_discover(const void *,size_t,const struct kui_vmu_native_heap *,
-    struct kui_vmu_native_heap_call *);
+    struct kui_vmu_native_heap_call * REVIEWED_SKIP_PARAM);
 enum kui_vmu_native_heap_result kui_vmu_native_heap_discover(
     const void *image,size_t n,uint32_t base,struct kui_vmu_native_heap *out) {
     if(!out || overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out)))
@@ -191,7 +198,7 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover(
         for(unsigned i=0;i<references;i++) {
             struct kui_vmu_native_heap trial=found;struct kui_vmu_native_heap_call call;
             trial.initializer_slot=slots[i];trial.initializer_target=targets[i];
-            int result=call_discover(image,n,&trial,&call);
+            int result=call_discover(image,n,&trial,&call REVIEWED_SKIP(0u));
             if(result<0) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
             if(!result) continue;
             if(++calls>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
@@ -379,7 +386,7 @@ static bool tail_initializer(const uint8_t *p,size_t n,const struct kui_vmu_nati
 }
 #endif
 static int call_discover(const void *image,size_t n,
-    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
+    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out REVIEWED_SKIP_PARAM) {
     if(!image || !out || !metadata(h) || !h->initializer_slot || n!=h->image_bytes ||
        overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
     const uint8_t *p=image;struct kui_vmu_native_heap_call chosen={0};unsigned found=0;
@@ -429,6 +436,10 @@ static int call_discover(const void *image,size_t n,
         uint16_t op=h16(p+at);
         if((op&0xf000u)!=0xd000u ||
            phys(((h->load+(uint32_t)at+4u)&~3u)+4u*(op&255u))!=phys(h->initializer_slot)) continue;
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+        /* Only the reviewed plan's own data word below its slot. */
+        if(skip && h->load+(uint32_t)at==skip) continue;
+#endif
         if(h->load+(uint32_t)at!=chosen.load || ++consumers>1u) return false;
     }
     if(consumers!=1u) return false;
@@ -436,7 +447,7 @@ static int call_discover(const void *image,size_t n,
 }
 bool kui_vmu_native_heap_call_discover(const void *image,size_t n,
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
-    return call_discover(image,n,h,out)==1;
+    return call_discover(image,n,h,out REVIEWED_SKIP(0u))==1;
 }
 int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t sha256[32],
     const struct kui_vmu_native_heap *h,const struct kui_vmu_native_heap_call *call,
@@ -814,3 +825,88 @@ bool kui_vmu_native_heap_lease_valid(const struct kui_vmu_native_heap_lease *l,
     return kui_vmu_native_heap_lease_valid_with_release(l,read,ctx,initializations,0u,NULL);
 }
 #include "vmu_native_heap_bottom_code.inc"
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+/* A reviewed second heap start (docs/cdda-unreal-round-1.md). Unreal
+ * Tournament (US UTDC.BIN, T15125N; PAL 1ST_READ.BIN, T15113D 50) starts its
+ * one TAIL32 pool from two literal slots: the engine's start-up, and the
+ * engine's shutdown, which stops the heap and starts the same pool again.
+ * Below each slot lies the pool's end constant 0CFDD000, whose low halfword
+ * D000 reads as a load of the slot; it is a constant the proved call itself
+ * loads, never code. The plan names, for its exact image, the start-up slot
+ * and its data word, then the second slot and its data word. Everything
+ * else is proved here as for any program: the one allocator, no other
+ * pointer copy, both calls with the same pool, and no other load of either
+ * slot or word that names it. The reader takes its lease at the first call
+ * and stops the game at any later entry to the initializer, as for every
+ * game; the second call comes only from the engine's shutdown. */
+static const struct reviewed_reinit {
+    uint32_t bytes;uint8_t sha256[32];uint32_t slot,data,again,again_data,data_value;
+} reviewed_reinits[]={
+    {2609020u,{0x7d,0xa4,0x38,0x73,0x4a,0xb6,0x9a,0xa8,0x23,0x03,0x3d,0xa4,0x3d,0xca,0xda,0x5c,
+               0x2f,0x7a,0x28,0x1f,0x7e,0x07,0x8d,0x20,0x18,0x9d,0x73,0x73,0xa7,0x10,0xad,0xb3},
+     UINT32_C(0x8c05b17c),UINT32_C(0x8c05b178),UINT32_C(0x8c05b224),UINT32_C(0x8c05b220),UINT32_C(0x0cfdd000)},
+    {2611836u,{0x10,0x1b,0x81,0x46,0x42,0x33,0x01,0x9e,0x37,0xb4,0xe6,0xc4,0xc7,0xdd,0x5b,0x93,
+               0x23,0xc7,0xae,0xcf,0xd4,0x20,0x89,0xa4,0x54,0x4d,0x06,0xcc,0x32,0x3e,0x4d,0xa1},
+     UINT32_C(0x8c05b1fc),UINT32_C(0x8c05b1f8),UINT32_C(0x8c05b2a4),UINT32_C(0x8c05b2a0),UINT32_C(0x0cfdd000)},
+};
+static const struct reviewed_reinit *reviewed_plan(const uint8_t sha256[32],uint32_t bytes) {
+    for(size_t i=0;i<sizeof(reviewed_reinits)/sizeof(reviewed_reinits[0]);i++)
+        if(reviewed_reinits[i].bytes==bytes && !memcmp(reviewed_reinits[i].sha256,sha256,32u))
+            return &reviewed_reinits[i];
+    return NULL;
+}
+bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes) {
+    return sha256 && reviewed_plan(sha256,image_bytes);
+}
+/* The slot holds the initializer and the word below it is the plan's data
+ * word, whose low halfword is exactly a load of the slot. */
+static bool reviewed_slot(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_native_heap *found,
+    uint32_t slot,uint32_t data,uint32_t value,struct kui_vmu_native_heap *out) {
+    size_t at,word;
+    if(data!=slot-4u || !index(slot,base,n,4u,&at) || !index(data,base,n,4u,&word) ||
+       h32(p+word)!=value || phys(h32(p+at))!=phys(found->initializer)) return false;
+    uint16_t op=h16(p+word);
+    if((op&0xf000u)!=0xd000u || ((data+4u)&~3u)+4u*(op&255u)!=slot) return false;
+    *out=*found;out->initializer_slot=slot;out->initializer_target=h32(p+at);
+    return true;
+}
+bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *out,struct kui_vmu_native_heap_call *call) {
+    if(!image || !sha256 || !out || !call || n>UINT32_MAX ||
+       overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out)) ||
+       overlaps((uintptr_t)image,n,(uintptr_t)call,sizeof(*call)) ||
+       overlaps((uintptr_t)out,sizeof(*out),(uintptr_t)call,sizeof(*call))) return false;
+    const struct reviewed_reinit *plan=reviewed_plan(sha256,(uint32_t)n);
+    struct kui_vmu_native_heap ordinary;
+    if(!plan || kui_vmu_native_heap_discover(image,n,base,&ordinary)!=KUI_VMU_NATIVE_HEAP_AMBIGUOUS)
+        return false;
+    /* The one allocator, found as the discovery above finds it. */
+    const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
+    for(size_t at=0;at<n && n-at>=0x1d0u;at+=2u) {
+        uint16_t op=h16(p+at);
+        bool dispatch=op==0x2fe6u && h16(p+at+2u)==0x6e53u;
+        if(!dispatch && op!=0x741fu) continue;
+        struct kui_vmu_native_heap h={0};
+        if(dispatch?!candidate(p,n,base,at,&h):!direct_candidate(p,n,base,at,&h)) continue;
+        if(++count>1u) return false;
+        found=h;
+    }
+    if(count!=1u || found.family!=KUI_VMU_NATIVE_HEAP_TAIL32) return false;
+    /* Exactly the plan's two pointer copies. */
+    unsigned references=0u;
+    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+        uint32_t value=h32(p+at),address=base+(uint32_t)at;
+        if(!span(value,2u) || phys(value)!=phys(found.initializer)) continue;
+        if(address!=plan->slot && address!=plan->again) return false;
+        ++references;
+    }
+    struct kui_vmu_native_heap first,second;struct kui_vmu_native_heap_call a,b;
+    if(references!=2u ||
+       !reviewed_slot(p,n,base,&found,plan->slot,plan->data,plan->data_value,&first) ||
+       !reviewed_slot(p,n,base,&found,plan->again,plan->again_data,plan->data_value,&second) ||
+       call_discover(image,n,&first,&a,plan->data)!=1 ||
+       call_discover(image,n,&second,&b,plan->again_data)!=1 ||
+       a.entry_begin!=b.entry_begin || a.entry_bytes!=b.entry_bytes) return false;
+    *out=first;*call=a;return true;
+}
+#endif

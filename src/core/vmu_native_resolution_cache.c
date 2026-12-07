@@ -236,6 +236,16 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     if(!kui_vmu_native_discover_layout(image,n,load,&r->driver,&r->layout)) return false;
 #endif
     enum kui_vmu_native_heap_result heap=kui_vmu_native_heap_discover(image,n,load,&r->heap);
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+    /* A reviewed second heap start (docs/cdda-unreal-round-1.md): only where
+     * the data-word proof may run, beside at least one rule bit, and only for
+     * the listed images. Its record counts as one through the proof pass. */
+    const bool reviewed=heap==KUI_VMU_NATIVE_HEAP_AMBIGUOUS &&
+        (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+        (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+        kui_vmu_native_heap_reviewed_reinit(image,n,load,r->driver.image_sha256,&r->heap,&r->call);
+    if(reviewed) heap=KUI_VMU_NATIVE_HEAP_FOUND;
+#endif
     if(heap==KUI_VMU_NATIVE_HEAP_NONE) {
         /* No SDK allocator: only the reviewed arena plan for this exact image,
          * whose exits are guarded by the submit window alone. */
@@ -245,8 +255,15 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
             kui_vmu_native_exit_discover_guarded(image,n,load,&window,1u,&r->exits) && schema(r);
     }
     if(heap!=KUI_VMU_NATIVE_HEAP_FOUND ||
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+       (!reviewed &&
+#endif
        (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call):
-        !kui_vmu_native_heap_fixed_plan(image,n,r->driver.image_sha256,&r->heap,&r->call,NULL)) ||
+        !kui_vmu_native_heap_fixed_plan(image,n,r->driver.image_sha256,&r->heap,&r->call,NULL))
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+       )
+#endif
+       ||
        ((r->heap.initializer|r->heap.release)&3u) || !release_window(image,n,load,r->heap.release)) return false;
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call)) return false;
@@ -258,6 +275,7 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
      * deferred form gets none: a stage replays its record by running today's
      * check again, and would stop the launch after the bootstrap. */
     const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+    if(reviewed && proof) *proof=true;
     if(kui_vmu_native_exit_discover_guarded(image,n,load,windows,3u,&r->exits)) return schema(r);
     if(!bits || kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call))
         return false;

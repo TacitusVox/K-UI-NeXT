@@ -68,6 +68,23 @@ static inline bool kui_vmu_native_heap_call_is_tail(const struct kui_vmu_native_
  * Unknown state or multiple complete calls cannot authorize a hook. */
 bool kui_vmu_native_heap_call_discover(const void *,size_t,
     const struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
+/* A reviewed second heap start (docs/cdda-unreal-round-1.md): K-UI's builds
+ * and host tests only (KUI_NATIVE_EXIT_RULES), never a reader's recipe, so
+ * every other build keeps its bytes. For exactly the listed images (size and
+ * SHA-256), whose discovery above is ambiguous only because the game starts
+ * its pool a second time and a data word beside each pointer slot reads as a
+ * load of it: the one allocator, exactly the two listed slots, the listed
+ * data word below each, and both calls proved with the same pool, each with
+ * only its own data word excused. Gives the startup slot and its call. */
+#if defined(KUI_NATIVE_EXIT_RULES) && KUI_NATIVE_EXIT_RULES
+#define KUI_VMU_NATIVE_HEAP_REVIEWED 1
+bool kui_vmu_native_heap_reviewed_reinit(const void *,size_t,uint32_t base,
+    const uint8_t sha256[32],struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
+/* Whether an image is one of the listed ones (for K-UI's log line only). */
+bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes);
+#else
+#define KUI_VMU_NATIVE_HEAP_REVIEWED 0
+#endif
 /* One reviewed startup clears the complete arena immediately before this
  * initializer call. That clear also covers a temporary high installer. This
  * cold, immutable-image proof names its sole clear call and complete original

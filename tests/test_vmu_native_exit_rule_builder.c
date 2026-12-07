@@ -15,6 +15,7 @@
 #define kui_vmu_native_discover_layout_prefixed fake_layout
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
+#define kui_vmu_native_heap_reviewed_reinit fake_reviewed
 #define kui_vmu_native_heap_fixed_plan fake_fixed
 #define kui_vmu_native_heap_arena_plan fake_arena
 #define kui_vmu_native_heap_metadata_valid fake_metadata
@@ -62,6 +63,14 @@ enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t ad
         .family=KUI_VMU_NATIVE_HEAP_TAIL32,.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2,.image_bytes=(uint32_t)n,
         .load=address,.initializer=initializer,.initializer_slot=address+0x40u,.release=release_at};
     return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+/* The reviewed second heap start (docs/cdda-unreal-round-1.md) is keyed by
+ * an exact image digest; no authored program here carries one, so its
+ * stand-in admits none and the builder's decisions stay as they were. */
+static unsigned reviewed_calls;
+bool fake_reviewed(const void *image,size_t n,uint32_t base,const uint8_t sha256[32],
+    struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *c) {
+    (void)image;(void)n;(void)base;(void)sha256;(void)h;(void)c;++reviewed_calls;return false;
 }
 bool fake_call(const void *image,size_t n,const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *c) {
     (void)image;(void)n;(void)h;

@@ -499,7 +499,9 @@ admit:
         log("Native reader: exit rule family %u",(unsigned)work->resolution.exits.family);
 #if KUI_NATIVE_EXIT_RULES
     /* The same for a result through the data-word proof, fresh or stored. */
-    if(log && proof)log("Native reader: data-word proof");
+    if(log && proof)log(kui_vmu_native_heap_reviewed_image(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
+        "Native reader: data-word proof");
 #endif
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
      * that only the combined module's stage redirects. Other modules are
