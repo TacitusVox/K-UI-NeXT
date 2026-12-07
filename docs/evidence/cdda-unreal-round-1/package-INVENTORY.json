@@ -1,0 +1,82 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Unreal-Round-1-06DEC2026-1950-CST-f6210a1.zip",
+  "prepared": "2026-12-06 19:50 CST (America/Chicago)",
+  "round": "Unreal Tournament round 1: K-UI accepts the game's reviewed second heap start, CD music only (docs/cdda-unreal-round-1.md; docs/cdda-unreal-round-1-delivery.md)",
+  "source_commit": "f6210a1bc96f711f424ff6ce961b8b9d166ffc2b",
+  "source_commits": "431ea8de (the reviewed table of the two UT images, the proof pass's use of it, the log line, the builder test's stand-in)",
+  "gui": {
+    "build": "f6210a1bc96f",
+    "replaced": true,
+    "previous": "0d54cb6e4771",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: Main 31279870, this line 431ea8de and the Windows CE line 3f757bc2 contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3856924,
+      "sha256": "828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c",
+      "runtime": {
+        "format": 1,
+        "build": "f6210a1bc96f",
+        "payload_bytes": 3856860,
+        "memory_bytes": 8224612,
+        "crc32": "99eb646e"
+      },
+      "status": "replaced: K-UI f6210a1bc96f; identical to KUI/runtime.kui",
+      "recipe": "at commit f6210a1bc96f711f424ff6ce961b8b9d166ffc2b, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f6210a1bc96f (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3856924,
+      "sha256": "828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c",
+      "runtime": {
+        "format": 1,
+        "build": "f6210a1bc96f",
+        "payload_bytes": 3856860,
+        "memory_bytes": 8224612,
+        "crc32": "99eb646e"
+      },
+      "status": "replaced: K-UI f6210a1bc96f. Against K-UI 0d54cb6e4771: in the data-word proof pass (readers that publish exit rules: the CD music reader), Unreal Tournament's two exact images (US UTDC.BIN, PAL 1ST_READ.BIN) have their ambiguous heap accepted through a reviewed table: the start-up call is chosen, never cached. Every other program's record is unchanged (426 programs). No menu, start-up, branding or updater change",
+      "recipe": "at commit f6210a1bc96f711f424ff6ce961b8b9d166ffc2b, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id f6210a1bc96f (docs/gui-lines.md, Building the owner's K-UI)"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3856780,
+      "sha256": "73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07",
+      "runtime": {
+        "format": 1,
+        "build": "0d54cb6e4771",
+        "payload_bytes": 3856716,
+        "memory_bytes": 8224484,
+        "crc32": "b9451e92"
+      },
+      "status": "only to go back: K-UI 0d54cb6e4771 (A2), the K-UI to run after the pool-watch test, its exact delivered bytes (A2's archive), the same file twice",
+      "recipe": "not rebuilt for the archive: taken from A2's archive (SHA-256 deefa327914121648f9925f44aaf05a29697b56f06d2f86a6fbc6a6fd5e3d4b0); a rebuild at 0d54cb6e is compared in docs/evidence/cdda-unreal-round-1/gui.txt"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": {
+      "role": "the CD music reader, unchanged, not in this archive",
+      "expected": {
+        "bytes": 357248,
+        "sha256": "35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1",
+        "runtime": {
+          "format": 1,
+          "build": "b3fd7835b486",
+          "payload_bytes": 357184,
+          "memory_bytes": 357184,
+          "crc32": "6f3c8087"
+        }
+      }
+    },
+    "KUI/SURVEY/STREAM.TXT": "the report file on the card, unchanged, not in this archive",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every reader module and helper, report files, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f6210a1bc96f",
+  "console": "not run on a console"
+}

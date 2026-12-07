@@ -1,0 +1,20 @@
+ok   B-cdda
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-cdda
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered CD music reader: 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed

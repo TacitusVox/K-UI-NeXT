@@ -14,3 +14,7 @@ owner's programs are read in place and never copied here.
 The addresses in section 1 come from `sh-elf-objdump -D -EL -b binary -m sh4 --adjust-vma=0x8c010000` of each program,
 read with `dr.py`.
 | `prototype.diff` | The round 1 change as studied (K-UI only), to be applied as the build's source commit |
+| `build.sh`, `readers.txt` | Every reader recipe before and after the code commit; the Windows CE comparison; A2 rebuilt |
+| `gui.sh`, `gui.txt` | The K-UI from the clean worktree of `f6210a1b`: lines, reader inputs, build, package, verify, objects against A2 |
+| `host-tests.txt` | The host tests' summary lines |
+| `package.py`, `README.template.txt`, `package-*` | The manual-copy archive's assembly and its README, inventory and sums |

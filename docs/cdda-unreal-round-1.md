@@ -5,6 +5,7 @@ Studied 7 December 2026, after [the first study](cdda-unreal-study.md). The
 game's programs were read privately: the US `UTDC.BIN` (T15125N) and the
 PAL `1ST_READ.BIN` (T15113D 50). No game bytes are in the repository.
 [Evidence](evidence/cdda-unreal-round-1/README.md).
+Built and delivered as K-UI `f6210a1bc96f`: [delivery](cdda-unreal-round-1-delivery.md).
 
 ## In short
 

@@ -16,18 +16,18 @@
   }
  ],
  "installed": {
-  "build": "389f5acbe5d2",
-  "source": "389f5acbe5d2b9f5a758090bd20e78f35df8eef8",
-  "delivered": "KUI-CD-Music-Sakatsuku-Pool-Watch-06DEC2026-1548-CST-389f5ac-5b44639.zip (6 December 2026, 15:48 CST), docs/cdda-sakatsuku-pool-watch-delivery.md: B1's K-UI again, its delivered bytes, with the pool-watch test reader 5b44639a2379, for one test run",
-  "test": "Installed for the pool-watch run only (docs/cdda-sakatsuku-pool-watch.md). Its own B1 commits stay withdrawn on this line (reverted by 1609c522, 393c405b, c8d09574, d01c3a2f); build nothing against it. After the run the owner copies CONTROL/ back to A2 0d54cb6e4771, and the result record puts 'previous' back here",
+  "build": "f6210a1bc96f",
+  "source": "f6210a1bc96f711f424ff6ce961b8b9d166ffc2b",
+  "delivered": "KUI-CD-Music-Unreal-Round-1-06DEC2026-1950-CST-f6210a1.zip (6 December 2026, 19:50 CST), docs/cdda-unreal-round-1-delivery.md: K-UI only; CONTROL/ is A2 0d54cb6e4771",
+  "test": "Unreal Tournament round 1 (docs/cdda-unreal-round-1.md): PAL UT with CD music On, expected to reach its menu with music and stop with a RETURN page at the first level change. Build round 2 (the reader) against this K-UI's source only after that console result",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "the owner's video of 6 December 2026: the K-UI launch page's header names 389f5acbe5d2 and the reader pages 5B44639A2379; the pool watch stopped Sakatsuku 2 on its allocation-failure page. No log names this K-UI (docs/evidence/cdda-sakatsuku-pool-watch/console-2026-12-06/reading.txt)",
+  "seen": "not yet: no console log or photo names this K-UI",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
    "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-   "CD music option B (design B1): the stage live limit 57a44eac and 41d5b94a (readers, switch off but in the CD music reader), K-UI's window end from the record ac07d57f, the reader-inputs record 389f5acb (docs/cdda-sakatsuku-option-b.md, docs/cdda-sakatsuku-b1-delivery.md)",
-   "CD music option A2 (0d54cb6e4771 and before)"
+   "A2 0d54cb6e (the stage-window refusal) and CD music round 2's data-word proof, with B1 withdrawn",
+   "Unreal Tournament round 1: the reviewed second heap start 431ea8de, the reader-inputs record f6210a1b"
   ],
   "previous": {
    "build": "0d54cb6e4771",

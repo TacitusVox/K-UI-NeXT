@@ -1,0 +1,24 @@
+commit f6210a1bc96f711f424ff6ce961b8b9d166ffc2b; build f6210a1bc96f; worktree changes: 0
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   stage-output
+ok   verify-gui
+ok   objects
+828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c  runtime.kui
+828e467a252080a7fe4b281c27848a0411b830facd67b9753c2fc27334e33c2c  boot.kui
+73ad8bf7204c6135e1c25b6b6dbc9ffcbbc8dded5e604ad0f66bf629e609de07  $S/ut/r1/wtA/runtime.kui
+worktree changes after: 0
+done
+DIFFER main-runtime.o: 202 sections equal; differ: .rodata.main.str1.4 (4690 -> 4690), .rodata.storage_test_operation.str1.4 (503 -> 503), .text.update_failure (192 -> 192), .text.update_work.constprop.0 (9092 -> 9092)
+DIFFER src/apps/games_library.o: 94 sections equal; differ: .rodata.scan_checkpoint.part.0.str1.4 (229 -> 229)
+DIFFER src/apps/games_retail.o: 178 sections equal; differ: .rodata.CSWTCH.420 (24 -> absent), .rodata.CSWTCH.421 (absent -> 24), .rodata.CSWTCH.426 (28 -> absent), .rodata.CSWTCH.427 (absent -> 28), .rodata.CSWTCH.441 (24 -> absent), .rodata.CSWTCH.442 (absent -> 24), .rodata.CSWTCH.592 (12 -> absent), .rodata.CSWTCH.593 (absent -> 12), .rodata.native_cache_prepare_repeat.str1.4 (1385 -> 1429), .
+DIFFER src/core/vmu_native_heap.o: 40 sections equal; differ: .rodata.reviewed_reinits (absent -> 112), .text.call_discover (3624 -> 3656), .text.candidate (absent -> 540), .text.direct_candidate (absent -> 336), .text.kui_vmu_native_heap_call_discover (24 -> 28), .text.kui_vmu_native_heap_discover (2964 -> 1564), .text.kui_vmu_native_heap_reviewed_image (absent -> 84), .text.kui_vmu_native_heap_r
+DIFFER src/core/vmu_native_resolution_cache.o: 23 sections equal; differ: .text.discover (872 -> 952)
+265 objects identical, 5 differ
+ok    main                                 31279870aa3a contained
+ok    claude/hopeful-franklin-iw92h9       431ea8de01e0 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build f6210a1bc96f contains every active line of docs/gui-lines.json
