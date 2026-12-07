@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music reader: fixes S and H1 for the two D-1 stops (spec)
 
-Status: **written 7 December 2026, documentation only. Nothing built.**
+Status: **written 7 December 2026. S built and delivered as `8e900dc4b1a8`
+(stack 0x7C0, the owner's choice):
+[cdda-d1-s-delivery.md](cdda-d1-s-delivery.md). H1 not built.**
 The owner: "Write the S and H1 spec". This specifies the two fixes that the
 [stops study](cdda-d1-stops-study.md) recommends, in the CD music reader
 only:
