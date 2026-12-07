@@ -182,8 +182,36 @@ I could only trigger the blue screen via LR+ABXY."
   the exact count of level changes is not known.
 - **A match of ten minutes held:** the owner, later the same day: "I did do
   ten minutes of Unreal Tournament."
-- Not reported: POD SpeedZone and the other CD music game, and the
-  Diagnostics first-line photo (the K-UI is taken to be `f6210a1bc96f`).
+- Not reported at first: POD SpeedZone and the other CD music game, and
+  the Diagnostics first-line photo (the K-UI is taken to be
+  `f6210a1bc96f`). The other games came later the same day (next section);
+  the Diagnostics photo was not sent.
+
+### The other games (7 December) [report file]
+
+The owner sent the card's `STREAM.TXT` ("I did a quick check of the new
+reader on other games"): four reports, each from `1d6ac3d0ead4`, PAL UT
+(the round's run above), POD SpeedZone U, PAL Toy Commander and King of
+Fighters Dream Match 1999 U. Slot 000 is an older UT launch on round 2's
+`859afe7b367c` with no report. Evidence:
+`docs/evidence/cdda-unreal-round-3/console-2026-12-07/`.
+
+Nothing is awry. Every report: no ring run dry, no play refused or lost, no
+first error, no ring lost to a guard, no timer let go, no wait ended by the
+clock, no read-ahead window given up. Toy Commander's table holds slots 62
+and 63 reserved. POD has no spare timer, as in Test 104. KOF was saved
+while the game had paused the music (10 pauses), so its output reads off.
+The rates sit inside Test 103's (`rates.txt`):
+
+| Game | Music | Read again /s | Overruns /s | Rebuilt |
+|---|---:|---:|---:|---:|
+| Unreal Tournament E | 295.5 s | 0.33 | 9.80 | 8.30% |
+| POD SpeedZone U | 157.6 s | 0.39 | 1.62 | 6.45% |
+| Toy Commander E | 206.5 s | 2.32 | 14.72 | 8.05% |
+| KOF Dream Match 1999 U | 78.6 s | 0.33 | 1.44 | 6.46% |
+
+UT has no earlier row to compare with; 130 of its 17,521 heartbeats were
+skipped for a G2 transfer (none in the other three), with no ring run dry.
 
 ### The report page [page]
 
