@@ -7,6 +7,10 @@ sent a video and asked: "Failure. Try to fix this. Max usage". This page is the
 diagnosis and the spec of the fix. The fix is a CD music reader change only;
 K-UI `f6210a1bc96f` stays.
 
+Status: **built as CD music reader `0cdf4e4cd875` and delivered 6 December
+2026, 21:24 CST (module only). Not yet run on a console.**
+[Delivery and checks](cdda-unreal-stack-delivery.md).
+
 Tags: [video] the owner's recording, [code] this repository's source or
 linked build, [program] the game's machine code (read privately; no game
 bytes are in the repository), [inference].
@@ -164,6 +168,14 @@ in `b3fd7835b486`). Nothing of the reader is above the stage's BSS end
   `resident-sci`'s BSS boundary (binary end `8C007DE8`, BSS at
   `8C007E00`). The BSS, the variables, the hook stack and the put-back's
   layout do not move.
+- As built (`0cdf4e4c`): the IP window's two branches go to the top check
+  instead of the fault. The check itself sits out of line, after the hook's
+  return and just before the fault 11 code, so every instruction up to the
+  installer's resume point keeps its offset, `0xA4`. Time Stalkers'
+  pre-clear needs that offset to be the same in both low readers, and an
+  in-line check would have moved it. The binary now ends at `8C007DFC`.
+  Two entries after the hook move by 20 bytes, the return hook and the SD
+  lease. The stage's table of resident entries holds their new addresses.
 - `resident-legacy` has 12 free bytes (`8C007B14` to `8C007B20`), so it is not
   changed. A game on the legacy route with a stack at the top of RAM still
   stops with fault 11. UT uses the SCI route.
@@ -225,6 +237,11 @@ in `b3fd7835b486`). Nothing of the reader is above the stage's BSS end
    study left those steps for the console. If it cannot be run, the record
    says so.
 
+   As run: the tool's structural audit refuses PAL UT at its heap gate (two
+   heap starts), so it cannot select UT. `lease_ut.py` runs the tool's own
+   per-owner steps for UT alone, with the production budget step added.
+   All pass ([delivery](cdda-unreal-stack-delivery.md)).
+
 ## 7. Expected on the console
 
 - The Diagnostics first line names `f6210a1bc96f`.
@@ -239,7 +256,10 @@ in `b3fd7835b486`). Nothing of the reader is above the stage's BSS end
 
 - Not run on a console.
 - Whether the stage's lease, budget and hook steps pass on UT on the
-  console. The round 1 questions stay open.
+  console. On the host, UT's own allocator passes the fresh check, the
+  budget step and the lease transaction (`lease_ut.py`); the hook
+  publication and the passive run were not modelled. The round 1 questions
+  stay open.
 - Other ways a game could move its stack (only the exact routine was
   searched).
 - The white frames at 0.2 s are not explained. Something in UT's start-up

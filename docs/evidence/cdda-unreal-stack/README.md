@@ -25,3 +25,30 @@ return's delay slot) have the same SHA-256 in both:
   its launcher, which has no hit.
 - Run on a folder holding `UTDC.BIN` alone: one hit at `8C058800`.
 - Other ways a program could move its stack were not searched.
+
+## The build and its checks (delivered 6 December 2026, 21:24 CST)
+
+See [the delivery](../../cdda-unreal-stack-delivery.md).
+
+- `build.sh 0cdf4e4cd875`: every build and check in clean worktrees, the code
+  commit (U) and the commit before it (B, `3811ff0d`).
+  - `readers.txt`: each reader recipe before and after, the delivered CD
+    music reader's hash, the new reader's hash and the 24 Windows CE recipes.
+  - `tests.txt`: `tests/test_native_top_stack.py --build --control`, the
+    put-back, TV catalog, VGA and CD music route checks, K-UI's view of the
+    module, and the linked table of low-reader entries against each
+    resident's symbols.
+  - `objects.txt`: every object of the CD music recipe without and with
+    `TOY_TOP_STACK`, with what each difference is.
+- `rec_wire.c`: round 1's `rec.c` (`docs/evidence/cdda-unreal-round-1/`),
+  writing K-UI's 1,024-byte record for the program to a file. It is compiled
+  with the switches of `docs/evidence/cdda-unreal-study/run.sh`, lines 9-16.
+- `lease_ut.py STARTUP RECORD BUILD`: PAL UT's own allocator through the
+  stage's steps on the host, with the production budget step
+  (`src/core/vmu_native_heap_budget.c`, compiled here). `lease_ut.txt` is its
+  output on the delivered build, with the corpus audit's refusal of UT.
+  Neither the record nor the program is here.
+- `retail-native-cdda-0cdf4e4cd875.kui`: the delivered reader.
+- `package.py REPO OUTDIR BUILDDIR` and `README.template.txt` make the
+  archive; `package-README.txt`, `package-INVENTORY.json` and
+  `package-SHA256SUMS.txt` are its files.

@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Unreal-Stack-06DEC2026-2124-CST-0cdf4e4.zip",
+  "prepared": "2026-12-06 21:24 CST (America/Chicago)",
+  "round": "Unreal Tournament: the game's stack at the top of RAM (docs/cdda-unreal-stack.md)",
+  "source_commit": "0cdf4e4cd875452695b1919d9dc4fb47b89b9c32",
+  "packaged_at": "10fc595df5ec07edb2f3f8e29dae88e13ecb04bf",
+  "gui": {
+    "build": "f6210a1bc96f",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 431ea8de: PASS (installed K-UI f6210a1bc96f contains 431ea8de01e0)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357456,
+      "sha256": "a003386413fc84c486add2b48c4b504fb1b165fda30025df745e5a7aa8788259",
+      "runtime": {
+        "build": "0cdf4e4cd875",
+        "payload_bytes": 357392,
+        "crc32": "138cfb0f"
+      },
+      "status": "replaced: the TV 60 Hz catalog reader b3fd7835b486 with TOY_TOP_STACK: the SCI low reader's heap hook and the stage's two installer checks also admit a first heap call whose stack is in physical 0CFF0100-0D000000 (the installers only when the recorded pool ends at or below 0CFF0000; PAL UT's calls on 0CFFFE6C, its pool ends 0CFDD000), and the put-back uses the window that holds the caller's stack. Outside both windows the hook still stops with fault 11. With the switch off the source gives b3fd7835b486's file byte for byte. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 0cdf4e4cd875452695b1919d9dc4fb47b89b9c32: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 BUILD_ID=0cdf4e4cd875 BUILD=build/top build/top/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357248,
+      "sha256": "35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1",
+      "runtime": {
+        "build": "b3fd7835b486",
+        "payload_bytes": 357184,
+        "crc32": "6f3c8087"
+      },
+      "status": "to go back: the TV 60 Hz catalog reader, its exact delivered bytes (docs/pal-60hz-tv-catalog.md); the same file name as the new reader"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI f6210a1bc96f), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f6210a1bc96f",
+  "console": "not run on a console"
+}

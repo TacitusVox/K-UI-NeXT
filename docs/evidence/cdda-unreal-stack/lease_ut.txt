@@ -1,0 +1,19 @@
+# lease_ut.py <PAL UT 1ST_READ.BIN> <ut-pal.nvr from rec_wire.c> $S/ut/fix2/wtU/build/top, 7 December 2026
+# PAL UT 1ST_READ.BIN: 2,611,836 bytes, SHA-256 101b81464233019e37b4e6c4c7dd5b9323c7aecfd42089a4544d06cc323e4da1
+record kind 1, heap family 1 layout 1; pool 8c313760 +00cc98a0; lease 0x47000; stage 8ce00000-8ced3808; installer sp 8ce69840
+budget scanner shape: 0 of 6 anchors after the call's return 8c05b104 (4 or more is the reviewed child-pool caller)
+PASS alias 00000000 SR 600000f0: budget NONE (0 reads), lease 0c313780, placeholder 0c35a7a0, free remainder from 0c35a780 (409924 units)
+PASS alias 00000000 SR 600001f1: budget NONE (0 reads), lease 0c313780, placeholder 0c35a7a0, free remainder from 0c35a780 (409924 units)
+PASS alias 00000000 SR 600080f1: budget NONE (0 reads), lease 0c313780, placeholder 0c35a7a0, free remainder from 0c35a780 (409924 units)
+PASS alias 80000000 SR 600000f0: budget NONE (0 reads), lease 8c313780, placeholder 8c35a7a0, free remainder from 8c35a780 (409924 units); stress 227 operations, 32 free nodes at most
+PASS alias 80000000 SR 600001f1: budget NONE (0 reads), lease 8c313780, placeholder 8c35a7a0, free remainder from 8c35a780 (409924 units)
+PASS alias 80000000 SR 600080f1: budget NONE (0 reads), lease 8c313780, placeholder 8c35a7a0, free remainder from 8c35a780 (409924 units)
+PASS alias a0000000 SR 600000f0: budget NONE (0 reads), lease ac313780, placeholder ac35a7a0, free remainder from ac35a780 (409924 units)
+PASS alias a0000000 SR 600001f1: budget NONE (0 reads), lease ac313780, placeholder ac35a7a0, free remainder from ac35a780 (409924 units)
+PASS alias a0000000 SR 600080f1: budget NONE (0 reads), lease ac313780, placeholder ac35a7a0, free remainder from ac35a780 (409924 units)
+PASS 9 cases; budget [('NONE', 0)]; production checks: {'production_full_free_list_validations': 27, 'production_release_admissions': 12, 'coherent_word_reads': 1069, 'actual_metadata_placement_cases': 5, 'wrong_payload_and_reinitializer_count_refused': True, 'lease_self_release_refused': True, 'bottom_transition_checks': 3, 'complete_allocator_code_checks': 2, 'intermediate_phase_not_runtime_owned': True, 'allocated_placeholder_full_release_admission': True}
+
+# tools/audit_vmu_native_corpus.py on the same manifest (why tools/prove_vmu_native_bottom_corpus_heap.py cannot select UT):
+ut-pal: heap
+# structural.json: results[0] slug ut-pal, heap -2 (KUI_VMU_NATIVE_HEAP_AMBIGUOUS), first_refusal heap: UT starts its
+# heap twice; K-UI accepts the first start only in its data-word proof pass (431ea8de).

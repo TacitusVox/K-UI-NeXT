@@ -1,0 +1,63 @@
+# build.sh 0cdf4e4cd875, 7 December 2026 (UTC 03:12-03:19): clean worktrees U = 0cdf4e4c (the code), B = 3811ff0d (before it).
+# Each reader recipe in B, then U; the CD music recipe without TOY_TOP_STACK at b3fd7835b486's label; then the new reader in U.
+ok   B-cdda
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-cdda
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1  build/cdda/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered CD music reader: 35b1e0a319dd69f6ac52a34968b2dc6909d24caffefd1ff85b089f2114e268a1
+commit 0cdf4e4cd875452695b1919d9dc4fb47b89b9c32; build 0cdf4e4cd875; worktree changes: 0
+ok   U-top
+a003386413fc84c486add2b48c4b504fb1b165fda30025df745e5a7aa8788259  build/top/retail-toy-test-105.kui
+ok   top-test
+ok   putback-top
+ok   putback-control
+ok   tv60-top
+ok   vga-top
+ok   game-vga
+ok   route-top
+ok   xrl
+ok   objects
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done
+
+# ce_compare.py wtB wtU: the 24 Windows CE recipes (sha256, bytes before, bytes after)
+same    ce-armada-all-on.kui  ('57a607fa83183d0957d17aa25a0a8c37638a029f01c2a25dd8d1fe0daa5701f3', 206380, 206380)
+same    ce-boot.kui  ('7e55f6b36ce49ab0132e39f01db59a885964e09f49e433a6e5fb166472458cc4', 85252, 85252)
+same    ce-cdda-04f9b8cd872e.kui  ('e352e80d6e6e57e13804d871bfa84592ad411218f8bd2785961515d11622e91a', 135348, 135348)
+same    ce-cdda-0974f36c0dfe.kui  ('f491d9cf649ef500a4a14f77183f23d6fa8f0cd1b5fb770ef7d824e8208b6492', 135988, 135988)
+same    ce-cdda-24b52a5953d2.kui  ('ce1175ac827295aeeaf63e0d266462103cb4747badb8eccafa94ac8c9284bfe4', 135988, 135988)
+same    ce-cdda-25e68cedcd08.kui  ('4760fc6df7b5d2f8c96364213ba139c295fe993a9fd6feac48c9d1a9f89ca5c8', 135348, 135348)
+same    ce-cdda-28ed98cbb3b9.kui  ('524a6e2292cca37d68e6da48e77581138598626738a30070c08c6494f4ab80cd', 135988, 135988)
+same    ce-cdda-3408e1ee7e3f.kui  ('7fe0566231ae2d3dc5a3cbcffa9fc5eea8dae296f083e6812091a5403f4062da', 135988, 135988)
+same    ce-cdda-3b2dd28facb6.kui  ('c5470b23f288aeef7a7030f621fb48ad949534c5adf43772f86e065692b3a531', 135988, 135988)
+same    ce-cdda-3c7b808ed105.kui  ('d5ab9bf679d43fe93efb2985f7c08687d65df48274e0fb1fee7364c15c70868a', 135988, 135988)
+same    ce-cdda-41b0fe340c3a.kui  ('344c549cd5842a00208230c46a6dc5a468b12017112af285d72df4d9c653ce6d', 135956, 135956)
+same    ce-cdda-4a6246a5f39b.kui  ('ff74419545dd1ca53e20023cb9f38c3dc49ef07820e9bd942be63782b2bbaf05', 135988, 135988)
+same    ce-cdda-5a02ed6b8ad7.kui  ('992ae819394d56d1e37bff218f47e28c081a257e5cc98795cb7110c2d564a8be', 135988, 135988)
+same    ce-cdda-6c09543a5680.kui  ('b8cc5fc0169cc766161d850d70cb0d1590caef2af6c7c087f2b3b698ae8d76cd', 135816, 135816)
+same    ce-cdda-76e49e9f4cb7.kui  ('4e0d374f490d848d6b36c5273f9316c49fe209b27b2f12883d1277f65198afa8', 135988, 135988)
+same    ce-cdda-774e2e170096.kui  ('4a9c8ad04d19a0bde52d062b517ba197a07eba5b63cc206154badfac39e55215', 136020, 136020)
+same    ce-cdda-877c91cd3930.kui  ('adb0e9591d0e5c6e0dc91130d36199a166a5bb698aa12059911a46595c9c231d', 135348, 135348)
+same    ce-cdda-8cbfba9fc5e4.kui  ('34e56374d7e5f8230801ddc335fdbe4410e6cc4aff96d4fc7038039d3da31dfa', 135348, 135348)
+same    ce-cdda-9d0ea356bd66.kui  ('b6addd07e67f5d9638725d7a3e5dc341a871724f1c3d4be22d357e0ede5a2de5', 135348, 135348)
+same    ce-cdda-ae7b13b52064.kui  ('e49c8215aa03373a1545fa4b4a512c5062f4d5422299f43166a13bddaad2c31f', 135348, 135348)
+same    ce-cdda-armada.kui  ('a72baa735a650bbda88c139049703a2a621c4ba9a234104bdc2bfa7b4e45dda1', 135364, 135364)
+same    ce-cdda-bam4.kui  ('024b648c7d8ae0d884168004f1af401cae1c95333820b45661c1fabe1669c000', 135348, 135348)
+same    ce-cdda-worms.kui  ('1847c94dd33e49e13f4a3a7e2a5f0542928ef2999910caf29ac21c25c174478d', 136276, 136276)
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
