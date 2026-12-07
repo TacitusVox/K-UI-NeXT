@@ -1,0 +1,86 @@
+== restart-test
+  PAL claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+  US claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+  PAL reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+  US reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+Ran 10 tests in 119.681s
+OK
+== free-differential
+Heap restart free check copy: 203428598 checks; the prepared fixtures (139775 copy calls), lists of 0 to 1,100 blocks, and without the walk 189 accepted and 276 refused as the canonical body on an empty list
+== lifetime-prepared
+Native prepared lifetime: 201530824 checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution
+== top-test
+PASS the top window on the host (26 installer cases and 13 put-back cases, 273 with the aliases)
+PASS mutation fails: top window low end 4 lower (21 cases, first: top, 4 below 0cff00fc 0c313760)
+PASS mutation fails: top window low end 4 higher (18 cases, first: top low end 0cff0100 0c313760)
+PASS mutation fails: top window high end 4 lower (18 cases, first: top high end 0d000000 0c313760)
+PASS mutation fails: top window high end 4 higher (21 cases, first: top, 4 above 0d000004 0c313760)
+PASS mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool-end rule dropped (45 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool start bound dropped (18 cases, first: pool starts above the relay top 0cfffe6c 0cff0004)
+PASS mutation fails: pool start alias kept (30 cases, first: UT 0cfffe6c 8c313760)
+PASS mutation fails: stack alias kept (66 cases, first: IP low end 8c008100 0c313760)
+PASS mutation fails: alignment dropped (30 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS mutation fails: IP window dropped from the installers (45 cases, first: IP low end 0c008100 0c313760)
+PASS mutation fails: top window dropped from the put-back (9 cases, first: put-back UT 0cfffe6c)
+PASS mutation fails: put-back always takes the top window (30 cases, first: put-back IP 0c00f000)
+PASS markers: the stage and the SCI hook carry the top window, the legacy hook does not
+PASS resident-sci ends 8c007dfc, 4 bytes before its variables; control and heap original unchanged; both resume offsets 0xa4
+PASS the SCI hook admits the IP window's ends, UT's 0cfffe6c, 0cff0100 and 0d000000, and refuses with fault 11 outside both windows, in the relay stack and in the pool; the legacy hook refuses the top window (378 runs, three aliases)
+PASS hook mutation fails: top window low end 4 lower (0cff00fc admitted)
+PASS hook mutation fails: top window high end 4 higher (0d000004 admitted)
+PASS the stage's linked predicate gives every installer case (234 with the aliases, two register seeds)
+PASS predicate mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS predicate mutation fails: top window low end 4 lower (9 cases, first: top, 4 below 0cff00fc 0c313760)
+PASS predicate mutation fails: top window high end 4 higher (9 cases, first: top, 4 above 0d000004 0c313760)
+PASS predicate mutation fails: IP window low end 4 lower (9 cases, first: IP, 4 below 0c0080fc 0c313760)
+PASS predicate mutation fails: alignment dropped (27 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS both installers pass the entry SP, pool start and pool size to the predicate and report 5 when it refuses
+PASS the put-back run carries both windows and calls kui_native_stack_in (its choice is the host cases; its order, tests/test_stage_hook_putback.py --build)
+PASS the control's SCI hook refuses UT's 0cfffe6c with fault 11, as on the console, and admits the IP window (90 runs)
+== putback-new
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced41a8
+PASS the copy is the relay's last call; the 7 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+== putback-control
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced3808
+PASS the copy is the relay's last call; the 7 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+== tv60-new
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED41A8
+== vga-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+== route-new
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+== xrl
+published 0x3f, allowed as the combined reader 0x3f, as another module 0x00, K-UI's proof switch 1
+== ce-compare
+24 recipes, 0 differ or failed

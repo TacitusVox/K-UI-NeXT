@@ -1,0 +1,12 @@
+8c10161c <_lease_valid>:
+8c10161c:	08 d1       	mov.l	8c101640 <_lease_valid+0x24>,r1	! ac10f5f4 <_state>
+8c10161e:	12 61       	mov.l	@r1,r1
+8c101620:	18 21       	tst	r1,r1
+8c101622:	06 89       	bt	8c101632 <_lease_valid+0x16>
+8c101624:	07 d1       	mov.l	8c101644 <_lease_valid+0x28>,r1	! ac10c940 <_kui_native_heap_restart_block>
+8c101626:	12 61       	mov.l	@r1,r1
+8c101628:	18 21       	tst	r1,r1
+8c10162a:	02 89       	bt	8c101632 <_lease_valid+0x16>
+8c10162c:	06 d0       	mov.l	8c101648 <_lease_valid+0x2c>,r0	! 8c101574 <_poll_lease_valid>
+8c10162e:	2b 40       	jmp	@r0
+8c101630:	09 00       	nop	
