@@ -2,7 +2,8 @@
 # Unreal Tournament round 3: delivery (CD music reader only)
 
 Status: **delivered 7 December 2026, 00:47 CST. On the console the same day:
-several matches played well with CD music, no stop page (Console result).
+several matches played well with CD music, one of ten minutes, no stop page
+(Console result).
 The level-change count was not read.**
 Spec: [cdda-unreal-round-3.md](cdda-unreal-round-3.md).
 Evidence: `docs/evidence/cdda-unreal-round-3/`.
@@ -179,9 +180,10 @@ I could only trigger the blue screen via LR+ABXY."
   RETURN page; the README's step 7 was wrong for UT [owner, inference: the
   game handles that combination itself]. So `HEAP RESTARTS` was not read and
   the exact count of level changes is not known.
-- Not reported: the match length (10 minutes or more), POD SpeedZone and the
-  other CD music game, and the Diagnostics first-line photo (the K-UI is
-  taken to be `f6210a1bc96f`).
+- **A match of ten minutes held:** the owner, later the same day: "I did do
+  ten minutes of Unreal Tournament."
+- Not reported: POD SpeedZone and the other CD music game, and the
+  Diagnostics first-line photo (the K-UI is taken to be `f6210a1bc96f`).
 
 ### The report page [page]
 
@@ -222,8 +224,9 @@ counters were not studied further; that was not asked for.
 - **The largest map's pool peak** against the 284 KiB lease.
 - **The US route:** K-UI does not start `UTDC.BIN`; its row is tested on
   the host only.
-- **Other CD music games keep the walk.** Nasubi no Heya's slow play
-  (Test 104) may share the cause; it stays parked.
+- **Other CD music games keep the walk.** Nasubi no Heya is not a case for
+  this change: it is as slow, or slower, with Background loading Off and CD
+  music Off (the owner, 7 December), so no reader's free check causes it.
 - **No independent review** was run; it was not asked for.
 
 ## Effort

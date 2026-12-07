@@ -332,8 +332,10 @@ it.
   103.
 - Nasubi no Heya (T14305M): about 5 frames a second, then a lock-up, with
   the CD music reader and with the normal reader (`43d9c8be4c02`) alike.
-  Not the borrowed timer and not the CD music. Not tested without
-  background loading. The owner: not a priority. Parked.
+  Not the borrowed timer and not the CD music. The owner, 7 December,
+  with Background loading Off and CD music Off: "arguably (somehow) even
+  worse than before". So no reader's per-free check causes it. The owner:
+  not a priority. Parked.
 - The owner asked whether every test is needed. From here a round whose
   comparisons show the shared paths unchanged asks for three games (POD
   SpeedZone, PAL Toy Commander, one ordinary game), not seven; the full
