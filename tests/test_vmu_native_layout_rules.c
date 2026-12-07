@@ -92,8 +92,81 @@ static void d2_tests(void) {
         CHECK(d2(true)==(reg==0u || reg==2u));
     }
 }
+/* Rule D1's root: an earlier JSR with a no-op in its delay slot, then R6,
+ * the count in R3, R5, the upper wrapper in R2 and R7 from literals, the
+ * count pushed, JSR @R2 and mode zero in its delay slot. Root at 0x40. */
+#define INDEX UINT32_C(0x8c240000)
+static void d1_root(uint16_t delay,uint16_t mode) {
+    memset(code,0,sizeof(code));
+    op(ROOT-16u,0x410bu);op(ROOT-14u,delay);
+    load(ROOT-12u,6u,0x60u);op(ROOT-10u,0xe30cu);load(ROOT-8u,5u,0x64u);
+    load(ROOT-6u,2u,0x68u);load(ROOT-4u,7u,0x6cu);op(ROOT-2u,0x2f36u);
+    op(ROOT,0x420bu);op(ROOT+2u,mode);
+    word(0x60u,RX);word(0x64u,INDEX);word(0x68u,UPPER);word(0x6cu,TX);
+}
+static bool d1(uint32_t *count) {
+    uint32_t input=0,index=0,tx=0;
+    bool found=variable_after_call_root(code,sizeof(code),BASE,ROOT,UPPER,&input,&index,&tx,count);
+    if(found) CHECK(input==RX && index==INDEX && tx==TX);
+    return found;
+}
+/* The reviewed variable roots' first words, as variable_from_bound reads
+ * them: the standard root forwards R10 in its delay slot (0x64a3), and the
+ * zero fallback calls through R3 (0x430b) with its count in R2. */
+static bool reviewed_variable_words(void) {
+    return u16(code+ROOT+2u)==0x64a3u || u16(code+ROOT)==0x430bu;
+}
+static void d1_tests(void) {
+    uint32_t count=0;
+    /* An earlier JSR through any register; the root's count is the
+     * immediate, which the variable proof then requires to be 12. */
+    for(unsigned reg=0;reg<16u;reg++) {
+        d1_root(0x0009u,0xe400u);op(ROOT-16u,(uint16_t)(0x400bu|reg<<8));
+        CHECK(d1(&count) && count==12u);CHECK(!reviewed_variable_words());
+    }
+    for(unsigned k=0;k<256u;k+=5u) {
+        d1_root(0x0009u,0xe400u);op(ROOT-10u,(uint16_t)(0xe300u|k));CHECK(d1(&count) && count==k);
+    }
+    /* Refused: an earlier delay slot that is not a no-op, whatever it
+     * writes (R5, R6, R7, the target R2, the count R3, or memory). */
+    const uint16_t delays[]={0x6523u,0x6623u,0x6723u,0x6223u,0x6323u,0xe5ffu,0xe6ffu,0xe2ffu,0xe3ffu,
+        0x2122u,0x2126u,0x1121u,0x54f1u,0x7501u,0x000bu,0x0008u,0x0019u};
+    for(unsigned i=0;i<sizeof(delays)/sizeof(delays[0]);i++) {
+        d1_root(delays[i],0xe400u);CHECK(!d1(&count));
+    }
+    /* Refused: a mode other than zero, or the standard root's forwarded
+     * R10, in the root's delay slot. */
+    for(unsigned mode=1;mode<256u;mode+=13u) {
+        d1_root(0x0009u,(uint16_t)(0xe400u|mode));CHECK(!d1(&count));
+    }
+    d1_root(0x0009u,0x64a3u);CHECK(!d1(&count));
+    d1_root(0x0009u,0x0009u);CHECK(!d1(&count));
+    /* Refused: no earlier JSR (a JMP, a BSR, RTS or a no-op). */
+    const uint16_t calls[]={0x412bu,0xb000u,0x000bu,0x0009u,0x4122u};
+    for(unsigned i=0;i<sizeof(calls)/sizeof(calls[0]);i++) {
+        d1_root(0x0009u,0xe400u);op(ROOT-16u,calls[i]);CHECK(!d1(&count));
+    }
+    /* Refused: the zero fallback's registers (call through R3, count in R2
+     * pushed), a call through R3 alone, and a count pushed from another
+     * register or not pushed. */
+    d1_root(0x0009u,0xe400u);load(ROOT-6u,3u,0x68u);op(ROOT-10u,0xe20cu);op(ROOT-2u,0x2f26u);op(ROOT,0x430bu);
+    CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);load(ROOT-6u,3u,0x68u);op(ROOT,0x430bu);CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);op(ROOT-2u,0x2f26u);CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);op(ROOT-2u,0x0009u);CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);op(ROOT-10u,0xe20cu);CHECK(!d1(&count));
+    /* Refused: the target literal not the upper wrapper, and any load in
+     * another register. */
+    d1_root(0x0009u,0xe400u);word(0x68u,UPPER+4u);CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);load(ROOT-12u,5u,0x60u);CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);load(ROOT-8u,6u,0x64u);CHECK(!d1(&count));
+    d1_root(0x0009u,0xe400u);load(ROOT-4u,4u,0x6cu);CHECK(!d1(&count));
+    /* The window at the image's start is refused, not read before it. */
+    CHECK(!variable_after_call_root(code,sizeof(code),BASE,14u,UPPER,&count,&count,&count,&count));
+}
 int main(void) {
     d2_tests();
+    d1_tests();
     printf("Layout rules: %u checks passed\n",checks);
     return 0;
 }

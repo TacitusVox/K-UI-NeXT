@@ -400,10 +400,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #if KUI_NATIVE_LAYOUT_RULES
             /* Then a record whose layout came from a rule, under its rule's
              * key; a K-UI without the rules never reads it. */
-            if(!hit && proof_allowed) {
-                native_repeat_key(rule_key,image_hash,map,package,dual,true,KUI_VMU_NATIVE_LAYOUT_RULE_D2);
+            static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1};
+            for(unsigned r=0;!hit && proof_allowed && r<sizeof(layout_rules)/sizeof(layout_rules[0]);r++) {
+                native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rules[r]);
                 if(native_repeat_read(repeat,rule_key,boot,map,package,dual,&image_marks,image_hash,work)) {
-                    hit=true;layout_rule=KUI_VMU_NATIVE_LAYOUT_RULE_D2;
+                    hit=true;layout_rule=layout_rules[r];
                 }
             }
 #endif

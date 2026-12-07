@@ -213,11 +213,29 @@ static bool variable_leaf_root(const uint8_t *p,size_t n,uint32_t base,size_t s,
        !target(p,n,base,s+12u,0u,upper) || !called_once(p,n,base,base+(uint32_t)s)) return false;
     *input=a;*index=b;*tx=c;*count=(uint32_t)(int32_t)(int8_t)(u16(p+s+2u)&255u);return true;
 }
+#if KUI_NATIVE_LAYOUT_RULES
+/* Layout rule D1's root (docs/cdda-groups-c-d-study.md, Round D-1): the
+ * zero fallback's three literal pointers and pushed immediate count with the
+ * standard registers. At s-16 an earlier JSR whose delay slot is a no-op;
+ * R6, the count in R3, R5, the upper wrapper in R2 and R7 loaded from
+ * literals; the count pushed; JSR @R2 with mode zero in its delay slot. */
+static bool variable_after_call_root(const uint8_t *p,size_t n,uint32_t base,size_t s,uint32_t upper,
+    uint32_t *input,uint32_t *index,uint32_t *tx,uint32_t *count) {
+    uint32_t a,b,c;
+    if(s<16u || s>n || n-s<4u || u16(p+s)!=0x420bu || u16(p+s+2u)!=0xe400u || u16(p+s-2u)!=0x2f36u ||
+       (u16(p+s-10u)&0xff00u)!=0xe300u || (u16(p+s-16u)&0xf0ffu)!=0x400bu ||
+       u16(p+s-14u)!=0x0009u || !target(p,n,base,s-6u,2u,upper) ||
+       !literal(p,n,base,s-12u,6u,&a) || !literal(p,n,base,s-8u,5u,&b) ||
+       !literal(p,n,base,s-4u,7u,&c)) return false;
+    *input=a;*index=b;*tx=c;*count=u16(p+s-10u)&255u;return true;
+}
+#endif
 /* Called only after an exact image-bound driver resolution, either produced
  * immediately by the combined API or replayed by the strict cached API.
  * `leaf` also admits the leaf root; see layout_from_bound. */
 static bool variable_from_bound(const void *image,size_t n,
-    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool leaf,bool zero) {
+    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool leaf,bool zero
+    LAYOUT_RULES_ARG(bool after_call)) {
     uint32_t base=d->load_address;
     const uint8_t *p=image;size_t init;
     if(!at(d->initializer+0x11cu,base,n,0x148u,&init) || !variable(p,n,base,init,d)) return false;
@@ -282,6 +300,23 @@ static bool variable_from_bound(const void *image,size_t n,
            !literal(p,n,base,s-4u,7u,&c)) continue;
         input=a;index=b;tx=c;count=u16(p+s-10u)&255u;r.initializer_call=base+(uint32_t)s;++found;
     }
+#if KUI_NATIVE_LAYOUT_RULES
+    /* Layout rule D1 (docs/cdda-groups-c-d-study.md, Round D-1), a final
+     * search after the zero fallback, asked for only by its own pass: the
+     * same three literal pointers and pushed immediate count with the
+     * standard registers (call through R2, count in R3), mode zero in the
+     * delay slot, straight after a call whose delay slot is a no-op. No
+     * value is forwarded from the caller. */
+    for(size_t s=16u;after_call && !found && s<n && n-s>=4u;s+=2u) {
+        uint32_t a,b,c,k;
+        if(!variable_after_call_root(p,n,base,s,base+(uint32_t)upper_site,&a,&b,&c,&k)) continue;
+        input=a;index=b;tx=c;count=k;r.initializer_call=base+(uint32_t)s;
+        /* One root only. */
+        for(size_t t=s+2u;t<n && n-t>=4u;t+=2u)
+            if(variable_after_call_root(p,n,base,t,base+(uint32_t)upper_site,&a,&b,&c,&k)) return false;
+        ++found;
+    }
+#endif
     /* This runtime family uses two 0x3000 TX banks; the variable initializer
      * computes the bank distance as input count * 1024. */
     if(found!=1u || count!=12u || !ram(tx,0x6020u,4u) ||
@@ -624,13 +659,13 @@ static bool layout_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out
     LAYOUT_RULES_ARG(bool rules) LAYOUT_RULES_ARG(uint32_t *rule)) {
     struct kui_vmu_native_layout variable_layout,uniform_layout;
-    bool variable_found=variable_from_bound(image,n,d,&variable_layout,false,false);
+    bool variable_found=variable_from_bound(image,n,d,&variable_layout,false,false LAYOUT_RULES_ARG(false));
     bool uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false LAYOUT_RULES_ARG(false));
     /* The leaf root is tried only where no reviewed family resolves. Every
      * image with an earlier proof keeps exactly that proof, so cached
      * records stay current without a detector-epoch change. */
     if(!variable_found && !uniform_found)
-        variable_found=variable_from_bound(image,n,d,&variable_layout,true,false);
+        variable_found=variable_from_bound(image,n,d,&variable_layout,true,false LAYOUT_RULES_ARG(false));
     if(!variable_found && !uniform_found)
         uniform_found=uniform_from_bound(image,n,d,&uniform_layout,true,false,false LAYOUT_RULES_ARG(false));
     if(!variable_found && !uniform_found)
@@ -638,7 +673,7 @@ static bool layout_from_bound(const void *image,size_t n,
     /* The zero-mode roots of the round-toward-zero startups come last, so
      * every image with an earlier proof keeps exactly that proof. */
     if(!variable_found && !uniform_found)
-        variable_found=variable_from_bound(image,n,d,&variable_layout,false,true);
+        variable_found=variable_from_bound(image,n,d,&variable_layout,false,true LAYOUT_RULES_ARG(false));
     if(!variable_found && !uniform_found)
         uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,true LAYOUT_RULES_ARG(false));
 #if KUI_NATIVE_LAYOUT_RULES
@@ -649,6 +684,9 @@ static bool layout_from_bound(const void *image,size_t n,
     if(rules && !variable_found && !uniform_found &&
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,true)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D2;
+    if(rules && !variable_found && !uniform_found &&
+       (variable_found=variable_from_bound(image,n,d,&variable_layout,false,false,true)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D1;
 #endif
     if(variable_found==uniform_found) return false;
     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;

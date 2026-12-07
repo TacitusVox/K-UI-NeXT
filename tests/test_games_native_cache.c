@@ -1526,7 +1526,7 @@ static enum native_cache_result layout_launch(const uint8_t *boot,size_t bytes,u
 static void layout_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*29u+3u);
     const uint32_t all=63u;
-    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2};
+    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1};
     for(unsigned r=0;r<sizeof(rules)/sizeof(rules[0]);r++) {
         const uint32_t rule=rules[r];
         const char *line=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"Native reader: layout rule D2":"Native reader: layout rule D1";
@@ -1541,7 +1541,7 @@ static void layout_rule_tests(void) {
         rule_module(boot,sizeof(boot),true,all);
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
         CHECK(io.layout_seen && logged(line) && !logged("Native reader: data-word proof"));
-        CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) &&
+        CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) && !stored_rule_at(boot,sizeof(boot),true,rule^3u) &&
             !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
         /* Read back under that key, replayed and admitted, with the line. */
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
