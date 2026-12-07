@@ -6,6 +6,11 @@ first. Maybe we can fix these games easily and then I can try other ones
 that might have the same problem. See how many other games this might
 apply to in these groups".
 
+**The spec for S and H1 followed the same day:
+[cdda-d1-spec-s-h1.md](cdda-d1-spec-s-h1.md)**, documentation only. It
+settles the checks below and drops Fix S's part (a): the retire rests on
+the driver's ready word instead of the shutdown routine's proof.
+
 Baseline: K-UI `945f4e0a836c` with the CD music reader `1d6ac3d0ead4`,
 source `5cbabe5f`. The groups are that K-UI's, as read on the host for
 round D-1 (A is an upper bound, as in the
@@ -326,6 +331,7 @@ first.
 1. **One written spec for S and H1** (documentation only). It settles the
    checks above and the host and linked scenarios. Strongest model, max
    effort, ultracode off: a design whose mistakes cost console rounds.
+   Written: [cdda-d1-spec-s-h1.md](cdda-d1-spec-s-h1.md).
 2. **Build S** (high effort). One reader change behind its switch, plus
    the host model, a linked check, the byte comparisons, the
    reader-inputs record and a package: a reader-only round, about the

@@ -269,6 +269,10 @@ heap routine). It also answers the read above: Speed Devils E and J have
 the US disc's restart; Space Channel 5 J ×2 and UFC E and U ×2 show
 neither pattern.
 
+Then the owner asked for the spec of S and H1 (7 December):
+[cdda-d1-spec-s-h1.md](cdda-d1-spec-s-h1.md), documentation only. S
+needs the owner's answer on room before it is built. Nothing is built.
+
 ## Not established
 
 - On the console: music, controls and saves on all 9 programs. Two stopped

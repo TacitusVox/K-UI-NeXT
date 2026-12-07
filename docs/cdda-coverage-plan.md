@@ -27,7 +27,8 @@ The owner asked for a study first, the same day
 programs (Heisei Mahjong, Spec Ops US, Marionette Handler), the driver
 restart in Speed Devils E, J and U, and a full restart in 6 more of group
 A. Two fixes in the CD music reader only, S then H1, are recommended;
-nothing is built.
+nothing is built. Their spec is written
+([spec](cdda-d1-spec-s-h1.md)); S waits for the owner's answer on room.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
