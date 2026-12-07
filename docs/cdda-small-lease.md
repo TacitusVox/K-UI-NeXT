@@ -7,7 +7,7 @@ plays it only in the opening, before "press start". That settles round 0a
 below without a read of the programs. The payoff is that one opening song,
 while the reader's lease would stay for the whole session.
 
-The owner, the same day:
+The owner, 6 December 2026:
 
 > I think the smaller lease could be useful for other games in the future.
 > Looks like the lease would have to come under 100kb then. I approve
