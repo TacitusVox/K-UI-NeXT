@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Unreal Tournament, round 2: the CD music reader carries on through the second heap start (spec)
 
-7 December 2026. **Spec only; nothing is built.** The owner: "Go ahead with
-the round 2 spec". It follows round 1's outline
+7 December 2026. **Built and delivered as `859afe7b367c`** (the owner chose
+option 1 at the room gate: a 0x900 worker stack under this switch only):
+[cdda-unreal-round-2-delivery.md](cdda-unreal-round-2-delivery.md). Not yet
+run on a console. The owner: "Go ahead with the round 2 spec". It follows round 1's outline
 ([cdda-unreal-round-1.md](cdda-unreal-round-1.md), section 6) and the stack
 fix, whose console result matched the prediction: the RETURN page when a match
 starts ([cdda-unreal-stack-delivery.md](cdda-unreal-stack-delivery.md)).

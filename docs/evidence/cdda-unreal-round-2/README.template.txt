@@ -12,8 +12,9 @@ WHAT I NEED BACK
 No report file and no times this round.
 
 WHAT THIS ROUND IS
-With the stack fix (@CTRL@), Unreal Tournament reached its menu with
-CD music, and starting a match showed a RETURN page, as predicted.
+With the stack fix (@CTRL@), Unreal Tournament reached its
+menu with CD music, and starting a match showed a RETURN page, as
+predicted.
 The reason: at every level change the game starts its memory pool a
 second time, which would hand the reader's own memory back to the
 game. The reader stopped there rather than let that happen.

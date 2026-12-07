@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Unreal-Restart-06DEC2026-2306-CST-859afe7b367c.zip",
+  "prepared": "2026-12-06 23:06 CST (America/Chicago)",
+  "round": "Unreal Tournament round 2: the CD music reader through the game's second heap start (docs/cdda-unreal-round-2.md)",
+  "source_commit": "859afe7b367c520a544014eb0ceadc6398c8329d",
+  "packaged_at": "dac7420f656b5ba9b39a40cd9cae0f45948f6f4f",
+  "gui": {
+    "build": "f6210a1bc96f",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 431ea8de: PASS (installed K-UI f6210a1bc96f contains 431ea8de01e0)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 359832,
+      "sha256": "b73f7dd9e2ba7c4c4ee1ee0f0fa85afdec4428b3b7e7e91a402ead3252f8ad87",
+      "runtime": {
+        "build": "859afe7b367c",
+        "payload_bytes": 359768,
+        "crc32": "a2c19641"
+      },
+      "status": "replaced: the stack fix's reader 0cdf4e4cd875 with TOY_HEAP_RESTART: for the two reviewed Unreal Tournament images only (PAL 1ST_READ.BIN and US UTDC.BIN, by size and SHA-256), the stage points the game's second initializer slot at a worker handler that runs the game's own initializer, allocate and release so the lease ends where the first install left it; the release check takes one exception for the initializer's free of the whole pool; the RETURN page gains HEAP RESTARTS. Worker stack 0x900 under this switch only. Every other image selects no row. With the switch off the source gives 0cdf4e4cd875's file byte for byte. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 859afe7b367c520a544014eb0ceadc6398c8329d: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 BUILD_ID=859afe7b367c BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 357456,
+      "sha256": "a003386413fc84c486add2b48c4b504fb1b165fda30025df745e5a7aa8788259",
+      "runtime": {
+        "build": "0cdf4e4cd875",
+        "payload_bytes": 357392,
+        "crc32": "138cfb0f"
+      },
+      "status": "to go back: the stack fix's reader, its exact delivered bytes (docs/cdda-unreal-stack.md); the same file name as the new reader"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI f6210a1bc96f), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build f6210a1bc96f",
+  "console": "not run on a console"
+}

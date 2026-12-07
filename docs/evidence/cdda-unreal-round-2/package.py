@@ -63,7 +63,7 @@ inventory = {
     "console": "not run on a console",
 }
 text = open(os.path.join(repo, D, "README.template.txt")).read()
-for k, v in {"@BUILDUPPER@": BUILD.upper(), "@CTRLUPPER@": CTRL.upper(), "@BUILD@": BUILD, "@GUI@": GUI, "@CTRL@": CTRL,
+for k, v in {"@BUILD@": BUILD, "@GUI@": GUI, "@CTRL@": CTRL,
              "@MAINBYTES@": format(len(main), ","), "@MAINCRC@": rm["crc32"].upper(),
              "@CTRLBYTES@": format(len(ctrl), ","), "@CTRLCRC@": rc["crc32"].upper()}.items():
     assert k in text, k

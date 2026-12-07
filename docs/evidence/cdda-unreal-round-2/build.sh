@@ -7,10 +7,9 @@ export PATH=/home/user/K-UI-NeXT/.deps/sh-elf/bin:$PATH
 S=/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad; R=$S/ut/r2b; L=$R/logs; mkdir -p $L
 EV=/home/user/K-UI-NeXT/docs/evidence
 cd /home/user/K-UI-NeXT
-U=$(git rev-parse $1); B=$(git rev-parse $1^)
+U=$(git rev-parse $1); B=$(git rev-parse $1^); PAL=$2; US=$3
 for p in "U $U" "B $B"; do set -- $p
   [ -d $R/wt$1 ] || git worktree add --detach $R/wt$1 $2 >/dev/null 2>&1; ln -sfn /home/user/K-UI-NeXT/.deps $R/wt$1/.deps; done
-PAL=$2; US=$3
 step() { name=$1; shift; "$@" > $L/$name.log 2>&1; rc=$?; [ $rc = 0 ] && echo "ok   $name" || echo "FAIL $name (exit $rc)"; }
 SW="$(cat $EV/cdda-edc-study-2026-12-05/switches.txt)"
 CDDA="make -f Makefile.vmu-native-toy-suite $SW TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1"
@@ -30,7 +29,10 @@ step U-new $CDDA TOY_HEAP_RESTART=1 BUILD_ID=$B12 BUILD=build/new build/new/reta
 sha256sum build/new/retail-toy-test-105.kui
 grep -o 'Native persistent[^"]*\|overlap[^"]*' $L/U-new.log | head -2
 step restart-test env KUI_UT_PAL_STARTUP=$PAL KUI_UT_US_STARTUP=$US KUI_HEAP_RESTART_BUILD=build/new python3 tests/test_native_heap_restart.py -v
-step top-test python3 tests/test_native_top_stack.py --build build/new --control build/control
+# test_native_top_stack.py wants the recipe without TOY_TOP_STACK as its control: b3fd7835b486's.
+step U-tv60 ${CDDA% TOY_TOP_STACK=1} BUILD_ID=b3fd7835b486 BUILD=build/tv60 build/tv60/retail-toy-test-105.kui
+sha256sum build/tv60/retail-toy-test-105.kui
+step top-test python3 tests/test_native_top_stack.py --build build/new --control build/tv60
 step putback-new python3 tests/test_stage_hook_putback.py --build build/new
 step putback-control python3 tests/test_stage_hook_putback.py --build build/control
 step tv60-new python3 tests/test_stage_tv60.py --build build/new

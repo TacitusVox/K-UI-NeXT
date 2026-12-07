@@ -80,3 +80,37 @@ The stage's room is not measured: the build stops at the worker.
 Waiting on the owner (spec 5.8): take 768 bytes from the worker's 3 KiB stack
 under this switch only, after measuring the deepest path again; leaving out
 the row alone (about 24 bytes) does not fit.
+
+## The build (delivered 6 December 2026, 23:06 CST)
+
+The owner chose option 1 at the gate. The code is `859afe7b367c`; its tests
+are `tests/test_native_heap_restart.py` and `tests/native_heap_restart/`.
+The record is [the delivery](../../cdda-unreal-round-2-delivery.md).
+
+| File | What |
+|---|---|
+| `build.sh` | Every build and check in clean worktrees, before (`81e1248d`) and after. Usage: `build.sh 859afe7b <PAL 1ST_READ.BIN> <UTDC.BIN>` |
+| `readers.txt` | Reader bytes before and after; the control equals `0cdf4e4cd875`'s delivered bytes |
+| `ce.txt` | The 24 Windows CE recipes before and after |
+| `objects.txt` | `objcmp` of the control against the new module |
+| `tests.txt` | The test logs' results on the clean build |
+| `stack_depth.py`, `stack.txt` | The deepest worker stack path per entry, control and new |
+| `row_scan.py`, `rows.txt` | The stage's row choice over 993 `.BIN` files |
+| `package.py`, `README.template.txt`, `package-*` | The archive and its README, inventory and sums |
+| `retail-native-cdda-859afe7b367c.kui` | The delivered reader |
+
+Room in the new worker (`sh-elf-nm -n native-worker.elf`):
+
+    ac1106c0 B __vmu_native_worker_bss_end
+    ac110700 B __vmu_native_worker_stack_bottom   (64 bytes left)
+    ac111000 B __vmu_native_worker_stack_top      (stack 0x900)
+
+The stage ends at `8CED4148` (`__retail_stage_bss_end`).
+
+Two script mistakes in the first run, corrected in `build.sh` and run again
+by hand on the same clean build: the program paths were lost (the heap
+restart test skipped), and the top-stack test was given the top-stack
+control (it needs the recipe without `TOY_TOP_STACK`).
+
+The patch `round2-room-gate-wip.patch` above is superseded by the code
+commit.
