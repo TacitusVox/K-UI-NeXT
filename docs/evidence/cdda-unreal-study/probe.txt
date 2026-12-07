@@ -1,0 +1,19 @@
+UTDC.BIN 2609020 bytes, sha256 7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3
+loads at 8c010000, ends 8c28cf7c
+
+TAIL32 initializer 8c0163fc: literal slots 8c05b17c 8c05b224
+ slot 8c05b17c: halfwords that load it: 8c05b07a 8c05b178
+  word at slot-4 (8c05b178) = 0cfdd000; its low halfword d000
+ slot 8c05b224: halfwords that load it: 8c05b1fe 8c05b220
+  word at slot-4 (8c05b220) = 0cfdd000; its low halfword d000
+pool expression literals: [8c0513ac] = 8c312ca0, end constant 0cfdd000 at 8c05b178 8c05b220
+8c05b040: bsr from -; literal copies 8c059028
+8c05b1e0: bsr from -; literal copies 8c058e5c
+8c058b00: bsr from -; literal copies 8c05ab00 8c05ae14
+8c05b240: bsr from -; literal copies 8c058644 8c058aec 8c05ae18 8c05b1b0 8c1e363c
+
+strings
+ 8c1fa5cc '../GDROM/Audio64.drv'
+ 8c20df78 'browser'
+ 8c215068 'audio64.drv'
+ 8c214a09 'Audio64 Ver 11.0.h.2 Build:Nov 05 2000 21:38:57\n'

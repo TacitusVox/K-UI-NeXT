@@ -171,7 +171,7 @@ said every program the proof cleared started.)
 
 Unreal Tournament's restart is diagnosed ([diagnosis](cdda-unreal-diagnosis.md),
 7 December): its launcher copies the game over the reader's lease, as
-Quake III's did in Test 89.
+Quake III's did in Test 89. A [study](cdda-unreal-study.md) of the game itself followed the same day.
 
 Open: Sakatsuku's next step (the diagnosis's options:
 a K-UI refusal before launch, recommended, after a sweep); POD 2's picture

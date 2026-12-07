@@ -1,0 +1,25 @@
+--- src/core/vmu_native_heap.c
++++ heap_exp.c
+@@ -1,3 +1,4 @@
++#include <stdlib.h>
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "kui/vmu_native_heap.h"
+ #include <string.h>
+@@ -194,7 +195,7 @@
+             int result=call_discover(image,n,&trial,&call);
+             if(result<0) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+             if(!result) continue;
+-            if(++calls>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
++            if(++calls>1u) {if(getenv("UT_EXP")) {calls=1u;continue;} return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;}
+             chosen=trial;
+         }
+         if(calls!=1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+@@ -429,6 +430,8 @@
+         uint16_t op=h16(p+at);
+         if((op&0xf000u)!=0xd000u ||
+            phys(((h->load+(uint32_t)at+4u)&~3u)+4u*(op&255u))!=phys(h->initializer_slot)) continue;
++        if(h->load+(uint32_t)at!=chosen.load && getenv("UT_EXP") && !(at&3u) &&
++           phys(h->load+(uint32_t)at+4u)==phys(h->initializer_slot)) continue;
+         if(h->load+(uint32_t)at!=chosen.load || ++consumers>1u) return false;
+     }
+     if(consumers!=1u) return false;

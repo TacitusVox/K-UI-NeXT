@@ -1,0 +1,9 @@
+== UTDC.BIN, sha256 7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3
+as built:      {"bytes":2609020,"extent":2609020,"new":{"ok":false},"cdda":{"ok":false}}
+rules lifted:  {"bytes":2609020,"extent":2609020,"new":{"ok":true,"proof":false,"exit_family":9,"heap_family":1,"pool":2352032960,"pool_bytes":13411136,"overlaps_program":false,"small":false,"placed":true,"meets_window":false},"cdda":{"ok":true,"proof":false,"exit_family":9,"heap_family":1,"pool":2352032960,"pool_bytes":13411136,"overlaps_program":false,"small":false,"placed":true,"meets_window":false}}
+== PAL 1ST_READ.BIN, sha256 101b81464233019e37b4e6c4c7dd5b9323c7aecfd42089a4544d06cc323e4da1
+as built:      {"bytes":2611836,"extent":2611836,"new":{"ok":false},"cdda":{"ok":false}}
+rules lifted:  {"bytes":2611836,"extent":2611836,"new":{"ok":true,"proof":false,"exit_family":9,"heap_family":1,"pool":2352035680,"pool_bytes":13408416,"overlaps_program":false,"small":false,"placed":true,"meets_window":false},"cdda":{"ok":true,"proof":false,"exit_family":9,"heap_family":1,"pool":2352035680,"pool_bytes":13408416,"overlaps_program":false,"small":false,"placed":true,"meets_window":false}}
+== US launcher 1ST_READ.BIN, sha256 3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90
+as built:      {"bytes":170208,"extent":170208,"new":{"ok":false},"cdda":{"ok":true,"proof":true,"exit_family":9,"heap_family":1,"pool":2349426080,"pool_bytes":16161376,"overlaps_program":false,"small":false,"placed":true,"meets_window":false}}
+rules lifted:  {"bytes":170208,"extent":170208,"new":{"ok":false},"cdda":{"ok":true,"proof":true,"exit_family":9,"heap_family":1,"pool":2349426080,"pool_bytes":16161376,"overlaps_program":false,"small":false,"placed":true,"meets_window":false}}

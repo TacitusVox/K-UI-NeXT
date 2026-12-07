@@ -85,6 +85,11 @@ first for its allocator: "SDK heap family not resolved"
 UT needs a new allocator family as well as a way to follow the transfer.
 That is not a small fix.
 
+**Settled by the [study](cdda-unreal-study.md), 7 December:** `UTDC.BIN`
+uses the TAIL32 family K-UI already supports. Its pool proves; K-UI's proof
+refuses it for a data word that reads as a second load, and for a second
+initializer call at engine shutdown. No new family is needed.
+
 ## Other discs with this transfer
 
 These discs carry `GINXFER.BIN`, and the sweep admits their boot program to
