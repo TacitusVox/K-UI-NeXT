@@ -68,6 +68,12 @@ lease.**
 - **All three programs** carry the same sizes in the same routines
   [program].
 
+**With CD music Off, the race loads.** The owner, the same day [console]:
+"It does work with CD Music off." This was the prediction. The owner did
+not say which Background setting was used. Either way, no reader lease was
+in the pool [inference; see the
+[option 2 spec](cdda-speed-devils-ram-map.md)].
+
 This is the case in [lease-starves-pool.md](lease-starves-pool.md), in a
 new shape:
 - The pool is 12.5 MiB, far above the note's 4 MiB hint.
@@ -177,8 +183,6 @@ build the D-1 page matched).
 - **What else the game holds at a race start.** This sets how much room a
   smaller lease could have: at most 212,928 bytes in the US pool, minus
   those holdings.
-- **Whether a race loads with CD music Off** on the owner's console.
-  Predicted: yes.
 - **Whether anything else fails** once the memory is right.
 - **The menu's music.** Not reported.
 - **No independent review.** This reading was done on the session model,
@@ -196,6 +200,11 @@ build the D-1 page matched).
      284 KiB is there.
    - It needs its own diagnostic and a console run.
    - Design: strongest model, max effort. Build: high effort.
+   - **Spec written the same day:
+     [cdda-speed-devils-ram-map.md](cdda-speed-devils-ram-map.md).** It
+     finds no RAM outside the pool. The one place left is inside channel
+     1, which the game owns. The same RAM-map run measures the numbers for
+     3 and 5 instead.
 3. **Use a small lease in the pool.** This is Home 2 of the same design.
    - It can have at most 212,928 bytes with headers in the US pool, less
      whatever else the game holds then.
@@ -206,7 +215,9 @@ build the D-1 page matched).
    - Spec and build at high effort.
 5. **Not recommended: change the game's 9 MiB request.**
    - That would be a game patch.
-   - How much of channel 1 a race uses is not known.
+   - How much of channel 1 a race uses is not known. The run in the
+     [option 2 spec](cdda-speed-devils-ram-map.md) would measure it; with
+     that, 5 becomes a candidate.
 
 Ultracode stays off for all of these.
 

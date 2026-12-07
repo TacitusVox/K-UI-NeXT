@@ -32,7 +32,9 @@ nothing is built. Their spec is written
 ([record](cdda-d1-s-delivery.md)). On the console, Speed Devils US and PAL
 passed the intro into the menu. Then both stopped as a race began to load,
 because a race does not fit in the game's pool beside the lease
-([result](cdda-d1-s-result.md)). H1 is not built.
+([result](cdda-d1-s-result.md)). With CD music Off, the race loads. A
+RAM-map run that measures the room for a fix is specified, not built
+([spec](cdda-speed-devils-ram-map.md)). H1 is not built.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
