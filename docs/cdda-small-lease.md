@@ -2,6 +2,11 @@
 
 Design only, 6 December 2026. Nothing is built.
 
+**Shelved by the owner, 7 December 2026:** "I think we should just move on". The owner listened to track 4 from the disc image: it is a song, and the game
+plays it only in the opening, before "press start". That settles round 0a
+below without a read of the programs. The payoff is that one opening song,
+while the reader's lease would stay for the whole session.
+
 The owner, the same day:
 
 > I think the smaller lease could be useful for other games in the future.
@@ -62,9 +67,9 @@ The numbers come from [the evidence](evidence/cdda-small-lease/README.md).
   launch (A2's stage rule), and it accepts only reviewed reader files. On
   the new route it sends them to their own file and accepts that file only
   there. [code]
-- **The cheapest step comes first:** read both programs for the drive's
-  play command. If the game never plays track 4, the work stops there.
-  [inference]
+- **The cheapest step came first:** whether the game plays track 4. The
+  owner answered it on 7 December: only in the opening, before "press
+  start". [record]
 
 ## The two programs
 
@@ -437,7 +442,7 @@ any build, read `docs/accepted-progress.md` and `docs/gui-lines.json`.
 
 | Round | What | Answers | Console |
 |---|---|---|---|
-| 0a | Read both programs for the drive's play command | Does the game ever play track 4? If not, stop | — |
+| 0a | Read both programs for the drive's play command | Does the game ever play track 4? Answered by the owner, 7 December: only in the opening | — |
 | 0b | The RAM-map build, and a run sheet | Which RAM outside the pool the game never writes | Each game in long sessions: CD music Off, New (X), Virtual VMU Off. A photo of the RAM row at each menu return |
 | Decision | Read the rows | Home 1, a small arena, home 2, or stop | — |
 | 1 | The title reader's spec, docs only | The arena or layout, the moment, the switch, K-UI's route, the checks | — |
@@ -504,7 +509,7 @@ ring.
 The owner's standing request asks to stop at the step. So each of these is
 left open:
 
-- whether either game plays track 4, and where;
+- ~~whether either game plays track 4~~: answered by the owner, only in the opening;
 - which sound driver the game runs;
 - the game's use of its RAM outside the pool;
 - the pool's least room over a session, after the first 272 KiB table;
