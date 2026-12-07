@@ -1,4 +1,4 @@
-# Windows CE recipes, before (81e1248d) and after (859afe7b): ce_compare.py (in progress at this commit)
+# Windows CE recipes, before (81e1248d) and after (859afe7b): ce_compare.py
 same    ce-armada-all-on.kui  ('57a607fa83183d0957d17aa25a0a8c37638a029f01c2a25dd8d1fe0daa5701f3', 206380, 206380)
 same    ce-boot.kui  ('7e55f6b36ce49ab0132e39f01db59a885964e09f49e433a6e5fb166472458cc4', 85252, 85252)
 same    ce-cdda-04f9b8cd872e.kui  ('e352e80d6e6e57e13804d871bfa84592ad411218f8bd2785961515d11622e91a', 135348, 135348)
@@ -18,3 +18,9 @@ same    ce-cdda-774e2e170096.kui  ('4a9c8ad04d19a0bde52d062b517ba197a07eba5b63cc
 same    ce-cdda-877c91cd3930.kui  ('adb0e9591d0e5c6e0dc91130d36199a166a5bb698aa12059911a46595c9c231d', 135348, 135348)
 same    ce-cdda-8cbfba9fc5e4.kui  ('34e56374d7e5f8230801ddc335fdbe4410e6cc4aff96d4fc7038039d3da31dfa', 135348, 135348)
 same    ce-cdda-9d0ea356bd66.kui  ('b6addd07e67f5d9638725d7a3e5dc341a871724f1c3d4be22d357e0ede5a2de5', 135348, 135348)
+same    ce-cdda-ae7b13b52064.kui  ('e49c8215aa03373a1545fa4b4a512c5062f4d5422299f43166a13bddaad2c31f', 135348, 135348)
+same    ce-cdda-armada.kui  ('a72baa735a650bbda88c139049703a2a621c4ba9a234104bdc2bfa7b4e45dda1', 135364, 135364)
+same    ce-cdda-bam4.kui  ('024b648c7d8ae0d884168004f1af401cae1c95333820b45661c1fabe1669c000', 135348, 135348)
+same    ce-cdda-worms.kui  ('1847c94dd33e49e13f4a3a7e2a5f0542928ef2999910caf29ac21c25c174478d', 136276, 136276)
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed

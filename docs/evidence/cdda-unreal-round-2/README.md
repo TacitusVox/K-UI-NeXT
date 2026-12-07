@@ -110,7 +110,9 @@ The stage ends at `8CED4148` (`__retail_stage_bss_end`).
 Two script mistakes in the first run, corrected in `build.sh` and run again
 by hand on the same clean build: the program paths were lost (the heap
 restart test skipped), and the top-stack test was given the top-stack
-control (it needs the recipe without `TOY_TOP_STACK`).
+control (it needs the recipe without `TOY_TOP_STACK`). The run's last two
+lines then failed to parse, because `build.sh` was edited while it ran; the
+clean-worktree check was run by hand (no tracked changes).
 
 The patch `round2-room-gate-wip.patch` above is superseded by the code
 commit.
