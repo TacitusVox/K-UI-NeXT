@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Speed Devils with CD music: measuring the lease's room with a RAM map (spec)
 
-Status: **spec, 7 December 2026. Documentation only; nothing built.**
+Status: **spec, 7 December 2026. Built and delivered the same day:
+[delivery](cdda-speed-devils-ram-map-delivery.md). There was no room for a
+second row; the owner chose to drop the stop page's FN CMD and LBA COUNT
+DEST rows in this build.**
 Asked by the owner: "It does work with CD Music off. Write option 2 spec."
 Option 2 is in [the result](cdda-d1-s-result.md): move the lease, unchanged,
 out of the pool into RAM the game never writes. Written on the session
