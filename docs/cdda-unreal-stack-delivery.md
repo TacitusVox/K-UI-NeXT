@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Unreal Tournament's stack at the top of RAM: delivery (CD music reader only)
 
-Status: **delivered 6 December 2026, 21:24 CST. Not run on a console.**
+Status: **delivered 6 December 2026, 21:24 CST. On the console it matches the
+prediction (the owner, 7 December 2026).** See [Console result](#console-result).
 Diagnosis and spec: [cdda-unreal-stack.md](cdda-unreal-stack.md).
 Evidence: `docs/evidence/cdda-unreal-stack/`.
 
@@ -83,9 +84,33 @@ above was done instead.
 - No change: POD SpeedZone with CD music On, and one game from round 2 that
   played with CD music.
 
+## Console result
+
+The owner, 7 December 2026: "Matches the prediction", with two photos of the
+reader's RETURN page (PAL UT, CD music reader `0cdf4e4cd875`):
+
+- So the BUILD-only page is gone: the reader accepted UT's first heap call
+  on its top-of-RAM stack and installed. Per the owner, the game then went on
+  as predicted (menu with CD music, the page when a match starts).
+- The page: fault `00000100`, at `8CF51E20`, value `8CF51E20`, expected
+  `8C313780`, result `00000000`. Game PR `8C05B288`: the return address of PAL
+  UT's second heap start, the call round 1 named
+  ([cdda-unreal-round-1.md](cdda-unreal-round-1.md), section 2 and the round
+  2 plan). R14 `8CFFFE7C` is on the game's top-of-RAM stack; the reader's SP
+  `AC007FB8` is its own low stack.
+- R13 `00000000`, R12 `8C21958C`, R11 `8CF57920`, R10 `8CF57954`, R9
+  `8C258F70`, R8 `00000000`. The FROM column reads `8C21999C` on page 1 and
+  `FFFFFFE0` on page 2; not interpreted here.
+- Page 1's words end with the text `[Engine.Input]` and a line end, from the
+  game's memory [inference: its settings being read].
+- No Diagnostics photo was sent; the K-UI is taken to be `f6210a1bc96f` as
+  the README asked. No timings were asked for.
+
+Next: round 2, the reader carrying on through the second heap start
+(round 1's plan, section "Round 2"). Its spec is a new step.
+
 ## Not established
 
-- Not run on a console.
 - The hook publication and the passive run (the stage's steps after the
   lease) were not modelled for UT. They are the same code as for every game;
   only the put-back's window choice changed, and the put-back test covers it.

@@ -8,7 +8,8 @@ diagnosis and the spec of the fix. The fix is a CD music reader change only;
 K-UI `f6210a1bc96f` stays.
 
 Status: **built as CD music reader `0cdf4e4cd875` and delivered 6 December
-2026, 21:24 CST (module only). Not yet run on a console.**
+2026, 21:24 CST (module only). On the console it matches the prediction:
+the RETURN page at the second heap start (7 December 2026).**
 [Delivery and checks](cdda-unreal-stack-delivery.md).
 
 Tags: [video] the owner's recording, [code] this repository's source or
