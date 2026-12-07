@@ -1,0 +1,1 @@
+PASS K-UI 945f4e0a836c admits retail-native-standalone.kui (build 51494846b661, CRC32 1ece2350) on the standalone route as retail-native-standalone.kui (build 6df3ccca1988, CRC32 d2c26361): dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0

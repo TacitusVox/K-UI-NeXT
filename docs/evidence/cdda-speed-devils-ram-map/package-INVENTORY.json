@@ -1,0 +1,46 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-RAM-Map-Low-Speed-Devils-07DEC2026-1654-CST-51494846b661.zip",
+  "prepared": "2026-12-07 16:54 CST (America/Chicago)",
+  "round": "Speed Devils option 2: the RAM-map reader with the LOW row (docs/cdda-speed-devils-ram-map.md)",
+  "source_commit": "51494846b661bc776be3aea15eeb65718a85995c",
+  "packaged_at": "c3847f24e116c22e355d0daf8621e401f17c69dc",
+  "gui": {
+    "build": "945f4e0a836c",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 618a538c: PASS (the installed K-UI 945f4e0a836c contains 618a538c14e8, layout rule D1); the installed K-UI's own admission functions admit the map file on the standalone route with the installed standalone's answers (admission.txt)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 74192,
+      "sha256": "1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847",
+      "runtime": {
+        "build": "51494846b661",
+        "payload_bytes": 74128,
+        "crc32": "1ece2350"
+      },
+      "route": "Background loading On - New (X), Virtual VMU Off, when the Background reader cannot take the game (Speed Devils)",
+      "status": "replaced, for this test only: the installed standalone 848e0346084c with the RAM map. Before the game the stage marks free RAM (RAM MAP TEST - FREE PAGES MARKED). On its stop or return page the reader shows two rows: RAM (128 KiB pages from 8C000000) and LOW (8 KiB pages from 8C370000). The page has no FN CMD or LBA COUNT DEST rows (the owner's choice: their bytes pay for LOW). The resident is otherwise the installed standalone's source at the same layout; current source rebuilds the installed resident and stage byte for byte at its label e5af01888606. Manual copy only, no updater catalog entry",
+      "recipe": "at commit 51494846b661bc776be3aea15eeb65718a85995c: make -f Makefile.native-standalone-ram-map-low BUILD_ID=51494846b661 BUILD=build/low build/low/retail-native-standalone.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 73988,
+      "sha256": "848e0346084c99cf3105a4781e3acefb1d125705a34a122e7161a3d2bb7d2a77",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 73924,
+        "crc32": "d2c26361"
+      },
+      "screen_build": "e5af01888606",
+      "status": "to go back: the installed standalone, the exact bytes of start-up fixes round 1 (docs/startup-fixes-every-reader.md); the same file name as the map build"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 945f4e0a836c), the CD music reader, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 945f4e0a836c",
+  "console": "not run on a console"
+}

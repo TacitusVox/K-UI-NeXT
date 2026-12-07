@@ -1,0 +1,60 @@
+ok   B-standalone
+ok   B-cdda
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+FAIL B-ram-map-base (exit 2)
+B ram-map-base: /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: retail resident overlaps its guarded service stack
+B ram-map-base: 0x8c007c00 __retail_resident_bss_end = .
+B ram-map-base: 0x00000001 ASSERT ((__retail_hook_stack <= 0x8c008000), private stack overlaps IP.BIN)
+B b9e47dec5a919d0eb326db67241e5d62f79125716a9b843f89be1d5c5e1bdd00  build/cmp-standalone/retail-native-standalone.kui
+B 240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab  build/cmp-standalone/resident-sci.bin
+B e7ae3e483cf3ddac503b69e7ce0eaefff383586e57812b4e0c6d4c6776cf58db  build/cmp-standalone/stage.bin
+B 72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d  build/cmp-cdda/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-standalone
+ok   U-cdda
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+FAIL U-ram-map-base (exit 2)
+U ram-map-base: /home/user/K-UI-NeXT/.deps/sh-elf/lib/gcc/sh-elf/15.2.0/../../../../sh-elf/bin/ld: retail resident overlaps its guarded service stack
+U ram-map-base: 0x8c007c00 __retail_resident_bss_end = .
+U ram-map-base: 0x00000001 ASSERT ((__retail_hook_stack <= 0x8c008000), private stack overlaps IP.BIN)
+U b9e47dec5a919d0eb326db67241e5d62f79125716a9b843f89be1d5c5e1bdd00  build/cmp-standalone/retail-native-standalone.kui
+U 240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab  build/cmp-standalone/resident-sci.bin
+U e7ae3e483cf3ddac503b69e7ce0eaefff383586e57812b4e0c6d4c6776cf58db  build/cmp-standalone/stage.bin
+U 72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d  build/cmp-cdda/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered CD music reader 8e900dc4b1a8: 72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d
+installed standalone resident-sci.bin (docs/evidence/startup-fixes-round-1/package-INVENTORY.json): 240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab
+commit 51494846b661bc776be3aea15eeb65718a85995c; build 51494846b661; worktree changes: 0
+ok   U-low
+1023d060f6e7de929b5aa74c97f84329c400a9fc12a66a2e3f611025a4d2b847  build/low/retail-native-standalone.kui
+195a7c19e03bfb333f629af5c6ce0c32d3467ebdb035712a6cb03415494f09d7  build/low/resident-sci.bin
+87ea73514b5f3d7a84118718c14f46ef78d58b94f43b5a10187e1b0e542c9135  build/low/stage.bin
+{
+  "format": 1,
+  "build": "51494846b661",
+  "payload_bytes": 74128,
+  "memory_bytes": 74128,
+  "crc32": "1ece2350"
+}
+build/cmp-standalone: 0x8c006ff0 __retail_resident_binary_end 0x8c007e80 __retail_resident_bss_end 0x8c007ea0 __retail_hook_stack_bottom 
+build/low: 0x8c007018 __retail_resident_binary_end 0x8c007ea0 __retail_resident_bss_end 0x8c007ea0 __retail_hook_stack_bottom 
+ok   host-test
+RAM map LOW: stop page used 104 of 352 stack bytes
+RAM map: 1434 checks, 948661570 SH instructions executed from the linked fill and report
+ok   decoder-test
+ok   vga-low
+ok   vga-standalone
+ok   game-vga
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done

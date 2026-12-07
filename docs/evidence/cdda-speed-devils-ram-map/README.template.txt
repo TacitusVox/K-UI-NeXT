@@ -31,10 +31,10 @@ to the card while a game runs, so nothing is cut off. This has not
 been tried on a console: if no page appears, the run has no rows.
 
 What changes:
-1. The New standalone reader, build @BUILD@ (yours shows @CTRL@ on
-   its pages). It is the same reader with the map added. To make room
-   for LOW, its stop page no longer shows the FN CMD and LBA COUNT
-   DEST rows (your choice).
+1. The New standalone reader, build @BUILD@ (yours shows
+   @CTRL@ on its pages). It is the same reader with the map
+   added. To make room for LOW, its stop page no longer shows the
+   FN CMD and LBA COUNT DEST rows (your choice).
 2. Nothing else. K-UI stays @GUI@. No menu, start-up or updater
    change. The CD music reader is not touched: CD music is Off.
 
