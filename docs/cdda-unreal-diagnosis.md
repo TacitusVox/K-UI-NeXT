@@ -42,8 +42,9 @@ Read in the launcher (private, not committed) and in the disc's file list.
   restart stack `8C00F400`, as Quake III's does.
 - The routine that loads that constant masks interrupts first.
 - The transfer resets the vector base and the stack, then starts the game
-  at `AC010000`. (This is from the Quake III audit. UT's `GINXFER.BIN` is
-  the same size, 8,436 bytes, but its digest is not on hand.)
+  at `AC010000`. (This is from the Quake III audit. UT's `GINXFER.BIN`,
+  supplied by the owner later on 7 December, is byte for byte Quake III's:
+  [inventory](evidence/cdda-unreal-diagnosis/README.md).)
 
 ## What breaks
 
@@ -149,5 +150,4 @@ The following were left unmeasured to keep to this step:
 
 - the reach of a transfer test over the corpus;
 - which other transfer discs hand over to a second program;
-- `GINXFER.BIN`'s and `UTDC.BIN`'s digests;
 - UT with Background loading Off.
