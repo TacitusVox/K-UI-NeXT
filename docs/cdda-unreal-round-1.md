@@ -122,10 +122,13 @@ refuses any call after the first (status 2, fault 11).
 
 - **Return address:** `8C05B080 jsr` gives PR `8C05B084`, as the record says
   (PAL `8C05B104`).
-- **Stack:** the start-up call runs on the IP stack, inside the reader's
-  owner-stack range `8C008100..8C00F400`. The entry `8C0100C0` calls
-  `8C058E80` directly. The other stack the game has (`8C310C80`, helper
-  `8C010280`) is used elsewhere (`8C1ACC78`), not on this path.
+- **Stack: wrong (corrected 7 December 2026).** This said the start-up call
+  runs on the IP stack, inside the reader's owner-stack range
+  `8C008100..8C00F400`. It does not: `main` (`8C058E80`) first calls
+  `8C058800`, which moves the whole stack to just below `8D000000`, so the
+  call runs at `8CFFFE6C` and the reader refuses it (fault 11). The console
+  showed this in round 1. Diagnosis and fix:
+  [cdda-unreal-stack.md](cdda-unreal-stack.md).
 - **Pool arguments:** the same begin and size that K-UI records.
 - **Still to be measured on the console:** the stage's lease transaction,
   its budget step, and the publication of the hooks on UT.

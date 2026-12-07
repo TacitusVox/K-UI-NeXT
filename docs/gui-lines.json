@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-Unreal-Round-1-06DEC2026-1950-CST-f6210a1.zip (6 December 2026, 19:50 CST), docs/cdda-unreal-round-1-delivery.md: K-UI only; CONTROL/ is A2 0d54cb6e4771",
   "test": "Unreal Tournament round 1 (docs/cdda-unreal-round-1.md): PAL UT with CD music On, expected to reach its menu with music and stop with a RETURN page at the first level change. Build round 2 (the reader) against this K-UI's source only after that console result",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no console log or photo names this K-UI",
+  "seen": "the owner's video of 6 December 2026: the CD music reader b3fd7835b486 arms its heap hook for PAL Unreal Tournament with CD music On, which this K-UI allows and A2's refuses (docs/cdda-unreal-study.md). The reader then stops at its first heap check (docs/cdda-unreal-stack.md). No log names this K-UI",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",

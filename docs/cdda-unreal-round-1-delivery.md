@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Unreal Tournament round 1: delivery (K-UI only)
 
-Status: **delivered 6 December 2026, 19:50 CST. Not run on a console.**
+Status: **delivered 6 December 2026, 19:50 CST. Failed on the console (the owner's
+video of 6 December 2026): the CD music reader stops at its first heap check.** See
+[Console result](#console-result).
 Spec and reasons: [the round 1 study](cdda-unreal-round-1.md).
 Evidence: `docs/evidence/cdda-unreal-round-1/`.
 
@@ -59,9 +61,24 @@ The README, inventory and sums are `package-README.txt`,
 - No change: POD SpeedZone with CD music On, and one game from round 2 that
   played with CD music.
 
+## Console result
+
+The owner's video of 6 December 2026, 20:12 by its file name (PAL UT,
+Background loading New, CD music On):
+
+- The reader's cold pages up to "NATIVE DISCOVERY COMPLETE - ARMING HOOK".
+  So this K-UI admitted PAL UT; A2's refuses it.
+- About 0.2 s later, two white frames, then a blue page with one line,
+  "BUILD B3FD7835B486", and no sound.
+- That is the reader's low failure page: its heap hook refused UT's first
+  heap call (fault 11), because UT moves its stack to the top of RAM first.
+  The round 1 study's section 4 had said the call runs on the IP stack; it
+  was wrong. Diagnosis and fix: [cdda-unreal-stack.md](cdda-unreal-stack.md).
+- The menu, the music and the RETURN page were not reached, so the round 1
+  questions are still open.
+
 ## Not established
 
-- Not run on a console.
 - No independent review: the review that was started was stopped before it
   reported.
 - The US disc: K-UI still starts its launcher, so it does not change.
