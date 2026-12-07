@@ -169,8 +169,11 @@ nothing to do with the proof. Unreal Tournament's restart with CD music
 On is not diagnosed. (Corrected after the diagnosis: this paragraph first
 said every program the proof cleared started.)
 
-Open: Unreal Tournament's restart with CD music On (a diagnosis, the
-strongest model at max); Sakatsuku's next step (the diagnosis's options:
+Unreal Tournament's restart is diagnosed ([diagnosis](cdda-unreal-diagnosis.md),
+7 December): its launcher copies the game over the reader's lease, as
+Quake III's did in Test 89.
+
+Open: Sakatsuku's next step (the diagnosis's options:
 a K-UI refusal before launch, recommended, after a sweep); POD 2's picture
 (a TV 60 Hz entry); and why Yamazaki and L.O.L. are refused (two short
 readings).

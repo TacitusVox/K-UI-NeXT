@@ -1,0 +1,9 @@
+1ST_READ.BIN 170208 bytes crc32 14f8aa93 sha256 3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90
+literal 8CFE0000 at 8C010694
+literal 8C00F400 at 8C016BEC
+GINSU.INI lba 444570 bytes 365
+GINXFER.BIN lba 444571 bytes 8436 staged 8CFD0000..8CFD2800
+UTDC.BIN lba 447448 bytes 2609020 staged 8CD60000..8CFDD000
+UTDC.BIN copied to 8C010000..8C28CF7C
+launcher pool 8C0965A0..8D000000 (exit family 9, heap family 1)
+lease 8C0965A0..8C0DD5E0: inside the copy: True
