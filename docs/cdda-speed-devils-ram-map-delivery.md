@@ -79,8 +79,15 @@ LOW
 ```
 
 - **The reader is the map build.** The page names `51494846B661`. No photo
-  of the Diagnostics line or the stage screen came with it, and the races
-  run were not listed.
+  of the Diagnostics line came with it.
+- **The owner's account, 8 December** [console]:
+  - The stage screen showed the RAM MAP TEST line.
+  - The races run were Nevada, Aspen winter, Canada Autumn and Hollywood.
+    The other tracks are locked on that save.
+  - No reverse or two-player race was reported.
+  - The run sheet had asked for Canada 1, 2 and 3 (the tracks with the
+    most data), then Nevada and Atkey. So the session may not hold the
+    largest race.
 - **The card pull gave the page.** GD STOP, with both rows, as the spec
   expected [code].
 
@@ -126,7 +133,8 @@ LOW
   example, with the predicted start `8C3AA3A0`, U ≤ 9,133,152). That
   reading is an inference from the predicted layout; the decoder's safe
   bound does not back it.
-- **The races played** are not recorded.
+- **The races played** are above, from the owner's account. Whether any
+  locked track or mode reaches further is not settled.
 
 ## Next
 
