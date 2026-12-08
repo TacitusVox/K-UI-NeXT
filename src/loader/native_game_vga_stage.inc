@@ -66,6 +66,37 @@ static void native_tv60_identify(const uint8_t *ip) {
 }
 #endif
 
+#ifndef KUI_GAME_MEMORY_FIT
+#define KUI_GAME_MEMORY_FIT 0
+#endif
+#if KUI_GAME_MEMORY_FIT
+#include "kui/game_memory_fit.h"
+/* docs/cdda-speed-devils-5b-spec.md: a matched game asks for less memory
+ * beside the CD music reader's lease. Its edits are checked here, on the
+ * loaded copy, for the line, and applied at the same handoff. */
+static const struct kui_game_vga_profile *native_memory_fit_profile;
+
+static void native_memory_fit_identify(const uint8_t *ip, const uint8_t *boot) {
+    const struct kui_game_vga_profile *profile = kui_game_memory_fit_candidate(ip, exec_bytes, boot_crc);
+    native_memory_fit_profile = NULL;
+    if (!profile) return;
+    static const char applied[] = "MEMORY FIT: ";
+    /* retail_display_line draws at most 50 characters: this one is 36. */
+    static const char refused[] = "MEMORY FIT: NOT APPLIED - ";
+    char line[sizeof refused + 10];
+    _Static_assert(sizeof refused - 1 + 10 <= 50, "line wider than the screen");
+    bool ok = kui_game_memory_fit_expected(profile, boot, exec_bytes);
+    const char *head = ok ? applied : refused;
+    unsigned n = 0;
+    while (head[n]) { line[n] = head[n]; ++n; }
+    for (unsigned i = 0; i < 10; ++i) line[n++] = (char)ip[0x40 + i];
+    while (n && line[n - 1] == ' ') --n;
+    line[n] = 0;
+    if (ok) native_memory_fit_profile = profile;
+    retail_display_line(line);
+}
+#endif
+
 void kui_native_vga_handoff(void) {
     if (native_vga_profile)
         kui_game_vga_apply_profile(native_vga_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
@@ -73,6 +104,11 @@ void kui_native_vga_handoff(void) {
 #if KUI_GAME_TV60
     if (native_tv60_profile)
         kui_game_tv60_apply(native_tv60_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+            exec_bytes, boot_crc);
+#endif
+#if KUI_GAME_MEMORY_FIT
+    if (native_memory_fit_profile)
+        kui_game_memory_fit_apply(native_memory_fit_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
             exec_bytes, boot_crc);
 #endif
 }
