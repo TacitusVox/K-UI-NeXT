@@ -33,7 +33,8 @@ nothing is built. Their spec is written
 passed the intro into the menu. Then both stopped as a race began to load,
 because a race does not fit in the game's pool beside the lease
 ([result](cdda-d1-s-result.md)). With CD music Off, the race loads. A
-RAM-map run that measures the room for a fix is delivered, not yet run
+RAM-map run that measures the room for a fix ran once on 8 December 2026
+(R = 31,776 bytes: neither option 3 nor option 2)
 ([spec](cdda-speed-devils-ram-map.md),
 [delivery](cdda-speed-devils-ram-map-delivery.md)). H1 is not built.
 

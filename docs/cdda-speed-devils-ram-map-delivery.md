@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Speed Devils: the RAM-map reader with the LOW row (delivery)
 
-Status: **delivered 7 December 2026, 16:54 CST. Not run on a console.**
+Status: **delivered 7 December 2026, 16:54 CST. One console run, 8 December
+2026: see [Console result](#console-result).**
 Spec: [cdda-speed-devils-ram-map.md](cdda-speed-devils-ram-map.md).
 Asked by the owner: "Background reader was set to New (X) when CD music was
 off. Yes, build the RAM-map reader with the new row", then "Drop both lines
@@ -63,6 +64,69 @@ and stage (`e7ae3e48…`) byte for byte. The map build is that reader plus:
 - **The stop page's appearance** with two rows was run only in the host
   model, with the display as a sink.
 - **E and J.** The run sheet asks for US first.
+
+## Console result
+
+**8 December 2026, the owner's photo** [console]. The stop page reads:
+
+```
+BUILD 51494846B661
+GD STOP
+RAM
+00000000 00000000 00000000 00000018
+LOW
+00000070 00000000 00000000 00000000
+```
+
+- **The reader is the map build.** The page names `51494846B661`. No photo
+  of the Diagnostics line or the stage screen came with it, and the races
+  run were not listed.
+- **The card pull gave the page.** GD STOP, with both rows, as the spec
+  expected [code].
+
+**Decoded** (`tools/decode_native_ram_map.py ... --pool-begin 8C3763E0`):
+
+| Row | Pages no session wrote | Size |
+|---|---|---:|
+| RAM | `8CC60000`–`8CCA0000` | 256 KiB |
+| LOW | `8C378000`–`8C37E000` | 24 KiB |
+
+- Every other marked page was written, from `8C37E000` to the end of RAM.
+- **No whole-pool clear.** The game kept its hands off the three LOW pages and the two RAM pages,
+  so it does not clear its pool at start.
+- **R = 31,776 bytes.** The lowest written page, `8C37E000`, less the pool's
+  begin. Read as the spec defines it, at its deepest the session left at
+  most 31,776 to 39,967 bytes free at the pool's bottom. The lease is
+  290,880. The prediction for a race was R = 212,000; the run went about
+  180,000 bytes deeper.
+- **U at most 9,314,304**, the decoder's safe bound: `8CC60000` less
+  `8C37E000`.
+
+**Against the spec's decision table** (one session):
+
+| Option | Needs | These rows |
+|---|---|---|
+| 3, a lease of about 145,000 | R of about 160,000 or more | No: R is 31,776 |
+| 2, the lease moved into unwritten RAM | three unwritten RAM pages in a row (384 KiB) | No: two (256 KiB, less than the 290,880-byte lease) |
+| 5, channel 1 cut by C | U ≤ 9,437,184 − C, C = 290,880 − R + 16 KiB = 275,488, so U ≤ 9,161,696 | Not by the safe bound (9,314,304) |
+| 4, K-UI refuses CD music On for the three programs | Neither of the above | What the table gives |
+
+**Not settled by the rows** [inference, not studied]:
+- **Which phase wrote `8C37E000`.** The map keeps the deepest point of the
+  whole session: the Sofdec intro, the menus or a race. With CD music On
+  the intro and menus ran and the stop came as a race loaded (round D-1),
+  so a phase that sizes its buffers to what is free could reach there
+  without needing it.
+- **Where channel 1 ends.** Each block's header sits at its start, so the
+  block above channel 1 has its header at channel 1's end. The two unwritten
+  RAM pages can't hold that header, so channel 1 ends below `8CC60000` or at
+  or above `8CCA0000`. If it ends at or above `8CCA0000`, it starts at or
+  above `8C3A0000`, and the write at `8C37E000` is another block. Then
+  channel 1's unwritten top could be large enough for option 5 (for
+  example, with the predicted start `8C3AA3A0`, U ≤ 9,133,152). That
+  reading is an inference from the predicted layout; the decoder's safe
+  bound does not back it.
+- **The races played** are not recorded.
 
 ## Next
 
