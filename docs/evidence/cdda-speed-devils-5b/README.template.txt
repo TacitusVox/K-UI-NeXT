@@ -31,8 +31,8 @@ exactly as expected. It shows one line before the game starts:
 No line at all: it did not recognise the game, and changed nothing.
 
 What changes:
-1. The CD music reader, build @BUILD@ (yours is @CTRL@, fix S).
-   Everything fix S did stays.
+1. The CD music reader, build @BUILD@ (yours is @CTRL@,
+   fix S). Everything fix S did stays.
 2. Nothing else. K-UI stays @GUI@. No menu, start-up or updater
    change. Nothing on the disc or the card's games changes: the
    edit is made in memory each time the game starts.

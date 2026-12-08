@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Speed Devils with CD music On: fix 5b, both channels ask for less (spec)
 
-Status: **spec, 8 December 2026. Documentation only: nothing is built and
-nothing was run on a console.** It corrects the study's amounts: the
+Status: **spec, 8 December 2026. Built and delivered the same day as the
+CD music reader `5aeb3aa09710`
+([delivery](cdda-speed-devils-5b-delivery.md)); not yet run on a
+console.** It corrects the study's amounts: the
 study's 5b would stop the game at boot
 ([What the reading settles](#what-the-reading-settles-program)).
 

@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Memory-Fit-08DEC2026-0618-CST-5aeb3aa09710.zip",
+  "prepared": "2026-12-08 06:18 CST (America/Chicago)",
+  "round": "Fix 5b: Speed Devils asks for less memory beside the CD music lease (docs/cdda-speed-devils-5b-spec.md, docs/cdda-speed-devils-5b-delivery.md)",
+  "source_commit": "5aeb3aa09710b1fe791a9f77789b4e4af6f62f25",
+  "packaged_at": "f705c2f4216777437f68d6483bb71dbe1821c529",
+  "gui": {
+    "build": "945f4e0a836c",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 618a538c: PASS (the installed K-UI 945f4e0a836c contains 618a538c14e8, layout rule D1, after rule D2)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 360940,
+      "sha256": "4e491310b3450125859cb35e279fededa83e4a5d079f81919868ed3e04a3d1fd",
+      "runtime": {
+        "build": "5aeb3aa09710",
+        "payload_bytes": 360876,
+        "crc32": "a82dcfb4"
+      },
+      "status": "replaced: fix S's reader 8e900dc4b1a8 with fix 5b: the stage identifies Speed Devils US, PAL or JP (IP product, version, area, size, CRC-32), checks every expected halfword and shows MEMORY FIT: <product>, then edits the channel size words in RAM before the game starts: channel 1 256 KiB less in all three, channel 0 2 KiB less in US and JP. Any other program, or any unexpected halfword, is left unchanged. Everything fix S did stays. With the switch off the source gives 8e900dc4b1a8's file byte for byte. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 5aeb3aa09710b1fe791a9f77789b4e4af6f62f25: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 BUILD_ID=5aeb3aa09710 BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 360344,
+      "sha256": "72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d",
+      "runtime": {
+        "build": "8e900dc4b1a8",
+        "payload_bytes": 360280,
+        "crc32": "59ba5558"
+      },
+      "status": "to go back: fix S's reader, its exact delivered bytes (docs/cdda-d1-s-delivery.md); the same file name as the new reader"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 945f4e0a836c), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 945f4e0a836c",
+  "console": "not run on a console"
+}
