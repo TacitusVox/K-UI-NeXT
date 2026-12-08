@@ -21,11 +21,21 @@
 #define KUI_NATIVE_HEAP_RESTART_RELEASE 24
 #define KUI_NATIVE_HEAP_RESTART_COUNT 28
 #define KUI_NATIVE_HEAP_RESTART_ARMED 32
+#if KUI_NATIVE_HEAP_RESTART_ROUTINE
+/* docs/cdda-d1-spec-s-h1.md 3.4 (fix H1): a second return address, which
+ * step 2 accepts as well as the first. For UT's rows it is the first again. */
+#define KUI_NATIVE_HEAP_RESTART_PR2 36
+#define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 40
+#else
 #define KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES 36
+#endif
 #ifndef __ASSEMBLER__
 #include <stdint.h>
 struct kui_native_heap_restart_block {
     uint32_t slot,pr,begin_cell,begin_copy_cell,resume,allocate,release,count,armed;
+#if KUI_NATIVE_HEAP_RESTART_ROUTINE
+    uint32_t pr2;
+#endif
 };
 _Static_assert(sizeof(struct kui_native_heap_restart_block)==KUI_NATIVE_HEAP_RESTART_BLOCK_BYTES,
     "Heap restart block layout");
@@ -43,5 +53,33 @@ static const struct kui_native_heap_restart_row kui_native_heap_restart_rows[2]=
                0x23,0xc7,0xae,0xcf,0xd4,0x20,0x89,0xa4,0x54,0x4d,0x06,0xcc,0x32,0x3e,0x4d,0xa1},
      UINT32_C(0x8c05b1fc),UINT32_C(0x8c05b2a4),UINT32_C(0x8c05b2a0),UINT32_C(0x8c05b288)},
 };
+#if KUI_NATIVE_HEAP_RESTART_ROUTINE
+/* docs/cdda-d1-spec-s-h1.md 3.2 (fix H1): Heisei Mahjong J (T2202M) and Spec
+ * Ops Omega Squad U (T41704N) start their pool again through a routine that
+ * works the pool out from the program's end and jumps to the initializer
+ * through its own word. That word is the slot; the stage points it at the
+ * handler. Keyed by size and SHA-256 as UT's rows. Spec Ops has one caller;
+ * its second is its first again. */
+struct kui_native_heap_routine_row {
+    uint32_t bytes;uint8_t sha256[32];uint32_t startup_slot,slot,routine,cell,load[2],pr[2];
+};
+static const struct kui_native_heap_routine_row kui_native_heap_routine_rows[2]={
+    {1806532u,{0x13,0x8d,0xcd,0xe3,0x0b,0x20,0x38,0x80,0x12,0x60,0x73,0xf7,0xd5,0x52,0x5e,0x1b,
+               0x45,0x5c,0x14,0x3c,0x02,0x68,0xee,0x5c,0x63,0x4a,0x5a,0x9d,0x77,0x6d,0x71,0x49},
+     UINT32_C(0x8c010774),UINT32_C(0x8c014fd0),UINT32_C(0x8c014f4c),UINT32_C(0x8c1a4a54),
+     {UINT32_C(0x8c0101d0),UINT32_C(0x8c0565d0)},{UINT32_C(0x8c0101d6),UINT32_C(0x8c0565d8)}},
+    {847492u,{0x17,0x1b,0x3f,0xc0,0x9f,0xfe,0xd0,0x04,0x5d,0x20,0xf9,0xa9,0xf6,0x9c,0x29,0x4f,
+              0x90,0x4c,0x99,0x1b,0xdc,0x3c,0x13,0xab,0xcd,0x82,0x8f,0x32,0x1b,0xfa,0xe5,0x37},
+     UINT32_C(0x8c0249ec),UINT32_C(0x8c024ab4),UINT32_C(0x8c024a56),UINT32_C(0x8c0d1a80),
+     {UINT32_C(0x8c02270c),UINT32_C(0x8c02270c)},{UINT32_C(0x8c022712),UINT32_C(0x8c022712)}},
+};
+/* The routine's 26 instructions, the same in both programs. A PC-relative
+ * load (Dnxx) is compared by opcode and register only. The first call's
+ * register (instructions 2 and 3) is R3 here; R2 is accepted as well, the
+ * same in both. */
+static const uint16_t kui_native_heap_routine_ops[26]={
+    0x4f22,0x7ffc,0xd300,0x430b,0x0009,0xd200,0xd300,0x6522,0xd200,0x2539,0xd300,0xd100,0x6032,
+    0xe3e0,0x251b,0x202b,0x2039,0x6403,0x3508,0x7420,0x2f02,0x75e0,0x7f04,0xd300,0x432b,0x4f26};
+#endif
 #endif
 #endif

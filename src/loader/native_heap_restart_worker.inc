@@ -60,7 +60,14 @@ uint32_t kui_native_heap_restart_step(uint32_t step,uint32_t a,uint32_t b,uint32
          * on a stack the first call would admit; the worker armed, its
          * hooks (the second slot's included) and its lease intact. */
         const uint32_t pr=HEAP_RESTART_FRAME_WORD(c,4),sp=c+48u;
+#if KUI_NATIVE_HEAP_RESTART_ROUTINE
+        /* docs/cdda-d1-spec-s-h1.md 3.4 (fix H1): either return; a stop
+         * still names the first. */
+        const uint32_t got=(pr&1u)|physical(pr);
+        heap_restart_same(c+16u,got==physical(k->pr2)?physical(k->pr):got,physical(k->pr),0x31u);
+#else
         heap_restart_same(c+16u,(pr&1u)|physical(pr),physical(k->pr),0x31u);
+#endif
         heap_restart_same(4u,a,l->begin,0x31u);
         heap_restart_same(5u,b,l->heap_bytes,0x31u);
         if(!kui_native_owner_stack_ok(sp,a,b)) heap_restart_stop(15u,sp,KUI_VMU_NATIVE_TOP_STACK_LOW,0x31u);
