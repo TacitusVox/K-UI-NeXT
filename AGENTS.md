@@ -277,6 +277,13 @@ work.
 - **Ultracode:** on only for multi-agent studies or reviews whose question is
   broad.
 
+From 8 December 2026: never start work on Fable yourself, whether as a
+subagent, a workflow agent or by any other route, without the owner's
+go-ahead for that step. A recommendation of the strongest model is advice,
+not approval. Say plainly that the step would run on Fable and use the
+owner's Fable usage, and ask first. On 8 December a study started on Fable
+from an Opus session hit the owner's Fable limit within minutes.
+
 ## Owner's standing request: do only what the step names
 
 From 5 December 2026. The owner's usage is limited and is not to be spent
