@@ -42,6 +42,45 @@ def loads(body):
     return [literal(c) for _, op, _, c in code(body) if op in ('mov.l', 'mov.w') and c]
 
 
+def checked_wrapper(body):
+    """An outlined catalog apply (docs/cdda-speed-devils-5b-spec.md: with two
+    catalogs sharing it, GCC keeps one copy): it checks the profile's CRC,
+    SHA and span count, passes no SHA and calls the VGA apply."""
+    insns = code(body)
+    return (all(any(op == 'mov.l' and a.startswith(f'@({o},r4)') for _, op, a, _ in insns)
+                for o in (16, 28, 40)) and
+            any(op == 'mov' and a == '#0,r7' for _, op, a, _ in insns) and
+            any(c[2].startswith('_kui_game_vga_apply_profile') for c in calls(body)))
+
+
+def apply_calls(funcs, body):
+    """Each call in body to the VGA apply, directly or through a checked wrapper:
+    (index, op, target, wrapped)."""
+    out = []
+    for index, op, target in calls(body):
+        if target.startswith('_kui_game_vga_apply_profile'):
+            out.append((index, op, target, False))
+        elif target in funcs and checked_wrapper(funcs[target]):
+            out.append((index, op, target, True))
+    return out
+
+
+def catalog_apply(funcs, raw, profile, boot_crc, what):
+    """After the load of profile in the function raw: an apply that checks the
+    profile's CRC, SHA and span count, passes no SHA and passes boot_crc."""
+    body = code(raw)
+    after = [i for i, (_, op, _, c) in enumerate(body) if c and literal(c)[0] == profile][0]
+    tail = body[after:]
+    applies = [c for c in apply_calls(funcs, raw) if c[0] >= after]
+    require(applies, f'no {what} apply after its profile load')
+    if not applies[0][3]:
+        for offset, field in ((16, 'crc'), (28, 'sha256'), (40, 'span_count')):
+            require(any(op == 'mov.l' and args_.startswith(f'@({offset},r4)') for _, op, args_, _ in tail),
+                    f'{what} apply does not check the profile {field}')
+        require(any(op == 'mov' and args_ == '#0,r7' for _, op, args_, _ in tail), f'{what} apply passes a SHA')
+    require(boot_crc in [v for v, _ in loads(tail)], f'{what} apply does not pass boot_crc')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path)
@@ -88,16 +127,11 @@ def main():
     seen = [v for v, _ in loads(handoff)]
     require(vga in seen and tv in seen and seen.index(vga) < seen.index(tv),
             'handoff does not test the VGA profile, then the TV profile')
-    applies = [c for c in calls(handoff) if c[2].startswith('_kui_game_vga_apply_profile')]
-    require(len(applies) == 2, f'handoff has {len(applies)} apply calls')
-    body = code(handoff)
-    after_tv = [i for i, (_, op, _, c) in enumerate(body) if c and literal(c)[0] == tv][0]
-    tail = body[after_tv:]
-    for offset, what in ((16, 'crc'), (28, 'sha256'), (40, 'span_count')):
-        require(any(op == 'mov.l' and args_.startswith(f'@({offset},r4)') for _, op, args_, _ in tail),
-                f'TV apply does not check the profile {what}')
-    require(any(op == 'mov' and args_ == '#0,r7' for _, op, args_, _ in tail), 'TV apply passes a SHA')
-    require(table['_boot_crc'][0] in [v for v, _ in loads(tail)], 'TV apply does not pass boot_crc')
+    # docs/cdda-speed-devils-5b-spec.md: a TOY_MEMORY_FIT=1 build adds a third.
+    expected = 3 if '_native_memory_fit_profile' in table else 2
+    applies = apply_calls(funcs, handoff)
+    require(len(applies) == expected, f'handoff has {len(applies)} apply calls')
+    catalog_apply(funcs, handoff, tv, table['_boot_crc'][0], 'TV')
 
     main_body = funcs['_kui_retail_stage_main']
     values = [v for v, _ in loads(main_body)]
