@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Round H1: delivery (CD music reader only)
 
-Status: **delivered 8 December 2026, 11:30 CST. Not run on a console.**
+Status: **delivered 8 December 2026, 11:30 CST. Run on the console the
+same day: both games play with no page. Heisei's music is choppy, and Spec
+Ops' music is cut by AUDIO64's own command history
+([result](cdda-h1-result.md)).**
 Spec: [cdda-d1-spec-s-h1.md, section 3](cdda-d1-spec-s-h1.md#3-fix-h1-round-h1-after-ss-console-result),
 with the updates in [cdda-h2-spec.md, section 1](cdda-h2-spec.md#1-h1-readiness).
 Evidence: `docs/evidence/cdda-h1/`.
@@ -178,7 +181,8 @@ The originals were read in place; none is in the repository.
   linked worker.
 - **Linked admission:** the route, VGA, put-back and TV tests on the
   packaged module.
-- **Console:** none yet.
+- **Console:** the owner's run of 8 December
+  ([result](cdda-h1-result.md)).
 
 ## On the console (asked for in the README)
 
@@ -203,7 +207,9 @@ no return page.
 
 ## Not measured
 
-- **No console run.**
+- **HEAP RESTARTS on the console.** The run of 8 December showed no page,
+  so the count was not taken. That the routine ran is [inference]
+  ([result, 1](cdda-h1-result.md#1-h1s-own-question)).
 - **Whatever else these games do at their second start.** It reaches the
   reader only on the console; the model proves the heap part only.
 - **The full mutation list** of H1 spec 3.7. Four refusals instead, by the
@@ -213,10 +219,10 @@ no return page.
 
 ## Next (not started; the owner decides)
 
-- **Reading H1's console result:** the session model at medium effort if
-  it is as expected. A failed run's diagnosis would merit the strongest
-  model at max effort, on Fable usage, with the owner's go-ahead first.
+- **H1's console result is read** ([result](cdda-h1-result.md)), on the
+  session model. Its next steps are in its section 6.
 - **Does each H2 program's start refill the vector table** (read-only,
   [5b result](cdda-speed-devils-5b-result.md)): the session model, high
   effort.
-- **H2-A's build** waits for H1's console result.
+- **H2-A's build** waited for H1's console result. H1's part held, by
+  [inference]. The owner decides when.

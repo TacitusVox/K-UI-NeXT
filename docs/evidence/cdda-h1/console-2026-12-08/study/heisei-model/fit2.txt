@@ -1,0 +1,28 @@
+target: cut/s 56.7 full/s 14.9 rr/s 10.14 reb% 8.49 dry/min 31.2 ms/dry <=122 vis 3.38 cut/rr 5.6
+train 256 x  3.5us (0.90 ms) phase   500 extra 0.0: cut/s  28.0 full/s  23.1 rr/s  2.46 reb% 10.09 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.08 cut/rr  11.4
+train 256 x  3.5us (0.90 ms) phase   500 extra 0.2: cut/s  28.0 full/s  23.1 rr/s  2.46 reb% 10.09 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.08 cut/rr  11.4
+train 256 x  3.5us (0.90 ms) phase   500 extra 0.4: cut/s  28.0 full/s  23.1 rr/s  2.46 reb% 10.09 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.08 cut/rr  11.4
+train 256 x  3.5us (0.90 ms) phase  5000 extra 0.0: cut/s  19.0 full/s  26.7 rr/s  0.12 reb%  7.84 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr 160.1
+train 256 x  3.5us (0.90 ms) phase  5000 extra 0.2: cut/s  19.0 full/s  26.7 rr/s  0.12 reb%  7.84 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr 160.1
+train 256 x  3.5us (0.90 ms) phase  5000 extra 0.4: cut/s  19.0 full/s  26.7 rr/s  0.12 reb%  7.84 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr 160.1
+train 256 x  3.5us (0.90 ms) phase 11000 extra 0.0: cut/s   0.5 full/s  21.7 rr/s  0.23 reb%  6.30 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.2
+train 256 x  3.5us (0.90 ms) phase 11000 extra 0.2: cut/s   0.5 full/s  21.7 rr/s  0.23 reb%  6.30 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.2
+train 256 x  3.5us (0.90 ms) phase 11000 extra 0.4: cut/s   0.5 full/s  21.7 rr/s  0.23 reb%  6.30 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.2
+train 256 x  6.0us (1.54 ms) phase   500 extra 0.0: cut/s  28.0 full/s  23.1 rr/s  2.46 reb% 10.09 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.08 cut/rr  11.4
+train 256 x  6.0us (1.54 ms) phase   500 extra 0.2: cut/s  37.3 full/s  22.5 rr/s  4.70 reb%  9.41 dry/min   2.07 ( 1.40.. 2.41) ms/dry  108 vis 3.14 cut/rr   7.9
+train 256 x  6.0us (1.54 ms) phase   500 extra 0.4: cut/s  49.2 full/s  21.2 rr/s  8.16 reb%  8.91 dry/min  23.98 (19.45..26.47) ms/dry  135 vis 3.10 cut/rr   6.0
+train 256 x  6.0us (1.54 ms) phase  5000 extra 0.0: cut/s  19.0 full/s  26.7 rr/s  0.12 reb%  7.84 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr 160.1
+train 256 x  6.0us (1.54 ms) phase  5000 extra 0.2: cut/s  19.1 full/s  26.7 rr/s  0.18 reb%  7.83 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr 117.5
+train 256 x  6.0us (1.54 ms) phase  5000 extra 0.4: cut/s  19.7 full/s  26.5 rr/s  0.34 reb%  7.79 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr  58.5
+train 256 x  6.0us (1.54 ms) phase 11000 extra 0.0: cut/s   0.5 full/s  21.7 rr/s  0.23 reb%  6.30 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.2
+train 256 x  6.0us (1.54 ms) phase 11000 extra 0.2: cut/s   0.7 full/s  21.7 rr/s  0.28 reb%  6.28 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.3
+train 256 x  6.0us (1.54 ms) phase 11000 extra 0.4: cut/s   0.9 full/s  21.7 rr/s  0.36 reb%  6.26 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.4
+train 256 x 10.0us (2.56 ms) phase   500 extra 0.0: cut/s  28.0 full/s  23.1 rr/s  2.46 reb% 10.09 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.08 cut/rr  11.4
+train 256 x 10.0us (2.56 ms) phase   500 extra 0.2: cut/s  37.3 full/s  22.5 rr/s  4.68 reb%  9.42 dry/min   2.01 ( 1.20.. 2.41) ms/dry  108 vis 3.14 cut/rr   8.0
+train 256 x 10.0us (2.56 ms) phase   500 extra 0.4: cut/s  49.2 full/s  21.2 rr/s  8.13 reb%  8.93 dry/min  23.61 (19.45..25.79) ms/dry  136 vis 3.10 cut/rr   6.0
+train 256 x 10.0us (2.56 ms) phase  5000 extra 0.0: cut/s  19.0 full/s  26.7 rr/s  0.12 reb%  7.84 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr 160.1
+train 256 x 10.0us (2.56 ms) phase  5000 extra 0.2: cut/s  19.1 full/s  26.7 rr/s  0.18 reb%  7.83 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr 117.5
+train 256 x 10.0us (2.56 ms) phase  5000 extra 0.4: cut/s  19.6 full/s  26.6 rr/s  0.29 reb%  7.80 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr  70.9
+train 256 x 10.0us (2.56 ms) phase 11000 extra 0.0: cut/s   0.5 full/s  21.7 rr/s  0.23 reb%  6.30 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.2
+train 256 x 10.0us (2.56 ms) phase 11000 extra 0.2: cut/s   0.7 full/s  21.7 rr/s  0.28 reb%  6.28 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.3
+train 256 x 10.0us (2.56 ms) phase 11000 extra 0.4: cut/s   0.9 full/s  21.7 rr/s  0.36 reb%  6.26 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   2.4

@@ -9,6 +9,11 @@ result.**
 (`c542d3eebd59`, with the DRIVER RESTARTS row removed in `402fe7df`):
 [cdda-h1-delivery.md](cdda-h1-delivery.md). Not yet run on a console.
 
+**Update, 8 December 2026:** H1 ran on the console. Both games play with no
+page, so H1's routine passed, by [inference]: the HEAP RESTARTS count was
+not taken. The music problems found are not H1's
+([result](cdda-h1-result.md)). H2-A's build is the owner's choice.
+
 Written on the session model at max effort, at the owner's request: the
 strongest model was at its usage limit.
 

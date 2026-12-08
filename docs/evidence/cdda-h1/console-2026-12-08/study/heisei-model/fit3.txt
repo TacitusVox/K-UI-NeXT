@@ -1,0 +1,41 @@
+target: cut/s 56.7 full/s 14.9 rr/s 10.14 reb% 8.49 dry/min 31.2 ms/dry <=122 vis 3.38 cut/rr 5.6
+A. fit, MANATEE 2 ring (lead 177 ms), Test 101 rule (wait 2048 ticks): a train of 256 reads 6 us apart behind each
+   heartbeat (phase 0.5 ms + up to 1 ms), run on by 256 more reads in a share p of frames
+  phase   500 p 0.40: cut/s  49.2 full/s  21.2 rr/s  8.16 reb%  8.91 dry/min  23.98 (19.45..26.47) ms/dry  135 vis 3.10 cut/rr   6.0  d=1.11
+  phase   500 p 0.45: cut/s  52.7 full/s  20.9 rr/s  9.21 reb%  8.81 dry/min  35.28 (34.14..35.88) ms/dry  140 vis 3.05 cut/rr   5.7  d=0.76
+  phase   500 p 0.50: cut/s  58.7 full/s  20.5 rr/s 11.09 reb%  8.68 dry/min  57.24 (54.00..59.22) ms/dry  148 vis 2.95 cut/rr   5.3  d=1.41
+  phase   500 p 0.55: cut/s  63.9 full/s  20.2 rr/s 12.67 reb%  8.57 dry/min  74.38 (69.64..81.29) ms/dry  158 vis 2.87 cut/rr   5.0  d=2.22
+  phase   500 p 0.60: cut/s  71.0 full/s  19.7 rr/s 15.00 reb%  8.49 dry/min 102.57 (99.34..107.47) ms/dry  173 vis 2.72 cut/rr   4.7  d=3.50
+  phase  1500 p 0.40: cut/s  50.4 full/s  26.9 rr/s  7.01 reb%  9.84 dry/min  16.99 (16.12..17.85) ms/dry  126 vis 3.10 cut/rr   7.2  d=2.13
+  phase  1500 p 0.45: cut/s  53.4 full/s  25.8 rr/s  8.08 reb%  9.50 dry/min  25.79 (23.71..27.07) ms/dry  125 vis 3.08 cut/rr   6.6  d=1.47
+  phase  1500 p 0.50: cut/s  57.8 full/s  24.2 rr/s  9.75 reb%  9.18 dry/min  41.24 (38.97..44.87) ms/dry  140 vis 3.01 cut/rr   5.9  d=1.15
+  phase  1500 p 0.55: cut/s  61.8 full/s  23.0 rr/s 11.16 reb%  8.91 dry/min  55.84 (53.51..59.96) ms/dry  148 vis 2.95 cut/rr   5.5  d=1.58
+  phase  1500 p 0.60: cut/s  67.1 full/s  21.6 rr/s 13.08 reb%  8.67 dry/min  79.71 (77.74..83.41) ms/dry  155 vis 2.83 cut/rr   5.1  d=2.58
+  phase  3000 p 0.40: cut/s  41.0 full/s  40.7 rr/s  1.21 reb% 12.17 dry/min   0.80 ( 0.60.. 1.00) ms/dry  124 vis 3.03 cut/rr  34.5  d=9.45
+  phase  3000 p 0.45: cut/s  41.7 full/s  40.1 rr/s  1.55 reb% 12.02 dry/min   1.87 ( 1.81.. 2.01) ms/dry  128 vis 3.03 cut/rr  27.0  d=7.97
+  phase  3000 p 0.50: cut/s  42.2 full/s  39.7 rr/s  1.80 reb% 11.94 dry/min   3.70 ( 3.02.. 4.64) ms/dry  121 vis 3.03 cut/rr  23.5  d=7.22
+  phase  3000 p 0.55: cut/s  43.9 full/s  38.0 rr/s  2.71 reb% 11.58 dry/min   6.22 ( 5.67.. 6.70) ms/dry  137 vis 3.04 cut/rr  16.2  d=5.57
+  phase  3000 p 0.60: cut/s  44.8 full/s  37.4 rr/s  3.08 reb% 11.47 dry/min   8.43 ( 6.49.. 9.82) ms/dry  139 vis 3.03 cut/rr  14.6  d=5.10
+best {'cmd_us': 6.0, 'mask_us': 3.0, 'phase_us': 500.0, 'jitter_us': 1000.0, 'extra_p': 0.45, 'extra_n': 256}
+B. the same load on each ring (5 seeds x 300 s)
+  MANATEE 2, 8128 frames, lead 177 ms    cut/s  53.0 full/s  20.9 rr/s  9.28 reb%  8.81 dry/min  36.60 (34.14..39.43) ms/dry  138 vis 3.05 cut/rr   5.7
+  AUDIO64, 12224-2048, lead 224 ms       cut/s  53.2 full/s  20.5 rr/s  9.52 reb%  8.77 dry/min  23.37 (22.98..23.96) ms/dry  139 vis 3.14 cut/rr   5.6
+  MANATEE 1, 12224 frames, lead 270 ms   cut/s  53.0 full/s  20.4 rr/s  9.52 reb%  8.74 dry/min  13.77 ( 8.58..16.83) ms/dry  142 vis 3.20 cut/rr   5.6
+C. fix options on the MANATEE 2 ring, same load (5 seeds x 300 s)
+  Test 101 rule as delivered                 cut/s  53.0 full/s  20.9 rr/s  9.28 reb%  8.81 dry/min  36.60 (34.14..39.43) ms/dry  138 vis 3.05 cut/rr   5.7
+  wait 4096 ticks (5.24 ms)                  cut/s  25.3 full/s  21.2 rr/s  1.90 reb% 11.17 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.06 cut/rr  13.3
+  wait 8192 ticks (10.5 ms)                  cut/s  40.5 full/s  18.5 rr/s  1.77 reb% 11.40 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.05 cut/rr  23.0
+  keep the whole blocks behind a bad one     cut/s  44.3 full/s  17.3 rr/s  7.82 reb%  9.06 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 2.69 cut/rr   5.7
+  no run from 0 to 7 ms behind a heartbeat   cut/s   0.2 full/s  21.5 rr/s  0.18 reb%  6.35 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   1.0
+  no run from 0 to 5 ms behind a heartbeat   cut/s   1.0 full/s  21.8 rr/s  0.53 reb%  6.44 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.02 cut/rr   1.9
+  keep + wait 4096                           cut/s  28.5 full/s  20.1 rr/s  4.43 reb%  9.15 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr   6.4
+  larger ring: AUDIO64 lead (224 ms)         cut/s  53.2 full/s  20.5 rr/s  9.52 reb%  8.77 dry/min  23.37 (22.98..23.96) ms/dry  139 vis 3.14 cut/rr   5.6
+  larger ring: 270 ms lead                   cut/s  53.0 full/s  20.4 rr/s  9.52 reb%  8.74 dry/min  13.77 ( 8.58..16.83) ms/dry  142 vis 3.20 cut/rr   5.6
+D. the fixes against a light random load (pairs of commands 123/s, Test 100 fit), AUDIO64 ring
+  Test 101 rule as delivered                 cut/s  13.7 full/s  27.7 rr/s  0.44 reb%  8.82 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr  31.5
+  wait 4096 ticks (5.24 ms)                  cut/s  13.9 full/s  27.5 rr/s  0.42 reb%  8.84 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.01 cut/rr  32.9
+  wait 8192 ticks (10.5 ms)                  cut/s  15.2 full/s  26.6 rr/s  0.48 reb%  8.95 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.02 cut/rr  32.0
+  keep the whole blocks behind a bad one     cut/s  13.9 full/s  27.7 rr/s  0.43 reb%  8.86 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr  32.6
+  no run from 0 to 7 ms behind a heartbeat   cut/s  15.8 full/s  26.9 rr/s  0.85 reb%  9.10 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.03 cut/rr  18.7
+  no run from 0 to 5 ms behind a heartbeat   cut/s  15.8 full/s  27.0 rr/s  0.89 reb%  9.02 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.03 cut/rr  17.8
+  keep + wait 4096                           cut/s  14.0 full/s  27.4 rr/s  0.44 reb%  8.88 dry/min   0.00 ( 0.00.. 0.00) ms/dry    0 vis 3.00 cut/rr  32.1

@@ -1,0 +1,345 @@
+{
+ "key": "heisei-dry",
+ "found": {
+  "question": "Heisei Mahjong J (T2202M), slot 005, reader c542d3eebd59 (round H1) with K-UI 945f4e0a836c: why did the CD music ring run dry 37 times (31 a minute, heard as choppy) when no MANATEE game's ring has run dry since Test 101, and what in Heisei's program holds the bus?",
+  "answer": "Heisei's ring ran dry because its card stream was cut far more than any MANATEE game's since Test 101 [measured]: 9.54 re-reads and 53.6 overruns a wall second, against at most 0.51 and 5.2 for every MANATEE run of Tests 102-105 (0.26 and 1.0 for JAH-MONG, the only MANATEE 2 game measured) and 3.5-3.7 and 23-24 for Toy Commander under the same 2.62 ms rule. With the wait, Heisei is cut as often as Toy Commander was without it in Test 100 (52.7-53.8 a second), and more of its cuts become re-reads (one per 5.6 overruns against 6.5-7.2), so its bus holds come in dense periods that outlast the 2.62 ms wait; each re-read drops the blocks the stream had ready, and the reader lost its slack (14.1 full-ring stops a second against about 22) [measured, code, inference]. What holds the bus is the game's sound library reading sound memory [program]: every game tick, right after its frame wait (0x8c010080 -> 0x8c01011c -> 0x8c015fec -> 0x8c0162b4), it reads the full status of all 32 SHOT slots of its table at 0x8c362bc4 through 0x8c0e6734, eight single-long reads of sound RAM each, every one through 0x8c1071c4 with interrupts masked, the four G2 DMA channels suspended and the G2 FIFO polled empty (256 masked reads a tick, whether or not a sound plays), and a sound start's free-slot search (0x8c016480) adds up to 256 more. The dry-rings model with Test 101's rule reproduces slot 005 (52.7 cuts and 9.2 re-reads a second, 8.8% rebuilt, 35 dry rings a minute against 31) when such a train starts 0.5-2.5 ms after each heartbeat, while the heartbeat's run is receiving, and runs on past 2.62 ms in about 45% of frames; the same trains 3 ms after the heartbeat give 1-8 dry rings a minute, and at 5 ms or later none [model]. MANATEE 2's ring is the smallest (8128 frames, 177 ms of lead), but at this load the 224 ms and 270 ms leads would still run dry 23 and 14 times a minute, so the ring size makes it worse without being the cause [code, model]. Missing heartbeats (4549, none skipped), the game's own disc reads (no stream ended for one), the time budget (longest heartbeat 2.94 ms), the clock (no clock restart; all 37 restarts were for a dry ring) and driver 2.02.07 (the same facts as 2.00.09, no guard loss) are ruled out [measured, record]. In the model, keeping the whole blocks behind a bad one, a 5.24 ms wait, or starting no run in the first 5-7 ms after a heartbeat each removes every dry ring at this load, and none of them harms the model's light random load, while a larger ring only reduces the rate [model]. Not established: how long one masked read holds the bus on the console, the sweep's real phase to the heartbeat, and what supplies the run-on in about 45% of frames; the model also keeps more slack than the console had (20.9 against 14.1 full-ring stops a second), so its fix effects are optimistic until a console run measures where in a run, and how long after the heartbeat, the lost bytes fall.",
+  "mechanism": "S1 [program] Every game tick the main loop 0x8c010080 waits for the frame (jsr 0x8c0ee5be at 0x8c0100b0) and then runs the tick 0x8c01011c (bsr at 0x8c0100b8). The tick's second call (0x8c010176-0x8c010178) is 0x8c015fec. That function runs whenever the flag 0x8c0d7cc4 is set, which happens at 0x8c015fd6 once slot init 0x8c015e2a succeeds, so for the whole session. It branches to 0x8c0162b4, which loops over the 32 slots of 0x8c362bc4 (32 x 44 bytes). Each slot holds a SHOT handle made at init (0x8c0e681c). For every slot it calls 0x8c0e6734, which makes 8 single-long reads of 0xA0800000+offset through 0x8c1071c4. Each read raises SR.IMASK to 15, suspends the 4 G2 DMA channels (0x8c12d17c), polls the G2 FIFO empty (0x8c12d1c0), reads, resumes (0x8c12d0d4) and restores SR. That is 256 masked G2 reads a tick. A sound start (0x8c016480) searches idle slots the same way, up to 256 more reads.\nS2 [record] A bus hold longer than about one SCI byte (0.64 us at 12.5 Mbit/s) while a run is receiving loses a byte, and a sound-chip read is such a hold (docs/cdda-dry-rings-study.md:113-117).\nS3 [inference/model] K-UI's heartbeat (60 a second, from Maple DMA completion) starts the card visits and runs. The game's tick starts after the same frame boundary. In the fitted shape the train falls 0.5-2.5 ms behind the heartbeat while a run is receiving. The phase itself is not measured.\nS4 [code] Test 101's rule makes every cut wait 2048 TMU ticks, 2.62 ms (toy_wire_stream.h:41; toy_wire_stream.c:568-584, 591-594). A run that reached its count is received on. One lost byte in a 516-byte block is rebuilt from its CRC16. Anything else ends the stream: ++rereads and toy_cdda_halt (toy_cdda_aux_card.inc:303-309).\nS5 [model/code] When the dense period outlasts the wait (in the fit, about 512 reads 6 us apart in 45% of frames), the resumed run is cut again inside the same block, and the block is read again. toy_cdda_halt drops every block the stream had ready (toy_cdda_aux_card.inc:92-98; up to 63 blocks per the record). One heartbeat seeks, the next reads the block by programmed transfer (923 ms / 752 = 1.23 ms) and starts a new stream, which needs 8192 bytes of room for each run (toy_wire_stream.c:94-96, 468-472).\nS6 [measured] On slot 005 this gives 53.6 overruns, 9.54 re-reads and 14.1 full-ring stops per wall second, with 8.5% of blocks rebuilt. Re-reads that cluster over several frames leave the card's supply behind the music.\nS7 [code] The output ring drains. For MANATEE 2 it holds 8128 frames at 0x16000, with a lead of 8128 - MARGIN 241 - EDGE 64 = 7823 frames, 177 ms (toy_cdda_output.c:482, 1841). When the lead falls below MARGIN, the output counts an underrun and restarts the ring (toy_cdda_output.c:1811-1815), re-priming before sound resumes. No REARMS are spent; only clock faults spend them (:1793-1795).\nS8 [measured/inference] There were 37 restarts, all for a dry ring (CLK 0), in 71.3 s of music: a gap of at most about 122 ms ((4549/60 - 71.3 s)/37) every 2 s or so, which is the choppy music the owner heard. [model] The ring size scales the rate but does not remove it: at the same load, 36.6 a minute on MANATEE 2, 23.4 at AUDIO64's lead, 13.8 at MANATEE 1's.",
+  "findings": [
+   {
+    "id": "F1",
+    "claim": "Slot 005 counts: 37 rings run dry and 37 rings begun again, all for a dry ring, at 31.16 a minute of music over 71.3 s. The card stream had 4043 overruns inside a run, 723 blocks read again (720 for lost bytes the CRC16 cannot mend, 1 CRC failure, 2 lost start tokens) and 1061 runs not started for want of room. 2021 of 23818 blocks were rebuilt (8.5%). Per wall second (4549 heartbeats, about 75.5-75.8 s): 9.54 re-reads, 53.6 overruns, 14.1 full-ring stops, and 5.6 overruns per re-read.",
+    "evidence": "reports.txt slot 005: CD O KEY 29 RST 25 UND 25 CLK 0 DRP 0; CD O HB 11C5; CD C BLK 5D0A RB 7E5 RR 2D3 PIO 2F0; decoder lines 'overruns inside a run 4043, runs not started again for want of room 1061', 'rings run dry 37 in 71.3 s of music: 31.16 a minute'; rates.py on h1r/history-table.txt (wall = music s x hb/s / 60)",
+    "kind": "measured",
+    "confidence": "high"
+   },
+   {
+    "id": "F2",
+    "claim": "Load shape against the history. Since Test 101, every MANATEE run (Tests 102-105) had at most 0.51 re-reads and 5.2 overruns a wall second, about 21-24 full-ring stops a second, 6.4-7.3% rebuilt and 0 dry rings. JAH-MONG (T-43401M), the only MANATEE 2 game measured, uses the same 8128-frame ring; in Test 102 it ran 78 s with 0.26 re-reads, 1.0 overrun and 21.8 stops a second and 0 dry rings. Toy Commander PAL (AUDIO64), Test 100 without the wait: 7.34-7.55 re-reads, 52.7-53.8 overruns, 7.1-7.2 overruns per re-read, about 22 stops, 6.8-7.0% rebuilt, 5.4-9.7 dry rings a minute. Test 101 with the wait: 3.53-3.69 re-reads, 23.2-23.9 overruns, 6.5-6.6 per re-read, 0 dry; Tests 102-105: 2.3-4.4 re-reads. Heisei with the wait has Toy Commander's Test 100 overruns, 1.3 times its re-reads, a larger share of cuts turned into re-reads (5.6) and a third fewer full-ring stops (14.1).",
+    "evidence": "history-table.txt rows src cdda-background-test-100..105 through rates.py: MK-5102050 Test 100 rr/s 7.55, 7.34, ov/s 53.8, 52.7; Test 101 rr/s 3.53, 3.69, ov/s 23.2, 23.9; T-43401M b2d83178c68f rr/s 0.26, ov/s 1.0, dry 0.00; T43301M ov/s 5.2 (the highest MANATEE); MK-51049 rr/s up to 0.51; T1402N rr/s 0.18. Families from docs/evidence/cd-audio-corpus-2026-11-20/games.json (T-43401M driver 2.02.05).",
+    "kind": "measured",
+    "confidence": "high"
+   },
+   {
+    "id": "F3",
+    "claim": "Ring geometry and the dry rule. MANATEE 2's ring is 8128 frames a plane (184 ms) in the driver's spare memory at 0x16000, with a lead of 7823 frames (177 ms). AUDIO64 keeps 2048 frames back of its 12224 (224 ms of 277). MANATEE 1 has 12224 frames (270 ms lead). A look that finds the lead under MARGIN counts an underrun and restarts the ring without spending a REARMS. The decoder's 'keys dropped in the play' field (O ST bits 12-15) is really O.rearms, and it reads 0.",
+    "evidence": "toy_cdda_output.c:482 MARGIN = COUNT_FRAMES 177 + EDGE 64; :1841 most = RING_ROOM - margin - EDGE; :505-511 ring_room minus DRIFT_FRAMES 2048 for AUDIO64; :1811-1815 ++O.underruns; restart; :1793-1795 REARMS only for clock faults; toy_suite_report_save.inc:329 rearms at bits 12-15; report O ST 102, decoded 'at 0x016000 ... 8128 frames a plane (184 ms)'",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F4",
+    "claim": "Stream mechanism under Test 101. Every byte lost inside a run waits a fixed 2048 ticks (2.62 ms). A block with one lost byte is rebuilt; with two lost bytes, or the CRC byte lost, the stream ends. The halt then drops every ready block: kept, arrived and ready[0..1] are zeroed and the wire is stopped. The record puts this at up to 63 blocks. A seek heartbeat and a 1.23 ms programmed block follow before a new stream starts, and a run is started only with 8192 bytes of room.",
+    "evidence": "toy_wire_stream.h:41 KUI_WIRE_FIXED_WAIT 2048; toy_wire_stream.c:568-584 (fixed wait branch), 591-594 (WAIT state); toy_cdda_aux_card.inc:303-309 (++m->rereads; toy_cdda_halt), :79-99 (halt); toy_wire_stream.c:94-96 RUN_ROOM, :468-472 fulls; docs/cdda-dry-rings-study.md:108-117; report SEEK B0167 = 923.21 ms over 752 PIO blocks",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F5",
+    "claim": "Heisei runs a status sweep of all 32 sound slots every game tick, right after its frame wait, for the whole session once the sound system is initialized. Every slot carries a SHOT handle created at init.",
+    "evidence": "1ST_READ.BIN (T2202M, 1,806,532 bytes): main loop 0x8c010080 (jsr 0x8c0ee5be at 0x8c0100b0, jsr 0x8c013828 at 0x8c0100b4, bsr tick 0x8c01011c at 0x8c0100b8); tick calls 0x8c014862 then 0x8c015fec (0x8c010176-0x8c010178); 0x8c015fec tests 0x8c0d7cc4 (stored at 0x8c015fd6 at the end of slot init 0x8c015e2a) and branches to 0x8c0162b4; loop 0x8c0162e4-0x8c016362 (r11 0..31) calls 0x8c0e6734(handle @slot+12, buffer slot+16) unconditionally; table 0x8c362bc4, 0x580 = 32 x 44 bytes; handles from 0x8c0e681c (tag 'SHOT' to 0x8c102870) at 0x8c015e74-0x8c015eac",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F6",
+    "claim": "Each slot status call makes 8 single-long reads of sound RAM, each masked and G2-guarded, whether or not a sound plays. That is 256 masked G2 reads per tick.",
+    "evidence": "0x8c0e6734 calls 0x8c103704, 0x8c1037b0, 0x8c103ab0, 0x8c103924, 0x8c1039ac, 0x8c10389c, 0x8c10367c, 0x8c103628, 0x8c103a38. All but 0x8c103628 reach a peek (0x8c1265a8, 0x8c1265f0, 0x8c12656c x4, 0x8c12651c, 0x8c10278c) that reads 4 bytes at 0xA0800000+offset through 0x8c1071c4(src,dst,4,1). The sub-calls read for any valid handle; the address comes from the handle's index byte (e.g. 0x8c10374a-0x8c103764). 0x8c1071c4 masks to level 15 when [0x8c1be940]+0xD4 == 1 (0x8c1071d4-0x8c1071fa). It suspends 4 G2 DMA channels (0x8c12d17c: 0x8c162b6c for offsets 0..0xD0 step 52), polls the FIFO until empty (0x8c12d1c0 -> 0x8c162c90, counting at +0x10C), resumes (0x8c12d0d4) and restores SR (0x8c1072fe-0x8c10730e).",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F7",
+    "claim": "Other masked G2 reads exist. How often they run during a hand was not established. A sound start (0x8c016480, ids 0..122) checks idle slots with the same 8-read call until it finds a free one, so up to 256 more reads per start. 0x8c0e6734 has 12 call sites in 10 functions. An RTC reader (0x8c0ea424) reads 0xA0710000 through 0x8c1071c4 until three reads agree, behind a date routine 0x8c0ea0c2 with 7 callers. The library suspends G2 DMA around every read; the report saw no G2 transfer active at any heartbeat, but G2 DMA between heartbeats was not examined.",
+    "evidence": "0x8c0164c4-0x8c0164f4 (loop over 32, state byte @4 == 0, test @40 bit 0); single caller 0x8c038774; reach.py/up.py over cg.pkl; 0x8c0ea490 literal 0xa0710000, loop 0x8c0ea438-0x8c0ea47c; report 'heartbeats not made ... for a G2 transfer 0'",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F8",
+    "claim": "A fitted load reproduces slot 005 under Test 101's rule on the MANATEE 2 ring: a train of 256 masked reads 6 us apart, starting 0.5 ms + U(0,1 ms) after each heartbeat, running on by 256 more reads in 45% of frames. The dry rate is steep in that share. Trains that end inside the wait, or come later in the frame, give no dry ring.",
+    "evidence": "fit3.txt A (model/sim2.py, 3 seeds x 300 s): phase 500 p 0.45 gives cut 52.7/s, full 20.9/s, rr 9.21/s, rebuilt 8.81%, dry 35.28/min (34.14-35.88), cut/rr 5.7. Measured: 53.6-56.7, 14.1-14.9, 9.54-10.14, 8.49%, 31.2, 5.6. p 0.40 gives 23.98/min; p 0.50 gives 57.24. Phase 1500 p 0.45-0.50: 25.8-41.2/min; phase 3000: 0.8-8.4/min. fit2.txt: a 256-read train alone at 3.5/6/10 us (0.90-2.56 ms) gives rr 2.46/s, dry 0; trains at 5 ms: rr 0.12, dry 0; at 11 ms: cut 0.5/s, dry 0.",
+    "kind": "model",
+    "confidence": "medium"
+   },
+   {
+    "id": "F9",
+    "claim": "At the same fitted load, a larger ring lowers the dry rate but does not remove it. Cuts and re-reads do not change with ring size.",
+    "evidence": "fit3.txt B (5 seeds x 300 s): MANATEE 2 (lead 177 ms) 36.60/min (34.14-39.43); AUDIO64 (lead 224 ms) 23.37 (22.98-23.96); MANATEE 1 (lead 270 ms, 277 ms ring) 13.77 (8.58-16.83); cut/s about 53, rr/s 9.28-9.52",
+    "kind": "model",
+    "confidence": "medium"
+   },
+   {
+    "id": "F10",
+    "claim": "Limits of the fit. The model leaves more supply slack than the console had, so its absolute fix effects are optimistic. Report counts cannot tell a burst longer than the wait from a hold that follows the stream's start; the record says only a measurement of where the lost bytes fall can.",
+    "evidence": "model fulls 20.9/s vs 14.1-14.9 measured; visits per heartbeat 3.05 vs 3.38 (VIS 3B6F / 4507); silence per dry ring 138-140 ms vs at most 122 ms ((4549/60 - 71.3 s)/37); docs/cdda-dry-rings-study.md, 'Against the console (Test 101)': 'Not known: what that kind is ... where in a run the lost bytes fall'",
+    "kind": "model",
+    "confidence": "high"
+   },
+   {
+    "id": "F11",
+    "claim": "The sweep alone outlasts the 2.62 ms wait only if each masked read costs at least about 10.2 us (2.62 ms / 256). At the 6 us per read the fit uses, something must add about 1.1 ms in about 45% of frames (27 a second at 60 ticks a second): a sound start's search, another slot user, or slower reads while the sound CPU is busy. Which of these it is was not established.",
+    "evidence": "F6 (256 reads/tick), F7 (up to 256 more per start), F8 (train alone at 2.56 ms gives no dry ring); docs/cdda-dry-rings-study.md:376 ('How long one read of the sound chip holds the bus is not measured')",
+    "kind": "inference",
+    "confidence": "medium"
+   },
+   {
+    "id": "F12",
+    "claim": "Heartbeats, the game's disc reads, the time budget, the clock and the wait timer all behaved normally.",
+    "evidence": "Heartbeats: HB 11C5 = 4549, 63.8 per music second; 0 not made for SR.BL, 0 for a G2 transfer, 0 bus waits run out, 42 heartbeats without a card visit. Disc reads: C HD 0 (no stream ended for a game read), ST A0F0401 RD 0; 26 read-ahead windows, 0 given up, 11 sectors failed their check (data windows). Time budget: LONG 8FA = 2.94 ms longest heartbeat; 3.38 visits per heartbeat at 0.36 ms; longest reading visit 0.50 ms. Clock: CLK 0, '37 for a ring run dry, 0 for a count TMU0 did not bear out'; guard losses 0; DRP 0; 0 channels found keyed on. Timer: 1570 streams began with TMU1, 0 without; 0 waits ended by the clock.",
+    "kind": "measured",
+    "confidence": "high"
+   },
+   {
+    "id": "F13",
+    "claim": "Heisei's loaded driver is 2.02.07. Its facts are identical to 2.00.09 and to JAH-MONG's 2.02.05, which fits the report's zero clock faults and zero guard losses.",
+    "evidence": "report CD O V 70202, ID 3F3EFCA8 (date hash FCA8); docs/evidence/cdda-background-test-88/manatee-read.log:25 (509589f6..., 2.02.07, hash fca8) = :16 (2.00.09) = :23 (2.02.05) after the version field: count 12418, +880 in 3528 interrupts, channels 62/63 split 48/8/8 base 00801c00, spare 16000..17fff, highest named 15000, masks 14800:7ff 15000:fff, start-up clears to 16fff; the root MANATEE.DRV sha 509589f6...",
+    "kind": "record",
+    "confidence": "high"
+   },
+   {
+    "id": "F14",
+    "claim": "Fix options in the model, at Heisei's fitted load on the MANATEE 2 ring. Keeping whole blocks behind a bad one, a 4096- or 8192-tick wait, keep plus a 4096-tick wait, and no run 0-5 or 0-7 ms after a heartbeat all give 0 dry rings in 1500 s. Larger rings give 23.4 or 13.8 a minute. On the earlier study's light random load (AUDIO64 ring), every option keeps 0 dry rings, but the quiet window doubles re-reads.",
+    "evidence": "fit3.txt C (5 seeds x 300 s): keep: cut 44.3, rr 7.82, dry 0.00; wait 4096: cut 25.3, rr 1.90, dry 0.00; wait 8192: cut 40.5, rr 1.77, dry 0.00; keep+4096: cut 28.5, rr 4.43, dry 0.00; quiet 0-7 ms: cut 0.2, rr 0.18; 0-5 ms: cut 1.0, rr 0.53; Test 101 as delivered: 36.60/min. fit3.txt D (3 seeds): rule 0.44 rr/s; options 0.42-0.48; quiet 0.85-0.89; all dry 0.00. Record: that light model under-predicted Toy Commander's Test 101 re-reads (0.5 vs 3.56-3.69 measured).",
+    "kind": "model",
+    "confidence": "medium"
+   }
+  ],
+  "ruled_out": [
+   {
+    "alternative": "Missing or late heartbeats starving the ring",
+    "why": "[measured] There were 4549 heartbeats, 63.8 per second of music, which matches 60 a second with about 4.5 s of restart silence. None were skipped for SR.BL or for a G2 transfer, no bus wait ran out, and only 42 had no card visit. Heartbeat jitter is not kept, so it cannot be judged."
+   },
+   {
+    "alternative": "The game's own disc reads taking the card from the audio",
+    "why": "[measured] No stream ended for a read of the game's (C HD 0), and no play ended for a data read (RD 0). There were 26 read-ahead windows with 0 given up; their 11 failed sector checks are in data windows, not in the audio stream."
+   },
+   {
+    "alternative": "The reader's per-heartbeat time budget as the cause",
+    "why": "[measured] The longest heartbeat was 2.94 ms, there were 3.38 visits per heartbeat at 0.36 ms each, and the longest reading visit was 0.50 ms. The budget limits how fast the reader recovers, but blocks were lost to cuts and dropped ready blocks, not to missing visits."
+   },
+   {
+    "alternative": "The chip clock (count against TMU0) restarting the ring",
+    "why": "[measured] CLK 0. All 37 rings begun again were for a dry ring, none for the clock. O.rearms reads 0 (O ST 102, bits 12-15)."
+   },
+   {
+    "alternative": "Driver 2.02.07 differing from the 2.00.09 that the MANATEE 2 output was built on",
+    "why": "[record] manatee-read.log lines 25 and 16 carry the same count word, channels, split, stream base, spare 0x16000..0x17FFF and masks. [measured] The report shows no guard loss, no dropped key and no channel found keyed on."
+   },
+   {
+    "alternative": "The Test 104 timer not running, so the 2.62 ms waits never happened",
+    "why": "[measured] 1570 streams began with TMU1 and 0 without one. No wait under the timer was ended by the clock, and the timer's callback was never entered outside a wait."
+   },
+   {
+    "alternative": "MANATEE 2 games in general, or the small ring alone",
+    "why": "[measured] JAH-MONG (MANATEE 2, same 8128-frame ring) ran 78 s in Test 102 at 0.26 re-reads a second with no dry ring. [model] Heisei's load would still give 23 and 14 dry rings a minute on the 224 ms and 270 ms leads."
+   },
+   {
+    "alternative": "A per-frame burst that ends inside the 2.62 ms wait (the 256-read sweep alone at 10 us or less per read)",
+    "why": "[model] fit2.txt: a train of 256 reads lasting 0.90-2.56 ms with no run-on gives 2.46 re-reads a second and no dry ring. To match the console, the dense period must outlast the wait in about 45% of frames."
+   },
+   {
+    "alternative": "Bus holds late in the frame, when the stream is mostly idle",
+    "why": "[model] The same trains 5 ms after the heartbeat give 0.12 re-reads a second and no dry ring, and at 11 ms only 0.5 cuts a second. Only trains within about 0.5-2.5 ms of the heartbeat reproduce the counts."
+   }
+  ],
+  "open_questions": [
+   {
+    "question": "How long does one masked read through 0x8c1071c4 hold the bus on the console, and does the 256-read sweep last more or less than 2.62 ms?",
+    "how_to_settle": "A console measurement, which the dry-rings study already named: for each cut, the TMU time since the heartbeat and the delay to the next cut in the same block (where in a run, and when in the frame, the lost bytes fall), on Heisei with the same options.",
+    "cost": "One diagnostic reader build plus one console run; per AGENTS.md this needs the owner's go-ahead. Not done here."
+   },
+   {
+    "question": "What supplies the extra dense time in about 45% of frames: sound-start searches (0x8c016480 via 0x8c038774), the other nine users of 0x8c0e6734, the RTC reader, or slower reads while the sound CPU is busy?",
+    "how_to_settle": "A read-only program study of how often 0x8c038774 and the other 0x8c0e6734 callers run during a hand, confirmed by the console cut-phase histogram above.",
+    "cost": "Low to medium for the program read; the console part is shared with the first question."
+   },
+   {
+    "question": "Does the sweep really fall 0.5-2.5 ms after K-UI's heartbeat, which comes from Maple DMA completion, and does the game tick at 60 or 30 a second during a hand?",
+    "how_to_settle": "The same console histogram, plus a read of the frame wait 0x8c0ee5be and the tick's frame-step clamp at 0x8c010130-0x8c010150.",
+    "cost": "Low (program read); the console part is shared."
+   },
+   {
+    "question": "Do other MANATEE 2 titles (JAH-MONG T-43401M, Jetcoaster Dream 2 T41201M) poll every slot every tick? JAH-MONG's light load (0.26 re-reads a second) suggests not.",
+    "how_to_settle": "A read-only program study of their sound-library status calls.",
+    "cost": "Low; not done here."
+   },
+   {
+    "question": "Why does the model give 20.9 full-ring stops a second where the console had 14.1, and 3.05 visits per heartbeat against 3.38?",
+    "how_to_settle": "Compare the model's re-read recovery (seek heartbeat, programmed block, three-run refill) with the console's programmed-read and visit counts, then refit with the recovery calibrated.",
+    "cost": "Low (host model only)."
+   },
+   {
+    "question": "Is any sound memory above 0x18000 provably unused through all of Heisei's play, which a larger ring would need?",
+    "how_to_settle": "Map Heisei's sound-bank loads against the driver's free word 0x12408 (= 0x18000) over every mode.",
+    "cost": "Medium; only worth doing if the larger-ring option is chosen."
+   },
+   {
+    "question": "Are Toy Commander's remaining 3 or so re-reads a second after Test 101 (the 'other kind' in the record) the same shape as Heisei's?",
+    "how_to_settle": "The same cut-phase console measurement, run on Toy Commander PAL as well.",
+    "cost": "Adds one game to the first question's console run."
+   }
+  ],
+  "fix_options": [
+   {
+    "option": "Keep the whole blocks behind a bad one and read only the bad block again",
+    "changes": "On a block that is neither CLEAN nor REBUILT (toy_cdda_aux_card.inc:303-309), stop dropping the stream's ready blocks. Today toy_cdda_halt clears ready, kept and arrived (:92-98) and kui_wire_stop discards the ring. Instead, keep the blocks that landed whole behind the bad one in the 32 KiB ring and read only the bad block by programmed transfer. Hand it on, then hand on the kept blocks after their own CRC checks, and start the next stream after the last kept block.",
+    "reach": "Every family on the CD music reader's card stream (MANATEE 1 and 2, AUDIO64, the rest). It is shared code with no title opt-in.",
+    "expected_effect": "[model] At Heisei's load on MANATEE 2: dry rings 36.6 -> 0.00 a minute over 1500 s, re-reads 9.28 -> 7.82 a second, cuts 44.3 a second. On the light random load nothing changes (0 dry, 0.43 against 0.44 re-reads a second). These are optimistic in absolute terms (F10).",
+    "cost": "Medium to high: new hand-on bookkeeping (ring floor, holes log, cursor), a host model and linked checks, room in a tight reader, and one console round on Heisei with Toy Commander and a MANATEE 1 control.",
+    "risk": "The change sits in the most delicate path: a kept block handed on twice or out of order corrupts the music. The card must be repositioned for a single block and back. Cuts are not reduced, so a game with longer holds still re-reads often. It may not fit the reader's room."
+   },
+   {
+    "option": "Longer or adaptive wait after a lost byte",
+    "changes": "Raise KUI_WIRE_FIXED_WAIT from 2048 to 4096 ticks, 5.24 ms (toy_wire_stream.h:41). Alternatively, in wire_stopped (toy_wire_stream.c:568-584), double the wait up to 8192 ticks when a cut follows a resume within the same block, and go back to 2048 after a run that reaches its count.",
+    "reach": "Every family in the CD music reader (KUI_TOY_CDDA_WAIT builds). It also changes Toy Commander's accepted Test 101 behaviour.",
+    "expected_effect": "[model] At Heisei's load: 4096 ticks gives 0.00 dry rings a minute, 1.90 re-reads and 25.3 cuts a second. 8192 ticks gives 0.00 dry, 1.77 re-reads and 40.5 cuts, because the resume lands in the next frame's train. Keep plus 4096 gives 0.00 dry and 4.43 re-reads. On the light random load: 0 dry and 0.42-0.48 re-reads. [record] A much busier random bus prefers a shorter wait: at 400 trains a second, 0 dry at 2.62 ms but 0.09 a minute at 5.24 ms (docs/cdda-dry-rings-study.md:266-270).",
+    "cost": "Low: one constant, or a few lines in wire_stopped, plus one console round with Heisei and Toy Commander compared against the Test 101 baseline.",
+    "risk": "It works only if Heisei's dense periods end within the new wait, which is not measured. Each cut costs more reception time (25 cuts x 5.24 ms is about 13% of every second). The effect is sensitive to phase, and a busier random bus may regress."
+   },
+   {
+    "option": "Larger ring for MANATEE 2",
+    "changes": "Place a larger ADPCM ring in sound RAM. The only memory the driver provably leaves unused is 0x16000..0x17FFF (manatee-read: highest named 0x15000, masks 0x14800:7ff and 0x15000:fff). The 8128-frame ring already fills it, and the free word 0x12408 = 0x18000 begins the game's own memory. Any more room needs a per-title proof that some memory above 0x18000 is never used.",
+    "reach": "MANATEE 2 games only, and only one title at a time, each with its own memory proof. In practice that means Heisei alone until other titles are proved. That makes it a title-specific mechanism, which the global launch policy argues against.",
+    "expected_effect": "[model] Lead 224 ms: 23.4 dry rings a minute. Lead 270 ms: 13.8 a minute (8.6-16.8). Fewer gaps, but not none.",
+    "cost": "High: a study of Heisei's sound memory over its whole play, placement and catalog code, and a console round.",
+    "risk": "Overwriting the game's sound data would give wrong voices or effects, or a driver fault. It leaves the cause in place and needs a proof per title."
+   },
+   {
+    "option": "Read the card only in the game's quiet time",
+    "changes": "Start no run within a window behind each heartbeat (for example 0-5 ms), and cut runs short so they end before it. Better, learn the window each session from when cuts fall after the heartbeat (TMU ticks since the heartbeat, with a report row), and avoid it only while cuts cluster there.",
+    "reach": "Every family if the window is learned per session. A fixed 0-5 ms window is shaped on Heisei, whose sweep follows its frame wait.",
+    "expected_effect": "[model] At Heisei's load: 0-5 ms gives 1.0 cuts, 0.53 re-reads and 0 dry rings; 0-7 ms gives 0.2 cuts, 0.18 re-reads and 0 dry. On the light random load: 0 dry rings, but re-reads double (0.85-0.89 against 0.44) because runs crowd into the rest of the frame.",
+    "cost": "Medium to high: phase timing against the heartbeat, run-length limits and a learning rule in the stream start (wire_arm and the visits), report rows, room, and a console round.",
+    "risk": "It relies on the game's bus work being locked to K-UI's Maple-driven heartbeat, which is not measured; a 30 Hz or slipping tick moves the window. It leaves less reception time each frame, a game whose holds fall elsewhere gains nothing, and it is more complex than the wait change."
+   }
+  ],
+  "scratch_files": [
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/fit3.txt",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/fit2.txt",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/fit1.txt",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/hm3.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/hm2.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/hm2run.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/hm.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/hfit.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/model/sim2.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/model/sim.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/model/tables.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/model/fit.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/rates.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/reach.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/up.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/cg.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/cg.pkl",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/drv.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/heisei.dis (disassembly of the private game program: keep in scratch, never distribute)",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/heisei-dry/srv.txt"
+  ]
+ },
+ "verified": {
+  "verdicts": [
+   {
+    "id": "F1",
+    "verdict": "confirmed",
+    "evidence": "[measured] I decoded the raw slot 005 rows myself (verify-heisei-dry/exact.py). O row: KEY/RST/UND 0x29/0x25/0x25 = 41/37/37, CLK 0, DRP 0. HB 0x11C5 = 4549. KB 0x2FF3 = 12275 KiB = 71.256 s of music. C row: BLK 0x5D0A = 23818, RB 0x7E5 = 2021 (8.49%), RR 0x2D3 = 723, PIO 0x2F0 = 752, WAIT 0x2FC = 764. W row 20001/2D00000/4250FCB: 1 CRC failure, 2 lost tokens, 720 lost bytes not mended (720+1+2 = 723), 4043 overruns, 1061 runs not started for room. 37 dry rings in 71.256 s = 31.16 a minute of music. At 4549/60 = 75.82 wall seconds: 9.54 re-reads, 5.59 overruns per re-read.",
+    "correction": "At 75.82 s the rates are 53.3 overruns and 14.0 full-ring stops a wall second, not 53.6 and 14.1 (14.9 per music second). rates.py takes music time rounded to 71 s. The difference does not affect the argument."
+   },
+   {
+    "id": "F2",
+    "verdict": "partly",
+    "evidence": "[measured] Recomputed from the raw rows of every console report. Toy Commander PAL: Test 100 7.33-7.57 re-reads, 52.6-53.8 overruns, 7.1-7.2 overruns per re-read, 22.0-22.2 full stops a second, 6.8-7.0% rebuilt, 5.4-9.7 dry rings a minute; Test 101 3.57-3.70 re-reads, 23.2-23.9 overruns, 0 dry; Tests 102-105 2.33-4.43 re-reads. MANATEE 2 rows in Tests 102-105: 0.18-0.51 re-reads, 0.6-5.2 overruns, 21.8-23.7 full stops a second, 6.4-7.3% rebuilt, 0 dry. JAH-MONG in Test 102: 0.26 re-reads, 1.0 overrun, 0 dry. Heisei has 1.26-1.30 times Toy Commander's Test 100 re-reads.",
+    "correction": "JAH-MONG is not the only MANATEE 2 game measured. In the raw rows, O ST bits 8-11 = 1 (GEN2) for eight titles on the same 0x16000 ring of 8128 frames: MK-51049 ChuChu Rocket (2.00.09), T1402N (2.02.02), HDR-0054, T3001N, T3002M, T43301M (2.00.09), T15128N (no music) and T-43401M (2.02.05). All ran at 0.18-0.51 re-reads a second with 0 dry rings in Tests 102-105; MK-51049 had one dry ring in Test 101. The cause is the history table's family regex: it shows MANATEE 2 rows as 'MANATEE' and MANATEE 1 rows ('MANATEE 1 from ...') as '-'. With MANATEE 1 counted (T-17713N, T3101N, T18701M), the highest re-read rate in Tests 102-105 is 0.67 a second (T-17713N, Test 102), not 0.51. These corrections strengthen the conclusion that MANATEE 2 in general is not the cause."
+   },
+   {
+    "id": "F3",
+    "verdict": "confirmed",
+    "evidence": "[code] toy_cdda_output.c:482 MARGIN = COUNT_FRAMES 177 + EDGE 64 = 241. :1841 most = RING_ROOM - margin - EDGE. :1813 ++O.underruns then restart(), spending no rearms. :1793 ++O.clock_faults is the only path that spends rearms. Ring arithmetic: 8128 frames = 184 ms; 8128-305 = 7823 = 177 ms; 12224-2048-305 = 9871 = 224 ms of a 277 ms ring; 12224-305 = 11919 = 270 ms. toy_suite_report_save.inc packs cap(rearms,15)<<12 into O ST. Slot 005's O ST 102 decodes to phase 2, family 1 (GEN2), rearms 0."
+   },
+   {
+    "id": "F4",
+    "verdict": "confirmed",
+    "evidence": "[code] KUI_WIRE_FIXED_WAIT 2048u is defined at toy_wire_stream.h:43. Its only use is toy_cdda_aux_card.inc:173 (w->backoff when w->mode). The fixed-wait branch is toy_wire_stream.c:568-582. toy_cdda_halt (toy_cdda_aux_card.inc:79-99) calls kui_wire_stop and zeroes ready[0..1], kept, arrived and keep->on. The re-read path (~:302-309) does ++rereads, then the halt. RUN_ROOM = KUI_WIRE_SEGMENT_MAX 8192 (toy_wire_stream.c:92-96), and wire_arm counts fulls. [measured] PIO 923.21 ms / 752 = 1.23 ms. WAIT 764 against 723 re-reads fits 'one heartbeat seeks, the next reads'. [record] 'up to 63 blocks' is in docs/cdda-dry-rings-study.md, supply steps.",
+    "correction": "The wait is at toy_wire_stream.h:43, not :41. The longer-wait fix option repeats :41."
+   },
+   {
+    "id": "F5",
+    "verdict": "confirmed",
+    "evidence": "[program] In verify-heisei-dry/h.dis: main loop 0x8c010080, jsr 0x8c0ee5be @0x8c0100b0, jsr 0x8c013828 @0x8c0100b4, bsr 0x8c01011c @0x8c0100b8. The tick calls 0x8c014862, then 0x8c015fec (0x8c010176-8). 0x8c015fec tests [0x8c0d7cc4] and tail-branches to 0x8c0162b4. Loop 0x8c0162e4-0x8c016362, r11 = 0..31, calls 0x8c0e6734(@(12,slot), slot+16) unconditionally on table 0x8c362bc4 (44-byte slots). Slot init 0x8c015e2a makes a handle per slot through 0x8c0e681c ('SHOT'), bails on error, and stores 1 at 0x8c015fd6. That store is the flag's only writer, so the sweep runs for the whole session.",
+    "correction": "'Right after its frame wait' is approximate. 0x8c013828 (calls 0x8c0ef7ec and 0x8c0ef64c) and the tick's first call 0x8c014862 (peripheral-library calls 0x8c0e88xx) run in between, and their durations are unknown. The frame wait 0x8c0ee5be polls a render-done flag [0x8c5075f0], with timeout constant 0x28870; the render-end callback 0x8c0ed7ee clears that flag. It does not count vblanks. The tick's step [0x8c362a24] is a vblank counter. 0x8c014d92 increments it and is registered at 0x8c014c1e through 0x8c0ee730 (handler code 900, shaped like a VSync-callback setter). The tick clamps the count to 6. So the program does not fix the tick at 60 a second."
+   },
+   {
+    "id": "F6",
+    "verdict": "partly",
+    "evidence": "[program] 0x8c0e6734 checks [0x8c1ba0ac], the handle and the buffer, then calls 9 functions. 0x8c103628 stores 0 without a read. The other 8 reach peeks: 0x8c1265f0, 0x8c12656c (four of them), 0x8c1265a8, 0x8c12651c and 0x8c10278c. Each calls 0x8c1071c4(0xA0800000+offset, dst, 4, 1) for one long read at [[0x8c1ba0ac]+0x88]+0x200+index*64+field. 0x8c1071c4 suspends the four G2 DMA channels (0x8c12d17c writes 1 to each suspend register; base literal 0xA05F7800 at 0x8c107374). It polls 0xA05F688C through 0x8c12d1c0, reads, resumes (0x8c12d0d4) and restores SR. Eight reads per slot over 32 slots is 256 reads a tick, made whether or not a sound plays.",
+    "correction": "Interrupt masking is conditional: 0x8c1071c4 raises IMASK to 15 only when [[0x8c1be940]+0xD4] == 1 (0x8c1071d4-0x8c1071fa). Whether that flag is set during play is not established. Each read also brings G2 DMA register writes and at least one FIFO status read. How long one read holds the bus is not known."
+   },
+   {
+    "id": "F7",
+    "verdict": "confirmed",
+    "evidence": "[program] 0x8c016480 refuses ids >= 123 (cmp/ge at 0x8c01649c) and is gated by [0x8c2b1e34] != 0. Loop 0x8c0164c4-0x8c0164f4 skips slots whose byte @4 is not 0, otherwise calls 0x8c0e6734, and stops at the first slot with @40 bit 0 clear: up to 32 calls, 256 reads. Its only literal reference is at 0x8c0387a4, inside the caller the investigation names. 0x8c0e6734 has 13 literal references: 12 call sites, plus the library's own tag at 0x8c0e67cc. RTC: 0x8c0ea424 loops at 0x8c0ea438-0x8c0ea47c on helper 0x8c0ea490, which loads 0xA0710000 (pool 0x8c0ea5e4) and calls 0x8c1071c4; cmp/eq #3 is at 0x8c0ea474. 0x8c0ea424 is reached by bsr from 0x8c0ea062, 0x8c0ea0b4, 0x8c0ea0d4 and 0x8c0ea154.",
+    "correction": "Small counts only. 0x8c0ea0c2 has 8 literal references (0x8c01096c, 0x8c040300, 0x8c041732, 0x8c04b21c, 0x8c054476, 0x8c054574, 0x8c055272, 0x8c05b5b8); '7 callers' could be 7 functions, which I did not check. I also did not check '10 functions' for the 12 sites. I agree that how often these paths run is not established."
+   },
+   {
+    "id": "F8",
+    "verdict": "confirmed",
+    "evidence": "[model] I re-ran the fitted load: cmd 6 us, mask 3, phase 500 us, jitter 1000 us, extra_p 0.45, extra_n 256, m2 ring. One seed of 300 s gave cut 52.7, full 20.9, re-reads 9.18, rebuilt 8.80%, 35.8 dry rings a minute, 132 ms per dry ring, 3.06 visits. Seeds 11-12: phase 1500 us gives 27.3 a minute, phase 3000 gives 1.8 (0.8-2.8), phase 5000 gives 0 (verify-heisei-dry/vrun*.py).",
+    "correction": "The fit reproduces the counts but is not unique. A sweep of 256 reads at 10 us, with only 32 more reads in 45% of frames (2.56 -> 2.88 ms), gives cut 53.1, 9.28 re-reads, 8.82% rebuilt and 34.8 dry rings a minute, the same as 256 extra reads at 6 us. The model identifies only that the bus is busy when the run resumes after a cut, in about 45% of heartbeats. It also needs a train at almost every heartbeat. Trains every other heartbeat give 25.6 cuts, 7.0 re-reads, 5.3% rebuilt and 0 dry at p 0.45, and 34.5 cuts, 8.8 re-reads, 4.5% rebuilt and 0 dry at p 0.9. 'Later in the frame gives no dry ring' holds from about 5 ms; at 3 ms about 2 a minute remain."
+   },
+   {
+    "id": "F9",
+    "verdict": "confirmed",
+    "evidence": "[model] Re-run with seeds 11-12, 300 s each, at the fitted load. AUDIO64 lead (9871/4410/12224): 20.7 dry rings a minute (19.7-21.6), cut 52.9, 9.44 re-reads. MANATEE 1 lead (11919/4410/12224): 16.1 a minute (13.4-18.8), cut 53.3, 9.60 re-reads. The rate falls but does not reach zero, and cuts and re-reads are flat across ring sizes.",
+    "correction": "Seed spread is wider than the stated ranges (my AUDIO64 19.7-21.6 against the claimed 22.98-23.96). The result is model-only and holds for the fitted shape. KOF Dream Match 1999 on the MANATEE 1 ring ran at about 10 re-reads a second with no dry ring, so the shape, not the count, decides [measured, record]."
+   },
+   {
+    "id": "F10",
+    "verdict": "partly",
+    "evidence": "[model/measured] The model has 20.9 full-ring stops a second against the console's 14.0 a wall second (14.9 a music second), and 3.05 visits a heartbeat against 3.38 (15215/4507). The quote is confirmed in docs/cdda-dry-rings-study.md under 'Against the console (Test 101)'.",
+    "correction": "'At most 122 ms' of silence per dry ring is not a bound. (4549/60 - 71.256)/37 = 123 ms assumes exactly 60 heartbeats a wall second and that all time without music is restart silence. MANATEE 2 runs without dry rings had 59.2-59.8 heartbeats per music second, and 42 heartbeats had no visit. A plausible range is about 105-130 ms. The model gives 132-146 ms, so the conclusion still stands loosely."
+   },
+   {
+    "id": "F11",
+    "verdict": "partly",
+    "evidence": "[inference] Arithmetic checked: 2.62 ms / 256 = 10.24 us; 0.45 x 60 = 27 a second.",
+    "correction": "'Something must add about 1.1 ms' holds only for the assumed 6 us per read. At about 10 us per read, a run-on of about 0.3 ms (32 reads) in 45% of frames fits equally well (34.8 dry rings a minute in my run). So variation in the cost of each read could supply the run-on with no sound-start search. Other G2 sources were also not considered: the VSync sound server and a second slot loop (see missed)."
+   },
+   {
+    "id": "F12",
+    "verdict": "confirmed",
+    "evidence": "[measured] The report shows: 0 heartbeats not made for SR.BL, 0 for a G2 transfer, 0 bus waits run out, and 42 heartbeats without a visit. C HD 0, RD 0. 26 read-ahead windows, 0 given up, 11 sectors failed their check. LONG 0x8FA = 2.94 ms. 3.38 visits a heartbeat at 0.36 ms each; longest reading visit 0.50 ms. CLK 0, DRP 0, 0 channels found keyed on, 0 guard losses. CD T ON 0x622 = 1570 streams with TMU1, 0 without, 0 waits ended by the clock, 0 callback entries outside a wait. 4549/71.256 = 63.8 heartbeats per music second. Heartbeat phase and jitter are not recorded."
+   },
+   {
+    "id": "F13",
+    "verdict": "confirmed",
+    "evidence": "[record] docs/evidence/cdda-background-test-88/manatee-read.log lines 16 (2.00.09, c46d), 23 (2.02.05, 77af) and 25 (2.02.07, fca8, 509589f6...) are identical after the version, date and hash fields: count 12418, +880 in 3528 interrupts, channels 62/63 split 48/8/8, base 00801c00, spare 16000..17fff, highest named 15000, masks 14800:7ff and 15000:fff, start-up clears to 16fff. [program] The root MANATEE.DRV sha256 is 509589f6...4c56. [measured] The report's V 70202 and ID 3F3EFCA8 carry hash FCA8. Note: the disc also holds DPETC/MANATEE.DRV (sha 3f6aabe1..., 2.02.05, line 23), which has the same facts."
+   },
+   {
+    "id": "F14",
+    "verdict": "partly",
+    "evidence": "[model] Re-run with seeds 11-12 at the fitted load on m2. Keep: cut 44.3, 7.83 re-reads, 0 dry. Wait 4096: cut 25.5, 1.99 re-reads, 0 dry. Quiet 0-5 ms: cut 0.9, 0.51 re-reads, 0 dry. All match the claim. Wait 4096 also gives 0 dry on the alternative 10 us + 32 shape. Not re-run: wait 8192, keep plus 4096, quiet 0-7 ms, and fit3 D (the light load).",
+    "correction": "The keep option in sim2 hands the kept blocks on in the same visit as the programmed read. That bypasses the 2-block (1024-byte) sink and the visit window, so its result is optimistic beyond F10's general slack (the model shows only 2.70 visits a heartbeat). All effects are model-only and depend on the unmeasured length and phase of the dense period."
+   }
+  ],
+  "mechanism_verdict": "partly",
+  "mechanism_note": "These parts hold:\n- [measured] The counts: 37 dry rings, 723 re-reads, 4043 overruns, 1061 runs refused for room, 8.49% rebuilt. Heartbeats, the timer, the clock and the disc reads were all normal.\n- [code] The Test 101 mechanics are as described: the fixed 2.62 ms wait (toy_wire_stream.h:43, toy_cdda_aux_card.inc:173), the halt that drops every ready block (toy_cdda_aux_card.inc:79-99), the 8192-byte room rule, and the dry restart that spends no rearms (toy_cdda_output.c:1813).\n- [program] Heisei's tick calls 0x8c0e6734 for all 32 SHOT slots for the whole session: 8 peeks each, every one through 0x8c1071c4, which suspends G2 DMA and polls the FIFO. A sound start can add 256 more reads.\n- [model] A dense period starting 0.5-2.5 ms after each heartbeat, and still running when the wait ends in about 45% of heartbeats, reproduces slot 005.\n- [inference] 4043 overruns in 4549 heartbeats is 0.89 a heartbeat, which supports a bus event at almost every heartbeat. In the model, trains every other heartbeat fit worse.\n\nThese parts are not established:\n1. That these reads are what cuts the stream. Hold time per read is unmeasured, there is no cut-phase data, and the IMASK raise in 0x8c1071c4 is conditional on [[0x8c1be940]+0xD4] == 1.\n2. The tick rate and phase. The frame wait polls render-done, not vblank. The tick takes a vblank count, clamped to 6, from the VSync handler 0x8c014d92. Two calls run between the frame wait and the sweep.\n3. What supplies the run-on. The fit is indifferent to what follows the resume: a 10 us-per-read sweep that overruns by about 0.3 ms fits as well as 256 extra reads.\n4. Missed G2 sources. The VSync-interrupt sound server 0x8c0e6f4c runs at IMASK 15. It makes one status peek and transfers up to 32 queued commands per vblank. A time-gated second slot loop issues commands. Both are library code, likely shared with MANATEE titles that never run dry, so they do not explain why Heisei is different, but they change the phase picture.\n\nThe comparison base is wider than the investigation stated. Eight MANATEE 2 titles stayed free of dry rings in Tests 102-105, which supports a cause specific to Heisei. KOF had about 10 re-reads a second with no dry ring, which shows that rows of re-reads, not their count, empty the ring.\n\nThe 'at most 122 ms' gap is an estimate (about 123 ms, plausibly 105-130 ms), not a bound.",
+  "missed": [
+   "[measured] Eight MANATEE 2 titles, not one, ran on the same 0x16000 ring of 8128 frames: MK-51049 ChuChu Rocket, T1402N, HDR-0054, T3001N, T3002M, T43301M, T15128N and T-43401M (O ST family 1). All had 0.18-0.51 re-reads a second and 0 dry rings in Tests 102-105. The history table hides this: it labels MANATEE 2 rows 'MANATEE' and MANATEE 1 rows '-'. T-17713N (MANATEE 1) reached 0.67 re-reads a second in Test 102.",
+   "[measured/record] KOF Dream Match 1999 (T3101N, MANATEE 1): in Tests 89/91/92 it had 10.15-10.21 re-reads, 73.8-75.9 overruns and 25.2-25.7 full stops a second, 3.54 visits a heartbeat, and 0 dry rings. Under Test 101 it fell to 0.32 re-reads a second. The record explains it as a steady late burst, not rows. This precedent shows the count of re-reads does not decide a dry ring; the shape does.",
+   "[program] The VSync-interrupt sound server, not mentioned by the investigation. 0x8c014d92 is registered at 0x8c014c1e through 0x8c0ee730, only after slot init succeeds. It increments [0x8c362a24], then calls 0x8c015e24 -> 0x8c0e6f4c. That function raises IMASK to 15 and runs 0x8c101f88 -> 0x8c125c9c: one peek through 0x8c1265f0, then up to 32 queued commands through 0x8c15e700, then 0x8c15e5f8. It also runs 0x8c1021e0 (0x8c12cf8c/0x8c12cf00). This is a fixed-phase G2 source at vblank-in, every vblank that has queued commands.",
+   "[program] A second, time-gated loop over the 32 slots in 0x8c0162b4 (0x8c0163aa-0x8c016462). It is gated on [0x8c2b0ba4] against [0x8c363150]+[0x8c0d7e30] and calls the sound-command functions 0x8c0e6898, 0x8c0e6ae8, 0x8c0e6980 and 0x8c0e6a34 when slot states change. Its G2 cost is unquantified.",
+   "[program] The tick rate is open, and the investigation left it so. The frame wait 0x8c0ee5be polls render-done [0x8c5075f0] (cleared by the render-end callback 0x8c0ed7ee), not vblank. The tick takes a clamped vblank count (up to 6). 0x8c013828 and 0x8c014862 run between the frame wait and the sweep.",
+   "[program] 0x8c1071c4 masks interrupts only when [[0x8c1be940]+0xD4] == 1. Every read also suspends and resumes the four G2 DMA channels and polls 0xA05F688C. That register traffic is part of each 'read'.",
+   "[model] The fit is not unique. 256 reads at 10 us plus 32 more in 45% of frames fits as well as 256 extra reads at 6 us (34.8 against 35.3 dry rings a minute). The run-on may be variation in the cost of each read rather than a sound-start search. Whether a 5.24 ms wait suffices depends on how far past 2.62 ms the dense periods reach.",
+   "[inference] Overruns per heartbeat (4043/4549 = 0.89) are direct console evidence of a bus event at almost every heartbeat. The investigation did not use this.",
+   "[measured/model] Visits per heartbeat are higher on the console (3.38) than in the model (3.05), and higher than in the MANATEE 2 runs that had no dry ring (about 3.2). The model's recovery is not calibrated.",
+   "[record] A dry-ring restart holds the drive until key-on (Test 89), so music is delayed rather than skipped. The audible effect is a gap of about 0.1 s roughly every 2 s."
+  ],
+  "fix_option_notes": [
+   "Keep the blocks behind a bad one: the premise is correct (toy_cdda_halt does drop ready, kept and arrived blocks). The model is optimistic, though: sim2 hands kept blocks on in the same visit as the programmed read, bypassing the 1024-byte sink and the 2344-tick window. Cuts are unchanged at 44 a second.",
+   "Longer or adaptive wait: the constant is at toy_wire_stream.h:43, not :41. It is used only at toy_cdda_aux_card.inc:173, so the change reaches only the CD music reader, for every family. It only works if Heisei's dense periods end before 5.24 ms, which is unmeasured; the model cannot bound this because it is indifferent to the length of the run-on. It changes Toy Commander's accepted Test 101 behaviour, so under AGENTS.md it needs one behaviour change per commit and a console comparison against the measured baseline. The record notes that a busier random bus prefers the shorter wait.",
+   "Larger ring: the premise checks out. The spare area 0x16000..0x17FFF is 8192 bytes, and two 4-bit ADPCM planes of 8128 frames use 8128 of them (manatee-read.log:25). It is title-specific, against docs/global-launch-policy.md. In the model it only lowers the rate (my runs: 20.7 and 16.1 a minute).",
+   "Quiet time: it rests on unmeasured premises: a 60 Hz tick locked to the Maple-driven heartbeat. The frame wait follows render completion, not vblank, so the sweep's phase can drift with render load. The VSync server's G2 traffic sits at vblank-in, a different phase from the sweep.",
+   "All options: the effects are model-only and the fit is not unique. The cut-phase console measurement, already named as the first open question, is the cheapest step that tells the options apart. Under AGENTS.md it needs the owner's go-ahead."
+  ]
+ }
+}

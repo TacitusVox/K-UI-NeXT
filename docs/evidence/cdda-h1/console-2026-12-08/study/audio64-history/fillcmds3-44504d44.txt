@@ -1,0 +1,8 @@
+fill 44504d44 start-up ok True; [B40C]=00000744
+commands sent 333, model faults 2; [B40C] now 00000304
+stores into 0xD000..0xFFFF: history writer 8 (addresses 0d000), other 0
+stores into 0xD010..0xFFFF by any pc: 0
+stores into 0x10000..0x3003F (not history): 98352; pcs 4f1c 5fc
+accesses outside sound memory: 4 (first: start@44504d44/pc3fb8 start@44511544/pc3a60 9b/1@ffffffff/pc3df8 9b/2@06050403/pc3df8)
+stopped early: 9b/1 9b/2
+exit 0

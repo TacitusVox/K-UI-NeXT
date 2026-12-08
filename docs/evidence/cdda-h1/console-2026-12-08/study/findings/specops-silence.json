@@ -1,0 +1,393 @@
+{
+ "key": "specops-silence",
+ "found": {
+  "question": "Spec Ops US, slot 006 (reader c542d3eebd59, K-UI 945f4e0a836c, Background New, CD music On). Why was the music absent until the owner adjusted the music volume, after which it \"popped in\"? Why was it choppy, and why did sound effects sometimes kill it? Candidate A: the reader gives the music up after 9 ring losses. Candidate B: the CD mixers sit at level 0. Decide between them, say what the report cannot tell, and sketch fix options.",
+  "answer": "[measured+code] Candidate A, not B. The reader gave the music up; the CD mixers were not at 0. Ring losses (the reader's guard words at 0xD000 and 0xFFE0 overwritten) were the only thing that used up the play's rearms (TK, DRP, CLK and UND are all 0). As a result, 5 or 6 plays reached their 9th loss and went SILENT. That is about 2 minutes of silence while the drive was playing, and the last play was still silent when the report was saved (O ST 39553: SILENT, RING, rearms 9, GUARD).\n\n[code+program] A silenced play comes back only on a PAUSE followed by a RELEASE, or on a new PLAY. The in-game pause menu does exactly that: PAUSE on entry, acCdSetVolume on every step, RELEASE on exit. So the music \"popped in\" when the owner left the menu, not because the volume changed. The title-screen options only send the volume and cannot bring it back.\n\n[code+inference] The choppiness comes from the 56 restarts. Each one keys off, spends about 0.1 s re-priming and keys on again; before that, the chip may play up to one heartbeat of the game's bytes from the ring. \"Effects killed the music\" is a play's 9th loss: something writes into 0xD000-0xFFFF when effects play or load. The driver itself never writes there on the model, and what does write there is not established here.\n\n[model+program+code+measured] Candidate B is not supported. AUDIO64 1.90b's start-up does set 0x2040/0x2044 to 0. But the game re-sends its Music Volume option before every PLAY and at every mission start, and K-UI never writes those registers. The last mixer reading (MX) was level 14, and no earlier AUDIO64 report ever showed 0. B would need a saved Music Volume below 8.\n\n[program+inference] The program also has a game-side route to the same symptom; call it C. The game's CD stop routine is code-identical to its pause routine. DC_PlayCDTrack sends no PLAY when the mission's track (one per theatre) equals the last one played. So a restart, or another mission in the same theatre, leaves the CD paused until the pause menu is left. The report cannot show time spent paused.\n\n[model+inference] The default Music Volume of 50 gives mixer level 6, eight steps below the final 14, so even working music was faint until the owner raised it.\n\nThe report cannot tell when each give-up happened, whether any music played at level 0, how long the drive sat paused, or what overwrote the guards. The cheapest additions are a decoder-only relabel, which needs no room, and a few packed counters. Those counters would cost about 30-50 bytes of worker code, and only 8 bytes are left. The lasting fix depends on the specops-ring study of what writes 0xD000-0xFFFF.",
+  "mechanism": "OBSERVATION 1: no music.\n\n(1) [program] Every mission start runs the level load's CD stop first (0x8c02af72 calls 0x8c012400). The mission start then sends acCdSetVolume (0x8c02b332) and calls DC_PlayCDTrack with its theatre's track (0x8c02b340; the table at 0x8c0716d4 is indexed by @0x8c07daa0). DC_PlayCDTrack sends no PLAY when that track equals the last one played (0x8c012444-0x8c01244a). In that case the CD stays paused by the stop, because the stop's library entry is code-identical to the pause entry. That is route C. [inference] It would happen on the console too if the request is the GD pause.\n\n(2) [code] Under AUDIO64 the reader places its ring at 0xD000-0xFFFF, with guard lines at 0xD000 and 0xFFE0. It primes 4,410 frames and keys on at the next heartbeat (toy_cdda_output.c:759-771, 1578-1630).\n\n(3) [measured] Something overwrote the guard words: 61 losses. None of them was a take (TK 0), a dropped key (DRP 0), a clock fault (CLK 0) or an underrun (UND 0).\n\n(4) [code] Losses 1 to 8 in a play restart the ring. The 9th makes the output SILENT (RING/GUARD), and it stays silent for the rest of that play; the SILENT branch only quiets (1518-1540, 1447-1471).\n\n(5) [measured->inference]\n- 5 or 6 plays ended that way.\n- About 115-121 s of drive play was silent.\n- At least 9 primes were lost before their key-on.\n- So a burst of losses at a mission start can silence the music before it is ever heard.\n\nOBSERVATION 2: popped in after the volume change.\n\n(6) [program] The in-game pause menu:\n- on entry, calls 0x8c033948, then pause-all 0x8c02406c, then DC_PauseCD, which sends PAUSE;\n- on each step, changes the volume by 1 and sends acCdSetVolume at once (0x8c0340e0-0x8c034142);\n- on exit, calls resume-all 0x8c0240f8 (0x8c03416a), then DC_UnPauseCD, which sends RELEASE.\n\n(7) [code] The PAUSE makes `wanted` false, so the SILENT play goes OFF with started=0. The RELEASE starts a new episode: rearms 0, the ring placed again and primed at the current mixer level (1472-1477, 1886-1897). So the music returns when the menu is left. The same RELEASE also ends route C. A volume change alone revives nothing.\n\n(8) [model] The owner's steps raised the mixer level from 6 (volume 50) to 14 (volume 112-119), so the music also came back much louder.\n\nOBSERVATION 3: choppy.\n\n(9) [code] Each of the 56 restarts keys off, places and primes the ring again, and keys on a heartbeat later. Meanwhile the drive position moves on, so audio is skipped. Until the next check (at most one heartbeat), the chip plays the game's bytes from the ring as ADPCM. Writes that land between the guard words, which are only words 0 and 28 of the two edge lines (728-739), are never seen.\n\nOBSERVATION 4: effects killed the music.\n\n(10) [measured+code] With TK 0 and DRP 0, the only thing that silences the music while the drive plays is a play's 9th ring loss. [inference] The losses follow the game's sound activity, that is, effect data written into 0xD000-0xFFFF. The writer is not identified here; that is the specops-ring question.",
+  "findings": [
+   {
+    "id": "F1",
+    "claim": "A ring loss (table not clear, or a guard word changed) restarts the ring while the play's rearms are 8 or fewer. The 9th loss in a play makes the output SILENT (reason RING 5, detail TABLE 2 or GUARD 3), and it stays SILENT, only quieting the channels, until the episode ends.",
+    "evidence": "src/loader/toy_cdda_output.c:1518-1540: ++lost_guard; if ++rearms > REARMS, stop(SILENT, RING, ...), else restart(); then placed = spare = 0. Line 314: REARMS 8u. Lines 1300-1310: restart() = ++restarts, stop(OFF). Lines 1447-1471: the SILENT branch calls quiet(), and back() only for WHY_TAKE. Lines 728-739: guards() reads words 0 and 28 of the 0xD000 and 0xFFE0 lines.",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F2",
+    "claim": "Rearms reset only when a new episode starts: phase OFF and either not started or a new generation. A SILENT play goes OFF with started=0 only when `wanted` is false: the drive is not PLAYING, or its generation changed. So the music comes back on PAUSE then RELEASE, on a new PLAY (one heartbeat later), or on a stop followed by a PLAY. It does not come back on a volume change, a lap (repeat 15 never ends) or LEND's moved-register restart.",
+    "evidence": "toy_cdda_output.c:1472-1477 (reset), 1449 (stop OFF, started=0), 1886-1897 (wanted/tail), 1724-1738 (moved under LEND spends no rearm). toy_cdda_player.c:170-185 (play_start ++generation), 187-196 (only a play's end bumps it), 281-284 (stop bumps it only if not IDLE), 298-318 (PAUSE and RELEASE never change the generation), 322-333 (PICKUP stops a PLAYING drive).",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F3",
+    "claim": "In this report only ring losses spent rearms. So the number of plays given up is k = 5 + (broken + moved restarts), which with 9k <= 61 means k = 5 or 6. At most 11 episodes were possible (4 PLAY + 7 RELEASE). The final episode was given up. At least 9 primes never reached a key-on.",
+    "evidence": "Measured: CD O KEY RST UND CLK DRP TK = 35 38 0 0 0 0 (KEY 53, RST 56); CD O MX LOST lost_guard 0x3D = 61. Primes = episodes + 56 >= 62, against KEY 53. Code: the other rearm spenders are drops (1677; under AUDIO64 only within the first second), clock (1794), and moved (1741, bypassed by LEND at 1724-1738). Broken-ring restarts (1635-1638, 1849) and underruns (1812-1816) spend none.",
+    "kind": "inference",
+    "confidence": "high"
+   },
+   {
+    "id": "F4",
+    "claim": "About 115-121 s of heartbeats ran with the drive playing and the output SILENT, against 238.3 s of music: roughly a third of about 6 minutes of drive play.",
+    "evidence": "HB 0x52B2 = 21,170 (CD O HB KB SKIP). Heartbeats with a card visit 0x3636 = 13,878 (CD C row). The difference, 7,292, is about 121 s at the 60 Hz cadence. SILENT heartbeats run only at CADENCE (toy_cdda_output.c:1905-1915), are counted in bus_end (1882) and never visit the card. KB 0xA061 = 41,057 KiB = 238.3 s. The card-visit heartbeats carried about 3,030 B each, which is normal (history: about 2,950).",
+    "kind": "inference",
+    "confidence": "medium"
+   },
+   {
+    "id": "F5",
+    "claim": "Generation 5 = 4 PLAYs + 1 PICKUP stop. No STOP, SEEK or INIT reached a playing or paused drive. The PICKUP came before the last PLAY. The first PLAY was track 5 (front-end entry); the drive was playing track 7 at the save.",
+    "evidence": "Measured: CD ST 70F0501 (PLAYING, generation 5, repeat F, track 7); CD P P2 PA RE END LAP 4 0 B 7 0 0; RD 1, REF 0. Code: toy_cdda_player.c:281-284 and 322-333. Program: DC_PlayCDTrack(5) at 0x8c0208c2 inside the front-end entry 0x8c0206dc, called from the main loop (pool 0x8c02b254). DC_PlayCDTrack has only two callers (pool words 0x8c02096c and 0x8c02b3a8).",
+    "kind": "measured",
+    "confidence": "high"
+   },
+   {
+    "id": "F6",
+    "claim": "The in-game pause menu sends PAUSE on entry and moves Music Volume by 1 per step, sending acCdSetVolume immediately while the CD is paused. Leaving it (resume) sends RELEASE. The main loop backs up the music and SFX volumes on entry. A further path restores them from the backup, sends acCdSetVolume, then resume-all; its trigger was not identified.",
+    "evidence": "Entry: 0x8c033948 (via 0x8c03395c) calls pause-all 0x8c02406c, which tail-calls DC_PauseCD 0x8c0123a4, which calls the gdFs pause entry +104 (0x8c092020). Steps: 0x8c0340e0-0x8c034142, acCdSetVolume 0x8c061080 called at 0x8c0340f4 and 0x8c03413c on @(16,0x8c0805bc). Exit: 0x8c03416a calls resume-all 0x8c0240f8, then DC_UnPauseCD 0x8c0123c0, then +108 (0x8c092042). Backup: 0x8c02b580-0x8c02b5a4. Restore path: 0x8c02b61a-0x8c02b708.",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F7",
+    "claim": "The title-screen options slider moves a temporary Music Volume by 2 and sends acCdSetVolume at once. Leaving re-sends the saved option. It never pauses, resumes or plays the CD, so under A it cannot revive a given-up play.",
+    "evidence": "Menu labels: the words at 0x8c07e98c and 0x8c07e978 point to 'Music Volume' and 'Sound Effects Vo'. Slider 0x8c01a59a-0x8c01a69c works on the temporary at 0x8c141b28 and calls acCdSetVolume at 0x8c01a65a and 0x8c01a686. Function 0x8c01a890 re-sends the volume (0x8c01a8a2). The only pool references to DC_PauseCD and DC_UnPauseCD are 0x8c0240f4 and 0x8c0241c0 (pause-all and resume-all); DC_PlayCDTrack's are 0x8c02096c and 0x8c02b3a8.",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F8",
+    "claim": "The game's CD stop routine 0x8c012400 always issues gdFs entry +100, whose code is identical to entry +104, which DC_PauseCD uses. So the game stops CD music by pausing it. This fits generation 5 and PAUSE 11 > RELEASE 7.",
+    "evidence": "The gdFs vtable pointer at @0x8c0d5c5c is set to 0x8c0d23c0 at 0x8c091e34. Entry +100 is 0x8c0911b0 and +104 is 0x8c09125a. A diff of the two bodies shows only branch displacements and literal-pool placement differ; both load the same pool 0x8c0912c8-0x8c0912d4 and take no caller argument. The stop's gate gdFsGetStat(@0x8c0e2234) reads a handle with no other reference, so the gate always passes. The GD command the request finally sends was not traced.",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F9",
+    "claim": "DC_PlayCDTrack always sends acCdSetVolume(Music, Music) first. It sends PLAY only when the requested track differs from the last track played, which is never reset. Mission tracks come from a 5-entry table, one track per theatre (tracks 7-11). So a mission restart, or a second mission in the same theatre, sends no PLAY and leaves the CD paused by the level load's stop until a pause-menu exit sends RELEASE (route C).",
+    "evidence": "0x8c01241e-0x8c01246e: acCdSetVolume at 0x8c012426-0x8c01242c; stop only if the flag @0x8c07ca54 == 1 and the track differs; equal track branches to 0x8c01246e; @0x8c0e222c is written only at 0x8c01246c (single pool reference 0x8c0124ac). Track table: data 0x8c0716d4 (5 words), copied to the stack at 0x8c02af48 and indexed by @0x8c07daa0 at 0x8c02b33a-0x8c02b34a. Level-load stop: 0x8c02af72. The consequence for this run, and whether the console behaves the same, are inferences.",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F10",
+    "claim": "On the model, AUDIO64 1.90b's start-up sets 0x2040 and 0x2044 to 0 and clears 0x2000-0x2044. Command 0x35 writes level = volume >> 3 (capped at 15) into 0x2041/0x2045, each side independently. So volume 50 gives level 6, and level 14 means 112-119. Command 0x36 writes the pans.",
+    "evidence": "a64_mixer.py (scratch) on AUDIO64.DRV, sha256 af8f9044...ba413, version word 00625a01, hash 1880. Example levels: 0 -> 0, 8 -> 1, 50 -> 6, 100 -> 0xC, 112 -> 0xE, 127 -> 0xF. Record: docs/evidence/cdda-background-test-90/console-2026-11-28/reading.md:721 says start-up writes the CD mixers' level 0.",
+    "kind": "model",
+    "confidence": "high"
+   },
+   {
+    "id": "F11",
+    "claim": "The game re-sends the CD volume from its Music Volume option:\n- at game start;\n- in every DC_PlayCDTrack;\n- at every mission start;\n- on every slider step and menu exit.\nThe option is part of a 140-byte block that is loaded from and saved to a save buffer (likely the VMU), with defaults of Music 50 and SFX 100. Every AUDIO64 re-start (which zeroes the mixers) is followed by acCdSetVolume before the next PLAY or mission. So the mixers read 0 during a play only if Music Volume is below 8.",
+    "evidence": "Volume sends: 0x8c02b140 (after 0x8c04ce6c), 0x8c012426, 0x8c02b332, F6 and F7. Block 0x8c0805bc, Music at +16: loaded at 0x8c01fa52 (0x8c bytes), saved at 0x8c01fe6c, defaults at 0x8c01fb56 (50, 100). Driver start wrapper 0x8c022ef8 callers: 0x8c0166ee (in 0x8c0166b8, called at 0x8c02078c in the front-end entry before PLAY 5); 0x8c020b24 and 0x8c020b42 (transition 0x8c0209cc, after its stops at 0x8c020a52 and 0x8c020acc); 0x8c04ce74 (0x8c04ce64, called only from the transition).",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F12",
+    "claim": "K-UI and the reader only read 0x2040/0x2044, never write them. Under AUDIO64 there is no fallback: mixers at 0 give channels keyed at level 0. A mixer change is applied to the running channels at the next check, so a level rising from 0 would pop in at once, but only in RUN.",
+    "evidence": "A grep of src/ and include/ finds only reads: MIXER at toy_cdda_output.c:230, 888, and the comment at :94 ('which the loader only reads'). levels() at 885-939 falls back only for MANATEE 2 (921-933). The fix-ups at 1689-1712 rewrite +0x24 from O.level.",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F13",
+    "claim": "No earlier AUDIO64 console report ever read the mixers at 0, and none lost a ring.\n- Toy Commander 1.80d: 0D1F/0D0F in every round.\n- MK-57020: 0D1F/0D0F.\n- MK-5114950 1.90h: 0F1F/0F0F.\n- T15113D 1.90h: 0F10/0F10.",
+    "evidence": "mx_hist.py (scratch) over docs/evidence/**/reports.txt covers Tests 94-105, B2 round 1, leftover-clear and Unreal round 3. history-table.txt shows guard 0 in every earlier AUDIO64 row that has the count. docs/cdda-background-test-93.md records LOST 0 over 17 minutes.",
+    "kind": "measured",
+    "confidence": "high"
+   },
+   {
+    "id": "F14",
+    "claim": "The final, silenced play was not muted by the mixers: at its last active heartbeat they read level 14 (0E0F/0E1F).",
+    "evidence": "CD O MX = 0x0E1F0E0F, packed as mixer[0] | mixer[1] << 16 (toy_suite_report_save.inc:377). Mixers are sampled only in levels() (toy_cdda_output.c:890), which runs only in PRIME/RUN after the guard check (1577).",
+    "kind": "measured",
+    "confidence": "high"
+   },
+   {
+    "id": "F15",
+    "claim": "The choppiness is the restarts: 56 restarts and 61 losses in 238 s of music, about one every 4 s on average and probably in bursts. Each is a gap: key-off, then placing the ring and priming 0.1 s, then a key-on at the next heartbeat while the drive moves on. Before a loss is seen the chip plays the game's bytes; writes between the guard words go unseen.",
+    "evidence": "RST 56, LOST 61, KB 238.3 s. PRIME_FRAMES 4410 (toy_cdda_output.c:291). Rule F1 delays the key-on (1588). guards() checks only words 0 and 28 (728-739). The audible gap length was not measured.",
+    "kind": "inference",
+    "confidence": "medium"
+   },
+   {
+    "id": "F16",
+    "claim": "'Sound effects killed the music' is a play's 9th ring loss. Nothing else can end a play while the drive plays in this report. The overwriting is not the driver's own (the model shows the driver leaves 0xD000-0xFFFF alone). The writer was not identified here.",
+    "evidence": "TK 0, RT 0, DRP 0, CLK 0, UND 0. Detail GUARD at the save (O ST 39553). docs/cdda-background-test-93.md: 0xD000-0xFFFF is untouched by the start-up, the idle loop, the interrupts and every host command on the model. toy_cdda_output.c:106-108.",
+    "kind": "inference",
+    "confidence": "medium"
+   },
+   {
+    "id": "F17",
+    "claim": "At the default Music Volume of 50, the music plays at mixer level 6, eight steps below the owner's final 14. That would be about 24 dB quieter at the AICA's usual 3 dB a step, which was not measured here. This may be why the owner did not notice the music at first. It is the game's own level, and the console would use the same one.",
+    "evidence": "F10 (model) and F11 (defaults at 0x8c01fb56). The 3 dB step is not recorded in this repository.",
+    "kind": "inference",
+    "confidence": "low"
+   },
+   {
+    "id": "F18",
+    "claim": "Two decoder labels mislead. 'Keys dropped in the play' prints O.rearms. 'ADPCM in a place of the table's' appears because O.spare is cleared after a ring loss.",
+    "evidence": "toy_suite_report_save.inc:329 packs cap(rearms,15) << 12. tools/toy_cdda_report.py:163 and :27. toy_cdda_output.c:1538 sets placed = spare = 0.",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F19",
+    "claim": "The H1 worker has 8 bytes of code and 32 of data left. The driver-restart count is kept but no longer printed, so this report cannot show driver restarts.",
+    "evidence": "docs/cdda-h1-delivery.md:117-133 (room table) and :18-22 (DRIVER RESTARTS row removed).",
+    "kind": "record",
+    "confidence": "high"
+   }
+  ],
+  "ruled_out": [
+   {
+    "alternative": "The game took channels 62/63 (TAKE/RETURN).",
+    "why": "TK 0, RT 0, and the save's reason is RING (5), not TAKE (6)."
+   },
+   {
+    "alternative": "The card stream starved the ring (dry ring or underrun).",
+    "why": "UND 0 and dry/min 0.00. The card-visit heartbeats carried about 3,030 B each, normal for the stream."
+   },
+   {
+    "alternative": "Clock faults or keys dropped by the driver.",
+    "why": "CLK 0 and DRP 0."
+   },
+   {
+    "alternative": "A game STOP ended the plays.",
+    "why": "Generation 5 = 4 PLAY + 1 PICKUP stop. Any STOP, SEEK or INIT on a playing or paused drive would have raised it (toy_cdda_player.c:281-284). The game's own stop is code-identical to its pause (F8)."
+   },
+   {
+    "alternative": "A track end or lap.",
+    "why": "END 0 and LAP 0. The game plays with repeat 15, which loops without changing the generation."
+   },
+   {
+    "alternative": "K-UI or the reader left the CD mixers at 0.",
+    "why": "No source writes 0x2040/0x2044 (only reads), and the AUDIO64 start-up zeroes them anyway. The game then re-sends its level before every PLAY (F11, F12)."
+   },
+   {
+    "alternative": "The volume change itself revived the music.",
+    "why": "The SILENT branch only quiets; levels are re-read only in PRIME/RUN (toy_cdda_output.c:1447-1471, 1577). Only a PAUSE then RELEASE, or a new PLAY, starts a new episode."
+   },
+   {
+    "alternative": "Mixers at 0 caused the final silence.",
+    "why": "The last active heartbeat read level 14 (MX 0E0F/0E1F), and the reason at the save is RING/GUARD."
+   },
+   {
+    "alternative": "A driver re-start during a wanted play caused the final silence.",
+    "why": "The final reason is RING, not DRIVER/ID. The game re-starts AUDIO64 only at the front-end entry before PLAY 5, or after its own stop in the transition (F11). Earlier plays cannot be checked, because the driver-restart count is not printed (F19)."
+   }
+  ],
+  "open_questions": [
+   {
+    "question": "What writes into 0xD000-0xFFFF when Spec Ops plays or loads effects, and in bursts at mission start? Candidates are the game's sample uploads, its stream buffers, or the Audio64 9.0.b.3 library's own layout.",
+    "how_to_settle": "The specops-ring study: map the library's sound-memory layout (allocator bounds, sample uploads) in 1ST_READ.BIN and run the driver model with the game's commands. Alternatively, a report field holding the first lost guard word.",
+    "cost": "A read-only study at high effort, already assigned to the sibling. The report field costs room plus a build and a console round."
+   },
+   {
+    "question": "Where did the owner adjust the volume, and when did the music return? Did it come back on leaving the in-game pause menu or while moving a title-screen slider? Did a silence begin at a mission start, such as a restart or a second mission in the same theatre?",
+    "how_to_settle": "Ask the owner. A return on leaving the menu fits A or C. A return while the slider moves fits B. Silence from a same-theatre mission start fits C.",
+    "cost": "One message, no console round."
+   },
+   {
+    "question": "Does gdFs entry +100 send the GD PAUSE? And does the original console resume the paused track on RELEASE after a level's data reads?",
+    "how_to_settle": "Trace the request built by 0x8c0911b0 through the object at @0x8c0d5c50 to the GD command number (read-only). For the console side, ask whether the owner remembers music stopping after a mission restart on the original game.",
+    "cost": "About an hour of read-only work at medium effort, plus one question to the owner."
+   },
+   {
+    "question": "Was the saved Music Volume ever below 8, which is what B needs?",
+    "how_to_settle": "Ask the owner what the slider read when first opened, or use report change R1 (the lowest level read while the music was keyed).",
+    "cost": "One message, or room plus a build and a console round."
+   },
+   {
+    "question": "Where do Spec Ops' pans 0F/1F come from? The start-up leaves pans at 0 on the model, and no caller of acCdSetPan (0x8c0610d2) was found by literal or bsr.",
+    "how_to_settle": "Model command 0x3E (0x8c061148) and the library's init sends. This does not affect the silence.",
+    "cost": "Read-only, low effort. Not needed for this question."
+   },
+   {
+    "question": "Which play did the one PICKUP end? A play ended by a game read stays silent until a new PLAY, and a pause-menu resume cannot revive it.",
+    "how_to_settle": "A report stamp, such as the generation or heartbeat at the PICKUP and at the first give-up.",
+    "cost": "A few bytes of room plus a console round. Low priority."
+   }
+  ],
+  "fix_options": [
+   {
+    "option": "1. Keep the ring out of the game's writes (cause of A)",
+    "changes": "Once open question 1 names the writer, place the AUDIO64 ring, for that proven library and driver layout, where neither the driver nor the game's sound memory reaches. Alternatively, reserve 0xD000-0xFFFF in the game's own allocator, as Test 100 reserved slots 62/63 in Toy Commander's table. One behavior change in its own commit.",
+    "reach": "Spec Ops US, and any game whose Audio64 library has the same layout. Other AUDIO64 games have lost no ring so far.",
+    "expected_effect": "No ring losses, hence no restarts (choppiness), no give-ups (silences) and no effects killing the music.",
+    "cost": "One read-only study, a placement or reservation rule with host and linked models, room (the worker has 8 bytes of code left, so something must be traded), one build and one console round. Each needs the owner's go-ahead.",
+    "risk": "A wrong place corrupts the game's samples or driver data, which is worse than silence. A reservation can starve the game's sound memory. It must be proved per build, as in Test 93."
+   },
+   {
+    "option": "2. A late ring loss spends no rearm",
+    "changes": "At toy_cdda_output.c:1530, spend a rearm only for a loss within the play's first second of run, as drops already do under AUDIO64 (line 1677).",
+    "reach": "AUDIO64 plays; in practice only Spec Ops, the only AUDIO64 game that has lost rings.",
+    "expected_effect": "Ends the roughly 2-minute silences and the permanent kills. The choppiness stays.",
+    "cost": "A few instructions (about 10 bytes) plus a room trade, a build and a console round.",
+    "risk": "Each restart rewrites 0xD000-0xFFFF while the game is using it, so the game's own sounds are corrupted more often and for longer. Today's 9-loss limit bounds that damage. Not before option 1's study."
+   },
+   {
+    "option": "3. No reader change for the game's own pause (route C) or its default level",
+    "changes": "None in the reader. Tell the owner two things. In Spec Ops a mission restart, or another mission in the same theatre, starts with the CD paused, and leaving the pause menu restarts the music. Music Volume 50 is quiet by the game's design and is saved with its options.",
+    "reach": "Spec Ops US.",
+    "expected_effect": "Sets expectations; separates the game's behavior from the reader's.",
+    "cost": "One message.",
+    "risk": "If open question 3 shows the console resumes differently, the reader would differ from it. Settle that first."
+   },
+   {
+    "option": "4. Keep AUDIO64 without a level fallback",
+    "changes": "None.",
+    "reach": "All AUDIO64 games.",
+    "expected_effect": "A CD the game has muted (Music Volume below 8) stays muted, as on the console.",
+    "cost": "None.",
+    "risk": "None. Adding a fallback at mixers 0 would play music the game muted."
+   },
+   {
+    "option": "5. Report change for the next run (design only)",
+    "changes": "R0, decoder only: relabel O.rearms and the spare bit, and print the derived give-up count (5-6) and the silent heartbeats (HB minus card-visit heartbeats).\nR1: pack into MX's unused bits 12-15 of each half the lowest level a keyed RUN heartbeat read, and a capped give-up count.\nR2: in the player, count PAUSEs that hit a PLAYING drive, or heartbeats while PAUSED.\nR3: record the first lost guard's line (0xD000 or 0xFFE0, word 0 or 28) and the word read.",
+    "reach": "Diagnostics for every AUDIO64 report.",
+    "expected_effect": "R1 settles B, R2 settles C (paused time), the give-up count settles A per run, and R3 shows the writer's footprint.",
+    "cost": "R0 needs no worker room and no console round. R1-R3 need about 30-50 bytes of worker code and 4-8 of data, against 8 bytes of code and 32 of data left, so a row must be dropped or merged (dropping DRIVER RESTARTS freed 16 bytes of code and 16 of strings). Plus a build and a console round, with the owner's go-ahead.",
+    "risk": "None to games. The report layout changes, so the decoder must follow."
+   }
+  ],
+  "scratch_files": [
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/a64_mixer.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/mx_hist.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/findword.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/words.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/strings.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/str_at.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/specops.dis",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/stop.txt",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-silence/pause.txt"
+  ]
+ },
+ "verified": {
+  "verdicts": [
+   {
+    "id": "F1",
+    "verdict": "confirmed",
+    "evidence": "[code] I re-read toy_cdda_output.c:1518-1538. The check is `if(clear != 1 || !guards(b,false))`. Under LEND the loss is counted as ++lost_guard (1522); otherwise it is lost_table or lost_guard (1524-1525). Then `if(++O.rearms > REARMS) stop(SILENT, WHY_RING, clear!=1 ? RING_TABLE : RING_GUARD) else restart(b,busy)` (1530-1533). REARMS is 8u (314). The SILENT branch (1447-1471) only quiets the channels. guards() (728-739) reads words 0 and 28 of the 0xD000 and 0xFFE0 lines. [measured] O ST 0x39553 decodes as SILENT, RING 5, family 5, rearms 9, GUARD 3.",
+    "correction": "The placed/spare reset is at line 1535 (LEND && SPARE) or 1537, not 1538."
+   },
+   {
+    "id": "F2",
+    "verdict": "confirmed",
+    "evidence": "[code] At the heartbeat (1892-1897), wanted = PLAYING && (phase OFF || generation equal). So a SILENT play with a PAUSED drive gets wanted=false, work() takes it to OFF, and the RELEASE gives a new episode (reset at 1472-1477). In the player (298-318), PAUSE and RELEASE count every command and change only the state (PLAYING->PAUSED, PAUSED->PLAYING), never the generation. stop() (281-284) bumps the generation only when the drive is not IDLE. PICKUP is at 322-333. A lap bumps the generation only at a play's end (187-196); repeat 0F never ends, and LAP 0 is measured. Two minor caveats: a PAUSE and RELEASE inside one heartbeat would go unseen, and a clock-profile failure (1899-1903, which forces wanted=false) also takes the output OFF."
+   },
+   {
+    "id": "F3",
+    "verdict": "partly",
+    "evidence": "[measured] KEY 0x35=53, RST 0x38=56, UND/CLK/DRP/TK all 0, LOST byte 2 0x3D=61. The decoder shows 0 dry, 0 clock and 0 moved. [code] The rearm spenders are a ring loss (1530), drops (1677), the clock (1794) and moved (1741; LEND bypasses it at 1724-1738). Broken-ring restarts (1635-1638) and underruns (1812-1816) spend none. So k = 61-(56-broken-moved) = 5+broken, and 9k<=61 gives k in {5,6} and broken<=1. The final episode was given up (ST).",
+    "correction": "Unkeyed primes = E+56-53 = E+3, and only if every restart was followed by a prime. E>=5 is proven (k give-ups need k episodes), but E>=6 is not. So 'at least 8 primes never keyed' holds; 'at least 9' is not established."
+   },
+   {
+    "id": "F4",
+    "verdict": "partly",
+    "evidence": "[measured] HB 0x52B2=21,170. The card-visit heartbeats (CD C HB) are 0x3636=13,878, so 7,292 did not visit the card. KB 0xA061=41,057 KiB = 238.3 s, which is 3,029 B per visiting heartbeat. [code] A paused or idle drive with the output OFF returns before bus_begin (1896), so paused time is not counted. A SILENT phase is due only at CADENCE (1905-1915; the faster due needs OFF/PRIME/RUN).",
+    "correction": "The 7,292 also include a few non-visiting heartbeats per restart or episode (the loss heartbeat and the wipes), roughly 250-270. SILENT heartbeats are at least 16.67 ms apart. So >= about 117 s is a lower bound, not a 115-121 s range. 'About 2 minutes' and 'a third' still stand."
+   },
+   {
+    "id": "F5",
+    "verdict": "confirmed",
+    "evidence": "[measured] CD ST 70F0501 (PLAYING, generation 5, repeat F, track 7), RD 1, REF 0, LOST 0; PLAY 4, PLAY2 0. [program] DC_PlayCDTrack(5) is at 0x8c0208c2 (r4=5 in the delay slot). The front-end entry 0x8c0206dc has its only pool reference at 0x8c02b254, called at 0x8c02b15a. DC_PlayCDTrack has only two pool references (0x8c02096c, 0x8c02b3a8). Note: the gdFs +108 resume can also send PLAY/PLAY2 (see F6), so not every counted PLAY has to come from DC_PlayCDTrack."
+   },
+   {
+    "id": "F6",
+    "verdict": "partly",
+    "evidence": "[program] On Start release in the per-frame loop (state @0x8c080554 1->2), 0x8c02b590 calls the pause entry 0x8c033948 and backs up Music/SFX to 0x8c27c250/0x8c27c254 (0x8c02b594-0x8c02b5a0). DC_PauseCD 0x8c0123a4 goes to 0x8c092020, which jumps to vtable +104 via @0x8c0d5c5c. The menu steps call acCdSetVolume at 0x8c0340f4 and 0x8c03413c. resume-all has pool references 0x8c0341d4 and 0x8c02b7e8. DC_UnPauseCD 0x8c0123c0 goes to 0x8c092042 (+108).",
+    "correction": "+108 (0x8c091316) does not always send RELEASE. When the halfword at (58,obj) is set, @0x8c4dee04==@0x8c4dee08 and @(44,obj)>=0x10001, it re-sends drive +40 PLAY or +44 PLAY2 with the saved range 0x8c4dedf4..0x8c4dee00 (0x8c09134e-0x8c09139a). Either one starts a new episode. The restore path (0x8c02b5bc-0x8c02b638) runs when one of 12 bytes from 0x8c142f79 equals 0x38 while @0x8c080650==0, @0x8c080584==1 and @0x8c080648==1. It sets state 3, restores both volumes from the pause-entry backup, then calls acCdSetVolume and resume-all."
+   },
+   {
+    "id": "F7",
+    "verdict": "confirmed",
+    "evidence": "[program] 0x8c07e978 points to 'Sound Effects Vo' and 0x8c07e98c to 'Music Volume'. The slider (0x8c01a59a..) keeps its temporary at @0x8c141b28 (pool 0x8c01a73c) and steps it by 2 with clamps. It calls acCdSetVolume (pool 0x8c01a74c) at 0x8c01a65a and 0x8c01a686 with both sides equal. 0x8c01a890 re-sends @(16,0x8c0805bc) at 0x8c01a8a2. DC_PauseCD and DC_UnPauseCD have single pool references (0x8c0240f4, 0x8c0241c0). pause-all is referenced only at 0x8c03399c, and resume-all only at 0x8c0341d4 and 0x8c02b7e8, so the options screen never touches the drive."
+   },
+   {
+    "id": "F8",
+    "verdict": "confirmed",
+    "evidence": "[program] The dispatchers at 0x8c092008 (+100), 0x8c092020 (+104) and 0x8c092042 (+108) all go through @0x8c0d5c5c. The +100 and +104 bodies (0x8c0911b0, 0x8c09125a) both call drive-table +48, which builds GD command 22 (PAUSE). No library caller sends STOP (33). The stop's gate handle @0x8c0e2234 has one reference, and the stop also clears @0x8c07ca54. [code] Player 298-304: PAUSE takes a PLAYING drive to PAUSED with no generation change. This also settles the agent's untraced last step: the command is the GD PAUSE."
+   },
+   {
+    "id": "F9",
+    "verdict": "partly",
+    "evidence": "[program] These parts are confirmed: acCdSetVolume first (0x8c012426); the stop only when @0x8c07ca54==1 and the track differs; PLAY skipped when @0x8c0e222c==track; that word written only at 0x8c01246c; the table {7,8,9,10,11} at 0x8c0716d4 indexed by @0x8c07daa0.",
+    "correction": "The route-C consequence is refuted. The stop at 0x8c02af72 is the first CD call of the session function 0x8c02af30, which only the boot routine calls (pool 0x8c05f7c4). That same function then calls the front-end entry unconditionally at 0x8c02b15a: every branch inside it meets at 0x8c0208b6, before DC_PlayCDTrack(5) at 0x8c0208c2. Only after that does it reach the mission's DC_PlayCDTrack at 0x8c02b348, and it returns at 0x8c02b378. The boot routine runs the per-frame loop 0x8c02b3bc until @0x8c0804d4==0x1a0a and then calls 0x8c02af30 again (0x8c05f7e0-0x8c05f7ec). There is no backward branch into the mission setup. So the last track is always 5 when the mission's call runs, and every mission, restart or same-theatre mission, gets a PLAY."
+   },
+   {
+    "id": "F10",
+    "verdict": "confirmed",
+    "evidence": "[model] I re-ran a copy of a64_mixer.py with python3 -I -B on AUDIO64.DRV (sha256 af8f90440edceacf..., version 00625a01, hash 1880, 20,824 bytes). Start-up writes 0x2040=0 and 0x2044=0 and every register 0x2000-0x2044. Command 0x35: 0->0, 8->1, 16->2, 50->6, 64->8, 100->0xC, 112->0xE, 120->0xF, 127->0xF, each side independent. Command 0x36 writes the pans. [program] acCdSetVolume 0x8c061080 rejects values over 127 and sends the bytes 0x35, 0xFF, L, R unscaled (0x8c0610b2-0x8c0610c4), so the option goes straight in. [record] This image is 1.90b.1 in reading.md:685."
+   },
+   {
+    "id": "F11",
+    "verdict": "partly",
+    "evidence": "[program] The defaults are confirmed at 0x8c01fb56-0x8c01fb66 (Music 50 at +16, SFX 100 at +20 of 0x8c0805bc). The load at 0x8c01fa52 and the save at 0x8c01fe6c each copy 0x8c bytes. acCdSetVolume has pool references at 0x8c0124a8, 0x8c01a74c, 0x8c01a978, 0x8c02b248, 0x8c02b3a0, 0x8c02b7e4 and 0x8c0341bc.",
+    "correction": "0x8c04ce64 is an empty function (rts), called only from the transition (0x8c020b04, 0x8c020b60). The driver start at 0x8c04ce74 is inside 0x8c04ce6c, whose only reference (pool 0x8c02b244) is the call at 0x8c02b13c in the session function: after its CD stop and just before acCdSetVolume at 0x8c02b140. So AUDIO64 restarts three times per mission start (0x8c02b13c, the front-end entry's 0x8c0166b8, and after the transition movie). Each restart happens while the CD is stopped and is followed by a volume send before the next PLAY. The conclusion holds."
+   },
+   {
+    "id": "F12",
+    "verdict": "confirmed",
+    "evidence": "[code] I grepped src/ and include/ for 702040, 702044, 0x2040 and 0x2044, excluding the font tables. The only hits are MIXER at toy_cdda_output.c:230 and its read at 888 (plus comments at 94 and 884). K-UI's own sound sources show no literal common-register write. levels() (885-939) falls back only for FAMILY_GEN2 (917-933)."
+   },
+   {
+    "id": "F13",
+    "verdict": "confirmed",
+    "evidence": "[measured] My run of mx_hist.py over docs/evidence/**/reports.txt gives MK-5114950 0F1F/0F0F, MK-5102050 and MK-57020 0D1F/0D0F, and T15113D 0F10/0F10, never 0. The B2 round-1 reports-2 and reports-3 (outside its glob) show the same values. In history-table.txt every earlier AUDIO64 row has guard 0 or '-'. Caveats: MX is only each slot's last reading. Toy Commander's LOST 8300 is the RESERVE layout (slot byte 0x83), not guard losses."
+   },
+   {
+    "id": "F14",
+    "verdict": "confirmed",
+    "evidence": "[measured] CD O MX E1F0E0F gives mixer[0]=0x0E0F and mixer[1]=0x0E1F, both level 14. [code] It is packed at toy_suite_report_save.inc:377. levels() runs on every PRIME/RUN heartbeat, including the placing heartbeat right after phase=PRIME (1567-1577). So the final, given-up episode did read the mixers."
+   },
+   {
+    "id": "F15",
+    "verdict": "partly",
+    "evidence": "[measured] RST 56 and LOST 61 in 238.3 s. [code] PRIME_FRAMES 4410 (291); Rule F1 returns before the key-on (1585-1588); guards() reads only words 0 and 28.",
+    "correction": "During a prime the player holds the play (kui_toy_cdda_player_hold at 1559; player 253-274) for up to HOLD_TICKS, counted from the first hold since the last key-on or RELEASE. So a restart is a gap of silence with little music skipped. The drive runs on only through the loss and wipe heartbeats, or when a burst outlasts the hold window."
+   },
+   {
+    "id": "F16",
+    "verdict": "partly",
+    "evidence": "[measured] TK 0, DRP 0, CLK 0, UND 0; the final reason is RING/GUARD. [record] docs/cdda-background-test-93.md:94-107 and reading.md:685 show the 'untouched' proof covered this exact image (1.90b.1, af8f9044...) with three synthetic parameter sets per command.",
+    "correction": "The report keeps only the final silence's reason. The reasons of the other 4-5 give-ups, and any other SILENT (for example a driver change, whose count H1 no longer prints), are not shown, so 'nothing else' is proven only for the final one. The owner's 'killed' fits a burst of restarts (each keys the music off) as well as a 9th loss. The model does not cover the game's own SH4-side writes into sound RAM, or driver commands with the game's real parameters."
+   },
+   {
+    "id": "F17",
+    "verdict": "partly",
+    "evidence": "[model] Volume 50 gives level 6, and level 14 means 112-119 (confirmed). [program] The default of 50 applies only when no saved block is loaded (load at 0x8c01fa52).",
+    "correction": "The owner's saved Music Volume is unknown. The 3 dB step is not recorded in the repository, and I did not verify it. 'Completely absent' is explained by the measured SILENT time, not by a level-6 play."
+   },
+   {
+    "id": "F18",
+    "verdict": "confirmed",
+    "evidence": "[code] The save code packs cap(rearms,15)<<12 into O ST. O.spare is cleared at toy_cdda_output.c:1535 (LEND && SPARE) or 1537; the agent cited 1538. This report's decoder lines read 'keys dropped in the play 9' and 'ADPCM in a place of the table's', while RT gives 0x00D000."
+   },
+   {
+    "id": "F19",
+    "verdict": "confirmed",
+    "evidence": "[record] docs/cdda-h1-delivery.md:18-22 (the DRIVER RESTARTS row is dropped and the count kept) and the room table at about lines 119-125 (8 bytes of code and 32 of data left)."
+   }
+  ],
+  "mechanism_verdict": "partly",
+  "mechanism_note": "The core of Candidate A holds.\n- [measured] There were 61 guard losses, rearms 9 and SILENT/RING/GUARD at the save. At least about 117 s of SILENT heartbeats ran while the drive played.\n- [code] The 9th loss in an episode silences the music. Only three things revive it: a PAUSE then RELEASE, a new PLAY, or the gdFs resume's re-PLAY.\n- [program] The in-game pause menu sends PAUSE, then volume steps, then on exit a RELEASE (or a conditional re-PLAY). So A explains the absent music, the music popping in on leaving the menu, the choppiness (restarts) and effects 'killing' it (losses).\n\nCandidate B is rightly called unsupported. The last mixer level is 14, and every AUDIO64 restart is followed by a volume send. B is not excluded for the start of the session, though: the report keeps only the last mixer reading.\n\nRoute C is refuted. The session function 0x8c02af30 always calls DC_PlayCDTrack(5) at the front-end entry between its stop and the mission's DC_PlayCDTrack, so every mission gets a PLAY.\n\nThe counts fit A alone. Two passes of the session function, each with 2 PAUSEs (the session stop and the transition stop) and 2 PLAYs (track 5 and the theatre track), plus 7 pause-menu visits give exactly PLAY 4, PAUSE 11, RELEASE 7 and track 7 at the save. The PICKUP must fall before the last PLAY. One pass with 9 visits, 2 of them resumed by re-PLAY, also fits.\n\nThe MANATEE 2 movie switch cannot have cost a live ring. The transition stops the CD at 0x8c020a52/0x8c020acc before each movie call (0x8c020a7c, 0x8c020b1c, 0x8c020b3e), and intro.sfd plays from the boot routine (0x8c05f688) before any PLAY.\n\nBound and citation corrections are in F3, F4, F6, F11, F15 and F16.",
+  "missed": [
+   "[program] Route C's premise. The session function 0x8c02af30 has this order: stop at 0x8c02af72; AUDIO64 restart and volume at 0x8c02b13c/0x8c02b140; front-end entry at 0x8c02b15a, which always reaches DC_PlayCDTrack(5) at 0x8c0208c2; transition at 0x8c02b16a; mission DC_PlayCDTrack at 0x8c02b348; return at 0x8c02b378. The boot routine runs the per-frame loop 0x8c02b3bc until @0x8c0804d4==0x1a0a, then calls 0x8c02af30 again (0x8c05f7e0-0x8c05f7ec). So the mission's track always differs from the last one played (5). This removes route C, fix option 3's premise and open question 3.",
+   "[inference] The counts are matched exactly without route C. Two session passes plus 7 pause-menu visits give PLAY 4, PAUSE 11, RELEASE 7 and track 7 at the save, with the one PICKUP before the 4th PLAY. Alternatively, one pass with 9 visits, 2 of whose exits re-PLAYed.",
+   "[program] The gdFs +108 resume (0x8c09134e-0x8c09139a) re-sends PLAY/PLAY2 of the saved range instead of RELEASE when the flag at (58,obj) is set, @0x8c4dee04==@0x8c4dee08 and @(44,obj)>=0x10001. So pause-menu exits can show up in the PLAY count, not the RELEASE count.",
+   "[program] AUDIO64 restarts on every session pass: 0x8c04ce6c at 0x8c02b13c, 0x8c0166b8 in the front-end entry, and after each transition movie. Each restart comes after a CD stop and is followed by a volume send. F11 mislabels this, and the ruled-out item on driver re-starts leaves it out.",
+   "[program] I checked and excluded the MANATEE 2 movie interlude as the ring's writer: the CD is always stopped before each movie, and the boot intro precedes any PLAY.",
+   "[program] The restore path's trigger is one of 12 bytes from 0x8c142f79 equal to 0x38 while @0x8c080650==0, @0x8c080584==1 and @0x8c080648==1. It sets pause state 3 and reverts both volumes to the pause-entry backup before acCdSetVolume and resume-all. Pause-menu item 6 (0x8c0341d8) sets @0x8c080650, which blocks this path, and leaves without resume-all.",
+   "[measured+code] At least 8 placements lost their ring before their key-on (KEY 53 against E+56 primes). So losses also come within a fraction of a second of placement, which matters for fix option 2. The report cannot time them.",
+   "[record] Test 93's untouched proof (test-93.md:94-107) covered this exact driver image, 1.90b.1 (reading.md:685), but only with synthetic parameters. The writer is therefore most plausibly the game's own SH4-side writes into sound RAM or game-specific driver parameters. This is not established.",
+   "[measured] The report keeps only the final silence's reason. The causes of the earlier 4-5 silences, and any driver-change silences (no longer printed in H1), cannot be read from it."
+  ],
+  "fix_option_notes": [
+   "Option 3 rests on the refuted route C. Telling the owner that a mission restart or a same-theatre mission starts with the CD paused would be wrong: every pass of 0x8c02af30 sends PLAY(5) and then the mission's PLAY. 'Music Volume 50 is quiet by design' also rests on an unrecorded dB step and an unknown saved value.",
+   "Option 2 assumes the give-ups came from late losses. The report shows at least 8 placements lost before their key-on, i.e. early losses. A first-second-of-run rule (O.played is per ring) would still count those, so its expected effect (ending the 2-minute silences) is not established. It also removes the only bound on how often the reader rewrites 0xD000-0xFFFF over the game's data.",
+   "Option 5: R2 (paused time) was aimed at route C and is worth less now. R1 (the lowest keyed level) and R3 (the first lost guard's line and word) remain the useful additions. R0's give-up count can only be a range (5-6), because broken-ring restarts are not printed separately.",
+   "Option 1: reserving space in the game's allocator assumes Spec Ops has a sound-memory allocator that can be patched; that is not shown. Test 93's model of this exact image supports the premise that the driver is not the writer, but only with synthetic parameters."
+  ]
+ }
+}

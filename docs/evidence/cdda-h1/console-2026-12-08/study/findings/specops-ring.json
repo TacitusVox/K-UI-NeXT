@@ -1,0 +1,414 @@
+{
+ "key": "specops-ring",
+ "found": {
+  "question": "Spec Ops US (slot 006): who writes into sound RAM 0xD000..0xFFFF while the game plays, overwriting the CD music reader's ring and its guard lines 61 times, and is there any place in this game's sound RAM that it provably never writes?",
+  "answer": "[program+model] The writer is the AUDIO64 driver's own command history. For every command it writes a 16-byte record at 0xC800 plus the word at 0xB40C, then four 0xFFFFFFFF words after it, and stores (index+16)&0x7FF. The driver never initializes that word, so if the index starts off the 16-byte grid, every 128th command stores 0xFFFFFFFF and then 0 into 0xD000, the reader's leading guard word. [program] Spec Ops starts the driver off the grid because every movie (intro.sfd and five mission .sfd files) ends in the sd library's finish, which holds the sound CPU in reset and fills all 2 MiB of sound RAM with the word 0x44504d44; the AUDIO64 install that follows writes only 0..0x5160 and 0x30040. [model] Over that fill, the driver's start-up leaves the index at 0x744. Then 1,000 commands with 4,528 FIQs stored into 0xD000 sixteen times (commands 11, 12, 139, 140, ...) and nowhere else in 0xD000..0xFFFF; over cleared memory (the only condition Test 93 read) they stored nothing there. [code+record+inference] Each store costs a restart, which is the choppy music, and the ninth in one epoch silences the music (RING_GUARD) until a pause or release such as the volume change. That fits the 61 guard losses, rearms 9 and silence at the save, and losses that follow the game's sound commands, i.e. its sound effects; the Toy Commander and Toy Racer programs, which lost no guard at the same place, link no sd library and no such fill. [program] No other path writes 0xD000..0xFFFF while AUDIO64 runs, and the sd writers run only in movies, where the reader sees one loss per movie. [program+model] 0xD010..0xFFFF (0x2FF0 bytes, 16 short of today's 0x3000 ring) is written by no path once the index is masked, and 0x1F4000..0x1FFFFF is a second candidate proved by program reading only. [unmeasured] Not established on the console: which guard word failed, the game's command rate (about 16-33 a second would be needed), the index at first boot, and where MANATEE2 leaves the DSP ring after a movie.",
+  "mechanism": "M1 [program] At the end of every movie the movie function 0x8c0225ce calls the sd finish 0x8c08ca10 (at 0x8c0227a0). The finish calls 0x8c0a17b0, which holds the ARM in reset (0x8c0a113c) and has the G2 helper 0x8c0ab5d4 write 0x80000 words from 0xA0800000 from the fixed source word at 0x8c0d68ac, which is 0x44504d44 and is never stored to. The sd init 0x8c08c87c does the same fill before MANATEE2.\nM2 [program] The game then reinstalls AUDIO64: 0x8c0209cc calls the movie at 0x8c020b1c/0x8c020b3e and the sound init 0x8c022ef8 right after (0x8c020b24/0x8c020b42). Its loaders 0x8c0623e8/0x8c062530 name audio64.drv, and the install uploads only 0..0x5160 and zeroes 0x30040. So 0xB000..0xFFFF still hold the fill: the history index at 0xB40C, the command ring at 0xB200 and the notify byte at 0xB400.\nM3 [model] The driver starts. Its main loop (0x16c) sees the filled notify byte and takes the 32 filled ring entries, which are code 0x44 and do nothing. The first history record goes to 0xC800+0x44504d44 (outside sound RAM; on hardware some mirror), and the index ends at 0x744, which is 4 off the 16-byte grid. Over the fill, the DSP ring set-up at 0x4a8 is skipped because byte 0xBF01 is non-zero, so 0x2804 is not written.\nM4 [program] The index only ever moves by +16 mod 0x800 (driver 0x3a88-0x3a94), so it stays off the grid for the rest of the session. Every later install over the fill gives the same start.\nM5 [model] Every 128 commands the index reaches 0x7F4. The end marker (0xFFFFFFFF x4, pc 0x3ab0) and then the next record, whose fourth word is [0xB410]=0 (pc 0x3a7c), cover 0xCFF4..0xD003 and store into 0xD000. Nothing else in 0xD000..0xFFFF is written.\nM6 [code] At the next heartbeat, guards() reads 0xD000 with a single read, finds it is not 0x4B434452, and counts a lost guard. With rearms 8 or fewer it restarts: the music stops and the ring is placed, wiped and primed again at the same place, 0xD000. At the ninth loss of one epoch it goes SILENT with WHY_RING/RING_GUARD; a pause or release starts a new epoch (toy_cdda_output.c:728-739, 1514-1540).\nM7 [inference] The game sends driver commands for its sounds (key-ons, volume, pan, per-frame updates), so the crossings follow sound activity. The owner hears a gap when effects play and silence after nine; the volume change in the pause menu begins a new epoch and the music 'pops in', still choppy.\nM8 [inference] A driver started over cleared or grid-aligned memory never reaches 0xD000. That is why Test 93's reading (cleared memory) and the Toy programs (no sd fill) show none of this.",
+  "findings": [
+   {
+    "id": "F1",
+    "claim": "Driver identity: AUDIO64 1.90b.1, date text 1999.10.29, version word 00625A01, date hash 1880, 20,824 bytes, SHA-256 af8f90440edceacf33a90d094c9b570d8d40c2774a5f6067953277859a6ba413. It is in the AUDIO64-lineage set read for Tests 90/93, but those readings ran only over cleared memory.",
+    "evidence": "drv_run.log (sha/version/hash); docs/evidence/cdda-background-test-90/survey-driver-check.log:7; docs/evidence/cdda-background-test-90/console-2026-11-28/reading.md:685; docs/cdda-background-test-93.md:85-120 (start-up needs cleared memory; clear routine 0x340 never called)",
+    "kind": "record",
+    "confidence": "high"
+   },
+   {
+    "id": "F2",
+    "claim": "The history index at 0xB40C is never initialized by the driver. Its only reference is the history writer's literal, and the routine that would clear 0xB000..0xFFFF (0x340) has no caller.",
+    "evidence": "audio64.dis: literal =0xb40c only at 0x3a4c; other 0xB4xx literals are 0xb408 (0x148), 0xb410, 0xb404, 0xb41c, 0xb402, 0xb450, 0xb474/5; 'mov #0xb400' uses at 0x16c/0x39e0/0x39f4 touch only byte 0xB400",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F3",
+    "claim": "The history writer reads the index unmasked and stores a 16-byte record at 0xC800+index. It then stores (index+16)&0x7FF and writes four 0xFFFFFFFF words at 0xC800+new index, for every command the loop takes from the ring at 0xB200. Once masked, the history reaches at most 0xD00E, and reaches 0xD000 only when the index is off the 16-byte grid.",
+    "evidence": "audio64.dis 0x3a48-0x3ab0 (ldr r7,[0xb40c] at 0x3a50 unmasked; record 0x3a5c-0x3a7c; and 0x7ff at 0x3a8c-0x3a94; end marker 0x3aa0-0x3ab0); command loop 0x39e0-0x3a38; main loop 0x16c-0x184",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F4",
+    "claim": "On the unicorn model over cleared memory, start-up, 1,000 no-op commands (code 0x40) and 4,528 FIQs store nothing in 0xD000..0xFFFF. Over memory filled with 0x44504d44, start-up takes 32 filled ring entries and leaves [B40C]=0x744. The commands then store into 0xD000 16 times (commands 11,12,139,140,267,268,395,396,...; pcs 0x3ab0 value 0xFFFFFFFF and 0x3a7c value 0) and nowhere else in the range. A 0xA5A5A5A5 fill gives 8 stores at 0xD001 in 400 commands; unicorn stores unaligned, and hardware word stores would land on 0xD000 (inference).",
+    "evidence": "scratch drv_hist.py runs (fill 00000000 / 44504d44 / a5a5a5a5); drv_hist.log (1,000 commands + 4,528 FIQs)",
+    "kind": "model",
+    "confidence": "high"
+   },
+   {
+    "id": "F5",
+    "claim": "The sd library's finish 0x8c08ca10, called at the end of the movie function (0x8c0227a0), holds the ARM in reset and fills all 2 MiB of sound RAM with 0x44504d44, not zero. It does this through 0x8c0a17b0: helper 0x8c0ab5d4 with source 0x8c0d68ac, destination 0xA0800000, unit 4, 0x80000 words, source step 0 and destination step 1. The source word has one reference (pool 0x8c0a17e0, load 0x8c0a17c0) and no store. sd init 0x8c08c87c also calls 0x8c0a17b0 (0x8c08c8c6).",
+    "evidence": "specops.dis 0x8c0a17b0-0x8c0a17ce, 0x8c08ca8a-0x8c08ca92, 0x8c0227a0; findval: 0x8c0d68ac referenced once; helper prologue 0x8c0ab5ee-0x8c0ab628 decodes the two step modes (loop not traced)",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F6",
+    "claim": "After a movie the game reinstalls AUDIO64 over that fill. 0x8c0209cc calls the movie (0x8c020b1c, 0x8c020b3e) and right after it the sound init 0x8c022ef8 (0x8c020b24, 0x8c020b42), whose loaders 0x8c0623e8/0x8c062530 name audio64.drv. The install uploads 0..0x5160 and zeroes 0x30040 only. The sound init is also reached from 0x8c0166ee and 0x8c04ce74.",
+    "evidence": "callers.py walk; specops.dis 0x8c020a76-0x8c020b42; string audio64.drv at 0x8c079ca4 referenced at 0x8c062408 and 0x8c06259e; earlier reading of acSystemInstallDriver",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F7",
+    "claim": "The game plays movies at the intro and before missions: 1ST_READ.BIN names intro.sfd, antarctica.sfd, nkorea.sfd, pakistan.sfd, thailand.sfd, germany.sfd and manatee2.drv.",
+    "evidence": "strings at 0x8c06f4b8..0x8c06f590 and 0x8c078804",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F8",
+    "claim": "Under the fill, the driver does not write 0x2804: 0x4a8 returns when byte 0xBF01 is non-zero, and start-up sets that byte to 0xFF only afterwards. It writes 0x2040=0 and 0x2044=0, and its DSP program select reads the bank pointer [0xC200]=fill, a wild read. Over cleared memory it writes 0x2804=0x6020 (RBP 0x20 -> 0x10000, RBL 3 -> 128 KiB, assuming 2 KiB RBP units), 0x2040=0 and 0x2044=0, with [C288]=0x10000 and [C28C]=0x20040. amInit's command 0x3E later sets 0x2040=0x1F0F and 0x2044=0x1F1F.",
+    "evidence": "drv_hist.py 'chip regs written' lines for both fills; audio64.dis 0x4a8-0x4b4, 0x638, 0x694-0x69c, 0x3fa8-0x3fb8; earlier reading of 0x3E",
+    "kind": "model",
+    "confidence": "high"
+   },
+   {
+    "id": "F9",
+    "claim": "The reader reads the four guard words 0xD000, 0xD01C, 0xFFE0 and 0xFFFC with single reads. A loss restarts the ring at the one spare place, 0xD000, and the ninth loss in an epoch silences with WHY_RING/RING_GUARD. The spare's comment assumes the history ends at 0xCFFF; it can reach 0xD00E.",
+    "evidence": "src/loader/toy_cdda_output.c:261-268 (SPARE_AUDIO64 0xd000), 275, 289, 314 (REARMS 8), 414-418 once(), 728-739 guards(), 1514-1540",
+    "kind": "code",
+    "confidence": "high"
+   },
+   {
+    "id": "F10",
+    "claim": "The report for slot 006 shows: 61 rings lost to a guard; 56 rings begun again, all 'for a key dropped, a guard lost or bytes lost in a fill'; silent, with reason 'a guard line overwritten' and 9 keys dropped in the play; 4 PLAY, 11 PAUSE, 7 RELEASE; ring at 0x00D000 with 12,224 frames a plane; 238.3 s of music; about 122 s of silent play while the drive played; 0 heartbeats skipped for a G2 transfer; mixers 0E0F/0E1F.",
+    "evidence": "docs/evidence/cdda-h1/console-2026-12-08/reports.txt:226-268",
+    "kind": "record",
+    "confidence": "high"
+   },
+   {
+    "id": "F11",
+    "claim": "The rate fits but is not measured. One crossing per 128 commands gives 1 or 2 losses, so 61 losses in about 238 s of music need about 16-33 driver commands a second while music played. Losses cluster wherever the game's sound commands do.",
+    "evidence": "F3/F4 arithmetic against F10; command rate not recorded by the reader",
+    "kind": "inference",
+    "confidence": "medium"
+   },
+   {
+    "id": "F12",
+    "claim": "The three AUDIO64 programs that lost no guard at 0xD000 (Toy Commander MK-5102050 and MK-57020, Toy Racer MK-5114950) have no 'manatee'/'.sfd' strings, no 0x44504d44 word, and one ARM-reset literal each (their AUDIO64's). Spec Ops has the fill word (0x8c0d68ac, 0x8c08c974) and two extra ARM-reset literals (0x8c0a11a4, 0x8c0a1218).",
+    "evidence": "strings.py/findval.py over 1GUTH.BIN x2 and 1TOYRACE.BIN; their drivers 477ede37... (00645001) and 5f99adac... (00685a01); history-table zero losses",
+    "kind": "program",
+    "confidence": "high"
+   },
+   {
+    "id": "F13",
+    "claim": "No other path writes 0xD000..0xFFFF while AUDIO64 runs. Every driver handler store is bounded below 0xD000 and the history below 0xD00F. The DSP ring is 0x10000..0x2FFFF while AUDIO64 sets it. Host writes go to 0..0x5160, 0x30040, the command ring 0xB200..0xB3FF (32-entry index), and allocator blocks in [0x30040, 0x1F4000). Neither the driver nor the game has an AICA-DMA (0x2880-0x288C) literal, and the game has no AICA 0x2804 or 0x2800-base literal. The game's only sound-RAM base writers are the AUDIO64 host (base word at 0x8c4c02e0) and the sd library (0x8c0cb254, 0x8c0ced2c, 0x8c0d0e08, 0x8c0a17b0), which is reached only through sd init 0x8c0221fe/0x8c08c87c and finish 0x8c08ca10 in the movie path, plus sd-internal tables.",
+    "evidence": "rangeval.py scans (AICA literals: only 0xa0702c00 x3, 0xa07028bc, 0xa07028b4, 0xa0703bfc, 0xa07033fc); callers.py walks; audio64.dis literal census (0x8028xx: 00,01,04,08,0c,90,9c,a4-bc); earlier driver/host reading",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F14",
+    "claim": "How a movie looks to the reader: while MANATEE2 runs, the ARM is reset or another driver is present, so the reader stops. After AUDIO64 returns, the family is unchanged and the next play's first heartbeat finds the guard filled: one loss and a restart, because O.placed survives the stop. Movies alone explain at most about 6 of the 61 losses. The rest come from the misaligned history afterwards.",
+    "evidence": "F5-F7; toy_cdda_output.c stop()/restart() 1281-1311 and 1514-1540; driver() 521-545",
+    "kind": "inference",
+    "confidence": "medium"
+   },
+   {
+    "id": "F15",
+    "claim": "After each start over the fill, the first unmasked history record goes to 0xC800+0x44504d44 (model 0x44511544). On hardware it lands at a mirror that is not established (0x111544 if only the low 21 bits decode, inside the game's sample heap): a one-time 16-byte stray store per install, not in the ring.",
+    "evidence": "drv_hist.py 'accesses outside sound memory' (pc 0x3a60); AICA ARM address decode not verified",
+    "kind": "inference",
+    "confidence": "low"
+   },
+   {
+    "id": "F16",
+    "claim": "Free place 1: 0xD010..0xFFFF (0x2FF0 bytes) is written by no AUDIO64, host, allocator or DSP path once the history index is masked. The exposures are the one unmasked record per driver start and a DSP program loaded after a movie with MANATEE2's ring setting (open). 0xD000..0xD00F is not free. A ring of 64 + 2x6,104 bytes (12,208 frames a plane) fits.",
+    "evidence": "F3, F4, F13; ring_size = 2*GUARD_BYTES + 2*plane_bytes, ADPCM UNIT 8 (toy_cdda_output.c:275-285, 433-440)",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F17",
+    "claim": "Free place 2: 0x1F4000..0x1FFFFF (48 KiB) lies above amHeapGetInfo's constant limit and the game allocator's bound, and no driver or host path writes it. Movies fill it like every place. This is proved by program reading only.",
+    "evidence": "earlier allocator reading ([0x30040, 0x1F4000)); corpus: 72 programs end their heap at 0x1F4000, 49 at 0x200000",
+    "kind": "program",
+    "confidence": "medium"
+   },
+   {
+    "id": "F18",
+    "claim": "The history layout (128 records of 16 bytes at 0xC800, index at 0xB40C, four 0xFFFFFFFF words after the newest) is the same in all 18 standalone AUDIO64 builds. Any of them that starts over memory whose word at 0xB40C is off the 16-byte grid will store into 0xD000..0xD00E.",
+    "evidence": "docs/evidence/cdda-background-test-95/study/driver.md:140-142; docs/handoff-cdda-toy-commander-study.md:92-93",
+    "kind": "record",
+    "confidence": "high"
+   },
+   {
+    "id": "F19",
+    "claim": "MANATEE2.DRV (36,160 bytes, 11c89eaa...) has a 0x20-byte SDRV header and writes 0x2804 from its shadow word at 0x13F10 (file offset 0x938). Its start-up did not run on the model, so its DSP ring setting is not established.",
+    "evidence": "man2.dis 0x8f8-0x950; man2_dsp.py (start-up returned at pc 0)",
+    "kind": "program",
+    "confidence": "low"
+   }
+  ],
+  "ruled_out": [
+   {
+    "alternative": "The reader's own fill or wipe overwriting its guards",
+    "why": "[code] put() lets stores reach only the placed ring and two channels' registers, and wipe() covers ring+32 to end-32 (toy_cdda_output.c:454-468, 803-807). [record] The Toy programs at the same 0xD000 place lost no guard despite up to 9,194 lost bytes and 65,535 overruns."
+   },
+   {
+    "alternative": "G2 DMA by the game (SH-4 0xA05F7800 channels)",
+    "why": "[record] 0 heartbeats were skipped for a G2 transfer (reports.txt:259). [program] acG2Fill is unreferenced, and the game's transfer manager 0x8c022cb4 only suspends and resumes."
+   },
+   {
+    "alternative": "AICA internal DMA (0x2880-0x288C, which can zero or copy into sound RAM)",
+    "why": "[program] The driver's only 0x2800-base store is at offset 0 (0x120, 0x5e0, 0x6a0, 0x3ddc), it has no 0x80288x literal, and the game has no AICA-DMA literal at all."
+   },
+   {
+    "alternative": "The AICA DSP ring while AUDIO64 sets it",
+    "why": "[program+model] 0x2804 is written only by start-up (0x4a8/0x4ddc), with 0x6020 giving a ring at 0x10000..0x2FFFF, and the game holds no 0x2804 literal. [inference] A DSP writer would also lose a guard at every heartbeat, not every few seconds. (After a movie: open question.)"
+   },
+   {
+    "alternative": "Host library or game-allocator uploads (banks, streams, DSP programs)",
+    "why": "[program] The install writes 0..0x5160 and 0x30040, the command sender is bounded to 0xB200..0xB3FF, and blocks come from [0x30040, 0x1F4000). [program] The only 0xA08xxxxx literals are the host's range check (0x8c064ab8) and its base word set-up (0x8c064f30)."
+   },
+   {
+    "alternative": "The sd library (MANATEE2/Sofdec) writing during play",
+    "why": "[program] Its sound-RAM writers are reached only through sd init/finish in the movie function 0x8c0225ce and sd-internal tables. [code] A movie shows the reader a driver change and then a single loss, not 61."
+   },
+   {
+    "alternative": "MANATEE2's own leftovers at 0xB40C after a movie",
+    "why": "[program] The sd finish fills all 2 MiB after MANATEE2 stops, so the driver restarts over the fill word, not MANATEE2's data."
+   },
+   {
+    "alternative": "Driver command handlers with real parameters over cleared memory",
+    "why": "[record] Test 93's reading (every code, three parameter sets, 24 images) found no store in 0xD000..0xFFFF. [program] Every handler store is bounded below 0xD000 and the history below 0xD00F. Untested: handlers with real parameters over the fill (a filled pointer would point near 0x104D44 or a mirror, not the ring; inference)."
+   },
+   {
+    "alternative": "False reads of the guard words as the main cause",
+    "why": "[code] guards() uses single reads, so a bus glitch could count. [model] But a real store at 0xD000 every 128 commands accounts for the losses, and the same reader at the same place saw none in the Toy programs. Not excluded as a minor contributor."
+   }
+  ],
+  "open_questions": [
+   {
+    "question": "On the console, which guard word fails and what value does it hold? Prediction: 0xD000, holding 0x00000000 or 0xFFFFFFFF, with [0xB40C]&0xF = 4 after any movie.",
+    "how_to_settle": "A diagnostic report row with the first failing guard word's address and value and the word at 0xB40C at placement (all reads), then one Spec Ops run.",
+    "cost": "One reader build and one console run. Needs the owner's go-ahead; not done."
+   },
+   {
+    "question": "How many driver commands a second does Spec Ops send during play? About 16-33 a second is needed to give 61 losses in about 238 s of music.",
+    "how_to_settle": "In the same diagnostic, the advance of [0xB40C] per minute (read only).",
+    "cost": "The same run as above."
+   },
+   {
+    "question": "What is the index at the first AUDIO64 start, before the intro movie (K-UI's leftovers)? Do losses occur before any movie?",
+    "how_to_settle": "In the same diagnostic, record [0xB40C] at the first placement.",
+    "cost": "The same run as above."
+   },
+   {
+    "question": "After a movie AUDIO64 skips its DSP ring set-up (0xBF01 is non-zero), so 0x2804 keeps MANATEE2's setting. Does Spec Ops then load a DSP program (bank set 0x9B / select 0x84), and does MANATEE2's ring cover 0xD010..0xFFFF?",
+    "how_to_settle": "Program reading: MANATEE2's set-up of its shadow word 0x13F10, and the game's use of the AUDIO64 DSP commands. A DSP writer would lose the guard at every heartbeat, which the report does not show.",
+    "cost": "About an hour of offline reading, no console."
+   },
+   {
+    "question": "Is 0x8c0ab5d4 with source step 0 truly a fill? Only its argument decoding was read.",
+    "how_to_settle": "Trace its loop.",
+    "cost": "About 15 minutes of reading. If it were a copy, the source bytes after 0x8c0d68ac are still non-zero, so the index would still be off the grid unless by chance."
+   },
+   {
+    "question": "How many admitted AUDIO64 programs link the sd library's fill and are exposed in the same way?",
+    "how_to_settle": "A read-only sweep of the 426-program corpus for the fill word, the sd ARM-reset sites and .sfd names.",
+    "cost": "Minutes of compute. Not done, per the owner's rule to ask first."
+   },
+   {
+    "question": "Where does the one unmasked history record per driver start land on hardware (0xC800+0x44504d44)?",
+    "how_to_settle": "AICA ARM address-decode documentation, or a console peek.",
+    "cost": "Low priority. It is a single 16-byte stray store, probably in the sample heap."
+   },
+   {
+    "question": "The RBP unit (2 KiB) used to place AUDIO64's DSP ring at 0x10000.",
+    "how_to_settle": "Hardware documentation. [inference] The driver's own addr>>11 and its layout imply it.",
+    "cost": "Reading only."
+   }
+  ],
+  "fix_options": [
+   {
+    "option": "A. Start the AUDIO64 ring after the history's overflow",
+    "changes": "SPARE_AUDIO64 0xD000 -> 0xD010 and the AUDIO64 ring to 0x2FF0 bytes (12,208 frames a plane, or the next multiple the fill needs); guards at 0xD010..0xD02F and 0xFFE0..0xFFFF; update the audio64 output test/model.",
+    "reach": "Every AUDIO64 game the reader admits: all 18 standalone builds share the 0xC800/0xB40C/0x7FF history.",
+    "expected_effect": "[inference] The history (at most 0xD00E) no longer reaches a guard, so Spec Ops' recurring losses, restarts and RING_GUARD silences from this cause stop. One loss per movie remains.",
+    "cost": "Two constants and a test update, one build, and one console run on Spec Ops plus a Toy Commander check.",
+    "risk": "Low: 16 frames less per plane (about 0.36 ms). No new place is exposed."
+   },
+   {
+    "option": "B. Re-align the driver's history index when the reader takes AUDIO64",
+    "changes": "On take, read [0xB40C]; if index&0xC != 0, store index&0x7F0 and verify by read-back. put() needs a one-word exception outside the ring.",
+    "reach": "Every AUDIO64 game.",
+    "expected_effect": "[inference] Stops the spill at its source, so 0xD000..0xD00F also stays clean.",
+    "cost": "Code, a host model and a race-window test.",
+    "risk": "Medium. It breaks the reader's rule of never writing driver memory, and a store can race the ARM's read-modify-write of the index (needs a repeat until stable)."
+   },
+   {
+    "option": "C. Treat a history-shaped loss as no loss",
+    "changes": "If only 0xD000..0xD00F of the leading line changed, and to 0 or 0xFFFFFFFF, rewrite the guard without restart and without spending a rearm.",
+    "reach": "Every AUDIO64 game.",
+    "expected_effect": "[inference] No gaps or silences from the spill.",
+    "cost": "Small: read all 8 words of the line.",
+    "risk": "Medium. It can mask a real overwrite with those values, and it keeps a guard the driver shares."
+   },
+   {
+    "option": "D. Move the ring above the heap limit (0x1F4000..0x1F6FFF)",
+    "changes": "A second AUDIO64 place, chosen per program when its heap limit is 0x1F4000.",
+    "reach": "Only AUDIO64 programs whose heap ends at 0x1F4000 (72 in the corpus; the 49 ending at 0x200000 have no such room). Needs a per-program proof.",
+    "expected_effect": "[inference] Leaves the history's neighbourhood entirely.",
+    "cost": "Place selection plus per-program checks.",
+    "risk": "Medium: the place is proved by program reading only."
+   },
+   {
+    "option": "E. Diagnostic first",
+    "changes": "A report row with the first failing guard word (address and value) and [0xB40C] at placement and per minute. Reads only.",
+    "reach": "Diagnostic, for any AUDIO64 game.",
+    "expected_effect": "Confirms or refutes the history mechanism and gives the command rate.",
+    "cost": "One build and one console run (owner's go-ahead).",
+    "risk": "Low. It uses report room."
+   },
+   {
+    "option": "F. Re-place without counting a loss after a driver stop",
+    "changes": "Clear O.placed at stop/OFF so the first play after a movie places afresh.",
+    "reach": "Every family.",
+    "expected_effect": "[inference] Removes the one loss per movie. It does not touch the recurring spill.",
+    "cost": "Small.",
+    "risk": "Low. It is a separate behaviour change."
+   }
+  ],
+  "scratch_files": [
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/drv_hist.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/drv_hist.log",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/drv_run.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/drv_run.log",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/callers.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/rangeval.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/findval.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/strings.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/armdis.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/audio64.dis",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/specops.dis",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/man2.dis",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/man2_dsp.py",
+   "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/specops-ring/corpus.py"
+  ]
+ },
+ "verified": {
+  "verdicts": [
+   {
+    "id": "F1",
+    "verdict": "confirmed",
+    "evidence": "[program] I read Spec Ops' AUDIO64.DRV in place: 20,824 bytes, SHA-256 af8f9044...a413, word 0x00625A01 at 0x20 and date text 1999.10.29 at 0x50. Those are the words driver() hashes (toy_cdda_output.c:521-533). [measured] The report for slot 006 shows V 625A01 and ID 3F3E1880, i.e. hash 1880 and channels 62/63 (docs/evidence/cdda-h1/console-2026-12-08/reports.txt). [record] survey-driver-check.log:7 and console-2026-11-28/reading.md:685 list this build. reading.md:719 and the second reading in cdda-background-test-93.md start the driver over cleared memory only."
+   },
+   {
+    "id": "F2",
+    "verdict": "confirmed",
+    "evidence": "[program] I scanned every word of the image for branch targets and address words. Nothing reaches 0x340, the 0xB000..0xFFFF clear, or 0x35c, the 0xC000 clear. The only computed jumps are at 0x1dc, 0x3ad4 and 0x3af0, and they go through tables of branch instructions that the scan covers. The one load of the 0xB40C literal is at 0x3a4c. The other stores into the status block cannot reach 0xB40C: the word at 0xB408 (0x14c, value 0x30040), the word at 0xB400 (0x39e8, value 0) and the FIQ count at 0xB41C (0x234). [model] In my re-run, start-up over the fill leaves [B40C] at the fill word plus 32 records, which is 0x744."
+   },
+   {
+    "id": "F3",
+    "verdict": "confirmed",
+    "evidence": "[program] I read 0x3a4c-0x3ab0. r7 = [0xB40C] is used unmasked, and the record goes to 0xC800+r7 (0x3a5c-0x3a7c). The record's fourth word is a copy of [0xB410], which is then zeroed at 0x3a84. The new index (r7+16)&0x7FF is stored at 0x3a88-0x3a94, and four 0xFFFFFFFF words go to 0xC800+new index (0x3aa0-0x3ab0). Dispatch follows at 0x3ab4. Codes 0x40-0x7F return at 0x3acc, so 0x40 and 0x44 do nothing after writing their record. The main loop at 0x16c-0x184 calls 0x39e0 while byte 0xB400 is non-zero.",
+    "correction": "The bound needs one refinement. 0xD00E is the bound in unicorn, which stores unaligned words. On ARM7 a word store ignores address bits 0-1 [inference from the architecture], so on hardware the masked history reaches at most 0xD00B. It reaches 0xD000 only when index bits 2-3 are non-zero (index&0xC). Being off the 16-byte grid is therefore necessary but not sufficient. Spec Ops' index (4 mod 16) reaches 0xD000 either way."
+   },
+   {
+    "id": "F4",
+    "verdict": "confirmed",
+    "evidence": "[model] I ran a copy of the agent's script from my folder (/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1r/agents/verify-specops-ring/drv_hist_copy.py) with 300 commands and FIQs on. With fill 0x44504d44, [B40C]=0x744 after start-up, and the only stores in 0xD000..0xFFFF are 6 at 0xD000, at commands 11, 12, 139, 140, 267 and 268 (pcs 0x3a7c and 0x3ab0, values 0 and 0xFFFFFFFF). There is one wild record at 0x44511544 (pc 0x3a60) and one wild read at 0x44504d44 (pc 0x3fb8), with 3,828 FIQs. With fill 0, [B40C]=0 and there are no stores. My own control used fill 0x44504d40, identical but on the grid: [B40C]=0x740 and no store in 0xD000..0xFFFF, so the low nibble alone decides. [program] The numbers check by hand: 0x744 = (0x44504d44 + 32x16) & 0x7FF, and crossings fall at commands 11+128n and 12+128n, which gives the 16 stores in 1,000 commands. I did not repeat the 1,000-command run or the 0xA5A5A5A5 run."
+   },
+   {
+    "id": "F5",
+    "verdict": "confirmed",
+    "evidence": "[program] I traced the loop of helper 0x8c0ab5d4 that the investigation left open. It keeps a fixed source and steps the destination by 4 bytes for 0x80000 words, i.e. it fills 2 MiB from 0xA0800000. So it is a fill, and the investigation's open question is closed. The word at 0x8c0d68ac is 0x44504d44, and its only reference is the pool word at 0x8c0a17e0. sd finish 0x8c08ca10 resets the ARM and fills (0x8c08ca8a/0x8c08ca90). It is called at 0x8c0227a0 in the movie function 0x8c0225ce. sd init 0x8c08c87c resets, fills, uploads the SDRV driver and releases the ARM. It is reached only through 0x8c0221fe, called from 0x8c022722 in the same movie function. The finding's confidence can be raised from medium."
+   },
+   {
+    "id": "F6",
+    "verdict": "confirmed",
+    "evidence": "[program] The movie function is called near 0x8c020a76, 0x8c020b18 and 0x8c020b3c, and for the intro at 0x8c05f684 (boot state 0x8c05f668). Sound init 0x8c022ef8 follows the movie directly only at 0x8c020b24 and 0x8c020b42. Its other callers are 0x8c0166ee (boot init, which runs before the intro, over K-UI's leftovers) and 0x8c04ce74 (state entry 0x8c04ce6c). The install 0x8c064e96 resets the ARM, uploads the image, releases it, polls [0xEC] and zeroes 0x30040. After that it reads header words 0xD0, 0xC8 and 0xE4 into its context (0x8c064fa6-0x8c064fcc). It clears nothing in 0xB000..0xFFFF.",
+    "correction": "Two movie calls are not followed directly by the sound init: 0x8c020a76 and the intro at 0x8c05f684. AUDIO64 comes back after them by a later install. After the intro that is most likely 0x8c04ce74, judged by the state flow but not traced. Every install after a movie is still over the fill, so the conclusion stands."
+   },
+   {
+    "id": "F7",
+    "verdict": "confirmed",
+    "evidence": "[program] I scanned the strings of 1ST_READ.BIN (847,492 bytes, sha 171b3fc09ffe...). It names intro.sfd, antarctica.sfd, nkorea.sfd, pakistan.sfd, thailand.sfd, germany.sfd, manatee2.drv and audio64.drv, and also midida.drv, which the finding omits. 'Before missions' is an inference from the names."
+   },
+   {
+    "id": "F8",
+    "verdict": "confirmed",
+    "evidence": "[program] 0x638 calls 0x4a8, which returns when byte 0xBF01 is non-zero (0x4a8-0x4b4). Start-up stores 0xFF to 0xBF01 only later, at 0x694-0x69c. Start-up writes 0 to 0x2040 and 0x2044 at 0x12c-0x138. The handler for command 0x3E (table entry 0x3bec leads to 0x3d40) writes 0x1F0F to 0x2040 and 0x1F1F to 0x2044. [model] In my re-run under the fill, the chip registers written are 2040=0, 2044=0 and 2800=0/F, with no 2804; [C200] keeps the fill, and the read at 0x44504d44 comes from pc 0x3fb8. Over cleared memory 2804=6020. [C288]=0x10000 and [C28C]=0x20040 in both runs. Not checked: that the game's amInit is the code that sends 0x3E."
+   },
+   {
+    "id": "F9",
+    "verdict": "confirmed",
+    "evidence": "[code] toy_cdda_output.c:261-268 has SPARE_AUDIO64 0xd000 and END_AUDIO64 0x10000. Its comment places the spare 'from the end of the command history (0xC800 and its 2 KiB...)', i.e. it assumes the history ends at 0xCFFF. Line 275 has GUARD_BYTES 32 and line 314 REARMS 8. guards() (728-739) steps 28 bytes when it only checks, so it reads words 0 and 28 of each line (0xD000, 0xD01C, 0xFFE0, 0xFFFC) with once(), a single read (414). After a loss, 1514-1535 increment lost_guard and then either restart (rearms <= 8) or go SILENT with WHY_RING/RING_GUARD; both paths clear O.placed and O.spare, and place() picks the same spare."
+   },
+   {
+    "id": "F10",
+    "verdict": "confirmed",
+    "evidence": "[measured] reports.txt:226-268 (slot 006). ST 39553 decodes as phase 3, why 5 (RING), family AUDIO64, rearms 9, detail 3 (GUARD). KEY RST is 0x35 (53 key-ons) and 0x38 (56 restarts), with drops, underruns and clock faults all 0. HB is 0x52B2 (21,170) and KB is 0xA061 (41,057 KiB = 238.3 s). SKIP is 0. MX is 0E1F/0E0F. LOST is 0x3D0000, i.e. 61 guards. P is 4 PLAY, 0 PLAY2, 11 PAUSE and 7 RELEASE. N gives 12,224 frames a plane. 7,292 heartbeats had no card visit (about 122 s). Note: 'keys dropped in the play 9' is the report tool's label for the rearms nibble; the KEY row shows 0 drops."
+   },
+   {
+    "id": "F11",
+    "verdict": "confirmed",
+    "evidence": "[inference] The arithmetic holds: 61 losses at 1 or 2 per crossing is 31-61 crossings, or 3,904-7,808 commands, i.e. 16-34 a second over about 231-238 s of checked time. [measured+code] I could tighten the account. Rule F1 restarts (bytes lost in a fill, O.broken at toy_cdda_output.c:1226-1234, restarted at 1592/1636) spend no rearm, and drops, dry rings, clock faults and moved registers are all 0. So 61 = (56-k) guard restarts + (5+k) RING_GUARD silences. Each silence needs 9 losses in its epoch, so 5+k <= 6 and k <= 1. At least 55 of the 56 restarts were guard losses, and the music fell silent for a guard 5 or 6 times. The claim that losses cluster with sound commands cannot be measured from the report."
+   },
+   {
+    "id": "F12",
+    "verdict": "confirmed",
+    "evidence": "[program] I re-ran my comparison script. Spec Ops has the fill word at 0x8c08c974 and 0x8c0d68ac, and 0xA0702C00 at 0x8c065020, 0x8c0a11a4 and 0x8c0a1218. Both Toy Commander programs (MK-5102050 sha cb9bdedd499c..., MK-57020 sha ee68a326da96...) have no fill word and 0xA0702C00 only at 0x8c083534. Toy Racer MK-5114950 (sha da29a065f9db...) has no fill word and 0xA0702C00 only at 0x8c082930. None of the three names a .sfd or manatee file; all name audio64.drv and midida.drv. [record] history-table shows no guard lost in their AUDIO64 runs."
+   },
+   {
+    "id": "F13",
+    "verdict": "partly",
+    "evidence": "[program] The parts I checked hold. The game's AICA-register literals are 0xA07028B4, 0xA07028BC, 0xA0702C00 x3, 0xA07033FC and 0xA0703BFC, plus 0xA0701312, 0xA07054E5 and 0xA07064D3, which the finding omits and which look like data (odd addresses or beyond the register map). There is none at 0x2800, 0x2804 or 0x2880-0x288C. The install range is as in F6 and the history bound as in F3. Not checked: whether the sd library's other sound-RAM users (0x00800000 literals at 0x8c08ce60, 0x8c08e282, 0x8c08e3b0, 0x8c0a3866, 0x8c0a5e12, 0x8c0a6406, 0x8c0cc516) can run outside the movie path; the allocator; and the G2 DMA register tables at 0x8c0d274c.. and 0x8c0d4250.., which I did not trace.",
+    "correction": "The list of host writes is incomplete. The install learns 0xB200 and 0xB400 from header words 0xD0 and 0xC8 (0x8c064fa6-0x8c064fcc). Header words 0xC0..0xD8 also point at 0xBF00, 0xB600, 0xC000, 0xC800 and 0xBE00. Host writes through those pointers carry no literal, so the literal scans cannot see them. The host must at least write the notify byte at 0xB400, which the driver waits on at 0x16c. No reading excludes a host write to [0xB40C]; one would put the index back on the grid."
+   },
+   {
+    "id": "F14",
+    "verdict": "partly",
+    "evidence": "[code] driver() (toy_cdda_output.c:521-553) identifies the driver by the version word, the date words and the word at 0xF8, and does not detect a restart. So after a reinstall the same family is kept and no new take happens. When the drive stops or pauses before the sd init, work() stops OFF and clears started (1447-1451), and heartbeats then return early (1897). O.family and O.placed survive, and the first guards() of the next play reads the fill: one loss and one restart (1514-1535).",
+    "correction": "That holds only when the output reached OFF at a heartbeat while AUDIO64 still ran. If the ARM is reset while the output still runs (wanted or tail true), owned() returns 0 (WHY_ARM), work() clears O.placed and O.family (1430-1446), and that movie costs no loss. Nothing in the report counts movies, so 'at most about 6' has no measurement behind it."
+   },
+   {
+    "id": "F15",
+    "verdict": "unverifiable",
+    "evidence": "[model] The re-run shows the wild record at 0x44511544..0x44511550 (pc 0x3a60), which is 0xC800+0x44504d44. [inference] Any power-of-two mirror of 64 KiB or more puts it at 0x1544, 0x11544 or 0x111544, never in 0xD000..0xFFFF, so 'not in the ring' holds for any mirror decode. The AICA ARM's actual address decode, or whether such an access aborts, cannot be established from the repository."
+   },
+   {
+    "id": "F16",
+    "verdict": "partly",
+    "evidence": "[program] The masked history ends at 0xD00E in the model and at 0xD00B with ARM7 word stores (F3). [code] The ring fits: 0x10000-0xD010 = 12,272 bytes, minus 64 bytes of guards, leaves 12,208 bytes = 2 x 6,104. At two frames a byte that is 12,208 frames a plane, or 1,526 words at UNIT 8 (toy_cdda_output.c:275-281). [program, my earlier pass] Start-up 0x58c zeroes the DSP area 0x803000..0x8045C8 at every install. So after a movie the DSP writes nothing until the game loads a DSP program, which narrows the DSP exposure to the open question.",
+    "correction": "'Written by no allocator or DSP path' is not established. The allocator bound was not read (F17). After a movie, 0x2804 keeps MANATEE2's value (the model shows no 0x2804 write under the fill), and whether Spec Ops then loads a DSP program is open. Host writes through the header pointers (F13) are below 0xD000 by address, but their reach was not read."
+   },
+   {
+    "id": "F17",
+    "verdict": "partly",
+    "evidence": "[program] The constant is confirmed. 0x8c0615ee-0x8c061606 computes the heap size as 0x1F4000 - (start + 0x5F800000), with the constant at 0x8c061698. The host's address check at 0x8c064ab8 accepts 0xA0800000..0xA0800000+[0x8c089f48], inclusive. 0x8c089f48 holds 0x1F4000 and has a single reference, the pool word at 0x8c064ba4, read only.",
+    "correction": "Not established: that the allocator itself never hands out blocks above 0x1F4000, and that no driver, host, stream or DSP path writes 0x1F4000..0x1FFFFF. I did not re-count the 72/49 corpus figures."
+   },
+   {
+    "id": "F18",
+    "verdict": "confirmed",
+    "evidence": "[record] docs/evidence/cdda-background-test-95/study/driver.md:140-142 states the same history layout (0xC800, 128 x 16 bytes, index at 0xB40C, end marker) for the 18 standalone builds. I did not disassemble the other 17. The second sentence follows from a shared writer [inference], with the hardware nuance in F3 (index bits 2-3; bound 0xD00B on ARM7)."
+   },
+   {
+    "id": "F19",
+    "verdict": "confirmed",
+    "evidence": "[program] I read MANATEE2.DRV in place: 36,160 bytes, SHA-256 11c89eaa2b207c17..., first word 'SDRV'. File offsets 0x930-0x93c read: ldr r1,=0x13F10; ldr r2,[r1]; ldr r1,=0x802804; str r2,[r1]. So it does write 0x2804 from the word at 0x13F10. I did not check the header length of 0x20 separately. A second 0x802804/0x13F10 literal pair, at file offsets 0x87c8/0x87d4, was not examined. As the finding says, the DSP ring value is not established."
+   }
+  ],
+  "mechanism_verdict": "partly",
+  "mechanism_note": "[program+model] I checked M1-M6 and M8 myself and they hold. M1: the fill loop of 0x8c0ab5d4 was traced; the fill word sits at 0x8c0d68ac; the fill is called from sd init and sd finish in the movie function. M2: the install writes only the image, polls [0xEC] and zeroes 0x30040. M3: re-run, [B40C]=0x744 after 32 no-op records, with no 0x2804 write. M4: the only writer of 0xB40C is 0x3a94, which adds 16 and masks to 0x7FF. Once the index is off the grid it stays so across every later install, with or without a fill, until a fill with an on-grid word or a clear. M5: re-run, stores at 0xD000 at commands 11, 12, 139, 140, 267, 268. M6: toy_cdda_output.c:728-739, 1514-1535, 1468-1477 and 1891-1897. M8: my on-grid control fill 0x44504d40 gave index 0x740 and no store in 0xD000..0xFFFF; fill 0 gave none. [measured+code] The report fits. Drops, dry rings, clock faults and moved registers are all 0, and 61 = (56-k) + (5+k) with k <= 1. So at least 55 restarts were guard losses and there were 5 or 6 RING_GUARD silences, consistent with about 122 s of silent play while the drive played. The writer is identified at program/model level; the overall verdict is only partly. Three things are not established. First, on the console: which guard word failed, its value, [0xB40C] and the command rate. Second, that no host path writes [0xB40C] through the header pointer to 0xB400. Third, M7's account of the music popping in at the volume change. AUDIO64 zeroes both CD mixers at every install, and a level-0 stretch would also sound like absent music while leaving no trace in the report.",
+  "missed": [
+   "[program+code] There is a second account of 'absent until I adjusted the music volume'. AUDIO64's start-up writes 0 to 0x2040 and 0x2044 (0x12c-0x138) at every install, including each reinstall after a movie. Only command 0x3E (handler 0x3d40) or the game's level command raises them again. At level 0 the reader keeps streaming (levels(), toy_cdda_output.c:885-916; no WHY exists for it), so such a stretch counts as music and leaves no mark in the report. The final MX of 0E0F/0E1F only shows the level was non-zero at the save. Whether Spec Ops sends 0x3E or its level command after each reinstall was not read. An owner check with no build would tell the two apart: pause and resume without touching the volume. If the music comes back, a pause starting a new epoch (the RING_GUARD account) is enough to explain it.",
+   "[measured+code] The investigation did not split the restart count. Rule F1 restarts (bytes lost in a fill: O.broken at toy_cdda_output.c:1226-1234, restarted at 1592/1636) spend no rearm. That gives 61 = (56-k) + (5+k) with k <= 1: at least 55 of the 56 restarts were guard losses, and there were 5 or 6 RING_GUARD silences. This supports the claim that the choppiness and the silences come from the guard losses.",
+   "[program] Host writes through the driver's header pointers cannot be seen by literal scans. Header words 0xC0..0xD8 point at 0xBF00, 0xB600, 0xB400, 0xC000, 0xB200, 0xC800 and 0xBE00, and the install keeps base+[0xD0] and base+[0xC8] (0x8c064fa6-0x8c064fcc). The host must write at least the notify byte 0xB400. A host write to [0xB40C] would put the index back on the grid and break the mechanism, and nothing excludes it. The one user I followed, 0x8c063148 calling 0x8c063196, only range-checks these addresses.",
+   "[code] The 'one loss per movie' depends on the order of events. It needs the output to reach OFF while AUDIO64 still runs. If the ARM is reset while the output still runs, owned() clears O.placed (1430-1446) and that movie costs nothing. driver() has no restart detection (521-553), so no new take follows a reinstall.",
+   "[inference] ARM7 word stores ignore address bits 0-1. So on hardware only index bits 2-3 matter, and the masked history reaches at most 0xD00B; 0xD00E is the bound in unicorn.",
+   "[program] The word the record stores at 0xD000 is a copy of [0xB410], which the driver zeroes after each copy (0x3a74-0x3a84). On the console the host may set that word through the status-block pointer, so the model's values (0 and 0xFFFFFFFF) are not established for the console.",
+   "[code] A crossing during a pause costs one loss when play resumes, because stop(OFF) keeps O.placed. A crossing during SILENT costs nothing. So the 16-33 commands a second applies only to the time the guards were checked; the game kept sending commands through the 122 s of silence without losses.",
+   "[program] MANATEE2 has a second 0x802804/0x13F10 literal pair (file offsets 0x87c8/0x87d4) that was not examined. It bears on the open question of the DSP ring after a movie."
+  ],
+  "fix_option_notes": [
+   "A: the premise holds. The masked history ends at 0xD00E in the model and 0xD00B on ARM7, both below 0xD010. 12,272 - 64 = 12,208 bytes = 2 x 6,104, i.e. 12,208 frames a plane in 1,526 words of UNIT 8. The fix does not depend on the console's index value. 'One loss per movie remains' holds only on the F14 path.",
+   "B: the premise is wrong as written. A check 'on take' misses every reinstall after a movie: driver() keeps O.family across a reinstall (toy_cdda_output.c:521-553), so no new take happens, and the reinstall is exactly when the fill knocks the index off the grid again. The check must look at [0xB40C] at every placement or every heartbeat. The index&0xC test is right for ARM7's aligned stores. The race is real: the ARM reads the index at 0x3a50 and stores index+16 at 0x3a94, so a host store between the two is lost.",
+   "C: rests on the model's values. The word at 0xD000 is a copy of [0xB410], whose value on the console is not established.",
+   "D: the premise is only partly checked. 0x1F4000 is the host's heap-size constant and the bound in its address check, but no reading excludes allocator, stream, driver or DSP writes above it, and every movie fills it.",
+   "E: no wrong premise. A pause-and-resume owner check with no build could separate the two accounts of the music popping in before a build is spent.",
+   "F: the premise 'O.placed survives the stop' holds only when the output reached OFF while AUDIO64 ran; otherwise owned() already clears it. Clearing O.placed at every OFF would also re-place and wipe the ring after every pause, in every family."
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+fill 44504d44: start-up ran True fault None; [B40C]=00000744
+fiqs taken 4528
+commands processed 1000 of 1000; [B40C] now 000005c4
+accesses outside sound memory (model maps a page of the fill): 2 cmd0:r@44504d44(pc 3fb8) cmd0:w@44511544(pc 3a60)
+stores outside sound memory and registers: 4 cmd0@44511544 cmd0@44511548 cmd0@4451154c cmd0@44511550
+stores into 0xD000..0xFFFF: 16
+  0d000: 16 stores, at commands 11 12 139 140 267 268 395 396 ...
+  by driver pc: 3a7c 3ab0
+  values stored: 0 ffffffff
+chip regs written: 2040=0 2044=0 2800=0/f
+driver words after run: C200=44504d44 C280=44504d44 C288=00010000 C28C=00020040
