@@ -8,10 +8,10 @@ result.**
 Written on the session model at max effort, at the owner's request: the
 strongest model was at its usage limit.
 
-**The owner, 8 December 2026:** "Write the 5b spec now, along with any
-other specs for further games down the line that we will work on next. I'm
-giving you a few hours to do this but don't waste it doing thousands of
-mutation checks...again."
+**The owner, 8 December 2026:** "Write the 5b spec [on the session model]
+now, along with any other specs for further games down the line that we
+will work on next. I'm giving you a few hours to do this but don't waste it
+doing thousands of mutation checks...again"
 
 The 5b spec for Speed Devils is its own document
 ([cdda-speed-devils-5b-spec.md](cdda-speed-devils-5b-spec.md)). This one

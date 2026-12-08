@@ -3,6 +3,21 @@
 
 Status: **study, 8 December 2026. Host only: no build and no console run.**
 
+**Correction, the same day: fix 5b as written here would stop the game at
+boot** ([5b spec](cdda-speed-devils-5b-spec.md#what-the-reading-settles-program)).
+- Channel 0 holds about 390,000 bytes plus 68 for each car skin, all
+  taken at boot, not 157,696 to 179,168. This study missed five pools of
+  259,280 bytes [program]. At 288,768, the game's own check refuses the
+  fourth pool.
+- The spec keeps 5b's idea with amounts the reading supports:
+  - channel 1 asks for 256 KiB less, in all three programs;
+  - channel 0 asks for 2 KiB less, in the US and Japanese programs only.
+- The spec also finds:
+  - every channel 1 request lies inside what the map saw, so the channel 1
+    margins below stand for the cuts they name;
+  - the texture buffer cannot be smaller.
+- The rest of this study is left as written.
+
 Written on the session model at max effort, not the strongest model: the
 strongest model had reached its usage limit, and the owner chose not to
 wait.

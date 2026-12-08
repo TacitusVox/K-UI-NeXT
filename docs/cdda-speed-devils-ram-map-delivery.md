@@ -145,5 +145,7 @@ answers the two open questions above, as inferences:
 - channel 1 ends at or above `8CCA0000`.
 
 It finds a fix: channel 0 and channel 1 ask for 288 KiB less (fix 5b), so
-a race fits beside the delivered lease. Nothing is built; the owner
-decides the next step.
+a race fits beside the delivered lease. The
+[5b spec](cdda-speed-devils-5b-spec.md) corrects the amounts to 258 KiB
+less, because the study's channel 0 cut would stop the game at boot.
+Nothing is built; the owner decides the next step.

@@ -38,7 +38,11 @@ RAM-map run that measures the room for a fix ran once on 8 December 2026
 ([spec](cdda-speed-devils-ram-map.md),
 [delivery](cdda-speed-devils-ram-map-delivery.md)). A study the same day
 finds a fix: the game asks for 288 KiB less, so a race fits beside the
-lease (fix 5b, not built) ([study](cdda-speed-devils-fix-study.md)). H1 is not built.
+lease (fix 5b, not built) ([study](cdda-speed-devils-fix-study.md)). Its
+spec corrects that to 258 KiB less, because the study's channel 0 cut
+would stop the game at boot ([spec](cdda-speed-devils-5b-spec.md)). H1 is
+not built. Its readiness, and fix H2 for the six programs whose whole
+start runs again, are written ([spec](cdda-h2-spec.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
