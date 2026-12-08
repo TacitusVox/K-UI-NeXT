@@ -214,6 +214,13 @@ int main(int argc, char **argv) {
     slot(file, 9u, "AUDIO64 LENT FOR A PITCH");
     kui_toy_cdda_mail.heartbeats = 0u;
 #endif
+    /* 10 (fix A): AUDIO64's ring at 0xD040, 12,160 frames a plane, playing:
+     * the place the tool takes from the frames. */
+    *o = base;
+    o->ring = 0xd040u;
+    o->frames = 12160u;
+    o->back = 7u | 420u << 16;
+    slot(file, 10u, "AUDIO64 FIX A");
     assert(!fclose(file));
     return 0;
 }

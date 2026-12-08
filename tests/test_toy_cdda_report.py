@@ -10,7 +10,8 @@ switches) writes STREAM_OUT, a survey file whose slots hold the report the
 production formatter writes for an authored state of the output. Of each
 slot the tool must spell out the RT row and the HB row without LV: the
 ring's place by the family (MANATEE 2 0x16000; both MANATEE 1 and NAMIHEI
-0x15000; AUDIO64 0xD000; with no family, not in the report), the returns
+0x15000; AUDIO64's from the frames, 0xD000 at 12,224 and, slot 010, fix A's
+0xD040 at 12,160; with no family, not in the report), the returns
 (not music heard), the holds in all and a time, the takes not followed by a
 return with the family's reason, the levels as not kept, and the rings run
 dry a minute of music. Built with LEND (Test 95), the slots are those rows
@@ -69,6 +70,8 @@ def expected(lend):
                 "1 of 1 take not followed by a return (%s)" % END],
         "006": ["family older MANATEE 1", "the ring: at 0x015000 %s" % SPARE, "1 of 1 take not followed by a return (%s)" % END],
         "007": ["family NAMIHEI", "the ring: at 0x015000 %s" % SPARE, "1 of 1 take not followed by a return (%s)" % END],
+        "010": ["the output: playing; reason (the present silence's): none; family AUDIO64",
+                "the ring: at 0x00D040 %s, 12160 frames a plane (276 ms)" % SPARE],
         "008": ["the output: off", "the ring: none placed; %s" % ("places not counted (Test 95)" if lend else "places taken 0"),
                 "0 returns %s; the game held the channels 0.0 s in all before them, in whole steps of 83.9 ms; 0 of 0 %s "
                 "not followed by a return (%s)" % (RETURNS, takes, LENT)],

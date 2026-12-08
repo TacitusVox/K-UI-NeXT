@@ -30,8 +30,17 @@ KIND = {0: '16-bit samples in a place of the table\'s', 1: 'ADPCM in a place of 
 # the driver's spare memory, whose place the family names (the output's
 # SPARE_GEN2, SPARE_GEN1 and SPARE_AUDIO64): MANATEE 2's, both MANATEE 1's and
 # NAMIHEI's, AUDIO64's. A report with no family (the driver lost, or started
-# again, after the ring was placed) does not hold it.
-SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000, 5: 0xd000}
+# again, after the ring was placed) does not hold it. AUDIO64's is taken from
+# the frames, its ring running to the DSP ring at 0x10000 less 64 bytes of
+# guards: 12,224 frames at 0xD000 before fix A, 12,160 at 0xD040 after it
+# (docs/cdda-fix-a-spec.md), so reports from either read right.
+SPARE = {1: 0x16000, 2: 0x15000, 3: 0x15000, 4: 0x15000}
+AUDIO64, AUDIO64_END = 5, 0x10000
+
+
+def spare(family, frames):
+    """The ring's place in the family's spare memory, or None."""
+    return AUDIO64_END - 64 - frames if family == AUDIO64 else SPARE.get(family)
 STEP = 65536.0                  # (RT's high half: the holds in whole 2^16 ticks of TMU0)
 LEND_ROW = 'CD O MX MV L2 WR LOST'   # (Test 95, LEND)
 # Test 104 (WHOSE): why the reader let go of a spare timer of the game's
@@ -178,7 +187,8 @@ def read(rows, v):
         if frames:
             print('   the ring: at %s, %d frames a plane (%.0f ms); %s; %s' %
                   ('0x%06X' % o[3] if not returned else
-                   '0x%06X (the family\'s spare memory: RT has RING\'s place)' % SPARE[family] if family in SPARE else
+                   '0x%06X (the family\'s spare memory: RT has RING\'s place)' % spare(family, frames)
+                   if spare(family, frames) is not None else
                    'a place not in the report (RT has RING\'s place, and with no family the driver was lost or started '
                    'again after the ring was placed)', frames, frames / 44.1,
                    ('the game\'s plays over the marks, seen while the music was silent: %d' % (o[4] >> 16 & 255))
