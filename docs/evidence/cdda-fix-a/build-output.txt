@@ -1,0 +1,70 @@
+B 73acbaba8050d34e009ab3061580545f5080d9bf; U 36f0debb384105212ce77ce8b7f8e8e27296569e; code commit 1d54e56020a906829ac6d5a7464e8b86e897967c; build 1d54e56020a9
+build inputs changed from c542d3ee to B: 0
+build inputs changed from B to U: Makefile.vmu-native-toy-suite src/loader/toy_cdda_output.c src/loader/toy_suite_report_save.inc 
+ok   B-h1label
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B bc9a48b3418a6f19f22d70fccfa1acdd2767c249c0d59332b2936b9e7f3c69e3  build/h1label/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-h1label
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U c59d5332a36e0294f7c6642a1da9b29b87046926e31feeee0ebcf48801c99f70  build/h1label/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered H1 c542d3eebd59: bc9a48b3418a6f19f22d70fccfa1acdd2767c249c0d59332b2936b9e7f3c69e3
+worktree changes: 0
+== check 2: U at H1's label against the control
+same     native-ra-aux.bin
+DIFFERS  native-worker.bin: 1 bytes
+44677   0 100
+same     resident-legacy.bin
+same     resident-sci.bin
+DIFFERS  stage.bin: 36 bytes
+188997   0 100
+196165 270   0
+196166  51  76
+196167 272 175
+same     vmu-sd-profile.bin
+same     worker.bin
+ok   objects-h1label
+DIFFER resident/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER stage/src/loader/vmu_native_heap_probe_stage.o: 596 sections equal; differ: .rodata.native_worker (58880 -> 58880)
+96 objects identical, 25 differ
+ok   U-new
+6b3513a7f3cf7cc096d8092e7785eeaf480d671b6b9fb1b676acafe311bde423  build/new/retail-toy-test-105.kui
+361576 bytes
+{
+  "format": 1,
+  "build": "1d54e56020a9",
+  "payload_bytes": 361512,
+  "memory_bytes": 361512,
+  "crc32": "c6ffc64b"
+}
+<scratchpad>/fixa/wt/wtB/build/h1label: text 0x8c100050 0xbf3c rodata 0x8c10bf8c 0xaac data 0xac10ca40 bss 0xac10ca60 0x3dc0 stack 0xac110840 0x7c0
+build/h1label: text 0x8c100050 0xbf3c rodata 0x8c10bf8c 0xaac data 0xac10ca40 bss 0xac10ca60 0x3dc0 stack 0xac110840 0x7c0
+build/new: text 0x8c100050 0xbf3c rodata 0x8c10bf8c 0xaac data 0xac10ca40 bss 0xac10ca60 0x3dc0 stack 0xac110840 0x7c0
+<scratchpad>/fixa/wt/wtB/build/h1label stage end: 8ced4828
+build/new stage end: 8ced4828
+ok   stack-control
+ok   stack-new
+ok   route-new
+ok   vga-new
+ok   game-vga
+ok   putback-new
+ok   tv60-new
+ok   memfit-new
+ok   xrl
+ok   gui-lines
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done

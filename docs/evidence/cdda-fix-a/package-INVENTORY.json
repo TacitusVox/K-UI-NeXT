@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-AUDIO64-Ring-08DEC2026-1716-CST-1d54e56020a9.zip",
+  "prepared": "2026-12-08 17:16 CST (America/Chicago)",
+  "round": "Fix A: AUDIO64's CD music ring at 0xD040, past its command history (docs/cdda-fix-a-spec.md, docs/cdda-fix-a-delivery.md)",
+  "source_commit": "1d54e56020a906829ac6d5a7464e8b86e897967c",
+  "packaged_at": "36f0debb384105212ce77ce8b7f8e8e27296569e",
+  "gui": {
+    "build": "945f4e0a836c",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 618a538c: PASS (the installed K-UI 945f4e0a836c contains 618a538c14e8, layout rule D1, after rule D2)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 361576,
+      "sha256": "6b3513a7f3cf7cc096d8092e7785eeaf480d671b6b9fb1b676acafe311bde423",
+      "runtime": {
+        "build": "1d54e56020a9",
+        "payload_bytes": 361512,
+        "crc32": "c6ffc64b"
+      },
+      "status": "replaced: H1's reader c542d3eebd59 with fix A: under AUDIO64 the ring is placed at 0xD040..0xFFFF (12,160 frames a plane, 276 ms) instead of 0xD000..0xFFFF (12,224), past the driver's command history, which reaches 0xD00B over a movie library's fill. One literal of the worker; MANATEE, NAMIHEI and every other program as before. Everything H1 and earlier rounds did stays. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 1d54e56020a906829ac6d5a7464e8b86e897967c: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 BUILD_ID=1d54e56020a9 BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 361576,
+      "sha256": "bc9a48b3418a6f19f22d70fccfa1acdd2767c249c0d59332b2936b9e7f3c69e3",
+      "runtime": {
+        "build": "c542d3eebd59",
+        "payload_bytes": 361512,
+        "crc32": "a99b790d"
+      },
+      "status": "to go back: H1's reader, its exact delivered bytes (docs/cdda-h1-delivery.md); the same file name as the new reader"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 945f4e0a836c), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 945f4e0a836c",
+  "console": "not run on a console"
+}
