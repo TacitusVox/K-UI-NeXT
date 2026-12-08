@@ -78,9 +78,12 @@ What came with it:
     change, not with leaving the menu. That part is not this mechanism.
   - 61 losses, 56 restarts and the silence at the save fit this exactly
     [console].
-- **The fix for Spec Ops (fix A, not built): start the AUDIO64 ring 16
-  bytes later, at 0xD010.**
+- **The fix for Spec Ops (fix A, not built): start the AUDIO64 ring past
+  the history.**
   - The history reaches at most 0xD00B.
+  - This result proposed 0xD010. The written spec puts the ring at 0xD040,
+    so that both planes stay on 32 bytes
+    ([spec](cdda-fix-a-spec.md#why-0xd040-and-not-0xd010)).
   - The compiled change is one constant.
   - It reaches every admitted AUDIO64 game.
 - **Heisei's music: its ring ran dry 37 times in 71 s** [console].
@@ -323,6 +326,11 @@ questions to the owner settle it ([section 6](#6-what-can-be-done-the-owner-deci
   before the mission's track.
 
 ### Fix A: start the ring 16 bytes later (not built)
+
+**The written spec changes the place** ([spec](cdda-fix-a-spec.md), 8
+December): 0xD040, not 0xD010, with 12,160 frames a plane. At 0xD010 the
+two planes would start on 16 and 8 bytes; every ADPCM ring so far has had
+both on 32. The figures below are for 0xD010, as first proposed.
 
 - **The compiled change:** `SPARE_AUDIO64` from 0xd000 to 0xd010
   (`toy_cdda_output.c:267`).
@@ -614,7 +622,8 @@ critic's list is in `study/findings/critic.json`.
       options; the default is 50.
    4. Next run: does leaving the pause menu without touching the volume
       bring the music back?
-2. **Fix A for Spec Ops** ([section 2](#fix-a-start-the-ring-16-bytes-later-not-built)).
+2. **Fix A for Spec Ops** ([section 2](#fix-a-start-the-ring-16-bytes-later-not-built);
+   written spec: [cdda-fix-a-spec.md](cdda-fix-a-spec.md), ring at 0xD040).
    - One behaviour change: one constant compiled, with the decoder,
      comments and tests.
    - One console run: Spec Ops US through two mission starts, and Toy

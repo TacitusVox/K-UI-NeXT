@@ -50,6 +50,9 @@ Later on 8 December:
 - H1 was built and run. Heisei Mahjong J and Spec Ops US both play.
   Heisei's ring runs dry, and Spec Ops' music is cut by AUDIO64's own
   command history ([result](cdda-h1-result.md)).
+- Fix A's spec is written: AUDIO64's ring moves to 0xD040, past the
+  history, with both planes on 32 bytes. Nothing is built
+  ([spec](cdda-fix-a-spec.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -544,8 +547,9 @@ is one launch of a minute or so, with nothing to play:
    all from K-UI today. Open; of use to the owner as a player, not to this
    plan.
 3. What Spec Ops Omega Squad did. **8 December: it plays on H1's reader.
-   Its music is cut by AUDIO64's own command history; fix A is proposed,
-   not built ([result](cdda-h1-result.md)).**
+   Its music is cut by AUDIO64's own command history; fix A's spec is
+   written, not built ([result](cdda-h1-result.md),
+   [spec](cdda-fix-a-spec.md)).**
 4. Kitahe, when convenient: whether the game went on after the fault, and
    whether it comes again at the same place, with CD music On and Off.
    Open.
