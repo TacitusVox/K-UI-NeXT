@@ -347,7 +347,8 @@ extern const char kui_native_heap_restart_entry[];
 #if !KUI_TOY_SUITE_MODE || !KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION || !KUI_NATIVE_HEAP_RESTART
 #error "KUI_NATIVE_DRIVER_RESTART is the CD music reader's: suite mode, split isolation, heap restart"
 #endif
-/* docs/cdda-d1-spec-s-h1.md 2.4: retires of a capture whose driver restarted. */
+/* docs/cdda-d1-spec-s-h1.md 2.4: retires of a capture whose driver restarted.
+ * No longer drawn on the stop page (H1's room); the models read it. */
 static uint32_t driver_restarts;
 #endif
 #include "vmu_native_metadata_cache.inc"
@@ -1719,9 +1720,8 @@ static void report(void) {
 #if KUI_NATIVE_HEAP_RESTART
     retail_display_hex("HEAP RESTARTS",kui_native_heap_restart_block.count);
 #endif
-#if KUI_NATIVE_DRIVER_RESTART
-    retail_display_hex("DRIVER RESTARTS",driver_restarts);
-#endif
+/* The DRIVER RESTARTS row was dropped for H1's room (the owner, 8 December
+ * 2026; docs/cdda-h2-spec.md section 1). The count stays for the models. */
 #else
 #if KUI_NATIVE_MAPLE_DELAY_ISOLATION
     if(state.error==0x4du) retail_display_line("MAPLE DELAY CLOCK REFUSED");
