@@ -52,8 +52,11 @@ Later on 8 December:
   command history ([result](cdda-h1-result.md)).
 - Fix A's spec is written: AUDIO64's ring moves to 0xD040, past the
   history, with both planes on 32 bytes ([spec](cdda-fix-a-spec.md)).
-  Built and delivered the same day as `1d54e56020a9`, not yet run
-  ([delivery](cdda-fix-a-delivery.md)).
+  Built and delivered the same day as `1d54e56020a9`
+  ([delivery](cdda-fix-a-delivery.md)). On the console Spec Ops' music
+  plays through, 1 guard lost in 295 s against H1's 61, and the PAL Toy
+  Commander is as before ([result](cdda-fix-a-result.md)). Whether its
+  music is missing at a mission start until a volume change is open.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -548,9 +551,9 @@ is one launch of a minute or so, with nothing to play:
    all from K-UI today. Open; of use to the owner as a player, not to this
    plan.
 3. What Spec Ops Omega Squad did. **8 December: it plays on H1's reader.
-   Its music is cut by AUDIO64's own command history; fix A is built and
-   delivered, not yet run ([result](cdda-h1-result.md),
-   [spec](cdda-fix-a-spec.md), [delivery](cdda-fix-a-delivery.md)).**
+   Its music was cut by AUDIO64's own command history; with fix A it
+   plays through ([H1's result](cdda-h1-result.md),
+   [spec](cdda-fix-a-spec.md), [fix A's result](cdda-fix-a-result.md)).**
 4. Kitahe, when convenient: whether the game went on after the fault, and
    whether it comes again at the same place, with CD music On and Off.
    Open.
@@ -561,7 +564,9 @@ is one launch of a minute or so, with nothing to play:
   F.I.D, Toy Ranger and the discs with one to three tracks. Group A's 82 is
   a count of programs that pass the checks; the sweep showed that it holds
   launchers of demo discs as well as loaders such as Quake III's.
-- What Spec Ops did, and what Kitahe's screen fault is.
+- What Kitahe's screen fault is. (Spec Ops: answered 8 December, it
+  plays with fix A; whether its music waits for a volume change at a
+  mission start is open.)
 - For the three demo discs and Panzer Front, which fail with CD music Off
   as well: which of the readers' stops each one meets, and whether they
   run with Background loading Off. Not this plan's work.

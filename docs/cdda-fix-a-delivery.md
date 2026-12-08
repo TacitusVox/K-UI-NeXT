@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Fix A: delivery (CD music reader only)
 
-Status: **delivered 8 December 2026, 17:16 CST. Not yet run on a
-console.**
+Status: **delivered 8 December 2026, 17:16 CST. Run on the console the
+same day: as predicted ([result](cdda-fix-a-result.md)).**
 Spec: [cdda-fix-a-spec.md](cdda-fix-a-spec.md).
 Diagnosis: [H1's result, section 2](cdda-h1-result.md#2-spec-ops-why-the-music-was-absent-choppy-and-cut).
 Evidence: `docs/evidence/cdda-fix-a/`.

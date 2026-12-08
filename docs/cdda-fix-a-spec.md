@@ -2,8 +2,8 @@
 # Fix A: AUDIO64's ring past its command history (written spec)
 
 Status: **written spec, 8 December 2026. Built and delivered the same day
-as `1d54e56020a9` ([delivery](cdda-fix-a-delivery.md)); not yet run on a
-console.** The owner, 8 December 2026: "Write Fix A's spec and then stop",
+as `1d54e56020a9` ([delivery](cdda-fix-a-delivery.md)); run on the console
+the same day, as predicted ([result](cdda-fix-a-result.md)).** The owner, 8 December 2026: "Write Fix A's spec and then stop",
 then "Build please".
 
 - Diagnosis: [H1's result, section 2](cdda-h1-result.md#2-spec-ops-why-the-music-was-absent-choppy-and-cut).
