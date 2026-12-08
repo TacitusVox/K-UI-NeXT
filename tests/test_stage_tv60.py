@@ -70,9 +70,10 @@ def catalog_apply(funcs, raw, profile, boot_crc, what):
     profile's CRC, SHA and span count, passes no SHA and passes boot_crc."""
     body = code(raw)
     after = [i for i, (_, op, _, c) in enumerate(body) if c and literal(c)[0] == profile][0]
-    tail = body[after:]
     applies = [c for c in apply_calls(funcs, raw) if c[0] >= after]
     require(applies, f'no {what} apply after its profile load')
+    # Up to this apply's call and its delay slot, not into the next block.
+    tail = body[after:applies[0][0] + 2]
     if not applies[0][3]:
         for offset, field in ((16, 'crc'), (28, 'sha256'), (40, 'span_count')):
             require(any(op == 'mov.l' and args_.startswith(f'@({offset},r4)') for _, op, args_, _ in tail),
