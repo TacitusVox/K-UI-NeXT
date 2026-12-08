@@ -37,7 +37,10 @@ Plasma Sword (`cdda-background-test-84.md`, Console result).
 
    If that fails, the delivery brings a K-UI that has it. The test's README
    tells the owner to check the first line of the Diagnostics page
-   (`K-UI V2.0.0 SD runtime <build>`) before the first launch. When a line
+   (`K-UI V2.0.0 SD runtime <build>`) before the first launch. The owner
+   does so before every run (8 December 2026), so the README asks for no
+   photo of it: the report files name the reader's build but not K-UI's,
+   and the owner's check is the record of which K-UI ran. When a line
    moves on after a K-UI is built and the K-UI built from the merge is proven
    to be the installed one apart from its build-ID text, the merge is
    recorded under `installed`/`equivalent` with its evidence, and its commits

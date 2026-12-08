@@ -192,9 +192,11 @@ commits. Merge the line it names, rebuild each line's delivered modules from
 the merge and compare their bytes, then build. Record each delivered K-UI as
 `installed` in `docs/gui-lines.json`. A module-only delivery runs
 `--installed-has <the K-UI change it needs>` and otherwise brings a K-UI; its
-README tells the owner to confirm the Diagnostics page's first line first.
-Read a console result only against the K-UI build its logs name. Details:
-`docs/gui-lines.md`.
+README tells the owner to confirm the Diagnostics page's first line first,
+naming the build it should show. The owner checks that line before every
+run (8 December 2026): never ask for a photo of it; their check records
+which K-UI ran. Read a console result only against the K-UI build its logs
+or that check name. Details: `docs/gui-lines.md`.
 
 ## Explicit KUP operation semantics
 

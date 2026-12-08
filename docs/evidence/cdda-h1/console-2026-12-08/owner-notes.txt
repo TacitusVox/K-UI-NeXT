@@ -1,0 +1,40 @@
+Round H1 on the console, received 8 December 2026: the delivered CD music
+reader c542d3eebd59 (KUI-CD-Music-Heap-Routine-08DEC2026-1130-CST-c542d3eebd59.zip;
+both slots of the report name this build). K-UI is 945f4e0a836c, the
+installed one: the owner checks the Diagnostics first line before every
+run (their words below). Background loading New, CD music On, Virtual VMU
+Off, as the README asked.
+
+The owner's words
+-----------------
+"Alright so both games were playable - Mahjong the audio was pretty choppy.
+Spec Ops the music was completely absent, which I didn't notice until I
+adjusted the music volume and suddenly it popped in. That, too, was choppy.
+I noticed sound effects sometimes killed the music."
+
+"Why do you keep asking for the photo of the diag first line? I check
+before I play the game that I didn't forget to use the new files."
+
+"I wouldn't say this run failed, but it didn't *fully* succeed"
+
+No photos came with it, and no reader page was reported.
+
+Files here
+----------
+STREAM.TXT   the report file as uploaded (154,112 bytes, SHA-256
+             7a91ef49f4fe6c3864d02f3404a28ce558b753ee13c66496382a5aefa2eb315c)
+reports.txt  python3 -I -B tools/toy_cdda_report.py STREAM.TXT
+
+Slots
+-----
+005  Heisei Mahjong J (T2202M), reader c542d3eebd59: played (a hand)
+006  Spec Ops Omega Squad US (T41704N), reader c542d3eebd59: played
+000 to 004 are earlier rounds' launches (1d6ac3d0ead4, 8e900dc4b1a8,
+5aeb3aa09710), already read in their own records.
+
+Two labels of the decoder to read with care (docs/cdda-h1-result.md):
+- "keys dropped in the play N" is the play's count of rings begun again
+  (O.rearms, toy_suite_report_save.inc), not only keys dropped.
+- "ADPCM in a place of the table's" in slot 006 means the ring had just
+  been lost (a loss clears O.spare); the ring was in AUDIO64's spare
+  memory, 0xD000..0xFFFF.
