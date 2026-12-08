@@ -51,8 +51,9 @@ Later on 8 December:
   Heisei's ring runs dry, and Spec Ops' music is cut by AUDIO64's own
   command history ([result](cdda-h1-result.md)).
 - Fix A's spec is written: AUDIO64's ring moves to 0xD040, past the
-  history, with both planes on 32 bytes. Nothing is built
-  ([spec](cdda-fix-a-spec.md)).
+  history, with both planes on 32 bytes ([spec](cdda-fix-a-spec.md)).
+  Built and delivered the same day as `1d54e56020a9`, not yet run
+  ([delivery](cdda-fix-a-delivery.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -547,9 +548,9 @@ is one launch of a minute or so, with nothing to play:
    all from K-UI today. Open; of use to the owner as a player, not to this
    plan.
 3. What Spec Ops Omega Squad did. **8 December: it plays on H1's reader.
-   Its music is cut by AUDIO64's own command history; fix A's spec is
-   written, not built ([result](cdda-h1-result.md),
-   [spec](cdda-fix-a-spec.md)).**
+   Its music is cut by AUDIO64's own command history; fix A is built and
+   delivered, not yet run ([result](cdda-h1-result.md),
+   [spec](cdda-fix-a-spec.md), [delivery](cdda-fix-a-delivery.md)).**
 4. Kitahe, when convenient: whether the game went on after the fault, and
    whether it comes again at the same place, with CD music On and Off.
    Open.

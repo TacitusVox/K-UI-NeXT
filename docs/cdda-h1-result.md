@@ -83,7 +83,8 @@ What came with it:
   - The history reaches at most 0xD00B.
   - This result proposed 0xD010. The written spec puts the ring at 0xD040,
     so that both planes stay on 32 bytes
-    ([spec](cdda-fix-a-spec.md#why-0xd040-and-not-0xd010)).
+    ([spec](cdda-fix-a-spec.md#why-0xd040-and-not-0xd010)). Built and
+    delivered as `1d54e56020a9` ([delivery](cdda-fix-a-delivery.md)).
   - The compiled change is one constant.
   - It reaches every admitted AUDIO64 game.
 - **Heisei's music: its ring ran dry 37 times in 71 s** [console].
@@ -623,7 +624,8 @@ critic's list is in `study/findings/critic.json`.
    4. Next run: does leaving the pause menu without touching the volume
       bring the music back?
 2. **Fix A for Spec Ops** ([section 2](#fix-a-start-the-ring-16-bytes-later-not-built);
-   written spec: [cdda-fix-a-spec.md](cdda-fix-a-spec.md), ring at 0xD040).
+   written spec: [cdda-fix-a-spec.md](cdda-fix-a-spec.md), ring at 0xD040;
+   delivered as `1d54e56020a9`: [cdda-fix-a-delivery.md](cdda-fix-a-delivery.md)).
    - One behaviour change: one constant compiled, with the decoder,
      comments and tests.
    - One console run: Spec Ops US through two mission starts, and Toy
