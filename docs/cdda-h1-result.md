@@ -72,8 +72,10 @@ What came with it:
   - So every 128 driver commands, the history writes 0xFFFFFFFF and then 0
     at 0xD000. That is the first word of the reader's ring.
   - Each loss restarts the ring, which is the choppy music. The ninth in a
-    play silences it. Leaving the pause menu starts a new play, which is
-    when the music "popped in".
+    play silences it.
+  - **Corrected by the owner's answers ([section 7](#7-the-owners-answers-8-december-2026)):**
+    the music that was absent from the start came back with the volume
+    change, not with leaving the menu. That part is not this mechanism.
   - 61 losses, 56 restarts and the silence at the save fit this exactly
     [console].
 - **The fix for Spec Ops (fix A, not built): start the AUDIO64 ring 16
@@ -257,7 +259,9 @@ Why it never showed before [program, record]:
     1,000 of them make 8 crossings. That is enough to silence a play
     before it is ever heard. The timing of the game's commands is not
     measured.
-- **"Popped in" when the volume was adjusted** [program, code].
+- **"Popped in" when the volume was adjusted** [program, code]. *Refuted
+  by the owner's answer 4: see [section 7](#7-the-owners-answers-8-december-2026).
+  The account as first written:*
   - The in-game pause menu sends PAUSE on entry, the volume at every
     step, and RELEASE on exit (or a re-PLAY of the saved range). PAUSE
     then RELEASE starts a new play with its losses at 0, so the music
@@ -350,7 +354,9 @@ questions to the owner settle it ([section 6](#6-what-can-be-done-the-owner-deci
   - no RING_GUARD silence;
   - rearms 0 or 1 at the save;
   - LOST about one per mission start, not 61;
-  - the music otherwise continuous.
+  - the music otherwise continuous;
+  - but the music may still be missing until the volume is changed. Fix A
+    does not touch that ([section 7](#7-the-owners-answers-8-december-2026)).
 
   If losses still come at a steady rate, the history account is wrong or
   incomplete. The run itself tests the mechanism, so no diagnostic round
@@ -598,8 +604,8 @@ critic's list is in `study/findings/critic.json`.
 
 ## 6. What can be done (the owner decides)
 
-1. **Four questions about Spec Ops' volume** (no build). They settle the
-   low-volume account:
+1. **Four questions about Spec Ops' volume** (no build). Answered the same
+   day ([section 7](#7-the-owners-answers-8-december-2026)):
    1. Did you change the volume in the in-game pause menu or in the title
       Options?
    2. Did the music come back while you moved the slider, or when you
@@ -639,6 +645,62 @@ critic's list is in `study/findings/critic.json`.
 | 4. Heisei diagnostic: build, package | session model | high, then medium | off |
 | 5. The sweep | session model | low | off |
 
+## 7. The owner's answers (8 December 2026)
+
+The owner [console]:
+1. "I changed the volume in the in-game pause menu"
+2. "The music came back when I left the menu"
+3. "Never lowered the music volume. It starts at 38 i think and I raised
+   it to 80"
+4. "It does not. I exited the menu accidentally before and nothing
+   changed."
+
+What they change:
+- **Answer 4 refutes section 2's account of "popped in".**
+  - A play silenced by its ninth lost guard comes back at any menu exit
+    [code]. An exit that did not change the volume brought nothing back
+    [console].
+  - So the music that was absent at that time was not silenced by lost
+    guards, or not only. The volume change itself brought it back
+    [inference].
+  - Answer 2 fits: the new volume is sent at each step while the CD is
+    paused, and the music is heard when the menu is left [program].
+- **This points to the CD mixers sitting at 0 (or very low) after an
+  AUDIO64 start, until the game sends a new volume** [inference].
+  - AUDIO64's start writes 0 to both mixers [model].
+  - The study read that the game sends its Music Volume after every
+    AUDIO64 start and before every PLAY ([program], the specops-silence
+    agent's F11). On the console that send does not seem to raise the
+    level.
+  - Not established why. Two candidates:
+    - the library skips a volume equal to the last one it sent;
+    - the send comes before the driver's start clears the mixers.
+- **Answer 3 rules out a low saved volume.** The screen read about 38 at
+  first and 80 after. The study read a default of 50, mixer level =
+  volume >> 3, and the save's level 14 (volume 112 to 119). The screen's
+  numbers do not match those directly. Either the screen uses another
+  scale than the value sent, or the study's reading of the default is
+  wrong. Not established.
+- **Unchanged:**
+  - the 61 lost guards, the 56 restarts and the silence at the save
+    [console];
+  - the history spill that causes them [program, model];
+  - the choppiness and the effects cutting the music.
+
+  Fix A still applies to those.
+- **Not shown by the report:** it keeps only the last mixer reading, so
+  how long the level sat at 0 cannot be read from it.
+
+**Next (not started; the owner decides):** a read-only reading of the
+game's volume path at an AUDIO64 start:
+- `acCdSetVolume` and its callers;
+- any record of the last level sent;
+- the order of the send against the driver's start;
+- the screen's scale.
+
+It decides whether Spec Ops needs a second fix, and what fix A's run should
+show.
+
 ## Not measured
 
 - **H1's count:** whether the routine ran is [inference] for both games.
@@ -646,7 +708,8 @@ critic's list is in `study/findings/critic.json`.
   - which guard word failed and what it held;
   - the history index;
   - the game's command rate.
-- **The saved Music Volume,** and whether any play ran at level 0.
+- **Whether and how long the CD mixers sat at 0,** and why the game's
+  volume send after an AUDIO64 start did not raise them (section 7).
 - **Heisei:**
   - the bus hold per read;
   - the sweep's phase;
