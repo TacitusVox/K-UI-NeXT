@@ -133,6 +133,9 @@ static struct {uint32_t image_bytes;uint8_t image_sha256[32];} native_driver;
 static struct kui_vmu_native_heap native_heap;
 static uint32_t native_arena;
 static uint16_t readonly_init_window[6];
+/* K-UI's first call's pool (the routine rows' proof compares with it). */
+static struct kui_vmu_native_heap_call native_call;
+void harness_set_call(uint32_t begin,uint32_t bytes) {native_call.entry_begin=begin;native_call.entry_bytes=bytes;}
 static bool passive_entry(uint32_t entry,uint32_t begin,uint32_t bytes) {
     begin-=UINT32_C(0x20000000);
     return !(entry&1u) && entry>=begin+sizeof(struct kui_vmu_native_passive_exports) && entry<begin+bytes;
@@ -147,8 +150,8 @@ uint32_t harness_stage(uint32_t bytes,const uint8_t sha[32],const struct kui_vmu
     native_arena=arena;memcpy(readonly_init_window,window,12);*selected=0u;
     if(setjmp(stop_point)) return report_phase<<8|report_code;
     native_restart_bind(e,dest,worker_bytes);
-    *selected=native_restart_row!=NULL;
-    if(native_restart_row) publish_old=native_word(native_restart_row->slot);
+    *selected=native_restart_slot!=0u;
+    if(native_restart_slot) publish_old=native_word(native_restart_slot);
     native_restart_install();
     return 0u;
 }
@@ -170,6 +173,25 @@ unsigned harness_rows(uint32_t out[][5],uint8_t sha[][32]) {
         memcpy(sha[i],r->sha256,32);
     }
     return 2u;
+}
+#if KUI_NATIVE_HEAP_RESTART_ROUTINE
+/* docs/cdda-d1-spec-s-h1.md 3.2: the routine rows, for the H1 tests. */
+unsigned harness_routine_rows(uint32_t out[][9],uint8_t sha[][32]) {
+    for(unsigned i=0;i<2u;i++) {
+        const struct kui_native_heap_routine_row *r=&kui_native_heap_routine_rows[i];
+        const uint32_t w[9]={r->bytes,r->startup_slot,r->slot,r->routine,r->cell,r->load[0],r->load[1],r->pr[0],r->pr[1]};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return 2u;
+}
+unsigned harness_routine_ops(uint16_t out[26]) {memcpy(out,kui_native_heap_routine_ops,52);return 26u;}
+#endif
+/* K-UI's own discovery for an image with no reviewed plan (Heisei Mahjong,
+ * Spec Ops): the record and the first call. */
+int harness_kui_first(const void *image,size_t n,uint32_t base,struct kui_vmu_native_heap *record,
+    struct kui_vmu_native_heap_call *first) {
+    if(kui_vmu_native_heap_discover(image,n,base,record)!=KUI_VMU_NATIVE_HEAP_FOUND) return -1;
+    return kui_vmu_native_heap_call_discover(image,n,record,first)?0:-2;
 }
 /* K-UI's reviewed proof for the image; then the second slot's call, as the
  * proof finds it. Gives the record and both calls. */

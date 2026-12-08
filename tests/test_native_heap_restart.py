@@ -64,6 +64,13 @@ HARNESS = ROOT / "tests/native_heap_restart/harness.c"
 FLAGS = ["-DKUI_NATIVE_EXIT_RULES=1", "-DKUI_NATIVE_EXIT_RULE_FORMS=1",
          "-DKUI_NATIVE_HEAP_RESTART=1", "-DKUI_VMU_NATIVE_READONLY_PROBE=1",
          "-DKUI_VMU_NATIVE_PERSISTENT_PROBE=1"]
+# docs/cdda-d1-spec-s-h1.md 3.4 (fix H1): a build with TOY_HEAP_ROUTINE has a
+# second return word in the handler's block; the harness is compiled to match.
+_CONFIG = Path(BUILD) / "toy-suite-config" if BUILD else None
+ROUTINE = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_ROUTINE=1" in _CONFIG.read_text())
+if ROUTINE:
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_ROUTINE=1")
+BLOCK_WORDS = 10 if ROUTINE else 9
 U32 = ctypes.c_uint32
 READ = ctypes.CFUNCTYPE(ctypes.c_bool, U32, ctypes.POINTER(U32))
 CALL = ctypes.CFUNCTYPE(U32, U32, U32)
@@ -84,7 +91,7 @@ def harness():
                         str(HARNESS), str(ROOT / "src/core/vmu_native_patch.c"), "-o", str(out)], check=True)
         lib = ctypes.CDLL(str(out))
         shutil.rmtree(work)
-        lib.harness_block.restype = ctypes.POINTER(U32 * 9)
+        lib.harness_block.restype = ctypes.POINTER(U32 * BLOCK_WORDS)
         lib.harness_ram.restype = ctypes.POINTER(ctypes.c_uint8)
         harness.lib = lib
     return harness.lib
@@ -198,7 +205,7 @@ class Game:
          self.dispatch_cell, self.dispatch_table, self.sentinel, self.cursor_cell,
          self.begin_cell, self.bytes_cell, self.copy_cell) = list(words)
         self.begin, self.heap_bytes = second[3], second[4]
-        self.pr = second[2]
+        self.pr = self.pr2 = second[2]
         rows, shas = (U32 * 5 * 2)(), (ctypes.c_uint8 * 32 * 2)()
         self.lib.harness_rows(rows, shas)
         self.row = next(list(r) for r, s in zip(rows, shas) if bytes(s) == self.sha)
@@ -323,10 +330,11 @@ class Game:
             return result, selected.value, before, after
         changed = [i for i in range(0, len(after), 4) if after[i:i + 4] != before[i:i + 4]]
         slot, block = (self.row[2] & 0x1FFFFFFF) - 0x0C000000, (BLOCK & 0x1FFFFFFF) - 0x0C000000
-        self.t.assertEqual(changed, [slot] + [block + 4 * i for i in range(7)])
-        words = [int.from_bytes(after[block + 4 * i:block + 4 * i + 4], "little") for i in range(9)]
+        extra = [block + 36] if ROUTINE else []
+        self.t.assertEqual(sorted(changed), sorted([slot] + [block + 4 * i for i in range(7)] + extra))
+        words = [int.from_bytes(after[block + 4 * i:block + 4 * i + 4], "little") for i in range(BLOCK_WORDS)]
         self.t.assertEqual(words, [self.row[2], self.pr, self.begin_cell, self.copy_cell, self.init + 12,
-                                   self.allocate, self.release, 0, 0])
+                                   self.allocate, self.release, 0, 0] + ([self.pr2] if ROUTINE else []))
         self.t.assertEqual(int.from_bytes(after[slot:slot + 4], "little"), self.entry)
         self.model.write(self.row[2], self.entry)
         for i, w in enumerate(words):
@@ -336,10 +344,10 @@ class Game:
     def _arm(self, armed=1, error=0, stack_ok=1):
         self.identity = (U32 * 16)()
         block = self.lib.harness_block().contents
-        for i in range(9):
+        for i in range(BLOCK_WORDS):
             block[i] = self.model.read(BLOCK + 4 * i)
         self.t.assertEqual(self.lib.harness_setup(self.read_cb, self.lease, self.identity, self.ret,
-                                                  self.row[2], self.entry, armed, error, stack_ok), 36)
+                                                  self.row[2], self.entry, armed, error, stack_ok), 4 * BLOCK_WORDS)
         self.snapshot = self.state()
         self.model.writes.clear()
 
@@ -904,6 +912,10 @@ class FreeCheckTests(unittest.TestCase):
                     # write into a free block is a stray write (section 3
                     # does not cover it), so none is made there.
                     if any(start <= p - 28 < stop for start, stop in self.walk(g)):
+                        continue
+                    # A header past the model's RAM (a pool that ends at
+                    # 8D000000, fix H1's programs): no such write is made.
+                    if (p - 28) & 0x1FFFFFFF > 0x0D000000 - 4:
                         continue
                     saved = m.read(p - 28)
                     m.write(p - 28, rnd.randrange(1, 6))
