@@ -1,0 +1,16 @@
+Fix A on the console, received 8 December 2026: the delivered CD music
+reader 1d54e56020a9 (KUI-CD-Music-AUDIO64-Ring-08DEC2026-1716-CST-1d54e56020a9.zip;
+both new slots of the report, 007 and 008, name this build). K-UI is
+945f4e0a836c, the installed one: the owner checks the Diagnostics first
+line before every run. Settings as the README: Background loading New,
+CD music On, Virtual VMU Off.
+
+The owner's words, with STREAM.TXT:
+  "Seems like the music was clean. I think that was a fix? You tell me.
+   Toy Commander was fine."
+
+Slots 000 to 006 are earlier launches, kept in the same file; slots 005
+and 006 are H1's (docs/evidence/cdda-h1/console-2026-12-08/).
+
+STREAM.TXT sha256 ce15ac216a794c07acdc4c4bc6f478ce5ce003d3290b2b5c7af411f99cb43527
+reports.txt is tools/toy_cdda_report.py's decoding of it at e81ac59e.
