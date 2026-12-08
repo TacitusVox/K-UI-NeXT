@@ -34,7 +34,8 @@
  *
  * With SPARE the ring lies in the driver's spare memory and nowhere else:
  * 0x16000..0x17FFF under MANATEE 2, 0x15000..0x17FFF under MANATEE 1, the
- * whole of it; with AUDIO64 (Test 93) 0xD000..0xFFFF under AUDIO64.
+ * whole of it; with AUDIO64 (Test 93) 0xD040..0xFFFF under AUDIO64 (fix A:
+ * past the command history's reach over a movie library's fill).
  *
  * AUDIO64 (Test 93): its builds' headers as the corpus's images have them
  * (version bytes, the date's hash, header word 0xE0), and what their
@@ -122,7 +123,7 @@ static unsigned long checks;
 #endif
 #define AUDIO64 KUI_TOY_CDDA_FAMILY_AUDIO64
 #if KUI_TOY_CDDA_AUDIO64
-#define SPARE_AT (family == GEN2 ? 0x16000u : family == AUDIO64 ? 0xd000u : 0x15000u)
+#define SPARE_AT (family == GEN2 ? 0x16000u : family == AUDIO64 ? 0xd040u : 0x15000u)
 #define SPARE_END (family == AUDIO64 ? 0x10000u : 0x18000u)
 #else
 #define SPARE_AT (family == GEN2 ? 0x16000u : 0x15000u)
@@ -2519,7 +2520,7 @@ static void leads(void) {
 }
 #if KUI_TOY_CDDA_AUDIO64
 /* ---- Test 93: AUDIO64 ---- */
-#define RUN_ROOM (12224u - 2048u - 241u - 64u)   /* the most a look leaves the ring ahead of the chip */
+#define RUN_ROOM (12160u - 2048u - 241u - 64u)   /* the most a look leaves the ring ahead of the chip */
 /* A minute and more of a ring that runs, a heartbeat at a time: after every
  * heartbeat that looked, the writer is no further ahead of the chip than
  * the ring less its room for TMU0's drift. */
@@ -2533,7 +2534,7 @@ static void audio64_run(uint32_t milliseconds) {
     }
 }
 /* Every build of the corpus: each standalone build plays on channels 62
- * and 63, in 0xD000..0xFFFF, by TMU0 corrected, whatever its count does;
+ * and 63, in 0xD040..0xFFFF, by TMU0 corrected, whatever its count does;
  * each hybrid is refused, its own reason given, and nothing is written. */
 static void audio64_builds(void) {
     for(unsigned i = 0; i < sizeof(audio64s) / sizeof(audio64s[0]); ++i) {
@@ -2552,8 +2553,8 @@ static void audio64_builds(void) {
         CHECK(O.phase == KUI_TOY_CDDA_OUT_RUN && sounding() && O.keys == 1u && starts == 1u);
         CHECK(O.family == AUDIO64 && O.version == a->version && O.hash == a->hash);
         CHECK(O.channel[0] == 62u && O.channel[1] == 63u);
-        CHECK(O.spare && O.ring == 0xd000u && O.frames == 12224u && O.ring + RING(O.frames) == 0x10000u);
-        CHECK(get32(0xd000u) == UINT32_C(0x4b434452) && get32(0xfffcu) == UINT32_C(0x4b434452));
+        CHECK(O.spare && O.ring == 0xd040u && O.frames == 12160u && O.ring + RING(O.frames) == 0x10000u);
+        CHECK(get32(0xd040u) == UINT32_C(0x4b434452) && get32(0xfffcu) == UINT32_C(0x4b434452));
         CHECK(heard_frames > 800000u && !wrong_frames && !O.underruns && !O.restarts && !O.faults && !O.timeouts &&
             !O.clock_faults && !O.takes && !O.drops);
         CHECK(KUI_TOY_CDDA_RESERVE || (O.lead_run != UINT32_MAX && O.lead_run > 3000u && O.lead_run <= RUN_ROOM + 8u));
@@ -2610,7 +2611,7 @@ static void audio64_builds(void) {
     const uint32_t looked = O.heartbeats;
     for(const uint64_t began = now; now - began < 2u * SECOND;)beat(1700u);
     CHECK(sounding() && !wrong_frames && O.heartbeats - looked < 450u);
-    printf("PASS AUDIO64: %u builds of the corpus, each standalone build on channels 62 and 63 in 0xD000..0xFFFF, its count "
+    printf("PASS AUDIO64: %u builds of the corpus, each standalone build on channels 62 and 63 in 0xD040..0xFFFF, its count "
         "read for the report only; the hybrids refused (PROOF, detail 2), other version bytes and unproved records nothing written; "
         "%u heartbeats in two seconds of calls 2.2 ms apart\n", (unsigned)(sizeof(audio64s) / sizeof(audio64s[0])),
         (unsigned)(O.heartbeats - looked));
@@ -2734,8 +2735,8 @@ static void audio64_guards(void) {
     play(1000u, 9000u, 0u, 0);
     audio64_run(1000u);
     for(unsigned times = 1; times <= 9u; ++times) {
-        CHECK(sounding() && O.ring == 0xd000u);
-        put32(times & 1u ? 0xd000u : 0xfffcu, 0u);
+        CHECK(sounding() && O.ring == 0xd040u);
+        put32(times & 1u ? 0xd040u : 0xfffcu, 0u);
         strict = false;
         audio64_run(40u);
         strict = true;
@@ -2748,6 +2749,37 @@ static void audio64_guards(void) {
     }
     CHECK(silent() && O.why == KUI_TOY_CDDA_OUT_WHY_RING && O.why_detail == KUI_TOY_CDDA_OUT_RING_GUARD && !O.placed);
     printf("PASS AUDIO64's ring: a guard line overwritten gives the place up and takes it again, cleared; the ninth time the play's output ends\n");
+}
+/* Fix A: AUDIO64's command history over a movie library's fill (Sofdec's
+ * 0x44504D44 over sound memory, the driver image put back over 0..0x5160):
+ * its index starts 4 bytes off its 16-byte grid, so its records reach
+ * 0xD00B, and every 128 commands its mark puts 0xFFFFFFFF and then 0 at
+ * 0xD000 (docs/cdda-h1-result.md section 2). Those stores, every second
+ * for a minute of a play, with words at 0xD004 and 0xD008 (an index 12
+ * bytes off its grid): the ring lies past them, so none is lost, begun
+ * again or rearmed, every frame is the play's and the guards stand. */
+static void audio64_history(void) {
+    fresh();
+    toy_audio64();
+    ppm = 2489;
+    play(1000u, 9000u, 0u, 0);
+    audio64_run(1000u);
+    CHECK(sounding() && O.ring == 0xd040u && O.frames == 12160u);
+    const unsigned long wrong = wrong_frames;
+    for(unsigned seconds = 0; seconds < 60u; ++seconds) {
+        put32(0xd000u, UINT32_C(0xffffffff));
+        audio64_run(3u);
+        put32(0xd000u, 0u);
+        put32(0xd004u, UINT32_C(0x44504d44) + seconds);
+        put32(0xd008u, UINT32_C(0x00008c00) | seconds);
+        audio64_run(997u);
+    }
+    CHECK(sounding() && O.ring == 0xd040u && !O.lost_guard && !O.restarts && !O.rearms && !O.underruns &&
+        wrong_frames == wrong);
+    CHECK(get32(0xd040u) == UINT32_C(0x4b434452) && get32(0xd05cu) == UINT32_C(0x4b434452) &&
+        get32(0xffe0u) == UINT32_C(0x4b434452) && get32(0xfffcu) == UINT32_C(0x4b434452));
+    printf("PASS AUDIO64's history (fix A): a minute of its stores at 0xD000..0xD00B, the ring at 0xD040 untouched: "
+        "none lost, begun again or rearmed, every frame the play's\n");
 }
 /* The clock: TMU0 corrected by the console's ratio. A chip on the ratio,
  * and chips forty parts in a million either side of it for ten minutes of
@@ -3018,7 +3050,7 @@ static void audio64_return_prime(void) {
     game_sound(1u);
     audio64_run(300u);
     CHECK(O.takes == 1u && O.why_detail == 2u && !O.keys && O.phase == KUI_TOY_CDDA_OUT_SILENT);
-    put32(0xd000u, 0u);
+    put32(0xd040u, 0u);
     game_sound_ends(1u);
     card_most = 8192u;
     /* (A second from the last look that found 63 the game's, not from the
@@ -4190,6 +4222,7 @@ int main(void) {
 #endif
     audio64_stops();
     audio64_guards();
+    audio64_history();
     audio64_clock();
     audio64_f1();
 #if KUI_TOY_CDDA_RESERVE

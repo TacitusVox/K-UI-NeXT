@@ -313,7 +313,7 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
         const struct kui_toy_cdda_output *o=&kui_toy_cdda_output;
 #if KUI_TOY_CDDA_OUTPUT_RETURN
         /* Test 94 (RETURN): RT in RING's place, which the driver's family
-         * names in every build with the spare ring (0xD000 under AUDIO64,
+         * names in every build with the spare ring (0xD040 under AUDIO64,
          * 0x16000 under MANATEE 2, 0x15000 under the others): plays that
          * came back to the channels AUDIO64's game took, and <<16 the sum
          * of the game's holds before them, each from the take's look to

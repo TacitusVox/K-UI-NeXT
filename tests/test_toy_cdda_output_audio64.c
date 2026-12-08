@@ -34,7 +34,7 @@
  * The model: the sound chip runs 2,489 parts in a million fast of TMU0's
  * nominal rate (the console's measured 2,483 slow of TMU0 against the chip,
  * Test 87); the drive plays one long track and the card always has its
- * audio. A store may go only to 0xD000..0xFFFF and to registers +0x00..+0x44
+ * audio. A store may go only to 0xD040..0xFFFF and to registers +0x00..+0x44
  * of channels 62 and 63. A minute into the play the driver's group stop
  * keys both channels off as the image's code does. After every heartbeat of a
  * ring that runs the frames the output takes the chip to have played are
@@ -62,7 +62,7 @@ struct kui_toy_cdda_drive kui_toy_cdda_drive;
 #define KEPT 0x10000u
 #define REST UINT32_C(0x40000000)
 #define TCNT_START UINT32_C(0xf0000000)
-#define RING_FIRST 0xd000u
+#define RING_FIRST 0xd040u   /* fix A: past the command history's reach */
 #define RING_END 0x10000u
 #define PPM 2489u
 
@@ -143,7 +143,7 @@ void kui_toy_cdda_output_test_write(uint32_t address, uint32_t value) {
     ++now;
     if(address - SOUND < sizeof(ram)) {
         const uint32_t at = address - SOUND;
-        if(at < RING_FIRST || at >= RING_END)fail("a store outside 0xD000..0xFFFF");
+        if(at < RING_FIRST || at >= RING_END)fail("a store outside 0xD040..0xFFFF");
         memcpy(ram + at, &value, 4u);
         ++ring_stores;
         lent_stores += lent_look;

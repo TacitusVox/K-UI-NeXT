@@ -103,9 +103,10 @@
  * header word 0xE0, proved by the ports' base word 0x00800000 the start-up
  * writes before them; the MIDI/DA hybrids, of the same version bytes, write
  * 0x00801800 there and are refused: PROOF, detail 2). The ring is the end of
- * the driver's own memory that no build uses: 0xD000..0xFFFF, from the end
- * of the command history (header word 0xD4, 0xC800, and 2 KiB) to the DSP
- * ring at 0x10000 (12,224 frames a plane). AUDIO64 stops a port by writing
+ * the driver's own memory that no build uses: 0xD040..0xFFFF, past the
+ * command history (header word 0xD4, 0xC800, and 2 KiB, whose records reach
+ * 0xD00B over a movie library's fill: fix A) to the DSP ring at 0x10000
+ * (12,160 frames a plane). AUDIO64 stops a port by writing
  * its channel's first register from the driver's own record of the port,
  * key bit clear, for every port of a group stop's masks: a channel of ours
  * found keyed off is keyed on again, whatever its first register names.
@@ -258,13 +259,17 @@ struct kui_toy_cdda_output kui_toy_cdda_output;
 #define SPARE_GEN2 UINT32_C(0x16000)
 #define SPARE_GEN1 UINT32_C(0x15000)
 #if KUI_TOY_CDDA_AUDIO64
-/* Test 93 (AUDIO64): the standalone builds' spare memory, from the end of
- * the command history (0xC800 and its 2 KiB, header word 0xD4) to the DSP
- * ring; the ports' base word of the standalone builds and of the MIDI/DA
- * hybrids; the word every interrupt of the driver's adds one to. TMU0
- * against the chip: 2,483 parts in a million slow (Test 87, over 1,595 s;
- * Tests 86 to 90 each within its own bound of it). */
-#define SPARE_AUDIO64 UINT32_C(0xd000)
+/* Test 93 (AUDIO64): the standalone builds' spare memory, past the command
+ * history (0xC800 and its 2 KiB, header word 0xD4) to the DSP ring; the
+ * ports' base word of the standalone builds and of the MIDI/DA hybrids; the
+ * word every interrupt of the driver's adds one to. TMU0 against the chip:
+ * 2,483 parts in a million slow (Test 87, over 1,595 s; Tests 86 to 90 each
+ * within its own bound of it). Fix A: over a movie library's fill (Sofdec's
+ * 0x44504D44) the history's index starts 4 bytes off its 16-byte grid, so
+ * its records and its marks reach 0xD00B (H1's Spec Ops, 61 rings lost at
+ * the guard at 0xD000). 0xD040 is the first place past that which keeps
+ * both planes on 32 bytes, as every ADPCM ring has been. */
+#define SPARE_AUDIO64 UINT32_C(0xd040)
 #define END_AUDIO64 UINT32_C(0x10000)
 #define PORTS_AUDIO64 UINT32_C(0x00800000)
 #define PORTS_HYBRID UINT32_C(0x00801800)
@@ -503,7 +508,7 @@ static uint32_t chip_frames(uint32_t ticks) {
 }
 /* TMU0 is no witness of the chip's time: what the fixed ratio leaves out
  * builds up through a ring. The writer keeps 2,048 frames less ahead of the
- * chip than the ring holds (224 ms at most, of 277), so that a chip slower
+ * chip than the ring holds (222 ms at most, of 276), so that a chip slower
  * than the ratio says is not lapped for 53 ms of drift (ninety minutes at
  * ten parts in a million), and one faster loses as much of the lead. */
 #define DRIFT_FRAMES 2048u
@@ -759,7 +764,7 @@ static int settle(struct bus *b, uint32_t at, uint32_t frames) {
 static int place(struct bus *b, uint32_t *detail) {
     uint32_t at = O.family == KUI_TOY_CDDA_FAMILY_GEN2 ? SPARE_GEN2 : SPARE_GEN1, end = LOWEST;
 #if KUI_TOY_CDDA_AUDIO64
-    /* (Test 93, AUDIO64's: 0xD000..0xFFFF, 12,224 frames a plane.) */
+    /* (Test 93, AUDIO64's; fix A: 0xD040..0xFFFF, 12,160 frames a plane.) */
     if(O.family == KUI_TOY_CDDA_FAMILY_AUDIO64) {
         at = SPARE_AUDIO64;
         end = END_AUDIO64;

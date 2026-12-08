@@ -206,7 +206,7 @@ def main():
         back = int(r["back"], 16)
         if int(r["version"], 16) != version or int(r["hash"], 16) != reader.date_hash(image):
             why.append("not the image's version bytes and date hash")
-        if r["family"] != "5" or r["channels"] != "62,63" or r["ring"] != "0d000" or r["frames"] != "12224":
+        if r["family"] != "5" or r["channels"] != "62,63" or r["ring"] != "0d040" or r["frames"] != "12160":
             why.append("family %s, channels %s, ring %s of %s frames" % (r["family"], r["channels"], r["ring"], r["frames"]))
         # (Key-ons: the output's first, its return's and its own after the
         # group stop, each both channels; and the image's own, of 62.)

@@ -22,13 +22,13 @@ nothing authored:
   hybrids 0x00801800; 0 in the image), leaves the playing bytes of ports 62
   and 63 at 0, and names its command history 0xC800 (header word 0xD4);
 - neither the start-up, 3,000,000 instructions of its idle loop nor 3,528 of
-  its timer interrupts touch 0xD000..0xFFFF, the output's ring;
+  its timer interrupts touch 0xD040..0xFFFF, the output's ring (fix A);
 - every interrupt adds one to 0x18C; the start-up asks for timer A's
   interrupt in the first seven builds (SCIEB bit 6) and for none in the rest;
 - its own group stop (command 0x9D, ports 62 and 63 in its masks) writes the
   first register of channels 63 and 62, key bit clear.
 Then two minutes of play on the harness, the image's own group stop at the
-first minute: a standalone build is admitted, its ring at 0xD000 with 12,224
+first minute: a standalone build is admitted, its ring at 0xD040 with 12,160
 frames a plane on channels 62 and 63, keyed on, keyed off by the stop and on
 again, the output's reckoning within a few frames of the chip's (the chip at
 the console's ratio to TMU0), and no read of the chip behind a card visit; a
@@ -36,6 +36,19 @@ hybrid is refused (PROOF, detail 2) with nothing written. One line an image
 with its full SHA-256: the input inventory. (Built with LEND, Test 95, the
 output keeps no account of 0x18C beside TMU0, the report's AT and TM: the
 line says it is not kept.)
+
+Fix A, over a movie library's fill: each standalone build started again from
+sound memory as Spec Ops' sd library leaves it after a movie (0x44504D44 over
+all 2 MiB, the image over 0..0x5160 with the rest of that span cleared, a zero
+word at 0x30040), then 1,000 no-op commands (code 0x40) one at a time through
+its queue at 0xB200, a timer interrupt after each; an access outside sound
+memory is given a page of the fill (docs/evidence/cdda-h1/console-2026-12-08/
+study/audio64-history/drv_hist.py). The check fails if any store lands in
+0xD010..0xFFFF. One line a build: the history's index (0xB40C) after the
+start-up, the stores into 0xD000..0xD00F by address and driver pc, and the
+accesses outside sound memory. A build whose start-up does not run over the
+fill, or that makes no store into 0xD000..0xD00F in the 1,000 commands (the
+crossing not reached), is listed as not established and counted, not passed.
 
 What rests on what: everything in sound memory is the image's own, written by
 its start-up as run on the model. The model is not a console, and no host
@@ -50,7 +63,10 @@ import subprocess
 import sys
 
 INTERRUPTS = 8 * 441
-RING = (0xd000, 0x10000)
+RING = (0xd040, 0x10000)
+FILL = 0x44504d44
+HISTORY_REACH = (0xd000, 0xd010)
+COMMANDS = 1000
 STANDALONE = (0x50, 0x5a)
 
 
@@ -119,11 +135,79 @@ def study(reader, image):
     return facts
 
 
+def over_fill(reader, image):
+    """Fix A: the image started over a movie library's fill and sent 1,000
+    no-op commands. Returns (established, facts)."""
+    from unicorn import UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED
+    from unicorn.arm_const import UC_ARM_REG_PC
+    run = reader.Run(image)
+    run.mu.mem_write(len(image), struct.pack("<I", FILL) * ((reader.MEMORY - len(image)) // 4))
+    if len(image) < 0x5160:
+        run.mu.mem_write(len(image), bytes(0x5160 - len(image)))
+    run.mu.mem_write(0x30040, bytes(4))
+    command = [0]
+    outside, reach, ring = [], [], []
+
+    def on_unmapped(mu, access, address, size, value, data):
+        page = address & ~0xfff
+        mu.mem_map(page, 0x1000)
+        mu.mem_write(page, struct.pack("<I", FILL) * 0x400)
+        outside.append((command[0], address, "w" if access in (20, 21) else "r", mu.reg_read(UC_ARM_REG_PC)))
+        return True
+
+    def on_write(mu, access, address, size, value, data):
+        if address < reader.MEMORY and address + size > HISTORY_REACH[0] and address < 0x10000:
+            pc = mu.reg_read(UC_ARM_REG_PC)
+            (reach if address + size <= HISTORY_REACH[1] else ring).append((command[0], address, pc))
+
+    run.mu.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, on_unmapped)
+    run.mu.hook_add(UC_HOOK_MEM_WRITE, on_write)
+    facts = {"outside": outside, "reach": reach, "ring": ring, "processed": 0}
+    if not run.go(0, 3000000):
+        facts["why"] = "the start-up did not run over the fill on the model"
+        return False, facts
+    run.fault = None
+    facts["index"] = run.word(0xb40c)
+    slot = 0xb200
+    for n in range(1, COMMANDS + 1):
+        command[0] = n
+        run.mu.mem_write(slot, bytes([0x40, 0xff, 0, 0]) + bytes(12))
+        run.mu.mem_write(0xb400, b"\x01")
+        if not run.go(run.mu.reg_read(UC_ARM_REG_PC), 20000):
+            facts["why"] = "the model stopped at command %d" % n
+            return False, facts
+        run.fault = None
+        if run.mu.mem_read(slot, 1)[0] == 0:
+            facts["processed"] += 1
+            slot = 0xb200 + (slot - 0xb200 + 16) % 0x200
+        if run.interrupt(2):
+            run.go(run.mu.reg_read(UC_ARM_REG_PC), 400)
+            run.fault = None
+    facts["index_after"] = run.word(0xb40c)
+    if not reach:
+        facts["why"] = "no store into 0xD000..0xD00F in %d commands (%d taken): the crossing not reached" % (
+            COMMANDS, facts["processed"])
+        return False, facts
+    return True, facts
+
+
+def fill_line(facts):
+    by = {}
+    for n, address, pc in facts["reach"] + facts["ring"]:
+        by.setdefault((address, pc), []).append(n)
+    stores = ", ".join("%05x by pc %x %d times" % (a, pc, len(ns)) for (a, pc), ns in sorted(by.items())) or "none"
+    seen = " ".join("%s@%08x(pc %x)" % (k, a, pc) for n, a, k, pc in facts["outside"][:6])
+    return "index %s after the start-up, %d of %d commands taken; stores into 0xD000..0xFFFF: %s; %d accesses outside sound " \
+        "memory%s" % ("%x" % facts["index"] if "index" in facts else "-", facts["processed"], COMMANDS, stores,
+                     len(facts["outside"]), (": " + seen) if seen else "")
+
+
 def main():
     harness, inventory, directory = sys.argv[1:4]
     reader = load_reader()
     entries = [e for e in json.load(open(inventory)) if e.get("family") in ("AUDIO64", "AUDIO64-MIDIDA")]
     lines, problems, missing = [], [], []
+    fill_lines, fill_passed, fill_open = [], [], []
     admitted = refused = 0
     for entry in entries:
         key = entry["sha256"][:12]
@@ -197,7 +281,7 @@ def main():
                     if armcom else "refused: PROOF, detail 2 (its ports' base word %08x), nothing written") % facts["base"]
             refused += 1
         else:
-            if r["family"] != "5" or r["channels"] != "62,63" or r["ring"] != "0d000" or r["frames"] != "12224" or r["spare"] != "1":
+            if r["family"] != "5" or r["channels"] != "62,63" or r["ring"] != "0d040" or r["frames"] != "12160" or r["spare"] != "1":
                 why.append("family %s, channels %s, ring %s of %s frames" % (r["family"], r["channels"], r["ring"], r["frames"]))
             # (A key-on of the output's, the image's group stop, and the
             # key-on again: each seen by the model's chip as both channels.)
@@ -228,14 +312,29 @@ def main():
         lines.append("%s %s %08x: %s %s" % (entry["sha256"], label, version, text, "ok" if not why else "FAIL: " + "; ".join(why)))
         if why:
             problems.append("%s %s" % (key, "; ".join(why)))
+        if not hybrid:
+            established, fill = over_fill(reader, image)
+            if fill["ring"]:
+                problems.append("%s over the fill: %d stores into 0xD010..0xFFFF" % (key, len(fill["ring"])))
+                verdict = "FAIL: stores into the ring"
+            elif established:
+                verdict = "ok"
+                fill_passed.append(entry["sha256"])
+            else:
+                verdict = "not established: " + fill["why"]
+                fill_open.append(entry["sha256"])
+            fill_lines.append("%s %s over the fill: %s %s" % (entry["sha256"], label, fill_line(fill), verdict))
     print("\n".join(lines))
+    print("\n".join(fill_lines))
     print("%d AUDIO64-lineage images listed, %d absent; %d admitted, %d refused" % (len(entries), len(missing), admitted, refused))
+    print("over the fill (fix A): %d standalone builds run, %d passed, %d not established%s" % (
+        len(fill_lines), len(fill_passed), len(fill_open), (": " + " ".join(sha[:12] for sha in fill_open)) if fill_open else ""))
     if missing:
         print("absent: " + " ".join(sha[:12] for sha in missing))
     if problems or missing:
         sys.exit("FAIL\n" + "\n".join(problems))
     print("PASS the output on every original AUDIO64 driver: the standalone builds admitted on channels 62 and 63 in "
-          "0xD000..0xFFFF, keyed on again after their own group stop, by TMU0 corrected and under Rule F1; the hybrids and "
+          "0xD040..0xFFFF, keyed on again after their own group stop, by TMU0 corrected and under Rule F1; the hybrids and "
           "ARMCOM refused")
 
 

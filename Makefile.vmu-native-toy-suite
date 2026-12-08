@@ -902,7 +902,7 @@ endif
 ifeq ($(TOY_CDDA_AUDIO64),1)
 # Test 93 (AUDIO64): the standalone builds of AUDIO64 (1.80 and 1.90) are
 # given output too: channels 62 and 63 while their ports' playing bytes are
-# 0, the ring in the driver's spare memory 0xD000..0xFFFF, keyed on again
+# 0, the ring in the driver's spare memory 0xD040..0xFFFF (fix A), keyed on again
 # after the driver stops a port, clocked by TMU0 corrected; its MIDI/DA
 # hybrids are refused. The worker alone: the auxiliary, the stage and the
 # low residents keep the bytes of a build without it.
