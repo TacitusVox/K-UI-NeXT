@@ -1,0 +1,35 @@
+== host
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit: ok
+== memfit-new
+PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED45A8
+== tv60-new
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED45A8
+== tv60-base
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4348
+== putback-new
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced45a8
+PASS the copy is the relay's last call; the 8 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+== vga-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+== game-vga (last 5 lines)
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include src/core/data.c src/core/hash.c tests/test_game_vga.c -o build/test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle

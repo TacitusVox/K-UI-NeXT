@@ -1,0 +1,75 @@
+== sites-us
+image 3564486 bytes; driver 1, layout 0, heap 1
+guarded exits 1, family 7, 2 entries
+  driver submit (patched)          8C109118 +12
+  allocator initializer (patched)  8C0E15C4 +12
+  allocator release (patched)      8C0E1724 +20
+  exit entry (patched)             8C0E0D30 +8
+  exit entry (patched)             8C0E0D38 +12
+  driver resume                    8C109124 +2
+  driver initializer               8C108BDC +2
+  completion call                  8C0F7D62 +4
+  consumer                         8C10922E +2
+  gate                             8C1091D6 +2
+  ready                            8C109218 +2
+  manager cell                     8C3594F8 +4
+  lock cell                        8C10A820 +4
+  completion slot                  8C0F7E10 +4
+  allocator slot                   8C01D7FC +4
+  allocator target                 8C0E15C4 +2
+  allocate                         8C0E1672 +2
+  cursor cell                      8C3026F4 +4
+  begin cell                       8C3026F8 +4
+  bytes cell                       8C3026FC +4
+  begin copy cell                  8C302700 +4
+PASS: 2 edits, 21 sites, nearest 2456 bytes away
+== sites-pal
+image 3565030 bytes; driver 1, layout 0, heap 1
+guarded exits 1, family 7, 2 entries
+  driver submit (patched)          8C109B88 +12
+  allocator initializer (patched)  8C0E1A10 +12
+  allocator release (patched)      8C0E1B70 +20
+  exit entry (patched)             8C0E0F30 +8
+  exit entry (patched)             8C0E0F38 +12
+  driver resume                    8C109B94 +2
+  driver initializer               8C10964C +2
+  completion call                  8C0F81C2 +4
+  consumer                         8C109C9E +2
+  gate                             8C109C46 +2
+  ready                            8C109C88 +2
+  manager cell                     8C35978C +4
+  lock cell                        8C10B290 +4
+  completion slot                  8C0F8270 +4
+  allocator slot                   8C01D7FC +4
+  allocator target                 8C0E1A10 +2
+  allocate                         8C0E1ABE +2
+  cursor cell                      8C302914 +4
+  begin cell                       8C302918 +4
+  bytes cell                       8C30291C +4
+  begin copy cell                  8C302920 +4
+PASS: 1 edits, 21 sites, nearest 2878 bytes away
+== sites-jp
+image 3564678 bytes; driver 1, layout 0, heap 1
+guarded exits 1, family 7, 2 entries
+  driver submit (patched)          8C109198 +12
+  allocator initializer (patched)  8C0E1644 +12
+  allocator release (patched)      8C0E17A4 +20
+  exit entry (patched)             8C0E0DB0 +8
+  exit entry (patched)             8C0E0DB8 +12
+  driver resume                    8C1091A4 +2
+  driver initializer               8C108C5C +2
+  completion call                  8C0F7DE2 +4
+  consumer                         8C1092AE +2
+  gate                             8C109256 +2
+  ready                            8C109298 +2
+  manager cell                     8C3595B8 +4
+  lock cell                        8C10A8A0 +4
+  completion slot                  8C0F7E90 +4
+  allocator slot                   8C01D7DC +4
+  allocator target                 8C0E1644 +2
+  allocate                         8C0E16F2 +2
+  cursor cell                      8C3027B4 +4
+  begin cell                       8C3027B8 +4
+  bytes cell                       8C3027BC +4
+  begin copy cell                  8C3027C0 +4
+PASS: 2 edits, 21 sites, nearest 2456 bytes away

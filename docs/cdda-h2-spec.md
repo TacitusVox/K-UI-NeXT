@@ -99,6 +99,15 @@ Section 3 of the H1 spec, against the source after S (`8e900dc4`).
 - drop the DRIVER RESTARTS row.
 No stack is left to give [record: S delivery].
 
+**The owner's choice, 8 December 2026:** drop the DRIVER RESTARTS row
+(option (b), about 30 to 40 bytes) when H1 is built. H1 is not built yet.
+S's refusal witness stays. 5b leaves the room as S left it: its worker
+binaries differ from S's only in the 12-character build label
+[record: [5b delivery](cdda-speed-devils-5b-delivery.md)]. So the H1 round
+starts from 5b's reader if the owner keeps it, removes the row in a source
+commit of its own before H1's, and measures the room again at H1's 3.6
+gate.
+
 ## 2. The six programs
 
 ### 2.1 Who they are

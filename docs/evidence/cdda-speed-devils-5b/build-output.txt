@@ -1,0 +1,29 @@
+head 9397ec6f92a0fc8a43d2fdbef00b8b2a1094d846; code commit 5aeb3aa09710b1fe791a9f77789b4e4af6f62f25; build 5aeb3aa09710; inputs changed between them: 0
+worktree changes: 0
+ok   base
+base rebuilt:   72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d
+base delivered: 72a4c7b6c209af568fa168ccd65497f637bd485e493fe08f973e50719509938d
+ok   base bytes equal
+ok   new
+new: 4e491310b3450125859cb35e279fededa83e4a5d079f81919868ed3e04a3d1fd 360940 bytes
+{
+  "format": 1,
+  "build": "5aeb3aa09710",
+  "payload_bytes": 360876,
+  "memory_bytes": 360876,
+  "crc32": "a82dcfb4"
+}
+ok   host
+ok   game-vga
+ok   vga-new
+ok   memfit-new
+ok   tv60-new
+ok   tv60-base
+ok   putback-new
+ok   sites-us
+ok   sites-pal
+ok   sites-jp
+base stage end: 8ced4348
+new stage end: 8ced45a8
+worktree changes after: 0
+done
