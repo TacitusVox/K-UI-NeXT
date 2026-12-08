@@ -138,9 +138,12 @@ LOW
 
 ## Next
 
-The owner's run, as the README and the spec's run sheet say. Reading the
-photo: `python3 tools/decode_native_ram_map.py <RAM words> --low <LOW
-words> --pool-begin 8C3763E0` (US). The spec's decision table follows.
+The rows are read above. The study that followed is
+[cdda-speed-devils-fix-study.md](cdda-speed-devils-fix-study.md). It
+answers the two open questions above, as inferences:
+- the race load's texture buffer wrote `8C37E000`;
+- channel 1 ends at or above `8CCA0000`.
 
-**Model and effort for reading the result:** the strongest model at max
-effort. A wrong reading costs a console round. Ultracode off.
+It finds a fix: channel 0 and channel 1 ask for 288 KiB less (fix 5b), so
+a race fits beside the delivered lease. Nothing is built; the owner
+decides the next step.

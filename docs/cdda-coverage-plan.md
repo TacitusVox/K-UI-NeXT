@@ -36,7 +36,9 @@ because a race does not fit in the game's pool beside the lease
 RAM-map run that measures the room for a fix ran once on 8 December 2026
 (R = 31,776 bytes: neither option 3 nor option 2)
 ([spec](cdda-speed-devils-ram-map.md),
-[delivery](cdda-speed-devils-ram-map-delivery.md)). H1 is not built.
+[delivery](cdda-speed-devils-ram-map-delivery.md)). A study the same day
+finds a fix: the game asks for 288 KiB less, so a race fits beside the
+lease (fix 5b, not built) ([study](cdda-speed-devils-fix-study.md)). H1 is not built.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
