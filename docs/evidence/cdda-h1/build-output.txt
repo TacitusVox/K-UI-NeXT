@@ -1,0 +1,61 @@
+head bd3bf96ebe170306f26e099fd19ac4bf0eed7cf3; code commit c542d3eebd5953a4cf8862082df402147ecb0e2f; build c542d3eebd59; inputs changed between them: 0
+ok   B-control
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B 4e491310b3450125859cb35e279fededa83e4a5d079f81919868ed3e04a3d1fd  build/control/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-control
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U 7777eebe11a8332408ebdfb2a4fbb238a4d7e47240c2eb208f0db4aa0bb5a0be  build/control/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered 5b 5aeb3aa09710: 4e491310b3450125859cb35e279fededa83e4a5d079f81919868ed3e04a3d1fd
+worktree changes: 0
+ok   U-new
+bc9a48b3418a6f19f22d70fccfa1acdd2767c249c0d59332b2936b9e7f3c69e3  build/new/retail-toy-test-105.kui
+361576 bytes
+{
+  "format": 1,
+  "build": "c542d3eebd59",
+  "payload_bytes": 361512,
+  "memory_bytes": 361512,
+  "crc32": "a99b790d"
+}
+/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1/wt/wtB/build/control: text 0x8c100050 0xbf44 rodata 0x8c10bf94 0xabc data 0xac10ca60 bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0
+build/control: text 0x8c100050 0xbf34 rodata 0x8c10bf84 0xaac data 0xac10ca40 bss 0xac10ca60 0x3dc0 stack 0xac110840 0x7c0
+build/new: text 0x8c100050 0xbf3c rodata 0x8c10bf8c 0xaac data 0xac10ca40 bss 0xac10ca60 0x3dc0 stack 0xac110840 0x7c0
+/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1/wt/wtB/build/control stage end: 8ced45a8
+build/new stage end: 8ced4828
+ok   routine-test
+ok   restart-test-new
+ok   restart-test-control
+ok   driver-restart
+ok   memfit-host
+ok   memfit-new
+ok   free-differential
+ok   lifetime-prepared
+ok   U-tv60
+ok   top-test
+ok   putback-new
+ok   putback-control
+ok   tv60-new
+ok   vga-new
+ok   game-vga
+ok   route-new
+ok   xrl
+ok   objects-row
+ok   objects-new
+ok   stack-control
+ok   stack-new
+ok   gui-lines
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done

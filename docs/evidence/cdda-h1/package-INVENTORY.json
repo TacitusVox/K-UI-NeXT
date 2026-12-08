@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Heap-Routine-08DEC2026-1130-CST-c542d3eebd59.zip",
+  "prepared": "2026-12-08 11:30 CST (America/Chicago)",
+  "round": "Round H1: the heap restart through a routine, Heisei Mahjong J and Spec Ops US (docs/cdda-d1-spec-s-h1.md 3, docs/cdda-h2-spec.md 1, docs/cdda-h1-delivery.md)",
+  "source_commit": "c542d3eebd5953a4cf8862082df402147ecb0e2f",
+  "packaged_at": "6b42b5f202ccadb50cc7e4c2bb509db60d751b85",
+  "gui": {
+    "build": "945f4e0a836c",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 618a538c: PASS (the installed K-UI 945f4e0a836c contains 618a538c14e8, layout rule D1, after rule D2)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 361576,
+      "sha256": "bc9a48b3418a6f19f22d70fccfa1acdd2767c249c0d59332b2936b9e7f3c69e3",
+      "runtime": {
+        "build": "c542d3eebd59",
+        "payload_bytes": 361512,
+        "crc32": "a99b790d"
+      },
+      "status": "replaced: fix 5b's reader 5aeb3aa09710 with round H1: the DRIVER RESTARTS report row is removed (its count stays), and UT's heap restart handler now also serves Heisei Mahjong J (T2202M) and Spec Ops US (T41704N), which start their pool again through a routine. The stage identifies each program by size and SHA-256, proves the routine, its two callers and the pool (refusal 0x5A) and points the routine's word for the initializer at the handler. Every other program: nothing written. Everything fix S and fix 5b did stays. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit c542d3eebd5953a4cf8862082df402147ecb0e2f: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 BUILD_ID=c542d3eebd59 BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 360940,
+      "sha256": "4e491310b3450125859cb35e279fededa83e4a5d079f81919868ed3e04a3d1fd",
+      "runtime": {
+        "build": "5aeb3aa09710",
+        "payload_bytes": 360876,
+        "crc32": "a82dcfb4"
+      },
+      "status": "to go back: fix 5b's reader, its exact delivered bytes (docs/cdda-speed-devils-5b-delivery.md); the same file name as the new reader"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 945f4e0a836c), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 945f4e0a836c",
+  "console": "not run on a console"
+}

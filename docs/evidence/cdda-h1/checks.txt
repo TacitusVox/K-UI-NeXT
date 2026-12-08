@@ -1,0 +1,1464 @@
+===== routine-test
+test_claim (__main__.RoutineFreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... 
+  Heisei claim runs: {'twice': 13, 'over': 15, 'loops': 6, 'steps': 400}
+
+  SpecOps claim runs: {'twice': 13, 'over': 15, 'loops': 6, 'steps': 400}
+ok
+test_cost (__main__.RoutineFreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+  Heisei reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+
+  SpecOps reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+ok
+test_layout (__main__.RoutineFreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+test_lease_check (__main__.RoutineFreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... ok
+test_long_list (__main__.RoutineFreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+test_refusals (__main__.RoutineFreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+test_other_return (__main__.RoutineTests.test_other_return)
+A return that is neither of the row's: 0x31 at the frame word, ... ok
+test_rows (__main__.RoutineTests.test_rows)
+The rows against the originals and K-UI's own discovery: the 26 ... ok
+test_stage (__main__.RoutineTests.test_stage)
+Both images bind; four refusals, each 0x5A; another image binds ... ok
+test_starts (__main__.RoutineTests.test_starts)
+Each caller of each image: the start, several in a row with ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 111.468s
+
+OK
+===== restart-test-new
+test_claim (__main__.FreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... 
+  PAL claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+
+  US claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+ok
+test_cost (__main__.FreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+  PAL reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+
+  US reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+ok
+test_layout (__main__.FreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+test_lease_check (__main__.FreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... ok
+test_long_list (__main__.FreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+test_refusals (__main__.FreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+test_level_changes (__main__.HeapRestartTests.test_level_changes)
+Five level patterns, each followed by the game's second start. ... ok
+test_mutations (__main__.HeapRestartTests.test_mutations) ... ok
+test_rows_match_kui (__main__.HeapRestartTests.test_rows_match_kui)
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+test_stage (__main__.HeapRestartTests.test_stage)
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 133.535s
+
+OK
+===== restart-test-control
+test_claim (__main__.FreeCheckTests.test_claim)
+Section 3: random runs of UT's allocate and release with every ... 
+  PAL claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+
+  US claim runs: {'twice': 14, 'over': 18, 'loops': 6, 'steps': 440}
+ok
+test_cost (__main__.FreeCheckTests.test_cost)
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+  PAL reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+
+  US reads per free (blocks, walk, UT without walk): [(10, 32, 9), (1000, 2012, 9), (1500, 2060, 9)]
+ok
+test_layout (__main__.FreeCheckTests.test_layout)
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+test_lease_check (__main__.FreeCheckTests.test_lease_check)
+lease_valid: the full check before arming and with no row; the ... ok
+test_long_list (__main__.FreeCheckTests.test_long_list)
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+test_refusals (__main__.FreeCheckTests.test_refusals)
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+test_level_changes (__main__.HeapRestartTests.test_level_changes)
+Five level patterns, each followed by the game's second start. ... ok
+test_mutations (__main__.HeapRestartTests.test_mutations) ... ok
+test_rows_match_kui (__main__.HeapRestartTests.test_rows_match_kui)
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+test_stage (__main__.HeapRestartTests.test_stage)
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 145.141s
+
+OK
+===== driver-restart
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 tests/test_native_driver_restart_host.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -Wl,--gc-sections -o build/host-s/driver-restart/host-off
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 tests/test_native_driver_restart_host.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -Wl,--gc-sections -o build/host-s/driver-restart/host-on
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fno-omit-frame-pointer -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 -Wno-maybe-uninitialized -fPIC -shared -DKUI_NATIVE_LAYOUT_RULES=1 tests/native_driver_restart/harness.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -o build/host-s/driver-restart/link-off.so
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fno-omit-frame-pointer -Iinclude -Isrc/loader -DKUI_VMU_EXPERIMENTAL=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_RA_TICK_OFF_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_SURVEY_MIXED_PAD=1 -DKUI_NATIVE_HEAP_RESTART=1 -Wno-maybe-uninitialized -fPIC -shared -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_runtime.c src/core/vmu_native_layout.c src/core/vmu_native_live.c src/core/vmu_native_lifetime.c src/core/vmu_native_profile.c src/core/vmu_native_discovery.c src/core/vmu_native_patch.c src/core/hash.c src/core/data.c src/core/vmu_durable.c src/core/vmu_store.c src/core/vmu_emulation.c src/core/retail_image.c src/loader/vmu_readonly_overlay.c src/loader/vmu_volatile_chain.c src/loader/sd_reader.c src/loader/vmu_backing.c src/dreamcast/sci_sd_storage.c -o build/host-s/driver-restart/link-on.so
+KUI_DRIVER_RESTART_BUILD=build/host-s/driver-restart python3 tests/test_native_driver_restart.py -v
+test_both_builds (__main__.Host.test_both_builds) ... ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+retire CAPTURED: submitted=4 completed=4 restarts=1
+retire PREPARED: submitted=4 completed=4 restarts=1
+retire general: submitted=4 completed=4 restarts=1
+five restarts: submitted=11 completed=11 restarts=5
+refusal 1 (condition 1): code=1 result=00070001 at=0159f080 value=00000000 expect=00000001
+refusal 2 (condition 2): code=1 result=00070002 at=0159f088 value=00000003 expect=00000002
+refusal 3 (condition 3): code=1 result=00070003 at=0159a8f8 value=00000001 expect=00000000
+refusal 4 (condition 4): code=1 result=00070004 at=00000000 value=00000000 expect=00000001
+refusal 5 (condition 4): code=1 result=00070004 at=0000000c value=00000002 expect=00000001
+refusal 6 (condition 4): code=1 result=00070004 at=0000000e value=0c011000 expect=0c3010fc
+refusal 7 (condition 5): code=1 result=00070005 at=0c3010fc value=0c302000 expect=0c300000
+refusal 8 (condition 6): code=1 result=00070006 at=0c300fc0 value=00000000 expect=00000001
+refusal 9 (condition 7): code=1 result=00070007 at=a05f6c18 value=00000001 expect=00000000
+late end, nothing pending: code=8
+late end, new transfer running: code=71 result=00040006 at=ac500400 value=a5a5a5a5 expect=03200008
+driver restart host model: 5626 checks
+ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+without switch CAPTURED: code=1 result=00000000
+without switch PREPARED: code=1 result=00000000
+without switch general: code=1 result=00000000
+driver restart host model: 1439 checks
+ok
+test_1_ordinary_frames (__main__.Linked.test_1_ordinary_frames)
+(1) Ordinary frames: no retire, count 0, and the same calls, reads ... ordinary switch=0: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+ordinary switch=1: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+ok
+test_2_d1_without_switch (__main__.Linked.test_2_d1_without_switch) ... D-1 without the switch, IMASK 0: code 1, result 0x0
+D-1 without the switch, IMASK 15: code 1, result 0x0
+ok
+test_3_stale_end_before_the_start (__main__.Linked.test_3_stale_end_before_the_start)
+(2) with the switch and (3): at game IMASK 0 the latched end is ... stale end before the start: gates [0, -1, 0, -1, 0, -1, 0], {'submitted': 9, 'completed': 9, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 1, 'switch': 1}
+ok
+test_4_stale_end_after_the_start (__main__.Linked.test_4_stale_end_after_the_start)
+(4) at game IMASK 15 the latched end waits until after the next ... stale end after the start: gates [-1, -1, 0], {'submitted': 5, 'completed': 5, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 4, 'restarts': 1, 'switch': 1}
+ok
+test_5_five_mode_changes (__main__.Linked.test_5_five_mode_changes)
+(5) Five mode changes in a row, at game IMASK 0 and 15. ... five mode changes, IMASK 0: {'submitted': 13, 'completed': 13, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 5, 'switch': 1}
+five mode changes, IMASK 15: {'submitted': 13, 'completed': 13, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 5, 'switch': 1}
+ok
+test_6_polled_completion_between (__main__.Linked.test_6_polled_completion_between)
+(6) A polled completion between the shutdown and the restart: ... polled completion between, switch=0: code 0x47, result 0x20020 at 0xa05f6c04 value 0xcff0000 expect 0xc139920, gates [0]
+polled completion between, switch=1: code 0x47, result 0x20020 at 0xa05f6c04 value 0xcff0000 expect 0xc139920, gates [0]
+ok
+test_e_and_j_match_us (__main__.Regions.test_e_and_j_match_us) ... E init: 118 instructions, 0 differ, 6 literal values differ (offset +0xa70)
+E start: 191 instructions, 0 differ, 7 literal values differ (offset +0xa70)
+E gate: 33 instructions, 0 differ, 3 literal values differ (offset +0xa70)
+E ready: 11 instructions, 0 differ, 2 literal values differ (offset +0xa70)
+E consumer: 65 instructions, 0 differ, 4 literal values differ (offset +0xa70)
+E exit: 82 instructions, 0 differ, 3 literal values differ (offset +0xa70)
+E shutdown: 51 instructions, 0 differ, 5 literal values differ (offset +0x460)
+E restart: 41 instructions, 0 differ, 2 literal values differ (offset +0x460)
+E registration: 82 instructions, 0 differ, 22 literal values differ (offset +0x460)
+J init: 118 instructions, 0 differ, 6 literal values differ (offset +0x80)
+J start: 191 instructions, 0 differ, 7 literal values differ (offset +0x80)
+J gate: 33 instructions, 0 differ, 3 literal values differ (offset +0x80)
+J ready: 11 instructions, 0 differ, 2 literal values differ (offset +0x80)
+J consumer: 65 instructions, 0 differ, 4 literal values differ (offset +0x80)
+J exit: 82 instructions, 0 differ, 3 literal values differ (offset +0x80)
+J shutdown: 51 instructions, 0 differ, 5 literal values differ (offset +0x80)
+J restart: 41 instructions, 0 differ, 2 literal values differ (offset +0x80)
+J registration: 82 instructions, 0 differ, 22 literal values differ (offset +0x80)
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.937s
+
+OK
+===== memfit-host
+original T17702N    V1.004: 2 edits, words 417792 and 9175040, applied and refused as specified
+original T17702D 50 V1.004: 1 edits, words 419840 and 9175040, applied and refused as specified
+original T17702M    V1.005: 2 edits, words 417792 and 9175040, applied and refused as specified
+game memory fit: ok
+test_game_memory_fit: ok
+===== memfit-new
+PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED4828
+===== free-differential
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader tests/native_heap_restart/free_differential.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o build/host/test-heap-restart-free
+ASAN_OPTIONS=detect_leaks=0 build/host/test-heap-restart-free
+Heap restart free check copy: 203428598 checks; the prepared fixtures (139775 copy calls), lists of 0 to 1,100 blocks, and without the walk 189 accepted and 276 refused as the canonical body on an empty list
+===== lifetime-prepared
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader tests/test_vmu_native_lifetime_prepared.c \
+ src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o build/host/test-lifetime-prepared
+ASAN_OPTIONS=detect_leaks=0 build/host/test-lifetime-prepared
+Native prepared lifetime: 201530824 checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution
+===== top-test
+PASS the top window on the host (26 installer cases and 13 put-back cases, 273 with the aliases)
+PASS mutation fails: top window low end 4 lower (21 cases, first: top, 4 below 0cff00fc 0c313760)
+PASS mutation fails: top window low end 4 higher (18 cases, first: top low end 0cff0100 0c313760)
+PASS mutation fails: top window high end 4 lower (18 cases, first: top high end 0d000000 0c313760)
+PASS mutation fails: top window high end 4 higher (21 cases, first: top, 4 above 0d000004 0c313760)
+PASS mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool-end rule dropped (45 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool start bound dropped (18 cases, first: pool starts above the relay top 0cfffe6c 0cff0004)
+PASS mutation fails: pool start alias kept (30 cases, first: UT 0cfffe6c 8c313760)
+PASS mutation fails: stack alias kept (66 cases, first: IP low end 8c008100 0c313760)
+PASS mutation fails: alignment dropped (30 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS mutation fails: IP window dropped from the installers (45 cases, first: IP low end 0c008100 0c313760)
+PASS mutation fails: top window dropped from the put-back (9 cases, first: put-back UT 0cfffe6c)
+PASS mutation fails: put-back always takes the top window (30 cases, first: put-back IP 0c00f000)
+PASS markers: the stage and the SCI hook carry the top window, the legacy hook does not
+PASS resident-sci ends 8c007dfc, 4 bytes before its variables; control and heap original unchanged; both resume offsets 0xa4
+PASS the SCI hook admits the IP window's ends, UT's 0cfffe6c, 0cff0100 and 0d000000, and refuses with fault 11 outside both windows, in the relay stack and in the pool; the legacy hook refuses the top window (378 runs, three aliases)
+PASS hook mutation fails: top window low end 4 lower (0cff00fc admitted)
+PASS hook mutation fails: top window high end 4 higher (0d000004 admitted)
+PASS the stage's linked predicate gives every installer case (234 with the aliases, two register seeds)
+PASS predicate mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS predicate mutation fails: top window low end 4 lower (9 cases, first: top, 4 below 0cff00fc 0c313760)
+PASS predicate mutation fails: top window high end 4 higher (9 cases, first: top, 4 above 0d000004 0c313760)
+PASS predicate mutation fails: IP window low end 4 lower (9 cases, first: IP, 4 below 0c0080fc 0c313760)
+PASS predicate mutation fails: alignment dropped (27 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS both installers pass the entry SP, pool start and pool size to the predicate and report 5 when it refuses
+PASS the put-back run carries both windows and calls kui_native_stack_in (its choice is the host cases; its order, tests/test_stage_hook_putback.py --build)
+PASS the control's SCI hook refuses UT's 0cfffe6c with fault 11, as on the console, and admits the IP window (90 runs)
+===== putback-new
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced4828
+PASS the copy is the relay's last call; the 8 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+===== putback-control
+PASS put-back rules on the host (23 cases, Monaco 745 words, variables 32 and 216)
+PASS mutation fails: variables put back without an armed word (changeable, preclear-sdk, preclear-legacy)
+PASS mutation fails: guard left out (guard, monaco-sdk, monaco-legacy)
+PASS mutation fails: RAM view ignored (code-ram, legacy-control-ram)
+PASS mutation fails: cached view ignored (code-cpu, original-cpu)
+PASS mutation fails: window low moved down 4 (below)
+PASS mutation fails: window low moved up 4 (monaco-sdk-low)
+PASS mutation fails: window high moved down 4 (monaco-sdk-high)
+PASS mutation fails: window high moved up 4 (above)
+PASS copy 16016 bytes and block 76 bytes in stage BSS; memory ends 8ced4568
+PASS the copy is the relay's last call; the 8 functions after it never address 8C004000-8C007FFF
+PASS the slot armed with the entry and read back; the preclear arm compares the entry; the trampoline's second call loads offset 20
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+===== tv60-new
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4828
+===== vga-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+===== game-vga
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include src/core/data.c src/core/hash.c tests/test_game_vga.c -o build/test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+===== route-new
+python3 tests/test_games_native_cdda_route.py --module '/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1/wt/wtU/build/new/retail-toy-test-105.kui'
+{
+  "schema": "kui.gui.native-cdda-route.v1",
+  "result": "PASS",
+  "cases": [
+    {
+      "filesystem": "fat32",
+      "case": "READY 0x801 Virtual VMU Off",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c542d3eebd59",
+      "staged_mode": 7,
+      "seed_filled": true,
+      "map_reader": 1,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "READY with a cooked data track",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music reader: cooked data tracks found; only raw ones are tested"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "40 tracks, module with KUINMP01 (160 slots)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "40 tracks, module without KUINMP01 (64 slots)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "EQUALITY 0x801 (CD music reader path) = 0x1 (dual path)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_bytes": 361512,
+      "staged_sha256": "7eb152801ae7fbb2a32cc8776e297370b970f2f00155593901da386a2edba951",
+      "equal": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "REPEAT 0x801 after 0x801 on the same card: GMCACHE proof reused",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_equal": true,
+      "sdk_checks": {
+        "first": 1,
+        "repeat": 0
+      },
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R1 Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "NOT SCI (SCIF) Virtual VMU Off",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "NOT SCI (SCIF) Virtual VMU On",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R2 module absent",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R2 corrupt",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 Standard package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 session-control dual package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 session-control dual package with the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 dual package without the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 general lease without session controls",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R3 malformed map capability",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R6 pool too small",
+      "prepared": false,
+      "refusal": "This game's pool is too small for the CD music reader's worker. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R7 SDK unresolved, no family",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R7 program too large, no Maple witness",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R10 pool over the program",
+      "prepared": false,
+      "refusal": "This game's SDK pool covers its program; no lease for CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R8 program too large, Maple witness present",
+      "prepared": false,
+      "refusal": "This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (small), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (small), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "This game's memory pool is too small for the Background worker. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (unresolved), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R11 standalone candidate (unresolved), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "Background loading cannot recognize this game's system library. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R4 audio files cannot be mapped (99 tracks)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "R5 data pieces exceed the map (99 tracks, fragmented data track)",
+      "prepared": false,
+      "refusal": "CD music reader map exceeds 160 slots: 99 tracks + 589 data pieces need 688. A fresh copy may reduce fragmentation.",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "0x802 Legacy (Y) with CD music: early refusal",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "logged": "CDDA launch: unsupported profile; use native GDI, standard reader and original boot encoding"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "0x800 without a binding, Virtual VMU Off",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "0x800 without a binding, Virtual VMU On",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "not native GD (IP names CD-ROM), module installed: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "not native GD (IP names CD-ROM), module absent: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "fat32",
+      "case": "748,444 bytes, another CRC: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "executable_sector_reads": [
+        2
+      ],
+      "note": "read twice: the binding check, then the SDK preflight"
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander all adapters, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-toy-raw.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander exact adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander checked adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander all adapters, SCIF, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "outcome": "unsupported CDDA profile; supported SCI/native GDI required",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          0
+        ],
+        "0x801": [
+          0
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 all adapters, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 exact adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 checked adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "runtime file I/O failed or file missing",
+      "card_unchanged": true,
+      "outcome": "runtime file I/O failed or file missing",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander owner's layout, exact adapter installed: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "Toy Commander owner's layout, exact adapter absent: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 owner's layout, exact adapter installed: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-cdda-mdk2.kui",
+      "fell_back": false,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "fat32",
+      "case": "MDK2 owner's layout, exact adapter absent: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "fell_back": true,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "READY 0x801 Virtual VMU Off",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "module": "c542d3eebd59",
+      "staged_mode": 7,
+      "seed_filled": true,
+      "map_reader": 1,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "READY with a cooked data track",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "logged": "CD music reader: cooked data tracks found; only raw ones are tested"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "40 tracks, module with KUINMP01 (160 slots)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "40 tracks, module without KUINMP01 (64 slots)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "EQUALITY 0x801 (CD music reader path) = 0x1 (dual path)",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_bytes": 361512,
+      "staged_sha256": "2a91be3483f41e487c4f9996999b961dcc22bf5ded495f520c597e2fd4339548",
+      "equal": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "REPEAT 0x801 after 0x801 on the same card: GMCACHE proof reused",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "staged_equal": true,
+      "sdk_checks": {
+        "first": 1,
+        "repeat": 0
+      },
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R1 Virtual VMU On",
+      "prepared": false,
+      "refusal": "This CD music reader has no virtual VMU, and Virtual VMU is On. Set CD music Off, or Virtual VMU Off; saves then need a real VMU",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "NOT SCI (SCIF) Virtual VMU Off",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "NOT SCI (SCIF) Virtual VMU On",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R2 module absent",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R2 corrupt",
+      "prepared": false,
+      "refusal": "The CD music reader file is missing or unreadable on this card. Copy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 Standard package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 session-control dual package",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 session-control dual package with the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 dual package without the VMU toggle",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 general lease without session controls",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R3 malformed map capability",
+      "prepared": false,
+      "refusal": "The file at the CD music reader's path is not one K-UI can use. Recopy KUI/apps/games/retail-native-cdda.kui, or set CD music Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R6 pool too small",
+      "prepared": false,
+      "refusal": "This game's pool is too small for the CD music reader's worker. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R7 SDK unresolved, no family",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R7 program too large, no Maple witness",
+      "prepared": false,
+      "refusal": "The CD music reader can't recognize this game's system library. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R10 pool over the program",
+      "prepared": false,
+      "refusal": "This game's SDK pool covers its program; no lease for CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "executable_sector_reads": [
+        1
+      ]
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R8 program too large, Maple witness present",
+      "prepared": false,
+      "refusal": "This game's program is still too large for the CD music reader. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (small), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (small), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "This game's memory pool is too small for the Background worker. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (unresolved), standalone installed",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "prepared with standalone New"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R11 standalone candidate (unresolved), standalone absent",
+      "prepared": false,
+      "refusal": "Only standalone New can take this game, but it has no CD music. Set CD music Off and Background loading Off",
+      "card_unchanged": true,
+      "then_cd_music_off": "Background loading cannot recognize this game's system library. Install the standalone New reader, or set Background loading Off"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R4 audio files cannot be mapped (99 tracks)",
+      "prepared": false,
+      "refusal": "This CD music reader's map cannot hold this game's audio files. Set CD music Off and Background loading Off",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "R5 data pieces exceed the map (99 tracks, fragmented data track)",
+      "prepared": false,
+      "refusal": "CD music reader map exceeds 160 slots: 99 tracks + 75 data pieces need 174. A fresh copy may reduce fragmentation.",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "0x802 Legacy (Y) with CD music: early refusal",
+      "prepared": false,
+      "refusal": "",
+      "card_unchanged": true,
+      "logged": "CDDA launch: unsupported profile; use native GDI, standard reader and original boot encoding"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "0x800 without a binding, Virtual VMU Off",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "0x800 without a binding, Virtual VMU On",
+      "prepared": false,
+      "refusal": "Experimental CD music: unrecognized native runtime; turn CD music Off to launch",
+      "card_unchanged": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "not native GD (IP names CD-ROM), module installed: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "not native GD (IP names CD-ROM), module absent: 0x800 and 0x801 refused alike",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "same_as_0x800": true,
+      "module_opened": false
+    },
+    {
+      "filesystem": "exfat",
+      "case": "748,444 bytes, another CRC: the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "executable_sector_reads": [
+        2
+      ],
+      "note": "read twice: the binding check, then the SDK preflight"
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander all adapters, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-toy-raw.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander exact adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander checked adapters absent, Virtual VMU Off: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          2
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander all adapters, SCIF, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "unsupported CDDA profile; supported SCI/native GDI required",
+      "card_unchanged": true,
+      "outcome": "unsupported CDDA profile; supported SCI/native GDI required",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          0
+        ],
+        "0x801": [
+          0
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 all adapters, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 all adapters, Virtual VMU On: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 exact adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 checked adapters absent, Virtual VMU Off: 0x800 and 0x801",
+      "prepared": false,
+      "refusal": "runtime file I/O failed or file missing",
+      "card_unchanged": true,
+      "outcome": "runtime file I/O failed or file missing",
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander owner's layout, exact adapter installed: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "Toy Commander owner's layout, exact adapter absent: 0x801 takes the CD music reader",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-native-cdda.kui",
+      "same_as_0x800": false,
+      "cd_music_reader_opened": true
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 owner's layout, exact adapter installed: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with retail-cdda-mdk2.kui",
+      "fell_back": false,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    },
+    {
+      "filesystem": "exfat",
+      "case": "MDK2 owner's layout, exact adapter absent: 0x800 and 0x801",
+      "prepared": true,
+      "refusal": null,
+      "card_unchanged": false,
+      "outcome": "prepared with cdda-native-mdk2.kui",
+      "fell_back": true,
+      "same_as_0x800": true,
+      "cd_music_reader_opened": false,
+      "executable_sector_reads": {
+        "0x800": [
+          1
+        ],
+        "0x801": [
+          1
+        ]
+      }
+    }
+  ],
+  "module": {
+    "source": "/tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/h1/wt/wtU/build/new/retail-toy-test-105.kui",
+    "build": "c542d3eebd59",
+    "payload_crc32": "A99B790D",
+    "payload_bytes": 361512,
+    "sha256": "bc9a48b3418a6f19f22d70fccfa1acdd2767c249c0d59332b2936b9e7f3c69e3"
+  },
+  "adapters": {
+    "cdda-toy-raw.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "0F2775EB",
+      "payload_bytes": 85312,
+      "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2"
+    },
+    "cdda-toy-cooked.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "4A77A2C6",
+      "payload_bytes": 85344,
+      "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105"
+    },
+    "retail-cdda-mdk2.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "AF320CFD",
+      "payload_bytes": 67332,
+      "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56"
+    },
+    "cdda-native-toy-raw.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "0F2775EB",
+      "payload_bytes": 85312,
+      "sha256": "3356b8cf7e5b032f18b24977c1ea6e615934518c39b7f7f6c920c99a0e132ba2"
+    },
+    "cdda-native-toy-cooked.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "4A77A2C6",
+      "payload_bytes": 85344,
+      "sha256": "910e7c7895263db072b5d949325dc6cfc13fac9f39e03b17ade34a0cc883b105"
+    },
+    "cdda-native-mdk2.kui": {
+      "build": "f8807cb16561",
+      "payload_crc32": "AF320CFD",
+      "payload_bytes": 67332,
+      "sha256": "fc0ddf1191de5dc3368abc59853cbbf6047b9a530f9e9d55405e2bc880e97c56"
+    }
+  },
+  "sdk_check": "authored answer after the actual check refuses each synthetic executable; the launcher, FatFs, module admission, maps and messages are the production code",
+  "exact_layouts": "the owner's Toy Commander (raw) and MDK2 layouts are rebuilt as sparse track files from src/core/games_cdda_profile.h, with the IP and GDI CRC32s forged to the owner's; only the IP, volume descriptor, root directory and executable sectors hold data",
+  "not_covered": [
+    "Toy Commander's cooked layout (cdda-toy-cooked.kui and its cdda-native-toy-cooked.kui fallback): the raw layouts take the same branch",
+    "any console, game or music behavior",
+    "R9: this module admits the tail-call proof (KUIHAP01), so no authored answer is too old for it"
+  ]
+}
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+===== xrl
+published 0x3f, allowed as the combined reader 0x3f, as another module 0x00, K-UI's proof switch 1
+===== objects-row
+DIFFER entry_asm.o: 7 sections equal; differ: .entry (56 -> 56), .package_header (64 -> 64), .stage_blob (352684 -> 352620)
+DIFFER legacy/src/core/retail_cursor.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER native/src/loader/vmu_native_passive.o: 83 sections equal; differ: .rodata.CSWTCH.453 (absent -> 32), .rodata.CSWTCH.454 (32 -> absent), .rodata.report.str1.4 (963 -> 947), .text.kui_vmu_native_runtime_fault (308 -> 308), .text.report (1800 -> 1784)
+DIFFER resident-legacy.elf.ltrans0.o: 0 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident-sci.elf.ltrans0.o: 0 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_cursor.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER stage/src/loader/vmu_native_heap_probe_stage.o: 590 sections equal; differ: .rodata.CSWTCH.449 (6 -> absent), .rodata.CSWTCH.452 (absent -> 6), .rodata.native_worker (58928 -> 58880), .text.native_restart_bind (676 -> 688), .text.native_restart_install (72 -> 64)
+96 objects identical, 25 differ
+===== objects-new
+DIFFER entry_asm.o: 7 sections equal; differ: .entry (56 -> 56), .package_header (64 -> 64), .stage_blob (352620 -> 353320)
+DIFFER legacy/src/core/retail_cursor.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER native/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+DIFFER native/src/loader/vmu_native_passive.o: 84 sections equal; differ: .rodata.CSWTCH.453 (32 -> absent), .rodata.CSWTCH.454 (absent -> 32), .rodata.toy_report_format.constprop.0.isra.0.str1.4 (85 -> 85), .text.kui_native_heap_restart_step (428 -> 436)
+DIFFER resident-legacy.elf.ltrans0.o: 0 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident-sci.elf.ltrans0.o: 0 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_cursor.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER stage/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+DIFFER stage/src/loader/vmu_native_heap_probe_stage.o: 590 sections equal; differ: .rodata.CSWTCH.452 (6 -> absent), .rodata.CSWTCH.454 (absent -> 6), .rodata.kui_native_heap_routine_ops (absent -> 52), .rodata.kui_native_heap_routine_rows (absent -> 136), .rodata.kui_retail_stage_main.str1.4 (1452 -> 1452), .rodata.native_worker (58880 -> 58880), .text.native_restart_bind (688 -> 1016), .text.native_restart_init_ok (absent -> 192)
+DIFFER stage_asm.o: 4 sections equal; differ: .resident_blob (78596 -> 78596)
+DIFFER worker/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+92 objects identical, 29 differ
+===== stack-control
+uncalled linked functions (entries/callbacks), deepest first:
+  1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+  1584 kui_vmu_native_passive_complete > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+  996 kui_vmu_native_passive_arm > kui_vmu_native_lifetime_prepare > kui_vmu_native_heap_lease_valid > kui_vmu_native_heap_lease_valid_with_release > kui_vmu_native_heap_lease_identity_valid > identity > metadata > index
+  776 kui_vmu_native_readonly_release_check > heap_restart_release > heap_restart_words > heap_restart_same > heap_restart_stop > fail > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  696 kui_native_heap_restart_step > heap_restart_words > heap_restart_same > heap_restart_stop > fail > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  584 kui_vmu_native_passive_report > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  196 kui_vmu_native_persistent_sd_transaction > kui_loader_sd_read > read_data > read_payload
+  104 take > feed > pour > drain
+  100 read_heap > normalize_heap_dispatch_if_routing > normalize_heap_dispatch > kui_vmu_native_patch_encode
+  88 kui_toy_cdda_player_visit > advance
+  16 read_value.part.0
+  16 boundary_read
+  0 persistent_handler
+  0 persistent_admit
+  0 kui_vmu_native_trace_game
+  0 kui_native_loader_timeline_visit
+worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+===== stack-new
+uncalled linked functions (entries/callbacks), deepest first:
+  1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+  1584 kui_vmu_native_passive_complete > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+  996 kui_vmu_native_passive_arm > kui_vmu_native_lifetime_prepare > kui_vmu_native_heap_lease_valid > kui_vmu_native_heap_lease_valid_with_release > kui_vmu_native_heap_lease_identity_valid > identity > metadata > index
+  776 kui_vmu_native_readonly_release_check > heap_restart_release > heap_restart_words > heap_restart_same > heap_restart_stop > fail > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  692 kui_native_heap_restart_step > heap_restart_words > heap_restart_same > heap_restart_stop > fail > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  584 kui_vmu_native_passive_report > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  196 kui_vmu_native_persistent_sd_transaction > kui_loader_sd_read > read_data > read_payload
+  104 take > feed > pour > drain
+  100 read_heap > normalize_heap_dispatch_if_routing > normalize_heap_dispatch > kui_vmu_native_patch_encode
+  88 kui_toy_cdda_player_visit > advance
+  16 read_value.part.0
+  16 boundary_read
+  0 persistent_handler
+  0 persistent_admit
+  0 kui_vmu_native_trace_game
+  0 kui_native_loader_timeline_visit
+worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+===== gui-lines
+PASS the installed K-UI 945f4e0a836c contains 618a538c14e8
+===== ce-compare
+same    ce-armada-all-on.kui  ('57a607fa83183d0957d17aa25a0a8c37638a029f01c2a25dd8d1fe0daa5701f3', 206380, 206380)
+same    ce-boot.kui  ('7e55f6b36ce49ab0132e39f01db59a885964e09f49e433a6e5fb166472458cc4', 85252, 85252)
+same    ce-cdda-04f9b8cd872e.kui  ('e352e80d6e6e57e13804d871bfa84592ad411218f8bd2785961515d11622e91a', 135348, 135348)
+same    ce-cdda-0974f36c0dfe.kui  ('f491d9cf649ef500a4a14f77183f23d6fa8f0cd1b5fb770ef7d824e8208b6492', 135988, 135988)
+same    ce-cdda-24b52a5953d2.kui  ('ce1175ac827295aeeaf63e0d266462103cb4747badb8eccafa94ac8c9284bfe4', 135988, 135988)
+same    ce-cdda-25e68cedcd08.kui  ('4760fc6df7b5d2f8c96364213ba139c295fe993a9fd6feac48c9d1a9f89ca5c8', 135348, 135348)
+same    ce-cdda-28ed98cbb3b9.kui  ('524a6e2292cca37d68e6da48e77581138598626738a30070c08c6494f4ab80cd', 135988, 135988)
+same    ce-cdda-3408e1ee7e3f.kui  ('7fe0566231ae2d3dc5a3cbcffa9fc5eea8dae296f083e6812091a5403f4062da', 135988, 135988)
+same    ce-cdda-3b2dd28facb6.kui  ('c5470b23f288aeef7a7030f621fb48ad949534c5adf43772f86e065692b3a531', 135988, 135988)
+same    ce-cdda-3c7b808ed105.kui  ('d5ab9bf679d43fe93efb2985f7c08687d65df48274e0fb1fee7364c15c70868a', 135988, 135988)
+same    ce-cdda-41b0fe340c3a.kui  ('344c549cd5842a00208230c46a6dc5a468b12017112af285d72df4d9c653ce6d', 135956, 135956)
+same    ce-cdda-4a6246a5f39b.kui  ('ff74419545dd1ca53e20023cb9f38c3dc49ef07820e9bd942be63782b2bbaf05', 135988, 135988)
+same    ce-cdda-5a02ed6b8ad7.kui  ('992ae819394d56d1e37bff218f47e28c081a257e5cc98795cb7110c2d564a8be', 135988, 135988)
+same    ce-cdda-6c09543a5680.kui  ('b8cc5fc0169cc766161d850d70cb0d1590caef2af6c7c087f2b3b698ae8d76cd', 135816, 135816)
+same    ce-cdda-76e49e9f4cb7.kui  ('4e0d374f490d848d6b36c5273f9316c49fe209b27b2f12883d1277f65198afa8', 135988, 135988)
+same    ce-cdda-774e2e170096.kui  ('4a9c8ad04d19a0bde52d062b517ba197a07eba5b63cc206154badfac39e55215', 136020, 136020)
+same    ce-cdda-877c91cd3930.kui  ('adb0e9591d0e5c6e0dc91130d36199a166a5bb698aa12059911a46595c9c231d', 135348, 135348)
+same    ce-cdda-8cbfba9fc5e4.kui  ('34e56374d7e5f8230801ddc335fdbe4410e6cc4aff96d4fc7038039d3da31dfa', 135348, 135348)
+same    ce-cdda-9d0ea356bd66.kui  ('b6addd07e67f5d9638725d7a3e5dc341a871724f1c3d4be22d357e0ede5a2de5', 135348, 135348)
+same    ce-cdda-ae7b13b52064.kui  ('e49c8215aa03373a1545fa4b4a512c5062f4d5422299f43166a13bddaad2c31f', 135348, 135348)
+same    ce-cdda-armada.kui  ('a72baa735a650bbda88c139049703a2a621c4ba9a234104bdc2bfa7b4e45dda1', 135364, 135364)
+same    ce-cdda-bam4.kui  ('024b648c7d8ae0d884168004f1af401cae1c95333820b45661c1fabe1669c000', 135348, 135348)
+same    ce-cdda-worms.kui  ('1847c94dd33e49e13f4a3a7e2a5f0542928ef2999910caf29ac21c25c174478d', 136276, 136276)
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed

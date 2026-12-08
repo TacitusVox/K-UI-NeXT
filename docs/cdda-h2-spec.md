@@ -5,6 +5,10 @@ Status: **study and spec, 8 December 2026. Documentation only: nothing is
 built and nothing was run on a console. H2's builds wait for H1's console
 result.**
 
+**Update, 8 December 2026, 11:30 CST:** H1 is built and delivered
+(`c542d3eebd59`, with the DRIVER RESTARTS row removed in `402fe7df`):
+[cdda-h1-delivery.md](cdda-h1-delivery.md). Not yet run on a console.
+
 Written on the session model at max effort, at the owner's request: the
 strongest model was at its usage limit.
 
