@@ -337,7 +337,7 @@ marked.
 | Controller, family 1 (Doraemon, the Rayblades) | The pad exit reaches the driver's finish. The root call then starts the driver again | The shutdown proof marks the pair stopped, and the first enabled submit renews the full proof (`controller_suspended`, `kui_vmu_native_passive_split_submit`) | Unchanged. Never run on these programs |
 | Controller, Sengoku | Starts the driver again while it runs, with no shutdown | A capture pending at the next start is retired by S | Unchanged |
 | Controller, family 2 (Hanafuda) | Shutdown, then start again | The shutdown proof refuses family 2. A completion after the shutdown stops with 0x47; a pending capture at the start is retired by S | Not covered (no row) |
-| Interrupts and timers | The SDK hardware init runs again | In Speed Devils the start refilled VBR+`0x1C8` to +`0x2C0`, and the music fell back to the slower card path [console: S result]. Whether these starts refill it was not read | Unchanged ([5.12](#512-h2-b-the-sci-entries-not-needed-by-these-games)) |
+| Interrupts and timers | The SDK hardware init runs again | In Speed Devils the start refilled VBR+`0x1C8` to +`0x2C0`. **Corrected 8 December:** the music then stops for good; there is no slower path ([5b result](cdda-speed-devils-5b-result.md#1-why-no-music)). Whether these starts refill it was not read | Unchanged ([5.12](#512-h2-b-the-sci-entries)) |
 | Sound | Doraemon and the Rayblade game stop the sound; Doraemon runs its sound driver's init again [program] | Before every write, the output reads the driver's marks, the channels' records, the bank table and its guards. A change silences the play, with its reason, and nothing more is written (`toy_cdda_output.c`) | Unchanged. Never run across a reload |
 | Disc | Doraemon's init makes GD system calls; Sengoku runs its GD loop | GD INIT and RESET end a standing play [console: S result] | Unchanged |
 | Game frees | – | The full free check | Round 3's cheap free check, as for UT's and H1's rows (the block's slot is set) |
@@ -349,7 +349,7 @@ marked.
 | Round | Behaviour change | Programs | When |
 |---|---|---|---|
 | **H2-A** | The startup slot's second call goes to the heap handler | Boku Doraemon, Rayblade, Rayblade trial, Sengoku Turb | After H1's console result |
-| H2-B (not needed by these programs) | The reader puts its SCI entries back after a refill | Speed Devils first | Its own short design; the owner decides |
+| H2-B | The reader puts its SCI entries back after a refill | Speed Devils first; any H2 program whose start refills the table ([5.12](#512-h2-b-the-sci-entries)) | Its own short design; the owner decides |
 | – | No cheap fix ([5.10](#510-shin-honkaku-hanafuda-no-cheap-fix)) | Shin Honkaku Hanafuda | The owner decides; option 3 is the fallback |
 | – | Nothing for H2 ([5.11](#511-nasubi-no-heya)) | Nasubi no Heya | – |
 
@@ -572,18 +572,28 @@ shows the reason.
 - Its soft reset's second branch loads another program. That is another
   shape. What the reader does when `nasuload.bin` runs was not read.
 
-### 5.12 H2-B: the SCI entries (not needed by these games)
+### 5.12 H2-B: the SCI entries
 
-- **The problem.** The S result found that Speed Devils' start refills the
-  SDK vector table. The reader loses its SCI entries, and the music's card
-  stream falls back to its slower path. The music kept playing
-  [console: S result].
+**Corrected 8 December 2026** by the [5b result](cdda-speed-devils-5b-result.md#1-why-no-music).
+This section first said H2-B was not needed. That rested on two wrong
+lines: S's "slower path", and "the music kept playing", which no run
+reported.
+
+- **The problem.** Speed Devils' start refills the SDK vector table. The
+  reader loses its SCI entries, and from then on every take-over of the
+  music's card stream is refused. There is no slower path: the music stops
+  for good. 5b's run had no music for this reason.
 - **The fix** would put the entries back after a refill. It is one
-  behaviour change, for every program.
+  behaviour change, for every program whose start refills the table. Its
+  reach is wider than the music: the route also gates the read-ahead
+  windows and the resident's own paths for the game's reads.
 - **What it needs first.** A short design: when and where to put the
-  entries back, and how to leave a game that uses the SCI itself alone.
-- **When.** Only if the owner wants the fast path back after mode changes.
-  H2-A does not need it.
+  entries back, and how to leave a game that uses the SCI itself alone. The
+  5b result sketches one (F1).
+- **When.** H2-A does not need it to stop the second heap call's page.
+  But an H2 program whose start again refills the table loses its music
+  after that start. Whether each of them refills it was not read (section
+  6). Reading that is the first step, before H2's builds.
 
 ## 6. Not measured
 

@@ -3,10 +3,21 @@
 
 Status: **spec, 8 December 2026. Built and delivered the same day as the
 CD music reader `5aeb3aa09710`
-([delivery](cdda-speed-devils-5b-delivery.md)); not yet run on a
-console.** It corrects the study's amounts: the
+([delivery](cdda-speed-devils-5b-delivery.md)). Run on the console the
+same day: races load, but there was no music and the menus' car and track
+pictures were garbled ([result](cdda-speed-devils-5b-result.md)).** It
+corrects the study's amounts: the
 study's 5b would stop the game at boot
 ([What the reading settles](#what-the-reading-settles-program)).
+
+**Corrections from the result:**
+- The reading table below expected music. It should have carried S's lost
+  SCI route, which stops the music for good.
+- "At most 404 skins" is 407 by this spec's own inputs. At 407 skins the
+  cut would leave channel 0 short by 62 bytes. The skin files point to
+  195.
+- "Only the boot routine takes from it" holds on static paths. Over 150
+  indirect calls were not resolved.
 
 Written on the session model at max effort, as the owner asked.
 

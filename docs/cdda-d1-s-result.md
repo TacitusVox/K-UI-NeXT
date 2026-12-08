@@ -159,6 +159,10 @@ build the D-1 page matched).
       `armed` 0x10 (`src/loader/toy_cdda_aux_card.inc`).
     - From the menu on, the music falls back to the slower path.
     - [inference] The menu's music may be thin or broken.
+    - **Corrected 8 December** ([5b result](cdda-speed-devils-5b-result.md#1-why-no-music)):
+      there is no slower path. Once the route is lost, every take-over
+      is refused and the music never starts. 5b's run had no music for
+      this reason.
   - **A fix of its own** is possible later: put the entries back after
     such a fill.
 - **The music at the mode change** [code]. The game's disc start (INIT and
@@ -167,6 +171,9 @@ build the D-1 page matched).
 - **The timer rule** [code, program]:
   - TMU2 is let go when its table is lost (`LOST_TABLE`);
   - the game uses neither TMU1 nor TMU2.
+  - **Corrected 8 December** ([5b result](cdda-speed-devils-5b-result.md#the-timers-console-program-code)):
+    TMU1 is the game's own counter, started at its first mode change.
+    The timer rule bars it, and TMU2 too. That does not stop the music.
 - **The card and the output** [code]:
   - the game's reads take the card first;
   - the output writes only its ring and its two channels, and checks them

@@ -1,0 +1,37 @@
+Fix 5b on the console, received 8 December 2026: the delivered CD music
+reader 5aeb3aa09710 (KUI-CD-Music-Memory-Fit-08DEC2026-0618-CST-5aeb3aa09710.zip;
+the report names this build). K-UI is taken to be 945f4e0a836c, the
+installed one; its Diagnostics line was not photographed.
+
+The owner's words
+-----------------
+"Didn't seem to play any music. Also, the textures are really screwed up in
+the main menu...though it seems they're fine in game. See what you can do,
+or if you'd recommend putting this on a "shelve" list and continuing on with
+the other games, while we have Fable tackle the games we're having trouble
+with"
+
+Two photos came with it. They are not kept here. What they show:
+- Select Car: the Bel Ray car's texture is coloured noise.
+- Select Track: the track preview is garbled.
+- The menus' text is drawn correctly on both.
+
+Not said or sent: the Diagnostics first line, the stage screen's
+MEMORY FIT line, which races were played (car, time of day, direction),
+whether the photos were taken before or after the first race, PAL or JP.
+
+Files here
+----------
+STREAM.TXT   the report file as uploaded (154,112 bytes, SHA-256
+             404045d11d6b93c63b850afb7e1959d476ba9a2f8cb904a154320a79110302c9)
+reports.txt  python3 -I -B tools/toy_cdda_report.py STREAM.TXT
+
+Slots
+-----
+000  Heisei Mahjong J, 1d6ac3d0ead4 (round D-1): no report saved
+001  Speed Devils US, 1d6ac3d0ead4 (round D-1): no report saved
+002  Speed Devils US, 8e900dc4b1a8 (fix S): no report saved
+003  Speed Devils PAL, 8e900dc4b1a8 (fix S): no report saved
+004  Speed Devils US, 5aeb3aa09710 (fix 5b): this run, report saved
+
+The reading: docs/cdda-speed-devils-5b-result.md.

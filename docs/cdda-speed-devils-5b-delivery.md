@@ -3,7 +3,9 @@
 
 Status: **delivered 8 December 2026, 06:18 CST.** Spec:
 [cdda-speed-devils-5b-spec.md](cdda-speed-devils-5b-spec.md). Evidence:
-`docs/evidence/cdda-speed-devils-5b/`. Not run on a console.
+`docs/evidence/cdda-speed-devils-5b/`. **Run on the console the same day
+(US): races load; no music; the menus' car and track pictures garbled.
+See the [result](cdda-speed-devils-5b-result.md).**
 
 The owner, 8 December 2026: "Build 5b and drop driver resets". The second
 half is H1's room choice (option (b), drop the DRIVER RESTARTS row). It is
@@ -151,6 +153,19 @@ chooses.
   use no `__LINE__` or `__FILE__` [inference].
 - **The line on screen:** whether `MEMORY FIT` is visible long enough to
   photograph is not known until the console run.
+
+## Console result
+
+8 December 2026, US [console]:
+- races load and play;
+- no music;
+- the Select Car and Select Track pictures are garbled.
+
+The diagnosis is in [cdda-speed-devils-5b-result.md](cdda-speed-devils-5b-result.md):
+- **The music:** the reader's SCI route is lost at the game's second mode
+  change. This was already so under S; it is not 5b.
+- **The pictures:** the cause is not established.
+- **Recommended:** shelve Speed Devils with CD music On.
 
 ## Next (not started; the owner decides)
 
