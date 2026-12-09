@@ -123,3 +123,45 @@ CRC E3BBD1F1, read in scratch]
   (8C006160 onward; retail_gd.c, the default case). No reader in this ZIP
   enables a stream read: the stream switches are set only in the Windows
   CE and OCRAM-bootstrap recipes.
+
+The owner's answers (recorded 9 December 2026, 12:52 CST)
+---------------------------------------------------------
+The questions were: (1) did "LOW AREA KEPT: T40214D 50" show on each
+route; (2) was Virtual VMU Off on routes 1 and 2; (3) what showed before
+each failure, and after how long; (4) did the controls play (Kanon on
+routes 1 and 2, Ms. Pac-Man on route 3); (5) launch-timing.txt.
+Answers, verbatim:
+1) "I don't know where this line was supposed to show. Didn't take a
+   picture quickly enough. I didn't see it?"
+2) "Virtual VMU has been off for like a week"
+3) "Just what was usually on the screen - the end of bootstrap 2"
+4) "Control games worked"
+5) "Launch timing was there, but I just had to run the control games so
+   I'm not sure it's currently useful."
+How long before each failure was not given.
+
+launch-timing-route3-control.txt: the owner's file, unchanged (SHA-256
+1e2f7739c0e5d97c0baf788a1a0e1f35139487bf595ec3ee76e720748d32906a). It
+is the last launch before the card was read: the route-3 control,
+Ms. Pac-Man Maze Madness (USA), T1404N.
+  build: 2ef39f4e2f3c                  (the K-UI the README names)
+  reader: CD music reader, New (X); virtual_vmu: Off
+  source_module_path: 0:/KUI/apps/games/retail-native-cdda.kui
+  source_module_build: 116aa23527c4
+  metric.module_crc32: 0xCFA8F7E1; metric.module_bytes: 363168
+These match the delivered file's payload (package-INVENTORY.json: build
+116aa23527c4, payload_bytes 363168, crc32 cfa8f7e1). So on route 3 the
+GUI took the copied ROOT file, and the log names the K-UI build. Each
+launch overwrites the file, so no Freestyle timing survives, and the
+route-1 and route-2 readers are not named by a log.
+
+Where the line shows [code: retail_stage.c, native_game_vga_stage.inc,
+retail_display.c]
+  native_low_keep_identify draws it with retail_display_line on the
+  reader's text screen, after the image checks. The checksum line,
+  BOOT BYTES, STORAGE BLOCKS READ, READER INSTALLED BEFORE BOOTSTRAP 2
+  and ENTERING OWNER BOOTSTRAP 2 follow it. A native stage does not
+  repaint that screen after bootstrap 2 unless it stops (only the
+  Windows CE stage repaints on success), so the line would stay up until
+  the game takes the display. Whether it was drawn on each route is not
+  known.
