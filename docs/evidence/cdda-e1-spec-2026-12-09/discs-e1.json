@@ -1,0 +1,1251 @@
+[
+ {
+  "id": "002-T36813D-05-102-DALMATIANS",
+  "group": "A",
+  "title": "102 DALMATIANS",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 675,
+  "pool": "8C452C80",
+  "pool_bytes": 12243840,
+  "share": 0.023752025508337254,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "shape 3",
+  "guards": [],
+  "starts": {
+   "8C073720": "heaproot"
+  }
+ },
+ {
+  "id": "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE",
+  "group": "A",
+  "title": "ALONE IN THE DARK 4 - THE NEW NIGHTMARE",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8C2EF3E0",
+  "pool_bytes": 13700128,
+  "share": 0.021227246927911916,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01BC88": "heaproot"
+  }
+ },
+ {
+  "id": "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE",
+  "group": "A",
+  "title": "ALONE IN THE DARK 4 - THE NEW NIGHTMARE",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8C2EF400",
+  "pool_bytes": 13700096,
+  "share": 0.021227296509455117,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01BC88": "heaproot"
+  }
+ },
+ {
+  "id": "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE",
+  "group": "A",
+  "title": "ALONE IN THE DARK - THE NEW NIGHTMARE",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C2EF440",
+  "pool_bytes": 13700032,
+  "share": 0.021227395673236383,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01BC88": "heaproot"
+  }
+ },
+ {
+  "id": "052-T40509D-50-AQUA-GT",
+  "group": "A",
+  "title": "AQUA GT",
+  "region": "E",
+  "tracks": 7,
+  "sectors": 101536,
+  "pool": "8C1DF3C0",
+  "pool_bytes": 14814272,
+  "share": 0.019630799272485344,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "shape 3",
+  "guards": [],
+  "starts": {
+   "8C0282A0": "heaproot"
+  }
+ },
+ {
+  "id": "054-T9708D-50-ARMY-MEN-SARGES-HEROES",
+  "group": "A",
+  "title": "ARMY MEN SARGES HEROES",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8C1F6800",
+  "pool_bytes": 14718976,
+  "share": 0.019757896201474886,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C022CA8": "heaproot"
+  }
+ },
+ {
+  "id": "055-T-9715N-ARMY-MEN-SARGES-HEROES",
+  "group": "A",
+  "title": "ARMY MEN SARGES HEROES",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C25F1A0",
+  "pool_bytes": 14290528,
+  "share": 0.020350262775455184,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0223F8": "heaproot"
+  }
+ },
+ {
+  "id": "056-T-9715N-ARMY-MEN-SARGES-HEROES",
+  "group": "A",
+  "title": "ARMY MEN SARGES HEROES",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C25C640",
+  "pool_bytes": 14301632,
+  "share": 0.020334462528472274,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0223A4": "heaproot"
+  }
+ },
+ {
+  "id": "1026-9D-0800-50-RUSH-2049",
+  "group": "B",
+  "title": "RUSH 2049",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0392CC": "heaproot"
+  }
+ },
+ {
+  "id": "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049",
+  "group": "B",
+  "title": "SAN FRANCISCO RUSH 2049",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C039280": "heaproot"
+  }
+ },
+ {
+  "id": "1068-T-9707N-RUSH-2049",
+  "group": "B",
+  "title": "RUSH 2049",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C039280": "heaproot"
+  }
+ },
+ {
+  "id": "1077-MK-5108150-SEGA-EXTREME-SPORTS",
+  "group": "B",
+  "title": "SEGA EXTREME SPORTS",
+  "region": "E",
+  "tracks": 34,
+  "sectors": 359169,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C015658": "heaproot"
+  }
+ },
+ {
+  "id": "1078-HDR-0146-SEGA-EXTREME-SPORTS",
+  "group": "B",
+  "title": "SEGA EXTREME SPORTS",
+  "region": "J",
+  "tracks": 34,
+  "sectors": 359002,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01579C": "heaproot"
+  }
+ },
+ {
+  "id": "1174-T17726D-50-SOLDIER-OF-FORTUNE",
+  "group": "A",
+  "title": "SOLDIER OF FORTUNE",
+  "region": "E",
+  "tracks": 2,
+  "sectors": 20780,
+  "pool": "8C120920",
+  "pool_bytes": 15595232,
+  "share": 0.018647750799731612,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C014CE0": "heaproot"
+  }
+ },
+ {
+  "id": "1221-T17713D-50-SPEED-DEVILS-ONLINE",
+  "group": "A",
+  "title": "SPEED DEVILS ONLINE",
+  "region": "E",
+  "tracks": 9,
+  "sectors": 139756,
+  "pool": "8C136280",
+  "pool_bytes": 15506816,
+  "share": 0.018754075627130676,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C015058": "heaproot"
+  }
+ },
+ {
+  "id": "1232-T13010D-05-STAR-WARS-DEMOLITION",
+  "group": "E",
+  "title": "STAR WARS:DEMOLITION",
+  "region": "E",
+  "tracks": 11,
+  "sectors": 165566,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0C0820": "root"
+  }
+ },
+ {
+  "id": "1233-T23003N-STAR-WARS-DEMOLITION",
+  "group": "E",
+  "title": "STAR WARS DEMOLITION",
+  "region": "U",
+  "tracks": 11,
+  "sectors": 165566,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0C0BC0": "root"
+  }
+ },
+ {
+  "id": "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES",
+  "group": "A",
+  "title": "STAR WARS EPISODE ONE JEDI POWER BATTLES",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8CAAD460",
+  "pool_bytes": 5581728,
+  "share": 0.05210142808821928,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C07A060": "heaproot"
+  }
+ },
+ {
+  "id": "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES",
+  "group": "A",
+  "title": "STAR WARS EPISODE ONE JEDI POWER BATTLES",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8CAAD900",
+  "pool_bytes": 5580544,
+  "share": 0.052112482223955224,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C07A0C0": "heaproot"
+  }
+ },
+ {
+  "id": "1313-T15123N-TEST-DRIVE-LE-MANS",
+  "group": "A",
+  "title": "TEST DRIVE LE MANS",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 421,
+  "pool": "8C0541A0",
+  "pool_bytes": 16432736,
+  "share": 0.017697357275136653,
+  "exits": 3,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0100D0": "heaproot"
+  }
+ },
+ {
+  "id": "1326-T45002D-05-ROGUE-SPEAR",
+  "group": "A",
+  "title": "ROGUE SPEAR",
+  "region": "E",
+  "tracks": 94,
+  "sectors": 215468,
+  "pool": "8C096160",
+  "pool_bytes": 16162464,
+  "share": 0.017993296071688078,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C010238": "heaproot"
+  }
+ },
+ {
+  "id": "1370-MK-5109505-UEFA-DREAM-SOCCER",
+  "group": "D",
+  "title": "UEFA DREAM SOCCER",
+  "region": "E",
+  "tracks": 4,
+  "sectors": 45837,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C10FA40": "heap"
+  }
+ },
+ {
+  "id": "1395-T-8110D-50-VANISHING-POINT",
+  "group": "E",
+  "title": "VANISHING POINT",
+  "region": "E",
+  "tracks": 12,
+  "sectors": 174474,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ },
+ {
+  "id": "1396-T-8110N-VANISHING-POINT",
+  "group": "E",
+  "title": "VANISHING POINT",
+  "region": "U",
+  "tracks": 12,
+  "sectors": 174474,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ },
+ {
+  "id": "142-T36814D-87-CHICKEN-RUN",
+  "group": "A",
+  "title": "CHICKEN RUN",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5392,
+  "pool": "8C2553C0",
+  "pool_bytes": 14330944,
+  "share": 0.020292871146520425,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0138A8": "heaproot"
+  }
+ },
+ {
+  "id": "143-T36814D-05-CHICKEN-RUN",
+  "group": "A",
+  "title": "CHICKEN RUN",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5392,
+  "pool": "8C255300",
+  "pool_bytes": 14331136,
+  "share": 0.020292599274753933,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01385C": "heaproot"
+  }
+ },
+ {
+  "id": "144-T36811N-CHICKEN-RUN",
+  "group": "A",
+  "title": "CHICKEN RUN",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C255120",
+  "pool_bytes": 14331616,
+  "share": 0.020291919627207427,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C013828": "heaproot"
+  }
+ },
+ {
+  "id": "1446-T36811D-05-WWTBAM",
+  "group": "D",
+  "title": "WWTBAM",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 2326,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0190A8": "heap"
+  }
+ },
+ {
+  "id": "1467-T15126N-XTREME-SPORTS",
+  "group": "B",
+  "title": "XTREME SPORTS",
+  "region": "U",
+  "tracks": 34,
+  "sectors": 359169,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01565C": "heaproot"
+  }
+ },
+ {
+  "id": "167-T46604D-CONFLICT-ZONE",
+  "group": "B",
+  "title": "CONFLICT ZONE",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0AD7C4": "heaproot"
+  }
+ },
+ {
+  "id": "168-T17721N-CONFLICT-ZONE",
+  "group": "B",
+  "title": "CONFLICT ZONE",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0AD418": "heaproot"
+  }
+ },
+ {
+  "id": "251-T36813D-50-102-DALMATIANS",
+  "group": "A",
+  "title": "102 DALMATIANS",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 675,
+  "pool": "8C4532C0",
+  "pool_bytes": 12242240,
+  "share": 0.02375512978017095,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "shape 3",
+  "guards": [],
+  "starts": {
+   "8C073960": "heaproot"
+  }
+ },
+ {
+  "id": "252-T36803N-102-DALMATIANS",
+  "group": "A",
+  "title": "102 DALMATIANS",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C451380",
+  "pool_bytes": 12250240,
+  "share": 0.02373961652996186,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "shape 3",
+  "guards": [],
+  "starts": {
+   "8C073420": "heaproot"
+  }
+ },
+ {
+  "id": "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN",
+  "group": "B",
+  "title": "DRAGONRIDERS - THE CHRONICLES OF PERN",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C087468": "heaproot"
+  }
+ },
+ {
+  "id": "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN",
+  "group": "B",
+  "title": "DRAGONRIDERS - THE CHRONICLES OF PERN",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0877A8": "heaproot"
+  }
+ },
+ {
+  "id": "416-T46605D-71-EVILTWIN",
+  "group": "D",
+  "title": "EVILTWIN",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0146E4": "heap"
+  }
+ },
+ {
+  "id": "417-T46605D-80-EVILTWIN",
+  "group": "D",
+  "title": "EVILTWIN",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0146E4": "heap"
+  }
+ },
+ {
+  "id": "422-T22903D-50-EOS",
+  "group": "B",
+  "title": "EOS",
+  "region": "E",
+  "tracks": 7,
+  "sectors": 124086,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C018B5C": "heaproot"
+  }
+ },
+ {
+  "id": "464-T40214D-50-FREESTYLE-SCOOTER",
+  "group": "A",
+  "title": "FREESTYLE SCOOTER",
+  "region": "E",
+  "tracks": 8,
+  "sectors": 125975,
+  "pool": "8C1C0D20",
+  "pool_bytes": 14938848,
+  "share": 0.019467096793541243,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [
+   "8C0A4D1A"
+  ],
+  "starts": {
+   "8C0A4CC0": "heaproot"
+  }
+ },
+ {
+  "id": "465-T40604N-FROGGER-2",
+  "group": "A",
+  "title": "FROGGER 2",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8C257EE0",
+  "pool_bytes": 14319904,
+  "share": 0.020308516034744366,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0691AC": "heaproot"
+  }
+ },
+ {
+  "id": "522-T9503D-THE-GRINCH",
+  "group": "A",
+  "title": "THE GRINCH",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 375,
+  "pool": "8C1B17A0",
+  "pool_bytes": 15001696,
+  "share": 0.01938554147477725,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0215AC": "heaproot"
+  }
+ },
+ {
+  "id": "523-T9512N-THE-GRINCH",
+  "group": "A",
+  "title": "THE GRINCH",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 375,
+  "pool": "8C1B1420",
+  "pool_bytes": 15002592,
+  "share": 0.019384383711827928,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0213EC": "heaproot"
+  }
+ },
+ {
+  "id": "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000",
+  "group": "C",
+  "title": "JEREMY MCGRATH SUPERCROSS 2000",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8C4FCA20",
+  "pool_bytes": 10240,
+  "share": 28.4,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0BFF80": "heaproot"
+  }
+ },
+ {
+  "id": "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000",
+  "group": "C",
+  "title": "JEREMY MCGRATH SUPERCROSS 2000",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C4F1280",
+  "pool_bytes": 10240,
+  "share": 28.4,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0BFCC0": "heaproot"
+  }
+ },
+ {
+  "id": "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D",
+  "group": "B",
+  "title": "THIS IS A SAMPLE DISK FOR USE INTHE OFFICE ONLY / DO NOT SELL / DO NOT CARRY OUT FROM THE OFFICE",
+  "region": "JUE",
+  "tracks": 3,
+  "sectors": 30941,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C017B08": "heaproot"
+  }
+ },
+ {
+  "id": "629-T22902D-50-KAO-THE-KANGAROO",
+  "group": "B",
+  "title": "KAO THE KANGAROO",
+  "region": "E",
+  "tracks": 54,
+  "sectors": 291761,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C017BD8": "heaproot"
+  }
+ },
+ {
+  "id": "630-T22903N-KAO-THE-KANGAROO",
+  "group": "B",
+  "title": "KAO THE KANGAROO",
+  "region": "U",
+  "tracks": 54,
+  "sectors": 291761,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C017BD8": "heaproot"
+  }
+ },
+ {
+  "id": "668-T15111D-50-LE-MANS-24-HOURS",
+  "group": "A",
+  "title": "LE MANS 24 HOURS",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 571,
+  "pool": "8C0541A0",
+  "pool_bytes": 16432736,
+  "share": 0.017697357275136653,
+  "exits": 3,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0100D0": "heaproot"
+  }
+ },
+ {
+  "id": "677-T15108D-LOONEY-TUNES-SPACE-RACE",
+  "group": "A",
+  "title": "LOONEY TUNES SPACE RACE",
+  "region": "E",
+  "tracks": 13,
+  "sectors": 168907,
+  "pool": "8C054180",
+  "pool_bytes": 16432768,
+  "share": 0.01769732281256572,
+  "exits": 1,
+  "exit_family": 9,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0100D0": "heaproot"
+  }
+ },
+ {
+  "id": "691-T10001D-50-MTV-SPORTS-SKATEBOARDING",
+  "group": "A",
+  "title": "MTV SPORTS SKATEBOARDING",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 5875,
+  "pool": "8C2E36C0",
+  "pool_bytes": 13748544,
+  "share": 0.021152494402316348,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01B860": "heaproot"
+  }
+ },
+ {
+  "id": "692-T10004N-MTV-SPORTS-SKATEBOARDING",
+  "group": "A",
+  "title": "MTV SPORTS SKATEBOARDING",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 451,
+  "pool": "8C2E3800",
+  "pool_bytes": 13748224,
+  "share": 0.021152986742142114,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C01B9AC": "heaproot"
+  }
+ },
+ {
+  "id": "748-T40508D-50-MOHO",
+  "group": "B",
+  "title": "MOHO",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 375,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": 0,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {
+   "word": 1
+  },
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C08BB90": "heaproot"
+  }
+ },
+ {
+  "id": "765-T1404N-MS-PAC-MAN-MAZE-MADNESS",
+  "group": "A",
+  "title": "MS. PAC-MAN MAZE MADNESS",
+  "region": "U",
+  "tracks": 15,
+  "sectors": 136348,
+  "pool": "8C2ECC80",
+  "pool_bytes": 13710208,
+  "share": 0.021211640261037615,
+  "exits": 1,
+  "exit_family": 4,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C0FEF00": "heaproot"
+  }
+ },
+ {
+  "id": "778-T9713D-NBA-HOOPZ",
+  "group": "E",
+  "title": "NBA HOOPZ",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 321142,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ },
+ {
+  "id": "779-T9709N-NBA-HOOPZ",
+  "group": "E",
+  "title": "NBA HOOPZ",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 321142,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ },
+ {
+  "id": "946-T36811D-05-WWTBAM",
+  "group": "D",
+  "title": "WWTBAM",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 2326,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "none",
+  "guards": [],
+  "starts": {
+   "8C019668": "heap"
+  }
+ },
+ {
+  "id": "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2",
+  "group": "E",
+  "title": "READY 2 RUMBLE BOXING ROUND 2",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 375,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ },
+ {
+  "id": "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2",
+  "group": "E",
+  "title": "READY 2 RUMBLE BOXING ROUND 2",
+  "region": "E",
+  "tracks": 1,
+  "sectors": 375,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ },
+ {
+  "id": "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2",
+  "group": "E",
+  "title": "READY 2 RUMBLE BOXING ROUND 2",
+  "region": "U",
+  "tracks": 1,
+  "sectors": 375,
+  "pool": null,
+  "pool_bytes": null,
+  "share": null,
+  "exits": -1,
+  "exit_family": null,
+  "ctl": 1,
+  "s1": "none",
+  "s1words": {},
+  "s23": "not checked (no start found: no proved heap call and no layout root)",
+  "guards": null,
+  "starts": null
+ }
+]

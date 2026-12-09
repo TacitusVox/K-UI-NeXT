@@ -1,0 +1,186 @@
+{
+ "workload": {
+  "trials": 200,
+  "operations": 12000,
+  "mismatches": 0,
+  "first": [],
+  "regs": {
+   "rev": {
+    "init": [
+     "r0",
+     "r1",
+     "r2",
+     "r3",
+     "r4",
+     "r5",
+     "r6",
+     "r7"
+    ],
+    "alloc": [
+     "r0",
+     "r1",
+     "r2",
+     "r3",
+     "r4",
+     "r5",
+     "r6",
+     "r7"
+    ],
+    "release": [
+     "r0",
+     "r1",
+     "r2",
+     "r3",
+     "r4",
+     "r5",
+     "r6",
+     "r7"
+    ]
+   },
+   "v2": {
+    "init": [
+     "r0",
+     "r1",
+     "r2",
+     "r3",
+     "r4",
+     "r5",
+     "r6",
+     "r7"
+    ],
+    "alloc": [
+     "r0",
+     "r1",
+     "r2",
+     "r3",
+     "r4",
+     "r5",
+     "r6",
+     "r7"
+    ],
+    "release": [
+     "r0",
+     "r1",
+     "r2",
+     "r3",
+     "r4",
+     "r5",
+     "r6",
+     "r7"
+    ]
+   }
+  },
+  "imask_restored_sp_restored_other_sr_bits_kept": [
+   [
+    "alloc",
+    "rev",
+    true,
+    true,
+    true
+   ],
+   [
+    "alloc",
+    "v2",
+    true,
+    true,
+    true
+   ],
+   [
+    "init",
+    "rev",
+    true,
+    true,
+    true
+   ],
+   [
+    "init",
+    "v2",
+    true,
+    true,
+    true
+   ],
+   [
+    "release",
+    "rev",
+    true,
+    true,
+    true
+   ],
+   [
+    "release",
+    "v2",
+    true,
+    true,
+    true
+   ]
+  ]
+ },
+ "release_hook": {
+  "rev entry": {
+   "calls": 300,
+   "imask_restored": 300,
+   "heap_as_original_entry": 300
+  },
+  "rev r7": {
+   "calls": 300,
+   "imask_restored": 300,
+   "heap_as_original_entry": 300
+  },
+  "rev r5r7": {
+   "calls": 300,
+   "imask_restored": 300,
+   "heap_as_original_entry": 300
+  },
+  "v2 entry": {
+   "calls": 300,
+   "imask_restored": 300,
+   "heap_as_original_entry": 300
+  },
+  "v2 r7": {
+   "calls": 300,
+   "imask_restored": 15,
+   "heap_as_original_entry": 300
+  },
+  "v2 r5r7": {
+   "calls": 300,
+   "imask_restored": 300,
+   "heap_as_original_entry": 300
+  }
+ },
+ "init_release_pr_rev": {
+  "pr": "caller",
+  "stack_depth_bytes": 0
+ },
+ "init_release_pr_v2": {
+  "pr": "initializer+0x42",
+  "stack_depth_bytes": 8
+ },
+ "restart_replay_rev": {
+  "heap_as_normal_call": true,
+  "release_pr": "caller",
+  "sp_balanced": true
+ },
+ "restart_replay_v2": {
+  "heap_as_normal_call": true,
+  "release_pr": "initializer+0x42",
+  "sp_balanced": true
+ },
+ "state_at_12_rev": {
+  "r2": true,
+  "r3": true,
+  "r4": true,
+  "r5": true,
+  "r14": true,
+  "r15": true,
+  "pushed_r14": true
+ },
+ "state_at_12_v2": {
+  "r2": true,
+  "r3": true,
+  "r4": true,
+  "r5": true,
+  "r14": true,
+  "r15": true,
+  "pushed_r14": true
+ }
+}
