@@ -1,0 +1,41 @@
+Boku Doraemon's soft reset on H2-A's reader 201d5199b434, received
+9 December 2026 (K-UI 945f4e0a836c; Background loading New, CD music On,
+Virtual VMU Off). The owner's words, with two photos of a stop page:
+  "ABXY does kick back to the main menu. If I keep hammering on it I get
+   the blue screen. Not sure if you wanted that"
+
+The page, transcribed (pages 1 and 2 the same apart from the number; the
+photos are not kept here):
+
+  HYBRID / BUILD 201D5199B434 / NATIVE
+  FAULT CODE AT VALUE EXPECT RESULT
+  00000100 8CE31440 8CE31440 8C2A4760 00000000
+  HEAP RESTARTS 00000001
+  GAME PR R14 R13 R12 R11
+  8C0100FA 00000000 00000000 00000000 00000000
+  R10 R9 R8 SP FROM
+  00000000 00000000 00000000 AC007FB8 00000410
+  R12 NOT IN RAM
+  PAGE 1 OF 2 / PHOTO BOTH / POWER OFF      (PAGE 2 OF 2 on the other)
+
+Decoded (addresses only; the program, 1ST_READ.BIN SHA-256 0fe26e03...84f5b1,
+was read in place):
+
+  HEAP RESTARTS 1   the first soft reset started the game again through
+                    H2-A's handler; the game came back to its main menu
+  PR 8C0100FA       the return of main's call of 8C0600CC at 8C0100F6.
+                    main (8C010080) ends its loop when [8C0FED00] is
+                    cleared, runs the shutdown 8C010520, then calls
+                    8C0600CC: the SDK's leave, which jumps through the
+                    BIOS vector 8C0000E0 (r4 = 1, or 3). The worker patches
+                    that leave; in this test build it ends on this page
+  why it left       the restart function 8C010404: scene word [8C132620]
+                    above 6 starts the game again; 6 or below clears
+                    [8C0FED00] and the game exits. A soft reset at the main
+                    menu is the second case
+  SP AC007FB8       the exit's stack, read through the uncached alias:
+                    the frame is real here, unlike the Sengoku page
+  AT, VALUE         8CE31440: the pointer of the last free check
+  EXPECT 8C2A4760   this launch's lease payload (Doraemon's pool), left by
+                    the same check
+  FROM, "R12 NOT IN RAM"  Kanon's diagnostic; means nothing here
