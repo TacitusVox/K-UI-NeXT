@@ -58,7 +58,7 @@ bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t ima
 /* K-UI's launch check only. The build above, and for a program with an SDK
  * allocator whose exit check fails a second pass of that check with the
  * exit rules of the given bits (kui_vmu_native_exit_discover_rules). A
- * result of the second pass is a record of family 12 to 17 and kind 6. A
+ * result of the second pass is a record of family 12 to 20 and kind 6. A
  * program with the deferred controller start-up gets no second pass. With
  * no bit this is the build above. Nothing else is run twice or changed:
  * the reviewed programs without an SDK allocator keep today's check. */

@@ -53,8 +53,15 @@
 #define KUI_VMU_NATIVE_EXIT_FAMILY_FILL 16u
 /* Rule f: a PVR pair and loader, one data word of the loader's own table. */
 #define KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL 17u
+/* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec"). Rule g: the
+ * ordinary pair beside the compact loader. */
+#define KUI_VMU_NATIVE_EXIT_PAIR_COMPACT 18u
+/* Rule h: the ordinary pair and one restart routine, no loader. */
+#define KUI_VMU_NATIVE_EXIT_PAIR_RESTART 19u
+/* Rule i: rule h's arrangement with the firmware check. */
+#define KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART 20u
 #define KUI_VMU_NATIVE_EXIT_RULE_FIRST KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY
-#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART
 /* A rule's bit, in the module's record and in K-UI's own set. */
 #define KUI_VMU_NATIVE_EXIT_RULE_BIT(family) (UINT32_C(1)<<((family)-KUI_VMU_NATIVE_EXIT_RULE_FIRST))
 #define KUI_VMU_NATIVE_EXIT_ENTRIES 4u
@@ -117,7 +124,10 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIRED|THUNK106),     /* 14 */
         KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,0u,PVRPAIR|COMPACT),         /* 15 */
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIR48|THUNK106),     /* 16 */
-        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PVRPAIR|THUNK112)     /* 17 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PVRPAIR|THUNK112),    /* 17 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIR48|COMPACT),      /* 18 */
+        KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,THUNK|FOURTH,PAIR48),        /* 19 */
+        KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIR48)                /* 20 */
 #endif
     };
 #undef KUI_EXIT_SHAPE_WORD
@@ -185,7 +195,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 /* K-UI's second pass, for a program the function above refused. The same
  * complete check with the rules of the given bits allowed. It succeeds only
  * where the result came through exactly one of them, and returns that rule's
- * family (12 to 17). With no bit it refuses. Everything a rule does not name
+ * family (12 to 20). With no bit it refuses. Everything a rule does not name
  * is checked as above; out and overlap behave as above. */
 bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,

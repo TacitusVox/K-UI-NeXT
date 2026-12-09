@@ -16,7 +16,9 @@
 /* The families the CD music reader publishes, and the rules K-UI runs and
  * admits. K-UI withdraws a rule by dropping its bit here: fresh and stored
  * records of that family are then refused, with no new reader. */
-#define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3f
+/* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): the reader also takes
+ * records of families 18 to 20 (bits 6 to 8). */
+#define KUI_NATIVE_EXIT_RULE_READER_BITS 0x1ff
 #ifndef KUI_NATIVE_EXIT_RULE_KUI_BITS
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3f
 #endif

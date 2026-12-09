@@ -1347,9 +1347,10 @@ static enum native_cache_result rule_launch(const uint8_t *boot,size_t bytes,uin
 }
 static void exit_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
-    const uint32_t all=63u;
+    const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
     char line[80],refused[80];
-    for(uint32_t family=12u;family<=17u;family++) {
+    CHECK(all==0x1ffu);
+    for(uint32_t family=12u;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;family++) {
         const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(family);
         snprintf(line,sizeof(line),"Native reader: exit rule family %u",(unsigned)family);
         snprintf(refused,sizeof(refused),"Native reader: exit rule family %u is not accepted",(unsigned)family);
@@ -1388,7 +1389,8 @@ static void exit_rule_tests(void) {
          * store's key names the module by build, size and checksum, so the
          * test keeps those: the record alone differs. */
         const uint32_t crc=package.info.crc32;
-        module[KUI_NATIVE_EXIT_RULE_OFFSET+12u]=(uint8_t)(all&~bit);memcpy(before,module,sizeof(module));
+        module[KUI_NATIVE_EXIT_RULE_OFFSET+12u]=(uint8_t)(all&~bit);
+        module[KUI_NATIVE_EXIT_RULE_OFFSET+13u]=(uint8_t)((all&~bit)>>8);memcpy(before,module,sizeof(module));
         package.info.crc32=crc;
         CHECK(rule_launch(boot,sizeof(boot),family,false,0u,true)==NATIVE_CACHE_READER_TOO_OLD);
         CHECK(!io.rule_builds && logged(refused) && !logged(line));

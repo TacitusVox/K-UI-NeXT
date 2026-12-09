@@ -175,15 +175,16 @@ static void direct_codec_tests(void) {
     CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
 }
 #if KUI_NATIVE_EXIT_RULE_FORMS
-/* An authored record of an exit rule family (12 to 17), in its form. */
+/* An authored record of an exit rule family (12 to 20), in its form. */
 static void rule_exits(struct kui_vmu_native_resolution *r,uint32_t family) {
-    const uint32_t pair=family==14u?8u:family==16u?48u:54u;
-    const uint32_t thunk=family==15u?76u:family==17u?112u:106u;
+    const uint32_t pair=family==14u?8u:family==16u||family>=18u?48u:54u;
+    const uint32_t thunk=family==15u||family==18u?76u:family==17u?112u:106u;
     r->exits.family=family;r->exits.count=3u;
     r->exits.entries[0]=load+0x200u;r->exits.entries[1]=load+0x200u+pair;
     r->exits.entries[2]=load+0x300u;r->exits.entries[3]=0u;r->exits.exec_thunk=load+0x300u+thunk;
     if(family==12u) {r->exits.count=2u;r->exits.entries[2]=r->exits.exec_thunk=0u;}
-    if(family==15u) {r->exits.count=4u;r->exits.entries[3]=load+0x380u;}
+    if(family==15u || family==20u) {r->exits.count=4u;r->exits.entries[3]=load+0x380u;}
+    if(family==19u || family==20u) r->exits.exec_thunk=0u;
 }
 /* The record forms alone, as a reader's stage has them: a record of each
  * rule family is kind 6, replays word against word, and is refused with one
@@ -193,7 +194,7 @@ static void exit_rule_form_tests(void) {
     for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
     digest(image,sizeof(image),fresh);
     struct kui_vmu_native_resolution source,out;
-    for(uint32_t family=12u;family<=17u;family++) {
+    for(uint32_t family=12u;family<=20u;family++) {
         mock(image,sizeof(image),&source);rule_exits(&source,family);
         CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==6u);
         CHECK(get32(wire+708u)==family);
@@ -209,8 +210,9 @@ static void exit_rule_form_tests(void) {
             if(wrong==0u)bad.exits.entries[1]+=2u;
             if(wrong==1u) {bad.exits.entries[1]-=bad.exits.entries[0];bad.exits.entries[0]=0u;}
             if(wrong==2u)bad.exits.count^=1u;
-            if(wrong==3u)bad.exits.entries[3]=family==15u?0u:load+0x380u;
-            if(wrong==4u)bad.exits.exec_thunk+=2u;
+            if(wrong==3u)bad.exits.entries[3]=family==15u||family==20u?0u:load+0x380u;
+            if(wrong==4u)bad.exits.exec_thunk=bad.exits.exec_thunk?bad.exits.exec_thunk+2u:
+                family==12u?load+0x376u:load+0x34cu;
             if(wrong==5u)bad.exits.entries[2]=family==12u?load+0x300u:0u;
             memset(other,0xa5,sizeof(other));
             CHECK(!kui_vmu_native_resolution_cache_encode(&bad,other,sizeof(other)));
@@ -239,7 +241,7 @@ static void exit_rule_form_tests(void) {
     mock(image,sizeof(image),&source);
     CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==1u);
     wire[20]=6u;seal(wire);CHECK(!kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
-    mock(image,sizeof(image),&source);source.exits.family=18u;
+    mock(image,sizeof(image),&source);source.exits.family=21u;
     CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
 }
 #else
@@ -249,12 +251,13 @@ static void exit_rule_form_tests(void) {
     uint8_t image[1024],wire[1024],pin[32];
     for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
     struct kui_vmu_native_resolution source;
-    for(uint32_t family=12u;family<=17u;family++) {
+    for(uint32_t family=12u;family<=20u;family++) {
         mock(image,sizeof(image),&source);source.exits.family=family;
-        source.exits.entries[0]=load+0x200u;source.exits.entries[1]=load+0x200u+(family==14u?8u:family==16u?48u:54u);
-        source.exits.entries[2]=load+0x300u;source.exits.exec_thunk=load+0x300u+(family==15u?76u:family==17u?112u:106u);
+        source.exits.entries[0]=load+0x200u;source.exits.entries[1]=load+0x200u+(family==14u?8u:family==16u||family>=18u?48u:54u);
+        source.exits.entries[2]=load+0x300u;source.exits.exec_thunk=load+0x300u+(family==15u||family==18u?76u:family==17u?112u:106u);
         if(family==12u) {source.exits.count=2u;source.exits.entries[2]=source.exits.exec_thunk=0u;}
-        if(family==15u) {source.exits.count=4u;source.exits.entries[3]=load+0x380u;}
+        if(family==15u || family==20u) {source.exits.count=4u;source.exits.entries[3]=load+0x380u;}
+        if(family==19u || family==20u) source.exits.exec_thunk=0u;
         CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
     }
     mock(image,sizeof(image),&source);

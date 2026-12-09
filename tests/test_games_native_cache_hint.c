@@ -375,7 +375,7 @@ static void failure_tests(void) {
     }
 }
 #if KUI_NATIVE_EXIT_RULE_FORMS
-/* A record of an exit rule (family 12 to 17) gets no alias file, even where
+/* A record of an exit rule (family 12 to 20) gets no alias file, even where
  * the module publishes the family and K-UI holds the rule, so that the
  * admission of the record cannot be what refuses it. The same module and
  * image with a record of family 1 get their alias. */
@@ -383,7 +383,7 @@ static void exit_rule_alias_tests(void) {
     for(uint32_t family=KUI_VMU_NATIVE_EXIT_RULE_FIRST;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;++family)
         for(unsigned rule=0u;rule<2u;++rule) {
             const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
-            const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,(uint8_t)all,0,0,0};
+            const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,(uint8_t)all,(uint8_t)(all>>8),0,0};
             setup();memset(module,0x59,sizeof(module));
             kui_vmu_native_cache_seed_template(module+2560u);
             memcpy(module+KUI_NATIVE_EXIT_RULE_OFFSET,entry,sizeof(entry));
