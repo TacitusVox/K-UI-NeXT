@@ -1,0 +1,106 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Allocator-201-09DEC2026-0701-CST-2ef39f4e2f3c-36d3b303a1cd.zip",
+  "prepared": "2026-12-09 07:01 CST (America/Chicago)",
+  "round": "CD music rule E1: K-UI and the CD music reader learn syMalloc 2.01 (docs/cdda-e1-allocator-spec.md; docs/cdda-e1-round.md)",
+  "source_commit": "2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b",
+  "source_commits": "dac0a612 (the reader's side), 36d3b303 (K-UI's rule), 2ef39f4e (the reader-inputs record)",
+  "decisions": "the owner, 9 December 2026: Start building, and KOF Dream Match 1999 (US) as a control",
+  "gui": {
+    "build": "2ef39f4e2f3c",
+    "replaced": true,
+    "previous": "945f4e0a836c",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py from the clean checkout: every line in docs/gui-lines.json contained"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3857552,
+      "sha256": "2537a045c3979cc793d5faa780b05f35461276b5d421c7e59c09f2345426c0f6",
+      "runtime": {
+        "format": 1,
+        "build": "2ef39f4e2f3c",
+        "payload_bytes": 3857488,
+        "memory_bytes": 8225252,
+        "crc32": "615ffe6b"
+      },
+      "status": "replaced: K-UI 2ef39f4e2f3c; identical to KUI/runtime.kui",
+      "recipe": "at commit 2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 2ef39f4e2f3c (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3857552,
+      "sha256": "2537a045c3979cc793d5faa780b05f35461276b5d421c7e59c09f2345426c0f6",
+      "runtime": {
+        "format": 1,
+        "build": "2ef39f4e2f3c",
+        "payload_bytes": 3857488,
+        "memory_bytes": 8225252,
+        "crc32": "615ffe6b"
+      },
+      "status": "replaced: K-UI 2ef39f4e2f3c. Against K-UI 945f4e0a836c: where every older check finds no allocator, and only for a CD music reader that publishes bit 31 of KUIXRL01 with Virtual VMU Off, K-UI scans for syMalloc 2.01 and builds a family-5 record (layout 3), stored under its own repeat-launch key; it logs 'Native reader: allocator syMalloc 2.01'. No menu, start-up, branding or updater change",
+      "recipe": "at commit 2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b, from its clean checkout: bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 2ef39f4e2f3c (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 362864,
+      "sha256": "d7defb965bc6a5ba79244a1357a774d937df15555ef53727e845031986b4bf70",
+      "runtime": {
+        "format": 1,
+        "build": "36d3b303a1cd",
+        "payload_bytes": 362800,
+        "memory_bytes": 362800,
+        "crc32": "ad1d95f1"
+      },
+      "status": "replaced: H2-A's reader 201d5199b434 with rule E1: it takes family-5 records (syMalloc 2.01) and publishes bit 31; its release hook also gives back the saved mask in R5. Everything H2-A and earlier rounds did stays. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 36d3b303a1cdd781ee7d7985ccca457d081f4cbb: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 TOY_HEAP_V201=1 BUILD_ID=36d3b303a1cd BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "30205b73593e7790583948ebe5a9d3f697abba5af4ac69cbeb2b32e9f1f72ca0",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 41CD821AA7728625F25939923C590EF8; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3857004,
+      "sha256": "61698c309f7e34d8c2b164e77087b4c81bda099a358f926ee9ee61a1b83eada6",
+      "runtime": {
+        "format": 1,
+        "build": "945f4e0a836c",
+        "payload_bytes": 3856940,
+        "memory_bytes": 8224708,
+        "crc32": "53ef35e9"
+      },
+      "status": "only to go back: K-UI 945f4e0a836c, the one on the owner's card before this copy, its exact delivered bytes (round D-1's archive), the same file twice",
+      "recipe": "not rebuilt: the copy kept in docs/evidence/cdda-e1-round/"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 362084,
+      "sha256": "a9b589d4566782cdc53c6e8e12dcaa692d1562f70aa3eaad2bf0a34de4515365",
+      "runtime": {
+        "format": 1,
+        "build": "201d5199b434",
+        "payload_bytes": 362020,
+        "memory_bytes": 362020,
+        "crc32": "3b02955d"
+      },
+      "status": "only to go back: H2-A's reader 201d5199b434, its exact delivered bytes (docs/cdda-h2a-delivery.md)",
+      "recipe": "not rebuilt: the copy kept in docs/evidence/cdda-h2a/"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 2ef39f4e2f3c",
+  "report_file": {
+    "id": "41CD821AA7728625F25939923C590EF8",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

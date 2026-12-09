@@ -1,0 +1,123 @@
+B f725286fa51162bbc0a39d4cc4f2aab7c9263cdd; U 2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b; code commit 36d3b303a1cdd781ee7d7985ccca457d081f4cbb; build 36d3b303a1cd
+build inputs changed from H2-A's 201d5199b434 to B: 1
+build inputs changed from B to U: Makefile.dc Makefile.vmu-heap-test Makefile.vmu-native-compat Makefile.vmu-native-toy-suite include/kui/native_exit_rule_capability.h include/kui/native_sdk_proof_capability.h include/kui/vmu_native_heap.h include/kui/vmu_native_resolution_cache.h src/apps/games_native_cache.inc src/apps/games_native_repeat.inc src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc src/core/vmu_native_resolution_cache.c src/core/vmu_native_stage_placement.c src/loader/retail_entry.S src/loader/vmu_native_heap_probe_stage.c src/loader/vmu_native_passive_hooks.S src/loader/vmu_native_passive_stage.inc 
+build inputs changed from CODE to U: 0
+ok   B-control
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B a9b589d4566782cdc53c6e8e12dcaa692d1562f70aa3eaad2bf0a34de4515365  build/control/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-control
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U a9b589d4566782cdc53c6e8e12dcaa692d1562f70aa3eaad2bf0a34de4515365  build/control/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered H2-A 201d5199b434: a9b589d4566782cdc53c6e8e12dcaa692d1562f70aa3eaad2bf0a34de4515365
+worktree changes: 0
+ok   objects-control
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+99 objects identical, 22 differ
+ok   U-new
+d7defb965bc6a5ba79244a1357a774d937df15555ef53727e845031986b4bf70  build/new/retail-toy-test-105.kui
+362864 bytes
+{
+  "format": 1,
+  "build": "36d3b303a1cd",
+  "payload_bytes": 362800,
+  "memory_bytes": 362800,
+  "crc32": "ad1d95f1"
+}
+TOY_HEAP_V201=1
+ok   objects-new
+DIFFER resident/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER stage/src/core/vmu_native_heap.o: 43 sections equal; differ: .rodata.heap_shapes (16 -> 24), .rodata.heap_v201_allocate_words (absent -> 204), .rodata.heap_v201_release_words (absent -> 182), .text.kui_vmu_native_heap_bottom_code_valid (772 -> 1060), .text.metadata (436 -> 432)
+DIFFER stage/src/core/vmu_native_resolution_cache.o: 21 sections equal; differ: .text.kui_vmu_native_heap_call_is_tail (108 -> 118), .text.schema (632 -> 684)
+DIFFER stage/src/core/vmu_native_stage_placement.o: 8 sections equal; differ: .text.allocator_state_excludes_stage (144 -> 148)
+DIFFER stage/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+DIFFER stage/src/loader/vmu_native_heap_probe_stage.o: 594 sections equal; differ: .rodata.kui_retail_stage_main.str1.4 (1452 -> 1452), .rodata.native_worker (58920 -> 58920), .text.code_sha (104 -> 120), .text.native_budget_prepare (144 -> 148), .text.readonly_release_replay_valid (196 -> 212)
+DIFFER stage_asm.o: 4 sections equal; differ: .resident_blob (78596 -> 78596)
+DIFFER worker/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+87 objects identical, 34 differ
+build/control: text 0x8c100050 0xbf54 rodata 0x8c10bfa4 0xaac data 0xac10ca60 bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0
+build/new: text 0x8c100050 0xbf50 rodata 0x8c10bfa0 0xab4 data 0xac10ca60 bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0
+build/control stage end: 8ced4a28
+build/new stage end: 8ced4d28
+ok   stack-control
+ok   stack-new
+tail: option used in invalid context -- 2
+ok   restart-test-new
+ok   restart-test-control
+ok   start-test-new
+ok   start-test-control
+ok   routine-test-new
+ok   routine-test-control
+ok   driver-restart
+restart-test-new: Ran 12 tests in 105.419s OK  skipped 0
+restart-test-control: Ran 12 tests in 104.908s OK (skipped=2)  skipped 3
+start-test-new: Ran 4 tests in 9.431s OK  skipped 0
+start-test-control: Ran 4 tests in 8.965s OK  skipped 0
+routine-test-new: Ran 10 tests in 85.916s OK  skipped 0
+routine-test-control: Ran 10 tests in 84.830s OK  skipped 0
+start row: handler accepted, low heap hook refused
+UT row: as before
+ok   heap-tests
+ok   placement
+ok   exit-rules
+Native exit/exec family: 13382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 38952 checks passed
+Native launcher cache: 150093 checks passed
+Native mapping hints: 1688 checks passed
+Native exit/exec family: 13382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 75961 checks passed
+Native launcher cache: 150093 checks passed
+Native mapping hints: 1802 checks passed
+Native exit/exec family: 14382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 75961 checks passed
+Native launcher cache: 151908 checks passed
+Native mapping hints: 1802 checks passed
+Exit rule builder: 12070 checks passed; second pass only after a failed first, with the given bits, never for the deferred start-up, a program without an SDK allocator or the strict path; the data-word proof pass only after both, only with its bit, no rule first
+Exit rules: 82026 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Island proof: 3291 checks passed
+Native patch interior guard: 11672 checks passed
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+Native exit/exec family: 14382 checks passed
+Early pair/compact loader: 20724 checks passed
+firmware exit: 60914 checks passed
+Native complete resolution cache: 75961 checks passed
+Native launcher cache: 152120 checks passed
+Native mapping hints: 1802 checks passed
+ok   launch-check
+ok   hints
+ok   route-new
+ok   vga-new
+ok   game-vga
+ok   putback-new
+ok   tv60-new
+ok   memfit-new
+ok   xrl
+published 0x8000003f, allowed as the combined reader 0x3f, as another module 0x00; 2.01 rule as the combined reader 1, as another module 0; K-UI's proof switch 1
+ok   xrl-control
+published 0x0000003f, allowed as the combined reader 0x3f, as another module 0x00; 2.01 rule as the combined reader 0, as another module 0; K-UI's proof switch 1
+ok   stage-distribution
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done
