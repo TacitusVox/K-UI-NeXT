@@ -140,6 +140,13 @@ static bool passive_entry(uint32_t entry,uint32_t begin,uint32_t bytes) {
     begin-=UINT32_C(0x20000000);
     return !(entry&1u) && entry>=begin+sizeof(struct kui_vmu_native_passive_exports) && entry<begin+bytes;
 }
+#if KUI_NATIVE_HEAP_RESTART_START
+/* docs/cdda-h2-spec.md 5.4 (fix H2-A): the word the start row's proof
+ * expects in the startup slot before install. */
+static uint32_t harness_low_heap_hook;
+void harness_set_low_hook(uint32_t v) {harness_low_heap_hook=v;}
+#define NATIVE_LOW_HEAP_HOOK harness_low_heap_hook
+#endif
 #include "../../src/loader/native_heap_restart_stage.inc"
 /* Bind (before arm) then install (after the patches). Returns 0, or the
  * page's phase<<8|code; *selected says whether a row was chosen. */
@@ -185,6 +192,18 @@ unsigned harness_routine_rows(uint32_t out[][9],uint8_t sha[][32]) {
     return 2u;
 }
 unsigned harness_routine_ops(uint16_t out[26]) {memcpy(out,kui_native_heap_routine_ops,52);return 26u;}
+#endif
+#if KUI_NATIVE_HEAP_RESTART_START
+/* docs/cdda-h2-spec.md 5.3: the start rows, for the H2-A tests. */
+unsigned harness_start_rows(uint32_t out[][5],uint8_t sha[][32]) {
+    for(unsigned i=0;i<4u;i++) {
+        const struct kui_native_heap_start_row *r=&kui_native_heap_start_rows[i];
+        const uint32_t w[5]={r->bytes,r->startup_slot,r->load,r->pr,r->reg};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return 4u;
+}
+unsigned harness_start_r2(uint16_t out[5]) {memcpy(out,kui_native_heap_start_r2,10);return 5u;}
 #endif
 /* K-UI's own discovery for an image with no reviewed plan (Heisei Mahjong,
  * Spec Ops): the record and the first call. */

@@ -190,6 +190,41 @@ static void without_switch(void) {
     }
 }
 #endif
+#if KUI_NATIVE_HEAP_RESTART_START
+/* docs/cdda-h2-spec.md 5.8 check 4 (fix H2-A): the worker's witness. A row
+ * whose restart slot is the startup slot accepts the handler there and
+ * refuses the low heap hook; UT's row (its slot apart) is as before. */
+static void start_setup(uint32_t slot) {
+    split_prepare();
+    input.diagnostics=KUI_VMU_NATIVE_DIAGNOSTICS_READER_ONLY;
+    memset(&input.durable,0,sizeof(input.durable));
+    memset(&kui_native_heap_restart_block,0,sizeof(kui_native_heap_restart_block));
+    kui_native_heap_restart_block.slot=slot;
+    arm();install_hooks();
+}
+static void heap_start_witness(void) {
+    const uint32_t handler=(uint32_t)(uintptr_t)kui_native_heap_restart_entry;
+    /* A start row: the stage writes the handler into the startup slot. */
+    start_setup(input.lease.owner.initializer_slot);
+    const uint32_t slot=input.lease.owner.initializer_slot;
+    CHECK(!installed_hooks_valid());          /* the low heap hook is still there */
+    put(slot,4u,handler);CHECK(installed_hooks_valid());
+    put(slot,4u,input.low_heap_hook);CHECK(!installed_hooks_valid());
+    put(slot,4u,handler^4u);CHECK(!installed_hooks_valid());
+    put(slot,4u,handler);CHECK(installed_hooks_valid());
+    printf("start row: handler accepted, low heap hook refused\n");
+    /* UT's row: its own slot apart, the startup slot keeps the low heap hook. */
+    const uint32_t other=UINT32_C(0x8c0f0000);
+    start_setup(other);
+    put(other,4u,handler);CHECK(installed_hooks_valid());
+    put(slot,4u,handler);CHECK(!installed_hooks_valid());
+    put(slot,4u,input.low_heap_hook);CHECK(installed_hooks_valid());
+    put(other,4u,input.low_heap_hook);CHECK(!installed_hooks_valid());
+    put(other,4u,handler);CHECK(installed_hooks_valid());
+    printf("UT row: as before\n");
+    memset(&kui_native_heap_restart_block,0,sizeof(kui_native_heap_restart_block));
+}
+#endif
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     ordinary_digest();
@@ -200,6 +235,9 @@ int main(void) {
     late_ends();
 #else
     without_switch();
+#endif
+#if KUI_NATIVE_HEAP_RESTART_START
+    heap_start_witness();
 #endif
     (void)refusal_at;(void)refusal_value;(void)refusal_expect;(void)submit_code;(void)complete_code;
     printf("driver restart host model: %u checks\n",checks);

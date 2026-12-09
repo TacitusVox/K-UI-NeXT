@@ -70,6 +70,11 @@ _CONFIG = Path(BUILD) / "toy-suite-config" if BUILD else None
 ROUTINE = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_ROUTINE=1" in _CONFIG.read_text())
 if ROUTINE:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_ROUTINE=1")
+# docs/cdda-h2-spec.md 5.8 (fix H2-A): a TOY_HEAP_START build's harness has
+# the start rows and their proof.
+START = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_START=1" in _CONFIG.read_text())
+if START:
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_START=1")
 BLOCK_WORDS = 10 if ROUTINE else 9
 U32 = ctypes.c_uint32
 READ = ctypes.CFUNCTYPE(ctypes.c_bool, U32, ctypes.POINTER(U32))

@@ -1767,6 +1767,8 @@ endif
 ifeq ($(TOY_SURVEY_MIXED_PAD),1)
 toy-wire-save-host-test: toy-survey-mixed-pad-host-test
 endif
+# docs/cdda-h2-spec.md 5.8 check 4 (fix H2-A): host-start adds the start
+# row's witness to the same model.
 # docs/cdda-d1-spec-s-h1.md 2.8 (fix S): the host model with and without
 # TOY_DRIVER_RESTART's flag, the linked harness built both ways, and the
 # linked model on the supplied Speed Devils programs (KUI_SD_US_STARTUP,
@@ -1782,6 +1784,9 @@ native-driver-restart-host-tests:
 	 $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/driver-restart/host-off
 	$(HOST_CC) $(DRIVER_RESTART_HOST_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/test_native_driver_restart_host.c \
 	 $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/driver-restart/host-on
+	$(HOST_CC) $(DRIVER_RESTART_HOST_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_HEAP_RESTART_START=1 \
+	 tests/test_native_driver_restart_host.c $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/driver-restart/host-start
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/driver-restart/host-start
 	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) tests/native_driver_restart/harness.c \
 	 $(COMPAT_WORKER_HOST_SRC) -o $(BUILD)/driver-restart/link-off.so
 	$(HOST_CC) $(DRIVER_RESTART_LINK_FLAGS) -DKUI_NATIVE_DRIVER_RESTART=1 tests/native_driver_restart/harness.c \
