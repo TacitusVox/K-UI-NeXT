@@ -1,0 +1,125 @@
+Freestyle Scooter (PAL) low-area keep: console result, 9 December 2026
+=====================================================================
+
+Recorded 9 December 2026, 12:33 CST. Readers: build 116aa23527c4
+(KUI-Freestyle-Low-Keep-09DEC2026-1149-CST-116aa23527c4.zip). K-UI: the
+owner's own check of the Diagnostics first line; the README names
+2ef39f4e2f3c. Two photos of the route-3 page were sent; they are kept out
+of the repository. The page is transcribed below, except page 2's dump,
+which is the game's own code.
+
+The owner's words (verbatim, in order)
+--------------------------------------
+- "Freestyle scooter threw the blue screen" (two photos)
+- "CD music on and background reader on"
+- "With both off the console reboots. With just CD music off I get a
+  black screen"
+
+Not reported: the LOW AREA KEPT line, what the screen showed before each
+failure, the picture rate, the controls, launch-timing.txt.
+
+Route 3 page (CD music reader), as photographed
+-----------------------------------------------
+Both pages:
+  HYBRID
+  BUILD 116AA23527C4
+  NATIVE
+  FAULT CODE AT VALUE EXPECT RESULT
+  00000100 A05F6C18 00000000 FFFFFFFF 00000000
+  HEAP RESTARTS 00000000
+  GAME PR R14 R13 R12 R11
+  8C006D8A 8C0052B0 8C058670 8C00F1F8 00000016
+  R10 R9 R8 SP FROM
+  page 1: 8C007E14 8C005658 00000001 8C007F7C 8C00F608
+  page 2: 8C007E14 8C005658 00000001 8C007F7C 8C039D00
+
+Page 1, 128 bytes from 8C00F608 in memory order, read as words:
+  8C00F608-8C00F620  8C0475A0 x7
+  8C00F624           8C039D20
+  8C00F628           8C0475A0
+  8C00F62C           8C047256
+  8C00F630-8C00F658  8C0475A0 x11
+  8C00F65C-8C00F660  8C0072E4 x2
+  8C00F664-8C00F684  8C0475A0 x9
+Page 2, 128 bytes from 8C039D00: the word 8C1B2EA4, 28 zero bytes, then
+the first 96 bytes of the game's routine at 8C039D20 (a register-saving
+prologue). Not transcribed: game code.
+
+Decoding [code: the CD music build at commit 116aa23527c4]
+---------------------------------------------------------
+The delivered retail-native-cdda.kui (43bc1b89ed69...) holds the build's
+resident-sci.bin byte for byte at file offset 284,636. Addresses below
+are that resident's symbols (sh-elf-nm of resident-sci.elf).
+
+  8C005AD0  kui_vmu_observe_low_failure   the low stop routine; pushes
+                                          r8-r14 and PR, then 8 bytes
+  8C006160  kui_retail_gd_dispatch        the disc service; pushes r8-r14
+                                          and PR, then 40 bytes
+  8C006D10  kui_retail_resident_dispatch  pushes r8-r14 and PR, then 12
+  8C006D86  bsr kui_retail_gd_dispatch    (return address 8C006D8A)
+  8C006EA4  jsr kui_vmu_observe_low_failure  the dispatch's report_fault
+                                          (return address 8C006EAA)
+  8C0071EA  kui_retail_gd_10f0_hook       the game's disc entry; sets
+                                          r15 = 8C007FD0, calls dispatch
+  8C00750C  kui_vmu_observe_return_hook   the game-exit hook; sets
+                                          r15 = AC007FE0, jumps to 8C005AD0
+  8C005CBE  native_background_map         destination check; bsr 8C005AD0
+                                          from inside the disc service
+  8C0052B0  native_loan_blocked
+  8C005658  report
+  8C0072E4  kui_retail_sdk_sci_entry
+  8C007E14  kui_retail_async_region_storage
+
+FAULT CODE 0x100: kui_vmu_native_passive_report sets 0x100 only when the
+worker has no error of its own. The stop came in through the worker's
+terminal from the low stop routine.
+
+AT/VALUE/EXPECT/RESULT: boundary_read records the last register the
+worker's controller check read. A05F6C18 is the Maple DMA status; 0 is
+idle; FFFFFFFF marks "expected value unknown". Not a failure.
+
+SP 8C007F7C: the stop routine's frame.
+  game-exit hook:      AC007FE0 - 40 = AC007FB8 (not this)
+  destination check:   inside the disc service, below 8C007F5C (not this)
+  dispatch stop:       8C007FD0 - 44 - 40 = 8C007F7C (this one)
+So the dispatch stopped one of the game's disc calls. Its stops in this
+build (kui_retail_resident_dispatch, KUI_TOY_SUITE_ASYNC_DEMAND):
+  service.error == IO and no CD music stream active  ("IMAGE READ FAILED")
+  function 0, nothing accepted, result 0              ("GD REQUEST REJECTED")
+  result < 0 for function 5-7 or above 10             ("GD FUNCTION UNSUPPORTED")
+All three reach the same call at 8C006EA4; the page does not say which.
+
+GAME PR ... R8 rows: toy_exit_saved reads SP+8..SP+36 through the
+uncached alias. The dispatch's stack is the cached alias 8C007FD0, so
+these rows show memory behind the data cache, not the stop routine's own
+words (its saved PR would be 8C006EAA). They match the disc service's
+saved registers in the same slots: PR 8C006D8A; r14 native_loan_blocked,
+r10 the region pointer, r9 report (the loan was not blocked); r8 = 1
+(function 1, the status poll); r11 = 0x16 (request handle 22); r12 =
+8C00F1F8 (the game's status buffer, on its stack); r13 the game's r13.
+Request handles count up from 1 per accepted request (retail_gd.c,
+s->token). Whether this poll is the call that stopped is not known.
+
+FROM and dumps: designed for Kanon (FROM = r12 + 0x410, then the word at
+r12 + 0x42C minus 32). Here page 1 is the game's interrupt table: the
+SDK's default handler 8C0475A0, the game's handlers 8C039D20 and
+8C047256, and the reader's SCI entry 8C0072E4 in two adjacent slots.
+Neither dump names the failing call.
+
+Static checks made for this record [program: the owner's 1ST_READ.BIN,
+CRC E3BBD1F1, read in scratch]
+--------------------------------------------------------------------
+- Disc syscall stubs at 8C04E728 + 0x14*k, functions 0-10, and two with
+  r6 = -1. Functions 0-9 are referenced; 10 and the two r6 = -1 are not.
+- The disc library's table at 8C056B28 holds 8C04E456, which requests
+  command 28 (the stream read), and 8C04E472, which calls function 6.
+  Which game code uses them was not traced.
+- Strings: "mwSfd Ver.2.28", "CRI SFD  Ver.1.31", "SofdecStream", ADX.
+- Disc files: LOGO.SFD, INTRO.SFD, OUTRO.SFD, CREDITS.SFD (Sofdec movies),
+  EUROPE_WARN.DA, SLIP.GRV, 0GDTEX.PVR, AUDIO64.DRV, 1ST_READ.BIN.
+- The CD music reader's request decode refuses commands 15 and below, 25,
+  26, 28, 32, 35, 37-39 and above 40. Its function switch returns -1 for
+  functions 6 and 7, for 5 and 11 when given a callback, and above 11
+  (8C006160 onward; retail_gd.c, the default case). No reader in this ZIP
+  enables a stream read: the stream switches are set only in the Windows
+  CE and OCRAM-bootstrap recipes.
