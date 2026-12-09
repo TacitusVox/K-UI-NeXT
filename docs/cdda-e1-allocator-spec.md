@@ -788,9 +788,9 @@ A real VMU in port A if the game saves.
 | 1 | Ms. Pac-Man Maze Madness (US) | Into a maze; play a few minutes; save the report while music plays | The cleanest of the 28: no restart, 15 tracks, MANATEE 2.02.04 (a build never run on the console) |
 | 2 | Freestyle Scooter (PAL) or Speed Devils Online (PAL) | Into a run or a race; play a few minutes | AUDIO64 1.90f.2 with 8 or 9 tracks. Speed Devils Online also answers whether a race loads beside the lease |
 | 3 | Star Wars Episode I: Jedi Power Battles (either) | Into a level; play five minutes or more | Its pool is the smallest of the 28 (5.58 MB), so the lease weighs most |
-| 4 | POD SpeedZone, as the control | A race with music, as before | The reviewed TAIL32 allocator through the changed hook. No DIRECT32 game is in the round; its 64 records take the same hook, untested |
+| 4 | POD SpeedZone, as the control | A race with music, as before | The reviewed TAIL32 allocator through the changed hook |
+| 5 | KOF Dream Match 1999 (US, T3101N), the second control | A match with music, as before | The reviewed DIRECT32 allocator through the changed hook (the R5 change): a DIRECT32 record already heard playing [record]. Required: the owner's go-ahead, 9 December 2026 |
 | Optional | Aqua GT (PAL) | Play until a page or a game over | When its whole start runs again |
-| Optional, only with the owner's go-ahead | KOF Dream Match 1999 (US) | A match with music, as before | A DIRECT32 control for the R5 change: a DIRECT32 record already heard playing [record] |
 
 Bring back `KUI/SURVEY/STREAM.TXT` as it is after the session: its slots
 name the reader that ran, which is checked before any result is read.
@@ -805,7 +805,7 @@ last launch only.
 - Ms. Pac-Man's music plays (about an even chance at the first run, by the
   base rate in section 8);
 - Jedi Power Battles plays silent: its one track is not game music;
-- POD SpeedZone as before;
+- POD SpeedZone and KOF Dream Match 1999 as before;
 - Aqua GT plays until its whole start runs again, then page 0x100.
 
 **The decision it answers.** Do the reader's hooks hold on syMalloc 2.01
