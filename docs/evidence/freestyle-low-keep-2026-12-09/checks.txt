@@ -1,0 +1,111 @@
+# Check 1: baseline at commit 1 (2a9f66da), before commit 2
+## tool at 2a9f66da: six payloads against round 1's qualification.json
+lzo-boot 44177bb7 44177bb7 64192 64192 SAME
+retail-native-dual 5e63d0b4 5e63d0b4 314788 314788 SAME
+retail-native-dual-a1 5cfa2fae 5cfa2fae 314820 314820 SAME
+retail-native-standalone d2c26361 d2c26361 73924 73924 SAME
+retail-physical 2582796c 2582796c 102188 102188 SAME
+zso-boot 953b2817 953b2817 63420 63420 SAME
+ALL SAME
+## whole files against round 1's delivered six: only the envelope differs (bytes 0x28-0x3F: build label and header check)
+lzo-boot.kui 64256 64256 15 bytes differ, all in 0x28-0x3F
+retail-native-dual-a1.kui 314884 314884 15 bytes differ, all in 0x28-0x3F
+retail-native-dual.kui 314852 314852 15 bytes differ, all in 0x28-0x3F
+retail-native-standalone.kui 73988 73988 15 bytes differ, all in 0x28-0x3F
+retail-physical.kui 102252 102252 15 bytes differ, all in 0x28-0x3F
+zso-boot.kui 63484 63484 15 bytes differ, all in 0x28-0x3F
+## E1 recipe at 2a9f66da, BUILD_ID=36d3b303a1cd (delivered d7defb965bc6...)
+d7defb965bc6a5ba79244a1357a774d937df15555ef53727e845031986b4bf70  wt-c1/build/cdda/retail-toy-test-105.kui
+
+# Check 2 and 3: tests/test_game_low_keep.py (synthetic, then with the owner's 1ST_READ.BIN and IP.BIN)
+originals not supplied: synthetic cases only
+game low keep: ok
+test_game_low_keep: ok (synthetic only)
+original T40214D 50 V1.000: halfword at 0x09476c 0x410b -> 0x0009, nothing else differs
+game low keep: ok
+test_game_low_keep: ok
+
+# Check 4: docs/evidence/freestyle-low-keep-2026-12-09/sh_model.py with the owner's 1ST_READ.BIN
+original: 16128 stores, 16128 bytes zeroed at 8C004100-8C007FFF, 2 other stores, 80659 instructions
+edited: no store in 8C004000-8C007FFF; its only stores are 2 stack pushes (8C00EFFC, 8C00EFF8); returned to the caller with r8-r14, r15 and pr kept; 12 instructions
+check 4: ok
+
+# Builds at commit 2 (116aa23527c4)
+## tool: six readers
+lzo-boot 918719f6f4f2bacde15392d4e7b7ff4037a693d4871e91f5db2ba5d6c6fcb8c3 64736 payload 77e1ade5 64672 stage_end 8CE3A5C8
+retail-native-dual 2c69b5987646c78c8260d18a82ec7d9d84b58780008647ce0100493233516f56 315348 payload 09526b2c 315284 stage_end 8CEC4BC8
+retail-native-dual-a1 d5a0aca13c932ab8762d3993c7ef18f692a6a1dbee29af0a02d1931e64b44571 315380 payload 204979bb 315316 stage_end 8CEC4BE8
+retail-native-standalone 108f52509a6357aec454ee49730e220386584179b5ee55b9351cd1d1b596c88d 74476 payload beca2782 74412 stage_end 8CE3D488
+retail-physical bfc271627d22a30b20eb91f1aca835292e3f0c33eb73bce6016dc944dd928b84 102716 payload edcd8f83 102652 stage_end 8CE442A8
+zso-boot da17b06684fc4f8e5c4fe5c24e5edaf10761a011826b3eba8a6d7b72f09019cd 63964 payload f4d40562 63900 stage_end 8CE3A2C8
+## E1 recipe + TOY_LOW_KEEP=1, BUILD_ID=116aa23527c4
+43bc1b89ed6928e90322ba5993daa675ae27e0a0ab12638e80a7ca0d7a363031  wt-c2/build/cdda/retail-toy-test-105.kui
+363232 bytes
+
+# Check 5: tests/test_stage_low_keep.py on all seven
+PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 955<1027<1116<1287<1339<1350, handoff 4 applies, stage end 8CED4E88
+lzo-boot: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 587<662<746<1055<1152, handoff 3 applies, stage end 8CE3A5C8
+retail-native-dual: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 955<1030<1112<1284<1294, handoff 3 applies, stage end 8CEC4BC8
+retail-native-dual-a1: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 949<1024<1108<1280<1291, handoff 3 applies, stage end 8CEC4BE8
+retail-native-standalone: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 1022<1097<1178<1488<1588, handoff 3 applies, stage end 8CE3D488
+retail-physical: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 999<1074<1157<1327<1338, handoff 3 applies, stage end 8CE442A8
+zso-boot: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 596<671<755<1064<1161, handoff 3 applies, stage end 8CE3A2C8
+## the round-1 reader checks on the new six (tests/test_startup_fixes_readers.py)
+PASS lzo-boot: leaf executed, TV table and handoff, VGA relay and package, order 587<662<746<1055
+PASS retail-native-dual: leaf executed, TV table and handoff, VGA relay and package, order 955<1030<1112<1284
+PASS retail-native-dual-a1: leaf executed, TV table and handoff, VGA relay and package, order 949<1024<1108<1280
+PASS retail-native-standalone: leaf executed, TV table and handoff, VGA relay and package, order 1022<1097<1178<1488
+PASS retail-physical: leaf executed, TV table and handoff, VGA relay and package, order 999<1074<1157<1327
+PASS zso-boot: leaf executed, TV table and handoff, VGA relay and package, order 596<671<755<1064
+## the CD music reader's own linked checks
+test_stage_tv60: PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4E88
+test_stage_memory_fit: PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED4E88
+test_stage_hook_putback: PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+PASS native test reader VGA handoff, catalog and packaged boot stage
+
+# Check 6: play-time parts
+## six: the tool's retained residents/worker/relocation files (sha256) equal round 1's and commit 1's
+lzo-boot 1 files, equal: True
+retail-native-dual 8 files, equal: True
+retail-native-dual-a1 8 files, equal: True
+retail-native-standalone 1 files, equal: True
+retail-physical 4 files, equal: True
+zso-boot 1 files, equal: True
+## six and CD music: the packaged module is the 8,256-byte head, then the stage; the stage is the only part that grew
+lzo-boot: before-stage 8256/8256 bytes, 28 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x3c', '0x3d', '0x3e', '0x3f']; after-stage 0/0 same=True; stage 56000->56480
+retail-native-dual: before-stage 8256/8256 bytes, 28 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x3c', '0x3d', '0x3e', '0x3f']; after-stage 0/0 same=True; stage 306596->307092
+retail-native-dual-a1: before-stage 8256/8256 bytes, 28 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x3c', '0x3d', '0x3e', '0x3f']; after-stage 0/0 same=True; stage 306628->307124
+retail-native-standalone: before-stage 8256/8256 bytes, 28 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x3c', '0x3d', '0x3e', '0x3f']; after-stage 0/0 same=True; stage 65732->66220
+retail-physical: before-stage 8256/8256 bytes, 28 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x3c', '0x3d', '0x3e', '0x3f']; after-stage 0/0 same=True; stage 93996->94460
+zso-boot: before-stage 8256/8256 bytes, 28 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x32', '0x33', '0x3c', '0x3d', '0x3e', '0x3f']; after-stage 0/0 same=True; stage 55228->55708
+cd-music: before-stage 8256/8256 bytes, 27 differ ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x28', '0x29', '0x2a', '0x2b', '0x2c', '0x2d', '0x2e', '0x2f', '0x30', '0x31', '0x33', '0x3c', '0x3d', '0x3e', '0x3f', '0x6c']; after-stage 0/0 same=True; stage 354608->354976
+## CD music: play-time parts against the control (36d3b303a1cd), with its build label put in
+native-worker.bin 51840 equal with the label 36d3b303a1cd -> 116aa23527c4 (2 places)
+resident-legacy.bin 15124 equal with the label 36d3b303a1cd -> 116aa23527c4 (1 places)
+resident-sci.bin 15868 equal with the label 36d3b303a1cd -> 116aa23527c4 (1 places)
+worker.bin 5316 equal with the label 36d3b303a1cd -> 116aa23527c4 (1 places)
+native-ra-aux.bin 30656 equal
+native-ra-aux.reloc 2672 equal
+vmu-sd-profile.bin 4096 equal
+native-worker.reloc 7080 entries (0x48 on) equal: True ; header 0x00-0x23 equal: True ; 0x28-0x47 is the worker SHA-256: True
+## the head's differing bytes: 0x10-0x3F are the envelope (sizes, CRC, build label, header check);
+## the only others are 0x6C-0x6D and 0x15C-0x15D, the boot block's two copies of the stage length
+##   retail-physical 0x16F2C -> 0x170FC, CD music 0x56930 -> 0x56AA0 (the same in the other five)
+## stage ends: in the check 5 lines above; all below 8CF00000
+
+# Check 7: admission
+PASS lzo-boot (build 116aa23527c4, CRC32 77e1ade5): admitted on the lzo route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=1 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
+PASS retail-native-dual (build 116aa23527c4, CRC32 09526b2c): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+PASS retail-native-dual-a1 (build 116aa23527c4, CRC32 204979bb): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+PASS retail-native-standalone (build 116aa23527c4, CRC32 beca2782): admitted on the standalone route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+PASS retail-physical (build 116aa23527c4, CRC32 edcd8f83): admitted on the physical route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=1 toggle=0
+PASS zso-boot (build 116aa23527c4, CRC32 f4d40562): admitted on the zso route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=0 layout_zso=1 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+
+# Check 8
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+test_game_tv60: ok (synthetic only)
+test_game_low_keep: ok (synthetic only)
+
+# Check 9
+PASS the installed K-UI 2ef39f4e2f3c contains 2ef39f4e2f3c
