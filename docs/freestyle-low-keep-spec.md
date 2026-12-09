@@ -3,7 +3,8 @@
 
 Status: **built and delivered, 9 December 2026, 11:49 CST. Console, same day:
 route 3 shows the CD music reader's stop page; route 2 a black screen;
-route 1 restarts.** [Result](freestyle-low-keep-result.md).
+route 1 restarts. Shelved by the owner the same day** ([shelved.md](shelved.md)).
+[Result](freestyle-low-keep-result.md).
 Spec written 11:10 CST. [As built](#as-built) below.
 Cause: [freestyle-scooter-reboot.md](freestyle-scooter-reboot.md).
 Asked by the owner: "Fix the spec please".

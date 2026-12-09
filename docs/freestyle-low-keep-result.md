@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Freestyle Scooter (PAL): the low-area keep on the console
 
+Status: **shelved by the owner, 9 December 2026** ("Record freestyle as
+shelved"); [shelved.md](shelved.md). None of the options below is started.
+
 Recorded 9 December 2026, 12:33 CST. Readers: build `116aa23527c4`
 ([freestyle-low-keep-spec.md](freestyle-low-keep-spec.md), As built).
 K-UI: the owner's own check of the Diagnostics first line; the README names
