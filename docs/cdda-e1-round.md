@@ -344,6 +344,13 @@ it being PAL and every PAL game being very finicky".
   (PAL, from Test 93) and Unreal Tournament (PAL, its round 1), did start
   under the CD music reader, so PAL alone does not explain it [record:
   earlier rounds].
+- **The owner, 9 December:** "Freestyle scooter just reboot the console
+  after the bootstrap." That matches Monaco Grand Prix (PAL) before the
+  hook put-back ([cdda-hook-putback.md](cdda-hook-putback.md), Console
+  result). Monaco's own start filled the low area that held the reader's
+  hook with 0xFF. The put-back is in this reader (`putback-new` passed), so
+  a reboot here is either a fill it does not cover or another cause
+  [inference].
 - **Not studied**, by the owner's rule on usage.
 
 ### Not measured in this run
