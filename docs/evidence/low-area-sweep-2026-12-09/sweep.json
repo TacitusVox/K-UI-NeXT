@@ -1,0 +1,7333 @@
+{
+ "programs_scanned": 426,
+ "programs_with_words": 309,
+ "classes": {
+  "calls AC004000 only in skipped or dead stubs": 229,
+  "clears the area": 4,
+  "runs its own code there": 13,
+  "words not used by code": 35,
+  "misread data or reads only": 12,
+  "reads only": 7,
+  "calls AC004000 under a flag": 3,
+  "calls AC004000 in code with no caller found": 6
+ },
+ "programs": [
+  {
+   "id": "002-T36813D-05-102-DALMATIANS",
+   "product": "T36813D 05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 734176,
+   "crc32": "E7902348",
+   "sha256": "1b6a9f1d0c41de78e6c9c6235dbf55e3d200b83407bc6e92493b33aef0424f50",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "007-T-9706D-50-4WHEELTHUNDER",
+   "product": "T-9706D-50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "4WT.BIN",
+   "bytes": 3662048,
+   "crc32": "E20F1DC8",
+   "sha256": "ae07ef76de833971a4c2413ff8002201b13d8a01e8605bcb384097b3e48556c8",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "008-T-9708N-4WHEELTHUNDER",
+   "product": "T-9708N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "4WT.BIN",
+   "bytes": 3661856,
+   "crc32": "F2B0FA3C",
+   "sha256": "4e78d2fbfdddc87fcf5cce1254d04b7e6621921a3bed340aef5bfd4bd046d8f4",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "022-T6807M-AERO-DANCING-I",
+   "product": "T6807M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 7191794,
+   "crc32": "F0908710",
+   "sha256": "1ba47d811867bbe09bd5207c3a06488db5abf4874d1bf1e600482aebca155cee",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "0C006EF6",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN",
+   "product": "T6809M",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 7254546,
+   "crc32": "97ADCEF7",
+   "sha256": "06f01ae73e923084d9b6d2116c708a7809b1d3880a0d5ea04149770831153d6e",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "0C006EF6",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "039-MK-51171-ALIENFRONT-ONLINE",
+   "product": "MK-51171",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2307169,
+   "crc32": "0198974F",
+   "sha256": "d64999653917c570be5164a1c82e113f527f5886b8240924a14c65287d22ef1b",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "8C00528C",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE",
+   "product": "T15117N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 820304,
+   "crc32": "8336BC42",
+   "sha256": "411246e2e4c7ec93196c4865e2e7117e582bd6612cef3b933c6db774cec11b9d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE",
+   "product": "T15117N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 820336,
+   "crc32": "7782206F",
+   "sha256": "eec47b75dfea3e8d663daa1e69b89fcb6174cc9dd5c4d1703f13f58b7e8dd4fd",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE",
+   "product": "T15117N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 820400,
+   "crc32": "6FE37D59",
+   "sha256": "c7f5b54950908cca941096d065039dc031ad016b369b8264c7b5e468ccabc51b",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "052-T40509D-50-AQUA-GT",
+   "product": "T40509D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 515276,
+   "crc32": "F5D2B919",
+   "sha256": "a93944f555ce016267c51cc5f942ccb595a987bbaf585a58c1b6a8af3b1d2e34",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "054-T9708D-50-ARMY-MEN-SARGES-HEROES",
+   "product": "T9708D  50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1609084,
+   "crc32": "E9CD36FA",
+   "sha256": "38eff1d709d62878acbe9e6605bc62bff2971cdb6e0842337bba1148c9e5d06e",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "055-T-9715N-ARMY-MEN-SARGES-HEROES",
+   "product": "T-9715N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2035892,
+   "crc32": "0923EF0A",
+   "sha256": "76758359fc0365e605ebe55aba7076fc0563b1b323bcf3a5ecc77f34dfa2e0a5",
+   "words": 4,
+   "words_loaded_by_code": 4,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "056-T-9715N-ARMY-MEN-SARGES-HEROES",
+   "product": "T-9715N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2024780,
+   "crc32": "0C9DA6B4",
+   "sha256": "f0b845b381f8e8c022c3dc10b1d3b5dd0df709892c63a126a4561f0bfbcc1f96",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "063-T38702M-BAKURETSUMUTEKI-BANGAIOH",
+   "product": "T38702M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 559616,
+   "crc32": "971D106C",
+   "sha256": "22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "066-T7011D-50-BANGAI-O",
+   "product": "T7011D  50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 564160,
+   "crc32": "C987EA8C",
+   "sha256": "299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "067-T40217N-BANGAI-O",
+   "product": "T40217N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 564160,
+   "crc32": "9AFC1E31",
+   "sha256": "8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "094-T41802M-BOKU-DORAEMON",
+   "product": "T41802M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 978148,
+   "crc32": "6C4A64F0",
+   "sha256": "0fe26e034348ae5b70a9c0cb4be90366927aeb520ef93cf5153940a96984f5b1",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "095-T41202M-BOKU-NO-TENNIS-JINSEI",
+   "product": "T41202M",
+   "version": "V1.005",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1492928,
+   "crc32": "95B30DF7",
+   "sha256": "a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1017-MK-51010-RIPPIN-RIDERS",
+   "product": "MK-51010",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1395392,
+   "crc32": "21E782DA",
+   "sha256": "91526a90852eb2213430178c21d2fd91e1894dba720eaf61d35ca7c157686bfb",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI",
+   "product": "T19508M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 547588,
+   "crc32": "8C95E58B",
+   "sha256": "2a6d631594ccc139e3e60877c67c06eae5dd83e37e64ca1c47b2e3758a53a7ba",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1022-T19502M-ROOMMATENOVEL-YUKA-SATO",
+   "product": "T19502M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 583904,
+   "crc32": "BB9FC5AF",
+   "sha256": "3625adf4dd9e588ad98d9b1e2f242437b936b366c9ec0f1c0cd602b0f3ca4521",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1024-T40001M-RUNE-CASTER",
+   "product": "T40001M",
+   "version": "V1.007",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 975748,
+   "crc32": "FFCCC4A0",
+   "sha256": "ef68beebc73a7ea1b30bccd1f843ba56930f9f7057c96b9f1e1847e6a0ac76a5",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1026-9D-0800-50-RUSH-2049",
+   "product": "9D-0800-50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1131300,
+   "crc32": "4567201C",
+   "sha256": "fd713902764734adb6bb3f2234560ef197108bfe7dbc2ff1ad112647e446d263",
+   "words": 312,
+   "words_loaded_by_code": 310,
+   "values": [
+    "0C006EF6",
+    "8C004000",
+    "8C004020",
+    "8C0043CC",
+    "8C004F30",
+    "8C006000",
+    "8C006001",
+    "8C00604C",
+    "8C006050",
+    "8C006140",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "clears the area",
+   "read_by_hand": "8C010278..8C01027E: byte fill 8C09BE04(8C004000, 0, 0x4000) at start; then keeps its own data at 8C004000 and 8C006000"
+  },
+  {
+   "id": "1033-HDR-0126-SAKATUKUTOKUDAIGO",
+   "product": "HDR-0126",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2949120,
+   "crc32": "B5FA50C3",
+   "sha256": "458dfc324d782f1f8b8cb02a983a8fa67acd57d22dcded1bb78bffa706659718",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1035-HDR-0183-SAKATUKUTOKUDAIGO2",
+   "product": "HDR-0183",
+   "version": "V1.006",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2949120,
+   "crc32": "597C77E5",
+   "sha256": "0a144c5eae82898d3c62cd02e4d7799793fc774baffe1930a8ea8153afd8bcd0",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049",
+   "product": "T-9709D-50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1122692,
+   "crc32": "21D65C79",
+   "sha256": "9850e322e617be64bcb9b0efe75d683a6c75083cf85d698d17176ae2b79d7f86",
+   "words": 314,
+   "words_loaded_by_code": 312,
+   "values": [
+    "0C006EF6",
+    "8C004000",
+    "8C004020",
+    "8C0043CC",
+    "8C004F30",
+    "8C006000",
+    "8C006001",
+    "8C00604C",
+    "8C006050",
+    "8C006140",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "clears the area",
+   "read_by_hand": "the same code as 1026 at the same addresses"
+  },
+  {
+   "id": "1068-T-9707N-RUSH-2049",
+   "product": "T-9707N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1123492,
+   "crc32": "9E1F10AA",
+   "sha256": "336c97aa409e4b38582c43077381b1c99d6a64bbec630e3be7a9829adda8e688",
+   "words": 314,
+   "words_loaded_by_code": 312,
+   "values": [
+    "0C006EF6",
+    "8C004000",
+    "8C004020",
+    "8C0043CC",
+    "8C004F30",
+    "8C006000",
+    "8C006001",
+    "8C00604C",
+    "8C006050",
+    "8C006140",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "clears the area",
+   "read_by_hand": "the same code as 1026 at the same addresses"
+  },
+  {
+   "id": "107-T45801M-PACHITTECHONMAGE",
+   "product": "T45801M",
+   "version": "V1.010",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1586164,
+   "crc32": "835EF2C4",
+   "sha256": "3f3f8eaafa1d2a55e9d4bc791b57c5cce53415eccc3a6ccbc17f9ff842f9b8bf",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1077-MK-5108150-SEGA-EXTREME-SPORTS",
+   "product": "MK-5108150",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1952868,
+   "crc32": "67E1AA49",
+   "sha256": "bd118791949bc6527deb002f877582e3630ce39ed7d8b373cad56714fa7e21e2",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1078-HDR-0146-SEGA-EXTREME-SPORTS",
+   "product": "HDR-0146",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1992228,
+   "crc32": "CC5F7AFF",
+   "sha256": "1c7d862eb46d5ecca7fff949304987878b75a8bec4cb66e7eb7757d6aedbe2a1",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1079-MK-5105350-SEGAGT",
+   "product": "MK-5105350",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1956804,
+   "crc32": "6959F113",
+   "sha256": "2be58326edccf274bdf0653081e328a30eabb268dfff84a1d98fb374388436b8",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1080-MK-51053-SEGAGT",
+   "product": "MK-51053",
+   "version": "V1.003",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1763040,
+   "crc32": "F4119599",
+   "sha256": "b1f9d14cc0cd8609ffc39fb4d3322c5bfb854e6e24fd286bd1a0bf1b8a87ed5f",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN",
+   "product": "6107727",
+   "version": "V0.800",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1768480,
+   "crc32": "6D46CE77",
+   "sha256": "cb64e24ffba7220161d0ba332dadb10c4998a482737230c1fd3e043f539dccf8",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL",
+   "product": "HDR-0054",
+   "version": "V1.006",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1779840,
+   "crc32": "978105A9",
+   "sha256": "4ffe0eea474a8d5e73c5ffea0f4c741e16b6b6ba633348b5e82c6b2cf7302b69",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1",
+   "product": "MK-51146",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 212324,
+   "crc32": "C28E5F94",
+   "sha256": "3a311b189a4870ccbefc4fcd306e2d38e5ae810ae5edd225af6b9aa6d5df5f10",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1094-MK51083-50-SWWS-2000-EE",
+   "product": "MK51083 50",
+   "version": "V1.030",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1386340,
+   "crc32": "EF16C821",
+   "sha256": "5677accc75e2f899714bae30b14e27914c746d2eb199cbd5067f72d1fc936e62",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1096-6107747-RAYBLADE-TRIAL1",
+   "product": "6107747",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 944260,
+   "crc32": "B793B951",
+   "sha256": "d662c5da556f4d0c130f5105cef56f67e770869c1883449985bf09df911d5a19",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1097-T42201M-RAYBLADE",
+   "product": "T42201M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1135588,
+   "crc32": "1DEC012C",
+   "sha256": "08f34a6a8b55a04c03bfe4e6d3a294792d8113e67f79c7759f9efbaeff29b9a5",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C007FFF",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1102-T38805M-SENGOKUTURB-FID",
+   "product": "T38805M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 390788,
+   "crc32": "373FD30B",
+   "sha256": "ab82e406c7248671778ed48383b4b785ecb5328f62f6228eebb6e4d064b41d7d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1108-T41301N-SEVENTH-CROSS-EVOLUTION",
+   "product": "T41301N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1709892,
+   "crc32": "84379C0C",
+   "sha256": "876e0589320da3de94d6f5e022e56abab5136a5afb9df88c48efd5c226cffc26",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C004000",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1114-MK-5105950-SHENMUE",
+   "product": "MK-5105950",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2755492,
+   "crc32": "BB855202",
+   "sha256": "04a1394e141e858e61fb3f4dc38a82503b0cc7c98b7d1b2748064bbb098fc19f",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1117-MK-5105950-SHENMUE",
+   "product": "MK-5105950",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 5054464,
+   "crc32": "A3191A86",
+   "sha256": "52fb16f68c8611f6163bd45f48b1c05c3c4b0780daaee39f425a18de6d62eae6",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1118-MK-51059-SHENMUE",
+   "product": "MK-51059",
+   "version": "V1.003",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2695540,
+   "crc32": "9A677FA4",
+   "sha256": "ca98879a97df87b668836bbfa597d38c6f9efc3fd45160208b8d5d866325f32c",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1121-MK-51059-SHENMUE",
+   "product": "MK-51059",
+   "version": "V1.004",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 5054464,
+   "crc32": "F637B35D",
+   "sha256": "c3dbf4924d0dceac5e7155299cbc291af7eff2825aa0ef15a798e4ab3d451a63",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1122-HDR-0016-SHENMUE",
+   "product": "HDR-0016",
+   "version": "V1.007",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2709860,
+   "crc32": "CCA97E48",
+   "sha256": "7c8fbc79eb0a703b39a3a2cf37407f2e0f645e4db011b76036f83c31d3e48883",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1125-HDR-0016-SHENMUE",
+   "product": "HDR-0016",
+   "version": "V1.010",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 5054464,
+   "crc32": "5581CB64",
+   "sha256": "04e3c79655ebf74c199112090e4c751047a02147e4a35a1223919d2a2d60ea01",
+   "words": 7,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "0C004045",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1126-HDR-0016-SHENMUE",
+   "product": "HDR-0016",
+   "version": "V1.014",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 5054464,
+   "crc32": "1BD7AD43",
+   "sha256": "c18d8774dc9fd499929c99026f34bc78280841b0242401c0a07d801cf57de7f6",
+   "words": 7,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "0C004045",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1127-MK-5118450-SHENMUE2-EU",
+   "product": "MK-5118450",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3196456,
+   "crc32": "DADE8909",
+   "sha256": "4004da908c85d358b3c92c888501c8e872e70afcc6141141bff05bfe9e255fe3",
+   "words": 11,
+   "words_loaded_by_code": 8,
+   "values": [
+    "0C004000",
+    "0C0068F6",
+    "8C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1,
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1131-HDR-0164-SHENMUE2",
+   "product": "HDR-0164",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3179576,
+   "crc32": "9AA6A0DF",
+   "sha256": "9aa3ad89b8eda245e84df06bd8beb1cae486bc1f318d71d5e12df372bff76bd8",
+   "words": 11,
+   "words_loaded_by_code": 8,
+   "values": [
+    "0C004000",
+    "0C0068F6",
+    "8C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1,
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1167-T15104D-50-SLAVE-ZERO",
+   "product": "T15104D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1327792,
+   "crc32": "63199A0D",
+   "sha256": "6240004a3ec7dd4bef53de06279ad40b67c4ffa01e81a42c07c1fc90f5705742",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1168-T15106N-SLAVE-ZERO",
+   "product": "T15106N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1325808,
+   "crc32": "6FE4483C",
+   "sha256": "862ea661e6d7feb44d9bc2a9385935dd8aac58fece79683e72bcafcb74d51ee2",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1169-T15106N-SLAVE-ZERO",
+   "product": "T15106N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1326320,
+   "crc32": "56DE7BBA",
+   "sha256": "f10c41c3adff9872a54732ecee5640c41ab07d76feb590d4930227d9380d96bd",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1173-MK-5101050-SNOW-SURFERS",
+   "product": "MK-5101050",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1396352,
+   "crc32": "D3654606",
+   "sha256": "96b6c7987f1b4db3dcbc842240b295324324a2644a53821b8f3175e8e13b6155",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1174-T17726D-50-SOLDIER-OF-FORTUNE",
+   "product": "T17726D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 773008,
+   "crc32": "E058D19C",
+   "sha256": "f4370fa1ef911e8ff26b6c6d1a3774eb3d7707db3691e09ea1305d22a4716121",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1195-T41401D-50-SOUL-FIGHTER",
+   "product": "T41401D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 677220,
+   "crc32": "FE12C0AD",
+   "sha256": "863d20b256a283f66b68b023c33bc9b8c153c8bbd5e75dc3c5cef5dbb4df8f4e",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1196-T41401N-SOUL-FIGHTER",
+   "product": "T41401N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 675204,
+   "crc32": "359C1E31",
+   "sha256": "140c509993ee39e8410cba3570f7cdd7ad98082eacd94316bc64dbc5a035b13d",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1204-T-8112D-50-SOUTH-PARK-RALLY",
+   "product": "T-8112D-50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1184772,
+   "crc32": "5577BBF5",
+   "sha256": "e3db6d0aa0cb10c96d0ea62f82a912d1dd61847dac497f3c3f2ac3ad7431ce4e",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1205-T-8116N-SOUTH-PARK-RALLY",
+   "product": "T-8116N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1182628,
+   "crc32": "0DE05EEF",
+   "sha256": "e065c0d3705405c73af608eba654a58c25e5a878088c0da4442c71c52ec6cc77",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1208-6107368-SPACECHANNEL5",
+   "product": "6107368",
+   "version": "V0.203",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2555904,
+   "crc32": "AD51995F",
+   "sha256": "33cd6e55127e40c2382afafd204e7235aed9b16b305deef6dc8517b256a79489",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1209-HDR-0029-SPACECHANNEL5",
+   "product": "HDR-0029",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2490368,
+   "crc32": "9B64D071",
+   "sha256": "ae143541a79eb3397e1ad2231454111ac2de405d9a74023e59c6c523fe2b14e7",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD",
+   "product": "T45004D 50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1004180,
+   "crc32": "FAE050B6",
+   "sha256": "c856462f6ca3c0f4197b8b6fffd03bcae98aeffaff4af1d33459f23d946af13f",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1217-T41704N-SPECOPS-OMEGA-SQUAD",
+   "product": "T41704N",
+   "version": "V1.008",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 847492,
+   "crc32": "EF3E33EA",
+   "sha256": "171b3fc09ffed0045d20f9a9f69c294f904c991bdc3c13abcd828f321bfae537",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1221-T17713D-50-SPEED-DEVILS-ONLINE",
+   "product": "T17713D 50",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 506932,
+   "crc32": "EF2949E8",
+   "sha256": "6c71116a39ce475d3082f05191fb7aaf454e1ac9afff6b18a2d31e48ce4cfbfb",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1223-T13008N-SPIDER-MAN",
+   "product": "T13008N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3854308,
+   "crc32": "5B8692D3",
+   "sha256": "0eb80e16a676d17f35f4550fe212871ffe60237220ac16ac43185c48a4729fe4",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1224-T13008N-SPIDER-MAN",
+   "product": "T13008N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3851620,
+   "crc32": "88FD5D3A",
+   "sha256": "4c916ef9a01ede4b0234d58faad8e45d7bec3777e6e6949598ca1cf3d4ca3763",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1232-T13010D-05-STAR-WARS-DEMOLITION",
+   "product": "T13010D 05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3812260,
+   "crc32": "ED2B99ED",
+   "sha256": "bea8797033725629a4a65eb92c5d9364130f36cd0d03f5dee97e03195829a6a3",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1233-T23003N-STAR-WARS-DEMOLITION",
+   "product": "T23003N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3813220,
+   "crc32": "9252350F",
+   "sha256": "5a2e46e7b4c0937837923552592319b00f06cf49e433a7da97e24327efbace0f",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES",
+   "product": "T23002D",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_EURO.BIN",
+   "bytes": 1586880,
+   "crc32": "8E678018",
+   "sha256": "b38f4090232f640107c4eaf8ebaabd9374392c55ac451ec35f100a47e4fa5b38",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES",
+   "product": "T23002N",
+   "version": "V1.004",
+   "area": "U",
+   "boot": "1ST_USA.BIN",
+   "bytes": 1588032,
+   "crc32": "052C78CF",
+   "sha256": "c94935960431fc363ec1ac6bca4222b58b7dc83c18dbe4c166b3d56e762f07b2",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER",
+   "product": "T23001D 50",
+   "version": "V1.005",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1020436,
+   "crc32": "B73C1851",
+   "sha256": "af277c05e05c185b0438a547746cc6f5ad1bc190431839adb64fb2fed644c2ec",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1237-T23001N-STAR-WARS-EPISODE-1-RACER",
+   "product": "T23001N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1017620,
+   "crc32": "5501A4C7",
+   "sha256": "002355dad2bfb3c6d7963d70a81cac639aa7cce08c8099f29e634aab3d592475",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "125-T44406M-CARDOFDESTINY",
+   "product": "T44406M",
+   "version": "V1.004",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 837444,
+   "crc32": "353A063D",
+   "sha256": "e5290ceab927c2f75f620aa5c1505618ea8fcc949240370d3da6a7d9dbff8cff",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1252-T22904D-50-STUNT-GP",
+   "product": "T22904D 50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2290668,
+   "crc32": "350C57B6",
+   "sha256": "41de18ab9d084b65da714b2e1092fc39f446925f878a58fbe251d8a38c855dfc",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1264-T15006M-SUPER-EURO-SOCCER-2000",
+   "product": "T15006M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2644978,
+   "crc32": "4929D223",
+   "sha256": "8862a7f1cd3cd5fee983d472c99fca25f21a1ef609825020d6ae645655b41450",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "the AC004000 'argument' is a pointer table misread as code; its stub calls are skipped"
+  },
+  {
+   "id": "1282-T17721D-50-SURF-ROCKET-RACERS",
+   "product": "T17721D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2079724,
+   "crc32": "497FFC69",
+   "sha256": "7fb2db1a14b8936fca6a7f2d29b8d73a0ab97bd326d459d60bde0ab5038b92c3",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1283-T40216N-SURF-ROCKET-RACERS",
+   "product": "T40216N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2079596,
+   "crc32": "E531909D",
+   "sha256": "8f76df34a6203938e3533df12f60c0d319df320567e484c68e2a90edf167ea62",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL",
+   "product": "T36808D 03",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647624,
+   "crc32": "167668AA",
+   "sha256": "b1b85034622002f9ad03e3dbebe36bf7e7433743a5f7f0acba3d574e53fabf15",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL",
+   "product": "T36808D 05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647624,
+   "crc32": "41307CE4",
+   "sha256": "d1a8a560dfcb3b2b17a72cd7381c752a01e9652cf2d87567163bef05b27da1b3",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL",
+   "product": "T36808D 09",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647688,
+   "crc32": "EB4C9714",
+   "sha256": "91c30c9e7757ad3c837a50565bc493c83af60a0237452c0eb6c5e5a5fbc8d895",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL",
+   "product": "T36808D 18",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647688,
+   "crc32": "6AAD4E4F",
+   "sha256": "49d4f2d1848b893b4103a68730aa66af05e0da9dbc0833ca6544d497fe44ae33",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL",
+   "product": "T36808D 13",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647688,
+   "crc32": "41325DC9",
+   "sha256": "57b7c7481788a0889c13195dad1c9565fb71c61c31a32366474f6501199833c6",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1294-T1237M-SYDNEY2000",
+   "product": "T1237M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1661320,
+   "crc32": "26EFF31B",
+   "sha256": "aff31b60006b08cc01dbc6e76def52e499f78b18f1596aaf0d941b27f0527045",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL",
+   "product": "T36808D 06",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647624,
+   "crc32": "FCB3B9C1",
+   "sha256": "145d87d9c5d8c49d90d2c13d7b1c916ff76aeeeb6b3ad16cbb81239e77a9eda0",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1296-T36808N-SYDNEY-2000",
+   "product": "T36808N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1647368,
+   "crc32": "2900A2D6",
+   "sha256": "aec6e6b7002671faa9fbf963aacf606480cabb96885705f2c7c6ed6298b57258",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "130-T46901M-SEIMATAISEN",
+   "product": "T46901M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 938788,
+   "crc32": "484741E9",
+   "sha256": "7449ff09c16c010aba24bffaac53388d7eff3d8f0498196f414a34dfc41a8e11",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1302-T44401M-TANTEISHINSHIDASH",
+   "product": "T44401M",
+   "version": "V2.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 666532,
+   "crc32": "470E89F1",
+   "sha256": "35d6961bc4004b7273b008bf3f9de13513d7ce1af61c86c54f8ea3582cb8456d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1303-T44401M-TANTEISHINSHIDASH",
+   "product": "T44401M",
+   "version": "V1.008",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 666468,
+   "crc32": "D015AB66",
+   "sha256": "6d6218f802bb992f4038159bed62e0ba00eaac3baf76e0561601192a1bbc80a0",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "131-T40602N-CENTIPEDE",
+   "product": "T40602N",
+   "version": "V1.004",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3332420,
+   "crc32": "711A898A",
+   "sha256": "02c3a4d11ab7814e42bdb0d9de086b4a330bc0f1e73f3ab41b52b01ebbafad2e",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1312-T15102N-TEST-DRIVE-6",
+   "product": "T15102N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1082116,
+   "crc32": "2DD36A16",
+   "sha256": "53eaf3951c9dffa89aa2ee920deacd1f383c0496030148810f20732b0f05b1bc",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "8C007DCD"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1313-T15123N-TEST-DRIVE-LE-MANS",
+   "product": "T15123N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 108376,
+   "crc32": "099BED1D",
+   "sha256": "955a20882f7669c0f17646d2b445d32f56440a4f6dcf82e02a0b4c8d594b8713",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1314-T15110N-TEST-DRIVE-V-RALLY",
+   "product": "T15110N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2401060,
+   "crc32": "4F65A454",
+   "sha256": "7b65eb9067046e2e6c32011c7564af430de2990b1a00dada0c252597a1fb2bad",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006EF6",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1326-T45002D-05-ROGUE-SPEAR",
+   "product": "T45002D-05",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 169120,
+   "crc32": "6FD4BAEC",
+   "sha256": "0854775733e5b0e5824c382291d8e34c1abf95c6cda482fc2594d1897ee322cc",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1347-T40205N-TONY-HAWK-S-PRO-SKATER",
+   "product": "T40205N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2867780,
+   "crc32": "36DCC547",
+   "sha256": "80afe1974802edce321d0f0fa890f4bb71a5a72858fdaa11961319d7c286129b",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2",
+   "product": "T13008D 05",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3511684,
+   "crc32": "85DDB0EA",
+   "sha256": "f89dc4e16e3dcd808e683b0690898401493f0ccfd58612a92f31aeb3cb6dbc2a",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2",
+   "product": "T13008D 18",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3513828,
+   "crc32": "60ADFA29",
+   "sha256": "02c8a82f67f838a0bca0f8390a0fc8c676bde1ed385782953cb5f5676071c46c",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1350-T13006N-TONY-HAWKS-PRO-SKATER-2",
+   "product": "T13006N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3510532,
+   "crc32": "50A3ADF7",
+   "sha256": "5f56ecf0e681fa1e8c3d07cfd84c14984a0a23cecfd629a61286a80f1c9d63fc",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING",
+   "product": "T40204D 50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2867780,
+   "crc32": "F5DDCCE8",
+   "sha256": "5c612529f213e4ab6abc6bd4f8c9dc55133efd989a5e2ab7f29c93c3c528c27b",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1352-HDR-0052-TOY-RANGER",
+   "product": "HDR-0052",
+   "version": "V1.031",
+   "area": "J",
+   "boot": "1GUTH.BIN",
+   "bytes": 772316,
+   "crc32": "21564E43",
+   "sha256": "daf337bbaa68467e12ed87f3df40c986993a1a439c9969890b8154eddc3e5f0f",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1354-MK-5102050-TOY-COMMANDER",
+   "product": "MK-5102050",
+   "version": "V1.021",
+   "area": "E",
+   "boot": "1GUTH.BIN",
+   "bytes": 748444,
+   "crc32": "8D0D37B1",
+   "sha256": "cb9bdedd499c43d288a35fbd5d272e4ac05ff7d535172595d4eff47799d8f59b",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1355-MK-57020-TOY-COMMANDER",
+   "product": "MK-57020",
+   "version": "V1.022",
+   "area": "U",
+   "boot": "1GUTH.BIN",
+   "bytes": 748444,
+   "crc32": "CDC493B3",
+   "sha256": "ee68a326da964fec5892b7226311f2293fd3a0bbf5bac496ec82991964d49bbd",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1356-MK-5114950-TOY-RACER",
+   "product": "MK-5114950",
+   "version": "V1.050",
+   "area": "E",
+   "boot": "1TOYRACE.BIN",
+   "bytes": 972324,
+   "crc32": "D272292B",
+   "sha256": "da29a065f9db779f0c95d778de36c019848b211ad93a667244bf58e9a10ee5d4",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1370-MK-5109505-UEFA-DREAM-SOCCER",
+   "product": "MK-5109505",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1670980,
+   "crc32": "8F9E3F5F",
+   "sha256": "668d4f6207d116b3b3f928920405b4fd1483dfaf60a3f473e3fa405331423301",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1376-HDR-0156-US-SHENMUE",
+   "product": "HDR-0156",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2716940,
+   "crc32": "958FAEC1",
+   "sha256": "f33e091fec20c3bb423ed53d8e688481ed205e9b1d3211c437eaaa4d71ec7d86",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1379-HDR-0156-US-SHENMUE",
+   "product": "HDR-0156",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 5054464,
+   "crc32": "896C0DF1",
+   "sha256": "7f8a0422ac3e893f4dc319c0d29baeac4e074fd978edfb6a92891adeb721eb58",
+   "words": 6,
+   "words_loaded_by_code": 6,
+   "values": [
+    "0C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP",
+   "product": "T40203D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1038244,
+   "crc32": "405B3A8D",
+   "sha256": "761c70ef8419e6618bfafa1eaff70868cedcffcaea33e9d961b90898c162f584",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP",
+   "product": "T40204D",
+   "version": "V0.800",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 719652,
+   "crc32": "C8CDEC9F",
+   "sha256": "765d6a8143f5a69ddcc5e1ae750fabe1122fbe0c42bff3a67d21c20d98d48238",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP",
+   "product": "T40204N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1033508,
+   "crc32": "CCAD71ED",
+   "sha256": "ed3f90409142296e2281ede085ca52e111e2deeeee6db33409d74539f45635b3",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1388-T15113D-50-UNREAL-TOURNAMENT",
+   "product": "T15113D 50",
+   "version": "V1.004",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2611836,
+   "crc32": "BF52882D",
+   "sha256": "101b81464233019e37b4e6c4c7dd5b9323c7aecfd42089a4544d06cc323e4da1",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1389-T15125N-UNREAL-TOURNAMENT",
+   "product": "T15125N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 170208,
+   "crc32": "14F8AA93",
+   "sha256": "3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION",
+   "product": "T15105D 50",
+   "version": "V0.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2399460,
+   "crc32": "9AD00B70",
+   "sha256": "493d1e7521ab33e5faf00c9e001a1f08159103e85088770ff4efb8747e72a06c",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006EF6",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1395-T-8110D-50-VANISHING-POINT",
+   "product": "T-8110D-50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1514304,
+   "crc32": "B0499FC2",
+   "sha256": "d530a34555d11ac5080e06e94b634be43112651709342757ae9c0d83b6ee24bd",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1396-T-8110N-VANISHING-POINT",
+   "product": "T-8110N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1512224,
+   "crc32": "417459B1",
+   "sha256": "a5100e072a74c25cdd09ece9f978e08aa195eb2ac50f4227ed524b535032f95b",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1398-T36501M-VIGILANTE8-SECOND-BATTLE",
+   "product": "T36501M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3556324,
+   "crc32": "6F076661",
+   "sha256": "3a255b477b78bbd5e329bf00f2f7c8482e69e4352637f6e5674b5ab8ef33e399",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE",
+   "product": "T13002D",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3531172,
+   "crc32": "8B124A00",
+   "sha256": "bf1c70dd574beb682a45926b5fee26fd224a1145f39b4c797c01018358b42362",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE",
+   "product": "T13002N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3530372,
+   "crc32": "4553A3B1",
+   "sha256": "06f5a6fcdc9f8e0ef486a1ce1df7fcf61f5a756dbef7248139291ae520e3d3e7",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "142-T36814D-87-CHICKEN-RUN",
+   "product": "T36814D 87",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 945732,
+   "crc32": "F5CAEDA1",
+   "sha256": "86c03d1311c536c25dcdd814dd53c262ecb0c32d345a1b734aee5a6629c8907f",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1421-6107801-VISUALPARK",
+   "product": "6107801",
+   "version": "V1.010",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2274828,
+   "crc32": "F0FED662",
+   "sha256": "2dd6adf4f2d479315d1b920ddff963e058de51f12ca0b5062584e4ba65f7b0f8",
+   "words": 7,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "0C006F90",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1424-T-8103N-50-WWF-ATTITUDE",
+   "product": "T-8103N-50",
+   "version": "V1.010",
+   "area": "E",
+   "boot": "1WWFTUDE.BIN",
+   "bytes": 3030956,
+   "crc32": "FC842FCF",
+   "sha256": "92dbf001c2e3ede81d1248fb67ba186afee87d10a1c56296938252ad022d3c05",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1426-T-8103N-WWF-ATTITUDE",
+   "product": "T-8103N",
+   "version": "V1.010",
+   "area": "U",
+   "boot": "1WWFTUDE.BIN",
+   "bytes": 3033356,
+   "crc32": "24303F4A",
+   "sha256": "8f85ac459511d17e7d64170e3931266931497fa7fc05e37706c086b41541d822",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "143-T36814D-05-CHICKEN-RUN",
+   "product": "T36814D 05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 945540,
+   "crc32": "53CE621F",
+   "sha256": "3fe1a880c4b88b4ef36080f86a7b14079bccf49209d40098a790cdf6e9e747e5",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR",
+   "product": "T36809D 50",
+   "version": "V1.000",
+   "area": "UE",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2510468,
+   "crc32": "35B5983A",
+   "sha256": "90fa5cecff6830a23ffa87612696b82a382fb62c5ebb66dc9f59cd2ed1ac8d2c",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR",
+   "product": "T36804N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2510340,
+   "crc32": "F3C7105E",
+   "sha256": "ed5bc9d0a2a1914a77cb90a989642ce383808f8639362fc29d63a2a24073e6db",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0",
+   "product": "MK-51056",
+   "version": "V2.004",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3604480,
+   "crc32": "6F7F7365",
+   "sha256": "e1d528afe408a0aea34e06ff9ad30536702c3fde0852c628a881ea4ef1bb8780",
+   "words": 12,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006000",
+    "0C006030",
+    "0C0060FF",
+    "0C006C20",
+    "0C007000",
+    "0C007830",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET",
+   "product": "MK-51128",
+   "version": "V2.100",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3604480,
+   "crc32": "305DC175",
+   "sha256": "a2532ace85a16740dfa1f1c6703129d4d4ec65bc131c1e8a686b4a8540e41848",
+   "words": 12,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006000",
+    "0C006030",
+    "0C0060FF",
+    "0C006C20",
+    "0C007000",
+    "0C007830",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "144-T36811N-CHICKEN-RUN",
+   "product": "T36811N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 945060,
+   "crc32": "67FF342E",
+   "sha256": "0c096d98717b7619a5e08650755d2584ea4c6fd6789cab446d0213286bbb639e",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62",
+   "product": "MK-51142",
+   "version": "V2.613",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3604480,
+   "crc32": "B1C8A382",
+   "sha256": "9d8c7650034b52518d633d0c489b8b3302695e0993b6fff829eee96f58b4448a",
+   "words": 12,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006000",
+    "0C006030",
+    "0C0060FF",
+    "0C006C20",
+    "0C007000",
+    "0C007830",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1445-6107179-WHATS-SHENMUE",
+   "product": "6107179",
+   "version": "V1.004",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2491396,
+   "crc32": "E3A8B1C7",
+   "sha256": "b9c5afc877a59209d9032b3210051ee2600a5897669a07205ba26c8148b6216e",
+   "words": 15,
+   "words_loaded_by_code": 13,
+   "values": [
+    "0C004000",
+    "0C006EF6",
+    "0C007901",
+    "8C004058",
+    "8C004D16",
+    "8C004D18",
+    "8C004D1A",
+    "8C004D1C",
+    "8C004D1E",
+    "8C004D20",
+    "8C004D22",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1446-T36811D-05-WWTBAM",
+   "product": "T36811D 05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 518148,
+   "crc32": "8008A183",
+   "sha256": "72d53d4a0c4060aef440dd88b731b058f6b1fe8da039abcc76e81d3138cdc259",
+   "words": 6,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C005858",
+    "0C007C60",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST",
+   "product": "T7606M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1992752,
+   "crc32": "776263D6",
+   "sha256": "c1d6f6eaa950814c5b38d1a1a5cd528998e9a595b34f5299273968b312c39335",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "8C005989",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1467-T15126N-XTREME-SPORTS",
+   "product": "T15126N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1951812,
+   "crc32": "17B15660",
+   "sha256": "1c4f18eb0e0a6e04ef221ed02c0fa75ce0a2163803e51aca436779a328cbb4f1",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1469-6108099-YS-GAME-WORKS-VOL-1",
+   "product": "6108099",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3167736,
+   "crc32": "416B0F83",
+   "sha256": "f2a8a08fcb8587e1ac653e44922077b812dcf0858281863df874c3d62facd29c",
+   "words": 11,
+   "words_loaded_by_code": 8,
+   "values": [
+    "0C004000",
+    "0C0068F6",
+    "8C004000",
+    "8C004058",
+    "AC004000",
+    "AC004268",
+    "AC007800"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 1,
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "runs its own code there",
+   "read_by_hand": "8C010000..8C010014: copies AC010100..AC013FFF to AC004000..AC007EFF, then jmp AC004000 (first 40 bytes identical in all 13)"
+  },
+  {
+   "id": "1473-T19706M-YUME-NO-TSUBASA",
+   "product": "T19706M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1176676,
+   "crc32": "D22FF2F1",
+   "sha256": "7e22433b373ab55a675b5a40c63e25f4c09740ed2ddd430403000934e5db7c9c",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1474-T27801M-PERPETUAL-BLUE",
+   "product": "T27801M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 948228,
+   "crc32": "ABE782E2",
+   "sha256": "d0508f00653b9ecbc0960174dced35dd2a44d2e0d624b105248a3c92851b03b8",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1481-T43301M-ZUSAR-VASAR",
+   "product": "T43301M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1718240,
+   "crc32": "2FDE83D2",
+   "sha256": "68620c2ed88d18f05abc62112883b7ec723a07dfa320363619bf11171303bc2a",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "1482-6107846-ZUSAR-VASAR",
+   "product": "6107846",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1489472,
+   "crc32": "4D70780A",
+   "sha256": "32f39db2edd89c28821e3d24c969a5d85a8fdeeade1ea4249d5552de961528d5",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "152-6107384-CHUCHUTENTOU",
+   "product": "6107384",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3524664,
+   "crc32": "94BFD825",
+   "sha256": "eee6e22fc68eb7c68c7e786a7ccd626ba53f6d4191474dd556f90c0906b4b0da",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "153-HDR-0039-CHUCHUROCKET",
+   "product": "HDR-0039",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3203032,
+   "crc32": "A32DC695",
+   "sha256": "b9d8c337dd76d393dfde12a8e42bcc6757bebeaf266709eeba9ecae9f0d661d3",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "154-MK-5104950-CHUCHU-ROCKET",
+   "product": "MK-5104950",
+   "version": "V1.014",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1587424,
+   "crc32": "5290AF8A",
+   "sha256": "45e84571841f8e4434c3a77d5bebeb1996292268b88808c1daf4ae7cfa73b231",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "155-MK-51049-CHUCHU-ROCKET",
+   "product": "MK-51049",
+   "version": "V1.007",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1532256,
+   "crc32": "83E2CA42",
+   "sha256": "f130321f6c991b265d1ac02af1f0c16c0d7be7016e3460f8c1603003517e2d6c",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "156-T16603M-CLEOPATRA-FORTUNE",
+   "product": "T16603M",
+   "version": "V2.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 558756,
+   "crc32": "07C9DEEF",
+   "sha256": "848feefaa177df2fdfb082c2d9becb53f4cfd2c27791ba5df110f6ccdf16658d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "159-T19704M-CLOSE-TO",
+   "product": "T19704M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1070628,
+   "crc32": "F6F5DDA6",
+   "sha256": "436a8b7ff4540a0f33ac5d9f04ff7956a17a3580eb9a3763a3b2764c354c9a5d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "160-T44903D-50-COASTER-WORKS",
+   "product": "T44903D 50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1135424,
+   "crc32": "08724EB5",
+   "sha256": "edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "161-T15128N-COASTER-WORKS",
+   "product": "T15128N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1028672,
+   "crc32": "DD2A8B75",
+   "sha256": "3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "167-T46604D-CONFLICT-ZONE",
+   "product": "T46604D",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2471228,
+   "crc32": "4D50BD7C",
+   "sha256": "ed93097a6708c77f78e69d22502c4af6f8e2cb420c408bdab674002ea5ea4a96",
+   "words": 13,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004020",
+    "0C005828",
+    "0C0058E8",
+    "0C005C28",
+    "0C006440",
+    "0C006C40",
+    "0C007840",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "168-T17721N-CONFLICT-ZONE",
+   "product": "T17721N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2457916,
+   "crc32": "CD25772F",
+   "sha256": "5faa0abac65de77c28b7aa12835ffecb31adc1b6191d3afbffe464f4671fd38c",
+   "words": 11,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C0054E8",
+    "0C0058E8",
+    "0C005C18",
+    "0C005C28",
+    "0C006440",
+    "0C007840",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM",
+   "product": "T13004N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1633612,
+   "crc32": "C1D17DBD",
+   "sha256": "9cffbc89b8fb1fe231ecaa51d54f816fc93d9374abc03957a22986c5bc8aa68f",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM",
+   "product": "HDR-0040",
+   "version": "V1.012",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2346028,
+   "crc32": "BB79F8CE",
+   "sha256": "a56c601e5316e87f7a0a5cbeb175e87e446d80646629a6ef6919828c6b80cf2e",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "251-T36813D-50-102-DALMATIANS",
+   "product": "T36813D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 735776,
+   "crc32": "E9D20D47",
+   "sha256": "ae8299e2f2214cfc22dbbaf1237dde02e86d5ac30fca61211ea1d3e264e1f481",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "252-T36803N-102-DALMATIANS",
+   "product": "T36803N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 728640,
+   "crc32": "37A3D6E6",
+   "sha256": "b0f3dd439aa741d98a031feced021c8605986d792b7503fec4cfb258a14c08d6",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER",
+   "product": "T17714D50",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1149152,
+   "crc32": "354F3674",
+   "sha256": "0f55a9e89e57be18e9beb81d6b30b9a08a4cf5cf62973d2cc4bf7c3e08917a27",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "257-T13005D-05-BUZZ-2000",
+   "product": "T13005D 05",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 993060,
+   "crc32": "EBE9A451",
+   "sha256": "a86eb842e85c05b2971a1cc7ff001966351ad822cb5ce927c28351fd4a941b7d",
+   "words": 8,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "8C007800",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "misread data or reads only",
+   "read_by_hand": "8C007800 is two packed halfwords (0x7800, 0x8C00) in a table stepping by 0x1400"
+  },
+  {
+   "id": "258-T13007N-BUZZ-2000",
+   "product": "T13007N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 985380,
+   "crc32": "01D91374",
+   "sha256": "2f1ed68428ae87c7e80b6e18067b40f56813f85a1f743900b3d72b13ed6efca2",
+   "words": 8,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "8C007800",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "259-T13005D-18-BUZZ-2000",
+   "product": "T13005D 18",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 992132,
+   "crc32": "A9E570C6",
+   "sha256": "4bec9690168b1dded2020e91e295f7cac2b52c274fc47efcba04348620aa3ae6",
+   "words": 8,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "8C007800",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "260-T13005D-09-BUZZ-2000",
+   "product": "T13005D 09",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 993508,
+   "crc32": "140ADA87",
+   "sha256": "6a415b9bdb6a067915fb01ec27f6d6859b5a80eb43e919156a826f6d5ef74341",
+   "words": 8,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "8C007800",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "265-T9101M-DOGU-SENKI-HAOH",
+   "product": "T9101M",
+   "version": "V1.004",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1492260,
+   "crc32": "3A2BBE68",
+   "sha256": "a79664e9b30732823cf83635c747aeabd930b4cc62a8632095fbfc56ffbcd37d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5",
+   "product": "6107164 06",
+   "version": "V2.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 621608,
+   "crc32": "9E044BC6",
+   "sha256": "55e75921ea6c8c99e1d02b675f7388d08139ec8abd8d3c0213b48f0ee2187dd9",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8",
+   "product": "6107164 09",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 736520,
+   "crc32": "6BD92A5E",
+   "sha256": "faff2742352487fdaff02fae8287d04107de80297c0e5b855abe005b14d2a2da",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006018",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "282-T40203N-DRACONUS-CULT-OF-THE-WYRM",
+   "product": "T40203N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2339580,
+   "crc32": "A07B3D3E",
+   "sha256": "a59ff87c15b7cff926fc77089ae315cf30905586e34504a18b426d634f4567da",
+   "words": 52,
+   "words_loaded_by_code": 1,
+   "values": [
+    "0C004020",
+    "0C004418",
+    "0C004420",
+    "0C005020",
+    "0C005038",
+    "0C005401",
+    "0C005440",
+    "0C005820",
+    "0C005830",
+    "0C005838",
+    "0C005C20",
+    "0C005C30",
+    "0C005C40",
+    "0C005C50",
+    "0C005C68",
+    "0C006430",
+    "0C006440",
+    "0C006820",
+    "0C006840",
+    "0C006C20",
+    "0C006C38",
+    "0C007038",
+    "0C007070",
+    "0C007420",
+    "0C007440",
+    "0C007818",
+    "0C007820",
+    "0C007840",
+    "0C007C20",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN",
+   "product": "T17716D 50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1138972,
+   "crc32": "D46A8F32",
+   "sha256": "daedd7ecb72b6a07ca8ee04b197d62925d2fe5186afed22d32984e2a06828643",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN",
+   "product": "T17720N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1140092,
+   "crc32": "87A4164C",
+   "sha256": "b409c277321ac6da9957f1446f5b6999f4c278b1d93f5be0c5eb62e863df177c",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "285-T12503D-50-DRAGONS-BLOOD",
+   "product": "T12503D-50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2336444,
+   "crc32": "73D92FD3",
+   "sha256": "bbd386de6e64d866a592a61163a1e614453f5ea9dbda4bf707708a2e901c3162",
+   "words": 38,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C004420",
+    "0C004828",
+    "0C004C20",
+    "0C005038",
+    "0C005438",
+    "0C005818",
+    "0C005820",
+    "0C005830",
+    "0C005858",
+    "0C005C20",
+    "0C005C48",
+    "0C005C50",
+    "0C006420",
+    "0C006430",
+    "0C006440",
+    "0C006820",
+    "0C006C20",
+    "0C007420",
+    "0C007440",
+    "0C007818",
+    "0C007C60",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "292-6107055-Dream-Passport",
+   "product": "6107055",
+   "version": "V1.013",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2470816,
+   "crc32": "59BF5CDC",
+   "sha256": "6185cb71119f982ff09d9aff17f9cb862b804d3e777fc27dbf8cb1cb1542e1f1",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "302-6107709-DREAMCAST-EXPRESS-EXTRA",
+   "product": "6107709",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 564360,
+   "crc32": "6AB06959",
+   "sha256": "59db64730487a26b86c67b988ba31fa4963afac488152724afb0239412956127",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "308-6107110-05-DREAMCAST-EXPRESS-VOL5",
+   "product": "6107110 05",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 564680,
+   "crc32": "6F9975BA",
+   "sha256": "16e09a51e96d252278e7546e924993e1888174a53cefee9d3f3e396217a1e9f0",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "325-832006946-DREAMKEY31PORTUGAL",
+   "product": "832006946",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2829082,
+   "crc32": "906458AC",
+   "sha256": "93bd12e608bc9e0b1d07762e024770f498e5b70ac247610a43680cbe51074057",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006063",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "327-832004646-DREAMKEY2-C",
+   "product": "832004646",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2833434,
+   "crc32": "1D270EF2",
+   "sha256": "b3a23d7732f68a62e82a5064e0eddf446450ca7c01d3997e8183e3e9c7d7c6d0",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006063",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "333-8320021-50-DREAMON-HW2",
+   "product": "8320021 50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "0DREAMON.BIN",
+   "bytes": 1046784,
+   "crc32": "6B851A66",
+   "sha256": "5d3376faebdf57f98b33a78ba08f77748a90311c30d24b43ee515355d7629749",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "337-8320028-50-DREAMON10",
+   "product": "8320028 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "0DREAMON.BIN",
+   "bytes": 1047968,
+   "crc32": "4104185C",
+   "sha256": "559d527c5ef9faa4c05b6c324cec341acfcdf16cafd2adbe217783d104a9ec3f",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "340-8320032-50-DREAMON-11",
+   "product": "8320032 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "0DREAMON.BIN",
+   "bytes": 1048160,
+   "crc32": "8DEFC73F",
+   "sha256": "2c8e58fe536e3d5f097e325e4820581e03e70d2eec91f17efe42ef46fd1c14a9",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "343-8320043-50-DREAMON-14",
+   "product": "8320043 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "0DREAMON.BIN",
+   "bytes": 1050240,
+   "crc32": "B2F19324",
+   "sha256": "d8c25cadd596ed77b22c53fb32f77bf3dc44ca57ae9ceec0e7c7fb01bfaf654a",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "354-8320011-50-DREAMON-4",
+   "product": "8320011 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "0DREAMON.BIN",
+   "bytes": 996960,
+   "crc32": "9E1636BD",
+   "sha256": "49b343c32d3b3ce4be43ff1ce88fc965a07a938b5e211aa07641f87daf8aafe9",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "355-8320012-50-DREAMON-5",
+   "product": "8320012 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "0DREAMON.BIN",
+   "bytes": 1046208,
+   "crc32": "431BB2AB",
+   "sha256": "a6b3e5d34c51d63f291f7f1273e118ea3ece0a433e27690882334d3ea1ff5cd9",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "374-T-8111D-50-ECW-HARDCORE-REVOLUTION",
+   "product": "T-8111D-50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ECWWRES.BIN",
+   "bytes": 2727768,
+   "crc32": "4A4F81A3",
+   "sha256": "49b1cdf7341b805e279d5ff476f5f1aea3b9a830d430e467320547fe773f1915",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "375-T-8111D-58-ECW-HARDCORE-REVOLUTION",
+   "product": "T-8111D-58",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ECWWRES.BIN",
+   "bytes": 2725016,
+   "crc32": "EEEB5700",
+   "sha256": "a6ff2f117a2c1881c88e6239b9c21b50f9c14d7253bbd6d311c07ad01b387e72",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "376-T-8112N-ECW-HARDCORE-REVOLUTION",
+   "product": "T-8112N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ECWWRES.BIN",
+   "bytes": 2727768,
+   "crc32": "A891F4B0",
+   "sha256": "82e2c2230e9a06069d0ddc33240f4aa85be6be6366820b177ac287569613392c",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C006EF6"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "379-T9505N-ESPN-NBA2NIGHT",
+   "product": "T9505N",
+   "version": "V1.005",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 167136,
+   "crc32": "19678DBD",
+   "sha256": "dbd33f99090467ac14e5aa190e2cdccb6e3774e9a1a71a826c521daa767d812a",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE",
+   "product": "MK-5103350",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "0.BIN",
+   "bytes": 2969164,
+   "crc32": "2B2B6FDF",
+   "sha256": "91b68806944a8a383a2472351c084a038c319eefa2d20f67bacaae9e4c29c8ee",
+   "words": 1,
+   "words_loaded_by_code": 1,
+   "values": [
+    "8C004020"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": true,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE",
+   "product": "HDR-0103",
+   "version": "V1.005",
+   "area": "J",
+   "boot": "0.BIN",
+   "bytes": 2996088,
+   "crc32": "FE101728",
+   "sha256": "47668fbf1f79c289004a848a612ec0ca41bc14849f67faa02244752c0cbbab1e",
+   "words": 1,
+   "words_loaded_by_code": 1,
+   "values": [
+    "8C004020"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": true,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE",
+   "product": "MK-51033",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "0.BIN",
+   "bytes": 2976396,
+   "crc32": "353735CC",
+   "sha256": "a2f7c749f16ae22713ac15b3e332cbdfaf6ae3c7a3760b092966c66119489e35",
+   "words": 1,
+   "words_loaded_by_code": 1,
+   "values": [
+    "8C004020"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": true,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "416-T46605D-71-EVILTWIN",
+   "product": "T46605D 71",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2025396,
+   "crc32": "CE21BA78",
+   "sha256": "7dc868ae489d5265e574f2c8518ee6fc92680551b713072b05f1e8c9fea48bce",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "417-T46605D-80-EVILTWIN",
+   "product": "T46605D 80",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2025460,
+   "crc32": "43418F3D",
+   "sha256": "d8a0003e491b0c06ae6a41a135314e5e232d928821d837e2b7c87d5025f16213",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "422-T22903D-50-EOS",
+   "product": "T22903D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1029796,
+   "crc32": "B460B199",
+   "sha256": "6c15b0fd02587bd142f9ad22a207feecf586942e07d79fb62f09873a717a4acd",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "423-T44404M-EXODUSGUILTYNEOS",
+   "product": "T44404M",
+   "version": "V1.008",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 854484,
+   "crc32": "F1105ED4",
+   "sha256": "1d1e58358bab3cb63ec4272fcaed8326483f0f3792436f0fc9356f459a8cd53b",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "425-17706D-50-F1-RACING-CHAMPIONSHIP",
+   "product": "17706D-50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2064580,
+   "crc32": "69A8D955",
+   "sha256": "cf06ad94dd54ca6dec5e6c4161cf58594bec1cb6fe31c8ae9b34cf3a5131511d",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST",
+   "product": "T3001D  50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1025636,
+   "crc32": "99D84A76",
+   "sha256": "7fb5ca20aaef05d9be166afcead1ee8241079e9967c22de63f51ed812a4fade0",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "427-T3001N-F1-WORLD-GRAND-PRIX",
+   "product": "T3001N",
+   "version": "V1.006",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1039524,
+   "crc32": "8514227A",
+   "sha256": "98c9efe29ab0e0a533a5b42b483363f81919df004785a1f3ea967e9cbd55e150",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "428-T3002M-50-F1-WORLD-GRAND-PRIX-II",
+   "product": "T3002M  50",
+   "version": "V2.008",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1210628,
+   "crc32": "FFFCF091",
+   "sha256": "b8543a4a9d0f28a48471897863d5d7bcebd7f26999e59b3736f2c38d73bced53",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST",
+   "product": "6107922",
+   "version": "V2.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1206564,
+   "crc32": "219C3C6D",
+   "sha256": "ae6c0c9307bc564057aab9a1484e4677e0d8482346c60c71c741761400368506",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST",
+   "product": "T3002M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1209284,
+   "crc32": "7EDB83CF",
+   "sha256": "5ddf4a21d2c6b5a35694a226024a6b8817cb59eac343ccef4a268bcdfc2da5df",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST",
+   "product": "T3001M",
+   "version": "V2.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1039236,
+   "crc32": "600D1381",
+   "sha256": "c6254d44a524936dc3a111b59044d76a6e23ca59aaf76b7ccb111c5b7eb931a6",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST",
+   "product": "T3001M",
+   "version": "V1.011",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1032644,
+   "crc32": "07696FC5",
+   "sha256": "50643824dd4d30960f031874415783adb4e068cfb339f6c1aca95335c5316651",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES",
+   "product": "T44306N",
+   "version": "V0.800",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1527696,
+   "crc32": "41DE615D",
+   "sha256": "a3354ed00e337641d318b38ffaa1ba1300b4531c36a939805f26bbdb93569b78",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C004B00",
+    "0C004E49",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "449-T18805M-FIRE-PROWRESTLING-D",
+   "product": "T18805M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1653248,
+   "crc32": "BA71A856",
+   "sha256": "d55fa6574cef56cea4c311ab234c3abb53a055766e349292effd12727e704bbf",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C00482B",
+    "AC004000",
+    "AC0077FC"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "454-T9105M-FISHEYESWILD",
+   "product": "T9105M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1816900,
+   "crc32": "84C1BC63",
+   "sha256": "5e430c6a6563155a9ab7eb414df26e4e2778224a3ede397418f8a8c797d637d2",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "457-T-45003D50-VIVA-ROCK-VEGAS",
+   "product": "T-45003D50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1581356,
+   "crc32": "148A42B9",
+   "sha256": "de2e2d76fb01b50df1b82b51576fcbad88b3266448a4801133317b54178b884c",
+   "words": 4,
+   "words_loaded_by_code": 4,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT",
+   "product": "MK-51114",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 868456,
+   "crc32": "2E7B7CC4",
+   "sha256": "e4eca078da133e6dae47f5bb54238ad3c51b8973ca7f5410f88d604dc8f789cb",
+   "words": 2,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 4
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 under a flag",
+   "read_by_hand": "calls AC004000 only when the word at 8C0E3DF4 is non-zero (who sets it: not checked)"
+  },
+  {
+   "id": "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT",
+   "product": "MK-51114",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 868488,
+   "crc32": "55D1153B",
+   "sha256": "d8508805ed0b865123b6ea51dbe0486638c04dce1a35199aba735daa2317c4f2",
+   "words": 2,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 4
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 under a flag",
+   "read_by_hand": "the same code as 458"
+  },
+  {
+   "id": "464-T40214D-50-FREESTYLE-SCOOTER",
+   "product": "T40214D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 849824,
+   "crc32": "E3BBD1F1",
+   "sha256": "b93aa97ddd23016fa8b9b9d59e14792e10f38ffa36747e86b381abac4aabec9c",
+   "words": 5,
+   "words_loaded_by_code": 4,
+   "values": [
+    "8C004020",
+    "8C004100",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "clears the area",
+   "read_by_hand": "8C0A4760 calls the byte fill 8C0B1994(8C004100, 0, 0x3F00); reached through the NUCLEAR record at 8C0DE134"
+  },
+  {
+   "id": "465-T40604N-FROGGER-2",
+   "product": "T40604N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 838468,
+   "crc32": "BF235618",
+   "sha256": "74ba3244472763a07131d7b12463575f536c1089c2ede902a350b04cc40bd84c",
+   "words": 7,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C006C66",
+    "0C006EF6",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK",
+   "product": "D-0009-50",
+   "version": "V1.100",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1115168,
+   "crc32": "52E3CB1A",
+   "sha256": "786289e2a309cbc90aed95824420d57c74ae4a8322d9291e18c0ca3864cf8011",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS",
+   "product": "HDR-0187",
+   "version": "V1.006",
+   "area": "J",
+   "boot": "1NOSDC.BIN",
+   "bytes": 1941796,
+   "crc32": "8B666BDC",
+   "sha256": "30f62554c01f7c00685063df7fb397a3fa1abdf5f9f6ca8f298bb961af21e0b9",
+   "words": 56,
+   "words_loaded_by_code": 5,
+   "values": [
+    "0C005040",
+    "0C00506C",
+    "0C00587E",
+    "0C006844",
+    "0C006870",
+    "0C006872",
+    "0C006878",
+    "0C006884",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "473-HDR-0050-YAMAZAKI",
+   "product": "HDR-0050",
+   "version": "V1.005",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 911140,
+   "crc32": "D6A1CBD6",
+   "sha256": "54361edb729359e9d9440fc14dccd87514f5556b666d13b99a45f2e756b7943c",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006EF6",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "480-T3108M-GAROU-MARK-OF-THE-WOLVES",
+   "product": "T3108M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1527600,
+   "crc32": "0FBB2901",
+   "sha256": "c7529206be03dcfd98caab52a1169470301fb90027fc447d7e5e83ab5b07e15d",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C004B00",
+    "0C004E49",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "509-T40502D-93-GRAND-THEFT-AUTO-2",
+   "product": "T40502D 93",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 4553284,
+   "crc32": "1F61E11C",
+   "sha256": "e6d2e0b579a79a2e2a829898a3f902d09aa7b8cebdc9cb8d6a7727587629999b",
+   "words": 2,
+   "words_loaded_by_code": 1,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": true,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "511-T42102N-GRAND-THEFT-AUTO-2",
+   "product": "T42102N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 4500292,
+   "crc32": "2253A127",
+   "sha256": "5c8a5164b147c29bd3b7ddde446916273eb97f411f1575ff3ee58e88c606e2ce",
+   "words": 5,
+   "words_loaded_by_code": 1,
+   "values": [
+    "0C0068F6",
+    "0C006EF6",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": true,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "512-T17715D-GRANDIA2",
+   "product": "T17715D",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1279204,
+   "crc32": "90DA0081",
+   "sha256": "1ba54f7f586269c1c6db1f8ce705b3ee31d3184d69a8d7a15329a669c963968a",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "515-T17716N-GRANDIA2",
+   "product": "T17716N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1279172,
+   "crc32": "77DB39EA",
+   "sha256": "dd583571969d275b479e33edfd98ed5e2097d16c37ff6aaba59a7abaf057dc45",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "522-T9503D-THE-GRINCH",
+   "product": "T9503D",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1641884,
+   "crc32": "426CD260",
+   "sha256": "ce0d94da88bce1f167a2ee6119d091361617336199880c57f233272e5a8fd6af",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "523-T9512N-THE-GRINCH",
+   "product": "T9512N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 820816,
+   "crc32": "69CB9830",
+   "sha256": "2109a0646bf3c4fbab5b0166067782ea3e528c8919dac04fe438a358e17cabc4",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "524-T-2402M-GUILTY-GEAR-X",
+   "product": "T-2402M",
+   "version": "V2.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1480640,
+   "crc32": "8E04D305",
+   "sha256": "bfd800e913e3940a2d8278d9e6e4624a4fb58e4a003a7eef665ee9a2a7fc8dc5",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "525-6107937-GUILTY-GEAR-X-SAMPLE",
+   "product": "6107937",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1419392,
+   "crc32": "3D6E0E02",
+   "sha256": "b9126b5f9a6e906b11eb1c2e644d436c5b44c323007b758e067112264b8fbb70",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "529-T13304M-GUNDAM-BATTLE-ONLINE",
+   "product": "T13304M",
+   "version": "V1.006",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1033220,
+   "crc32": "0F387384",
+   "sha256": "a331af1637445f113e13107b10b27f7365921d9fac519e54c07dcec1e57fdf5a",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL",
+   "product": "6108039",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1005636,
+   "crc32": "223F0D80",
+   "sha256": "08b390bf01ca6a8960186932f1d6286617ad2354d57dc01dcf2bdb668699a045",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "550-T2202M-HEISEI-MAJANSOU",
+   "product": "T2202M",
+   "version": "V1.012",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1806532,
+   "crc32": "70C44995",
+   "sha256": "138dcde30b203880126073f7d5525e1b455c143c0268ee5c634a5a9d776d7149",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000",
+    "AC0050DB"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU",
+   "product": "T5703M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 995184,
+   "crc32": "3DE79A17",
+   "sha256": "df27c5421453c38aef4db8059d0788b8ba180ef07c9768fb49eec6eadfd5a22d",
+   "words": 1,
+   "words_loaded_by_code": 0,
+   "values": [
+    "0C00500A"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "587-T19505M-RYOKO-INOUE-ROOMMATE",
+   "product": "T19505M",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 533120,
+   "crc32": "EC61F7E7",
+   "sha256": "aad4d26e809e2eff331237dc03d88a713b19e6e20e6036b102f14d4dff5fe6ae",
+   "words": 6,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C007000",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "599-T42501M-JRAPAT-FOR-DREAMCAST",
+   "product": "T42501M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1417060,
+   "crc32": "74415336",
+   "sha256": "720966137e1e553dd412237a00c2a07b280038e914cb64e07cda434a75fa900a",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "603-T-43401M-JAH-MONG",
+   "product": "T-43401M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 797120,
+   "crc32": "4A950885",
+   "sha256": "b79eb222fd057c4df88597fd73c0dfee36208d19e3b4168c4941f2c7df2f6a06",
+   "words": 30,
+   "words_loaded_by_code": 9,
+   "values": [
+    "0C0044B7",
+    "0C004FFA",
+    "0C005FFA",
+    "0C006FFA",
+    "0C007FFA",
+    "8C004F7A",
+    "8C005F7A",
+    "8C006F7A",
+    "8C007F7A",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "the 'loads' are a byte table at 8C098850.. misread as code"
+  },
+  {
+   "id": "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000",
+   "product": "T8114D  50",
+   "version": "V1.004",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1367172,
+   "crc32": "38415A1C",
+   "sha256": "9b43910bb66bdb30d81053ffa6225032d381dd4e482b6ed90467caa76a0a7227",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000",
+   "product": "T-8104N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1328740,
+   "crc32": "6168075B",
+   "sha256": "2ea5444d87f612fe1b7727aac22971772e8e976259e403fe266c4ac1990b4972",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "606-T40902M-JETCOASTER-DREAM",
+   "product": "T40902M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1035136,
+   "crc32": "8075A988",
+   "sha256": "704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "607-T41201M-JETCOASTER-DREAM2",
+   "product": "T41201M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2162400,
+   "crc32": "9CAE595A",
+   "sha256": "461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "627-T20105M-KANON",
+   "product": "T20105M",
+   "version": "V1.005",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 838372,
+   "crc32": "FACAC9EA",
+   "sha256": "60f9dfc5055ad577ce27b36db379456fc2ffc3637956b88df4251330fde82d74",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D",
+   "product": "T0000M",
+   "version": "V0.800",
+   "area": "JUE",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2053856,
+   "crc32": "7901544B",
+   "sha256": "5c6beb6d0d3fe79a222c8a924c8b7bbdff54aeabbb938b1d662d24ac756e2af0",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C007C60",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "629-T22902D-50-KAO-THE-KANGAROO",
+   "product": "T22902D 50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 841440,
+   "crc32": "34DF44D3",
+   "sha256": "d8fc7c2a2f1f77c87f604e0b2d570f614daeb34fa122ca6ab4df0f39f79250ef",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C007C60",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "630-T22903N-KAO-THE-KANGAROO",
+   "product": "T22903N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 840320,
+   "crc32": "BE7612A8",
+   "sha256": "e003ae47026181e8402c8e0a47a98032c19c6c8b8659d7b13ec277af6bbf9b6b",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C007C60",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "647-T47303M-THE-KING-OF-FIGHTERS-2000",
+   "product": "T47303M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2845996,
+   "crc32": "205C5846",
+   "sha256": "3cffb651be23ebf29cd08ab129006a47ea4f1b6eb5d720cd8cd7296a8506408c",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "648-T47304M-THE-KING-OF-FIGHTERS-2001",
+   "product": "T47304M",
+   "version": "V1.006",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3188676,
+   "crc32": "3EAA3B66",
+   "sha256": "ad1e0370fa89836c2314c07029ad0054c2d5d24d1ce27b2494a8cb786d29f6f0",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C004B00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "649-T47305M-THE-KING-OF-FIGHTERS-2002",
+   "product": "T47305M",
+   "version": "V1.008",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3440692,
+   "crc32": "75E0E3BE",
+   "sha256": "a6c87d7de2b4a2980019a361b0304a72ca5b6b659566df76bb0ef19cf0d6cc5f",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "658-T9905M-KONOHANA-TRUEREPORT",
+   "product": "T9905M",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 554788,
+   "crc32": "BCE80D21",
+   "sha256": "400228eb44a73f575077813b55de50ca1b69ae5e6d1ea89a8488c036e848fe56",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "659-T9906M-KONOHANA2",
+   "product": "T9906M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 586116,
+   "crc32": "426DCE5B",
+   "sha256": "c15cfb9f54f736e1b459f8620f3215080cb32ec9603f2a28e80e43ac7d20531c",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "662-T2106M-L-O-L",
+   "product": "T2106M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "101.BIN",
+   "bytes": 5502328,
+   "crc32": "B71E6D11",
+   "sha256": "2e8586ea3d5a97ba9157d4104c943a25a42cab41a85744074365b58374d6645d",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C007800",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS",
+   "product": "T42401M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1113092,
+   "crc32": "C3C62BFC",
+   "sha256": "b50f1740cb9db3c2bf6dd8afc37e9ee38a9e06f9a4d2297e365192af27626e46",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "665-T44305N-THE-LAST-BLADE-2",
+   "product": "T44305N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1317784,
+   "crc32": "417D5FA9",
+   "sha256": "23539d88d73cdf80ed5cf892aca9d2b2f9bf7ee8d824a157c574c749323c2f84",
+   "words": 7,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C004500",
+    "0C004C00",
+    "0C004F26",
+    "8C004081",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "668-T15111D-50-LE-MANS-24-HOURS",
+   "product": "T15111D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 108376,
+   "crc32": "099BED1D",
+   "sha256": "955a20882f7669c0f17646d2b445d32f56440a4f6dcf82e02a0b4c8d594b8713",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "670-T36802N-SOUL-REAVER",
+   "product": "T36802N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3455844,
+   "crc32": "8D14680F",
+   "sha256": "775dc1d401c907f44ce1754017150e9b333dcccf32f563ed69cb4d7be8cb25d9",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "671-T36802N-SOUL-REAVER",
+   "product": "T36802N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3455844,
+   "crc32": "7C3D5F3F",
+   "sha256": "1375fc06efc498b6e7e22b3e8c75d1fa84dd4c1e08b60542a8b37978a7328c00",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "672-T36802N-SOUL-REAVER",
+   "product": "T36802N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3455844,
+   "crc32": "BCB620D2",
+   "sha256": "c918900172c5e05fa28225e4e76888c7faf48ce66f6fd8c149c146454e5fff91",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "673-T36802N-SOUL-REAVER",
+   "product": "T36802N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3455844,
+   "crc32": "348EC823",
+   "sha256": "a14f247d75b9ddd6af44db3d049d915f91f750d46ed4d5ceae7e911cca32d9f9",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "674-T36802N-SOUL-REAVER",
+   "product": "T36802N",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3455844,
+   "crc32": "1345990D",
+   "sha256": "d03b3b657aa19cd3c7665dabd0611a4d33ff18539c3e8a65b0731706d00df9cd",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "677-T15108D-LOONEY-TUNES-SPACE-RACE",
+   "product": "T15108D",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 108344,
+   "crc32": "645925A3",
+   "sha256": "b1948018c9df00e05816278f49a34480bb38e54c0da85354bf094bbe8090fbc7",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "691-T10001D-50-MTV-SPORTS-SKATEBOARDING",
+   "product": "T10001D 50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 922532,
+   "crc32": "2E46C7E3",
+   "sha256": "c98a5731275d7c7718094518ed8401b60413e07bdd6be53bcc6cd94907a498b6",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "692-T10004N-MTV-SPORTS-SKATEBOARDING",
+   "product": "T10004N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 922852,
+   "crc32": "8866356A",
+   "sha256": "ed08e60742576e3ae6102d37ace12088d288121cc20d8fbcf39234b9ffda67a2",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "697-T40207D-50-MAGFORCE-RACING",
+   "product": "T40207D 50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 537376,
+   "crc32": "A367AE01",
+   "sha256": "afaae83a2631ee61fa0b157373d8094eeeb3f9dfe99fcf661edb7c325c6f3a0c",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "698-T40208N-MAGFORCE-RACING",
+   "product": "T40208N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 535880,
+   "crc32": "FF1143D5",
+   "sha256": "8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "699-HDR-0116-MAGIC-THE-GATHERING",
+   "product": "HDR-0116",
+   "version": "V1.011",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2561220,
+   "crc32": "82A97E16",
+   "sha256": "f983a29a1f6973a92c13b006e56683b7f756ef34f84f2c9589b20a8d96292a6b",
+   "words": 8,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C006169",
+    "8C006C6F",
+    "8C006E69",
+    "8C007364",
+    "8C007472",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "703-MK-5105050-MAKEN-X",
+   "product": "MK-5105050",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1884160,
+   "crc32": "26084349",
+   "sha256": "d1726a4ca2ce7c8d577b177fae53ada805c59a3be71a9d1cfe3621c8df322cb3",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006D43",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "704-T14401M-MAKEN-X",
+   "product": "T14401M",
+   "version": "V1.004",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1874272,
+   "crc32": "F4530704",
+   "sha256": "36c83f0e42b085b6bf6d018a7ea670e547055f4e42e14c84e523fe6f37e3cda5",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006D43",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "705-MK-51050-MAKEN-X",
+   "product": "MK-51050",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1869120,
+   "crc32": "85041DE9",
+   "sha256": "803782ebff7b0a7b6d04dd61debe861fbba39e4931e1879ff880a8de0fca313f",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006D43",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "715-T2204M-MARIONETTE-HANDLER2",
+   "product": "T2204M",
+   "version": "V1.004",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1650382,
+   "crc32": "0C19FAEA",
+   "sha256": "4526090cb90840370518beb404fe1ec45c6aa20ef0247c46134573a595a969bf",
+   "words": 6,
+   "words_loaded_by_code": 2,
+   "values": [
+    "8C004281",
+    "8C00454C",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "726-T13005N-MAT-HOFFMANS-PRO-BMX",
+   "product": "T13005N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 6975588,
+   "crc32": "639B9CB4",
+   "sha256": "62f32a70610a154ea941ec25151fad2578209de67fb74477cadca92ca26c721f",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "727-T41402N-MAX-STEEL-COV",
+   "product": "T41402N",
+   "version": "V1.060",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2603020,
+   "crc32": "E21CF0BA",
+   "sha256": "cf4dadde0e4418c41531852db09d6423d699b7a26900f806d26fb9fa4da96497",
+   "words": 60,
+   "words_loaded_by_code": 1,
+   "values": [
+    "0C004018",
+    "0C004028",
+    "0C004418",
+    "0C004420",
+    "0C004820",
+    "0C004C20",
+    "0C004C30",
+    "0C005020",
+    "0C005028",
+    "0C005400",
+    "0C005430",
+    "0C005818",
+    "0C005828",
+    "0C005830",
+    "0C005C30",
+    "0C005C48",
+    "0C006020",
+    "0C006030",
+    "0C006430",
+    "0C006440",
+    "0C006828",
+    "0C006838",
+    "0C006850",
+    "0C006C18",
+    "0C007420",
+    "0C007438",
+    "0C007440",
+    "0C007818",
+    "8C004080",
+    "8C007CA8",
+    "AC004000",
+    "AC006490"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC",
+   "product": "T19708M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 450204,
+   "crc32": "D4E77D26",
+   "sha256": "a300b6bfcb353bd27c615dca102db92dc2d01e830b5169b9830dac4f91de496e",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "733-T19702M-MEMORIES-OFF-COMPLETE",
+   "product": "T19702M",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 819652,
+   "crc32": "A48A7695",
+   "sha256": "9cdc84c72317ce3aebbd47065be1fcf961dd4dd2234c4938609f559420aed245",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "748-T40508D-50-MOHO",
+   "product": "T40508D 50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1144604,
+   "crc32": "DBCC47E7",
+   "sha256": "b92844c015593dd13770737f602a133cc59f20bf860706e9577ae70405f7de7f",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "757-T9701D-MORTAL-KOMBAT-GOLD",
+   "product": "T9701D",
+   "version": "V1.006",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 6327873,
+   "crc32": "5E5E3C93",
+   "sha256": "7a7d07f56dd5d7a56ec60a8f370168b33eefda74bffdcc173f38f27a97fb344e",
+   "words": 114,
+   "words_loaded_by_code": 5,
+   "values": [
+    "0C004019",
+    "0C00407B",
+    "0C00461A",
+    "0C004805",
+    "0C004808",
+    "0C004813",
+    "0C004817",
+    "0C004820",
+    "0C004DE1",
+    "0C004E1D",
+    "0C004E1E",
+    "0C004EA9",
+    "0C005043",
+    "0C005046",
+    "0C00504F",
+    "0C005054",
+    "0C0055C2",
+    "0C005623",
+    "0C005653",
+    "0C0057BF",
+    "0C005862",
+    "0C005D12",
+    "0C005D94",
+    "0C005E23",
+    "0C005F64",
+    "0C005F89",
+    "0C005F9B",
+    "0C005FE5",
+    "0C005FF9",
+    "0C00600B",
+    "0C006051",
+    "0C006536",
+    "0C0067D7",
+    "0C00680D",
+    "0C00681C",
+    "0C00681F",
+    "0C006850",
+    "0C006868",
+    "0C006DC9",
+    "0C006E18",
+    "0C006E2B",
+    "0C006FE5",
+    "0C006FEA",
+    "0C006FF5",
+    "0C00701C",
+    "0C00703C",
+    "0C007045",
+    "0C007820",
+    "0C0078B3",
+    "0C007D6D",
+    "0C007FEF",
+    "8C00477B",
+    "8C00479D",
+    "8C004FD4",
+    "8C005F3F",
+    "8C005F89",
+    "8C005FF1",
+    "8C006EAF",
+    "8C007662",
+    "8C007785",
+    "8C00778C",
+    "AC006CE8"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "words in data; the two 'calls' are data misread as code"
+  },
+  {
+   "id": "758-T-9701N-MORTAL-KOMBAT-GOLD",
+   "product": "T-9701N",
+   "version": "V1.006",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 6326337,
+   "crc32": "8FFA4F89",
+   "sha256": "0518524820d8a24d6978b494cf71a319635bbe6f8ad2c8941cf85bfa41d1e37a",
+   "words": 114,
+   "words_loaded_by_code": 5,
+   "values": [
+    "0C004019",
+    "0C00407B",
+    "0C00461A",
+    "0C004805",
+    "0C004808",
+    "0C004813",
+    "0C004817",
+    "0C004820",
+    "0C004DE1",
+    "0C004E1D",
+    "0C004E1E",
+    "0C004EA9",
+    "0C005043",
+    "0C005046",
+    "0C00504F",
+    "0C005054",
+    "0C0055C2",
+    "0C005623",
+    "0C005653",
+    "0C0057BF",
+    "0C005862",
+    "0C005D12",
+    "0C005D94",
+    "0C005E23",
+    "0C005F64",
+    "0C005F89",
+    "0C005F9B",
+    "0C005FE5",
+    "0C005FF9",
+    "0C00600B",
+    "0C006051",
+    "0C006536",
+    "0C0067D7",
+    "0C00680D",
+    "0C00681C",
+    "0C00681F",
+    "0C006850",
+    "0C006868",
+    "0C006DC9",
+    "0C006E18",
+    "0C006E2B",
+    "0C006FE5",
+    "0C006FEA",
+    "0C006FF5",
+    "0C00701C",
+    "0C00703C",
+    "0C007045",
+    "0C007820",
+    "0C0078B3",
+    "0C007D6D",
+    "0C007FEF",
+    "8C00477B",
+    "8C00479D",
+    "8C004FD4",
+    "8C005F3F",
+    "8C005F89",
+    "8C005FF1",
+    "8C006EAF",
+    "8C007662",
+    "8C007785",
+    "8C00778C",
+    "AC006CE8"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "as 757"
+  },
+  {
+   "id": "759-T-9701N-MORTAL-KOMBAT-GOLD",
+   "product": "T-9701N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 6290273,
+   "crc32": "556A02EF",
+   "sha256": "e2421ea4c502a59380e0ff7b9335aa84878161061471d8505b0c81ed362a998c",
+   "words": 114,
+   "words_loaded_by_code": 5,
+   "values": [
+    "0C004019",
+    "0C00407B",
+    "0C00461A",
+    "0C004805",
+    "0C004808",
+    "0C004813",
+    "0C004817",
+    "0C004820",
+    "0C004DE1",
+    "0C004E1D",
+    "0C004E1E",
+    "0C004EA9",
+    "0C005043",
+    "0C005046",
+    "0C00504F",
+    "0C005054",
+    "0C0055C2",
+    "0C005623",
+    "0C005653",
+    "0C0057BF",
+    "0C005862",
+    "0C005D12",
+    "0C005D94",
+    "0C005E23",
+    "0C005F64",
+    "0C005F89",
+    "0C005F9B",
+    "0C005FE5",
+    "0C005FF9",
+    "0C00600B",
+    "0C006051",
+    "0C006536",
+    "0C0067D7",
+    "0C00680D",
+    "0C00681C",
+    "0C00681F",
+    "0C006850",
+    "0C006868",
+    "0C006DC9",
+    "0C006E18",
+    "0C006E2B",
+    "0C006FE5",
+    "0C006FEA",
+    "0C006FF5",
+    "0C00701C",
+    "0C00703C",
+    "0C007045",
+    "0C007820",
+    "0C0078B3",
+    "0C007D6D",
+    "0C007FEF",
+    "8C00477B",
+    "8C00479D",
+    "8C004FD4",
+    "8C005F3F",
+    "8C005F89",
+    "8C005FF1",
+    "8C006EAF",
+    "8C007662",
+    "8C007785",
+    "8C00778C",
+    "AC006CE8"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "as 757"
+  },
+  {
+   "id": "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU",
+   "product": "HDR-0092",
+   "version": "V1.011",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 753792,
+   "crc32": "F3EA3FC7",
+   "sha256": "2f5598cd7fb066c29f2a02aa8f7152bacc1fe9fa9a4e533e057d2b7c488be879",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "762-T7020D-MR-DRILLER",
+   "product": "T7020D",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 998816,
+   "crc32": "067C2441",
+   "sha256": "3c04639263228d993080b3633ab3a0280fa9d08cb66fc8f5c6b34a1f278218dc",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C0078D8",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "763-T1402M-MR-DRILLER",
+   "product": "T1402M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 936608,
+   "crc32": "D9BF6FD9",
+   "sha256": "ca66c596c544b1f278a7b6ec912c9e2931f285d5dc89d43699baff47f42f9f51",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "764-T1402N-MR-DRILLER",
+   "product": "T1402N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 939488,
+   "crc32": "36FF13AA",
+   "sha256": "2b4af7d1b390a6e2645ea1b12d24cdfbe525e8fa3cf190fa5b7b4dbfdc3747d0",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C0040D2",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "765-T1404N-MS-PAC-MAN-MAZE-MADNESS",
+   "product": "T1404N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1375232,
+   "crc32": "70C0296D",
+   "sha256": "fbe1efb3f0bc168e9a5ca8b86a3aeefae20e5c3c6c73b6f4a929cca724119a57",
+   "words": 5,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C0068F6",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "778-T9713D-NBA-HOOPZ",
+   "product": "T9713D",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 11683073,
+   "crc32": "CC072DDF",
+   "sha256": "d9e0620c55166d75e123ab02947818cc2deb9d0b1c9e95f0523afdac9088f783",
+   "words": 7,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C0068F6",
+    "0C007A68",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "779-T9709N-NBA-HOOPZ",
+   "product": "T9709N",
+   "version": "V2.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 11634177,
+   "crc32": "D2146285",
+   "sha256": "00d54803d78b18e4d51b80a00e25d8cc506deb802f2d7b7be5fdb5889a8bea3f",
+   "words": 7,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C0068F6",
+    "0C007A68",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC",
+   "product": "T-9706D-50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 3175076,
+   "crc32": "26543994",
+   "sha256": "80261f3bb758cef39913be45f1e24bfb991f5770b059aab6fd05abad88045c9d",
+   "words": 2,
+   "words_loaded_by_code": 0,
+   "values": [
+    "8C006FF7",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "words not used by code",
+   "read_by_hand": null
+  },
+  {
+   "id": "789-T-9703D-50-NFL-BLITZ-2000",
+   "product": "T-9703D-50",
+   "version": "V1.006",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2521060,
+   "crc32": "F58D2338",
+   "sha256": "77107f674615c4939e4082e70233b8ec58c9f3de7c6a552082afb36c165b30a5",
+   "words": 1,
+   "words_loaded_by_code": 1,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "the 'load' at 8C01007E is inside a text string; the real start paints 8C00C000..8C00F3FF with 'SEGA'"
+  },
+  {
+   "id": "790-T-9703N-NFL-BLITZ-2000",
+   "product": "T-9703N",
+   "version": "V2.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2510532,
+   "crc32": "8781A65E",
+   "sha256": "0eea12c5c56613388098d2acbd9e9ab9d1deaf37fe15bd1bee6799750f206c5e",
+   "words": 1,
+   "words_loaded_by_code": 1,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "as 789"
+  },
+  {
+   "id": "791-T-9703N-NFL-BLITZ-2000",
+   "product": "T-9703N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2525092,
+   "crc32": "3209E0DF",
+   "sha256": "3bfd2c609274cd1f948872cc22a15ca5620d2a6d98bc0ce48b563150a4d3fb4f",
+   "words": 1,
+   "words_loaded_by_code": 1,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "as 789"
+  },
+  {
+   "id": "792-T9712N-NFL-BLITZ-2001",
+   "product": "T9712N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1955320,
+   "crc32": "247C466E",
+   "sha256": "342a9a097c387800d2df7ff017e5cca7164a751756006fea65a885523bc35007",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "796-MK-5102550-NHL-2K",
+   "product": "MK-5102550",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1458952,
+   "crc32": "65F0C98D",
+   "sha256": "8f3704892dbca7f6334ff11cf7ecce2c9d589c57049e41cd0176082c6880d289",
+   "words": 2,
+   "words_loaded_by_code": 1,
+   "values": [
+    "8C004028",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "797-MK-51025-NHL-2K",
+   "product": "MK-51025",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1453416,
+   "crc32": "3A54A357",
+   "sha256": "5c0cd99ac78da7d4290adb687b9cd3c12239eb61b60602da4c1ece441948fe50",
+   "words": 2,
+   "words_loaded_by_code": 1,
+   "values": [
+    "8C004028",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {},
+   "reads_8C004020": false,
+   "class": "reads only",
+   "read_by_hand": null
+  },
+  {
+   "id": "798-MK-51182-NHL2K2",
+   "product": "MK-51182",
+   "version": "V1.009",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2694516,
+   "crc32": "B33DDABD",
+   "sha256": "759502870e6b392f67808b3545b6263cbb0af8b77f9edb99948d96482e8aa46f",
+   "words": 6,
+   "words_loaded_by_code": 4,
+   "values": [
+    "8C004020",
+    "8C004028",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "799-MK-51182-NHL2K2",
+   "product": "MK-51182",
+   "version": "V1.008",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2694516,
+   "crc32": "1F8CE106",
+   "sha256": "3ce140149cf450191362a3207279951de4c3850f01387bf941c2b9de3741305c",
+   "words": 6,
+   "words_loaded_by_code": 4,
+   "values": [
+    "8C004020",
+    "8C004028",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "828-T18701M-TETSUMAN-MENKYOKAIDEN",
+   "product": "T18701M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 391680,
+   "crc32": "783B9B2C",
+   "sha256": "15a29f6a35d0cdf8ccf88b5393ee66b41be780f91bb3020e932a3b0b9cb296be",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "833-T36805D-61-THE-NOMAD-SOUL",
+   "product": "T36805D 61",
+   "version": "V1.003",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1063844,
+   "crc32": "D829A676",
+   "sha256": "5567589856f88d448bdd4fe640133cac208357ab29f17308bd7363ef359cbb6c",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "0C006E43",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "850-MK-51140-OOGA-BOOGA",
+   "product": "MK-51140",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1389368,
+   "crc32": "50066261",
+   "sha256": "4b949225eedb2aa3ef6f3b1e3bae40a3ecb143f1e5c0a404b07fe39d5c7904b1",
+   "words": 2,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 4
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 under a flag",
+   "read_by_hand": "the same stub shape as 458 (its flag not read)"
+  },
+  {
+   "id": "859-T-17713N-POD-SPEEDZONE",
+   "product": "T-17713N",
+   "version": "V1.002",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1758340,
+   "crc32": "E41C2053",
+   "sha256": "7c20be7e7bf8160c0d2b6f1ea405ec8bfe4bf02094f29423a9d6ec557e8b5cac",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "860-T-17710D50-POD-2",
+   "product": "T-17710D50",
+   "version": "V1.004",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1723140,
+   "crc32": "3D621DBF",
+   "sha256": "ece442c364478137f54a351909dd52338e4c85bb4d16b9a16cf0ca3272138af1",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "865-T2102M-PANZER-FRONT",
+   "product": "T2102M",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1396388,
+   "crc32": "9A02A2C6",
+   "sha256": "37d7f6b370d3c5e976ef40b2139692cc76362fab518a0df68669b93b93ab1d25",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO",
+   "product": "6107990",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 388420,
+   "crc32": "CB607125",
+   "sha256": "7cc76860453274fa66022792add22ab03cc7c20e439a7528112b74b08646e74e",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "881-T20109M-WELCOME-TO-PIACARROT2-5",
+   "product": "T20109M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 612540,
+   "crc32": "5104419E",
+   "sha256": "ea838aaa3fe7879fd1fc40e988345a11ff4285bdd4e689264414e38753f8fbd2",
+   "words": 4,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "898-T6806M-POWER-JET-RACING-2001",
+   "product": "T6806M",
+   "version": "V1.002",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2513004,
+   "crc32": "BF09E453",
+   "sha256": "f4b49bd89d81961c772fd43fdf5b12e7e9a531248761cc2445e3ae0f1d8551c5",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C006018",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA",
+   "product": "T41405N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 759680,
+   "crc32": "2555B9C2",
+   "sha256": "b3bdfc13f64bcb9894f3b357a96ce09abe16f5e49ae044e984e045963f8f34e1",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "918-T22002M-PRISMATICALLIZATION",
+   "product": "T22002M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 419520,
+   "crc32": "24C7DB4B",
+   "sha256": "febe2f218ac2634c907191510e09fabbea351882439f5b6b0261f91991968f52",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "919-T16801M-PRO-MAHJONG-KIWAME-D",
+   "product": "T16801M",
+   "version": "V1.004",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 527648,
+   "crc32": "A30C1B73",
+   "sha256": "0226392d03c8bed7edabeaeb494a2179c6f427221f2c73ff1a0b74d5257fd707",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET",
+   "product": "HDR-0091",
+   "version": "V1.008",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 771648,
+   "crc32": "5F602239",
+   "sha256": "ef9af099fb45c81155de4a6659c22a55965c231daba155ec9449a47fec049ec2",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU",
+   "product": "HDR-0173",
+   "version": "V1.003",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 257792,
+   "crc32": "E6CBDA5E",
+   "sha256": "3c9551cf5f1bfb9a482265e3889cd374822aa538fd3dc19eb763c3a3aa96b121",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "944-MK-5106150-QUAKE-3-ARENA",
+   "product": "MK-5106150",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 98692,
+   "crc32": "1D36993F",
+   "sha256": "5c7506857fdea9062ae322dd20bb4691ca5bcee1e066e90029666eb5c994f088",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "misread data or reads only",
+   "read_by_hand": "reads the byte at 8C004020 and compares it with 'K'; the later store goes to a computed address"
+  },
+  {
+   "id": "945-MK-51061-QUAKE-III-ARENA",
+   "product": "MK-51061",
+   "version": "V0.800",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 98692,
+   "crc32": "1D36993F",
+   "sha256": "5c7506857fdea9062ae322dd20bb4691ca5bcee1e066e90029666eb5c994f088",
+   "words": 4,
+   "words_loaded_by_code": 3,
+   "values": [
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "misread data or reads only",
+   "read_by_hand": "as 944"
+  },
+  {
+   "id": "946-T36811D-05-WWTBAM",
+   "product": "T36811D 05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 508388,
+   "crc32": "5F18862E",
+   "sha256": "8d6eae594047d3fc53f17d3e3758929fab50f45b78aacf0174b95f5a0901f30c",
+   "words": 7,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C005858",
+    "0C007C60",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE",
+   "product": "T-45006D50",
+   "version": "V1.002",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2092772,
+   "crc32": "1679BBC1",
+   "sha256": "daa1baecf40a2358b79934a050615ec5601ef0c708c68f196d3749cb020e63ad",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "AC004000",
+    "AC0072E0"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "misread data or reads only",
+   "read_by_hand": "8C0102B8..8C01030E: if SR bit 30, compares the code at AC004000 and AC008000 with brk/rts; read only. AC0072E0 is in graphics data"
+  },
+  {
+   "id": "965-T9704D-50-READY-2-RUMBLE-BOXING",
+   "product": "T9704D  50",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2060320,
+   "crc32": "B02175A0",
+   "sha256": "58c541b78486c35bd36959dd64a9b501b3651bae33b58620739d9d19d03b8d0a",
+   "words": 6,
+   "words_loaded_by_code": 5,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 5
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 in code with no caller found",
+   "read_by_hand": "five functions call AC004000 unconditionally; no address word and no branch reaches their starts"
+  },
+  {
+   "id": "966-T9704D-05-READY-2-RUMBLE-BOXING",
+   "product": "T9704D  05",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2060224,
+   "crc32": "748F5977",
+   "sha256": "ec5a66062511acd31e39b5b77aa84e0f2389f290102a6565dfb1759a20a4484e",
+   "words": 6,
+   "words_loaded_by_code": 5,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 5
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 in code with no caller found",
+   "read_by_hand": "five functions call AC004000 unconditionally; no address word and no branch reaches their starts"
+  },
+  {
+   "id": "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC",
+   "product": "T9704N",
+   "version": "V1.000",
+   "area": "JUE",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1935520,
+   "crc32": "88AD980B",
+   "sha256": "508a013a71da354a70ae87e547aefc285d58c33045624ad7f18fc2c885734f1e",
+   "words": 6,
+   "words_loaded_by_code": 5,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 5
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 in code with no caller found",
+   "read_by_hand": "five functions call AC004000 unconditionally; no address word and no branch reaches their starts"
+  },
+  {
+   "id": "968-T9704N-READY-2-RUMBLE-BOXING",
+   "product": "T9704N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2051040,
+   "crc32": "6C2E1B14",
+   "sha256": "78659115088acfa5899d79445630c20105f887ac78671f0c61bbffdb5eae46da",
+   "words": 6,
+   "words_loaded_by_code": 5,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 5
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 in code with no caller found",
+   "read_by_hand": "five functions call AC004000 unconditionally; no address word and no branch reaches their starts"
+  },
+  {
+   "id": "969-T9704N-READY-2-RUMBLE-BOXING",
+   "product": "T9704N",
+   "version": "V1.000",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2060864,
+   "crc32": "F2A246A6",
+   "sha256": "21cc3c944532f82abcc2af6ae1b670beb7a3de95db3774882a0b049bff897624",
+   "words": 6,
+   "words_loaded_by_code": 5,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 5
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 in code with no caller found",
+   "read_by_hand": "five functions call AC004000 unconditionally; no address word and no branch reaches their starts"
+  },
+  {
+   "id": "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2",
+   "product": "T9711D  50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1412448,
+   "crc32": "C67B8F25",
+   "sha256": "8672092e958e0e0b560bd9727d2a97bd4ec204ec2b7a2d4fcae12bf5fb515dfe",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C0050E1",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2",
+   "product": "T9711D  50",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1412448,
+   "crc32": "E396C4CE",
+   "sha256": "198fded59e782c4a7eab829d22e5dc7f9ed3f4daafc06e23f08db703a091b12e",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C0050E1",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2",
+   "product": "T9717N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1412448,
+   "crc32": "73643F6C",
+   "sha256": "90497f1596be6be18091bb8a4292fc25b63d11740fec73aa67cbd17634df2559",
+   "words": 5,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C0050E1",
+    "8C004020",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": true,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "973-HDR-0051-READY-2-RUMBLE-BOXING",
+   "product": "HDR-0051",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1ST_READ.BIN",
+   "bytes": 2083808,
+   "crc32": "C45174ED",
+   "sha256": "9171783c22225be063e73a6c6332795015edc668aee15c7ecb8f84493d7a6690",
+   "words": 6,
+   "words_loaded_by_code": 5,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "unclear": 5
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 in code with no caller found",
+   "read_by_hand": "five functions call AC004000 unconditionally; no address word and no branch reaches their starts"
+  },
+  {
+   "id": "978-T7012D-05-RECORD-OF-LODOSS-WAR",
+   "product": "T7012D  05",
+   "version": "V1.001",
+   "area": "E",
+   "boot": "1NOSDC.BIN",
+   "bytes": 3475492,
+   "crc32": "D831C11A",
+   "sha256": "95543866479122db131eec60e073891fd4352aec5007af3cac488d6152b7e838",
+   "words": 43,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004800",
+    "0C004900",
+    "0C004A00",
+    "0C004C00",
+    "0C005800",
+    "0C005900",
+    "0C005B00",
+    "0C006100",
+    "0C0067FF",
+    "0C006800",
+    "0C00688C",
+    "0C0068FF",
+    "0C006900",
+    "0C007200",
+    "0C0073FF",
+    "0C007600",
+    "0C007700",
+    "0C00778C",
+    "0C007D00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "979-T7012D-09-RECORD-OF-LODOSS-WAR",
+   "product": "T7012D  09",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1NOSDC.BIN",
+   "bytes": 3496068,
+   "crc32": "9A62475C",
+   "sha256": "8e67e915cfd28712e9137bdb5111574d7892aba40c760c1e120d422d6dfac57f",
+   "words": 48,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004800",
+    "0C004900",
+    "0C004A00",
+    "0C004C00",
+    "0C005800",
+    "0C005900",
+    "0C005B00",
+    "0C006100",
+    "0C0067FF",
+    "0C006800",
+    "0C00688C",
+    "0C0068FF",
+    "0C006900",
+    "0C006F00",
+    "0C007200",
+    "0C0073FF",
+    "0C007600",
+    "0C00768C",
+    "0C007700",
+    "0C00778C",
+    "0C007D00",
+    "8C005A00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "980-T7012D-18-RECODE-OF-LODOSS-WAR",
+   "product": "T7012D  18",
+   "version": "V1.000",
+   "area": "E",
+   "boot": "1NOSDC.BIN",
+   "bytes": 3473732,
+   "crc32": "22ACB330",
+   "sha256": "dd27bb8be1ec76efb0c0b112764241941a8881ee3ae027ce3ec64f84db6340ef",
+   "words": 50,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004800",
+    "0C004900",
+    "0C004A00",
+    "0C004C00",
+    "0C005800",
+    "0C005900",
+    "0C005B00",
+    "0C006100",
+    "0C0067FF",
+    "0C006800",
+    "0C00688C",
+    "0C0068FF",
+    "0C006900",
+    "0C007200",
+    "0C0073FF",
+    "0C007600",
+    "0C00768C",
+    "0C007700",
+    "0C00778C",
+    "0C007D00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "981-T40218N-RECORD-OF-LODOSS-WAR",
+   "product": "T40218N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1NOSDC.BIN",
+   "bytes": 3473412,
+   "crc32": "802FE7F6",
+   "sha256": "b05853a539011b02fff09062441372a924f4ac2465abc498d69631d4b137bdf5",
+   "words": 43,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004800",
+    "0C004900",
+    "0C004A00",
+    "0C004C00",
+    "0C005800",
+    "0C005900",
+    "0C005B00",
+    "0C006100",
+    "0C0067FF",
+    "0C006800",
+    "0C00688C",
+    "0C0068FF",
+    "0C006900",
+    "0C007200",
+    "0C0073FF",
+    "0C007600",
+    "0C007700",
+    "0C00778C",
+    "0C007D00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "982-T27903M-RECODE-OF-LODOSS-WAR",
+   "product": "T27903M",
+   "version": "V2.002",
+   "area": "J",
+   "boot": "1NOSDC.BIN",
+   "bytes": 3483236,
+   "crc32": "DE1EA3B2",
+   "sha256": "e4554c416b4dfc24450d0101cb1ad06e5fb7902ac8ae84edecebf2124a034538",
+   "words": 47,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004800",
+    "0C004900",
+    "0C004A00",
+    "0C004C00",
+    "0C005800",
+    "0C005900",
+    "0C005B00",
+    "0C006100",
+    "0C0067FF",
+    "0C006800",
+    "0C00688C",
+    "0C0068FF",
+    "0C006900",
+    "0C006F00",
+    "0C007200",
+    "0C0073FF",
+    "0C007600",
+    "0C007700",
+    "0C00778C",
+    "0C007D00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "983-6107816-RECODE-OF-LODOSS-WAR",
+   "product": "6107816",
+   "version": "V1.000",
+   "area": "J",
+   "boot": "1NOSDC.BIN",
+   "bytes": 2939396,
+   "crc32": "2480D960",
+   "sha256": "b178466edd403597e01bcdd16b037c361fa9763205d67b46173e86be0f3d81fc",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "984-T27903M-RECODE-OF-LODOSS-WAR",
+   "product": "T27903M",
+   "version": "V1.001",
+   "area": "J",
+   "boot": "1NOSDC.BIN",
+   "bytes": 3483108,
+   "crc32": "55D54262",
+   "sha256": "5913dd370402e25e604cd2ac53cc59c5ea5080a06691ec8e2e8d07e575456273",
+   "words": 47,
+   "words_loaded_by_code": 3,
+   "values": [
+    "0C004800",
+    "0C004900",
+    "0C004A00",
+    "0C004C00",
+    "0C005800",
+    "0C005900",
+    "0C005B00",
+    "0C006100",
+    "0C0067FF",
+    "0C006800",
+    "0C00688C",
+    "0C0068FF",
+    "0C006900",
+    "0C006F00",
+    "0C007200",
+    "0C0073FF",
+    "0C007600",
+    "0C007700",
+    "0C00778C",
+    "0C007D00",
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  },
+  {
+   "id": "989-T44303N-REELFISHINGWILD",
+   "product": "T44303N",
+   "version": "V1.001",
+   "area": "U",
+   "boot": "1ST_READ.BIN",
+   "bytes": 1819524,
+   "crc32": "E83BBCDA",
+   "sha256": "0c424d3c109ad1da6ff3c4f8d078a6cea05e97b3638781dd2c82be703353a052",
+   "words": 3,
+   "words_loaded_by_code": 2,
+   "values": [
+    "AC004000"
+   ],
+   "AC004000_call_sites": {
+    "skipped": 1,
+    "dead": 1
+   },
+   "reads_8C004020": false,
+   "class": "calls AC004000 only in skipped or dead stubs",
+   "read_by_hand": null
+  }
+ ]
+}
