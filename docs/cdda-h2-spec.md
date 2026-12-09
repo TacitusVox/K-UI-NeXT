@@ -5,6 +5,14 @@ Status: **study and spec, 8 December 2026. Documentation only: nothing is
 built and nothing was run on a console. H2's builds wait for H1's console
 result.**
 
+**Update, 8 December 2026, 19:25 CST:** H2-A is built and delivered
+(`201d5199b434`, against fix A's reader `1d54e56020a9`):
+[cdda-h2a-delivery.md](cdda-h2a-delivery.md). Not yet run on a console.
+Section 5.12's read is done there: all four starts refill the SDK vector
+table as Speed Devils' does, so the music is expected to stop after a
+start again until H2-B. Section 2.1's r2 load is at the return − 16, not
+− 14 (the table's addresses are right).
+
 **Update, 8 December 2026, 11:30 CST:** H1 is built and delivered
 (`c542d3eebd59`, with the DRIVER RESTARTS row removed in `402fe7df`):
 [cdda-h1-delivery.md](cdda-h1-delivery.md). Not yet run on a console.

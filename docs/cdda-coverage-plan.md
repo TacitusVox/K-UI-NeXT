@@ -58,6 +58,11 @@ Later on 8 December:
   Commander is as before ([result](cdda-fix-a-result.md)). The music at
   a mission start was there all along, at the game's low default volume
   (the owner, 9 December): Spec Ops US is covered.
+- H2-A is built and delivered as `201d5199b434`, for Boku Doraemon, the
+  Rayblades and Sengoku Turb: the start again takes the lease back instead
+  of stopping with 0x100. All four starts also refill the vector table, so
+  the music is expected to stop after it until H2-B
+  ([delivery](cdda-h2a-delivery.md)). Not yet run on a console.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
