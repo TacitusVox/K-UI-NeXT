@@ -354,7 +354,10 @@ everywhere only when every routed reader carries it.
 - K-UI's leftovers above `8CE00000` (the stage's area): not cleared, as in
   the CD music reader. A game that needs anything but zero below the stage
   is not known.
-- Other games that write into the low area during start-up.
+- Other games that write into the low area during start-up. Found since
+  (9 December): Freestyle Scooter (PAL) writes zeros over
+  `8C004100`–`8C007FFF` after its heap set-up
+  ([freestyle-scooter-reboot.md](freestyle-scooter-reboot.md)).
 - [accepted-progress.md](accepted-progress.md) has no entry yet for the CD
   music reader's three fixes (`da41b0f76480`, `a33a7ad36e7e`,
   `b3fd7835b486`). Not added in this commit; the round's record commit adds

@@ -381,9 +381,13 @@ it being PAL and every PAL game being very finicky".
   with Background loading Off (the Standard reader) [console]. **Not an E1
   or CD music fault:** K-UI's other launch routes fail too. The cause is
   not known.
-- **Studied 9 December:** [freestyle-scooter-reboot.md](freestyle-scooter-reboot.md).
-  The cause is not found. It is not the game's own menu request, which
-  would show a `RET` page first.
+- **Studied 9 December, two passes:** [freestyle-scooter-reboot.md](freestyle-scooter-reboot.md).
+  The first pass did not find the cause. The second did: the game's own
+  start-up writes zeros over `8C004100`–`8C007FFF`, where every reader
+  lives, after its heap set-up and before its next disc call [program,
+  code]. That also explains why no `LOW AREA PUT BACK` line showed: the
+  put-back runs at the heap set-up, before the clear. A fix (skip that
+  clear in this one program) is not designed yet.
 
 ### Not measured in this run
 
