@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Freestyle Scooter (PAL): keep the readers' low area (fix spec)
 
-Status: **spec only, 9 December 2026, 11:10 CST. Nothing built.**
+Status: **built and delivered, 9 December 2026, 11:49 CST; not run on a console.**
+Spec written 11:10 CST. [As built](#as-built) below.
 Cause: [freestyle-scooter-reboot.md](freestyle-scooter-reboot.md).
 Asked by the owner: "Fix the spec please".
 
@@ -235,3 +236,77 @@ Freestyle Scooter PAL, first launch, on three routes:
   clears it too, and the 13 Shenmue programs run their own code there.
   Neither can be fixed with one skipped instruction, so this list stays a
   one-game list.
+
+## As built
+
+Asked by the owner: "Do the build please". Checks as run:
+[evidence/freestyle-low-keep-2026-12-09/checks.txt](evidence/freestyle-low-keep-2026-12-09/checks.txt).
+
+**Commits**
+- `2a9f66da`: the tool learns the two files and lines. No reader byte.
+- `116aa23527c4`: the list, its default, the CD music switch and the host
+  test. This is the build of every new file.
+- `54d5b49c`: tests only. `tests/test_stage_low_keep.py` (check 5). The
+  TV and memory-fit linked checks count one more edit when the list is
+  linked. The round-1 reader check finds the program's CRC call by its
+  result going into `boot_crc`: in lzo-boot the call's register is loaded
+  on another path, so the old lookup named the wrong function [code].
+- Evidence: `0106a46b` (checks 1–9) and `8a71bf6f` (check 10, package files).
+
+**The files** (build `116aa23527c4`)
+
+| Reader | SHA-256 | Bytes | Payload CRC | Replaces |
+|---|---|---|---|---|
+| `retail-physical` | `bfc271627d22…` | 102,716 | `EDCD8F83` | `0a08c6e50871` |
+| `retail-native-standalone` | `108f52509a63…` | 74,476 | `BECA2782` | `848e0346084c` |
+| `retail-native-dual` | `2c69b5987646…` | 315,348 | `09526B2C` | `a8089509cf18` |
+| `retail-native-dual-a1` | `d5a0aca13c93…` | 315,380 | `204979BB` | `aafe03ab6496` |
+| `zso-boot` | `da17b06684fc…` | 63,964 | `F4D40562` | `e2eb2d850267` |
+| `lzo-boot` | `918719f6f4f2…` | 64,736 | `77E1ADE5` | `32c6356c8938` |
+| `retail-native-cdda` | `43bc1b89ed69…` | 363,232 | `CFA8F7E1` | `d7defb965bc6` |
+
+Full hashes: the package's INVENTORY.json
+([package-INVENTORY.json](evidence/freestyle-low-keep-2026-12-09/package-INVENTORY.json)).
+
+**The checks**
+1. At commit 1 the tool gives round 1's six payloads (CRC and size). The
+   whole files differ only in bytes `0x28`–`0x3F`, the envelope's build
+   label and header check: the tool labels a file with its revision. The
+   E1 recipe gives `d7defb965bc6` byte for byte [program].
+2. and 3. The host test passes, synthetic and on the owner's program:
+   exactly the halfword at `0x9476C` changes, `0x410B` → `0x0009` [program].
+4. On the heap checks' SH model, the original `8C0A4760` zeroes 16,128
+   bytes at `8C004100`–`8C007FFF`; the edited one writes only its two
+   stack pushes and returns with r8–r14, r15 and pr kept. The model needed
+   a few more opcodes (byte stores, `dt` and the like) and a tenfold
+   instruction bound for this run [program].
+5. All seven: the list and identify are linked, the stage main's order is
+   CRC, clear, VGA, TV, (memory fit), low keep; the handoff applies in the
+   same order; the module carries the linked stage once [code].
+6. The six readers' residents, worker and relocation files are round 1's
+   bytes. The CD music reader's are the control's bytes with the build
+   label `36d3b303a1cd` → `116aa23527c4` put in, and the worker relocation
+   header's hash of that worker; its relocation entries are equal. In
+   every module only the stage grew (about 470 bytes), plus the envelope
+   and the boot block's two stage-length words. Stage ends: `8CE3A2C8`
+   to `8CED4E88`, all below `8CF00000` [code].
+7. K-UI `2ef39f4e2f3c`'s own admission functions give each of the six
+   the same answers as round 1's files; the CD music route check passes
+   with the new reader [code].
+8. `make test-game-vga`, `test-game-tv60`, `test-game-low-keep` pass.
+9. `check_gui_lines --installed-has 2ef39f4e2f3c…` passes. No K-UI change
+   is needed.
+10. One independent read: no defects. Its risks and nits are in
+    checks.txt.
+
+**Not measured:** the CD music recipe with `TOY_LOW_KEEP` unset was not
+rebuilt at commit 2. The source supports unchanged bytes (everything
+added is preprocessed out at 0) [inference]. Nothing has run on the
+console.
+
+**Delivered:** `KUI-Freestyle-Low-Keep-09DEC2026-1149-CST-116aa23527c4.zip`,
+1,507,100 bytes, SHA-256
+`0125af81ce6251eaccb29daaddccaf5298c7ea1d518b68a900f95a31c293c59e`.
+Module-only: seven readers, the seven files they replace in `CONTROL/`,
+README, INVENTORY.json, SHA256SUMS.txt. No K-UI, no KUP. Controls on the
+console: Kanon on routes 1 and 2, Ms. Pac-Man Maze Madness (US) on route 3.
