@@ -25,10 +25,11 @@ repository; [console] the owner's reports and video; [inference].
 - **It matches everything seen:** every route restarts, no page shows, no
   `LOW AREA PUT BACK` line shows with CD music On, and about 2.5 s of black
   comes first. See "Why it fits".
-- **Fix direction (not designed, nothing built):** the readers' stage edits
+- **Fix (specified 9 December, nothing built):** the readers' stage edits
   this one program before the hand-over, so the clear never runs. That is
-  one 2-byte change, in the same per-game list as the TV 60 Hz edit. The
-  game uses that memory for nothing else [program].
+  one 2-byte change, in a new per-game list beside the TV 60 Hz list. The
+  game uses that memory for nothing else [program]. Spec:
+  [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md).
 
 ## The owner's answers (9 December)
 
@@ -183,7 +184,9 @@ taken [inference].
 - Its next steps: the PC emulator run is declined, and the Standard look
   is done (above).
 
-## Fix direction (not designed; nothing built)
+## Fix direction (now specified; nothing built)
+
+The spec picks the call edit: [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md).
 
 - **Edit this one program before the hand-over**, so the clear never runs.
   The readers' stage already makes this kind of edit. The TV 60 Hz list
