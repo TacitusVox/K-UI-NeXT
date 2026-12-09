@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Freestyle Scooter (PAL): keep the readers' low area (fix spec)
 
-Status: **built and delivered, 9 December 2026, 11:49 CST; not run on a console.**
+Status: **built and delivered, 9 December 2026, 11:49 CST. Console, same day:
+route 3 shows the CD music reader's stop page; route 2 a black screen;
+route 1 restarts.** [Result](freestyle-low-keep-result.md).
 Spec written 11:10 CST. [As built](#as-built) below.
 Cause: [freestyle-scooter-reboot.md](freestyle-scooter-reboot.md).
 Asked by the owner: "Fix the spec please".

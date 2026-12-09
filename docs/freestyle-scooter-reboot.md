@@ -185,9 +185,10 @@ taken [inference].
 - Its next steps: the PC emulator run is declined, and the Standard look
   is done (above).
 
-## Fix direction (now specified; nothing built)
+## Fix direction (built 9 December; console result recorded)
 
 The spec picks the call edit: [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md).
+Console result: [freestyle-low-keep-result.md](freestyle-low-keep-result.md).
 
 - **Edit this one program before the hand-over**, so the clear never runs.
   The readers' stage already makes this kind of edit. The TV 60 Hz list

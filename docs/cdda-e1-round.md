@@ -386,8 +386,10 @@ it being PAL and every PAL game being very finicky".
   start-up writes zeros over `8C004100`–`8C007FFF`, where every reader
   lives, after its heap set-up and before its next disc call [program,
   code]. That also explains why no `LOW AREA PUT BACK` line showed: the
-  put-back runs at the heap set-up, before the clear. A fix (skip that
-  clear in this one program) is not designed yet.
+  put-back runs at the heap set-up, before the clear. The fix (skip that
+  clear in this one program) was built later that day:
+  [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md); console
+  result: [freestyle-low-keep-result.md](freestyle-low-keep-result.md).
 
 ### Not measured in this run
 
