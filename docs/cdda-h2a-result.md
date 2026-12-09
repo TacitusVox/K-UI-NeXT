@@ -10,8 +10,10 @@ loading New, CD music On, Virtual VMU Off. Spec:
 `docs/evidence/cdda-h2a/console-2026-12-09/` (the report file, its
 decoding, the owner's words, the stop page and its decoding).
 
-- **Boku Doraemon and Rayblade played with no page.** Whether either
-  started again in play is not known (section 3).
+- **Boku Doraemon and Rayblade played with no page.** A later run the
+  same day settled Doraemon: **its soft reset started the game again
+  through H2-A, with no page** (HEAP RESTARTS 1; section 3a). Whether
+  Rayblade started again is not known (section 3).
 - **Sengoku Turb F.I.D stopped on the reader's page when a menu entry was
   chosen. Not an H2-A failure.** H2-A's handler took the menu's start
   (HEAP RESTARTS 1). The menu then hands over to another program, and that
@@ -128,6 +130,27 @@ launcher, as Sega Smash Pack has: a design of its own, not planned.
   track in its high-density area; where the game plays it is not known. So
   the prediction that the music stops after a start again (the
   vector-table refill) could not be seen here.
+
+## 3a. Doraemon's soft reset (a second run, 9 December 2026)
+
+The owner's words: "ABXY does kick back to the main menu. If I keep
+hammering on it I get the blue screen. Not sure if you wanted that"
+(two photos of one stop page). Transcribed and decoded in
+`docs/evidence/cdda-h2a/console-2026-12-09/doraemon-soft-reset.txt`.
+
+- **The soft reset worked [console].** A+B+X+Y+Start brought the game back
+  to its main menu with no page. The page shown later counts HEAP
+  RESTARTS 1: that start again went through H2-A's handler.
+- **The later page is the game leaving, not a fault [program, code].**
+  Code 0x100 is the reader's exit stop. PR 8C0100FA is the return of
+  main's call of the SDK's leave (8C0600CC) after the shutdown 8C010520.
+  Doraemon's restart function 8C010404 starts the game again only when
+  its scene word is above 6; at the main menu it ends main and the game
+  exits ([spec 2.2](cdda-h2-spec.md#22-boku-doraemon)). In this test
+  build an exit ends on the reader's page instead of going back to K-UI,
+  as the delivery's README says.
+- **Not seen:** whether the music changes after the start again (0 PLAY
+  in the first report; this run saved no report).
 
 ## What this settles, and what it does not
 
