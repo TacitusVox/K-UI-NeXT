@@ -1,8 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music rule E1: delivery (K-UI and CD music reader)
 
-Status: **delivered 9 December 2026, 07:01 CST. Not yet run on a
-console.**
+Status: **delivered 9 December 2026, 07:01 CST. Run on the console 9
+December: Ms. Pac-Man Maze Madness and Jedi Power Battles, which K-UI
+`945f4e0a836c` refuses, started and played with no page. Ms. Pac-Man's
+music played, with one silence the reader's counters do not show. Freestyle
+Scooter did not start. KOF Dream Match 1999 (control) as before
+([result](#console-result-9-december-2026)).**
 Spec: [cdda-e1-allocator-spec.md](cdda-e1-allocator-spec.md).
 Evidence: `docs/evidence/cdda-e1-round/`.
 
@@ -280,3 +284,70 @@ What to send back:
 Reading the result: Opus at medium effort if it is as expected. If it
 fails, the strongest model at max effort, which **runs on Fable and uses
 the owner's Fable usage: ask first**.
+
+## Console result, 9 December 2026
+
+Received 08:06 CST. Evidence: `docs/evidence/cdda-e1-round/console-2026-12-09/`
+(`STREAM.TXT`, its reading `reports.txt`, and `owner-notes.txt`).
+All four slots name the reader `36d3b303a1cd`. The owner checks the
+Diagnostics first line before every run.
+
+The owner's words: "Ms. Pac Man music cut out at some point and I didn't
+notice. It popped back in when I changed music volume. Nothing noticed on
+Star Wars. Freestyle Scooter didn't boot, but probably something to do with
+it being PAL and every PAL game being very finicky".
+
+| Row | Game | Report | Result |
+|---|---|---|---|
+| 1 | Ms. Pac-Man Maze Madness (US) | Saved | Started and played with no page. **First console run of MANATEE 2.02.04.** 212.4 s of music, 0 rings run dry, 0 keys dropped, 0 channels taken, 0 rings begun again. At the save: the drive playing track 4, the output playing, the CD mixers at 0F1F and 0F0F. The game sent 3 PLAY, 4 PAUSE, 1 RELEASE. One silence, which came back when the owner changed the music volume |
+| 2 | Freestyle Scooter (PAL) | Launch record only | Did not start. The reader's cold stage ran (`CLEAR 8C0DF7A0-8CE00000`), so K-UI admitted it and the bootstrap began. No report was saved, and what the screen showed is not yet known |
+| 3 | Jedi Power Battles (US, `1ST_USA.BIN`) | Saved | Played with no page. No CD play command (0 PLAY), output off, as expected |
+| 4 | POD SpeedZone | Not run | No slot |
+| 5 | KOF Dream Match 1999 (US), control | Saved | As before: 93.3 s of music on MANATEE 1.01.3B, 0 rings run dry, 0 keys dropped |
+| Optional | Aqua GT | Not run | No slot; no `launch-timing.txt` |
+
+### What it answers
+
+- **The decision of spec section 7:** the reader's hooks hold on syMalloc
+  2.01 in play for the two of the 28 that ran. Ms. Pac-Man played a few
+  minutes and Jedi Power Battles played with no page. Each saved its
+  report through the reader, which runs beside the game. **So the rule
+  stays** [record: slots 000 and 002].
+- **The release hook's R5 change on DIRECT32:** KOF played and saved as
+  before [record: slot 003]. POD (TAIL32) was not run.
+
+### Ms. Pac-Man's silence
+
+- **The reader's counters show no break** [record]. Every count that a
+  dry ring, a dropped key, a taken channel or a lost guard raises is 0.
+  The drive and the output were playing at the save.
+- **What the report cannot show.** This report does not keep the levels
+  (Test 96's `L2`), so it cannot say whether a level went to 0 during the
+  silence. It keeps only the CD mixers as last read, after the volume
+  change.
+- **[inference]** The music came back when the game wrote its volume,
+  which points to a level, not to the ring or the drive. That level could
+  be the game's own CD level or MANATEE 2.02.04's. The game sent more
+  PAUSE than PLAY (4 to 3), so it does stop the CD itself at times.
+  Neither is measured.
+- **Not an E1 question:** the allocator rule decides whether the game
+  starts and plays. The music's level is the CD music reader's own,
+  shared with every MANATEE 2 game.
+
+### Freestyle Scooter
+
+- **What is known:** K-UI admitted it, and the reader's stage ran and
+  cleared memory [record: slot 001]. Nothing after that is recorded.
+- **Not known:** what the screen showed (a page, a black screen, a
+  restart), and whether it starts with CD music Off. The owner's view is
+  that PAL games are finicky. Earlier PAL runs, among them Toy Commander
+  (PAL, from Test 93) and Unreal Tournament (PAL, its round 1), did start
+  under the CD music reader, so PAL alone does not explain it [record:
+  earlier rounds].
+- **Not studied**, by the owner's rule on usage.
+
+### Not measured in this run
+
+- POD SpeedZone, Aqua GT, Speed Devils Online, `launch-timing.txt`.
+- The 26 other programs of the 28.
+

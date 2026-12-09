@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-Allocator-201-09DEC2026-0701-CST-2ef39f4e2f3c-36d3b303a1cd.zip (9 December 2026, 07:01 CST), docs/cdda-e1-round.md: K-UI and the CD music reader 36d3b303a1cd; CONTROL/ is 945f4e0a836c with the reader 201d5199b434",
   "test": "Rule E1 (docs/cdda-e1-round.md): CD music On, Background loading New, Virtual VMU Off; Ms. Pac-Man Maze Madness, Freestyle Scooter or Speed Devils Online and Jedi Power Battles, newly admitted by the syMalloc 2.01 scan, are expected to start with no page with the CD music reader 36d3b303a1cd; POD SpeedZone and KOF Dream Match 1999 as before",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no owner's log names 2ef39f4e2f3c",
+  "seen": "9 December 2026, the owner's run (the owner checks the Diagnostics first line before every run): Ms. Pac-Man Maze Madness and Jedi Power Battles, which 945f4e0a836c refuses, started with the CD music reader 36d3b303a1cd; its four report slots name that reader (docs/cdda-e1-round.md, Console result)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
