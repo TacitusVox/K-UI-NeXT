@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music rule E1: K-UI and the reader learn syMalloc 2.01 (spec)
 
-Status: **written spec, 9 December 2026. Documentation only: nothing is
-built, no source changed, nothing ran on a console.**
+Status: **written spec, 9 December 2026. Built and delivered 9 December,
+07:01 CST: K-UI `2ef39f4e2f3c` and CD music reader `36d3b303a1cd`
+([record](cdda-e1-round.md)). Not yet run on a console.**
 
 The owner, 9 December 2026: "Write the spec for the first rule, and
 estimate how many games that opens up to be playable with CD music active".

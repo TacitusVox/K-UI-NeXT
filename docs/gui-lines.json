@@ -16,118 +16,135 @@
   }
  ],
  "installed": {
-  "build": "945f4e0a836c",
-  "source": "945f4e0a836c90bb0c64961689c1048ca247b2b4",
-  "delivered": "KUI-CD-Music-Round-D1-07DEC2026-0859-CST-945f4e0.zip (7 December 2026, 08:59 CST), docs/cdda-d1-round.md: K-UI only; CONTROL/ is f6210a1bc96f",
-  "test": "Round D-1 (docs/cdda-d1-round.md): CD music On, Background loading New, Virtual VMU Off; Speed Devils and Heisei Mahjong, newly admitted by layout rules D2 and D1, are expected to start with music and working controls with the CD music reader 1d6ac3d0ead4",
+  "build": "2ef39f4e2f3c",
+  "source": "2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b",
+  "delivered": "KUI-CD-Music-Allocator-201-09DEC2026-0701-CST-2ef39f4e2f3c-36d3b303a1cd.zip (9 December 2026, 07:01 CST), docs/cdda-e1-round.md: K-UI and the CD music reader 36d3b303a1cd; CONTROL/ is 945f4e0a836c with the reader 201d5199b434",
+  "test": "Rule E1 (docs/cdda-e1-round.md): CD music On, Background loading New, Virtual VMU Off; Ms. Pac-Man Maze Madness, Freestyle Scooter or Speed Devils Online and Jedi Power Battles, newly admitted by the syMalloc 2.01 scan, are expected to start with no page with the CD music reader 36d3b303a1cd; POD SpeedZone and KOF Dream Match 1999 as before",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "7 December 2026, by behaviour, not by a log: Speed Devils (US) and Heisei Mahjong started, which f6210a1bc96f refuses, and each stopped on the CD music reader 1d6ac3d0ead4's page (code 1 after the Sofdec intro; code 0x100 in the first frame). No owner's log names 945f4e0a836c (docs/cdda-d1-round.md, Console result)",
+  "seen": "not yet: no owner's log names 2ef39f4e2f3c",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
    "claude/great-darwin-yjmgfi 3f757bc2ac0a",
    "A2 0d54cb6e (the stage-window refusal) and CD music round 2's data-word proof, with B1 withdrawn",
    "Unreal Tournament round 1: the reviewed second heap start 431ea8de, the reader-inputs record f6210a1b",
-   "Round D-1: layout rules D2 9633dfdc and D1 618a538c, the reader-inputs record 945f4e0a"
+   "Round D-1: layout rules D2 9633dfdc and D1 618a538c, the reader-inputs record 945f4e0a",
+   "Rule E1: the reader side dac0a612, the K-UI rule 36d3b303, the reader-inputs record 2ef39f4e"
   ],
   "previous": {
-   "build": "f6210a1bc96f",
-   "source": "f6210a1bc96f711f424ff6ce961b8b9d166ffc2b",
-   "delivered": "KUI-CD-Music-Unreal-Round-1-06DEC2026-1950-CST-f6210a1.zip (6 December 2026, 19:50 CST), docs/cdda-unreal-round-1-delivery.md: K-UI only; CONTROL/ is A2 0d54cb6e4771",
+   "build": "945f4e0a836c",
+   "source": "945f4e0a836c90bb0c64961689c1048ca247b2b4",
+   "delivered": "KUI-CD-Music-Round-D1-07DEC2026-0859-CST-945f4e0.zip (7 December 2026, 08:59 CST), docs/cdda-d1-round.md: K-UI only; CONTROL/ is f6210a1bc96f",
+   "test": "Round D-1 (docs/cdda-d1-round.md): CD music On, Background loading New, Virtual VMU Off; Speed Devils and Heisei Mahjong, newly admitted by layout rules D2 and D1, are expected to start with music and working controls with the CD music reader 1d6ac3d0ead4",
    "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-   "seen": "the owner's video of 6 December 2026: the CD music reader b3fd7835b486 arms its heap hook for PAL Unreal Tournament with CD music On, which this K-UI allows and A2's refuses (docs/cdda-unreal-study.md). The reader then stops at its first heap check (docs/cdda-unreal-stack.md). No log names this K-UI",
+   "seen": "7 December 2026, by behaviour, not by a log: Speed Devils (US) and Heisei Mahjong started, which f6210a1bc96f refuses, and each stopped on the CD music reader 1d6ac3d0ead4's page (code 1 after the Sofdec intro; code 0x100 in the first frame). No owner's log names 945f4e0a836c (docs/cdda-d1-round.md, Console result)",
    "line": "claude/hopeful-franklin-iw92h9",
-   "test": "Unreal Tournament round 1 (docs/cdda-unreal-round-1.md): PAL UT with CD music On, expected to reach its menu with music and stop with a RETURN page at the first level change. Build round 2 (the reader) against this K-UI's source only after that console result",
+   "contains": [
+    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
+    "claude/great-darwin-yjmgfi 3f757bc2ac0a",
+    "A2 0d54cb6e (the stage-window refusal) and CD music round 2's data-word proof, with B1 withdrawn",
+    "Unreal Tournament round 1: the reviewed second heap start 431ea8de, the reader-inputs record f6210a1b",
+    "Round D-1: layout rules D2 9633dfdc and D1 618a538c, the reader-inputs record 945f4e0a"
+   ],
    "previous": {
-    "build": "0d54cb6e4771",
-    "source": "0d54cb6e4771d27a6604f801b6192bdd18665621",
-    "delivered": "KUI-CD-Music-Sakatsuku-A2-06DEC2026-0928-CST-0d54cb6.zip (6 December 2026, 09:28 CST), docs/cdda-a2-delivery.md. The same bytes are the CONTROL/ K-UI of the B1 ZIP, which the owner was asked on 6 December 2026 to copy back when B1 was withdrawn (docs/cdda-sakatsuku-b1-delivery.md, Withdrawn)",
+    "build": "f6210a1bc96f",
+    "source": "f6210a1bc96f711f424ff6ce961b8b9d166ffc2b",
+    "delivered": "KUI-CD-Music-Unreal-Round-1-06DEC2026-1950-CST-f6210a1.zip (6 December 2026, 19:50 CST), docs/cdda-unreal-round-1-delivery.md: K-UI only; CONTROL/ is A2 0d54cb6e4771",
     "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-    "seen": "not yet: no owner's log names 0d54cb6e4771. Until one does, a console result may still come from 'previous', the withdrawn B1 K-UI",
+    "seen": "the owner's video of 6 December 2026: the CD music reader b3fd7835b486 arms its heap hook for PAL Unreal Tournament with CD music On, which this K-UI allows and A2's refuses (docs/cdda-unreal-study.md). The reader then stops at its first heap check (docs/cdda-unreal-stack.md). No log names this K-UI",
     "line": "claude/hopeful-franklin-iw92h9",
-    "contains": [
-     "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
-     "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-     "CD music option A2: the stage-window check 0d54cb6e (docs/cdda-sakatsuku-diagnosis.md, Option A2)",
-     "CD music round 2 (f7ed1419c4bc and before)"
-    ],
-    "note": "The K-UI before the pool-watch run and after it: the run's CONTROL/ copy puts these bytes back. 'before' is the B1 delivery of the same K-UI as 'installed', since withdrawn",
-    "before": {
-     "build": "389f5acbe5d2",
-     "source": "389f5acbe5d2b9f5a758090bd20e78f35df8eef8",
-     "delivered": "KUI-CD-Music-Sakatsuku-B1-06DEC2026-1312-CST-389f5ac-41d5b94.zip (6 December 2026, 13:12 CST), docs/cdda-sakatsuku-b1-delivery.md",
-     "withdrawn": "6 December 2026: with CD music On, Sakatsuku hung after the reader's start-up (docs/cdda-sakatsuku-b1-delivery.md, On the console). Its commits are reverted by 1609c522, 393c405b, c8d09574 and d01c3a2f. Build nothing against it",
+    "test": "Unreal Tournament round 1 (docs/cdda-unreal-round-1.md): PAL UT with CD music On, expected to reach its menu with music and stop with a RETURN page at the first level change. Build round 2 (the reader) against this K-UI's source only after that console result",
+    "previous": {
+     "build": "0d54cb6e4771",
+     "source": "0d54cb6e4771d27a6604f801b6192bdd18665621",
+     "delivered": "KUI-CD-Music-Sakatsuku-A2-06DEC2026-0928-CST-0d54cb6.zip (6 December 2026, 09:28 CST), docs/cdda-a2-delivery.md. The same bytes are the CONTROL/ K-UI of the B1 ZIP, which the owner was asked on 6 December 2026 to copy back when B1 was withdrawn (docs/cdda-sakatsuku-b1-delivery.md, Withdrawn)",
      "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-     "seen": "the owner's video of 6 December 2026: the B1 reader 41d5b94ad737 runs Sakatsuku with CD music On, which this K-UI allows and A2's refuses. No log names this K-UI (docs/evidence/cdda-sakatsuku-b1/console-2026-12-06/reading.txt)",
+     "seen": "not yet: no owner's log names 0d54cb6e4771. Until one does, a console result may still come from 'previous', the withdrawn B1 K-UI",
      "line": "claude/hopeful-franklin-iw92h9",
      "contains": [
       "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
       "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-      "CD music option B (design B1): the stage live limit 57a44eac and 41d5b94a (readers, switch off but in the CD music reader), K-UI's window end from the record ac07d57f, the reader-inputs record 389f5acb (docs/cdda-sakatsuku-option-b.md, docs/cdda-sakatsuku-b1-delivery.md)",
-      "CD music option A2 (0d54cb6e4771 and before)"
+      "CD music option A2: the stage-window check 0d54cb6e (docs/cdda-sakatsuku-diagnosis.md, Option A2)",
+      "CD music round 2 (f7ed1419c4bc and before)"
      ],
-     "note": "Delivered after 'installed' and replaced it until it was withdrawn. 'before' is the K-UI that both of them replaced",
+     "note": "The K-UI before the pool-watch run and after it: the run's CONTROL/ copy puts these bytes back. 'before' is the B1 delivery of the same K-UI as 'installed', since withdrawn",
      "before": {
-      "build": "f7ed1419c4bc",
-      "source": "f7ed1419c4bc77fdbb1386e0db7e60d57f7d2213",
-      "delivered": "KUI-CD-Music-Round-2-06DEC2026-0059-CST-f7ed141.zip (6 December 2026, 00:59 CST), docs/cdda-data-word-round-2.md",
+      "build": "389f5acbe5d2",
+      "source": "389f5acbe5d2b9f5a758090bd20e78f35df8eef8",
+      "delivered": "KUI-CD-Music-Sakatsuku-B1-06DEC2026-1312-CST-389f5ac-41d5b94.zip (6 December 2026, 13:12 CST), docs/cdda-sakatsuku-b1-delivery.md",
+      "withdrawn": "6 December 2026: with CD music On, Sakatsuku hung after the reader's start-up (docs/cdda-sakatsuku-b1-delivery.md, On the console). Its commits are reverted by 1609c522, 393c405b, c8d09574 and d01c3a2f. Build nothing against it",
       "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-      "seen": "the owner's two Diagnostics logs of 6 December 2026, whose first line names f7ed1419c4bc (docs/evidence/cdda-data-word-round-2/console-2026-12-06)",
+      "seen": "the owner's video of 6 December 2026: the B1 reader 41d5b94ad737 runs Sakatsuku with CD music On, which this K-UI allows and A2's refuses. No log names this K-UI (docs/evidence/cdda-sakatsuku-b1/console-2026-12-06/reading.txt)",
       "line": "claude/hopeful-franklin-iw92h9",
       "contains": [
        "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
        "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-       "CD music round 2: the literal island proof afb9ba8c and the proof pass 2f309e8f; the reader-inputs record f7ed1419 (docs/cdda-data-word-round-2.md)",
-       "CD music round 1 (f178e0bc09d5 and before)"
+       "CD music option B (design B1): the stage live limit 57a44eac and 41d5b94a (readers, switch off but in the CD music reader), K-UI's window end from the record ac07d57f, the reader-inputs record 389f5acb (docs/cdda-sakatsuku-option-b.md, docs/cdda-sakatsuku-b1-delivery.md)",
+       "CD music option A2 (0d54cb6e4771 and before)"
       ],
+      "note": "Delivered after 'installed' and replaced it until it was withdrawn. 'before' is the K-UI that both of them replaced",
       "before": {
-       "build": "f178e0bc09d5",
-       "source": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
-       "delivered": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip (5 December 2026, 09:48 CST), docs/cdda-b2-round-1.md",
+       "build": "f7ed1419c4bc",
+       "source": "f7ed1419c4bc77fdbb1386e0db7e60d57f7d2213",
+       "delivered": "KUI-CD-Music-Round-2-06DEC2026-0059-CST-f7ed141.zip (6 December 2026, 00:59 CST), docs/cdda-data-word-round-2.md",
        "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-       "seen": "the owner's Diagnostics log of 5 December 2026, whose first line names f178e0bc09d5, and every launch record of round 1's report file (docs/evidence/cdda-b2-round-1/console-2026-12-05)",
+       "seen": "the owner's two Diagnostics logs of 6 December 2026, whose first line names f7ed1419c4bc (docs/evidence/cdda-data-word-round-2/console-2026-12-06)",
        "line": "claude/hopeful-franklin-iw92h9",
        "contains": [
         "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
         "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-        "CD music round 1: the exit rules' groundwork 54e34656 and rules cb13bcf7, 6bfaef80, 34f5d2c4, 71756d50, 5d4f451a, 37157824; the US Toy Commander's route a148f332; the driver line f7ebaa8e; the reader-inputs record f178e0bc (docs/cdda-b2-round-1.md)",
-        "Test 91's CD music reader route (8e1161da2808 and before)"
+        "CD music round 2: the literal island proof afb9ba8c and the proof pass 2f309e8f; the reader-inputs record f7ed1419 (docs/cdda-data-word-round-2.md)",
+        "CD music round 1 (f178e0bc09d5 and before)"
        ],
        "before": {
-        "build": "8e1161da2808",
-        "source": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
-        "delivered": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip (29 November 2026, 02:45 CST), docs/cdda-background-test-91.md",
+        "build": "f178e0bc09d5",
+        "source": "f178e0bc09d5c8974bdd30aa32d643dea3229bf3",
+        "delivered": "KUI-CD-Music-Round-1-05DEC2026-0948-CST-f178e0b.zip (5 December 2026, 09:48 CST), docs/cdda-b2-round-1.md",
         "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-        "seen": "the owner's support reports of 29 November 2026, whose session logs begin 'Running K-UI 3.0 RC1 SD runtime build 8e1161da2808', and every launch record and timing file of Test 91's round (docs/evidence/cdda-background-test-91/console-2026-11-29)",
+        "seen": "the owner's Diagnostics log of 5 December 2026, whose first line names f178e0bc09d5, and every launch record of round 1's report file (docs/evidence/cdda-b2-round-1/console-2026-12-05)",
         "line": "claude/hopeful-franklin-iw92h9",
         "contains": [
-         "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",
+         "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
          "claude/great-darwin-yjmgfi 3f757bc2ac0a",
-         "Test 91: the CD music reader route 72ffad13, its host test and first fix 2644b155, the review fixes 60a9b95e and f2043d3c and the test 8e1161da; the module abcb2fac and its record b9dcb2ad (docs/cdda-background-test-91.md)"
+         "CD music round 1: the exit rules' groundwork 54e34656 and rules cb13bcf7, 6bfaef80, 34f5d2c4, 71756d50, 5d4f451a, 37157824; the US Toy Commander's route a148f332; the driver line f7ebaa8e; the reader-inputs record f178e0bc (docs/cdda-b2-round-1.md)",
+         "Test 91's CD music reader route (8e1161da2808 and before)"
         ],
         "before": {
-         "build": "aaaba0ea3640",
-         "source": "aaaba0ea364027e35d2b309db51541ea62180498",
-         "delivered": "KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip (27 November 2026, 09:18 CST), docs/background-launch-checks.md",
-         "line": "claude/hopeful-dijkstra-r2g7c4",
-         "seen": "not yet: no owner's log names aaaba0ea3640. Until one does, a console result may still come from 'previous'",
+         "build": "8e1161da2808",
+         "source": "8e1161da28089d7eb4d2d833bc53a0f2d580daab",
+         "delivered": "KUI-CD-Music-Reader-Test-91-29NOV2026-0245-CST-8e1161d.zip (29 November 2026, 02:45 CST), docs/cdda-background-test-91.md",
+         "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
+         "seen": "the owner's support reports of 29 November 2026, whose session logs begin 'Running K-UI 3.0 RC1 SD runtime build 8e1161da2808', and every launch record and timing file of Test 91's round (docs/evidence/cdda-background-test-91/console-2026-11-29)",
+         "line": "claude/hopeful-franklin-iw92h9",
+         "contains": [
+          "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d: the VGA companion image selection and the vga-standard.h binding)",
+          "claude/great-darwin-yjmgfi 3f757bc2ac0a",
+          "Test 91: the CD music reader route 72ffad13, its host test and first fix 2644b155, the review fixes 60a9b95e and f2043d3c and the test 8e1161da; the module abcb2fac and its record b9dcb2ad (docs/cdda-background-test-91.md)"
+         ],
          "before": {
-          "build": "53a33ec708ab",
-          "source": "53a33ec708ab758386f4d6b5a799a92865337336",
-          "delivered": "KUI-Background-Large-Programs-27NOV2026-0252-CST-53a33ec.zip (27 November 2026, 02:52 CST), docs/background-launch-checks.md",
+          "build": "aaaba0ea3640",
+          "source": "aaaba0ea364027e35d2b309db51541ea62180498",
+          "delivered": "KUI-Background-Large-Games-27NOV2026-0918-CST-aaaba0e.zip (27 November 2026, 09:18 CST), docs/background-launch-checks.md",
           "line": "claude/hopeful-dijkstra-r2g7c4",
-          "seen": "the owner's diagnostics log of 27 November 2026, whose first line names 53a33ec708ab (docs/evidence/kui-large-games-aaaba0e/console-2026-11-27-53a33ec708ab.md)",
+          "seen": "not yet: no owner's log names aaaba0ea3640. Until one does, a console result may still come from 'previous'",
           "before": {
-           "build": "d41a04f40f23",
-           "source": "d41a04f40f23e18fb65cde9bb487a39bf194bbd6",
-           "delivered": "KUI-Background-Launch-Checks-26NOV2026-2356-CST-d41a04f.zip (26 November 2026, 23:56 CST), docs/background-launch-checks.md",
+           "build": "53a33ec708ab",
+           "source": "53a33ec708ab758386f4d6b5a799a92865337336",
+           "delivered": "KUI-Background-Large-Programs-27NOV2026-0252-CST-53a33ec.zip (27 November 2026, 02:52 CST), docs/background-launch-checks.md",
            "line": "claude/hopeful-dijkstra-r2g7c4",
-           "seen": "by its behaviour, not by a log: the owner's console result of 27 November 2026 (Tokyo Xtreme Racer boots with Background loading on, which 64ae07435de5 does not do; docs/evidence/kui-large-program-53a33ec/console-2026-11-27.md)",
+           "seen": "the owner's diagnostics log of 27 November 2026, whose first line names 53a33ec708ab (docs/evidence/kui-large-games-aaaba0e/console-2026-11-27-53a33ec708ab.md)",
            "before": {
-            "build": "64ae07435de5",
-            "source": "64ae07435de5aefa212d1fdfe21742bbf0c94b13",
-            "seen": "the owner's launch reports of 26 November 2026 (sequences 651 to 654) and diagnostics log of 22 November 2026",
-            "record": "docs/one-kui-both-threads.md; its equivalence with the merge 89a241cd is docs/evidence/one-kui-64ae074/merge-89a241cd.txt"
+            "build": "d41a04f40f23",
+            "source": "d41a04f40f23e18fb65cde9bb487a39bf194bbd6",
+            "delivered": "KUI-Background-Launch-Checks-26NOV2026-2356-CST-d41a04f.zip (26 November 2026, 23:56 CST), docs/background-launch-checks.md",
+            "line": "claude/hopeful-dijkstra-r2g7c4",
+            "seen": "by its behaviour, not by a log: the owner's console result of 27 November 2026 (Tokyo Xtreme Racer boots with Background loading on, which 64ae07435de5 does not do; docs/evidence/kui-large-program-53a33ec/console-2026-11-27.md)",
+            "before": {
+             "build": "64ae07435de5",
+             "source": "64ae07435de5aefa212d1fdfe21742bbf0c94b13",
+             "seen": "the owner's launch reports of 26 November 2026 (sequences 651 to 654) and diagnostics log of 22 November 2026",
+             "record": "docs/one-kui-both-threads.md; its equivalence with the merge 89a241cd is docs/evidence/one-kui-64ae074/merge-89a241cd.txt"
+            }
            }
           }
          }
