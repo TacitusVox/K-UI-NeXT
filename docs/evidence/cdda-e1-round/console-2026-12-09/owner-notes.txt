@@ -1,0 +1,24 @@
+Rule E1 on the console, received 9 December 2026 (08:06 CST): the
+delivered K-UI 2ef39f4e2f3c and CD music reader 36d3b303a1cd
+(KUI-CD-Music-Allocator-201-09DEC2026-0701-CST-2ef39f4e2f3c-36d3b303a1cd.zip).
+The four slots of the report name the reader 36d3b303a1cd. The owner
+checks the Diagnostics first line before every run. Settings as the
+README: Background loading New, CD music On, Virtual VMU Off.
+
+The owner's words, with STREAM.TXT:
+  "Ms. Pac Man music cut out at some point and I didn't notice. It popped
+   back in when I changed music volume. Nothing noticed on Star Wars.
+   Freestyle Scooter didn't boot, but probably something to do with it
+   being PAL and every PAL game being very finicky"
+
+Slots of STREAM.TXT (a new blank file with ID
+41CD821AA7728625F25939923C590EF8):
+  000  Ms. Pac-Man Maze Madness (T1404N), report saved (TEST 105)
+  001  Freestyle Scooter (T40214D 50, PAL), launch record only: the
+       reader's cold stage ran; no report was saved
+  002  Jedi Power Battles (T23002N, 1ST_USA.BIN), report saved
+  003  KOF Dream Match 1999 (T3101N), report saved
+POD SpeedZone (row 4) and Aqua GT (optional) have no slot: not run.
+No launch-timing.txt came back.
+
+reports.txt is tools/toy_cdda_report.py's reading of STREAM.TXT.
