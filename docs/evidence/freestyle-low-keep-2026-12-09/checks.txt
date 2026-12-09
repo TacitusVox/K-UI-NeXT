@@ -94,6 +94,10 @@ native-worker.reloc 7080 entries (0x48 on) equal: True ; header 0x00-0x23 equal:
 ## stage ends: in the check 5 lines above; all below 8CF00000
 
 # Check 7: admission
+## tests/test_startup_fixes_admission.py OUT --gui 2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b: the installed
+## K-UI's own admission functions; each new file is compared with Main's VGA build of the same reader
+## (5032d31d211d), the parent of round 1's files. Each answer line below equals round 1's line word for
+## word (docs/evidence/startup-fixes-round-1/checks.txt), so the new files answer as the files they replace.
 PASS lzo-boot (build 116aa23527c4, CRC32 77e1ade5): admitted on the lzo route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=1 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
 PASS retail-native-dual (build 116aa23527c4, CRC32 09526b2c): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
 PASS retail-native-dual-a1 (build 116aa23527c4, CRC32 204979bb): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
@@ -108,4 +112,18 @@ test_game_tv60: ok (synthetic only)
 test_game_low_keep: ok (synthetic only)
 
 # Check 9
+## The round needs no K-UI change, so the module-only test is that the installed K-UI is the one named:
 PASS the installed K-UI 2ef39f4e2f3c contains 2ef39f4e2f3c
+
+# Check 10: one independent read of 2a9f66da, 116aa235, 54d5b49c and this file
+No defects. Risks and nits recorded:
+- the synthetic host test compares the catalog with a table by the same author; only the original-backed
+  run (check 3) and sh_model.py (check 4) catch a shared wrong value, and both pass;
+- the host test's line builder is a copy; the linked check confirms both texts are in each stage;
+- crc_before accepts a call by its result going into boot_crc without naming the target; boot_crc has one
+  assignment, so this is accepted as is;
+- if an earlier catalog ever changed this program's bytes, the screen would say KEPT and the apply refuse;
+  no current catalog names this program (same design as memory fit);
+- TOY_LOW_KEEP unset at commit 2 was not rebuilt: the source supports unchanged bytes (everything added
+  is preprocessed out at 0, no __LINE__/__FILE__ in the stage, the config prints only TOY_LOW_KEEP=1);
+- check 6's lists show 24 of 28 offsets; the other four are the stage-length words named above.

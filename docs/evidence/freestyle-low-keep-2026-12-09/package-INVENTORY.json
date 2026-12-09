@@ -1,0 +1,291 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-Freestyle-Low-Keep-09DEC2026-1149-CST-116aa23527c4.zip",
+  "prepared": "2026-12-09 11:49 CST (America/Chicago)",
+  "round": "Freestyle Scooter (PAL): keep the readers' low area (docs/freestyle-low-keep-spec.md)",
+  "source_commit": "116aa23527c4f47f2252484d7b98daa9c8feb54a",
+  "packaged_at": "0106a46bf4a34eb2f0613ea12902611d4e165952",
+  "gui": {
+    "build": "2ef39f4e2f3c",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 2ef39f4e2f3c15a50a6e04d36e649d839ee41f9b: PASS; K-UI 2ef39f4e2f3c's own admission functions admit each of the six as round 1's file (tests/test_startup_fixes_admission.py); the CD music route check passes with the new reader"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-physical.kui",
+      "bytes": 102716,
+      "sha256": "bfc271627d22a30b20eb91f1aca835292e3f0c33eb73bce6016dc944dd928b84",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 102652,
+        "crc32": "edcd8f83"
+      },
+      "route": "Background loading Off, Virtual VMU Off",
+      "replaces": {
+        "sha256": "0a08c6e508717408adbd66d9bafb7a8c5fec15461d0749fc19515e1d693a743a",
+        "bytes": 102252,
+        "build": "6df3ccca1988",
+        "payload_bytes": 102188,
+        "crc32": "2582796c"
+      },
+      "screen_build": "f8807cb16561",
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CE442A8",
+      "retained_game_time_files": {
+        "resident-ide.bin": "8f6a542fc1ab98b2b69f08c7f337d8a94bf7b2b04bc3e337c6ea481c2448cf19",
+        "resident-sci.bin": "7f3228be6790fb56821df711c87b630e478ed1ba1be40463d6069a30ead120d5",
+        "resident-scia.bin": "fe758a9f0449b46249dbe18c31d3bf2e41dc633d3cb9a6ed306e883144d5812b",
+        "resident-scif.bin": "f0e778a04725531cb17e58b24d67890e83d207f21b090c8c289e19bc1e16b854"
+      },
+      "status": "replaced: the start-up fixes round 1 reader with the low-area keep list in the stage only; residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 116aa23527c4f47f2252484d7b98daa9c8feb54a (tool at 116aa23527c4f47f2252484d7b98daa9c8feb54a)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 74476,
+      "sha256": "108f52509a6357aec454ee49730e220386584179b5ee55b9351cd1d1b596c88d",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 74412,
+        "crc32": "beca2782"
+      },
+      "route": "New (X), Virtual VMU Off, CD music Off, when the combined module refuses the game",
+      "replaces": {
+        "sha256": "848e0346084c99cf3105a4781e3acefb1d125705a34a122e7161a3d2bb7d2a77",
+        "bytes": 73988,
+        "build": "6df3ccca1988",
+        "payload_bytes": 73924,
+        "crc32": "d2c26361"
+      },
+      "screen_build": "e5af01888606",
+      "recorded_source": "bcbd183be2f94b56ae257b0b2b3e0175cc39a9c2",
+      "stage_end": "8CE3D488",
+      "retained_game_time_files": {
+        "resident-sci.bin": "240fdcbdab1edcad9e17bf0e525399d9d910629d25e6032ca3e24078e204d7ab"
+      },
+      "status": "replaced: the start-up fixes round 1 reader with the low-area keep list in the stage only; residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 116aa23527c4f47f2252484d7b98daa9c8feb54a (tool at 116aa23527c4f47f2252484d7b98daa9c8feb54a)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-dual.kui",
+      "bytes": 315348,
+      "sha256": "2c69b5987646c78c8260d18a82ec7d9d84b58780008647ce0100493233516f56",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 315284,
+        "crc32": "09526b2c"
+      },
+      "route": "New (X), Virtual VMU On (and Virtual VMU Off when the combined module admits the game)",
+      "replaces": {
+        "sha256": "a8089509cf18f5c6588e63127a701402649f58e9b7340fac9db760aff660ed5a",
+        "bytes": 314852,
+        "build": "6df3ccca1988",
+        "payload_bytes": 314788,
+        "crc32": "5e63d0b4"
+      },
+      "screen_build": "f8807cb16561",
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CEC4BC8",
+      "retained_game_time_files": {
+        "native-ra-aux.bin": "bcd2d79ec6c60962e5a89d7492750231b8a554e0f3a5b7935cf98732bebac073",
+        "native-ra-aux.reloc": "a07740a1138ae855939308a41c541faf09879344e4da5129d2966f738794909e",
+        "native-worker.bin": "2279920728e94c48821035bb4a6bbbfac87258aa8084a8747dad6f8227d8a693",
+        "native-worker.reloc": "aa7a1dda78bb0cb70ec0bb9740dcc8ad2072a2ff85226f41203bf4a1738836d0",
+        "resident-legacy.bin": "ed50975b93354452ad2c1b8e7c3fdc47869885e173739040b1219d2c1b53b722",
+        "resident-sci.bin": "1a9dc592fc6fe92629f48080ecd531519c2903c94c453e193eee290e454b65b0",
+        "vmu-sd-profile.bin": "147eb84a549e91b8121f363980f601bd2d80212c880f24ffeaa4fb180b6e9860",
+        "worker.bin": "5af51f11805f5418c2849988c4e62a924862fd4b89dc7d93883bbaddd7cbe668"
+      },
+      "status": "replaced: the start-up fixes round 1 reader with the low-area keep list in the stage only; residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 116aa23527c4f47f2252484d7b98daa9c8feb54a (tool at 116aa23527c4f47f2252484d7b98daa9c8feb54a)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-dual-a1.kui",
+      "bytes": 315380,
+      "sha256": "d5a0aca13c932ab8762d3993c7ef18f692a6a1dbee29af0a02d1931e64b44571",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 315316,
+        "crc32": "204979bb"
+      },
+      "route": "the same, with the game's Virtual VMU card in A1",
+      "replaces": {
+        "sha256": "aafe03ab6496261bf853b25365b2662ec206b031b85f93754db97a6748a62d1c",
+        "bytes": 314884,
+        "build": "6df3ccca1988",
+        "payload_bytes": 314820,
+        "crc32": "5cfa2fae"
+      },
+      "screen_build": "9e3295bcfaec",
+      "recorded_source": "ec04bb0be564015650d79b61fad85f914ad502b0",
+      "stage_end": "8CEC4BE8",
+      "retained_game_time_files": {
+        "native-ra-aux.bin": "bcd2d79ec6c60962e5a89d7492750231b8a554e0f3a5b7935cf98732bebac073",
+        "native-ra-aux.reloc": "a07740a1138ae855939308a41c541faf09879344e4da5129d2966f738794909e",
+        "native-worker.bin": "e7e2cd6ac81c069b39b2eecd852c7a3e8c00a627ed9e8d0a1995a0c7f69a2521",
+        "native-worker.reloc": "db6b7b5ef209c320a305fb43cb62af7b3cbe89a939ba8699d7d65049498ae74c",
+        "resident-legacy.bin": "0be696412c177c89209c9eb6b40749f19e2d4bf0493a8a17d03bb179feeae820",
+        "resident-sci.bin": "39db0ec311f7237b6d5ab6c05f389e55f49df320dd9dabf39941453b55bdf63d",
+        "vmu-sd-profile.bin": "147eb84a549e91b8121f363980f601bd2d80212c880f24ffeaa4fb180b6e9860",
+        "worker.bin": "118d3853b44f5282359c87643fe8286672f7f470d19a02c20d253b6ffedb424d"
+      },
+      "status": "replaced: the start-up fixes round 1 reader with the low-area keep list in the stage only; residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 116aa23527c4f47f2252484d7b98daa9c8feb54a (tool at 116aa23527c4f47f2252484d7b98daa9c8feb54a)"
+    },
+    {
+      "path": "KUI/apps/games/zso-boot.kui",
+      "bytes": 63964,
+      "sha256": "da17b06684fc4f8e5c4fe5c24e5edaf10761a011826b3eba8a6d7b72f09019cd",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 63900,
+        "crc32": "f4d40562"
+      },
+      "route": ".zso images",
+      "replaces": {
+        "sha256": "e2eb2d850267f0df0ada005613aec0187dce064170f52a5aad44167c1a503fbe",
+        "bytes": 63484,
+        "build": "6df3ccca1988",
+        "payload_bytes": 63420,
+        "crc32": "953b2817"
+      },
+      "screen_build": "f8807cb16561",
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CE3A2C8",
+      "retained_game_time_files": {
+        "resident-sci.bin": "406306544657f7e84f4065b4ead7e4ec61dfbb597bf7cd3dc56299fa06afd352"
+      },
+      "status": "replaced: the start-up fixes round 1 reader with the low-area keep list in the stage only; residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 116aa23527c4f47f2252484d7b98daa9c8feb54a (tool at 116aa23527c4f47f2252484d7b98daa9c8feb54a)"
+    },
+    {
+      "path": "KUI/apps/games/lzo-boot.kui",
+      "bytes": 64736,
+      "sha256": "918719f6f4f2bacde15392d4e7b7ff4037a693d4871e91f5db2ba5d6c6fcb8c3",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 64672,
+        "crc32": "77e1ade5"
+      },
+      "route": ".lzo images",
+      "replaces": {
+        "sha256": "32c6356c89382e1caf2c4cbbdeb93337e2bea3b525121772a76bdb20d91767cf",
+        "bytes": 64256,
+        "build": "6df3ccca1988",
+        "payload_bytes": 64192,
+        "crc32": "44177bb7"
+      },
+      "screen_build": "f8807cb16561",
+      "recorded_source": "e79da8cee44d95cda518721df7a97a83965ee2c3",
+      "stage_end": "8CE3A5C8",
+      "retained_game_time_files": {
+        "resident-sci.bin": "5a94e5d76d96d1b22929494520db917c273871ff7c69a904527fbf1dce807558"
+      },
+      "status": "replaced: the start-up fixes round 1 reader with the low-area keep list in the stage only; residents, worker and relocation tables are its bytes",
+      "recipe": "python3 tools/build_startup_fixes.py OUT --revision 116aa23527c4f47f2252484d7b98daa9c8feb54a (tool at 116aa23527c4f47f2252484d7b98daa9c8feb54a)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 363232,
+      "sha256": "43bc1b89ed6928e90322ba5993daa675ae27e0a0ab12638e80a7ca0d7a363031",
+      "runtime": {
+        "build": "116aa23527c4",
+        "payload_bytes": 363168,
+        "crc32": "cfa8f7e1"
+      },
+      "route": "New (X), CD music On",
+      "replaces": {
+        "sha256": "d7defb965bc6a5ba79244a1357a774d937df15555ef53727e845031986b4bf70",
+        "bytes": 362864,
+        "build": "36d3b303a1cd",
+        "payload_bytes": 362800,
+        "crc32": "ad1d95f1"
+      },
+      "status": "replaced: the E1 CD music reader 36d3b303a1cd with the low-area keep list in the stage; its play-time parts are its bytes apart from the build label (and the relocation header's hash of the worker that carries it)",
+      "recipe": "docs/evidence/cdda-e1-round/build.sh's make line plus TOY_LOW_KEEP=1, BUILD_ID=116aa23527c4, at 116aa23527c4f47f2252484d7b98daa9c8feb54a"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-physical.kui",
+      "bytes": 102252,
+      "sha256": "0a08c6e508717408adbd66d9bafb7a8c5fec15461d0749fc19515e1d693a743a",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 102188,
+        "crc32": "2582796c"
+      },
+      "status": "to go back: the file this round replaces"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-standalone.kui",
+      "bytes": 73988,
+      "sha256": "848e0346084c99cf3105a4781e3acefb1d125705a34a122e7161a3d2bb7d2a77",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 73924,
+        "crc32": "d2c26361"
+      },
+      "status": "to go back: the file this round replaces"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-dual.kui",
+      "bytes": 314852,
+      "sha256": "a8089509cf18f5c6588e63127a701402649f58e9b7340fac9db760aff660ed5a",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 314788,
+        "crc32": "5e63d0b4"
+      },
+      "status": "to go back: the file this round replaces"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-dual-a1.kui",
+      "bytes": 314884,
+      "sha256": "aafe03ab6496261bf853b25365b2662ec206b031b85f93754db97a6748a62d1c",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 314820,
+        "crc32": "5cfa2fae"
+      },
+      "status": "to go back: the file this round replaces"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/zso-boot.kui",
+      "bytes": 63484,
+      "sha256": "e2eb2d850267f0df0ada005613aec0187dce064170f52a5aad44167c1a503fbe",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 63420,
+        "crc32": "953b2817"
+      },
+      "status": "to go back: the file this round replaces"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/lzo-boot.kui",
+      "bytes": 64256,
+      "sha256": "32c6356c89382e1caf2c4cbbdeb93337e2bea3b525121772a76bdb20d91767cf",
+      "runtime": {
+        "build": "6df3ccca1988",
+        "payload_bytes": 64192,
+        "crc32": "44177bb7"
+      },
+      "status": "to go back: the file this round replaces"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 362864,
+      "sha256": "d7defb965bc6a5ba79244a1357a774d937df15555ef53727e845031986b4bf70",
+      "runtime": {
+        "build": "36d3b303a1cd",
+        "payload_bytes": 362800,
+        "crc32": "ad1d95f1"
+      },
+      "status": "to go back: the file this round replaces"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 2ef39f4e2f3c), retail-boot.kui, every other reader, adapter and helper, banks and selection records, settings, STREAM.TXT, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the Diagnostics page's first line after the cold boot: Running K-UI 3.0 RC1 SD runtime build 2ef39f4e2f3c",
+  "console": "not run on a console"
+}
