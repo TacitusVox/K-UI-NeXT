@@ -1,0 +1,34 @@
+rows: 426
+switch off: 426 of 426 rows equal round D-1's corpus-on.json (its 16 columns); records 164
+switch on, reader without bit 31: 426 of 426 rows equal round D-1's corpus-on.json (its 16 columns); records 164
+switch on, with bit 31: records 164 -> 194; new 30, all among the 59: True; other rows changed: 0
+  002-T36813D-05-102-DALMATIANS                                  record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE              record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE              record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE                record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  052-T40509D-50-AQUA-GT                                         record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  054-T9708D-50-ARMY-MEN-SARGES-HEROES                           record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  055-T-9715N-ARMY-MEN-SARGES-HEROES                             record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  056-T-9715N-ARMY-MEN-SARGES-HEROES                             record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  1174-T17726D-50-SOLDIER-OF-FORTUNE                             record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  1221-T17713D-50-SPEED-DEVILS-ONLINE                            record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES          record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES          record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  1313-T15123N-TEST-DRIVE-LE-MANS                                record family 5 kind 1 layout 3 tail False layout rule 0 proof True replay True meets stage False small False
+  1326-T45002D-05-ROGUE-SPEAR                                    record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  142-T36814D-87-CHICKEN-RUN                                     record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  143-T36814D-05-CHICKEN-RUN                                     record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  144-T36811N-CHICKEN-RUN                                        record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  251-T36813D-50-102-DALMATIANS                                  record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  252-T36803N-102-DALMATIANS                                     record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  464-T40214D-50-FREESTYLE-SCOOTER                               record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  465-T40604N-FROGGER-2                                          record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  522-T9503D-THE-GRINCH                                          record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  523-T9512N-THE-GRINCH                                          record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000                   record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small True
+  605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000                     record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small True
+  668-T15111D-50-LE-MANS-24-HOURS                                record family 5 kind 1 layout 3 tail False layout rule 0 proof True replay True meets stage False small False
+  677-T15108D-LOONEY-TUNES-SPACE-RACE                            record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  691-T10001D-50-MTV-SPORTS-SKATEBOARDING                        record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  692-T10004N-MTV-SPORTS-SKATEBOARDING                           record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False
+  765-T1404N-MS-PAC-MAN-MAZE-MADNESS                             record family 5 kind 1 layout 3 tail False layout rule 0 proof False replay True meets stage False small False

@@ -1,0 +1,7 @@
+2.01 scan FOUND: 59; bottom_code_valid with the 2.01 tables: 59; equal to the 59: True; any of the other 367: 0
+2.01 scan answers on the other programs: [0]
+plain scan FOUND: 319 (families [1, 3]); bottom_code_valid with the reviewed tables: 319; in the 59: 0
+  allocate fixed word +0x1A                K-UI scan refuses, stage refuses
+  release fixed word +0x40                 K-UI scan refuses, stage refuses
+  allocate role literal +0x44              K-UI scan refuses, stage refuses
+  6703 in the 2.01 head (release +0x0A)    K-UI scan refuses, stage refuses
