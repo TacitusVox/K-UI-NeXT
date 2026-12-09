@@ -5,6 +5,15 @@ Status: **study and spec, 8 December 2026. Documentation only: nothing is
 built and nothing was run on a console. H2's builds wait for H1's console
 result.**
 
+**Update, 9 December 2026:** H2-A ran on the console
+([result](cdda-h2a-result.md)). Boku Doraemon and Rayblade played with no
+page; whether either started again is not yet known. Section 2.4 is
+corrected: Sengoku Turb F.I.D's dispatcher start is the first step of a
+hand-over. It loads `loader_<n>.bin` to `8CE00000`, shuts down and jumps
+there, and its soft reset calls `loader_1st`. The disc is one of several
+programs, and its row has nothing to carry. Section 5.9's decision on "the
+case with no shutdown" does not apply.
+
 **Update, 8 December 2026, 19:25 CST:** H2-A is built and delivered
 (`201d5199b434`, against fix A's reader `1d54e56020a9`):
 [cdda-h2a-delivery.md](cdda-h2a-delivery.md). Not yet run on a console.
@@ -269,6 +278,13 @@ interrupts. The three read [program]:
   - Otherwise it calls `8C010A78`, the shutdown and exit.
 - **A menu** at `8C011A18`: on a button, the cursor's entry becomes the
   state. Which menu this is, and whether play reaches it, was not read.
+
+**Corrected 9 December 2026** ([H2-A's result, section 2](cdda-h2a-result.md#2-what-sengokus-menu-does-program)):
+read to its end, the dispatcher's start is the first step of a hand-over.
+After it the state's loader is read to `8CE00000`, the shutdown runs and
+the menu jumps there. State 16 is `loader_1st`. So neither caller above
+starts this program again: each hands over to another program after the
+start.
 
 So the controller driver is started again while it runs, as the stops
 study found.

@@ -62,7 +62,12 @@ Later on 8 December:
   Rayblades and Sengoku Turb: the start again takes the lease back instead
   of stopping with 0x100. All four starts also refill the vector table, so
   the music is expected to stop after it until H2-B
-  ([delivery](cdda-h2a-delivery.md)). Not yet run on a console.
+  ([delivery](cdda-h2a-delivery.md)). On the console, 9 December
+  ([result](cdda-h2a-result.md)): Boku Doraemon and Rayblade played with
+  no page, and asked for no CD track (whether either started again is
+  asked). Sengoku Turb F.I.D is a disc of several programs: its menu hands
+  each part to a loader program, whose read over the reader's memory is
+  refused by design. It joins those discs below.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -286,7 +291,8 @@ Group A's 45 soundtrack discs after it [count, console]:
 | On their own adapters (MDK2's two, the US Toy Commander) | 3 |
 | Fail on the CD music reader and on the installed New readers alike (the three demo discs, Panzer Front); Quake III (its PAL disc run on this reader, the US one not); Smash Pack on its own modules | 7 |
 | Not known (Spec Ops) | 1 |
-| Titles not tried (Sengoku Turb F.I.D, Toy Ranger) | 2 |
+| A disc of several programs, found 9 December: stops when its menu starts a part (Sengoku Turb F.I.D) | 1 |
+| Titles not tried (Toy Ranger) | 1 |
 
 **1b. Fix what the sweep shows, one cause a round.** The causes that can be
 named now:
@@ -297,7 +303,7 @@ named now:
 | The US Toy Commander still takes its old adapter | 1 | A K-UI route change; the reader's rule already knows the US program. **Built in round 1** (`a148f332`, with Virtual VMU Off; with it On the adapter stays, as it has a virtual VMU); console test pending |
 | An AUDIO64 MIDI/DA hybrid | 2 | Its own driver reading |
 | No two stream ports free: Bangai-O (3 discs, one run), Jet Coaster Dream 2 (run), Coaster Works (2, the US one run), Jet Coaster Dream | 7 | A study: where else the music's two channels can come from. The largest single cause in group A now |
-| A disc of several programs, whose menu starts the games: Dorimaga GD Vol 1, DreamOn 4, Generator | 3 run; about twenty such discs in the 426 by title [estimate] | **Not CD music work**: they fail the same with CD music Off (the owner, 4 December). A reader with a worker stops, by design, when a game starts another program [code]. They need a stage for the disc's launcher, as Sega Smash Pack has: a design of its own, not planned here |
+| A disc of several programs, whose menu starts the games: Dorimaga GD Vol 1, DreamOn 4, Generator, Sengoku Turb F.I.D | 4 run; about twenty such discs in the 426 by title [estimate] | **Not CD music work**: the first three fail the same with CD music Off (the owner, 4 December); Sengoku Turb F.I.D was not tried Off. A reader with a worker stops, by design, when a game starts another program [code]. Sengoku's menu reads each part's loader to `8CE00000` and jumps there; its loader's read of a 4.8 MB program was refused over the reader's lease ([H2-A's result](cdda-h2a-result.md)). They need a stage for the disc's launcher, as Sega Smash Pack has: a design of its own, not planned here |
 | Panzer Front's black screen | 1 | **Not the CD music reader's**: the same with CD music Off. A diagnosis of the New readers, with its program on the host; not planned here |
 | Kitahe's screen fault | 1 | Whether it comes again, and with CD music Off |
 | AICADRV runs (Dreamcast Generator) | 1 | A study of AICADRV, which hands all 64 channels out in turn. 13 of its 21 discs are in F, so it comes late. Generator does not start yet (above) |
@@ -566,8 +572,8 @@ is one launch of a minute or so, with nothing to play:
 
 ## Not established
 
-- Whether the rest of group A plays: the regional copies, Sengoku Turb
-  F.I.D, Toy Ranger and the discs with one to three tracks. Group A's 82 is
+- Whether the rest of group A plays: the regional copies, Toy Ranger and
+  the discs with one to three tracks. Group A's 82 is
   a count of programs that pass the checks; the sweep showed that it holds
   launchers of demo discs as well as loaders such as Quake III's.
 - What Kitahe's screen fault is. (Spec Ops: answered 8 December, it

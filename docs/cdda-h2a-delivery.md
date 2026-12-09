@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # Fix H2-A: delivery (CD music reader only)
 
-Status: **delivered 8 December 2026, 19:25 CST. Not yet run on a
-console.**
+Status: **delivered 8 December 2026, 19:25 CST. Run on the console 9
+December: Boku Doraemon and Rayblade played with no page. Sengoku Turb
+F.I.D is a disc of several programs; it stopped at its menu's hand-over,
+not at H2-A ([result](cdda-h2a-result.md)).**
 Spec: [cdda-h2-spec.md, section 5](cdda-h2-spec.md#5-fix-h2).
 Evidence: `docs/evidence/cdda-h2a/`.
 
