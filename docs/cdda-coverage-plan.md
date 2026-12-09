@@ -79,8 +79,9 @@ The same day, groups E and F were sized ([study](cdda-ef-sizing-study.md)),
 and the first rule it found, E1, has a written spec: K-UI and the CD music
 reader learn the second allocator build, syMalloc 2.01
 ([spec](cdda-e1-allocator-spec.md)). Not built. Its estimate: about 9
-games (about 16 discs) playable with CD music On, and music heard in about
-2 at the first run, 3 in the end [estimate].
+games (6 to 13), about 16 discs (about 12 to 24), playable with CD music
+On, and music heard in about 1 to 2 at the first run, 2 to 3 in the end
+[estimate].
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -492,9 +493,9 @@ study's question, not answered here.
   contract, the release hook's register). Worth a round of its own.
   **Specified 9 December** ([spec](cdda-e1-allocator-spec.md)): a new
   record form, a bit the CD music reader publishes, and both modules in one
-  ZIP. Not built. Estimate: about 9 games (6 to 13), about 16 discs,
-  playable with CD music On; music heard in about 2 at the first run, about
-  3 in the end [estimate].
+  ZIP. Not built. Estimate: about 9 games (6 to 13), about 16 discs (about
+  12 to 24), playable with CD music On; music heard in about 1 to 2 at the
+  first run, 2 to 3 in the end [estimate].
 - For 60 more, the start-up call is not proved (45) or proved twice (15).
   21 of them (18 with four or more tracks) pass every other check. A
   looser local proof opens none to group A. The lever would be to learn

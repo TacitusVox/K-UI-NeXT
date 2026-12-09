@@ -14,9 +14,13 @@ K-UI and the CD music reader learn the second allocator build, syMalloc
 Written on Opus at max effort, ultracode on (the owner's setting): five
 host readers in one workflow (the build's code in the programs, K-UI's
 consumers, the reader's consumers and room, the 28 discs, the console base
-rates), then one review workflow of this document. The review is running
-as this version is committed; its findings and fixes follow in the next
-docs commit. No mutation testing, by the owner's word of 8 December.
+rates), then one review workflow of this document, on the session model
+(not Fable): six read-only lenses (K-UI citations, reader citations,
+consumer completeness, the 2.01 facts, the estimate, AGENTS.md and the
+design), then three skeptics on every serious finding. Of 68 findings, 32
+serious ones held and are fixed here; 4 were refuted; the 32 small ones
+(line numbers and wording) are fixed too. No mutation testing, by the
+owner's word of 8 December.
 
 Baseline:
 - K-UI `945f4e0a836c` (round D-1), installed. Its sources are unchanged at
@@ -44,15 +48,18 @@ Evidence: [`evidence/cdda-e1-spec-2026-12-09`](evidence/cdda-e1-spec-2026-12-09/
 
 - **What the rule opens.** 59 discs carry syMalloc 2.01 [program]. K-UI
   finds no allocator in them, so with CD music On it refuses all 59 before
-  launch today [code]. With the rule, K-UI would hand **28 of them (16
-  games)** to the CD music reader [count]. The other 31 stay refused by
+  launch today [code]. With the rule, **28 of them (16 games)** pass
+  K-UI's program checks for the CD music reader [count: the sizing study's
+  trial scanner as a stand-in; check 1 counts the scan as specified]. At
+  launch K-UI refuses one, Rogue Spear, on the reader's track map [record],
+  so **27 discs (15 games)** reach the reader. The other 31 stay refused by
   later checks, with today's text.
 - **The estimate** ([8](#8-the-estimate)):
   - **Playable with CD music On: about 9 games (6 to 13), about 16 discs
-    (11 to 24).**
-  - **Music you can hear: about 2 games at the first run, about 3 after
-    fixes (0 to 5).** Ms. Pac-Man Maze Madness is the most likely, then
-    Freestyle Scooter, Speed Devils Online and Aqua GT.
+    (about 12 to 24).**
+  - **Music you can hear: about 1 to 2 games at the first run, about 2 to 3
+    after fixes (0 to 5).** Ms. Pac-Man Maze Madness is the most likely,
+    then Freestyle Scooter, Speed Devils Online and Aqua GT.
   - Most of the rest have no game music on CD: one spacer track, or one
     track of 72 to 78 seconds. For them the gain is that CD music On no
     longer stops the launch.
@@ -64,8 +71,9 @@ Evidence: [`evidence/cdda-e1-spec-2026-12-09`](evidence/cdda-e1-spec-2026-12-09/
   one K-UI knows: on a host model, 12,000 random calls left the same heap
   in both [count]. Only the code's shape differs: allocate starts 2 bytes
   later, release keeps the saved interrupt mask in R5 where the reviewed
-  build uses R7, and the start-up calls release through the table
-  [program].
+  build uses R7, and the initializer calls release with a `jsr` through
+  the table (PR = initializer+0x42), where the reviewed build tail-branches
+  to it through a thunk [program].
 - **The design** ([3](#3-the-rule)). A new allocator family and layout (5
   and 3), which every existing check refuses until it is taught. One switch
   keeps every other reader's bytes. The CD music reader publishes one new
@@ -77,11 +85,17 @@ Evidence: [`evidence/cdda-e1-spec-2026-12-09`](evidence/cdda-e1-spec-2026-12-09/
   [count, estimate]. The stage gets the new build's exact code tables and
   four small branches: about 0.5 to 1.2 KB of its 177 KB free [estimate].
 - **Delivery.** A new K-UI with the new reader, in one manual-copy ZIP. The
-  installed K-UI ignores the new bit, so the reader alone changes nothing
-  [code].
-- **The biggest risk.** A hook on the new code that the host model got
-  wrong. It would stop all 28 at the same place, most likely with a page:
-  one fix round, not 28 losses.
+  installed K-UI ignores the new bit, so the reader alone admits none of
+  the 59 [code]. It still changes one thing for every game whose allocator
+  it hooks (TAIL32 and DIRECT32): its release hook also writes the saved
+  interrupt mask to R5, so after a free(NULL) R5 holds the mask, not the
+  caller's value (3.6).
+- **The biggest risk.** A mistake on the new code that the host checks
+  missed would stop all 27 the same way. In the release hook's mask (the
+  hook runs at every free): a hang or misbehaviour with no page, at the
+  first free. In the stage's tables, budget or allocator steps: a page
+  before play (6 with 0x60 to 0x64, or 9 with 5). Either is one fix round,
+  not 27 losses.
 
 ## 1. The second build, read from the programs
 
@@ -119,7 +133,9 @@ Offsets from the initializer [program, 59 of 59]:
   +0x24, bytes +0x28, copy +0x2C, the dispatch cell at sentinel−4
   [program, 59 of 59].
 - All 59 initializers are 4-aligned [program].
-- The calling convention is the reviewed build's [count: `sh4equiv.py`]:
+- The calling convention is the reviewed build's [count: `sh4equiv.py`
+  for R0 to R15, PR and SR; program for MACH, MACL and GBR, which no
+  instruction in the module reads or writes]:
   - allocate takes R4 = bytes and returns R0; release takes R4 = a pointer
     or 0;
   - both change R0 to R7 and T, and keep R8 to R15, PR, MACH, MACL and
@@ -148,8 +164,9 @@ Offsets from the initializer [program, 59 of 59]:
 - So two words differ. The second loads the mask from its new place,
   release+0xB4. The sixth is `mov r0,r5` where the reviewed build has
   `mov r0,r7`: the saved interrupt mask goes to R5.
-- Both builds can be resumed at release+0x20, as the reader's hook does
-  [program].
+- Both builds can be resumed at release+0x14 (the code's `release+20u`,
+  decimal), as the reader's hook does [code:
+  `vmu_native_passive_stage.inc:542`].
 - From release+0x14, 2.01 reads R5 before writing it, and never reads R7 or
   R3 first. The reviewed build reads R7, and never R5 first [count:
   `liveness.py`].
@@ -159,9 +176,14 @@ Offsets from the initializer [program, 59 of 59]:
 - It writes the same cells as the reviewed one [program].
 - It reaches release by a `jsr` through the table: PR at release is the
   initializer+0x42, with 8 more bytes on the stack. The reviewed build
-  branches to release with the caller's PR [program].
-- Its first six words are the reviewed six in another order [program].
-  H2-A's check of that order (`native_restart_init_holds`,
+  tail-branches (`bra` at +0x42) to a thunk that jumps through the same
+  table entry, so its release runs with the caller's PR [program].
+- Its first six instructions are the reviewed six in another order
+  [program]. The two literal loads keep their registers and targets
+  (begin_cell into R3, begin_copy_cell into R2), but their displacements
+  differ (`d348` and `d248` against the reviewed `d347` and `d249`), and
+  `741f` moves from the third word to the fourth. H2-A's check of that
+  order (`native_restart_init_holds`,
   `src/loader/native_heap_restart_stage.inc:37-53`) and step 3a's return
   check (`src/loader/native_heap_restart_worker.inc:111-112`) refuse this
   build [code].
@@ -171,8 +193,8 @@ Offsets from the initializer [program, 59 of 59]:
 ### 1.6 The reader's hook today
 
 - The release hook (`src/loader/vmu_native_passive_hooks.S:354-368`)
-  replays the first words with the saved mask in R7 only, then resumes the
-  game's release at +0x20 [code].
+  replays the first ten words with the saved mask in R7 only, then resumes
+  the game's release at +0x14 (`release+20u`) [code].
 - On 2.01 that leaves the interrupt mask wrong after a free. In the host
   model it was right in 15 of 300 calls, only where the caller's R5
   happened to hold it [count]. Adding `mov r0,r5` gives 300 of 300 on both
@@ -242,7 +264,12 @@ direct; none uses the tail wrapper [count]. The rule keeps it so:
   family 5, so a tail-form call is named kind 4, never mistaken for kind 1;
 - the family-5 branch of `heap_schema` refuses a tail-form call.
 
-K-UI then builds no record for one, and every decoder refuses one.
+K-UI then builds no record for one, and every decoder refuses one. Both
+decoders that learn family 5 build with `KUI_NATIVE_TAIL_HEAP_PROOF` 1
+(`vmu_native_heap.h:43-47`), so the call test is live in each: K-UI's
+resolution cache is a digest object (`Makefile.dc:270-272`) [code], and
+the CD music stage is compact and dual [inference from its recipe; check 1
+confirms it from the build].
 
 ### 3.2 The gate
 
@@ -279,10 +306,11 @@ K-UI then builds no record for one, and every decoder refuses one.
   beside `proof_allowed` (:341-342). So only the CD music reader, only with
   Virtual VMU Off.
 - `heap_v201` goes to the builder as **its own argument**, not as a bit of
-  `rules`. Five places treat every bit but the data-word proof's as an exit
-  rule (`vmu_native_resolution_cache.c:246-247, 261-262, 294, 303, 358`).
-  The other entry points (`build` :347, `validate_untrusted` :458) pass
-  false.
+  `rules`. Several places treat every bit of `rules` but the data-word
+  proof's as an exit rule (`vmu_native_resolution_cache.c:246-247` and
+  `261-262`, `bits` at :294 with its uses at :297, :299 and :305, and
+  :358). The other entry points (`build` :347, `validate_untrusted` :458)
+  pass false.
 - **Admission.** `kui_native_reader_admits_sdk_proof`
   (`include/kui/native_sdk_proof_capability.h:17-29`) refuses a family-5
   record unless `kui_native_heap_v201_allowed`. That one function already
@@ -290,16 +318,24 @@ K-UI then builds no record for one, and every decoder refuses one.
   READER_TOO_OLD (:520-529) and the hints
   (`games_native_cache_hint.inc:32`) [code].
 - **Key.** A family-5 record is stored under a repeat-launch key that adds
-  the text "allocator syMalloc 2.01 1" after the proof and rule texts
-  (`src/apps/games_native_repeat.inc:26-42`). K-UI reads two more keys
-  only when `heap_v201`: the 2.01 key, and the 2.01 key with the data-word
-  proof. The key already binds the reader's build and CRC. A separate key
-  is what makes the withdraw value work: under the plain key, a stored
-  family-5 record would still be read.
+  the text "allocator syMalloc 2.01 1" after the proof text
+  (`src/apps/games_native_repeat.inc:26-42`). K-UI reads the 2.01 key only
+  when `heap_v201`, and the 2.01 key with the data-word proof only when
+  `heap_v201 && proof_allowed`, so each withdraw value keeps working alone:
+  admission never checks the proof, and not reading its key is the proof's
+  only withdraw (`games_native_cache.inc:342, 391`). None of the 30 new
+  records takes its layout from a rule [count: the trial's scanner]; a 2.01
+  record whose layout came from rule D2 or D1 is not stored, since no read
+  asks for its key [design]. The key already binds the reader's build and
+  CRC. A separate key is what makes the withdraw value work: under the
+  plain key, a stored family-5 record would still be read.
 - **Log.** "Native reader: allocator syMalloc 2.01", next to the
   data-word and layout-rule lines (:536-543), before the pool rules
-  (:552-573). It cannot be seen on the console: the log of that boot ends
-  at the launch.
+  (:552-573). For a game that starts, it cannot be seen on the console:
+  the log of that boot ends at the launch. For a program refused after the
+  scan (Jeremy McGrath, at the pool rule), it may show with the refusal on
+  Diagnostics [inference; Diagnostics shows a refusal,
+  `cdda-b2-round-1.md:236`].
 - **`.nvr`.** Never stored (the guard at :501-512). It is redundant, since
   nothing is written to the card with Virtual VMU Off (:450).
 - **No new epoch.** Epoch 8 stays. Record kind 6 was added the same way.
@@ -310,9 +346,9 @@ K-UI then builds no record for one, and every decoder refuses one.
 |---|---|---|
 | Installed `945f4e0a836c` | any | Today's. It ignores bit 31 and refuses a family-5 record at `heap_schema` |
 | New | any installed reader (no bit) | Today's. No 2.01 scan, no 2.01 key read. Measured stand-in: 426 of 426 decisions equal round D-1's `corpus-on.json` [count] |
-| New, withdraw value 0 | new | Today's. Not scanned, not read; a stored 2.01 record reads READER_TOO_OLD |
+| New, withdraw value 0 | new | Today's. Not scanned; the 2.01 keys are not read, so a stored 2.01 record is ignored. A family-5 record met under any other key would end READER_TOO_OLD (for the 59 the text still reads today's, `games_native_cache.inc:206-211, 524-526`); none is stored there |
 | New | new, Virtual VMU On or CD music Off | Today's: not asked |
-| New | new, CD music On, Virtual VMU Off | The 2.01 scan, only on the 89 programs where no allocator is found today. It finds the 59 and nothing else. Records 164 → 194 [count] |
+| New | new, CD music On, Virtual VMU Off | The 2.01 scan, only on the 89 programs where no allocator is found today. It finds the 59 and nothing else (the 2.01 tables match the 59 and none of the other 367, 1.1). Records 164 → 194 [count: K-UI's builder with the sizing study's trial scanner as a stand-in; check 1 counts the scan as specified] |
 
 ### 3.3 Shared code, under `KUI_NATIVE_HEAP_V201`
 
@@ -346,8 +382,9 @@ every touched source is the same code as before.
      +18 → +54, +72 and +96 → release+B4, +B8 and +C2 → release+B8;
      release+02, +20 and +A2 → +B4, +2A and +9C → +BC [program].
    - Only `bottom_code_valid` refers to the tables, so they link into the
-     stage and K-UI, not the worker (today only the stage links it)
-     [count].
+     stage and K-UI, not the worker [count]. Today, of the reader's two
+     modules, only the stage links it; K-UI links it through
+     `direct_candidate` (`vmu_native_heap.c:144`).
 4. **`src/core/vmu_native_resolution_cache.c`, `heap_schema`**
    (:132-149): a family-5 branch: layout 3, `metadata_valid`, an
    initializer slot, and not `call_is_tail`. All 30 new records have a slot
@@ -380,15 +417,18 @@ Under the switch and `KUI_NATIVE_EXIT_RULES` (K-UI's objects only, as
      before launch what the stage would refuse after the bootstrap.
    - Then the slot and the call as for the reviewed build, with the same
      rules: more than one copy is ambiguous; of several slot words, exactly
-     one proved call (:179-207). 11 of the 59 have two slot words, and the
+     one proved call (:176-210). 11 of the 59 have two slot words, and the
      rule chose one in each [count]. NBA Hoopz's two discs have none and get
      no record.
-2. **The builder** (`discover()`, `vmu_native_resolution_cache.c:240-273`):
+2. **The builder** (`discover()`, `vmu_native_resolution_cache.c:238-311`):
    only when asked, and only where the plain scan and the reviewed second
-   start found nothing (after :255, before :262):
-   `if(heap == NONE && heap_v201) heap = kui_vmu_native_heap_discover_v201(…)`.
-   `release_window` (:226-237) takes the family: `6503` for family 5,
-   `6703` otherwise.
+   start found nothing (after the reviewed block's `#endif` at :265, before
+   the arena branch at :266):
+   `if(heap==NONE && heap_v201 && kui_vmu_native_heap_discover_v201(…)==FOUND) heap=FOUND;`.
+   The 2.01 scan fills its own result, and the builder takes it only when
+   FOUND: any other 2.01 answer leaves NONE, so the arena plan runs as
+   today. `release_window` (:226-237) takes the family: `6503` for family
+   5, `6703` otherwise.
 3. **The plain scan stays as it is,** `kui_vmu_native_heap_discover`, for
    `vmu_native_exit.c`, `vmu_native_program.c`, `games_native_vmu.inc`,
    the readers and the reviewed second start.
@@ -426,19 +466,23 @@ Under the switch and `KUI_NATIVE_EXIT_RULES` (K-UI's objects only, as
    the reviewed build's footprint: 0x34 bytes from the sentinel−4, and the
    table's first 8 bytes, the two entries the worker reads.
 6. **The code tables,** `bottom_code_valid` (:613-614, page 6 with 0x63;
-   and :624, with 0x61): the shared 2.01 tables (3.3).
+   and :626-627, with 0x61): the shared 2.01 tables (3.3).
 7. **The stage's own scan stays blind to 2.01.** A 2.01 record that does
    not replay ends with "NO MATCHING NATIVE CACHE - SCANNING"
    (`probe_stage.c:1056-1059`). The stage's scan then finds no allocator,
    and a phase-2 page follows before any patch, lease or allocator call
-   (:1086-1104) [code].
+   (`probe_stage.c:1061-1069`, then `native_cold_discovery.inc:16-27`; the
+   uncached twin at :1086-1104 is not built in this reader) [code].
 
 ### 3.6 The reader's worker
 
 1. **The metadata row** (shared, 3.3). Measured on one compiled object:
    `metadata` −4 bytes, `heap_shapes` +8; net **+4** [count, not linked].
 2. **The release hook** (`vmu_native_passive_hooks.S:354-368`), under the
-   switch: `mov r0,r5` after `mov r0,r7`.
+   switch: `mov r0,r5` directly after the second `mov r0,r7` (:368, after
+   `and #15,r0`), at hook+0x7C. Not after the first (:354): that one holds
+   the whole inherited SR, so R5 would get the wrong mask, with the same
+   size and the same `d204`, and the size checks would not catch it.
    - It fills the 2-byte pad at 0x8C10B902, so the hook stays 0xA8 bytes
      and its literals stay at 0x8C10B904. The load of the resume cell
      changes from `d205` to `d204` [count: scratch assembly].
@@ -448,13 +492,20 @@ Under the switch and `KUI_NATIVE_EXIT_RULES` (K-UI's objects only, as
      differ: R5 after a reviewed free(NULL), and R7 after a 2.01 free(NULL)
      [inference]. In the SH calling convention R0 to R7 belong to the
      callee, so no caller may rely on them. Not measured over callers.
-   - The change reaches the 175 reviewed programs too, in this reader only.
+   - The change reaches every program this reader hooks, not only the 59:
+     the reviewed build (TAIL32, in 175 of the 426 programs) and DIRECT32.
+     Of today's 164 CD music records, 99 are TAIL32 and 64 DIRECT32
+     [count: D-1's `corpus-on.json`]. The hook is installed for every
+     allocator but ARENA (`vmu_native_passive_stage.inc:601-603`) [code].
+     No other reader gets the switch.
    - The comment at :351-353 ("R7 is overwritten by its prologue") names
      both registers.
-3. **Nothing else.** The free check (`vmu_native_passive.c:2067-2097`,
-   `heap_restart_free_admitted`) needs no change: the heap format is the
-   same [count]. Step 3a, the pool watch and the allocation-failure hook are
-   not reached by 2.01 [code].
+3. **Nothing else.** The free check
+   (`kui_vmu_native_readonly_release_check`, `vmu_native_passive.c:2067-2097`,
+   calling `heap_restart_free_admitted`, `native_heap_restart_worker.inc:128-136`)
+   needs no change: the heap format is the same [count], and it expects the
+   resume at release+20 (:133), which 2.01 keeps [code]. Step 3a, the pool
+   watch and the allocation-failure hook are not reached by 2.01 [code].
 
 Design (b) of the reader's study, chosen over:
 - (a) the stage rewriting the hook in place: no worker bytes, but a
@@ -481,6 +532,10 @@ Design (b) of the reader's study, chosen over:
   - its line in `toy-suite-config` appears only when it is set.
 - **The CD music reader's recipe** (H2-A's `build.sh` line) adds
   `TOY_HEAP_V201=1`. No other recipe gets it.
+- **The auxiliary** links no heap code: its sources (`RA_SRC`,
+  `Makefile.vmu-native-readahead:12`, and the toy suite's additions) and
+  its entry (`native_readahead_aux_entry.S`) never name the heap [code]. It
+  needs no switch.
 
 ### 3.8 What stays the same
 
@@ -493,6 +548,10 @@ Design (b) of the reader's study, chosen over:
   except the CD music reader, so none can publish the bit.
 - **The other routes:** Virtual VMU On, CD music Off and the Standard route
   decide as today.
+- **The CD music reader's other games:** as today, except that after a
+  free(NULL) R5 holds the saved mask instead of the caller's value (3.6
+  item 2), on TAIL32 and DIRECT32 programs alike. POD SpeedZone is the
+  console control (7).
 - **The 31 other E1 programs:** after the rule, the 2.01 scan finds their
   allocator, but a later check still refuses them, with today's text: 15
   at the exit check (group B), 2 at the pool rule (group C: Jeremy
@@ -536,9 +595,10 @@ together, then a record:
 
 Then the evidence and the delivery record, in docs-only commits.
 
-Before the build: merge current Main if it moved (AGENTS.md, "VGA in
-native reader tests"), and check that the reader's build inputs otherwise
-equal H2-A's.
+Before the build: run `python3 tools/check_gui_lines.py` from the clean
+checkout and merge any line it names; merge current Main if it moved
+(AGENTS.md, "VGA in native reader tests"); and check that the reader's
+build inputs otherwise equal H2-A's.
 
 ## 5. Checks for the build
 
@@ -548,14 +608,24 @@ December. The originals are read in place, never committed.
 1. **Records over the 426,** K-UI's production code in three states:
    - switch off, and switch on with a reader without the bit: 426 of 426
      equal round D-1's `corpus-on.json`;
-   - switch on with the bit: records 164 → 194. The 30 new ones are E1's:
-     28 for the CD music reader and 2 refused by the pool rule; all kind 1,
-     none tail; 2 through the data-word proof (Test Drive Le Mans, Le Mans
-     24 Hours). Every other row is equal, record digest included;
+   - switch on with the bit: records 164 → 194 (so far counted with the
+     trial's scanner; this check counts them with the production code).
+     The 30 new ones are E1's: 28 for the CD music reader and 2 refused by
+     the pool rule; all kind 1, none tail, none with a rule layout; 2
+     through the data-word proof (Test Drive Le Mans, Le Mans 24 Hours).
+     Every other row is equal, record digest included;
    - each new record replays in the new decoder and encodes to the same
      wire. The decoders without the switch (the installed K-UI's and the
      readers') refuse each one at `heap_schema`;
-   - the stage's own scan finds no allocator in each of the 59.
+   - the stage's own scan finds no allocator in each of the 59;
+   - `KUI_NATIVE_TAIL_HEAP_PROOF` is 1 in both new decoders, read from the
+     build (3.1).
+
+   The runner is round D-1's `docs/evidence/cdda-d1-round/d1_gates.c`. In
+   the switch-on states its `build_layout` call (:81-82) passes `heap_v201`:
+   false without the bit, true with it. Its heap and release columns (:64
+   and :70, with its copy of the reviewed release head, :24-36) keep
+   today's values for the 59; only the record columns change.
 2. **The 2.01 tables on the originals** (the production C):
    `bottom_code_valid` passes all 59 with them and none of the other 367;
    the reviewed tables still pass the 175. Four targeted refusals, each
@@ -564,17 +634,26 @@ December. The originals are read in place, never committed.
    head.
 3. **The allocator steps with each game's own code.** A 2.01 execution
    proof modelled on `tests/test_vmu_native_heap_direct_execution.py`: the
-   stage's sequence (`probe_stage.c:611-640`) with the game's own allocate
+   stage's sequence (`probe_stage.c:611-634`) with the game's own allocate
    and release, for the 28 programs K-UI makes ready. The placeholder lands
    at begin + lease + 64 and the payload at begin + 32; the mask and the
    stack come back.
-4. **The release hook, linked.** `tests/test_native_heap_restart.py` with
-   `harness.c` (the hook at :268-273), extended:
+4. **The release hook, linked.** `tests/test_native_heap_restart.py` (its
+   linked hook copy, `_load_worker` from :263, which asserts that the
+   handler follows the hook) with `tests/native_heap_restart/harness.c`,
+   extended:
    - a 2.01 release (Ms. Pac-Man's own code) through the linked hook, at
      mask 0 and 15, with a pointer and with 0: the mask comes back, and the
      free list equals the game's own release;
    - the reviewed cases as today. If a case compares R5 after a free(NULL),
-     its expected value changes under the switch only.
+     its expected value changes under the switch only;
+   - as H2-A's check 5, with the originals as H2-A supplied them:
+     `tests/test_native_heap_start.py` (H2-A's start rows) and
+     `tests/test_native_heap_routine.py` (H1's routine rows), which run the
+     release hook from the built worker, on the new build and on the
+     control (the same recipe without `TOY_HEAP_V201`); and S's
+     `make -f Makefile.vmu-native-toy-suite native-driver-restart-host-tests`
+     as it stands (it does not run the release hook). None skipped.
 5. **The worker's host build:** the row admits (5, 3), and refuses (5, 1),
    (1, 3), allocate at +0xE2, an unaligned initializer and a dispatch cell
    that is not sentinel−4. The free check accepts a 2.01 lease with the new
@@ -584,10 +663,17 @@ December. The originals are read in place, never committed.
    - no record: today's text;
    - a reader publishing 0x3F: not asked;
    - with the bit: READY, the log line, only the 2.01 key, read back;
-   - withdraw value 0: not read, a stored record READER_TOO_OLD;
+   - withdraw value 0: no 2.01 scan, the 2.01 keys not read, today's result
+     (as `layout_rule_tests`' switch-off case, :1549-1553); a family-5
+     record planted under the plain key: READER_TOO_OLD;
    - Virtual VMU On: not asked;
    - Jeremy McGrath: the log line, then the pool rule;
-   - the 2.01 key with the data-word proof.
+   - the 2.01 key with the data-word proof: READY. It is not read with
+     K-UI's proof switch off (`test_kui_data_word_proof=false`) or its rule
+     bits dropped (`test_kui_exit_rule_bits=0`); each gives today's result,
+     as the data-word and layout-rule tests do (:1463-1472, :1549-1559);
+   - a 2.01 record whose layout came from a rule: READY, and no
+     repeat-launch record written.
 7. **Standing checks:**
    - room and stack from the linked maps (the stop rule in 3.9);
    - readers byte for byte: 3.8's list. The CD music recipe without the
@@ -595,24 +681,70 @@ December. The originals are read in place, never committed.
    - K-UI's objects against `945f4e0a836c` rebuilt: only the objects this
      spec changes differ, besides the build text;
    - the existing tests. `tests/run_native_exit_rules.sh` gets a fifth state
-     with the switch; the four existing states keep their counts (launch
-     check 152,120; layout rules 2,503; builder 12,608; exit rules 82,026;
-     island proof 3,291; hints 1,802; CD music routes 96 and 94)
-     [record: D-1]. Also the heap, bottom-code, heap-bottom, codec,
-     resolution-cache, builder, placement and hint tests,
-     `check_vmu_native_readonly.py` (its head model, :46-61, with the 2.01
-     head) and `stack_depth.py`;
-   - `tests/test_native_stage_discovery_scope.py:292-294` pins
+     with the switch. The four existing states keep their counts
+     [record: D-1's `host-tests.txt`]:
+     - off: launch check 150,093, hints 1,688;
+     - forms: launch check 150,093, hints 1,802;
+     - rules: launch check 151,908, builder 12,070, exit rules 82,026,
+       island proof 3,291, hints 1,802;
+     - layout: launch check 152,120, layout rules 2,503, builder 12,608,
+       exit rules 82,026, island proof 3,291, hints 1,802;
+     - CD music routes 96 and 94.
+
+     In the fifth state the high-bits test
+     (`tests/test_games_native_cache.c:1350`, `0xffffffc0`) publishes bit
+     31, so its key reads change in that state only;
+   - also the heap, bottom-code, heap-bottom, codec, resolution-cache,
+     builder and hint tests, and `stack_depth.py`;
+   - the placement tests under the switch too: build
+     `tests/test_vmu_native_stage_placement.c` and
+     `tests/test_vmu_native_stage_bottom.c` a second time with
+     `-DKUI_NATIVE_HEAP_V201=1` (a second line in
+     `Makefile.vmu-native-compat`'s `native-placement-host-tests`). Each
+     oracle then admits (5, 3) with the reviewed footprint (sentinel−4 for
+     0x34 bytes, the table for 8). The boundary sweeps run also on a (5, 3)
+     fixture whose sentinel and table are RAM addresses, so each byte of
+     the sentinel−4 span and of the table crosses both stage bounds. The
+     existing family sweeps keep their fixture, whose table is 0;
+   - `tools/check_vmu_native_readonly.py` stays as it is: it checks only the
+     read-only worker, which does not get the switch, and it refuses this
+     reader's worker. Check 4 alone checks the changed hook;
+   - `tests/test_native_stage_discovery_scope.py:290-293` pins
      `vmu_native_heap.c` and the bottom-code file. The heap pin is already
      stale [count]; refresh both with this change;
-   - `tests/test_toy_test_switches.py` already fails at `8330abda`, for six
-     shared sources [count]. It is not a gate here;
+   - two tests already fail at `8330abda` and are not gates here:
+     `tests/test_toy_test_switches.py`, for six shared sources; and
+     `tests/test_vmu_native_heap_scan_work.py` (in `make test`), which wants
+     one `struct kui_vmu_native_heap h={0};` in `vmu_native_heap.c` and
+     finds two (:170, :889) [count]. A 2.01 scan written the same way adds
+     a third;
    - the reader's VGA: `make test-game-vga` and
      `tools/check_native_test_vga.py`;
-   - the record: the new reader publishes 0x8000003F; K-UI allows it 0x3F
-     as the combined reader and the 2.01 bit, and 0 to any other module;
-   - production routing with the packaged module and K-UI: the 28 READY on
-     the CD music reader, and the 31 with today's text;
+   - the reader's package, as H2-A's check 6:
+     `python3 tools/runtime_package.py verify` on the new reader, and
+     `tests/test_stage_hook_putback.py`, `tests/test_stage_tv60.py` and
+     `tests/test_stage_memory_fit.py`, each with `--build` on the new build;
+   - the record: `xrl.c` (`docs/evidence/cdda-data-word-round-2`, as H2-A's
+     `build.sh:68` runs it), built with `-DKUI_NATIVE_HEAP_V201=1
+     -DKUI_NATIVE_HEAP_V201_ALLOWED=1` and changed to expect: the new
+     reader publishes 0x8000003F; K-UI allows it 0x3F as the combined
+     reader and 0 as another module; `heap_v201` is true for the combined
+     reader only;
+   - production routing on the actual programs: K-UI's launch check built
+     as `games_retail.o` is built (`Makefile.dc:279`, 282-287 and 291-294)
+     plus `-DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_HEAP_V201_ALLOWED=1`, run
+     over the 59 originals as the CD music route (combined reader, Virtual
+     VMU Off) with the packaged reader: 28 READY and 31 with today's text.
+     The count is over programs; the track map is separate (Rogue Spear).
+     `make test-games-native-cdda-route CDDA_READER_MODULE=<packaged>`
+     stays as today's synthetic route check: it builds with none of K-UI's
+     rule switches, so it cannot reach the 2.01 path;
+   - the K-UI package, as round D-1's `gui.sh` (:17-24):
+     `python3 tools/runtime_package.py verify runtime.kui`; `boot.kui`
+     byte-equal to `runtime.kui`; `python3 tools/stage_distribution.py
+     --output <stage>`, then `--verify-gui runtime.kui --stage <stage>`,
+     with every Standard manifest check passing; the inventory records
+     engine revision 3;
    - `python3 tools/check_gui_lines.py` from the clean checkout;
    - the reader-inputs record (`tests/test_stage_distribution.py`).
 8. **One independent review** of the diff, at medium effort, on the
@@ -620,16 +752,22 @@ December. The originals are read in place, never committed.
 
 ## 6. Delivery
 
-A manual-copy ZIP, named in America/Chicago time with the K-UI build:
-`KUI-CD-Music-Allocator-201-<DDMMMYYYY>-<HHMM>-CST-<K-UI build>.zip`. It
-holds:
+A manual-copy ZIP, named in America/Chicago time with the K-UI and reader
+builds:
+`KUI-CD-Music-Allocator-201-<DDMMMYYYY>-<HHMM>-CST-<K-UI build>-<reader build>.zip`.
+It holds:
 - `KUI/boot.kui` and `KUI/runtime.kui`, the new K-UI, identical;
 - `KUI/apps/games/retail-native-cdda.kui`, the new reader;
-- `CONTROL/KUI/boot.kui` and `CONTROL/KUI/runtime.kui`: `945f4e0a836c`,
-  to go back;
+- `KUI/SURVEY/STREAM.TXT`, blank (100 slots, a new ID, from
+  `tools/toy_survey.py blank`), as round D-1's (`cdda-d1-round.md:72`);
+- `CONTROL/KUI/boot.kui` and `CONTROL/KUI/runtime.kui`: `945f4e0a836c`, to
+  go back. From round D-1's delivered archive, or rebuilt at `945f4e0a` by
+  its recipe, and checked against SHA-256 `61698c30…3eada6`
+  (`docs/evidence/cdda-d1-round/package-INVENTORY.json:20`), with a copy
+  kept in this round's evidence, as D-1 kept its control;
 - `CONTROL/KUI/apps/games/retail-native-cdda.kui`: `201d5199b434`, to go
-  back. Both copied from their recorded hashes;
-- a blank report file, as earlier rounds;
+  back, from `docs/evidence/cdda-h2a/retail-native-cdda-201d5199b434.kui`
+  (SHA-256 `a9b589d4…`);
 - the README, the changed/retained inventory and the sums.
 
 Not in it: KUPs, banks, selection records, settings, cards, saves, games,
@@ -650,12 +788,17 @@ A real VMU in port A if the game saves.
 | 1 | Ms. Pac-Man Maze Madness (US) | Into a maze; play a few minutes; save the report while music plays | The cleanest of the 28: no restart, 15 tracks, MANATEE 2.02.04 (a build never run on the console) |
 | 2 | Freestyle Scooter (PAL) or Speed Devils Online (PAL) | Into a run or a race; play a few minutes | AUDIO64 1.90f.2 with 8 or 9 tracks. Speed Devils Online also answers whether a race loads beside the lease |
 | 3 | Star Wars Episode I: Jedi Power Battles (either) | Into a level; play five minutes or more | Its pool is the smallest of the 28 (5.58 MB), so the lease weighs most |
-| 4 | POD SpeedZone, as the control | A race with music, as before | The reviewed allocator through the changed hook |
+| 4 | POD SpeedZone, as the control | A race with music, as before | The reviewed TAIL32 allocator through the changed hook. No DIRECT32 game is in the round; its 64 records take the same hook, untested |
 | Optional | Aqua GT (PAL) | Play until a page or a game over | When its whole start runs again |
+| Optional, only with the owner's go-ahead | KOF Dream Match 1999 (US) | A match with music, as before | A DIRECT32 control for the R5 change: a DIRECT32 record already heard playing [record] |
+
+Bring back `KUI/SURVEY/STREAM.TXT` as it is after the session: its slots
+name the reader that ran, which is checked before any result is read.
 
 Optional, if easy: `KUI/apps/games/launch-timing.txt` right after
-Ms. Pac-Man's first launch. Only a first launch runs the new scan; the file
-keeps the last launch only.
+Ms. Pac-Man's first launch, and again after its second. Only a first launch
+runs the new scan; a repeat launch reads the 2.01 key. The file keeps the
+last launch only.
 
 **Expected** [inference]:
 - each of 1 to 3 starts and plays with no page;
@@ -672,7 +815,9 @@ yes, the rule stays, and each game that still fails is its own cause.
 **Reading a stop:**
 - **K-UI's text "Only standalone New can take this game…" before the
   bootstrap:** K-UI made no record. First check that the Diagnostics line
-  names the new K-UI, and that the new reader file is in place.
+  names the new K-UI, and that the new reader file is in place. If the scan
+  ran and a later check refused the game, Diagnostics may show the 2.01 log
+  line with the refusal [inference, 3.2 Log].
 - **"NO MATCHING NATIVE CACHE - SCANNING", then a phase-2 page:** the
   record did not replay, and the stage's own scan does not know 2.01.
 - **Page 6 with 0x63 or 0x61:** the stage's code tables refused this
@@ -698,13 +843,18 @@ From the console records ([base-rates.md](evidence/cdda-e1-spec-2026-12-09/base-
   CD music On. At the first run, 18 ran: 8 with music, 9 asking for no CD
   track, 1 silent. 9 stopped.
 - Leaving out the stops of kinds this spec counts separately (a heap or
-  driver restart: Heisei, Speed Devils US, UT PAL; a launcher: UT US),
-  **18 of 23 ran at the first run (78%)**. The other five stops: the lease
-  starving the pool (Sakatsuku 1 and 2, Speed Devils PAL), and games that
-  fail with CD music Off too (Kanon, Monaco).
-- Of the 17 that asked for music, **8 played at the first run (47%) and 11
-  in the end (65%)**. All 8 first-run plays were MANATEE games. The 9 stops
-  took 16 more console runs.
+  driver restart: Heisei, Speed Devils US; UT PAL's stack at the top of
+  RAM, from a routine in no other program; a launcher: UT US), **18 of 23
+  ran at the first run (78%)**. The other five stops: the pool's placement
+  and then the lease starving the pool (Sakatsuku 1 and 2), the lease at a
+  race load (Speed Devils PAL), and games that fail with CD music Off too
+  (Kanon, Monaco).
+- Of the 17 not seen to ask for no CD track (27 less the 10 that asked
+  none), **8 played at the first run (47%) and 11 in the end (65%)**. 8 of
+  the 17 stopped at the first run before any request was seen (3 of them
+  played later); of the 9 that ran, 8 played and 1 was silent for want of
+  ports. Seven of the 8 first-run plays were MANATEE games; Toy Racer
+  carries both drivers. The 9 stops took 16 more console runs.
 - No disc of group A with one to three tracks or a short track has been
   heard playing (50 discs); 10 of them ran and asked for no CD track.
 - No rule's own mechanism stopped a game in those rounds: every stop was
@@ -712,13 +862,17 @@ From the console records ([base-rates.md](evidence/cdda-e1-spec-2026-12-09/base-
 
 ### 8.2 The 28, game by game
 
-[count, record, inference]
+[count, record, program, inference]. The tracks, sectors and pools are in
+the evidence's `discs-e1.json`; the sound drivers in
+`docs/evidence/cd-audio-corpus-2026-11-20/games.json` (`driver_family`,
+`driver_instances`). The other programs on each disc were read [program]
+and are not stored.
 
 | Game | Discs | CD audio | Sound driver | Known risk | Plays with CD music On | Music heard |
 |---|---|---|---|---|---|---|
 | Ms. Pac-Man Maze Madness | 1 (US) | 15 tracks | MANATEE 2.02.04 (unrun) | none known | Likely | Likely |
 | Freestyle Scooter | 1 (PAL) | 8 tracks | AUDIO64 1.90f.2 | none known | Likely | Possible |
-| Speed Devils Online | 1 (PAL) | 9 tracks | AUDIO64 1.90f.2 | its race load beside the lease: Speed Devils' race did not fit; not checked here | Uncertain | Possible |
+| Speed Devils Online | 1 (PAL) | 9 tracks | AUDIO64 1.90f.2 (MANATEE.DRV also on the disc) | Speed Devils, its forerunner, is shelved: fix 5b cleared the lease at a race load, but its second mode change wiped the reader's SCI entries (no music), and its Select pictures were garbled. This program shows no controller restart; whether it wipes the SCI entries is not read | Uncertain | Possible |
 | Aqua GT | 1 (PAL) | 7 tracks | AUDIO64 1.90f.2 | the whole start runs again (shape 3), with no 2.01 row | Until that start | Possible until then |
 | Soldier of Fortune | 1 (PAL) | 2 tracks (20,780 sectors) | AUDIO64 | its boot names a 1.8 MB `SOF.BIN`: perhaps a loader | Uncertain | Uncertain |
 | Alone in the Dark: The New Nightmare | 3 | one track (78 s; US: spacer) | MANATEE 2.02.04 | none known | Likely | No |
@@ -726,7 +880,7 @@ From the console records ([base-rates.md](evidence/cdda-e1-spec-2026-12-09/base-
 | Chicken Run | 3 | one track (72 s; US: spacer) | AUDIO64 beside the MIDI/DA hybrid | none known | Likely | No |
 | Frogger 2: Swampy's Revenge | 1 (US) | one track (78 s) | AUDIO64 | none known | Likely | No |
 | MTV Sports: Skateboarding | 2 | one track (78 s; US: spacer) | MANATEE 2.02.04 | none known | Likely | No |
-| Star Wars Episode I: Jedi Power Battles | 2 | one track (78 s; US: spacer) | AUDIO64 | the smallest pool, 5.58 MB (lease 5.2% of it) | Likely | No |
+| Star Wars Episode I: Jedi Power Battles | 2 | one track (78 s; US: spacer) | AUDIO64 | none recorded; its pool is the smallest, 5.58 MB (lease 5.2% of it) | Likely | No |
 | The Grinch | 2 | spacer | AUDIO64 | none known | Likely | No |
 | 102 Dalmatians | 3 | spacer | AUDIO64 | the whole start runs again (shape 3) | Until that start | No |
 | Le Mans 24 Hours / Test Drive Le Mans | 2 | spacer | AUDIO64 and the hybrid on the disc (loader) | the boot file is a Ginsu loader | Not expected | No |
@@ -734,23 +888,27 @@ From the console records ([base-rates.md](evidence/cdda-e1-spec-2026-12-09/base-
 | Rogue Spear | 1 (PAL) | 94 tracks | AUDIO64 on the disc (loader) | over the reader's track map; also a loader | Refused before launch | No |
 
 Notes:
-- **One track of 72 to 78 seconds.** The same 5,875-sector track is on six
-  discs of five games: the PAL discs of Alone in the Dark (two), Army Men,
-  MTV Skateboarding and Jedi Power Battles, and Frogger 2's US disc. Chicken
-  Run's two PAL discs carry 5,392 sectors. The US discs of the first four,
-  and of Chicken Run, have a 451-sector spacer in its place [count]. One
-  fixed length on five different games is most likely a standard track, not
-  game music [inference]. Earlier records counted Frogger 2's as real audio
-  (`library-compat-table.md:118`); either way, no record says a game plays
-  it.
+- **One track of 72 to 78 seconds.** A track of the same length, 5,875
+  sectors, is on six discs of five games: the PAL discs of Alone in the
+  Dark (two), Army Men, MTV Skateboarding and Jedi Power Battles, and
+  Frogger 2's US disc. Chicken Run's two PAL discs carry 5,392 sectors. The
+  US discs of the first four, and of Chicken Run, have a 451-sector spacer
+  in its place [count]. That points to layout padding rather than game
+  music [inference], though a lone track can be music (Sakatsuku's one 70 s
+  track plays in its opening). Earlier records counted Frogger 2's as real
+  audio (`library-compat-table.md:118`); either way, no record says a game
+  plays it.
 - **Loaders.** Each boot file is a 105 to 165 KiB Ginsu program, beside a
   `GINSU.INI` and a 2.2 to 3.2 MB program on the disc (`LEMANS24.BIN`,
   `SPACERACE.BIN`, `RELEASE.BIN`) [program]. Le Mans is a recorded loader
   (`library-compat-table.md:72, 121-128`) [record]; Looney Tunes and Rogue
   Spear show the same signs [inference]. K-UI's proofs see only the
   loader, and the reader's binding goes stale at the hand-over [record].
-  On the console, UT US's launcher restarts the game, and Quake III fails
-  even with CD music Off [console].
+  Their pools begin above each loader, at 8C054180 to 8C0541A0 (Rogue
+  Spear: 8C096160) [count], so a 2.2 to 3.2 MB main program loaded to the
+  same address would cover the lease at the pool's bottom, as UT US's
+  launcher did [inference]. On the console, UT US's launcher restarts the
+  game, and Quake III fails even with CD music Off [console].
 - **Rogue Spear.** Discs with more than about 80 tracks do not fit the
   reader's track map, and K-UI refuses them before launch (Test 91's README;
   Yamazaki on the console, `cdda-data-word-round-2.md:162-163`) [record].
@@ -760,9 +918,11 @@ Notes:
   in Aqua GT and 102 Dalmatians [count]. The sizing study's "shape 2" for
   these four is corrected here. When those starts run in play is not
   known: Doraemon's needed a soft reset, UT's ran at each level change.
-- **Sound drivers.** Every first-run music success so far was a MANATEE
-  game; AUDIO64 games took several rounds (the PAL Toy Commander eight,
-  Spec Ops US two) [record]. Chicken Run's discs, Le Mans and Looney Tunes
+- **Sound drivers.** Every disc that a rule admitted and that played at
+  its first run carries MANATEE (Toy Racer carries AUDIO64 too); the US Toy
+  Commander (AUDIO64) played at its first run only with its own slot rule.
+  AUDIO64 games took several rounds (the PAL Toy Commander eight, Spec Ops
+  US two) [record]. Chicken Run's discs, Le Mans and Looney Tunes
   carry the MIDI/DA hybrid beside AUDIO64 [program]; if the hybrid is the
   one that runs, the reader stays silent [inference].
 - **Whether each game asks for CD audio** could not be settled from the
@@ -775,45 +935,62 @@ Notes:
 
 | | Games | Discs | Basis |
 |---|---:|---:|---|
-| K-UI admits with CD music On | 16 | 28 | [count] |
-| Refused before launch: Rogue Spear | −1 | −1 | [record] |
-| Loaders, not expected to play | −2 | −3 | [record, console] |
+| Pass K-UI's program checks with CD music On | 16 | 28 | [count: the trial's scanner, a stand-in until check 1] |
+| Refused at launch on the track map: Rogue Spear | −1 | −1 | [record] |
+| Loaders, not expected to play | −2 | −3 | [record, inference, console] |
 | Left | 13 | 24 | |
-| Of them, no known risk | 9 | 18 | by 78%: about 7 games, 14 discs |
-| Of them, an open risk (Speed Devils Online, Soldier of Fortune) | 2 | 2 | about 1 game |
-| Of them, shape 3 (Aqua GT, 102 Dalmatians) | 2 | 4 | about 1 game, until its start runs again |
+| Of them, no recorded failure cause | 9 | 18 | at 78%: about 7.0 games, 14.1 discs |
+| Of them, an open risk (Speed Devils Online, Soldier of Fortune) | 2 | 2 | at 78% × ½: about 0.8 game, 0.8 disc |
+| Of them, shape 3 (Aqua GT, 102 Dalmatians) | 2 | 4 | at 78% × ½ (when its start runs is not known): about 0.8 game, 1.6 discs |
 
-**Playable with CD music On: about 9 games, about 16 discs** [estimate].
-- Range: 6 games (the base rate's stops land on the nine, and the four
-  risky games all fail) to 13 (all 24 discs that launch).
-- Counting Le Mans 24 Hours and Test Drive Le Mans as two games, the
-  admitted count is 17.
+Method: the rows with no recorded failure cause at 18 of 23; the
+open-risk and shape-3 rows at 18 of 23 times one half. 7.0 + 0.8 + 0.8 =
+8.6 games; 14.1 + 0.8 + 1.6 = 16.4 discs.
 
-**Music you can hear: about 2 games at the first run, about 3 in the end
-(0 to 5)** [estimate].
+**Playable with CD music On: about 9 games (6 to 13), about 16 discs
+(about 12 to 24)** [estimate].
+- Low end: 6 games and about 12 discs (9 to 15, by which games stop).
+  Three of the nine stop, as a third of the 27 did at the first run (at
+  78%, a one-in-three case: P = 0.31), and the four risky games all fail.
+- High end: 13 games, 24 discs: all that launch.
+- Counting Le Mans 24 Hours and Test Drive Le Mans as two games, the count
+  that passes K-UI's checks is 17.
+
+**Music you can hear: about 1 to 2 games at the first run, about 2 to 3
+after fix rounds (0 to 5)** [estimate].
 - The five candidates with game music on CD: Ms. Pac-Man, Freestyle
   Scooter, Speed Devils Online, Aqua GT and Soldier of Fortune.
-- At 47% and 65%, and with the risks above, about 2 of them play at the
-  first run and about 3 after fix rounds. Ms. Pac-Man is the most likely.
-- The discs heard playing would go from 24 to about 26 or 27.
+- By the base rate, 47% at the first run and 65% in the end, with the
+  three risky candidates (Speed Devils Online, Soldier of Fortune, Aqua GT)
+  at one half, as in the playable count: about 1.6 and 2.3. Every
+  first-run play in the base was on a disc that carries MANATEE, and four
+  of the five candidates are AUDIO64, so the first-run figure leans low.
+  Ms. Pac-Man is the most likely.
+- The discs heard playing would go from 24 to about 25 or 26 after the
+  first runs, and to about 26 or 27 in the end.
 
 **The rest have nothing to play.** Of the 9 games expected to run, about 7
 carry no game music on CD. For them the rule saves turning CD music Off
 before each launch; it adds no music.
 
 **What the estimate leaves out:**
-- **The round-wide risk:** a hook that the host model got wrong on 2.01
-  would stop all 28 at the same place, most likely with a page. That costs
-  one fix round, not 28 losses. Earlier rule rounds never stopped on their
-  own rule [record], but this rule, unlike them, changes a hook that runs at
-  every free.
+- **The round-wide risk:** a mistake the host checks missed would stop all
+  27 the same way: in the release hook's mask, with a hang and no page; in
+  the stage's new steps, with a page (6 with 0x60 to 0x64, or 9 with 5).
+  That costs one fix round, not 27 losses. Earlier rule rounds never
+  stopped on their own rule [record], but this rule, unlike them, changes a
+  hook that runs at every free.
 - **Follow-up rounds** for the known risks:
   - 2.01 restart rows for Aqua GT and 102 Dalmatians, if their starts run
     in play. That needs a 2.01 order in `native_restart_init_holds` and a
     return of initializer+0x42 in step 3a, then a row per program;
   - Speed Devils Online, if a race stops: first
-    [lease-starves-pool.md](lease-starves-pool.md). Speed Devils, its
-    forerunner, is shelved for this cause;
+    [lease-starves-pool.md](lease-starves-pool.md); if races run with no
+    music, whether its mode change wipes the reader's SCI entries. Speed
+    Devils, its forerunner, stopped as each race loaded for the lease until
+    fix 5b let its races load; it is shelved for another cause: its
+    second mode change wipes the reader's SCI entries, so no music plays
+    ([shelved.md](shelved.md));
   - MANATEE 2.02.04, if Ms. Pac-Man is silent: the report's rows first;
   - the loaders: no lever today.
   - By the base rate, about 1 to 3 rounds after this one.
@@ -829,7 +1006,16 @@ Left unmeasured, by the owner's rule on usage:
 - **The discs of several programs:** what `GINSU.INI` names; what
   Soldier of Fortune's `SOF.BIN` and Army Men US's `AMDEMO.BIN` are.
 - **When** Aqua GT's and 102 Dalmatians' whole starts run in play.
-- **Speed Devils Online's** race load against the lease.
+- **Speed Devils Online's** race load against the lease, and whether its
+  mode changes wipe the reader's SCI entries.
+- **The records of the 2.01 scan as specified** (family 5, layout 3,
+  whole-module tables, the +0xFC load): the 30 records and the 28 for the
+  reader were counted with the sizing study's trial scanner (TAIL32 and
+  DISPATCH2 shapes, no whole-module check). A stricter scan can only find
+  fewer; check 1 counts them with the production code.
+- **The R5 change on a DIRECT32 program:** no console control in this
+  round (64 of today's 164 CD music records), unless the owner adds the
+  optional row in section 7.
 - **The allocator, beyond what section 1 read:**
   - whether any 2.01 program installs its own table through the helper at
     +0x48, starts its heap again, or frees from an interrupt;
@@ -838,7 +1024,9 @@ Left unmeasured, by the owner's rule on usage:
 - **The worker's real link:** the +4 bytes come from one object.
 - **The R5 change after a reviewed free(NULL),** argued from the calling
   convention, not measured over callers.
-- **The time of K-UI's extra scan** at a first launch.
+- **The time of K-UI's extra scan** at a first launch, and of the up to two
+  extra key reads at each launch that misses today's keys (a repeat launch
+  of the 28 included).
 - **MANATEE 2.02.04:** never run on the console.
 - **Rogue Spear's refusal:** from Test 91's README and Yamazaki, not run
   again under `945f4e0a836c`.
@@ -853,8 +1041,8 @@ Left unmeasured, by the owner's rule on usage:
 | Step | Model and effort | Ultracode |
 |---|---|---|
 | This spec | Done on Opus at max effort | On (the owner's setting) |
-| The build: two source commits and checks 1 to 8 | High effort | Off |
-| Package and records | Medium | Off |
-| Reading the console result | Medium if as expected; the strongest model at max if it fails. **That runs on Fable and uses the owner's Fable usage: ask first** | Off |
-| Optional: when Aqua GT's and 102 Dalmatians' starts run, then 2.01 restart rows | The read: medium. The design: the strongest model at max, **on Fable: ask first**. The build: high | Off |
-| Optional: an independent review of this spec beyond the one done | The strongest model at max, one reviewer, **on Fable: ask first** | Off |
+| The build: two source commits and checks 1 to 8 | Opus (the session model), high effort | Off |
+| Package and records | Opus, medium effort | Off |
+| Reading the console result | Opus at medium effort if as expected; the strongest model at max if it fails. **That runs on Fable and uses the owner's Fable usage: ask first** | Off |
+| Optional: when Aqua GT's and 102 Dalmatians' starts run, then 2.01 restart rows | The read: Opus, medium. The design: the strongest model at max, **on Fable, using the owner's Fable usage: ask first**. The build: Opus, high | Off |
+| Optional: an independent review of this spec beyond the one done | The strongest model at max, one reviewer, **on Fable, using the owner's Fable usage: ask first** | Off |

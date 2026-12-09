@@ -128,7 +128,8 @@ controller restart with the heap skipped that Speed Devils has. With the
 2.01 initializer known, the same detectors give shape 3
 ([spec](cdda-e1-allocator-spec.md#82-the-28-game-by-game)). Speed Devils
 Online is a different program from Speed Devils; whether it shares Speed
-Devils' race-load trouble is not checked.
+Devils' race-load trouble, or the mode change that wipes the reader's SCI
+entries (why Speed Devils is shelved), is not checked.
 
 **What a console round would answer.** Whether the reader's hooks hold on
 the second build's code in play: the lease from the pool, the release hook
