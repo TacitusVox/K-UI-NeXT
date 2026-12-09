@@ -4,7 +4,9 @@
 Recorded 9 December 2026, 12:33 CST. Readers: build `116aa23527c4`
 ([freestyle-low-keep-spec.md](freestyle-low-keep-spec.md), As built).
 K-UI: the owner's own check of the Diagnostics first line; the README names
-`2ef39f4e2f3c`. Diagnosis from the page and the code only; nothing built.
+`2ef39f4e2f3c`; K-UI's log of the route-3 control names it too. The
+owner's answers to the first report added at 12:52 CST. Diagnosis from the
+page and the code only; nothing built.
 Transcript and decoding:
 [evidence/freestyle-low-keep-2026-12-09/console-2026-12-09.txt](evidence/freestyle-low-keep-2026-12-09/console-2026-12-09.txt).
 
@@ -25,8 +27,17 @@ the delivered build; [program] the game's machine code, read statically;
   Before: a restart. No page.
 - **Route 1** (Background Off, CD music Off): restarts, as before
   [console].
-- **Not reported yet:** the `LOW AREA KEPT` line, what showed before each
-  failure, the controls, `launch-timing.txt`.
+- **On every route the game showed none of its own screens.** The last
+  screen before each failure was the usual one at the end of bootstrap 2
+  [console].
+- **The controls played** on all three routes, with Virtual VMU Off
+  [console]. So each route's reader runs an ordinary game; the failures
+  are Freestyle's.
+- **The route-3 reader is the delivered one:** K-UI's log of the route-3
+  control names the copied `retail-native-cdda.kui`, build
+  `116aa23527c4`, payload CRC `CFA8F7E1` [console, record].
+- **The `LOW AREA KEPT` line was not noticed.** Whether it was drawn is
+  not known. Where it shows: below.
 
 ## What the owner reported (9 December)
 
@@ -34,6 +45,25 @@ the delivered build; [program] the game's machine code, read statically;
 - "CD music on and background reader on"
 - "With both off the console reboots. With just CD music off I get a
   black screen"
+
+Answers to the first report (12:52 CST), verbatim:
+
+1. The line: "I don't know where this line was supposed to show. Didn't
+   take a picture quickly enough. I didn't see it?"
+2. Virtual VMU: "Virtual VMU has been off for like a week"
+3. Before each failure: "Just what was usually on the screen - the end of
+   bootstrap 2"
+4. The controls: "Control games worked"
+5. `launch-timing.txt`: "Launch timing was there, but I just had to run
+   the control games so I'm not sure it's currently useful."
+
+- How long before each failure was not given.
+- The file is the route-3 control's (Ms. Pac-Man): each launch overwrites
+  it. It still names the K-UI build, `2ef39f4e2f3c`, and the route-3
+  reader: `0:/KUI/apps/games/retail-native-cdda.kui`, build
+  `116aa23527c4`, payload 363,168 bytes, CRC `CFA8F7E1`. Those match the
+  delivered file's payload. So K-UI took the copied file, not a saved bank.
+  No log names the route-1 and route-2 readers.
 
 ## Route 3: the page, row by row
 
@@ -93,18 +123,33 @@ the CD music reader sends all three to this page without it:
   build label (check 6).
 - This time the reader's own code ran the stop, so its code was intact.
 - So the game ran past the clear, which only the list skips.
-- **Not proven:** the `LOW AREA KEPT` line was not reported. A card read
+- **Not proven:** the `LOW AREA KEPT` line was not noticed. A card read
   failure before the clear would look the same on this page.
+
+## Where the line shows [code]
+
+- The reader draws it on its own text screen, after the image checks.
+  The checksum line, `BOOT BYTES`, `STORAGE BLOCKS READ`,
+  `READER INSTALLED BEFORE BOOTSTRAP 2` and `ENTERING OWNER BOOTSTRAP 2`
+  follow it.
+- A native reader does not repaint that screen after bootstrap 2 unless
+  it stops. So the line stays up until the game takes the display: the
+  last screen the owner saw before each failure.
+- It is one line among the stage's others, and easy to miss. A short
+  video of that screen would catch it.
 
 ## Routes 1 and 2
 
 - **Route 2, black screen:** no reader page. The game or the reader was
   waiting. Before the fix it restarted, so the game probably got past its
   clear here too [inference, weak].
-- **Route 1, restart:** the same as before the fix. With Virtual VMU Off,
-  as the README asked, Standard uses `retail-physical`, which has the list.
-  So either the list did not apply, or the game failed another way after
-  it [inference].
+- **Route 1, restart:** the same as before the fix. Virtual VMU was Off
+  (the owner's answer), so Standard used `retail-physical`, which has the
+  list. So either the list did not apply, or the game failed another way
+  after it [inference].
+- **The game showed none of its own screens** on either route before
+  failing [console]. Kanon played on both, so the readers run an ordinary game
+  there [console].
 - **Not one shared refusal:** no reader in this ZIP takes a stream read
   [code]. A refusal on route 1 or 2 shows that reader's stop page.
   Neither route showed one, so they failed in some other way.
@@ -121,18 +166,21 @@ the CD music reader sends all three to this page without it:
 
 ## Not known
 
-- Whether `LOW AREA KEPT: T40214D 50` showed on each route.
-- What showed before each failure, and after how long.
+- Whether `LOW AREA KEPT: T40214D 50` was drawn on each route.
+- How long after the end of bootstrap 2 each failure came.
 - Which disc call stopped route 3, and why.
 - What route 2 waits on, and what restarts route 1.
-- The controls: Kanon (routes 1 and 2), Ms. Pac-Man (route 3).
+- Which readers routes 1 and 2 used: no log names them (the README's
+  routes say `retail-physical` and the standalone).
 
 ## Options (not started)
 
 1. **Name the call on route 3:** a CD music reader whose stop page adds
    the disc function, command, parameters and refusal reason, as the other
    readers already print. Spec first, then one build round, then one
-   Freestyle launch on route 3.
+   Freestyle launch on route 3. The same console session could add one
+   filmed Freestyle launch on routes 1 and 2 (readers unchanged) to catch
+   the `LOW AREA KEPT` line there.
 2. **Study** what Freestyle does after its clear, against each route's
    reader: which call each one stops or waits on.
 3. **Shelve Freestyle** ([shelved.md](shelved.md)). The list matches only
