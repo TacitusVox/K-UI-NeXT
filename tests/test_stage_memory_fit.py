@@ -79,7 +79,9 @@ def main():
             seen.index(vga) < seen.index(tv) < seen.index(fit),
             'handoff does not test the VGA, TV and memory-fit profiles in that order')
     applies = apply_calls(funcs, handoff)
-    require(len(applies) == 3, f'handoff has {len(applies)} apply calls')
+    # docs/freestyle-low-keep-spec.md: the low-area keep list adds a fourth.
+    expected = 3 + ('_native_low_keep_profile' in table)
+    require(len(applies) == expected, f'handoff has {len(applies)} apply calls')
     catalog_apply(funcs, handoff, fit, table['_boot_crc'][0], 'memory-fit')
 
     values = [v for v, _ in loads(funcs['_kui_retail_stage_main'])]

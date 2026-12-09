@@ -36,6 +36,26 @@ def first(body, value):
     return hits[0] if hits else None
 
 
+def crc_before(main_body, boot_crc, leaf):
+    """The index of the program's CRC call: the last call before the leaf.
+    It is known by its target (kui_retail_crc32 links as _kui_stage_crc32 in
+    some recipes) or, where the target register was loaded on another path
+    (lzo-boot at docs/freestyle-low-keep-spec.md's commit 2), by its result
+    going straight into boot_crc."""
+    body = code(main_body)
+    before = [(i, target) for i, _, target in calls(main_body) if leaf is not None and i < leaf]
+    if not before:
+        return None
+    i, target = before[-1]
+    if target.startswith(('_kui_retail_crc32', '_kui_stage_crc32')):
+        return i
+    regs = {a.rsplit(',', 1)[-1] for _, op, a, c in body[max(0, i - 8):i + 2]
+            if op == 'mov.l' and c and literal(c)[0] == boot_crc}
+    stored = any(op == 'mov.l' and a.startswith('r0,@') and a[len('r0,@'):] in regs
+                 for _, op, a, _ in body[i + 2:i + 4])
+    return i if stored else None
+
+
 def check(name, stage, module, tools, cc):
     run = [sys.executable, str(ROOT / 'tests/test_stage_leftover_clear.py'), str(stage / 'stage.elf'), '--cc', cc]
     subprocess.run(run, check=True, capture_output=True)
@@ -58,12 +78,9 @@ def check(name, stage, module, tools, cc):
     dis = subprocess.run([tools + 'objdump', '-d', str(stage / 'stage.elf')], check=True,
                          capture_output=True, text=True).stdout
     body = code(functions(dis)['_kui_retail_stage_main'])
-    called = calls(functions(dis)['_kui_retail_stage_main'])
     leaf = first(body, table['_kui_stage_leftover_clear'][0])
-    # The program's CRC (kui_retail_crc32 links as _kui_stage_crc32 in some
-    # recipes) is the last call before the leaf's own.
-    before = [(i, target) for i, _, target in called if leaf is not None and i < leaf]
-    crc = [i for i, target in before[-1:] if target.startswith(('_kui_retail_crc32', '_kui_stage_crc32'))]
+    crc = [i for i in [crc_before(functions(dis)['_kui_retail_stage_main'], table['_boot_crc'][0], leaf)]
+           if i is not None]
     vga = first(body, table['_native_vga_profile'][0])
     tv = first(body, table['_native_tv60_profile'][0])
     require(crc and leaf is not None and vga is not None and tv is not None,
