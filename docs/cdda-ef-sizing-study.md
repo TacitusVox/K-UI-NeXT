@@ -8,6 +8,14 @@ up, which can hopefully figure it out." Done on Opus at max effort,
 ultracode off. This is Stage 3's study in the
 [coverage plan](cdda-coverage-plan.md).
 
+Update, 9 December 2026: rule E1 has a written spec,
+[cdda-e1-allocator-spec.md](cdda-e1-allocator-spec.md). Its reading of the
+programs corrects two points here. Aqua GT and 102 Dalmatians ×3 start
+their whole system again (shape 3), not the controller restart (shape 2).
+Looney Tunes Space Race and Rogue Spear boot a loader, and Rogue Spear's 94
+tracks are over the reader's track map, so neither is a good first
+console disc.
+
 Baseline: K-UI `945f4e0a836c`'s launch check (round D-1), with the CD music
 reader's stage end of round A2. Groups as the [stops study](cdda-d1-stops-study.md)
 sorts them: **E 147 and F 63, 210 discs, 86 with four or more tracks**
@@ -113,17 +121,22 @@ the reader both:
   `native_heap_restart_worker.inc` and `toy_pool_watch_stage.inc` where
   they read the allocator's shape.
 
-**Known in advance** [count, from the stops study]: 4 of the 28 carry the
-controller restart with the heap skipped that Speed Devils has (shape 2):
-Aqua GT and 102 Dalmatians ×3. Speed Devils Online is a different program
-from Speed Devils; whether it shares Speed Devils' race-load trouble is not
-checked.
+**Known in advance** [count, from the stops study's detectors]: 4 of the
+28 start their whole system again, heap included, with no guard (shape 3):
+Aqua GT and 102 Dalmatians ×3. This study first said shape 2, the
+controller restart with the heap skipped that Speed Devils has. With the
+2.01 initializer known, the same detectors give shape 3
+([spec](cdda-e1-allocator-spec.md#82-the-28-game-by-game)). Speed Devils
+Online is a different program from Speed Devils; whether it shares Speed
+Devils' race-load trouble is not checked.
 
 **What a console round would answer.** Whether the reader's hooks hold on
 the second build's code in play: the lease from the pool, the release hook
 with R5, the stage. One or two of the 4+ discs without the restart would
-do (for example Ms. Pac-Man Maze Madness, Looney Tunes Space Race or Rogue
-Spear), with CD music On.
+do (for example Ms. Pac-Man Maze Madness or Freestyle Scooter), with CD
+music On. Looney Tunes Space Race and Rogue Spear are not good choices:
+both boot a loader, and K-UI refuses Rogue Spear's 94 tracks. The spec's
+round: [section 7](cdda-e1-allocator-spec.md#7-console-round).
 
 ## E3, E4 and E1's last: the start-up call (60 discs, and 9)
 

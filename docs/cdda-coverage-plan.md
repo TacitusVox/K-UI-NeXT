@@ -75,6 +75,12 @@ On 9 December the group table below was counted again under K-UI
 `945f4e0a836c`, and the SDK libraries of groups E and F were counted from
 the programs themselves (Stage 3). Counts only
 ([evidence](evidence/cdda-coverage-plan-2026-12-09/README.md)).
+The same day, groups E and F were sized ([study](cdda-ef-sizing-study.md)),
+and the first rule it found, E1, has a written spec: K-UI and the CD music
+reader learn the second allocator build, syMalloc 2.01
+([spec](cdda-e1-allocator-spec.md)). Not built. Its estimate: about 9
+games (about 16 discs) playable with CD music On, and music heard in about
+2 at the first run, 3 in the end [estimate].
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -123,7 +129,8 @@ programs on the host. Nothing here ran on a console unless marked
      worker of any kind today. Music for them waits on work that is
      larger than CD music. *Sized 9 December* ([study](cdda-ef-sizing-study.md)):
      one allocator build is worth a round (28 discs to group A on the
-     host); the rest is design work.
+     host); the rest is design work. That rule's spec is written
+     ([spec](cdda-e1-allocator-spec.md)), not built.
 4. **Next, in this order:** the owner tries the untried games of the 82 on
    the file already on the card (no build); I study the 133 on the host,
    which needs the game programs uploaded again; then one fix or one
@@ -483,6 +490,11 @@ study's question, not answered here.
   K-UI's check, moves 28 to group A (6 with four or more tracks), 15 to B,
   2 to C and 5 to D. It needs a K-UI rule and reader changes (a second code
   contract, the release hook's register). Worth a round of its own.
+  **Specified 9 December** ([spec](cdda-e1-allocator-spec.md)): a new
+  record form, a bit the CD music reader publishes, and both modules in one
+  ZIP. Not built. Estimate: about 9 games (6 to 13), about 16 discs,
+  playable with CD music On; music heard in about 2 at the first run, about
+  3 in the end [estimate].
 - For 60 more, the start-up call is not proved (45) or proved twice (15).
   21 of them (18 with four or more tracks) pass every other check. A
   looser local proof opens none to group A. The lever would be to learn
@@ -538,7 +550,7 @@ or low for packaging, records and routine reading.
 | 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule (the [spec](cdda-edc-rule-study.md) is built and delivered as [Test 105](cdda-background-test-105.md), 5 December; [passed on the console](cdda-background-test-105.md)) | Me, a round each | The spec: strongest, max (done). The build: high |
 | 8 | C and D, by the study's choice: Round D-1 (two layout rules, a new K-UI only), [spec written](cdda-groups-c-d-study.md); **built and delivered 7 December** ([record](cdda-d1-round.md)); on the console 0 of 2, both stops outside the rules (a driver restart, a second heap start); next step the owner's | Me, then a console round | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
-| 10 | Stage 3's sizing study. **Done 9 December** on Opus at the owner's word, ultracode off: [study](cdda-ef-sizing-study.md) | Me | Strongest, max; ultracode on (broad) |
+| 10 | Stage 3's sizing study. **Done 9 December** on Opus at the owner's word, ultracode off: [study](cdda-ef-sizing-study.md). Its first rule, E1: [spec written](cdda-e1-allocator-spec.md) 9 December on Opus, ultracode on; not built | Me, then a console round | Strongest, max; ultracode on (broad). E1's build: high |
 
 Steps 1 and 2 are the owner's and can run at once. Step 3 needs only step 2.
 
