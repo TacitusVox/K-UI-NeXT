@@ -1,0 +1,95 @@
+# Room round 2: the CD music reader rebuilt to measure it (not delivered)
+# tree: git archive of 0f1b986c8dd2c0bca05ba1164d1fc815d62b7121 (build inputs equal 116aa235: git diff --stat 116aa235 HEAD -- include src Makefile* tools is empty)
+# recipe: E1's build.sh line plus TOY_LOW_KEEP=1, BUILD_ID=116aa23527c4 (build.sh here)
+
+## The module, against the delivered low-keep file (docs/freestyle-low-keep-spec.md)
+43bc1b89ed6928e90322ba5993daa675ae27e0a0ab12638e80a7ca0d7a363031  rebuilt: retail-toy-test-105.kui
+rebuilt size: 363232 bytes
+delivered: 43bc1b89ed6928e90322ba5993daa675ae27e0a0ab12638e80a7ca0d7a363031 363232 bytes (evidence/freestyle-low-keep-2026-12-09/checks.txt)
+TOY_LOW_KEEP=1
+
+## Worker sections (native-worker.elf)
+[ 1] .vmu_native_worker_exports PROGBITS        ac100000 000100 000050 00   A  0   0  4
+[ 3] .text             PROGBITS        8c100050 000150 00bf50 00  AX  0   0  4
+[ 5] .rodata           PROGBITS        8c10bfa0 00c0a0 000ab4 00   A  0   0  4
+[ 7] .immutable_align  PROGBITS        8c10ca54 00cb54 00000c 00   A  0   0  1
+[ 8] .data             PROGBITS        ac10ca60 00cb60 00000c 00  WA  0   0  4
+[ 9] .image_align      PROGBITS        ac10ca6c 00cb6c 000014 00   A  0   0  1
+[10] .bss              NOBITS          ac10ca80 00cb80 003dc0 00  WA  0   0 32
+[11] .stack            NOBITS          ac110840 00cb80 0007c0 00  WA  0   0  1
+
+## Worker map lines
+ 0x00000001 ASSERT ((SIZEOF (.vmu_native_worker_exports) == 0x50), Native persistent exports must be80bytes)
+.text 0x8c100050 0xbf50
+.rodata 0x8c10bfa0 0xab4
+.data 0xac10ca60 0xc load address 0x8c10ca60
+.bss 0xac10ca80 0x3dc0 load address 0x8c10ca80
+ 0xac110840 __vmu_native_worker_bss_end = .
+ 0x00000001 ASSERT ((. <= __kui_native_worker_stack_limit), Native persistent state overlaps its owned stack)
+.stack 0xac110840 0x7c0 load address 0x8c110840
+ 0xac110840 __vmu_native_worker_stack_bottom = .
+ 0xac111000 __vmu_native_worker_stack_top = .
+ 0xac111000 __vmu_native_worker_end = .
+ 0x00000001 ASSERT ((__vmu_native_worker_end == (0xac100000 + __kui_native_worker_span)), Native persistent worker span differs from its selected layout)
+
+## Worker functions (sh-elf-nm -S, types t/T)
+181 functions, 49072 bytes
+largest:
+    3740 _kui_vmu_native_layout_bind_checked
+    3296 _kui_toy_cdda_output_heartbeat
+    2644 _kui_vmu_native_runtime_check
+    2400 _kui_vmu_native_passive_complete
+    2260 _kui_vmu_native_passive_arm
+    1784 _report
+    1412 _kui_vmu_native_live_check
+    1376 _toy_report_wire.isra.0
+    1096 _kui_vmu_native_passive_submit
+    1092 _owned
+     892 _kui_vmu_native_passive_split_submit
+     792 _kui_toy_cdda_player_visit
+     752 _kui_vmu_native_lifetime_prepare
+     748 _controller_layout_valid
+     704 _chain
+     696 _kui_vmu_native_readonly_release_check
+     592 _kui_sci_sd_write
+     584 _kui_vmu_native_live_prepare
+     560 _controller_shutdown_source
+     512 _kui_vmu_native_heap_lease_valid_with_release
+
+## Auxiliary sections (native-ra-aux.elf)
+[ 1] .front            PROGBITS        8c420000 000100 0005d8 00  AX  0   0  4
+[ 2] .rela.front       RELA            00000000 037b98 00000c 0c   I 28   1  4
+[ 3] .exports          PROGBITS        8c421000 000700 000040 00   A  0   0 32
+[ 4] .rela.exports     RELA            00000000 037ba4 000090 0c   I 28   3  4
+[ 5] .context          PROGBITS        ac421040 000740 000740 00  WA  0   0 32
+[ 6] .bss              NOBITS          ac421780 000e80 000860 00  WA  0   0 32
+[ 7] .text             PROGBITS        8c422000 000e80 005798 00  AX  0   0  4
+[ 8] .rela.text        RELA            00000000 037c34 000e94 0c   I 28   7  4
+[ 9] .rodata           PROGBITS        8c427798 006618 00000c 00   A  0   0  4
+[10] .rela.rodata      RELA            00000000 038ac8 00000c 0c   I 28   9  4
+[11] .image_align      PROGBITS        8c4277a4 006624 00001c 00   A  0   0  1
+[12] .stack            NOBITS          8c427900 006640 000700 00  WA  0   0  1
+[28] .symtab           SYMTAB          00000000 036a3c 000840 10     29  74  4
+[29] .strtab           STRTAB          00000000 03727c 00091a 00      0   0  1
+[30] .shstrtab         STRTAB          00000000 04cc28 00010a 00      0   0  1
+ 0x00000700 __native_ra_stack_bytes = 0x700
+ [!provide] PROVIDE (__native_ra_stack_bytes = 0x1000)
+ 0x00000001 ASSERT (((((__native_ra_extra_code == 0x0) || (__native_ra_extra_code == 0x1000)) || (__native_ra_extra_code == 0x3000)) || ((__native_ra_extra_code == 0x3900) && (__native_ra_stack_bytes == 0x700))), Read-ahead auxiliary code extension must be one page, or three for the Toy wire stream)
+ 0x00000001 ASSERT (((__native_ra_stack_bytes == 0x1000) || ((__native_ra_stack_bytes == 0x700) && (__native_ra_extra_code == 0x3900))), The private stack is 4 KiB, or 1,792 bytes below Test 84's code at the same top)
+ 0x00000001 ASSERT (((__native_ra_extra_code == 0x3900) && (__native_ra_stack_bytes == 0x700)), The front page lies in front of Test 84's layout only)
+.front 0x8c420000 0x5d8
+.exports 0x8c421000 0x40
+.context 0xac421040 0x740 load address 0x8c421040
+.bss 0xac421780 0x860 load address 0x8c421780
+.text 0x8c422000 0x5798
+.rodata 0x8c427798 0xc
+.image_align 0x8c4277a4 0x1c
+ 0x8c4277c0 __native_ra_image_end = .
+.stack 0x8c427900 0x700
+ 0xac427900 __native_ra_stack_bottom = (. + 0x20000000)
+ 0x8c428000 . = (. + __native_ra_stack_bytes)
+ 0xac428000 __native_ra_stack_top = (. + 0x20000000)
+ 0x00000001 ASSERT ((__native_ra_memory_end == ((0xac424000 + __native_ra_extra_code) + __native_ra_stack_bytes)), Read-ahead auxiliary span changed)
+
+## Stage end
+8ced4e88 B __retail_stage_bss_end

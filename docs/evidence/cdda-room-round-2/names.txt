@@ -1,0 +1,35 @@
+Room round 2: where the two names occur, and the literal words that name the
+three buffers today. Both on this study's rebuild of 116aa23527c4 (build.sh).
+
+1. The worker's compile line for src/loader/vmu_native_passive.c, taken from
+   the build's log, with "-MMD -MP -c ... -o ..." replaced by "-E -P", then
+   grep -n '\bcaptured\b\|\bprotected_ranges\b' on the output. The
+   preprocessed text holds every header and .inc file and no comments.
+   Line numbers are the preprocessed file's.
+
+1569:static uint32_t captured[(0x1000UL/4u)];
+1596:static struct kui_vmu_native_lifetime_range protected_ranges[64u];
+3308:    protected_ranges[protected_count++]=(struct kui_vmu_native_lifetime_range){begin,bytes};
+3328:        protected_ranges,protected_count);
+4208:            if(compare) {if(value!=captured[at+i]) return 0;} else captured[at+i]=value;
+4214:        uint32_t rx=captured[at+1u],header=captured[at+2u];
+4227:                .header=header,.payload0=words>3u?captured[at+3u]:0u,
+4228:                .payload1=words>4u?captured[at+4u]:0u,.rx_physical=rx,
+4231:                .payload0=words>3u?captured[at+3u]:0u,
+4232:                .payload=(const uint8_t *)(const void *)(captured+at+3u)};
+4234:                overlay_frames[count].write_payload=(const uint8_t *)(const void *)(captured+at+5u);
+
+   Uses: captured 10 (its declaration and 9 in chain), protected_ranges 3
+   (its declaration, protect_range, protect_sdk, which arm inlines).
+   13 in all, 11 lines.
+
+2. sh-elf-objdump -d native-worker.elf; each "mov.l" literal load whose
+   comment names _captured, _protected_ranges or _issued_chain_storage,
+   counted by function (distinct literal-pool words):
+
+_chain                                     _captured              ac10e734  2 literal words
+_kui_vmu_native_passive_arm                _protected_ranges      ac10cf0c  1
+_protect_range                             _protected_ranges      ac10cf0c  1
+_kui_vmu_native_persistent_sd_transaction  _issued_chain_storage  ac10d660  1
+_report                                    _issued_chain_storage  ac10d660  1
+_toy_report_format.constprop.0.isra.0      _issued_chain_storage  ac10d660  1

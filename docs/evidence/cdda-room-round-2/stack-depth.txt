@@ -1,0 +1,18 @@
+uncalled linked functions (entries/callbacks), deepest first:
+  1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+  1584 kui_vmu_native_passive_complete > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+  996 kui_vmu_native_passive_arm > kui_vmu_native_lifetime_prepare > kui_vmu_native_heap_lease_valid > kui_vmu_native_heap_lease_valid_with_release > kui_vmu_native_heap_lease_identity_valid > identity > metadata > index
+  776 kui_vmu_native_readonly_release_check > heap_restart_release > heap_restart_words > heap_restart_same > heap_restart_stop > fail > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  692 kui_native_heap_restart_step > heap_restart_words > heap_restart_same > heap_restart_stop > fail > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  584 kui_vmu_native_passive_report > report > toy_report_format.constprop.0.isra.0 > toy_report_wire.isra.0 > toy_report_short > memcpy
+  196 kui_vmu_native_persistent_sd_transaction > kui_loader_sd_read > read_data > read_payload
+  104 take > feed > pour > drain
+  100 read_heap > normalize_heap_dispatch_if_routing > normalize_heap_dispatch > kui_vmu_native_patch_encode
+  88 kui_toy_cdda_player_visit > advance
+  16 read_value.part.0
+  16 boundary_read
+  0 persistent_handler
+  0 persistent_admit
+  0 kui_vmu_native_trace_game
+  0 kui_native_loader_timeline_visit
+worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps

@@ -1,0 +1,13 @@
+_cfg 2368
+_cfg_display 56
+_cfg_driver 104
+_cfg_durable 1272
+_cfg_exits 52
+_cfg_layout 440
+_cfg_lease 116
+_cfg_runtime 236
+_cfg_toy_report 64
+_off_durable 964
+_off_exits 2248
+_off_layout 232
+_off_runtime 672

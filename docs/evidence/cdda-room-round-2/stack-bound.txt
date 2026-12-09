@@ -1,0 +1,3 @@
+  _kui_native_readahead_aux_dispatch        1044  _kui_native_readahead_aux_dispatch 176 -> _toy_movie_ahead 88 -> _toy_ahead_pump 144 -> _toy_wire_stand 28 -> _toy_ahead_clear 16 -> indirect(592)
+  _kui_native_readahead_aux_init             112  _kui_native_readahead_aux_init 96 -> _kui_native_ra_cache_init 16
+PASS auxiliary stack bound: 1044 bytes deepest with every indirect call charged 352 or the player 88, 1100 with the gate; 1776 usable of 1792 (1.61 x)

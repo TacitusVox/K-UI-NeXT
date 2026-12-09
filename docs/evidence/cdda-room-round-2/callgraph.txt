@@ -1,0 +1,21 @@
+functions 180 bytes 48966
+roots in .vmu_native_worker_exports : _kui_vmu_native_allocation_failure_hook, _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete_hook, _kui_vmu_native_passive_submit_hook, _kui_vmu_native_passive_terminal, _kui_vmu_native_persistent_sd_transaction, _kui_vmu_native_readonly_release_hook, _kui_vmu_native_runtime_fault_hook
+roots in .rodata : _kui_native_heap_restart_entry, _kui_native_loader_timeline_visit, _kui_toy_cdda_player_visit, _kui_vmu_native_trace_frame_entry, _kui_vmu_native_trace_wait_after, _kui_vmu_native_trace_wait_before, _kui_vmu_native_trace_wait_loop
+reachable from all roots: 175 bytes 48288
+not reached by references: 678 bytes: _kui_vmu_native_trace_irq, _kui_vmu_native_sdk_coherence_uniform_gate, _kui_vmu_native_sdk_coherence_variable_gate, _kui_native_return_enter, _kui_native_session_invalidate
+
+only from _kui_vmu_native_passive_arm: 4092 bytes in 10 functions
+    2260 _kui_vmu_native_passive_arm
+     752 _kui_vmu_native_lifetime_prepare
+     420 _kui_vmu_native_sdk_coherence_prepare
+     208 _prepare_hook_entry
+     164 _objects_separate.constprop.0
+     112 _hook_word
+      84 _protect_range
+      84 _ram.constprop.0
+       4 _persistent_admit
+       4 _persistent_handler
+
+only from _kui_vmu_native_passive_terminal: 76 bytes in 2 functions
+      40 _kui_vmu_native_passive_report
+      36 _kui_vmu_native_passive_terminal

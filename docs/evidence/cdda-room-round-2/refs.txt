@@ -1,0 +1,31 @@
+ac10ca60      4 _kui_vmu_native_passive_resume           _kui_vmu_native_passive_arm, _kui_vmu_native_passive_split_submit, _kui_vmu_native_passive_submit, _kui_vmu_native_passive_submit_hook, _transfer_frame_valid
+ac10ca64      4 _kui_vmu_native_passive_consumer         _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _kui_vmu_native_passive_complete_hook, _kui_vmu_native_passive_submit, _transfer_frame_valid
+ac10ca68      4 _kui_vmu_native_readonly_release_resume  _kui_vmu_native_passive_arm, _kui_vmu_native_readonly_release_check, _kui_vmu_native_readonly_release_hook
+ac10ca80     40 _kui_native_heap_restart_block           _heap_restart_release, _kui_native_heap_restart_entry, _kui_native_heap_restart_return, _kui_native_heap_restart_step, _kui_vmu_native_passive_arm, _kui_vmu_native_readonly_release_check, _lease_valid, _report
+ac10caa8      8 _kui_toy_exit_witness                    _kui_vmu_native_passive_terminal, _report, _toy_exit_saved
+ac10cab0      4 _held_report                             _toy_suite_finish_gesture
+ac10cab4     96 _overlay                                 _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _kui_vmu_native_passive_submit
+ac10cb14      4 _driver_restarts                         _driver_restart
+ac10cb18      4 _hook_witness_ready                      _installed_hooks_valid, _kui_vmu_native_passive_arm
+ac10cb1c      4 _hook_witness_count                      _hook_word, _installed_hooks_valid, _kui_vmu_native_passive_arm
+ac10cb20    384 _hook_witness                            _hook_word, _installed_hooks_valid
+ac10cca0    616 _lifetime_plan                           _heap_restart_release, _kui_vmu_native_passive_arm, _kui_vmu_native_readonly_release_check, _poll_lease_valid
+ac10cf08      4 _protected_count                         _kui_vmu_native_passive_arm, _protect_range
+ac10cf0c    512 _protected_ranges                        _kui_vmu_native_passive_arm, _protect_range
+ac10d10c    188 _controller_pair                         _controller_context_valid, _controller_layout_valid, _controller_pair_valid, _controller_suspended, _driver_restart, _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _kui_vmu_native_passive_split_submit, _kui_vmu_native_passive_submit
+ac10d1c8    456 _live_plan                               _controller_layout_valid, _controller_pair_valid, _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _kui_vmu_native_passive_submit, _live_boundary
+ac10d390     76 _completion_frame                        _kui_vmu_native_passive_complete, _persistent_context_guard, _report
+ac10d3dc    640 _chain_frames                            _chain, _kui_vmu_native_passive_complete
+ac10d660   4096 _issued_chain_storage                    _kui_vmu_native_persistent_sd_transaction, _report, _toy_report_format.constprop.0.isra.0
+ac10e660     20 _durable_card                            _controller_suspended, _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _reader_cooperative_service
+ac10e674    192 _receivers                               _chain, _kui_vmu_native_passive_complete
+ac10e734   4096 _captured                                _chain
+ac10f734    100 _state                                   _chain, _controller_suspended, _driver_restart, _fail, _kui_native_heap_restart_step, _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _kui_vmu_native_passive_report, _kui_vmu_native_passive_split_submit, _kui_vmu_native_passive_stack_room, _kui_vmu_native_passive_submit, _kui_vmu_native_persistent_sd_transaction, _kui_vmu_native_readonly_release_check, _lease_valid, _live_boundary, _persistent_context_guard, _report, _stack_valid, _toy_exit_saved, _transfer_frame_valid, _transfer_sdk_context_valid
+ac10f798   2368 _config                                  _chain, _controller_layout_valid, _controller_shutdown_source, _controller_shutdown_span, _controller_suspended, _driver_restart, _kui_toy_cdda_card_window, _kui_vmu_native_passive_arm, _kui_vmu_native_passive_complete, _kui_vmu_native_passive_split_submit, _kui_vmu_native_passive_submit, _live_boundary, _persistent_context_guard, _transfer_frame_valid, _transfer_sdk_context_valid
+ac1100d8      4 _row                                     _retail_display_line, _retail_display_restore
+ac1100dc     48 _kui_vmu_native_sdk_coherence_state      _kui_vmu_native_sdk_coherence_prepare, _kui_vmu_native_sdk_coherence_uniform_gate, _kui_vmu_native_sdk_coherence_variable_gate
+ac11010c      1 _controller_fault                        _controller_visit, _kui_native_return_quiesce
+ac110110    136 _kui_toy_cdda_drive                      _advance, _drive_now, _fill, _kui_toy_cdda_output_heartbeat, _kui_toy_cdda_player_hold, _kui_toy_cdda_player_visit, _lap, _play_start, _stop, _toy_report_wire.isra.0
+ac110198     32 _beat                                    _kui_toy_cdda_card_heartbeat
+ac1101c0   1312 _kui_toy_cdda_mail                       _kui_toy_cdda_card_heartbeat, _toy_report_wire.isra.0
+ac1106e0    348 _kui_toy_cdda_output                     _channel, _guards, _kui_toy_cdda_output_heartbeat, _kui_toy_cdda_output_terminal, _owned, _plane, _pour, _put, _restart, _ring_bytes, _stop.constprop.0, _toy_report_wire.isra.0
