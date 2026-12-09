@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Rebuild the installed SD readers with the start-up fixes in their stage only.
 
-docs/startup-fixes-every-reader.md. For each reader this replays Main's VGA
+docs/startup-fixes-every-reader.md; the low-area keep list,
+docs/freestyle-low-keep-spec.md, where the revision has it. For each reader this replays Main's VGA
 build exactly as tools/build_vga_sd.py does (the reader's recorded source,
 then Main's VGA stage change) and requires Main's shipped bytes. It then adds
 the start-up fixes of --revision to the stage, rebuilds, and requires every
@@ -32,6 +33,9 @@ STAGE_END_LIMIT = 0x8cf00000
 FILES = ("include/kui/stage_leftover_clear.h", "include/kui/game_tv60.h",
          "include/kui/game_tv60_catalog.inc", "src/loader/stage_startup_fix_policy.h",
          "src/loader/stage_leftover_clear_leaf.inc", "src/loader/native_game_vga_stage.inc")
+# docs/freestyle-low-keep-spec.md: the low-area keep list. A revision has
+# both files or neither; without them the tool builds round 1 as before.
+LOW_FILES = ("include/kui/game_low_keep.h", "include/kui/game_low_keep_catalog.inc")
 STAGE = "src/loader/retail_stage.c"
 TARGET = "include/kui/target.h"
 # The fixes' own lines in retail_stage.c, each found exactly once in the
@@ -42,6 +46,9 @@ CLEAR_CALL = "#if KUI_STAGE_LEFTOVER_CLEAR\n    leftover_clear();\n#endif\n"
 TV60_CALL = "#if KUI_NATIVE_GAME_VGA_STAGE && KUI_GAME_TV60\n    native_tv60_identify(ip);\n#endif\n"
 TV60_ERROR = ("#if defined(KUI_GAME_TV60) && KUI_GAME_TV60 && !KUI_NATIVE_GAME_VGA_STAGE\n"
               '#error "KUI_GAME_TV60 needs the VGA catalog\'s stage (docs/pal-60hz-tv-catalog.md)"\n#endif\n')
+LOW_CALL = "#if KUI_NATIVE_GAME_VGA_STAGE && KUI_GAME_LOW_KEEP\n    native_low_keep_identify(ip, boot);\n#endif\n"
+LOW_ERROR = ("#if defined(KUI_GAME_LOW_KEEP) && KUI_GAME_LOW_KEEP && !KUI_NATIVE_GAME_VGA_STAGE\n"
+             '#error "KUI_GAME_LOW_KEEP needs the VGA catalog\'s stage (docs/freestyle-low-keep-spec.md)"\n#endif\n')
 VGA_INCLUDE = '#include "native_game_vga_policy.h"\n'
 VGA_INC_BLOCK = '#if KUI_NATIVE_GAME_VGA_STAGE\n#include "native_game_vga_stage.inc"\n#endif\n'
 CRC_LINE = "    boot_crc = kui_retail_crc32(0, boot, exec_bytes);\n"
@@ -72,14 +79,16 @@ def clear_block(source):
 
 def fix_update(tree, revision, log):
     """Add the revision's start-up fixes to a tree holding Main's VGA stage."""
-    names = vga.git("ls-tree", "--name-only", revision, "--", *FILES).decode().split()
+    names = vga.git("ls-tree", "--name-only", revision, "--", *FILES, *LOW_FILES).decode().split()
     if "src/loader/stage_startup_fix_policy.h" not in names:
         return []  # no start-up fix is a default yet: the parent is rebuilt as is
-    require(set(names) == set(FILES), "Start-up fix files incomplete at " + revision)
+    low = tuple(n for n in LOW_FILES if n in names)
+    require(low in ((), LOW_FILES), "Low-area keep files incomplete at " + revision)
+    require(set(names) == set(FILES + low), "Start-up fix files incomplete at " + revision)
     inc = FILES[-1]
     require((tree / inc).read_bytes() == show(VGA_REVISION, inc),
             "Replayed tree's VGA stage is not Main's 5032d31d version")
-    for name in FILES:
+    for name in FILES + low:
         (tree / name).parent.mkdir(parents=True, exist_ok=True)
         (tree / name).write_bytes(show(revision, name))
     # The policy header's target macro. Older sources have kui/target.h
@@ -94,29 +103,33 @@ def fix_update(tree, revision, log):
         require(theirs == ours.replace(block + "\n", ""), "Replayed tree's " + TARGET + " is not the revision's less KUI_SH_COMPILER")
         named = subprocess.run(["grep", "-rl", "KUI_SH_COMPILER", "src", "include"], cwd=tree,
                                capture_output=True, text=True).stdout.split()
-        require(not [n for n in named if n not in FILES], "Replayed tree already names KUI_SH_COMPILER: %s" % named)
+        require(not [n for n in named if n not in FILES + low],
+                "Replayed tree already names KUI_SH_COMPILER: %s" % named)
         target.write_text(ours)
     else:
         require(theirs == ours, "Replayed tree has another " + TARGET)
     new = show(revision, STAGE).decode()
     for needle, what in ((POLICY_INCLUDE, "policy include"), (CLEAR_CALL, "clear call"),
-                         (TV60_CALL, "TV call"), (TV60_ERROR, "TV error")):
+                         (TV60_CALL, "TV call"), (TV60_ERROR, "TV error")) + \
+            (((LOW_CALL, "low-area keep call"), (LOW_ERROR, "low-area keep error")) if low else ()):
         once(new, needle, what + " in the revision")
+    if not low:
+        require("KUI_GAME_LOW_KEEP" not in new, "The revision's stage names the low-area keep without its files")
     block = clear_block(new)
     old = (tree / STAGE).read_text()
     for needle, what in ((VGA_INCLUDE, "VGA policy include"), (VGA_INC_BLOCK, "VGA stage include"),
                          (CRC_LINE + VGA_CALL, "CRC and VGA identify"), (MAIN, "stage main")):
         once(old, needle, what + " in the replayed stage")
-    require("KUI_STAGE_LEFTOVER_CLEAR" not in old and "KUI_GAME_TV60" not in old,
-            "Replayed stage already names a start-up fix")
+    require("KUI_STAGE_LEFTOVER_CLEAR" not in old and "KUI_GAME_TV60" not in old and
+            "KUI_GAME_LOW_KEEP" not in old, "Replayed stage already names a start-up fix")
     old = old.replace(VGA_INCLUDE, VGA_INCLUDE + POLICY_INCLUDE)
-    old = old.replace(VGA_INC_BLOCK, VGA_INC_BLOCK + TV60_ERROR)
-    old = old.replace(CRC_LINE + VGA_CALL, CRC_LINE + CLEAR_CALL + VGA_CALL + TV60_CALL)
+    old = old.replace(VGA_INC_BLOCK, VGA_INC_BLOCK + TV60_ERROR + (LOW_ERROR if low else ""))
+    old = old.replace(CRC_LINE + VGA_CALL, CRC_LINE + CLEAR_CALL + VGA_CALL + TV60_CALL + (LOW_CALL if low else ""))
     old = old.replace(MAIN, block + MAIN)
     (tree / STAGE).write_text(old)
     with log.open("a") as f:
-        f.write("start-up fixes from %s: %s and %s\n" % (revision, ", ".join(FILES), STAGE))
-    return list(FILES) + [TARGET, STAGE]
+        f.write("start-up fixes from %s: %s and %s\n" % (revision, ", ".join(FILES + low), STAGE))
+    return list(FILES + low) + [TARGET, STAGE]
 
 
 def stage_facts(directory):
@@ -135,6 +148,7 @@ def stage_facts(directory):
                                        if line.split()[-1:] == ["_start"]), 16),
             "leftover_clear": "_kui_stage_leftover_clear" in names and "__kui_stage_leftover_clear" in names,
             "tv60": "_kui_game_tv60_profiles" in names and "_native_tv60_profile" in names,
+            "low_keep": "_kui_game_low_keep_profiles" in names and "_native_low_keep_profile" in names,
             "vga": "_kui_native_vga_handoff" in names}
 
 
@@ -175,6 +189,8 @@ def qualify(dest, revision, jobs):
                     require(facts["start"] == "8CE00000", "Stage not at 8CE00000: " + name)
                     require(not changed or (facts["leftover_clear"] and facts["tv60"]),
                             "Start-up fixes missing from the linked stage: " + name)
+                    require(facts["low_keep"] == (LOW_FILES[0] in changed),
+                            "Low-area keep list and its files disagree in the linked stage: " + name)
                     require(int(facts["stage_end"], 16) <= STAGE_END_LIMIT, "Stage too large: " + name)
                     blob = envelope(payload, mem, revision[:12])
                     (dest / "release" / (name + ".kui")).write_bytes(blob)
