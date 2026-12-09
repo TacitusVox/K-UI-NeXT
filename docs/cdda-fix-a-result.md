@@ -62,12 +62,13 @@ long run.
 - **Settled [console]:** AUDIO64's command history was what cut Spec Ops'
   music; with the ring past it, the music plays through. Fix A stays in the
   CD music reader for every AUDIO64 game. `1d54e56020a9` is the baseline.
-- **Not answered by this run:** whether the music was missing at a mission
-  start until a volume change (H1 result, section 7). The owner's notes say
-  the music was clean; they do not say whether it was there before the
-  volume was touched. The report's last mixer reading is 0x0F on both,
-  full, at the save. The read-only reading of the game's volume path stays
-  open, the owner's choice.
+- **The music missing at a mission start (H1 result, section 7): answered
+  by the owner, 9 December 2026** [console]: "It appears the music was
+  playing the entire time, it just sets super low by default. I think Spec
+  Ops is okay". The music was there, at the game's own low default Music
+  Volume; raising it in the pause menu made it heard. Not a reader fault,
+  so the read-only reading of the game's volume path is not needed. Spec
+  Ops US is covered.
 - **Not measured:** the other AUDIO64 games that link the movie library's
   fill (the sweep is not run); MANATEE 1's own history (not read); a long
   Toy Commander session on this build.

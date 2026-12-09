@@ -55,8 +55,9 @@ Later on 8 December:
   Built and delivered the same day as `1d54e56020a9`
   ([delivery](cdda-fix-a-delivery.md)). On the console Spec Ops' music
   plays through, 1 guard lost in 295 s against H1's 61, and the PAL Toy
-  Commander is as before ([result](cdda-fix-a-result.md)). Whether its
-  music is missing at a mission start until a volume change is open.
+  Commander is as before ([result](cdda-fix-a-result.md)). The music at
+  a mission start was there all along, at the game's low default volume
+  (the owner, 9 December): Spec Ops US is covered.
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -565,8 +566,8 @@ is one launch of a minute or so, with nothing to play:
   a count of programs that pass the checks; the sweep showed that it holds
   launchers of demo discs as well as loaders such as Quake III's.
 - What Kitahe's screen fault is. (Spec Ops: answered 8 December, it
-  plays with fix A; whether its music waits for a volume change at a
-  mission start is open.)
+  plays with fix A, and its quiet start is the game's low default
+  volume.)
 - For the three demo discs and Panzer Front, which fail with CD music Off
   as well: which of the readers' stops each one meets, and whether they
   run with Background loading Off. Not this plan's work.

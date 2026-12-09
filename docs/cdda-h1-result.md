@@ -706,8 +706,15 @@ What they change:
 - **Not shown by the report:** it keeps only the last mixer reading, so
   how long the level sat at 0 cannot be read from it.
 
-**Next (not started; the owner decides):** a read-only reading of the
-game's volume path at an AUDIO64 start:
+**Answered by the owner, 9 December 2026, after fix A's run** [console]:
+"It appears the music was playing the entire time, it just sets super low
+by default. I think Spec Ops is okay". The music was not missing, only
+quiet at the game's default volume; this section's mixers-at-0 account is
+not needed. The reading below is dropped
+([fix A's result](cdda-fix-a-result.md)).
+
+**Was next (dropped):** a read-only reading of the game's volume path at an
+AUDIO64 start:
 - `acCdSetVolume` and its callers;
 - any record of the last level sent;
 - the order of the send against the driver's start;
