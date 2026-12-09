@@ -27,6 +27,7 @@
 #define kui_vmu_native_exit_discover_guarded fake_first
 #define kui_vmu_native_exit_discover_rules fake_second
 #define kui_vmu_native_exit_discover_proof fake_third
+#define kui_vmu_native_heap_discover_v201 fake_v201
 #include "../src/core/vmu_native_resolution_cache.c"
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +45,10 @@ static struct {
     uint32_t third_family_plain,third_family_rules;
     unsigned third_calls,third_windows;
     uint32_t third_rules[2];
+    /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.3): what its scan
+     * answers, how often it was called, and whether the record's metadata
+     * check passes (it is false for every other test here). */
+    enum kui_vmu_native_heap_result v201;unsigned v201_calls;bool metadata;
 } io;
 static const uint32_t submit=UINT32_C(0x8c010100),initializer=UINT32_C(0x8c010200),release_at=UINT32_C(0x8c010300);
 bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
@@ -106,7 +111,20 @@ bool fake_arena(const void *image,size_t n,const uint8_t sha[32],uint32_t addres
         .entry_begin=UINT32_C(0x8c800000),.entry_bytes=0x100000u};
     return true;
 }
-bool fake_metadata(const struct kui_vmu_native_heap *h) {(void)h;return false;}
+bool fake_metadata(const struct kui_vmu_native_heap *h) {(void)h;return io.metadata;}
+#if KUI_NATIVE_HEAP_V201
+enum kui_vmu_native_heap_result fake_v201(const void *image,size_t n,uint32_t address,
+    struct kui_vmu_native_heap *h) {
+    (void)image;++io.v201_calls;
+    /* What a refused scan leaves is not the builder's to take. */
+    memset(h,0x5a,sizeof(*h));
+    if(io.v201!=KUI_VMU_NATIVE_HEAP_FOUND)return io.v201;
+    *h=(struct kui_vmu_native_heap){.version=KUI_VMU_NATIVE_HEAP_VERSION,.bytes=sizeof(*h),
+        .family=KUI_VMU_NATIVE_HEAP_V201,.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201,.image_bytes=(uint32_t)n,
+        .load=address,.initializer=initializer,.initializer_slot=address+0x40u,.release=release_at};
+    return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+#endif
 bool fake_p2(const void *image,size_t n,const struct kui_vmu_native_discovery *d,uint32_t call,uint32_t maple) {
     (void)image;(void)n;(void)d;(void)call;(void)maple;return true;
 }
@@ -331,6 +349,61 @@ int main(void) {
         kui_sha256_prefix_free(&marks);
     }
     puts("Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record");
+#endif
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01: the scan runs only when asked and the plain scan found no
+     * allocator; only its FOUND is taken, and then the release window needs
+     * the family's save, 6503. Any other answer leaves the arena plan. */
+    {
+        static const enum kui_vmu_native_heap_result answers[3]={
+            KUI_VMU_NATIVE_HEAP_NONE,KUI_VMU_NATIVE_HEAP_AMBIGUOUS,KUI_VMU_NATIVE_HEAP_FOUND};
+        uint8_t *save=image+(release_at-load)+10u;
+        io.deferred=false;io.first_passes=true;io.metadata=true;
+        for(unsigned plain=0;plain<3u;plain++) for(unsigned asked=0;asked<2u;asked++)
+        for(unsigned scan=0;scan<3u;scan++) for(unsigned word=0;word<2u;word++) {
+            io.heap=answers[plain];io.v201=answers[scan];io.v201_calls=0u;
+            save[0]=0x03u;save[1]=word?0x65u:0x67u;
+            struct kui_sha256_prefix marks={0};uint8_t whole[32];bool proof=true;uint32_t rule=99u;
+            kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+            memset(wire,0xa5,sizeof(wire));
+            const bool built=kui_vmu_native_resolution_cache_build_heap(image,sizeof(image),load,wire,sizeof(wire),
+                &out,&marks,63u|P,&proof,&rule,asked!=0u);
+            const bool ran=answers[plain]==KUI_VMU_NATIVE_HEAP_NONE && asked;
+            const bool taken=ran && answers[scan]==KUI_VMU_NATIVE_HEAP_FOUND;
+            CHECK(io.v201_calls==(ran?1u:0u));
+            if(taken) {
+                CHECK(built==(word!=0u));
+                if(built)CHECK(out.heap.family==KUI_VMU_NATIVE_HEAP_V201 &&
+                    out.heap.layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V201 && !proof);
+            } else if(answers[plain]==KUI_VMU_NATIVE_HEAP_NONE) {
+                CHECK(built && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
+            } else if(answers[plain]==KUI_VMU_NATIVE_HEAP_FOUND) {
+                CHECK(built==(word==0u));
+                if(built)CHECK(out.heap.family==KUI_VMU_NATIVE_HEAP_TAIL32);
+            } else CHECK(!built);
+            if(!built) for(unsigned i=0;i<sizeof(wire);i++) CHECK(wire[i]==0xa5u);
+            kui_sha256_prefix_free(&marks);
+        }
+        /* The other entry points are never told to scan. */
+        save[0]=0x03u;save[1]=0x67u;
+        io.heap=KUI_VMU_NATIVE_HEAP_NONE;io.v201=KUI_VMU_NATIVE_HEAP_FOUND;io.v201_calls=0u;
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];bool proof=true;uint32_t rule=99u;
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        CHECK(kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            63u|P,&proof,&rule) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
+        CHECK(kui_vmu_native_resolution_cache_build_proof(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            63u|P,&proof) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
+        CHECK(kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+            63u|P) && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
+        CHECK(kui_vmu_native_resolution_cache_build(image,sizeof(image),load,wire,sizeof(wire),&out));
+        uint8_t record[1024];memcpy(record,wire,sizeof(record));
+        (void)kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out);
+        CHECK(!io.v201_calls);
+        kui_sha256_prefix_free(&marks);
+        io.metadata=false;
+    }
+    puts("Exit rule builder: the syMalloc 2.01 scan only when asked and no allocator was found, only its FOUND taken, "
+        "with release's save 6503; no other entry point scans");
 #endif
     printf("Exit rule builder: %u checks passed; second pass only after a failed first, with the given bits, "
         "never for the deferred start-up, a program without an SDK allocator or the strict path; "

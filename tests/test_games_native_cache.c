@@ -12,6 +12,12 @@ static uint32_t test_kui_exit_rule_bits;
 #include <stdbool.h>
 static bool test_kui_data_word_proof=true;
 #define KUI_NATIVE_DATA_WORD_PROOF test_kui_data_word_proof
+#if KUI_NATIVE_HEAP_V201
+/* K-UI's syMalloc2.01 withdraw value (docs/cdda-e1-allocator-spec.md 3.2),
+ * a variable here so that a test can set it to 0 as K-UI's recipe would. */
+static bool test_kui_heap_v201_allowed=true;
+#define KUI_NATIVE_HEAP_V201_ALLOWED test_kui_heap_v201_allowed
+#endif
 #endif
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
@@ -56,6 +62,10 @@ static struct {
     /* The layout rules: the rule that alone finds the authored program's
      * layout (0: none), and whether the builder was asked for its passes. */
     uint32_t layout_rule;bool layout_seen;
+    /* syMalloc2.01: whether the authored program has only a 2.01 allocator
+     * (and needs the data-word proof beside it), and whether the builder
+     * was asked for the 2.01 scan. */
+    bool allocator,allocator_proof,allocator_seen;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
 void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t bytes) {
@@ -258,6 +268,46 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
     return fixture_build_proof(image,bytes,address,wire,wire_bytes,out,marks,rules,proof);
 }
 #define kui_vmu_native_resolution_cache_build_layout fixture_build_layout
+#if KUI_NATIVE_HEAP_V201
+/* A syMalloc2.01 record: family 5, layout 3, with geometry that passes the
+ * record's metadata check, a slot and a direct start-up call. */
+static void v201_heap(struct kui_vmu_native_resolution *r) {
+    struct kui_vmu_native_heap *h=&r->heap;
+    const uint32_t at=h->load+0x100u,sentinel=UINT32_C(0x8c200000);
+    h->family=KUI_VMU_NATIVE_HEAP_V201;h->layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+    h->initializer=at;h->initializer_target=at;h->initializer_slot=h->load+0x388u;
+    h->allocate=at+0xe4u;h->release=at+0x1b0u;
+    h->sentinel=sentinel;h->dispatch_cell=sentinel-4u;h->dispatch_table=h->load+0x380u;
+    h->cursor_cell=sentinel+0x20u;h->begin_cell=sentinel+0x24u;
+    h->bytes_cell=sentinel+0x28u;h->begin_copy_cell=sentinel+0x2cu;
+    r->call.return_pr=r->call.call+2u;
+}
+/* A program whose only allocator is syMalloc2.01: the builder finds it only
+ * when asked for the 2.01 scan (and, for allocator_proof, with the data-word
+ * proof's bit too); then the family-5 record. */
+static bool fixture_build_heap(const void *image,size_t bytes,uint32_t address,void *wire,
+    size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
+    bool *proof,uint32_t *layout_rule,bool heap_v201) {
+    io.allocator_seen=heap_v201;
+    if(io.authored_resolution && io.allocator) {
+        if(proof)*proof=false;
+        if(layout_rule)*layout_rule=0u;
+        io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
+        io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
+        if(!heap_v201 || (io.allocator_proof && (!io.proof_seen || !io.rules_seen)))return false;
+        mock(image,bytes,out);v201_heap(out);
+        if(io.forced_pool) {
+            out->call.entry_begin=io.forced_pool;
+            out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
+        }
+        if(proof)*proof=io.allocator_proof;
+        if(layout_rule)*layout_rule=io.layout_rule;
+        return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
+    }
+    return fixture_build_layout(image,bytes,address,wire,wire_bytes,out,marks,rules,proof,layout_rule);
+}
+#define kui_vmu_native_resolution_cache_build_heap fixture_build_heap
+#endif
 #endif
 #endif
 static void *fixture_malloc(size_t bytes) {
@@ -1415,11 +1465,22 @@ static enum native_cache_result proof_launch(const uint8_t *boot,size_t bytes,ui
     return result;
 }
 #if KUI_NATIVE_LAYOUT_RULES
+#if NATIVE_REPEAT_HEAP_V201
+static bool stored_key_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule,bool heap_v201) {
+    uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
+    native_repeat_key(key,hash,&map,&package,true,proof,rule,heap_v201);native_repeat_path(path,key);
+    int at=node_find(path);return at>=0 && disk[at].exists;
+}
+static bool stored_rule_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule) {
+    return stored_key_at(boot,bytes,proof,rule,false);
+}
+#else
 static bool stored_rule_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule) {
     uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
     native_repeat_key(key,hash,&map,&package,true,proof,rule);native_repeat_path(path,key);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
+#endif
 static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {return stored_rule_at(boot,bytes,proof,0u);}
 #else
 static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {
@@ -1572,6 +1633,125 @@ static void layout_rule_tests(void) {
         "the rule's own repeat key fresh and stored, the line before the pool rule");
 }
 #endif
+#if NATIVE_REPEAT_HEAP_V201
+/* syMalloc2.01 in K-UI's launch check (docs/cdda-e1-allocator-spec.md 3.2
+ * and check 6). The reader publishes bit 31 beside its exit-rule bits. */
+static enum native_cache_result allocator_launch(const uint8_t *boot,size_t bytes,bool vmu_on,
+    uint32_t pool_bytes,bool with_proof,uint32_t rule) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.allocator=true;io.allocator_proof=with_proof;io.layout_rule=rule;
+    if(pool_bytes) {io.forced_pool=UINT32_C(0x8cdb0000);io.forced_pool_bytes=pool_bytes;}
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Allocator",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        size_t program_bytes;CHECK(kui_vmu_native_program_extent(boot,bytes,load,&program_bytes));
+        /* What the reader's stage does with the seed: a replay of the
+         * family-5 record, layout 3. */
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,program_bytes,load,wire,1024u,pin,&out));
+        CHECK(out.heap.family==KUI_VMU_NATIVE_HEAP_V201 && out.heap.layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V201);
+    } else if(result!=NATIVE_CACHE_READER_TOO_OLD) CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+static void allocator_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=false;}
+/* Moves the stored record at one key to another key, sealed again: a
+ * record a K-UI never writes there, planted for the test. */
+static void allocator_plant(const uint8_t *boot,size_t bytes,bool from_proof,bool to_heap) {
+    uint8_t hash[32],from[32],to[32];char path[120];digest(boot,bytes,hash);
+    native_repeat_key(from,hash,&map,&package,true,from_proof,0u,true);
+    native_repeat_key(to,hash,&map,&package,true,false,0u,to_heap);
+    native_repeat_path(path,from);int at=node_find(path);CHECK(at>=0);
+    struct native_repeat_record record;CHECK(disk[at].size==sizeof(record));
+    memcpy(&record,disk[at].data,sizeof(record));disk[at].exists=false;
+    memcpy(record.key,to,sizeof(to));native_repeat_seal(&record,record.seal);
+    native_repeat_path(path,to);unsigned n=node_add(path,false);
+    memcpy(disk[n].data,&record,sizeof(record));disk[n].size=sizeof(record);
+}
+static void allocator_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*13u+5u);
+    const uint32_t all=63u,bit=UINT32_C(0x80000000);const char *line="Native reader: allocator syMalloc 2.01";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_v201_allowed=true;
+    allocator_clear();
+    /* No record: today's text, nothing asked. */
+    rule_module(boot,sizeof(boot),false,all|bit);
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.allocator_seen && !logged(line) && logged("Native reader: SDK not recognized; the stage would stop"));
+    /* A reader that publishes 0x3F only: not asked. */
+    rule_module(boot,sizeof(boot),true,all);
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.allocator_seen && !logged(line));
+    /* Bit 31 with Virtual VMU On: not asked, nothing under KUI/VMU/native-cache. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(allocator_launch(boot,sizeof(boot),true,0u,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.allocator_seen && !logged(line));
+    /* Bit 31, Virtual VMU Off: READY, the line, stored under the 2.01 key
+     * only, then read back, replayed and admitted with the line again. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,0u)==NATIVE_CACHE_READY);
+    CHECK(io.allocator_seen && logged(line) && !logged("Native reader: data-word proof"));
+    CHECK(stored_count()==1u && stored_key_at(boot,sizeof(boot),false,0u,true) &&
+        !stored_key_at(boot,sizeof(boot),true,0u,true) && !stored_at(boot,sizeof(boot),false) &&
+        !stored_at(boot,sizeof(boot),true));
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line));
+    /* Withdraw value 0: the stored record is not read, no 2.01 scan, and
+     * the program is refused as today. */
+    test_kui_heap_v201_allowed=false;
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !io.allocator_seen && io.builds==1u && !logged(line));
+    /* A family-5 record planted under the plain key: read, and refused at
+     * admission, READER_TOO_OLD. */
+    allocator_plant(boot,sizeof(boot),false,false);
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,0u)==NATIVE_CACHE_READER_TOO_OLD);
+    CHECK(io.replays==1u && !io.builds && !logged(line));
+    test_kui_heap_v201_allowed=true;
+    allocator_clear();
+    /* The pool rule refuses after the line (Jeremy McGrath). */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(allocator_launch(boot,sizeof(boot),false,0x80000u,false,0u)==NATIVE_CACHE_POOL_SMALL);
+    CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the") && !stored_count());
+    /* With the data-word proof beside it: READY, stored under the 2.01 key
+     * with the proof's text, read back. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,true,0u)==NATIVE_CACHE_READY);
+    CHECK(io.allocator_seen && io.proof_seen && logged(line) && logged("Native reader: data-word proof"));
+    CHECK(stored_count()==1u && stored_key_at(boot,sizeof(boot),true,0u,true));
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,true,0u)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line));
+    /* Not read with K-UI's proof switch off, or with its rule bits dropped:
+     * today's result each time. */
+    test_kui_data_word_proof=false;
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,true,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !io.proof_seen && !logged(line));
+    test_kui_data_word_proof=true;
+    test_kui_exit_rule_bits=0u;
+    CHECK(allocator_launch(boot,sizeof(boot),false,0u,true,0u)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !logged(line));
+    test_kui_exit_rule_bits=all;
+    /* A 2.01 record whose layout came from a rule: READY, and nothing
+     * stored. */
+    for(unsigned r=0;r<2u;r++) {
+        const uint32_t rule=r?KUI_VMU_NATIVE_LAYOUT_RULE_D1:KUI_VMU_NATIVE_LAYOUT_RULE_D2;
+        allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+        CHECK(allocator_launch(boot,sizeof(boot),false,0u,false,rule)==NATIVE_CACHE_READY);
+        CHECK(logged(line) && logged(rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"Native reader: layout rule D2":
+            "Native reader: layout rule D1") && !stored_count());
+    }
+    allocator_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS syMalloc 2.01 in the launch check: bit 31, the withdraw value, Virtual VMU Off only, "
+        "its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rule, "
+        "the proof's switch and bits, no record stored for a rule's layout");
+}
+#endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
 #endif
@@ -1611,6 +1791,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     layout_rule_tests();
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+    allocator_tests();
 #endif
     stage_window_tests();
     uint8_t authored[1024];

@@ -26,6 +26,20 @@
 #else
 #define LAYOUT_RULE_ARG(value)
 #endif
+#if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
+/* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): K-UI's builder asks
+ * for the 2.01 scan by its own argument, never by a bit of the rules. */
+#define HEAP_V201_ARG(value) ,value
+#define RELEASE_SAVE save
+#if KUI_NATIVE_LAYOUT_RULES
+#define BUILD_HEAP_V201 heap_v201
+#else
+#define BUILD_HEAP_V201 false
+#endif
+#else
+#define HEAP_V201_ARG(value)
+#define RELEASE_SAVE 0x6703u
+#endif
 #include <string.h>
 
 #define CACHE_HEADER_BYTES 64u
@@ -231,13 +245,14 @@ bool kui_vmu_native_resolution_cache_inspect_config(const void *wire,size_t n,
     *out=decoded;return true;
 }
 #endif
-static bool release_window(const void *image,size_t n,uint32_t load,uint32_t release) {
+static bool release_window(const void *image,size_t n,uint32_t load,uint32_t release
+    HEAP_V201_ARG(uint16_t save)) {
     uint32_t address=physical(release),base=physical(load);
     if(address<base || address-base>n || n-(address-base)<20u) return false;
     const uint8_t *p=(const uint8_t *)image+address-base;
     uint16_t op[10];for(unsigned i=0;i<10u;i++) op[i]=(uint16_t)(p[2u*i]|(uint16_t)p[2u*i+1u]<<8);
     if(op[0]!=0x0002u || (op[1]&0xff00u)!=0x9300u || op[2]!=0x4009u || op[3]!=0x4009u ||
-       op[4]!=0xc90fu || op[5]!=0x6703u || op[6]!=0x0002u || op[7]!=0x2039u ||
+       op[4]!=0xc90fu || op[5]!=RELEASE_SAVE || op[6]!=0x0002u || op[7]!=0x2039u ||
        op[8]!=0xcbf0u || op[9]!=0x400eu) return false;
     uint32_t literal=address+6u+2u*(op[1]&255u);
     if(literal<base || literal-base>n-2u) return false;
@@ -245,7 +260,7 @@ static bool release_window(const void *image,size_t n,uint32_t load,uint32_t rel
 }
 static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_native_resolution *r
     GUI_DIGEST_ARG(const struct kui_sha256_prefix *source) EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)
-    LAYOUT_RULE_ARG(uint32_t *layout_rule)) {
+    LAYOUT_RULE_ARG(uint32_t *layout_rule) HEAP_V201_ARG(bool heap_v201)) {
     memset(r,0,sizeof(*r));
 #if KUI_NATIVE_LAYOUT_RULES
     /* The layout rules run where the reviewed second heap start may: the
@@ -271,6 +286,17 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         kui_vmu_native_heap_reviewed_reinit(image,n,load,r->driver.image_sha256,&r->heap,&r->call);
     if(reviewed) heap=KUI_VMU_NATIVE_HEAP_FOUND;
 #endif
+#if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01, only when asked and where neither scan above found an
+     * allocator. Only its FOUND is taken: any other answer leaves NONE, so
+     * the arena plan runs as before. */
+    if(heap==KUI_VMU_NATIVE_HEAP_NONE && heap_v201) {
+        struct kui_vmu_native_heap v201;
+        if(kui_vmu_native_heap_discover_v201(image,n,load,&v201)==KUI_VMU_NATIVE_HEAP_FOUND) {
+            r->heap=v201;heap=KUI_VMU_NATIVE_HEAP_FOUND;
+        }
+    }
+#endif
     if(heap==KUI_VMU_NATIVE_HEAP_NONE) {
         /* No SDK allocator: only the reviewed arena plan for this exact image,
          * whose exits are guarded by the submit window alone. */
@@ -289,7 +315,9 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
        )
 #endif
        ||
-       ((r->heap.initializer|r->heap.release)&3u) || !release_window(image,n,load,r->heap.release)) return false;
+       ((r->heap.initializer|r->heap.release)&3u) ||
+       !release_window(image,n,load,r->heap.release
+           HEAP_V201_ARG(KUI_VMU_NATIVE_HEAP_IS_V201(r->heap.family)?0x6503u:0x6703u))) return false;
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call)) return false;
     const struct kui_vmu_native_patch_window windows[]={
@@ -320,7 +348,8 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 static bool build(const void *image,size_t n,uint32_t load,void *wire,size_t wire_bytes,
     struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source
-    EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof) LAYOUT_RULE_ARG(uint32_t *layout_rule)) {
+    EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof) LAYOUT_RULE_ARG(uint32_t *layout_rule)
+    HEAP_V201_ARG(bool heap_v201)) {
 #else
 bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t load,
     void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out) {
@@ -339,7 +368,8 @@ bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t l
     if(layout_rule) *layout_rule=0u;
 #endif
     if(!discover(image,n,load,&fresh GUI_DIGEST_ARG(source) EXIT_RULES_ARG(rules) EXIT_RULES_ARG(&through)
-                 LAYOUT_RULE_ARG(layout_rule?&applied:NULL)) || !kui_vmu_native_resolution_cache_encode(&fresh,wire,wire_bytes)) return false;
+                 LAYOUT_RULE_ARG(layout_rule?&applied:NULL) HEAP_V201_ARG(heap_v201)) ||
+       !kui_vmu_native_resolution_cache_encode(&fresh,wire,wire_bytes)) return false;
 #if KUI_NATIVE_EXIT_RULES
     if(proof) *proof=through;
 #endif
@@ -352,7 +382,8 @@ bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t l
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 bool kui_vmu_native_resolution_cache_build(const void *image,size_t n,uint32_t load,
     void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out) {
-    return build(image,n,load,wire,wire_bytes,out,NULL EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL) LAYOUT_RULE_ARG(NULL));
+    return build(image,n,load,wire,wire_bytes,out,NULL EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL) LAYOUT_RULE_ARG(NULL)
+                 HEAP_V201_ARG(false));
 }
 #if KUI_NATIVE_EXIT_RULES
 bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t n,uint32_t load,
@@ -371,9 +402,21 @@ bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t n,uint
     uint32_t rules,bool *proof) {
     return kui_vmu_native_resolution_cache_build_layout(image,n,load,wire,wire_bytes,out,source,rules,proof,NULL);
 }
+#if KUI_NATIVE_HEAP_V201
 bool kui_vmu_native_resolution_cache_build_layout(const void *image,size_t n,uint32_t load,
     void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source,
     uint32_t rules,bool *proof,uint32_t *layout_rule) {
+    return kui_vmu_native_resolution_cache_build_heap(image,n,load,wire,wire_bytes,out,source,rules,proof,
+        layout_rule,false);
+}
+bool kui_vmu_native_resolution_cache_build_heap(const void *image,size_t n,uint32_t load,
+    void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source,
+    uint32_t rules,bool *proof,uint32_t *layout_rule,bool heap_v201) {
+#else
+bool kui_vmu_native_resolution_cache_build_layout(const void *image,size_t n,uint32_t load,
+    void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *source,
+    uint32_t rules,bool *proof,uint32_t *layout_rule) {
+#endif
     if(layout_rule) *layout_rule=0u;
 #else
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t n,uint32_t load,
@@ -397,7 +440,7 @@ bool kui_vmu_native_resolution_cache_build_prefixed(const void *image,size_t n,u
            (out && overlap(out,sizeof(*out),source->marks,marks_bytes)))return false;
     } else if(source->count)return false;
     return build(image,n,load,wire,wire_bytes,out,source EXIT_RULES_ARG(rules) EXIT_RULES_ARG(proof)
-                 LAYOUT_RULE_ARG(layout_rule));
+                 LAYOUT_RULE_ARG(layout_rule) HEAP_V201_ARG(BUILD_HEAP_V201));
 }
 #endif
 static bool replay_arguments(const void *image,size_t n,uint32_t load,const void *wire,size_t wire_bytes,
@@ -464,7 +507,7 @@ bool kui_vmu_native_resolution_cache_validate_untrusted(const void *image,size_t
     struct kui_vmu_native_resolution decoded,fresh;uint8_t digest[32];
     if(!decode(wire,wire_bytes,&decoded,digest) || decoded.driver.image_bytes!=n ||
        decoded.driver.load_address!=load || !discover(image,n,load,&fresh GUI_DIGEST_ARG(NULL) EXIT_RULES_ARG(0u) EXIT_RULES_ARG(NULL)
-       LAYOUT_RULE_ARG(NULL))) return false;
+       LAYOUT_RULE_ARG(NULL) HEAP_V201_ARG(false))) return false;
     uint8_t canonical[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
     if(!kui_vmu_native_resolution_cache_encode(&fresh,canonical,sizeof(canonical)) ||
        memcmp(canonical,wire,sizeof(canonical))) return false;

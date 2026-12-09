@@ -290,7 +290,7 @@ def graph_controls():
 def immutable_read_callback(stage, calls):
     """Close only Direct32's actual, unchanged immutable-image callback."""
     source_pins = {
-        'src/core/vmu_native_heap.c': 'f09ec025e1b8e531b0a4fd8ad93e9859811228cf0a3ddfe7b684f6aa04801e77',
+        'src/core/vmu_native_heap.c': 'fe682fe27f7c39d483bba4538346d07b1e9a07f44472c45232b32bf9f2b8f653',
         'src/core/vmu_native_heap_bottom_code.inc': 'bdf4519cbf4fb8e161785e0f7cec91f13588abdf210f2480a8f0d930a739e6c4',
     }
     for path, expected in source_pins.items():

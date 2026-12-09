@@ -292,6 +292,11 @@ GUI_LAYOUT_RULE_OBJECTS := build/dc/src/core/vmu_native_layout.o \
     build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
 $(GUI_LAYOUT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LAYOUT_RULES=1
 $(GUI_LAYOUT_RULE_OBJECTS): Makefile.dc
+# syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
+# knows the family-5 record form; the scan, the key and the admission are
+# allowed in the launch check only. The withdraw value is 0 elsewhere.
+CPPFLAGS += -DKUI_NATIVE_HEAP_V201=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_V201_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

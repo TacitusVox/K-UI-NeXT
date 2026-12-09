@@ -346,6 +346,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     /* A record whose layout came from a rule pass, and the rule. */
     uint32_t layout_rule=0u;uint8_t rule_key[32];
 #endif
+#if NATIVE_REPEAT_HEAP_V201
+    /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.2): only the CD music
+     * reader that publishes bit 31, only with Virtual VMU Off. */
+    const bool heap_v201=kui_native_heap_v201_allowed(package->data,package->info.payload_bytes,dual) &&
+        !allow_persistent_cache;
+    uint8_t heap_v201_key[32];
+#endif
     /* One SHA-256 pass over the executable also keeps resumable 64 KiB
      * states, so the proved program prefix needs at most 64 KiB more hashing
      * instead of a second pass over the whole executable. */
@@ -381,6 +388,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #if KUI_NATIVE_LAYOUT_RULES
                 ,0u
 #endif
+#if NATIVE_REPEAT_HEAP_V201
+                ,false
+#endif
                 );
             kui_smash_launch_timing_phase(KUI_SMASH_UI_MDE_PROOF);
             KUI_SMASH_TIME_SPAN(repeat_replay,KUI_SMASH_UI_SDK_REPLAY);
@@ -393,6 +403,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #if KUI_NATIVE_LAYOUT_RULES
                     ,0u
 #endif
+#if NATIVE_REPEAT_HEAP_V201
+                    ,false
+#endif
                     );
                 proof=hit=native_repeat_read(repeat,proof_key,boot,map,package,dual,&image_marks,image_hash,work);
             }
@@ -402,10 +415,27 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
              * key; a K-UI without the rules never reads it. */
             static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1};
             for(unsigned r=0;!hit && proof_allowed && r<sizeof(layout_rules)/sizeof(layout_rules[0]);r++) {
-                native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rules[r]);
+                native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rules[r]
+#if NATIVE_REPEAT_HEAP_V201
+                    ,false
+#endif
+                    );
                 if(native_repeat_read(repeat,rule_key,boot,map,package,dual,&image_marks,image_hash,work)) {
                     hit=true;layout_rule=layout_rules[r];
                 }
+            }
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+            /* Then a syMalloc2.01 record under its own key, and with the
+             * data-word proof under that key with the proof's text too. A
+             * K-UI that does not allow the rule never reads either. */
+            if(!hit && heap_v201) {
+                native_repeat_key(heap_v201_key,image_hash,map,package,dual,false,0u,true);
+                hit=native_repeat_read(repeat,heap_v201_key,boot,map,package,dual,&image_marks,image_hash,work);
+            }
+            if(!hit && heap_v201 && proof_allowed) {
+                native_repeat_key(heap_v201_key,image_hash,map,package,dual,true,0u,true);
+                proof=hit=native_repeat_read(repeat,heap_v201_key,boot,map,package,dual,&image_marks,image_hash,work);
             }
 #endif
             KUI_SMASH_TIME_END(repeat_replay);
@@ -471,9 +501,17 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #if KUI_NATIVE_LAYOUT_RULES
         /* With the proof's bit the builder also runs the layout rules'
          * passes (docs/cdda-groups-c-d-study.md, Round D-1). */
+#if NATIVE_REPEAT_HEAP_V201
+        /* And with the reader's bit 31 the syMalloc2.01 scan, as its own
+         * argument (docs/cdda-e1-allocator-spec.md 3.2). */
+        bool resolved=kui_vmu_native_resolution_cache_build_heap(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
+            work->wire,sizeof(work->wire),&work->resolution,&image_marks,
+            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof,&layout_rule,heap_v201);
+#else
         bool resolved=kui_vmu_native_resolution_cache_build_layout(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
             exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof,&layout_rule);
+#endif
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_proof(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
@@ -504,6 +542,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
            !layout_rule &&
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+           work->resolution.heap.family!=KUI_VMU_NATIVE_HEAP_V201 &&
 #endif
            (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
                               !native_cache_pool_small(dual_lease,&work->resolution) &&
@@ -541,6 +582,11 @@ admit:
     /* And for a layout a rule found, fresh or stored. */
     if(log && layout_rule)log("Native reader: layout rule %s",
         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":"D1");
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+    /* And for a syMalloc2.01 record, fresh or stored. */
+    if(log && work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_V201)
+        log("Native reader: allocator syMalloc 2.01");
 #endif
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
      * that only the combined module's stage redirects. Other modules are
@@ -585,6 +631,16 @@ admit:
     if(kui_vmu_native_cache_seed_fill((uint8_t *)package->data+slot,
         KUI_VMU_NATIVE_CACHE_SEED_BYTES,work->wire,sizeof(work->wire))) {
         result=NATIVE_CACHE_READY;
+#if NATIVE_REPEAT_HEAP_V201
+        /* A syMalloc2.01 record goes under its own key. One whose layout
+         * came from a rule is not stored, since no read asks for its key. */
+        const bool allocator=work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_V201;
+        if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule)) {
+            if(allocator)native_repeat_key(heap_v201_key,image_hash,map,package,dual,proof,0u,true);
+            else if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rule,false);
+            memcpy(repeat->key,allocator?heap_v201_key:layout_rule?rule_key:proof?proof_key:repeat_key,
+                sizeof(repeat->key));
+#else
         if(repeat && !hit && !allow_persistent_cache) {
 #if KUI_NATIVE_LAYOUT_RULES
             if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rule);
@@ -593,6 +649,7 @@ admit:
             memcpy(repeat->key,proof?proof_key:repeat_key,sizeof(repeat->key));
 #else
             memcpy(repeat->key,repeat_key,sizeof(repeat->key));
+#endif
 #endif
             memcpy(repeat->wire,work->wire,sizeof(repeat->wire));
             native_repeat_seal(repeat,repeat->seal);

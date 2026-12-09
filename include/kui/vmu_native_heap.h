@@ -94,6 +94,13 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *,size_t,uint32_t base,
     const uint8_t sha256[32],struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
 /* Whether an image is one of the listed ones (for K-UI's log line only). */
 bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes);
+#if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+/* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
+ * discover above, for family 5 only. K-UI runs it only when the reader
+ * publishes bit 31 and the plain scan finds no allocator. */
+enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
+    const void *,size_t,uint32_t,struct kui_vmu_native_heap *);
+#endif
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
 #endif

@@ -86,6 +86,16 @@ bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_
 bool kui_vmu_native_resolution_cache_build_layout(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof,uint32_t *layout_rule);
+#if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+/* Rule E1 (docs/cdda-e1-allocator-spec.md 3.4): the call above, and with
+ * heap_v201, where neither the plain scan nor the reviewed second start
+ * finds an allocator, the syMalloc2.01 scan as well (family 5, layout 3).
+ * K-UI passes heap_v201 only for a reader that publishes bit 31, with
+ * Virtual VMU Off. */
+bool kui_vmu_native_resolution_cache_build_heap(const void *image,size_t image_bytes,
+    uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
+    const struct kui_sha256_prefix *source,uint32_t rules,bool *proof,uint32_t *layout_rule,bool heap_v201);
+#endif
 #endif
 #endif
 /* Encode already completely discovered metadata. This only checks schema;

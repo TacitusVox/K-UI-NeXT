@@ -21,6 +21,12 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     /* A record of an exit rule (family 12 or higher), fresh or stored, before
      * the acceptance of every ordinary record below. */
     if(!kui_native_exit_rule_admitted(module,bytes,dual,r->exits.family))return false;
+#if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+    /* A syMalloc2.01 record (docs/cdda-e1-allocator-spec.md 3.2), fresh or
+     * stored, only where K-UI allows the rule for this module. */
+    if(r->heap.family==KUI_VMU_NATIVE_HEAP_V201 &&
+       !kui_native_heap_v201_allowed(module,bytes,dual))return false;
+#endif
     if(!kui_vmu_native_extended_sdk_proof(r))return true;
     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
         KUI_NATIVE_SDK_PROOF_VERSION,0,0,0,KUI_NATIVE_SDK_PROOF_EXTENDED,0,0,0 };

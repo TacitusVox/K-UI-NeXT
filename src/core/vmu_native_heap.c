@@ -220,6 +220,88 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover(
     }
     *out=found;return KUI_VMU_NATIVE_HEAP_FOUND;
 }
+#if KUI_VMU_NATIVE_HEAP_REVIEWED && KUI_NATIVE_HEAP_V201
+/* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): K-UI's scan only, run
+ * when asked and where the plain scan found no allocator. Its initializer
+ * (36 words) and set-table helper (10 words) are fixed in all 59 programs;
+ * their literal loads name the cells, decoded here. Allocate's own cursor
+ * load names the same cell; the table's first two entries are allocate and
+ * release; then the whole module against the 2.01 code tables. */
+static const uint16_t v201_initializer_words[46]={
+    0x2fe6,0x6e53,0xd348,0x741f,0xd248,0xe5e0,0x2459,0xd148,0x2e59,0x4f22,0x2342,0x2242,
+    0xd446,0xd247,0x21e2,0xe100,0x6343,0x2242,0x2432,0x1411,0xb00e,0x6413,0xd343,0x4e09,
+    0xd23d,0x4e09,0x4e01,0x6422,0x14e1,0x6132,0x5011,0x400b,0x7420,0x4f26,0x000b,0x6ef6,
+    0xd53c,0x2448,0x8f03,0x6652,0xd23b,0xa001,0x2522,0x2542,0x000b,0x6063
+};
+static bool v201_candidate(const uint8_t *p,size_t n,uint32_t base,size_t at,
+    struct kui_vmu_native_heap *h) {
+    if((at&3u) || n-at<0x270u) return false;
+    for(unsigned i=0;i<46u;i++)
+        if(h16(p+at+2u*i)!=v201_initializer_words[i]) return false;
+    uint32_t begin2,dispatch2,cursor2;
+    if(!literal(p,n,base,at+4u,3u,&h->begin_cell) ||
+       !literal(p,n,base,at+8u,2u,&h->begin_copy_cell) ||
+       !literal(p,n,base,at+0xeu,1u,&h->bytes_cell) ||
+       !literal(p,n,base,at+0x18u,4u,&h->sentinel) ||
+       !literal(p,n,base,at+0x1au,2u,&h->cursor_cell) ||
+       !literal(p,n,base,at+0x2cu,3u,&h->dispatch_cell) ||
+       !literal(p,n,base,at+0x30u,2u,&begin2) || begin2!=h->begin_cell ||
+       !literal(p,n,base,at+0x48u,5u,&dispatch2) || dispatch2!=h->dispatch_cell ||
+       !literal(p,n,base,at+0x50u,2u,&h->dispatch_table) ||
+       !literal(p,n,base,at+0xfcu,14u,&cursor2) || cursor2!=h->cursor_cell) return false;
+    size_t table;if(!index(h->dispatch_table,base,n,8u,&table)) return false;
+    h->allocate=h32(p+table);h->release=h32(p+table+4u);
+    h->version=KUI_VMU_NATIVE_HEAP_VERSION;h->bytes=sizeof(*h);
+    h->family=KUI_VMU_NATIVE_HEAP_V201;h->layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+    h->image_bytes=(uint32_t)n;h->load=base;h->initializer=base+(uint32_t)at;
+    struct heap_image image={p,n,base};
+    return metadata(h) && kui_vmu_native_heap_bottom_code_valid(h,image_word,&image);
+}
+enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
+    const void *image,size_t n,uint32_t base,struct kui_vmu_native_heap *out) {
+    if(!out || overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out)))
+        return KUI_VMU_NATIVE_HEAP_INVALID;
+    memset(out,0,sizeof(*out));
+    if(!image || n<2u || n>0xc00000u || n>UINTPTR_MAX-(uintptr_t)image ||
+       (base&3u) || !span(base,(uint32_t)n)) return KUI_VMU_NATIVE_HEAP_INVALID;
+    const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
+    for(size_t at=0;at<n && n-at>=0x270u;at+=4u) {
+        if(h16(p+at)!=0x2fe6u || h16(p+at+2u)!=0x6e53u || h16(p+at+4u)!=0xd348u) continue;
+        struct kui_vmu_native_heap h={0};
+        if(!v201_candidate(p,n,base,at,&h)) continue;
+        if(++count>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+        found=h;
+    }
+    if(!count) return KUI_VMU_NATIVE_HEAP_NONE;
+    /* The slot and the call as for the reviewed build (above). */
+    enum {REFERENCE_LIMIT=8};
+    uint32_t slots[REFERENCE_LIMIT],targets[REFERENCE_LIMIT];unsigned references=0;
+    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+        uint32_t value=h32(p+at);
+        if(span(value,2u) && phys(value)==phys(found.initializer)) {
+            if(references==REFERENCE_LIMIT) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+            slots[references]=base+(uint32_t)at;targets[references++]=value;
+        }
+    }
+    if(references==1u) {
+        found.initializer_slot=slots[0];found.initializer_target=targets[0];
+    } else if(references>1u) {
+        unsigned calls=0u;struct kui_vmu_native_heap chosen={0};
+        for(unsigned i=0;i<references;i++) {
+            struct kui_vmu_native_heap trial=found;struct kui_vmu_native_heap_call call;
+            trial.initializer_slot=slots[i];trial.initializer_target=targets[i];
+            int result=call_discover(image,n,&trial,&call,0u);
+            if(result<0) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+            if(!result) continue;
+            if(++calls>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+            chosen=trial;
+        }
+        if(calls!=1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+        found=chosen;
+    }
+    *out=found;return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+#endif
 /* Evaluate only a bounded immutable integer argument expression. All
  * memory reads must name immutable words inside the supplied executable;
  * unknown instructions, branch outcomes and caller state are never inferred. The
