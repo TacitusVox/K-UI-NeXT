@@ -8,7 +8,10 @@
  * selects no row and nothing here happens. With KUI_NATIVE_HEAP_RESTART_ROUTINE
  * (docs/cdda-d1-spec-s-h1.md section 3, fix H1) the routine rows of Heisei
  * Mahjong J and Spec Ops U are proved as well (0x5A) and their slot, the
- * routine's word for the initializer, is pointed at the same handler. */
+ * routine's word for the initializer, is pointed at the same handler. With
+ * KUI_NATIVE_HEAP_RESTART_START (docs/cdda-h2-spec.md 5.4, fix H2-A) the
+ * start rows of four programs that run their whole system start again are
+ * proved (0x5B) and their startup slot itself is pointed at the handler. */
 #include "kui/native_heap_restart.h"
 /* RAM through a pointer; a host test maps it onto its own memory. */
 #ifndef NATIVE_RESTART_POINTER
@@ -27,11 +30,22 @@ static uint32_t native_restart_literal(uint32_t at,uint16_t op) {
  * the row's; the slot holds the initializer; and the initializer's original
  * six instructions (the copy taken before any patch) are the ones the
  * handler replays, their two loads naming the record's cells. */
+#if KUI_NATIVE_HEAP_RESTART_START
+/* Fix H2-A: the slot may hold another word (the low heap hook). */
+#define native_restart_init_ok(startup_slot,slot) \
+    native_restart_init_holds(startup_slot,slot,native_heap.initializer)
+static bool native_restart_init_holds(uint32_t startup_slot,uint32_t slot,uint32_t holds) {
+#else
 static bool native_restart_init_ok(uint32_t startup_slot,uint32_t slot) {
+#endif
     const uint32_t init=native_heap.initializer;
     const uint16_t *w=readonly_init_window;
     return !native_arena && native_heap.initializer_slot==startup_slot &&
+#if KUI_NATIVE_HEAP_RESTART_START
+       (native_word(slot)&0x1fffffffu)==(holds&0x1fffffffu) &&
+#else
        (native_word(slot)&0x1fffffffu)==(init&0x1fffffffu) &&
+#endif
        w[0]==0x2fe6u && w[1]==0x6e53u && w[2]==0x741fu &&
        (w[3]&0xff00u)==0xd200u && (w[4]&0xff00u)==0xd300u && w[5]==0xe5e0u &&
        native_word(native_restart_literal(init+6u,w[3]))==native_heap.begin_copy_cell &&
@@ -75,6 +89,27 @@ static bool native_routine_ok(const struct kui_native_heap_routine_row *r) {
     return true;
 }
 #endif
+#if KUI_NATIVE_HEAP_RESTART_START
+/* docs/cdda-h2-spec.md 5.4 (fix H2-A), in RAM before any patch: the record
+ * is the row's and not an arena; the startup slot holds the low heap hook,
+ * as the install checks after arm; the initializer's six instructions are
+ * the ones the handler replays (native_restart_init_holds). Then the call:
+ * the load is a long load into the row's register whose literal is the
+ * startup slot, JSR @ that register at the return - 4 and NOP (R3) or
+ * ADD #32,R4 (R2) in its delay slot; for R2, the five instructions between
+ * are Sengoku's. */
+static bool native_start_ok(const struct kui_native_heap_start_row *s) {
+    if(!native_restart_init_holds(s->startup_slot,s->startup_slot,NATIVE_LOW_HEAP_HOOK)) return false;
+    const uint32_t reg=s->reg;
+    const uint16_t op=native_restart_half(s->load);
+    if((op&0xff00u)!=(0xd000u|reg<<8) || native_restart_literal(s->load,op)!=s->startup_slot ||
+       native_restart_half(s->pr-4u)!=(0x400bu|reg<<8) ||
+       native_restart_half(s->pr-2u)!=(reg==3u?0x0009u:0x7420u)) return false;
+    for(unsigned i=0;reg==2u && i<5u;i++)
+        if(native_restart_half(s->load+2u+2u*i)!=kui_native_heap_start_r2[i]) return false;
+    return true;
+}
+#endif
 static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_native_passive_exports *e,
     uint32_t dest,uint32_t bytes) {
     native_restart_row=NULL;native_restart_slot=0u;
@@ -107,10 +142,24 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
             if(native_driver.image_bytes==kui_native_heap_routine_rows[i].bytes &&
                !memcmp(native_driver.image_sha256,kui_native_heap_routine_rows[i].sha256,32u))
                 r=&kui_native_heap_routine_rows[i];
+#if KUI_NATIVE_HEAP_RESTART_START
+        const struct kui_native_heap_start_row *s=NULL;
+        for(unsigned i=0;!r && i<4u;i++)
+            if(native_driver.image_bytes==kui_native_heap_start_rows[i].bytes &&
+               !memcmp(native_driver.image_sha256,kui_native_heap_start_rows[i].sha256,32u))
+                s=&kui_native_heap_start_rows[i];
+        if(s) {
+            /* 0x5B: the start row's proof. Both returns are the row's. */
+            if(!native_start_ok(s)) native_report(9u,0x5bu);
+            slot=s->startup_slot;pr=pr2=s->pr;
+        } else
+#endif
+        {
         if(!r) return;
         /* 0x5A, so that the page tells the routine's proof from UT's. */
         if(!native_routine_ok(r)) native_report(9u,0x5au);
         slot=r->slot;pr=r->pr[0];pr2=r->pr[1];
+        }
 #else
         return;
 #endif
@@ -137,8 +186,9 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
 }
 /* After the release entry and the exits are patched: the handler's entry
  * into the second slot (for a routine row, the routine's word for the
- * initializer), as the release hook's entry is written; publish the line
- * and read it back through P2. */
+ * initializer; for a start row, the startup slot, in place of the low heap
+ * hook), as the release hook's entry is written; publish the line and read
+ * it back through P2. */
 static void __attribute__((noipa)) native_restart_install(void) {
     const uint32_t slot=native_restart_slot;
     if(!slot) return;

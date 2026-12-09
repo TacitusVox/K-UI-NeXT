@@ -1073,7 +1073,15 @@ static bool prepare_installed_hooks(void) {
        (allocator &&
         (!prepare_hook_entry(config.lease.owner.release,kui_vmu_native_worker_exports.release_hook,12u) ||
          !prepare_hook_entry(config.lease.owner.initializer,config.low_terminal,12u))) ||
+#if KUI_NATIVE_HEAP_RESTART_START
+       /* docs/cdda-h2-spec.md 5.5 (fix H2-A): where the restart block's
+        * slot is the startup slot, the stage writes the handler there after
+        * arm; that word is witnessed below, not the low heap hook. */
+       (kui_native_heap_restart_block.slot!=config.lease.owner.initializer_slot &&
+        !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX)) ||
+#else
        !hook_word(config.lease.owner.initializer_slot,config.low_heap_hook,UINT32_MAX) ||
+#endif
        !hook_word(config.driver.completion_slot,kui_vmu_native_worker_exports.complete_hook,UINT32_MAX)) return false;
     for(unsigned i=0;i<config.exits.count;i++)
         if(!prepare_hook_entry(config.exits.entries[i],config.low_terminal,
