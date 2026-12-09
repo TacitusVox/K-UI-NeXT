@@ -5,7 +5,7 @@ Status: **delivered 9 December 2026, 07:01 CST. Run on the console 9
 December: Ms. Pac-Man Maze Madness and Jedi Power Battles, which K-UI
 `945f4e0a836c` refuses, started and played with no page. Ms. Pac-Man's
 music played, with one silence the reader's counters do not show. Freestyle
-Scooter did not start. KOF Dream Match 1999 (control) as before
+Scooter did not start, on any reader (not an E1 fault). KOF Dream Match 1999 (control) as before
 ([result](#console-result-9-december-2026)).**
 Spec: [cdda-e1-allocator-spec.md](cdda-e1-allocator-spec.md).
 Evidence: `docs/evidence/cdda-e1-round/`.
@@ -374,6 +374,13 @@ it being PAL and every PAL game being very finicky".
   the game never reached its heap call (the hook), or the low area was
   intact there, or the reboot came after it. This is the same shape as
   Monaco's before the put-back, but the video cannot tell which.
+- **The owner, 9 December, after the video:** "Wouldn't boot with
+  background reader on or off with the music reader off. It's a broader
+  problem than the music/background reader." So with CD music Off,
+  Freestyle Scooter (PAL) does not start with Background loading New or
+  with Background loading Off (the Standard reader) [console]. **Not an E1
+  or CD music fault:** K-UI's other launch routes fail too. The cause is
+  not known.
 - **Not studied**, by the owner's rule on usage.
 
 ### Not measured in this run
