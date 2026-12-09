@@ -230,5 +230,8 @@ Freestyle Scooter PAL, first launch, on three routes:
 - **The picture.** On the owner's US console the game picks 60 Hz from the
   region [program]. Whether this PAL program runs well that way is not
   known.
-- **Other games that clear the low area.** The sweep of the other 425
-  programs answers that; its result goes in its own record.
+- **Other games that clear the low area:** swept on 9 December
+  ([low-area-sweep.md](low-area-sweep.md)). Rush 2049 (three programs)
+  clears it too, and the 13 Shenmue programs run their own code there.
+  Neither can be fixed with one skipped instruction, so this list stays a
+  one-game list.

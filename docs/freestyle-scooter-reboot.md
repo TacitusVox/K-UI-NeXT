@@ -29,7 +29,8 @@ repository; [console] the owner's reports and video; [inference].
   this one program before the hand-over, so the clear never runs. That is
   one 2-byte change, in a new per-game list beside the TV 60 Hz list. The
   game uses that memory for nothing else [program]. Spec:
-  [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md).
+  [freestyle-low-keep-spec.md](freestyle-low-keep-spec.md). Other games
+  that write there: [low-area-sweep.md](low-area-sweep.md).
 
 ## The owner's answers (9 December)
 
