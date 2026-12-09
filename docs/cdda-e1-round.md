@@ -351,6 +351,29 @@ it being PAL and every PAL game being very finicky".
   hook with 0xFF. The put-back is in this reader (`putback-new` passed), so
   a reboot here is either a fill it does not cover or another cause
   [inference].
+- **The owner's video, 9 December (9.3 s, read frame by frame; kept out
+  of the repository).** It shows, in order [console]:
+  - K-UI's launch screen: Background loading On - New (X), CD music On,
+    build `2ef39f4e2f3c`;
+  - the reader's stage, `BUILD 36D3B303A1CD`: `LEFTOVER CLEARED`, `SURVEY
+    ON / REPORT SAVES TO SLOT 004`, `BOOT BYTES 000CF7A0`, `READER
+    INSTALLED BEFORE BOOTSTRAP 2`, `ENTERING OWNER BOOTSTRAP 2`;
+  - after the bootstrap: COLD 01 to 06, `USING VERIFIED NATIVE MAPPING
+    CACHE`, `NATIVE DISCOVERY COMPLETE - ARMING HOOK`;
+  - the worker: COLD 32 to 35 (relocated, armed), 36 and 37 (`SDK HOOKS
+    INSTALLED`), 40 and 41 (`SDK SCI ROUTE READY / LEVEL 1`, route bound),
+    42 to 45 (auxiliary and read-ahead bound), then `72 KIB VMU / 284 KIB
+    BACKGROUND`;
+  - then black, about 2.5 s, then the console's own start-up screen (white,
+    the orange logo beginning; the TV names 720x480i at 60 Hz). That is
+    the reboot.
+- **So [inference]:** every step of the reader's start-up passed, and the
+  reboot came after the hand-over to the game, before any picture of the
+  game. No reader page and no `LOW AREA PUT BACK` line showed. The
+  put-back shows a line only when it has something to put back. So either
+  the game never reached its heap call (the hook), or the low area was
+  intact there, or the reboot came after it. This is the same shape as
+  Monaco's before the put-back, but the video cannot tell which.
 - **Not studied**, by the owner's rule on usage.
 
 ### Not measured in this run
