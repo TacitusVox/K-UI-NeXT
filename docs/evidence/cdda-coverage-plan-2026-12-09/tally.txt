@@ -1,0 +1,819 @@
+# 1. Groups under K-UI 945f4e0a836c (round D-1 rules), CD music reader with Virtual VMU Off
+group discs 4+ 1-3 short
+A 114 64 30 20
+B 25 13 11 1
+C 45 11 20 14
+D 32 9 13 10
+E 147 62 45 40
+F 63 24 26 13
+all 426 183 145 98
+
+# The plan of 4 December -> today
+  A -> A  80
+  A -> C   2
+  B -> A  24
+  B -> B  14
+  B -> C   1
+  C -> B   9
+  C -> C  42
+  D -> A   9
+  D -> B   2
+  D -> D  32
+  E -> A   1
+  E -> E 147
+  F -> F  63
+
+# By sound driver
+group MANATEE | AUDIO64 | Both | AICADRV | Visual Concepts | none
+A 86 11 16 1 0 0
+B 15 2 6 2 0 0
+C 21 13 11 0 0 0
+D 20 4 6 2 0 0
+E 46 60 38 3 0 0
+F 41 1 5 13 3 0
+
+# 2. Why E and F fail (gates of corpus-on.json)
+  E 70 heap=1 call=False release=True
+  E 62 heap=0 call=False release=False
+  E 15 heap=-2 call=False release=False
+  F 46 sci=-1
+  F 17 sci=0
+
+# 3. Library banners: programs carrying each, by group (libraries in 5+ programs)
+library A B C D E F | E+F share  A-D share
+kd             114  25  45  32 147  63 |   100%   100%
+pd             114  25  45  32 147  63 |   100%   100%
+gdFs           114  25  45  32 147  59 |    98%   100%
+syRtc          114  25  45  32 145  59 |    97%   100%
+Shinobi        114  25  45  32 147  47 |    92%   100%
+Shinobi Library 114  25  45  32 147  47 |    92%   100%
+syHw           114  25  45  32 147  47 |    92%   100%
+syG2           110  23  45  31 142  50 |    91%    97%
+syMalloc       110  23  45  31 139  47 |    89%    97%
+fmMng          101  23  38  32 135  61 |    93%    90%
+bu             101  23  38  29 138  59 |    94%    88%
+syCfg          101  23  38  32 133  56 |    90%    90%
+syTmr          110  23  45  31 114  52 |    79%    97%
+pdLcd           99  23  37  27 129  58 |    89%    86%
+syBt           110  23  45  31 114  50 |    78%    97%
+syCache        110  23  45  31 114  50 |    78%    97%
+sySq           110  23  45  31 114  50 |    78%    97%
+syCbl          110  23  45  22 108  63 |    81%    93%
+syChain        110  23  45  31 114  47 |    77%    97%
+syInt          110  23  45  31 114  47 |    77%    97%
+syBtCfg         97  21  38  31 105  56 |    77%    87%
+syStart        100  21  38  27  85  42 |    60%    86%
+mwRna           63  16  34  21 107  43 |    71%    62%
+ADXF            63  16  34  21 106  43 |    71%    62%
+SJ              63  16  34  21 107  34 |    67%    62%
+pdVib           74  22  33  24  83  36 |    57%    71%
+mwMng           62  16  36  15 100  26 |    60%    60%
+mwSfd           62  15  34  14  96  26 |    58%    58%
+syFbr           62  17  36  20  83  26 |    52%    62%
+SFA             62  15  34  14  96  13 |    52%    58%
+KAMUI           93  23  27  19  45  25 |    33%    75%
+mwPly           59  16  34  12  74  26 |    48%    56%
+ov              83  17  17  14  88   0 |    42%    61%
+sd              61  11  32  15  52  45 |    46%    55%
+syMmu           83  17  17  23  66   3 |    33%    65%
+Ninja           87   8  18  18  39  28 |    32%    61%
+mwGsc           51   6  34   7  66  26 |    44%    45%
+CRI DCT         42  12  18  10  82  13 |    45%    38%
+mwRnv2          35   8  17   6  77  13 |    43%    31%
+ADXENC          35   7  17   6  77  13 |    43%    30%
+Audio64         15   4  19   5  92   5 |    46%    20%
+pdTmr           23  14  22   1  48  21 |    33%    28%
+mwLib           27   4  13   6  60   0 |    29%    23%
+ADXT            25  12   9  13  30  19 |    23%    27%
+ntInf           42   9   8   3  22  11 |    16%    29%
+mwRnv           27   8  17   7  19  13 |    15%    27%
+for DC          31   4   2  10  22   0 |    10%    22%
+syDds           16  11  18   5  13   1 |     7%    23%
+syBtFnt         28  13   2   6  14   0 |     7%    23%
+CRI LSC         12   5   6  10  19   3 |    10%    15%
+mwSb            21   4   0  11  19   0 |     9%    17%
+syStartCw       10   2   7   2  26   8 |    16%    10%
+syExtChk        18   3   3  10  17   3 |    10%    16%
+pdKbd           21   7   3   4  18   0 |     9%    16%
+cvFs            12   4   0  10  17   3 |    10%    12%
+gdCi            12   3   0  10  17   3 |    10%    12%
+mwAc             1   0   0   0  42   0 |    20%     0%
+KMUTIL          15   1   4   1  17   0 |     8%    10%
+uf              10   3   6   1   1  10 |     5%     9%
+modem            9   5   0   0   8   7 |     7%     6%
+Nindows         21   2   2   1   2   0 |     1%    12%
+mwPla            5   1   6   0  10   0 |     5%     6%
+mdmAPI           4   5   0   0   4   3 |     3%     4%
+mpa              1   2   6   0   7   0 |     3%     4%
+Ninja2           0   0   0   9   6   0 |     3%     4%
+ntUtl            1   5   3   0   6   0 |     3%     4%
+syCallback       0   0   0   9   6   0 |     3%     4%
+syFs             0   0   0   9   6   0 |     3%     4%
+syMem            0   0   0   9   6   0 |     3%     4%
+syVideo          0   0   0   9   6   0 |     3%     4%
+ntDns            8   5   0   0   1   0 |     0%     6%
+ntPpp            8   5   0   0   1   0 |     0%     6%
+ntTcp            8   5   0   0   1   0 |     0%     6%
+syMng            0   0   0   9   5   0 |     2%     4%
+ntLD             3   0   3   2   5   0 |     2%     4%
+pdMouse          1   2   0   3   6   0 |     3%     3%
+pdPnt            1   2   0   3   6   0 |     3%     3%
+wav              2   0   0   0  10   0 |     5%     1%
+syWssip          5   3   0   0   3   0 |     1%     4%
+GFX2L            0  10   0   0   0   0 |     0%     5%
+GFX2SG           0   9   0   0   0   0 |     0%     4%
+NexGenOS         5   0   0   0   1   3 |     2%     2%
+Ginsu            2   2   0   3   1   0 |     0%     3%
+ntInfUS          4   0   0   0   3   1 |     2%     2%
+ntSup            6   2   0   0   0   0 |     0%     4%
+for Dreamcast    2   4   0   1   0   0 |     0%     3%
+mwTM             0   0   0   0   7   0 |     3%     0%
+syExtInt         5   0   0   0   2   0 |     1%     2%
+CRI CROS         0   3   0   0   3   0 |     1%     1%
+CRI SPR2D        0   3   0   0   3   0 |     1%     1%
+ETD              5   0   0   0   1   0 |     0%     2%
+NexGenDcLan      5   0   0   0   1   0 |     0%     2%
+NexGenIP         5   0   0   0   1   0 |     0%     2%
+NexGenModem      5   0   0   0   1   0 |     0%     2%
+NexGenPPP        5   0   0   0   1   0 |     0%     2%
+NexGenPPPoE      5   0   0   0   1   0 |     0%     2%
+NexGenUTILS      5   0   0   0   1   0 |     0%     2%
+libintr          0   0   0   2   4   0 |     2%     1%
+ntLan            2   4   0   0   0   0 |     0%     3%
+syCom            2   4   0   0   0   0 |     0%     3%
+CRI SPR_RM       0   2   0   0   3   0 |     1%     1%
+mwCpa            0   3   0   0   2   0 |     1%     1%
+ntAsk            2   1   0   0   2   0 |     1%     1%
+ntDic            2   1   0   0   2   0 |     1%     1%
+ntMdm            4   1   0   0   0   0 |     0%     2%
+ntSoc            2   3   0   0   0   0 |     0%     2%
+pdMouse2         1   2   0   1   1   0 |     0%     2%
+
+# 4. Versions of the key libraries, by group (a program with two versions counts in each)
+
+Shinobi
+  1.03         A   0 B   0 C   0 D   0 E   0 F   1
+  1.08         A   0 B   0 C   0 D   0 E   0 F   1
+  1.09         A   0 B   0 C   0 D   0 E   0 F   4
+  1.25         A   0 B   0 C   0 D   0 E   0 F   2
+  1.27         A   0 B   0 C   0 D   0 E   0 F   3
+  1.34         A   0 B   0 C   0 D   0 E   0 F  20
+  1.36         A   0 B   0 C   0 D   0 E   0 F   9
+  1.37         A   0 B   0 C   0 D   0 E   0 F   2
+  1.41         A   2 B   0 C   1 D   0 E   0 F   0
+  1.42         A  12 B   5 C  15 D   1 E  12 F   0
+  1.43         A  17 B   2 C  12 D   8 E  40 F   5
+  1.44SAKATSUKU A   0 B   1 C   0 D   0 E   1 F   0
+  1.58         A   0 B   0 C   0 D   1 E   0 F   0
+  1.61         A  25 B   4 C   6 D   5 E   7 F   0
+  1.62         A  12 B   5 C   7 D   3 E   5 F   0
+  1.62zr       A   1 B   0 C   0 D   0 E   2 F   0
+  1.63         A   2 B   0 C   0 D   0 E   0 F   0
+  1.65         A   2 B   1 C   0 D   1 E   1 F   0
+  1.67         A   3 B   3 C   0 D   0 E   0 F   0
+  1.68         A  14 B   1 C   0 D   3 E  59 F   0
+  1.69         A   3 B   0 C   0 D   0 E   1 F   0
+  1.70         A   5 B   0 C   1 D   0 E   2 F   0
+  1.71         A   1 B   0 C   1 D   0 E   0 F   0
+  1.73         A  10 B   0 C   0 D   1 E   5 F   0
+  1.75         A   3 B   0 C   2 D   0 E   1 F   0
+  1.76         A   0 B   2 C   0 D   0 E   3 F   0
+  1.79         A   2 B   1 C   0 D   0 E   2 F   0
+  2.20         A   0 B   0 C   0 D   1 E   1 F   0
+  2.22         A   0 B   0 C   0 D   1 E   1 F   0
+  2.24         A   0 B   0 C   0 D   0 E   1 F   0
+  2.25         A   0 B   0 C   0 D   7 E   3 F   0
+  (none)       A   0 B   0 C   0 D   0 E   0 F  16
+
+syMalloc
+  1.01         A   0 B   0 C   0 D   0 E   0 F  11
+  1.05         A   0 B   0 C   0 D   0 E   0 F  31
+  1.35         A  27 B   6 C  28 D   8 E  45 F   5
+  1.50         A  57 B  14 C  13 D  13 E  15 F   0
+  2.01         A  26 B   3 C   4 D  10 E  79 F   0
+  (none)       A   4 B   2 C   0 D   1 E   8 F  16
+
+syStart
+  1.01         A   0 B   0 C   0 D   0 E   0 F   6
+  1.02         A   0 B   0 C   0 D   0 E   0 F   5
+  1.04         A   0 B   0 C   0 D   0 E   2 F  23
+  1.07         A  29 B   7 C  28 D   8 E  42 F   5
+  1.13         A  32 B   5 C   6 D   7 E  11 F   0
+  1.15         A   2 B   1 C   0 D   2 E   4 F   3
+  1.17         A  37 B   8 C   4 D   3 E  21 F   0
+  2.04         A   0 B   0 C   0 D   0 E   1 F   0
+  2.07         A   0 B   0 C   0 D   1 E   2 F   0
+  2.08         A   0 B   0 C   0 D   6 E   2 F   0
+  (none)       A  14 B   4 C   7 D   5 E  62 F  21
+
+syStartCw
+  1.13         A   2 B   2 C   0 D   0 E   1 F   8
+  1.15         A   1 B   0 C   7 D   0 E  19 F   0
+  1.17         A   7 B   0 C   0 D   0 E   5 F   0
+  2.04         A   0 B   0 C   0 D   1 E   0 F   0
+  2.08         A   0 B   0 C   0 D   1 E   1 F   0
+  (none)       A 104 B  23 C  38 D  30 E 121 F  55
+
+syStartNm
+  1.17         A   0 B   0 C   0 D   2 E   1 F   0
+  (none)       A 114 B  25 C  45 D  30 E 146 F  63
+
+syInt
+  1.00         A   0 B   0 C   0 D   0 E   0 F   1
+  1.02         A   0 B   0 C   0 D   0 E   0 F   1
+  1.03         A   0 B   0 C   0 D   0 E   0 F   9
+  1.05         A   0 B   0 C   0 D   0 E   0 F  31
+  1.10         A   0 B   0 C   0 D   0 E   0 F   5
+  1.35         A  27 B   6 C  28 D   8 E  48 F   0
+  1.50         A  80 B  16 C  17 D  14 E  56 F   0
+  1.50rz       A   1 B   0 C   0 D   0 E   2 F   0
+  2.01         A   0 B   0 C   0 D   2 E   2 F   0
+  2.02         A   2 B   1 C   0 D   7 E   6 F   0
+  (none)       A   4 B   2 C   0 D   1 E  33 F  16
+
+syChain
+  1.01         A   0 B   0 C   0 D   0 E   0 F  11
+  1.03         A   0 B   0 C   0 D   0 E   0 F  31
+  1.35         A  27 B   6 C  28 D   8 E  48 F   5
+  1.50         A  83 B  17 C  17 D  14 E  60 F   0
+  2.07         A   0 B   0 C   0 D   1 E   1 F   0
+  2.08         A   0 B   0 C   0 D   8 E   5 F   0
+  (none)       A   4 B   2 C   0 D   1 E  33 F  16
+
+gdFs
+  1.00         A   0 B   0 C   0 D   0 E   0 F   1
+  1.01         A   0 B   0 C   0 D   0 E   0 F   5
+  1.02         A   0 B   0 C   0 D   0 E   0 F   2
+  1.05         A   0 B   0 C   0 D   0 E   0 F  23
+  1.06a        A   0 B   0 C   0 D   0 E   0 F  11
+  1.07         A  31 B   8 C  28 D   9 E  53 F  14
+  1.08         A  38 B   9 C  13 D   9 E  14 F   0
+  1.09         A  22 B   5 C   0 D   4 E  61 F   0
+  1.10         A   6 B   0 C   2 D   0 E   2 F   0
+  1.11         A  12 B   0 C   0 D   1 E   5 F   0
+  1.12         A   5 B   3 C   2 D   0 E   6 F   3
+  2.03         A   0 B   0 C   0 D   9 E   6 F   0
+  (none)       A   0 B   0 C   0 D   0 E   0 F   4
+
+syHw
+  1.01         A   0 B   0 C   0 D   0 E   0 F   1
+  1.02         A   0 B   0 C   0 D   0 E   0 F   5
+  1.03         A   0 B   0 C   0 D   0 E   0 F   5
+  1.04         A   0 B   0 C   0 D   0 E   0 F  20
+  1.05         A   0 B   0 C   0 D   0 E   0 F  11
+  1.06         A  31 B   8 C  28 D   9 E  53 F   5
+  1.07         A  64 B  14 C  14 D  13 E  75 F   0
+  1.07zr       A   1 B   0 C   0 D   0 E   2 F   0
+  1.08         A  18 B   3 C   3 D   1 E  11 F   0
+  2.01         A   0 B   0 C   0 D   9 E   6 F   0
+  (none)       A   0 B   0 C   0 D   0 E   0 F  16
+
+Ninja
+  00060064     A   0 B   0 C   0 D   0 E   0 F   2
+  01000074     A   0 B   0 C   0 D   0 E   0 F   9
+  01000078     A   0 B   0 C   0 D   0 E   0 F   6
+  01000081     A   3 B   0 C   0 D   0 E   0 F   0
+  01000086     A  22 B   3 C  10 D   3 E  21 F   0
+  01000088     A   0 B   0 C   3 D   0 E   0 F   0
+  01000103     A   1 B   0 C   0 D   0 E   2 F   0
+  01100096     A   1 B   0 C   0 D   1 E   0 F   0
+  01100098     A   0 B   0 C   0 D   2 E   0 F   2
+  01100100     A  15 B   1 C   1 D   4 E   1 F   0
+  01100103     A   7 B   0 C   0 D   1 E   1 F   0
+  01100104     A   0 B   0 C   0 D   0 E   1 F   0
+  01100105     A   2 B   1 C   0 D   2 E   3 F   0
+  01100107     A   1 B   1 C   0 D   1 E   0 F   0
+  01100111     A  17 B   1 C   0 D   2 E   1 F   0
+  01100112     A   3 B   0 C   0 D   0 E   1 F   0
+  01100113     A   5 B   0 C   1 D   0 E   2 F   0
+  01100114     A  10 B   1 C   3 D   2 E   6 F   0
+  0x00060067   A   0 B   0 C   0 D   0 E   0 F   1
+  0x00060068   A   0 B   0 C   0 D   0 E   0 F   5
+  0xA0060065   A   0 B   0 C   0 D   0 E   0 F   1
+  0xA0060067   A   0 B   0 C   0 D   0 E   0 F   2
+  (none)       A  27 B  17 C  27 D  14 E 108 F  35
+
+KAMUI
+  1.03         A   0 B   0 C   0 D   0 E   1 F   0
+  1.04         A   0 B   0 C   0 D   0 E   2 F   0
+  1.05         A   0 B   0 C   0 D   0 E   0 F  11
+  1.06         A  17 B   6 C  13 D   3 E   8 F   0
+  1.07         A   0 B   0 C   3 D   0 E   0 F   0
+  1.09         A   1 B   0 C   0 D   1 E   0 F   0
+  1.10         A   3 B   1 C   0 D   3 E   4 F   2
+  1.10.0.0     A  15 B   1 C   2 D   3 E   1 F   0
+  1.10.0.1     A  11 B   2 C   5 D   1 E  12 F   0
+  1.11.0.0     A  45 B  13 C   4 D   8 E  15 F   0
+  1.11.0.1     A   1 B   0 C   0 D   0 E   2 F   3
+  1.51         A   0 B   0 C   0 D   0 E   0 F   9
+  (none)       A  21 B   2 C  18 D  13 E 102 F  38
+
+Audio64
+  10.0.d.2     A   0 B   0 C   0 D   0 E   2 F   5
+  10.0.d.3     A   0 B   0 C   0 D   0 E   2 F   0
+  10.0.e.1     A   0 B   0 C   9 D   0 E   3 F   0
+  10.0.f.1     A   1 B   2 C   0 D   0 E   1 F   0
+  10.0.f.2     A   0 B   0 C   0 D   0 E  34 F   0
+  10.0.f.3     A   0 B   0 C   0 D   0 E   3 F   0
+  10.0.f.4     A   0 B   0 C   2 D   0 E  11 F   0
+  11.0.h.2     A   3 B   0 C   0 D   0 E   6 F   0
+  8.2a         A   0 B   0 C   0 D   0 E   6 F   0
+  8.2b8        A   7 B   0 C   1 D   3 E   3 F   0
+  9.0.b.3      A   4 B   2 C   7 D   2 E  21 F   0
+  (none)       A  99 B  21 C  26 D  27 E  55 F  58
+
+# 5. Programs with no Shinobi banner: what they carry instead
+A 0
+B 0
+C 0
+D 0
+E 0
+F 16
+   1-3   E  MK-5105950     SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mwRna, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc
+   1-3   E  MK-5105950     SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mdmAPI, modem, mwRna, ntInf, ntIniMdm, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc, syStart, syTmr, uf
+   1-3   U  MK-51059       SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mwRna, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc
+   1-3   U  MK-51059       SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mdmAPI, modem, mwRna, ntInf, ntInfUS, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc, syStart, syTmr, uf
+   1-3   J  HDR-0016       SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mwRna, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc
+   1-3   J  HDR-0016       SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, modem, mwRna, ntInf, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc, syTmr, uf
+   1-3   J  HDR-0016       SHENMUE                                  ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, modem, mwRna, ntInf, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc, syTmr, uf
+   1-3   E  MK-5118450     SHENMUE2 EU                              ADXF, ADXT, AHXSJD, CRI AHXBSR, CRI LSC, KAMUI, SJ, bu, cvFs, fmMng, gdCi, gdFs, kd, libsnd, mwNm, mwRna, pd, pdLcd, pdTmr, syBt, syBtCfg, syCache, sy
+   1-3   J  HDR-0164       SHENMUE2                                 ADXF, ADXT, AHXSJD, CRI AHXBSR, CRI LSC, KAMUI, SJ, bu, cvFs, fmMng, gdCi, gdFs, kd, libsnd, mwNm, mwRna, pd, pdLcd, pdTmr, syBt, syBtCfg, syCache, sy
+   1-3   J  HDR-0156       US SHENMUE                               ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mwRna, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc
+   1-3   J  HDR-0156       US SHENMUE                               ADXF, ADXT, KAMUI, SJ, bu, fmMng, gdFs, kd, mdmAPI, modem, mwRna, ntInf, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg, syRtc, syStart, syTmr, uf
+   4+    J  6107179        WHATS SHENMUE                            ADXF, ADXT, KMAM2, SJ, fmMng, kd, mwRna, pd, pdLcd, pdTmr, syBtCfg, syCbl, syCfg
+   1-3   J  6108099        YS GAME WORKS VOL.1                      ADXF, ADXT, AHXSJD, CRI AHXBSR, CRI LSC, KAMUI, SJ, bu, cvFs, fmMng, gdCi, gdFs, kd, libsnd, mwNm, mwRna, pd, pdLcd, pdTmr, syBt, syBtCfg, syCache, sy
+   short E  MK-51114       FLOIGAN BROS. EPISODE 1: MOIGLE'S SECRET NexGenOS, bu, fmMng, kd, pd, pdLcd, pdTmr, pdVib, syCbl
+   short U  MK-51114       FLOIGAN BROS. EPISODE 1  MOIGLE'S SECTRE NexGenOS, bu, fmMng, kd, pd, pdLcd, pdTmr, pdVib, syCbl
+   short U  MK-51140       OOGA BOOGA                               NexGenOS, bu, fmMng, kd, pd, pdLcd, pdTmr, pdVib, syCbl
+
+# 6. Groups E and F, each program: Shinobi / syMalloc / syStart(+Cw,Nm) / syInt / gdFs, and what failed
+
+E
+  short E  T36813D 05     102 DALMATIANS                       Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short E  T36813D 50     102 DALMATIANS                       Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T36803N        102 DALMATIANS                       Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    E  T-9706D-50     4WHEELTHUNDER                        Shinobi 1.61   syMalloc 1.50   syStart -        syInt 1.50   gdFs 1.08   Both     heap=1 call=0 release=1
+  4+    U  T-9708N        4WHEELTHUNDER                        Shinobi 1.61   syMalloc 1.50   syStart -        syInt 1.50   gdFs 1.08   Both     heap=1 call=0 release=1
+  1-3   U  MK-51171       ALIENFRONT ONLINE                    Shinobi 1.79   syMalloc 2.01   syStart Nm 1.17  syInt 2.02   gdFs 1.12   AICADRV  heap=1 call=0 release=1
+  short U  T15117N        ALONE IN THE DARK - THE NEW NIGHTMAR Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  1-3   E  T15117N        ALONE IN THE DARK 4 - THE NEW NIGHTM Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  1-3   E  T15117N        ALONE IN THE DARK 4 - THE NEW NIGHTM Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  4+    E  T40509D 50     AQUA GT                              Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  T9708D  50     ARMY MEN SARGES HEROES               Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T-9715N        ARMY MEN SARGES HEROES               Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T-9715N        ARMY MEN SARGES HEROES               Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short J  T44406M        CARDOFDESTINY                        Shinobi 2.25   syMalloc 2.01   syStart Cw 2.08  syInt 2.02   gdFs 2.03   Both     heap=1 call=0 release=1
+  1-3   E  T36814D 87     CHICKEN RUN                          Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  T36814D 05     CHICKEN RUN                          Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T36811N        CHICKEN RUN                          Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    J  T16603M        CLEOPATRA FORTUNE                    Shinobi 2.22   syMalloc 2.01   syStart 2.07     syInt 2.01   gdFs 2.03   MANATEE  heap=1 call=0 release=1
+  1-3   E  T46604D        CONFLICT ZONE                        Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T17721N        CONFLICT ZONE                        Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   J  6107174        COOL BOARDERS BURRRN                 Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=-2 call=0 release=0
+  4+    J  T36901M        COOL BOARDERS BURRRN                 Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=-2 call=0 release=0
+  4+    E  T8120D  50     DAVE MIRRA FREESTYLE BMX             Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    U  T-8120N        DAVE MIRRA FREESTYLE BMX             Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    E  T17704D 05     DEEP FIGHTER                         Shinobi 1.43   syMalloc 1.35   syStart 1.13     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    E  T17704D 09     DEEP FIGHTER                         Shinobi 1.43   syMalloc 1.35   syStart 1.13     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    E  T17704D 18     DEEP FIGHTER                         Shinobi 1.43   syMalloc 1.35   syStart 1.13     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    U  T17705N        DEEP FIGHTER                         Shinobi 1.43   syMalloc 1.35   syStart 1.13     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  1-3   J  T9101M         DOGU SENKI -HAOH-                    Shinobi 1.69   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   MANATEE  heap=1 call=0 release=1
+  1-3   E  T17716D 50     DRAGONRIDERS - THE CHRONICLES OF PER Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T17720N        DRAGONRIDERS - THE CHRONICLES OF PER Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  MK-5103350     ECCO THE DOLPHIN DEFENDER OF THE FUT Shinobi 1.43   syMalloc -      syStart -        syInt -      gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  1-3   J  HDR-0103       ECCO THE DOLPHIN DEFENDER OF THE FUT Shinobi 1.43   syMalloc -      syStart -        syInt -      gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  1-3   U  MK-51033       ECCO THE DOLPHIN DEFENDER OF THE FUT Shinobi 1.43   syMalloc -      syStart -        syInt -      gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  1-3   E  T8119D  50     ECW ANARCHY RULZ                     Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  short U  T-8114N        ECW ANARCHY RULZ                     Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  short E  T-8111D-50     ECW HARDCORE REVOLUTION              Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  short E  T-8111D-58     ECW HARDCORE REVOLUTION              Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  short U  T-8112N        ECW HARDCORE REVOLUTION              Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  4+    E  T22903D 50     EOS                                  Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   Both     heap=0 call=0 release=0
+  1-3   E  T46605D 71     EVILTWIN                             Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  T46605D 80     EVILTWIN                             Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    J  T18805M        FIRE PROWRESTLING D                  Shinobi 1.75   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.12   MANATEE  heap=1 call=0 release=1
+  4+    J  T9105M         FISHEYESWILD                         Shinobi 1.76   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.12   MANATEE  heap=1 call=0 release=1
+  4+    E  T40214D 50     FREESTYLE SCOOTER                    Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   U  T40604N        FROGGER 2                            Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short J  HDR-0187       FUSIGINODANZYON FUURAINOSIRENGAIDEN  Shinobi 1.79   syMalloc 2.01   syStart 1.17     syInt 2.02   gdFs 1.12   MANATEE  heap=1 call=0 release=1
+  1-3   E  T40502D 93     GRAND THEFT AUTO 2                   Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  short U  T42102N        GRAND THEFT AUTO 2                   Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    E  T-9702D-50     HYDRO THUNDER                        Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    J  T5703M         IDOL JANSHI WO TSUKUTTYAOU           Shinobi 1.42   syMalloc -      syStart 1.07     syInt 1.35   gdFs 1.07   AICADRV  heap=0 call=0 release=0
+  1-3   E  T8114D  50     JEREMY MCGRATH SUPERCROSS 2000       Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T-8104N        JEREMY MCGRATH SUPERCROSS 2000       Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   J  HDR-0028       JLEAGUE PRO SOCCER CLUB MAKER        Shinobi 1.44SAKATSUKU syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=-2 call=0 release=0
+  short J  T42501M        JRAPAT FOR DREAMCAST                 Shinobi 1.62   syMalloc 1.50   syStart 1.13     syInt 1.50   gdFs 1.08   MANATEE  heap=-2 call=0 release=0
+  4+    E  T22902D 50     KAO THE KANGAROO                     Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    U  T22903N        KAO THE KANGAROO                     Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    J  T42401M        LAKEMASTERSPRO DREAMCAST PLUS        Shinobi 1.62   syMalloc 1.50   syStart 1.15     syInt 1.50   gdFs 1.08   MANATEE  heap=1 call=0 release=1
+  short E  T15111D 50     LE MANS 24 HOURS                     Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    E  T15108D        LOONEY TUNES SPACE RACE              Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    J  T2204M         MARIONETTE HANDLER2                  Shinobi 1.73   syMalloc 2.01   syStart Cw 1.17  syInt 1.50   gdFs 1.11   MANATEE  heap=1 call=0 release=1
+  short U  T13005N        MAT HOFFMANS PRO BMX                 Shinobi 1.73   syMalloc 2.01   syStart Cw 1.17  syInt 1.50   gdFs 1.11   Both     heap=-2 call=0 release=0
+  short E  T40508D 50     MOHO                                 Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    U  17701N         MONACO GRAND PRIX                    Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    E  17701D         MONACO GRAND PRIX RACING SIMULATION  Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    E  T9701D         MORTAL KOMBAT GOLD                   Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    U  T-9701N        MORTAL KOMBAT GOLD                   Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    U  T-9701N        MORTAL KOMBAT GOLD                   Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    U  T1404N         MS. PAC-MAN MAZE MADNESS             Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  1-3   E  T10001D 50     MTV SPORTS SKATEBOARDING             Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  short U  T10004N        MTV SPORTS SKATEBOARDING             Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  1-3   E  T9713D         NBA HOOPZ                            Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   U  T9709N         NBA HOOPZ                            Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   U  T9712N         NFL BLITZ 2001                       Shinobi 1.65   syMalloc 1.50   syStart Cw 1.15  syInt 1.50   gdFs 1.09   Both     heap=1 call=0 release=1
+  1-3   E  MK-5102550     NHL 2K                               Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  1-3   U  MK-51025       NHL 2K                               Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  short J  MK-51182       NHL2K2                               Shinobi 1.73   syMalloc 2.01   syStart Cw 1.17  syInt 1.50   gdFs 1.11   AUDIO64  heap=1 call=0 release=1
+  short U  MK-51182       NHL2K2                               Shinobi 1.73   syMalloc 2.01   syStart Cw 1.17  syInt 1.50   gdFs 1.11   AUDIO64  heap=1 call=0 release=1
+  short J  T45801M        PACHITTECHONMAGE                     Shinobi 2.24   syMalloc 2.01   syStart 2.07     syInt 2.02   gdFs 2.03   MANATEE  heap=1 call=0 release=1
+  4+    E  T15103D 50     PENPEN                               Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    U  T15105N        PENPEN TRIICELON                     Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  short J  6107990        PHANTASY STAR ONLINE TENTOU DEMO     Shinobi 2.20   syMalloc 2.01   syStart 2.04     syInt 2.01   gdFs 2.03   MANATEE  heap=1 call=0 release=1
+  1-3   J  T6806M         POWER JET RACING 2001                Shinobi 1.76   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.12   MANATEE  heap=1 call=0 release=1
+  1-3   J  T16801M        PRO MAHJONG KIWAME D                 Shinobi 1.61   syMalloc 1.50   syStart 1.13     syInt 1.50   gdFs 1.08   MANATEE  heap=1 call=0 release=1
+  4+    J  T-8101M        RE-VOLT                              Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    U  T-8109N        RE-VOLT                              Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  1-3   E  6100003 50     RE-VOLT DEMO                         Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  short E  T9711D  50     READY 2 RUMBLE BOXING ROUND 2        Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short E  T9711D  50     READY 2 RUMBLE BOXING ROUND 2        Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T9717N         READY 2 RUMBLE BOXING ROUND 2        Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    U  T44303N        REELFISHINGWILD                      Shinobi 1.76   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.12   MANATEE  heap=1 call=0 release=1
+  4+    E  T8107D  50     REVOLT                               Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    U  MK-51010       RIPPIN' RIDERS                       Shinobi 1.62zr syMalloc 1.50   syStart 1.13     syInt 1.50rz gdFs 1.08   MANATEE  heap=-2 call=0 release=0
+  4+    E  T22901D 50     ROADSTERS                            Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    U  T22901N        ROADSTERS RC7                        Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    E  T45002D-05     ROGUE SPEAR                          Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  9D-0800-50     RUSH 2049                            Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T-9707N        RUSH 2049                            Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   Both     heap=0 call=0 release=0
+  1-3   E  T-9709D-50     SAN FRANCISCO RUSH 2049              Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   Both     heap=0 call=0 release=0
+  short U  MK-51056       SEGA DREAMCAST BROWSER 2.0           Shinobi 1.62   syMalloc 1.50   syStart 1.15     syInt 1.50   gdFs 1.08   MANATEE  heap=1 call=0 release=1
+  4+    U  MK-51142       SEGA DREAMCAST BROWSER 2.62          Shinobi 1.62   syMalloc 1.50   syStart 1.15     syInt 1.50   gdFs 1.08   AUDIO64  heap=1 call=0 release=1
+  1-3   U  MK-51128       SEGA DREAMCAST WEB BROWSER 2.0 WITH  Shinobi 1.62   syMalloc 1.50   syStart 1.15     syInt 1.50   gdFs 1.08   MANATEE  heap=1 call=0 release=1
+  4+    E  MK-5108150     SEGA EXTREME SPORTS                  Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  4+    J  HDR-0146       SEGA EXTREME SPORTS                  Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  1-3   E  51031-50       SEGA WORLD WIDE SOCCER 2000          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  1-3   E  51031-50       SEGA WORLD WIDE SOCCER 2000          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    E  MK-5101050     SNOW SURFERS                         Shinobi 1.62zr syMalloc 1.50   syStart 1.13     syInt 1.50rz gdFs 1.08   MANATEE  heap=-2 call=0 release=0
+  1-3   E  T17726D 50     SOLDIER OF FORTUNE                   Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    E  T-8112D-50     SOUTH PARK RALLY                     Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    U  T-8116N        SOUTH PARK RALLY                     Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   AUDIO64  heap=1 call=0 release=1
+  4+    E  T45004D 50     SPEC OPS2: OMEGA SQUAD               Shinobi 1.61   syMalloc 1.50   syStart Cw 1.13  syInt 1.50   gdFs 1.08   Both     heap=-2 call=0 release=0
+  4+    E  T17713D 50     SPEED DEVILS ONLINE                  Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   Both     heap=0 call=0 release=0
+  4+    U  T23003N        STAR WARS DEMOLITION                 Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T23001N        STAR WARS EPISODE 1 RACER            Shinobi 1.43   syMalloc -      syStart -        syInt -      gdFs 1.07   Both     heap=1 call=0 release=1
+  1-3   E  T23002D        STAR WARS EPISODE ONE JEDI POWER BAT Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   Both     heap=0 call=0 release=0
+  short U  T23002N        STAR WARS EPISODE ONE JEDI POWER BAT Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   Both     heap=0 call=0 release=0
+  1-3   E  T23001D 50     STAR WARS: EPISODE 1 RACER           Shinobi 1.43   syMalloc -      syStart -        syInt -      gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    E  T13010D 05     STAR WARS:DEMOLITION                 Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  T17721D 50     SURF ROCKET RACERS                   Shinobi 1.70   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.10   MANATEE  heap=1 call=0 release=1
+  1-3   U  T40216N        SURF ROCKET RACERS                   Shinobi 1.70   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.10   MANATEE  heap=1 call=0 release=1
+  4+    E  T17703D 50     SUZUKI ALSTARE EXTREME RACING        Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    U  T17703N        SUZUKI ALSTARE EXTREME RACING        Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  1-3   E  MK51083 50     SWWS 2000 EE                         Shinobi 1.61   syMalloc 1.50   syStart 1.13     syInt 1.50   gdFs 1.08   MANATEE  heap=1 call=0 release=1
+  short U  T15123N        TEST DRIVE LE MANS                   Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    U  T15110N        TEST DRIVE V-RALLY                   Shinobi 1.61   syMalloc 1.50   syStart 1.13     syInt 1.50   gdFs 1.08   Both     heap=1 call=0 release=1
+  short E  T9503D         THE GRINCH                           Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  short U  T9512N         THE GRINCH                           Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   U  T44305N        THE LAST BLADE 2                     Shinobi 2.25   syMalloc 2.01   syStart 2.08     syInt 2.02   gdFs 2.03   MANATEE  heap=1 call=0 release=1
+  short J  HDR-0067       THE TYPING OF THE DEAD               Shinobi 1.42   syMalloc -      syStart 1.07     syInt 1.35   gdFs 1.07   AICADRV  heap=0 call=0 release=0
+  short U  MK-51144       THE TYPING OF THE DEAD               Shinobi 1.42   syMalloc -      syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=0 call=0 release=0
+  1-3   JUE T0000M         THIS IS A SAMPLE DISK FOR USE INTHE  Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    E  T-8101D-50     TRICKSTYLE                           Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    U  T-8102N        TRICKSTYLE                           Shinobi 1.42   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   MANATEE  heap=1 call=0 release=1
+  4+    E  MK-5109505     UEFA DREAM SOCCER                    Shinobi 1.68   syMalloc 2.01   syStart 1.17     syInt 1.50   gdFs 1.09   MANATEE  heap=0 call=0 release=0
+  4+    E  T15105D 50     V-RALLY 2 EXPERT EDITION             Shinobi 1.61   syMalloc 1.50   syStart 1.13     syInt 1.50   gdFs 1.08   Both     heap=1 call=0 release=1
+  4+    E  T-8110D-50     VANISHING POINT                      Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    U  T-8110N        VANISHING POINT                      Shinobi 1.68   syMalloc 2.01   syStart Cw 1.15  syInt 1.50   gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    E  T13002D        VIGILANTE 8 SECOND OFFENSE           Shinobi 1.43   syMalloc 1.35   syStart 1.04     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    U  T13002N        VIGILANTE 8 SECOND OFFENSE           Shinobi 1.43   syMalloc 1.35   syStart 1.04     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    J  T36501M        VIGILANTE8 SECOND BATTLE             Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=1 call=0 release=1
+  4+    E  T-45003D50     VIVA ROCK VEGAS                      Shinobi 1.73   syMalloc 2.01   syStart Cw 1.17  syInt 1.50   gdFs 1.11   AUDIO64  heap=1 call=0 release=1
+  1-3   J  T20109M        WELCOME TO PIACARROT2.5              Shinobi 2.25   syMalloc 2.01   syStart 2.08     syInt 2.02   gdFs 2.03   MANATEE  heap=1 call=0 release=1
+  short E  T-8103N-50     WWF: ATTITUDE                        Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  short U  T-8103N        WWF: ATTITUDE                        Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.35   gdFs 1.07   Both     heap=-2 call=0 release=0
+  1-3   E  T36811D 05     WWTBAM                               Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  1-3   E  T36811D 05     WWTBAM                               Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   AUDIO64  heap=0 call=0 release=0
+  4+    U  T15126N        XTREME SPORTS                        Shinobi 1.68   syMalloc 2.01   syStart -        syInt -      gdFs 1.09   MANATEE  heap=0 call=0 release=0
+
+F
+  4+    J  T9502M         AIRFORCE DELTA                       Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  4+    U  T9501N         AIRFORCE DELTA                       Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  4+    U  MK-51007       CART RACING                          Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  4+    E  T9501N-50      DEADLY SKIES                         Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  short U  T15112N        DEMOLITION RACER - NO EXIT INFOGRAME Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  short J  6107055        Dream Passport                       Shinobi 1.03   syMalloc 1.01   syStart 1.01     syInt 1.00   gdFs 1.00   MANATEE  sci=0
+  short U  MK-51114       FLOIGAN BROS. EPISODE 1  MOIGLE'S SE Shinobi -      syMalloc -      syStart -        syInt -      gdFs -      Visual Concepts sci=0
+  short E  MK-51114       FLOIGAN BROS. EPISODE 1: MOIGLE'S SE Shinobi -      syMalloc -      syStart -        syInt -      gdFs -      Visual Concepts sci=0
+  4+    J  HDR-0004       GODZILLA GENERATIONS                 Shinobi 1.09   syMalloc 1.01   syStart 1.01     syInt 1.03   gdFs 1.01   MANATEE  sci=-1
+  4+    U  T-9702N        HYDRO THUNDER                        Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   AUDIO64  sci=-1
+  4+    J  T15001M        INCOMING                             Shinobi 1.09   syMalloc 1.01   syStart 1.01     syInt 1.03   gdFs 1.01   MANATEE  sci=-1
+  4+    J  T17701M        MONACO GRAND PRIX RACING SIMULATION  Shinobi 1.27   syMalloc 1.01   syStart 1.02     syInt 1.03   gdFs 1.05   MANATEE  sci=-1
+  short J  T37001M        MY TRACKMAN                          Shinobi 1.37   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  short U  MK-51140       OOGA BOOGA                           Shinobi -      syMalloc -      syStart -        syInt -      gdFs -      Visual Concepts sci=0
+  4+    J  6107102        PENPEN TRIAL VERSION                 Shinobi 1.09   syMalloc 1.01   syStart 1.01     syInt 1.03   gdFs 1.01   MANATEE  sci=-1
+  4+    J  T17001M        PENPEN TRIICELON                     Shinobi 1.09   syMalloc 1.01   syStart 1.01     syInt 1.03   gdFs 1.01   MANATEE  sci=-1
+  4+    J  T17001M        PENPEN TRIICELON                     Shinobi 1.08   syMalloc 1.01   syStart 1.01     syInt 1.02   gdFs 1.01   MANATEE  sci=-1
+  4+    E  T7005D  50     PLASMA SWORD                         Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  4+    U  T1207N         PLASMA SWORD                         Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  1-3   J  HDR-0027       PROYAKYUU TEAM DE ASOBOU             Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  1-3   J  6107385        PROYAKYUU TEAM DE ASOBOU TAIKENBAN   Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  1-3   J  6107350        PUROYAKYUU      TEAM DE         ASOB Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  1-3   J  HDR-0022       PUROYAKYUU TEAM WO TSUKUROU          Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  1-3   J  HDR-0022       PUROYAKYUU TEAM WO TSUKUROU          Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  4+    J  6107109        PUYO4                                Shinobi 1.27   syMalloc 1.01   syStart 1.02     syInt 1.03   gdFs 1.05   MANATEE  sci=-1
+  4+    J  HDR-0014       PUYOPUYO4                            Shinobi 1.27   syMalloc 1.01   syStart 1.02     syInt 1.03   gdFs 1.05   MANATEE  sci=-1
+  4+    J  T15002M        REDLINE RACER                        Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  short U  MK-51027A      SEGA DREAMCAST BROWSER               Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  short U  MK-51027       SEGA DREAMCAST BROWSER               Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  4+    J  T38802M        SEVENTH CROSS                        Shinobi 1.25   syMalloc 1.01   syStart 1.02     syInt 1.03   gdFs 1.02   MANATEE  sci=-1
+  1-3   E  MK-5105950     SHENMUE                              Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   E  MK-5105950     SHENMUE                              Shinobi -      syMalloc -      syStart 1.15     syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   U  MK-51059       SHENMUE                              Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   U  MK-51059       SHENMUE                              Shinobi -      syMalloc -      syStart 1.15     syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   J  HDR-0016       SHENMUE                              Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   J  HDR-0016       SHENMUE                              Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   J  HDR-0016       SHENMUE                              Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   J  HDR-0164       SHENMUE2                             Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.12   AICADRV  sci=0
+  1-3   E  MK-5118450     SHENMUE2 EU                          Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.12   AICADRV  sci=0
+  4+    J  6107134        SHUTOKOU BATTLE                      Shinobi 1.37   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  short E  T36802N        SOUL REAVER                          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.10   gdFs 1.07   Both     sci=-1
+  short E  T36802N        SOUL REAVER                          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.10   gdFs 1.07   Both     sci=-1
+  short E  T36802N        SOUL REAVER                          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.10   gdFs 1.07   Both     sci=-1
+  short E  T36802N        SOUL REAVER                          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.10   gdFs 1.07   Both     sci=-1
+  short E  T36802N        SOUL REAVER                          Shinobi 1.43   syMalloc 1.35   syStart 1.07     syInt 1.10   gdFs 1.07   Both     sci=-1
+  4+    J  6107181        STAR GLADIATOR 2                     Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  4+    J  T1204M         STAR GLADIATOR 2                     Shinobi 1.36   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.06a  MANATEE  sci=-1
+  4+    J  HDR-0013       SUPER SPEED RACING                   Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   U  T36808N        SYDNEY 2000                          Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   E  T36808D 03     SYDNEY 2000 THE OFFICIAL VIDEO GAME  Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   E  T36808D 05     SYDNEY 2000 THE OFFICIAL VIDEO GAME  Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   E  T36808D 09     SYDNEY 2000 THE OFFICIAL VIDEO GAME  Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   E  T36808D 18     SYDNEY 2000 THE OFFICIAL VIDEO GAME  Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   E  T36808D 13     SYDNEY 2000 THE OFFICIAL VIDEO GAME  Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   E  T36808D 06     SYDNEY 2000 THE OFFICIAL VIDEO GAME  Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   J  T1237M         SYDNEY2000                           Shinobi 1.34   syMalloc 1.05   syStart Cw 1.13  syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  1-3   J  T20801M        TETRIS 4D                            Shinobi 1.25   syMalloc 1.01   syStart 1.02     syInt 1.03   gdFs 1.02   MANATEE  sci=-1
+  1-3   J  HDR-0156       US SHENMUE                           Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.07   AICADRV  sci=0
+  1-3   J  HDR-0156       US SHENMUE                           Shinobi -      syMalloc -      syStart 1.15     syInt -      gdFs 1.07   AICADRV  sci=0
+  4+    E  T40504D 50     WETRIXPLUS                           Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  4+    U  T8111N         WETRIXPLUS                           Shinobi 1.34   syMalloc 1.05   syStart 1.04     syInt 1.05   gdFs 1.05   MANATEE  sci=-1
+  4+    J  6107179        WHATS SHENMUE                        Shinobi -      syMalloc -      syStart -        syInt -      gdFs -      AICADRV  sci=0
+  1-3   J  6108099        YS GAME WORKS VOL.1                  Shinobi -      syMalloc -      syStart -        syInt -      gdFs 1.12   AICADRV  sci=0
+
+# 7. Cross-counts: each group-E and group-F failure by library version
+
+E by syMalloc version
+  heap=-2 call=0 release=0   1.35 10, 1.50 4, 2.01 1
+  heap=0 call=0 release=0    (none) 3, 2.01 59
+  heap=1 call=0 release=1    (none) 5, 1.35 35, 1.50 11, 2.01 19
+
+E by Shinobi version
+  heap=-2 call=0 release=0   1.42 2, 1.43 7, 1.44SAKATSUKU 1, 1.61 1, 1.62 1, 1.62zr 2, 1.73 1
+  heap=0 call=0 release=0    1.42 3, 1.68 59
+  heap=1 call=0 release=1    1.42 7, 1.43 33, 1.61 6, 1.62 4, 1.65 1, 1.69 1, 1.70 2, 1.73 4, 1.75 1, 1.76 3, 1.79 2, 2.20 1, 2.22 1, 2.24 1, 2.25 3
+
+E by syInt version
+  heap=-2 call=0 release=0   1.35 10, 1.50 3, 1.50rz 2
+  heap=0 call=0 release=0    (none) 28, 1.35 3, 1.50 31
+  heap=1 call=0 release=1    (none) 5, 1.35 35, 1.50 22, 2.01 2, 2.02 6
+
+E by syStart version
+  heap=-2 call=0 release=0   (none) 2, 1.07 10, 1.13 3
+  heap=0 call=0 release=0    (none) 46, 1.07 3, 1.17 13
+  heap=1 call=0 release=1    (none) 14, 1.04 2, 1.07 29, 1.13 8, 1.15 4, 1.17 8, 2.04 1, 2.07 2, 2.08 2
+
+F by Shinobi version
+  sci=-1                     1.08 1, 1.09 4, 1.25 2, 1.27 3, 1.34 20, 1.36 9, 1.37 2, 1.43 5
+  sci=0                      (none) 16, 1.03 1
+
+F by syInt version
+  sci=-1                     1.02 1, 1.03 9, 1.05 31, 1.10 5
+  sci=0                      (none) 16, 1.00 1
+
+# 8. Every disc of groups A to D, by group (E and F are in section 6)
+
+A
+  1-3   U  T41405N        ARABIAN NIGHTS - PRINCE OF PERSIA            Both     (4 Dec: A)
+  4+    J  T38702M        BAKURETSUMUTEKI BANGAIOH                     MANATEE  (4 Dec: A)
+  4+    E  T7011D  50     BANGAI-O                                     MANATEE  (4 Dec: A)
+  4+    U  T40217N        BANGAI-O                                     MANATEE  (4 Dec: A)
+  short J  T41802M        BOKU DORAEMON                                MANATEE  (4 Dec: B)
+  4+    J  T41202M        BOKU NO TENNIS JINSEI                        MANATEE  (4 Dec: B)
+  4+    E  MK-5104950     CHUCHU ROCKET                                MANATEE  (4 Dec: A)
+  4+    U  MK-51049       CHUCHU ROCKET                                MANATEE  (4 Dec: A)
+  4+    J  HDR-0039       CHUCHUROCKET                                 MANATEE  (4 Dec: A)
+  4+    J  6107384        CHUCHUTENTOU                                 MANATEE  (4 Dec: A)
+  1-3   J  T19704M        CLOSE TO                                     MANATEE  (4 Dec: B)
+  4+    E  T44903D 50     COASTER WORKS                                MANATEE  (4 Dec: A)
+  4+    U  T15128N        COASTER WORKS                                MANATEE  (4 Dec: A)
+  short U  T15112N        DEMOLITION RACER NO EXIT DC                  MANATEE  (4 Dec: A)
+  1-3   U  T17714D50      DISNEY S DONALD DUCK GOIN QUACKER            MANATEE  (4 Dec: B)
+  4+    U  51034          DREAMCAST GENERATOR                          AICADRV  (4 Dec: A)
+  4+    J  6107140        DREAMCAST MAGAGINE GD VOL1                   MANATEE  (4 Dec: A)
+  4+    E  8320011 50     DREAMON 4                                    Both     (4 Dec: A)
+  short U  T9505N         ESPN NBA2NIGHT                               Both     (4 Dec: A)
+  4+    U  T3001N         F1 WORLD GRAND PRIX                          MANATEE  (4 Dec: A)
+  4+    J  T3001M         F1 WORLD GRAND PRIX FOR DREAMCAST            MANATEE  (4 Dec: B)
+  4+    E  T3002M  50     F1 WORLD GRAND PRIX II                       MANATEE  (4 Dec: A)
+  1-3   J  6107922        F1 WORLD GRAND PRIX II FOR DREAMCAST         MANATEE  (4 Dec: A)
+  4+    J  T3002M         F1 WORLD GRAND PRIX II FOR DREAMCAST         MANATEE  (4 Dec: A)
+  1-3   E  36802D 80      FIGHTING FORCE 2                             Both     (4 Dec: A)
+  1-3   UE 36802D 18      FIGHTING FORCE 2                             Both     (4 Dec: A)
+  1-3   U  36801N         FIGHTING FORCE 2                             Both     (4 Dec: A)
+  1-3   U  36801N         FIGHTING FORCE 2                             Both     (4 Dec: A)
+  4+    E  T3001D  50     FORMULA 1 WORLD GRAND PRIX FOR DREAMCAST     MANATEE  (4 Dec: A)
+  1-3   E  D-0009-50      FUR FIGHTERS AND DOA 2 DEMO DISK             MANATEE  (4 Dec: A)
+  4+    E  T7008D  50     GIGA WING                                    MANATEE  (4 Dec: B)
+  4+    J  6107358        GIGAWING                                     MANATEE  (4 Dec: B)
+  4+    J  T1208M         GIGAWING                                     MANATEE  (4 Dec: B)
+  4+    U  T1209N         GIGAWING                                     MANATEE  (4 Dec: B)
+  short E  T17715D        GRANDIA2                                     MANATEE  (4 Dec: A)
+  short U  T17716N        GRANDIA2                                     MANATEE  (4 Dec: A)
+  short J  T13304M        GUNDAM BATTLE ONLINE                         MANATEE  (4 Dec: B)
+  short J  6108039        GUNDAM BATTLE ONLINE TRIAL                   MANATEE  (4 Dec: B)
+  4+    J  T2202M         HEISEI MAJANSOU                              MANATEE  (4 Dec: D)
+  4+    J  T-43401M       JAH-MONG                                     MANATEE  (4 Dec: A)
+  4+    J  T40902M        JETCOASTER DREAM                             MANATEE  (4 Dec: A)
+  4+    J  T41201M        JETCOASTER DREAM2                            MANATEE  (4 Dec: A)
+  1-3   J  T20105M        KANON                                        MANATEE  (4 Dec: B)
+  4+    J  T14306M        KITAHE PHOTO MEMORIES                        MANATEE  (4 Dec: A)
+  4+    J  T2106M         L.O.L.                                       MANATEE  (4 Dec: B)
+  4+    E  MK-5105050     MAKEN X                                      MANATEE  (4 Dec: A)
+  4+    J  T14401M        MAKEN X                                      MANATEE  (4 Dec: A)
+  4+    U  MK-51050       MAKEN X                                      MANATEE  (4 Dec: A)
+  4+    E  T12501D 50     MDK2                                         AUDIO64  (4 Dec: A)
+  4+    U  T12502N        MDK2                                         AUDIO64  (4 Dec: A)
+  1-3   J  T19702M        MEMORIES OFF COMPLETE                        MANATEE  (4 Dec: A)
+  4+    E  T-45006D50     MONACO GRAND PRIX RACING SIMULATION 2 ON-LIN MANATEE  (4 Dec: B)
+  4+    E  T7020D         MR.DRILLER                                   MANATEE  (4 Dec: A)
+  4+    J  T1402M         MR.DRILLER                                   MANATEE  (4 Dec: A)
+  4+    U  T1402N         MR.DRILLER                                   MANATEE  (4 Dec: A)
+  1-3   J  T14305M        NASUBI NO HEYA                               MANATEE  (4 Dec: A)
+  1-3   E  T-9706D-50     NBA SHOWTIME:NBA ON NBC                      Both     (4 Dec: A)
+  1-3   E  T-9703D-50     NFL BLITZ 2000                               Both     (4 Dec: A)
+  1-3   U  T-9703N        NFL BLITZ 2000                               Both     (4 Dec: A)
+  1-3   U  T-9703N        NFL BLITZ 2000                               Both     (4 Dec: A)
+  4+    J  T2102M         PANZER FRONT                                 MANATEE  (4 Dec: A)
+  4+    E  T-17710D50     POD 2                                        MANATEE  (4 Dec: B)
+  4+    U  T-17713N       POD SPEEDZONE                                MANATEE  (4 Dec: A)
+  1-3   J  T22002M        PRISMATICALLIZATION                          MANATEE  (4 Dec: A)
+  4+    E  MK-5106150     QUAKE 3 ARENA                                Both     (4 Dec: A)
+  4+    U  MK-51061       QUAKE III ARENA                              AUDIO64  (4 Dec: A)
+  short J  T42201M        RAYBLADE                                     MANATEE  (4 Dec: A)
+  short J  6107747        RAYBLADE TRIAL1                              MANATEE  (4 Dec: B)
+  1-3   E  T7012D  18     RECODE OF LODOSS WAR                         MANATEE  (4 Dec: A)
+  1-3   J  T27903M        RECODE OF LODOSS WAR                         MANATEE  (4 Dec: B)
+  1-3   J  T27903M        RECODE OF LODOSS WAR                         MANATEE  (4 Dec: A)
+  1-3   E  T7012D  05     RECORD OF LODOSS WAR                         MANATEE  (4 Dec: A)
+  1-3   E  T7012D  09     RECORD OF LODOSS WAR                         MANATEE  (4 Dec: A)
+  short U  T40218N        RECORD OF LODOSS WAR                         MANATEE  (4 Dec: A)
+  short J  T40001M        RUNE CASTER                                  MANATEE  (4 Dec: A)
+  4+    U  MK-51146       SEGA SMASH PACK VOLUME 1                     Both     (4 Dec: A)
+  4+    U  MK-51053       SEGAGT                                       MANATEE  (4 Dec: A)
+  4+    J  HDR-0054       SEGAGT HOMOLOGATION SPECIAL                  MANATEE  (4 Dec: A)
+  4+    J  6107727        SEGAGT HOMOLOGATION SPECIAL TAIKENBAN        MANATEE  (4 Dec: A)
+  4+    J  T46901M        SEIMATAISEN                                  MANATEE  (4 Dec: B)
+  4+    J  T38805M        SENGOKUTURB FID                              MANATEE  (4 Dec: A)
+  1-3   E  T8104D  58     SHADOWMAN                                    AUDIO64  (4 Dec: A)
+  1-3   E  T8104D  18     SHADOWMAN                                    AUDIO64  (4 Dec: A)
+  short U  T-8106N        SHADOWMAN                                    AUDIO64  (4 Dec: A)
+  short U  T-8106N        SHADOWMAN                                    AUDIO64  (4 Dec: A)
+  4+    J  T16601M        SHIN HONKAKU HANAFUDA                        MANATEE  (4 Dec: B)
+  short J  6107368        SPACECHANNEL5                                MANATEE  (4 Dec: D)
+  short J  HDR-0029       SPACECHANNEL5                                MANATEE  (4 Dec: D)
+  4+    U  T41704N        SPECOPS OMEGA SQUAD                          Both     (4 Dec: A)
+  4+    E  T17702D 50     SPEED DEVILS                                 MANATEE  (4 Dec: D)
+  4+    J  T17702M        SPEED DEVILS                                 MANATEE  (4 Dec: D)
+  4+    U  T17702N        SPEED DEVILS                                 MANATEE  (4 Dec: D)
+  1-3   U  T15111N        STRIKER PRO 2000                             MANATEE  (4 Dec: A)
+  short J  T44401M        TANTEISHINSHIDASH                            MANATEE  (4 Dec: A)
+  short J  T44401M        TANTEISHINSHIDASH                            MANATEE  (4 Dec: B)
+  short U  T15102N        TEST DRIVE 6                                 MANATEE  (4 Dec: A)
+  4+    J  T18701M        TETSUMAN MENKYOKAIDEN                        MANATEE  (4 Dec: A)
+  4+    J  T3101M         THE KING OF FIGHTERS DREAM MATCH 1999        MANATEE  (4 Dec: A)
+  4+    U  T3101N         THE KING OF FIGHTERS DREAM MATCH 1999        MANATEE  (4 Dec: A)
+  1-3   E  T36805D 61     THE NOMAD SOUL                               Both     (4 Dec: A)
+  4+    E  MK-5102050     TOY COMMANDER                                AUDIO64  (4 Dec: A)
+  4+    U  MK-57020       TOY COMMANDER                                AUDIO64  (4 Dec: A)
+  4+    E  MK-5114950     TOY RACER                                    Both     (4 Dec: B)
+  4+    J  HDR-0052       TOY RANGER                                   AUDIO64  (4 Dec: A)
+  1-3   E  T40203D 50     ULTIMATE FIGHTING CHAMPIONSHIP               MANATEE  (4 Dec: D)
+  short U  T40204D        ULTIMATE FIGHTING CHAMPIONSHIP               MANATEE  (4 Dec: D)
+  short U  T40204N        ULTIMATE FIGHTING CHAMPIONSHIP               MANATEE  (4 Dec: D)
+  4+    E  T15113D 50     UNREAL TOURNAMENT                            AUDIO64  (4 Dec: E)
+  4+    U  T15125N        UNREAL TOURNAMENT                            MANATEE  (4 Dec: B)
+  1-3   J  T7606M         WINNING POST 4 PROGRAM2000 FOR DREAMCAST     MANATEE  (4 Dec: A)
+  4+    J  HDR-0050       YAMAZAKI                                     MANATEE  (4 Dec: B)
+  1-3   J  T19706M        YUME NO TSUBASA                              MANATEE  (4 Dec: B)
+  4+    J  T43301M        ZUSAR VASAR                                  MANATEE  (4 Dec: A)
+  1-3   J  6107846        ZUSAR VASAR                                  MANATEE  (4 Dec: A)
+
+B
+  1-3   J  T6807M         AERO DANCING I                               MANATEE  (4 Dec: B)
+  1-3   J  T6809M         AERO DANCING I/JIKAI-SAKU MADE MATEMASEN     MANATEE  (4 Dec: B)
+  4+    U  T13004N        CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM   MANATEE  (4 Dec: D)
+  4+    J  HDR-0040       CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM   MANATEE  (4 Dec: D)
+  short U  T40203N        DRACONUS CULT OF THE WYRM                    AUDIO64  (4 Dec: B)
+  1-3   E  T12503D-50     DRAGONS_BLOOD                                Both     (4 Dec: B)
+  4+    J  6107709        DREAMCAST EXPRESS EXTRA                      MANATEE  (4 Dec: C)
+  1-3   J  610711003      DREAMCAST EXPRESS VOL3                       MANATEE  (4 Dec: C)
+  1-3   J  6107110 05     DREAMCAST EXPRESS VOL5                       Both     (4 Dec: C)
+  4+    J  51034          DREAMCAST GENERATOR                          AICADRV  (4 Dec: B)
+  1-3   J  610716402      DREAMCASTMAGAZINE GD VOL2 1                  MANATEE  (4 Dec: C)
+  4+    J  6107164 03     DREAMCASTMAGAZINE GD VOL3                    MANATEE  (4 Dec: C)
+  4+    J  6107164 06     DREAMCASTMAGAZINE GD VOL5                    MANATEE  (4 Dec: C)
+  4+    J  6107164 09     DREAMCASTMAGAZINE GD VOL8                    AICADRV  (4 Dec: C)
+  1-3   E  832004646      DREAMKEY2 C                                  MANATEE  (4 Dec: B)
+  1-3   E  832006946      DREAMKEY31PORTUGAL                           MANATEE  (4 Dec: B)
+  1-3   E  8320012 50     DREAMON 5                                    Both     (4 Dec: B)
+  4+    E  8320021 50     DREAMON HW2                                  Both     (4 Dec: B)
+  4+    J  T3001M         F1 WORLD GRAND PRIX FOR DREAMCAST            MANATEE  (4 Dec: B)
+  4+    E  T40207D 50     MAGFORCE RACING                              AUDIO64  (4 Dec: B)
+  4+    U  T40208N        MAGFORCE RACING                              Both     (4 Dec: B)
+  1-3   U  IGN2           OFFICIAL SEGA DREAMCAST MAGAZINE JANUARY 200 Both     (4 Dec: B)
+  1-3   J  6107383        SAKATSUKU FILE DOWNLOAD                      MANATEE  (4 Dec: C)
+  4+    E  MK-5105350     SEGAGT                                       MANATEE  (4 Dec: B)
+  4+    J  6107801        VISUALPARK                                   MANATEE  (4 Dec: C)
+
+C
+  1-3   E  T13005D 05     BUZZ 2000                                    AUDIO64  (4 Dec: C)
+  short U  T13007N        BUZZ 2000                                    AUDIO64  (4 Dec: C)
+  1-3   E  T13005D 18     BUZZ 2000                                    AUDIO64  (4 Dec: C)
+  1-3   E  T13005D 09     BUZZ 2000                                    AUDIO64  (4 Dec: C)
+  4+    U  T40602N        CENTIPEDE                                    Both     (4 Dec: C)
+  short U  T10003N        EVIL DEAD HAIL TO THE KING                   Both     (4 Dec: C)
+  1-3   E  T10005D 05     EVILDEAD HAIL TO THE KING                    Both     (4 Dec: C)
+  4+    J  T15003M        EXPENDABLE                                   MANATEE  (4 Dec: C)
+  4+    U  T15104N        EXPENDABLE                                   MANATEE  (4 Dec: C)
+  short E  T9707D  50     GAUNTLET LEGENDS                             AUDIO64  (4 Dec: C)
+  short U  T9710N         GAUNTLET LEGENDS                             AUDIO64  (4 Dec: C)
+  4+    E  T40701D-50     INCOMING                                     MANATEE  (4 Dec: C)
+  4+    U  T12503N        INCOMING                                     MANATEE  (4 Dec: C)
+  4+    E  T15101D-50     MILLENNIUM SOLDIER                           MANATEE  (4 Dec: C)
+  1-3   J  HDR-0092       MOTTO PROYAKYU TEAM WO TUKUROU               MANATEE  (4 Dec: B)
+  short U  T1403N         NAMCO MUSEUM                                 MANATEE  (4 Dec: C)
+  short E  MK-5100450     NBA 2K                                       MANATEE  (4 Dec: C)
+  short J  HDR-0069       NBA 2K                                       MANATEE  (4 Dec: C)
+  short E  MK-51178       NBA2K2                                       MANATEE  (4 Dec: C)
+  short U  MK-51176       NCAA COLLEGE FOOTBALL 2K2                    MANATEE  (4 Dec: C)
+  short J  HDR-0058       NFL 2K                                       MANATEE  (4 Dec: C)
+  short U  MK-51003       NFL 2K                                       MANATEE  (4 Dec: C)
+  1-3   J  HDR-0091       PROYAKYU TEAM DE ASOBOU NET                  MANATEE  (4 Dec: A)
+  1-3   J  HDR-0173       PUROYAKYUU TIMU WO TUKUROU AND ASOBOU        MANATEE  (4 Dec: A)
+  1-3   E  T9704D  50     READY 2 RUMBLE BOXING                        Both     (4 Dec: C)
+  1-3   E  T9704D  05     READY 2 RUMBLE BOXING                        Both     (4 Dec: C)
+  1-3   U  T9704N         READY 2 RUMBLE BOXING                        Both     (4 Dec: C)
+  1-3   U  T9704N         READY 2 RUMBLE BOXING                        Both     (4 Dec: C)
+  1-3   J  HDR-0051       READY 2 RUMBLE BOXING                        Both     (4 Dec: C)
+  1-3   JUE T9704N         READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY, IN Both     (4 Dec: C)
+  1-3   J  HDR-0126       SAKATUKUTOKUDAIGO                            MANATEE  (4 Dec: C)
+  1-3   J  HDR-0183       SAKATUKUTOKUDAIGO2                           MANATEE  (4 Dec: C)
+  4+    J  T30801M        SHUTOKOU BATTLE                              MANATEE  (4 Dec: C)
+  1-3   E  T13008N        SPIDER-MAN                                   AUDIO64  (4 Dec: C)
+  short U  T13008N        SPIDER-MAN                                   AUDIO64  (4 Dec: C)
+  1-3   J  T15006M        SUPER EURO SOCCER 2000                       MANATEE  (4 Dec: C)
+  4+    E  T40201D 50     TOKYO HIGHWAY CHALLENGE                      MANATEE  (4 Dec: C)
+  4+    U  T40202N        TOKYO XTREME RACER                           MANATEE  (4 Dec: C)
+  short U  T40205N        TONY HAWK'S PRO SKATER                       AUDIO64  (4 Dec: C)
+  1-3   E  T13008D 05     TONY HAWKS PRO SKATER 2                      AUDIO64  (4 Dec: C)
+  1-3   E  T13008D 18     TONY HAWKS PRO SKATER 2                      AUDIO64  (4 Dec: C)
+  short U  T13006N        TONY HAWKS PRO SKATER 2                      AUDIO64  (4 Dec: C)
+  1-3   E  T40204D 50     TONY HAWKS SKATEBOARDING                     AUDIO64  (4 Dec: C)
+  4+    UE T36809D 50     WALT DISNEY WORLD QUEST MAGICAL RACING TOUR  Both     (4 Dec: C)
+  4+    U  T36804N        WALT DISNEY WORLD QUEST MAGICAL RACING TOUR  Both     (4 Dec: C)
+
+D
+  4+    E  8320002 50     DREAMON 1                                    Both     (4 Dec: D)
+  1-3   E  8320032 50     DREAMON 11                                   Both     (4 Dec: D)
+  1-3   E  8320043 50     DREAMON 14                                   Both     (4 Dec: D)
+  1-3   E  8320001 50     DREAMON 2                                    MANATEE  (4 Dec: D)
+  1-3   E  8320028 50     DREAMON10                                    Both     (4 Dec: D)
+  short J  T44404M        EXODUSGUILTYNEOS                             Both     (4 Dec: D)
+  4+    E  17706D-50      F1 RACING CHAMPIONSHIP                       MANATEE  (4 Dec: D)
+  1-3   U  T44306N        FATAL FURY MARK OF THE WOLVES                MANATEE  (4 Dec: D)
+  1-3   J  T3108M         GAROU MARK OF THE WOLVES                     MANATEE  (4 Dec: D)
+  4+    J  T-2402M        GUILTY GEAR X                                AICADRV  (4 Dec: D)
+  4+    J  6107937        GUILTY GEAR X SAMPLE                         AICADRV  (4 Dec: D)
+  1-3   J  T9905M         KONOHANA TRUEREPORT                          MANATEE  (4 Dec: D)
+  1-3   J  T9906M         KONOHANA2                                    MANATEE  (4 Dec: D)
+  1-3   J  HDR-0116       MAGIC THE GATHERING                          MANATEE  (4 Dec: D)
+  4+    J  T2201M         MARIONETTE HANDLER                           MANATEE  (4 Dec: D)
+  short U  T41402N        MAX STEEL COV                                Both     (4 Dec: D)
+  1-3   J  T19708M        MEMORIES OFF 2ND -MAKING DISC-               MANATEE  (4 Dec: D)
+  short J  T27801M        PERPETUAL BLUE                               MANATEE  (4 Dec: D)
+  1-3   J  6107816        RECODE OF LODOSS WAR                         MANATEE  (4 Dec: D)
+  short J  T19508M        ROOMMATE ASAMI - OKUSAMA HA JYOSIKOUSEI -    MANATEE  (4 Dec: D)
+  1-3   J  T19502M        ROOMMATENOVEL - YUKA SATO -                  MANATEE  (4 Dec: D)
+  short J  T19505M        RYOKO INOUE - ROOMMATE -                     MANATEE  (4 Dec: D)
+  4+    U  T41301N        SEVENTH CROSS EVOLUTION                      MANATEE  (4 Dec: D)
+  1-3   E  T15104D 50     SLAVE ZERO                                   AUDIO64  (4 Dec: D)
+  short U  T15106N        SLAVE ZERO                                   AUDIO64  (4 Dec: D)
+  short U  T15106N        SLAVE ZERO                                   AUDIO64  (4 Dec: D)
+  4+    E  T41401D 50     SOUL FIGHTER                                 MANATEE  (4 Dec: D)
+  4+    U  T41401N        SOUL FIGHTER                                 MANATEE  (4 Dec: D)
+  4+    E  T22904D 50     STUNT GP                                     AUDIO64  (4 Dec: D)
+  short J  T47303M        THE KING OF FIGHTERS 2000                    MANATEE  (4 Dec: D)
+  short J  T47304M        THE KING OF FIGHTERS 2001                    MANATEE  (4 Dec: D)
+  short J  T47305M        THE KING OF FIGHTERS 2002                    MANATEE  (4 Dec: D)
