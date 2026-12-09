@@ -1,0 +1,1329 @@
+[
+ {
+  "id": "002-T36813D-05-102-DALMATIANS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "052-T40509D-50-AQUA-GT",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "054-T9708D-50-ARMY-MEN-SARGES-HEROES",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "055-T-9715N-ARMY-MEN-SARGES-HEROES",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "056-T-9715N-ARMY-MEN-SARGES-HEROES",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1026-9D-0800-50-RUSH-2049",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1068-T-9707N-RUSH-2049",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1077-MK-5108150-SEGA-EXTREME-SPORTS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1078-HDR-0146-SEGA-EXTREME-SPORTS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1174-T17726D-50-SOLDIER-OF-FORTUNE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1221-T17713D-50-SPEED-DEVILS-ONLINE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1232-T13010D-05-STAR-WARS-DEMOLITION",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1233-T23003N-STAR-WARS-DEMOLITION",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1313-T15123N-TEST-DRIVE-LE-MANS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: data-word proof",
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1326-T45002D-05-ROGUE-SPEAR",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1370-MK-5109505-UEFA-DREAM-SOCCER",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1395-T-8110D-50-VANISHING-POINT",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1396-T-8110N-VANISHING-POINT",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "142-T36814D-87-CHICKEN-RUN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "143-T36814D-05-CHICKEN-RUN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "144-T36811N-CHICKEN-RUN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1446-T36811D-05-WWTBAM",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "1467-T15126N-XTREME-SPORTS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "167-T46604D-CONFLICT-ZONE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "168-T17721N-CONFLICT-ZONE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "251-T36813D-50-102-DALMATIANS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "252-T36803N-102-DALMATIANS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "416-T46605D-71-EVILTWIN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "417-T46605D-80-EVILTWIN",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "422-T22903D-50-EOS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "464-T40214D-50-FREESTYLE-SCOOTER",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "465-T40604N-FROGGER-2",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "522-T9503D-THE-GRINCH",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "523-T9512N-THE-GRINCH",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000",
+  "new": {
+   "published": "0x8000003f",
+   "result": "POOL_SMALL",
+   "standalone": true,
+   "text": "This game's memory pool is too small for the Background worker. Set Background loading Off",
+   "log": [
+    "Native reader: allocator syMalloc 2.01",
+    "Native reader: SDK pool 10 KiB cannot spare the 284 KiB lease"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000",
+  "new": {
+   "published": "0x8000003f",
+   "result": "POOL_SMALL",
+   "standalone": true,
+   "text": "This game's memory pool is too small for the Background worker. Set Background loading Off",
+   "log": [
+    "Native reader: allocator syMalloc 2.01",
+    "Native reader: SDK pool 10 KiB cannot spare the 284 KiB lease"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "629-T22902D-50-KAO-THE-KANGAROO",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "630-T22903N-KAO-THE-KANGAROO",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "668-T15111D-50-LE-MANS-24-HOURS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: data-word proof",
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "677-T15108D-LOONEY-TUNES-SPACE-RACE",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "691-T10001D-50-MTV-SPORTS-SKATEBOARDING",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "692-T10004N-MTV-SPORTS-SKATEBOARDING",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "748-T40508D-50-MOHO",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "765-T1404N-MS-PAC-MAN-MAZE-MADNESS",
+  "new": {
+   "published": "0x8000003f",
+   "result": "READY",
+   "standalone": false,
+   "replay": true,
+   "heap_family": 5,
+   "heap_layout": 3,
+   "kind": 1,
+   "log": [
+    "Native reader: allocator syMalloc 2.01"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "778-T9713D-NBA-HOOPZ",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "779-T9709N-NBA-HOOPZ",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "946-T36811D-05-WWTBAM",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ },
+ {
+  "id": "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2",
+  "new": {
+   "published": "0x8000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  },
+  "control": {
+   "published": "0x0000003f",
+   "result": "UNSUPPORTED",
+   "standalone": true,
+   "text": "Background loading cannot recognize this game's system library. Set Background loading Off",
+   "log": [
+    "Native reader: SDK not recognized; the stage would stop"
+   ]
+  }
+ }
+]

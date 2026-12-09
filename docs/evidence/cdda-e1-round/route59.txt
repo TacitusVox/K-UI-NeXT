@@ -1,0 +1,6 @@
+new reader: READY 28 (family 5 layout 3, replayed: 28); not READY 31, with the control's result and text 29
+control reader: results {'UNSUPPORTED': 59}
+new reader, not READY: results {'POOL_SMALL': 2, 'UNSUPPORTED': 29}
+2.01 log line: 30 of the new reader's launches, 0 expected with the control: 0
+DIFFERS 604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000 POOL_SMALL UNSUPPORTED
+DIFFERS 605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000 POOL_SMALL UNSUPPORTED
