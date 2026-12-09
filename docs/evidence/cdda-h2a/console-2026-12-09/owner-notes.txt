@@ -1,0 +1,40 @@
+H2-A on the console, received 9 December 2026: the delivered CD music
+reader 201d5199b434 (KUI-CD-Music-Heap-Start-08DEC2026-1925-CST-201d5199b434.zip;
+the three new slots of the report, 010 to 012, name this build). K-UI is
+945f4e0a836c, the installed one: the owner checks the Diagnostics first
+line before every run. Settings as the README: Background loading New,
+CD music On, Virtual VMU Off.
+
+The owner's words, with STREAM.TXT and two photos of a stop page:
+  "I wasn't going to play the "trial" of Rayblade as it was just like a
+   3 minute FMV. Boku Doraemon and Rayblade worked perfectly! Sengoku Turb
+   crashed as soon as I selected *something* in the main menu. It was an
+   emoji or something. I don't read Japanese. Anyway those pictures are
+   attached."
+
+Slots of STREAM.TXT:
+  000 to 009  earlier launches, kept in the same file (009 is Spec Ops on
+              fix A's reader, launch record only);
+  010         Boku Doraemon (T41802M), report saved (TEST 105);
+  011         Rayblade (T42201M, the full game), report saved (TEST 105);
+  012         Sengoku Turb F.I.D (T38805M), launch record only: this
+              build's stop page (the two photos) saves no report.
+
+The stop page, Sengoku Turb F.I.D. Two photos, pages 1 and 2; they are the
+same apart from the page number. Transcribed; the photos are not kept here.
+
+  HYBRID / BUILD 201D5199B434 / NATIVE
+  FAULT CODE AT VALUE EXPECT RESULT
+  00000100 00000000 00000000 8C206FC0 00000000
+  HEAP RESTARTS 00000001
+  GAME PR R14 R13 R12 R11
+  8C005D00 000856A3 00000000 00000000 00000000
+  R10 R9 R8 SP FROM
+  00000000 00000000 00000000 8C007F2C 00000410
+  R12 NOT IN RAM
+  PAGE 1 OF 2 / PHOTO BOTH / POWER OFF      (PAGE 2 OF 2 on the other)
+
+STREAM.TXT sha256 118d71a2e4c7a66a517922cf995019e729eb4a2ac4ac817fc80b5149c8953aa4
+reports.txt is tools/toy_cdda_report.py's decoding of it at 1bfb7f1a.
+stop-page.txt is the page's decoding against the delivered build and the
+program's addresses (no game bytes).

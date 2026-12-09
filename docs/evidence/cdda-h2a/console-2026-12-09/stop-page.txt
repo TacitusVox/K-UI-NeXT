@@ -1,0 +1,111 @@
+Sengoku Turb F.I.D's stop page (owner-notes.txt) decoded against the
+delivered reader and the game's program. Addresses, counts and short
+strings only; no game bytes are kept here.
+
+1. The delivered build's low resident
+-------------------------------------
+retail-native-cdda.kui 201d5199b434, SHA-256 a9b589d4...4515365, rebuilt to
+the same bytes in H2-A's U worktree (docs/cdda-h2a-delivery.md). The X
+reader is KUI_RETAIL_READER_ASYNC; under KUI_NATIVE_DUAL_READERS that
+selects the SDK resident, resident-sci.elf. Its symbols:
+
+  8C0041C0  guest                         leaf; saves no register; ends in a
+                                          jump to ops.map (native_background_map)
+  8C005AD0  kui_vmu_observe_low_failure   pushes r8..r14, then PR, then
+                                          add #-8: SP+8 PR, +12 R14, +16 R13,
+                                          +20 R12, +24 R11, +28 R10, +32 R9,
+                                          +36 R8. It calls the terminal only
+                                          if native_resident_terminal passes
+  8C005CBE  native_background_map         pushes r8 and PR only. Its one call
+                                          of the low failure: bsr at 8C005CFC,
+                                          return 8C005D00. Every refusal
+                                          branches there. r8 is 0x11000 on the
+                                          last two checks (worker end, overlap)
+                                          and the caller's r8 on the others
+  8C006160  kui_retail_gd_dispatch        r13 = its fifth argument, the GD
+                                          function (0 = request)
+            the read request's path       8C0062C6..8C0062DE: the parameters
+                                          copied to the frame; 8C0062EA:
+                                          r12 = the first (the FAD);
+                                          8C0062FC, 8C006306: r14 = FAD - 150
+                                          (the sector); 8C006352: guest(s,
+                                          destination, count x 2048, 2 or 32,
+                                          validate). r12 and r14 do not change
+                                          from there to the low failure
+  AC007E20  the boot control block (status, installer, stage stack, lease,
+            worker end, terminal)
+
+2. The page
+-----------
+  FAULT 0x100        the terminal reached with no worker error
+                     (kui_vmu_native_passive_report)
+  AT, VALUE 0,       as the last free check left them
+  EXPECT 8C206FC0    (kui_vmu_native_readonly_release_check): AT and VALUE
+                     the freed pointer (here 0), EXPECT config.lease.payload.
+                     Left over, not from the stop. The lease's span as the
+                     map check protects it: 8C206FA0 to 8C24DFC0 (lease - 32
+                     to lease + 0x47000)
+  HEAP RESTARTS 1    one start again through H2-A's handler
+  SP 8C007F2C        the low failure's frame. Its first 32-byte line,
+                     8C007F20..3F, holds PR, R14 and R13; its second,
+                     8C007F40..5F, holds R12 to R8. The page reads them
+                     through the uncached alias
+  PR 8C005D00        the return of native_background_map's call: the low
+                     resident refused an address it was asked to map
+  R14 000856A3       sector 546,467: the request's sector (FAD - 150)
+  R13 00000000       function 0: a request
+  R12..R8 all 0      R12 at that call holds the request's FAD, 0x85739.
+                     The page reads 0, so the second line is not the frame:
+                     R12 to R8 are stale. Most likely the copy-back cache:
+                     in this build the hook stack is the cached P1 alias,
+                     and the game's cache word is 0x105 [inference]. So R8
+                     says nothing about which check refused
+  FROM 00000410      R12 + 0x410, a diagnostic for Kanon; with R12 stale it
+                     means nothing, nor does "R12 NOT IN RAM"
+
+3. Which check refused
+----------------------
+- guest() had admitted the span: area 0C/8C/AC, nonzero, aligned, inside
+  the window 8C008000..8D000000 (kui_retail_gd_init_prepared,
+  retail_resident.c). So the area, size and range checks of
+  native_resident_destination pass.
+- The page was drawn, so native_resident_terminal passed at the stop. Its
+  checks are the destination check's state checks: status INSTALLED,
+  installer and stage stack zero, the lease valid, the worker's end the
+  lease's.
+- What is left is the overlap: the read's span met 8C206FA0..8C24DFC0.
+
+4. The disc (startup-info.json's inventory, read in place)
+----------------------------------------------------------
+  ZERO.BIN          sector 546,467 (0x856A3), 4,795,300 bytes
+  LOADER_ZERO.BIN   sector 541,878, 149,472 bytes
+  LOADER_1ST.BIN    sector 540,890, 149,472 bytes
+  SG_DPLDR.BIN      sector 542,186, 14,856 bytes
+  1ST_READ.BIN      sector 548,809, 390,788 bytes (SHA-256 ab82e406...)
+  Every LOADER_*.BIN is 149,472 bytes. The track files were not available,
+  so no loader was read.
+
+5. The program (1ST_READ.BIN, read in place)
+--------------------------------------------
+- First boot, 8C010914: the cable check 8C01CEC8. VGA (0): the system start
+  8C011B50 in mode 49 (call at 8C010952); 3: mode 56 (8C010972); any other:
+  no start. One system start at first boot.
+- The dispatcher 8C010B0A. States 14 (sg_dpldr), 9 (the nekouta.sfd movie)
+  and 15 (the staff.sfd movie) have branches of their own. Every other
+  state, at 8C010C44:
+    1. 8C01048C, a stream stopped;
+    2. the cable check, then the system start (8C010C62 or 8C010C96): the
+       heap call through the startup slot, now H2-A's handler;
+    3. the file named by the state opened (table 8C0159E8, open 8C01B7FE);
+       not found: 8C010A78, the shutdown and the BIOS exit;
+    4. its size (8C01AF6E), the drive status (8C01B8B4);
+    5. up to 8 reads of the whole file to 8CE00000 (8C01B046);
+    6. closed (8C01AF1C);
+    7. the shutdown 8C011C0C (it ends with the caches off);
+    8. jsr @r12: the jump to 8CE00000.
+- The table at 8C0159E8: 0 loader_zero, 1 loader_race, 2 loader_bktb,
+  3 loader_pacfa, 4 loader_mkp, 5 loader_lab, 6 loader_camera, 7 loader_char,
+  8 loader_music, 9 loader_song, 10 loader_novel, 11 loader_vm, 12 loader_pic,
+  13 loader_dot, 14 sg_dpldr, 15 loader_staff, 16 loader_1st.
+- Its callers: the soft reset 8C01088A (state 16, loader_1st) and the menu
+  8C011A18 (the cursor's entry).
