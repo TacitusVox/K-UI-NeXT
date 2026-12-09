@@ -381,7 +381,9 @@ it being PAL and every PAL game being very finicky".
   with Background loading Off (the Standard reader) [console]. **Not an E1
   or CD music fault:** K-UI's other launch routes fail too. The cause is
   not known.
-- **Not studied**, by the owner's rule on usage.
+- **Studied 9 December:** [freestyle-scooter-reboot.md](freestyle-scooter-reboot.md).
+  The cause is not found. It is not the game's own menu request, which
+  would show a `RET` page first.
 
 ### Not measured in this run
 
