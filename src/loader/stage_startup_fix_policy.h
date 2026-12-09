@@ -6,7 +6,7 @@
  * catalog's stage, apart from the families not yet audited for them:
  * Windows CE, Smash, the physical disc (GD Play) and the VMU lite reader
  * (Standard VMU On), which wait for their own rounds. A recipe that names a
- * switch keeps its own value (the CD music recipe names both). Host
+ * switch keeps its own value (the CD music recipe names each). Host
  * programs that include retail_stage.c see neither default. Include after
  * native_game_vga_policy.h. */
 #include "kui/target.h"
@@ -24,6 +24,11 @@
 /* PAL 60 Hz on a TV cable (docs/pal-60hz-tv-catalog.md). */
 #ifndef KUI_GAME_TV60
 #define KUI_GAME_TV60 KUI_STAGE_STARTUP_FIX_AUDITED
+#endif
+/* A game's clear of the readers' low area skipped
+ * (docs/freestyle-low-keep-spec.md). */
+#ifndef KUI_GAME_LOW_KEEP
+#define KUI_GAME_LOW_KEEP KUI_STAGE_STARTUP_FIX_AUDITED
 #endif
 #endif
 #endif

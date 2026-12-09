@@ -1819,6 +1819,14 @@ test-game-tv60:
 
 test: test-game-tv60
 
+# docs/freestyle-low-keep-spec.md: the low-area keep catalog (synthetic cases;
+# the owner's program can be passed to tests/test_game_low_keep.py by hand).
+.PHONY: test-game-low-keep
+test-game-low-keep:
+	python3 tests/test_game_low_keep.py
+
+test: test-game-low-keep
+
 build/test-game-ram-patches: tests/test_game_ram_patches.c src/core/game_ram_patches.c include/kui/game_ram_patches.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/game_ram_patches.c tests/test_game_ram_patches.c -o $@

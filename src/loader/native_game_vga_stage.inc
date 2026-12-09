@@ -97,6 +97,37 @@ static void native_memory_fit_identify(const uint8_t *ip, const uint8_t *boot) {
 }
 #endif
 
+#ifndef KUI_GAME_LOW_KEEP
+#define KUI_GAME_LOW_KEEP 0
+#endif
+#if KUI_GAME_LOW_KEEP
+#include "kui/game_low_keep.h"
+/* docs/freestyle-low-keep-spec.md: a matched game's clear of the readers'
+ * low area is skipped. Its edits are checked here, on the loaded copy, for
+ * the line, and applied at the same handoff. */
+static const struct kui_game_vga_profile *native_low_keep_profile;
+
+static void native_low_keep_identify(const uint8_t *ip, const uint8_t *boot) {
+    const struct kui_game_vga_profile *profile = kui_game_low_keep_candidate(ip, exec_bytes, boot_crc);
+    native_low_keep_profile = NULL;
+    if (!profile) return;
+    static const char applied[] = "LOW AREA KEPT: ";
+    /* retail_display_line draws at most 50 characters: this one is 39. */
+    static const char refused[] = "LOW AREA KEPT: NOT APPLIED - ";
+    char line[sizeof refused + 10];
+    _Static_assert(sizeof refused - 1 + 10 <= 50, "line wider than the screen");
+    bool ok = kui_game_low_keep_expected(profile, boot, exec_bytes);
+    const char *head = ok ? applied : refused;
+    unsigned n = 0;
+    while (head[n]) { line[n] = head[n]; ++n; }
+    for (unsigned i = 0; i < 10; ++i) line[n++] = (char)ip[0x40 + i];
+    while (n && line[n - 1] == ' ') --n;
+    line[n] = 0;
+    if (ok) native_low_keep_profile = profile;
+    retail_display_line(line);
+}
+#endif
+
 void kui_native_vga_handoff(void) {
     if (native_vga_profile)
         kui_game_vga_apply_profile(native_vga_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
@@ -109,6 +140,11 @@ void kui_native_vga_handoff(void) {
 #if KUI_GAME_MEMORY_FIT
     if (native_memory_fit_profile)
         kui_game_memory_fit_apply(native_memory_fit_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+            exec_bytes, boot_crc);
+#endif
+#if KUI_GAME_LOW_KEEP
+    if (native_low_keep_profile)
+        kui_game_low_keep_apply(native_low_keep_profile, (uint8_t *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
             exec_bytes, boot_crc);
 #endif
 }

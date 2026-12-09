@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""docs/freestyle-low-keep-spec.md, checks 2 and 3: the host test.
+
+Usage: test_game_low_keep.py [FREESTYLE_PAL_1ST_READ FREESTYLE_PAL_IP]
+The originals are the owner's files and are never committed. Without them
+only the synthetic cases run."""
+import os, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CC = os.environ.get("CC", "cc")
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) not in (0, 2):
+        sys.exit(__doc__)
+    with tempfile.TemporaryDirectory() as tmp:
+        binary = os.path.join(tmp, "game-low-keep")
+        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
+                        "-I", os.path.join(ROOT, "include"),
+                        os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
+                        os.path.join(ROOT, "tests/test_game_low_keep.c"), "-o", binary], check=True)
+        r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        sys.stdout.write(r.stdout)
+        if r.returncode:
+            sys.exit("FAIL: test_game_low_keep")
+    print("test_game_low_keep: ok" + ("" if args else " (synthetic only)"))
+
+
+if __name__ == "__main__":
+    main()
