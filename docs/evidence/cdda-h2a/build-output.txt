@@ -1,0 +1,71 @@
+B 1d05fa509318309ec169faacf68d54386552f345; U b529c55976a30250d35e0e52ca0c9d8e0ff19e51; code commit 201d5199b434e37175c39351489d2df026c5253c; build 201d5199b434
+build inputs changed from 1d54e560 to B: 0
+build inputs changed from B to U: Makefile.vmu-native-toy-suite include/kui/native_heap_restart.h src/loader/native_heap_restart_stage.inc src/loader/vmu_native_passive.c 
+build inputs changed from CODE to U: 0 (Makefile: the host test target only)
+ok   B-control
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B 6b3513a7f3cf7cc096d8092e7785eeaf480d671b6b9fb1b676acafe311bde423  build/control/retail-toy-test-105.kui
+B 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+B a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+B 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+ok   U-control
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U 6b3513a7f3cf7cc096d8092e7785eeaf480d671b6b9fb1b676acafe311bde423  build/control/retail-toy-test-105.kui
+U 0ef7235d9ad3f1c66931eef87f3ccd18e4da5f0ce3b770624d40d4d5c3b9d9ea  build/cmp-installed/retail-native-dual.kui
+U a02e9d0b2f729fc156794778205921b71685f7e7db5feb50e391ce4be6f46eec  build/cmp-t84/retail-native-dual.kui
+U 266753b4f454fede1a13d33e5d53604b0bc22ca80af636f399db0a764c07e142  build/retail-physical/retail-physical.kui
+delivered fix A 1d54e56020a9: 6b3513a7f3cf7cc096d8092e7785eeaf480d671b6b9fb1b676acafe311bde423
+worktree changes: 0
+ok   objects-control
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+99 objects identical, 22 differ
+ok   U-new
+a9b589d4566782cdc53c6e8e12dcaa692d1562f70aa3eaad2bf0a34de4515365  build/new/retail-toy-test-105.kui
+362084 bytes
+{
+  "format": 1,
+  "build": "201d5199b434",
+  "payload_bytes": 362020,
+  "memory_bytes": 362020,
+  "crc32": "3b02955d"
+}
+TOY_HEAP_START=1
+build/control: text 0x8c100050 0xbf3c rodata 0x8c10bf8c 0xaac data 0xac10ca40 bss 0xac10ca60 0x3dc0 stack 0xac110840 0x7c0
+build/new: text 0x8c100050 0xbf54 rodata 0x8c10bfa4 0xaac data 0xac10ca60 bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0
+build/control stage end: 8ced4828
+build/new stage end: 8ced4a28
+ok   stack-control
+ok   stack-new
+ok   start-test
+ok   routine-test
+ok   restart-test-new
+ok   routine-test-control
+ok   restart-test-control
+ok   driver-restart
+start row: handler accepted, low heap hook refused
+UT row: as before
+start-test: Ran 4 tests in 10.098s OK 
+routine-test: Ran 10 tests in 98.401s OK 
+restart-test-new: Ran 10 tests in 122.808s OK 
+routine-test-control: Ran 10 tests in 97.936s OK 
+restart-test-control: Ran 10 tests in 129.166s OK 
+driver-restart: Ran 8 tests in 4.048s OK 
+ok   route-new
+ok   vga-new
+ok   game-vga
+ok   putback-new
+ok   tv60-new
+ok   memfit-new
+ok   xrl
+ok   stage-distribution
+ok   gui-lines
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done

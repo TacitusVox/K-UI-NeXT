@@ -1,0 +1,138 @@
+===== start-test
+Check 3: a return that is not the row's: 0x31 at the frame word, ... ok
+Check 1: the rows against the originals and K-UI's own discovery. ... ok
+Check 2: each image binds; three refusals, each 0x5B; another ... ok
+Check 3: each program's start through the handler, several in a ... ok
+Ran 4 tests in 10.098s
+OK
+===== routine-test
+Section 3: random runs of UT's allocate and release with every ... 
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+lease_valid: the full check before arming and with no row; the ... ok
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+A return that is neither of the row's: 0x31 at the frame word, ... ok
+The rows against the originals and K-UI's own discovery: the 26 ... ok
+Both images bind; four refusals, each 0x5A; another image binds ... ok
+Each caller of each image: the start, several in a row with ... ok
+Ran 10 tests in 98.401s
+OK
+===== restart-test-new
+Section 3: random runs of UT's allocate and release with every ... 
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+lease_valid: the full check before arming and with no row; the ... ok
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+Five level patterns, each followed by the game's second start. ... ok
+test_mutations (__main__.HeapRestartTests.test_mutations) ... ok
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... ok
+Ran 10 tests in 122.808s
+OK
+===== routine-test-control
+Section 3: random runs of UT's allocate and release with every ... 
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+lease_valid: the full check before arming and with no row; the ... ok
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+A return that is neither of the row's: 0x31 at the frame word, ... ok
+The rows against the originals and K-UI's own discovery: the 26 ... ok
+Both images bind; four refusals, each 0x5A; another image binds ... ok
+Each caller of each image: the start, several in a row with ... ok
+Ran 10 tests in 97.936s
+OK
+===== restart-test-control
+Section 3: random runs of UT's allocate and release with every ... 
+Game-memory reads of one free check with 10, 1,000 and 1,500 free ... 
+The differential on UT's own layout: the lease at the pool's bottom. ... ok
+lease_valid: the full check before arming and with no row; the ... ok
+UT's own allocate and release make 1,501 free blocks. With UT's row ... ok
+Each condition of 2.4 refuses with 0x30 on UT's path and on a ... ok
+Five level patterns, each followed by the game's second start. ... ok
+test_mutations (__main__.HeapRestartTests.test_mutations) ... ok
+The reader's rows are K-UI's reviewed rows for the same images. ... ok
+The stage's checks (0x57), descriptor (0x58) and read-back (0x59); ... ok
+Ran 10 tests in 129.166s
+OK
+===== driver-restart
+start row: handler accepted, low heap hook refused
+UT row: as before
+driver restart host model: 6017 checks
+test_both_builds (__main__.Host.test_both_builds) ... ordinary submitted=9 completed=9 pending=0 pair=0 error=0 result=00000000 at=0c40001c value=80010000 expect=ffffffff prepared=6 reads=1808 restarts=0
+driver restart host model: 5626 checks
+driver restart host model: 1439 checks
+(1) Ordinary frames: no retire, count 0, and the same calls, reads ... ordinary switch=0: ('cccb3857843987de', 950, {'submit': 8, 'complete': 8, 'consumer': 8}, {'submitted': 8, 'completed': 8, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8})
+test_2_d1_without_switch (__main__.Linked.test_2_d1_without_switch) ... D-1 without the switch, IMASK 0: code 1, result 0x0
+(2) with the switch and (3): at game IMASK 0 the latched end is ... stale end before the start: gates [0, -1, 0, -1, 0, -1, 0], {'submitted': 9, 'completed': 9, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 1, 'switch': 1}
+(4) at game IMASK 15 the latched end waits until after the next ... stale end after the start: gates [-1, -1, 0], {'submitted': 5, 'completed': 5, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 4, 'restarts': 1, 'switch': 1}
+(5) Five mode changes in a row, at game IMASK 0 and 15. ... five mode changes, IMASK 0: {'submitted': 13, 'completed': 13, 'pending': 0, 'pair': 0, 'error': 0, 'result': 0, 'at': 2690608152, 'value': 0, 'expect': 4294967295, 'prepared': 8, 'restarts': 5, 'switch': 1}
+(6) A polled completion between the shutdown and the restart: ... polled completion between, switch=0: code 0x47, result 0x20020 at 0xa05f6c04 value 0xcff0000 expect 0xc139920, gates [0]
+test_e_and_j_match_us (__main__.Regions.test_e_and_j_match_us) ... E init: 118 instructions, 0 differ, 6 literal values differ (offset +0xa70)
+Ran 8 tests in 4.048s
+OK
+===== stack-new
+  0 persistent_admit
+  0 kui_vmu_native_trace_game
+  0 kui_native_loader_timeline_visit
+worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+===== stack-control
+  0 persistent_admit
+  0 kui_vmu_native_trace_game
+  0 kui_native_loader_timeline_visit
+worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps
+===== route-new
+    "R9: this module admits the tail-call proof (KUIHAP01), so no authored answer is too old for it"
+  ]
+}
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+===== vga-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+===== putback-new
+PASS the entry: BL first, stores only to the block and its stack, restores r4-r14 PR GBR MACH MACL SR, jumps to the block's hook word
+PASS no FPU instruction in the entry, the C part or the 14 functions they reach
+PASS the C part: second entry, slot, window, checksum, compare and put back, publish 8C004000-8C007E90, compare again
+PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+===== tv60-new
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4A28
+===== memfit-new
+PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED4A28
+===== xrl
+published 0x3f, allowed as the combined reader 0x3f, as another module 0x00, K-UI's proof switch 1
+===== stage-distribution
+----------------------------------------------------------------------
+Ran 7 tests in 0.328s
+
+OK
+===== gui-lines
+PASS the installed K-UI 945f4e0a836c contains 618a538c14e8
+===== objects-control
+DIFFER legacy/src/core/retail_cursor.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER legacy/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident-legacy.elf.ltrans0.o: 0 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident-sci.elf.ltrans0.o: 0 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_cursor.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+99 objects identical, 22 differ
+===== ce-compare
+same    ce-cdda-worms.kui  ('1847c94dd33e49e13f4a3a7e2a5f0542928ef2999910caf29ac21c25c174478d', 136276, 136276)
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed

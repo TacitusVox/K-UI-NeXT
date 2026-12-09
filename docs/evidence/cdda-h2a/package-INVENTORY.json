@@ -1,0 +1,44 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Heap-Start-08DEC2026-1925-CST-201d5199b434.zip",
+  "prepared": "2026-12-08 19:25 CST (America/Chicago)",
+  "round": "Fix H2-A: the heap start again through the startup slot, for Boku Doraemon J, Rayblade J and its trial, and Sengoku Turb F.I.D J (docs/cdda-h2-spec.md section 5, docs/cdda-h2a-delivery.md)",
+  "source_commit": "201d5199b434e37175c39351489d2df026c5253c",
+  "packaged_at": "5920b6e8b8260d213524e8164533629213008b1c",
+  "gui": {
+    "build": "945f4e0a836c",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 618a538c: PASS (the installed K-UI 945f4e0a836c contains 618a538c14e8, layout rule D1, after rule D2)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 362084,
+      "sha256": "a9b589d4566782cdc53c6e8e12dcaa692d1562f70aa3eaad2bf0a34de4515365",
+      "runtime": {
+        "build": "201d5199b434",
+        "payload_bytes": 362020,
+        "crc32": "3b02955d"
+      },
+      "status": "replaced: fix A's reader 1d54e56020a9 with fix H2-A: for four programs whose whole system start runs again (Boku Doraemon J T41802M, Rayblade J T42201M, Rayblade trial 6107747, Sengoku Turb F.I.D J T38805M) the stage proves the start row (stop 0x5B) and points the startup slot at the heap restart handler after the first install, so the second heap start takes the lease again instead of stopping with 0x100. Every other program as before. Everything fix A and earlier rounds did stays. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 201d5199b434e37175c39351489d2df026c5253c: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 BUILD_ID=201d5199b434 BUILD=build/new build/new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 361576,
+      "sha256": "6b3513a7f3cf7cc096d8092e7785eeaf480d671b6b9fb1b676acafe311bde423",
+      "runtime": {
+        "build": "1d54e56020a9",
+        "payload_bytes": 361512,
+        "crc32": "c6ffc64b"
+      },
+      "status": "to go back: fix A's reader, its exact delivered bytes (docs/cdda-fix-a-delivery.md); the same file name as the new reader"
+    }
+  ],
+  "retained": "KUI/boot.kui and KUI/runtime.kui (K-UI 945f4e0a836c), KUI/SURVEY/STREAM.TXT, every other reader, adapter and helper, banks and selection records, settings, virtual VMU cards, saves and the games",
+  "excluded": "K-UI, updater packages, activation records, banks, every other module, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 945f4e0a836c",
+  "console": "not run on a console"
+}
