@@ -1,0 +1,375 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# CD music for every CDDA disc: the roadmap to finish
+
+Status: **a plan, 9 December 2026 (CST). Documentation only.** Nothing was
+built, run or measured for it. The owner asked: "Record freestyle as
+shelved and give me a concrete roadmap of exactly what we need to do to
+finish up ALL of the CDDA music. I would like to know specifically where I
+NEED Fable and what I could feasibly finish with Opus. my reset is tomorrow
+night". Written on Opus at max effort, ultracode off.
+
+It builds on the [coverage plan](cdda-coverage-plan.md) and the studies it
+names. Where the two differ, the order here is the newer one.
+
+Baseline: K-UI `2ef39f4e2f3c` and the CD music reader `36d3b303a1cd`
+(rule E1, [record](cdda-e1-round.md)). The low-keep readers `116aa23527c4`,
+if they are still on the card, behave like those for every game except
+Freestyle Scooter, which is shelved ([shelved.md](shelved.md)).
+
+Labels: [console] a console result; [count] a host count over the owner's
+426 programs; [record] another record; [estimate].
+
+## In short
+
+1. **The finish line.** A soundtrack disc (four or more CD tracks) is done
+   in one of three ways:
+   - its music is heard for a few minutes with no break and no ring run dry;
+   - it is shown to ask for no CD track;
+   - it is recorded as out of reach, with the reason.
+
+   The 243 discs with one to three tracks, or one short track, come last.
+   Most of them need nothing.
+2. **Today 27 of the 183 soundtrack discs are done** [console]: 22 play
+   their music cleanly, and 5 asked for no CD track. 3 more play, but not
+   cleanly yet: Heisei Mahjong breaks up, Ms. Pac-Man had one silence, and
+   Monaco's music is shown by its report only. **153 have no music yet.**
+3. **Fable is needed for two design studies, and a third if wanted:**
+   - **F-1.** Learn the game's memory pool while it runs (group E). This
+     reaches 32 soundtrack discs; 18 of them are held back by nothing else
+     [count].
+   - **F-2.** Keep the reader through a program hand-over: loaders, and
+     discs whose menu starts another program. This reaches 12 soundtrack
+     discs [count].
+   - **F-3, optional.** Place the lease away from the pool's bottom (group
+     C). This reaches 3.
+
+   A console diagnosis goes to Fable only after Opus has read the same
+   fault twice without finding its cause. Each Fable step is one session at
+   max effort and ends in a written spec. Opus builds from each spec.
+4. **Opus can do everything else.** The records name no CD music step that
+   ran on Fable [record]. Opus's share:
+   - reading the sweep;
+   - a second room round;
+   - the exit and layout rules left in groups B and D;
+   - the sound-channel rule;
+   - the early SDK's two families (group F);
+   - the measurements and every build;
+   - the everyday module.
+
+   That work reaches up to 71 soundtrack discs [count, upper bound]. Some
+   of the early SDK's discs then wait for F-1 as well.
+5. **19 soundtrack discs need work for each title, not a shared rule.**
+   They are group E's 16 that never start the SDK's allocator and group
+   C's 3 small pools. Each needs a map of the console's RAM, then a memory
+   plan of its own: about two console rounds a title [estimate]. Opus can
+   do them, title by title, if the owner wants them.
+6. **16 soundtrack discs are out of reach for CD music.** 8 fail with CD
+   music Off too, or run on their own modules. MDK2's 2 use their own
+   adapters. Speed Devils' 3 are shelved. L.O.L.'s program is too large.
+   1 has no allocator K-UI knows, and 1 has no card-interrupt family
+   ([Out of reach](#out-of-reach)).
+7. **Before the reset (Opus only),** four steps:
+   - the owner's sweep, with no build;
+   - reading the sweep's reports;
+   - the second room round's study and spec;
+   - the host study of what is left in groups B and D.
+
+   Two Fable briefs can be written as well, so that each Fable session
+   starts on its design question ([Phase 1](#phase-1-opus-now-until-the-reset)).
+8. **Console rounds left: about 16 to 34,** one behaviour change each,
+   then 1 or 2 for the everyday module [estimate]. Work for single titles
+   comes on top. This is a lower bound: AUDIO64 took eight rounds where
+   two or three were planned [record].
+
+## Where it stands [count, console]
+
+These are the groups after rule E1. They come from the sizing study's
+trial [count]. The E1 build's check 1 confirmed the 28 new records for the
+reader and the 2 refused at the pool rule [record: cdda-e1-round.md].
+Each disc sits in the first group whose check it fails.
+
+| Group | What stops it first | Discs | Soundtrack |
+|---|---|---:|---:|
+| A | Nothing: K-UI offers the CD music reader | 142 | 70 |
+| B | The exit check | 40 | 19 |
+| C | Placement: the pool covers the program, is too small, or meets the reader's stage | 47 | 11 |
+| D | No controller hook, or no layout rule for it | 37 | 10 |
+| E | The heap family or its start-up call is not found | 97 | 49 |
+| F | No card-interrupt family | 63 | 24 |
+| | | 426 | 183 |
+
+Group A's 70 soundtrack discs:
+
+| Standing | Discs |
+|---|---:|
+| Play [console]. Heisei Mahjong breaks up; Ms. Pac-Man had one silence; Monaco is shown by its report only | 25 |
+| Asked for no CD track (Maken X ×3, Kitahe, Seimataisen) | 5 |
+| Not tried: 10 regional copies and trials of games that play, Toy Ranger, Speed Devils Online, Aqua GT, Looney Tunes | 14 |
+| Silent: the game leaves no two stream ports for the music (Bangai-O ×3, Boku no Tennis, Coaster Works ×2, Jet Coaster Dream 1 and 2) | 8 |
+| Fail with CD music Off too (Dorimaga GD 1, DreamOn 4, Generator US, Panzer Front, Quake III ×2, Freestyle), or run on their own modules (Smash Pack) | 8 |
+| Refused before launch by other checks: L.O.L. (a 5.5 MB program), Yamazaki and Rogue Spear (more tracks than the reader's track map holds) | 3 |
+| Shelved: Speed Devils ×3 | 3 |
+| On their own adapters: MDK2 ×2 | 2 |
+| Restarts: its launcher copies the game over the lease (Unreal Tournament US) | 1 |
+| A disc of several programs (Sengoku Turb) | 1 |
+| | 70 |
+
+## Fable or Opus: the rule used here
+
+- **Fable** is for a design that has no pattern in the code yet, where a
+  wrong design costs several console rounds. It is also for a console fault
+  that Opus has read twice without finding the cause. The E/F sizing study
+  (Opus, max) stopped at one such question and left it for Fable.
+- **Opus at max** writes studies and specs that extend a pattern already
+  proved on the console. Examples: a new SDK build (as E1), an exit or
+  layout rule (as R1 and D-1), restart rows (as H1 and H2-A), a port rule
+  (as the Toy Commander rounds), a room move (as Test 103), a measurement
+  row.
+- **Opus at high** builds from a written spec. **Opus at medium** packages,
+  records, and reads a console result that went as expected.
+- **Ultracode stays off** throughout: each step asks one question.
+- **The record** [record]:
+  - no CD music record names a step that ran on Fable;
+  - the Speed Devils fix study and the H2 spec were written on the session
+    model because Fable was at its limit;
+  - H2-A, built from that spec, passed on the console.
+- **Every Fable step waits for the owner's go-ahead**, each time.
+
+## Phase 1: Opus, now until the reset
+
+The reset is tomorrow night, 10 December. Each step happens at the owner's
+word, one at a time.
+
+### 1.1 The sweep (the owner, no build)
+
+Use the files now on the card. In Games, Options: Background loading On -
+New (X), CD music On. Virtual VMU stays Off. Play two or three minutes of
+each, to where music should play, and save the report while it plays.
+
+| Disc | Why |
+|---|---|
+| POD SpeedZone (US, T-17713N) | E1's owed control: its change to the release hook on the TAIL32 allocator |
+| ChuChu Rocket (PAL, MK-5104950; J, HDR-0039), ChuChu Tentou (J, 6107384) | Copies of a game that plays (the US disc) |
+| Mr. Driller (PAL, T7020D; J, T1402M) | Copies of a game that plays (the US disc) |
+| KOF Dream Match 1999 (J, T3101M) | A copy of a game that plays (the US disc) |
+| Sega GT (US, MK-51053), Sega GT Homologation Special Taikenban (J, 6107727) | Copies of a game that plays (the Homologation Special, Test 89) |
+| F1 World Grand Prix II (J, T3002M), Formula 1 World Grand Prix (PAL, T3001D 50) | Copies of games that play |
+| Toy Ranger (J, HDR-0052) | AUDIO64 with Toy Commander's own allocator at other addresses. The music may drop while the game uses channels 62 and 63 [record] |
+| Speed Devils Online (PAL) | Admitted by E1. Its forerunner is shelved, so a stop is possible |
+| Aqua GT (PAL) | Admitted by E1. Expected to play until its whole start runs again, then page 0x100 [record: E1 spec] |
+| Monaco Grand Prix 2 (PAL) | Its music is shown by its report only. One listen settles it |
+| Optional: Soldier of Fortune (PAL, 2 tracks) | Admitted by E1. Its boot may be a loader |
+
+- **Not worth a launch now:** the 8 silent discs, Looney Tunes (a loader),
+  and anything in [Out of reach](#out-of-reach).
+- **It can reach** 13 soundtrack discs, and confirm Monaco [count].
+- **Reading the reports:** Opus, medium. A stop: Opus, max. Fable only after
+  two failed reads.
+
+### 1.2 Room round 2 (Opus)
+
+The reader's worker is full. Since H2-A its data ends exactly at the
+stack ([record](cdda-h2a-delivery.md)). Rule E1 left its code 4 bytes
+shorter and its data where it was ([record](cdda-e1-round.md), Room and
+stack). Any new report row, port rule or worker-side hook needs room
+found first. The stage has about 176 KB free.
+
+- **The study and spec:** Opus, max. It decides what leaves the worker,
+  following Test 103's pattern (stand-ins, then a page moved to the
+  auxiliary).
+- **The build:** Opus, high. Packaging: Opus, medium.
+- **One console round** with control games only. Nothing is expected to
+  change.
+
+### 1.3 Groups B and D after E1: a host study (Opus, max; docs only)
+
+This study reads:
+- the 20 programs that E1 moved, 15 to B (6 soundtrack) and 5 to D (1
+  soundtrack);
+- B's seven games with exit code of their own: Aero Dancing ×2, MagForce
+  ×2, Draconus, Dragons Blood, and F1 World Grand Prix J (disc 432);
+- the seventh exit rule: an ordinary pair with the compact loader, for
+  Sega GT (PAL) and Virtual-On;
+- D's leftover shapes: D3 (Soul Fighter ×2), D4 (F1 Racing Championship),
+  D6 (Guilty Gear X ×2), W (Seventh Cross, Marionette Handler) and S
+  (Stunt GP).
+
+It gives one spec for the next widening round. The exit rules need a new
+K-UI and a new reader [record: the C/D study].
+
+### 1.4 The Fable briefs (Opus, medium; docs only)
+
+One page for each of F-1 and F-2:
+- the question;
+- what is ruled out;
+- the files to start from;
+- the output wanted.
+
+This saves Fable from finding its own way in.
+F-1's brief starts from the sizing study's section "For Fable: the design
+question".
+
+### What Opus can do before tomorrow night
+
+- 1.1 and its reading, if the owner runs the sweep;
+- 1.2's study and spec, and likely its build;
+- 1.3;
+- 1.4.
+
+1.2's console round and the rounds after it follow the owner's time.
+
+## Phase 2: Fable, after the reset
+
+Each step is one session at max effort, with ultracode off and the owner's
+go-ahead first. Each ends in a written spec, or a finding that the design
+cannot be done safely.
+
+| Step | The question | Soundtrack discs | Start from |
+|---|---|---:|---|
+| **F-1** (first: the largest reach) | Can K-UI launch a game whose pool it cannot prove, and the reader learn the pool at the start-up call, then step aside with no page if the pool fails the checks? | 18 that lack only the pool: Roadsters ×2, Suzuki Alstare ×2, Vigilante 8 Second Offense ×2, Dave Mirra ×2, Hydro Thunder (PAL), Monaco ×2, PenPen ×2, Rippin' Riders, Snow Surfers, Spec Ops II (PAL), Star Wars Demolition ×2. Then 14 more that also need another rule, and the early SDK's discs that land in E | [Sizing study](cdda-ef-sizing-study.md), "For Fable"; [lease-starves-pool.md](lease-starves-pool.md) |
+| **F-2** | Can the reader keep going, or stand down cleanly, when the game hands over to another program? There are two cases: a launcher that loads the game over the lease, and a disc menu that starts a program | 12: Unreal Tournament US, Looney Tunes, Rogue Spear (also over the track map), Sengoku Turb, DreamOn 1, and B's 7 magazine, demo and launcher discs | [UT diagnosis](cdda-unreal-diagnosis.md); E1 spec 8.2 (the loaders); [H2-A's result](cdda-h2a-result.md) (Sengoku's page) |
+| **F-3** (optional; first put its question in F-1's brief) | Can the lease sit above a start-up stack that lives at the pool's bottom? | 3: Centipede (US), Walt Disney World Quest ×2 | [C/D study](cdda-groups-c-d-study.md), "The start-up stack"; [cdda-small-lease.md](cdda-small-lease.md) |
+| **F-4** (only if needed) | A console fault that Opus has read twice without finding the cause | — | That round's record |
+
+**Not worth Fable for CD music** [count]:
+- **Moving the reader off the low area:** of the games that write there, only
+  Freestyle and What's Shenmue have soundtracks. Shenmue and Rush 2049
+  have one to three tracks.
+- **A heartbeat without the controller:** D's 12 discs without a usable
+  driver have no soundtracks.
+- **Speed Devils' textures:** shelved.
+
+**Fable sessions in all:** two, plus F-3 if F-1 does not settle it, plus
+0 to 2 diagnoses [estimate].
+
+## Phase 3: Opus builds and console rounds
+
+Each round has one behaviour change and is compared on the console before
+the next. The order is by reach and readiness:
+
+| # | Round | Needs | Soundtrack discs it can reach [count] | Rounds [estimate] |
+|---|---|---|---:|---|
+| 1 | The sweep (1.1) | — | 13 | 1 or 2 sittings |
+| 2 | Room round 2 | 1.2's spec | — | 1 |
+| 3 | B and D rules (from 1.3) | Room; a new K-UI and reader | up to 19: B 12, D 7 | 1 or 2 |
+| 4 | Stream ports: two music ports when the game takes its own | Room; an Opus study first (as the Toy Commander port study) | 8 | 1 to 3 |
+| 5 | Measuring: Ms. Pac-Man's silence (a level row) and Heisei's dry ring | Room | 2 to clean | 1, then 1 or 2 fixes |
+| 6 | Follow-ups from the sweep: Toy Ranger's ports; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | The sweep | 2 | 1 to 3 |
+| 7 | The early SDK: a card-interrupt table rule and a controller driver family for pd 1.07 and 1.09 | An Opus study and spec first (as E1). Fable only if the old drivers have no hook of today's kind | up to 23. About half are expected to land in E afterwards and wait for F-1 | 2 to 4 |
+| 8 | The run-time pool | F-1's spec | 18, then up to 14 more with round 3's rules | 2 to 4 |
+| 9 | The hand-over | F-2's spec | 12 | 2 to 4 |
+| 10 | Stops in rounds 3 to 9 | — | — | About 3 to 8 (base rate: a third of new discs stop at their first run [record: base-rates §2]) |
+| 11 | Optional, small: the track map over 80 tracks (Yamazaki, then Rogue Spear); C's short tail (Expendable J, Millennium Soldier, first launch only) | Room | 3 | 1 each |
+| | **Total before the everyday module and work for single titles** | | | **about 16 to 34** |
+
+Work for single titles, at the owner's choice: one map of the console's
+RAM, then a memory plan and a round, for each title [estimate: two rounds
+a title]:
+- Group E's 16 soundtrack discs with no SDK start-up (Deep Fighter ×4,
+  Mortal Kombat Gold ×3, South Park Rally ×2, TrickStyle ×2, Test Drive
+  V-Rally, V-Rally 2 EE, Fire Pro Wrestling D, Fisheyes Wild, Reel Fishing
+  Wild);
+- group C's 3 small pools (Shutokou Battle, Tokyo Highway Challenge, Tokyo
+  Xtreme Racer).
+
+K-UI already has such plans for Crazy Taxi 2 and The House of the Dead 2
+[code]. The CD music reader's use of one is designed for Sakatsuku, but
+not built [record]. The first title's spec: Opus, max. Fable only if the
+reader cannot take a plan.
+
+## Phase 4: finishing (Opus)
+
+- **The everyday module:** the test report out, a stop page of its own,
+  and the reason in Diagnostics. Spec: Opus, max. Build: Opus, high. 1 or 2
+  rounds. It comes last because the report is how every game is measured.
+- **The discs with one to three tracks, or one short track:** one last
+  sweep of those K-UI offers. 11 of them have already run and asked for no
+  CD track [console].
+- **The updater's catalog entry:** only at the owner's word (AGENTS.md).
+- **Virtual VMU On with CD music:** shelved by the owner, so not in this
+  plan.
+
+## Every soundtrack disc, by lever [count]
+
+| Group | Class | Soundtrack discs | Lever | Who |
+|---|---|---:|---|---|
+| A | Play, or asked for none (Heisei, Ms. Pac-Man and Monaco not yet clean: rounds 1 and 5) | 30 | Done, or nearly | — |
+| A | Not tried | 14 | The sweep (Looney Tunes waits for F-2) | Owner; Opus reads |
+| A | Silent ports | 8 | A port rule | Opus |
+| A | Track map | 2 | A larger map (Rogue Spear also needs F-2) | Opus |
+| A | Loader, several programs | 2 | Hand-over (UT US, Sengoku) | Fable F-2, then Opus |
+| A | Out | 14 | — | — |
+| B | Own exit code; the seventh rule; E1's new ones | 12 | Exit rules | Opus (1.3) |
+| B | Magazine, demo and launcher discs | 7 | Hand-over | Fable F-2, then Opus |
+| C | Short tail | 5 | Trim rule (2 in practice; Incoming ×2 too large; Expendable US also needs the data-word proof) | Opus |
+| C | Start-up stack | 3 | The lease above the stack | Fable F-3, then Opus |
+| C | Small pools | 3 | Per title | Opus |
+| D | D3, D4, W, S, E1's one | 7 | Layout rules | Opus (1.3) |
+| D | D6 (Guilty Gear X ×2) | 2 | A layout rule. Their sound driver is AICADRV, which the reader does not play, so they would stay silent | Opus, low value |
+| D | D5 (DreamOn 1) | 1 | A layout rule (spec written) and the hand-over | Opus, then F-2 |
+| E | Lack only the pool | 18 | The run-time pool | Fable F-1, then Opus |
+| E | The pool and another check | 14 | F-1, then rules as in 1.3 | Fable F-1, then Opus |
+| E | Never start the SDK's allocator (E2) | 16 | Per title | Opus |
+| E | No allocator found (E1x) | 1 | — | Out |
+| F | Early SDK | 23 | Two families, then layout and exits | Opus; some then need F-1 |
+| F | No family (What's Shenmue) | 1 | — | Out |
+| | | **183** | | |
+
+Out of A's 70: 8 fail with CD music Off too or run on their own modules,
+2 MDK2, 3 Speed Devils and L.O.L. That is 14. With E1x and F's one, it
+makes the 16 below.
+
+## Out of reach
+
+- **Not a CD music fault (8):** Dorimaga GD 1, DreamOn 4, Generator US,
+  Panzer Front, Quake III ×2 and Freestyle fail with CD music Off too
+  [console]. Smash Pack runs on its own modules. If F-2 makes disc menus
+  work, the three menu discs may come back [inference].
+- **Own adapters (2):** MDK2.
+- **Shelved (3):** Speed Devils US, PAL and J. Sakatsuku 1 and 2 are
+  shelved too, but they have one track each.
+- **Too large (1):** L.O.L.'s 5.5 MB program.
+- **No allocator or family K-UI knows (2):** Idol Janshi (E1x) and What's
+  Shenmue (F0).
+
+[estimate] **Where it could end:**
+- Opus's work alone could take the soundtrack discs with music from 25 to
+  about 45 to 60.
+- Fable's two designs, once built, could add about 10 to 20 more.
+- The work for single titles could add up to about 10.
+
+The base rates behind these: of new discs that asked for music, 47% played
+at the first run and 65% in the end [record: base-rates §2]. Copies are
+taken to play like the disc already tested.
+
+## Not established
+
+- **The post-E1 groups:** the split (15 to B, 2 to C, 5 to D, 9 stay in E)
+  is the sizing study's trial count. The E1 build's check 1 counted only
+  the 28 records and the 2 refusals with production code.
+- **The B and D programs that E1 moved:** their shapes are not read. Study
+  1.3 reads them.
+- **Room round 2:** whether it can find the room needed.
+- **Fable's designs:** whether F-1 and F-2 can be done safely at all. Opus
+  has not tried them; the sizing study declined F-1.
+- **The early SDK:** the pd 1.07 and 1.09 controller drivers have not been
+  read.
+- **Memory plans for single titles:** the CD music reader has never run on
+  one.
+- **The discs with one to three tracks, or one short track:** most are
+  not run.
+- **This plan itself:** no console run, and no independent review.
+
+## Model, effort and ultracode for each step
+
+| Step | Model and effort | Ultracode |
+|---|---|---|
+| 1.1 Reading the sweep | Opus, medium; a stop: Opus, max | Off |
+| 1.2 Room round 2 | Study and spec: Opus, max. Build: Opus, high. Package and record: Opus, medium | Off |
+| 1.3 Groups B and D after E1 | Opus, max | Off |
+| 1.4 The two Fable briefs | Opus, medium | Off |
+| Port study and rule; measurements; follow-ups; the early SDK; the track map; work for single titles | Studies and specs: Opus, max. Builds: Opus, high | Off |
+| F-1, F-2, F-3 | **Fable at max. This uses the owner's Fable usage: ask first, every time** | Off |
+| Builds from F-1 and F-2 | Opus, high | Off |
+| A console fault Opus has read twice without a cause | **Fable at max, ask first** | Off |
+| The everyday module | Spec: Opus, max. Build: Opus, high | Off |

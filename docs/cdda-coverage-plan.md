@@ -1,5 +1,10 @@
 # CD music for every CDDA game: where it stands, and the plan (4 December 2026)
 
+**9 December 2026: the roadmap to finish, after rule E1 and Freestyle's
+shelving, with the steps that need Fable and those Opus can do, is
+[cdda-finish-roadmap.md](cdda-finish-roadmap.md).** Its order is newer than
+this page's.
+
 Status: a plan, written 4 December 2026 after Test 102's console result and
 its regression set. Documentation only: nothing was built or run for it, and
 no source, recipe or delivered file changed. It replaces the order of
