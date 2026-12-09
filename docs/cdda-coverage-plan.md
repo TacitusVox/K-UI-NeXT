@@ -121,7 +121,9 @@ programs on the host. Nothing here ran on a console unless marked
      the first thing to study;
    - the far half, 211 discs (210 on 9 December) that have no Background
      worker of any kind today. Music for them waits on work that is
-     larger than CD music.
+     larger than CD music. *Sized 9 December* ([study](cdda-ef-sizing-study.md)):
+     one allocator build is worth a round (28 discs to group A on the
+     host); the rest is design work.
 4. **Next, in this order:** the owner tries the untried games of the 82 on
    the file already on the card (no build); I study the 133 on the host,
    which needs the game programs uploaded again; then one fix or one
@@ -474,6 +476,23 @@ refused discs. The 70 whose start-up call is not found share no single
 version. Whether one rule per set would open those discs is the sizing
 study's question, not answered here.
 
+**The sizing study, 9 December** [host] ([study](cdda-ef-sizing-study.md),
+[evidence](evidence/cdda-ef-sizing-2026-12-09/README.md)). Nothing built.
+- The 59 discs of one library set carry a second build of the allocator
+  (syMalloc 2.01 of 27 April 2000). One rule for it, tried in a copy of
+  K-UI's check, moves 28 to group A (6 with four or more tracks), 15 to B,
+  2 to C and 5 to D. It needs a K-UI rule and reader changes (a second code
+  contract, the release hook's register). Worth a round of its own.
+- For 60 more, the start-up call is not proved (45) or proved twice (15).
+  21 of them (18 with four or more tracks) pass every other check. A
+  looser local proof opens none to group A. The lever would be to learn
+  the pool at run time: a design question, left for a Fable study at the
+  owner's word.
+- 25 never call the allocator's start-up that K-UI knows: per title only.
+- F: the early SDK (41) needs an early table rule and a controller driver
+  family for pd 1.07 and 1.09, neither written. Soul Reaver (5) would join
+  C with a table rule. The Shenmue and NexGenOS discs (17) have no family.
+
 ### Everyday use, and where it fits
 
 - **The module for normal use** (the test report, its gesture and the
@@ -519,7 +538,7 @@ or low for packaging, records and routine reading.
 | 7 | The timer rule ([passed on the console](cdda-background-test-104.md)), then the EDC rule (the [spec](cdda-edc-rule-study.md) is built and delivered as [Test 105](cdda-background-test-105.md), 5 December; [passed on the console](cdda-background-test-105.md)) | Me, a round each | The spec: strongest, max (done). The build: high |
 | 8 | C and D, by the study's choice: Round D-1 (two layout rules, a new K-UI only), [spec written](cdda-groups-c-d-study.md); **built and delivered 7 December** ([record](cdda-d1-round.md)); on the console 0 of 2, both stops outside the rules (a driver restart, a second heap start); next step the owner's | Me, then a console round | As 6 |
 | 9 | The module for normal use; then Virtual VMU On if un-shelved | | The spec: strongest, max. The builds: high |
-| 10 | Stage 3's sizing study | Me | Strongest, max; ultracode on (broad) |
+| 10 | Stage 3's sizing study. **Done 9 December** on Opus at the owner's word, ultracode off: [study](cdda-ef-sizing-study.md) | Me | Strongest, max; ultracode on (broad) |
 
 Steps 1 and 2 are the owner's and can run at once. Step 3 needs only step 2.
 
@@ -643,7 +662,8 @@ is one launch of a minute or so, with nothing to play:
 - Whether a reader without exit hooks is safe when a game loads another
   program: as it stands it is not (B2 study); what would make it safe is
   listed there and not designed.
-- Anything about groups E and F beyond the corpus's pass and fail.
+- Anything about groups E and F on a console. Their host sizing is in the
+  [sizing study](cdda-ef-sizing-study.md), with what it left unmeasured.
 - Bootstrap-to-game times on Test 102, and a save, power cycle and reload on
   it.
 
