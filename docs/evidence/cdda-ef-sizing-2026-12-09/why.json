@@ -1,0 +1,13129 @@
+{
+"002-T36813D-05-102-DALMATIANS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 734176,
+"sci": 1,
+"sci_trail": []
+},
+"007-T-9706D-50-4WHEELTHUNDER": {
+"alloc": 2349564498,
+"bsr": [],
+"call": 0,
+"call_trail": [
+332,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349564272,
+"n": 3662048,
+"refs": [
+2348919384
+],
+"release": 2349564704,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352083996,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2348919278,
+"reg": 3
+}
+],
+"slot": 2348919384
+},
+"008-T-9708N-4WHEELTHUNDER": {
+"alloc": 2349564306,
+"bsr": [],
+"call": 0,
+"call_trail": [
+332,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349564080,
+"n": 3661856,
+"refs": [
+2348919360
+],
+"release": 2349564512,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352083804,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2348919254,
+"reg": 3
+}
+],
+"slot": 2348919360
+},
+"022-T6807M-AERO-DANCING-I": {
+"alloc": 201821634,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349305056,
+"n": 7191794,
+"refs": [
+2349767728
+],
+"release": 201821840,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 203901596,
+"sites": [
+{
+"bytes": 524256,
+"expr": 1,
+"first": 208666656,
+"jsr": 2349767630,
+"lit": 1,
+"load": 2349767624,
+"reg": 1
+}
+],
+"slot": 2349767728
+},
+"023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+"alloc": 201822014,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349305436,
+"n": 7254546,
+"refs": [
+2349768752
+],
+"release": 201822220,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 203902300,
+"sites": [
+{
+"bytes": 524256,
+"expr": 1,
+"first": 208666656,
+"jsr": 2349768654,
+"lit": 1,
+"load": 2349768648,
+"reg": 1
+}
+],
+"slot": 2349768752
+},
+"032-T9502M-AIRFORCE-DELTA": {
+"alloc": 2349886774,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349886600,
+"n": 1641376,
+"refs": [
+2348941376
+],
+"release": 2349886952,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2358597192,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2348941134,
+"lit": 1,
+"load": 2348941122,
+"reg": 3,
+"start": -24
+}
+],
+"slot": 2348941376
+},
+"033-T9501N-AIRFORCE-DELTA": {
+"alloc": 2349884438,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349884264,
+"n": 1639040,
+"refs": [
+2348941300
+],
+"release": 2349884616,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2358590280,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2348941058,
+"lit": 1,
+"load": 2348941046,
+"reg": 3,
+"start": -24
+}
+],
+"slot": 2348941300
+},
+"039-MK-51171-ALIENFRONT-ONLINE": {
+"alloc": 203383822,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350867244,
+"n": 2307169,
+"refs": [],
+"release": 203384028,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 214685684,
+"slot": 0
+},
+"040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 820304,
+"sci": 1,
+"sci_trail": []
+},
+"042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 820336,
+"sci": 1,
+"sci_trail": []
+},
+"046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 820400,
+"sci": 1,
+"sci_trail": []
+},
+"052-T40509D-50-AQUA-GT": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 515276,
+"sci": 1,
+"sci_trail": []
+},
+"054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1609084,
+"sci": 1,
+"sci_trail": []
+},
+"055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2035892,
+"sci": 1,
+"sci_trail": []
+},
+"056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2024780,
+"sci": 1,
+"sci_trail": []
+},
+"063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+"alloc": 2349211330,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349211104,
+"n": 559616,
+"refs": [
+2348878304
+],
+"release": 2349211536,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353900756,
+"sites": [
+{
+"bytes": 11365568,
+"expr": 1,
+"first": 2354221888,
+"jsr": 2348878084,
+"lit": 1,
+"load": 2348878072,
+"reg": 2
+}
+],
+"slot": 2348878304
+},
+"066-T7011D-50-BANGAI-O": {
+"alloc": 2349215746,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349215520,
+"n": 564160,
+"refs": [
+2348878344
+],
+"release": 2349215952,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353905492,
+"sites": [
+{
+"bytes": 11360832,
+"expr": 1,
+"first": 2354226624,
+"jsr": 2348878198,
+"lit": 1,
+"load": 2348878186,
+"reg": 2
+}
+],
+"slot": 2348878344
+},
+"067-T40217N-BANGAI-O": {
+"alloc": 2349215746,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349215520,
+"n": 564160,
+"refs": [
+2348878356
+],
+"release": 2349215952,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353905524,
+"sites": [
+{
+"bytes": 11360800,
+"expr": 1,
+"first": 2354226656,
+"jsr": 2348878210,
+"lit": 1,
+"load": 2348878198,
+"reg": 2
+}
+],
+"slot": 2348878356
+},
+"094-T41802M-BOKU-DORAEMON": {
+"alloc": 2349194570,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349194344,
+"n": 978148,
+"refs": [
+2348877060
+],
+"release": 2349194776,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351062104,
+"sites": [
+{
+"bytes": 14006464,
+"expr": 1,
+"first": 2351580992,
+"jsr": 2348876982,
+"lit": 1,
+"load": 2348876980,
+"reg": 3
+}
+],
+"slot": 2348877060
+},
+"095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+"alloc": 2349905194,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349904968,
+"n": 1492928,
+"refs": [
+2348946216
+],
+"release": 2349905400,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351501484,
+"sites": [
+{
+"bytes": 13791072,
+"expr": 1,
+"first": 2351796384,
+"jsr": 2348946000,
+"lit": 1,
+"load": 2348945988,
+"reg": 2
+}
+],
+"slot": 2348946216
+},
+"1017-MK-51010-RIPPIN-RIDERS": {
+"heap": -2,
+"heap_trail": [
+278,
+278,
+308,
+308,
+308,
+308,
+308,
+204
+],
+"n": 1395392,
+"sci": 1,
+"sci_trail": []
+},
+"1018-T22901D-50-ROADSTERS": {
+"alloc": 2349537082,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+334,
+443
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349536908,
+"n": 840576,
+"refs": [
+2348897976
+],
+"release": 2349537260,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2360865940,
+"sites": [
+{
+"bytes": 4390880,
+"expr": 1,
+"first": 2361196576,
+"jsr": 2348897796,
+"lit": 1,
+"load": 2348897784,
+"reg": 2
+},
+{
+"jsr": 0,
+"lit": 1,
+"load": 2348897930,
+"reg": 3
+}
+],
+"slot": 2348897976
+},
+"1019-T22901N-ROADSTERS-RC7": {
+"alloc": 2349511610,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+334,
+443
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349511436,
+"n": 815104,
+"refs": [
+2348897592
+],
+"release": 2349511788,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2360834708,
+"sites": [
+{
+"bytes": 4422112,
+"expr": 1,
+"first": 2361165344,
+"jsr": 2348897412,
+"lit": 1,
+"load": 2348897400,
+"reg": 2
+},
+{
+"jsr": 0,
+"lit": 1,
+"load": 2348897546,
+"reg": 3
+}
+],
+"slot": 2348897592
+},
+"1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+"alloc": 2349086642,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349086416,
+"n": 547588,
+"refs": [
+2348877388
+],
+"release": 2349086848,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349904760,
+"sites": [
+{
+"bytes": 14680064,
+"expr": 1,
+"first": 2350907392,
+"jsr": 2348877232,
+"lit": 1,
+"load": 2348877226,
+"reg": 3
+}
+],
+"slot": 2348877388
+},
+"1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+"alloc": 2349069902,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349069676,
+"n": 583904,
+"refs": [
+2348877364
+],
+"release": 2349070108,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349828976,
+"sites": [
+{
+"bytes": 14680064,
+"expr": 1,
+"first": 2350907392,
+"jsr": 2348877208,
+"lit": 1,
+"load": 2348877202,
+"reg": 3
+}
+],
+"slot": 2348877364
+},
+"1024-T40001M-RUNE-CASTER": {
+"alloc": 2349436798,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349436572,
+"n": 975748,
+"refs": [
+2348882968
+],
+"release": 2349437004,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353817012,
+"sites": [
+{
+"bytes": 4194304,
+"expr": 1,
+"first": 2361393152,
+"jsr": 2348882768,
+"lit": 1,
+"load": 2348882762,
+"reg": 3
+}
+],
+"slot": 2348882968
+},
+"1026-9D-0800-50-RUSH-2049": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1131300,
+"sci": 1,
+"sci_trail": []
+},
+"1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+"alloc": 2348935718,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+313,
+313,
+313,
+313,
+313,
+316,
+316,
+424
+],
+"init": 2348935492,
+"n": 2949120,
+"refs": [
+2350227104,
+2350257804
+],
+"release": 2348935924,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350476184,
+"sites": [
+{
+"bytes": 1572864,
+"expr": 1,
+"first": 2364014592,
+"jsr": 2350226892,
+"lit": 1,
+"load": 2350226886,
+"reg": 3
+}
+],
+"slot": 2350227104
+},
+"1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+"alloc": 2348935718,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+313,
+313,
+313,
+313,
+313,
+316,
+316,
+424
+],
+"init": 2348935492,
+"n": 2949120,
+"refs": [
+2350227104,
+2350257800
+],
+"release": 2348935924,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350476184,
+"sites": [
+{
+"bytes": 1572864,
+"expr": 1,
+"first": 2364014592,
+"jsr": 2350226892,
+"lit": 1,
+"load": 2350226886,
+"reg": 3
+}
+],
+"slot": 2350227104
+},
+"1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1122692,
+"sci": 1,
+"sci_trail": []
+},
+"1068-T-9707N-RUSH-2049": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1123492,
+"sci": 1,
+"sci_trail": []
+},
+"107-T45801M-PACHITTECHONMAGE": {
+"alloc": 2348978950,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348978724,
+"n": 1586164,
+"refs": [],
+"release": 2348979156,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350728980,
+"slot": 0
+},
+"1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1952868,
+"sci": 1,
+"sci_trail": []
+},
+"1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1992228,
+"sci": 1,
+"sci_trail": []
+},
+"1079-MK-5105350-SEGAGT": {
+"alloc": 2350151674,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350151448,
+"n": 1956804,
+"refs": [
+2348879928
+],
+"release": 2350151880,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354655992,
+"sites": [
+{
+"bytes": 10369280,
+"expr": 1,
+"first": 2355218176,
+"jsr": 2348879818,
+"lit": 1,
+"load": 2348879816,
+"reg": 3
+}
+],
+"slot": 2348879928
+},
+"1080-MK-51053-SEGAGT": {
+"alloc": 2350130886,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350130660,
+"n": 1763040,
+"refs": [
+2348879084
+],
+"release": 2350131092,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354332856,
+"sites": [
+{
+"bytes": 10886112,
+"expr": 1,
+"first": 2354701344,
+"jsr": 2348878974,
+"lit": 1,
+"load": 2348878972,
+"reg": 3
+}
+],
+"slot": 2348879084
+},
+"1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+"alloc": 2350110494,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350110268,
+"n": 1768480,
+"refs": [
+2348879228
+],
+"release": 2350110700,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353753688,
+"sites": [
+{
+"bytes": 11364800,
+"expr": 1,
+"first": 2354222656,
+"jsr": 2348879118,
+"lit": 1,
+"load": 2348879116,
+"reg": 3
+}
+],
+"slot": 2348879228
+},
+"1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+"alloc": 2350121406,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350121180,
+"n": 1779840,
+"refs": [
+2348879076
+],
+"release": 2350121612,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354303896,
+"sites": [
+{
+"bytes": 10814592,
+"expr": 1,
+"first": 2354772864,
+"jsr": 2348878966,
+"lit": 1,
+"load": 2348878964,
+"reg": 3
+}
+],
+"slot": 2348879076
+},
+"1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+"alloc": 2349055230,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349055004,
+"n": 212324,
+"refs": [
+2348886964
+],
+"release": 2349055436,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349269064,
+"sites": [
+{
+"bytes": 16293792,
+"expr": 1,
+"first": 2349293664,
+"jsr": 2348886780,
+"lit": 1,
+"load": 2348886768,
+"reg": 2
+}
+],
+"slot": 2348886964
+},
+"1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+"alloc": 2349957078,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349956904,
+"n": 1089680,
+"refs": [],
+"release": 2349957256,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350474636,
+"slot": 0
+},
+"1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+"alloc": 2349957142,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349956968,
+"n": 1089744,
+"refs": [],
+"release": 2349957320,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350474700,
+"slot": 0
+},
+"1094-MK51083-50-SWWS-2000-EE": {
+"alloc": 2350190622,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350190396,
+"n": 1386340,
+"refs": [],
+"release": 2350190828,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350888684,
+"slot": 0
+},
+"1096-6107747-RAYBLADE-TRIAL1": {
+"alloc": 2349300442,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349300216,
+"n": 944260,
+"refs": [
+2348911476
+],
+"release": 2349300648,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353200836,
+"sites": [
+{
+"bytes": 11803232,
+"expr": 1,
+"first": 2353784224,
+"jsr": 2348911378,
+"lit": 1,
+"load": 2348911376,
+"reg": 3
+}
+],
+"slot": 2348911476
+},
+"1097-T42201M-RAYBLADE": {
+"alloc": 2349484058,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349483832,
+"n": 1135588,
+"refs": [
+2348946740
+],
+"release": 2349484264,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353107652,
+"sites": [
+{
+"bytes": 11915584,
+"expr": 1,
+"first": 2353671872,
+"jsr": 2348946634,
+"lit": 1,
+"load": 2348946632,
+"reg": 3
+}
+],
+"slot": 2348946740
+},
+"1098-T15003M-EXPENDABLE": {
+"alloc": 2349550862,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349550688,
+"n": 4932582,
+"refs": [
+2348894756
+],
+"release": 2349551040,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353328440,
+"sites": [
+{
+"bytes": 11779104,
+"expr": 1,
+"first": 2353808352,
+"jsr": 2348894534,
+"lit": 1,
+"load": 2348894522,
+"reg": 2
+}
+],
+"slot": 2348894756
+},
+"1102-T38805M-SENGOKUTURB-FID": {
+"alloc": 2348925698,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348925472,
+"n": 390788,
+"refs": [
+2348883036
+],
+"release": 2348925904,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350525796,
+"sites": [
+{
+"bytes": 14651488,
+"expr": 1,
+"first": 2350935968,
+"jsr": 2348882842,
+"lit": 1,
+"load": 2348882830,
+"reg": 2
+}
+],
+"slot": 2348883036
+},
+"1107-T38802M-SEVENTH-CROSS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1725088,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+"alloc": 2349787606,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349787380,
+"n": 1709892,
+"refs": [
+2348876164
+],
+"release": 2349787812,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2356508744,
+"sites": [
+{
+"bytes": 8687232,
+"expr": 1,
+"first": 2356900224,
+"jsr": 2348875976,
+"lit": 1,
+"load": 2348875964,
+"reg": 2
+}
+],
+"slot": 2348876164
+},
+"1109-T8104D-58-SHADOWMAN": {
+"alloc": 2350395010,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350394836,
+"n": 1613020,
+"refs": [
+2349691572
+],
+"release": 2350395188,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351943548,
+"sites": [
+{
+"bytes": 13571232,
+"expr": 1,
+"first": 2352016224,
+"jsr": 2349691386,
+"lit": 1,
+"load": 2349691384,
+"reg": 0
+}
+],
+"slot": 2349691572
+},
+"1110-T8104D-18-SHADOWMAN": {
+"alloc": 2350393250,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350393076,
+"n": 1611260,
+"refs": [
+2349690136
+],
+"release": 2350393428,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351941788,
+"sites": [
+{
+"bytes": 13572992,
+"expr": 1,
+"first": 2352014464,
+"jsr": 2349689950,
+"lit": 1,
+"load": 2349689948,
+"reg": 0
+}
+],
+"slot": 2349690136
+},
+"1111-T-8106N-SHADOWMAN": {
+"alloc": 2350394466,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350394292,
+"n": 1612476,
+"refs": [
+2349691256
+],
+"release": 2350394644,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351942996,
+"sites": [
+{
+"bytes": 13571776,
+"expr": 1,
+"first": 2352015680,
+"jsr": 2349691070,
+"lit": 1,
+"load": 2349691068,
+"reg": 0
+}
+],
+"slot": 2349691256
+},
+"1112-T-8106N-SHADOWMAN": {
+"alloc": 2350392802,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350392628,
+"n": 1610812,
+"refs": [
+2349689616
+],
+"release": 2350392980,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351941332,
+"sites": [
+{
+"bytes": 13573440,
+"expr": 1,
+"first": 2352014016,
+"jsr": 2349689430,
+"lit": 1,
+"load": 2349689428,
+"reg": 0
+}
+],
+"slot": 2349689616
+},
+"1114-MK-5105950-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2755492,
+"sci": 0,
+"sci_trail": []
+},
+"1117-MK-5105950-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 5054464,
+"sci": 0,
+"sci_trail": []
+},
+"1118-MK-51059-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2695540,
+"sci": 0,
+"sci_trail": []
+},
+"1121-MK-51059-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 5054464,
+"sci": 0,
+"sci_trail": []
+},
+"1122-HDR-0016-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2709860,
+"sci": 0,
+"sci_trail": []
+},
+"1125-HDR-0016-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 5054464,
+"sci": 0,
+"sci_trail": []
+},
+"1126-HDR-0016-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 5054464,
+"sci": 0,
+"sci_trail": []
+},
+"1127-MK-5118450-SHENMUE2-EU": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 3196456,
+"sci": 0,
+"sci_trail": []
+},
+"1131-HDR-0164-SHENMUE2": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 3179576,
+"sci": 0,
+"sci_trail": []
+},
+"1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+"alloc": 2349244086,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349243912,
+"n": 1026720,
+"refs": [
+2348878176
+],
+"release": 2349244264,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350066604,
+"sites": [
+{
+"bytes": 15032896,
+"expr": 1,
+"first": 2350554560,
+"jsr": 2348878044,
+"lit": 1,
+"load": 2348878032,
+"reg": 2
+}
+],
+"slot": 2348878176
+},
+"1146-6107134-SHUTOKOU-BATTLE": {
+"heap": -2,
+"heap_trail": [
+308,
+308,
+278,
+278,
+308,
+308,
+308,
+204
+],
+"n": 1089504,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"1147-T30801M-SHUTOKOU-BATTLE": {
+"alloc": 2349459830,
+"bsr": [],
+"call": 1,
+"call_trail": [
+313,
+313,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349459656,
+"n": 1071264,
+"refs": [
+2348876700
+],
+"release": 2349460008,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350823240,
+"sites": [
+{
+"bytes": 458752,
+"expr": 1,
+"first": 2363162624,
+"jsr": 2348876536,
+"lit": 1,
+"load": 2348876530,
+"reg": 3
+}
+],
+"slot": 2348876700
+},
+"1167-T15104D-50-SLAVE-ZERO": {
+"alloc": 2350082198,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350082024,
+"n": 1327792,
+"refs": [
+2348897668
+],
+"release": 2350082376,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351012500,
+"sites": [
+{
+"bytes": 14416288,
+"expr": 1,
+"first": 2351171168,
+"jsr": 2348897482,
+"lit": 1,
+"load": 2348897470,
+"reg": 2
+}
+],
+"slot": 2348897668
+},
+"1168-T15106N-SLAVE-ZERO": {
+"alloc": 2350080214,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350080040,
+"n": 1325808,
+"refs": [
+2348897656
+],
+"release": 2350080392,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351010484,
+"sites": [
+{
+"bytes": 14418304,
+"expr": 1,
+"first": 2351169152,
+"jsr": 2348897470,
+"lit": 1,
+"load": 2348897458,
+"reg": 2
+}
+],
+"slot": 2348897656
+},
+"1169-T15106N-SLAVE-ZERO": {
+"alloc": 2350080726,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350080552,
+"n": 1326320,
+"refs": [
+2348897656
+],
+"release": 2350080904,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351010740,
+"sites": [
+{
+"bytes": 14418048,
+"expr": 1,
+"first": 2351169408,
+"jsr": 2348897470,
+"lit": 1,
+"load": 2348897458,
+"reg": 2
+}
+],
+"slot": 2348897656
+},
+"1173-MK-5101050-SNOW-SURFERS": {
+"heap": -2,
+"heap_trail": [
+278,
+278,
+308,
+308,
+308,
+308,
+308,
+204
+],
+"n": 1396352,
+"sci": 1,
+"sci_trail": []
+},
+"1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 773008,
+"sci": 1,
+"sci_trail": []
+},
+"1195-T41401D-50-SOUL-FIGHTER": {
+"alloc": 2349249746,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349249572,
+"n": 677220,
+"refs": [
+2349009156
+],
+"release": 2349249924,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349944556,
+"sites": [
+{
+"bytes": 15163616,
+"expr": 1,
+"first": 2350423840,
+"jsr": 2349008920,
+"lit": 1,
+"load": 2349008910,
+"reg": 3
+}
+],
+"slot": 2349009156
+},
+"1196-T41401N-SOUL-FIGHTER": {
+"alloc": 2349247730,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349247556,
+"n": 675204,
+"refs": [
+2349007704
+],
+"release": 2349247908,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349942540,
+"sites": [
+{
+"bytes": 15165632,
+"expr": 1,
+"first": 2350421824,
+"jsr": 2349007452,
+"lit": 1,
+"load": 2349007442,
+"reg": 3
+}
+],
+"slot": 2349007704
+},
+"1204-T-8112D-50-SOUTH-PARK-RALLY": {
+"alloc": 2348896658,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348896484,
+"n": 1184772,
+"refs": [],
+"release": 2348896836,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349771572,
+"slot": 0
+},
+"1205-T-8116N-SOUTH-PARK-RALLY": {
+"alloc": 2348896658,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348896484,
+"n": 1182628,
+"refs": [],
+"release": 2348896836,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349769428,
+"slot": 0
+},
+"1208-6107368-SPACECHANNEL5": {
+"alloc": 2349038078,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349037852,
+"n": 2555904,
+"refs": [
+2349069924
+],
+"release": 2349038284,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350101020,
+"sites": [
+{
+"bytes": 5242880,
+"expr": 1,
+"first": 2360344576,
+"jsr": 2349069708,
+"lit": 1,
+"load": 2349069702,
+"reg": 3
+}
+],
+"slot": 2349069924
+},
+"1209-HDR-0029-SPACECHANNEL5": {
+"alloc": 2349107790,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349107564,
+"n": 2490368,
+"refs": [
+2349148200
+],
+"release": 2349107996,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350287892,
+"sites": [
+{
+"bytes": 5242880,
+"expr": 1,
+"first": 2360344576,
+"jsr": 2349147984,
+"lit": 1,
+"load": 2349147978,
+"reg": 3
+}
+],
+"slot": 2349148200
+},
+"1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+"heap": -2,
+"heap_trail": [
+278,
+308,
+308,
+308,
+308,
+272,
+316,
+204
+],
+"n": 1004180,
+"sci": 1,
+"sci_trail": []
+},
+"1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+"alloc": 2349412050,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+332,
+424
+],
+"init": 2349411824,
+"n": 847492,
+"refs": [
+2348960236,
+2348960436
+],
+"release": 2349412256,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353924116,
+"sites": [
+{
+"bytes": 11364416,
+"expr": 1,
+"first": 2354223040,
+"jsr": 2348960050,
+"lit": 1,
+"load": 2348960038,
+"reg": 2
+}
+],
+"slot": 2348960236
+},
+"1218-T17702D-50-SPEED-DEVILS": {
+"alloc": 2349734590,
+"bsr": [],
+"call": 1,
+"call_trail": [
+278,
+308,
+308,
+308,
+278,
+278,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349734416,
+"n": 3565030,
+"refs": [
+2348931068
+],
+"release": 2349734768,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351966452,
+"sites": [
+{
+"bytes": 13146624,
+"expr": 1,
+"first": 2352440832,
+"jsr": 2348930868,
+"lit": 1,
+"load": 2348930854,
+"reg": 3
+}
+],
+"slot": 2348931068
+},
+"1219-T17702M-SPEED-DEVILS": {
+"alloc": 2349733618,
+"bsr": [],
+"call": 1,
+"call_trail": [
+278,
+308,
+308,
+308,
+278,
+278,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349733444,
+"n": 3564678,
+"refs": [
+2348931036
+],
+"release": 2349733796,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351966100,
+"sites": [
+{
+"bytes": 13146976,
+"expr": 1,
+"first": 2352440480,
+"jsr": 2348930864,
+"lit": 1,
+"load": 2348930850,
+"reg": 3
+}
+],
+"slot": 2348931036
+},
+"1220-T17702N-SPEED-DEVILS": {
+"alloc": 2349733490,
+"bsr": [],
+"call": 1,
+"call_trail": [
+278,
+308,
+308,
+308,
+278,
+278,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349733316,
+"n": 3564486,
+"refs": [
+2348931068
+],
+"release": 2349733668,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351965908,
+"sites": [
+{
+"bytes": 13147168,
+"expr": 1,
+"first": 2352440288,
+"jsr": 2348930868,
+"lit": 1,
+"load": 2348930854,
+"reg": 3
+}
+],
+"slot": 2348931068
+},
+"1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 506932,
+"sci": 1,
+"sci_trail": []
+},
+"1223-T13008N-SPIDER-MAN": {
+"alloc": 2349108486,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349108260,
+"n": 3854308,
+"refs": [
+2349217328
+],
+"release": 2349108692,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352550740,
+"sites": [
+{
+"bytes": 12988416,
+"expr": 1,
+"first": 2352599040,
+"jsr": 2349217100,
+"lit": 1,
+"load": 2349217092,
+"reg": 1
+}
+],
+"slot": 2349217328
+},
+"1224-T13008N-SPIDER-MAN": {
+"alloc": 2349108486,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349108260,
+"n": 3851620,
+"refs": [
+2349217168
+],
+"release": 2349108692,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352548052,
+"sites": [
+{
+"bytes": 12991104,
+"expr": 1,
+"first": 2352596352,
+"jsr": 2349216940,
+"lit": 1,
+"load": 2349216932,
+"reg": 1
+}
+],
+"slot": 2349217168
+},
+"1230-6107181-STAR-GLADIATOR-2": {
+"alloc": 2358008946,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2358008772,
+"n": 9513816,
+"refs": [
+2357603800
+],
+"release": 2358009124,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2356987336,
+"sites": [
+{
+"bytes": 8368448,
+"expr": 1,
+"first": 2357219008,
+"jsr": 2357603656,
+"lit": 1,
+"load": 2357603644,
+"reg": 2
+}
+],
+"slot": 2357603800
+},
+"1231-T1204M-STAR-GLADIATOR-2": {
+"alloc": 2358009202,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2358009028,
+"n": 9514072,
+"refs": [
+2357603768
+],
+"release": 2358009380,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2356987336,
+"sites": [
+{
+"bytes": 8368448,
+"expr": 1,
+"first": 2357219008,
+"jsr": 2357603624,
+"lit": 1,
+"load": 2357603612,
+"reg": 2
+}
+],
+"slot": 2357603768
+},
+"1232-T13010D-05-STAR-WARS-DEMOLITION": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 3812260,
+"sci": 1,
+"sci_trail": []
+},
+"1233-T23003N-STAR-WARS-DEMOLITION": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 3813220,
+"sci": 1,
+"sci_trail": []
+},
+"1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1586880,
+"sci": 1,
+"sci_trail": []
+},
+"1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1588032,
+"sci": 1,
+"sci_trail": []
+},
+"1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+"alloc": 2349594510,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+278,
+278,
+243,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349594336,
+"n": 1020436,
+"refs": [
+2348902712
+],
+"release": 2349594688,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351210304,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 316,
+"fail_op": 9,
+"jsr": 2348902538,
+"lit": 1,
+"load": 2348902536,
+"reg": 0,
+"start": -2
+}
+],
+"slot": 2348902712
+},
+"1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+"alloc": 2349669326,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+278,
+278,
+243,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349669152,
+"n": 1017620,
+"refs": [
+2349224652
+],
+"release": 2349669504,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351190616,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 316,
+"fail_op": 9,
+"jsr": 2349224462,
+"lit": 1,
+"load": 2349224460,
+"reg": 0,
+"start": -2
+}
+],
+"slot": 2349224652
+},
+"125-T44406M-CARDOFDESTINY": {
+"alloc": 2348992486,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+313,
+313,
+313,
+308,
+282,
+243,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348992260,
+"n": 837444,
+"refs": [
+2349307140
+],
+"release": 2348992692,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349735344,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 316,
+"fail_op": 9,
+"jsr": 2349307002,
+"lit": 1,
+"load": 2349307000,
+"reg": 0,
+"start": -2
+}
+],
+"slot": 2349307140
+},
+"1251-T15111N-STRIKER-PRO-2000": {
+"alloc": 2348939826,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348939652,
+"n": 187808,
+"refs": [
+2348876888
+],
+"release": 2348940004,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349213924,
+"sites": [
+{
+"bytes": 16177280,
+"expr": 1,
+"first": 2349410176,
+"jsr": 2348876708,
+"lit": 1,
+"load": 2348876696,
+"reg": 2
+}
+],
+"slot": 2348876888
+},
+"1252-T22904D-50-STUNT-GP": {
+"alloc": 2349548398,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349548172,
+"n": 2290668,
+"refs": [
+2349058036
+],
+"release": 2349548604,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351089448,
+"sites": [
+{
+"bytes": 14422304,
+"expr": 1,
+"first": 2351165152,
+"jsr": 2349057880,
+"lit": 1,
+"load": 2349057870,
+"reg": 3
+}
+],
+"slot": 2349058036
+},
+"1264-T15006M-SUPER-EURO-SOCCER-2000": {
+"alloc": 2349210622,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349210396,
+"n": 2644978,
+"refs": [
+2348980952
+],
+"release": 2349210828,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350988392,
+"sites": [
+{
+"bytes": 14185056,
+"expr": 1,
+"first": 2351402400,
+"jsr": 2348980724,
+"lit": 1,
+"load": 2348980712,
+"reg": 2
+}
+],
+"slot": 2348980952
+},
+"1280-HDR-0013-SUPER-SPEED-RACING": {
+"alloc": 2349405558,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349405384,
+"n": 1219236,
+"refs": [
+2348933644
+],
+"release": 2349405736,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352030008,
+"sites": [
+{
+"bytes": 13213280,
+"expr": 1,
+"first": 2352374176,
+"jsr": 2348933460,
+"lit": 1,
+"load": 2348933448,
+"reg": 2
+}
+],
+"slot": 2348933644
+},
+"1282-T17721D-50-SURF-ROCKET-RACERS": {
+"alloc": 2350297518,
+"bsr": [
+2350300792
+],
+"call": 0,
+"call_trail": [
+278,
+296,
+299,
+308,
+308,
+308,
+278,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350297292,
+"n": 2079724,
+"refs": [
+2350879088
+],
+"release": 2350297724,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353703716,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 278,
+"fail_op": 25906,
+"jsr": 2350878990,
+"lit": 1,
+"load": 2350878984,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2350879088
+},
+"1283-T40216N-SURF-ROCKET-RACERS": {
+"alloc": 2350297390,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+296,
+299,
+308,
+308,
+308,
+278,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350297164,
+"n": 2079596,
+"refs": [
+2350878960
+],
+"release": 2350297596,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353703588,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 278,
+"fail_op": 25906,
+"jsr": 2350878862,
+"lit": 1,
+"load": 2350878856,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2350878960
+},
+"1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+"alloc": 2349813354,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+313,
+313,
+313,
+313,
+313,
+313,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349813180,
+"n": 1033152,
+"refs": [
+2349508864
+],
+"release": 2349813532,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350828852,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 5153,
+"jsr": 2349508800,
+"lit": 1,
+"load": 2349508792,
+"reg": 3,
+"start": -8
+}
+],
+"slot": 2349508864
+},
+"1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+"alloc": 2349813842,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+313,
+313,
+313,
+313,
+313,
+313,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349813668,
+"n": 1032768,
+"refs": [
+2349509344
+],
+"release": 2349814020,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350828584,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 5153,
+"jsr": 2349509280,
+"lit": 1,
+"load": 2349509272,
+"reg": 3,
+"start": -8
+}
+],
+"slot": 2349509344
+},
+"1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"alloc": 2350257286,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350257112,
+"n": 1647624,
+"refs": [
+2349982040
+],
+"release": 2350257464,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328856,
+"sites": [
+{
+"bytes": 12928000,
+"expr": 1,
+"first": 2352659456,
+"jsr": 2349981920,
+"lit": 1,
+"load": 2349981918,
+"reg": 0
+}
+],
+"slot": 2349982040
+},
+"1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"alloc": 2350257286,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350257112,
+"n": 1647624,
+"refs": [
+2349982040
+],
+"release": 2350257464,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328856,
+"sites": [
+{
+"bytes": 12928000,
+"expr": 1,
+"first": 2352659456,
+"jsr": 2349981920,
+"lit": 1,
+"load": 2349981918,
+"reg": 0
+}
+],
+"slot": 2349982040
+},
+"1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"alloc": 2350257350,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350257176,
+"n": 1647688,
+"refs": [
+2349982080
+],
+"release": 2350257528,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328920,
+"sites": [
+{
+"bytes": 12927936,
+"expr": 1,
+"first": 2352659520,
+"jsr": 2349981960,
+"lit": 1,
+"load": 2349981958,
+"reg": 0
+}
+],
+"slot": 2349982080
+},
+"1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"alloc": 2350257350,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350257176,
+"n": 1647688,
+"refs": [
+2349982080
+],
+"release": 2350257528,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328920,
+"sites": [
+{
+"bytes": 12927936,
+"expr": 1,
+"first": 2352659520,
+"jsr": 2349981960,
+"lit": 1,
+"load": 2349981958,
+"reg": 0
+}
+],
+"slot": 2349982080
+},
+"1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"alloc": 2350257350,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350257176,
+"n": 1647688,
+"refs": [
+2349982080
+],
+"release": 2350257528,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328920,
+"sites": [
+{
+"bytes": 12927936,
+"expr": 1,
+"first": 2352659520,
+"jsr": 2349981960,
+"lit": 1,
+"load": 2349981958,
+"reg": 0
+}
+],
+"slot": 2349982080
+},
+"1294-T1237M-SYDNEY2000": {
+"alloc": 2350271046,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350270872,
+"n": 1661320,
+"refs": [
+2349993360
+],
+"release": 2350271224,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352342664,
+"sites": [
+{
+"bytes": 12914208,
+"expr": 1,
+"first": 2352673248,
+"jsr": 2349993214,
+"lit": 1,
+"load": 2349993212,
+"reg": 0
+}
+],
+"slot": 2349993360
+},
+"1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+"alloc": 2350257286,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350257112,
+"n": 1647624,
+"refs": [
+2349982040
+],
+"release": 2350257464,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328856,
+"sites": [
+{
+"bytes": 12928000,
+"expr": 1,
+"first": 2352659456,
+"jsr": 2349981920,
+"lit": 1,
+"load": 2349981918,
+"reg": 0
+}
+],
+"slot": 2349982040
+},
+"1296-T36808N-SYDNEY-2000": {
+"alloc": 2350257094,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350256920,
+"n": 1647368,
+"refs": [
+2349981948
+],
+"release": 2350257272,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352328600,
+"sites": [
+{
+"bytes": 12928256,
+"expr": 1,
+"first": 2352659200,
+"jsr": 2349981828,
+"lit": 1,
+"load": 2349981826,
+"reg": 0
+}
+],
+"slot": 2349981948
+},
+"130-T46901M-SEIMATAISEN": {
+"alloc": 2349415302,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349415076,
+"n": 938788,
+"refs": [
+2349117152
+],
+"release": 2349415508,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350348084,
+"sites": [
+{
+"bytes": 14756192,
+"expr": 1,
+"first": 2350831264,
+"jsr": 2349116936,
+"lit": 1,
+"load": 2349116924,
+"reg": 2
+}
+],
+"slot": 2349117152
+},
+"1302-T44401M-TANTEISHINSHIDASH": {
+"alloc": 2349182158,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349181932,
+"n": 666532,
+"refs": [
+2348890036
+],
+"release": 2349182364,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351768604,
+"sites": [
+{
+"bytes": 13188640,
+"expr": 1,
+"first": 2352398816,
+"jsr": 2348889886,
+"lit": 1,
+"load": 2348889884,
+"reg": 0
+}
+],
+"slot": 2348890036
+},
+"1303-T44401M-TANTEISHINSHIDASH": {
+"alloc": 2349182094,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349181868,
+"n": 666468,
+"refs": [
+2348890036
+],
+"release": 2349182300,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351768540,
+"sites": [
+{
+"bytes": 13188704,
+"expr": 1,
+"first": 2352398752,
+"jsr": 2348889886,
+"lit": 1,
+"load": 2348889884,
+"reg": 0
+}
+],
+"slot": 2348890036
+},
+"131-T40602N-CENTIPEDE": {
+"alloc": 2348958938,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348958764,
+"n": 3332420,
+"refs": [
+2349231544
+],
+"release": 2348959116,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351737604,
+"sites": [
+{
+"bytes": 13510304,
+"expr": 1,
+"first": 2352077152,
+"jsr": 2349231214,
+"lit": 1,
+"load": 2349231206,
+"reg": 1
+}
+],
+"slot": 2349231544
+},
+"1312-T15102N-TEST-DRIVE-6": {
+"alloc": 2349625794,
+"bsr": [],
+"call": 1,
+"call_trail": [
+278,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349625620,
+"n": 1082116,
+"refs": [
+2349257380
+],
+"release": 2349625972,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350481092,
+"sites": [
+{
+"bytes": 14589280,
+"expr": 1,
+"first": 2350998176,
+"jsr": 2349257170,
+"lit": 1,
+"load": 2349257156,
+"reg": 2
+}
+],
+"slot": 2349257380
+},
+"1313-T15123N-TEST-DRIVE-LE-MANS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 108376,
+"sci": 1,
+"sci_trail": []
+},
+"1314-T15110N-TEST-DRIVE-V-RALLY": {
+"alloc": 2351043418,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351043192,
+"n": 2401060,
+"refs": [],
+"release": 2351043624,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352203348,
+"slot": 0
+},
+"1315-T20801M-TETRIS-4D": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1045056,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+"alloc": 2349461142,
+"bsr": [],
+"call": 1,
+"call_trail": [
+313,
+313,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349460968,
+"n": 1066976,
+"refs": [
+2348876700
+],
+"release": 2349461320,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350749832,
+"sites": [
+{
+"bytes": 458752,
+"expr": 1,
+"first": 2363162624,
+"jsr": 2348876536,
+"lit": 1,
+"load": 2348876530,
+"reg": 3
+}
+],
+"slot": 2348876700
+},
+"1324-T40202N-TOKYO-XTREME-RACER": {
+"alloc": 2349461046,
+"bsr": [],
+"call": 1,
+"call_trail": [
+313,
+313,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349460872,
+"n": 1066880,
+"refs": [
+2348876700
+],
+"release": 2349461224,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350749736,
+"sites": [
+{
+"bytes": 458752,
+"expr": 1,
+"first": 2363162624,
+"jsr": 2348876536,
+"lit": 1,
+"load": 2348876530,
+"reg": 3
+}
+],
+"slot": 2348876700
+},
+"1326-T45002D-05-ROGUE-SPEAR": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 169120,
+"sci": 1,
+"sci_trail": []
+},
+"1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+"alloc": 2349104710,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349104484,
+"n": 2867780,
+"refs": [
+2349207536
+],
+"release": 2349104916,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351564212,
+"sites": [
+{
+"bytes": 13974944,
+"expr": 1,
+"first": 2351612512,
+"jsr": 2349207308,
+"lit": 1,
+"load": 2349207300,
+"reg": 1
+}
+],
+"slot": 2349207536
+},
+"1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+"alloc": 2349105830,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349105604,
+"n": 3511684,
+"refs": [
+2349215504
+],
+"release": 2349106036,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352208112,
+"sites": [
+{
+"bytes": 13331040,
+"expr": 1,
+"first": 2352256416,
+"jsr": 2349215276,
+"lit": 1,
+"load": 2349215268,
+"reg": 1
+}
+],
+"slot": 2349215504
+},
+"1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+"alloc": 2349105830,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349105604,
+"n": 3513828,
+"refs": [
+2349215472
+],
+"release": 2349106036,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352210256,
+"sites": [
+{
+"bytes": 13328896,
+"expr": 1,
+"first": 2352258560,
+"jsr": 2349215244,
+"lit": 1,
+"load": 2349215236,
+"reg": 1
+}
+],
+"slot": 2349215472
+},
+"1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+"alloc": 2349105830,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349105604,
+"n": 3510532,
+"refs": [
+2349215504
+],
+"release": 2349106036,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352206960,
+"sites": [
+{
+"bytes": 13332192,
+"expr": 1,
+"first": 2352255264,
+"jsr": 2349215276,
+"lit": 1,
+"load": 2349215268,
+"reg": 1
+}
+],
+"slot": 2349215504
+},
+"1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+"alloc": 2349104710,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349104484,
+"n": 2867780,
+"refs": [
+2349207536
+],
+"release": 2349104916,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351564212,
+"sites": [
+{
+"bytes": 13974944,
+"expr": 1,
+"first": 2351612512,
+"jsr": 2349207308,
+"lit": 1,
+"load": 2349207300,
+"reg": 1
+}
+],
+"slot": 2349207536
+},
+"1352-HDR-0052-TOY-RANGER": {
+"alloc": 2349571122,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349570896,
+"n": 772316,
+"refs": [
+2349140868
+],
+"release": 2349571328,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349990400,
+"sites": [
+{
+"bytes": 15546496,
+"expr": 1,
+"first": 2350040960,
+"jsr": 2349140634,
+"lit": 1,
+"load": 2349140624,
+"reg": 3
+}
+],
+"slot": 2349140868
+},
+"1354-MK-5102050-TOY-COMMANDER": {
+"alloc": 2349547250,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349547024,
+"n": 748444,
+"refs": [
+2349132204
+],
+"release": 2349547456,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349956544,
+"sites": [
+{
+"bytes": 15580352,
+"expr": 1,
+"first": 2350007104,
+"jsr": 2349132056,
+"lit": 1,
+"load": 2349132046,
+"reg": 3
+}
+],
+"slot": 2349132204
+},
+"1355-MK-57020-TOY-COMMANDER": {
+"alloc": 2349547250,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349547024,
+"n": 748444,
+"refs": [
+2349132212
+],
+"release": 2349547456,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349956544,
+"sites": [
+{
+"bytes": 15580352,
+"expr": 1,
+"first": 2350007104,
+"jsr": 2349132064,
+"lit": 1,
+"load": 2349132054,
+"reg": 3
+}
+],
+"slot": 2349132212
+},
+"1356-MK-5114950-TOY-RACER": {
+"alloc": 2349620190,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349619964,
+"n": 972324,
+"refs": [
+2349194204
+],
+"release": 2349620396,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350631620,
+"sites": [
+{
+"bytes": 14836352,
+"expr": 1,
+"first": 2350751104,
+"jsr": 2349194056,
+"lit": 1,
+"load": 2349194046,
+"reg": 3
+}
+],
+"slot": 2349194204
+},
+"1358-T-8101D-50-TRICKSTYLE": {
+"alloc": 2349870866,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349870692,
+"n": 1100316,
+"refs": [],
+"release": 2349871044,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350787660,
+"slot": 0
+},
+"1359-T-8102N-TRICKSTYLE": {
+"alloc": 2349826610,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349826436,
+"n": 1096412,
+"refs": [],
+"release": 2349826788,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350781540,
+"slot": 0
+},
+"1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1098316,
+"sci": 1,
+"sci_trail": []
+},
+"1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1104268,
+"sci": 1,
+"sci_trail": []
+},
+"1370-MK-5109505-UEFA-DREAM-SOCCER": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1670980,
+"sci": 1,
+"sci_trail": []
+},
+"1376-HDR-0156-US-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2716940,
+"sci": 0,
+"sci_trail": []
+},
+"1379-HDR-0156-US-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 5054464,
+"sci": 0,
+"sci_trail": []
+},
+"1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"alloc": 2349411214,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349410988,
+"n": 1038244,
+"refs": [
+2348879200
+],
+"release": 2349411420,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350740596,
+"sites": [
+{
+"bytes": 14369216,
+"expr": 1,
+"first": 2351218240,
+"jsr": 2348878976,
+"lit": 1,
+"load": 2348878964,
+"reg": 2
+}
+],
+"slot": 2348879200
+},
+"1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"alloc": 2349118666,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349118440,
+"n": 719652,
+"refs": [
+2348879368
+],
+"release": 2349118872,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350068260,
+"sites": [
+{
+"bytes": 14930752,
+"expr": 1,
+"first": 2350656704,
+"jsr": 2348879144,
+"lit": 1,
+"load": 2348879132,
+"reg": 2
+}
+],
+"slot": 2348879368
+},
+"1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+"alloc": 2349406478,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349406252,
+"n": 1033508,
+"refs": [
+2348879112
+],
+"release": 2349406684,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350735892,
+"sites": [
+{
+"bytes": 14373920,
+"expr": 1,
+"first": 2351213536,
+"jsr": 2348878888,
+"lit": 1,
+"load": 2348878876,
+"reg": 2
+}
+],
+"slot": 2348879112
+},
+"1388-T15113D-50-UNREAL-TOURNAMENT": {
+"heap": -2,
+"heap_trail": [
+308,
+308,
+308,
+308,
+308,
+272,
+443,
+207
+],
+"n": 2611836,
+"sci": 1,
+"sci_trail": []
+},
+"1389-T15125N-UNREAL-TOURNAMENT": {
+"alloc": 2348918938,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348918712,
+"n": 170208,
+"refs": [
+2348876632
+],
+"release": 2348919144,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349228784,
+"sites": [
+{
+"bytes": 16161376,
+"expr": 1,
+"first": 2349426080,
+"jsr": 2348876416,
+"lit": 1,
+"load": 2348876404,
+"reg": 2
+}
+],
+"slot": 2348876632
+},
+"1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+"alloc": 2351041818,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351041592,
+"n": 2399460,
+"refs": [],
+"release": 2351042024,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352201524,
+"slot": 0
+},
+"1395-T-8110D-50-VANISHING-POINT": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1514304,
+"sci": 1,
+"sci_trail": []
+},
+"1396-T-8110N-VANISHING-POINT": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1512224,
+"sci": 1,
+"sci_trail": []
+},
+"1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+"alloc": 2349097006,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+243,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349096832,
+"n": 3556324,
+"refs": [
+2349185204
+],
+"release": 2349097184,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352143912,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 272,
+"fail_op": 29728,
+"jsr": 2349184906,
+"lit": 1,
+"load": 2349184904,
+"reg": 1,
+"start": -2
+}
+],
+"slot": 2349185204
+},
+"1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+"alloc": 2349022090,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+243,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349021916,
+"n": 3531172,
+"refs": [
+2349186036
+],
+"release": 2349022268,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352105352,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 272,
+"fail_op": 29728,
+"jsr": 2349185738,
+"lit": 1,
+"load": 2349185736,
+"reg": 1,
+"start": -2
+}
+],
+"slot": 2349186036
+},
+"1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+"alloc": 2349022090,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+243,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349021916,
+"n": 3530372,
+"refs": [
+2349186036
+],
+"release": 2349022268,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352104552,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 272,
+"fail_op": 29728,
+"jsr": 2349185738,
+"lit": 1,
+"load": 2349185736,
+"reg": 1,
+"start": -2
+}
+],
+"slot": 2349186036
+},
+"142-T36814D-87-CHICKEN-RUN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 945732,
+"sci": 1,
+"sci_trail": []
+},
+"1421-6107801-VISUALPARK": {
+"alloc": 2350453638,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350453412,
+"n": 2274828,
+"refs": [
+2351014000
+],
+"release": 2350453844,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354299800,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2354480608,
+"jsr": 2351013902,
+"lit": 1,
+"load": 2351013896,
+"reg": 1
+}
+],
+"slot": 2351014000
+},
+"1424-T-8103N-50-WWF-ATTITUDE": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 3030956,
+"sci": 1,
+"sci_trail": []
+},
+"1426-T-8103N-WWF-ATTITUDE": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 3033356,
+"sci": 1,
+"sci_trail": []
+},
+"143-T36814D-05-CHICKEN-RUN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 945540,
+"sci": 1,
+"sci_trail": []
+},
+"1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+"alloc": 2349110766,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349110592,
+"n": 2510468,
+"refs": [
+2349232604
+],
+"release": 2349110944,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351110528,
+"sites": [
+{
+"bytes": 14332256,
+"expr": 1,
+"first": 2351255200,
+"jsr": 2349232364,
+"lit": 1,
+"load": 2349232356,
+"reg": 1
+}
+],
+"slot": 2349232604
+},
+"1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+"alloc": 2349110766,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349110592,
+"n": 2510340,
+"refs": [
+2349232668
+],
+"release": 2349110944,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351110400,
+"sites": [
+{
+"bytes": 14332384,
+"expr": 1,
+"first": 2351255072,
+"jsr": 2349232428,
+"lit": 1,
+"load": 2349232420,
+"reg": 1
+}
+],
+"slot": 2349232668
+},
+"1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+"alloc": 2349820698,
+"bsr": [],
+"call": 0,
+"call_trail": [
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349820524,
+"n": 1490724,
+"refs": [
+2349184124
+],
+"release": 2349820876,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2351396576,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2349183864,
+"reg": 2
+}
+],
+"slot": 2349184124
+},
+"1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+"alloc": 2349820154,
+"bsr": [],
+"call": 0,
+"call_trail": [
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349819980,
+"n": 1490180,
+"refs": [
+2349183604
+],
+"release": 2349820332,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2351395136,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2349183344,
+"reg": 2
+}
+],
+"slot": 2349183604
+},
+"1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+"alloc": 2350246882,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+313,
+308,
+308,
+308,
+308,
+313,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350246656,
+"n": 3604480,
+"refs": [
+2349244780
+],
+"release": 2350247088,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351975652,
+"sites": [
+{
+"expr": 0,
+"fail_at": -12,
+"fail_line": 313,
+"fail_op": 17258,
+"jsr": 2349244528,
+"lit": 1,
+"load": 2349244514,
+"reg": 2,
+"start": -14
+}
+],
+"slot": 2349244780
+},
+"1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+"alloc": 2350287938,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+313,
+308,
+308,
+308,
+308,
+313,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350287712,
+"n": 3604480,
+"refs": [
+2349251160
+],
+"release": 2350288144,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352036420,
+"sites": [
+{
+"expr": 0,
+"fail_at": -12,
+"fail_line": 313,
+"fail_op": 17258,
+"jsr": 2349250908,
+"lit": 1,
+"load": 2349250894,
+"reg": 2,
+"start": -14
+}
+],
+"slot": 2349251160
+},
+"144-T36811N-CHICKEN-RUN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 945060,
+"sci": 1,
+"sci_trail": []
+},
+"1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+"alloc": 2350512546,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+313,
+308,
+308,
+308,
+308,
+313,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350512320,
+"n": 3604480,
+"refs": [
+2349260180
+],
+"release": 2350512752,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352351908,
+"sites": [
+{
+"expr": 0,
+"fail_at": -12,
+"fail_line": 313,
+"fail_op": 17258,
+"jsr": 2349259928,
+"lit": 1,
+"load": 2349259914,
+"reg": 2,
+"start": -14
+}
+],
+"slot": 2349260180
+},
+"1443-T40504D-50-WETRIXPLUS": {
+"alloc": 2350081494,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350081320,
+"n": 1476416,
+"refs": [
+2348877656
+],
+"release": 2350081672,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2356449048,
+"sites": [
+{
+"bytes": 8902016,
+"expr": 1,
+"first": 2356685440,
+"jsr": 2348877446,
+"lit": 1,
+"load": 2348877438,
+"reg": 2
+}
+],
+"slot": 2348877656
+},
+"1444-T8111N-WETRIXPLUS": {
+"alloc": 2350080950,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350080776,
+"n": 1475872,
+"refs": [
+2348877656
+],
+"release": 2350081128,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2356448504,
+"sites": [
+{
+"bytes": 8902560,
+"expr": 1,
+"first": 2356684896,
+"jsr": 2348877446,
+"lit": 1,
+"load": 2348877438,
+"reg": 2
+}
+],
+"slot": 2348877656
+},
+"1445-6107179-WHATS-SHENMUE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2491396,
+"sci": 0,
+"sci_trail": []
+},
+"1446-T36811D-05-WWTBAM": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 518148,
+"sci": 1,
+"sci_trail": []
+},
+"1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+"alloc": 2350683286,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+308,
+308,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350683060,
+"n": 1992752,
+"refs": [
+2350400528
+],
+"release": 2350683492,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352659380,
+"sites": [
+{
+"bytes": 12725984,
+"expr": 1,
+"first": 2352861472,
+"jsr": 2350400448,
+"lit": 1,
+"load": 2350400446,
+"reg": 0
+}
+],
+"slot": 2350400528
+},
+"1467-T15126N-XTREME-SPORTS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1951812,
+"sci": 1,
+"sci_trail": []
+},
+"1469-6108099-YS-GAME-WORKS-VOL-1": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 3167736,
+"sci": 0,
+"sci_trail": []
+},
+"1473-T19706M-YUME-NO-TSUBASA": {
+"alloc": 2349531930,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+308,
+308,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349531704,
+"n": 1176676,
+"refs": [
+2348962868
+],
+"release": 2349532136,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351566540,
+"sites": [
+{
+"bytes": 13352672,
+"expr": 1,
+"first": 2352234784,
+"jsr": 2348962660,
+"lit": 1,
+"load": 2348962658,
+"reg": 0
+}
+],
+"slot": 2348962868
+},
+"1474-T27801M-PERPETUAL-BLUE": {
+"alloc": 2349479406,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349479180,
+"n": 948228,
+"refs": [
+2349166964
+],
+"release": 2349479612,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352513656,
+"sites": [
+{
+"bytes": 2097152,
+"expr": 1,
+"first": 2350173440,
+"jsr": 2349166890,
+"lit": 1,
+"load": 2349166886,
+"reg": 2
+}
+],
+"slot": 2349166964
+},
+"1481-T43301M-ZUSAR-VASAR": {
+"alloc": 2349804974,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349804748,
+"n": 1718240,
+"refs": [
+2349113876
+],
+"release": 2349805180,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353648552,
+"sites": [
+{
+"bytes": 11610944,
+"expr": 1,
+"first": 2353976512,
+"jsr": 2349113778,
+"lit": 1,
+"load": 2349113776,
+"reg": 3
+}
+],
+"slot": 2349113876
+},
+"1482-6107846-ZUSAR-VASAR": {
+"alloc": 2349576334,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349576108,
+"n": 1489472,
+"refs": [
+2349077760
+],
+"release": 2349576540,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353385960,
+"sites": [
+{
+"bytes": 11873536,
+"expr": 1,
+"first": 2353713920,
+"jsr": 2349077662,
+"lit": 1,
+"load": 2349077660,
+"reg": 3
+}
+],
+"slot": 2349077760
+},
+"152-6107384-CHUCHUTENTOU": {
+"alloc": 2349620558,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349620332,
+"n": 3524664,
+"refs": [
+2348934364
+],
+"release": 2349620764,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351747064,
+"sites": [
+{
+"bytes": 12582912,
+"expr": 1,
+"first": 2353004544,
+"jsr": 2348934232,
+"lit": 1,
+"load": 2348934226,
+"reg": 3
+}
+],
+"slot": 2348934364
+},
+"153-HDR-0039-CHUCHUROCKET": {
+"alloc": 2349611374,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349611148,
+"n": 3203032,
+"refs": [
+2348933820
+],
+"release": 2349611580,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351558660,
+"sites": [
+{
+"bytes": 12582912,
+"expr": 1,
+"first": 2353004544,
+"jsr": 2348933688,
+"lit": 1,
+"load": 2348933682,
+"reg": 3
+}
+],
+"slot": 2348933820
+},
+"154-MK-5104950-CHUCHU-ROCKET": {
+"alloc": 2349849554,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349849328,
+"n": 1587424,
+"refs": [
+2348936828
+],
+"release": 2349849760,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351818396,
+"sites": [
+{
+"bytes": 12582912,
+"expr": 1,
+"first": 2353004544,
+"jsr": 2348936696,
+"lit": 1,
+"load": 2348936690,
+"reg": 3
+}
+],
+"slot": 2348936828
+},
+"155-MK-51049-CHUCHU-ROCKET": {
+"alloc": 2349794514,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349794288,
+"n": 1532256,
+"refs": [
+2348935388
+],
+"release": 2349794720,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351763228,
+"sites": [
+{
+"bytes": 12582912,
+"expr": 1,
+"first": 2353004544,
+"jsr": 2348935256,
+"lit": 1,
+"load": 2348935250,
+"reg": 3
+}
+],
+"slot": 2348935388
+},
+"156-T16603M-CLEOPATRA-FORTUNE": {
+"alloc": 2348893822,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+272,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348893596,
+"n": 558756,
+"refs": [
+2349053324
+],
+"release": 2348894028,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349438020,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2349053146,
+"lit": 1,
+"load": 2349053134,
+"reg": 1,
+"start": -24
+}
+],
+"slot": 2349053324
+},
+"159-T19704M-CLOSE-TO": {
+"alloc": 2349427682,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+308,
+308,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349427456,
+"n": 1070628,
+"refs": [
+2348979676
+],
+"release": 2349427888,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351432468,
+"sites": [
+{
+"bytes": 13486752,
+"expr": 1,
+"first": 2352100704,
+"jsr": 2348979468,
+"lit": 1,
+"load": 2348979466,
+"reg": 0
+}
+],
+"slot": 2348979676
+},
+"160-T44903D-50-COASTER-WORKS": {
+"alloc": 2349396302,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349396076,
+"n": 1135424,
+"refs": [
+2348966336
+],
+"release": 2349396508,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351965228,
+"sites": [
+{
+"bytes": 13288832,
+"expr": 1,
+"first": 2352298624,
+"jsr": 2348966120,
+"lit": 1,
+"load": 2348966108,
+"reg": 2
+}
+],
+"slot": 2348966336
+},
+"161-T15128N-COASTER-WORKS": {
+"alloc": 2349288878,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349288652,
+"n": 1028672,
+"refs": [
+2348964732
+],
+"release": 2349289084,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351877612,
+"sites": [
+{
+"bytes": 13376352,
+"expr": 1,
+"first": 2352211104,
+"jsr": 2348964516,
+"lit": 1,
+"load": 2348964504,
+"reg": 2
+}
+],
+"slot": 2348964732
+},
+"167-T46604D-CONFLICT-ZONE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2471228,
+"sci": 1,
+"sci_trail": []
+},
+"168-T17721N-CONFLICT-ZONE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2457916,
+"sci": 1,
+"sci_trail": []
+},
+"169-6107174-COOL-BOARDERS-BURRRN": {
+"heap": -2,
+"heap_trail": [
+278,
+278,
+308,
+308,
+308,
+308,
+308,
+204
+],
+"n": 1232256,
+"sci": 1,
+"sci_trail": []
+},
+"170-T36901M-COOL-BOARDERS-BURRRN": {
+"heap": -2,
+"heap_trail": [
+278,
+278,
+308,
+308,
+308,
+308,
+308,
+204
+],
+"n": 1360672,
+"sci": 1,
+"sci_trail": []
+},
+"183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+"alloc": 2349009694,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349009468,
+"n": 1633612,
+"refs": [
+2350318128
+],
+"release": 2349009900,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349378552,
+"sites": [
+{
+"bytes": 65504,
+"expr": 1,
+"first": 2362310688,
+"jsr": 2350318030,
+"lit": 1,
+"load": 2350318024,
+"reg": 1
+}
+],
+"slot": 2350318128
+},
+"206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+"alloc": 2349096942,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+313,
+313,
+313,
+313,
+313,
+313,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349096768,
+"n": 3843492,
+"refs": [
+2350127136
+],
+"release": 2349097120,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352431192,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 5153,
+"jsr": 2350127060,
+"lit": 1,
+"load": 2350127052,
+"reg": 3,
+"start": -8
+}
+],
+"slot": 2350127136
+},
+"207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+"alloc": 2349096942,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+313,
+313,
+313,
+313,
+313,
+313,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349096768,
+"n": 3886244,
+"refs": [
+2350152032
+],
+"release": 2349097120,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352473944,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 5153,
+"jsr": 2350151956,
+"lit": 1,
+"load": 2350151948,
+"reg": 3,
+"start": -8
+}
+],
+"slot": 2350152032
+},
+"220-T9501N-50-DEADLY-SKIES": {
+"alloc": 2350110294,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350110120,
+"n": 1864896,
+"refs": [
+2348941308
+],
+"release": 2350110472,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2358778856,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2348941066,
+"lit": 1,
+"load": 2348941054,
+"reg": 3,
+"start": -24
+}
+],
+"slot": 2348941308
+},
+"226-T17704D-05-DEEP-FIGHTER": {
+"alloc": 2350398670,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350398496,
+"n": 1855868,
+"refs": [],
+"release": 2350398848,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352631536,
+"slot": 0
+},
+"228-T17704D-09-DEEP-FIGHTER": {
+"alloc": 2350399502,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350399328,
+"n": 1856700,
+"refs": [],
+"release": 2350399680,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352632400,
+"slot": 0
+},
+"230-T17704D-18-DEEP-FIGHTER": {
+"alloc": 2350398670,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350398496,
+"n": 1855868,
+"refs": [],
+"release": 2350398848,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352631536,
+"slot": 0
+},
+"232-T17705N-DEEP-FIGHTER": {
+"alloc": 2350399182,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350399008,
+"n": 1856380,
+"refs": [],
+"release": 2350399360,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352632080,
+"slot": 0
+},
+"235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+"alloc": 2348927162,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348926988,
+"n": 161952,
+"refs": [
+2348876920
+],
+"release": 2348927340,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2349193864,
+"sites": [
+{
+"bytes": 16203808,
+"expr": 1,
+"first": 2349383648,
+"jsr": 2348876740,
+"lit": 1,
+"load": 2348876728,
+"reg": 2
+}
+],
+"slot": 2348876920
+},
+"236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+"alloc": 2350086286,
+"bsr": [],
+"call": 1,
+"call_trail": [
+278,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350086112,
+"n": 1544900,
+"refs": [
+2349353092
+],
+"release": 2350086464,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351456500,
+"sites": [
+{
+"bytes": 13613888,
+"expr": 1,
+"first": 2351973568,
+"jsr": 2349352914,
+"lit": 1,
+"load": 2349352900,
+"reg": 2
+}
+],
+"slot": 2349353092
+},
+"239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+"alloc": 2349137758,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349137532,
+"n": 2346028,
+"refs": [
+2351030608
+],
+"release": 2349137964,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349999480,
+"sites": [
+{
+"bytes": 65504,
+"expr": 1,
+"first": 2362310688,
+"jsr": 2351030510,
+"lit": 1,
+"load": 2351030504,
+"reg": 1
+}
+],
+"slot": 2351030608
+},
+"240-T14305M-NASUBI-NO-HEYA": {
+"alloc": 2349701498,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349701324,
+"n": 1391684,
+"refs": [
+2348876724
+],
+"release": 2349701676,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351362792,
+"sites": [
+{
+"bytes": 13703040,
+"expr": 1,
+"first": 2351884416,
+"jsr": 2348876500,
+"lit": 1,
+"load": 2348876488,
+"reg": 2
+}
+],
+"slot": 2348876724
+},
+"243-T37001M-MY-TRACKMAN": {
+"heap": -2,
+"heap_trail": [
+308,
+278,
+308,
+308,
+308,
+272,
+316,
+204
+],
+"n": 4433024,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"251-T36813D-50-102-DALMATIANS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 735776,
+"sci": 1,
+"sci_trail": []
+},
+"252-T36803N-102-DALMATIANS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 728640,
+"sci": 1,
+"sci_trail": []
+},
+"255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+"alloc": 2349686882,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349686656,
+"n": 1149152,
+"refs": [
+2348895672
+],
+"release": 2349687088,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352091816,
+"sites": [
+{
+"bytes": 13106272,
+"expr": 1,
+"first": 2352481184,
+"jsr": 2348895502,
+"lit": 1,
+"load": 2348895490,
+"reg": 2
+}
+],
+"slot": 2348895672
+},
+"257-T13005D-05-BUZZ-2000": {
+"alloc": 2349570106,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349569880,
+"n": 993060,
+"refs": [
+2348900464
+],
+"release": 2349570312,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2365118272,
+"sites": [
+{
+"bytes": 204928,
+"expr": 1,
+"first": 2365382528,
+"jsr": 2348900272,
+"lit": 1,
+"load": 2348900260,
+"reg": 2
+}
+],
+"slot": 2348900464
+},
+"258-T13007N-BUZZ-2000": {
+"alloc": 2349562426,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349562200,
+"n": 985380,
+"refs": [
+2348900272
+],
+"release": 2349562632,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2365110560,
+"sites": [
+{
+"bytes": 212640,
+"expr": 1,
+"first": 2365374816,
+"jsr": 2348900080,
+"lit": 1,
+"load": 2348900068,
+"reg": 2
+}
+],
+"slot": 2348900272
+},
+"259-T13005D-18-BUZZ-2000": {
+"alloc": 2349569178,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349568952,
+"n": 992132,
+"refs": [
+2348900464
+],
+"release": 2349569384,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2365117344,
+"sites": [
+{
+"bytes": 205856,
+"expr": 1,
+"first": 2365381600,
+"jsr": 2348900272,
+"lit": 1,
+"load": 2348900260,
+"reg": 2
+}
+],
+"slot": 2348900464
+},
+"260-T13005D-09-BUZZ-2000": {
+"alloc": 2349570554,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349570328,
+"n": 993508,
+"refs": [
+2348900464
+],
+"release": 2349570760,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2365118720,
+"sites": [
+{
+"bytes": 204480,
+"expr": 1,
+"first": 2365382976,
+"jsr": 2348900272,
+"lit": 1,
+"load": 2348900260,
+"reg": 2
+}
+],
+"slot": 2348900464
+},
+"265-T9101M-DOGU-SENKI-HAOH": {
+"alloc": 2349511954,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349511728,
+"n": 1492260,
+"refs": [],
+"release": 2349512160,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351543992,
+"slot": 0
+},
+"268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+"alloc": 2348911190,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348911016,
+"n": 203680,
+"refs": [
+2348881692
+],
+"release": 2348911368,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349300644,
+"sites": [
+{
+"bytes": 16090528,
+"expr": 1,
+"first": 2349496928,
+"jsr": 2348881498,
+"lit": 1,
+"load": 2348881486,
+"reg": 2
+}
+],
+"slot": 2348881692
+},
+"272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+"alloc": 2349057858,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349057684,
+"n": 507200,
+"refs": [
+2349275408
+],
+"release": 2349058036,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2356537220,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349383008,
+"jsr": 2349275278,
+"lit": 1,
+"load": 2349275272,
+"reg": 1
+}
+],
+"slot": 2349275408
+},
+"274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+"alloc": 2349108886,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349108712,
+"n": 565600,
+"refs": [
+2349327120
+],
+"release": 2349109064,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352071812,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349441408,
+"jsr": 2349326990,
+"lit": 1,
+"load": 2349326984,
+"reg": 1
+}
+],
+"slot": 2349327120
+},
+"276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+"alloc": 2349088062,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349087836,
+"n": 621608,
+"refs": [
+2349362064
+],
+"release": 2349088268,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357510884,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349497408,
+"jsr": 2349361966,
+"lit": 1,
+"load": 2349361960,
+"reg": 1
+}
+],
+"slot": 2349362064
+},
+"279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+"alloc": 2349145746,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+291,
+308,
+278,
+308,
+282,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349145520,
+"n": 736520,
+"refs": [
+2349449840
+],
+"release": 2349145952,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357628516,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349612320,
+"jsr": 2349449786,
+"lit": 1,
+"load": 2349449784,
+"reg": 1
+}
+],
+"slot": 2349449840
+},
+"282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+"alloc": 2351119002,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351118828,
+"n": 2339580,
+"refs": [
+2348888556
+],
+"release": 2351119180,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351826028,
+"sites": [
+{
+"bytes": 13523680,
+"expr": 1,
+"first": 2352063776,
+"jsr": 2348888418,
+"lit": 1,
+"load": 2348888416,
+"reg": 0
+}
+],
+"slot": 2348888556
+},
+"283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1138972,
+"sci": 1,
+"sci_trail": []
+},
+"284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1140092,
+"sci": 1,
+"sci_trail": []
+},
+"285-T12503D-50-DRAGONS-BLOOD": {
+"alloc": 2351115866,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351115692,
+"n": 2336444,
+"refs": [
+2348888528
+],
+"release": 2351116044,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351822828,
+"sites": [
+{
+"bytes": 13526880,
+"expr": 1,
+"first": 2352060576,
+"jsr": 2348888390,
+"lit": 1,
+"load": 2348888388,
+"reg": 0
+}
+],
+"slot": 2348888528
+},
+"292-6107055-Dream-Passport": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2470816,
+"sci": 0,
+"sci_trail": []
+},
+"302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+"alloc": 2349089170,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088944,
+"n": 564360,
+"refs": [
+2349321872
+],
+"release": 2349089376,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357219312,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349440160,
+"jsr": 2349321742,
+"lit": 1,
+"load": 2349321736,
+"reg": 1
+}
+],
+"slot": 2349321872
+},
+"305-610711003-DREAMCAST-EXPRESS-VOL3": {
+"alloc": 2349090402,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349090228,
+"n": 546752,
+"refs": [
+2349308176
+],
+"release": 2349090580,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357438820,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349422560,
+"jsr": 2349308046,
+"lit": 1,
+"load": 2349308040,
+"reg": 1
+}
+],
+"slot": 2349308176
+},
+"308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+"alloc": 2349089490,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+296,
+299,
+308,
+308,
+308,
+278
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349089264,
+"n": 564680,
+"refs": [
+2349322192
+],
+"release": 2349089696,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357431760,
+"sites": [
+{
+"bytes": 131040,
+"expr": 1,
+"first": 2349440480,
+"jsr": 2349322062,
+"lit": 1,
+"load": 2349322056,
+"reg": 1
+}
+],
+"slot": 2349322192
+},
+"325-832006946-DREAMKEY31PORTUGAL": {
+"alloc": 2350962426,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350962200,
+"n": 2829082,
+"refs": [
+2349508136
+],
+"release": 2350962632,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353307936,
+"sites": [
+{
+"bytes": 11710368,
+"expr": 1,
+"first": 2353877088,
+"jsr": 2349507910,
+"lit": 1,
+"load": 2349507898,
+"reg": 2
+}
+],
+"slot": 2349508136
+},
+"327-832004646-DREAMKEY2-C": {
+"alloc": 2350960406,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350960180,
+"n": 2833434,
+"refs": [
+2349509812
+],
+"release": 2350960612,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353451640,
+"sites": [
+{
+"bytes": 11579744,
+"expr": 1,
+"first": 2354007712,
+"jsr": 2349509586,
+"lit": 1,
+"load": 2349509574,
+"reg": 2
+}
+],
+"slot": 2349509812
+},
+"333-8320021-50-DREAMON-HW2": {
+"alloc": 2349462450,
+"bsr": [],
+"call": 1,
+"call_trail": [
+316,
+308,
+278,
+308,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349462224,
+"n": 1046784,
+"refs": [
+2348903240
+],
+"release": 2349462656,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350914716,
+"sites": [
+{
+"bytes": 14414656,
+"expr": 1,
+"first": 2351172800,
+"jsr": 2348903078,
+"lit": 1,
+"load": 2348903076,
+"reg": 3
+}
+],
+"slot": 2348903240
+},
+"336-8320002-50-DREAMON-1": {
+"alloc": 2349233222,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349233048,
+"n": 997952,
+"refs": [
+2348893444
+],
+"release": 2349233400,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350070884,
+"sites": [
+{
+"bytes": 15268704,
+"expr": 1,
+"first": 2350318752,
+"jsr": 2348893300,
+"lit": 1,
+"load": 2348893288,
+"reg": 2
+}
+],
+"slot": 2348893444
+},
+"337-8320028-50-DREAMON10": {
+"alloc": 2349449034,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349448808,
+"n": 1047968,
+"refs": [
+2348894920
+],
+"release": 2349449240,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350916028,
+"sites": [
+{
+"bytes": 14413696,
+"expr": 1,
+"first": 2351173760,
+"jsr": 2348894784,
+"lit": 1,
+"load": 2348894772,
+"reg": 2
+}
+],
+"slot": 2348894920
+},
+"340-8320032-50-DREAMON-11": {
+"alloc": 2349449226,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349449000,
+"n": 1048160,
+"refs": [
+2348895112
+],
+"release": 2349449432,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350916220,
+"sites": [
+{
+"bytes": 14413504,
+"expr": 1,
+"first": 2351173952,
+"jsr": 2348894976,
+"lit": 1,
+"load": 2348894964,
+"reg": 2
+}
+],
+"slot": 2348895112
+},
+"343-8320043-50-DREAMON-14": {
+"alloc": 2349450066,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349449840,
+"n": 1050240,
+"refs": [
+2348895160
+],
+"release": 2349450272,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350918376,
+"sites": [
+{
+"bytes": 14411072,
+"expr": 1,
+"first": 2351176384,
+"jsr": 2348895024,
+"lit": 1,
+"load": 2348895012,
+"reg": 2
+}
+],
+"slot": 2348895160
+},
+"349-8320001-50-DREAMON-2": {
+"alloc": 2349233254,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349233080,
+"n": 997984,
+"refs": [
+2348893444
+],
+"release": 2349233432,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350070916,
+"sites": [
+{
+"bytes": 15268672,
+"expr": 1,
+"first": 2350318784,
+"jsr": 2348893300,
+"lit": 1,
+"load": 2348893288,
+"reg": 2
+}
+],
+"slot": 2348893444
+},
+"354-8320011-50-DREAMON-4": {
+"alloc": 2349433538,
+"bsr": [],
+"call": 1,
+"call_trail": [
+316,
+308,
+278,
+308,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349433312,
+"n": 996960,
+"refs": [
+2348900864
+],
+"release": 2349433744,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350864528,
+"sites": [
+{
+"bytes": 14470304,
+"expr": 1,
+"first": 2351117152,
+"jsr": 2348900702,
+"lit": 1,
+"load": 2348900700,
+"reg": 3
+}
+],
+"slot": 2348900864
+},
+"355-8320012-50-DREAMON-5": {
+"alloc": 2349462154,
+"bsr": [],
+"call": 1,
+"call_trail": [
+316,
+308,
+278,
+308,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349461928,
+"n": 1046208,
+"refs": [
+2348903228
+],
+"release": 2349462360,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350914140,
+"sites": [
+{
+"bytes": 14415584,
+"expr": 1,
+"first": 2351171872,
+"jsr": 2348903066,
+"lit": 1,
+"load": 2348903064,
+"reg": 3
+}
+],
+"slot": 2348903228
+},
+"372-T8119D-50-ECW-ANARCHY-RULZ": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 4471892,
+"sci": 1,
+"sci_trail": []
+},
+"373-T-8114N-ECW-ANARCHY-RULZ": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 4471636,
+"sci": 1,
+"sci_trail": []
+},
+"374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 2727768,
+"sci": 1,
+"sci_trail": []
+},
+"375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 2725016,
+"sci": 1,
+"sci_trail": []
+},
+"376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+"heap": -2,
+"heap_trail": [
+313,
+313,
+313,
+313,
+308,
+308,
+308,
+204
+],
+"n": 2727768,
+"sci": 1,
+"sci_trail": []
+},
+"379-T9505N-ESPN-NBA2NIGHT": {
+"alloc": 2348910574,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348910348,
+"n": 167136,
+"refs": [
+2348876632
+],
+"release": 2348910780,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349192936,
+"sites": [
+{
+"bytes": 16164384,
+"expr": 1,
+"first": 2349423072,
+"jsr": 2348876416,
+"lit": 1,
+"load": 2348876404,
+"reg": 2
+}
+],
+"slot": 2348876632
+},
+"380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"alloc": 2351691710,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351691536,
+"n": 2969164,
+"refs": [],
+"release": 2351691888,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352923588,
+"slot": 0
+},
+"381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"alloc": 2351706786,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351706612,
+"n": 2996088,
+"refs": [],
+"release": 2351706964,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352951028,
+"slot": 0
+},
+"382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+"alloc": 2351698942,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351698768,
+"n": 2976396,
+"refs": [],
+"release": 2351699120,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352931132,
+"slot": 0
+},
+"413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+"alloc": 2349098090,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349097916,
+"n": 8653732,
+"refs": [
+2349444624
+],
+"release": 2349098268,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357241304,
+"sites": [
+{
+"bytes": 8188992,
+"expr": 1,
+"first": 2357398464,
+"jsr": 2349444424,
+"lit": 1,
+"load": 2349444418,
+"reg": 1
+}
+],
+"slot": 2349444624
+},
+"415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+"alloc": 2349098090,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349097916,
+"n": 8653540,
+"refs": [
+2349444464
+],
+"release": 2349098268,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2357241112,
+"sites": [
+{
+"bytes": 8189184,
+"expr": 1,
+"first": 2357398272,
+"jsr": 2349444264,
+"lit": 1,
+"load": 2349444258,
+"reg": 1
+}
+],
+"slot": 2349444464
+},
+"416-T46605D-71-EVILTWIN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2025396,
+"sci": 1,
+"sci_trail": []
+},
+"417-T46605D-80-EVILTWIN": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2025460,
+"sci": 1,
+"sci_trail": []
+},
+"422-T22903D-50-EOS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1029796,
+"sci": 1,
+"sci_trail": []
+},
+"423-T44404M-EXODUSGUILTYNEOS": {
+"alloc": 2348990358,
+"bsr": [],
+"call": 1,
+"call_trail": [
+278,
+278,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348990132,
+"n": 854484,
+"refs": [
+2349466176
+],
+"release": 2348990564,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349752768,
+"sites": [
+{
+"bytes": 12022144,
+"expr": 1,
+"first": 2353565312,
+"jsr": 2349466040,
+"lit": 1,
+"load": 2349466038,
+"reg": 0
+}
+],
+"slot": 2349466176
+},
+"424-T15104N-EXPENDABLE": {
+"alloc": 2349574094,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349573920,
+"n": 4936230,
+"refs": [
+2348894940
+],
+"release": 2349574272,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353332760,
+"sites": [
+{
+"bytes": 11775456,
+"expr": 1,
+"first": 2353812000,
+"jsr": 2348894706,
+"lit": 1,
+"load": 2348894694,
+"reg": 2
+}
+],
+"slot": 2348894940
+},
+"425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+"alloc": 2350452370,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350452144,
+"n": 2064580,
+"refs": [
+2349649908
+],
+"release": 2350452576,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353435432,
+"sites": [
+{
+"bytes": 11682048,
+"expr": 1,
+"first": 2353905408,
+"jsr": 2349649766,
+"lit": 1,
+"load": 2349649756,
+"reg": 3
+}
+],
+"slot": 2349649908
+},
+"426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"alloc": 2349601310,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349601084,
+"n": 1025636,
+"refs": [
+2349065768
+],
+"release": 2349601516,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352554468,
+"sites": [
+{
+"bytes": 12576000,
+"expr": 1,
+"first": 2353011456,
+"jsr": 2349065618,
+"lit": 1,
+"load": 2349065608,
+"reg": 2
+}
+],
+"slot": 2349065768
+},
+"427-T3001N-F1-WORLD-GRAND-PRIX": {
+"alloc": 2349615102,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349614876,
+"n": 1039524,
+"refs": [
+2349067848
+],
+"release": 2349615308,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352567396,
+"sites": [
+{
+"bytes": 12563072,
+"expr": 1,
+"first": 2353024384,
+"jsr": 2349067698,
+"lit": 1,
+"load": 2349067688,
+"reg": 2
+}
+],
+"slot": 2349067848
+},
+"428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+"alloc": 2349750230,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349750004,
+"n": 1210628,
+"refs": [
+2349128168
+],
+"release": 2349750436,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352465636,
+"sites": [
+{
+"bytes": 12690496,
+"expr": 1,
+"first": 2352896960,
+"jsr": 2349128016,
+"lit": 1,
+"load": 2349128006,
+"reg": 2
+}
+],
+"slot": 2349128168
+},
+"429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+"alloc": 2349746166,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349745940,
+"n": 1206564,
+"refs": [
+2349125608
+],
+"release": 2349746372,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352461508,
+"sites": [
+{
+"bytes": 12694624,
+"expr": 1,
+"first": 2352892832,
+"jsr": 2349125456,
+"lit": 1,
+"load": 2349125446,
+"reg": 2
+}
+],
+"slot": 2349125608
+},
+"430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+"alloc": 2349748886,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349748660,
+"n": 1209284,
+"refs": [
+2349128104
+],
+"release": 2349749092,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352464260,
+"sites": [
+{
+"bytes": 12691872,
+"expr": 1,
+"first": 2352895584,
+"jsr": 2349127952,
+"lit": 1,
+"load": 2349127942,
+"reg": 2
+}
+],
+"slot": 2349128104
+},
+"431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"alloc": 2349614622,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349614396,
+"n": 1039236,
+"refs": [
+2349069032
+],
+"release": 2349614828,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352567076,
+"sites": [
+{
+"bytes": 12563392,
+"expr": 1,
+"first": 2353024064,
+"jsr": 2349068882,
+"lit": 1,
+"load": 2349068872,
+"reg": 2
+}
+],
+"slot": 2349069032
+},
+"432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+"alloc": 2349608030,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349607804,
+"n": 1032644,
+"refs": [
+2349068872
+],
+"release": 2349608236,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352560292,
+"sites": [
+{
+"bytes": 12570176,
+"expr": 1,
+"first": 2353017280,
+"jsr": 2349068722,
+"lit": 1,
+"load": 2349068712,
+"reg": 2
+}
+],
+"slot": 2349068872
+},
+"439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+"alloc": 2348889422,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+272,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348889196,
+"n": 1527696,
+"refs": [
+2350023808
+],
+"release": 2348889628,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350404924,
+"sites": [
+{
+"bytes": 1243648,
+"expr": 1,
+"first": 2364343808,
+"jsr": 2350023694,
+"lit": 1,
+"load": 2350023692,
+"reg": 1
+}
+],
+"slot": 2350023808
+},
+"441-36802D-80-FIGHTING-FORCE-2": {
+"alloc": 2349800442,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349800268,
+"n": 4030408,
+"refs": [
+2348891260
+],
+"release": 2349800620,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352172356,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348891060,
+"lit": 1,
+"load": 2348891054,
+"reg": 3
+}
+],
+"slot": 2348891260
+},
+"442-36802D-18-FIGHTING-FORCE-2": {
+"alloc": 2349800122,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349799948,
+"n": 4030088,
+"refs": [
+2348891260
+],
+"release": 2349800300,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352172036,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348891060,
+"lit": 1,
+"load": 2348891054,
+"reg": 3
+}
+],
+"slot": 2348891260
+},
+"443-36801N-FIGHTING-FORCE-2": {
+"alloc": 2349802838,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349802664,
+"n": 4030728,
+"refs": [
+2348891420
+],
+"release": 2349803016,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352174228,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348891256,
+"lit": 1,
+"load": 2348891250,
+"reg": 3
+}
+],
+"slot": 2348891420
+},
+"444-36801N-FIGHTING-FORCE-2": {
+"alloc": 2349799930,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349799756,
+"n": 4029896,
+"refs": [
+2348891260
+],
+"release": 2349800108,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352171844,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348891060,
+"lit": 1,
+"load": 2348891054,
+"reg": 3
+}
+],
+"slot": 2348891260
+},
+"449-T18805M-FIRE-PROWRESTLING-D": {
+"alloc": 2350237962,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350237736,
+"n": 1653248,
+"refs": [],
+"release": 2350238168,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351415984,
+"slot": 0
+},
+"454-T9105M-FISHEYESWILD": {
+"alloc": 2350093542,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350093316,
+"n": 1816900,
+"refs": [],
+"release": 2350093748,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351034500,
+"slot": 0
+},
+"455-MK-51007-CART-RACING": {
+"alloc": 2349406198,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349406024,
+"n": 1219876,
+"refs": [
+2348933644
+],
+"release": 2349406376,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352030648,
+"sites": [
+{
+"bytes": 13212640,
+"expr": 1,
+"first": 2352374816,
+"jsr": 2348933460,
+"lit": 1,
+"load": 2348933448,
+"reg": 2
+}
+],
+"slot": 2348933644
+},
+"457-T-45003D50-VIVA-ROCK-VEGAS": {
+"alloc": 2349034542,
+"bsr": [
+2349037672
+],
+"call": 0,
+"call_trail": [
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349034316,
+"n": 1581356,
+"refs": [
+2349536736
+],
+"release": 2349034748,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350888960,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2349536384,
+"reg": 13
+}
+],
+"slot": 2349536736
+},
+"458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 868456,
+"sci": 0,
+"sci_trail": []
+},
+"459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 868488,
+"sci": 0,
+"sci_trail": []
+},
+"464-T40214D-50-FREESTYLE-SCOOTER": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 849824,
+"sci": 1,
+"sci_trail": []
+},
+"465-T40604N-FROGGER-2": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 838468,
+"sci": 1,
+"sci_trail": []
+},
+"469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+"alloc": 2349011086,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+278,
+308,
+308,
+308,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349010860,
+"n": 1115168,
+"refs": [
+2348887924
+],
+"release": 2349011292,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350003820,
+"sites": [
+{
+"bytes": 4194304,
+"expr": 1,
+"first": 2361393152,
+"jsr": 2348887754,
+"lit": 1,
+"load": 2348887752,
+"reg": 0
+}
+],
+"slot": 2348887924
+},
+"470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+"alloc": 2350413754,
+"bsr": [],
+"call": 0,
+"call_trail": [
+272,
+239,
+272,
+278,
+278,
+308,
+308,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350413528,
+"n": 1941796,
+"refs": [
+2348877912
+],
+"release": 2350413960,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352312680,
+"sites": [
+{
+"expr": 0,
+"fail_at": -14,
+"fail_line": 308,
+"fail_op": 9673,
+"jsr": 2348877766,
+"lit": 1,
+"load": 2348877750,
+"reg": 2,
+"start": -16
+}
+],
+"slot": 2348877912
+},
+"473-HDR-0050-YAMAZAKI": {
+"alloc": 2349259570,
+"bsr": [],
+"call": 1,
+"call_trail": [
+313,
+313,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349259344,
+"n": 911140,
+"refs": [
+2348890180
+],
+"release": 2349259776,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351473148,
+"sites": [
+{
+"bytes": 7087712,
+"expr": 1,
+"first": 2358499744,
+"jsr": 2348889948,
+"lit": 1,
+"load": 2348889942,
+"reg": 3
+}
+],
+"slot": 2348890180
+},
+"480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+"alloc": 2348889422,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+272,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348889196,
+"n": 1527600,
+"refs": [
+2350023772
+],
+"release": 2348889628,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350404828,
+"sites": [
+{
+"bytes": 1243744,
+"expr": 1,
+"first": 2364343712,
+"jsr": 2350023658,
+"lit": 1,
+"load": 2350023656,
+"reg": 1
+}
+],
+"slot": 2350023772
+},
+"481-T9707D-50-GAUNTLET-LEGENDS": {
+"alloc": 2349089674,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349089500,
+"n": 3638788,
+"refs": [
+2349667344
+],
+"release": 2349089852,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352226352,
+"sites": [
+{
+"bytes": 13203936,
+"expr": 1,
+"first": 2352383520,
+"jsr": 2349667116,
+"lit": 1,
+"load": 2349667108,
+"reg": 1
+}
+],
+"slot": 2349667344
+},
+"482-T9710N-GAUNTLET-LEGENDS": {
+"alloc": 2349089674,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349089500,
+"n": 3761284,
+"refs": [
+2349666128
+],
+"release": 2349089852,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352348852,
+"sites": [
+{
+"bytes": 13081440,
+"expr": 1,
+"first": 2352506016,
+"jsr": 2349665900,
+"lit": 1,
+"load": 2349665892,
+"reg": 1
+}
+],
+"slot": 2349666128
+},
+"483-51034-DREAMCAST-GENERATOR": {
+"alloc": 2348915154,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348914980,
+"n": 163008,
+"refs": [
+2348876856
+],
+"release": 2348915332,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349189124,
+"sites": [
+{
+"bytes": 16202080,
+"expr": 1,
+"first": 2349385376,
+"jsr": 2348876712,
+"lit": 1,
+"load": 2348876700,
+"reg": 2
+}
+],
+"slot": 2348876856
+},
+"484-51034-DREAMCAST-GENERATOR": {
+"alloc": 2348914930,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348914756,
+"n": 162784,
+"refs": [
+2348876888
+],
+"release": 2348915108,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349188900,
+"sites": [
+{
+"bytes": 16202304,
+"expr": 1,
+"first": 2349385152,
+"jsr": 2348876708,
+"lit": 1,
+"load": 2348876696,
+"reg": 2
+}
+],
+"slot": 2348876888
+},
+"495-T7008D-50-GIGA-WING": {
+"alloc": 2349968822,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349968648,
+"n": 1551232,
+"refs": [
+2348998668
+],
+"release": 2349969000,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352084804,
+"sites": [
+{
+"bytes": 13153088,
+"expr": 1,
+"first": 2352434368,
+"jsr": 2348998484,
+"lit": 1,
+"load": 2348998472,
+"reg": 2
+}
+],
+"slot": 2348998668
+},
+"496-6107358-GIGAWING": {
+"alloc": 2349957142,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349956968,
+"n": 1536928,
+"refs": [
+2348994960
+],
+"release": 2349957320,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352070012,
+"sites": [
+{
+"bytes": 13168064,
+"expr": 1,
+"first": 2352419392,
+"jsr": 2348994776,
+"lit": 1,
+"load": 2348994764,
+"reg": 2
+}
+],
+"slot": 2348994960
+},
+"497-T1208M-GIGAWING": {
+"alloc": 2349957494,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349957320,
+"n": 1537280,
+"refs": [
+2348994916
+],
+"release": 2349957672,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352070364,
+"sites": [
+{
+"bytes": 13167712,
+"expr": 1,
+"first": 2352419744,
+"jsr": 2348994732,
+"lit": 1,
+"load": 2348994720,
+"reg": 2
+}
+],
+"slot": 2348994916
+},
+"498-T1209N-GIGAWING": {
+"alloc": 2349959350,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349959176,
+"n": 1539136,
+"refs": [
+2348994924
+],
+"release": 2349959528,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352072284,
+"sites": [
+{
+"bytes": 13165792,
+"expr": 1,
+"first": 2352421664,
+"jsr": 2348994740,
+"lit": 1,
+"load": 2348994728,
+"reg": 2
+}
+],
+"slot": 2348994924
+},
+"502-HDR-0004-GODZILLA-GENERATIONS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1354688,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"509-T40502D-93-GRAND-THEFT-AUTO-2": {
+"alloc": 2349089742,
+"bsr": [],
+"call": 0,
+"call_trail": [
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349089568,
+"n": 4553284,
+"refs": [
+2349601856
+],
+"release": 2349089920,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353140860,
+"sites": [
+{
+"jsr": 2349601590,
+"lit": 1,
+"load": 2349601588,
+"reg": 8
+}
+],
+"slot": 2349601856
+},
+"511-T42102N-GRAND-THEFT-AUTO-2": {
+"alloc": 2349089262,
+"bsr": [],
+"call": 0,
+"call_trail": [
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349089088,
+"n": 4500292,
+"refs": [
+2349577024
+],
+"release": 2349089440,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353087868,
+"sites": [
+{
+"jsr": 2349576758,
+"lit": 1,
+"load": 2349576756,
+"reg": 8
+}
+],
+"slot": 2349577024
+},
+"512-T17715D-GRANDIA2": {
+"alloc": 2349037082,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+243,
+278,
+278,
+308,
+308,
+308,
+308,
+424
+],
+"init": 2349036856,
+"n": 1279204,
+"refs": [
+2348877516,
+2348921460
+],
+"release": 2349037288,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351060356,
+"sites": [
+{
+"bytes": 12517344,
+"expr": 1,
+"first": 2353004576,
+"jsr": 2348877320,
+"lit": 1,
+"load": 2348877314,
+"reg": 3
+}
+],
+"slot": 2348877516
+},
+"515-T17716N-GRANDIA2": {
+"alloc": 2349037050,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+243,
+278,
+278,
+308,
+308,
+308,
+308,
+424
+],
+"init": 2349036824,
+"n": 1279172,
+"refs": [
+2348877516,
+2348921428
+],
+"release": 2349037256,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351060324,
+"sites": [
+{
+"bytes": 12517344,
+"expr": 1,
+"first": 2353004576,
+"jsr": 2348877320,
+"lit": 1,
+"load": 2348877314,
+"reg": 3
+}
+],
+"slot": 2348877516
+},
+"522-T9503D-THE-GRINCH": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1641884,
+"sci": 1,
+"sci_trail": []
+},
+"523-T9512N-THE-GRINCH": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 820816,
+"sci": 1,
+"sci_trail": []
+},
+"524-T-2402M-GUILTY-GEAR-X": {
+"alloc": 2349620322,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+313,
+308,
+313,
+313,
+313,
+313
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349620096,
+"n": 1480640,
+"refs": [
+2348876216
+],
+"release": 2349620528,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350081160,
+"sites": [
+{
+"bytes": 1507328,
+"expr": 1,
+"first": 202964992,
+"jsr": 2348876118,
+"lit": 1,
+"load": 2348876112,
+"reg": 3
+}
+],
+"slot": 2348876216
+},
+"525-6107937-GUILTY-GEAR-X-SAMPLE": {
+"alloc": 2349534978,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+313,
+308,
+313,
+313,
+313,
+313
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349534752,
+"n": 1419392,
+"refs": [
+2348876216
+],
+"release": 2349535184,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350021448,
+"sites": [
+{
+"bytes": 1507328,
+"expr": 1,
+"first": 202964992,
+"jsr": 2348876118,
+"lit": 1,
+"load": 2348876112,
+"reg": 3
+}
+],
+"slot": 2348876216
+},
+"529-T13304M-GUNDAM-BATTLE-ONLINE": {
+"alloc": 2349328346,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+308,
+308,
+313,
+313,
+313,
+313
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+308,
+308,
+313,
+313,
+313,
+313,
+332,
+424
+],
+"init": 2349328120,
+"n": 1033220,
+"refs": [
+2348879848,
+2348880040
+],
+"release": 2349328552,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352068368,
+"sites": [
+{
+"bytes": 4194304,
+"expr": 1,
+"first": 2361262080,
+"jsr": 2348879658,
+"lit": 1,
+"load": 2348879652,
+"reg": 2
+}
+],
+"slot": 2348879848
+},
+"530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+"alloc": 2349300642,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+308,
+308,
+313,
+313,
+313,
+313
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+308,
+308,
+313,
+313,
+313,
+313,
+332,
+424
+],
+"init": 2349300416,
+"n": 1005636,
+"refs": [
+2348879848,
+2348880040
+],
+"release": 2349300848,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351921872,
+"sites": [
+{
+"bytes": 4194304,
+"expr": 1,
+"first": 2361262080,
+"jsr": 2348879658,
+"lit": 1,
+"load": 2348879652,
+"reg": 2
+}
+],
+"slot": 2348879848
+},
+"550-T2202M-HEISEI-MAJANSOU": {
+"alloc": 2349767838,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+332,
+424
+],
+"init": 2349767612,
+"n": 1806532,
+"refs": [
+2348877684,
+2348896208
+],
+"release": 2349768044,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353694388,
+"sites": [
+{
+"bytes": 11140832,
+"expr": 1,
+"first": 2354446624,
+"jsr": 2348877460,
+"lit": 1,
+"load": 2348877448,
+"reg": 2
+}
+],
+"slot": 2348877684
+},
+"571-T-9702D-50-HYDRO-THUNDER": {
+"alloc": 2350643530,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+308,
+308,
+308,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350643356,
+"n": 1888290,
+"refs": [
+2349425824
+],
+"release": 2350643708,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352624300,
+"sites": [
+{
+"expr": 0,
+"fail_at": -10,
+"fail_line": 308,
+"fail_op": 9515,
+"jsr": 2349425722,
+"lit": 1,
+"load": 2349425710,
+"reg": 3,
+"start": -12
+}
+],
+"slot": 2349425824
+},
+"573-T-9702N-HYDRO-THUNDER": {
+"alloc": 2350751410,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+308,
+308,
+308,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350751236,
+"n": 1922582,
+"refs": [
+2349500896
+],
+"release": 2350751588,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2352768280,
+"sites": [
+{
+"expr": 0,
+"fail_at": -10,
+"fail_line": 308,
+"fail_op": 9515,
+"jsr": 2349500796,
+"lit": 1,
+"load": 2349500784,
+"reg": 3,
+"start": -12
+}
+],
+"slot": 2349500896
+},
+"574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 995184,
+"sci": 1,
+"sci_trail": []
+},
+"581-T40701D-50-INCOMING": {
+"alloc": 2349428302,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349428128,
+"n": 11448614,
+"refs": [
+2349138712
+],
+"release": 2349428480,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2359975824,
+"sites": [
+{
+"bytes": 5263072,
+"expr": 1,
+"first": 2360324384,
+"jsr": 2349138476,
+"lit": 1,
+"load": 2349138464,
+"reg": 2
+}
+],
+"slot": 2349138712
+},
+"582-T12503N-INCOMING": {
+"alloc": 2349428558,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349428384,
+"n": 11454022,
+"refs": [
+2349138964
+],
+"release": 2349428736,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2359981232,
+"sites": [
+{
+"bytes": 5257664,
+"expr": 1,
+"first": 2360329792,
+"jsr": 2349138728,
+"lit": 1,
+"load": 2349138716,
+"reg": 2
+}
+],
+"slot": 2349138964
+},
+"583-T15001M-INCOMING": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 740128,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"587-T19505M-RYOKO-INOUE-ROOMMATE": {
+"alloc": 2349157158,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349156932,
+"n": 533120,
+"refs": [
+2348877308
+],
+"release": 2349157364,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349772132,
+"sites": [
+{
+"bytes": 14680064,
+"expr": 1,
+"first": 2350907392,
+"jsr": 2348877152,
+"lit": 1,
+"load": 2348877146,
+"reg": 3
+}
+],
+"slot": 2348877308
+},
+"596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+"heap": -2,
+"heap_trail": [
+313,
+291,
+313,
+313,
+313,
+243,
+243,
+204
+],
+"n": 1435246,
+"sci": 1,
+"sci_trail": []
+},
+"597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+"alloc": 2348942734,
+"bsr": [],
+"call": 1,
+"call_trail": [
+291,
+313,
+291,
+313,
+313,
+313,
+243,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [
+313,
+313,
+313,
+313,
+313,
+316,
+316,
+424
+],
+"init": 2348942560,
+"n": 1435274,
+"refs": [
+2350227064,
+2350257476
+],
+"release": 2348942912,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350477752,
+"sites": [
+{
+"bytes": 1572864,
+"expr": 1,
+"first": 2364014592,
+"jsr": 2350226852,
+"lit": 1,
+"load": 2350226846,
+"reg": 3
+}
+],
+"slot": 2350227064
+},
+"599-T42501M-JRAPAT-FOR-DREAMCAST": {
+"heap": -2,
+"heap_trail": [
+308,
+278,
+308,
+308,
+308,
+272,
+316,
+204
+],
+"n": 1417060,
+"sci": 1,
+"sci_trail": []
+},
+"603-T-43401M-JAH-MONG": {
+"alloc": 2349516742,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+272,
+272,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349516516,
+"n": 797120,
+"refs": [
+2348893012
+],
+"release": 2349516948,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350028836,
+"sites": [
+{
+"bytes": 15285888,
+"expr": 1,
+"first": 2350301568,
+"jsr": 2348892850,
+"lit": 1,
+"load": 2348892848,
+"reg": 0
+}
+],
+"slot": 2348893012
+},
+"604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1367172,
+"sci": 1,
+"sci_trail": []
+},
+"605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1328740,
+"sci": 1,
+"sci_trail": []
+},
+"606-T40902M-JETCOASTER-DREAM": {
+"alloc": 2349283862,
+"bsr": [
+2349283936
+],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349283636,
+"n": 1035136,
+"refs": [
+2348961936
+],
+"release": 2349284068,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351808316,
+"sites": [
+{
+"bytes": 13487424,
+"expr": 1,
+"first": 2352100032,
+"jsr": 2348961720,
+"lit": 1,
+"load": 2348961708,
+"reg": 2
+}
+],
+"slot": 2348961936
+},
+"607-T41201M-JETCOASTER-DREAM2": {
+"alloc": 2350529774,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350529548,
+"n": 2162400,
+"refs": [
+2348999844
+],
+"release": 2350529980,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353464716,
+"sites": [
+{
+"bytes": 11794528,
+"expr": 1,
+"first": 2353792928,
+"jsr": 2348999628,
+"lit": 1,
+"load": 2348999616,
+"reg": 2
+}
+],
+"slot": 2348999844
+},
+"627-T20105M-KANON": {
+"alloc": 2349184690,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349184464,
+"n": 838372,
+"refs": [
+2348939848
+],
+"release": 2349184896,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350737268,
+"sites": [
+{
+"bytes": 14330848,
+"expr": 1,
+"first": 2351256608,
+"jsr": 2348939604,
+"lit": 1,
+"load": 2348939592,
+"reg": 2
+}
+],
+"slot": 2348939848
+},
+"628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2053856,
+"sci": 1,
+"sci_trail": []
+},
+"629-T22902D-50-KAO-THE-KANGAROO": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 841440,
+"sci": 1,
+"sci_trail": []
+},
+"630-T22903N-KAO-THE-KANGAROO": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 840320,
+"sci": 1,
+"sci_trail": []
+},
+"647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+"alloc": 2348889422,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+272,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348889196,
+"n": 2845996,
+"refs": [
+2350969752
+],
+"release": 2348889628,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351723228,
+"sites": [
+{
+"bytes": 1124352,
+"expr": 1,
+"first": 2364463104,
+"jsr": 2350969638,
+"lit": 1,
+"load": 2350969636,
+"reg": 1
+}
+],
+"slot": 2350969752
+},
+"648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+"alloc": 2348889422,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+272,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348889196,
+"n": 3188676,
+"refs": [
+2351183480
+],
+"release": 2348889628,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352065916,
+"sites": [
+{
+"bytes": 1133888,
+"expr": 1,
+"first": 2364453568,
+"jsr": 2351183366,
+"lit": 1,
+"load": 2351183364,
+"reg": 1
+}
+],
+"slot": 2351183480
+},
+"649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+"alloc": 2348889422,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+308,
+272,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348889196,
+"n": 3440692,
+"refs": [
+2351441288
+],
+"release": 2348889628,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352317916,
+"sites": [
+{
+"bytes": 1169760,
+"expr": 1,
+"first": 2364417696,
+"jsr": 2351441174,
+"lit": 1,
+"load": 2351441172,
+"reg": 1
+}
+],
+"slot": 2351441288
+},
+"650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+"alloc": 2350486294,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350486120,
+"n": 2367844,
+"refs": [
+2348876444
+],
+"release": 2350486472,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2359405700,
+"sites": [
+{
+"bytes": 5584224,
+"expr": 1,
+"first": 2360003232,
+"jsr": 2348876228,
+"lit": 1,
+"load": 2348876216,
+"reg": 2
+}
+],
+"slot": 2348876444
+},
+"651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+"alloc": 2350490262,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2350490088,
+"n": 2369764,
+"refs": [
+2348876444
+],
+"release": 2350490440,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2359409172,
+"sites": [
+{
+"bytes": 5582304,
+"expr": 1,
+"first": 2360005152,
+"jsr": 2348876228,
+"lit": 1,
+"load": 2348876216,
+"reg": 2
+}
+],
+"slot": 2348876444
+},
+"653-T14306M-KITAHE-PHOTO-MEMORIES": {
+"alloc": 2349033686,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349033512,
+"n": 362976,
+"refs": [
+2348878144
+],
+"release": 2349033864,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349692780,
+"sites": [
+{
+"bytes": 15546496,
+"expr": 1,
+"first": 2350040960,
+"jsr": 2348877920,
+"lit": 1,
+"load": 2348877908,
+"reg": 2
+}
+],
+"slot": 2348878144
+},
+"658-T9905M-KONOHANA-TRUEREPORT": {
+"alloc": 2348935350,
+"bsr": [],
+"call": 1,
+"call_trail": [
+313,
+313,
+313,
+313,
+316,
+308,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348935124,
+"n": 554788,
+"refs": [
+2349214780
+],
+"release": 2348935556,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349572536,
+"sites": [
+{
+"bytes": 2097152,
+"expr": 1,
+"first": 2350110112,
+"jsr": 2349214694,
+"lit": 1,
+"load": 2349214692,
+"reg": 2
+}
+],
+"slot": 2349214780
+},
+"659-T9906M-KONOHANA2": {
+"alloc": 2348932890,
+"bsr": [],
+"call": 1,
+"call_trail": [
+313,
+313,
+313,
+313,
+316,
+308,
+308,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348932664,
+"n": 586116,
+"refs": [
+2349212060
+],
+"release": 2348933096,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349603728,
+"sites": [
+{
+"bytes": 2097152,
+"expr": 1,
+"first": 2349949152,
+"jsr": 2349211974,
+"lit": 1,
+"load": 2349211972,
+"reg": 2
+}
+],
+"slot": 2349212060
+},
+"662-T2106M-L-O-L": {
+"alloc": 2349280806,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349280580,
+"n": 5502328,
+"refs": [
+2348876624
+],
+"release": 2349281012,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353914840,
+"sites": [
+{
+"bytes": 2296448,
+"expr": 1,
+"first": 2354378112,
+"jsr": 2348876432,
+"lit": 1,
+"load": 2348876420,
+"reg": 2
+}
+],
+"slot": 2348876624
+},
+"663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+"alloc": 2349473822,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+278,
+278,
+308,
+308,
+308,
+443
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349473596,
+"n": 1113092,
+"refs": [
+2348878024
+],
+"release": 2349474028,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351219768,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2348877204,
+"reg": 7
+},
+{
+"bytes": 13909888,
+"expr": 1,
+"first": 2351677568,
+"jsr": 2348877800,
+"lit": 1,
+"load": 2348877788,
+"reg": 2
+}
+],
+"slot": 2348878024
+},
+"665-T44305N-THE-LAST-BLADE-2": {
+"alloc": 2348886982,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+272,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348886756,
+"n": 1317784,
+"refs": [
+2349651248
+],
+"release": 2348887188,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350194984,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2349651070,
+"lit": 1,
+"load": 2349651058,
+"reg": 1,
+"start": -24
+}
+],
+"slot": 2349651248
+},
+"668-T15111D-50-LE-MANS-24-HOURS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 108376,
+"sci": 1,
+"sci_trail": []
+},
+"670-T36802N-SOUL-REAVER": {
+"alloc": 2349092742,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349092568,
+"n": 3455844,
+"refs": [
+2350025708
+],
+"release": 2349092920,
+"sci": -1,
+"sci_trail": [
+76
+],
+"sentinel": 2352043408,
+"sites": [
+{
+"bytes": 13386880,
+"expr": 1,
+"first": 2352200576,
+"jsr": 2350025576,
+"lit": 1,
+"load": 2350025568,
+"reg": 1
+}
+],
+"slot": 2350025708
+},
+"671-T36802N-SOUL-REAVER": {
+"alloc": 2349092742,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349092568,
+"n": 3455844,
+"refs": [
+2350025708
+],
+"release": 2349092920,
+"sci": -1,
+"sci_trail": [
+76
+],
+"sentinel": 2352043408,
+"sites": [
+{
+"bytes": 13386880,
+"expr": 1,
+"first": 2352200576,
+"jsr": 2350025576,
+"lit": 1,
+"load": 2350025568,
+"reg": 1
+}
+],
+"slot": 2350025708
+},
+"672-T36802N-SOUL-REAVER": {
+"alloc": 2349092742,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349092568,
+"n": 3455844,
+"refs": [
+2350025708
+],
+"release": 2349092920,
+"sci": -1,
+"sci_trail": [
+76
+],
+"sentinel": 2352043408,
+"sites": [
+{
+"bytes": 13386880,
+"expr": 1,
+"first": 2352200576,
+"jsr": 2350025576,
+"lit": 1,
+"load": 2350025568,
+"reg": 1
+}
+],
+"slot": 2350025708
+},
+"673-T36802N-SOUL-REAVER": {
+"alloc": 2349092742,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349092568,
+"n": 3455844,
+"refs": [
+2350025708
+],
+"release": 2349092920,
+"sci": -1,
+"sci_trail": [
+76
+],
+"sentinel": 2352043408,
+"sites": [
+{
+"bytes": 13386880,
+"expr": 1,
+"first": 2352200576,
+"jsr": 2350025576,
+"lit": 1,
+"load": 2350025568,
+"reg": 1
+}
+],
+"slot": 2350025708
+},
+"674-T36802N-SOUL-REAVER": {
+"alloc": 2349092742,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349092568,
+"n": 3455844,
+"refs": [
+2350025708
+],
+"release": 2349092920,
+"sci": -1,
+"sci_trail": [
+76
+],
+"sentinel": 2352043408,
+"sites": [
+{
+"bytes": 13386880,
+"expr": 1,
+"first": 2352200576,
+"jsr": 2350025576,
+"lit": 1,
+"load": 2350025568,
+"reg": 1
+}
+],
+"slot": 2350025708
+},
+"677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 108344,
+"sci": 1,
+"sci_trail": []
+},
+"681-T12501D-50-MDK2": {
+"alloc": 2349505722,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349505548,
+"n": 751572,
+"refs": [
+2349241696
+],
+"release": 2349505900,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353746452,
+"sites": [
+{
+"bytes": 11517184,
+"expr": 1,
+"first": 2354070272,
+"jsr": 2349241506,
+"lit": 1,
+"load": 2349241494,
+"reg": 2
+}
+],
+"slot": 2349241696
+},
+"682-T12502N-MDK2": {
+"alloc": 2349504954,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349504780,
+"n": 750804,
+"refs": [
+2349241048
+],
+"release": 2349505132,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353723156,
+"sites": [
+{
+"bytes": 11540480,
+"expr": 1,
+"first": 2354046976,
+"jsr": 2349240858,
+"lit": 1,
+"load": 2349240846,
+"reg": 2
+}
+],
+"slot": 2349241048
+},
+"691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 922532,
+"sci": 1,
+"sci_trail": []
+},
+"692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 922852,
+"sci": 1,
+"sci_trail": []
+},
+"697-T40207D-50-MAGFORCE-RACING": {
+"alloc": 2349313822,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+278,
+308,
+308,
+308,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349313596,
+"n": 537376,
+"refs": [
+2348948760
+],
+"release": 2349314028,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351401212,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348948562,
+"lit": 1,
+"load": 2348948560,
+"reg": 0
+}
+],
+"slot": 2348948760
+},
+"698-T40208N-MAGFORCE-RACING": {
+"alloc": 2349312410,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+278,
+308,
+308,
+308,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349312184,
+"n": 535880,
+"refs": [
+2348948492
+],
+"release": 2349312616,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351399620,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348948294,
+"lit": 1,
+"load": 2348948292,
+"reg": 0
+}
+],
+"slot": 2348948492
+},
+"699-HDR-0116-MAGIC-THE-GATHERING": {
+"alloc": 2348959302,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+313,
+313,
+313,
+313,
+313,
+313,
+313
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348959076,
+"n": 2561220,
+"refs": [
+2348876120
+],
+"release": 2348959508,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350538428,
+"sites": [
+{
+"bytes": 10485760,
+"expr": 1,
+"first": 2355101696,
+"jsr": 2348875944,
+"lit": 1,
+"load": 2348875938,
+"reg": 3
+}
+],
+"slot": 2348876120
+},
+"703-MK-5105050-MAKEN-X": {
+"alloc": 2350033218,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350032992,
+"n": 1884160,
+"refs": [
+2349028600
+],
+"release": 2350033424,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352029640,
+"sites": [
+{
+"bytes": 13091392,
+"expr": 1,
+"first": 2352496064,
+"jsr": 2349028416,
+"lit": 1,
+"load": 2349028404,
+"reg": 2
+}
+],
+"slot": 2349028600
+},
+"704-T14401M-MAKEN-X": {
+"alloc": 2350023330,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350023104,
+"n": 1874272,
+"refs": [
+2349029544
+],
+"release": 2350023536,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352007048,
+"sites": [
+{
+"bytes": 13113984,
+"expr": 1,
+"first": 2352473472,
+"jsr": 2349029360,
+"lit": 1,
+"load": 2349029348,
+"reg": 2
+}
+],
+"slot": 2349029544
+},
+"705-MK-51050-MAKEN-X": {
+"alloc": 2350018178,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350017952,
+"n": 1869120,
+"refs": [
+2349028512
+],
+"release": 2350018384,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352005640,
+"sites": [
+{
+"bytes": 13115392,
+"expr": 1,
+"first": 2352472064,
+"jsr": 2349028328,
+"lit": 1,
+"load": 2349028316,
+"reg": 2
+}
+],
+"slot": 2349028512
+},
+"714-T2201M-MARIONETTE-HANDLER": {
+"alloc": 2349433846,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [
+308,
+278,
+278,
+308,
+308,
+308,
+332,
+424
+],
+"init": 2349433672,
+"n": 1194948,
+"refs": [
+2348899676,
+2348911896
+],
+"release": 2349434024,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2355127860,
+"sites": [
+{
+"bytes": 9977472,
+"expr": 1,
+"first": 2355609984,
+"jsr": 2348899452,
+"lit": 1,
+"load": 2348899440,
+"reg": 2
+}
+],
+"slot": 2348899676
+},
+"715-T2204M-MARIONETTE-HANDLER2": {
+"alloc": 2350239550,
+"bsr": [],
+"call": 0,
+"call_trail": [
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350239324,
+"n": 1650382,
+"refs": [
+2349372524
+],
+"release": 2350239756,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352474908,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2349372516,
+"reg": 0
+}
+],
+"slot": 2349372524
+},
+"726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+"heap": -2,
+"heap_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+204
+],
+"n": 6975588,
+"sci": 1,
+"sci_trail": []
+},
+"727-T41402N-MAX-STEEL-COV": {
+"alloc": 2351228754,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+272,
+272,
+308,
+308,
+308,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351228580,
+"n": 2603020,
+"refs": [
+2350549300
+],
+"release": 2351228932,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352413624,
+"sites": [
+{
+"bytes": 12742752,
+"expr": 1,
+"first": 2352844704,
+"jsr": 2350549186,
+"lit": 1,
+"load": 2350549184,
+"reg": 0
+}
+],
+"slot": 2350549300
+},
+"731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+"alloc": 2348982198,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+308,
+308,
+272,
+308,
+308,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348981972,
+"n": 450204,
+"refs": [
+2349226044
+],
+"release": 2348982404,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349348232,
+"sites": [
+{
+"bytes": 15659328,
+"expr": 1,
+"first": 2349928128,
+"jsr": 2349225908,
+"lit": 1,
+"load": 2349225906,
+"reg": 0
+}
+],
+"slot": 2349226044
+},
+"733-T19702M-MEMORIES-OFF-COMPLETE": {
+"alloc": 2349300366,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+278,
+308,
+308,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349300140,
+"n": 819652,
+"refs": [
+2348876992
+],
+"release": 2349300572,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351348212,
+"sites": [
+{
+"bytes": 13777664,
+"expr": 1,
+"first": 2351809792,
+"jsr": 2348876784,
+"lit": 1,
+"load": 2348876782,
+"reg": 0
+}
+],
+"slot": 2348876992
+},
+"742-T15101D-50-MILLENNIUM-SOLDIER": {
+"alloc": 2349574062,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349573888,
+"n": 4936198,
+"refs": [
+2348894940
+],
+"release": 2349574240,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353332728,
+"sites": [
+{
+"bytes": 11775488,
+"expr": 1,
+"first": 2353811968,
+"jsr": 2348894706,
+"lit": 1,
+"load": 2348894694,
+"reg": 2
+}
+],
+"slot": 2348894940
+},
+"748-T40508D-50-MOHO": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1144604,
+"sci": 1,
+"sci_trail": []
+},
+"752-17701N-MONACO-GRAND-PRIX": {
+"alloc": 2349945170,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+282,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349944996,
+"n": 1399652,
+"refs": [
+2349651940
+],
+"release": 2349945348,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352801280,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 308,
+"fail_op": 13576,
+"jsr": 2349651874,
+"lit": 1,
+"load": 2349651866,
+"reg": 2,
+"start": -8
+}
+],
+"slot": 2349651940
+},
+"753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1678946,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"757-T9701D-MORTAL-KOMBAT-GOLD": {
+"alloc": 2349099174,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349099000,
+"n": 6327873,
+"refs": [],
+"release": 2349099352,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2355055540,
+"slot": 0
+},
+"758-T-9701N-MORTAL-KOMBAT-GOLD": {
+"alloc": 2349099174,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349099000,
+"n": 6326337,
+"refs": [],
+"release": 2349099352,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2355054004,
+"slot": 0
+},
+"759-T-9701N-MORTAL-KOMBAT-GOLD": {
+"alloc": 2349097766,
+"bsr": [],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349097592,
+"n": 6290273,
+"refs": [],
+"release": 2349097944,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2355017940,
+"slot": 0
+},
+"760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+"alloc": 2348968230,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348968004,
+"n": 753792,
+"refs": [
+2348876504
+],
+"release": 2348968436,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349843796,
+"sites": [
+{
+"bytes": 524288,
+"expr": 1,
+"first": 2365063168,
+"jsr": 2348876280,
+"lit": 1,
+"load": 2348876274,
+"reg": 3
+}
+],
+"slot": 2348876504
+},
+"762-T7020D-MR-DRILLER": {
+"alloc": 2349687554,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349687328,
+"n": 998816,
+"refs": [
+2349135544
+],
+"release": 2349687760,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350734436,
+"sites": [
+{
+"bytes": 14526432,
+"expr": 1,
+"first": 2351061024,
+"jsr": 2349135400,
+"lit": 1,
+"load": 2349135388,
+"reg": 2
+}
+],
+"slot": 2349135544
+},
+"763-T1402M-MR-DRILLER": {
+"alloc": 2349625346,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349625120,
+"n": 936608,
+"refs": [
+2349130872
+],
+"release": 2349625552,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350616836,
+"sites": [
+{
+"bytes": 14644032,
+"expr": 1,
+"first": 2350943424,
+"jsr": 2349130728,
+"lit": 1,
+"load": 2349130716,
+"reg": 2
+}
+],
+"slot": 2349130872
+},
+"764-T1402N-MR-DRILLER": {
+"alloc": 2349628226,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349628000,
+"n": 939488,
+"refs": [
+2349128344
+],
+"release": 2349628432,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350675044,
+"sites": [
+{
+"bytes": 14585824,
+"expr": 1,
+"first": 2351001632,
+"jsr": 2349128200,
+"lit": 1,
+"load": 2349128188,
+"reg": 2
+}
+],
+"slot": 2349128344
+},
+"765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1375232,
+"sci": 1,
+"sci_trail": []
+},
+"770-MK-5100450-NBA-2K": {
+"alloc": 2349088238,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088064,
+"n": 3309732,
+"refs": [
+2349199880
+],
+"release": 2349088416,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352043448,
+"sites": [
+{
+"bytes": 13532992,
+"expr": 1,
+"first": 2352054464,
+"jsr": 2349199682,
+"lit": 1,
+"load": 2349199674,
+"reg": 1
+}
+],
+"slot": 2349199880
+},
+"771-HDR-0069-NBA-2K": {
+"alloc": 2349088238,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088064,
+"n": 3309092,
+"refs": [
+2349199784
+],
+"release": 2349088416,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352042808,
+"sites": [
+{
+"bytes": 13533632,
+"expr": 1,
+"first": 2352053824,
+"jsr": 2349199586,
+"lit": 1,
+"load": 2349199578,
+"reg": 1
+}
+],
+"slot": 2349199784
+},
+"775-MK-51178-NBA2K2": {
+"alloc": 2349088238,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088064,
+"n": 3309316,
+"refs": [
+2349199784
+],
+"release": 2349088416,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352043032,
+"sites": [
+{
+"bytes": 13533408,
+"expr": 1,
+"first": 2352054048,
+"jsr": 2349199586,
+"lit": 1,
+"load": 2349199578,
+"reg": 1
+}
+],
+"slot": 2349199784
+},
+"778-T9713D-NBA-HOOPZ": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 11683073,
+"sci": 1,
+"sci_trail": []
+},
+"779-T9709N-NBA-HOOPZ": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 11634177,
+"sci": 1,
+"sci_trail": []
+},
+"780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+"alloc": 2351767626,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+243
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351767452,
+"n": 3175076,
+"refs": [
+2349729612
+],
+"release": 2351767804,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353272612,
+"sites": [
+{
+"bytes": 11791840,
+"expr": 1,
+"first": 2353795616,
+"jsr": 2349729486,
+"lit": 1,
+"load": 2349729484,
+"reg": 3
+}
+],
+"slot": 2349729612
+},
+"782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+"alloc": 2349088238,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088064,
+"n": 3309092,
+"refs": [
+2349199784
+],
+"release": 2349088416,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352042808,
+"sites": [
+{
+"bytes": 13533632,
+"expr": 1,
+"first": 2352053824,
+"jsr": 2349199586,
+"lit": 1,
+"load": 2349199578,
+"reg": 1
+}
+],
+"slot": 2349199784
+},
+"783-HDR-0058-NFL-2K": {
+"alloc": 2349088238,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088064,
+"n": 3309124,
+"refs": [
+2349199784
+],
+"release": 2349088416,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352042840,
+"sites": [
+{
+"bytes": 13533600,
+"expr": 1,
+"first": 2352053856,
+"jsr": 2349199586,
+"lit": 1,
+"load": 2349199578,
+"reg": 1
+}
+],
+"slot": 2349199784
+},
+"784-MK-51003-NFL-2K": {
+"alloc": 2349088238,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349088064,
+"n": 3309092,
+"refs": [
+2349199784
+],
+"release": 2349088416,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352042808,
+"sites": [
+{
+"bytes": 13533632,
+"expr": 1,
+"first": 2352053824,
+"jsr": 2349199586,
+"lit": 1,
+"load": 2349199578,
+"reg": 1
+}
+],
+"slot": 2349199784
+},
+"789-T-9703D-50-NFL-BLITZ-2000": {
+"alloc": 2351051406,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351051232,
+"n": 2521060,
+"refs": [
+2349552152
+],
+"release": 2351051584,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353699236,
+"sites": [
+{
+"bytes": 11363008,
+"expr": 1,
+"first": 2354224448,
+"jsr": 2349551976,
+"lit": 1,
+"load": 2349551964,
+"reg": 2
+}
+],
+"slot": 2349552152
+},
+"790-T-9703N-NFL-BLITZ-2000": {
+"alloc": 2351040878,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351040704,
+"n": 2510532,
+"refs": [
+2349552056
+],
+"release": 2351041056,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353688708,
+"sites": [
+{
+"bytes": 11373536,
+"expr": 1,
+"first": 2354213920,
+"jsr": 2349551880,
+"lit": 1,
+"load": 2349551868,
+"reg": 2
+}
+],
+"slot": 2349552056
+},
+"791-T-9703N-NFL-BLITZ-2000": {
+"alloc": 2351056494,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2351056320,
+"n": 2525092,
+"refs": [
+2349557112
+],
+"release": 2351056672,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353705412,
+"sites": [
+{
+"bytes": 11356864,
+"expr": 1,
+"first": 2354230592,
+"jsr": 2349556968,
+"lit": 1,
+"load": 2349556956,
+"reg": 2
+}
+],
+"slot": 2349557112
+},
+"792-T9712N-NFL-BLITZ-2001": {
+"alloc": 2349123370,
+"bsr": [],
+"call": 0,
+"call_trail": [
+282,
+308,
+308,
+308,
+308,
+308,
+308,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349123144,
+"n": 1955320,
+"refs": [
+2349946068
+],
+"release": 2349123576,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353562524,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 308,
+"fail_op": 13708,
+"jsr": 2349945906,
+"lit": 1,
+"load": 2349945898,
+"reg": 1,
+"start": -8
+}
+],
+"slot": 2349946068
+},
+"796-MK-5102550-NHL-2K": {
+"alloc": 2348894138,
+"bsr": [],
+"call": 0,
+"call_trail": [
+282,
+282,
+282,
+282,
+313,
+282,
+282,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348893964,
+"n": 1458952,
+"refs": [
+2349101544
+],
+"release": 2348894316,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350354544,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 282,
+"fail_op": 25603,
+"jsr": 2349101338,
+"lit": 1,
+"load": 2349101332,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2349101544
+},
+"797-MK-51025-NHL-2K": {
+"alloc": 2348894138,
+"bsr": [],
+"call": 0,
+"call_trail": [
+282,
+282,
+282,
+282,
+313,
+282,
+282,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348893964,
+"n": 1453416,
+"refs": [
+2349100304
+],
+"release": 2348894316,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350349008,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 282,
+"fail_op": 25603,
+"jsr": 2349100122,
+"lit": 1,
+"load": 2349100116,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2349100304
+},
+"798-MK-51182-NHL2K2": {
+"alloc": 2348936494,
+"bsr": [],
+"call": 0,
+"call_trail": [
+282,
+282,
+282,
+282,
+313,
+282,
+282,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348936268,
+"n": 2694516,
+"refs": [
+2349100476
+],
+"release": 2348936700,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351703568,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 282,
+"fail_op": 25603,
+"jsr": 2349100282,
+"lit": 1,
+"load": 2349100276,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2349100476
+},
+"799-MK-51182-NHL2K2": {
+"alloc": 2348936494,
+"bsr": [],
+"call": 0,
+"call_trail": [
+282,
+282,
+282,
+282,
+313,
+282,
+282,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348936268,
+"n": 2694516,
+"refs": [
+2349100476
+],
+"release": 2348936700,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351703568,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 282,
+"fail_op": 25603,
+"jsr": 2349100282,
+"lit": 1,
+"load": 2349100276,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2349100476
+},
+"801-T1403N-NAMCO-MUSEUM": {
+"alloc": 2348967442,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348967268,
+"n": 1697028,
+"refs": [
+2349481328
+],
+"release": 2348967620,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350297320,
+"sites": [
+{
+"bytes": 15145696,
+"expr": 1,
+"first": 2350441760,
+"jsr": 2349481100,
+"lit": 1,
+"load": 2349481092,
+"reg": 1
+}
+],
+"slot": 2349481328
+},
+"828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+"alloc": 2349056242,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+272,
+308,
+278,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349056016,
+"n": 391680,
+"refs": [
+2348876260
+],
+"release": 2349056448,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350828200,
+"sites": [
+{
+"bytes": 14473952,
+"expr": 1,
+"first": 2351113504,
+"jsr": 2348876162,
+"lit": 1,
+"load": 2348876160,
+"reg": 3
+}
+],
+"slot": 2348876260
+},
+"833-T36805D-61-THE-NOMAD-SOUL": {
+"alloc": 2349602522,
+"bsr": [],
+"call": 1,
+"call_trail": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349602296,
+"n": 1063844,
+"refs": [
+2348886640
+],
+"release": 2349602728,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351951688,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2348886450,
+"reg": 3
+}
+],
+"slot": 2348886640
+},
+"841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+"alloc": 2348915154,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348914980,
+"n": 163008,
+"refs": [
+2348876856
+],
+"release": 2348915332,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349189124,
+"sites": [
+{
+"bytes": 16202080,
+"expr": 1,
+"first": 2349385376,
+"jsr": 2348876712,
+"lit": 1,
+"load": 2348876700,
+"reg": 2
+}
+],
+"slot": 2348876856
+},
+"850-MK-51140-OOGA-BOOGA": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1389368,
+"sci": 0,
+"sci_trail": []
+},
+"859-T-17713N-POD-SPEEDZONE": {
+"alloc": 2350159842,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350159616,
+"n": 1758340,
+"refs": [
+2348937368
+],
+"release": 2350160048,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353156584,
+"sites": [
+{
+"bytes": 11958912,
+"expr": 1,
+"first": 2353628544,
+"jsr": 2348937222,
+"lit": 1,
+"load": 2348937210,
+"reg": 2
+}
+],
+"slot": 2348937368
+},
+"860-T-17710D50-POD-2": {
+"alloc": 2350124642,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350124416,
+"n": 1723140,
+"refs": [
+2348937368
+],
+"release": 2350124848,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353113768,
+"sites": [
+{
+"bytes": 12001728,
+"expr": 1,
+"first": 2353585728,
+"jsr": 2348937222,
+"lit": 1,
+"load": 2348937210,
+"reg": 2
+}
+],
+"slot": 2348937368
+},
+"865-T2102M-PANZER-FRONT": {
+"alloc": 2349649870,
+"bsr": [],
+"call": 1,
+"call_trail": [
+316,
+308,
+278,
+308,
+308,
+308,
+272,
+316
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349649644,
+"n": 1396388,
+"refs": [
+2348877268
+],
+"release": 2349650076,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351039304,
+"sites": [
+{
+"bytes": 13978368,
+"expr": 1,
+"first": 2351609088,
+"jsr": 2348877108,
+"lit": 1,
+"load": 2348877106,
+"reg": 3
+}
+],
+"slot": 2348877268
+},
+"867-T15103D-50-PENPEN": {
+"alloc": 2349461622,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349461448,
+"n": 2286684,
+"refs": [
+2348876408
+],
+"release": 2349461800,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350670548,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2348876226,
+"lit": 1,
+"load": 2348876214,
+"reg": 1,
+"start": -24
+}
+],
+"slot": 2348876408
+},
+"868-T17001M-PENPEN-TRIICELON": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2017440,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"869-6107102-PENPEN-TRIAL-VERSION": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 2013696,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"870-T17001M-PENPEN-TRIICELON": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1969424,
+"sci": -1,
+"sci_trail": [
+10202
+]
+},
+"871-T15105N-PENPEN-TRIICELON": {
+"alloc": 2349462742,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349462568,
+"n": 2287804,
+"refs": [
+2348876408
+],
+"release": 2349462920,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350671668,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2348876226,
+"lit": 1,
+"load": 2348876214,
+"reg": 1,
+"start": -24
+}
+],
+"slot": 2348876408
+},
+"875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+"alloc": 2348906930,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+278,
+278,
+278,
+308,
+308,
+272,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348906704,
+"n": 388420,
+"refs": [
+2349184288
+],
+"release": 2348907136,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349390816,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 313,
+"fail_op": 25947,
+"jsr": 2349184110,
+"lit": 1,
+"load": 2349184098,
+"reg": 1,
+"start": -24
+}
+],
+"slot": 2349184288
+},
+"881-T20109M-WELCOME-TO-PIACARROT2-5": {
+"alloc": 2348897558,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+278,
+278,
+282,
+282,
+308,
+272,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348897332,
+"n": 612540,
+"refs": [
+2349306484
+],
+"release": 2348897764,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349491336,
+"sites": [
+{
+"expr": 0,
+"fail_at": -2,
+"fail_line": 308,
+"fail_op": 9433,
+"jsr": 2349306208,
+"lit": 1,
+"load": 2349306202,
+"reg": 2,
+"start": -18
+}
+],
+"slot": 2349306484
+},
+"890-T7005D-50-PLASMA-SWORD": {
+"alloc": 2358013874,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2358013700,
+"n": 9518936,
+"refs": [
+2357606072
+],
+"release": 2358014052,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2356989064,
+"sites": [
+{
+"bytes": 8366720,
+"expr": 1,
+"first": 2357220736,
+"jsr": 2357605928,
+"lit": 1,
+"load": 2357605916,
+"reg": 2
+}
+],
+"slot": 2357606072
+},
+"891-T1207N-PLASMA-SWORD": {
+"alloc": 2358009234,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2358009060,
+"n": 9514104,
+"refs": [
+2357603736
+],
+"release": 2358009412,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2356987304,
+"sites": [
+{
+"bytes": 8368480,
+"expr": 1,
+"first": 2357218976,
+"jsr": 2357603592,
+"lit": 1,
+"load": 2357603580,
+"reg": 2
+}
+],
+"slot": 2357603736
+},
+"898-T6806M-POWER-JET-RACING-2001": {
+"alloc": 2350739014,
+"bsr": [],
+"call": 0,
+"call_trail": [
+278,
+296,
+299,
+308,
+308,
+308,
+278,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350738788,
+"n": 2513004,
+"refs": [
+2351312304
+],
+"release": 2350739220,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354945124,
+"sites": [
+{
+"expr": 0,
+"fail_at": -4,
+"fail_line": 278,
+"fail_op": 25906,
+"jsr": 2351312206,
+"lit": 1,
+"load": 2351312200,
+"reg": 1,
+"start": -6
+}
+],
+"slot": 2351312304
+},
+"913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+"alloc": 2349121582,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+308,
+272
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349121356,
+"n": 759680,
+"refs": [
+2349496812
+],
+"release": 2349121788,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350244420,
+"sites": [
+{
+"bytes": 15294720,
+"expr": 1,
+"first": 2350292736,
+"jsr": 2349496710,
+"lit": 1,
+"load": 2349496704,
+"reg": 1
+}
+],
+"slot": 2349496812
+},
+"918-T22002M-PRISMATICALLIZATION": {
+"alloc": 2349106970,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349106744,
+"n": 419520,
+"refs": [
+2348876204
+],
+"release": 2349107176,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352553712,
+"sites": [
+{
+"bytes": 12709696,
+"expr": 1,
+"first": 2352877760,
+"jsr": 2348875976,
+"lit": 1,
+"load": 2348875964,
+"reg": 2
+}
+],
+"slot": 2348876204
+},
+"919-T16801M-PRO-MAHJONG-KIWAME-D": {
+"alloc": 2349215910,
+"bsr": [],
+"call": 0,
+"call_trail": [
+332,
+424
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2349215684,
+"n": 527648,
+"refs": [
+2349042092
+],
+"release": 2349216116,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353504100,
+"sites": [
+{
+"jsr": 0,
+"lit": 1,
+"load": 2349041768,
+"reg": 3
+}
+],
+"slot": 2349042092
+},
+"921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+"alloc": 2348963638,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348963412,
+"n": 771648,
+"refs": [
+2348883012
+],
+"release": 2348963844,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349834460,
+"sites": [
+{
+"bytes": 524288,
+"expr": 1,
+"first": 2365063168,
+"jsr": 2348882788,
+"lit": 1,
+"load": 2348882782,
+"reg": 3
+}
+],
+"slot": 2348883012
+},
+"922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+"alloc": 2349004474,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349004300,
+"n": 728288,
+"refs": [
+2348876660
+],
+"release": 2349004652,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2349909104,
+"sites": [
+{
+"bytes": 524288,
+"expr": 1,
+"first": 2365063168,
+"jsr": 2348876436,
+"lit": 1,
+"load": 2348876430,
+"reg": 3
+}
+],
+"slot": 2348876660
+},
+"923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+"alloc": 2349046682,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349046508,
+"n": 1072384,
+"refs": [
+2348877628
+],
+"release": 2349046860,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2350622360,
+"sites": [
+{
+"bytes": 4194304,
+"expr": 1,
+"first": 2361393152,
+"jsr": 2348877404,
+"lit": 1,
+"load": 2348877398,
+"reg": 3
+}
+],
+"slot": 2348877628
+},
+"924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+"alloc": 2349004858,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349004684,
+"n": 728672,
+"refs": [
+2348876680
+],
+"release": 2349005036,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2349909520,
+"sites": [
+{
+"bytes": 524288,
+"expr": 1,
+"first": 2365063168,
+"jsr": 2348876456,
+"lit": 1,
+"load": 2348876450,
+"reg": 3
+}
+],
+"slot": 2348876680
+},
+"926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+"alloc": 2348962214,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348961988,
+"n": 257792,
+"refs": [
+2348880180
+],
+"release": 2348962420,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350475220,
+"sites": [
+{
+"bytes": 524288,
+"expr": 1,
+"first": 2365063168,
+"jsr": 2348879956,
+"lit": 1,
+"load": 2348879950,
+"reg": 3
+}
+],
+"slot": 2348880180
+},
+"927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+"alloc": 2349233082,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349232908,
+"n": 955392,
+"refs": [
+2348877820
+],
+"release": 2349233260,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2350554880,
+"sites": [
+{
+"bytes": 3670016,
+"expr": 1,
+"first": 2361917440,
+"jsr": 2348877596,
+"lit": 1,
+"load": 2348877590,
+"reg": 3
+}
+],
+"slot": 2348877820
+},
+"928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+"alloc": 2349233498,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+243,
+278,
+278,
+308,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349233324,
+"n": 955808,
+"refs": [
+2348877820
+],
+"release": 2349233676,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2350555328,
+"sites": [
+{
+"bytes": 3670016,
+"expr": 1,
+"first": 2361917440,
+"jsr": 2348877596,
+"lit": 1,
+"load": 2348877590,
+"reg": 3
+}
+],
+"slot": 2348877820
+},
+"940-6107109-PUYO4": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1342880,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"941-HDR-0014-PUYOPUYO4": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1811552,
+"sci": -1,
+"sci_trail": [
+10213
+]
+},
+"944-MK-5106150-QUAKE-3-ARENA": {
+"alloc": 2348937858,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348937632,
+"n": 98692,
+"refs": [
+2348876628
+],
+"release": 2348938064,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349138888,
+"sites": [
+{
+"bytes": 16420640,
+"expr": 1,
+"first": 2349166816,
+"jsr": 2348876444,
+"lit": 1,
+"load": 2348876432,
+"reg": 2
+}
+],
+"slot": 2348876628
+},
+"945-MK-51061-QUAKE-III-ARENA": {
+"alloc": 2348937858,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2348937632,
+"n": 98692,
+"refs": [
+2348876628
+],
+"release": 2348938064,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2349138888,
+"sites": [
+{
+"bytes": 16420640,
+"expr": 1,
+"first": 2349166816,
+"jsr": 2348876444,
+"lit": 1,
+"load": 2348876432,
+"reg": 2
+}
+],
+"slot": 2348876628
+},
+"946-T36811D-05-WWTBAM": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 508388,
+"sci": 1,
+"sci_trail": []
+},
+"950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+"alloc": 2349945394,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+282,
+308,
+308,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349945220,
+"n": 1399876,
+"refs": [
+2349652164
+],
+"release": 2349945572,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352801504,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 308,
+"fail_op": 13576,
+"jsr": 2349652098,
+"lit": 1,
+"load": 2349652090,
+"reg": 2,
+"start": -8
+}
+],
+"slot": 2349652164
+},
+"951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+"alloc": 2350446278,
+"bsr": [],
+"call": 1,
+"call_trail": [
+243,
+308,
+278,
+308,
+308,
+308,
+272,
+243
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350446052,
+"n": 2092772,
+"refs": [
+2349924604
+],
+"release": 2350446484,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353132808,
+"sites": [
+{
+"bytes": 11977408,
+"expr": 1,
+"first": 2353610048,
+"jsr": 2349924486,
+"lit": 1,
+"load": 2349924484,
+"reg": 3
+}
+],
+"slot": 2349924604
+},
+"961-6100003-50-RE-VOLT-DEMO": {
+"alloc": 2349096782,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+239,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349096608,
+"n": 3497668,
+"refs": [
+2349468172
+],
+"release": 2349096960,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2352085268,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 239,
+"fail_op": 32760,
+"jsr": 2349468128,
+"lit": 1,
+"load": 2349468120,
+"reg": 1,
+"start": -8
+}
+],
+"slot": 2349468172
+},
+"962-T8107D-50-REVOLT": {
+"alloc": 2348895350,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+239,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348895176,
+"n": 2940068,
+"refs": [
+2349303468
+],
+"release": 2348895528,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351526852,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 239,
+"fail_op": 32760,
+"jsr": 2349303424,
+"lit": 1,
+"load": 2349303416,
+"reg": 1,
+"start": -8
+}
+],
+"slot": 2349303468
+},
+"963-T-8101M-RE-VOLT": {
+"alloc": 2348895350,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+239,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348895176,
+"n": 2940484,
+"refs": [
+2349303468
+],
+"release": 2348895528,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351527268,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 239,
+"fail_op": 32760,
+"jsr": 2349303424,
+"lit": 1,
+"load": 2349303416,
+"reg": 1,
+"start": -8
+}
+],
+"slot": 2349303468
+},
+"964-T-8109N-RE-VOLT": {
+"alloc": 2348895350,
+"bsr": [],
+"call": 0,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+308,
+239,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2348895176,
+"n": 2937156,
+"refs": [
+2349303308
+],
+"release": 2348895528,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351523940,
+"sites": [
+{
+"expr": 0,
+"fail_at": -6,
+"fail_line": 239,
+"fail_op": 32760,
+"jsr": 2349303264,
+"lit": 1,
+"load": 2349303256,
+"reg": 1,
+"start": -8
+}
+],
+"slot": 2349303308
+},
+"965-T9704D-50-READY-2-RUMBLE-BOXING": {
+"alloc": 2349603482,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349603308,
+"n": 2060320,
+"refs": [
+2349206116
+],
+"release": 2349603660,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350409108,
+"sites": [
+{
+"bytes": 14659552,
+"expr": 1,
+"first": 2350927904,
+"jsr": 2349205944,
+"lit": 1,
+"load": 2349205932,
+"reg": 2
+}
+],
+"slot": 2349206116
+},
+"966-T9704D-05-READY-2-RUMBLE-BOXING": {
+"alloc": 2349603386,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349603212,
+"n": 2060224,
+"refs": [
+2349206116
+],
+"release": 2349603564,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350409012,
+"sites": [
+{
+"bytes": 14659648,
+"expr": 1,
+"first": 2350927808,
+"jsr": 2349205944,
+"lit": 1,
+"load": 2349205932,
+"reg": 2
+}
+],
+"slot": 2349206116
+},
+"967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+"alloc": 2349468882,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349468708,
+"n": 1935520,
+"refs": [
+2349120804
+],
+"release": 2349469060,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350280696,
+"sites": [
+{
+"bytes": 14784352,
+"expr": 1,
+"first": 2350803104,
+"jsr": 2349120632,
+"lit": 1,
+"load": 2349120620,
+"reg": 2
+}
+],
+"slot": 2349120804
+},
+"968-T9704N-READY-2-RUMBLE-BOXING": {
+"alloc": 2349600698,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349600524,
+"n": 2051040,
+"refs": [
+2349199812
+],
+"release": 2349600876,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350399860,
+"sites": [
+{
+"bytes": 14668832,
+"expr": 1,
+"first": 2350918624,
+"jsr": 2349199640,
+"lit": 1,
+"load": 2349199628,
+"reg": 2
+}
+],
+"slot": 2349199812
+},
+"969-T9704N-READY-2-RUMBLE-BOXING": {
+"alloc": 2349605434,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349605260,
+"n": 2060864,
+"refs": [
+2349200516
+],
+"release": 2349605612,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350409652,
+"sites": [
+{
+"bytes": 14659008,
+"expr": 1,
+"first": 2350928448,
+"jsr": 2349200344,
+"lit": 1,
+"load": 2349200332,
+"reg": 2
+}
+],
+"slot": 2349200516
+},
+"970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1412448,
+"sci": 1,
+"sci_trail": []
+},
+"971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1412448,
+"sci": 1,
+"sci_trail": []
+},
+"972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+"heap": 0,
+"heap_trail": [
+179
+],
+"n": 1412448,
+"sci": 1,
+"sci_trail": []
+},
+"973-HDR-0051-READY-2-RUMBLE-BOXING": {
+"alloc": 2349626778,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+278,
+278,
+308,
+308,
+308
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349626604,
+"n": 2083808,
+"refs": [
+2349212932
+],
+"release": 2349626956,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2350432596,
+"sites": [
+{
+"bytes": 14636064,
+"expr": 1,
+"first": 2350951392,
+"jsr": 2349212760,
+"lit": 1,
+"load": 2349212748,
+"reg": 2
+}
+],
+"slot": 2349212932
+},
+"978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+"alloc": 2351605282,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351605056,
+"n": 3475492,
+"refs": [
+2348877624
+],
+"release": 2351605488,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354049736,
+"sites": [
+{
+"bytes": 10885728,
+"expr": 1,
+"first": 2354701728,
+"jsr": 2348877480,
+"lit": 1,
+"load": 2348877472,
+"reg": 2
+}
+],
+"slot": 2348877624
+},
+"979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+"alloc": 2351625858,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351625632,
+"n": 3496068,
+"refs": [
+2348877624
+],
+"release": 2351626064,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354070312,
+"sites": [
+{
+"bytes": 10865152,
+"expr": 1,
+"first": 2354722304,
+"jsr": 2348877480,
+"lit": 1,
+"load": 2348877472,
+"reg": 2
+}
+],
+"slot": 2348877624
+},
+"980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+"alloc": 2351603522,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351603296,
+"n": 3473732,
+"refs": [
+2348877624
+],
+"release": 2351603728,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354047976,
+"sites": [
+{
+"bytes": 10887488,
+"expr": 1,
+"first": 2354699968,
+"jsr": 2348877480,
+"lit": 1,
+"load": 2348877472,
+"reg": 2
+}
+],
+"slot": 2348877624
+},
+"981-T40218N-RECORD-OF-LODOSS-WAR": {
+"alloc": 2351603202,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351602976,
+"n": 3473412,
+"refs": [
+2348877624
+],
+"release": 2351603408,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2354047528,
+"sites": [
+{
+"bytes": 10887936,
+"expr": 1,
+"first": 2354699520,
+"jsr": 2348877480,
+"lit": 1,
+"load": 2348877472,
+"reg": 2
+}
+],
+"slot": 2348877624
+},
+"982-T27903M-RECODE-OF-LODOSS-WAR": {
+"alloc": 2351603842,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351603616,
+"n": 3483236,
+"refs": [
+2348877624
+],
+"release": 2351604048,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353815208,
+"sites": [
+{
+"bytes": 11120256,
+"expr": 1,
+"first": 2354467200,
+"jsr": 2348877480,
+"lit": 1,
+"load": 2348877472,
+"reg": 2
+}
+],
+"slot": 2348877624
+},
+"983-6107816-RECODE-OF-LODOSS-WAR": {
+"alloc": 2351060226,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351060000,
+"n": 2939396,
+"refs": [
+2348877560
+],
+"release": 2351060432,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353298600,
+"sites": [
+{
+"bytes": 11645216,
+"expr": 1,
+"first": 2353942240,
+"jsr": 2348877416,
+"lit": 1,
+"load": 2348877408,
+"reg": 2
+}
+],
+"slot": 2348877560
+},
+"984-T27903M-RECODE-OF-LODOSS-WAR": {
+"alloc": 2351603714,
+"bsr": [],
+"call": 1,
+"call_trail": [
+308,
+308,
+308,
+308,
+308,
+282,
+308,
+308
+],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2351603488,
+"n": 3483108,
+"refs": [
+2348877624
+],
+"release": 2351603920,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2353815080,
+"sites": [
+{
+"bytes": 11120384,
+"expr": 1,
+"first": 2354467072,
+"jsr": 2348877480,
+"lit": 1,
+"load": 2348877472,
+"reg": 2
+}
+],
+"slot": 2348877624
+},
+"987-T15002M-REDLINE-RACER": {
+"alloc": 2349674178,
+"bsr": [],
+"call": 0,
+"call_trail": [
+313,
+313,
+313,
+313,
+313,
+239,
+316,
+424
+],
+"family": 3,
+"heap": 1,
+"heap_trail": [],
+"init": 2349674004,
+"n": 901280,
+"refs": [
+2349432832
+],
+"release": 2349674356,
+"sci": -1,
+"sci_trail": [
+10213
+],
+"sentinel": 2350783264,
+"sites": [
+{
+"expr": 0,
+"fail_at": 2,
+"fail_line": 316,
+"fail_op": 9,
+"jsr": 2349432612,
+"lit": 1,
+"load": 2349432610,
+"reg": 3,
+"start": -2
+}
+],
+"slot": 2349432832
+},
+"989-T44303N-REELFISHINGWILD": {
+"alloc": 2350096166,
+"bsr": [],
+"family": 1,
+"heap": 1,
+"heap_trail": [],
+"init": 2350095940,
+"n": 1819524,
+"refs": [],
+"release": 2350096372,
+"sci": 1,
+"sci_trail": [],
+"sentinel": 2351038052,
+"slot": 0
+}
+}
