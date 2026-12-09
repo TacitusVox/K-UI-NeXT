@@ -381,6 +381,11 @@ static void native_publish(uint32_t address) {
 static void code_sha(uint8_t out[32]) {
     struct kui_sha256 h;kui_sha256_init(&h);
     if(native_arena) kui_sha256_update(&h,(const void *)(uintptr_t)native_call.load,6u);
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01: the whole module through release's literals (0x270). */
+    else if(native_heap.family==KUI_VMU_NATIVE_HEAP_V201)
+        kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,0x270u);
+#endif
     else kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,
         native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32?0x268u:0x1d0u);
     kui_sha256_digest(&h,out);
@@ -576,7 +581,10 @@ static void __attribute__((noipa)) native_budget_prepare(
      * and does not apply to Direct1.35. Leave this non-authoritative plan
      * empty; placement, first-return, owner and complete bottom-code proofs
      * still precede every original allocation/release call. */
-    if(native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32) {
+    /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.5) takes the same empty
+     * plan: the reviewed plan's parent shape is in none of its programs. */
+    if(native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 ||
+       KUI_VMU_NATIVE_HEAP_IS_V201(native_heap.family)) {
         if(!kui_vmu_native_heap_metadata_valid(&native_heap) || !native_heap.initializer_slot)
             native_report(6u,0x64u);
         memset(budget,0,sizeof(*budget));return;

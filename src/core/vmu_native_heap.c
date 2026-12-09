@@ -68,11 +68,22 @@ static bool literal(const uint8_t *p,size_t n,uint32_t base,size_t at,
     *value=h32(p+slot);return true;
 }
 struct heap_shape {int16_t extent,allocate,release,initializer_mask;};
+#if KUI_NATIVE_HEAP_V201
+/* Row 3, syMalloc2.01: the whole module through release's two literals,
+ * allocate at +0xE4, and a 4-aligned initializer. Its table, dispatch cell
+ * and cells are the dispatch layout's. */
+#define HEAP_LAYOUT_LIMIT 2u
+static const struct heap_shape heap_shapes[3]={
+    {0x1d0u,0xe2u,0x1b0u,1u},{0x268u,0xaeu,0x160u,3u},{0x270u,0xe4u,0x1b0u,3u}
+};
+#else
+#define HEAP_LAYOUT_LIMIT 1u
 static const struct heap_shape heap_shapes[2]={
     {0x1d0u,0xe2u,0x1b0u,1u},{0x268u,0xaeu,0x160u,3u}
 };
+#endif
 static bool metadata(const struct kui_vmu_native_heap *h) {
-    if(!h || h->layout-1u>1u || h->family+1u!=2u*h->layout) return false;
+    if(!h || h->layout-1u>HEAP_LAYOUT_LIMIT || h->family+1u!=2u*h->layout) return false;
     const struct heap_shape *shape=&heap_shapes[h->layout-1u];
     bool direct=h->layout==KUI_VMU_NATIVE_HEAP_DIRECT;
     if(h->version!=KUI_VMU_NATIVE_HEAP_VERSION || h->bytes!=sizeof(*h) ||

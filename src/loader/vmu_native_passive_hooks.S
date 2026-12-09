@@ -349,8 +349,9 @@ C(kui_vmu_native_readonly_release_hook):
     mov.l @r15+,r0
     mov.l @r15+,r1
     /* Keep IRQ exclusion uninterrupted across validation and the original
-     * allocator's mask establishment. R7 is overwritten by its prologue;
-     * temporarily preserve inherited SR there to recover its old IMASK. */
+     * allocator's mask establishment. R7 is overwritten by the reviewed
+     * build's prologue (R5 by syMalloc2.01's, which saves its mask there);
+     * temporarily preserve inherited SR in R7 to recover its old IMASK. */
     mov r0,r7
     or #0xf0,r0
     ldc r0,sr
@@ -366,6 +367,12 @@ C(kui_vmu_native_readonly_release_hook):
     shlr2 r0
     and #15,r0
     mov r0,r7
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01 resumes with the saved mask in R5 (its release+0A is
+     * mov r0,r5); each build reads only its own register from release+20.
+     * It fills the pad before the literals, so the hook keeps its size. */
+    mov r0,r5
+#endif
     /* Witnessed original release+12..+19 establishes IMASK15. Include it
      * here and resume at+20, with exactly its original register state. */
     stc sr,r0

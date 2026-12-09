@@ -75,6 +75,13 @@ if ROUTINE:
 START = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_START=1" in _CONFIG.read_text())
 if START:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_START=1")
+# docs/cdda-e1-allocator-spec.md check 4 (rule E1): a TOY_HEAP_V201 build's
+# harness knows syMalloc 2.01's record row and code tables.
+V201 = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_V201=1" in _CONFIG.read_text())
+if V201:
+    FLAGS.append("-DKUI_NATIVE_HEAP_V201=1")
+V201_STARTUP = os.environ.get("KUI_V201_STARTUP")          # Ms. Pac-Man Maze Madness (US)
+V201_CONTROL = os.environ.get("KUI_V201_CONTROL_BUILD")    # the same recipe without TOY_HEAP_V201
 BLOCK_WORDS = 10 if ROUTINE else 9
 U32 = ctypes.c_uint32
 READ = ctypes.CFUNCTYPE(ctypes.c_bool, U32, ctypes.POINTER(U32))
@@ -980,6 +987,143 @@ class FreeCheckTests(unittest.TestCase):
                 print(f"\n  {name} reads per free (blocks, walk, UT without walk): {rows}")
                 self.assertEqual(len({r[2] for r in rows}), 1, "UT: the same whatever the list's length")
                 self.assertLess(rows[0][2], rows[0][1])
+
+
+# syMalloc 2.01's initializer, canonical form 1
+# (docs/evidence/cdda-e1-spec-2026-12-09/v2-canonical.txt): 36 fixed halfwords.
+V201_INITIALIZER = bytes.fromhex("".join(
+    f"{w & 255:02x}{w >> 8:02x}" for w in (
+        0x2fe6, 0x6e53, 0xd348, 0x741f, 0xd248, 0xe5e0, 0x2459, 0xd148, 0x2e59, 0x4f22, 0x2342, 0x2242,
+        0xd446, 0xd247, 0x21e2, 0xe100, 0x6343, 0x2242, 0x2432, 0x1411, 0xb00e, 0x6413, 0xd343, 0x4e09,
+        0xd23d, 0x4e09, 0x4e01, 0x6422, 0x14e1, 0x6132, 0x5011, 0x400b, 0x7420, 0x4f26, 0x000b, 0x6ef6)))
+V201_POOL, V201_POOL_BYTES = 0x8C800000, 0x400000
+CALLER_R5, CALLER_R7 = 0x8C0000A0, 0x8C000050          # IMASK fields 10 and 5, neither the game's
+
+
+@unittest.skipUnless(BUILD and V201 and V201_STARTUP,
+                     "needs KUI_HEAP_RESTART_BUILD (a TOY_HEAP_V201=1 build) and KUI_V201_STARTUP")
+class ReleaseHookV201Tests(unittest.TestCase):
+    """docs/cdda-e1-allocator-spec.md check 4: a syMalloc 2.01 release (the
+    game's own code) through the linked hook, at IMASK 0 and 15, with a
+    pointer and with 0. The game's initializer and the production bottom
+    transaction make the lease; the production free check admits each free.
+    Each free runs twice from the same state: the game's own release, and
+    the release patched to the linked hook. The mask, R5, R8 to R15, the
+    pool and the cells must come back the same."""
+
+    def setup(self, build, mask, hooked):
+        lib = harness()
+        image, _ = program(V201_STARTUP)
+        at = image.find(V201_INITIALIZER)
+        self.assertGreaterEqual(at, 0)
+        self.assertEqual(image.find(V201_INITIALIZER, at + 1), -1)
+        self.assertEqual(at & 3, 0)
+        m = Model(image)
+        m.sr = (m.sr & ~0xF0) | (mask << 4)
+        init = LOAD + at
+        alloc, release = init + 0xE4, init + 0x1B0
+        roles = [m.read(alloc + 0x44 + 4 * i) for i in range(7)]
+        begin_cell, copy_cell, bytes_cell, sentinel, cursor_cell, dispatch_cell, table = roles
+        self.assertLess(sentinel & 0x1FFFFFFF, V201_POOL & 0x1FFFFFFF)
+        self.assertLess(LOAD + len(image), V201_POOL)
+        record = (U32 * 18)(1, 72, 5, 3, len(image), LOAD, init, 0, 0, alloc, release,
+                            dispatch_cell, table, sentinel, cursor_cell, begin_cell, bytes_cell, copy_cell)
+        g = type("G", (), {})()
+        g.m, g.init, g.alloc, g.release, g.sentinel, g.lib = m, init, alloc, release, sentinel, lib
+        g.checks = []
+
+        def read(address, out):
+            try:
+                out[0] = m.read(address)
+                return True
+            except AssertionError:
+                return False
+
+        def call(entry, argument):
+            m.r[4], m.pr, m.r[15] = argument, HALT, GAME_SP
+            m.go(entry, HALT)
+            return m.r[0]
+        g.read_cb, g.call_cb = READ(read), CALL(call)
+        m.r[4], m.r[5], m.pr, m.r[15] = V201_POOL, V201_POOL_BYTES, HALT, GAME_SP
+        m.go(init, HALT)
+        g.lease = (U32 * 34)()
+        self.assertEqual(lib.harness_bottom(g.read_cb, g.call_cb, record, V201_POOL, V201_POOL_BYTES,
+                                            LEASE_BYTES, ctypes.cast(g.lease, ctypes.c_void_p)), 0)
+        identity = (U32 * 16)()
+        self.assertGreaterEqual(lib.harness_setup(g.read_cb, g.lease, identity, 0, 0, 0, 1, 0, 1), 0)
+        g.held = [call(alloc, n) for n in (64, 200, 4096, 32, 1000, 96)]
+        if hooked:
+            self.load_hook(g, build)
+        m.writes.clear()
+        return g
+
+    def load_hook(self, g, build):
+        elf = read_elf(Path(build) / "native-worker.elf")
+        data, sections, symbols = elf[0], elf[3], elf[4]
+        sym = {name.lstrip("_"): value for name, value in symbols.items()}
+        hook = sym["kui_vmu_native_readonly_release_hook"]
+        self.assertEqual(hook[1], 0xA8)
+        code = bytearray(Game.elf_bytes(data, sections, hook[0], hook[1]))
+        moved = {0x8C111000: WORKER_STACK,
+                 sym["kui_vmu_native_readonly_release_resume"][0]: RESUME_CELL,
+                 sym["kui_vmu_native_readonly_release_check"][0]: BP_CHECK}
+        for value, to in moved.items():
+            found = [w for w in range(0, len(code), 4) if int.from_bytes(code[w:w + 4], "little") == value]
+            self.assertEqual(len(found), 1, hex(value))
+            code[found[0]:found[0] + 4] = to.to_bytes(4, "little")
+        g.m.store_block(CODE, bytes(code))
+        g.m.write(RESUME_CELL, g.release + 20)
+        patch = (ctypes.c_uint16 * 6)()
+        self.assertTrue(g.lib.harness_patch((g.release & 0x1FFFFFFF) | 0x80000000, CODE, patch))
+        for i in range(6):
+            g.m.write(g.release + 2 * i, patch[i], 2)
+
+        def check(m):
+            frame = m.r[4]
+            out = (U32 * 4)()
+            code = g.lib.harness_release_check(m.read(frame + 56), m.read(frame + 12), out)
+            self.assertEqual(code, 0, f"the free check refused {m.read(frame + 56):#x}")
+            g.checks.append(out[3])
+            return 0
+        g.m.breaks[BP_CHECK] = check
+
+    def free(self, g, pointer):
+        m = g.m
+        m.r[4], m.r[5], m.r[7], m.pr, m.r[15] = pointer, CALLER_R5, CALLER_R7, HALT, GAME_SP
+        saved = m.r[8:15]
+        m.go(g.release, HALT)
+        self.assertEqual(m.r[8:15], saved)
+        self.assertEqual(m.r[15], GAME_SP)
+        heap = m.block(V201_POOL, V201_POOL_BYTES) + m.block(g.sentinel - 4, 0x34)
+        return (m.sr >> 4) & 15, m.r[5], heap
+
+    def cases(self, build):
+        """(mask, which, own, hooked) for each free."""
+        out = []
+        for mask in (0, 15):
+            for which in (None, 0, 2, 4, 1):           # free(NULL), then pointers
+                own, hooked = self.setup(build, mask, False), self.setup(build, mask, True)
+                pointer = 0 if which is None else own.held[which]
+                self.assertEqual(pointer, 0 if which is None else hooked.held[which])
+                out.append((mask, which, self.free(own, pointer), self.free(hooked, pointer), hooked))
+        return out
+
+    def test_release_through_hook(self):
+        for mask, which, own, hooked, g in self.cases(BUILD):
+            with self.subTest(mask=mask, pointer=which):
+                self.assertEqual(own[0], mask, "the game's own release")
+                self.assertEqual(hooked[0], mask, "the mask comes back through the hook")
+                self.assertEqual(hooked[1], own[1], "R5 holds the saved mask in both")
+                self.assertTrue(hooked[2] == own[2], "the pool and cells equal the game's own release")
+                self.assertEqual(g.checks, [2], "the production free check admitted it")
+        print(f"\n  syMalloc 2.01 through the linked hook: {len(self.cases(BUILD))} frees, mask 0 and 15")
+
+    @unittest.skipUnless(V201_CONTROL, "needs KUI_V201_CONTROL_BUILD (the recipe without TOY_HEAP_V201)")
+    def test_control_hook_loses_the_mask(self):
+        """The control: the hook without mov r0,r5 leaves 2.01 the caller's R5."""
+        wrong = [(mask, which) for mask, which, own, hooked, g in self.cases(V201_CONTROL) if hooked[0] != mask]
+        self.assertTrue(wrong, "the control hook should lose the mask on 2.01")
+        print(f"\n  control hook on syMalloc 2.01: the mask came back wrong in {len(wrong)} of 10 frees")
 
 
 if __name__ == "__main__":

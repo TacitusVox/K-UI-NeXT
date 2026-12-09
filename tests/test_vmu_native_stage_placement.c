@@ -43,7 +43,12 @@ static bool oracle(const struct kui_vmu_native_heap *h,uint32_t image,uint32_t s
        bytes<0x30040u || begin<first || begin>=end_ram || finish>end_ram ||
        (begin<(uint64_t)first+image && first<finish)) return false;
     uint32_t address[3]={arena},length[3]={64u};unsigned count;
-    if(h->family==KUI_VMU_NATIVE_HEAP_TAIL32 && h->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2) {
+    bool dispatch=h->family==KUI_VMU_NATIVE_HEAP_TAIL32 && h->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2;
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01: the reviewed footprint, sentinel-4 for 0x34 and the table for 8. */
+    dispatch=dispatch || (h->family==KUI_VMU_NATIVE_HEAP_V201 && h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V201);
+#endif
+    if(dispatch) {
         if(h->sentinel<4u) return false;
         address[1]=h->sentinel-4u;length[1]=0x34u;
         address[2]=h->dispatch_table;length[2]=8u;count=3u;
@@ -83,8 +88,7 @@ static void direct_cases(void) {
         CHECK(kui_vmu_native_stage_allocation_safe(&h,1578116u,phys(stage)|areas[i],phys(limit)|areas[i],UINT32_C(0x0cc00000)|areas[j],0x400000u));
     }
 }
-static void boundaries(void) {
-    struct kui_vmu_native_heap original=fixture();
+static void boundaries_for(struct kui_vmu_native_heap original) {
     const uint32_t stage=UINT32_C(0x0ce00000),limit=UINT32_C(0x0ce40000);
     /* Sweep every byte where the arena's initial 64 bytes enter/leave stage.
      * A minimal valid arena keeps the tail just after that initial range. */
@@ -124,6 +128,32 @@ static void boundaries(void) {
     CHECK(kui_vmu_native_stage_allocation_safe(&original,0x100000u,stage,old_bss,arena,bytes));
     CHECK(!kui_vmu_native_stage_allocation_safe(&original,0x100000u,stage,limit,arena,bytes));
 }
+static void boundaries(void) {boundaries_for(fixture());}
+#if KUI_NATIVE_HEAP_V201
+/* The same sweeps on a (5,3) fixture: its sentinel and table are RAM
+ * addresses, so each byte of the sentinel-4 span and of the table crosses
+ * both stage bounds. */
+static void v201_cases(void) {
+    struct kui_vmu_native_heap h=fixture();
+    h.family=KUI_VMU_NATIVE_HEAP_V201;h.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+    boundaries_for(h);
+    const uint32_t stage=UINT32_C(0x0ce00000),limit=UINT32_C(0x0ce40000),arena=UINT32_C(0x0cc00000);
+    h.sentinel=limit+4u;CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.sentinel=limit+3u;CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.sentinel=stage-0x30u;CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.sentinel++;CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h=fixture();h.family=KUI_VMU_NATIVE_HEAP_V201;h.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+    h.dispatch_table=limit-8u;CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.dispatch_table=limit;CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.dispatch_table=stage-8u;CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.dispatch_table++;CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    /* Mixed pairs stay refused. */
+    h=fixture();h.family=KUI_VMU_NATIVE_HEAP_V201;h.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2;
+    CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+    h.family=KUI_VMU_NATIVE_HEAP_TAIL32;h.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+    CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+}
+#endif
 static void malformed(void) {
     const uint32_t starts[]={0u,1u,UINT32_C(0x0c000000),UINT32_C(0x0c00ffff),UINT32_C(0x0c010000),
         UINT32_C(0x0c010001),UINT32_C(0x0cc00000),UINT32_C(0x0cfb0000),UINT32_C(0x0cfcffc0),
@@ -275,6 +305,9 @@ static void arena_cases(void) {
 }
 int main(int argc,char **argv) {
     direct_cases();boundaries();malformed();direct32_cases();arena_cases();
+#if KUI_NATIVE_HEAP_V201
+    v201_cases();
+#endif
     for(int i=1;i<argc;i++) actual_record(argv[i]);
     printf("Native temporary-stage placement: %u checks passed%s\n",checks,argc>1?" including actual cached heap geometry":"");
     return 0;

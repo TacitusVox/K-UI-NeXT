@@ -32,7 +32,12 @@ static bool oracle(const struct kui_vmu_native_heap *h,uint32_t image,
      * payload: retained header/payload, placeholder header, allocator state. */
     uint32_t at[4]={arena,arena+(uint32_t)retained};
     uint64_t count[4]={retained,32u};unsigned intervals;
-    if(h->family==KUI_VMU_NATIVE_HEAP_TAIL32 && h->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2) {
+    bool dispatch=h->family==KUI_VMU_NATIVE_HEAP_TAIL32 && h->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2;
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01: the reviewed footprint, sentinel-4 for 0x34 and the table for 8. */
+    dispatch=dispatch || (h->family==KUI_VMU_NATIVE_HEAP_V201 && h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V201);
+#endif
+    if(dispatch) {
         if(h->sentinel<4u) return false;
         at[2]=h->sentinel-4u;count[2]=0x34u;at[3]=h->dispatch_table;count[3]=8u;intervals=4u;
     } else if(h->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && h->layout==KUI_VMU_NATIVE_HEAP_DIRECT) {
@@ -91,8 +96,35 @@ static void direct32_cases(void) {
     }
     CHECK(!kui_vmu_native_stage_bottom_allocation_safe(&h,image,stage,end,UINT32_C(0x0c10ffe0),bytes));
 }
+#if KUI_NATIVE_HEAP_V201
+/* A (5,3) fixture whose sentinel and table are RAM addresses: each byte of
+ * the sentinel-4 span and of the table crosses both stage bounds. */
+static void v201_cases(void) {
+    const uint32_t begin=UINT32_C(0x0c300000),bytes=UINT32_C(0x00d00000),image=0x100000u;
+    const uint32_t stage=UINT32_C(0x0ce00000),end=UINT32_C(0x0cea0000);
+    const uint32_t bounds[2]={stage,end};
+    struct kui_vmu_native_heap h=fixture();
+    h.family=KUI_VMU_NATIVE_HEAP_V201;h.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+    CHECK(kui_vmu_native_stage_bottom_allocation_safe(&h,image,stage,end,begin,bytes));
+    for(unsigned a=0;a<3u;a++) for(unsigned c=0;c<3u;c++) for(unsigned b=0;b<2u;b++)
+        for(int d=-96;d<=96;d++) {
+            struct kui_vmu_native_heap t=h;t.sentinel=(bounds[b]+(uint32_t)d+4u)|aliases[c];
+            compare(&t,image,stage|aliases[a],end|aliases[a],begin|aliases[c],bytes);
+            t=h;t.dispatch_table=(bounds[b]+(uint32_t)d)|aliases[c];
+            compare(&t,image,stage|aliases[a],end|aliases[a],begin|aliases[c],bytes);
+        }
+    struct kui_vmu_native_heap t=h;t.sentinel=end+4u;
+    CHECK(kui_vmu_native_stage_bottom_allocation_safe(&t,image,stage,end,begin,bytes));
+    t.sentinel--;CHECK(!kui_vmu_native_stage_bottom_allocation_safe(&t,image,stage,end,begin,bytes));
+    t=h;t.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2;
+    CHECK(!kui_vmu_native_stage_bottom_allocation_safe(&t,image,stage,end,begin,bytes));
+}
+#endif
 int main(void) {
     direct32_cases();
+#if KUI_NATIVE_HEAP_V201
+    v201_cases();
+#endif
     struct kui_vmu_native_heap h=fixture();
     const uint32_t begin=UINT32_C(0x0c300000),bytes=UINT32_C(0x00d00000),image=0x100000u;
     const uint32_t retained=KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES+32u;

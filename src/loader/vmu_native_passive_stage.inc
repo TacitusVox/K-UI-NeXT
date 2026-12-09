@@ -158,8 +158,15 @@ static uint16_t readonly_init_window[6],readonly_release_window[10];
 static bool readonly_release_replay_valid(void) {
     uint32_t address=native_heap.release|0x80000000u;
     const uint16_t *op=(const void *)(uintptr_t)address;
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01 keeps the saved mask in R5 (mov r0,r5), the reviewed
+     * build in R7; the release hook writes both. */
+    const uint16_t save=native_heap.family==KUI_VMU_NATIVE_HEAP_V201?0x6503u:0x6703u;
+#else
+    const uint16_t save=0x6703u;
+#endif
     if(op[0]!=0x0002u || (op[1]&0xff00u)!=0x9300u || op[2]!=0x4009u ||
-       op[3]!=0x4009u || op[4]!=0xc90fu || op[5]!=0x6703u ||
+       op[3]!=0x4009u || op[4]!=0xc90fu || op[5]!=save ||
        op[6]!=0x0002u || op[7]!=0x2039u || op[8]!=0xcbf0u || op[9]!=0x400eu) return false;
     uint32_t literal=address+6u+2u*(op[1]&255u);
     return literal>=KUI_RETAIL_EXEC_ADDRESS && literal-KUI_RETAIL_EXEC_ADDRESS<=exec_bytes-2u &&

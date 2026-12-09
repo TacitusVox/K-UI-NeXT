@@ -28,7 +28,12 @@ static bool excludes_stage(uint32_t address,uint32_t bytes,uint32_t stage,uint32
  * Reject invented/mixed families instead of inventing such absent objects. */
 static bool allocator_state_excludes_stage(const struct kui_vmu_native_heap *heap,
     uint32_t stage,uint32_t stage_end) {
-    if(heap->family==KUI_VMU_NATIVE_HEAP_TAIL32 && heap->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2)
+    /* syMalloc2.01 has the reviewed build's cells, dispatch cell and table. */
+    if((heap->family==KUI_VMU_NATIVE_HEAP_TAIL32 && heap->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2)
+#if KUI_NATIVE_HEAP_V201
+       || (heap->family==KUI_VMU_NATIVE_HEAP_V201 && heap->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V201)
+#endif
+       )
         return heap->sentinel>=4u &&
             excludes_stage(heap->sentinel-4u,0x34u,stage,stage_end) &&
             excludes_stage(heap->dispatch_table,8u,stage,stage_end);

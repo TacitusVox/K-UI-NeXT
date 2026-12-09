@@ -238,11 +238,20 @@ native-placement-host-tests: $(BUILD)/stage.elf $(BUILD)/native-worker.bin
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 tests/test_vmu_native_stage_bottom.c \
 	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom
+	# docs/cdda-e1-allocator-spec.md check 7: both again with syMalloc 2.01's (5,3).
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 tests/test_vmu_native_stage_placement.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-placement-v201
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-placement-v201 tests/fixtures/native-cache/ps2.nvr
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_HEAP_V201=1 tests/test_vmu_native_stage_bottom.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom-v201
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom-v201
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_heap_bottom.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-bottom
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_heap_bottom_code.c -o $(BUILD)/test-heap-bottom-code
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom-code
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 tests/test_vmu_native_heap_bottom_code.c -o $(BUILD)/test-heap-bottom-code-v201
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom-code-v201
 	python3 tests/test_vmu_native_heap_execution.py --build $(BUILD) \
 	 $(if $(STARTUP),--ps2 '$(STARTUP)',) $(if $(SKIES_STARTUP),--skies '$(SKIES_STARTUP)',) \
 	 $(if $(SA2_STARTUP),--sa2 '$(SA2_STARTUP)',) $(if $(GRANDIA2_STARTUP),--grandia2 '$(GRANDIA2_STARTUP)',) \

@@ -16,6 +16,17 @@
 #define KUI_VMU_NATIVE_HEAP_DIRECT32 3u
 #define KUI_VMU_NATIVE_HEAP_DISPATCH2 1u
 #define KUI_VMU_NATIVE_HEAP_DIRECT 2u
+/* syMalloc2.01 (docs/cdda-e1-allocator-spec.md): the reviewed dispatch-table
+ * heap and cells, with its own code shape and a jsr from its initializer
+ * into release. Its own family and layout keep every check that names only
+ * TAIL32 closed until it is taught. Only KUI_NATIVE_HEAP_V201 builds know it. */
+#if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+#define KUI_VMU_NATIVE_HEAP_V201 5u
+#define KUI_VMU_NATIVE_HEAP_LAYOUT_V201 3u
+#define KUI_VMU_NATIVE_HEAP_IS_V201(family) ((family)==KUI_VMU_NATIVE_HEAP_V201)
+#else
+#define KUI_VMU_NATIVE_HEAP_IS_V201(family) 0
+#endif
 #define KUI_VMU_NATIVE_HEAP_FREE_LIMIT 1024u
 enum kui_vmu_native_heap_result {
     KUI_VMU_NATIVE_HEAP_NONE=0, KUI_VMU_NATIVE_HEAP_FOUND=1,
@@ -51,7 +62,8 @@ struct kui_vmu_native_heap_call {uint32_t load,call,return_pr,entry_begin,entry_
 static inline bool kui_vmu_native_heap_call_is_tail(const struct kui_vmu_native_heap *heap,
     const struct kui_vmu_native_heap_call *call) {
     return KUI_NATIVE_TAIL_HEAP_PROOF &&
-        (heap->family==KUI_VMU_NATIVE_HEAP_TAIL32 || heap->family==KUI_VMU_NATIVE_HEAP_DIRECT32) &&
+        (heap->family==KUI_VMU_NATIVE_HEAP_TAIL32 || heap->family==KUI_VMU_NATIVE_HEAP_DIRECT32 ||
+         KUI_VMU_NATIVE_HEAP_IS_V201(heap->family)) &&
         heap->initializer_slot && !((call->load|call->call)&1u) &&
         heap->image_bytes>=6u && heap->image_bytes<=UINT32_MAX-heap->load &&
         call->load>=heap->load && call->load-heap->load<=heap->image_bytes-2u &&

@@ -92,6 +92,79 @@ static void authored(void) {
         CHECK(!kui_vmu_native_heap_bottom_code_valid(&h,NULL,&s));
     }
 }
+#if KUI_NATIVE_HEAP_V201
+/* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 5, checks 2 and 5): the
+ * record row and the code tables on an authored module built from the
+ * canonical words. Targeted refusals only, no bit mutants (the owner, 8 Dec). */
+static unsigned v201_checks;
+static struct kui_vmu_native_heap v201_fixture(struct source *s,uint32_t alias,uint16_t pad) {
+    memset(s->data,0,s->bytes);s->load=alias|UINT32_C(0x0c010000);s->reads=s->fail_at=0u;
+    struct kui_vmu_native_heap h={
+        .version=1u,.bytes=sizeof(h),.family=KUI_VMU_NATIVE_HEAP_V201,
+        .layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201,.image_bytes=(uint32_t)s->bytes,.load=s->load,
+        .initializer=s->load+0x100u,.initializer_slot=s->load+0x80u,.initializer_target=s->load+0x100u,
+        .allocate=s->load+0x1e4u,.release=s->load+0x2b0u,
+        .dispatch_cell=alias|UINT32_C(0x0c6ffffc),.dispatch_table=s->load+0x700u,
+        .sentinel=alias|UINT32_C(0x0c700000),.cursor_cell=alias|UINT32_C(0x0c700020),
+        .begin_cell=alias|UINT32_C(0x0c700024),.bytes_cell=alias|UINT32_C(0x0c700028),
+        .begin_copy_cell=alias|UINT32_C(0x0c70002c)};
+    for(unsigned i=0;i<sizeof(heap_v201_allocate_words)/sizeof(heap_v201_allocate_words[0]);i++)
+        put16(s,h.allocate+2u*i,heap_v201_allocate_words[i]);
+    for(unsigned i=0;i<sizeof(heap_v201_release_words)/sizeof(heap_v201_release_words[0]);i++)
+        put16(s,h.release+2u*i,heap_v201_release_words[i]);
+    const uint32_t roles[7]={h.begin_cell,h.begin_copy_cell,h.bytes_cell,h.sentinel,
+        h.cursor_cell,h.dispatch_cell,h.dispatch_table};
+    for(unsigned i=0;i<7u;i++)put32(s,h.allocate+0x44u+4u*i,roles[i]);
+    put16(s,h.release+0xb6u,pad);
+    put32(s,h.release+0xb8u,h.dispatch_cell);put32(s,h.release+0xbcu,h.cursor_cell);
+    return h;
+}
+static bool v201_refused(struct source *s,const struct kui_vmu_native_heap *h,uint32_t address,uint16_t value) {
+    uint16_t saved=get16(s,address);put16(s,address,value);
+    bool refused=!kui_vmu_native_heap_bottom_code_valid(h,source_read,s);
+    put16(s,address,saved);++v201_checks;return refused;
+}
+static void v201(void) {
+    uint8_t data[0x1000];struct source s={data,sizeof(data),0u,0u,0u};
+    const uint32_t aliases[3]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
+    const uint16_t pads[2]={0u,UINT16_MAX};
+    CHECK(sizeof(heap_v201_allocate_words)==0xccu && sizeof(heap_v201_release_words)==0xb6u);
+    for(unsigned a=0;a<3u;a++)for(unsigned pad=0;pad<2u;pad++) {
+        struct kui_vmu_native_heap h=v201_fixture(&s,aliases[a],pads[pad]);
+        /* The row admits (5,3); its pad at release+B6 is never read. */
+        CHECK(kui_vmu_native_heap_metadata_valid(&h));
+        CHECK(kui_vmu_native_heap_bottom_code_valid(&h,source_read,&s));
+        /* Check 2's four targeted refusals. */
+        CHECK(v201_refused(&s,&h,h.allocate+0x1au,0x6544u));
+        CHECK(v201_refused(&s,&h,h.release+0x40u,0x3547u));
+        CHECK(v201_refused(&s,&h,h.allocate+0x4cu,0x0029u));
+        CHECK(v201_refused(&s,&h,h.release+0x0au,0x6703u));
+        /* The release literals and the reviewed tables at this module. */
+        CHECK(v201_refused(&s,&h,h.release+0xb8u,0u));
+        CHECK(v201_refused(&s,&h,h.release+0xbcu,0u));
+        struct kui_vmu_native_heap bad=h;bad.family=KUI_VMU_NATIVE_HEAP_TAIL32;
+        bad.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2;bad.allocate-=2u;
+        CHECK(!kui_vmu_native_heap_bottom_code_valid(&bad,source_read,&s));
+        /* Check 5: the row refuses (5,1), (1,3), allocate at +0xE2, an
+         * unaligned initializer and a dispatch cell other than sentinel-4. */
+        bad=h;bad.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2;CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        bad=h;bad.family=KUI_VMU_NATIVE_HEAP_TAIL32;CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        bad=h;bad.allocate-=2u;CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        bad=h;bad.initializer+=2u;bad.allocate+=2u;bad.release+=2u;bad.initializer_target+=2u;
+        CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        s.reads=0u;CHECK(!kui_vmu_native_heap_bottom_code_valid(&bad,source_read,&s));CHECK(!s.reads);
+        bad=h;bad.dispatch_cell-=4u;CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        bad=h;bad.image_bytes=phys(h.initializer)-phys(h.load)+0x26fu;CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        bad=h;bad.layout=4u;bad.family=7u;CHECK(!kui_vmu_native_heap_metadata_valid(&bad));
+        /* A failed read refuses. */
+        s.reads=0u;CHECK(kui_vmu_native_heap_bottom_code_valid(&h,source_read,&s));
+        unsigned reads=s.reads;s.reads=0u;s.fail_at=reads;
+        CHECK(!kui_vmu_native_heap_bottom_code_valid(&h,source_read,&s));s.fail_at=0u;
+        CHECK(!kui_vmu_native_heap_bottom_code_valid(&h,NULL,&s));
+        ++v201_checks;
+    }
+}
+#endif
 static uint8_t *file(const char *path,size_t *bytes) {
     FILE *f=fopen(path,"rb");CHECK(f);CHECK(!fseek(f,0,SEEK_END));
     long n=ftell(f);CHECK(n>0 && n<=0xc00000);rewind(f);
@@ -110,6 +183,10 @@ static void real(const char *program,const char *record) {
 }
 int main(int argc,char **argv) {
     CHECK(!(argc%2==0));authored();
+#if KUI_NATIVE_HEAP_V201
+    v201();
+    printf("syMalloc 2.01: %u targeted cases\n",v201_checks);
+#endif
     for(int i=1;i+1<argc;i+=2)real(argv[i],argv[i+1]);
     printf("Native bottom allocator code: %u checks, %u bit mutants refused, %u external originals accepted\n",checks,mutants,real_inputs);
     return 0;

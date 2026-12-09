@@ -26,6 +26,16 @@
 #ifndef KUI_NATIVE_DATA_WORD_PROOF
 #define KUI_NATIVE_DATA_WORD_PROOF 0
 #endif
+/* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.2): bit 31 of the same
+ * word says the reader takes family-5 records. It is not an exit family:
+ * kui_native_exit_rules_allowed masks it off with K-UI's bits above, and
+ * K-UI reads it with its own mask below. K-UI withdraws the rule by
+ * KUI_NATIVE_HEAP_V201_ALLOWED 0 (its default; 1 for games_retail.o only),
+ * with no new reader. */
+#define KUI_NATIVE_HEAP_V201_BIT 0x80000000
+#ifndef KUI_NATIVE_HEAP_V201_ALLOWED
+#define KUI_NATIVE_HEAP_V201_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -48,6 +58,12 @@ static inline uint32_t kui_native_exit_rules_published(const void *module,size_t
  * and K-UI's own, and none unless the module is the combined reader. */
 static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t bytes,bool dual) {
     return dual?kui_native_exit_rules_published(module,bytes)&(uint32_t)(KUI_NATIVE_EXIT_RULE_KUI_BITS):0u;
+}
+/* Whether K-UI may build and admit syMalloc2.01 records for this module:
+ * the combined reader only, where it publishes bit 31. */
+static inline bool kui_native_heap_v201_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_HEAP_V201_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_V201_BIT)!=0u;
 }
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the

@@ -143,6 +143,14 @@ static bool heap_schema(const struct kui_vmu_native_resolution *r) {
      * absent dispatch words must have the direct family's exact geometry. */
     if(h->family==KUI_VMU_NATIVE_HEAP_DIRECT32)
         return kui_vmu_native_heap_metadata_valid(h) && h->initializer_slot;
+#if KUI_NATIVE_HEAP_V201
+    /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.3): its own family and
+     * layout, its slot, and a direct start-up call only. A tail-form call
+     * is kind 4 for it too, and no record of one is decoded. */
+    if(h->family==KUI_VMU_NATIVE_HEAP_V201)
+        return h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V201 && kui_vmu_native_heap_metadata_valid(h) &&
+            h->initializer_slot && !kui_vmu_native_heap_call_is_tail(h,&r->call);
+#endif
     return h->family==KUI_VMU_NATIVE_HEAP_TAIL32 && h->layout==KUI_VMU_NATIVE_HEAP_DISPATCH2 &&
         (h->initializer_slot || (!h->initializer_target &&
          r->call.return_pr==r->call.call+4u && r->call.entry_bytes));

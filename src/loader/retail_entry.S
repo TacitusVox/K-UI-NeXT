@@ -225,7 +225,13 @@ _start:
 #include "kui/native_exit_rule_capability.h"
     .section .armada_all_on_capability,"a"
     .ascii KUI_NATIVE_EXIT_RULE_MAGIC
+#if KUI_NATIVE_HEAP_V201
+    /* Bit 31: this reader also takes syMalloc2.01 records (family 5,
+     * docs/cdda-e1-allocator-spec.md 3.2). It is not an exit family. */
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT
+#else
     .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS
+#endif
 #endif
 #if KUI_NATIVE_SURVEY_EXTENDED_SDK
 #include "kui/native_sdk_proof_capability.h"
