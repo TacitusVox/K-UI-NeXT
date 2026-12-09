@@ -64,10 +64,17 @@ Later on 8 December:
   the music is expected to stop after it until H2-B
   ([delivery](cdda-h2a-delivery.md)). On the console, 9 December
   ([result](cdda-h2a-result.md)): Boku Doraemon and Rayblade played with
-  no page, and asked for no CD track (whether either started again is
-  asked). Sengoku Turb F.I.D is a disc of several programs: its menu hands
-  each part to a loader program, whose read over the reader's memory is
-  refused by design. It joins those discs below.
+  no page, and asked for no CD track. Sengoku Turb F.I.D is a disc of
+  several programs: its menu hands each part to a loader program, whose
+  read over the reader's memory is refused by design. It joins those
+  discs below. A second Doraemon run the same day: its soft reset started
+  the game again through H2-A with no page (HEAP RESTARTS 1)
+  ([result, 3a](cdda-h2a-result.md#3a-doraemons-soft-reset-a-second-run-9-december-2026)).
+
+On 9 December the group table below was counted again under K-UI
+`945f4e0a836c`, and the SDK libraries of groups E and F were counted from
+the programs themselves (Stage 3). Counts only
+([evidence](evidence/cdda-coverage-plan-2026-12-09/README.md)).
 
 The owner, 4 December 2026: "Give me an updated plan. I want to eventually
 cover all CDDA games."
@@ -76,16 +83,22 @@ Labels, kept apart throughout:
 - **[console]**: the owner's reports and words, as recorded in the repository;
 - **[count]**: my recount over the corpus tables of 20 November
   (`evidence/cdda-coverage-plan-2026-12-04/coverage.py`, its output
-  `coverage.txt`): host readings of each program's structure, necessary and
+  `coverage.txt`), and from 9 December over K-UI `945f4e0a836c`'s gates
+  and the programs' library banners
+  (`evidence/cdda-coverage-plan-2026-12-09/tally.py`, its output
+  `tally.txt`): host readings of each program's structure, necessary and
   not sufficient;
 - **[code]**: read in the source;
 - **[doc]**: a quoted record;
 - **[inference]** and **[estimate]**: reasoning, not checked against anything;
 - **[idea]**: a possibility nobody has reviewed.
 
-No game program of the 426 is on this machine (only the sound drivers and the
-two Toy Commander programs, in the scratchpad). Nothing here is
-original-backed.
+When this plan was first written no game program of the 426 was on this
+machine. The owner uploaded them again on 5 December
+(`evidence/cd-audio-corpus-2026-11-20/reupload-2026-12-05.txt`); the
+studies since, and the library counts of 9 December, read the original
+programs on the host. Nothing here ran on a console unless marked
+[console].
 
 ## Short answer
 
@@ -98,14 +111,17 @@ original-backed.
    library that have CD audio tracks (80 after its pool rule). The other 344
    are stopped before the music is ever asked, by five different checks of
    the game's program (Where each disc stands). Toy Racer is one of them.
+   *Update, 9 December:* under K-UI `945f4e0a836c` the count is 114 (its
+   rules took in 24 of group B and 9 of D); 312 are stopped.
 3. **So "every CDDA game" is three kinds of work, of unlike size:**
    - finish the 82 (about fourteen soundtrack titles there have never been
      tried);
-   - widen the door for 133 more, whose programs fail checks that the
-     virtual VMU needs. Whether music needs them is the first thing to
-     study;
-   - the far half, 211 discs that have no Background worker of any kind
-     today. Music for them waits on work that is larger than CD music.
+   - widen the door for 133 more (102 on 9 December), whose programs
+     fail checks that the virtual VMU needs. Whether music needs them is
+     the first thing to study;
+   - the far half, 211 discs (210 on 9 December) that have no Background
+     worker of any kind today. Music for them waits on work that is
+     larger than CD music.
 4. **Next, in this order:** the owner tries the untried games of the 82 on
    the file already on the card (no build); I study the 133 on the host,
    which needs the game programs uploaded again; then one fix or one
@@ -137,18 +153,28 @@ original-backed.
 ## Where each disc stands [count]
 
 Each disc is put in the first group whose check it fails, in the order a
-music reader with Virtual VMU Off would need them. Every disc is listed by
-group in `evidence/cdda-coverage-plan-2026-12-04/coverage.txt`.
+music reader with Virtual VMU Off would need them. Counted again on
+9 December under K-UI `945f4e0a836c` (round D-1's rules), sorted as the
+stops study sorts them. Every disc is listed by group in
+`evidence/cdda-coverage-plan-2026-12-09/tally.txt` (sections 6 and 8); the
+4 December listing is `evidence/cdda-coverage-plan-2026-12-04/coverage.txt`.
 
-| Group | What stands in the way | Discs | With 4+ tracks |
-|---|---|---:|---:|
-| A | Nothing: K-UI offers the CD music reader today | 82 | 45 |
-| B | Only the exit check fails | 39 | 20 |
-| C | The worker's memory cannot be placed: the game's pool covers its program (28), is too small (7), or fails this and the exit check (16) | 51 | 16 |
-| D | No controller hook found, so the music has no heartbeat | 43 | 15 |
-| E | The game's heap family or its start-up call is not found: no memory for a worker | 148 | 63 |
-| F | No card-interrupt family: no New reader at all | 63 | 24 |
-| | | 426 | 183 |
+| Group | What stands in the way | Discs | With 4+ tracks | 4 December |
+|---|---|---:|---:|---:|
+| A | Nothing: K-UI offers the CD music reader today | 114 | 64 | 82 (45) |
+| B | Only the exit check fails | 25 | 13 | 39 (20) |
+| C | The worker's memory cannot be placed: the game's pool covers its program, is too small, or meets the reader's stage | 45 | 11 | 51 (16) |
+| D | No controller hook, or no layout rule for it, so the music has no heartbeat | 32 | 9 | 43 (15) |
+| E | The game's heap family or its start-up call is not found: no memory for a worker | 147 | 62 | 148 (63) |
+| F | No card-interrupt family: no New reader at all | 63 | 24 | 63 (24) |
+| | | 426 | 183 | |
+
+Moves since 4 December [count]: B to A 24, D to A 9, D to B 2, C to B 9,
+A to C 2, B to C 1, E to A 1 (the rounds since: round 1, the data-word
+proof, A2's pool rule and round D-1; which rule moved each disc is not
+counted here). Group A is still
+an upper bound: K-UI makes checks the host does not, and the console has
+refused or stopped some of it (Stage 1).
 
 What the checks are for [code]:
 - **Exit check (B).** The worker hooks the places where a game leaves:
@@ -169,21 +195,23 @@ older K-UI, `4d4dcff77494`): B, and all but a few of C, D and E, launch on
 the standalone New reader, which has no worker and no player. F's discs stop
 at the reader's stop screen or are refused.
 
-By sound driver:
+By sound driver (9 December groups):
 
 | Group | MANATEE | AUDIO64 | Both | AICADRV | Visual Concepts |
 |---|---:|---:|---:|---:|---:|
-| A | 56 | 10 | 15 | 1 | 0 |
-| B | 30 | 2 | 6 | 1 | 0 |
-| C | 25 | 13 | 12 | 1 | 0 |
-| D | 31 | 4 | 6 | 2 | 0 |
-| E | 46 | 61 | 38 | 3 | 0 |
+| A | 86 | 11 | 16 | 1 | 0 |
+| B | 15 | 2 | 6 | 2 | 0 |
+| C | 21 | 13 | 11 | 0 | 0 |
+| D | 20 | 4 | 6 | 2 | 0 |
+| E | 46 | 60 | 38 | 3 | 0 |
 | F | 41 | 1 | 5 | 13 | 3 |
 
-Sixteen discs carry an AUDIO64 MIDI/DA hybrid build (A 2, D 2, E 12). Where
-that is the driver that runs, the reader stays silent today.
+Sixteen discs carry an AUDIO64 MIDI/DA hybrid build (A 2, D 2, E 12, by
+the 4 December groups). Where that is the driver that runs, the reader
+stays silent today.
 
-Soundtrack games by group, as examples:
+Soundtrack games by group, as examples (the 4 December groups; several of
+B's and D's are in A now, see `tally.txt` section 8):
 - **B:** Toy Racer, Giga Wing, POD 2, Unreal Tournament (US), MagForce Racing,
   Monaco Grand Prix 2 Online, Sega GT (PAL), F1 World Grand Prix (J),
   Seimataisen, Boku no Tennis Jinsei.
@@ -380,7 +408,7 @@ reached at a real game's pace of calls. A failing sector among good ones
 is left as it is today. A module-only round against K-UI `8e1161da2808`,
 three games.
 
-### Stage 2: widen the door (groups B, C and D: 133 discs, 51 with soundtracks)
+### Stage 2: widen the door (groups B, C and D: 133 discs, 51 with soundtracks; 102 and 33 on 9 December)
 
 These programs lack what the virtual VMU needs. The roadmap's premise is that
 music needs less (its step 6); no check has tested that premise yet. **A
@@ -409,13 +437,14 @@ A game brought in this way gets music, with saves on a real VMU. Whether it
 also gets the stream reader's loading depends on the way chosen: a lease for
 music alone has no loading window.
 
-### Stage 3: the far half (groups E and F: 211 discs, 87 with soundtracks)
+### Stage 3: the far half (groups E and F: 211 discs, 87 with soundtracks; 210 and 86 on 9 December)
 
 These games have no Background worker today, with or without music. What
 they lack is shared New-reader work (the roadmap's section 3), not CD music
 work:
-- **E (148):** no heap family found (78), or the family found but not its
-  start-up call (70). [idea] For those 70 a worker might ask the game's own
+- **E (148; 147 on 9 December):** no heap family found (78; on
+  9 December 62, and 15 with more than one candidate), or the family found
+  but not its start-up call (70). [idea] For those 70 a worker might ask the game's own
   allocator for its memory after start-up, in place of redirecting the
   start-up call. Nobody has reviewed this.
 - **F (63):** no card-interrupt family. Many are early titles of 1998 and
@@ -425,6 +454,25 @@ Proposed: a sizing study only, after Stage 2's study, with the same uploaded
 programs: how many SDK families cover how many of the 211. Not estimated
 before that. It may show a few families that open dozens of discs, or one
 family a disc.
+
+**The libraries, counted 9 December** [count]
+([evidence](evidence/cdda-coverage-plan-2026-12-09/README.md),
+`tally.txt` sections 2, 4 and 7). The banners in each program's boot file,
+by the gate that fails. This counts; it does not size a fix:
+
+| Group, gate | Discs | What they carry |
+|---|---:|---|
+| E, no heap family found | 62 | 59 carry one library set: Shinobi 1.68 with syMalloc 2.01. Group A has 14 Shinobi 1.68 programs, B to D 4. The other 3 are Shinobi 1.42 |
+| E, heap family found, start-up call not found | 70 | Spread: Shinobi 1.42 to 2.25, syMalloc 1.35 (35), 1.50 (11), 2.01 (19), none (5). 33 are Shinobi 1.43 |
+| E, more than one heap candidate | 15 | Shinobi 1.42 to 1.73, syMalloc 1.35 (10), 1.50 (4), 2.01 (1) |
+| F, card-interrupt family found and refused | 46 | Early SDK: Shinobi 1.08 to 1.37 (41) or 1.43 (5); every one has syInt 1.02 to 1.10, a version no program of A to E has (A to E carry 1.35, 1.50 or 2.0x) |
+| F, no family found | 17 | 16 carry no Shinobi banner: the Shenmue programs (13: Shenmue, Shenmue II, US Shenmue, What's Shenmue, Ys Game Works) and NexGenOS (3: Floigan Bros. twice, Ooga Booga). 1 is Shinobi 1.03 |
+
+So [count]: one library set accounts for 59 of E's 62 "no heap family"
+discs, and the early SDK (syInt before 1.35) accounts for all 46 of F's
+refused discs. The 70 whose start-up call is not found share no single
+version. Whether one rule per set would open those discs is the sizing
+study's question, not answered here.
 
 ### Everyday use, and where it fits
 
