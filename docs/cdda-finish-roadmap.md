@@ -12,6 +12,11 @@ night". Written on Opus at max effort, ultracode off.
 by evidence, not by the owner's ear ([Evidence levels](#evidence-levels)).
 The sweep is down to one launch.
 
+**Result, the same evening:** POD SpeedZone, Aqua GT, the PAL MDK2 and
+Toy Ranger ran well and played, with no ring run dry. Speed Devils Online
+crashed reaching its start screen and is shelved
+([result](cdda-class-launch-result.md)). The counts below include it.
+
 **Correction, the same day:** the first version listed both MDK2 discs as
 out of reach. The US disc plays its music on its own adapter, as the owner
 confirmed [record: `armada-ce-reader-test.md`, `accepted-progress.md`].
@@ -40,17 +45,17 @@ Labels: [console] a console result; [count] a host count over the owner's
    CD tracks) is expected to play by evidence, or is recorded as out of
    reach with the reason.
 2. **Today, by evidence** [console, inference]:
-   - **36 soundtrack discs should play their music.** 26 were heard (21
-     games): 25 on the CD music reader, and the US MDK2 on its own
+   - **39 soundtrack discs should play their music.** 29 were heard (23
+     games): 28 on the CD music reader, and the US MDK2 on its own
      adapter. The other 10 are regional copies and trials of games heard.
    - **About 70 discs should run with nothing to play:** 16 shown, about 54
      by evidence.
-   - **12 are uncertain** (a known risk), and **24 won't play their music
+   - **8 are uncertain** (a known risk), and **25 won't play their music
      on this reader yet.**
    - **The other 284 are refused CD music.** Most launch with CD music
      Off, without their CD tracks.
 
-   So the soundtrack games K-UI offers today are about the 21 heard. More
+   So the soundtrack games K-UI offers today are about the 23 heard. More
    need the rules and designs below, not more testing.
 3. **Fable is needed for two design studies, and a third if wanted:**
    - **F-1.** Learn the game's memory pool while it runs (group E). This
@@ -67,7 +72,7 @@ Labels: [console] a console result; [count] a host count over the owner's
    max effort and ends in a written spec. Opus builds from each spec.
 4. **Opus can do everything else.** The records name no CD music step that
    ran on Fable [record]. Opus's share:
-   - reading the one launch owed (POD SpeedZone);
+   - reading the one launch owed (POD SpeedZone; done 9 December);
    - a second room round;
    - the exit and layout rules left in groups B and D;
    - the sound-channel rule;
@@ -75,26 +80,26 @@ Labels: [console] a console result; [count] a host count over the owner's
    - the measurements and every build;
    - the everyday module.
 
-   That work reaches up to 62 more soundtrack discs [count, upper
+   That work reaches up to 58 more soundtrack discs [count, upper
    bound]. Some of the early SDK's discs then wait for F-1 as well.
 5. **19 soundtrack discs need work for each title, not a shared rule.**
    They are group E's 16 that never start the SDK's allocator and group
    C's 3 small pools. Each needs a map of the console's RAM, then a memory
    plan of its own: about two console rounds a title [estimate]. Opus can
    do them, title by title, if the owner wants them.
-6. **14 soundtrack discs are out of reach for CD music.** 8 fail with CD
-   music Off too, or run on their own modules. Speed Devils' 3 are
-   shelved. L.O.L.'s program is too large. 1 has no allocator K-UI knows,
+6. **15 soundtrack discs are out of reach for CD music.** 8 fail with CD
+   music Off too, or run on their own modules. Speed Devils' 3 and Speed
+   Devils Online are shelved. L.O.L.'s program is too large. 1 has no allocator K-UI knows,
    and 1 has no card-interrupt family ([Out of reach](#out-of-reach)).
 7. **Before the reset (Opus only),** four steps:
-   - one launch by the owner (POD SpeedZone), with no build;
+   - one launch by the owner (POD SpeedZone), with no build (done);
    - reading its report;
    - the second room round's study and spec;
    - the host study of what is left in groups B and D.
 
    Two Fable briefs can be written as well, so that each Fable session
    starts on its design question ([Phase 1](#phase-1-opus-now-until-the-reset)).
-8. **Console rounds left: about 16 to 35,** one behaviour change each,
+8. **Console rounds left: about 15 to 33,** one behaviour change each,
    then 1 or 2 for the everyday module [estimate]. Work for single titles
    comes on top. This is a lower bound: AUDIO64 took eight rounds where
    two or three were planned [record].
@@ -120,13 +125,13 @@ Group A's 70 soundtrack discs:
 
 | Standing | Discs |
 |---|---:|
-| Play [console]. 25 on the CD music reader: Heisei Mahjong breaks up; Ms. Pac-Man had one silence; Monaco is shown by its report only. The US MDK2 on its own adapter (the owner) | 26 |
+| Play [console]. 28 on the CD music reader (POD SpeedZone, Aqua GT, the PAL MDK2 and Toy Ranger on 9 December): Heisei Mahjong breaks up; Ms. Pac-Man had one silence; Monaco is shown by its report only. The US MDK2 on its own adapter (the owner) | 29 |
 | Asked for no CD track (Maken X ×3, Kitahe, Seimataisen) | 5 |
-| Not tried: 10 regional copies and trials of games that play, Toy Ranger, Speed Devils Online, Aqua GT, Looney Tunes, the PAL MDK2 | 15 |
+| Not tried: 10 regional copies and trials of games that play, Looney Tunes | 11 |
 | Silent: the game leaves no two stream ports for the music (Bangai-O ×3, Boku no Tennis, Coaster Works ×2, Jet Coaster Dream 1 and 2) | 8 |
 | Fail with CD music Off too (Dorimaga GD 1, DreamOn 4, Generator US, Panzer Front, Quake III ×2, Freestyle), or run on their own modules (Smash Pack) | 8 |
 | Refused before launch by other checks: L.O.L. (a 5.5 MB program), Yamazaki and Rogue Spear (more tracks than the reader's track map holds) | 3 |
-| Shelved: Speed Devils ×3 | 3 |
+| Shelved: Speed Devils ×3, Speed Devils Online | 4 |
 | Restarts: its launcher copies the game over the lease (Unreal Tournament US) | 1 |
 | A disc of several programs (Sengoku Turb) | 1 |
 | | 70 |
@@ -152,12 +157,12 @@ Group A, all 142 discs, with CD music On:
 
 | Expected | Discs | Soundtrack | Evidence |
 |---|---:|---:|---|
-| Play their music: heard | 26 | 26 | [console]. 25 on the CD music reader: Heisei Mahjong breaks up, Ms. Pac-Man had one silence, Monaco by its report only. The US MDK2 on its own adapter, which K-UI picks for that exact program; the owner confirmed its music and effects [record] |
+| Play their music: heard | 29 | 29 | [console]. 28 on the CD music reader: Heisei Mahjong breaks up, Ms. Pac-Man had one silence, Monaco by its report only. The US MDK2 on its own adapter, which K-UI picks for that exact program; the owner confirmed its music and effects [record] |
 | Should play: regional copies and trials of games heard (ChuChu Rocket PAL and J, ChuChu Tentou, Mr. Driller PAL and J, KOF Dream Match 1999 J, Sega GT US, Sega GT Homologation Special Taikenban, F1 World Grand Prix II J, Formula 1 World Grand Prix PAL) | 10 | 10 | The same game and sound driver family, and K-UI's checks pass [inference] |
 | Run, and asked for no CD track | 16 | 5 | [console] |
 | Should run, with nothing to play | about 54 | 0 | K-UI's checks pass. All 11 discs of this kind run on this reader since Test 91 started, two after a fix [record: base-rates §1] |
-| Uncertain: a known risk | 12 | 5 | Toy Ranger (its sound ports), the PAL MDK2 (below), Speed Devils Online (its forerunner is shelved), Aqua GT and 102 Dalmatians ×3 (the whole start runs again in play), Looney Tunes, Le Mans ×2 and Soldier of Fortune (loaders, or perhaps one), Nasubi no Heya (slow on an older reader, Test 88) |
-| Won't play their music on this reader yet | 24 | 24 | [console] for 16. The other 8 by a tested copy, a K-UI check or their own route |
+| Uncertain: a known risk | 8 | 1 | 102 Dalmatians ×3 (the whole start runs again in play), Looney Tunes, Le Mans ×2 and Soldier of Fortune (loaders, or perhaps one), Nasubi no Heya (slow on an older reader, Test 88) |
+| Won't play their music on this reader yet, or shelved | 25 | 25 | [console] for 17. The other 8 by a tested copy, a K-UI check or their own route |
 | | 142 | 70 | |
 
 - **The other 284 discs** are refused CD music. Most launch with CD music
@@ -182,8 +187,9 @@ Group A, all 142 discs, with CD music On:
   - MDK2 also asks for its track again whenever the drive is not playing,
     and on this reader a disc read ends the play [record: Test 102].
 
-  Not run on this reader. If its gaps are bad, a port rule like Test
-  100's, from the adapter's patch, is the fix (Opus).
+  On 9 December it played: the game held the music's channels 1.3 s in
+  about 30 s [console]. If its gaps are heard as a fault, a port rule like
+  Test 100's, from the adapter's patch, is the fix (Opus).
 
 ## Fable or Opus: the rule used here
 
@@ -330,18 +336,18 @@ the next. The order is by reach and readiness:
 
 | # | Round | Needs | Soundtrack discs it can reach [count] | Rounds [estimate] |
 |---|---|---|---:|---|
-| 1 | POD SpeedZone (1.1); optional: Toy Ranger, MDK2 (PAL), Speed Devils Online, Aqua GT | — | 4, and a check on every TAIL32 game | 1 launch, or 5 |
+| 1 | POD SpeedZone (1.1); optional: Toy Ranger, MDK2 (PAL), Speed Devils Online, Aqua GT | — | **Done 9 December**: 3 play, 1 shelved | — |
 | 2 | Room round 2 | 1.2's spec | — | 1 |
 | 3 | B and D rules (from 1.3) | Room; a new K-UI and reader | up to 19: B 12, D 7 | 1 or 2 |
 | 4 | Stream ports: two music ports when the game takes its own | Room; an Opus study first (as the Toy Commander port study) | 8 | 1 to 3 |
 | 5 | Measuring: Ms. Pac-Man's silence (a level row) and Heisei's dry ring | Room | 2 to clean | 1, then 1 or 2 fixes |
-| 6 | Follow-ups from 1.1's optional launches: Toy Ranger's ports; the PAL MDK2's ports, from the US adapter's patch; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | Those launches | 3 | 1 to 4 |
+| 6 | Follow-ups, only if needed: the PAL MDK2's ports if its gaps are heard as a fault; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | The owner's word | — | 0 to 2 |
 | 7 | The early SDK: a card-interrupt table rule and a controller driver family for pd 1.07 and 1.09 | An Opus study and spec first (as E1). Fable only if the old drivers have no hook of today's kind | up to 23. About half are expected to land in E afterwards and wait for F-1 | 2 to 4 |
 | 8 | The run-time pool | F-1's spec | 18, then up to 14 more with round 3's rules | 2 to 4 |
 | 9 | The hand-over | F-2's spec | 12 | 2 to 4 |
 | 10 | Stops in rounds 3 to 9 | — | — | About 3 to 8 (base rate: a third of new discs stop at their first run [record: base-rates §2]) |
 | 11 | Optional, small: the track map over 80 tracks (Yamazaki, then Rogue Spear); C's short tail (Expendable J, Millennium Soldier, first launch only) | Room | 3 | 1 each |
-| | **Total before the everyday module and work for single titles** | | | **about 16 to 35** |
+| | **Total before the everyday module and work for single titles** | | | **about 15 to 33** |
 
 Work for single titles, at the owner's choice: one map of the console's
 RAM, then a memory plan and a round, for each title [estimate: two rounds
@@ -374,13 +380,13 @@ reader cannot take a plan.
 
 | Group | Class | Soundtrack discs | Lever | Who |
 |---|---|---:|---|---|
-| A | Play, or asked for none (the US MDK2 on its own adapter; Heisei and Ms. Pac-Man not yet clean: round 5) | 31 | Done, or nearly | — |
+| A | Play, or asked for none (the US MDK2 on its own adapter; Heisei and Ms. Pac-Man not yet clean: round 5) | 34 | Done, or nearly | — |
 | A | Copies of games heard | 10 | Expected to play by evidence; no launch | — |
-| A | Not tried, with a known risk | 5 | One launch each, optional (Looney Tunes waits for F-2; the PAL MDK2 may need a port rule) | Owner; Opus reads |
+| A | Not tried, with a known risk | 1 | Looney Tunes waits for F-2 | Fable F-2, then Opus |
 | A | Silent ports | 8 | A port rule | Opus |
 | A | Track map | 2 | A larger map (Rogue Spear also needs F-2) | Opus |
 | A | Loader, several programs | 2 | Hand-over (UT US, Sengoku) | Fable F-2, then Opus |
-| A | Out | 12 | — | — |
+| A | Out | 13 | — | — |
 | B | Own exit code; the seventh rule; E1's new ones | 12 | Exit rules | Opus (1.3) |
 | B | Magazine, demo and launcher discs | 7 | Hand-over | Fable F-2, then Opus |
 | C | Short tail | 5 | Trim rule (2 in practice; Incoming ×2 too large; Expendable US also needs the data-word proof) | Opus |
@@ -398,8 +404,8 @@ reader cannot take a plan.
 | | | **183** | | |
 
 Out of A's 70: 8 fail with CD music Off too or run on their own modules,
-3 Speed Devils and L.O.L. That is 12. With E1x and F's one, it makes the
-14 below.
+3 Speed Devils, Speed Devils Online and L.O.L. That is 13. With E1x and
+F's one, it makes the 15 below.
 
 ## Out of reach
 
@@ -409,7 +415,7 @@ Out of A's 70: 8 fail with CD music Off too or run on their own modules,
   picks only with CD music Off [code]; they stay exactly as accepted
   (AGENTS.md). If F-2 makes disc menus work, the three menu discs may come
   back [inference].
-- **Shelved (3):** Speed Devils US, PAL and J. Sakatsuku 1 and 2 are
+- **Shelved (4):** Speed Devils US, PAL and J, and Speed Devils Online. Sakatsuku 1 and 2 are
   shelved too, but they have one track each.
 - **Too large (1):** L.O.L.'s 5.5 MB program.
 - **No allocator or family K-UI knows (2):** Idol Janshi (E1x) and What's
@@ -417,7 +423,7 @@ Out of A's 70: 8 fail with CD music Off too or run on their own modules,
 
 [estimate] **Where it could end:**
 - Opus's work alone could take the soundtrack discs expected to play
-  from 36 today to about 45 to 60.
+  from 39 today to about 45 to 60.
 - Fable's two designs, once built, could add about 10 to 20 more.
 - The work for single titles could add up to about 10.
 
