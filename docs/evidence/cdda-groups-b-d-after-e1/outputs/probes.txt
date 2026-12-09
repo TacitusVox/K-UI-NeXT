@@ -1,0 +1,120 @@
+# closure_hits.py: outside references into the compact loader body (family 8's closure question)
+== 1077
+at 1774168 (+3440 from loader) branch b000 -> loader+52
+1 hits
+== 1078
+at 1813844 (+3756 from loader) branch b000 -> loader+28
+1 hits
+== 1079
+at 1254700 (-868 from loader) pc-read32/mova -> loader+48
+1 hits
+== 1467
+at 1769644 (-28 from loader) pc-read16 -> loader+88
+1 hits
+== 422
+at 884116 (-52 from loader) pc-read16 -> loader+24
+at 884120 (-48 from loader) pc-read16 -> loader+4
+at 884124 (-44 from loader) pc-read16 -> loader+0
+3 hits
+== 1066
+0 hits
+== 1068
+0 hits
+== 1026
+at 837800 (-132 from loader) branch b000 -> loader+16
+1 hits
+== 183
+at 71140 (-184 from loader) pc-read16 -> loader+76
+at 71148 (-176 from loader) branch 8900 -> loader+4
+2 hits
+== 239
+at 199220 (-168 from loader) branch 8900 -> loader+60
+at 199244 (-144 from loader) branch 8900 -> loader+44
+at 199288 (-100 from loader) branch 8900 -> loader+88
+3 hits
+# island_at: is the referring halfword held as data by the literal island proof (and with 0xffff)?
+== 1077
+1774168 island 1 island_ffff 1
+== 1078
+1813844 island 1 island_ffff 1
+== 1079
+1254700 island 1 island_ffff 1
+== 1467
+1769644 island 1 island_ffff 1
+== 422
+884116 island 0 island_ffff 0
+884120 island 0 island_ffff 0
+884124 island 0 island_ffff 0
+== 1026
+837800 island 1 island_ffff 1
+== 183
+71140 island 0 island_ffff 0
+71148 island 0 island_ffff 0
+== 239
+199220 island 1 island_ffff 1
+199244 island 1 island_ffff 1
+199288 island 1 island_ffff 1
+== 183 any alignment halfword
+71140 island 0 island_ffff 0
+71148 island 0 island_ffff 0
+== 432 census hit
+734436 island 0 island_ffff 1
+== 1370 census hit
+1470064 island 1 island_ffff 1
+== 698 release window source
+438112 island 0 island_ffff 0
+== 282 submit window source, boot load
+2222824 island 0 island_ffff 0
+1498316 island 1 island_ffff 1
+== 416 restart body source
+2208 island 1 island_ffff 1
+# pool_reads.py: who reads Virtual-On US's pool before its pair (offsets 71122 to 71184)
+== 183
+71122 W from 70940, W from 71090
+71124 W from 71026
+71126 W from 71060
+71128 L from 70962
+71130 -
+71132 L from 70970
+71134 -
+71136 L from 70976, L from 71068
+71138 -
+71140 W from 70912, L from 70984
+71142 -
+71144 L from 70996
+71146 -
+71148 L from 71002
+71150 -
+71152 L from 71010
+71154 -
+71156 L from 71008
+71158 -
+71160 L from 71024
+71162 -
+71164 L from 71046
+71166 -
+71168 L from 71052
+71170 -
+71172 L from 71058
+71174 -
+71176 L from 71080
+71178 -
+71180 L from 71078
+71182 -
+# entry_refs.py: who names each restart routine's entry (rules h and i)
+== 629
+entry 8100: words at []; branches at []
+== 630
+entry 8100: words at []; branches at []
+== 167
+entry 914176: words at []; branches at []
+== 168
+entry 913016: words at []; branches at []
+== 283
+entry 726928: words at []; branches at []
+== 284
+entry 728028: words at []; branches at []
+== 748
+entry 22440: words at []; branches at []
+== 697
+entry 26352: words at []; branches at []

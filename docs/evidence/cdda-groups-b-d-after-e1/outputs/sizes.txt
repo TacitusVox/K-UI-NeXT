@@ -1,0 +1,27 @@
+# Room estimates: sh-elf-size -A of each object, the lines that matter
+== shape-prod
+<work>/size/shape-prod.o  :
+.text.size_shape                             212      0
+.text.size_window                             38      0
+.rodata.kui_vmu_native_exit_shape_words.0     34      0
+== shape-proto
+<work>/size/shape-proto.o  :
+.text.size_shape                             212      0
+.text.size_window                             38      0
+.rodata.kui_vmu_native_exit_shape_words.0     42      0
+== prearm-prod
+<work>/size/prearm-prod.o  :
+.text.native_crt_bootstrap_prearm    176      0
+== prearm-gen
+<work>/size/prearm-gen.o  :
+.text.native_crt_bootstrap_prearm            384      0
+.rodata.kui_vmu_native_exit_shape_words.0     42      0
+== layout-prod
+.text.kui_vmu_native_layout_bind_checked         3740      0
+.text.kui_vmu_native_layout_bind                   28      0
+== layout-nod3
+.text.kui_vmu_native_layout_bind_checked         3740      0
+.text.kui_vmu_native_layout_bind                   28      0
+== layout-d3
+.text.kui_vmu_native_layout_bind_checked         3740      0
+.text.kui_vmu_native_layout_bind                   28      0

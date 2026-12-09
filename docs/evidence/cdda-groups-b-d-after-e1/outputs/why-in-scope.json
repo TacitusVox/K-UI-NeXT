@@ -1,0 +1,3259 @@
+{
+ "022-T6807M-AERO-DANCING-I": {
+  "bytes": 7191794,
+  "census": [
+   {
+    "at": 415672,
+    "reg": 1,
+    "slot": 415728,
+    "value": 2348843776
+   },
+   {
+    "at": 415684,
+    "reg": 1,
+    "slot": 415740,
+    "value": 2348810464
+   },
+   {
+    "at": 415692,
+    "reg": 1,
+    "slot": 415740,
+    "value": 2348810464
+   },
+   {
+    "at": 415708,
+    "reg": 3,
+    "slot": 415740,
+    "value": 2348810464
+   },
+   {
+    "at": 415826,
+    "reg": 5,
+    "slot": 415860,
+    "value": 2348843776
+   },
+   {
+    "at": 480988,
+    "reg": 4,
+    "slot": 481008,
+    "value": 2348843776
+   },
+   {
+    "at": 953604,
+    "reg": 0,
+    "slot": 953912,
+    "value": 2348810464
+   },
+   {
+    "at": 958654,
+    "reg": 14,
+    "slot": 958900,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 415748,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 415652,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 538860,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349414636:12"
+   },
+   {
+    "begin": 429280,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349305056:12"
+   },
+   {
+    "begin": 429712,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "201821840:20"
+   }
+  ]
+ },
+ "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+  "bytes": 7254546,
+  "census": [
+   {
+    "at": 416052,
+    "reg": 1,
+    "slot": 416108,
+    "value": 2348843776
+   },
+   {
+    "at": 416064,
+    "reg": 1,
+    "slot": 416120,
+    "value": 2348810464
+   },
+   {
+    "at": 416072,
+    "reg": 1,
+    "slot": 416120,
+    "value": 2348810464
+   },
+   {
+    "at": 416088,
+    "reg": 3,
+    "slot": 416120,
+    "value": 2348810464
+   },
+   {
+    "at": 416206,
+    "reg": 5,
+    "slot": 416240,
+    "value": 2348843776
+   },
+   {
+    "at": 481372,
+    "reg": 4,
+    "slot": 481392,
+    "value": 2348843776
+   },
+   {
+    "at": 954228,
+    "reg": 0,
+    "slot": 954536,
+    "value": 2348810464
+   },
+   {
+    "at": 959278,
+    "reg": 14,
+    "slot": 959524,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 416128,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 416032,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 539244,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349415020:12"
+   },
+   {
+    "begin": 429660,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349305436:12"
+   },
+   {
+    "begin": 430092,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "201822220:20"
+   }
+  ]
+ },
+ "1026-9D-0800-50-RUSH-2049": {
+  "bytes": 1131300,
+  "census": [
+   {
+    "at": 828236,
+    "reg": 1,
+    "slot": 828292,
+    "value": 2348843776
+   },
+   {
+    "at": 828248,
+    "reg": 1,
+    "slot": 828304,
+    "value": 2348810464
+   },
+   {
+    "at": 828256,
+    "reg": 1,
+    "slot": 828304,
+    "value": 2348810464
+   },
+   {
+    "at": 828272,
+    "reg": 3,
+    "slot": 828304,
+    "value": 2348810464
+   },
+   {
+    "at": 838010,
+    "reg": 5,
+    "slot": 838044,
+    "value": 2348843776
+   },
+   {
+    "at": 927930,
+    "reg": 2,
+    "slot": 927964,
+    "value": 2348810464
+   },
+   {
+    "at": 927938,
+    "reg": 0,
+    "slot": 927964,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [
+   {
+    "at": 927914,
+    "body": true
+   }
+  ],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 837932,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 828216,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 992256,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349868032:12"
+   },
+   {
+    "begin": 567472,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349443248:12"
+   },
+   {
+    "begin": 567904,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349443680:20"
+   }
+  ]
+ },
+ "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+  "bytes": 1122692,
+  "census": [
+   {
+    "at": 819884,
+    "reg": 1,
+    "slot": 819940,
+    "value": 2348843776
+   },
+   {
+    "at": 819896,
+    "reg": 1,
+    "slot": 819952,
+    "value": 2348810464
+   },
+   {
+    "at": 819904,
+    "reg": 1,
+    "slot": 819952,
+    "value": 2348810464
+   },
+   {
+    "at": 819920,
+    "reg": 3,
+    "slot": 819952,
+    "value": 2348810464
+   },
+   {
+    "at": 829658,
+    "reg": 5,
+    "slot": 829692,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 829580,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 819864,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 983712,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349859488:12"
+   },
+   {
+    "begin": 569388,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349445164:12"
+   },
+   {
+    "begin": 569820,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349445596:20"
+   }
+  ]
+ },
+ "1068-T-9707N-RUSH-2049": {
+  "bytes": 1123492,
+  "census": [
+   {
+    "at": 820332,
+    "reg": 1,
+    "slot": 820388,
+    "value": 2348843776
+   },
+   {
+    "at": 820344,
+    "reg": 1,
+    "slot": 820400,
+    "value": 2348810464
+   },
+   {
+    "at": 820352,
+    "reg": 1,
+    "slot": 820400,
+    "value": 2348810464
+   },
+   {
+    "at": 820368,
+    "reg": 3,
+    "slot": 820400,
+    "value": 2348810464
+   },
+   {
+    "at": 830106,
+    "reg": 5,
+    "slot": 830140,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 830028,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 820312,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 984512,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349860288:12"
+   },
+   {
+    "begin": 569828,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349445604:12"
+   },
+   {
+    "begin": 570260,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349446036:20"
+   }
+  ]
+ },
+ "1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+  "bytes": 1952868,
+  "census": [
+   {
+    "at": 1731732,
+    "reg": 1,
+    "slot": 1731788,
+    "value": 2348843776
+   },
+   {
+    "at": 1731744,
+    "reg": 1,
+    "slot": 1731800,
+    "value": 2348810464
+   },
+   {
+    "at": 1731752,
+    "reg": 1,
+    "slot": 1731800,
+    "value": 2348810464
+   },
+   {
+    "at": 1731768,
+    "reg": 3,
+    "slot": 1731800,
+    "value": 2348810464
+   },
+   {
+    "at": 1770806,
+    "reg": 5,
+    "slot": 1770840,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 1770728,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 1731712,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1722064,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350597840:12"
+   },
+   {
+    "begin": 1293236,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350169012:12"
+   },
+   {
+    "begin": 1293668,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350169444:20"
+   }
+  ]
+ },
+ "1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+  "bytes": 1992228,
+  "census": [
+   {
+    "at": 1771092,
+    "reg": 1,
+    "slot": 1771148,
+    "value": 2348843776
+   },
+   {
+    "at": 1771104,
+    "reg": 1,
+    "slot": 1771160,
+    "value": 2348810464
+   },
+   {
+    "at": 1771112,
+    "reg": 1,
+    "slot": 1771160,
+    "value": 2348810464
+   },
+   {
+    "at": 1771128,
+    "reg": 3,
+    "slot": 1771160,
+    "value": 2348810464
+   },
+   {
+    "at": 1810166,
+    "reg": 5,
+    "slot": 1810200,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 1810088,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 1771072,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1761424,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350637200:12"
+   },
+   {
+    "begin": 1312628,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350188404:12"
+   },
+   {
+    "begin": 1313060,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350188836:20"
+   }
+  ]
+ },
+ "1079-MK-5105350-SEGAGT": {
+  "bytes": 1956804,
+  "census": [
+   {
+    "at": 1255646,
+    "reg": 5,
+    "slot": 1255680,
+    "value": 2348843776
+   },
+   {
+    "at": 1284752,
+    "reg": 1,
+    "slot": 1284808,
+    "value": 2348843776
+   },
+   {
+    "at": 1284764,
+    "reg": 1,
+    "slot": 1284820,
+    "value": 2348810464
+   },
+   {
+    "at": 1284772,
+    "reg": 1,
+    "slot": 1284820,
+    "value": 2348810464
+   },
+   {
+    "at": 1284788,
+    "reg": 3,
+    "slot": 1284820,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 1255568,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 1284732,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1592160,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350467936:12"
+   },
+   {
+    "begin": 1275672,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350151448:12"
+   },
+   {
+    "begin": 1276104,
+    "bytes": 20,
+    "islands": true,
+    "production": false,
+    "sources": [
+     {
+      "at": 1278488,
+      "kind": "branch",
+      "to": 12
+     }
+    ],
+    "window": "2350151880:20"
+   }
+  ]
+ },
+ "1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+  "bytes": 1709892,
+  "census": [
+   {
+    "at": 920760,
+    "reg": 1,
+    "slot": 920816,
+    "value": 2348843776
+   },
+   {
+    "at": 920772,
+    "reg": 1,
+    "slot": 920828,
+    "value": 2348810464
+   },
+   {
+    "at": 920780,
+    "reg": 1,
+    "slot": 920828,
+    "value": 2348810464
+   },
+   {
+    "at": 920796,
+    "reg": 3,
+    "slot": 920828,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 920740,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1294428,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350170204:12"
+   },
+   {
+    "begin": 911604,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349787380:12"
+   },
+   {
+    "begin": 912036,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349787812:20"
+   }
+  ]
+ },
+ "1195-T41401D-50-SOUL-FIGHTER": {
+  "bytes": 677220,
+  "census": [
+   {
+    "at": 373172,
+    "reg": 2,
+    "slot": 373200,
+    "value": 2348810464
+   },
+   {
+    "at": 373188,
+    "reg": 3,
+    "slot": 373200,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 373172,
+    "kind": "early"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 570224,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349446000:12"
+   },
+   {
+    "begin": 373796,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349249572:12"
+   },
+   {
+    "begin": 374148,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349249924:20"
+   }
+  ]
+ },
+ "1196-T41401N-SOUL-FIGHTER": {
+  "bytes": 675204,
+  "census": [
+   {
+    "at": 371156,
+    "reg": 2,
+    "slot": 371184,
+    "value": 2348810464
+   },
+   {
+    "at": 371172,
+    "reg": 3,
+    "slot": 371184,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 371156,
+    "kind": "early"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 568208,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349443984:12"
+   },
+   {
+    "begin": 371780,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349247556:12"
+   },
+   {
+    "begin": 372132,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349247908:20"
+   }
+  ]
+ },
+ "1252-T22904D-50-STUNT-GP": {
+  "bytes": 2290668,
+  "census": [
+   {
+    "at": 681732,
+    "reg": 1,
+    "slot": 681788,
+    "value": 2348843776
+   },
+   {
+    "at": 681744,
+    "reg": 1,
+    "slot": 681800,
+    "value": 2348810464
+   },
+   {
+    "at": 681752,
+    "reg": 1,
+    "slot": 681800,
+    "value": 2348810464
+   },
+   {
+    "at": 681768,
+    "reg": 3,
+    "slot": 681800,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 681712,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 762220,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349637996:12"
+   },
+   {
+    "begin": 672396,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349548172:12"
+   },
+   {
+    "begin": 672828,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349548604:20"
+   }
+  ]
+ },
+ "1370-MK-5109505-UEFA-DREAM-SOCCER": {
+  "bytes": 1670980,
+  "census": [
+   {
+    "at": 1328000,
+    "reg": 1,
+    "slot": 1328056,
+    "value": 2348843776
+   },
+   {
+    "at": 1328012,
+    "reg": 1,
+    "slot": 1328068,
+    "value": 2348810464
+   },
+   {
+    "at": 1328020,
+    "reg": 1,
+    "slot": 1328068,
+    "value": 2348810464
+   },
+   {
+    "at": 1328036,
+    "reg": 3,
+    "slot": 1328068,
+    "value": 2348810464
+   },
+   {
+    "at": 1470064,
+    "reg": 11,
+    "slot": 1470676,
+    "value": 2348843776
+   },
+   {
+    "at": 1470642,
+    "reg": 5,
+    "slot": 1470676,
+    "value": 2348843776
+   },
+   {
+    "at": 1571278,
+    "reg": 2,
+    "slot": 1571312,
+    "value": 2348810464
+   },
+   {
+    "at": 1571286,
+    "reg": 0,
+    "slot": 1571312,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [
+   {
+    "at": 1571262,
+    "body": true
+   }
+  ],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 1470564,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 1327980,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1474088,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350349864:12"
+   },
+   {
+    "begin": 1051744,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349927520:12"
+   },
+   {
+    "begin": 1052176,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349927952:20"
+   }
+  ]
+ },
+ "1446-T36811D-05-WWTBAM": {
+  "bytes": 518148,
+  "census": [
+   {
+    "at": 146992,
+    "reg": 0,
+    "slot": 147008,
+    "value": 2348843776
+   },
+   {
+    "at": 453404,
+    "reg": 1,
+    "slot": 453460,
+    "value": 2348843776
+   },
+   {
+    "at": 453416,
+    "reg": 1,
+    "slot": 453472,
+    "value": 2348810464
+   },
+   {
+    "at": 453424,
+    "reg": 1,
+    "slot": 453472,
+    "value": 2348810464
+   },
+   {
+    "at": 453440,
+    "reg": 3,
+    "slot": 453472,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 146956,
+    "begin": 2349393924,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2349450988,
+    "image_end": 201910276,
+    "stack": 2349802040,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 453384,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 444768,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349320544:12"
+   },
+   {
+    "begin": 14600,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348890376:12"
+   },
+   {
+    "begin": 15032,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348890808:20"
+   }
+  ]
+ },
+ "1467-T15126N-XTREME-SPORTS": {
+  "bytes": 1951812,
+  "census": [
+   {
+    "at": 1730676,
+    "reg": 1,
+    "slot": 1730732,
+    "value": 2348843776
+   },
+   {
+    "at": 1730688,
+    "reg": 1,
+    "slot": 1730744,
+    "value": 2348810464
+   },
+   {
+    "at": 1730696,
+    "reg": 1,
+    "slot": 1730744,
+    "value": 2348810464
+   },
+   {
+    "at": 1730712,
+    "reg": 3,
+    "slot": 1730744,
+    "value": 2348810464
+   },
+   {
+    "at": 1769750,
+    "reg": 5,
+    "slot": 1769784,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 1769672,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 1730656,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1721008,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350596784:12"
+   },
+   {
+    "begin": 1290100,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350165876:12"
+   },
+   {
+    "begin": 1290532,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350166308:20"
+   }
+  ]
+ },
+ "167-T46604D-CONFLICT-ZONE": {
+  "bytes": 2471228,
+  "census": [
+   {
+    "at": 914212,
+    "reg": 0,
+    "slot": 914228,
+    "value": 2348843776
+   },
+   {
+    "at": 2249036,
+    "reg": 1,
+    "slot": 2249092,
+    "value": 2348843776
+   },
+   {
+    "at": 2249048,
+    "reg": 1,
+    "slot": 2249104,
+    "value": 2348810464
+   },
+   {
+    "at": 2249056,
+    "reg": 1,
+    "slot": 2249104,
+    "value": 2348810464
+   },
+   {
+    "at": 2249072,
+    "reg": 3,
+    "slot": 2249104,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 914176,
+    "begin": 2351347004,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2352197748,
+    "image_end": 203863356,
+    "stack": 2352591808,
+    "step": 11
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 2249016,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 2237536,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351113312:12"
+   },
+   {
+    "begin": 904720,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349780496:12"
+   },
+   {
+    "begin": 905152,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349780928:20"
+   }
+  ]
+ },
+ "168-T17721N-CONFLICT-ZONE": {
+  "bytes": 2457916,
+  "census": [
+   {
+    "at": 913052,
+    "reg": 0,
+    "slot": 913068,
+    "value": 2348843776
+   },
+   {
+    "at": 2235724,
+    "reg": 1,
+    "slot": 2235780,
+    "value": 2348843776
+   },
+   {
+    "at": 2235736,
+    "reg": 1,
+    "slot": 2235792,
+    "value": 2348810464
+   },
+   {
+    "at": 2235744,
+    "reg": 1,
+    "slot": 2235792,
+    "value": 2348810464
+   },
+   {
+    "at": 2235760,
+    "reg": 3,
+    "slot": 2235792,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 913016,
+    "begin": 2351333692,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2352184432,
+    "image_end": 203850044,
+    "stack": 2352578488,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 2235704,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 2224224,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351100000:12"
+   },
+   {
+    "begin": 903560,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349779336:12"
+   },
+   {
+    "begin": 903992,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349779768:20"
+   }
+  ]
+ },
+ "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "bytes": 1633612,
+  "census": [
+   {
+    "at": 71248,
+    "reg": 1,
+    "slot": 71304,
+    "value": 2348843776
+   },
+   {
+    "at": 71260,
+    "reg": 1,
+    "slot": 71316,
+    "value": 2348810464
+   },
+   {
+    "at": 71268,
+    "reg": 1,
+    "slot": 71316,
+    "value": 2348810464
+   },
+   {
+    "at": 71284,
+    "reg": 3,
+    "slot": 71316,
+    "value": 2348810464
+   },
+   {
+    "at": 71402,
+    "reg": 5,
+    "slot": 71436,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 71324,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 71228,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 247868,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349123644:12"
+   },
+   {
+    "begin": 133692,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349009468:12"
+   },
+   {
+    "begin": 134124,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349009900:20"
+   }
+  ]
+ },
+ "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "bytes": 2346028,
+  "census": [
+   {
+    "at": 199312,
+    "reg": 1,
+    "slot": 199368,
+    "value": 2348843776
+   },
+   {
+    "at": 199324,
+    "reg": 1,
+    "slot": 199380,
+    "value": 2348810464
+   },
+   {
+    "at": 199332,
+    "reg": 1,
+    "slot": 199380,
+    "value": 2348810464
+   },
+   {
+    "at": 199348,
+    "reg": 3,
+    "slot": 199380,
+    "value": 2348810464
+   },
+   {
+    "at": 199466,
+    "reg": 5,
+    "slot": 199500,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 199388,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 199292,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 375932,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349251708:12"
+   },
+   {
+    "begin": 261756,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349137532:12"
+   },
+   {
+    "begin": 262188,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349137964:20"
+   }
+  ]
+ },
+ "282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+  "bytes": 2339580,
+  "census": [
+   {
+    "at": 1498316,
+    "reg": 5,
+    "slot": 1498400,
+    "value": 2348843776
+   },
+   {
+    "at": 1498384,
+    "reg": 0,
+    "slot": 1498400,
+    "value": 2348843776
+   },
+   {
+    "at": 2235960,
+    "reg": 2,
+    "slot": 2235988,
+    "value": 2348810464
+   },
+   {
+    "at": 2235976,
+    "reg": 3,
+    "slot": 2235988,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 1498348,
+    "begin": 2351215360,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351732044,
+    "image_end": 203731708,
+    "stack": 2351732040,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 2235960,
+    "kind": "early"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 2223896,
+    "bytes": 12,
+    "islands": false,
+    "production": false,
+    "sources": [
+     {
+      "at": 2222824,
+      "kind": "branch",
+      "to": 4
+     }
+    ],
+    "window": "2351099672:12"
+   },
+   {
+    "begin": 2243052,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351118828:12"
+   },
+   {
+    "begin": 2243404,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351119180:20"
+   }
+  ]
+ },
+ "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "bytes": 1138972,
+  "census": [
+   {
+    "at": 726964,
+    "reg": 0,
+    "slot": 726980,
+    "value": 2348843776
+   },
+   {
+    "at": 839808,
+    "reg": 1,
+    "slot": 839864,
+    "value": 2348843776
+   },
+   {
+    "at": 839820,
+    "reg": 1,
+    "slot": 839876,
+    "value": 2348810464
+   },
+   {
+    "at": 839828,
+    "reg": 1,
+    "slot": 839876,
+    "value": 2348810464
+   },
+   {
+    "at": 839844,
+    "reg": 3,
+    "slot": 839876,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 726928,
+    "begin": 2350014748,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351652376,
+    "image_end": 202531100,
+    "stack": 2352051448,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 839788,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 829084,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349704860:12"
+   },
+   {
+    "begin": 128,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348875904:12"
+   },
+   {
+    "begin": 560,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348876336:20"
+   }
+  ]
+ },
+ "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "bytes": 1140092,
+  "census": [
+   {
+    "at": 728064,
+    "reg": 0,
+    "slot": 728080,
+    "value": 2348843776
+   },
+   {
+    "at": 840912,
+    "reg": 1,
+    "slot": 840968,
+    "value": 2348843776
+   },
+   {
+    "at": 840924,
+    "reg": 1,
+    "slot": 840980,
+    "value": 2348810464
+   },
+   {
+    "at": 840932,
+    "reg": 1,
+    "slot": 840980,
+    "value": 2348810464
+   },
+   {
+    "at": 840948,
+    "reg": 3,
+    "slot": 840980,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 728028,
+    "begin": 2350015868,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351653488,
+    "image_end": 202532220,
+    "stack": 2352052560,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 840892,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 830188,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349705964:12"
+   },
+   {
+    "begin": 128,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348875904:12"
+   },
+   {
+    "begin": 560,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348876336:20"
+   }
+  ]
+ },
+ "285-T12503D-50-DRAGONS-BLOOD": {
+  "bytes": 2336444,
+  "census": [
+   {
+    "at": 1495600,
+    "reg": 0,
+    "slot": 1495616,
+    "value": 2348843776
+   },
+   {
+    "at": 2232824,
+    "reg": 2,
+    "slot": 2232852,
+    "value": 2348810464
+   },
+   {
+    "at": 2232840,
+    "reg": 3,
+    "slot": 2232852,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 1495564,
+    "begin": 2351212224,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351728844,
+    "image_end": 203728572,
+    "stack": 2351728840,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 2232824,
+    "kind": "early"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 2220760,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351096536:12"
+   },
+   {
+    "begin": 2239916,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351115692:12"
+   },
+   {
+    "begin": 2240268,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351116044:20"
+   }
+  ]
+ },
+ "416-T46605D-71-EVILTWIN": {
+  "bytes": 2025396,
+  "census": [
+   {
+    "at": 1444,
+    "reg": 0,
+    "slot": 1460,
+    "value": 2348843776
+   },
+   {
+    "at": 1864888,
+    "reg": 1,
+    "slot": 1864944,
+    "value": 2348843776
+   },
+   {
+    "at": 1864900,
+    "reg": 1,
+    "slot": 1864956,
+    "value": 2348810464
+   },
+   {
+    "at": 1864908,
+    "reg": 1,
+    "slot": 1864956,
+    "value": 2348810464
+   },
+   {
+    "at": 1864924,
+    "reg": 3,
+    "slot": 1864956,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 1408,
+    "begin": 2350861448,
+    "bootstrap": false,
+    "closed": false,
+    "end": 2350901169,
+    "image_end": 203417524,
+    "stack": 2351003584,
+    "step": 9
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 1864868,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1855220,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350730996:12"
+   },
+   {
+    "begin": 16968,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348892744:12"
+   },
+   {
+    "begin": 17400,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348893176:20"
+   }
+  ]
+ },
+ "417-T46605D-80-EVILTWIN": {
+  "bytes": 2025460,
+  "census": [
+   {
+    "at": 1444,
+    "reg": 0,
+    "slot": 1460,
+    "value": 2348843776
+   },
+   {
+    "at": 1864904,
+    "reg": 1,
+    "slot": 1864960,
+    "value": 2348843776
+   },
+   {
+    "at": 1864916,
+    "reg": 1,
+    "slot": 1864972,
+    "value": 2348810464
+   },
+   {
+    "at": 1864924,
+    "reg": 1,
+    "slot": 1864972,
+    "value": 2348810464
+   },
+   {
+    "at": 1864940,
+    "reg": 3,
+    "slot": 1864972,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 1408,
+    "begin": 2350861512,
+    "bootstrap": false,
+    "closed": false,
+    "end": 2350901233,
+    "image_end": 203417588,
+    "stack": 2351003648,
+    "step": 9
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 1864884,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1855236,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350731012:12"
+   },
+   {
+    "begin": 16968,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348892744:12"
+   },
+   {
+    "begin": 17400,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348893176:20"
+   }
+  ]
+ },
+ "422-T22903D-50-EOS": {
+  "bytes": 1029796,
+  "census": [
+   {
+    "at": 884246,
+    "reg": 5,
+    "slot": 884280,
+    "value": 2348843776
+   },
+   {
+    "at": 905628,
+    "reg": 1,
+    "slot": 905684,
+    "value": 2348843776
+   },
+   {
+    "at": 905640,
+    "reg": 1,
+    "slot": 905696,
+    "value": 2348810464
+   },
+   {
+    "at": 905648,
+    "reg": 1,
+    "slot": 905696,
+    "value": 2348810464
+   },
+   {
+    "at": 905664,
+    "reg": 3,
+    "slot": 905696,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 884168,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 905608,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1010552,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349886328:12"
+   },
+   {
+    "begin": 527572,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349403348:12"
+   },
+   {
+    "begin": 528004,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349403780:20"
+   }
+  ]
+ },
+ "425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+  "bytes": 2064580,
+  "census": [
+   {
+    "at": 1585344,
+    "reg": 1,
+    "slot": 1585400,
+    "value": 2348843776
+   },
+   {
+    "at": 1585356,
+    "reg": 1,
+    "slot": 1585412,
+    "value": 2348810464
+   },
+   {
+    "at": 1585364,
+    "reg": 1,
+    "slot": 1585412,
+    "value": 2348810464
+   },
+   {
+    "at": 1585380,
+    "reg": 3,
+    "slot": 1585412,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 1585324,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 1879948,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350755724:12"
+   },
+   {
+    "begin": 1576368,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350452144:12"
+   },
+   {
+    "begin": 1576800,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2350452576:20"
+   }
+  ]
+ },
+ "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "bytes": 1032644,
+  "census": [
+   {
+    "at": 734436,
+    "reg": 15,
+    "slot": 734536,
+    "value": 2348843776
+   },
+   {
+    "at": 734480,
+    "reg": 1,
+    "slot": 734536,
+    "value": 2348843776
+   },
+   {
+    "at": 734492,
+    "reg": 1,
+    "slot": 734548,
+    "value": 2348810464
+   },
+   {
+    "at": 734500,
+    "reg": 1,
+    "slot": 734548,
+    "value": 2348810464
+   },
+   {
+    "at": 734516,
+    "reg": 3,
+    "slot": 734548,
+    "value": 2348810464
+   },
+   {
+    "at": 833716,
+    "reg": 5,
+    "slot": 833756,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 833608,
+    "compact": false,
+    "compact_head": false,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": true,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 734460,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 909312,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349785088:12"
+   },
+   {
+    "begin": 732028,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349607804:12"
+   },
+   {
+    "begin": 732460,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349608236:20"
+   }
+  ]
+ },
+ "524-T-2402M-GUILTY-GEAR-X": {
+  "bytes": 1480640,
+  "census": [
+   {
+    "at": 752572,
+    "reg": 1,
+    "slot": 752628,
+    "value": 2348843776
+   },
+   {
+    "at": 752584,
+    "reg": 1,
+    "slot": 752640,
+    "value": 2348810464
+   },
+   {
+    "at": 752592,
+    "reg": 1,
+    "slot": 752640,
+    "value": 2348810464
+   },
+   {
+    "at": 752608,
+    "reg": 3,
+    "slot": 752640,
+    "value": 2348810464
+   },
+   {
+    "at": 759970,
+    "reg": 5,
+    "slot": 760004,
+    "value": 2348843776
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 759892,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 752552,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 842488,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349718264:12"
+   },
+   {
+    "begin": 744320,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349620096:12"
+   },
+   {
+    "begin": 744752,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349620528:20"
+   }
+  ]
+ },
+ "525-6107937-GUILTY-GEAR-X-SAMPLE": {
+  "bytes": 1419392,
+  "census": [
+   {
+    "at": 666764,
+    "reg": 1,
+    "slot": 666820,
+    "value": 2348843776
+   },
+   {
+    "at": 666776,
+    "reg": 1,
+    "slot": 666832,
+    "value": 2348810464
+   },
+   {
+    "at": 666784,
+    "reg": 1,
+    "slot": 666832,
+    "value": 2348810464
+   },
+   {
+    "at": 666800,
+    "reg": 3,
+    "slot": 666832,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 666744,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 754492,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349630268:12"
+   },
+   {
+    "begin": 658976,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349534752:12"
+   },
+   {
+    "begin": 659408,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349535184:20"
+   }
+  ]
+ },
+ "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+  "bytes": 2053856,
+  "census": [
+   {
+    "at": 8208,
+    "reg": 0,
+    "slot": 8224,
+    "value": 2348843776
+   },
+   {
+    "at": 706464,
+    "reg": 1,
+    "slot": 706520,
+    "value": 2348843776
+   },
+   {
+    "at": 706476,
+    "reg": 1,
+    "slot": 706532,
+    "value": 2348810464
+   },
+   {
+    "at": 706484,
+    "reg": 1,
+    "slot": 706532,
+    "value": 2348810464
+   },
+   {
+    "at": 706500,
+    "reg": 3,
+    "slot": 706532,
+    "value": 2348810464
+   },
+   {
+    "at": 817182,
+    "reg": 2,
+    "slot": 817216,
+    "value": 2348810464
+   },
+   {
+    "at": 817190,
+    "reg": 0,
+    "slot": 817216,
+    "value": 2348810464
+   },
+   {
+    "at": 817306,
+    "reg": 5,
+    "slot": 817340,
+    "value": 2348843776
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 8172,
+    "begin": 2349699016,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2350929630,
+    "image_end": 203445984,
+    "stack": 2351008136,
+    "step": 7
+   }
+  ],
+  "firmware": [
+   {
+    "at": 817166,
+    "body": true
+   }
+  ],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 817228,
+    "compact": true,
+    "compact_head": true,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": false,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 706444,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 695436,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349571212:12"
+   },
+   {
+    "begin": 128,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348875904:12"
+   },
+   {
+    "begin": 560,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348876336:20"
+   }
+  ]
+ },
+ "629-T22902D-50-KAO-THE-KANGAROO": {
+  "bytes": 841440,
+  "census": [
+   {
+    "at": 8136,
+    "reg": 0,
+    "slot": 8152,
+    "value": 2348843776
+   },
+   {
+    "at": 724388,
+    "reg": 1,
+    "slot": 724444,
+    "value": 2348843776
+   },
+   {
+    "at": 724400,
+    "reg": 1,
+    "slot": 724456,
+    "value": 2348810464
+   },
+   {
+    "at": 724408,
+    "reg": 1,
+    "slot": 724456,
+    "value": 2348810464
+   },
+   {
+    "at": 724424,
+    "reg": 3,
+    "slot": 724456,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 8100,
+    "begin": 2349717216,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351400276,
+    "image_end": 202233568,
+    "stack": 2351478880,
+    "step": 11
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 724368,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 712628,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349588404:12"
+   },
+   {
+    "begin": 128,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348875904:12"
+   },
+   {
+    "begin": 560,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348876336:20"
+   }
+  ]
+ },
+ "630-T22903N-KAO-THE-KANGAROO": {
+  "bytes": 840320,
+  "census": [
+   {
+    "at": 8136,
+    "reg": 0,
+    "slot": 8152,
+    "value": 2348843776
+   },
+   {
+    "at": 723268,
+    "reg": 1,
+    "slot": 723324,
+    "value": 2348843776
+   },
+   {
+    "at": 723280,
+    "reg": 1,
+    "slot": 723336,
+    "value": 2348810464
+   },
+   {
+    "at": 723288,
+    "reg": 1,
+    "slot": 723336,
+    "value": 2348810464
+   },
+   {
+    "at": 723304,
+    "reg": 3,
+    "slot": 723336,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 8100,
+    "begin": 2349716096,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351399156,
+    "image_end": 202232448,
+    "stack": 2351477760,
+    "step": 11
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 723248,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 711508,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349587284:12"
+   },
+   {
+    "begin": 128,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348875904:12"
+   },
+   {
+    "begin": 560,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348876336:20"
+   }
+  ]
+ },
+ "697-T40207D-50-MAGFORCE-RACING": {
+  "bytes": 537376,
+  "census": [
+   {
+    "at": 26388,
+    "reg": 0,
+    "slot": 26404,
+    "value": 2348843776
+   },
+   {
+    "at": 425368,
+    "reg": 1,
+    "slot": 425424,
+    "value": 2348843776
+   },
+   {
+    "at": 425380,
+    "reg": 1,
+    "slot": 425436,
+    "value": 2348810464
+   },
+   {
+    "at": 425388,
+    "reg": 1,
+    "slot": 425436,
+    "value": 2348810464
+   },
+   {
+    "at": 425404,
+    "reg": 3,
+    "slot": 425436,
+    "value": 2348810464
+   },
+   {
+    "at": 530462,
+    "reg": 2,
+    "slot": 530496,
+    "value": 2348810464
+   },
+   {
+    "at": 530470,
+    "reg": 0,
+    "slot": 530496,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 26352,
+    "begin": 2349413152,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351378992,
+    "image_end": 201929504,
+    "stack": 2351378984,
+    "step": 7
+   }
+  ],
+  "firmware": [
+   {
+    "at": 530446,
+    "body": true
+   }
+  ],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 425348,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 413660,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349289436:12"
+   },
+   {
+    "begin": 437820,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349313596:12"
+   },
+   {
+    "begin": 438252,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349314028:20"
+   }
+  ]
+ },
+ "698-T40208N-MAGFORCE-RACING": {
+  "bytes": 535880,
+  "census": [
+   {
+    "at": 26388,
+    "reg": 0,
+    "slot": 26404,
+    "value": 2348843776
+   },
+   {
+    "at": 423956,
+    "reg": 1,
+    "slot": 424012,
+    "value": 2348843776
+   },
+   {
+    "at": 423968,
+    "reg": 1,
+    "slot": 424024,
+    "value": 2348810464
+   },
+   {
+    "at": 423976,
+    "reg": 1,
+    "slot": 424024,
+    "value": 2348810464
+   },
+   {
+    "at": 423992,
+    "reg": 3,
+    "slot": 424024,
+    "value": 2348810464
+   },
+   {
+    "at": 529054,
+    "reg": 2,
+    "slot": 529088,
+    "value": 2348810464
+   },
+   {
+    "at": 529062,
+    "reg": 0,
+    "slot": 529088,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 26352,
+    "begin": 2349411656,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2351377496,
+    "image_end": 201928008,
+    "stack": 2351377488,
+    "step": 7
+   }
+  ],
+  "firmware": [
+   {
+    "at": 529038,
+    "body": true
+   }
+  ],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 423936,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 412980,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349288756:12"
+   },
+   {
+    "begin": 436408,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349312184:12"
+   },
+   {
+    "begin": 436840,
+    "bytes": 20,
+    "islands": false,
+    "production": false,
+    "sources": [
+     {
+      "at": 438112,
+      "kind": "branch",
+      "to": 8
+     }
+    ],
+    "window": "2349312616:20"
+   }
+  ]
+ },
+ "699-HDR-0116-MAGIC-THE-GATHERING": {
+  "bytes": 2561220,
+  "census": [
+   {
+    "at": 44274,
+    "reg": 5,
+    "slot": 44320,
+    "value": 2348843776
+   },
+   {
+    "at": 93730,
+    "reg": 2,
+    "slot": 93792,
+    "value": 2348843776
+   },
+   {
+    "at": 93742,
+    "reg": 2,
+    "slot": 93804,
+    "value": 2348810464
+   },
+   {
+    "at": 93750,
+    "reg": 3,
+    "slot": 93804,
+    "value": 2348810464
+   },
+   {
+    "at": 93766,
+    "reg": 3,
+    "slot": 93804,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [
+   {
+    "aligned": true,
+    "at": 44160,
+    "compact": false,
+    "compact_head": false,
+    "ordinary_any_exit": false,
+    "ordinary_fill": false,
+    "ordinary_head": true,
+    "prologue": true,
+    "pvr": false
+   }
+  ],
+  "pairs": [
+   {
+    "at": 93704,
+    "kind": "pvr"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 393180,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349268956:12"
+   },
+   {
+    "begin": 83300,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348959076:12"
+   },
+   {
+    "begin": 83732,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348959508:20"
+   }
+  ]
+ },
+ "714-T2201M-MARIONETTE-HANDLER": {
+  "bytes": 1194948,
+  "census": [
+   {
+    "at": 564360,
+    "reg": 2,
+    "slot": 564388,
+    "value": 2348810464
+   },
+   {
+    "at": 564376,
+    "reg": 3,
+    "slot": 564388,
+    "value": 2348810464
+   }
+  ],
+  "crt": [],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 564360,
+    "kind": "early"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 798428,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349674204:12"
+   },
+   {
+    "begin": 557896,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349433672:12"
+   },
+   {
+    "begin": 558248,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349434024:20"
+   }
+  ]
+ },
+ "727-T41402N-MAX-STEEL-COV": {
+  "bytes": 2603020,
+  "census": [
+   {
+    "at": 913872,
+    "reg": 0,
+    "slot": 913888,
+    "value": 2348843776
+   },
+   {
+    "at": 2344376,
+    "reg": 2,
+    "slot": 2344404,
+    "value": 2348810464
+   },
+   {
+    "at": 2344392,
+    "reg": 3,
+    "slot": 2344404,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 913836,
+    "begin": 2351478800,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2352319636,
+    "image_end": 203995148,
+    "stack": 2352319632,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 2344376,
+    "kind": "early"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 2332312,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351208088:12"
+   },
+   {
+    "begin": 2352804,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351228580:12"
+   },
+   {
+    "begin": 2353156,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2351228932:20"
+   }
+  ]
+ },
+ "748-T40508D-50-MOHO": {
+  "bytes": 1144604,
+  "census": [
+   {
+    "at": 22476,
+    "reg": 0,
+    "slot": 22492,
+    "value": 2348843776
+   },
+   {
+    "at": 859144,
+    "reg": 1,
+    "slot": 859200,
+    "value": 2348843776
+   },
+   {
+    "at": 859156,
+    "reg": 1,
+    "slot": 859212,
+    "value": 2348810464
+   },
+   {
+    "at": 859164,
+    "reg": 1,
+    "slot": 859212,
+    "value": 2348810464
+   },
+   {
+    "at": 859180,
+    "reg": 3,
+    "slot": 859212,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 22440,
+    "begin": 2350020380,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2360185024,
+    "image_end": 202536732,
+    "stack": 2360568752,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 859124,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 849004,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349724780:12"
+   },
+   {
+    "begin": 128,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348875904:12"
+   },
+   {
+    "begin": 560,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348876336:20"
+   }
+  ]
+ },
+ "946-T36811D-05-WWTBAM": {
+  "bytes": 508388,
+  "census": [
+   {
+    "at": 150440,
+    "reg": 0,
+    "slot": 150456,
+    "value": 2348843776
+   },
+   {
+    "at": 443644,
+    "reg": 1,
+    "slot": 443700,
+    "value": 2348843776
+   },
+   {
+    "at": 443656,
+    "reg": 1,
+    "slot": 443712,
+    "value": 2348810464
+   },
+   {
+    "at": 443664,
+    "reg": 1,
+    "slot": 443712,
+    "value": 2348810464
+   },
+   {
+    "at": 443680,
+    "reg": 3,
+    "slot": 443712,
+    "value": 2348810464
+   }
+  ],
+  "crt": [
+   {
+    "aligned": true,
+    "at": 150404,
+    "begin": 2349384164,
+    "bootstrap": false,
+    "closed": true,
+    "end": 2359927180,
+    "image_end": 201900516,
+    "stack": 2360278232,
+    "step": 7
+   }
+  ],
+  "firmware": [],
+  "loaders": [],
+  "pairs": [
+   {
+    "at": 443624,
+    "kind": "ordinary"
+   }
+  ],
+  "windows": [
+   {
+    "begin": 435008,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2349310784:12"
+   },
+   {
+    "begin": 16072,
+    "bytes": 12,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348891848:12"
+   },
+   {
+    "begin": 16504,
+    "bytes": 20,
+    "islands": true,
+    "production": true,
+    "sources": [],
+    "window": "2348892280:20"
+   }
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+# Group counts (A record and no pool rule; F no SCI family; E heap, call or release; D driver or layout;
+# C a record a pool rule refuses; B the rest). Production, then every study rule on, then the spec's set.
+prod-3f: groups: A 142 (4+ 70), B 40 (4+ 19), C 47 (4+ 11), D 37 (4+ 10), E 97 (4+ 49), F 63 (4+ 24) ; total 426
+all-3ff: groups: A 163 (4+ 82), B 23 (4+ 9), C 48 (4+ 12), D 32 (4+ 7), E 97 (4+ 49), F 63 (4+ 24) ; total 426
+spec-1ff: groups: A 162 (4+ 82), B 24 (4+ 9), C 48 (4+ 12), D 32 (4+ 7), E 97 (4+ 49), F 63 (4+ 24) ; total 426
