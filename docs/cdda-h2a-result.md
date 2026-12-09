@@ -146,9 +146,9 @@ hammering on it I get the blue screen. Not sure if you wanted that"
   main's call of the SDK's leave (8C0600CC) after the shutdown 8C010520.
   Doraemon's restart function 8C010404 starts the game again only when
   its scene word is above 6; at the main menu it ends main and the game
-  exits ([spec 2.2](cdda-h2-spec.md#22-boku-doraemon)). In this test
-  build an exit ends on the reader's page instead of going back to K-UI,
-  as the delivery's README says.
+  exits ([spec 2.2](cdda-h2-spec.md#22-boku-doraemon)). The
+  delivery's README expected a return to K-UI here ("you were too
+  early"); in this test build an exit ends on the reader's page instead.
 - **Not seen:** whether the music changes after the start again (0 PLAY
   in the first report; this run saved no report).
 
