@@ -1,0 +1,34 @@
+Console round 3, 9 December 2026 (CST): K-UI 1ea24df141e9 (the owner's Diagnostics check; diagnostics.txt line 1),
+CD music reader 2169b7ca8619 (every report slot). Settings: Virtual VMU Off, Background loading New, CD music On.
+
+F1 Racing Championship (E, 17706D-50, boot CRC 69A8D955, program 425; slot 008, no report saved).
+The page, transcribed from the owner's photo (the photo is not kept here):
+  HYBRID
+  BUILD 2169B7CA8619
+  NATIVE
+  AUTOMATIC NATIVE ALLOCATOR PROBE
+  ONLY THE SURVEY FILE WAS WRITTEN
+  PHASE 0000000A
+  DETAIL 00000007
+  SDK SUBMIT 8C1DAF8C
+  INITIALIZER 8C190DB0
+  INITIALIZER SLOT 8C0CCFF4
+  ALLOCATE 8C190E92
+  ENTRY HEAP BEGIN 8C4DBF00
+  ENTRY HEAP BYTES 00B24100
+  ALLOCATED PAYLOAD 0C4DBF20
+  ORIGINAL RETURN 8C0CCF6A
+  PROBE REFUSED - PHOTO THEN POWER OFF
+  DETAIL 0000000A
+  LAUNCH STOPPED - PHOTOGRAPH THIS SCREEN
+  POWER OFF AND ON TO RETURN
+
+MagForce Racing (E, T40207D 50, boot CRC A367AE01, program 697; slot 006, no report saved).
+The owner: "failed before it got out of bootstrap 2 (just showed the build number at the top)". No photo.
+
+Kao the Kangaroo: the owner launched the European demo (T0000M V0.800, 2,053,856 bytes, program 628), not the
+retail Kao (629 E, 630 U) that rule h admits. K-UI refused it: "Native reader: SDK not recognized; the stage would
+stop" (diagnostics.txt). The study predicted this: the demo stays refused ("four shapes at once").
+
+F1 World Grand Prix: the owner had only one disc, V1.011 (boot CRC 07696FC5, program 432, the census rule's disc).
+The control V2.002 was not played.
