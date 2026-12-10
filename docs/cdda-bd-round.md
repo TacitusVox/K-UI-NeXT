@@ -2,7 +2,7 @@
 # CD music round 3, groups B and D: delivery (K-UI and CD music reader)
 
 Status: **delivered 9 December 2026, 19:36 CST. Run on the console 9
-December: 7 of the 9 new discs played music. MagForce Racing and F1
+December: 6 of the 8 new discs played music. MagForce Racing and F1
 Racing Championship stopped before the game. Neither stop is its rule's
 fault: MagForce moves its own stack, F1 Racing Championship sets up its
 heap before its hardware. Both diagnosed on the host
