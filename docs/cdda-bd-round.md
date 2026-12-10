@@ -1,8 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music round 3, groups B and D: delivery (K-UI and CD music reader)
 
-Status: **delivered 9 December 2026, 19:36 CST. Not yet run on a
-console.**
+Status: **delivered 9 December 2026, 19:36 CST. Run on the console 9
+December: 7 of the 9 new discs played music; MagForce Racing hung before
+the game and F1 Racing Championship stopped on the allocator probe's page.
+Both stops are being diagnosed
+([result](#console-result-9-december-2026)).**
 Spec: [cdda-groups-b-d-after-e1-study.md](cdda-groups-b-d-after-e1-study.md),
 "The spec: the next widening round (roadmap round 3)".
 Evidence: `docs/evidence/cdda-bd-round/` (its [README](evidence/cdda-bd-round/README.md)
@@ -134,9 +137,46 @@ What an outcome means:
 Expected: about 4 stops among the 12 soundtrack discs [estimate: the
 spec's base rate].
 
+## Console result, 9 December 2026
+
+K-UI `1ea24df141e9` (the owner's Diagnostics check; the saved log's first
+line), CD music reader `2169b7ca8619` (every saved report). Virtual VMU
+Off, Background New, CD music On. Evidence:
+`docs/evidence/cdda-bd-round/console-2026-12-09/` (`STREAM.TXT`, then the
+same file with one more slot, `STREAM-2.TXT`; `decoded.txt`,
+`decoded-2.txt`, `diagnostics.txt`, `pages.txt`).
+
+| Slot | Disc | Rule | Result |
+|---|---|---|---|
+| 000 | KOF Dream Match 1999 (US) | Control | 92.9 s of music, 0 dry, MANATEE 1.01.3B. As before |
+| 001 | F1 World Grand Prix **V1.011** (J) | Census data words | 61.6 s, 0 dry, MANATEE 2.00.09. **First run of this program**. The owner had only this version: the V2.002 control was not played |
+| 002 | Ms. Pac-Man Maze Madness (US) | Control | 57.8 s, 0 dry, MANATEE 2.02.04. **No music until the owner changed the volume**; the counters show no break (below) |
+| 003 | Sega Extreme Sports (E) | g | 153.1 s, 0 dry, 4 channels taken |
+| 004 | EOS (E) | g | 219.5 s, 0 dry |
+| 005 | Sega GT (E) | g | 54.3 s, 0 dry, MANATEE 2 |
+| 006 | MagForce Racing (E, program 697) | i | **Hung before the game**, with only the build line on screen ("failed before it got out of bootstrap 2"). Launch record only |
+| 007 | Soul Fighter (E) | D3 | 95.8 s, 0 dry, MANATEE 1 |
+| 008 | F1 Racing Championship (E, program 425) | D4 | **Stopped on the allocator probe's page**: PHASE 0xA, DETAIL 7, probe refused with DETAIL 0xA; the allocated payload `0C4DBF20` lies outside the heap's segment (`8C4DBF00`). Launch record only (`pages.txt`) |
+| 009 | Kao the Kangaroo (E, retail, program 629) | h | 102.4 s, 0 dry |
+
+- **The Kao demo** (T0000M V0.800, program 628) was launched first by
+  mistake. K-UI refused it ("SDK not recognized; the stage would stop"),
+  as the study predicted: the demo has four exit shapes at once
+  [record: `diagnostics.txt`; study, B's seven].
+- **What holds** [console]: rules g (3 discs), h (retail Kao), census
+  data words (F1 WGP V1.011) and D3 (Soul Fighter). The pre-arm of
+  family 19 ran on the console with Kao.
+- **What does not yet** [console]: rule i (MagForce, family 20) and D4
+  (F1 Racing Championship). Their diagnoses are in progress.
+- **Ms. Pac-Man's silence** is the second of its kind (E1's run: a
+  silence mid-play that came back when the owner changed the volume).
+  This time the music was silent from the start. The report shows drive
+  and output playing, CD mixers `0F1F` and `0F0F`, and every break
+  counter 0 [record]. The cause lies in the level path, which the report
+  does not keep. It is roadmap round 5's measurement, not this round's.
+
 ## Not established
 
-- **Nothing here ran on a console.**
 - **D4:** whether the game's second initializer call disturbs the bound
   controller was not read.
 - **Family 20 (rule i):** its stage and worker paths were not run on the
