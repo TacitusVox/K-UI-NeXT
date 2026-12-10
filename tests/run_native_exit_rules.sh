@@ -37,6 +37,11 @@ for state in off forms rules layout heap; do
     $cc $passive $flags tests/test_vmu_native_exit.c src/core/vmu_native_program.c src/core/vmu_native_heap.c \
         src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit"
     "$out/test-exit"
+    # The stage's pre-arm (docs/cdda-groups-b-d-after-e1-study.md, commit 2):
+    # family 6, and with the forms families 19 and 20.
+    $cc $passive $flags tests/test_vmu_native_crt_prearm.c src/core/vmu_native_patch.c \
+        -Wl,--gc-sections -o "$out/test-crt-prearm"
+    "$out/test-crt-prearm"
     $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
         src/core/vmu_native_patch.c src/core/vmu_native_heap.c -o "$out/test-early-compact"
     "$out/test-early-compact"
