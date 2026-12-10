@@ -570,6 +570,80 @@ static void rule_g_tests(void) {
     fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FAMILY);
     no_rule(image,sizeof(image));
 }
+/* Rule h's shape: the ordinary pair of fixture() alone, and the restart
+ * routine of crt_fixture() at 0x600: its range starts at the program's end
+ * and its stack is 32 bytes below the range's end, 32-aligned. */
+static const unsigned restart=0x600u;
+static void pair_restart(void) {
+    fixture();memset(image+exec,0,0x9cu);add_restart_routine();
+}
+/* Rule h, family 19: the ordinary pair, no loader and no loader prologue,
+ * one restart routine and no firmware check. */
+static void rule_h_tests(void) {
+    struct kui_vmu_native_exit out;
+    pair_restart();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    CHECK(out.count==3u && out.entries[0]==load+pair && out.entries[1]==load+pair+48u &&
+        out.entries[2]==load+restart && !out.entries[3] && !out.exec_thunk);
+    CHECK(out.bios_vector_literal==load+pair+0x58u && out.cleanup==load+0x760u);
+    for(unsigned i=0u;i<3u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    windows_and_aliases(KUI_VMU_NATIVE_EXIT_PAIR_RESTART,pair,pair+48u);
+    /* The two conditions dropped: a stack 4-aligned only, and a stack
+     * anywhere but 32 bytes below the range's end. */
+    pair_restart();word(image+restart+0x40u,load+0x10004u);
+    is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    pair_restart();word(image+restart+0x40u,load+0x20000u);
+    is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    /* The conditions kept: the stack direct and 4-aligned; the range direct,
+     * in one area, starting at the program's end and longer than 32 bytes. */
+    pair_restart();word(image+restart+0x40u,load+0x10002u);no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x40u,UINT32_C(0x00010000));no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x44u,load+sizeof(image)+4u);no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x44u,load+sizeof(image)-4u);no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x44u,(load|UINT32_C(0x20000000))+sizeof(image));no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x48u,load+sizeof(image)+32u);no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x48u,load+sizeof(image)+33u);word(image+restart+0x40u,load+sizeof(image)+4u);
+    is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    pair_restart();word(image+restart+0x48u,UINT32_C(0x00011000));no_rule(image,sizeof(image));
+    /* Initialize and cleanup outside the body; the boot load at + 36. */
+    pair_restart();word(image+restart+0x3cu,load+restart+0x20u);no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x38u,load+restart+0x30u);no_rule(image,sizeof(image));
+    pair_restart();word(image+restart+0x34u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    pair_restart();halfword(image+restart+36u,0x0009u);no_rule(image,sizeof(image));
+    /* Every instruction of the routine and of the pair. */
+    for(unsigned at=0u;at<0x34u;at+=2u) {pair_restart();image[restart+at]^=1u;no_rule(image,sizeof(image));}
+    for(unsigned at=0u;at+2u<sizeof(pair_words);at+=2u) {
+        pair_restart();image[pair+at]^=1u;no_rule(image,sizeof(image));
+    }
+    /* A reference into the routine's body: a branch, a pointer, and the
+     * halt at + 48 (the one way in that stays). */
+    pair_restart();halfword(image+0x100u,(uint16_t)(0xa000u|((restart+20u-0x104u)/2u)));no_rule(image,sizeof(image));
+    pair_restart();word(image+0x10u,load+restart+20u);no_rule(image,sizeof(image));
+    pair_restart();word(image+0x10u,load+restart+48u);is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    pair_restart();word(image,load+restart+2u);no_rule(image,sizeof(image));
+    /* Two restart routines, or one prologue without its body. */
+    pair_restart();memcpy(image+0x680u,image+restart,0x4cu);no_rule(image,sizeof(image));
+    pair_restart();memcpy(image+0x680u,image+restart,10u);no_rule(image,sizeof(image));
+    /* A loader, a loader prologue, a firmware check or an unknown consumer
+     * beside it refuses. */
+    pair_restart();{fixture();memcpy(kept,image+exec,0x9cu);}pair_restart();memcpy(image+exec,kept,0x9cu);
+    no_rule(image,sizeof(image));
+    pair_restart();memcpy(image+exec,kept,24u);no_rule(image,sizeof(image));
+    pair_restart();firmware_check();no_rule(image,sizeof(image));
+    for(unsigned a=0u;a<3u;a++) for(unsigned target=0u;target<2u;target++) {
+        pair_restart();
+        long_load(0x80u,3u,0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        no_rule(image,sizeof(image));
+    }
+    /* Beside a PVR pair alone the routine is no rule's, and beside the PVR
+     * loader it is family 6's, today's. */
+    pvr_pair_alone();add_restart_routine();no_rule(image,sizeof(image));
+    crt_fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_CRT_BOOTSTRAP);
+    /* Family 6's witness keeps both stack conditions. */
+    crt_fixture();word(image+restart+0x40u,load+0x10004u);CHECK(!today(image,sizeof(image),&out));
+    /* The ordinary pair alone is family 4's, today's. */
+    fixture();memset(image+exec,0,0x9cu);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_PAIR_ONLY);
+    no_rule(image,sizeof(image));
+}
 /* The data-word proof pass (docs/cdda-data-word-proof.md): the same check
  * with the literal island proof in every interior scan. An island at 0x5a0
  * whose 2-byte constant reads as a BRA into the pair's first window: today's
@@ -632,6 +706,7 @@ int main(void) {
     rule_e_tests();
     rule_f_tests();
     rule_g_tests();
+    rule_h_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }

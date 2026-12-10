@@ -408,7 +408,12 @@ static bool crt_prologue(const uint8_t *p,size_t bytes,size_t at) {
      * proof. The complete body and all literal transports remain required. */
     return true;
 }
-static bool crt_bootstrap(const uint8_t *p,size_t bytes,uint32_t load,size_t at) {
+/* K-UI's second pass, rule h (docs/cdda-groups-b-d-after-e1-study.md, "The
+ * spec"): `relaxed` drops the stack's two placement conditions (32-aligned,
+ * 32 bytes below the range's end); the stack stays direct and 4-aligned and
+ * the range keeps all of its conditions. */
+static bool crt_bootstrap(const uint8_t *p,size_t bytes,uint32_t load,size_t at
+    EXIT_RULES_PARAM(bool relaxed)) {
     static const struct witness w[]={
         {0,0x006a},{2,0xc906},{4,0x406a},{8,0x6f02},
         {14,0xe000},{16,0x6303},{18,0xa002},{20,0x3548},
@@ -423,10 +428,11 @@ static bool crt_bootstrap(const uint8_t *p,size_t bytes,uint32_t load,size_t at)
     uint32_t stack=u32(p+at+0x40u),slot,begin,end,initialize,cleanup;
     if(!literal(p,bytes,load,at+10u,5u,&slot,&end) || slot!=load+(uint32_t)at+0x48u ||
        !literal(p,bytes,load,at+12u,4u,&slot,&begin) || slot!=load+(uint32_t)at+0x44u ||
-       !direct(begin) || !direct(end) || !direct(stack) || (stack&31u) ||
+       !direct(begin) || !direct(end) || !direct(stack) || (stack&EXIT_RULES_PICK((relaxed?3u:31u),31u)) ||
        (begin&UINT32_C(0xe0000000))!=(end&UINT32_C(0xe0000000)) ||
        physical(begin)!=physical(load)+(uint32_t)bytes ||
-       physical(end)<=physical(begin)+32u || physical(stack)!=physical(end)-32u ||
+       physical(end)<=physical(begin)+32u ||
+       EXIT_RULES_PICK((!relaxed && physical(stack)!=physical(end)-32u),physical(stack)!=physical(end)-32u) ||
        !code_at(p,bytes,load,at+30u,0u,at+0x3cu,&initialize) ||
        !value_at(p,bytes,load,at+36u,0u,at+0x34u,UINT32_C(0x8c008300)) ||
        !code_at(p,bytes,load,at+42u,0u,at+0x38u,&cleanup)) return false;
@@ -705,11 +711,39 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         fourth=firmware_entry;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_COMPACT_FIRMWARE);
     }
 #endif
+#if KUI_NATIVE_EXIT_RULES
+    bool restart_census=false;
+#endif
     if(!count && !loader_prologue) {
         size_t firmware_entry=SIZE_MAX;
+#if KUI_NATIVE_EXIT_RULES
+        /* Rule h, family 19: beside the ordinary pair, with no loader and no
+         * loader prologue, exactly one restart routine, its body the relaxed
+         * witness and closed. The firmware question is asked with the place
+         * of the routine's load of the boot entry (+ 36), and its census
+         * stands in place of consumers(): the pair's loads and that one. */
+        size_t restart=SIZE_MAX;
+        if(!pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_RESTART))) {
+            for(size_t at=0;at+0x4cu<=bytes;at+=4u)
+                if(crt_prologue(p,bytes,at)) {
+                    if(restart!=SIZE_MAX) return false;
+                    restart=at;
+                }
+            if(restart!=SIZE_MAX && (!crt_bootstrap(p,bytes,load,restart,true) ||
+               !crt_no_external_interiors(p,bytes,load,restart))) return false;
+        }
+#endif
         int capability=firmware_exit_extra(p,bytes,load,pair,false,pvr,&pair_shape,&firmware_entry
-            EXIT_RULES_VALUE(SIZE_MAX) EXIT_RULES_VALUE(islands));
+            EXIT_RULES_VALUE(restart==SIZE_MAX?SIZE_MAX:restart+36u) EXIT_RULES_VALUE(islands));
         if(capability<0) return false;
+#if KUI_NATIVE_EXIT_RULES
+        if(restart!=SIZE_MAX) {
+            /* No firmware check beside it. */
+            if(capability) return false;
+            exec=restart;restart_census=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_RESTART);
+            exec_shape=(struct exec_shape){KUI_VMU_NATIVE_EXIT_PAIR_RESTART,0u,0u};
+        } else
+#endif
         if(capability) {
             if(!firmware_exit_no_crt(p,bytes)) return false;
             exec=firmware_entry;firmware=true;
@@ -739,7 +773,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
        (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL)) &&
        exec_pvr_no_external_interiors(p,bytes,load,exec)) table=exec+0x7cu;
 #endif
-    bool ordinary_consumers=firmware || EXIT_RULES_PICK(fourth!=SIZE_MAX ||,)
+    bool ordinary_consumers=firmware || EXIT_RULES_PICK(fourth!=SIZE_MAX || restart_census ||,)
         consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,SIZE_MAX
             EXIT_RULES_VALUE(table) EXIT_RULES_VALUE(&data));
 #if KUI_NATIVE_EXIT_RULES
@@ -753,7 +787,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         unsigned matches=0u;
         for(size_t at=0;at+0x4cu<=bytes;at+=4u)
             if(crt_prologue(p,bytes,at)) {
-                if(++matches>1u || !crt_bootstrap(p,bytes,load,at)) return false;
+                if(++matches>1u || !crt_bootstrap(p,bytes,load,at EXIT_RULES_VALUE(false))) return false;
                 crt=at;
             }
         if(matches) {
@@ -794,7 +828,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         .entries={windows[0].begin,windows[1].begin,entries>=3u?windows[2].begin:0u,
             entries==4u?windows[3].begin:0u},
         .bios_vector_literal=load+(uint32_t)pair+pair_shape.vector,
-        .exec_thunk=terminal_table||firmware?0u:
+        .exec_thunk=terminal_table||firmware EXIT_RULES_PICK(|| restart_census,)?0u:
             entries>=3u?load+(uint32_t)exec+exec_shape.thunk:0u,.cleanup=cleanup};
     if(terminal_table) out->terminal_dispatch.table=terminal_table;
 #if KUI_NATIVE_EXIT_RULES
