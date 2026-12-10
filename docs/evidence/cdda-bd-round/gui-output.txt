@@ -1,0 +1,48 @@
+commit 1ea24df141e9f7fa6c33e6e7444d567a5be1fcca; build 1ea24df141e9; worktree changes: 0
+ok   check-gui-lines
+ok    claude/hopeful-franklin-iw92h9       2169b7ca8619 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build 1ea24df141e9 contains every active line of docs/gui-lines.json
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+{
+  "format": 1,
+  "build": "1ea24df141e9",
+  "payload_bytes": 3865656,
+  "memory_bytes": 8233412,
+  "crc32": "7a9b4f30"
+}
+ok   rule-strings
+2
+ok   decoder-flags
+1
+ok   stage-output
+ok   verify-gui
+ok   exit-rules-host
+ok   route-synthetic
+ok   route-new-reader
+    "R9: this module admits the tail-call proof (KUIHAP01), so no authored answer is too old for it"
+  ]
+}
+PASS CD music reader routes: 94 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+ok   installed-gui-build
+ok   installed-gui-package
+ok   objects
+DIFFER main-runtime.o: 202 sections equal; differ: .rodata.main.str1.4 (4690 -> 4690), .rodata.storage_test_operation.str1.4 (503 -> 503), .text.update_failure (192 -> 192), .text.update_work.constprop.0 (9092 -> 9092)
+DIFFER src/apps/games_library.o: 94 sections equal; differ: .rodata.scan_checkpoint.part.0.str1.4 (229 -> 229)
+DIFFER src/apps/games_retail.o: 156 sections equal; differ: .rodata.CSWTCH.432 (24 -> absent), .rodata.CSWTCH.437 (absent -> 24), .rodata.CSWTCH.438 (28 -> absent), .rodata.CSWTCH.443 (absent -> 28), .rodata.CSWTCH.453 (24 -> absent), .rodata.CSWTCH.458 (absent -> 24), .rodata.CSWTCH.569 (absent -> 12), .rodata.CSWTCH.605 (12 -> absent), .rodata.CSWTCH.612 (absent -> 12), .rodata.blank.40 (16 -> absent), .rodata.blank.42 (absent -> 16), .rodata.cap.25 (16 -> absent), .rodata.cap.27 (absent -> 16), .rodata.cdda_reader_file.42 (128 -> absent), .rodata.cdda_reader_file.44 (absent -> 128), .rodata.cdda_reader_refused.41 (130 -> absent), .rodata.cdda_reader_refused.43 (absent -> 130), .rodata.cooked_sha.31 (32 -> absent), .rodata.cooked_sha.33 (absent -> 32), .rodata.data_word.20 (18 -> absent), .rodata.data_word.22 (absent -> 18), .rodata.descriptors.29 (384 -> absent), .rodata.descriptors.31 (absent -> 384), .rodata.discs.4 (96 -> 96), .rodata.domain.21 (37 -> absent), .rodata.domain.23 (absent -> 37), .rodata.domain.26 (38 -> absent), .rodata.domain.28 (absent -> 38), .rodata.empty_kernel.36 (16 -> absent), .rodata.empty_kernel.38 (absent -> 16), .rodata.ends.32 (60 -> absent), .rodata.ends.34 (124 -> 60), .rodata.ends.36 (absent -> 124), .rodata.hashes.37 (128 -> absent), .rodata.hashes.39 (absent -> 128), .rodata.head.23 (12 -> absent), .rodata.head.25 (absent -> 12), .rodata.layout_rules.22 (8 -> absent), .rodata.layout_rules.24 (absent -> 16), .rodata.magic.38 (8 -> absent), .rodata.magic.40 (absent -> 8), .rodata.native_cache_prepare_repeat.str1.4 (1509 -> 1505), .rodata.own.27 (39 -> absent), .rodata.own.29 (absent -> 39), .rodata.prepare_source.str1.4 (13566 -> 13566), .rodata.raw_sha.30 (32 -> absent), .rodata.raw_sha.32 (absent -> 32), .rodata.rule_d2.19 (17 -> absent), .rodata.rule_d2.21 (absent -> 17), .rodata.rule_d3.20 (absent -> 17), .rodata.rule_d4.19 (absent -> 17), .rodata.sha.28 (32 -> absent), .rodata.sha.30 (absent -> 32), .rodata.smash_capsule_paths (28 -> 28), .rodata.starts.33 (60 -> absent), .rodata.starts.35 (124 -> 60), .rodata.starts.37 (absent -> 124), .rodata.str1.4 (1461 -> 1473), .text.kui_native_reader_admits_sdk_proof (368 -> 528), .text.native_cache_prepare_repeat (6088 -> 6300), .text.native_repeat_key (300 -> 344), .text.prepare_source (22376 -> 22376), .text.smash_native_mapping_prepare.constprop.0 (740 -> 740)
+DIFFER src/core/vmu_native_exit.o: 33 sections equal; differ: .rodata.calls.3 (14 -> 12), .rodata.calls.5 (absent -> 14), .rodata.calls.7 (12 -> absent), .rodata.kui_vmu_native_exit_shape_words.14 (34 -> 40), .rodata.pvr_tail.5 (52 -> absent), .rodata.pvr_tail.7 (absent -> 52), .rodata.tail.4 (48 -> absent), .rodata.tail.6 (absent -> 48), .rodata.w.4 (absent -> 132), .rodata.w.6 (144 -> absent), .rodata.w.8 (132 -> 144), .text.consumers (512 -> 572), .text.crt_bootstrap (absent -> 648), .text.crt_no_external_interiors (absent -> 328), .text.exit_discover (8236 -> 8000), .text.exit_rule_family (64 -> 64), .text.firmware_exit_extra.constprop.0 (2228 -> 2272), .text.kui_vmu_native_exit_shape_valid (276 -> 276)
+DIFFER src/core/vmu_native_layout.o: 21 sections equal; differ: .rodata.construct.1 (absent -> 212), .rodata.construct.10 (208 -> absent), .rodata.construct.2 (absent -> 208), .rodata.construct.9 (212 -> absent), .rodata.early_wrap.14 (72 -> absent), .rodata.early_wrap.6 (absent -> 72), .rodata.entry.0 (absent -> 32), .rodata.entry.8 (32 -> absent), .rodata.init.11 (196 -> absent), .rodata.init.3 (absent -> 196), .rodata.one.5 (16 -> absent), .rodata.one.8 (absent -> 16), .rodata.two.4 (16 -> absent), .rodata.two.7 (absent -> 16), .rodata.upper.12 (124 -> absent), .rodata.upper.13 (absent -> 136), .rodata.upper.2 (136 -> absent), .rodata.upper.4 (absent -> 124), .rodata.w.0 (32 -> absent), .rodata.w.1 (472 -> absent), .rodata.w.10 (absent -> 76), .rodata.w.11 (absent -> 32), .rodata.w.12 (absent -> 472), .rodata.w.6 (48 -> absent), .rodata.w.7 (76 -> absent), .rodata.w.9 (absent -> 48), .rodata.wrap.13 (80 -> absent), .rodata.wrap.14 (absent -> 92), .rodata.wrap.3 (92 -> absent), .rodata.wrap.5 (absent -> 80), .text.kui_vmu_native_discover_layout_rules (368 -> 364), .text.kui_vmu_native_layout_bind_checked (4408 -> 4408), .text.layout_from_bound (1136 -> 1356), .text.uniform_from_bound (4132 -> 4204)
+DIFFER src/core/vmu_native_patch.o: 16 sections equal; differ: .text.interiors (2508 -> 1032), .text.island_proof (absent -> 1648), .text.kui_vmu_native_patch_island_data (absent -> 92)
+DIFFER src/core/vmu_native_resolution_cache.o: 23 sections equal; differ: .rodata.kui_vmu_native_exit_shape_words.0 (34 -> 40), .text.discover (1224 -> 1244), .text.schema (888 -> 888)
+263 objects identical, 7 differ
+27152435197c28ca1a1381a07a96c26d22523f8464ea0b5a2d8e3297b7bad7a1  runtime.kui
+27152435197c28ca1a1381a07a96c26d22523f8464ea0b5a2d8e3297b7bad7a1  boot.kui
+2537a045c3979cc793d5faa780b05f35461276b5d421c7e59c09f2345426c0f6  wtI/runtime.kui
+delivered 2ef39f4e2f3c runtime.kui: 2537a045c3979cc793d5faa780b05f35461276b5d421c7e59c09f2345426c0f6
+-rw-r--r-- 1 root root 3865720 Dec 10 01:20 runtime.kui
+worktree changes after: 0
+done
+script exit 0

@@ -1,0 +1,6 @@
+# Commit 1: shape_records.c over records.txt (16 programs the study's tight run made in families 18 to 20),
+# compiled as the reader's shape check is (KUI_NATIVE_EXIT_RULE_FORMS=1)
+## this branch's headers, K-UI bits 0x3f (commit 1: the reader takes them, K-UI makes none)
+commit 1 (K-UI bits 0x3f): 16 records (18: 8, 19: 7, 20: 1), 521 checks, 0 failures
+## c09ef9b1's headers (-DBASELINE): a K-UI without commit 1 refuses them all
+without commit 1 (K-UI bits 0x3f): 16 records (18: 8, 19: 7, 20: 1), 48 checks, 0 failures

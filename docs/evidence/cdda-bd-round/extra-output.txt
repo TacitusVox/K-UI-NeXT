@@ -1,0 +1,19 @@
+ok   U-nov201
+ok   restart-test-new
+ok   restart-test-control
+restart-test-new: Ran 12 tests in 107.019s OK  skipped 0
+restart-test-control: Ran 12 tests in 103.133s OK  skipped 0
+ok   six116
+lzo-boot 116aa23527c4 918719f6f4f2bacde15392d4e7b7ff4037a693d4871e91f5db2ba5d6c6fcb8c3; U vs it: 14 bytes differ, 0 outside 0x28-0x3F sizes 64736 64736
+retail-native-dual 116aa23527c4 2c69b5987646c78c8260d18a82ec7d9d84b58780008647ce0100493233516f56; U vs it: 14 bytes differ, 0 outside 0x28-0x3F sizes 315348 315348
+retail-native-dual-a1 116aa23527c4 d5a0aca13c932ab8762d3993c7ef18f692a6a1dbee29af0a02d1931e64b44571; U vs it: 14 bytes differ, 0 outside 0x28-0x3F sizes 315380 315380
+retail-native-standalone 116aa23527c4 108f52509a6357aec454ee49730e220386584179b5ee55b9351cd1d1b596c88d; U vs it: 14 bytes differ, 0 outside 0x28-0x3F sizes 74476 74476
+retail-physical 116aa23527c4 bfc271627d22a30b20eb91f1aca835292e3f0c33eb73bce6016dc944dd928b84; U vs it: 14 bytes differ, 0 outside 0x28-0x3F sizes 102716 102716
+zso-boot 116aa23527c4 da17b06684fc4f8e5c4fe5c24e5edaf10761a011826b3eba8a6d7b72f09019cd; U vs it: 14 bytes differ, 0 outside 0x28-0x3F sizes 63964 63964
+done
+== xrl --control on B's control (wtB/build/control, the delivered 43bc1b89...)
+published 0x8000003f, allowed as the combined reader 0x03f, as another module 0x000; 2.01 rule as the combined reader 1, as another module 0; D3/D4 as the combined reader 0, as another module 0; K-UI's proof switch 1
+exit 0
+== tests/test_stage_tv60.py (U's copy) on B's control and on the new build
+PASS TV catalog linked: 2 entries, 5 edits, handoff order, identify loads, stage end 8CED4E88
+AssertionError: stage main does not read PDTRA

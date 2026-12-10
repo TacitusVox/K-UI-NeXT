@@ -1,0 +1,113 @@
+B c09ef9b194b1743af2f8e32f1cb4e36feec5328d; U 2169b7ca86193048497b3a0e02faccbdd34779e7; code commit 2169b7ca86193048497b3a0e02faccbdd34779e7; build 2169b7ca8619
+build inputs changed from B to U: Makefile.dc include/kui/native_exit_rule_capability.h include/kui/native_sdk_proof_capability.h include/kui/vmu_native_exit.h include/kui/vmu_native_layout.h include/kui/vmu_native_patch.h include/kui/vmu_native_resolution_cache.h src/apps/games_native_cache.inc src/apps/games_native_repeat.inc src/core/vmu_native_exit.c src/core/vmu_native_firmware_exit.inc src/core/vmu_native_layout.c src/core/vmu_native_patch.c src/core/vmu_native_resolution_cache.c src/loader/retail_entry.S src/loader/vmu_native_crt_bootstrap_stage.inc 
+build inputs changed from CODE to U: 0
+ok   B-control
+ok   B-dual-installed
+ok   B-dual-t84
+ok   B-physical
+B 43bc1b89ed6928e90322ba5993daa675ae27e0a0ab12638e80a7ca0d7a363031  build/control/retail-toy-test-105.kui
+B 3547bf732c010e407956d24a44d0622596eb6bccd8d67785360837c64d672f8e  build/cmp-installed/retail-native-dual.kui
+B 82f6f7a313b6c75c496c8ea221170c2ffc340545cc7874958035cfa9081dc114  build/cmp-t84/retail-native-dual.kui
+B 0ec0719d3d05c07527a2cf65fd1cb7375bafc539122266f379816bff0e07e61f  build/retail-physical/retail-physical.kui
+ok   U-control
+ok   U-dual-installed
+ok   U-dual-t84
+ok   U-physical
+U 6ea682138b3a612480db5ef60895394f34030a152559d7e0034b41330e22df2a  build/control/retail-toy-test-105.kui
+U 3547bf732c010e407956d24a44d0622596eb6bccd8d67785360837c64d672f8e  build/cmp-installed/retail-native-dual.kui
+U 82f6f7a313b6c75c496c8ea221170c2ffc340545cc7874958035cfa9081dc114  build/cmp-t84/retail-native-dual.kui
+U 0ec0719d3d05c07527a2cf65fd1cb7375bafc539122266f379816bff0e07e61f  build/retail-physical/retail-physical.kui
+delivered low-keep 116aa23527c4: 43bc1b89ed6928e90322ba5993daa675ae27e0a0ab12638e80a7ca0d7a363031
+worktree changes: 0
+ok   objects-control
+DIFFER stage/src/core/vmu_native_resolution_cache.o: 21 sections equal; differ: .rodata.kui_vmu_native_exit_shape_words.0 (34 -> 40), .text.schema (684 -> 684)
+DIFFER stage/src/loader/vmu_native_heap_probe_stage.o: 602 sections equal; differ: .rodata.kui_vmu_native_exit_shape_words.0 (absent -> 40), .rodata.native_worker (58920 -> 58920), .text.native_crt_bootstrap_prearm (192 -> 404)
+93 objects identical, 28 differ
+ok   six
+six fcda5e80b1eab2411bab672675a78c3227a29f498150d0156a6b4242d8ab22d1  six/release/lzo-boot.kui
+six 289be5e36fc4b01c6bcd72976293838dbf037dcdb67f8c9cd47a69f382d73a04  six/release/retail-native-dual-a1.kui
+six 9d308e319cd2f97afd42acb81141638ba3c10bfeb6a8bfb58ad788856a6bb3c8  six/release/retail-native-dual.kui
+six 34feead508e950132595f6db7749f3bd773a98ef549c72219455178fec926cb1  six/release/retail-native-standalone.kui
+six 6242a2f6f08124ee646ba26d1279a8e50bb29cb927138f9eb5fc6e5193a650db  six/release/retail-physical.kui
+six b3c343f59c0ac05edade3c030637f9021c2bad32d60b16cde9220360d16d601f  six/release/zso-boot.kui
+ok   U-new
+a53928f78c318180afb0e0f546433140217465f7c7aa0620e9464c938b35b8da  build/new/retail-toy-test-105.kui
+363500 bytes
+{
+  "format": 1,
+  "build": "2169b7ca8619",
+  "payload_bytes": 363436,
+  "memory_bytes": 363436,
+  "crc32": "a1c08d08"
+}
+ok   objects-new
+DIFFER resident/src/core/retail_gd.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_image.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/core/retail_pace.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/minic.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_async.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/retail_display.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_sd_bus.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/sci_stream.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER resident/src/loader/vmu_native_background_resident.o: 2 sections equal; differ: none in allocated sections (symbols or relocations)
+DIFFER stage/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+DIFFER stage/src/loader/vmu_native_heap_probe_stage.o: 603 sections equal; differ: .rodata.kui_retail_stage_main.str1.4 (1472 -> 1472), .rodata.native_worker (58920 -> 58920)
+DIFFER stage_asm.o: 4 sections equal; differ: .resident_blob (78596 -> 78596)
+DIFFER worker/src/loader/retail_display.o: 12 sections equal; differ: .rodata.retail_display_restore.str1.4 (35 -> 35)
+92 objects identical, 29 differ
+build/control: text 0x8c100050 0xbf50 rodata 0x8c10bfa0 0xab8 data 0xac10ca60 bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0
+build/new: text 0x8c100050 0xbf50 rodata 0x8c10bfa0 0xab8 data 0xac10ca60 bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0
+build/control stage end: 8ced4fa8
+build/new stage end: 8ced4fa8
+ok   stack-control
+ok   stack-new
+stack-control:   0 kui_native_loader_timeline_visit worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps 
+stack-new:   0 kui_native_loader_timeline_visit worst callback (non-entry): 1608 kui_vmu_native_passive_split_submit > kui_vmu_native_passive_submit > live_boundary > kui_vmu_native_live_prepare > kui_vmu_native_layout_bind_checked > ring_image_location > overlaps 
+FAIL restart-test-new (exit 1)
+FAIL restart-test-control (exit 1)
+ok   start-test-new
+ok   routine-test-new
+ok   driver-restart
+restart-test-new: Ran 12 tests in 105.040s FAILED (failures=1)  skipped 0
+restart-test-control: Ran 12 tests in 102.640s FAILED (failures=1)  skipped 0
+start-test-new: Ran 4 tests in 8.687s OK  skipped 0
+routine-test-new: Ran 10 tests in 80.371s OK  skipped 0
+ok   heap-tests
+ok   placement
+ok   prearm
+ok   exit-rules
+Native patch literal-pool guard: 15445 checks passed
+Native patch acyclic pool graph: 6050 checks passed
+Exit rules: the host tests passed in each build state
+ok   launch-check
+ok   hints
+ok   route-new
+ok   vga-new
+ok   game-vga
+ok   putback-new
+FAIL tv60-new (exit 1)
+ok   memfit-new
+ok   lowkeep-new
+ok   startup-admission
+PASS lzo-boot (build 2169b7ca8619, CRC32 77e1ade5): admitted on the lzo route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=1 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
+PASS retail-native-dual (build 2169b7ca8619, CRC32 09526b2c): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+PASS retail-native-dual-a1 (build 2169b7ca8619, CRC32 204979bb): admitted on the dual route as Main's 5032d31d211d; dual=1 emulation_off=1 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=1 matches_eager=1 profile_slot=1 session=0 standalone=0 standard=0 toggle=1
+PASS retail-native-standalone (build 2169b7ca8619, CRC32 beca2782): admitted on the standalone route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=128 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=1 standard=0 toggle=0
+PASS retail-physical (build 2169b7ca8619, CRC32 edcd8f83): admitted on the physical route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=1 layout_lzo=0 layout_zso=0 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=1 toggle=0
+PASS zso-boot (build 2169b7ca8619, CRC32 f4d40562): admitted on the zso route as Main's 5032d31d211d; dual=0 emulation_off=0 emulation_on=1 foreground=0 layout=0 layout_lzo=0 layout_zso=1 map_slots=64 matches_async=0 matches_eager=0 profile_slot=0 session=0 standalone=0 standard=0 toggle=0
+vga-new: PASS native test reader VGA handoff, catalog and packaged boot stage
+putback-new: PASS both readers: variables 8C007E00 and 8C007B20 from their ELFs, control and heap original inside, nothing at or above 8C007E80
+tv60-new: AssertionError: stage main does not read PDTRA
+memfit-new: PASS memory-fit catalog linked: 3 entries, 5 edits, both line texts, handoff order, identify loads, stage end 8CED4FA8
+lowkeep-new: PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 955<1030<1116<1289<1341<1352, handoff 4 applies, stage end 8CED4FA8
+ok   xrl
+published 0xc00001ff, allowed as the combined reader 0x1ff, as another module 0x000; 2.01 rule as the combined reader 1, as another module 0; D3/D4 as the combined reader 1, as another module 0; K-UI's proof switch 1
+FAIL xrl-control (exit 1)
+published 0xc00001ff, allowed as the combined reader 0x1ff, as another module 0x000; 2.01 rule as the combined reader 1, as another module 0; D3/D4 as the combined reader 1, as another module 0; K-UI's proof switch 1
+ok   stage-distribution
+ok   ce-compare
+same    ce-cdda-wwp.kui  ('f19578d6732bf54aa397b73af75801ab94f0e4c0e3125d93844d48ab419560cd', 135988, 135988)
+24 recipes, 0 differ or failed
+worktree changes after: 0
+done
+script exit 0

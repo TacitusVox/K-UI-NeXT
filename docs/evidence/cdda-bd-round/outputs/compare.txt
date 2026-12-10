@@ -1,0 +1,107 @@
+# Field-level equality (same.py; mapped.py where layout rule numbers differ)
+baseline c09ef9b1 (0x3f) vs study prod-3f: identical
+commit 3 (g), 0x3f vs baseline: identical
+commit 3 (g), 0x7f vs study none-7f: identical
+commit 4 (h), 0x3f vs baseline: identical
+commit 4 (h), 0xbf vs study none-bf: identical
+commit 5 (i), 0x3f vs baseline: identical
+commit 5 (i), 0x13f vs study none-13f: identical
+commit 5, 0x1ff vs study tight-3ff (0x3ff: j's bit too): 24 field differences in 1 programs: [('1026-9D-0800-50-RUSH-2049', 'data_words'), ('1026-9D-0800-50-RUSH-2049', 'digest'), ('1026-9D-0800-50-RUSH-2049', 'encode'), ('1026-9D-0800-50-RUSH-2049', 'exit_entries'), ('1026-9D-0800-50-RUSH-2049', 'exit_family'), ('1026-9D-0800-50-RUSH-2049', 'exit_proof_rules'), ('1026-9D-0800-50-RUSH-2049', 'exit_proof_rules_entries'), ('1026-9D-0800-50-RUSH-2049', 'exit_proof_rules_family'), ('1026-9D-0800-50-RUSH-2049', 'exit_proof_rules_thunk'), ('1026-9D-0800-50-RUSH-2049', 'exit_rules'), ('1026-9D-0800-50-RUSH-2049', 'exit_rules_entries'), ('1026-9D-0800-50-RUSH-2049', 'exit_rules_family')]
+commit 6 (census), 0x3f vs study cenff-3f: 1 field differences in 1 programs: ['432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST']
+commit 6, 0x1ff vs study cenff-3ff (0x3ff: j's bit too): 29 field differences in 3 programs: ['1026-9D-0800-50-RUSH-2049', '1370-MK-5109505-UEFA-DREAM-SOCCER', '432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST']
+commit 8 (D3) without the flag vs commit 6: identical
+commit 8 with the flag vs study d3-3f (no census there): 24 field differences in 2 programs: ['094-T41802M-BOKU-DORAEMON', '432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST']
+commit 9 (D4) without the flag vs commit 6: identical
+commit 9 with the flag vs study d34-3f (no census there): 24 field differences in 2 programs: ['094-T41802M-BOKU-DORAEMON', '432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST']
+the round's set, stage end 8ced4fa8 (commit 2's reader) vs 8ced4d28: identical
+
+# Groups and records
+== commit 3: rule g (bit 0x40): 7 programs admitted (5 with 4+ tracks); 1 other record or group changes; 3 gate-only changes
+  admitted  1-3   1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049                    E   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 1068-T-9707N-RUSH-2049                                     U   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1077-MK-5108150-SEGA-EXTREME-SPORTS                        E   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1078-HDR-0146-SEGA-EXTREME-SPORTS                          J   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1079-MK-5105350-SEGAGT                                     E   B->A family None->18 layout_rule 0 proof True replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1467-T15126N-XTREME-SPORTS                                 U   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    422-T22903D-50-EOS                                         E   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  other     4+    239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM    J   B->C family None->18 layout_rule 2 proof False replay True placed False data_words 0 small True overlap False meets_stage False fields record,digest,exit_family,layout_rule,proof,pool,pool_bytes,small,overlap,meets_stage,replay,encode,placed,data_words,exit_entries
+  gate only 1-3   1282-T17721D-50-SURF-ROCKET-RACERS                         E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only 1-3   1283-T40216N-SURF-ROCKET-RACERS                            U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only 4+    524-T-2402M-GUILTY-GEAR-X                                  J   D->D family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+
+== commit 4: rule h (bit 0x80): 7 programs admitted (2 with 4+ tracks); 0 other record or group changes; 2 gate-only changes
+  admitted  1-3   167-T46604D-CONFLICT-ZONE                                  E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 168-T17721N-CONFLICT-ZONE                                  U   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  1-3   283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN         E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN            U   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    629-T22902D-50-KAO-THE-KANGAROO                            E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    630-T22903N-KAO-THE-KANGAROO                               U   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 748-T40508D-50-MOHO                                        E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  gate only 1-3   1446-T36811D-05-WWTBAM                                     E   D->D family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only 1-3   946-T36811D-05-WWTBAM                                      E   D->D family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+
+== commit 5: rule i (bit 0x100): 1 programs admitted (1 with 4+ tracks); 0 other record or group changes; 0 gate-only changes
+  admitted  4+    697-T40207D-50-MAGFORCE-RACING                             E   B->A family None->20 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+
+== commit 6: census data words (0x3f): 1 programs admitted (1 with 4+ tracks); 0 other record or group changes; 1 gate-only changes
+  admitted  4+    432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST               J   B->A family None->16 layout_rule 0 proof True replay True placed True data_words 0 small False overlap False meets_stage False
+  gate only short 094-T41802M-BOKU-DORAEMON                                  J   A->A family 17->17 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False fields exit_proof,exit_proof_entries,exit_proof_family,exit_proof_thunk
+
+== commit 8: D3 on top of commit 6 (0x3f): 3 programs admitted (2 with 4+ tracks); 1 other record or group changes; 0 gate-only changes
+  admitted  4+    1195-T41401D-50-SOUL-FIGHTER                               E   D->A family None->7 layout_rule 3 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1196-T41401N-SOUL-FIGHTER                                  U   D->A family None->7 layout_rule 3 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  1-3   699-HDR-0116-MAGIC-THE-GATHERING                           J   D->A family None->2 layout_rule 3 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  other     short 727-T41402N-MAX-STEEL-COV                                  U   D->B family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+
+== commit 9: D4 on top of D3 (0x3f): 1 programs admitted (1 with 4+ tracks); 0 other record or group changes; 8 gate-only changes
+  admitted  4+    425-17706D-50-F1-RACING-CHAMPIONSHIP                       E   D->A family None->4 layout_rule 4 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  gate only short 1424-T-8103N-50-WWF-ATTITUDE                               E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 1426-T-8103N-WWF-ATTITUDE                                  U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only 1-3   372-T8119D-50-ECW-ANARCHY-RULZ                             E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 373-T-8114N-ECW-ANARCHY-RULZ                               U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 374-T-8111D-50-ECW-HARDCORE-REVOLUTION                     E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 375-T-8111D-58-ECW-HARDCORE-REVOLUTION                     E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 376-T-8112N-ECW-HARDCORE-REVOLUTION                        U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only 1-3   596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER                 J   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+
+== the round's set over production: g, h, i, census data words, D3, D4 (K-UI 0x1ff, the flag): 20 programs admitted (12 with 4+ tracks); 2 other record or group changes; 14 gate-only changes
+  admitted  1-3   1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049                    E   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 1068-T-9707N-RUSH-2049                                     U   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1077-MK-5108150-SEGA-EXTREME-SPORTS                        E   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1078-HDR-0146-SEGA-EXTREME-SPORTS                          J   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1079-MK-5105350-SEGAGT                                     E   B->A family None->18 layout_rule 0 proof True replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1195-T41401D-50-SOUL-FIGHTER                               E   D->A family None->7 layout_rule 3 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1196-T41401N-SOUL-FIGHTER                                  U   D->A family None->7 layout_rule 3 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    1467-T15126N-XTREME-SPORTS                                 U   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  1-3   167-T46604D-CONFLICT-ZONE                                  E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 168-T17721N-CONFLICT-ZONE                                  U   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  1-3   283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN         E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN            U   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    422-T22903D-50-EOS                                         E   B->A family None->18 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    425-17706D-50-F1-RACING-CHAMPIONSHIP                       E   D->A family None->4 layout_rule 4 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST               J   B->A family None->16 layout_rule 0 proof True replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    629-T22902D-50-KAO-THE-KANGAROO                            E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    630-T22903N-KAO-THE-KANGAROO                               U   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  4+    697-T40207D-50-MAGFORCE-RACING                             E   B->A family None->20 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  1-3   699-HDR-0116-MAGIC-THE-GATHERING                           J   D->A family None->2 layout_rule 3 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  admitted  short 748-T40508D-50-MOHO                                        E   B->A family None->19 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False
+  other     4+    239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM    J   B->C family None->18 layout_rule 2 proof False replay True placed False data_words 0 small True overlap False meets_stage False fields record,digest,exit_family,layout_rule,proof,pool,pool_bytes,small,overlap,meets_stage,replay,encode,placed,data_words,exit_entries
+  other     short 727-T41402N-MAX-STEEL-COV                                  U   D->B family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 094-T41802M-BOKU-DORAEMON                                  J   A->A family 17->17 layout_rule 0 proof False replay True placed True data_words 0 small False overlap False meets_stage False fields exit_proof,exit_proof_entries,exit_proof_family,exit_proof_thunk
+  gate only 1-3   1282-T17721D-50-SURF-ROCKET-RACERS                         E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only 1-3   1283-T40216N-SURF-ROCKET-RACERS                            U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only short 1424-T-8103N-50-WWF-ATTITUDE                               E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 1426-T-8103N-WWF-ATTITUDE                                  U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only 1-3   1446-T36811D-05-WWTBAM                                     E   D->D family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only 1-3   372-T8119D-50-ECW-ANARCHY-RULZ                             E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 373-T-8114N-ECW-ANARCHY-RULZ                               U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 374-T-8111D-50-ECW-HARDCORE-REVOLUTION                     E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 375-T-8111D-58-ECW-HARDCORE-REVOLUTION                     E   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only short 376-T-8112N-ECW-HARDCORE-REVOLUTION                        U   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only 4+    524-T-2402M-GUILTY-GEAR-X                                  J   D->D family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+  gate only 1-3   596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER                 J   E->E family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields rule_layout,rule_layout_rule
+  gate only 1-3   946-T36811D-05-WWTBAM                                      E   D->D family None->None layout_rule 0 proof None replay None placed None data_words None small None overlap None meets_stage None fields exit_proof_rules,exit_proof_rules_entries,exit_proof_rules_family,exit_proof_rules_thunk,exit_rules,exit_rules_entries,exit_rules_family,exit_rules_thunk
+
+# The last section against docs/evidence/cdda-groups-b-d-after-e1/outputs/compare.txt, "the spec's set" (its
+# layout_rule 136/140/132 read as 3/4/4): the same 20 admitted, 2 other and 14 gate-only rows, field for field,
+# but 432's data_words (the prototype's count 1; production keeps no count, 0).
