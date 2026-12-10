@@ -1,0 +1,22 @@
+tests/test_stage_tv60.py on the new reader 2169b7ca8619 fails 'stage main does not read PDTRA'; the control 116aa23527c4 passes.
+Below: each PCTRA (FF80002C) load in _kui_retail_stage_main, the two instructions after it, whether the test's
+pool() filter drops the instruction as a literal word, and which pc-relative 'load' makes it do so.
+control c09ef9b1  8ce05b80 mov.l  8ce05c94 <_kui_retail_stage_main+0xc0c>,r1 kept []
+control c09ef9b1  8ce05b82 mov.l  @r1,r0                                   kept []
+control c09ef9b1  8ce05b84 swap.w r0,r0                                    kept []
+control c09ef9b1  8ce05fc0 mov.l  8ce061f0 <_kui_retail_stage_main+0x1168>,r1 kept []
+control c09ef9b1  8ce05fc2 mov.l  @r1+,r0                                  kept []
+control c09ef9b1  8ce05fc4 mov.w  @r1,r2                                   kept []
+new 2169b7ca      8ce05c54 mov.l  8ce05d68 <_kui_retail_stage_main+0xc0c>,r1 kept []
+new 2169b7ca      8ce05c56 mov.l  @r1,r0                                   kept []
+new 2169b7ca      8ce05c58 swap.w r0,r0                                    kept []
+new 2169b7ca      8ce06094 mov.l  8ce062c4 <_kui_retail_stage_main+0x1168>,r1 kept []
+new 2169b7ca      8ce06096 mov.l  @r1+,r0                                  kept []
+new 2169b7ca      8ce06098 mov.w  @r1,r2                                   DROPPED ['8ce06004 mov.l 8ce06098 <_kui_retail_stage_main+0xf3c>,r5']
+
+Reading: 8ce06004 is inside a literal pool of stage main (8ce05ff8 to 8ce0600a hold the address words 8C00804A,
+8C008030, 8CEA76B0, 8CE3D524, 8CEA76AC). The word 8CE3D524 at 8ce06004 decodes as 'mov.l @(0x24*4+4,pc),r5', which
+points at 8ce06098, the real 'mov.w @r1,r2' that reads PDTRA. The test's pool() takes that decoded load as a pc-relative
+reference and drops 8ce06098 as a literal word, so it no longer sees the PDTRA read. The instructions after both PCTRA
+loads are the same in the two builds; stage main starts 0xD4 bytes later, so its pool words now hold other addresses.
+The PDTRA read is present. The test's filter, not the reader, fails. The test is unchanged in this round.

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# Evidence: round 3, groups B and D (build, 10 December 2026)
+# Evidence: round 3, groups B and D (build, 9 December 2026, CST)
 
 The spec: [docs/cdda-groups-b-d-after-e1-study.md](../../cdda-groups-b-d-after-e1-study.md),
 "The spec: the next widening round (roadmap round 3)". The study's evidence:
@@ -44,9 +44,10 @@ Both files are kept here as `retail-native-cdda-2169b7ca8619.kui` and `kui-runti
 
 K-UI: `bash tools/build_distribution_gui.sh --candidate`, then
 `python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id 1ea24df141e9`
-(docs/gui-lines.md, Building the owner's K-UI). Not packaged: no ZIP was asked for. `docs/gui-lines.json`
-is not changed: a K-UI is recorded `installed` when it is delivered (docs/gui-lines.md, step 2), which is
-packaging's step.
+(docs/gui-lines.md, Building the owner's K-UI). Packaged afterwards by `package.py` (README from
+`README.template.txt`; `package-README.txt`, `package-INVENTORY.json`, `package-SHA256SUMS.txt`), and recorded
+`installed` in `docs/gui-lines.json`: [docs/cdda-bd-round.md](../../cdda-bd-round.md). The one failing test,
+`tests/test_stage_tv60.py`, is read in `tv60-check.txt`: its literal filter, not the reader, fails.
 
 ## Files
 

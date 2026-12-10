@@ -338,7 +338,7 @@ the next. The order is by reach and readiness:
 |---|---|---|---:|---|
 | 1 | POD SpeedZone (1.1); optional: Toy Ranger, MDK2 (PAL), Speed Devils Online, Aqua GT | — | **Done 9 December**: 3 play, 1 shelved | — |
 | 2 | Room round 2 | 1.2's spec | — | 1 |
-| 3 | B and D rules (from 1.3) | Room; a new K-UI and reader | up to 19: B 12, D 7 | 1 or 2 |
+| 3 | B and D rules (from 1.3) | A new K-UI and reader (room round 2 not needed) | up to 19: B 12, D 7. Built for 12: g, h, i, census, D3, D4. **Delivered 9 December** ([record](cdda-bd-round.md)); console pending | 1 or 2 |
 | 4 | Stream ports: two music ports when the game takes its own | Room; an Opus study first (as the Toy Commander port study) | 8 | 1 to 3 |
 | 5 | Measuring: Ms. Pac-Man's silence (a level row) and Heisei's dry ring | Room | 2 to clean | 1, then 1 or 2 fixes |
 | 6 | Follow-ups, only if needed: the PAL MDK2's ports if its gaps are heard as a fault; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | The owner's word | — | 0 to 2 |
