@@ -2,9 +2,10 @@
 # CD music round 3, groups B and D: delivery (K-UI and CD music reader)
 
 Status: **delivered 9 December 2026, 19:36 CST. Run on the console 9
-December: 7 of the 9 new discs played music; MagForce Racing hung before
-the game and F1 Racing Championship stopped on the allocator probe's page.
-Both stops are being diagnosed
+December: 7 of the 9 new discs played music. MagForce Racing and F1
+Racing Championship stopped before the game. Neither stop is its rule's
+fault: MagForce moves its own stack, F1 Racing Championship sets up its
+heap before its hardware. Both diagnosed on the host
 ([result](#console-result-9-december-2026)).**
 Spec: [cdda-groups-b-d-after-e1-study.md](cdda-groups-b-d-after-e1-study.md),
 "The spec: the next widening round (roadmap round 3)".
@@ -154,9 +155,9 @@ same file with one more slot, `STREAM-2.TXT`; `decoded.txt`,
 | 003 | Sega Extreme Sports (E) | g | 153.1 s, 0 dry, 4 channels taken |
 | 004 | EOS (E) | g | 219.5 s, 0 dry |
 | 005 | Sega GT (E) | g | 54.3 s, 0 dry, MANATEE 2 |
-| 006 | MagForce Racing (E, program 697) | i | **Hung before the game**, with only the build line on screen ("failed before it got out of bootstrap 2"). Launch record only |
+| 006 | MagForce Racing (E, program 697) | i | **Stopped before the game**, with only the build line on screen ("failed before it got out of bootstrap 2"): the low resident's failure page. Launch record only. Cause: the game's stack (below) |
 | 007 | Soul Fighter (E) | D3 | 95.8 s, 0 dry, MANATEE 1 |
-| 008 | F1 Racing Championship (E, program 425) | D4 | **Stopped on the allocator probe's page**: PHASE 0xA, DETAIL 7, probe refused with DETAIL 0xA; the allocated payload `0C4DBF20` lies outside the heap's segment (`8C4DBF00`). Launch record only (`pages.txt`) |
+| 008 | F1 Racing Championship (E, program 425) | D4 | **Stopped on the stage's page**: PHASE 0xA (the CD music route's bind), DETAIL 7 (its structural check refused). The lease had been taken; `0C4DBF20` is its payload inside the pool, in the physical form the stage records. Launch record only (`pages.txt`). Cause: the start-up order (below) |
 | 009 | Kao the Kangaroo (E, retail, program 629) | h | 102.4 s, 0 dry |
 
 - **The Kao demo** (T0000M V0.800, program 628) was launched first by
@@ -166,14 +167,96 @@ same file with one more slot, `STREAM-2.TXT`; `decoded.txt`,
 - **What holds** [console]: rules g (3 discs), h (retail Kao), census
   data words (F1 WGP V1.011) and D3 (Soul Fighter). The pre-arm of
   family 19 ran on the console with Kao.
-- **What does not yet** [console]: rule i (MagForce, family 20) and D4
-  (F1 Racing Championship). Their diagnoses are in progress.
+- **Not yet shown** [console]: rule i's install path (MagForce, family
+  20) and D4's binding (F1 Racing Championship). Neither was reached:
+  both games stopped earlier, for causes of their own (below).
 - **Ms. Pac-Man's silence** is the second of its kind (E1's run: a
   silence mid-play that came back when the owner changed the volume).
   This time the music was silent from the start. The report shows drive
   and output playing, CD mixers `0F1F` and `0F0F`, and every break
   counter 0 [record]. The cause lies in the level path, which the report
   does not keep. It is roadmap round 5's measurement, not this round's.
+
+## The two stops, diagnosed (host, 10 December 2026)
+
+Both read on Opus at max effort, read-only. Program bytes and disassembly
+stay in the scratchpad.
+
+### MagForce Racing: the game moves its stack [code; count]
+
+- **The page.** Only the low resident's failure page shows the build line
+  alone (`kui_vmu_observe_low_failure`,
+  `src/loader/vmu_native_background_resident.c:223`). The stage's and
+  worker's pages start with HYBRID.
+- **What the game does.** Before its first heap call, its system set-up
+  copies the stack into a 128 KiB array in the game's own uninitialised
+  data and switches to it. At the heap call the stack is `8C15BD48`.
+- **What the reader does.** The CD music reader's low heap hook accepts a
+  stack only in `0C008100`–`0C00F400` or `0CFF0100`–`0D000000`. It
+  refuses this one, and the failure page follows.
+- **Rule i is not the cause.** The record (family 20, its four entries,
+  the plain heap at `8C600000`, 10 MiB) matches the game. The stage's
+  pre-arm passed: a failure there draws its own page 2/0x48. Family 20's
+  install path was never reached.
+- **The same failure as Unreal Tournament's round 1**
+  ([cdda-unreal-stack.md](cdda-unreal-stack.md)), with the stack moved into
+  the game's data instead of the top of RAM.
+- **Reach.** No other family 19 or 20 program moves its stack before its
+  heap call: Kao, Conflict Zone, Dragonriders and MoHo keep theirs near the
+  entry [count]. MagForce U (698, not admitted) has the same routine. The
+  routine's ending also appears in The Nomad Soul (833) and five Ready 2
+  Rumble programs. Those were not followed.
+- **Fix (design 1).** The reader accepts a stack in the game's own RAM,
+  between the end of its image and the lower of its pool start and
+  `0CE00000`, with bounds from K-UI's record. The places are those of UT's
+  `TOY_TOP_STACK` fix plus one: the SCI low heap hook, both stage installer
+  checks, the put-back window, and the heap-restart worker check. The hook
+  has 4 bytes free; loading the existing second range's bounds from the
+  control block would free 8 [estimate: the map, not every user of the
+  layout]. Reader only, no K-UI change; one build, one console run
+  [estimate]. Past the hook MagForce reaches code never run on a console:
+  family 20's exit patches, a lease from a plain 10 MiB pool, the music.
+- A run with CD music Off isolates nothing: every native reader's hook
+  checks the stack the same way.
+
+### F1 Racing Championship: the heap comes before the hardware [code; count]
+
+- **The page** (`vmu_native_heap_probe_stage.c:399`): PHASE 0xA is the
+  CD music route's bind (`vmu_native_sdk_sci_route_stage.inc:45-149`).
+  DETAIL 7 (line 110): the exact check found no known game, and the
+  structural check then refused. The second DETAIL repeats the phase.
+- **What had already worked.** The lease was taken and checked, and the
+  worker installed. `0C4DBF20` is the lease's payload (the pool start
+  `8C4DBF00` plus its 32-byte header), in the physical form the stage
+  records (`vmu_native_passive_stage.inc:647`). My first reading of this
+  page as an allocator fault was wrong.
+- **Why the bind refused.** The game's `main` makes its heap call
+  (`8C0CCF66`) before the SDK hardware init (`8C1917E0`) that fills the
+  interrupt vectors the route checks. The stage binds at the heap call,
+  so the live table checks cannot pass. K-UI's header assumes the heap
+  call follows the hardware init (`include/kui/vmu_native_heap.h:129`);
+  its admission never checks it.
+- **D3/D4 are not the cause.** The layout binding runs only at the first
+  controller submit, which was never reached. D4 only let the program
+  reach the stage. D4's "second root" is very probably the game's second
+  system start [inference].
+- **Reach** [count: a static heuristic over the 426]: four programs show
+  this order. F1 Racing Championship is the only one admitted. UEFA Dream
+  Soccer (very probably) and two WWTBAM files (possibly false positives)
+  are refused today. All 8 discs that played in this round, and the other
+  160 admitted programs with a heap call, have the usual order.
+- **Fixes:**
+  - **Design A (K-UI only, low risk):** K-UI proves the start order and
+    otherwise refuses the combined reader with the existing "Set CD music
+    Off" message. About 150–250 lines and a host run over the 426
+    [estimate]. No music for this game.
+  - **Stop-gap:** withdraw D4, which admits only this program.
+  - **Design B (for its music, medium to high risk):** bind the route
+    late and again after each refill of the table (the game's second
+    system start empties it again). Speed Devils' fix F1 was the same idea,
+    designed and not built. It needs a design study first.
+- **Not measured:** which live check fired first; how the game behaves
+  on the standalone reader with CD music Off.
 
 ## Not established
 
