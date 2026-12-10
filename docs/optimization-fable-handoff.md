@@ -39,12 +39,19 @@ else and how the two fit together.
 
 ## Where the repository stands (10 December 2026)
 
-| Line | Tip | Notes |
-|---|---|---|
-| `claude/hopeful-franklin-iw92h9` (regular games, native CD music) | `f0788416`, 10 Dec | The newest line. It contains all of `main` plus 400 commits. |
-| `main` | `31279870`, 28 Nov | It contains this page's earlier work: Bootloader v3, the compressed art, the Games speed work. It does **not** yet have the CD music line's 400 commits. |
-| `claude/great-darwin-yjmgfi` (Windows CE) | `3f757bc2`, 25 Nov | Fully merged into `main`; no newer work. |
-| `claude/cool-pasteur-kxjg6b` (this handoff) | the CD music tip plus this page | Start here, or from the CD music line. |
+**`main` holds everything:**
+- `main` is at `f0788416`. The native CD music line's 400 commits were merged
+  on 10 December.
+- All three K-UI lines in `docs/gui-lines.json` are contained in it: `main`,
+  `claude/hopeful-franklin-iw92h9` (regular games, native CD music) and
+  `claude/great-darwin-yjmgfi` (Windows CE).
+- Neither thread branch has commits beyond `main`.
+- `python3 tools/check_gui_lines.py` passes on this page's commit.
+
+**Start Fable from `main`.** It has:
+- Bootloader v3, the compressed art and the Games speed work (17 November);
+- the Windows CE CD music and RC1 work;
+- the native CD music rounds up to round 3.
 
 **On the owner's card:**
 - K-UI `1ea24df141e9`;
