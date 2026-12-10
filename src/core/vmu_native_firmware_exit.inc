@@ -214,14 +214,14 @@ static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
                  at==pair+pair_shape->vector_loads[2]);
             if(owned) ++vectors;
             else {
-                if(selected==SIZE_MAX || (at!=selected+16u && at!=selected+24u)) return -1;
+                if(selected==SIZE_MAX || (at!=selected+16u && at!=selected+24u)) EXIT_CENSUS_REFUSE(at,-1);
                 ++extra;
             }
         } else if(physical(value)==UINT32_C(0x0c008300)) {
             /* K-UI's second pass, rule d: beside one compact loader, that
              * loader's load of the boot entry stands beside the pair's. */
             if(early || EXIT_RULES_PICK((at!=pair+pair_shape->boot && at!=loader_boot),
-                at!=pair+pair_shape->boot)) return -1;
+                at!=pair+pair_shape->boot)) EXIT_CENSUS_REFUSE(at,-1);
             ++boots;
         }
     }

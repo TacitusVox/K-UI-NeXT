@@ -762,9 +762,94 @@ static void proof_tests(void) {
     CHECK(!kui_vmu_native_exit_discover_proof(image,sizeof(image),load,NULL,0u,0u,
         (struct kui_vmu_native_exit *)(void *)(image+0x700u)));
 }
+/* Census data words (docs/cdda-groups-b-d-after-e1-study.md, "The spec"):
+ * an island at 0x5a2 (RTS, NOP, the alignment halfword `fill`, then one
+ * 4-byte word read whole by a MOV.L from 0x540) whose low halfword, at
+ * 0x5a8, reads as a MOV.L of `value` from 0x5c0. The word is reached only
+ * past the alignment halfword, so `fill` decides the island. */
+static void word_island(uint16_t low,uint16_t fill) {
+    halfword(image+0x5a2u,0x000bu);halfword(image+0x5a4u,9u);halfword(image+0x5a6u,fill);
+    long_load(0x540u,1u,0x5a8u,low);
+}
+static void census_island(uint32_t value,uint16_t fill) {
+    word_island((uint16_t)(0xd300u|((0x5c0u-0x5acu)/4u)),fill);word(image+0x5c0u,value);
+}
+static void census_tests(void) {
+    struct kui_vmu_native_exit plain,proved;
+    static const uint16_t fills[]={0u,0x0009u,0xffffu};
+    static const uint32_t values[]={UINT32_C(0x8c008300),UINT32_C(0x8c0000e0),UINT32_C(0xac008300),UINT32_C(0x0c0000e0)};
+    /* Today's programs of five census kinds: the ordinary loader (consumers
+     * with a loader), the pair alone (consumers, pair only), the restart
+     * routine beside the PVR loader (consumers with a routine), the early
+     * pair (early_consumers) and the firmware check (firmware_exit_extra). */
+    for(unsigned kind=0u;kind<5u;kind++) for(unsigned v=0u;v<4u;v++) for(unsigned f=0u;f<3u;f++) {
+        if(kind==0u) fixture();
+        else if(kind==1u) {fixture();memset(image+exec,0,0x9cu);}
+        else if(kind==2u) crt_fixture();
+        else if(kind==3u) early_fixture(0u);
+        else {fixture();memset(image+exec,0,0x9cu);firmware_check();}
+        CHECK(today(image,sizeof(image),&plain));
+        census_island(values[v],fills[f]);
+        /* Today's check and the second pass: an unknown consumer. */
+        CHECK(!today(image,sizeof(image),&proved));no_rule(image,sizeof(image));
+        /* The proof pass: the load is a data word, and the record is
+         * today's; with the rules it is no rule's. */
+        CHECK(proof_pass(image,sizeof(image),0u,&proved) && !memcmp(&plain,&proved,sizeof(plain)));
+        CHECK(!proof_pass(image,sizeof(image),all_rules,&proved));
+        /* The word unread, the island entered by a branch, or a pointer to
+         * the word: a load again, refused. */
+        halfword(image+0x540u,9u);CHECK(!proof_pass(image,sizeof(image),0u,&proved));
+        census_island(values[v],fills[f]);halfword(image+0x100u,(uint16_t)(0xa000u|((0x5a8u-0x104u)/2u)));
+        CHECK(!proof_pass(image,sizeof(image),0u,&proved));
+        halfword(image+0x100u,0u);word(image+0x10u,load+0x5a8u);
+        CHECK(!proof_pass(image,sizeof(image),0u,&proved));
+        word(image+0x10u,0u);CHECK(proof_pass(image,sizeof(image),0u,&proved));
+    }
+    for(unsigned v=0u;v<4u;v++) {
+        /* A census load outside an island stays refused. */
+        fixture();long_load(0x80u,3u,0x100u,values[v]);CHECK(!proof_pass(image,sizeof(image),0u,&plain));
+        /* The opener's delay slot a branch: no island. */
+        fixture();census_island(values[v],0u);halfword(image+0x5a4u,0xa000u);
+        CHECK(!proof_pass(image,sizeof(image),0u,&plain));
+        /* A 0xffff halfword that is not the alignment halfword: at a word
+         * boundary, where none belongs, it ends the island there. */
+        fixture();census_island(values[v],0u);
+        halfword(image+0x5a2u,9u);halfword(image+0x5a0u,0x000bu);halfword(image+0x5a4u,0xffffu);
+        CHECK(!proof_pass(image,sizeof(image),0u,&plain));
+    }
+    /* Any other alignment value refuses. */
+    for(unsigned bit=0u;bit<16u;bit++) {
+        fixture();census_island(values[0],(uint16_t)(1u<<bit));CHECK(!proof_pass(image,sizeof(image),0u,&plain));
+        fixture();census_island(values[0],(uint16_t)(0xffffu^(1u<<bit)));
+        CHECK(!proof_pass(image,sizeof(image),0u,&plain));
+    }
+    /* The hook windows' island proof does not take 0xffff: the same island
+     * whose word reads as a BRA into the pair's first window passes with 0
+     * or 0009 as its alignment halfword and refuses with 0xffff. */
+    for(unsigned f=0u;f<3u;f++) {
+        fixture();CHECK(today(image,sizeof(image),&plain));
+        word_island((uint16_t)(0xa000u|((0x202u-0x5acu)/2u&4095u)),fills[f]);
+        CHECK(!today(image,sizeof(image),&proved));
+        CHECK(proof_pass(image,sizeof(image),0u,&proved)==(fills[f]!=0xffffu));
+        if(fills[f]!=0xffffu) CHECK(!memcmp(&plain,&proved,sizeof(plain)));
+    }
+    /* A rule's program: rule e's loader with a census data word gives rule
+     * e's record in the proof pass under its bit alone; the second pass
+     * refuses it. */
+    struct kui_vmu_native_exit rule;
+    filled_loader();CHECK(rules_pass(image,sizeof(image),load,NULL,0u,
+        KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_FAMILY_FILL),&rule));
+    census_island(values[0],0xffffu);no_rule(image,sizeof(image));
+    for(uint32_t rules=0u;rules<=all_rules;++rules) {
+        bool expected=(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_FAMILY_FILL))!=0u;
+        CHECK(proof_pass(image,sizeof(image),rules,&proved)==expected);
+        if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
+    }
+}
 int main(void) {
     checks=0u;
     proof_tests();
+    census_tests();
     rule_a_tests();
     rule_b_tests();
     rule_c_tests();

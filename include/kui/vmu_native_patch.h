@@ -53,6 +53,12 @@ bool kui_vmu_native_patch_no_interiors_islands(const void *,size_t,uint32_t load
     const struct kui_vmu_native_patch_window *,size_t count);
 bool kui_vmu_native_patch_no_interior_islands(const void *,size_t,uint32_t load,
     uint32_t begin,uint32_t bytes);
+/* Census data words (docs/cdda-groups-b-d-after-e1-study.md, "The spec"):
+ * whether the island proof holds the halfword at image offset `at` as data,
+ * with no hook window beside it. For this question only, the island's
+ * alignment halfword may also be the linker's other fill value, 0xffff; the
+ * windows' proof above never takes it. */
+bool kui_vmu_native_patch_island_data(const void *,size_t,uint32_t load,uint32_t at);
 #else
 #define KUI_VMU_NATIVE_PATCH_ISLANDS 0
 #endif

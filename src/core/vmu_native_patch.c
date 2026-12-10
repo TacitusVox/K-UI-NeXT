@@ -257,8 +257,10 @@ static void island_reads(const uint8_t *p,uint32_t bytes,uint32_t load,struct is
 static uint8_t island_read(const struct island *s,uint32_t at) {
     return at>=s->low && at-s->low<2u*ISLAND_REACH?s->read[(at-s->low)/2u]:0u;
 }
-/* The nearest opener behind `at` whose island holds it. */
-static bool island_shape(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,struct island *s) {
+/* The nearest opener behind `at` whose island holds it. `fill`: the census
+ * question, whose alignment halfword may also be 0xffff. */
+static bool island_shape(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,struct island *s,
+    bool fill) {
     if(at<4u) return false;
     s->low=at>ISLAND_REACH?at-ISLAND_REACH:0u;
     island_reads(p,bytes,load,s);
@@ -268,7 +270,8 @@ static bool island_shape(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
             while(pos+2u<=bytes && pos+2u-t<=ISLAND_REACH && island_read(s,pos)==ISLAND_WORD) pos+=2u;
             uint32_t split=pos;
             if(((physical(load)+pos)&3u) && pos+2u<=bytes && pos+2u-t<=ISLAND_REACH &&
-               (halfword(p+pos)==0x0009u || !halfword(p+pos)) && !island_read(s,pos)) pos+=2u;
+               (halfword(p+pos)==0x0009u || !halfword(p+pos) || (fill && halfword(p+pos)==0xffffu)) &&
+               !island_read(s,pos)) pos+=2u;
             if(!((physical(load)+pos)&3u))
                 while(pos+4u<=bytes && pos+4u-t<=ISLAND_REACH &&
                       (island_read(s,pos)&(ISLAND_LONG|ISLAND_ADDRESS)) && !island_read(s,pos+2u)) pos+=4u;
@@ -278,9 +281,9 @@ static bool island_shape(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
     }
 }
 static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t at,
-    const uint32_t *begins,const uint32_t *ends,size_t windows,uint32_t *first,uint32_t *last) {
+    const uint32_t *begins,const uint32_t *ends,size_t windows,uint32_t *first,uint32_t *last,bool fill) {
     struct island s;
-    if(!island_shape(p,bytes,load,at,&s)) return false;
+    if(!island_shape(p,bytes,load,at,&s,fill)) return false;
     const uint32_t guard=s.t+2u,begin=s.t+4u;
     for(size_t i=0;i<windows;i++)
         if(physical(load)+guard<ends[i] && begins[i]<physical(load)+s.end) return false;
@@ -325,7 +328,7 @@ static bool pool_or_island(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_
     struct pointer_pool_graph saved=*graph;
     if(pointer_pool(p,bytes,load,at,graph,pool_begin,pool_end)) return true;
     *graph=saved;
-    return island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end);
+    return island_proof(p,bytes,load,at,graph->begins,graph->ends,graph->windows,pool_begin,pool_end,false);
 }
 #endif
 bool kui_vmu_native_patch_encode(uint32_t address,uint32_t target,uint16_t out[6]) {
@@ -422,6 +425,11 @@ bool kui_vmu_native_patch_no_interior_islands(const void *image,size_t bytes,uin
     uint32_t begin,uint32_t span) {
     const struct kui_vmu_native_patch_window window={begin,span};
     return interiors(image,bytes,load,&window,1u,true);
+}
+bool kui_vmu_native_patch_island_data(const void *image,size_t bytes,uint32_t load,uint32_t at) {
+    uint32_t first,last;
+    if(!image || bytes>UINT32_C(0xc00000) || at>=bytes || (at&1u)) return false;
+    return island_proof(image,(uint32_t)bytes,load,at,NULL,NULL,0u,&first,&last,true);
 }
 #endif
 bool kui_vmu_native_patch_no_interior(const void *image,size_t bytes,uint32_t load,

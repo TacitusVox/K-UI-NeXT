@@ -15,7 +15,22 @@
     ((islands)?kui_vmu_native_patch_no_interiors_islands:kui_vmu_native_patch_no_interiors)
 #define EXIT_NO_INTERIOR(islands) \
     ((islands)?kui_vmu_native_patch_no_interior_islands:kui_vmu_native_patch_no_interior)
+/* Census data words (docs/cdda-groups-b-d-after-e1-study.md, "The spec"):
+ * in the data-word proof's pass only, a census load at a position no shape
+ * owns is skipped when the literal island proof holds that halfword as data
+ * (its alignment halfword may also be 0xffff, for this question only). Every
+ * census refuses through EXIT_CENSUS_REFUSE. K-UI withdraws the rule by
+ * KUI_NATIVE_EXIT_CENSUS_DATA_WORDS 0, with no new reader. */
+#ifndef KUI_NATIVE_EXIT_CENSUS_DATA_WORDS
+#define KUI_NATIVE_EXIT_CENSUS_DATA_WORDS 1
+#endif
+static bool exit_census_data(const uint8_t *p,size_t bytes,uint32_t load,size_t at,bool islands) {
+    return KUI_NATIVE_EXIT_CENSUS_DATA_WORDS && islands &&
+        kui_vmu_native_patch_island_data(p,bytes,load,(uint32_t)at);
+}
+#define EXIT_CENSUS_REFUSE(at,refusal) {if(exit_census_data(p,bytes,load,(at),islands)) continue;return refusal;}
 #else
+#define EXIT_CENSUS_REFUSE(at,refusal) return refusal
 #define EXIT_NO_INTERIORS(islands) kui_vmu_native_patch_no_interiors
 #define EXIT_NO_INTERIOR(islands) kui_vmu_native_patch_no_interior
 #define EXIT_RULES_PARAM(declaration)
@@ -94,17 +109,17 @@ static bool exit_early_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t a
  * loader may own one bootstrap load; an unknown consumer never becomes safe
  * merely because both adjacent SDK exits can be intercepted. */
 static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,
-    size_t exec EXIT_RULES_PARAM(size_t boot)) {
+    size_t exec EXIT_RULES_PARAM(size_t boot) EXIT_RULES_PARAM(bool islands)) {
     unsigned vectors=0u,boots=0u;
     for(size_t at=0;at+2u<=bytes;at+=2u) {
         uint16_t op=u16(p+at);uint32_t address,value;
         if((op&UINT16_C(0xf000))!=UINT16_C(0xd000) ||
            !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;
         if(physical(value)==UINT32_C(0x0c0000e0)) {
-            if(at!=pair && at!=pair+16u) return false;
+            if(at!=pair && at!=pair+16u) EXIT_CENSUS_REFUSE(at,false);
             ++vectors;
         } else if(physical(value)==UINT32_C(0x0c008300)) {
-            if(exec==SIZE_MAX || at!=exec+EXIT_RULES_PICK(boot,78u)) return false;
+            if(exec==SIZE_MAX || at!=exec+EXIT_RULES_PICK(boot,78u)) EXIT_CENSUS_REFUSE(at,false);
             ++boots;
         }
     }
@@ -471,7 +486,7 @@ static bool crt_no_external_interiors(const uint8_t *p,size_t bytes,uint32_t loa
 }
 static bool consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,size_t exec,
     const struct exit_shape *pair_shape,const struct exec_shape *exec_shape,size_t crt
-    EXIT_RULES_PARAM(size_t table) EXIT_RULES_PARAM(unsigned *data)) {
+    EXIT_RULES_PARAM(size_t table) EXIT_RULES_PARAM(unsigned *data) EXIT_RULES_PARAM(bool islands)) {
     bool pair_only=exec_shape->family==KUI_VMU_NATIVE_EXIT_PAIR_ONLY;
     unsigned vectors=0u,boots=0u;
     for(size_t at=0;at+2u<=bytes;at+=2u) {
@@ -489,11 +504,11 @@ static bool consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,si
 #endif
         if(physical(value)==UINT32_C(0x0c0000e0)) {
             if(at!=pair+pair_shape->vector_loads[0] && at!=pair+pair_shape->vector_loads[1] &&
-               at!=pair+pair_shape->vector_loads[2]) return false;
+               at!=pair+pair_shape->vector_loads[2]) EXIT_CENSUS_REFUSE(at,false);
             ++vectors;
         } else if(physical(value)==UINT32_C(0x0c008300)) {
             if(at!=pair+pair_shape->boot && (pair_only || at!=exec+exec_shape->boot) &&
-               (crt==SIZE_MAX || at!=crt+36u)) return false;
+               (crt==SIZE_MAX || at!=crt+36u)) EXIT_CENSUS_REFUSE(at,false);
             ++boots;
         }
     }
@@ -621,7 +636,8 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             firmware_exit_extra(p,bytes,load,pair,true,false,NULL,&firmware_entry EXIT_RULES_VALUE(SIZE_MAX)
                 EXIT_RULES_VALUE(islands));
         if(firmware<0 || (firmware && !firmware_exit_no_crt(p,bytes)) || prologues!=loaders ||
-           (!firmware && !early_consumers(p,bytes,load,pair,selected EXIT_RULES_VALUE(ordinary?108u:78u))) ||
+           (!firmware && !early_consumers(p,bytes,load,pair,selected EXIT_RULES_VALUE(ordinary?108u:78u)
+               EXIT_RULES_VALUE(islands))) ||
            (EXIT_RULES_PICK(loaders && !ordinary,loaders) &&
             !exec_compact_no_external_interiors(p,bytes,load,selected))) return false;
         uint32_t entries=loaders||firmware?3u:2u;
@@ -783,7 +799,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 #endif
     bool ordinary_consumers=firmware || EXIT_RULES_PICK(fourth!=SIZE_MAX || restart_census ||,)
         consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,SIZE_MAX
-            EXIT_RULES_VALUE(table) EXIT_RULES_VALUE(&data));
+            EXIT_RULES_VALUE(table) EXIT_RULES_VALUE(&data) EXIT_RULES_VALUE(islands));
 #if KUI_NATIVE_EXIT_RULES
     if(data>1u) return false;
     if(data) used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PVR_CLEAR_POOL);
@@ -801,7 +817,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         if(matches) {
             if(!crt_no_external_interiors(p,bytes,load,crt) ||
                !consumers(p,bytes,load,pair,exec,&pair_shape,&exec_shape,crt
-                   EXIT_RULES_VALUE(SIZE_MAX) EXIT_RULES_VALUE(NULL))) return false;
+                   EXIT_RULES_VALUE(SIZE_MAX) EXIT_RULES_VALUE(NULL) EXIT_RULES_VALUE(islands))) return false;
             exec_shape.family=KUI_VMU_NATIVE_EXIT_CRT_BOOTSTRAP;entries=4u;
         } else if(!ordinary_consumers) return false;
     } else if(!ordinary_consumers) return false;
