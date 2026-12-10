@@ -40,6 +40,10 @@
 #ifndef KUI_NATIVE_HEAP_V201_ALLOWED
 #define KUI_NATIVE_HEAP_V201_ALLOWED 0
 #endif
+/* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, commit 7): bit 30 of the
+ * same word says the reader binds layout records whose two raw buffers have
+ * any alignment (layout rule D3). It is not an exit family either. */
+#define KUI_NATIVE_LAYOUT_UNALIGNED_BIT 0x40000000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

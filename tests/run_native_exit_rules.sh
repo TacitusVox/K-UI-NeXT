@@ -42,6 +42,11 @@ for state in off forms rules layout heap; do
     $cc $passive $flags tests/test_vmu_native_crt_prearm.c src/core/vmu_native_patch.c \
         -Wl,--gc-sections -o "$out/test-crt-prearm"
     "$out/test-crt-prearm"
+    # The binding's raw buffers (docs/cdda-groups-b-d-after-e1-study.md,
+    # commit 7): any alignment with the forms, 4-aligned without.
+    $cc $passive $flags tests/test_vmu_native_layout.c src/core/vmu_native_layout.c src/core/vmu_native_discovery.c \
+        src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o "$out/test-layout"
+    "$out/test-layout"
     $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
         src/core/vmu_native_patch.c src/core/vmu_native_heap.c -o "$out/test-early-compact"
     "$out/test-early-compact"

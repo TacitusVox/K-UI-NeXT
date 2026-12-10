@@ -805,7 +805,18 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
     SPAN(out->lease_address,out->lease_bytes,32u);
     SPAN(out->lease_address-out->lease_header_bytes,out->lease_bytes+out->lease_header_bytes,1u);
     SPAN(l->input_array,l->inputs*4u,4u);SPAN(l->tx_base,0x6000u,32u);SPAN(d->manager_initial,0x1100u,4u);
-    if(uniform) {SPAN(l->index_array,4u,4u);SPAN(l->input_values[0],0xc020u,4u);SPAN(l->indices[0],0x6020u,4u);}
+#if KUI_NATIVE_EXIT_RULE_FORMS
+    /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec", commit
+     * 7): the uniform form's two raw buffers may have any alignment (layout
+     * rule D3). Their bases above stay the SDK's rounding of them, and their
+     * spans stay 0xc020 and 0x6020 bytes of RAM. */
+#define RAW_ALIGNMENT 1u
+#else
+#define RAW_ALIGNMENT 4u
+#endif
+    if(uniform) {SPAN(l->index_array,4u,4u);SPAN(l->input_values[0],0xc020u,RAW_ALIGNMENT);
+        SPAN(l->indices[0],0x6020u,RAW_ALIGNMENT);}
+#undef RAW_ALIGNMENT
     SPAN(l->gun_flag,4u,4u);SPAN(l->timer1_callback,8u,4u);SPAN(l->timer2_callback,8u,4u);
     if(infile && !uniform) {SPAN(l->index_array,l->inputs*4u,4u);}
 #undef SPAN

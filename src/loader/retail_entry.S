@@ -227,10 +227,11 @@ _start:
     .ascii KUI_NATIVE_EXIT_RULE_MAGIC
 #if KUI_NATIVE_HEAP_V201
     /* Bit 31: this reader also takes syMalloc2.01 records (family 5,
-     * docs/cdda-e1-allocator-spec.md 3.2). It is not an exit family. */
-    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT
+     * docs/cdda-e1-allocator-spec.md 3.2). It is not an exit family. Bit 30:
+     * its binding takes raw buffers of any alignment (layout rule D3). */
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT
 #else
-    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_LAYOUT_UNALIGNED_BIT
 #endif
 #endif
 #if KUI_NATIVE_SURVEY_EXTENDED_SDK

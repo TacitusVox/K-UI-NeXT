@@ -123,6 +123,46 @@ static void uniform_binding_tests(void) {
     l=good;l.indices[0]=d.load_address;l.tx_base=d.load_address|0xa0000000u;
     put(l.index_array,l.indices[0]);before=c;
     CHECK(!kui_vmu_native_layout_bind(&l,&d,read_memory,NULL,&c));CHECK(!memcmp(&c,&before,sizeof(c)));
+    /* Raw buffers of any alignment (docs/cdda-groups-b-d-after-e1-study.md,
+     * commit 7): with the record forms (the CD music reader) the binding
+     * takes them, with the bases the SDK's rounding gives and the same
+     * result as the aligned buffers; without, the span check refuses. */
+    l=good;put(l.input_array,l.input_values[0]);put(l.index_array,l.indices[0]);
+    struct kui_vmu_native_runtime_config aligned=c;
+    CHECK(kui_vmu_native_layout_bind(&l,&d,read_memory,NULL,&aligned));
+    struct kui_vmu_native_layout_diagnostic diag;
+    for(unsigned rx=0;rx<4u;rx++) for(unsigned tx=0;tx<4u;tx++) {
+        if(!rx && !tx) continue;
+        struct kui_vmu_native_runtime_config bound=c;
+        l=good;l.input_values[0]=0x0c500000u+rx+(rx?0u:4u);l.indices[0]=0x0c400000u+tx+(tx?0u:4u);
+        CHECK(((l.input_values[0]+31u)&~31u)==0x0c500020u && ((l.indices[0]+31u)&~31u)==0x0c400020u);
+        put(l.input_array,l.input_values[0]);put(l.index_array,l.indices[0]);
+#if KUI_NATIVE_EXIT_RULE_FORMS
+        CHECK(kui_vmu_native_layout_bind_checked(&l,&d,read_memory,NULL,&bound,&diag) && !diag.code);
+        CHECK(!memcmp(&bound,&aligned,sizeof(bound)));
+#else
+        before=bound;
+        CHECK(!kui_vmu_native_layout_bind_checked(&l,&d,read_memory,NULL,&bound,&diag));
+        CHECK(diag.code==KUI_VMU_LAYOUT_BIND_SPAN && diag.expected==4u && !memcmp(&bound,&before,sizeof(bound)));
+#endif
+        /* A base other than the rounding of the raw buffer refuses. */
+        l.rx_base=(((l.input_values[0]+31u)&~31u)|0xa0000000u)+32u;bound=c;
+        CHECK(!kui_vmu_native_layout_bind_checked(&l,&d,read_memory,NULL,&bound,&diag) &&
+            diag.code==KUI_VMU_LAYOUT_BIND_SCHEMA);
+    }
+    /* Spans outside RAM still refuse, aligned or not: below 0x0c010000 and
+     * running past 0x0d000000. */
+    static const uint32_t outside[][2]={{0x0c00ffe1u,0x0c400004u},{0x0cff3fe3u,0x0c400004u},
+        {0x0c500004u,0x0c00fff1u},{0x0c500004u,0x0cffa001u},{0x0cff4005u,0x0c400004u}};
+    for(unsigned i=0;i<sizeof(outside)/sizeof(outside[0]);i++) {
+        struct kui_vmu_native_runtime_config bound=c;
+        l=good;l.input_values[0]=outside[i][0];l.indices[0]=outside[i][1];
+        l.rx_base=((l.input_values[0]+31u)&~31u)|0xa0000000u;l.tx_base=((l.indices[0]+31u)&~31u)|0xa0000000u;
+        put(l.input_array,l.input_values[0]);put(l.index_array,l.indices[0]);before=bound;
+        CHECK(!kui_vmu_native_layout_bind_checked(&l,&d,read_memory,NULL,&bound,&diag));
+        CHECK(diag.code==KUI_VMU_LAYOUT_BIND_SPAN && !memcmp(&bound,&before,sizeof(bound)));
+    }
+    put(good.input_array,good.input_values[0]);put(good.index_array,good.indices[0]);
 }
 /* Independent SH integer model for the real argument-transport path. These
  * operations decode actual instruction words rather than repeating layout
