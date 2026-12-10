@@ -26,6 +26,13 @@ The page, transcribed from the owner's photo (the photo is not kept here):
 MagForce Racing (E, T40207D 50, boot CRC A367AE01, program 697; slot 006, no report saved).
 The owner: "failed before it got out of bootstrap 2 (just showed the build number at the top)". No photo.
 
+Second report file (STREAM-2.TXT, the same file later): slots 000 to 008 as in STREAM.TXT, plus slot 009,
+retail Kao the Kangaroo (E, T22902D 50, boot CRC 34DF44D3, program 629): 102.4 s of music, 0 rings run dry. The owner:
+"the regular version of Kao the Kangaroo worked. Didn't realize I had the demo."
+
+The owner on Ms. Pac-Man (slot 002): "Ms. Pac Man didn't start music until I changed the volume". Its report shows no
+break: drive and output playing, MANATEE 2.02.04, CD mixers 0F1F and 0F0F, 0 rings run dry, 0 keys dropped.
+
 Kao the Kangaroo: the owner launched the European demo (T0000M V0.800, 2,053,856 bytes, program 628), not the
 retail Kao (629 E, 630 U) that rule h admits. K-UI refused it: "Native reader: SDK not recognized; the stage would
 stop" (diagnostics.txt). The study predicted this: the demo stays refused ("four shapes at once").
