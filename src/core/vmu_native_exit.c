@@ -721,9 +721,13 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
          * loader prologue, exactly one restart routine, its body the relaxed
          * witness and closed. The firmware question is asked with the place
          * of the routine's load of the boot entry (+ 36), and its census
-         * stands in place of consumers(): the pair's loads and that one. */
+         * stands in place of consumers(): the pair's loads and that one.
+         * Rule i, family 20: the same, and the question finds the firmware
+         * check (its own loads at + 16 and + 24); the check is the third
+         * entry and the routine the fourth. */
         size_t restart=SIZE_MAX;
-        if(!pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_RESTART))) {
+        if(!pvr && (rules&(EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_RESTART)|
+               EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART)))) {
             for(size_t at=0;at+0x4cu<=bytes;at+=4u)
                 if(crt_prologue(p,bytes,at)) {
                     if(restart!=SIZE_MAX) return false;
@@ -737,9 +741,13 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             EXIT_RULES_VALUE(restart==SIZE_MAX?SIZE_MAX:restart+36u) EXIT_RULES_VALUE(islands));
         if(capability<0) return false;
 #if KUI_NATIVE_EXIT_RULES
-        if(restart!=SIZE_MAX) {
-            /* No firmware check beside it. */
-            if(capability) return false;
+        if(restart!=SIZE_MAX && capability) {
+            if(capability!=1 || !(rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART))) return false;
+            exec=firmware_entry;firmware=true;fourth=restart;
+            used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART);
+            exec_shape=(struct exec_shape){KUI_VMU_NATIVE_EXIT_FIRMWARE_CHECK,0u,0u};
+        } else if(restart!=SIZE_MAX) {
+            if(!(rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_RESTART))) return false;
             exec=restart;restart_census=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_RESTART);
             exec_shape=(struct exec_shape){KUI_VMU_NATIVE_EXIT_PAIR_RESTART,0u,0u};
         } else

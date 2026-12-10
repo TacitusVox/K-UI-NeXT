@@ -644,6 +644,72 @@ static void rule_h_tests(void) {
     fixture();memset(image+exec,0,0x9cu);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_PAIR_ONLY);
     no_rule(image,sizeof(image));
 }
+/* Rule i's shape: the ordinary pair alone, the firmware check of
+ * firmware_check() at 0x602 and the restart routine of crt_fixture() moved
+ * to 0x780, clear of the check, of the pair's cleanup target (0x760) and of
+ * the routine's own initialize and cleanup targets (0x700, 0x720). */
+static const unsigned late_restart=0x780u;
+static void pair_firmware_restart(void) {
+    static unsigned char routine[0x4cu];
+    crt_fixture();memcpy(routine,image+restart,sizeof(routine));
+    fixture();memset(image+exec,0,0x9cu);firmware_check();
+    memcpy(image+late_restart,routine,sizeof(routine));
+}
+/* Rule i, family 20: rule h's arrangement with the firmware check. */
+static void rule_i_tests(void) {
+    struct kui_vmu_native_exit out;
+    pair_firmware_restart();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART,&out);
+    CHECK(out.count==4u && out.entries[0]==load+pair && out.entries[1]==load+pair+48u &&
+        out.entries[2]==load+fw && out.entries[3]==load+late_restart && !out.exec_thunk);
+    CHECK(out.bios_vector_literal==load+pair+0x58u && out.cleanup==load+0x760u);
+    for(unsigned i=0u;i<4u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    windows_and_aliases(KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART,pair,pair+48u);
+    pair_firmware_restart();word(image,load+fw+2u);no_rule(image,sizeof(image));
+    pair_firmware_restart();word(image,load+late_restart+2u);no_rule(image,sizeof(image));
+    pair_firmware_restart();word(image+0x10u,load+late_restart+20u);no_rule(image,sizeof(image));
+    /* Without the check it is rule h's program; without the routine, the
+     * pair and the check are family 9's, today's. */
+    pair_firmware_restart();memset(image+fw-4u,0,66u);memset(image+0x510u,0,12u);
+    is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_RESTART,&out);
+    CHECK(out.entries[2]==load+late_restart && !out.entries[3]);
+    pair_firmware_restart();memset(image+late_restart,0,0x4cu);
+    CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FIRMWARE_CHECK);
+    no_rule(image,sizeof(image));
+    /* A firmware load elsewhere, or a boot load elsewhere, refuses. */
+    for(unsigned a=0u;a<3u;a++) for(unsigned target=0u;target<2u;target++) {
+        pair_firmware_restart();
+        long_load(0x80u,3u,0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        no_rule(image,sizeof(image));
+    }
+    /* Every instruction and constant of the check, every instruction of
+     * the routine and of the pair. */
+    for(unsigned at=0u;at<62u;at+=2u) {pair_firmware_restart();image[fw+at]^=1u;no_rule(image,sizeof(image));}
+    for(unsigned at=0u;at<0x34u;at+=2u) {
+        pair_firmware_restart();image[late_restart+at]^=1u;no_rule(image,sizeof(image));
+    }
+    for(unsigned at=0u;at+2u<sizeof(pair_words);at+=2u) {
+        pair_firmware_restart();image[pair+at]^=1u;no_rule(image,sizeof(image));
+    }
+    /* The check's first and third words loaded before its entry. */
+    for(unsigned i=0u;i<3u;i+=2u) {
+        pair_firmware_restart();halfword(image+0x510u+4u*i,0x0009u);no_rule(image,sizeof(image));
+    }
+    /* The routine's conditions are rule h's. */
+    pair_firmware_restart();word(image+late_restart+0x34u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    pair_firmware_restart();word(image+late_restart+0x44u,load+sizeof(image)+4u);no_rule(image,sizeof(image));
+    pair_firmware_restart();word(image+late_restart+0x40u,load+0x10004u);
+    is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART,&out);
+    /* Two routines, two checks, a loader or a PVR pair. */
+    pair_firmware_restart();memcpy(image+0x680u,image+late_restart,0x4cu);no_rule(image,sizeof(image));
+    pair_firmware_restart();memcpy(image+0x6c0u,image+fw-4u,66u);no_rule(image,sizeof(image));
+    fixture();memcpy(kept,image+exec,0x9cu);pair_firmware_restart();memcpy(image+exec,kept,0x9cu);
+    no_rule(image,sizeof(image));
+    pvr_pair_alone();firmware_check();
+    {static unsigned char routine[0x4cu];unsigned char program[sizeof(image)];
+     memcpy(program,image,sizeof(image));crt_fixture();memcpy(routine,image+restart,sizeof(routine));
+     memcpy(image,program,sizeof(image));memcpy(image+late_restart,routine,sizeof(routine));}
+    no_rule(image,sizeof(image));
+}
 /* The data-word proof pass (docs/cdda-data-word-proof.md): the same check
  * with the literal island proof in every interior scan. An island at 0x5a0
  * whose 2-byte constant reads as a BRA into the pair's first window: today's
@@ -707,6 +773,7 @@ int main(void) {
     rule_f_tests();
     rule_g_tests();
     rule_h_tests();
+    rule_i_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }
