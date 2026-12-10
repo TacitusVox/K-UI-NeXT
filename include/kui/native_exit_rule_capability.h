@@ -19,8 +19,9 @@
 /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): the reader also takes
  * records of families 18 to 20 (bits 6 to 8). */
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x1ff
+/* Rule g, family 18 (bit 6): round 3. */
 #ifndef KUI_NATIVE_EXIT_RULE_KUI_BITS
-#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3f
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x7f
 #endif
 /* The data-word proof (docs/cdda-data-word-proof.md): K-UI runs it where the
  * rules above may run. 1 in K-UI's recipe; K-UI withdraws it by 0, with no

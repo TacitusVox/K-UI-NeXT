@@ -517,6 +517,59 @@ static void rule_f_tests(void) {
     fixture();enlarge();data_word(exec+0x78u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
     pvr_pair_ordinary_loader();enlarge();data_word(exec+0x78u,0x504u,UINT32_C(0x8c008300));no_rule(big,sizeof(big));
 }
+/* Rule g's shape: the ordinary pair of fixture() and the compact loader of
+ * pvr_fixture(true) in the loader's place. */
+static void pair_compact(void) {
+    pvr_fixture(true);memcpy(kept,image+exec,0x78u);
+    fixture();memset(image+exec,0,0x9cu);memcpy(image+exec,kept,0x78u);
+}
+/* Rule g, family 18 (docs/cdda-groups-b-d-after-e1-study.md, "The spec"):
+ * the ordinary pair and exactly one loader, the compact one, with no
+ * firmware check. */
+static void rule_g_tests(void) {
+    struct kui_vmu_native_exit out;
+    pair_compact();is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_COMPACT,&out);
+    CHECK(out.count==3u && out.entries[0]==load+pair && out.entries[1]==load+pair+48u &&
+        out.entries[2]==load+exec && !out.entries[3] && out.exec_thunk==load+exec+76u);
+    CHECK(out.bios_vector_literal==load+pair+0x58u && out.cleanup==load+0x760u);
+    for(unsigned i=0u;i<3u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    windows_and_aliases(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT,pair,pair+48u);
+    pair_compact();word(image,load+exec+2u);no_rule(image,sizeof(image));
+    /* Its entry window is scanned; the rest of its body is held by the
+     * witness and the census, not closed (the owner's decision). */
+    pair_compact();word(image,load+exec+40u);is_rule(image,sizeof(image),KUI_VMU_NATIVE_EXIT_PAIR_COMPACT,&out);
+    /* Every instruction of the loader and of the pair, and its pool: the
+     * context, each call, the boot entry at + 78 and the thunk's context. */
+    for(unsigned at=0u;at<0x54u;at+=2u) {pair_compact();image[exec+at]^=1u;no_rule(image,sizeof(image));}
+    for(unsigned at=0u;at+2u<sizeof(pair_words);at+=2u) {
+        pair_compact();image[pair+at]^=1u;no_rule(image,sizeof(image));
+    }
+    pair_compact();word(image+exec+0x54u,load+0x741u);no_rule(image,sizeof(image));
+    for(unsigned i=0u;i<6u;i++) {
+        pair_compact();word(image+exec+0x58u+4u*i,UINT32_C(0xff000000));no_rule(image,sizeof(image));
+    }
+    pair_compact();word(image+exec+0x70u,UINT32_C(0x8c008304));no_rule(image,sizeof(image));
+    pair_compact();word(image+exec+0x74u,load+0x748u);no_rule(image,sizeof(image));
+    /* Beside a PVR pair the compact loader stays family 3's, today's. */
+    pvr_fixture(true);CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_PVR_COMPACT);
+    no_rule(image,sizeof(image));
+    /* Two loaders refuse: a second compact one, or the ordinary one too. */
+    pair_compact();memcpy(image+0x600u,image+exec,0x78u);no_rule(image,sizeof(image));
+    fixture();memcpy(kept,image+exec,0x9cu);pair_compact();memcpy(image+0x600u,kept,0x9cu);
+    no_rule(image,sizeof(image));
+    /* A firmware check beside it refuses: its loads are unowned. So do an
+     * unknown consumer and a restart routine. */
+    pair_compact();firmware_check();no_rule(image,sizeof(image));
+    for(unsigned a=0u;a<3u;a++) for(unsigned target=0u;target<2u;target++) {
+        pair_compact();
+        long_load(0x80u,3u,0x100u,aliases[a]|(target?UINT32_C(0x0c008300):UINT32_C(0x0c0000e0)));
+        no_rule(image,sizeof(image));
+    }
+    pair_compact();add_restart_routine();no_rule(image,sizeof(image));
+    /* The ordinary pair with the ordinary loader is family 1's, today's. */
+    fixture();CHECK(today(image,sizeof(image),&out) && out.family==KUI_VMU_NATIVE_EXIT_FAMILY);
+    no_rule(image,sizeof(image));
+}
 /* The data-word proof pass (docs/cdda-data-word-proof.md): the same check
  * with the literal island proof in every interior scan. An island at 0x5a0
  * whose 2-byte constant reads as a BRA into the pair's first window: today's
@@ -578,6 +631,7 @@ int main(void) {
     rule_d_tests();
     rule_e_tests();
     rule_f_tests();
+    rule_g_tests();
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }

@@ -672,6 +672,18 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
            exec_loader(p,bytes,load,at,load+(uint32_t)pair,false,&shape,true)) {
             matched=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_FAMILY_FILL);
         }
+        /* Rule g, family 18 (docs/cdda-groups-b-d-after-e1-study.md, "The
+         * spec"): beside the ordinary pair the compact loader counts as the
+         * loader exactly as beside the PVR pair: its full witness, its two
+         * literals, its thunk's boot load and its six calls. Its census
+         * below is family 3's with the ordinary pair's shape: the pair's
+         * loads and the loader's boot load at + 78, nothing else, so a
+         * firmware check beside it refuses. Its body is not closed. */
+        if(!matched && !pvr && (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT)) &&
+           u16(p+at+2u)==UINT16_C(0x4f22) && u16(p+at+4u)==UINT16_C(0x7ff4) &&
+           exec_compact(p,bytes,load,at,&shape)) {
+            matched=true;used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PAIR_COMPACT);
+        }
 #endif
         if(matched) {exec=at;exec_shape=shape;if(++count>1u) return false;}
     }
