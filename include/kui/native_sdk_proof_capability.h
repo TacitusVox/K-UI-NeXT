@@ -27,6 +27,12 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     if(r->heap.family==KUI_VMU_NATIVE_HEAP_V201 &&
        !kui_native_heap_v201_allowed(module,bytes,dual))return false;
 #endif
+    /* A uniform record whose raw buffers are not both 4-aligned (layout rule
+     * D3, docs/cdda-groups-b-d-after-e1-study.md), fresh or stored, only
+     * where K-UI allows the rule for this module. */
+    if(r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 &&
+       ((r->layout.input_values[0]|r->layout.indices[0])&3u) &&
+       !kui_native_layout_unaligned_allowed(module,bytes,dual))return false;
     if(!kui_vmu_native_extended_sdk_proof(r))return true;
     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
         KUI_NATIVE_SDK_PROOF_VERSION,0,0,0,KUI_NATIVE_SDK_PROOF_EXTENDED,0,0,0 };

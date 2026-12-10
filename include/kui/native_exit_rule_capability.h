@@ -44,6 +44,11 @@
  * same word says the reader binds layout records whose two raw buffers have
  * any alignment (layout rule D3). It is not an exit family either. */
 #define KUI_NATIVE_LAYOUT_UNALIGNED_BIT 0x40000000
+/* K-UI withdraws D3 (commit 8) by KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED 0
+ * (its default; 1 for games_retail.o only), with no new reader. */
+#ifndef KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED
+#define KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -72,6 +77,13 @@ static inline uint32_t kui_native_exit_rules_allowed(const void *module,size_t b
 static inline bool kui_native_heap_v201_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_HEAP_V201_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_V201_BIT)!=0u;
+}
+/* Whether K-UI may build and admit records whose uniform raw buffers have
+ * any alignment (layout rule D3): the combined reader only, where it
+ * publishes bit 30. */
+static inline bool kui_native_layout_unaligned_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_LAYOUT_UNALIGNED_BIT)!=0u;
 }
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the

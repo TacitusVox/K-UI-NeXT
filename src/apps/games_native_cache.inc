@@ -345,6 +345,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #if KUI_NATIVE_LAYOUT_RULES
     /* A record whose layout came from a rule pass, and the rule. */
     uint32_t layout_rule=0u;uint8_t rule_key[32];
+    /* Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec",
+     * commit 8): only the CD music reader that publishes bit 30, only with
+     * Virtual VMU Off. */
+    const bool layout_unaligned=kui_native_layout_unaligned_allowed(package->data,package->info.payload_bytes,dual) &&
+        !allow_persistent_cache;
 #endif
 #if NATIVE_REPEAT_HEAP_V201
     /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.2): only the CD music
@@ -412,9 +417,12 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
             /* Then a record whose layout came from a rule, under its rule's
-             * key; a K-UI without the rules never reads it. */
-            static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1};
-            for(unsigned r=0;!hit && proof_allowed && r<sizeof(layout_rules)/sizeof(layout_rules[0]);r++) {
+             * key; a K-UI without the rules never reads it. D3's key is
+             * read only where K-UI allows D3 for this reader. */
+            static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+                KUI_VMU_NATIVE_LAYOUT_RULE_D3};
+            const unsigned layout_rule_count=layout_unaligned?3u:2u;
+            for(unsigned r=0;!hit && proof_allowed && r<layout_rule_count;r++) {
                 native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rules[r]
 #if NATIVE_REPEAT_HEAP_V201
                     ,false
@@ -503,14 +511,17 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
          * passes (docs/cdda-groups-c-d-study.md, Round D-1). */
 #if NATIVE_REPEAT_HEAP_V201
         /* And with the reader's bit 31 the syMalloc2.01 scan, as its own
-         * argument (docs/cdda-e1-allocator-spec.md 3.2). */
+         * argument (docs/cdda-e1-allocator-spec.md 3.2). With its bit 30,
+         * layout rule D3's pass as well (round 3). */
         bool resolved=kui_vmu_native_resolution_cache_build_heap(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
-            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof,&layout_rule,heap_v201);
+            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u)|
+            (layout_unaligned?KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED:0u),&proof,&layout_rule,heap_v201);
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_layout(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
-            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof,&layout_rule);
+            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u)|
+            (layout_unaligned?KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED:0u),&proof,&layout_rule);
 #endif
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_proof(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
@@ -581,7 +592,7 @@ admit:
 #if KUI_NATIVE_LAYOUT_RULES
     /* And for a layout a rule found, fresh or stored. */
     if(log && layout_rule)log("Native reader: layout rule %s",
-        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":"D1");
+        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":"D3");
 #endif
 #if NATIVE_REPEAT_HEAP_V201
     /* And for a syMalloc2.01 record, fresh or stored. */

@@ -73,6 +73,11 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * rules. *proof (if given) says whether the result came through it. Without
  * the bit this is the call above, and *proof is false. */
 #define KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF UINT32_C(0x40000000)
+/* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec", commit 8):
+ * with this bit beside the layout rules' (below), the layout proof's D3
+ * pass as well, raw buffers of any alignment. K-UI passes it only for a
+ * reader that publishes bit 30. It is not a rule bit. */
+#define KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED UINT32_C(0x20000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

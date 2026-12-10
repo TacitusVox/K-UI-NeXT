@@ -164,9 +164,34 @@ static void d1_tests(void) {
     /* The window at the image's start is refused, not read before it. */
     CHECK(!variable_after_call_root(code,sizeof(code),BASE,14u,UPPER,&count,&count,&count,&count));
 }
+/* Rule D3 (docs/cdda-groups-b-d-after-e1-study.md, commit 8) is the
+ * reviewed uniform roots with raw buffers of any alignment: only the final
+ * check's alignment changes, from 4 to 1. Its spans stay 0xc020 and 0x6020
+ * bytes of RAM, and the bases stay the SDK's rounding up to 32 bytes. The
+ * whole pass on the owner's programs is the round's corpus check. */
+static void d3_tests(void) {
+    for(uint32_t r=0;r<4u;r++) {
+        const uint32_t rx=UINT32_C(0x8c0f0a04)+r,tx=UINT32_C(0x8c0fca24)+r;
+        CHECK(ram(rx,0xc020u,1u) && ram(tx,0x6020u,1u));
+        CHECK(ram(rx,0xc020u,4u)==(r==0u) && ram(tx,0x6020u,4u)==(r==0u));
+        /* The rounded base skips at most 31 bytes, which the span allows. */
+        const uint32_t base=(rx+31u)&~31u;
+        CHECK(base>=rx && base-rx<=31u && base+0xc000u<=rx+0xc020u);
+    }
+    /* Outside RAM, or running past its end, still refused at alignment 1. */
+    CHECK(!ram(UINT32_C(0x8c00fffd),0xc020u,1u) && !ram(UINT32_C(0x8cffa003),0x6020u,1u));
+    CHECK(!ram(UINT32_C(0x0d000001),0x6020u,1u) && !ram(UINT32_C(0xe00f0a07),0xc020u,1u));
+    CHECK(ram(UINT32_C(0x0c0f0a07),0xc020u,1u) && ram(UINT32_C(0xac0f0a07),0xc020u,1u));
+    /* The pass flags: D3's is its own, never D2 and D1's. */
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULES_D12!=KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED &&
+        !(KUI_VMU_NATIVE_LAYOUT_RULES_D12&KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED));
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D3!=KUI_VMU_NATIVE_LAYOUT_RULE_D2 &&
+        KUI_VMU_NATIVE_LAYOUT_RULE_D3!=KUI_VMU_NATIVE_LAYOUT_RULE_D1 && KUI_VMU_NATIVE_LAYOUT_RULE_D3);
+}
 int main(void) {
     d2_tests();
     d1_tests();
+    d3_tests();
     printf("Layout rules: %u checks passed\n",checks);
     return 0;
 }

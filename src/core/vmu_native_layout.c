@@ -508,7 +508,7 @@ static bool uniform_tail_root(const uint8_t *p,size_t n,uint32_t base,size_t cal
 }
 static bool uniform_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool tail,bool r1,bool r5
-    LAYOUT_RULES_ARG(bool store)) {
+    LAYOUT_RULES_ARG(bool store) LAYOUT_RULES_ARG(uint32_t unaligned)) {
     const uint8_t *p=image;uint32_t base=d->load_address;
     if(!uniform_initializer(p,n,base,d)) return false;
     static const struct witness wrap[]={
@@ -597,7 +597,17 @@ static bool uniform_from_bound(const void *image,size_t n,
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
 #endif
-    if(found!=1u || !ram(rx,0xc020u,4u) || !ram(tx,0x6020u,4u)) return false;
+#if KUI_NATIVE_LAYOUT_RULES
+    /* Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "Why D3 is
+     * safe"): the raw buffers may have any alignment. The initializer
+     * rounds both up to 32 bytes, as the bases below do, and their spans
+     * still allow the up to 31 bytes the rounding skips. */
+#define RAW_ALIGNMENT (unaligned?1u:4u)
+#else
+#define RAW_ALIGNMENT 4u
+#endif
+    if(found!=1u || !ram(rx,0xc020u,RAW_ALIGNMENT) || !ram(tx,0x6020u,RAW_ALIGNMENT)) return false;
+#undef RAW_ALIGNMENT
     r.version=1u;r.bytes=sizeof(r);r.initializer=d->initializer;r.initializer_wrapper=base+(uint32_t)wrapper;
     r.rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;r.inputs=1u;r.input_values[0]=rx;r.indices[0]=tx;
     r.rx_base=((rx+31u)&~31u)|0xa0000000u;r.tx_base=((tx+31u)&~31u)|0xa0000000u;
@@ -657,36 +667,43 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
 }
 static bool layout_from_bound(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out
-    LAYOUT_RULES_ARG(bool rules) LAYOUT_RULES_ARG(uint32_t *rule)) {
+    LAYOUT_RULES_ARG(uint32_t rules) LAYOUT_RULES_ARG(uint32_t *rule)) {
     struct kui_vmu_native_layout variable_layout,uniform_layout;
     bool variable_found=variable_from_bound(image,n,d,&variable_layout,false,false LAYOUT_RULES_ARG(false));
-    bool uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false LAYOUT_RULES_ARG(false));
+    bool uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false LAYOUT_RULES_ARG(false) LAYOUT_RULES_ARG(0u));
     /* The leaf root is tried only where no reviewed family resolves. Every
      * image with an earlier proof keeps exactly that proof, so cached
      * records stay current without a detector-epoch change. */
     if(!variable_found && !uniform_found)
         variable_found=variable_from_bound(image,n,d,&variable_layout,true,false LAYOUT_RULES_ARG(false));
     if(!variable_found && !uniform_found)
-        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,true,false,false LAYOUT_RULES_ARG(false));
+        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,true,false,false LAYOUT_RULES_ARG(false) LAYOUT_RULES_ARG(0u));
     if(!variable_found && !uniform_found)
-        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,true,false LAYOUT_RULES_ARG(false));
+        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,true,false LAYOUT_RULES_ARG(false) LAYOUT_RULES_ARG(0u));
     /* The zero-mode roots of the round-toward-zero startups come last, so
      * every image with an earlier proof keeps exactly that proof. */
     if(!variable_found && !uniform_found)
         variable_found=variable_from_bound(image,n,d,&variable_layout,false,true LAYOUT_RULES_ARG(false));
     if(!variable_found && !uniform_found)
-        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,true LAYOUT_RULES_ARG(false));
+        uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,true LAYOUT_RULES_ARG(false) LAYOUT_RULES_ARG(0u));
 #if KUI_NATIVE_LAYOUT_RULES
     /* The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) come after
      * every reviewed pass and only where asked, so every image with an
      * earlier proof keeps exactly that proof. */
     uint32_t applied=0u;
-    if(rules && !variable_found && !uniform_found &&
-       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,true)))
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,true,0u)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D2;
-    if(rules && !variable_found && !uniform_found &&
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
        (variable_found=variable_from_bound(image,n,d,&variable_layout,false,false,true)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D1;
+    /* Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec",
+     * commit 8): the reviewed uniform roots once more, with raw buffers of
+     * any alignment. Last, and only for a reader that binds them. */
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED) && !variable_found && !uniform_found &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D3)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D3;
 #endif
     if(variable_found==uniform_found) return false;
     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
@@ -727,12 +744,12 @@ bool kui_vmu_native_layout_discover(const void *image,size_t n,
     if(!layout_arguments(image,n,d,out)) return false;
     memset(out,0,sizeof(*out));
     return kui_vmu_native_discovery_cache_valid(d,image,n,d->load_address) &&
-        layout_from_bound(image,n,d,out LAYOUT_RULES_ARG(false) LAYOUT_RULES_ARG(NULL));
+        layout_from_bound(image,n,d,out LAYOUT_RULES_ARG(0u) LAYOUT_RULES_ARG(NULL));
 }
 #if KUI_NATIVE_LAYOUT_RULES
 bool kui_vmu_native_discover_layout_rules(const void *image,size_t n,uint32_t load,
     struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
-    const struct kui_sha256_prefix *source,bool rules,uint32_t *rule) {
+    const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule) {
     uint32_t applied=0u;
     if(rule) *rule=0u;
 #elif !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
@@ -763,7 +780,7 @@ bool kui_vmu_native_discover_layout(const void *image,size_t n,uint32_t load,
 bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t n,uint32_t load,
     struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
     const struct kui_sha256_prefix *source) {
-    return kui_vmu_native_discover_layout_rules(image,n,load,driver,out,source,false,NULL);
+    return kui_vmu_native_discover_layout_rules(image,n,load,driver,out,source,0u,NULL);
 }
 #endif
 

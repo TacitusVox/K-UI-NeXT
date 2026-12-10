@@ -18,6 +18,10 @@ static bool test_kui_data_word_proof=true;
 static bool test_kui_heap_v201_allowed=true;
 #define KUI_NATIVE_HEAP_V201_ALLOWED test_kui_heap_v201_allowed
 #endif
+/* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
+ * commit 8), a variable here so that a test can set it to 0. */
+static bool test_kui_layout_unaligned_allowed=true;
+#define KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED test_kui_layout_unaligned_allowed
 #endif
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
@@ -62,6 +66,8 @@ static struct {
     /* The layout rules: the rule that alone finds the authored program's
      * layout (0: none), and whether the builder was asked for its passes. */
     uint32_t layout_rule;bool layout_seen;
+    /* Layout rule D3: whether the builder was asked for its pass. */
+    bool unaligned_seen;
     /* syMalloc2.01: whether the authored program has only a 2.01 allocator
      * (and needs the data-word proof beside it), and whether the builder
      * was asked for the 2.01 scan. */
@@ -250,6 +256,9 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
     size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
     bool *proof,uint32_t *layout_rule) {
     if(layout_rule)*layout_rule=0u;
+    /* D3's flag (round 3) is no rule bit: the builder takes it off. */
+    io.unaligned_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED;
     io.layout_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF);
     if(io.authored_resolution && io.layout_rule) {
@@ -258,6 +267,16 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
         io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
         if(!io.layout_seen)return false;
         mock(image,bytes,out);
+        if(io.layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3) {
+            /* D3's pass only with its flag; its record is the uniform form
+             * with raw buffers 3 and 1 mod 4, rounded up as the SDK does. */
+            if(!io.unaligned_seen)return false;
+            struct kui_vmu_native_layout *l=&out->layout;
+            l->rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;l->inputs=1u;
+            l->input_values[0]=UINT32_C(0x8c0f0a07);l->indices[0]=UINT32_C(0x8c0fca25);
+            l->rx_base=((l->input_values[0]+31u)&~31u)|0xa0000000u;
+            l->tx_base=((l->indices[0]+31u)&~31u)|0xa0000000u;
+        }
         if(io.forced_pool) {
             out->call.entry_begin=io.forced_pool;
             out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
@@ -1589,26 +1608,53 @@ static enum native_cache_result layout_launch(const uint8_t *boot,size_t bytes,u
 static void layout_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*29u+3u);
     const uint32_t all=63u;
-    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1};
+    /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, commit 8): D3 as
+     * well, for a module that publishes bit 30. */
+    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,KUI_VMU_NATIVE_LAYOUT_RULE_D3};
     for(unsigned r=0;r<sizeof(rules)/sizeof(rules[0]);r++) {
         const uint32_t rule=rules[r];
-        const char *line=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"Native reader: layout rule D2":"Native reader: layout rule D1";
+        const bool d3=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3;
+        const uint32_t module_bits=all|(d3?(uint32_t)KUI_NATIVE_LAYOUT_UNALIGNED_BIT:0u);
+        const char *line=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"Native reader: layout rule D2":
+            rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"Native reader: layout rule D1":"Native reader: layout rule D3";
         test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;
         for(unsigned i=0;i<20u;i++)disk[i].exists=false;
         /* A module without the exit-rule record: no rule passes, refused. */
         rule_module(boot,sizeof(boot),false,all);
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
-        CHECK(!io.layout_seen && !logged(line));
+        CHECK(!io.layout_seen && !io.unaligned_seen && !logged(line));
+        if(d3) {
+            /* The record without bit 30: D2 and D1 asked for, never D3;
+             * refused. And with bit 30 but K-UI's D3 value 0: the same. */
+            rule_module(boot,sizeof(boot),true,all);
+            CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+            CHECK(io.layout_seen && !io.unaligned_seen && !logged(line) && !stored_count());
+            test_kui_layout_unaligned_allowed=false;
+            rule_module(boot,sizeof(boot),true,module_bits);
+            CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+            CHECK(io.layout_seen && !io.unaligned_seen && !logged(line) && !stored_count());
+            test_kui_layout_unaligned_allowed=true;
+        }
         /* The record, K-UI's switch, Virtual VMU Off: READY, the line, and
          * the repeat record under the rule's own key only. */
-        rule_module(boot,sizeof(boot),true,all);
+        rule_module(boot,sizeof(boot),true,module_bits);
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
-        CHECK(io.layout_seen && logged(line) && !logged("Native reader: data-word proof"));
-        CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) && !stored_rule_at(boot,sizeof(boot),true,rule^3u) &&
+        CHECK(io.layout_seen && io.unaligned_seen==d3 && logged(line) && !logged("Native reader: data-word proof"));
+        CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) &&
             !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
+        for(uint32_t other=1u;other<=KUI_VMU_NATIVE_LAYOUT_RULE_D3;other++)
+            CHECK(other==rule || !stored_rule_at(boot,sizeof(boot),true,other));
         /* Read back under that key, replayed and admitted, with the line. */
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
         CHECK(!io.builds && io.replays==1u && logged(line));
+        if(d3) {
+            /* K-UI's D3 value 0: the stored record is never read, D3's pass
+             * is not asked for, and the program is refused. */
+            test_kui_layout_unaligned_allowed=false;
+            CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_UNSUPPORTED);
+            CHECK(!io.replays && io.layout_seen && !io.unaligned_seen && !logged(line));
+            test_kui_layout_unaligned_allowed=true;
+        }
         /* K-UI's proof switch off: the stored record is never read, the
          * rule passes are not asked for, and the program is refused. */
         test_kui_data_word_proof=false;
@@ -1622,17 +1668,43 @@ static void layout_rule_tests(void) {
         test_kui_exit_rule_bits=all;
         /* Virtual VMU On: no rule passes, nothing written under
          * KUI/VMU/native-cache. */
-        rule_module(boot,sizeof(boot),true,all);
+        rule_module(boot,sizeof(boot),true,module_bits);
         CHECK(layout_launch(boot,sizeof(boot),rule,true,0u)==NATIVE_CACHE_UNSUPPORTED);
-        CHECK(!io.layout_seen && !logged(line));
+        CHECK(!io.layout_seen && !io.unaligned_seen && !logged(line));
         /* The pool rule refuses after the rule's line. */
-        rule_module(boot,sizeof(boot),true,all);
+        rule_module(boot,sizeof(boot),true,module_bits);
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0x80000u)==NATIVE_CACHE_POOL_SMALL);
         CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the"));
     }
+    /* The admission of a record whose uniform raw buffers are not both
+     * 4-aligned, fresh or stored: only a combined reader with bit 30, and
+     * only with K-UI's D3 value 1. The same record 4-aligned is not D3's. */
+    {
+        struct kui_vmu_native_resolution r;mock(boot,sizeof(boot),&r);
+        struct kui_vmu_native_layout *l=&r.layout;
+        l->rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;l->inputs=1u;
+        const uint32_t raws[][2]={{0x8c0f0a07u,0x8c0fca27u},{0x8c0f0a05u,0x8c0fca20u},{0x8c0f0a00u,0x8c0fca22u}};
+        struct kui_vmu_native_resolution a=r;
+        a.layout.input_values[0]=0x8c0f0a00u;a.layout.indices[0]=0x8c0fca20u;
+        for(unsigned i=0;i<3u;i++) {
+            l->input_values[0]=raws[i][0];l->indices[0]=raws[i][1];
+            for(unsigned m=0;m<3u;m++) for(unsigned dual=0;dual<2u;dual++) for(unsigned allowed=0;allowed<2u;allowed++) {
+                rule_module(boot,sizeof(boot),m!=0u,all|(m==2u?(uint32_t)KUI_NATIVE_LAYOUT_UNALIGNED_BIT:0u));
+                test_kui_layout_unaligned_allowed=allowed!=0u;
+                /* The aligned record answers as before whatever the bit;
+                 * the unaligned one the same, and only where D3 is allowed. */
+                const bool before=kui_native_reader_admits_sdk_proof(module,sizeof(module),dual!=0u,&a);
+                CHECK(kui_native_reader_admits_sdk_proof(module,sizeof(module),dual!=0u,&r)==
+                    (before && m==2u && dual && allowed));
+                if(m==2u && dual)CHECK(before);
+            }
+            test_kui_layout_unaligned_allowed=true;
+        }
+    }
     test_kui_exit_rule_bits=0u;
     puts("PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, "
-        "the rule's own repeat key fresh and stored, the line before the pool rule");
+        "the rule's own repeat key fresh and stored, the line before the pool rule; D3 only with bit 30 and "
+        "K-UI's value, its records admitted only there");
 }
 #endif
 #if NATIVE_REPEAT_HEAP_V201

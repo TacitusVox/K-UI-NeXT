@@ -67,10 +67,10 @@ bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_nati
 /* The layout rules (docs/cdda-groups-c-d-study.md, Round D-1): how often
  * they were asked for, and the rule the stand-in reports when they are. */
 static unsigned layout_calls,layout_asked;
-static uint32_t layout_gives;
+static uint32_t layout_gives,layout_passes;
 bool fake_layout_rules(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
-    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source,bool rules,uint32_t *rule) {
-    ++layout_calls;if(rules)++layout_asked;
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule) {
+    ++layout_calls;if(rules)++layout_asked;layout_passes=rules;
     if(rule)*rule=rules?layout_gives:0u;
     return fake_layout(image,n,address,d,l,source);
 }
@@ -324,6 +324,20 @@ int main(void) {
             bits,&proof,&rule));
         const bool asked=with && rules;
         CHECK(layout_calls==1u && layout_asked==(asked?1u:0u) && rule==(asked?layout_gives:0u) && !proof);
+        CHECK(layout_passes==(asked?KUI_VMU_NATIVE_LAYOUT_RULES_D12:0u));
+        /* Round 3, commit 8: D3's flag adds D3's pass where the rules are
+         * asked for, and nowhere else. It is no rule bit: the exit passes
+         * see the same bits with it as without it. */
+        const uint32_t U=KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED;
+        io.first_passes=false;io.second_family=12u;
+        layout_calls=layout_asked=0u;io.first_calls=io.second_calls=io.third_calls=0u;io.second_rules=99u;
+        bool built=kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),&out,
+            &marks,bits|U,&proof,&rule);
+        CHECK(built==(rules!=0u) && layout_calls==1u && layout_asked==(asked?1u:0u));
+        CHECK(layout_passes==(asked?KUI_VMU_NATIVE_LAYOUT_RULES_D12|KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED:0u));
+        CHECK(io.second_calls==(rules?1u:0u) && (!rules || io.second_rules==rules));
+        CHECK(rule==(built && asked?layout_gives:0u));
+        io.first_passes=true;
         kui_sha256_prefix_free(&marks);
     }
     {

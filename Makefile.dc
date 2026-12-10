@@ -297,6 +297,9 @@ $(GUI_LAYOUT_RULE_OBJECTS): Makefile.dc
 # allowed in the launch check only. The withdraw value is 0 elsewhere.
 CPPFLAGS += -DKUI_NATIVE_HEAP_V201=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_V201_ALLOWED=1
+# Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec",
+# commit 8): allowed in the launch check only, for a reader with bit 30.
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL
