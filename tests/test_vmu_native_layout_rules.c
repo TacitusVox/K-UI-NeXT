@@ -188,10 +188,20 @@ static void d3_tests(void) {
     CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D3!=KUI_VMU_NATIVE_LAYOUT_RULE_D2 &&
         KUI_VMU_NATIVE_LAYOUT_RULE_D3!=KUI_VMU_NATIVE_LAYOUT_RULE_D1 && KUI_VMU_NATIVE_LAYOUT_RULE_D3);
 }
+/* Rule D4 (commit 9): D3's pass, where a later root of the reviewed shape
+ * whose two raw buffers equal the first's is not a second root. The roots
+ * are the reviewed shape (uniform_root, unchanged); which roots the pass
+ * counts is checked on the owner's programs, the round's corpus check. */
+static void d4_tests(void) {
+    CHECK(KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D3 &&
+        KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D2 &&
+        KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D1);
+}
 int main(void) {
     d2_tests();
     d1_tests();
     d3_tests();
+    d4_tests();
     printf("Layout rules: %u checks passed\n",checks);
     return 0;
 }

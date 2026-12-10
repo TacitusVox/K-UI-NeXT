@@ -50,11 +50,13 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     /* A record whose layout came from a rule pass (docs/cdda-groups-c-d-study.md,
      * Round D-1) has a key of its own that names the proof and the rule. */
     static const char rule_d2[]="layout rule D2 1",rule_d1[]="layout rule D1 1";
-    /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): D3's own text. */
-    static const char rule_d3[]="layout rule D3 1";
+    /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): D3's and D4's own
+     * texts. */
+    static const char rule_d3[]="layout rule D3 1",rule_d4[]="layout rule D4 1";
     if(proof || layout_rule)kui_sha256_update(&hash,data_word,sizeof(data_word));
     if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2)kui_sha256_update(&hash,rule_d2,sizeof(rule_d2));
     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3)kui_sha256_update(&hash,rule_d3,sizeof(rule_d3));
+    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4)kui_sha256_update(&hash,rule_d4,sizeof(rule_d4));
     else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
 #if NATIVE_REPEAT_HEAP_V201
     /* A syMalloc2.01 record: this text after the proof's. Never with a

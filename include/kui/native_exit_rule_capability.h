@@ -44,7 +44,8 @@
  * same word says the reader binds layout records whose two raw buffers have
  * any alignment (layout rule D3). It is not an exit family either. */
 #define KUI_NATIVE_LAYOUT_UNALIGNED_BIT 0x40000000
-/* K-UI withdraws D3 (commit 8) by KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED 0
+/* K-UI withdraws D3 and D4 (commits 8 and 9), which ride on this bit, by
+ * KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED 0
  * (its default; 1 for games_retail.o only), with no new reader. */
 #ifndef KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED
 #define KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED 0

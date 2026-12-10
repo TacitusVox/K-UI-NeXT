@@ -50,8 +50,11 @@ bool kui_vmu_native_discover_layout_prefixed(const void *image,size_t bytes,uint
 /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec", commit 8):
  * layout rule D3, the uniform proof with raw buffers of any alignment. */
 #define KUI_VMU_NATIVE_LAYOUT_RULE_D3 3u
-/* The passes `rules` asks for: D2 and D1; D3 (for a reader that binds raw
- * buffers of any alignment). */
+/* Commit 9: layout rule D4, D3's pass where a second uniform root with the
+ * same two raw buffers as the first is not counted as a second root. */
+#define KUI_VMU_NATIVE_LAYOUT_RULE_D4 4u
+/* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
+ * binds raw buffers of any alignment). */
 #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
 #define KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED 2u
 #if defined(KUI_NATIVE_LAYOUT_RULES) && KUI_NATIVE_LAYOUT_RULES

@@ -267,9 +267,10 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
         io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
         if(!io.layout_seen)return false;
         mock(image,bytes,out);
-        if(io.layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3) {
-            /* D3's pass only with its flag; its record is the uniform form
-             * with raw buffers 3 and 1 mod 4, rounded up as the SDK does. */
+        if(io.layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || io.layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4) {
+            /* D3's and D4's passes only with their flag; the record is the
+             * uniform form with raw buffers 3 and 1 mod 4, rounded up as
+             * the SDK does. */
             if(!io.unaligned_seen)return false;
             struct kui_vmu_native_layout *l=&out->layout;
             l->rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;l->inputs=1u;
@@ -1608,15 +1609,17 @@ static enum native_cache_result layout_launch(const uint8_t *boot,size_t bytes,u
 static void layout_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*29u+3u);
     const uint32_t all=63u;
-    /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, commit 8): D3 as
-     * well, for a module that publishes bit 30. */
-    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,KUI_VMU_NATIVE_LAYOUT_RULE_D3};
+    /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md, commits 8 and 9): D3
+     * and D4 as well, for a module that publishes bit 30. */
+    const uint32_t rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,KUI_VMU_NATIVE_LAYOUT_RULE_D3,
+        KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+    static const char *const lines[]={"","Native reader: layout rule D2","Native reader: layout rule D1",
+        "Native reader: layout rule D3","Native reader: layout rule D4"};
     for(unsigned r=0;r<sizeof(rules)/sizeof(rules[0]);r++) {
         const uint32_t rule=rules[r];
-        const bool d3=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3;
+        const bool d3=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4;
         const uint32_t module_bits=all|(d3?(uint32_t)KUI_NATIVE_LAYOUT_UNALIGNED_BIT:0u);
-        const char *line=rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"Native reader: layout rule D2":
-            rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"Native reader: layout rule D1":"Native reader: layout rule D3";
+        const char *line=lines[rule];
         test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;
         for(unsigned i=0;i<20u;i++)disk[i].exists=false;
         /* A module without the exit-rule record: no rule passes, refused. */
@@ -1642,7 +1645,7 @@ static void layout_rule_tests(void) {
         CHECK(io.layout_seen && io.unaligned_seen==d3 && logged(line) && !logged("Native reader: data-word proof"));
         CHECK(stored_count()==1u && stored_rule_at(boot,sizeof(boot),true,rule) &&
             !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
-        for(uint32_t other=1u;other<=KUI_VMU_NATIVE_LAYOUT_RULE_D3;other++)
+        for(uint32_t other=1u;other<=KUI_VMU_NATIVE_LAYOUT_RULE_D4;other++)
             CHECK(other==rule || !stored_rule_at(boot,sizeof(boot),true,other));
         /* Read back under that key, replayed and admitted, with the line. */
         CHECK(layout_launch(boot,sizeof(boot),rule,false,0u)==NATIVE_CACHE_READY);
@@ -1703,8 +1706,8 @@ static void layout_rule_tests(void) {
     }
     test_kui_exit_rule_bits=0u;
     puts("PASS layout rules in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, "
-        "the rule's own repeat key fresh and stored, the line before the pool rule; D3 only with bit 30 and "
-        "K-UI's value, its records admitted only there");
+        "the rule's own repeat key fresh and stored, the line before the pool rule; D3 and D4 only with bit 30 and "
+        "K-UI's value, unaligned records admitted only there");
 }
 #endif
 #if NATIVE_REPEAT_HEAP_V201

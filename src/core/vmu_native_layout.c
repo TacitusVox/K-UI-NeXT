@@ -562,6 +562,12 @@ static bool uniform_from_bound(const void *image,size_t n,
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu ||
            !uniform_root(p,n,base,s,base+(uint32_t)upper_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+#if KUI_NATIVE_LAYOUT_RULES
+        /* Layout rule D4 (docs/cdda-groups-b-d-after-e1-study.md, "The
+         * spec", commit 9): a later root with the first root's two raw
+         * buffers is not a second root. The first root's call stays. */
+        if(unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D4 && found==1u && raw_rx==rx && raw_tx==tx) continue;
+#endif
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
@@ -704,6 +710,13 @@ static bool layout_from_bound(const void *image,size_t n,
        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
            KUI_VMU_NATIVE_LAYOUT_RULE_D3)))
         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D3;
+    /* Layout rule D4 (commit 9): D3's pass, where a second root with the
+     * first root's two raw buffers is not counted. After D3, for the same
+     * reader. */
+    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED) && !variable_found && !uniform_found &&
+       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+           KUI_VMU_NATIVE_LAYOUT_RULE_D4)))
+        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D4;
 #endif
     if(variable_found==uniform_found) return false;
     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
