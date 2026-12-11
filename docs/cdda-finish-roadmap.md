@@ -31,6 +31,20 @@ runs. Round 1 is a K-UI-only build for 5 of the 18 soundtrack discs; the
 other 13 wait for reader work. The F-1 lines below stand as planned on 9
 December.
 
+**F-2, 11 December 2026:** the study is written
+([cdda-f2-handover-spec.md](cdda-f2-handover-spec.md)). Its finding: the
+reader cannot follow a hand-over, and it cannot stand down while a game
+runs. For a disc with a launcher, K-UI starts the game's own program in
+place of the launcher (a direct start). Of the 12 soundtrack discs:
+- 1 in round 1, a K-UI-only build: Unreal Tournament (US);
+- 2 more after a review of their game programs: Looney Tunes and Rogue
+  Spear (which also needs the larger track map);
+- 9 menu and demo discs are out of reach for CD music and keep CD music
+  Off.
+
+The F-2 lines below are marked where this changes them. The counts in
+"In short" and "Where it could end" are not recomputed here.
+
 It builds on the [coverage plan](cdda-coverage-plan.md) and the studies it
 names. Where the two differ, the order here is the newer one.
 
@@ -70,7 +84,8 @@ Labels: [console] a console result; [count] a host count over the owner's
      [count].
    - **F-2.** Keep the reader through a program hand-over: loaders, and
      discs whose menu starts another program. This reaches 12 soundtrack
-     discs [count].
+     discs [count]. *11 December: the study reaches 3 of them, by a
+     direct start in K-UI; see the note above.*
    - **F-3, optional.** Place the lease away from the pool's bottom (group
      C). This reaches 3.
 
@@ -351,10 +366,10 @@ the next. The order is by reach and readiness:
 | 6 | Follow-ups, only if needed: the PAL MDK2's ports if its gaps are heard as a fault; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | The owner's word | — | 0 to 2 |
 | 7 | The early SDK: a card-interrupt table rule and a controller driver family for pd 1.07 and 1.09 | An Opus study and spec first (as E1). Fable only if the old drivers have no hook of today's kind | up to 23. About half are expected to land in E afterwards and wait for F-1 | 2 to 4 |
 | 8 | The run-time pool. **Study written 11 December** ([spec](cdda-f1-pool-table.md)): a reviewed pool table in K-UI; 5 in round 1, K-UI only; 13 after reader work | F-1's spec | 18, then up to 14 more with round 3's rules | 2 to 4 |
-| 9 | The hand-over | F-2's spec | 12 | 2 to 4 |
+| 9 | The hand-over. **Study written 11 December** ([spec](cdda-f2-handover-spec.md)): no stand-down or follow in the reader; K-UI starts the game program behind a launcher. 1 in round 1 (Unreal Tournament US), K-UI only; it can share round 8's first build. 2 more after file reviews. 9 menu and demo discs are out of reach | F-2's spec | 3 of the 12 | 1 to 3 (was 2 to 4) |
 | 10 | Stops in rounds 3 to 9 | — | — | About 3 to 8 (base rate: a third of new discs stop at their first run [record: base-rates §2]) |
 | 11 | Optional, small: the track map over 80 tracks (Yamazaki, then Rogue Spear); C's short tail (Expendable J, Millennium Soldier, first launch only) | Room | 3 | 1 each |
-| | **Total before the everyday module and work for single titles** | | | **about 15 to 33** |
+| | **Total before the everyday module and work for single titles** | | | **about 14 to 32** (15 to 33 before F-2's study) |
 
 Work for single titles, at the owner's choice: one map of the console's
 RAM, then a memory plan and a round, for each title [estimate: two rounds
@@ -389,19 +404,19 @@ reader cannot take a plan.
 |---|---|---:|---|---|
 | A | Play, or asked for none (the US MDK2 on its own adapter; Heisei and Ms. Pac-Man not yet clean: round 5) | 34 | Done, or nearly | — |
 | A | Copies of games heard | 10 | Expected to play by evidence; no launch | — |
-| A | Not tried, with a known risk | 1 | Looney Tunes waits for F-2 | Fable F-2, then Opus |
+| A | Not tried, with a known risk | 1 | Looney Tunes: a direct-start row, after a review of its game program ([F-2](cdda-f2-handover-spec.md), 6) | Opus |
 | A | Silent ports | 8 | A port rule | Opus |
-| A | Track map | 2 | A larger map (Rogue Spear also needs F-2) | Opus |
-| A | Loader, several programs | 2 | Hand-over (UT US, Sengoku) | Fable F-2, then Opus |
+| A | Track map | 2 | A larger map (Rogue Spear also needs a direct-start row: F-2, 6) | Opus |
+| A | Loader, several programs | 2 | UT US: direct start, round 1 (F-2, 5). Sengoku: a disc menu, out of reach for CD music (F-2, 8) | Opus for UT US |
 | A | Out | 13 | — | — |
 | B | Own exit code; the seventh rule; E1's new ones | 12 | Exit rules | Opus (1.3) |
-| B | Magazine, demo and launcher discs | 7 | Hand-over | Fable F-2, then Opus |
+| B | Magazine, demo and launcher discs | 7 | None: F-2 found no way for disc menus. They keep CD music Off | Out |
 | C | Short tail | 5 | Trim rule (2 in practice; Incoming ×2 too large; Expendable US also needs the data-word proof) | Opus |
 | C | Start-up stack | 3 | The lease above the stack | Fable F-3, then Opus |
 | C | Small pools | 3 | Per title | Opus |
 | D | D3, D4, W, S, E1's one | 7 | Layout rules | Opus (1.3) |
 | D | D6 (Guilty Gear X ×2) | 2 | A layout rule. Their sound driver is AICADRV, which the reader does not play, so they would stay silent | Opus, low value |
-| D | D5 (DreamOn 1) | 1 | A layout rule (spec written) and the hand-over | Opus, then F-2 |
+| D | D5 (DreamOn 1) | 1 | None: a disc menu (F-2, 8). Its layout rule is not worth building for CD music | Out |
 | E | Lack only the pool | 18 | The run-time pool | Fable F-1, then Opus |
 | E | The pool and another check | 14 | F-1, then rules as in 1.3 | Fable F-1, then Opus |
 | E | Never start the SDK's allocator (E2) | 16 | Per title | Opus |
@@ -420,8 +435,15 @@ F's one, it makes the 15 below.
   Panzer Front, Quake III ×2 and Freestyle fail with CD music Off too
   [console]. Smash Pack plays on its own accepted modules, which K-UI
   picks only with CD music Off [code]; they stay exactly as accepted
-  (AGENTS.md). If F-2 makes disc menus work, the three menu discs may come
-  back [inference].
+  (AGENTS.md). F-2 found no way for disc menus, so the three menu discs
+  do not come back by it. Quake III ×2 have a launcher of Unreal
+  Tournament's kind and might return by a direct start [inference:
+  [F-2](cdda-f2-handover-spec.md), 6].
+- **Disc menus (9), from F-2's study of 11 December:** Sengoku Turb
+  F.I.D, DreamOn 1, DreamOn HW2, Dreamcast Express Extra, Dreamcast
+  Generator (J), Dreamcast Magazine GD Vol 3, 5 and 8, and Visual Park.
+  Their menus start other programs, which the reader cannot follow. They
+  keep CD music Off. These 9 are not in the 15 above.
 - **Shelved (4):** Speed Devils US, PAL and J, and Speed Devils Online. Sakatsuku 1 and 2 are
   shelved too, but they have one track each.
 - **Too large (1):** L.O.L.'s 5.5 MB program.
@@ -432,6 +454,7 @@ F's one, it makes the 15 below.
 - Opus's work alone could take the soundtrack discs expected to play
   from 39 today to about 45 to 60.
 - Fable's two designs, once built, could add about 10 to 20 more.
+  (Written before the studies. F-2's share is now 1 to 3.)
 - The work for single titles could add up to about 10.
 
 The base rates behind these: of new discs that asked for music, 47% played
@@ -447,7 +470,11 @@ taken to play like the disc already tested.
   1.3 reads them.
 - **Room round 2:** whether it can find the room needed.
 - **Fable's designs:** whether F-1 and F-2 can be done safely at all. Opus
-  has not tried them; the sizing study declined F-1.
+  has not tried them; the sizing study declined F-1. *11 December: both
+  studies are written. Neither design is safe as it was asked. Each
+  study gives a K-UI-only way in its place: a reviewed pool table (F-1),
+  and a direct start for launcher discs (F-2). Neither has run on a
+  console.*
 - **The early SDK:** the pd 1.07 and 1.09 controller drivers have not been
   read.
 - **Memory plans for single titles:** the CD music reader has never run on

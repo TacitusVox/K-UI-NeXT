@@ -86,7 +86,7 @@ the 6 above. The roadmap's tables are not yet updated.
 | 2a | **MagForce's stack:** the reader accepts a stack in the game's own RAM, with bounds from K-UI's record. A spec, then a build, then one console run. Reader only | 1 (2 with the US disc, if it is ever admitted) | Spec: Opus, max (it follows UT's `TOY_TOP_STACK` fix). Build: Opus, high | The owner's go-ahead (asked 9 December, not answered) | `diagnoses/magforce.md`; [cdda-unreal-stack.md](cdda-unreal-stack.md). The hook has 4 bytes free |
 | 2b | **F1 Racing Championship's start order**, either:<br>- Design A: K-UI proves the order and otherwise refuses the CD music reader ("Set CD music Off"); or<br>- the stop-gap: withdraw D4 | 0 (it stops the stop page) | Design A: Opus, high. Stop-gap: Opus, medium | The owner's choice (asked 9 December) | `diagnoses/f1-racing-championship.md` |
 | 3 | **F-1: the study is written (11 December).** Its finding: K-UI gets a reviewed table of start-up pools, and nothing is learned while the game runs. Round 1 is a K-UI-only build of six rows; the reader stays `2169b7ca8619` | 5 in round 1; 13 more after reader work (a late route bind, the zero tail and top stack, restart rows) | Round 1's build: Opus, high | The owner's go-ahead for the build | [cdda-f1-pool-table.md](cdda-f1-pool-table.md), section 7 |
-| 4 | **F-2, the hand-over** (launchers and disc menus) | 12 | **Fable, max** | The owner's go-ahead | [cdda-fable-brief-f2.md](cdda-fable-brief-f2.md) |
+| 4 | **F-2: the study is written (11 December).** Its finding: the reader cannot follow a hand-over or stand down while a game runs. For a disc with a launcher, K-UI starts the game's own program in place of the launcher (a direct start). Round 1 is a K-UI-only build of one row, Unreal Tournament (US); the reader stays `2169b7ca8619` | 1 in round 1; 2 more after file reviews (Looney Tunes, Rogue Spear); the 9 menu and demo discs keep CD music Off | Round 1's build: Opus, high | The owner's go-ahead for the build | [cdda-f2-handover-spec.md](cdda-f2-handover-spec.md), section 5 |
 | 5 | Room round 2: the build. Its spec is written. Needed before any new worker row or port rule (rounds 4 and 5); round 3 did not need it | — | Opus, high | — | [cdda-room-round-2-spec.md](cdda-room-round-2-spec.md) |
 | 6 | Roadmap rounds 4 (stream ports), 5 (Ms. Pac-Man's silence, Heisei's dry ring), 7 (the early SDK) and 11 (small items) | 8, 2 to clean, up to 23, 3 | An Opus study first, then Opus high | — | Roadmap, Phase 3 |
 | 7 | The everyday module: the test report out, a stop page of its own, the reason in Diagnostics. Last | — | Spec: Opus, max. Build: Opus, high | — | Roadmap, Phase 4 |
@@ -97,6 +97,10 @@ the 6 above. The roadmap's tables are not yet updated.
 change) can share one console round. Each stays its own commit. Ask the
 owner first.
 
+F-1's round 1 and F-2's round 1 are both K-UI only and touch different
+discs. They can share one K-UI build and one console round, each as its
+own commit. Ask the owner first.
+
 **Can native CD music finish in one reset?** [estimate]
 - The roadmap estimates 15 to 33 console rounds in all. Rounds 1 and 3
   are done.
@@ -105,7 +109,7 @@ owner first.
 - The long pole is console rounds, each of which needs the owner at the
   console.
 - A realistic target for this reset:
-  - the F-1 and F-2 specs written;
+  - the F-1 and F-2 specs written (done 11 December);
   - 2a, 2b and 5 built and run;
   - F-1's first build round run.
 
