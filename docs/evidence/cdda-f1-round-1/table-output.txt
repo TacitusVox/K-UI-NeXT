@@ -1,0 +1,7 @@
+571   fields equal; extent 1888290 of 1888290 whole True; ordinary proof 0; row record ['8c09642e', '8c09643a', '8c09643e', '8c3f32e0', '00c0cd20'] -> ok
+752   fields equal; extent 1399652 of 1399652 whole True; ordinary proof 0; row record ['8c0cd79a', '8c0cd7a2', '8c0cd7a6', '8c44eda0', '00bb1260'] -> ok
+950   fields equal; extent 1399876 of 1399876 whole True; ordinary proof 0; row record ['8c0cd87a', '8c0cd882', '8c0cd886', '8c44ee80', '00bb1180'] -> ok
+867   fields equal; extent 2286684 of 2286684 whole True; ordinary proof 0; row record ['8c0101b6', '8c0101c2', '8c0101c6', '8c23e460', '00c01ba0'] -> ok
+871   fields equal; extent 2287804 of 2287804 whole True; ordinary proof 0; row record ['8c0101b6', '8c0101c2', '8c0101c6', '8c23e8c0', '00c01740'] -> ok
+792   fields equal; extent 1955320 of 1955320 whole True; ordinary proof 0; row record ['8c11542a', '8c115432', '8c115436', '8c493fe0', '00b6c020'] -> ok
+table rows 6; all ok: True
