@@ -227,6 +227,10 @@ Neither file is on hand here.
 
 Until that is solved, layer 2 is safe only for reviewed discs, as Smash is.
 
+*Studied on 11 December 2026 with the transfer program on hand:
+[pack-layer2-study.md](pack-layer2-study.md). The tail idea holds by
+reading, and the code can run before the transfer copies anything.*
+
 ### Where a direct start fits
 
 The CD music line built a **direct start** today for Unreal Tournament (US):

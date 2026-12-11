@@ -1,0 +1,25 @@
+GINXFER.BIN 8436 bytes sha256 fa12196993a7c757a78565963e257cd33443f80b3f226729fdc1cf7da51ed5b3
+  header: magic 47494E53 version 1 id 3AC59E76 entry offset 0x2000
+  header bytes 0x20..0x2000 that are not zero: 0
+  code: 244 bytes at file offset 0x2000
+  read as 5 sectors; unused tail of the last sector: 1804 bytes
+  staged at 8CFD0000; code 8CFD2000..8CFD20F4; tail 8CFD20F4..8CFD2800
+  constants: copy destination 8C010000, vbr and stack 8C00F400, start AC010000, status 700000F0
+quake3 1ST_READ.BIN 98692 bytes sha256 5c7506857fdea9062ae322dd20bb4691ca5bcee1e066e90029666eb5c994f088
+  staging top 8CFE0000 held at 8C0106F4
+  context block at 8C01AF80, 0x2000 bytes
+  names GINXFER.BIN: True
+  names MANIFEST.BIN: True
+  names GINSU.INI: True
+generator 1ST_READ.BIN 162784 bytes sha256 b959e430953592e9fc22bcb06f76f9f152b0638f7d5343fb53f2c9b1501c0d2d
+  staging top 8CFE0000 held at 8C010DD8
+  context block at 8C0156C4, 0x2000 bytes
+  names GINXFER.BIN: True
+  names MANIFEST.BIN: True
+  names GINSU.INI: True
+smash 1ST_READ.BIN 212324 bytes sha256 3a311b189a4870ccbefc4fcd306e2d38e5ae810ae5edd225af6b9aa6d5df5f10
+  staging top 8CFE0000 held at 8C015D30
+  context block at 8C036A44, 0x2000 bytes
+  names GINXFER.BIN: True
+  names MANIFEST.BIN: True
+  names GINSU.INI: True
