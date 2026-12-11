@@ -439,7 +439,8 @@ Cold boot. For each, the launch record and what happened.
 
 ## 6. Not established
 
-- Which destination Generator's second program asked for (1.2).
+- Which destination Generator's second program asked for (1.2). Answered by
+  round 0: sound memory, `00900000` (see the round 0 result).
 - What Dorimaga and DreamOn 4 showed in the owner's step 1.
 - Whether the foreground reader carries any of the three; round 0.
 - Whether the rebuilt foreground reader behaves as November's
@@ -481,4 +482,108 @@ Built on Opus at medium effort from clean source `f78c66b3511e` (Main
   `stage.elf`.
 - The owner's step 1 note: Dorimaga or DreamOn 4 came up in a Japanese
   internet menu; neither was tried further.
-- Console result: pending.
+- Console result: below.
+
+## Round 0 result and Generator's stop (11 December 2026)
+
+Read on the strongest model at max effort, as 3.4 names. Nothing was built.
+
+### The owner's result [console]
+
+"So Dreamon and Dorimaga both worked - they may have worked before. As I
+only tested one of them and got into some weird online-only section, I do
+not know. Generator failed with a blue screen."
+
+| Disc | Foreground reader `f78c66b3511e`, all three settings Off |
+|---|---|
+| DreamOn 4 | Worked |
+| Dorimaga GD Vol 1 | Worked |
+| Dreamcast Generator | A blue page, "GD STOP" (below) |
+| Quake III Arena, an ordinary game | Not reported |
+
+Not reported: where Generator stopped (before its menu, or after a game was
+chosen, and which game).
+
+### Generator's page
+
+```
+GD STOP
+FN CMD          00000000 00000011
+LBA COUNT DEST  0003879C 0000000A 00900000
+```
+
+| Field | Value | Meaning |
+|---|---|---|
+| FN | 0 | A request to the disc service |
+| CMD | `0x11` | A DMA read, the same command as on the plain reader's page (1.2) |
+| LBA | `0003879C` | Disc sector 231,324 |
+| COUNT | `0xA` | 10 sectors, 20,480 bytes |
+| DEST | `00900000` | The sound chip's wave memory, which is `00800000..009FFFFF`. The read is aimed 1 MiB into it |
+
+"GD STOP" is the page this reader family shows for a refused request
+[code: `report_fault`, `src/loader/retail_resident.c`]. It is the refusal of
+1.2 again, now with its destination printed.
+
+### Why both readers refuse it [code]
+
+`dma_guest` in `src/core/retail_gd.c` takes a DMA destination in main RAM
+only. The foreground reader adds the two video-memory windows
+(`kui_retail_vram_dma_span`). Any other address ends as "destination
+refused". The video-memory rule's own record says "audio RAM ... remain
+refused" ([vc2-vram-dma.md](vc2-vram-dma.md)): a line drawn when that rule
+was written, with no game then asking for it.
+
+So no reader K-UI has can serve this request. It is not a hand-over fault
+and not a fault of the foreground reader's build.
+
+### Not established
+
+- **Which program asks.** The disc has 236 program-like files and three
+  sound driver families, AM2's AICADRV (two builds), AUDIO64 and MANATEE
+  [record: `docs/evidence/cd-audio-corpus-2026-11-20/games.json`]. No record
+  says which of them loads from the disc straight into sound memory.
+- **What a real console does with the request.** No record here says
+  whether the drive's DMA reaches sound memory. KallistiOS's notes and
+  Flycast's source were read and do not settle it. The disc shipped, so the
+  request most likely completes and the data lands where it was aimed
+  [inference].
+- Whether the plain reader carries DreamOn 4 and Dorimaga. Only one was
+  tried on it, and that run ended in an online-only menu.
+
+### What a fix would be (not specified, not built)
+
+A new rule in the foreground reader, behind a build switch of its own so
+every other module keeps its bytes: take a DMA read whose whole span lies
+in `00800000..009FFFFF`, 32-byte aligned, and write it there by the
+project's own rules for the sound chip's bus (`src/loader/toy_cdda_output.c`:
+interrupts masked for each short burst, the bus's FIFO empty before it,
+never beside a running G2 DMA).
+
+- Room [count, build at `643e521d`]: the reader's low area ends at
+  `8C007B00` and its stack begins at `8C007BA0`, so 160 bytes are free.
+  Whether the rule fits in them is not established. The video-memory rule
+  needed a space audit for the same reason.
+- Checks: host tests of the bounds and of the delivered bytes, other
+  modules' bytes unchanged, then one console launch of Generator.
+- The bus timing on a console cannot be host-tested, and Flycast does not
+  model that FIFO.
+- Known need: this one disc.
+
+### What round 0 settles for layer 1
+
+A reader that takes no game memory carries DreamOn 4's and Dorimaga's
+hand-overs [console]. Round 1 (section 4) stands as written. Generator
+would be selected by P1 and stop on this same page until the rule above
+exists.
+
+Dorimaga has no transfer program, so round 1 gives it no automatic rule
+(section 5). A check that costs no build would say whether it needs one:
+with the owner's own `retail-physical.kui` back on the card and all three
+settings Off, start a game from Dorimaga's menu and from DreamOn 4's.
+
+| Step | Model | Effort | Ultracode |
+|---|---|---|---|
+| The check on the plain reader | The owner, two launches | | |
+| Round 1, as section 7 has it | Opus | High | Off |
+| A spec for the sound-memory rule, with its space audit | Fable | Max | Off |
+| Building that rule from the spec | Opus | High | Off |
