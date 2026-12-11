@@ -10,6 +10,9 @@ For each program the script finds the stack-move routine by its 20 instructions,
 names it to its one caller, counts the bytes pushed on the way from the entry, reads the heap call's arguments
 from the literals, and prints the stack pointer at that call."""
 import hashlib, os, struct, sys, zlib
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import window_rule  # noqa: E402  (the design's rule, beside this script)
 
 BASE = 0x8C010000
 PROGRAMS = {
@@ -245,13 +248,15 @@ def one(name, bundle):
         print(f'entries[3] {restart:08X} (the pre-armed restart routine): named by {len(p.words(restart))} words, '
               f'reached by {len(p.branches(restart))} branches; the word before it is '
               f'{p.h(restart - 4):04X} {p.h(restart - 2):04X}')
-    # The designed window.
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import window_rule
-    (low, high), kind = window_rule.launch_window(p.end, pool, size)
+    # The designed game window (window_rule.py) and what the two readers do at that stack pointer.
+    low, high = window_rule.game_window(p.end, window_rule.STAGE, pool, size)
     sp = top - depth
-    print(f'the designed window ({kind}): {low:08X}..{high:08X}; the stack pointer {sp & 0x1FFFFFFF:08X} is '
+    print(f'the array ends {(pool & 0x1FFFFFFF) - ((base + 0x20000) & 0x1FFFFFFF):X} below the pool\'s start; '
+          f'the hook\'s 52-byte frame at that stack pointer reaches down to {sp - 52:08X}')
+    print(f'the designed game window: {low:08X}..{high:08X}; the stack pointer {sp & 0x1FFFFFFF:08X} is '
           f'{(sp & 0x1FFFFFFF) - low:X} above its low end and {high - (sp & 0x1FFFFFFF):X} below its high end')
+    print(f'at that stack pointer: today, {window_rule.today(sp, pool, size)}; designed, '
+          f'{window_rule.designed(sp, p.end, window_rule.STAGE, pool, size)}')
     print()
 
 

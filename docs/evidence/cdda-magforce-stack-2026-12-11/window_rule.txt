@@ -1,0 +1,46 @@
+the game window (physical), from the loaded file's end and the pool:
+  MagForce E (697): file end 0C093320, pool 0C600000+00A00000 -> 0C093420..0C600000 (1,422,073 aligned stack pointers); the top window's pool rule does not hold
+  MagForce U (698): file end 0C092D48, pool 0C600000+00A00000 -> 0C092E48..0C600000 (1,422,447 aligned stack pointers); the top window's pool rule does not hold
+  Unreal Tournament E (1388; pool ends 8CFDD000): file end 0C28DA7C, pool 0C313760+00CC98A0 -> 0C28DB7C..0C313760 (136,954 aligned stack pointers); the top window's pool rule holds
+  a pool that ends at the relay stack top: file end 0C100000, pool 0C200000+00DF0000 -> 0C100100..0C200000 (262,081 aligned stack pointers); the top window's pool rule holds
+  the same pool 32 bytes longer: file end 0C100000, pool 0C200000+00DF0020 -> 0C100100..0C200000 (262,081 aligned stack pointers); the top window's pool rule does not hold
+  a pool that begins above the stage: file end 0C100000, pool 0CE80000+00180000 -> 0C100100..0CE00000 (3,407,809 aligned stack pointers); the top window's pool rule does not hold
+  a pool that begins 0x100 above the file: file end 0C100000, pool 0C100100+00EFFF00 -> 0C100100..0C100100 (1 aligned stack pointers); the top window's pool rule does not hold
+  a pool that begins 0xFC above the file: file end 0C100000, pool 0C1000FC+00EFFF04 -> none; the top window's pool rule does not hold
+  a pool that begins inside the file (Centipede, 131): file end 0C33D944, pool 0C31D960+00CE26A0 -> none; the top window's pool rule does not hold
+  a pool past the end of RAM: file end 0C100000, pool 0C200000+00F00000 -> none; the top window's pool rule does not hold
+  a pool outside RAM: file end 0C100000, pool 0D000000+00100000 -> none; the top window's pool rule does not hold
+  a file that ends 2 above a word boundary: file end 0C100002, pool 0C200000+00A00000 -> 0C100104..0C200000 (262,080 aligned stack pointers); the top window's pool rule holds
+a launch whose leftover clear did not run, or did not end at the stage: True (no window)
+MagForce E, a caller's stack pointer at each place: today -> designed
+  the heap call: 8C15BD48: BUILD-only page (fault 11) -> goes on to the lease
+  the same in the physical alias: 0C15BD48: BUILD-only page (fault 11) -> goes on to the lease
+  the same in the uncached alias: AC15BD48: BUILD-only page (fault 11) -> goes on to the lease
+  with the lowest entry stack: 8C15A99C: BUILD-only page (fault 11) -> goes on to the lease
+  the window's low end: 8C093420: BUILD-only page (fault 11) -> goes on to the lease
+  4 below it: 8C09341C: BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  the window's high end: 8C600000: BUILD-only page (fault 11) -> goes on to the lease
+  4 above it: 8C600004: BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  unaligned: 8C15BD4A: BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  in the IP window: 8C00F3D4: goes on to the lease -> goes on to the lease
+  at the top of RAM: 8CFFFE6C: stage page 5 -> stage page 5
+  in the stage: 8CE10000: BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  in the lease: 8C600040: BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  in the loaded file: 8C080000: BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  the same call on the other low reader (no second window): BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+  the same call on a launch bound to a reviewed plan (a fixed call or an arena): BUILD-only page (fault 11) -> BUILD-only page (fault 11)
+the sweep: stack pointers tried, outcomes that differ from today, differences outside the rule
+  MagForce E (697): 100,290 tried, 16,764 differ, 0 outside the rule
+  MagForce U (698): 100,296 tried, 16,770 differ, 0 outside the rule
+  Unreal Tournament E (1388; pool ends 8CFDD000): 100,494 tried, 1,707 differ, 0 outside the rule
+  a pool that ends at the relay stack top: 100,290 tried, 3,171 differ, 0 outside the rule
+  the same pool 32 bytes longer: 100,338 tried, 3,171 differ, 0 outside the rule
+  a pool that begins above the stage: 100,290 tried, 40,035 differ, 0 outside the rule
+  a pool that begins 0x100 above the file: 100,098 tried, 3 differ, 0 outside the rule
+  a pool that begins 0xFC above the file: 100,098 tried, 0 differ, 0 outside the rule
+  a pool that begins inside the file (Centipede, 131): 100,104 tried, 0 differ, 0 outside the rule
+  a pool past the end of RAM: 100,290 tried, 0 differ, 0 outside the rule
+  a pool outside RAM: 100,098 tried, 0 differ, 0 outside the rule
+  a file that ends 2 above a word boundary: 100,482 tried, 3,171 differ, 0 outside the rule
+every window lies above the IP window, at or below the pool's start and the stage's start, and 0x100 or more above the file's end
+PASS
