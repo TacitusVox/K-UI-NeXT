@@ -1,0 +1,10 @@
+1_launch_check ok
+2_reader_admission ok
+3_stage_checks ok
+4_heap_rows ok
+launch check: record True pool 8c312cc0..8cfdd000 exit family 9 entries 8c014e28 8c014e5e 8c044cfe digest 82f9551cfbf05cdd34473515f68c180d6ad6bc1aa697c8a45dce9c7fba656f44
+record_call 8c05b07a 8c05b080 8c05b084
+utus.wire: exit family 9, extended proof 0, admitted as the combined reader 1, as another module 1
+stage {"stage_replay": true, "release_head": true, "aligned_entries": true, "placed": true, "owner_stack": true, "tail_call": false, "driver_family": 1, "heap_family": 1, "exit_family": 9, "call": [2349183098, 2349183104, 2349183108], "pool": [2352032960, 13411136], "coherence": true, "coherence_skipped_by_family": false, "unmapped_reads": 0, "budget": 0}
+heap rows: K-UI 1, reader source 1, packaged reader offsets [259156]
+all ok: True

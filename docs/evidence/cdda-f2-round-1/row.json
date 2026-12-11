@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "product": "T15125N",
+   "version": "V1.000",
+   "region": "U",
+   "ip_crc32": "fe2b9b73",
+   "launcher_bytes": 170208,
+   "launcher_sha256": "3bc993b6b480feebbc83d1d6c928758cd6ee0db829f552dd0eb658c02aa86c90",
+   "target": "UTDC.BIN",
+   "target_bytes": 2609020,
+   "target_sha256": "7da438734ab69aa823033da43dcada5c2f7a281f7e078d20189d7373a710adb3"
+  }
+ ],
+ "compiled_equals_spec": {
+  "product": true,
+  "version": true,
+  "region": true,
+  "ip_crc32": true,
+  "launcher_bytes": true,
+  "launcher_sha256": true,
+  "target": true,
+  "target_bytes": true,
+  "target_sha256": true
+ },
+ "files_check": {
+  "product": true,
+  "version": true,
+  "region": true,
+  "bootfile": true,
+  "native_gd": true,
+  "ip_crc32": true,
+  "launcher_bytes": true,
+  "launcher_crc32": true,
+  "launcher_sha256": true,
+  "target_bytes": true,
+  "target_crc32": true,
+  "target_sha256": true,
+  "candidate": true,
+  "launcher": true,
+  "target": true
+ },
+ "all_ok": true
+}
