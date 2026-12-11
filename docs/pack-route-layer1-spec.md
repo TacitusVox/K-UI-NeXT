@@ -11,6 +11,14 @@ Attached photo is what it did for step 1 for generator."
 Written on Fable at max effort, ultracode off, in one session with no
 subagents. **No independent review was run.**
 
+**Correction, later on 11 December 2026.** This file described the low
+foreground reader as accepting DMA reads into video memory and the stream
+reads. The module round 0 delivered has neither. Both belong to its
+descendant, `Makefile.native-ocram-bootstrap`, which the Smash collection's
+reader is built from. The lines concerned are corrected in place and
+marked. Round 0's console results are not affected. Details:
+[pack-sound-memory-dma-spec.md](pack-sound-memory-dma-spec.md), section 9.
+
 It follows [the study](pack-discs-from-smash-study.md) and
 [the Smash settings diagnosis](smash-vc2-settings-diagnosis.md).
 
@@ -37,10 +45,14 @@ A **pack disc** is a disc whose first program starts another program.
   plain reader does not accept: a DMA read to a destination outside the
   plain reader's rules.
 - **So layer 1's reader is the low foreground reader, not the plain one**
-  [design]. It takes nothing from the game either, and it accepts more
-  kinds of read: into video memory, and the stream reads. It carried
-  Quake III's launcher on the console on 2 November, and the Smash outer is
-  built on it.
+  [design]. It takes nothing from the game either. It carried Quake III's
+  launcher on the console on 2 November, and the Smash outer is built on
+  its descendant. *Corrected: it does not accept more kinds of read than
+  the plain reader. Reads into video memory and the stream reads are the
+  descendant's. What is left of the reason for preferring it: it installs
+  no SDK interrupt callbacks, and its console record. Whether the plain
+  reader carries these discs as well is open (see the notes of 11 December
+  at the end).*
 - **It builds from today's source** [count]: 73,392 bytes, and its three
   host checks pass. One older host test has a stale line
   ([4.6](#46-checks-these-and-no-more)).
@@ -105,12 +117,13 @@ Read with the reader's source at `e79da8ce`
   address. The likely one is video memory: games read textures and movies
   straight into it, and the plain reader has no rule for that
   [inference].
-- **The low foreground reader has that rule** [code:
-  `include/kui/retail_vram_dma.h`, `Makefile.native-ocram-bootstrap`]. It
-  accepts a DMA read into the two 8 MiB video-memory windows
-  (`04000000` and `05000000`, by any of their addresses), and the stream
-  reads. If it refuses a request too, its page prints the command, the
-  disc position, the count and the destination, which settles it.
+- **Corrected, 11 December.** This bullet said the low foreground reader
+  has a video-memory rule and the stream reads. It does not: they are in
+  its descendant, `Makefile.native-ocram-bootstrap` [code]. What was true,
+  and what round 0 used: when the foreground reader refuses a request, its
+  page prints the command, the disc position, the count and the
+  destination. The destination turned out to be sound memory, not video
+  memory.
 
 ### 1.3 Dorimaga and DreamOn 4
 
@@ -123,8 +136,8 @@ asks for what each shows.
 |---|---|---|
 | Takes game memory | No | No. It also "installs no SDK interrupt callbacks" |
 | Where it lives | `8C004000..8C007D00` | Below `8C007D00` |
-| DMA read into video memory | Refused | Accepted |
-| Stream reads | Refused | Accepted (finite ones) |
+| DMA read into video memory | Refused | Refused. *Corrected 11 December: "Accepted" described the descendant build* |
+| Stream reads | Refused | Refused. *Corrected likewise* |
 | Disc map | 160 slots | 64 slots. Audio tracks keep their numbers but lose their files when the map is too large |
 | RAM patches | Yes | No: "requires RAM patches Off" |
 | Virtual VMU, CD music, background loading | No | No |
@@ -526,12 +539,13 @@ LBA COUNT DEST  0003879C 0000000A 00900000
 
 ### Why both readers refuse it [code]
 
-`dma_guest` in `src/core/retail_gd.c` takes a DMA destination in main RAM
-only. The foreground reader adds the two video-memory windows
-(`kui_retail_vram_dma_span`). Any other address ends as "destination
-refused". The video-memory rule's own record says "audio RAM ... remain
-refused" ([vc2-vram-dma.md](vc2-vram-dma.md)): a line drawn when that rule
-was written, with no game then asking for it.
+*Corrected, 11 December.* In both readers the destination of a read is
+checked by `guest()` in `src/core/retail_gd.c`, which takes main RAM only.
+Any other address ends as "destination refused". The video-memory windows
+(`kui_retail_vram_dma_span`, through `dma_guest`) exist only in the
+descendant build, and that rule's own record says "audio RAM ... remain
+refused" ([vc2-vram-dma.md](vc2-vram-dma.md)): a line drawn when it was
+written, with no game then asking for it.
 
 So no reader K-UI has can serve this request. It is not a hand-over fault
 and not a fault of the foreground reader's build.
@@ -544,13 +558,18 @@ and not a fault of the foreground reader's build.
   says which of them loads from the disc straight into sound memory.
 - **What a real console does with the request.** No record here says
   whether the drive's DMA reaches sound memory. KallistiOS's notes and
-  Flycast's source were read and do not settle it. The disc shipped, so the
-  request most likely completes and the data lands where it was aimed
-  [inference].
+  Flycast's source were read and do not settle it. *Corrected, 11 December:
+  the line "the disc shipped, so the request most likely completes and the
+  data lands where it was aimed" was too strong. The console has a range
+  check on that DMA which may stop it. The three candidates are in
+  [pack-sound-memory-dma-spec.md](pack-sound-memory-dma-spec.md), 1.3.*
 - Whether the plain reader carries DreamOn 4 and Dorimaga. Only one was
   tried on it, and that run ended in an online-only menu.
 
-### What a fix would be (not specified, not built)
+### What a fix would be (now specified, not built)
+
+The spec is [pack-sound-memory-dma-spec.md](pack-sound-memory-dma-spec.md).
+The outline written before it:
 
 A new rule in the foreground reader, behind a build switch of its own so
 every other module keeps its bytes: take a DMA read whose whole span lies
@@ -561,8 +580,9 @@ never beside a running G2 DMA).
 
 - Room [count, build at `643e521d`]: the reader's low area ends at
   `8C007B00` and its stack begins at `8C007BA0`, so 160 bytes are free.
-  Whether the rule fits in them is not established. The video-memory rule
-  needed a space audit for the same reason.
+  *Measured since: the rule needs 340 (336 of code, 4 of data) and does
+  not fit. The spec gives the new build the placement the Smash
+  collection's reader already uses.*
 - Checks: host tests of the bounds and of the delivered bytes, other
   modules' bytes unchanged, then one console launch of Generator.
 - The bus timing on a console cannot be host-tested, and Flycast does not
@@ -587,3 +607,48 @@ settings Off, start a game from Dorimaga's menu and from DreamOn 4's.
 | Round 1, as section 7 has it | Opus | High | Off |
 | A spec for the sound-memory rule, with its space audit | Fable | Max | Off |
 | Building that rule from the spec | Opus | High | Off |
+
+The spec was written on 11 December:
+[pack-sound-memory-dma-spec.md](pack-sound-memory-dma-spec.md).
+
+## The owner's further results (11 December 2026)
+
+"So with both background and cd music off, Dreamon and Dorimaga worked.
+Dorimaga crashed after trying a game with both on. Draemon the snowboarding
+game worked but Toy Commander did not with both on. Quake 3 and an ordinary
+game worked fine on round 0 reader."
+
+| Disc | Settings | Result [console] |
+|---|---|---|
+| Quake III Arena | Round 0's reader | Worked |
+| An ordinary game | Round 0's reader | Worked |
+| DreamOn | Background loading Off, CD music Off | Worked |
+| Dorimaga | Background loading Off, CD music Off | Worked |
+| Dorimaga | Both On | "Crashed after trying a game" |
+| DreamOn | Both On | The snowboarding game worked; Toy Commander did not |
+
+What this settles:
+
+- **Round 0's rebuilt reader is sound** for the known hand-over and for an
+  ordinary game. The two rows of [3.4](#34-reading-the-result) that would
+  have stopped round 1 did not happen.
+
+Not stated, and it matters:
+
+- **Which reader carried the two "both Off" rows**: round 0's module still
+  on the card, or the owner's own `retail-physical.kui` copied back. If it
+  was the owner's own, the plain reader carries these two discs as well,
+  and round 1's rule could choose the plain route for them with no second
+  module.
+
+Not diagnosed, and not started:
+
+- **The failures with both On.** With Background loading New and CD music
+  On, K-UI uses a reader that keeps running beside the game and holds
+  memory from the first program. The study's layer 1 exists because such a
+  reader does not survive every hand-over to a second program
+  ([pack-discs-from-smash-study.md](pack-discs-from-smash-study.md)).
+  These results are consistent with it [inference]; no page or log was
+  read. Round 1's rule is meant to keep pack discs off that reader. If a
+  game on these discs hangs only with such a reader after round 1,
+  [lease-starves-pool.md](lease-starves-pool.md) comes first.
