@@ -463,3 +463,22 @@ Cold boot. For each, the launch record and what happened.
 | Round 1: the K-UI change from this spec | Opus | High | Off |
 | Round 1: package and records | Opus | Medium | Off |
 | Reading round 1, if a disc fails | Fable | Max | Off |
+
+## Round 0 delivery (11 December 2026)
+
+`KUI-Pack-Round0-Foreground-11DEC2026-0941-CST-f78c66b3511e.zip`, SHA-256
+`97983579e7761df2389f87682696e05ff122f7ad648e44abaa1389f1fa6dca57`.
+Built on Opus at medium effort from clean source `f78c66b3511e` (Main
+`2a1679b4` plus documents).
+
+- One file: `KUI/apps/games/retail-physical.kui`, the low foreground reader.
+  73,392 bytes, build `f78c66b3511e`, payload CRC32 `46804567`, SHA-256
+  `bb4a25403115897f0eaeb2e38e2fc6f17a2de99740c711a7a7c144a62c1cb5e3`.
+- Checks [count]: `check_gui_lines.py --installed-has 8f35898a` passes for
+  `1ea24df141e9`; `foreground-host-tests` and
+  `foreground-launch-route-tests` pass; the artifact check passes with
+  `--require-clean`; `make test-game-vga` passes; the VGA stage is linked in
+  `stage.elf`.
+- The owner's step 1 note: Dorimaga or DreamOn 4 came up in a Japanese
+  internet menu; neither was tried further.
+- Console result: pending.
