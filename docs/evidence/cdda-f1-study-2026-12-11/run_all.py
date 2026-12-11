@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""F-1 study: find the allocator's initializer by its code shape, run the
+start-up model (emu.c) up to its first entry and AFTER steps beyond, and print
+one JSON row per program. The opcode lists are the anchors of K-UI's own heap
+families. usage: run_all.py GAMES EMU MAXSTEPS AFTER folder-id..."""
+import json,struct,subprocess,sys,os
+HEAP=[(0,0x2fe6),(2,0x6e53),(4,0x741f),(0xa,0xe5e0),(0xc,0x2459),(0x12,0x2e59),(0x16,0x2342),(0x18,0x2242),(0x1e,0x21e2),
+ (0x24,0x2242),(0x26,0x2432),(0x30,0x4e09),(0x32,0x4e09),(0x36,0x4e01),(0x3a,0x1de1),(0x3e,0x7420),(0x48,0x2448),(0x4a,0x8f03),
+ (0x4c,0x6652),(0x50,0xa001),(0x52,0x2522),(0x54,0x2542),(0x56,0x000b),(0xe2,0x2fe6),(0xe4,0x7ffc),(0xe6,0x0002),(0xfe,0x751f),
+ (0x104,0x4509),(0x106,0x4509),(0x10c,0x4501),(0x110,0x7501),(0x114,0x3252),(0x144,0x3158),(0x148,0x4308),(0x14a,0x4308),
+ (0x14c,0x1411),(0x14e,0x4300),(0x150,0x343c),(0x152,0x1451),(0x16a,0x7020),(0x1b0,0x0002),(0x1b4,0x4009),(0x1b6,0x4009),
+ (0x1b8,0xc90f),(0x1c0,0xcbf0),(0x1c2,0x400e),(0x1c4,0x2448),(0x1cc,0x75e0)]
+DIRECT=[(0x00,0x741f),(0x04,0xe6e0),(0x08,0x2469),(0x0c,0x2569),(0x0e,0x2fe6),(0x10,0x2742),(0x12,0x2342),(0x18,0x2252),(0x1a,0xe200),
+ (0x1c,0x4509),(0x1e,0x6143),(0x20,0x4509),(0x22,0x2342),(0x24,0x2412),(0x26,0x4501),(0x28,0x1421),(0x2a,0x6e72),(0x2c,0x64e3),
+ (0x2e,0x7420),(0x30,0x1e51),(0x32,0xa095),(0x34,0x6ef6)]
+V201=[0x2fe6,0x6e53,0xd348,0x741f,0xd248,0xe5e0,0x2459,0xd148,0x2e59,0x4f22,0x2342,0x2242,0xd446,0xd247,0x21e2,0xe100,0x6343,0x2242,
+ 0x2432,0x1411,0xb00e,0x6413,0xd343,0x4e09,0xd23d,0x4e09,0x4e01,0x6422,0x14e1,0x6132,0x5011,0x400b,0x7420,0x4f26,0x000b,0x6ef6,
+ 0xd53c,0x2448,0x8f03,0x6652,0xd23b,0xa001,0x2522,0x2542,0x000b,0x6063]
+def find_init(b):
+    out=[]
+    n=len(b)
+    def w(o): return b[o]|(b[o+1]<<8)
+    i=b.find(b'\xe6\x2f\x53\x6e')
+    while i>=0:
+        if i%2==0 and i+0x270<=n:
+            if all(w(i+o)==v for o,v in HEAP): out.append((i,'TAIL32'))
+            elif i%4==0 and all(w(i+2*k)==V201[k] for k in range(46)): out.append((i,'V201'))
+        i=b.find(b'\xe6\x2f\x53\x6e',i+2)
+    i=b.find(b'\x1f\x74')
+    while i>=0:
+        if i%4==0 and i+0x268<=n and all(w(i+o)==v for o,v in DIRECT): out.append((i,'DIRECT32'))
+        i=b.find(b'\x1f\x74',i+2)
+    return out
+def main():
+    games,emu=sys.argv[1],sys.argv[2];maxsteps=sys.argv[3];after=sys.argv[4]
+    for gid in sys.argv[5:]:
+        d=os.path.join(games,gid)
+        boot=json.load(open(os.path.join(d,'startup-info.json'))).get('boot_file') if os.path.exists(os.path.join(d,'startup-info.json')) else None
+        p=os.path.join(d,boot or '1ST_READ.BIN')
+        if not os.path.exists(p):
+            ip=open(os.path.join(d,'IP.BIN'),'rb').read(0x70)
+            name=ip[0x60:0x70].decode('ascii','replace').strip()
+            p=os.path.join(d,name)
+        if not os.path.exists(p):
+            c=[x for x in os.listdir(d) if x.upper() not in ('IP.BIN','MANATEE.DRV','DISC.GDI','STARTUP-INFO.JSON')]
+            c.sort(key=lambda x:-os.path.getsize(os.path.join(d,x)))
+            if not c:
+                print(json.dumps({'id':gid,'error':'no program file'}),flush=True);continue
+            p=os.path.join(d,c[0])
+        b=open(p,'rb').read()
+        inits=find_init(b)
+        row={'id':gid,'inits':[('%08x'%(0x8c010000+o),k) for o,k in inits]}
+        if len(inits)==1:
+            o,k=inits[0]
+            r=subprocess.run([emu,os.path.join(d,'IP.BIN'),p,maxsteps,'%x'%(0x8c010000+o),after],capture_output=True,text=True,timeout=900)
+            try: row.update(json.loads(r.stdout))
+            except Exception as e: row['error']=r.stdout[-300:]+r.stderr[-300:]
+        print(json.dumps(row),flush=True)
+main()

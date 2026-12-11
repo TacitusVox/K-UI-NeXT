@@ -24,6 +24,13 @@ K-UI picks that adapter for the exact US program only [code:
 `games_retail.c`, `games_cdda_profile.h`]. The PAL disc is another program,
 so it takes the CD music reader, where it has a known risk.
 
+**F-1, 11 December 2026:** the study is written
+([cdda-f1-pool-table.md](cdda-f1-pool-table.md)). Its finding: K-UI gets a
+reviewed table of start-up pools, and nothing is learned while the game
+runs. Round 1 is a K-UI-only build for 5 of the 18 soundtrack discs; the
+other 13 wait for reader work. The F-1 lines below stand as planned on 9
+December.
+
 It builds on the [coverage plan](cdda-coverage-plan.md) and the studies it
 names. Where the two differ, the order here is the newer one.
 
@@ -343,7 +350,7 @@ the next. The order is by reach and readiness:
 | 5 | Measuring: Ms. Pac-Man's silence (a level row) and Heisei's dry ring | Room | 2 to clean | 1, then 1 or 2 fixes |
 | 6 | Follow-ups, only if needed: the PAL MDK2's ports if its gaps are heard as a fault; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | The owner's word | — | 0 to 2 |
 | 7 | The early SDK: a card-interrupt table rule and a controller driver family for pd 1.07 and 1.09 | An Opus study and spec first (as E1). Fable only if the old drivers have no hook of today's kind | up to 23. About half are expected to land in E afterwards and wait for F-1 | 2 to 4 |
-| 8 | The run-time pool | F-1's spec | 18, then up to 14 more with round 3's rules | 2 to 4 |
+| 8 | The run-time pool. **Study written 11 December** ([spec](cdda-f1-pool-table.md)): a reviewed pool table in K-UI; 5 in round 1, K-UI only; 13 after reader work | F-1's spec | 18, then up to 14 more with round 3's rules | 2 to 4 |
 | 9 | The hand-over | F-2's spec | 12 | 2 to 4 |
 | 10 | Stops in rounds 3 to 9 | — | — | About 3 to 8 (base rate: a third of new discs stop at their first run [record: base-rates §2]) |
 | 11 | Optional, small: the track map over 80 tracks (Yamazaki, then Rogue Spear); C's short tail (Expendable J, Millennium Soldier, first launch only) | Room | 3 | 1 each |

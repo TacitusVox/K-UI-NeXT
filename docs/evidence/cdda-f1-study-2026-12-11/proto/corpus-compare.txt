@@ -1,0 +1,12 @@
+1. production harness vs prototype sources with the flag not asked (ignoring the added record_call field): identical in 426 of 426
+2. prototype, flag not asked vs asked: programs that differ: 6
+   571-T-9702D-50-HYDRO-THUNDER                   record False -> True  pool 8c3f32e0+00c0cd20  layout rule 0  replay True encode True placed True proof True overlap False small False meets_stage False
+   752-17701N-MONACO-GRAND-PRIX                   record False -> True  pool 8c44eda0+00bb1260  layout rule 1  replay True encode True placed True proof True overlap False small False meets_stage False
+   792-T9712N-NFL-BLITZ-2001                      record False -> True  pool 8c493fe0+00b6c020  layout rule 0  replay True encode True placed True proof True overlap False small False meets_stage False
+   867-T15103D-50-PENPEN                          record False -> True  pool 8c23e460+00c01ba0  layout rule 0  replay True encode True placed True proof True overlap False small False meets_stage False
+   871-T15105N-PENPEN-TRIICELON                   record False -> True  pool 8c23e8c0+00c01740  layout rule 0  replay True encode True placed True proof True overlap False small False meets_stage False
+   950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION record False -> True  pool 8c44ee80+00bb1180  layout rule 1  replay True encode True placed True proof True overlap False small False meets_stage False
+3. records: production 215, prototype without the flag 215, with the flag 221; a record that fails K-UI's replay or encode: 0
+   prod.json 11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d
+   rows-off.json b0dd37fd5f426fb9bc8116f63641aecafddd2bd3e364ec21c17cf887afd471da
+   rows-on.json c6dd68b300ef2b501c132cd62a164a155950fc67c7ae06c79af33d9c82414f16

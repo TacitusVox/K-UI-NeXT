@@ -1,0 +1,7 @@
+571.wire: exit family 7, extended proof 0, admitted as the combined reader 1, as another module 1
+752.wire: exit family 7, extended proof 0, admitted as the combined reader 1, as another module 1
+950.wire: exit family 7, extended proof 0, admitted as the combined reader 1, as another module 1
+867.wire: exit family 7, extended proof 0, admitted as the combined reader 1, as another module 1
+871.wire: exit family 7, extended proof 0, admitted as the combined reader 1, as another module 1
+792.wire: exit family 4, extended proof 0, admitted as the combined reader 1, as another module 1
+951.wire: exit family 12, extended proof 0, admitted as the combined reader 1, as another module 0
