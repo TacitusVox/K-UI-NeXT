@@ -417,6 +417,12 @@ bool kui_native_direct_start_target(const struct kui_native_direct_start *row,
      (`map->ip_crc32` is set at line 1559, on every such launch.)
   3. If RAM patches are on (`patched`): refuse, text A below. The patch
      plan (line 1507) was made for the launcher.
+     *Note, 11 December 2026 (the owner's decision): this step cannot
+     run. K-UI already refuses RAM patches with CD music On for every
+     disc, before any disc read ("RAM patches require a native game with
+     CD music Off", `src/apps/games_retail.c` about line 1144), so text A
+     never shows. That refusal is accepted in its place
+     ([delivery](cdda-f1-f2-round-1-delivery.md)).*
   4. Find the game: `kui_game_metadata_find(&metadata_ops,&metadata,
      row->target,row->target_bytes,&lba,&bytes)`. If it is not found, or
      `bytes` is not the row's, or `lba` is before `map->session_lba+16`
@@ -517,6 +523,10 @@ owner's word of 8 December).
      that other program may remain on the card, as on the Smash Pack
      route;
    - RAM patches on: refused with text A;
+     *Note, 11 December 2026: by the owner's decision (5.3 step 3's
+     note), refused by the earlier rule "RAM patches require a native
+     game with CD music Off", with today's reads and result at switch 1
+     and 0; text A is not reached;*
    - a disc that is no candidate makes exactly today's card reads.
 3. **K-UI's launch check tests** (`tests/test_games_native_cache.c`) and
    `make test-native-exit-rules` pass unchanged.
