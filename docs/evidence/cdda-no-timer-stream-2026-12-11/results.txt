@@ -1,0 +1,55 @@
+The dry-ring model with the no-timer rules; 5 seeds of 1200 s each; per second of music.
+Console, e6a7c70c3103, 11 December (no timer): Monaco GP (US) cut/s 7.95, rr/s 1.44, reb% 6.83, dry/min 0.64,
+cut/rr 5.5; On-line cut/s 26.2, rr/s 4.81, reb% 6.65, dry/min 6.90, cut/rr 5.45. POD SpeedZone (Test 104, no
+timer): rr/s 0.51, cut/s 1.97, dry 0.
+
+N1. Trains of 2+2 commands at random times: the present rule without a timer, against the load
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+quiet (no game events), nowpoll                 0.2   21.7   0.18   6.30    0.00 ( 0.00.. 0.00)      0  3.01   0.4    1.0
+nowpoll, 25 trains/s                            3.7   23.2   0.56   6.88    0.00 ( 0.00.. 0.00)      0  3.02   1.2    6.6
+nowpoll, 50 trains/s                            8.1   24.0   1.36   7.20    0.04 ( 0.00.. 0.10)     63  3.04   2.8    6.0
+nowpoll, 75 trains/s                           13.9   23.9   2.67   7.32    0.51 ( 0.25.. 0.75)    133  3.08   5.4    5.2
+nowpoll, 100 trains/s                          21.2   22.6   4.54   7.22    3.12 ( 2.67.. 3.99)    137  3.12   9.0    4.7
+nowpoll, 123 trains/s                          29.6   19.9   6.95   6.92   10.26 ( 9.78..10.72)    148  3.14  13.5    4.3
+
+N2. The rules at three random loads
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+nowpoll, 50 trains/s                            8.1   24.0   1.36   7.20    0.04 ( 0.00.. 0.10)     63  3.04   2.8    6.0
+poll, 50 trains/s                               5.4   24.3   0.24   7.46    0.00 ( 0.00.. 0.00)      0  3.01   0.5   22.2
+wait, 50 trains/s                               5.5   24.6   0.26   7.47    0.00 ( 0.00.. 0.00)      0  3.01   0.5   21.5
+nowpoll, 100 trains/s                          21.2   22.6   4.54   7.22    3.12 ( 2.67.. 3.99)    137  3.12   9.0    4.7
+poll, 100 trains/s                             10.6   26.1   0.32   8.36    0.00 ( 0.00.. 0.00)      0  3.01   0.7   33.1
+wait, 100 trains/s                             11.2   26.8   0.39   8.40    0.00 ( 0.00.. 0.00)      0  3.01   0.8   28.8
+nowpoll, 123 trains/s                          29.6   19.9   6.95   6.92   10.26 ( 9.78..10.72)    148  3.14  13.5    4.3
+poll, 123 trains/s                             12.9   26.7   0.37   8.73    0.00 ( 0.00.. 0.00)      0  3.01   0.8   34.9
+wait, 123 trains/s                             13.8   27.7   0.45   8.81    0.00 ( 0.00.. 0.00)      0  3.01   0.9   30.9
+
+N3. One train (mean 8+2 commands) behind every heartbeat at a fixed time, no other events
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+nowpoll, train 0.3 ms behind                 1616.9    0.0 321.54   0.00  550.89 (550.89..550.89)   2876  0.99  78.8    5.0
+poll, train 0.3 ms behind                    1267.0    0.0 316.76   0.00  542.97 (542.97..542.97)   3440  0.99  82.6    4.0
+wait, train 0.3 ms behind                      24.1   21.9   1.37  11.56    0.00 ( 0.00.. 0.00)      0  3.04   3.7   17.5
+nowpoll, train 1.0 ms behind                  339.7    0.0 110.40  50.00  509.25 (509.25..509.25)    816  1.20  48.2    3.1
+poll, train 1.0 ms behind                     143.9    0.0   0.00  36.84  359.76 (359.76..359.76)    283  2.19  18.5 64000.0
+wait, train 1.0 ms behind                      24.1   21.9   1.37  11.56    0.00 ( 0.00.. 0.00)      0  3.04   3.7   17.5
+nowpoll, train 1.5 ms behind                 1342.8    0.0 326.38   0.00  558.87 (558.87..558.87)   2312  0.99  73.8    4.1
+poll, train 1.5 ms behind                      81.8    0.0   0.00  23.20  163.54 (163.54..163.54)    183  3.03  48.5 65455.0
+wait, train 1.5 ms behind                      26.8   26.1   0.43  13.46    0.00 ( 0.00.. 0.00)      0  3.01   0.7   61.8
+nowpoll, train 2.5 ms behind                  164.7    0.0  82.36   0.00  449.21 (449.21..449.21)    466  1.22  33.3    2.0
+poll, train 2.5 ms behind                      57.3   44.1   0.35  17.22    0.00 ( 0.00.. 0.00)      0  3.07   0.6  164.6
+wait, train 2.5 ms behind                      56.9   57.8   0.43  17.35    0.00 ( 0.00.. 0.00)      0  3.01   0.7  131.2
+nowpoll, train 4.0 ms behind                   72.8    0.0  17.14  10.53  128.55 (128.55..128.55)    133  2.72  25.0    4.2
+poll, train 4.0 ms behind                      34.2   32.2   0.47  10.72    0.00 ( 0.00.. 0.00)      0  3.02   0.8   73.2
+wait, train 4.0 ms behind                      33.3   35.1   0.35  10.74    0.00 ( 0.00.. 0.00)      0  3.01   0.6   94.6
+nowpoll, train 8.0 ms behind                   68.2    0.0  16.36   5.00   81.78 (81.78..81.78)    133  3.04  25.0    4.2
+poll, train 8.0 ms behind                       0.5   21.5   0.18   6.41    0.00 ( 0.00.. 0.00)      0  3.01   0.4    3.0
+wait, train 8.0 ms behind                       0.5   21.7   0.18   6.35    0.00 ( 0.00.. 0.00)      0  3.01   0.4    3.0
+nowpoll, train 12.0 ms behind                  20.9   22.7  10.44   6.25    0.00 ( 0.00.. 0.00)      0  3.33  20.5    2.0
+poll, train 12.0 ms behind                      0.2   21.7   0.18   6.30    0.00 ( 0.00.. 0.00)      0  3.01   0.4    1.0
+wait, train 12.0 ms behind                      0.4   21.7   0.18   6.35    0.00 ( 0.00.. 0.00)      0  3.01   0.4    2.0
+
+N4. A burst every second heartbeat at a random time: 8 trains (mean 1+2) 400 us apart (2.8 ms)
+                                              cut/s full/s   rr/s   reb% dry/min         (seeds) ms/dry   vis dead% cut/rr
+nowpoll                                        16.6   21.7   4.09   6.89    0.10 ( 0.05.. 0.15)    107  3.13   9.2    4.1
+poll                                            7.1   22.7   0.74   7.58    0.00 ( 0.00.. 0.00)      0  3.03   2.0    9.6
+wait                                            9.1   23.6   1.26   7.65    0.00 ( 0.00.. 0.00)      0  3.04   2.8    7.2
