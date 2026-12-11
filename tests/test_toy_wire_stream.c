@@ -48,6 +48,9 @@
  * This is a model, not a Dreamcast: it checks logic and accounting, never
  * bus timing. */
 #include "toy_wire_stream.h"
+#if KUI_TOY_ROUTE_REBIND
+#include "kui/native_sdk_sci_runtime.h"
+#endif
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -151,7 +154,14 @@ static bool log_began;
 #error "The rule's scenarios use the fixed wait of Test 101"
 #endif
 /* What the streams of one session know of the title's timers. */
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route's re-bind keeps its record in the same memory, which
+ * it is given as the report's (docs/cdda-sci-route-rebind-spec.md, 2.9). */
+static struct kui_toy_wire_report route_report;
+#define timers route_report.timers
+#else
 static struct kui_wire_timers timers;
+#endif
 #define wire_begin(w, n, ring, tables, sptr, callback) \
     (log_phase = 'B', log_began = kui_wire_start(w, n, ring, tables, sptr, callback, title_vbr, title_default, &timers), \
      log_phase = 'R', log_began)
@@ -191,6 +201,41 @@ static void hw_new(void) {
     held_vbr = 0; underflow_before = 0; quirk_control = quirk_count = quirk_reload = port_stuck = false;
 #endif
 }
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route's re-bind (docs/cdda-sci-route-rebind-spec.md): the low
+ * reader's entry word, its descriptor and its region word, as the reader
+ * at 2169b7ca8619 has them; the reader's region, its place as the region
+ * word names it; and an uncached read-back that may not show a write
+ * (VERIFY). Any other read of the low reader's memory stops the fixture. */
+#define ROUTE_BASE 0x8c004000u
+#define ROUTE_LIMIT 0x8c007e80u
+#define ROUTE_DESCRIPTOR 0x8c007de8u
+#define ROUTE_CALLBACK 0x8c0072e4u
+#define ROUTE_STORAGE 0x8c007e14u
+#define ROUTE_REGION 0x8c4bf000u
+static struct { uint32_t entry, words[5], storage, region; } low;
+static _Alignas(32) uint8_t route_region[0x540];
+/* Nonzero: what the uncached view of both entries shows, whatever was
+ * written. */
+static uint32_t route_stuck;
+uint32_t kui_wire_test_low_base(void) { return ROUTE_BASE; }
+uint32_t kui_wire_test_low_limit(void) { return ROUTE_LIMIT; }
+uint32_t kui_wire_test_saved_offset(void) { return KUI_NATIVE_SDK_SCI_COOKIE_OFFSET; }
+static bool route_read(uint32_t a, uint32_t *value) {
+    if(a >= ROUTE_BASE && a < ROUTE_LIMIT) {
+        if(a == ROUTE_BASE + 36u) *value = low.entry;
+        else if(a - low.entry < 20u && !(a & 3u)) *value = low.words[(a - low.entry) / 4u];
+        else if(a == low.storage) *value = low.region;
+        else { fprintf(stderr, "low reader read %08x\n", a); abort(); }
+        return true;
+    }
+    if((a & 0x20000000u) && (a ^ 0x20000000u) >= TABLE && (a ^ 0x20000000u) < TABLE + 0x100u) {
+        *value = route_stuck ? route_stuck : hw.slots[((a ^ 0x20000000u) - TABLE) / 4u];
+        return true;
+    }
+    return false;
+}
+#endif
 static void shift_one(void) {
     const uint32_t now_block = card_block, now_at = card_at;
     const uint8_t sent = card_byte();
@@ -218,6 +263,10 @@ uint32_t kui_wire_test_read(uint32_t a, unsigned width) {
     (void)width;
 #if KUI_TOY_WIRE_WHOSE
     if(a == 0xffd80004u || (a >= 0xffd80014u && a < 0xffd8002cu) || (a >= TABLE && a < TABLE + 0x100u)) timer_reads(a);
+#endif
+#if KUI_TOY_ROUTE_REBIND
+    uint32_t route_word;
+    if(route_read(a, &route_word)) return route_word;
 #endif
     switch(a) {
     case 0xffc00000u: return hw.frqcr;
@@ -294,7 +343,12 @@ void kui_wire_test_write(uint32_t a, uint32_t v, unsigned width) {
 }
 void kui_wire_test_settle(unsigned n) { (void)n; }
 void kui_wire_test_fence(void) {}
-uint32_t kui_wire_test_physical(const void *p) { assert(p == ring); return PHYS; }
+uint32_t kui_wire_test_physical(const void *p) {
+#if KUI_TOY_ROUTE_REBIND
+    if(p == route_region) return ROUTE_REGION & 0x1fffffffu;
+#endif
+    assert(p == ring); return PHYS;
+}
 uint32_t kui_wire_test_vbr(void) {
 #if KUI_TOY_WIRE_WHOSE
     timer_reads(0u);
@@ -1448,6 +1502,210 @@ static void whose_rule(void) {
            "callback's entry under a wait judged as any look but for the count; a level of the title's left; a failed "
            "start not counted; the state's three counts stopped at their ends\n");
 }
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md, 2.3
+ * and 2.4): kui_wire_route_hook alone, one scenario for each row. The
+ * title is the one of the scenarios above, at its own vector base; the
+ * stage's bind saved that base and its default in the reader's region. */
+#define A_ERI (TABLE + 0x5cu)
+#define A_RXI (TABLE + 0x60u)
+#define S_ERI 23u
+#define S_RXI 24u
+static unsigned hook_calls, hook_writes;
+static void route_low_hook(void) { ++hook_calls; hook_writes = journal_n; }
+static uint32_t *route_saved(void) { return (uint32_t *)(void *)(route_region + KUI_NATIVE_SDK_SCI_COOKIE_OFFSET); }
+/* A session: the title's table as its SDK set it up, the stage's bind on
+ * it, the low reader as installed. */
+static void route_session(void) {
+    whose_session(401u);
+    route_saved()[0] = KUI_NATIVE_SDK_SCI_COOKIE;
+    route_saved()[1] = title_default;
+    route_saved()[2] = title_vbr;
+    hw.slots[S_ERI] = hw.slots[S_RXI] = ROUTE_CALLBACK;
+    low.entry = ROUTE_DESCRIPTOR;
+    low.words[0] = KUI_NATIVE_SDK_SCI_DESCRIPTOR_MAGIC; low.words[1] = KUI_NATIVE_SDK_SCI_DESCRIPTOR_VERSION;
+    low.words[2] = KUI_NATIVE_SDK_SCI_DESCRIPTOR_BYTES; low.words[3] = ROUTE_CALLBACK; low.words[4] = ROUTE_STORAGE;
+    low.storage = ROUTE_STORAGE; low.region = ROUTE_REGION;
+    route_stuck = 0;
+}
+/* The SDK fills its table anew. */
+static void route_fill(void) { hw.slots[S_ERI] = hw.slots[S_RXI] = title_default; }
+#define CAUSE() (timers.lost[0] >> 18 & 7u)
+#define COUNT() (timers.lost[0] >> 21)
+/* One take-over: hook() called once, last, behind every write. */
+static void route_take(void) {
+    journal_n = looked_n = 0;
+    hook_calls = 0;
+    kui_wire_route_hook(&route_report, route_region, route_low_hook);
+    assert(hook_calls == 1u && hook_writes == journal_n);
+}
+/* A refusal: nothing written, the cause recorded, nothing counted. */
+static void route_refused(int line, uint32_t cause) {
+    const uint32_t eri = hw.slots[S_ERI], rxi = hw.slots[S_RXI];
+    route_take();
+    if(journal_n || CAUSE() != cause || COUNT() || hw.slots[S_ERI] != eri || hw.slots[S_RXI] != rxi) {
+        fprintf(stderr, "line %d: refusal %u expected; cause %u, count %u, %u writes\n", line, cause, CAUSE(), COUNT(),
+            journal_n);
+        abort();
+    }
+}
+static void route_rule(void) {
+    /* ---- The route whole: nothing written. ---- */
+    route_session();
+    route_take();
+    wrote(0);
+    assert(!timers.lost[0] && hw.slots[S_ERI] == ROUTE_CALLBACK && hw.slots[S_RXI] == ROUTE_CALLBACK);
+    /* ---- Both entries the default: ERI, then RXI, then hook(). ---- */
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !CAUSE() && hw.slots[S_ERI] == ROUTE_CALLBACK && hw.slots[S_RXI] == ROUTE_CALLBACK);
+    /* Every other entry of the table as it was. */
+    for(unsigned i = 0; i < 64u; ++i) assert(i == S_ERI || i == S_RXI || hw.slots[i] == title_default);
+    /* The route whole again: nothing more. */
+    route_take();
+    wrote(0);
+    assert(COUNT() == 1u);
+    /* ---- A second fill: counted again. ---- */
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(timers.lost[0] == 2u << 21);
+    /* A timer let go afterwards keeps bits 18 to 31 and stores its own
+     * below them (the title starts the timer between two waits: reason 2,
+     * toy_wire_stream.c timer_look). */
+    whose_stream(&n);
+    whose_cut();
+    whose_underflow(2u, true);
+    hw.tstr |= 4u;
+    const uint32_t tstr = hw.tstr, cr = hw.tcr[2];
+    whose_cut();
+    assert(!w.mode && (timers.state >> 8 & 15u) == 2u);
+    assert(timers.lost[0] == (2u << 21 | tstr | cr << 8));
+    whose_clock_ends();
+    assert(kui_wire_stop(&w));
+    /* And the re-bind keeps the timer's bits. */
+    route_fill();
+    route_take();
+    assert(timers.lost[0] == (3u << 21 | tstr | cr << 8));
+
+    /* ---- First refusals: nothing written, the cause, hook() once. ---- */
+    /* BASE: the live vector base moved. */
+    route_session(); route_fill();
+    live_vbr = 0x8c1ae400u; held_vbr = title_vbr;
+    route_refused(__LINE__, 1u);
+    /* OTHER: a handler in both, or in one with the callback in the other. */
+    route_session(); hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 2u);
+    route_session(); hw.slots[S_ERI] = HANDLER; route_refused(__LINE__, 2u);
+    route_session(); hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 2u);
+    /* HALF, both ways, beside the callback or beside a handler. */
+    route_session(); hw.slots[S_ERI] = title_default; route_refused(__LINE__, 3u);
+    route_session(); hw.slots[S_RXI] = title_default; route_refused(__LINE__, 3u);
+    route_session(); hw.slots[S_ERI] = title_default; hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 3u);
+    route_session(); hw.slots[S_ERI] = HANDLER; hw.slots[S_RXI] = title_default; route_refused(__LINE__, 3u);
+    /* WORDS: no cookie; the default 0; a vector base the check refuses. */
+    for(unsigned c = 0; c < 5u; ++c) {
+        route_session(); route_fill();
+        switch(c) {
+        case 0: route_saved()[0] = 0u; break;
+        case 1: route_saved()[0] = KUI_NATIVE_SDK_SCI_COOKIE ^ 1u; break;
+        case 2: route_saved()[1] = 0u; break;
+        case 3: route_saved()[2] = title_vbr + 4u; break;
+        default: route_saved()[2] = 0x8d000000u; break;
+        }
+        route_refused(__LINE__, 5u);
+    }
+    /* RESIDENT: each bound, the magic, the version, the size, an odd
+     * callback, another region. */
+    for(unsigned c = 0; c < 17u; ++c) {
+        route_session(); route_fill();
+        switch(c) {
+        case 0: low.entry = ROUTE_DESCRIPTOR + 2u; break;
+        case 1: low.entry = ROUTE_BASE + 36u; break;
+        case 2: low.entry = ROUTE_LIMIT - 16u; break;
+        case 3: low.words[0] ^= 1u; break;
+        case 4: low.words[1] = 2u; break;
+        case 5: low.words[2] = 24u; break;
+        case 6: low.words[3] = ROUTE_CALLBACK + 1u; break;
+        case 7: low.words[3] = ROUTE_BASE + 36u; break;
+        case 8: low.words[3] = ROUTE_LIMIT; break;
+        case 9: low.words[4] = low.storage = ROUTE_STORAGE + 2u; break;
+        case 10: low.words[4] = low.storage = ROUTE_DESCRIPTOR + 16u; break;
+        case 11: low.words[4] = low.storage = ROUTE_LIMIT; break;
+        case 12: low.region = ROUTE_REGION + 0x1000u; break;
+        case 13: low.region = ROUTE_REGION + 4u; break;
+        case 14: /* the same place by its uncached address: the same region */
+            low.region = ROUTE_REGION | 0x20000000u; break;
+        case 15: /* the highest places that prove: the region word at limit - 4 behind the descriptor */
+            low.entry = ROUTE_LIMIT - 24u; low.words[3] = ROUTE_LIMIT - 2u; low.words[4] = low.storage = ROUTE_LIMIT - 4u;
+            break;
+        default: /* the lowest places that prove */
+            low.entry = ROUTE_BASE + 40u; low.words[3] = ROUTE_BASE + 40u; low.words[4] = low.storage = ROUTE_BASE + 60u;
+            break;
+        }
+        if(c >= 14u) {
+            route_take();
+            wrote(2, A_ERI, low.words[3], A_RXI, low.words[3]);
+            assert(COUNT() == 1u && !CAUSE());
+        } else route_refused(__LINE__, 4u);
+    }
+    /* ---- A first refusal stays when another follows, and a later pair of
+     * defaults is still bound again. ---- */
+    route_session(); hw.slots[S_ERI] = title_default; route_refused(__LINE__, 3u);
+    hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER;
+    route_take();
+    wrote(0);
+    assert(CAUSE() == 3u && !COUNT());
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(CAUSE() == 3u && COUNT() == 1u);
+    live_vbr = 0x8c1ae400u; held_vbr = title_vbr;
+    route_take();
+    wrote(0);
+    assert(CAUSE() == 3u && COUNT() == 1u);
+    /* ---- VERIFY: the entries do not read back. The default goes back into
+     * both, and the next pair of defaults is not written. ---- */
+    for(unsigned c = 0; c < 2u; ++c) {
+        route_session(); route_fill();
+        if(c) { hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER; route_refused(__LINE__, 2u); route_fill(); }
+        route_stuck = title_default;
+        route_take();
+        wrote(4, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK, A_ERI, title_default, A_RXI, title_default);
+        assert(CAUSE() == 6u && !COUNT() && hw.slots[S_ERI] == title_default && hw.slots[S_RXI] == title_default);
+        route_stuck = 0;
+        route_take();
+        wrote(0);
+        assert(CAUSE() == 6u && !COUNT());
+    }
+    /* Only one of the two read back: the same. */
+    route_session(); route_fill();
+    route_stuck = ROUTE_CALLBACK ^ 0x10u;
+    route_take();
+    wrote(4, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK, A_ERI, title_default, A_RXI, title_default);
+    assert(CAUSE() == 6u);
+    /* ---- FULL: at 2,047 nothing is written, the cause 7, and no more. ---- */
+    route_session(); route_fill();
+    timers.lost[0] = 2046u << 21 | 1u << 18 | 0x2abcdu;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(timers.lost[0] == (2047u << 21 | 1u << 18 | 0x2abcdu));
+    route_fill();
+    route_take();
+    wrote(0);
+    assert(timers.lost[0] == (2047u << 21 | 7u << 18 | 0x2abcdu));
+    route_fill();
+    route_take();
+    wrote(0);
+    assert(timers.lost[0] == (2047u << 21 | 7u << 18 | 0x2abcdu));
+    title_vbr = live_vbr = 0x8c00f400u; title_default = 0x8c0be408u; held_vbr = 0;
+    printf("  the serial route bound again: the route whole, nothing written; both entries the default, the callback "
+           "into ERI then RXI, counted, then hook(); a second fill counted again; a timer let go keeps bits 18 to 31; "
+           "BASE, OTHER, HALF both ways, WORDS and RESIDENT (each bound, magic, version, size, an odd callback, another "
+           "region) write nothing and record their cause; a first refusal stays and a later pair is bound again; "
+           "VERIFY writes the default back and stops; FULL at 2,047; hook() called once, last, every time\n");
+}
+#endif
 #endif
 int main(int argc, char **argv) {
     /* What the statements below rest on besides the CRC16 is the card's:
@@ -1834,6 +2092,9 @@ int main(int argc, char **argv) {
 #endif
 #if KUI_TOY_WIRE_WHOSE
     whose_rule();
+#endif
+#if KUI_TOY_ROUTE_REBIND
+    route_rule();
 #endif
 #endif
 #if KUI_TOY_WIRE_MEASURE && !KUI_TOY_WIRE_PACE

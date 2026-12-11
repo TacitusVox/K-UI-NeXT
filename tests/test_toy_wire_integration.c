@@ -131,7 +131,50 @@ static bool stream_on(void) {
  * or another title's own (Test 81). The stream is told that base by the
  * low resident's word and asks the processor for the live one. */
 #define WIRE_TABLE (wire_vbr + 0x200u)
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route's re-bind (docs/cdda-sci-route-rebind-spec.md). The
+ * stream's view of the table and the low reader's are one pair of words
+ * for the two serial entries: the low reader's eri_slot and rxi_slot,
+ * through the cached and the uncached address alike. The low reader's
+ * entry word, descriptor and region word are modelled around the callback,
+ * which on the host is a host address: the fixture gives the two bounds,
+ * and the proof's comparisons stay real. */
+#define ROUTE_REGION_PHYSICAL UINT32_C(0x0c4bf000)
+static uint32_t route_base(void) {
+    return ((uint32_t)(uintptr_t)kui_retail_sdk_sci_entry - UINT32_C(0x1000)) & ~UINT32_C(0xfff);
+}
+uint32_t kui_wire_test_low_base(void) { return route_base(); }
+uint32_t kui_wire_test_low_limit(void) { return route_base() + UINT32_C(0x3e80); }
+uint32_t kui_wire_test_saved_offset(void) {
+    return (uint32_t)(offsetof(kui_retail_async_region_type, vector600) + 4u * KUI_NATIVE_SDK_SCI_COOKIE_INDEX);
+}
+/* Whether the scenario under way is one of the re-bind's: every other one
+ * ends with nothing counted and no cause. */
+static bool route_case_running;
+/* Whether the scenario under way has no cookie in the region at a stream's
+ * start: the re-bind then records WORDS, and binds nothing. */
+static bool route_words_expected;
+static bool route_word(uint32_t address, uint32_t *value) {
+    const uint32_t base = route_base(), limit = base + UINT32_C(0x3e80);
+    const uint32_t descriptor = limit - UINT32_C(0x98), storage = limit - UINT32_C(0x6c);
+    if(address == WIRE_TABLE + 0x5cu || address == (WIRE_TABLE + 0x5cu) + UINT32_C(0x20000000)) *value = eri_slot;
+    else if(address == WIRE_TABLE + 0x60u || address == (WIRE_TABLE + 0x60u) + UINT32_C(0x20000000)) *value = rxi_slot;
+    else if(address == base + 36u) *value = descriptor;
+    else if(address == descriptor) *value = KUI_NATIVE_SDK_SCI_DESCRIPTOR_MAGIC;
+    else if(address == descriptor + 4u) *value = KUI_NATIVE_SDK_SCI_DESCRIPTOR_VERSION;
+    else if(address == descriptor + 8u) *value = KUI_NATIVE_SDK_SCI_DESCRIPTOR_BYTES;
+    else if(address == descriptor + 12u) *value = (uint32_t)(uintptr_t)kui_retail_sdk_sci_entry;
+    else if(address == descriptor + 16u) *value = storage;
+    else if(address == storage) *value = ROUTE_REGION_PHYSICAL | UINT32_C(0x80000000);
+    else return false;
+    return true;
+}
+#endif
 uint32_t kui_wire_test_read(uint32_t address, unsigned width) {
+#if KUI_TOY_ROUTE_REBIND
+    uint32_t route;
+    if(route_word(address, &route)) return route;
+#endif
     if(address == 0xffd00004u) return wx.ipra;
     if(address == 0xffd80004u) return wx.tstr;
 #if KUI_TOY_WIRE_WHOSE
@@ -177,12 +220,19 @@ void kui_wire_test_write(uint32_t address, uint32_t value, unsigned width) {
         else wx.tcr[k] = (uint16_t)value;
         return;
     }
+#if KUI_TOY_ROUTE_REBIND
+    if(address == WIRE_TABLE + 0x5cu) {eri_slot = value; return;}
+    if(address == WIRE_TABLE + 0x60u) {rxi_slot = value; return;}
+#endif
     if(address >= WIRE_TABLE && address < WIRE_TABLE + 0x100u) {wx.slots[(address - WIRE_TABLE) / 4u] = value; return;}
     kui_sci_stream_test_write(address, value, width);
 }
 void kui_wire_test_settle(unsigned count) { kui_sci_stream_test_settle(count); }
 void kui_wire_test_fence(void) { kui_sci_stream_test_fence(); }
 uint32_t kui_wire_test_physical(const void *area) {
+#if KUI_TOY_ROUTE_REBIND
+    if(area == (const void *)&R) return ROUTE_REGION_PHYSICAL;
+#endif
     CHECK(area == arena + sizeof(arena) - RING_BYTES);
     return RING_PHYSICAL;
 }
@@ -436,6 +486,9 @@ static bool card_cooked;
 static void open_card(unsigned extent_blocks, bool scattered, bool with_parity,
     struct kui_toy_movie_range file, bool playing) {
     wire_vbr = WIRE_TOY_VBR;
+#if KUI_TOY_ROUTE_REBIND
+    route_words_expected = false;
+#endif
     setup_movie_card_extents(1u, extent_blocks, scattered);
 #if KUI_TOY_WIRE_SEQ
     if(card_cooked) {
@@ -538,10 +591,24 @@ static void invariants(void) {
 #if KUI_TOY_WIRE_SHUT
     CHECK(shut_case_running || !report()->shut);
 #endif
+#if KUI_TOY_ROUTE_REBIND
+    /* Nothing re-bound and no cause, but in the re-bind's own scenarios,
+     * and WORDS where a scenario has the stage's bind missing. */
+    const uint32_t route_record = report()->timers.lost[0] >> 18;
+    CHECK(route_case_running || !route_record || (route_words_expected && route_record == KUI_WIRE_ROUTE_WORDS));
+#endif
     /* The resident routes the SCI's interrupt to the auxiliary, and keeps
      * its level, exactly while its stream state says a reception is ours. */
     if(stream_on()) {
         CHECK(R.shared.stream.state == 2u && R.engine.hooked);
+#if KUI_TOY_ROUTE_REBIND
+        /* The re-bind's scenario of a fill under a running stream: the
+         * stream's visits call hook(), which finds the route lost and takes
+         * the level away; the route is bound again at the next take-over. */
+        if(route_case_running && (eri_slot != callback() || rxi_slot != callback()))
+            CHECK((hw.iprb & 0x00f0u) == 0x0010u || !(hw.iprb & 0x00f0u));
+        else
+#endif
         CHECK((hw.iprb & 0x00f0u) == 0x0010u);
     } else {
         /* Nothing may be left receiving into the ring. */
@@ -573,6 +640,14 @@ static bool timer_running(unsigned *channel) {
 static unsigned run_owed;
 static bool hardware_at(unsigned wire_pace) {
     unsigned channel;
+#if KUI_TOY_ROUTE_REBIND
+    /* A route lost (the SDK's table filled anew): the table sends the SCI
+     * elsewhere and hook() leaves its level at 0, so no serial interrupt
+     * reaches either reader; their visits poll the stream. */
+    const bool routed = !route_case_running || (eri_slot == callback() && rxi_slot == callback());
+#else
+    const bool routed = true;
+#endif
     if(stream_on()) {
         /* A run in flight ends at its overrun; the SCI then asks for its
          * error interrupt at the resident's level. */
@@ -585,7 +660,7 @@ static bool hardware_at(unsigned wire_pace) {
                 if(wire_pace) run_owed = (m.received - before + wire_pace - 1u) / wire_pace - 1u;
             }
         }
-        if((m.ssr & ORER) && m.scr == 0x50u) {
+        if(routed && (m.ssr & ORER) && m.scr == 0x50u) {
             CHECK(kui_retail_sdk_sci_dispatch(0x4e0u) == 0u);
             check_original_sdk_owner();
             ++eris;
@@ -606,7 +681,7 @@ static bool hardware_at(unsigned wire_pace) {
         }
         /* Nothing is due, but the wire runs on. */
         return m.rx;
-    } else if(kui_sci_stream_busy()) {
+    } else if(routed && kui_sci_stream_busy()) {
         independent_sdk_irq();
         return true;
     }
@@ -3490,7 +3565,12 @@ static void sequence_nowhere(unsigned what) {
         if(what == 1u) config.toy_poll_owner = 0u;
         else config.suite_source = 2u;
         bind_movie_configuration(&config);
-    } else if(!what) R.vector600[KUI_NATIVE_SDK_SCI_COOKIE_INDEX] = 0u; /* the SDK's table is not the resident's yet */
+    } else if(!what) {
+        R.vector600[KUI_NATIVE_SDK_SCI_COOKIE_INDEX] = 0u; /* the SDK's table is not the resident's yet */
+#if KUI_TOY_ROUTE_REBIND
+        route_words_expected = true;
+#endif
+    }
     const struct kui_toy_wire_report *w = report();
     const struct kui_native_readahead_aux_context *c = &kui_native_readahead_aux_context;
     for(uint32_t lba = 45010u; lba < 45100u; lba += 9u) {
@@ -5000,6 +5080,46 @@ static void cdda_reads_in_play(void) {
     kui_toy_cdda_drive = before;
 }
 #endif
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md). A
+ * window opens only with the route armed (Test 77), so a window's stream
+ * after a fill is one that begins again inside an open window: the SDK
+ * fills its table anew under the window's running stream; that stream is
+ * polled with no table write until it ends (here at a damaged block), and
+ * the window's next take-over binds the route again and begins its stream
+ * in the same visit with no decline. */
+#define ROUTE_RECORD() (report()->timers.lost[0] >> 18)
+static void route_window(void) {
+    open_movie(2000u, false, true);
+    route_case_running = true;
+    const struct kui_toy_wire_report *w = report();
+    read_request(FIRST, REQUEST, 3u);
+    CHECK(stream_on() && w->n.starts == 1u && !ROUTE_RECORD() && eri_slot == callback() && rxi_slot == callback());
+    const struct kui_retail_extent *extent = &manifest.slots[manifest.slots[2].track.first_extent].extent;
+    card.corrupt_lba = extent->card_lba + ((FIRST + 150u - manifest.slots[2].track.start_lba) * 2352u) / 512u;
+    card.corrupt_count = 1u;
+    const uint32_t fallback = R.vector600[KUI_NATIVE_SDK_SCI_DEFAULT_INDEX];
+    eri_slot = rxi_slot = fallback;
+    uint32_t lba = FIRST + REQUEST;
+    unsigned under = 0u;
+    for(unsigned i = 0; i < 14u; ++i, lba += REQUEST) {
+        read_request(lba, REQUEST, 3u);
+        if(w->n.starts == 1u) {
+            /* That stream runs on, polled: no table write, nothing recorded. */
+            CHECK(stream_on() && eri_slot == fallback && rxi_slot == fallback && !ROUTE_RECORD());
+            ++under;
+        }
+    }
+    CHECK(under && !card.corrupt_count && w->n.bad_crc == 1u && w->stops[KUI_TOY_WIRE_STOP_FRAME] == 1u);
+    CHECK(stream_on() && w->n.starts == 2u && !w->declined && !w->first_error);
+    CHECK(ROUTE_RECORD() == 1u << 3 && eri_slot == callback() && rxi_slot == callback());
+    CHECK((hw.iprb & 0x00f0u) == 0x0010u && kui_native_readahead_aux_context.stats.hit_requests == 15u);
+    route_case_running = false;
+    printf("  the serial route bound again: the SDK's table filled anew under a window's running stream, polled "
+           "with no table write for %u requests until it ended at a damaged block; the window's next take-over "
+           "wrote the callback into both entries, counted once, and began its stream with no decline\n", under);
+}
+#endif
 int main(void) {
     setvbuf(stdout, NULL, _IOLBF, 0);
 #if KUI_TOY_CDDA_HOOK
@@ -5223,6 +5343,9 @@ int main(void) {
     order_unconfirmed();
 #endif
     degraded();
+#if KUI_TOY_ROUTE_REBIND
+    route_window();
+#endif
 #if KUI_TOY_WIRE_MSB
     }
 #endif

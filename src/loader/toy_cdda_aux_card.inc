@@ -146,7 +146,24 @@ static uint32_t toy_cdda_segment(const kui_retail_async_region_type *r,struct ku
  * audio's own counters. */
 static void toy_cdda_take_over(kui_retail_async_region_type *r,struct kui_toy_cdda_mail *m) {
     struct kui_wire_stream *w=toy_wire_stream();
+#if KUI_TOY_ROUTE_REBIND
+    /* The serial route bound again where the game's SDK has filled its
+     * table anew, then the low reader's hook() as below
+     * (docs/cdda-sci-route-rebind-spec.md, 2.2). The report is the keep's
+     * first member. (On the host the region has the host's layout, and
+     * the fixture gives the routine the place of the three words.) */
+#ifndef KUI_WIRE_STREAM_TEST
+    _Static_assert(offsetof(kui_retail_async_region_type,vector600)+4u*KUI_NATIVE_SDK_SCI_COOKIE_INDEX==
+        KUI_NATIVE_SDK_SCI_COOKIE_OFFSET,"the region's three saved words");
+#endif
+    _Static_assert(KUI_NATIVE_SDK_SCI_DEFAULT_OFFSET==KUI_NATIVE_SDK_SCI_COOKIE_OFFSET+4u &&
+        KUI_NATIVE_SDK_SCI_VBR_OFFSET==KUI_NATIVE_SDK_SCI_COOKIE_OFFSET+8u &&
+        KUI_NATIVE_SDK_SCI_DEFAULT_INDEX==KUI_NATIVE_SDK_SCI_COOKIE_INDEX+1u &&
+        KUI_NATIVE_SDK_SCI_VBR_INDEX==KUI_NATIVE_SDK_SCI_COOKIE_INDEX+2u,"the region's three saved words");
+    kui_wire_route_hook(&toy_wire_keep()->report,r,C.config.ops->hook);
+#else
     C.config.ops->hook();
+#endif
     if(!r->engine.hooked || r->engine.release.armed!=0x10u ||
        !kui_wire_start(w,&m->wire,(uint8_t *)C.config.data+TOY_WIRE_RING_OFFSET,
            toy_resume_data()+TOY_WIRE_TABLE_OFFSET,r->shared.stream.sptr,

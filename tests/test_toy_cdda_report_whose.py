@@ -91,6 +91,35 @@ def slots(text):
     return found
 
 
+# The serial route bound again (docs/cdda-sci-route-rebind-spec.md, 2.9): the
+# tool's timers() on authored words. Bits 18 to 31 of the timers' fourth word
+# give one new line, and only when they are not 0; the control is bits 8 to 17.
+ROUTE = (
+    (0x00000000 | 0x0022 << 8 | 0x01, ["control 0022"], ["the serial route"]),
+    (1 << 21 | 0x0022 << 8 | 0x01, ["control 0022", "the serial route: bound again 1 time; no refusal"], []),
+    (5 << 18, ["the serial route: bound again 0 times; first refusal: WORDS"], []),
+    (2 << 21 | 3 << 18 | 0x0022 << 8, ["the serial route: bound again 2 times; first refusal: HALF"], []),
+    (3 << 21 | 6 << 18, ["the serial route: bound again 3 times; stopped: VERIFY"], []),
+    (2047 << 21 | 7 << 18, ["the serial route: bound again 2047 times; stopped: FULL"], []),
+)
+
+
+def route(problems):
+    import contextlib
+    import importlib.util
+    import io
+    spec = importlib.util.spec_from_file_location("toy_cdda_report", TOOL)
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    for word, wanted, never in ROUTE:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            tool.timers((1, 0, 1 << 16 | 1 << 8 | 1 << 12, word, 0, 0), None)
+        text = out.getvalue()
+        problems += ["timers %08X lacks: %s" % (word, w) for w in wanted if w not in text]
+        problems += ["timers %08X says: %s" % (word, w) for w in never if w in text]
+
+
 def main():
     harness, stream = sys.argv[1:3]
     done = subprocess.run([harness, stream], capture_output=True, text=True)
@@ -127,13 +156,15 @@ def main():
             problems.append("Test %d's console STREAM.TXT does not read as its recorded reports.txt" % number)
         if b"read-ahead windows (Test 105" in old.stdout:
             problems.append("Test %d's reports say something of Test 105's row" % number)
+    route(problems)
     if problems:
         sys.exit("FAIL Test %d report tool:\n  " % (105 if shut else 104) + "\n  ".join(problems))
     print("PASS Test %d report tool: %d slots of the production formatter read in words (a timer kept; one let go "
           "under a wait and barred; no timer for a game that uses both; the marks and every count at its end); "
           "Test 103's console reports read as recorded, byte for byte, with nothing said of the timers; Test 104's "
           "read as recorded%s" % (105 if shut else 104, len(WANTED), "; Test 105's row of the windows read in words "
-          "in each slot" if shut else ""))
+          "in each slot" if shut else "") + "; the serial route's re-binds and causes read in words, and nothing said "
+          "of them while their bits are 0")
 
 
 if __name__ == "__main__":

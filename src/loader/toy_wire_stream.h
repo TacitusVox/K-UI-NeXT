@@ -245,4 +245,12 @@ enum kui_wire_parse kui_wire_next(struct kui_wire_stream *, struct kui_wire_bloc
  * framing, the card deselected and still inside its CMD18 at an unknown
  * byte. False if the SCI did not return to its command state. */
 bool kui_wire_stop(struct kui_wire_stream *);
+#if KUI_TOY_ROUTE_REBIND
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md, 2.3):
+ * at a stream's take-over, in place of the low reader's hook(). region is
+ * the reader's region, whose three words the stage saved at its bind; hook
+ * is the low reader's, called always, once, last. The record is kept in
+ * report->timers.lost[0], bits 18..31 (toy_wire_report.h). */
+void kui_wire_route_hook(struct kui_toy_wire_report *report, const void *region, void (*hook)(void));
+#endif
 #endif

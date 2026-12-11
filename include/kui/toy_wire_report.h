@@ -349,6 +349,42 @@ _Static_assert(KUI_TOY_WIRE_SHUT_AFTER >= 1 && KUI_TOY_WIRE_SHUT_AFTER <= 15,
 #if KUI_TOY_WIRE_WHOSE && (!KUI_TOY_WIRE_TIMER || KUI_TOY_WIRE_TICK)
 #error "Test 104 builds on Test 81's timer, and not on a build that arms it outside waits"
 #endif
+/* The serial route bound again (docs/cdda-sci-route-rebind-spec.md). When a
+ * stream is about to begin, and the game's vector base is the one the stage
+ * saved at its bind and both serial entries of the SDK's table hold the
+ * default it saved there, the callback is written into both again before
+ * the low reader's hook() arms the route. In every other case nothing is
+ * written. The code lies in the auxiliary's front page
+ * (kui_wire_route_hook) and the session's record in the free bits of the
+ * timers' lost[0]: so it needs Test 104's memory and page. */
+#ifndef KUI_TOY_ROUTE_REBIND
+#define KUI_TOY_ROUTE_REBIND 0
+#endif
+#if KUI_TOY_ROUTE_REBIND != 0 && KUI_TOY_ROUTE_REBIND != 1
+#error "KUI_TOY_ROUTE_REBIND must be 0 or 1"
+#endif
+#if KUI_TOY_ROUTE_REBIND && !KUI_TOY_WIRE_WHOSE
+#error "The serial route's re-bind keeps its record in Test 104's memory and its code in the front page: use TOY_WIRE_WHOSE=1"
+#endif
+#if KUI_TOY_ROUTE_REBIND
+/* Bits 18..20 of the timers' lost[0]: why the re-bind wrote nothing. 1 to
+ * 5 are first refusals, recorded only while the cause is 0, and end
+ * nothing; 6 and 7 are stops, always recorded, after which no re-bind is
+ * tried in the session. Bits 21..31: re-binds done, at most 2,047. */
+enum {
+    KUI_WIRE_ROUTE_BASE = 1,     /* the live vector base was not the saved one */
+    KUI_WIRE_ROUTE_OTHER = 2,    /* an entry held neither the callback nor the default */
+    KUI_WIRE_ROUTE_HALF = 3,     /* one entry held the default and the other did not */
+    KUI_WIRE_ROUTE_RESIDENT = 4, /* the low reader's descriptor did not prove */
+    KUI_WIRE_ROUTE_WORDS = 5,    /* the cookie or a saved word was not as bound */
+    KUI_WIRE_ROUTE_VERIFY = 6,   /* the entries did not read back; the default was written back */
+    KUI_WIRE_ROUTE_FULL = 7      /* 2,047 re-binds were done */
+};
+#define KUI_WIRE_ROUTE_CAUSE_SHIFT 18u
+#define KUI_WIRE_ROUTE_COUNT_SHIFT 21u
+#define KUI_WIRE_ROUTE_MOST 2047u
+#define KUI_WIRE_ROUTE_LOW UINT32_C(0x3ffff)
+#endif
 /* Test 101 (WAIT), the audio's card stream only (toy_cdda_aux_card.inc).
  * Test 100's long run read a block again 7.8 times a second, each time
  * because two of its bytes were lost: the stream received on at once behind
@@ -536,7 +572,10 @@ struct kui_wire_timers {
      * a wait with the timer as left, at most 15. */
     uint32_t state;
     /* At the first let-go, as read before anything was written: TSTR and
-     * the control shifted left by 8; the reload; the count. */
+     * the control shifted left by 8 (bits 0..17: a control uses bits 0 to
+     * 9); the reload; the count. With KUI_TOY_ROUTE_REBIND the word's bits
+     * 18..31 are the serial route's re-bind record (above), which a let-go
+     * keeps. */
     uint32_t lost[3];
     /* At the session's first stream start: TSTR; IPRA shifted left by 8;
      * bit 24 TMU1's entry is not the title's default, 25 TMU2's; 26 the
