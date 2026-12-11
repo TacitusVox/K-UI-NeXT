@@ -1,0 +1,9 @@
+Switch off (recipe of e6a7c70c3103 without TOY_CDDA_WAIT_ALL, BUILD_ID=e6a7c70c3103):
+before commit 1 (55f8b9b6, clean worktree): 3fc2e406729e292e3d7377002904cef95cba37b79441ea6ea218b4f9a02e6844  -
+after commit 1 (f44a296b): 3fc2e406729e292e3d7377002904cef95cba37b79441ea6ea218b4f9a02e6844  -
+delivered e6a7c70c3103: 3fc2e406729e292e3d7377002904cef95cba37b79441ea6ea218b4f9a02e6844  -
+before = delivered
+after = delivered
+
+New (switch on, BUILD_ID=f44a296bc308): 363500 bytes, dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db  -
+stage end: off 8CED4FC8, new 8CED4FA8; auxiliary image 30688 -> 30656 bytes, record 2688 both; only toy_cdda_fill changes size (0x538 -> 0x530): aux-fill-diff.txt

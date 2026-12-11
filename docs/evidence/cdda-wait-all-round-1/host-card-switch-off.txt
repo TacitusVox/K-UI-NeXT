@@ -1,0 +1,30 @@
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -ffunction-sections -fdata-sections -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie -no-pie -Iinclude -Isrc/loader -O2 -DKUI_NATIVE_READER_DIAGNOSTIC=1 -DKUI_RETAIL_NATIVE_HYBRID=1 -DKUI_SCI_SD_NO_BLOCK=1 -DKUI_GENERAL_SCI_RESUME_FIX=1 -DKUI_RETAIL_NATIVE_DISC_CHECK=1 -DKUI_RETAIL_NATIVE_DRIVE_STATE=1 -DKUI_RETAIL_ASYNC_TEST=1 -DKUI_SCI_STREAM_TEST=1 -DKUI_RETAIL_ASYNC=1 -DKUI_RETAIL_GD_ASYNC=1 -DKUI_RETAIL_TRANSPORT=1 -Itests \
+ -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_SPLIT_CONTROLLER_ISOLATION=1 \
+ -DKUI_NATIVE_SPLIT_CONTROLLER_GENERAL=1 -DKUI_NATIVE_SPLIT_CONTROLLER_PREFETCH=1 \
+ -DKUI_VMU_NATIVE_CACHED_CODE=1 -DKUI_VMU_NATIVE_PERSISTENT_PROBE=1 \
+ -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 \
+ -DKUI_NATIVE_REQUEST_TIMING=1 -DKUI_NATIVE_COOP_PUMP=1 -DKUI_NATIVE_IRQ_REARM=1 \
+ -DKUI_NATIVE_LOADER_TIMELINE=1 -DKUI_VMU_NATIVE_BACKGROUND=1 -DKUI_NATIVE_SDK_SCI_ROUTE=1 \
+ -DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_NATIVE_READAHEAD_AUX_HOST_TEST=1 \
+ -DKUI_NATIVE_TOY_MOVIE_CAPTURE=1 -DKUI_NATIVE_TOY_PLAYBACK_CAPTURE=1 -DKUI_TOY_SUITE_MODE=66 \
+ -DKUI_CD_EDC_CACHED_PAIR=1 -DKUI_TOY_WIRE_STREAM=1 -DKUI_WIRE_STREAM_TEST=1 -DKUI_TOY_WIRE_CACHED=1 -DKUI_TOY_WIRE_WORDS=1 -DKUI_TOY_WIRE_PACE=1 -DKUI_TOY_WIRE_IDLE=1 -DKUI_TOY_WIRE_LEAN=1 -DKUI_TOY_WIRE_STEADY=1 -DKUI_TOY_WIRE_LATER=0 -DKUI_TOY_WIRE_FLUID=1 -DKUI_TOY_WIRE_GAP=0 -DKUI_TOY_WIRE_SEQ=1 -DKUI_TOY_WIRE_ANY=1 -DKUI_TOY_WIRE_TITLES=1 -DKUI_TOY_WIRE_QUERY=1 -DKUI_TOY_WIRE_TIMER=1 -DKUI_TOY_WIRE_STAND=1 -DKUI_TOY_CDDA_ROOM=1 -DKUI_TOY_CDDA_HOOK=1 -DKUI_TOY_CDDA_DRIVE=1 -DKUI_TOY_CDDA_KEEP=1 -DKUI_TOY_CDDA_PICKUP=1 -DKUI_TOY_WIRE_WHOSE=1 -DKUI_TOY_WIRE_SHUT=1 -DKUI_TOY_ROUTE_REBIND=1 -DKUI_TOY_CDDA_CARD=1 -DKUI_TOY_CDDA_YIELD=1 -DKUI_TOY_CDDA_WAIT=1 \
+ src/loader/retail_async.c src/loader/sci_stream.c src/core/retail_cursor.c src/core/retail_image.c src/core/retail_gd.c src/loader/native_readahead_aux.c src/core/native_readahead_cache.c \
+ src/loader/toy_wire_stream.c src/core/mode1_erasure.c \
+ src/core/hash.c src/core/data.c tests/test_toy_wire_integration.c \
+ src/loader/toy_cdda_player.c \
+ src/loader/toy_cdda_card.c \
+ -DKUI_TOY_CDDA_CARD_ONLY=1 -Wl,--gc-sections -o build/wait-all-host-off/test-toy-wire-integration-card
+ASAN_OPTIONS=detect_leaks=0 build/wait-all-host-off/test-toy-wire-integration-card
+ Test 85, the audio from the card:
+  a track played for ever, whole on the card and in pieces, 2,352 and 2,448 bytes a sector, on a quiet bus and a busy one: every byte the consumer took the image's audio in its order, pass after pass
+  a burst of two holds 30 bytes apart far into a run: Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; one that found no timer keeps the ladder, and the block is read again
+  a block of the stream with one lost data byte handed on rebuilt; with a lost CRC byte, two lost bytes or a CRC16 that does not fit never handed on, and read again by the low reader; a block the card never sends whole given up after eight tries, the rest in silence
+  the game's reads during the music (Test 102's PICKUP): the first ends the play and the audio's stream at once, and each is the image's to the byte, by the low reader and through a window; nothing of the audio's is asked of the card until the game's next PLAY, which gives a standing window up as a command does and has the audio from its first byte; the status is the playing drive's until the read, and never after it
+  a play once through, three times through, across tracks and a gap, between two sectors of a track, over a track without its file; PAUSE, RELEASE and another PLAY: exactly the play's bytes, and the audio off the card whenever the drive does not play
+  Test 85's YIELD: an idle window given up for the audio only with a segment wanted, the consumer low and no request of the game's in any state; by the window's own way out, no drop counted
+  segments refused each with its reason and no byte to the card; the card not taken with a read of the game's in any state, without the bus, with a window, a wait or a loan standing
+  the serial route bound again: the SDK's table filled anew before the music's first stream, bound again at its take-over and the stream begun with no decline; filled again under the running stream, no table write until it ended, then bound again at the next play's take-over
+  the card's wait in the seek cut into slices over heartbeats, one block by programmed transfers a heartbeat at most; a loan's quiesce stops the stream; the heartbeat's visits within its window and the consumer's room; nothing without an auxiliary, the timer's profile or a play
+  29227 of the stream's interrupts and 26115 of its timer's answered in the audio's scenarios, no visit of theirs with a byte to the card
+PASS Test 85 audio from the card, by itself: 95425688 checks
+rc=0
