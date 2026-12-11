@@ -382,7 +382,7 @@ marked.
 | Round | Behaviour change | Programs | When |
 |---|---|---|---|
 | **H2-A** | The startup slot's second call goes to the heap handler | Boku Doraemon, Rayblade, Rayblade trial, Sengoku Turb | After H1's console result |
-| H2-B | The reader puts its SCI entries back after a refill | Speed Devils first; any H2 program whose start refills the table ([5.12](#512-h2-b-the-sci-entries)) | Its own short design; the owner decides |
+| H2-B | The reader puts its SCI entries back after a refill | Speed Devils first; any H2 program whose start refills the table ([5.12](#512-h2-b-the-sci-entries)) | Its own short design; the owner decides. **11 December:** designed and built for the CD music reader as the serial route re-bind ([spec](cdda-sci-route-rebind-spec.md), [delivery](cdda-sci-route-rebind-round-1-delivery.md)); console pending |
 | – | No cheap fix ([5.10](#510-shin-honkaku-hanafuda-no-cheap-fix)) | Shin Honkaku Hanafuda | The owner decides; option 3 is the fallback |
 | – | Nothing for H2 ([5.11](#511-nasubi-no-heya)) | Nasubi no Heya | – |
 
