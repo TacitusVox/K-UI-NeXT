@@ -66,6 +66,9 @@ Smash's holds the same constants]:
 4. It fills the header: where the next program lies, how many sectors, and
    the arguments and paths for it.
 5. It shuts its own systems down and jumps to the code at `8CFD2000`.
+   (Corrected in [the step A spec](pack-hook-proof-spec.md#15-corrections-to-earlier-records):
+   in Quake III's routine the one shutdown call is the disc file system's
+   finish function.)
 
 The code [read]:
 
@@ -196,8 +199,9 @@ knowing a pack disc carries over. It should not be built as written.
 In the order that matters:
 
 1. **Disc reads at the hand-over moment.** The launcher has masked
-   interrupts and shut its systems down. The stub then calls the disc
-   entry directly. K-UI's readers serve a read inside the call [record:
+   interrupts and shut its systems down (only its disc file system, by
+   the later reading: see step 5 of section 1). The stub then calls the
+   disc entry directly. K-UI's readers serve a read inside the call [record:
    the foreground reader; code], so this should work [inference]. It has
    never been done on the console.
 2. **Leaving a full reader behind.** After the last read, the Background
@@ -238,6 +242,9 @@ One behaviour change at a time, each with its console answer.
 | **B. One game on a full reader** | The body, the stage's context seed, and one "pack" build of the Background New reader. One disc, one game (Quake III's chain is the natural one: three hand-overs) | Points 2, 4, 5 and 7 for one reader | Fable for the spec and the reading of the reader; Opus to build | Max, then High | Off |
 | **C. CD music inside a pack game** | The same with the CD music reader | The owner's goal | Opus, from B's spec | High | Off |
 | **D. K-UI does it for any disc with the transfer program** | The general preparation and the rule that replaces round 1 | Universality | Fable for the spec; Opus to build | Max, then High | Off |
+
+Step A's spec: [pack-hook-proof-spec.md](pack-hook-proof-spec.md)
+(11 December 2026, not built).
 
 Step A needs no second programs. Steps B and C need the game programs of
 the test disc on hand for the host checks (for Quake III: `INTRO.BIN` and
