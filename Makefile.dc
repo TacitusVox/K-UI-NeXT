@@ -130,6 +130,7 @@ RUNTIME_OBJECTS += build/dc/src/loader/smash_fat_read_cache.o
 RUNTIME_OBJECTS += build/dc/src/core/vmu_emulation_settings.o
 RUNTIME_OBJECTS += build/dc/src/core/vmu_import_plan.o build/dc/src/core/vmu_game_candidates.o
 RUNTIME_OBJECTS += build/dc/src/core/native_vmu_standard.o build/dc/src/core/smash_native_child.o
+RUNTIME_OBJECTS += build/dc/src/core/native_direct_start.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_native_menu.o build/dc/src/core/smash_menu_capsule.o \
     build/dc/src/core/smash_menu_loader.o
 RUNTIME_OBJECTS += build/dc/src/core/smash_genesis_save_header.o
@@ -288,6 +289,11 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1
 # The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.4): K-UI's
 # launch check only; K-UI withdraws them by 0, with no new reader.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_START_ROWS=1
+# Direct start (docs/cdda-f2-handover-spec.md, 5.3): with the CD music reader,
+# a reviewed launcher disc's game program starts in place of its launcher.
+# K-UI only; K-UI withdraws the route by 0, with no new reader.
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_START=1
+build/dc/src/apps/games_retail.o: include/kui/native_direct_start.h
 # The layout rules (docs/cdda-groups-c-d-study.md, Round D-1) are K-UI's
 # alone: its layout proof, record builder and launch check. Never in a
 # reader's recipe: a reader replays K-UI's record and keeps its bytes.

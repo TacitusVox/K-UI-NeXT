@@ -14,6 +14,7 @@
 #include "kui/games.h"
 #include "kui/game_metadata.h"
 #include "kui/smash_native_child.h"
+#include "kui/native_direct_start.h"
 #include "kui/smash_menu_loader.h"
 #include "kui/smash_menu_loader_capability.h"
 #include "kui/smash_menu_return.h"
@@ -1679,6 +1680,54 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         log("Smash Pack native test: %s; verified original menu, directory and cartridge header",kui_smash_native_child_name(smash_child));
     }
 #endif
+#if KUI_NATIVE_DIRECT_START
+    /* Direct start (docs/cdda-f2-handover-spec.md, 5.3): with the CD music
+     * reader, a reviewed launcher disc starts its game program in place of
+     * its launcher. From here on the boot CRC, the record, the launch check
+     * and the launch map all see the game program. */
+    const struct kui_native_direct_start *direct=NULL;
+    static const char direct_text_a[]="CD music starts this disc's game program in place of its launcher;"
+        " RAM patches cannot follow. Turn the RAM patches off, or set CD music Off";
+    static const char direct_text_b[]="This disc's game program is not the reviewed one, so CD music cannot"
+        " start it. Set CD music Off";
+    if(cdda_reader && !smash_native) {
+        const struct kui_native_direct_start *row=kui_native_direct_start_candidate(&metadata);
+        if(row) {
+            uint8_t launcher_sha[32];
+            r=extent_sha_crc(image,metadata.boot_lba,metadata.boot_bytes,launcher_sha,NULL);
+            if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
+            if(!kui_native_direct_start_launcher(row,map->ip_crc32,launcher_sha)) {
+                log("CD music: this launcher is not the reviewed one; it starts as it is");
+            } else {
+                if(patched) {problem=direct_text_a;goto done;}
+                uint32_t target_lba=0u,target_bytes=0u;
+                const enum kui_game_metadata_status found=kui_game_metadata_find(&metadata_ops,&metadata,
+                    row->target,row->target_bytes,&target_lba,&target_bytes);
+                if(found!=KUI_GAME_METADATA_OK || strlen(row->target)>=sizeof(metadata.bootfile)) {
+                    log("CD music: %s is not in the root directory as reviewed (%s)",row->target,
+                        kui_game_metadata_status_text(found));
+                    problem=direct_text_b;goto done;
+                }
+                if(target_bytes!=row->target_bytes) {
+                    log("CD music: %s has %u bytes, not the reviewed %u",row->target,target_bytes,row->target_bytes);
+                    problem=direct_text_b;goto done;
+                }
+                if(target_lba<map->session_lba+16u) {
+                    log("CD music: %s lies before the data session's program area",row->target);
+                    problem=direct_text_b;goto done;
+                }
+                /* As smash_native_boot_target: every byte after the name is zero. */
+                metadata.boot_lba=map->boot_lba=target_lba;metadata.boot_bytes=map->boot_bytes=target_bytes;
+                memset(metadata.bootfile,0,sizeof(metadata.bootfile));
+                memset(map->bootfile,0,sizeof(map->bootfile));
+                memcpy(metadata.bootfile,row->target,strlen(row->target));
+                memcpy(map->bootfile,row->target,strlen(row->target));
+                direct=row;
+                log("CD music: this disc's launcher is skipped; starting %s",row->target);
+            }
+        }
+    }
+#endif
     r=kui_game_image_check(image,map->boot_lba,(map->boot_bytes+2047u)/2048u,KUI_GAME_SECTOR_MODE1);
     if(r!=KUI_GAME_OK) {problem=kui_game_result_name(r);goto done;}
     const uint32_t boot_end=map->boot_lba+(map->boot_bytes+2047u)/2048u;
@@ -1977,6 +2026,15 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
             defer_boot_crc?&source_proof:NULL,(native_dual || cdda_reader)?&standalone_candidate:NULL,
             ordinary_reader?&pending_repeat:NULL);
     }
+#if KUI_NATIVE_DIRECT_START
+    /* The game's hash: the record's read of the program filled source_proof.
+     * Before any other refusal. */
+    if(direct && source_proof.complete &&
+       !kui_native_direct_start_target(direct,map->boot_bytes,source_proof.sha256)) {
+        log("CD music: %s is not the reviewed program",direct->target);
+        problem=direct_text_b;goto done;
+    }
+#endif
     if(smash_native && (cache!=NATIVE_CACHE_READY || !source_proof.complete ||
        source_proof.crc32!=KUI_SMASH_NATIVE_ENGINE_CRC32 ||
        !kui_smash_native_child_engine_owner(map->boot_bytes,source_proof.sha256))) {
@@ -1997,6 +2055,13 @@ static bool prepare_source(const char *path,uint32_t reader,const struct kui_gam
         }
         const char *cdda_refused=native_cache_cdda_refusal(cache,standalone_candidate,standalone_installed);
         if(cdda_refused) {problem=cdda_refused;goto done;}
+#if KUI_NATIVE_DIRECT_START
+        /* A direct start never goes on without the game's hash. */
+        if(direct && !source_proof.complete) {
+            log("CD music: %s was not hashed in full",direct->target);
+            problem=direct_text_b;goto done;
+        }
+#endif
     }
     if(cache==NATIVE_CACHE_CANCELLED) {
         problem="cancelled during native executable mapping";goto done;

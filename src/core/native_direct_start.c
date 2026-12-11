@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Direct start's reviewed rows (docs/cdda-f2-handover-spec.md, 5.1 and 5.2).
+ * K-UI's objects only; no reader's recipe compiles this file. */
+#include "kui/native_direct_start.h"
+#include "kui/retail_image.h"
+#include "kui/retail_loader_layout.h"
+#include <string.h>
+
+/* Unreal Tournament (US, T15125N): 1ST_READ.BIN is a launcher; UTDC.BIN in
+ * the root directory is the game program. */
+#define UT_US_TARGET "UTDC.BIN"
+#define UT_US_TARGET_BYTES 2609020u
+#define UT_US_LAUNCHER_BYTES 170208u
+/* A row's target is a boot program K-UI can start, and its name fits the
+ * boot file fields it is copied into. */
+_Static_assert(UT_US_TARGET_BYTES>=KUI_RETAIL_TRAMPOLINE_BYTES &&
+    UT_US_TARGET_BYTES<=KUI_RETAIL_EXEC_MAX_BYTES && UT_US_TARGET_BYTES<=KUI_RETAIL_IMAGE_BOOT_MAX,
+    "direct start target within K-UI's boot program limits");
+_Static_assert(sizeof(UT_US_TARGET)<=sizeof(((struct kui_game_metadata *)0)->bootfile) &&
+    sizeof(UT_US_TARGET)<=sizeof(((struct kui_retail_manifest *)0)->bootfile) && sizeof(UT_US_TARGET)<=17u,
+    "direct start target name fits the boot file fields");
+static const struct kui_native_direct_start rows[]={
+    {"T15125N","V1.000","U",UINT32_C(0xfe2b9b73),UT_US_LAUNCHER_BYTES,
+     {0x3b,0xc9,0x93,0xb6,0xb4,0x80,0xfe,0xeb,0xbc,0x83,0xd1,0xd6,0xc9,0x28,0x75,0x8c,
+      0xd6,0xee,0x0d,0xb8,0x29,0xf5,0x52,0xdd,0x0e,0xb6,0x58,0xc0,0x2a,0xa8,0x6c,0x90},
+     UT_US_TARGET,UT_US_TARGET_BYTES,
+     {0x7d,0xa4,0x38,0x73,0x4a,0xb6,0x9a,0xa8,0x23,0x03,0x3d,0xa4,0x3d,0xca,0xda,0x5c,
+      0x2f,0x7a,0x28,0x1f,0x7e,0x07,0x8d,0x20,0x18,0x9d,0x73,0x73,0xa7,0x10,0xad,0xb3}},
+};
+const struct kui_native_direct_start *kui_native_direct_start_candidate(const struct kui_game_metadata *m) {
+    if(!m || !m->ip_valid || !m->boot_valid || !m->native_gd || m->windows_ce ||
+       strcmp(m->bootfile,"1ST_READ.BIN"))return NULL;
+    for(size_t i=0;i<sizeof(rows)/sizeof(rows[0]);i++)
+        if(!strcmp(m->product,rows[i].product) && !strcmp(m->version,rows[i].version) &&
+           !strcmp(m->region,rows[i].region) && m->boot_bytes==rows[i].launcher_bytes)return &rows[i];
+    return NULL;
+}
+bool kui_native_direct_start_launcher(const struct kui_native_direct_start *row,
+    uint32_t ip_crc32,const uint8_t sha256[32]) {
+    return row && sha256 && ip_crc32==row->ip_crc32 && !memcmp(sha256,row->launcher_sha256,32u);
+}
+bool kui_native_direct_start_target(const struct kui_native_direct_start *row,
+    uint32_t bytes,const uint8_t sha256[32]) {
+    return row && sha256 && bytes==row->target_bytes && !memcmp(sha256,row->target_sha256,32u);
+}

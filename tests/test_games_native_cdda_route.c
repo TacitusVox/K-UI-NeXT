@@ -16,6 +16,13 @@
  *   seed  IMAGE FIXTURE CASE on|off [CARD-PATH=HOST-FILE ...]
  *   check IMAGE FIXTURE CASE ANSWER whole|large READER-HEX OUTPUT-DIRECTORY
  *
+ * Built with -DKUI_NATIVE_DIRECT_START=1 and the candidate wrapped, a fixture
+ * directory's direct.row gives the test its own direct start row for its
+ * authored launcher and game pair (docs/cdda-f2-handover-spec.md, 5.6 check
+ * 2): "PRODUCT VERSION REGION IP-CRC32 LAUNCHER-BYTES LAUNCHER-SHA256 TARGET
+ * TARGET-BYTES TARGET-SHA256". Without that file the real table answers. The
+ * environment's CDDA_ROUTE_RAM_PATCH=1 turns one RAM patch on.
+ *
  * The fixture directory holds the packages tests/test_games_retail.py makes,
  * disc.gdi and cdda.files: the disc's files in GDI order, each optionally
  * followed by "fragmented" (written one cluster per piece), "sparse" (one
@@ -33,6 +40,8 @@
 #include "kui/vmu_history.h"
 #include "kui/native_background_route.h"
 #include "kui/games_retail_refusal.h"
+#include "kui/native_direct_start.h"
+#include "kui/game_ram_patches.h"
 
 /* The virtual-card code links the SD card's identity, its raw reads and the
  * VMU history. The host has no SD controller: the identity is a fixed CID and
@@ -91,6 +100,41 @@ bool __wrap_kui_vmu_native_resolution_cache_build_prefixed(const void *source,si
     assert(kui_vmu_native_resolution_cache_encode(&record,wire,wire_bytes));*out=record;return true;
 }
 
+static unsigned direct_candidates;
+#if KUI_NATIVE_DIRECT_START
+/* The test's own row for the authored pair, matched as the table's
+ * candidate test matches its rows; the real table answers first and must
+ * give no row for an authored disc. */
+static struct kui_native_direct_start direct_row;
+static char direct_product[16],direct_version[16],direct_region[16],direct_target[64];
+static bool direct_row_loaded;
+const struct kui_native_direct_start *__real_kui_native_direct_start_candidate(const struct kui_game_metadata *);
+const struct kui_native_direct_start *__wrap_kui_native_direct_start_candidate(const struct kui_game_metadata *m) {
+    const struct kui_native_direct_start *real=__real_kui_native_direct_start_candidate(m);
+    ++direct_candidates;
+    if(!direct_row_loaded)return real;
+    assert(!real);
+    return m && m->ip_valid && m->boot_valid && m->native_gd && !m->windows_ce &&
+        !strcmp(m->bootfile,"1ST_READ.BIN") && !strcmp(m->product,direct_row.product) &&
+        !strcmp(m->version,direct_row.version) && !strcmp(m->region,direct_row.region) &&
+        m->boot_bytes==direct_row.launcher_bytes?&direct_row:NULL;
+}
+static void direct_hex(const char *text,uint8_t out[32]) {
+    assert(strlen(text)==64u);
+    for(unsigned i=0;i<32u;i++) {unsigned value;assert(sscanf(text+2u*i,"%2x",&value)==1);out[i]=(uint8_t)value;}
+}
+static void direct_load(const char *directory) {
+    char path[1024];assert(snprintf(path,sizeof(path),"%s/direct.row",directory)<(int)sizeof(path));
+    FILE *file=fopen(path,"r");if(!file)return;
+    char launcher[80],target[80];unsigned ip,launcher_bytes,target_bytes;
+    assert(fscanf(file,"%15s %15s %15s %x %u %79s %63s %u %79s",direct_product,direct_version,direct_region,&ip,
+        &launcher_bytes,launcher,direct_target,&target_bytes,target)==9 && !fclose(file));
+    direct_row=(struct kui_native_direct_start){direct_product,direct_version,direct_region,ip,launcher_bytes,{0},
+        direct_target,target_bytes,{0}};
+    direct_hex(launcher,direct_row.launcher_sha256);direct_hex(target,direct_row.target_sha256);
+    direct_row_loaded=true;
+}
+#endif
 static uint32_t cdda_le32(const uint8_t *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
 }
@@ -247,6 +291,8 @@ static void cdda_check(uint32_t reader,const char *out) {
     test.active=true;
     kui_smash_launch_timing_request(true,0u);
     struct kui_runtime_image staged={0};struct kui_game_ram_patches patches={0};
+    if(getenv("CDDA_ROUTE_RAM_PATCH") && !strcmp(getenv("CDDA_ROUTE_RAM_PATCH"),"1"))
+        patches.entries[0]=(struct kui_game_ram_patch){KUI_GAME_RAM_PATCH_EXEC_ADDRESS+0x100u,0u,true};
     const bool prepared=kui_games_retail_prepare_launch(selected,reader,&patches,&staged,log_line,cancel);
     assert(!test.files && !test.connected && test.connects==test.disconnects && !test.report_write);
 #if KUI_SMASH_LAUNCH_TIMING
@@ -256,10 +302,10 @@ static void cdda_check(uint32_t reader,const char *out) {
     puts("TIMING linked");
 #endif
     printf("ROUTE prepared=%u writes=%u connects=%u family=%u builds=%u refused-allocations=%u source-passes=%u "
-        "piece-passes=%u crc-passes=%u ip-reads=%u exec-reads=%u standalone-opens=%u dual-opens=%u\n",
+        "piece-passes=%u crc-passes=%u ip-reads=%u exec-reads=%u standalone-opens=%u dual-opens=%u direct-candidates=%u\n",
         prepared,test.writes,test.connects,test.family_calls,builds,refused_allocations,test.native_source_passes,
         test.native_piece_passes,test.direct_crc_passes,test.hash_reads[0],test.hash_reads[1],
-        test.standalone_package_opens,test.dual_package_opens);
+        test.standalone_package_opens,test.dual_package_opens,direct_candidates);
     cdda_print_reads();
     if(prepared) {
         /* A prepared launch leaves no reason behind. */
@@ -296,6 +342,9 @@ int main(int argc,char **argv) {
             ++counted;
         }
         assert(!ferror(files) && !fclose(files) && counted<=1u);
+#if KUI_NATIVE_DIRECT_START
+        direct_load(argv[2]);
+#endif
         char *end=NULL;const unsigned long reader=strtoul(argv[7],&end,16);
         assert(end && end!=argv[7] && !*end && reader<=UINT32_MAX);
         cdda_check((uint32_t)reader,argv[8]);
