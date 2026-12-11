@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: the fixed wait for every audio stream, round 1 (delivery)
 
-Built and packaged 11 December 2026 (CST). Not yet run on a console.
+Built and packaged 11 December 2026 (CST). Run on the console the same
+day and accepted: [Console result](#console-result-11-december-2026).
 
 - Study: [cdda-no-timer-stream-study.md](cdda-no-timer-stream-study.md),
   option A.
@@ -104,9 +105,41 @@ optionally Racing Simulation - Monaco Grand Prix (PAL, 17701D). Compare
 rings dry and blocks read again with the 11 December reports
 ([re-bind delivery](cdda-sci-route-rebind-round-1-delivery.md)).
 
+## Console result, 11 December 2026
+
+Report file ID `092910828673E588B42606B4BA3BD5B5`, 5 of 100 slots, every
+slot build `f44a296bc308`
+([evidence](evidence/cdda-wait-all-round-1/console-2026-12-11/)). K-UI
+`70cec325e38a`, by the owner's usual check. Against the re-bind round's
+reports of the same day (`e6a7c70c3103`) [count]:
+
+| Disc | Timer | Music | Rings dry (was) | Blocks read again (was) |
+|---|---|---|---|---|
+| KOF Dream Match 1999 (US) | TMU1, 107 streams | 108.5 s | 0 (0) | 27 (29) |
+| POD SpeedZone (US) | none, 231 streams | 119.5 s | 0 | 51 |
+| Monaco GP RS2 On-line (PAL) | none, 175 streams | 92.4 s | **0 (8; 6.90 a minute)** | **66 (335)** |
+| Monaco Grand Prix (US) | none, 90 streams | 62.7 s | **0 (1)** | **69 (135)** |
+| Racing Simulation - Monaco GP (PAL, 17701D) | none, 54 streams | 57.3 s | **1, 1.05 a minute (4; 3.36)** | **31 (85)** |
+
+- Every slot: 0 streams not begun, first error 0000. Both double set-up
+  discs: the route bound again 2 times, no refusal. [count]
+- **The fixed wait works without a timer**: on the three Monaco discs the
+  blocks read again fell to a fifth to a half, and the rings dry to 1 in
+  all. [count, inference]
+- **POD SpeedZone, the long-run risk the read named, did not get worse:**
+  0 rings dry in 119.5 s. [count]
+- **KOF is unchanged.** [count]
+- The owner: "the offline Racing Simulation Monaco Grand Prix (PAL) was
+  the only one where I heard an audio cut", matching its one ring run dry;
+  "it was running pretty horrid most of the time, due to the screen being
+  all screwed up" — the PAL picture on a 60 Hz TV (no TV 60 Hz entry for
+  17701D), not the reader. [record, inference]
+- **The owner's verdict: "put a pin in this ... as working".**
+  `f44a296bc308` becomes the accepted CD music reader
+  ([accepted-progress](accepted-progress.md)).
+
 ## Not established
 
-- Nothing has run on a console. `e6a7c70c3103` stays the accepted CD
-  music reader until it does.
-- Whether Monaco's busy spells are shorter than the wait.
-- Whether POD SpeedZone gets worse (the long-run case).
+- Why 17701D still ran one ring dry (one event; not studied, by the
+  owner's word).
+- A TV 60 Hz entry for 17701D: not designed or asked for.

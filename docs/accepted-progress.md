@@ -128,6 +128,20 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, the fixed wait for every stream: on the console 11 December, f44a296bc308, 2026-12-11
+
+Five reports from build `f44a296bc308`, K-UI `70cec325e38a`
+([delivery and result](cdda-wait-all-round-1-delivery.md)). Streams
+without a spare timer now wait 2.62 ms after a lost byte. Monaco GP RS2
+On-line: 0 rings dry (6.90 a minute before), blocks read again 66 (335);
+Monaco Grand Prix (US): 0 dry (1); Racing Simulation - Monaco GP (PAL,
+17701D): 1 dry (4), the only cut the owner heard. POD SpeedZone, also
+without a timer: 0 dry in 119.5 s. KOF unchanged. The owner: "put a pin
+in this ... as working". **`f44a296bc308` is the accepted CD music
+reader,** SHA-256
+`dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db`,
+payload CRC32 `224AC624`; it supersedes `e6a7c70c3103`.
+
 ## CD music reader, the serial route re-bind: on the console 11 December, e6a7c70c3103, 2026-12-11
 
 Four reports from build `e6a7c70c3103`, K-UI `70cec325e38a`
