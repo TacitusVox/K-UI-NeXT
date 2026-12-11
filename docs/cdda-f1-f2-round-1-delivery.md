@@ -267,8 +267,58 @@ survey record, and the owner did not say).
   Hydro Thunder (PAL) pass the hook and then fail, F-1 7.10's third case
   ("a row launches and fails later"): each is its own game's fault class.
   Neither is diagnosed.
-- Not decided: NFL Blitz 2001 and Monaco GP Racing Simulation 2 (PAL)
-  were not run.
+- Not decided: Monaco GP Racing Simulation 2 (PAL) was not run. NFL
+  Blitz 2001 was run later the same day (below).
+
+### Follow-up the same day: NFL Blitz 2001 and Hydro Thunder with CD music Off
+
+The owner sent four more photos and wrote: "NFL blitz gave me a blue
+screen. Hydro thunder also gave me a blue screen shortly after it booted
+with both off. With background reader on and CD music off, it gave me a
+short blue screen". Pages as text:
+[owner-notes.txt](evidence/cdda-f1-f2-round-1/console-2026-12-11/owner-notes.txt).
+
+**Hydro Thunder (PAL) stops on every reader, at the same disc read**
+[console, code]:
+
+| Reader | Page | Reading |
+|---|---|---|
+| Standard `f8807cb16561` (Background Off, CD music Off) | GD REQUEST REJECTED: FN 0, CMD `0x11`, REJECT 7, SP `8C00EA60`, PR `8C1C97B2` | Command 17 is a DMA read (`include/kui/gd_service.h`). Reason 7 is `KUI_RETAIL_GD_REJECT_DESTINATION` (`include/kui/retail_gd.h`): the buffer is not memory the reader may write. PR is the game's caller |
+| Standalone New `e5af01888606` (Background New, CD music Off) | GD STOP: FN 0, CMD `0x11`, LBA `85C77`, COUNT `0x75`, DEST `00830040` | The same DMA read: 117 sectors (239,616 bytes) to address `00830040`, as the game passed it (`src/core/retail_gd.c` stores the parameter unchanged) |
+| CD music `2169b7ca8619` (the round) | 0x100, SP `8C007F7C` | The disc dispatch's stop; "request rejected" is one of its three causes |
+
+- Every reader accepts a read buffer only in main RAM, by its `0C`, `8C`
+  or `AC` address (`guest()` in `src/core/retail_gd.c`). `00830040` has
+  none of these, so the request is refused before any read.
+- The CD music reader's dispatch runs the same request check, so its
+  0x100 page is very probably this refusal too [inference].
+- So the stop is not the F-1 row's or the CD music reader's. Hydro
+  Thunder (PAL) has no reader that takes it today. No earlier record of
+  it playing on K-UI was found.
+- What `00830040` means is not settled [inference, two readings]:
+  1. the Dreamcast's sound memory, which starts at `00800000`: the game
+     reads a sound bank straight into it;
+  2. main RAM `8C830040` with its area bits removed, if the console's own
+     disc service accepts such an address.
+  Which it is, and how the console's own service treats it, were not
+  checked. The caller at `8C1C97B2` in the game's program shows how the
+  game forms the address.
+
+**NFL Blitz 2001 (US), CD music reader** [console, code]:
+
+- Code 0x100 with SP `8C007F7C`: the disc dispatch's stop, as Hydro
+  Thunder's. Which of the three causes is not shown.
+- AT and VALUE `8CB2A840`, EXPECT `8C494000`: the worker's last free
+  check, the game's block and the lease's start
+  (`kui_vmu_native_readonly_release_check`). That free passed, so the
+  game was past its first frees. It is not the stop's cause.
+- The register rows are old stack words, and the two dump pages are
+  built for Kanon (FROM is R12 plus `0x410`); neither names the call.
+- When the page came was not stated.
+
+**F-1 7.10 for these two rows**: both launch and then stop at a disc
+request, "a row launches and fails later". For Hydro Thunder it is the
+game's own disc read, refused by every reader.
 
 ## Not established
 

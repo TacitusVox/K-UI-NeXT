@@ -25,3 +25,54 @@ The Hydro Thunder page, as photographed:
   GAME PR R14 R13 R12 R11   8C006D8A 8C0052B0 00000008 00000005 8C00F1BC
   R10 R9 R8 SP FROM          8C006E8A 8C404B80 00000004 8C007F7C 00000415
   R12 NOT IN RAM
+
+----------------------------------------------------------------------
+Follow-up, later on 11 December 2026: four more photos (not kept) and:
+"NFL blitz gave me a blue screen. Hydro thunder also gave me a blue screen
+shortly after it booted with both off. With background reader on and CD
+music off, it gave me a short blue screen"
+
+Not stated: when NFL Blitz 2001's page came; the settings of each launch
+beyond the words above. Read here as: NFL Blitz 2001 with CD music On
+(the round's settings); Hydro Thunder (PAL) with Background loading Off
+and CD music Off (the Standard reader); Hydro Thunder (PAL) with
+Background loading New and CD music Off. Each page names its reader.
+
+1. NFL Blitz 2001, CD music reader, two pages:
+  HYBRID / BUILD 2169B7CA8619 / NATIVE
+  FAULT CODE AT VALUE EXPECT RESULT
+    00000100 8CB2A840 8CB2A840 8C494000 00000000
+  HEAP RESTARTS 00000000
+  GAME PR R14 R13 R12 R11
+    8C006D8A 8C0052B0 8C484C30 8C490F9C 8C3F9760
+  R10 R9 R8 SP FROM
+    page 1: 8C006E8A 8C4A5880 00000000 8C007F7C 8C4913AC
+    page 2: 8C006E8A 8C4A5880 00000000 8C007F7C 090008E9
+  page 1, 128 bytes from FROM:
+    4B000000 00000000 4B000000 00000000 4B000000
+    44455620 01010000 09090009 08002003 01000000
+    00AB3FAC 00000000 00000000 2D010000 29010000
+    00000000 00000000 00000000 FFFF0000 00000000
+    00000000 00000000 00000000 00000000 00000000
+    00000000 00000000 00000000 00000000 FFFF0000
+    00000000 00000000
+  page 2: LINE NOT IN RAM 09000909
+
+2. Hydro Thunder (PAL), the Standard reader:
+  K-UI V2.0.0 LAUNCH / BUILD F8807CB16561 / NATIVE GD IMAGE
+  REQUEST REJECTION DETAILS / NATIVE CALLER STACK
+  HYDRO THUNDER
+  GD REQUEST REJECTED
+  FN CMD REJECT SP PARAM
+    00000000 00000011 00000007 8C00EA60 00000000
+  PR S20 S36 S60
+    8C1C97B2 00000000 00000000 00000000
+  STOPPED: PHOTO SCREEN / POWER CYCLE
+
+3. Hydro Thunder (PAL), the standalone New reader:
+  BUILD E5AF01888606
+  GD STOP
+  FN CMD
+    00000000 00000011
+  LBA COUNT DEST
+    00085C77 00000075 00830040
