@@ -635,11 +635,13 @@ Read against 7.4: the first row. The read into sound memory is served,
 and the new placement broke neither regression launch.
 
 Not established:
-- **The slowness.** Not said: which disc, whether during loading or
-  play, and whether round 0's reader felt the same. Both this reader
-  and round 0's read the card only inside the game's own disc calls
-  (no background loading), so slow loading on this route was expected
-  before this rule [inference]. The rule adds work only to reads aimed
-  at sound memory. Not measured.
+- **The slowness.** The owner's answers, the same day [console]:
+  "Generator and Quake III had some slowness. KOF was fine. Slow during
+  play (slow to respond/felt slow). Round 0's reader was similar, I
+  think." So it is during play, on the two pack discs, and not new with
+  this rule [console, the owner's recollection]. Both readers read the
+  card only inside the game's own disc calls (no background loading)
+  [code]; a game that reads the disc while it is played waits for the
+  card each time [inference]. Not measured; no phase was timed.
 - Whether Generator's sound was right in every game tried; the owner
   reported no fault.
