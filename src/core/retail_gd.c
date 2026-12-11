@@ -16,6 +16,9 @@
 #include "kui/retail_image.h"
 #include "kui/retail_ocram.h"
 #include "kui/retail_vram_dma.h"
+#if KUI_NATIVE_GD_WAVE_DMA
+#include "kui/retail_wave_dma.h"
+#endif
 #include <stddef.h>
 #include <string.h>
 #if KUI_NATIVE_GD_LEGACY_STREAM && !defined(KUI_RETAIL_GD_ASYNC)
@@ -369,7 +372,11 @@ static int32_t request(struct kui_retail_gd *s, uint32_t cmd, uint32_t address) 
                   guest(s, destination, bytes, 2, KUI_RETAIL_MAP_VALIDATE)))
             REJECT_REQUEST(KUI_RETAIL_GD_REJECT_DESTINATION);
 #else
-        else if(!guest(s, destination, bytes, cmd == KUI_GD_DMAREAD ? 32 : 2,
+        else if(
+#if KUI_NATIVE_GD_WAVE_DMA
+                !(cmd == KUI_GD_DMAREAD && kui_retail_wave_dma_map(destination, bytes)) &&
+#endif
+                !guest(s, destination, bytes, cmd == KUI_GD_DMAREAD ? 32 : 2,
                        KUI_RETAIL_MAP_VALIDATE))
             REJECT_REQUEST(KUI_RETAIL_GD_REJECT_DESTINATION);
 #endif

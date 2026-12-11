@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# The foreground control reader with DMA reads into AICA wave memory
+# (docs/pack-sound-memory-dma-spec.md). Install ONLY as a test package's
+# KUI/apps/games/retail-physical.kui. Its low resident and guarded stack use
+# the firmware-area placement of the 128-slot/VRAM profiles (8c007ea0..8c008000).
+BUILD ?= build/native-foreground-wave
+include Makefile.native-standalone-foreground
+FLAGS += -DKUI_NATIVE_GD_WAVE_DMA=1
+
+.PHONY: foreground-wave-host-tests
+foreground-wave-host-tests:
+	python3 tools/run_native_standalone_foreground.py --wave-dma 1 --output $(abspath $(BUILD))/wave-host-proof

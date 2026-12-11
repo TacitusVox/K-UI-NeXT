@@ -22,6 +22,44 @@ static unsigned pio_events20,pio_registered,pio_cleared,pio_virtual_reads;
 static unsigned vram_cases,vram_bytes,vram_odd_fragments,vram_crc_cases,vram_aborts,vram_bus_refusals;
 static unsigned vram_same_ram_writes;
 static unsigned vram_virtual_reads,vram_refusals;
+/* Unused where a fixture-only includer omits main (and the wave cases). */
+static unsigned wave_cases __attribute__((unused)),wave_bytes __attribute__((unused)),
+    wave_unaligned_cases __attribute__((unused)),wave_crc_cases __attribute__((unused)),
+    wave_bus_refusal_count __attribute__((unused)),wave_refusals __attribute__((unused)),
+    wave_same_ram_writes __attribute__((unused));
+#if KUI_NATIVE_GD_WAVE_DMA
+/* Authored AICA wave memory, G2 FIFO status and G2 DMA channel registers.
+ * Only these exact addresses may be read; wave memory may only be written,
+ * 32 bits at a time, at most eight stores after each FIFO-empty read. */
+#define WAVE_SIZE 0x200000u
+static uint8_t wave_memory[WAVE_SIZE];
+static uint32_t wave_dma_regs[4][2];
+static uint32_t wave_stores,wave_run,wave_fifo_reads,wave_stick_after;
+static bool wave_stuck,wave_writes_frozen;
+uint32_t kui_retail_async_test_read32(uint32_t address) {
+    if(address==UINT32_C(0xa05f688c)) {
+        ++wave_fifo_reads;
+        if(wave_stuck)return 0x20u;
+        /* Every third read reports one FIFO busy; the reader must wait. */
+        if(wave_fifo_reads%3u==1u)return 0x01u;
+        wave_run=0u;return 0u;
+    }
+    for(unsigned c=0u;c<4u;c++)for(unsigned k=0u;k<2u;k++)
+        if(address==UINT32_C(0xa05f7814)+0x20u*c+4u*k)return wave_dma_regs[c][k];
+    ++callback_reads;assert(!"Foreground must not inspect callback slots");return 0;
+}
+void kui_retail_async_test_write32(uint32_t address,uint32_t value) {
+    assert((address&UINT32_C(0xffe00003))==UINT32_C(0xa0800000));
+    /* A stuck FIFO still admits the rest of the current burst of eight. */
+    assert(!wave_writes_frozen && ++wave_run<=8u);
+    for(unsigned i=0u;i<4u;i++)wave_memory[(address&0x1fffffu)+i]=(uint8_t)(value>>(8u*i));
+    if(++wave_stores==wave_stick_after)wave_stuck=true;
+}
+#else
+uint32_t kui_retail_async_test_read32(uint32_t address) {
+    (void)address;++callback_reads;assert(!"Foreground must not inspect callback slots");return 0;
+}
+#endif
 #if KUI_VC2_VMU_LATE
 static unsigned late_card_reads,late_card_refusals,late_card_errors,late_card_pio_reads;
 #endif
@@ -32,9 +70,6 @@ void kui_native_standalone_test_publish(uint32_t address) {
     (void)address;++publications;assert(!"Foreground must not publish SDK callbacks");
 }
 void kui_retail_sdk_sci_entry(void) {}
-uint32_t kui_retail_async_test_read32(uint32_t address) {
-    (void)address;++callback_reads;assert(!"Foreground must not inspect callback slots");return 0;
-}
 #define kui_sci_sd_acquire fixture_sci_sd_acquire
 #define main unused_original_async_foreground_fixture
 #include "test_retail_async.c"
@@ -1258,6 +1293,173 @@ static void late_card_failed_stop(void) {
         "\"sticky_quarantine_cases\":1,\"hardware_executed\":false}\n",checks);
 }
 #endif
+#if !KUI_NATIVE_GD_LEGACY_STREAM && !KUI_NATIVE_GD_WAVE_DMA
+/* Without the wave switch, sound memory stays refused at the request. */
+static void wave_refused_without_switch(void) {
+    setup_foreground(true,false);owner_phase(1u,GAME_VBR,0x5a9fu);
+    unsigned acquired=hw.acquires,writes=hw.writes;
+    put(PARAM,45020u+150u);put(PARAM+4u,10u);put(PARAM+8u,0x00900000u);put(PARAM+12u,0u);
+    CHECK(gd(KUI_GD_REQUEST,KUI_GD_DMAREAD,PARAM)==0);
+    CHECK(!R.shared.service.command && hw.acquires==acquired && hw.writes==writes);
+    CHECK(!R.engine.opened && !R.engine.active && !bus_owned);
+    read_foreground(45010u,8u,GAME_VBR,0x5a9fu);
+}
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA
+#define WAVE_TOTAL (20u*2352u)
+static uint8_t wave_expected[WAVE_TOTAL];
+static uint8_t wave_ram_before[END-OUTPUT];
+/* One track 45000..45300 whose container starts `phase` bytes into its card
+ * extent, so card blocks split the output at odd byte positions. */
+static void setup_wave(unsigned phase,bool cooked) {
+    setup_foreground(cooked,false);owner_phase(6u,GAME_VBR,0x5a4fu);
+    memset(manifest.slots,0,sizeof(manifest.slots));
+    manifest.track_count=1u;manifest.extent_count=1u;
+    manifest.slots[0].track=(struct kui_retail_track){.start_lba=45000u,.end_lba=45300u,
+        .first_extent=(uint16_t)(1u|((phase&255u)<<8)),.extent_count=1u,
+        .control=(uint8_t)(4u|(cooked?KUI_RETAIL_TRACK_COOKED:0u)|
+            (phase&256u?KUI_RETAIL_TRACK_OFFSET_HIGH:0u))};
+    const uint32_t stride=cooked?2048u:2352u,bytes=300u*stride;
+    manifest.slots[1].extent=(struct kui_retail_extent){0u,100u,(phase+bytes+511u)/512u};
+    memset(image_card,0xf3,sizeof(image_card));
+    for(uint32_t i=0u;i<bytes;i++)image_card[100u*512u+phase+i]=source(2u,i);
+    CHECK(kui_retail_manifest_validate(&manifest)==KUI_GAME_OK);
+    CHECK(kui_retail_image_init(&reference,&manifest,read_block,NULL)==KUI_GAME_OK);
+    const struct kui_gd_ops ops={NULL,map,check,NULL};
+    kui_retail_gd_init_validated(&R.shared.service,manifest.slots,1u,&ops,BEGIN,END);
+    mode(2048u);
+    memset(wave_memory,0xa5,sizeof(wave_memory));memset(wave_dma_regs,0,sizeof(wave_dma_regs));
+    wave_stores=wave_run=wave_fifo_reads=wave_stick_after=0u;wave_stuck=wave_writes_frozen=false;
+    memcpy(wave_ram_before,ram+(OUTPUT-BEGIN),sizeof(wave_ram_before));
+}
+static void wave_reference(uint32_t lba,unsigned count) {
+    CHECK(kui_retail_image_read(&reference,lba,count,R.shared.service.sector_bytes==2352u?
+        KUI_GAME_SECTOR_RAW:KUI_GAME_SECTOR_MODE1,wave_expected,sizeof(wave_expected))==KUI_GAME_OK);
+}
+/* Nothing outside [offset, offset+bytes) of wave memory, and nothing in the
+ * game's RAM where a main-RAM rebase would have put the bytes. */
+static void wave_canaries(uint32_t offset,uint32_t bytes) {
+    for(uint32_t i=0u;i<WAVE_SIZE;i++)
+        if(i<offset || i>=offset+bytes)assert(wave_memory[i]==0xa5u);
+    if(memcmp(wave_ram_before,ram+(OUTPUT-BEGIN),sizeof(wave_ram_before)))++wave_same_ram_writes;
+    CHECK(!wave_same_ram_writes);
+}
+static int32_t wave_request(uint32_t command,uint32_t lba,uint32_t count,uint32_t destination) {
+    put(PARAM,lba+150u);put(PARAM+4u,count);put(PARAM+8u,destination);put(PARAM+12u,0u);
+    return gd(KUI_GD_REQUEST,command,PARAM);
+}
+static void wave_read(uint32_t lba,uint32_t count,uint32_t destination) {
+    const uint32_t bytes=count*R.shared.service.sector_bytes,offset=destination&0x1fffffu;
+    unsigned writes=hw.writes;
+    wave_reference(lba,count);
+    int32_t token=wave_request(KUI_GD_DMAREAD,lba,count,destination);
+    CHECK(token>0 && R.shared.service.destination==destination);
+    CHECK(finish_foreground(token)==KUI_GD_COMPLETED);
+    CHECK(get(STATUS+8u)==bytes && !get(STATUS+4u));
+    CHECK(!memcmp(wave_memory+offset,wave_expected,bytes) && wave_stores==bytes/4u);
+    CHECK(hw.writes==writes);wave_canaries(offset,bytes);quiescent(GAME_VBR,0x5a4fu);
+    ++wave_cases;wave_bytes+=bytes;
+}
+static void wave_reads(void) {
+    static const uint32_t aliases[]={0x00900000u,0x80900000u,0xa0900000u};
+    for(unsigned i=0u;i<3u;i++) {setup_wave(0u,true);wave_read(45020u,10u,aliases[i]);}
+    setup_wave(0u,true);wave_read(45020u,10u,0x00800000u);
+    setup_wave(0u,true);wave_read(45020u,10u,0x00a00000u-10u*2048u);
+    /* A main-RAM DMA read after a wave read still lands in main RAM. */
+    read_foreground(45030u,4u,GAME_VBR,0x5a4fu);
+    CHECK(R.shared.service.destination==OUTPUT);
+}
+static void wave_unaligned_pieces(void) {
+    static const unsigned phases[]={1u,2u,3u,255u,257u,511u};
+    for(unsigned cooked=0u;cooked<2u;cooked++)for(unsigned i=0u;i<sizeof(phases)/sizeof(*phases);i++) {
+        setup_wave(phases[i],cooked!=0u);
+        wave_read(45020u,10u,(0x00900000u+32u*i)|(i%3u==1u?0x80000000u:i%3u==2u?0xa0000000u:0u));
+        ++wave_unaligned_cases;
+    }
+    /* Raw sectors: an even count is 32-byte aligned. */
+    setup_wave(3u,false);mode(2352u);wave_read(45020u,2u,0x00910000u);++wave_unaligned_cases;
+    setup_wave(1u,false);mode(2352u);wave_read(45040u,16u,0x00920000u);++wave_unaligned_cases;
+}
+static void wave_refused_requests(void) {
+    static const uint32_t bad[]={0x00a00000u-9u*2048u,0x007fffe0u,0x00a00000u,0x00900010u,
+        0x20900000u,0x60900000u,0xc0900000u,0x01900000u,0x00700000u,0x00b00000u};
+    setup_wave(0u,true);
+    unsigned acquired=hw.acquires,writes=hw.writes;
+    for(unsigned i=0u;i<sizeof(bad)/sizeof(*bad);i++) {
+        CHECK(wave_request(KUI_GD_DMAREAD,45020u,10u,bad[i])==0);
+        CHECK(!R.shared.service.command);++wave_refusals;
+    }
+    CHECK(wave_request(KUI_GD_PIOREAD,45020u,10u,0x00900000u)==0);++wave_refusals;
+    CHECK(wave_request(KUI_GD_PIOREAD,45020u,10u,0xa0900000u)==0);++wave_refusals;
+    mode(2352u);
+    CHECK(wave_request(KUI_GD_DMAREAD,45020u,1u,0x00900000u)==0);++wave_refusals;
+    mode(2048u);
+    CHECK(hw.acquires==acquired && hw.writes==writes && !wave_stores && !wave_fifo_reads);
+    wave_canaries(0u,0u);quiescent(GAME_VBR,0x5a4fu);
+    wave_read(45020u,10u,0x00900000u);
+}
+static void wave_crc_failures(void) {
+    for(unsigned fatal=0u;fatal<2u;fatal++) {
+        setup_wave(1u,true);wave_reference(45000u,10u);
+        card.corrupt_lba=105u;card.corrupt_count=fatal?1000u:2u;
+        int32_t token=wave_request(KUI_GD_DMAREAD,45000u,10u,0x00900000u);CHECK(token>0);
+        CHECK(finish_foreground(token)==(fatal?KUI_GD_FAILED:KUI_GD_COMPLETED));
+        const uint32_t done=wave_stores*4u;
+        CHECK(!memcmp(wave_memory+0x100000u,wave_expected,done));
+        if(fatal)CHECK(get(STATUS+4u)==KUI_GD_ERROR_IO && done<20480u);
+        else CHECK(!get(STATUS+4u) && done==20480u && get(STATUS+8u)==20480u);
+        wave_canaries(0x100000u,done);quiescent(GAME_VBR,0x5a4fu);
+        card.corrupt_count=0u;++wave_crc_cases;
+        /* The next read after a failed one is exact. */
+        memset(wave_memory,0xa5,sizeof(wave_memory));wave_stores=0u;
+        wave_read(45020u,10u,0x00900000u);
+    }
+}
+static void wave_bus_refusals(void) {
+    for(unsigned c=0u;c<4u;c++)for(unsigned k=0u;k<2u;k++) {
+        setup_wave(0u,true);wave_dma_regs[c][k]=1u;
+        int32_t token=wave_request(KUI_GD_DMAREAD,45020u,10u,0x00900000u);CHECK(token>0);
+        CHECK(finish_foreground(token)==KUI_GD_FAILED && get(STATUS+4u)==KUI_GD_ERROR_IO);
+        CHECK(!wave_stores && R.shared.service.diag.last_destination==0xa0900001u);
+        wave_canaries(0u,0u);quiescent(GAME_VBR,0x5a4fu);++wave_bus_refusal_count;
+        /* Other bits of the same registers do not refuse. */
+        wave_dma_regs[c][k]=0xfffffffeu;wave_read(45020u,10u,0x00900000u);
+    }
+    /* The FIFO never empties: no store, exactly one bounded wait. */
+    setup_wave(0u,true);wave_stuck=true;
+    int32_t token=wave_request(KUI_GD_DMAREAD,45020u,10u,0x00900040u);CHECK(token>0);
+    CHECK(finish_foreground(token)==KUI_GD_FAILED && get(STATUS+4u)==KUI_GD_ERROR_IO);
+    CHECK(!wave_stores && wave_fifo_reads==10000u &&
+        R.shared.service.diag.last_destination==0xa0900042u);
+    wave_canaries(0u,0u);quiescent(GAME_VBR,0x5a4fu);++wave_bus_refusal_count;
+    /* The FIFO sticks after 96 stores: stores stop within that burst, and
+     * the page names the first word not stored. */
+    setup_wave(1u,true);wave_reference(45020u,10u);wave_stick_after=96u;
+    token=wave_request(KUI_GD_DMAREAD,45020u,10u,0x00900000u);CHECK(token>0);
+    CHECK(finish_foreground(token)==KUI_GD_FAILED && get(STATUS+4u)==KUI_GD_ERROR_IO);
+    CHECK(wave_stores>=96u && wave_stores<104u &&
+        R.shared.service.diag.last_destination==(0xa0900000u+wave_stores*4u)+2u);
+    CHECK(!memcmp(wave_memory+0x100000u,wave_expected,wave_stores*4u));
+    wave_canaries(0x100000u,wave_stores*4u);quiescent(GAME_VBR,0x5a4fu);++wave_bus_refusal_count;
+    /* After either refusal, the next read is exact. */
+    wave_stuck=false;wave_stick_after=0u;wave_stores=0u;memset(wave_memory,0xa5,sizeof(wave_memory));
+    wave_read(45020u,10u,0x00900000u);
+}
+static void wave_cancellation(void) {
+    setup_wave(0u,true);
+    int32_t token=wave_request(KUI_GD_DMAREAD,45001u,64u,0x00900000u);CHECK(token>0);
+    CHECK(R.shared.service.pending && R.engine.cursor.done<64u);
+    CHECK(!gd(KUI_GD_ABORT,(uint32_t)token,0u));
+    wave_writes_frozen=true;hw.frozen=true;
+    quiescent(GAME_VBR,0x5a4fu);
+    for(unsigned i=0u;i<8u;i++) {elapse();(void)gd(KUI_GD_EXEC,0u,0u);}
+    CHECK(gd(KUI_GD_CHECK,(uint32_t)token,STATUS)==KUI_GD_FAILED);
+    CHECK(get(STATUS+4u)==KUI_GD_ERROR_CANCELLED);
+    wave_writes_frozen=false;hw.frozen=false;++cancels;
+    memset(wave_memory,0xa5,sizeof(wave_memory));wave_stores=0u;
+    wave_read(45020u,10u,0x00900000u);
+}
+#endif
 #ifndef KUI_RETAIL_FOREGROUND_FIXTURE_ONLY
 int main(int argc,char **argv) {
 #if KUI_VC2_VMU_LATE
@@ -1283,6 +1485,13 @@ int main(int argc,char **argv) {
     pio_refusal_and_abort();
     pio_crc_failures();pio_bus_refusal();
 #endif
+#if !KUI_NATIVE_GD_LEGACY_STREAM && !KUI_NATIVE_GD_WAVE_DMA
+    wave_refused_without_switch();
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA
+    wave_reads();wave_unaligned_pieces();wave_refused_requests();wave_crc_failures();
+    wave_bus_refusals();wave_cancellation();
+#endif
     failed_stop_quarantines();
 #if KUI_VC2_VMU_LATE
     printf("VC2_LATE_CARD_JSON {\"checks\":%u,\"raw_card_reads\":%u,"
@@ -1302,6 +1511,9 @@ int main(int argc,char **argv) {
         "\"vram_crc_cases\":%u,\"vram_abort_cases\":%u,\"vram_bus_refusal_cases\":%u,"
         "\"vram_same_offset_ram_writes\":%u,"
         "\"vram_cpu_virtual_reads\":%u,\"vram_refusal_cases\":%u,"
+        "\"wave_dma_cases\":%u,\"wave_dma_bytes\":%u,\"wave_unaligned_offset_cases\":%u,"
+        "\"wave_crc_cases\":%u,\"wave_bus_refusal_cases\":%u,\"wave_refusal_cases\":%u,"
+        "\"wave_same_offset_ram_writes\":%u,"
         "\"callback_reads\":%u,\"publications\":%u,"
         "\"vbr_writes\":%u,\"hardware_executed\":false}\n",
         checks,verified,cancels,stop_failures,legacy_streams,legacy_pieces,legacy_cancels,
@@ -1312,6 +1524,8 @@ int main(int argc,char **argv) {
         vram_cases,vram_bytes,vram_odd_fragments,vram_crc_cases,vram_aborts,vram_bus_refusals,
         vram_same_ram_writes,
         vram_virtual_reads,vram_refusals,
+        wave_cases,wave_bytes,wave_unaligned_cases,wave_crc_cases,wave_bus_refusal_count,wave_refusals,
+        wave_same_ram_writes,
         callback_reads,publications,hw.vbr_sets);
     return 0;
 }

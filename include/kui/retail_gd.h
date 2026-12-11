@@ -55,6 +55,15 @@
 #error "Native GD PIO streams require the native DMA stream/MMU profile"
 #endif
 
+#ifndef KUI_NATIVE_GD_WAVE_DMA
+#define KUI_NATIVE_GD_WAVE_DMA 0
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA != 0 && KUI_NATIVE_GD_WAVE_DMA != 1
+#error "Native GD wave-memory DMA selector must be zero or one"
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA && (defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS || KUI_NATIVE_GD_LEGACY_STREAM)
+#error "Wave-memory DMA needs the plain masked foreground entry"
+#endif
 #ifndef KUI_NATIVE_GD_VRAM_DMA
 #define KUI_NATIVE_GD_VRAM_DMA 0
 #endif

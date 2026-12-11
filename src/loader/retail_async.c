@@ -18,6 +18,13 @@
 #include "kui/retail_vram_dma.h"
 #include "retail_vram_copy.h"
 #endif
+#if KUI_NATIVE_GD_WAVE_DMA
+#if !KUI_NATIVE_STANDALONE_FOREGROUND
+#error "Wave-memory DMA needs the foreground reader: delivery only inside masked GD calls"
+#endif
+#include "kui/retail_wave_dma.h"
+__asm__(".global __kui_native_gd_wave_dma\n.set __kui_native_gd_wave_dma,1\n");
+#endif
 #if KUI_NATIVE_GD_MMU_BUFFERS && \
     (!KUI_NATIVE_STANDALONE_FOREGROUND || !KUI_NATIVE_OCRAM_BOOTSTRAP || \
      !KUI_NATIVE_REQUEST_TIMING || KUI_NATIVE_PACED_CHECK || defined(KUI_RETAIL_CE))
@@ -138,13 +145,13 @@ extern void kui_retail_async_test_write16(uint32_t, uint16_t);
 #define vbr_set kui_retail_async_test_set_vbr
 #define rd16 kui_retail_async_test_read16
 #define wr16 kui_retail_async_test_write16
-#if defined(KUI_RETAIL_CE) || KUI_NATIVE_READER_DIAGNOSTIC
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_READER_DIAGNOSTIC || KUI_NATIVE_GD_WAVE_DMA
 extern uint32_t kui_retail_async_test_read32(uint32_t);
-#ifdef KUI_RETAIL_CE
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_WAVE_DMA
 extern void kui_retail_async_test_write32(uint32_t, uint32_t);
 #endif
 #define rd32 kui_retail_async_test_read32
-#ifdef KUI_RETAIL_CE
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_WAVE_DMA
 #define wr32 kui_retail_async_test_write32
 #endif
 #endif
@@ -159,10 +166,10 @@ static uint32_t vbr_get(void) {
 static void vbr_set(uint32_t value) { __asm__ __volatile__("ldc %0,vbr" : : "r"(value) : "memory"); }
 #endif
 #endif
-#if defined(KUI_RETAIL_CE) || (KUI_NATIVE_READER_DIAGNOSTIC && !KUI_NATIVE_STANDALONE_FOREGROUND)
+#if defined(KUI_RETAIL_CE) || (KUI_NATIVE_READER_DIAGNOSTIC && !KUI_NATIVE_STANDALONE_FOREGROUND) || KUI_NATIVE_GD_WAVE_DMA
 static uint32_t rd32(uint32_t a) { return *(volatile uint32_t *)(uintptr_t)a; }
 #endif
-#ifdef KUI_RETAIL_CE
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_WAVE_DMA
 static void wr32(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; }
 #endif
 static uint16_t rd16(uint32_t a) { return *(volatile uint16_t *)(uintptr_t)a; }
@@ -692,6 +699,41 @@ static bool native_payload_write(uint32_t address,const uint8_t *bytes,uint32_t 
     return true;
 }
 #endif
+#if KUI_NATIVE_GD_WAVE_DMA
+/* A DMA read into the sound chip's wave memory (docs/pack-sound-memory-dma-spec.md).
+ * The bus rules are toy_pilot_bus.c's: 32-bit aligned stores only, never
+ * beside an enabled or started G2 DMA channel, and the G2 FIFO empty before
+ * each burst of at most eight stores and after the last. The foreground
+ * reader delivers only inside GD calls, whose entry already set SR.BL and
+ * IMASK15, so SR is left alone. A refusal fails the read with IO and puts
+ * the first unstored word's address, with the reason in bits 0-1 (1: G2 DMA,
+ * 2: FIFO), in the stop page's DEST. Bytes are shifted into one word across
+ * pieces; a request starts word-aligned, so no reset is needed. */
+static bool wave_idle(void) {
+    for(uint32_t polls = 10000u; polls; --polls)
+        if(!(rd32(UINT32_C(0xa05f688c)) & 0x31u)) return true;
+    return false;
+}
+static void __attribute__((noinline)) wave_write(uint32_t address, const uint8_t *bytes, uint32_t count) {
+    static uint32_t word;
+    uint32_t reason = 1u;
+    for(uint32_t r = UINT32_C(0xa05f7814); r != UINT32_C(0xa05f7894); r += 0x20u)
+        if((rd32(r) | rd32(r + 4u)) & 1u) goto refuse;
+    reason = 2u;
+    for(uint32_t burst = 0; count; --count) {
+        word = word >> 8 | (uint32_t)*bytes++ << 24;
+        if(++address & 3u) continue;
+        address -= 4u;
+        if(!(burst++ & 7u) && !wave_idle()) goto refuse;
+        wr32(address, word);
+        address += 4u;
+    }
+    if(wave_idle()) return;
+refuse:
+    R.shared.service.diag.last_destination = (address & ~3u) | reason;
+    e.failed = KUI_GD_ERROR_IO;
+}
+#endif
 static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint32_t count) {
     (void)unused;
     struct kui_retail_gd *s = &R.shared.service;
@@ -738,6 +780,12 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
 #if KUI_NATIVE_GD_VRAM_DMA
     if(!native_payload_write(e.destination+offset,bytes,count TEXTURE_OFFSET(offset)))e.failed=KUI_GD_ERROR_MEMORY;
 #else
+#if KUI_NATIVE_GD_WAVE_DMA
+    if((e.destination & UINT32_C(0xffe00000)) == UINT32_C(0xa0800000)) {
+        if(!e.failed) wave_write(e.destination + offset, bytes, count);
+        return;
+    }
+#endif
     uint8_t *out = s->ops.map(s->ops.context, e.destination + offset, count, 1);
     if(out) memcpy(out, bytes, count);
     else e.failed = KUI_GD_ERROR_MEMORY;
@@ -1171,6 +1219,14 @@ static void start(void) {
      * 0c addresses may be virtual process slots, whereas DMA stays physical. */
     if(!(s->cpu_mmu && (s->command==KUI_GD_PIOREAD ||
                         s->command==KUI_RETAIL_GD_PIOREAD_STREAM)))
+#endif
+#if KUI_NATIVE_GD_WAVE_DMA
+    /* Request admission already bounded the span to wave memory. Keep that
+     * view (uncached P2) rather than rebasing it into same-offset main RAM. */
+    if(s->command == KUI_GD_DMAREAD &&
+       (s->destination & UINT32_C(0x1fe00000)) == UINT32_C(0x00800000))
+        e.destination = (s->destination & UINT32_C(0x1fffffff)) | UINT32_C(0xa0000000);
+    else
 #endif
         e.destination = (s->destination & 0x00ffffffu) | 0x8c000000u;
 #endif
