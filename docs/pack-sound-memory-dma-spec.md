@@ -107,8 +107,10 @@ in [section 7.4](#74-reading-the-result) says what each outcome means.
 
 - Which program on the disc makes the request, and which file sector
   231,324 belongs to. The records hold sizes and hashes, not positions.
-- Where Generator stopped in round 0: before its menu, or after a game was
-  chosen, and which game.
+- ~~Where Generator stopped in round 0.~~ Answered by the owner: "Generator
+  stopped before its own menu" [console]. So the request comes while the
+  disc's menu program starts, which fits a sound driver being loaded
+  [inference].
 - Whether a G2 DMA is running in that program at that moment. The rule
   refuses the write if one is ([3.3](#33-the-writer)).
 - Whether any other disc makes this kind of request. Known need: this one
@@ -578,3 +580,41 @@ Two more lines there were too strong, and are corrected too:
 | Read a stop that 7.4 sends to a study | Fable (uses the owner's Fable usage; ask first) | Max | Off |
 | Optional: name the file at sector 231,324 from the owner's image | Opus | Medium | Off |
 | Round 1 of the layer 1 spec | Opus | High | Off |
+
+## Delivery (11 December 2026)
+
+Built on Opus at high effort, ultracode off, from clean source
+`9e2427c951f6` (the code commit; `ed237b51` plus the rule).
+
+`KUI-Pack-SoundMemory-Foreground-11DEC2026-1136-CST-9e2427c951f6.zip`,
+SHA-256 `52e6bb398865b7fd5f1ca7219f8ae044f7f417d617c2336e5978eabc384828ff`.
+
+- One file: `KUI/apps/games/retail-physical.kui`, 73,728 bytes, build
+  `9e2427c951f6`, payload CRC32 `6a38d18e`, SHA-256
+  `72c1e170155ca171c317d324c3ccaae0f1f8880b33ccf81bc59981ece3c57b78`.
+- Linked geometry: low area ends `8C007C64`, stack `8C007EA0..8C008000`,
+  deepest static stack 232 + 64 of 336. Capability record unchanged
+  (Standard, 64 slots, no lease).
+
+The owner's answers before the build [console]: round 0's reader was on the
+card for the "both Off" runs of DreamOn and Dorimaga; Generator stopped
+before its own menu.
+
+### Checks [count]
+
+| Step of section 6 | Result |
+|---|---|
+| 1. `check_gui_lines.py --installed-has 8f35898a` | PASS for K-UI `1ea24df141e9` |
+| 2. `make -f Makefile.native-foreground-wave`, fresh `BUILD` | Built |
+| 3. `foreground-host-tests` (switch off) and `foreground-wave-host-tests` | PASS both. Wave: 32 byte-exact wave reads (656,736 bytes), 14 with unaligned pieces, 2 CRC cases, 10 bus refusals, 13 refused requests, no main-RAM writes |
+| 4. `foreground-launch-route-tests`; artifact check `--require-clean` | PASS both. The production launch code picks the module at `retail-physical.kui` |
+| 5. Other modules keep their bytes, `BUILD_ID=000000000000` | `Makefile.native-standalone-foreground`: same SHA-256 before and after (`dff96e1a...16bc20`). `Makefile.native-ocram-bootstrap`: **does not link at the base commit either** ("retail resident overlaps its guarded service stack"; its low area ends `8C007EA4`, 4 bytes over). Its generated code and data were compared instead and are the same before and after. That failure is older than this change and was not investigated |
+| 6. `make test-game-vga`; VGA in the stage | PASS. The stage's VGA symbols, sizes and catalog bytes equal round 0's build |
+| 7. `reader_inputs_sha256` | Updated in the code commit; `tests.test_stage_distribution` passes |
+
+Also run, because the shared test file changed: the OCRAM profile's host
+tests (`--legacy-stream --mmu-buffers 1 --dma-stream 1 --pio-stream 1
+--vram-dma 1`), `tests/test_sci_stream_repair_quarantine.py`,
+`tests/test_smash_menu_raw_batch.py` and the VC2 late host tests: all pass.
+
+No emulator or console run.

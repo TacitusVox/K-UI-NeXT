@@ -633,13 +633,10 @@ What this settles:
   ordinary game. The two rows of [3.4](#34-reading-the-result) that would
   have stopped round 1 did not happen.
 
-Not stated, and it matters:
-
-- **Which reader carried the two "both Off" rows**: round 0's module still
-  on the card, or the owner's own `retail-physical.kui` copied back. If it
-  was the owner's own, the plain reader carries these two discs as well,
-  and round 1's rule could choose the plain route for them with no second
-  module.
+Answered later the same day [console]: "Round 0's build was on my card
+when I checked those", and "Generator stopped before its own menu". So the
+two "both Off" rows are round 0's reader, and whether the plain reader
+carries DreamOn and Dorimaga stays open.
 
 Not diagnosed, and not started:
 
