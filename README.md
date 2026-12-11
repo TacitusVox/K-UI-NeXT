@@ -2,6 +2,7 @@
 
 Published (UTC) | Build and downloads | Bytes | Scope | Replaced | Removed | Kept
 --- | --- | --- | --- | --- | --- | ---
+2026-12-11T13:29:08Z | [2a1679b417c5](https://github.com/TacitusVox/K-UI-NeXT/releases/tag/nightly-2a1679b417c54506844a5b88a06f32fdf46ed69f) | 18869120 | full | 104 | 0 | 0
 2026-12-10T05:35:11Z | [f0788416ac36](https://github.com/TacitusVox/K-UI-NeXT/releases/tag/nightly-f0788416ac36e8466c253dd86bf3cf64d69de783) | 18869140 | full | 104 | 0 | 0
 2026-11-28T16:35:01Z | [31279870aa3a](https://github.com/TacitusVox/K-UI-NeXT/releases/tag/nightly-31279870aa3aaff0dfa6224e26d817b2d7670a75) | 18840764 | full | 104 | 0 | 0
 2026-11-22T19:37:34Z | [2d8a1bd17ac5](https://github.com/TacitusVox/K-UI-NeXT/releases/tag/nightly-2d8a1bd17ac57f84347acff26093617d990cb128) | 18599700 | full | 104 | 0 | 0
