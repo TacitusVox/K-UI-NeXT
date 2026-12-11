@@ -168,9 +168,28 @@ becomes the CD music reader ([accepted-progress](accepted-progress.md)).
 Next in the owner's order: the study of streams without a timer, for
 the skips. Not started.
 
+### Follow-up the same day: Monaco GP RS2 (PAL, 17701D)
+
+The same report file, slot 004 ([evidence](evidence/cdda-sci-route-rebind-round-1/console-2026-12-11-17701d/);
+slots 000 to 003 are the reports above, unchanged). The disc is "Racing
+Simulation - Monaco Grand Prix (Europe)" in the owner's library.
+
+- **It plays music**: 71.4 s, 0 streams not begun, first error 0000, 6
+  key-ons, 24,518 card blocks handed on; **the route bound again 2
+  times, no refusal**. [count] So the second disc with the double
+  set-up confirms the re-bind. [inference]
+- Rings dry 4 (3.36 a minute); 110 streams, all without a timer; 85
+  blocks read again. The owner: "Audio cut a couple times". [count] The
+  skips are the no-timer case of
+  [cdda-no-timer-stream-study.md](cdda-no-timer-stream-study.md).
+- The owner: "screen was shifted down by a third, but otherwise it was
+  alright". The TV 60 Hz catalog has no entry for 17701D (only On-line,
+  [pal-60hz-tv-catalog.md](pal-60hz-tv-catalog.md), entry 2), so this is
+  the PAL picture on the owner's 60 Hz set, as the README warned, not the
+  reader. [record, inference]
+
 ## Not established
 
-- 17701D (Monaco GP RS2, PAL, plain) on the console.
 - Why play felt better in the Monaco games.
 - Whether Doraemon's start again refilled the table.
 - Everything in the spec's section 9 still holds, apart from the sizes,

@@ -1,0 +1,11 @@
+The owner's message with this STREAM.TXT, 11 December 2026 (CST), verbatim:
+
+"I finally did that run of Monaco PAL that you wanted. Audio cut a
+couple times, screen was shifted down by a third, but otherwise it was
+alright"
+
+The file is the same report file as console-2026-12-11 (ID
+6DF2D6E72119CA60BAE8E2C8A4DF2C2E); slots 000 to 003 are those reports
+unchanged, and slot 004 is the new run: 17701D, Monaco Grand Prix Racing
+Simulation 2 (PAL), the disc named "Racing Simulation - Monaco Grand Prix
+(Europe)" in the owner's library.

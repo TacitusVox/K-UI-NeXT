@@ -139,9 +139,10 @@ KOF Dream Match 1999: unchanged, no re-bind. Monaco GP RS2 On-line
 (PAL): no re-bind, 6.90 dry a minute, within its earlier runs. Boku
 Doraemon: no page. **`e6a7c70c3103` is the accepted CD music reader,**
 SHA-256 `3fc2e406729e292e3d7377002904cef95cba37b79441ea6ea218b4f9a02e6844`,
-payload CRC32 `37D7A327`; it supersedes `2169b7ca8619`. Not established:
-Monaco GP RS2 (PAL, 17701D) on the console; the skips of streams without
-a spare timer.
+payload CRC32 `37D7A327`; it supersedes `2169b7ca8619`. Monaco GP RS2 (PAL, 17701D), the same day: music, the route bound again
+2 times, no refusal, 3.36 dry a minute; its picture sits low on the
+owner's TV (no TV 60 Hz entry). Not established: the skips of streams
+without a spare timer.
 
 ## CD music reader, the EDC rule (Test 105): on the console 5 December, 0b7ba38f8142, 2026-12-05
 
