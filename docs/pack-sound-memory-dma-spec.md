@@ -618,3 +618,28 @@ tests (`--legacy-stream --mmu-buffers 1 --dma-stream 1 --pio-stream 1
 `tests/test_smash_menu_raw_batch.py` and the VC2 late host tests: all pass.
 
 No emulator or console run.
+
+## Console result (11 December 2026)
+
+The owner [console]: "Generator worked, as well as Quake III and King of
+Fighters. With background loader off, though, it was kind of laggy/slow.
+No stops to report."
+
+| Disc | Module `9e2427c951f6`, Background loading Off, CD music Off | Result |
+|---|---|---|
+| Dreamcast Generator | | Worked, no stop |
+| Quake III Arena | | Worked |
+| King of Fighters (the ordinary game) | | Worked |
+
+Read against 7.4: the first row. The read into sound memory is served,
+and the new placement broke neither regression launch.
+
+Not established:
+- **The slowness.** Not said: which disc, whether during loading or
+  play, and whether round 0's reader felt the same. Both this reader
+  and round 0's read the card only inside the game's own disc calls
+  (no background loading), so slow loading on this route was expected
+  before this rule [inference]. The rule adds work only to reads aimed
+  at sound memory. Not measured.
+- Whether Generator's sound was right in every game tried; the owner
+  reported no fault.
