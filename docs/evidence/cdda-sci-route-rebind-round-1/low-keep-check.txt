@@ -1,0 +1,27 @@
+tests/test_stage_low_keep.py on build/new (e6a7c70c3103) and on the control build/ctl-off (2169b7ca8619 label, switch off):
+$ python3 tests/test_stage_low_keep.py --build build/ctl-off
+PASS low-area keep linked: 1 entry, 1 edit, both line texts, main order 955<1030<1116<1289<1341<1352, handoff 4 applies, stage end 8CED4FA8
+$ python3 tests/test_stage_low_keep.py --build build/new
+AssertionError: stage main order is not CRC, clear, VGA, TV, (memory fit), low keep: ([954], 1029, [1120, 1554, 1344, 1355], 1744)
+
+Each load of _native_tv60_profile in _kui_retail_stage_main, and whether the test's pool() filter drops it (python3 -I lowkeep_diag.py BUILD, run from the repository root):
+== build/ctl-off
+8ce05df6 mov.l 8ce06000 <_kui_retail_stage_main+0xea4>,r1  ->tv  kept 
+8ce06090 mov.l 8ce062c0 <_kui_retail_stage_main+0x1164>,r4  ->tv  kept 
+== build/new
+8ce05df6 mov.l 8ce06000 <_kui_retail_stage_main+0xea4>,r1  ->tv  DROPPED by [(2363513904, 'mov.l', '8ce05df4 <_kui_retail_stage_main+0xc98>,r6')]
+8ce06090 mov.l 8ce062c0 <_kui_retail_stage_main+0x1164>,r4  ->tv  kept 
+
+The decoded 'load' that makes pool() drop 8ce05df6 in build/new, with its neighbours (a literal pool of stage main):
+8ce05c24:	b0 76       	add	#-80,r6
+8ce05c26:	ea 8c       	.word 0x8cea
+8ce05c28:	1c aa       	bra	8ce05064 <_kui_vmu_observe_stage_install+0x188>
+8ce05c2a:	e0 8c       	.word 0x8ce0
+8ce05c2c:	58 b0       	bsr	8ce05ce0 <_kui_retail_stage_main+0xb84>
+8ce05c2e:	e3 8c       	.word 0x8ce3
+8ce05c30:	70 d6       	mov.l	8ce05df4 <_kui_retail_stage_main+0xc98>,r6	! d182e901
+8ce05c32:	e3 8c       	.word 0x8ce3
+8ce05c34:	04 03       	mov.b	r0,@(r0,r3)
+8ce05c36:	e0 8c       	.word 0x8ce0
+
+Same stage main code in both: the literal word 0x8ce3d670 (an in-stage address, 0x20 higher than in the control) decodes as mov.l @(disp,pc),r6 whose target is 8ce05df4; pool() then drops 8ce05df4 and 8ce05df6, the real TV profile load, so the order check sees the TV mark at the later load (index 1554).

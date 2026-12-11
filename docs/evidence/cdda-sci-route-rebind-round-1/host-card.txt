@@ -1,0 +1,12 @@
+ Test 85, the audio from the card:
+  a track played for ever, whole on the card and in pieces, 2,352 and 2,448 bytes a sector, on a quiet bus and a busy one: every byte the consumer took the image's audio in its order, pass after pass
+  a burst of two holds 30 bytes apart far into a run: Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; one that found no timer keeps the ladder, and the block is read again
+  a block of the stream with one lost data byte handed on rebuilt; with a lost CRC byte, two lost bytes or a CRC16 that does not fit never handed on, and read again by the low reader; a block the card never sends whole given up after eight tries, the rest in silence
+  the game's reads during the music (Test 102's PICKUP): the first ends the play and the audio's stream at once, and each is the image's to the byte, by the low reader and through a window; nothing of the audio's is asked of the card until the game's next PLAY, which gives a standing window up as a command does and has the audio from its first byte; the status is the playing drive's until the read, and never after it
+  a play once through, three times through, across tracks and a gap, between two sectors of a track, over a track without its file; PAUSE, RELEASE and another PLAY: exactly the play's bytes, and the audio off the card whenever the drive does not play
+  Test 85's YIELD: an idle window given up for the audio only with a segment wanted, the consumer low and no request of the game's in any state; by the window's own way out, no drop counted
+  segments refused each with its reason and no byte to the card; the card not taken with a read of the game's in any state, without the bus, with a window, a wait or a loan standing
+  the serial route bound again: the SDK's table filled anew before the music's first stream, bound again at its take-over and the stream begun with no decline; filled again under the running stream, no table write until it ended, then bound again at the next play's take-over
+  the card's wait in the seek cut into slices over heartbeats, one block by programmed transfers a heartbeat at most; a loan's quiesce stops the stream; the heartbeat's visits within its window and the consumer's room; nothing without an auxiliary, the timer's profile or a play
+  29227 of the stream's interrupts and 26115 of its timer's answered in the audio's scenarios, no visit of theirs with a byte to the card
+PASS Test 85 audio from the card, by itself: 95425688 checks
