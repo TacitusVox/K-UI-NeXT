@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music F-1 and F-2, round 1: delivery (K-UI only)
 
-Status: **delivered 11 December 2026, 07:23 CST. Not yet copied by the
-owner. Nothing has run on a console.**
+Status: **delivered 11 December 2026, 07:23 CST. Run on the console the
+same day: see [Console result](#console-result-11-december-2026).**
 Specs: [cdda-f1-pool-table.md](cdda-f1-pool-table.md), section 7 (the
 start-up pool rows), and [cdda-f2-handover-spec.md](cdda-f2-handover-spec.md),
 section 5 (direct start).
@@ -175,9 +175,105 @@ off. Send back `KUI/SURVEY/STREAM.TXT` as it is.
 Reading a stop: F-1 7.9 and F-2 5.9. What the round decides: F-1 7.10
 and F-2 5.10.
 
+## Console result, 11 December 2026
+
+Evidence: [console-2026-12-11](evidence/cdda-f1-f2-round-1/console-2026-12-11/)
+(`STREAM.TXT`, its two readings, the owner's words and the Hydro Thunder
+page as text; the photos are not kept).
+
+**Which software ran** [record]. Every launch record names the CD music
+reader `2169b7ca8619`, source 1. Slots 001 and 010 name `BOOT UTDC.BIN`,
+which only K-UI `70cec325e38a` starts, so the new K-UI ran.
+
+| Slot | Disc | What happened | Music in the report |
+|---|---|---|---|
+| 000 | KOF Dream Match 1999 (US), control | Played | 92.4 s, 0 rings dry |
+| 001 | Unreal Tournament (US), direct start | Played. `BOOTBYTES 0027CF7C`, `BOOTCRC 46509B88`, IPCRC `FE2B9B73` | 124.0 s, 0 dry |
+| 002 | Sega Smash Pack Volume 1 (MK-51146) | Launched, no report saved. Not in the plan; not mentioned by the owner | none saved |
+| 003 | Monaco GP Racing Simulation 2 On-line (PAL), control | Played. The owner: "skipping music and laggy gameplay" | 88.2 s, 14 dry (9.52 a minute) |
+| 004 | PenPen TriIcelon (US), row | Played | 65.3 s, 0 dry |
+| 005 | Monaco Grand Prix (US), row | Report saved | **none**: 1 KiB of audio |
+| 006 | Hydro Thunder (PAL), row | **Stop page 0x100**, no report saved | none saved |
+| 007 | PenPen (PAL), row | Played. The owner: "the screen shifting issue" | 94.5 s, 0 dry |
+| 008 | Monaco GP Racing Simulation 2 On-line (PAL), again | Played | 51.7 s, 4 dry (4.64 a minute) |
+| 009 | Unreal Tournament (PAL), control | Played. The owner: no music "until I changed the volume" | 148.7 s, 0 dry |
+| 010 | Unreal Tournament (US), direct start again | Played | 175.2 s, 0 dry |
+
+Not run: NFL Blitz 2001 (the owner forgot it), Monaco Grand Prix Racing
+Simulation 2 (PAL, 17701D; the On-line disc ran twice instead), and run
+11, Unreal Tournament (US) with CD music Off (that reader writes no
+survey record, and the owner did not say).
+
+### F-2: the direct start works [console]
+
+- Both Unreal Tournament (US) launches played with music, 0 rings dry, and
+  3 streams each ended for a read of the game's (its loads in play).
+- By F-2 5.10 that is "plays with its music": later launcher discs go
+  through F-2 6's review, one K-UI commit each. Their game programs are
+  not on hand (Looney Tunes Space Race, Rogue Spear).
+
+### F-1: two rows play, one is silent, one stops [console]
+
+- **PenPen TriIcelon (US) and PenPen (PAL)**: play with music, 0 dry.
+  PenPen PAL's shifting picture is F-1 7.9's "distorted or rolling PAL
+  picture": the TV's 50/60 Hz, not the reader.
+- **Monaco Grand Prix (US)**: started and saved a report, so the row's
+  hook passed. The music did not play [record]:
+  - 3 PLAY requests, 0 key-ons, 1 KiB of audio, the output stuck in
+    "priming";
+  - 19 streams begun, 2337 not begun. "Not begun" counts streams with no
+    interrupt route or no free channel (`include/kui/toy_cdda_mail.h`);
+  - the game holds both spare timers (TMU1 and TMU2 "not taken again").
+  Why the streams were not begun is not diagnosed. F-1 7.9 has no row for
+  a silent game.
+- **Hydro Thunder (PAL)**: the reader's page, code `0x100`, with SP
+  `8C007F7C`. Page values in
+  [owner-notes.txt](evidence/cdda-f1-f2-round-1/console-2026-12-11/owner-notes.txt).
+  - SP `8C007F7C` is the disc dispatch's own stop, as decoded for
+    Freestyle ([freestyle-low-keep-result.md](freestyle-low-keep-result.md),
+    "Which code stopped"): a card read failed with no CD music stream
+    running, a request was refused, or the game called a disc function
+    the reader does not handle [code, from that decode]. The stop routine
+    sits at the same address, `8C005AD0`, in the round 3 build maps; the
+    dispatch's stack depth was not derived again for `2169b7ca8619`.
+  - AT, VALUE and EXPECT are the worker's last read of the controller
+    port's DMA status; the register rows are old stack words. Neither
+    names the call.
+  - F-1 7.9 lists 0x100 only as the exit stop. This is the dispatch
+    stop, which 7.9 does not list. By F-1 13 that is a diagnosis for
+    Fable at max, with the owner's go-ahead first.
+  - When it came (start, menu or race) is not known.
+
+### The controls [console]
+
+- **KOF Dream Match 1999**: as before.
+- **Monaco GP Racing Simulation 2 On-line**: not a row; this K-UI does
+  not change its route. Its music ran dry 9.52 and 4.64 times a minute,
+  and all 506 and 300 of its streams began without a spare timer of the
+  game's (Test 104's rule). 389 and 201 card blocks were read again. No
+  earlier saved report of its music was found to compare with: the 5
+  December put-back run saved none for it. That this is what the owner
+  heard as skipping is an inference, and so is a link to the missing
+  timer.
+- **Unreal Tournament (PAL)**: the report shows 148.7 s of music, 0 dry.
+  That the music was silent until the volume was changed does not show
+  in the report [inference: a volume setting, the game's or the TV's;
+  not checked].
+
+### What the round decides
+
+- F-2: the direct start holds for Unreal Tournament (US).
+- F-1: the method holds for the PenPen rows. Monaco Grand Prix (US) and
+  Hydro Thunder (PAL) pass the hook and then fail, F-1 7.10's third case
+  ("a row launches and fails later"): each is its own game's fault class.
+  Neither is diagnosed.
+- Not decided: NFL Blitz 2001 and Monaco GP Racing Simulation 2 (PAL)
+  were not run.
+
 ## Not established
 
-- Nothing ran on a console.
+- Run on a console 11 December; see the result above for what it did
+  not cover.
 - `tests/test_games_native_witness.py` fails at the base commit, in code
   neither change touches. It is not in either spec's checks and was not
   investigated.

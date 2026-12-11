@@ -1,0 +1,27 @@
+The owner, 11 December 2026, with KUI/SURVEY/STREAM.TXT
+(SHA-256 893bd584eb385524b42ecf7b58decd37597ced3c76296bf3dc80b28b4c4282d9)
+and two phone photos of a stop page on Hydro Thunder (PAL). The photos are
+not kept in the repository; the page is transcribed below.
+
+The owner's words:
+"Alright so Monaco 2 kind of handled like garbage - skipping music and laggy
+gameplay. Hydro Thunder threw an error (attached). PenPen Pal had the screen
+shifting issue. Forgot to run NFL. Everything else handled relatively okay,
+though I think Unreal Tournament Pal did not play music until I changed the
+volume."
+
+Not stated: when the Hydro Thunder page came (start, menu or race); whether
+run 11 (Unreal Tournament US, CD music Off) was done; why Sega Smash Pack
+Volume 1 was launched (slot 002) and how it went; the settings of each run.
+
+The Hydro Thunder page, as photographed:
+  BUILD          2169B7CA8619
+  FAULT CODE     0x100
+  AT             A05F6C18
+  VALUE          00000000
+  EXPECT         FFFFFFFF
+  RESULT         0
+  HEAP RESTARTS  0
+  GAME PR R14 R13 R12 R11   8C006D8A 8C0052B0 00000008 00000005 8C00F1BC
+  R10 R9 R8 SP FROM          8C006E8A 8C404B80 00000004 8C007F7C 00000415
+  R12 NOT IN RAM

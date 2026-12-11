@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-F1-F2-Round-1-11DEC2026-0723-CST-70cec325e38a.zip (11 December 2026, 07:23 CST), docs/cdda-f1-f2-round-1-delivery.md: K-UI only, the CD music reader stays 2169b7ca8619; CONTROL/ is 1ea24df141e9",
   "test": "F-1 and F-2 round 1 (docs/cdda-f1-f2-round-1-delivery.md): CD music On, Background loading New, Virtual VMU Off; the six start-up pool rows (Hydro Thunder E, Monaco Grand Prix U, Monaco Grand Prix Racing Simulation 2 E, PenPen E, PenPen TriIcelon U, NFL Blitz 2001 U) are expected to start with the CD music reader 2169b7ca8619, and Unreal Tournament (US) by a direct start of UTDC.BIN; KOF Dream Match 1999 and Unreal Tournament (PAL) as before",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: delivered 11 December 2026, not yet copied by the owner. Until a run names 70cec325e38a, a console result comes from 'previous' (1ea24df141e9)",
+  "seen": "11 December 2026, the owner's run (the owner checks the Diagnostics first line before every run): Unreal Tournament (US) started UTDC.BIN directly, which only this K-UI does (docs/cdda-f1-f2-round-1-delivery.md, Console result)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
