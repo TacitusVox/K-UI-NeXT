@@ -1,0 +1,74 @@
+slot 000 T3101N THE KING OF FIGHTERS DREAM MATCH 1999 build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 5484 PIO 33 WAIT 33 BLK 31800; CD O KEY 4; CD W [0, 1900544, 130416767]
+  CD T ON 110 OFF 0 ST 36; CD TF A 98000001 B 1200000
+  rings run dry 0 in 92.4 s of music: 0.00 a minute
+  29 read again, 33 by programmed transfers
+  programmed reads 40.44 ms
+  the longest heartbeat 2.97 ms
+  the reader's timer (Test 104): 110 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+slot 001 T15125N UNREAL TOURNAMENT build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 7359 PIO 58 WAIT 58 BLK 42675; CD O KEY 2; CD W [0, 3670016, 213517807]
+  CD T ON 238 OFF 0 ST 36; CD TF A 98000001 B 200000
+  rings run dry 0 in 124.0 s of music: 0.00 a minute
+  56 read again, 58 by programmed transfers
+  programmed reads 71.36 ms
+  the longest heartbeat 2.93 ms
+  the reader's timer (Test 104): 238 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+slot 002 MK-51146: no CD report
+slot 003 T-45006D50 MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 5378 PIO 404 WAIT 404 BLK 29990; CD O KEY 15; CD W [0, 25493504, 127010773]
+  CD T ON 0 OFF 506 ST 6; CD TF A 80000007 B 1240000
+  rings run dry 14 in 88.2 s of music: 9.52 a minute
+  389 read again, 404 by programmed transfers
+  programmed reads 495.33 ms
+  the longest heartbeat 2.97 ms
+  the reader's timer (Test 104): 0 streams begun with a spare timer of the game's, 506 without one; a stream has had: none; not taken again in this session: TMU1 and TMU2
+slot 004 T15105N PENPEN TRIICELON build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 3859 PIO 19 WAIT 19 BLK 22479; CD O KEY 5; CD W [0, 917504, 93323344]
+  CD T ON 43 OFF 0 ST 36; CD TF A 98000001 B 200000
+  rings run dry 0 in 65.3 s of music: 0.00 a minute
+  14 read again, 19 by programmed transfers
+  programmed reads 23.50 ms
+  the longest heartbeat 2.95 ms
+  the reader's timer (Test 104): 43 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+slot 005 17701N MONACO GRAND PRIX build 2169b7ca8619
+  CD C: DCL 2337 ERR 0 HB 2340 PIO 3 WAIT 3 BLK 0; CD O KEY 0; CD W [0, 0, 0]
+  CD T ON 0 OFF 19 ST 6; CD TF A 80000003 B 200000
+  rings run dry 0 in 0.0 s of music: 0.00 a minute
+  0 read again, 3 by programmed transfers
+  programmed reads 3.69 ms
+  the longest heartbeat 1.10 ms
+  the reader's timer (Test 104): 0 streams begun with a spare timer of the game's, 19 without one; a stream has had: none; not taken again in this session: TMU1 and TMU2
+slot 006 T-9702D-50: no CD report
+slot 007 T15103D PENPEN build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 4673 PIO 36 WAIT 36 BLK 32510; CD O KEY 6; CD W [0, 1966080, 136249555]
+  CD T ON 58 OFF 0 ST 36; CD TF A 98000001 B 200000
+  rings run dry 0 in 94.5 s of music: 0.00 a minute
+  30 read again, 36 by programmed transfers
+  programmed reads 58.95 ms
+  the longest heartbeat 2.95 ms
+  the reader's timer (Test 104): 58 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+slot 008 T-45006D50 MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 3118 PIO 205 WAIT 206 BLK 17614; CD O KEY 5; CD W [0, 13172736, 75301966]
+  CD T ON 0 OFF 300 ST 6; CD TF A 80000007 B 1240000
+  rings run dry 4 in 51.7 s of music: 4.64 a minute
+  201 read again, 205 by programmed transfers
+  programmed reads 251.46 ms
+  the longest heartbeat 2.92 ms
+  the reader's timer (Test 104): 0 streams begun with a spare timer of the game's, 300 without one; a stream has had: none; not taken again in this session: TMU1 and TMU2
+slot 009 T15113D UNREAL TOURNAMENT build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 8786 PIO 66 WAIT 66 BLK 51182; CD O KEY 4; CD W [0, 4063232, 242681226]
+  CD T ON 459 OFF 0 ST 36; CD TF A 98000001 B 1200000
+  rings run dry 0 in 148.7 s of music: 0.00 a minute
+  62 read again, 66 by programmed transfers
+  programmed reads 80.84 ms
+  the longest heartbeat 2.91 ms
+  the reader's timer (Test 104): 459 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2
+slot 010 T15125N UNREAL TOURNAMENT build 2169b7ca8619
+  CD C: DCL 0 ERR 0 HB 10377 PIO 87 WAIT 88 BLK 60273; CD O KEY 4; CD W [0, 5505024, 293799901]
+  CD T ON 468 OFF 0 ST 36; CD TF A 98000001 B 1200000
+  rings run dry 0 in 175.2 s of music: 0.00 a minute
+  84 read again, 87 by programmed transfers
+  programmed reads 107.19 ms
+  the longest heartbeat 2.97 ms
+  the reader's timer (Test 104): 468 streams begun with a spare timer of the game's, 0 without one; a stream has had: TMU1; not taken again in this session: TMU2

@@ -1,0 +1,76 @@
+8c070e24 ldc r14,vbr
+8c0754f8 ldc r14,vbr
+8c0b8120 ldc r13,vbr
+8c0b842c ldc r13,vbr
+8c0b8778 ldc r13,vbr
+8c0cd180 mov.l #ffd80000 (TOCR),r2
+8c0cd184 mov.l #ffd80010 (TCR0),r1
+8c0cd18a mov.l #ffd80004 (TSTR),r6
+8c0cd194 mov.l #ffd80008 (TCOR0),r3
+8c0cd1c6 mov.l #ffd80018 (TCNT1),r1
+8c0cd1d4 mov.l #ffd80018 (TCNT1),r1
+8c0ed9b4 ldc r1,vbr
+8c0ff394 ldc r2,vbr
+8c0ff522 ldc r3,vbr
+8c0ff568 ldc r2,vbr
+8c0ff6da ldc r3,vbr
+8c0ff778 ldc r4,vbr
+8c0ff7c0 ldc r4,vbr
+8c0ffa7c ldc r5,vbr
+8c0ffaa0 ldc r5,vbr
+8c1043f8 ldc r2,vbr
+8c104408 ldc r2,vbr
+8c104418 ldc r2,vbr
+8c105834 ldc r3,vbr
+8c105fea ldc r4,vbr
+8c106046 ldc r15,vbr
+8c1069e8 ldc r3,vbr
+8c106a60 ldc r3,vbr
+8c10deda mov.l #ffd8000c (TCNT0),r0
+8c10fd28 mov.l #ffe00000 (SCSMR1),r3
+8c10fed2 mov.l #ffd00000 (ICR),r3
+8c114cf8 mov.l #ffd80000 (TOCR),r2
+8c114cfe mov.l #ffd80004 (TSTR),r4
+8c114d06 mov.l #ffd80010 (TCR0),r1
+8c114d0c mov.l #ffd80008 (TCOR0),r3
+8c114d1e mov.l #ffd8000c (TCNT0),r2
+8c114d84 mov.l #ffd80004 (TSTR),r13
+8c114d90 mov.l #ffd80000 (TOCR),r3
+8c114d9c mov.l #ffd8001c (TCR1),r14
+8c114dbe mov.l #ffd00004 (IPRA),r6
+8c114dd0 mov.l #ffd80014 (TCOR1),r3
+8c114dd4 mov.l #ffd80018 (TCNT1),r2
+8c114dfe mov.l #ffd80004 (TSTR),r3
+8c114e54 mov.l #ffd80004 (TSTR),r3
+8c114e5c mov.l #ffd8001c (TCR1),r4
+8c114e78 mov.l #ffd80004 (TSTR),r3
+8c114e80 mov.l #ffd80028 (TCR2),r4
+8c114e9c mov.l #ffd80000 (TOCR),r1
+8c114ea2 mov.l #ffd80004 (TSTR),r3
+8c114eac mov.l #ffd80004 (TSTR),r3
+8c114eb8 mov.l #ffd80004 (TSTR),r7
+8c114ec0 mov.l #ffd80028 (TCR2),r6
+8c114ee2 mov.l #ffd00004 (IPRA),r5
+8c114efc mov.l #ffd80000 (TOCR),r2
+8c114f22 mov.l #ffd80004 (TSTR),r4
+8c114f2c mov.l #ffd80028 (TCR2),r3
+8c114f8c mov.l #ffd80004 (TSTR),r5
+8c114f96 mov.l #ffd80028 (TCR2),r7
+8c114fa6 mov.l #ffd80004 (TSTR),r5
+8c114fb0 mov.l #ffd80020 (TCOR2),r2
+8c114fb6 mov.l #ffd80024 (TCNT2),r3
+8c114fc0 mov.l #ffd80024 (TCNT2),r2
+8c118f88 ldc r13,vbr
+8c119220 ldc r13,vbr
+8c1193b0 ldc r13,vbr
+8c11f016 mov.l #ffa00040 (DMAOR),r2
+8c120d92 mov.l #ffd8000c (TCNT0),r1
+8c1211ca mov.l #ffd8000c (TCNT0),r1
+8c1216c4 mov.l #ffd8000c (TCNT0),r0
+8c121902 mov.l #ffd8000c (TCNT0),r0
+8c1282fc mov.l #ffd00000 (ICR),r3
+8c128302 mov.l #ffd00004 (IPRA),r2
+8c128306 mov.l #ffd00008 (IPRB),r1
+8c131524 ldc r13,vbr
+8c1316f4 ldc r13,vbr
+8c14da04 ldc r13,vbr
