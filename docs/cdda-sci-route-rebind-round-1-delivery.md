@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: the serial route re-bind, round 1 (delivery)
 
-Built and packaged 11 December 2026 (CST). Not yet run on a console.
+Built and packaged 11 December 2026 (CST). Run on the console the same day:
+[Console result](#console-result-11-december-2026).
 
 - Spec: [cdda-sci-route-rebind-spec.md](cdda-sci-route-rebind-spec.md).
 - Build checks: [evidence/cdda-sci-route-rebind-round-1](evidence/cdda-sci-route-rebind-round-1/).
@@ -122,10 +123,56 @@ Background loading New, CD music On, Virtual VMU Off:
 Skips in Monaco's music are expected (no spare timer). Reading a result:
 the spec's section 7.3.
 
+## Console result, 11 December 2026
+
+Report file ID `6DF2D6E72119CA60BAE8E2C8A4DF2C2E`, 4 of 100 slots, every
+slot build `e6a7c70c3103` ([evidence](evidence/cdda-sci-route-rebind-round-1/console-2026-12-11/):
+`STREAM.TXT`, `survey-read.txt`, `report-decoded.txt`, `owner-notes.txt`).
+K-UI: `70cec325e38a`, by the owner's usual check.
+
+| Slot | Disc | Music | Rings dry | Streams not begun | Timer | The serial route |
+|---|---|---|---|---|---|---|
+| 000 | KOF Dream Match 1999 (US) | 85.7 s | 0 | 0 | 111 with TMU1 | No line (no re-bind) |
+| 001 | Monaco Grand Prix (US, 17701N) | 93.6 s | 1 (0.64 a minute) | 0 | 161 without | **Bound again 3 times; no refusal** |
+| 002 | Monaco GP RS2 On-line (PAL, T-45006D50) | 69.6 s | 8 (6.90 a minute) | 0 | 453 without | No line |
+| 003 | Boku Doraemon | none (asks for no track) | | 0 | 183 with TMU1 | No line |
+
+[count]
+
+- **Monaco Grand Prix (US) plays music.** On 11 December with
+  `2169b7ca8619` it had 2,337 streams not begun and 1 KiB of audio; now
+  0 not begun, first error 0000, 32,113 card blocks handed on, 4
+  key-ons, the output playing. The reader bound the route again 3 times
+  and was never refused. [count] The owner: "In US Monaco, audio cut out
+  once or twice"; the report has one ring run dry. [count, inference]
+- **The mechanism is confirmed on the console**: the re-bind acted, and
+  only in the game that sets up twice. [count, inference]
+- **KOF is unchanged**: no re-bind line, 0 dry, timer TMU1 as before
+  (11 December: 92.4 s, 0 dry). The owner: "unchanged in KOF (which was
+  fine)". [count]
+- **The PAL disc run was On-line, not 17701D.** On-line sets up once
+  (the Monaco study), so no re-bind is expected and none came. Its rate,
+  6.90 dry a minute, lies between its two 11 December runs (9.52 and
+  4.64) [count]. The owner: dropouts "somewhat infrequent - usually when
+  a lot of cars had bunched together on the track". 17701D's double
+  set-up is still untried on the console.
+- **"Gameplay was a lot better in the Monaco games."** Not explained by
+  the reports: On-line's reader behaviour did not change (no re-bind).
+  Not measured; no timing was asked for. [inference]
+- **Boku Doraemon** saved its report with no page. No re-bind line, so
+  the start again either did not refill the two entries or no stream
+  start followed it; the report cannot say which. [count, inference]
+
+What it decides (spec 7.4): Monaco plays music, so `e6a7c70c3103`
+becomes the CD music reader ([accepted-progress](accepted-progress.md)).
+Next in the owner's order: the study of streams without a timer, for
+the skips. Not started.
+
 ## Not established
 
-- Nothing has run on a console. Until it does, `2169b7ca8619` stays the
-  accepted CD music reader.
+- 17701D (Monaco GP RS2, PAL, plain) on the console.
+- Why play felt better in the Monaco games.
+- Whether Doraemon's start again refilled the table.
 - Everything in the spec's section 9 still holds, apart from the sizes,
   now measured above.
 - The independent read's four host-test notes are not closed.

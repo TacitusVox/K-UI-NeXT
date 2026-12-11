@@ -1,0 +1,5 @@
+docs/evidence/cdda-sci-route-rebind-round-1/console-2026-12-11/STREAM.TXT: ID 6DF2D6E72119CA60BAE8E2C8A4DF2C2E, 4 of 100 slots used
+slot 000: report saved: T3101N THE KING OF FIGHTERS DREAM MATCH 1999 (build e6a7c70c3103; source 1; tracks 43, CD music tracks 39); cleared 8C2528E4-8CE00000 in 10 VB
+slot 001: report saved: 17701N MONACO GRAND PRIX (build e6a7c70c3103; source 1; tracks 23, CD music tracks 19); cleared 8C165B64-8CE00000 in 10 VB
+slot 002: report saved: T-45006D50 MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE (build e6a7c70c3103; source 1; tracks 21, CD music tracks 17); cleared 8C20EEE4-8CE00000 in 9 VB
+slot 003: report saved: T41802M BOKU DORAEMON (build e6a7c70c3103; source 1; tracks 5, CD music tracks 1); cleared 8C0FECE4-8CE00000 in 11 VB

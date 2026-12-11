@@ -128,6 +128,21 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, the serial route re-bind: on the console 11 December, e6a7c70c3103, 2026-12-11
+
+Four reports from build `e6a7c70c3103`, K-UI `70cec325e38a`
+([delivery and result](cdda-sci-route-rebind-round-1-delivery.md)).
+Monaco Grand Prix (US) now plays CD music: 93.6 s, 0 streams not begun
+(2,337 with `2169b7ca8619`), the route bound again 3 times with no
+refusal, one ring run dry; the owner heard it cut out once or twice.
+KOF Dream Match 1999: unchanged, no re-bind. Monaco GP RS2 On-line
+(PAL): no re-bind, 6.90 dry a minute, within its earlier runs. Boku
+Doraemon: no page. **`e6a7c70c3103` is the accepted CD music reader,**
+SHA-256 `3fc2e406729e292e3d7377002904cef95cba37b79441ea6ea218b4f9a02e6844`,
+payload CRC32 `37D7A327`; it supersedes `2169b7ca8619`. Not established:
+Monaco GP RS2 (PAL, 17701D) on the console; the skips of streams without
+a spare timer.
+
 ## CD music reader, the EDC rule (Test 105): on the console 5 December, 0b7ba38f8142, 2026-12-05
 
 Seven reports from build `0b7ba38f8142`
