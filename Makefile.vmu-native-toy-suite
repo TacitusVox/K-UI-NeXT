@@ -95,6 +95,12 @@ TOY_WIRE_SHUT ?= 0
 # with the low reader's callback again where the game's SDK has filled its
 # table anew at the saved vector base. On Test 104's memory and page.
 TOY_ROUTE_REBIND ?= 0
+# The polled fixed wait (docs/cdda-no-timer-stream-study.md, section 6): on
+# Test 101's WAIT, the audio's card stream answers every byte lost inside a
+# run with the fixed wait whether or not it has a timer. Without one the wait
+# ends at the first call that passes by after its time, by the game's clock
+# (Test 79's TITLES). The movie window's stream keeps its rule.
+TOY_CDDA_WAIT_ALL ?= 0
 # The exit rules' record forms (docs/cdda-group-b-exit-study.md, "Round 1's
 # spec"): the stage replays and the worker accepts a record of exit family 12
 # to 17 that K-UI hands them, and the entry publishes which. No rule code:
@@ -1004,6 +1010,21 @@ TOY_WIRE_TICK_FLAG += $(TOY_CDDA_WAIT_FLAGS)
 else ifneq ($(TOY_CDDA_WAIT),0)
 $(error TOY_CDDA_WAIT must be 0 or 1)
 endif
+ifeq ($(TOY_CDDA_WAIT_ALL),1)
+# The polled fixed wait: see above. The auxiliary's behaviour only.
+ifneq ($(TOY_CDDA_WAIT),1)
+$(error TOY_CDDA_WAIT_ALL extends Test 101's fixed wait: use TOY_CDDA_WAIT=1)
+endif
+ifneq ($(TOY_WIRE_TITLES),1)
+$(error TOY_CDDA_WAIT_ALL ends a wait without a timer by the game's clock: use TOY_WIRE_TITLES=1)
+endif
+TOY_CDDA_WAIT_ALL_FLAGS := -DKUI_TOY_CDDA_WAIT_ALL=1
+NATIVE_FLAGS += $(TOY_CDDA_WAIT_ALL_FLAGS)
+TOY_MOVIE_TEST_FLAGS += $(TOY_CDDA_WAIT_ALL_FLAGS)
+TOY_WIRE_TICK_FLAG += $(TOY_CDDA_WAIT_ALL_FLAGS)
+else ifneq ($(TOY_CDDA_WAIT_ALL),0)
+$(error TOY_CDDA_WAIT_ALL must be 0 or 1)
+endif
 ifeq ($(TOY_WIRE_SAVE),1)
 # The stage alone is told, and it alone gains sources: the survey's file
 # format and the read-only lookup of its file. No other part's compilation
@@ -1227,7 +1248,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
 
 $(BUILD)/toy-suite-config: force-mode-config
 	@mkdir -p $(BUILD)
-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') > $@.tmp
+	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') > $@.tmp
 	@cmp -s $@.tmp $@ || cp $@.tmp $@
 	@rm -f $@.tmp
 
@@ -1429,7 +1450,7 @@ endif
 	@mkdir -p $(BUILD)
 	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(TOY_WIRE_TICK_FLAG) tests/test_toy_wire_stream.c \
 	 src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream
-	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS) $(TOY_ROUTE_REBIND_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
+	$(HOST_CC) $(TOY_WIRE_HOST_FLAGS) -DKUI_WIRE_STREAM_TEST=1 $(filter-out $(TOY_WIRE_WHOSE_FLAGS) $(TOY_ROUTE_REBIND_FLAGS) $(TOY_CDDA_WAIT_ALL_FLAGS),$(TOY_WIRE_TICK_FLAG)) \
 	 tests/test_toy_wire_stream.c src/loader/toy_wire_stream.c -o $(BUILD)/test-toy-wire-stream-before
 	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-whose.txt $(BUILD)/test-toy-wire-stream > $(BUILD)/toy-wire-stream-whose.txt
 	ASAN_OPTIONS=detect_leaks=0 KUI_WIRE_WRITE_LOG=$(BUILD)/toy-wire-writes-before.txt $(BUILD)/test-toy-wire-stream-before > $(BUILD)/toy-wire-stream-before.txt
@@ -1470,7 +1491,7 @@ endif
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) $(TOY_CDDA_CARD_QUIET) \
 	 $(TOY_CDDA_CARD_OFF) BUILD=$(BUILD)/quiet-test84 toy-wire-integration-host-test > $(BUILD)/quiet-test84/log.txt
 	env -u MAKEFLAGS -u MFLAGS $(MAKE) -f Makefile.vmu-native-toy-suite $(TOY_WIRE_EVERY_SWITCH) $(TOY_CDDA_CARD_QUIET) \
-	 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=$(TOY_CDDA_YIELD) TOY_CDDA_WAIT=$(TOY_CDDA_WAIT) BUILD=$(BUILD)/quiet-test85 toy-wire-integration-host-test > $(BUILD)/quiet-test85/log.txt
+	 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=$(TOY_CDDA_YIELD) TOY_CDDA_WAIT=$(TOY_CDDA_WAIT) TOY_CDDA_WAIT_ALL=$(TOY_CDDA_WAIT_ALL) BUILD=$(BUILD)/quiet-test85 toy-wire-integration-host-test > $(BUILD)/quiet-test85/log.txt
 	python3 tests/test_toy_cdda_card_quiet.py $(BUILD)/quiet-test84/log.txt $(BUILD)/quiet-test85/log.txt
 # Card Tools' own admission of the packaged module bytes.
 toy-wire-package-test: $(BUILD)/retail-toy-test-$(TOY_WIRE_TEST).kui
@@ -1524,7 +1545,7 @@ TOY_CDDA_PARTS_READER = $(BUILD)/parts-test83
 # Command-line switches reach a sub-make through its environment: each is
 # said off.
 TOY_CDDA_CARD_OFF = TOY_CDDA_CARD=0 TOY_CDDA_YIELD=0 TOY_CDDA_OUTPUT=0 TOY_CDDA_VOLUME=0 TOY_CDDA_ADPCM=0 TOY_CDDA_SPARE=0 \
- TOY_CDDA_AUDIO64=0 TOY_CDDA_RETURN=0 TOY_CDDA_LEND=0 TOY_CDDA_WAIT=0
+ TOY_CDDA_AUDIO64=0 TOY_CDDA_RETURN=0 TOY_CDDA_LEND=0 TOY_CDDA_WAIT=0 TOY_CDDA_WAIT_ALL=0
 TOY_CDDA_PARTS_YIELD = $(BUILD)/parts-test85-card
 TOY_CDDA_OFF = TOY_CDDA_ROOM=0 TOY_CDDA_HOOK=0 TOY_CDDA_DRIVE=0 TOY_CDDA_KEEP=0 TOY_CDDA_PICKUP=0 TOY_CDDA_SURVEY=0 $(TOY_CDDA_CARD_OFF)
 # Test 92's switch is this recipe's own: the builds of Tests 83 and 84 are said

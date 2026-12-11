@@ -538,11 +538,24 @@ static void cd_lost(unsigned kind) {
  * for a stream that found no timer, whose take-over leaves it the ladder).
  * Test 101's stream with its timer waits 2,048 ticks behind the first lost
  * byte: the burst passes, the block is rebuilt and handed on, and the
- * stream is never given up. The consumer has the image's bytes either way. */
+ * stream is never given up. With the polled fixed wait (WAIT_ALL) the
+ * stream that found no timer waits the same 2,048 ticks, by the game's
+ * clock, and the first call that passes by after them ends the wait: no
+ * timer is armed, and the block is rebuilt too. The consumer has the
+ * image's bytes either way. */
 static void cd_burst(bool timer) {
     cd_open();
     const struct kui_toy_cdda_mail *mail = &kui_toy_cdda_mail;
     if(!timer) wx.tstr = 7u; /* both spare timers run for the game */
+#if KUI_TOY_CDDA_WAIT_ALL
+    /* Without a timer the wait is reckoned by the game's clock, the one the
+     * heartbeat sees. The spare timers as the game left them, to show the
+     * stream writes none of them. */
+    if(!timer) wire_clock_shared = true;
+    const uint16_t tcr[3] = {wx.tcr[0], wx.tcr[1], wx.tcr[2]};
+    const uint32_t tcor[3] = {wx.tcor[0], wx.tcor[1], wx.tcor[2]}, tcnt[3] = {wx.tcnt[0], wx.tcnt[1], wx.tcnt[2]};
+    const uint16_t ipra = wx.ipra;
+#endif
     cut_lba = cd_tracks[cd_a - 1u].first_block + 40u;
     cut_index = 100u;
     cut_burst = 30u;
@@ -553,12 +566,21 @@ static void cd_burst(bool timer) {
     cd_counts();
     /* A stream that found no timer is answered by none. */
     if(!timer) CHECK(!timers);
-    if(KUI_TOY_CDDA_WAIT && timer) {
+    if(KUI_TOY_CDDA_WAIT && (timer || KUI_TOY_CDDA_WAIT_ALL)) {
         CHECK(mail->rebuilt >= 1u && !mail->rereads && !mail->wire.holed && mail->seek_blocks == 1u &&
             mail->wire.starts == 1u && !mail->other_halts);
         /* One byte lost inside a run, and one wait for it, of the fixed
          * length: the model's clock gives each look at it three ticks. */
-        CHECK(mail->wire.cuts == 1u && mail->wire.waits == 1u && timers == 1u);
+        CHECK(mail->wire.cuts == 1u && mail->wire.waits == 1u && timers == (timer ? 1u : 0u));
+#if KUI_TOY_CDDA_WAIT_ALL
+        if(!timer) {
+            /* Ended by the clock (wire_waited), its whole length; no timer
+             * was armed, started or written, nor its priority. */
+            CHECK(mail->wire.wait_ticks >= KUI_WIRE_FIXED_WAIT && wx.tstr == 7u && wx.ipra == ipra);
+            for(unsigned k = 0u; k < 3u; ++k)
+                CHECK(wx.tcr[k] == tcr[k] && wx.tcor[k] == tcor[k] && wx.tcnt[k] == tcnt[k]);
+        }
+#endif
     } else {
         CHECK(mail->rereads == 1u && mail->wire.holed == 1u && mail->seek_blocks == 2u && mail->wire.starts == 2u &&
             mail->other_halts == 1u);
@@ -1891,7 +1913,10 @@ static void cd_scenarios(void) {
     cd_lost_at_piece_end();
     cd_burst(true);
     cd_burst(false);
-    printf("  a burst of two holds 30 bytes apart far into a run: %s\n", KUI_TOY_CDDA_WAIT ?
+    printf("  a burst of two holds 30 bytes apart far into a run: %s\n", KUI_TOY_CDDA_WAIT_ALL ?
+        "Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; "
+        "one that found no timer waits the same fixed time by the game's clock, ended at the next call after it "
+        "with no timer armed, and the block is rebuilt and handed on too" : KUI_TOY_CDDA_WAIT ?
         "Test 101's stream with its timer waits behind the first lost byte, and the block is rebuilt and handed on; "
         "one that found no timer keeps the ladder, and the block is read again" :
         "the block loses two bytes and is read again, with a timer and without");

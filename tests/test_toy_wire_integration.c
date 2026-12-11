@@ -323,6 +323,13 @@ static unsigned cut_again;
  * the first lost byte lets the second hold pass with nothing to lose. */
 static unsigned cut_burst;
 static bool cut_bursting;
+#if KUI_TOY_CDDA_WAIT_ALL
+/* The polled fixed wait: a burst also passes in time. Behind a first hold,
+ * once the stream's clock has moved the fixed wait's length, the second
+ * hold is over; a stream without a timer has waited it out by the clock. */
+static uint32_t burst_tick;
+static uint32_t burst_clock(void) { return wire_clock_shared ? clock_counter : wx.tcnt0; }
+#endif
 /* This many streams lose their second byte: the first is held in the
  * receiver and the next overruns, ahead of the stream's first token. */
 static unsigned first_cuts;
@@ -346,12 +353,20 @@ static bool stall(void) {
         m.late_take = true;
         return true;
     }
+#if KUI_TOY_CDDA_WAIT_ALL
+    if(cut_bursting && burst_tick - burst_clock() >= KUI_WIRE_FIXED_WAIT) {cut_lba = 0u; cut_bursting = false;}
+#endif
     if(cut_lba && card.streaming && card.lba == cut_lba && card.frame >= card.gap + 2u) {
         /* The byte just clocked out is this data index of the block. */
         const unsigned at = card.frame - card.gap - 2u;
         if(at + 1u == cut_index) return true;
         if(at == cut_index) {
-            if(cut_burst) {cut_index += cut_burst; cut_burst = 0u; cut_bursting = true;}
+            if(cut_burst) {
+                cut_index += cut_burst; cut_burst = 0u; cut_bursting = true;
+#if KUI_TOY_CDDA_WAIT_ALL
+                burst_tick = burst_clock();
+#endif
+            }
             else if(cut_again) {cut_index = cut_again; cut_again = 0u;}
             else {cut_lba = 0u; cut_bursting = false;}
             return true;

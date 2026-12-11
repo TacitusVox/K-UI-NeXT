@@ -402,6 +402,21 @@ enum {
 #if KUI_TOY_CDDA_WAIT && !KUI_TOY_WIRE_TIMER
 #error "Test 101 builds on Test 81"
 #endif
+/* The polled fixed wait (docs/cdda-no-timer-stream-study.md, section 6), on
+ * Test 101: the audio's card stream answers every byte lost inside a run
+ * with the fixed wait whether or not it has a timer. Without one the wait
+ * ends at the first call that passes by after its time, by the game's clock
+ * (Test 79's TITLES, wire_waited); no timer is armed. The movie window's
+ * stream keeps its rule. */
+#ifndef KUI_TOY_CDDA_WAIT_ALL
+#define KUI_TOY_CDDA_WAIT_ALL 0
+#endif
+#if KUI_TOY_CDDA_WAIT_ALL != 0 && KUI_TOY_CDDA_WAIT_ALL != 1
+#error "KUI_TOY_CDDA_WAIT_ALL must be 0 or 1"
+#endif
+#if KUI_TOY_CDDA_WAIT_ALL && !(KUI_TOY_CDDA_WAIT && KUI_TOY_WIRE_TITLES)
+#error "The polled fixed wait extends Test 101's WAIT and ends its waits by the game's clock: use TOY_CDDA_WAIT=1 and TOY_WIRE_TITLES=1"
+#endif
 /* Test 76's parts (the switch itself is above, with LATER's default):
  *   QUIT   a stream given up while it receives is ended at once, where it
  *          was waited out, with interrupts held off, until its run's next

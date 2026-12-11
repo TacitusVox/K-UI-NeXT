@@ -187,7 +187,15 @@ static void toy_cdda_take_over(kui_retail_async_region_type *r,struct kui_toy_cd
     /* Test 101: with a timer to end it, every cut of the audio's stream is
      * answered with one fixed wait (toy_wire_stream.h). Without one a wait
      * ends only when a call passes by: that stream keeps the ladder. */
+#if KUI_TOY_CDDA_WAIT_ALL
+    /* The polled fixed wait (docs/cdda-no-timer-stream-study.md, 6.1):
+     * every audio stream, with a timer or without. Without one the wait
+     * ends at the first call that passes by after its time, by the game's
+     * clock (kui_wire_service, wire_waited); no timer is armed. */
+    w->backoff=KUI_WIRE_FIXED_WAIT;
+#else
     if(w->mode)w->backoff=KUI_WIRE_FIXED_WAIT;
+#endif
 #endif
     /* The resident passes the SCI's interrupt on, and keeps its level,
      * exactly while its stream is in this state. */
