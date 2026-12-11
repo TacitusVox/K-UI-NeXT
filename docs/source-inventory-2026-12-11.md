@@ -34,8 +34,9 @@ Evidence levels:
 - **The `toy_*` family is shipped.** The CD music reader on the card is
   built by `Makefile.vmu-native-toy-suite`. 85 `toy` files are SHIPPED,
   22 are not.
-- **Two installed recipes do not compile at `4e721153`:** the Smash Swirl
-  and VC2 children (details under Limits).
+- **Two installed recipes did not compile at `4e721153`:** the Smash Swirl
+  and VC2 children (details under Limits). **Fixed in `2335207c`** (see the
+  correction there).
 - **Any deletion under `src/loader/`, `src/bootstage/` or a non-test
   `Makefile.*` changes `reader_inputs_sha256`** in
   `config/distribution.json` (`tools/stage_distribution.py`,
@@ -277,6 +278,19 @@ one behaviour change per commit with its own console comparison.
   others, the probes and `tools.kui` from `d3c8472d`, the boot CD from
   `0e4ab5a5`. This inventory lists the inputs of the same recipes at
   `4e721153`. It did not compare output bytes with the delivered ones.
+- **Correction, 11 December 2026 (`2335207c`).** Of the two errors below:
+  - `smash_card_receipt` undeclared came from this inventory's own build. It
+    left out `SMASH_CARD_SESSION=1`, which the recipe needs
+    (`docs/smash-card-session-build.md`, the table of the four collection
+    builds). That table is the Smash recipe; it is not only inferred from
+    Makefile names.
+  - `ip` undeclared was real: the automatic VGA stage (`5032d31d`) was
+    switched on for the CE children. `2335207c` excludes them, as the
+    collection's other roles already were.
+  - With the documented options all four Smash roles build at `2335207c`.
+    Their sizes differ from the accepted `cc81e63ca4d2` stages (the source
+    has moved since 6 November), and the 39 [build-partial] inputs were not
+    re-classified.
 - **Smash Swirl and VC2 children fail at `4e721153`** [build]:
   `src/loader/vc2_ce_vmu_persist_stage.inc:166` (`smash_card_receipt`
   undeclared) and `src/loader/retail_stage.c:1791` (`ip` undeclared). Their
@@ -302,9 +316,9 @@ one behaviour change per commit with its own console comparison.
 Each step keeps every SHIPPED byte unchanged until the last.
 
 1. **Record the before-image.** Build every installed recipe at the
-   clean-up base (as in this inventory) and keep the output hashes. Decide
-   first what to do about the Smash Swirl and VC2 children, which do not
-   build at `4e721153`.
+   clean-up base (as in this inventory) and keep the output hashes. Build
+   the Smash roles with the options of `docs/smash-card-session-build.md`;
+   they build again from `2335207c`.
 2. **Delete the 4 ORPHAN files** after a `git grep`. Rebuild, compare
    hashes: no change expected.
 3. **Delete whole non-installed recipes with their exclusive sources,
