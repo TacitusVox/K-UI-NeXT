@@ -1,0 +1,13 @@
+image: 30656 bytes at module offset 0x33e80; record: 2672 bytes at 0x3b640, ends 0x3c0b0
+record: magic KUIVRL01, words 1 48 77c0 8000 8c420000 145 a70 b0a12951
+record: header 0x48 bytes, 325 entries of 8 bytes; entries whose offset lies in the front page (below 0x1000): 1 at 0x8
+after the record: 16 zero bytes, then b'KUINVS01' at 0x3c0c0 (0x3c0c0 is a multiple of 32: True)
+auxiliary .front        8c420000 size 0x5d8, ends 8c4205d8
+auxiliary .exports      8c421000 size 0x40, ends 8c421040
+auxiliary .context      ac421040 size 0x740, ends ac421780
+auxiliary .bss          ac421780 size 0x860, ends ac421fe0
+auxiliary .text         8c422000 size 0x5798, ends 8c427798
+auxiliary .rodata       8c427798 size 0xc, ends 8c4277a4
+auxiliary .image_align  8c4277a4 size 0x1c, ends 8c4277c0
+auxiliary .stack        8c427900 size 0x700, ends 8c428000
+low resident: 15868 bytes; word at +36 = 8c007de8; descriptor there: magic 4b535231 version 1 bytes 20 callback 8c0072e4 region word at 8c007e14

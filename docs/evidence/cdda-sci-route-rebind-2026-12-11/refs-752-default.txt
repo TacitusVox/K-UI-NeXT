@@ -1,0 +1,12 @@
+8c13d07c initial word 0102d02c
+  literal words at: 8c12812c 8c13cd18
+  loaded by mov.l at: 8c1280f0 8c13ccf2
+  branched to by: none
+8c13cd9c initial word 4f3361f6
+  literal words at: 8c13cc30 8c13ccc8 8c13cd64 8c13cd98
+  loaded by mov.l at: 8c13cbd6 8c13cca4 8c13cd54 8c13cd88
+  branched to by: none
+8c13cee8 initial word c7646103
+  literal words at: 8c13cc20
+  loaded by mov.l at: 8c13cbc4
+  branched to by: none

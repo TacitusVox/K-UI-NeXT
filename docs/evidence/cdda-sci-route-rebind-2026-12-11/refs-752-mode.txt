@@ -1,0 +1,16 @@
+8c151cac initial word 00000000
+  literal words at: 8c127c58 8c12832c
+  loaded by mov.l at: 8c127abc 8c128266
+  branched to by: none
+8c154fa8 initial word 00000000
+  literal words at: 8c127c5c 8c128328
+  loaded by mov.l at: 8c127ac6 8c128262
+  branched to by: none
+8c127aac initial word 7ffc4f22
+  literal words at: 8c139988
+  loaded by mov.l at: 8c139978
+  branched to by: none
+8c139978 initial word d402d303
+  literal words at: 8c0cb9d4
+  loaded by mov.l at: 8c0cb8d2
+  branched to by: none
