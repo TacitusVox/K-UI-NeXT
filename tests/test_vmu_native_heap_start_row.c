@@ -1,0 +1,174 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The reviewed start-up pool rows' check (docs/cdda-f1-pool-table.md, 7.2
+ * and 7.6 check 1): an authored program and row that pass, with the exact
+ * call record; one refusal for each of the check's eight lines (for line 3
+ * both a proved call and a two-answer call); and the listed-image test.
+ * The table's own rows are checked against the owner's programs by the
+ * build's evidence script. Run by tests/run_native_exit_rules.sh in its
+ * rules, layout and heap states (KUI_NATIVE_EXIT_RULES). */
+#include "../src/core/vmu_native_heap.c"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#if !KUI_VMU_NATIVE_HEAP_REVIEWED
+#error "The start-up pool rows are compiled with the exit rules only"
+#endif
+static unsigned checks;
+#define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
+enum {BYTES=0x3001};
+static _Alignas(8) uint8_t image[BYTES];
+static const uint32_t base=UINT32_C(0x8c010000);
+static void put16(size_t at,uint16_t v) {image[at]=(uint8_t)v;image[at+1]=(uint8_t)(v>>8);}
+static void put32(size_t at,uint32_t v) {put16(at,(uint16_t)v);put16(at+2u,(uint16_t)(v>>16));}
+static void load_literal(size_t op,unsigned reg,size_t at,uint32_t value) {
+    size_t pc=(op+4u)&~3u;CHECK(at>=pc && !(at&3u) && at-pc<=1020u);
+    put16(op,(uint16_t)(0xd000u|(reg<<8)|((at-pc)/4u)));put32(at,value);
+}
+/* The dispatch-table allocator of tests/test_vmu_native_heap.c at 0x800,
+ * its one pointer copy (the slot) at 0x700. */
+static struct kui_vmu_native_heap program(void) {
+    memset(image,0,sizeof(image));
+    for(unsigned i=0;i<sizeof(heap_words)/sizeof(heap_words[0]);i++)
+        put16(0x800u+heap_words[i].offset,heap_words[i].value);
+    const size_t literal_at=(0x800u+0x220u)&~3u;
+    const unsigned op[]={6,8,0xe,0x1a,0x1c,0x2e,0x46,0x4e,0xfa};
+    const unsigned reg[]={2,3,1,4,2,2,5,2,14};
+    const uint32_t value[]={0x0c70002c,0x0c700024,0x0c700028,0x0c700000,
+        0x0c700020,0x0c700024,0x0c6ffffc,0x0c012100,0x0c700020};
+    for(unsigned i=0;i<9u;i++)load_literal(0x800u+op[i],reg[i],literal_at+4u*i,0x80000000u|value[i]);
+    put32(0x2100u,0x8c0108e2u);put32(0x2104u,0x8c0109b0u);
+    put32(0x700u,0x8c010800u);
+    struct kui_vmu_native_heap h;
+    CHECK(kui_vmu_native_heap_discover(image,sizeof(image),base,&h)==KUI_VMU_NATIVE_HEAP_FOUND);
+    CHECK(h.family==KUI_VMU_NATIVE_HEAP_TAIL32 && h.initializer_slot==0x8c010700u && h.initializer_target==0x8c010800u);
+    /* The start-up call: the slot's load into R1 at 0x404, jsr @r1 at 0x406.
+     * Nothing before it sets R4 or R5, so the ordinary proof finds no call. */
+    load_literal(0x404u,1u,0x700u,h.initializer_target);put16(0x406u,0x410bu);put16(0x408u,0x0009u);
+    return h;
+}
+static const struct start_row authored={BYTES,{0},UINT32_C(0x8c010404),UINT32_C(0x8c010406),
+    UINT32_C(0x8c500020),UINT32_C(0x00afffe0)};
+static struct kui_vmu_native_heap_call out;
+static bool row_check(const struct kui_vmu_native_heap *h,const struct start_row *row) {
+    memset(&out,0xa5,sizeof(out));
+    struct kui_vmu_native_heap_call before=out;
+    const bool given=start_row_call(image,sizeof(image),h,row,&out);
+    if(!given)CHECK(!memcmp(&out,&before,sizeof(out)));
+    return given;
+}
+/* A row with one field moved. */
+static struct start_row moved(uint32_t load,uint32_t call,uint32_t begin,uint32_t pool_bytes) {
+    struct start_row row=authored;row.load=load;row.call=call;row.begin=begin;row.pool_bytes=pool_bytes;return row;
+}
+int main(void) {
+    struct kui_vmu_native_heap h=program();
+    struct kui_vmu_native_heap_call ordinary;
+    CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==0);
+    /* The authored row passes, with exactly its record. */
+    CHECK(row_check(&h,&authored));
+    CHECK(out.load==0x8c010404u && out.call==0x8c010406u && out.return_pr==0x8c01040au &&
+        out.entry_begin==0x8c500020u && out.entry_bytes==0x00afffe0u);
+    CHECK(!kui_vmu_native_heap_call_is_tail(&h,&out));
+    /* Line 1: the arguments. */
+    CHECK(!start_row_call(NULL,sizeof(image),&h,&authored,&out));
+    CHECK(!start_row_call(image,sizeof(image),&h,NULL,&out));
+    CHECK(!start_row_call(image,sizeof(image),&h,&authored,NULL));
+    CHECK(!start_row_call(image,sizeof(image),NULL,&authored,&out));
+    {
+        struct kui_vmu_native_heap bad=h;bad.version=0u;CHECK(!row_check(&bad,&authored));
+        bad=h;bad.initializer_slot=bad.initializer_target=0u;CHECK(metadata(&bad) && !row_check(&bad,&authored));
+    }
+    CHECK(!start_row_call(image,sizeof(image)-1u,&h,&authored,&out));
+    CHECK(!start_row_call(image,sizeof(image),&h,&authored,(struct kui_vmu_native_heap_call *)(void *)(image+0x2800u)));
+    /* The public entry: no hash, and an unlisted image. */
+    uint8_t digest[32]={0};
+    CHECK(!kui_vmu_native_heap_start_row(image,sizeof(image),NULL,&h,&out));
+    CHECK(!kui_vmu_native_heap_start_row(image,sizeof(image),digest,&h,&out));
+    /* Line 2: the heap family. Only the syMalloc 2.01 build has another
+     * family that passes the heap's metadata check. */
+#if KUI_NATIVE_HEAP_V201
+    {
+        struct kui_vmu_native_heap v201=h;
+        v201.family=KUI_VMU_NATIVE_HEAP_V201;v201.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
+        v201.allocate=v201.initializer+0xe4u;
+        CHECK(metadata(&v201) && !row_check(&v201,&authored));
+        puts("Start-up pool row: line 2 refused a syMalloc 2.01 heap");
+    }
+#endif
+    /* Line 3: a proved call (R4 and R5 loaded before the slot's load) ... */
+    load_literal(0x400u,4u,0x600u,0x8c500020u);load_literal(0x402u,5u,0x604u,0x00afffe0u);
+    CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==1 && !row_check(&h,&authored));
+    /* ... and two answers: a second proved call through another load. */
+    load_literal(0x500u,4u,0x608u,0x8c500020u);load_literal(0x502u,5u,0x60cu,0x00afffe0u);
+    load_literal(0x504u,1u,0x700u,h.initializer_target);put16(0x506u,0x410bu);put16(0x508u,0x0009u);
+    CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==-1 && !row_check(&h,&authored));
+    h=program();
+    CHECK(row_check(&h,&authored));
+    /* Line 4: the load and the call in the image, the plain form. */
+    {
+        const struct start_row rows[]={
+            moved(0x8c010405u,0x8c010406u,authored.begin,authored.pool_bytes),     /* the load at an odd offset */
+            moved(0x8c00fffcu,0x8c010000u,authored.begin,authored.pool_bytes),     /* the load before the image */
+            moved(base+BYTES-5u,base+BYTES-3u,authored.begin,authored.pool_bytes), /* fewer than 6 bytes after the load */
+            moved(0x8c010404u,0x8c010404u,authored.begin,authored.pool_bytes),     /* the call at the load */
+            moved(0x8c010404u,0x8c010402u,authored.begin,authored.pool_bytes),     /* the call before the load */
+            moved(0x8c010404u,0x8c010416u,authored.begin,authored.pool_bytes),     /* 18 bytes after it */
+            moved(0x8c010404u,0x8c010407u,authored.begin,authored.pool_bytes),     /* an odd distance */
+            moved(base+BYTES-9u,base+BYTES-3u,authored.begin,authored.pool_bytes), /* fewer than 4 bytes after the call */
+        };
+        for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)CHECK(!row_check(&h,&rows[i]));
+        CHECK(row_check(&h,&authored));
+    }
+    /* Line 5: the load. Not a PC-relative load; a register above R3 (with
+     * its own jsr); a literal that is not the slot; a slot that does not
+     * hold the initializer. */
+    {
+        const struct start_row at_nop=moved(0x8c010402u,0x8c010406u,authored.begin,authored.pool_bytes);
+        CHECK(!row_check(&h,&at_nop));
+        h=program();load_literal(0x404u,4u,0x700u,h.initializer_target);put16(0x406u,0x440bu);
+        CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==0 && !row_check(&h,&authored));
+        h=program();load_literal(0x404u,1u,0x704u,h.initializer_target);
+        CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==0 && !row_check(&h,&authored));
+        h=program();put32(0x700u,0x8c010900u);
+        CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==0 && !row_check(&h,&authored));
+    }
+    /* Line 6: the call is not jsr through the same register. */
+    h=program();put16(0x406u,0x420bu);CHECK(!row_check(&h,&authored));
+    h=program();put16(0x406u,0x0009u);CHECK(!row_check(&h,&authored));
+    /* Line 7: a word that names the slot; a second PC-relative load of it. */
+    h=program();put32(0x2000u,0x8c010700u);
+    CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==0 && !row_check(&h,&authored));
+    h=program();put32(0x2000u,0xac010700u);CHECK(!row_check(&h,&authored));
+    h=program();load_literal(0x500u,2u,0x700u,h.initializer_target);
+    CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==0 && !row_check(&h,&authored));
+    /* Line 8: the pool. */
+    h=program();
+    {
+        const struct start_row rows[]={
+            moved(authored.load,authored.call,0x8c500010u,0x00afffe0u),  /* the start not a multiple of 32 */
+            moved(authored.load,authored.call,0x8c500020u,0x00afffd0u),  /* the size not a multiple of 32 */
+            moved(authored.load,authored.call,0x8c500020u,0x00000020u),  /* fewer than 64 bytes */
+            moved(authored.load,authored.call,0x8d000000u,0x00001000u),  /* outside main RAM */
+            moved(authored.load,authored.call,0x0be00000u,0x00400000u),  /* below it */
+            moved(authored.load,authored.call,0x8cf00000u,0x00200000u),  /* past its end */
+        };
+        for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)CHECK(!row_check(&h,&rows[i]));
+        CHECK(row_check(&h,&(struct start_row){0,{0},authored.load,authored.call,0x8cf00000u,0x00100000u}));
+    }
+    /* The listed-image test: a listed size and hash; another size; one
+     * changed hash byte. */
+    for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++) {
+        uint8_t sha[32];memcpy(sha,start_rows[i].sha256,32u);
+        CHECK(kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes));
+        CHECK(!kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes+1u));
+        CHECK(!kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes-1u));
+        for(unsigned byte=0;byte<32u;byte+=31u) {
+            sha[byte]^=1u;CHECK(!kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes));sha[byte]^=1u;
+        }
+    }
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u);
+    CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
+    printf("Start-up pool row: %u checks passed; the authored row gives its record, each of the eight lines refuses, "
+        "the listed-image test takes exactly the listed size and hash\n",checks);
+    return 0;
+}

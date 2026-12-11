@@ -341,6 +341,12 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     const uint32_t exit_rules=kui_native_exit_rules_allowed(package->data,package->info.payload_bytes,dual);
     const bool proof_allowed=KUI_NATIVE_DATA_WORD_PROOF && exit_rules && !allow_persistent_cache;
     bool proof=false;uint8_t proof_key[32];
+    /* The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.4):
+     * where the data-word proof may run (the CD music reader, Virtual VMU
+     * Off) and K-UI's switch is on. A row record is one through the proof
+     * whose program is listed; it has a key of its own. */
+    const bool rows_allowed=KUI_NATIVE_START_ROWS && proof_allowed;
+    bool start_row=false;uint8_t row_key[32];
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     /* A record whose layout came from a rule pass, and the rule. */
@@ -388,7 +394,7 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         if(repeat) {
             native_repeat_key(repeat_key,image_hash,map,package,dual
 #if KUI_NATIVE_EXIT_RULES
-                ,false
+                ,false,false
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
                 ,0u
@@ -399,12 +405,57 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 );
             kui_smash_launch_timing_phase(KUI_SMASH_UI_MDE_PROOF);
             KUI_SMASH_TIME_SPAN(repeat_replay,KUI_SMASH_UI_SDK_REPLAY);
+#if KUI_NATIVE_EXIT_RULES
+            /* A listed program's record can only be a row record: the card
+             * is asked for the row keys only, in place of the reads below.
+             * The whole file's size and hash: a row's extent is its file. */
+            const bool row_image=rows_allowed &&
+                kui_vmu_native_heap_start_row_image(image_hash,map->boot_bytes);
+            if(row_image) {
+                /* Not read: the key a record through the data-word proof
+                 * would be stored under if the builder gave no row. */
+                native_repeat_key(proof_key,image_hash,map,package,dual,true,false
+#if KUI_NATIVE_LAYOUT_RULES
+                    ,0u
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+                    ,false
+#endif
+                    );
+                native_repeat_key(row_key,image_hash,map,package,dual,true,true
+#if KUI_NATIVE_LAYOUT_RULES
+                    ,0u
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+                    ,false
+#endif
+                    );
+                proof=hit=native_repeat_read(repeat,row_key,boot,map,package,dual,&image_marks,image_hash,work);
+#if KUI_NATIVE_LAYOUT_RULES
+                /* Then with each layout rule this reader may use, in the
+                 * order of the reads below. */
+                static const uint32_t row_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+                    KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+                for(unsigned r=0;!hit && r<(layout_unaligned?4u:2u);r++) {
+                    native_repeat_key(row_key,image_hash,map,package,dual,true,true,row_rules[r]
+#if NATIVE_REPEAT_HEAP_V201
+                        ,false
+#endif
+                        );
+                    if(native_repeat_read(repeat,row_key,boot,map,package,dual,&image_marks,image_hash,work)) {
+                        proof=hit=true;layout_rule=row_rules[r];
+                    }
+                }
+#endif
+            }
+            if(!row_image)
+#endif
             hit=native_repeat_read(repeat,repeat_key,boot,map,package,dual,&image_marks,image_hash,work);
 #if KUI_NATIVE_EXIT_RULES
             /* Then a record stored through the data-word proof, under its
              * own key; a K-UI without the proof never reads it. */
-            if(!hit && proof_allowed) {
-                native_repeat_key(proof_key,image_hash,map,package,dual,true
+            if(!hit && proof_allowed && !row_image) {
+                native_repeat_key(proof_key,image_hash,map,package,dual,true,false
 #if KUI_NATIVE_LAYOUT_RULES
                     ,0u
 #endif
@@ -422,8 +473,8 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
                 KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
             const unsigned layout_rule_count=layout_unaligned?4u:2u;
-            for(unsigned r=0;!hit && proof_allowed && r<layout_rule_count;r++) {
-                native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rules[r]
+            for(unsigned r=0;!hit && proof_allowed && !row_image && r<layout_rule_count;r++) {
+                native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rules[r]
 #if NATIVE_REPEAT_HEAP_V201
                     ,false
 #endif
@@ -437,12 +488,12 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             /* Then a syMalloc2.01 record under its own key, and with the
              * data-word proof under that key with the proof's text too. A
              * K-UI that does not allow the rule never reads either. */
-            if(!hit && heap_v201) {
-                native_repeat_key(heap_v201_key,image_hash,map,package,dual,false,0u,true);
+            if(!hit && heap_v201 && !row_image) {
+                native_repeat_key(heap_v201_key,image_hash,map,package,dual,false,false,0u,true);
                 hit=native_repeat_read(repeat,heap_v201_key,boot,map,package,dual,&image_marks,image_hash,work);
             }
-            if(!hit && heap_v201 && proof_allowed) {
-                native_repeat_key(heap_v201_key,image_hash,map,package,dual,true,0u,true);
+            if(!hit && heap_v201 && proof_allowed && !row_image) {
+                native_repeat_key(heap_v201_key,image_hash,map,package,dual,true,false,0u,true);
                 proof=hit=native_repeat_read(repeat,heap_v201_key,boot,map,package,dual,&image_marks,image_hash,work);
             }
 #endif
@@ -516,17 +567,20 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         bool resolved=kui_vmu_native_resolution_cache_build_heap(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
             exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u)|
+            (rows_allowed?KUI_VMU_NATIVE_RESOLUTION_START_ROWS:0u)|
             (layout_unaligned?KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED:0u),&proof,&layout_rule,heap_v201);
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_layout(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
             exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u)|
+            (rows_allowed?KUI_VMU_NATIVE_RESOLUTION_START_ROWS:0u)|
             (layout_unaligned?KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED:0u),&proof,&layout_rule);
 #endif
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_proof(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
-            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u),&proof);
+            exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u)|
+            (rows_allowed?KUI_VMU_NATIVE_RESOLUTION_START_ROWS:0u),&proof);
 #endif
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_prefixed(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
@@ -584,8 +638,13 @@ admit:
     if(log && work->resolution.exits.family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)
         log("Native reader: exit rule family %u",(unsigned)work->resolution.exits.family);
 #if KUI_NATIVE_EXIT_RULES
+    /* A row record (docs/cdda-f1-pool-table.md, 7.4): one through the proof
+     * whose program is listed, where rows are allowed. */
+    start_row=rows_allowed && proof && kui_vmu_native_heap_start_row_image(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes);
     /* The same for a result through the data-word proof, fresh or stored. */
-    if(log && proof)log(kui_vmu_native_heap_reviewed_image(work->resolution.driver.image_sha256,
+    if(log && proof)log(start_row?"Native reader: reviewed start-up pool":
+        kui_vmu_native_heap_reviewed_image(work->resolution.driver.image_sha256,
         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
         "Native reader: data-word proof");
 #endif
@@ -648,17 +707,22 @@ admit:
          * came from a rule is not stored, since no read asks for its key. */
         const bool allocator=work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_V201;
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule)) {
-            if(allocator)native_repeat_key(heap_v201_key,image_hash,map,package,dual,proof,0u,true);
-            else if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rule,false);
-            memcpy(repeat->key,allocator?heap_v201_key:layout_rule?rule_key:proof?proof_key:repeat_key,
+            /* A row record goes under its row key, with its layout rule
+             * where it has one (docs/cdda-f1-pool-table.md, 7.4). */
+            if(start_row)native_repeat_key(row_key,image_hash,map,package,dual,true,true,layout_rule,false);
+            else if(allocator)native_repeat_key(heap_v201_key,image_hash,map,package,dual,proof,false,0u,true);
+            else if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rule,false);
+            memcpy(repeat->key,start_row?row_key:allocator?heap_v201_key:layout_rule?rule_key:proof?proof_key:repeat_key,
                 sizeof(repeat->key));
 #else
         if(repeat && !hit && !allow_persistent_cache) {
 #if KUI_NATIVE_LAYOUT_RULES
-            if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,layout_rule);
-            memcpy(repeat->key,layout_rule?rule_key:proof?proof_key:repeat_key,sizeof(repeat->key));
+            if(start_row)native_repeat_key(row_key,image_hash,map,package,dual,true,true,layout_rule);
+            else if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rule);
+            memcpy(repeat->key,start_row?row_key:layout_rule?rule_key:proof?proof_key:repeat_key,sizeof(repeat->key));
 #elif KUI_NATIVE_EXIT_RULES
-            memcpy(repeat->key,proof?proof_key:repeat_key,sizeof(repeat->key));
+            if(start_row)native_repeat_key(row_key,image_hash,map,package,dual,true,true);
+            memcpy(repeat->key,start_row?row_key:proof?proof_key:repeat_key,sizeof(repeat->key));
 #else
             memcpy(repeat->key,repeat_key,sizeof(repeat->key));
 #endif

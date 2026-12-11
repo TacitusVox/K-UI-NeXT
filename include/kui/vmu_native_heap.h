@@ -94,6 +94,20 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *,size_t,uint32_t base,
     const uint8_t sha256[32],struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
 /* Whether an image is one of the listed ones (for K-UI's log line only). */
 bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes);
+/* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.2): for exactly
+ * the listed images (size and SHA-256), whose start-up call the ordinary
+ * proof above cannot read, a row names the call's load, its JSR and the
+ * pool. The row is given only where the ordinary proof finds no call
+ * (call_discover returns exactly 0), the slot and its one PC-relative load
+ * are the ordinary proof's, the call is the plain form within 16 bytes of
+ * the load, and the pool lies in main RAM. The reader's hook compares the
+ * game's real call with the record before any lease. */
+bool kui_vmu_native_heap_start_row(const void *image,size_t n,
+    const uint8_t sha256[32],const struct kui_vmu_native_heap *h,
+    struct kui_vmu_native_heap_call *out);
+/* Whether a size and SHA-256 are listed (for K-UI's stored key and log). */
+bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
+    uint32_t image_bytes);
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
 /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
  * discover above, for family 5 only. K-UI runs it only when the reader

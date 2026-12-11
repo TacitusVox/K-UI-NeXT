@@ -12,6 +12,10 @@ static uint32_t test_kui_exit_rule_bits;
 #include <stdbool.h>
 static bool test_kui_data_word_proof=true;
 #define KUI_NATIVE_DATA_WORD_PROOF test_kui_data_word_proof
+/* K-UI's start-up pool rows switch (docs/cdda-f1-pool-table.md, 7.4), a
+ * variable here so that a test can turn it off as K-UI's recipe would. */
+static bool test_kui_start_rows=true;
+#define KUI_NATIVE_START_ROWS test_kui_start_rows
 #if KUI_NATIVE_HEAP_V201
 /* K-UI's syMalloc2.01 withdraw value (docs/cdda-e1-allocator-spec.md 3.2),
  * a variable here so that a test can set it to 0 as K-UI's recipe would. */
@@ -72,6 +76,11 @@ static struct {
      * (and needs the data-word proof beside it), and whether the builder
      * was asked for the 2.01 scan. */
     bool allocator,allocator_proof,allocator_seen;
+    /* The start-up pool rows: whether the authored program is a listed row
+     * image (only a row gives its record, through the proof), whether the
+     * builder was handed the rows' flag, and the card's GMCACHE lookups. */
+    bool start_row,rows_seen;
+    unsigned gmcache_stats;char gmcache[16][120];bool gmcache_frozen;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
 void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t bytes) {
@@ -98,6 +107,10 @@ static unsigned node_add(const char *path,bool directory) {
 }
 static FRESULT f_stat(const char *path,FILINFO *out) {
     ++io.stats;
+    if(!strncmp(path,"0:/KUI/GMCACHE/",15u) && !io.gmcache_frozen) {
+        if(io.gmcache_stats<16u)snprintf(io.gmcache[io.gmcache_stats],sizeof(io.gmcache[0]),"%s",path);
+        ++io.gmcache_stats;
+    }
     int n=node_find(path);if(n<0) return FR_NO_FILE;
     *out=(FILINFO){disk[n].size,disk[n].directory?AM_DIR:0u};return FR_OK;
 }
@@ -207,6 +220,9 @@ static bool fixture_build_prefixed(const void *image,size_t bytes,uint32_t addre
  * rule's family, kind 6. */
 static bool fixture_build_rules(const void *image,size_t bytes,uint32_t address,void *wire,
     size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules) {
+    /* The rows' flag is no rule bit: the builder takes it off first. */
+    if(rules&KUI_VMU_NATIVE_RESOLUTION_START_ROWS)io.rows_seen=true;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
     io.rules_seen=rules;++io.rule_builds;
     if(io.authored_resolution && io.rule_family) {
         ++io.builds;
@@ -229,7 +245,22 @@ static bool fixture_build_proof(const void *image,size_t bytes,uint32_t address,
     size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
     bool *proof) {
     if(proof)*proof=false;
+    if(rules&KUI_VMU_NATIVE_RESOLUTION_START_ROWS)io.rows_seen=true;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
     io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
+    /* A listed row image: only the row gives its call, with the rows' flag
+     * beside the proof's bit and a rule bit; the record is a proof record. */
+    if(io.authored_resolution && io.start_row && !io.layout_rule) {
+        io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
+        if(!io.rows_seen || !io.proof_seen || !io.rules_seen)return false;
+        mock(image,bytes,out);
+        if(io.forced_pool) {
+            out->call.entry_begin=io.forced_pool;
+            out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
+        }
+        if(proof)*proof=true;
+        return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
+    }
     rules&=~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
     if(io.authored_resolution && io.proof_family) {
         io.rules_seen=rules;++io.rule_builds;++io.builds;
@@ -256,6 +287,8 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
     size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
     bool *proof,uint32_t *layout_rule) {
     if(layout_rule)*layout_rule=0u;
+    if(rules&KUI_VMU_NATIVE_RESOLUTION_START_ROWS)io.rows_seen=true;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
     /* D3's flag (round 3) is no rule bit: the builder takes it off. */
     io.unaligned_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED)!=0u;
     rules&=~KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED;
@@ -265,7 +298,7 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
         if(proof)*proof=false;
         io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
         io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
-        if(!io.layout_seen)return false;
+        if(!io.layout_seen || (io.start_row && !io.rows_seen))return false;
         mock(image,bytes,out);
         if(io.layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || io.layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4) {
             /* D3's and D4's passes only with their flag; the record is the
@@ -283,6 +316,8 @@ static bool fixture_build_layout(const void *image,size_t bytes,uint32_t address
             out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
         }
         if(layout_rule)*layout_rule=io.layout_rule;
+        /* A row image whose layout a rule found (Monaco: D2). */
+        if(proof)*proof=io.start_row;
         return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
     }
     return fixture_build_proof(image,bytes,address,wire,wire_bytes,out,marks,rules,proof);
@@ -309,6 +344,8 @@ static bool fixture_build_heap(const void *image,size_t bytes,uint32_t address,v
     size_t wire_bytes,struct kui_vmu_native_resolution *out,const struct kui_sha256_prefix *marks,uint32_t rules,
     bool *proof,uint32_t *layout_rule,bool heap_v201) {
     io.allocator_seen=heap_v201;
+    if(rules&KUI_VMU_NATIVE_RESOLUTION_START_ROWS)io.rows_seen=true;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
     if(io.authored_resolution && io.allocator) {
         if(proof)*proof=false;
         if(layout_rule)*layout_rule=0u;
@@ -335,6 +372,16 @@ static void *fixture_malloc(size_t bytes) {
     if(io.allocations==io.allocation_at || io.allocations==io.allocation_also) return NULL;
     return malloc(bytes);
 }
+#if KUI_NATIVE_EXIT_RULES
+/* No authored program carries a listed digest: the listed-image test is
+ * the authored program's, where the test says so. */
+static bool fixture_start_row_image(const uint8_t sha256[32],uint32_t bytes) {
+    uint8_t expected[32];
+    if(!io.start_row || !sha256 || bytes!=io.bytes)return false;
+    digest(io.boot,io.bytes,expected);return !memcmp(expected,sha256,32u);
+}
+#define kui_vmu_native_heap_start_row_image fixture_start_row_image
+#endif
 #define kui_vmu_native_resolution_cache_build_prefixed fixture_build_prefixed
 #define kui_vmu_native_resolution_cache_replay_hashed fixture_replay_hashed
 #define kui_vmu_native_program_extent fixture_extent
@@ -347,6 +394,7 @@ static void *fixture_malloc(size_t bytes) {
 #undef kui_vmu_native_resolution_cache_build_layout
 #undef kui_vmu_native_resolution_cache_replay_hashed
 #undef kui_vmu_native_program_extent
+#undef kui_vmu_native_heap_start_row_image
 
 static struct kui_game_image game;
 static struct kui_retail_manifest map;
@@ -1490,7 +1538,7 @@ static enum native_cache_result proof_launch(const uint8_t *boot,size_t bytes,ui
 #if NATIVE_REPEAT_HEAP_V201
 static bool stored_key_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule,bool heap_v201) {
     uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
-    native_repeat_key(key,hash,&map,&package,true,proof,rule,heap_v201);native_repeat_path(path,key);
+    native_repeat_key(key,hash,&map,&package,true,proof,false,rule,heap_v201);native_repeat_path(path,key);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
 static bool stored_rule_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule) {
@@ -1499,7 +1547,7 @@ static bool stored_rule_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t 
 #else
 static bool stored_rule_at(const uint8_t *boot,size_t bytes,bool proof,uint32_t rule) {
     uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
-    native_repeat_key(key,hash,&map,&package,true,proof,rule);native_repeat_path(path,key);
+    native_repeat_key(key,hash,&map,&package,true,proof,false,rule);native_repeat_path(path,key);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
 #endif
@@ -1507,7 +1555,7 @@ static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {return store
 #else
 static bool stored_at(const uint8_t *boot,size_t bytes,bool proof) {
     uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
-    native_repeat_key(key,hash,&map,&package,true,proof);native_repeat_path(path,key);
+    native_repeat_key(key,hash,&map,&package,true,proof,false);native_repeat_path(path,key);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
 #endif
@@ -1580,6 +1628,157 @@ static void data_word_tests(void) {
     test_kui_exit_rule_bits=0u;
     puts("PASS data-word proof in the launch check: module record, K-UI's switch and bits, Virtual VMU Off only, "
         "its own repeat key fresh and stored, the line before the pool rule, nothing under KUI/VMU/native-cache");
+}
+#endif
+#if KUI_NATIVE_EXIT_RULES
+/* The reviewed start-up pool rows in K-UI's launch check
+ * (docs/cdda-f1-pool-table.md, 7.4 and 7.6 check 4). The authored program
+ * stands for a listed row image: only the row gives its record, through the
+ * proof, with the rows' flag beside the proof's bit and a rule bit. */
+static void row_key_path(char path[120],const uint8_t *boot,size_t bytes,uint32_t rule) {
+    uint8_t hash[32],key[32];digest(boot,bytes,hash);
+    native_repeat_key(key,hash,&map,&package,true,true,true
+#if KUI_NATIVE_LAYOUT_RULES
+        ,rule
+#endif
+#if NATIVE_REPEAT_HEAP_V201
+        ,false
+#endif
+        );
+    (void)rule;native_repeat_path(path,key);
+}
+static bool stored_row_at(const uint8_t *boot,size_t bytes,uint32_t rule) {
+    char path[120];row_key_path(path,boot,bytes,rule);
+    int at=node_find(path);return at>=0 && disk[at].exists;
+}
+/* Whether the launch asked the card for a row key, with any layout rule. */
+static bool row_key_asked(const uint8_t *boot,size_t bytes) {
+    for(uint32_t rule=0u;rule<=4u;rule++) {
+        char path[120];row_key_path(path,boot,bytes,rule);
+        for(unsigned i=0;i<io.gmcache_stats && i<16u;i++)if(!strcmp(io.gmcache[i],path))return true;
+    }
+    return false;
+}
+/* Every lookup of the launch was of a row key. */
+static bool only_row_keys_asked(const uint8_t *boot,size_t bytes) {
+    CHECK(io.gmcache_stats<=16u);
+    for(unsigned i=0;i<io.gmcache_stats;i++) {
+        bool row=false;
+        for(uint32_t rule=0u;rule<=4u && !row;rule++) {
+            char path[120];row_key_path(path,boot,bytes,rule);row=!strcmp(io.gmcache[i],path);
+        }
+        if(!row)return false;
+    }
+    return true;
+}
+static enum native_cache_result row_launch(const uint8_t *boot,size_t bytes,uint32_t rule,bool vmu_on,
+    uint32_t pool,uint32_t pool_bytes) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.start_row=true;io.layout_rule=rule;
+    if(pool) {io.forced_pool=pool;io.forced_pool_bytes=pool_bytes;}
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Rows",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed && !standalone);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        size_t program_bytes;CHECK(kui_vmu_native_program_extent(boot,bytes,load,&program_bytes));
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,program_bytes,load,wire,1024u,pin,&out));
+    } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    /* The launch's own lookups only, not the publication's. */
+    io.gmcache_frozen=true;
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+/* The card's lookups of one fresh launch of an ordinary or a proof program,
+ * as the list of paths. */
+static unsigned card_reads(const uint8_t *boot,size_t bytes,bool proof_program,char paths[16][120]) {
+    for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+    rule_module(boot,bytes,true,63u);
+    const enum native_cache_result result=proof_program?proof_launch(boot,bytes,KUI_VMU_NATIVE_EXIT_FAMILY,false,0u):
+        rule_launch(boot,bytes,0u,false,0u,true);
+    CHECK(result==NATIVE_CACHE_READY && io.gmcache_stats<=16u);
+    memcpy(paths,io.gmcache,sizeof(io.gmcache));
+    return io.gmcache_stats;
+}
+static void start_row_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*23u+7u);
+    const uint32_t all=63u;const char *line="Native reader: reviewed start-up pool";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_start_rows=true;
+#if KUI_NATIVE_LAYOUT_RULES
+    const uint32_t rules[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2};
+    const unsigned fresh_reads=3u; /* the row key, then with D2 and D1 */
+#else
+    const uint32_t rules[]={0u};
+    const unsigned fresh_reads=1u;
+#endif
+    for(unsigned r=0;r<sizeof(rules)/sizeof(rules[0]);r++) {
+        const uint32_t rule=rules[r];
+        for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+        /* The CD music reader, Virtual VMU Off: READY with the new line,
+         * stored under the row key only; the card asked for row keys only. */
+        rule_module(boot,sizeof(boot),true,all);
+        CHECK(row_launch(boot,sizeof(boot),rule,false,0u,0u)==NATIVE_CACHE_READY);
+        CHECK(io.rows_seen && io.builds==1u && logged(line) && !logged("Native reader: data-word proof"));
+#if KUI_NATIVE_LAYOUT_RULES
+        CHECK(logged("Native reader: layout rule D2")==(rule!=0u));
+        if(rule)CHECK(strstr(log_text,line)<strstr(log_text,"Native reader: layout rule D2"));
+#endif
+        CHECK(io.gmcache_stats==fresh_reads && only_row_keys_asked(boot,sizeof(boot)));
+        CHECK(stored_count()==1u && stored_row_at(boot,sizeof(boot),rule) &&
+            !stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false));
+#if KUI_NATIVE_LAYOUT_RULES
+        for(uint32_t other=0u;other<=4u;other++)CHECK(other==rule || !stored_row_at(boot,sizeof(boot),other));
+#endif
+        /* Read back from it: one card read, two with layout rule D2. */
+        CHECK(row_launch(boot,sizeof(boot),rule,false,0u,0u)==NATIVE_CACHE_READY);
+        CHECK(!io.builds && io.replays==1u && logged(line) && io.gmcache_stats==(rule?2u:1u));
+        CHECK(stored_count()==1u);
+        /* Virtual VMU On, another reader (no exit-rule record), K-UI's switch
+         * off: refused as today, no row key asked, the flag not handed over. */
+        CHECK(row_launch(boot,sizeof(boot),rule,true,0u,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.rows_seen && !io.replays && !row_key_asked(boot,sizeof(boot)) && !logged(line));
+        rule_module(boot,sizeof(boot),false,all);
+        CHECK(row_launch(boot,sizeof(boot),rule,false,0u,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.rows_seen && !io.replays && !row_key_asked(boot,sizeof(boot)) && !logged(line));
+        rule_module(boot,sizeof(boot),true,all);
+        test_kui_start_rows=false;
+        CHECK(row_launch(boot,sizeof(boot),rule,false,0u,0u)==NATIVE_CACHE_UNSUPPORTED);
+        CHECK(!io.rows_seen && !io.replays && !row_key_asked(boot,sizeof(boot)) && !logged(line));
+        test_kui_start_rows=true;
+        /* The three pool refusals still refuse a row record, after its line;
+         * nothing more is stored. */
+        for(unsigned i=0;i<20u;i++)disk[i].exists=false;
+        CHECK(row_launch(boot,sizeof(boot),rule,false,load,0x400000u)==NATIVE_CACHE_POOL_OVERLAP);
+        CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"overlaps the live executable"));
+        CHECK(row_launch(boot,sizeof(boot),rule,false,UINT32_C(0x8cdb0000),0x80000u)==NATIVE_CACHE_POOL_SMALL);
+        CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the"));
+        CHECK(row_launch(boot,sizeof(boot),rule,false,UINT32_C(0x8ce80000),0x180000u)==NATIVE_CACHE_POOL_STAGE);
+        CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"meets the reader's memory"));
+        CHECK(!stored_count());
+    }
+    /* A file that is not a row image: exactly today's card reads, with the
+     * switch on as with it off (which is today's K-UI), for an ordinary
+     * program and one through the data-word proof. */
+    for(unsigned kind=0;kind<2u;kind++) {
+        static char on[16][120],off[16][120];
+        const unsigned reads_on=card_reads(boot,sizeof(boot),kind!=0u,on);
+        CHECK(io.rows_seen==(kind!=0u) || kind==0u);
+        test_kui_start_rows=false;
+        const unsigned reads_off=card_reads(boot,sizeof(boot),kind!=0u,off);
+        CHECK(!io.rows_seen);
+        test_kui_start_rows=true;
+        CHECK(reads_on==reads_off && reads_on>=1u && !memcmp(on,off,sizeof(on)));
+    }
+    test_kui_exit_rule_bits=0u;
+    puts("PASS start-up pool rows in the launch check: the CD music reader and Virtual VMU Off only, K-UI's switch, "
+        "the line, the row key fresh and stored (one card read, two with D2), the three pool refusals, "
+        "today's card reads for every other file");
 }
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
@@ -1743,8 +1942,8 @@ static void allocator_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=fal
  * record a K-UI never writes there, planted for the test. */
 static void allocator_plant(const uint8_t *boot,size_t bytes,bool from_proof,bool to_heap) {
     uint8_t hash[32],from[32],to[32];char path[120];digest(boot,bytes,hash);
-    native_repeat_key(from,hash,&map,&package,true,from_proof,0u,true);
-    native_repeat_key(to,hash,&map,&package,true,false,0u,to_heap);
+    native_repeat_key(from,hash,&map,&package,true,from_proof,false,0u,true);
+    native_repeat_key(to,hash,&map,&package,true,false,false,0u,to_heap);
     native_repeat_path(path,from);int at=node_find(path);CHECK(at>=0);
     struct native_repeat_record record;CHECK(disk[at].size==sizeof(record));
     memcpy(&record,disk[at].data,sizeof(record));disk[at].exists=false;
@@ -1865,6 +2064,7 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #if KUI_NATIVE_EXIT_RULES
     exit_rule_tests();
     data_word_tests();
+    start_row_tests();
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     layout_rule_tests();

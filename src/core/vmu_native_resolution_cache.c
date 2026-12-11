@@ -262,6 +262,12 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     GUI_DIGEST_ARG(const struct kui_sha256_prefix *source) EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)
     LAYOUT_RULE_ARG(uint32_t *layout_rule) HEAP_V201_ARG(bool heap_v201)) {
     memset(r,0,sizeof(*r));
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+    /* The start-up pool rows' flag (docs/cdda-f1-pool-table.md, 7.3) is no
+     * rule bit: taken off before any use. */
+    const bool start_rows=(rules&KUI_VMU_NATIVE_RESOLUTION_START_ROWS)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
     /* D3's flag (round 3) is no rule bit: taken off before any use. */
     const bool unaligned=(rules&KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED)!=0u;
@@ -290,6 +296,15 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
         kui_vmu_native_heap_reviewed_reinit(image,n,load,r->driver.image_sha256,&r->heap,&r->call);
     if(reviewed) heap=KUI_VMU_NATIVE_HEAP_FOUND;
+    /* A reviewed start-up pool (docs/cdda-f1-pool-table.md, 7.3): only when
+     * asked, where the data-word proof may run beside a rule bit, never for
+     * the early P2 family (its replay proves the call again), and only where
+     * the ordinary call proof finds no call. Its record counts as one through
+     * the proof pass. */
+    const bool rows_asked=start_rows && (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+        (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+        r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+    bool row=false;
 #endif
 #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
     /* syMalloc2.01, only when asked and where neither scan above found an
@@ -314,7 +329,12 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
        (!reviewed &&
 #endif
+#if KUI_VMU_NATIVE_HEAP_REVIEWED
+       (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call) &&
+            !(row=rows_asked && kui_vmu_native_heap_start_row(image,n,r->driver.image_sha256,&r->heap,&r->call)):
+#else
        (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call):
+#endif
         !kui_vmu_native_heap_fixed_plan(image,n,r->driver.image_sha256,&r->heap,&r->call,NULL))
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
        )
@@ -333,7 +353,7 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
      * deferred form gets none: a stage replays its record by running today's
      * check again, and would stop the launch after the bootstrap. */
     const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
-    if(reviewed && proof) *proof=true;
+    if((reviewed || row) && proof) *proof=true;
     if(kui_vmu_native_exit_discover_guarded(image,n,load,windows,3u,&r->exits)) return schema(r);
     if(!bits || kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call))
         return false;

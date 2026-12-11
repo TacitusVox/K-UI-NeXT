@@ -25,7 +25,7 @@ struct native_repeat_record {
 static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual
 #if KUI_NATIVE_EXIT_RULES
-    ,bool proof
+    ,bool proof,bool start_row
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     ,uint32_t layout_rule
@@ -67,6 +67,13 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
 #else
     if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
 #endif
+    /* A record through a reviewed start-up pool row (docs/cdda-f1-pool-table.md,
+     * 7.4): this text after every other. Always asked with proof set. The
+     * number is the table's version: a stored record is replayed without
+     * proving the call again, so a change to a listed row's values raises
+     * it. Adding or removing a row needs no change. */
+    static const char start_row_text[]="start-up pool row 1";
+    if(start_row)kui_sha256_update(&hash,start_row_text,sizeof(start_row_text));
 #endif
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));

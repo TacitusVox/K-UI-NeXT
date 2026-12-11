@@ -19,6 +19,7 @@
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
+#define kui_vmu_native_heap_start_row fake_start_row
 #define kui_vmu_native_heap_fixed_plan fake_fixed
 #define kui_vmu_native_heap_arena_plan fake_arena
 #define kui_vmu_native_heap_metadata_valid fake_metadata
@@ -49,6 +50,11 @@ static struct {
      * answers, how often it was called, and whether the record's metadata
      * check passes (it is false for every other test here). */
     enum kui_vmu_native_heap_result v201;unsigned v201_calls;bool metadata;
+    /* The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.6
+     * check 3): whether the ordinary call proof fails, the heap has no
+     * slot, the reviewed second heap start gives the call, and the row
+     * stand-in gives one; how often the row was asked. */
+    bool call_fails,no_slot,reviewed_gives,row_gives;unsigned row_calls;
 } io;
 static const uint32_t submit=UINT32_C(0x8c010100),initializer=UINT32_C(0x8c010200),release_at=UINT32_C(0x8c010300);
 bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
@@ -81,7 +87,7 @@ enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t ad
     if(io.heap!=KUI_VMU_NATIVE_HEAP_FOUND)return io.heap;
     *h=(struct kui_vmu_native_heap){.version=KUI_VMU_NATIVE_HEAP_VERSION,.bytes=sizeof(*h),
         .family=KUI_VMU_NATIVE_HEAP_TAIL32,.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2,.image_bytes=(uint32_t)n,
-        .load=address,.initializer=initializer,.initializer_slot=address+0x40u,.release=release_at};
+        .load=address,.initializer=initializer,.initializer_slot=io.no_slot?0u:address+0x40u,.release=release_at};
     return KUI_VMU_NATIVE_HEAP_FOUND;
 }
 /* The reviewed second heap start (docs/cdda-unreal-round-1.md) is keyed by
@@ -90,10 +96,30 @@ enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t ad
 static unsigned reviewed_calls;
 bool fake_reviewed(const void *image,size_t n,uint32_t base,const uint8_t sha256[32],
     struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *c) {
-    (void)image;(void)n;(void)base;(void)sha256;(void)h;(void)c;++reviewed_calls;return false;
+    (void)image;(void)sha256;++reviewed_calls;
+    if(!io.reviewed_gives)return false;
+    *h=(struct kui_vmu_native_heap){.version=KUI_VMU_NATIVE_HEAP_VERSION,.bytes=sizeof(*h),
+        .family=KUI_VMU_NATIVE_HEAP_TAIL32,.layout=KUI_VMU_NATIVE_HEAP_DISPATCH2,.image_bytes=(uint32_t)n,
+        .load=base,.initializer=initializer,.initializer_slot=base+0x40u,.release=release_at};
+    *c=(struct kui_vmu_native_heap_call){.load=load+0x80u-12u,.call=load+0x80u,.return_pr=load+0x84u,
+        .entry_begin=UINT32_C(0x8c800000),.entry_bytes=0x100000u};
+    return true;
+}
+/* The start-up pool row's stand-in: asked only where the ordinary call
+ * proof failed, with the program's own image and hash. */
+bool fake_start_row(const void *image,size_t n,const uint8_t sha256[32],const struct kui_vmu_native_heap *h,
+    struct kui_vmu_native_heap_call *c) {
+    ++io.row_calls;
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(!memcmp(whole,sha256,32u) && h->initializer_slot);
+    if(!io.row_gives)return false;
+    *c=(struct kui_vmu_native_heap_call){.load=load+0x90u-12u,.call=load+0x90u,.return_pr=load+0x94u,
+        .entry_begin=UINT32_C(0x8c900000),.entry_bytes=0x200000u};
+    return true;
 }
 bool fake_call(const void *image,size_t n,const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *c) {
     (void)image;(void)n;(void)h;
+    if(io.call_fails)return false;
     *c=(struct kui_vmu_native_heap_call){.load=load+0x80u-12u,.call=load+0x80u,.return_pr=load+0x84u,
         .entry_begin=UINT32_C(0x8c800000),.entry_bytes=0x100000u};
     return true;
@@ -308,6 +334,81 @@ int main(void) {
         io.first_calls=io.second_calls=io.third_calls=0u;
         CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
             io.first_calls==1u && !io.second_calls && !io.third_calls);
+    }
+    /* The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.3 and
+     * 7.6 check 3). The row is asked only with its flag, beside the proof's
+     * bit and a rule bit, where the ordinary call proof fails on a heap with
+     * a slot, never for the reviewed second heap start or the early P2
+     * family; its record counts as one through the proof. */
+    {
+        const uint32_t S=KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
+        memset(&io,0,sizeof(io));io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.first_passes=true;
+        io.call_fails=true;io.row_gives=true;
+        CHECK(run(63u|P|S,&out) && io.row_calls==1u && proof_out && io.first_calls==1u && !io.second_calls);
+        CHECK(out.call.call==load+0x90u && out.call.entry_begin==0x8c900000u && out.call.entry_bytes==0x200000u);
+        CHECK(wire[20]==1u);
+        /* The row refuses: no record, today's answer. */
+        io.row_gives=false;io.row_calls=0u;
+        CHECK(!run(63u|P|S,&out) && io.row_calls==1u && !proof_out && !io.first_calls);
+        io.row_gives=true;
+        /* Not asked: the flag absent, the proof's bit absent, no rule bit. */
+        io.row_calls=0u;CHECK(!run(63u|P,&out) && !io.row_calls && !proof_out);
+        {
+            struct kui_sha256_prefix marks={0};uint8_t whole[32];
+            kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+            CHECK(!kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+                63u|S) && !io.row_calls);
+            kui_sha256_prefix_free(&marks);
+        }
+        CHECK(!run(P|S,&out) && !io.row_calls);
+        /* The ordinary proof succeeds: its call, no row. */
+        io.call_fails=false;
+        CHECK(run(63u|P|S,&out) && !io.row_calls && !proof_out && out.call.call==load+0x80u);
+        io.call_fails=true;
+        /* No slot: the fixed plan's answer, no row. */
+        io.no_slot=true;CHECK(!run(63u|P|S,&out) && !io.row_calls);io.no_slot=false;
+        /* The reviewed second heap start gives the call: no row. */
+        io.heap=KUI_VMU_NATIVE_HEAP_AMBIGUOUS;io.reviewed_gives=true;
+        CHECK(run(63u|P|S,&out) && !io.row_calls && proof_out && out.call.call==load+0x80u);
+        io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.reviewed_gives=false;
+        /* The early P2 family: no row. */
+        io.deferred=true;CHECK(!run(63u|P|S,&out) && !io.row_calls);io.deferred=false;
+        /* The flag is no rule bit: the second pass and the proof pass see
+         * the rule bits without it, and with it alone beside the proof's
+         * bit no pass past today's runs. */
+        io.first_passes=false;io.second_family=12u;io.row_calls=0u;
+        CHECK(run(63u|P|S,&out) && io.row_calls==1u && io.second_calls==1u && io.second_rules==63u && proof_out);
+        io.second_family=0u;io.third_family_plain=0u;io.third_family_rules=12u;
+        CHECK(run(63u|P|S,&out) && io.third_calls==2u && io.third_rules[1]==63u && proof_out);
+        io.call_fails=false;
+        CHECK(!run(P|S,&out) && !io.second_calls && !io.third_calls);
+        CHECK(!run(S,&out) && !io.second_calls && !io.third_calls);
+#if KUI_NATIVE_LAYOUT_RULES
+        {
+            struct kui_sha256_prefix marks={0};uint8_t whole[32];bool proof=true;uint32_t rule=99u;
+            kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+            io.first_passes=true;layout_calls=layout_asked=0u;
+            CHECK(kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+                P|S,&proof,&rule) && layout_calls==1u && !layout_asked && !rule);
+            CHECK(kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+                63u|P|S,&proof,&rule) && layout_calls==2u && layout_asked==1u &&
+                layout_passes==KUI_VMU_NATIVE_LAYOUT_RULES_D12);
+            kui_sha256_prefix_free(&marks);
+        }
+#endif
+        /* The strict path for an untrusted record has no row: a record
+         * through one is refused there. */
+        io.first_passes=true;io.call_fails=true;io.row_gives=true;io.row_calls=0u;
+        CHECK(run(63u|P|S,&out) && proof_out && io.row_calls==1u);
+        {
+            uint8_t record[1024];memcpy(record,wire,sizeof(record));io.row_calls=0u;
+            CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
+                !io.row_calls);
+        }
+        memset(&io,0,sizeof(io));
+        puts("Exit rule builder: the start-up pool row only with its flag beside the proof's bit and a rule bit, where "
+            "the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; "
+            "the flag reaches no pass; a row is a proof record");
     }
 #if KUI_NATIVE_LAYOUT_RULES
     /* The layout rules are asked for only with the proof's bit beside a rule

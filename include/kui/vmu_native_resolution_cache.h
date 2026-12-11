@@ -78,6 +78,12 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * proof's D3 and D4 passes as well, raw buffers of any alignment. K-UI passes it only for a
  * reader that publishes bit 30. It is not a rule bit. */
 #define KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED UINT32_C(0x20000000)
+/* F-1 round 1 (docs/cdda-f1-pool-table.md, 7.3): with this flag, where the
+ * data-word proof's bit stands beside at least one rule bit, the reviewed
+ * start-up pool rows (kui_vmu_native_heap_start_row) where the ordinary call
+ * proof finds no call. It is not a rule bit: the builder takes it off first.
+ * K-UI passes it only where its rows are allowed. */
+#define KUI_VMU_NATIVE_RESOLUTION_START_ROWS UINT32_C(0x10000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

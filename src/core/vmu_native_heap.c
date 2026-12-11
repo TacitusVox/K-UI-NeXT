@@ -1002,4 +1002,99 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
        a.entry_begin!=b.entry_begin || a.entry_bytes!=b.entry_bytes) return false;
     *out=first;*call=a;return true;
 }
+/* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.1 and 7.2). For
+ * each listed program the ordinary call proof stops at an instruction it
+ * cannot follow, so it finds no call. The host review of each row ran the
+ * program's start-up on a model of the processor to this call, under six
+ * seeds for every unknown (section 5.2): the pool, the caller and the stack
+ * are the row's every time. The row names the load of the initializer's
+ * slot, the JSR through that register and the pool the call passes. The
+ * proved extent of each listed program is its whole file, and K-UI's key
+ * for a stored row record names the table's version (games_native_repeat.inc):
+ * a change to a listed row's values raises it. The reader's hook compares
+ * the game's real R4, R5 and PR with the record before any lease. */
+struct start_row {
+    uint32_t bytes;uint8_t sha256[32];uint32_t load,call,begin,pool_bytes;
+};
+static const struct start_row start_rows[]={
+    /* Hydro Thunder (PAL, T-9702D-50) */
+    {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
+               0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
+     UINT32_C(0x8c09642e),UINT32_C(0x8c09643a),UINT32_C(0x8c3f32e0),UINT32_C(0x00c0cd20)},
+    /* Monaco Grand Prix (US, 17701N) */
+    {1399652u,{0xae,0xdd,0xd1,0xf5,0xf6,0xab,0x7e,0x47,0x07,0xd2,0x60,0x81,0x67,0xd7,0xa3,0xa2,
+               0xaf,0xd7,0x0d,0x73,0x99,0xd0,0x3d,0x40,0x85,0xba,0x17,0x51,0x6b,0x36,0xea,0x50},
+     UINT32_C(0x8c0cd79a),UINT32_C(0x8c0cd7a2),UINT32_C(0x8c44eda0),UINT32_C(0x00bb1260)},
+    /* Monaco Grand Prix Racing Simulation 2 (PAL, 17701D) */
+    {1399876u,{0x24,0xd6,0x93,0xe6,0xe9,0x43,0xc4,0xac,0xbb,0xd5,0xfe,0x30,0x71,0x17,0x1f,0x8b,
+               0x2f,0xd7,0xeb,0xd3,0x43,0x18,0x54,0xad,0x34,0x6b,0x6d,0x5a,0x53,0xa2,0x3b,0x5a},
+     UINT32_C(0x8c0cd87a),UINT32_C(0x8c0cd882),UINT32_C(0x8c44ee80),UINT32_C(0x00bb1180)},
+    /* PenPen (PAL, T15103D-50) */
+    {2286684u,{0xaf,0x54,0x2a,0xce,0x65,0xdb,0xd5,0xdc,0x17,0x1c,0x38,0x3e,0x3e,0x0a,0x35,0x60,
+               0x5a,0x44,0x06,0xc8,0x54,0xfe,0xbe,0xab,0x12,0x60,0x9d,0x7a,0x26,0x49,0x00,0x64},
+     UINT32_C(0x8c0101b6),UINT32_C(0x8c0101c2),UINT32_C(0x8c23e460),UINT32_C(0x00c01ba0)},
+    /* PenPen TriIcelon (US, T15105N) */
+    {2287804u,{0xe1,0xf1,0x6c,0xe1,0xd4,0x6c,0xba,0x45,0x8b,0x26,0xf3,0xb7,0x91,0xa6,0xf2,0x93,
+               0x9f,0xcc,0x54,0xe0,0x64,0xb8,0x0c,0x75,0xc1,0x3d,0xac,0x9b,0x45,0x83,0xc5,0x9d},
+     UINT32_C(0x8c0101b6),UINT32_C(0x8c0101c2),UINT32_C(0x8c23e8c0),UINT32_C(0x00c01740)},
+    /* NFL Blitz 2001 (US, T9712N) */
+    {1955320u,{0x34,0x2a,0x9a,0x09,0x7c,0x38,0x78,0x00,0xd2,0xdf,0x7f,0xf0,0x17,0xe5,0xcc,0xa7,
+               0x16,0x4a,0x75,0x17,0x56,0x00,0x6f,0xea,0x65,0xa8,0x85,0x52,0x3b,0xc3,0x50,0x07},
+     UINT32_C(0x8c11542a),UINT32_C(0x8c115432),UINT32_C(0x8c493fe0),UINT32_C(0x00b6c020)},
+};
+static const struct start_row *start_row_for(const uint8_t sha256[32],uint32_t bytes) {
+    for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
+        if(start_rows[i].bytes==bytes && !memcmp(start_rows[i].sha256,sha256,32u)) return &start_rows[i];
+    return NULL;
+}
+bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],uint32_t image_bytes) {
+    return sha256 && start_row_for(sha256,image_bytes);
+}
+/* The row's call record, only when every line holds; each line is one
+ * refusal (docs/cdda-f1-pool-table.md, 7.2, lines 1 to 8). */
+static bool start_row_call(const void *image,size_t n,const struct kui_vmu_native_heap *h,
+    const struct start_row *row,struct kui_vmu_native_heap_call *out) {
+    /* 1. The arguments. */
+    if(!image || !row || !out || !metadata(h) || !h->initializer_slot || n!=h->image_bytes ||
+       overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
+    /* 2. The heap family. */
+    if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32) return false;
+    /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
+    struct kui_vmu_native_heap_call ordinary;
+    if(call_discover(image,n,h,&ordinary REVIEWED_SKIP(0u))!=0) return false;
+    /* 4. The load and the call in the image, the call 2 to 16 bytes after
+     * the load: the plain form. */
+    if(row->load<h->load || row->call<row->load) return false;
+    const size_t at=row->load-h->load,call=at+(row->call-row->load);
+    if((at&1u) || at>=n || n-at<6u || row->call-row->load<2u || row->call-row->load>16u ||
+       ((row->call-row->load)&1u) || call>=n || n-call<4u) return false;
+    /* 5. The load: mov.l @(disp,PC),Rn with n 0 to 3 whose literal is the
+     * slot, and the slot holds the initializer. */
+    const uint8_t *p=image;
+    const uint16_t op=h16(p+at);const unsigned reg=(op>>8)&15u;uint32_t target;
+    if((op&0xf000u)!=0xd000u || reg>3u ||
+       phys(((h->load+(uint32_t)at+4u)&~3u)+4u*(op&255u))!=phys(h->initializer_slot) ||
+       !literal(p,n,h->load,at,reg,&target) || target!=h->initializer_target) return false;
+    /* 6. The call: jsr @Rn with the same n. */
+    if(h16(p+call)!=(0x400bu|(reg<<8))) return false;
+    /* 7. No word naming the slot, and the row's load the slot's only
+     * PC-relative consumer, as the ordinary proof requires. */
+    for(size_t i=0;i<n && n-i>=2u;i+=2u) {
+        if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
+        const uint16_t o=h16(p+i);
+        if((o&0xf000u)==0xd000u && i!=at &&
+           phys(((h->load+(uint32_t)i+4u)&~3u)+4u*(o&255u))==phys(h->initializer_slot)) return false;
+    }
+    /* 8. The pool, as call_expression requires of a pool. */
+    if(!span(row->begin,32u) || row->pool_bytes<64u || ((row->begin|row->pool_bytes)&31u) ||
+       !span(row->begin,row->pool_bytes)) return false;
+    *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
+    return true;
+}
+bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
+    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
+    if(!image || !sha256 || !h || !out || n>UINT32_MAX) return false;
+    const struct start_row *row=start_row_for(sha256,(uint32_t)n);
+    return row && start_row_call(image,n,h,row,out);
+}
 #endif

@@ -30,6 +30,13 @@
 #ifndef KUI_NATIVE_DATA_WORD_PROOF
 #define KUI_NATIVE_DATA_WORD_PROOF 0
 #endif
+/* The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.4): K-UI
+ * runs them where the data-word proof may run. 1 in K-UI's recipe; K-UI
+ * withdraws them by 0, with no new reader: a K-UI without them never asks
+ * for a row record's key. */
+#ifndef KUI_NATIVE_START_ROWS
+#define KUI_NATIVE_START_ROWS 0
+#endif
 /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.2): bit 31 of the same
  * word says the reader takes family-5 records. It is not an exit family:
  * kui_native_exit_rules_allowed masks it off with K-UI's bits above, and

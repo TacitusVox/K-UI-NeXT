@@ -71,6 +71,9 @@ for state in off forms rules layout heap; do
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"
+        # The reviewed start-up pool rows' check (docs/cdda-f1-pool-table.md, 7.6 check 1).
+        $cc $passive $flags tests/test_vmu_native_heap_start_row.c src/core/data.c -o "$out/test-heap-start-row"
+        "$out/test-heap-start-row"
         $cc $passive $flags tests/test_vmu_native_exit_rules.c src/core/vmu_native_program.c \
             src/core/vmu_native_heap.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit-rules"
         "$out/test-exit-rules"
