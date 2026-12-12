@@ -376,6 +376,8 @@ changes the CD music reader's timer choice for every CD music title.
 
 - Any game whose SDK clock reads a timer without writing its reload
   would see the same jump under K-UI. [inference]
+  - Counted since: 23 of the 426 programs read TMU2 like MagForce, 14 of
+    them CD music discs ([count](cdda-tmu2-reload-count.md)). [program]
 - KallistiOS also programs TMU0 for its scheduler, and K-UI's runtime
   writes TMU1 (`tmu_refs.txt`). [code] Whether any game reads TMU0 or
   TMU1 unprogrammed was not looked at.
