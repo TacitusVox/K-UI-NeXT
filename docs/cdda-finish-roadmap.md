@@ -45,6 +45,31 @@ place of the launcher (a direct start). Of the 12 soundtrack discs:
 The F-2 lines below are marked where this changes them. The counts in
 "In short" and "Where it could end" are not recomputed here.
 
+**Update, 12 December 2026: the counts.** Opus, medium; documentation
+only. The counts are recomputed for every console result since 9
+December: round 3 ([record](cdda-bd-round.md)), F-1 and F-2 round 1
+([record](cdda-f1-f2-round-1-delivery.md)), the serial route re-bind
+([record](cdda-sci-route-rebind-round-1-delivery.md)), the fixed wait
+([record](cdda-wait-all-round-1-delivery.md)), MagForce's stack
+([record](cdda-magforce-stack-round-1-delivery.md)), the TMU2 reset
+([record](cdda-tmu2-reset-round-1-delivery.md)) and room round 2
+([record](cdda-room-round-2-delivery.md)). Of the 183 soundtrack discs:
+- **41 heard** [console]: 40 on the CD music reader, and the US MDK2 on
+  its own adapter. Was 29.
+- **14 should play by evidence** [inference]: regional copies and trials
+  of games heard, not run. Was 10. They are not counted as heard.
+- **5 run and ask for no CD track** [console]. As before.
+- **76 within reach by a shared lever** (a rule or a design) and **23 by
+  work for each title** [count, record].
+- **24 out of reach**: the 15 of 9 December and the 9 disc menus of F-2's
+  study, which were listed apart. No disc moved in or out.
+
+The tables in [Where it stands](#where-it-stands-count-console),
+[Every soundtrack disc, by lever](#every-soundtrack-disc-by-lever-count),
+[Phase 3](#phase-3-opus-builds-and-console-rounds) and
+[Out of reach](#out-of-reach) carry these counts, with the 9 December
+figures beside them. The text of 9 December otherwise stands as written.
+
 It builds on the [coverage plan](cdda-coverage-plan.md) and the studies it
 names. Where the two differ, the order here is the newer one.
 
@@ -78,6 +103,31 @@ Labels: [console] a console result; [count] a host count over the owner's
 
    So the soundtrack games K-UI offers today are about the 23 heard. More
    need the rules and designs below, not more testing.
+
+   **Update, 12 December 2026** [console, inference, count]:
+   - **55 soundtrack discs should play their music.** 41 were heard: 40
+     on the CD music reader, and the US MDK2 on its own adapter. The 12
+     new ones:
+     - round 3: Sega Extreme Sports (E), EOS (E), Sega GT (E), Kao the
+       Kangaroo (E), F1 World Grand Prix V1.011 (J), Soul Fighter (E);
+     - MagForce Racing (E), after its stack and TMU2 rounds (accepted 12
+       December);
+     - Unreal Tournament (US), by the direct start;
+     - PenPen (PAL), PenPen TriIcelon (US), Monaco Grand Prix (US, after
+       the serial route re-bind) and Racing Simulation Monaco GP (PAL,
+       17701D), by the F-1 rows.
+   - **The other 14 are copies, not heard** [inference]: the 10 of 9
+     December, and Sega Extreme Sports (J), Xtreme Sports (U), Kao the
+     Kangaroo (U) and Soul Fighter (U). Each passes the same rule as its
+     heard copy [count: round 3's check, 12 soundtrack discs admitted].
+   - **Group A now holds 168 programs, 87 of them soundtrack discs**
+     [count]. The other 258 programs are refused CD music.
+   - **Two new A discs stop:** F1 Racing Championship (E: its heap before
+     its hardware) and Hydro Thunder (PAL: a disc read into sound memory,
+     refused by every reader, also with CD music Off). NFL Blitz 2001
+     (1 to 3 tracks) stops too, cause not shown [console].
+   - The rows of non-soundtrack programs (about 70 with nothing to play,
+     8 uncertain) were not recounted.
 3. **Fable is needed for two design studies, and a third if wanted:**
    - **F-1.** Learn the game's memory pool while it runs (group E). This
      reaches 32 soundtrack discs; 18 of them are held back by nothing else
@@ -126,6 +176,21 @@ Labels: [console] a console result; [count] a host count over the owner's
    comes on top. This is a lower bound: AUDIO64 took eight rounds where
    two or three were planned [record].
 
+**Update, 12 December 2026, to points 3 to 8** [record, count, estimate]:
+- **F-1 and F-2 (point 3)** are studied. Their first rounds ran on 11
+  December: 5 soundtrack discs heard (Unreal Tournament US, PenPen ×2,
+  Monaco ×2). Hydro Thunder (PAL) stops on every reader.
+- **Work for each title (point 5): 23 soundtrack discs**, was 19. The 4
+  added: Virtual-On (J), which round 3's rule g sends to C's small pools;
+  Seventh Cross Evolution, Marionette Handler and Stunt GP, for which
+  study 1.3 found no layout rule [record:
+  [study](cdda-groups-b-d-after-e1-study.md)].
+- **Out of reach (point 6): 24 soundtrack discs**, the 15 above and the
+  9 disc menus. No change since 9 December.
+- **Console rounds (point 8):** 7 ran from 9 to 12 December. About 10
+  to 27 remain, then 1 or 2 for the everyday module [estimate; see
+  [Phase 3](#phase-3-opus-builds-and-console-rounds)].
+
 ## Where it stands [count, console]
 
 These are the groups after rule E1. They come from the sizing study's
@@ -133,17 +198,45 @@ trial [count]. The E1 build's check 1 confirmed the 28 new records for the
 reader and the 2 refused at the pool rule [record: cdda-e1-round.md].
 Each disc sits in the first group whose check it fails.
 
-| Group | What stops it first | Discs | Soundtrack |
-|---|---|---:|---:|
-| A | Nothing: K-UI offers the CD music reader | 142 | 70 |
-| B | The exit check | 40 | 19 |
-| C | Placement: the pool covers the program, is too small, or meets the reader's stage | 47 | 11 |
-| D | No controller hook, or no layout rule for it | 37 | 10 |
-| E | The heap family or its start-up call is not found | 97 | 49 |
-| F | No card-interrupt family | 63 | 24 |
-| | | 426 | 183 |
+**Update, 12 December 2026.** The table now counts K-UI `70cec325e38a`
+(round 3's rules and F-1's six rows) [count, record]:
+- Round 3 admits 20 programs, 12 of them soundtrack discs: 16 from B
+  (9 soundtrack) and 4 from D (3). Virtual-On (J) moves from B to C; Max
+  Steel (no soundtrack) from D to B [count: round 3's check over the
+  426, [record](cdda-bd-round.md)].
+- F-1's rows admit 6 programs from E, 5 of them soundtrack discs [count:
+  [F-1 study](cdda-f1-pool-table.md), the prototype over the 426].
+- F-2's direct start changes no group: Unreal Tournament (US) was in A.
+- The split inside B to F is otherwise the 9 December one.
 
-Group A's 70 soundtrack discs:
+| Group | What stops it first | Discs | Soundtrack | 9 December: discs, soundtrack |
+|---|---|---:|---:|---|
+| A | Nothing: K-UI offers the CD music reader | 168 | 87 | 142, 70 |
+| B | The exit check | 24 | 9 | 40, 19 |
+| C | Placement: the pool covers the program, is too small, or meets the reader's stage | 48 | 12 | 47, 11 |
+| D | No controller hook, or no layout rule for it | 32 | 7 | 37, 10 |
+| E | The heap family or its start-up call is not found | 91 | 44 | 97, 49 |
+| F | No card-interrupt family | 63 | 24 | 63, 24 |
+| | | 426 | 183 | 426, 183 |
+
+Group A's 87 soundtrack discs, 12 December 2026:
+
+| Standing | Discs | 9 December |
+|---|---:|---:|
+| Heard [console]. 40 on the CD music reader, and the US MDK2 on its own adapter. The 29 of 9 December; round 3's six (Sega Extreme Sports E, EOS E, Sega GT E, Kao E, F1 World Grand Prix V1.011 J, Soul Fighter E); MagForce Racing (E); Unreal Tournament (US); PenPen (PAL), PenPen TriIcelon (US), Monaco Grand Prix (US), Racing Simulation Monaco GP (PAL, 17701D). Not clean: Heisei Mahjong breaks up; Ms. Pac-Man fell silent three times (round 5); Sega Extreme Sports (E) stopped once in four runs ([shelved](shelved.md)); 17701D ran one ring dry | 41 | 29 |
+| Asked for no CD track (Maken X ×3, Kitahe, Seimataisen) [console] | 5 | 5 |
+| Should play by evidence, not run [inference]: the 10 regional copies and trials of 9 December, and Sega Extreme Sports (J), Xtreme Sports (U), Kao the Kangaroo (U), Soul Fighter (U), each admitted by the same rule as its heard copy | 14 | 10 |
+| Not tried, with a known risk: Looney Tunes (a direct-start row, after a review of its game program) | 1 | 1 |
+| Silent: the game leaves no two stream ports for the music (Bangai-O ×3, Boku no Tennis, Coaster Works ×2, Jet Coaster Dream 1 and 2) | 8 | 8 |
+| Stop, new [console]: F1 Racing Championship (E: heap before hardware; the late route bind), Hydro Thunder (PAL: a disc read into sound memory that every reader refuses) | 2 | — |
+| Fail with CD music Off too (Dorimaga GD 1, DreamOn 4, Generator US, Panzer Front, Quake III ×2, Freestyle), or run on their own modules (Smash Pack) | 8 | 8 |
+| Refused before launch by other checks: L.O.L. (a 5.5 MB program), Yamazaki and Rogue Spear (more tracks than the reader's track map holds) | 3 | 3 |
+| Shelved: Speed Devils ×3, Speed Devils Online | 4 | 4 |
+| Restarts: Unreal Tournament (US). Now heard, by the direct start | 0 | 1 |
+| A disc of several programs (Sengoku Turb): a disc menu, out of reach | 1 | 1 |
+| | 87 | 70 |
+
+Group A's 70 soundtrack discs, as written 9 December:
 
 | Standing | Discs |
 |---|---:|
@@ -186,6 +279,14 @@ Group A, all 142 discs, with CD music On:
 | Uncertain: a known risk | 8 | 1 | 102 Dalmatians ×3 (the whole start runs again in play), Looney Tunes, Le Mans ×2 and Soldier of Fortune (loaders, or perhaps one), Nasubi no Heya (slow on an older reader, Test 88) |
 | Won't play their music on this reader yet, or shelved | 25 | 25 | [console] for 17. The other 8 by a tested copy, a K-UI check or their own route |
 | | 142 | 70 | |
+
+*Update, 12 December 2026:* this table is as of 9 December. For the
+soundtrack column today: heard 41, copies of games heard 14 (the four
+added are round 3's admitted copies), asked for no track 5, uncertain 1
+(Looney Tunes), won't play yet or shelved 26 (Unreal Tournament US out;
+F1 Racing Championship and Hydro Thunder PAL in). The 26 non-soundtrack
+programs that joined A were not sorted into these rows; NFL Blitz 2001
+among them stops [console]. See [Where it stands](#where-it-stands-count-console).
 
 - **The other 284 discs** are refused CD music. Most launch with CD music
   Off, without their CD tracks [record: the corpus's route column, from an
@@ -359,17 +460,35 @@ the next. The order is by reach and readiness:
 | # | Round | Needs | Soundtrack discs it can reach [count] | Rounds [estimate] |
 |---|---|---|---:|---|
 | 1 | POD SpeedZone (1.1); optional: Toy Ranger, MDK2 (PAL), Speed Devils Online, Aqua GT | — | **Done 9 December**: 3 play, 1 shelved | — |
-| 2 | Room round 2 | 1.2's spec | — | 1 |
-| 3 | B and D rules (from 1.3) | A new K-UI and reader (room round 2 not needed) | up to 19: B 12, D 7. Built for 12: g, h, i, census, D3, D4. **Run 9 December** ([record](cdda-bd-round.md)): 6 of 8 new discs play (g ×3, h, census, D3). MagForce stops on its own moved stack (a reader fix like UT's); F1 Racing Championship sets up its heap before its hardware (a K-UI refusal, or a later study for its music) | 1 or 2 |
+| 2 | Room round 2 | 1.2's spec | — | 1. **Done: built, run and accepted 12 December** (`99d6c6eb6b93`, [record](cdda-room-round-2-delivery.md)): 4,612 bytes free in the worker |
+| 3 | B and D rules (from 1.3) | A new K-UI and reader (room round 2 not needed) | up to 19: B 12, D 7. Built for 12: g, h, i, census, D3, D4. **Run 9 December** ([record](cdda-bd-round.md)): 6 of 8 new discs play (g ×3, h, census, D3). MagForce stops on its own moved stack (a reader fix like UT's); F1 Racing Championship sets up its heap before its hardware (a K-UI refusal, or a later study for its music). **Done** (12 December): MagForce (E) plays after its stack round and the TMU2 reset, accepted; F1 Racing Championship waits for the late route bind (row 8) | 1 or 2. **1 run.** Left: 0 or 1 (the handoff's 2b for F1 Racing Championship, at the owner's choice) |
 | 4 | Stream ports: two music ports when the game takes its own | Room; an Opus study first (as the Toy Commander port study) | 8 | 1 to 3 |
 | 5 | Measuring: Ms. Pac-Man's silence (a level row) and Heisei's dry ring | Room | 2 to clean | 1, then 1 or 2 fixes |
 | 6 | Follow-ups, only if needed: the PAL MDK2's ports if its gaps are heard as a fault; 2.01 restart rows for Aqua GT and 102 Dalmatians if their starts run again | The owner's word | — | 0 to 2 |
 | 7 | The early SDK: a card-interrupt table rule and a controller driver family for pd 1.07 and 1.09 | An Opus study and spec first (as E1). Fable only if the old drivers have no hook of today's kind | up to 23. About half are expected to land in E afterwards and wait for F-1 | 2 to 4 |
-| 8 | The run-time pool. **Study written 11 December** ([spec](cdda-f1-pool-table.md)): a reviewed pool table in K-UI; 5 in round 1, K-UI only; 13 after reader work | F-1's spec | 18, then up to 14 more with round 3's rules | 2 to 4 |
-| 9 | The hand-over. **Study written 11 December** ([spec](cdda-f2-handover-spec.md)): no stand-down or follow in the reader; K-UI starts the game program behind a launcher. 1 in round 1 (Unreal Tournament US), K-UI only; it can share round 8's first build. 2 more after file reviews. 9 menu and demo discs are out of reach | F-2's spec | 3 of the 12 | 1 to 3 (was 2 to 4) |
-| 10 | Stops in rounds 3 to 9 | — | — | About 3 to 8 (base rate: a third of new discs stop at their first run [record: base-rates §2]) |
+| 8 | The run-time pool. **Study written 11 December** ([spec](cdda-f1-pool-table.md)): a reviewed pool table in K-UI; 5 in round 1, K-UI only; 13 after reader work. **First round run 11 December** ([record](cdda-f1-f2-round-1-delivery.md)): PenPen ×2 play; Monaco Grand Prix (US) plays after the serial route re-bind; Racing Simulation Monaco GP (PAL) plays; Hydro Thunder (PAL) stops on every reader (a read into sound memory) | F-1's spec | 18, then up to 14 more with round 3's rules. **4 heard**; 13 wait | 2 to 4. **1 run.** Left: 1 to 3 (the late route bind, after its study; the zero tail with the top stack; restart rows) |
+| 9 | The hand-over. **Study written 11 December** ([spec](cdda-f2-handover-spec.md)): no stand-down or follow in the reader; K-UI starts the game program behind a launcher. 1 in round 1 (Unreal Tournament US), K-UI only; it can share round 8's first build. 2 more after file reviews. 9 menu and demo discs are out of reach. **First round run 11 December**, with row 8's: Unreal Tournament (US) plays with music twice, 0 dry | F-2's spec | 3 of the 12. **1 heard** | 1 to 3 (was 2 to 4). **1 run, shared with row 8.** Left: 0 to 2 (Looney Tunes, Rogue Spear; their game programs are not on hand) |
+| 10 | Stops in rounds 3 to 9 | — | — | About 3 to 8 (base rate: a third of new discs stop at their first run [record: base-rates §2]). **4 run** (11 and 12 December: the serial route re-bind, the fixed wait, MagForce's stack, the TMU2 reset; all accepted). Left: about 2 to 5 |
 | 11 | Optional, small: the track map over 80 tracks (Yamazaki, then Rogue Spear); C's short tail (Expendable J, Millennium Soldier, first launch only) | Room | 3 | 1 each |
-| | **Total before the everyday module and work for single titles** | | | **about 14 to 32** (15 to 33 before F-2's study) |
+| 12 | *Added 12 December.* Hydro Thunder (PAL): the readers accept a disc read into sound memory ([study](cdda-hydro-thunder-dma-destination.md)). Not designed; at the owner's choice | A spec first | 1 | 0 or 1 |
+| | **Total before the everyday module and work for single titles** | | | **about 14 to 32** (15 to 33 before F-2's study). **12 December: 7 run; about 10 to 27 left** |
+
+**Update, 12 December 2026: rounds run and left** [record, estimate]:
+- **Run since 9 December: 7 console rounds.** Round 3 (9 December); F-1
+  and F-2's first rounds, together (11 December); the serial route
+  re-bind, the fixed wait and MagForce's stack (11 December); the TMU2
+  reset (11 and 12 December); room round 2 (12 December).
+- **Done:** rows 1, 2 and 3; the first rounds of rows 8 and 9; 4 of row
+  10's stops.
+- **Left, by row** [estimate]: 3: 0 or 1. 4: 1 to 3. 5: 2 or 3. 6: 0 to
+  2. 7: 2 to 4. 8: 1 to 3. 9: 0 to 2. 10: about 2 to 5. 11: 2 or 3. 12:
+  0 or 1.
+- **That is about 10 to 27 console rounds left**, then 1 or 2 for the
+  everyday module. Work for single titles comes on top. The 9 December
+  total less the 7 run would give 7 to 25; the rows give a little more,
+  because row 12 is new and rows 5 and 11 are not started.
+- The lower bound still holds as a caution: AUDIO64 took eight rounds
+  where two or three were planned [record].
 
 Work for single titles, at the owner's choice: one map of the console's
 RAM, then a memory plan and a round, for each title [estimate: two rounds
@@ -399,6 +518,64 @@ reader cannot take a plan.
   plan.
 
 ## Every soundtrack disc, by lever [count]
+
+**12 December 2026** [count, record, console]:
+
+| Group | Class | Soundtrack discs | Lever | Who |
+|---|---|---:|---|---|
+| A | Heard, or asked for none (Heisei and Ms. Pac-Man not yet clean: round 5) | 46 | Done | — |
+| A | Copies of games heard | 14 | Expected to play by evidence; no launch | — |
+| A | Not tried, with a known risk | 1 | Looney Tunes: a direct-start row, after a review of its game program ([F-2](cdda-f2-handover-spec.md), 6) | Opus |
+| A | Silent ports | 8 | A port rule (round 4) | Opus |
+| A | Track map | 2 | A larger map (Rogue Spear also needs a direct-start row: F-2, 6) | Opus |
+| A | F1 Racing Championship | 1 | The late route bind (Design B), shared with Suzuki Alstare ×2 and Dave Mirra ×2 | A study first (the handoff names Fable), then Opus |
+| A | Hydro Thunder (PAL) | 1 | The readers accept a disc read into sound memory ([study](cdda-hydro-thunder-dma-destination.md)). Not designed | Opus |
+| A | Sengoku Turb: a disc menu | 1 | None (F-2, 8) | Out |
+| A | Out | 13 | — | — |
+| B | MagForce Racing (U): a data-table proof; Virtual-On (U): a second island | 2 | A design question each ([study 1.3](cdda-groups-b-d-after-e1-study.md)) | Opus |
+| B | Magazine, demo and launcher discs | 7 | None: F-2 found no way for disc menus. They keep CD music Off | Out |
+| C | Short tail | 5 | Trim rule (2 in practice; Incoming ×2 too large; Expendable US also needs the data-word proof) | Opus |
+| C | Start-up stack | 3 | The lease above the stack | Fable F-3, then Opus |
+| C | Small pools: the 3 of 9 December and Virtual-On (J) | 4 | Per title | Opus |
+| D | UEFA Dream Soccer (E1's one) | 1 | A register root rule, then exit rule j | Opus |
+| D | D6 (Guilty Gear X ×2) | 2 | A layout rule. AICADRV, which the reader does not play, so they would stay silent | Opus, low value |
+| D | W (Seventh Cross Evolution, Marionette Handler), S (Stunt GP) | 3 | None shared: study 1.3 found no route to W's start-up, and S's pool takes program data | Per title |
+| D | D5 (DreamOn 1) | 1 | None: a disc menu (F-2, 8) | Out |
+| E | Lack only the pool, after F-1's round 1 | 13 | F-1's later kinds: the late route bind (Suzuki ×2; Dave Mirra ×2 also the zero tail), the zero tail with the top stack (Vigilante 8 Second Offense ×2, Star Wars Demolition ×2), restart rows (Roadsters ×2, Rippin' Riders, Snow Surfers, Spec Ops II) | Opus; the late route bind's study first |
+| E | The pool and another check | 14 | F-1's rows, then rules as in 1.3 | Opus |
+| E | Never start the SDK's allocator (E2) | 16 | Per title | Opus |
+| E | No allocator found (E1x) | 1 | — | Out |
+| F | Early SDK | 23 | Two families, then layout and exits | Opus; some then need F-1 |
+| F | No family (What's Shenmue) | 1 | — | Out |
+| | | **183** | | |
+
+In sum [count]:
+
+| Standing | Soundtrack discs | 9 December |
+|---|---:|---:|
+| Heard [console] | 41 | 29 |
+| Should play by evidence: copies of games heard, not run [inference] | 14 | 10 |
+| Run, and ask for no CD track [console] | 5 | 5 |
+| Within reach by a shared lever (a rule or a design) | 76 | 96 |
+| Within reach by work for each title | 23 | 19 |
+| Out of reach (the 15, and the 9 disc menus) | 24 | 24 |
+| | 183 | 183 |
+
+- The 9 December figures are those of the table below, with Sengoku,
+  DreamOn 1 and B's 7 menu discs moved to "out", as F-2's study found.
+- **F-1's 18, 12 December:** 4 heard (PenPen ×2, Monaco ×2), Hydro
+  Thunder (PAL) stops, 13 wait for F-1's later kinds [console, record].
+- **The E rows** keep the 9 December split. F-1's study counts 18
+  soundtrack discs that lack the call's proof and one more check, across
+  groups [count: [F-1 study](cdda-f1-pool-table.md), 9]; that is another
+  cut, not recounted here.
+- **Hydro Thunder (PAL)** fails with CD music Off too, which the roadmap
+  otherwise counts as out of reach. It is counted within reach because
+  its cause is known and lies in K-UI's readers: each refuses a read
+  into sound memory [record]. Whether the console's own disc service
+  takes that address was not checked.
+
+As written 9 December:
 
 | Group | Class | Soundtrack discs | Lever | Who |
 |---|---|---:|---|---|
@@ -450,12 +627,37 @@ F's one, it makes the 15 below.
 - **No allocator or family K-UI knows (2):** Idol Janshi (E1x) and What's
   Shenmue (F0).
 
+**Update, 12 December 2026** [console, record]:
+- **24 soundtrack discs are out of reach:** the 15 above and the 9 disc
+  menus. No disc has moved in or out since 9 December.
+- **Not added:**
+  - Hydro Thunder (PAL) stops on every reader, also with CD music Off.
+    Its cause is K-UI's: each reader refuses its disc read into sound
+    memory ([study](cdda-hydro-thunder-dma-destination.md)). It is
+    counted within reach, as Phase 3's row 12.
+  - F1 Racing Championship stops on the CD music reader. The late route
+    bind is its lever (row 8).
+  - Sega Extreme Sports (E) stopped once in four runs, and is heard. The
+    stop is listed in [shelved.md](shelved.md).
+- **MagForce Racing (U)** still has no CD music: K-UI does not admit it
+  (a data-table proof, study 1.3). It is within reach, not out.
+- **Seventh Cross Evolution, Marionette Handler and Stunt GP** have no
+  shared rule (study 1.3). They are counted as work for each title, not
+  as out of reach [record]. Whether a memory plan can reach Seventh Cross
+  and Marionette Handler, whose start-up K-UI cannot find by any visible
+  route, is not established.
+
 [estimate] **Where it could end:**
 - Opus's work alone could take the soundtrack discs expected to play
   from 39 today to about 45 to 60.
 - Fable's two designs, once built, could add about 10 to 20 more.
   (Written before the studies. F-2's share is now 1 to 3.)
 - The work for single titles could add up to about 10.
+
+*Update, 12 December 2026* [console, inference]: 55 soundtrack discs are
+expected to play today (41 heard, 14 copies), against 39 on 9 December.
+That is within the "45 to 60" above. 5 of the 16 came from F-1's and
+F-2's first rounds, not from Opus's share alone.
 
 The base rates behind these: of new discs that asked for music, 47% played
 at the first run and 65% in the end [record: base-rates §2]. Copies are
