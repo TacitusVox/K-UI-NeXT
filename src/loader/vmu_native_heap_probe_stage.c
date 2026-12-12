@@ -563,6 +563,84 @@ static inline __attribute__((always_inline)) uint32_t native_hook_return(void) {
 /* Single-reader modules keep the initializer path only. */
 #define native_hook_return() (native_call.return_pr&0x1fffffffu)
 #endif
+#if KUI_NATIVE_GAME_STACK
+/* docs/cdda-magforce-stack-spec.md, section 2: the game window. A caller's
+ * stack at the first heap call may also lie in this launch's own RAM, above
+ * the loaded file and below the pool and the stage (MagForce Racing). For
+ * that one call the put-back's C part sets the SCI low hook's two
+ * second-window words to the window, after the put-back has shown the low
+ * area as armed; the hook's own compare then admits the stack, and the pool
+ * installer puts the linked values back. No bound comes from the game. */
+#if !KUI_NATIVE_TOP_STACK || !KUI_STAGE_HOOK_PUTBACK || !KUI_STAGE_LEFTOVER_CLEAR || !KUI_NATIVE_DUAL_READERS
+#error "The game window is built on the CD music reader's top-stack stage (TOY_TOP_STACK=1)"
+#endif
+#include "kui/native_game_stack.h"
+#include "game_stack_symbols.h"
+__asm__(".global __kui_native_owner_stack_game_stage\n"
+        ".set __kui_native_owner_stack_game_stage,1\n");
+/* tools/game_stack_symbols.py proved the pair in the linked SCI reader. */
+_Static_assert(KUI_NATIVE_GAME_STACK_PAIR_LOW==KUI_VMU_NATIVE_TOP_STACK_LOW &&
+    KUI_NATIVE_GAME_STACK_PAIR_HIGH==KUI_VMU_NATIVE_TOP_STACK_HIGH,
+    "the hook's second-check words must hold the top window as linked");
+_Static_assert(!(KUI_NATIVE_GAME_STACK_PAIR&3u) && KUI_NATIVE_GAME_STACK_PAIR>=KUI_PUTBACK_BASE &&
+    KUI_NATIVE_GAME_STACK_PAIR+8u<=KUI_PUTBACK_SDK_VARIABLES,
+    "the hook's second-check words must be code words of the SCI low reader");
+/* The window's layout: it lies above the IP window, keeps the hook's 4-byte
+ * SR push and 52-byte frame above the loaded file, and ends below the top
+ * window, so it can pass the hook only through the two words as set here. */
+_Static_assert((KUI_RETAIL_EXEC_ADDRESS&UINT32_C(0x1fffffff))>KUI_VMU_NATIVE_OWNER_STACK_HIGH &&
+    KUI_NATIVE_GAME_STACK_MARGIN>=4u+52u &&
+    (KUI_RETAIL_STAGE_ADDRESS&UINT32_C(0x1fffffff))<KUI_VMU_NATIVE_TOP_STACK_LOW,
+    "the game window must lie apart from the IP and top windows");
+#define NATIVE_GAME_PAIR_P2 (KUI_NATIVE_GAME_STACK_PAIR|UINT32_C(0x20000000))
+/* The header's two ends out of line, register arguments only. */
+static uint32_t __attribute__((noipa)) native_game_stack_low(uint32_t clear_begin,uint32_t clear_end) {
+    return kui_native_game_stack_low(clear_begin,clear_end);
+}
+static uint32_t __attribute__((noipa)) native_game_stack_high(uint32_t clear_end,uint32_t pool,uint32_t bytes) {
+    return kui_native_game_stack_high(clear_end,pool,bytes);
+}
+/* This launch's window from the stage's facts: the leftover clear's recorded
+ * bounds and the record's pool (checked by the stage, then required by the
+ * hook in R4/R5). None on the other low reader and for a launch bound to a
+ * reviewed plan. */
+static struct kui_native_stack_window __attribute__((noipa)) native_game_window(void) {
+    return kui_native_game_stack_window(native_game_stack_low(leftover_clear_begin,leftover_clear_end),
+        native_game_stack_high(leftover_clear_end,native_call.entry_begin,native_call.entry_bytes),
+        kui_native_reader_uses_sdk(manifest.reader),native_fixed!=0u);
+}
+/* The put-back's C part, for a caller's stack in the game window, after the
+ * put-back: the low area as armed (INTACT or RESTORED), the two words as
+ * linked in RAM and in the CPU's view, then the window written through the
+ * cached address the hook reads them by, published and read back. */
+static void __attribute__((noipa)) native_game_stack_set(uint32_t outcome,uint32_t low,uint32_t high) {
+    volatile uint32_t *cpu=(volatile uint32_t *)(uintptr_t)KUI_NATIVE_GAME_STACK_PAIR;
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)NATIVE_GAME_PAIR_P2;
+    if(outcome!=KUI_PUTBACK_INTACT && outcome!=KUI_PUTBACK_RESTORED)
+        native_report(2u,UINT32_C(0x47530000)|outcome);
+    if(ram[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || ram[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH ||
+       cpu[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || cpu[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH)
+        native_report(2u,UINT32_C(0x47530010));
+    cpu[0]=low;cpu[1]=high;
+    native_publish(KUI_NATIVE_GAME_STACK_PAIR);native_publish(KUI_NATIVE_GAME_STACK_PAIR+4u);
+    if(ram[0]!=low || ram[1]!=high || cpu[0]!=low || cpu[1]!=high)
+        native_report(2u,UINT32_C(0x47530011));
+}
+/* The pool installer, once it has checked a game-window stack: the two
+ * words must hold the window; the linked values go back, published and read
+ * back. */
+static void __attribute__((noipa)) native_game_stack_unset(uint32_t low,uint32_t high) {
+    volatile uint32_t *cpu=(volatile uint32_t *)(uintptr_t)KUI_NATIVE_GAME_STACK_PAIR;
+    const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)NATIVE_GAME_PAIR_P2;
+    if(ram[0]!=low || ram[1]!=high || cpu[0]!=low || cpu[1]!=high)
+        native_report(2u,UINT32_C(0x47530012));
+    cpu[0]=KUI_VMU_NATIVE_TOP_STACK_LOW;cpu[1]=KUI_VMU_NATIVE_TOP_STACK_HIGH;
+    native_publish(KUI_NATIVE_GAME_STACK_PAIR);native_publish(KUI_NATIVE_GAME_STACK_PAIR+4u);
+    if(ram[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || ram[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH ||
+       cpu[0]!=KUI_VMU_NATIVE_TOP_STACK_LOW || cpu[1]!=KUI_VMU_NATIVE_TOP_STACK_HIGH)
+        native_report(2u,UINT32_C(0x47530013));
+}
+#endif
 #if KUI_VMU_NATIVE_WORKER_PROBE
 #include "vmu_native_worker_stage.inc"
 #elif KUI_VMU_NATIVE_PASSIVE_PROBE
@@ -780,7 +858,16 @@ void kui_vmu_observe_stage_install(void) {
 #endif
            KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES,&lease))
         native_report(4u,begin);
-#if KUI_NATIVE_TOP_STACK
+#if KUI_NATIVE_GAME_STACK
+    /* docs/cdda-magforce-stack-spec.md 2.4: the game window first, today's
+     * check second; then the hook's two words go back as linked. */
+    struct kui_native_stack_window game=native_game_window();
+    bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
+    uint32_t pr=c->original_pr&0x1fffffffu;
+    if((c->original_pr&1u) || pr!=native_hook_return() ||
+       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes)) ||
+       !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
+#elif KUI_NATIVE_TOP_STACK
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
        !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes) ||
@@ -792,6 +879,9 @@ void kui_vmu_observe_stage_install(void) {
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
 #endif
         native_report(5u,c->entry_sp);
+#if KUI_NATIVE_GAME_STACK
+    if(in_game) native_game_stack_unset(game.low,game.high);
+#endif
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 21 HEAP ALLOCATION BEGIN");
 #endif
@@ -867,7 +957,15 @@ void kui_native_hook_putback_run(void) {
     const volatile uint32_t *ram=(const volatile uint32_t *)(uintptr_t)(KUI_PUTBACK_BASE|UINT32_C(0x20000000));
     const volatile uint32_t *copy=hook_putback_copy_p2();
     struct kui_putback_result r;
-#if KUI_NATIVE_TOP_STACK
+#if KUI_NATIVE_GAME_STACK
+    /* docs/cdda-magforce-stack-spec.md 2.3: the game window when it holds the
+     * caller's stack pointer, otherwise today's choice. */
+    uint32_t game_sp=b->game_sp;
+    struct kui_native_stack_window game=native_game_window();
+    bool in_game=kui_native_stack_in(game_sp,game.low,game.high);
+    struct kui_native_stack_window window=kui_native_game_putback_window(game_sp,game);
+    kui_putback_run(cpu,ram,copy,&layout,game_sp,window.low,window.high,again,hook_putback_copy_ok,&r);
+#elif KUI_NATIVE_TOP_STACK
     uint32_t game_sp=b->game_sp;
     struct kui_native_stack_window window=kui_native_putback_window(game_sp);
     kui_putback_run(cpu,ram,copy,&layout,game_sp,window.low,window.high,again,hook_putback_copy_ok,&r);
@@ -877,7 +975,14 @@ void kui_native_hook_putback_run(void) {
 #endif
     b->outcome=r.outcome;b->result.outcome=r.outcome;b->result.words=r.words;
     b->result.variables=r.variables;b->result.armed=r.armed;b->result.first=r.first;b->result.last=r.last;
+#if KUI_NATIVE_GAME_STACK
+    if(r.outcome!=KUI_PUTBACK_RESTORED) {
+        if(in_game) native_game_stack_set(r.outcome,game.low,game.high);
+        return;
+    }
+#else
     if(r.outcome!=KUI_PUTBACK_RESTORED)return;
+#endif
     kui_native_passive_publish(KUI_PUTBACK_BASE,KUI_PUTBACK_END);
     uint32_t left=kui_putback_left(cpu,ram,copy,&layout,r.armed!=0u);
     if(left) stopped("LOW AREA PUT BACK FAILED - PHOTO THEN POWER OFF",left);
@@ -885,6 +990,9 @@ void kui_native_hook_putback_run(void) {
     retail_display_values("WORDS  FIRST  LAST  VARIABLES",
         (const uint32_t[4]){r.words,r.first,r.last,r.variables},4u);
     retail_display_pause(60u);
+#if KUI_NATIVE_GAME_STACK
+    if(in_game) native_game_stack_set(r.outcome,game.low,game.high);
+#endif
 }
 #endif
 #ifndef NATIVE_ARMED_HEAP_HOOK
