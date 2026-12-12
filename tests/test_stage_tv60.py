@@ -129,8 +129,10 @@ def main():
     require(vga in seen and tv in seen and seen.index(vga) < seen.index(tv),
             'handoff does not test the VGA profile, then the TV profile')
     # docs/cdda-speed-devils-5b-spec.md: a TOY_MEMORY_FIT=1 build adds one;
-    # docs/freestyle-low-keep-spec.md: the low-area keep list adds one.
-    expected = 2 + ('_native_memory_fit_profile' in table) + ('_native_low_keep_profile' in table)
+    # docs/freestyle-low-keep-spec.md: the low-area keep list adds one;
+    # docs/cdda-stream-ports-spec.md: the port-split list adds one.
+    expected = (2 + ('_native_memory_fit_profile' in table) + ('_native_low_keep_profile' in table) +
+                ('_native_port_split_profile' in table))
     applies = apply_calls(funcs, handoff)
     require(len(applies) == expected, f'handoff has {len(applies)} apply calls')
     catalog_apply(funcs, handoff, tv, table['_boot_crc'][0], 'TV')

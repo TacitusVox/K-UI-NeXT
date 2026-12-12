@@ -79,8 +79,9 @@ def main():
             seen.index(vga) < seen.index(tv) < seen.index(fit),
             'handoff does not test the VGA, TV and memory-fit profiles in that order')
     applies = apply_calls(funcs, handoff)
-    # docs/freestyle-low-keep-spec.md: the low-area keep list adds a fourth.
-    expected = 3 + ('_native_low_keep_profile' in table)
+    # docs/freestyle-low-keep-spec.md: the low-area keep list adds a fourth;
+    # docs/cdda-stream-ports-spec.md: the port-split list adds one.
+    expected = 3 + ('_native_low_keep_profile' in table) + ('_native_port_split_profile' in table)
     require(len(applies) == expected, f'handoff has {len(applies)} apply calls')
     catalog_apply(funcs, handoff, fit, table['_boot_crc'][0], 'memory-fit')
 

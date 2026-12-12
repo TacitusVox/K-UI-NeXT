@@ -91,7 +91,9 @@ def main():
     require(all(p in seen for p in order) and [seen.index(p) for p in order] == sorted(seen.index(p) for p in order),
             'handoff does not test VGA, TV, memory fit and low keep in that order')
     applies = apply_calls(funcs, handoff)
-    require(len(applies) == len(order), f'handoff has {len(applies)} apply calls, not {len(order)}')
+    # docs/cdda-stream-ports-spec.md: the port-split list adds one.
+    expected = len(order) + ('_native_port_split_profile' in table)
+    require(len(applies) == expected, f'handoff has {len(applies)} apply calls, not {expected}')
     catalog_apply(funcs, handoff, low, table['_boot_crc'][0], 'low-keep')
 
     main_body = funcs['_kui_retail_stage_main']
