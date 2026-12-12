@@ -1367,6 +1367,13 @@ TOY_WIRE_HOST_FLAGS = -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
 .PHONY: toy-wire-host-tests toy-wire-integration-host-test toy-wire-package-test toy-wire-linked-check
 # The linked visit gate: which address the private stack is used at.
 toy-wire-linked-check: $(BUILD)/retail-toy-test-$(TOY_WIRE_TEST).kui
+ifeq ($(TOY_CDDA_SHARE),1)
+# Room round 2 (SHARE): the shared block's users and their callers, and the
+# hook entries' mask, in the linked worker; then the same check refusing
+# doctored readings (docs/cdda-room-round-2-spec.md).
+	python3 tests/test_toy_cdda_share_linked.py $(BUILD)/native-worker.elf
+	python3 tests/test_toy_cdda_share_linked.py --self-test $(BUILD)/native-worker.elf
+endif
 ifeq ($(TOY_CDDA_PAGE),1)
 # Test 103 (PAGE): the two linker scripts against the ones they extend, and
 # the built auxiliary and worker with their fix-up tables through the
