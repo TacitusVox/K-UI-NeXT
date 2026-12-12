@@ -14,24 +14,40 @@
 struct spec_row {
     const char *product, *version; char area; uint32_t bytes, crc; const char *sha;
     uint32_t first;       /* the call's first edit: mov #64,r5 */
+    uint32_t voices[3];   /* Bangai-O's three: new sounds a frame, the first
+                           * direct pair, the rotation's length (0: none) */
 };
 static const struct spec_row spec[] = {
     {"T41202M   ", "V1.005", 'J', 1492928u, 0x95b30df7u,
-        "a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08", 0x003EA2},
+        "a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08", 0x003EA2, {0, 0, 0}},
     {"T44903D 50", "V1.002", 'E', 1135424u, 0x08724eb5u,
-        "edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec", 0x010BC6},
+        "edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec", 0x010BC6, {0, 0, 0}},
     {"T15128N   ", "V1.002", 'U', 1028672u, 0xdd2a8b75u,
-        "3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09", 0x01066A},
+        "3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09", 0x01066A, {0, 0, 0}},
     {"T41201M   ", "V1.003", 'J', 2162400u, 0x9cae595au,
-        "461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad", 0x016862},
+        "461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad", 0x016862, {0, 0, 0}},
+    {"T38702M   ", "V1.003", 'J', 559616u, 0x971d106cu,
+        "22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140", 0x04055C,
+        {0x040652, 0x0406D4, 0x04081C}},
+    {"T7011D  50", "V1.001", 'E', 564160u, 0xc987ea8cu,
+        "299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715", 0x0415F0,
+        {0x0416E6, 0x041768, 0x0418B0}},
+    {"T40217N   ", "V1.001", 'U', 564160u, 0x9afc1e31u,
+        "8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459", 0x041430,
+        {0x041526, 0x0415A8, 0x0416F0}},
 };
 #define SPEC_COUNT (sizeof spec / sizeof spec[0])
-#define MAX_EDITS 3u
+#define MAX_EDITS 6u
+#define BANGAI_O_US 6u
 
 /* The call's three edits, at first, first + 2 and first + 6 (the jsr at
  * first + 4 is not edited): one-shot ports, stream ports, MIDI voices. */
 static const struct { uint32_t at; uint16_t expected, written; } call_edits[] = {
     {0, 0xE540, 0xE53E}, {2, 0xE600, 0xE602}, {6, 0x6463, 0xE400},
+};
+/* Bangai-O's three: mov #29,r3; add #29,r2; mov #29,r0, each 29 to 28. */
+static const struct { uint16_t expected, written; } voice_edits[] = {
+    {0xE31D, 0xE31C}, {0x721D, 0x721C}, {0xE01D, 0xE01C},
 };
 
 /* A row's edits, from section 3's tables. */
@@ -40,6 +56,9 @@ static size_t spec_edits(const struct spec_row *r, struct kui_game_vga_edit out[
     for (size_t k = 0; k < 3; ++k)
         out[n++] = (struct kui_game_vga_edit){r->first + call_edits[k].at, call_edits[k].expected,
             call_edits[k].written};
+    if (r->voices[0])
+        for (size_t k = 0; k < 3; ++k)
+            out[n++] = (struct kui_game_vga_edit){r->voices[k], voice_edits[k].expected, voice_edits[k].written};
     return n;
 }
 
@@ -100,12 +119,19 @@ static void check_catalog(void) {
 static void check_meaning(void) {
     for (size_t i = 0; i < KUI_GAME_PORT_SPLIT_COUNT; ++i) {
         const struct kui_game_vga_profile *p = &kui_game_port_split_profiles[i];
-        assert(p->count == 3);
+        assert(p->count == 3 || p->count == 6);
         uint32_t o = p->edits[0].offset;
         for (size_t k = 0; k < 3; ++k) {
             assert(p->edits[k].offset == o + call_edits[k].at);
             assert(p->edits[k].expected == call_edits[k].expected);
             assert(p->edits[k].replacement == call_edits[k].written);
+        }
+        /* Six only in a Bangai-O row, with its three words. */
+        assert((p->count == 6) == (!strcmp(p->product, "T38702M") || !strcmp(p->product, "T7011D  50") ||
+            !strcmp(p->product, "T40217N")));
+        for (size_t k = 3; k < p->count; ++k) {
+            assert(p->edits[k].expected == voice_edits[k - 3].expected);
+            assert(p->edits[k].replacement == voice_edits[k - 3].written);
         }
         for (size_t k = 0; k < p->count; ++k) {
             const struct kui_game_vga_edit *e = &p->edits[k];
@@ -191,6 +217,37 @@ static void check_entry(size_t index, const uint8_t *ip, const uint8_t *original
     free(y);
 }
 
+/* Bangai-O (US) is also in the VGA list: its VGA profile and its row on
+ * one copy, in both orders, both succeed and give the same bytes. */
+static void with_vga(const uint8_t *ip, const uint8_t *original, uint32_t crc, bool real) {
+    const struct spec_row *r = &spec[BANGAI_O_US];
+    const struct kui_game_vga_profile *port = &kui_game_port_split_profiles[BANGAI_O_US];
+    const struct kui_game_vga_profile *vga = kui_game_vga_candidate(ip, r->bytes);
+    uint32_t n = r->bytes;
+    assert(vga && vga->crc == crc && vga->count && !vga->span_count);
+    assert(kui_game_port_split_candidate(ip, n, crc) == port);
+    for (size_t a = 0; a < vga->count; ++a)
+        for (size_t b = 0; b < port->count; ++b)
+            assert(vga->edits[a].offset + 2 <= port->edits[b].offset ||
+                port->edits[b].offset + 2 <= vga->edits[a].offset);
+    uint8_t *x = malloc(n), *y = malloc(n);
+    assert(x && y);
+    memcpy(x, original, n);
+    assert(kui_game_vga_apply_profile(vga, x, n, crc, NULL, 0));
+    assert(kui_game_port_split_apply(port, x, n, crc));
+    memcpy(y, original, n);
+    assert(kui_game_port_split_apply(port, y, n, crc));
+    assert(kui_game_vga_apply_profile(vga, y, n, crc, NULL, 0));
+    assert(!memcmp(x, y, n));
+    size_t changed = 0;
+    for (uint32_t at = 0; at + 1 < n; at += 2) changed += word(x + at) != word(original + at);
+    assert(changed == vga->count + port->count);
+    printf("%s Bangai-O (US) with its VGA profile: %zu VGA edits and %zu port-split edits apart; "
+        "both orders apply and give the same bytes\n", real ? "original" : "synthetic", vga->count, port->count);
+    free(x);
+    free(y);
+}
+
 static void synthetic(void) {
     for (size_t i = 0; i < SPEC_COUNT; ++i) {
         const struct spec_row *r = &spec[i];
@@ -210,6 +267,20 @@ static void synthetic(void) {
             make_ip(other, &spec[j]);
             assert((kui_game_port_split_candidate(other, r->bytes, r->crc) != NULL) == (i == j));
         }
+        free(x);
+    }
+    {
+        const struct spec_row *r = &spec[BANGAI_O_US];
+        const struct kui_game_vga_profile *port = &kui_game_port_split_profiles[BANGAI_O_US];
+        uint8_t ip[256], *x = malloc(r->bytes);
+        assert(x);
+        make_ip(ip, r);
+        const struct kui_game_vga_profile *vga = kui_game_vga_candidate(ip, r->bytes);
+        assert(vga);
+        for (uint32_t at = 0; at < r->bytes; ++at) x[at] = (uint8_t)(at * 5u + 3u);
+        for (size_t k = 0; k < vga->count; ++k) put_word(x + vga->edits[k].offset, vga->edits[k].expected);
+        for (size_t k = 0; k < port->count; ++k) put_word(x + port->edits[k].offset, port->edits[k].expected);
+        with_vga(ip, x, r->crc, false);
         free(x);
     }
     assert(!kui_game_port_split_candidate(NULL, spec[0].bytes, spec[0].crc));
@@ -264,6 +335,7 @@ static void originals(char **paths) {
             spec[i].product, spec[i].version, spec[i].area, spec[i].sha, crc[i],
             kui_game_port_split_profiles[i].count, spec[i].first, exec[i][spec[i].first - 2]);
     }
+    with_vga(ip[BANGAI_O_US], exec[BANGAI_O_US], crc[BANGAI_O_US], true);
     for (size_t i = 0; i < SPEC_COUNT; ++i) { free(exec[i]); free(ip[i]); }
 }
 

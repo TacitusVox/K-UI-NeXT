@@ -36,6 +36,38 @@ static const struct kui_game_vga_edit kui_port_split_jet_coaster_dream_2_jp[] = 
     {0x016868, 0x6463, 0xe400},
 };
 
+/* Bangai-O uses all 64 ports: 29 pairs in rotation (ports 0..57) and
+ * three direct pairs (58..63). The entry also ends the rotation one pair
+ * earlier: 28 new sounds a frame, direct pairs from pair 28, rotation
+ * length 28. The game then uses ports 0..61. */
+
+static const struct kui_game_vga_edit kui_port_split_bangaioh_jp[] = {
+    {0x04055c, 0xe540, 0xe53e},
+    {0x04055e, 0xe600, 0xe602},
+    {0x040562, 0x6463, 0xe400},
+    {0x040652, 0xe31d, 0xe31c},
+    {0x0406d4, 0x721d, 0x721c},
+    {0x04081c, 0xe01d, 0xe01c},
+};
+
+static const struct kui_game_vga_edit kui_port_split_bangai_o_pal[] = {
+    {0x0415f0, 0xe540, 0xe53e},
+    {0x0415f2, 0xe600, 0xe602},
+    {0x0415f6, 0x6463, 0xe400},
+    {0x0416e6, 0xe31d, 0xe31c},
+    {0x041768, 0x721d, 0x721c},
+    {0x0418b0, 0xe01d, 0xe01c},
+};
+
+static const struct kui_game_vga_edit kui_port_split_bangai_o_us[] = {
+    {0x041430, 0xe540, 0xe53e},
+    {0x041432, 0xe600, 0xe602},
+    {0x041436, 0x6463, 0xe400},
+    {0x041526, 0xe31d, 0xe31c},
+    {0x0415a8, 0x721d, 0x721c},
+    {0x0416f0, 0xe01d, 0xe01c},
+};
+
 static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T41202M", "V1.005", 'J', 1492928u, 0x95b30df7u,
         kui_port_split_boku_no_tennis_jp,
@@ -52,5 +84,17 @@ static const struct kui_game_vga_profile kui_game_port_split_profiles[] = {
     {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
         kui_port_split_jet_coaster_dream_2_jp,
         sizeof(kui_port_split_jet_coaster_dream_2_jp) / sizeof(kui_port_split_jet_coaster_dream_2_jp[0]),
+        NULL, 0, NULL, 0},
+    {"T38702M", "V1.003", 'J', 559616u, 0x971d106cu,
+        kui_port_split_bangaioh_jp,
+        sizeof(kui_port_split_bangaioh_jp) / sizeof(kui_port_split_bangaioh_jp[0]),
+        NULL, 0, NULL, 0},
+    {"T7011D  50", "V1.001", 'E', 564160u, 0xc987ea8cu,
+        kui_port_split_bangai_o_pal,
+        sizeof(kui_port_split_bangai_o_pal) / sizeof(kui_port_split_bangai_o_pal[0]),
+        NULL, 0, NULL, 0},
+    {"T40217N", "V1.001", 'U', 564160u, 0x9afc1e31u,
+        kui_port_split_bangai_o_us,
+        sizeof(kui_port_split_bangai_o_us) / sizeof(kui_port_split_bangai_o_us[0]),
         NULL, 0, NULL, 0},
 };
