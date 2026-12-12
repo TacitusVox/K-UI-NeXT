@@ -3,7 +3,8 @@
 
 Built and packaged 11 December 2026 (CST). Run on the console the same
 night: all three runs without a fault
-([Console result](#console-result-11-12-december-2026)). Not yet accepted.
+([Console result](#console-result-11-12-december-2026)). **Accepted by the
+owner 12 December**; MagForce Racing (E) counts as playable.
 
 - Spec: [cdda-tmu2-reset-spec.md](cdda-tmu2-reset-spec.md).
 - The cause: [MagForce title study](cdda-magforce-title-demo-study.md).
@@ -193,6 +194,13 @@ Three slots, each with a saved report, all build `5e4a7842d3c6`
 - EOS sets TMU2's clock itself (`0022`, no UNF) and played as on
   9 December by the owner's account. KOF as before. The reader took
   TMU1 in all three, as designed.
+
+### Accepted, 12 December 2026
+
+The owner: "Yes accept it and count magforce as playable".
+`5e4a7842d3c6` is the accepted CD music reader and supersedes
+`4cb9553b3834` ([accepted-progress](accepted-progress.md)). MagForce
+Racing (E) moves from "within reach" to playable.
 
 ## Not established
 

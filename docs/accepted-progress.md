@@ -128,6 +128,22 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, TMU2 set back before the game: on the console 11-12 December, 5e4a7842d3c6, 2026-12-12
+
+Three slots from build `5e4a7842d3c6`, K-UI `70cec325e38a`
+([delivery and result](cdda-tmu2-reset-round-1-delivery.md)). The stage
+writes FFFFFFFF to TMU2's reload and count just before bootstrap 2.
+KOF Dream Match 1999 (US) 47.8 s, MagForce Racing (E) 44.1 s, EOS (E)
+57.0 s of music, none dry, no error. MagForce's TMU2 control reads
+`0020` at the first stream (`0120` on `4cb9553b3834`): no underflow, so
+its clock runs true. The owner: "Magforce worked that time without
+issues. Strange. No games had issues that round". Asked whether to
+accept: "Yes accept it and count magforce as playable".
+**`5e4a7842d3c6` is the accepted CD music reader,** SHA-256
+`75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650`,
+payload CRC32 `38C335E8`; it supersedes `4cb9553b3834`. MagForce Racing
+(E) counts as playable with CD music. The US disc still has no CD music.
+
 ## CD music reader, the game window for MagForce's stack: on the console 11 December, 4cb9553b3834, 2026-12-11
 
 Five slots from build `4cb9553b3834`, K-UI `70cec325e38a`
@@ -136,7 +152,7 @@ MagForce Racing (E) now starts and plays music (20.6 s, 0 dry); it goes
 to its demo at the main menu, as the US disc does with CD music Off
 (the cause is K-UI's leftover timer reload, not the reader:
 [study](cdda-magforce-title-demo-study.md); a reader with the fix,
-`5e4a7842d3c6`, was delivered the same night; MagForce, KOF and EOS ran on it without a fault, not yet accepted:
+`5e4a7842d3c6`, was delivered the same night; MagForce, KOF and EOS ran on it without a fault; accepted 12 December:
 [record](cdda-tmu2-reset-round-1-delivery.md)). KOF unchanged. The Sega Extreme Sports control stopped
 once on the 0x100 page, after its loading screen: the game's own
 fatal-error exit, cause not established. Two more launches on this build
