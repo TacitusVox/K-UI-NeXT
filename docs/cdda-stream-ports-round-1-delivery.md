@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: stream ports round 1, the port-split list (delivery)
 
-Built, read and packaged 12 December 2026 (CST). **Not run on a
-console.**
+Built, read and packaged 12 December 2026 (CST). Run on the console the
+same day: every game played its music; Jet Coaster Dream 2 showed no
+picture ([Console result](#console-result-12-december-2026)). Not yet
+accepted.
 
 - Study: [cdda-stream-ports-study.md](cdda-stream-ports-study.md).
 - Spec: [cdda-stream-ports-spec.md](cdda-stream-ports-spec.md).
@@ -146,6 +148,47 @@ cold boot each time; the report saved at the end of each run.
 - Controls: ChuChu Rocket, POD SpeedZone (US), Toy Commander (PAL), with
   no line.
 - What each result would mean: spec, 9.3.
+
+## Console result, 12 December 2026
+
+The owner's words: "Everything seemed to work great, with the exception
+of Jet Coaster Dream 2 which...I think the music worked? There was no
+video output though. I heard music and the buttons on my controller
+seemed to work". The report:
+[`evidence/cdda-stream-ports-round-1/console-2026-12-12/`](evidence/cdda-stream-ports-round-1/console-2026-12-12/owner-notes.txt),
+ID `D16B471AA63775C55D62B05EF572E16B`, 8 slots, every one build
+`87b0cf7e4123` [console].
+
+| Game | Driver, ports | Music | Dry | Read again /s | Overruns /s | Rebuilt |
+|---|---|---:|---:|---:|---:|---:|
+| Coaster Works (US) | MANATEE 2.00.09, 62 and 63 | 66.0 s | 0 | 0.71 | 2.3 | 6.5% |
+| Jet Coaster Dream 2 (J) | MANATEE 2.00.09, 62 and 63 | 21.0 s | 0 | 4.81 | 149 | 7.7% |
+| Boku no Tennis Jinsei (J) | MANATEE 2.00.09, 62 and 63 | 54.8 s | 0 | 0.46 | 1.6 | 6.5% |
+| Bangai-O (US) | MANATEE 2.00.09, 62 and 63 | 177.1 s | 0 | 0.15 | 0.75 | 6.4% |
+| Bangai-O (PAL) | MANATEE 2.00.09, 62 and 63 | 43.8 s | 0 | 0.14 | 1.3 | 6.6% |
+| Toy Commander (PAL), control | AUDIO64, 62 and 63 | 93.2 s | 0 | 2.11 | 11.8 | 7.6% |
+| POD SpeedZone (US), control | MANATEE 1.01.37, 61 and 62 | 146.1 s | 0 | 0.51 | 1.4 | 6.4% |
+| ChuChu Rocket, control | MANATEE 2.00.09, 62 and 63 | 46.2 s | 0 | 0.26 | 3.5 | 6.9% |
+
+- **The split worked on all five discs of the list that ran** [console]:
+  output playing, reason none, no key dropped, no channel taken, no
+  error, no ring run dry. Each was silent before on the same settings
+  (Tests 84, 88, 89 and 102; B2 round 1).
+- **The controls play as before**, with no error. Toy Commander's rates
+  are near its CONTROL run of room round 2 (2.07 and 12.3 a second), not
+  near that round's build run (3.71 and 28.4) [console]. One run each.
+- **Jet Coaster Dream 2: music, and no picture.** The report holds no
+  field for the picture. Its card overruns, 149 a second, are about
+  twelve times Toy Commander's and about sixty times the other discs';
+  their cause is not shown [console, inference]. The game's boot header
+  claims a VGA box (device field `0799A10`, bit 0x10), as do the other
+  three Coaster/Jet Coaster discs [program]. Earlier records do not say
+  whether its picture showed in Test 89 (28 November, silent with
+  reason 4) [record]. Whether the reader causes the missing picture is
+  not established.
+- **Not run:** Jet Coaster Dream (J) on CONTROL (run 0; no slot), and the
+  optional Coaster Works (PAL) and Bakuretsu Muteki Bangaioh (J).
+- Bangai-O's lost voice pair: the owner noted nothing.
 
 ## Not established
 
