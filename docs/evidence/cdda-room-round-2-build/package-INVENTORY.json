@@ -1,0 +1,62 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Room-2-12DEC2026-0858-CST-99d6c6eb6b93.zip",
+  "prepared": "2026-12-12 08:58 CST (America/Chicago)",
+  "round": "CD music: room round 2, three worker buffers share one block (docs/cdda-room-round-2-spec.md); controls only",
+  "source_commit": "99d6c6eb6b939059362fa08bb418bd1a823882f2",
+  "source_commits": "99d6c6eb (SHARE), 03841c42 (its linked check), 1c2ef776 (the reader-inputs record)",
+  "packaged_at": "f19dde9a12a938683270382e06ede45bc4be0f22",
+  "decisions": "the owner, 12 December 2026 (CST): 'Build room round 2 on Opus High and package it, please' and 'Yes, run the independent read before packaging'",
+  "gui": {
+    "build": "70cec325e38a",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 7b22fd20: PASS; K-UI 70cec325e38a's production admission of this exact file (make test-games-native-cdda-route) and runtime_package verify: PASS"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 364140,
+      "sha256": "81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd",
+      "runtime": {
+        "format": 1,
+        "build": "99d6c6eb6b93",
+        "payload_bytes": 364076,
+        "memory_bytes": 364076,
+        "crc32": "066693a1"
+      },
+      "status": "replaced: the CD music reader 5e4a7842d3c6 with room round 2: the worker's chain copy and arm's ranges share the report's 4 KiB block; 4,612 bytes free below the worker's stack (was 4). Worker only (and the stage's carried copy of it): every function the same address and size; low readers, auxiliary, VMU profile and small worker identical; stage end 8CED5228, unchanged. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 99d6c6eb6b939059362fa08bb418bd1a823882f2: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 TOY_HEAP_V201=1 TOY_LOW_KEEP=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1 TOY_GAME_STACK=1 TOY_TMU2_RESET=1 TOY_CDDA_SHARE=1 BUILD_ID=99d6c6eb6b93 BUILD=build/room2-new build/room2-new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui (5e4a7842d3c6's recipe plus TOY_CDDA_SHARE=1)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "9b22cc706012fdb8073436f606edca4d63df9ac700ccaa424a6579ebb8ac18b8",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 4F26E19B7894E4CAB43430AB41F418B6; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 364140,
+      "sha256": "75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650",
+      "runtime": {
+        "format": 1,
+        "build": "5e4a7842d3c6",
+        "payload_bytes": 364076,
+        "memory_bytes": 364076,
+        "crc32": "38c335e8"
+      },
+      "status": "only to go back: the CD music reader 5e4a7842d3c6 on the owner's card today, its exact delivered bytes (docs/evidence/cdda-tmu2-reset-round-1)"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI 70cec325e38a (KUI/boot.kui and KUI/runtime.kui), every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "K-UI, updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 70cec325e38a",
+  "report_file": {
+    "id": "4F26E19B7894E4CAB43430AB41F418B6",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}
