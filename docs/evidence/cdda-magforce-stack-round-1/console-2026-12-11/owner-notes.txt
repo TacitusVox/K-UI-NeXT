@@ -1,0 +1,18 @@
+The owner's messages, 11 December 2026 (CST), verbatim.
+
+With two photos of one page (pages.txt):
+
+"Sega extreme sports had an issue.  Magforce seems to work but as soon as
+it hits the main menu on the PAL version it goes to the demo. US version
+does not work on the CD reader, and with CD reader off it does the same
+thing as the PAL version (instant demo) Not sure if it's even useful I
+give you the survey file."
+
+Then, with STREAM.TXT:
+
+"I guess here's the survey file anyway"
+
+Not given: when in Sega Extreme Sports the page came and what was being
+played; whether the controller works in MagForce's menus; what the US
+MagForce disc showed with CD music On; which Background loading setting
+the US disc ran on with CD music Off.

@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: the game window for MagForce Racing's stack, round 1 (delivery)
 
-Built and packaged 11 December 2026 (CST). Not yet run on a console.
+Built and packaged 11 December 2026 (CST). Run on the console the same
+day: MagForce starts and plays music; the Sega Extreme Sports control
+stopped. **Not accepted yet:**
+[Console result](#console-result-11-december-2026).
 
 - Spec: [cdda-magforce-stack-spec.md](cdda-magforce-stack-spec.md).
 - Build checks: [evidence/cdda-magforce-stack-round-1](evidence/cdda-magforce-stack-round-1/README.md).
@@ -130,12 +133,59 @@ control through the changed stage code), MagForce Racing (PAL) to the
 menu and a race, and MagForce again after a second cold boot. The spec's
 5.3 says what each result would mean.
 
+## Console result, 11 December 2026
+
+Report file ID `4EEA392F9234289CBD140FED5D135DC8`, 3 of 100 slots, every
+slot build `4cb9553b3834`
+([evidence](evidence/cdda-magforce-stack-round-1/console-2026-12-11/)).
+K-UI `70cec325e38a`, by the owner's usual check.
+
+| Slot | Disc | Result |
+|---|---|---|
+| 000 | KOF Dream Match 1999 (US), control | 85.4 s of music, 0 dry, 107 streams with TMU1. As before [count] |
+| 001 | Sega Extreme Sports (E), control | **Stopped in the game on the 0x100 page** (the game's exit, caught). Launch record only. "Had an issue" is all the owner said of it |
+| 002 | MagForce Racing (E) | **Starts and plays music:** 20.6 s, 0 dry, AUDIO64 1.90f, ring at `0xD040`, 5 PLAY and 4 PAUSE, 35 streams with TMU1, first error 0000. The owner: "seems to work but as soon as it hits the main menu ... it goes to the demo" |
+
+- **The game window works.** MagForce's clear began at `8C093320`, its
+  window's low end less `0x100`; the launch passed the heap hook, the
+  installer, family 20's exit patches and the lease, and music played.
+  One launch; the second cold boot of run 4 left no slot. [count]
+- **MagForce goes to its demo at the main menu.** The owner saw the same
+  on the US disc with CD music Off, so it is not the CD music reader's
+  alone. Not studied. Whether the controller works in its menus was not
+  said. [record]
+- **MagForce (US) "does not work on the CD reader".** K-UI gives that
+  program no record (the spec's 3.2), so a refusal is expected. What the
+  owner saw was not said. [record]
+- **Sega Extreme Sports stopped through the game's own fatal-error
+  routine** (`8C16031C`, 201 call sites; it shuts down and exits to the
+  system). It was not the open-lid or disc-error exit: the registers on
+  the page are not that caller's. Which check fired is not established:
+  the page does not show the game's stack.
+  ([reading](evidence/cdda-magforce-stack-round-1/console-2026-12-11/reading.md))
+  [program, inference]
+- **Whether this build caused it is not established.** [inference]
+  - Against: its stack is outside its game window, so the new code takes
+    today's path; after the first heap call this build differs from
+    `f44a296bc308` in nothing that still runs.
+  - Open: the game's pool covers the retired stage's area, which is not
+    cleared and differs between builds and sessions; the lease; and the
+    two builds since its one earlier run (9 December, `2169b7ca8619`,
+    153.1 s, no stop), on neither of which it was run.
+- **`4cb9553b3834` is not accepted.** The spec's 5.3 reads a changed
+  control as a stop. `f44a296bc308` stays the accepted CD music reader.
+- **What would settle it** (console, no build): the same disc and the
+  same actions on this reader again, then on `CONTROL/` (`f44a296bc308`),
+  then with CD music Off. Asked of the owner; not run.
+
 ## Not established
 
-- Nothing ran on a console.
-- Everything past the heap hook is new for MagForce on a console: family
-  20's exit patches, the lease from its pool, background reads and CD
-  music.
-- How much of its pool MagForce asks for in play.
+- Why Sega Extreme Sports stopped, and whether it does so on
+  `f44a296bc308` or with CD music Off.
+- Why MagForce goes to its demo at the main menu, on either disc.
+- MagForce in a race the owner drives, a second cold boot, and how much
+  of its pool it asks for in play.
+- Family 20's exit patches were installed and no exit was reached; an
+  exit itself has not run on a console.
 - MagForce US beyond its stack; the 72 programs the stored model did not
   follow (spec 3.1).
