@@ -1,0 +1,6 @@
+docs/evidence/cdda-room-round-2-build/console-2026-12-12-control/STREAM.TXT: ID 4F26E19B7894E4CAB43430AB41F418B6, 5 of 100 slots used
+slot 000: report saved: T-17713N POD SPEEDZONE (build 99d6c6eb6b93; source 1; tracks 11, CD music tracks 7); cleared 8C1BD484-8CE00000 in 10 VB
+slot 001: report saved: T3101N THE KING OF FIGHTERS DREAM MATCH 1999 (build 99d6c6eb6b93; source 1; tracks 43, CD music tracks 39); cleared 8C2528E4-8CE00000 in 9 VB
+slot 002: report saved: MK-5102050 TOY COMMANDER (build 99d6c6eb6b93; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 10 VB
+slot 003: report saved: T1404N MS. PAC-MAN MAZE MADNESS (build 99d6c6eb6b93; source 1; tracks 19, CD music tracks 15); cleared 8C15FC00-8CE00000 in 10 VB
+slot 004: report saved: MK-5102050 TOY COMMANDER (build 5e4a7842d3c6; source 1; tracks 15, CD music tracks 11); cleared 8C0C6B9C-8CE00000 in 11 VB

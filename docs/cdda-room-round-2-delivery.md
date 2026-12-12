@@ -192,10 +192,37 @@ The owner: "Yes accept it". `99d6c6eb6b93` is the accepted CD music
 reader and supersedes `5e4a7842d3c6`
 ([accepted-progress](accepted-progress.md)).
 
+### Toy Commander on `CONTROL/`, 12 December 2026
+
+The owner ran Toy Commander (PAL) once more on `5e4a7842d3c6`
+(`evidence/cdda-room-round-2-build/console-2026-12-12-control/`, slot
+004). The owner: "The gameplay seemed slightly more sluggish. If all
+that's different are the numbers and nothing is actually going wrong,
+I'd prefer the build over the control".
+
+| Reader | Music | Dry | Read again /s | Overruns /s | Rebuilt | Reader's time | Programmed reads |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `99d6c6eb6b93` (slot 002) | 84.4 s | 0 | 3.71 | 28.4 | 9.1% | 5,125 ms (6.1%) | 385 ms |
+| `5e4a7842d3c6` (slot 004) | 89.3 s | 0 | 2.07 | 12.3 | 7.8% | 5,224 ms (5.8%) | 228 ms |
+
+[count: 313 and 185 blocks read again; 2,398 and 1,100 overruns; the
+time in the audio's visits over the music's length.]
+
+- Both played with none dry, no error, slots 62 and 63 reserved.
+- The card's retry counts are higher on the new reader in this one pair
+  of runs. Its share of the console's time differs by about 0.3 of a
+  point (6.1% against 5.8%), and the visits are the same size (0.32 and
+  0.31 ms). [count]
+- SHARE leaves every instruction of the card's code as it was; only
+  variables moved, all reached uncached [build]. One run each cannot
+  tell a cause from the scene played. Not established; no further run
+  asked for.
+- The owner prefers the new reader; it stays the accepted one.
+
 ## Not established
 
-- Whether Toy Commander's higher card rates come from this change or
-  from the rounds since 8 December (one run with `CONTROL/` would tell).
+- Whether Toy Commander's higher card retry counts on `99d6c6eb6b93`
+  (one run each, above) come from the change or from the scene played.
 - What silences Ms. Pac-Man's music between screens.
 - Why `make test-toy-test-switches` fails before this change.
 - The read's two open points: unmasked game code in the restart path,
