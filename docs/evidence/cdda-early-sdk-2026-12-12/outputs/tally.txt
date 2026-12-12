@@ -1,0 +1,137 @@
+## 1. Today: K-UI 70cec325e38a's launch check (production harness), stage end as given to run_all.py
+groups: A 168 (4+ 87), B 24 (4+ 9), C 48 (4+ 12), D 32 (4+ 7), E 91 (4+ 44), F 63 (4+ 24) ; total 426
+the 41 early-SDK programs found by driver_survey.py: 41, all in group F: True; with 4+ tracks: 23
+their libraries (syInt, pd, syMalloc, Shinobi): 1.02 1.07 1.01 1.08 1; 1.03 1.07 1.01 1.09 4; 1.03 1.07 1.01 1.25 2; 1.03 1.07 1.01 1.27 3; 1.05 1.09 1.05 1.34 20; 1.05 1.09 1.05 1.36 9; 1.05 1.09a 1.05 1.37 2
+
+## 2. The card-interrupt table (sci_survey.py)
+per program: (INTEVT stubs, event word, EXPEVT stub reviewed, common handler reviewed, stubs name the plain common, reviewed initializers, [(shape, count, window SHA-256 with the default literal zeroed, default handler reviewed with its event words)])
+  31 (1, True, True, True, True, 0, (('loop', 1, ('22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519',), True),))
+   8 (1, True, True, True, True, 0, (('unrolled', 1, ('58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0',), True),))
+   1 (1, True, True, True, True, 0, (('unrolled', 1, ('d55fa601dbab62bb9b040cf18b7be3ac2c9c657bfbfb50096e2fb6dbb7f0a905',), True),))
+   1 (1, True, False, True, True, 0, (('unrolled', 1, ('58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0',), True),))
+EXPEVT stub differs: 870-T17001M-PENPEN-TRIICELON (syInt 1.02): SHA-256 with the three holes zeroed 75ad6a3a353ecc9fe5d20acf4c0a13ef5252b1ca2a159fd76be061a22fc7ec26; +12: efff here, e1ff in the reference
+shape loop 22307affcebea2887016c283e8eb84590825a5fe730eb081027d0a90c206e519: 31 programs; syInt ['1.05']
+shape unrolled 58a8629b1d477482e2154db81cac58189c6e108eddaea66b275a3cf2efe058e0: 9 programs; syInt ['1.02', '1.03']
+shape unrolled d55fa601dbab62bb9b040cf18b7be3ac2c9c657bfbfb50096e2fb6dbb7f0a905: 1 programs; syInt ['1.03']
+outside the 41: programs with one early INTEVT stub 129; candidate windows of either shape in programs without one:
+  292-6107055-Dream-Passport syInt 1.00 pd 1.07 sci 0: {'unrolled': 1}
+  670-T36802N-SOUL-REAVER syInt 1.10 pd 1.46 sci -1: {'loop': 1}
+  671-T36802N-SOUL-REAVER syInt 1.10 pd 1.46 sci -1: {'loop': 1}
+  672-T36802N-SOUL-REAVER syInt 1.10 pd 1.46 sci -1: {'loop': 1}
+  673-T36802N-SOUL-REAVER syInt 1.10 pd 1.46 sci -1: {'loop': 1}
+  674-T36802N-SOUL-REAVER syInt 1.10 pd 1.46 sci -1: {'loop': 1}
+
+## 3. The controller driver (driver_survey.py)
+programs with an early MDST start window: 41; with the early server's consumer call: 41; both: 41; the 41 equal the sizing study's F1 and F2: see README
+per program: (pd, windows, servers, window order, alignment, the two words after the store, routine checks found, busy word 0xfb8 read, DMA start routine SHA-256/16, lock cell holds cell+4, server SHA-256/16, gate, consumer, ready SHA-256/16 of 32 bytes, gate found, loads of the consumer slot, words holding the consumer, gate slot - consumer slot, ready slot - consumer slot, server reads 0xa05f810c and 0xa05f80dc, literals holding the static manager)
+  10 ('1.07', 1, 1, 'load-first', 'halfword', 'e500 63e2', True, True, 'e42b2c799e5f51c9', True, '4d922385b2c45dd6', 'fb1282ce6d991e77', '869f27a22ea63501', '8521ba60133d6336', True, 1, 1, -12, 16, True, 1)
+  29 ('1.09', 1, 1, 'offset-first', 'halfword', '904f e500', True, True, '4e6fd6ec7d44b475', True, '40f706c5eaa75263', '9efbc067b9fbcc6c', 'a14822b62bcddc38', 'b60dd1b4fe78be59', True, 1, 1, -12, 16, True, 1)
+   2 ('1.09a', 1, 1, 'offset-first', 'halfword', '904f e500', True, True, '4e6fd6ec7d44b475', True, '40f706c5eaa75263', '9efbc067b9fbcc6c', 'a14822b62bcddc38', 'b60dd1b4fe78be59', True, 1, 1, -12, 16, True, 1)
+manager cell - static manager = 0x10f4 in every program (by construction of the entry search); entries found: Counter({1: 41})
+roles from the submit site, the server entry, and the server's callers by BSR:
+  10 ('1.07', 'routine -8e', 'initializer -3d2', 'gate +90', 'ready +f8', 'consumer +10e', 'server entry to call 56', 'server entry SHA-256/16 ba7800cc4e149534', 'BSR callers 27', 'error-status callers that restart the DMA 1')
+  29 ('1.09', 'routine -8a', 'initializer -3d2', 'gate +8a', 'ready +f4', 'consumer +10a', 'server entry to call 56', 'server entry SHA-256/16 3b06f42fa9f94912', 'BSR callers 27', 'error-status callers that restart the DMA 1')
+   2 ('1.09a', 'routine -8a', 'initializer -3d2', 'gate +8a', 'ready +f4', 'consumer +10a', 'server entry to call 56', 'server entry SHA-256/16 3b06f42fa9f94912', 'BSR callers 27', 'error-status callers that restart the DMA 1')
+the game's call of the driver API (entry <- wrapper <- API <- game): (pd, R5/R6 kind, calls, distinct argument pairs, R6 - R5)
+  18 ('1.09', 'literal', 1, 1, ('c020',))
+  10 ('1.07', 'literal', 1, 1, ('c020',))
+   8 ('1.09', 'literal', 1, 1, ('-c020',))
+   3 ('1.09', 'computed', 1, 1, ())
+   1 ('1.09a', 'literal', 2, 1, ('c020',))
+   1 ('1.09a', 'literal', 1, 1, ('c020',))
+  032-T9502M-AIRFORCE-DELTA: [('8c01ff70', 'other 352c', 'other 363c')]
+  033-T9501N-AIRFORCE-DELTA: [('8c01ff24', 'other 352c', 'other 363c')]
+  1146-6107134-SHUTOKOU-BATTLE: [('8c01020a', 'literal 8c127748', 'literal 8c133768'), ('8c0103aa', 'literal 8c127748', 'literal 8c133768')]
+  220-T9501N-50-DEADLY-SKIES: [('8c01ff2c', 'other 352c', 'other 363c')]
+
+## 3b. Today's layout parts on the early driver (layout_parts.c, production code)
+   1 pd 1.07: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=0 roots=0 tail_roots=0 timers=False upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+   9 pd 1.07: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=1 roots=1 tail_roots=0 timers=False upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+   5 pd 1.09: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=0 roots=0 tail_roots=0 timers=True upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+   1 pd 1.09: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=1 roots=0 tail_roots=0 timers=True upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+  23 pd 1.09: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=1 roots=1 tail_roots=0 timers=True upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+   1 pd 1.09a: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=1 roots=1 tail_roots=0 timers=True upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+   1 pd 1.09a: gun=False init_pd146=False init_uniform=False r1_roots=0 r5_roots=2 roots=2 tail_roots=0 timers=True upper=0 upper_words=0 wrapper_pd146=0 wrapper_pd146_words=0 wrapper_pd150=0 wrapper_pd150_words=0
+
+## 4. Where each would land with the table rule, the driver family and the layout rule (landing.c)
+  A  1 (4+  0): every gate passes (exits: data-word proof, family 8)
+  A  1 (4+  0): every gate passes (exits: first pass, family 10)
+  A  5 (4+  4): every gate passes (exits: first pass, family 7)
+  B  9 (4+  0): no exit check passes
+  C  4 (4+  4): a pool rule refuses (overlap)
+  C  2 (4+  0): a pool rule refuses (small)
+  E  2 (4+  1): allocator start-up named by more than one word, no single proved call (heap -2)
+  E 10 (4+  9): no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  E  2 (4+  0): start-up call not proved; the F-1 model did not reach it
+  E  1 (4+  1): start-up call not proved; the model's pool 8c221fa0+00dde060; the table is set up after the call: F-1's late route bind
+  E  1 (4+  1): start-up call not proved; the model's pool 8c3f1d00+00c0e300 passes K-UI's rules: an F-1 pool row
+  E  1 (4+  1): start-up call not proved; the model's pool 8c986f00+00679100 passes K-UI's rules: an F-1 pool row
+  E  1 (4+  1): start-up call not proved; the model's pool 8c988a00+00677600 passes K-UI's rules: an F-1 pool row
+  E  1 (4+  1): start-up call not proved; the model's pool 8c9b4fa0+0064b060 passes K-UI's rules: an F-1 pool row
+per program (id, tracks, pd, landing, why, layout input, the F-1 model's start order: table set up before the call, live image equals the file at the call):
+  032-T9502M-AIRFORCE-DELTA                            4+    1.09  E  start-up call not proved; the model's pool 8c988a00+00677600 passes K-UI's rules: an F-1 pool row computed table before, live=file True
+  033-T9501N-AIRFORCE-DELTA                            4+    1.09  E  start-up call not proved; the model's pool 8c986f00+00679100 passes K-UI's rules: an F-1 pool row computed table before, live=file True
+  1107-T38802M-SEVENTH-CROSS                           4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  1146-6107134-SHUTOKOU-BATTLE                         4+    1.09a E  allocator start-up named by more than one word, no single proved call (heap -2)                 literal  table before, live=file True
+  1230-6107181-STAR-GLADIATOR-2                        4+    1.09  C  a pool rule refuses (overlap)                                                                   literal  table before, live=file False
+  1231-T1204M-STAR-GLADIATOR-2                         4+    1.09  C  a pool rule refuses (overlap)                                                                   literal  table before, live=file False
+  1280-HDR-0013-SUPER-SPEED-RACING                     4+    1.09  A  every gate passes (exits: first pass, family 7)                                                 literal  table before, live=file False
+  1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL 1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL 1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL 1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL 1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL 1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1294-T1237M-SYDNEY2000                               1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL 1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1296-T36808N-SYDNEY-2000                             1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file False
+  1315-T20801M-TETRIS-4D                               1-3   1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  1436-MK-51027A-SEGA-DREAMCAST-BROWSER                short 1.09  E  start-up call not proved; the F-1 model did not reach it                                        literal  not reached
+  1437-MK-51027-SEGA-DREAMCAST-BROWSER                 short 1.09  E  start-up call not proved; the F-1 model did not reach it                                        literal  not reached
+  1443-T40504D-50-WETRIXPLUS                           4+    1.09  A  every gate passes (exits: first pass, family 7)                                                 literal  table before, live=file True
+  1444-T8111N-WETRIXPLUS                               4+    1.09  A  every gate passes (exits: first pass, family 7)                                                 literal  table before, live=file True
+  220-T9501N-50-DEADLY-SKIES                           4+    1.09  E  start-up call not proved; the model's pool 8c9b4fa0+0064b060 passes K-UI's rules: an F-1 pool row computed table before, live=file True
+  235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO short 1.09  A  every gate passes (exits: first pass, family 10)                                                literal  table before, live=file True
+  243-T37001M-MY-TRACKMAN                              short 1.09a E  allocator start-up named by more than one word, no single proved call (heap -2)                 literal  table before, live=file True
+  455-MK-51007-CART-RACING                             4+    1.09  A  every gate passes (exits: first pass, family 7)                                                 literal  table before, live=file False
+  502-HDR-0004-GODZILLA-GENERATIONS                    4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  573-T-9702N-HYDRO-THUNDER                            4+    1.09  E  start-up call not proved; the model's pool 8c3f1d00+00c0e300 passes K-UI's rules: an F-1 pool row literal  table before, live=file True
+  583-T15001M-INCOMING                                 4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2    4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  868-T17001M-PENPEN-TRIICELON                         4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  869-6107102-PENPEN-TRIAL-VERSION                     4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  870-T17001M-PENPEN-TRIICELON                         4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  890-T7005D-50-PLASMA-SWORD                           4+    1.09  C  a pool rule refuses (overlap)                                                                   literal  table before, live=file False
+  891-T1207N-PLASMA-SWORD                              4+    1.09  C  a pool rule refuses (overlap)                                                                   literal  table before, live=file False
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN       1-3   1.09  C  a pool rule refuses (small)                                                                     literal  table before, live=file True
+  923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN   1-3   1.09  A  every gate passes (exits: first pass, family 7)                                                 literal  table before, live=file True
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU                1-3   1.09  C  a pool rule refuses (small)                                                                     literal  table before, live=file True
+  927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU             1-3   1.09  A  every gate passes (exits: data-word proof, family 8)                                            literal  table before, live=file True
+  928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU             1-3   1.09  B  no exit check passes                                                                            literal  table before, live=file True
+  940-6107109-PUYO4                                    4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  941-HDR-0014-PUYOPUYO4                               4+    1.07  E  no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either                        literal  not reached
+  987-T15002M-REDLINE-RACER                            4+    1.09  E  start-up call not proved; the model's pool 8c221fa0+00dde060; the table is set up after the call: F-1's late route bind literal  table after, live=file True
+
+soundtrack discs (4+ tracks): 23
+  032-T9502M-AIRFORCE-DELTA                            AIRFORCE DELTA             J 1.09  hd tracks  26  E start-up call not proved; the model's pool 8c988a00+00677600 passes K-UI's rules: an F-1 pool row
+  033-T9501N-AIRFORCE-DELTA                            AIRFORCE DELTA             U 1.09  hd tracks  26  E start-up call not proved; the model's pool 8c986f00+00679100 passes K-UI's rules: an F-1 pool row
+  1107-T38802M-SEVENTH-CROSS                           SEVENTH CROSS              J 1.07  hd tracks  13  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  1146-6107134-SHUTOKOU-BATTLE                         SHUTOKOU BATTLE            J 1.09a hd tracks  13  E allocator start-up named by more than one word, no single proved call (heap -2)
+  1230-6107181-STAR-GLADIATOR-2                        STAR GLADIATOR 2           J 1.09  hd tracks  62  C a pool rule refuses (overlap)
+  1231-T1204M-STAR-GLADIATOR-2                         STAR GLADIATOR 2           J 1.09  hd tracks  62  C a pool rule refuses (overlap)
+  1280-HDR-0013-SUPER-SPEED-RACING                     SUPER SPEED RACING         J 1.09  hd tracks  20  A every gate passes (exits: first pass, family 7)
+  1443-T40504D-50-WETRIXPLUS                           WETRIXPLUS                 E 1.09  hd tracks   9  A every gate passes (exits: first pass, family 7)
+  1444-T8111N-WETRIXPLUS                               WETRIXPLUS                 U 1.09  hd tracks   9  A every gate passes (exits: first pass, family 7)
+  220-T9501N-50-DEADLY-SKIES                           DEADLY SKIES               E 1.09  hd tracks  26  E start-up call not proved; the model's pool 8c9b4fa0+0064b060 passes K-UI's rules: an F-1 pool row
+  455-MK-51007-CART-RACING                             CART RACING                U 1.09  hd tracks  20  A every gate passes (exits: first pass, family 7)
+  502-HDR-0004-GODZILLA-GENERATIONS                    GODZILLA GENERATIONS       J 1.07  hd tracks  20  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  573-T-9702N-HYDRO-THUNDER                            HYDRO THUNDER              U 1.09  hd tracks  33  E start-up call not proved; the model's pool 8c3f1d00+00c0e300 passes K-UI's rules: an F-1 pool row
+  583-T15001M-INCOMING                                 INCOMING                   J 1.07  hd tracks  10  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2    MONACO GRAND PRIX RACING S J 1.07  hd tracks  18  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  868-T17001M-PENPEN-TRIICELON                         PENPEN TRIICELON           J 1.07  hd tracks  44  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  869-6107102-PENPEN-TRIAL-VERSION                     PENPEN TRIAL VERSION       J 1.07  hd tracks  44  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  870-T17001M-PENPEN-TRIICELON                         PENPEN TRIICELON           J 1.07  hd tracks  44  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  890-T7005D-50-PLASMA-SWORD                           PLASMA SWORD               E 1.09  hd tracks  62  C a pool rule refuses (overlap)
+  891-T1207N-PLASMA-SWORD                              PLASMA SWORD               U 1.09  hd tracks  62  C a pool rule refuses (overlap)
+  940-6107109-PUYO4                                    PUYO4                      J 1.07  hd tracks   4  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  941-HDR-0014-PUYOPUYO4                               PUYOPUYO4                  J 1.07  hd tracks  23  E no allocator K-UI knows (syMalloc 1.01); the F-1 model finds none either
+  987-T15002M-REDLINE-RACER                            REDLINE RACER              J 1.09  hd tracks   7  E start-up call not proved; the model's pool 8c221fa0+00dde060; the table is set up after the call: F-1's late route bind

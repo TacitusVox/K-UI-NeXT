@@ -1,0 +1,30 @@
+## 1. The lock cell: (pd, words holding it, loads, loads followed by a store through the register)
+  10 ('1.07', 11, 56, 0)
+  29 ('1.09', 11, 56, 0)
+   2 ('1.09a', 11, 56, 0)
+
+## 2. The zero field: the three instructions after each MOV.W of the offset, by class
+  early, 0x10BC: 31 programs with the same pattern set:
+     1 ('class 2', 'branch-or-cmp 84', 'class d')
+     2 ('class 2', 'class 2', 'branch-or-cmp 80')
+     1 ('class 2', 'mov.l @Rm,Rn', 'class 0')
+     1 ('class 6', 'class 2', 'mov.l @Rm,Rn')
+     1 ('mov.l @Rm,Rn', 'class 0', 'mov.l @(r0,Rm),Rn')
+     5 ('mov.l @Rm,Rn', 'mov.l @(r0,Rm),Rn', 'branch-or-cmp 88')
+  early, 0x10BC: 10 programs with the same pattern set:
+     1 ('class 0', 'mov.l @(r0,Rm),Rn', 'class d')
+     1 ('class 2', 'branch-or-cmp 80', 'class 6')
+     1 ('class 2', 'class 2', 'branch-or-cmp 80')
+     1 ('class 2', 'class d', 'mov.l @Rm,Rn')
+     1 ('class 2', 'mov.l @Rm,Rn', 'mov.l @(r0,Rm),Rn')
+     4 ('mov.l @(r0,Rm),Rn', 'branch-or-cmp 88', 'branch-or-cmp 8b')
+     1 ('mov.l @(r0,Rm),Rn', 'branch-or-cmp 88', 'branch-or-cmp 8f')
+     1 ('mov.l @Rm,Rn', 'mov.l @(r0,Rm),Rn', 'branch-or-cmp 88')
+  pd 1.50, 0x10C4, 002-T36813D-05-102-DALMATIANS (submit 8c04f340):
+     1 ('class 2', 'branch-or-cmp 84', 'class d')
+     1 ('class 2', 'class 2', 'branch-or-cmp 80')
+     1 ('class 2', 'mov #imm,Rn', 'mov.b @(r0,Rm),Rn')
+     1 ('class 2', 'mov.l @Rm,Rn', 'class 0')
+     1 ('class 6', 'class 2', 'mov.l @Rm,Rn')
+     1 ('mov.l @Rm,Rn', 'class 0', 'mov.l @(r0,Rm),Rn')
+     5 ('mov.l @Rm,Rn', 'mov.l @(r0,Rm),Rn', 'branch-or-cmp 88')
