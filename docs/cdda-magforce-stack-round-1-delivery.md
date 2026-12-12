@@ -3,8 +3,9 @@
 
 Built and packaged 11 December 2026 (CST). Run on the console the same
 day: MagForce starts and plays music; the Sega Extreme Sports control
-stopped. **Not accepted yet:**
-[Console result](#console-result-11-december-2026).
+stopped once and then passed twice. **Accepted by the owner the same
+evening:** [Console result](#console-result-11-december-2026),
+[Accepted](#accepted-11-december-2026).
 
 - Spec: [cdda-magforce-stack-spec.md](cdda-magforce-stack-spec.md).
 - Build checks: [evidence/cdda-magforce-stack-round-1](evidence/cdda-magforce-stack-round-1/README.md).
@@ -176,8 +177,8 @@ K-UI `70cec325e38a`, by the owner's usual check.
     not cover that area: a lead, not a finding); the lease; and the
     two builds since its one earlier run (9 December, `2169b7ca8619`,
     153.1 s, no stop), on neither of which it was run.
-- **`4cb9553b3834` is not accepted.** The spec's 5.3 reads a changed
-  control as a stop. `f44a296bc308` stays the accepted CD music reader.
+- **On this result alone `4cb9553b3834` was not accepted.** The spec's
+  5.3 reads a changed control as a stop. The repeat below changed that.
 - **What would settle it** (console, no build): the same disc and the
   same actions on this reader again, then on `CONTROL/` (`f44a296bc308`),
   then with CD music Off. Asked of the owner; not run.
@@ -204,6 +205,22 @@ both Sega Extreme Sports (E) on `4cb9553b3834`:
 - The memory-left-behind lead does not explain a stop that comes and
   goes on one build, unless what K-UI leaves behind differs by session.
   Not studied. [inference]
+
+### Accepted, 11 December 2026
+
+- Recommended to the owner: accept the reader, list the Sega Extreme
+  Sports stop in [shelved.md](shelved.md) without a study, and study
+  MagForce's demo on the host.
+  - The stop came once in three launches on one build, so the build
+    does not reliably cause it.
+  - The new code takes today's path for that game.
+  - MagForce starts and plays music; KOF is unchanged.
+- The owner: "Yeah, proceed with your recommendations."
+- **`4cb9553b3834` is the accepted CD music reader**
+  ([accepted-progress.md](accepted-progress.md)). It supersedes
+  `f44a296bc308`.
+- Left unknown by this choice: whether the stop can come on older
+  readers or with CD music Off. Those runs were not made.
 
 ## Not established
 

@@ -128,17 +128,21 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
-## CD music reader, the game window for MagForce's stack: on the console 11 December, 4cb9553b3834, not accepted, 2026-12-11
+## CD music reader, the game window for MagForce's stack: on the console 11 December, 4cb9553b3834, 2026-12-11
 
-Three slots from build `4cb9553b3834`, K-UI `70cec325e38a`
+Five slots from build `4cb9553b3834`, K-UI `70cec325e38a`
 ([delivery and result](cdda-magforce-stack-round-1-delivery.md)).
 MagForce Racing (E) now starts and plays music (20.6 s, 0 dry); it goes
-to its demo at the main menu, as the US disc does with CD music Off (not
-studied). KOF unchanged. **The Sega Extreme Sports control stopped on
-the 0x100 page:** the game's own fatal-error exit, cause not
-established, and not shown to be this build's. **Not accepted;
-`f44a296bc308` stays the accepted CD music reader** until the control is
-compared on it.
+to its demo at the main menu, as the US disc does with CD music Off
+(under study). KOF unchanged. The Sega Extreme Sports control stopped
+once on the 0x100 page, after its loading screen: the game's own
+fatal-error exit, cause not established. Two more launches on this build
+played 101.2 s and 189.0 s, 0 dry; the owner could not repeat the stop,
+and it is listed in [shelved.md](shelved.md). The owner, asked whether
+to accept: "Yeah, proceed with your recommendations".
+**`4cb9553b3834` is the accepted CD music reader,** SHA-256
+`6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f`,
+payload CRC32 `AE6C8BF6`; it supersedes `f44a296bc308`.
 
 ## CD music reader, the fixed wait for every stream: on the console 11 December, f44a296bc308, 2026-12-11
 
