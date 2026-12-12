@@ -1,0 +1,15 @@
+$ make test-toy-test-switches   (at 1c2ef776, this round's head)
+AssertionError: Production text changed with the Toy test switches off: include/kui/vmu_native_passive.h, src/loader/retail_resident.c, src/loader/retail_stage.c, src/loader/vmu_native_heap_probe_stage.c, src/loader/vmu_native_passive.c, src/loader/vmu_native_passive_stage.inc
+make: *** [Makefile:128: test-toy-test-switches] Error 1
+
+The same failure, with the same six files, at 9d64fca4 before commit 1 (run there with the change stashed):
+AssertionError: Production text changed with the Toy test switches off: include/kui/vmu_native_passive.h, src/loader/retail_resident.c, src/loader/retail_stage.c, src/loader/vmu_native_heap_probe_stage.c, src/loader/vmu_native_passive.c, src/loader/vmu_native_passive_stage.inc
+
+vmu_native_passive.c with the Toy test switches off (tests/toy_test_switches.py), both of the test's fingerprint modes:
+$ python3 docs/evidence/cdda-room-round-2-build/switch_fp.py <9d64fca4:src/loader/vmu_native_passive.c>
+exact 1dbf7f3ed596ab27985c855f98276f695ee0ce23ad4efd930ada24873760fbbb
+code  db9308ab5f8df8fe917d76853ab597194ada92744bcff7e7c296126c43bca13d
+$ python3 docs/evidence/cdda-room-round-2-build/switch_fp.py src/loader/vmu_native_passive.c   (at 99d6c6eb)
+exact 1dbf7f3ed596ab27985c855f98276f695ee0ce23ad4efd930ada24873760fbbb
+code  db9308ab5f8df8fe917d76853ab597194ada92744bcff7e7c296126c43bca13d
+The same: every line commit 1 adds is under the switch, and resolves away with it off.

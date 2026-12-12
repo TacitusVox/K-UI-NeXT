@@ -1,0 +1,29 @@
+$ cmp build/room2-ctl/X build/room2-new/X (switch off and on, both at label 99d6c6eb6b93)
+same      resident-sci.bin (15868 bytes)
+same      resident-legacy.bin (15124 bytes)
+same      vmu-sd-profile.bin (4096 bytes)
+same      worker.bin (5316 bytes)
+same      native-ra-aux.bin (30656 bytes)
+same      native-ra-aux.reloc (2688 bytes)
+DIFFERENT native-worker.bin (51840 -> 51840 bytes)
+DIFFERENT native-worker.reloc (7080 -> 7080 bytes)
+DIFFERENT stage.bin (355884 -> 355884 bytes)
+DIFFERENT toy-suite-config (1055 -> 1072 bytes)
+
+$ diff build/room2-ctl/toy-suite-config build/room2-new/toy-suite-config
+55a56
+> TOY_CDDA_SHARE=1
+rc=1
+
+$ python3 docs/evidence/cdda-room-round-2-build/stagecmp.py build/room2-ctl build/room2-new
+stage.bin 355884 -> 355884 bytes
+  build/room2-ctl: worker image at 0x23a80 (51840 bytes), fix-up table at 0x30500 (7080 bytes), contiguous: True
+  build/room2-new: worker image at 0x23a80 (51840 bytes), fix-up table at 0x30500 (7080 bytes), contiguous: True
+  differing runs: 501, bytes 768; outside the worker image and table: 0 []
+  outside [0x23a80,0x320a8) identical: True
+rc=0
+
+$ python3 docs/evidence/cdda-room-round-2-build/kuicmp.py build/room2-ctl build/room2-new
+module 364140 -> 364140 bytes
+worker image at 0x25ac0 in A, 0x25ac0 in B; with its table up to 0x340e8; table contiguous in both: True
+differing runs 503, bytes 776; outside the worker image and table: 0x20-0x24, 0x3c-0x40

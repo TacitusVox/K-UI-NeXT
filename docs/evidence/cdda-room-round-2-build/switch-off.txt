@@ -1,0 +1,14 @@
+The TMU2 reset recipe (build.sh here) without TOY_CDDA_SHARE, at BUILD_ID=5e4a7842d3c6:
+  build/room2-off0: at 9d64fca4 (the branch head before commit 1, clean tree)
+  build/room2-off2: at 99d6c6eb (commit 1, clean tree)
+75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650  build/room2-off0/retail-toy-test-105.kui
+75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650  build/room2-off2/retail-toy-test-105.kui
+accepted reader 5e4a7842d3c6 (docs/evidence/cdda-tmu2-reset-round-1/retail-native-cdda-5e4a7842d3c6.kui):
+75f02bbcea9395e1fc3e6707a7fa278deea3d80619d85dbb21a7aec84f2a9650  docs/evidence/cdda-tmu2-reset-round-1/retail-native-cdda-5e4a7842d3c6.kui
+off0 = accepted bytes
+off2 = accepted bytes
+toy-suite-config: the same file before and after commit 1
+
+The same recipe at BUILD_ID=99d6c6eb6b93, switch off (build/room2-ctl, the comparison build) and on (build/room2-new):
+3897205da139cf1817c766139af6b585fd034d7eb9a2956a37398731b3e220f1  build/room2-ctl/retail-toy-test-105.kui
+81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd  build/room2-new/retail-toy-test-105.kui

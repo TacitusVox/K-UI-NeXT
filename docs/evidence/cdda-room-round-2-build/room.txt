@@ -1,0 +1,46 @@
+$ python3 docs/evidence/cdda-room-round-2/share_layout.py build/room2-ctl
+bss begins ac10ca80; stack bottom ac110840; 28 input sections
+as linked: last object ends ac11083c, aligned end ac110840, free to the stack 4 bytes; placement reproduces the map: yes
+rc=0
+$ python3 docs/evidence/cdda-room-round-2/share_layout.py build/room2-new
+bss begins ac10ca80; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10f63c, aligned end ac10f640, free to the stack 4612 bytes; placement reproduces the map: yes
+rc=0
+
+$ python3 docs/evidence/cdda-room-round-2/share_layout.py build/room2-ctl .bss.captured .bss.protected_ranges   (the study's prediction, on the switch-off build at the same label)
+bss begins ac10ca80; stack bottom ac110840; 28 input sections
+as linked: last object ends ac11083c, aligned end ac110840, free to the stack 4 bytes; placement reproduces the map: yes
+without .bss.captured, .bss.protected_ranges:
+  last object ends ac10f63c, aligned end ac10f640, bss 0x2bc0 bytes (was 0x3dc0)
+  free between the last object and the stack: 4612 bytes (was 4); gained 4608
+    ac10ca80     40 align  4 .bss.kui_native_heap_restart_block
+    ac10caa8      8 align  4 .bss.kui_toy_exit_witness
+    ac10cab0      4 align  4 .bss.held_report
+    ac10cab4     96 align  4 .bss.overlay
+    ac10cb14      4 align  4 .bss.driver_restarts
+    ac10cb18      4 align  4 .bss.hook_witness_ready
+    ac10cb1c      4 align  4 .bss.hook_witness_count
+    ac10cb20    384 align  4 .bss.hook_witness
+    ac10cca0    616 align  4 .bss.lifetime_plan
+    ac10cf08      4 align  4 .bss.protected_count
+    ac10cf0c    188 align  4 .bss.controller_pair
+    ac10cfc8    456 align  4 .bss.live_plan
+    ac10d190     76 align  4 .bss.completion_frame
+    ac10d1dc    640 align  4 .bss.chain_frames
+    ac10d460   4096 align 32 .bss.issued_chain_storage
+    ac10e460     20 align  4 .bss.durable_card
+    ac10e474    192 align  4 .bss.receivers
+    ac10e534    100 align  4 .bss.state
+    ac10e598   2368 align  4 .bss.config
+    ac10eed8      4 align  4 .bss.row
+    ac10eedc     48 align  4 .bss.kui_vmu_native_sdk_coherence_state
+    ac10ef0c      1 align  1 .bss.controller_fault
+    ac10ef10    136 align  4 .bss.kui_toy_cdda_drive
+    ac10ef98     32 align  4 .bss.beat
+    ac10efc0   1312 align 32 .bss.kui_toy_cdda_mail
+    ac10f4e0    348 align  4 .bss.kui_toy_cdda_output
+
+build/room2-ctl: text 0x8c100050 0xbf50 rodata 0x8c10bfa0 0xab8 data 0xac10ca60 0xc bss 0xac10ca80 0x3dc0 stack 0xac110840 0x7c0; bss_end 0xac110840; stage end 8ced5228
+build/room2-new: text 0x8c100050 0xbf50 rodata 0x8c10bfa0 0xab8 data 0xac10ca60 0xc bss 0xac10ca80 0x2bc0 stack 0xac110840 0x7c0; bss_end 0xac10f640; stage end 8ced5228
+
+The new build's map, variable by variable (address, bytes, section), equals the prediction above: diff of the two lists is empty.

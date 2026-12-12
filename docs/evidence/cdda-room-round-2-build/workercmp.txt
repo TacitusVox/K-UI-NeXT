@@ -1,0 +1,117 @@
+$ python3 docs/evidence/cdda-room-round-2-build/workercmp.py build/room2-ctl build/room2-new
+== 1. sections (address, bytes)
+  .vmu_native_worker_exports   A ac100000    0x50   B ac100000    0x50   same
+  .text                        A 8c100050  0xbf50   B 8c100050  0xbf50   same
+  .rodata                      A 8c10bfa0   0xab8   B 8c10bfa0   0xab8   same
+  .immutable_align             A 8c10ca58     0x8   B 8c10ca58     0x8   same
+  .data                        A ac10ca60     0xc   B ac10ca60     0xc   same
+  .image_align                 A ac10ca6c    0x14   B ac10ca6c    0x14   same
+  .bss                         A ac10ca80  0x3dc0   B ac10ca80  0x2bc0   DIFFERENT
+  .stack                       A ac110840   0x7c0   B ac110840   0x7c0   same
+== 2. functions
+  A 178 functions, 48686 bytes; B 178, 48686 bytes
+  names in one only: none; address or size different: none
+== 3. function by function (a word naming the same symbol+offset in both counts as equal)
+  _reader_readahead_exports: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _reader_capture_region: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _reader_cooperative_service: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _protect_range: 1 words differ in bytes; naming another symbol: 1; other bytes: 0
+      8c1002b0: ac10cf0c _protected_ranges+0x0 -> ac10d460 _issued_chain_storage+0x0  expected
+  _toy_exit_saved: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _controller_shutdown_span: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_persistent_sd_transaction: 6 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _toy_report_pause: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _live_boundary: 6 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_terminal_dispatch_span.constprop.0: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_exit_shape_valid.constprop.0: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_terminal_dispatch_tagged.constprop.0: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _toy_report_wire.isra.0: 12 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _failure_witness.isra.0: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _controller_layout_valid: 6 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _driver_restart: 3 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _controller_pair_valid: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _normalize_heap_dispatch: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _normalize_heap_dispatch_if_routing: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _lease_valid: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _stack_valid: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _toy_report_format.constprop.0.isra.0: 4 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _report: 7 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _fail: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _heap_restart_stop: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _heap_restart_words: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _heap_restart_release: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _boundary_read: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _transfer_sdk_context_valid: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _chain: 10 words differ in bytes; naming another symbol: 3; other bytes: 0
+      8c10253c: ac10e734 _captured+0x0 -> ac10d460 _issued_chain_storage+0x0  expected
+      8c1026ac: ac10e734 _captured+0x0 -> ac10d460 _issued_chain_storage+0x0  expected
+      8c1026c8: ac10e740 _captured+0xc -> ac10d46c _issued_chain_storage+0xc  expected
+  _controller_shutdown_source: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _transfer_frame_valid: 3 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _persistent_context_guard: 3 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _controller_context_valid: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _controller_suspended: 4 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_card_window: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_stack_room: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_image_word: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_runtime_fault: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_report: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_arm: 23 words differ in bytes; naming another symbol: 1; other bytes: 0
+      8c10346c: ac10cf0c _protected_ranges+0x0 -> ac10d460 _issued_chain_storage+0x0  expected
+  _kui_native_heap_restart_step: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_readonly_release_check: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_submit: 11 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_split_submit: 6 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_passive_complete: 20 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _retail_display_line: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _retail_display_restore: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_sdk_coherence_prepare: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _controller_visit: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_native_return_quiesce: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _play_start: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _lap: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _advance: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _stop: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_player_hold: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_player_visit: 3 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_track_of: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_card_heartbeat: 4 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _ring_bytes: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _plane: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _channel: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _put: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _guards: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _drive_now: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _bus_begin: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _bus_end: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _slots: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _pour: 5 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _feed: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _take: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _off: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _quiet: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _restart: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _stop.constprop.0: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _fill: 4 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _owned: 5 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_output_heartbeat: 24 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_consumer_heartbeat: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_toy_cdda_output_terminal: 2 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_sdk_coherence_uniform_gate: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  _kui_vmu_native_sdk_coherence_variable_gate: 1 words differ in bytes; naming another symbol: 0; other bytes: 0
+  functions whose bytes differ: 82; all of them equal by name: (see the lists)
+  .vmu_native_worker_exports: bytes identical: False; words naming another symbol: 0; other bytes: 0
+  .rodata: bytes identical: False; words naming another symbol: 0; other bytes: 0
+  .data: bytes identical: True; words naming another symbol: 0; other bytes: 0
+== 4. fix-up table
+  bytes A 7080 B 7080; header bytes differing: 0x24-0x47 (36 bytes)
+  entries A 876 B 876; positions the same: True
+      entry at image +0x20: ac110840 -> ac10f640, both the linker symbol ['__vmu_native_worker_bss_end']
+      entry at image +0x2b0: ac10cf0c ('_protected_ranges', 0) -> ac10d460 ('_issued_chain_storage', 0)  expected
+      entry at image +0x253c: ac10e734 ('_captured', 0) -> ac10d460 ('_issued_chain_storage', 0)  expected
+      entry at image +0x26ac: ac10e734 ('_captured', 0) -> ac10d460 ('_issued_chain_storage', 0)  expected
+      entry at image +0x26c8: ac10e740 ('_captured', 12) -> ac10d46c ('_issued_chain_storage', 12)  expected
+      entry at image +0x346c: ac10cf0c ('_protected_ranges', 0) -> ac10d460 ('_issued_chain_storage', 0)  expected
+  values: 626 the same; 245 moved but naming the same symbol+offset; 5 naming another symbol
+RESULT: PASS (0 unexpected)
+rc=0
