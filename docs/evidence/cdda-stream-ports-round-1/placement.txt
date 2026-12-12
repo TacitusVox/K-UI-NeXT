@@ -1,0 +1,15 @@
+Harness: docs/evidence/cdda-bd-round/bd_gates3.c with -DBD_UNALIGNED=1 built from the production sources at fbdac344
+(src/core last changed at 85556a4d), as docs/evidence/cdda-f1-round-1/build.sh builds g3_prod:
+  cc -std=c11 -O2 -w $(cat DEF.txt) -DKUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED=1 -DBD_UNALIGNED=1 -I include -I src/core \
+     bd_gates3.c vmu_native_resolution_cache.c vmu_native_heap.c <REST> stub.c -o g3_prod
+  g3_prod SHA-256 592c878dfb99fac262ff2f2be8bdb548d9c95902c95bee6fb0d37c15bc0fe70c (round 3's g3_c9_on binary was not in
+  this session's scratch; see the last line for how the two runs tie to it)
+$ run_all.py REPO BUNDLE g3_prod old.json 1ff 8ced5228
+426 programs
+$ run_all.py REPO BUNDLE g3_prod new.json 1ff 8ced55a8
+426 programs
+$ python3 -I -B docs/evidence/cdda-bd-round/same.py old.json new.json "stage end 8ced55a8 vs 8ced5228:"
+stage end 8ced55a8 vs 8ced5228: identical
+11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d  old.json
+11c5a0c2320bcf31d9ebc18541771a0880cbe1c0c1516a80babbeecbfc55701d  new.json
+Both runs are byte-identical to the MagForce round's 8ced5228 run with g3_c9_on (its placement.txt: 11c5a0c2...701d).

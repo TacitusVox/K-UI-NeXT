@@ -1,0 +1,13 @@
+$ python3 docs/evidence/cdda-sci-route-rebind-2026-12-11/parts_in_module.py build/ports-new/retail-toy-test-105.kui 99d6c6eb6b93 87b0cf7e4123 build/ports-offB/{resident-sci.bin,resident-legacy.bin,vmu-sd-profile.bin,worker.bin,native-worker.bin,native-worker.reloc,native-ra-aux.bin,native-ra-aux.reloc}
+resident-sci.bin (15868 bytes) at module offset 0x45ef8: 10 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x49cf4: 10 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x4daf0: 10 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x518ec: 10 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-legacy.bin (15124 bytes) at module offset 0x556e8: 10 bytes differ in 2 runs; 2 runs are the label; other runs: none
+vmu-sd-profile.bin (4096 bytes) at module offset 0x24bc0: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+worker.bin (5316 bytes): its first 32 bytes are not in the module
+native-worker.bin (51840 bytes) at module offset 0x25bc0: 20 bytes differ in 4 runs; 4 runs are the label; other runs: none
+native-worker.reloc (7080 bytes) at module offset 0x32640: 36 bytes differ in 1 runs; 0 runs are the label; other runs: 0x24-0x48
+native-ra-aux.bin (30656 bytes) at module offset 0x34200: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+native-ra-aux.reloc (2688 bytes) at module offset 0x3b9c0: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+rc=0

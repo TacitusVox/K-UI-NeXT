@@ -1,0 +1,37 @@
+Spec section 7: the stage's room. All three built at fbdac344's tree or their own commit; sizes from stage.bin and sh-elf-size -A stage.elf.
+
+build      stage.bin  growth   .text  .rodata .bss start .bss size stage end end growth   module
+ports-ctl     355884      +0  141744   135304   8ce56e40    517096  8CED5228         +0   364140
+ports-a       356500    +616  142000   135664   8ce570a0    517096  8CED5488       +608   364756
+ports-new     356796    +912  142000   135960   8ce571c0    517096  8CED55A8       +896   365052
+
+  ports-ctl: 99d6c6eb6b93 recipe at 87b0cf7e4123 label, switch off (= the baseline stage)
+  ports-a: commit A, 948759b94e83, switch on
+  ports-new: commit B, 87b0cf7e4123, switch on (the new reader)
+
+New symbols in ports-new (address, size):
+  8ce3d8dc 00000134 r _kui_game_port_split_profiles
+  8ce3da40 00000030 r _kui_port_split_bangai_o_pal
+  8ce3da10 00000030 r _kui_port_split_bangai_o_us
+  8ce3da70 00000030 r _kui_port_split_bangaioh_jp
+  8ce3dae8 00000018 r _kui_port_split_boku_no_tennis_jp
+  8ce3dad0 00000018 r _kui_port_split_coaster_works_pal
+  8ce3dab8 00000018 r _kui_port_split_coaster_works_us
+  8ce3daa0 00000018 r _kui_port_split_jet_coaster_dream_2_jp
+  8cea7ca8 00000004 b _native_port_split_profile
+  ports-ctl _kui_retail_stage_main: 7172 bytes
+  ports-ctl _kui_native_vga_handoff: 152 bytes
+  ports-a _kui_retail_stage_main: 7408 bytes
+  ports-a _kui_native_vga_handoff: 176 bytes
+  ports-new _kui_retail_stage_main: 7412 bytes
+  ports-new _kui_native_vga_handoff: 176 bytes
+
+Growth after A: stage.bin +616 bytes (.text +256: the identify, inlined into the stage main, and the fifth test and apply
+in the handoff; .rodata +360: 4 profiles of 44, 12 edits of 8 and the two line texts, with alignment); the stage end
++0x260 (608).
+Growth after B (over A): stage.bin +296 bytes (.text +0: the stage main is 4 bytes longer inside its padding; .rodata +296:
+3 profiles of 44 and 18 edits of 8, with alignment); the stage end +0x120 (288).
+In all, stage.bin +912 bytes and the stage end 8CED5228 -> 8CED55A8 (+896), 174,680 bytes below
+8CF00000. The spec's estimate was about 0.75 KiB after A and 1.1 KiB after B; its stop rule (2 KiB) is not reached.
+Worker: 0 bytes changed. The worker's image and fix-up table at one label are the same bytes with the switch on and off
+(parts-same-label.txt), so its 4,612 free bytes below the stack are unchanged (room round 2's room.txt).

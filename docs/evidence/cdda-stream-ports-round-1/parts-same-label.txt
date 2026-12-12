@@ -1,0 +1,16 @@
+Same label (87b0cf7e4123), switch off (build/ports-ctl) against on (build/ports-new), at 87b0cf7e:
+same      resident-sci.bin (15868 bytes)
+same      resident-legacy.bin (15124 bytes)
+same      vmu-sd-profile.bin (4096 bytes)
+same      native-worker.bin (51840 bytes)
+same      native-worker.reloc (7080 bytes)
+same      native-ra-aux.bin (30656 bytes)
+same      native-ra-aux.reloc (2688 bytes)
+differs   stage.bin (355884 -> 356796 bytes)
+differs   retail-toy-test-105.kui (364140 -> 365052 bytes)
+module outside the stage: stage at 0x2040 (off) and 0x2040 (on), 355884 and 356796 bytes
+  before the stage: 8256 bytes, differing offsets ['0x10', '0x11', '0x1c', '0x1d', '0x20', '0x21', '0x22', '0x23', '0x3c', '0x3d', '0x3e', '0x3f', '0x6c', '0x6d', '0x15c', '0x15d']
+  after the stage: 0 and 0 bytes, equal: True
+  stage.bin: first difference at 0x40
+  the header words that differ (off -> on): payload length at 0x10 and 0x1c (0x58e2c -> 0x591bc), the two CRC words at 0x20 and 0x3c,
+  and the stage length at 0x6c and 0x15c inside the payload's first part (0x56e2c -> 0x571bc, the stage.bin sizes). All size and CRC words.

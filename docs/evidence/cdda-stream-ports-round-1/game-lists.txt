@@ -1,0 +1,22 @@
+$ make test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+rc=0
+$ make test-game-tv60
+mutant failed as required: region check dropped
+mutant failed as required: Giga Wing expected value altered
+mutant failed as required: Monaco expected value altered
+test_game_tv60: ok (synthetic only)
+rc=0
+$ make test-game-low-keep
+python3 tests/test_game_low_keep.py
+originals not supplied: synthetic cases only
+game low keep: ok
+test_game_low_keep: ok (synthetic only)
+rc=0
+$ make test-game-port-split
+synthetic: 7 rows matched, applied and refused as specified
+originals not supplied: synthetic cases only
+game port split: ok
+test_game_port_split: ok (synthetic only)
+rc=0
