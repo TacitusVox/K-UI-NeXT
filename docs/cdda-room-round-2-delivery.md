@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: room round 2, three worker buffers share one block (delivery)
 
-Built and packaged 12 December 2026 (CST). Not yet run on the console.
+Built and packaged 12 December 2026 (CST). Run on the console the same
+day: all four games played and saved their reports
+([Console result](#console-result-12-december-2026)). Not yet accepted.
 
 - Spec: [cdda-room-round-2-spec.md](cdda-room-round-2-spec.md), written
   9 December against reader `116aa23527c4`; re-based here on the
@@ -145,12 +147,49 @@ minutes; optionally Ms. Pac-Man Maze Madness (US). Controls only: nothing
 is expected to change. The spec's "What counts as a pass" and "What
 follows" apply, with `CONTROL/` now `5e4a7842d3c6`.
 
+## Console result, 12 December 2026
+
+Files in `evidence/cdda-room-round-2-build/console-2026-12-12/`
+(`STREAM.TXT`, `survey-read.txt`, `report-decoded.txt`,
+`owner-notes.txt`). The owner: "Everything seemed to work well", with
+two notes (below).
+
+Four slots, each with a saved report, all build `99d6c6eb6b93`, no ring
+run dry, no play refused or lost, first error 0000 [console]:
+
+| Slot | Game | Music | Read again /s | Overruns /s | Rebuilt |
+|---|---|---|---:|---:|---:|
+| 000 | POD SpeedZone (US) | 62.6 s | 0.35 | 1.01 | 6.3% |
+| 001 | KOF Dream Match 1999 (US) | 67.5 s | 0.22 | 0.93 | 6.5% |
+| 002 | Toy Commander (PAL) | 84.4 s | 3.71 | 28.4 | 9.1% |
+| 003 | Ms. Pac-Man Maze Madness (US) | 45.3 s | 0.33 | 1.21 | 6.5% |
+
+[count: 22, 15, 313 and 15 blocks read again; 63, 63, 2,398 and 55
+overruns inside a run.]
+
+- **POD and KOF** are at or below their earlier rates (spec table:
+  POD 0.63, 2.52, 6.45%; KOF 0.40, 1.84, 6.52%).
+- **Toy Commander** played 84.4 s with none dry and holds slots 62 and 63
+  reserved, but its card rates are above its last sessions (8 December,
+  Fix A: 2.71, 17.1, 7.9%; 7 December: 2.32, 14.72, 8.05%). SHARE does
+  not touch the card's code; the worker has changed in several rounds
+  since 8 December. The spec's rule applies: one run with `CONTROL/`
+  before any conclusion. Not run. [count, inference]
+- **POD's loading:** the owner hears shorter loads than before. Which
+  round did it is not established from this report.
+- **Ms. Pac-Man:** music on entering the level, then silent on the next
+  screen until a pause and unpause. The third time a silence is reported
+  in this game (E1's run, round 3). The report at the save shows the
+  output playing, no silence reason, no ring dry and the mixers at 0F;
+  it was saved after the music came back, so it does not show the
+  silence. This is the roadmap's round 5 measurement, which needed the
+  room this round frees. [console, record]
+
 ## Not established
 
-- Any console run of this reader.
-- Toy Commander (PAL) has not run since 8 December; H2-A, E1 and the
-  later rounds changed the worker since. A stop there needs one run with
-  `CONTROL/` to tell this change from theirs.
+- Whether Toy Commander's higher card rates come from this change or
+  from the rounds since 8 December (one run with `CONTROL/` would tell).
+- What silences Ms. Pac-Man's music between screens.
 - Why `make test-toy-test-switches` fails before this change.
 - The read's two open points: unmasked game code in the restart path,
   and an NMI or exception during the report.
