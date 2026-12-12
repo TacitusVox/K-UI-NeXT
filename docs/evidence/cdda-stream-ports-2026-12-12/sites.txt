@@ -1,0 +1,231 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  the row's edits, as file offsets: 0x04055c 0x04055e 0x040562 0x040652 0x0406d4 0x04081c
+  image 559616 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the first pass), family 1, 3 entries
+    driver submit (patched)          8C081148 +12
+    allocator initializer (patched)  8C061DE0 +12
+    allocator release (patched)      8C061F90 +20
+    exit entry (patched)             8C0640B8 +12
+    exit entry (patched)             8C0640E8 +12
+    exit entry (patched)             8C05F490 +12
+    driver resume                    8C081154 +2
+    driver initializer               8C080C0C +2
+    completion call                  8C06D75A +4
+    consumer                         8C08125E +2
+    gate                             8C081206 +2
+    ready                            8C081248 +2
+    manager cell                     8C4FAC88 +4
+    lock cell                        8C082848 +4
+    completion slot                  8C06D808 +4
+    layout initializer               8C080C0C +2
+    layout wrapper                   8C06D3A8 +2
+    layout call                      8C01091E +4
+    allocator slot                   8C0109E0 +4
+    allocator target                 8C061DE0 +2
+    allocate                         8C061EC2 +2
+    dispatch cell                    8C4DACD0 +4
+    cursor cell                      8C4DACF4 +4
+    begin cell                       8C4DACF8 +4
+    bytes cell                       8C4DACFC +4
+    begin copy cell                  8C4DAD00 +4
+  PASS: 6 edits, 26 sites, nearest 60530 bytes away
+  no edit lies in a site of the reader's: yes
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  the row's edits, as file offsets: 0x0415f0 0x0415f2 0x0415f6 0x0416e6 0x041768 0x0418b0
+  image 564160 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the first pass), family 1, 3 entries
+    driver submit (patched)          8C082308 +12
+    allocator initializer (patched)  8C062F20 +12
+    allocator release (patched)      8C0630D0 +20
+    exit entry (patched)             8C065284 +12
+    exit entry (patched)             8C0652B4 +12
+    exit entry (patched)             8C0605D0 +12
+    driver resume                    8C082314 +2
+    driver initializer               8C081DCC +2
+    completion call                  8C06E926 +4
+    consumer                         8C08241E +2
+    gate                             8C0823C6 +2
+    ready                            8C082408 +2
+    manager cell                     8C4FBF08 +4
+    lock cell                        8C083A08 +4
+    completion slot                  8C06E9D4 +4
+    layout initializer               8C081DCC +2
+    layout wrapper                   8C06E574 +2
+    layout call                      8C010990 +4
+    allocator slot                   8C010A08 +4
+    allocator target                 8C062F20 +2
+    allocate                         8C063002 +2
+    dispatch cell                    8C4DBF50 +4
+    cursor cell                      8C4DBF74 +4
+    begin cell                       8C4DBF78 +4
+    bytes cell                       8C4DBF7C +4
+    begin copy cell                  8C4DBF80 +4
+  PASS: 6 edits, 26 sites, nearest 60702 bytes away
+  no edit lies in a site of the reader's: yes
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  the row's edits, as file offsets: 0x041430 0x041432 0x041436 0x041526 0x0415a8 0x0416f0
+  image 564160 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the first pass), family 1, 3 entries
+    driver submit (patched)          8C082308 +12
+    allocator initializer (patched)  8C062F20 +12
+    allocator release (patched)      8C0630D0 +20
+    exit entry (patched)             8C065284 +12
+    exit entry (patched)             8C0652B4 +12
+    exit entry (patched)             8C0605D0 +12
+    driver resume                    8C082314 +2
+    driver initializer               8C081DCC +2
+    completion call                  8C06E926 +4
+    consumer                         8C08241E +2
+    gate                             8C0823C6 +2
+    ready                            8C082408 +2
+    manager cell                     8C4FBF28 +4
+    lock cell                        8C083A08 +4
+    completion slot                  8C06E9D4 +4
+    layout initializer               8C081DCC +2
+    layout wrapper                   8C06E574 +2
+    layout call                      8C01099C +4
+    allocator slot                   8C010A14 +4
+    allocator target                 8C062F20 +2
+    allocate                         8C063002 +2
+    dispatch cell                    8C4DBF70 +4
+    cursor cell                      8C4DBF94 +4
+    begin cell                       8C4DBF98 +4
+    bytes cell                       8C4DBF9C +4
+    begin copy cell                  8C4DBFA0 +4
+  PASS: 6 edits, 26 sites, nearest 61150 bytes away
+  no edit lies in a site of the reader's: yes
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  the row's edits, as file offsets: 0x003ea2 0x003ea4 0x003ea8
+  image 1492928 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the rules pass), family 12, 2 entries
+    driver submit (patched)          8C1321A4 +12
+    allocator initializer (patched)  8C10B448 +12
+    allocator release (patched)      8C10B5F8 +20
+    exit entry (patched)             8C10C4D4 +12
+    exit entry (patched)             8C10C50A +12
+    driver resume                    8C1321B0 +2
+    driver initializer               8C131C68 +2
+    completion call                  8C11A1DE +4
+    consumer                         8C1322BA +2
+    gate                             8C132262 +2
+    ready                            8C1322A4 +2
+    manager cell                     8C2AC9DC +4
+    lock cell                        8C1338A4 +4
+    completion slot                  8C11A28C +4
+    layout initializer               8C131C68 +2
+    layout wrapper                   8C119DA0 +2
+    layout call                      8C02126A +4
+    allocator slot                   8C021328 +4
+    allocator target                 8C10B448 +2
+    allocate                         8C10B52A +2
+    dispatch cell                    8C2910A8 +4
+    cursor cell                      8C2910CC +4
+    begin cell                       8C2910D0 +4
+    bytes cell                       8C2910D4 +4
+    begin copy cell                  8C2910D8 +4
+  PASS: 3 edits, 25 sites, nearest 54208 bytes away
+  no edit lies in a site of the reader's: yes
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  the row's edits, as file offsets: 0x010bc6 0x010bc8 0x010bcc
+  image 1135424 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the first pass), family 3, 3 entries
+    driver submit (patched)          8C0D5EE0 +12
+    allocator initializer (patched)  8C08F06C +12
+    allocator release (patched)      8C08F21C +20
+    exit entry (patched)             8C091124 +12
+    exit entry (patched)             8C09115A +12
+    exit entry (patched)             8C08C718 +12
+    driver resume                    8C0D5EEC +2
+    driver initializer               8C0D59A4 +2
+    completion call                  8C0B48FA +4
+    consumer                         8C0D5FF6 +2
+    gate                             8C0D5F9E +2
+    ready                            8C0D5FE0 +2
+    manager cell                     8C3245B4 +4
+    lock cell                        8C0D75E0 +4
+    completion slot                  8C0B49A8 +4
+    layout initializer               8C0D59A4 +2
+    layout wrapper                   8C0B4548 +2
+    layout call                      8C026102 +4
+    allocator slot                   8C0261C0 +4
+    allocator target                 8C08F06C +2
+    allocate                         8C08F14E +2
+    dispatch cell                    8C302428 +4
+    cursor cell                      8C30244C +4
+    begin cell                       8C302450 +4
+    bytes cell                       8C302454 +4
+    begin copy cell                  8C302458 +4
+  PASS: 3 edits, 26 sites, nearest 21812 bytes away
+  no edit lies in a site of the reader's: yes
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  the row's edits, as file offsets: 0x01066a 0x01066c 0x010670
+  image 1028672 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the first pass), family 3, 3 entries
+    driver submit (patched)          8C0BBD80 +12
+    allocator initializer (patched)  8C074CCC +12
+    allocator release (patched)      8C074E7C +20
+    exit entry (patched)             8C076D80 +12
+    exit entry (patched)             8C076DB6 +12
+    exit entry (patched)             8C072378 +12
+    driver resume                    8C0BBD8C +2
+    driver initializer               8C0BB844 +2
+    completion call                  8C09A53E +4
+    consumer                         8C0BBE96 +2
+    gate                             8C0BBE3E +2
+    ready                            8C0BBE80 +2
+    manager cell                     8C30EFD4 +4
+    lock cell                        8C0BD480 +4
+    completion slot                  8C09A5EC +4
+    layout initializer               8C0BB844 +2
+    layout wrapper                   8C09A18C +2
+    layout call                      8C025ABE +4
+    allocator slot                   8C025B7C +4
+    allocator target                 8C074CCC +2
+    allocate                         8C074DAE +2
+    dispatch cell                    8C2ECDE8 +4
+    cursor cell                      8C2ECE0C +4
+    begin cell                       8C2ECE10 +4
+    bytes cell                       8C2ECE14 +4
+    begin copy cell                  8C2ECE18 +4
+  PASS: 3 edits, 26 sites, nearest 21580 bytes away
+  no edit lies in a site of the reader's: yes
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  the row's edits, as file offsets: 0x016862 0x016864 0x016868
+  image 2162400 bytes; driver 1, layout 1, heap 1
+  guarded exits 1 (the first pass), family 3, 3 entries
+    driver submit (patched)          8C1D50A0 +12
+    allocator initializer (patched)  8C1A3C0C +12
+    allocator release (patched)      8C1A3DBC +20
+    exit entry (patched)             8C1A5C5C +12
+    exit entry (patched)             8C1A5C92 +12
+    exit entry (patched)             8C1A12B8 +12
+    driver resume                    8C1D50AC +2
+    driver initializer               8C1D4B64 +2
+    completion call                  8C1B647A +4
+    consumer                         8C1D51B6 +2
+    gate                             8C1D515E +2
+    ready                            8C1D51A0 +2
+    manager cell                     8C4925D0 +4
+    lock cell                        8C1D67A0 +4
+    completion slot                  8C1B6528 +4
+    layout initializer               8C1D4B64 +2
+    layout wrapper                   8C1B60C8 +2
+    layout call                      8C02E3E6 +4
+    allocator slot                   8C02E4A4 +4
+    allocator target                 8C1A3C0C +2
+    allocate                         8C1A3CEE +2
+    dispatch cell                    8C470588 +4
+    cursor cell                      8C4705AC +4
+    begin cell                       8C4705B0 +4
+    bytes cell                       8C4705B4 +4
+    begin copy cell                  8C4705B8 +4
+  PASS: 3 edits, 26 sites, nearest 31612 bytes away
+  no edit lies in a site of the reader's: yes
+7 of 7 programs as expected

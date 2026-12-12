@@ -1,0 +1,28 @@
+063 Bakuretsu Muteki Bangaioh (J) T38702M (22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes); handle table 8c4c9a50..8c4c9b50
+  loop at 8c05e7a2 clears words from 8c098a00 to 8c4d9e20 (cells 8c054c10 8c054c1c): the table lies in it
+  loop at 8c05e7cc clears bytes from 8c4d9e20 to 8c529320 (cells 8c08e6e8 8c08e6f4)
+  the table is cleared at the start: yes
+066 Bangai-O (E) T7011D-50 (299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes); handle table 8c4cace8..8c4cade8
+  loop at 8c05f8e2 clears words from 8c099bc0 to 8c4db0a0 (cells 8c055ca4 8c055cb0): the table lies in it
+  loop at 8c05f90c clears bytes from 8c4db0a0 to 8c52a5a0 (cells 8c08f8a8 8c08f8b4)
+  the table is cleared at the start: yes
+067 Bangai-O (US) T40217N (8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes); handle table 8c4cacec..8c4cadec
+  loop at 8c05f8e2 clears words from 8c099bc0 to 8c4db0c0 (cells 8c055ca4 8c055cb0): the table lies in it
+  loop at 8c05f90c clears bytes from 8c4db0c0 to 8c52a5c0 (cells 8c08f8a8 8c08f8b4)
+  the table is cleared at the start: yes
+095 Boku no Tennis Jinsei (J) T41202M (a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes); handle table 8c1db98c..8c1dba8c
+  loop at 8c107caa clears words from 8c17c7c0 to 8c290220 (cells 8c03903c 8c039048): the table lies in it
+  loop at 8c107cd4 clears bytes from 8c290220 to 8c2d9080 (cells 8c174868 8c174874)
+  the table is cleared at the start: yes
+160 Coaster Works (E) T44903D-50 (edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes); handle table 8c250e14..8c250f14
+  loop at 8c08b86a clears words from 8c125340 to 8c3015a0 (cells 8c029f84 8c029f90): the table lies in it
+  loop at 8c08b894 clears bytes from 8c3015a0 to 8c353a60 (cells 8c118c58 8c118c64)
+  the table is cleared at the start: yes
+161 Coaster Works (US) T15128N (3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes); handle table 8c236cd4..8c236dd4
+  loop at 8c0714ca clears words from 8c10b240 to 8c2ebf60 (cells 8c029940 8c02994c): the table lies in it
+  loop at 8c0714f4 clears bytes from 8c2ebf60 to 8c33e480 (cells 8c0feaf8 8c0feb04)
+  the table is cleared at the start: yes
+607 Jet Coaster Dream 2 (J) T41201M (461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes); handle table 8c3bd844..8c3bd944
+  loop at 8c1a040a clears words from 8c21fee0 to 8c46f700 (cells 8c0322ac 8c0322b8): the table lies in it
+  loop at 8c1a0434 clears bytes from 8c46f700 to 8c4c0780 (cells 8c217cf8 8c217d04)
+  the table is cleared at the start: yes

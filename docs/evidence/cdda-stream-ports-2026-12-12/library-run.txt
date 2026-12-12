@@ -1,0 +1,181 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  8c05055c holds e540, the row expects e540 and writes e53e: ok
+  8c05055e holds e600, the row expects e600 and writes e602: ok
+  8c050562 holds 6463, the row expects 6463 and writes e400: ok
+  8c050652 holds e31d, the row expects e31d and writes e31c: ok
+  8c0506d4 holds 721d, the row expects 721d and writes 721c: ok
+  8c05081c holds e01d, the row expects e01d and writes e01c: ok
+  library initializer 8c05f2ec ran; kernel tables supplied at cells 8c098634 8c09895c; stores to where the console has no memory: 16 (all from 8c07fc56)
+  as shipped: the call site calls 8c05f3d0 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c4f03f0 8c4f0460
+    31 new sounds asked for a frame, 4 frames: queued 29 29 29 29, played 29 29 29 29; ports the rotation passes to the library: 0..57
+    the direct routine 8c050678, two plays a channel: channel 0: 58..59 | channel 1: 60..61 | channel 2: 62..63 | channel 3: none
+    the fade of every port 8c05086a: real ports 0..63; NULL handles 0, answered -
+  with the row's edits: the call site calls 8c05f3d0 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    31 new sounds asked for a frame, 4 frames: queued 28 28 28 28, played 28 28 28 28; ports the rotation passes to the library: 0..55
+    the direct routine 8c050678, two plays a channel: channel 0: 56..57 | channel 1: 58..59 | channel 2: 60..61 | channel 3: none
+    the fade of every port 8c05086a: real ports 0..61; NULL handles 2, answered 07000103
+    the library's routines called with a NULL handle (8c05efac), each called once more with one: answers 07000103; stores outside the stack: 2, to the cells 8c090128 8c09012c: its error report's two, and no command
+  with the call site's three edits only (not the row: what the engine's three are for): the call site calls 8c05f3d0 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    31 new sounds asked for a frame, 4 frames: queued 29 29 29 29, played 29 29 29 29; ports the rotation passes to the library: 0..57
+    the direct routine 8c050678, two plays a channel: channel 0: 58..59 | channel 1: 60..61 | channel 2: none and 10 calls with a NULL handle, each answered 07000103 | channel 3: none
+      so channel 2 would lose every sound: the row moves the three channels down one pair
+    the fade of every port 8c05086a: real ports 0..61; NULL handles 2, answered 07000103
+    the library's routines called with a NULL handle (8c05eda0 8c05ee84 8c05eef8 8c05efac 8c05f060), each called once more with one: answers 07000103; stores outside the stack: 10, to the cells 8c090128 8c09012c: its error report's two, and no command
+  as expected
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  8c0515f0 holds e540, the row expects e540 and writes e53e: ok
+  8c0515f2 holds e600, the row expects e600 and writes e602: ok
+  8c0515f6 holds 6463, the row expects 6463 and writes e400: ok
+  8c0516e6 holds e31d, the row expects e31d and writes e31c: ok
+  8c051768 holds 721d, the row expects 721d and writes 721c: ok
+  8c0518b0 holds e01d, the row expects e01d and writes e01c: ok
+  library initializer 8c06042c ran; kernel tables supplied at cells 8c0997f4 8c099b1c; stores to where the console has no memory: 16 (all from 8c080e16)
+  as shipped: the call site calls 8c060510 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c4f1670 8c4f16e0
+    31 new sounds asked for a frame, 4 frames: queued 29 29 29 29, played 29 29 29 29; ports the rotation passes to the library: 0..57
+    the direct routine 8c05170c, two plays a channel: channel 0: 58..59 | channel 1: 60..61 | channel 2: 62..63 | channel 3: none
+    the fade of every port 8c0518fe: real ports 0..63; NULL handles 0, answered -
+  with the row's edits: the call site calls 8c060510 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    31 new sounds asked for a frame, 4 frames: queued 28 28 28 28, played 28 28 28 28; ports the rotation passes to the library: 0..55
+    the direct routine 8c05170c, two plays a channel: channel 0: 56..57 | channel 1: 58..59 | channel 2: 60..61 | channel 3: none
+    the fade of every port 8c0518fe: real ports 0..61; NULL handles 2, answered 07000103
+    the library's routines called with a NULL handle (8c0600ec), each called once more with one: answers 07000103; stores outside the stack: 2, to the cells 8c0912e8 8c0912ec: its error report's two, and no command
+  with the call site's three edits only (not the row: what the engine's three are for): the call site calls 8c060510 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    31 new sounds asked for a frame, 4 frames: queued 29 29 29 29, played 29 29 29 29; ports the rotation passes to the library: 0..57
+    the direct routine 8c05170c, two plays a channel: channel 0: 58..59 | channel 1: 60..61 | channel 2: none and 10 calls with a NULL handle, each answered 07000103 | channel 3: none
+      so channel 2 would lose every sound: the row moves the three channels down one pair
+    the fade of every port 8c0518fe: real ports 0..61; NULL handles 2, answered 07000103
+    the library's routines called with a NULL handle (8c05fee0 8c05ffc4 8c060038 8c0600ec 8c0601a0), each called once more with one: answers 07000103; stores outside the stack: 10, to the cells 8c0912e8 8c0912ec: its error report's two, and no command
+  as expected
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  8c051430 holds e540, the row expects e540 and writes e53e: ok
+  8c051432 holds e600, the row expects e600 and writes e602: ok
+  8c051436 holds 6463, the row expects 6463 and writes e400: ok
+  8c051526 holds e31d, the row expects e31d and writes e31c: ok
+  8c0515a8 holds 721d, the row expects 721d and writes 721c: ok
+  8c0516f0 holds e01d, the row expects e01d and writes e01c: ok
+  library initializer 8c06042c ran; kernel tables supplied at cells 8c0997f4 8c099b1c; stores to where the console has no memory: 16 (all from 8c080e16)
+  as shipped: the call site calls 8c060510 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c4f1690 8c4f1700
+    31 new sounds asked for a frame, 4 frames: queued 29 29 29 29, played 29 29 29 29; ports the rotation passes to the library: 0..57
+    the direct routine 8c05154c, two plays a channel: channel 0: 58..59 | channel 1: 60..61 | channel 2: 62..63 | channel 3: none
+    the fade of every port 8c05173e: real ports 0..63; NULL handles 0, answered -
+  with the row's edits: the call site calls 8c060510 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    31 new sounds asked for a frame, 4 frames: queued 28 28 28 28, played 28 28 28 28; ports the rotation passes to the library: 0..55
+    the direct routine 8c05154c, two plays a channel: channel 0: 56..57 | channel 1: 58..59 | channel 2: 60..61 | channel 3: none
+    the fade of every port 8c05173e: real ports 0..61; NULL handles 2, answered 07000103
+    the library's routines called with a NULL handle (8c0600ec), each called once more with one: answers 07000103; stores outside the stack: 2, to the cells 8c0912e8 8c0912ec: its error report's two, and no command
+  with the call site's three edits only (not the row: what the engine's three are for): the call site calls 8c060510 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    31 new sounds asked for a frame, 4 frames: queued 29 29 29 29, played 29 29 29 29; ports the rotation passes to the library: 0..57
+    the direct routine 8c05154c, two plays a channel: channel 0: 58..59 | channel 1: 60..61 | channel 2: none and 10 calls with a NULL handle, each answered 07000103 | channel 3: none
+      so channel 2 would lose every sound: the row moves the three channels down one pair
+    the fade of every port 8c05173e: real ports 0..61; NULL handles 2, answered 07000103
+    the library's routines called with a NULL handle (8c05fee0 8c05ffc4 8c060038 8c0600ec 8c0601a0), each called once more with one: answers 07000103; stores outside the stack: 10, to the cells 8c0912e8 8c0912ec: its error report's two, and no command
+  as expected
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  8c013ea2 holds e540, the row expects e540 and writes e53e: ok
+  8c013ea4 holds e600, the row expects e600 and writes e602: ok
+  8c013ea8 holds 6463, the row expects 6463 and writes e400: ok
+  library initializer 8c10898c ran; kernel tables supplied at cells 8c17a4c4* 8c17a254; stores to where the console has no memory: 0
+  as shipped: the call site calls 8c108a98 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c2a0c4c 8c2a0cbc
+    the game's stop-all: 64 calls of 8c10868c; real ports 0..63; NULL handles 0, answered -
+    the game's play routine 8c013f04 calls the library's 8c108388 8c1085d8 8c108470 8c108524: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's status routine 8c013f70 calls the library's 8c108224: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's stop routine 8c013f92 calls the library's 8c10868c: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's volume routine 8c013fd0 calls the library's 8c1085d8: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's pitch routine 8c014002 calls the library's 8c108524: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+  with the row's edits: the call site calls 8c108a98 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    the game's stop-all: 64 calls of 8c10868c; real ports 0..61; NULL handles 2, answered 07000103
+    the game's play routine 8c013f04 calls the library's 8c108388 8c1085d8 8c108470 8c108524: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's status routine 8c013f70 calls the library's 8c108224: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's stop routine 8c013f92 calls the library's 8c10868c: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's volume routine 8c013fd0 calls the library's 8c1085d8: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's pitch routine 8c014002 calls the library's 8c108524: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the library's routines called with a NULL handle (8c108224 8c108388 8c108470 8c108524 8c1085d8 8c10868c), each called once more with one: answers 07000103; stores outside the stack: 12, to the cells 8c17660c 8c176610: its error report's two, and no command
+  as expected
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  8c020bc6 holds e540, the row expects e540 and writes e53e: ok
+  8c020bc8 holds e600, the row expects e600 and writes e602: ok
+  8c020bcc holds 6463, the row expects 6463 and writes e400: ok
+  library initializer 8c08c54c ran; kernel tables supplied at cells 8c123044* 8c122dd0; stores to where the console has no memory: 0
+  as shipped: the call site calls 8c08c658 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c31a824 8c31a894
+    the game's stop-all: 64 calls of 8c08c24c; real ports 0..63; NULL handles 0, answered -
+    the game's play routine 8c020c28 calls the library's 8c08bf48 8c08c198 8c08c030 8c08c0e4: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's status routine 8c020c92 calls the library's 8c08bde4: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's stop routine 8c020cb4 calls the library's 8c08c24c: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's volume routine 8c020cf2 calls the library's 8c08c198: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's pitch routine 8c020d24 calls the library's 8c08c0e4: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+  with the row's edits: the call site calls 8c08c658 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    the game's stop-all: 64 calls of 8c08c24c; real ports 0..61; NULL handles 2, answered 07000103
+    the game's play routine 8c020c28 calls the library's 8c08bf48 8c08c198 8c08c030 8c08c0e4: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's status routine 8c020c92 calls the library's 8c08bde4: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's stop routine 8c020cb4 calls the library's 8c08c24c: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's volume routine 8c020cf2 calls the library's 8c08c198: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's pitch routine 8c020d24 calls the library's 8c08c0e4: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the library's routines called with a NULL handle (8c08bde4 8c08bf48 8c08c030 8c08c0e4 8c08c198 8c08c24c), each called once more with one: answers 07000103; stores outside the stack: 12, to the cells 8c11ef84 8c11ef88: its error report's two, and no command
+  as expected
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  8c02066a holds e540, the row expects e540 and writes e53e: ok
+  8c02066c holds e600, the row expects e600 and writes e602: ok
+  8c020670 holds 6463, the row expects 6463 and writes e400: ok
+  library initializer 8c0721ac ran; kernel tables supplied at cells 8c108f44* 8c108cd0; stores to where the console has no memory: 0
+  as shipped: the call site calls 8c0722b8 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c305244 8c3052b4
+    the game's stop-all: 64 calls of 8c071eac; real ports 0..63; NULL handles 0, answered -
+    the game's play routine 8c0206cc calls the library's 8c071ba8 8c071df8 8c071c90 8c071d44: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's status routine 8c020736 calls the library's 8c071a44: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's stop routine 8c020758 calls the library's 8c071eac: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's volume routine 8c020796 calls the library's 8c071df8: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's pitch routine 8c0207c8 calls the library's 8c071d44: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+  with the row's edits: the call site calls 8c0722b8 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    the game's stop-all: 64 calls of 8c071eac; real ports 0..61; NULL handles 2, answered 07000103
+    the game's play routine 8c0206cc calls the library's 8c071ba8 8c071df8 8c071c90 8c071d44: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's status routine 8c020736 calls the library's 8c071a44: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's stop routine 8c020758 calls the library's 8c071eac: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's volume routine 8c020796 calls the library's 8c071df8: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's pitch routine 8c0207c8 calls the library's 8c071d44: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the library's routines called with a NULL handle (8c071a44 8c071ba8 8c071c90 8c071d44 8c071df8 8c071eac), each called once more with one: answers 07000103; stores outside the stack: 12, to the cells 8c104e84 8c104e88: its error report's two, and no command
+  as expected
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  8c026862 holds e540, the row expects e540 and writes e53e: ok
+  8c026864 holds e600, the row expects e600 and writes e602: ok
+  8c026868 holds 6463, the row expects 6463 and writes e400: ok
+  library initializer 8c1a10ec ran; kernel tables supplied at cells 8c21dbec* 8c21d978; stores to where the console has no memory: 0
+  as shipped: the call site calls 8c1a11f8 with (0, 64, 0); it answers 00000000; bytes the routine stores: 0 64 0 0 64 0
+    64 opens: ports 0..63 opened (handles 112 bytes apart), 0 refused; handles of ports 62 and 63: 8c488840 8c4888b0
+    the game's stop-all: 64 calls of 8c1a0dec; real ports 0..63; NULL handles 0, answered -
+    the game's play routine 8c0268c4 calls the library's 8c1a0ae8 8c1a0d38 8c1a0bd0 8c1a0c84: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's status routine 8c02692e calls the library's 8c1a0984: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's stop routine 8c026950 calls the library's 8c1a0dec: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's volume routine 8c02698e calls the library's 8c1a0d38: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+    the game's pitch routine 8c0269c0 calls the library's 8c1a0c84: port 0 its handle; port 61 its handle; port 62 its handle; port 63 its handle
+  with the row's edits: the call site calls 8c1a11f8 with (0, 62, 2); it answers 00000000; bytes the routine stores: 0 62 2 0 62 2
+    64 opens: ports 0..61 opened (handles 112 bytes apart), 2 refused with 05000001; handles of ports 62 and 63: 00000000 00000000
+    the game's stop-all: 64 calls of 8c1a0dec; real ports 0..61; NULL handles 2, answered 07000103
+    the game's play routine 8c0268c4 calls the library's 8c1a0ae8 8c1a0d38 8c1a0bd0 8c1a0c84: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's status routine 8c02692e calls the library's 8c1a0984: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's stop routine 8c026950 calls the library's 8c1a0dec: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's volume routine 8c02698e calls the library's 8c1a0d38: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the game's pitch routine 8c0269c0 calls the library's 8c1a0c84: port 0 its handle; port 61 its handle; port 62 NULL, every answer 07000103; port 63 NULL, every answer 07000103
+    the library's routines called with a NULL handle (8c1a0984 8c1a0ae8 8c1a0bd0 8c1a0c84 8c1a0d38 8c1a0dec), each called once more with one: answers 07000103; stores outside the stack: 12, to the cells 8c219c24 8c219c28: its error report's two, and no command
+  as expected
+7 of 7 programs as expected

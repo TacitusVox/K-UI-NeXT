@@ -1,0 +1,218 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  8c05055a d22a  mov.l split,r2                                             ok
+  8c050560 420b  jsr @r2                                                    ok
+  8c050604 8c05f3d0  the load's literal: the split routine                  ok
+  8c05055c e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c05055e e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c050562 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  8c050652 e31d  mov #29,r3 -> mov #28,r3 (new sounds a frame)              ok
+  8c0506d4 721d  add #29,r2 -> add #28,r2 (first direct pair)               ok
+  8c05081c e01d  mov #29,r0 -> mov #28,r0 (rotation length)                 ok
+  the split routine 8c05f3d0 is referenced at: 8c05055a (load into r2) 8c05f452 (load into r4) 8c06afda (load into r3)
+    8c06afda: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c06af38, called at 8c05f306: only the library's initializer 8c05f2ec calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c05f2ec is called at: 8c050530; once, in the sound initializer, before the split call: yes
+  the port open 8c05ed24 is referenced at: 8c050570 8c05ed72; only the sound initializer calls it: yes
+  the handle table 8c4c9a50: 6 loads (8c0504fc 8c0506d8 8c0506fe 8c0507ca 8c0507ee 8c050884); 3 words of the program name an address inside it, all its start: yes
+  the engine's routines: queue 8c0505c2, direct 8c050678, flush 8c050768, fade 8c05086a
+  identity: product "T38702M   ", version "V1.003", area symbols "J", boot file 1ST_READ.BIN; 559616 bytes, CRC-32 971d106c
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_bangaioh_jp[] = {
+        {0x04055c, 0xe540, 0xe53e},   /* 8c05055c: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x04055e, 0xe600, 0xe602},   /* 8c05055e: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x040562, 0x6463, 0xe400},   /* 8c050562: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+        {0x040652, 0xe31d, 0xe31c},   /* 8c050652: mov #29,r3 -> mov #28,r3 (new sounds a frame) */
+        {0x0406d4, 0x721d, 0x721c},   /* 8c0506d4: add #29,r2 -> add #28,r2 (first direct pair) */
+        {0x04081c, 0xe01d, 0xe01c},   /* 8c05081c: mov #29,r0 -> mov #28,r0 (rotation length) */
+    };
+    {"T38702M", "V1.003", 'J', 559616u, 0x971d106cu,
+        kui_port_split_bangaioh_jp,
+        sizeof(kui_port_split_bangaioh_jp) / sizeof(kui_port_split_bangaioh_jp[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  8c0515ee d22a  mov.l split,r2                                             ok
+  8c0515f4 420b  jsr @r2                                                    ok
+  8c051698 8c060510  the load's literal: the split routine                  ok
+  8c0515f0 e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c0515f2 e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c0515f6 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  8c0516e6 e31d  mov #29,r3 -> mov #28,r3 (new sounds a frame)              ok
+  8c051768 721d  add #29,r2 -> add #28,r2 (first direct pair)               ok
+  8c0518b0 e01d  mov #29,r0 -> mov #28,r0 (rotation length)                 ok
+  the split routine 8c060510 is referenced at: 8c0515ee (load into r2) 8c060592 (load into r4) 8c06c1a6 (load into r3)
+    8c06c1a6: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c06c104, called at 8c060446: only the library's initializer 8c06042c calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c06042c is called at: 8c0515c4; once, in the sound initializer, before the split call: yes
+  the port open 8c05fe64 is referenced at: 8c051604 8c05feb2; only the sound initializer calls it: yes
+  the handle table 8c4cace8: 6 loads (8c051590 8c05176c 8c051792 8c05185e 8c051882 8c051918); 3 words of the program name an address inside it, all its start: yes
+  the engine's routines: queue 8c051656, direct 8c05170c, flush 8c0517fc, fade 8c0518fe
+  identity: product "T7011D  50", version "V1.001", area symbols "  E", boot file 1ST_READ.BIN; 564160 bytes, CRC-32 c987ea8c
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_bangai_o_pal[] = {
+        {0x0415f0, 0xe540, 0xe53e},   /* 8c0515f0: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x0415f2, 0xe600, 0xe602},   /* 8c0515f2: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x0415f6, 0x6463, 0xe400},   /* 8c0515f6: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+        {0x0416e6, 0xe31d, 0xe31c},   /* 8c0516e6: mov #29,r3 -> mov #28,r3 (new sounds a frame) */
+        {0x041768, 0x721d, 0x721c},   /* 8c051768: add #29,r2 -> add #28,r2 (first direct pair) */
+        {0x0418b0, 0xe01d, 0xe01c},   /* 8c0518b0: mov #29,r0 -> mov #28,r0 (rotation length) */
+    };
+    {"T7011D  50", "V1.001", 'E', 564160u, 0xc987ea8cu,
+        kui_port_split_bangai_o_pal,
+        sizeof(kui_port_split_bangai_o_pal) / sizeof(kui_port_split_bangai_o_pal[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  8c05142e d22a  mov.l split,r2                                             ok
+  8c051434 420b  jsr @r2                                                    ok
+  8c0514d8 8c060510  the load's literal: the split routine                  ok
+  8c051430 e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c051432 e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c051436 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  8c051526 e31d  mov #29,r3 -> mov #28,r3 (new sounds a frame)              ok
+  8c0515a8 721d  add #29,r2 -> add #28,r2 (first direct pair)               ok
+  8c0516f0 e01d  mov #29,r0 -> mov #28,r0 (rotation length)                 ok
+  the split routine 8c060510 is referenced at: 8c05142e (load into r2) 8c060592 (load into r4) 8c06c1a6 (load into r3)
+    8c06c1a6: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c06c104, called at 8c060446: only the library's initializer 8c06042c calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c06042c is called at: 8c051404; once, in the sound initializer, before the split call: yes
+  the port open 8c05fe64 is referenced at: 8c051444 8c05feb2; only the sound initializer calls it: yes
+  the handle table 8c4cacec: 6 loads (8c0513d0 8c0515ac 8c0515d2 8c05169e 8c0516c2 8c051758); 3 words of the program name an address inside it, all its start: yes
+  the engine's routines: queue 8c051496, direct 8c05154c, flush 8c05163c, fade 8c05173e
+  identity: product "T40217N   ", version "V1.001", area symbols " U", boot file 1ST_READ.BIN; 564160 bytes, CRC-32 9afc1e31
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_bangai_o_us[] = {
+        {0x041430, 0xe540, 0xe53e},   /* 8c051430: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x041432, 0xe600, 0xe602},   /* 8c051432: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x041436, 0x6463, 0xe400},   /* 8c051436: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+        {0x041526, 0xe31d, 0xe31c},   /* 8c051526: mov #29,r3 -> mov #28,r3 (new sounds a frame) */
+        {0x0415a8, 0x721d, 0x721c},   /* 8c0515a8: add #29,r2 -> add #28,r2 (first direct pair) */
+        {0x0416f0, 0xe01d, 0xe01c},   /* 8c0516f0: mov #29,r0 -> mov #28,r0 (rotation length) */
+    };
+    {"T40217N", "V1.001", 'U', 564160u, 0x9afc1e31u,
+        kui_port_split_bangai_o_us,
+        sizeof(kui_port_split_bangai_o_us) / sizeof(kui_port_split_bangai_o_us[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  8c013ea0 d28c  mov.l split,r2                                             ok
+  8c013ea6 420b  jsr @r2                                                    ok
+  8c0140d4 8c108a98  the load's literal: the split routine                  ok
+  8c013ea2 e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c013ea4 e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c013ea8 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  the split routine 8c108a98 is referenced at: 8c013ea0 (load into r2) 8c108b1a (load into r4) 8c1174c4 (load into r3)
+    8c1174c4: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c11741c, called at 8c1089b6: only the library's initializer 8c10898c calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c10898c is called at: 8c013e82; once, in the sound initializer, before the split call: yes
+  the port open 8c10830c is referenced at: 8c013ee0 8c10835a; only the sound initializer calls it: yes
+  the handle table 8c1db98c: 7 loads (8c013ee4 8c013f36 8c013f7c 8c013f98 8c013fb4 8c013ff2 8c01400a); 1 words of the program name an address inside it, all its start: yes
+  identity: product "T41202M   ", version "V1.005", area symbols "J", boot file 1ST_READ.BIN; 1492928 bytes, CRC-32 95b30df7
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_boku_no_tennis_jp[] = {
+        {0x003ea2, 0xe540, 0xe53e},   /* 8c013ea2: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x003ea4, 0xe600, 0xe602},   /* 8c013ea4: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x003ea8, 0x6463, 0xe400},   /* 8c013ea8: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+    };
+    {"T41202M", "V1.005", 'J', 1492928u, 0x95b30df7u,
+        kui_port_split_boku_no_tennis_jp,
+        sizeof(kui_port_split_boku_no_tennis_jp) / sizeof(kui_port_split_boku_no_tennis_jp[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  8c020bc4 d264  mov.l split,r2                                             ok
+  8c020bca 420b  jsr @r2                                                    ok
+  8c020d58 8c08c658  the load's literal: the split routine                  ok
+  8c020bc6 e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c020bc8 e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c020bcc 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  the split routine 8c08c658 is referenced at: 8c020bc4 (load into r2) 8c08c6da (load into r4) 8c0b1c6c (load into r3)
+    8c0b1c6c: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c0b1bc4, called at 8c08c576 (a pool word at 8c08c538 reads as a load of it, with no call after): only the library's initializer 8c08c54c calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c08c54c is called at: 8c020ba6; once, in the sound initializer, before the split call: yes
+  the port open 8c08becc is referenced at: 8c020c04 8c08bf1a; only the sound initializer calls it: yes
+  the handle table 8c250e14: 7 loads (8c020c08 8c020c56 8c020c9e 8c020cba 8c020cd6 8c020d14 8c020d2c); 1 words of the program name an address inside it, all its start: yes
+  identity: product "T44903D 50", version "V1.002", area symbols "  E", boot file 1ST_READ.BIN; 1135424 bytes, CRC-32 08724eb5
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_coaster_works_pal[] = {
+        {0x010bc6, 0xe540, 0xe53e},   /* 8c020bc6: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x010bc8, 0xe600, 0xe602},   /* 8c020bc8: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x010bcc, 0x6463, 0xe400},   /* 8c020bcc: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+    };
+    {"T44903D 50", "V1.002", 'E', 1135424u, 0x08724eb5u,
+        kui_port_split_coaster_works_pal,
+        sizeof(kui_port_split_coaster_works_pal) / sizeof(kui_port_split_coaster_works_pal[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  8c020668 d264  mov.l split,r2                                             ok
+  8c02066e 420b  jsr @r2                                                    ok
+  8c0207fc 8c0722b8  the load's literal: the split routine                  ok
+  8c02066a e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c02066c e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c020670 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  the split routine 8c0722b8 is referenced at: 8c020668 (load into r2) 8c07233a (load into r4) 8c0978b0 (load into r3)
+    8c0978b0: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c097808, called at 8c0721d6: only the library's initializer 8c0721ac calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c0721ac is called at: 8c02064a; once, in the sound initializer, before the split call: yes
+  the port open 8c071b2c is referenced at: 8c0206a8 8c071b7a; only the sound initializer calls it: yes
+  the handle table 8c236cd4: 7 loads (8c0206ac 8c0206fa 8c020742 8c02075e 8c02077a 8c0207b8 8c0207d0); 1 words of the program name an address inside it, all its start: yes
+  identity: product "T15128N   ", version "V1.002", area symbols " U", boot file 1ST_READ.BIN; 1028672 bytes, CRC-32 dd2a8b75
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_coaster_works_us[] = {
+        {0x01066a, 0xe540, 0xe53e},   /* 8c02066a: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x01066c, 0xe600, 0xe602},   /* 8c02066c: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x010670, 0x6463, 0xe400},   /* 8c020670: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+    };
+    {"T15128N", "V1.002", 'U', 1028672u, 0xdd2a8b75u,
+        kui_port_split_coaster_works_us,
+        sizeof(kui_port_split_coaster_works_us) / sizeof(kui_port_split_coaster_works_us[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  8c026860 d264  mov.l split,r2                                             ok
+  8c026866 420b  jsr @r2                                                    ok
+  8c0269f4 8c1a11f8  the load's literal: the split routine                  ok
+  8c026862 e540  mov #64,r5 -> mov #62,r5 (one-shot ports)                  ok
+  8c026864 e600  mov #0,r6 -> mov #2,r6 (stream ports)                      ok
+  8c026868 6463  mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot)    ok
+  the split routine 8c1a11f8 is referenced at: 8c026860 (load into r2) 8c1a127a (load into r4) 8c1b37ec (load into r3)
+    8c1b37ec: the library's own call, followed by e608 6563 430b e430: (48, 8, 8)
+    it lies in the routine 8c1b3744, called at 8c1a1116: only the library's initializer 8c1a10ec calls it: yes
+    one call by the game, one by the library, one load in its own body: yes
+  the library's initializer 8c1a10ec is called at: 8c026842; once, in the sound initializer, before the split call: yes
+  the port open 8c1a0a6c is referenced at: 8c0268a0 8c1a0aba; only the sound initializer calls it: yes
+  the handle table 8c3bd844: 7 loads (8c0268a4 8c0268f2 8c02693a 8c026956 8c026972 8c0269b0 8c0269c8); 1 words of the program name an address inside it, all its start: yes
+  identity: product "T41201M   ", version "V1.003", area symbols "J", boot file 1ST_READ.BIN; 2162400 bytes, CRC-32 9cae595a
+    one area letter in its own slot, and the boot file is 1ST_READ.BIN: yes
+  the row in the catalog's form:
+    static const struct kui_game_vga_edit kui_port_split_jet_coaster_dream_2_jp[] = {
+        {0x016862, 0xe540, 0xe53e},   /* 8c026862: mov #64,r5 -> mov #62,r5 (one-shot ports) */
+        {0x016864, 0xe600, 0xe602},   /* 8c026864: mov #0,r6 -> mov #2,r6 (stream ports) */
+        {0x016868, 0x6463, 0xe400},   /* 8c026868: mov r6,r4 -> mov #0,r4 (MIDI voices, in the delay slot) */
+    };
+    {"T41201M", "V1.003", 'J', 2162400u, 0x9cae595au,
+        kui_port_split_jet_coaster_dream_2_jp,
+        sizeof(kui_port_split_jet_coaster_dream_2_jp) / sizeof(kui_port_split_jet_coaster_dream_2_jp[0]),
+        NULL, 0, NULL, 0},
+  as the row says
+7 of 7 as expected

@@ -1,0 +1,64 @@
+== 063-T38702M-BAKURETSUMUTEKI-BANGAIOH (BAKURETSUMUTEKI BANGAIOH, T38702M, J, V1.003)
+  1ST_READ.BIN: 559616 bytes, SHA-256 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140: as games.json and programs.py
+  audio tracks in the high-density area: 33
+  file name at 8c055608: manatee.drv
+  file name at 8c055614: bgo.mlt
+  sound library text at 8c08f101: sd Ver 2.00.03 Build:Jun 29 1999 06:01:53
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+  DPETC/MANATEE.DRV: 36064 bytes, SHA-256 b95396e19897532acba94364dc38801887bcf70382af7776a057519e248d8fb5; version 2.00.08, dated 1999.06.04
+== 066-T7011D-50-BANGAI-O (BANGAI-O, T7011D  50, E, V1.001)
+  1ST_READ.BIN: 564160 bytes, SHA-256 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715: as games.json and programs.py
+  audio tracks in the high-density area: 33
+  file name at 8c0566f4: manatee.drv
+  file name at 8c056700: bgo.mlt
+  sound library text at 8c0902c1: sd Ver 2.00.03 Build:Jun 29 1999 06:01:53
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+  DPETC/MANATEE.DRV: 36064 bytes, SHA-256 b95396e19897532acba94364dc38801887bcf70382af7776a057519e248d8fb5; version 2.00.08, dated 1999.06.04
+== 067-T40217N-BANGAI-O (BANGAI-O, T40217N, U, V1.001)
+  1ST_READ.BIN: 564160 bytes, SHA-256 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459: as games.json and programs.py
+  audio tracks in the high-density area: 33
+  file name at 8c0566e4: manatee.drv
+  file name at 8c0566f0: bgo.mlt
+  sound library text at 8c0902c1: sd Ver 2.00.03 Build:Jun 29 1999 06:01:53
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+  DPETC/MANATEE.DRV: 36064 bytes, SHA-256 b95396e19897532acba94364dc38801887bcf70382af7776a057519e248d8fb5; version 2.00.08, dated 1999.06.04
+== 095-T41202M-BOKU-NO-TENNIS-JINSEI (BOKU NO TENNIS JINSEI, T41202M, J, V1.005)
+  1ST_READ.BIN: 1492928 bytes, SHA-256 a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08: as games.json and programs.py
+  audio tracks in the high-density area: 22
+  file name at 8c03ae34: MANATEE.DRV
+  file name at 8c03ae40: SOUND.MLT
+  sound library text at 8c175349: sd for DC Ver 2.02.12 Build:Nov 02 2000 20:44:33
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+== 160-T44903D-50-COASTER-WORKS (COASTER WORKS, T44903D 50, E, V1.002)
+  1ST_READ.BIN: 1135424 bytes, SHA-256 edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec: as games.json and programs.py
+  audio tracks in the high-density area: 13
+  file name at 8c02c368: MANATEE.DRV
+  file name at 8c02c374: SOUND.MLT
+  sound library text at 8c119861: sd for DC Ver 2.02.08 Build:Jul 05 2000 06:50:22
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+  DPETC/MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+== 161-T15128N-COASTER-WORKS (COASTER WORKS, T15128N, U, V1.002)
+  1ST_READ.BIN: 1028672 bytes, SHA-256 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09: as games.json and programs.py
+  audio tracks in the high-density area: 13
+  file name at 8c02bc54: MANATEE.DRV
+  file name at 8c02bc60: SOUND.MLT
+  sound library text at 8c0ff731: sd for DC Ver 2.02.08 Build:Jul 05 2000 06:50:22
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+  DPETC/MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+== 606-T40902M-JETCOASTER-DREAM (JETCOASTER DREAM, T40902M, J, V1.001)
+  1ST_READ.BIN: 1035136 bytes, SHA-256 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65: as games.json and programs.py
+  audio tracks in the high-density area: 13
+  file name at 8c02af4c: MANATEE.DRV
+  file name at 8c02af58: SOUND.MLT
+  sound library text at 8c0fa999: sd Ver 1.00.24 Build:Jun 30 1999 03:55:27
+  MANATEE.DRV: 33328 bytes, SHA-256 49e26ddf0d7e71b80de42ddcd2afc99e33477fe9a58dfe1b081de27ccc7d4fb8; version 1.01.38, dated 1998.11.06
+  DPETC/MANATEE.DRV: 36064 bytes, SHA-256 b95396e19897532acba94364dc38801887bcf70382af7776a057519e248d8fb5; version 2.00.08, dated 1999.06.04
+== 607-T41201M-JETCOASTER-DREAM2 (JETCOASTER DREAM2, T41201M, J, V1.003)
+  1ST_READ.BIN: 2162400 bytes, SHA-256 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad: as games.json and programs.py
+  audio tracks in the high-density area: 42
+  file name at 8c0344f0: MANATEE.DRV
+  file name at 8c0344fc: SOUND.MLT
+  sound library text at 8c218981: sd for DC Ver 2.02.08 Build:Jul 05 2000 06:50:22
+  MANATEE.DRV: 36160 bytes, SHA-256 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06; version 2.00.09, dated 1999.06.16
+  DPETC/MANATEE.DRV: 36768 bytes, SHA-256 3f6aabe1fc731f4b936b96e74ff25f36a1c6fe5235dde35bce01a15125b4bb5b; version 2.02.05, dated 2000.03.03
+all eight programs are the recorded ones: yes

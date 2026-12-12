@@ -1,0 +1,70 @@
+driver 11c89eaa2b207c178495a2789363bcbbc15cf0d67c00557b9a2bdf4c2cf8de06, 36160 bytes
+version 2.00.09, date 1999.06.16
+split asked for: none
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  no command sent
+  split 48/8/8, bases 00801800 00801c00, counts at 0x12484/8c/94: 48 8 8
+  the output's rule: a pair is proved
+  its two records: 13980 139c0, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 0 channels
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split asked for: 48 MIDI, 8 one-shot, 8 stream
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 48/8/8, bases 00801800 00801c00, counts at 0x12484/8c/94: 48 8 8
+  the output's rule: a pair is proved
+  its two records: 13980 139c0, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split asked for: 0 MIDI, 64 one-shot, 0 stream
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 0/64/0, bases 00800000 00802000, counts at 0x12484/8c/94: 0 64 0
+  the output's rule: proved, and no two stream ports (reason 4, detail 1)
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split asked for: 0 MIDI, 62 one-shot, 2 stream
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 0/62/2, bases 00800000 00801f00, counts at 0x12484/8c/94: 0 62 2
+  the output's rule: a pair is proved
+  its two records: 13800 13840, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split asked for: 0 MIDI, 56 one-shot, 8 stream
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 0/56/8, bases 00800000 00801c00, counts at 0x12484/8c/94: 0 56 8
+  the output's rule: a pair is proved
+  its two records: 13980 139c0, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split asked for: 2 MIDI, 62 one-shot, 2 stream
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 8 timer interrupts
+  split 0/62/2, bases 00800000 00801f00, counts at 0x12484/8c/94: 0 62 2
+  the output's rule: a pair is proved
+  its two records: 13800 13840, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+split asked for: 0 MIDI, 0 one-shot, 0 stream
+  after start-up: split 48/8/8, bases 00801800 00801c00
+  the command was taken within 4 timer interrupts
+  split 48/8/8, bases 00801800 00801c00, counts at 0x12484/8c/94: 48 8 8
+  the output's rule: a pair is proved
+  its two records: 13980 139c0, first words 00000000 00000000; channels 62 63
+  channel registers written while the command ran: 1 channels; channel 63 registers +00
+  channel registers written in 882 timer interrupts after it: 0 channels
+  0x16000..0x17fff touched: no
+two commands in one run, as shipped:
+  after (48, 8, 8), taken within 8 timer interrupts: split 48/8/8, bases 00801800 00801c00; the output's rule: a pair is proved, records 13980 139c0
+  after (0, 64, 0), taken within 5 timer interrupts: split 0/64/0, bases 00800000 00802000; the output's rule: proved, and no two stream ports
+two commands in one run, with the row's edits:
+  after (48, 8, 8), taken within 8 timer interrupts: split 48/8/8, bases 00801800 00801c00; the output's rule: a pair is proved, records 13980 139c0
+  after (0, 62, 2), taken within 5 timer interrupts: split 0/62/2, bases 00800000 00801f00; the output's rule: a pair is proved, records 13800 13840

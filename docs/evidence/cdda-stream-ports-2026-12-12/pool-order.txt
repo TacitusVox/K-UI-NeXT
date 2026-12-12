@@ -1,0 +1,66 @@
+driver 49e26ddf0d7e71b80de42ddcd2afc99e33477fe9a58dfe1b081de27ccc7d4fb8, 33328 bytes
+version 1.01.38, dated 1998.11.06
+the start-up fills the pool at 07768:
+  07768 e59fa02c  ldr sl,=00012080            the pool
+  0776c e59f2024  ldr r2,=00801800            channel 48's registers
+  07770 e3a01010  mov r1,#16                  16 entries
+  07778 e58a6004  str r6,[sl,#4]              the owner word
+  0777c e58a2008  str r2,[sl,#8]              the entry's register base
+  0778c e28aa00c  add sl,sl,#12               the next entry
+  07790 e2822080  add r2,r2,#0x80             the next channel
+  found once, with those two literals: yes
+the play handler's search at 07ac4:
+  07ac4 e51fa330  ldr sl,=00012080            the pool
+  07ac8 e3a09000  mov sb,#0                   from entry 0
+  07acc e59a6004  ldr r6,[sl,#4]              the owner word
+  07ad0 e3560000  cmp r6,#0
+  07ad8 0a00003c  beq 07bd0                   free: take it
+  07adc e28aa00c  add sl,sl,#12               else the next entry
+  07ae0 e2899001  add sb,sb,#1
+  07ae4 e3590010  cmp sb,#16                  sixteen at most
+  07ae8 1afffff7  bne 07acc
+  found once, with the pool's literal: yes
+the take at 07bd0, where the search branches:
+  07bd4 e5cc9003  strb sb,[ip,#3]             the entry's index into the port's record
+  07be0 e58ac004  str ip,[sl,#4]              the port's record into the owner word
+  07be8 e3866001  orr r6,r6,#1                the port plays
+  07bf0 e2896030  add r6,sb,#0x30             the channel: 48 + index
+  found once, at the search's branch target: yes
+before it, at 07a94: ldrb r6,[ip]; tst r6,#1; beq 07ac4: the search runs for a port that is not playing;
+  a port that plays keeps the entry its record names
+  so a record owns one entry at most: yes
+the release at 08130 (entered there and at 0813c):
+  0813c e58a6004  str r6,[sl,#4]              the owner word, with r6 = 0
+  08140 e58a6000  str r6,[sl]                 the entry's first word
+  called at: 072f0 07a60 07de4 07e88 07ee4 07f70
+  found once, with six calls: yes
+the service's loop at 07068: eight records, 0x58 apart; for one that plays it calls 07290,
+  which keys the channel off when the sound has played out and calls the release at 072f0
+  found once: a one-shot that ends gives its entry back: yes
+the one-shot play at 077c4:
+  077c8 e51fc014  ldr ip,=00011000            the one-shot records
+  077cc e3a07058  mov r7,#0x58                0x58 bytes a record
+  077d0 e2000007  and r0,r0,#7                the port, 0..7: eight records
+  077d8 e3a00001  mov r0,#1                   the entry's kind
+  077f0            bl 07a94                    the test and the search above
+  found once: one record, so one entry, a one-shot port: yes
+the stream play at 078f4:
+  078f8 e51fc150  ldr ip,=000112c0            the stream records
+  078fc e51f7150  ldr r7,=000000b0            0xB0 bytes a record: two halves of 0x58
+  07908 e3a00002  mov r0,#2                   the first half's kind
+  07a38 e28cc058  add ip,ip,#0x58             the second half, for a stereo stream
+  07a40 83a00003  movhi r0,#3                 its kind: it takes an entry of its own
+  found once: a stream port can own two entries: yes
+the command table at 049dc (the code times 4 is added at 049b8):
+  command 17 -> 05174, which calls the one-shot play at 051d8
+  command 33 -> 054e0, which calls the stream play at 05520
+  each play has one call, in its command's routine: yes
+program 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65, 1035136 bytes
+  the game's play routine 8c01fff8 loads the handle table 8c226730 and calls 8c070bec first (jsr at 8c020034)
+    8c070c1a d213  mov.l =8c2db8e8,r2       the command record
+    8c070c1c e311  mov #17,r3               the command
+    8c070c20 2232  mov.l r3,@r2             into the record's first word
+  the game's sounds are command 17, the one-shot play: yes
+  it opens 8 one-shot ports and no stream port (port-kinds.txt): entries 0..7 at most;
+  the reader's rule takes entries 13 and 14
+as expected: yes

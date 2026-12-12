@@ -1,0 +1,165 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  the one-shot open 8c05ed24 reports its errors to 8c06aea0 (the call at 8c05ed74)
+    8c06aea0 d302  mov.l @(8c06aeac),r3 ; =8c090128
+    8c06aea2 d203  mov.l @(8c06aeb0),r2 ; =8c09012c
+    8c06aea4 2342  mov.l r4,@r3
+    8c06aea6 000b  rts
+    8c06aea8 2252  mov.l r5,@r2
+  it stores its two arguments at 8c090128 and 8c09012c
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  two stores and a return: it calls nothing
+  an error answer runs nothing of the game's: yes
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  the one-shot open 8c05fe64 reports its errors to 8c06c06c (the call at 8c05feb4)
+    8c06c06c d302  mov.l @(8c06c078),r3 ; =8c0912e8
+    8c06c06e d203  mov.l @(8c06c07c),r2 ; =8c0912ec
+    8c06c070 2342  mov.l r4,@r3
+    8c06c072 000b  rts
+    8c06c074 2252  mov.l r5,@r2
+  it stores its two arguments at 8c0912e8 and 8c0912ec
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  two stores and a return: it calls nothing
+  an error answer runs nothing of the game's: yes
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  the one-shot open 8c05fe64 reports its errors to 8c06c06c (the call at 8c05feb4)
+    8c06c06c d302  mov.l @(8c06c078),r3 ; =8c0912e8
+    8c06c06e d203  mov.l @(8c06c07c),r2 ; =8c0912ec
+    8c06c070 2342  mov.l r4,@r3
+    8c06c072 000b  rts
+    8c06c074 2252  mov.l r5,@r2
+  it stores its two arguments at 8c0912e8 and 8c0912ec
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  two stores and a return: it calls nothing
+  an error answer runs nothing of the game's: yes
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  the one-shot open 8c10830c reports its errors to 8c117368 (the call at 8c10835c)
+    8c117368 d10a  mov.l @(8c117394),r1 ; =8c176614
+    8c11736a 2fe6  mov.l r14,@-r15
+    8c11736c d307  mov.l @(8c11738c),r3 ; =8c17660c
+    8c11736e 900c  mov.w @(8c11738a),r0 ; =438
+    8c117370 2342  mov.l r4,@r3
+    8c117372 d207  mov.l @(8c117390),r2 ; =8c176610
+    8c117374 2252  mov.l r5,@r2
+    8c117376 6e12  mov.l @r1,r14
+    8c117378 03ee  mov.l @(r0,r14),r3
+    8c11737a 2338  tst r3,r3
+    8c11737c 8903  bt 8c117386
+    8c11737e 03ee  mov.l @(r0,r14),r3
+    8c117380 e600  mov #0,r6
+    8c117382 432b  jmp @r3
+    8c117384 6ef6  mov.l @r15+,r14
+    8c117386 000b  rts
+    8c117388 6ef6  mov.l @r15+,r14
+  it stores its two arguments at 8c17660c and 8c176610
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  then it reads the word at the state's offset 438 and jumps to it when it is not 0: yes
+    8c11736e mov.w =438,r0; then 2342 d207 2252 6e12 03ee 2338: a load through it
+    8c13137c mov.w =438,r0; then 0546 2ee8 8903 d207 d406 420b: a store through it
+  loads of the constant 438 that are used as an offset: 2 (expected 2); stores through it: 1 (expected 1)
+  the store lies in the routine 8c131368 (it names itself at its end)
+    8c1174ac mov.l lit@8c117524,r3; jsr at 8c1174ae; delay slot 64d3 mov r13,r4, and 8c117452 mov #0,r13: r4 = 0: yes
+      the library's own (48, 8, 8) split call follows at 8c1174c4, with no return between: yes
+    8c131386 mov.l lit@8c1313a0,r4: its own name, for its own report
+  calls of the setter: 1 (expected 1, the library's own, with 0)
+  an error answer runs nothing of the game's: yes
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  the one-shot open 8c08becc reports its errors to 8c0b1b10 (the call at 8c08bf1c)
+    8c0b1b10 d10a  mov.l @(8c0b1b3c),r1 ; =8c11ef8c
+    8c0b1b12 2fe6  mov.l r14,@-r15
+    8c0b1b14 d307  mov.l @(8c0b1b34),r3 ; =8c11ef84
+    8c0b1b16 900c  mov.w @(8c0b1b32),r0 ; =438
+    8c0b1b18 2342  mov.l r4,@r3
+    8c0b1b1a d207  mov.l @(8c0b1b38),r2 ; =8c11ef88
+    8c0b1b1c 2252  mov.l r5,@r2
+    8c0b1b1e 6e12  mov.l @r1,r14
+    8c0b1b20 03ee  mov.l @(r0,r14),r3
+    8c0b1b22 2338  tst r3,r3
+    8c0b1b24 8903  bt 8c0b1b2e
+    8c0b1b26 03ee  mov.l @(r0,r14),r3
+    8c0b1b28 e600  mov #0,r6
+    8c0b1b2a 432b  jmp @r3
+    8c0b1b2c 6ef6  mov.l @r15+,r14
+    8c0b1b2e 000b  rts
+    8c0b1b30 6ef6  mov.l @r15+,r14
+  it stores its two arguments at 8c11ef84 and 8c11ef88
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  then it reads the word at the state's offset 438 and jumps to it when it is not 0: yes
+    8c0b1b16 mov.w =438,r0; then 2342 d207 2252 6e12 03ee 2338: a load through it
+    8c0d505c mov.w =438,r0; then 0546 2ee8 8903 d207 d406 420b: a store through it
+  loads of the constant 438 that are used as an offset: 2 (expected 2); stores through it: 1 (expected 1)
+  the store lies in the routine 8c0d5048 (it names itself at its end)
+    8c0b1c54 mov.l lit@8c0b1ccc,r3; jsr at 8c0b1c56; delay slot 64d3 mov r13,r4, and 8c0b1bfa mov #0,r13: r4 = 0: yes
+      the library's own (48, 8, 8) split call follows at 8c0b1c6c, with no return between: yes
+    8c0d5066 mov.l lit@8c0d5080,r4: its own name, for its own report
+  calls of the setter: 1 (expected 1, the library's own, with 0)
+  an error answer runs nothing of the game's: yes
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  the one-shot open 8c071b2c reports its errors to 8c097754 (the call at 8c071b7c)
+    8c097754 d10a  mov.l @(8c097780),r1 ; =8c104e8c
+    8c097756 2fe6  mov.l r14,@-r15
+    8c097758 d307  mov.l @(8c097778),r3 ; =8c104e84
+    8c09775a 900c  mov.w @(8c097776),r0 ; =438
+    8c09775c 2342  mov.l r4,@r3
+    8c09775e d207  mov.l @(8c09777c),r2 ; =8c104e88
+    8c097760 2252  mov.l r5,@r2
+    8c097762 6e12  mov.l @r1,r14
+    8c097764 03ee  mov.l @(r0,r14),r3
+    8c097766 2338  tst r3,r3
+    8c097768 8903  bt 8c097772
+    8c09776a 03ee  mov.l @(r0,r14),r3
+    8c09776c e600  mov #0,r6
+    8c09776e 432b  jmp @r3
+    8c097770 6ef6  mov.l @r15+,r14
+    8c097772 000b  rts
+    8c097774 6ef6  mov.l @r15+,r14
+  it stores its two arguments at 8c104e84 and 8c104e88
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  then it reads the word at the state's offset 438 and jumps to it when it is not 0: yes
+    8c09775a mov.w =438,r0; then 2342 d207 2252 6e12 03ee 2338: a load through it
+    8c0baefc mov.w =438,r0; then 0546 2ee8 8903 d207 d406 420b: a store through it
+  loads of the constant 438 that are used as an offset: 2 (expected 2); stores through it: 1 (expected 1)
+  the store lies in the routine 8c0baee8 (it names itself at its end)
+    8c097898 mov.l lit@8c097910,r3; jsr at 8c09789a; delay slot 64d3 mov r13,r4, and 8c09783e mov #0,r13: r4 = 0: yes
+      the library's own (48, 8, 8) split call follows at 8c0978b0, with no return between: yes
+    8c0baf06 mov.l lit@8c0baf20,r4: its own name, for its own report
+  calls of the setter: 1 (expected 1, the library's own, with 0)
+  an error answer runs nothing of the game's: yes
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  the one-shot open 8c1a0a6c reports its errors to 8c1b3690 (the call at 8c1a0abc)
+    8c1b3690 d10a  mov.l @(8c1b36bc),r1 ; =8c219c2c
+    8c1b3692 2fe6  mov.l r14,@-r15
+    8c1b3694 d307  mov.l @(8c1b36b4),r3 ; =8c219c24
+    8c1b3696 900c  mov.w @(8c1b36b2),r0 ; =438
+    8c1b3698 2342  mov.l r4,@r3
+    8c1b369a d207  mov.l @(8c1b36b8),r2 ; =8c219c28
+    8c1b369c 2252  mov.l r5,@r2
+    8c1b369e 6e12  mov.l @r1,r14
+    8c1b36a0 03ee  mov.l @(r0,r14),r3
+    8c1b36a2 2338  tst r3,r3
+    8c1b36a4 8903  bt 8c1b36ae
+    8c1b36a6 03ee  mov.l @(r0,r14),r3
+    8c1b36a8 e600  mov #0,r6
+    8c1b36aa 432b  jmp @r3
+    8c1b36ac 6ef6  mov.l @r15+,r14
+    8c1b36ae 000b  rts
+    8c1b36b0 6ef6  mov.l @r15+,r14
+  it stores its two arguments at 8c219c24 and 8c219c28
+  words of the program that name those two cells: 2, in the report routine's own pool: yes
+  then it reads the word at the state's offset 438 and jumps to it when it is not 0: yes
+    8c1b3696 mov.w =438,r0; then 2342 d207 2252 6e12 03ee 2338: a load through it
+    8c1d421c mov.w =438,r0; then 0546 2ee8 8903 d207 d406 420b: a store through it
+  loads of the constant 438 that are used as an offset: 2 (expected 2); stores through it: 1 (expected 1)
+  the store lies in the routine 8c1d4208 (it names itself at its end)
+    8c1b37d4 mov.l lit@8c1b384c,r3; jsr at 8c1b37d6; delay slot 64d3 mov r13,r4, and 8c1b377a mov #0,r13: r4 = 0: yes
+      the library's own (48, 8, 8) split call follows at 8c1b37ec, with no return between: yes
+    8c1d4226 mov.l lit@8c1d4240,r4: its own name, for its own report
+  calls of the setter: 1 (expected 1, the library's own, with 0)
+  an error answer runs nothing of the game's: yes
+7 of 7 programs as expected

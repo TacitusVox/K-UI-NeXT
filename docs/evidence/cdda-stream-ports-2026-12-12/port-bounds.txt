@@ -1,0 +1,569 @@
+== 063 Bakuretsu Muteki Bangaioh (J) T38702M
+program 22463e951e824e90cadc9462cdf9e3c7b2ecbc557882ee8bee588116465fa140, 559616 bytes
+  the sound initializer opens 64 ports and ignores the answers -> 64 opens
+    8c05056c 9b34  mov.w =100,r11           256 bytes: 64 handles
+    8c050570 dc26  mov.l =8c05ed24,r12      the library's one-shot port open
+    8c050572 3b4c  add r4,r11               the table's end
+    8c050574 4c0b  jsr @r12                 open
+    8c050576 64d3  mov r13,r4               the handle's cell
+    8c050578 7d04  add #4,r13
+    8c05057a 3db2  cmp/hs r11,r13
+    8c05057c 8bfa  bf 8c050574              the answer in r0 is not read
+  the queue takes 29 new sounds a frame -> limit 29
+    8c0505d6 61d1  mov.w @r13,r1            the count this frame
+    8c050652 e31d  mov #29,r3               <- the row writes mov #28,r3
+    8c050654 3133  cmp/ge r3,r1
+    8c050656 890b  bt 8c050670              refused at 29
+  the flush plays each queued sound on the next of 29 port pairs: ports 0..57 -> ports 0..57
+    8c0507c0 60e2  mov.l @r14,r0            the pair index
+    8c0507c2 d23e  mov.l @(8c0508bc),r2
+    8c0507c4 6303  mov r0,r3
+    8c0507c6 04dc  mov.b @(r0,r13),r4       the pair's toggle, 0 or 1
+    8c0507c8 4300  shll r3                  index * 2
+    8c0507ca d03b  mov.l =8c4c9a50,r0       the handle table
+    8c0507cc 343c  add r3,r4                port = index * 2 + toggle
+    8c0507ce 644f  exts.w r4,r4
+    8c0507d0 4408  shll2 r4
+    8c0507d2 420b  jsr @r2                  stop
+    8c0507d4 044e  mov.l @(r0,r4),r4        the handle
+    8c050810 63e2  mov.l @r14,r3
+    8c050814 7301  add #1,r3
+    8c050816 6133  mov r3,r1
+    8c050818 2e32  mov.l r3,@r14
+    8c05081a 420b  jsr @r2                  the remainder helper, r1 mod r0
+    8c05081c e01d  mov #29,r0               <- the row writes mov #28,r0
+    8c05081e 2e02  mov.l r0,@r14            index = (index + 1) mod 29
+  the direct routine takes channel 0, 1 or 2 and plays on pair 29 + channel: ports 58..63 -> ports 58..63
+    8c05068c 6b53  mov r5,r11               the channel
+    8c050692 e203  mov #3,r2
+    8c050694 63bf  exts.w r11,r3
+    8c050696 3323  cmp/ge r2,r3
+    8c050698 8b01  bf 8c05069e              goes on when the channel is below 3
+    8c05069a a046  bra 8c05072a             else leaves
+    8c05069c e000  mov #0,r0                with the answer 0
+    8c0506d0 6dbf  exts.w r11,r13
+    8c0506d2 62b3  mov r11,r2
+    8c0506d4 721d  add #29,r2               <- the row writes add #28,r2
+    8c0506d6 3d3c  add r3,r13               the channel's toggle
+    8c0506d8 d01d  mov.l =8c4c9a50,r0       the handle table
+    8c0506da 64d0  mov.b @r13,r4            the toggle, 0 or 1
+    8c0506dc 4200  shll r2                  (29 + channel) * 2
+    8c0506e0 342c  add r2,r4                the port
+    8c0506e2 2f21  mov.w r2,@r15            kept for the second use
+    8c0506e4 644f  exts.w r4,r4
+    8c0506e6 4408  shll2 r4
+    8c0506e8 430b  jsr @r3                  stop
+    8c0506ea 044e  mov.l @(r0,r4),r4        the handle
+    8c0506fa 64d0  mov.b @r13,r4            the toggle, turned
+    8c0506fc 63f1  mov.w @r15,r3            the kept (29 + channel) * 2
+    8c0506fe d014  mov.l =8c4c9a50,r0       the handle table
+    8c050700 343c  add r3,r4                the port
+    8c050702 6d4f  exts.w r4,r13
+    8c050704 4d08  shll2 r13
+    8c050706 0dde  mov.l @(r0,r13),r13      the handle
+    8c050708 420b  jsr @r2                  play
+  the fade walks all 64 handles -> handles 0..63
+    8c050880 9b13  mov.w =100,r11           256 bytes: 64 handles
+    8c050884 d40c  mov.l =8c4c9a50,r4       the handle table
+    8c050888 3b4c  add r4,r11               its end
+    8c05088a 6e43  mov r4,r14
+    8c050890 4c0b  jsr @r12                 the library's volume call
+    8c050892 64e6  mov.l @r14+,r4           the next handle
+    8c050894 3eb2  cmp/hs r11,r14
+    8c050896 8bf9  bf 8c05088c
+  the engine's map as shipped: rotation ports 0..57, direct ports 58..63, the fade all 64
+  66 checks, all as expected: yes
+== 066 Bangai-O (E) T7011D-50
+program 299282200c2558beb95a03a6ebf0834cc9f9229881f8568d2affe2ff3402a715, 564160 bytes
+  the sound initializer opens 64 ports and ignores the answers -> 64 opens
+    8c051600 9b34  mov.w =100,r11           256 bytes: 64 handles
+    8c051604 dc26  mov.l =8c05fe64,r12      the library's one-shot port open
+    8c051606 3b4c  add r4,r11               the table's end
+    8c051608 4c0b  jsr @r12                 open
+    8c05160a 64d3  mov r13,r4               the handle's cell
+    8c05160c 7d04  add #4,r13
+    8c05160e 3db2  cmp/hs r11,r13
+    8c051610 8bfa  bf 8c051608              the answer in r0 is not read
+  the queue takes 29 new sounds a frame -> limit 29
+    8c05166a 61d1  mov.w @r13,r1            the count this frame
+    8c0516e6 e31d  mov #29,r3               <- the row writes mov #28,r3
+    8c0516e8 3133  cmp/ge r3,r1
+    8c0516ea 890b  bt 8c051704              refused at 29
+  the flush plays each queued sound on the next of 29 port pairs: ports 0..57 -> ports 0..57
+    8c051854 60e2  mov.l @r14,r0            the pair index
+    8c051856 d23e  mov.l @(8c051950),r2
+    8c051858 6303  mov r0,r3
+    8c05185a 04dc  mov.b @(r0,r13),r4       the pair's toggle, 0 or 1
+    8c05185c 4300  shll r3                  index * 2
+    8c05185e d03b  mov.l =8c4cace8,r0       the handle table
+    8c051860 343c  add r3,r4                port = index * 2 + toggle
+    8c051862 644f  exts.w r4,r4
+    8c051864 4408  shll2 r4
+    8c051866 420b  jsr @r2                  stop
+    8c051868 044e  mov.l @(r0,r4),r4        the handle
+    8c0518a4 63e2  mov.l @r14,r3
+    8c0518a8 7301  add #1,r3
+    8c0518aa 6133  mov r3,r1
+    8c0518ac 2e32  mov.l r3,@r14
+    8c0518ae 420b  jsr @r2                  the remainder helper, r1 mod r0
+    8c0518b0 e01d  mov #29,r0               <- the row writes mov #28,r0
+    8c0518b2 2e02  mov.l r0,@r14            index = (index + 1) mod 29
+  the direct routine takes channel 0, 1 or 2 and plays on pair 29 + channel: ports 58..63 -> ports 58..63
+    8c051720 6b53  mov r5,r11               the channel
+    8c051726 e203  mov #3,r2
+    8c051728 63bf  exts.w r11,r3
+    8c05172a 3323  cmp/ge r2,r3
+    8c05172c 8b01  bf 8c051732              goes on when the channel is below 3
+    8c05172e a046  bra 8c0517be             else leaves
+    8c051730 e000  mov #0,r0                with the answer 0
+    8c051764 6dbf  exts.w r11,r13
+    8c051766 62b3  mov r11,r2
+    8c051768 721d  add #29,r2               <- the row writes add #28,r2
+    8c05176a 3d3c  add r3,r13               the channel's toggle
+    8c05176c d01d  mov.l =8c4cace8,r0       the handle table
+    8c05176e 64d0  mov.b @r13,r4            the toggle, 0 or 1
+    8c051770 4200  shll r2                  (29 + channel) * 2
+    8c051774 342c  add r2,r4                the port
+    8c051776 2f21  mov.w r2,@r15            kept for the second use
+    8c051778 644f  exts.w r4,r4
+    8c05177a 4408  shll2 r4
+    8c05177c 430b  jsr @r3                  stop
+    8c05177e 044e  mov.l @(r0,r4),r4        the handle
+    8c05178e 64d0  mov.b @r13,r4            the toggle, turned
+    8c051790 63f1  mov.w @r15,r3            the kept (29 + channel) * 2
+    8c051792 d014  mov.l =8c4cace8,r0       the handle table
+    8c051794 343c  add r3,r4                the port
+    8c051796 6d4f  exts.w r4,r13
+    8c051798 4d08  shll2 r13
+    8c05179a 0dde  mov.l @(r0,r13),r13      the handle
+    8c05179c 420b  jsr @r2                  play
+  the fade walks all 64 handles -> handles 0..63
+    8c051914 9b13  mov.w =100,r11           256 bytes: 64 handles
+    8c051918 d40c  mov.l =8c4cace8,r4       the handle table
+    8c05191c 3b4c  add r4,r11               its end
+    8c05191e 6e43  mov r4,r14
+    8c051924 4c0b  jsr @r12                 the library's volume call
+    8c051926 64e6  mov.l @r14+,r4           the next handle
+    8c051928 3eb2  cmp/hs r11,r14
+    8c05192a 8bf9  bf 8c051920
+  the engine's map as shipped: rotation ports 0..57, direct ports 58..63, the fade all 64
+  66 checks, all as expected: yes
+== 067 Bangai-O (US) T40217N
+program 8e0dbca43f5e68c28f77572b4c0ba9abe8717e15e1952174bb7e68bb83701459, 564160 bytes
+  the sound initializer opens 64 ports and ignores the answers -> 64 opens
+    8c051440 9b34  mov.w =100,r11           256 bytes: 64 handles
+    8c051444 dc26  mov.l =8c05fe64,r12      the library's one-shot port open
+    8c051446 3b4c  add r4,r11               the table's end
+    8c051448 4c0b  jsr @r12                 open
+    8c05144a 64d3  mov r13,r4               the handle's cell
+    8c05144c 7d04  add #4,r13
+    8c05144e 3db2  cmp/hs r11,r13
+    8c051450 8bfa  bf 8c051448              the answer in r0 is not read
+  the queue takes 29 new sounds a frame -> limit 29
+    8c0514aa 61d1  mov.w @r13,r1            the count this frame
+    8c051526 e31d  mov #29,r3               <- the row writes mov #28,r3
+    8c051528 3133  cmp/ge r3,r1
+    8c05152a 890b  bt 8c051544              refused at 29
+  the flush plays each queued sound on the next of 29 port pairs: ports 0..57 -> ports 0..57
+    8c051694 60e2  mov.l @r14,r0            the pair index
+    8c051696 d23e  mov.l @(8c051790),r2
+    8c051698 6303  mov r0,r3
+    8c05169a 04dc  mov.b @(r0,r13),r4       the pair's toggle, 0 or 1
+    8c05169c 4300  shll r3                  index * 2
+    8c05169e d03b  mov.l =8c4cacec,r0       the handle table
+    8c0516a0 343c  add r3,r4                port = index * 2 + toggle
+    8c0516a2 644f  exts.w r4,r4
+    8c0516a4 4408  shll2 r4
+    8c0516a6 420b  jsr @r2                  stop
+    8c0516a8 044e  mov.l @(r0,r4),r4        the handle
+    8c0516e4 63e2  mov.l @r14,r3
+    8c0516e8 7301  add #1,r3
+    8c0516ea 6133  mov r3,r1
+    8c0516ec 2e32  mov.l r3,@r14
+    8c0516ee 420b  jsr @r2                  the remainder helper, r1 mod r0
+    8c0516f0 e01d  mov #29,r0               <- the row writes mov #28,r0
+    8c0516f2 2e02  mov.l r0,@r14            index = (index + 1) mod 29
+  the direct routine takes channel 0, 1 or 2 and plays on pair 29 + channel: ports 58..63 -> ports 58..63
+    8c051560 6b53  mov r5,r11               the channel
+    8c051566 e203  mov #3,r2
+    8c051568 63bf  exts.w r11,r3
+    8c05156a 3323  cmp/ge r2,r3
+    8c05156c 8b01  bf 8c051572              goes on when the channel is below 3
+    8c05156e a046  bra 8c0515fe             else leaves
+    8c051570 e000  mov #0,r0                with the answer 0
+    8c0515a4 6dbf  exts.w r11,r13
+    8c0515a6 62b3  mov r11,r2
+    8c0515a8 721d  add #29,r2               <- the row writes add #28,r2
+    8c0515aa 3d3c  add r3,r13               the channel's toggle
+    8c0515ac d01d  mov.l =8c4cacec,r0       the handle table
+    8c0515ae 64d0  mov.b @r13,r4            the toggle, 0 or 1
+    8c0515b0 4200  shll r2                  (29 + channel) * 2
+    8c0515b4 342c  add r2,r4                the port
+    8c0515b6 2f21  mov.w r2,@r15            kept for the second use
+    8c0515b8 644f  exts.w r4,r4
+    8c0515ba 4408  shll2 r4
+    8c0515bc 430b  jsr @r3                  stop
+    8c0515be 044e  mov.l @(r0,r4),r4        the handle
+    8c0515ce 64d0  mov.b @r13,r4            the toggle, turned
+    8c0515d0 63f1  mov.w @r15,r3            the kept (29 + channel) * 2
+    8c0515d2 d014  mov.l =8c4cacec,r0       the handle table
+    8c0515d4 343c  add r3,r4                the port
+    8c0515d6 6d4f  exts.w r4,r13
+    8c0515d8 4d08  shll2 r13
+    8c0515da 0dde  mov.l @(r0,r13),r13      the handle
+    8c0515dc 420b  jsr @r2                  play
+  the fade walks all 64 handles -> handles 0..63
+    8c051754 9b13  mov.w =100,r11           256 bytes: 64 handles
+    8c051758 d40c  mov.l =8c4cacec,r4       the handle table
+    8c05175c 3b4c  add r4,r11               its end
+    8c05175e 6e43  mov r4,r14
+    8c051764 4c0b  jsr @r12                 the library's volume call
+    8c051766 64e6  mov.l @r14+,r4           the next handle
+    8c051768 3eb2  cmp/hs r11,r14
+    8c05176a 8bf9  bf 8c051760
+  the engine's map as shipped: rotation ports 0..57, direct ports 58..63, the fade all 64
+  66 checks, all as expected: yes
+== 095 Boku no Tennis Jinsei (J) T41202M
+program a029c1281c55d11cd176c3a93e64037f0769bcb43d46bc946d3151b50127ba08, 1492928 bytes
+  the delayed-play queue: play on its slot number, 15 slots -> ports 0..14
+    calls: 8c014080
+    8c014038 eb00  mov #0,r11
+    8c01403c 6eb3  mov r11,r14              the slot starts at 0
+    8c014040 ea0f  mov #15,r10
+    8c014080 bf40  bsr 8c013f04
+    8c014082 64ed  extu.w r14,r4            play(slot)
+    8c014086 7e01  add #1,r14
+    8c014088 62ed  extu.w r14,r2
+    8c01408a 32a3  cmp/ge r10,r2
+    8c01408c 8bde  bf 8c01404c              again while the slot is below 15
+    8c01408a       r10 can hold: f          r10 is 15 at the compare
+  a player's side byte: play on 1 + byte; the byte is stored as 0 or 1 -> ports 1..2
+    calls: 8c027bfc 8c027c1e
+    8c027bdc 9358  mov.w =48c,r3            a player's record is 0x48c bytes
+    8c027bde 69ac  extu.b r10,r9            the player
+    8c027be4 293e  mulu.w r3,r9
+    8c027bf0 091a  sts macl,r9
+    8c027bf2 e03b  mov #59,r0
+    8c027bf4 6493  mov r9,r4
+    8c027bf6 34bc  add r11,r4
+    8c027bf8 044c  mov.b @(r0,r4),r4        the byte at 59 of the record
+    8c027bfa 644c  extu.b r4,r4
+    8c027bfc 420b  jsr @r2                  play
+    8c027bfe 7401  add #1,r4                play(1 + byte)
+    8c027c08 6493  mov r9,r4
+    8c027c0c 34bc  add r11,r4
+    8c027c10 e03b  mov #59,r0
+    8c027c14 044c  mov.b @(r0,r4),r4
+    8c027c1c 644c  extu.b r4,r4
+    8c027c1e 430b  jsr @r3                  play
+    8c027c20 7401  add #1,r4                play(1 + byte)
+    8c027bf6       r11 can hold: 8c19c4a4   r11 is the table of player records
+    8c02165c d63d  mov.l =8c19c4a4,r6       the table of player records
+    8c02165e e03b  mov #59,r0
+    8c021660 9b62  mov.w =918,r11           two records on
+    8c021662 e400  mov #0,r4
+    8c021664 955f  mov.w =48c,r5            one record on
+    8c021666 6163  mov r6,r1
+    8c021668 9a5f  mov.w =da4,r10           three records on
+    8c02166a 6913  mov r1,r9
+    8c02166e 3b6c  add r6,r11
+    8c021670 3a6c  add r6,r10
+    8c021674 395c  add r5,r9
+    8c021678 ee01  mov #1,r14
+    8c02167c 0144  mov.b r4,@(r0,r1)        player 0 gets 0
+    8c021680 09e4  mov.b r14,@(r0,r9)       player 1 gets 1
+    8c021684 0b44  mov.b r4,@(r0,r11)       player 2 gets 0
+    8c021688 0ae4  mov.b r14,@(r0,r10)      player 3 gets 1
+  the calls port_sweep.py finds with a port that is not a constant on every path: 8c014080 8c027bfc 8c027c1e
+    they are the calls bounded here: yes
+  highest port as a constant 10, highest bounded port 14: the game asks for ports 0..14
+  45 checks, all as expected: yes
+== 160 Coaster Works (E) T44903D-50
+program edfdc360bda334beda6786785fa1f1368b94faf369fd992676cc300ed38761ec, 1135424 bytes
+  the speed-sound loop: status and play on ports 3 to 3 + count - 1, count 5 at most -> ports 3..7
+    calls: 8c01b220 8c01b260
+    8c01b192 e405  mov #5,r4                the most ports the loop takes
+    8c01b1b8 035a  sts fpul,r3              the count, from the car's speed
+    8c01b1ba 3347  cmp/gt r4,r3
+    8c01b1bc a020  bra 8c01b200
+    8c01b1be 1f32  mov.l r3,@(8,r15)        the count
+    8c01b200 8f01  bf.s 8c01b206            when the count is 5 or less
+    8c01b202 0009  nop
+    8c01b204 1f42  mov.l r4,@(8,r15)        else the count is 5
+    8c01b206 e303  mov #3,r3
+    8c01b208 6093  mov r9,r0
+    8c01b20a 6a33  mov r3,r10               the status port starts at 3
+    8c01b20c 81f6  mov.w r0,@(12,r15)       the index starts at r9
+    8c01b20e 1f31  mov.l r3,@(4,r15)        the play port starts at 3
+    8c01b216 53f2  mov.l @(8,r15),r3
+    8c01b21a 4315  cmp/pl r3
+    8c01b21c 8b2f  bf 8c01b27e              no port when the count is 0 or less
+    8c01b21e d33a  mov.l =8c020c92,r3       the status routine
+    8c01b220 430b  jsr @r3
+    8c01b222 64a3  mov r10,r4               status(port)
+    8c01b248 2f96  mov.l r9,@-r15
+    8c01b258 2f46  mov.l r4,@-r15           two pushes, the frame is 8 lower
+    8c01b260 4c0b  jsr @r12                 play
+    8c01b262 54f3  mov.l @(12,r15),r4       the play port, at 4 of the frame
+    8c01b264 7f08  add #8,r15
+    8c01b266 85f6  mov.w @(12,r15),r0
+    8c01b268 7001  add #1,r0
+    8c01b26a 81f6  mov.w r0,@(12,r15)       index + 1
+    8c01b26c 53f1  mov.l @(4,r15),r3
+    8c01b26e 7301  add #1,r3
+    8c01b270 1f31  mov.l r3,@(4,r15)        play port + 1
+    8c01b272 85f6  mov.w @(12,r15),r0
+    8c01b274 52f2  mov.l @(8,r15),r2        the count
+    8c01b276 600d  extu.w r0,r0
+    8c01b278 3023  cmp/ge r2,r0
+    8c01b27a 8fd0  bf.s 8c01b21e            again while the index is below the count
+    8c01b27c 7a01  add #1,r10               status port + 1
+    8c01af6e e900  mov #0,r9
+    8c01b208       r9 can hold: 0           r9 is 0 where the index starts
+    8c01b1ba       r4 can hold: 5           r4 is 5 at the compare
+    8c01b260       r12 can hold: 8c020c28   r12 is the play routine
+    8c01b206..8c01b27e  frame touched at: 8c01b20c 8c01b20e 8c01b214 8c01b248 8c01b258 8c01b26a 8c01b270 (the index, the play port, one other slot (20) and the two pushes)
+  a clamped byte: play and pitch on min(byte, 7) -> ports 0..7
+    calls: 8c025972 8c02598c
+    8c025952 6de0  mov.b @r14,r13
+    8c025954 e307  mov #7,r3
+    8c025956 6ddc  extu.b r13,r13           0..255
+    8c025958 62dd  extu.w r13,r2
+    8c02595a 3237  cmp/gt r3,r2
+    8c02595c 8f01  bf.s 8c025962            when it is 7 or less
+    8c02595e 2fb6  mov.l r11,@-r15
+    8c025960 6d33  mov r3,r13               else 7
+    8c025962 2fb6  mov.l r11,@-r15
+    8c025964 64dd  extu.w r13,r4            the port, 0..7
+    8c02596a d335  mov.l =8c020c28,r3       the play routine
+    8c025972 430b  jsr @r3                  play
+    8c025974 1f42  mov.l r4,@(8,r15)        the port, kept
+    8c025978 420b  jsr @r2
+    8c02597a 7f08  add #8,r15               the kept port is now at 0
+    8c025982 d332  mov.l =8c020d24,r3       the pitch routine
+    8c02598c 430b  jsr @r3                  pitch
+    8c02598e 64f2  mov.l @r15,r4            the kept port
+    8c025976..8c02598c  frame touched at: nowhere (nothing stores in the frame between the two calls)
+  the calls port_sweep.py finds with a port that is not a constant on every path: 8c01b220 8c01b260 8c025972 8c02598c
+    they are the calls bounded here: yes
+  highest port as a constant 7, highest bounded port 7: the game asks for ports 0..7
+  60 checks, all as expected: yes
+== 161 Coaster Works (US) T15128N
+program 3f88677f5add4044174ec05b83a348ada24fe4ceeec196bf84fb978584f42c09, 1028672 bytes
+  the speed-sound loop: status and play on ports 3 to 3 + count - 1, count 5 at most -> ports 3..7
+    calls: 8c01ace8 8c01ad28
+    8c01ac5a e405  mov #5,r4                the most ports the loop takes
+    8c01ac80 035a  sts fpul,r3              the count, from the car's speed
+    8c01ac82 3347  cmp/gt r4,r3
+    8c01ac84 a020  bra 8c01acc8
+    8c01ac86 1f32  mov.l r3,@(8,r15)        the count
+    8c01acc8 8f01  bf.s 8c01acce            when the count is 5 or less
+    8c01acca 0009  nop
+    8c01accc 1f42  mov.l r4,@(8,r15)        else the count is 5
+    8c01acce e303  mov #3,r3
+    8c01acd0 6093  mov r9,r0
+    8c01acd2 6a33  mov r3,r10               the status port starts at 3
+    8c01acd4 81f6  mov.w r0,@(12,r15)       the index starts at r9
+    8c01acd6 1f31  mov.l r3,@(4,r15)        the play port starts at 3
+    8c01acde 53f2  mov.l @(8,r15),r3
+    8c01ace2 4315  cmp/pl r3
+    8c01ace4 8b2f  bf 8c01ad46              no port when the count is 0 or less
+    8c01ace6 d33a  mov.l =8c020736,r3       the status routine
+    8c01ace8 430b  jsr @r3
+    8c01acea 64a3  mov r10,r4               status(port)
+    8c01ad10 2f96  mov.l r9,@-r15
+    8c01ad20 2f46  mov.l r4,@-r15           two pushes, the frame is 8 lower
+    8c01ad28 4c0b  jsr @r12                 play
+    8c01ad2a 54f3  mov.l @(12,r15),r4       the play port, at 4 of the frame
+    8c01ad2c 7f08  add #8,r15
+    8c01ad2e 85f6  mov.w @(12,r15),r0
+    8c01ad30 7001  add #1,r0
+    8c01ad32 81f6  mov.w r0,@(12,r15)       index + 1
+    8c01ad34 53f1  mov.l @(4,r15),r3
+    8c01ad36 7301  add #1,r3
+    8c01ad38 1f31  mov.l r3,@(4,r15)        play port + 1
+    8c01ad3a 85f6  mov.w @(12,r15),r0
+    8c01ad3c 52f2  mov.l @(8,r15),r2        the count
+    8c01ad3e 600d  extu.w r0,r0
+    8c01ad40 3023  cmp/ge r2,r0
+    8c01ad42 8fd0  bf.s 8c01ace6            again while the index is below the count
+    8c01ad44 7a01  add #1,r10               status port + 1
+    8c01aa36 e900  mov #0,r9
+    8c01acd0       r9 can hold: 0           r9 is 0 where the index starts
+    8c01ac82       r4 can hold: 5           r4 is 5 at the compare
+    8c01ad28       r12 can hold: 8c0206cc   r12 is the play routine
+    8c01acce..8c01ad46  frame touched at: 8c01acd4 8c01acd6 8c01acdc 8c01ad10 8c01ad20 8c01ad32 8c01ad38 (the index, the play port, one other slot (20) and the two pushes)
+  a clamped byte: play and pitch on min(byte, 7) -> ports 0..7
+    calls: 8c02532e 8c025348
+    8c02530e 6de0  mov.b @r14,r13
+    8c025310 e307  mov #7,r3
+    8c025312 6ddc  extu.b r13,r13           0..255
+    8c025314 62dd  extu.w r13,r2
+    8c025316 3237  cmp/gt r3,r2
+    8c025318 8f01  bf.s 8c02531e            when it is 7 or less
+    8c02531a 2fb6  mov.l r11,@-r15
+    8c02531c 6d33  mov r3,r13               else 7
+    8c02531e 2fb6  mov.l r11,@-r15
+    8c025320 64dd  extu.w r13,r4            the port, 0..7
+    8c025326 d335  mov.l =8c0206cc,r3       the play routine
+    8c02532e 430b  jsr @r3                  play
+    8c025330 1f42  mov.l r4,@(8,r15)        the port, kept
+    8c025334 420b  jsr @r2
+    8c025336 7f08  add #8,r15               the kept port is now at 0
+    8c02533e d332  mov.l =8c0207c8,r3       the pitch routine
+    8c025348 430b  jsr @r3                  pitch
+    8c02534a 64f2  mov.l @r15,r4            the kept port
+    8c025332..8c025348  frame touched at: nowhere (nothing stores in the frame between the two calls)
+  the calls port_sweep.py finds with a port that is not a constant on every path: 8c01ace8 8c01ad28 8c02532e 8c025348
+    they are the calls bounded here: yes
+  highest port as a constant 7, highest bounded port 7: the game asks for ports 0..7
+  60 checks, all as expected: yes
+== 606 Jet Coaster Dream (J) T40902M
+program 704d62778b385e71170d7698157bf7426dde8767b2088c9470a15272e54b9f65, 1035136 bytes
+  the speed-sound loop: status and play on ports 3 to 3 + count - 1, count 5 at most -> ports 3..7
+    calls: 8c01a51c 8c01a55c
+    8c01a48e e405  mov #5,r4                the most ports the loop takes
+    8c01a4b4 035a  sts fpul,r3              the count, from the car's speed
+    8c01a4b6 3347  cmp/gt r4,r3
+    8c01a4b8 a020  bra 8c01a4fc
+    8c01a4ba 1f32  mov.l r3,@(8,r15)        the count
+    8c01a4fc 8f01  bf.s 8c01a502            when the count is 5 or less
+    8c01a4fe 0009  nop
+    8c01a500 1f42  mov.l r4,@(8,r15)        else the count is 5
+    8c01a502 e303  mov #3,r3
+    8c01a504 6093  mov r9,r0
+    8c01a506 6a33  mov r3,r10               the status port starts at 3
+    8c01a508 81f6  mov.w r0,@(12,r15)       the index starts at r9
+    8c01a50a 1f31  mov.l r3,@(4,r15)        the play port starts at 3
+    8c01a512 53f2  mov.l @(8,r15),r3
+    8c01a516 4315  cmp/pl r3
+    8c01a518 8b2f  bf 8c01a57a              no port when the count is 0 or less
+    8c01a51a d33a  mov.l =8c020062,r3       the status routine
+    8c01a51c 430b  jsr @r3
+    8c01a51e 64a3  mov r10,r4               status(port)
+    8c01a544 2f96  mov.l r9,@-r15
+    8c01a554 2f46  mov.l r4,@-r15           two pushes, the frame is 8 lower
+    8c01a55c 4c0b  jsr @r12                 play
+    8c01a55e 54f3  mov.l @(12,r15),r4       the play port, at 4 of the frame
+    8c01a560 7f08  add #8,r15
+    8c01a562 85f6  mov.w @(12,r15),r0
+    8c01a564 7001  add #1,r0
+    8c01a566 81f6  mov.w r0,@(12,r15)       index + 1
+    8c01a568 53f1  mov.l @(4,r15),r3
+    8c01a56a 7301  add #1,r3
+    8c01a56c 1f31  mov.l r3,@(4,r15)        play port + 1
+    8c01a56e 85f6  mov.w @(12,r15),r0
+    8c01a570 52f2  mov.l @(8,r15),r2        the count
+    8c01a572 600d  extu.w r0,r0
+    8c01a574 3023  cmp/ge r2,r0
+    8c01a576 8fd0  bf.s 8c01a51a            again while the index is below the count
+    8c01a578 7a01  add #1,r10               status port + 1
+    8c01a26a e900  mov #0,r9
+    8c01a504       r9 can hold: 0           r9 is 0 where the index starts
+    8c01a4b6       r4 can hold: 5           r4 is 5 at the compare
+    8c01a55c       r12 can hold: 8c01fff8   r12 is the play routine
+    8c01a502..8c01a57a  frame touched at: 8c01a508 8c01a50a 8c01a510 8c01a544 8c01a554 8c01a566 8c01a56c (the index, the play port, one other slot (20) and the two pushes)
+  a clamped byte: play and pitch on min(byte, 7) -> ports 0..7
+    calls: 8c024842 8c02485c
+    8c024822 6de0  mov.b @r14,r13
+    8c024824 e307  mov #7,r3
+    8c024826 6ddc  extu.b r13,r13           0..255
+    8c024828 62dd  extu.w r13,r2
+    8c02482a 3237  cmp/gt r3,r2
+    8c02482c 8f01  bf.s 8c024832            when it is 7 or less
+    8c02482e 2fb6  mov.l r11,@-r15
+    8c024830 6d33  mov r3,r13               else 7
+    8c024832 2fb6  mov.l r11,@-r15
+    8c024834 64dd  extu.w r13,r4            the port, 0..7
+    8c02483a d335  mov.l =8c01fff8,r3       the play routine
+    8c024842 430b  jsr @r3                  play
+    8c024844 1f42  mov.l r4,@(8,r15)        the port, kept
+    8c024848 420b  jsr @r2
+    8c02484a 7f08  add #8,r15               the kept port is now at 0
+    8c024852 d332  mov.l =8c0200f4,r3       the pitch routine
+    8c02485c 430b  jsr @r3                  pitch
+    8c02485e 64f2  mov.l @r15,r4            the kept port
+    8c024846..8c02485c  frame touched at: nowhere (nothing stores in the frame between the two calls)
+  the calls port_sweep.py finds with a port that is not a constant on every path: 8c01a51c 8c01a55c 8c024842 8c02485c
+    they are the calls bounded here: yes
+  highest port as a constant 7, highest bounded port 7: the game asks for ports 0..7
+  60 checks, all as expected: yes
+== 607 Jet Coaster Dream 2 (J) T41201M
+program 461e34e7ce83593ce85c9fb050b23f5ea5572b5aa6c35cf0ff3a499ea9b322ad, 2162400 bytes
+  a loop: status and play on ports 10 to 10 + count - 1, count 10 at most -> ports 10..19
+    calls: 8c01fcea 8c01fd34
+    8c01fc46 e40a  mov #10,r4
+    8c01fc64 0b5a  sts fpul,r11             the count
+    8c01fc66 3b47  cmp/gt r4,r11
+    8c01fc68 8f01  bf.s 8c01fc6e            when the count is 10 or less
+    8c01fc6a e900  mov #0,r9
+    8c01fc6c 6b43  mov r4,r11               else the count is 10
+    8c01fc74 4b15  cmp/pl r11
+    8c01fc78 6d43  mov r4,r13               the status port starts at 10
+    8c01fc82 6e43  mov r4,r14               the play port starts at 10
+    8c01fc84 6a93  mov r9,r10               the index starts at 0
+    8c01fc86 a02d  bra 8c01fce4
+    8c01fce4 8f2f  bf.s 8c01fd46            no port when the count is 0 or less
+    8c01fce8 d24d  mov.l =8c02692e,r2       the status routine
+    8c01fcea 420b  jsr @r2
+    8c01fcec 64d3  mov r13,r4               status(port)
+    8c01fd1c d142  mov.l =8c0268c4,r1       the play routine
+    8c01fd34 410b  jsr @r1
+    8c01fd36 64e3  mov r14,r4               play(port)
+    8c01fd3a 7a01  add #1,r10
+    8c01fd3c 63ad  extu.w r10,r3
+    8c01fd3e 33b3  cmp/ge r11,r3
+    8c01fd40 7e01  add #1,r14
+    8c01fd42 8fd1  bf.s 8c01fce8            again while the index is below the count
+    8c01fd44 7d01  add #1,r13
+    8c01fc66       r4 can hold: a           r4 is 10 at the compare
+    8c01fd3e       r11 can hold: a | x@8c01fc64 the count at the loop's end: 10, or the value that was 10 or less
+  a loop of 6: play on port 50 + index -> ports 50..55
+    calls: 8c023eea
+    8c023cda e900  mov #0,r9
+    8c023e76       r9 can hold: 0           r9 is still 0
+    8c023e76 2f91  mov.w r9,@r15            the index starts at 0
+    8c023e7e 6bf1  mov.w @r15,r11
+    8c023ecc 2f96  mov.l r9,@-r15
+    8c023ed0 2f96  mov.l r9,@-r15           two pushes, the frame is 8 lower
+    8c023ed6 63f3  mov r15,r3
+    8c023edc 7308  add #8,r3
+    8c023ee0 6431  mov.w @r3,r4             the index
+    8c023ee6 d339  mov.l =8c0268c4,r3       the play routine
+    8c023eea 430b  jsr @r3
+    8c023eec 7432  add #50,r4               play(50 + index)
+    8c023eee 7f08  add #8,r15
+    8c023ef8 63f1  mov.w @r15,r3
+    8c023efa e206  mov #6,r2
+    8c023efc 7301  add #1,r3
+    8c023efe 2f31  mov.w r3,@r15            index + 1
+    8c023f00 633f  exts.w r3,r3
+    8c023f02 3323  cmp/ge r2,r3
+    8c023f04 8bb9  bf 8c023e7a              again while the index is below 6
+    8c023e7a..8c023f06  frame touched at: 8c023e7c 8c023e90 8c023eba 8c023ecc 8c023ed0 8c023ed2 8c023ed6 8c023efe (the index store, the two pushes, and five copies of r15 that are only read through)
+  a clamped byte: play and pitch on min(byte, 7) -> ports 0..7
+    calls: 8c02dbb6 8c02dbd0
+    8c02db96 6de0  mov.b @r14,r13
+    8c02db98 e307  mov #7,r3
+    8c02db9a 6ddc  extu.b r13,r13           0..255
+    8c02db9c 62dd  extu.w r13,r2
+    8c02db9e 3237  cmp/gt r3,r2
+    8c02dba0 8f01  bf.s 8c02dba6            when it is 7 or less
+    8c02dba2 2fb6  mov.l r11,@-r15
+    8c02dba4 6d33  mov r3,r13               else 7
+    8c02dba6 2fb6  mov.l r11,@-r15
+    8c02dba8 64dd  extu.w r13,r4            the port, 0..7
+    8c02dbae d335  mov.l =8c0268c4,r3       the play routine
+    8c02dbb6 430b  jsr @r3                  play
+    8c02dbb8 1f42  mov.l r4,@(8,r15)        the port, kept
+    8c02dbbc 420b  jsr @r2
+    8c02dbbe 7f08  add #8,r15               the kept port is now at 0
+    8c02dbc6 d332  mov.l =8c0269c0,r3       the pitch routine
+    8c02dbd0 430b  jsr @r3                  pitch
+    8c02dbd2 64f2  mov.l @r15,r4            the kept port
+    8c02dbba..8c02dbd0  frame touched at: nowhere (nothing stores in the frame between the two calls)
+  the calls port_sweep.py finds with a port that is not a constant on every path: 8c01fcea 8c01fd34 8c023eea 8c02dbb6 8c02dbd0
+    they are the calls bounded here: yes
+  highest port as a constant 7, highest bounded port 55: the game asks for ports 0..55
+  66 checks, all as expected: yes
+8 of 8 programs as expected
