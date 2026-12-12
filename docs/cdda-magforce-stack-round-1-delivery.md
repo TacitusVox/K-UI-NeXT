@@ -182,10 +182,33 @@ K-UI `70cec325e38a`, by the owner's usual check.
   same actions on this reader again, then on `CONTROL/` (`f44a296bc308`),
   then with CD music Off. Asked of the owner; not run.
 
+### The repeat, the same evening
+
+The same report file with two more slots
+([evidence](evidence/cdda-magforce-stack-round-1/console-2026-12-11-repeat/)),
+both Sega Extreme Sports (E) on `4cb9553b3834`:
+
+| Slot | Result |
+|---|---|
+| 003 | 101.2 s of music, 0 dry, 320 streams with TMU1, first error 0000 [count] |
+| 004 | 189.0 s of music, 0 dry, 413 streams with TMU1, first error 0000 [count] |
+
+- The owner: "two runs were just fine ... The first time it crashed was
+  actually after the loading screen to the main menu. Unable to
+  replicate the crash." So the stop came after the game's loading
+  screen, not right after the bootstrap. [record]
+- **One stop in three launches on this build, not repeated.** The game's
+  one earlier run (9 December, `2169b7ca8619`) also passed. No run was
+  made on `CONTROL/` or with CD music Off, so whether the stop can come
+  on other builds is not established. [count]
+- The memory-left-behind lead does not explain a stop that comes and
+  goes on one build, unless what K-UI leaves behind differs by session.
+  Not studied. [inference]
+
 ## Not established
 
-- Why Sega Extreme Sports stopped, and whether it does so on
-  `f44a296bc308` or with CD music Off.
+- Why Sega Extreme Sports stopped once (one launch in three on this
+  build), and whether it can on `f44a296bc308` or with CD music Off.
 - Why MagForce goes to its demo at the main menu, on either disc.
 - MagForce in a race the owner drives, a second cold boot, and how much
   of its pool it asks for in play.
