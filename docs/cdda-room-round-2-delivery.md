@@ -3,7 +3,8 @@
 
 Built and packaged 12 December 2026 (CST). Run on the console the same
 day: all four games played and saved their reports
-([Console result](#console-result-12-december-2026)). Not yet accepted.
+([Console result](#console-result-12-december-2026)). **Accepted by the
+owner 12 December.**
 
 - Spec: [cdda-room-round-2-spec.md](cdda-room-round-2-spec.md), written
   9 December against reader `116aa23527c4`; re-based here on the
@@ -184,6 +185,12 @@ overruns inside a run.]
   it was saved after the music came back, so it does not show the
   silence. This is the roadmap's round 5 measurement, which needed the
   room this round frees. [console, record]
+
+### Accepted, 12 December 2026
+
+The owner: "Yes accept it". `99d6c6eb6b93` is the accepted CD music
+reader and supersedes `5e4a7842d3c6`
+([accepted-progress](accepted-progress.md)).
 
 ## Not established
 

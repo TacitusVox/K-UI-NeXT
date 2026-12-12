@@ -128,6 +128,21 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, room round 2: on the console 12 December, 99d6c6eb6b93, 2026-12-12
+
+Four slots from build `99d6c6eb6b93`, K-UI `70cec325e38a`
+([delivery and result](cdda-room-round-2-delivery.md)). Three worker
+buffers that are never alive together share the report's 4 KiB block
+(`TOY_CDDA_SHARE`); the worker has 4,612 bytes free below its stack (was
+4). POD SpeedZone (US), KOF Dream Match 1999 (US), Toy Commander (PAL)
+and Ms. Pac-Man (US) played and saved their reports, none dry, no error.
+Open: Toy Commander's card rates are above its 8 December session (not
+yet compared with `CONTROL/`); Ms. Pac-Man fell silent between screens
+until a pause (roadmap round 5). The owner, asked whether to accept:
+"Yes accept it". **`99d6c6eb6b93` is the accepted CD music reader,**
+SHA-256 `81a6e354487ccfff277b1e975f68922da288633afa01b2b17b399fca444ee1fd`,
+payload CRC32 `066693A1`; it supersedes `5e4a7842d3c6`.
+
 ## CD music reader, TMU2 set back before the game: on the console 11-12 December, 5e4a7842d3c6, 2026-12-12
 
 Three slots from build `5e4a7842d3c6`, K-UI `70cec325e38a`
