@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# Evidence: MagForce's title goes to the demo at once, 12 December 2026
+# Evidence: MagForce's title goes to the demo at once, 11 December 2026
 
 This folder supports
 [../../cdda-magforce-title-demo-study.md](../../cdda-magforce-title-demo-study.md).

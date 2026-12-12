@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # MagForce Racing: why "press start" goes to the demo at once
 
-A study, 12 December 2026 (CST). Documentation only. No reader or K-UI
+A study, 11 December 2026 (CST). Documentation only. No reader or K-UI
 was built, no source file was changed, and nothing ran on a console.
 Evidence, scripts and outputs:
 [evidence/cdda-magforce-title-demo-2026-12-12/](evidence/cdda-magforce-title-demo-2026-12-12/README.md).
@@ -458,7 +458,7 @@ No photo of it is needed.
   Its drawing and pad calls were not run.
 - **Other games.** The general lead above is not counted.
 
-## Second check, 12 December 2026
+## Second check, 11 December 2026
 
 The main session checked these claims again, from the E program and the
 sources, with its own script and disassembly. Each held.

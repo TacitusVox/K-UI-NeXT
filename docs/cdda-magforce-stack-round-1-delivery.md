@@ -222,7 +222,7 @@ both Sega Extreme Sports (E) on `4cb9553b3834`:
 - Left unknown by this choice: whether the stop can come on older
   readers or with CD music Off. Those runs were not made.
 
-### MagForce's demo, studied 12 December 2026
+### MagForce's demo, studied 11 December 2026
 
 - The [study](cdda-magforce-title-demo-study.md) finds the cause in the
   state K-UI hands over, not in this reader.

@@ -3,7 +3,7 @@
 Build evidence for commit `4cb9553b` ("CD music reader: the game window for a
 stack in the game's own RAM"), from the checks in sections 4.2 to 4.6 of
 [`docs/cdda-magforce-stack-spec.md`](../../cdda-magforce-stack-spec.md).
-Made 12 December 2026 (America/Chicago). This is host and linked evidence
+Made 11 December 2026 (America/Chicago). This is host and linked evidence
 only. Nothing here was run on a console. It holds no delivery record and no
 ZIP.
 
