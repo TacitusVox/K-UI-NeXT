@@ -222,6 +222,18 @@ both Sega Extreme Sports (E) on `4cb9553b3834`:
 - Left unknown by this choice: whether the stop can come on older
   readers or with CD music Off. Those runs were not made.
 
+### MagForce's demo, studied 12 December 2026
+
+- The [study](cdda-magforce-title-demo-study.md) finds the cause in the
+  state K-UI hands over, not in this reader.
+  - The game's clock reads the CPU timer TMU2 and needs its reload
+    register at the reset value.
+  - K-UI's KallistiOS leaves a one-second reload there, so the game's
+    clock jumps 5.7 minutes each second and the title's 60 s wait ends
+    at once.
+- A fix is designed, not built: the reader's stage sets the two
+  registers before the game's bootstrap.
+
 ## Not established
 
 - Why Sega Extreme Sports stopped once (one launch in three on this

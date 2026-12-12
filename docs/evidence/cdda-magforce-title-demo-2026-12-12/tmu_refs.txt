@@ -1,0 +1,320 @@
+== 697-T40207D-50-MAGFORCE-RACING/1ST_READ.BIN
+program, at 8C010000: 537,376 bytes, SHA-256 afaae83a2631ee61fa0b157373d8094eeeb3f9dfe99fcf661edb7c325c6f3a0c, CRC32 A367AE01
+aligned words naming a TMU register or IPRA: 29; at unaligned offsets: 1; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C07864C loads TOCR (FFD80000) into r2: write TOCR.b at 8C078650 <- 00; write TCNT0.l at 8C078668 <- FFFFFFFF
+  8C078652 loads TSTR (FFD80004) into r4: read TSTR.b at 8C078654; write TSTR.b at 8C078658; read TSTR.b at 8C07866A; write TSTR.b at 8C078670
+  8C07865A loads TCR0 (FFD80010) into r1: write TCR0.w at 8C07865E <- 0002
+  8C078660 loads TCOR0 (FFD80008) into r3: write TCOR0.l at 8C078664 <- FFFFFFFF
+  8C078672 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C078676
+  8C0786D8 loads TSTR (FFD80004) into r13: read TSTR.b at 8C0786DA
+  8C0786E4 loads TOCR (FFD80000) into r3: write TOCR.b at 8C0786E8 <- 00
+  8C0786F0 loads TCR1 (FFD8001C) into r14: write TCR1.w at 8C0786F2; read TCR1.w at 8C07870A; write TCR1.w at 8C07870E; read TCR1.w at 8C07871E
+  8C078712 loads IPRA (FFD00004) into r6: read IPRA.w at 8C078714; write IPRA.w at 8C07871C
+  8C078724 loads TCOR1 (FFD80014) into r3: write TCOR1.l at 8C078726
+  8C078728 loads TCNT1 (FFD80018) into r2: write TCNT1.l at 8C07872A
+  8C078752 loads TSTR (FFD80004) into r3: read TSTR.b at 8C078754; write TSTR.b at 8C078758; read TCR1.w at 8C07875E; write TCR1.w at 8C078764
+  8C0787A8 loads TSTR (FFD80004) into r3: read TSTR.b at 8C0787AA; write TSTR.b at 8C0787AE
+  8C0787B0 loads TCR1 (FFD8001C) into r4: read TCR1.w at 8C0787B4; write TCR1.w at 8C0787B8; read TCR1.w at 8C0787BC; write TCR1.w at 8C0787C0
+  8C0787CC loads TSTR (FFD80004) into r3: read TSTR.b at 8C0787CE; write TSTR.b at 8C0787D2
+  8C0787D4 loads TCR2 (FFD80028) into r4: read TCR2.w at 8C0787D8; write TCR2.w at 8C0787DC; read TCR2.w at 8C0787E0; write TCR2.w at 8C0787E4
+  8C0787F0 loads TOCR (FFD80000) into r1: write TOCR.b at 8C0787F4 <- 00
+  8C0787F6 loads TSTR (FFD80004) into r3: read TSTR.b at 8C0787F8; write TSTR.b at 8C0787FE
+  8C078800 loads TSTR (FFD80004) into r3: read TSTR.b at 8C078802; write TSTR.b at 8C078808
+  8C07880C loads TSTR (FFD80004) into r7: read TSTR.b at 8C07880E; read TSTR.b at 8C078812; write TSTR.b at 8C07881C
+  8C078814 loads TCR2 (FFD80028) into r6: read TCR2.w at 8C07882E; write TCR2.w at 8C078832; read TCR2.w at 8C078842
+  8C078836 loads IPRA (FFD00004) into r5: read IPRA.w at 8C078838; write IPRA.w at 8C07883E
+  8C078850 loads TOCR (FFD80000) into r2: write TOCR.b at 8C078854 <- 00
+  8C078876 loads TSTR (FFD80004) into r4: read TSTR.b at 8C078878; read TSTR.b at 8C07887A; write TSTR.b at 8C07887E; write TSTR.b at 8C07888C
+  8C078880 loads TCR2 (FFD80028) into r3: read TCR2.w at 8C078884; write TCR2.w at 8C078888
+  8C0788E0 loads TSTR (FFD80004) into r5: read TSTR.b at 8C0788E2; read TSTR.b at 8C0788E4; write TSTR.b at 8C0788E8; write TSTR.b at 8C0788F8
+  8C0788EA loads TCR2 (FFD80028) into r7: read TCR2.w at 8C0788EE; write TCR2.w at 8C0788F4
+  8C0788FA loads TSTR (FFD80004) into r5: read TSTR.b at 8C0788FC; read TSTR.b at 8C0788FE; write TSTR.b at 8C078902; write TSTR.b at 8C078912
+  8C078904 loads TCOR2 (FFD80020) into r2: write TCOR2.l at 8C078908 <- FFFFFFFF
+  8C07890A loads TCNT2 (FFD80024) into r3: write TCNT2.l at 8C07890E
+  8C078914 loads TCNT2 (FFD80024) into r2: read TCNT2.l at 8C078918
+  8C07A1BA loads IPRA (FFD00004) into r2: write IPRA.w at 8C07A1BC
+  8C082694 loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C08269A
+  8C08278E loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C082794
+  8C082C60 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C082C64
+  8C0832EC loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C0832EE
+  8C0835A2 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C0835A4
+  8C0836CA loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C0836CC
+  8C088B10 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C088B12
+  8C08D492 loads TCNT0 (FFD8000C) into r14: read TCNT0.l at 8C08D494; read TCNT0.l at 8C08D4A2
+  8C08F6FE loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C08F700
+  8C090B52 loads TCNT0 (FFD8000C) into r14: read TCNT0.l at 8C090B54; read TCNT0.l at 8C090B62
+  accesses seen, by register: IPRA 2 read 3 write, TCNT0 13 read 1 write, TCNT1 0 read 1 write, TCNT2 1 read 1 write, TCOR0 0 read 1 write, TCOR1 0 read 1 write, TCOR2 0 read 1 write, TCR0 0 read 1 write, TCR1 5 read 5 write, TCR2 6 read 5 write, TOCR 0 read 4 write, TSTR 16 read 14 write
+
+== 697-T40207D-50-MAGFORCE-RACING/IP.BIN
+IP.BIN, at 8C008000: 32,768 bytes, SHA-256 a2b35f6c1d33ec6ada90f029da95e90963bfb95626c01521a0d9a98c38b5de2c
+aligned words naming a TMU register or IPRA: 18; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C009DEC loads TOCR (FFD80000) into r2: write TOCR.b at 8C009DF0 <- 00; write TCNT0.l at 8C009E08 <- FFFFFFFF
+  8C009DF2 loads TSTR (FFD80004) into r4: read TSTR.b at 8C009DF4; write TSTR.b at 8C009DF8; read TSTR.b at 8C009E0A; write TSTR.b at 8C009E10
+  8C009DFC loads TCR0 (FFD80010) into r1: write TCR0.w at 8C009DFE
+  8C009E00 loads TCOR0 (FFD80008) into r3: write TCOR0.l at 8C009E04 <- FFFFFFFF
+  8C009E14 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C009E16
+  8C009E7A loads TSTR (FFD80004) into r13: read TSTR.b at 8C009E7C
+  8C009E88 loads TOCR (FFD80000) into r3: write TOCR.b at 8C009E8A
+  8C009E92 loads TCR1 (FFD8001C) into r14: write TCR1.w at 8C009E94; read TCR1.w at 8C009EAC; write TCR1.w at 8C009EB0; read TCR1.w at 8C009EC0
+  8C009EB2 loads IPRA (FFD00004) into r6: read IPRA.w at 8C009EB6; write IPRA.w at 8C009EBE
+  8C009EC6 loads TCOR1 (FFD80014) into r3: write TCOR1.l at 8C009EC8
+  8C009ECA loads TCNT1 (FFD80018) into r2: write TCNT1.l at 8C009ECC
+  8C009EF4 loads TSTR (FFD80004) into r3: read TSTR.b at 8C009EF6; write TSTR.b at 8C009EFA; read TCR1.w at 8C009F00; write TCR1.w at 8C009F06
+  8C009F4C loads TSTR (FFD80004) into r3: read TSTR.b at 8C009F4E; write TSTR.b at 8C009F52
+  8C009F54 loads TCR1 (FFD8001C) into r4: read TCR1.w at 8C009F58; write TCR1.w at 8C009F5C; read TCR1.w at 8C009F60; write TCR1.w at 8C009F64
+  8C009F70 loads TSTR (FFD80004) into r3: read TSTR.b at 8C009F72; write TSTR.b at 8C009F76
+  8C009F78 loads TCR2 (FFD80028) into r4: read TCR2.w at 8C009F7C; write TCR2.w at 8C009F80; read TCR2.w at 8C009F84; write TCR2.w at 8C009F88
+  8C009F94 loads TOCR (FFD80000) into r1: write TOCR.b at 8C009F98 <- 00
+  8C009F9A loads TSTR (FFD80004) into r3: read TSTR.b at 8C009F9C; write TSTR.b at 8C009FA2
+  8C009FA4 loads TSTR (FFD80004) into r3: read TSTR.b at 8C009FA6; write TSTR.b at 8C009FAC
+  8C009FB0 loads TSTR (FFD80004) into r7: read TSTR.b at 8C009FB2; read TSTR.b at 8C009FB6; write TSTR.b at 8C009FC0
+  8C009FBC loads TCR2 (FFD80028) into r6: read TCR2.w at 8C009FD2; write TCR2.w at 8C009FD6; read TCR2.w at 8C009FE6; write TCR2.w at 8C009FEA
+  8C009FD8 loads IPRA (FFD00004) into r5: read IPRA.w at 8C009FDC; write IPRA.w at 8C009FE2
+  8C009FF4 loads TOCR (FFD80000) into r2: write TOCR.b at 8C009FF8 <- 00
+  8C00A01A loads TSTR (FFD80004) into r4: read TSTR.b at 8C00A01C; read TSTR.b at 8C00A01E; write TSTR.b at 8C00A022; write TSTR.b at 8C00A030
+  8C00A024 loads TCR2 (FFD80028) into r3: read TCR2.w at 8C00A028; write TCR2.w at 8C00A02C
+  8C00A08C loads TSTR (FFD80004) into r5: read TSTR.b at 8C00A08E; read TSTR.b at 8C00A090; write TSTR.b at 8C00A094; write TSTR.b at 8C00A0A4
+  8C00A098 loads TCR2 (FFD80028) into r7: read TCR2.w at 8C00A09A; write TCR2.w at 8C00A0A0
+  8C00A0A6 loads TSTR (FFD80004) into r5: read TSTR.b at 8C00A0A8; read TSTR.b at 8C00A0AA; write TSTR.b at 8C00A0AE; write TSTR.b at 8C00A0BE
+  8C00A0B0 loads TCOR2 (FFD80020) into r2: write TCOR2.l at 8C00A0B4 <- FFFFFFFF
+  8C00A0B8 loads TCNT2 (FFD80024) into r3: write TCNT2.l at 8C00A0BA
+  8C00A0C0 loads TCNT2 (FFD80024) into r2: read TCNT2.l at 8C00A0C4
+  accesses seen, by register: IPRA 2 read 2 write, TCNT0 1 read 1 write, TCNT1 0 read 1 write, TCNT2 1 read 1 write, TCOR0 0 read 1 write, TCOR1 0 read 1 write, TCOR2 0 read 1 write, TCR0 0 read 1 write, TCR1 5 read 5 write, TCR2 6 read 6 write, TOCR 0 read 4 write, TSTR 16 read 14 write
+
+== 698-T40208N-MAGFORCE-RACING/1ST_READ.BIN
+program, at 8C010000: 535,880 bytes, SHA-256 8daa659f15e1ad90bee424211cefc47bb7e4eda710ab7b74a4ab8f590e391ea3, CRC32 FF1143D5
+aligned words naming a TMU register or IPRA: 29; at unaligned offsets: 1; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C0780C8 loads TOCR (FFD80000) into r2: write TOCR.b at 8C0780CC <- 00; write TCNT0.l at 8C0780E4 <- FFFFFFFF
+  8C0780CE loads TSTR (FFD80004) into r4: read TSTR.b at 8C0780D0; write TSTR.b at 8C0780D4; read TSTR.b at 8C0780E6; write TSTR.b at 8C0780EC
+  8C0780D6 loads TCR0 (FFD80010) into r1: write TCR0.w at 8C0780DA <- 0002
+  8C0780DC loads TCOR0 (FFD80008) into r3: write TCOR0.l at 8C0780E0 <- FFFFFFFF
+  8C0780EE loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C0780F2
+  8C078154 loads TSTR (FFD80004) into r13: read TSTR.b at 8C078156
+  8C078160 loads TOCR (FFD80000) into r3: write TOCR.b at 8C078164 <- 00
+  8C07816C loads TCR1 (FFD8001C) into r14: write TCR1.w at 8C07816E; read TCR1.w at 8C078186; write TCR1.w at 8C07818A; read TCR1.w at 8C07819A
+  8C07818E loads IPRA (FFD00004) into r6: read IPRA.w at 8C078190; write IPRA.w at 8C078198
+  8C0781A0 loads TCOR1 (FFD80014) into r3: write TCOR1.l at 8C0781A2
+  8C0781A4 loads TCNT1 (FFD80018) into r2: write TCNT1.l at 8C0781A6
+  8C0781CE loads TSTR (FFD80004) into r3: read TSTR.b at 8C0781D0; write TSTR.b at 8C0781D4; read TCR1.w at 8C0781DA; write TCR1.w at 8C0781E0
+  8C078224 loads TSTR (FFD80004) into r3: read TSTR.b at 8C078226; write TSTR.b at 8C07822A
+  8C07822C loads TCR1 (FFD8001C) into r4: read TCR1.w at 8C078230; write TCR1.w at 8C078234; read TCR1.w at 8C078238; write TCR1.w at 8C07823C
+  8C078248 loads TSTR (FFD80004) into r3: read TSTR.b at 8C07824A; write TSTR.b at 8C07824E
+  8C078250 loads TCR2 (FFD80028) into r4: read TCR2.w at 8C078254; write TCR2.w at 8C078258; read TCR2.w at 8C07825C; write TCR2.w at 8C078260
+  8C07826C loads TOCR (FFD80000) into r1: write TOCR.b at 8C078270 <- 00
+  8C078272 loads TSTR (FFD80004) into r3: read TSTR.b at 8C078274; write TSTR.b at 8C07827A
+  8C07827C loads TSTR (FFD80004) into r3: read TSTR.b at 8C07827E; write TSTR.b at 8C078284
+  8C078288 loads TSTR (FFD80004) into r7: read TSTR.b at 8C07828A; read TSTR.b at 8C07828E; write TSTR.b at 8C078298
+  8C078290 loads TCR2 (FFD80028) into r6: read TCR2.w at 8C0782AA; write TCR2.w at 8C0782AE; read TCR2.w at 8C0782BE
+  8C0782B2 loads IPRA (FFD00004) into r5: read IPRA.w at 8C0782B4; write IPRA.w at 8C0782BA
+  8C0782CC loads TOCR (FFD80000) into r2: write TOCR.b at 8C0782D0 <- 00
+  8C0782F2 loads TSTR (FFD80004) into r4: read TSTR.b at 8C0782F4; read TSTR.b at 8C0782F6; write TSTR.b at 8C0782FA; write TSTR.b at 8C078308
+  8C0782FC loads TCR2 (FFD80028) into r3: read TCR2.w at 8C078300; write TCR2.w at 8C078304
+  8C07835C loads TSTR (FFD80004) into r5: read TSTR.b at 8C07835E; read TSTR.b at 8C078360; write TSTR.b at 8C078364; write TSTR.b at 8C078374
+  8C078366 loads TCR2 (FFD80028) into r7: read TCR2.w at 8C07836A; write TCR2.w at 8C078370
+  8C078376 loads TSTR (FFD80004) into r5: read TSTR.b at 8C078378; read TSTR.b at 8C07837A; write TSTR.b at 8C07837E; write TSTR.b at 8C07838E
+  8C078380 loads TCOR2 (FFD80020) into r2: write TCOR2.l at 8C078384 <- FFFFFFFF
+  8C078386 loads TCNT2 (FFD80024) into r3: write TCNT2.l at 8C07838A
+  8C078390 loads TCNT2 (FFD80024) into r2: read TCNT2.l at 8C078394
+  8C079C36 loads IPRA (FFD00004) into r2: write IPRA.w at 8C079C38
+  8C082114 loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C08211A
+  8C08220E loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C082214
+  8C0826E0 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C0826E4
+  8C082D6C loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C082D6E
+  8C083022 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C083024
+  8C08314A loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C08314C
+  8C088590 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C088592
+  8C08CF12 loads TCNT0 (FFD8000C) into r14: read TCNT0.l at 8C08CF14; read TCNT0.l at 8C08CF22
+  8C08F17E loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C08F180
+  8C0905D2 loads TCNT0 (FFD8000C) into r14: read TCNT0.l at 8C0905D4; read TCNT0.l at 8C0905E2
+  accesses seen, by register: IPRA 2 read 3 write, TCNT0 13 read 1 write, TCNT1 0 read 1 write, TCNT2 1 read 1 write, TCOR0 0 read 1 write, TCOR1 0 read 1 write, TCOR2 0 read 1 write, TCR0 0 read 1 write, TCR1 5 read 5 write, TCR2 6 read 5 write, TOCR 0 read 4 write, TSTR 16 read 14 write
+
+== 698-T40208N-MAGFORCE-RACING/IP.BIN
+IP.BIN, at 8C008000: 32,768 bytes, SHA-256 36e4fa16ae188f2094976db6778c742f7ffbfb67faa7c86ab9c0d78e4b90c18e
+aligned words naming a TMU register or IPRA: 18; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C009DEC loads TOCR (FFD80000) into r2: write TOCR.b at 8C009DF0 <- 00; write TCNT0.l at 8C009E08 <- FFFFFFFF
+  8C009DF2 loads TSTR (FFD80004) into r4: read TSTR.b at 8C009DF4; write TSTR.b at 8C009DF8; read TSTR.b at 8C009E0A; write TSTR.b at 8C009E10
+  8C009DFC loads TCR0 (FFD80010) into r1: write TCR0.w at 8C009DFE
+  8C009E00 loads TCOR0 (FFD80008) into r3: write TCOR0.l at 8C009E04 <- FFFFFFFF
+  8C009E14 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C009E16
+  8C009E7A loads TSTR (FFD80004) into r13: read TSTR.b at 8C009E7C
+  8C009E88 loads TOCR (FFD80000) into r3: write TOCR.b at 8C009E8A
+  8C009E92 loads TCR1 (FFD8001C) into r14: write TCR1.w at 8C009E94; read TCR1.w at 8C009EAC; write TCR1.w at 8C009EB0; read TCR1.w at 8C009EC0
+  8C009EB2 loads IPRA (FFD00004) into r6: read IPRA.w at 8C009EB6; write IPRA.w at 8C009EBE
+  8C009EC6 loads TCOR1 (FFD80014) into r3: write TCOR1.l at 8C009EC8
+  8C009ECA loads TCNT1 (FFD80018) into r2: write TCNT1.l at 8C009ECC
+  8C009EF4 loads TSTR (FFD80004) into r3: read TSTR.b at 8C009EF6; write TSTR.b at 8C009EFA; read TCR1.w at 8C009F00; write TCR1.w at 8C009F06
+  8C009F4C loads TSTR (FFD80004) into r3: read TSTR.b at 8C009F4E; write TSTR.b at 8C009F52
+  8C009F54 loads TCR1 (FFD8001C) into r4: read TCR1.w at 8C009F58; write TCR1.w at 8C009F5C; read TCR1.w at 8C009F60; write TCR1.w at 8C009F64
+  8C009F70 loads TSTR (FFD80004) into r3: read TSTR.b at 8C009F72; write TSTR.b at 8C009F76
+  8C009F78 loads TCR2 (FFD80028) into r4: read TCR2.w at 8C009F7C; write TCR2.w at 8C009F80; read TCR2.w at 8C009F84; write TCR2.w at 8C009F88
+  8C009F94 loads TOCR (FFD80000) into r1: write TOCR.b at 8C009F98 <- 00
+  8C009F9A loads TSTR (FFD80004) into r3: read TSTR.b at 8C009F9C; write TSTR.b at 8C009FA2
+  8C009FA4 loads TSTR (FFD80004) into r3: read TSTR.b at 8C009FA6; write TSTR.b at 8C009FAC
+  8C009FB0 loads TSTR (FFD80004) into r7: read TSTR.b at 8C009FB2; read TSTR.b at 8C009FB6; write TSTR.b at 8C009FC0
+  8C009FBC loads TCR2 (FFD80028) into r6: read TCR2.w at 8C009FD2; write TCR2.w at 8C009FD6; read TCR2.w at 8C009FE6; write TCR2.w at 8C009FEA
+  8C009FD8 loads IPRA (FFD00004) into r5: read IPRA.w at 8C009FDC; write IPRA.w at 8C009FE2
+  8C009FF4 loads TOCR (FFD80000) into r2: write TOCR.b at 8C009FF8 <- 00
+  8C00A01A loads TSTR (FFD80004) into r4: read TSTR.b at 8C00A01C; read TSTR.b at 8C00A01E; write TSTR.b at 8C00A022; write TSTR.b at 8C00A030
+  8C00A024 loads TCR2 (FFD80028) into r3: read TCR2.w at 8C00A028; write TCR2.w at 8C00A02C
+  8C00A08C loads TSTR (FFD80004) into r5: read TSTR.b at 8C00A08E; read TSTR.b at 8C00A090; write TSTR.b at 8C00A094; write TSTR.b at 8C00A0A4
+  8C00A098 loads TCR2 (FFD80028) into r7: read TCR2.w at 8C00A09A; write TCR2.w at 8C00A0A0
+  8C00A0A6 loads TSTR (FFD80004) into r5: read TSTR.b at 8C00A0A8; read TSTR.b at 8C00A0AA; write TSTR.b at 8C00A0AE; write TSTR.b at 8C00A0BE
+  8C00A0B0 loads TCOR2 (FFD80020) into r2: write TCOR2.l at 8C00A0B4 <- FFFFFFFF
+  8C00A0B8 loads TCNT2 (FFD80024) into r3: write TCNT2.l at 8C00A0BA
+  8C00A0C0 loads TCNT2 (FFD80024) into r2: read TCNT2.l at 8C00A0C4
+  accesses seen, by register: IPRA 2 read 2 write, TCNT0 1 read 1 write, TCNT1 0 read 1 write, TCNT2 1 read 1 write, TCOR0 0 read 1 write, TCOR1 0 read 1 write, TCOR2 0 read 1 write, TCR0 0 read 1 write, TCR1 5 read 5 write, TCR2 6 read 6 write, TOCR 0 read 4 write, TSTR 16 read 14 write
+
+== cdda-f1-f2-round-1/kui-runtime-70cec325e38a.kui
+KUIRUN1 module, payload 3866860 bytes at 8C010000: 3,866,924 bytes, SHA-256 890b59429fffb6982d1f4388b72c285315e322bb76483d52985695d1ce60ae0d, label 70cec325e38a, CRC32 2CDA6D64
+the stage's jump into bootstrap 2 (end of kui_retail_bootstrap_enter): not in this file
+aligned words naming a TMU register or IPRA: 35; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C044084 loads TCNT2 (FFD80024) into r1: read TCNT2.l at 8C044086
+  8C04412E loads TCNT2 (FFD80024) into r3: read TCNT2.l at 8C044136
+  8C04415E loads TCNT2 (FFD80024) into r3: read TCNT2.l at 8C044160; read TCNT2.l at 8C04416A
+  8C044192 loads TCNT2 (FFD80024) into r3: read TCNT2.l at 8C044196
+  8C0442CA loads TCNT2 (FFD80024) into r3: read TCNT2.l at 8C0442CE
+  8C045858 loads TCOR2 (FFD80020) into r1: read TCOR2.l at 8C04585C
+  8C045A62 loads TCOR2 (FFD80020) into r1: read TCOR2.l at 8C045A68
+  8C0A9E04 loads TSTR (FFD80004) into r3: no access through it in the next straight-line instructions
+  8C0A9F3E loads TCR2 (FFD80028) into r2: no access through it in the next straight-line instructions
+  8C0AA07C loads TCR1 (FFD8001C) into r2: no access through it in the next straight-line instructions
+  8C0ECA00 loads TSTR (FFD80004) into r2: read TSTR.b at 8C0ECA04; write TSTR.b at 8C0ECA08; write TCR1.w at 8C0ECA0C <- 0000
+  8C0ECBDC loads TSTR (FFD80004) into r1: read TSTR.b at 8C0ECBE0; write TSTR.b at 8C0ECBE4; write TCR1.w at 8C0ECBE8 <- 0000
+  8C0ECD1A loads TSTR (FFD80004) into r2: read TSTR.b at 8C0ECD1E; write TSTR.b at 8C0ECD22; write TCR1.w at 8C0ECD26 <- 0000
+  8C0ECD58 loads TSTR (FFD80004) into r2: read TSTR.b at 8C0ECD5C; write TSTR.b at 8C0ECD60; write TCR1.w at 8C0ECD64 <- 0000
+  8C0ED528 loads TSTR (FFD80004) into r3: read TSTR.b at 8C0ED52E; write TSTR.b at 8C0ED532; read TSTR.b at 8C0ED53E; write TSTR.b at 8C0ED542
+  8C0ED52C loads TCR1 (FFD8001C) into r6: write TCR1.w at 8C0ED534; write TCNT1.l at 8C0ED538; write TCOR1.l at 8C0ED53C
+  8C0ED620 loads TSTR (FFD80004) into r1: read TSTR.b at 8C0ED626; write TSTR.b at 8C0ED62A; read TSTR.b at 8C0ED636; write TSTR.b at 8C0ED63A
+  8C0ED624 loads TCR1 (FFD8001C) into r5: write TCR1.w at 8C0ED62C; write TCNT1.l at 8C0ED630; write TCOR1.l at 8C0ED634
+  8C0ED756 loads TSTR (FFD80004) into r2: read TSTR.b at 8C0ED75C; write TSTR.b at 8C0ED760; read TSTR.b at 8C0ED76E; write TSTR.b at 8C0ED772
+  8C0ED75A loads TCR1 (FFD8001C) into r7: write TCR1.w at 8C0ED762; write TCNT1.l at 8C0ED76A; write TCOR1.l at 8C0ED76C
+  8C1E72B6 loads IPRA (FFD00004) into r1: no access through it in the next straight-line instructions
+  8C1E72EC loads IPRA (FFD00004) into r2: no access through it in the next straight-line instructions
+  8C1F8D58 loads TCR2 (FFD80028) into r2: read TCR2.w at 8C1F8D5C; write TCR2.w at 8C1F8D60
+  8C1F8D9E loads TSTR (FFD80004) into r3: read TSTR.b at 8C1F8DA6; write TSTR.b at 8C1F8DAA
+  8C1F8DC0 loads TCNT0 (FFD8000C) into r6: write TCNT0.l at 8C1F8DC2; write TCOR0.l at 8C1F8DC6
+  8C1F8DCA loads TCR0 (FFD80010) into r1: write TCR0.w at 8C1F8DCC; read TCR0.w at 8C1F8DCE; write TCR0.w at 8C1F8DD2
+  8C1F8E08 loads TSTR (FFD80004) into r2: read TSTR.b at 8C1F8E0E; write TSTR.b at 8C1F8E12
+  8C1F8E60 loads TOCR (FFD80000) into r2: no access through it in the next straight-line instructions
+  8C1F8EB6 loads TCNT2 (FFD80024) into r7: read TCNT2.l at 8C1F8EBC; read TCNT2.l at 8C1F8ECA
+  8C1F8EB8 loads TCR2 (FFD80028) into r3: read TCR2.w at 8C1F8EC0; read TCR2.w at 8C1F8ECE
+  8C1F8F1E loads TSTR (FFD80004) into r2: read TSTR.b at 8C1F8F22; write TSTR.b at 8C1F8F28
+  8C1F8F30 loads TCNT0 (FFD8000C) into r3: write TCNT0.l at 8C1F8F34; write TCOR0.l at 8C1F8F38
+  8C1F8F3C loads TCR0 (FFD80010) into r1: write TCR0.w at 8C1F8F3E; read TCR0.w at 8C1F8F40; write TCR0.w at 8C1F8F44
+  8C1F8F8C loads TSTR (FFD80004) into r1: read TSTR.b at 8C1F8F8E; write TSTR.b at 8C1F8F92
+  8C1F8F96 loads TCNT0 (FFD8000C) into r2: write TCNT0.l at 8C1F8F9E; write TCOR0.l at 8C1F8FA2
+  8C1F8F9A loads TCR0 (FFD80010) into r8: write TCR0.w at 8C1F8FA6 <- 0000; read TCR0.w at 8C1F8FA8; write TCR0.w at 8C1F8FAC; read TCR0.w at 8C1F8FB2; read TCR0.w at 8C1F8FB6; write TCR0.w at 8C1F8FBA
+  8C1F8FBE loads TSTR (FFD80004) into r1: read TSTR.b at 8C1F8FC0; write TSTR.b at 8C1F8FC4
+  8C1F9008 loads TCR0 (FFD80010) into r1: no access through it in the next straight-line instructions
+  8C1F9032 loads TSTR (FFD80004) into r11: write TSTR.b at 8C1F9038
+  8C1F9036 loads TOCR (FFD80000) into r1: write TOCR.b at 8C1F903C
+  8C1F9048 loads TCR0 (FFD80010) into r1: read TCR0.w at 8C1F904E; read TCR0.w at 8C1F9050; write TCR0.w at 8C1F9058
+  8C1F905E loads TCNT2 (FFD80024) into r12: write TCNT2.l at 8C1F906A <- 00BE41F0; read TCNT2.l at 8C1F907C
+  8C1F9066 loads TCOR2 (FFD80020) into r2: write TCOR2.l at 8C1F906C
+  8C1F9068 loads TCR2 (FFD80028) into r8: write TCR2.w at 8C1F906E; read TCR2.w at 8C1F9070; write TCR2.w at 8C1F9076; read TCR2.w at 8C1F9082; read TCR2.w at 8C1F9084; write TCR2.w at 8C1F9088
+  8C1F90EA loads TSTR (FFD80004) into r9: read TSTR.b at 8C1F90F0; write TSTR.b at 8C1F90F4; write TSTR.b at 8C1F9106 <- 00
+  accesses seen, by register: TCNT0 0 read 3 write, TCNT1 0 read 3 write, TCNT2 9 read 1 write, TCOR0 0 read 3 write, TCOR1 0 read 3 write, TCOR2 2 read 1 write, TCR0 7 read 8 write, TCR1 0 read 7 write, TCR2 6 read 4 write, TOCR 0 read 1 write, TSTR 16 read 18 write
+
+== cdda-magforce-stack-round-1/retail-native-cdda-4cb9553b3834.kui
+KUIRUN1 module, payload 364076 bytes at 8C010000: 364,140 bytes, SHA-256 6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f, label 4cb9553b3834, CRC32 AE6C8BF6
+the stage's jump into bootstrap 2 (end of kui_retail_bootstrap_enter): 8C033F26
+aligned words naming a TMU register or IPRA: 51; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C023A32 loads TSTR (FFD80004) into r1: no access through it in the next straight-line instructions
+  8C023ADE loads TCR1 (FFD8001C) into r1: no access through it in the next straight-line instructions
+  8C023C06 loads TCR2 (FFD80028) into r1: no access through it in the next straight-line instructions
+  8C0383A4 loads TCNT0 (FFD8000C) into r1: no access through it in the next straight-line instructions
+  8C03EBF4 loads TCOR0 (FFD80008) into r1: read TCOR0.l at 8C03EBF6; read TCR0.w at 8C03EBFA; read TSTR.b at 8C03EBFE; read TCNT0.l at 8C03EC02
+  8C03F304 loads TCOR0 (FFD80008) into r1: read TCOR0.l at 8C03F306; read TCR0.w at 8C03F30A; read TSTR.b at 8C03F30E; read TCNT0.l at 8C03F312
+  8C03F366 loads TCNT0 (FFD8000C) into r12: no access through it in the next straight-line instructions
+  8C03F52E loads TCNT0 (FFD8000C) into r8: read TCNT0.l at 8C03F53A
+  8C03F86A loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C03F86C
+  8C03FC56 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C03FC5C
+  8C040494 loads TCOR0 (FFD80008) into r1: read TCOR0.l at 8C040496; read TCR0.w at 8C04049A; read TSTR.b at 8C04049E; read TCNT0.l at 8C0404A2
+  8C040C8C loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C040C8E
+  8C040EE0 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C040EE8
+  8C041160 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C041168
+  8C0440FE loads TSTR (FFD80004) into r3: read TSTR.b at 8C044106
+  8C0441D8 loads TSTR (FFD80004) into r11: write TSTR.b at 8C0441DE
+  8C0442AE loads IPRA (FFD00004) into r12: read IPRA.w at 8C0442B4; read IPRA.w at 8C0442C6; write IPRA.w at 8C0442CE
+  8C0442D2 loads TSTR (FFD80004) into r13: read TSTR.b at 8C0442DC
+  8C0442D6 loads TCOR0 (FFD80008) into r0: read TCOR0.l at 8C0442D8; read TCR0.w at 8C0442DA
+  8C0442FE loads TCNT0 (FFD8000C) into r0: read TCNT0.l at 8C044302
+  8C044332 loads TSTR (FFD80004) into r0: write TSTR.b at 8C044338
+  8C04433E loads IPRA (FFD00004) into r1: read IPRA.w at 8C044344; read IPRA.w at 8C044352; write IPRA.w at 8C04435A
+  8C0443D6 loads TSTR (FFD80004) into r0: write TSTR.b at 8C0443DC
+  8C044404 loads TSTR (FFD80004) into r1: write TSTR.b at 8C044406
+  8C0444BE loads TSTR (FFD80004) into r1: read TSTR.b at 8C0444C6
+  8C0444CA loads IPRA (FFD00004) into r1: read IPRA.w at 8C0444D0
+  8C0444E6 loads TCR2 (FFD80028) into r7: read TCR2.w at 8C0444E8
+  8C044504 loads TCR1 (FFD8001C) into r2: read TCR1.w at 8C044506
+  8C044542 loads TCOR2 (FFD80020) into r0: no access through it in the next straight-line instructions
+  8C044564 loads TCR1 (FFD8001C) into r2: read TCR1.w at 8C044566
+  8C0445CA loads TCOR1 (FFD80014) into r0: no access through it in the next straight-line instructions
+  8C044684 loads IPRA (FFD00004) into r2: read IPRA.w at 8C04468A; write IPRA.w at 8C044690
+  8C0460C4 loads TCOR0 (FFD80008) into r1: read TCOR0.l at 8C0460C6; read TCR0.w at 8C0460CA; read TSTR.b at 8C0460CE; read TCNT0.l at 8C0460D2
+  8C046226 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C04622E
+  8C046274 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C046278
+  8C046414 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C046418
+  8C0464C6 loads TCNT0 (FFD8000C) into r13: read TCNT0.l at 8C0464C8; read TCNT0.l at 8C0464D2
+  8C046E6A loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C046E6E
+  8C04701E loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C047024
+  8C047316 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C047322
+  8C047394 loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C047396
+  8C0476BA loads TCNT0 (FFD8000C) into r11: read TCNT0.l at 8C0476CA; read TCNT0.l at 8C0476D0
+  8C047758 loads TCNT0 (FFD8000C) into r12: read TCNT0.l at 8C04775C; read TCNT0.l at 8C047762
+  8C047876 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C04787C
+  8C047A7E loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C047A84
+  8C049AE8 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C049AEE
+  8C049F62 loads TCOR0 (FFD80008) into r1: read TCOR0.l at 8C049F64; read TCR0.w at 8C049F68; read TSTR.b at 8C049F6C
+  8C049F8E loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C049F94
+  8C049FA4 loads TSTR (FFD80004) into r1: read TSTR.b at 8C049FA6; read TCNT0.l at 8C049FAE
+  8C04A0F4 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C04A0F6
+  8C04A122 loads TSTR (FFD80004) into r1: read TSTR.b at 8C04A124; read TCNT0.l at 8C04A12A
+  8C04B540 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C04B542
+  8C0570AE loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C0570B0
+  8C058A3C loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C058A40
+  8C05AEAA loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C05AEAC
+  8C05C838 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C05C83C
+  8C05ECA6 loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C05ECA8
+  8C060634 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C060638
+  8C062AA2 loads TCNT0 (FFD8000C) into r3: read TCNT0.l at 8C062AA4
+  8C064430 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C064434
+  accesses seen, by register: IPRA 6 read 3 write, TCNT0 40 read 0 write, TCOR0 6 read 0 write, TCR0 6 read 0 write, TCR1 2 read 0 write, TCR2 1 read 0 write, TSTR 10 read 4 write
+
+== mods/retail-native-dual-f8807.kui
+KUIRUN1 module, payload 290040 bytes at 8C010000: 290,104 bytes, SHA-256 09c1480c6c470166b3e584f54218d98679ef4a34a8765d47bde4d2187889481a, label f8807cb16561, CRC32 9B37B199
+the stage's jump into bootstrap 2 (end of kui_retail_bootstrap_enter): 8C02EEAE
+aligned words naming a TMU register or IPRA: 15; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C02030A loads TSTR (FFD80004) into r1: no access through it in the next straight-line instructions
+  8C0203B6 loads TCR1 (FFD8001C) into r1: no access through it in the next straight-line instructions
+  8C0204DE loads TCR2 (FFD80028) into r1: no access through it in the next straight-line instructions
+  8C0314C0 loads TCNT0 (FFD8000C) into r1: no access through it in the next straight-line instructions
+  8C03F444 loads TCOR0 (FFD80008) into r1: read TCOR0.l at 8C03F446; read TCR0.w at 8C03F44A; read TSTR.b at 8C03F44E; read TCNT0.l at 8C03F452
+  8C03F4FA loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C03F4FC
+  8C040240 loads TCNT0 (FFD8000C) into r1: read TCNT0.l at 8C040242
+  8C045E76 loads TCNT0 (FFD8000C) into r13: no access through it in the next straight-line instructions
+  8C04762C loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C04762E
+  8C04995A loads TCNT0 (FFD8000C) into r13: no access through it in the next straight-line instructions
+  8C04B110 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C04B112
+  8C04D43E loads TCNT0 (FFD8000C) into r13: no access through it in the next straight-line instructions
+  8C04EBF4 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C04EBF6
+  8C050F22 loads TCNT0 (FFD8000C) into r13: no access through it in the next straight-line instructions
+  8C0526D8 loads TCNT0 (FFD8000C) into r2: read TCNT0.l at 8C0526DA
+  accesses seen, by register: TCNT0 7 read 0 write, TCOR0 1 read 0 write, TCR0 1 read 0 write, TSTR 1 read 0 write
+
+== mods/retail-physical-f8807.kui
+KUIRUN1 module, payload 76272 bytes at 8C010000: 76,336 bytes, SHA-256 2791f9052bc89fb87103eff71608f3c8e7ab9d04ab470154a43d1b3f21af199f, label f8807cb16561, CRC32 6A85A797
+the stage's jump into bootstrap 2 (end of kui_retail_bootstrap_enter): 8C0131C6
+aligned words naming a TMU register or IPRA: 0; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  accesses seen, by register: none
+
+== probe/std-9e3295.kui
+KUIRUN1 module, payload 237752 bytes at 8C010000: 237,816 bytes, SHA-256 13791d32f34d65978f489ffd1fdb16a40fb9f6df8da52a2dc8d1f0ba3b1465a8, label 9e3295bcfaec, CRC32 C3CA9562
+the stage's jump into bootstrap 2 (end of kui_retail_bootstrap_enter): 8C02C50A
+aligned words naming a TMU register or IPRA: 4; at unaligned offsets: 0; `mov #-40,Rn; shll16 Rn` sequences: 0
+  8C01EB9E loads TSTR (FFD80004) into r1: no access through it in the next straight-line instructions
+  8C01EC4A loads TCR1 (FFD8001C) into r1: no access through it in the next straight-line instructions
+  8C01ED72 loads TCR2 (FFD80028) into r1: no access through it in the next straight-line instructions
+  8C02E8F4 loads TCNT0 (FFD8000C) into r1: no access through it in the next straight-line instructions
+  accesses seen, by register: none
+

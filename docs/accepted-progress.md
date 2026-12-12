@@ -134,7 +134,8 @@ Five slots from build `4cb9553b3834`, K-UI `70cec325e38a`
 ([delivery and result](cdda-magforce-stack-round-1-delivery.md)).
 MagForce Racing (E) now starts and plays music (20.6 s, 0 dry); it goes
 to its demo at the main menu, as the US disc does with CD music Off
-(under study). KOF unchanged. The Sega Extreme Sports control stopped
+(the cause is K-UI's leftover timer reload, not the reader:
+[study](cdda-magforce-title-demo-study.md)). KOF unchanged. The Sega Extreme Sports control stopped
 once on the 0x100 page, after its loading screen: the game's own
 fatal-error exit, cause not established. Two more launches on this build
 played 101.2 s and 189.0 s, 0 dry; the owner could not repeat the stop,

@@ -1,0 +1,39 @@
+TMU2 model: 12468720 ticks a second (Pck/4); one 60 Hz frame = 207812 ticks
+
+== E 697-T40207D-50-MAGFORCE-RACING
+divide routines 8C01650C and 8C016658 checked against Python on 306 cases: equal
+TMU2 set-up as the program calls it (prescaler routine 8C0788C0 with r4 = 0, then start routine 8C0787F0),
+  starting from TCR2 0020, TCOR2 00BE41F0, TSTR 00: writes TSTR.b <- 00, TCR2.w <- 0020, TSTR.b <- 00, TOCR.b <- 00, TSTR.b <- 04
+  after it: TCR2 0020, TSTR 04, TCOR2 00BE41F0 (TCOR2 and TCNT2 are not written)
+reset values: TCOR2 FFFFFFFF, TCNT2 FFFFFFFF:
+  the clock across the first underflow (half a frame each side): +16 ms
+  title entered at 5.00 s: demo branch 60.17 s after entry; screen faded out 60.78 s after entry
+TCOR2 FFFFFFFF, TCNT2 left at 00400000:
+  the clock across the first underflow (half a frame each side): +16 ms
+  title entered at 5.00 s: demo branch 60.17 s after entry; screen faded out 60.78 s after entry
+K-UI's values: TCOR2 00BE41F0, TCNT2 left at 00400000:
+  the clock across the first underflow (half a frame each side): +342616 ms
+  title entered at 1.29 s (next underflow 0.05 s later): demo branch 0.07 s after entry; screen faded out 0.68 s after entry
+  title entered at 1.04 s (next underflow 0.30 s later): demo branch 0.32 s after entry; screen faded out 0.93 s after entry
+  title entered at 0.74 s (next underflow 0.60 s later): demo branch 0.62 s after entry; screen faded out 1.23 s after entry
+  title entered at 0.44 s (next underflow 0.90 s later): demo branch 0.90 s after entry; screen faded out 1.52 s after entry
+  title entered at 0.35 s (next underflow 0.99 s later): demo branch 1.00 s after entry; screen faded out 1.62 s after entry
+
+== U 698-T40208N-MAGFORCE-RACING
+divide routines 8C01650C and 8C016658 checked against Python on 306 cases: equal
+TMU2 set-up as the program calls it (prescaler routine 8C07833C with r4 = 0, then start routine 8C07826C),
+  starting from TCR2 0020, TCOR2 00BE41F0, TSTR 00: writes TSTR.b <- 00, TCR2.w <- 0020, TSTR.b <- 00, TOCR.b <- 00, TSTR.b <- 04
+  after it: TCR2 0020, TSTR 04, TCOR2 00BE41F0 (TCOR2 and TCNT2 are not written)
+reset values: TCOR2 FFFFFFFF, TCNT2 FFFFFFFF:
+  the clock across the first underflow (half a frame each side): +16 ms
+  title entered at 5.00 s: demo branch 60.17 s after entry; screen faded out 60.78 s after entry
+TCOR2 FFFFFFFF, TCNT2 left at 00400000:
+  the clock across the first underflow (half a frame each side): +16 ms
+  title entered at 5.00 s: demo branch 60.17 s after entry; screen faded out 60.78 s after entry
+K-UI's values: TCOR2 00BE41F0, TCNT2 left at 00400000:
+  the clock across the first underflow (half a frame each side): +342616 ms
+  title entered at 1.29 s (next underflow 0.05 s later): demo branch 0.07 s after entry; screen faded out 0.68 s after entry
+  title entered at 1.04 s (next underflow 0.30 s later): demo branch 0.32 s after entry; screen faded out 0.93 s after entry
+  title entered at 0.74 s (next underflow 0.60 s later): demo branch 0.62 s after entry; screen faded out 1.23 s after entry
+  title entered at 0.44 s (next underflow 0.90 s later): demo branch 0.90 s after entry; screen faded out 1.52 s after entry
+  title entered at 0.35 s (next underflow 0.99 s later): demo branch 1.00 s after entry; screen faded out 1.62 s after entry
