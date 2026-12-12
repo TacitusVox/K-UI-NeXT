@@ -268,7 +268,13 @@ static struct {
     uint32_t frame_address,frame_pr,frame_sr;
 #endif
 } state;
+#if KUI_TOY_CDDA_SHARE
+#if !KUI_TOY_CDDA_SLIM || !KUI_TOY_SUITE_MODE
+#error "KUI_TOY_CDDA_SHARE needs the builds in which reader_only() is the constant true"
+#endif
+#else
 static uint32_t captured[TX_WORDS];
+#endif
 static uint32_t receivers[48];
 #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
@@ -293,11 +299,30 @@ static union {
         uint8_t reserved[2048];
         struct kui_native_return_controller_workspace controller;
     } terminal;
+#if KUI_TOY_CDDA_SHARE
+    /* Room round 2 (SHARE): arm's ranges, then play's chain copy, then the
+     * report's workspace. Their lives never overlap: arm runs before any
+     * hook, chain() only under the hooks, and the report never returns
+     * (docs/cdda-room-round-2-spec.md). */
+    uint32_t chain_copy[TX_WORDS];
+    struct kui_vmu_native_lifetime_range arm_ranges[KUI_VMU_NATIVE_LIFETIME_RANGES];
+#endif
 } issued_chain_storage;
 #define issued_chain issued_chain_storage.bytes
 _Static_assert(sizeof(issued_chain_storage)==ISSUED_CHAIN_BYTES,
     "Terminal Maple workspace fits the retired issued chain");
+#if KUI_TOY_CDDA_SHARE
+#define captured issued_chain_storage.chain_copy
+#define protected_ranges issued_chain_storage.arm_ranges
+_Static_assert(sizeof(captured)==ISSUED_CHAIN_BYTES &&
+    sizeof(protected_ranges)<=ISSUED_CHAIN_BYTES &&
+    offsetof(__typeof__(issued_chain_storage),terminal.controller)==2048u,
+    "Room round 2: the three share the terminal's block as laid out today");
+#endif
 #else
+#if KUI_TOY_CDDA_SHARE
+#error "KUI_TOY_CDDA_SHARE needs the builds in which reader_only() is the constant true"
+#endif
 static _Alignas(32) uint8_t issued_chain[ISSUED_CHAIN_BYTES];
 #endif
 static struct kui_vmu_volatile_chain_frame chain_frames[KUI_VMU_VOLATILE_CHAIN_FRAMES];
@@ -318,7 +343,9 @@ enum native_controller_pending {
     NATIVE_CONTROLLER_IDLE=0u,NATIVE_CONTROLLER_PREPARED=1u,NATIVE_CONTROLLER_CAPTURED=2u,
     NATIVE_CONTROLLER_STOPPED=3u
 };
+#if !KUI_TOY_CDDA_SHARE
 static struct kui_vmu_native_lifetime_range protected_ranges[KUI_VMU_NATIVE_LIFETIME_RANGES];
+#endif
 static unsigned protected_count;
 static struct kui_vmu_native_lifetime_plan lifetime_plan NATIVE_METADATA_OBJECT(lifetime);
 #if KUI_SMASH_NATIVE_MENU
