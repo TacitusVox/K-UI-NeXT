@@ -1,0 +1,28 @@
+$ python3 -B docs/evidence/cdda-magforce-stack-2026-12-11/hook_model.py build/magforce-new
+the hook: 8C0073E8, 264 bytes; its second check's two words at 8C0074E4: 0CFF0100 0D000000; the installer's stack top 8CE6B260
+A. the hook as linked (the accepted reader):
+  MagForce E, the heap call: 0C15BD48: refused, fault 11
+  MagForce E, the lowest entry stack: 0C15A99C: refused, fault 11
+  MagForce U, the heap call: 0C15B768: refused, fault 11
+  the IP window's low end: 0C008100: admitted
+  the IP window's high end: 0C00F400: admitted
+  Unreal Tournament E: 0CFFFE6C: admitted
+B. the same bytes, the two words holding MagForce E's game window 0C093420 0C600000:
+  MagForce E, the heap call: 0C15BD48: admitted
+  MagForce E, the lowest entry stack: 0C15A99C: admitted
+  the window's low end: 0C093420: admitted
+  4 below it: 0C09341C: refused, fault 11
+  the window's high end (the pool's start): 0C600000: admitted
+  4 above it: 0C600004: refused, fault 11
+  the IP window's low end: 0C008100: admitted
+  the IP window's high end: 0C00F400: admitted
+  4 above the IP window: 0C00F404: refused, fault 11
+  inside the loaded file: 0C080000: refused, fault 11
+  inside the lease: 0C600040: refused, fault 11
+  inside the stage: 0CE10000: refused, fault 11
+  the top of RAM (Unreal Tournament's place): 0CFFFE6C: refused, fault 11
+C. the same, MagForce U's game window 0C092E48 0C600000:
+  MagForce U, the heap call: 0C15B768: admitted
+  4 below the low end: 0C092E44: refused, fault 11
+378 model runs; PASS
+rc=0

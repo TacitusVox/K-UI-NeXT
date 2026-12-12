@@ -1,0 +1,15 @@
+python3 tests/test_toy_cdda_page_layout.py
+PASS Test 103 PAGE scripts: the auxiliary script is the shared one plus 16 lines; the worker script is the compact one plus its symbol
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -Iinclude \
+ -DKUI_NATIVE_GENERAL_LEAN_LAYOUT=1 -DKUI_NATIVE_BACKGROUND_COMPACT=1 -DKUI_NATIVE_BACKGROUND_MAP160=1 \
+ -DKUI_NATIVE_DUAL_READERS=1 -DKUI_NATIVE_READAHEAD=1 -DKUI_TOY_SUITE_MODE=66 -DKUI_TOY_WIRE_STREAM=1 \
+ -DKUI_TOY_CDDA_ROOM=1 -DKUI_TOY_CDDA_PAGE=1 -DKUI_TOY_WIRE_WHOSE=1 tests/test_toy_cdda_page_relocate.c \
+ src/core/vmu_native_relocate.c src/core/hash.c src/core/data.c -o build/magforce-new/test-toy-cdda-page-relocate
+ASAN_OPTIONS=detect_leaks=0 build/magforce-new/test-toy-cdda-page-relocate build/magforce-new/native-ra-aux.bin \
+ build/magforce-new/native-ra-aux.reloc build/magforce-new/native-worker.bin build/magforce-new/native-worker.reloc
+FAIL tests/test_toy_cdda_page_relocate.c:135: word(e,36u)==lease+p2+span-WORKER_STACK
+  auxiliary at lease 0x8c40e000: front page 0x8c420000, header 0x8c421000, visit 0x8c427238, probe's word 0x8c427238, 1915 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  auxiliary at lease 0x8c40c000: front page 0x8c41e000, header 0x8c41f000, visit 0x8c425238, probe's word 0x8c425238, 1915 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+  auxiliary at lease 0x8c410000: front page 0x8c422000, header 0x8c423000, visit 0x8c429238, probe's word 0x8c429238, 1915 bytes of the page used, 1 fixed-up words in it, 8 words that name its code
+make: *** [Makefile.vmu-native-toy-suite:1352: toy-wire-linked-check] Error 1
+rc=2

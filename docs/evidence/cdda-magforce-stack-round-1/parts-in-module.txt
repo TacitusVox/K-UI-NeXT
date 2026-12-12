@@ -1,0 +1,11 @@
+$ python3 docs/evidence/cdda-sci-route-rebind-2026-12-11/parts_in_module.py build/magforce-new/retail-toy-test-105.kui f44a296bc308 4cb9553b3834 build/wait-all-new/resident-sci.bin build/wait-all-new/resident-legacy.bin build/wait-all-new/native-worker.bin build/wait-all-new/native-worker.reloc build/wait-all-new/native-ra-aux.bin build/wait-all-new/native-ra-aux.reloc
+resident-sci.bin (15868 bytes) at module offset 0x45b68: 11 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x49964: 11 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x4d760: 11 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x5155c: 11 bytes differ in 2 runs; 2 runs are the label; other runs: none
+resident-legacy.bin (15124 bytes) at module offset 0x55358: 11 bytes differ in 2 runs; 2 runs are the label; other runs: none
+native-worker.bin (51840 bytes) at module offset 0x25ac0: 22 bytes differ in 4 runs; 4 runs are the label; other runs: none
+native-worker.reloc (7080 bytes) at module offset 0x32540: 35 bytes differ in 2 runs; 0 runs are the label; other runs: 0x24-0x45 0x46-0x48
+native-ra-aux.bin (30656 bytes) at module offset 0x34100: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+native-ra-aux.reloc (2688 bytes) at module offset 0x3b8c0: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+rc=0

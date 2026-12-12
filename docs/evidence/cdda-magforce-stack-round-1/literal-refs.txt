@@ -1,0 +1,70 @@
+$ python3 -B docs/evidence/cdda-magforce-stack-2026-12-11/literal_refs.py build/magforce-new build/wait-all-new
+recipe switches: TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TOP_STACK=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1
+input retail-toy-test-105.kui: 364,140 bytes, SHA-256 6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f
+input resident-sci.elf: 183,036 bytes, SHA-256 e82b891574af315214931f0425b27d31fd8e1d5ead7bc043a1599b4a6effa39c
+input resident-sci.bin: 15,868 bytes, SHA-256 ca9bf87c5a7022b9a1528a338f35a672f4d3231eaea5e8198ef36b5e123dd262
+input resident-legacy.elf: 174,332 bytes, SHA-256 7a75f4e36eaf14a80e2fa41063528db2d1a812aa8c6f9156db1120eba9fb4dc4
+input resident-legacy.bin: 15,124 bytes, SHA-256 7f3757ba4538cff99c89dfd1784a4ba6205a7c6ce06fe9151b93aa9811b4a9c9
+input native-worker.bin: 51,840 bytes, SHA-256 fbcebb39bf2172c799f38aa456a1aed160ceb2e9630df4b3b20ac2028407c55d
+input native-ra-aux.bin: 30,656 bytes, SHA-256 c17ba6c82b5d3bec9828c57cf0f557e0eb9c4aece2ab8da5c65bc34e90fdc903
+input stage.elf: 1,489,200 bytes, SHA-256 cf43c1131bc076f4487a6eea3c0a3672e7015dbdeddb0a3ac75e7eb3718d3c55
+input stage.bin: 355,884 bytes, SHA-256 5ddb0e7cb48701a1bdbfab53bbfaa2b04f5e7916d8627da72c358a9e2e036b91
+the low reader's label: BUILD 4cb9553b3834
+resident-sci.bin sits whole in the module: at offset 285544 (4 time(s))
+resident-legacy.bin sits whole in the module: at offset 349016 (1 time(s))
+native-worker.bin sits whole in the module: at offset 154304 (1 time(s))
+native-ra-aux.bin sits whole in the module: at offset 213248 (1 time(s))
+the module holds the stage's first 4,096 bytes 1 time(s) (the stage is stored packed or in pieces if 0)
+
+== resident-sci
+linked bytes 8C004000..8C007DFC (15,868 in the file); variables from 8C007E00: 4 bytes free; memory ends 8C007E80
+the heap hook: 8C0073E8..8C0074F0 (264 bytes); the return hook: 8C00750C; resume offset 0xa4
+the control block: 8C007E20, 56 bytes; the heap original: 8C007E60, 32 bytes; between them 8 bytes of padding
+markers: __kui_native_owner_stack_ip_hook, __kui_native_owner_stack_top_hook
+  IP low 0C008100: 1 word(s) in the hook at 8C0074DC (1 at any alignment); 1 aligned word(s) in the whole reader
+  IP high 0C00F400: 1 word(s) in the hook at 8C0074E0 (1 at any alignment); 1 aligned word(s) in the whole reader
+  top low 0CFF0100: 1 word(s) in the hook at 8C0074E4 (1 at any alignment); 1 aligned word(s) in the whole reader
+  top high 0D000000: 1 word(s) in the hook at 8C0074E8 (1 at any alignment); 2 aligned word(s) in the whole reader
+  the pair: 8C0074E4 and 8C0074E8, adjacent, in the cache line 8C0074E0..8C0074FF
+  loads of top low (8C0074E4): 1 in the hook at 8C0074AC (D00D); 1 in the whole reader (every halfword read as code)
+  loads of top high (8C0074E8): 1 in the hook at 8C0074B2 (D00D); 1 in the whole reader (every halfword read as code)
+  word loads (mov.w) that read inside the pair: 0; mova of either word: 0 (the whole reader, every halfword read as code)
+  the second check, as linked:
+    8C0074AC: D00D  mov.l low,r0
+    8C0074AE: 3102  cmp/hs r0,r1
+    8C0074B0: 8B02  bf (fault 11)
+    8C0074B2: D00D  mov.l high,r0
+    8C0074B4: 3106  cmp/hi r0,r1
+    8C0074B6: 8BC0  bf (stack admitted)
+    the first branch goes to 8C0074B8 (the next instruction: mov #11,r1 = E10B); the second to 8C00743A, 0x52 into the hook
+  the line 8C0074E0: 0C00F400 0CFF0100 0D000000 8C00750C 2139D305 E3E02239 01A32139 31227120
+
+== resident-legacy
+linked bytes 8C004000..8C007B14 (15,124 in the file); variables from 8C007B20: 12 bytes free; memory ends 8C007BA0
+the heap hook: 8C0074B4..8C0075A8 (244 bytes); the return hook: 8C0075C4; resume offset 0xa4
+the control block: 8C007B40, 56 bytes; the heap original: 8C007B80, 32 bytes; between them 8 bytes of padding
+markers: __kui_native_owner_stack_ip_hook
+  IP low 0C008100: 1 word(s) in the hook at 8C00759C (1 at any alignment); 1 aligned word(s) in the whole reader
+  IP high 0C00F400: 1 word(s) in the hook at 8C0075A0 (1 at any alignment); 1 aligned word(s) in the whole reader
+  top low 0CFF0100: 0 word(s) in the hook at - (0 at any alignment); 0 aligned word(s) in the whole reader
+  top high 0D000000: 0 word(s) in the hook at - (0 at any alignment); 1 aligned word(s) in the whole reader
+  no second window: the hook holds 2 compare(s) of R1 against R0 (two for the IP window alone)
+
+who names the pair's two addresses (a word equal to either, in any alias, at any byte offset):
+  resident-sci.bin: 0 and 0
+  resident-legacy.bin: 0 and 0
+  native-worker.bin: 0 and 0
+  native-ra-aux.bin: 0 and 0
+  stage.bin: 4 and 4
+
+the stage: memory ends 8CED5228; the put-back block 8CE5B200, 76 bytes; its copy 8CE57360, 16016 bytes (4004 words from 8C004000: the pair is words 3385 and 3386, in the copy's code part, below the variables)
+  _kui_native_owner_stack_ok: 8CE016A0, 100 bytes
+  _kui_native_stack_in: 8CE001C0, 32 bytes
+  _kui_native_hook_putback_run: 8CE07090, 720 bytes
+  _native_arena_install: 8CE05014, 208 bytes
+  _kui_vmu_observe_stage_install: 8CE050E4, 484 bytes
+  _native_installer_stack: 8CE5B280, 65536 bytes
+
+resident-sci.bin against the earlier build (BUILD f44a296bc308; resident-sci.bin: 15,868 bytes, SHA-256 b8b0d113c4297d3d394d2184723786e5663a5be7fc194557d0e3eeab156cdda0): sizes 15868 and 15868, 11 bytes differ, offsets 0x3c96..0x3ca1, all inside the label ('BUILD 4cb9553b3834' for 'BUILD f44a296bc308')
+resident-legacy.bin against the earlier build (BUILD f44a296bc308; resident-legacy.bin: 15,124 bytes, SHA-256 a414faf86aa0f07a771e182ac37d85d8d598355e700f4be49d6c4f5f7b2a6e37): sizes 15124 and 15124, 11 bytes differ, offsets 0x3946..0x3951, all inside the label ('BUILD 4cb9553b3834' for 'BUILD f44a296bc308')
+rc=0

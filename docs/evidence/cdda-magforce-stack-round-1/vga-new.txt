@@ -1,0 +1,3 @@
+$ python3 tools/check_native_test_vga.py build/magforce-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc=0

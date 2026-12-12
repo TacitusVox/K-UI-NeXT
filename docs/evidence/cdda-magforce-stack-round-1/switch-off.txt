@@ -1,0 +1,10 @@
+Switch off (the accepted recipe, e6a7c70c3103's plus TOY_CDDA_WAIT_ALL=1, without TOY_GAME_STACK, BUILD_ID=f44a296bc308):
+before commit 1 (eb4ead62, clean worktree): dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db
+after commit 1 (4cb9553b): dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db
+accepted f44a296bc308 (docs/evidence/cdda-wait-all-round-1/retail-native-cdda-f44a296bc308.kui): dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db
+before = accepted
+after = accepted
+
+New (switch on, TOY_GAME_STACK=1, BUILD_ID=4cb9553b3834): 364140 bytes, 6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f
+payload 364076 bytes, CRC32 ae6c8bf6 (runtime-package-verify.txt)
+stage end: accepted 8CED4FA8, new 8CED5228 (+0x280); stage.bin 355884 bytes

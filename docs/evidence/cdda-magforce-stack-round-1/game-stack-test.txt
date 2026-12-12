@@ -1,0 +1,29 @@
+$ python3 tests/test_native_game_stack.py --build build/magforce-new
+PASS the window on the host: 17 cases (12 of the reference model, two clears, the load address, the other low reader, a reviewed plan), 153 with the aliases of the clear and of the pool
+PASS kui_native_stack_in in MagForce E's window 0C093420..0C600000 at 11 places, 66 with the aliases and an unaligned neighbour
+  MagForce E (697): 100,290 tried, 16,764 differ, 0 outside the rule
+  MagForce U (698): 100,296 tried, 16,770 differ, 0 outside the rule
+  Unreal Tournament E (1388; pool ends 8CFDD000): 100,494 tried, 1,707 differ, 0 outside the rule
+  a pool that ends at the relay stack top: 100,290 tried, 3,171 differ, 0 outside the rule
+  the same pool 32 bytes longer: 100,338 tried, 3,171 differ, 0 outside the rule
+  a pool that begins above the stage: 100,290 tried, 40,035 differ, 0 outside the rule
+  a pool that begins 0x100 above the file: 100,098 tried, 3 differ, 0 outside the rule
+  a pool that begins 0xFC above the file: 100,098 tried, 0 differ, 0 outside the rule
+  a pool that begins inside the file (Centipede, 131): 100,104 tried, 0 differ, 0 outside the rule
+  a pool past the end of RAM: 100,290 tried, 0 differ, 0 outside the rule
+  a pool outside RAM: 100,098 tried, 0 differ, 0 outside the rule
+  a file that ends 2 above a word boundary: 100,482 tried, 3,171 differ, 0 outside the rule
+PASS the sweep on the host: 1,203,168 stack pointers over 12 cases, 84,792 differ from today, each inside the window, from the stop at the hook to going on
+PASS the put-back's choice on the host (12 cases, 72 with the aliases and an unaligned neighbour): a game-window stack is put back in its window (INTACT, or RESTORED with the word back) where today's gives STACK; no window, IP and top window as today
+PASS markers: the stage carries the game window, the top window and the IP window; the SCI hook the top and IP windows; the legacy hook the IP window only
+PASS the pair: 8C0074E4 and 8C0074E8 in the SCI hook hold 0CFF0100 0D000000, loaded once each in the whole reader, at 8C0074AC and 8C0074B2 (the second check); the generated header names them; the generator proves the same pair
+PASS the SCI hook as linked refuses MagForce E's 0C15BD48 and 0C15A99C with fault 11; with the two words holding its window 0C093420 0C600000 it admits them and both ends, and refuses 4 outside either end, the lease, the stage, the loaded file and the top of RAM; the IP window's ends admitted in both states (288 runs, three aliases)
+PASS the stage's linked native_game_stack_low, native_game_stack_high and native_game_window give the reference model's window for its 17 cases (102 model runs, two seeds)
+PASS set and unset: each holds 8C0074E4 and AC0074E4 and the top window's two values; run in the SH model on every path: compare, two stores to the pair only, ocbp, compare; each refusal on the stage's page 2 with its detail (4753000n, 10, 11; 12, 13), before any store where it precedes them; set is called only from kui_native_hook_putback_run, unset only from kui_vmu_observe_stage_install
+PASS the pool installer asks the game question once (and the put-back once); native_arena_install does not ask it
+PASS (top-stack) resident-sci ends 8c007dfc, 4 bytes before its variables; control and heap original unchanged; both resume offsets 0xa4
+PASS (top-stack) the SCI hook admits the IP window's ends, UT's 0cfffe6c, 0cff0100 and 0d000000, and refuses with fault 11 outside both windows, in the relay stack and in the pool; the legacy hook refuses the top window (378 runs, three aliases)
+PASS (top-stack) the stage's linked predicate gives every installer case (234 with the aliases, two register seeds)
+PASS (top-stack) both installers pass the entry SP, pool start and pool size to the predicate and report 5 when it refuses
+PASS (top-stack) the put-back run carries both windows and calls kui_native_stack_in
+rc=0
