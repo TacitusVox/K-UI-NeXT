@@ -1,0 +1,11 @@
+The owner's words, 12 December 2026 (CST), with this STREAM.TXT:
+
+"Everything seemed to work great, with the exception of Jet Coaster
+Dream 2 which...I think the music worked? There was no video output
+though. I heard music and the buttons on my controller seemed to work"
+
+The report holds 8 slots: Coaster Works (US), Jet Coaster Dream 2,
+Boku no Tennis Jinsei, Bangai-O (US), Bangai-O (PAL), Toy Commander
+(PAL), POD SpeedZone (US), ChuChu Rocket. No slot for run 0, Jet
+Coaster Dream (J) on the CONTROL reader, and none for the optional
+Coaster Works (PAL) and Bakuretsu Muteki Bangaioh (J).
