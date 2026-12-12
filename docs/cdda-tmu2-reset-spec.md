@@ -1,10 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music reader: TMU2 set back before the game (spec)
 
-A written spec, 11 December 2026, 23:30 CST. Documentation only. The
+A written spec, 11 December 2026, 23:18 CST. Documentation only. The
 owner approved the build on 11 December: "Yes, build it on Opus high and
 run the count". The cause is in the
 [MagForce title study](cdda-magforce-title-demo-study.md).
+
+Built and delivered the same night as `5e4a7842d3c6`:
+[delivery record](cdda-tmu2-reset-round-1-delivery.md). The build
+found three statements here that do not hold as written (4.2's other
+timer literals, 2.4's "names", 4.2's "not in OFF's stage at all"); the
+record corrects them. The design is unchanged.
 
 Tags: [program], [code], [record], [design], [inference], as in the study.
 

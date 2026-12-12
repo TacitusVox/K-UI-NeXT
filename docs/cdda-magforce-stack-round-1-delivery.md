@@ -231,8 +231,9 @@ both Sega Extreme Sports (E) on `4cb9553b3834`:
   - K-UI's KallistiOS leaves a one-second reload there, so the game's
     clock jumps 5.7 minutes each second and the title's 60 s wait ends
     at once.
-- A fix is designed, not built: the reader's stage sets the two
-  registers before the game's bootstrap.
+- A fix was then built and delivered the same night, not yet run on
+  the console: the reader's stage sets the two registers before the
+  game's bootstrap ([TMU2 reset round 1](cdda-tmu2-reset-round-1-delivery.md)).
 
 ## Not established
 
