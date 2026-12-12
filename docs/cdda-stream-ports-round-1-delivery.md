@@ -1,0 +1,157 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# CD music: stream ports round 1, the port-split list (delivery)
+
+Built, read and packaged 12 December 2026 (CST). **Not run on a
+console.**
+
+- Study: [cdda-stream-ports-study.md](cdda-stream-ports-study.md).
+- Spec: [cdda-stream-ports-spec.md](cdda-stream-ports-spec.md).
+- Build checks: [evidence/cdda-stream-ports-round-1](evidence/cdda-stream-ports-round-1/README.md).
+- The owner's words: "Do commits A and B in one reader then run one
+  independent read on Opus at high" and "Yes, package on Opus medium".
+  One reader holds both behaviour changes, for one console round. That
+  departs from the letter of the one-behaviour-per-round rule, by the
+  owner's choice (spec, 5).
+
+## What changed
+
+One file: the CD music reader. K-UI stays `70cec325e38a`. Every other
+reader keeps its bytes.
+
+- Commits:
+  - `948759b9` A: the port-split list (switch `TOY_PORT_SPLIT`, needs
+    `TOY_CDDA_OUTPUT=1`) with four rows: Coaster Works (E) and (US),
+    Jet Coaster Dream 2 (J), Boku no Tennis Jinsei (J). The stage
+    rewrites the game's split call from 0/64/0 to 0/62/2.
+  - `87b0cf7e` B: the three Bangai-O rows (E, US, and Bakuretsu Muteki
+    Bangaioh J). The same rewrite, and the engine's 29 voice pairs
+    become 28 (three more edits each).
+  - `a74158d5`: tests only. `fbdac344`: the reader-inputs record.
+- The new reader [count]: build `87b0cf7e4123`, 365,052 bytes, SHA-256
+  `971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701`,
+  payload CRC32 `941D4D47`. Kept as
+  `evidence/cdda-stream-ports-round-1/retail-native-cdda-87b0cf7e4123.kui`.
+- Recipe: `99d6c6eb6b93`'s plus `TOY_PORT_SPLIT=1`
+  (`evidence/cdda-stream-ports-round-1/build.sh`).
+- Room [count]: the stage grew 616 bytes for A and 912 for A and B
+  (the spec estimated about 0.75 and 1.1 KiB; its stop rule was
+  2 KiB). Stage end `8CED5228` → `8CED55A8`, 174,680 bytes below
+  `8CF00000`. The worker is unchanged: 4,612 bytes stay free below its
+  stack.
+
+## Checks
+
+From the build record [program, count]. All outputs are in the
+evidence folder.
+- Switch off at label `99d6c6eb6b93`, in clean worktrees at four
+  commits: the accepted reader's bytes `81a6e354…`.
+- The other four readers' bytes are unchanged; 24 CE recipes, 0 differ.
+- Part by part against the baseline: low readers and the worker image
+  differ in the label only (the worker's fix-up table in its hash
+  words, as every round); auxiliary image and VMU profile identical.
+- The host test on synthetic cases and on all seven original programs,
+  with Bangai-O (US)'s VGA list in both orders: pass.
+- The linked test of the list (7 profiles, 30 edits, order, 5 applies,
+  stage end), and the three apply counts: pass.
+- K-UI `70cec325e38a`'s admission of this exact file (122 cases),
+  `runtime_package verify`, the VGA check and `make test-game-vga`,
+  `test-game-tv60`, `test-game-low-keep`: pass.
+- `check_gui_lines.py --installed-has 7b22fd20`: pass.
+- Placement of the 426 programs at the old and new stage end:
+  identical.
+- Known failures only, each also at the baseline: the page-relocate
+  test's line 135; the route re-bind test with its built-in sizes;
+  `make test-toy-test-switches` (the same six files at `9f1c5887` and
+  `fbdac344`). The TV 60 Hz test's "stage main does not read PDTRA"
+  shows on the B build only: one address word that the Bangai-O rows
+  moved decodes as a load, so the test's filter drops the real read.
+  `tv60-check.txt` reads it at the instruction level. It passes on A's
+  build and on the control.
+- Not done: the six readers of `tools/build_startup_fixes.py` were not
+  rebuilt. The read below found that the switch is undefined there, so
+  nothing of the block is compiled [code].
+
+### Where the spec was wrong
+
+From the build record. None changes the reader's behaviour.
+- 4.3: `readers.sh` does not build the start-up fix tool's six readers,
+  so it cannot show the copied stage file compiles to nothing there.
+- 6.3: the program's address is a constant propagated into the shared
+  VGA apply, not an argument of the list's apply. The linked test
+  checks it there.
+- 6.4: stage main cannot be "the control's apart from addresses": the
+  identify step is inlined into it by design.
+- 6.1: the host test takes fourteen paths from B on; at A it took
+  eight.
+- 6.2: the expected list leaves out the worker's fix-up table.
+
+### The independent read
+
+One read, on Opus at high effort, of A and B against the spec's
+sections 3 and 4. Nothing that would misbehave on a console.
+- Each row against `site-words.txt` and against the seven programs:
+  size, CRC-32, SHA-256, product, version, area slot and boot file
+  match. Every expected halfword is present. The split call's pattern
+  occurs once in each program, at the row's first edit [program].
+- Original against patched code in all seven: the call goes from
+  (0, 64, 0) to (0, 62, 2). Only the listed bytes change: 7 in each of
+  the four, 10 in each Bangai-O [program].
+- Bangai-O's three extra edits: the queue's limit, the direct routine's
+  base and the flush's rotation become 28. The game then uses ports
+  0..61 [program].
+- The header equals the memory-fit list's, apart from names and the
+  head comment, with every guard kept. With the switch off nothing of
+  the block is compiled. Only the CD music reader's recipe sets it
+  [code].
+- An apply fires only on an exact match. Every edit is checked before
+  any write, so no partial edit can be left. The apply runs at the
+  handoff, with the operand cache off, before the cache invalidation
+  and the jump to the game [code].
+- Nits: if a word changes between the identify step and the handoff,
+  the line shows but nothing is written (as memory-fit and low keep);
+  one Bangai-O loop still clears 29 toggle bytes, one more than used,
+  which is harmless.
+- Not checked by the read: that Bangai-O's library answers a 0 handle
+  safely at fade (taken from the study's `library-run.txt`); the
+  divide helper's remainder; the stage's other resume paths in
+  `retail_stage.S` (if one skipped the handoff, the edits would not
+  apply); the tests commit; the study's port-use claims for the four.
+
+## Delivered
+
+- `KUI-CD-Music-Stream-Ports-12DEC2026-1415-CST-87b0cf7e4123.zip`,
+  439,806 bytes, SHA-256
+  `4864d5e5e3aca3bca87182d9749c78ce4bae92f2da3b0553cd8c195927619b9e`.
+  - `KUI/apps/games/retail-native-cdda.kui`: the new reader.
+  - `KUI/SURVEY/STREAM.TXT`: blank, 100 slots, ID
+    `D16B471AA63775C55D62B05EF572E16B`, SHA-256 `21bf26b6…1d9c0f70`.
+  - `CONTROL/KUI/apps/games/retail-native-cdda.kui`: `99d6c6eb6b93`,
+    the accepted reader, its delivered bytes.
+  - `README.txt`, `INVENTORY.json`, `SHA256SUMS.txt`. Copies are in the
+    evidence folder as `package-*`.
+- No K-UI, no KUP, no updater catalog entry, no bank, no user data.
+- Packager: `evidence/cdda-stream-ports-round-1/package.py`.
+
+## The round
+
+Settings: Background loading New (X), CD music On, Virtual VMU Off; a
+cold boot each time; the report saved at the end of each run.
+- Run 0: Jet Coaster Dream (J) on the reader already on the card,
+  before the new reader is copied. Music expected, no line.
+- Runs 1 to 4 on the new reader: Coaster Works (US), Jet Coaster
+  Dream 2, Boku no Tennis Jinsei, Bangai-O (US). Each should show
+  `CD MUSIC PORTS:` and its product at launch.
+- Runs 5 to 7, optional: Coaster Works (E), Bangai-O (E), Bakuretsu
+  Muteki Bangaioh.
+- Controls: ChuChu Rocket, POD SpeedZone (US), Toy Commander (PAL), with
+  no line.
+- What each result would mean: spec, 9.3.
+
+## Not established
+
+- Nothing ran on a console.
+- None of the seven has played with CD music On. Whether Bangai-O's
+  lost voice pair can be heard. How the music's start fares under the
+  game's sound commands.
+- Only each disc's boot program was read.
+- Everything under "Not established" in the study and the spec stands.

@@ -6,6 +6,11 @@ Written 12 December 2026 (CST), from
 console.** For a build on Opus at high effort. The evidence is in
 [`evidence/cdda-stream-ports-2026-12-12/`](evidence/cdda-stream-ports-2026-12-12/README.md).
 
+**Built, read and delivered 12 December 2026** as reader `87b0cf7e4123`,
+A and B in one reader by the owner's choice; not yet run on a console.
+[Delivery record](cdda-stream-ports-round-1-delivery.md), with five places
+where the build found this spec wrong.
+
 Tags: [program] read in the game's or the driver's own code; [code] read
 in K-UI or reader source; [record]; [console]; [count]; [estimate];
 [inference]; [design] asked for here.
