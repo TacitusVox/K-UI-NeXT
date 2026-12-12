@@ -143,7 +143,7 @@ K-UI `70cec325e38a`, by the owner's usual check.
 | Slot | Disc | Result |
 |---|---|---|
 | 000 | KOF Dream Match 1999 (US), control | 85.4 s of music, 0 dry, 107 streams with TMU1. As before [count] |
-| 001 | Sega Extreme Sports (E), control | **Stopped in the game on the 0x100 page** (the game's exit, caught). Launch record only. "Had an issue" is all the owner said of it |
+| 001 | Sega Extreme Sports (E), control | **Stopped at the game's start on the 0x100 page** (the game's exit, caught): "Just after Bootstrap 2. Nothing special". Launch record only |
 | 002 | MagForce Racing (E) | **Starts and plays music:** 20.6 s, 0 dry, AUDIO64 1.90f, ring at `0xD040`, 5 PLAY and 4 PAUSE, 35 streams with TMU1, first error 0000. The owner: "seems to work but as soon as it hits the main menu ... it goes to the demo" |
 
 - **The game window works.** MagForce's clear began at `8C093320`, its
@@ -152,8 +152,10 @@ K-UI `70cec325e38a`, by the owner's usual check.
   One launch; the second cold boot of run 4 left no slot. [count]
 - **MagForce goes to its demo at the main menu.** The owner saw the same
   on the US disc with CD music Off, so it is not the CD music reader's
-  alone. Not studied. Whether the controller works in its menus was not
-  said. [record]
+  alone. The controller is seen: a press in the demo "kicks it back to
+  the main menu screen where it shows "press start" and then instantly
+  goes to the demo". "Only difference between PAL and NTSC is PAL could
+  at least load with CD music." Not studied. [record]
 - **MagForce (US) "does not work on the CD reader".** K-UI gives that
   program no record (the spec's 3.2), so a refusal is expected. What the
   owner saw was not said. [record]
@@ -169,7 +171,9 @@ K-UI `70cec325e38a`, by the owner's usual check.
     today's path; after the first heap call this build differs from
     `f44a296bc308` in nothing that still runs.
   - Open: the game's pool covers the retired stage's area, which is not
-    cleared and differs between builds and sessions; the lease; and the
+    cleared and differs between builds and sessions (Kanon left at its
+    start for memory K-UI had left behind, and the leftover clear does
+    not cover that area: a lead, not a finding); the lease; and the
     two builds since its one earlier run (9 December, `2169b7ca8619`,
     153.1 s, no stop), on neither of which it was run.
 - **`4cb9553b3834` is not accepted.** The spec's 5.3 reads a changed

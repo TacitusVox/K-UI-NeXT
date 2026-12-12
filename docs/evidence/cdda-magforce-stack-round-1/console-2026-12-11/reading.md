@@ -72,9 +72,22 @@ Input: program 1077, `1ST_READ.BIN`, 1,952,868 bytes, SHA-256
   `2169b7ca8619`, K-UI `1ea24df141e9`: 153.1 s of music, no stop. It was
   not run on `e6a7c70c3103` or `f44a296bc308`. [record]
 
+- **The stop came at the game's start:** "Just after Bootstrap 2.
+  Nothing special" (the owner, `owner-notes.txt`). On 9 December the
+  game started and played. [record]
+- **A precedent.** Kanon left at its start because it met memory K-UI
+  had left behind; the leftover clear fixed that for the range below the
+  stage. The retired stage's area was left as "a possible later step if
+  a game needs it; not designed"
+  ([cdda-leftover-memory-clear.md](../../../cdda-leftover-memory-clear.md),
+  "What it does not do"). Sega Extreme Sports's pool reaches that area,
+  and this build's stage holds different bytes there (it grew by
+  `0x280`). So a start-up check that reads heap memory it did not write
+  could pass on one build and fail on another. **This is a lead, not a
+  finding:** nothing here shows the game reads such memory. [inference]
+
 ## Not established
 
 - Which fatal check fired, and why.
 - Whether the stop repeats, and whether it comes on `f44a296bc308`, on
-  `2169b7ca8619` or with CD music Off.
-- When in the session it came.
+  `2169b7ca8619` or with CD music Off. The owner will run these.

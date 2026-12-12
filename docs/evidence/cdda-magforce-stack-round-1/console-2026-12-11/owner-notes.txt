@@ -12,7 +12,15 @@ Then, with STREAM.TXT:
 
 "I guess here's the survey file anyway"
 
-Not given: when in Sega Extreme Sports the page came and what was being
-played; whether the controller works in MagForce's menus; what the US
-MagForce disc showed with CD music On; which Background loading setting
-the US disc ran on with CD music Off.
+Asked when the Sega Extreme Sports page came, to repeat that disc on this
+reader, on CONTROL and with CD music Off, and whether the controller
+works in MagForce's menus, the owner answered the same evening:
+
+"1. Just after Bootstrap 2. Nothing special
+2.  I'll check those things soon
+3.  Controller kicks it back to the main menu screen where it shows
+"press start" and then instantly goes to the demo. Only difference
+between PAL and NTSC is PAL could at least load with CD music."
+
+Not given: what the US MagForce disc showed with CD music On; which
+Background loading setting the discs ran on with CD music Off.
