@@ -3,8 +3,8 @@
 
 Built, read and packaged 12 December 2026 (CST). Run on the console the
 same day: every game played its music; Jet Coaster Dream 2 showed no
-picture ([Console result](#console-result-12-december-2026)). Not yet
-accepted.
+picture ([Console result](#console-result-12-december-2026)). **Accepted
+by the owner 12 December**; Jet Coaster Dream 2 shelved.
 
 - Study: [cdda-stream-ports-study.md](cdda-stream-ports-study.md).
 - Spec: [cdda-stream-ports-spec.md](cdda-stream-ports-spec.md).
@@ -189,6 +189,20 @@ ID `D16B471AA63775C55D62B05EF572E16B`, 8 slots, every one build
 - **Not run:** Jet Coaster Dream (J) on CONTROL (run 0; no slot), and the
   optional Coaster Works (PAL) and Bakuretsu Muteki Bangaioh (J).
 - Bangai-O's lost voice pair: the owner noted nothing.
+
+## Accepted, 12 December 2026
+
+The owner, told the picture was not explained and asked whether to
+accept: "Yes accept it, I'm on a regular composite. I don't know that I've ever seen Jet Coaster Dream 2's picture, but this is kind of a side issue I suppose. Just leave it in a shelved section with the note that it's almost done. I think the issues in that game are aside from the CD audio work."
+- **`87b0cf7e4123` is the accepted CD music reader**; it supersedes
+  `99d6c6eb6b93`.
+- Coaster Works (US), Boku no Tennis Jinsei (J), Bangai-O (US) and
+  Bangai-O (PAL) count as playable with CD music. Coaster Works (PAL) and
+  Bakuretsu Muteki Bangaioh (J) take the same rows and are expected to
+  play by evidence; not run.
+- Jet Coaster Dream 2 is shelved, almost done: music plays, no picture on
+  the owner's composite cable ([shelved.md](shelved.md)).
+- Jet Coaster Dream (J) needs no row; it is still to be tried.
 
 ## Not established
 

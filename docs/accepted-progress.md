@@ -128,6 +128,26 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, stream ports round 1: on the console 12 December, 87b0cf7e4123, 2026-12-12
+
+Eight slots from build `87b0cf7e4123`, K-UI `70cec325e38a`
+([delivery and result](cdda-stream-ports-round-1-delivery.md)). The
+stage's port-split list (`TOY_PORT_SPLIT`) rewrites the sound split of
+seven exact programs from 0/64/0 to 0/62/2 before the game starts; for
+Bangai-O also 29 voice pairs to 28. Coaster Works (US) 66.0 s, Boku no
+Tennis Jinsei (J) 54.8 s, Bangai-O (US) 177.1 s and Bangai-O (PAL)
+43.8 s of music, each silent before; controls Toy Commander (PAL), POD
+SpeedZone (US) and ChuChu Rocket as before; none dry, no error. Jet
+Coaster Dream 2 (J) played 21.0 s of music with no picture on the
+owner's composite cable; cause not established, shelved
+([shelved.md](shelved.md)). Not run: Jet Coaster Dream (J), Coaster
+Works (PAL), Bakuretsu Muteki Bangaioh (J). The owner: "Yes accept it, I'm on a regular composite. I don't know that I've ever seen Jet Coaster Dream 2's picture, but this is kind of a side issue I suppose. Just leave it in a shelved section with the note that it's almost done. I think the issues in that game are aside from the CD audio work."
+**`87b0cf7e4123` is the accepted CD music reader,** SHA-256
+`971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701`,
+payload CRC32 `941D4D47`; it supersedes `99d6c6eb6b93`. Coaster Works
+(US), Boku no Tennis Jinsei and Bangai-O (US, PAL) count as playable
+with CD music.
+
 ## CD music reader, room round 2: on the console 12 December, 99d6c6eb6b93, 2026-12-12
 
 Four slots from build `99d6c6eb6b93`, K-UI `70cec325e38a`
