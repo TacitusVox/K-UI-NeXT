@@ -1,0 +1,62 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-MagForce-Stack-Round-1-11DEC2026-1825-CST-4cb9553b3834.zip",
+  "prepared": "2026-12-11 18:25 CST (America/Chicago)",
+  "round": "CD music: the game window for a first heap call on a stack in the game's own RAM (MagForce Racing), round 1 (docs/cdda-magforce-stack-spec.md)",
+  "source_commit": "4cb9553b383407feed9aec9f5368185b672fd100",
+  "source_commits": "4cb9553b (the game window), e57cdd70 (the reader-inputs record)",
+  "packaged_at": "b6ccf02124c18c49b57b6f242744694298a79404",
+  "decisions": "the owner, 11 December 2026 (CST): build the MagForce stack fix on Opus high and package the ZIP",
+  "gui": {
+    "build": "70cec325e38a",
+    "replaced": false,
+    "needs": "python3 tools/check_gui_lines.py --installed-has 7b22fd20: PASS; K-UI 70cec325e38a's production admission of this exact file (make test-games-native-cdda-route) and runtime_package verify: PASS"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 364140,
+      "sha256": "6b6f3400959d5545448f6301bb9bbeb881f175c4f7fb8f179a875d1e3770182f",
+      "runtime": {
+        "format": 1,
+        "build": "4cb9553b3834",
+        "payload_bytes": 364076,
+        "memory_bytes": 364076,
+        "crc32": "ae6c8bf6"
+      },
+      "status": "replaced: the CD music reader f44a296bc308 with the game window: at the first heap call, a caller's stack between the loaded file's end + 0x100 and the pool's start is admitted by setting the SCI low hook's two second-window words, put back by the pool installer. Stage only. Low readers and worker identical apart from the build label; the worker's relocation header differs in its hash words; auxiliary identical; stage end 8CED5228. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "at commit 4cb9553b383407feed9aec9f5368185b672fd100: make -f Makefile.vmu-native-toy-suite TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=1 TOY_WIRE_PACE=1 TOY_WIRE_IDLE=1 TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_STAND=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=0 TOY_CDDA_CARD=1 TOY_CDDA_YIELD=1 TOY_CDDA_OUTPUT=1 TOY_CDDA_VOLUME=1 TOY_CDDA_ADPCM=1 TOY_CDDA_SPARE=1 TOY_CDDA_AUDIO64=1 TOY_CDDA_RETURN=1 TOY_CDDA_LEND=1 TOY_CDDA_RESERVE=1 TOY_CDDA_WAIT=1 TOY_CDDA_PICKUP=1 TOY_CDDA_SLIM=1 TOY_CDDA_PAGE=1 TOY_WIRE_WHOSE=1 TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 TOY_HEAP_V201=1 TOY_LOW_KEEP=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1 TOY_GAME_STACK=1 BUILD_ID=4cb9553b3834 BUILD=build/magforce-new build/magforce-new/retail-toy-test-105.kui, packaged as retail-native-cdda.kui (f44a296bc308's recipe plus TOY_GAME_STACK=1)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "389f16e09af730c62b2b6c032bd07de51eeccc6c45f9d9216b9695a8f04581cf",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 4EEA392F9234289CBD140FED5D135DC8; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 363500,
+      "sha256": "dc73195526d9288cf8ab27ca2866236447670cfeff89371db1632572466d60db",
+      "runtime": {
+        "format": 1,
+        "build": "f44a296bc308",
+        "payload_bytes": 363436,
+        "memory_bytes": 363436,
+        "crc32": "224ac624"
+      },
+      "status": "only to go back: the CD music reader f44a296bc308 on the owner's card today, its exact delivered bytes (docs/evidence/cdda-wait-all-round-1)"
+    }
+  ],
+  "retained": {
+    "everything else": "K-UI 70cec325e38a (KUI/boot.kui and KUI/runtime.kui), every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "K-UI, updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 70cec325e38a",
+  "report_file": {
+    "id": "4EEA392F9234289CBD140FED5D135DC8",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}
