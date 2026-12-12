@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""docs/cdda-stream-ports-spec.md, check 6.1: the host test.
+
+Usage: test_game_port_split.py [1ST_READ IP ...]
+With no paths, or with a 1ST_READ.BIN and an IP.BIN for each row of the
+spec's table, in the table's order (Boku no Tennis Jinsei (J), Coaster
+Works (E), Coaster Works (US), Jet Coaster Dream 2 (J)). The originals are
+the owner's files and are never committed. Without them only the synthetic
+cases run."""
+import os, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CC = os.environ.get("CC", "cc")
+ROWS = 4
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) not in (0, 2 * ROWS):
+        sys.exit(__doc__)
+    with tempfile.TemporaryDirectory() as tmp:
+        binary = os.path.join(tmp, "game-port-split")
+        subprocess.run([CC, "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
+                        "-I", os.path.join(ROOT, "include"),
+                        os.path.join(ROOT, "src/core/hash.c"), os.path.join(ROOT, "src/core/data.c"),
+                        os.path.join(ROOT, "tests/test_game_port_split.c"), "-o", binary], check=True)
+        r = subprocess.run([binary] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        sys.stdout.write(r.stdout)
+        if r.returncode:
+            sys.exit("FAIL: test_game_port_split")
+    print("test_game_port_split: ok" + ("" if args else " (synthetic only)"))
+
+
+if __name__ == "__main__":
+    main()

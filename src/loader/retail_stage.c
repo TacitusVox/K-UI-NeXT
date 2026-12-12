@@ -361,6 +361,9 @@ static uint32_t exec_bytes;
 #if defined(KUI_GAME_LOW_KEEP) && KUI_GAME_LOW_KEEP && !KUI_NATIVE_GAME_VGA_STAGE
 #error "KUI_GAME_LOW_KEEP needs the VGA catalog's stage (docs/freestyle-low-keep-spec.md)"
 #endif
+#if defined(KUI_GAME_PORT_SPLIT) && KUI_GAME_PORT_SPLIT && !KUI_NATIVE_GAME_VGA_STAGE
+#error "KUI_GAME_PORT_SPLIT needs the VGA catalog's stage (docs/cdda-stream-ports-spec.md)"
+#endif
 static const uint8_t *resident_blob;
 static size_t resident_bytes;
 static uint32_t resident_limit;
@@ -1798,6 +1801,9 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #endif
 #if KUI_NATIVE_GAME_VGA_STAGE && KUI_GAME_LOW_KEEP
     native_low_keep_identify(ip, boot);
+#endif
+#if KUI_NATIVE_GAME_VGA_STAGE && KUI_GAME_PORT_SPLIT
+    native_port_split_identify(ip, boot);
 #endif
 #if KUI_WCE_PROBE && defined(KUI_RETAIL_CE)
     probe_stage_prepare(ip);

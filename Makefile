@@ -1833,6 +1833,15 @@ test-game-low-keep:
 
 test: test-game-low-keep
 
+# docs/cdda-stream-ports-spec.md, check 6.1: the port-split catalog (synthetic
+# cases; the owner's programs can be passed to tests/test_game_port_split.py
+# by hand).
+.PHONY: test-game-port-split
+test-game-port-split:
+	python3 tests/test_game_port_split.py
+
+test: test-game-port-split
+
 build/test-game-ram-patches: tests/test_game_ram_patches.c src/core/game_ram_patches.c include/kui/game_ram_patches.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/game_ram_patches.c tests/test_game_ram_patches.c -o $@
