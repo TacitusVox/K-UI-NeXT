@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: TMU2 set back before the game, round 1 (delivery)
 
-Built and packaged 11 December 2026 (CST). Not yet run on the console.
+Built and packaged 11 December 2026 (CST). Run on the console the same
+night: all three runs without a fault
+([Console result](#console-result-11-12-december-2026)). Not yet accepted.
 
 - Spec: [cdda-tmu2-reset-spec.md](cdda-tmu2-reset-spec.md).
 - The cause: [MagForce title study](cdda-magforce-title-demo-study.md).
@@ -165,9 +167,36 @@ How the result will be read (README and spec 5):
 - KOF changed: the change reaches more than TMU2.
 - EOS worse than on 9 December: stop using this reader and report.
 
+## Console result, 11-12 December 2026
+
+Files in `evidence/cdda-tmu2-reset-round-1/console-2026-12-12/`
+(`STREAM.TXT`, `survey-read.txt`, `report-decoded.txt`,
+`owner-notes.txt`). The owner: "Magforce worked that time without
+issues. Strange. No games had issues that round".
+
+Three slots, each with a saved report, all build `5e4a7842d3c6`
+[console]:
+
+| Slot | Game | Music | Dry | First error | TMU2 control at the first stream |
+|---|---|---|---|---|---|
+| 000 | KOF Dream Match 1999 (US) | 47.8 s | 0 | 0000 | `0020` |
+| 001 | MagForce Racing (E) | 44.1 s | 0 | 0000 | `0020` |
+| 002 | EOS (E) | 57.0 s | 0 | 0000 | `0022` |
+
+- **MagForce's TMU2 no longer underflows.** On `4cb9553b3834` its
+  control read `0120` at the first stream (UNF set: K-UI's one-second
+  reload had run out). Here it reads `0020`: no underflow since the
+  game started. Counting down from FFFFFFFF takes about 5.7 minutes.
+  This is what the fix predicts. [console, inference]
+- The owner reports no issue in MagForce, so the instant demo is taken
+  as gone. How long "press start" stayed was not stated. [record]
+- EOS sets TMU2's clock itself (`0022`, no UNF) and played as on
+  9 December by the owner's account. KOF as before. The reader took
+  TMU1 in all three, as designed.
+
 ## Not established
 
-- Any console run of this reader.
+- How long MagForce's title waited, in seconds.
 - What a console's boot ROM leaves in TMU2 (the study did not examine
   it).
 - Whether any CD music game relied on K-UI's one-second reload. None is
