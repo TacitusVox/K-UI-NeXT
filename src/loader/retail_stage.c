@@ -1874,6 +1874,16 @@ void kui_retail_stage_main(const uint8_t *wire) {
 #if KUI_SMASH_MENU_LOADER && KUI_SMASH_CARD_SESSION && KUI_SMASH_PHASE_DIAGNOSTIC
     smash_outer_return_mark(UINT32_C(0x115));
 #endif
+#if KUI_STAGE_TMU2_RESET
+    /* docs/cdda-magforce-title-demo-study.md: a game that reads TMU2 without
+     * setting its reload would count from K-UI's one-second TCOR2. Put the
+     * reset value in TCOR2, then TCNT2 (an underflow between them reloads
+     * FFFFFFFF), before the disc's bootstrap 2 can set its own. TCR2 is
+     * left as it is: its UNIE/UNF bits keep TMU2 barred to the CD music
+     * timer's choice. Nothing else of the timer unit is written. */
+    *(volatile uint32_t *)UINT32_C(0xffd80020)=UINT32_C(0xffffffff);
+    *(volatile uint32_t *)UINT32_C(0xffd80024)=UINT32_C(0xffffffff);
+#endif
 #if KUI_STAGE_LOW_CHECK
     /* The last thing before bootstrap 2: nothing of the stage writes into
      * the low area after this copy. */
