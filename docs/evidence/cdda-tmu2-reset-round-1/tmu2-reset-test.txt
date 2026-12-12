@@ -1,0 +1,9 @@
+$ python3 tests/test_stage_tmu2_reset.py --build build/tmu2-new --off OFF  (OFF: the recipe without TOY_TMU2_RESET at 5e4a7842, BUILD_ID=4cb9553b3834)
+PASS TCR2 (FFD80028): no store in NEW or OFF
+PASS OFF: no store to TCOR2 or TCNT2
+PASS _kui_retail_stage_main: TCOR2 at 8ce06e08, TCNT2 at 8ce06e0a, FFFFFFFF each, then bootstrap 2 at 8ce06e0e (calls between: none)
+PASS new literals: FFD80020 at ['0x8ce06f48'], FFD80024 at none (a displacement) in NEW, used by the stores only; none in OFF
+PASS other timer literals, the same set in NEW and OFF: FFD80004x1/1, FFD8001Cx1/1, FFD80028x1/1
+PASS module images in the stage: the same timer words in NEW and OFF (FFD80004x5, FFD80008x6, FFD8000Cx30, FFD80014x1, FFD8001Cx1, FFD80020x1, FFD80028x1)
+stage end: NEW 8CED5228, OFF 8CED5228
+rc=0

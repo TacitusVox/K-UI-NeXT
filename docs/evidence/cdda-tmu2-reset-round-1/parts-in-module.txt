@@ -1,0 +1,14 @@
+$ python3 docs/evidence/cdda-sci-route-rebind-2026-12-11/parts_in_module.py build/tmu2-new/retail-toy-test-105.kui 4cb9553b3834 5e4a7842d3c6 build/magforce-new/resident-sci.bin build/magforce-new/resident-legacy.bin build/magforce-new/native-worker.bin build/magforce-new/native-worker.reloc build/magforce-new/native-ra-aux.bin build/magforce-new/native-ra-aux.reloc
+resident-sci.bin (15868 bytes) at module offset 0x45b68: 12 bytes differ in 1 runs; 1 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x49964: 12 bytes differ in 1 runs; 1 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x4d760: 12 bytes differ in 1 runs; 1 runs are the label; other runs: none
+resident-sci.bin (15868 bytes) at module offset 0x5155c: 12 bytes differ in 1 runs; 1 runs are the label; other runs: none
+resident-legacy.bin (15124 bytes) at module offset 0x55358: 12 bytes differ in 1 runs; 1 runs are the label; other runs: none
+native-worker.bin (51840 bytes) at module offset 0x25ac0: 24 bytes differ in 2 runs; 2 runs are the label; other runs: none
+native-worker.reloc (7080 bytes) at module offset 0x32540: 36 bytes differ in 1 runs; 0 runs are the label; other runs: 0x24-0x48
+native-ra-aux.bin (30656 bytes) at module offset 0x34100: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+native-ra-aux.reloc (2688 bytes) at module offset 0x3b8c0: 0 bytes differ in 0 runs; 0 runs are the label; other runs: none
+rc=0
+
+The stage (by design): build/tmu2-new/stage.bin against build/magforce-new/stage.bin, both 355884 bytes: 107771 bytes differ; the first at byte 253 (1-based), address 8CE000FC.
+The new code sits at 8CE06E04-8CE06E0B in _kui_retail_stage_main (7,172 bytes, was 7,160). Everything linked after it moves by up to 12 bytes, so words that name those addresses change across the stage: the first, at 8CE000FC, is a literal holding 8CE0709C (was 8CE07090).
