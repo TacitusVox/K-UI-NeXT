@@ -112,7 +112,8 @@ RUNTIME_OBJECTS += build/dc/src/core/vmu_launch_package.o
 RUNTIME_OBJECTS += build/dc/src/core/vmu_native_cache_seed.o build/dc/src/core/vmu_native_resolution_cache.o \
     build/dc/src/core/vmu_native_discovery.o build/dc/src/core/vmu_native_layout.o \
     build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_exit.o build/dc/src/core/vmu_native_patch.o \
-    build/dc/src/core/vmu_native_program.o build/dc/src/core/native_sdk_sci_family.o
+    build/dc/src/core/vmu_native_program.o build/dc/src/core/native_sdk_sci_family.o \
+    build/dc/src/core/vmu_native_discovery_pd109.o
 RUNTIME_OBJECTS += build/dc/src/core/native_source_owner.o
 RUNTIME_OBJECTS += build/dc/src/core/game_image.o build/dc/src/core/game_metadata.o
 RUNTIME_OBJECTS += build/dc/src/core/games_group.o
@@ -309,6 +310,19 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_V201_ALLOWED=1
 # Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "The spec",
 # commit 8): allowed in the launch check only, for a reader with bit 30.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED=1
+# pd 1.09 (docs/cdda-early-sdk-spec.md 3.4): every object of K-UI knows the
+# family-4 record form. Its discovery and layout are K-UI's record builder
+# alone, and its admission and key the launch check's; K-UI withdraws it by
+# KUI_NATIVE_EARLY_SDK_ALLOWED 0, with no new reader. Never in a reader's
+# recipe from here: the CD music reader's own recipe turns the form on.
+CPPFLAGS += -DKUI_NATIVE_EARLY_SDK=1
+GUI_EARLY_SDK_OBJECTS := build/dc/src/core/vmu_native_discovery_pd109.o \
+    build/dc/src/core/vmu_native_layout.o build/dc/src/core/vmu_native_resolution_cache.o \
+    build/dc/src/apps/games_retail.o
+$(GUI_EARLY_SDK_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1
+$(GUI_EARLY_SDK_OBJECTS): Makefile.dc
+build/dc/src/core/vmu_native_discovery_pd109.o: CPPFLAGS += -DKUI_GUI_DIGEST_REUSE=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_SDK_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

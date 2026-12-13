@@ -60,6 +60,11 @@
 /* docs/cdda-early-sdk-spec.md 3.4: bit 29 of the same word says the reader
  * takes pd 1.09 records (driver family 4). It is not an exit family. */
 #define KUI_NATIVE_EARLY_SDK_BIT 0x20000000
+/* K-UI withdraws the pd 1.09 records by KUI_NATIVE_EARLY_SDK_ALLOWED 0 (its
+ * default; 1 for games_retail.o only), with no new reader. */
+#ifndef KUI_NATIVE_EARLY_SDK_ALLOWED
+#define KUI_NATIVE_EARLY_SDK_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -95,6 +100,12 @@ static inline bool kui_native_heap_v201_allowed(const void *module,size_t bytes,
 static inline bool kui_native_layout_unaligned_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_LAYOUT_UNALIGNED_BIT)!=0u;
+}
+/* Whether K-UI may build and admit pd 1.09 records (driver family 4): the
+ * combined reader only, where it publishes bit 29. */
+static inline bool kui_native_early_sdk_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_EARLY_SDK_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_EARLY_SDK_BIT)!=0u;
 }
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the

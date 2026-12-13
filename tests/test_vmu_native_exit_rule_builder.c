@@ -16,6 +16,9 @@
 #if KUI_NATIVE_LAYOUT_RULES
 #define kui_vmu_native_discover_layout_rules fake_layout_rules
 #endif
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
+#define kui_vmu_native_discover_layout_pd109 fake_layout_pd109
+#endif
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
@@ -74,12 +77,29 @@ bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_nati
  * they were asked for, and the rule the stand-in reports when they are. */
 static unsigned layout_calls,layout_asked;
 static uint32_t layout_gives,layout_passes;
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
+/* pd 1.09 (docs/cdda-early-sdk-spec.md 3.4): whether the layout proof
+ * finds nothing, how often pd 1.09's discovery was called, and whether it
+ * finds the driver. */
+static bool layout_finds_none,pd109_finds;static unsigned pd109_calls;
+#endif
 bool fake_layout_rules(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
     struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule) {
     ++layout_calls;if(rules)++layout_asked;layout_passes=rules;
     if(rule)*rule=rules?layout_gives:0u;
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
+    if(layout_finds_none) {if(rule)*rule=0u;return false;}
+#endif
     return fake_layout(image,n,address,d,l,source);
 }
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
+bool fake_layout_pd109(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source) {
+    ++pd109_calls;
+    if(!pd109_finds || !fake_layout(image,n,address,d,l,source))return false;
+    d->family=KUI_VMU_NATIVE_FAMILY_PD109_V1;return true;
+}
+#endif
 #endif
 enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t address,
     struct kui_vmu_native_heap *h) {
@@ -464,6 +484,37 @@ int main(void) {
         kui_sha256_prefix_free(&marks);
     }
     puts("Exit rule builder: the layout rules only with the proof's bit beside a rule bit, the applied rule only with a record");
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
+    /* pd 1.09: its discovery runs only with its flag and only where the
+     * layout proof finds nothing; the flag is no rule bit, so the exit
+     * passes see the same bits with it as without it. */
+    {
+        const uint32_t E=KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK;
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.deferred=false;
+        for(unsigned c=0;c<16u;c++) {
+            const bool flag=c&1u,none=(c>>1)&1u,finds=(c>>2)&1u,first=(c>>3)&1u;
+            layout_finds_none=none;pd109_finds=finds;pd109_calls=0u;
+            io.first_passes=first;io.second_family=12u;
+            io.first_calls=io.second_calls=io.third_calls=0u;io.second_rules=99u;
+            uint32_t rule=99u;bool proof=true;
+            const bool built=kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),
+                &out,&marks,5u|(flag?E:0u),&proof,&rule);
+            CHECK(pd109_calls==(flag && none?1u:0u));
+            const bool found=!none || (flag && finds);
+            CHECK(built==found);
+            if(found) {
+                CHECK(out.driver.family==(none?KUI_VMU_NATIVE_FAMILY_PD109_V1:KUI_VMU_NATIVE_FAMILY_UNIFORM_V1));
+                CHECK(first?!io.second_calls:(io.second_calls==1u && io.second_rules==5u));
+            } else CHECK(!io.first_calls && !io.second_calls);
+        }
+        layout_finds_none=pd109_finds=false;io.first_passes=true;
+        kui_sha256_prefix_free(&marks);
+    }
+    puts("Exit rule builder: pd 1.09's discovery only with its flag where the layout proof finds nothing; "
+        "the flag reaches no pass");
+#endif
 #endif
 #if KUI_NATIVE_HEAP_V201
     /* syMalloc2.01: the scan runs only when asked and the plain scan found no

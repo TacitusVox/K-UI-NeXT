@@ -84,6 +84,12 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * proof finds no call. It is not a rule bit: the builder takes it off first.
  * K-UI passes it only where its rows are allowed. */
 #define KUI_VMU_NATIVE_RESOLUTION_START_ROWS UINT32_C(0x10000000)
+/* docs/cdda-early-sdk-spec.md 3.4: with this flag, where the layout proof
+ * (with its rules) finds no driver and layout, the pd 1.09 driver's
+ * (kui_vmu_native_discover_layout_pd109). It is not a rule bit: the builder
+ * takes it off first. K-UI passes it only for a reader that publishes bit
+ * 29, with Virtual VMU Off. */
+#define KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK UINT32_C(0x08000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

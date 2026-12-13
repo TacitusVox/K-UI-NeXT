@@ -19,10 +19,26 @@
 #error "syMalloc2.01 records are allowed only in K-UI's launch check with the layout rules"
 #endif
 #endif
+/* pd 1.09 (docs/cdda-early-sdk-spec.md 3.4) runs beside syMalloc2.01 in
+ * K-UI's launch check; its records have keys of their own. */
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY && NATIVE_REPEAT_HEAP_V201
+#define NATIVE_REPEAT_EARLY_SDK 1
+#else
+#define NATIVE_REPEAT_EARLY_SDK 0
+#if defined(KUI_NATIVE_EARLY_SDK_ALLOWED) && KUI_NATIVE_EARLY_SDK_ALLOWED
+#error "pd 1.09 records are allowed only in K-UI's launch check with its discovery and syMalloc2.01"
+#endif
+#endif
 struct native_repeat_record {
     uint8_t key[32],seal[32],wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
 };
+#if NATIVE_REPEAT_EARLY_SDK
+/* The key with the pd 1.09 record's text where early_sdk is set; the key
+ * below is this one without it. */
+static void native_repeat_key_text(uint8_t key[32],const uint8_t image_hash[32],
+#else
 static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
+#endif
     const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual
 #if KUI_NATIVE_EXIT_RULES
     ,bool proof,bool start_row
@@ -32,6 +48,9 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
 #endif
 #if NATIVE_REPEAT_HEAP_V201
     ,bool heap_v201
+#endif
+#if NATIVE_REPEAT_EARLY_SDK
+    ,bool early_sdk
 #endif
     ) {
     /* Bump the format domain for incompatible lifetime/receipt semantics,
@@ -64,6 +83,13 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     static const char heap_v201_text[]="allocator syMalloc 2.01 1";
     if(heap_v201)kui_sha256_update(&hash,heap_v201_text,sizeof(heap_v201_text));
 #endif
+#if NATIVE_REPEAT_EARLY_SDK
+    /* A pd 1.09 record (driver family 4): this text after the proof's.
+     * Never with a layout rule, a start-up row or syMalloc2.01: no read
+     * asks for those keys. */
+    static const char early_sdk_text[]="controller pd 1.09 1";
+    if(early_sdk)kui_sha256_update(&hash,early_sdk_text,sizeof(early_sdk_text));
+#endif
 #else
     if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
 #endif
@@ -84,6 +110,13 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     }
     kui_sha256_digest(&hash,key);
 }
+#if NATIVE_REPEAT_EARLY_SDK
+static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
+    const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual,
+    bool proof,bool start_row,uint32_t layout_rule,bool heap_v201) {
+    native_repeat_key_text(key,image_hash,map,package,dual,proof,start_row,layout_rule,heap_v201,false);
+}
+#endif
 static void native_repeat_seal(const struct native_repeat_record *record,uint8_t digest[32]) {
     struct kui_sha256 hash;kui_sha256_init(&hash);
     kui_sha256_update(&hash,record->key,sizeof(record->key));

@@ -120,6 +120,14 @@ struct kui_sha256_prefix;
 enum kui_vmu_native_discovery_result kui_vmu_native_discover_prefixed(
     const void *image,size_t bytes,uint32_t load,struct kui_vmu_native_discovery *out,
     const struct kui_sha256_prefix *source);
+#if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
+/* docs/cdda-early-sdk-spec.md 3.3: the pd 1.09 driver (family 4), K-UI's
+ * record builder and host tests only. The same contract as the discovery
+ * above; source (or NULL) is the GUI's one SHA-256 pass. */
+enum kui_vmu_native_discovery_result kui_vmu_native_discover_pd109(
+    const void *image,size_t bytes,uint32_t load,struct kui_vmu_native_discovery *out,
+    const struct kui_sha256_prefix *source);
+#endif
 /* Bind an untrusted cached resolution to the exact executable and schema,
  * replaying all witnesses and uniqueness. This reference path does not skip
  * the scan for speed and still supplies no runtime capability. */

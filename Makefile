@@ -408,7 +408,8 @@ build/test-armada-ce-live-sound: tests/test_armada_ce_live_sound.c include/kui/a
 ARMADA_PREPARE_TEST_SOURCES := src/core/smash_native_child.c src/core/vmu_launch_package.c src/core/retail_zso.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c src/core/hash.c src/core/data.c src/core/destination.c src/core/retail_image.c src/core/vmu_emulation_settings.c
 NATIVE_CACHE_SOURCES := src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c \
     src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c \
-    src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
+    src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c \
+    src/core/vmu_native_discovery_pd109.c
 ARMADA_PREPARE_TEST_SOURCES += $(NATIVE_CACHE_SOURCES)
 build/test-games-native-cache build/test-games-native-owner-cache build/test-armada-ce-excerpt-prepare \
 build/test-wince-packaged-prepare build/games-retail: src/apps/games_native_repeat.inc include/kui/sha256_prefix.h

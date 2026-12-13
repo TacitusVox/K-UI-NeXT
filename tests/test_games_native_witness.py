@@ -115,6 +115,34 @@ def main():
     assert number("NATIVE_WITNESS_AFTER") <= number("NATIVE_WITNESS_TAIL")
     assert number("NATIVE_WITNESS_BEFORE") <= number("NATIVE_WITNESS_FIRST")
 
+    # pd 1.09 (docs/cdda-early-sdk-spec.md 3.4): the family-4 discovery is
+    # K-UI's record builder alone. It is called only in the builder's
+    # discover(), under KUI_NATIVE_EARLY_SDK_DISCOVERY, and no loader's
+    # makefile sets that switch; only K-UI's recipe (Makefile.dc) does.
+    sources = [path for folder in ("src", "include") for path in sorted((ROOT / folder).rglob("*"))
+               if path.is_file() and path.suffix in (".c", ".h", ".inc", ".S")]
+    def calls(name, path):
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(errors="replace"), flags=re.S)
+        return len(re.findall(r"(?<![\w.])" + name + r"\(", text))
+    whole = {path.relative_to(ROOT).as_posix(): (calls("kui_vmu_native_discover_layout_pd109", path),
+                                                  calls("kui_vmu_native_discover_pd109", path))
+             for path in sources}
+    whole = {name: count for name, count in whole.items() if count != (0, 0)}
+    assert whole == {"include/kui/vmu_native_discovery.h": (0, 1), "include/kui/vmu_native_layout.h": (1, 0),
+                     "src/core/vmu_native_discovery_pd109.c": (0, 1), "src/core/vmu_native_layout.c": (1, 1),
+                     "src/core/vmu_native_resolution_cache.c": (1, 0)}, whole
+    wrapper = layout[layout.index("bool kui_vmu_native_discover_layout_pd109("):]
+    wrapper = wrapper[:wrapper.index("\n}\n") + 3]
+    assert wrapper.count("kui_vmu_native_discover_pd109(") == 1
+    builder = resolution[resolution.index("static bool discover(const void *image,size_t n,uint32_t load,"):]
+    builder = builder[:builder.index("enum kui_vmu_native_heap_result heap=")]
+    at = builder.index("kui_vmu_native_discover_layout_pd109(")
+    guard = builder.rindex("#if KUI_NATIVE_EARLY_SDK_DISCOVERY", 0, at)
+    assert "#endif" not in builder[guard:at] and "#else" not in builder[guard:at]
+    for path in sorted(ROOT.glob("Makefile*")):
+        if path.name not in ("Makefile", "Makefile.dc"):
+            assert "KUI_NATIVE_EARLY_SDK_DISCOVERY" not in path.read_text(), path.name
+
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with
     # the layout step.

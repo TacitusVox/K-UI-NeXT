@@ -41,6 +41,12 @@
 #define RELEASE_SAVE 0x6703u
 #endif
 #include <string.h>
+#ifndef KUI_NATIVE_EARLY_SDK_DISCOVERY
+#define KUI_NATIVE_EARLY_SDK_DISCOVERY 0
+#endif
+#if KUI_NATIVE_EARLY_SDK_DISCOVERY && !KUI_NATIVE_LAYOUT_RULES
+#error "The pd 1.09 discovery runs beside the layout rules in K-UI's record builder"
+#endif
 
 #define CACHE_HEADER_BYTES 64u
 #define CACHE_PAYLOAD_END 752u
@@ -262,6 +268,12 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     GUI_DIGEST_ARG(const struct kui_sha256_prefix *source) EXIT_RULES_ARG(uint32_t rules) EXIT_RULES_ARG(bool *proof)
     LAYOUT_RULE_ARG(uint32_t *layout_rule) HEAP_V201_ARG(bool heap_v201)) {
     memset(r,0,sizeof(*r));
+#if KUI_NATIVE_EARLY_SDK_DISCOVERY
+    /* The pd 1.09 flag (docs/cdda-early-sdk-spec.md 3.4) is no rule bit:
+     * taken off before any use. */
+    const bool early_sdk=(rules&KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK;
+#endif
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
     /* The start-up pool rows' flag (docs/cdda-f1-pool-table.md, 7.3) is no
      * rule bit: taken off before any use. */
@@ -279,7 +291,13 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF);
     if(!kui_vmu_native_discover_layout_rules(image,n,load,&r->driver,&r->layout,source,
         layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12|(unaligned?KUI_VMU_NATIVE_LAYOUT_RULES_UNALIGNED:0u):0u,
-        layout_rule))
+        layout_rule)
+#if KUI_NATIVE_EARLY_SDK_DISCOVERY
+       /* Only where the layout proof finds nothing, and only when asked:
+        * the pd 1.09 driver and its layout. */
+       && !(early_sdk && kui_vmu_native_discover_layout_pd109(image,n,load,&r->driver,&r->layout,source))
+#endif
+       )
         return false;
 #elif !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
     if(!kui_vmu_native_discover_layout_prefixed(image,n,load,&r->driver,&r->layout,source))return false;

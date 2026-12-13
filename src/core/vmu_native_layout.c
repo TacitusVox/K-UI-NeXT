@@ -11,6 +11,12 @@
 #else
 #define LAYOUT_RULES_ARG(value)
 #endif
+#ifndef KUI_NATIVE_EARLY_SDK_DISCOVERY
+#define KUI_NATIVE_EARLY_SDK_DISCOVERY 0
+#endif
+#if KUI_NATIVE_EARLY_SDK_DISCOVERY && !KUI_NATIVE_EARLY_SDK
+#error "Family 4's layout needs the family-4 record form (KUI_NATIVE_EARLY_SDK)"
+#endif
 
 struct witness {uint16_t at,word;};
 static uint16_t u16(const uint8_t *p) {return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
@@ -730,6 +736,121 @@ static bool layout_from_bound(const void *image,size_t n,
     *out=chosen;return true;
 }
 
+#if KUI_NATIVE_EARLY_SDK_DISCOVERY
+/* docs/cdda-early-sdk-spec.md 3.3: the pd 1.09 layout (family 4), the steps
+ * of uniform_from_bound() with witnesses of its own, each the code of every
+ * pd 1.09 and 1.09a program of the corpus. Each manager offset is today's
+ * less 8 (0xfbc for 0xfc4, 0xfc0 for 0xfc8, 0xfe0 for 0xfe8 and so on). */
+static bool pd109_entry(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_native_discovery *d) {
+    /* The driver entry through its constructor call: R4 to +0xfbc and R6
+     * to +0xfc0, each rounded up to 32 bytes and given the P2 bits. */
+    static const struct witness entry[]={
+        {0,0x2fe6},{8,0x6233},{10,0x2fd6},{12,0x2fc6},{14,0x2fb6},{16,0x2fa6},{18,0x2f96},{20,0x2f86},{22,0x4f22},
+        {24,0x2e32},{26,0x0246},{28,0x7004},{30,0x63e2},{32,0x0366},{34,0x70fc},{36,0x63e2},{38,0xe61f},
+        {40,0x023e},{42,0x2268},{44,0x8d09},{46,0xe5e0},{50,0x61e2},{52,0x031e},{54,0x7320},{56,0x0136},
+        {58,0x63e2},{60,0x023e},{62,0x2259},{64,0x0326},{68,0x64e2},{70,0x034e},{72,0x2638},{74,0x8906},
+        {76,0x034e},{78,0x7320},{80,0x0436},{82,0x63e2},{84,0x023e},{86,0x2259},{88,0x0326},{92,0x63e2},
+        {96,0x023e},{98,0x224b},{100,0x0326},{102,0x7004},{104,0x63e2},{106,0x023e},{108,0x224b},{110,0x0326},
+        {114,0x430b},{116,0x0009}
+    };
+    /* The receive-slot constructor: slot k is the RX base plus k KiB for
+     * all 48 slots (+0xfe0, the upper 24 at +0xfe0+96); the TX banks at
+     * +0x10a0, +0x10a4 and +0xfc4. */
+    static const struct witness construct[]={
+        {0,0x2fe6},{2,0x2fd6},{4,0x2fc6},{6,0x2fb6},{8,0x2fa6},{10,0x2f96},{12,0x2f86},{14,0x4f22},{16,0x7ffc},
+        {20,0xed00},{24,0xec18},{26,0x63e2},{28,0x64d3},{32,0x6bd3},{34,0x03d6},{36,0x7004},{38,0x63e2},
+        {40,0x67d3},{44,0x03d6},{48,0x7b01},{50,0x63e2},{52,0x3bc3},{56,0x013e},{58,0x323c},{60,0x317c},
+        {62,0x324c},{64,0x2212},{66,0x375c},{70,0x63e2},{72,0x013e},{74,0x323c},{76,0x324c},{78,0x316c},
+        {80,0x7260},{82,0x2212},{84,0x365c},{86,0x8fea},{88,0x7404},{90,0x62e2},{92,0xe608},{96,0xe500},
+        {98,0x6323},{100,0x013e},{104,0x0216},{106,0x63e2},{110,0x6233},{114,0x022e},{118,0x321c},
+        {122,0x0326},{124,0x63e2},{128,0x6233},{130,0x022e},{132,0x7010},{134,0x321c},{136,0x0326},
+        {138,0x63e2},{142,0x6233},{144,0x022e},{148,0x0326}
+    };
+    size_t s,c;uint32_t alias,constructor;
+    if(!at(d->initializer,base,n,118u,&s) || !WORDS(p,n,s,entry) ||
+       !target(p,n,base,s+2u,14u,d->manager_cell) || !target(p,n,base,s+4u,3u,d->manager_initial) ||
+       !word_literal(p,n,base,s+6u,0u,0xfbcu) || !word_literal(p,n,base,s+48u,0u,0xfbcu) ||
+       !word_literal(p,n,base,s+66u,0u,0xfc0u) || !word_literal(p,n,base,s+90u,0u,0xfbcu) ||
+       !literal(p,n,base,s+94u,4u,&alias) || alias!=0xa0000000u ||
+       !literal(p,n,base,s+112u,3u,&constructor)) return false;
+    return at(constructor,base,n,150u,&c) && WORDS(p,n,c,construct) &&
+        target(p,n,base,c+18u,14u,d->manager_cell) &&
+        word_literal(p,n,base,c+22u,0u,0x10acu) && word_literal(p,n,base,c+30u,6u,0x6000u) &&
+        word_literal(p,n,base,c+42u,5u,0x400u) && word_literal(p,n,base,c+46u,0u,0xfc0u) &&
+        word_literal(p,n,base,c+54u,2u,0xfe0u) && word_literal(p,n,base,c+68u,2u,0xfe0u) &&
+        word_literal(p,n,base,c+94u,0u,0xfbcu) && word_literal(p,n,base,c+102u,0u,0x10a0u) &&
+        word_literal(p,n,base,c+108u,0u,0xfbcu) && word_literal(p,n,base,c+112u,1u,0x3000u) &&
+        word_literal(p,n,base,c+116u,0u,0x10a4u) && word_literal(p,n,base,c+120u,1u,0x6000u) &&
+        word_literal(p,n,base,c+126u,0u,0xfbcu) && word_literal(p,n,base,c+140u,0u,0x10a0u) &&
+        word_literal(p,n,base,c+146u,0u,0xfc4u);
+}
+static bool pd109_from_bound(const void *image,size_t n,
+    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
+    const uint8_t *p=image;uint32_t base=d->load_address;
+    if(!kui_vmu_native_pd109(d->family) || !pd109_entry(p,n,base,d)) return false;
+    /* The wrapper: IRQs masked, then the entry called with the caller's R4
+     * as TX, its R5 as RX and the capacity 0xc000 in R7. */
+    static const struct witness wrap[]={
+        {0,0x2fe6},{2,0x2fd6},{4,0x2fc6},{6,0x4f22},{8,0x7ff4},{10,0x0002},{14,0x1f41},{16,0x4009},
+        {18,0x2f52},{20,0x4009},{22,0xc90f},{24,0x1f02},{26,0x0002},{28,0x2039},{30,0xcbf0},{32,0x400e},
+        {34,0xd52b},{36,0xe700},{38,0x9447},{40,0xde28},{42,0xdc26},{44,0xdd26},{46,0x4c0b},{48,0x66d2},
+        {50,0xd528},{52,0xe700},{54,0x9440},{56,0x2e02},{58,0x4c0b},{60,0x56d1},{62,0xd526},{64,0xe700},
+        {66,0x943a},{68,0x1e01},{70,0x4c0b},{72,0x56d2},{74,0xd524},{76,0xe700},{78,0x9435},{80,0x1e02},
+        {82,0x4c0b},{84,0x56d3},{86,0x1e03},{88,0xe200},
+        {90,0xd022},{92,0x6523},{94,0xd320},{96,0xde21},{98,0xd422},{100,0x2322},{102,0x2022},{104,0x4e0b},
+        {106,0xe638},{108,0xd420},{110,0x9626},{112,0x4e0b},{114,0xe500},{116,0xd41f},{118,0x9622},
+        {120,0x4e0b},{122,0xe500},{128,0x66f2},{130,0x6573},{132,0x430b},{134,0x54f1},{136,0xbf86},{138,0x2f02}
+    };
+    unsigned found=0;size_t wrapper=0;
+    for(size_t s=0;s<n && n-s>=140u;s+=2u) {
+        uint32_t capacity;
+        if(u16(p+s)!=0x2fe6u || u16(p+s+6u)!=0x4f22u || u16(p+s+8u)!=0x7ff4u || !WORDS(p,n,s,wrap) ||
+           !word_literal(p,n,base,s+12u,3u,0xff0fu) ||
+           !literal(p,n,base,s+124u,7u,&capacity) || capacity!=0xc000u ||
+           !target(p,n,base,s+126u,3u,d->initializer)) continue;
+        wrapper=s;if(++found>1u) return false;
+    }
+    if(found!=1u) return false;
+    /* The API: it keeps its R5 and R6 and, where neither is zero, calls the
+     * wrapper with R4 = its R6 and R5 = its R5. */
+    static const struct witness api[]={
+        {0,0x2fe6},{2,0x2fd6},{4,0x2fc6},{6,0x2fb6},{8,0x2fa6},{10,0x2f96},{12,0x2f86},{14,0x4f22},
+        {16,0x7ff8},{20,0xed00},{24,0xe101},{28,0x1f51},{30,0x65d3},{32,0x2f62},{34,0x2342},{36,0xdc41},
+        {40,0xd341},{42,0x22d0},{44,0x2010},{46,0x430b},{48,0x64c3},{50,0x62f2},{52,0x2228},{54,0x8909},
+        {56,0x53f1},{58,0x2338},{60,0x8906},{62,0xd239},{64,0xe301},{66,0x2230},{70,0x55f1},{72,0x430b},
+        {74,0x64f2}
+    };
+    found=0;size_t api_site=0;
+    for(size_t s=0;s<n && n-s>=76u;s+=2u) {
+        if(u16(p+s)!=0x2fe6u || u16(p+s+14u)!=0x4f22u || !WORDS(p,n,s,api) ||
+           !word_literal(p,n,base,s+38u,6u,0x4e0u) ||
+           !target(p,n,base,s+68u,3u,base+(uint32_t)wrapper)) continue;
+        api_site=s;if(++found>1u) return false;
+    }
+    if(found!=1u) return false;
+    /* Today's first root form only: exactly one call of the API with
+     * literal R5 (RX) and R6 (TX) and mode zero, raw buffers 4-aligned. */
+    struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
+    for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu ||
+           !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+        r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+    }
+    if(found!=1u || !ram(rx,0xc020u,4u) || !ram(tx,0x6020u,4u)) return false;
+    r.version=1u;r.bytes=sizeof(r);r.initializer=d->initializer;r.initializer_wrapper=base+(uint32_t)wrapper;
+    r.rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;r.inputs=1u;r.input_values[0]=rx;r.indices[0]=tx;
+    r.rx_base=((rx+31u)&~31u)|0xa0000000u;r.tx_base=((tx+31u)&~31u)|0xa0000000u;
+    for(unsigned i=0;i<48u;i++) r.rx_slots[i]=r.rx_base+1024u*i;
+    /* No light-gun flag: gun_flag stays 0. */
+    if(!timers(p,n,base,&r.timer1_callback,&r.timer2_callback)) return false;
+    bool infile;
+    if(!source_buffers(p,n,d,&r,&infile)) return false;
+    r.version=infile?KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION:KUI_VMU_NATIVE_LAYOUT_VERSION;
+    *out=r;return true;
+}
+#endif
 static bool main_ram_object(uintptr_t address,size_t bytes,uint32_t *physical) {
 #if UINTPTR_MAX > UINT32_MAX
     if(address>UINT32_MAX) return false;
@@ -752,6 +873,18 @@ static bool layout_arguments(const void *image,size_t n,
         (uintptr_t)out<=UINTPTR_MAX-sizeof(*out) &&
         !object_overlap(image,n,out,sizeof(*out)) && !object_overlap(d,sizeof(*d),out,sizeof(*out));
 }
+#if KUI_NATIVE_EARLY_SDK_DISCOVERY
+bool kui_vmu_native_discover_layout_pd109(const void *image,size_t n,uint32_t load,
+    struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
+    const struct kui_sha256_prefix *source) {
+    if(!layout_arguments(image,n,driver,out) || object_overlap(image,n,driver,sizeof(*driver))) return false;
+    struct kui_vmu_native_discovery fresh;
+    struct kui_vmu_native_layout layout;
+    if(kui_vmu_native_discover_pd109(image,n,load,&fresh,source)!=KUI_VMU_NATIVE_RESOLVED ||
+       !pd109_from_bound(image,n,&fresh,&layout)) return false;
+    *driver=fresh;*out=layout;return true;
+}
+#endif
 bool kui_vmu_native_layout_discover(const void *image,size_t n,
     const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
     if(!layout_arguments(image,n,d,out)) return false;

@@ -9,6 +9,9 @@
 #          (docs/cdda-groups-c-d-study.md, Round D-1)
 #   heap   the layout rules and KUI_NATIVE_HEAP_V201: K-UI's syMalloc2.01
 #          rule (docs/cdda-e1-allocator-spec.md)
+#   early  the heap rule and KUI_NATIVE_EARLY_SDK with its discovery: K-UI's
+#          pd 1.09 controller (docs/cdda-early-sdk-spec.md); the launch
+#          check's test sets the admission value itself
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -19,15 +22,18 @@ base="-std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefi
 passive="$base -ffunction-sections -fdata-sections -Iinclude -Isrc/loader"
 cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/vmu_native_resolution_cache.c
  src/core/vmu_native_discovery.c src/core/vmu_native_layout.c src/core/vmu_native_heap.c
- src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c"
+ src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
+ src/core/vmu_native_discovery_pd109.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules layout heap; do
+for state in off forms rules layout heap early; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
     rules) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1" ;;
     layout) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1" ;;
     heap) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1" ;;
+    early) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1" ;;
     esac
     out=$build/$state
     mkdir -p "$out"
@@ -45,6 +51,7 @@ for state in off forms rules layout heap; do
     # The binding's raw buffers (docs/cdda-groups-b-d-after-e1-study.md,
     # commit 7): any alignment with the forms, 4-aligned without.
     $cc $passive $flags tests/test_vmu_native_layout.c src/core/vmu_native_layout.c src/core/vmu_native_discovery.c \
+        src/core/vmu_native_discovery_pd109.c \
         src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o "$out/test-layout"
     "$out/test-layout"
     $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
@@ -61,13 +68,21 @@ for state in off forms rules layout heap; do
         tests/test_games_native_cache_hint.c $cache src/core/hash.c src/core/data.c \
         src/core/game_launch_settings.c src/core/game_ram_patches.c -o "$out/test-games-native-cache-hint"
     "$out/test-games-native-cache-hint"
-    if [ $state = layout ] || [ $state = heap ]; then
+    if [ $state = early ]; then
+        # pd 1.09's discovery (docs/cdda-early-sdk-spec.md 3.3): one authored
+        # driver, and each named condition broken alone refuses.
+        $cc $passive $flags tests/test_vmu_native_discovery_pd109.c src/core/vmu_native_discovery.c \
+            src/core/hash.c src/core/data.c -o "$out/test-discovery-pd109"
+        "$out/test-discovery-pd109"
+    fi
+    if [ $state = layout ] || [ $state = heap ] || [ $state = early ]; then
         $cc $passive $flags tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
+            src/core/vmu_native_discovery_pd109.c \
             src/core/vmu_native_runtime.c src/core/hash.c src/core/data.c src/core/vmu_native_patch.c \
             -o "$out/test-layout-rules"
         "$out/test-layout-rules"
     fi
-    if [ $state = rules ] || [ $state = layout ] || [ $state = heap ]; then
+    if [ $state = rules ] || [ $state = layout ] || [ $state = heap ] || [ $state = early ]; then
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"

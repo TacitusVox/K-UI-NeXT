@@ -364,6 +364,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         !allow_persistent_cache;
     uint8_t heap_v201_key[32];
 #endif
+#if NATIVE_REPEAT_EARLY_SDK
+    /* pd 1.09 (docs/cdda-early-sdk-spec.md 3.4): only the CD music reader
+     * that publishes bit 29, only with Virtual VMU Off. */
+    const bool early_sdk=kui_native_early_sdk_allowed(package->data,package->info.payload_bytes,dual) &&
+        !allow_persistent_cache;
+    uint8_t early_sdk_key[32];
+#endif
     /* One SHA-256 pass over the executable also keeps resumable 64 KiB
      * states, so the proved program prefix needs at most 64 KiB more hashing
      * instead of a second pass over the whole executable. */
@@ -497,6 +504,19 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 proof=hit=native_repeat_read(repeat,heap_v201_key,boot,map,package,dual,&image_marks,image_hash,work);
             }
 #endif
+#if NATIVE_REPEAT_EARLY_SDK
+            /* Then a pd 1.09 record under its own key, and with the
+             * data-word proof under that key with the proof's text too. A
+             * K-UI that does not allow it for this reader never reads either. */
+            if(!hit && early_sdk && !row_image) {
+                native_repeat_key_text(early_sdk_key,image_hash,map,package,dual,false,false,0u,false,true);
+                hit=native_repeat_read(repeat,early_sdk_key,boot,map,package,dual,&image_marks,image_hash,work);
+            }
+            if(!hit && early_sdk && proof_allowed && !row_image) {
+                native_repeat_key_text(early_sdk_key,image_hash,map,package,dual,true,false,0u,false,true);
+                proof=hit=native_repeat_read(repeat,early_sdk_key,boot,map,package,dual,&image_marks,image_hash,work);
+            }
+#endif
             KUI_SMASH_TIME_END(repeat_replay);
             if(hit) {
                 kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,work->resolution.driver.image_bytes);
@@ -568,7 +588,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
             exit_rules|(proof_allowed?KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF:0u)|
             (rows_allowed?KUI_VMU_NATIVE_RESOLUTION_START_ROWS:0u)|
-            (layout_unaligned?KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED:0u),&proof,&layout_rule,heap_v201);
+            (layout_unaligned?KUI_VMU_NATIVE_RESOLUTION_LAYOUT_UNALIGNED:0u)
+#if NATIVE_REPEAT_EARLY_SDK
+            /* And with the reader's bit 29 the pd 1.09 driver, where the
+             * layout proof finds none (docs/cdda-early-sdk-spec.md 3.4). */
+            |(early_sdk?KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK:0u)
+#endif
+            ,&proof,&layout_rule,heap_v201);
 #else
         bool resolved=kui_vmu_native_resolution_cache_build_layout(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
             work->wire,sizeof(work->wire),&work->resolution,&image_marks,
@@ -610,6 +636,9 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
 #endif
 #if NATIVE_REPEAT_HEAP_V201
            work->resolution.heap.family!=KUI_VMU_NATIVE_HEAP_V201 &&
+#endif
+#if NATIVE_REPEAT_EARLY_SDK
+           work->resolution.driver.family!=KUI_VMU_NATIVE_FAMILY_PD109_V1 &&
 #endif
            (!dual || (!kui_vmu_native_pool_overlaps_program(&work->resolution) &&
                               !native_cache_pool_small(dual_lease,&work->resolution) &&
@@ -659,6 +688,11 @@ admit:
     if(log && work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_V201)
         log("Native reader: allocator syMalloc 2.01");
 #endif
+#if NATIVE_REPEAT_EARLY_SDK
+    /* And for a pd 1.09 record, fresh or stored. */
+    if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_PD109_V1)
+        log("Native reader: controller pd 1.09");
+#endif
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
      * that only the combined module's stage redirects. Other modules are
      * never seeded with one; their stage refuses the game as before. An
@@ -706,14 +740,28 @@ admit:
         /* A syMalloc2.01 record goes under its own key. One whose layout
          * came from a rule is not stored, since no read asks for its key. */
         const bool allocator=work->resolution.heap.family==KUI_VMU_NATIVE_HEAP_V201;
+#if NATIVE_REPEAT_EARLY_SDK
+        /* A pd 1.09 record goes under its own key. One with a start-up row,
+         * syMalloc2.01 or a layout rule is not stored: no read asks for it. */
+        const bool controller=work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_PD109_V1;
+        if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
+           !(controller && (start_row || allocator || layout_rule))) {
+#else
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule)) {
+#endif
             /* A row record goes under its row key, with its layout rule
              * where it has one (docs/cdda-f1-pool-table.md, 7.4). */
             if(start_row)native_repeat_key(row_key,image_hash,map,package,dual,true,true,layout_rule,false);
             else if(allocator)native_repeat_key(heap_v201_key,image_hash,map,package,dual,proof,false,0u,true);
             else if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rule,false);
+#if NATIVE_REPEAT_EARLY_SDK
+            else if(controller)native_repeat_key_text(early_sdk_key,image_hash,map,package,dual,proof,false,0u,false,true);
+            memcpy(repeat->key,start_row?row_key:allocator?heap_v201_key:layout_rule?rule_key:
+                controller?early_sdk_key:proof?proof_key:repeat_key,sizeof(repeat->key));
+#else
             memcpy(repeat->key,start_row?row_key:allocator?heap_v201_key:layout_rule?rule_key:proof?proof_key:repeat_key,
                 sizeof(repeat->key));
+#endif
 #else
         if(repeat && !hit && !allow_persistent_cache) {
 #if KUI_NATIVE_LAYOUT_RULES
