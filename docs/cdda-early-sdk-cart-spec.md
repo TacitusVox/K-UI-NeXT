@@ -8,6 +8,10 @@ on Opus at high effort. The evidence is in
 The round it follows: [cdda-early-sdk-spec.md](cdda-early-sdk-spec.md)
 and [its delivery record](cdda-early-sdk-round-1-delivery.md).
 
+**Built, read and delivered** 12 December 2026 (CST): reader
+`8f3c7caca525`, a reader-only manual-copy ZIP. Not run on a console.
+Record: [cdda-early-sdk-cart-delivery.md](cdda-early-sdk-cart-delivery.md).
+
 Tags: [program] read in the owner's programs; [code] this repository's
 source at `c15eff66`; [record]; [count] a host count; [estimate];
 [inference]; [design] a choice made here; [console].

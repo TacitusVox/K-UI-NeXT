@@ -1,0 +1,27 @@
+build/early-sdk-cart/delivery/out/STREAM.TXT: 100 slots, 154112 bytes, ID D78737637878C88594BF7413328DD1C8
+KUI-CD-Music-Early-SDK-CART-12DEC2026-2129-CST-8f3c7caca525.zip 441016 fa7f7803c71e61eb66362b811afa07bd7b40dca4ef1d281818a5186e9caa6b98
+{
+ "reader": {
+  "bytes": 366372,
+  "sha256": "8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d",
+  "format": 1,
+  "build": "8f3c7caca525",
+  "payload_bytes": 366308,
+  "memory_bytes": 366308,
+  "crc32": "50288d09"
+ },
+ "control_reader": {
+  "bytes": 366120,
+  "sha256": "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865",
+  "format": 1,
+  "build": "2e92c839c1aa",
+  "payload_bytes": 366056,
+  "memory_bytes": 366056,
+  "crc32": "0afe03d3"
+ },
+ "stream": {
+  "bytes": 154112,
+  "sha256": "61ee51247e05aaf429e5e3894c875c20ffaba6cbba433afa178fc5422e9f0dbb",
+  "id": "D78737637878C88594BF7413328DD1C8"
+ }
+}
