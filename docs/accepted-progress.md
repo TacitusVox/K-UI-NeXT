@@ -128,6 +128,29 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader and K-UI, pd 1.07 round 3: on the console 13 December, 36dda6dc085a with 98e7183e1f40, 2026-12-13
+
+Seven slots from the CD music reader `36dda6dc085a`, K-UI `98e7183e1f40`
+([delivery and result](cdda-early-sdk-pd107-round-3-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI now admits five more
+pd 1.07 programs whose syMalloc 1.01 pool ends exactly 32 bytes past main
+RAM (the RAM-end tolerance): Incoming (J), Puyo Puyoon (J, retail and
+Taikenban), Seventh Cross (J) and Tetris 4D (J); no other program's answer
+changes on the host. All five started and played, none dry; the owner
+heard music in all but Seventh Cross, whose CD track the game paused after
+5.9 s. The controls PenPen TriIcelon (J) and POD SpeedZone (US) played as
+before. Open, listed in [shelved.md](shelved.md): the report pages' Start
+did not reboot for Tetris 4D and both Puyo Puyoon discs. Not run: the
+games' own exit, saves. The owner: "Yes accept it, and start the round 4
+study on Opus max".
+**K-UI `98e7183e1f40` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256 `b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd`,
+payload CRC32 `1A03FAF3`); it supersedes `3ec361b0fabb`. **`36dda6dc085a`
+is the accepted CD music reader** (SHA-256
+`9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1`, payload
+CRC32 `E09EB6B7`); it supersedes `372697beaff9`. The CART lease reader
+`be05b52800ec` stays accepted for CART and Super Speed Racing.
+
 ## CD music reader and K-UI, pd 1.07 round 2: on the console 13 December, 372697beaff9 with 3ec361b0fabb, 2026-12-13
 
 Five slots from the CD music reader `372697beaff9`, K-UI `3ec361b0fabb`

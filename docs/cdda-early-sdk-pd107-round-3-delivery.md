@@ -237,3 +237,15 @@ heard music".
   this run, nor by round 2's.
 - The two controls played as before.
 
+The owner on the restart: "the blue screen and report saved came up as
+usual, but instead of restarting the console it just didn't do anything.
+It's not a big deal - we have the data. We can just put a note about it
+and revisit later." Listed in [shelved.md](shelved.md).
+
+## Accepted, 13 December 2026
+
+The owner: "Yes accept it, and start the round 4 study on Opus max". K-UI
+`98e7183e1f40` with the CD music reader `36dda6dc085a` is accepted
+([accepted-progress.md](accepted-progress.md)). Next: round 4's study,
+Godzilla Generations and Monaco Grand Prix 2.
+
