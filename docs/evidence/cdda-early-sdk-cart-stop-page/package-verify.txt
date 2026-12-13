@@ -1,0 +1,38 @@
+KUI-CD-Music-CART-Stop-Page-13DEC2026-0030-CST-990176ee5645.zip, 441534 bytes, SHA-256 40cc372347e0d67685711398491eca44d9287e41756d39fb629dd557b95371b5
+Extracted to a fresh, empty folder (the folder removed after):
+== sha256sum -c
+README.txt: OK
+INVENTORY.json: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+== files
+./CONTROL/KUI/apps/games/retail-native-cdda.kui
+./INVENTORY.json
+./KUI/SURVEY/STREAM.TXT
+./KUI/apps/games/retail-native-cdda.kui
+./README.txt
+./SHA256SUMS.txt
+== INVENTORY.json
+OK  KUI/apps/games/retail-native-cdda.kui 367428 9b3b42a8ddfaddd99f305e79621327b7d175014a6ee3c0080dfbbc337b06274c
+OK  KUI/SURVEY/STREAM.TXT 154112 c073469aec74aab73b86bae56a9dd81199bcf0dcf73f54e146ec5c2c74973554
+OK  CONTROL/KUI/apps/games/retail-native-cdda.kui 366120 2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865
+extra files: []
+== runtime_package verify
+KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "990176ee5645",
+  "payload_bytes": 367364,
+  "memory_bytes": 367364,
+  "crc32": "83e41818"
+}
+CONTROL/KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "2e92c839c1aa",
+  "payload_bytes": 366056,
+  "memory_bytes": 366056,
+  "crc32": "0afe03d3"
+}
+== README lines over 72: 0

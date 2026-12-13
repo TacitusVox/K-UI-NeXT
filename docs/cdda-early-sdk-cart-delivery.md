@@ -202,6 +202,7 @@ its decode, the pages copied from the photos; photos not committed).
   narrows the cause but cannot settle it on the host; its page spec
   ([cdda-early-sdk-cart-stop-page-spec.md](cdda-early-sdk-cart-stop-page-spec.md))
   is the one build that settles it. Not built yet.
+- Built and delivered 13 December: reader `990176ee5645`, [record](cdda-early-sdk-cart-stop-page-delivery.md).
 
 ## Not established
 
