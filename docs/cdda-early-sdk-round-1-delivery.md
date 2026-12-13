@@ -192,3 +192,11 @@ Super Speed Racing was not run; it is expected to stop the same way
 
 **Not established.** Which comparison fails; why the image changes;
 Super Speed Racing; whether Toy Commander's higher overrun count is this build or run-to-run spread (one run each); the one-track discs.
+
+## Accepted, 12 December 2026
+
+The owner: "Yes accept it, and build the CART fix". Reader
+`2e92c839c1aa` and K-UI `daa1ec0316e1` are the accepted pair
+([accepted-progress.md](accepted-progress.md)). CART's stop is
+diagnosed in [cdda-early-sdk-cart-spec.md](cdda-early-sdk-cart-spec.md);
+its fix is a reader-only round.

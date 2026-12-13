@@ -128,6 +128,31 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader and K-UI, early SDK round 1: on the console 12 December, 2e92c839c1aa with daa1ec0316e1, 2026-12-12
+
+Six slots from reader `2e92c839c1aa`, K-UI `daa1ec0316e1`
+([delivery and result](cdda-early-sdk-round-1-delivery.md)). K-UI and
+the stage learn pd 1.09's controller driver as family 4 and syInt
+1.05's loop-built interrupt table (`TOY_EARLY_SDK`, bit 29, Virtual VMU
+Off only). Wetrix+ (US) played 99.8 s of music, none dry, refused
+before. CART Flag to Flag (US) stops before the game at the stage's
+table check (phase 0A, 07): it selects syInt's nesting mode, whose
+install routine the stage does not yet recognise in syInt 1.05
+([diagnosis and fix spec](cdda-early-sdk-cart-spec.md)); a fix round
+follows. Controls KOF Dream Match 1999 (US), POD SpeedZone (US) and Toy
+Commander (PAL) play, none dry; Toy Commander's overruns were higher
+(26.5 a second against 11.8, one run each; not established whether the
+build). Not run: Super Speed Racing (J), the one-track discs. The owner:
+"Yes accept it, and build the CART fix".
+**`2e92c839c1aa` is the accepted CD music reader,** SHA-256
+`2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865`,
+payload CRC32 `0AFE03D3`; it supersedes `87b0cf7e4123`. **K-UI
+`daa1ec0316e1` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256
+`c68262f3509a04b893ebc52abf97984390c18b63e4c23483f3f57ed3176dacec`,
+payload CRC32 `4703A32C`); it supersedes `70cec325e38a`. Wetrix+ (US)
+counts as playable with CD music; Wetrix+ (PAL) as a copy by evidence.
+
 ## CD music reader, stream ports round 1: on the console 12 December, 87b0cf7e4123, 2026-12-12
 
 Eight slots from build `87b0cf7e4123`, K-UI `70cec325e38a`
