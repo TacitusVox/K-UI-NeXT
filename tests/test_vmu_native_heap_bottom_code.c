@@ -263,6 +263,64 @@ static void v101(void) {
         ++v101_checks;
     }
 }
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY && KUI_VMU_NATIVE_HEAP_REVIEWED
+/* K-UI's syMalloc 1.01 scan and its NEG start-up (pd 1.07 spec 3.4) on the
+ * authored module: found once with its cells, release at 2 mod 4, the one
+ * slot; a second copy is ambiguous; a changed word or no module is none.
+ * The call computes R5 by NEG, which the proof follows for family 7. */
+static void v101_scan(void) {
+    static uint8_t data[0x20000];struct source s={data,sizeof(data),0u,0u,0u};
+    struct kui_vmu_native_heap h=v101_fixture(&s,UINT32_C(0x80000000),0u),got;
+    const size_t n=0x1000u;
+    put32(&s,h.initializer_slot,h.initializer);
+    /* The start-up: R4 the pool, R1 minus its size, NEG R1,R5, the slot's
+     * load into R3, JSR @R3, NOP. */
+    put16(&s,s.load+0x40u,0xd407u);put32(&s,s.load+0x60u,UINT32_C(0x8c400000));
+    put16(&s,s.load+0x42u,0xd108u);put32(&s,s.load+0x64u,UINT32_C(0xfff00000));
+    put16(&s,s.load+0x44u,0x651bu);
+    put16(&s,s.load+0x46u,0xd30eu);put16(&s,s.load+0x48u,0x430bu);put16(&s,s.load+0x4au,0x0009u);
+    CHECK(kui_vmu_native_heap_discover_v101(data,n,s.load,&got)==KUI_VMU_NATIVE_HEAP_FOUND);
+    CHECK(got.family==KUI_VMU_NATIVE_HEAP_V101 && got.layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101 &&
+        got.initializer==h.initializer && got.allocate==h.allocate && got.release==h.release &&
+        (got.release&3u)==2u && got.sentinel==h.sentinel && got.cursor_cell==h.cursor_cell &&
+        got.begin_cell==h.begin_cell && got.bytes_cell==h.bytes_cell && got.begin_copy_cell==h.begin_copy_cell &&
+        !got.dispatch_cell && !got.dispatch_table && got.image_bytes==n && got.load==s.load &&
+        got.initializer_slot==h.initializer_slot && got.initializer_target==h.initializer);
+    ++v101_checks;
+    /* The call, with R5 from NEG. */
+    struct kui_vmu_native_heap_call call;
+    CHECK(kui_vmu_native_heap_call_discover(data,n,&got,&call) && call.load==s.load+0x46u &&
+        call.call==s.load+0x48u && call.return_pr==s.load+0x4cu &&
+        call.entry_begin==UINT32_C(0x8c400000) && call.entry_bytes==0x100000u);
+    ++v101_checks;
+    /* MOV R1,R5 in its place: no call (the size is not RAM). */
+    put16(&s,s.load+0x44u,0x6513u);CHECK(!kui_vmu_native_heap_call_discover(data,n,&got,&call));
+    put16(&s,s.load+0x44u,0x651bu);++v101_checks;
+    /* NEG of an unknown register: no call. */
+    put16(&s,s.load+0x44u,0x652bu);CHECK(!kui_vmu_native_heap_call_discover(data,n,&got,&call));
+    put16(&s,s.load+0x44u,0x651bu);++v101_checks;
+    /* A second copy of the module: ambiguous. */
+    memcpy(data+0x800u,data+0x100u,0x268u);
+    CHECK(kui_vmu_native_heap_discover_v101(data,n,s.load,&got)==KUI_VMU_NATIVE_HEAP_AMBIGUOUS);
+    memset(data+0x800u,0,0x268u);++v101_checks;
+    /* One module word changed, or no module: none. */
+    put16(&s,h.initializer+0x30u,0xa098u);
+    CHECK(kui_vmu_native_heap_discover_v101(data,n,s.load,&got)==KUI_VMU_NATIVE_HEAP_NONE);
+    put16(&s,h.initializer+0x30u,heap_v101_module_words[0x18]);++v101_checks;
+    CHECK(kui_vmu_native_heap_discover_v101(data,n,s.load,&got)==KUI_VMU_NATIVE_HEAP_FOUND);
+    put16(&s,h.initializer,0x2fe7u);
+    CHECK(kui_vmu_native_heap_discover_v101(data,n,s.load,&got)==KUI_VMU_NATIVE_HEAP_NONE);
+    put16(&s,h.initializer,0x2fe6u);++v101_checks;
+    /* The initializer at 2 mod 4 is never a candidate. */
+    memmove(data+0x102u,data+0x100u,0x268u);
+    CHECK(kui_vmu_native_heap_discover_v101(data,n,s.load,&got)==KUI_VMU_NATIVE_HEAP_NONE);
+    ++v101_checks;
+    /* Today's scan finds none of it: 1.01 is K-UI's own scan. */
+    h=v101_fixture(&s,UINT32_C(0x80000000),0u);
+    CHECK(kui_vmu_native_heap_discover(data,n,s.load,&got)!=KUI_VMU_NATIVE_HEAP_FOUND);
+    ++v101_checks;
+}
+#endif
 #endif
 static uint8_t *file(const char *path,size_t *bytes) {
     FILE *f=fopen(path,"rb");CHECK(f);CHECK(!fseek(f,0,SEEK_END));
@@ -288,6 +346,9 @@ int main(int argc,char **argv) {
 #endif
 #if KUI_NATIVE_PD107
     v101();
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY && KUI_VMU_NATIVE_HEAP_REVIEWED
+    v101_scan();
+#endif
     printf("syMalloc 1.01: %u targeted cases\n",v101_checks);
 #endif
     for(int i=1;i+1<argc;i+=2)real(argv[i],argv[i+1]);

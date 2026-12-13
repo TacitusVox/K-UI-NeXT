@@ -28,6 +28,12 @@ static bool test_kui_heap_v201_allowed=true;
 static bool test_kui_early_sdk_allowed=true;
 #define KUI_NATIVE_EARLY_SDK_ALLOWED test_kui_early_sdk_allowed
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* K-UI's pd 1.07 withdraw value (docs/cdda-early-sdk-pd107-spec.md 3.6),
+ * a variable here so that a test can set it to 0 as K-UI's recipe would. */
+static bool test_kui_pd107_allowed=true;
+#define KUI_NATIVE_PD107_ALLOWED test_kui_pd107_allowed
+#endif
 /* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
  * commit 8), a variable here so that a test can set it to 0. */
 static bool test_kui_layout_unaligned_allowed=true;
@@ -90,6 +96,10 @@ static struct {
      * (and needs the data-word proof beside it), and whether the builder
      * was handed the pd 1.09 flag. */
     bool controller,controller_proof,early_seen;
+    /* pd 1.07: whether the authored program has only a family-5 driver and
+     * a syMalloc 1.01 allocator (and needs the data-word proof beside
+     * them), and whether the builder was handed the pd 1.07 flag. */
+    bool pd107,pd107_proof,pd107_seen,pd107_exit21;
     unsigned gmcache_stats;char gmcache[16][120];bool gmcache_frozen;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
@@ -347,6 +357,22 @@ static void v201_heap(struct kui_vmu_native_resolution *r) {
     h->bytes_cell=sentinel+0x28u;h->begin_copy_cell=sentinel+0x2cu;
     r->call.return_pr=r->call.call+2u;
 }
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* A syMalloc 1.01 record: family 7, layout 4, with geometry that passes the
+ * record's metadata check (no dispatch cell or table), a slot and a direct
+ * start-up call. */
+static void v101_heap(struct kui_vmu_native_resolution *r) {
+    struct kui_vmu_native_heap *h=&r->heap;
+    const uint32_t at=h->load+0x100u,sentinel=UINT32_C(0x8c200000);
+    h->family=KUI_VMU_NATIVE_HEAP_V101;h->layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V101;
+    h->initializer=at;h->initializer_target=at;h->initializer_slot=h->load+0x388u;
+    h->allocate=at+0xaau;h->release=at+0x166u;
+    h->sentinel=sentinel;h->dispatch_cell=0u;h->dispatch_table=0u;
+    h->cursor_cell=sentinel+0x20u;h->begin_cell=sentinel+0x24u;
+    h->bytes_cell=sentinel+0x28u;h->begin_copy_cell=sentinel+0x2cu;
+    r->call.return_pr=r->call.call+2u;
+}
+#endif
 /* A program whose only allocator is syMalloc2.01: the builder finds it only
  * when asked for the 2.01 scan (and, for allocator_proof, with the data-word
  * proof's bit too); then the family-5 record. */
@@ -359,6 +385,39 @@ static bool fixture_build_heap(const void *image,size_t bytes,uint32_t address,v
     /* The pd 1.09 flag is no rule bit: the builder takes it off first. */
     io.early_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK)!=0u;
     rules&=~KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK;
+    /* Nor is the pd 1.07 flag. */
+    io.pd107_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_PD107)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_PD107;
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+    /* A program whose only driver is pd 1.07's and only allocator syMalloc
+     * 1.01: the family-5 and family-7 record only with the flag (and the
+     * proof's bit where it needs the proof). */
+    if(io.authored_resolution && io.pd107) {
+        if(proof)*proof=false;
+        if(layout_rule)*layout_rule=0u;
+        io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
+        io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
+        if(!io.pd107_seen || (io.pd107_proof && (!io.proof_seen || !io.rules_seen)))return false;
+        mock(image,bytes,out);out->driver.family=KUI_VMU_NATIVE_FAMILY_PD107_V1;v101_heap(out);
+        /* A pool in RAM, clear of the program and the reader's memory: the
+         * mock's own call words are not RAM, which the family-7 span rule
+         * refuses. */
+        out->call.entry_begin=UINT32_C(0x8c400000);out->call.entry_bytes=0x400000u;
+        if(io.pd107_exit21) {
+            /* Rule 21's pair: two exits 18 bytes apart, no loader. */
+            if(!(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD107_PAIR)))return false;
+            out->exits.family=KUI_VMU_NATIVE_EXIT_PD107_PAIR;out->exits.count=2u;
+            out->exits.entries[0]=load+0x200u;out->exits.entries[1]=load+0x212u;
+            out->exits.entries[2]=out->exits.entries[3]=out->exits.exec_thunk=0u;
+        }
+        if(io.forced_pool) {
+            out->call.entry_begin=io.forced_pool;
+            out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
+        }
+        if(proof)*proof=io.pd107_proof;
+        return kui_vmu_native_resolution_cache_encode(out,wire,wire_bytes);
+    }
+#endif
 #if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
     /* A program whose only driver is pd 1.09's: the family-4 record only
      * with the flag (and the proof's bit where it needs the proof). */
@@ -1448,8 +1507,11 @@ static void exit_rule_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
     const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
     char line[80],refused[80];
-    CHECK(all==0x1ffu);
-    for(uint32_t family=12u;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;family++) {
+    /* Rule 21 (bit 9) with the pd 1.07 forms (docs/cdda-early-sdk-pd107-spec.md 3.5). */
+    CHECK(all==(KUI_NATIVE_PD107?0x3ffu:0x1ffu));
+    /* Family 21 is a pd 1.07 record, admitted only with bit 28: its own
+     * test (pd107_tests). */
+    for(uint32_t family=12u;family<=KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART;family++) {
         const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(family);
         snprintf(line,sizeof(line),"Native reader: exit rule family %u",(unsigned)family);
         snprintf(refused,sizeof(refused),"Native reader: exit rule family %u is not accepted",(unsigned)family);
@@ -2096,14 +2158,15 @@ static enum native_cache_result controller_launch(const uint8_t *boot,size_t byt
 }
 static bool controller_stored_at(const uint8_t *boot,size_t bytes,bool proof) {
     uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
-    native_repeat_key_text(key,hash,&map,&package,true,proof,false,0u,false,true);native_repeat_path(path,key);
+    native_repeat_key_text(key,hash,&map,&package,true,proof,false,0u,false,true NATIVE_REPEAT_PD107_ARG(false));
+    native_repeat_path(path,key);
     int at=node_find(path);return at>=0 && disk[at].exists;
 }
 /* Moves the stored pd 1.09 record to the plain key, sealed again: a record
  * a K-UI never writes there, planted for the test. */
 static void controller_plant(const uint8_t *boot,size_t bytes) {
     uint8_t hash[32],from[32],to[32];char path[120];digest(boot,bytes,hash);
-    native_repeat_key_text(from,hash,&map,&package,true,false,false,0u,false,true);
+    native_repeat_key_text(from,hash,&map,&package,true,false,false,0u,false,true NATIVE_REPEAT_PD107_ARG(false));
     native_repeat_key(to,hash,&map,&package,true,false,false,0u,false);
     native_repeat_path(path,from);int at=node_find(path);CHECK(at>=0);
     struct native_repeat_record record;CHECK(disk[at].size==sizeof(record));
@@ -2168,6 +2231,135 @@ static void controller_tests(void) {
         "the line before the pool rule, the proof's text");
 }
 #endif
+#if NATIVE_REPEAT_PD107
+/* pd 1.07 in K-UI's launch check (docs/cdda-early-sdk-pd107-spec.md 3.6,
+ * 3.10). The reader publishes bit 28 beside its exit-rule bits. */
+static enum native_cache_result pd107_launch(const uint8_t *boot,size_t bytes,bool vmu_on,
+    uint32_t pool,uint32_t pool_bytes,bool with_proof,bool exit21) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.pd107=true;io.pd107_proof=with_proof;io.pd107_exit21=exit21;
+    if(pool) {io.forced_pool=pool;io.forced_pool_bytes=pool_bytes;}
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/PenPen",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        size_t program_bytes;CHECK(kui_vmu_native_program_extent(boot,bytes,load,&program_bytes));
+        /* What the reader's stage does with the seed: a replay of the
+         * family-5 and family-7 record. */
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,program_bytes,load,wire,1024u,pin,&out));
+        CHECK(out.driver.family==KUI_VMU_NATIVE_FAMILY_PD107_V1 && out.heap.family==KUI_VMU_NATIVE_HEAP_V101);
+        CHECK(out.exits.family==(exit21?KUI_VMU_NATIVE_EXIT_PD107_PAIR:KUI_VMU_NATIVE_EXIT_FAMILY));
+    } else if(result!=NATIVE_CACHE_READER_TOO_OLD) CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+static bool pd107_stored_at(const uint8_t *boot,size_t bytes,bool proof) {
+    uint8_t hash[32],key[32];char path[120];digest(boot,bytes,hash);
+    native_repeat_key_text(key,hash,&map,&package,true,proof,false,0u,false,false,true);native_repeat_path(path,key);
+    int at=node_find(path);return at>=0 && disk[at].exists;
+}
+/* Moves the stored pd 1.07 record to the plain key, sealed again: a record
+ * a K-UI never writes there, planted for the test. */
+static void pd107_plant(const uint8_t *boot,size_t bytes) {
+    uint8_t hash[32],from[32],to[32];char path[120];digest(boot,bytes,hash);
+    native_repeat_key_text(from,hash,&map,&package,true,false,false,0u,false,false,true);
+    native_repeat_key(to,hash,&map,&package,true,false,false,0u,false);
+    native_repeat_path(path,from);int at=node_find(path);CHECK(at>=0);
+    struct native_repeat_record record;CHECK(disk[at].size==sizeof(record));
+    memcpy(&record,disk[at].data,sizeof(record));disk[at].exists=false;
+    memcpy(record.key,to,sizeof(to));native_repeat_seal(&record,record.seal);
+    native_repeat_path(path,to);unsigned n=node_add(path,false);
+    memcpy(disk[n].data,&record,sizeof(record));disk[n].size=sizeof(record);
+}
+static void pd107_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*11u+3u);
+    const uint32_t all=63u|0x1c0u|0x200u,bit=UINT32_C(0x10000000);const char *line="Native reader: controller pd 1.07";
+    const char *past="Native reader: SDK pool 8C100020+15728640 ends past main RAM";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_v201_allowed=true;
+    test_kui_early_sdk_allowed=true;test_kui_pd107_allowed=true;
+    allocator_clear();
+    /* A reader without bit 28 (bit 29 only beside the rules): no flag,
+     * today's text and answer. */
+    rule_module(boot,sizeof(boot),true,all|UINT32_C(0x20000000));
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.pd107_seen && io.early_seen && !logged(line) && !stored_count());
+    /* Bit 28 with Virtual VMU On: no flag, nothing under KUI/VMU/native-cache. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),true,0u,0u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.pd107_seen && !logged(line) && !stored_count());
+    /* Bit 28, Virtual VMU Off: READY, the line, the flag beside the rule
+     * bits and never in them, stored under the pd 1.07 key only, then read
+     * back, replayed and admitted with the line again. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_READY);
+    CHECK(io.pd107_seen && !io.early_seen && io.rules_seen==all && logged(line) &&
+        !logged("Native reader: controller pd 1.09") && !logged("Native reader: data-word proof") &&
+        !logged("Native reader: allocator syMalloc 2.01"));
+    CHECK(stored_count()==1u && pd107_stored_at(boot,sizeof(boot),false) &&
+        !pd107_stored_at(boot,sizeof(boot),true) && !stored_at(boot,sizeof(boot),false) &&
+        !stored_at(boot,sizeof(boot),true) && !stored_key_at(boot,sizeof(boot),false,0u,true) &&
+        !controller_stored_at(boot,sizeof(boot),false));
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line));
+    /* Withdraw value 0: the stored record is not read, no flag, and the
+     * program is refused as today. */
+    test_kui_pd107_allowed=false;
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.replays && !io.pd107_seen && io.builds==1u && !logged(line));
+    /* A pd 1.07 record planted under the plain key: read, and refused at
+     * admission, READER_TOO_OLD. */
+    pd107_plant(boot,sizeof(boot));
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_READER_TOO_OLD);
+    CHECK(io.replays==1u && !io.builds && !logged(line));
+    test_kui_pd107_allowed=true;
+    allocator_clear();
+    /* syMalloc 1.01's pool begins 32 bytes past R4: R4 + R5 at the end of
+     * RAM is a pool that ends past it, refused before launch with today's
+     * sentence, the check named in the log, and nothing stored. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(logged(line) && logged(past) && strstr(log_text,line)<strstr(log_text,past) && !stored_count());
+    /* 32 bytes lower, the pool ends at the end of RAM: admitted. */
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c0fffe0),0x00f00000u,false,false)==NATIVE_CACHE_READY);
+    CHECK(logged(line) && !strstr(log_text,"ends past main RAM") && stored_count()==1u);
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    /* The pool size rule refuses after the line. */
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8cdb0000),0x80000u,false,false)==NATIVE_CACHE_POOL_SMALL);
+    CHECK(logged(line) && strstr(log_text,line)<strstr(log_text,"cannot spare the") && !stored_count());
+    /* With the data-word proof beside it: READY, stored under the pd 1.07
+     * key with the proof's text, read back. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,true,false)==NATIVE_CACHE_READY);
+    CHECK(io.pd107_seen && io.proof_seen && logged(line) && logged("Native reader: data-word proof"));
+    CHECK(stored_count()==1u && pd107_stored_at(boot,sizeof(boot),true));
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,true,false)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line));
+    /* A family-21 exit record (rule 21, bit 9) beside them: READY with the
+     * rule's line where K-UI and the module hold bit 9; without bit 9 the
+     * builder is not handed it and the program is refused as today. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,true)==NATIVE_CACHE_READY);
+    CHECK(logged(line) && logged("Native reader: exit rule family 21") && stored_count()==1u &&
+        pd107_stored_at(boot,sizeof(boot),false));
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,true)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged("Native reader: exit rule family 21"));
+    allocator_clear();rule_module(boot,sizeof(boot),true,(all&~0x200u)|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(io.pd107_seen && !logged("Native reader: exit rule family 21") && !stored_count());
+    allocator_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS pd 1.07 in the launch check: bit 28, the withdraw value, Virtual VMU Off only, "
+        "its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rules, "
+        "syMalloc 1.01's pool past RAM refused with today's sentence, the proof's text, rule 21's record and line");
+}
+#endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
 #endif
@@ -2214,6 +2406,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #endif
 #if NATIVE_REPEAT_EARLY_SDK
     controller_tests();
+#endif
+#if NATIVE_REPEAT_PD107
+    pd107_tests();
 #endif
     stage_window_tests();
     uint8_t authored[1024];

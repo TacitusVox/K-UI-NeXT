@@ -148,6 +148,13 @@ bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
 enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
     const void *,size_t,uint32_t,struct kui_vmu_native_heap *);
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): the same answers
+ * as discover above, for family 7 only. K-UI runs it only when the reader
+ * publishes bit 28 and the plain and 2.01 scans find no allocator. */
+enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v101(
+    const void *,size_t,uint32_t,struct kui_vmu_native_heap *);
+#endif
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0
 #endif

@@ -380,7 +380,15 @@ static void failure_tests(void) {
  * admission of the record cannot be what refuses it. The same module and
  * image with a record of family 1 get their alias. */
 static void exit_rule_alias_tests(void) {
-    for(uint32_t family=KUI_VMU_NATIVE_EXIT_RULE_FIRST;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;++family)
+    /* Family 21 also needs the module's pd 1.07 bit and K-UI's pd 1.07
+     * admission, which this test does not hold; test_games_native_cache.c
+     * covers its record (docs/cdda-early-sdk-pd107-spec.md 3.6). */
+#if KUI_NATIVE_PD107
+    const uint32_t last=KUI_VMU_NATIVE_EXIT_PD107_PAIR-1u;
+#else
+    const uint32_t last=KUI_VMU_NATIVE_EXIT_RULE_LAST;
+#endif
+    for(uint32_t family=KUI_VMU_NATIVE_EXIT_RULE_FIRST;family<=last;++family)
         for(unsigned rule=0u;rule<2u;++rule) {
             const uint32_t all=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_RULE_LAST+1u)-1u;
             const uint8_t entry[16]={'K','U','I','X','R','L','0','1',1,0,0,0,(uint8_t)all,(uint8_t)(all>>8),0,0};

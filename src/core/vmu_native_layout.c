@@ -17,6 +17,12 @@
 #if KUI_NATIVE_EARLY_SDK_DISCOVERY && !KUI_NATIVE_EARLY_SDK
 #error "Family 4's layout needs the family-4 record form (KUI_NATIVE_EARLY_SDK)"
 #endif
+#ifndef KUI_NATIVE_PD107_DISCOVERY
+#define KUI_NATIVE_PD107_DISCOVERY 0
+#endif
+#if KUI_NATIVE_PD107_DISCOVERY && !KUI_NATIVE_PD107
+#error "Family 5's layout needs the family-5 record form (KUI_NATIVE_PD107)"
+#endif
 
 struct witness {uint16_t at,word;};
 static uint16_t u16(const uint8_t *p) {return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
@@ -851,6 +857,221 @@ static bool pd109_from_bound(const void *image,size_t n,
     *out=r;return true;
 }
 #endif
+#if KUI_NATIVE_PD107_DISCOVERY
+/* docs/cdda-early-sdk-pd107-spec.md 3.3: the pd 1.07 layout (family 5), the
+ * steps of pd109_from_bound() with pd 1.07's own code. Each table is the
+ * part's code and literal pool in every pd 1.07 program of the corpus; the
+ * long literals whose values differ between programs are holes, and the
+ * literals the layout needs are decoded from their loads. Each manager
+ * offset is today's less 8, as pd 1.09's (0xfbc, 0xfc0, 0xfe0 and so on). */
+struct pd107_hole {uint16_t first,end;};
+static bool pd107_words(const uint8_t *p,size_t n,size_t s,const uint16_t *w,size_t bytes,
+    const struct pd107_hole *hole,size_t holes) {
+    if(s>n || bytes>n-s) return false;
+    for(size_t at=0,k=0;at<bytes;at+=2u) {
+        while(k<holes && at>=hole[k].end) ++k;
+        if(k<holes && at>=hole[k].first) continue;
+        if(u16(p+s+at)!=w[at/2u]) return false;
+    }
+    return true;
+}
+#define PD107_WORDS(p,n,s,w,h) pd107_words((p),(n),(s),(w),sizeof(w),(h),sizeof(h)/sizeof((h)[0]))
+static const uint16_t pd107_entry_words[0x138u/2u]={
+    0x2fe6,0xe51f,0xd345,0x2fd6,0x2fc6,0x6233,0x907b,0x2fb6,0x2fa6,0x2f96,0x4f22,0xde40,
+    0x2e32,0x0246,0x63e2,0x7004,0x0366,0x70fc,0x63e2,0x023e,0x2258,0x8d09,0xe6e0,0x61e2,
+    0x9069,0x031e,0x7320,0x0136,0x63e2,0x023e,0x2269,0x0326,0x64e2,0x9061,0x034e,0x2538,
+    0x8906,0x034e,0x7320,0x0436,0x63e2,0x023e,0x2269,0x0326,0xd431,0x63e2,0x9053,0x023e,
+    0x224b,0x0326,0x63e2,0x7004,0x023e,0x224b,0x0326,0xd32d,0x430b,0x0009,0xd42c,0xea04,
+    0xd92c,0xeb00,0x6c43,0x6d43,0x60e2,0x63d2,0x9241,0x320c,0x323c,0x6120,0x2118,0x8901,
+    0x490b,0x64c2,0x7b01,0x7c04,0x3ba3,0x8ff1,0x7d04,0xd224,0x420b,0x0009,0x63e2,0xe401,
+    0x9030,0x0346,0x63e2,0x902e,0xd120,0x023e,0x902c,0x0216,0x63e2,0xe500,0x9027,0x023e,
+    0x1254,0x63e2,0x023e,0x6133,0x70dc,0x033e,0x70f0,0x011e,0x901f,0x213b,0x0216,0x63e2,
+    0x9019,0x023e,0x1245,0x6053,0x0009,0x4f26,0x69f6,0x6af6,0x6bf6,0x6cf6,0x6df6,0x000b,
+    0x6ef6,0xd209,0x900e,0x6322,0x013e,0x2118,0x8b01,0xa09f,0x0009,0xa019,0x0009,0x0fbc,
+    0x0fc0,0x0f90,0x0fb8,0x10ec,0x008c,0x0080,0x0fb0,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x0000,0xa000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x404f,0x6155
+};
+static const uint16_t pd107_constructor_words[0x124u/2u]={
+    0x2fe6,0x2fd6,0x2fc6,0xed00,0xde41,0xec18,0x2fb6,0x67d3,0x9573,0x64d3,0x906f,0x6bd3,
+    0x966e,0x2fa6,0x2f96,0x2f86,0x4f22,0x7ffc,0x63e2,0x03d6,0x63e2,0x7004,0x03d6,0x7b01,
+    0x63e2,0x3bc3,0x9262,0x323c,0x9061,0x324c,0x013e,0x317c,0x2212,0x375c,0x63e2,0x9259,
+    0x013e,0x323c,0x324c,0x7260,0x316c,0x365c,0x2212,0x8fea,0x7404,0xe608,0x62e2,0xe500,
+    0x904e,0x6323,0x013e,0x904c,0x0216,0x63e2,0x914a,0x6233,0x9046,0x022e,0x9047,0x321c,
+    0x0326,0x63e2,0x913c,0x6233,0x903e,0x022e,0x321c,0x7010,0x0326,0x63e2,0x9039,0x6233,
+    0x022e,0x9039,0x0326,0x64e2,0xd31e,0x430b,0x7404,0xe500,0x64e2,0x9632,0xd31b,0x430b,
+    0x7428,0xeb00,0x64e2,0xe378,0x922c,0x2b3f,0x031a,0x633f,0x342c,0x343c,0xb6aa,0x0009,
+    0x7b01,0x3bc3,0x8bf2,0xe400,0x60e2,0x9320,0x330c,0x334c,0x7401,0x34c3,0x8ff8,0x23d0,
+    0xd20f,0x64f3,0xd30f,0x61f3,0x430b,0xe004,0xd00e,0x6102,0x611c,0xe301,0x3137,0x8d19,
+    0xe900,0xa018,0xe807,0x10ac,0x6000,0x0400,0x0fe0,0x0fc0,0x0fbc,0x10a0,0x3000,0x10a4,
+    0x0fc4,0x0108,0x044c,0x0f90,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x689c,0xa05f
+};
+static const uint16_t pd107_wrapperA_words[0xf4u/2u]={
+    0x2fe6,0x0002,0x9352,0x4009,0x2fd6,0x4009,0x2fc6,0xc90f,0x4f22,0x7ff4,0x1f41,0x2f52,
+    0x1f02,0x0002,0x2039,0xcbf0,0x400e,0xe700,0xd527,0xdc24,0xdd24,0xde25,0x943f,0x4c0b,
+    0x66d2,0xe700,0xd524,0x2e02,0x943a,0x4c0b,0x56d1,0xe700,0xd522,0x1e01,0x9434,0x4c0b,
+    0x56d2,0xe700,0xd520,0x1e02,0x942f,0x4c0b,0x56d3,0xe200,0xd31e,0x6523,0xd420,0x1e03,
+    0x2322,0xd01d,0xde1d,0x2022,0x4e0b,0xe638,0x9622,0xd41d,0x4e0b,0xe500,0x961e,0xd41c,
+    0x4e0b,0xe500,0xd71b,0x66f2,0xd31b,0x6573,0x430b,0x54f1,0xbf86,0x2f02,0x50f2,0x0202,
+    0x930c,0xc90f,0x4008,0x4008,0x2239,0x202b,0x400e,0x60f2,0x7f0c,0x4f26,0x6cf6,0x6df6,
+    0x000b,0x6ef6,0xff0f,0x0900,0x0a00,0x0a20,0x0240,0xffff,0x0000,0x0000,0x0000,0x0000,
+    0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0xc000,0x0000,
+    0x0000,0x0000
+};
+static const uint16_t pd107_wrapperB_words[0x104u/2u]={
+    0x2fe6,0x0002,0x9357,0x4009,0x2fd6,0x4009,0x2fc6,0xc90f,0x4f22,0x7ff4,0x1f41,0x2f52,
+    0x1f02,0x0002,0x2039,0xcbf0,0x400e,0xe700,0xd52a,0xdc27,0xdd27,0xde28,0x9444,0x4c0b,
+    0x66d2,0xe700,0xd527,0x2e02,0x943f,0x4c0b,0x56d1,0xe700,0xd525,0x1e01,0x9439,0x4c0b,
+    0x56d2,0xe700,0xd523,0x1e02,0x9434,0x4c0b,0x56d3,0xe200,0xd321,0x6523,0xd423,0x1e03,
+    0x2322,0xd020,0xde20,0x2022,0x4e0b,0xe638,0x9627,0xd420,0x4e0b,0xe500,0x9623,0xd41f,
+    0x4e0b,0xe500,0xd71e,0x66f2,0xd31e,0x6573,0x430b,0x54f1,0xbf86,0x2f02,0xd31c,0x9217,
+    0x6132,0x212b,0x2312,0x0302,0x910d,0x50f2,0xc90f,0x4008,0x4008,0x2319,0x203b,0x400e,
+    0x60f2,0x7f0c,0x4f26,0x6cf6,0x6df6,0x000b,0x6ef6,0xff0f,0x0900,0x0a00,0x0a20,0x0240,
+    0x3000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x0000,0x0000,0x0000,0x0000,0xc000,0x0000,0x0000,0x0000,0x6920,0xa05f
+};
+static const uint16_t pd107_api_words[0xdcu/2u]={
+    0x4f22,0x7ff0,0x1f43,0x1f52,0x1f61,0x52f3,0xd309,0x2322,0xe100,0xd209,0x2210,0xe001,
+    0xd108,0x2100,0x9608,0xe500,0xd407,0xd308,0x430b,0x0009,0xe200,0x2f22,0xa01d,0x0009,
+    0x04e0,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x64f2,0xe334,0x243f,0x041a,0x644f,0xd21e,0x342c,0xb01e,0x0009,0x63f2,0x4308,0xd01c,
+    0xe200,0x0326,0x63f2,0x7301,0x2f32,0xe218,0x61f2,0x3123,0x8bea,0x53f1,0x2338,0x890a,
+    0x53f2,0x2338,0x8907,0xe301,0xd214,0x2230,0x55f2,0x54f1,0xd313,0x430b,0x0009,0x7f10,
+    0x4f26,0x000b,0x0009,0x7ffc,0x2f42,0x62f2,0xe300,0x2232,0x62f2,0xe300,0x1231,0xd10d,
+    0x6212,0x2228,0x8b18,0x62f2,0xe300,0x1232,0x62f2,0xe3ff,0x1233,0x62f2,0xe300,0x1234,
+    0x62f2,0xe300,0x1235,0xa017,0x0009,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,
+    0x0000,0x0000
+};
+static const struct pd107_hole pd107_entry_holes[]={{0x116,0x120},{0x124,0x134}},
+    pd107_constructor_holes[]={{0x110,0x120}},pd107_wrapperA_holes[]={{0xb8,0xec},{0xf0,0xf4}},
+    pd107_wrapperB_holes[]={{0xc2,0xf8},{0xfc,0x100}},pd107_api_holes[]={{0x32,0x48},{0xca,0xdc}};
+/* The driver entry through its constructor call: R4 to +0xfbc and R6 to
+ * +0xfc0, each rounded up to 32 bytes and given the P2 bits; then the
+ * receive-slot constructor (48 slots of 1 KiB from +0xfe0, the TX banks at
+ * +0x10a0, +0x10a4 and +0xfc4). */
+static bool pd107_entry(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_native_discovery *d) {
+    size_t s,c;uint32_t alias,constructor;
+    if(!at(d->initializer,base,n,sizeof(pd107_entry_words),&s) || (phys(d->initializer)&3u) ||
+       !PD107_WORDS(p,n,s,pd107_entry_words,pd107_entry_holes) ||
+       !target(p,n,base,s+4u,3u,d->manager_initial) || !target(p,n,base,s+0x16u,14u,d->manager_cell) ||
+       !word_literal(p,n,base,s+0xcu,0u,0xfbcu) || !word_literal(p,n,base,s+0x30u,0u,0xfbcu) ||
+       !word_literal(p,n,base,s+0x42u,0u,0xfc0u) || !word_literal(p,n,base,s+0x5cu,0u,0xfbcu) ||
+       !literal(p,n,base,s+0x58u,4u,&alias) || alias!=0xa0000000u ||
+       !literal(p,n,base,s+0x6eu,3u,&constructor)) return false;
+    return at(constructor,base,n,sizeof(pd107_constructor_words),&c) && !(phys(constructor)&3u) &&
+        PD107_WORDS(p,n,c,pd107_constructor_words,pd107_constructor_holes) &&
+        target(p,n,base,c+8u,14u,d->manager_cell) &&
+        word_literal(p,n,base,c+0x14u,0u,0x10acu) && word_literal(p,n,base,c+0x34u,2u,0xfe0u) &&
+        word_literal(p,n,base,c+0x38u,0u,0xfc0u) && word_literal(p,n,base,c+0x60u,0u,0xfbcu) &&
+        word_literal(p,n,base,c+0x66u,0u,0x10a0u) && word_literal(p,n,base,c+0x74u,0u,0x10a4u) &&
+        word_literal(p,n,base,c+0x92u,0u,0xfc4u);
+}
+/* timers() with pd 1.07's TMU1 registration as a second accepted witness:
+ * the handler at +0 (R2), 0x244 at +4 (R0), the callback at +8 (R3) and its
+ * argument at +12 (R2), 0xb0 bytes before the dispatcher. The dispatchers
+ * are today's. TMU2's registration sits where today's does (0x52 after its
+ * dispatcher) with its loads reordered: the handler at +2 (R3), 0x248 at +4
+ * (R0), the callback at +8 (R2) and its argument at +10 (R3). */
+static bool pd107_timer1_registration(const uint8_t *p,size_t n,uint32_t base,size_t handler,
+    uint32_t callback,uint32_t argument) {
+    static const struct witness one[]={{2,0x0122},{6,0x0126},{10,0x2352},{14,0x2262}};
+    uint32_t entry;
+    if(handler>n || n-handler<36u || handler<0xb0u) return false;
+    const size_t s=handler-0xb0u;
+    return word_literal(p,n,base,s+4u,0u,0x244u) && literal(p,n,base,s,2u,&entry) && ram(entry,2u,2u) &&
+        phys(entry)==phys(base+(uint32_t)handler) && WORDS(p,n,s,one) &&
+        exact_literal(p,n,base,s+8u,3u,callback) && exact_literal(p,n,base,s+12u,2u,argument);
+}
+static bool pd107_timer2_registration(const uint8_t *p,size_t n,uint32_t base,size_t handler,
+    uint32_t callback,uint32_t argument) {
+    static const struct witness two[]={{0,0x0222},{6,0x0236},{12,0x2242},{14,0x2352}};
+    uint32_t entry;
+    if(handler>n || n-handler<0x62u) return false;
+    const size_t s=handler+0x52u;
+    return word_literal(p,n,base,s+4u,0u,0x248u) && literal(p,n,base,s+2u,3u,&entry) && ram(entry,2u,2u) &&
+        phys(entry)==phys(base+(uint32_t)handler) && WORDS(p,n,s,two) &&
+        exact_literal(p,n,base,s+8u,2u,callback) && exact_literal(p,n,base,s+10u,3u,argument);
+}
+static bool pd107_timers(const uint8_t *p,size_t n,uint32_t base,uint32_t *one,uint32_t *two) {
+    static const struct witness w[]={{2,0x6030},{6,0x2300},{10,0xe3df},{12,0x6241},{14,0x2239},{16,0x2421},
+        {20,0x6141},{22,0x2129},{24,0x2411},{30,0x6012},{32,0x402b},{34,0x6432}};
+    unsigned counts[2]={0,0};uint32_t chosen[2]={0,0};
+    for(size_t s=0;s<n && n-s>=36u;s+=2u) {
+        if((u16(p+s)&0xff00u)!=0xd300u || u16(p+s+2u)!=0x6030u) continue;
+        if(!WORDS(p,n,s,w)) continue;
+        uint32_t tstr,tcr,callback,arg;
+        if(!literal(p,n,base,s,3u,&tstr) || tstr!=0xffd80004u || !literal(p,n,base,s+8u,4u,&tcr) ||
+           !word_literal(p,n,base,s+18u,2u,0xfeffu) || !literal(p,n,base,s+26u,1u,&callback) ||
+           !literal(p,n,base,s+28u,3u,&arg) || !ram(callback,8u,4u) || arg!=callback+4u) continue;
+        unsigned i;
+        if(u16(p+s+4u)==0xc9fdu && tcr==0xffd8001cu) i=0u;
+        else if(u16(p+s+4u)==0xc9fbu && tcr==0xffd80028u) i=1u;
+        else continue;
+        if(!timer_registration(p,n,base,s,i,callback,arg) &&
+           !(i==0u?pd107_timer1_registration(p,n,base,s,callback,arg):
+                   pd107_timer2_registration(p,n,base,s,callback,arg))) continue;
+        chosen[i]=callback;++counts[i];
+    }
+    if(counts[0]!=1u || counts[1]!=1u || overlaps(chosen[0],8u,chosen[1],8u)) return false;
+    *one=chosen[0];*two=chosen[1];return true;
+}
+static bool pd107_from_bound(const void *image,size_t n,
+    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
+    const uint8_t *p=image;uint32_t base=d->load_address;
+    if(!kui_vmu_native_pd107(d->family) || !pd107_entry(p,n,base,d)) return false;
+    /* The wrapper, version A or B (B sets 0x3000 in A05F6920 after the
+     * call, its pool 0xc later): IRQs masked, then the entry called with the
+     * caller's R4 as TX, its R5 as RX and the capacity 0xc000 in R7. */
+    unsigned found=0;size_t wrapper=0;
+    for(size_t s=0;s<n && n-s>=sizeof(pd107_wrapperA_words);s+=4u) {
+        if(u16(p+s)!=0x2fe6u || u16(p+s+2u)!=0x0002u) continue;
+        const bool b=u16(p+s+4u)==0x9357u;
+        uint32_t capacity;
+        if(!(b?PD107_WORDS(p,n,s,pd107_wrapperB_words,pd107_wrapperB_holes):
+               PD107_WORDS(p,n,s,pd107_wrapperA_words,pd107_wrapperA_holes)) ||
+           !word_literal(p,n,base,s+4u,3u,0xff0fu) ||
+           !literal(p,n,base,s+0x7cu,7u,&capacity) || capacity!=0xc000u ||
+           !target(p,n,base,s+0x80u,3u,d->initializer) ||
+           (b && !exact_literal(p,n,base,s+0x8cu,3u,0xa05f6920u))) continue;
+        wrapper=s;if(++found>1u) return false;
+    }
+    if(found!=1u) return false;
+    /* The API: where its R5 and R6 are not zero, it calls the wrapper with
+     * R4 = its R6 and R5 = its R5. */
+    found=0;size_t api_site=0;
+    for(size_t s=0;s<n && n-s>=sizeof(pd107_api_words);s+=4u) {
+        if(u16(p+s)!=0x4f22u || u16(p+s+2u)!=0x7ff0u || !PD107_WORDS(p,n,s,pd107_api_words,pd107_api_holes) ||
+           !word_literal(p,n,base,s+0x1cu,6u,0x4e0u) ||
+           !target(p,n,base,s+0x88u,3u,base+(uint32_t)wrapper)) continue;
+        api_site=s;if(++found>1u) return false;
+    }
+    if(found!=1u) return false;
+    /* Today's first root form only: exactly one call of the API with
+     * literal R5 (RX) and R6 (TX) and mode zero, raw buffers 4-aligned and
+     * TX 0xc020 bytes after RX. No layout rule. */
+    struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
+    for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu ||
+           !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+        r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+    }
+    if(found!=1u || !ram(rx,0xc020u,4u) || !ram(tx,0x6020u,4u) || tx-rx!=0xc020u) return false;
+    r.version=1u;r.bytes=sizeof(r);r.initializer=d->initializer;r.initializer_wrapper=base+(uint32_t)wrapper;
+    r.rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;r.inputs=1u;r.input_values[0]=rx;r.indices[0]=tx;
+    r.rx_base=((rx+31u)&~31u)|0xa0000000u;r.tx_base=((tx+31u)&~31u)|0xa0000000u;
+    for(unsigned i=0;i<48u;i++) r.rx_slots[i]=r.rx_base+1024u*i;
+    /* No light-gun flag: gun_flag stays 0. */
+    if(!pd107_timers(p,n,base,&r.timer1_callback,&r.timer2_callback)) return false;
+    bool infile;
+    if(!source_buffers(p,n,d,&r,&infile)) return false;
+    r.version=infile?KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION:KUI_VMU_NATIVE_LAYOUT_VERSION;
+    *out=r;return true;
+}
+#endif
 static bool main_ram_object(uintptr_t address,size_t bytes,uint32_t *physical) {
 #if UINTPTR_MAX > UINT32_MAX
     if(address>UINT32_MAX) return false;
@@ -882,6 +1103,18 @@ bool kui_vmu_native_discover_layout_pd109(const void *image,size_t n,uint32_t lo
     struct kui_vmu_native_layout layout;
     if(kui_vmu_native_discover_pd109(image,n,load,&fresh,source)!=KUI_VMU_NATIVE_RESOLVED ||
        !pd109_from_bound(image,n,&fresh,&layout)) return false;
+    *driver=fresh;*out=layout;return true;
+}
+#endif
+#if KUI_NATIVE_PD107_DISCOVERY
+bool kui_vmu_native_discover_layout_pd107(const void *image,size_t n,uint32_t load,
+    struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
+    const struct kui_sha256_prefix *source) {
+    if(!layout_arguments(image,n,driver,out) || object_overlap(image,n,driver,sizeof(*driver))) return false;
+    struct kui_vmu_native_discovery fresh;
+    struct kui_vmu_native_layout layout;
+    if(kui_vmu_native_discover_pd107(image,n,load,&fresh,source)!=KUI_VMU_NATIVE_RESOLVED ||
+       !pd107_from_bound(image,n,&fresh,&layout)) return false;
     *driver=fresh;*out=layout;return true;
 }
 #endif

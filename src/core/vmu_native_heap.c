@@ -409,6 +409,14 @@ static bool call_expression(const uint8_t *p,size_t n,const struct kui_vmu_nativ
                 if(delta<=0 || (size_t)delta>target_load-at) return false;
                 at+=(size_t)delta-2u;
             }
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+        } else if(KUI_VMU_NATIVE_HEAP_IS_V101(h->family) && (op&0xf00fu)==0x600bu) {
+            /* NEG Rm,Rn (docs/cdda-early-sdk-pd107-spec.md 3.4): syMalloc
+             * 1.01's start-up only, under the other two-register forms' rules. */
+            if(target_loaded && (r==target || m==target)) return false;
+            if(!(known&other)) return false;
+            value[r]=0u-value[m];known|=bit;
+#endif
         } else if((op&0xf00fu)==0x2009u || (op&0xf00fu)==0x200bu ||
                   (op&0xf00fu)==0x3008u || (op&0xf00fu)==0x300cu) {
             if(target_loaded && (r==target || m==target)) return false;
@@ -934,6 +942,86 @@ bool kui_vmu_native_heap_lease_valid(const struct kui_vmu_native_heap_lease *l,
     return kui_vmu_native_heap_lease_valid_with_release(l,read,ctx,initializations,0u,NULL);
 }
 #include "vmu_native_heap_bottom_code.inc"
+#if KUI_VMU_NATIVE_HEAP_REVIEWED && defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+#if !KUI_NATIVE_PD107
+#error "syMalloc 1.01's scan needs the family-7 record form (KUI_NATIVE_PD107)"
+#endif
+/* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): K-UI's scan only,
+ * run when asked and where the plain and 2.01 scans found no allocator. Its
+ * initializer at 0 mod 4 is the module table's first 28 halfwords (its five
+ * MOV.L loads with their registers); the loads name the cells, decoded here:
+ * copy +4 R2, bytes +8 R1, begin +0xc R6, sentinel +0x14 R4, cursor +0x18
+ * R2. Allocate at +0xaa and release at +0x166; then the whole module
+ * against the table, whose identity literals name the same cells. */
+static bool v101_candidate(const uint8_t *p,size_t n,uint32_t base,size_t at,
+    struct kui_vmu_native_heap *h) {
+    if((at&3u) || n-at<0x268u) return false;
+    for(unsigned i=0;i<28u;i++)
+        if(h16(p+at+2u*i)!=heap_v101_module_words[i]) return false;
+    if(!literal(p,n,base,at+4u,2u,&h->begin_copy_cell) ||
+       !literal(p,n,base,at+8u,1u,&h->bytes_cell) ||
+       !literal(p,n,base,at+0xcu,6u,&h->begin_cell) ||
+       !literal(p,n,base,at+0x14u,4u,&h->sentinel) ||
+       !literal(p,n,base,at+0x18u,2u,&h->cursor_cell)) return false;
+    h->version=KUI_VMU_NATIVE_HEAP_VERSION;h->bytes=sizeof(*h);
+    h->family=KUI_VMU_NATIVE_HEAP_V101;h->layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V101;
+    h->image_bytes=(uint32_t)n;h->load=base;h->initializer=base+(uint32_t)at;
+    h->allocate=h->initializer+0xaau;h->release=h->initializer+0x166u;
+    struct heap_image image={p,n,base};
+    return metadata(h) && kui_vmu_native_heap_bottom_code_valid(h,image_word,&image);
+}
+/* The slot and the call as for the reviewed build (kui_vmu_native_heap_discover). */
+static enum kui_vmu_native_heap_result v101_slot(const void *image,size_t n,uint32_t base,
+    struct kui_vmu_native_heap *found) {
+    const uint8_t *p=image;
+    enum {REFERENCE_LIMIT=8};
+    uint32_t slots[REFERENCE_LIMIT],targets[REFERENCE_LIMIT];unsigned references=0;
+    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+        uint32_t value=h32(p+at);
+        if(span(value,2u) && phys(value)==phys(found->initializer)) {
+            if(references==REFERENCE_LIMIT) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+            slots[references]=base+(uint32_t)at;targets[references++]=value;
+        }
+    }
+    if(references==1u) {
+        found->initializer_slot=slots[0];found->initializer_target=targets[0];
+    } else if(references>1u) {
+        unsigned calls=0u;struct kui_vmu_native_heap chosen={0};
+        for(unsigned i=0;i<references;i++) {
+            struct kui_vmu_native_heap trial=*found;struct kui_vmu_native_heap_call call;
+            trial.initializer_slot=slots[i];trial.initializer_target=targets[i];
+            int result=call_discover(image,n,&trial,&call,0u);
+            if(result<0) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+            if(!result) continue;
+            if(++calls>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+            chosen=trial;
+        }
+        if(calls!=1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+        *found=chosen;
+    }
+    return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v101(
+    const void *image,size_t n,uint32_t base,struct kui_vmu_native_heap *out) {
+    if(!out || overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out)))
+        return KUI_VMU_NATIVE_HEAP_INVALID;
+    memset(out,0,sizeof(*out));
+    if(!image || n<2u || n>0xc00000u || n>UINTPTR_MAX-(uintptr_t)image ||
+       (base&3u) || !span(base,(uint32_t)n)) return KUI_VMU_NATIVE_HEAP_INVALID;
+    const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
+    for(size_t at=0;at<n && n-at>=0x268u;at+=4u) {
+        if(h16(p+at)!=0x2fe6u || h16(p+at+2u)!=0x7420u || h16(p+at+4u)!=0xd251u) continue;
+        struct kui_vmu_native_heap h={0};
+        if(!v101_candidate(p,n,base,at,&h)) continue;
+        if(++count>1u) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
+        found=h;
+    }
+    if(!count) return KUI_VMU_NATIVE_HEAP_NONE;
+    enum kui_vmu_native_heap_result result=v101_slot(image,n,base,&found);
+    if(result!=KUI_VMU_NATIVE_HEAP_FOUND) return result;
+    *out=found;return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+#endif
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
 /* A reviewed second heap start (docs/cdda-unreal-round-1.md). Unreal
  * Tournament (US UTDC.BIN, T15125N; PAL 1ST_READ.BIN, T15113D 50) starts its

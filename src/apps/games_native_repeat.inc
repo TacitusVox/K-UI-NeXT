@@ -29,6 +29,18 @@
 #error "pd 1.09 records are allowed only in K-UI's launch check with its discovery and syMalloc2.01"
 #endif
 #endif
+/* pd 1.07 (docs/cdda-early-sdk-pd107-spec.md 3.6) runs beside pd 1.09 in
+ * K-UI's launch check; its records have keys of their own. */
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY && NATIVE_REPEAT_EARLY_SDK
+#define NATIVE_REPEAT_PD107 1
+#define NATIVE_REPEAT_PD107_ARG(x) ,x
+#else
+#define NATIVE_REPEAT_PD107 0
+#define NATIVE_REPEAT_PD107_ARG(x)
+#if defined(KUI_NATIVE_PD107_ALLOWED) && KUI_NATIVE_PD107_ALLOWED
+#error "pd 1.07 records are allowed only in K-UI's launch check with its discovery and pd 1.09's"
+#endif
+#endif
 struct native_repeat_record {
     uint8_t key[32],seal[32],wire[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES];
 };
@@ -52,6 +64,7 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
 #if NATIVE_REPEAT_EARLY_SDK
     ,bool early_sdk
 #endif
+    NATIVE_REPEAT_PD107_ARG(bool pd107)
     ) {
     /* Bump the format domain for incompatible lifetime/receipt semantics,
      * even if the underlying NVR detector and module did not change. */
@@ -90,6 +103,13 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     static const char early_sdk_text[]="controller pd 1.09 1";
     if(early_sdk)kui_sha256_update(&hash,early_sdk_text,sizeof(early_sdk_text));
 #endif
+#if NATIVE_REPEAT_PD107
+    /* A pd 1.07 record (driver family 5, heap family 7 or exit family 21):
+     * this text after the proof's and pd 1.09's. Never with a layout rule,
+     * a start-up row, syMalloc2.01 or pd 1.09: no read asks for those keys. */
+    static const char pd107_text[]="pd 1.07 1";
+    if(pd107)kui_sha256_update(&hash,pd107_text,sizeof(pd107_text));
+#endif
 #else
     if(proof)kui_sha256_update(&hash,data_word,sizeof(data_word));
 #endif
@@ -118,7 +138,8 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
 static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     const struct kui_retail_manifest *map,const struct kui_runtime_image *package,bool dual,
     bool proof,bool start_row,uint32_t layout_rule,bool heap_v201) {
-    native_repeat_key_text(key,image_hash,map,package,dual,proof,start_row,layout_rule,heap_v201,false);
+    native_repeat_key_text(key,image_hash,map,package,dual,proof,start_row,layout_rule,heap_v201,false
+        NATIVE_REPEAT_PD107_ARG(false));
 }
 #endif
 static void native_repeat_seal(const struct native_repeat_record *record,uint8_t digest[32]) {

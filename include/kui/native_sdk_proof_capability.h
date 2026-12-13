@@ -33,6 +33,15 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_PD109_V1 &&
        !kui_native_early_sdk_allowed(module,bytes,dual))return false;
 #endif
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    /* A pd 1.07 record (docs/cdda-early-sdk-pd107-spec.md 3.6): driver
+     * family 5, heap family 7 or exit family 21, fresh or stored, only where
+     * K-UI allows it for this module. */
+    if((r->driver.family==KUI_VMU_NATIVE_FAMILY_PD107_V1 ||
+        r->heap.family==KUI_VMU_NATIVE_HEAP_V101 ||
+        r->exits.family==KUI_VMU_NATIVE_EXIT_PD107_PAIR) &&
+       !kui_native_pd107_allowed(module,bytes,dual))return false;
+#endif
     /* A uniform record whose raw buffers are not both 4-aligned (layout rule
      * D3, docs/cdda-groups-b-d-after-e1-study.md), fresh or stored, only
      * where K-UI allows the rule for this module. */

@@ -125,6 +125,43 @@ static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t p
     }
     return vectors==2u && boots==(exec==SIZE_MAX?0u:1u);
 }
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+/* Rule 21 (docs/cdda-early-sdk-pd107-spec.md 3.5): syBt 1.01's exits in the
+ * pd 1.07 programs. Two routines 18 bytes apart that call the firmware's
+ * system-call vector and return: the first (at 0 mod 4) with R4=1; the
+ * second calls the SDK cleanup routine, then the vector with R4=2. Both
+ * vector loads name one pool word holding 8C0000E0; the cleanup is a
+ * routine in the image. */
+static bool exit_pd107_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t at,
+    uint32_t *vector,uint32_t *cleanup) {
+    static const struct witness w[]={
+        {0,0x4f22},{4,0x6322},{6,0xe401},{8,0x430b},{10,0x0009},{12,0x4f26},{14,0x000b},{16,0x0009},
+        {18,0x4f22},{22,0x430b},{24,0x0009},{28,0x6032},{30,0xe402},{32,0x400b},{34,0x0009},
+        {36,0x4f26},{38,0x000b},{40,0x0009}
+    };
+    uint32_t first,second,value;
+    if(at&3u || bytes-at<42u || !WORDS(p,at,w) ||
+       !literal(p,bytes,load,at+2u,2u,&first,&value) || value!=UINT32_C(0x8c0000e0) ||
+       !literal(p,bytes,load,at+26u,3u,&second,&value) || second!=first ||
+       !literal(p,bytes,load,at+20u,3u,&second,cleanup) || (*cleanup&1u) ||
+       !in_image(*cleanup,load,bytes,2u)) return false;
+    *vector=first;return true;
+}
+/* The pair owns both vector loads, and nothing loads the boot entry. */
+static bool pd107_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,bool islands) {
+    unsigned vectors=0u;
+    for(size_t at=0;at+2u<=bytes;at+=2u) {
+        uint16_t op=u16(p+at);uint32_t address,value;
+        if((op&UINT16_C(0xf000))!=UINT16_C(0xd000) ||
+           !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;
+        if(physical(value)==UINT32_C(0x0c0000e0)) {
+            if(at!=pair+2u && at!=pair+26u) EXIT_CENSUS_REFUSE(at,false);
+            ++vectors;
+        } else if(physical(value)==UINT32_C(0x0c008300)) EXIT_CENSUS_REFUSE(at,false);
+    }
+    return vectors==2u;
+}
+#endif
 struct exec_shape {uint32_t family,thunk,boot;};
 /* The alternate table is useful only after its common fatal entry has itself
  * become a terminal hook. Prove all four pure argument wrappers, the complete
@@ -583,6 +620,9 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
        (extra_count && !additional)) return false;
     const uint8_t *p=image;unsigned count=0u;size_t pair=0u,exec=0u;uint32_t cleanup=0u;
     bool pvr=false,early=false;struct exit_shape pair_shape={0};struct exec_shape exec_shape={0};
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    bool pd107=false;uint32_t pd107_vector=0u;
+#endif
     for(size_t at=0;at+0x60u<=bytes;at+=4u) {
         uint16_t op=u16(p+at),next=u16(p+at+2u);uint32_t target;
         if((op&UINT16_C(0xff00))==UINT16_C(0xd300) && next==UINT16_C(0x6030) &&
@@ -600,8 +640,36 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
             pair=at;cleanup=target;early=true;
             if(++count>1u) return false;
         }
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+        /* Rule 21: the pd 1.07 pair, only with its bit. */
+        else if(op==UINT16_C(0x4f22) && (next&UINT16_C(0xff00))==UINT16_C(0xd200) &&
+           (rules&EXIT_RULE(KUI_VMU_NATIVE_EXIT_PD107_PAIR)) &&
+           exit_pd107_pair(p,bytes,load,at,&pd107_vector,&target)) {
+            pair=at;cleanup=target;pd107=true;
+            if(++count>1u) return false;
+        }
+#endif
     }
     if(count!=1u) return false;
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    /* Rule 21: no loader; the two 12-byte windows with the caller's in one
+     * interior scan, plain or with the island proof. */
+    if(pd107) {
+        if(!pd107_consumers(p,bytes,load,pair,islands)) return false;
+        struct kui_vmu_native_patch_window windows[7]={
+            {load+(uint32_t)pair,12u},{load+(uint32_t)pair+18u,12u}};
+        for(size_t i=0;i<extra_count;i++) windows[2u+i]=additional[i];
+        if(!EXIT_NO_INTERIORS(islands)(image,bytes,load,windows,2u+extra_count)) return false;
+        used|=EXIT_RULE(KUI_VMU_NATIVE_EXIT_PD107_PAIR);
+        if(!exit_rule_family(used,&rule_family)) return false;
+        *out=(struct kui_vmu_native_exit){.version=KUI_VMU_NATIVE_EXIT_VERSION,.bytes=sizeof(*out),
+            .family=rule_family,.load=load,.image_bytes=(uint32_t)bytes,.count=2u,
+            .entries={load+(uint32_t)pair,load+(uint32_t)pair+18u,0u,0u},
+            .bios_vector_literal=pd107_vector,.exec_thunk=0u,.cleanup=cleanup};
+        if(!kui_vmu_native_exit_shape_valid(out)) {memset(out,0,sizeof(*out));return false;}
+        return true;
+    }
+#endif
     if(early) {
         unsigned loaders=0u,prologues=0u;
         size_t selected=SIZE_MAX;

@@ -143,6 +143,32 @@ def main():
         if path.name not in ("Makefile", "Makefile.dc"):
             assert "KUI_NATIVE_EARLY_SDK_DISCOVERY" not in path.read_text(), path.name
 
+    # pd 1.07 (docs/cdda-early-sdk-pd107-spec.md 3.6): the family-5
+    # discovery and the syMalloc 1.01 scan are K-UI's record builder alone,
+    # called only in the builder's discover(), under
+    # KUI_NATIVE_PD107_DISCOVERY, and no loader's makefile sets that switch.
+    names = ("kui_vmu_native_discover_layout_pd107", "kui_vmu_native_discover_pd107",
+             "kui_vmu_native_heap_discover_v101")
+    whole = {path.relative_to(ROOT).as_posix(): tuple(calls(name, path) for name in names) for path in sources}
+    whole = {name: count for name, count in whole.items() if count != (0, 0, 0)}
+    assert whole == {"include/kui/vmu_native_discovery.h": (0, 1, 0), "include/kui/vmu_native_layout.h": (1, 0, 0),
+                     "include/kui/vmu_native_heap.h": (0, 0, 1),
+                     "src/core/vmu_native_discovery_pd107.c": (0, 1, 0), "src/core/vmu_native_layout.c": (1, 1, 0),
+                     "src/core/vmu_native_heap.c": (0, 0, 1),
+                     "src/core/vmu_native_resolution_cache.c": (1, 0, 1)}, whole
+    wrapper = layout[layout.index("bool kui_vmu_native_discover_layout_pd107("):]
+    wrapper = wrapper[:wrapper.index("\n}\n") + 3]
+    assert wrapper.count("kui_vmu_native_discover_pd107(") == 1
+    builder = resolution[resolution.index("static bool discover(const void *image,size_t n,uint32_t load,"):]
+    builder = builder[:builder.index("if(heap==KUI_VMU_NATIVE_HEAP_NONE) {")]
+    for name in ("kui_vmu_native_discover_layout_pd107(", "kui_vmu_native_heap_discover_v101("):
+        at = builder.index(name)
+        guard = builder.rindex("#if KUI_NATIVE_PD107_DISCOVERY", 0, at)
+        assert "#endif" not in builder[guard:at] and "#else" not in builder[guard:at]
+    for path in sorted(ROOT.glob("Makefile*")):
+        if path.name not in ("Makefile", "Makefile.dc"):
+            assert "KUI_NATIVE_PD107_DISCOVERY" not in path.read_text(), path.name
+
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with
     # the layout step.

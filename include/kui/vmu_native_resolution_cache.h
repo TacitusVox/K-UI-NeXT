@@ -20,10 +20,32 @@ struct kui_vmu_native_resolution {
 /* Both bottom and tail leases require the whole pool to be outside the
  * live program. The GUI can disprove placement from these immutable fields
  * before handing control to the stage. Disjoint spans alone grant no lease. */
+/* The pool's first byte, from the call: syMalloc 1.01 (heap family 7)
+ * begins at (R4 + 32) & ~31 (docs/cdda-early-sdk-pd107-spec.md 3.4); every
+ * other family at the R4 its call passes. The call record keeps R4 and R5. */
+static inline uint32_t kui_vmu_native_pool_first(const struct kui_vmu_native_resolution *r) {
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    if(KUI_VMU_NATIVE_HEAP_IS_V101(r->heap.family))
+        return KUI_VMU_NATIVE_HEAP_POOL_BEGIN(r->heap.family,r->call.entry_begin);
+#endif
+    return r->call.entry_begin;
+}
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+/* Whether the whole pool lies in main RAM. The call proof holds R4 + R5 in
+ * RAM, so only family 7's pool, 32 bytes higher, can end past it. */
+static inline bool kui_vmu_native_pool_in_ram(const struct kui_vmu_native_resolution *r) {
+    const uint32_t first=kui_vmu_native_pool_first(r),pool=first&UINT32_C(0x1fffffff);
+    const uint32_t alias=first&~UINT32_C(0x1fffffff);
+    return (alias==0u || alias==UINT32_C(0x80000000) || alias==UINT32_C(0xa0000000)) &&
+        pool>=UINT32_C(0x0c000000) && pool<UINT32_C(0x0d000000) &&
+        r->call.entry_bytes<=UINT32_C(0x0d000000)-pool;
+}
+#endif
 static inline bool kui_vmu_native_pool_overlaps_program(const struct kui_vmu_native_resolution *r) {
     const uint32_t physical=UINT32_C(0x1fffffff);
-    uint32_t program=r->driver.load_address&physical,pool=r->call.entry_begin&physical;
-    uint32_t alias=r->call.entry_begin&~physical;
+    const uint32_t first=kui_vmu_native_pool_first(r);
+    uint32_t program=r->driver.load_address&physical,pool=first&physical;
+    uint32_t alias=first&~physical;
     if((alias!=0u && alias!=UINT32_C(0x80000000) && alias!=UINT32_C(0xa0000000)) ||
        pool<UINT32_C(0x0c000000) || pool>=UINT32_C(0x0d000000) ||
        !r->call.entry_bytes || r->call.entry_bytes>UINT32_C(0x0d000000)-pool ||
@@ -90,6 +112,13 @@ bool kui_vmu_native_resolution_cache_build_rules(const void *image,size_t image_
  * takes it off first. K-UI passes it only for a reader that publishes bit
  * 29, with Virtual VMU Off. */
 #define KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK UINT32_C(0x08000000)
+/* docs/cdda-early-sdk-pd107-spec.md 3.6: with this flag, where the layout
+ * proof and the pd 1.09 driver's find nothing, the pd 1.07 driver's
+ * (kui_vmu_native_discover_layout_pd107); and where the plain and 2.01
+ * scans find no allocator, syMalloc 1.01's (kui_vmu_native_heap_discover_v101).
+ * It is not a rule bit: the builder takes it off first. K-UI passes it only
+ * for a reader that publishes bit 28, with Virtual VMU Off. */
+#define KUI_VMU_NATIVE_RESOLUTION_PD107 UINT32_C(0x04000000)
 bool kui_vmu_native_resolution_cache_build_proof(const void *image,size_t image_bytes,
     uint32_t load,void *wire,size_t wire_bytes,struct kui_vmu_native_resolution *out,
     const struct kui_sha256_prefix *source,uint32_t rules,bool *proof);

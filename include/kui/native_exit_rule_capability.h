@@ -28,7 +28,14 @@
 /* Round 3: rule g, family 18 (bit 6); rule h, family 19 (bit 7); rule i,
  * family 20 (bit 8). */
 #ifndef KUI_NATIVE_EXIT_RULE_KUI_BITS
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+/* docs/cdda-early-sdk-pd107-spec.md 3.6: rule 21 (bit 9), offered only to a
+ * module that publishes it; its records are admitted only where
+ * kui_native_pd107_allowed() below. */
+#define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x3ff
+#else
 #define KUI_NATIVE_EXIT_RULE_KUI_BITS 0x1ff
+#endif
 #endif
 /* The data-word proof (docs/cdda-data-word-proof.md): K-UI runs it where the
  * rules above may run. 1 in K-UI's recipe; K-UI withdraws it by 0, with no
@@ -75,6 +82,11 @@
  * reader takes pd 1.07 records (driver family 5, heap family 7, exit family
  * 21). It is not an exit family. */
 #define KUI_NATIVE_PD107_BIT 0x10000000
+/* K-UI withdraws the pd 1.07 records by KUI_NATIVE_PD107_ALLOWED 0 (its
+ * default; 1 for games_retail.o only), with no new reader. */
+#ifndef KUI_NATIVE_PD107_ALLOWED
+#define KUI_NATIVE_PD107_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -116,6 +128,13 @@ static inline bool kui_native_layout_unaligned_allowed(const void *module,size_t
 static inline bool kui_native_early_sdk_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_EARLY_SDK_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_EARLY_SDK_BIT)!=0u;
+}
+/* Whether K-UI may build and admit pd 1.07 records (driver family 5, heap
+ * family 7, exit family 21): the combined reader only, where it publishes
+ * bit 28. */
+static inline bool kui_native_pd107_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_PD107_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_PD107_BIT)!=0u;
 }
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the

@@ -47,6 +47,12 @@
 #if KUI_NATIVE_EARLY_SDK_DISCOVERY && !KUI_NATIVE_LAYOUT_RULES
 #error "The pd 1.09 discovery runs beside the layout rules in K-UI's record builder"
 #endif
+#ifndef KUI_NATIVE_PD107_DISCOVERY
+#define KUI_NATIVE_PD107_DISCOVERY 0
+#endif
+#if KUI_NATIVE_PD107_DISCOVERY && (!KUI_NATIVE_EARLY_SDK_DISCOVERY || !KUI_NATIVE_HEAP_V201)
+#error "The pd 1.07 discovery runs beside the pd 1.09 discovery and syMalloc2.01 in K-UI's record builder"
+#endif
 
 #define CACHE_HEADER_BYTES 64u
 #define CACHE_PAYLOAD_END 752u
@@ -281,6 +287,12 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
     const bool early_sdk=(rules&KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK)!=0u;
     rules&=~KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK;
 #endif
+#if KUI_NATIVE_PD107_DISCOVERY
+    /* The pd 1.07 flag (docs/cdda-early-sdk-pd107-spec.md 3.6) is no rule
+     * bit either: taken off before any use. */
+    const bool pd107=(rules&KUI_VMU_NATIVE_RESOLUTION_PD107)!=0u;
+    rules&=~KUI_VMU_NATIVE_RESOLUTION_PD107;
+#endif
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
     /* The start-up pool rows' flag (docs/cdda-f1-pool-table.md, 7.3) is no
      * rule bit: taken off before any use. */
@@ -303,6 +315,11 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
        /* Only where the layout proof finds nothing, and only when asked:
         * the pd 1.09 driver and its layout. */
        && !(early_sdk && kui_vmu_native_discover_layout_pd109(image,n,load,&r->driver,&r->layout,source))
+#endif
+#if KUI_NATIVE_PD107_DISCOVERY
+       /* Only where both find nothing, and only when asked: the pd 1.07
+        * driver and its layout. */
+       && !(pd107 && kui_vmu_native_discover_layout_pd107(image,n,load,&r->driver,&r->layout,source))
 #endif
        )
         return false;
@@ -339,6 +356,17 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         struct kui_vmu_native_heap v201;
         if(kui_vmu_native_heap_discover_v201(image,n,load,&v201)==KUI_VMU_NATIVE_HEAP_FOUND) {
             r->heap=v201;heap=KUI_VMU_NATIVE_HEAP_FOUND;
+        }
+    }
+#endif
+#if KUI_NATIVE_PD107_DISCOVERY
+    /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4), only when
+     * asked and where the plain and 2.01 scans found no allocator. Only its
+     * FOUND is taken, as 2.01's. */
+    if(heap==KUI_VMU_NATIVE_HEAP_NONE && pd107) {
+        struct kui_vmu_native_heap v101;
+        if(kui_vmu_native_heap_discover_v101(image,n,load,&v101)==KUI_VMU_NATIVE_HEAP_FOUND) {
+            r->heap=v101;heap=KUI_VMU_NATIVE_HEAP_FOUND;
         }
     }
 #endif

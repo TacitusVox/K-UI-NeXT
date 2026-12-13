@@ -846,6 +846,73 @@ static void census_tests(void) {
         if(expected) CHECK(!memcmp(&rule,&proved,sizeof(rule)));
     }
 }
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+/* Rule 21, family 21 (docs/cdda-early-sdk-pd107-spec.md 3.5): syBt 1.01's
+ * exit pair alone, at 0x200 (0 mod 4), its pool at pair+0x30: the vector
+ * word 8C0000E0 at 0x230 for both vector loads, the cleanup's address at
+ * 0x234; the cleanup routine at 0x300. */
+static unsigned char pd107_image[2048];
+static const unsigned pd107_pair=0x200u;
+static void pd107_fixture(void) {
+    static const uint16_t code[21]={
+        0x4f22,0xd20b,0x6322,0xe401,0x430b,0x0009,0x4f26,0x000b,0x0009,
+        0x4f22,0xd307,0x430b,0x0009,0xd305,0x6032,0xe402,0x400b,0x0009,0x4f26,0x000b,0x0009};
+    memset(pd107_image,0,sizeof(pd107_image));
+    for(unsigned i=0;i<21u;i++)halfword(pd107_image+pd107_pair+2u*i,code[i]);
+    word(pd107_image+pd107_pair+0x30u,UINT32_C(0x8c0000e0));word(pd107_image+pd107_pair+0x34u,load+0x300u);
+    halfword(pd107_image+0x300u,0x000bu);halfword(pd107_image+0x302u,0x0009u);
+}
+static void rule_pd107_tests(void) {
+    struct kui_vmu_native_exit out;
+    const uint32_t bit=KUI_VMU_NATIVE_EXIT_RULE_BIT(KUI_VMU_NATIVE_EXIT_PD107_PAIR);
+    CHECK(bit==0x200u && all_rules==0x3ffu);
+    pd107_fixture();is_rule(pd107_image,sizeof(pd107_image),KUI_VMU_NATIVE_EXIT_PD107_PAIR,&out);
+    CHECK(out.count==2u && out.entries[0]==load+pd107_pair && out.entries[1]==load+pd107_pair+18u &&
+        !out.entries[2] && !out.entries[3] && !out.exec_thunk);
+    CHECK(out.bios_vector_literal==load+pd107_pair+0x30u && out.cleanup==load+0x300u);
+    for(unsigned i=0u;i<2u;i++) CHECK(kui_vmu_native_exit_window(&out,i)==12u);
+    /* Every load alias gives the record at that alias; the caller's window
+     * is scanned with the pair's. */
+    for(unsigned a=0u;a<3u;a++) {
+        uint32_t base=(load&UINT32_C(0x1fffffff))|aliases[a];
+        CHECK(rules_pass(pd107_image,sizeof(pd107_image),base,NULL,0u,bit,&out));
+        CHECK(out.entries[0]==base+pd107_pair && out.entries[1]==base+pd107_pair+18u);
+    }
+    {
+        const struct kui_vmu_native_patch_window extra[]={{load+0x6a0u,12u}};
+        CHECK(rules_pass(pd107_image,sizeof(pd107_image),load,extra,1u,bit,&out));
+        word(pd107_image+0x10u,load+0x6a2u);
+        CHECK(!rules_pass(pd107_image,sizeof(pd107_image),load,extra,1u,bit,&out));
+        pd107_fixture();word(pd107_image+0x10u,load+pd107_pair+20u);no_rule(pd107_image,sizeof(pd107_image));
+    }
+    /* Each named condition broken alone refuses. The vector word. */
+    pd107_fixture();word(pd107_image+pd107_pair+0x30u,UINT32_C(0x8c0000e4));no_rule(pd107_image,sizeof(pd107_image));
+    /* The two vector loads naming two words, each 8C0000E0. */
+    pd107_fixture();word(pd107_image+pd107_pair+0x38u,UINT32_C(0x8c0000e0));
+    halfword(pd107_image+pd107_pair+26u,0xd307u);no_rule(pd107_image,sizeof(pd107_image));
+    /* R4 = 1 and R4 = 2. */
+    pd107_fixture();halfword(pd107_image+pd107_pair+6u,0xe403u);no_rule(pd107_image,sizeof(pd107_image));
+    pd107_fixture();halfword(pd107_image+pd107_pair+30u,0xe403u);no_rule(pd107_image,sizeof(pd107_image));
+    /* The pair at 2 mod 4. */
+    pd107_fixture();memmove(pd107_image+pd107_pair+2u,pd107_image+pd107_pair,0x40u);
+    halfword(pd107_image+pd107_pair,0u);no_rule(pd107_image,sizeof(pd107_image));
+    /* The cleanup odd, or outside the image. */
+    pd107_fixture();word(pd107_image+pd107_pair+0x34u,load+0x301u);no_rule(pd107_image,sizeof(pd107_image));
+    pd107_fixture();word(pd107_image+pd107_pair+0x34u,load+0x10000u);no_rule(pd107_image,sizeof(pd107_image));
+    /* A third load of the vector, or a load of the boot entry 8C008300. */
+    pd107_fixture();halfword(pd107_image+0x100u,0xd14bu);no_rule(pd107_image,sizeof(pd107_image));
+    pd107_fixture();word(pd107_image+0x140u,UINT32_C(0x8c008300));
+    halfword(pd107_image+0x100u,0xd10fu);no_rule(pd107_image,sizeof(pd107_image));
+    /* A second pair. */
+    pd107_fixture();memcpy(pd107_image+0x400u,pd107_image+pd107_pair,0x38u);
+    no_rule(pd107_image,sizeof(pd107_image));
+    /* A branch into the first window. */
+    pd107_fixture();halfword(pd107_image+0x100u,0xa080u);no_rule(pd107_image,sizeof(pd107_image));
+    /* Today's check, and every other rule, never take it. */
+    pd107_fixture();CHECK(!today(pd107_image,sizeof(pd107_image),&out));
+    CHECK(!rules_pass(pd107_image,sizeof(pd107_image),load,NULL,0u,all_rules&~bit,&out));
+}
+#endif
 int main(void) {
     checks=0u;
     proof_tests();
@@ -859,6 +926,9 @@ int main(void) {
     rule_g_tests();
     rule_h_tests();
     rule_i_tests();
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    rule_pd107_tests();
+#endif
     printf("Exit rules: %u checks passed; each rule's program under its own bit only, each named condition broken alone refuses\n",checks);
     return 0;
 }

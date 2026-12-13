@@ -19,6 +19,10 @@
 #if defined(KUI_NATIVE_EARLY_SDK_DISCOVERY) && KUI_NATIVE_EARLY_SDK_DISCOVERY
 #define kui_vmu_native_discover_layout_pd109 fake_layout_pd109
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+#define kui_vmu_native_discover_layout_pd107 fake_layout_pd107
+#define kui_vmu_native_heap_discover_v101 fake_v101
+#endif
 #define kui_vmu_native_heap_discover fake_heap
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
@@ -100,6 +104,17 @@ bool fake_layout_pd109(const void *image,size_t n,uint32_t address,struct kui_vm
     d->family=KUI_VMU_NATIVE_FAMILY_PD109_V1;return true;
 }
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* pd 1.07 (docs/cdda-early-sdk-pd107-spec.md 3.6): how often its discovery
+ * was called, and whether it finds the driver. */
+static bool pd107_finds;static unsigned pd107_calls;
+bool fake_layout_pd107(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source) {
+    ++pd107_calls;
+    if(!pd107_finds || !fake_layout(image,n,address,d,l,source))return false;
+    d->family=KUI_VMU_NATIVE_FAMILY_PD107_V1;return true;
+}
+#endif
 #endif
 enum kui_vmu_native_heap_result fake_heap(const void *image,size_t n,uint32_t address,
     struct kui_vmu_native_heap *h) {
@@ -171,6 +186,22 @@ enum kui_vmu_native_heap_result fake_v201(const void *image,size_t n,uint32_t ad
     return KUI_VMU_NATIVE_HEAP_FOUND;
 }
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* syMalloc 1.01's scan: its answer and how often it was called. Its
+ * release sits at 2 mod 4. */
+static enum kui_vmu_native_heap_result v101_answer;static unsigned v101_calls;
+static const uint32_t release_v101=UINT32_C(0x8c010322);
+enum kui_vmu_native_heap_result fake_v101(const void *image,size_t n,uint32_t address,
+    struct kui_vmu_native_heap *h) {
+    (void)image;++v101_calls;
+    memset(h,0x5a,sizeof(*h));
+    if(v101_answer!=KUI_VMU_NATIVE_HEAP_FOUND)return v101_answer;
+    *h=(struct kui_vmu_native_heap){.version=KUI_VMU_NATIVE_HEAP_VERSION,.bytes=sizeof(*h),
+        .family=KUI_VMU_NATIVE_HEAP_V101,.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V101,.image_bytes=(uint32_t)n,
+        .load=address,.initializer=initializer,.initializer_slot=address+0x40u,.release=release_v101};
+    return KUI_VMU_NATIVE_HEAP_FOUND;
+}
+#endif
 bool fake_p2(const void *image,size_t n,const struct kui_vmu_native_discovery *d,uint32_t call,uint32_t maple) {
     (void)image;(void)n;(void)d;(void)call;(void)maple;return true;
 }
@@ -181,10 +212,16 @@ static void exits(struct kui_vmu_native_exit *out,size_t n,uint32_t family) {
         .entries={load+0x400u,load+0x400u+(family==12u?54u:48u),load+0x500u,0u},.exec_thunk=load+0x500u+106u};
     if(family==12u) {out->count=2u;out->entries[2]=out->exec_thunk=0u;}
 }
+/* syMalloc 1.01's release (pd 1.07), at 2 mod 4; no other heap has it. */
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+#define RELEASE_V101 release_v101
+#else
+#define RELEASE_V101 release_at
+#endif
 static void windows_checked(const struct kui_vmu_native_patch_window *w,size_t count) {
     if(count==1u) {CHECK(w[0].begin==submit && w[0].bytes==12u);return;}
     CHECK(count==3u && w[0].begin==submit && w[0].bytes==12u && w[1].begin==initializer && w[1].bytes==12u &&
-        w[2].begin==release_at && w[2].bytes==20u);
+        (w[2].begin==release_at || w[2].begin==RELEASE_V101) && w[2].bytes==20u);
 }
 bool fake_first(const void *image,size_t n,uint32_t address,const struct kui_vmu_native_patch_window *w,
     size_t count,struct kui_vmu_native_exit *out) {
@@ -570,6 +607,82 @@ int main(void) {
     }
     puts("Exit rule builder: the syMalloc 2.01 scan only when asked and no allocator was found, only its FOUND taken, "
         "with release's save 6503; no other entry point scans");
+#endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+    /* pd 1.07's driver: its discovery runs only with its flag and only
+     * where the layout proof and pd 1.09's (when asked) find nothing; the
+     * flag is no rule bit, so the exit passes see the same bits with it. */
+    {
+        const uint32_t E=KUI_VMU_NATIVE_RESOLUTION_EARLY_SDK,F=KUI_VMU_NATIVE_RESOLUTION_PD107;
+        struct kui_sha256_prefix marks={0};uint8_t whole[32];
+        kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+        io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.deferred=false;
+        for(unsigned c=0;c<64u;c++) {
+            const bool flag=c&1u,none=(c>>1)&1u,early=(c>>2)&1u,finds109=(c>>3)&1u,finds=(c>>4)&1u,
+                first=(c>>5)&1u;
+            layout_finds_none=none;pd109_finds=finds109;pd109_calls=0u;pd107_finds=finds;pd107_calls=0u;
+            v101_calls=0u;
+            io.first_passes=first;io.second_family=12u;
+            io.first_calls=io.second_calls=io.third_calls=0u;io.second_rules=99u;
+            uint32_t rule=99u;bool proof=true;
+            const bool built=kui_vmu_native_resolution_cache_build_layout(image,sizeof(image),load,wire,sizeof(wire),
+                &out,&marks,5u|(early?E:0u)|(flag?F:0u),&proof,&rule);
+            const bool by109=none && early && finds109;
+            CHECK(pd107_calls==(flag && none && !by109?1u:0u));
+            /* The plain scan found an allocator: syMalloc 1.01's never runs. */
+            CHECK(!v101_calls);
+            const bool found=!none || by109 || (flag && finds);
+            CHECK(built==found);
+            if(found) {
+                CHECK(out.driver.family==(!none?KUI_VMU_NATIVE_FAMILY_UNIFORM_V1:
+                    by109?KUI_VMU_NATIVE_FAMILY_PD109_V1:KUI_VMU_NATIVE_FAMILY_PD107_V1));
+                CHECK(first?!io.second_calls:(io.second_calls==1u && io.second_rules==5u));
+            } else CHECK(!io.first_calls && !io.second_calls);
+        }
+        layout_finds_none=pd109_finds=pd107_finds=false;io.first_passes=true;
+        kui_sha256_prefix_free(&marks);
+    }
+    puts("Exit rule builder: pd 1.07's discovery only with its flag where the layout proof and pd 1.09's find "
+        "nothing; the flag reaches no pass");
+    /* syMalloc 1.01: its scan runs only with the flag and where the plain
+     * and 2.01 scans found no allocator; only its FOUND is taken, and then
+     * its release (2 mod 4) needs the save 6503. */
+    {
+        static const enum kui_vmu_native_heap_result answers[3]={
+            KUI_VMU_NATIVE_HEAP_NONE,KUI_VMU_NATIVE_HEAP_AMBIGUOUS,KUI_VMU_NATIVE_HEAP_FOUND};
+        static const uint16_t ops[10]={0x0002,0x9300|7u,0x4009,0x4009,0xc90f,0x6503,0x0002,0x2039,0xcbf0,0x400e};
+        uint8_t *p=image+(release_v101-load);
+        io.deferred=false;io.first_passes=true;io.metadata=true;
+        const uint32_t F=KUI_VMU_NATIVE_RESOLUTION_PD107,P=KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+        for(unsigned plain=0;plain<3u;plain++) for(unsigned v201=0;v201<3u;v201++)
+        for(unsigned flag=0;flag<2u;flag++) for(unsigned scan=0;scan<3u;scan++) for(unsigned word=0;word<2u;word++) {
+            program();
+            for(unsigned i=0;i<10u;i++) {p[2u*i]=(uint8_t)ops[i];p[2u*i+1u]=(uint8_t)(ops[i]>>8);}
+            p[6u+2u*7u]=0x0fu;p[6u+2u*7u+1u]=0xffu;
+            if(!word)p[10u]=0x03u,p[11u]=0x67u;
+            io.heap=answers[plain];io.v201=answers[v201];io.v201_calls=0u;
+            v101_answer=answers[scan];v101_calls=0u;
+            struct kui_sha256_prefix marks={0};uint8_t whole[32];bool proof=true;uint32_t rule=99u;
+            kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+            memset(wire,0xa5,sizeof(wire));
+            const bool built=kui_vmu_native_resolution_cache_build_heap(image,sizeof(image),load,wire,sizeof(wire),
+                &out,&marks,63u|P|(flag?F:0u),&proof,&rule,true);
+            const bool none=answers[plain]==KUI_VMU_NATIVE_HEAP_NONE &&
+                answers[v201]!=KUI_VMU_NATIVE_HEAP_FOUND;
+            const bool ran=none && flag,taken=ran && answers[scan]==KUI_VMU_NATIVE_HEAP_FOUND;
+            CHECK(v101_calls==(ran?1u:0u));
+            if(taken) {
+                CHECK(built==(word!=0u));
+                if(built)CHECK(out.heap.family==KUI_VMU_NATIVE_HEAP_V101 &&
+                    out.heap.layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101 && out.heap.release==release_v101 && !proof);
+            } else if(none) CHECK(built && out.heap.family==KUI_VMU_NATIVE_HEAP_ARENA);
+            if(!built) for(unsigned i=0;i<sizeof(wire);i++) CHECK(wire[i]==0xa5u);
+            kui_sha256_prefix_free(&marks);
+        }
+        program();io.metadata=false;v101_answer=KUI_VMU_NATIVE_HEAP_NONE;
+    }
+    puts("Exit rule builder: the syMalloc 1.01 scan only with the pd 1.07 flag and no allocator found, only its "
+        "FOUND taken, with release's save 6503 at 2 mod 4");
 #endif
     printf("Exit rule builder: %u checks passed; second pass only after a failed first, with the given bits, "
         "never for the deferred start-up, a program without an SDK allocator or the strict path; "
