@@ -1,0 +1,796 @@
+K-UI STREAM SURVEY FILE 1
+ID 22398ABEED04DDFEAE551B6D36A785DF
+SLOTS 100
+EACH LAUNCH OF A GAME WITH THE SURVEY MODULE FILLS ONE SLOT BELOW.
+SEND THIS FILE BACK AS IT IS.
+                                                                                                                                                                                                                                                                                                                                                      
+==== SLOT 000 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== LAUNCH ====
+SURVEY 83 BUILD 372697beaff9
+PRODUCT T17001M
+TITLE PENPEN TRIICELON
+BOOT 1ST_READ.BIN REGION J
+IPCRC 8FCC8CAD GDICRC 6AA2BDFE BOOTCRC 3684CC07 BOOTBYTES 001EC8A0
+EXECCRC 3684CC07 EXECBYTES 001EC8A0
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 48 RAW 3 COOKED 0 AUDIO 45 HDAUDIO 44 MAPPED 45 OTHER 0 EXTENTS 49
+SESSION 0000AFC8 BOOTLBA 00085CAE
+CLEAR 8C1FC8A0 8CE00000 VB 09
+                                                   
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 372697beaff9
+HEX / 781250 HZ
+CD W BL AH CU
+10000 1A0000 41D014F
+CD P P2 PA RE END LAP
+6 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+C0F0601 0 0 0 0 F9
+CD O ST V ID RT N
+302 360101 3F3EBD17 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+6 0 0 0 0 0
+CD O HB KB SKIP
+A79 1EBF 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+3D61 460 1B 21 21 0
+CD C HD HO HX REF DCL ERR
+2 1E 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+2204 1EF356 A71 8F6 16A 7B4A
+CD T ON OFF ST LS COR CNT
+3D 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+9 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+END REPORT
+==== SLOT 001 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== LAUNCH ====
+SURVEY 83 BUILD 372697beaff9
+PRODUCT 6107102
+TITLE PENPEN TRIAL VERSION
+BOOT 1ST_READ.BIN REGION J
+IPCRC 6C1EA4AC GDICRC 351FDF76 BOOTCRC 40DA2A27 BOOTBYTES 001EBA00
+EXECCRC 40DA2A27 EXECBYTES 001EBA00
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 48 RAW 3 COOKED 0 AUDIO 45 HDAUDIO 44 MAPPED 45 OTHER 0 EXTENTS 49
+SESSION 0000AFC8 BOOTLBA 00085CB0
+CLEAR 8C1FBA00 8CE00000 VB 0A
+                                               
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 372697beaff9
+HEX / 781250 HZ
+CD W BL AH CU
+10000 B0000 3CD006D
+CD P P2 PA RE END LAP
+5 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+C0F0501 0 0 0 0 E0
+CD O ST V ID RT N
+302 360101 3F3EBD17 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+5 0 0 0 0 0
+CD O HB KB SKIP
+A22 1DA9 0
+CD O MX LOST
+F0F0F1F 0
+CD C BLK RB RR PIO WAIT YLD
+3B43 3EF C 11 11 0
+CD C HD HO HX REF DCL ERR
+2 E 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+20A7 1D30BE A1B 8C2 1A0 3FA7
+CD T ON OFF ST LS COR CNT
+2E 0 24 0 0 0
+CD TF A B
+98000001 1200000
+CD E OW ER WT BAD ST SRC
+A 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+END REPORT
+==== SLOT 002 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== LAUNCH ====
+SURVEY 83 BUILD 372697beaff9
+PRODUCT T17001M
+TITLE PENPEN TRIICELON
+BOOT 1ST_READ.BIN REGION J
+IPCRC E531D5C7 GDICRC DDFAB66E BOOTCRC DA92B511 BOOTBYTES 001E0D10
+EXECCRC DA92B511 EXECBYTES 001E0D10
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 48 RAW 3 COOKED 0 AUDIO 45 HDAUDIO 44 MAPPED 45 OTHER 0 EXTENTS 48
+SESSION 0000AFC8 BOOTLBA 00085CC6
+CLEAR 8C1F0D10 8CE00000 VB 09
+                                                   
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 372697beaff9
+HEX / 781250 HZ
+CD W BL AH CU
+0 50000 26E0046
+CD P P2 PA RE END LAP
+6 0 2 0 0 0
+CD ST RD KEEP REF LOST PJ
+C0F0601 0 0 0 0 8
+CD O ST V ID RT N
+302 320101 3F3E1C18 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+6 0 0 0 0 0
+CD O HB KB SKIP
+666 130A 0
+CD O MX LOST
+F000F00 0
+CD C BLK RB RR PIO WAIT YLD
+260B 292 5 B B 0
+CD C HD HO HX REF DCL ERR
+1 9 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+14E3 12A240 65E 8E4 165 28FD
+CD T ON OFF ST LS COR CNT
+29 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+9 0 0 1 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+END REPORT
+==== SLOT 003 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== LAUNCH ====
+SURVEY 83 BUILD 372697beaff9
+PRODUCT T8111N
+TITLE WETRIXPLUS
+BOOT 1ST_READ.BIN REGION U
+IPCRC BB158B0E GDICRC FB8C9310 BOOTCRC BAF2C701 BOOTBYTES 00168520
+EXECCRC BAF2C701 EXECBYTES 00168520
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 13 RAW 3 COOKED 0 AUDIO 10 HDAUDIO 9 MAPPED 10 OTHER 0 EXTENTS 16
+SESSION 0000AFC8 BOOTLBA 00085DB7
+CLEAR 8C178520 8CE00000 VB 0A
+                                                           
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 372697beaff9
+HEX / 781250 HZ
+CD W BL AH CU
+0 170000 6EB0093
+CD P P2 PA RE END LAP
+2 0 1 0 0 0
+CD ST RD KEEP REF LOST PJ
+60F0201 0 0 0 0 3
+CD O ST V ID RT N
+202 3B0101 3E3D1C1F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+2 0 0 0 0 0
+CD O HB KB SKIP
+128A 357A 0
+CD O MX LOST
+F000F00 0
+CD C BLK RB RR PIO WAIT YLD
+6ADD 719 17 19 19 0
+CD C HD HO HX REF DCL ERR
+0 18 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+3AE0 34EDC2 1286 8FC 171 5DBC
+CD T ON OFF ST LS COR CNT
+7B 0 24 0 0 0
+CD TF A B
+98000001 200000
+CD E OW ER WT BAD ST SRC
+62 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+END REPORT
+==== SLOT 004 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== LAUNCH ====
+SURVEY 83 BUILD 372697beaff9
+PRODUCT T-17713N
+TITLE POD SPEEDZONE
+BOOT 1ST_READ.BIN REGION U
+IPCRC 03BD916E GDICRC 32104403 BOOTCRC E41C2053 BOOTBYTES 001AD484
+EXECCRC E41C2053 EXECBYTES 001AD484
+READER 1 TRANSPORT 1 FLAGS 00000004 SOURCE 1
+TRACKS 11 RAW 3 COOKED 0 AUDIO 8 HDAUDIO 7 MAPPED 8 OTHER 0 EXTENTS 12
+SESSION 0000AFC8 BOOTLBA 00085D2D
+CLEAR 8C1BD484 8CE00000 VB 09
+                                                        
+K-UI TOY COMMANDER REPORT
+TEST 105
+BUILD 372697beaff9
+HEX / 781250 HZ
+CD W BL AH CU
+0 1A0000 388004C
+CD P P2 PA RE END LAP
+3 0 0 0 0 0
+CD ST RD KEEP REF LOST PJ
+9FF0501 2 0 0 0 3
+CD O ST V ID RT N
+202 370101 3E3DE50F 0 3002FC0
+CD O KEY RST UND CLK DRP TK
+3 0 0 0 0 0
+CD O HB KB SKIP
+9B0 1C19 0
+CD O MX LOST
+A00 0
+CD C BLK RB RR PIO WAIT YLD
+3816 393 1A 1D 1D 0
+CD C HD HO HX REF DCL ERR
+2 1A 0 0 0 0
+CD C VIS TICK HB LONG RND SEEK
+1F05 1B5355 9AB 923 165 6C42
+CD T ON OFF ST LS COR CNT
+0 CA 6 0 0 0
+CD TF A B
+80000003 200000
+CD E OW ER WT BAD ST SRC
+3A 0 0 0 0 1
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+END REPORT
+==== SLOT 005 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 005 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 006 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 007 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 008 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 009 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 010 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 011 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 012 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 013 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 014 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 015 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 016 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 017 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 018 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 019 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 020 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 021 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 022 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 023 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 024 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 025 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 026 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 027 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 028 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 029 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 030 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 031 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 032 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 033 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 034 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 035 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 036 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 037 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 038 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 039 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 040 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 041 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 042 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 043 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 044 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 045 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 046 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 047 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 048 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 049 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 050 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 051 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 052 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 053 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 054 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 055 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 056 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 057 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 058 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 059 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 060 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 061 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 062 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 063 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 064 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 065 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 066 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 067 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 068 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 069 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 070 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 071 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 072 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 073 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 074 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 075 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 076 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 077 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 078 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 079 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 080 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 081 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 082 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 083 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 084 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 085 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 086 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 087 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 088 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 089 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 090 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 091 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 092 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 093 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 094 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 095 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 096 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 097 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 098 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 0 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 1 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+==== SLOT 099 PART 2 ==== ID 22398ABEED04DDFEAE551B6D36A785DF ==== EMPTY ====
+                                                                                                                                                                                                                                                                                                                                                                                                                                                 
