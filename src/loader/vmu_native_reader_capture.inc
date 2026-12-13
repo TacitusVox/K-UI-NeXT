@@ -84,7 +84,7 @@ static void reader_readahead_visit(uint32_t event,uint32_t arg) {
  * early SDK's drivers, whose completion inherits the game caller's schedule. */
 uint32_t kui_toy_cdda_card_window(void) {
     if(!reader_readahead_exports(reader_capture_region()))return 0u;
-    return kui_vmu_native_early_server(config.driver.family)?
+    return kui_vmu_native_caller_level_server(config.driver.family)?
         KUI_NATIVE_RA_PIO_WINDOW_TICKS/2u:KUI_NATIVE_RA_PIO_WINDOW_TICKS;
 }
 /* (The visit is this function's last act: it leaves nothing of its own on
@@ -300,7 +300,7 @@ static void __attribute__((noipa)) reader_cooperative_service(void) {
          * block per visit; newer drivers retain their established pair.
          * Reader-only mode intentionally uses the same family policy. */
         reader_readahead_visit(KUI_NATIVE_RA_TICK,
-            kui_vmu_native_early_server(config.driver.family)?
+            kui_vmu_native_caller_level_server(config.driver.family)?
                 KUI_NATIVE_RA_TICK_ONE_BLOCK:KUI_NATIVE_RA_TICK_DEFAULT);
 #endif
 #if KUI_NATIVE_PACED_CHECK || KUI_NATIVE_IRQ_REARM

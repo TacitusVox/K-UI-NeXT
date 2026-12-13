@@ -225,11 +225,17 @@ _start:
 #include "kui/native_exit_rule_capability.h"
     .section .armada_all_on_capability,"a"
     .ascii KUI_NATIVE_EXIT_RULE_MAGIC
-#if KUI_NATIVE_HEAP_V201
+#if KUI_NATIVE_HEAP_V201 && KUI_NATIVE_EARLY_SDK
+    /* Bit 29 as well: pd 1.09 records (driver family 4,
+     * docs/cdda-early-sdk-spec.md 3.8). */
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT
+#elif KUI_NATIVE_HEAP_V201
     /* Bit 31: this reader also takes syMalloc2.01 records (family 5,
      * docs/cdda-e1-allocator-spec.md 3.2). It is not an exit family. Bit 30:
      * its binding takes raw buffers of any alignment (layout rule D3). */
     .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT
+#elif KUI_NATIVE_EARLY_SDK
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT
 #else
     .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_LAYOUT_UNALIGNED_BIT
 #endif

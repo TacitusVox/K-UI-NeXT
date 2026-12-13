@@ -108,6 +108,16 @@ native-exception-capture-host-tests:
 
 .PHONY: native-controller-fast-host-tests
 .PHONY: native-cached-stack-host-tests
+# docs/cdda-early-sdk-spec.md 5, checks 6 and 7: family 4's live checks on
+# the production sources, and the submit hook's two tails in a linked worker
+# built with TOY_EARLY_SDK=1 (EARLY_SDK_WORKER=<build>/native-worker.elf).
+.PHONY: native-early-sdk-host-tests
+native-early-sdk-host-tests:
+	@mkdir -p $(BUILD)
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_VMU_EXPERIMENTAL=1 -DKUI_NATIVE_EARLY_SDK=1 \
+	 tests/test_vmu_native_early_sdk_live.c $(COMPAT_WORKER_HOST_SRC) -Wl,--gc-sections -o $(BUILD)/test-early-sdk-live
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-early-sdk-live
+	$(if $(EARLY_SDK_WORKER),python3 tests/test_native_early_sdk_hook_tails.py '$(EARLY_SDK_WORKER)')
 native-cached-stack-host-tests:
 	@mkdir -p $(BUILD)
 	python3 tests/test_vmu_native_cached_stack.py

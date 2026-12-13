@@ -37,7 +37,7 @@ int kui_vmu_native_sdk_coherence_prepare(const struct kui_vmu_native_passive_con
        kui_vmu_native_sdk_coherence_state[7]) return 0;
     /* Only the cached-lock early family has no P2 alias to retire. The
      * startup-normalized early family uses this same checked cold gate. */
-    if(c->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_V1) return 1;
+    if(kui_vmu_native_cached_lock(c->driver.family)) return 1;
     if(c->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        c->layout.rx_layout!=KUI_VMU_NATIVE_RX_UNIFORM48) return 0;
     uint32_t lock=(c->driver.lock_cell&UINT32_C(0x1fffffff))|UINT32_C(0x80000000);

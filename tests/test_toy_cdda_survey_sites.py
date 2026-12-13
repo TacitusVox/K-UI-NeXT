@@ -24,7 +24,7 @@ RECIPE = ("TOY_SUITE_MODE=66 TOY_WIRE_STREAM=1 TOY_WIRE_CACHED=1 TOY_WIRE_WORDS=
           "TOY_WIRE_LEAN=1 TOY_WIRE_STEADY=1 TOY_WIRE_FLUID=1 TOY_WIRE_SEQ=1 TOY_WIRE_ANY=1 TOY_WIRE_TITLES=1 "
           "TOY_WIRE_QUERY=1 TOY_WIRE_TIMER=1 TOY_WIRE_SAVE=1 KUI_NATIVE_BACKGROUND_MAP160=1 TOY_SURVEY_MIXED_PAD=1 "
           "TOY_CDDA_ROOM=1 TOY_CDDA_HOOK=1 TOY_CDDA_DRIVE=1 TOY_CDDA_KEEP=1 TOY_CDDA_SURVEY=1").split()
-FAST = ("        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||\n"
+FAST = ("        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||\n"
         "           (controller_pair.frames[controller_pair.parent].header&255u)==9u)\n"
         "            kui_toy_cdda_survey_heartbeat();")
 MIXED = "        if(pad_sample>=0) kui_toy_cdda_survey_heartbeat();"

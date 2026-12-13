@@ -61,7 +61,7 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_check(
     /* As in the full proof, a pd 1.46 server may run at its caller's level;
      * it holds the TAS lock instead, whose byte is read below. */
     unsigned mask=(b->inherited_sr>>4)&15u;
-    bool masked=mask==6u || mask==15u || kui_vmu_native_early_server(d->family);
+    bool masked=mask==6u || mask==15u || kui_vmu_native_caller_level_server(d->family);
     if(((b->worker_sr>>4)&15u)!=15u || !masked ||
        (b->phase==KUI_VMU_NATIVE_BEFORE_CONSUMER &&
         (!alias(b->inherited_pr) || physical(b->inherited_pr)!=p->completion_return)))
@@ -87,19 +87,21 @@ enum kui_vmu_native_runtime_result kui_vmu_native_live_check(
     EXPECT(UINT32_C(0xa05f6c14),1u);EXPECT(UINT32_C(0xa05f6c04),dma);
     READ(p->manager_cell,4u,manager);
     if(!alias(manager) || physical(manager)!=p->manager) return KUI_VMU_NATIVE_RUNTIME_POINTER;
-    EXPECT(p->lock_cell,p->lock);EXPECT(manager+0xfc4u,p->tx);EXPECT(manager+0xfc8u,p->rx);
-    EXPECT(manager+0x10a8u,p->tx);EXPECT(manager+0x10acu,p->tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
-    EXPECT(manager+0x10b0u,b->sdk_source_physical|UINT32_C(0xa0000000));
-    EXPECT(manager+0x10b4u,bank^b->phase);EXPECT(manager+0x10b8u,bank^b->phase);
-    EXPECT(manager+0x10c4u,0u);EXPECT(manager+0xfc0u,b->phase?0u:1u);
-    EXPECT(manager+0x10f4u,UINT32_C(0xa05f6c00));
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
+    const uint32_t shift=kui_vmu_native_manager_shift(d->family);
+    EXPECT(p->lock_cell,p->lock);EXPECT(manager+0xfc4u-shift,p->tx);EXPECT(manager+0xfc8u-shift,p->rx);
+    EXPECT(manager+0x10a8u-shift,p->tx);EXPECT(manager+0x10acu-shift,p->tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    EXPECT(manager+0x10b0u-shift,b->sdk_source_physical|UINT32_C(0xa0000000));
+    EXPECT(manager+0x10b4u-shift,bank^b->phase);EXPECT(manager+0x10b8u-shift,bank^b->phase);
+    EXPECT(manager+0x10c4u-shift,0u);EXPECT(manager+0xfc0u-shift,b->phase?0u:1u);
+    EXPECT(manager+0x10f4u-shift,UINT32_C(0xa05f6c00));
     READ(p->lock,1u,value);if(value!=0x80u) return KUI_VMU_NATIVE_RUNTIME_STATE;
-    EXPECT(p->gun,0u);
+    if(kui_vmu_native_has_gun(d->family)) EXPECT(p->gun,0u);
     READ(p->timer1,4u,value);
     if(!kui_vmu_native_timer_callback_owned(d,value)) return KUI_VMU_NATIVE_RUNTIME_STATE;
     READ(p->timer2,4u,value);
     if(!kui_vmu_native_timer_callback_owned(d,value)) return KUI_VMU_NATIVE_RUNTIME_STATE;
-    for(unsigned i=0;i<KUI_VMU_NATIVE_RX_SLOTS;i++) EXPECT(manager+0xfe8u+i*4u,p->rx_slots[i]);
+    for(unsigned i=0;i<KUI_VMU_NATIVE_RX_SLOTS;i++) EXPECT(manager+0xfe8u-shift+i*4u,p->rx_slots[i]);
     for(unsigned i=0;i<p->input_count;i++) EXPECT(p->input_address[i],p->input_value[i]);
     EXPECT(p->manager_cell,manager);EXPECT(p->lock_cell,p->lock);
     EXPECT(UINT32_C(0xa05f6c04),dma);EXPECT(UINT32_C(0xa05f6c10),0u);

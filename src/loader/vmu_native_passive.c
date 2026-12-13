@@ -254,6 +254,9 @@ __asm__(".global __kui_native_general_unbounded_pairs_worker\n"
 #endif
 extern const struct kui_vmu_native_passive_exports kui_vmu_native_worker_exports;
 extern uint32_t kui_vmu_native_passive_resume,kui_vmu_native_passive_consumer;
+#if KUI_NATIVE_EARLY_SDK
+extern uint32_t kui_vmu_native_passive_submit_pd109;
+#endif
 extern uint32_t stack_bottom[] __asm__("__vmu_native_worker_stack_bottom");
 extern uint32_t stack_top[] __asm__("__vmu_native_worker_stack_top");
 static struct kui_vmu_native_passive_config config NATIVE_METADATA_OBJECT(config);
@@ -1028,7 +1031,7 @@ static bool protect_sdk(void) {
        !protect_range(config.layout.rx_base,4u) ||
        !protect_range(config.layout.input_array,config.layout.inputs*4u) ||
        !protect_range(config.layout.index_array,config.layout.inputs*4u) ||
-       !protect_range(config.layout.gun_flag,4u) ||
+       (kui_vmu_native_has_gun(config.driver.family) && !protect_range(config.layout.gun_flag,4u)) ||
        !protect_range(config.layout.timer1_callback,4u) ||
        !protect_range(config.layout.timer2_callback,4u)) return false;
     for(unsigned i=0;i<KUI_VMU_NATIVE_RX_SLOTS;i++)
@@ -1067,8 +1070,8 @@ static bool prepare_hook_entry(uint32_t address,uint32_t target,unsigned bytes) 
 #ifndef KUI_VMU_NATIVE_PASSIVE_HOST_TEST
 static bool prepare_sdk_coherence_hook(void) {
     extern const uint32_t kui_vmu_native_trace_exports[10];
-    /* No coherence gate is installed for a pd 1.46 driver. */
-    if(config.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_V1) return true;
+    /* No coherence gate is installed for a pd 1.46 or pd 1.09 driver. */
+    if(kui_vmu_native_cached_lock(config.driver.family)) return true;
     const uint32_t *table=kui_vmu_native_trace_exports;
     unsigned kind=config.layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?0u:1u;
     uint32_t pc=config.layout.initializer_wrapper+(kind?46u:
@@ -1095,7 +1098,13 @@ static bool prepare_installed_hooks(void) {
     /* An arena lease has no allocator, hence no release or initializer entry
      * to hook; its borrowed literal still holds the low heap hook. */
     bool allocator=config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA;
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.7: pd 1.09's submit sits at 2 mod 4. */
+    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+       (config.lease.owner.release|config.lease.owner.initializer)&3u ||
+#else
     if((config.driver.submit|config.lease.owner.release|config.lease.owner.initializer)&3u ||
+#endif
        !prepare_hook_entry(config.driver.submit,kui_vmu_native_worker_exports.submit_hook,12u) ||
        (allocator &&
         (!prepare_hook_entry(config.lease.owner.release,kui_vmu_native_worker_exports.release_hook,12u) ||
@@ -1971,6 +1980,10 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
 #endif
 
     memcpy(&config,c,sizeof(config));
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.7: the submit hook's tail. */
+    kui_vmu_native_passive_submit_pd109=kui_vmu_native_pd109(c->driver.family)?1u:0u;
+#endif
 
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     memset(&live_plan,0,sizeof(live_plan));
@@ -2009,7 +2022,12 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
     }
     /* Initialize callbacks only after relocation, at their final P2 addresses. */
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
+#if KUI_NATIVE_EARLY_SDK
+    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+       ((config.lease.owner.release|config.lease.owner.initializer)&3u) ||
+#else
     if(((config.driver.submit|config.lease.owner.release|config.lease.owner.initializer)&3u) ||
+#endif
 #if KUI_NATIVE_PHYSICAL_DISC
        !kui_disc_vmu_support_entry_owned(config.lease.payload,config.sd_lease) ||
        !kui_disc_vmu_support_entry_owned(config.lease.payload,config.low_terminal) ||
@@ -2349,12 +2367,13 @@ static bool transfer_frame_valid(const struct kui_vmu_native_passive_frame *f,
     if(phase>1u) return context_reject(7u,0u,phase,1u);
     /* An early server runs at its caller's level, holding the TAS lock
      * witnessed below instead. */
-    if(mask!=6u && mask!=15u && !kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family))
+    if(mask!=6u && mask!=15u && !kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family))
         return context_reject(8u,0u,f->sr,0xf0u);
     uint32_t source=physical(NATIVE_HOT_CONFIG.tx_base)+bank*KUI_VMU_NATIVE_TX_BANK_BYTES;
     if(state.source!=source) return context_reject(9u,0u,state.source,source);
     if(!phase) {
-        if(f->r12!=1u) return context_reject(10u,0u,f->r12,1u);
+        if(kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u)
+            return context_reject(10u,0u,kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family),1u);
         if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell))
             return context_reject(11u,0u,f->r14,NATIVE_HOT_CONFIG.driver.manager_cell);
     } else if(!ram(f->pr,2u,2u) || physical(f->pr)!=physical(NATIVE_HOT_CONFIG.driver.completion_call)+4u)
@@ -2372,7 +2391,8 @@ static bool transfer_sdk_context_valid(unsigned bank,unsigned phase) {
     /* Recheck live selectors and the lock around an MDSTAR change or scoped
      * storage call. The full geometry proof belongs to this same IMASK15
      * scope; these operations cannot resume game code between witnesses. */
-    const uint32_t offsets[6]={0xfc0u,0x10b0u,0x10b4u,0x10b8u,0x10c4u,0x10f4u};
+    const uint32_t shift=kui_vmu_native_manager_shift(NATIVE_HOT_CONFIG.driver.family);
+    const uint32_t offsets[6]={0xfc0u-shift,0x10b0u-shift,0x10b4u-shift,0x10b8u-shift,0x10c4u-shift,0x10f4u-shift};
     const uint32_t values[6]={phase?0u:1u,state.source|UINT32_C(0xa0000000),
         bank^phase,bank^phase,0u,UINT32_C(0xa05f6c00)};
     uint32_t manager,lock,value;
@@ -2461,11 +2481,13 @@ static bool controller_layout_valid(void) {
         return controller_reject(0x24u,(index),(address),UINT32_MAX,(expected)); \
     if(value!=(expected)) return controller_reject(0x25u,(index),(address),value,(expected)); \
 } while(0)
-    CONTROLLER_EXPECT(0u,manager+0xfc4u,NATIVE_HOT_LIVE.tx);
-    CONTROLLER_EXPECT(1u,manager+0xfc8u,NATIVE_HOT_LIVE.rx);
-    CONTROLLER_EXPECT(2u,manager+0x10a8u,NATIVE_HOT_LIVE.tx);
-    CONTROLLER_EXPECT(3u,manager+0x10acu,NATIVE_HOT_LIVE.tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
-    CONTROLLER_EXPECT(4u,NATIVE_HOT_LIVE.gun,0u);
+    const uint32_t shift=kui_vmu_native_manager_shift(NATIVE_HOT_CONFIG.driver.family);
+    CONTROLLER_EXPECT(0u,manager+0xfc4u-shift,NATIVE_HOT_LIVE.tx);
+    CONTROLLER_EXPECT(1u,manager+0xfc8u-shift,NATIVE_HOT_LIVE.rx);
+    CONTROLLER_EXPECT(2u,manager+0x10a8u-shift,NATIVE_HOT_LIVE.tx);
+    CONTROLLER_EXPECT(3u,manager+0x10acu-shift,NATIVE_HOT_LIVE.tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    if(kui_vmu_native_has_gun(NATIVE_HOT_CONFIG.driver.family))
+        CONTROLLER_EXPECT(4u,NATIVE_HOT_LIVE.gun,0u);
     for(unsigned i=0;i<2u;i++) {
         uint32_t address=i?NATIVE_HOT_LIVE.timer2:NATIVE_HOT_LIVE.timer1;
         if(!read_value(NULL,address,4u,&value))
@@ -2480,7 +2502,7 @@ static bool controller_layout_valid(void) {
     for(unsigned i=0;i<count;i++) {
         unsigned slot=i;
         if(!stopped) slot=controller_pair.bank*24u+((controller_pair.frames[i].header>>14)&3u)*6u;
-        CONTROLLER_EXPECT(32u+slot,manager+0xfe8u+slot*4u,NATIVE_HOT_CONFIG.runtime.rx_slots[slot]);
+        CONTROLLER_EXPECT(32u+slot,manager+0xfe8u-shift+slot*4u,NATIVE_HOT_CONFIG.runtime.rx_slots[slot]);
     }
 #undef CONTROLLER_EXPECT
     return true;
@@ -2624,13 +2646,13 @@ static bool controller_complete(const struct kui_vmu_native_passive_frame *f) {
             if(command==9u) {
 #else
 #if KUI_TOY_TEST_BUILD
-            if((kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family)
+            if((kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family)
 #if KUI_NATIVE_TOY_CACHE_CAPTURE || KUI_NATIVE_TOY_MOVIE_CAPTURE
                 || reader_only()
 #endif
                ) && command==9u) {
 #else
-            if(kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) && command==9u) {
+            if(kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) && command==9u) {
 #endif
 #endif
                 uint32_t controls;
@@ -2717,7 +2739,8 @@ void kui_vmu_native_passive_submit(const struct kui_vmu_native_passive_frame *f)
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(!installed_hooks_valid()) fail(0x45u);
 #endif
-    if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell) || f->r12!=1u) fail(2u);
+    if(!ram(f->r14,4u,4u) || physical(f->r14)!=physical(NATIVE_HOT_CONFIG.driver.manager_cell) ||
+       kui_vmu_native_start_value(f,NATIVE_HOT_CONFIG.driver.family)!=1u) fail(2u);
     if(!poll_lease_valid()) fail(3u);
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(kui_vmu_native_passive_resume!=NATIVE_HOT_CONFIG.driver.resume) {
@@ -2867,21 +2890,21 @@ void kui_vmu_native_passive_complete(const struct kui_vmu_native_passive_frame *
          * not add optional masked PIO/CRC windows during discovery/polling.
          * Keep the early GETCOND opportunities and other drivers' established
          * scheduling. The private parent/header survives completion intact. */
-        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||
+        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||
            (controller_pair.frames[controller_pair.parent].header&255u)==9u)
             reader_cooperative_service();
 #endif
 #if KUI_TOY_CDDA_SURVEY
         /* Test 84 (SURVEY): the sound chip's survey after the reader's
          * service, under the same rule for the early SDK's drivers. */
-        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||
+        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||
            (controller_pair.frames[controller_pair.parent].header&255u)==9u)
             kui_toy_cdda_survey_heartbeat();
 #endif
 #if KUI_TOY_CDDA_CARD
         /* Test 85 (CARD): then the audio's consumer, under the same rule: it
          * asks the auxiliary for the play's sectors (src/loader/toy_cdda_card.c). */
-        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||
+        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||
            (controller_pair.frames[controller_pair.parent].header&255u)==9u)
             kui_toy_cdda_consumer_heartbeat();
 #endif

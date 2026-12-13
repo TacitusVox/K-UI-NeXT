@@ -30,7 +30,12 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
     const struct kui_vmu_native_discovery *d,const struct kui_vmu_native_runtime_config *c,
     const struct kui_vmu_native_runtime_boundary *b,kui_vmu_native_runtime_read read,
     void *context,struct kui_vmu_native_runtime_snapshot *snapshot) {
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09 has no gun flag, an empty span. */
+    struct span executable,lease,guard,manager_cell,lock_cell,initial,gun={0u,0u},timer1,timer2,callsite;
+#else
     struct span executable,lease,guard,manager_cell,lock_cell,initial,gun,timer1,timer2,callsite;
+#endif
     if(!d || !c || !b || !read || !snapshot ||
        d->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || d->bytes!=sizeof(*d) ||
        !kui_vmu_native_family_valid(d->family) ||
@@ -46,10 +51,11 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
        !ram(d->lock_cell,5u,4u,&lock_cell) ||
        !ram(d->manager_initial,0x1100u,4u,&initial) ||
        !in(executable,lock_cell.begin,lock_cell.bytes) ||
-       !ram(c->gun_flag,4u,4u,&gun) || !ram(c->timer1_callback,4u,4u,&timer1) ||
+       (kui_vmu_native_has_gun(d->family) && !ram(c->gun_flag,4u,4u,&gun)) ||
+       !ram(c->timer1_callback,4u,4u,&timer1) ||
        !ram(c->timer2_callback,4u,4u,&timer2) ||
        !ram(d->completion_call,6u,2u,&callsite) || !in(executable,callsite.begin,callsite.bytes) ||
-       physical(d->manager_cell)!=initial.begin+0x10fcu ||
+       physical(d->manager_cell)!=initial.begin+0x10fcu-kui_vmu_native_manager_shift(d->family) ||
        overlap(gun,timer1) || overlap(gun,timer2) || overlap(timer1,timer2))
         return KUI_VMU_NATIVE_RUNTIME_INVALID;
     if(overlap(guard,executable) || overlap(guard,initial) ||
@@ -59,7 +65,7 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
     /* An early server does not mask interrupts; its API wrappers may run it
      * at their own level. It holds the TAS lock instead, checked below. */
     unsigned mask=(b->inherited_sr>>4)&15u;
-    bool masked=mask==6u || mask==15u || kui_vmu_native_early_server(d->family);
+    bool masked=mask==6u || mask==15u || kui_vmu_native_caller_level_server(d->family);
     struct span returnsite;
     if(((b->worker_sr>>4)&15u)!=15u || !masked ||
        (b->phase==KUI_VMU_NATIVE_BEFORE_CONSUMER &&
@@ -90,7 +96,9 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
     if(!ram(manager,0x1100u,4u,&actual_manager) || actual_manager.begin!=initial.begin ||
        lock!=kui_vmu_native_lock_pointer(d) || !ram(lock,1u,1u,&actual_lock))
         return KUI_VMU_NATIVE_RUNTIME_POINTER;
-    READ(manager+0xfc4u,4u,tx);READ(manager+0xfc8u,4u,rx);
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
+    const uint32_t shift=kui_vmu_native_manager_shift(d->family);
+    READ(manager+0xfc4u-shift,4u,tx);READ(manager+0xfc8u-shift,4u,rx);
     struct span tx_span,rx_span;
     if(!p2(tx) || !p2(rx) ||
        !ram(tx,2u*KUI_VMU_NATIVE_TX_BANK_BYTES,32u,&tx_span) ||
@@ -108,13 +116,13 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
     if(source.begin==tx_span.begin) bank=0u;
     else if(source.begin==tx_span.begin+KUI_VMU_NATIVE_TX_BANK_BYTES) bank=1u;
     else return KUI_VMU_NATIVE_RUNTIME_POINTER;
-    EXPECT(manager+0x10a8u,tx);EXPECT(manager+0x10acu,tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
-    EXPECT(manager+0x10b0u,source.begin|UINT32_C(0xa0000000));
-    EXPECT(manager+0x10b4u,bank^b->phase);EXPECT(manager+0x10b8u,bank^b->phase);
-    EXPECT(manager+0x10c4u,0u);EXPECT(manager+0xfc0u,b->phase?0u:1u);
-    EXPECT(manager+0x10f4u,UINT32_C(0xa05f6c00));
+    EXPECT(manager+0x10a8u-shift,tx);EXPECT(manager+0x10acu-shift,tx+KUI_VMU_NATIVE_TX_BANK_BYTES);
+    EXPECT(manager+0x10b0u-shift,source.begin|UINT32_C(0xa0000000));
+    EXPECT(manager+0x10b4u-shift,bank^b->phase);EXPECT(manager+0x10b8u-shift,bank^b->phase);
+    EXPECT(manager+0x10c4u-shift,0u);EXPECT(manager+0xfc0u-shift,b->phase?0u:1u);
+    EXPECT(manager+0x10f4u-shift,UINT32_C(0xa05f6c00));
     READ(lock,1u,value);if(value!=0x80u) return KUI_VMU_NATIVE_RUNTIME_STATE;
-    EXPECT(c->gun_flag,0u);
+    if(kui_vmu_native_has_gun(d->family)) EXPECT(c->gun_flag,0u);
     READ(c->timer1_callback,4u,value);
     if(!kui_vmu_native_timer_callback_owned(d,value)) return KUI_VMU_NATIVE_RUNTIME_STATE;
     READ(c->timer2_callback,4u,value);
@@ -123,7 +131,7 @@ enum kui_vmu_native_runtime_result kui_vmu_native_runtime_check(
     for(unsigned i=0;i<KUI_VMU_NATIVE_RX_SLOTS;i++) {
         uint32_t expected=c->rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48?
             rx+i*KUI_VMU_NATIVE_RX_SLOT_BYTES:c->rx_slots[i];
-        EXPECT(manager+0xfe8u+i*4u,expected);
+        EXPECT(manager+0xfe8u-shift+i*4u,expected);
         if(!expected) continue;
         struct span slot;
         if(!p2(expected) || !ram(expected,KUI_VMU_NATIVE_RX_SLOT_BYTES,32u,&slot))

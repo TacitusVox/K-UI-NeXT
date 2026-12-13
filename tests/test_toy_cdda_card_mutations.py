@@ -72,11 +72,11 @@ KINDS = "if(parse!=KUI_WIRE_BLOCK || (block.kind!=KUI_WIRE_CLEAN && block.kind!=
 ON = ("        if(!toy_cdda_feed(m,block.data) || CD.cursor.block!=next) {\n"
       "            toy_cdda_halt(r,&m->other_halts);\n            break;\n        }")
 MORE = "        if(B.state!=KUI_TOY_CDDA_CARD_STREAMING || B.elapsed+M.round_longest>B.window)break;"
-FAST = ("        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||\n"
+FAST = ("        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||\n"
         "           (controller_pair.frames[controller_pair.parent].header&255u)==9u)\n"
         "            kui_toy_cdda_consumer_heartbeat();")
 MIXED = "        if(pad_sample>=0) kui_toy_cdda_consumer_heartbeat();"
-SURVEY_FAST = ("        if(!kui_vmu_native_early_server(NATIVE_HOT_CONFIG.driver.family) ||\n"
+SURVEY_FAST = ("        if(!kui_vmu_native_caller_level_server(NATIVE_HOT_CONFIG.driver.family) ||\n"
                "           (controller_pair.frames[controller_pair.parent].header&255u)==9u)\n"
                "            kui_toy_cdda_survey_heartbeat();")
 SURVEY_MIXED = "        if(pad_sample>=0) kui_toy_cdda_survey_heartbeat();"

@@ -61,7 +61,8 @@ static inline __attribute__((always_inline)) bool split_controller_capture(
      * its initializer also retains the literal's original U0/P1 pointer.
      * Match the full transfer proof without accepting alternate aliases. */
     if(((current_sr()>>4)&15u)!=15u || sp<low+256u || sp>=low+KUI_VMU_NATIVE_PASSIVE_STACK_BYTES ||
-       (mask!=6u && mask!=15u && !kui_vmu_native_early_server(config.driver.family)) || f->r12!=1u ||
+       (mask!=6u && mask!=15u && !kui_vmu_native_caller_level_server(config.driver.family)) ||
+       kui_vmu_native_start_value(f,config.driver.family)!=1u ||
        !ram(f->r14,4u,4u) || physical(f->r14)!=physical(config.driver.manager_cell)) return false;
     uint32_t source,manager,lock,value;
     if(!split_controller_word(UINT32_C(0xa05f6c04),&source)) return false;
@@ -80,12 +81,14 @@ static inline __attribute__((always_inline)) bool split_controller_capture(
     SPLIT_EXPECT(UINT32_C(0xa05f6c18),0u);
     SPLIT_EXPECT(UINT32_C(0xa05f6c10),0u);
     SPLIT_EXPECT(UINT32_C(0xa05f6c14),1u);
-    SPLIT_EXPECT(manager+0xfc0u,1u);
-    SPLIT_EXPECT(manager+0x10b0u,source|UINT32_C(0xa0000000));
-    SPLIT_EXPECT(manager+0x10b4u,bank);
-    SPLIT_EXPECT(manager+0x10b8u,bank);
-    SPLIT_EXPECT(manager+0x10c4u,0u);
-    SPLIT_EXPECT(manager+0x10f4u,UINT32_C(0xa05f6c00));
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
+    const uint32_t shift=kui_vmu_native_manager_shift(config.driver.family);
+    SPLIT_EXPECT(manager+0xfc0u-shift,1u);
+    SPLIT_EXPECT(manager+0x10b0u-shift,source|UINT32_C(0xa0000000));
+    SPLIT_EXPECT(manager+0x10b4u-shift,bank);
+    SPLIT_EXPECT(manager+0x10b8u-shift,bank);
+    SPLIT_EXPECT(manager+0x10c4u-shift,0u);
+    SPLIT_EXPECT(manager+0x10f4u-shift,UINT32_C(0xa05f6c00));
 #undef SPLIT_EXPECT
     unsigned at=0u,ports=0u,count=0u;
     while(at<CONTROLLER_WORDS) {
@@ -140,14 +143,20 @@ static void __attribute__((noinline)) driver_restart(
     if(read) goto refuse;
     n=4u;at=0u;expect=1u;
     if(!f) goto refuse;
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's start value is in R13. */
+    at=kui_vmu_native_pd109(config.driver.family)?13u:12u;
+    read=kui_vmu_native_start_value(f,config.driver.family);
+#else
     at=12u;read=f->r12;
+#endif
     if(read!=1u) goto refuse;
     at=14u;read=f->r14;expect=config.driver.manager_cell;
     if(!ram(read,4u,4u) || physical(read)!=physical(expect)) goto refuse;
     n=5u;at=read;read=UINT32_MAX;expect=config.driver.manager_initial;
     if(!split_controller_word(at,&read) || !ram(read,0x1100u,4u) || physical(read)!=physical(expect))
         goto refuse;
-    n=6u;at=read+0xfc0u;read=UINT32_MAX;expect=1u;
+    n=6u;at=read+0xfc0u-kui_vmu_native_manager_shift(config.driver.family);read=UINT32_MAX;expect=1u;
     if(!split_controller_word(at,&read) || read!=expect) goto refuse;
     n=7u;at=UINT32_C(0xa05f6c18);read=UINT32_MAX;expect=0u;
     if(!split_controller_word(at,&read) || read) goto refuse;

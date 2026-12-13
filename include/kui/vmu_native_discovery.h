@@ -18,12 +18,60 @@
  * stores the lock byte's P2 pointer before its unique heap-init call. The
  * cold SDK gate must retire both idle aliases before the first TAS. */
 #define KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 3u
+#ifndef KUI_NATIVE_EARLY_SDK
+#define KUI_NATIVE_EARLY_SDK 0
+#endif
+/* docs/cdda-early-sdk-spec.md 3.2: pd 1.09 (the early SDK). Its submit
+ * window sits at 2 mod 4, the server runs at the caller's level, the
+ * manager's offsets are 8 lower, the start value is R13 and it has no
+ * light-gun flag. Its lock cell holds the lock cell + 4, as family 2.
+ * Only K-UI with KUI_NATIVE_EARLY_SDK_DISCOVERY builds such a record; a
+ * reader without KUI_NATIVE_EARLY_SDK refuses it at schema(). */
+#define KUI_VMU_NATIVE_FAMILY_PD109_V1 4u
 static inline bool kui_vmu_native_early_server(uint32_t family) {
     return family-KUI_VMU_NATIVE_FAMILY_EARLY_V1<2u;
 }
 static inline bool kui_vmu_native_family_valid(uint32_t family) {
+#if KUI_NATIVE_EARLY_SDK
+    return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<4u;
+#else
     return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<3u;
+#endif
 }
+/* Each helper gives today's value for families 1 to 3. With the switch off
+ * each is a macro of today's expression, which evaluates its argument
+ * exactly as today's code did, so every other reader keeps its bytes. */
+#if KUI_NATIVE_EARLY_SDK
+static inline bool kui_vmu_native_pd109(uint32_t family) {
+    return family==KUI_VMU_NATIVE_FAMILY_PD109_V1;
+}
+/* The server runs at its caller's interrupt level (pd 1.46 and pd 1.09). */
+static inline bool kui_vmu_native_caller_level_server(uint32_t family) {
+    return kui_vmu_native_pd109(family) || kui_vmu_native_early_server(family);
+}
+/* Bytes to take off each manager offset. */
+static inline uint32_t kui_vmu_native_manager_shift(uint32_t family) {
+    return kui_vmu_native_pd109(family)?8u:0u;
+}
+static inline bool kui_vmu_native_has_gun(uint32_t family) {
+    return !kui_vmu_native_pd109(family);
+}
+/* No coherence gate: the lock keeps its cached pointer (families 2 and 4). */
+static inline bool kui_vmu_native_cached_lock(uint32_t family) {
+    return family==KUI_VMU_NATIVE_FAMILY_EARLY_V1 || kui_vmu_native_pd109(family);
+}
+/* The submit's start value: R13 for pd 1.09, R12 otherwise. Any frame
+ * with r12 and r13 fields. */
+#define kui_vmu_native_start_value(frame,family) \
+    (kui_vmu_native_pd109(family)?(frame)->r13:(frame)->r12)
+#else
+#define kui_vmu_native_pd109(family) false
+#define kui_vmu_native_caller_level_server(family) kui_vmu_native_early_server(family)
+#define kui_vmu_native_manager_shift(family) 0u
+#define kui_vmu_native_has_gun(family) true
+#define kui_vmu_native_cached_lock(family) ((family)==KUI_VMU_NATIVE_FAMILY_EARLY_V1)
+#define kui_vmu_native_start_value(frame,family) ((frame)->r12)
+#endif
 /* An ABI discriminator for a separately proved early-P2 startup that calls
  * two additional setup routines between heap and Maple initialization. */
 static inline bool kui_vmu_native_deferred_maple_startup(uint32_t family,uint32_t heap_call,uint32_t maple_call) {
@@ -31,7 +79,8 @@ static inline bool kui_vmu_native_deferred_maple_startup(uint32_t family,uint32_
 }
 /* Bytes from the Maple server entry to its completion call. */
 static inline uint32_t kui_vmu_native_server_span(uint32_t family) {
-    return kui_vmu_native_early_server(family)?0x3au:0x4au;
+    return kui_vmu_native_pd109(family)?0x38u:
+        kui_vmu_native_early_server(family)?0x3au:0x4au;
 }
 /* Discovery is never authority to patch or reserve game RAM. These three
  * capabilities must be supplied independently on every actual launch. */
@@ -57,7 +106,7 @@ struct kui_vmu_native_discovery {
  * the P2 alias of the byte after the cell; pd 1.46 keeps the image's own
  * cached pointer, lock_cell+4 in the literal's U0 or P1 area. */
 static inline uint32_t kui_vmu_native_lock_pointer(const struct kui_vmu_native_discovery *d) {
-    return d->family==KUI_VMU_NATIVE_FAMILY_EARLY_V1?d->lock_cell+4u:
+    return kui_vmu_native_cached_lock(d->family)?d->lock_cell+4u:
         ((d->lock_cell&UINT32_C(0x1fffffff))+4u)|UINT32_C(0xa0000000);
 }
 /* Immutable loaded executable only; no MMIO access, game calls or writes.

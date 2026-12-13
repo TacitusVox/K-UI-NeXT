@@ -99,7 +99,7 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
     const uint32_t blocked[][2]={{native_driver.submit,12u},{native_heap.initializer,12u},
         {native_heap.release,20u},{passive_layout.initializer,12u},{wrapper,length},
         {native_driver.lock_cell,5u},{native_driver.manager_cell,4u},{native_driver.manager_initial,0x1100u},
-        {passive_layout.gun_flag,4u},{passive_layout.timer1_callback,4u},{passive_layout.timer2_callback,4u},
+        {passive_layout.gun_flag,kui_vmu_native_has_gun(native_driver.family)?4u:0u},{passive_layout.timer1_callback,4u},{passive_layout.timer2_callback,4u},
         {passive_layout.input_array,passive_layout.inputs*4u},{passive_layout.index_array,passive_layout.inputs*4u},
         {passive_layout.tx_base,0x6000u}};
     for(unsigned i=0;i<sizeof(blocked)/sizeof(blocked[0]);i++)
@@ -111,14 +111,14 @@ static bool __attribute__((noipa)) native_sdk_coherence_slot(uint32_t *out) {
         if(passive_layout.rx_slots[i] && native_sdk_coherence_overlap(slot,4u,passive_layout.rx_slots[i],1024u)) return false;
     *out=slot;return true;
 }
-/* A pd 1.46 driver keeps its cached lock pointer: there is no P2 alias to
- * retire, so no gate is admitted or installed for it. */
+/* A pd 1.46 or pd 1.09 driver keeps its cached lock pointer: there is no P2
+ * alias to retire, so no gate is admitted or installed for it. */
 /* Called only after this cold invocation freshly established its complete
  * immutable image and EARLY_P2 ordered-call roles. It retains every current
  * coherence window/slot check; it grants no live allocator or hook authority.
  * No SDK call, image patch or owner handoff may intervene before this call. */
 static bool __attribute__((noipa)) native_sdk_coherence_after_image_proof(void) {
-    if(native_driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_V1) return true;
+    if(kui_vmu_native_cached_lock(native_driver.family)) return true;
     uint32_t slot;return native_sdk_coherence_slot(&slot);
 }
 /* Keep the complete standalone predicate for callers without a just-completed

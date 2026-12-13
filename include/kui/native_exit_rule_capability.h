@@ -57,6 +57,9 @@
 #ifndef KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED
 #define KUI_NATIVE_LAYOUT_UNALIGNED_ALLOWED 0
 #endif
+/* docs/cdda-early-sdk-spec.md 3.4: bit 29 of the same word says the reader
+ * takes pd 1.09 records (driver family 4). It is not an exit family. */
+#define KUI_NATIVE_EARLY_SDK_BIT 0x20000000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

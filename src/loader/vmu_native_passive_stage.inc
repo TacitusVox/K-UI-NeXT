@@ -424,7 +424,12 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
     uint32_t bytes=(uint32_t)(__native_worker_blob_end-__native_worker_blob_begin);
     uint32_t reloc_bytes=(uint32_t)(__native_worker_reloc_end-__native_worker_reloc_begin);
     if(bytes<sizeof(struct kui_vmu_native_passive_exports) || bytes>=span-KUI_VMU_NATIVE_PASSIVE_STACK_BYTES ||
+#if KUI_NATIVE_EARLY_SDK
+       /* docs/cdda-early-sdk-spec.md 3.6: pd 1.09's submit sits at 2 mod 4. */
+       (native_driver.submit&3u)!=(kui_vmu_native_pd109(native_driver.family)?2u:0u) ||
+#else
        (native_driver.submit&3u) ||
+#endif
        !kui_vmu_native_heap_lease_valid(lease,native_read,NULL,1u)) native_report(8u,1u);
     struct kui_vmu_native_passive_config cfg;memset(&cfg,0,sizeof(cfg));
     cfg.version=1u;cfg.bytes=sizeof(cfg);cfg.driver=native_driver;cfg.lease=*lease;
@@ -585,6 +590,16 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
        native_word(native_heap.initializer_slot)!=NATIVE_LOW_HEAP_HOOK ||
        native_word(native_driver.completion_slot)!=native_driver.consumer) native_report(9u,2u);
     static const uint16_t original[6]={0x9028u,0x63e2u,0x023eu,0x12c6u,0x9029u,0x63e2u};
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.6: pd 1.09's window and its two MOV.W
+     * literals, 0x10EC and 0x0FD0. */
+    static const uint16_t pd109[6]={0x904eu,0x63e2u,0x023eu,0x12d6u,0x904fu,0xe500u};
+    if(kui_vmu_native_pd109(native_driver.family)) {
+        const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
+        if(memcmp((const void *)(uintptr_t)native_driver.submit,pd109,sizeof(pd109)) ||
+           w[0xa0u/2u]!=0x10ecu || w[0xaau/2u]!=0x0fd0u) native_report(9u,3u);
+    } else
+#endif
     if(memcmp((const void *)(uintptr_t)native_driver.submit,original,sizeof(original))) native_report(9u,3u);
 #if KUI_VMU_NATIVE_READONLY_PROBE
     if(!native_arena &&
@@ -601,7 +616,14 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_PHYSICAL_DISC
     retail_display_line("PUBLISHING PASSIVE MAPLE HOOKS");
 #endif
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.5: no gate for pd 1.09 either. The
+     * install predicate itself stays as pinned (its family-2 line). */
+    if(!kui_vmu_native_pd109(native_driver.family) &&
+       native_sdk_coherence_install(e,dest,bytes)!=1) native_report(9u,0x47u);
+#else
     if(native_sdk_coherence_install(e,dest,bytes)!=1) native_report(9u,0x47u);
+#endif
 #endif
     /* The first real initializer has returned and our lease is allocated.
      * Every later direct/indirect entry now stops before reclaiming it. */
@@ -620,8 +642,17 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_HEAP_RESTART
     native_restart_install();
 #endif
+#if KUI_NATIVE_EARLY_SDK
+    /* docs/cdda-early-sdk-spec.md 3.6: at 2 mod 4 the encoder gives
+     * D001 402B 0009 lo hi 0009; families 1 to 3 keep today's array. */
+    uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
+        (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};
+    if(kui_vmu_native_pd109(native_driver.family) &&
+       !kui_vmu_native_patch_encode(native_driver.submit,e->submit_hook,patch)) native_report(9u,4u);
+#else
     const uint16_t patch[6]={0xd001u,0x402bu,0x0009u,0x0009u,
         (uint16_t)e->submit_hook,(uint16_t)(e->submit_hook>>16)};
+#endif
     memcpy((void *)(uintptr_t)native_driver.submit,patch,sizeof(patch));
     kui_native_passive_publish(native_driver.submit,native_driver.resume);
     *(volatile uint32_t *)(uintptr_t)native_driver.completion_slot=e->complete_hook;

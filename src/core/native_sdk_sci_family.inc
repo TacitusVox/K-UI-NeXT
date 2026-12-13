@@ -44,6 +44,14 @@ static const uint8_t zero_fpu[32]={
 static const uint8_t family_init[32]={
     0x6c,0x5b,0x89,0x76,0x4f,0xba,0x51,0xb3,0x7c,0x25,0xa3,0xbf,0xa6,0x6c,0x83,0xe6,
     0x01,0x16,0xfa,0x56,0xe0,0xc1,0x77,0xa2,0x00,0x9c,0xc0,0x67,0xf5,0xa4,0x9f,0x87};
+#if KUI_NATIVE_SCI_EARLY_LOOP
+/* docs/cdda-early-sdk-spec.md 3.1: syInt 1.05's loop-shaped initializer
+ * (pd 1.09's programs), 0x32 bytes from its MOV.W/MOV #64 head, with the
+ * default handler's literal at +0x2E as the one hole. */
+static const uint8_t family_init_loop[32]={
+    0x22,0x30,0x7a,0xff,0xce,0xbe,0xa2,0x88,0x70,0x16,0xc2,0x83,0xe8,0xeb,0x84,0x59,
+    0x08,0x25,0xa5,0xfe,0x73,0x0e,0xb0,0x81,0x02,0x7d,0x0a,0x90,0xc2,0x06,0xe5,0x19};
+#endif
 /* The original default's helper takes its direct return for SCI ERI/RXI.
  * These three exact windows prove that path without admitting or changing
  * its unrelated debug-print paths and their game-owned data pointers. */
@@ -208,6 +216,16 @@ static int early_family(const uint8_t *p,size_t n,uint32_t load,struct early_fam
         bound=literal_at(p+at,load+(uint32_t)at,4u,7u,0x2au);
         original=u32(p+at+0x2au);init_at=at;
     }
+#if KUI_NATIVE_SCI_EARLY_LOOP
+    static const uint16_t early_loop_holes[]={0x2eu};
+    for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
+        if((u16(p+at)&0xff00u)!=0x9600u || u16(p+at+2u)!=0xe540u ||
+           !normalized(p+at,0x32u,early_loop_holes,1u,family_init_loop))continue;
+        if(++initializers>1u)return -1;
+        bound=literal_at(p+at,load+(uint32_t)at,8u,14u,0x2eu);
+        original=u32(p+at+0x2eu);init_at=at;
+    }
+#endif
     size_t default_at;
     if(initializers!=1u || !bound || (original&3u) ||
        !owner_span(original,EARLY_DEFAULT_BYTES,area,load,n,&default_at))return -1;

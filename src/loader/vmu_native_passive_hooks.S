@@ -97,6 +97,17 @@ C(kui_vmu_native_passive_submit_hook):
     mov.l @r15+,r4
     mov.l @r15+,r3
     mov.l @r15+,r2
+#if KUI_NATIVE_EARLY_SDK
+#if KUI_NATIVE_MAPLE_DELAY_POST_START_ISOLATION
+#error "pd 1.09's submit tail has no post-start isolation block"
+#endif
+    /* docs/cdda-early-sdk-spec.md 3.7: R0 and R1 are still free here and
+     * the SR restore below puts T back. Arm sets the word for pd 1.09. */
+    mov.l .Lsubmit_pd109,r0
+    mov.l @r0,r0
+    tst r0,r0
+    bf .Lsubmit_pd109_tail
+#endif
     mov.l @r15+,r0
     mov.l @r15+,r1
     /* Every frame word has been consumed before inherited IRQ admission. */
@@ -192,6 +203,34 @@ C(kui_vmu_native_passive_submit_hook):
 .Lregister_offset: .long 0x10f4
 .Lpending_offset: .long 0x0fd8
 .Lresume_cell: .long C(kui_vmu_native_passive_resume)
+#if KUI_NATIVE_EARLY_SDK
+.Lsubmit_pd109: .long C(kui_vmu_native_passive_submit_pd109)
+    /* pd 1.09's tail: replay its own six instructions at S (2 mod 4),
+     * 904E 63E2 023E 12D6 904F E500, with exactly one MDST store. */
+.Lsubmit_pd109_tail:
+    mov.l @r15+,r0
+    mov.l @r15+,r1
+    ldc r0,sr
+    nop
+    nop
+    nop
+    nop
+    mov.l .Lpd109_register_offset,r0
+    mov.l @r14,r3
+    mov.l @(r0,r3),r2
+    mov.l r13,@(24,r2)
+    mov.l .Lpd109_pending_offset,r0
+    mov #0,r5
+    mov.l r2,@-r15
+    mov.l .Lpd109_resume_cell,r2
+    mov.l @r2,r2
+    jmp @r2
+    mov.l @r15+,r2
+    .align 2
+.Lpd109_register_offset: .long 0x10ec
+.Lpd109_pending_offset: .long 0x0fd0
+.Lpd109_resume_cell: .long C(kui_vmu_native_passive_resume)
+#endif
     .size C(kui_vmu_native_passive_submit_hook),.-C(kui_vmu_native_passive_submit_hook)
 
     .align 2
@@ -680,6 +719,13 @@ C(kui_vmu_native_passive_resume): .long 0
     .type C(kui_vmu_native_passive_consumer),@object
 C(kui_vmu_native_passive_consumer): .long 0
     .size C(kui_vmu_native_passive_consumer),4
+#if KUI_NATIVE_EARLY_SDK
+    /* Nonzero for a pd 1.09 driver: the submit hook takes its own tail. */
+    .global C(kui_vmu_native_passive_submit_pd109)
+    .type C(kui_vmu_native_passive_submit_pd109),@object
+C(kui_vmu_native_passive_submit_pd109): .long 0
+    .size C(kui_vmu_native_passive_submit_pd109),4
+#endif
 #if KUI_VMU_NATIVE_READONLY_PROBE
     .global C(kui_vmu_native_readonly_release_resume)
     .type C(kui_vmu_native_readonly_release_resume),@object

@@ -655,7 +655,7 @@ static bool source_buffers(const uint8_t *p,size_t n,const struct kui_vmu_native
     }
     const struct span protected[]={
         {d->manager_initial,0x1100u},{d->manager_cell,4u},{d->lock_cell,5u},
-        {l->gun_flag,4u},{l->timer1_callback,8u},{l->timer2_callback,8u},
+        {l->gun_flag,kui_vmu_native_has_gun(d->family)?4u:0u},{l->timer1_callback,8u},{l->timer2_callback,8u},
         {l->input_array,l->inputs*4u},{l->index_array,(uniform?1u:l->inputs)*4u},
         {d->submit,12u},{d->initializer,12u},{l->initializer,12u},
         {l->initializer_wrapper,uniform?52u:56u},{l->initializer_call,4u},
@@ -847,7 +847,9 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
     if(uniform) {SPAN(l->index_array,4u,4u);SPAN(l->input_values[0],0xc020u,RAW_ALIGNMENT);
         SPAN(l->indices[0],0x6020u,RAW_ALIGNMENT);}
 #undef RAW_ALIGNMENT
-    SPAN(l->gun_flag,4u,4u);SPAN(l->timer1_callback,8u,4u);SPAN(l->timer2_callback,8u,4u);
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09 has no light-gun flag. */
+    if(kui_vmu_native_has_gun(d->family)) {SPAN(l->gun_flag,4u,4u);}
+    SPAN(l->timer1_callback,8u,4u);SPAN(l->timer2_callback,8u,4u);
     if(infile && !uniform) {SPAN(l->index_array,l->inputs*4u,4u);}
 #undef SPAN
 #undef SCHEMA
@@ -859,8 +861,8 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
     any_inside=tx_inside;
     enum {BLOCK_TX=1,BLOCK_IMAGE=4};
     const uint32_t blocked[][2]={{guard,guard_bytes},{l->tx_base,0x6000u},{d->manager_initial,0x1100u},{d->lock_cell,5u},
-        {d->load_address,d->image_bytes},{l->gun_flag,4u},{l->timer1_callback,8u},{l->timer2_callback,8u},
-        {d->manager_cell,4u}};
+        {d->load_address,d->image_bytes},{l->gun_flag,kui_vmu_native_has_gun(d->family)?4u:0u},
+        {l->timer1_callback,8u},{l->timer2_callback,8u},{d->manager_cell,4u}};
     for(unsigned j=0;j<sizeof(blocked)/sizeof(blocked[0]);j++)
         if(j!=BLOCK_TX && !(j==BLOCK_IMAGE && infile && tx_inside) &&
            overlaps(l->tx_base,0x6000u,blocked[j][0],blocked[j][1]))
@@ -942,19 +944,21 @@ bool kui_vmu_native_layout_bind_checked(const struct kui_vmu_native_layout *l,co
     }
     if(infile && !any_inside)
         return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SCHEMA,(uint32_t)(uintptr_t)&l->version,l->version,KUI_VMU_NATIVE_LAYOUT_VERSION);
+    /* docs/cdda-early-sdk-spec.md 3.5: pd 1.09's offsets are 8 lower. */
+    const uint32_t shift=kui_vmu_native_manager_shift(d->family);
     for(unsigned i=0;i<48u;i++) if(c.rx_slots[i]!=l->rx_slots[i])
-        return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SLOT_PROVENANCE,d->manager_initial+0xfe8u+4u*i,c.rx_slots[i],l->rx_slots[i]);
+        return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SLOT_PROVENANCE,d->manager_initial+0xfe8u-shift+4u*i,c.rx_slots[i],l->rx_slots[i]);
     uint32_t value;
     if(!read(context,d->manager_cell,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_MANAGER_READ,d->manager_cell,0u,d->manager_initial);
     if(!ram(value,0x1100u,4u) || phys(value)!=phys(d->manager_initial))
         return bind_failure(diag,KUI_VMU_LAYOUT_BIND_MANAGER_VALUE,d->manager_cell,value,d->manager_initial);
     uint32_t manager=value;
-    if(!read(context,manager+0xfc4u,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_TX_READ,manager+0xfc4u,0u,l->tx_base);
-    if(value!=l->tx_base) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_TX_VALUE,manager+0xfc4u,value,l->tx_base);
-    if(!read(context,manager+0xfc8u,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_RX_READ,manager+0xfc8u,0u,l->rx_base);
-    if(value!=l->rx_base) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_RX_VALUE,manager+0xfc8u,value,l->rx_base);
+    if(!read(context,manager+0xfc4u-shift,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_TX_READ,manager+0xfc4u-shift,0u,l->tx_base);
+    if(value!=l->tx_base) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_TX_VALUE,manager+0xfc4u-shift,value,l->tx_base);
+    if(!read(context,manager+0xfc8u-shift,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_RX_READ,manager+0xfc8u-shift,0u,l->rx_base);
+    if(value!=l->rx_base) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_RX_VALUE,manager+0xfc8u-shift,value,l->rx_base);
     for(unsigned i=0;i<48u;i++) {
-        uint32_t address=manager+0xfe8u+4u*i;
+        uint32_t address=manager+0xfe8u-shift+4u*i;
         if(!read(context,address,4u,&value)) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SLOT_READ,address,0u,c.rx_slots[i]);
         if(value!=c.rx_slots[i]) return bind_failure(diag,KUI_VMU_LAYOUT_BIND_SLOT_VALUE,address,value,c.rx_slots[i]);
     }
