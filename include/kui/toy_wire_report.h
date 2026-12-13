@@ -9,8 +9,15 @@
  * cached view. All words. */
 #define KUI_TOY_WIRE_REPORT_MAGIC UINT32_C(0x4b573638)
 /* Where it lies in the arena: behind the largest staged raw request
- * (64 sectors of 2352 bytes), which is the arena's only other user. */
+ * (64 sectors of 2352 bytes), which is the arena's only other user. The
+ * CART lease's shorter arena (kui/native_readahead_layout.h) keeps it 3,072
+ * bytes after the stream's block buffers begin, as 150,528 is in the full
+ * one, and stages at most what lies before it (toy_resume_verify.inc). */
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+#define KUI_TOY_WIRE_REPORT_OFFSET UINT32_C(84992)
+#else
 #define KUI_TOY_WIRE_REPORT_OFFSET UINT32_C(150528)
+#endif
 /* Test 69: reading the stream goes on from the stream's spare timer between
  * the game's calls, and the report says where the reader's time went. */
 #ifndef KUI_TOY_WIRE_TICK

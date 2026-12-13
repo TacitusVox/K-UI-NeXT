@@ -270,7 +270,7 @@ __asm__(".global __kui_native_dual_readers_stage\n.set __kui_native_dual_readers
 const struct kui_native_dual_capability kui_native_dual_reader_capability
     __attribute__((used,section(".rodata.native_dual_capability")))={
     KUI_NATIVE_DUAL_MAGIC0,KUI_NATIVE_DUAL_MAGIC1,1u,KUI_NATIVE_DUAL_CAPABILITY_BYTES,
-    KUI_RETAIL_READER_ASYNC,KUI_RETAIL_READER_ASYNC_EAGER,KUI_NATIVE_DUAL_LEASE_BYTES,0u};
+    KUI_RETAIL_READER_ASYNC,KUI_RETAIL_READER_ASYNC_EAGER,KUI_NATIVE_DUAL_LEASE_BYTES,KUI_NATIVE_DUAL_FLAGS};
 #endif
 extern const uint8_t __retail_trampoline_start[] __asm__("__retail_trampoline_start");
 extern const uint8_t __retail_trampoline_end[] __asm__("__retail_trampoline_end");

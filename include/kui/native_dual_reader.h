@@ -22,8 +22,22 @@
 #define KUI_NATIVE_DUAL_GENERAL_LEASE_BYTES UINT32_C(0x51000)
 #define KUI_NATIVE_DUAL_DIAGNOSTIC_LEASE_BYTES UINT32_C(0x55000)
 #define KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES UINT32_C(0x47000)
+/* The CART lease reader (kui/native_readahead_layout.h, KUI_TOY_CART_LEASE):
+ * its descriptor's last word carries this title flag, and its lease is the
+ * title lease. K-UI reviews that lease only for a flagged file, on the
+ * title route only (kui_native_dual_title_descriptor_find); every other
+ * route's descriptor check wants the word zero. */
+#define KUI_NATIVE_DUAL_FLAG_CART_LEASE UINT32_C(1)
+#define KUI_NATIVE_DUAL_CART_LEASE_BYTES UINT32_C(0x37000)
 #if KUI_NATIVE_DUAL_READERS
 #define KUI_NATIVE_DUAL_LEASE_BYTES KUI_NATIVE_RA_LEASE_BYTES
+#if KUI_TOY_CART_LEASE
+#define KUI_NATIVE_DUAL_FLAGS KUI_NATIVE_DUAL_FLAG_CART_LEASE
+_Static_assert(KUI_NATIVE_RA_LEASE_BYTES==KUI_NATIVE_DUAL_CART_LEASE_BYTES,
+    "The title flag goes with the title lease");
+#else
+#define KUI_NATIVE_DUAL_FLAGS 0u
+#endif
 #else
 #define KUI_NATIVE_DUAL_LEASE_BYTES KUI_NATIVE_DUAL_GENERAL_LEASE_BYTES
 #endif
@@ -53,7 +67,11 @@ static inline bool kui_native_dual_descriptor_valid(const volatile void *data,si
          kui_native_dual_u32(p+24u)==KUI_NATIVE_DUAL_DIAGNOSTIC_LEASE_BYTES ||
          kui_native_dual_u32(p+24u)==KUI_NATIVE_DUAL_COMPACT_LEASE_BYTES) &&
 #endif
+#if KUI_NATIVE_DUAL_READERS
+        kui_native_dual_u32(p+28u)==KUI_NATIVE_DUAL_FLAGS;
+#else
         kui_native_dual_u32(p+28u)==0u;
+#endif
 }
 /* 1 is a unique complete descriptor, 0 absent, -1 ambiguous.
  * Scan each byte so an overlapping or unaligned duplicate cannot hide. */

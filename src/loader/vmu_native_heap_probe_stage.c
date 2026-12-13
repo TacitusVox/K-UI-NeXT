@@ -50,6 +50,9 @@ extern const uint8_t kui_native_session_descriptor[KUI_NATIVE_SESSION_WIRE_BYTES
 #endif
 #include "kui/vmu_native_startup_stack.h"
 #include "kui/vmu_native_toggle.h"
+#if KUI_TOY_CART_LEASE
+#include "kui/native_cart_lease.h"
+#endif
 __asm__(".global __kui_native_owner_stack_ip_stage\n"
         ".set __kui_native_owner_stack_ip_stage,1\n");
 _Static_assert(KUI_VMU_NATIVE_OWNER_STACK_LOW-52u>
@@ -151,17 +154,24 @@ __asm__(".global __kui_native_vmu_only_stage\n"
 #elif KUI_NATIVE_BACKGROUND_COMPACT
 #if KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
-    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
     "Test 103's compact Background stage and its complete reader lease");
 #else
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x12000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
     "Compact Background stage and its complete reader lease");
 #endif
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+__asm__(".global __kui_native_background_compact_stage\n"
+        ".set __kui_native_background_compact_stage,1\n"
+        ".global __kui_native_isolation_lease_bytes\n"
+        ".set __kui_native_isolation_lease_bytes,0x37000\n");
+#else
 __asm__(".global __kui_native_background_compact_stage\n"
         ".set __kui_native_background_compact_stage,1\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x47000\n");
+#endif
 #elif KUI_NATIVE_GENERAL_LEAN_LAYOUT
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x51000),
     "General isolation owns its exact compact lease");
@@ -1132,6 +1142,19 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
        (manifest.flags&(KUI_RETAIL_IMAGE_CD|KUI_RETAIL_IMAGE_SCRAMBLED)) ||
        !kui_retail_observe_native_ip((const uint8_t *)(uintptr_t)KUI_RETAIL_IP_ADDRESS))
         native_report(1u,manifest.storage_transport);
+#if KUI_TOY_CART_LEASE
+    /* The CART lease reader (kui/native_cart_lease.h) runs two programs
+     * only: the whole loaded file, as the base relay has just verified it,
+     * by its size and CRC-32. Any other stops here, before a hook or a
+     * lease, on a page that says why. */
+    if(!kui_native_cart_lease_program(exec_bytes,boot_crc)) {
+        retail_display_restore(&display);
+        retail_display_line("CD MUSIC READER FOR CART AND SPEED RACING");
+        retail_display_line("THIS PROGRAM IS NEITHER OF THE TWO");
+        retail_display_hex("PROGRAM CRC32",boot_crc);
+        stopped("CART LEASE READER REFUSED THE PROGRAM",exec_bytes);
+    }
+#endif
 /* The base relay has verified the entire loaded file, including any
      * appended bootstrap. Only a caller-proven reclaimed suffix may cease
      * being part of the live executable before immutable native discovery.

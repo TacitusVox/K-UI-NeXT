@@ -85,8 +85,8 @@ _Static_assert((KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET & 31u) == 0 &&
 #if KUI_NATIVE_BACKGROUND_COMPACT
 #if KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
-    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
-    "Test 103's compact Background keeps a 68 KiB worker inside its complete 284 KiB lease");
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
+    "Test 103's compact Background keeps a 68 KiB worker inside its complete 284 KiB lease (CART: 220 KiB)");
 #if KUI_TOY_WIRE_STREAM
 /* The cache (docs/cdda-background-test-103.md, Cache lines): counted from
  * the arena's start, the moved page is the last quarter of the 16 KiB data

@@ -124,7 +124,17 @@ struct toy_wire_keep {
 #endif
 };
 #define TOY_WIRE_STATE_OFFSET (AHEAD_SLOTS*KUI_GAME_RAW_BYTES)
+#if KUI_TOY_CART_LEASE
+#if !KUI_TOY_WIRE_APART
+#error "The CART lease places the kept counters from the block buffers of Test 76's APART"
+#endif
+/* The CART lease: the kept counters 3,072 bytes after the block buffers
+ * begin, as in the full arena (64 x 2,352 = 147,456 + 3,072); a staged
+ * request is limited to the sectors before them (toy_resume_verify.inc). */
+#define TOY_WIRE_KEEP_OFFSET (TOY_WIRE_BLOCK_OFFSET+3072u)
+#else
 #define TOY_WIRE_KEEP_OFFSET (KUI_RETAIL_IMAGE_MAX_SECTORS*KUI_GAME_RAW_BYTES)
+#endif
 #define TOY_WIRE_RING_OFFSET (KUI_NATIVE_RA_DATA_BYTES-KUI_WIRE_RING_BYTES)
 #if KUI_TOY_WIRE_APART
 /* Test 76 (APART, toy_wire_stream.h): where the stream's two block buffers
@@ -171,6 +181,17 @@ _Static_assert(TOY_WIRE_KEEP_OFFSET+sizeof(struct toy_wire_keep)<=TOY_WIRE_RING_
     "Kept counters end before the ring");
 _Static_assert(TOY_WIRE_RING_OFFSET%32u==0u && TOY_WIRE_KEEP_OFFSET%32u==0u &&
     TOY_WIRE_STATE_OFFSET%32u==0u,"Each part owns whole cache lines");
+#if KUI_TOY_CART_LEASE
+/* docs/cdda-early-sdk-cart-sound-buffer-study.md, "Spec: a 0x37000 lease":
+ * 34 slots, the state at 79,968, the block buffers at 81,920, the kept
+ * counters at 84,992 and the 32 KiB ring at 86,016, to the lease's end. */
+_Static_assert(KUI_NATIVE_RA_LEASE_BYTES==UINT32_C(0x37000) && KUI_NATIVE_RA_DATA_OFFSET==UINT32_C(0x1a000) &&
+    KUI_NATIVE_RA_DATA_BYTES==UINT32_C(0x1d000) && KUI_NATIVE_RA_BLOCKS==232u && AHEAD_SLOTS==34u &&
+    AHEAD_REQUEST_MAX==32u,"The CART lease's data area and window");
+_Static_assert(TOY_WIRE_STATE_OFFSET==79968u && TOY_WIRE_BLOCK_OFFSET==81920u &&
+    TOY_WIRE_KEEP_OFFSET==84992u && TOY_WIRE_RING_OFFSET==86016u && KUI_WIRE_RING_BYTES==32768u,
+    "The CART lease's state, block buffers, kept counters and ring as the spec places them");
+#endif
 
 static struct toy_wire_keep *toy_wire_keep(void) {
     return (void *)(toy_resume_data()+TOY_WIRE_KEEP_OFFSET);

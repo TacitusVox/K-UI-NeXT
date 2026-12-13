@@ -839,6 +839,12 @@ build/test-toy-gd-stop-which: tests/test_toy_gd_stop_which.c src/loader/toy_gd_s
 .PHONY: test-toy-gd-stop-which
 test-toy-gd-stop-which: build/test-toy-gd-stop-which
 	./build/test-toy-gd-stop-which
+build/test-native-cart-lease: tests/test_native_cart_lease.c include/kui/native_cart_lease.h include/kui/native_dual_reader.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_native_cart_lease.c -o $@
+.PHONY: test-native-cart-lease
+test-native-cart-lease: build/test-native-cart-lease
+	./build/test-native-cart-lease
 
 build/test-sci-stream: tests/test_sci_stream.c tests/sci_stream_model.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sd_reader.h src/loader/sci_sd_bus.h
 	@mkdir -p $(@D)

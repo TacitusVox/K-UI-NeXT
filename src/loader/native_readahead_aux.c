@@ -72,10 +72,17 @@ __asm__(".global __kui_native_general_lean_auxiliary\n"
         ".set __kui_native_general_lean_auxiliary,1\n");
 #endif
 #if KUI_NATIVE_BACKGROUND_COMPACT
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+__asm__(".global __kui_native_background_compact_auxiliary\n"
+        ".set __kui_native_background_compact_auxiliary,1\n"
+        ".global __kui_native_isolation_lease_bytes\n"
+        ".set __kui_native_isolation_lease_bytes,0x37000\n");
+#else
 __asm__(".global __kui_native_background_compact_auxiliary\n"
         ".set __kui_native_background_compact_auxiliary,1\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x47000\n");
+#endif
 #endif
 #define C kui_native_readahead_aux_context
 struct kui_native_readahead_aux_context kui_native_readahead_aux_context

@@ -135,17 +135,24 @@ __asm__(".global __kui_native_vmu_only_worker\n"
 #elif KUI_NATIVE_BACKGROUND_COMPACT
 #if KUI_TOY_CDDA_PAGE
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x11000) &&
-    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
+    KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==(KUI_TOY_CART_LEASE?UINT32_C(0x37000):UINT32_C(0x47000)),
     "Test 103's compact Background worker and its complete reader lease");
 #else
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_WORKER_BYTES==UINT32_C(0x12000) &&
     KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x47000),
     "Compact Background worker and its complete reader lease");
 #endif
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+__asm__(".global __kui_native_background_compact_worker\n"
+        ".set __kui_native_background_compact_worker,1\n"
+        ".global __kui_native_isolation_lease_bytes\n"
+        ".set __kui_native_isolation_lease_bytes,0x37000\n");
+#else
 __asm__(".global __kui_native_background_compact_worker\n"
         ".set __kui_native_background_compact_worker,1\n"
         ".global __kui_native_isolation_lease_bytes\n"
         ".set __kui_native_isolation_lease_bytes,0x47000\n");
+#endif
 #elif KUI_NATIVE_GENERAL_LEAN_LAYOUT
 _Static_assert(KUI_VMU_NATIVE_BACKGROUND_LEASE_BYTES==UINT32_C(0x51000),
     "General isolation owns its exact compact lease");

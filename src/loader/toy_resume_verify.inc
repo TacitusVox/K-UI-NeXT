@@ -5,7 +5,18 @@
 #endif
 
 enum { TOY_RESUME_IDLE, TOY_RESUME_STAGE, TOY_RESUME_RESTART, TOY_RESUME_STRICT };
-_Static_assert(KUI_RETAIL_IMAGE_MAX_SECTORS*KUI_GAME_RAW_BYTES<=KUI_NATIVE_RA_DATA_BYTES,
+#if defined(KUI_TOY_CART_LEASE) && KUI_TOY_CART_LEASE
+#include "kui/toy_wire_report.h"
+/* The CART lease's shorter arena: a staged request stops before the kept
+ * counters (kui/toy_wire_report.h). Staging needs the Toy Commander owner
+ * (toy_poll_owner), which that reader's stage never sets for its two
+ * programs; a longer request keeps the ordinary path. */
+#define TOY_RESUME_MAX_SECTORS (KUI_TOY_WIRE_REPORT_OFFSET/KUI_GAME_RAW_BYTES)
+_Static_assert(TOY_RESUME_MAX_SECTORS==36u,"36 raw sectors before the CART lease's kept counters");
+#else
+#define TOY_RESUME_MAX_SECTORS KUI_RETAIL_IMAGE_MAX_SECTORS
+#endif
+_Static_assert(TOY_RESUME_MAX_SECTORS*KUI_GAME_RAW_BYTES<=KUI_NATIVE_RA_DATA_BYTES,
     "All admitted raw request bytes fit the existing owned arena");
 
 static uint8_t *toy_resume_data(void) {
@@ -61,7 +72,7 @@ static bool toy_resume_begin(kui_retail_async_region_type *r,unsigned variant) {
     const struct kui_retail_gd *s=&r->shared.service;
     const struct kui_retail_cursor *c=&e->cursor;
     if(!c->write || c->manifest!=e->manifest || c->done || c->offset ||
-       c->lba!=s->lba || !c->count || c->count!=s->count || c->count>KUI_RETAIL_IMAGE_MAX_SECTORS ||
+       c->lba!=s->lba || !c->count || c->count!=s->count || c->count>TOY_RESUME_MAX_SECTORS ||
        c->lba>719851u-c->count || !r->shared.port.acquired || r->shared.port.fault)
         return false;
     if(kui_retail_cursor_begin(&C.resume.cursor,c->manifest,c->lba,c->count,
