@@ -13,6 +13,13 @@ America/Chicago). **Delivered; not run on a console. No result yet.**
   slower gameplay and lag in games we have perfected." So only these two
   programs take the new route; every other program keeps its reader and
   its full read-ahead.
+- The stop page: the title file keeps `TOY_GD_STOP_PAGE=1`, as reader
+  `990176ee5645` did, so a later refusal shows which request. This was
+  chosen at the build's start and told to the owner, who answered
+  "Keeping the stop page in is fine".
+- Going back: this ZIP has no CONTROL folder. K-UI `daa1ec0316e1` with
+  reader `2e92c839c1aa` is in the 12 December archive
+  `KUI-CD-Music-Early-SDK-12DEC2026-1930-CST-daa1ec0316e1-2e92c839c1aa.zip`.
 
 ## What changed
 
