@@ -6,6 +6,11 @@ Written 12 December 2026 (CST), from
 console.** For a build on Opus at high effort. The evidence is in
 [`evidence/cdda-early-sdk-2026-12-12/`](evidence/cdda-early-sdk-2026-12-12/README.md).
 
+**Built, read and delivered 12 December 2026 (CST)**: K-UI
+`daa1ec0316e1` and the CD music reader `2e92c839c1aa`, in one manual-copy
+ZIP; not run on a console. Record:
+[cdda-early-sdk-round-1-delivery.md](cdda-early-sdk-round-1-delivery.md).
+
 Tags: [program] read in the owner's programs; [code] this repository's
 source at `87157b67`; [record]; [count] a host count; [estimate];
 [inference]; [design] a choice made here.

@@ -1,0 +1,106 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-Early-SDK-12DEC2026-1930-CST-daa1ec0316e1-2e92c839c1aa.zip",
+  "prepared": "2026-12-12 19:30 CST (America/Chicago)",
+  "round": "CD music: early SDK round 1, syInt 1.05's table and pd 1.09's controller driver (docs/cdda-early-sdk-spec.md); a new K-UI and a new CD music reader together (docs/cdda-early-sdk-round-1-delivery.md)",
+  "source_commit": "daa1ec0316e159a3b71fe083c90400e73a18b82e",
+  "source_commits": "2e92c839 (the reader's side), c0f17b54 (K-UI's side), daa1ec03 (the reader-inputs record), e2508fc4 (build evidence)",
+  "packaged_at": "e2508fc4f1b11d5381d432809b35136383cb5198",
+  "decisions": "the owner: 'package it on Opus medium when it's done'",
+  "gui": {
+    "build": "daa1ec0316e1",
+    "replaced": true,
+    "previous": "70cec325e38a",
+    "engine_revision": 3,
+    "lines": "python3 tools/check_gui_lines.py at daa1ec0316e1: PASS (outputs/gui/check-gui-lines.log)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3876580,
+      "sha256": "c68262f3509a04b893ebc52abf97984390c18b63e4c23483f3f57ed3176dacec",
+      "runtime": {
+        "format": 1,
+        "build": "daa1ec0316e1",
+        "payload_bytes": 3876516,
+        "memory_bytes": 8244292,
+        "crc32": "4703a32c"
+      },
+      "status": "replaced: K-UI daa1ec0316e1; identical to KUI/runtime.kui",
+      "recipe": "at commit daa1ec0316e159a3b71fe083c90400e73a18b82e, from its clean checkout (docs/evidence/cdda-early-sdk-round-1/gui.sh): bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id daa1ec0316e1; boot.kui a copy of runtime.kui (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3876580,
+      "sha256": "c68262f3509a04b893ebc52abf97984390c18b63e4c23483f3f57ed3176dacec",
+      "runtime": {
+        "format": 1,
+        "build": "daa1ec0316e1",
+        "payload_bytes": 3876516,
+        "memory_bytes": 8244292,
+        "crc32": "4703a32c"
+      },
+      "status": "replaced: K-UI daa1ec0316e1. Against K-UI 70cec325e38a: pd 1.09's driver discovery and layout, the gate, the family-4 record, its admission and key (spec 3.3, 3.4). Only for a reader that publishes bit 29, only with Virtual VMU Off, and only where today's driver and layout check fails, K-UI admits seven programs (Wetrix+ (E T40504D 50, U T8111N), Super Speed Racing (J HDR-0013), CART Flag to Flag (U MK-51007), Pro Yakyuu Team de Asobou Tokubetsuban (J 6107350), Pro Yakyuu Team wo Tsukurou (J HDR-0022), Demolition Racer: No Exit free demo (U T15112N)), logging 'Native reader: controller pd 1.09'. Six pd 1.09 programs refused today (Star Gladiator 2 x2, Plasma Sword x2, Pro Yakyuu 922 and 924) stay refused with the pool refusal's text instead of the SDK refusal's. No menu, start-up, branding or updater change",
+      "recipe": "at commit daa1ec0316e159a3b71fe083c90400e73a18b82e, from its clean checkout (docs/evidence/cdda-early-sdk-round-1/gui.sh): bash tools/build_distribution_gui.sh --candidate, then python3 tools/runtime_package.py build build/kui-runtime.elf runtime.kui --build-id daa1ec0316e1; boot.kui a copy of runtime.kui (docs/gui-lines.md, Building the owner's K-UI)"
+    },
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 366120,
+      "sha256": "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865",
+      "runtime": {
+        "format": 1,
+        "build": "2e92c839c1aa",
+        "payload_bytes": 366056,
+        "memory_bytes": 366056,
+        "crc32": "0afe03d3"
+      },
+      "status": "replaced: the CD music reader 2e92c839c1aa with syInt 1.05's loop-built table (spec 3.1) and pd 1.09 as controller family 4 (spec 3.2, 3.5 to 3.8), publishing bit 29. With TOY_EARLY_SDK=0 it is 87b0cf7e4123 byte for byte. Stage +1,068 bytes, stage end 8CED59E8; worker +672 bytes, 3,940 free to its stack. Report still TEST 105; manual copy only, no updater catalog entry",
+      "recipe": "label 2e92c839c1aa (source 2e92c839c1aa0e962928c502a2afc73d87754dcb), built in a clean worktree at c0f17b54d1316e8e912bd1d3cdb64f1eb3c1d6b3 by docs/evidence/cdda-early-sdk-round-1/build.sh: 87b0cf7e4123's recipe plus TOY_EARLY_SDK=1; packaged as retail-native-cdda.kui. K-UI's commit c0f17b54 changes no reader byte"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "df43cde3d6a239554ca1dba6098602b33f7548d881a292838c83a1e12e7f38e4",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 61D7A3B57C0C349DC0394FBFCF575429; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui and CONTROL/KUI/runtime.kui",
+      "bytes": 3866924,
+      "sha256": "890b59429fffb6982d1f4388b72c285315e322bb76483d52985695d1ce60ae0d",
+      "runtime": {
+        "format": 1,
+        "build": "70cec325e38a",
+        "payload_bytes": 3866860,
+        "memory_bytes": 8234628,
+        "crc32": "2cda6d64"
+      },
+      "status": "only to go back: K-UI 70cec325e38a, the one on the owner's card today, its exact delivered bytes (F-1 and F-2 round 1's archive), the same file twice",
+      "recipe": "docs/evidence/cdda-f1-f2-round-1/kui-runtime-70cec325e38a.kui, equal to docs/gui-lines.json 'installed' and that archive's SHA256SUMS"
+    },
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 365052,
+      "sha256": "971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701",
+      "runtime": {
+        "format": 1,
+        "build": "87b0cf7e4123",
+        "payload_bytes": 364988,
+        "memory_bytes": 364988,
+        "crc32": "941d4d47"
+      },
+      "status": "only to go back: the accepted CD music reader 87b0cf7e4123 on the owner's card today, its exact delivered bytes (docs/evidence/cdda-stream-ports-round-1)"
+    }
+  ],
+  "retained": {
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the copy and cold boot: Running K-UI 3.0 RC1 SD runtime build daa1ec0316e1",
+  "report_file": {
+    "id": "61D7A3B57C0C349DC0394FBFCF575429",
+    "slots": 100
+  },
+  "console": "not run on a console"
+}

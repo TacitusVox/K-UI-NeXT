@@ -158,3 +158,4 @@ Each time the reading that changes least was taken.
 - No object comparison against the installed K-UI was made; the spec does
   not name one.
 - `docs/gui-lines.json` is not updated: this K-UI is not delivered yet.
+  (Updated in the delivery's commit: [delivery](../../cdda-early-sdk-round-1-delivery.md).)
