@@ -1,0 +1,205 @@
+check A: same output
+== 868-nolease
+  pool initializer 8c09913c: R4 8c1fc8c0 R5 00c43740 returns to 8c010222 (step 3209474)
+  release  8c1fc900 from 8c010222
+  allocate 00000800 from 8c010d18 -> 8ce3f820
+  allocate 0000cc00 from 8c010d24 -> 8ce32c00
+  allocate 000982f0 from 8c0c37f8 -> 8cd9a8e0
+  allocate 00000020 from 8c010d8e -> 8cd9a8a0
+  open 9900manatee.drv (33288 bytes)
+  open 2000ItemPen.bin (109316 bytes)
+  allocate 0001b000 from 8c013468 -> 8cd7f880
+  open 2001ItemPen.pvm (662944 bytes)
+  open 2002ascii.pvm (655488 bytes)
+  allocate 00000048 from 8c017590 -> 8cd7f800
+  allocate 00000224 from 8c0199d4 -> 8cd7f5a0
+  open 8000gelogo.pvm (524352 bytes)
+  open 3010title.bin (288 bytes)
+  allocate 00000800 from 8c013468 -> 8cd7ed80
+  open 3011Title.pvm (767136 bytes)
+  open 3020title.nj (135056 bytes)
+  open 3030title2.nj (135056 bytes)
+  open 3040title.njm (380 bytes)
+  open 3050sparky.nj (68 bytes)
+  open 3060sparky.njm (8656 bytes)
+  open 3070title_back.nj (25632 bytes)
+  open 3080title_back.njm (200 bytes)
+  open 3090title_bg.nj (9384 bytes)
+  open 3100fx_light.njl (360 bytes)
+  open 3110fx_light.njm (2508 bytes)
+  open 3140title_cam.njc (80 bytes)
+  open 3150title_cam.njm (15220 bytes)
+  allocator entries 9 (logged 9), allocations 8, jumps [1, 2, 2], hardware answers 16, skips [1]
+  end: braf on a marked register at 8c0a31ee, step 37717529
+== 868-lease-47000
+  pool initializer 8c09913c: R4 8c1fc8c0 R5 00c43740 returns to 8c010222 (step 3209474)
+  release  8c1fc900 from 8c010222
+  allocate 00bfc700 from 8c010222 -> 8c243920
+  allocate 00047000 from 8c010222 -> 8c1fc900
+  release  8c243920 from 8c010222
+  stage's three calls: placeholder -> 8c243920, lease -> 8c1fc900, then release 8c243920
+  allocate 00000800 from 8c010d18 -> 8ce3f820
+  allocate 0000cc00 from 8c010d24 -> 8ce32c00
+  allocate 000982f0 from 8c0c37f8 -> 8cd9a8e0
+  allocate 00000020 from 8c010d8e -> 8cd9a8a0
+  open 9900manatee.drv (33288 bytes)
+  open 2000ItemPen.bin (109316 bytes)
+  allocate 0001b000 from 8c013468 -> 8cd7f880
+  open 2001ItemPen.pvm (662944 bytes)
+  open 2002ascii.pvm (655488 bytes)
+  allocate 00000048 from 8c017590 -> 8cd7f800
+  allocate 00000224 from 8c0199d4 -> 8cd7f5a0
+  open 8000gelogo.pvm (524352 bytes)
+  open 3010title.bin (288 bytes)
+  allocate 00000800 from 8c013468 -> 8cd7ed80
+  open 3011Title.pvm (767136 bytes)
+  open 3020title.nj (135056 bytes)
+  open 3030title2.nj (135056 bytes)
+  open 3040title.njm (380 bytes)
+  open 3050sparky.nj (68 bytes)
+  open 3060sparky.njm (8656 bytes)
+  open 3070title_back.nj (25632 bytes)
+  open 3080title_back.njm (200 bytes)
+  open 3090title_bg.nj (9384 bytes)
+  open 3100fx_light.njl (360 bytes)
+  open 3110fx_light.njm (2508 bytes)
+  open 3140title_cam.njc (80 bytes)
+  open 3150title_cam.njm (15220 bytes)
+  allocator entries 12 (logged 12), allocations 10, jumps [1, 2, 2], hardware answers 16, skips [1]
+  end: braf on a marked register at 8c0a31ee, step 37717693
+== 869-nolease
+  pool initializer 8c09829c: R4 8c1fba20 R5 00c445e0 returns to 8c010222 (step 3209474)
+  release  8c1fba60 from 8c010222
+  allocate 00000800 from 8c010d18 -> 8ce3f820
+  allocate 0000cc00 from 8c010d24 -> 8ce32c00
+  allocate 000982f0 from 8c0c292c -> 8cd9a8e0
+  allocate 00000020 from 8c010d8e -> 8cd9a8a0
+  open 9900manatee.drv (33288 bytes)
+  open 2000ItemPen.bin (109316 bytes)
+  allocate 0001b000 from 8c013468 -> 8cd7f880
+  open 2001ItemPen.pvm (662944 bytes)
+  open 2002ascii.pvm (655488 bytes)
+  allocate 00000048 from 8c017590 -> 8cd7f800
+  allocate 00000228 from 8c0196b4 -> 8cd7f5a0
+  open 8000gelogo.pvm (524352 bytes)
+  open 3010title.bin (300 bytes)
+  allocate 00000800 from 8c013468 -> 8cd7ed80
+  open 3011Title.pvm (1291520 bytes)
+  open 3020title.nj (135056 bytes)
+  open 3030title2.nj (135056 bytes)
+  open 3040title.njm (380 bytes)
+  open 3050sparky.nj (68 bytes)
+  open 3060sparky.njm (8656 bytes)
+  open 3070title_back.nj (25632 bytes)
+  open 3080title_back.njm (200 bytes)
+  open 3090title_bg.nj (9384 bytes)
+  open 3100fx_light.njl (360 bytes)
+  open 3110fx_light.njm (2508 bytes)
+  open 3140title_cam.njc (80 bytes)
+  open 3150title_cam.njm (15220 bytes)
+  allocator entries 9 (logged 9), allocations 8, jumps [1, 2, 2], hardware answers 16, skips [1]
+  end: braf on a marked register at 8c0a234e, step 37717162
+== 869-lease-47000
+  pool initializer 8c09829c: R4 8c1fba20 R5 00c445e0 returns to 8c010222 (step 3209474)
+  release  8c1fba60 from 8c010222
+  allocate 00bfd5a0 from 8c010222 -> 8c242a80
+  allocate 00047000 from 8c010222 -> 8c1fba60
+  release  8c242a80 from 8c010222
+  stage's three calls: placeholder -> 8c242a80, lease -> 8c1fba60, then release 8c242a80
+  allocate 00000800 from 8c010d18 -> 8ce3f820
+  allocate 0000cc00 from 8c010d24 -> 8ce32c00
+  allocate 000982f0 from 8c0c292c -> 8cd9a8e0
+  allocate 00000020 from 8c010d8e -> 8cd9a8a0
+  open 9900manatee.drv (33288 bytes)
+  open 2000ItemPen.bin (109316 bytes)
+  allocate 0001b000 from 8c013468 -> 8cd7f880
+  open 2001ItemPen.pvm (662944 bytes)
+  open 2002ascii.pvm (655488 bytes)
+  allocate 00000048 from 8c017590 -> 8cd7f800
+  allocate 00000228 from 8c0196b4 -> 8cd7f5a0
+  open 8000gelogo.pvm (524352 bytes)
+  open 3010title.bin (300 bytes)
+  allocate 00000800 from 8c013468 -> 8cd7ed80
+  open 3011Title.pvm (1291520 bytes)
+  open 3020title.nj (135056 bytes)
+  open 3030title2.nj (135056 bytes)
+  open 3040title.njm (380 bytes)
+  open 3050sparky.nj (68 bytes)
+  open 3060sparky.njm (8656 bytes)
+  open 3070title_back.nj (25632 bytes)
+  open 3080title_back.njm (200 bytes)
+  open 3090title_bg.nj (9384 bytes)
+  open 3100fx_light.njl (360 bytes)
+  open 3110fx_light.njm (2508 bytes)
+  open 3140title_cam.njc (80 bytes)
+  open 3150title_cam.njm (15220 bytes)
+  allocator entries 12 (logged 12), allocations 10, jumps [1, 2, 2], hardware answers 16, skips [1]
+  end: braf on a marked register at 8c0a234e, step 37717326
+== 870-nolease
+  pool initializer 8c08d7fc: R4 8c1f0d20 R5 00c3f2e0 returns to 8c01021e (step 3199071)
+  release  8c1f0d60 from 8c01021e
+  allocate 00000800 from 8c010c58 -> 8ce2f820
+  allocate 0000cc00 from 8c010c64 -> 8ce22c00
+  allocate 000982f0 from 8c0b8638 -> 8cd8a8e0
+  allocate 00000010 from 8c010cce -> 8cd8a8a0
+  open 9900manatee.drv (33032 bytes)
+  open 2000ItemPen.bin (109316 bytes)
+  allocate 0001b000 from 8c01350c -> 8cd6f880
+  open 2001ItemPen.pvm (661408 bytes)
+  open 2002ascii.pvm (655488 bytes)
+  allocate 00000044 from 8c0175ee -> 8cd6f800
+  allocate 00000204 from 8c0195bc -> 8cd6f5c0
+  open 8000gelogo.pvm (524352 bytes)
+  open 3010title.bin (288 bytes)
+  allocate 00000800 from 8c01350c -> 8cd6eda0
+  open 3011Title.pvm (767136 bytes)
+  open 3020title.nj (135056 bytes)
+  open 3030title2.nj (135056 bytes)
+  open 3040title.njm (380 bytes)
+  open 3050sparky.nj (68 bytes)
+  open 3060sparky.njm (8656 bytes)
+  open 3070title_back.nj (25632 bytes)
+  open 3080title_back.njm (200 bytes)
+  open 3090title_bg.nj (9384 bytes)
+  open 3100fx_light.njl (360 bytes)
+  open 3110fx_light.njm (2108 bytes)
+  open 3140title_cam.njc (80 bytes)
+  open 3150title_cam.njm (15220 bytes)
+  allocator entries 9 (logged 9), allocations 8, jumps [1, 3, 3], hardware answers 16, skips [1]
+  end: braf on a marked register at 8c0981d6, step 37773944
+== 870-lease-47000
+  pool initializer 8c08d7fc: R4 8c1f0d20 R5 00c3f2e0 returns to 8c01021e (step 3199071)
+  release  8c1f0d60 from 8c01021e
+  allocate 00bf82a0 from 8c01021e -> 8c237d80
+  allocate 00047000 from 8c01021e -> 8c1f0d60
+  release  8c237d80 from 8c01021e
+  stage's three calls: placeholder -> 8c237d80, lease -> 8c1f0d60, then release 8c237d80
+  allocate 00000800 from 8c010c58 -> 8ce2f820
+  allocate 0000cc00 from 8c010c64 -> 8ce22c00
+  allocate 000982f0 from 8c0b8638 -> 8cd8a8e0
+  allocate 00000010 from 8c010cce -> 8cd8a8a0
+  open 9900manatee.drv (33032 bytes)
+  open 2000ItemPen.bin (109316 bytes)
+  allocate 0001b000 from 8c01350c -> 8cd6f880
+  open 2001ItemPen.pvm (661408 bytes)
+  open 2002ascii.pvm (655488 bytes)
+  allocate 00000044 from 8c0175ee -> 8cd6f800
+  allocate 00000204 from 8c0195bc -> 8cd6f5c0
+  open 8000gelogo.pvm (524352 bytes)
+  open 3010title.bin (288 bytes)
+  allocate 00000800 from 8c01350c -> 8cd6eda0
+  open 3011Title.pvm (767136 bytes)
+  open 3020title.nj (135056 bytes)
+  open 3030title2.nj (135056 bytes)
+  open 3040title.njm (380 bytes)
+  open 3050sparky.nj (68 bytes)
+  open 3060sparky.njm (8656 bytes)
+  open 3070title_back.nj (25632 bytes)
+  open 3080title_back.njm (200 bytes)
+  open 3090title_bg.nj (9384 bytes)
+  open 3100fx_light.njl (360 bytes)
+  open 3110fx_light.njm (2108 bytes)
+  open 3140title_cam.njc (80 bytes)
+  open 3150title_cam.njm (15220 bytes)
+  allocator entries 12 (logged 12), allocations 10, jumps [1, 3, 3], hardware answers 16, skips [1]
+  end: braf on a marked register at 8c0981d6, step 37774108

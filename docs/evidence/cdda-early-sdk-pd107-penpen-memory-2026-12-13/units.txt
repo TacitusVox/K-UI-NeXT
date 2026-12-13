@@ -1,0 +1,21 @@
+868 PenPen TriIcelon (J): pool 8C1FC8E0 to 8CE40020, 0xC43740 bytes, 401850 units
+  requests reached: 8, 790908 bytes (0xC117C), 24726 units; largest 0x982F0
+  lease 0x47000 = 9089 units (290848 bytes with its header); placeholder 0xBFC700 = 392761 units
+  no lease: free before the game's requests 401850 units (12859200 bytes); after them 377124 units (12067968 bytes)
+  0x47000 lease: free before the game's requests 392761 units (12568352 bytes); after them 368035 units (11777120 bytes)
+  room left after the lease and the requests reached: 11777120 bytes, 91.6% of the pool
+  quarter rule: pool/4 = 3214800 bytes vs lease+32 = 290848: passes
+869 PenPen trial version (J): pool 8C1FBA40 to 8CE40020, 0xC445E0 bytes, 401967 units
+  requests reached: 8, 790912 bytes (0xC1180), 24726 units; largest 0x982F0
+  lease 0x47000 = 9089 units (290848 bytes with its header); placeholder 0xBFD5A0 = 392878 units
+  no lease: free before the game's requests 401967 units (12862944 bytes); after them 377241 units (12071712 bytes)
+  0x47000 lease: free before the game's requests 392878 units (12572096 bytes); after them 368152 units (11780864 bytes)
+  room left after the lease and the requests reached: 11780864 bytes, 91.6% of the pool
+  quarter rule: pool/4 = 3215736 bytes vs lease+32 = 290848: passes
+870 PenPen TriIcelon (J), syInt 1.02: pool 8C1F0D40 to 8CE30020, 0xC3F2E0 bytes, 401303 units
+  requests reached: 8, 790856 bytes (0xC1148), 24725 units; largest 0x982F0
+  lease 0x47000 = 9089 units (290848 bytes with its header); placeholder 0xBF82A0 = 392214 units
+  no lease: free before the game's requests 401303 units (12841696 bytes); after them 376578 units (12050496 bytes)
+  0x47000 lease: free before the game's requests 392214 units (12550848 bytes); after them 367489 units (11759648 bytes)
+  room left after the lease and the requests reached: 11759648 bytes, 91.6% of the pool
+  quarter rule: pool/4 = 3210424 bytes vs lease+32 = 290848: passes
