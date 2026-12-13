@@ -2,7 +2,9 @@
 # CD music: a 0x37000 lease for CART and Super Speed Racing (delivery)
 
 Built and packaged 13 December 2026 (CST; packaged 09:40 CST,
-America/Chicago). **Delivered; not run on a console. No result yet.**
+America/Chicago). **Run on the console 13 December: CART (U) and Super
+Speed Racing (J) play with music** ([result](#console-result-13-december-2026)).
+Acceptance is the owner's word; not yet given in those words.
 
 - Spec: [cdda-early-sdk-cart-sound-buffer-study.md](cdda-early-sdk-cart-sound-buffer-study.md),
   "Spec: a 0x37000 lease for CART and Super Speed Racing" (F1).
@@ -138,3 +140,27 @@ The spec's run, the owner's choice to make it.
 - The stage-end tests and the route re-bind linked test at the new live
   end `8CED5FE8`: not run; the brief's checks do not name them.
 - Everything under "Not measured" in the study stands.
+
+## Console result, 13 December 2026
+
+The owner's run, two slots in `KUI/SURVEY/STREAM.TXT`
+([file and decode](evidence/cdda-early-sdk-cart-lease/console-2026-12-13/),
+SHA-256 `179f6ef9…0469754`), both from reader `be05b52800ec`. Only
+K-UI `d72ce8cbc8c1`'s title route picks that file, so the K-UI that ran
+is `d72ce8cbc8c1` [console, code]. The owner: "Seems that it worked".
+
+| Slot | Program | CRC-32 | Music | Rings run dry | Card blocks rebuilt | Read-ahead windows |
+|---|---|---|---:|---:|---:|---:|
+| 0 | CART Flag to Flag (U), MK-51007 | `FAB286DD` | 51.6 s | 0 | 7.5% | 6, none given up |
+| 1 | Super Speed Racing (J), HDR-0013 | `0F4FD98F` | 55.6 s | 0 | 6.6% | 7, none given up |
+
+- [console] Both games passed SOUND.BIN and played their CD music:
+  MANATEE 1.01.3B on channels 61 and 62, the ring at `0x015000`, the
+  game's PLAY twice and PAUSE once in each, no ring begun again.
+- [console] The card: 223 and 106 lost-byte stream ends, 0 windows given
+  up, 0 segments refused; the reader's timer took TMU1 in every stream.
+- [inference] The cause in the study is confirmed: with a 0x37000 lease
+  the game's arena request is met, where with 0x47000 it was not.
+- Not established: loading time with 34 slots (not measured; the owner
+  did not report it as slow); play beyond these sessions; saves; Virtual
+  VMU On (refused on this route). No control game was run.

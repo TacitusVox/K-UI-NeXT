@@ -28,6 +28,11 @@ circumstance, as I'm sure it will come up again".
   screen goes black, freezes or shows stripes. For B1 on Sakatsuku 2 it was
   black for 2.7 seconds, then a white striped screen.
 - No reader page appears: the failure is inside the game.
+  - *Corrected 13 December 2026:* a page can appear when the game's first
+    use of the 0 that reaches the reader is a disc read. CART Flag to Flag
+    built SOUND.BIN's buffer on the failed block's 0 and asked to read it
+    into `00048B40`; the reader refused the read and showed its GD stop
+    page (code 0x100) ([study](cdda-early-sdk-cart-sound-buffer-study.md)).
 - The same game runs with a reader that takes no lease:
   - CD music Off, on Standard or New (X);
   - Background Off.
@@ -40,6 +45,11 @@ circumstance, as I'm sure it will come up again".
 | When it fails | At once | When the game's demand peaks |
 | K-UI's quarter rule | Refuses it: the pool is under four leases | Passes it: no rule sees this case |
 | Can a smaller lease help? | No: 272 bytes are spare | Yes, if the lease fits under the game's peak |
+
+*13 December 2026:* "No" holds for Tokyo Xtreme Racer's pool. A large
+pool taken all at once can still leave room: CART Flag to Flag leaves
+226,112 bytes, so a 0x37000 lease fits. The quarter rule passes such a
+pool; only a read of the game's start-up requests finds the case.
 
 The quarter rule is in `native_cache_pool_small`
 (`src/apps/games_native_cache.inc`). It refuses a lease larger than a
@@ -96,6 +106,7 @@ A stage that meets the pool is a different fault, with its own signs:
 | B1's run on Sakatsuku 2, same day | Same | The same reader without the watch, which hung. Strongly supported as this case; not proved separately |
 | Sakatsuku 1 | Same layout | Not run |
 | Speed Devils E, J and U | 12.5 MiB at `8C3763E0` (US) | All at once, at each race start. Read in the program on 7 December 2026: three blocks take 98.4% of the pool, and the lease is 77,952 bytes too many (US). On the console, US and PAL stopped as a race began to load; with CD music Off the race loads. Not proved by a pool watch: the game's allocator is `DIRECT32` ([result](cdda-d1-s-result.md)). No RAM outside the pool; a RAM-map run is specified ([spec](cdda-speed-devils-ram-map.md)) and run once (8 December 2026): R = 31,776 bytes, two unwritten RAM pages; by the spec's table, neither option 3 nor option 2 ([delivery](cdda-speed-devils-ram-map-delivery.md#console-result)). A study the same day finds a fix in the game's own requests: channel 0 and channel 1 ask for 288 KiB less (fix 5b), and the lease stays as it is ([study](cdda-speed-devils-fix-study.md)). Its spec corrects the amounts to 258 KiB less, because the study's channel 0 cut would stop the game at boot. Not built ([spec](cdda-speed-devils-5b-spec.md)) |
+| CART Flag to Flag (U), Super Speed Racing (J) | 12.6 MiB at `8C366420` (CART) | All at once, at start-up: a 0x8E0000 arena after a 0x382860 buffer. The 0x47000 lease is 64,736 bytes too many; the arena's request returns 0, and SOUND.BIN's read into `00048B40` stops on the reader's GD page (13 December 2026, [study](cdda-early-sdk-cart-sound-buffer-study.md)). **Fixed by a smaller lease** for these two programs only: their own reader with a 0x37000 lease and 34 read-ahead slots. Both played with music on 13 December 2026 ([result](cdda-early-sdk-cart-lease-delivery.md#console-result-13-december-2026)) |
 | L.O.L. | 2.2 MiB | In the middle band. Refused today for another reason: K-UI cannot check its 5.5 MB program whole |
 | Buzz 2000 (four programs), three Pro Yakyuu programs | About 200 KB; 512 KiB | Refused by the quarter rule. How they use their pools is not known |
 

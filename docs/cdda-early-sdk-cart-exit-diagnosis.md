@@ -257,6 +257,13 @@ timing and hardware. [inference]
 | Low memory or hook stack overlap | **Refuted where it can be seen** | The low resident's code ran the stop and its bytes at `8C005A54` are intact [console]. The interrupt entry leaves the hook stack alone while a GD call is active, and both entries mask interrupts [code]. A buffer inside the reader's memory would have stopped through the guard, with a lower SP [code]. |
 | The lease starves the pool | **No support** | A starved pool hangs with no reader page (`docs/lease-starves-pool.md`) [record]. Here a reader page came. |
 
+*Corrected 13 December 2026:* the last row is wrong. The lease starving
+the pool at start-up is the cause: the game's arena request returns 0,
+and SOUND.BIN's read into `00048B40` stops on the reader's GD page
+([study](cdda-early-sdk-cart-sound-buffer-study.md)). With a 0x37000
+lease, CART and Super Speed Racing both played with music on the console
+([result](cdda-early-sdk-cart-lease-delivery.md#console-result-13-december-2026)).
+
 ## Why Wetrix+ does not stop
 
 As far as the host can say: [program] [count] [inference]
