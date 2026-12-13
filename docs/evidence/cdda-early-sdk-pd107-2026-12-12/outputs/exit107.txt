@@ -1,0 +1,14 @@
+programs with the pd 1.07 exit pair: 10
+(pairs, first mod 4, second mod 4, one shared vector literal, vector loads only in the pair, boot loads, pool offset, halfwords between, reaches into a window, pair SHA-256/16 with the three holes)
+   9 (1, 0, 2, True, True, 0, '+30', ('4f26', '000b', '0009'), 0, '7f02c156dacc22cc')
+   1 (1, 0, 2, True, True, 0, '+30', ('4f26', '000b', '0009'), 1, '7f02c156dacc22cc')
+  1107-T38802M-SEVENTH-CROSS                           first 8c10da9c second 8c10daae cleanup 8c10a4cc vector loads ['8c10da9e', '8c10dab6'] into [('branch', '8c10cc84', '+4')]
+  1315-T20801M-TETRIS-4D                               first 8c03ec5c second 8c03ec6e cleanup 8c0922ac vector loads ['8c03ec5e', '8c03ec76'] into []
+  502-HDR-0004-GODZILLA-GENERATIONS                    first 8c0d2ec8 second 8c0d2eda cleanup 8c0e93c4 vector loads ['8c0d2eca', '8c0d2ee2'] into []
+  583-T15001M-INCOMING                                 first 8c0abac0 second 8c0abad2 cleanup 8c0b3ff8 vector loads ['8c0abac2', '8c0abada'] into []
+  753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2    first 8c15f62c second 8c15f63e cleanup 8c16e658 vector loads ['8c15f62e', '8c15f646'] into []
+  868-T17001M-PENPEN-TRIICELON                         first 8c09a30c second 8c09a31e cleanup 8c0ceab0 vector loads ['8c09a30e', '8c09a326'] into []
+  869-6107102-PENPEN-TRIAL-VERSION                     first 8c09946c second 8c09947e cleanup 8c0cdbe4 vector loads ['8c09946e', '8c099486'] into []
+  870-T17001M-PENPEN-TRIICELON                         first 8c08f2f4 second 8c08f306 cleanup 8c0c2b28 vector loads ['8c08f2f6', '8c08f30e'] into []
+  940-6107109-PUYO4                                    first 8c116af8 second 8c116b0a cleanup 8c122d6c vector loads ['8c116afa', '8c116b12'] into []
+  941-HDR-0014-PUYOPUYO4                               first 8c187b14 second 8c187b26 cleanup 8c1957b8 vector loads ['8c187b16', '8c187b2e'] into []

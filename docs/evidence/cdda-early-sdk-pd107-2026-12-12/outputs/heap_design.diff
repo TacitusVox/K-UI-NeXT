@@ -1,0 +1,37 @@
+--- src/core/vmu_native_heap.c
++++ heap_design.c (pd 1.07 study)
+@@ -72,9 +72,10 @@
+ /* Row 3, syMalloc2.01: the whole module through release's two literals,
+  * allocate at +0xE4, and a 4-aligned initializer. Its table, dispatch cell
+  * and cells are the dispatch layout's. */
+-#define HEAP_LAYOUT_LIMIT 2u
+-static const struct heap_shape heap_shapes[3]={
+-    {0x1d0u,0xe2u,0x1b0u,1u},{0x268u,0xaeu,0x160u,3u},{0x270u,0xe4u,0x1b0u,3u}
++#define HEAP_LAYOUT_LIMIT 3u
++static const struct heap_shape heap_shapes[4]={
++    {0x1d0u,0xe2u,0x1b0u,1u},{0x268u,0xaeu,0x160u,3u},{0x270u,0xe4u,0x1b0u,3u},
++    {0x268u,0xaau,0x166u,3u} /* pd 1.07 study: syMalloc 1.01 */
+ };
+ #else
+ #define HEAP_LAYOUT_LIMIT 1u
+@@ -85,7 +86,7 @@
+ static bool metadata(const struct kui_vmu_native_heap *h) {
+     if(!h || h->layout-1u>HEAP_LAYOUT_LIMIT || h->family+1u!=2u*h->layout) return false;
+     const struct heap_shape *shape=&heap_shapes[h->layout-1u];
+-    bool direct=h->layout==KUI_VMU_NATIVE_HEAP_DIRECT;
++    bool direct=h->layout==KUI_VMU_NATIVE_HEAP_DIRECT || h->layout==4u; /* pd 1.07 study */
+     if(h->version!=KUI_VMU_NATIVE_HEAP_VERSION || h->bytes!=sizeof(*h) ||
+        h->image_bytes<(uint32_t)shape->extent || h->image_bytes>0xc00000u || (h->load&3u) ||
+        !span(h->load,h->image_bytes) || !span(h->sentinel,0x30u) ||
+@@ -395,6 +396,11 @@
+                 if(delta<=0 || (size_t)delta>target_load-at) return false;
+                 at+=(size_t)delta-2u;
+             }
++        } else if(h->family==7u && (op&0xf00fu)==0x600bu) {
++            /* pd 1.07 study: NEG Rm,Rn in syMalloc 1.01's start-up only. */
++            if(target_loaded && (r==target || m==target)) return false;
++            if(!(known&other)) return false;
++            value[r]=0u-value[m];known|=bit;
+         } else if((op&0xf00fu)==0x2009u || (op&0xf00fu)==0x200bu ||
+                   (op&0xf00fu)==0x3008u || (op&0xf00fu)==0x300cu) {
+             if(target_loaded && (r==target || m==target)) return false;
