@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reader_inputs_sha256": "29e2992499856dd365f72834cc361c5c661945b54dfcb20d743d8ea8c1e88145",
+  "reader_inputs_sha256": "b9e1b9449cb52635c54121ae8d68b9a092412c54f7d8d98a39ecf7d65da55589",
   "files": {
     "apps/disc/native-disc-vmu-a1.kui": "e2dbd2ed4d77b9e9d3ff9377882772a6db2657209631a06d1cf2f9a1d599d868",
     "apps/disc/native-disc-vmu.kui": "3e0c1eada5a43c3fb3c8b42210b3c10bfdfe4e21148e605265430a188faa65a8",
