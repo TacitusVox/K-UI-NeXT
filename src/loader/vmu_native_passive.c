@@ -1107,8 +1107,16 @@ static bool prepare_installed_hooks(void) {
     bool allocator=config.lease.owner.family!=KUI_VMU_NATIVE_HEAP_ARENA;
 #if KUI_NATIVE_EARLY_SDK
     /* docs/cdda-early-sdk-spec.md 3.7: pd 1.09's submit sits at 2 mod 4. */
+#if KUI_NATIVE_PD107
+    /* docs/cdda-early-sdk-pd107-spec.md 3.8: syMalloc 1.01's release sits
+     * at 2 mod 4. */
+    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+       (config.lease.owner.initializer&3u) ||
+       (config.lease.owner.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(config.lease.owner.family) ||
+#else
     if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
        (config.lease.owner.release|config.lease.owner.initializer)&3u ||
+#endif
 #else
     if((config.driver.submit|config.lease.owner.release|config.lease.owner.initializer)&3u ||
 #endif
@@ -2137,8 +2145,14 @@ int kui_vmu_native_passive_arm(const struct kui_vmu_native_passive_config *c,voi
     /* Initialize callbacks only after relocation, at their final P2 addresses. */
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
 #if KUI_NATIVE_EARLY_SDK
+#if KUI_NATIVE_PD107
+    if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
+       (config.lease.owner.initializer&3u) ||
+       (config.lease.owner.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(config.lease.owner.family) ||
+#else
     if((config.driver.submit&3u)!=(kui_vmu_native_pd109(config.driver.family)?2u:0u) ||
        ((config.lease.owner.release|config.lease.owner.initializer)&3u) ||
+#endif
 #else
     if(((config.driver.submit|config.lease.owner.release|config.lease.owner.initializer)&3u) ||
 #endif

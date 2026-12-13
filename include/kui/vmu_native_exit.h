@@ -61,7 +61,17 @@
 /* Rule i: rule h's arrangement with the firmware check. */
 #define KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART 20u
 #define KUI_VMU_NATIVE_EXIT_RULE_FIRST KUI_VMU_NATIVE_EXIT_PVR_PAIR_ONLY
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+#if !KUI_NATIVE_EXIT_RULE_FORMS
+#error "KUI_NATIVE_PD107 needs the exit rule forms (KUI_NATIVE_EXIT_RULE_FORMS=1)"
+#endif
+/* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
+ * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
+#define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PD107_PAIR
+#else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART
+#endif
 /* A rule's bit, in the module's record and in K-UI's own set. */
 #define KUI_VMU_NATIVE_EXIT_RULE_BIT(family) (UINT32_C(1)<<((family)-KUI_VMU_NATIVE_EXIT_RULE_FIRST))
 #define KUI_VMU_NATIVE_EXIT_ENTRIES 4u
@@ -100,7 +110,12 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
      * PAIRED 8) and between the loader and its thunk (THUNK106, THUNK112,
      * COMPACT 76). Each of the three pair flags wants a first entry. */
     enum { THIRD=1u,THUNK=2u,FOURTH=4u,PAIRED=512u,COMPACT=1024u,
-        PVRPAIR=2048u,THUNK106=4096u,PAIR48=8192u,THUNK112=16384u };
+        PVRPAIR=2048u,THUNK106=4096u,PAIR48=8192u,THUNK112=16384u
+#if KUI_NATIVE_PD107
+        /* pd 1.07 (family 21): the second entry 18 bytes after the first. */
+        ,PAIR18=32768u
+#endif
+        };
 #else
     enum { THIRD=1u,THUNK=2u,FOURTH=4u,PAIRED=512u,COMPACT=1024u };
 #endif
@@ -128,6 +143,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,FOURTH,PAIR48|COMPACT),      /* 18 */
         KUI_EXIT_SHAPE_WORD(3u,THIRD|THUNK|FOURTH,THUNK|FOURTH,PAIR48),        /* 19 */
         KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIR48)                /* 20 */
+#if KUI_NATIVE_PD107
+        ,KUI_EXIT_SHAPE_WORD(2u,THIRD|THUNK|FOURTH,THIRD|THUNK|FOURTH,PAIR18) /* 21 */
+#endif
 #endif
     };
 #undef KUI_EXIT_SHAPE_WORD
@@ -143,6 +161,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
     if((shape&PAIR48) && (!e->entries[0] || e->entries[1]!=e->entries[0]+48u)) return false;
     if((shape&THUNK106) && e->exec_thunk!=e->entries[2]+106u) return false;
     if((shape&THUNK112) && e->exec_thunk!=e->entries[2]+112u) return false;
+#if KUI_NATIVE_PD107
+    if((shape&PAIR18) && (!e->entries[0] || e->entries[1]!=e->entries[0]+18u)) return false;
+#endif
 #endif
     return !(shape&COMPACT) || e->exec_thunk==e->entries[2]+76u;
 }

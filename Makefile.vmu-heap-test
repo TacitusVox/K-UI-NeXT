@@ -21,14 +21,19 @@ $(BUILD)/heap-bottom-code: tests/test_vmu_native_heap_bottom_code.c src/core/vmu
 $(BUILD)/heap-bottom-code-v201: tests/test_vmu_native_heap_bottom_code.c src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc include/kui/vmu_native_heap.h
 	@mkdir -p $(@D)
 	$(HOST_CC) $(HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 -Iinclude tests/test_vmu_native_heap_bottom_code.c -o $@
+# docs/cdda-early-sdk-pd107-spec.md check 4: the syMalloc 1.01 row, module table and identity.
+$(BUILD)/heap-bottom-code-pd107: tests/test_vmu_native_heap_bottom_code.c src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc include/kui/vmu_native_heap.h
+	@mkdir -p $(@D)
+	$(HOST_CC) $(HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_PD107=1 -Iinclude tests/test_vmu_native_heap_bottom_code.c -o $@
 $(BUILD)/heap-budget: tests/test_vmu_native_heap_budget.c src/core/vmu_native_heap_budget.c include/kui/vmu_native_heap_budget.h include/kui/vmu_native_heap.h
 	@mkdir -p $(@D)
 	$(HOST_CC) $(HOST_FLAGS) -Iinclude tests/test_vmu_native_heap_budget.c src/core/vmu_native_heap_budget.c -o $@
-test: $(BUILD)/heap $(BUILD)/heap-bottom $(BUILD)/heap-bottom-code $(BUILD)/heap-bottom-code-v201 $(BUILD)/heap-budget
+test: $(BUILD)/heap $(BUILD)/heap-bottom $(BUILD)/heap-bottom-code $(BUILD)/heap-bottom-code-v201 $(BUILD)/heap-bottom-code-pd107 $(BUILD)/heap-budget
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code-v201
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code-pd107
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-budget $(BUDGET_INPUTS)
 	python3 tests/test_native_private_pool_budget_cli.py
 # The pool-watch test's free-list walk (docs/cdda-sakatsuku-pool-watch.md).

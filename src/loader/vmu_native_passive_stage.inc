@@ -158,7 +158,12 @@ static uint16_t readonly_init_window[6],readonly_release_window[10];
 static bool readonly_release_replay_valid(void) {
     uint32_t address=native_heap.release|0x80000000u;
     const uint16_t *op=(const void *)(uintptr_t)address;
-#if KUI_NATIVE_HEAP_V201
+#if KUI_NATIVE_PD107
+    /* syMalloc2.01 and 1.01 keep the saved mask in R5 (mov r0,r5), the
+     * reviewed build in R7; the release hook writes both. */
+    const uint16_t save=native_heap.family==KUI_VMU_NATIVE_HEAP_V201 ||
+        native_heap.family==KUI_VMU_NATIVE_HEAP_V101?0x6503u:0x6703u;
+#elif KUI_NATIVE_HEAP_V201
     /* syMalloc2.01 keeps the saved mask in R5 (mov r0,r5), the reviewed
      * build in R7; the release hook writes both. */
     const uint16_t save=native_heap.family==KUI_VMU_NATIVE_HEAP_V201?0x6503u:0x6703u;
@@ -235,8 +240,16 @@ static uint32_t __attribute__((noipa)) native_passive_prepare_image(void) {
     const struct kui_vmu_native_patch_window windows[3]={{native_driver.submit,12u},
         {native_heap.initializer,12u},{native_heap.release,20u}};
     const size_t count=native_arena?1u:sizeof(windows)/sizeof(windows[0]);
+#if KUI_NATIVE_PD107
+    /* syMalloc 1.01's release sits at 2 mod 4 (pd 1.07 spec 3.4). */
+    if(!native_arena && ((native_heap.initializer&3u) ||
+       (native_heap.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(native_heap.family) ||
+       !readonly_release_replay_valid()))
+        return 12u;
+#else
     if(!native_arena && (((native_heap.initializer|native_heap.release)&3u) || !readonly_release_replay_valid()))
         return 12u;
+#endif
 #if KUI_VMU_NATIVE_PERSISTENT_PROBE
     if(!kui_vmu_native_exit_discover_guarded((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,windows,count,
@@ -332,9 +345,16 @@ static bool __attribute__((noipa)) native_resolution_replay(void) {
        (native_heap.family==KUI_VMU_NATIVE_HEAP_ARENA?!native_arena_plan_bind(true):
         (!native_heap.initializer_slot && !native_fixed_plan_bind(true))) ||
 #endif
+#if KUI_NATIVE_PD107
+       (!native_arena && ((native_heap.initializer&3u) ||
+                          (native_heap.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(native_heap.family) ||
+                          !readonly_release_replay_valid())) ||
+       !allocation_safe(NATIVE_CALL_POOL_BEGIN(native_call.entry_begin),native_call.entry_bytes) ||
+#else
        (!native_arena && (((native_heap.initializer|native_heap.release)&3u) ||
                           !readonly_release_replay_valid())) ||
        !allocation_safe(native_call.entry_begin,native_call.entry_bytes) ||
+#endif
        /* Successful replay freshly hashed this image and proved EARLY_P2
         * roles; do not repeat that full immutable scan with operands uncached. */
        !native_sdk_coherence_after_image_proof()) return false;
@@ -594,6 +614,17 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
     /* docs/cdda-early-sdk-spec.md 3.6: pd 1.09's window and its two MOV.W
      * literals, 0x10EC and 0x0FD0. */
     static const uint16_t pd109[6]={0x904eu,0x63e2u,0x023eu,0x12d6u,0x904fu,0xe500u};
+#if KUI_NATIVE_PD107
+    /* docs/cdda-early-sdk-pd107-spec.md 3.7: pd 1.07's window, then the
+     * words its resume runs (S+12 MOV.W 0x0FD0, S+14 the R5 store) and its
+     * two MOV.W literals, 0x10EC at S+0xA6 and 0x0FD0 at S+0xB0. */
+    static const uint16_t pd107[8]={0x63e2u,0x9050u,0x023eu,0x12d6u,0xe500u,0x63e2u,0x9050u,0x0356u};
+    if(kui_vmu_native_pd107(native_driver.family)) {
+        const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
+        if(memcmp((const void *)(uintptr_t)native_driver.submit,pd107,sizeof(pd107)) ||
+           w[0xa6u/2u]!=0x10ecu || w[0xb0u/2u]!=0x0fd0u) native_report(9u,3u);
+    } else
+#endif
     if(kui_vmu_native_pd109(native_driver.family)) {
         const volatile uint16_t *w=(const volatile uint16_t *)(uintptr_t)native_driver.submit;
         if(memcmp((const void *)(uintptr_t)native_driver.submit,pd109,sizeof(pd109)) ||

@@ -18,7 +18,13 @@
  * records of that family are then refused, with no new reader. */
 /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): the reader also takes
  * records of families 18 to 20 (bits 6 to 8). */
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+/* docs/cdda-early-sdk-pd107-spec.md 3.5: a pd 1.07 reader also takes
+ * records of family 21 (bit 9). */
+#define KUI_NATIVE_EXIT_RULE_READER_BITS 0x3ff
+#else
 #define KUI_NATIVE_EXIT_RULE_READER_BITS 0x1ff
+#endif
 /* Round 3: rule g, family 18 (bit 6); rule h, family 19 (bit 7); rule i,
  * family 20 (bit 8). */
 #ifndef KUI_NATIVE_EXIT_RULE_KUI_BITS
@@ -65,6 +71,10 @@
 #ifndef KUI_NATIVE_EARLY_SDK_ALLOWED
 #define KUI_NATIVE_EARLY_SDK_ALLOWED 0
 #endif
+/* docs/cdda-early-sdk-pd107-spec.md 3.6: bit 28 of the same word says the
+ * reader takes pd 1.07 records (driver family 5, heap family 7, exit family
+ * 21). It is not an exit family. */
+#define KUI_NATIVE_PD107_BIT 0x10000000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

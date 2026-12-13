@@ -325,6 +325,14 @@ extern const uint8_t __retail_stage_bss_end[] __asm__("__retail_stage_bss_end");
 #else
 #define NATIVE_BOTTOM_STAGE_END ((uint32_t)(uintptr_t)__retail_stage_bss_end)
 #endif
+#if KUI_NATIVE_PD107
+/* The pool a proved call names (docs/cdda-early-sdk-pd107-spec.md 3.4):
+ * syMalloc 1.01's begins 32 bytes above R4 (R4 is a 32-byte multiple);
+ * every other family's at R4. */
+#define NATIVE_CALL_POOL_BEGIN(r4) (KUI_VMU_NATIVE_HEAP_IS_V101(native_heap.family)?(r4)+32u:(r4))
+#else
+#define NATIVE_CALL_POOL_BEGIN(r4) (r4)
+#endif
 static bool __attribute__((noipa)) allocation_safe(uint32_t begin,uint32_t bytes) {
     if(native_arena) return kui_vmu_native_stage_arena_safe(exec_bytes,
         KUI_RETAIL_STAGE_ADDRESS,(uint32_t)(uintptr_t)__retail_stage_bss_end,begin,bytes);
@@ -395,6 +403,11 @@ static void code_sha(uint8_t out[32]) {
     /* syMalloc2.01: the whole module through release's literals (0x270). */
     else if(native_heap.family==KUI_VMU_NATIVE_HEAP_V201)
         kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,0x270u);
+#endif
+#if KUI_NATIVE_PD107
+    /* syMalloc 1.01: the whole module (0x268), as 1.35's. */
+    else if(native_heap.family==KUI_VMU_NATIVE_HEAP_V101)
+        kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,0x268u);
 #endif
     else kui_sha256_update(&h,(const void *)(uintptr_t)native_heap.initializer,
         native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32?0x268u:0x1d0u);
@@ -671,8 +684,10 @@ static void __attribute__((noipa)) native_budget_prepare(
      * still precede every original allocation/release call. */
     /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.5) takes the same empty
      * plan: the reviewed plan's parent shape is in none of its programs. */
+    /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4) too. */
     if(native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32 ||
-       KUI_VMU_NATIVE_HEAP_IS_V201(native_heap.family)) {
+       KUI_VMU_NATIVE_HEAP_IS_V201(native_heap.family) ||
+       KUI_VMU_NATIVE_HEAP_IS_V101(native_heap.family)) {
         if(!kui_vmu_native_heap_metadata_valid(&native_heap) || !native_heap.initializer_slot)
             native_report(6u,0x64u);
         memset(budget,0,sizeof(*budget));return;
@@ -857,7 +872,9 @@ void kui_vmu_observe_stage_install(void) {
 #if KUI_NATIVE_DUAL_READERS
     if(native_arena) {native_arena_install(c);return;}
 #endif
-    uint32_t begin=(c->heap_begin+31u)&~31u,bytes=c->heap_bytes&~31u;
+    /* The pool from the call: syMalloc 1.01's begins at R4+32 (pd 1.07
+     * spec 3.4); every other family's as before. */
+    uint32_t begin=KUI_VMU_NATIVE_HEAP_POOL_BEGIN(native_heap.family,c->heap_begin),bytes=c->heap_bytes&~31u;
     struct kui_vmu_native_heap_lease lease;
     if(c->heap_begin!=native_call.entry_begin || c->heap_bytes!=native_call.entry_bytes ||
        !allocation_safe(begin,bytes) ||
@@ -875,12 +892,12 @@ void kui_vmu_observe_stage_install(void) {
     bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
-       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes)) ||
+       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes)) ||
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
 #elif KUI_NATIVE_TOP_STACK
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
-       !kui_native_owner_stack_ok(c->entry_sp,c->heap_begin,c->heap_bytes) ||
+       !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes) ||
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
 #else
     uint32_t pr=c->original_pr&0x1fffffffu,sp=c->entry_sp&0x1fffffffu;
@@ -1233,13 +1250,13 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
         native_report(2u,heap==KUI_VMU_NATIVE_HEAP_FOUND?0u:(uint32_t)heap);
     if(!(native_arena || (native_heap.initializer_slot?kui_vmu_native_heap_call_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
          exec_bytes,&native_heap,&native_call):native_fixed_plan_bind(false))) ||
-       !allocation_safe(native_call.entry_begin,native_call.entry_bytes))
+       !allocation_safe(NATIVE_CALL_POOL_BEGIN(native_call.entry_begin),native_call.entry_bytes))
         native_report(2u,native_heap.initializer_slot);
 #else
     if(driver!=KUI_VMU_NATIVE_RESOLVED || heap!=KUI_VMU_NATIVE_HEAP_FOUND ||
        !native_heap.initializer_slot) native_report(2u,heap==KUI_VMU_NATIVE_HEAP_FOUND?0u:(uint32_t)heap);
     if(!kui_vmu_native_heap_call_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
-       exec_bytes,&native_heap,&native_call) || !allocation_safe(native_call.entry_begin,native_call.entry_bytes))
+       exec_bytes,&native_heap,&native_call) || !allocation_safe(NATIVE_CALL_POOL_BEGIN(native_call.entry_begin),native_call.entry_bytes))
         native_report(2u,native_heap.initializer_slot);
 #endif
 #if KUI_VMU_NATIVE_PASSIVE_PROBE

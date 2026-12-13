@@ -68,7 +68,17 @@ static bool literal(const uint8_t *p,size_t n,uint32_t base,size_t at,
     *value=h32(p+slot);return true;
 }
 struct heap_shape {int16_t extent,allocate,release,initializer_mask;};
-#if KUI_NATIVE_HEAP_V201
+#if KUI_NATIVE_PD107
+/* Row 4, syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): the whole
+ * module (0x268), allocate at +0xAA, release at +0x166 (2 mod 4) and a
+ * 4-aligned initializer. Like 1.35 it has no dispatch cell or table.
+ * KUI_NATIVE_PD107 requires KUI_NATIVE_HEAP_V201 (vmu_native_discovery.h). */
+#define HEAP_LAYOUT_LIMIT 3u
+static const struct heap_shape heap_shapes[4]={
+    {0x1d0u,0xe2u,0x1b0u,1u},{0x268u,0xaeu,0x160u,3u},{0x270u,0xe4u,0x1b0u,3u},
+    {0x268u,0xaau,0x166u,3u}
+};
+#elif KUI_NATIVE_HEAP_V201
 /* Row 3, syMalloc2.01: the whole module through release's two literals,
  * allocate at +0xE4, and a 4-aligned initializer. Its table, dispatch cell
  * and cells are the dispatch layout's. */
@@ -85,7 +95,11 @@ static const struct heap_shape heap_shapes[2]={
 static bool metadata(const struct kui_vmu_native_heap *h) {
     if(!h || h->layout-1u>HEAP_LAYOUT_LIMIT || h->family+1u!=2u*h->layout) return false;
     const struct heap_shape *shape=&heap_shapes[h->layout-1u];
+#if KUI_NATIVE_PD107
+    bool direct=h->layout==KUI_VMU_NATIVE_HEAP_DIRECT || h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101;
+#else
     bool direct=h->layout==KUI_VMU_NATIVE_HEAP_DIRECT;
+#endif
     if(h->version!=KUI_VMU_NATIVE_HEAP_VERSION || h->bytes!=sizeof(*h) ||
        h->image_bytes<(uint32_t)shape->extent || h->image_bytes>0xc00000u || (h->load&3u) ||
        !span(h->load,h->image_bytes) || !span(h->sentinel,0x30u) ||
@@ -753,7 +767,7 @@ static inline __attribute__((always_inline)) bool bottom_geometry(const struct k
 static bool identity(const struct kui_vmu_native_heap_lease *l,
     kui_vmu_native_heap_read read,void *ctx,uint32_t initializations) {
     const struct kui_vmu_native_heap *h=&l->owner;
-    uint32_t control=phys(h->sentinel)-(h->family==KUI_VMU_NATIVE_HEAP_DIRECT32?0u:4u);
+    uint32_t control=phys(h->sentinel)-(KUI_VMU_NATIVE_HEAP_IS_DIRECT(h->family)?0u:4u);
     return metadata(h) && l->version==KUI_VMU_NATIVE_HEAP_VERSION && l->bytes==sizeof(*l) &&
         initializations==1u && l->initializations==1u && !(l->begin&31u) &&
         !(l->heap_bytes&31u) && span(l->begin,l->heap_bytes) &&
@@ -771,10 +785,12 @@ static bool identity(const struct kui_vmu_native_heap_lease *l,
           phys(l->begin)<phys(h->load)+h->image_bytes) &&
         read_is(read,ctx,h->begin_cell,l->begin) && read_is(read,ctx,h->begin_copy_cell,l->begin) &&
         read_is(read,ctx,h->bytes_cell,l->heap_bytes) &&
-        (h->family==KUI_VMU_NATIVE_HEAP_DIRECT32?
-         (read_is(read,ctx,h->initializer+0x14cu,h->begin_cell) &&
-          read_is(read,ctx,h->initializer+0x150u,h->begin_copy_cell) &&
-          read_is(read,ctx,h->initializer+0x154u,h->bytes_cell)):
+        /* The direct allocators' identity literals: 1.35's at +0x14C, 1.01's
+         * at +0x148 (docs/cdda-early-sdk-pd107-spec.md 3.4). */
+        (KUI_VMU_NATIVE_HEAP_IS_DIRECT(h->family)?
+         (read_is(read,ctx,h->initializer+KUI_VMU_NATIVE_HEAP_IDENTITY_AT(h->family),h->begin_cell) &&
+          read_is(read,ctx,h->initializer+KUI_VMU_NATIVE_HEAP_IDENTITY_AT(h->family)+4u,h->begin_copy_cell) &&
+          read_is(read,ctx,h->initializer+KUI_VMU_NATIVE_HEAP_IDENTITY_AT(h->family)+8u,h->bytes_cell)):
          (read_is(read,ctx,h->dispatch_cell,h->dispatch_table) &&
           read_is(read,ctx,h->dispatch_table,h->allocate) &&
           read_is(read,ctx,h->dispatch_table+4u,h->release))) &&

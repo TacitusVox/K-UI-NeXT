@@ -52,6 +52,19 @@ static const uint8_t family_init_loop[32]={
     0x22,0x30,0x7a,0xff,0xce,0xbe,0xa2,0x88,0x70,0x16,0xc2,0x83,0xe8,0xeb,0x84,0x59,
     0x08,0x25,0xa5,0xfe,0x73,0x0e,0xb0,0x81,0x02,0x7d,0x0a,0x90,0xc2,0x06,0xe5,0x19};
 #endif
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+/* docs/cdda-early-sdk-pd107-spec.md 3.1: syInt 1.02/1.03's unrolled
+ * initializer (pd 1.07's programs), 0x54 bytes from its MOV #64,R6 and
+ * MOV.W head, no hole; the default handler's literal is the word at +0x56,
+ * after the pad. And syInt 1.02's EXPEVT stub (PenPen 870): the reviewed
+ * stub with EFFF for E1FF at +0x12, the same three holes. */
+static const uint8_t family_init_unrolled[32]={
+    0xd5,0x42,0xac,0xea,0x9a,0x11,0x5f,0x59,0x85,0x9f,0x51,0xb9,0xab,0xa4,0xeb,0x05,
+    0x05,0x31,0xf4,0x28,0x2b,0x9c,0x77,0x98,0xe8,0x41,0x81,0x6d,0xd8,0xe5,0xc1,0x01};
+static const uint8_t early_expevt_102[32]={
+    0x75,0xad,0x6a,0x3a,0x35,0x3e,0xcc,0x9f,0xe5,0xd2,0x0a,0xcf,0x4c,0x0a,0x13,0xef,
+    0x52,0x52,0xb1,0xca,0x2a,0x15,0x9f,0xd7,0x6b,0xe0,0x61,0xa2,0x2f,0xc7,0xec,0x26};
+#endif
 /* The original default's helper takes its direct return for SCI ERI/RXI.
  * These three exact windows prove that path without admitting or changing
  * its unrelated debug-print paths and their game-owned data pointers. */
@@ -139,13 +152,46 @@ static const uint8_t early_nesting[32]={
 static const uint8_t early_install_loop[32]={
     0x98,0xe0,0xab,0xcc,0x84,0x79,0xb7,0xde,0x6a,0xb8,0x2b,0x01,0x49,0x16,0xf2,0x51,
     0x16,0x41,0x85,0x68,0xc9,0xcc,0xdb,0x8b,0x2b,0x13,0x1b,0xe0,0xb8,0x4f,0xcf,0xe1};
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+/* docs/cdda-early-sdk-pd107-spec.md 3.1: syInt 1.02/1.03's install routine,
+ * 0x182 bytes before the unrolled initializer in pd 1.07's programs. Its
+ * arms store the reviewed routine's values to its places; its 0x84 bytes
+ * hold no address, so the window has no hole. The shape of the one
+ * initializer found (reviewed, loop or unrolled) takes the place of the
+ * loop flag and chooses the routine's distance, fingerprint and roles. */
+static const uint8_t early_install_unrolled[32]={
+    0x8c,0xfe,0xaa,0xc6,0x0a,0x00,0x36,0x99,0x86,0x36,0xd9,0x05,0xbf,0xb0,0xab,0xd9,
+    0x8c,0x71,0xdd,0x10,0x50,0xde,0x49,0x3b,0xdc,0x1c,0xb2,0xb7,0x46,0xaf,0x4b,0x61};
+enum {EARLY_SHAPE_REVIEWED,EARLY_SHAPE_LOOP,EARLY_SHAPE_UNROLLED};
+#define EARLY_LOOP_PARAM ,unsigned shape
+#define EARLY_LOOP_ARG ,shape
+#define EARLY_SHAPE_DECLARE unsigned shape=EARLY_SHAPE_REVIEWED
+#define EARLY_SHAPE_SET_LOOP shape=EARLY_SHAPE_LOOP
+#define EARLY_SHAPE_IS_LOOP (shape==EARLY_SHAPE_LOOP)
+#define EARLY_INSTALL_PRINT (shape==EARLY_SHAPE_UNROLLED?early_install_unrolled: \
+    shape==EARLY_SHAPE_LOOP?early_install_loop:early_install)
+#define EARLY_INSTALL_DISTANCE (shape==EARLY_SHAPE_UNROLLED?0x182u:EARLY_INSTALL_BEFORE_INIT)
+#define EARLY_EXPEVT_REFUSED(x) (!normalized(x,EARLY_STUB_BYTES,early_stub_holes,3u,early_expevt) && \
+    !normalized(x,EARLY_STUB_BYTES,early_stub_holes,3u,early_expevt_102))
+#else
 #define EARLY_LOOP_PARAM ,bool loop
 #define EARLY_LOOP_ARG ,loop
+#define EARLY_SHAPE_DECLARE bool loop=false
+#define EARLY_SHAPE_SET_LOOP loop=true
+#define EARLY_SHAPE_IS_LOOP loop
 #define EARLY_INSTALL_PRINT (loop?early_install_loop:early_install)
+#endif
 #else
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+#error "The unrolled initializer's shape rule is built on the loop's (KUI_NATIVE_SCI_EARLY_LOOP)"
+#endif
 #define EARLY_LOOP_PARAM
 #define EARLY_LOOP_ARG
 #define EARLY_INSTALL_PRINT early_install
+#endif
+#ifndef EARLY_INSTALL_DISTANCE
+#define EARLY_INSTALL_DISTANCE EARLY_INSTALL_BEFORE_INIT
+#define EARLY_EXPEVT_REFUSED(x) !normalized(x,EARLY_STUB_BYTES,early_stub_holes,3u,early_expevt)
 #endif
 #define EARLY_STUB_BYTES 0x34u
 #define EARLY_SCRATCH_WORD 11u
@@ -178,8 +224,8 @@ static uint32_t early_nesting_common(const uint8_t *p,size_t n,uint32_t load,siz
     size_t expevt_at,size_t stub_at,size_t common_at,uint32_t area,uint32_t event EARLY_LOOP_PARAM) {
     static const uint16_t nesting_hole[]={EARLY_NESTING_EVENT};
     size_t nesting_at=common_at+EARLY_COMMON_BYTES;
-    if(init_at<EARLY_INSTALL_BEFORE_INIT || n-nesting_at<EARLY_NESTING_BYTES)return 0u;
-    size_t install=init_at-EARLY_INSTALL_BEFORE_INIT;
+    if(init_at<EARLY_INSTALL_DISTANCE || n-nesting_at<EARLY_NESTING_BYTES)return 0u;
+    size_t install=init_at-EARLY_INSTALL_DISTANCE;
     if(n-install<EARLY_INSTALL_BYTES ||
        !normalized(p+install,EARLY_INSTALL_BYTES,NULL,0u,EARLY_INSTALL_PRINT) ||
        !normalized(p+nesting_at,EARLY_NESTING_BYTES,nesting_hole,1u,early_nesting) ||
@@ -187,7 +233,7 @@ static uint32_t early_nesting_common(const uint8_t *p,size_t n,uint32_t load,siz
     const uint32_t nesting=((load+(uint32_t)nesting_at)&UINT32_C(0x1fffffff))|area;
     const uint32_t common=((load+(uint32_t)common_at)&UINT32_C(0x1fffffff))|area;
 #if KUI_NATIVE_SCI_EARLY_LOOP
-    if(loop) {
+    if(EARLY_SHAPE_IS_LOOP) {
         /* syInt 1.05's nine role loads (spec 2.4): the saved-SP word, the
          * INTEVT and EXPEVT stubs' common words, the word after the event,
          * and the nesting and plain handlers. */
@@ -195,6 +241,26 @@ static uint32_t early_nesting_common(const uint8_t *p,size_t n,uint32_t load,siz
             event+4u,nesting,((load+(uint32_t)expevt_at+0x30u)&UINT32_C(0x1fffffff))|area,common};
         static const uint8_t loads[][3]={{0x1eu,7u,0u},{0x2cu,2u,1u},{0x2eu,3u,2u},{0x30u,4u,3u},
             {0x32u,0u,4u},{0x3eu,2u,1u},{0x40u,3u,2u},{0x42u,4u,5u},{0x44u,0u,4u}};
+        for(size_t i=0u;i<sizeof(loads)/sizeof(loads[0]);i++) {
+            uint32_t got;
+            if(!install_literal(p,n,load,install,loads[i][0],loads[i][1],&got) ||
+               got!=value[loads[i][2]])return 0u;
+        }
+        return nesting;
+    }
+#endif
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+    if(shape==EARLY_SHAPE_UNROLLED) {
+        /* syInt 1.02/1.03's ten role loads (docs/cdda-early-sdk-pd107-spec.md
+         * 3.1): the INTEVT stub's common word, the mode 0x80000000, the
+         * nesting handler, the EXPEVT stub's common word, the word after the
+         * event and the saved-SP word (each twice but the INTEVT word), and
+         * the plain handler. The CCR load at +0x1A is no role. */
+        const uint32_t value[]={event-4u,((load+(uint32_t)stub_at+0x30u)&UINT32_C(0x1fffffff))|area,
+            event+4u,nesting,((load+(uint32_t)expevt_at+0x30u)&UINT32_C(0x1fffffff))|area,common,
+            UINT32_C(0x80000000)};
+        static const uint8_t loads[][3]={{0x20u,7u,1u},{0x26u,3u,6u},{0x2eu,4u,3u},{0x30u,0u,4u},
+            {0x36u,2u,2u},{0x38u,3u,0u},{0x40u,4u,5u},{0x42u,0u,4u},{0x44u,2u,2u},{0x4cu,3u,0u}};
         for(size_t i=0u;i<sizeof(loads)/sizeof(loads[0]);i++) {
             uint32_t got;
             if(!install_literal(p,n,load,install,loads[i][0],loads[i][1],&got) ||
@@ -239,7 +305,7 @@ static int early_family(const uint8_t *p,size_t n,uint32_t load,struct early_fam
     const uint32_t selected=u32(s+0x30u);
     if((area!=0u && area!=UINT32_C(0x80000000)) || event!=raw_event ||
        n-common_at<EARLY_EVENT_OFFSET+4u ||
-       !normalized(x,EARLY_STUB_BYTES,early_stub_holes,3u,early_expevt) ||
+       EARLY_EXPEVT_REFUSED(x) ||
        u32(x+0x28u)!=event || u32(x+0x2cu) || u32(s+0x2cu) || u32(x+0x30u)!=selected ||
        !normalized(c,EARLY_COMMON_BYTES,early_common_hole,1u,early_common) || u32(c+0x148u)!=event)return -1;
     unsigned initializers=0u;bool bound=false;uint32_t original=0u;size_t init_at=0u;
@@ -252,13 +318,24 @@ static int early_family(const uint8_t *p,size_t n,uint32_t load,struct early_fam
     }
 #if KUI_NATIVE_SCI_EARLY_LOOP
     static const uint16_t early_loop_holes[]={0x2eu};
-    bool loop=false;
+    EARLY_SHAPE_DECLARE;
     for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
         if((u16(p+at)&0xff00u)!=0x9600u || u16(p+at+2u)!=0xe540u ||
            !normalized(p+at,0x32u,early_loop_holes,1u,family_init_loop))continue;
         if(++initializers>1u)return -1;
         bound=literal_at(p+at,load+(uint32_t)at,8u,14u,0x2eu);
-        original=u32(p+at+0x2eu);init_at=at;loop=true;
+        original=u32(p+at+0x2eu);init_at=at;EARLY_SHAPE_SET_LOOP;
+    }
+#endif
+#if KUI_NATIVE_SCI_EARLY_UNROLLED
+    /* docs/cdda-early-sdk-pd107-spec.md 3.1: MOV #64,R6; MOV.W @(disp,PC),R4;
+     * 0x54 bytes with no hole; the MOV.L at +4 loads R0 from +0x56. */
+    for(size_t at=0u;at<n && n-at>=0x5au;at+=2u) {
+        if(u16(p+at)!=0xe640u || (u16(p+at+2u)&0xff00u)!=0x9400u ||
+           !normalized(p+at,0x54u,NULL,0u,family_init_unrolled))continue;
+        if(++initializers>1u)return -1;
+        bound=literal_at(p+at,load+(uint32_t)at,4u,0u,0x56u);
+        original=u32(p+at+0x56u);init_at=at;shape=EARLY_SHAPE_UNROLLED;
     }
 #endif
     size_t default_at;

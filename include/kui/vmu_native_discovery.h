@@ -28,11 +28,26 @@
  * Only K-UI with KUI_NATIVE_EARLY_SDK_DISCOVERY builds such a record; a
  * reader without KUI_NATIVE_EARLY_SDK refuses it at schema(). */
 #define KUI_VMU_NATIVE_FAMILY_PD109_V1 4u
+#ifndef KUI_NATIVE_PD107
+#define KUI_NATIVE_PD107 0
+#endif
+/* docs/cdda-early-sdk-pd107-spec.md 3.2: pd 1.07 (the PenPen discs). The
+ * pd 1.09 driver with its window's MOV.W loads one word apart: every
+ * family-4 helper is the same for it, and it arms family 4's tail. Only
+ * K-UI with KUI_NATIVE_PD107_DISCOVERY builds such a record; a reader
+ * without KUI_NATIVE_PD107 refuses it at schema(). */
+#define KUI_VMU_NATIVE_FAMILY_PD107_V1 5u
+#if KUI_NATIVE_PD107 && (!KUI_NATIVE_EARLY_SDK || !defined(KUI_NATIVE_HEAP_V201) || !KUI_NATIVE_HEAP_V201 || \
+    !defined(KUI_NATIVE_EXIT_RULE_FORMS) || !KUI_NATIVE_EXIT_RULE_FORMS)
+#error "KUI_NATIVE_PD107 needs KUI_NATIVE_EARLY_SDK, KUI_NATIVE_HEAP_V201 and KUI_NATIVE_EXIT_RULE_FORMS"
+#endif
 static inline bool kui_vmu_native_early_server(uint32_t family) {
     return family-KUI_VMU_NATIVE_FAMILY_EARLY_V1<2u;
 }
 static inline bool kui_vmu_native_family_valid(uint32_t family) {
-#if KUI_NATIVE_EARLY_SDK
+#if KUI_NATIVE_PD107
+    return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<5u;
+#elif KUI_NATIVE_EARLY_SDK
     return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<4u;
 #else
     return family-KUI_VMU_NATIVE_FAMILY_UNIFORM_V1<3u;
@@ -42,9 +57,21 @@ static inline bool kui_vmu_native_family_valid(uint32_t family) {
  * each is a macro of today's expression, which evaluates its argument
  * exactly as today's code did, so every other reader keeps its bytes. */
 #if KUI_NATIVE_EARLY_SDK
+#if KUI_NATIVE_PD107
+/* pd 1.09 or pd 1.07: the same helpers (spec 3.2); the window alone is
+ * pd 1.07's own. */
+static inline bool kui_vmu_native_pd109(uint32_t family) {
+    return family==KUI_VMU_NATIVE_FAMILY_PD109_V1 || family==KUI_VMU_NATIVE_FAMILY_PD107_V1;
+}
+static inline bool kui_vmu_native_pd107(uint32_t family) {
+    return family==KUI_VMU_NATIVE_FAMILY_PD107_V1;
+}
+#else
 static inline bool kui_vmu_native_pd109(uint32_t family) {
     return family==KUI_VMU_NATIVE_FAMILY_PD109_V1;
 }
+#define kui_vmu_native_pd107(family) false
+#endif
 /* The server runs at its caller's interrupt level (pd 1.46 and pd 1.09). */
 static inline bool kui_vmu_native_caller_level_server(uint32_t family) {
     return kui_vmu_native_pd109(family) || kui_vmu_native_early_server(family);
@@ -66,6 +93,7 @@ static inline bool kui_vmu_native_cached_lock(uint32_t family) {
     (kui_vmu_native_pd109(family)?(frame)->r13:(frame)->r12)
 #else
 #define kui_vmu_native_pd109(family) false
+#define kui_vmu_native_pd107(family) false
 #define kui_vmu_native_caller_level_server(family) kui_vmu_native_early_server(family)
 #define kui_vmu_native_manager_shift(family) 0u
 #define kui_vmu_native_has_gun(family) true

@@ -27,6 +27,39 @@
 #else
 #define KUI_VMU_NATIVE_HEAP_IS_V201(family) 0
 #endif
+/* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): the direct
+ * allocator of the pd 1.07 programs, with its own code shape (allocate
+ * +0xAA, release +0x166 at 2 mod 4) and its own pool rounding: begin is
+ * (R4+32)&~31, not (R4+31)&~31, and bytes is R5. No dispatch cell or table.
+ * Only KUI_NATIVE_PD107 builds know it. */
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+#if !(defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201)
+#error "KUI_NATIVE_PD107 needs KUI_NATIVE_HEAP_V201 (docs/cdda-early-sdk-pd107-spec.md 3)"
+#endif
+#define KUI_VMU_NATIVE_HEAP_V101 7u
+#define KUI_VMU_NATIVE_HEAP_LAYOUT_V101 4u
+#define KUI_VMU_NATIVE_HEAP_IS_V101(family) ((family)==KUI_VMU_NATIVE_HEAP_V101)
+/* The pool an initializer call makes from its R4: (R4+31)&~31, or 1.01's
+ * (R4+32)&~31. Bytes are R5 for both (the call proof admits only 32-byte
+ * multiples). The call record keeps the R4 and R5 the call passes. */
+#define KUI_VMU_NATIVE_HEAP_POOL_BEGIN(family,r4) \
+    ((KUI_VMU_NATIVE_HEAP_IS_V101(family)?(r4)+32u:(r4)+31u)&~31u)
+/* The initializer offset of the direct allocators' three identity literals
+ * (begin, begin copy, bytes): 1.35's at +0x14C, 1.01's at +0x148. */
+#define KUI_VMU_NATIVE_HEAP_IDENTITY_AT(family) (KUI_VMU_NATIVE_HEAP_IS_V101(family)?0x148u:0x14cu)
+/* The release entry's address mod 4: 2 for 1.01, else 0 (the initializer
+ * is 0 mod 4 for every family). */
+#define KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(family) (KUI_VMU_NATIVE_HEAP_IS_V101(family)?2u:0u)
+/* A direct allocator: no dispatch cell or table (1.35, and 1.01). */
+#define KUI_VMU_NATIVE_HEAP_IS_DIRECT(family) \
+    ((family)==KUI_VMU_NATIVE_HEAP_DIRECT32 || KUI_VMU_NATIVE_HEAP_IS_V101(family))
+#else
+/* Without the switch, today's expressions. */
+#define KUI_VMU_NATIVE_HEAP_IS_V101(family) 0
+#define KUI_VMU_NATIVE_HEAP_POOL_BEGIN(family,r4) (((r4)+31u)&~31u)
+#define KUI_VMU_NATIVE_HEAP_IDENTITY_AT(family) 0x14cu
+#define KUI_VMU_NATIVE_HEAP_IS_DIRECT(family) ((family)==KUI_VMU_NATIVE_HEAP_DIRECT32)
+#endif
 #define KUI_VMU_NATIVE_HEAP_FREE_LIMIT 1024u
 enum kui_vmu_native_heap_result {
     KUI_VMU_NATIVE_HEAP_NONE=0, KUI_VMU_NATIVE_HEAP_FOUND=1,

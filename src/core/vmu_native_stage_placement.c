@@ -37,7 +37,12 @@ static bool allocator_state_excludes_stage(const struct kui_vmu_native_heap *hea
         return heap->sentinel>=4u &&
             excludes_stage(heap->sentinel-4u,0x34u,stage,stage_end) &&
             excludes_stage(heap->dispatch_table,8u,stage,stage_end);
-    if(heap->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && heap->layout==KUI_VMU_NATIVE_HEAP_DIRECT)
+    /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4) is direct too. */
+    if((heap->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && heap->layout==KUI_VMU_NATIVE_HEAP_DIRECT)
+#if KUI_NATIVE_PD107
+       || (heap->family==KUI_VMU_NATIVE_HEAP_V101 && heap->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101)
+#endif
+       )
         return !heap->dispatch_cell && !heap->dispatch_table &&
             excludes_stage(heap->sentinel,0x30u,stage,stage_end);
     return false;

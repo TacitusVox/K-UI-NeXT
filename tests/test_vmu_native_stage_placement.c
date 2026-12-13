@@ -52,7 +52,12 @@ static bool oracle(const struct kui_vmu_native_heap *h,uint32_t image,uint32_t s
         if(h->sentinel<4u) return false;
         address[1]=h->sentinel-4u;length[1]=0x34u;
         address[2]=h->dispatch_table;length[2]=8u;count=3u;
-    } else if(h->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && h->layout==KUI_VMU_NATIVE_HEAP_DIRECT) {
+    } else if((h->family==KUI_VMU_NATIVE_HEAP_DIRECT32 && h->layout==KUI_VMU_NATIVE_HEAP_DIRECT)
+#if KUI_NATIVE_PD107
+              /* syMalloc 1.01: the direct footprint, the sentinel's 0x30 bytes. */
+              || (h->family==KUI_VMU_NATIVE_HEAP_V101 && h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101)
+#endif
+              ) {
         if(h->dispatch_cell || h->dispatch_table) return false;
         address[1]=h->sentinel;length[1]=0x30u;count=2u;
     } else return false;
@@ -152,6 +157,41 @@ static void v201_cases(void) {
     CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
     h.family=KUI_VMU_NATIVE_HEAP_TAIL32;h.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V201;
     CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,0x400000u));
+}
+#endif
+#if KUI_NATIVE_PD107
+/* docs/cdda-early-sdk-pd107-spec.md 3.4: (7,4) is placed as the direct
+ * family, the sentinel's 0x30 bytes and no dispatch cell or table. */
+static void v101_cases(void) {
+    struct kui_vmu_native_heap h=fixture();
+    h.family=KUI_VMU_NATIVE_HEAP_V101;h.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V101;
+    h.dispatch_cell=h.dispatch_table=0u;
+    const uint32_t stage=UINT32_C(0x0ce00000),limit=UINT32_C(0x0ce40000);
+    const uint32_t arena=UINT32_C(0x0cc00000),bytes=UINT32_C(0x400000);
+    for(unsigned a=0;a<3u;a++) for(unsigned b=0;b<3u;b++) for(unsigned c=0;c<3u;c++) {
+        h.sentinel=UINT32_C(0x0c280040)|areas[c];
+        CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage|areas[a],limit|areas[a],arena|areas[b],bytes));
+        for(int d=-64;d<=64;d++) {
+            h.sentinel=(stage+(uint32_t)d)|areas[c];
+            compare(&h,0x100000u,stage|areas[a],limit|areas[a],arena|areas[b],bytes);
+            h.sentinel=(limit+(uint32_t)d)|areas[c];
+            compare(&h,0x100000u,stage|areas[a],limit|areas[a],arena|areas[b],bytes);
+        }
+    }
+    h.sentinel=limit;CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,bytes));
+    h.sentinel=limit-1u;CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,bytes));
+    h.sentinel=stage-0x30u;CHECK(kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,bytes));
+    h.sentinel++;CHECK(!kui_vmu_native_stage_allocation_safe(&h,0x100000u,stage,limit,arena,bytes));
+    h.sentinel=UINT32_C(0x0c280040);
+    /* A dispatch word, or a mixed pair, refuses. */
+    struct kui_vmu_native_heap bad=h;bad.dispatch_cell=h.sentinel-4u;
+    CHECK(!kui_vmu_native_stage_allocation_safe(&bad,0x100000u,stage,limit,arena,bytes));
+    bad=h;bad.dispatch_table=UINT32_C(0x0c170000);
+    CHECK(!kui_vmu_native_stage_allocation_safe(&bad,0x100000u,stage,limit,arena,bytes));
+    bad=h;bad.layout=KUI_VMU_NATIVE_HEAP_DIRECT;
+    CHECK(!kui_vmu_native_stage_allocation_safe(&bad,0x100000u,stage,limit,arena,bytes));
+    bad=h;bad.family=KUI_VMU_NATIVE_HEAP_DIRECT32;
+    CHECK(!kui_vmu_native_stage_allocation_safe(&bad,0x100000u,stage,limit,arena,bytes));
 }
 #endif
 static void malformed(void) {
@@ -307,6 +347,9 @@ int main(int argc,char **argv) {
     direct_cases();boundaries();malformed();direct32_cases();arena_cases();
 #if KUI_NATIVE_HEAP_V201
     v201_cases();
+#endif
+#if KUI_NATIVE_PD107
+    v101_cases();
 #endif
     for(int i=1;i<argc;i++) actual_record(argv[i]);
     printf("Native temporary-stage placement: %u checks passed%s\n",checks,argc>1?" including actual cached heap geometry":"");

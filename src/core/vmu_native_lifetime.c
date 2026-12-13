@@ -88,10 +88,19 @@ bool kui_vmu_native_lifetime_prepare(struct kui_vmu_native_lifetime_plan *out,
         p.identity[0]=(struct kui_vmu_native_lifetime_witness){h->begin_cell,lease->begin};
         p.identity[1]=(struct kui_vmu_native_lifetime_witness){h->begin_copy_cell,lease->begin};
         p.identity[2]=(struct kui_vmu_native_lifetime_witness){h->bytes_cell,lease->heap_bytes};
+#if KUI_NATIVE_PD107
+        /* syMalloc 1.01's three literals are at +0x148 (pd 1.07 spec 3.4). */
+        if(KUI_VMU_NATIVE_HEAP_IS_DIRECT(h->family)) {
+            const uint32_t at=h->initializer+KUI_VMU_NATIVE_HEAP_IDENTITY_AT(h->family);
+            p.identity[3]=(struct kui_vmu_native_lifetime_witness){at,h->begin_cell};
+            p.identity[4]=(struct kui_vmu_native_lifetime_witness){at+4u,h->begin_copy_cell};
+            p.identity[5]=(struct kui_vmu_native_lifetime_witness){at+8u,h->bytes_cell};
+#else
         if(h->family==KUI_VMU_NATIVE_HEAP_DIRECT32) {
             p.identity[3]=(struct kui_vmu_native_lifetime_witness){h->initializer+0x14cu,h->begin_cell};
             p.identity[4]=(struct kui_vmu_native_lifetime_witness){h->initializer+0x150u,h->begin_copy_cell};
             p.identity[5]=(struct kui_vmu_native_lifetime_witness){h->initializer+0x154u,h->bytes_cell};
+#endif
         } else {
             p.identity[3]=(struct kui_vmu_native_lifetime_witness){h->dispatch_cell,h->dispatch_table};
             p.identity[4]=(struct kui_vmu_native_lifetime_witness){h->dispatch_table,h->allocate};

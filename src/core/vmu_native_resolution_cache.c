@@ -163,6 +163,13 @@ static bool heap_schema(const struct kui_vmu_native_resolution *r) {
      * absent dispatch words must have the direct family's exact geometry. */
     if(h->family==KUI_VMU_NATIVE_HEAP_DIRECT32)
         return kui_vmu_native_heap_metadata_valid(h) && h->initializer_slot;
+#if KUI_NATIVE_PD107
+    /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): its own family
+     * and layout, its slot, and a direct start-up call only. */
+    if(h->family==KUI_VMU_NATIVE_HEAP_V101)
+        return h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101 && kui_vmu_native_heap_metadata_valid(h) &&
+            h->initializer_slot && !kui_vmu_native_heap_call_is_tail(h,&r->call);
+#endif
 #if KUI_NATIVE_HEAP_V201
     /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.3): its own family and
      * layout, its slot, and a direct start-up call only. A tail-form call
@@ -358,9 +365,18 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
        )
 #endif
        ||
+#if KUI_NATIVE_PD107
+       /* syMalloc 1.01's release sits at 2 mod 4 (pd 1.07 spec 3.4) and
+        * saves its mask in R5, as 2.01's. */
+       (r->heap.initializer&3u) || (r->heap.release&3u)!=KUI_VMU_NATIVE_HEAP_RELEASE_PHASE(r->heap.family) ||
+       !release_window(image,n,load,r->heap.release
+           HEAP_V201_ARG(KUI_VMU_NATIVE_HEAP_IS_V201(r->heap.family) ||
+                         KUI_VMU_NATIVE_HEAP_IS_V101(r->heap.family)?0x6503u:0x6703u))) return false;
+#else
        ((r->heap.initializer|r->heap.release)&3u) ||
        !release_window(image,n,load,r->heap.release
            HEAP_V201_ARG(KUI_VMU_NATIVE_HEAP_IS_V201(r->heap.family)?0x6503u:0x6703u))) return false;
+#endif
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call)) return false;
     const struct kui_vmu_native_patch_window windows[]={
