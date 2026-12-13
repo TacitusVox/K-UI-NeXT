@@ -153,3 +153,42 @@ checks the Diagnostics first line names `daa1ec0316e1` first.
   programs.
 - Everything under "Not established" in the spec and the build record
   stands.
+
+## Console result, 12 December 2026
+
+The owner ran the round with K-UI `daa1ec0316e1` (Diagnostics log line
+1) and reader `2e92c839c1aa` (every slot and the stop page). Evidence:
+[console-2026-12-12/](evidence/cdda-early-sdk-round-1/console-2026-12-12/)
+(STREAM.TXT ID `61D7A3B57C0C349DC0394FBFCF575429`, 3 of 100 slots; the
+Diagnostics log; both decoded). The owner's photo of the stop page is
+not committed; its text is copied below.
+
+| Run | Disc | Result |
+|---|---|---|
+| 1 | Wetrix+ (U, T8111N) | **Plays with music** [console]. 99.8 s heard, 0 rings dry; MANATEE 1.01.3B on ports 61 and 62; 7.0% of blocks rebuilt, 464 overruns (4.6 a second) |
+| 2 | CART Flag to Flag (U, MK-51007) | **Stops before the game**, twice (slots 1 and 2). Page: phase 0A, detail 07; SDK SUBMIT 8C074E92, INITIALIZER 8C091748, SLOT 8C01E20C, ALLOCATE 8C0917F6, ENTRY HEAP 8C366420 / 00C99BE0, ALLOCATED PAYLOAD 0C366440, ORIGINAL RETURN 8C01E158 |
+| 3 | Motto Pro Yakyuu Team o Tsukurou (J, HDR-0092) | Not one of the round's discs (run 3 named 923 and 927). K-UI refused it before launch: "SDK pool 512 KiB cannot spare the 284 KiB lease", exit rule family 12. It plays with CD music Off [owner] |
+| C1-C3 | Controls | Not run: no slot holds them |
+
+**CART's stop [code].** Phase 0A detail 07 is
+`vmu_native_sdk_sci_route_stage.inc:110`: the stage's table route
+returned −1 (refused), not 0 (not found). K-UI's family-4 record
+replayed, so the driver side reached the stage. On the host the table
+rule gives 1 for CART's file (build check 3). What is left is one of
+the live comparisons in `kui_native_sdk_sci_route_discover`
+(`src/core/native_sdk_sci_route.c:164-185`): the INTEVT stub at
+VBR+0x600, the common handler, the default handler, or the ERI and RXI
+entries at VBR+0x25C and 0x260.
+
+**The lead [record].** The F-1 study's start-order model
+(`evidence/cdda-f1-study-2026-12-11/start-order.jsonl`) found that at
+the memory set-up call the image in memory no longer equals the file
+for CART (455) and Super Speed Racing (1280), and does for both
+Wetrix+ discs. The early-SDK study carried that flag in `tally.txt`
+("live=file False") but did not name it as a risk. Which words change,
+and whether they fall in the compared code, is not established.
+Super Speed Racing was not run; it is expected to stop the same way
+[inference].
+
+**Not established.** Which comparison fails; why the image changes;
+the controls on this reader; Super Speed Racing; the one-track discs.

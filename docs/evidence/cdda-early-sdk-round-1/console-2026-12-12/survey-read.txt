@@ -1,0 +1,4 @@
+docs/evidence/cdda-early-sdk-round-1/console-2026-12-12/STREAM.TXT: ID 61D7A3B57C0C349DC0394FBFCF575429, 3 of 100 slots used
+slot 000: report saved: T8111N WETRIXPLUS (build 2e92c839c1aa; source 1; tracks 13, CD music tracks 9); cleared 8C178520-8CE00000 in 10 VB
+slot 001: launched, no report saved: MK-51007 CART RACING (build 2e92c839c1aa; source 1; tracks 24, CD music tracks 20); cleared 8C139D24-8CE00000 in 10 VB
+slot 002: launched, no report saved: MK-51007 CART RACING (build 2e92c839c1aa; source 1; tracks 24, CD music tracks 20); cleared 8C139D24-8CE00000 in 11 VB
