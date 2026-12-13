@@ -161,14 +161,22 @@ its decode, the pages copied from the photos; photos not committed).
     `00000001`, SP `8C007F7C`, FROM `8C005A54`.
 - [console] STREAM.TXT (ID D78737637878C88594BF7413328DD1C8): both
   launches record build `8f3c7caca525`; "no report saved" for either.
-- [code] Code 0x100 is the reader's caught exit
-  (`src/loader/vmu_native_passive.c:1593`): the game reached the
-  system exit and the low resident's hook caught it. The table check
-  (round 1's 0A/07) passed in both games. The page's second-page
-  "LINE NOT IN RAM" decoding was written for Kanon and says nothing here.
-- [inference] Both games use the nesting handler; Wetrix+ (plain mode,
-  same driver family) plays. The lead is the reader's controller hook
-  or callback under nesting mode. Not established.
+- [code] The table check (round 1's 0A/07) passed in both games.
+- **Corrected 13 December** (first written 12-13 December as "the game
+  reached the system exit and the low resident's hook caught it"; that
+  was wrong). [code] Code 0x100 is only the page's default when the
+  worker holds no error (`vmu_native_passive.c:1945`). SP `8C007F7C`
+  fits one caller only: the reader's own GD service stop,
+  `report_fault()` in `kui_retail_resident_dispatch` (`jsr` at
+  `8C006EA6`). A real caught exit shows SP `AC007FB8`. So the reader
+  stopped both games on a failed image read or a refused disc request;
+  the page cannot say which. The register row and dump are stale RAM.
+  Diagnosis: [cdda-early-sdk-cart-exit-diagnosis.md](cdda-early-sdk-cart-exit-diagnosis.md).
+  `docs/freestyle-low-keep-result.md` decoded the same page shape on
+  9 December.
+- [inference] The nesting-mode lead given at first is refuted as stated
+  (no exit was taken). Whether nesting mode causes failed card fetches
+  is neither shown nor excluded.
 - Controls: not run this round.
 - Not accepted. The accepted pair stays reader `2e92c839c1aa` with
   K-UI `daa1ec0316e1`; the CONTROL reader in the ZIP puts it back.
@@ -177,8 +185,9 @@ its decode, the pages copied from the photos; photos not committed).
   established" list named nesting and nested interrupts, but the round
   was asked for without saying plainly that CART could stop at this
   step.
-- Next: a diagnosis of the caught exit, no build. Model not yet chosen
-  by the owner.
+- Next: the diagnosis (13 December, linked above) names one no-build
+  run (CART with CD music Off) and one small page build that settles
+  the cause. Neither is requested yet.
 
 ## Not established
 
