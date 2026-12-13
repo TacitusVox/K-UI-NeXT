@@ -831,6 +831,15 @@ build/test-retail-cursor: tests/test_retail_cursor.c src/core/retail_cursor.c sr
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/retail_cursor.c src/core/retail_image.c tests/test_retail_cursor.c -o $@
 
+# docs/cdda-early-sdk-cart-stop-page-spec.md 5.7: the GD stop page's check
+# rule. Standalone, not part of test.
+build/test-toy-gd-stop-which: tests/test_toy_gd_stop_which.c src/loader/toy_gd_stop_which.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/loader tests/test_toy_gd_stop_which.c -o $@
+.PHONY: test-toy-gd-stop-which
+test-toy-gd-stop-which: build/test-toy-gd-stop-which
+	./build/test-toy-gd-stop-which
+
 build/test-sci-stream: tests/test_sci_stream.c tests/sci_stream_model.h src/loader/sci_stream.c src/loader/sci_stream.h src/loader/sd_reader.h src/loader/sci_sd_bus.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -DKUI_SCI_STREAM_TEST=1 -Iinclude -Isrc/loader src/loader/sci_stream.c tests/test_sci_stream.c -o $@

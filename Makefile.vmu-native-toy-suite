@@ -112,6 +112,7 @@ TOY_CDDA_WAIT_ALL ?= 0
 # the comparison sub-builds, which are started without these variables.
 TOY_EXIT_RULE_FORMS ?= 0
 TOY_EXIT_STACK ?= 0
+TOY_GD_STOP_PAGE ?= 0
 TOY_LEFTOVER_CLEAR ?= 0
 TOY_LOW_CHECK ?= 0
 TOY_LOW_REPAIR ?= 0
@@ -845,6 +846,16 @@ FLAGS += -DKUI_TOY_EXIT_STACK=1
 NATIVE_FLAGS += -DKUI_TOY_EXIT_STACK=1
 else ifneq ($(TOY_EXIT_STACK),0)
 $(error TOY_EXIT_STACK must be 0 or 1)
+endif
+ifeq ($(TOY_GD_STOP_PAGE),1)
+# Diagnostic of 13 December (docs/cdda-early-sdk-cart-stop-page-spec.md):
+# a GD service stop prints the service's words, not the stale stack row.
+ifneq ($(TOY_EXIT_STACK),1)
+$(error TOY_GD_STOP_PAGE needs TOY_EXIT_STACK=1)
+endif
+NATIVE_FLAGS += -DKUI_TOY_GD_STOP_PAGE=1
+else ifneq ($(TOY_GD_STOP_PAGE),0)
+$(error TOY_GD_STOP_PAGE must be 0 or 1)
 endif
 ifeq ($(TOY_CDDA_SURVEY),1)
 # Test 84 (SURVEY): while the drive plays, the worker's heartbeat reads the

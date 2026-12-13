@@ -1619,9 +1619,116 @@ static void toy_exit_byte_rows(const uint8_t *bytes) {
         retail_display_line(line);
     }
 }
+#if KUI_TOY_GD_STOP_PAGE
+#if !KUI_TOY_EXIT_STACK || !KUI_NATIVE_READER_DIAGNOSTIC || \
+    !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_TOY_SUITE_MODE
+#error "KUI_TOY_GD_STOP_PAGE needs the exit stack page, the reader diagnostic and the toy suite"
+#endif
+#include "toy_gd_stop_which.h"
+/* Diagnostic of 13 December (docs/cdda-early-sdk-cart-stop-page-spec.md):
+ * when the low resident's GD dispatch stops the game, the page prints the
+ * GD service's words in place of the stale register rows. The worker sees
+ * the region through its own flags: every offset read here must equal the
+ * resident's linked layout
+ * (docs/evidence/cdda-early-sdk-cart-disc-stop-2026-12-13/region_offsets.txt). */
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.lba) == 0x28C, "engine.cursor.lba");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.done) == 0x298, "engine.cursor.done");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.offset) == 0x29C, "engine.cursor.offset");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.track) == 0x2A0, "engine.cursor.track");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.cursor.block) == 0x2A4, "engine.cursor.block");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.active) == 0x2BC, "engine.active");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.failed) == 0x2C0, "engine.failed");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.opened) == 0x2C4, "engine.opened");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.retries) == 0x2C8, "engine.retries");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, engine.native_loan_state) == 0x2F4, "engine.native_loan_state");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.command) == 0x350, "shared.service.command");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.error) == 0x36C, "shared.service.error");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.pending) == 0x370, "shared.service.pending");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.executing) == 0x374, "shared.service.executing");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.outputs) == 0x394, "shared.service.outputs");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.status) == 0x3A8, "shared.service.status");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.calls) == 0x3B0, "shared.service.diag.calls");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.requests) == 0x3B4, "shared.service.diag.requests");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.rejected) == 0x3C4, "shared.service.diag.rejected");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_function) == 0x3C8, "shared.service.diag.last_function");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_command) == 0x3CC, "shared.service.diag.last_command");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_lba) == 0x3D0, "shared.service.diag.last_lba");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_count) == 0x3D4, "shared.service.diag.last_count");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_destination) == 0x3D8, "shared.service.diag.last_destination");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.service.diag.last_result) == 0x3E0, "shared.service.diag.last_result");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.state) == 0x470, "shared.stream.state");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.toy_suite_active) == 0x4AD, "shared.stream.toy_suite_active");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.blocks) == 0x4B0, "shared.stream.stats.blocks");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.overruns) == 0x4C0, "shared.stream.stats.overruns");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.crc_errors) == 0x4C4, "shared.stream.stats.crc_errors");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.stream.stats.token_errors) == 0x4C8, "shared.stream.stats.token_errors");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.port.acquired) == 0x4EB, "shared.port.acquired");
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type, shared.port.fault) == 0x4EC, "shared.port.fault");
+/* Words in memory order, five to a line, through the cached alias. */
+static void toy_gd_word_rows(uint32_t address,unsigned count) {
+    const uint32_t *words=(const uint32_t *)(uintptr_t)
+        ((address&UINT32_C(0x1fffffff))|UINT32_C(0x80000000));
+    for(unsigned i=0u;i<count;i+=5u) {
+        char line[48],*out=line;
+        for(unsigned k=i;k<i+5u && k<count;k++) {
+            uint32_t value=words[k];
+            for(unsigned d=0u;d<8u;d++) *out++="0123456789ABCDEF"[(value>>(28u-4u*d))&15u];
+            *out++=' ';
+        }
+        out[-1]=0;
+        retail_display_line(line);
+    }
+}
+/* Only the dispatch's stop: a caught 0x100 on the low hook stack (saved)
+ * with SP in the cached alias (8C007F7C), not a hooked game exit on the
+ * return hook's uncached stack (AC007FB8). 12 lines on each page. */
+static bool toy_gd_stop_rows(unsigned page,uint32_t sp) {
+    const kui_retail_async_region_type *r=reader_capture_region();
+    if(!r || (sp&UINT32_C(0xe0000000))!=UINT32_C(0x80000000) || !toy_exit_saved())
+        return false;
+    const struct kui_retail_gd *s=&r->shared.service;
+    const struct kui_retail_async *e=&r->engine;
+    const struct kui_sci_stream_state *st=&r->shared.stream;
+    if(!page) {
+        retail_display_values("WHICH FN CMD RESULT ERROR",(uint32_t[5]){
+            kui_toy_gd_stop_which(s->error,r->shared.stream.toy_suite_active,s->diag.last_function,
+                s->command,(int32_t)s->diag.last_result),
+            s->diag.last_function,s->diag.last_command,(uint32_t)s->diag.last_result,s->error},5u);
+        retail_display_values("LBA COUNT DEST OWNED BUSY",(uint32_t[5]){
+            s->diag.last_lba,s->diag.last_count,s->diag.last_destination,s->command,
+            s->pending|s->executing<<8},5u);
+        retail_display_values("OUT0 OUT1 OUT2 OUT3 STATUS",(uint32_t[5]){
+            s->outputs[0],s->outputs[1],s->outputs[2],s->outputs[3],(uint32_t)s->status},5u);
+        retail_display_values("FAILED TRIES OPEN ACTIVE LOAN",(uint32_t[5]){
+            e->failed,e->retries,e->opened,e->active,e->native_loan_state},5u);
+        retail_display_values("CURSOR DONE OFFSET TRACK BLOCK",(uint32_t[5]){
+            e->cursor.lba,e->cursor.done,e->cursor.offset,e->cursor.track,e->cursor.block},5u);
+        retail_display_values("STATE PORT CRC TOKEN OVERRUN",(uint32_t[5]){
+            st->state,(uint32_t)r->shared.port.acquired|(uint32_t)r->shared.port.fault<<8|
+            (uint32_t)st->toy_suite_active<<16,
+            st->stats.crc_errors,st->stats.token_errors,st->stats.overruns},5u);
+        return true;
+    }
+    retail_display_values("CALLS REQS REJECTED BLOCKS SP",(uint32_t[5]){
+        s->diag.calls,s->diag.requests,s->diag.rejected,st->stats.blocks,kui_toy_exit_witness[1]},5u);
+    retail_display_line("HOOK STACK FROM SP");
+    toy_gd_word_rows(sp,25u);
+    /* The hook's pushes: SP+80 holds the game frame F. */
+    uint32_t frame=*(const uint32_t *)(uintptr_t)(((sp&UINT32_C(0x1fffffff))|UINT32_C(0x80000000))+80u);
+    uint32_t physical=frame&UINT32_C(0x1fffffff);
+    if(!(frame&3u) && physical>=UINT32_C(0x0c008000) && physical<=UINT32_C(0x0cffffc4)) {
+        retail_display_line("GAME FRAME THEN GAME STACK");
+        toy_gd_word_rows(frame,15u);
+    } else retail_display_values("FRAME NOT IN RAM",(uint32_t[1]){frame},1u);
+    return true;
+}
+#endif
 static bool toy_exit_stack_rows(unsigned page) {
     uint32_t sp=kui_toy_exit_witness[1];
     if(state.error!=UINT32_C(0x100) || !sp) return false;
+#if KUI_TOY_GD_STOP_PAGE
+    if(toy_gd_stop_rows(page,sp)) return true;
+#endif
     const uint32_t *saved=toy_exit_saved();
     if(saved) {
         /* Kanon only (docs/cdda-kanon-monaco-diagnosis.md, the third page).
