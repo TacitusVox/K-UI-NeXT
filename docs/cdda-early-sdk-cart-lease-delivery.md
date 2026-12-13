@@ -4,7 +4,7 @@
 Built and packaged 13 December 2026 (CST; packaged 09:40 CST,
 America/Chicago). **Run on the console 13 December: CART (U) and Super
 Speed Racing (J) play with music** ([result](#console-result-13-december-2026)).
-Acceptance is the owner's word; not yet given in those words.
+**Accepted 13 December** ([below](#accepted-13-december-2026)).
 
 - Spec: [cdda-early-sdk-cart-sound-buffer-study.md](cdda-early-sdk-cart-sound-buffer-study.md),
   "Spec: a 0x37000 lease for CART and Super Speed Racing" (F1).
@@ -164,3 +164,13 @@ is `d72ce8cbc8c1` [console, code]. The owner: "Seems that it worked".
 - Not established: loading time with 34 slots (not measured; the owner
   did not report it as slow); play beyond these sessions; saves; Virtual
   VMU On (refused on this route). No control game was run.
+
+## Accepted, 13 December 2026
+
+The owner: "Yes accept it, and build round 2 on Opus high with the
+PenPen memory check first". K-UI `d72ce8cbc8c1` with the CART lease
+reader `be05b52800ec` is accepted; the CD music reader for every other
+game stays `2e92c839c1aa` ([accepted-progress.md](accepted-progress.md)).
+Next: pd 1.07 round 2 ([spec](cdda-early-sdk-pd107-spec.md)), with a
+start-up model run on the three PenPen TriIcelon programs before the
+build.

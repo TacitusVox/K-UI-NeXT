@@ -128,6 +128,30 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CART lease reader and K-UI: on the console 13 December, be05b52800ec with d72ce8cbc8c1, 2026-12-13
+
+Two slots from the CART lease reader `be05b52800ec`, K-UI `d72ce8cbc8c1`
+([delivery and result](cdda-early-sdk-cart-lease-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI sends CART Flag
+to Flag (U) and Super Speed Racing (J), and only those two programs (size
+and CRC-32), to `KUI/apps/games/retail-native-cdda-cart.kui`: the CD
+music reader with a 0x37000 lease (34 read-ahead slots, the 32 KiB ring
+unchanged), the CART table-check fix (`8f3c7cac`) and the GD stop page.
+The 0x47000 lease had starved both games' pools at start-up
+([study](cdda-early-sdk-cart-sound-buffer-study.md)). CART played 51.6 s
+and Super Speed Racing 55.6 s of music, none dry. Not run: a control,
+saves, loading time. The owner: "Yes accept it, and build round 2 on Opus
+high with the PenPen memory check first".
+**K-UI `d72ce8cbc8c1` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256
+`689a70ba4765f2f11184ce17cf714b3b233ff249c1211ca80b980cd72d15a802`,
+payload CRC32 `82D75FCF`); it supersedes `daa1ec0316e1`. **`be05b52800ec`
+is the accepted CART lease reader** (SHA-256
+`7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5`,
+payload CRC32 `248E4A31`), for those two programs only. The CD music
+reader for every other game stays `2e92c839c1aa`. CART Flag to Flag (U)
+and Super Speed Racing (J) count as playable with CD music.
+
 ## CD music reader and K-UI, early SDK round 1: on the console 12 December, 2e92c839c1aa with daa1ec0316e1, 2026-12-12
 
 Six slots from reader `2e92c839c1aa`, K-UI `daa1ec0316e1`
