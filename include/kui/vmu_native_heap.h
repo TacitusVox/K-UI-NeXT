@@ -60,6 +60,39 @@
 #define KUI_VMU_NATIVE_HEAP_IDENTITY_AT(family) 0x14cu
 #define KUI_VMU_NATIVE_HEAP_IS_DIRECT(family) ((family)==KUI_VMU_NATIVE_HEAP_DIRECT32)
 #endif
+/* pd 1.07's RAM-end tolerance (docs/cdda-early-sdk-pd107-round-3-spec.md
+ * 3.2, 3.5, 3.6). The five programs' start-up code makes R4+R5 = 0D000000;
+ * syMalloc 1.01 begins at R4+32 and keeps R5 bytes, so its pool ends at
+ * exactly 0D000020, its last 32-byte unit past main RAM. Only the CD music
+ * reader's stage, worker and entry know it (recipe flag TOY_PD107_RAM_END):
+ * - KUI_VMU_NATIVE_HEAP_RAM_END_POOL: such a pool, family 7 only, with the
+ *   bytes it keeps (R5) and an allowed alias. Nothing beyond 1.01's own 32
+ *   bytes is admitted.
+ * - KUI_VMU_NATIVE_HEAP_POOL_SPAN: a pool's span check, the file's own
+ *   span(begin,bytes), or this rule and the span to the end of RAM
+ *   (bytes-32). The allocator's bytes stay R5 everywhere else.
+ * - The release check's two bounds: a released payload past 0D000000, and a
+ *   free node at or past it, refuse (the body reads through an unbounded
+ *   read; for every pool in RAM, end<=0D000000 already refuses them).
+ * Without the switch each site's macro is today's expression. */
+#if defined(KUI_NATIVE_PD107_RAM_END) && KUI_NATIVE_PD107_RAM_END
+#if !(defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107)
+#error "KUI_NATIVE_PD107_RAM_END needs KUI_NATIVE_PD107 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.3)"
+#endif
+#define KUI_VMU_NATIVE_HEAP_RAM_END_POOL(family,begin,bytes) \
+    (KUI_VMU_NATIVE_HEAP_IS_V101(family) && (bytes)>=64u && \
+     ((begin)&UINT32_C(0x1fffffff))<UINT32_C(0x0d000000) && \
+     (bytes)==UINT32_C(0x0d000020)-((begin)&UINT32_C(0x1fffffff)))
+#define KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,family,begin,bytes) \
+    (span(begin,bytes) || \
+     (KUI_VMU_NATIVE_HEAP_RAM_END_POOL(family,begin,bytes) && span(begin,(bytes)-32u)))
+#define KUI_VMU_NATIVE_HEAP_RELEASE_PAST_RAM(at) (at)>UINT32_C(0x0d000000) ||
+#define KUI_VMU_NATIVE_HEAP_NODE_PAST_RAM(at) (at)>=UINT32_C(0x0d000000) ||
+#else
+#define KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,family,begin,bytes) span(begin,bytes)
+#define KUI_VMU_NATIVE_HEAP_RELEASE_PAST_RAM(at)
+#define KUI_VMU_NATIVE_HEAP_NODE_PAST_RAM(at)
+#endif
 #define KUI_VMU_NATIVE_HEAP_FREE_LIMIT 1024u
 enum kui_vmu_native_heap_result {
     KUI_VMU_NATIVE_HEAP_NONE=0, KUI_VMU_NATIVE_HEAP_FOUND=1,

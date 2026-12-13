@@ -119,6 +119,9 @@ static void no_walk_fixtures(void) {
 int main(void) {
     valid_lists();malformed_lists();intervals();preparation_errors();identity_cases();direct_identity();
     evolution(0u);evolution(UINT32_C(0x80000000));evolution(UINT32_C(0xa0000000));
+#if KUI_NATIVE_PD107
+    ram_end_cases();   /* pd 1.07 round 3: with KUI_NATIVE_PD107_RAM_END on and off */
+#endif
     const unsigned fixture_calls=copy_calls;
     long_lists();no_walk_fixtures();
     CHECK(fixture_calls>0u && no_walk_accepted>0u && no_walk_refused>0u);

@@ -225,7 +225,15 @@ _start:
 #include "kui/native_exit_rule_capability.h"
     .section .armada_all_on_capability,"a"
     .ascii KUI_NATIVE_EXIT_RULE_MAGIC
-#if KUI_NATIVE_PD107
+#if KUI_NATIVE_PD107_RAM_END && !KUI_NATIVE_PD107
+#error "KUI_NATIVE_PD107_RAM_END needs KUI_NATIVE_PD107 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.3)"
+#endif
+#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END
+    /* Bit 27 as well: the RAM-end tolerance, a syMalloc 1.01 pool that
+     * ends exactly at 0D000020 (docs/cdda-early-sdk-pd107-round-3-spec.md
+     * 3.6). The word is 0xF80003FF. */
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT
+#elif KUI_NATIVE_PD107
     /* Bit 28 as well: pd 1.07 records (driver family 5, heap family 7,
      * exit family 21: docs/cdda-early-sdk-pd107-spec.md 3.8). The reader
      * bits are 0x3ff with it (family 21, bit 9). */

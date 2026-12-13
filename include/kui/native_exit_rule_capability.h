@@ -87,6 +87,11 @@
 #ifndef KUI_NATIVE_PD107_ALLOWED
 #define KUI_NATIVE_PD107_ALLOWED 0
 #endif
+/* docs/cdda-early-sdk-pd107-round-3-spec.md 3.3: bit 27 of the same word
+ * says the reader checks a syMalloc 1.01 pool that ends exactly at 0D000020
+ * (R4+R5 = 0D000000) up to the end of RAM: the RAM-end tolerance
+ * (KUI_NATIVE_PD107_RAM_END). It is not an exit family. */
+#define KUI_NATIVE_PD107_RAM_END_BIT 0x08000000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

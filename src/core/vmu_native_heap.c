@@ -778,7 +778,7 @@ static bool identity(const struct kui_vmu_native_heap_lease *l,
     uint32_t control=phys(h->sentinel)-(KUI_VMU_NATIVE_HEAP_IS_DIRECT(h->family)?0u:4u);
     return metadata(h) && l->version==KUI_VMU_NATIVE_HEAP_VERSION && l->bytes==sizeof(*l) &&
         initializations==1u && l->initializations==1u && !(l->begin&31u) &&
-        !(l->heap_bytes&31u) && span(l->begin,l->heap_bytes) &&
+        !(l->heap_bytes&31u) && KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,h->family,l->begin,l->heap_bytes) &&
         l->lease_bytes && !(l->lease_bytes&31u) && l->heap_bytes>=64u &&
         l->lease_bytes<=l->heap_bytes-64u && l->units==l->lease_bytes/32u+1u &&
         l->remaining==l->heap_bytes/32u-l->units &&
@@ -820,7 +820,8 @@ bool kui_vmu_native_heap_fresh(const struct kui_vmu_native_heap *h,
     if(h) l.owner=*h;
     l.version=KUI_VMU_NATIVE_HEAP_VERSION;l.bytes=sizeof(l);l.phase=1u;
     l.initializations=initializations;l.begin=begin;l.heap_bytes=bytes;l.lease_bytes=lease_bytes;
-    if(bytes>=64u && lease_bytes && !(lease_bytes&31u) && lease_bytes<=bytes-64u && span(begin,bytes)) {
+    if(bytes>=64u && lease_bytes && !(lease_bytes&31u) && lease_bytes<=bytes-64u &&
+       KUI_VMU_NATIVE_HEAP_POOL_SPAN(span,l.owner.family,begin,bytes)) {
         l.units=lease_bytes/32u+1u;l.remaining=bytes/32u-l.units;
         l.payload=begin+bytes-lease_bytes;l.header=l.payload-32u;
     }

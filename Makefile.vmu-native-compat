@@ -226,6 +226,13 @@ native-lifetime-prepared-host-tests:
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_lifetime_prepared.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared
+	# docs/cdda-early-sdk-pd107-round-3-spec.md check 3: syMalloc 1.01's pool to 0D000020, refused and admitted.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) tests/test_vmu_native_lifetime_prepared.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared-pd107
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/test_vmu_native_lifetime_prepared.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-lifetime-prepared-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-lifetime-prepared-ramend
 
 # docs/cdda-unreal-round-3.md section 7: UT's free check copy against the canonical body.
 native-heap-restart-free-host-tests:
@@ -233,6 +240,13 @@ native-heap-restart-free-host-tests:
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/native_heap_restart/free_differential.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free
+	# docs/cdda-early-sdk-pd107-round-3-spec.md 3.6: the copy against the body with the RAM-end switch off and on.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) tests/native_heap_restart/free_differential.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free-pd107
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/native_heap_restart/free_differential.c \
+	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-restart-free-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-restart-free-ramend
 
 native-lease-alias-host-tests:
 	@mkdir -p $(BUILD)
@@ -271,6 +285,13 @@ native-placement-host-tests: $(BUILD)/stage.elf $(BUILD)/native-worker.bin
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 $(PD107_HOST_FLAGS) tests/test_vmu_native_stage_bottom.c \
 	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom-pd107
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom-pd107
+	# docs/cdda-early-sdk-pd107-round-3-spec.md check 3: both again with the RAM-end tolerance.
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/test_vmu_native_stage_placement.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-placement-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-placement-ramend tests/fixtures/native-cache/ps2.nvr
+	$(HOST_CC) $(PASSIVE_HOST_FLAGS) -DKUI_NATIVE_DUAL_READERS=1 $(PD107_HOST_FLAGS) -DKUI_NATIVE_PD107_RAM_END=1 tests/test_vmu_native_stage_bottom.c \
+	 src/core/vmu_native_stage_placement.c -o $(BUILD)/test-stage-bottom-ramend
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-stage-bottom-ramend
 	$(HOST_CC) $(PASSIVE_HOST_FLAGS) tests/test_vmu_native_heap_bottom.c \
 	 src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $(BUILD)/test-heap-bottom
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/test-heap-bottom

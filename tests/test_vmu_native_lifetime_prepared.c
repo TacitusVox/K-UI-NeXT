@@ -305,12 +305,99 @@ static void direct_identity(void) {
         compare(candidate,NULL,0u,true);compare(0u,NULL,0u,true);
     }
 }
+#if KUI_NATIVE_PD107
+/* docs/cdda-early-sdk-pd107-round-3-spec.md 3.6 and check 3: a syMalloc 1.01
+ * pool that ends at exactly 0D000020 (Incoming: 8CAF7D60 + 0x5082C0), with
+ * the bottom lease (0x47000) and the game's top block at 8CFFC000, its
+ * bytes to 0D000020. traced() fails the case on any read at or above
+ * 0D000000. With KUI_NATIVE_PD107_RAM_END the plan is prepared and the
+ * prepared body answers as the generic proof; without it the lease is
+ * refused at preparation, as today. */
+#if defined(KUI_NATIVE_PD107_RAM_END) && KUI_NATIVE_PD107_RAM_END
+#define LIFETIME_RAM_END_ON true
+#else
+#define LIFETIME_RAM_END_ON false
+#endif
+/* The worker's and the stage's readers refuse a word past RAM. */
+static bool read_word_in_ram(void *context,uint32_t address,uint32_t *value) {
+    if(physical(address)>UINT32_C(0x0cfffffc)) return false;
+    return read_word(context,address,value);
+}
+static void ram_end_fixture(uint32_t alias,uint32_t top_units) {
+    memset(memory,0,sizeof(memory));memset(&lease,0,sizeof(lease));used=reads=fail_read=0u;
+    struct kui_vmu_native_heap *h=&lease.owner;
+    *h=(struct kui_vmu_native_heap){.version=1u,.bytes=sizeof(*h),.family=KUI_VMU_NATIVE_HEAP_V101,
+        .layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V101,.image_bytes=UINT32_C(0x200000),.load=UINT32_C(0x8c010000),
+        .initializer=UINT32_C(0x8c012000),.allocate=UINT32_C(0x8c0120aa),.release=UINT32_C(0x8c012166),
+        .sentinel=UINT32_C(0x0c500000),.cursor_cell=UINT32_C(0x0c500020),
+        .begin_cell=UINT32_C(0x0c500024),.bytes_cell=UINT32_C(0x0c500028),.begin_copy_cell=UINT32_C(0x0c50002c)};
+    lease.version=1u;lease.bytes=sizeof(lease);lease.phase=2u;lease.initializations=1u;
+    lease.begin=alias|UINT32_C(0x0caf7d60);lease.heap_bytes=UINT32_C(0x5082c0);
+    lease.lease_bytes=UINT32_C(0x47000);lease.header=lease.begin;lease.payload=lease.begin+32u;
+    lease.units=UINT32_C(0x47000)/32u+1u;lease.remaining=lease.heap_bytes/32u-lease.units;
+    const uint32_t upper=lease.payload+lease.lease_bytes,top=alias|UINT32_C(0x0cffc000);
+    candidate=top+32u;
+    put(h->begin_cell,lease.begin);put(h->begin_copy_cell,lease.begin);put(h->bytes_cell,lease.heap_bytes);
+    put(h->initializer+0x148u,h->begin_cell);put(h->initializer+0x14cu,h->begin_copy_cell);
+    put(h->initializer+0x150u,h->bytes_cell);
+    put(h->sentinel,upper);put(h->sentinel+4u,0u);put(h->cursor_cell,h->sentinel);
+    put(lease.header+4u,lease.units);
+    put(upper,h->sentinel);put(upper+4u,lease.remaining-top_units);put(top+4u,top_units);
+}
+static void ram_end_cases(void) {
+    static const uint32_t aliases[]={0u,UINT32_C(0x80000000),UINT32_C(0xa0000000)};
+    for(unsigned a=0u;a<3u;a++) {
+        ram_end_fixture(aliases[a],0x201u);
+        CHECK(kui_vmu_native_lifetime_prepare(&plan,&lease,read_word,NULL,1u,NULL,0u)==LIFETIME_RAM_END_ON);
+        if(!LIFETIME_RAM_END_ON) continue;
+        snapshot_bus();
+        CHECK(plan.begin==UINT32_C(0x0caf7d60) && plan.end==UINT32_C(0x0d000020));
+        /* The top block's release: admitted, as the generic proof, at every
+         * read fault refused. */
+        compare(candidate,NULL,0u,true);compare(0u,NULL,0u,true);
+        reads=trace_count=0u;CHECK(prepared(candidate));
+        /* The payload 8D000000, one unit past the pool, the lease's, a
+         * misaligned one: refused by both. */
+        const uint32_t past[]={aliases[a]|UINT32_C(0x0d000000),aliases[a]|UINT32_C(0x0d000040),
+            lease.payload,candidate+4u};
+        for(unsigned i=0u;i<sizeof(past)/sizeof(past[0]);i++) {
+            compare(past[i],NULL,0u,true);reads=trace_count=0u;CHECK(!prepared(past[i]));
+        }
+        /* The payload 8D000020 (a one-unit block at 8D000000): the prepared
+         * body refuses it with no read (its new bound). The generic proof
+         * reads that block's header word, 0D000004, through its reader,
+         * which in the worker and the stage refuses any word past RAM
+         * (spec 3.6); with such a reader it refuses too. */
+        reads=trace_count=0u;CHECK(!prepared(aliases[a]|UINT32_C(0x0d000020)));CHECK(reads==8u);
+        CHECK(!kui_vmu_native_lifetime_release_safe_ranges(&lease,read_word_in_ram,NULL,1u,
+            aliases[a]|UINT32_C(0x0d000020),NULL,0u));
+        /* A free one-unit node at 8D000000 after the top block: refused, no
+         * read past RAM. */
+        ram_end_fixture(aliases[a],0x200u);
+        CHECK(kui_vmu_native_lifetime_prepare(&plan,&lease,read_word,NULL,1u,NULL,0u));
+        put(lease.payload+lease.lease_bytes,aliases[a]|UINT32_C(0x0d000000));
+        compare(candidate,NULL,0u,false);compare(0u,NULL,0u,false);
+        reads=trace_count=0u;CHECK(!prepared(candidate));
+        reads=trace_count=0u;CHECK(!prepared(0u));
+    }
+    /* The same pool ending at 0D000040, and 1.35's family: refused. */
+    ram_end_fixture(0u,0x201u);lease.begin+=32u;
+    CHECK(!kui_vmu_native_lifetime_prepare(&plan,&lease,read_word,NULL,1u,NULL,0u));
+    ram_end_fixture(0u,0x201u);lease.owner.family=KUI_VMU_NATIVE_HEAP_DIRECT32;
+    lease.owner.layout=KUI_VMU_NATIVE_HEAP_DIRECT;
+    lease.owner.allocate=lease.owner.initializer+0xaeu;lease.owner.release=lease.owner.initializer+0x160u;
+    CHECK(!kui_vmu_native_lifetime_prepare(&plan,&lease,read_word,NULL,1u,NULL,0u));
+}
+#endif
 /* tests/native_heap_restart/free_differential.c runs these fixtures on its
  * own copy of the body, from its own main. */
 #ifndef LIFETIME_PREPARED_FIXTURES_ONLY
 int main(void) {
     valid_lists();malformed_lists();intervals();preparation_errors();identity_cases();direct_identity();
     evolution(0u);evolution(UINT32_C(0x80000000));evolution(UINT32_C(0xa0000000));
+#if KUI_NATIVE_PD107
+    ram_end_cases();
+#endif
     printf("Native prepared lifetime: %u checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution\n",checks);
     return 0;
 }

@@ -14,6 +14,15 @@ $(BUILD)/heap: tests/test_vmu_native_heap.c src/core/vmu_native_heap.c src/core/
 $(BUILD)/heap-bottom: tests/test_vmu_native_heap_bottom.c src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc src/core/vmu_native_lifetime.c include/kui/vmu_native_heap.h include/kui/vmu_native_lifetime.h
 	@mkdir -p $(@D)
 	$(HOST_CC) $(HOST_FLAGS) -Iinclude tests/test_vmu_native_heap_bottom.c src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $@
+# docs/cdda-early-sdk-pd107-round-3-spec.md check 3: pd 1.07's RAM-end
+# tolerance, refused without its switch and admitted with it.
+HEAP_BOTTOM_INPUTS := tests/test_vmu_native_heap_bottom.c src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc src/core/vmu_native_lifetime.c include/kui/vmu_native_heap.h include/kui/vmu_native_lifetime.h
+$(BUILD)/heap-bottom-pd107: $(HEAP_BOTTOM_INPUTS)
+	@mkdir -p $(@D)
+	$(HOST_CC) $(HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_PD107=1 -Iinclude tests/test_vmu_native_heap_bottom.c src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $@
+$(BUILD)/heap-bottom-ramend: $(HEAP_BOTTOM_INPUTS)
+	@mkdir -p $(@D)
+	$(HOST_CC) $(HOST_FLAGS) -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -Iinclude tests/test_vmu_native_heap_bottom.c src/core/vmu_native_heap.c src/core/vmu_native_lifetime.c -o $@
 $(BUILD)/heap-bottom-code: tests/test_vmu_native_heap_bottom_code.c src/core/vmu_native_heap.c src/core/vmu_native_heap_bottom_code.inc include/kui/vmu_native_heap.h
 	@mkdir -p $(@D)
 	$(HOST_CC) $(HOST_FLAGS) -Iinclude tests/test_vmu_native_heap_bottom_code.c -o $@
@@ -28,9 +37,11 @@ $(BUILD)/heap-bottom-code-pd107: tests/test_vmu_native_heap_bottom_code.c src/co
 $(BUILD)/heap-budget: tests/test_vmu_native_heap_budget.c src/core/vmu_native_heap_budget.c include/kui/vmu_native_heap_budget.h include/kui/vmu_native_heap.h
 	@mkdir -p $(@D)
 	$(HOST_CC) $(HOST_FLAGS) -Iinclude tests/test_vmu_native_heap_budget.c src/core/vmu_native_heap_budget.c -o $@
-test: $(BUILD)/heap $(BUILD)/heap-bottom $(BUILD)/heap-bottom-code $(BUILD)/heap-bottom-code-v201 $(BUILD)/heap-bottom-code-pd107 $(BUILD)/heap-budget
+test: $(BUILD)/heap $(BUILD)/heap-bottom $(BUILD)/heap-bottom-pd107 $(BUILD)/heap-bottom-ramend $(BUILD)/heap-bottom-code $(BUILD)/heap-bottom-code-v201 $(BUILD)/heap-bottom-code-pd107 $(BUILD)/heap-budget
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-pd107
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-ramend
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code-v201
 	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/heap-bottom-code-pd107
