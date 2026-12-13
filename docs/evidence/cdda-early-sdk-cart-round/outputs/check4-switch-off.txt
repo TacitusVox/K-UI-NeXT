@@ -1,0 +1,15 @@
+builds: new and off by build.sh in a clean worktree at 8f3c7caca5251bce9a90100c39fd212a44d74c67; base by build.sh base in a clean worktree at 28836e051c3f977829bdd14d6fb3ed25eddf8a3f (round 1's source)
+new tree  8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d  build/cart-new/retail-toy-test-105.kui
+new tree  971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701  build/cart-off/retail-toy-test-105.kui
+base tree 2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865  build/esdk-new/retail-toy-test-105.kui
+accepted 87b0cf7e4123 bytes: 971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701
+new source, TOY_EARLY_SDK=0 at label 87b0cf7e4123: PASS, equal
+accepted 2e92c839c1aa bytes: 2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865
+round 1's source, TOY_EARLY_SDK=1 at label 2e92c839c1aa: PASS, equal
+= round 1's evidence copy retail-native-cdda-2e92c839c1aa.kui
+
+Preprocessed source without KUI_NATIVE_SCI_EARLY_LOOP, new (8f3c7cac) against base (28836e05), whitespace removed:
+  native_sdk_sci_family.c [no switches] equal
+  native_sdk_sci_family.c [-DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_EARLY_SDK=1] equal
+  native_sdk_sci_route.c [no switches] equal
+  native_sdk_sci_route.c [-DKUI_NATIVE_SDK_SCI_STRUCTURAL=1 -DKUI_NATIVE_EARLY_SDK=1] equal

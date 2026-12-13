@@ -1,0 +1,23 @@
+moment.txt: equal to the stored file
+set.jsonl: equal to the stored file
+tally.txt: equal to the stored file
+writers.txt: equal to the stored file
+nesting-roles.txt: equal to the stored file
+static-all.txt: equal to the stored file
+all.jsonl: equal to the stored file
+compare.txt: equal to the stored file
+check2 static-all (new source): equal to the stored file
+== 455-MK-51007-CART-RACING at the start-up call 8c091748, early_family() from the new source (switch on)
+{"early_family_file":1,"early_family_live":1,"live_common":"8c0dbc78","live_nesting":"8c0dbdc4","live_selected":"8c0dbdc4","selected_is_nesting":true}
+== 1280-HDR-0013-SUPER-SPEED-RACING at the start-up call 8c0914c8, early_family() from the new source (switch on)
+{"early_family_file":1,"early_family_live":1,"live_common":"8c0db9f8","live_nesting":"8c0dbb44","live_selected":"8c0dbb44","selected_is_nesting":true}
+25de62483c4f91da8e1c541407dc5762efdc84e9f14b55127003d0bcb57eb676  moment.txt
+479a1591b821944fff211a0c860a89ca2eb4a67f7828c091eecf3d3bca3224dd  set.jsonl
+b55244cf3540b96760aa60d5f8f5d7525971b4ace8f9dbdb61b0d4201e5172da  tally.txt
+ba195b02c1fd0bb208f6fdd18d3bdb67005731c50f6047bb89f47f3e11229399  writers.txt
+f66303a5de73db798128c2e8be7b6cc52a99df7955cc052e776fd6b3f43a876b  nesting-roles.txt
+ce518d95bde20b97cef4a3b2cebffb7ac322f273eb988bffb151e41853a86e8b  static-all.txt
+cc90ab69dd56e7aa31fd2d5dcc54fafef0b51c62a8b13cc2ae7a7a0105a12e5e  all.jsonl
+752c643cdc6b976a53ea5915fa43e71f36180ae8bf1ad4edf8b7d87545d2ab85  compare.txt
+ce518d95bde20b97cef4a3b2cebffb7ac322f273eb988bffb151e41853a86e8b  check2-static-all-new.txt
+7097f6471f002fb28036c0f30532f3ae4e6f7a2481912899b719b6e3eba3c26a  check2-live.txt

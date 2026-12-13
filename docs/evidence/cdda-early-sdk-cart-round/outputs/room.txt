@@ -1,0 +1,23 @@
+Spec 3.3 / check 7: the room. Base: round 1's reader rebuilt by build.sh base in a clean worktree at 28836e05 (round 1's source);
+new: build.sh new in a clean worktree at 8f3c7cac.
+== build/esdk-new (in wt-base)
+stage.bin 357864
+  .text      142288 at 8CE00060
+  .rodata    136740 at 8CE22C40
+  .bss       517096 at 8CE57600
+  stage end 8CED59E8
+native-worker.bin 52512
+bss begins ac10cd20; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10f8dc, aligned end ac10f8e0, free to the stack 3940 bytes; placement reproduces the map: yes
+== build/cart-new (in wt-new)
+stage.bin 358116
+  .text      142480 at 8CE00060
+  .rodata    136800 at 8CE22D00
+  .bss       517096 at 8CE57700
+  stage end 8CED5AE8
+native-worker.bin 52512
+bss begins ac10cd20; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10f8dc, aligned end ac10f8e0, free to the stack 3940 bytes; placement reproduces the map: yes
+stage.bin growth: 252 bytes (under the 1 KiB stop)
+native-worker.bin growth: 0 bytes
+native-worker.bin with the label masked: identical

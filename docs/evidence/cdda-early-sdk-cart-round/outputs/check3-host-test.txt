@@ -1,0 +1,13 @@
+$ test (switch on) MONACO --loop CART
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI syInt 1.05 install routine: 4 cases (admitted; 9 loads, reviewed routine, reviewed initializer refused)
+early SDK SCI family: 830881 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ test (switch off) MONACO
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI family: 827803 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ base test and source (switch off) MONACO
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI family: 827803 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0

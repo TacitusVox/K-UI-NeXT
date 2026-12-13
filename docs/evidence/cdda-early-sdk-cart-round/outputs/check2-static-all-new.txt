@@ -1,0 +1,6 @@
+early_family -1                                                                                      10
+early_family 0                                                                                       256
+early_family 1, initializer loop, install window cart, cart-shape literals 9, nesting fp True        31
+early_family 1, initializer reviewed, install window reviewed, cart-shape literals 3, nesting fp True 129
+programs                                                                                             426
+early_family 1, initializer loop, install window cart, cart-shape literals 9, nesting fp True: 032 033 220 235 243 455 573 890 891 922 923 924 927 928 987 1146 1230 1231 1280 1289 1290 1291 1292 1293 1294 1295 1296 1436 1437 1443 1444
