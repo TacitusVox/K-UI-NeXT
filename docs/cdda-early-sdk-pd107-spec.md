@@ -51,7 +51,9 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
   - CART Flag to Flag (U) stops before the game at the stage's table
     route (phase 0A, detail 07). The lead is that CART's image in memory
     no longer equals its file at the heap call.
-  - The controls were not run.
+  - The controls play: KOF Dream Match 1999 (US), POD SpeedZone (US)
+    and Toy Commander (PAL), recorded at `894745d0`, after this spec's
+    source baseline (records only; no source changed) [record].
 - **Conditions before commit 1:**
   1. CART's stop is diagnosed far enough to say whether the cause is
      CART's own image or the table route in general. If it is the route,
@@ -62,8 +64,8 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
      `native_sdk_sci_family.inc:235-238`). In the files all ten name the
      plain handler [count]. If any switches, that program waits for the
      matching install-routine rule.
-  2. Round 1's controls (C1 to C3 below) have run on round 1's reader, or
-     the owner accepts running them in this round only.
+  2. Met: round 1's controls (C1 to C3 below) play on round 1's reader
+     [record: `894745d0`].
 - **What changes if round 1 fails.** If later evidence shows family 4
   does not hold (a control or Super Speed Racing fails in play in a way
   that names family 4), this round waits. Family 5 shares every family-4
@@ -476,7 +478,8 @@ study did not read. The controls as before.
 - Nothing here was built or run on a console.
 - The live image at the heap call, for all ten; CART's cause; whether
   any of the ten selects the nesting handler before its heap call.
-- Round 1's controls on its reader.
+- Whether Toy Commander's higher overrun count in round 1 is that build
+  or run-to-run spread (one run each) [record].
 - Where the release joint is armed relative to 1.01's own entry into
   release's head (3.4).
 - What PenPen keeps above its pool (`8CE40020` to the stage's end

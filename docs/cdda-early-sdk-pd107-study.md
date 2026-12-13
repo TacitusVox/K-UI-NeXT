@@ -10,6 +10,9 @@ The spec it leads to: [cdda-early-sdk-pd107-spec.md](cdda-early-sdk-pd107-spec.m
 Baseline: this repository at `c15eff6668b8`, with round 1's console
 result recorded ([cdda-early-sdk-round-1-delivery.md](cdda-early-sdk-round-1-delivery.md)).
 Round 1's builds: K-UI `daa1ec0316e1`, CD music reader `2e92c839c1aa`.
+Round 1's controls (KOF, POD, Toy Commander PAL) were recorded after
+this baseline, at `894745d0`: all three play [record]. That commit
+changed records only, so no count here changes.
 
 Tags: [program] read in the owner's programs; [code] this repository's
 source; [record] an earlier document; [count] a host count over the 426
@@ -557,7 +560,6 @@ the owner's Fable usage; ask first.
   matters. In particular, whether any of the ten selects syInt's nesting
   handler before its heap call.
 - Whether CART's cause is CART's own or the table route's in general.
-- Round 1's controls on its reader: not run [record].
 - Whether the release hook is armed when 1.01's initializer enters
   release's head (4.2).
 - What PenPen keeps above its pool, inside the stage window (7).

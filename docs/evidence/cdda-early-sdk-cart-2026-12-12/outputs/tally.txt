@@ -1,0 +1,65 @@
+id | pd | reached | differing words | early file/live | live mode | route live | install window, reviewed/cart literals | nesting fp | copy,handler,default,eri/rxi
+032-T9502M-AIRFORCE-DELTA                    | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+033-T9501N-AIRFORCE-DELTA                    | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1107-T38802M-SEVENTH-CROSS                   | 1.07 | no
+1146-6107134-SHUTOKOU-BATTLE                 | 1.09a | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1230-6107181-STAR-GLADIATOR-2                | 1.09 | yes | 84 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1231-T1204M-STAR-GLADIATOR-2                 | 1.09 | yes | 84 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1280-HDR-0013-SUPER-SPEED-RACING             | 1.09 | yes | 5 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VID | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VID | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VID | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VID | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VID | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1294-T1237M-SYDNEY2000                       | 1.09 | yes | 241 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VID | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1296-T36808N-SYDNEY-2000                     | 1.09 | yes | 236 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1315-T20801M-TETRIS-4D                       | 1.07 | no
+1436-MK-51027A-SEGA-DREAMCAST-BROWSER        | 1.09 | no
+1437-MK-51027-SEGA-DREAMCAST-BROWSER         | 1.09 | no
+1443-T40504D-50-WETRIXPLUS                   | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+1444-T8111N-WETRIXPLUS                       | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+220-T9501N-50-DEADLY-SKIES                   | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRA | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+243-T37001M-MY-TRACKMAN                      | 1.09a | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+455-MK-51007-CART-RACING                     | 1.09 | yes | 5 | 1/-1 | nesting | -1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+502-HDR-0004-GODZILLA-GENERATIONS            | 1.07 | no
+573-T-9702N-HYDRO-THUNDER                    | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+583-T15001M-INCOMING                         | 1.07 | no
+753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULAT | 1.07 | no
+868-T17001M-PENPEN-TRIICELON                 | 1.07 | no
+869-6107102-PENPEN-TRIAL-VERSION             | 1.07 | no
+870-T17001M-PENPEN-TRIICELON                 | 1.07 | no
+890-T7005D-50-PLASMA-SWORD                   | 1.09 | yes | 82 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+891-T1207N-PLASMA-SWORD                      | 1.09 | yes | 84 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENB | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBE | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU        | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU     | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU     | 1.09 | yes | 0 | 1/1 | plain | 1 | 98e0abcc8479 3/9 | True | ok,ok,ok,ok
+940-6107109-PUYO4                            | 1.07 | no
+941-HDR-0014-PUYOPUYO4                       | 1.07 | no
+987-T15002M-REDLINE-RACER                    | 1.09 | yes | 0 | 1/1 | plain | -1 | 98e0abcc8479 3/9 | True | FAIL,ok,ok,FAIL
+
+pd 1.07  not reached                          10
+pd 1.09  cart-shape literals 9                27
+pd 1.09  early file 1                         27
+pd 1.09  image changed                        14
+pd 1.09  install window 98e0abcc8479          27
+pd 1.09  live checks all pass                 26
+pd 1.09  mode nesting                         10
+pd 1.09  mode plain                           17
+pd 1.09  nesting fp                           27
+pd 1.09  not reached                          2
+pd 1.09  reached                              27
+pd 1.09  route live -1                        11
+pd 1.09  route live 1                         16
+pd 1.09a cart-shape literals 9                2
+pd 1.09a early file 1                         2
+pd 1.09a image changed                        0
+pd 1.09a install window 98e0abcc8479          2
+pd 1.09a live checks all pass                 2
+pd 1.09a mode plain                           2
+pd 1.09a nesting fp                           2
+pd 1.09a reached                              2
+pd 1.09a route live 1                         2
