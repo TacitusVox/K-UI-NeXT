@@ -256,6 +256,7 @@ static void cdda_describe(const struct kui_runtime_image *staged,const char *out
     printf("STAGED build=%s crc32=%08X payload=%u\n",staged->info.build,(unsigned)staged->info.crc32,(unsigned)n);
     printf("STAGED dual=%d session=%d standalone=%d\n",kui_native_dual_descriptor_find(p,n,NULL),
         kui_native_session_descriptor_find(p,n,NULL),kui_native_standalone_descriptor_find(p,n,NULL));
+    printf("STAGED title=%d\n",kui_native_dual_title_descriptor_find(p,n,NULL));
     for(size_t at=0u;at+KUI_VMU_NATIVE_MODE_BYTES<=n;at++)
         if(!memcmp(p+at,"KUINVM01",8u) && cdda_le32(p+at+8u)==1u && cdda_le32(p+at+12u)==KUI_VMU_NATIVE_MODE_BYTES)
             printf("STAGED mode at=%zu value=%u\n",at,cdda_le32(p+at+16u));

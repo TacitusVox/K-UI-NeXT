@@ -117,10 +117,20 @@ static void native_cache_standalone(const uint8_t *boot,const struct kui_retail_
        kui_native_sdk_sci_family_find(boot,map->boot_bytes,KUI_RETAIL_EXEC_ADDRESS,&family)==1)
         *standalone=true;
 }
+/* The title route (kui/native_background_route.h, the CART lease reader):
+ * set for one preparation by prepare_source, which clears it at its start
+ * and after its last use. Only there is the title descriptor the combined
+ * module's, with its own lease; every other launch reads as before. */
+static bool native_cache_cart_route;
+static int native_cache_dual_find(const struct kui_runtime_image *package,size_t *at) {
+    return native_cache_cart_route?
+        kui_native_dual_title_descriptor_find(package->data,package->info.payload_bytes,at):
+        kui_native_dual_descriptor_find(package->data,package->info.payload_bytes,at);
+}
 /* The lease a combined module's stage allocates, from its own descriptor. */
 static uint32_t native_cache_dual_lease(const struct kui_runtime_image *package) {
     size_t at=0u;
-    if(kui_native_dual_descriptor_find(package->data,package->info.payload_bytes,&at)!=1) return 0u;
+    if(native_cache_dual_find(package,&at)!=1) return 0u;
     return kui_native_dual_u32((const uint8_t *)package->data+at+24u);
 }
 /* The combined module's stage takes its lease, with a 32-byte header, from
@@ -308,7 +318,7 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     const bool dual=map && package && package->data &&
         kui_native_dual_reader_valid(map->reader,map->storage_transport) &&
         options==map->reader &&
-        kui_native_dual_descriptor_find(package->data,package->info.payload_bytes,&dual_at)==1;
+        native_cache_dual_find(package,&dual_at)==1;
     /* The lease the combined module's stage takes, from its descriptor. */
     const uint32_t dual_lease=dual?kui_native_dual_u32((const uint8_t *)package->data+dual_at+24u):0u;
     if(!native_cache_source_eligible(image,map,native,options,patched,package,dual))

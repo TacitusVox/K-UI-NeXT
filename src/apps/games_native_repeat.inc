@@ -101,6 +101,10 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
     static const char start_row_text[]="start-up pool row 1";
     if(start_row)kui_sha256_update(&hash,start_row_text,sizeof(start_row_text));
 #endif
+    /* A record made on the title route (the CART lease reader): this text
+     * last, so no other route's key is ever its key. */
+    static const char cart_route_text[]="CART lease route 1";
+    if(native_cache_cart_route)kui_sha256_update(&hash,cart_route_text,sizeof(cart_route_text));
     kui_sha256_update(&hash,image_hash,32u);
     kui_sha256_update(&hash,package->info.build,sizeof(package->info.build));
     for(unsigned i=0u;i<sizeof(identity)/sizeof(identity[0]);++i) {

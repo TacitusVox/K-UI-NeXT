@@ -88,6 +88,39 @@ static inline int kui_native_dual_descriptor_find(const void *data,size_t bytes,
     if(have && offset)*offset=found;
     return have?1:0;
 }
+#if !KUI_NATIVE_DUAL_READERS
+/* K-UI's title route only (kui/native_background_route.h): the CART lease
+ * reader's descriptor, the title lease with the title flag. The general
+ * check above refuses it, and this one refuses every other descriptor. */
+static inline bool kui_native_dual_title_descriptor_valid(const volatile void *data,size_t bytes) {
+    const volatile uint8_t *p=data;
+    return p && bytes>=KUI_NATIVE_DUAL_CAPABILITY_BYTES &&
+        kui_native_dual_u32(p)==KUI_NATIVE_DUAL_MAGIC0 &&
+        kui_native_dual_u32(p+4u)==KUI_NATIVE_DUAL_MAGIC1 &&
+        kui_native_dual_u32(p+8u)==1u &&
+        kui_native_dual_u32(p+12u)==KUI_NATIVE_DUAL_CAPABILITY_BYTES &&
+        kui_native_dual_u32(p+16u)==KUI_RETAIL_READER_ASYNC &&
+        kui_native_dual_u32(p+20u)==KUI_RETAIL_READER_ASYNC_EAGER &&
+        kui_native_dual_u32(p+24u)==KUI_NATIVE_DUAL_CART_LEASE_BYTES &&
+        kui_native_dual_u32(p+28u)==KUI_NATIVE_DUAL_FLAG_CART_LEASE;
+}
+/* 1 is a unique title descriptor, 0 absent, -1 ambiguous (a second title
+ * descriptor, or a general one beside it). */
+static inline int kui_native_dual_title_descriptor_find(const void *data,size_t bytes,size_t *offset) {
+    const volatile uint8_t *p=data;size_t found=0u;bool have=false;
+    if(!p || bytes<8u)return 0;
+    for(size_t i=0u;i<=bytes-8u;i++) {
+        if(kui_native_dual_u32(p+i)!=KUI_NATIVE_DUAL_MAGIC0 ||
+           kui_native_dual_u32(p+i+4u)!=KUI_NATIVE_DUAL_MAGIC1)continue;
+        if(kui_native_dual_descriptor_valid(p+i,bytes-i))return -1;
+        if(!kui_native_dual_title_descriptor_valid(p+i,bytes-i))continue;
+        if(have)return -1;
+        have=true;found=i;
+    }
+    if(have && offset)*offset=found;
+    return have?1:0;
+}
+#endif
 static inline bool kui_native_reader_uses_sdk(uint32_t reader) {
     return reader==KUI_RETAIL_READER_ASYNC;
 }

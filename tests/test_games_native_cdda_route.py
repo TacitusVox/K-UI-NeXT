@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 ENV = {**os.environ, "ASAN_OPTIONS": "detect_leaks=0", "UBSAN_OPTIONS": "halt_on_error=1"}
 GAMES = "0:/KUI/apps/games/"
 CDDA_PATH = GAMES + "retail-native-cdda.kui"
+CART_PATH = GAMES + "retail-native-cdda-cart.kui"
 DUAL_PATH = GAMES + "retail-native-dual.kui"
 STANDALONE_PATH = GAMES + "retail-native-standalone.kui"
 INSTALLED = ROOT / "resources/distribution/apps/games"
@@ -73,6 +74,15 @@ R8 = "This game's program is still too large for the CD music reader." + BOTH
 R9 = "This CD music reader is too old for this game's system library." + BOTH
 R10 = "This game's SDK pool covers its program; no lease for CD music." + BOTH
 R11 = "Only standalone New can take this game, but it has no CD music."
+# The title route (docs/cdda-early-sdk-cart-lease-delivery.md): CART Flag to Flag (U) and Super Speed
+# Racing, by size and CRC32 (include/kui/native_cart_lease.h), take the CART lease reader.
+CART = ("CART Flag to Flag (U)", 1219876, 0xFAB286DD)
+SSR = ("Super Speed Racing", 1219236, 0x0F4FD98F)
+CART_TAKES = "CD music: this program takes the CART lease reader"
+CART_R2 = ("The CART lease reader file is missing or unreadable on this card."
+           " Copy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off")
+CART_R3 = ("The file at the CART lease reader's path is not one K-UI can use."
+           " Recopy KUI/apps/games/retail-native-cdda-cart.kui, or set CD music Off")
 EARLY_802 = "CDDA launch: unsupported profile; use native GDI, standard reader and original boot encoding"
 NO_BINDING_800 = "Experimental CD music: unrecognized native runtime; turn CD music Off to launch"
 UNSUPPORTED_CDDA = "unsupported CDDA profile; supported SCI/native GDI required"
@@ -161,6 +171,19 @@ def synthetic_cdda_module():
                b"KUINVM01" + struct.pack("<II", 1, 32) + bytes(16) +                         # v1 mode slot: normal
                template_seed())                                                             # KUINVS01, empty
     return rewrap(synthetic_package(dual=records, native_wide=True), SYNTHETIC_BUILD)       # KUINMP01, 160 slots
+
+
+def synthetic_cart_module():
+    """synthetic_cdda_module with the CART lease reader's two records: the descriptor's 0x37000 lease and
+    its title flag, and the toggle record's 0x37000 lease."""
+    general = synthetic_cdda_module()
+    module = bytearray(general[64:])
+    dual = module.find(struct.pack("<8I", 0x3152444B, 0x4C415544, 1, 32, 1, 2, 0x47000, 0))
+    toggle = module.find(struct.pack("<8I", 0x5649554B, 0x3130544D, 1, 32, 7, 0x47000, 0x30000, 1))
+    assert dual >= 0 and toggle >= 0
+    struct.pack_into("<II", module, dual + 24, 0x37000, 1)
+    struct.pack_into("<I", module, toggle + 20, 0x37000)
+    return rewrap(general[:64] + bytes(module), SYNTHETIC_BUILD)
 
 
 def session_cdda_module():
@@ -612,7 +635,7 @@ def payload_accounting(installed, launch):
     assert staged[0x1000:0x1008] != installed[64 + 0x1000:64 + 0x1008]
 
 
-def audit(module_file=None):
+def audit(module_file=None, cart_file=None):
     from test_games_library_images import private_formatter
     from test_games_retail import standalone_package
     from test_loader_probe_images import partition_image
@@ -624,10 +647,15 @@ def audit(module_file=None):
         module = module_file.read_bytes() if module_file else synthetic_cdda_module()
         build_id, module_crc, module_bytes = identity(module)
         module_line = f"CD music reader {build_id} CRC32 {module_crc:08X} {module_bytes} bytes"
+        cart = cart_file.read_bytes() if cart_file else synthetic_cart_module()
+        cart_build, cart_crc, cart_bytes = identity(cart)
+        cart_line = f"CART lease reader {cart_build} CRC32 {cart_crc:08X} {cart_bytes} bytes"
         # A tail-call proof is admitted by a module with KUIHAP01 (the linked reader has it).
         tail_admitted = module[64 + 0x170:64 + 0x178] == b"KUIHAP01"
         host = {"module": work / "cdda.kui", "standalone": work / "standalone.kui"}
         host["module"].write_bytes(module)
+        host["cart"] = work / "cart.kui"
+        host["cart"].write_bytes(cart)
         host["standalone"].write_bytes(standalone_package("native-dual-standalone-report"))
         unusable = refused_modules(module)
         for name, (data, _) in unusable.items():
@@ -793,6 +821,59 @@ def audit(module_file=None):
                 refused(bad, expected, admitted=False, module_line=module_line)
                 assert bad.opened(CDDA_PATH) == 1 and not bad.route["builds"] and not bad.opened(DUAL_PATH)
                 row(name, bad)
+
+            # The title route: both programs take the CART lease reader; every near miss, setting and
+            # file that is not it keeps today's route or is refused with the file named.
+            both = [(CDDA_PATH, host["module"]), (CART_PATH, host["cart"])]
+            for title, size, crc in (CART, SSR):
+                game, _ = fixture("title " + title, executable=forged_executable(size, crc, 53))
+                [taken] = cards.launches(game, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                assert taken.prepared and not taken.refusal, taken.stdout[-4000:]
+                assert taken.staged == dict(build=cart_build, crc32=cart_crc, payload=cart_bytes)
+                assert taken.descriptors.groups() == ("0", "0", "0") and "STAGED title=1" in taken.stdout
+                payload_accounting(cart, taken)
+                assert taken.opened(CART_PATH) == 1 and not taken.opened(CDDA_PATH) and not taken.opened(DUAL_PATH)
+                assert CART_TAKES in taken.log and TAKES not in taken.log
+                assert taken.before("Retail boot prepared: ") == cart_line
+                assert taken.map["reader"] == NEW_X and taken.map["boot_bytes"] == size and taken.map["boot_crc"] == crc
+                assert taken.timing["source_module_path"] == CART_PATH and taken.report["package"] == "/kui/apps/games/retail-native-cdda-cart.kui"
+                row(f"TITLE {title}: the CART lease reader", taken, module=cart_build, staged_mode=7)
+            # Near misses: the CD music reader as today.
+            for name, size, crc in (("one-bit CRC change", CART[1], CART[2] ^ 1),
+                                    ("the right CRC with the wrong size", CART[1] + 4, CART[2])):
+                game, _ = fixture("title " + name, executable=forged_executable(size, crc, 59))
+                [kept] = cards.launches(game, "cdda-reader", "off", both, [("ready", "whole", CDDA | NEW_X)])
+                assert kept.prepared and kept.staged == dict(build=build_id, crc32=module_crc, payload=module_bytes)
+                assert kept.opened(CDDA_PATH) == 1 and not kept.opened(CART_PATH)
+                assert TAKES in kept.log and CART_TAKES not in kept.log and kept.before("Retail boot prepared: ") == module_line
+                row(f"TITLE near miss, {name}: the CD music reader", kept, module=build_id)
+            cart_game, _ = fixture("title " + CART[0], executable=forged_executable(CART[1], CART[2], 53))
+            # Virtual VMU On: R1, neither file opened.
+            [vmu_on] = cards.launches(cart_game, "cdda-reader", "on", both, [("ready", "whole", CDDA | NEW_X)])
+            refused(vmu_on, R1)
+            assert not vmu_on.opened(CART_PATH) and not vmu_on.opened(CDDA_PATH)
+            row("TITLE Virtual VMU On", vmu_on, module_opened=False)
+            # The title file missing; a file at its path without the title flag (the CD music reader's).
+            for name, installs, expected in (("missing", [(CDDA_PATH, host["module"])], CART_R2),
+                                             ("without the title flag", [(CDDA_PATH, host["module"]),
+                                                                         (CART_PATH, host["module"])], CART_R3)):
+                [bad] = cards.launches(cart_game, "cdda-reader", "off", installs, [("ready", "whole", CDDA | NEW_X)])
+                refused(bad, expected, admitted=False, module_line=cart_line)
+                assert not bad.opened(CDDA_PATH) and not bad.route["builds"]
+                row(f"TITLE file {name}", bad)
+            # The CD music reader's path offered the title-flagged module: R3.
+            [flagged] = cards.launches(ordinary, "cdda-reader", "off", [(CDDA_PATH, host["cart"])],
+                                       [("ready", "whole", CDDA | NEW_X)])
+            refused(flagged, R3, admitted=False, module_line=module_line)
+            assert flagged.opened(CDDA_PATH) == 1 and not flagged.opened(CART_PATH)
+            row("TITLE-flagged module at the CD music reader's path", flagged)
+            # CD music Off: the combined module as today; the title file is not opened.
+            [music_off] = cards.launches(cart_game, "cdda-reader", "off",
+                                         both + [(DUAL_PATH, host["module"])], [("ready", "whole", NEW_X)])
+            assert music_off.prepared and music_off.opened(DUAL_PATH) == 1
+            assert not music_off.opened(CART_PATH) and not music_off.opened(CDDA_PATH) and CART_TAKES not in music_off.log
+            assert music_off.staged == dict(build=build_id, crc32=module_crc, payload=module_bytes)
+            row("TITLE program, CD music Off: the combined module", music_off)
 
             # The CD music reader's own check: R6-R10 name both settings; none falls back.
             checks = [("R6 pool too small", "small", "whole", R6), ("R7 SDK unresolved, no family", "unresolved", "whole", R7),
@@ -1149,6 +1230,9 @@ def audit(module_file=None):
                 module=dict(source=str(module_file) if module_file else "synthetic", build=build_id,
                             payload_crc32=f"{module_crc:08X}", payload_bytes=module_bytes,
                             sha256=hashlib.sha256(module).hexdigest()),
+                cart_module=dict(source=str(cart_file) if cart_file else "synthetic", build=cart_build,
+                                 payload_crc32=f"{cart_crc:08X}", payload_bytes=cart_bytes,
+                                 sha256=hashlib.sha256(cart).hexdigest()),
                 adapters={name: dict(build=value[0], payload_crc32=f"{value[1]:08X}", payload_bytes=value[2],
                                      sha256=hashlib.sha256((INSTALLED / name).read_bytes()).hexdigest())
                           for name, value in adapters.items()},
@@ -1166,8 +1250,11 @@ def audit(module_file=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--module", type=Path, help="the actual packaged CD music reader (retail-native-cdda.kui)")
+    parser.add_argument("--cart-module", type=Path,
+                        help="the actual packaged CART lease reader (retail-native-cdda-cart.kui)")
     args = parser.parse_args()
-    report = audit(args.module.resolve() if args.module else None)
+    report = audit(args.module.resolve() if args.module else None,
+                   args.cart_module.resolve() if args.cart_module else None)
     print(json.dumps(report, indent=2))
     print(f"PASS CD music reader routes: {len(report['cases'])} cases on FAT32 and exFAT; "
           "0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's "

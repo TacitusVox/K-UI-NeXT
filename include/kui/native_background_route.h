@@ -10,6 +10,12 @@
  * manual-copy module with no updater catalog entry; the combined module at
  * KUI_GAMES_RETAIL_NATIVE_DUAL_PACKAGE keeps CD music Off. */
 #define KUI_GAMES_RETAIL_NATIVE_CDDA_PACKAGE "0:/KUI/apps/games/retail-native-cdda.kui"
+/* The title route (docs/cdda-early-sdk-cart-lease-delivery.md): the same
+ * setting, for CART Flag to Flag (U) and Super Speed Racing only
+ * (kui/native_cart_lease.h), takes the CART lease reader. Its descriptor
+ * carries the 0x37000 lease and the title flag, which K-UI reviews on this
+ * route only. A manual copy, as the CD music reader is. */
+#define KUI_GAMES_RETAIL_NATIVE_CDDA_CART_PACKAGE "0:/KUI/apps/games/retail-native-cdda-cart.kui"
 /* Both readers use the accepted compact dual module. Optional session
  * controls may be installed explicitly at that same path; merely leaving
  * a separate session file on the card must never change the default. */
@@ -28,5 +34,12 @@ static inline bool kui_native_background_module_matches(uint32_t reader,const vo
     if(session==1 && lease!=KUI_NATIVE_DUAL_GENERAL_LEASE_BYTES)return false;
     return reader==KUI_RETAIL_READER_ASYNC?session>=0:
            reader==KUI_RETAIL_READER_ASYNC_EAGER && session==0;
+}
+/* The title route's module: New (X), the title descriptor, no session
+ * controls. */
+static inline bool kui_native_cart_module_matches(uint32_t reader,const void *data,size_t bytes) {
+    return reader==KUI_RETAIL_READER_ASYNC &&
+        kui_native_dual_title_descriptor_find(data,bytes,NULL)==1 &&
+        kui_native_session_descriptor_find(data,bytes,NULL)==0;
 }
 #endif

@@ -15,8 +15,12 @@ _Static_assert(sizeof(struct kui_vmu_native_toggle_capability)==32u,"VMU toggle 
 static inline uint32_t kui_vmu_native_toggle_u32(const uint8_t *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
 }
-/* 1 unique exact record, 0 absent, -1 ambiguous; offset is untouched on refusal. */
-static inline int kui_vmu_native_toggle_find(const void *data,size_t bytes,size_t *offset) {
+/* 1 unique exact record, 0 absent, -1 ambiguous; offset is untouched on refusal.
+ * title_lease 0 accepts the reviewed leases 0x51000 and 0x47000; K-UI's
+ * title route (kui/native_background_route.h) names its own lease, and only
+ * that lease is accepted there. */
+static inline int kui_vmu_native_toggle_find_lease(const void *data,size_t bytes,size_t *offset,
+    uint32_t title_lease) {
     const uint8_t *p=data;size_t found=0u;unsigned count=0u;
     if(!p || bytes<KUI_VMU_NATIVE_TOGGLE_BYTES) return 0;
     for(size_t at=0u;at<=bytes-KUI_VMU_NATIVE_TOGGLE_BYTES;at++) {
@@ -25,13 +29,17 @@ static inline int kui_vmu_native_toggle_find(const void *data,size_t bytes,size_
            kui_vmu_native_toggle_u32(p+at+8u)!=1u ||
            kui_vmu_native_toggle_u32(p+at+12u)!=32u ||
            kui_vmu_native_toggle_u32(p+at+16u)!=7u ||
-           (kui_vmu_native_toggle_u32(p+at+20u)!=UINT32_C(0x51000) &&
-            kui_vmu_native_toggle_u32(p+at+20u)!=UINT32_C(0x47000)) ||
+           (title_lease?kui_vmu_native_toggle_u32(p+at+20u)!=title_lease:
+            (kui_vmu_native_toggle_u32(p+at+20u)!=UINT32_C(0x51000) &&
+             kui_vmu_native_toggle_u32(p+at+20u)!=UINT32_C(0x47000))) ||
            kui_vmu_native_toggle_u32(p+at+24u)!=UINT32_C(0x30000) ||
            kui_vmu_native_toggle_u32(p+at+28u)!=1u) continue;
         found=at;if(++count>1u) return -1;
     }
     if(count && offset) *offset=found;
     return count?1:0;
+}
+static inline int kui_vmu_native_toggle_find(const void *data,size_t bytes,size_t *offset) {
+    return kui_vmu_native_toggle_find_lease(data,bytes,offset,0u);
 }
 #endif
