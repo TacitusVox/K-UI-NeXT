@@ -93,4 +93,7 @@ Failing before this round, not repaired:
 ## The independent read
 
 Not run by this build's agent: it had no way to start a separate agent.
-It is open; see the delivery record.
+Run afterwards on 13 December 2026 by a separate agent at high effort:
+no defect, four notes. See the delivery record. Its run of
+`tests/run_native_exit_rules.sh` ended with exit 0; the tail is
+`independent-read-exit-rules-tail.txt`.

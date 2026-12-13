@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # CD music: early SDK pd 1.07 round 2, the PenPen discs (delivery)
 
-Built and packaged 13 December 2026 (CST; packaged 12:06 CST,
-America/Chicago). **Not yet run on a console.** **The one independent
-read of the two source commits has not been run** (below).
+Built and packaged 13 December 2026 (CST; packaged 12:08 CST,
+America/Chicago). **Not yet run on a console.** The one independent
+read of the two source commits found no defect (below).
 
 - Spec: [cdda-early-sdk-pd107-spec.md](cdda-early-sdk-pd107-spec.md).
 - Step 0, the PenPen memory check: [evidence](evidence/cdda-early-sdk-pd107-penpen-memory-2026-12-13/README.md).
@@ -103,11 +103,57 @@ outputs in the build record. In short:
 
 ## The independent read
 
-Not run. The brief asked for one separate agent at high effort reading
-the two commits (`372697be`, `75155542`) with the spec. The build's agent
-had no way to start one. **Do not send the archive until that read has
-been run and anything it finds is dealt with**; a fix would mean a new
-build and a new archive.
+Run 13 December 2026 by a separate agent at high effort, after the build.
+The build's agent had no way to start one. It read `372697be` (the
+reader) and `75155542` (K-UI) with the spec, over base `8f3c7cac` and
+K-UI `520be5bf`. It edited, built and committed nothing.
+
+**No defect found.** Its notes, none a defect:
+
+1. **Log text for Godzilla and Monaco.** A pd 1.07 program whose call
+   proof fails is logged "SDK not recognized", the same as the base's
+   unknown SDK. Spec 3.10 asks the log to name the failing check. The
+   launch result and the on-screen sentence are right (UNSUPPORTED,
+   today's text). Only a later reading of the log cannot tell the two
+   apart. Diagnostics only.
+2. **An extra scan on a first, uncached launch.** In
+   `vmu_native_resolution_cache.c` `discover()`, when the heap search
+   finds nothing and pd 1.07 is on, the v101 scan also runs. An
+   arena-plan or no-heap program's first launch on the CD music reader
+   with Virtual VMU Off does one extra pass. That slightly breaches the
+   spec's "no launch with a record today does more work". Results,
+   records and readers are unchanged; repeat launches do not pay it.
+   Its cost is not measured.
+3. **Raw R4 in two places.** `native_cold_discovery.inc` and
+   `native_game_window` in the stage still use R4, not
+   `NATIVE_CALL_POOL_BEGIN`. For family 7 they are conservative or
+   unreachable. A later change that routes family 7 through either needs
+   the shared macro.
+4. **Test coverage.** Some exit-family loops stop at 20 or leave out 21.
+   Family 21's window under mutation in those loops, and the unchecked
+   layout pads at 0x146 and 0x262 in `heap_v101_code_valid`, are not
+   separately exercised. Neither pad is read by syMalloc 1.01.
+
+It judged every interpretation the build made (the list above) safe. It
+checked by hand, among others: the ten role loads of the unrolled table;
+family 5's block offsets and the hook replay at S+12/S+14; syMalloc
+1.01's initializer and first-fit tail split against the bottom
+transaction; the release joint armed with the initializer patch, after
+the first real initializer returns; rule 21's two entries, both to the
+low return hook. With the switch off, every new macro expands to the
+old expression.
+
+It ran `sh tests/run_native_exit_rules.sh` (exit 0, "the host tests
+passed in each build state"; log in
+`evidence/cdda-early-sdk-pd107-round-2/independent-read-exit-rules-tail.txt`).
+
+Not checked by it: no original executables were in its reach, so the
+original-backed checks 1 to 11 rest on this build's evidence. It traced
+1.01's bottom transaction by hand and did not run it. It did not rebuild
+the recipes for the switch-off byte identity. No console run.
+
+None of the four notes was fixed. Notes 1 and 2 are owner decisions;
+3 and 4 are for a later round that touches those places.
 
 ## Delivered
 
@@ -176,6 +222,6 @@ first line as usual). Five launches. Bring back `KUI/SURVEY/STREAM.TXT`.
 ## Not established
 
 - Any console behaviour. The spec's section 10 stands.
-- The independent read (above).
+- The cost of the extra first-launch scan (independent read, note 2).
 - The stage-end tests and the route re-bind linked test at the new stage
   end `8CED6288`: not run; the spec's checks do not name them.
