@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-pd107r3-13DEC2026-1545-CST-98e7183e1f40-36dda6dc085a.zip (13 December 2026, 15:45 CST), docs/cdda-early-sdk-pd107-round-3-delivery.md: K-UI and the CD music reader 36dda6dc085a; the CART lease reader be05b52800ec retained on the card; CONTROL/ is 3ec361b0fabb with the reader 372697beaff9",
   "test": "Early SDK pd 1.07 round 3 (docs/cdda-early-sdk-pd107-round-3-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; Incoming (583), Puyo Puyo 4 (940, 941), Seventh Cross (1107) and Tetris 4D (1315), whose syMalloc 1.01 pool ends 32 bytes past main RAM, newly admitted by the RAM-end tolerance (bit 27) with the CD music reader 36dda6dc085a, are expected to start with working controls; controls PenPen TriIcelon (J) and POD SpeedZone (US) as before; CART and Super Speed Racing keep the CART lease reader be05b52800ec",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 98e7183e1f40, in a clean worktree at 98e7183e (docs/evidence/cdda-early-sdk-pd107-round-3/gui.sh); as 3ec361b0fabb's recipe",
-  "seen": "not yet: no console log names 98e7183e1f40",
+  "seen": "13 December 2026, the owner's run: STREAM.TXT slots 0 to 4 are the five round-3 programs on the reader 36dda6dc085a, which only 98e7183e1f40 admits (docs/cdda-early-sdk-pd107-round-3-delivery.md, Console result)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",

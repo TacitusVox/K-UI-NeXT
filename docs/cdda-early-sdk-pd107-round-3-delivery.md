@@ -193,3 +193,47 @@ from the copied root before each disc (not Restart K-UI). Bring back
 - The stage-end tests and the route re-bind linked test at the new stage
   end `8CED6388`: not run; the spec's checks do not name them.
 - Requests past where each step-0 run ends (step 0's README).
+
+## Console result, 13 December 2026
+
+The owner's run, seven slots in `KUI/SURVEY/STREAM.TXT`
+([file and decode](evidence/cdda-early-sdk-pd107-round-3/console-2026-12-13/),
+SHA-256 `3ef735a7…9e6b1474`), all from reader `36dda6dc085a`. Only K-UI
+`98e7183e1f40` admits the five, so it is the K-UI that ran [console,
+code]. The owner: "Seventh Cross I'm not sure I heard music? Only other
+quirk was Tetris 4D and the Puyo Puyo games would not restart after it
+hit the blue screen and I pressed start. Otherwise they played fine and I
+heard music".
+
+| Slot | Program | CRC-32 | CD music | Game's PLAY / PAUSE | Drive at the save | Dry |
+|---|---|---|---:|---|---|---:|
+| 0 | Incoming (J) (583) | `FD435943` | 40.6 s | 2 / 1 | playing | 0 |
+| 1 | Puyo Puyoon (J), HDR-0014 (941) | `8D92B768` | 24.1 s | 5 / 8 | playing | 0 |
+| 2 | Puyo Puyoon Taikenban (J), 6107109 (940) | `A864D045` | 24.5 s | 3 / 3 | playing | 0 |
+| 3 | Seventh Cross (J) (1107) | `461136BD` | 5.9 s | 1 / 1 | paused | 0 |
+| 4 | Tetris 4D (J) (1315) | `CFF58EE3` | 3.8 s | 2 / 2 | paused | 0 |
+| C1 (5) | PenPen TriIcelon (J) (868) | `3684CC07` | 24.0 s | 6 / 2 | playing | 0 |
+| C2 (6) | POD SpeedZone (US) | `E41C2053` | 50.6 s | 3 / 0 | playing | 0 |
+
+- [console] All five started under the new K-UI and reader and played;
+  the owner heard music in all but Seventh Cross, where they are not
+  sure. No stop page. Card blocks rebuilt 6.4% to 7.8%; no read-ahead
+  window given up; no play refused or lost.
+- [console] Seventh Cross: the game asked for one CD track, and paused it
+  itself about 6 s later; the drive was still paused at the save. The
+  reader played what was asked. Whether the game plays more CD music
+  elsewhere, or uses its own sound for the rest, is not established.
+- [console] Tetris 4D: 3.8 s of CD music, paused by the game, at the
+  save. The owner heard music; it may be the game's own sound for the
+  rest [inference].
+- [console] The report pages' restart: after the blue report pages,
+  Start did not reboot to K-UI for Tetris 4D and both Puyo Puyoon discs;
+  it did for the others. This is the test report's own reboot
+  (`toy_report_pause` in `src/loader/vmu_native_passive.c`), not the
+  game's exit: it reboots only when `kui_native_return_quiesce()` finds
+  the console's DMA engines idle, and otherwise shows "RESTART BUSY / TRY
+  START AGAIN". Which engine stayed busy is not established [code,
+  inference]. The game's own exit (exit rule 21) was not exercised by
+  this run, nor by round 2's.
+- The two controls played as before.
+
