@@ -1,0 +1,16 @@
+worktree 990176ee56451b21ddfcd1147ead083011712abc, changes: 0
+./build/test-toy-gd-stop-which
+PASS I/O after a status poll            (1, 0, 1, 17, -1) -> A, expect A
+PASS I/O after a request                (1, 0, 0, 17, 5) -> A, expect A
+PASS I/O masked by a movie              (1, 1, 1, 17, -1) -> 0, expect 0
+PASS refused request                    (0, 0, 0, 0, 0) -> B, expect B
+PASS refusal while a command is owned   (0, 0, 0, 17, 0) -> 0, expect 0
+PASS function 6 refused                 (0, 0, 6, 0, -1) -> C, expect C
+PASS function 11 refused                (0, 0, 11, 0, -1) -> C, expect C
+PASS a failed status poll               (0, 0, 1, 0, -1) -> 0, expect 0
+PASS I/O and a refusal together         (1, 0, 0, 0, 0) -> A, expect A
+PASS: 9 of 9 cases
+rc=0
+page 2: 12 lines with the game frame in RAM, 10 with FRAME NOT IN RAM
+loop lines (FAULT CODE 2, HEAP RESTARTS 1, PAGE n OF 2 1): 4; page budget 16
+PASS: 12 and 12

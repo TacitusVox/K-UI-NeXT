@@ -1,0 +1,12 @@
+retail-toy-test-105.kui: 366372 bytes, sha256 8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d
+retail-toy-test-105.kui: 367428 bytes, sha256 9b3b42a8ddfaddd99f305e79621327b7d175014a6ee3c0080dfbbc337b06274c
+resident-sci.bin       15868 bytes, sha256 6813659228b2bea1..., whole at 0x46420, 0x4a21c, 0x4e018, 0x51e14
+    label 8f3c7caca525 at part offsets 0x3c96; with 990176ee5645 in its place, whole in the other module at 0x46840, 0x4a63c, 0x4e438, 0x52234
+native-worker.bin      52512 bytes, sha256 448184519802e426..., whole at 0x25da0
+    label 8f3c7caca525 at part offsets 0xc427, 0xc8e6; with 990176ee5645 in its place, whole in the other module at nowhere
+native-ra-aux.bin      30656 bytes, sha256 c17ba6c82b5d3bec..., whole at 0x346c0
+    label 8f3c7caca525 at part offsets none; with 990176ee5645 in its place, whole in the other module at 0x34ae0
+vmu-sd-profile.bin      4096 bytes, sha256 147eb84a549e91b8..., whole at 0x24da0
+    label 8f3c7caca525 at part offsets none; with 990176ee5645 in its place, whole in the other module at 0x24da0
+stage.bin             358116 bytes, sha256 3ea488a214161ca9..., whole at 0x2040
+    label 8f3c7caca525 at part offsets 0x30187, 0x30646, 0x3b9e8, 0x3d21a, 0x48076, 0x4be72, 0x4fc6e, 0x53a6a, 0x57516; with 990176ee5645 in its place, whole in the other module at nowhere

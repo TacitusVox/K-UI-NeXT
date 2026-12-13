@@ -1,0 +1,22 @@
+== build/cart-off
+  [ 2] .text             PROGBITS        8ce00060 0000e0 022c90 00  AX  0   0 32
+  [ 3] .rodata           PROGBITS        8ce22d00 022d80 021660 00   A  0   0 32
+  [ 6] .bss              NOBITS          8ce57700 057764 07e3e8 00  WA  0   0 32
+  0x8ce23d60 _native_worker_blob_begin
+  0x8ce30a80 _native_worker_reloc_begin
+  0x8ce30a80 _native_worker_blob_end
+  0x8ce32670 _native_worker_reloc_end
+== build/cart-stop
+  [ 2] .text             PROGBITS        8ce00060 0000e0 022c90 00  AX  0   0 32
+  [ 3] .rodata           PROGBITS        8ce22d00 022d80 021a80 00   A  0   0 32
+  [ 6] .bss              NOBITS          8ce57b20 057b84 07e3e8 00  WA  0   0 32
+  0x8ce23d60 _native_worker_blob_begin
+  0x8ce30e40 _native_worker_reloc_begin
+  0x8ce30e40 _native_worker_blob_end
+  0x8ce32aa0 _native_worker_reloc_end
+.text        142480 ->   142480  (+0)
+.rodata      136800 ->   137856  (+1056)
+.bss         517096 ->   517096  (+0)
+blob+reloc    59664 ->    60736  (+1072)
+fill after       16 ->        0  (-16)
+PASS: .text and .bss equal; .rodata growth 1056 = blob+reloc growth 1072 -16 of the 32-byte alignment fill before the aux blob

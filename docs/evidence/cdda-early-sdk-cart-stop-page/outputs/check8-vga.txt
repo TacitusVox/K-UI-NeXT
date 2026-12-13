@@ -1,0 +1,8 @@
+$ make test-game-vga
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include src/core/data.c src/core/hash.c tests/test_game_vga.c -o build/test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+rc=0
+$ python3 tools/check_native_test_vga.py <scratch>/wt-new/build/cart-stop
+PASS native test reader VGA handoff, catalog and packaged boot stage
+rc=0
