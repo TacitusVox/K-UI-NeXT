@@ -1,0 +1,21 @@
+PASS 426 rows in each
+PASS module word: base ['0xf00003ff'], new ['0xf80003ff']
+PASS rows that differ apart from the word: 583 940 941 1107 1315
+   292-6107055-Dream-Passport                       base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: SDK not recognized; the stage would stop
+   502-HDR-0004-GODZILLA-GENERATIONS                base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: SDK not recognized; the stage would stop
+   583-T15001M-INCOMING                             base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8CAF7D40+5276352 record 674b8296031f152a replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8CAF7D60+5276352 ends 32 bytes past main RAM (1.01's last unit)
+   753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2 base UNSUPPORTED  new UNSUPPORTED ; log: Native reader: SDK not recognized; the stage would stop
+   868-T17001M-PENPEN-TRIICELON                     base READY        new READY        driver 5 heap 7/4 exit 21 pool 8C1FC8C0+12859200 record 7a64609b51cde2f9 replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07
+   869-6107102-PENPEN-TRIAL-VERSION                 base READY        new READY        driver 5 heap 7/4 exit 21 pool 8C1FBA20+12862944 record 88d4623f2b3cdc81 replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07
+   870-T17001M-PENPEN-TRIICELON                     base READY        new READY        driver 5 heap 7/4 exit 21 pool 8C1F0D20+12841696 record 89ff8bdec1ed388a replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07
+   940-6107109-PUYO4                                base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C3041A0+13614688 record efb92c4322beb855 replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C3041C0+13614688 ends 32 bytes past main RAM (1.01's last unit)
+   941-HDR-0014-PUYOPUYO4                           base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C397EC0+13009216 record 92225997e3196a27 replay True stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C397EE0+13009216 ends 32 bytes past main RAM (1.01's last unit)
+   1107-T38802M-SEVENTH-CROSS                       base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C7C77C0+8620096 record fde21eaadf88b866 replay True stored True; log: Native reader: exit rule family 21 | Native reader: data-word proof | Native reader: controller pd 1.07 | Native reader: SDK pool 8C7C77E0+8620096 ends 32 bytes past main RAM (1.01's last unit)
+   1315-T20801M-TETRIS-4D                           base UNSUPPORTED  new READY        driver 5 heap 7/4 exit 21 pool 8C1E2DC0+14799424 record 02413f941c269abf replay True stored True; log: Native reader: exit rule family 21 | Native reader: data-word proof | Native reader: controller pd 1.07 | Native reader: SDK pool 8C1E2DE0+14799424 ends 32 bytes past main RAM (1.01's last unit)
+PASS the five: UNSUPPORTED at the pool's span in the base
+PASS the five: READY, family 5, heap 7/4, exit 21, replayed and stored, with the new line
+PASS the new line in exactly: 583 940 941 1107 1315
+PASS 868 to 870 READY as before
+PASS 292, 502 and 753 refused as before
+PASS READY 175 -> 180
+ALL PASS

@@ -1,0 +1,56 @@
+commit 98e7183e1f40ef3a1ccb7e0ade92928d313e9e32; worktree changes: 0
+ok   heap
+ok   placement
+ok   lifetime
+ok   exit-rules
+Native heap family / lease checks: 11778 passed; no allocator calls or lifetime authority
+bottom heap reservation checks passed
+26281 checks
+bottom heap reservation checks passed
+28791 checks
+bottom heap reservation checks passed
+30783 checks
+Native bottom allocator code: 5043427 checks, 17664 bit mutants refused, 0 external originals accepted
+Native bottom allocator code: 5067830 checks, 17664 bit mutants refused, 0 external originals accepted
+Native bottom allocator code: 5140359 checks, 17664 bit mutants refused, 0 external originals accepted
+Native private-pool budget: 1 checks, 0 fixed-instruction bit mutants refused, 0 external originals (0 families)
+Native temporary-stage placement: 811605 checks passed including actual cached heap geometry
+Bottom transaction stage placement: 21839 checks passed (lease 348160 bytes)
+Native temporary-stage placement: 1601455 checks passed including actual cached heap geometry
+Bottom transaction stage placement: 28791 checks passed (lease 348160 bytes)
+Native temporary-stage placement: 1608580 checks passed including actual cached heap geometry
+Bottom transaction stage placement: 28791 checks passed (lease 348160 bytes)
+Native temporary-stage placement: 1608580 checks passed including actual cached heap geometry
+Bottom transaction stage placement: 28791 checks passed (lease 348160 bytes)
+bottom heap reservation checks passed
+26281 checks
+Native bottom allocator code: 5043427 checks, 17664 bit mutants refused, 0 external originals accepted
+Native bottom allocator code: 5067830 checks, 17664 bit mutants refused, 0 external originals accepted
+Native bottom allocator code: 5140359 checks, 17664 bit mutants refused, 0 external originals accepted
+Native prepared lifetime: 201530824 checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution
+Native prepared lifetime: 201530829 checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution
+Native prepared lifetime: 201538086 checks; exact full-proof differential, all read faults, private plans, clipped unions and allocator evolution
+Heap restart free check copy: 203428598 checks; the prepared fixtures (139775 copy calls), lists of 0 to 1,100 blocks, and without the walk 189 accepted and 276 refused as the canonical body on an emp
+Heap restart free check copy: 203428603 checks; the prepared fixtures (139775 copy calls), lists of 0 to 1,100 blocks, and without the walk 189 accepted and 276 refused as the canonical body on an emp
+Heap restart free check copy: 203435860 checks; the prepared fixtures (139898 copy calls), lists of 0 to 1,100 blocks, and without the walk 189 accepted and 276 refused as the canonical body on an emp
+== exit rules: off ==
+== exit rules: forms ==
+== exit rules: rules ==
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: layout ==
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: heap ==
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: early ==
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: pd107 ==
+PASS pd 1.07 in the launch check: bit 28, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, th
+PASS pd 1.07's RAM-end tolerance in the launch check: bits 28 and 27 and the withdraw value 1 admit the pool to 0D000020 with the new line, fresh and stored; wi
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: ramend ==
+PASS pd 1.07 in the launch check: bit 28, the withdraw value, Virtual VMU Off only, its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, th
+PASS pd 1.07's RAM-end tolerance in the launch check: bits 28 and 27 and the withdraw value 1 admit the pool to 0D000020 with the new line, fresh and stored; wi
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Exit rules: the host tests passed in each build state
+worktree changes after: 0
+rc=0

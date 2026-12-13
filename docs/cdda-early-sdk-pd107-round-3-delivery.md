@@ -1,0 +1,149 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+# CD music: early SDK pd 1.07 round 3, the RAM-end tolerance (delivery)
+
+Built and packaged 13 December 2026 (CST; packaged 15:45 CST,
+America/Chicago). **Not yet run on the console.** The independent read
+of the two source commits is **open**: the owner runs it separately.
+
+- Spec: [cdda-early-sdk-pd107-round-3-spec.md](cdda-early-sdk-pd107-round-3-spec.md).
+- Step 0, the deeper memory check: [evidence](evidence/cdda-early-sdk-pd107-round-3-step0/README.md).
+  The stop rule did not fire: in all five programs every allocator
+  entry is the same with and without the 0x47000 lease, and no request
+  fails. Incoming has the least room: 306,656 bytes free at its lowest,
+  about one more lease. Incoming reads its top unit (`0D000000` to
+  `0D00001F`) 32 times from `8C04F42C`, a line-feed walk over text the
+  model does not load; recorded as the spec directs.
+- Build checks: [evidence/cdda-early-sdk-pd107-round-3](evidence/cdda-early-sdk-pd107-round-3/README.md).
+- The round it follows: [cdda-early-sdk-pd107-round-2-delivery.md](cdda-early-sdk-pd107-round-2-delivery.md).
+
+## What changed
+
+One behaviour change, in two source commits that act only together.
+
+- `36dda6dc` the reader: under `TOY_PD107_RAM_END` (switch
+  `KUI_NATIVE_PD107_RAM_END`, bit 27): a syMalloc 1.01 pool (family 7)
+  that ends exactly at `0D000020` is checked to the end of main RAM at
+  the stage's three span sites (3.5); the worker's and entry's release
+  check refuses a payload past `0D000000` and a free node at or past it
+  (3.6). With the switch off the recipe rebuilds byte-identical.
+- `fa18c7ba` K-UI: `KUI_NATIVE_PD107_RAM_END_ALLOWED`, set on
+  `games_retail.o` only. Such a pool from a reader with bits 28 and 27
+  is admitted with "Native reader: SDK pool %08X+%u ends 32 bytes past
+  main RAM (1.01's last unit)"; its span is checked to the end of RAM in
+  the overlap check (3.4). Otherwise today's refusal.
+- `98e7183e` the reader-inputs record.
+
+New files [count]:
+- CD music reader: build `36dda6dc085a`, 368,584 bytes, SHA-256
+  `9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1`,
+  payload 368,520 bytes, CRC32 `E09EB6B7`; word `0xF80003FF`, lease
+  0x47000. Round 2's recipe with `TOY_PD107_RAM_END=1` (`build.sh new`),
+  in a clean worktree at `98e7183e`.
+- K-UI: build `98e7183e1f40`, 3,896,288 bytes, SHA-256
+  `b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd`,
+  payload 3,896,224 bytes, CRC32 `1A03FAF3`; docs/gui-lines.md's recipe
+  in a clean worktree at `98e7183e`. The CART title route is kept.
+
+Room [count]: stage +256 bytes (end `8CED6288` → `8CED6388`); worker
++96 bytes, 3,588 bytes free to its stack. Under the stop rule (1 KiB,
+512 bytes).
+
+## Checks
+
+Step 0 and the spec's checks 1 to 8, with `runtime_package verify`,
+`--verify-gui` and the ZIP's extract-and-verify. All pass; details and
+outputs in the build record. In short:
+- 1: the base reader and K-UI rebuild to their recorded bytes.
+- 2: switch off, the new source rebuilds `372697beaff9`'s bytes; the two
+  files preprocess equal to `3ec361b0`'s.
+- 3: the host cases pass with the switch on and off, and
+  `run_native_exit_rules.sh` in all eight states.
+- 4: exactly 583, 940, 941, 1107 and 1315 go from UNSUPPORTED to READY
+  with the new line; every other row equal apart from the module word;
+  READY 175 → 180; the CART title route's admission on `be05b52800ec`'s
+  bytes, 140 cases.
+- 5: every other reader keeps its bytes, the CART lease reader included.
+- 6, 7, 8: VGA, the witness pins as at the base, room.
+
+## Where the spec was read
+
+- The K-UI helper also requires the pool to begin at or above
+  `0C000000`. All five do.
+- The lifetime test checks the generic proof (which reads through its
+  callback, unchanged by 3.6) through a reader that refuses addresses at
+  or above `0D000000`; the prepared body refuses payload `8D000020` with
+  no read.
+- No departure in behaviour or scope.
+
+## The independent read
+
+Open. Not run by this build; the owner runs it separately.
+
+## Delivered
+
+- `KUI-CD-Music-pd107r3-13DEC2026-1545-CST-98e7183e1f40-36dda6dc085a.zip`,
+  11,907,416 bytes, SHA-256
+  `9df1bbffdad8d7e8a8c8c5464f15090e7e29c49abf013bb9f9642a61645fd2f0`.
+
+| Path | Status | Build | Bytes | SHA-256 | CRC32 |
+|---|---|---|---:|---|---|
+| `KUI/boot.kui` | changed | `98e7183e1f40` | 3,896,288 | `b4fb080b…cf6e1f3bd`[^h] | `1A03FAF3` |
+| `KUI/runtime.kui` | changed, identical | `98e7183e1f40` | 3,896,288 | as above | `1A03FAF3` |
+| `KUI/apps/games/retail-native-cdda.kui` | changed | `36dda6dc085a` | 368,584 | `9aab6ad6…6b6115d1` | `E09EB6B7` |
+| `KUI/SURVEY/STREAM.TXT` | changed, blank, 100 slots, ID `F4A182036041EDDE2260355B31D83848` | | 154,112 | `00828ca9…a9dcf356` | |
+| `CONTROL/KUI/boot.kui`, `CONTROL/KUI/runtime.kui` | control, the accepted K-UI | `3ec361b0fabb` | 3,896,192 | `79bbe379…a1a14d24` | `16658C6C` |
+| `CONTROL/KUI/apps/games/retail-native-cdda.kui` | control, the accepted reader | `372697beaff9` | 368,328 | `df4e520a…d65dbba5` | `0FCE9C54` |
+
+[^h]: Full: `b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd`.
+
+- Retained, not in the archive: `KUI/apps/games/retail-native-cdda-cart.kui`
+  (the CART lease reader `be05b52800ec`), every other reader, adapter and
+  helper under `KUI/apps`, the Windows CE and Smash Pack modules, banks
+  and selection records, settings, virtual VMU cards, saves and games.
+- No KUP, no updater catalog entry, no bank, no activation record, no
+  user data.
+- `gui-lines.json` `installed` is now `98e7183e1f40`. The README's first
+  step: confirm the Diagnostics page's first line names `98e7183e1f40`.
+- Verified: extracted to a fresh folder, `sha256sum -c SHA256SUMS.txt`
+  all OK, no extra file; every file's size and SHA-256 equal to
+  `INVENTORY.json`; `boot.kui` = `runtime.kui`
+  (`evidence/cdda-early-sdk-pd107-round-3/package-verify.txt`).
+- Packager: `evidence/cdda-early-sdk-pd107-round-3/package.py`; copies
+  of README, INVENTORY and SHA256SUMS there as `package-*`.
+
+## The run
+
+Background loading New (X), CD music On, Virtual VMU Off; a cold CD boot
+from the copied root before each disc (not Restart K-UI). Bring back
+`KUI/SURVEY/STREAM.TXT`.
+
+| Run | Disc | Before | Look for |
+|---|---|---|---|
+| 1 | Incoming (J) | Refused | Starts, the pad works; music; a few minutes, into a mission if it can |
+| 2 | Puyo Puyo 4 (J), the pressing at hand | Refused | The same, into a match |
+| 3 | The other Puyo Puyo 4 pressing, if at hand | Refused | The same |
+| 4 | Seventh Cross (J) | Refused | The same; where the console goes at the end |
+| 5 | Tetris 4D (J) | Refused | The same, into a game |
+| C1 | PenPen TriIcelon (J), the pressing at hand | Plays (round 2) | As in round 2 |
+| C2 | POD SpeedZone (US) | Plays | As before |
+
+- **Why C1:** the changed span rule and release check sit on PenPen's
+  path (family 7, a pool inside RAM). If one of the five stops and
+  PenPen plays, the stop is in the tolerance's own arm or in that game.
+- **Why C2:** the release check's two new bounds run on every game's
+  release on this reader, and the reader is a new build. POD SpeedZone
+  is an ordinary CD music game on heap family 1 whose pool ends exactly
+  at `8D000000`: the tolerance must leave it as it is.
+- Not run: Wetrix+, KOF, Toy Commander, CART and Super Speed Racing.
+  Host check 4 shows their routes and records unchanged; C2 stands for
+  the new reader build; CART and Super Speed Racing keep their reader's
+  bytes (check 5).
+- The reading table is the spec's section 7 and the archive's README.
+
+## Not established
+
+- Any console behaviour. The spec's section 10 stands.
+- The independent read (open).
+- The stage-end tests and the route re-bind linked test at the new stage
+  end `8CED6388`: not run; the spec's checks do not name them.
+- Requests past where each step-0 run ends (step 0's README).

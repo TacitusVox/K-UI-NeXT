@@ -1,0 +1,59 @@
+archive: KUI-CD-Music-pd107r3-13DEC2026-1545-CST-98e7183e1f40-36dda6dc085a.zip
+bytes: 11907416
+sha256: 9df1bbffdad8d7e8a8c8c5464f15090e7e29c49abf013bb9f9642a61645fd2f0
+
+== unzip -l
+Archive:  /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/pd107r3/zip/KUI-CD-Music-pd107r3-13DEC2026-1545-CST-98e7183e1f40-36dda6dc085a.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     9172  2026-12-13 15:45   README.txt
+     6478  2026-12-13 15:45   INVENTORY.json
+  3896288  2026-12-13 15:45   KUI/boot.kui
+  3896288  2026-12-13 15:45   KUI/runtime.kui
+   368584  2026-12-13 15:45   KUI/apps/games/retail-native-cdda.kui
+   154112  2026-12-13 15:45   KUI/SURVEY/STREAM.TXT
+  3896192  2026-12-13 15:45   CONTROL/KUI/boot.kui
+  3896192  2026-12-13 15:45   CONTROL/KUI/runtime.kui
+   368328  2026-12-13 15:45   CONTROL/KUI/apps/games/retail-native-cdda.kui
+      800  2026-12-13 15:45   SHA256SUMS.txt
+---------                     -------
+ 16492434                     10 files
+
+== sha256sum -c SHA256SUMS.txt
+CONTROL
+INVENTORY.json
+KUI
+README.txt
+SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+rc=0
+
+== sizes against INVENTORY
+ok   KUI/boot.kui 3896288 3896288
+ok   KUI/runtime.kui 3896288 3896288
+ok   KUI/apps/games/retail-native-cdda.kui 368584 368584
+ok   KUI/SURVEY/STREAM.TXT 154112 154112
+ok   CONTROL/KUI/boot.kui 3896192 3896192
+ok   CONTROL/KUI/runtime.kui 3896192 3896192
+ok   CONTROL/KUI/apps/games/retail-native-cdda.kui 368328 368328
+files in archive: 10
+CONTROL/KUI/apps/games/retail-native-cdda.kui
+CONTROL/KUI/boot.kui
+CONTROL/KUI/runtime.kui
+INVENTORY.json
+KUI/SURVEY/STREAM.TXT
+KUI/apps/games/retail-native-cdda.kui
+KUI/boot.kui
+KUI/runtime.kui
+README.txt
+SHA256SUMS.txt
+boot==runtime: True
+PASS

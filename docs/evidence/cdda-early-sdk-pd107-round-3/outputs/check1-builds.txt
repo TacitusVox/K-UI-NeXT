@@ -1,0 +1,26 @@
+== check 1, base reader (build.sh base in a clean worktree at 3ec361b0)
+df4e520a60e1f4ac12cb75713266a30a8663103894070774033c2fe1d65dbba5  build/pd107-new/retail-toy-test-105.kui
+recorded 372697beaff9: df4e520a60e1f4ac12cb75713266a30a8663103894070774033c2fe1d65dbba5
+
+== check 1, base K-UI (gui-lines.md recipe in a clean worktree at 3ec361b0)
+79bbe3793fe7c8f6c89deebf3278442710e726ff34028e0e6fdb120af1a14d24  runtime.kui
+SAME as recorded 3ec361b0fabb
+worktree changes: 0
+
+== build.sh new and off at 36dda6dc (the new reader; check 2's switch-off build)
+  "build": "36dda6dc085a",
+  "payload_bytes": 368520,
+  "crc32": "e09eb6b7"
+  "build": "36dda6dc085a",
+  "payload_bytes": 368520,
+  "crc32": "e09eb6b7"
+PASS native test reader VGA handoff, catalog and packaged boot stage
+  "build": "372697beaff9",
+  "payload_bytes": 368264,
+  "crc32": "0fce9c54"
+  "build": "372697beaff9",
+  "payload_bytes": 368264,
+  "crc32": "0fce9c54"
+PASS native test reader VGA handoff, catalog and packaged boot stage
+9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1  build/ramend-new/retail-toy-test-105.kui
+df4e520a60e1f4ac12cb75713266a30a8663103894070774033c2fe1d65dbba5  build/ramend-off/retail-toy-test-105.kui
