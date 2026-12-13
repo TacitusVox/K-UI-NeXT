@@ -131,6 +131,22 @@ static const uint8_t early_install[32]={
 static const uint8_t early_nesting[32]={
     0xae,0x51,0xf5,0x33,0x48,0x62,0xb3,0x74,0x6b,0x2d,0x10,0x43,0x31,0xb4,0x62,0xcb,
     0x90,0x23,0xb7,0xd3,0x8d,0x99,0x6d,0x07,0x3e,0x26,0x3d,0xbf,0x42,0x35,0x13,0xed};
+#if KUI_NATIVE_SCI_EARLY_LOOP
+/* docs/cdda-early-sdk-cart-spec.md 3.1: syInt 1.05's install routine, the
+ * one before the loop initializer in pd 1.09's programs. Both arms store the
+ * reviewed routine's values to its places, from other registers. Its 0x84
+ * bytes hold no address, so the window has no hole. */
+static const uint8_t early_install_loop[32]={
+    0x98,0xe0,0xab,0xcc,0x84,0x79,0xb7,0xde,0x6a,0xb8,0x2b,0x01,0x49,0x16,0xf2,0x51,
+    0x16,0x41,0x85,0x68,0xc9,0xcc,0xdb,0x8b,0x2b,0x13,0x1b,0xe0,0xb8,0x4f,0xcf,0xe1};
+#define EARLY_LOOP_PARAM ,bool loop
+#define EARLY_LOOP_ARG ,loop
+#define EARLY_INSTALL_PRINT (loop?early_install_loop:early_install)
+#else
+#define EARLY_LOOP_PARAM
+#define EARLY_LOOP_ARG
+#define EARLY_INSTALL_PRINT early_install
+#endif
 #define EARLY_STUB_BYTES 0x34u
 #define EARLY_SCRATCH_WORD 11u
 #define EARLY_COMMON_BYTES 0x14cu
@@ -143,7 +159,8 @@ static const uint8_t early_nesting[32]={
 _Static_assert(EARLY_COMMON_BYTES+EARLY_NESTING_BYTES+8u==EARLY_EVENT_OFFSET,
     "The nesting handler ends at the saved-SP word, eight bytes before the event word");
 /* nesting is 0 unless the install routine and the nesting handler are both
- * exactly the reviewed ones. selected is the handler both stub templates name:
+ * exactly the reviewed ones (under KUI_NATIVE_SCI_EARLY_LOOP, the routine
+ * that belongs to the one initializer found). selected is the handler both stub templates name:
  * the install routine writes its choice into the templates in the executable
  * itself, then copies them, so a running game's image holds the nesting
  * handler there when it chose that mode. */
@@ -158,17 +175,34 @@ static bool install_literal(const uint8_t *p,size_t n,uint32_t load,size_t insta
     *value=u32(p+at);return true;
 }
 static uint32_t early_nesting_common(const uint8_t *p,size_t n,uint32_t load,size_t init_at,
-    size_t expevt_at,size_t stub_at,size_t common_at,uint32_t area,uint32_t event) {
+    size_t expevt_at,size_t stub_at,size_t common_at,uint32_t area,uint32_t event EARLY_LOOP_PARAM) {
     static const uint16_t nesting_hole[]={EARLY_NESTING_EVENT};
     size_t nesting_at=common_at+EARLY_COMMON_BYTES;
     if(init_at<EARLY_INSTALL_BEFORE_INIT || n-nesting_at<EARLY_NESTING_BYTES)return 0u;
     size_t install=init_at-EARLY_INSTALL_BEFORE_INIT;
     if(n-install<EARLY_INSTALL_BYTES ||
-       !normalized(p+install,EARLY_INSTALL_BYTES,NULL,0u,early_install) ||
+       !normalized(p+install,EARLY_INSTALL_BYTES,NULL,0u,EARLY_INSTALL_PRINT) ||
        !normalized(p+nesting_at,EARLY_NESTING_BYTES,nesting_hole,1u,early_nesting) ||
        u32(p+nesting_at+EARLY_NESTING_EVENT)!=event)return 0u;
     const uint32_t nesting=((load+(uint32_t)nesting_at)&UINT32_C(0x1fffffff))|area;
     const uint32_t common=((load+(uint32_t)common_at)&UINT32_C(0x1fffffff))|area;
+#if KUI_NATIVE_SCI_EARLY_LOOP
+    if(loop) {
+        /* syInt 1.05's nine role loads (spec 2.4): the saved-SP word, the
+         * INTEVT and EXPEVT stubs' common words, the word after the event,
+         * and the nesting and plain handlers. */
+        const uint32_t value[]={event-4u,((load+(uint32_t)stub_at+0x30u)&UINT32_C(0x1fffffff))|area,
+            event+4u,nesting,((load+(uint32_t)expevt_at+0x30u)&UINT32_C(0x1fffffff))|area,common};
+        static const uint8_t loads[][3]={{0x1eu,7u,0u},{0x2cu,2u,1u},{0x2eu,3u,2u},{0x30u,4u,3u},
+            {0x32u,0u,4u},{0x3eu,2u,1u},{0x40u,3u,2u},{0x42u,4u,5u},{0x44u,0u,4u}};
+        for(size_t i=0u;i<sizeof(loads)/sizeof(loads[0]);i++) {
+            uint32_t got;
+            if(!install_literal(p,n,load,install,loads[i][0],loads[i][1],&got) ||
+               got!=value[loads[i][2]])return 0u;
+        }
+        return nesting;
+    }
+#endif
     /* Its four role literals: the INTEVT and EXPEVT stubs' common words, and
      * the nesting and plain handlers it stores there. */
     const struct {size_t instruction;unsigned reg;uint32_t value;} roles[]={
@@ -218,12 +252,13 @@ static int early_family(const uint8_t *p,size_t n,uint32_t load,struct early_fam
     }
 #if KUI_NATIVE_SCI_EARLY_LOOP
     static const uint16_t early_loop_holes[]={0x2eu};
+    bool loop=false;
     for(size_t at=0u;at<n && n-at>=0x32u;at+=2u) {
         if((u16(p+at)&0xff00u)!=0x9600u || u16(p+at+2u)!=0xe540u ||
            !normalized(p+at,0x32u,early_loop_holes,1u,family_init_loop))continue;
         if(++initializers>1u)return -1;
         bound=literal_at(p+at,load+(uint32_t)at,8u,14u,0x2eu);
-        original=u32(p+at+0x2eu);init_at=at;
+        original=u32(p+at+0x2eu);init_at=at;loop=true;
     }
 #endif
     size_t default_at;
@@ -232,7 +267,7 @@ static int early_family(const uint8_t *p,size_t n,uint32_t load,struct early_fam
     const uint8_t *d=p+default_at;
     if(!normalized(d,EARLY_DEFAULT_BYTES,early_default_holes,3u,early_default) ||
        u32(d+0xb8u)!=event+4u || u32(d+0xbcu)!=event-8u || u32(d+0xc0u)!=event-4u)return -1;
-    uint32_t nesting=early_nesting_common(p,n,load,init_at,expevt_at,stub_at,common_at,area,event);
+    uint32_t nesting=early_nesting_common(p,n,load,init_at,expevt_at,stub_at,common_at,area,event EARLY_LOOP_ARG);
     /* The plain handler, or the nesting one only when it and its install
      * routine are exactly the reviewed ones. */
     if(selected!=common && (!nesting || selected!=nesting))return -1;
