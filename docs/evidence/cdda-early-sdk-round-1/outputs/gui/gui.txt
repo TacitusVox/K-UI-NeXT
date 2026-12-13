@@ -1,0 +1,37 @@
+commit daa1ec0316e159a3b71fe083c90400e73a18b82e; build daa1ec0316e1; worktree changes: 0
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   gui-receipt
+ok   rule-strings
+2
+ok   switch-reach
+discovery: src/apps/games_retail.c src/core/vmu_native_layout.c src/core/vmu_native_resolution_cache.c
+allowed: src/apps/games_retail.c
+digest-reuse on pd109: 1
+compiles without EARLY_SDK=1: 626
+ok   stage-output
+ok   verify-gui
+ok   exit-rules-host
+ok   route-synthetic
+ok   route-new-reader
+ok   native-route
+FAIL witness (exit 1)
+  File "$SCRATCH/gui/wtD/tests/test_games_native_witness.py", line 149, in main
+    assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_bound(image,n,&fresh,&layout)) return false;") == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+FAIL witness-base (exit 1)
+  File "$SCRATCH/readers-esdk/wtB/tests/test_games_native_witness.py", line 121, in main
+    assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_bound(image,n,&fresh,&layout)) return false;") == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+ok   witness-pins
+c68262f3509a04b893ebc52abf97984390c18b63e4c23483f3f57ed3176dacec  runtime.kui
+c68262f3509a04b893ebc52abf97984390c18b63e4c23483f3f57ed3176dacec  boot.kui
+boot.kui = runtime.kui
+-rw-r--r-- 1 root root 3876580 Dec 13 01:04 runtime.kui
+worktree changes after: 0
+done

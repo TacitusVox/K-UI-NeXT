@@ -1,0 +1,30 @@
+$ make test-game-vga
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude -I.deps/fatfs/source -Ifirmware/kui-wifi/components/kwlink/include src/core/data.c src/core/hash.c tests/test_game_vga.c -o build/test-game-vga
+ASAN_OPTIONS=detect_leaks=0 ./build/test-game-vga
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+rc=0
+$ make test-game-tv60
+python3 tests/test_game_tv60.py
+originals not supplied: synthetic cases only
+game tv60: ok
+mutant failed as required: cable check dropped
+mutant failed as required: region check dropped
+mutant failed as required: Giga Wing expected value altered
+mutant failed as required: Monaco expected value altered
+test_game_tv60: ok (synthetic only)
+rc=0
+$ make test-game-low-keep
+python3 tests/test_game_low_keep.py
+originals not supplied: synthetic cases only
+game low keep: ok
+test_game_low_keep: ok (synthetic only)
+rc=0
+$ make test-game-port-split
+python3 tests/test_game_port_split.py
+table and meaning: 7 rows, as section 3
+synthetic Bangai-O (US) with its VGA profile: 7 VGA edits and 6 port-split edits apart; both orders apply and give the same bytes
+synthetic: 7 rows matched, applied and refused as specified
+originals not supplied: synthetic cases only
+game port split: ok
+test_game_port_split: ok (synthetic only)
+rc=0

@@ -1,0 +1,7 @@
+K-UI daa1ec0316e1's compile lines (gui-build.log, tools/build_distribution_gui.sh --candidate) that carry K-UI's flags
+(-DKUI_BUILD_ID): 263
+  with -DKUI_NATIVE_EARLY_SDK=1: 263
+  with -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1: src/core/vmu_native_resolution_cache.c  src/core/vmu_native_layout.c  src/core/vmu_native_discovery_pd109.c  src/apps/games_retail.c  
+  with -DKUI_NATIVE_EARLY_SDK_ALLOWED=1: src/apps/games_retail.c  
+  vmu_native_discovery_pd109.c with -DKUI_GUI_DIGEST_REUSE=1: 1
+Compile lines without K-UI's flags (KOS, codec libraries, the generated bundle): 627

@@ -1,0 +1,39 @@
+pd 1.09 and 1.09a programs in driver.json: 31; discovery resolves in 31; the same set: True
+the other 395: discovery results {0: 395} (0 = not found)
+  032-T9502M-AIRFORCE-DELTA            roles as driver.json True; words True; layout False (driver.json roots 0)
+  033-T9501N-AIRFORCE-DELTA            roles as driver.json True; words True; layout False (driver.json roots 0)
+  1146-6107134-SHUTOKOU-BATTLE         roles as driver.json True; words True; layout False (driver.json roots 2)
+  1230-6107181-STAR-GLADIATOR-2        roles as driver.json True; words True; layout True
+  1231-T1204M-STAR-GLADIATOR-2         roles as driver.json True; words True; layout True
+  1280-HDR-0013-SUPER-SPEED-RACING     roles as driver.json True; words True; layout True
+  1289-T36808D-03-SYDNEY-2000-THE-OFFI roles as driver.json True; words True; layout True
+  1290-T36808D-05-SYDNEY-2000-THE-OFFI roles as driver.json True; words True; layout True
+  1291-T36808D-09-SYDNEY-2000-THE-OFFI roles as driver.json True; words True; layout True
+  1292-T36808D-18-SYDNEY-2000-THE-OFFI roles as driver.json True; words True; layout True
+  1293-T36808D-13-SYDNEY-2000-THE-OFFI roles as driver.json True; words True; layout True
+  1294-T1237M-SYDNEY2000               roles as driver.json True; words True; layout True
+  1295-T36808D-06-SYDNEY-2000-THE-OFFI roles as driver.json True; words True; layout True
+  1296-T36808N-SYDNEY-2000             roles as driver.json True; words True; layout True
+  1436-MK-51027A-SEGA-DREAMCAST-BROWSE roles as driver.json True; words True; layout False (driver.json roots 0)
+  1437-MK-51027-SEGA-DREAMCAST-BROWSER roles as driver.json True; words True; layout False (driver.json roots 0)
+  1443-T40504D-50-WETRIXPLUS           roles as driver.json True; words True; layout True
+  1444-T8111N-WETRIXPLUS               roles as driver.json True; words True; layout True
+  220-T9501N-50-DEADLY-SKIES           roles as driver.json True; words True; layout False (driver.json roots 0)
+  235-T15112N-DEMOLITION-RACER-NO-EXIT roles as driver.json True; words True; layout True
+  243-T37001M-MY-TRACKMAN              roles as driver.json True; words True; layout True
+  455-MK-51007-CART-RACING             roles as driver.json True; words True; layout True
+  573-T-9702N-HYDRO-THUNDER            roles as driver.json True; words True; layout False (driver.json roots 0)
+  890-T7005D-50-PLASMA-SWORD           roles as driver.json True; words True; layout True
+  891-T1207N-PLASMA-SWORD              roles as driver.json True; words True; layout True
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU roles as driver.json True; words True; layout True
+  923-6107350-PUROYAKYUU-TEAM-DE-ASOBO roles as driver.json True; words True; layout True
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBO roles as driver.json True; words True; layout True
+  927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUK roles as driver.json True; words True; layout True
+  928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUK roles as driver.json True; words True; layout True
+  987-T15002M-REDLINE-RACER            roles as driver.json True; words True; layout True
+roles equal to driver.json (and, where the layout binds, its initializer, wrapper, call and two buffers): 31 of 31; entry and constructor words as expected: 31 of 31
+layout binds: 24 of 31
+mutation window   applied in 31 of 31; discovery results {0: 31}; layout binds in 0; records possible: 0
+mutation 10ec     applied in 31 of 31; discovery results {-3: 31}; layout binds in 0; records possible: 0
+mutation server   applied in 31 of 31; discovery results {-2: 31}; layout binds in 0; records possible: 0
+mutation consumer applied in 31 of 31; discovery results {-3: 31}; layout binds in 0; records possible: 0

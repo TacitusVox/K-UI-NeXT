@@ -1,0 +1,47 @@
+off    against base: 426 of 426 rows equal (every field, record digest included)
+nobit  against base: 426 of 426 rows equal (every field, record digest included)
+on     against base: 413 of 426 rows equal; 13 differ
+pd 1.09 and 1.09a programs (driver.json): 31
+gain an admitted record with the flag: 7
+  1280-HDR-0013-SUPER-SPEED-RACING     pd109 True, exit family 7, proof False, replay True, encode True, placed True, pool 8C3661A0 + C99E60, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+  1443-T40504D-50-WETRIXPLUS           pd109 True, exit family 7, proof False, replay True, encode True, placed True, pool 8C782A80 + 87D580, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+  1444-T8111N-WETRIXPLUS               pd109 True, exit family 7, proof False, replay True, encode True, placed True, pool 8C782860 + 87D7A0, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+  235-T15112N-DEMOLITION-RACER-NO-EXIT pd109 True, exit family 10, proof False, replay True, encode True, placed True, pool 8C08BFE0 + F74020, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+  455-MK-51007-CART-RACING             pd109 True, exit family 7, proof False, replay True, encode True, placed True, pool 8C366420 + C99BE0, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+  923-6107350-PUROYAKYUU-TEAM-DE-ASOBO pd109 True, exit family 7, proof False, replay True, encode True, placed True, pool 8CC00000 + 400000, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+  927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUK pd109 True, exit family 8, proof True, replay True, encode True, placed True, pool 8CC80000 + 380000, as the spec True; old decoder: family 4, family_valid False, schema False, decode False
+the gain is exactly the spec's seven: True
+rows that differ and gain nothing: 6 ['1230-6107181-STAR-GLADIATOR-2', '1231-T1204M-STAR-GLADIATOR-2', '890-T7005D-50-PLASMA-SWORD', '891-T1207N-PLASMA-SWORD', '922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN', '924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU']
+  1230-6107181-STAR-GLADIATOR-2        record now True, overlap True, small False, meets_stage False, placed False (before: record False)
+  1231-T1204M-STAR-GLADIATOR-2         record now True, overlap True, small False, meets_stage False, placed False (before: record False)
+  890-T7005D-50-PLASMA-SWORD           record now True, overlap True, small False, meets_stage False, placed False (before: record False)
+  891-T1207N-PLASMA-SWORD              record now True, overlap True, small False, meets_stage False, placed False (before: record False)
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU record now True, overlap False, small True, meets_stage False, placed True (before: record False)
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBO record now True, overlap False, small True, meets_stage False, placed True (before: record False)
+old decoder over every written record: decode refused 13 of 13; refused at schema() with the family check false: 13
+the other 24 pd 1.09 programs: this run's refusal against landing.json's
+  032-T9502M-AIRFORCE-DELTA            now E, landing E
+  033-T9501N-AIRFORCE-DELTA            now E, landing E
+  1146-6107134-SHUTOKOU-BATTLE         now E, landing E
+  1230-6107181-STAR-GLADIATOR-2        now C, landing C
+  1231-T1204M-STAR-GLADIATOR-2         now C, landing C
+  1289-T36808D-03-SYDNEY-2000-THE-OFFI now B, landing B
+  1290-T36808D-05-SYDNEY-2000-THE-OFFI now B, landing B
+  1291-T36808D-09-SYDNEY-2000-THE-OFFI now B, landing B
+  1292-T36808D-18-SYDNEY-2000-THE-OFFI now B, landing B
+  1293-T36808D-13-SYDNEY-2000-THE-OFFI now B, landing B
+  1294-T1237M-SYDNEY2000               now B, landing B
+  1295-T36808D-06-SYDNEY-2000-THE-OFFI now B, landing B
+  1296-T36808N-SYDNEY-2000             now B, landing B
+  1436-MK-51027A-SEGA-DREAMCAST-BROWSE now E, landing E
+  1437-MK-51027-SEGA-DREAMCAST-BROWSER now E, landing E
+  220-T9501N-50-DEADLY-SKIES           now E, landing E
+  243-T37001M-MY-TRACKMAN              now E, landing E
+  573-T-9702N-HYDRO-THUNDER            now E, landing E
+  890-T7005D-50-PLASMA-SWORD           now C, landing C
+  891-T1207N-PLASMA-SWORD              now C, landing C
+  922-6107385-PROYAKYUU-TEAM-DE-ASOBOU now C, landing C
+  924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBO now C, landing C
+  928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUK now B, landing B
+  987-T15002M-REDLINE-RACER            now E, landing E
+counts now: A 0, B 9, C 6, D 0, E 9

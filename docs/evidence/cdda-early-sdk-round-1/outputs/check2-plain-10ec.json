@@ -1,0 +1,6028 @@
+{
+ "002-T36813D-05-102-DALMATIANS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 734176,
+   "extent": 734176,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36813D 05",
+  "region": "E",
+  "title": "102 DALMATIANS",
+  "tracks": "short"
+ },
+ "007-T-9706D-50-4WHEELTHUNDER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3662048,
+   "extent": 3662048,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9706D-50",
+  "region": "E",
+  "title": "4WHEELTHUNDER",
+  "tracks": "4+"
+ },
+ "008-T-9708N-4WHEELTHUNDER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3661856,
+   "extent": 3661856,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9708N",
+  "region": "U",
+  "title": "4WHEELTHUNDER",
+  "tracks": "4+"
+ },
+ "022-T6807M-AERO-DANCING-I": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 7191794,
+   "extent": 7191794,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T6807M",
+  "region": "J",
+  "title": "AERO DANCING I",
+  "tracks": "1-3"
+ },
+ "023-T6809M-AERO-DANCING-I-JIKAI-SAKU-MADE-MATEMASEN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 7254546,
+   "extent": 7254546,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T6809M",
+  "region": "J",
+  "title": "AERO DANCING I/JIKAI-SAKU MADE MATEMASEN",
+  "tracks": "1-3"
+ },
+ "032-T9502M-AIRFORCE-DELTA": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1641376,
+   "extent": 1641376,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T9502M",
+  "region": "J",
+  "title": "AIRFORCE DELTA",
+  "tracks": "4+"
+ },
+ "033-T9501N-AIRFORCE-DELTA": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1639040,
+   "extent": 1639040,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T9501N",
+  "region": "U",
+  "title": "AIRFORCE DELTA",
+  "tracks": "4+"
+ },
+ "039-MK-51171-ALIENFRONT-ONLINE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 2307169,
+   "extent": 2307169,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51171",
+  "region": "U",
+  "title": "ALIENFRONT ONLINE",
+  "tracks": "1-3"
+ },
+ "040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 820304,
+   "extent": 820304,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15117N",
+  "region": "E",
+  "title": "ALONE IN THE DARK 4 - THE NEW NIGHTMARE",
+  "tracks": "1-3"
+ },
+ "042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 820336,
+   "extent": 820336,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15117N",
+  "region": "E",
+  "title": "ALONE IN THE DARK 4 - THE NEW NIGHTMARE",
+  "tracks": "1-3"
+ },
+ "046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 820400,
+   "extent": 820400,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15117N",
+  "region": "U",
+  "title": "ALONE IN THE DARK - THE NEW NIGHTMARE",
+  "tracks": "short"
+ },
+ "052-T40509D-50-AQUA-GT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 515276,
+   "extent": 515276,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T40509D 50",
+  "region": "E",
+  "title": "AQUA GT",
+  "tracks": "4+"
+ },
+ "054-T9708D-50-ARMY-MEN-SARGES-HEROES": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1609084,
+   "extent": 1609084,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9708D  50",
+  "region": "E",
+  "title": "ARMY MEN SARGES HEROES",
+  "tracks": "1-3"
+ },
+ "055-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2035892,
+   "extent": 2035892,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9715N",
+  "region": "U",
+  "title": "ARMY MEN SARGES HEROES",
+  "tracks": "short"
+ },
+ "056-T-9715N-ARMY-MEN-SARGES-HEROES": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2024780,
+   "extent": 2024780,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9715N",
+  "region": "U",
+  "title": "ARMY MEN SARGES HEROES",
+  "tracks": "short"
+ },
+ "063-T38702M-BAKURETSUMUTEKI-BANGAIOH": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 559616,
+   "extent": 559616,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T38702M",
+  "region": "J",
+  "title": "BAKURETSUMUTEKI BANGAIOH",
+  "tracks": "4+"
+ },
+ "066-T7011D-50-BANGAI-O": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 564160,
+   "extent": 564160,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T7011D  50",
+  "region": "E",
+  "title": "BANGAI-O",
+  "tracks": "4+"
+ },
+ "067-T40217N-BANGAI-O": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 564160,
+   "extent": 564160,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T40217N",
+  "region": "U",
+  "title": "BANGAI-O",
+  "tracks": "4+"
+ },
+ "094-T41802M-BOKU-DORAEMON": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 978148,
+   "extent": 978148,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T41802M",
+  "region": "J",
+  "title": "BOKU DORAEMON",
+  "tracks": "short"
+ },
+ "095-T41202M-BOKU-NO-TENNIS-JINSEI": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1492928,
+   "extent": 1492928,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T41202M",
+  "region": "J",
+  "title": "BOKU NO TENNIS JINSEI",
+  "tracks": "4+"
+ },
+ "1017-MK-51010-RIPPIN-RIDERS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1395392,
+   "extent": 1395392,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51010",
+  "region": "U",
+  "title": "RIPPIN' RIDERS",
+  "tracks": "4+"
+ },
+ "1018-T22901D-50-ROADSTERS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 840576,
+   "extent": 840576,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T22901D 50",
+  "region": "E",
+  "title": "ROADSTERS",
+  "tracks": "4+"
+ },
+ "1019-T22901N-ROADSTERS-RC7": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 815104,
+   "extent": 815104,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T22901N",
+  "region": "U",
+  "title": "ROADSTERS RC7",
+  "tracks": "4+"
+ },
+ "1021-T19508M-ROOMMATE-ASAMI-OKUSAMA-HA-JYOSIKOUSEI": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 547588,
+   "extent": 547588,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T19508M",
+  "region": "J",
+  "title": "ROOMMATE ASAMI - OKUSAMA HA JYOSIKOUSEI -",
+  "tracks": "short"
+ },
+ "1022-T19502M-ROOMMATENOVEL-YUKA-SATO": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 583904,
+   "extent": 583904,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T19502M",
+  "region": "J",
+  "title": "ROOMMATENOVEL - YUKA SATO -",
+  "tracks": "1-3"
+ },
+ "1024-T40001M-RUNE-CASTER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 975748,
+   "extent": 975748,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T40001M",
+  "region": "J",
+  "title": "RUNE CASTER",
+  "tracks": "short"
+ },
+ "1026-9D-0800-50-RUSH-2049": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1131300,
+   "extent": 1131300,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "9D-0800-50",
+  "region": "E",
+  "title": "RUSH 2049",
+  "tracks": "1-3"
+ },
+ "1033-HDR-0126-SAKATUKUTOKUDAIGO": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2949120,
+   "extent": 2949120,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "HDR-0126",
+  "region": "J",
+  "title": "SAKATUKUTOKUDAIGO",
+  "tracks": "1-3"
+ },
+ "1035-HDR-0183-SAKATUKUTOKUDAIGO2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2949120,
+   "extent": 2949120,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "HDR-0183",
+  "region": "J",
+  "title": "SAKATUKUTOKUDAIGO2",
+  "tracks": "1-3"
+ },
+ "1066-T-9709D-50-SAN-FRANCISCO-RUSH-2049": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1122692,
+   "extent": 1122692,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9709D-50",
+  "region": "E",
+  "title": "SAN FRANCISCO RUSH 2049",
+  "tracks": "1-3"
+ },
+ "1068-T-9707N-RUSH-2049": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1123492,
+   "extent": 1123492,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9707N",
+  "region": "U",
+  "title": "RUSH 2049",
+  "tracks": "short"
+ },
+ "107-T45801M-PACHITTECHONMAGE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1586164,
+   "extent": 1586164,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T45801M",
+  "region": "J",
+  "title": "PACHITTECHONMAGE",
+  "tracks": "short"
+ },
+ "1077-MK-5108150-SEGA-EXTREME-SPORTS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1952868,
+   "extent": 1952868,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-5108150",
+  "region": "E",
+  "title": "SEGA EXTREME SPORTS",
+  "tracks": "4+"
+ },
+ "1078-HDR-0146-SEGA-EXTREME-SPORTS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1992228,
+   "extent": 1992228,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "HDR-0146",
+  "region": "J",
+  "title": "SEGA EXTREME SPORTS",
+  "tracks": "4+"
+ },
+ "1079-MK-5105350-SEGAGT": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1956804,
+   "extent": 1956804,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "MK-5105350",
+  "region": "E",
+  "title": "SEGAGT",
+  "tracks": "4+"
+ },
+ "1080-MK-51053-SEGAGT": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1763040,
+   "extent": 1763040,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-51053",
+  "region": "U",
+  "title": "SEGAGT",
+  "tracks": "4+"
+ },
+ "1081-6107727-SEGAGT-HOMOLOGATION-SPECIAL-TAIKENBAN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1768480,
+   "extent": 1768480,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "6107727",
+  "region": "J",
+  "title": "SEGAGT HOMOLOGATION SPECIAL TAIKENBAN",
+  "tracks": "4+"
+ },
+ "1082-HDR-0054-SEGAGT-HOMOLOGATION-SPECIAL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1779840,
+   "extent": 1779840,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "HDR-0054",
+  "region": "J",
+  "title": "SEGAGT HOMOLOGATION SPECIAL",
+  "tracks": "4+"
+ },
+ "1090-MK-51146-SEGA-SMASH-PACK-VOLUME-1": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 212324,
+   "extent": 212324,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-51146",
+  "region": "U",
+  "title": "SEGA SMASH PACK VOLUME 1",
+  "tracks": "4+"
+ },
+ "1092-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1089680,
+   "extent": 1089680,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "51031-50",
+  "region": "E",
+  "title": "SEGA WORLD WIDE SOCCER 2000",
+  "tracks": "1-3"
+ },
+ "1093-51031-50-SEGA-WORLD-WIDE-SOCCER-2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1089744,
+   "extent": 1089744,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "51031-50",
+  "region": "E",
+  "title": "SEGA WORLD WIDE SOCCER 2000",
+  "tracks": "1-3"
+ },
+ "1094-MK51083-50-SWWS-2000-EE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1386340,
+   "extent": 1386340,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK51083 50",
+  "region": "E",
+  "title": "SWWS 2000 EE",
+  "tracks": "1-3"
+ },
+ "1096-6107747-RAYBLADE-TRIAL1": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 944260,
+   "extent": 944260,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "6107747",
+  "region": "J",
+  "title": "RAYBLADE TRIAL1",
+  "tracks": "short"
+ },
+ "1097-T42201M-RAYBLADE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1135588,
+   "extent": 1135588,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T42201M",
+  "region": "J",
+  "title": "RAYBLADE",
+  "tracks": "short"
+ },
+ "1098-T15003M-EXPENDABLE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4932582,
+   "extent": 4932582,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T15003M",
+  "region": "J",
+  "title": "EXPENDABLE",
+  "tracks": "4+"
+ },
+ "1102-T38805M-SENGOKUTURB-FID": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 390788,
+   "extent": 390788,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T38805M",
+  "region": "J",
+  "title": "SENGOKUTURB FID",
+  "tracks": "4+"
+ },
+ "1107-T38802M-SEVENTH-CROSS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1725088,
+   "extent": 1725088,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T38802M",
+  "region": "J",
+  "title": "SEVENTH CROSS",
+  "tracks": "4+"
+ },
+ "1108-T41301N-SEVENTH-CROSS-EVOLUTION": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1709892,
+   "extent": 1709892,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T41301N",
+  "region": "U",
+  "title": "SEVENTH CROSS EVOLUTION",
+  "tracks": "4+"
+ },
+ "1109-T8104D-58-SHADOWMAN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1613020,
+   "extent": 1613020,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T8104D  58",
+  "region": "E",
+  "title": "SHADOWMAN",
+  "tracks": "1-3"
+ },
+ "1110-T8104D-18-SHADOWMAN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1611260,
+   "extent": 1611260,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T8104D  18",
+  "region": "E",
+  "title": "SHADOWMAN",
+  "tracks": "1-3"
+ },
+ "1111-T-8106N-SHADOWMAN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1612476,
+   "extent": 1612476,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-8106N",
+  "region": "U",
+  "title": "SHADOWMAN",
+  "tracks": "short"
+ },
+ "1112-T-8106N-SHADOWMAN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1610812,
+   "extent": 1610812,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-8106N",
+  "region": "U",
+  "title": "SHADOWMAN",
+  "tracks": "short"
+ },
+ "1114-MK-5105950-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 2755492,
+   "extent": 2755492,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-5105950",
+  "region": "E",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1117-MK-5105950-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 5054464,
+   "extent": 5054464,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-5105950",
+  "region": "E",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1118-MK-51059-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 2695540,
+   "extent": 2695540,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-51059",
+  "region": "U",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1121-MK-51059-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 5054464,
+   "extent": 5054464,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-51059",
+  "region": "U",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1122-HDR-0016-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 2709860,
+   "extent": 2709860,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0016",
+  "region": "J",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1125-HDR-0016-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 5054464,
+   "extent": 5054464,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0016",
+  "region": "J",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1126-HDR-0016-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 5054464,
+   "extent": 5054464,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0016",
+  "region": "J",
+  "title": "SHENMUE",
+  "tracks": "1-3"
+ },
+ "1127-MK-5118450-SHENMUE2-EU": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 3196456,
+   "extent": 3196456,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-5118450",
+  "region": "E",
+  "title": "SHENMUE2 EU",
+  "tracks": "1-3"
+ },
+ "1131-HDR-0164-SHENMUE2": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 3179576,
+   "extent": 3179576,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0164",
+  "region": "J",
+  "title": "SHENMUE2",
+  "tracks": "1-3"
+ },
+ "1136-T16601M-SHIN-HONKAKU-HANAFUDA": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1026720,
+   "extent": 1026720,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T16601M",
+  "region": "J",
+  "title": "SHIN HONKAKU HANAFUDA",
+  "tracks": "4+"
+ },
+ "1146-6107134-SHUTOKOU-BATTLE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1089504,
+   "extent": 1089504,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "6107134",
+  "region": "J",
+  "title": "SHUTOKOU BATTLE",
+  "tracks": "4+"
+ },
+ "1147-T30801M-SHUTOKOU-BATTLE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1071264,
+   "extent": 1071264,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T30801M",
+  "region": "J",
+  "title": "SHUTOKOU BATTLE",
+  "tracks": "4+"
+ },
+ "1167-T15104D-50-SLAVE-ZERO": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1327792,
+   "extent": 1327792,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T15104D 50",
+  "region": "E",
+  "title": "SLAVE ZERO",
+  "tracks": "1-3"
+ },
+ "1168-T15106N-SLAVE-ZERO": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1325808,
+   "extent": 1325808,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T15106N",
+  "region": "U",
+  "title": "SLAVE ZERO",
+  "tracks": "short"
+ },
+ "1169-T15106N-SLAVE-ZERO": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1326320,
+   "extent": 1326320,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T15106N",
+  "region": "U",
+  "title": "SLAVE ZERO",
+  "tracks": "short"
+ },
+ "1173-MK-5101050-SNOW-SURFERS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1396352,
+   "extent": 1396352,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-5101050",
+  "region": "E",
+  "title": "SNOW SURFERS",
+  "tracks": "4+"
+ },
+ "1174-T17726D-50-SOLDIER-OF-FORTUNE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 773008,
+   "extent": 773008,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17726D 50",
+  "region": "E",
+  "title": "SOLDIER OF FORTUNE",
+  "tracks": "1-3"
+ },
+ "1195-T41401D-50-SOUL-FIGHTER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 677220,
+   "extent": 677220,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T41401D 50",
+  "region": "E",
+  "title": "SOUL FIGHTER",
+  "tracks": "4+"
+ },
+ "1196-T41401N-SOUL-FIGHTER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 675204,
+   "extent": 675204,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T41401N",
+  "region": "U",
+  "title": "SOUL FIGHTER",
+  "tracks": "4+"
+ },
+ "1204-T-8112D-50-SOUTH-PARK-RALLY": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1184772,
+   "extent": 1184772,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8112D-50",
+  "region": "E",
+  "title": "SOUTH PARK RALLY",
+  "tracks": "4+"
+ },
+ "1205-T-8116N-SOUTH-PARK-RALLY": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1182628,
+   "extent": 1182628,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8116N",
+  "region": "U",
+  "title": "SOUTH PARK RALLY",
+  "tracks": "4+"
+ },
+ "1208-6107368-SPACECHANNEL5": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2555904,
+   "extent": 2555904,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "6107368",
+  "region": "J",
+  "title": "SPACECHANNEL5",
+  "tracks": "short"
+ },
+ "1209-HDR-0029-SPACECHANNEL5": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2490368,
+   "extent": 2490368,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "HDR-0029",
+  "region": "J",
+  "title": "SPACECHANNEL5",
+  "tracks": "short"
+ },
+ "1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1004180,
+   "extent": 1004180,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T45004D 50",
+  "region": "E",
+  "title": "SPEC OPS2: OMEGA SQUAD",
+  "tracks": "4+"
+ },
+ "1217-T41704N-SPECOPS-OMEGA-SQUAD": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 847492,
+   "extent": 847492,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T41704N",
+  "region": "U",
+  "title": "SPECOPS OMEGA SQUAD",
+  "tracks": "4+"
+ },
+ "1218-T17702D-50-SPEED-DEVILS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3565030,
+   "extent": 3565030,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T17702D 50",
+  "region": "E",
+  "title": "SPEED DEVILS",
+  "tracks": "4+"
+ },
+ "1219-T17702M-SPEED-DEVILS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3564678,
+   "extent": 3564678,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T17702M",
+  "region": "J",
+  "title": "SPEED DEVILS",
+  "tracks": "4+"
+ },
+ "1220-T17702N-SPEED-DEVILS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3564486,
+   "extent": 3564486,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T17702N",
+  "region": "U",
+  "title": "SPEED DEVILS",
+  "tracks": "4+"
+ },
+ "1221-T17713D-50-SPEED-DEVILS-ONLINE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 506932,
+   "extent": 506932,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17713D 50",
+  "region": "E",
+  "title": "SPEED DEVILS ONLINE",
+  "tracks": "4+"
+ },
+ "1223-T13008N-SPIDER-MAN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3854308,
+   "extent": 3854308,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13008N",
+  "region": "E",
+  "title": "SPIDER-MAN",
+  "tracks": "1-3"
+ },
+ "1224-T13008N-SPIDER-MAN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3851620,
+   "extent": 3851620,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13008N",
+  "region": "U",
+  "title": "SPIDER-MAN",
+  "tracks": "short"
+ },
+ "1230-6107181-STAR-GLADIATOR-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 9513816,
+   "extent": 9513816,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "6107181",
+  "region": "J",
+  "title": "STAR GLADIATOR 2",
+  "tracks": "4+"
+ },
+ "1231-T1204M-STAR-GLADIATOR-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 9514072,
+   "extent": 9514072,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T1204M",
+  "region": "J",
+  "title": "STAR GLADIATOR 2",
+  "tracks": "4+"
+ },
+ "1232-T13010D-05-STAR-WARS-DEMOLITION": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3812260,
+   "extent": 3812260,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T13010D 05",
+  "region": "E",
+  "title": "STAR WARS:DEMOLITION",
+  "tracks": "4+"
+ },
+ "1233-T23003N-STAR-WARS-DEMOLITION": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3813220,
+   "extent": 3813220,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T23003N",
+  "region": "U",
+  "title": "STAR WARS DEMOLITION",
+  "tracks": "4+"
+ },
+ "1234-T23002D-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1586880,
+   "extent": 1586880,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T23002D",
+  "region": "E",
+  "title": "STAR WARS EPISODE ONE JEDI POWER BATTLES",
+  "tracks": "1-3"
+ },
+ "1235-T23002N-STAR-WARS-EPISODE-ONE-JEDI-POWER-BATTLES": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1588032,
+   "extent": 1588032,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T23002N",
+  "region": "U",
+  "title": "STAR WARS EPISODE ONE JEDI POWER BATTLES",
+  "tracks": "short"
+ },
+ "1236-T23001D-50-STAR-WARS-EPISODE-1-RACER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1020436,
+   "extent": 1020436,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T23001D 50",
+  "region": "E",
+  "title": "STAR WARS: EPISODE 1 RACER",
+  "tracks": "1-3"
+ },
+ "1237-T23001N-STAR-WARS-EPISODE-1-RACER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1017620,
+   "extent": 1017620,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T23001N",
+  "region": "U",
+  "title": "STAR WARS EPISODE 1 RACER",
+  "tracks": "short"
+ },
+ "125-T44406M-CARDOFDESTINY": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 837444,
+   "extent": 837444,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T44406M",
+  "region": "J",
+  "title": "CARDOFDESTINY",
+  "tracks": "short"
+ },
+ "1251-T15111N-STRIKER-PRO-2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 187808,
+   "extent": 187808,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T15111N",
+  "region": "U",
+  "title": "STRIKER PRO 2000",
+  "tracks": "1-3"
+ },
+ "1252-T22904D-50-STUNT-GP": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2290668,
+   "extent": 2290668,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T22904D 50",
+  "region": "E",
+  "title": "STUNT GP",
+  "tracks": "4+"
+ },
+ "1264-T15006M-SUPER-EURO-SOCCER-2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2644978,
+   "extent": 2644978,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T15006M",
+  "region": "J",
+  "title": "SUPER EURO SOCCER 2000",
+  "tracks": "1-3"
+ },
+ "1280-HDR-0013-SUPER-SPEED-RACING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1219236,
+   "extent": 1219236,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "HDR-0013",
+  "region": "J",
+  "title": "SUPER SPEED RACING",
+  "tracks": "4+"
+ },
+ "1282-T17721D-50-SURF-ROCKET-RACERS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2079724,
+   "extent": 2079724,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17721D 50",
+  "region": "E",
+  "title": "SURF ROCKET RACERS",
+  "tracks": "1-3"
+ },
+ "1283-T40216N-SURF-ROCKET-RACERS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2079596,
+   "extent": 2079596,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T40216N",
+  "region": "U",
+  "title": "SURF ROCKET RACERS",
+  "tracks": "1-3"
+ },
+ "1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1033152,
+   "extent": 1033152,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17703D 50",
+  "region": "E",
+  "title": "SUZUKI ALSTARE EXTREME RACING",
+  "tracks": "4+"
+ },
+ "1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1032768,
+   "extent": 1032768,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17703N",
+  "region": "U",
+  "title": "SUZUKI ALSTARE EXTREME RACING",
+  "tracks": "4+"
+ },
+ "1289-T36808D-03-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647624,
+   "extent": 1647624,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808D 03",
+  "region": "E",
+  "title": "SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES",
+  "tracks": "1-3"
+ },
+ "1290-T36808D-05-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647624,
+   "extent": 1647624,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808D 05",
+  "region": "E",
+  "title": "SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES",
+  "tracks": "1-3"
+ },
+ "1291-T36808D-09-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647688,
+   "extent": 1647688,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808D 09",
+  "region": "E",
+  "title": "SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES",
+  "tracks": "1-3"
+ },
+ "1292-T36808D-18-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647688,
+   "extent": 1647688,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808D 18",
+  "region": "E",
+  "title": "SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES",
+  "tracks": "1-3"
+ },
+ "1293-T36808D-13-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647688,
+   "extent": 1647688,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808D 13",
+  "region": "E",
+  "title": "SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES",
+  "tracks": "1-3"
+ },
+ "1294-T1237M-SYDNEY2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1661320,
+   "extent": 1661320,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T1237M",
+  "region": "J",
+  "title": "SYDNEY2000",
+  "tracks": "1-3"
+ },
+ "1295-T36808D-06-SYDNEY-2000-THE-OFFICIAL-VIDEO-GAME-OF-THE-OL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647624,
+   "extent": 1647624,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808D 06",
+  "region": "E",
+  "title": "SYDNEY 2000 THE OFFICIAL VIDEO GAME OF THE OLYMPIC GAMES",
+  "tracks": "1-3"
+ },
+ "1296-T36808N-SYDNEY-2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1647368,
+   "extent": 1647368,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T36808N",
+  "region": "U",
+  "title": "SYDNEY 2000",
+  "tracks": "1-3"
+ },
+ "130-T46901M-SEIMATAISEN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 938788,
+   "extent": 938788,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T46901M",
+  "region": "J",
+  "title": "SEIMATAISEN",
+  "tracks": "4+"
+ },
+ "1302-T44401M-TANTEISHINSHIDASH": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 666532,
+   "extent": 666532,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T44401M",
+  "region": "J",
+  "title": "TANTEISHINSHIDASH",
+  "tracks": "short"
+ },
+ "1303-T44401M-TANTEISHINSHIDASH": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 666468,
+   "extent": 666468,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T44401M",
+  "region": "J",
+  "title": "TANTEISHINSHIDASH",
+  "tracks": "short"
+ },
+ "131-T40602N-CENTIPEDE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3332420,
+   "extent": 3332420,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T40602N",
+  "region": "U",
+  "title": "CENTIPEDE",
+  "tracks": "4+"
+ },
+ "1312-T15102N-TEST-DRIVE-6": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1082116,
+   "extent": 1082116,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T15102N",
+  "region": "U",
+  "title": "TEST DRIVE 6",
+  "tracks": "short"
+ },
+ "1313-T15123N-TEST-DRIVE-LE-MANS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 108376,
+   "extent": 108376,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15123N",
+  "region": "U",
+  "title": "TEST DRIVE LE MANS",
+  "tracks": "short"
+ },
+ "1314-T15110N-TEST-DRIVE-V-RALLY": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2401060,
+   "extent": 2401060,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15110N",
+  "region": "U",
+  "title": "TEST DRIVE V-RALLY",
+  "tracks": "4+"
+ },
+ "1315-T20801M-TETRIS-4D": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1045056,
+   "extent": 1045056,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T20801M",
+  "region": "J",
+  "title": "TETRIS 4D",
+  "tracks": "1-3"
+ },
+ "1322-T40201D-50-TOKYO-HIGHWAY-CHALLENGE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1066976,
+   "extent": 1066976,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T40201D 50",
+  "region": "E",
+  "title": "TOKYO HIGHWAY CHALLENGE",
+  "tracks": "4+"
+ },
+ "1324-T40202N-TOKYO-XTREME-RACER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1066880,
+   "extent": 1066880,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T40202N",
+  "region": "U",
+  "title": "TOKYO XTREME RACER",
+  "tracks": "4+"
+ },
+ "1326-T45002D-05-ROGUE-SPEAR": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 169120,
+   "extent": 169120,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T45002D-05",
+  "region": "E",
+  "title": "ROGUE SPEAR",
+  "tracks": "4+"
+ },
+ "1347-T40205N-TONY-HAWK-S-PRO-SKATER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2867780,
+   "extent": 2867780,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T40205N",
+  "region": "U",
+  "title": "TONY HAWK'S PRO SKATER",
+  "tracks": "short"
+ },
+ "1348-T13008D-05-TONY-HAWKS-PRO-SKATER-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3511684,
+   "extent": 3511684,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13008D 05",
+  "region": "E",
+  "title": "TONY HAWKS PRO SKATER 2",
+  "tracks": "1-3"
+ },
+ "1349-T13008D-18-TONY-HAWKS-PRO-SKATER-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3513828,
+   "extent": 3513828,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13008D 18",
+  "region": "E",
+  "title": "TONY HAWKS PRO SKATER 2",
+  "tracks": "1-3"
+ },
+ "1350-T13006N-TONY-HAWKS-PRO-SKATER-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3510532,
+   "extent": 3510532,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13006N",
+  "region": "U",
+  "title": "TONY HAWKS PRO SKATER 2",
+  "tracks": "short"
+ },
+ "1351-T40204D-50-TONY-HAWKS-SKATEBOARDING": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2867780,
+   "extent": 2867780,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T40204D 50",
+  "region": "E",
+  "title": "TONY HAWKS SKATEBOARDING",
+  "tracks": "1-3"
+ },
+ "1352-HDR-0052-TOY-RANGER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 772316,
+   "extent": 772316,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "HDR-0052",
+  "region": "J",
+  "title": "TOY RANGER",
+  "tracks": "4+"
+ },
+ "1354-MK-5102050-TOY-COMMANDER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 748444,
+   "extent": 748444,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-5102050",
+  "region": "E",
+  "title": "TOY COMMANDER",
+  "tracks": "4+"
+ },
+ "1355-MK-57020-TOY-COMMANDER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 748444,
+   "extent": 748444,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-57020",
+  "region": "U",
+  "title": "TOY COMMANDER",
+  "tracks": "4+"
+ },
+ "1356-MK-5114950-TOY-RACER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 972324,
+   "extent": 972324,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "MK-5114950",
+  "region": "E",
+  "title": "TOY RACER",
+  "tracks": "4+"
+ },
+ "1358-T-8101D-50-TRICKSTYLE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1100316,
+   "extent": 1100316,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8101D-50",
+  "region": "E",
+  "title": "TRICKSTYLE",
+  "tracks": "4+"
+ },
+ "1359-T-8102N-TRICKSTYLE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1096412,
+   "extent": 1096412,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8102N",
+  "region": "U",
+  "title": "TRICKSTYLE",
+  "tracks": "4+"
+ },
+ "1368-HDR-0067-THE-TYPING-OF-THE-DEAD": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 1098316,
+   "extent": 1098316,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "HDR-0067",
+  "region": "J",
+  "title": "THE TYPING OF THE DEAD",
+  "tracks": "short"
+ },
+ "1369-MK-51144-THE-TYPING-OF-THE-DEAD": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1104268,
+   "extent": 1104268,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51144",
+  "region": "U",
+  "title": "THE TYPING OF THE DEAD",
+  "tracks": "short"
+ },
+ "1370-MK-5109505-UEFA-DREAM-SOCCER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1670980,
+   "extent": 1670980,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-5109505",
+  "region": "E",
+  "title": "UEFA DREAM SOCCER",
+  "tracks": "4+"
+ },
+ "1376-HDR-0156-US-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 2716940,
+   "extent": 2716940,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0156",
+  "region": "J",
+  "title": "US SHENMUE",
+  "tracks": "1-3"
+ },
+ "1379-HDR-0156-US-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 5054464,
+   "extent": 5054464,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0156",
+  "region": "J",
+  "title": "US SHENMUE",
+  "tracks": "1-3"
+ },
+ "1382-T40203D-50-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1038244,
+   "extent": 1038244,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T40203D 50",
+  "region": "E",
+  "title": "ULTIMATE FIGHTING CHAMPIONSHIP",
+  "tracks": "1-3"
+ },
+ "1384-T40204D-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 719652,
+   "extent": 719652,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T40204D",
+  "region": "U",
+  "title": "ULTIMATE FIGHTING CHAMPIONSHIP",
+  "tracks": "short"
+ },
+ "1385-T40204N-ULTIMATE-FIGHTING-CHAMPIONSHIP": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1033508,
+   "extent": 1033508,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T40204N",
+  "region": "U",
+  "title": "ULTIMATE FIGHTING CHAMPIONSHIP",
+  "tracks": "short"
+ },
+ "1388-T15113D-50-UNREAL-TOURNAMENT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2611836,
+   "extent": 2611836,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15113D 50",
+  "region": "E",
+  "title": "UNREAL TOURNAMENT",
+  "tracks": "4+"
+ },
+ "1389-T15125N-UNREAL-TOURNAMENT": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 170208,
+   "extent": 170208,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T15125N",
+  "region": "U",
+  "title": "UNREAL TOURNAMENT",
+  "tracks": "4+"
+ },
+ "1393-T15105D-50-V-RALLY-2-EXPERT-EDITION": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2399460,
+   "extent": 2399460,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15105D 50",
+  "region": "E",
+  "title": "V-RALLY 2 EXPERT EDITION",
+  "tracks": "4+"
+ },
+ "1395-T-8110D-50-VANISHING-POINT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1514304,
+   "extent": 1514304,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8110D-50",
+  "region": "E",
+  "title": "VANISHING POINT",
+  "tracks": "4+"
+ },
+ "1396-T-8110N-VANISHING-POINT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1512224,
+   "extent": 1512224,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8110N",
+  "region": "U",
+  "title": "VANISHING POINT",
+  "tracks": "4+"
+ },
+ "1398-T36501M-VIGILANTE8-SECOND-BATTLE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3556324,
+   "extent": 3556324,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36501M",
+  "region": "J",
+  "title": "VIGILANTE8 SECOND BATTLE",
+  "tracks": "4+"
+ },
+ "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3531172,
+   "extent": 3531172,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T13002D",
+  "region": "E",
+  "title": "VIGILANTE 8 SECOND OFFENSE",
+  "tracks": "4+"
+ },
+ "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3530372,
+   "extent": 3530372,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T13002N",
+  "region": "U",
+  "title": "VIGILANTE 8 SECOND OFFENSE",
+  "tracks": "4+"
+ },
+ "142-T36814D-87-CHICKEN-RUN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 945732,
+   "extent": 945732,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36814D 87",
+  "region": "E",
+  "title": "CHICKEN RUN",
+  "tracks": "1-3"
+ },
+ "1421-6107801-VISUALPARK": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2274828,
+   "extent": 2274828,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107801",
+  "region": "J",
+  "title": "VISUALPARK",
+  "tracks": "4+"
+ },
+ "1424-T-8103N-50-WWF-ATTITUDE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3030956,
+   "extent": 3030956,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8103N-50",
+  "region": "E",
+  "title": "WWF: ATTITUDE",
+  "tracks": "short"
+ },
+ "1426-T-8103N-WWF-ATTITUDE": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3033356,
+   "extent": 3033356,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8103N",
+  "region": "U",
+  "title": "WWF: ATTITUDE",
+  "tracks": "short"
+ },
+ "143-T36814D-05-CHICKEN-RUN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 945540,
+   "extent": 945540,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36814D 05",
+  "region": "E",
+  "title": "CHICKEN RUN",
+  "tracks": "1-3"
+ },
+ "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2510468,
+   "extent": 2510468,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T36809D 50",
+  "region": "UE",
+  "title": "WALT DISNEY WORLD QUEST MAGICAL RACING TOUR",
+  "tracks": "4+"
+ },
+ "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2510340,
+   "extent": 2510340,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T36804N",
+  "region": "U",
+  "title": "WALT DISNEY WORLD QUEST MAGICAL RACING TOUR",
+  "tracks": "4+"
+ },
+ "1436-MK-51027A-SEGA-DREAMCAST-BROWSER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1490724,
+   "extent": 1490724,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "MK-51027A",
+  "region": "U",
+  "title": "SEGA DREAMCAST BROWSER",
+  "tracks": "short"
+ },
+ "1437-MK-51027-SEGA-DREAMCAST-BROWSER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1490180,
+   "extent": 1490180,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "MK-51027",
+  "region": "U",
+  "title": "SEGA DREAMCAST BROWSER",
+  "tracks": "short"
+ },
+ "1438-MK-51056-SEGA-DREAMCAST-BROWSER-2-0": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3604480,
+   "extent": 3604480,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51056",
+  "region": "U",
+  "title": "SEGA DREAMCAST BROWSER 2.0",
+  "tracks": "short"
+ },
+ "1439-MK-51128-SEGA-DREAMCAST-WEB-BROWSER-2-0-WITH-SEGANET": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3604480,
+   "extent": 3604480,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51128",
+  "region": "U",
+  "title": "SEGA DREAMCAST WEB BROWSER 2.0 WITH SEGANET",
+  "tracks": "1-3"
+ },
+ "144-T36811N-CHICKEN-RUN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 945060,
+   "extent": 945060,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36811N",
+  "region": "U",
+  "title": "CHICKEN RUN",
+  "tracks": "short"
+ },
+ "1440-MK-51142-SEGA-DREAMCAST-BROWSER-2-62": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3604480,
+   "extent": 3604480,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51142",
+  "region": "U",
+  "title": "SEGA DREAMCAST BROWSER 2.62",
+  "tracks": "4+"
+ },
+ "1443-T40504D-50-WETRIXPLUS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1476416,
+   "extent": 1476416,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T40504D 50",
+  "region": "E",
+  "title": "WETRIXPLUS",
+  "tracks": "4+"
+ },
+ "1444-T8111N-WETRIXPLUS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1475872,
+   "extent": 1475872,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T8111N",
+  "region": "U",
+  "title": "WETRIXPLUS",
+  "tracks": "4+"
+ },
+ "1445-6107179-WHATS-SHENMUE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 2491396,
+   "extent": 2491396,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "6107179",
+  "region": "J",
+  "title": "WHATS SHENMUE",
+  "tracks": "4+"
+ },
+ "1446-T36811D-05-WWTBAM": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 518148,
+   "extent": 518148,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36811D 05",
+  "region": "E",
+  "title": "WWTBAM",
+  "tracks": "1-3"
+ },
+ "1453-T7606M-WINNING-POST-4-PROGRAM2000-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1992752,
+   "extent": 1992752,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T7606M",
+  "region": "J",
+  "title": "WINNING POST 4 PROGRAM2000 FOR DREAMCAST",
+  "tracks": "1-3"
+ },
+ "1467-T15126N-XTREME-SPORTS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1951812,
+   "extent": 1951812,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15126N",
+  "region": "U",
+  "title": "XTREME SPORTS",
+  "tracks": "4+"
+ },
+ "1469-6108099-YS-GAME-WORKS-VOL-1": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 3167736,
+   "extent": 3167736,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "6108099",
+  "region": "J",
+  "title": "YS GAME WORKS VOL.1",
+  "tracks": "1-3"
+ },
+ "1473-T19706M-YUME-NO-TSUBASA": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1176676,
+   "extent": 1176676,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T19706M",
+  "region": "J",
+  "title": "YUME NO TSUBASA",
+  "tracks": "1-3"
+ },
+ "1474-T27801M-PERPETUAL-BLUE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 948228,
+   "extent": 948228,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T27801M",
+  "region": "J",
+  "title": "PERPETUAL BLUE",
+  "tracks": "short"
+ },
+ "1481-T43301M-ZUSAR-VASAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1718240,
+   "extent": 1718240,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T43301M",
+  "region": "J",
+  "title": "ZUSAR VASAR",
+  "tracks": "4+"
+ },
+ "1482-6107846-ZUSAR-VASAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1489472,
+   "extent": 1489472,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "6107846",
+  "region": "J",
+  "title": "ZUSAR VASAR",
+  "tracks": "1-3"
+ },
+ "152-6107384-CHUCHUTENTOU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3524664,
+   "extent": 3524664,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "6107384",
+  "region": "J",
+  "title": "CHUCHUTENTOU",
+  "tracks": "4+"
+ },
+ "153-HDR-0039-CHUCHUROCKET": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3203032,
+   "extent": 3203032,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "HDR-0039",
+  "region": "J",
+  "title": "CHUCHUROCKET",
+  "tracks": "4+"
+ },
+ "154-MK-5104950-CHUCHU-ROCKET": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1587424,
+   "extent": 1587424,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-5104950",
+  "region": "E",
+  "title": "CHUCHU ROCKET",
+  "tracks": "4+"
+ },
+ "155-MK-51049-CHUCHU-ROCKET": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1532256,
+   "extent": 1532256,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-51049",
+  "region": "U",
+  "title": "CHUCHU ROCKET",
+  "tracks": "4+"
+ },
+ "156-T16603M-CLEOPATRA-FORTUNE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 558756,
+   "extent": 558756,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T16603M",
+  "region": "J",
+  "title": "CLEOPATRA FORTUNE",
+  "tracks": "4+"
+ },
+ "159-T19704M-CLOSE-TO": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1070628,
+   "extent": 1070628,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T19704M",
+  "region": "J",
+  "title": "CLOSE TO",
+  "tracks": "1-3"
+ },
+ "160-T44903D-50-COASTER-WORKS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1135424,
+   "extent": 1135424,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T44903D 50",
+  "region": "E",
+  "title": "COASTER WORKS",
+  "tracks": "4+"
+ },
+ "161-T15128N-COASTER-WORKS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1028672,
+   "extent": 1028672,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T15128N",
+  "region": "U",
+  "title": "COASTER WORKS",
+  "tracks": "4+"
+ },
+ "167-T46604D-CONFLICT-ZONE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2471228,
+   "extent": 2471228,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T46604D",
+  "region": "E",
+  "title": "CONFLICT ZONE",
+  "tracks": "1-3"
+ },
+ "168-T17721N-CONFLICT-ZONE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2457916,
+   "extent": 2457916,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17721N",
+  "region": "U",
+  "title": "CONFLICT ZONE",
+  "tracks": "short"
+ },
+ "169-6107174-COOL-BOARDERS-BURRRN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1232256,
+   "extent": 1232256,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "6107174",
+  "region": "J",
+  "title": "COOL BOARDERS BURRRN",
+  "tracks": "1-3"
+ },
+ "170-T36901M-COOL-BOARDERS-BURRRN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1360672,
+   "extent": 1360672,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36901M",
+  "region": "J",
+  "title": "COOL BOARDERS BURRRN",
+  "tracks": "4+"
+ },
+ "183-T13004N-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1633612,
+   "extent": 1633612,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T13004N",
+  "region": "U",
+  "title": "CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM",
+  "tracks": "4+"
+ },
+ "206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3843492,
+   "extent": 3843492,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T8120D  50",
+  "region": "E",
+  "title": "DAVE MIRRA FREESTYLE BMX",
+  "tracks": "4+"
+ },
+ "207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3886244,
+   "extent": 3886244,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8120N",
+  "region": "U",
+  "title": "DAVE MIRRA FREESTYLE BMX",
+  "tracks": "4+"
+ },
+ "220-T9501N-50-DEADLY-SKIES": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1864896,
+   "extent": 1864896,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T9501N-50",
+  "region": "E",
+  "title": "DEADLY SKIES",
+  "tracks": "4+"
+ },
+ "226-T17704D-05-DEEP-FIGHTER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1855868,
+   "extent": 1855868,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17704D 05",
+  "region": "E",
+  "title": "DEEP FIGHTER",
+  "tracks": "4+"
+ },
+ "228-T17704D-09-DEEP-FIGHTER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1856700,
+   "extent": 1856700,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17704D 09",
+  "region": "E",
+  "title": "DEEP FIGHTER",
+  "tracks": "4+"
+ },
+ "230-T17704D-18-DEEP-FIGHTER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1855868,
+   "extent": 1855868,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17704D 18",
+  "region": "E",
+  "title": "DEEP FIGHTER",
+  "tracks": "4+"
+ },
+ "232-T17705N-DEEP-FIGHTER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1856380,
+   "extent": 1856380,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17705N",
+  "region": "U",
+  "title": "DEEP FIGHTER",
+  "tracks": "4+"
+ },
+ "235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 161952,
+   "extent": 161952,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T15112N",
+  "region": "U",
+  "title": "DEMOLITION RACER - NO EXIT INFOGRAMES FREE DEMO",
+  "tracks": "short"
+ },
+ "236-T15112N-DEMOLITION-RACER-NO-EXIT-DC": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1544900,
+   "extent": 1544900,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T15112N",
+  "region": "U",
+  "title": "DEMOLITION RACER NO EXIT DC",
+  "tracks": "short"
+ },
+ "239-HDR-0040-CYBER-TROOPERS-VIRTUAL-ON-ORATORIO-TANGRAM": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2346028,
+   "extent": 2346028,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "HDR-0040",
+  "region": "J",
+  "title": "CYBER TROOPERS VIRTUAL-ON ORATORIO TANGRAM",
+  "tracks": "4+"
+ },
+ "240-T14305M-NASUBI-NO-HEYA": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1391684,
+   "extent": 1391684,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T14305M",
+  "region": "J",
+  "title": "NASUBI NO HEYA",
+  "tracks": "1-3"
+ },
+ "243-T37001M-MY-TRACKMAN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 4433024,
+   "extent": 4433024,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T37001M",
+  "region": "J",
+  "title": "MY TRACKMAN",
+  "tracks": "short"
+ },
+ "251-T36813D-50-102-DALMATIANS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 735776,
+   "extent": 735776,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36813D 50",
+  "region": "E",
+  "title": "102 DALMATIANS",
+  "tracks": "short"
+ },
+ "252-T36803N-102-DALMATIANS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 728640,
+   "extent": 728640,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36803N",
+  "region": "U",
+  "title": "102 DALMATIANS",
+  "tracks": "short"
+ },
+ "255-T17714D50-DISNEY-S-DONALD-DUCK-GOIN-QUACKER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1149152,
+   "extent": 1149152,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T17714D50",
+  "region": "U",
+  "title": "DISNEY S DONALD DUCK GOIN QUACKER",
+  "tracks": "1-3"
+ },
+ "257-T13005D-05-BUZZ-2000": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 993060,
+   "extent": 993060,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13005D 05",
+  "region": "E",
+  "title": "BUZZ 2000",
+  "tracks": "1-3"
+ },
+ "258-T13007N-BUZZ-2000": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 985380,
+   "extent": 985380,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13007N",
+  "region": "U",
+  "title": "BUZZ 2000",
+  "tracks": "short"
+ },
+ "259-T13005D-18-BUZZ-2000": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 992132,
+   "extent": 992132,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13005D 18",
+  "region": "E",
+  "title": "BUZZ 2000",
+  "tracks": "1-3"
+ },
+ "260-T13005D-09-BUZZ-2000": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 993508,
+   "extent": 993508,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T13005D 09",
+  "region": "E",
+  "title": "BUZZ 2000",
+  "tracks": "1-3"
+ },
+ "265-T9101M-DOGU-SENKI-HAOH": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1492260,
+   "extent": 1492260,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9101M",
+  "region": "J",
+  "title": "DOGU SENKI -HAOH-",
+  "tracks": "1-3"
+ },
+ "268-6107140-DREAMCAST-MAGAGINE-GD-VOL1": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 203680,
+   "extent": 203680,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "6107140",
+  "region": "J",
+  "title": "DREAMCAST MAGAGINE GD VOL1",
+  "tracks": "4+"
+ },
+ "272-610716402-DREAMCASTMAGAZINE-GD-VOL2-1": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 507200,
+   "extent": 507200,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "610716402",
+  "region": "J",
+  "title": "DREAMCASTMAGAZINE GD VOL2 1",
+  "tracks": "1-3"
+ },
+ "274-6107164-03-DREAMCASTMAGAZINE-GD-VOL3": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 565600,
+   "extent": 565600,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107164 03",
+  "region": "J",
+  "title": "DREAMCASTMAGAZINE GD VOL3",
+  "tracks": "4+"
+ },
+ "276-6107164-06-DREAMCASTMAGAZINE-GD-VOL5": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 621608,
+   "extent": 621608,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107164 06",
+  "region": "J",
+  "title": "DREAMCASTMAGAZINE GD VOL5",
+  "tracks": "4+"
+ },
+ "279-6107164-09-DREAMCASTMAGAZINE-GD-VOL8": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 736520,
+   "extent": 736520,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107164 09",
+  "region": "J",
+  "title": "DREAMCASTMAGAZINE GD VOL8",
+  "tracks": "4+"
+ },
+ "282-T40203N-DRACONUS-CULT-OF-THE-WYRM": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2339580,
+   "extent": 2339580,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T40203N",
+  "region": "U",
+  "title": "DRACONUS CULT OF THE WYRM",
+  "tracks": "short"
+ },
+ "283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1138972,
+   "extent": 1138972,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17716D 50",
+  "region": "E",
+  "title": "DRAGONRIDERS - THE CHRONICLES OF PERN",
+  "tracks": "1-3"
+ },
+ "284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1140092,
+   "extent": 1140092,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T17720N",
+  "region": "U",
+  "title": "DRAGONRIDERS - THE CHRONICLES OF PERN",
+  "tracks": "short"
+ },
+ "285-T12503D-50-DRAGONS-BLOOD": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2336444,
+   "extent": 2336444,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T12503D-50",
+  "region": "E",
+  "title": "DRAGONS_BLOOD",
+  "tracks": "1-3"
+ },
+ "292-6107055-Dream-Passport": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2470816,
+   "extent": 2470816,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "6107055",
+  "region": "J",
+  "title": "Dream Passport",
+  "tracks": "short"
+ },
+ "302-6107709-DREAMCAST-EXPRESS-EXTRA": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 564360,
+   "extent": 564360,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107709",
+  "region": "J",
+  "title": "DREAMCAST EXPRESS EXTRA",
+  "tracks": "4+"
+ },
+ "305-610711003-DREAMCAST-EXPRESS-VOL3": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 546752,
+   "extent": 546752,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "610711003",
+  "region": "J",
+  "title": "DREAMCAST EXPRESS VOL3",
+  "tracks": "1-3"
+ },
+ "308-6107110-05-DREAMCAST-EXPRESS-VOL5": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 564680,
+   "extent": 564680,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107110 05",
+  "region": "J",
+  "title": "DREAMCAST EXPRESS VOL5",
+  "tracks": "1-3"
+ },
+ "325-832006946-DREAMKEY31PORTUGAL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2829082,
+   "extent": 2829082,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "832006946",
+  "region": "E",
+  "title": "DREAMKEY31PORTUGAL",
+  "tracks": "1-3"
+ },
+ "327-832004646-DREAMKEY2-C": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2833434,
+   "extent": 2833434,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "832004646",
+  "region": "E",
+  "title": "DREAMKEY2 C",
+  "tracks": "1-3"
+ },
+ "333-8320021-50-DREAMON-HW2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1046784,
+   "extent": 1046784,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "8320021 50",
+  "region": "E",
+  "title": "DREAMON HW2",
+  "tracks": "4+"
+ },
+ "336-8320002-50-DREAMON-1": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 997952,
+   "extent": 997952,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "8320002 50",
+  "region": "E",
+  "title": "DREAMON 1",
+  "tracks": "4+"
+ },
+ "337-8320028-50-DREAMON10": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1047968,
+   "extent": 1047968,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "8320028 50",
+  "region": "E",
+  "title": "DREAMON10",
+  "tracks": "1-3"
+ },
+ "340-8320032-50-DREAMON-11": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1048160,
+   "extent": 1048160,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "8320032 50",
+  "region": "E",
+  "title": "DREAMON 11",
+  "tracks": "1-3"
+ },
+ "343-8320043-50-DREAMON-14": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1050240,
+   "extent": 1050240,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "8320043 50",
+  "region": "E",
+  "title": "DREAMON 14",
+  "tracks": "1-3"
+ },
+ "349-8320001-50-DREAMON-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 997984,
+   "extent": 997984,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "8320001 50",
+  "region": "E",
+  "title": "DREAMON 2",
+  "tracks": "1-3"
+ },
+ "354-8320011-50-DREAMON-4": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 996960,
+   "extent": 996960,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "8320011 50",
+  "region": "E",
+  "title": "DREAMON 4",
+  "tracks": "4+"
+ },
+ "355-8320012-50-DREAMON-5": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1046208,
+   "extent": 1046208,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "8320012 50",
+  "region": "E",
+  "title": "DREAMON 5",
+  "tracks": "1-3"
+ },
+ "372-T8119D-50-ECW-ANARCHY-RULZ": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4471892,
+   "extent": 4471892,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T8119D  50",
+  "region": "E",
+  "title": "ECW ANARCHY RULZ",
+  "tracks": "1-3"
+ },
+ "373-T-8114N-ECW-ANARCHY-RULZ": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4471636,
+   "extent": 4471636,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8114N",
+  "region": "U",
+  "title": "ECW ANARCHY RULZ",
+  "tracks": "short"
+ },
+ "374-T-8111D-50-ECW-HARDCORE-REVOLUTION": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2727768,
+   "extent": 2727768,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8111D-50",
+  "region": "E",
+  "title": "ECW HARDCORE REVOLUTION",
+  "tracks": "short"
+ },
+ "375-T-8111D-58-ECW-HARDCORE-REVOLUTION": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2725016,
+   "extent": 2725016,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8111D-58",
+  "region": "E",
+  "title": "ECW HARDCORE REVOLUTION",
+  "tracks": "short"
+ },
+ "376-T-8112N-ECW-HARDCORE-REVOLUTION": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2727768,
+   "extent": 2727768,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8112N",
+  "region": "U",
+  "title": "ECW HARDCORE REVOLUTION",
+  "tracks": "short"
+ },
+ "379-T9505N-ESPN-NBA2NIGHT": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 167136,
+   "extent": 167136,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T9505N",
+  "region": "U",
+  "title": "ESPN NBA2NIGHT",
+  "tracks": "short"
+ },
+ "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2969164,
+   "extent": 2969164,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-5103350",
+  "region": "E",
+  "title": "ECCO THE DOLPHIN DEFENDER OF THE FUTURE",
+  "tracks": "1-3"
+ },
+ "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2996088,
+   "extent": 2996088,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "HDR-0103",
+  "region": "J",
+  "title": "ECCO THE DOLPHIN DEFENDER OF THE FUTURE",
+  "tracks": "1-3"
+ },
+ "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2976396,
+   "extent": 2976396,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51033",
+  "region": "U",
+  "title": "ECCO THE DOLPHIN DEFENDER OF THE FUTURE",
+  "tracks": "1-3"
+ },
+ "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 8653732,
+   "extent": 8653732,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T10005D 05",
+  "region": "E",
+  "title": "EVILDEAD HAIL TO THE KING",
+  "tracks": "1-3"
+ },
+ "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 8653540,
+   "extent": 8653540,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T10003N",
+  "region": "U",
+  "title": "EVIL DEAD HAIL TO THE KING",
+  "tracks": "short"
+ },
+ "416-T46605D-71-EVILTWIN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2025396,
+   "extent": 2025396,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T46605D 71",
+  "region": "E",
+  "title": "EVILTWIN",
+  "tracks": "1-3"
+ },
+ "417-T46605D-80-EVILTWIN": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2025460,
+   "extent": 2025460,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T46605D 80",
+  "region": "E",
+  "title": "EVILTWIN",
+  "tracks": "1-3"
+ },
+ "422-T22903D-50-EOS": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1029796,
+   "extent": 1029796,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T22903D 50",
+  "region": "E",
+  "title": "EOS",
+  "tracks": "4+"
+ },
+ "423-T44404M-EXODUSGUILTYNEOS": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 854484,
+   "extent": 854484,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T44404M",
+  "region": "J",
+  "title": "EXODUSGUILTYNEOS",
+  "tracks": "short"
+ },
+ "424-T15104N-EXPENDABLE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4936230,
+   "extent": 4936230,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T15104N",
+  "region": "U",
+  "title": "EXPENDABLE",
+  "tracks": "4+"
+ },
+ "425-17706D-50-F1-RACING-CHAMPIONSHIP": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2064580,
+   "extent": 2064580,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "17706D-50",
+  "region": "E",
+  "title": "F1 RACING CHAMPIONSHIP",
+  "tracks": "4+"
+ },
+ "426-T3001D-50-FORMULA-1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1025636,
+   "extent": 1025636,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T3001D  50",
+  "region": "E",
+  "title": "FORMULA 1 WORLD GRAND PRIX FOR DREAMCAST",
+  "tracks": "4+"
+ },
+ "427-T3001N-F1-WORLD-GRAND-PRIX": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1039524,
+   "extent": 1039524,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T3001N",
+  "region": "U",
+  "title": "F1 WORLD GRAND PRIX",
+  "tracks": "4+"
+ },
+ "428-T3002M-50-F1-WORLD-GRAND-PRIX-II": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1210628,
+   "extent": 1210628,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T3002M  50",
+  "region": "E",
+  "title": "F1 WORLD GRAND PRIX II",
+  "tracks": "4+"
+ },
+ "429-6107922-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1206564,
+   "extent": 1206564,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "6107922",
+  "region": "J",
+  "title": "F1 WORLD GRAND PRIX II FOR DREAMCAST",
+  "tracks": "1-3"
+ },
+ "430-T3002M-F1-WORLD-GRAND-PRIX-II-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1209284,
+   "extent": 1209284,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T3002M",
+  "region": "J",
+  "title": "F1 WORLD GRAND PRIX II FOR DREAMCAST",
+  "tracks": "4+"
+ },
+ "431-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1039236,
+   "extent": 1039236,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T3001M",
+  "region": "J",
+  "title": "F1 WORLD GRAND PRIX FOR DREAMCAST",
+  "tracks": "4+"
+ },
+ "432-T3001M-F1-WORLD-GRAND-PRIX-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1032644,
+   "extent": 1032644,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T3001M",
+  "region": "J",
+  "title": "F1 WORLD GRAND PRIX FOR DREAMCAST",
+  "tracks": "4+"
+ },
+ "439-T44306N-FATAL-FURY-MARK-OF-THE-WOLVES": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1527696,
+   "extent": 1527696,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T44306N",
+  "region": "U",
+  "title": "FATAL FURY MARK OF THE WOLVES",
+  "tracks": "1-3"
+ },
+ "441-36802D-80-FIGHTING-FORCE-2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4030408,
+   "extent": 4030408,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "36802D 80",
+  "region": "E",
+  "title": "FIGHTING FORCE 2",
+  "tracks": "1-3"
+ },
+ "442-36802D-18-FIGHTING-FORCE-2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4030088,
+   "extent": 4030088,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "36802D 18",
+  "region": "UE",
+  "title": "FIGHTING FORCE 2",
+  "tracks": "1-3"
+ },
+ "443-36801N-FIGHTING-FORCE-2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4030728,
+   "extent": 4030728,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "36801N",
+  "region": "U",
+  "title": "FIGHTING FORCE 2",
+  "tracks": "1-3"
+ },
+ "444-36801N-FIGHTING-FORCE-2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4029896,
+   "extent": 4029896,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "36801N",
+  "region": "U",
+  "title": "FIGHTING FORCE 2",
+  "tracks": "1-3"
+ },
+ "449-T18805M-FIRE-PROWRESTLING-D": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1653248,
+   "extent": 1653248,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T18805M",
+  "region": "J",
+  "title": "FIRE PROWRESTLING D",
+  "tracks": "4+"
+ },
+ "454-T9105M-FISHEYESWILD": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1816900,
+   "extent": 1816900,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9105M",
+  "region": "J",
+  "title": "FISHEYESWILD",
+  "tracks": "4+"
+ },
+ "455-MK-51007-CART-RACING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1219876,
+   "extent": 1219876,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "MK-51007",
+  "region": "U",
+  "title": "CART RACING",
+  "tracks": "4+"
+ },
+ "457-T-45003D50-VIVA-ROCK-VEGAS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1581356,
+   "extent": 1581356,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-45003D50",
+  "region": "E",
+  "title": "VIVA ROCK VEGAS",
+  "tracks": "4+"
+ },
+ "458-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECRET-PROJECT": {
+  "drv": "VISUAL CONCEPTS",
+  "gates": {
+   "applied": false,
+   "bytes": 868456,
+   "extent": 868456,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-51114",
+  "region": "E",
+  "title": "FLOIGAN BROS. EPISODE 1: MOIGLE'S SECRET PROJECT",
+  "tracks": "short"
+ },
+ "459-MK-51114-FLOIGAN-BROS-EPISODE-1-MOIGLE-S-SECTRET-PROJECT": {
+  "drv": "VISUAL CONCEPTS",
+  "gates": {
+   "applied": false,
+   "bytes": 868488,
+   "extent": 868488,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-51114",
+  "region": "U",
+  "title": "FLOIGAN BROS. EPISODE 1  MOIGLE'S SECTRET PROJECT",
+  "tracks": "short"
+ },
+ "464-T40214D-50-FREESTYLE-SCOOTER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 849824,
+   "extent": 849824,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T40214D 50",
+  "region": "E",
+  "title": "FREESTYLE SCOOTER",
+  "tracks": "4+"
+ },
+ "465-T40604N-FROGGER-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 838468,
+   "extent": 838468,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T40604N",
+  "region": "U",
+  "title": "FROGGER 2",
+  "tracks": "1-3"
+ },
+ "469-D-0009-50-FUR-FIGHTERS-AND-DOA-2-DEMO-DISK": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1115168,
+   "extent": 1115168,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "D-0009-50",
+  "region": "E",
+  "title": "FUR FIGHTERS AND DOA 2 DEMO DISK",
+  "tracks": "1-3"
+ },
+ "470-HDR-0187-FUSIGINODANZYON-FUURAINOSIRENGAIDEN-ONNAKENSIAS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1941796,
+   "extent": 1941796,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "HDR-0187",
+  "region": "J",
+  "title": "FUSIGINODANZYON FUURAINOSIRENGAIDEN ONNAKENSIASUKAKENZAN",
+  "tracks": "short"
+ },
+ "473-HDR-0050-YAMAZAKI": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 911140,
+   "extent": 911140,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "HDR-0050",
+  "region": "J",
+  "title": "YAMAZAKI",
+  "tracks": "4+"
+ },
+ "480-T3108M-GAROU-MARK-OF-THE-WOLVES": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1527600,
+   "extent": 1527600,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T3108M",
+  "region": "J",
+  "title": "GAROU MARK OF THE WOLVES",
+  "tracks": "1-3"
+ },
+ "481-T9707D-50-GAUNTLET-LEGENDS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3638788,
+   "extent": 3638788,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9707D  50",
+  "region": "E",
+  "title": "GAUNTLET LEGENDS",
+  "tracks": "short"
+ },
+ "482-T9710N-GAUNTLET-LEGENDS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 3761284,
+   "extent": 3761284,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9710N",
+  "region": "U",
+  "title": "GAUNTLET LEGENDS",
+  "tracks": "short"
+ },
+ "483-51034-DREAMCAST-GENERATOR": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 163008,
+   "extent": 163008,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "51034",
+  "region": "J",
+  "title": "DREAMCAST GENERATOR",
+  "tracks": "4+"
+ },
+ "484-51034-DREAMCAST-GENERATOR": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 162784,
+   "extent": 162784,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "51034",
+  "region": "U",
+  "title": "DREAMCAST GENERATOR",
+  "tracks": "4+"
+ },
+ "495-T7008D-50-GIGA-WING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1551232,
+   "extent": 1551232,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T7008D  50",
+  "region": "E",
+  "title": "GIGA WING",
+  "tracks": "4+"
+ },
+ "496-6107358-GIGAWING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1536928,
+   "extent": 1536928,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "6107358",
+  "region": "J",
+  "title": "GIGAWING",
+  "tracks": "4+"
+ },
+ "497-T1208M-GIGAWING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1537280,
+   "extent": 1537280,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T1208M",
+  "region": "J",
+  "title": "GIGAWING",
+  "tracks": "4+"
+ },
+ "498-T1209N-GIGAWING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1539136,
+   "extent": 1539136,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T1209N",
+  "region": "U",
+  "title": "GIGAWING",
+  "tracks": "4+"
+ },
+ "502-HDR-0004-GODZILLA-GENERATIONS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1354688,
+   "extent": 1354688,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0004",
+  "region": "J",
+  "title": "GODZILLA GENERATIONS",
+  "tracks": "4+"
+ },
+ "509-T40502D-93-GRAND-THEFT-AUTO-2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4553284,
+   "extent": 4553284,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T40502D 93",
+  "region": "E",
+  "title": "GRAND THEFT AUTO 2",
+  "tracks": "1-3"
+ },
+ "511-T42102N-GRAND-THEFT-AUTO-2": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4500292,
+   "extent": 4500292,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T42102N",
+  "region": "U",
+  "title": "GRAND THEFT AUTO 2",
+  "tracks": "short"
+ },
+ "512-T17715D-GRANDIA2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1279204,
+   "extent": 1279204,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T17715D",
+  "region": "E",
+  "title": "GRANDIA2",
+  "tracks": "short"
+ },
+ "515-T17716N-GRANDIA2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1279172,
+   "extent": 1279172,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T17716N",
+  "region": "U",
+  "title": "GRANDIA2",
+  "tracks": "short"
+ },
+ "522-T9503D-THE-GRINCH": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1641884,
+   "extent": 1641884,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9503D",
+  "region": "E",
+  "title": "THE GRINCH",
+  "tracks": "short"
+ },
+ "523-T9512N-THE-GRINCH": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 820816,
+   "extent": 820816,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9512N",
+  "region": "U",
+  "title": "THE GRINCH",
+  "tracks": "short"
+ },
+ "524-T-2402M-GUILTY-GEAR-X": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 1480640,
+   "extent": 1480640,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T-2402M",
+  "region": "J",
+  "title": "GUILTY GEAR X",
+  "tracks": "4+"
+ },
+ "525-6107937-GUILTY-GEAR-X-SAMPLE": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 1419392,
+   "extent": 1419392,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "6107937",
+  "region": "J",
+  "title": "GUILTY GEAR X SAMPLE",
+  "tracks": "4+"
+ },
+ "529-T13304M-GUNDAM-BATTLE-ONLINE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1033220,
+   "extent": 1033220,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T13304M",
+  "region": "J",
+  "title": "GUNDAM BATTLE ONLINE",
+  "tracks": "short"
+ },
+ "530-6108039-GUNDAM-BATTLE-ONLINE-TRIAL": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1005636,
+   "extent": 1005636,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "6108039",
+  "region": "J",
+  "title": "GUNDAM BATTLE ONLINE TRIAL",
+  "tracks": "short"
+ },
+ "550-T2202M-HEISEI-MAJANSOU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1806532,
+   "extent": 1806532,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T2202M",
+  "region": "J",
+  "title": "HEISEI MAJANSOU",
+  "tracks": "4+"
+ },
+ "571-T-9702D-50-HYDRO-THUNDER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1888290,
+   "extent": 1888290,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9702D-50",
+  "region": "E",
+  "title": "HYDRO THUNDER",
+  "tracks": "4+"
+ },
+ "573-T-9702N-HYDRO-THUNDER": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": true,
+   "bytes": 1922582,
+   "extent": 1922582,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T-9702N",
+  "region": "U",
+  "title": "HYDRO THUNDER",
+  "tracks": "4+"
+ },
+ "574-T5703M-IDOL-JANSHI-WO-TSUKUTTYAOU": {
+  "drv": "AICADRV",
+  "gates": {
+   "applied": false,
+   "bytes": 995184,
+   "extent": 995184,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T5703M",
+  "region": "J",
+  "title": "IDOL JANSHI WO TSUKUTTYAOU",
+  "tracks": "4+"
+ },
+ "581-T40701D-50-INCOMING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 11448614,
+   "extent": 11448614,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T40701D-50",
+  "region": "E",
+  "title": "INCOMING",
+  "tracks": "4+"
+ },
+ "582-T12503N-INCOMING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 11454022,
+   "extent": 11454022,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T12503N",
+  "region": "U",
+  "title": "INCOMING",
+  "tracks": "4+"
+ },
+ "583-T15001M-INCOMING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 740128,
+   "extent": 740128,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T15001M",
+  "region": "J",
+  "title": "INCOMING",
+  "tracks": "4+"
+ },
+ "587-T19505M-RYOKO-INOUE-ROOMMATE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 533120,
+   "extent": 533120,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T19505M",
+  "region": "J",
+  "title": "RYOKO INOUE - ROOMMATE -",
+  "tracks": "short"
+ },
+ "596-HDR-0028-JLEAGUE-PRO-SOCCER-CLUB-MAKER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1435246,
+   "extent": 1435246,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "HDR-0028",
+  "region": "J",
+  "title": "JLEAGUE PRO SOCCER CLUB MAKER",
+  "tracks": "1-3"
+ },
+ "597-6107383-SAKATSUKU-FILE-DOWNLOAD": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1435274,
+   "extent": 1435274,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "6107383",
+  "region": "J",
+  "title": "SAKATSUKU FILE DOWNLOAD",
+  "tracks": "1-3"
+ },
+ "599-T42501M-JRAPAT-FOR-DREAMCAST": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1417060,
+   "extent": 1417060,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T42501M",
+  "region": "J",
+  "title": "JRAPAT FOR DREAMCAST",
+  "tracks": "short"
+ },
+ "603-T-43401M-JAH-MONG": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 797120,
+   "extent": 797120,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-43401M",
+  "region": "J",
+  "title": "JAH-MONG",
+  "tracks": "4+"
+ },
+ "604-T8114D-50-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1367172,
+   "extent": 1367172,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T8114D  50",
+  "region": "E",
+  "title": "JEREMY MCGRATH SUPERCROSS 2000",
+  "tracks": "1-3"
+ },
+ "605-T-8104N-JEREMY-MCGRATH-SUPERCROSS-2000": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1328740,
+   "extent": 1328740,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8104N",
+  "region": "U",
+  "title": "JEREMY MCGRATH SUPERCROSS 2000",
+  "tracks": "short"
+ },
+ "606-T40902M-JETCOASTER-DREAM": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1035136,
+   "extent": 1035136,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T40902M",
+  "region": "J",
+  "title": "JETCOASTER DREAM",
+  "tracks": "4+"
+ },
+ "607-T41201M-JETCOASTER-DREAM2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2162400,
+   "extent": 2162400,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T41201M",
+  "region": "J",
+  "title": "JETCOASTER DREAM2",
+  "tracks": "4+"
+ },
+ "627-T20105M-KANON": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 838372,
+   "extent": 838372,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T20105M",
+  "region": "J",
+  "title": "KANON",
+  "tracks": "1-3"
+ },
+ "628-T0000M-THIS-IS-A-SAMPLE-DISK-FOR-USE-INTHE-OFFICE-ONLY-D": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2053856,
+   "extent": 2053856,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T0000M",
+  "region": "JUE",
+  "title": "THIS IS A SAMPLE DISK FOR USE INTHE OFFICE ONLY / DO NOT SELL / DO NOT CARRY OUT FROM THE OFFICE",
+  "tracks": "1-3"
+ },
+ "629-T22902D-50-KAO-THE-KANGAROO": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 841440,
+   "extent": 841440,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T22902D 50",
+  "region": "E",
+  "title": "KAO THE KANGAROO",
+  "tracks": "4+"
+ },
+ "630-T22903N-KAO-THE-KANGAROO": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 840320,
+   "extent": 840320,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T22903N",
+  "region": "U",
+  "title": "KAO THE KANGAROO",
+  "tracks": "4+"
+ },
+ "647-T47303M-THE-KING-OF-FIGHTERS-2000": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2845996,
+   "extent": 2845996,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T47303M",
+  "region": "J",
+  "title": "THE KING OF FIGHTERS 2000",
+  "tracks": "short"
+ },
+ "648-T47304M-THE-KING-OF-FIGHTERS-2001": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3188676,
+   "extent": 3188676,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T47304M",
+  "region": "J",
+  "title": "THE KING OF FIGHTERS 2001",
+  "tracks": "short"
+ },
+ "649-T47305M-THE-KING-OF-FIGHTERS-2002": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3440692,
+   "extent": 3440692,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T47305M",
+  "region": "J",
+  "title": "THE KING OF FIGHTERS 2002",
+  "tracks": "short"
+ },
+ "650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2367844,
+   "extent": 2367844,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T3101M",
+  "region": "J",
+  "title": "THE KING OF FIGHTERS DREAM MATCH 1999",
+  "tracks": "4+"
+ },
+ "651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2369764,
+   "extent": 2369764,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T3101N",
+  "region": "U",
+  "title": "THE KING OF FIGHTERS DREAM MATCH 1999",
+  "tracks": "4+"
+ },
+ "653-T14306M-KITAHE-PHOTO-MEMORIES": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 362976,
+   "extent": 362976,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T14306M",
+  "region": "J",
+  "title": "KITAHE PHOTO MEMORIES",
+  "tracks": "4+"
+ },
+ "658-T9905M-KONOHANA-TRUEREPORT": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 554788,
+   "extent": 554788,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T9905M",
+  "region": "J",
+  "title": "KONOHANA TRUEREPORT",
+  "tracks": "1-3"
+ },
+ "659-T9906M-KONOHANA2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 586116,
+   "extent": 586116,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T9906M",
+  "region": "J",
+  "title": "KONOHANA2",
+  "tracks": "1-3"
+ },
+ "662-T2106M-L-O-L": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 5502328,
+   "extent": 5502328,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T2106M",
+  "region": "J",
+  "title": "L.O.L.",
+  "tracks": "4+"
+ },
+ "663-T42401M-LAKEMASTERSPRO-DREAMCAST-PLUS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1113092,
+   "extent": 1113092,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T42401M",
+  "region": "J",
+  "title": "LAKEMASTERSPRO DREAMCAST PLUS",
+  "tracks": "4+"
+ },
+ "665-T44305N-THE-LAST-BLADE-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1317784,
+   "extent": 1317784,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T44305N",
+  "region": "U",
+  "title": "THE LAST BLADE 2",
+  "tracks": "1-3"
+ },
+ "668-T15111D-50-LE-MANS-24-HOURS": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 108376,
+   "extent": 108376,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15111D 50",
+  "region": "E",
+  "title": "LE MANS 24 HOURS",
+  "tracks": "short"
+ },
+ "670-T36802N-SOUL-REAVER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3455844,
+   "extent": 3455844,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T36802N",
+  "region": "E",
+  "title": "SOUL REAVER",
+  "tracks": "short"
+ },
+ "671-T36802N-SOUL-REAVER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3455844,
+   "extent": 3455844,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T36802N",
+  "region": "E",
+  "title": "SOUL REAVER",
+  "tracks": "short"
+ },
+ "672-T36802N-SOUL-REAVER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3455844,
+   "extent": 3455844,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T36802N",
+  "region": "E",
+  "title": "SOUL REAVER",
+  "tracks": "short"
+ },
+ "673-T36802N-SOUL-REAVER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3455844,
+   "extent": 3455844,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T36802N",
+  "region": "E",
+  "title": "SOUL REAVER",
+  "tracks": "short"
+ },
+ "674-T36802N-SOUL-REAVER": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3455844,
+   "extent": 3455844,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T36802N",
+  "region": "E",
+  "title": "SOUL REAVER",
+  "tracks": "short"
+ },
+ "677-T15108D-LOONEY-TUNES-SPACE-RACE": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 108344,
+   "extent": 108344,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15108D",
+  "region": "E",
+  "title": "LOONEY TUNES SPACE RACE",
+  "tracks": "4+"
+ },
+ "681-T12501D-50-MDK2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 751572,
+   "extent": 751572,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T12501D 50",
+  "region": "E",
+  "title": "MDK2",
+  "tracks": "4+"
+ },
+ "682-T12502N-MDK2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 750804,
+   "extent": 750804,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T12502N",
+  "region": "U",
+  "title": "MDK2",
+  "tracks": "4+"
+ },
+ "691-T10001D-50-MTV-SPORTS-SKATEBOARDING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 922532,
+   "extent": 922532,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T10001D 50",
+  "region": "E",
+  "title": "MTV SPORTS SKATEBOARDING",
+  "tracks": "1-3"
+ },
+ "692-T10004N-MTV-SPORTS-SKATEBOARDING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 922852,
+   "extent": 922852,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T10004N",
+  "region": "U",
+  "title": "MTV SPORTS SKATEBOARDING",
+  "tracks": "short"
+ },
+ "697-T40207D-50-MAGFORCE-RACING": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 537376,
+   "extent": 537376,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T40207D 50",
+  "region": "E",
+  "title": "MAGFORCE RACING",
+  "tracks": "4+"
+ },
+ "698-T40208N-MAGFORCE-RACING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 535880,
+   "extent": 535880,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T40208N",
+  "region": "U",
+  "title": "MAGFORCE RACING",
+  "tracks": "4+"
+ },
+ "699-HDR-0116-MAGIC-THE-GATHERING": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2561220,
+   "extent": 2561220,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "HDR-0116",
+  "region": "J",
+  "title": "MAGIC THE GATHERING",
+  "tracks": "1-3"
+ },
+ "703-MK-5105050-MAKEN-X": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1884160,
+   "extent": 1884160,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-5105050",
+  "region": "E",
+  "title": "MAKEN X",
+  "tracks": "4+"
+ },
+ "704-T14401M-MAKEN-X": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1874272,
+   "extent": 1874272,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T14401M",
+  "region": "J",
+  "title": "MAKEN X",
+  "tracks": "4+"
+ },
+ "705-MK-51050-MAKEN-X": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1869120,
+   "extent": 1869120,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-51050",
+  "region": "U",
+  "title": "MAKEN X",
+  "tracks": "4+"
+ },
+ "714-T2201M-MARIONETTE-HANDLER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1194948,
+   "extent": 1194948,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T2201M",
+  "region": "J",
+  "title": "MARIONETTE HANDLER",
+  "tracks": "4+"
+ },
+ "715-T2204M-MARIONETTE-HANDLER2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1650382,
+   "extent": 1650382,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T2204M",
+  "region": "J",
+  "title": "MARIONETTE HANDLER2",
+  "tracks": "4+"
+ },
+ "726-T13005N-MAT-HOFFMANS-PRO-BMX": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 6975588,
+   "extent": 6975588,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T13005N",
+  "region": "U",
+  "title": "MAT HOFFMANS PRO BMX",
+  "tracks": "short"
+ },
+ "727-T41402N-MAX-STEEL-COV": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2603020,
+   "extent": 2603020,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T41402N",
+  "region": "U",
+  "title": "MAX STEEL COV",
+  "tracks": "short"
+ },
+ "731-T19708M-MEMORIES-OFF-2ND-MAKING-DISC": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 450204,
+   "extent": 450204,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "T19708M",
+  "region": "J",
+  "title": "MEMORIES OFF 2ND -MAKING DISC-",
+  "tracks": "1-3"
+ },
+ "733-T19702M-MEMORIES-OFF-COMPLETE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 819652,
+   "extent": 819652,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T19702M",
+  "region": "J",
+  "title": "MEMORIES OFF COMPLETE",
+  "tracks": "1-3"
+ },
+ "742-T15101D-50-MILLENNIUM-SOLDIER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 4936198,
+   "extent": 4936198,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T15101D-50",
+  "region": "E",
+  "title": "MILLENNIUM SOLDIER",
+  "tracks": "4+"
+ },
+ "748-T40508D-50-MOHO": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1144604,
+   "extent": 1144604,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T40508D 50",
+  "region": "E",
+  "title": "MOHO",
+  "tracks": "short"
+ },
+ "752-17701N-MONACO-GRAND-PRIX": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1399652,
+   "extent": 1399652,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "17701N",
+  "region": "U",
+  "title": "MONACO GRAND PRIX",
+  "tracks": "4+"
+ },
+ "753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1678946,
+   "extent": 1678946,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T17701M",
+  "region": "J",
+  "title": "MONACO GRAND PRIX RACING SIMULATION 2",
+  "tracks": "4+"
+ },
+ "757-T9701D-MORTAL-KOMBAT-GOLD": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 6327873,
+   "extent": 6327873,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9701D",
+  "region": "E",
+  "title": "MORTAL KOMBAT GOLD",
+  "tracks": "4+"
+ },
+ "758-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 6326337,
+   "extent": 6326337,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9701N",
+  "region": "U",
+  "title": "MORTAL KOMBAT GOLD",
+  "tracks": "4+"
+ },
+ "759-T-9701N-MORTAL-KOMBAT-GOLD": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 6290273,
+   "extent": 6290273,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-9701N",
+  "region": "U",
+  "title": "MORTAL KOMBAT GOLD",
+  "tracks": "4+"
+ },
+ "760-HDR-0092-MOTTO-PROYAKYU-TEAM-WO-TUKUROU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 753792,
+   "extent": 753792,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "HDR-0092",
+  "region": "J",
+  "title": "MOTTO PROYAKYU TEAM WO TUKUROU",
+  "tracks": "1-3"
+ },
+ "762-T7020D-MR-DRILLER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 998816,
+   "extent": 998816,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T7020D",
+  "region": "E",
+  "title": "MR.DRILLER",
+  "tracks": "4+"
+ },
+ "763-T1402M-MR-DRILLER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 936608,
+   "extent": 936608,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T1402M",
+  "region": "J",
+  "title": "MR.DRILLER",
+  "tracks": "4+"
+ },
+ "764-T1402N-MR-DRILLER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 939488,
+   "extent": 939488,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T1402N",
+  "region": "U",
+  "title": "MR.DRILLER",
+  "tracks": "4+"
+ },
+ "765-T1404N-MS-PAC-MAN-MAZE-MADNESS": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1375232,
+   "extent": 1375232,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T1404N",
+  "region": "U",
+  "title": "MS. PAC-MAN MAZE MADNESS",
+  "tracks": "4+"
+ },
+ "770-MK-5100450-NBA-2K": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3309732,
+   "extent": 3309732,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "MK-5100450",
+  "region": "E",
+  "title": "NBA 2K",
+  "tracks": "short"
+ },
+ "771-HDR-0069-NBA-2K": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3309092,
+   "extent": 3309092,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "HDR-0069",
+  "region": "J",
+  "title": "NBA 2K",
+  "tracks": "short"
+ },
+ "775-MK-51178-NBA2K2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3309316,
+   "extent": 3309316,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "MK-51178",
+  "region": "E",
+  "title": "NBA2K2",
+  "tracks": "short"
+ },
+ "778-T9713D-NBA-HOOPZ": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 11683073,
+   "extent": 11683073,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9713D",
+  "region": "E",
+  "title": "NBA HOOPZ",
+  "tracks": "1-3"
+ },
+ "779-T9709N-NBA-HOOPZ": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 11634177,
+   "extent": 11634177,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9709N",
+  "region": "U",
+  "title": "NBA HOOPZ",
+  "tracks": "1-3"
+ },
+ "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3175076,
+   "extent": 3175076,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-9706D-50",
+  "region": "E",
+  "title": "NBA SHOWTIME:NBA ON NBC",
+  "tracks": "1-3"
+ },
+ "782-MK-51176-NCAA-COLLEGE-FOOTBALL-2K2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3309092,
+   "extent": 3309092,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "MK-51176",
+  "region": "U",
+  "title": "NCAA COLLEGE FOOTBALL 2K2",
+  "tracks": "short"
+ },
+ "783-HDR-0058-NFL-2K": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3309124,
+   "extent": 3309124,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "HDR-0058",
+  "region": "J",
+  "title": "NFL 2K",
+  "tracks": "short"
+ },
+ "784-MK-51003-NFL-2K": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3309092,
+   "extent": 3309092,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "MK-51003",
+  "region": "U",
+  "title": "NFL 2K",
+  "tracks": "short"
+ },
+ "789-T-9703D-50-NFL-BLITZ-2000": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2521060,
+   "extent": 2521060,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-9703D-50",
+  "region": "E",
+  "title": "NFL BLITZ 2000",
+  "tracks": "1-3"
+ },
+ "790-T-9703N-NFL-BLITZ-2000": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2510532,
+   "extent": 2510532,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-9703N",
+  "region": "U",
+  "title": "NFL BLITZ 2000",
+  "tracks": "1-3"
+ },
+ "791-T-9703N-NFL-BLITZ-2000": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2525092,
+   "extent": 2525092,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-9703N",
+  "region": "U",
+  "title": "NFL BLITZ 2000",
+  "tracks": "1-3"
+ },
+ "792-T9712N-NFL-BLITZ-2001": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1955320,
+   "extent": 1955320,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9712N",
+  "region": "U",
+  "title": "NFL BLITZ 2001",
+  "tracks": "1-3"
+ },
+ "796-MK-5102550-NHL-2K": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1458952,
+   "extent": 1458952,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-5102550",
+  "region": "E",
+  "title": "NHL 2K",
+  "tracks": "1-3"
+ },
+ "797-MK-51025-NHL-2K": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1453416,
+   "extent": 1453416,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51025",
+  "region": "U",
+  "title": "NHL 2K",
+  "tracks": "1-3"
+ },
+ "798-MK-51182-NHL2K2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2694516,
+   "extent": 2694516,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51182",
+  "region": "J",
+  "title": "NHL2K2",
+  "tracks": "short"
+ },
+ "799-MK-51182-NHL2K2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2694516,
+   "extent": 2694516,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "MK-51182",
+  "region": "U",
+  "title": "NHL2K2",
+  "tracks": "short"
+ },
+ "801-T1403N-NAMCO-MUSEUM": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1697028,
+   "extent": 1697028,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T1403N",
+  "region": "U",
+  "title": "NAMCO MUSEUM",
+  "tracks": "short"
+ },
+ "828-T18701M-TETSUMAN-MENKYOKAIDEN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 391680,
+   "extent": 391680,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T18701M",
+  "region": "J",
+  "title": "TETSUMAN MENKYOKAIDEN",
+  "tracks": "4+"
+ },
+ "833-T36805D-61-THE-NOMAD-SOUL": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1063844,
+   "extent": 1063844,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T36805D 61",
+  "region": "E",
+  "title": "THE NOMAD SOUL",
+  "tracks": "1-3"
+ },
+ "841-IGN2-OFFICIAL-SEGA-DREAMCAST-MAGAZINE-JANUARY-2000": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 163008,
+   "extent": 163008,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "IGN2",
+  "region": "U",
+  "title": "OFFICIAL SEGA DREAMCAST MAGAZINE JANUARY 2000",
+  "tracks": "1-3"
+ },
+ "850-MK-51140-OOGA-BOOGA": {
+  "drv": "VISUAL CONCEPTS",
+  "gates": {
+   "applied": false,
+   "bytes": 1389368,
+   "extent": 1389368,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "MK-51140",
+  "region": "U",
+  "title": "OOGA BOOGA",
+  "tracks": "short"
+ },
+ "859-T-17713N-POD-SPEEDZONE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1758340,
+   "extent": 1758340,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T-17713N",
+  "region": "U",
+  "title": "POD SPEEDZONE",
+  "tracks": "4+"
+ },
+ "860-T-17710D50-POD-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1723140,
+   "extent": 1723140,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T-17710D50",
+  "region": "E",
+  "title": "POD 2",
+  "tracks": "4+"
+ },
+ "865-T2102M-PANZER-FRONT": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1396388,
+   "extent": 1396388,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T2102M",
+  "region": "J",
+  "title": "PANZER FRONT",
+  "tracks": "4+"
+ },
+ "867-T15103D-50-PENPEN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2286684,
+   "extent": 2286684,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15103D 50",
+  "region": "E",
+  "title": "PENPEN",
+  "tracks": "4+"
+ },
+ "868-T17001M-PENPEN-TRIICELON": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2017440,
+   "extent": 2017440,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T17001M",
+  "region": "J",
+  "title": "PENPEN TRIICELON",
+  "tracks": "4+"
+ },
+ "869-6107102-PENPEN-TRIAL-VERSION": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2013696,
+   "extent": 2013696,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "6107102",
+  "region": "J",
+  "title": "PENPEN TRIAL VERSION",
+  "tracks": "4+"
+ },
+ "870-T17001M-PENPEN-TRIICELON": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1969424,
+   "extent": 1969424,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "T17001M",
+  "region": "J",
+  "title": "PENPEN TRIICELON",
+  "tracks": "4+"
+ },
+ "871-T15105N-PENPEN-TRIICELON": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2287804,
+   "extent": 2287804,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T15105N",
+  "region": "U",
+  "title": "PENPEN TRIICELON",
+  "tracks": "4+"
+ },
+ "875-6107990-PHANTASY-STAR-ONLINE-TENTOU-DEMO": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 388420,
+   "extent": 388420,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "6107990",
+  "region": "J",
+  "title": "PHANTASY STAR ONLINE TENTOU DEMO",
+  "tracks": "short"
+ },
+ "881-T20109M-WELCOME-TO-PIACARROT2-5": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 612540,
+   "extent": 612540,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T20109M",
+  "region": "J",
+  "title": "WELCOME TO PIACARROT2.5",
+  "tracks": "1-3"
+ },
+ "890-T7005D-50-PLASMA-SWORD": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 9518936,
+   "extent": 9518936,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T7005D  50",
+  "region": "E",
+  "title": "PLASMA SWORD",
+  "tracks": "4+"
+ },
+ "891-T1207N-PLASMA-SWORD": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 9514104,
+   "extent": 9514104,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T1207N",
+  "region": "U",
+  "title": "PLASMA SWORD",
+  "tracks": "4+"
+ },
+ "898-T6806M-POWER-JET-RACING-2001": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2513004,
+   "extent": 2513004,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T6806M",
+  "region": "J",
+  "title": "POWER JET RACING 2001",
+  "tracks": "1-3"
+ },
+ "913-T41405N-ARABIAN-NIGHTS-PRINCE-OF-PERSIA": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 759680,
+   "extent": 759680,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T41405N",
+  "region": "U",
+  "title": "ARABIAN NIGHTS - PRINCE OF PERSIA",
+  "tracks": "1-3"
+ },
+ "918-T22002M-PRISMATICALLIZATION": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 419520,
+   "extent": 419520,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T22002M",
+  "region": "J",
+  "title": "PRISMATICALLIZATION",
+  "tracks": "1-3"
+ },
+ "919-T16801M-PRO-MAHJONG-KIWAME-D": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 527648,
+   "extent": 527648,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T16801M",
+  "region": "J",
+  "title": "PRO MAHJONG KIWAME D",
+  "tracks": "1-3"
+ },
+ "921-HDR-0091-PROYAKYU-TEAM-DE-ASOBOU-NET": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 771648,
+   "extent": 771648,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "HDR-0091",
+  "region": "J",
+  "title": "PROYAKYU TEAM DE ASOBOU NET",
+  "tracks": "1-3"
+ },
+ "922-6107385-PROYAKYUU-TEAM-DE-ASOBOU-TAIKENBAN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 728288,
+   "extent": 728288,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "6107385",
+  "region": "J",
+  "title": "PROYAKYUU TEAM DE ASOBOU TAIKENBAN",
+  "tracks": "1-3"
+ },
+ "923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 1072384,
+   "extent": 1072384,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "6107350",
+  "region": "J",
+  "title": "PUROYAKYUU      TEAM DE         ASOBOU          TOKUBETSUBAN",
+  "tracks": "1-3"
+ },
+ "924-HDR-0027-PROYAKYUU-TEAM-DE-ASOBOU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 728672,
+   "extent": 728672,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "HDR-0027",
+  "region": "J",
+  "title": "PROYAKYUU TEAM DE ASOBOU",
+  "tracks": "1-3"
+ },
+ "926-HDR-0173-PUROYAKYUU-TIMU-WO-TUKUROU-AND-ASOBOU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 257792,
+   "extent": 257792,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "HDR-0173",
+  "region": "J",
+  "title": "PUROYAKYUU TIMU WO TUKUROU AND ASOBOU",
+  "tracks": "1-3"
+ },
+ "927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 955392,
+   "extent": 955392,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "HDR-0022",
+  "region": "J",
+  "title": "PUROYAKYUU TEAM WO TSUKUROU",
+  "tracks": "1-3"
+ },
+ "928-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 955808,
+   "extent": 955808,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "HDR-0022",
+  "region": "J",
+  "title": "PUROYAKYUU TEAM WO TSUKUROU",
+  "tracks": "1-3"
+ },
+ "940-6107109-PUYO4": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1342880,
+   "extent": 1342880,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "6107109",
+  "region": "J",
+  "title": "PUYO4",
+  "tracks": "4+"
+ },
+ "941-HDR-0014-PUYOPUYO4": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1811552,
+   "extent": 1811552,
+   "mutation": "10ec"
+  },
+  "plan": "F",
+  "product": "HDR-0014",
+  "region": "J",
+  "title": "PUYOPUYO4",
+  "tracks": "4+"
+ },
+ "944-MK-5106150-QUAKE-3-ARENA": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 98692,
+   "extent": 98692,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-5106150",
+  "region": "E",
+  "title": "QUAKE 3 ARENA",
+  "tracks": "4+"
+ },
+ "945-MK-51061-QUAKE-III-ARENA": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 98692,
+   "extent": 98692,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "MK-51061",
+  "region": "U",
+  "title": "QUAKE III ARENA",
+  "tracks": "4+"
+ },
+ "946-T36811D-05-WWTBAM": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 508388,
+   "extent": 508388,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T36811D 05",
+  "region": "E",
+  "title": "WWTBAM",
+  "tracks": "1-3"
+ },
+ "950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1399876,
+   "extent": 1399876,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "17701D",
+  "region": "E",
+  "title": "MONACO GRAND PRIX RACING SIMULATION 2",
+  "tracks": "4+"
+ },
+ "951-T-45006D50-MONACO-GRAND-PRIX-RACING-SIMULATION-2-ON-LINE": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2092772,
+   "extent": 2092772,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T-45006D50",
+  "region": "E",
+  "title": "MONACO GRAND PRIX RACING SIMULATION 2 ON-LINE",
+  "tracks": "4+"
+ },
+ "961-6100003-50-RE-VOLT-DEMO": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3497668,
+   "extent": 3497668,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "6100003 50",
+  "region": "E",
+  "title": "RE-VOLT DEMO",
+  "tracks": "1-3"
+ },
+ "962-T8107D-50-REVOLT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2940068,
+   "extent": 2940068,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T8107D  50",
+  "region": "E",
+  "title": "REVOLT",
+  "tracks": "4+"
+ },
+ "963-T-8101M-RE-VOLT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2940484,
+   "extent": 2940484,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8101M",
+  "region": "J",
+  "title": "RE-VOLT",
+  "tracks": "4+"
+ },
+ "964-T-8109N-RE-VOLT": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 2937156,
+   "extent": 2937156,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T-8109N",
+  "region": "U",
+  "title": "RE-VOLT",
+  "tracks": "4+"
+ },
+ "965-T9704D-50-READY-2-RUMBLE-BOXING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2060320,
+   "extent": 2060320,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9704D  50",
+  "region": "E",
+  "title": "READY 2 RUMBLE BOXING",
+  "tracks": "1-3"
+ },
+ "966-T9704D-05-READY-2-RUMBLE-BOXING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2060224,
+   "extent": 2060224,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9704D  05",
+  "region": "E",
+  "title": "READY 2 RUMBLE BOXING",
+  "tracks": "1-3"
+ },
+ "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1935520,
+   "extent": 1935520,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9704N",
+  "region": "JUE",
+  "title": "READY 2 RUMBLE BOXING -- (C) 1999 MIDWAY, INC.",
+  "tracks": "1-3"
+ },
+ "968-T9704N-READY-2-RUMBLE-BOXING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2051040,
+   "extent": 2051040,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9704N",
+  "region": "U",
+  "title": "READY 2 RUMBLE BOXING",
+  "tracks": "1-3"
+ },
+ "969-T9704N-READY-2-RUMBLE-BOXING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2060864,
+   "extent": 2060864,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "T9704N",
+  "region": "U",
+  "title": "READY 2 RUMBLE BOXING",
+  "tracks": "1-3"
+ },
+ "970-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1412448,
+   "extent": 1412448,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9711D  50",
+  "region": "E",
+  "title": "READY 2 RUMBLE BOXING ROUND 2",
+  "tracks": "short"
+ },
+ "971-T9711D-50-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1412448,
+   "extent": 1412448,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9711D  50",
+  "region": "E",
+  "title": "READY 2 RUMBLE BOXING ROUND 2",
+  "tracks": "short"
+ },
+ "972-T9717N-READY-2-RUMBLE-BOXING-ROUND-2": {
+  "drv": "AUDIO64",
+  "gates": {
+   "applied": false,
+   "bytes": 1412448,
+   "extent": 1412448,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T9717N",
+  "region": "U",
+  "title": "READY 2 RUMBLE BOXING ROUND 2",
+  "tracks": "short"
+ },
+ "973-HDR-0051-READY-2-RUMBLE-BOXING": {
+  "drv": "AUDIO64+MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2083808,
+   "extent": 2083808,
+   "mutation": "10ec"
+  },
+  "plan": "C",
+  "product": "HDR-0051",
+  "region": "J",
+  "title": "READY 2 RUMBLE BOXING",
+  "tracks": "1-3"
+ },
+ "978-T7012D-05-RECORD-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3475492,
+   "extent": 3475492,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T7012D  05",
+  "region": "E",
+  "title": "RECORD OF LODOSS WAR",
+  "tracks": "1-3"
+ },
+ "979-T7012D-09-RECORD-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3496068,
+   "extent": 3496068,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T7012D  09",
+  "region": "E",
+  "title": "RECORD OF LODOSS WAR",
+  "tracks": "1-3"
+ },
+ "980-T7012D-18-RECODE-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3473732,
+   "extent": 3473732,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T7012D  18",
+  "region": "E",
+  "title": "RECODE OF LODOSS WAR",
+  "tracks": "1-3"
+ },
+ "981-T40218N-RECORD-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3473412,
+   "extent": 3473412,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T40218N",
+  "region": "U",
+  "title": "RECORD OF LODOSS WAR",
+  "tracks": "short"
+ },
+ "982-T27903M-RECODE-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3483236,
+   "extent": 3483236,
+   "mutation": "10ec"
+  },
+  "plan": "B",
+  "product": "T27903M",
+  "region": "J",
+  "title": "RECODE OF LODOSS WAR",
+  "tracks": "1-3"
+ },
+ "983-6107816-RECODE-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 2939396,
+   "extent": 2939396,
+   "mutation": "10ec"
+  },
+  "plan": "D",
+  "product": "6107816",
+  "region": "J",
+  "title": "RECODE OF LODOSS WAR",
+  "tracks": "1-3"
+ },
+ "984-T27903M-RECODE-OF-LODOSS-WAR": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 3483108,
+   "extent": 3483108,
+   "mutation": "10ec"
+  },
+  "plan": "A",
+  "product": "T27903M",
+  "region": "J",
+  "title": "RECODE OF LODOSS WAR",
+  "tracks": "1-3"
+ },
+ "987-T15002M-REDLINE-RACER": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": true,
+   "bytes": 901280,
+   "extent": 901280,
+   "layout": false,
+   "mutation": "10ec",
+   "result": -3
+  },
+  "plan": "F",
+  "product": "T15002M",
+  "region": "J",
+  "title": "REDLINE RACER",
+  "tracks": "4+"
+ },
+ "989-T44303N-REELFISHINGWILD": {
+  "drv": "MANATEE",
+  "gates": {
+   "applied": false,
+   "bytes": 1819524,
+   "extent": 1819524,
+   "mutation": "10ec"
+  },
+  "plan": "E",
+  "product": "T44303N",
+  "region": "U",
+  "title": "REELFISHINGWILD",
+  "tracks": "4+"
+ }
+}

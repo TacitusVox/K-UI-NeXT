@@ -1,0 +1,18 @@
+Families 1 to 3: the existing live, peripherals and stress tests at c0f17b54d131, unchanged, with the
+Makefile.vmu-native-compat flags. Switch off: all three. Switch on: the live test (it does not include
+vmu_native_passive.c). The peripherals and stress tests include vmu_native_passive.c, whose switch-on build reads
+the worker's new data word kui_vmu_native_passive_submit_pd109 (hooks.S); these unchanged tests do not define it
+as they define the other hook words, so they are not built with the switch (no target builds them so).
+== tests/test_vmu_native_live.c, KUI_NATIVE_EARLY_SDK=0
+Native prepared live proof: 9425 checks; full=149 live=98 guest reads; every live witness differential-tested
+rc=0
+== tests/test_vmu_native_peripherals.c, KUI_NATIVE_EARLY_SDK=0
+Native A1 VMU/A2 transport: 48753 checks; full memory/LCD payloads and typed replies preserved, invalid batches atomic, no virtual storage writes
+rc=0
+== tests/test_vmu_native_stress.c, KUI_NATIVE_EARLY_SDK=0
+stress max-padding descriptors=5 free_nodes=1 free_calls=0 NOPs=251 submit=476 complete=1378 free_guard=0 work=19 SDbytes=1076 sectorsR=2 sectorsW=0 status=0
+Native workload stress: 41137 checks passed; 1..5 descriptors, 1..1023 free nodes, 0..64 free calls, maximum padding, all256 SD reads and bounded refusals
+rc=0
+== tests/test_vmu_native_live.c, KUI_NATIVE_EARLY_SDK=1
+Native prepared live proof: 9425 checks; full=149 live=98 guest reads; every live witness differential-tested
+rc=0

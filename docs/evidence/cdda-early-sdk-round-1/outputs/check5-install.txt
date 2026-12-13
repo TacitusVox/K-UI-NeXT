@@ -1,0 +1,15 @@
+1
+1
+1
+426 programs
+1280-HDR-0013-SUPER-SPEED-RACING         family 4 submit 8c074c06 (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+1443-T40504D-50-WETRIXPLUS               family 4 submit 8c039226 (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+1444-T8111N-WETRIXPLUS                   family 4 submit 8c038f46 (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+235-T15112N-DEMOLITION-RACER-NO-EXIT-INF family 4 submit 8c0141ee (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+455-MK-51007-CART-RACING                 family 4 submit 8c074e92 (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MA family 2 submit 8c1d2834 (mod 4 = 0) words True patch d001 402b 0009 0009 5100 8ced loads the hook True: PASS
+859-T-17713N-POD-SPEEDZONE               family 1 submit 8c174480 (mod 4 = 0) words True patch d001 402b 0009 0009 5100 8ced loads the hook True: PASS
+923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TO family 4 submit 8c02820a (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU family 4 submit 8c0466f6 (mod 4 = 2) words True patch d001 402b 0009 5100 8ced 0009 loads the hook True: PASS
+all family-4 programs: 31; words pass in 31; 2 mod 4 in 31
+9 of 9 PASS

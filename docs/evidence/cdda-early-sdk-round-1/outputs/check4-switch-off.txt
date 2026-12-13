@@ -1,0 +1,6 @@
+builds at c0f17b54d1316e8e912bd1d3cdb64f1eb3c1d6b3 (clean worktree), docs/evidence/cdda-early-sdk-round-1/build.sh
+c6c647cf622b95dc70f0f70df38d3ee128efc57ac38e17dd59efe113c25eff32  build/esdk-ctl/retail-toy-test-105.kui
+2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865  build/esdk-new/retail-toy-test-105.kui
+971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701  build/esdk-off/retail-toy-test-105.kui
+accepted 87b0cf7e4123 bytes (docs/accepted-progress.md): 971504bfa0cf78c7c17e742d6c57f4551696a17ce0d545518ae3acd76702a701
+switch off at label 87b0cf7e4123: PASS, equal
