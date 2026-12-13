@@ -197,9 +197,11 @@ its decode, the pages copied from the photos; photos not committed).
   "NEW STANDALONE NEEDS SDK SCI FAMILY", detail `FFFFFFFF`. No reader but
   the CD music reader can start CART today
   (`evidence/cdda-early-sdk-cart-round/console-2026-12-13-run1b/`).
-- Next: the diagnosis (13 December, linked above) names one no-build
-  run (CART with CD music Off) and one small page build that settles
-  the cause. Neither is requested yet.
+- Next: the no-build run cannot be made (above). The follow-up study
+  ([cdda-early-sdk-cart-disc-stop-study.md](cdda-early-sdk-cart-disc-stop-study.md))
+  narrows the cause but cannot settle it on the host; its page spec
+  ([cdda-early-sdk-cart-stop-page-spec.md](cdda-early-sdk-cart-stop-page-spec.md))
+  is the one build that settles it. Not built yet.
 
 ## Not established
 
