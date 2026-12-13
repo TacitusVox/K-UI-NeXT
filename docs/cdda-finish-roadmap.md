@@ -519,6 +519,42 @@ reader cannot take a plan.
 
 ## Every soundtrack disc, by lever [count]
 
+**Recount, 13 December 2026, after pd 1.07 round 3** [count, console,
+inference, estimate]. Soundtrack disc: 4 or more HD audio tracks in
+`docs/evidence/cd-audio-corpus-2026-11-20/games.json` (183). Admission:
+K-UI `98e7183e1f40`'s launch check over the 426
+(`evidence/cdda-early-sdk-pd107-round-3/outputs/check4-route-new.jsonl`):
+**96 of the 183 are READY**, 87 refused.
+
+| Standing | Discs |
+|---|---:|
+| Heard on the console | 55 |
+| Expected to play by evidence, not run: copies and same-rule discs | 17 |
+| Run, ask for no CD track (Maken X ×3, Kitahe, Seimataisen) | 5 |
+| **Settled working** | **77** |
+| READY but known not to play yet: track map over 80 (Rogue Spear, Yamazaki), Looney Tunes (a known risk), Hydro Thunder (PAL), F1 Racing Championship (E) | 5 |
+| Shelved: Speed Devils ×3, Speed Devils Online, Freestyle Scooter, Jet Coaster Dream 2 | 6 |
+| Out: fail with CD music Off too, own modules, disc menus and magazines, What's Shenmue, and the rest of 12 December's "Out" rows | about 24 |
+| Refused today, within reach of a step below | about 71 |
+
+Steps and what each is expected to release (cumulative from 77):
+
+| Step | Discs it reaches | Expected [estimate] | Running total |
+|---|---:|---:|---:|
+| pd 1.07 round 4: Godzilla Generations, Monaco Grand Prix 2 (J) | 2 | 2 | 79 |
+| F-1 later kinds: the late route bind (Suzuki ×2, Dave Mirra ×2, F1 Racing Championship), the zero tail with the top stack (Vigilante 8 ×2, Star Wars Demolition ×2), restart rows (Roadsters ×2, Rippin' Riders, Snow Surfers, Spec Ops II) | 14 | 9 to 12 | 88 to 91 |
+| F-1's rows plus another rule each (group E's 14) | 14 | 5 to 10 | 93 to 101 |
+| Early SDK leftovers refused at the pd 1.09 driver (Star Gladiator 2 ×2, Plasma Sword ×2) | 4 | 0 to 4 | 93 to 105 |
+| Small shared rules: B's two (MagForce U, Virtual-On U), C's short tail (2 in practice), D's UEFA Dream Soccer | 5 | 3 to 5 | 96 to 110 |
+| F-2 and the track map: Looney Tunes, Rogue Spear, Yamazaki | 3 | 1 to 3 | 97 to 113 |
+| **After the shared steps** | | | **about 100 to 113 of 183** |
+| Per title (memory plans): group E's 16 with no SDK allocator, C's small pools 4, C's start-up stack 3 (needs a study on the strongest model), D's W and S 3 | 26 | at the owner's choice, about 2 builds a title | up to about 135 |
+
+Not reachable or not planned: Guilty Gear X ×2 (AICADRV, which the
+reader does not play), Hydro Thunder (PAL), the shelved six, the out
+rows. The step rows are by refusal reason and the 12 December groups;
+the split of group E's two rows is not recounted per program.
+
 **12 December 2026** [count, record, console]:
 
 | Group | Class | Soundtrack discs | Lever | Who |
