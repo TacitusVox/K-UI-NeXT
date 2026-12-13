@@ -1,0 +1,20 @@
+slot  0 (+ 0) 8C0BC9F0: function 3                         call sites 0
+slot  1 (+ 4) 8C0BC9FE: function 0 command 16              call sites 2 8C090EC2 8C090FAC
+slot  2 (+ 8) 8C0BCA7E: function 0 command 28              call sites 1 8C091084
+slot  3 (+12) 8C0BCA9A: function 6                         call sites 1 8C091148
+slot  4 (+16) 8C0BCAF2: function 1                         call sites 1 8C08F9E4
+slot  5 (+20) 8C0BCBAE: function 8, function 0 command 27  call sites 1 8C09133E
+slot  6 (+24) 8C0BCBB4: function 0 command 27              call sites 1 8C0911F2
+slot  7 (+28) 8C0BCBD2: function 0 command 24              call sites 1 8C08FD58
+slot  8 (+32) 8C0BCC08: function 4                         call sites 2 8C08FD7C 8C09056A
+slot  9 (+36) 8C0BCC24: function 7                         call sites 1 8C08FB24
+slot 10 (+40) 8C0BCC32: function 0 command 20              call sites 2 8C0906A4 8C090A20
+slot 11 (+44) 8C0BCC54: function 0 command 21              call sites 2 8C090794 8C090A20
+slot 12 (+48) 8C0BCC76: function 0 command 22              call sites 2 8C09087A 8C090922
+slot 13 (+52) 8C0BCC86: function 0 command 23              call sites 1 8C090A68
+slot 14 (+56) 8C0BCCA4: function 0 command 19              call sites 1 8C090504
+slot 15 (+60) 8C0BCCC0: function 0 command 34              call sites 2 8C0905C6 8C090AFC
+slot 16 (+64) 8C0BCCE2: function 2                         call sites 0
+slot 17 (+68) 8C0BCCF0: function 9, function 0 command 36  call sites 0
+slot 18 (+72) 8C0BCCF6: function 0 command 36              call sites 0
+slot 19 (+76) 8C0BCD16: function 0 command 40              call sites 0

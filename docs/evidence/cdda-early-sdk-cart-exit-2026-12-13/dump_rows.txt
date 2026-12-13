@@ -1,0 +1,8 @@
+CART Flag to Flag (U, MK-51007): FROM 8C008224, 128 dump bytes on the page
+  outside the low resident image (IP.BIN is loaded at 8C008000)
+  25 words FFFFFFFF, then 41030000 41180000 410861B4
+  read as the boot record's track table tail: first track 3, last track 24, lead-out FAD 549300
+  page 2 follows the word at FROM+1C minus 32: FFFFFFDF
+Super Speed Racing (J, HDR-0013): FROM 8C005A54, 128 dump bytes on the page
+  inside the low resident image; page bytes equal the resident's: True
+  page 2 follows the word at FROM+1C minus 32: 112C326C

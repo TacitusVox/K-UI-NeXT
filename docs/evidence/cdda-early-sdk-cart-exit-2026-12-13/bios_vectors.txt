@@ -1,0 +1,21 @@
+455-MK-51007-CART-RACING
+  cell B0 system info: 3 literal words, 3 loads
+  cell B4 font: 0 literal words, 0 loads
+  cell B8 flash: 4 literal words, 4 loads
+  cell BC GD and setup: 13 literal words, 13 loads
+  cell C0 GD (ignores r6): 0 literal words, 0 loads
+  cell E0 system menu: 1 literal words, 2 loads
+1280-HDR-0013-SUPER-SPEED-RACING
+  cell B0 system info: 3 literal words, 3 loads
+  cell B4 font: 0 literal words, 0 loads
+  cell B8 flash: 4 literal words, 4 loads
+  cell BC GD and setup: 13 literal words, 13 loads
+  cell C0 GD (ignores r6): 0 literal words, 0 loads
+  cell E0 system menu: 1 literal words, 2 loads
+1444-T8111N-WETRIXPLUS
+  cell B0 system info: 3 literal words, 3 loads
+  cell B4 font: 0 literal words, 0 loads
+  cell B8 flash: 4 literal words, 4 loads
+  cell BC GD and setup: 13 literal words, 13 loads
+  cell C0 GD (ignores r6): 0 literal words, 0 loads
+  cell E0 system menu: 1 literal words, 2 loads
