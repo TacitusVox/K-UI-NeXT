@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-Early-SDK-12DEC2026-1930-CST-daa1ec0316e1-2e92c839c1aa.zip (12 December 2026, 19:30 CST), docs/cdda-early-sdk-round-1-delivery.md: K-UI and the CD music reader 2e92c839c1aa; CONTROL/ is 70cec325e38a with the reader 87b0cf7e4123",
   "test": "Early SDK round 1 (docs/cdda-early-sdk-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; Wetrix+ (E or U) and Super Speed Racing (J) or CART Flag to Flag (U), newly admitted as controller family 4 (pd 1.09), are expected to start with working controls and music with the CD music reader 2e92c839c1aa; optionally Pro Yakyuu 923/927 or the Demolition Racer demo (start and pad only); KOF Dream Match 1999 (US), POD SpeedZone (US) and Toy Commander (PAL) as before",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate (launch timing, the Smash bundle cc81e63ca4d2, Main's Standard binding vga-standard.h: 5032d31d211d, 9e3295bcfaec, a9b5e77aa222 and f8807cb16561, nightly off), then tools/runtime_package.py; KallistiOS fcfa7d8 with its banner dated Tue Oct 27 15:07:25 UTC 2026, as the owner's K-UIs",
-  "seen": "not yet: no owner's run names daa1ec0316e1. Until one does, a console result may still come from 'previous'",
+  "seen": "12 December 2026, the owner's run: the saved Diagnostics log's first line names daa1ec0316e1, and Wetrix+ (US), which 70cec325e38a refuses, started with the CD music reader 2e92c839c1aa (docs/cdda-early-sdk-round-1-delivery.md, Console result)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
