@@ -2,7 +2,8 @@
 # CD music: early SDK pd 1.07 round 2, the PenPen discs (delivery)
 
 Built and packaged 13 December 2026 (CST; packaged 12:08 CST,
-America/Chicago). **Not yet run on a console.** The one independent
+America/Chicago). **Run on the console 13 December: all five played**
+([result](#console-result-13-december-2026)). The one independent
 read of the two source commits found no defect (below).
 
 - Spec: [cdda-early-sdk-pd107-spec.md](cdda-early-sdk-pd107-spec.md).
@@ -225,3 +226,39 @@ first line as usual). Five launches. Bring back `KUI/SURVEY/STREAM.TXT`.
 - The cost of the extra first-launch scan (independent read, note 2).
 - The stage-end tests and the route re-bind linked test at the new stage
   end `8CED6288`: not run; the spec's checks do not name them.
+
+## Console result, 13 December 2026
+
+The owner's run, five slots in `KUI/SURVEY/STREAM.TXT`
+([file and decode](evidence/cdda-early-sdk-pd107-round-2/console-2026-12-13/),
+SHA-256 `e19aea40…c1ce3917`), all from reader `372697beaff9`. K-UI
+`d72ce8cbc8c1` refuses the three PenPen programs before the game; only
+`3ec361b0fabb` admits them, so the K-UI that ran is `3ec361b0fabb`
+[console, code]. The owner: "All games seemed to work okay. Didn't really
+notice anything wrong".
+
+| Slot | Program | CRC-32 | Music | Rings run dry | Card blocks rebuilt | Read-ahead windows |
+|---|---|---|---:|---:|---:|---:|
+| 0 | PenPen TriIcelon (J), T17001M V2.000 (868) | `3684CC07` | 45.7 s | 0 | 7.1% | 9, none given up |
+| 1 | PenPen Trial Version (J), 6107102 (869) | `40DA2A27` | 44.1 s | 0 | 6.6% | 10, none given up |
+| 2 | PenPen TriIcelon (J), T17001M V0.033 (870) | `DA92B511` | 28.3 s | 0 | 6.8% | 9, none given up |
+| C1 (3) | Wetrix+ (U) | `BAF2C701` | 79.5 s | 0 | 6.6% | 98, none given up |
+| C2 (4) | POD SpeedZone (US) | `E41C2053` | 41.8 s | 0 | 6.4% | 58, none given up |
+
+- [console] All three PenPen programs started, took the controller and
+  played their CD music: MANATEE 1.01.36 (868, 869) and 1.01.32 (870) on
+  channels 62 and 63, the ring at `0x015000`, the game's PLAY 5 or 6
+  times and PAUSE twice in each, no ring begun again, 0 plays refused
+  or lost. The reader's timer took TMU1 in every stream.
+- [console] The two controls played as before: Wetrix+ (MANATEE 1.01.3B)
+  and POD SpeedZone (1.01.37, no spare timer of the game's, as in
+  earlier runs), none dry.
+- [console] The card: 26, 11, 5, 23 and 26 lost-byte stream ends; 0
+  windows given up; 0 segments refused.
+- Which disc the owner put in for each run was not reported; the
+  programs are named by their CRC-32. Where the console went at the end
+  of each run was not reported apart from "nothing wrong".
+- Not established: play beyond these sessions; saves; Virtual VMU On
+  (refused on this route); the cost of the extra first-launch scan
+  (independent read, note 2); the seven pd 1.07 programs still refused.
+

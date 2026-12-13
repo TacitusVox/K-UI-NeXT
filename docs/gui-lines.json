@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-pd107-13DEC2026-1208-CST-3ec361b0fabb-372697beaff9.zip (13 December 2026, 12:08 CST), docs/cdda-early-sdk-pd107-round-2-delivery.md: K-UI and the CD music reader 372697beaff9; the CART lease reader be05b52800ec retained on the card; CONTROL/ is d72ce8cbc8c1 with the reader 2e92c839c1aa",
   "test": "Early SDK pd 1.07 round 2 (docs/cdda-early-sdk-pd107-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; the three PenPen TriIcelon discs (868, 869, 870), newly admitted as controller family 5 (pd 1.07), syMalloc 1.01 and exit rule 21, are expected to start with working controls with the CD music reader 372697beaff9; controls Wetrix+ (U) and POD SpeedZone (US) as before; CART and Super Speed Racing keep the CART lease reader be05b52800ec",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 3ec361b0fabb, in a clean worktree at 3ec361b0 (docs/evidence/cdda-early-sdk-pd107-round-2/gui.sh); as d72ce8cbc8c1's recipe",
-  "seen": "not yet: no console log names 3ec361b0fabb",
+  "seen": "13 December 2026, the owner's run: STREAM.TXT slots 0 to 2 are the three PenPen programs on the reader 372697beaff9, which only 3ec361b0fabb admits; they and the two controls played with music (docs/cdda-early-sdk-pd107-round-2-delivery.md, Console result)",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
