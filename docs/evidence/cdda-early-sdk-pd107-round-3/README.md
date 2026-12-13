@@ -99,7 +99,9 @@ Failing before this round, not repaired:
 
 ## The independent read
 
-Not run by this build: the owner runs it separately. Open.
+Not run by this build. Run afterwards on 13 December 2026 by a separate
+agent at high effort: no defect, four low-severity notes. See the
+delivery record.
 
 ## Files
 

@@ -3,7 +3,7 @@
 
 Built and packaged 13 December 2026 (CST; packaged 15:45 CST,
 America/Chicago). **Not yet run on the console.** The independent read
-of the two source commits is **open**: the owner runs it separately.
+of the two source commits found no defect (below).
 
 - Spec: [cdda-early-sdk-pd107-round-3-spec.md](cdda-early-sdk-pd107-round-3-spec.md).
 - Step 0, the deeper memory check: [evidence](evidence/cdda-early-sdk-pd107-round-3-step0/README.md).
@@ -77,7 +77,53 @@ outputs in the build record. In short:
 
 ## The independent read
 
-Open. Not run by this build; the owner runs it separately.
+Run 13 December 2026 by a separate agent at high effort, read-only, over
+`36dda6dc` (reader) and `fa18c7ba` (K-UI) against the spec and the base
+`3ec361b0` / `372697be`. **No defect that changes the result for the five
+or for any other program.** Low-severity notes, none fixed this round:
+
+1. **The shared core would accept a tail lease past RAM.** With the
+   switch on, `identity()` in `src/core/vmu_native_heap.c` still accepts
+   the tail geometry; for a pool ending at `0D000020` such a lease's
+   bytes would end at `0D000020`. Nothing shipped reaches it: the CD
+   music reader always builds the bottom lease, and the stage's tail
+   placement check refuses this pool (tested). The comment at
+   `tests/test_vmu_native_heap_bottom.c:371` ("its tail geometry stays
+   below 0D000000") is wrong: only the lease's header is. For a later
+   round: fix the comment, or refuse the tail geometry for this pool.
+2. **Test gaps** (none hides a defect found): no worker-level run of a
+   lease over this pool through configure, arm and the release check;
+   no new-pool case in `test_vmu_native_stage_bottom.c`; the K-UI overlap
+   test covers only a pool that begins at the program; the `ramend`
+   exit-rules state repeats `pd107` for K-UI's code.
+3. **Minor:** a misleading comment at
+   `tests/test_vmu_native_stage_placement.c:222`; the overlap's
+   `bytes -= 32` in `vmu_native_resolution_cache.h:63` keys on
+   KUI_NATIVE_PD107 alone, so it also applies to saved hints, where it
+   can only refuse more, and only a family-7 pool.
+4. **Incoming's line-feed walk** (step 0's note). At `8C04F436` the walk
+   also writes 0 over the line feed it finds. The step-0 model saw reads
+   only, because it loads no file data: the game's own behaviour, as on a
+   plain boot. Not checked (no data track on hand): if a text has no line
+   feed before `8D000000`, the walk would run on into the low-RAM mirror,
+   which differs from a plain boot with K-UI in memory [inference,
+   speculative].
+
+Sound, by its reading: the bound (family 7 only, bytes ≥ 64, begin below
+`0D000000`, end exactly `0D000020`, then the in-RAM span), with no
+overflow; K-UI's extra begin check (tightens only); switch-off identity;
+bit 27 (published only with pd107, `#error`-guarded, word `0xF80003FF`,
+outside the exit-rule mask; K-UI needs bits 27 and 28 and Virtual VMU
+Off); the release check's inline body and worker copy, word for word,
+with every read inside RAM; the builder's two test departures;
+Incoming's syMalloc 1.01 touches only RAM in the stage's three calls
+(disassembled).
+
+It ran: the heap tests (switch off, pd107, ramend), the lifetime and
+heap-restart host tests with the switch on, the placement tests, and
+`sh tests/run_native_exit_rules.sh` in all eight states (exit 0). Not
+checked: the console; the other four programs' allocator code; the
+linked checks (it did not rebuild the modules).
 
 ## Delivered
 
@@ -143,7 +189,7 @@ from the copied root before each disc (not Restart K-UI). Bring back
 ## Not established
 
 - Any console behaviour. The spec's section 10 stands.
-- The independent read (open).
+- Whether any of Incoming's texts lacks a line feed (independent read, note 4).
 - The stage-end tests and the route re-bind linked test at the new stage
   end `8CED6388`: not run; the spec's checks do not name them.
 - Requests past where each step-0 run ends (step 0's README).
