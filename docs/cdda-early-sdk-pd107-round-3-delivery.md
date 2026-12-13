@@ -87,7 +87,7 @@ Open. Not run by this build; the owner runs it separately.
 
 | Path | Status | Build | Bytes | SHA-256 | CRC32 |
 |---|---|---|---:|---|---|
-| `KUI/boot.kui` | changed | `98e7183e1f40` | 3,896,288 | `b4fb080b…cf6e1f3bd`[^h] | `1A03FAF3` |
+| `KUI/boot.kui` | changed | `98e7183e1f40` | 3,896,288 | `b4fb080b…a41f3bd`[^h] | `1A03FAF3` |
 | `KUI/runtime.kui` | changed, identical | `98e7183e1f40` | 3,896,288 | as above | `1A03FAF3` |
 | `KUI/apps/games/retail-native-cdda.kui` | changed | `36dda6dc085a` | 368,584 | `9aab6ad6…6b6115d1` | `E09EB6B7` |
 | `KUI/SURVEY/STREAM.TXT` | changed, blank, 100 slots, ID `F4A182036041EDDE2260355B31D83848` | | 154,112 | `00828ca9…a9dcf356` | |
