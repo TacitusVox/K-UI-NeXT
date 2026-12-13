@@ -1,0 +1,134 @@
+check A: same output
+== 583
+  heap call: R4 8caf7d40 R5 005082c0, returns to 8c06040c, sp 8c00f3a8; pool 8caf7d60 to 8d000020
+  no lease: allocator entries 22738; the game's requests 21, releases 22716 (of 0: 22709); files opened 19; failed requests 0
+    top unit: read past RAM 32 (first pc 8c04f42c step 130757317); read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c063742, step 1500000000
+  lease 0x47000: allocator entries 22741; the game's requests 21, releases 22716 (of 0: 22709); files opened 19; failed requests 0
+    stage's three calls: placeholder -> 8cb3eda0, lease -> 8caf7d80, then release 8cb3eda0
+    top unit: read past RAM 32 (first pc 8c04f42c step 130757481); read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c063744, step 1500000000
+  the game's entries compared: 22737 in both runs (22737 without, 22737 with the lease); every one equal (kind, size or pointer, caller, address)
+  distinct requests (size from caller -> address, times):
+    0030d400 from 8c0605b8 -> 8ccf2c20
+    00004000 from 8c056bd6 -> 8cceec00
+    00008801 from 8c05fbb6 -> 8cce63c0
+    0015c801 from 8c05fbb6 -> 8cb89b80
+    00000800 from 8c05f7ca -> 8ccee3e0
+    00003c00 from 8c032246 -> 8cceafe0
+    00000801 from 8c05fbb6 -> 8ccea7a0
+    00000801 from 8c05fbb6 -> 8cce9f60
+    00000801 from 8c05fbb6 -> 8cce9720
+    00000801 from 8c05fbb6 -> 8cce8ee0
+    00000801 from 8c05fbb6 -> 8cce86a0
+    00000801 from 8c05fbb6 -> 8cce7e60
+    00000801 from 8c05fbb6 -> 8cce7620
+    00000801 from 8c05fbb6 -> 8cce6de0
+    00000801 from 8c05fbb6 -> 8cce65a0
+    00000801 from 8c05fbb6 -> 8cce5d60
+    00000801 from 8c05fbb6 -> 8cce5520
+    00001000 from 8c05f7ca -> 8cce4500 x2
+    0001a000 from 8c04e922 -> 8cccb500 x2
+  with the lease: free after the last entry 1,730,432 bytes; lowest 306,656 (step 96969926); lowest block header the game got 8cb89b60, 306,656 bytes above the lease's end 8cb3ed80
+== 940
+  heap call: R4 8c3041a0 R5 00cfbe60, returns to 8c010222, sp 8c00f3d0; pool 8c3041c0 to 8d000020
+  no lease: allocator entries 6999; the game's requests 3502, releases 3496 (of 0: 2); files opened 4; failed requests 0
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c13e5f0, step 1500000000
+  lease 0x47000: allocator entries 7002; the game's requests 3502, releases 3496 (of 0: 2); files opened 4; failed requests 0
+    stage's three calls: placeholder -> 8c34b200, lease -> 8c3041e0, then release 8c34b200
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c09cba4, step 1500000000
+  the game's entries compared: 6998 in both runs (6998 without, 6998 with the lease); every one equal (kind, size or pointer, caller, address)
+  distinct requests (size from caller -> address, times):
+    00004000 from 8c010344 -> 8cffc020
+    003d0a60 from 8c1194ec -> 8cc2b5a0 x3491
+    00401000 from 8c0103d0 -> 8c82a580
+    00008800 from 8c01245e -> 8c821d60
+    0017c000 from 8c0124d0 -> 8c6a5d40
+    000005a0 from 8c01287c -> 8c829fc0
+    00003000 from 8c015894 -> 8c826fa0
+    00100800 from 8c010bb0 -> 8c726780
+    00000020 from 8c011302 -> 8c826f60
+    00001800 from 8c015894 -> 8c825740
+    00100800 from 8c010bb0 -> 8c724f20
+    00000020 from 8c011302 -> 8c825700
+  with the lease: free after the last entry 5,088,512 bytes; lowest 3,517,248 (step 42931163); lowest block header the game got 8c6a5d20, 3,517,248 bytes above the lease's end 8c34b1e0
+== 941
+  heap call: R4 8c397ec0 R5 00c68140, returns to 8c010222, sp 8c00f3bc; pool 8c397ee0 to 8d000020
+  no lease: allocator entries 2936; the game's requests 1470, releases 1465 (of 0: 3); files opened 5; failed requests 0
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c0ee626, step 1500000000
+  lease 0x47000: allocator entries 2939; the game's requests 1470, releases 1465 (of 0: 3); files opened 5; failed requests 0
+    stage's three calls: placeholder -> 8c3def20, lease -> 8c397f00, then release 8c3def20
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c012238, step 1500000000
+  the game's entries compared: 2935 in both runs (2935 without, 2935 with the lease); every one equal (kind, size or pointer, caller, address)
+  distinct requests (size from caller -> address, times):
+    00004000 from 8c010366 -> 8cffc020
+    00493f60 from 8c18bde8 -> 8cb680a0 x1458
+    00020080 from 8c010398 -> 8cb48000
+    00008800 from 8c012c3e -> 8cb3f7e0
+    00172000 from 8c012cb0 -> 8c9cd7c0
+    00000488 from 8c0130c4 -> 8cb47b40
+    00000180 from 8c0119e2 -> 8cb479a0
+    00002800 from 8c0168f4 -> 8cb45180
+    00100800 from 8c010e84 -> 8ca44960
+    0000c800 from 8c0168f4 -> 8cb38960
+    00100800 from 8c010e84 -> 8ca38140
+    0000c800 from 8c0168f4 -> 8cb2c140
+    00100800 from 8c010e84 -> 8ca2b920
+  with the lease: free after the last entry 7,655,968 bytes; lowest 6,219,936 (step 43615486); lowest block header the game got 8c9cd7a0, 6,219,936 bytes above the lease's end 8c3def00
+== 1107
+  heap call: R4 8c7c77c0 R5 00838840, returns to 8c01022c, sp 8c00f3a0; pool 8c7c77e0 to 8d000020
+  no lease: allocator entries 12; the game's requests 7, releases 4 (of 0: 0); files opened 151; failed requests 0
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c14ac32, step 1500000000
+  lease 0x47000: allocator entries 15; the game's requests 7, releases 4 (of 0: 0); files opened 151; failed requests 0
+    stage's three calls: placeholder -> 8c80e820, lease -> 8c7c7800, then release 8c80e820
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c14ad14, step 1500000000
+  the game's entries compared: 11 in both runs (11 without, 11 with the lease); every one equal (kind, size or pointer, caller, address)
+  distinct requests (size from caller -> address, times):
+    00284b70 from 8c133c0c -> 8cd7b4a0
+    0001aa00 from 8c0808f4 -> 8cd60a80
+    00008800 from 8c07e944 -> 8cd58260
+    00001000 from 8c07ea9a -> 8cd5fa60
+    00112800 from 8c07ebac -> 8cc4d240
+    00001000 from 8c07ec34 -> 8cd5ea40
+    00000800 from 8c07ec34 -> 8cd5f240
+  with the lease: free after the last entry 5,575,232 bytes; lowest 4,450,848 (step 69583264); lowest block header the game got 8cc4d220, 4,450,848 bytes above the lease's end 8c80e800
+== 1315
+  heap call: R4 8c1e2dc0 R5 00e1d240, returns to 8c010a82, sp 8c00f3ac; pool 8c1e2de0 to 8d000020
+  no lease: allocator entries 26; the game's requests 22, releases 3 (of 0: 0); files opened 3; failed requests 0
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c0a0cfa, step 1500000000
+  lease 0x47000: allocator entries 29; the game's requests 22, releases 3 (of 0: 0); files opened 3; failed requests 0
+    stage's three calls: placeholder -> 8c229e20, lease -> 8c1e2e00, then release 8c229e20
+    top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+    end: step limit at 8c045206, step 1500000000
+  the game's entries compared: 25 in both runs (25 without, 25 with the lease); every one equal (kind, size or pointer, caller, address)
+  distinct requests (size from caller -> address, times):
+    00520960 from 8c088d08 -> 8cadf6c0
+    001b5800 from 8c0104dc -> 8c929ea0
+    0000011c from 8c0104f6 -> 8c929d60
+    00180000 from 8c010f1e -> 8c7a9d40
+    00011000 from 8c010f3c -> 8c798d20
+    00000100 from 8c010f4c -> 8c798c00
+    00000064 from 8c010516 -> 8c798b60
+    0000101c from 8c0105b6 -> 8c797b20
+    00000094 from 8c0105d0 -> 8c797a60
+    00000800 from 8c01cb78 -> 8c797240
+    00000080 from 8c01cba0 -> 8c7971a0
+    00000160 from 8c0105ec -> 8c797020
+    00008800 from 8c013414 -> 8c78e800
+    000ed000 from 8c0134da -> 8c6a17e0
+    00000028 from 8c012968 -> 8c796fc0
+    00000040 from 8c012980 -> 8c796f60
+    00000004 from 8c012998 -> 8c796f20
+    0000000a from 8c012bae -> 8c796ee0
+    004324e0 from 8c088d08 -> 8cbcdb40
+    00000040 from 8c024e52 -> 8cbcdae0
+    00000018 from 8c024e70 -> 8cbcdaa0
+    00000054 from 8c024ea8 -> 8cbcda20
+  with the lease: free after the last entry 6,665,248 bytes; lowest 4,684,224 (step 38414605); lowest block header the game got 8c6a17c0, 4,684,224 bytes above the lease's end 8c229e00
