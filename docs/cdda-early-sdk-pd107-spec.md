@@ -8,9 +8,19 @@ conditions hold. The evidence is in
 [`evidence/cdda-early-sdk-pd107-2026-12-12/`](evidence/cdda-early-sdk-pd107-2026-12-12/README.md).
 It follows the form of round 1's spec ([cdda-early-sdk-spec.md](cdda-early-sdk-spec.md)).
 
+**Updated 13 December 2026 (CST)**, docs only: round 2 now builds on the
+CART fix ([cdda-early-sdk-cart-spec.md](cdda-early-sdk-cart-spec.md),
+commit `8f3c7cac`, reader `8f3c7caca525`), and 3.1 adds syInt
+1.02/1.03's install routine, from
+[the nesting check](evidence/cdda-early-sdk-pd107-nesting-2026-12-12/README.md).
+The parts changed: the in-short list, section 1, 3.1, 3.9, 3.11, the
+checks, 6, 7, 9, 10, 11 and "Corrections, 12 December" (12). Every other
+part is as written.
+
 Tags: [program] read in the owner's programs; [code] this repository's
-source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
-[inference]; [design] a choice made here.
+source at `c15eff6668b8`, or at `8f3c7cac` where it names the CART fix;
+[record]; [count] a host count; [estimate]; [inference]; [design] a
+choice made here.
 
 ## In short
 
@@ -28,6 +38,16 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
   and its replay tail. CART stopped at the stage's table route, which the
   ten also pass through. Section 1 says what must be known first and what
   changes if round 1 turns out to fail.
+- **It builds on the CART fix.** The base is the CART fix's code and
+  reader `8f3c7caca525`, once the CART round accepts it. If CART fails on
+  the console, round 2 waits [design].
+- **A third install routine.** 9 of the 10 select syInt's nesting mode
+  before their heap call, the three PenPen discs among them; only
+  Incoming stays plain. Their install routine (syInt 1.02/1.03) is
+  neither the reviewed one nor 1.05's [count]. So 3.1 also takes it,
+  with the unrolled initializer only, in the CART fix's style. Without
+  it the PenPen discs would stop at page 10, detail 7, as CART did
+  [code, inference].
 - **Switches.** Every other reader keeps its bytes. K-UI builds the new
   records only for a reader that publishes a new bit (bit 28), only with
   Virtual VMU Off, and only where today's checks fail. K-UI can withdraw
@@ -35,10 +55,12 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
 - **Delivery.** A new K-UI and a new CD music reader, together, in one
   manual-copy ZIP.
 - **Room.** Worker about +0.1 to 0.4 KB of its 3,940 free bytes; stage
-  about +1 to 3 KB of 173,592 below `8CF00000` [estimate].
-- **The biggest risks.** The live image at the heap call (CART's lead),
-  which the host cannot see for these programs; and the release hook
-  meeting 1.01's initializer, which enters release's head itself.
+  about +1.1 to 3.3 KB of 173,336 below `8CF00000` (the CART fix's
+  stage end `8CED5AE8`) [estimate].
+- **The biggest risks.** The live image at the heap call beyond the mode
+  words, which the host cannot see for these programs; the reader's
+  callback on each game's nesting stack; and the release hook meeting
+  1.01's initializer, which enters release's head itself.
 - **Estimate.** One build and one console round, then 0 or 1 fix round.
   No part needs the strongest model to build.
 
@@ -54,6 +76,14 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
   - The controls play: KOF Dream Match 1999 (US), POD SpeedZone (US)
     and Toy Commander (PAL), recorded at `894745d0`, after this spec's
     source baseline (records only; no source changed) [record].
+- **The CART fix is built on it** [record:
+  `evidence/cdda-early-sdk-cart-round/README.md`]. Commit `8f3c7cac`,
+  reader `8f3c7caca525`. Under `KUI_NATIVE_SCI_EARLY_LOOP`,
+  `early_family()` notes a loop initializer, and `early_nesting_common()`
+  then requires syInt 1.05's install routine: 0x15A before the
+  initializer, 0x84 bytes, SHA-256 `98e0abcc…`, nine role loads. The
+  reviewed initializer keeps the reviewed routine. Host and linked
+  checks pass; not yet run on a console.
 - **Conditions before commit 1:**
   1. CART's stop is diagnosed far enough to say whether the cause is
      CART's own image or the table route in general. If it is the route,
@@ -64,8 +94,17 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
      `native_sdk_sci_family.inc:235-238`). In the files all ten name the
      plain handler [count]. If any switches, that program waits for the
      matching install-routine rule.
+     Met: CART's cause is the route in general for a program that
+     selects the nesting mode (CART spec 2); its fix is built
+     (`8f3c7cac`); the static read is done (below) and found that the
+     ten need a routine rule of their own, which 3.1 now holds.
   2. Met: round 1's controls (C1 to C3 below) play on round 1's reader
      [record: `894745d0`].
+  3. **New: the CART fix is accepted on the console** (CART spec 5.2:
+     CART starts with no page, the pad works, music in a race; the
+     controls as before). If CART fails, round 2 waits. A failure that
+     names the nesting handler or its stack also bears on the nine pd
+     1.07 programs that select it [inference].
 - **Condition 1, checked 12 December** (static read, host only;
   [evidence](evidence/cdda-early-sdk-pd107-nesting-2026-12-12/README.md)).
   **9 of the 10 select the nesting mode before their heap call**, all
@@ -87,18 +126,24 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
   initializer (that distance, fingerprint and role table) before
   commit 1. Not established: stores through computed addresses; the
   live image beyond the mode words; anything on a console.
+  **Done in 3.1** (13 December): the routine rule for the unrolled
+  initializer, with the full role table (ten loads).
 - **What changes if round 1 fails.** If later evidence shows family 4
   does not hold (a control or Super Speed Racing fails in play in a way
   that names family 4), this round waits. Family 5 shares every family-4
   helper and the same tail, so it takes the same fix. The table, the
   allocator and the exit parts do not depend on family 4 and stay as
   written. The host counts do not change.
-- **The reader:** the accepted CD music reader at the start of the
-  build. Today that is round 1's `2e92c839c1aa` (366,120 bytes, SHA-256
+- **The reader:** the CART fix's reader `8f3c7caca525` once the CART
+  round accepts it (366,372 bytes, SHA-256
+  `8af846530b7cb2496d674fa854b35dedf55eb8f1732a9c8fc14fb2a88620c49d`,
+  payload CRC32 `50288D09`), recipe
+  `evidence/cdda-early-sdk-cart-round/build.sh new` (round 1's recipe at
+  `8f3c7cac`) [record]. The source is `8f3c7cac` or later. If CART
+  fails on the console, round 2 waits; it does not fall back to round
+  1's `2e92c839c1aa` (366,120 bytes, SHA-256
   `2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865`,
-  payload CRC32 `0AFE03D3`), recipe `evidence/cdda-early-sdk-round-1/build.sh`
-  [record]. If a fix for CART is accepted first, the base is that reader;
-  say so in the record.
+  payload CRC32 `0AFE03D3`). Say the base in the record.
 - **K-UI:** `daa1ec0316e1`, installed [record: `gui-lines.json`], or the
   installed K-UI at the start; built by [docs/gui-lines.md](gui-lines.md).
 - **Read first:** `docs/accepted-progress.md`, as AGENTS.md asks.
@@ -134,13 +179,15 @@ The other seven stay refused before launch [count]:
 
 No other program of the 426 changes: no other program has the unrolled
 fingerprint with an early stub, the pd 1.07 window, syMalloc 1.01 with a
-pd 1.07 driver, or the pd 1.07 exit pair [count].
+pd 1.07 driver, or the pd 1.07 exit pair [count]. 3.1's install-routine
+rule is reached only with the unrolled initializer, so it changes no
+other program either [code, count].
 
 ## 3. The rules
 
 | Switch | Default | Set for | What it does |
 |---|---|---|---|
-| `KUI_NATIVE_SCI_EARLY_UNROLLED` | 0 | the CD music reader's stage only | the unrolled table initializer and syInt 1.02's EXPEVT print (3.1) |
+| `KUI_NATIVE_SCI_EARLY_UNROLLED` | 0 | the CD music reader's stage only | the unrolled table initializer, its install routine (syInt 1.02/1.03) and syInt 1.02's EXPEVT print (3.1) |
 | `KUI_NATIVE_PD107` | 0 | every K-UI object; the CD music reader's stage, worker and entry | family 5 and heap family 7 are valid records; exit family 21's row; their live paths (3.2, 3.5 to 3.8) |
 | `KUI_NATIVE_PD107_DISCOVERY` | 0 | K-UI only, never a reader's recipe | family 5's discovery and layout; family 7's discovery and call proof; exit rule 21 (3.3, 3.4) |
 | `KUI_NATIVE_PD107_ALLOWED` | 0 | `games_retail.o` only | K-UI's withdraw value |
@@ -164,8 +211,65 @@ In `early_family()` (`src/core/native_sdk_sci_family.inc`), under
   `75ad6a3a353ecc9fe5d20acf4c0a13ef5252b1ca2a159fd76be061a22fc7ec26`
   (syInt 1.02's `EFFF` at +0x12).
 
-Everything after it is today's. K-UI's own finder stays without it, as in
-round 1: K-UI does not check the table on the CD music route [record].
+**The install routine for the unrolled initializer** (added 13
+December) [design; count: the nesting check's `nest107.txt`]. On the
+CART fix's code (`8f3c7cac`), in `early_family()` and
+`early_nesting_common()`, under `KUI_NATIVE_SCI_EARLY_UNROLLED`, in the
+CART fix's style:
+1. `early_family()` notes which shape its one initializer is: reviewed,
+   loop or unrolled. Under the unrolled switch this shape takes the place
+   of the CART fix's `loop` flag.
+2. Each shape has its own distance, fingerprint and role table:
+
+   | Initializer | Install routine | Before the initializer | 0x84 bytes, SHA-256 | Role loads |
+   |---|---|---|---|---|
+   | reviewed | the reviewed one | 0x15A | `84c30a9f…` (`early_install`) | today's four |
+   | loop | syInt 1.05's | 0x15A | `98e0abcc…` (`early_install_loop`) | the CART fix's nine |
+   | unrolled (new) | syInt 1.02/1.03's | **0x182** | `8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61` (new, `early_install_unrolled`) | ten, below |
+
+   The new window has no hole: its bytes hold no address (one SHA-256
+   in all ten, at different places) [count]. `normalized()` reads it,
+   as the other two.
+3. The ten role loads of syInt 1.02/1.03's routine, each a
+   `MOV.L @(disp,PC),Rn` read by `install_literal()`, offsets from the
+   routine's start; each value is computed as the CART fix computes its
+   nine. All ten must hold, else 0 [count: the same in all ten]:
+
+   | Offset | Register | Role |
+   |---|---|---|
+   | +0x20 | R7 | INTEVT template + 0x30 |
+   | +0x26 | R3 | `0x80000000`, the mode it compares with R4 |
+   | +0x2E | R4 | the nesting handler (common + 0x14C) |
+   | +0x30, +0x42 | R0 | EXPEVT template + 0x30 |
+   | +0x36, +0x44 | R2 | event + 4 |
+   | +0x38, +0x4C | R3 | event − 4 (the saved-SP word) |
+   | +0x40 | R4 | the plain handler (common) |
+
+   The load at +0x1A (R3, `FF00001C`, CCR) is the cache write-back's,
+   not a role. The fingerprint covers its instruction; the table leaves
+   it out [design].
+4. Neither initializer accepts another's routine. The unrolled
+   initializer refuses the reviewed and the 1.05 routines; the reviewed
+   and loop initializers refuse the 1.02/1.03 routine.
+5. The distance, the shape parameter and argument, and the fingerprint
+   and table choice are macros, as the CART fix's are. Without the
+   unrolled switch the preprocessed source is `8f3c7cac`'s, with and
+   without the loop switch. The recipe sets both switches; a build with
+   the unrolled switch and without `KUI_NATIVE_SCI_EARLY_LOOP` is an
+   `#error`, so the shape macros have one form [design].
+
+Why it is safe, as the CART fix's 2.5: the routine's two arms store what
+the reviewed arms store (nesting: both template words ← the nesting
+handler, event + 4 ← 0, event − 4 ← R5; plain: both ← the plain handler,
+event + 4 ← 0, event − 4 ← 0), and the nesting handler passes the
+reviewed fingerprint with its event word in all ten [count]. The rule
+proves the routine; it excuses no word [design].
+
+Everything after it is the CART fix's: "the plain handler, or the
+nesting one when its routine and handler are exactly the reviewed ones
+for that initializer". K-UI's own finder stays without either rule, as
+in round 1: K-UI does not check the table on the CD music route
+[record].
 
 ### 3.2 Family 5: the record form (shared)
 
@@ -312,7 +416,7 @@ Following round 1 (its spec 3.4):
 
 ### 3.7 The reader's stage
 
-- 3.1's table rule.
+- 3.1's table rule and its install routine.
 - The window check (`vmu_native_passive_stage.inc:596-599`): for family 5,
   pd 1.07's six words and `10EC` at S+0xA6, `0FD0` at S+0xB0; else page 9,
   3, as today.
@@ -334,8 +438,9 @@ Following round 1 (its spec 3.4):
 
 Every other reader and module keeps its bytes (switches off). In this
 reader, families 1 to 4, heap families 1, 3 and 5 and exit families 1 to
-20 keep today's paths. K-UI's finder, menus, start-up, branding and the
-updater do not change.
+20 keep today's paths. The reviewed and loop initializers keep their
+routines as the CART fix has them (`8f3c7cac`). K-UI's finder, menus,
+start-up, branding and the updater do not change.
 
 ### 3.10 What a refusal does
 
@@ -353,8 +458,13 @@ A stage refusal is a page, as today.
   about +0.1 to 0.4 KB of 3,940 free [estimate].
 - The stage: the table rule and two prints, the window check, family 7
   (the module table of up to 0x268 bytes if the stage checks the module
-  as it does 2.01's), the row: about +1 to 3 KB of 173,592 below
-  `8CF00000` (stage end `8CED59E8`) [estimate].
+  as it does 2.01's), the row: about +1 to 3 KB [estimate]. The install
+  routine (3.1): one 32-byte fingerprint, a ten-entry role table and the
+  distance choice, about +0.1 to 0.3 KB [estimate]; the CART fix's like
+  rule measured +252 bytes [record]. In all, about +1.1 to 3.3 KB of
+  173,336 below `8CF00000`: the CART fix moved the stage end from
+  `8CED59E8` to `8CED5AE8` (+0x100) [record: the CART round's
+  `outputs/room.txt`].
 - **Stop rule:** if the worker grows by more than 1 KiB, or the stage by
   more than 4 KiB, stop and ask before going on.
 - K-UI: the discovery and layout tables (about 1.5 KB of witness words),
@@ -364,7 +474,7 @@ A stage refusal is a page, as today.
 
 One behaviour change, in two source commits delivered only together, then
 a record:
-1. **The reader's side:** 3.1, 3.2, the shared parts of 3.4 and 3.5,
+1. **The reader's side:** 3.1 (with its install routine), 3.2, the shared parts of 3.4 and 3.5,
    3.7, 3.8, with host tests. Nothing produces a new record yet.
 2. **K-UI's side:** 3.3, the discovery parts of 3.4, the rule of 3.5,
    3.6, with host tests.
@@ -381,7 +491,35 @@ These and no more. No mutation testing. The originals are read in place.
    bytes.
 2. **The table.** Over the 426 with the stage's switch: the ten gain one
    initializer each (870 only with its EXPEVT print); every other
-   program's result is unchanged [compare `sci107.json`].
+   program's result is unchanged [compare `sci107.json`]. The CART
+   fix's static counts stay as its `outputs/check2-static-all-new.txt`
+   (129 reviewed, 31 loop with syInt 1.05's routine), and the files of
+   the ten give 1 with the plain handler.
+   - **2a. The install routine, host cases** (authored model, as the CART
+     fix's check 3). `tests/test_native_sdk_sci_early_family.c` with the
+     unrolled switch, its fixture from a pd 1.07 original (`--unrolled
+     PATH`, as the CART fix's `--loop`). Named cases, no bit sweep: the
+     unrolled fixture with syInt 1.02/1.03's routine in its nesting arm
+     is admitted with the nesting handler; refused (−1 for the nesting
+     handler, the plain one still admitted) with each of the ten loads
+     naming another word (its literal + 4), with the reviewed routine and
+     with the 1.05 routine before the unrolled initializer, and with the
+     1.02/1.03 routine before the reviewed and before the loop
+     initializer. The existing cases, the CART fix's four among them,
+     pass unchanged with the switch on and off.
+   - **2b. The nesting image** (original-backed, a modelled image, not a
+     live one: the F-1 model reaches none of the ten). On each of the
+     ten files with the nesting arm's stores applied as `nest107.txt`
+     names them (both template words ← the nesting handler, event + 4 ←
+     0, event − 4 ← that program's stack top), `early_family()` gives 1
+     with the nesting handler selected, all ten. Nine of these images are
+     what the static read says the game makes; Incoming's is a test only.
+     (`8f3c7cac`'s source has no unrolled initializer, so it gives −1 for
+     the ten with or without these stores: no comparison is drawn.)
+   - **2c. Switch off.** Without the unrolled switch the preprocessed
+     `native_sdk_sci_family.c` and `native_sdk_sci_route.c` equal
+     `8f3c7cac`'s, with and without the loop switch (as the CART round's
+     check 4).
 3. **The driver.** Family 5's discovery over the 426: exactly the ten;
    every family 1 to 4 result unchanged; the layout passes in the nine
    whose root is today's first form.
@@ -416,7 +554,8 @@ It holds:
 - `KUI/SURVEY/STREAM.TXT`, blank (100 slots, a new ID);
 - `CONTROL/KUI/boot.kui`, `CONTROL/KUI/runtime.kui` and
   `CONTROL/KUI/apps/games/retail-native-cdda.kui`: the base builds, to go
-  back (today round 1's `daa1ec0316e1` and `2e92c839c1aa`);
+  back (K-UI `daa1ec0316e1` and the CART fix's reader `8f3c7caca525`,
+  once accepted);
 - `README.txt`, `INVENTORY.json`, `SHA256SUMS.txt`.
 
 Not in it: KUPs, banks, selection records, settings, cards, saves, games,
@@ -431,20 +570,26 @@ from the copied root (not Restart K-UI).
 
 | Run | Disc | Before | Look for |
 |---|---|---|---|
-| 1 | PenPen TriIcelon (J), the pressing at hand | K-UI refused it | The log line "controller pd 1.07". The game starts and the pad works. Music in play, a few minutes |
+| 1 | PenPen TriIcelon (J), the pressing at hand | K-UI refused it | The log line "controller pd 1.07". No page 10, 7. The game starts and the pad works. Music in play, a few minutes |
 | 2 | The other pressing, if at hand (870 has syInt 1.02) | Refused | The same |
 | 3 (optional) | PenPen trial version (J) | Refused | The same |
 | C1 | KOF Dream Match 1999 (US) | Plays | As before: pd 1.46, family 2 |
 | C2 | POD SpeedZone (US) | Plays | As before: pd 1.50 |
 | C3 | Toy Commander (PAL) | Plays | As before |
 | C4 | Wetrix+ (U) | Plays with music (round 1) | As in round 1: family 4 unchanged |
+| C5 | CART Flag to Flag (U, MK-51007) | Plays (the CART round) | As in the CART round: syInt 1.05's routine and the nesting handler unchanged |
+
+All three PenPen runs take the nesting handler, on syInt 1.02/1.03's
+routine (3.1): the static read says so; the console shows it only by
+passing page 10 [count, inference].
 
 End each run as in earlier rounds and note where the console goes: the
 exit pair is new. Bring back `KUI/SURVEY/STREAM.TXT`.
 
 **The decision it answers:** does the reader hold on a pd 1.07 program in
-play: the pd 1.07 window through family 4's tail, the unrolled table,
-1.01's pool at R4+32 with release at 2 mod 4, and syBt 1.01's exits? If
+play: the pd 1.07 window through family 4's tail, the unrolled table
+with syInt 1.02/1.03's nesting handler, 1.01's pool at R4+32 with
+release at 2 mod 4, and syBt 1.01's exits? If
 yes, round 3 (the RAM-end tolerance) is next.
 
 **Expected** [inference]: the PenPen runs start and the pad works.
@@ -455,14 +600,14 @@ study did not read. The controls as before.
 |---|---|---|
 | K-UI's refusal text before the bootstrap | No new record | Check the Diagnostics line and that the new reader is in place; then K-UI's log |
 | "NO MATCHING NATIVE CACHE - SCANNING", then page 2, 10 | The record did not replay | Diagnose the replay |
-| Page 10 with 6 or 7 | The table rule or the live table, as CART | Stop. Diagnose with CART's result |
+| Page 10 with 6 or 7 | The table rule, the install-routine rule (3.1), or the live table beyond the mode words | Stop. Check the reader in place (STREAM.TXT names it); then the route on the page's values, as the CART spec's 5.2 |
 | Page 9 with 3 | The window check | Diagnose 3.7 |
 | Page 9 with 2, 4 or 5 | The install, the slot, the heap windows or the release replay | Diagnose 3.4 and 3.7 |
 | A page from the transfer checks at the first controller read | An offset, the start value or the lock pointer | The page's code names the check |
 | The game runs, the pad is dead or wrong | The hook's replay | Check 7's model against the page or report |
-| A hang with no page | A reader's lease can starve the game | [lease-starves-pool.md](lease-starves-pool.md) first |
+| A hang with no page | A reader's lease can starve the game; or the reader's callback on the game's nesting stack | [lease-starves-pool.md](lease-starves-pool.md) first; then the nesting stack, with C5's result |
 | The console goes to the Dreamcast menu where K-UI is expected | The exit pair's hook | Diagnose 3.5 |
-| A control differs | The changed shared lines reached it | Stop. Run it on `CONTROL/` |
+| A control differs (C5 included) | The changed shared lines reached it | Stop. Run it on `CONTROL/` |
 
 ## 8. The estimate
 
@@ -480,12 +625,24 @@ study did not read. The controls as before.
     5. +2. A small study first.
   - So about three console rounds, one small study and their fix rounds
     for all ten, if each holds.
+- **Landing with the install routine** [count, code, inference]. "A" is
+  K-UI's gates (the study, 6). K-UI does not check the table on this
+  route, so 3.1's routine rule changes no A count: 3 in round 2 (868,
+  869, 870), 8 in round 3. What it changes is the stage after A: without
+  it, every program that selects the nesting mode stops at page 10, 7.
+  With it, on the static read, all 3 of round 2 and all 8 of round 3
+  pass the table route: seven on the nesting handler, and Incoming on
+  the plain one, which needs no routine rule. Godzilla and Monaco
+  (round 4) also select the nesting mode and carry the same routine
+  (Monaco differs only in two pad halfwords outside the 0x84 bytes), so
+  round 4 needs no further routine work.
 
 ## 9. Model and effort
 
 | Step | Model and effort | Ultracode |
 |---|---|---|
-| CART's diagnosis (condition 1) | As round 1's record asks. If it is the strongest model at max, that uses the owner's Fable usage: ask first | off |
+| CART's diagnosis (condition 1) | Done (the CART spec); its fix is built | off |
+| Reading the CART round's console result (condition 3) | As the CART spec's 7 | off |
 | The build from this spec | Opus, high | off |
 | The one independent read | Opus, high | off |
 | Packaging and records | medium | off |
@@ -496,15 +653,33 @@ study did not read. The controls as before.
 
 ## 10. Not established
 
-- Nothing here was built or run on a console.
-- The live image at the heap call, for all ten; CART's cause; whether
-  any of the ten selects the nesting handler before its heap call.
+- Nothing here was built or run on a console. The CART fix, this
+  round's base, is built but not yet run on a console.
+- The live image at the heap call beyond the mode words, for all ten:
+  the copies, the handlers, the entries. The F-1 start-order model
+  reached none of the ten. The mode read is static only.
+- Which start-up branches run on a console: 868 to 870 call the start
+  routine only when a call before it (868: `8C09A1A4`) returns 0 or 3; Monaco
+  selects the mode and calls the heap only on its flagged pass.
+- Stores through computed addresses: the check searched only PC-relative
+  literals of a mode cell or of a base up to 60 bytes below it. One
+  could change a mode cell unseen.
+- How deep the reader's callback goes on each game's nesting stack, and
+  whether nested interrupts above the SCI level reach it during the
+  callback. The stack tops are known (868 `8C1A7158`, 869 `8C1A62B8`,
+  870 `8C19BA70`; the other six in the check's README); their room is
+  not.
+- Godzilla's dispatcher argument, Monaco's flag path and Seventh Cross's
+  thunk were read by hand; the other six by the script.
+- 3.1's install-routine rule is a design, not code. Its fingerprint and
+  roles are host counts over the ten; no rule was run.
 - Whether Toy Commander's higher overrun count in round 1 is that build
   or run-to-run spread (one run each) [record].
 - Where the release joint is armed relative to 1.01's own entry into
   release's head (3.4).
-- What PenPen keeps above its pool (`8CE40020` to the stage's end
-  `8CED59E8`), and whether it writes there before its heap call.
+- What PenPen keeps above its pool (`8CE40020` to the stage's end,
+  `8CED5AE8` with the CART fix, more after this round), and whether it
+  writes there before its heap call.
 - Whether the CD music reader plays PenPen's sound driver.
 - The field reading behind 3.2 was by hand in one program; the parts are
   the same code in all ten [count].
@@ -519,3 +694,24 @@ study did not read. The controls as before.
 - Switches: `KUI_NATIVE_SCI_EARLY_UNROLLED`, `KUI_NATIVE_PD107`,
   `KUI_NATIVE_PD107_DISCOVERY`, `KUI_NATIVE_PD107_ALLOWED`; recipe flag
   `TOY_PD107`.
+- syInt 1.02/1.03's install routine: fingerprint `early_install_unrolled`,
+  0x182 before the unrolled initializer.
+
+## 12. Corrections, 12 December
+
+From the nesting check and the CART fix; each is a record of what the
+evidence says, not a redesign.
+- **The nesting handler's rule.** Section 1 and the study (7) cite
+  `native_sdk_sci_family.inc:235-238` for "the nesting handler only with
+  the reviewed install routine". At `8f3c7cac` that test is at `:270-273`,
+  and with the loop initializer it takes syInt 1.05's routine instead.
+- **Condition 1's role list** names six roles. The routine has ten role
+  loads (3.1's table); the list left out the second loads at +0x42,
+  +0x44, +0x4C and the `0x80000000` load at +0x26.
+- **"CART's mode routine."** The nine do not call CART's routine: each
+  has its own, with CART's seven instructions in another order.
+- **The stage end.** 3.11 and section 10 used `8CED59E8` (173,592 bytes
+  below `8CF00000`). On the CART fix's base it is `8CED5AE8` (173,336).
+- **Condition 1's fallback.** It said a program that selects the
+  nesting mode "waits for the matching install-routine rule". Nine do,
+  the three PenPen discs among them, so the rule is in this round (3.1).

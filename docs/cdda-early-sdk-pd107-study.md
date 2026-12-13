@@ -561,6 +561,7 @@ the owner's Fable usage; ask first.
 - The live image at the heap call, for all ten (7). CART's stop shows it
   matters. In particular, whether any of the ten selects syInt's nesting
   handler before its heap call.
+  Checked afterwards: 9 of 10 do, on a third install routine, which the spec's 3.1 now takes (spec, section 1 and 12).
 - Whether CART's cause is CART's own or the table route's in general.
 - Whether the release hook is armed when 1.01's initializer enters
   release's head (4.2).
