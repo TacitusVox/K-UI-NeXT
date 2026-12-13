@@ -298,6 +298,16 @@ unasked, whether or not the owner is watching.
 - Where something is left unmeasured for that reason, say so plainly in the
   record and the report. Do not widen the work to close it.
 
+## Owner's standing request: few controls
+
+From 13 December 2026: "let's limit the amount of controls so I'm not
+running a thousand controls each round."
+- A console run has at most two controls. Choose each for the code the
+  round changes, and say in the README why it is there.
+- A change that reaches only named programs (a title route) needs no
+  control when host checks show every other program's route, record and
+  reader bytes unchanged. Say in the record that host checks cover them.
+
 ## A reader's lease can starve the game
 
 A reader that keeps running beside the game (Background New, CD music)
