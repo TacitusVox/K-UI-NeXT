@@ -146,6 +146,40 @@ checks the Diagnostics first line names `daa1ec0316e1` first.
   To go back: the CONTROL reader over the card's. What each result
   means: spec 5.2's result table.
 
+## Console result, 12-13 December 2026
+
+Owner's run of reader `8f3c7caca525` on K-UI `daa1ec0316e1`. Background
+loading New, CD music On. Evidence:
+`evidence/cdda-early-sdk-cart-round/console-2026-12-13/` (STREAM.TXT,
+its decode, the pages copied from the photos; photos not committed).
+
+- [console] Both round games stop on the reader's fault page, code
+  `00000100`, at `A05F6C18`, value 0, expect FFFFFFFF. Neither plays.
+  - CART (U, MK-51007): game PR `8C005644`, R13 `00000011`, SP
+    `8C007F7C`, FROM `8C008224`.
+  - Super Speed Racing (J, HDR-0013): game PR `8C006D8A`, R13
+    `00000001`, SP `8C007F7C`, FROM `8C005A54`.
+- [console] STREAM.TXT (ID D78737637878C88594BF7413328DD1C8): both
+  launches record build `8f3c7caca525`; "no report saved" for either.
+- [code] Code 0x100 is the reader's caught exit
+  (`src/loader/vmu_native_passive.c:1593`): the game reached the
+  system exit and the low resident's hook caught it. The table check
+  (round 1's 0A/07) passed in both games. The page's second-page
+  "LINE NOT IN RAM" decoding was written for Kanon and says nothing here.
+- [inference] Both games use the nesting handler; Wetrix+ (plain mode,
+  same driver family) plays. The lead is the reader's controller hook
+  or callback under nesting mode. Not established.
+- Controls: not run this round.
+- Not accepted. The accepted pair stays reader `2e92c839c1aa` with
+  K-UI `daa1ec0316e1`; the CONTROL reader in the ZIP puts it back.
+- Process note: the host emulator stops at the memory set-up call and
+  has no interrupts, controller transfers or drive. This record's "Not
+  established" list named nesting and nested interrupts, but the round
+  was asked for without saying plainly that CART could stop at this
+  step.
+- Next: a diagnosis of the caught exit, no build. Model not yet chosen
+  by the owner.
+
 ## Not established
 
 - Any console behaviour. Whether CART and Super Speed Racing start,
