@@ -203,6 +203,7 @@ its decode, the pages copied from the photos; photos not committed).
   ([cdda-early-sdk-cart-stop-page-spec.md](cdda-early-sdk-cart-stop-page-spec.md))
   is the one build that settles it. Not built yet.
 - Built and delivered 13 December: reader `990176ee5645`, [record](cdda-early-sdk-cart-stop-page-delivery.md).
+- F1, a 0x37000 lease for CART and Super Speed Racing: built and delivered 13 December, K-UI `d72ce8cbc8c1` and reader `be05b52800ec`, [record](cdda-early-sdk-cart-lease-delivery.md).
 
 ## Not established
 
