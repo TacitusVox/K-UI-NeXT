@@ -337,6 +337,12 @@ $(GUI_PD107_OBJECTS): CPPFLAGS += -DKUI_NATIVE_PD107_DISCOVERY=1
 $(GUI_PD107_OBJECTS): Makefile.dc
 build/dc/src/core/vmu_native_discovery_pd107.o: CPPFLAGS += -DKUI_GUI_DIGEST_REUSE=1
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_PD107_ALLOWED=1
+# pd 1.07's RAM-end tolerance (docs/cdda-early-sdk-pd107-round-3-spec.md 3.4):
+# K-UI admits a syMalloc 1.01 pool that ends exactly at 0D000020 only for a
+# reader that publishes bit 27; it withdraws it by
+# KUI_NATIVE_PD107_RAM_END_ALLOWED 0, with no new reader. The reader's own
+# switch, KUI_NATIVE_PD107_RAM_END, is never set here.
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_PD107_RAM_END_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

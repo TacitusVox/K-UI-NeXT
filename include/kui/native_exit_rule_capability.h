@@ -92,6 +92,11 @@
  * (R4+R5 = 0D000000) up to the end of RAM: the RAM-end tolerance
  * (KUI_NATIVE_PD107_RAM_END). It is not an exit family. */
 #define KUI_NATIVE_PD107_RAM_END_BIT 0x08000000
+/* K-UI withdraws the tolerance by KUI_NATIVE_PD107_RAM_END_ALLOWED 0 (its
+ * default; 1 for games_retail.o only), with no new reader. */
+#ifndef KUI_NATIVE_PD107_RAM_END_ALLOWED
+#define KUI_NATIVE_PD107_RAM_END_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -140,6 +145,13 @@ static inline bool kui_native_early_sdk_allowed(const void *module,size_t bytes,
 static inline bool kui_native_pd107_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_PD107_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_PD107_BIT)!=0u;
+}
+/* Whether K-UI may admit a syMalloc 1.01 pool that ends exactly at 0D000020
+ * (docs/cdda-early-sdk-pd107-round-3-spec.md 3.3): the combined reader only,
+ * where it publishes bit 27. */
+static inline bool kui_native_pd107_ram_end_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_PD107_RAM_END_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_PD107_RAM_END_BIT)!=0u;
 }
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the

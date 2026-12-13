@@ -40,17 +40,33 @@ static inline bool kui_vmu_native_pool_in_ram(const struct kui_vmu_native_resolu
         pool>=UINT32_C(0x0c000000) && pool<UINT32_C(0x0d000000) &&
         r->call.entry_bytes<=UINT32_C(0x0d000000)-pool;
 }
+/* docs/cdda-early-sdk-pd107-round-3-spec.md 3.2, 3.4: family 7's pool that
+ * ends exactly at 0D000020, its last 32-byte unit past main RAM (R4 + R5 =
+ * 0D000000). The only end past RAM syMalloc 1.01 can be given. */
+static inline bool kui_vmu_native_pool_ram_end(const struct kui_vmu_native_resolution *r) {
+    const uint32_t first=kui_vmu_native_pool_first(r),pool=first&UINT32_C(0x1fffffff);
+    const uint32_t alias=first&~UINT32_C(0x1fffffff);
+    return KUI_VMU_NATIVE_HEAP_IS_V101(r->heap.family) &&
+        (alias==0u || alias==UINT32_C(0x80000000) || alias==UINT32_C(0xa0000000)) &&
+        pool>=UINT32_C(0x0c000000) && pool<UINT32_C(0x0d000000) &&
+        r->call.entry_bytes==UINT32_C(0x0d000020)-pool;
+}
 #endif
 static inline bool kui_vmu_native_pool_overlaps_program(const struct kui_vmu_native_resolution *r) {
     const uint32_t physical=UINT32_C(0x1fffffff);
     const uint32_t first=kui_vmu_native_pool_first(r);
     uint32_t program=r->driver.load_address&physical,pool=first&physical;
-    uint32_t alias=first&~physical;
+    uint32_t alias=first&~physical,bytes=r->call.entry_bytes;
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    /* Such a pool is evaluated with its span to the end of RAM (round 3
+     * spec 3.4), so one that meets the program is an overlap. */
+    if(kui_vmu_native_pool_ram_end(r))bytes-=32u;
+#endif
     if((alias!=0u && alias!=UINT32_C(0x80000000) && alias!=UINT32_C(0xa0000000)) ||
        pool<UINT32_C(0x0c000000) || pool>=UINT32_C(0x0d000000) ||
-       !r->call.entry_bytes || r->call.entry_bytes>UINT32_C(0x0d000000)-pool ||
+       !bytes || bytes>UINT32_C(0x0d000000)-pool ||
        !r->driver.image_bytes)return false;
-    return pool>=program?pool-program<r->driver.image_bytes:program-pool<r->call.entry_bytes;
+    return pool>=program?pool-program<r->driver.image_bytes:program-pool<bytes;
 }
 /* These two SDK variants require startup and exit witnesses that earlier
  * detached modules cannot replay. Keep their cache records distinguishable. */

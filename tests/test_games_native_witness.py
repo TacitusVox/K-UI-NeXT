@@ -168,6 +168,12 @@ def main():
     for path in sorted(ROOT.glob("Makefile*")):
         if path.name not in ("Makefile", "Makefile.dc"):
             assert "KUI_NATIVE_PD107_DISCOVERY" not in path.read_text(), path.name
+    # pd 1.07 round 3 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.4): K-UI's
+    # withdraw value for the RAM-end tolerance is set on games_retail.o only,
+    # and no other K-UI or loader makefile sets it.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_PD107_RAM_END_ALLOWED=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_PD107_RAM_END_ALLOWED" in path.read_text()} == \
+        {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

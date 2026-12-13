@@ -33,6 +33,10 @@ static bool test_kui_early_sdk_allowed=true;
  * a variable here so that a test can set it to 0 as K-UI's recipe would. */
 static bool test_kui_pd107_allowed=true;
 #define KUI_NATIVE_PD107_ALLOWED test_kui_pd107_allowed
+/* K-UI's withdraw value for pd 1.07's RAM-end tolerance
+ * (docs/cdda-early-sdk-pd107-round-3-spec.md 3.4), the same way. */
+static bool test_kui_pd107_ram_end_allowed=true;
+#define KUI_NATIVE_PD107_RAM_END_ALLOWED test_kui_pd107_ram_end_allowed
 #endif
 /* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
  * commit 8), a variable here so that a test can set it to 0. */
@@ -2359,6 +2363,73 @@ static void pd107_tests(void) {
         "its own repeat keys fresh and stored, READER_TOO_OLD under the plain key, the line before the pool rules, "
         "syMalloc 1.01's pool past RAM refused with today's sentence, the proof's text, rule 21's record and line");
 }
+/* pd 1.07's RAM-end tolerance in K-UI's launch check
+ * (docs/cdda-early-sdk-pd107-round-3-spec.md 3.4, check 3): a family-7 pool
+ * with R4 + R5 = 0D000000 ends at 0D000020. */
+static void pd107_ram_end_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*11u+3u);
+    const uint32_t all=63u|0x1c0u|0x200u,bit=UINT32_C(0x10000000),ram_end=UINT32_C(0x08000000);
+    const char *line="Native reader: controller pd 1.07";
+    const char *tolerated="Native reader: SDK pool 8C100020+15728640 ends 32 bytes past main RAM (1.01's last unit)";
+    const char *past="Native reader: SDK pool 8C100020+15728640 ends past main RAM";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_v201_allowed=true;
+    test_kui_early_sdk_allowed=true;test_kui_pd107_allowed=true;test_kui_pd107_ram_end_allowed=true;
+    allocator_clear();
+    /* Bits 28 and 27, the withdraw value 1, Virtual VMU Off: READY with the
+     * new line after the controller's, stored under the pd 1.07 key, then
+     * read back and admitted again with the line. */
+    rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_READY);
+    CHECK(logged(line) && logged(tolerated) && strstr(log_text,line)<strstr(log_text,tolerated) && !logged(past));
+    CHECK(stored_count()==1u && pd107_stored_at(boot,sizeof(boot),false));
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(tolerated) && !logged(past));
+    /* Withdraw value 0: the stored record is read and refused at admission
+     * with today's sentence. */
+    test_kui_pd107_ram_end_allowed=false;
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(io.replays==1u && logged(past) && !logged(tolerated));
+    test_kui_pd107_ram_end_allowed=true;
+    /* Without bit 27: today's sentence, nothing stored. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(logged(line) && logged(past) && !logged(tolerated) && !stored_count());
+    /* Bit 27 without bit 28: no pd 1.07 record at all. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.pd107_seen && !logged(line) && !logged(tolerated) && !stored_count());
+    /* The withdraw value 0 on a fresh record: today's sentence. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    test_kui_pd107_ram_end_allowed=false;
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(logged(line) && logged(past) && !logged(tolerated) && !stored_count());
+    test_kui_pd107_ram_end_allowed=true;
+    /* Virtual VMU On: no pd 1.07 flag, refused, no line. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),true,UINT32_C(0x8c100000),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.pd107_seen && !logged(line) && !logged(tolerated) && !stored_count());
+    /* A family-7 pool ending at 0D000040: today's sentence. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100020),0x00f00000u,false,false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(logged("Native reader: SDK pool 8C100040+15728640 ends past main RAM") &&
+        !strstr(log_text,"ends 32 bytes past main RAM") && !stored_count());
+    /* Such a pool that meets the program (8C010000): an overlap, after the
+     * new line. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c00ffe0),0x00ff0020u,false,false)==NATIVE_CACHE_POOL_OVERLAP);
+    CHECK(logged("Native reader: SDK pool 8C010000+16711712 ends 32 bytes past main RAM (1.01's last unit)") &&
+        logged("Native reader: the SDK pool overlaps the live executable; the combined reader cannot reserve its lease") &&
+        !stored_count());
+    /* A pool inside RAM keeps today's answer with bit 27. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c0fffe0),0x00f00000u,false,false)==NATIVE_CACHE_READY);
+    CHECK(logged(line) && !strstr(log_text,"past main RAM") && stored_count()==1u);
+    allocator_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS pd 1.07's RAM-end tolerance in the launch check: bits 28 and 27 and the withdraw value 1 admit "
+        "the pool to 0D000020 with the new line, fresh and stored; without bit 27, with the withdraw value 0, "
+        "with Virtual VMU On and for the pool to 0D000040 today's answer; such a pool over the program an overlap");
+}
 #endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
@@ -2408,7 +2479,7 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     controller_tests();
 #endif
 #if NATIVE_REPEAT_PD107
-    pd107_tests();
+    pd107_tests();pd107_ram_end_tests();
 #endif
     stage_window_tests();
     uint8_t authored[1024];

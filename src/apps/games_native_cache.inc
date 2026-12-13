@@ -396,6 +396,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
      * flag, not a rule bit. */
     const bool pd107=kui_native_pd107_allowed(package->data,package->info.payload_bytes,dual) &&
         !allow_persistent_cache;
+    /* pd 1.07's RAM-end tolerance (docs/cdda-early-sdk-pd107-round-3-spec.md
+     * 3.4): also bit 27, so bits 28 and 27, the combined reader and Virtual
+     * VMU Off. */
+    const bool ram_end=kui_native_pd107_ram_end_allowed(package->data,package->info.payload_bytes,dual) &&
+        pd107;
     uint8_t pd107_key[32];
 #endif
     /* One SHA-256 pass over the executable also keeps resumable 64 KiB
@@ -750,14 +755,20 @@ admit:
         log("Native reader: controller pd 1.07");
     /* syMalloc 1.01's pool begins 32 bytes past the R4 its call passes
      * (docs/cdda-early-sdk-pd107-spec.md 3.10): one that ends past main
-     * RAM is refused before launch, with today's sentence. */
+     * RAM is refused before launch, with today's sentence, unless it ends
+     * exactly at 0D000020 and the reader takes that pool (round 3 spec 3.4). */
     if(dual && KUI_VMU_NATIVE_HEAP_IS_V101(work->resolution.heap.family) &&
        !kui_vmu_native_pool_in_ram(&work->resolution)) {
-        if(log)log("Native reader: SDK pool %08X+%u ends past main RAM",
-            (unsigned)kui_vmu_native_pool_first(&work->resolution),(unsigned)work->resolution.call.entry_bytes);
-        native_cache_standalone(boot,map,standalone);
-        result=NATIVE_CACHE_UNSUPPORTED;
-        goto finished;
+        if(ram_end && kui_vmu_native_pool_ram_end(&work->resolution)) {
+            if(log)log("Native reader: SDK pool %08X+%u ends 32 bytes past main RAM (1.01's last unit)",
+                (unsigned)kui_vmu_native_pool_first(&work->resolution),(unsigned)work->resolution.call.entry_bytes);
+        } else {
+            if(log)log("Native reader: SDK pool %08X+%u ends past main RAM",
+                (unsigned)kui_vmu_native_pool_first(&work->resolution),(unsigned)work->resolution.call.entry_bytes);
+            native_cache_standalone(boot,map,standalone);
+            result=NATIVE_CACHE_UNSUPPORTED;
+            goto finished;
+        }
     }
 #endif
     /* A reviewed fixed arena (no initializer slot) borrows a startup call
