@@ -321,6 +321,16 @@ refusal is expected and says nothing about the stop. [code] [record]
 The run that tests the common disc service is **Background loading
 Off**, CD music Off, Virtual VMU Off.
 
+**Background loading Off was run too (13 December): it cannot run CART
+either.** K-UI used the standalone New reader (build `9e2427c951f6`,
+"LOW FOREGROUND CONTROL / PHYSICAL VMU / NO SDK CALLBACKS"). Its stage
+stopped before the game: "NEW STANDALONE NEEDS SDK SCI FAMILY", detail
+`FFFFFFFF` (`src/loader/native_standalone_reader_stage.inc:75`)
+[console] [code]. That reader has neither the early SDK rule nor the CART
+fix. So no reader but the CD music reader can start CART today, and Run 1
+cannot be made without a build
+(`evidence/cdda-early-sdk-cart-round/console-2026-12-13-run1b/page.txt`).
+
 - Same card, K-UI `daa1ec0316e1`, cold boot.
 - Games options: **CD music Off**. Background loading and Virtual VMU as
   they were (New, Off).

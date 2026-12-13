@@ -192,6 +192,11 @@ its decode, the pages copied from the photos; photos not committed).
   wrongly said K-UI would pick the Standard reader by itself; the run
   needs Background loading Off
   (`evidence/cdda-early-sdk-cart-round/console-2026-12-13-run1/`).
+- [console] 13 December, CART with Background loading Off, CD music Off:
+  the standalone New reader (build `9e2427c951f6`) stops before the game,
+  "NEW STANDALONE NEEDS SDK SCI FAMILY", detail `FFFFFFFF`. No reader but
+  the CD music reader can start CART today
+  (`evidence/cdda-early-sdk-cart-round/console-2026-12-13-run1b/`).
 - Next: the diagnosis (13 December, linked above) names one no-build
   run (CART with CD music Off) and one small page build that settles
   the cause. Neither is requested yet.
