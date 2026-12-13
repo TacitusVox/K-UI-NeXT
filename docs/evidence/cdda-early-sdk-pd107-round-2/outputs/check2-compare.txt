@@ -1,0 +1,40 @@
+PASS 2: 426 programs in each build
+   base (8f3c7cac, loop on): {-1: 10, 0: 256, 1: 160}
+PASS 2: this tree, loop on, unrolled off: equal to the base in 426 of 426 (0 differ)
+PASS 2: unrolled on: differs from the base in exactly the ten: 502 583 753 868 869 870 940 941 1107 1315
+PASS 2: 502-HDR-0004-GODZILLA-GENERATIONS                base -1, unrolled 1 with the plain handler
+PASS 2: 583-T15001M-INCOMING                             base -1, unrolled 1 with the plain handler
+PASS 2: 753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2 base -1, unrolled 1 with the plain handler
+PASS 2: 868-T17001M-PENPEN-TRIICELON                     base -1, unrolled 1 with the plain handler
+PASS 2: 869-6107102-PENPEN-TRIAL-VERSION                 base -1, unrolled 1 with the plain handler
+PASS 2: 870-T17001M-PENPEN-TRIICELON                     base -1, unrolled 1 with the plain handler
+PASS 2: 940-6107109-PUYO4                                base -1, unrolled 1 with the plain handler
+PASS 2: 941-HDR-0014-PUYOPUYO4                           base -1, unrolled 1 with the plain handler
+PASS 2: 1107-T38802M-SEVENTH-CROSS                       base -1, unrolled 1 with the plain handler
+PASS 2: 1315-T20801M-TETRIS-4D                           base -1, unrolled 1 with the plain handler
+   unrolled on: {0: 256, 1: 170}
+PASS 2: 870's EXPEVT stub is not the reviewed one in sci107.json (['+12: efff here, e1ff in the reviewed stub']), and it gains its initializer
+PASS 2: in sci107.json the ten have one stub, the plain handler selected, no reviewed or loop initializer
+   early_family -1                                                                                      CART round    10, now     -
+   early_family 0                                                                                       CART round   256, now   256
+   early_family 1, initializer loop, install window cart, cart-shape literals 9, nesting fp True        CART round    31, now    31
+   early_family 1, initializer none, install window other, cart-shape literals None, nesting fp True    CART round     -, now    10
+   early_family 1, initializer reviewed, install window reviewed, cart-shape literals 3, nesting fp True CART round   129, now   129
+   programs                                                                                             CART round   426, now   426
+PASS 2: the CART round's early_family 1 rows (129 reviewed, 31 loop with syInt 1.05's routine) unchanged
+PASS 2: one new early_family 1 row with the ten (10)
+PASS 2b: 1107-T38802M-SEVENTH-CROSS                       stores applied (handler 8c159710, stack top 8c772cd0): early_family 1, nesting handler selected
+PASS 2b: 1315-T20801M-TETRIS-4D                           stores applied (handler 8c0b0edc, stack top 8c18ea10): early_family 1, nesting handler selected
+PASS 2b: 502-HDR-0004-GODZILLA-GENERATIONS                stores applied (handler 8c101048, stack top 8c36bbcc): early_family 1, nesting handler selected
+PASS 2b: 583-T15001M-INCOMING                             stores applied (handler 8c0be2c4, stack top 00000000): early_family 1, nesting handler selected
+PASS 2b: 753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2 stores applied (handler 8c18293c, stack top 8c464d20): early_family 1, nesting handler selected
+PASS 2b: 868-T17001M-PENPEN-TRIICELON                     stores applied (handler 8c111d30, stack top 8c1a7158): early_family 1, nesting handler selected
+PASS 2b: 869-6107102-PENPEN-TRIAL-VERSION                 stores applied (handler 8c110e90, stack top 8c1a62b8): early_family 1, nesting handler selected
+PASS 2b: 870-T17001M-PENPEN-TRIICELON                     stores applied (handler 8c10619c, stack top 8c19ba70): early_family 1, nesting handler selected
+PASS 2b: 940-6107109-PUYO4                                stores applied (handler 8c1366e4, stack top 8c2afaf0): early_family 1, nesting handler selected
+PASS 2b: 941-HDR-0014-PUYOPUYO4                           stores applied (handler 8c1a8fe0, stack top 8c343750): early_family 1, nesting handler selected
+PASS 2c: native_sdk_sci_family.c (loop off): base 3d15ec3c88c694bb71cb4af9a24ae63e82f9f8ff57ffc16e43d846decc48b2f0, this tree 3d15ec3c88c694bb71cb4af9a24ae63e82f9f8ff57ffc16e43d846decc48b2f0: equal
+PASS 2c: native_sdk_sci_family.c -DKUI_NATIVE_SCI_EARLY_LOOP=1: base 1f91ee5f46005ea6bbdb87c1bd4e4453ca1b16f699837122a0457c6374319343, this tree 1f91ee5f46005ea6bbdb87c1bd4e4453ca1b16f699837122a0457c6374319343: equal
+PASS 2c: native_sdk_sci_route.c (loop off): base c69dec1e82d0c7dce8fecc5b90fb82d44cc51e0144814ae5adf8e2cf0e766402, this tree c69dec1e82d0c7dce8fecc5b90fb82d44cc51e0144814ae5adf8e2cf0e766402: equal
+PASS 2c: native_sdk_sci_route.c -DKUI_NATIVE_SCI_EARLY_LOOP=1: base 2feb339edd6ebc988cf90426056fbda3d6f5c9b986e4211a6303d5f3fdb12686, this tree 2feb339edd6ebc988cf90426056fbda3d6f5c9b986e4211a6303d5f3fdb12686: equal
+ALL PASS

@@ -1,0 +1,42 @@
+archive KUI-CD-Music-pd107-13DEC2026-1208-CST-3ec361b0fabb-372697beaff9.zip 11887479 bytes, SHA-256 74fa47e504b633f066f39dc608c2b6b4419f539de9f8eda71751a0aa60ea5797
+$ unzip -l
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     8904  2026-12-13 12:08   README.txt
+     6090  2026-12-13 12:08   INVENTORY.json
+  3896192  2026-12-13 12:08   KUI/boot.kui
+  3896192  2026-12-13 12:08   KUI/runtime.kui
+   368328  2026-12-13 12:08   KUI/apps/games/retail-native-cdda.kui
+   154112  2026-12-13 12:08   KUI/SURVEY/STREAM.TXT
+  3877004  2026-12-13 12:08   CONTROL/KUI/boot.kui
+  3877004  2026-12-13 12:08   CONTROL/KUI/runtime.kui
+   366120  2026-12-13 12:08   CONTROL/KUI/apps/games/retail-native-cdda.kui
+      800  2026-12-13 12:08   SHA256SUMS.txt
+---------                     -------
+ 16450746                     10 files
+$ sha256sum -c SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+files not in SHA256SUMS: 0
+INVENTORY: every changed and control file matches its size and SHA-256
+KUI/boot.kui = KUI/runtime.kui
+CONTROL boot = runtime
+retail-native-cdda-cart.kui not in the archive (retained)
+no model names in README or INVENTORY
+$ runtime_package verify KUI/runtime.kui
+{"format":1,"build":"3ec361b0fabb","payload_bytes":3896128,"memory_bytes":8263876,"crc32":"16658c6c"}
+$ runtime_package verify KUI/apps/games/retail-native-cdda.kui
+{"format":1,"build":"372697beaff9","payload_bytes":368264,"memory_bytes":368264,"crc32":"0fce9c54"}
+$ runtime_package verify CONTROL/KUI/runtime.kui
+{"format":1,"build":"d72ce8cbc8c1","payload_bytes":3876940,"memory_bytes":8244708,"crc32":"82d75fcf"}
+$ runtime_package verify CONTROL/KUI/apps/games/retail-native-cdda.kui
+{"format":1,"build":"2e92c839c1aa","payload_bytes":366056,"memory_bytes":366056,"crc32":"0afe03d3"}
+$ stage_distribution --verify-gui KUI/runtime.kui
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable

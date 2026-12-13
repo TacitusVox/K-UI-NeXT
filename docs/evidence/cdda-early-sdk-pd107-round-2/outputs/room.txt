@@ -1,0 +1,20 @@
+== build/cart-new (in wtB)
+stage.bin 358116
+  .text      142480 at 8CE00060
+  .rodata    136800 at 8CE22D00
+  .bss       517096 at 8CE57700
+  stage end 8CED5AE8
+native-worker.bin 52512
+bss begins ac10cd20; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10f8dc, aligned end ac10f8e0, free to the stack 3940 bytes; placement reproduces the map: yes
+== build/pd107-new (in wtR)
+stage.bin 360072
+  .text      143376 at 8CE00060
+  .rodata    137860 at 8CE23080
+  .bss       517096 at 8CE57EA0
+  stage end 8CED6288
+native-worker.bin 52768
+bss begins ac10ce20; stack bottom ac110840; 26 input sections
+as linked: last object ends ac10f9dc, aligned end ac10f9e0, free to the stack 3684 bytes; placement reproduces the map: yes
+stage.bin growth: 1956 bytes (under the 4 KiB stop)
+native-worker.bin growth: 256 bytes (under the 1 KiB stop)

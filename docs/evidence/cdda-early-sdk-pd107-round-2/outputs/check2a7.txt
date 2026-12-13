@@ -1,0 +1,27 @@
+$ 2a: test (unrolled on) MONACO --loop CART --unrolled PENPEN-868
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI syInt 1.05 install routine: 4 cases (admitted; 9 loads, reviewed routine, reviewed initializer refused)
+early SDK SCI syInt 1.02/1.03 install routine: 6 cases (admitted; 10 loads, reviewed and 1.05 routines, reviewed and loop initializers refused; 1.02 EXPEVT stub; a second initializer)
+early SDK SCI family: 835047 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ 2a: test (loop only) MONACO --loop CART
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI syInt 1.05 install routine: 4 cases (admitted; 9 loads, reviewed routine, reviewed initializer refused)
+early SDK SCI family: 830881 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ 2a: base test and source (loop) MONACO --loop CART
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI syInt 1.05 install routine: 4 cases (admitted; 9 loads, reviewed routine, reviewed initializer refused)
+early SDK SCI family: 830881 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ 2a: test (switches off) MONACO
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI family: 827803 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ 2a: base test and source (switches off) MONACO
+early SDK SCI nesting handler: 1708 image mutations, 384 live code bytes
+early SDK SCI family: 827803 checks passed; fingerprints, live stub/common/default, slots, aliases, read faults
+rc=0
+$ 7: test_native_pd107_hook_tail.py /tmp/claude-0/-home-user-K-UI-NeXT/ab916df9-0d73-5544-8f98-7ed71687a0dd/scratchpad/pd107r2/wtR/build/pd107-new/native-worker.elf
+PASS pd 1.07 hook tail: family 4's tail at 0x8c10bb5e with S+12 and S+14 equals pd 1.07's window at 0x8c0727a6 (R0=0xfd0, R2=0xac408000, R3=0x8c401000, R5=0x0, MDST store R13, S+14 store 0x0)
+rc=0
