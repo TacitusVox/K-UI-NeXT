@@ -128,3 +128,43 @@ only the stop page).
 - The page's SH code was not executed; its rule was, on the host.
 - Everything under "Not established" in the spec, the study and the
   build record stands.
+
+## Console result, 13 December 2026
+
+The owner's run: K-UI `daa1ec0316e1`, reader `990176ee5645`, Background
+loading New, CD music On, Virtual VMU Off, CART Flag to Flag (U) once.
+The pages: `evidence/cdda-early-sdk-cart-stop-page/console-2026-12-13/pages.txt`
+(copied from the photos; photos not committed).
+
+Read against the spec's section 7:
+
+- [console] [code] The page-2 checks hold: SP `8C007F7C`, SP+8
+  `8C006EAA` (the return into the dispatch after its `jsr`), SP+36 = FN
+  = 0, SP+20 `8C377FE0` (the service, lease at `8C366440`). The rows
+  apply.
+- [console] **WHICH = B: a refused request.** FN 0 (REQUEST), command
+  17 (DMA read), result 0, no error, no command owned.
+- [console] [program] [count] The refused read is **SOUND.BIN, exactly**:
+  LBA `85BF1` = 547,825 (FAD `85C87` in the game's block), 514 sectors
+  (`202`). The disc record has SOUND.BIN at LBA 547,825, 1,052,600 bytes
+  = 514 sectors, ending at 548,339, inside track 24 (ends 549,150). The
+  sectors are fine.
+- [console] [code] **The destination is not RAM:** `00048B40`. The DMA
+  rule (`dma_guest`, `src/core/retail_gd.c:109-119`) takes only
+  `0C`/`8C`/`AC` addresses, so `request()` refused it for its
+  destination (`retail_gd.c:368-370`). On a real drive a DMA there would
+  not land in RAM either, so the game's own request is wrong: its
+  buffer pointer was already bad before the call. [inference]
+- [console] The game built the request with r13 = `00048B40` (its frame
+  F+4) and the block at `8C00F33C` (FAD, count, buffer, 0); the builder
+  returns to `8C0BCA42`, its caller to `8C090FB0`. The read before it
+  was accepted: one sector at LBA 45,022 into `0C16AEA0` (a valid
+  physical address), and the cursor finished it (DONE 1).
+- [console] It stops early: 70 GD calls, 6 accepted requests, 1 refusal,
+  10 card blocks. No failed fetch, no retry, port healthy (FAILED 0,
+  TRIES 0, CRC 0, TOKEN 0). A, A2 and C are ruled out for this stop.
+- Not established: where the game got `00048B40` for SOUND.BIN's buffer
+  (an allocation, a table, or memory the reader or K-UI changed). That
+  is the next question; it needs a reading of CART's program at
+  `8C0BCA42` and `8C090FB0`. Not started.
+
