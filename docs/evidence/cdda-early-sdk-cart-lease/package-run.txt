@@ -1,0 +1,36 @@
+<scratch>/delivery/STREAM.TXT: 100 slots, 154112 bytes, ID A7C8AAA746A948F3F32D33CC7D6D185F
+KUI-CD-Music-CART-Lease-13DEC2026-0940-CST-d72ce8cbc8c1-be05b52800ec.zip 6155206 99f7acad2904954775123bb33765c046c3aee2427408653387e1b06c54ae89dc
+{
+ "gui": {
+  "bytes": 3877004,
+  "sha256": "689a70ba4765f2f11184ce17cf714b3b233ff249c1211ca80b980cd72d15a802",
+  "format": 1,
+  "build": "d72ce8cbc8c1",
+  "payload_bytes": 3876940,
+  "memory_bytes": 8244708,
+  "crc32": "82d75fcf"
+ },
+ "cart_reader": {
+  "bytes": 367660,
+  "sha256": "7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5",
+  "format": 1,
+  "build": "be05b52800ec",
+  "payload_bytes": 367596,
+  "memory_bytes": 367596,
+  "crc32": "248e4a31"
+ },
+ "cd_music_reader": {
+  "bytes": 366120,
+  "sha256": "2fa4d805807f88316d35b7fa9492612622e71b3c95e0d31545d1eb309a702865",
+  "format": 1,
+  "build": "2e92c839c1aa",
+  "payload_bytes": 366056,
+  "memory_bytes": 366056,
+  "crc32": "0afe03d3"
+ },
+ "stream": {
+  "bytes": 154112,
+  "sha256": "420f3d6f973d4f71c3f612b8e5037a3a6b64e039d1f09d7263924ad0a1a3633f",
+  "id": "A7C8AAA746A948F3F32D33CC7D6D185F"
+ }
+}

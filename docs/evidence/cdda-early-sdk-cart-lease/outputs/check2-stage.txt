@@ -1,0 +1,16 @@
+== build/cart-stop
+  [ 2] .text             PROGBITS        8ce00060 0000e0 022c90 00  AX  0   0 32
+  [ 3] .rodata           PROGBITS        8ce22d00 022d80 021a80 00   A  0   0 32
+  [ 6] .bss              NOBITS          8ce57b20 057b84 07e3e8 00  WA  0   0 32
+  0x8ce23d60 _native_worker_blob_begin
+  0x8ce30e40 _native_worker_reloc_begin
+  0x8ce30e40 _native_worker_blob_end
+  0x8ce32aa0 _native_worker_reloc_end
+== build/cart-lease
+  [ 2] .text             PROGBITS        8ce00060 0000e0 022cf0 00  AX  0   0 32
+  [ 3] .rodata           PROGBITS        8ce22d60 022de0 021b08 00   A  0   0 32
+  [ 6] .bss              NOBITS          8ce57c00 057c6c 07e3e8 00  WA  0   0 32
+  0x8ce23dc0 _native_worker_blob_begin
+  0x8ce30ea0 _native_worker_reloc_begin
+  0x8ce30ea0 _native_worker_blob_end
+  0x8ce32b00 _native_worker_reloc_end

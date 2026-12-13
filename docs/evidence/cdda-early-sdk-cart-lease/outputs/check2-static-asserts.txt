@@ -1,0 +1,35 @@
+worktree be05b52800ec6f9bb4ec9bae0419556d490b0065, changes: 0
+compile line has -DKUI_TOY_CART_LEASE=1: 1; -Werror: 1
+the object: 1983347e6cb6b0eec08f61e321358b1b1ca3bf2aee4fa0a48927bfddf141ab32
+preprocess rc=0
+the CART lease's asserts as compiled (preprocessed text):
+  _Static_assert((84992UL/2352u)==36u,"36 raw sectors before the CART lease's kept counters");
+  "All admitted raw request bytes fit the existing owned arena");
+  "Kept counters end before the ring");
+  AHEAD_REQUEST_MAX==32u,"The CART lease's data area and window");
+  "The CART lease's state, block buffers, kept counters and ring as the spec places them");
+outputs compiled or linked with -DKUI_TOY_CART_LEASE=1, by part:
+      1 entry_asm.o
+      1 leftover_clear_asm.o
+     12 legacy low resident: legacy/...
+     10 low resident: resident/...
+      1 native_fault_capture_hooks.o
+      1 native_passive_exports.o
+      1 native_passive_hooks.o
+      1 native_ra_aux_entry.o
+      1 native_sdk_coherence_hooks.o
+      1 native_trace_hooks.o
+      1 native_worker_call.o
+      3 observe worker: worker/...
+      1 observe_boot_asm.o
+      1 preclear_tail_asm.o
+      8 read-ahead aux: ra/...
+      1 resident_asm.o
+      1 stage_asm.o
+      1 stage_asm.s.original
+      1 toy_return_hardware.o
+     31 worker: native/...
+      1 worker_asm.o
+the descriptor and toggle record in the module (lease and flags words):
+  KDR1DUAL at 0x44a1c: 3152444b 4c415544 00000001 00000020 00000001 00000002 00037000 00000001
+  KUIVMT01 at 0x402d0: 5649554b 3130544d 00000001 00000020 00000007 00037000 00030000 00000001
