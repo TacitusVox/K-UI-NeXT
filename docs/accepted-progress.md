@@ -128,6 +128,26 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader and K-UI, pd 1.07 round 2: on the console 13 December, 372697beaff9 with 3ec361b0fabb, 2026-12-13
+
+Five slots from the CD music reader `372697beaff9`, K-UI `3ec361b0fabb`
+([delivery and result](cdda-early-sdk-pd107-round-2-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI now admits the three
+Japanese PenPen programs (868, 869, 870: controller pd 1.07 as family 5,
+syMalloc 1.01 as family 7, syBt 1.01 exits as rule 21), and changes no other
+program's answer on the host. The three played 45.7, 44.1 and 28.3 s of
+music, none dry; the controls Wetrix+ (U) and POD SpeedZone (US) played as
+before. The independent read found no defect (four notes in the record).
+Not run: saves, longer play. The owner: "Yes accept it, and write round 3's
+spec on Opus Extra".
+**K-UI `3ec361b0fabb` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256 `79bbe379…a1a14d24`, payload CRC32 `16658C6C`); it
+supersedes `d72ce8cbc8c1`. **`372697beaff9` is the accepted CD music
+reader** (SHA-256 `df4e520a…d65dbba5`, payload CRC32 `0FCE9C54`); it
+supersedes `2e92c839c1aa`. The CART lease reader `be05b52800ec` stays
+accepted for CART Flag to Flag (U) and Super Speed Racing (J). The three
+PenPen programs (J) count as playable with CD music.
+
 ## CART lease reader and K-UI: on the console 13 December, be05b52800ec with d72ce8cbc8c1, 2026-12-13
 
 Two slots from the CART lease reader `be05b52800ec`, K-UI `d72ce8cbc8c1`

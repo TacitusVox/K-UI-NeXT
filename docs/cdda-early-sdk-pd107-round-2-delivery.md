@@ -262,3 +262,9 @@ notice anything wrong".
   (refused on this route); the cost of the extra first-launch scan
   (independent read, note 2); the seven pd 1.07 programs still refused.
 
+## Accepted, 13 December 2026
+
+The owner: "Yes accept it, and write round 3's spec on Opus Extra". K-UI
+`3ec361b0fabb` with the CD music reader `372697beaff9` is accepted
+([accepted-progress.md](accepted-progress.md)). Next: round 3's spec, the
+RAM-end tolerance.
