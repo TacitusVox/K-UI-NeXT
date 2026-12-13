@@ -514,6 +514,20 @@ reader cannot take a plan.
   They are expected to run by evidence ([Evidence levels](#evidence-levels));
   a launch only where a class is new.
 - **The updater's catalog entry:** only at the owner's word (AGENTS.md).
+- **The confirmation list, then "experimental" goes** (the owner, 13
+  December 2026: "for games highly suspected of working, you could just
+  give me a list at the end of our CDDA work and I can test at my leisure
+  to 'confirm' them. Then we can get rid of the text 'CD music
+  experimental' or whatever the wording was, in the K-UI menu"). At the
+  end of the CDDA work: one list of every disc expected to play by
+  evidence and not run, for the owner to try at leisure; no round waits
+  on it. After that, a K-UI change that drops the word "experimental"
+  from the regular games' CD music texts (today `src/apps/games.c` 1122,
+  "optional CD music uses checked experimental adapters", and
+  `src/apps/games_retail.c` 1935, "Experimental CD music: unrecognized
+  native runtime ..."; the Windows CE thread's texts are not in it). The
+  owner authorized that wording change for then. Each round meanwhile
+  asks for runs only of what is new.
 - **Virtual VMU On with CD music:** shelved by the owner, so not in this
   plan.
 
