@@ -1,0 +1,190 @@
+== 1107-T38802M-SEVENTH-CROSS
+  mode_routine_shape: [{"at": "8c107630", "stores": "8c0dcbb8 <- 80000000, 8c106580 <- 8c772cd0", "stores_nesting_to_install_mode_cell": true}, {"at": "8c18a2dc", "stores": "8c7c4378 <- 8c1a0030, 8c7c437c <- 8c7c4f80", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c13d198"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c1595c4", "8c1595c4"]
+  install_calls: [{"load": "8c0b806c", "call": "8c0b806e", "kind": "jsr", "r4": "@8c0dcbb8", "r5": "@8c106580", "in_routine": "8c0b8060", "routine_called_from": ["8c0102a8"], "routine_branched_from": []}]
+  mode_cells: {"8c0dcbb8": {"file_value": "00000000", "stores": [{"load": "8c107632", "store": "8c107636", "value": "80000000", "routine": "8c107630", "routine_called_from": ["8c0b7ec0"], "routine_branched_from": []}], "startup_loops": ["clear 8c1b52a0..8c76bd20", "copy 8c106740..8c106740", "clear 8c76bd20..8c7c77a0", "copy 8c1ad2a0..8c1ad2a0"]}, "8c106580": {"file_value": "00000000", "stores": [{"load": "8c107638", "store": "8c10763c", "value": "8c772cd0", "routine": "8c107630", "routine_called_from": ["8c0b7ec0"], "routine_branched_from": []}], "startup_loops": ["clear 8c1b52a0..8c76bd20", "copy 8c106740..8c106740", "clear 8c76bd20..8c7c77a0", "copy 8c1ad2a0..8c1ad2a0"]}}
+  heap_calls: {"8c010228": {"routine": "8c0101e0", "routine_called_from": ["8c010588"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c107630", "call": "8c0b7e42", "how": "jmp", "in_routine": "8c0b7e40"}, {"what": "heap", "callee": "8c0101e0", "call": "8c010468", "how": "jsr", "in_routine": "8c010400"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 1315-T20801M-TETRIS-4D
+  mode_routine_shape: [{"at": "8c03a630", "stores": "8c032784 <- 80000000, 8c039530 <- 8c18ea10", "stores_nesting_to_install_mode_cell": true}, {"at": "8c0e337c", "stores": "8c1df8e4 <- 8c0fa008, 8c1df8e8 <- 8c1e04ec", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c092920"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c0b0d90", "8c0b0d90"]
+  install_calls: [{"load": "8c02a80c", "call": "8c02a80e", "kind": "jsr", "r4": "@8c032784", "r5": "@8c039530", "in_routine": "8c02a800", "routine_called_from": ["8c010b08"], "routine_branched_from": []}]
+  mode_cells: {"8c032784": {"file_value": "00000000", "stores": [{"load": "8c03a632", "store": "8c03a636", "value": "80000000", "routine": "8c03a630", "routine_called_from": ["8c010548"], "routine_branched_from": []}], "startup_loops": ["clear 8c10f240..8c187a60", "copy 8c039730..8c039740", "clear 8c187a60..8c1e2da0", "copy 8c107240..8c107240"]}, "8c039530": {"file_value": "00000000", "stores": [{"load": "8c03a638", "store": "8c03a63c", "value": "8c18ea10", "routine": "8c03a630", "routine_called_from": ["8c010548"], "routine_branched_from": []}], "startup_loops": ["clear 8c10f240..8c187a60", "copy 8c039730..8c039740", "clear 8c187a60..8c1e2da0", "copy 8c107240..8c107240"]}}
+  heap_calls: {"8c010a7e": {"routine": "8c010a40", "routine_called_from": ["8c01054c"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c03a630", "call": "8c0104a4", "how": "jsr", "in_routine": "8c01043c", "heap_call_in_same_routine": "8c0104ae", "mode_call_first": true, "between": []}, {"what": "heap", "callee": "8c010a40", "call": "8c0104ae", "how": "jsr", "in_routine": "8c01043c"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 502-HDR-0004-GODZILLA-GENERATIONS
+  mode_routine_shape: [{"at": "8c0e7ff4", "stores": "8c0c9980 <- 80000000, 8c0c9984 <- 8c36bbcc", "stores_nesting_to_install_mode_cell": true}, {"at": "8c14238c", "stores": "8c3bbe78 <- 8c147db0, 8c3bbe7c <- 8c3bca80", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c0e9a38"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c100efc", "8c100efc"]
+  install_calls: [{"load": "8c03c64c", "call": "8c03c64e", "kind": "jsr", "r4": "@8c0c9980", "r5": "@8c0c9984", "in_routine": "8c03c640", "routine_called_from": ["8c0102c4"], "routine_branched_from": []}]
+  mode_cells: {"8c0c9980": {"file_value": "00000000", "stores": [{"load": "8c0e7ff6", "store": "8c0e7ffa", "value": "80000000", "routine": "8c0e7ff4", "routine_called_from": ["8c035fa4"], "routine_branched_from": []}], "startup_loops": ["clear 8c15abc0..8c363e20", "copy 8c0cf400..8c0cf400", "clear 8c363e20..8c3be040", "copy 8c152bc0..8c152bc0"]}, "8c0c9984": {"file_value": "00000000", "stores": [{"load": "8c0e7ffc", "store": "8c0e8000", "value": "8c36bbcc", "routine": "8c0e7ff4", "routine_called_from": ["8c035fa4"], "routine_branched_from": []}], "startup_loops": ["clear 8c15abc0..8c363e20", "copy 8c0cf400..8c0cf400", "clear 8c363e20..8c3be040", "copy 8c152bc0..8c152bc0"]}}
+  heap_calls: {}
+  call_order: [{"what": "mode", "callee": "8c0e7ff4", "call": "8c035f80", "how": "jmp", "in_routine": "8c035f70"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 583-T15001M-INCOMING
+  mode_routine_shape: []
+  install: "8c0b466c"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c0be178", "8c0be178"]
+  install_calls: [{"load": "8c061ed8", "call": "8c061eda", "kind": "jsr", "r4": "@8c0a71bc", "r5": "@8c0a71c0", "in_routine": "8c061ecc", "routine_called_from": ["8c0604a4"], "routine_branched_from": []}]
+  mode_cells: {"8c0a71bc": {"file_value": "00000000", "stores": [], "startup_loops": ["clear 8c0c4b20..8cac7020", "copy 8c0a7380..8c0a7380", "clear 8cac7020..8caf7d20", "copy 8c0c4b20..8c0c4b20"]}, "8c0a71c0": {"file_value": "00000000", "stores": [], "startup_loops": ["clear 8c0c4b20..8cac7020", "copy 8c0a7380..8c0a7380", "clear 8cac7020..8caf7d20", "copy 8c0c4b20..8c0c4b20"]}}
+  heap_calls: {"8c060408": {"routine": "8c0603c0", "routine_called_from": [], "routine_branched_from": [["bsr", "8c06056a"]]}}
+  call_order: [{"what": "heap", "callee": "8c0603c0", "call": "8c06056a", "how": "bsr", "in_routine": "8c060560"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 753-T17701M-MONACO-GRAND-PRIX-RACING-SIMULATION-2
+  mode_routine_shape: [{"at": "8c16c7ac", "stores": "8c155ad4 <- 80000000, 8c15c0dc <- 8c464d20", "stores_nesting_to_install_mode_cell": true}, {"at": "8c1895e0", "stores": "8c49d85c <- 8c191004, 8c49d860 <- 8c49e464", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c182594"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "89d6ec51215c98c31cd63fee723afc13a1fb803672ac52fdf769615475ee2e40"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: ["+0fa 0000/ffff", "+14e 0000/ffff"]
+  install_pools_same_places_as_868: true
+  templates_file: ["8c1827f0", "8c1827f0"]
+  install_calls: [{"load": "8c137da0", "call": "8c137da2", "kind": "jsr", "r4": "@8c155ad4", "r5": "@8c15c0dc", "in_routine": "8c137d94", "routine_called_from": ["8c0f48d0"], "routine_branched_from": []}]
+  mode_cells: {"8c155ad4": {"file_value": "00000000", "stores": [{"load": "8c16c7ae", "store": "8c16c7b2", "value": "80000000", "routine": "8c16c7ac", "routine_called_from": ["8c0f3134"], "routine_branched_from": []}], "startup_loops": ["clear 8c1a1e60..8c447920", "copy 8c15c2a0..8c15c2a0", "clear 8c447920..8c4a2840", "copy 8c199e60..8c199e60"]}, "8c15c0dc": {"file_value": "00000000", "stores": [{"load": "8c16c7b4", "store": "8c16c7b8", "value": "8c464d20", "routine": "8c16c7ac", "routine_called_from": ["8c0f3134"], "routine_branched_from": []}], "startup_loops": ["clear 8c1a1e60..8c447920", "copy 8c15c2a0..8c15c2a0", "clear 8c447920..8c4a2840", "copy 8c199e60..8c199e60"]}}
+  heap_calls: {"8c0f481c": {"routine": "8c0f47ac", "routine_called_from": ["8c0f3168"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c16c7ac", "call": "8c0f2fe2", "how": "jsr", "in_routine": "8c0f2fb0"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 868-T17001M-PENPEN-TRIICELON
+  mode_routine_shape: [{"at": "8c096700", "stores": "8c0947ac <- 80000000, 8c0947b0 <- 8c1a7158", "stores_nesting_to_install_mode_cell": true}, {"at": "8c122ae0", "stores": "8c1f8524 <- 8c14ab14, 8c1f8528 <- 8c1f912c", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c0cf124"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c111be4", "8c111be4"]
+  install_calls: [{"load": "8c06976c", "call": "8c06976e", "kind": "jsr", "r4": "@8c0947ac", "r5": "@8c0947b0", "in_routine": "8c069760", "routine_called_from": ["8c0102c4"], "routine_branched_from": []}]
+  mode_cells: {"8c0947ac": {"file_value": "00000000", "stores": [{"load": "8c096702", "store": "8c096706", "value": "80000000", "routine": "8c096700", "routine_called_from": ["8c017608"], "routine_branched_from": []}], "startup_loops": ["clear 8c15fd40..8c1a0060", "copy 8c094980..8c094980", "clear 8c1a0060..8c1fb940", "copy 8c157d40..8c157d40"]}, "8c0947b0": {"file_value": "00000000", "stores": [{"load": "8c096708", "store": "8c09670c", "value": "8c1a7158", "routine": "8c096700", "routine_called_from": ["8c017608"], "routine_branched_from": []}], "startup_loops": ["clear 8c15fd40..8c1a0060", "copy 8c094980..8c094980", "clear 8c1a0060..8c1fb940", "copy 8c157d40..8c157d40"]}}
+  heap_calls: {"8c01021e": {"routine": "8c0101e0", "routine_called_from": ["8c017610"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c096700", "call": "8c0174fc", "how": "jsr", "in_routine": "8c0174f4", "heap_call_in_same_routine": "8c017522", "mode_call_first": true, "between": ["8c017502 call", "8c017508 cond", "8c01750c cond"]}, {"what": "heap", "callee": "8c0101e0", "call": "8c017522", "how": "jsr", "in_routine": "8c0174f4"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 869-6107102-PENPEN-TRIAL-VERSION
+  mode_routine_shape: [{"at": "8c095860", "stores": "8c093924 <- 80000000, 8c093928 <- 8c1a62b8", "stores_nesting_to_install_mode_cell": true}, {"at": "8c121c40", "stores": "8c1f7684 <- 8c149c74, 8c1f7688 <- 8c1f828c", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c0ce258"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c110d44", "8c110d44"]
+  install_calls: [{"load": "8c068ccc", "call": "8c068cce", "kind": "jsr", "r4": "@8c093924", "r5": "@8c093928", "in_routine": "8c068cc0", "routine_called_from": ["8c0102c4"], "routine_branched_from": []}]
+  mode_cells: {"8c093924": {"file_value": "00000000", "stores": [{"load": "8c095862", "store": "8c095866", "value": "80000000", "routine": "8c095860", "routine_called_from": ["8c017608"], "routine_branched_from": []}], "startup_loops": ["clear 8c15eea0..8c19f1c0", "copy 8c093ae0..8c093ae0", "clear 8c19f1c0..8c1faaa0", "copy 8c156ea0..8c156ea0"]}, "8c093928": {"file_value": "00000000", "stores": [{"load": "8c095868", "store": "8c09586c", "value": "8c1a62b8", "routine": "8c095860", "routine_called_from": ["8c017608"], "routine_branched_from": []}], "startup_loops": ["clear 8c15eea0..8c19f1c0", "copy 8c093ae0..8c093ae0", "clear 8c19f1c0..8c1faaa0", "copy 8c156ea0..8c156ea0"]}}
+  heap_calls: {"8c01021e": {"routine": "8c0101e0", "routine_called_from": ["8c017610"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c095860", "call": "8c0174fc", "how": "jsr", "in_routine": "8c0174f4", "heap_call_in_same_routine": "8c017522", "mode_call_first": true, "between": ["8c017502 call", "8c017508 cond", "8c01750c cond"]}, {"what": "heap", "callee": "8c0101e0", "call": "8c017522", "how": "jsr", "in_routine": "8c0174f4"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 870-T17001M-PENPEN-TRIICELON
+  mode_routine_shape: [{"at": "8c08adb4", "stores": "8c089cf4 <- 80000000, 8c089cf8 <- 8c19ba70", "stores_nesting_to_install_mode_cell": true}, {"at": "8c116bdc", "stores": "8c1ec934 <- 8c13f7a8, 8c1ec938 <- 8c1ed53c", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c0c319c"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c106050", "8c106050"]
+  install_calls: [{"load": "8c062e0c", "call": "8c062e0e", "kind": "jsr", "r4": "@8c089cf4", "r5": "@8c089cf8", "in_routine": "8c062e00", "routine_called_from": ["8c0102c4"], "routine_branched_from": []}]
+  mode_cells: {"8c089cf4": {"file_value": "00000000", "stores": [{"load": "8c08adb6", "store": "8c08adba", "value": "80000000", "routine": "8c08adb4", "routine_called_from": ["8c0176c8"], "routine_branched_from": []}], "startup_loops": ["clear 8c154a00..8c194ac0", "copy 8c089ec0..8c089ec0", "clear 8c194ac0..8c1efde0", "copy 8c14ca00..8c14ca00"]}, "8c089cf8": {"file_value": "00000000", "stores": [{"load": "8c08adbc", "store": "8c08adc0", "value": "8c19ba70", "routine": "8c08adb4", "routine_called_from": ["8c0176c8"], "routine_branched_from": []}], "startup_loops": ["clear 8c154a00..8c194ac0", "copy 8c089ec0..8c089ec0", "clear 8c194ac0..8c1efde0", "copy 8c14ca00..8c14ca00"]}}
+  heap_calls: {"8c01021a": {"routine": "8c0101e0", "routine_called_from": ["8c0176d0"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c08adb4", "call": "8c017586", "how": "jsr", "in_routine": "8c017580", "heap_call_in_same_routine": "8c0175ac", "mode_call_first": true, "between": ["8c01758c call", "8c017592 cond", "8c017596 cond"]}, {"what": "heap", "callee": "8c0101e0", "call": "8c0175ac", "how": "jsr", "in_routine": "8c017580"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 940-6107109-PUYO4
+  mode_routine_shape: [{"at": "8c111470", "stores": "8c0b0400 <- 80000000, 8c1103a4 <- 8c2afaf0", "stores_nesting_to_install_mode_cell": true}, {"at": "8c14265c", "stores": "8c302028 <- 8c146f40, 8c30202c <- 8c302c30", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c1233e0"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c136598", "8c136598"]
+  install_calls: [{"load": "8c09b74c", "call": "8c09b74e", "kind": "jsr", "r4": "@8c0b0400", "r5": "@8c1103a4", "in_routine": "8c09b740", "routine_called_from": ["8c0102a4"], "routine_branched_from": []}]
+  mode_cells: {"8c0b0400": {"file_value": "00000000", "stores": [{"load": "8c111472", "store": "8c111476", "value": "80000000", "routine": "8c111470", "routine_called_from": ["8c010368"], "routine_branched_from": []}], "startup_loops": ["clear 8c157da0..8c2a8b40", "copy 8c110580..8c110580", "clear 8c2a8b40..8c304180", "copy 8c14fda0..8c14fda0"]}, "8c1103a4": {"file_value": "00000000", "stores": [{"load": "8c111478", "store": "8c11147c", "value": "8c2afaf0", "routine": "8c111470", "routine_called_from": ["8c010368"], "routine_branched_from": []}], "startup_loops": ["clear 8c157da0..8c2a8b40", "copy 8c110580..8c110580", "clear 8c2a8b40..8c304180", "copy 8c14fda0..8c14fda0"]}}
+  heap_calls: {"8c01021e": {"routine": "8c0101e0", "routine_called_from": ["8c010370"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c111470", "call": "8c01032c", "how": "jsr", "in_routine": "8c010320", "heap_call_in_same_routine": "8c010338", "mode_call_first": true, "between": []}, {"what": "heap", "callee": "8c0101e0", "call": "8c010338", "how": "jsr", "in_routine": "8c010320"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}
+== 941-HDR-0014-PUYOPUYO4
+  mode_routine_shape: [{"at": "8c182230", "stores": "8c109038 <- 80000000, 8c18116c <- 8c343750", "stores_nesting_to_install_mode_cell": true}, {"at": "8c1b4dbc", "stores": "8c395d64 <- 8c1b95d0, 8c395d68 <- 8c39696c", "stores_nesting_to_install_mode_cell": false}]
+  install: "8c195e2c"
+  install_to_initializer: "0x182"
+  install_shape_sha256: "0571f98d4b0d209efd3ed737e4f92865a3442ee2ae2fba861704a3fad3e37c8e"
+  install_0x84_is_reviewed: false
+  window_at_initializer_minus_15a_is_reviewed: false
+  nesting_handler_reviewed_fingerprint: true
+  install_0x84_sha256: "8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61"
+  install_fingerprints_anywhere: {"reviewed": 0, "syInt 1.05": 0}
+  install_role_loads: ["+1a R3 ff00001c", "+20 R7 INTEVT template+0x30", "+26 R3 0x80000000", "+2e R4 nesting handler", "+30 R0 EXPEVT template+0x30", "+36 R2 event+4", "+38 R3 event-4", "+40 R4 plain handler", "+42 R0 EXPEVT template+0x30", "+44 R2 event+4", "+4c R3 event-4"]
+  install_shape_differs_from_868: []
+  install_pools_same_places_as_868: true
+  templates_file: ["8c1a8e94", "8c1a8e94"]
+  install_calls: [{"load": "8c0ed2ac", "call": "8c0ed2ae", "kind": "jsr", "r4": "@8c109038", "r5": "@8c18116c", "in_routine": "8c0ed2a0", "routine_called_from": ["8c0102a4"], "routine_branched_from": []}]
+  mode_cells: {"8c109038": {"file_value": "00000000", "stores": [{"load": "8c182232", "store": "8c182236", "value": "80000000", "routine": "8c182230", "routine_called_from": ["8c0103e4"], "routine_branched_from": []}], "startup_loops": ["clear 8c1ca460..8c33c7a0", "copy 8c181340..8c181340", "clear 8c33c7a0..8c397ea0", "copy 8c1c2460..8c1c2460"]}, "8c18116c": {"file_value": "00000000", "stores": [{"load": "8c182238", "store": "8c18223c", "value": "8c343750", "routine": "8c182230", "routine_called_from": ["8c0103e4"], "routine_branched_from": []}], "startup_loops": ["clear 8c1ca460..8c33c7a0", "copy 8c181340..8c181340", "clear 8c33c7a0..8c397ea0", "copy 8c1c2460..8c1c2460"]}}
+  heap_calls: {"8c01021e": {"routine": "8c0101e0", "routine_called_from": ["8c0103ec"], "routine_branched_from": []}}
+  call_order: [{"what": "mode", "callee": "8c182230", "call": "8c01034e", "how": "jsr", "in_routine": "8c010340", "heap_call_in_same_routine": "8c01035a", "mode_call_first": true, "between": []}, {"what": "heap", "callee": "8c0101e0", "call": "8c01035a", "how": "jsr", "in_routine": "8c010340"}]
+  arms: {"nesting": ["EXPEVT template+0x30 <- nesting handler", "INTEVT template+0x30 <- nesting handler", "event+4 <- 0", "event-4 (saved SP) <- R5"], "plain": ["EXPEVT template+0x30 <- plain handler", "INTEVT template+0x30 <- plain handler", "event+4 <- 0", "event-4 (saved SP) <- 0"]}

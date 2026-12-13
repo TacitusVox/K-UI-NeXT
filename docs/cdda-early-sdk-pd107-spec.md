@@ -66,6 +66,27 @@ source at `c15eff6668b8`; [record]; [count] a host count; [estimate];
      matching install-routine rule.
   2. Met: round 1's controls (C1 to C3 below) play on round 1's reader
      [record: `894745d0`].
+- **Condition 1, checked 12 December** (static read, host only;
+  [evidence](evidence/cdda-early-sdk-pd107-nesting-2026-12-12/README.md)).
+  **9 of the 10 select the nesting mode before their heap call**, all
+  three PenPen discs among them; only Incoming keeps the plain mode
+  [count, program]. Each calls CART's mode routine (`0x80000000` into the
+  install's mode cell) before the routine that makes the heap call (868:
+  `8C096700` at `8C0174FC`, then the start routine at `8C017522`, heap
+  call `8C01021E`); Monaco GP RS2 only on its flagged pass, which is also
+  the only pass that makes the heap call. syInt 1.02/1.03's install
+  routine is one shape in all ten and a third permutation: 0x182 before
+  the unrolled initializer (not 0x15A), its first 0x84 bytes SHA-256
+  `8cfeaac60a0036998636d905bfb0abd98c71dd1050de493bdc1cb2b746af4b61`
+  (no address), roles at +0x20 R7 INTEVT, +0x2E R4 nesting, +0x30 R0
+  EXPEVT, +0x36 R2 event+4, +0x38 R3 event−4, +0x40 R4 plain. Its arms
+  store what the reviewed ones store, and the nesting handler passes the
+  reviewed fingerprint [count]. **So round 2 as written would stop all
+  three PenPen discs at page 10, detail 7, as CART** [code, inference]:
+  it needs the CART fix's routine rule extended to the unrolled
+  initializer (that distance, fingerprint and role table) before
+  commit 1. Not established: stores through computed addresses; the
+  live image beyond the mode words; anything on a console.
 - **What changes if round 1 fails.** If later evidence shows family 4
   does not hold (a control or Super Speed Racing fails in play in a way
   that names family 4), this round waits. Family 5 shares every family-4

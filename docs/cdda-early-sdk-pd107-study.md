@@ -508,7 +508,9 @@ gate passes.
   plain common handler, or the nesting one only with the reviewed install
   routine [code: `native_sdk_sci_family.inc:235-238`]. In the files all
   ten name the plain handler [count]. Whether any of them switches to the
-  nesting handler before its heap call was not read.
+  nesting handler before its heap call was not read here; checked
+  afterwards: 9 of 10 do, all three PenPen discs among them (spec,
+  section 1, "Condition 1, checked 12 December").
 - The PenPen pools end at `8CE40020`. The stage window runs to
   `8CED59E8`. What PenPen keeps above its pool, and whether it writes
   there before its heap call, is not known.
