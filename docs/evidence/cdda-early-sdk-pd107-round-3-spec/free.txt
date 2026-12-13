@@ -1,0 +1,55 @@
+== 583-nl
+  call: R4 8caf7d40 R5 005082c0 (R4+R5 8d000000); 1.01 pool: header 8caf7d60, ends 8d000020 (+32 against 8D000000)
+  top: 0030d400 bytes from 8c0605b8: header 8ccf2c00, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 24 logged entries: 3 live blocks, 3231840 bytes in them, 2044512 bytes free of 5276352
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 583-l
+  call: R4 8caf7d40 R5 005082c0 (R4+R5 8d000000); 1.01 pool: header 8caf7d60, ends 8d000020 (+32 against 8D000000)
+  top: 004c1280 bytes from 8c06040c: header 8cb3ed80, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  top: 0030d400 bytes from 8c0605b8: header 8ccf2c00, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 27 logged entries: 4 live blocks, 3522688 bytes in them, 1753664 bytes free of 5276352
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 940-nl
+  call: R4 8c3041a0 R5 00cfbe60 (R4+R5 8d000000); 1.01 pool: header 8c3041c0, ends 8d000020 (+32 against 8D000000)
+  top: 00004000 bytes from 8c010344: header 8cffc000, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 7 logged entries: 4 live blocks, 8216704 bytes in them, 5397984 bytes free of 13614688
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 940-l
+  call: R4 8c3041a0 R5 00cfbe60 (R4+R5 8d000000); 1.01 pool: header 8c3041c0, ends 8d000020 (+32 against 8D000000)
+  top: 00cb4e20 bytes from 8c010222: header 8c34b1e0, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  top: 00004000 bytes from 8c010344: header 8cffc000, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 10 logged entries: 5 live blocks, 8507552 bytes in them, 5107136 bytes free of 13614688
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 941-nl
+  call: R4 8c397ec0 R5 00c68140 (R4+R5 8d000000); 1.01 pool: header 8c397ee0, ends 8d000020 (+32 against 8D000000)
+  top: 00004000 bytes from 8c010366: header 8cffc000, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 17 logged entries: 5 live blocks, 4949664 bytes in them, 8059552 bytes free of 13009216
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 941-l
+  call: R4 8c397ec0 R5 00c68140 (R4+R5 8d000000); 1.01 pool: header 8c397ee0, ends 8d000020 (+32 against 8D000000)
+  top: 00c21100 bytes from 8c010222: header 8c3def00, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  top: 00004000 bytes from 8c010366: header 8cffc000, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 20 logged entries: 6 live blocks, 5240512 bytes in them, 7768704 bytes free of 13009216
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 1107-nl
+  call: R4 8c7c77c0 R5 00838840 (R4+R5 8d000000); 1.01 pool: header 8c7c77e0, ends 8d000020 (+32 against 8D000000)
+  top: 00284b70 bytes from 8c133c0c: header 8cd7b480, requested bytes end 8d000010 (+16 against 8D000000), block ends 8d000020
+  after 4 logged entries: 2 live blocks, 2749888 bytes in them, 5870208 bytes free of 8620096
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 1107-l
+  call: R4 8c7c77c0 R5 00838840 (R4+R5 8d000000); 1.01 pool: header 8c7c77e0, ends 8d000020 (+32 against 8D000000)
+  top: 007f1800 bytes from 8c01022c: header 8c80e800, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  top: 00284b70 bytes from 8c133c0c: header 8cd7b480, requested bytes end 8d000010 (+16 against 8D000000), block ends 8d000020
+  after 7 logged entries: 3 live blocks, 3040736 bytes in them, 5579360 bytes free of 8620096
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 1315-nl
+  call: R4 8c1e2dc0 R5 00e1d240 (R4+R5 8d000000); 1.01 pool: header 8c1e2de0, ends 8d000020 (+32 against 8D000000)
+  top: 00520960 bytes from 8c088d08: header 8cadf6a0, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 13 logged entries: 12 live blocks, 8818720 bytes in them, 5980704 bytes free of 14799424
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none
+== 1315-l
+  call: R4 8c1e2dc0 R5 00e1d240 (R4+R5 8d000000); 1.01 pool: header 8c1e2de0, ends 8d000020 (+32 against 8D000000)
+  top: 00dd6200 bytes from 8c010a82: header 8c229e00, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  top: 00520960 bytes from 8c088d08: header 8cadf6a0, requested bytes end 8d000020 (+32 against 8D000000), block ends 8d000020
+  after 16 logged entries: 13 live blocks, 9109568 bytes in them, 5689856 bytes free of 14799424
+  writes before the heap call to 0CE00000..0CFF0000: none; to 0C004000..0C008000: none; after it: none

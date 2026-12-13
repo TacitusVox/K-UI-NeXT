@@ -1,0 +1,146 @@
+check A: same output (940, 60,000,000 steps, emu_pd107 against emu_r3 without EMU_TOPWATCH: stdout and stderr equal)
+
+== 583-nl
+  pool initializer 8c0a9af4: R4 8caf7d40 R5 005082c0 returns to 8c06040c, sp 8c00f3a8 (step 53494829)
+  release  8caf7d80 from 8c06040c
+  allocate 0030d400 from 8c0605b8 -> 8ccf2c20
+  allocate 00004000 from 8c056bd6 -> 8cceec00
+  allocate 00003c00 from 8c032246 -> 8cceafe0
+  allocator entries 24 (logged 24), allocations 3, releases of 0 20, jumps [0, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: an instruction the model does not know at 8c06052c, step 247625781
+== 583-l
+  pool initializer 8c0a9af4: R4 8caf7d40 R5 005082c0 returns to 8c06040c, sp 8c00f3a8 (step 53494829)
+  release  8caf7d80 from 8c06040c
+  allocate 004c1280 from 8c06040c -> 8cb3eda0
+  allocate 00047000 from 8c06040c -> 8caf7d80
+  release  8cb3eda0 from 8c06040c
+  stage's three calls: placeholder -> 8cb3eda0, lease -> 8caf7d80, then release 8cb3eda0
+  allocate 0030d400 from 8c0605b8 -> 8ccf2c20
+  allocate 00004000 from 8c056bd6 -> 8cceec00
+  allocate 00003c00 from 8c032246 -> 8cceafe0
+  allocator entries 27 (logged 27), allocations 5, releases of 0 20, jumps [0, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: an instruction the model does not know at 8c06052c, step 247625945
+== 940-nl
+  pool initializer 8c114058: R4 8c3041a0 R5 00cfbe60 returns to 8c010222, sp 8c00f3d0 (step 8789868)
+  release  8c3041e0 from 8c010222
+  allocate 00004000 from 8c010344 -> 8cffc020
+  allocate 003d0a60 from 8c1194ec -> 8cc2b5a0
+  allocate 00401000 from 8c0103d0 -> 8c82a580
+  allocate 000005a0 from 8c01287c -> 8c829fc0
+  allocator entries 7 (logged 7), allocations 4, releases of 0 2, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c09cbde, step 1500000000
+== 940-l
+  pool initializer 8c114058: R4 8c3041a0 R5 00cfbe60 returns to 8c010222, sp 8c00f3d0 (step 8789868)
+  release  8c3041e0 from 8c010222
+  allocate 00cb4e20 from 8c010222 -> 8c34b200
+  allocate 00047000 from 8c010222 -> 8c3041e0
+  release  8c34b200 from 8c010222
+  stage's three calls: placeholder -> 8c34b200, lease -> 8c3041e0, then release 8c34b200
+  allocate 00004000 from 8c010344 -> 8cffc020
+  allocate 003d0a60 from 8c1194ec -> 8cc2b5a0
+  allocate 00401000 from 8c0103d0 -> 8c82a580
+  allocate 000005a0 from 8c01287c -> 8c829fc0
+  allocator entries 10 (logged 10), allocations 6, releases of 0 2, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c110d18, step 1500000000
+== 941-nl
+  pool initializer 8c184e18: R4 8c397ec0 R5 00c68140 returns to 8c010222, sp 8c00f3bc (step 9473629)
+  release  8c397f00 from 8c010222
+  allocate 00004000 from 8c010366 -> 8cffc020
+  allocate 00493f60 from 8c18bde8 -> 8cb680a0
+  allocate 00020080 from 8c010398 -> 8cb48000
+  allocate 00000488 from 8c0130c4 -> 8cb47b40
+  allocate 00000180 from 8c0119e2 -> 8cb479a0
+  allocate 00100800 from 8c010e84 -> 8ca47180
+  release  8ca47180 from 8c010eae
+  allocate 00100800 from 8c010e84 -> 8ca47180
+  release  8ca47180 from 8c010eae
+  allocate 00100800 from 8c010e84 -> 8ca47180
+  release  8ca47180 from 8c010eae
+  allocator entries 17 (logged 17), allocations 8, releases of 0 5, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c0ee70c, step 3000000000
+== 941-l
+  pool initializer 8c184e18: R4 8c397ec0 R5 00c68140 returns to 8c010222, sp 8c00f3bc (step 9473629)
+  release  8c397f00 from 8c010222
+  allocate 00c21100 from 8c010222 -> 8c3def20
+  allocate 00047000 from 8c010222 -> 8c397f00
+  release  8c3def20 from 8c010222
+  stage's three calls: placeholder -> 8c3def20, lease -> 8c397f00, then release 8c3def20
+  allocate 00004000 from 8c010366 -> 8cffc020
+  allocate 00493f60 from 8c18bde8 -> 8cb680a0
+  allocate 00020080 from 8c010398 -> 8cb48000
+  allocate 00000488 from 8c0130c4 -> 8cb47b40
+  allocate 00000180 from 8c0119e2 -> 8cb479a0
+  allocate 00100800 from 8c010e84 -> 8ca47180
+  release  8ca47180 from 8c010eae
+  allocate 00100800 from 8c010e84 -> 8ca47180
+  release  8ca47180 from 8c010eae
+  allocate 00100800 from 8c010e84 -> 8ca47180
+  release  8ca47180 from 8c010eae
+  allocator entries 20 (logged 20), allocations 10, releases of 0 5, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c0ee584, step 3000000000
+== 1107-nl
+  pool initializer 8c10a638: R4 8c7c77c0 R5 00838840 returns to 8c01022c, sp 8c00f3a0 (step 31851582)
+  release  8c7c7800 from 8c01022c
+  allocate 00284b70 from 8c133c0c -> 8cd7b4a0
+  allocate 0001aa00 from 8c0808f4 -> 8cd60a80
+  allocator entries 4 (logged 4), allocations 2, releases of 0 1, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c0aba8a, step 3000000000
+== 1107-l
+  pool initializer 8c10a638: R4 8c7c77c0 R5 00838840 returns to 8c01022c, sp 8c00f3a0 (step 31851582)
+  release  8c7c7800 from 8c01022c
+  allocate 007f1800 from 8c01022c -> 8c80e820
+  allocate 00047000 from 8c01022c -> 8c7c7800
+  release  8c80e820 from 8c01022c
+  stage's three calls: placeholder -> 8c80e820, lease -> 8c7c7800, then release 8c80e820
+  allocate 00284b70 from 8c133c0c -> 8cd7b4a0
+  allocate 0001aa00 from 8c0808f4 -> 8cd60a80
+  allocator entries 7 (logged 7), allocations 4, releases of 0 1, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c012ea0, step 3000000000
+== 1315-nl
+  pool initializer 8c03cdc4: R4 8c1e2dc0 R5 00e1d240 returns to 8c010a82, sp 8c00f3ac (step 4355193)
+  release  8c1e2e00 from 8c010a82
+  allocate 00520960 from 8c088d08 -> 8cadf6c0
+  allocate 001b5800 from 8c0104dc -> 8c929ea0
+  allocate 0000011c from 8c0104f6 -> 8c929d60
+  allocate 00180000 from 8c010f1e -> 8c7a9d40
+  allocate 00011000 from 8c010f3c -> 8c798d20
+  allocate 00000100 from 8c010f4c -> 8c798c00
+  allocate 00000064 from 8c010516 -> 8c798b60
+  allocate 0000101c from 8c0105b6 -> 8c797b20
+  allocate 00000094 from 8c0105d0 -> 8c797a60
+  allocate 00000800 from 8c01cb78 -> 8c797240
+  allocate 00000080 from 8c01cba0 -> 8c7971a0
+  allocate 00000160 from 8c0105ec -> 8c797020
+  allocator entries 13 (logged 13), allocations 12, releases of 0 0, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c0136fe, step 3000000001
+== 1315-l
+  pool initializer 8c03cdc4: R4 8c1e2dc0 R5 00e1d240 returns to 8c010a82, sp 8c00f3ac (step 4355193)
+  release  8c1e2e00 from 8c010a82
+  allocate 00dd6200 from 8c010a82 -> 8c229e20
+  allocate 00047000 from 8c010a82 -> 8c1e2e00
+  release  8c229e20 from 8c010a82
+  stage's three calls: placeholder -> 8c229e20, lease -> 8c1e2e00, then release 8c229e20
+  allocate 00520960 from 8c088d08 -> 8cadf6c0
+  allocate 001b5800 from 8c0104dc -> 8c929ea0
+  allocate 0000011c from 8c0104f6 -> 8c929d60
+  allocate 00180000 from 8c010f1e -> 8c7a9d40
+  allocate 00011000 from 8c010f3c -> 8c798d20
+  allocate 00000100 from 8c010f4c -> 8c798c00
+  allocate 00000064 from 8c010516 -> 8c798b60
+  allocate 0000101c from 8c0105b6 -> 8c797b20
+  allocate 00000094 from 8c0105d0 -> 8c797a60
+  allocate 00000800 from 8c01cb78 -> 8c797240
+  allocate 00000080 from 8c01cba0 -> 8c7971a0
+  allocate 00000160 from 8c0105ec -> 8c797020
+  allocator entries 16 (logged 16), allocations 14, releases of 0 0, jumps [1, 0, 0, 0]
+  top unit: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+  end: step limit at 8c0136fe, step 3000000001
