@@ -185,6 +185,13 @@ its decode, the pages copied from the photos; photos not committed).
   established" list named nesting and nested interrupts, but the round
   was asked for without saying plainly that CART could stop at this
   step.
+- [console] 13 December, CART with CD music Off and Background loading
+  New: K-UI's New reader `retail-native-dual.kui` refused before launch
+  ("SDK not recognized ... Set Background loading Off"). Expected: only
+  the CD music reader knows the early SDK. The diagnosis's Run 1 had
+  wrongly said K-UI would pick the Standard reader by itself; the run
+  needs Background loading Off
+  (`evidence/cdda-early-sdk-cart-round/console-2026-12-13-run1/`).
 - Next: the diagnosis (13 December, linked above) names one no-build
   run (CART with CD music Off) and one small page build that settles
   the cause. Neither is requested yet.

@@ -309,6 +309,18 @@ requested here; the owner decides.
 
 ### Run 1: no build
 
+**Run 1 as first written was wrong (13 December, owner's run).** With
+CD music Off and Background loading New, K-UI `daa1ec0316e1` does not
+fall back to the Standard reader. It loaded `retail-native-dual.kui`
+(package `116aa23527c4`), which refused before launch: "Native reader:
+SDK not recognized; the stage would stop. Background loading cannot
+recognize this game's system library. Set Background loading Off".
+[console] (`evidence/cdda-early-sdk-cart-round/console-2026-12-13-run1/diagnostics.txt`).
+Only the CD music reader learned the early SDK in round 1, so this
+refusal is expected and says nothing about the stop. [code] [record]
+The run that tests the common disc service is **Background loading
+Off**, CD music Off, Virtual VMU Off.
+
 - Same card, K-UI `daa1ec0316e1`, cold boot.
 - Games options: **CD music Off**. Background loading and Virtual VMU as
   they were (New, Off).
