@@ -168,7 +168,7 @@ not committed; its text is copied below.
 | 1 | Wetrix+ (U, T8111N) | **Plays with music** [console]. 99.8 s heard, 0 rings dry; MANATEE 1.01.3B on ports 61 and 62; 7.0% of blocks rebuilt, 464 overruns (4.6 a second) |
 | 2 | CART Flag to Flag (U, MK-51007) | **Stops before the game**, twice (slots 1 and 2). Page: phase 0A, detail 07; SDK SUBMIT 8C074E92, INITIALIZER 8C091748, SLOT 8C01E20C, ALLOCATE 8C0917F6, ENTRY HEAP 8C366420 / 00C99BE0, ALLOCATED PAYLOAD 0C366440, ORIGINAL RETURN 8C01E158 |
 | 3 | Motto Pro Yakyuu Team o Tsukurou (J, HDR-0092) | Not one of the round's discs (run 3 named 923 and 927). K-UI refused it before launch: "SDK pool 512 KiB cannot spare the 284 KiB lease", exit rule family 12. It plays with CD music Off [owner] |
-| C1-C3 | Controls | Not run: no slot holds them |
+| C1-C3 | Controls | Run later the same evening, same STREAM.TXT (slots 3-5; [evidence](evidence/cdda-early-sdk-round-1/console-2026-12-12-controls/)). All three play, 0 rings dry: KOF Dream Match 1999 (US) 130.4 s, 6.5% rebuilt, 1.7 overruns a second; POD SpeedZone (US) 87.8 s, 6.3%, 0.8; Toy Commander (PAL) 139.0 s, 9.3%, 26.5 a second and 3.0 blocks read again a second (stream ports round: 7.6%, 11.8, 2.1) |
 
 **CART's stop [code].** Phase 0A detail 07 is
 `vmu_native_sdk_sci_route_stage.inc:110`: the stage's table route
@@ -191,4 +191,4 @@ Super Speed Racing was not run; it is expected to stop the same way
 [inference].
 
 **Not established.** Which comparison fails; why the image changes;
-the controls on this reader; Super Speed Racing; the one-track discs.
+Super Speed Racing; whether Toy Commander's higher overrun count is this build or run-to-run spread (one run each); the one-track discs.
