@@ -1,0 +1,25 @@
+READY before 186 after 185
+module words [('0xfc0003ff', '0xfe0003ff')]
+1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only"]
+1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only"]
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3712448 of 3843492 bytes", "Native reader: data-word proof", "Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only"]
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3755200 of 3886244 bytes", "Native reader: data-word proof", "Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only"]
+425-17706D-50-F1-RACING-CHAMPIONSHIP: READY -> UNSUPPORTED
+    driver_family: 1 -> null
+    exit_family: 4 -> null
+    heap_family: 1 -> null
+    heap_layout: 1 -> null
+    kind: 1 -> null
+    log: ["Native reader: layout rule D4"] -> ["Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only"]
+    pool: "8C4DBF00" -> null
+    pool_bytes: 11682048 -> null
+    record: "9c495fe27850a21316a4db7a1d77429a5ebc9f3272ce763a4a32e26de5986173" -> null
+    replay: true -> null
+    standalone: false -> true
+    stored: true -> null
+    text: null -> "Background loading cannot recognize this game's system library. Set Background loading Off"
+rows changed: 5 of 426

@@ -1,0 +1,63 @@
+READY before 186 after 190
+module words [('0xfc0003ff', '0xfe0003ff')]
+1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING: UNSUPPORTED -> READY
+    driver_family: null -> 2
+    exit_family: null -> 7
+    heap_family: null -> 3
+    heap_layout: null -> 2
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: late serial route"]
+    pool: null -> "8C23F500"
+    pool_bytes: null -> 14420736
+    record: null -> "44ef61334558a11400968b6f5a83630e2282cee4c8a3a29082a0257c21dad888"
+    replay: null -> true
+    standalone: true -> false
+    stored: null -> true
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING: UNSUPPORTED -> READY
+    driver_family: null -> 2
+    exit_family: null -> 7
+    heap_family: null -> 3
+    heap_layout: null -> 2
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: late serial route"]
+    pool: null -> "8C23F3E0"
+    pool_bytes: null -> 14421024
+    record: null -> "cb7e2155e950dcea71497ed855d14070de3a4423959db880f05aa28dbadb21d0"
+    replay: null -> true
+    standalone: true -> false
+    stored: null -> true
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX: UNSUPPORTED -> READY
+    driver_family: null -> 2
+    exit_family: null -> 7
+    heap_family: null -> 3
+    heap_layout: null -> 2
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3712448 of 3843492 bytes", "Native reader: data-word proof", "Native reader: late serial route"]
+    pool: null -> "8C39A5C0"
+    pool_bytes: null -> 12999232
+    record: null -> "a276b414895a72626930b13115ceed17fe77bf75c8ed620cf71a5bc0b22a2916"
+    replay: null -> true
+    replayed_prefix: null -> 3712448
+    standalone: true -> false
+    stored: null -> false
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX: UNSUPPORTED -> READY
+    driver_family: null -> 2
+    exit_family: null -> 7
+    heap_family: null -> 3
+    heap_layout: null -> 2
+    kind: null -> 1
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 3755200 of 3886244 bytes", "Native reader: data-word proof", "Native reader: late serial route"]
+    pool: null -> "8C3A4CC0"
+    pool_bytes: null -> 12956480
+    record: null -> "b7626578bad11e70d6c698d8dc3ef4640f0a904e3b2da7c4892143835efb97c6"
+    replay: null -> true
+    replayed_prefix: null -> 3755200
+    standalone: true -> false
+    stored: null -> false
+    text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+425-17706D-50-F1-RACING-CHAMPIONSHIP: READY -> READY
+    log: ["Native reader: layout rule D4"] -> ["Native reader: late serial route", "Native reader: layout rule D4"]
+rows changed: 5 of 426

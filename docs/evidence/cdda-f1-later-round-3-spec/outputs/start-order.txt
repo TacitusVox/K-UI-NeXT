@@ -1,0 +1,61 @@
+== 1284
+  static, heap call: 8c0aa8c0 <- in 8c0aa8a6, called at 8c062ede <- in 8c062e98, called at 8c0100c0 <- in 8c0100a2, called at no caller found
+  static, hardware init call: 8c08155e <- in 8c081548, called at 8c0a7540 <- in 8c0a7320, called at no caller found
+  model: the heap initializer 8c0f4dbc entered at step 6302905 from 8c0aa8c4
+  model, times reached after that: 8c0a7320 7, 8c081548 1, 8c0f5164 1, 8c100dcc 1
+  model: step 6318173 at 8c0a7320, return 8c06f3a2, SR 700000f1, r4 00000004
+  model: step 6318450 at 8c0a7320, return 8c06f3a2, SR 700000f0, r4 00000000
+  model: step 6318592 at 8c0a7320, return 8c06f3a2, SR 700000f0, r4 0000000b
+  model: step 6319139 at 8c0a7320, return 8c06f3a2, SR 700000f0, r4 0000000d
+  model: step 6319244 at 8c0a7320, return 8c06f3a2, SR 700000f0, r4 00000005
+  model: step 6319342 at 8c0a7320, return 8c06f3a2, SR 700000f1, r4 00000010
+  model: step 6319438 at 8c0a7320, return 8c06f3a2, SR 700000f0, r4 00000002
+  model: step 6319476 at 8c081548, return 8c0a7544, SR 700000f0, r4 00000001
+  model: step 6319489 at 8c0f5164, return 8c081562, SR 700000f0, r4 00000001
+  model: step 6320185 at 8c100dcc, return 8c0f5176, SR 700000f1, r4 00000000
+== 1285
+  static, heap call: 8c0aaaa0 <- in 8c0aaa86, called at 8c06313e <- in 8c0630f8, called at 8c0100c0 <- in 8c0100a2, called at no caller found
+  static, hardware init call: 8c0817b6 <- in 8c0817a0, called at 8c0a7720 <- in 8c0a7540, called at no caller found
+  model: the heap initializer 8c0f4fa4 entered at step 6303385 from 8c0aaaa4
+  model, times reached after that: 8c0a7540 7, 8c0817a0 1, 8c0f534c 1, 8c100c94 1
+  model: step 6318650 at 8c0a7540, return 8c06f602, SR 700000f1, r4 00000004
+  model: step 6318927 at 8c0a7540, return 8c06f602, SR 700000f0, r4 00000000
+  model: step 6319066 at 8c0a7540, return 8c06f602, SR 700000f0, r4 0000000b
+  model: step 6319613 at 8c0a7540, return 8c06f602, SR 700000f0, r4 0000000d
+  model: step 6319718 at 8c0a7540, return 8c06f602, SR 700000f0, r4 00000005
+  model: step 6319816 at 8c0a7540, return 8c06f602, SR 700000f1, r4 00000010
+  model: step 6319912 at 8c0a7540, return 8c06f602, SR 700000f0, r4 00000002
+  model: step 6319950 at 8c0817a0, return 8c0a7724, SR 700000f0, r4 00000001
+  model: step 6319963 at 8c0f534c, return 8c0817ba, SR 700000f0, r4 00000001
+  model: step 6320659 at 8c100c94, return 8c0f535e, SR 700000f1, r4 00000000
+== 206
+  static, heap call: 8c1417d4 <- in 8c1417ba, called at 8c084510 <- in 8c0844e0, called at 8c0769be <- in 8c0769a0, called at 8c076ab2,8c084040
+  static, hardware init call: 8c1456fe <- in 8c1456e8, called at 8c13f86e <- in 8c13f580, called at no caller found
+  model: the heap initializer 8c045f40 entered at step 2737404 from 8c1417d8
+  model, times reached after that: 8c13f580 4, 8c1456e8 1, 8c04585c 1, 8c045994 1
+  model: step 2749941 at 8c13f580, return 8c133082, SR 700000f1, r4 00000004
+  model: step 2750192 at 8c13f580, return 8c133082, SR 700000f0, r4 00000000
+  model: step 2750555 at 8c13f580, return 8c133082, SR 700000f0, r4 0000000b
+  model: step 2751224 at 8c13f580, return 8c133082, SR 700000f1, r4 00000002
+  model: step 2751261 at 8c1456e8, return 8c13f872, SR 700000f0, r4 00000031
+  model: step 2751274 at 8c04585c, return 8c145702, SR 700000f0, r4 00000031
+  model: step 2751970 at 8c045994, return 8c04586e, SR 700000f1, r4 80000000
+== 207
+  static, heap call: 8c147914 <- in 8c1478fa, called at 8c087d50 <- in 8c087d20, called at 8c0792fe <- in 8c0792e0, called at 8c079452,8c08785c
+  static, hardware init call: 8c14b83e <- in 8c14b828, called at 8c1459ae <- in 8c1456c0, called at no caller found
+  model: the heap initializer 8c045f40 entered at step 2737402 from 8c147918
+  model, times reached after that: 8c1456c0 4, 8c14b828 1, 8c04585c 1, 8c045994 1
+  model: step 2753104 at 8c1456c0, return 8c1391c2, SR 700001f1, r4 00000004
+  model: step 2753355 at 8c1456c0, return 8c1391c2, SR 700001f0, r4 00000000
+  model: step 2753718 at 8c1456c0, return 8c1391c2, SR 700001f0, r4 0000000b
+  model: step 2754387 at 8c1456c0, return 8c1391c2, SR 700001f1, r4 00000002
+  model: step 2754424 at 8c14b828, return 8c1459b2, SR 700001f0, r4 00000031
+  model: step 2754437 at 8c04585c, return 8c14b842, SR 700001f0, r4 00000031
+  model: step 2755133 at 8c045994, return 8c04586e, SR 700001f1, r4 80000000
+== 425
+  static, heap call: 8c0ccf66 <- in 8c0ccf40, called at 8c0c8c34 <- in 8c0c8c20, called at 8c18e440 <- in 8c18e422, called at no caller found
+  model: the heap initializer 8c190db0 entered at step 5488079 from 8c0ccf6a
+  model, times reached after that: 8c0cd020 1, 8c0ccf7c 0, 8c1917e0 1, 8c1ba878 1
+  model: step 5489396 at 8c0cd020, return 8c0caac0, SR 700000f1, r4 00000001
+  model: step 5489410 at 8c1917e0, return 8c0cd03c, SR 700000f1, r4 00000001
+  model: step 5490106 at 8c1ba878, return 8c1917f2, SR 700000f1, r4 80000000
