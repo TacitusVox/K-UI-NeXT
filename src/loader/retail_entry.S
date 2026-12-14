@@ -237,7 +237,15 @@ _start:
 #if KUI_NATIVE_EARLY_P2_FORM2 && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL)
 #error "KUI_NATIVE_EARLY_P2_FORM2 is built on F-1 later kinds round 1's reader: its records are zero-tail records (docs/cdda-f1-later-round-1b-spec.md 3.5)"
 #endif
-#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_HEAP_RESTART_CALL
+#if KUI_NATIVE_LATE_ROUTE && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_HEAP_RESTART_CALL)
+#error "KUI_NATIVE_LATE_ROUTE is built on F-1 later kinds round 1b's reader (docs/cdda-f1-later-round-3-spec.md 0, 3.6)"
+#endif
+#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_HEAP_RESTART_CALL && KUI_NATIVE_LATE_ROUTE
+    /* Bit 25 as well, on round 1b's reader: the waiting route for a listed
+     * late program (docs/cdda-f1-later-round-3-spec.md 0, 3.6). The word is
+     * 0xFF8003FF. */
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT|KUI_NATIVE_HEAP_RESTART_CALL_BIT|KUI_NATIVE_EARLY_P2_FORM2_BIT|KUI_NATIVE_LATE_ROUTE_BIT
+#elif KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL && KUI_NATIVE_EARLY_P2_FORM2 && KUI_NATIVE_HEAP_RESTART_CALL
     /* Bit 23 as well, beside round 2's bit 24: the stage replays a family 3
      * record of the second start-up form (docs/cdda-f1-later-round-1b-spec.md
      * 3.5). The word is 0xFD8003FF. */

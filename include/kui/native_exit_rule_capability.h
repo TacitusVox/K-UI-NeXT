@@ -127,6 +127,11 @@
 #ifndef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
 #define KUI_NATIVE_EARLY_P2_FORM2_ALLOWED 0
 #endif
+/* docs/cdda-f1-later-round-3-spec.md 3.6: bit 25 of the same word says the
+ * reader leaves the serial route of a listed late program
+ * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
+ * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
+#define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

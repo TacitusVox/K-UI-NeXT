@@ -65,6 +65,9 @@ static void toy_report_short(char **at,const char *end,const char *label,
     *at+=bytes;
 }
 
+#if KUI_NATIVE_LATE_ROUTE
+#include "kui/native_sdk_sci_late.h"
+#endif
 #ifndef KUI_TOY_WIRE_REPORT_HOST_TEST
 /* The auxiliary keeps its stream counters in the reader arena and writes
  * them through the cached view; read them the same way. */
@@ -441,6 +444,18 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
         (uint32_t[]){w->timers.begun&0xffffu,w->timers.begun>>16,w->timers.state,
             w->timers.lost[0],w->timers.lost[1],w->timers.lost[2]},6u);
     toy_report_short(at,end,"CD TF A B",(uint32_t[]){w->timers.first[0],w->timers.first[1]},2u);
+#endif
+#if KUI_NATIVE_LATE_ROUTE && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
+    /* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.6): a row
+     * only on a launch whose stage left its record in the region's first
+     * words. ST: the record's state word
+     * (include/kui/native_sdk_sci_late.h). */
+    {
+        const uint32_t *late=(const void *)(uintptr_t)(((config.lease.payload&UINT32_C(0x1fffffff))|
+            UINT32_C(0x80000000))+KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET+KUI_NATIVE_SDK_SCI_LATE_OFFSET);
+        if(late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD]==KUI_NATIVE_SDK_SCI_LATE_MAGIC)
+            toy_report_short(at,end,"CD RL ST",(uint32_t[]){late[KUI_NATIVE_SDK_SCI_LATE_STATE]},1u);
+    }
 #endif
 #if KUI_TOY_WIRE_SHUT
     /* Test 105 (SHUT). OW: windows opened for ordinary reads. ER:

@@ -50,6 +50,9 @@
 #include "toy_wire_stream.h"
 #if KUI_TOY_ROUTE_REBIND
 #include "kui/native_sdk_sci_runtime.h"
+#if KUI_NATIVE_LATE_ROUTE
+#include "kui/native_sdk_sci_late.h"
+#endif
 #endif
 #include <assert.h>
 #include <stdarg.h>
@@ -221,7 +224,30 @@ static uint32_t route_stuck;
 uint32_t kui_wire_test_low_base(void) { return ROUTE_BASE; }
 uint32_t kui_wire_test_low_limit(void) { return ROUTE_LIMIT; }
 uint32_t kui_wire_test_saved_offset(void) { return KUI_NATIVE_SDK_SCI_COOKIE_OFFSET; }
+#if KUI_NATIVE_LATE_ROUTE
+/* The late route bind (docs/cdda-f1-later-round-3-spec.md 3.5): the
+ * waiting route's record is the region's first eight words; the late rule
+ * reads the title's live copy of its vector (VBR + 0x600, 24 words) and the
+ * vector in its image (a full family's, the word before it besides). Every
+ * such read is counted. */
+uint32_t kui_wire_test_late_offset(void) { return KUI_NATIVE_SDK_SCI_LATE_OFFSET; }
+#define LATE_VECTOR 0x8c1da1d4u
+static uint32_t late_copy[24], late_image[25];
+static unsigned late_reads;
+static bool late_read(uint32_t a, uint32_t *value) {
+    if(a - (title_vbr + 0x600u) < sizeof late_copy && !(a & 3u)) {
+        *value = late_copy[(a - (title_vbr + 0x600u)) / 4u]; ++late_reads; return true;
+    }
+    if(a - (LATE_VECTOR - 4u) < sizeof late_image && !(a & 3u)) {
+        *value = late_image[(a - (LATE_VECTOR - 4u)) / 4u]; ++late_reads; return true;
+    }
+    return false;
+}
+#endif
 static bool route_read(uint32_t a, uint32_t *value) {
+#if KUI_NATIVE_LATE_ROUTE
+    if(late_read(a, value)) return true;
+#endif
     if(a >= ROUTE_BASE && a < ROUTE_LIMIT) {
         if(a == ROUTE_BASE + 36u) *value = low.entry;
         else if(a - low.entry < 20u && !(a & 3u)) *value = low.words[(a - low.entry) / 4u];
@@ -1705,6 +1731,150 @@ static void route_rule(void) {
            "region) write nothing and record their cause; a first refusal stays and a later pair is bound again; "
            "VERIFY writes the default back and stops; FULL at 2,047; hook() called once, last, every time\n");
 }
+#if KUI_NATIVE_LATE_ROUTE
+/* The late route bind (docs/cdda-f1-later-round-3-spec.md 3.5, section 4):
+ * the stage left its record and bound nothing; every re-bind first proves
+ * the live table by the late rule. A full family's vector: 24 words, the
+ * scratch word 20, the common word 22. */
+#define LATE_NORMAL (LATE_VECTOR + 0x8cu)
+#define LATE_FPU (LATE_VECTOR + 0x1f4u)
+static uint32_t *late_record(void) { return (uint32_t *)(void *)route_region; }
+#define LATE_STATE() (late_record()[KUI_NATIVE_SDK_SCI_LATE_STATE])
+/* A session waiting: the stage's record of the title's vector, its copy
+ * equal to the image but for the scratch word. */
+static void late_session(void) {
+    route_session();
+    for(unsigned i = 0; i < 25u; ++i) late_image[i] = 0x6000a000u + 0x01010101u * i;
+    late_image[1u + 20u] = 0x11111111u;
+    late_image[1u + 22u] = LATE_FPU;
+    for(unsigned i = 0; i < 24u; ++i) late_copy[i] = late_image[1u + i];
+    late_copy[20] = 0x22222222u;
+    uint32_t mark = KUI_NATIVE_SDK_SCI_LATE_MAGIC;
+    for(unsigned i = 0; i < 24u; ++i) if(i != 20u && i != 22u) mark = kui_native_sdk_sci_late_mix(mark, late_image[1u + i]);
+    memset(route_region, 0, 32u);
+    uint32_t *const r = late_record();
+    r[KUI_NATIVE_SDK_SCI_LATE_VECTOR] = LATE_VECTOR; r[KUI_NATIVE_SDK_SCI_LATE_NORMAL] = LATE_NORMAL;
+    r[KUI_NATIVE_SDK_SCI_LATE_FPU] = LATE_FPU; r[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL] = title_default;
+    r[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD] = KUI_NATIVE_SDK_SCI_LATE_MAGIC; r[KUI_NATIVE_SDK_SCI_LATE_MARK] = mark;
+    /* The stage bound nothing: the table as the SDK left it. */
+    hw.slots[S_ERI] = hw.slots[S_RXI] = title_default;
+    late_reads = 0u;
+}
+/* A late refusal: nothing written, the route's cause and count unchanged,
+ * hook() once (route_take), the record's words but the state unchanged, and
+ * the state's refusal `first`. */
+static void late_refused(int line, uint32_t first) {
+    const uint32_t lost = timers.lost[0];
+    uint32_t words[8];
+    memcpy(words, route_region, sizeof words);
+    route_take();
+    bool ok = !journal_n && timers.lost[0] == lost && hw.slots[S_ERI] == title_default && hw.slots[S_RXI] == title_default;
+    for(unsigned i = 0; i < 8u; ++i) ok = ok && (i == KUI_NATIVE_SDK_SCI_LATE_STATE || late_record()[i] == words[i]);
+    ok = ok && (LATE_STATE() & KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK) == first << KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT &&
+        (LATE_STATE() & ~KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK) == (words[KUI_NATIVE_SDK_SCI_LATE_STATE] & 1u);
+    if(!ok) {
+        fprintf(stderr, "line %d: late refusal %08x expected; state %08x, %u writes, record %08x\n", line, first,
+            LATE_STATE(), journal_n, timers.lost[0]);
+        abort();
+    }
+}
+static void late_rule(void) {
+    /* ---- Waiting, the copy equal to the image: the bind, count 1, state 1. ---- */
+    late_session();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !CAUSE() && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND && late_reads);
+    /* The route whole again: the rule not run, nothing written. */
+    late_reads = 0u;
+    route_take();
+    wrote(0);
+    assert(COUNT() == 1u && !late_reads && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND);
+    /* ---- A second fill after the bind: bound again under the rule, count 2. ---- */
+    route_fill();
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 2u && !CAUSE() && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND && late_reads);
+    /* ...and a second fill that the rule refuses: nothing written, count 2,
+     * the bound bit kept beside the refusal. */
+    route_fill();
+    late_copy[3] ^= 0x100u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | 3u << 8);
+    assert(COUNT() == 2u && (LATE_STATE() & KUI_NATIVE_SDK_SCI_LATE_BOUND));
+    /* The scratch word of the copy is the copy's own: it binds. */
+    late_session();
+    late_copy[20] = 0u;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND);
+    /* The common word the plain handler in both: it binds. */
+    late_session();
+    late_image[1u + 22u] = late_copy[22] = LATE_NORMAL;
+    /* (The common word is not in the mark.) */
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && LATE_STATE() == KUI_NATIVE_SDK_SCI_LATE_BOUND);
+
+    /* ---- Waiting, each refusal: nothing written, the cause and the count
+     * unchanged, hook() once, the state's refusal the first one. ---- */
+    /* ROLES: the magic kept, the spare word set; a default other than the saved one. */
+    late_session(); late_record()[KUI_NATIVE_SDK_SCI_LATE_SPARE] = 1u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_ROLES);
+    late_session(); late_record()[KUI_NATIVE_SDK_SCI_LATE_ORIGINAL] = title_default + 4u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_ROLES);
+    /* STUB: each fixed word alone, its index in bits 16 to 20. */
+    for(unsigned i = 0; i < 24u; ++i) {
+        if(i == 20u || i == 22u) continue;
+        late_session(); late_copy[i] ^= 0x80000000u;
+        late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | i << 8);
+        assert((LATE_STATE() >> 16 & 31u) == i);
+    }
+    /* COMMON: the live word neither handler; the image's neither. */
+    late_session(); late_copy[22] = title_default;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_COMMON);
+    late_session(); late_image[1u + 22u] = title_default;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_COMMON);
+    /* MARK_LOST: the image and the copy changed alike after the mark. */
+    late_session(); late_image[1u + 5u] ^= 0x40u; late_copy[5] ^= 0x40u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_MARK_LOST);
+    /* A second, other refusal keeps the first; then a good table binds and
+     * sets bit 0 beside it. */
+    late_session(); late_copy[7] ^= 1u;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | 7u << 8);
+    late_copy[7] ^= 1u; late_copy[22] = title_default;
+    late_refused(__LINE__, KUI_NATIVE_SDK_SCI_LATE_STUB | 7u << 8);
+    late_copy[22] = LATE_FPU;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !CAUSE() &&
+        LATE_STATE() == (KUI_NATIVE_SDK_SCI_LATE_BOUND | (KUI_NATIVE_SDK_SCI_LATE_STUB | 7u << 8) << 8));
+
+    /* ---- Waiting, the entries HALF or OTHER: today's causes, the rule not
+     * run, the state unchanged. ---- */
+    late_session(); hw.slots[S_ERI] = ROUTE_CALLBACK;
+    route_refused(__LINE__, 3u);
+    assert(!late_reads && !LATE_STATE());
+    late_session(); hw.slots[S_ERI] = hw.slots[S_RXI] = HANDLER;
+    route_refused(__LINE__, 2u);
+    assert(!late_reads && !LATE_STATE());
+
+    /* ---- Not waiting: the record's words without the magic are not read
+     * as a record and are left as they were; the bind is today's. ---- */
+    route_session(); route_fill();
+    for(unsigned i = 0; i < 8u; ++i) late_record()[i] = 0x5a5a0000u + i;
+    late_reads = 0u;
+    route_take();
+    wrote(2, A_ERI, ROUTE_CALLBACK, A_RXI, ROUTE_CALLBACK);
+    assert(COUNT() == 1u && !late_reads);
+    for(unsigned i = 0; i < 8u; ++i) assert(late_record()[i] == 0x5a5a0000u + i);
+    memset(route_region, 0, 32u);
+    title_vbr = live_vbr = 0x8c00f400u; title_default = 0x8c0be408u; held_vbr = 0;
+    printf("  the late route bind: waiting, a copy equal to the image bound under the late rule (count 1, state 1), a "
+           "second fill bound again (count 2); any scratch word, either handler in the common word; ROLES, STUB for "
+           "each fixed word, COMMON both ways and MARK_LOST write nothing, keep the route's cause and count and record "
+           "the first refusal; a later good table binds beside it; HALF and OTHER as today with the rule not run; "
+           "without the record's magic the bind is today's and the region's first words are untouched\n");
+}
+#endif
 #endif
 #endif
 int main(int argc, char **argv) {
@@ -2095,6 +2265,11 @@ int main(int argc, char **argv) {
 #endif
 #if KUI_TOY_ROUTE_REBIND
     route_rule();
+    /* Today's scenarios left the waiting route's words as they found them. */
+    for(unsigned i = 0; i < 32u; ++i) assert(!route_region[i]);
+#if KUI_NATIVE_LATE_ROUTE
+    late_rule();
+#endif
 #endif
 #endif
 #if KUI_TOY_WIRE_MEASURE && !KUI_TOY_WIRE_PACE

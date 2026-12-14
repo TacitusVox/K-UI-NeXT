@@ -24,6 +24,9 @@
 #include "kui/native_sdk_sci_runtime.h"
 #ifndef KUI_WIRE_STREAM_TEST
 #include "kui/retail_loader_layout.h"
+#elif KUI_NATIVE_LATE_ROUTE
+/* The late rule's bounds of the program (its host scenarios as well). */
+#include "kui/retail_loader_layout.h"
 #endif
 #endif
 
@@ -877,6 +880,21 @@ extern uint32_t kui_wire_test_saved_offset(void);
 #endif
 /* The table's two entries read back through the uncached address. */
 #define ROUTE_UNCACHED UINT32_C(0x20000000)
+#if KUI_NATIVE_LATE_ROUTE
+/* The waiting route (docs/cdda-f1-later-round-3-spec.md, 3.5). The stage
+ * bound nothing at the heap call, because the game had not set its table
+ * up, and left its record in the region's first words. Every bind of such
+ * a launch, the first and each later one, first proves the live table by
+ * the late rule. A refusal writes nothing to the game's memory. */
+#define KUI_NATIVE_SDK_SCI_LATE_WORD(address) word_read(address)
+#include "kui/native_sdk_sci_late.h"
+#ifdef KUI_WIRE_STREAM_TEST
+extern uint32_t kui_wire_test_late_offset(void);
+#define ROUTE_LATE_OFFSET kui_wire_test_late_offset()
+#else
+#define ROUTE_LATE_OFFSET KUI_NATIVE_SDK_SCI_LATE_OFFSET
+#endif
+#endif
 ROUTE_FRONT void kui_wire_route_hook(struct kui_toy_wire_report *report, const void *region, void (*hook)(void)) {
     uint32_t *const record = &report->timers.lost[0];
     const uint32_t was = *record;
@@ -918,13 +936,29 @@ ROUTE_FRONT void kui_wire_route_hook(struct kui_toy_wire_report *report, const v
                 const uint32_t at_eri = word_read(eri), at_rxi = word_read(rxi);
                 if(at_eri == fallback && at_rxi == fallback) {
                     /* The SDK filled its table again: the re-bind. */
+#if KUI_NATIVE_LATE_ROUTE
+                    uint32_t *const late =
+                        (uint32_t *)(void *)((uint8_t *)(uintptr_t)region + ROUTE_LATE_OFFSET);
+                    uint32_t *const late_state = &late[KUI_NATIVE_SDK_SCI_LATE_STATE];
+                    const bool waiting = late[KUI_NATIVE_SDK_SCI_LATE_MAGIC_WORD] == KUI_NATIVE_SDK_SCI_LATE_MAGIC;
+                    const uint32_t late_refusal = waiting ? kui_native_sdk_sci_late_rule(late, vbr, fallback,
+                        (uint32_t)KUI_RETAIL_EXEC_ADDRESS, (uint32_t)KUI_RETAIL_EXEC_MAX_BYTES) : 0u;
+                    if(late_refusal) {
+                        /* The first refusal only; later ones change nothing. */
+                        if(!(*late_state & KUI_NATIVE_SDK_SCI_LATE_REFUSAL_MASK))
+                            *late_state |= late_refusal << KUI_NATIVE_SDK_SCI_LATE_REFUSAL_SHIFT;
+                    } else
+#endif
                     if(count >= KUI_WIRE_ROUTE_MOST) cause = KUI_WIRE_ROUTE_FULL;
                     else {
                         word_publish(eri, callback);
                         word_publish(rxi, callback);
-                        if(word_read(eri | ROUTE_UNCACHED) == callback && word_read(rxi | ROUTE_UNCACHED) == callback)
+                        if(word_read(eri | ROUTE_UNCACHED) == callback && word_read(rxi | ROUTE_UNCACHED) == callback) {
                             ++count;
-                        else {
+#if KUI_NATIVE_LATE_ROUTE
+                            if(waiting) *late_state |= KUI_NATIVE_SDK_SCI_LATE_BOUND;
+#endif
+                        } else {
                             word_publish(eri, fallback);
                             word_publish(rxi, fallback);
                             cause = KUI_WIRE_ROUTE_VERIFY;
