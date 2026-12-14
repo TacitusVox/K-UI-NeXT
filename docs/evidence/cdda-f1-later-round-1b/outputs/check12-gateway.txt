@@ -1,0 +1,11 @@
+# check 12: tools/check_vmu_native_cache_gateway.py pins vmu_native_resolution_cache.c at 32dd8684...3d093; not changed (spec 12).
+base vmu_native_resolution_cache.c 96b4cefee9b45cc3d140bc7053c4e238f6215a4879d6a0916d33893ac14c8ff2
+wt vmu_native_resolution_cache.c 80c34f49448bfe4c5fa932695dc56e8c9da84afa68cf4f4fcc7ea334d2d73bd5
+# the tests that import the tool, each with --elf <the reader's stage.elf>: the base (31305dc9, build/f2-base, 76ed0379abc9) and the new reader (7a8cebfa, build/f2-new, ccc4bb8af0f3)
+base test_native_stage_cached_crc: "status":"PASS"
+base test_smash_native_cached_replay: ValueError: cached replay marker differs
+base test_native_stage_discovery_scope: ValueError: Reprove the cold immutable read callback after changing src/core/vmu_native_heap.c
+new test_native_stage_cached_crc: "status":"PASS"
+new test_smash_native_cached_replay: ValueError: cached replay marker differs
+new test_native_stage_discovery_scope: ValueError: Reprove the cold immutable read callback after changing src/core/vmu_native_heap.c
+# tests/test_vmu_native_cache_preclear.py (no --elf): skipped at both (OK, skipped=1)

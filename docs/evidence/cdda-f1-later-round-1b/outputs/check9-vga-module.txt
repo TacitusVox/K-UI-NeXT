@@ -1,0 +1,3 @@
+$ make -f Makefile.vmu-native-toy-suite ... (docs/evidence/cdda-f1-later-round-1b/build.sh new ccc4bb8af0f3, clean worktree at 7a8cebfa; the recipe runs tools/check_native_test_vga.py on build/f2-new)
+PASS native test reader VGA handoff, catalog and packaged boot stage
+game-vga (make test-game-vga, in the K-UI worktree at 8eec1e9b): outputs/gui/game-vga.log

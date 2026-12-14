@@ -1,0 +1,33 @@
+# check 8: stage_f2b.sh (step 0's folder) over the new K-UI's records of the 426 (tree 7a8cebfa, module ccc4bb8af0f3's actual bytes), the stage check built from 7a8cebfa with the new reader's stage switches, at the base's stage end 8CED68E8 and the new one 8CED6F08, with the start-up model's stacks at the call for 1399 and 1400.
+== stage end 8CED68E8
+stage tree wtR [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1]
+stage tree wtR [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1]
+tree wtR; module 815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267; switches: -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE base  {"source":3531172,"extent":3400128,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34E1C0",13295168],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF8C","stack_today":false,"stack_reserve":true}
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE proto {"source":3531172,"extent":3400128,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34E1C0",13295168],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF8C","stack_today":false,"stack_reserve":true}
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE base  {"source":3530372,"extent":3399328,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34DEA0",13295968],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF90","stack_today":false,"stack_reserve":true}
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE proto {"source":3530372,"extent":3399328,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34DEA0",13295968],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF90","stack_today":false,"stack_reserve":true}
+records 191 stage answers the same 191 differ 0
+base stage replays 191 prototype stage replays 191
+prototype stage release_head true 191
+prototype stage coherence true 191
+prototype stage placed true 191
+== stage end 8CED6F08
+stage tree wtR [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1]
+stage tree wtR [-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_HEAP_RESTART=1 -DKUI_NATIVE_DRIVER_RESTART=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1]
+tree wtR; module 815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267; switches: -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE base  {"source":3531172,"extent":3400128,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34E1C0",13295168],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF8C","stack_today":false,"stack_reserve":true}
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE proto {"source":3531172,"extent":3400128,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34E1C0",13295168],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF8C","stack_today":false,"stack_reserve":true}
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE base  {"source":3530372,"extent":3399328,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34DEA0",13295968],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF90","stack_today":false,"stack_reserve":true}
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE proto {"source":3530372,"extent":3399328,"zero_tail":true,"replay":true,"driver":3,"heap":"3/2","exit":7,"call":["8C05BAC8","8C05BACA","8C05BACE"],"pool":["8C34DEA0",13295968],"pool_end":"8CFFC000","release_head":true,"coherence":true,"placed":true,"sp":"8CFFFF90","stack_today":false,"stack_reserve":true}
+records 191 stage answers the same 191 differ 0
+base stage replays 191 prototype stage replays 191
+prototype stage release_head true 191
+prototype stage coherence true 191
+prototype stage placed true 191
+== the two ends
+records 191 at 8CED68E8 and 8CED6F08
+same record bytes 191
+stage answers differing between the two ends 0 []
+replay 191 191
+step 0's stage426-build-records.jsonl (prototype tree, host module copy) against this run at 8CED6F08: 191 of 191 records and answers equal

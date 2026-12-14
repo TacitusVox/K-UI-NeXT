@@ -1,0 +1,29 @@
+# check 4 (and check 5's last two blocks): the spec's route_run.sh (SDP=1) on the 426, read in place; round 2's K-UI switches in every run, the form switches in the new tree's. Base tree: 31305dc9. New tree: 7a8cebfa (the K-UI commit 8eec1e9b adds only AGENTS.md and docs). Modules: the actual reader files 76ed0379abc9 (931b2753...) and ccc4bb8af0f3 (815e1f0d...); for check 5 a host-only copy of ccc4bb8af0f3 carrying the word 0 that retail-native-dual.kui, retail-native-dual-a1.kui and retail-native-standalone.kui publish (check5.py).
+== A: base K-UI, reader 76ed0379abc9; B: base K-UI, reader ccc4bb8af0f3 (actual bytes)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  rows differing 0 (the module word aside)
+== A: base K-UI, reader 76ed0379abc9; B: new K-UI, reader ccc4bb8af0f3 (actual bytes)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+   1399-T13002D-VIGILANTE-8-SECOND-OFFENSE driver_family 2 -> 3; record f01b1d33ab58bb4b23fcf3438d95d8284ddbe5ee9f4457b2e11b907a2b258a6c -> c8e5c30ac0a1945c59578569e353b285dc1d5f27792c523a233547f46a625702; log +['Native reader: controller start-up, second form']
+   1400-T13002N-VIGILANTE-8-SECOND-OFFENSE driver_family 2 -> 3; record c815e026aef01876342ac60974b245d852f29ceb12ff382e10b80ece4d1d3997 -> 2010d0055bb8b8728c2904a270ca35b33fc368f358b37143d8b82c0f954843c1; log +['Native reader: controller start-up, second form']
+  rows differing 2 (the module word aside)
+== A: step 0's build K-UI with the host copy 0xFD8003FF; B: new K-UI with reader ccc4bb8af0f3 (actual bytes)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  rows differing 0 
+== A: step 0's base K-UI with the host copy 0xFD0003FF; B: base K-UI with reader 76ed0379abc9 (actual bytes)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 191 UNSUPPORTED 175
+  rows differing 0 
+== check 5: the word of retail-native-dual(-a1)/standalone (0), base K-UI against new
+  A 3 UNSUPPORTED 3
+  B 3 UNSUPPORTED 3
+  rows differing 0 
+== the CD music route with round 2 reader 76ed0379abc9, base K-UI against new
+  A 3 READY 2 UNSUPPORTED 1
+  B 3 READER_TOO_OLD 2 UNSUPPORTED 1
+   1399-T13002D-VIGILANTE-8-SECOND-OFFENSE driver_family 2 -> None; exit_family 7 -> None; heap_family 3 -> None; heap_layout 2 -> None; kind 1 -> None; pool 8C34E1C0 -> None; pool_bytes 13295168 -> None; record f01b1d33ab58bb4b23fcf3438d95d8284ddbe5ee9f4457b2e11b907a2b258a6c -> None; replay True -> None; replayed_prefix 3400128 -> None; result READY -> READER_TOO_OLD; standalone False -> True; stored False -> None; text None -> ; log +[]
+   1400-T13002N-VIGILANTE-8-SECOND-OFFENSE driver_family 2 -> None; exit_family 7 -> None; heap_family 3 -> None; heap_layout 2 -> None; kind 1 -> None; pool 8C34DEA0 -> None; pool_bytes 13295968 -> None; record c815e026aef01876342ac60974b245d852f29ceb12ff382e10b80ece4d1d3997 -> None; replay True -> None; replayed_prefix 3399328 -> None; result READY -> READER_TOO_OLD; standalone False -> True; stored False -> None; text None -> ; log +[]
+  rows differing 2 

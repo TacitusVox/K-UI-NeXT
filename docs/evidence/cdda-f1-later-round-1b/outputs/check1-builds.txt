@@ -1,0 +1,9 @@
+# check 1: the base rebuilt in a clean worktree at 31305dc9 (round 2's pair, accepted 14 December)
+reader (build.sh base, label 76ed0379abc9):
+931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d  build/f2-base/retail-toy-test-105.kui
+recorded: 931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d
+PASS reader = delivered 76ed0379abc9
+K-UI (build_distribution_gui.sh --candidate; runtime_package.py --build-id 31305dc93085):
+6949c3a186520843b8bcb189690fc00de294a3b837dc07d9b04f972b1f4adad4  -
+recorded: 6949c3a186520843b8bcb189690fc00de294a3b837dc07d9b04f972b1f4adad4
+PASS K-UI = delivered 31305dc93085

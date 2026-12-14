@@ -1,0 +1,6 @@
+$ check10.py, python3 -I, on 682-T12502N-MDK2/1ST_READ.BIN (MDK2 US), the switch off and on, at commit 2 (ccc4bb8a)
+Proved MDK2 deferred heap/Maple calls, original P2 write in three initial states, 65 instruction mutations, 44 ownership controls and both wrong-order controls.
+PASS off
+compile: -DKUI_NATIVE_EARLY_P2_FORM2=1
+Proved MDK2 deferred heap/Maple calls, original P2 write in three initial states, 65 instruction mutations, 44 ownership controls and both wrong-order controls.
+PASS on
