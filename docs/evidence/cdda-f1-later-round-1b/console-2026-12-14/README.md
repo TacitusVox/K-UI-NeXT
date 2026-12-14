@@ -40,3 +40,12 @@ ZIP `KUI-CD-Music-f1form1b-14DEC2026-1245-CST-8eec1e9b3db7-ccc4bb8af0f3.zip`.
   the stage hashes the prefix again in its replay [code; not timed].
 - The cause of the input lag is not established. Not measured: the same
   discs with CD music Off.
+
+## The owner's CD music Off check, 14 December 2026
+
+- Owner: "I ran with CD music off and it's just as bad" [console, owner].
+- With CD music Off the CD music reader does not run, so the lag is not
+  the CD music reader's [inference]. The slow start with CD music On is
+  still round 1's unstored record (above).
+- Not measured: whether the lag also appears with Background loading and
+  Virtual VMU Off, or on another loader.
