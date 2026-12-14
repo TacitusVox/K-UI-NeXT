@@ -1,0 +1,73 @@
+READY on round 3 route E: 195; exit record found by production discovery: 195
+exit families (family, early head) -> programs: {(1, False): 18, (2, False): 3, (3, False): 5, (4, False): 52, (5, False): 6, (7, True): 41, (8, True): 1, (9, False): 22, (10, True): 4, (11, True): 1, (12, False): 6, (13, False): 3, (14, True): 4, (15, False): 1, (16, False): 2, (17, False): 1, (18, False): 7, (19, False): 7, (20, False): 1, (21, False): 10}
+programs losing 1 hooked exit entry (entries[1]): 144; losing 2 (entries[0] head and entries[1]): 51
+hooked exit entries over these programs: before 478, after 232
+programs whose disc-check routine is named in their code (diagnosis 1.6): 12
+  named: 040-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE family 4 early False dropped [1]
+  named: 042-T15117N-ALONE-IN-THE-DARK-4-THE-NEW-NIGHTMARE family 4 early False dropped [1]
+  named: 046-T15117N-ALONE-IN-THE-DARK-THE-NEW-NIGHTMARE family 4 early False dropped [1]
+  named: 206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX family 7 early True dropped [1, 0]
+  named: 207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX family 7 early True dropped [1, 0]
+  named: 283-T17716D-50-DRAGONRIDERS-THE-CHRONICLES-OF-PERN family 19 early False dropped [1]
+  named: 284-T17720N-DRAGONRIDERS-THE-CHRONICLES-OF-PERN family 19 early False dropped [1]
+  named: 512-T17715D-GRANDIA2 family 4 early False dropped [1]
+  named: 515-T17716N-GRANDIA2 family 4 early False dropped [1]
+  named: 522-T9503D-THE-GRINCH family 4 early False dropped [1]
+  named: 523-T9512N-THE-GRINCH family 4 early False dropped [1]
+  named: 780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC family 7 early True dropped [1, 0]
+early-pair programs whose function 1 head (entries[0]) is named in their code: 51 of 51
+  head named: 1109-T8104D-58-SHADOWMAN family 7 (7 references)
+  head named: 1110-T8104D-18-SHADOWMAN family 7 (7 references)
+  head named: 1111-T-8106N-SHADOWMAN family 7 (7 references)
+  head named: 1112-T-8106N-SHADOWMAN family 7 (7 references)
+  head named: 1136-T16601M-SHIN-HONKAKU-HANAFUDA family 7 (2 references)
+  head named: 1195-T41401D-50-SOUL-FIGHTER family 7 (5 references)
+  head named: 1196-T41401N-SOUL-FIGHTER family 7 (5 references)
+  head named: 1218-T17702D-50-SPEED-DEVILS family 7 (5 references)
+  head named: 1219-T17702M-SPEED-DEVILS family 7 (3 references)
+  head named: 1220-T17702N-SPEED-DEVILS family 7 (5 references)
+  head named: 1251-T15111N-STRIKER-PRO-2000 family 10 (1 references)
+  head named: 1280-HDR-0013-SUPER-SPEED-RACING family 7 (1 references)
+  head named: 1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING family 7 (6 references)
+  head named: 1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING family 7 (7 references)
+  head named: 1312-T15102N-TEST-DRIVE-6 family 7 (1 references)
+  head named: 1399-T13002D-VIGILANTE-8-SECOND-OFFENSE family 7 (3 references)
+  head named: 1400-T13002N-VIGILANTE-8-SECOND-OFFENSE family 7 (3 references)
+  head named: 1443-T40504D-50-WETRIXPLUS family 7 (2 references)
+  head named: 1444-T8111N-WETRIXPLUS family 7 (2 references)
+  head named: 206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX family 7 (1 references)
+  head named: 207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX family 7 (1 references)
+  head named: 235-T15112N-DEMOLITION-RACER-NO-EXIT-INFOGRAMES-FREE-DEMO family 10 (1 references)
+  head named: 236-T15112N-DEMOLITION-RACER-NO-EXIT-DC family 7 (1 references)
+  head named: 240-T14305M-NASUBI-NO-HEYA family 7 (10 references)
+  head named: 268-6107140-DREAMCAST-MAGAGINE-GD-VOL1 family 7 (2 references)
+  head named: 441-36802D-80-FIGHTING-FORCE-2 family 7 (4 references)
+  head named: 442-36802D-18-FIGHTING-FORCE-2 family 7 (4 references)
+  head named: 443-36801N-FIGHTING-FORCE-2 family 7 (4 references)
+  head named: 444-36801N-FIGHTING-FORCE-2 family 7 (4 references)
+  head named: 455-MK-51007-CART-RACING family 7 (1 references)
+  head named: 484-51034-DREAMCAST-GENERATOR family 10 (1 references)
+  head named: 495-T7008D-50-GIGA-WING family 14 (3 references)
+  head named: 496-6107358-GIGAWING family 14 (3 references)
+  head named: 497-T1208M-GIGAWING family 14 (3 references)
+  head named: 498-T1209N-GIGAWING family 14 (3 references)
+  head named: 571-T-9702D-50-HYDRO-THUNDER family 7 (1 references)
+  head named: 650-T3101M-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999 family 7 (2 references)
+  head named: 651-T3101N-THE-KING-OF-FIGHTERS-DREAM-MATCH-1999 family 7 (2 references)
+  head named: 653-T14306M-KITAHE-PHOTO-MEMORIES family 7 (2 references)
+  head named: 681-T12501D-50-MDK2 family 10 (5 references)
+  head named: 682-T12502N-MDK2 family 11 (5 references)
+  head named: 752-17701N-MONACO-GRAND-PRIX family 7 (14 references)
+  head named: 780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC family 7 (2 references)
+  head named: 789-T-9703D-50-NFL-BLITZ-2000 family 7 (4 references)
+  head named: 790-T-9703N-NFL-BLITZ-2000 family 7 (4 references)
+  head named: 791-T-9703N-NFL-BLITZ-2000 family 7 (4 references)
+  head named: 867-T15103D-50-PENPEN family 7 (6 references)
+  head named: 871-T15105N-PENPEN-TRIICELON family 7 (6 references)
+  head named: 923-6107350-PUROYAKYUU-TEAM-DE-ASOBOU-TOKUBETSUBAN family 7 (3 references)
+  head named: 927-HDR-0022-PUROYAKYUU-TEAM-WO-TSUKUROU family 8 (3 references)
+  head named: 950-17701D-MONACO-GRAND-PRIX-RACING-SIMULATION-2 family 7 (14 references)
+control 425-17706D-50-F1-RACING-CHAMPIONSHIP: family 4, dropped [1], kept [0], disc check named False, head named None
+control 1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING: family 7, dropped [1, 0], kept [], disc check named False, head named 6
+control 1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING: family 7, dropped [1, 0], kept [], disc check named False, head named 7
+check failures: 0
