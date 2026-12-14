@@ -1,0 +1,10 @@
+== check 1, base reader (round 3's build.sh new in a clean worktree at 98e7183e)
+9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1  build/ramend-new/retail-toy-test-105.kui
+rc=0
+recorded 36dda6dc085a: 9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1
+
+== check 1, base K-UI (gui-lines.md recipe in a clean worktree at 98e7183e, build id 98e7183e1f40)
+rc=0
+b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd  runtime.kui
+worktree changes: 0
+recorded 98e7183e1f40: b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd

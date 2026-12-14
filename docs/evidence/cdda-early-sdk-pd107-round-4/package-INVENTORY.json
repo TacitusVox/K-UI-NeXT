@@ -1,0 +1,91 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-pd107r4-13DEC2026-1953-CST-fb41effd8238.zip",
+  "prepared": "2026-12-13 19:53 CST (America/Chicago)",
+  "round": "CD music: pd 1.07 round 4, Godzilla Generations (J) and Monaco Grand Prix Racing Simulation 2 (J) (docs/cdda-early-sdk-pd107-round-4-spec.md; docs/cdda-early-sdk-pd107-round-4-delivery.md)",
+  "source_commit": "fb41effd8238e607e2754fb1da1e82e929f27cf0",
+  "source_commits": "11f7e07a (K-UI: syMalloc 1.01's start-up call through the wrapper form, Godzilla), 8f841f10 (K-UI: layout rule D2 for the pd 1.07 layout and Monaco's start-up row), fb41effd (the reader-inputs record)",
+  "packaged_at": "fb41effd8238e607e2754fb1da1e82e929f27cf0",
+  "decisions": "the owner accepted pd 1.07 round 3 (K-UI 98e7183e1f40, reader 36dda6dc085a) and asked for this round as docs/cdda-early-sdk-pd107-round-4-spec.md writes it",
+  "gui": {
+    "build": "fb41effd8238",
+    "replaced": true,
+    "recipe": "build fb41effd8238 (source fb41effd8238e607e2754fb1da1e82e929f27cf0): docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py build --build-id fb41effd8238, in a clean worktree at that commit (docs/evidence/cdda-early-sdk-pd107-round-4/gui.sh)",
+    "lines": "python3 tools/check_gui_lines.py: PASS at fb41effd8238 (outputs/gui/check-gui-lines.log)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3896312,
+      "sha256": "c7da5740ecbcf5ba8cc7576b96f0efa764d0a8dd1920a8d06a26352b792af717",
+      "runtime": {
+        "format": 1,
+        "build": "fb41effd8238",
+        "payload_bytes": 3896248,
+        "memory_bytes": 8264004,
+        "crc32": "6e9593c4"
+      },
+      "status": "replaced: K-UI fb41effd8238, identical to KUI/runtime.kui. Against 98e7183e1f40: K-UI admits Godzilla Generations (J), whose syMalloc 1.01 start-up call goes through a wrapper, and Monaco Grand Prix Racing Simulation 2 (J), by layout rule D2 for the pd 1.07 layout and a reviewed start-up row, with CD music On, Background loading New and Virtual VMU Off; every other route unchanged, the CART title route included"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3896312,
+      "sha256": "c7da5740ecbcf5ba8cc7576b96f0efa764d0a8dd1920a8d06a26352b792af717",
+      "runtime": {
+        "format": 1,
+        "build": "fb41effd8238",
+        "payload_bytes": 3896248,
+        "memory_bytes": 8264004,
+        "crc32": "6e9593c4"
+      },
+      "status": "replaced: K-UI fb41effd8238, identical to KUI/boot.kui"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "98a05416eb72d44e2db5373718806c860472c2746c0d48ad54de18f334c06293",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID D2CD195C1495D094F739066F356B785F; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui",
+      "bytes": 3896288,
+      "sha256": "b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd",
+      "runtime": {
+        "format": 1,
+        "build": "98e7183e1f40",
+        "payload_bytes": 3896224,
+        "memory_bytes": 8263972,
+        "crc32": "1a03faf3"
+      },
+      "status": "not copied unless going back: K-UI 98e7183e1f40, accepted and on the card today, identical to CONTROL/KUI/runtime.kui"
+    },
+    {
+      "path": "CONTROL/KUI/runtime.kui",
+      "bytes": 3896288,
+      "sha256": "b4fb080b24685837ded06f5a7c6516e7caa8cdfb84d1b7b904130b6bca41f3bd",
+      "runtime": {
+        "format": 1,
+        "build": "98e7183e1f40",
+        "payload_bytes": 3896224,
+        "memory_bytes": 8263972,
+        "crc32": "1a03faf3"
+      },
+      "status": "not copied unless going back: K-UI 98e7183e1f40"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": "the CD music reader 36dda6dc085a (368584 bytes, SHA-256 9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1, payload CRC32 E09EB6B7), on the card since round 3; not in this archive and not touched. Rebuilt at each of this round's commits by its own recipe, it gives these bytes (check 2); the new K-UI's production admission ran on them (outputs/gui/route-packaged.log)",
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (367660 bytes, SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5), on the card since the CART lease round; not in this archive and not touched. The new K-UI keeps its title route, and its production admission ran on these exact bytes (outputs/gui/route-packaged.log)",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "updater packages, activation records, banks, settings, every reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build fb41effd8238",
+  "report_file": {
+    "id": "D2CD195C1495D094F739066F356B785F",
+    "slots": 100
+  },
+  "console": "not run on a console",
+  "controls": "none: the change reaches only the two named programs; host checks show every other program's route, record and reader bytes unchanged (AGENTS.md, 13 December 2026; README.txt)"
+}

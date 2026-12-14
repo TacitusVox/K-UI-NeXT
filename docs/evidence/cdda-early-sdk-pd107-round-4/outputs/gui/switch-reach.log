@@ -1,0 +1,7 @@
+compile lines with K-UI flags (-DKUI_BUILD_ID): 264
+  with -DKUI_NATIVE_PD107=1: 264
+  with -DKUI_NATIVE_PD107_DISCOVERY=1: 5: src/core/vmu_native_resolution_cache.c  src/core/vmu_native_layout.c  src/core/vmu_native_heap.c  src/core/vmu_native_discovery_pd107.c  src/apps/games_retail.c
+  with -DKUI_NATIVE_PD107_ALLOWED=1: 1: src/apps/games_retail.c
+  with -DKUI_NATIVE_PD107_RAM_END_ALLOWED=1: 1: src/apps/games_retail.c
+  with -DKUI_NATIVE_PD107_RAM_END=1: 0: 
+  vmu_native_discovery_pd107.c with -DKUI_GUI_DIGEST_REUSE=1: 1

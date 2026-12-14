@@ -1,0 +1,14 @@
+== check 8, room (spec 3.12; stop rule: K-UI grows by more than 4 KiB)
+K-UI 98e7183e1f40: runtime.kui 3896288 bytes; payload 3896224 memory 8263972
+  text 3882920 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20c660 memsz 0x20c660
+  LOAD 0x8c21e000 filesz 0x1a7968 memsz 0x1a7968
+  LOAD 0x8c3c59e8 filesz 0x019b8 memsz 0x42bf3c
+K-UI fb41effd8238: runtime.kui 3896312 bytes; payload 3896248 memory 8264004
+  text 3885184 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20cea0 memsz 0x20cea0
+  LOAD 0x8c21e000 filesz 0x1a7a00 memsz 0x1a7a00
+  LOAD 0x8c3c5a00 filesz 0x019b8 memsz 0x42bf44
+runtime.kui growth: 24 bytes; code (text) growth: 2264 bytes; the first segment grew 0x840 into its gap below 8C21E000, 0x1160 (4,448) bytes still free there
+under the 4 KiB stop rule
+CD music reader: 0 (not rebuilt for delivery; check 2: byte-identical)
