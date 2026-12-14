@@ -2,12 +2,13 @@
 
 **K-UI SCI2 by Michael Goers (TacitusVox)**
 
-The [write tuning build](https://github.com/TacitusVox/K-UI-NeXT/commit/406c7ba5c096359600f62f8c63e6f9714ddfe464)
-tests four changes to the SCI2 writer that reached **1,340.1 KiB/s** on
-the spare exFAT card. It repeats that writer's pipelined transfer strategy
-as a control. All modes use the stock clock and CRC checks. This diagnostic
-performs real writes. The production ripper, bootloader, game readers,
-VMU and CDDA paths are unchanged.
+The [Hold 1400 benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/428afaf5f25842237f999027d321d9058fb8e1cb)
+tests whether earlier response handling and faster ready polling can push
+raw write throughput past **1,400 KiB/s**. Hold reached **1,367.1 KiB/s**
+on the spare exFAT card. Every run measures Hold again on the same sectors
+as the three challengers, with the stock clock, CRC checks and pre-erase
+hints off. This diagnostic performs real writes. The production ripper,
+bootloader, game readers, VMU and CDDA paths are unchanged.
 
 ## Run the write test
 
@@ -16,12 +17,12 @@ VMU and CDDA paths are unchanged.
    `KUI/boot.kui` and `KUI/runtime.kui`. Keep `KUI/SCI2/SAMPLE.BIN` and
    prior reports. On an empty spare card, extract the entire ZIP to its root.
 2. With power off, fit the card in the SCI adapter, disconnect other storage
-   adapters and cold boot from the existing K-UI CD. Check for **Write tune**
-   and build `406c7ba5c096`. No buttons are needed.
+   adapters and cold boot from the existing K-UI CD. Check for **Hold 1400**
+   and build `428afaf5f258`. No buttons are needed.
 3. Keep power on through the initial check and 12 timed passes. Wait for
    **Saved** or **No TXT**, then power off before removing the card.
-   Send the new report, normally `KUI/SCI2/EXFAT-0005.TXT` if the previous
-   four reports are present. For **No TXT**, record the **STOP** message
+   Send the new report, normally `KUI/SCI2/EXFAT-0006.TXT` if the previous
+   five reports are present. For **No TXT**, record the **STOP** message
    and the pass shown. No second card run is required.
 
 The reference driver checks the entire 1 MiB sample and creates a new
@@ -39,40 +40,67 @@ sync, guard, verification or port failure prevents further test passes
 and blocks saving a report on uncertain storage. Existing files are never
 selected as scratch space.
 
-## Reading the write tuning report
+## Reading Hold 1400
 
-Each pass writes a different 2 MiB pattern to the same addresses. The
+Each pass writes a different 2 MiB pattern to the same sectors. The
 ripper's 32 raw sectors of 2,352 bytes fit exactly into 147 SD blocks.
 There are 27 requests of that size and a final request of 127 blocks.
 
-| Mode | What changes | Compare with |
-| --- | --- | --- |
-| Pipe | Prepare the next sector and CRC during the current 512-byte DMA | Current run's control |
-| Frame | Send token, payload and CRC in one 515-byte DMA and flush the next slot during transmission | Pipe |
-| Hold | Retain the disabled DMA setup between frames of the same command | Frame |
-| Hint | Send an exact block count with ACMD23 before each multi-block Pipe write | Pipe |
-| Both | Add the same hint to Hold | Hold and Hint |
+| Mode | What changes |
+| --- | --- |
+| Hold | Send each 515-byte frame by DMA, flush the next slot during transmission and retain the disabled DMA setup between blocks |
+| Poll | Add a dedicated ready loop to Hold. Check for a full 0xff byte directly in wire order after the data response |
+| Reply | Start the first response byte as Hold restores duplex mode after the DMA and shift register drain |
+| Both | Combine Poll and Reply |
 
-The first ten passes run the table from top to bottom and back. Compare
-each mode with Pipe in each order. The pooled rate divides 4 MiB by the
-sum of that mode's two elapsed times. A single quick pass is weak evidence
-if the other order regresses. Check the individual times and worst requests.
-**Hints** counts accepted hints. A clean illegal-command reply disables
-hints for the rest of the pass and sets **Unsupported**. Both visits need
-all 28 hints for a hinted mode to get a pooled score.
+1. **Passes 1–8** run the table in forward and reverse order. The pooled
+   rate divides 4 MiB by the sum of two elapsed times for each mode.
+2. **Passes 9–10** repeat Hold and the challenger with the lowest sum.
+   Exact ties favor the first challenger in the table. This rematch runs
+   even if all three challengers were slower than Hold.
+3. **Passes 11–12** time ready waits for the same two modes. These
+   instrumented passes stay out of all scores.
 
-**P-Pipe** and **P-Both** repeat Pipe and Both once each with the timing
-probes enabled. They stay out of the scores. **Ready_us** and
-**Max_ready_us** measure total and longest waits, including the cost of
-polling. **Ready_calls** should be 4,180, one per block plus three per
-multi-block request. Divide Ready_us by Time_us for the share of the pass
-spent checking readiness. The probes exclude the final separate sync.
-In the first ten rows the three ready-time fields are zero by design.
+The final verdicts use microseconds before rounding. A 2 MiB pass must
+finish in at most 1,462,857 microseconds to exceed 1,400 KiB/s. The
+screen reports whether each finalist cleared that mark in both rounds
+and the rematch. A second check compares the challenger with Hold in all
+three paired runs. The TXT includes every elapsed time, so a single peak
+and a repeatable gain can be distinguished even when displayed rates tie.
 
-**Time_us** includes final sync, also reported as **Sync_us**. Request
-latencies exclude that final sync. **Over100ms** counts requests strictly
-above 100 ms. **Busy_bytes** counts non-idle responses during ready polling.
-Its value also depends on how quickly the host polls the card.
+**Time_us** includes status and final sync, also reported as **Sync_us**.
+Request latencies exclude the final sync. **Reply_calls** and **Poll_calls**
+must each equal the number of blocks when enabled and zero otherwise.
+The first response byte counts toward the same 16-byte search limit.
+Poll preserves the full ready-byte check and bounded wait. Command, stop,
+rejection and status handling keep the same protocol rules.
+
+The two profile rows report total **Ready_us**, longest **Max_ready_us**
+and **Ready_calls**. The expected 4,180 waits include one per block and
+three per request. They exclude final sync. The measured times include
+host polling overhead. **Busy_bytes** counts non-idle responses and can
+increase when polling faster even if elapsed time decreases.
+
+## Previous write tuning results
+
+The [write tuning build](https://github.com/TacitusVox/K-UI-NeXT/commit/406c7ba5c096359600f62f8c63e6f9714ddfe464)
+verified all 12 passes on exFAT with 128 KiB clusters in `EXFAT-0005.TXT`.
+All requests completed within 100 ms. The old **Both** mode used ACMD23
+with Hold. The **Hold 1400** build uses that label for Poll plus Reply.
+
+| Previous mode | Forward µs | Reverse µs | Pooled KiB/s |
+| --- | ---: | ---: | ---: |
+| Pipe | 1,530,396 | 1,522,505 | 1,341.7 |
+| Frame | 1,504,854 | 1,508,425 | 1,359.3 |
+| Hold | 1,496,033 | 1,500,092 | 1,367.1 |
+| Pipe with hints | 1,520,732 | 1,520,378 | 1,346.9 |
+| Hold with hints | 1,501,678 | 1,499,411 | 1,364.8 |
+
+Hold led Pipe by 1.9% on pooled throughput. The card accepted all hints,
+but they gave no consistent gain over Hold. The probes recorded 108,483 µs
+in ready waits for Pipe and 109,852 µs for Hold with hints. Hold alone
+was uninstrumented in that build. Reaching 1,400 KiB/s from the two Hold
+times requires saving about 8.6 µs per 512-byte sector.
 
 ## First write results
 
@@ -89,7 +117,7 @@ Pipe took 1,529,616 and 1,526,856 microseconds for the two ripper-sized
 passes. Serial prepared each block before starting DMA. The result
 supports overlapping preparation with transmission.
 
-Both benchmarks time raw writes inside a preallocated file. Allocation,
+The write benchmarks time raw writes inside a preallocated file. Allocation,
 remount, verification and reporting are outside timing. Actual ripping
 includes FatFs request splitting, optical DMA, hashing and checkpoints.
 The [historical 1,201 KiB/s result](evidence/sci-inline-crc-result-2026-10-01.md)
@@ -368,7 +396,7 @@ compiled independently of KOS and the existing reader.
   and CMD25, per-block CRC16 and acceptance checks, bounded busy waits,
   stop handling and both bytes of CMD13 status. A failed transfer never
   resumes in the middle of the sector. `sci2_sync` waits for readiness and
-  checks status. Pre-erase hints default to off. The benchmark enables
+  checks status. Pre-erase hints default to off. The earlier tuning test enabled
   them only for disposable data, with the exact next CMD25 count. An
   interrupted hinted write may change even the unsent part of that range.
 - The SH-4 TX path checks DMA completion and the shift register before
@@ -376,7 +404,7 @@ compiled independently of KOS and the existing reader.
   544 bytes of dedicated cache lines. Only the next slot can be flushed
   during DMA. When enabled, setup reuse checks the disabled channel and
   previous end address before each rearm and restores the saved channel
-  at deselect. Two slots plus state use 1,152 bytes on SH-4. The
+  at deselect. Two slots plus state use 1,184 bytes on SH-4. The
   diagnostic has a separate 2 MiB source buffer.
 - `reader.c` captures framed bytes in alternating dedicated buffers. One
   buffer receives up to 128 sectors while the CPU checks the previous one.
@@ -426,6 +454,17 @@ a diagnostic, check out its source revision before building. The packer
 validates the runtime header, CRC, both aliases and the SCI handoff marker
 with the K-UI bootstrap code.
 
+### Hold 1400 build
+
+| Check | Result for `428afaf5f258` |
+| --- | --- |
+| Runtime payload | 173,352 bytes, CRC32 215FA737, identical GUI aliases |
+| Runtime RAM including BSS | 2,378,428 bytes |
+| ZIP SHA-256 | `3544e058474ce51b4fded86ce95892e3a156d02ba68b62e652667bdab0283441` |
+| Host checks | Frame replies, busy polls, DMA handoff, faults, strict target edges, ties, rematch scoring and FAT32 and exFAT file handling passed |
+| Simulated exFAT | All three challenger selections passed. Verified 49,155 blocks per run including the smoke test, a new TXT, cleanup and preservation of the sample, five prior reports and a preexisting scratch file |
+| Console | Hardware timing pending |
+
 ### Write tuning build
 
 | Check | Result for `406c7ba5c096` |
@@ -436,7 +475,7 @@ with the K-UI bootstrap code.
 | Host checks | Full-frame byte order, DMA ownership, early flush, clock wrap, command fallback, paired scoring, FAT32 and exFAT file handling passed |
 | Register model | Four DMA register writes per subsequent frame with reuse, ten without. First-frame setup and final restoration are separate |
 | Simulated exFAT | All 12 passes and the initial writes verified with hints accepted and declined. Both runs saved a new TXT and preserved the sample, four reports and an existing scratch file |
-| Console | Hardware timing pending |
+| Console | All 12 passes verified on exFAT. Hold led at 1,367.1 KiB/s |
 
 ### First write build
 
