@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +118,51 @@ class ThemePackingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pack.build(source, output, check=True)
 
+    def test_build_refuses_planted_temporary_symlinks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            guarded = directory / "guarded"
+            guarded.write_bytes(b"operator file")
+            for index, name in enumerate(("theme.ini", "splash.kuiimg", "splash.kuiimg.thumb")):
+                with self.subTest(name=name):
+                    output = directory / f"test-pack-{index}"
+                    output.mkdir()
+                    (output / (name + ".tmp")).symlink_to(guarded)
+                    with mock.patch.object(pack, "prepare", return_value={name: b"attacker bytes"}):
+                        with self.assertRaises(ValueError):
+                            pack.build(directory / "unused.json", output)
+                    self.assertEqual(guarded.read_bytes(), b"operator file")
+
+    def test_build_refuses_symlinked_output_paths_and_final_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            source = directory / "source.json"
+            source.write_text(json.dumps({"version": 1, "name": "Safe Theme"}))
+            real_output = directory / "real-output"
+            real_output.mkdir()
+            linked_output = directory / "linked-output"
+            linked_output.symlink_to(real_output, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                pack.build(source, linked_output)
+            self.assertEqual(list(real_output.iterdir()), [])
+
+            real_parent = directory / "real-parent"
+            real_parent.mkdir()
+            linked_parent = directory / "linked-parent"
+            linked_parent.symlink_to(real_parent, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                pack.build(source, linked_parent / "nested-output")
+            self.assertFalse((real_parent / "nested-output").exists())
+
+            guarded = directory / "guarded"
+            guarded.write_bytes(b"operator file")
+            ordinary_output = directory / "ordinary-output"
+            ordinary_output.mkdir()
+            (ordinary_output / "theme.ini").symlink_to(guarded)
+            with self.assertRaises(ValueError):
+                pack.build(source, ordinary_output)
+            self.assertEqual(guarded.read_bytes(), b"operator file")
+
     def test_banner_credit_has_strokes_in_both_fields_and_stays_on_art(self):
         from PIL import Image
         with tempfile.TemporaryDirectory() as temporary:
@@ -213,6 +259,13 @@ class ThemePackingTests(unittest.TestCase):
     def test_manifest_paths_and_schema(self):
         good = b"[theme]\nversion=1\nname=Example\nauthor=TacitusVox\nsplash=splash.kuiimg\n[colors]\naccent=#AABBCC\n"
         self.assertEqual(pack.parse_manifest(good)["splash"], "splash.kuiimg")
+        self.assertIn(b"name=Safe Theme\n", pack.manifest_text({"name": "Safe Theme"}))
+        for unsafe in ("$(touch owned)", "`id`", "Theme; id", "Theme & id", "Theme/Name", "Two  Spaces"):
+            with self.subTest(source_name=unsafe), self.assertRaises(ValueError):
+                pack.manifest_text({"name": unsafe})
+        # Existing hand-authored manifests retain the runtime's printable-ASCII grammar.
+        self.assertEqual(pack.parse_manifest(good.replace(b"name=Example", b"name=Rock & Roll"))["name"],
+                         "Rock & Roll")
         bad = [good.replace(b"splash.kuiimg", path) for path in
                (b"../outside.kuiimg", b"/absolute", b"0:/KUI/test", b"a\\b", b"double..dot", b"x" * 64)]
         bad += [good.replace(b"version=1", b"version=2"), good.replace(b"version=1", b"version=1\nversion=1"),

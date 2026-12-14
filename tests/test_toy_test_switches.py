@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Production text of the shared reader sources with the Toy test switches off.
 
-The Toy Commander test modules (Tests 26 to 82) share reader sources with the
+The Toy Commander test modules share reader sources with the
 installed loaders. With every test switch off (tests/toy_test_switches.py),
 each shared source must still give the production text recorded here:
 
@@ -67,6 +67,14 @@ def resolver_cases():
          '#define KUI_TOY_CDDA_OUTPUT_LEND 0\n#endif\n#if KUI_TOY_CDDA_OUTPUT_LEND\nL\n#else\nP\n#endif\n'
          '#ifndef KUI_TOY_CDDA_LEND\n#define KUI_TOY_CDDA_LEND 0\n#endif\n#if KUI_TOY_CDDA_LEND && !KUI_TOY_CDDA_RETURN\nE\n'
          '#endif\n#if !KUI_TOY_CDDA_LEND\nQ\n#endif\n', 'P\nQ\n'),
+        # The exit-stack and pool-watch diagnostics default off in the Toy suite.
+        ('#if KUI_TOY_EXIT_STACK\nT\n#else\nP\n#endif\n', 'P\n'),
+        ('#if KUI_TOY_POOL_WATCH\nT\n#endif\nP\n', 'P\n'),
+        # The shared reader's restart and stage code must remain fingerprinted.
+        ('#if KUI_NATIVE_HEAP_RESTART && !KUI_TOY_POOL_WATCH\nH\n#endif\n',
+         '#if KUI_NATIVE_HEAP_RESTART\nH\n#endif\n'),
+        ('#if KUI_STAGE_LOW_CHECK || KUI_TOY_EXIT_STACK\nL\n#endif\n',
+         '#if KUI_STAGE_LOW_CHECK\nL\n#endif\n'),
     ]
     for source, expected in cases:
         got = resolve_toy_switches(source)

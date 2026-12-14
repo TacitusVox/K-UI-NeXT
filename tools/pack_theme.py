@@ -15,9 +15,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import secrets
 import shutil
+import stat
 import struct
 import sys
 import tempfile
@@ -42,6 +45,13 @@ def checked_name(value: object, label: str) -> str:
         raise ValueError(f"{label} must contain 1..47 printable ASCII characters")
     if value != value.strip() or any(ord(c) < 32 or ord(c) > 126 for c in value):
         raise ValueError(f"{label} must be printable ASCII without surrounding whitespace")
+    return value
+
+
+def checked_source_name(value: object, label: str) -> str:
+    value = checked_name(value, label)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?: [A-Za-z0-9][A-Za-z0-9._-]*)*", value):
+        raise ValueError(f"{label} may contain only ASCII words separated by single spaces")
     return value
 
 
@@ -83,9 +93,9 @@ def source_definition(path: Path) -> dict:
         raise ValueError(f"Unknown source keys: {', '.join(sorted(unknown))}")
     if type(definition.get("version")) is not int or definition["version"] != 1:
         raise ValueError("Source version must be 1")
-    checked_name(definition.get("name"), "Theme name")
+    checked_source_name(definition.get("name"), "Theme name")
     if "author" in definition:
-        checked_name(definition["author"], "Theme author")
+        checked_source_name(definition["author"], "Theme author")
     colors = definition.get("colors", {})
     assets = definition.get("assets", {})
     if not isinstance(colors, dict) or set(colors) - set(COLOR_KEYS):
@@ -339,11 +349,11 @@ def verify_thumbnail(data: bytes, kind: str, source_crc: int, banner_only: bool 
 
 
 def manifest_text(definition: dict) -> bytes:
-    lines = ["[theme]", "version=1", "name=" + definition["name"]]
+    lines = ["[theme]", "version=1", "name=" + checked_source_name(definition["name"], "Theme name")]
     if "type" in definition:
         lines.append("type=" + definition["type"])
     if "author" in definition:
-        lines.append("author=" + definition["author"])
+        lines.append("author=" + checked_source_name(definition["author"], "Theme author"))
     for kind in DIMENSIONS:
         if kind in definition.get("assets", {}):
             value = definition["assets"][kind]
@@ -453,6 +463,100 @@ def verify_folder(folder: Path) -> dict:
     return result
 
 
+def open_output_directory(output: Path) -> int:
+    """Create/open an output path without following any directory symlink."""
+    if os.name != "posix" or not hasattr(os, "O_DIRECTORY") or not hasattr(os, "O_NOFOLLOW"):
+        raise OSError("Secure theme publication requires POSIX directory descriptors and O_NOFOLLOW")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
+    if output.is_absolute():
+        descriptor = os.open(output.anchor, flags)
+        components = output.parts[1:]
+    else:
+        descriptor = os.open(".", flags)
+        components = output.parts
+    try:
+        for component in components:
+            try:
+                try:
+                    following = os.open(component, flags, dir_fd=descriptor)
+                except FileNotFoundError:
+                    if component == "..":
+                        raise
+                    try:
+                        os.mkdir(component, 0o777, dir_fd=descriptor)
+                    except FileExistsError:
+                        pass
+                    else:
+                        os.fsync(descriptor)
+                    following = os.open(component, flags, dir_fd=descriptor)
+            except OSError as error:
+                raise ValueError(f"Theme output component is not an ordinary directory: {component}") from error
+            previous = descriptor
+            descriptor = following
+            os.close(previous)
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def output_entry(directory: int, name: str):
+    try:
+        return os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+
+
+def require_regular_output(directory: int, name: str) -> None:
+    info = output_entry(directory, name)
+    if info is not None and not stat.S_ISREG(info.st_mode):
+        raise ValueError(f"Refusing symlink or non-regular theme output: {name}")
+
+
+def publish_output(directory: int, name: str, contents: bytes) -> None:
+    """Atomically publish one regular file through an exclusive no-follow descriptor."""
+    flags = (os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW |
+             getattr(os, "O_CLOEXEC", 0))
+    descriptor = -1
+    temporary = None
+    try:
+        for _ in range(128):
+            candidate = f".{name}.{secrets.token_hex(16)}.tmp"
+            try:
+                descriptor = os.open(candidate, flags, 0o666, dir_fd=directory)
+                temporary = candidate
+                break
+            except FileExistsError:
+                continue
+        if temporary is None:
+            raise OSError(f"Unable to create an exclusive temporary file for {name}")
+        created = os.fstat(descriptor)
+        if not stat.S_ISREG(created.st_mode):
+            raise ValueError(f"Temporary theme output is not a regular file: {temporary}")
+        stream = os.fdopen(descriptor, "wb")
+        descriptor = -1
+        with stream:
+            stream.write(contents)
+            stream.flush()
+            os.fsync(stream.fileno())
+        named = output_entry(directory, temporary)
+        if (named is None or not stat.S_ISREG(named.st_mode) or
+                (named.st_dev, named.st_ino) != (created.st_dev, created.st_ino)):
+            raise OSError(f"Temporary theme output changed before publication: {temporary}")
+        require_regular_output(directory, name)
+        os.replace(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
+        temporary = None
+        os.fsync(directory)
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+        if temporary is not None:
+            try:
+                os.unlink(temporary, dir_fd=directory)
+            except FileNotFoundError:
+                pass
+
+
 def build(source: Path, output: Path, check: bool = False) -> dict:
     checked_id(output.name)
     files = prepare(source)
@@ -462,13 +566,19 @@ def build(source: Path, output: Path, check: bool = False) -> dict:
             if not target.is_file() or target.read_bytes() != contents:
                 raise ValueError(f"Stale or missing theme output: {target}")
     else:
-        output.mkdir(parents=True, exist_ok=True)
-        # Publish the manifest last. Never emit or overwrite user preferences.
-        for name, contents in files.items():
-            target = output / name
-            temporary = output / (name + ".tmp")
-            temporary.write_bytes(contents)
-            temporary.replace(target)
+        directory = open_output_directory(output)
+        try:
+            # Reject old predictable temporaries and special final entries before
+            # changing anything. The manifest remains last in prepare()'s order.
+            for name in files:
+                checked_filename(name)
+                if output_entry(directory, name + ".tmp") is not None:
+                    raise ValueError(f"Refusing pre-existing theme temporary: {name}.tmp")
+                require_regular_output(directory, name)
+            for name, contents in files.items():
+                publish_output(directory, name, contents)
+        finally:
+            os.close(directory)
     return verify_folder(output)
 
 
