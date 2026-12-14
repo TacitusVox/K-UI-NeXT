@@ -1,0 +1,5 @@
+wrapper form alone (commit 1): rows that differ from 98e7183e: 502; READY 181
+   502 READY record 1b872102c042b8a9 stored True; log: Native reader: exit rule family 21 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C3BE080+12853152 ends 32 bytes past main RAM (1.01's last unit)
+D2 for family 5 and the row alone (commit 2): rows that differ from 98e7183e: 753; READY 181
+   753 READY record 943ba4775eecbf2a stored False; log: Native reader: exit rule family 21 | Native reader: data-word proof | Native reader: layout rule D2 | Native reader: controller pd 1.07 | Native reader: SDK pool 8C4A2880+11917216 ends 32 bytes past main RAM (1.01's last unit)
+both parts: each row equals the row of the part that reaches it, and the base elsewhere: True

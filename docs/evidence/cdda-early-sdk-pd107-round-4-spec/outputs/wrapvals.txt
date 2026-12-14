@@ -1,0 +1,3 @@
+the five words 8c210640 8c210644 8c210648 8c21064c 8c210650
+the table 8c210654 to 8c218654 (0x1000 entries of 8 bytes)
+the tail load reads the slot at 8c03563c, which holds 8c0d1b74

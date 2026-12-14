@@ -1,0 +1,6 @@
+# step0-run.sh's 753-nl-regs (emu_r3t, 753 without the lease): the registers at the first access of each
+# top-watch kind. The program counter is a copy routine; PR its caller. R4 and R5 are its pointers, R6
+# its count. Addresses and register values only.
+read first 32: pc 8c1616e0 pr 8c0f4a2e r4 ec000000 r5 0c000000 r6 3cffffff sp 8c00f330 step 338473792
+read past RAM: pc 8c1616e0 pr 8c0f4a2e r4 ed000000 r5 0d000000 r6 3cbfffff sp 8c00f330 step 359445312
+write first 32: pc 8c1616e4 pr 8c0f4a2e r4 0c000000 r5 2c000004 r6 34fffffe sp 8c00f330 step 1009562434

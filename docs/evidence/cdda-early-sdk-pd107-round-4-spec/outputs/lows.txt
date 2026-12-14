@@ -1,0 +1,10 @@
+502-nl: end "step limit" at 8c12888e, step 1500000000; before the call: stage window none, reader low none, other low 0c00c000 to 0c00e000; after the call: reader low none
+    top watch: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+502-l: end "step limit" at 8c0f5262, step 1500000000; before the call: stage window none, reader low none, other low 0c00c000 to 0c00e000; after the call: reader low none
+    top watch: read past RAM 0; read first 32 0; write past RAM 0; write first 32 0
+753-nl: end "an instruction the model does not know" at 8c1616e2, step 1011371998; before the call: stage window none, reader low none, other low 0c00c000 to 0c00e000; after the call: reader low 0c004000 to 0c008000
+    top watch: read past RAM 8 (first pc 8c1616e0, step 359445312); read first 32 8 (first pc 8c1616e0, step 338473792); write past RAM 0; write first 32 8 (first pc 8c1616e4, step 1009562434)
+753-l: end "an instruction the model does not know" at 8c1616e2, step 1011372162; before the call: stage window none, reader low none, other low 0c00c000 to 0c00e000; after the call: reader low 0c004000 to 0c008000
+    top watch: read past RAM 8 (first pc 8c1616e0, step 359445476); read first 32 8 (first pc 8c1616e0, step 338473956); write past RAM 0; write first 32 8 (first pc 8c1616e4, step 1009562598)
+753-l-cut: end "step limit" at 8c1616e0, step 1009500001; before the call: stage window none, reader low none, other low 0c00c000 to 0c00e000; after the call: reader low none
+    top watch: read past RAM 8 (first pc 8c1616e0, step 359445476); read first 32 8 (first pc 8c1616e0, step 338473956); write past RAM 0; write first 32 0

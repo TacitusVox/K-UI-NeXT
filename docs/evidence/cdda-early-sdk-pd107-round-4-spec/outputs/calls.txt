@@ -1,0 +1,32 @@
+== 502
+  base   entry 8c0d1b74 at step 12575236: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 5; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c0cf682)
+         entries 1; run ends: step limit at step 60000000
+  seed1  entry 8c0d1b74 at step 12575244: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 7; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c0cf682)
+         entries 1; run ends: jsr to a marked address at step 46390693
+  seed2  entry 8c0d1b74 at step 12575328: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 13; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c0cf682)
+         entries 1; run ends: jsr to a marked address at step 46469037
+  seed3  entry 8c0d1b74 at step 12575355: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 16; before it: stage window none, reader low none; marked-address stores 6 (0 to RAM, first 8c0cf682)
+         entries 1; run ends: jsr to a marked address at step 46572498
+  seed4  entry 8c0d1b74 at step 12575280: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 9; before it: stage window none, reader low none; marked-address stores 8 (2 to RAM, first 8c0cf682)
+         entries 1; run ends: jsr to a marked address at step 46690516
+  seed5  entry 8c0d1b74 at step 12575236: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 5; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c0cf682)
+         entries 1; run ends: jsr to a marked address at step 46726213
+  seed6  entry 8c0d1b74 at step 12575238: R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8; marked R4/R5/PR/SP 0/0/0/0; marked branches 6; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c0cf682)
+         entries 1; run ends: jsr to a marked address at step 46648573
+  the same call in all seven runs: yes
+== 753
+  base   entry 8c15e868 at step 15760732: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 5; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  seed1  entry 8c15e868 at step 15760789: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 10; before it: stage window none, reader low none; marked-address stores 6 (0 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  seed2  entry 8c15e868 at step 15760770: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 8; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  seed3  entry 8c15e868 at step 15760926: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 20; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  seed4  entry 8c15e868 at step 15760770: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 8; before it: stage window none, reader low none; marked-address stores 8 (0 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  seed5  entry 8c15e868 at step 15760731: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 5; before it: stage window none, reader low none; marked-address stores 8 (4 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  seed6  entry 8c15e868 at step 15760868: R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4; marked R4/R5/PR/SP 0/0/0/0; marked branches 16; before it: stage window none, reader low none; marked-address stores 6 (2 to RAM, first 8c15d422)
+         entries 1; run ends: step limit at step 60000000
+  the same call in all seven runs: yes

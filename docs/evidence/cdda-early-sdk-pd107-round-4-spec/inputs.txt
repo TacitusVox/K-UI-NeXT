@@ -1,0 +1,7 @@
+# The inputs of the pd 1.07 round 4 spec. The programs are the owner's, read in place and never stored here.
+# id, file, bytes, CRC-32 (as KUI/SURVEY/STREAM.TXT names a program), SHA-256; the disc's product, version and region.
+502 1ST_READ.BIN 1354688 34014C5F 0999de2bff940b3e2ac3a6861d66f5f41a275817f381a53c6279fb899724610f; HDR-0004 V1.001 J (GODZILLA GENERATIONS)
+753 1ST_READ.BIN 1678946 67EE1F51 b1d45e4b00d25bc8d037fe8f0a712aa94c23261cbc793af0a87c81facc647815; T17701M V1.006 J (MONACO GRAND PRIX RACING SIMULATION 2)
+# The reader K-UI reads (its word and lease), round 3's packaged copy:
+docs/evidence/cdda-early-sdk-pd107-round-3/retail-native-cdda-36dda6dc085a.kui 368584 9aab6ad6e7f6b7bed3bfc14f0346e230ead640aeb206276d9d7860976b6115d1
+# The source: 98e7183e (git archive), the accepted K-UI 98e7183e1f40 and reader 36dda6dc085a.

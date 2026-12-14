@@ -1,0 +1,12 @@
+== 502 Godzilla Generations: the wrapper's entry, the slot, the initializer, the word the start-up loads; the wrapper's body
+image 8c010000 to 8c15abc0 (1354688 bytes)
+8c0355a0: value (not an address); words naming it ['8c0102d4']; PC-relative loads of it []
+8c03563c: value 8c0d1b74; words naming it []; PC-relative loads of it ['8c0355d0->R3']
+8c0d1b74: value (not an address); words naming it ['8c03563c']; PC-relative loads of it []
+8c0102d4: value 8c0355a0; words naming it []; PC-relative loads of it ['8c01021a->R1']
+branches into 8c0355a0-8c0355d6: ['8c0355cc -> 8c0355be']
+== 753 Monaco Grand Prix Racing Simulation 2 (J): the slot, the initializer, the controller API
+image 8c010000 to 8c1a9e62 (1678946 bytes)
+8c0f48d4: value 8c15e868; words naming it []; PC-relative loads of it ['8c0f4814->R2']
+8c15e868: value (not an address); words naming it ['8c0f48d4']; PC-relative loads of it []
+8c15e204: value (not an address); words naming it ['8c0f48f8']; PC-relative loads of it []
