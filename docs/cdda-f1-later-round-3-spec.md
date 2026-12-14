@@ -18,6 +18,10 @@ The records named the strongest model for this round's design study
 model, as asked. Section 9 says what the owner may want reviewed before
 the build.
 
+**Amended 14 December 2026** (section 0): the base is now round 1b's
+pair, and step 0 runs the standing first-submission lock check. Where
+section 0 and a later section differ, section 0 holds.
+
 Tags: [program] read in the owner's programs, by the start-up model or
 by hand (addresses and short facts only); [code] this repository's
 source at `e3690f64`, round 1's delivered K-UI (the main branch's head
@@ -111,6 +115,92 @@ count; [estimate]; [inference]; [design] a choice made here.
 - **Estimate**: step 0 again at the build (host), one build, one console
   round; 0 or 1 fix round. No part of the design is judged to need the
   strongest model (section 9).
+
+## 0. Amendment, 14 December 2026: the base after rounds 2 and 1b, and step 0's lock check
+
+Rounds 1, 2 and 1b were run and accepted after this spec was written
+[record: `accepted-progress.md`]. This section updates the spec to the
+new base. It changes no rule of section 3.
+
+- **The base** (replaces section 1's first item and check 1's bytes).
+  K-UI `8eec1e9b3db7` (boot.kui and runtime.kui identical, 3,897,416
+  bytes, SHA-256
+  `52ca41c5724d2ac09ba7fe2143361cd1b00cccafab85b3183350460c1c79038d`,
+  payload CRC32 `D04F8233`) with the CD music reader `ccc4bb8af0f3`
+  (371,516 bytes, SHA-256
+  `815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267`,
+  payload CRC32 `2FDD2C84`, word `0xFD8003FF`, lease 0x47000), source
+  `8eec1e9b`, accepted 14 December [record:
+  [cdda-f1-later-round-1b-delivery.md](cdda-f1-later-round-1b-delivery.md)].
+  Below it, round 2's accepted pair `31305dc93085` with `76ed0379abc9`.
+- **The recipe** (replaces section 1's "how this round stacks"): round
+  1b's reader recipe (round 2's with `TOY_EARLY_P2_FORM2=1`, `build.sh
+  new`; [evidence](evidence/cdda-f1-later-round-1b/build.sh)) plus
+  `TOY_LATE_ROUTE=1`. K-UI: round 1b's K-UI plus this round's table, rows
+  and check. **The word** is `0xFD8003FF` plus bit 25: `0xFF8003FF`
+  (section 3.6's `0xFE0003FF` was round 1's base plus bit 25).
+- **Round 1's condition is met.** The zero tail held on the console:
+  Star Wars Demolition ×2 and Vigilante 8: Second Offense ×2 play
+  [console]. Dave Mirra stays in this round. Like round 1's zero-tail
+  rows, Dave Mirra's records are not stored, so each launch hashes its
+  prefix again; on the console that start is slower (round 1b's
+  evidence) [console, inference].
+- **Check 2** (switch off) compares against `ccc4bb8af0f3`'s bytes:
+  the reader built by round 1b's recipe without `TOY_LATE_ROUTE` gives
+  `815e1f0d…5267` exactly.
+- **Check 4's counts.** With the new K-UI and the word `0xFF8003FF`,
+  exactly 1284, 1285, 206 and 207 go from UNSUPPORTED to READY, and 425
+  stays READY with the new log line. Round 1b's harness counted READY
+  191 [count: its check 4]; after this round 195. With `0xFD8003FF` or
+  the withdraw value 0, the four stay UNSUPPORTED and 425 is UNSUPPORTED
+  (190). Every other row equals round 1b's, rounds 2's and 1b's rows
+  among them.
+- **Step 0 adds the standing lock check** (round 1b's spec, section 5,
+  "The standing check: the first submission on the model"). Step 0 runs
+  it for each of the five, and for the controls Monaco Grand Prix (US,
+  17701N) and POD SpeedZone (US):
+  1. The model runs to the Maple initializer's return (the record's
+     Maple call + 4), with the lock cell and the lock byte watched. It
+     takes a dump there, and one at the driver initializer's entry.
+  2. The worker's proof and every term run on that dump with the
+     round's record and the lease payload (round 1b's diagnosis
+     `lockcheck.c` and `terms.c`).
+  3. It passes when:
+     - the lock cell holds the record family's lock pointer and the
+       manager cell holds the record's initial manager;
+     - the proof answers neither POINTER (−3) nor CONFLICT (−5);
+     - every refusing term is one the submission sets (STATE is
+       expected).
+  4. A family 1 or 3 record also gets the gate's words at the
+     initializer's entry.
+  5. The census guard: over the 426, the round adds no READY record
+     whose driver keeps a cached lock pointer while its program stores
+     the P2 alias into that lock cell. After this round: 780 only, as
+     after round 1b.
+  **Stop rule:** as section 5's step 0: if the lock check refuses for a
+  program, stop and ask; both pressings of a game wait together if the
+  cause is shared. The late route bind (3.5) runs at the first
+  take-over, after the Maple initializer, so this check does not depend
+  on it [inference].
+- **The stage's window.** Round 1b's stage ends at `8CED6F08` [record].
+  With this round's +4,620 bytes it would end near `8CED8114`
+  [estimate]. That is above `8CED8000`, where this study's step 0 ran
+  (3.9). So step 0 and check 6 must run at the build's real stage end,
+  as section 5 already says. Check 6 compares round 1b's end with the
+  new one over all READY records.
+- **Room** (replaces 3.12's K-UI line and stop rule for K-UI). Round
+  1b's K-UI has 160 bytes left in its first segment below `8C21E000`
+  [record]. This round's K-UI part, about +1 KB, does not fit in that
+  gap. Whether the gap is a real limit is being studied separately in
+  `docs/cdda-f1-later-round-3-room.md`. The build waits for that
+  study's answer. The stage, worker and front-page stop rules of 3.12
+  stand, measured from round 1b's reader.
+- **Section 1's conditions** become:
+  1. done (rounds 1 and 1b accepted);
+  2. as written;
+  3. rebuild round 1b's pair and confirm the bytes above;
+  4. step 0 with the lock check;
+  5. the room study's answer, applied to 3.12.
 
 ## 1. Baseline and scope
 
