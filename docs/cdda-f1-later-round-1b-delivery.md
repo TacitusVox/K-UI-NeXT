@@ -167,3 +167,11 @@ from the copied root before each disc (not Restart K-UI). Bring back
   by pinned SHA-256.
 - The 1.5 KiB room target: missed on both sides (above); not reduced
   further, as no further reduction was named.
+
+## Independent read, 14 December 2026
+
+One independent read of the two source commits (`b08fa3dc`, `ccc4bb8a`), in a separate session at high effort, read-only. **No high or medium defect.** The code does what spec 3.2 to 3.5 says: the second form's 53 words and 22 loads cover all 75 halfwords of the 0x96-byte head; its triggers do not overlap the first form's; the schema and replay take the new path only for family 3 with load = call − 2, so other programs' stored records (MDK2's included) do not change; admission needs ALLOWED=1, the combined reader and bit 23; the three size reductions match the prototype in behaviour; refusing 1398 is right (as family 2 it would carry the same wrong cached-lock claim). Low notes, not fixed in this round:
+
+1. `tests/test_games_native_witness.py:35`: the whole-file pin of `vmu_native_discovery.c` no longer matches (`0e59d65f` → `493179e6`); the known earlier failure at line 263 hides it.
+2. The K-UI discovery switch applies to every K-UI route, so 1398's refusal also reaches the physical-disc VMU preflight (`disc_vmu_launcher.c:135`) and Virtual VMU On; neither was measured. Most likely only the disc preflight's log text changes.
+3. The disc preflight has no check like `kui_native_reader_admits_sdk_proof`. No program reaches it today; a future second-form program whose call the generic proof finds would stop after the bootstrap, not before launch.
