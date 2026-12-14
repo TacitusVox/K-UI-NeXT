@@ -1,0 +1,12 @@
+<scratch>/wt-base:
+  the Maple discovery                  0e59d65f37f8908787fedbb5397d83dccbc73bb1929a38581118d96b60684a72 holds True
+  the program extent                   a8d5ac9b47f962e86811640d5b6149e84fb56e29e271359cd20a7c918bac2900 holds True
+  the layout step                      23f5ba568654f9134d994ad0055e0a84d5c405b53165af4d02971e82f28f9b7d holds False (its value at 87157b67: True)
+  the stage's check                    699bea267e9570ef9b735c99dbbf5791bd4786da6e5783a1f9385d6dcaa859a5 holds True
+  the stage's relay up to its check    2a224d12587f8eee2af550d499a411818b460a750a52c2b3adc43a4d16666812 holds False
+<scratch>/wt-c5:
+  the Maple discovery                  0e59d65f37f8908787fedbb5397d83dccbc73bb1929a38581118d96b60684a72 holds True
+  the program extent                   a8d5ac9b47f962e86811640d5b6149e84fb56e29e271359cd20a7c918bac2900 holds True
+  the layout step                      23f5ba568654f9134d994ad0055e0a84d5c405b53165af4d02971e82f28f9b7d holds False (its value at 87157b67: True)
+  the stage's check                    699bea267e9570ef9b735c99dbbf5791bd4786da6e5783a1f9385d6dcaa859a5 holds True
+  the stage's relay up to its check    49653014df2f1bc3dd1ac20990265a4fa822df85b55e83467a2027ea26885a02 holds False

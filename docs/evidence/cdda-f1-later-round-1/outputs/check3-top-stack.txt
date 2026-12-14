@@ -1,0 +1,30 @@
+# check 3: python3 tests/test_native_top_stack.py at e3690f64 (host mode)
+PASS the top window on the host (26 installer cases, 16 reserve cases and 13 put-back cases, 432 with the aliases)
+PASS mutation fails: top window low end 4 lower (21 cases, first: top, 4 below 0cff00fc 0c313760)
+In file included from /tmp/tmpxfw4poix/top.c:3:
+/tmp/tmpxfw4poix/kui/native_top_stack.h:36:1: error: static assertion failed: "The reserve\'s margin must hold the hook\'s frame and include today\'s top window"
+   36 | _Static_assert(KUI_NATIVE_TOP_STACK_RESERVE_MARGIN>=52u+4u &&
+      | ^~~~~~~~~~~~~~
+     and with KUI_NATIVE_ZERO_TAIL the static assertion refuses it
+PASS mutation fails: top window low end 4 higher (18 cases, first: top low end 0cff0100 0c313760)
+PASS mutation fails: top window high end 4 lower (18 cases, first: top high end 0d000000 0c313760)
+PASS mutation fails: top window high end 4 higher (21 cases, first: top, 4 above 0d000004 0c313760)
+PASS mutation fails: pool end 32 higher (18 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+In file included from /tmp/tmpt5th_2lw/top.c:3:
+/tmp/tmpt5th_2lw/kui/native_top_stack.h:36:1: error: static assertion failed: "The reserve\'s margin must hold the hook\'s frame and include today\'s top window"
+   36 | _Static_assert(KUI_NATIVE_TOP_STACK_RESERVE_MARGIN>=52u+4u &&
+      | ^~~~~~~~~~~~~~
+     and with KUI_NATIVE_ZERO_TAIL the static assertion refuses it
+PASS mutation fails: pool-end rule dropped (45 cases, first: pool ends 32 past it 0cfffe6c 0c010000)
+PASS mutation fails: pool start bound dropped (18 cases, first: pool starts above the relay top 0cfffe6c 0cff0004)
+PASS mutation fails: pool start alias kept (30 cases, first: UT 0cfffe6c 8c313760)
+PASS mutation fails: stack alias kept (66 cases, first: IP low end 8c008100 0c313760)
+PASS mutation fails: alignment dropped (30 cases, first: IP, unaligned 0c00ed02 0c313760)
+PASS mutation fails: IP window dropped from the installers (45 cases, first: IP low end 0c008100 0c313760)
+PASS mutation fails: top window dropped from the put-back (9 cases, first: put-back UT 0cfffe6c)
+PASS mutation fails: put-back always takes the top window (30 cases, first: put-back IP 0c00f000)
+PASS mutation fails: reserve margin 4 lower (9 cases, first: reserve 4 bytes short of the margin 0cffff78 0c392bc0)
+PASS mutation fails: reserve stack window dropped (27 cases, first: reserve stack 4 below the top window 0cff00fc 0c010000)
+PASS mutation fails: reserve pool start bound dropped (9 cases, first: reserve a pool above the stack 0cfff000 0cfff800)
+PASS mutation fails: reserve stack alias kept (24 cases, first: reserve 4 bytes short of the margin 8cffff78 0c392bc0)
+rc=0

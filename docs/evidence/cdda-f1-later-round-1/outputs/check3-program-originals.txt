@@ -1,0 +1,7 @@
+# check 3: tests/test_vmu_native_program.c with the switch (the runner's zerotail state), built at e3690f64, on the four originals at their prefixes (read in place)
+  Zero tail: the authored image passes; each condition broken alone refuses
+  Zero tail: 1399-T13002D-VIGILANTE-8-SECOND-OFFENSE/1ST_READ.BIN source=3531172 prefix=3400128
+  Zero tail: 1400-T13002N-VIGILANTE-8-SECOND-OFFENSE/1ST_READ.BIN source=3530372 prefix=3399328
+  Zero tail: 1232-T13010D-05-STAR-WARS-DEMOLITION/1ST_READ.BIN source=3812260 prefix=3681216
+  Zero tail: 1233-T23003N-STAR-WARS-DEMOLITION/1ST_READ.BIN source=3813220 prefix=3682176
+Native program extent: 69729 checks passed
