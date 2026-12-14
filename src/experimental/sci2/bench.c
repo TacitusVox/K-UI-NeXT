@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI SCI2 by TacitusVox. Standalone, read-only comparison on a spare card.
- * The legacy SCI/KOS adaptation is linked only as the reference reader.
+ * K-UI SCI2 by TacitusVox. Standalone comparison on a spare card.
+ * The legacy SCI/KOS adaptation handles the baseline and the final TXT save.
  */
 #include <kos.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 #include "kui/storage_policy.h"
+#include "kui/clock_platform.h"
+#include "sci_sd_storage.h"
+#include "save.h"
 #include "sci_sd_bus.h"
 #include "media.h"
 #include "sample.h"
@@ -21,6 +24,19 @@ static struct sci2_reader reader;
 static _Alignas(32) uint32_t data[SAMPLE_BYTES / 4];
 static uint32_t period, first, max_gap, fallback;
 static uint64_t capacity;
+static bool quarantined;
+static char report[SCI2_REPORT_BYTES];
+static size_t used;
+
+static void record(const char *fmt, ...) {
+    if (used >= sizeof report) return;
+    va_list args;
+    va_start(args, fmt);
+    int n = vsnprintf(report + used, sizeof report - used, fmt, args);
+    va_end(args);
+    if (n < 0 || (size_t)n >= sizeof report - used) used = sizeof report;
+    else used += (size_t)n;
+}
 
 static void line(unsigned row, const char *fmt, ...) {
     char text[49];
@@ -28,8 +44,8 @@ static void line(unsigned row, const char *fmt, ...) {
     va_start(args, fmt);
     vsnprintf(text, sizeof text, fmt, args);
     va_end(args);
-    size_t used = strlen(text);
-    memset(text + used, ' ', 48 - used);
+    size_t len = strlen(text);
+    memset(text + len, ' ', 48 - len);
     text[48] = 0;
     bfont_draw_str(vram_s + (24 + row * 24) * 640 + 32, 640, true, text);
 }
@@ -89,6 +105,43 @@ static int reference_read(void *ctx, uint32_t lba, size_t n, uint8_t *out) {
         n -= run;
     }
     return 0;
+}
+
+static int reference_write(void *ctx, uint32_t lba, size_t n, const uint8_t *src) {
+    if (!n || n > UINT32_MAX / 512u) return -1;
+    return kui_sci_sd_write(ctx, lba, (uint32_t)n, src) == KUI_LOADER_SD_OK &&
+           kui_sci_sd_healthy() ? 0 : -1;
+}
+
+static int reference_sync(void *ctx) {
+    return kui_sci_sd_sync(ctx) == KUI_LOADER_SD_OK && kui_sci_sd_healthy() ? 0 : -1;
+}
+
+/* Acquire a fresh reference lease only after the measurements. A quarantined
+ * port can still own DMA memory, so no other driver may try to reclaim it. */
+static const char *save_report(char path[SCI2_PATH_BYTES]) {
+    if (quarantined || port.poisoned || port.active) return "SCI quarantined";
+    if (!capacity || kui_storage_boot_transport(&boot_marker) != KUI_STORAGE_SCI)
+        return "SCI card unavailable";
+    if (used >= sizeof report) return "Report too long";
+
+    struct kui_loader_sd card;
+    const char *err = open_reference(&card);
+    if (err) return err;
+    struct kui_media_ops media = {.ctx = &card, .blocks = blocks, .read = reference_read,
+                                  .write = reference_write, .sync = reference_sync};
+    if (card.blocks != capacity) err = "Card capacity changed";
+    if (!err && first) {
+        uint32_t mapped;
+        if (sci2_sample_lba(&media, &mapped) || mapped != first)
+            err = "Cannot confirm sample";
+    }
+    if (!err) {
+        kui_clock_start(NULL);
+        err = sci2_save(&media, report, path);
+    }
+    close_reference(&card);
+    return err;
 }
 
 static const char *find_sample(void) {
@@ -158,7 +211,11 @@ static const char *measure(bool candidate, bool scattered, uint32_t *time_us) {
             err = sci2_sample_lba(&media, &mapped);
             if (!err && mapped != first) err = "SCI2 sample LBA mismatch";
         }
-        if (!sci2_sh4_close(&port)) err = sci2_sh4_fault(&port);
+        quarantined = card.poisoned;
+        if (!sci2_sh4_close(&port)) {
+            quarantined = true;
+            err = sci2_sh4_fault(&port);
+        }
     } else {
         kui_sci_sd_stats_get(&after);
         close_reference(&ref);
@@ -170,6 +227,7 @@ static const char *measure(bool candidate, bool scattered, uint32_t *time_us) {
     for (unsigned i = 0; i < SAMPLE_BYTES / 4; ++i) {
         if (data[i] != (i + 1u) * UINT32_C(0x9e3779b1)) {
             line(13, "First mismatch at byte %u", i * 4u);
+            record("First mismatch at byte %u\r\n", i * 4u);
             return "Fixture mismatch";
         }
     }
@@ -190,6 +248,9 @@ static const char *run(void) {
     if (err) return err;
     line(2, "LBA %u   TMU2 %u Hz", first, period);
     line(3, "          K-UI     SCI2   SCI2 us    First");
+    record("Sample LBA %u, TMU2 %u Hz, CRC16 on, stock clock\r\n"
+           "1 MiB per verified pass. 32KiB step visits 32 chunks in strides of 13.\r\n"
+           "Pair  Pattern     Reader  Time_us     KiB/s\r\n", first, period);
     bool reached = true;
     for (unsigned pair = 0; pair < PAIRS; ++pair) {
         uint32_t us[2] = {0};
@@ -199,7 +260,15 @@ static const char *run(void) {
             line(11, "Pair %u/%u  Reading via %s...", pair + 1, PAIRS,
                  which ? "SCI2" : "K-UI");
             err = measure(which, scattered, &us[which]);
-            if (err) return err;
+            if (err) {
+                record("Stopped at pair %u, %s, %s\r\n", pair + 1,
+                       scattered ? "32 KiB scattered" : "1 MiB sequential",
+                       which ? "SCI2" : "K-UI");
+                return err;
+            }
+            record("%4u  %-10s  %s  %9u  %8u\r\n", pair + 1,
+                   scattered ? "32KiB step" : "1MiB seq", which ? "SCI2" : "K-UI",
+                   us[which], 1024000000u / us[which]);
         }
         uint32_t base = 1024000000u / us[0], rate = 1024000000u / us[1];
         line(4 + pair, "%s %u   %5u    %5u   %7u    %s",
@@ -209,21 +278,31 @@ static const char *run(void) {
     }
     line(11, "12 passes verified. Max fill gap %u bytes", max_gap);
     line(12, "Timed PIO blocks %u   Target %u KiB/s", fallback, TARGET);
-    line(14, "%s", reached && !fallback ? "PASS  4/4 sequential wins at target"
-                                         : "Verified data. Speed target unproven.");
+    const char *result = reached && !fallback ? "PASS  4/4 sequential wins at target"
+                                              : "Verified data. Speed target unproven.";
+    line(14, "%s", result);
+    record("12 passes verified. %s\r\n", result);
     return NULL;
 }
 
 int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
-    line(0, "K-UI   SCI2   %s   Read only", SCI2_BUILD);
+    line(0, "K-UI   SCI2   %s   Auto TXT", SCI2_BUILD);
+    record("K-UI SCI2 benchmark %s   Target %u KiB/s\r\n", SCI2_BUILD, TARGET);
     line(1, "Stock clock   CRC16 on   Rates in KiB/s");
     const char *err = run();
     if (err) {
         line(12, "SCI2 bursts %u   Max gap %u", reader.bursts, reader.max_gap);
         line(14, "STOP  %s", err);
+        record("STOP  %s\r\nSCI2 bursts in last request %u\r\n", err, reader.bursts);
     }
-    line(16, "Photograph screen. Power off to finish.");
+    record("Timed SCI2 PIO blocks %u, max fill gap %u bytes\r\n", fallback, max_gap);
+    line(16, "Saving TXT... Keep power on.");
+    char path[SCI2_PATH_BYTES];
+    const char *save_error = save_report(path);
+    if (save_error) line(16, "No TXT  %s", save_error);
+    else line(16, "Saved  %s", path + 2);
+    line(17, "Power off before removing the card.");
     for (;;) thd_sleep(1000);
 }

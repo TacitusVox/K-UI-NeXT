@@ -6,9 +6,10 @@ SCI2_DIST := dist
 SCI2_BUILD := $(shell git rev-parse HEAD | cut -c1-12)
 SCI2_ELF := $(SCI2_OUT)/sci2.elf
 SCI2_OBJS := $(addprefix $(SCI2_OUT)/,bench.o reader.o card.o sh4.o sample.o \
-             sci_sd_bus.o sd_reader.o storage_policy.o boot_volume.o data.o)
+             sci_sd_bus.o sd_reader.o storage_policy.o boot_volume.o data.o \
+             save.o sci_sd_storage.o diskio.o clock.o clock_platform.o ff.o ffunicode.o)
 SCI2_FLAGS := -std=c11 -Wall -Wextra -Werror -MMD -MP -ffunction-sections -fdata-sections \
-              -Iinclude -Isrc/loader -DKUI_ON_CONSOLE=1
+              -Iinclude -Isrc/loader -Isrc/dreamcast -Ifatfs/source -DKUI_ON_CONSOLE=1
 
 .PHONY: all package force-build-id
 all: $(SCI2_ELF)
@@ -26,7 +27,11 @@ $(SCI2_OUT)/bench.o: SCI2_FLAGS += -DSCI2_BUILD='"$(SCI2_BUILD)"'
 # Match the K-UI baseline's fast CRC16 path.
 $(SCI2_OUT)/sd_reader.o: SCI2_FLAGS += -DKUI_RETAIL_FAST_IO=1
 
-vpath %.c $(SCI2_SRC) src/loader src/core
+vpath %.c $(SCI2_SRC) src/loader src/core src/dreamcast fatfs/source
+$(SCI2_OUT)/clock_platform.o: src/dreamcast/clock.c Makefile.sci2
+	@mkdir -p $(@D)
+	kos-cc $(SCI2_FLAGS) -c $< -o $@
+
 $(SCI2_OUT)/%.o: %.c Makefile.sci2
 	@test -n "$(KOS_BASE)" || { echo "Run source .deps/kos/environ.sh first"; exit 1; }
 	@mkdir -p $(@D)
@@ -39,7 +44,7 @@ HOST_CC ?= cc
 HOST_FLAGS := -std=c11 -Wall -Wextra -Werror -Wpedantic -O1 -g -Iinclude -I$(SCI2_SRC) \
               -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie
 .PHONY: test
-# No heap in these models. LeakSanitizer cannot run inside a traced executor.
+# LeakSanitizer cannot run inside a traced executor.
 test: export ASAN_OPTIONS ?= detect_leaks=0
 test:
 	@mkdir -p $(SCI2_OUT)
@@ -52,3 +57,8 @@ test:
 	        $(SCI2_SRC)/card.c $(SCI2_SRC)/reader.c -o $(SCI2_OUT)/test_reader_$$n; \
 	    $(SCI2_OUT)/test_reader_$$n; \
 	done
+	@sed 's/^#define FF_USE_MKFS 0/#define FF_USE_MKFS 1/' fatfs/source/ffconf.h > $(SCI2_OUT)/ffconf.h
+	$(HOST_CC) $(HOST_FLAGS) -Ifatfs/source -include $(SCI2_OUT)/ffconf.h \
+	    tests/test_sci2_save.c $(SCI2_SRC)/save.c src/core/diskio.c src/core/data.c src/core/clock.c src/core/boot_volume.c \
+	    fatfs/source/ff.c fatfs/source/ffunicode.c -o $(SCI2_OUT)/test_save
+	$(SCI2_OUT)/test_save

@@ -67,24 +67,30 @@ def sample():
 
 def instructions(build):
     return f"""K-UI SCI2 by TacitusVox | experimental build {build}
-Separate feature/kui-sci-driver branch only. This runs a standalone read test.
+Standalone read test with automatic TXT capture on feature/kui-sci-driver.
 
-1. Use an empty spare FAT32 or exFAT SD card. Keep your regular K-UI card
-   aside. If asked to replace a file, cancel and use an empty card.
-2. Extract the entire ZIP to the card root. Check for /KUI/boot.kui,
-   /KUI/runtime.kui and /KUI/SCI2/SAMPLE.BIN. The sample must occupy a
-   single contiguous 1 MiB extent. If the test reports fragmentation,
-   extract the original ZIP onto another empty spare card.
+1. Use a spare FAT32 or exFAT card. Keep your regular K-UI card aside.
+   The benchmark occupies both GUI filenames.
+2. Extract the ZIP to the root of an empty spare card. If updating the
+   previous SCI2 diagnostic card, replace its two .kui files and keep
+   /KUI/SCI2/SAMPLE.BIN. Its contents are unchanged. The 1 MiB sample
+   must be contiguous. Keep the KUI/SCI2 directory and old reports.
 3. With the Dreamcast powered off, fit the spare card to the SCI adapter,
    remove other storage adapters and insert your existing K-UI boot CD.
    Cold boot from the CD. The test starts automatically. No buttons needed.
-4. Confirm SCI and build {build} on screen. Photograph the entire final
-   screen, including any errors. It stays visible until you switch off.
-   Power off before removing the spare card or restoring your regular card.
+4. Confirm build {build}. Wait until Saved and a filename appear.
+   Power off before removing the card. Send the TXT named on screen.
+   The first report is /KUI/SCI2/FAT32-0001.TXT or /KUI/SCI2/EXFAT-0001.TXT.
+   Each run uses a free number. You can use the same ZIP on both cards.
+
+Both drivers read the same sample. After timing ends, K-UI writes a new
+temporary report, checks every byte and renames it to TXT. A stopped test
+can still produce a useful report. Ignore .TMP files. If the screen says
+No TXT, type the STOP and No TXT messages. No picture is needed.
 
 The new card contains the files listed in INVENTORY.txt. Your regular card
 and all its files stay untouched. No saved banks, selectors, updater or user
-data are needed. KallistiOS credits and license terms are in LICENSES/.
+data are needed. KallistiOS and FatFs notices are in LICENSES/.
 The SCI/SD baseline includes adaptations by K-UI contributors (2026) of
 work by Ruslan Rostovtsev (2023, 2025), Lawrence Sebald (2012, 2013),
 Paul Cercueil (2023, 2024), Megan Potter (2000-2002) and Falco Girgis (2023).
@@ -106,17 +112,18 @@ def package(elf, dist):
     files[SAMPLE] = sample()
     files["README.txt"] = instructions(build)
     files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
+    files["LICENSES/LICENSE.FatFs"] = (ROOT / "LICENSES/LICENSE.FatFs").read_bytes()
     files["LICENSES/LICENSE.KOS"] = (ROOT / "LICENSES/LICENSE.KOS").read_bytes()
     files["LICENSES/AUTHORS.KOS"] = (Path(os.environ["KOS_BASE"]) / "AUTHORS").read_bytes()
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
-             "Retained on spare card: none. Regular card: all files retained.",
+             "Keep previous SCI2 reports. Use a dedicated test card.",
              "Added files (SHA-256, bytes, path) plus INVENTORY.txt"]
     lines.extend(f"{sha256(data).hexdigest()}  {len(data):8d}  {path}" for path, data in files.items())
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    name = f"KUI-SCI2-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
+    name = f"KUI-SCI2-TXT-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:
         archive = Path(tmp) / name
