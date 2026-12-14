@@ -180,6 +180,18 @@ python3 tools/pack_theme.py build my-theme.json staging/KUI/themes/my-theme
 python3 tools/pack_theme.py verify staging/KUI/themes/my-theme
 ```
 
+New source names and authors use ASCII words separated by single spaces;
+letters, digits, periods, underscores and hyphens are accepted. This keeps
+command substitutions and shell control or redirection syntax out of generated
+assignments while existing hand-authored manifests retain the runtime's
+printable-ASCII compatibility.
+The build command creates missing ordinary directories and safely updates an
+existing ordinary output folder. It refuses symlinked output path components,
+symlink or special final files, and pre-existing legacy `<name>.tmp` entries.
+Each generated file is published through a new exclusive temporary file in the
+opened output directory, and unrelated files such as saved preferences remain
+untouched.
+
 To stage the seven factory themes and three banners for a full release, run
 `python3 tools/pack_theme.py stage-all --managed staging/KUI/assets/themes`.
 The SD ZIP and full KUP use the same files. The command verifies the tracked
