@@ -8,22 +8,35 @@ SCI2_ELF := $(SCI2_OUT)/sci2.elf
 SCI2_OBJS := $(addprefix $(SCI2_OUT)/,bench.o reader.o card.o sh4.o sample.o \
              sci_sd_bus.o sd_reader.o storage_policy.o boot_volume.o data.o \
              save.o sci_sd_storage.o diskio.o clock.o clock_platform.o ff.o ffunicode.o)
+TX_ELF := $(SCI2_OUT)/sci2-write.elf
+TX_OBJS := $(filter-out $(SCI2_OUT)/bench.o,$(SCI2_OBJS)) \
+           $(addprefix $(SCI2_OUT)/,tx_console.o write_bench.o scratch.o)
 SCI2_FLAGS := -std=c11 -Wall -Wextra -Werror -MMD -MP -ffunction-sections -fdata-sections \
               -Iinclude -Isrc/loader -Isrc/dreamcast -Ifatfs/source -DKUI_ON_CONSOLE=1
 
-.PHONY: all package force-build-id
+.PHONY: all package write write-package force-build-id
 all: $(SCI2_ELF)
 
 package: $(SCI2_ELF)
 	python3 tools/package_sci2.py $< $(SCI2_DIST)
 
+write: $(TX_ELF)
+
+write-package: $(TX_ELF)
+	python3 tools/package_sci2.py --write $< $(SCI2_DIST)
+
 $(SCI2_ELF): $(SCI2_OBJS)
+$(TX_ELF): $(TX_OBJS)
+$(SCI2_ELF) $(TX_ELF):
 	kos-cc -o $@ $^ -Wl,--gc-sections,-Map,$(@:.elf=.map)
 	python3 tools/record_build.py $@
 
 # Refresh the ID shown on screen after a commit, even if bench.c did not change.
 $(SCI2_OUT)/bench.o: force-build-id
-$(SCI2_OUT)/bench.o: SCI2_FLAGS += -DSCI2_BUILD='"$(SCI2_BUILD)"'
+$(SCI2_OUT)/tx_console.o: $(SCI2_SRC)/bench.c Makefile.sci2 force-build-id
+	@mkdir -p $(@D)
+	kos-cc $(SCI2_FLAGS) -DSCI2_WRITE_TEST=1 -c $< -o $@
+$(SCI2_OUT)/bench.o $(SCI2_OUT)/tx_console.o: SCI2_FLAGS += -DSCI2_BUILD='"$(SCI2_BUILD)"'
 # Match the K-UI baseline's fast CRC16 path.
 $(SCI2_OUT)/sd_reader.o: SCI2_FLAGS += -DKUI_RETAIL_FAST_IO=1
 
@@ -37,12 +50,14 @@ $(SCI2_OUT)/%.o: %.c Makefile.sci2
 	@mkdir -p $(@D)
 	kos-cc $(SCI2_FLAGS) -c $< -o $@
 
--include $(SCI2_OBJS:.o=.d)
+-include $(sort $(SCI2_OBJS:.o=.d) $(TX_OBJS:.o=.d))
 
 # The model runs with no KOS, console, or access to physical storage.
 HOST_CC ?= cc
 HOST_FLAGS := -std=c11 -Wall -Wextra -Werror -Wpedantic -O1 -g -Iinclude -I$(SCI2_SRC) \
               -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie
+FAT_LIBS := src/core/diskio.c src/core/data.c src/core/clock.c src/core/boot_volume.c \
+            fatfs/source/ff.c fatfs/source/ffunicode.c
 .PHONY: test
 # LeakSanitizer cannot run inside a traced executor.
 test: export ASAN_OPTIONS ?= detect_leaks=0
@@ -52,12 +67,18 @@ test:
 	$(SCI2_OUT)/test_sh4
 	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_card.c $(SCI2_SRC)/card.c -o $(SCI2_OUT)/test_card
 	$(SCI2_OUT)/test_card
+	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_writer.c $(SCI2_SRC)/card.c -o $(SCI2_OUT)/test_writer
+	$(SCI2_OUT)/test_writer
+	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_write_bench.c $(SCI2_SRC)/write_bench.c -o $(SCI2_OUT)/test_write_bench
+	$(SCI2_OUT)/test_write_bench
 	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_reader.c $(SCI2_SRC)/card.c $(SCI2_SRC)/reader.c -o $(SCI2_OUT)/test_reader
 	$(SCI2_OUT)/test_reader
 	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_plan.c -o $(SCI2_OUT)/test_plan
 	$(SCI2_OUT)/test_plan
 	@sed 's/^#define FF_USE_MKFS 0/#define FF_USE_MKFS 1/' fatfs/source/ffconf.h > $(SCI2_OUT)/ffconf.h
 	$(HOST_CC) $(HOST_FLAGS) -Ifatfs/source -include $(SCI2_OUT)/ffconf.h \
-	    tests/test_sci2_save.c $(SCI2_SRC)/save.c src/core/diskio.c src/core/data.c src/core/clock.c src/core/boot_volume.c \
-	    fatfs/source/ff.c fatfs/source/ffunicode.c -o $(SCI2_OUT)/test_save
+	    tests/test_sci2_save.c $(SCI2_SRC)/save.c $(FAT_LIBS) -o $(SCI2_OUT)/test_save
 	$(SCI2_OUT)/test_save
+	$(HOST_CC) $(HOST_FLAGS) -Ifatfs/source -include $(SCI2_OUT)/ffconf.h \
+	    tests/test_sci2_scratch.c $(SCI2_SRC)/scratch.c $(FAT_LIBS) -o $(SCI2_OUT)/test_scratch
+	$(SCI2_OUT)/test_scratch

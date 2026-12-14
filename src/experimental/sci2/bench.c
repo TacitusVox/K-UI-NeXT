@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * K-UI SCI2 by Michael Goers (TacitusVox)
  * Standalone comparison on a spare card.
- * The legacy SCI/KOS adaptation handles the baseline and the final TXT save.
+ * The existing SCI/KOS adapter handles the baseline and all file management.
  */
 #include <kos.h>
 #include <stdarg.h>
@@ -19,6 +19,9 @@
 KOS_INIT_FLAGS(INIT_IRQ | INIT_NO_DCLOAD | INIT_QUIET);
 static volatile struct kui_storage_boot_marker boot_marker = KUI_STORAGE_BOOT_INITIALIZER;
 
+#ifdef SCI2_WRITE_TEST
+#include "write_bench.h"
+#else
 enum reader_mode { KUI, BURSTS, STREAM };
 struct trial {
     enum reader_mode mode;
@@ -52,13 +55,14 @@ struct result {
     struct latency call, audio;
 };
 static struct candidate results[TRIALS];
-static struct sci2_sh4 port;
 static struct sci2_reader reader;
 static _Alignas(32) uint8_t slots[SCI2_SLOT_BYTES(CAP) + 32];
 /* Diagnostic storage only. This keeps verification and sorting out of the
  * measurement and gives each completed read its own destination. */
 static timer_val_t stamp[VISITS * 2 + 1];
 static _Alignas(32) uint32_t data[SAMPLE_BYTES / 4];
+#endif
+static struct sci2_sh4 port;
 static uint32_t period, first;
 static uint64_t capacity;
 static bool quarantined;
@@ -192,6 +196,22 @@ static const char *find_sample(void) {
     struct kui_media_ops media = {.ctx = &card, .blocks = blocks, .read = reference_read};
     capacity = card.blocks;
     err = sci2_sample_lba(&media, &first);
+#ifdef SCI2_WRITE_TEST
+    /* A known sample on the spare card is required before ANY mutation. */
+    static _Alignas(32) uint32_t words[8192];
+    for (unsigned i = 0; !err && i < SAMPLE_SECTORS; i += 64) {
+        if (reference_read(&card, first + i, 64, (uint8_t *)words)) {
+            err = "Cannot read test sample";
+            break;
+        }
+        for (unsigned j = 0; j < 8192; ++j) {
+            if (words[j] != (i * 128u + j + 1u) * UINT32_C(0x9e3779b1)) {
+                err = "Wrong test sample";
+                break;
+            }
+        }
+    }
+#endif
     close_reference(&card);
     return err;
 }
@@ -204,6 +224,73 @@ static const char *explain(enum sci2_result rc) {
     };
     return name[rc];
 }
+
+#ifdef SCI2_WRITE_TEST
+/* Every writer and verifier gets a fresh port. Keep DMA storage alive
+ * even if a failed transfer requires a hardware reset. */
+static struct kui_loader_sd ref;
+static struct kui_sci_sd_stats before;
+static struct sci2_card card;
+static struct sci2_writer writer;
+static struct sci2_media device;
+static enum tx_mode mode;
+
+static const char *open_tx(enum tx_mode which, struct kui_media_ops *media) {
+    mode = which;
+    if (mode == TX_REFERENCE) {
+        const char *err = open_reference(&ref);
+        if (err) return err;
+        *media = (struct kui_media_ops){&ref, blocks, reference_read, reference_write, reference_sync};
+        kui_sci_sd_stats_get(&before);
+        return NULL;
+    }
+    struct sci2_io io;
+    if (!sci2_sh4_open(&port, &io)) return sci2_sh4_fault(&port);
+    enum sci2_result rc = sci2_card_init(&card, &io);
+    if (rc != SCI2_OK) {
+        if (!sci2_sh4_close(&port)) return sci2_sh4_fault(&port);
+        return explain(rc);
+    }
+    writer = (struct sci2_writer){.start = sci2_sh4_tx_start, .finish = sci2_sh4_tx_finish,
+                                  .pipeline = mode == TX_PIPELINE};
+    device = (struct sci2_media){.card = &card, .writer = &writer};
+    *media = sci2_read_write(&device);
+    return NULL;
+}
+
+static const char *close_tx(struct tx_counts *out) {
+    if (mode == TX_REFERENCE) {
+        struct kui_sci_sd_stats after;
+        kui_sci_sd_stats_get(&after);
+        out->blocks = after.tx_blocks - before.tx_blocks;
+        bool ok = kui_sci_sd_healthy() && ref.ready && after.failures == before.failures;
+        close_reference(&ref);
+        return ok ? NULL : "Reference SCI failure";
+    }
+    out->blocks = writer.blocks;
+    out->busy_bytes = writer.busy_bytes;
+    if (!sci2_sh4_close(&port)) return sci2_sh4_fault(&port);
+    if (device.result != SCI2_OK) return explain(device.result);
+    if (card.poisoned || !card.ready || card.active) return "SCI2 state after TX";
+    return NULL;
+}
+
+static uint64_t now_us(void) {
+    return time_us(clock_sample());
+}
+
+static const char *run_test(void) {
+    kui_clock_start(NULL);
+    const struct tx_bench ops = {open_tx, close_tx, now_us, line, record};
+    record("Sample LBA %u, TMU2 %u Hz. Stock clock. CRC16 on. Writer %u bytes.\r\n",
+           first, period, (unsigned)sizeof writer);
+    line(8, "Serial prepares each block before DMA.");
+    line(9, "Pipe prepares the next block during DMA.");
+    line(10, "128 = 64 KiB    147 = 32 raw disc sectors");
+    return sci2_write_bench(&ops, first, capacity, &quarantined);
+}
+
+#else
 
 /* Completion intervals include the loop and clock read. Save raw TMU2
  * stamps while measuring. Convert them only after releasing the port. */
@@ -369,14 +456,8 @@ static const char *pass(unsigned number, unsigned index, bool confirm) {
     return used >= sizeof report ? "Report too long" : NULL;
 }
 
-static const char *run(void) {
-    if (kui_storage_boot_transport(&boot_marker) != KUI_STORAGE_SCI)
-        return "Boot the spare card via SCI";
-    period = *(volatile uint32_t *)(uintptr_t)0xffd80020u + 1u;
-    if (!period) return "Missing TMU2 period";
-    line(2, "Mapping 1 MiB sample on SCI...");
-    const char *err = find_sample();
-    if (err) return err;
+static const char *run_test(void) {
+    const char *err;
     line(2, "Cap 15   Total and game in KiB/s");
     line(4, "Mode     Total  Game  Audio B/s  Need B");
     record("Sample LBA %u, TMU2 %u Hz, stock clock, CRC16 on\r\n"
@@ -414,11 +495,34 @@ static const char *run(void) {
     return NULL;
 }
 
+#endif
+
+static const char *run(void) {
+    if (kui_storage_boot_transport(&boot_marker) != KUI_STORAGE_SCI)
+        return "Boot the spare card via SCI";
+    period = *(volatile uint32_t *)(uintptr_t)0xffd80020u + 1u;
+    if (!period) return "Missing TMU2 period";
+    line(2, "Mapping 1 MiB sample on SCI...");
+    const char *err = find_sample();
+    if (err) {
+#ifdef SCI2_WRITE_TEST
+        quarantined = true;
+#endif
+        return err;
+    }
+    return run_test();
+}
+
 int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
+#ifdef SCI2_WRITE_TEST
+    line(0, "K-UI SCI2   %s   Write test", SCI2_BUILD);
+    record("K-UI SCI2 write test %s\r\n", SCI2_BUILD);
+#else
     line(0, "K-UI SCI2   %s   Stream test", SCI2_BUILD);
     record("K-UI SCI2 stream and batch test %s\r\n", SCI2_BUILD);
+#endif
     line(1, "Automatic TXT   Keep power on until Saved");
     const char *err = run();
     if (err) {

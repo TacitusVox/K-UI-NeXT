@@ -65,9 +65,51 @@ def sample():
     return bytes(data)
 
 
-def instructions(build):
-    return f"""K-UI SCI2 by Michael Goers (TacitusVox) | experimental build {build}
-SCI2 stream test with automatic TXT capture.
+def instructions(build, write):
+    heading = f"K-UI SCI2 by Michael Goers (TacitusVox) | experimental build {build}\n"
+    if write:
+        body = f"""SCI2 write test with automatic TXT capture.
+
+Use only a spare SCI test card with no irreplaceable files. This diagnostic
+performs real SD writes. Keep the regular K-UI and games card aside.
+
+1. Use the same spare exFAT card as the stream test. Allow 4 MiB free
+   with room for a contiguous 2.13 MiB temporary file and the TXT.
+2. On a prepared card replace only KUI/boot.kui and KUI/runtime.kui.
+   Keep KUI/SCI2/SAMPLE.BIN and the earlier reports. On an empty spare
+   card extract this ZIP to the root. The sample must be contiguous.
+3. With the Dreamcast off, insert the SCI adapter and test card, disconnect
+   other storage adapters and cold boot with the existing K-UI CD.
+4. Check for Write test and build {build}. No buttons needed. Let the
+   single and multi-block checks and 12 timed passes finish. Keep power
+   on until Saved or No TXT. Power off before removing the card.
+5. Send the new TXT in KUI/SCI2, normally EXFAT-0004.TXT if you kept the
+   earlier three. If you see No TXT, type the STOP and pass lines.
+   No photo or FAT32 test is needed.
+
+The existing K-UI driver checks the sample and creates a new numbered
+TXnnnn.BIN. The test overwrites only its 2 MiB interior. The reference
+driver remounts and verifies the entire file after each pass, then removes
+it after the final successful check. An interrupted run may leave that
+file behind. Existing scratch files and reports are never reused.
+A failed write, uncertain port or failed readback prevents further writes,
+including publishing a TXT. Do not remove or reinsert a live card.
+
+Reading the results
+
+K-UI is the existing writer. Serial prepares each SCI2 sector before DMA.
+Pipe prepares the next sector while the current one transmits. Each mode
+writes 2 MiB twice per request size in opposite orders. 128 SD blocks
+equal 64 KiB. 147 blocks equal 32 raw 2,352-byte disc sectors and the
+last request is short. Timings include card status and final sync.
+Allocation, remount and verification are outside the timer. Data changes
+on every pass. All transfers use the stock clock with CRC checks.
+
+This measures raw writes to allocated space. No GD-ROM data is ripped,
+no game is started and no production reader is replaced by this driver.
+"""
+    else:
+        body = f"""SCI2 stream test with automatic TXT capture.
 
 1. Use the spare exFAT card from the memory test. Keep the regular games
    card aside. The test occupies both K-UI GUI filenames.
@@ -104,17 +146,19 @@ The test changes no game reader or settings.
 
 A stopped test can still produce a useful report. Ignore .TMP files. If
 the screen says No TXT, type that message and any STOP line. No photo needed.
-
+"""
+    notices = """
 The new card contains the files listed in INVENTORY.txt. Your regular card
 and all its files stay untouched. No saved banks, selectors, updater or user
 data are needed. KallistiOS and FatFs notices are in LICENSES/.
 The SCI/SD baseline includes adaptations by K-UI contributors (2026) of
 work by Ruslan Rostovtsev (2023, 2025), Lawrence Sebald (2012, 2013),
 Paul Cercueil (2023, 2024), Megan Potter (2000-2002) and Falco Girgis (2023).
-""".encode()
+"""
+    return (heading + body + notices).encode()
 
 
-def package(elf, dist):
+def package(elf, dist, write=False):
     stamp = json.loads(elf.with_suffix(".compile.json").read_text())
     binary = elf.read_bytes()
     build = stamp["commit"][:12]
@@ -123,26 +167,30 @@ def package(elf, dist):
     payload, memory = flatten_elf(binary)
     if build.encode() not in payload:
         raise ValueError("Bench build label differs from its link record")
+    if (b"Write test" in payload) != write or (b"Stream test" in payload) == write:
+        raise ValueError("Wrong benchmark for these instructions")
     image = envelope(payload, memory, build)
     info = verify(image)
     files = {name: image for name in ALIASES}
     files[SAMPLE] = sample()
-    files["README.txt"] = instructions(build)
+    files["README.txt"] = instructions(build, write)
     files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     files["LICENSES/LICENSE.FatFs"] = (ROOT / "LICENSES/LICENSE.FatFs").read_bytes()
     files["LICENSES/LICENSE.KOS"] = (ROOT / "LICENSES/LICENSE.KOS").read_bytes()
     files["LICENSES/AUTHORS.KOS"] = (Path(os.environ["KOS_BASE"]) / "AUTHORS").read_bytes()
+    previous = "6ade1e321188" if write else "410352f32096"
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
              "Keep previous SCI2 reports. Use a dedicated test card.",
-             "Changed from 410352f32096: both GUI aliases, README.txt and this inventory.",
+             f"Changed from {previous}: both GUI aliases, README.txt and this inventory.",
              "Unchanged: KUI/SCI2/SAMPLE.BIN and all license files.",
              "Package files (SHA-256, bytes, path) plus INVENTORY.txt"]
     lines.extend(f"{sha256(data).hexdigest()}  {len(data):8d}  {path}" for path, data in files.items())
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    name = f"KUI-SCI2-Stream-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
+    kind = "Write" if write else "Stream"
+    name = f"KUI-SCI2-{kind}-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:
         archive = Path(tmp) / name
@@ -162,5 +210,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("elf", type=Path)
     parser.add_argument("dist", type=Path)
+    parser.add_argument("--write", action="store_true", help="package the separate TX diagnostic")
     args = parser.parse_args()
-    package(args.elf, args.dist)
+    package(args.elf, args.dist, args.write)

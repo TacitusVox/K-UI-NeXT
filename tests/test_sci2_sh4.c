@@ -17,8 +17,10 @@ static void w16(uint32_t, uint16_t);
 static void w32(uint32_t, uint32_t);
 static uint32_t block_irqs(void);
 static void unblock_irqs(uint32_t);
-static uint32_t p1_address(uint8_t *);
+static uint32_t p1_address(const uint8_t *);
 static void invalidate(uint8_t *, uint32_t);
+static void writeback_sector(const uint8_t *);
+static void tx_guard(void);
 static void standby_pause(void);
 static void settle(bool);
 #include "../src/experimental/sci2/sh4.c"
@@ -34,8 +36,10 @@ static struct {
     uint32_t dma[17], pctra, addr;
     unsigned stores, polls, invalidations, pauses, resets, sent_count;
     unsigned overrun_at, moved, pending;
+    unsigned writebacks, tx_starts, tx_guards, tx_drain, tx_cuts, tx_moved;
+    bool no_tx, no_duplex, no_drain, late_error, bad_save;
     bool blocked, stuck, no_resume, no_stop, bad_reset, bad_pin, read_rdr, drop_tail;
-    uint8_t ram[CAP];
+    uint8_t ram[CAP], sent_sector[512];
 } m;
 
 static uint32_t block_irqs(void) {
@@ -49,8 +53,8 @@ static void unblock_irqs(uint32_t sr) {
     m.blocked = false;
 }
 
-static uint32_t p1_address(uint8_t *p) {
-    assert(p == slot || p == slot + 1);
+static uint32_t p1_address(const uint8_t *p) {
+    assert(p == slot || p == slot + 1 || p == slot + 512);
     return m.addr + (uint32_t)(p - slot);
 }
 
@@ -58,6 +62,19 @@ static void invalidate(uint8_t *p, uint32_t n) {
     assert(!m.blocked && p == slot && n <= CAP && !(n & 31));
     ++m.invalidations;
     memcpy(p, m.ram, n);
+}
+
+static void writeback_sector(const uint8_t *p) {
+    assert(!m.blocked && (p == slot || p == slot + 512));
+    ++m.writebacks;
+    memcpy(m.ram + (p - slot), p, 512);
+}
+
+static void tx_guard(void) {
+    assert(!m.blocked && m.sci[2] == 0xa0 && m.sci[4] == 0x84);
+    assert(m.dma[7] == 0x1813 && !m.tx_drain);
+    ++m.tx_guards;
+    if (m.late_error) m.sci[4] |= 0x20;
 }
 
 static void standby_pause(void) {
@@ -77,6 +94,23 @@ static void tick(void) {
     if (m.pending && !--m.pending) {
         m.sci[5] = m.response;
         m.sci[4] = 0xc4;
+    }
+    if (m.sci[2] == 0xa0) {
+        /* DMA finishes with one byte queued and another still shifting.
+         * TDRE and TEND must rise separately, both later than TE. */
+        if (m.tx_drain && !m.no_drain)
+            m.sci[4] |= --m.tx_drain ? 0x80 : 0x04;
+        if (m.dma[7] != 0x1811 || !m.dma[6] || m.dma[16] != 0x8201) return;
+        assert(m.dma[4] >= PHYS && m.dma[4] - PHYS < CAP && m.tx_moved < 512);
+        assert(!m.sci[1] && !(m.pa & 128) && m.dma[5] == 0x1fe0000c);
+        m.sci[3] = m.ram[m.dma[4]++ - PHYS];
+        m.sent_sector[m.tx_moved++] = m.sci[3];
+        m.sci[4] &= (uint8_t)~0x84;
+        if (!--m.dma[6]) {
+            m.dma[7] |= 2;
+            m.tx_drain = 2;
+        }
+        return;
     }
     if (m.sci[2] != 0x50 || (m.sci[4] & 0x20)) return;
     assert(m.sci[7] == 0x83 && !m.sci[1] && !(m.pa & 128));
@@ -147,6 +181,18 @@ static void w8(uint32_t a, uint8_t v) {
         m.moved = 0;
         m.read_rdr = false;
     }
+    if (a == 0xffe00008u && v == 0xa0) {
+        assert(m.blocked && !m.sci[2] && !(m.iprb & 240));
+        assert(m.sci[4] == 0x84 && !m.sci[7] && m.writebacks == m.tx_starts + 1);
+        assert(m.dma[7] == 0x1811 && m.dma[6] == 512);
+        assert(m.dma[5] == 0x1fe0000c && (m.dma[4] == PHYS || m.dma[4] == PHYS + 512));
+        if (m.no_tx) return;
+        m.tx_moved = 0;
+        ++m.tx_starts;
+    }
+    if (a == 0xffe00008u && !v && m.sci[2] == 0xa0 && m.tx_guards < m.tx_starts)
+        ++m.tx_cuts;
+    if (a == 0xffe00008u && v == 0x30 && m.no_duplex) return;
     if (a == 0xffe00008u && !v && m.drop_tail)
         m.sci[4] &= (uint8_t)~RDRF;
     if (a == 0xffe0001cu && v == 0x83) {
@@ -191,6 +237,7 @@ static void w32(uint32_t a, uint32_t v) {
     }
     assert(!(m.stb & 16) && a >= 0xffa00010u && a <= 0xffa0001cu && !(a & 3));
     assert(a == 0xffa0001cu || !(m.dma[7] & 1));
+    if (a == 0xffa00010u && v == 0x400 && m.bad_save) return;
     m.dma[(a & 255) >> 2] = v;
 }
 
@@ -384,6 +431,96 @@ static void stream_failures(void) {
     assert(m.read_rdr && !slot[513]); /* Failed reset cannot publish a tail. */
 }
 
+static void transmit(void) {
+    open_fast();
+    assert(bus.start_stream(&port, slot, 514) && bus.finish(&port) == SCI2_OK);
+    for (unsigned j = 0; j < 3; ++j) {
+        uint8_t *sector = slot + (j % 2) * 512;
+        for (unsigned i = 0; i < 512; ++i)
+            sector[i] = (uint8_t)(i * 11 + j);
+        uint8_t answer;
+        assert(bus.exchange(&port, 0xfc, &answer));
+        assert(sci2_sh4_tx_start(&port, sector));
+        assert(port.active && !m.blocked && !m.tx_moved);
+        assert(!bus.select(&port, false) && !bus.fast(&port, false));
+        assert(!bus.exchange(&port, 0, &answer) && !bus.start(&port, slot, 512));
+        assert(!sci2_sh4_tx_start(&port, sector) && bus.finish(&port) == SCI2_POISONED);
+        /* Exercise finishing before, at and after the last DMA request. */
+        for (unsigned i = 0; i < j * 512; ++i) tick();
+        if (j == 1) assert(m.dma[7] == 0x1813 && m.tx_drain == 2 && !m.sci[4]);
+        assert(sci2_sh4_tx_finish(&port) == SCI2_OK);
+        assert(m.tx_moved == 512 && !memcmp(sector, m.sent_sector, 512));
+        assert(m.writebacks == j + 1 && m.tx_guards == j + 1 && !m.tx_cuts);
+        assert(m.invalidations == 2 && m.resets == 1);
+        assert(!port.active && !port.poisoned && !m.blocked && !(m.pa & 128));
+        assert(m.dma[4] == 0x400 && m.dma[5] == 0x500 && m.dma[6] == 91);
+        assert(m.dma[7] == 0x4000 && m.sci[2] == 0x30);
+        m.response = 0xa0;
+        assert(bus.exchange(&port, 0x5a, &answer) && answer == 0x05);
+    }
+    assert(bus.start(&port, slot, 512));
+    assert(sci2_sh4_tx_finish(&port) == SCI2_POISONED);
+    assert(bus.finish(&port) == SCI2_OK && m.resets == 2);
+    assert(sci2_sh4_close(&port) && m.iprb == 0x9a70 && !m.sci[2]);
+}
+
+static void tx_poisoned(void) {
+    assert(!m.blocked && port.poisoned && port.fault && (m.pa & 128));
+    unsigned stores = m.stores;
+    assert(!bus.select(&port, true) && !bus.start(&port, slot, 512));
+    assert(!sci2_sh4_tx_start(&port, slot) && !sci2_sh4_close(&port));
+    assert(!sci2_sh4_open(&port, &bus) && m.stores == stores);
+    assert(!m.resets && !m.invalidations);
+}
+
+static void tx_failures(void) {
+    open_fast();
+    assert(!sci2_sh4_tx_start(&port, slot + 1) && !m.writebacks);
+    tx_poisoned();
+    open_fast();
+    m.addr = 0x8d000000u - 480;
+    assert(!sci2_sh4_tx_start(&port, slot) && !m.writebacks);
+    tx_poisoned();
+    open_fast();
+    m.addr = PHYS | 0xa0000000u;
+    assert(!sci2_sh4_tx_start(&port, slot) && !m.writebacks);
+    tx_poisoned();
+    open_fast();
+    m.no_tx = true;
+    assert(!sci2_sh4_tx_start(&port, slot) && m.dma[7] == 0x1810);
+    tx_poisoned();
+    open_fast();
+    assert(sci2_sh4_tx_start(&port, slot) && !sci2_sh4_close(&port));
+    assert(m.tx_moved == 512 && !m.tx_cuts);
+    tx_poisoned();
+
+    for (unsigned i = 0; i < 13; ++i) {
+        open_fast();
+        assert(sci2_sh4_tx_start(&port, slot));
+        for (unsigned j = 0; j < 43; ++j) tick();
+        switch (i) {
+        case 0: m.stuck = true; break;
+        case 1: m.no_drain = true; break;
+        case 2: m.stb |= 16; break;
+        case 3: m.dma[16] |= 4; break;
+        case 4: m.dma[7] = 0x1813; m.sci[4] = 0x84; break; /* early TE */
+        case 5: m.dma[4] = PHYS + 513; m.stuck = true; break;
+        case 6: m.dma[5] = 0x55; m.stuck = true; break;
+        case 7: m.dma[7] = 0x1911; break;
+        case 8: m.late_error = true; break;
+        case 9: m.no_duplex = true; break;
+        case 10: m.bad_save = true; break;
+        case 11: m.dma[11] = 0x1811; break;
+        case 12: m.sci[4] |= 0x40; break;
+        }
+        assert(sci2_sh4_tx_finish(&port) == SCI2_POISONED);
+        if (i == 1) assert(m.tx_moved == 512 && !m.tx_guards);
+        if (i == 5 || i == 6) assert(m.dma[7] == 0x1811);
+        if (i == 7) assert(m.dma[7] == 0x1911);
+        tx_poisoned();
+    }
+}
+
 static void failures(void) {
     begin();
     m.overrun_at = 143;
@@ -421,6 +558,8 @@ int main(void) {
     transfers();
     stream_arms();
     stream_failures();
+    transmit();
+    tx_failures();
     failures();
     puts("SCI2 SH-4 MMIO model passed");
     return 0;

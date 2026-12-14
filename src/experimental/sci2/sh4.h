@@ -17,6 +17,7 @@ struct sci2_sh4 {
     uint8_t mode, divisor, smart, pins, data;
     bool selected, fast, active, poisoned, was_stopped;
     bool keep_tail; /* Append the raw RDR byte to the DMA bytes. */
+    bool transmitting;
     const char *fault;
     uint8_t *wire;
     uint32_t size, physical; /* Actual DMA count and base address. */
@@ -24,6 +25,12 @@ struct sci2_sh4 {
 
 const char *sci2_sh4_fault(const struct sci2_sh4 *port);
 bool sci2_sh4_open(struct sci2_sh4 *port, struct sci2_io *out);
+/* Use the open port's ctx. Send exactly one bit-reversed 512-byte sector
+ * from a dedicated, 32-byte-aligned P1 buffer. Leave it untouched until
+ * finish succeeds. CRC, response and busy handling belong to the caller.
+ * A failed transfer requires reset. Never retry part of a sector. */
+bool sci2_sh4_tx_start(void *ctx, const uint8_t *wire);
+enum sci2_result sci2_sh4_tx_finish(void *ctx);
 /* Call after every successful open, including errors. A false return means
  * the port is quarantined. Reset the console before any further use. */
 bool sci2_sh4_close(struct sci2_sh4 *port);

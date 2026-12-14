@@ -27,14 +27,17 @@
 enum {
     CS = 1 << 7, PA7_OUTPUT = 1 << 14, PA7_MODE = 3 << 14,
     SCI_PRIORITY = 0xf0, /* Table 19.5, IPRB[7:4] */
-    MSTP_SCI = 1, MSTP_DMAC = 16, DUPLEX = 0x30, RECEIVE = 0x50,
+    MSTP_SCI = 1, MSTP_DMAC = 16, DUPLEX = 0x30, RECEIVE = 0x50, TRANSMIT = 0xa0,
     TDRE = 128, RDRF = 64, ORER = 32, ERRORS = 56, TEND = 4,
     W0C = TDRE | RDRF | ERRORS,
     PIN_CONTROL = 0x8a, MOSI_HIGH_EIO = 0x83,
     DMAC_ENABLE = 1, DMAC_END = 2,
     /* DAR increment, SAR fixed, RXI, cycle steal, byte, no interrupt. */
     RX_CHANNEL = (1 << 14) | (9 << 8) | (1 << 4),
-    RX_SOURCE = RDR & 0x1fffffffu
+    RX_SOURCE = RDR & 0x1fffffffu,
+    /* SAR increment, DAR fixed, TXI, cycle steal, byte, no interrupt. */
+    TX_CHANNEL = (1 << 12) | (8 << 8) | (1 << 4),
+    TX_TARGET = TDR & 0x1fffffffu, TX_BYTES = 512
 };
 
 #ifndef SCI2_MMIO_TEST
@@ -61,12 +64,25 @@ static void unblock_irqs(uint32_t sr) {
     __asm__ volatile("ldc %0,sr" :: "r"(sr) : "t", "memory");
 }
 
-static uint32_t p1_address(uint8_t *p) { return (uint32_t)(uintptr_t)p; }
+static uint32_t p1_address(const uint8_t *p) { return (uint32_t)(uintptr_t)p; }
 
 static void invalidate(uint8_t *p, uint32_t size) {
     /* Whole, private, disposable cache lines only. No dirty eviction to RAM. */
     for (uint32_t i = 0; i < size; i += 32)
         __asm__ volatile("ocbi @%0" :: "r"(p + i) : "memory");
+}
+
+static void writeback_sector(const uint8_t *p) {
+    /* TX reads physical memory. Keep the sector cached for the next fill. */
+    for (unsigned i = 0; i < TX_BYTES; i += 32)
+        __asm__ volatile("ocbwb @%0" :: "r"(p + i) : "memory");
+}
+
+static void tx_guard(void) {
+    /* TEND may rise during the last bit. Leave SCK enabled past its
+     * trailing edge (16 CPU cycles per bit at the stock fast rate). */
+    for (unsigned i = 0; i < 32; ++i)
+        __asm__ volatile("nop" ::: "memory");
 }
 
 static void standby_pause(void) {
@@ -192,19 +208,46 @@ static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
 static bool stop_owned(struct sci2_sh4 *p, bool *complete) {
     if (!clocks_on())
         return false;
+    uint8_t request = p->transmitting ? TRANSMIT : RECEIVE;
+    uint32_t channel = p->transmitting ? TX_CHANNEL : RX_CHANNEL;
     uint8_t scr = r8(SCR);
-    if (scr != RECEIVE && scr != 0)
+    if (scr != request && scr != 0)
         return false;
     w8(SCR, 0);
     uint32_t control = r32(CHCR(1));
-    uint32_t address = r32(DAR);
-    if ((control & ~2u) != (RX_CHANNEL | DMAC_ENABLE) ||
-        r32(SAR) != RX_SOURCE || address - p->physical > p->size)
+    uint32_t src = r32(SAR), dst = r32(DAR);
+    if ((control & ~DMAC_END) != (channel | DMAC_ENABLE) ||
+        (p->transmitting ? dst != TX_TARGET : src != RX_SOURCE) ||
+        (p->transmitting ? src : dst) - p->physical > p->size)
         return false;
     *complete = (control & DMAC_END) != 0;
-    w32(CHCR(1), RX_CHANNEL); /* TE was sampled above, DE now clear. */
-    return scr == RECEIVE && r32(CHCR(1)) == RX_CHANNEL && !r8(SCR) &&
+    w32(CHCR(1), channel); /* TE was sampled above, DE now clear. */
+    return scr == request && r32(CHCR(1)) == channel && !r8(SCR) &&
            r32(DMAOR) == p->dmaor && other_channels_idle();
+}
+
+/* Only arm while SCI requests are off and the descriptor is parked.
+ * Do not trust the control register alone as proof of the transfer span. */
+static bool arm(struct sci2_sh4 *p) {
+    uint32_t channel = p->transmitting ? TX_CHANNEL : RX_CHANNEL;
+    uint32_t src = p->transmitting ? p->physical : RX_SOURCE;
+    uint32_t dst = p->transmitting ? TX_TARGET : p->physical;
+    uint8_t request = p->transmitting ? TRANSMIT : RECEIVE;
+    w32(SAR, src);
+    w32(DAR, dst);
+    w32(TCR, p->size);
+    w32(CHCR(1), channel);
+    if (r32(SAR) != src || r32(DAR) != dst || r32(TCR) != p->size ||
+        r32(CHCR(1)) != channel)
+        return false;
+    w32(CHCR(1), channel | DMAC_ENABLE);
+    if (r32(CHCR(1)) == (channel | DMAC_ENABLE)) {
+        w8(SCR, request);
+        if (r8(SCR) == request) return true;
+    }
+    bool ignored;
+    (void)stop_owned(p, &ignored);
+    return false;
 }
 
 /* Both receive modes own whole lines. Only the cache operation rounds up. */
@@ -241,32 +284,14 @@ static bool start_rx(void *ctx, uint8_t *wire, uint32_t bytes, bool keep_tail) {
         p->wire = wire;
         p->size = size;
         p->keep_tail = keep_tail;
+        p->transmitting = false;
         /* Preload the TxD latch before TE releases the pin. */
         w8(SPTR, MOSI_HIGH_EIO);
         w8(SCR, 0);
         /* SPTR bit 0 samples RxD even when TxD is driven high. */
         ok = !r8(SCR) && (r8(SPTR) & PIN_CONTROL) == 0x82;
     }
-    if (ok) {
-        w32(SAR, RX_SOURCE);
-        w32(DAR, p->physical);
-        w32(TCR, size);
-        w32(CHCR(1), RX_CHANNEL);
-        ok = r32(SAR) == RX_SOURCE && r32(DAR) == p->physical &&
-             r32(TCR) == size && r32(CHCR(1)) == RX_CHANNEL;
-    }
-    if (ok) {
-        w32(CHCR(1), RX_CHANNEL | DMAC_ENABLE);
-        ok = r32(CHCR(1)) == (RX_CHANNEL | DMAC_ENABLE);
-        if (ok) {
-            w8(SCR, RECEIVE);
-            ok = r8(SCR) == RECEIVE;
-            if (!ok) {
-                bool ignored;
-                (void)stop_owned(p, &ignored);
-            }
-        }
-    }
+    if (ok) ok = arm(p);
     if (!ok) {
         p->fault = "DMA arm";
         (void)set_cs(false);
@@ -290,6 +315,9 @@ static bool start_stream(void *ctx, uint8_t *wire, uint32_t bytes) {
 /* Clearing DE is not a drain acknowledgement (§14.3.6). Even a stable
  * partial count cannot authorize reset, slot reuse or a second transfer. */
 static bool terminal(const struct sci2_sh4 *p) {
+    if (p->transmitting)
+        return !r32(TCR) && r32(SAR) == p->physical + p->size &&
+               r32(DAR) == TX_TARGET && r32(CHCR(1)) == TX_CHANNEL;
     return !r32(TCR) && r32(DAR) == p->physical + p->size &&
            r32(SAR) == RX_SOURCE && r32(CHCR(1)) == RX_CHANNEL;
 }
@@ -303,12 +331,16 @@ static bool standby(uint8_t value) {
     return false;
 }
 
-static bool recover(struct sci2_sh4 *p, uint8_t *tail) {
+static bool restore_channel(const struct sci2_sh4 *p) {
     w32(SAR, p->sar);
     w32(DAR, p->dar);
     w32(TCR, p->count);
     w32(CHCR(1), p->channel);
-    if (!parked(p) || !set_cs(false))
+    return parked(p);
+}
+
+static bool recover(struct sci2_sh4 *p, uint8_t *tail) {
+    if (!restore_channel(p) || !set_cs(false))
         return false;
     uint8_t status = r8(SSR);
     if ((status & ERRORS) != ORER)
@@ -335,7 +367,7 @@ static bool recover(struct sci2_sh4 *p, uint8_t *tail) {
 
 static enum sci2_result finish(void *ctx) {
     struct sci2_sh4 *p = ctx;
-    if (!p || owner != p || !p->active || p->poisoned)
+    if (!p || owner != p || !p->active || p->poisoned || p->transmitting)
         return SCI2_POISONED;
 
     /* No global mask here. After the terminal count, one byte fills RDR
@@ -380,6 +412,88 @@ static enum sci2_result finish(void *ctx) {
         p->wire[p->size] = tail;
     p->active = false;
     return SCI2_OK;
+}
+
+static bool tx_selected(void) {
+    return !(r16(IPRB) & SCI_PRIORITY) && !(r16(GPIOIC) & CS) &&
+           (r32(PCTRA) & PA7_MODE) == PA7_OUTPUT && !(r16(PDTRA) & CS) &&
+           !(r8(SPTR) & PIN_CONTROL) && r8(SMR) == 0x80 && !r8(BRR) && !r8(SCMR);
+}
+
+/* The write token precedes this call. Any failure, even before arming,
+ * leaves the SD transaction unfinished, so keep the bus quarantined. */
+bool sci2_sh4_tx_start(void *ctx, const uint8_t *wire) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p)) return false;
+    uint32_t addr = wire ? p1_address(wire) : 0;
+    bool valid = p->fast && p->selected && !(addr & 31u) &&
+                 addr >= 0x8c000000u && addr <= 0x8d000000u - TX_BYTES;
+    if (valid) writeback_sector(wire);
+    uint32_t sr = block_irqs();
+    bool ok = valid && parked(p) && tx_selected() && r8(SCR) == DUPLEX && idle();
+    if (ok) {
+        p->physical = addr & 0x1fffffffu;
+        p->size = TX_BYTES;
+        p->transmitting = true;
+        w8(SCR, 0);
+        ok = !r8(SCR) && arm(p);
+    }
+    if (!ok) {
+        p->fault = valid ? "TX DMA arm" : "TX buffer or state";
+        (void)set_cs(false);
+    }
+    p->active = ok;
+    p->poisoned = !ok;
+    unblock_irqs(sr);
+    return ok;
+}
+
+enum sci2_result sci2_sh4_tx_finish(void *ctx) {
+    struct sci2_sh4 *p = ctx;
+    if (!p || owner != p || !p->active || p->poisoned || !p->transmitting)
+        return SCI2_POISONED;
+
+    /* DMA completion only means the final byte has entered TDR. Wait
+     * separately for the shift register to drain, with IRQs available. */
+    bool drained = false;
+    for (unsigned i = 0; i < 65536u; ++i) {
+        if (!clocks_on() || r32(DMAOR) != p->dmaor) break;
+        uint32_t control = r32(CHCR(1));
+        if ((control & ~DMAC_END) != (TX_CHANNEL | DMAC_ENABLE)) break;
+        uint8_t status = r8(SSR);
+        if (status & (ERRORS | RDRF)) break;
+        if ((control & DMAC_END) && (status & (TDRE | TEND)) == (TDRE | TEND)) {
+            tx_guard();
+            drained = true;
+            break;
+        }
+    }
+    uint32_t sr = block_irqs();
+    bool complete = false;
+    bool good = drained && clocks_on() && idle() && tx_selected();
+    if (!stop_owned(p, &complete))
+        p->fault = "TX DMA ownership";
+    else if (!good)
+        p->fault = drained ? "TX SCI state" : "TX error or timeout";
+    else if (!complete || !terminal(p))
+        p->fault = "TX DMA end mismatch";
+    else if (!restore_channel(p))
+        p->fault = "TX DMA restore";
+    else {
+        /* No overrun in transmit-only mode. Keep CS asserted through
+         * the next duplex exchange so the caller can send the CRC. */
+        w8(SCR, DUPLEX);
+        if (r8(SCR) != DUPLEX || !idle()) p->fault = "TX duplex restore";
+    }
+    if (p->fault) {
+        (void)set_cs(false);
+        p->poisoned = true;
+    } else {
+        p->transmitting = false;
+        p->active = false;
+    }
+    unblock_irqs(sr);
+    return p->poisoned ? SCI2_POISONED : SCI2_OK;
 }
 
 static bool restore(const struct sci2_sh4 *p) {
@@ -469,9 +583,18 @@ bool sci2_sh4_open(struct sci2_sh4 *p, struct sci2_io *out) {
 bool sci2_sh4_close(struct sci2_sh4 *p) {
     if (!p || owner != p)
         return false;
-    if (p->active && !p->poisoned)
-        (void)finish(p);
+    bool abandoned = false;
+    if (p->active && !p->poisoned) {
+        if (!p->transmitting) (void)finish(p);
+        else abandoned = sci2_sh4_tx_finish(p) == SCI2_OK;
+    }
     uint32_t sr = block_irqs();
+    if (abandoned) {
+        /* The abandoned sector still lacks the CRC and response. */
+        (void)set_cs(false);
+        p->fault = "TX cancelled";
+        p->poisoned = true;
+    }
     bool ok = !p->poisoned && clocks_on() &&
               r8(SCR) == DUPLEX && restore(p);
     if (ok)
