@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox. Standalone SH-4 SCI bus, no OS or filesystem calls.
+ * K-UI SCI2 by Michael Goers (TacitusVox)
+ * Standalone SH-4 SCI bus, no OS or filesystem calls.
  * Register definitions from Renesas R01UH0456EJ0702 §§9,14,15,17–19.
  */
 #include "sh4.h"

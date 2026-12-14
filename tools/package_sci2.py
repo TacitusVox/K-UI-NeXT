@@ -66,7 +66,7 @@ def sample():
 
 
 def instructions(build):
-    return f"""K-UI SCI2 by TacitusVox | experimental build {build}
+    return f"""K-UI SCI2 by Michael Goers (TacitusVox) | experimental build {build}
 SCI2 stream test with automatic TXT capture.
 
 1. Use the spare exFAT card from the memory test. Keep the regular games

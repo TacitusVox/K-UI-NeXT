@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox. Read whole SD frames from continuous SCI captures.
+ * K-UI SCI2 by Michael Goers (TacitusVox)
+ * Read whole SD frames from continuous SCI captures.
  */
 #include "reader.h"
 

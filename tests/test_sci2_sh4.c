@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox. Host model of the standalone SH-4 transport.
+ * K-UI SCI2 by Michael Goers (TacitusVox)
+ * Host model of the standalone SH-4 transport.
  * Compile this translation unit alone to substitute the physical bus. */
 #include <assert.h>
 #include <stdbool.h>

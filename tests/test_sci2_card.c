@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox
+ * K-UI SCI2 by Michael Goers (TacitusVox)
  *
  * Scripted SPI peer. Check MOSI byte for byte, including the command CRC,
  * and allow arbitrary MISO bytes while CMD12 overlaps the next sector.

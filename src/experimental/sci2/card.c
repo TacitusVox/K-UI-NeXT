@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox
+ * K-UI SCI2 by Michael Goers (TacitusVox)
  *
  * Read-only SD SPI, per SD Physical Layer Simplified Specification §§5,7.
  * Commands carry CRC7. Enable card-side checking with CMD59 and

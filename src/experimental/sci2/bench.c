@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI SCI2 by TacitusVox. Standalone comparison on a spare card.
+ * K-UI SCI2 by Michael Goers (TacitusVox)
+ * Standalone comparison on a spare card.
  * The legacy SCI/KOS adaptation handles the baseline and the final TXT save.
  */
 #include <kos.h>

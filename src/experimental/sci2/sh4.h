@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox — experimental Dreamcast SCI transport.
+ * K-UI SCI2 by Michael Goers (TacitusVox)
+ * Experimental Dreamcast SCI transport.
  */
 #ifndef KUI_SCI2_SH4_H
 #define KUI_SCI2_SH4_H

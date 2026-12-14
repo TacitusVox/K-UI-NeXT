@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * K-UI by TacitusVox
+ * K-UI SCI2 by Michael Goers (TacitusVox)
  */
 #ifndef KUI_SCI2_READER_H
 #define KUI_SCI2_READER_H

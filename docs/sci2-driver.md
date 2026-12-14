@@ -1,5 +1,7 @@
 # SCI2 read-only driver and console comparison
 
+**K-UI SCI2 by Michael Goers (TacitusVox)**
+
 The [stream test](https://github.com/TacitusVox/K-UI-NeXT/commit/6ade1e321188bd34992f572382b872e30f51ec1e)
 measures how much throughput the exFAT test card retains with two 7,808-byte
 DMA slots. It compares the cost of reopening each multi-block command with
@@ -254,11 +256,12 @@ including that work. These are different tests.
 
 ## Driver design
 
-The new [K-UI SCI2 sources](../src/experimental/sci2/) are credited to the
-TacitusVox project. The legacy reference implementation retains the original
-KallistiOS and Ruslan Rostovtsev credits and licensing. Only the comparison
-program links the reference. The SCI2 transport, SD commands and frame
-decoder can be compiled independently of KOS and the existing reader.
+Michael Goers (TacitusVox) leads development and hardware testing of the
+[SCI2 driver](../src/experimental/sci2/) and its standalone benchmark.
+The legacy reference implementation retains the original KallistiOS and
+Ruslan Rostovtsev credits and licensing. Only the comparison program links
+the reference. The SCI2 transport, SD commands and frame decoder can be
+compiled independently of KOS and the existing reader.
 
 - `sh4.c` borrows an idle DMAC channel 1 and PA7, with SCI in synchronous
   mode. It preserves the peripheral clock settings. BRR is 31 during
