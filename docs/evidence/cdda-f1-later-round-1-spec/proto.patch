@@ -1,0 +1,458 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index ebddd10..0a70cfd 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -343,6 +343,15 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_PD107_ALLOWED=1
+ # KUI_NATIVE_PD107_RAM_END_ALLOWED 0, with no new reader. The reader's own
+ # switch, KUI_NATIVE_PD107_RAM_END, is never set here.
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_PD107_RAM_END_ALLOWED=1
++# The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4, 3.5): K-UI's
++# zero-tail check, rows and launch check; admitted only for a reader that
++# publishes bit 26. K-UI withdraws them by KUI_NATIVE_ZERO_TAIL_ALLOWED 0,
++# with no new reader. The reader's own recipe sets KUI_NATIVE_ZERO_TAIL.
++GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
++    build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
++$(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
++$(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
++build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
+ # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
+ # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
+ ifdef KUI_EXPERIMENTAL
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 58d3142..e9c5ecb 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -147,6 +147,10 @@ TOY_PD107 ?= 0
+ # docs/cdda-early-sdk-pd107-round-3-spec.md 3.3: pd 1.07's RAM-end tolerance
+ # (bit 27), the CD music reader's stage, worker and entry; needs TOY_PD107=1.
+ TOY_PD107_RAM_END ?= 0
++# docs/cdda-f1-later-round-1-spec.md 3.6, 3.7: the zero tail's record and the
++# top window's reserve for that launch (bit 26); the CD music reader's stage
++# and entry; needs TOY_PD107_RAM_END=1 and TOY_GAME_STACK=1.
++TOY_ZERO_TAIL ?= 0
+ # docs/pal-60hz-tv-catalog.md: PAL games at 60 Hz on a TV cable (stage only).
+ TOY_TV60 ?= 0
+ # docs/cdda-speed-devils-5b-spec.md: games that ask for less memory beside
+@@ -1308,6 +1312,23 @@ $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+ else ifneq ($(TOY_PD107_RAM_END),0)
+ $(error TOY_PD107_RAM_END must be 0 or 1)
+ endif
++ifeq ($(TOY_ZERO_TAIL),1)
++# docs/cdda-f1-later-round-1-spec.md 3.6, 3.7: the stage replays K-UI's
++# record over a zero tail's prefix and, for that launch, takes the top
++# window with the game's reserve; the entry publishes bit 26. Built on
++# pd 1.07 round 3's reader.
++ifneq ($(TOY_PD107_RAM_END),1)
++$(error TOY_ZERO_TAIL is built on pd 1.07 round 3's reader: it needs TOY_PD107_RAM_END=1)
++endif
++ifneq ($(TOY_GAME_STACK),1)
++$(error TOY_ZERO_TAIL widens the game window's installer check: it needs TOY_GAME_STACK=1)
++endif
++FLAGS += -DKUI_NATIVE_ZERO_TAIL=1
++NATIVE_FLAGS += -DKUI_NATIVE_ZERO_TAIL=1
++$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
++else ifneq ($(TOY_ZERO_TAIL),0)
++$(error TOY_ZERO_TAIL must be 0 or 1)
++endif
+ ifeq ($(TOY_DRIVER_RESTART),1)
+ # docs/cdda-d1-spec-s-h1.md (fix S): the worker retires a capture whose
+ # controller driver shut down and started again (Speed Devils). It is the CD
+diff --git a/include/kui/native_exit_rule_capability.h b/include/kui/native_exit_rule_capability.h
+index b5c984b..573bcc8 100644
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -97,6 +97,16 @@
+ #ifndef KUI_NATIVE_PD107_RAM_END_ALLOWED
+ #define KUI_NATIVE_PD107_RAM_END_ALLOWED 0
+ #endif
++/* docs/cdda-f1-later-round-1-spec.md 3.6: bit 26 of the same word says the
++ * reader replays a record over a reviewed zero tail's prefix and, for that
++ * launch only, takes the top window with the game's own reserve
++ * (KUI_NATIVE_ZERO_TAIL). It is not an exit family. */
++#define KUI_NATIVE_ZERO_TAIL_BIT 0x04000000
++/* K-UI withdraws the zero-tail rows by KUI_NATIVE_ZERO_TAIL_ALLOWED 0 (its
++ * default; 1 for games_retail.o only), with no new reader. */
++#ifndef KUI_NATIVE_ZERO_TAIL_ALLOWED
++#define KUI_NATIVE_ZERO_TAIL_ALLOWED 0
++#endif
+ 
+ #ifndef __ASSEMBLER__
+ #include <stdbool.h>
+@@ -153,6 +163,13 @@ static inline bool kui_native_pd107_ram_end_allowed(const void *module,size_t by
+     return KUI_NATIVE_PD107_RAM_END_ALLOWED && dual &&
+         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_PD107_RAM_END_BIT)!=0u;
+ }
++/* Whether K-UI may take a reviewed zero-tail row's prefix as the executable
++ * (docs/cdda-f1-later-round-1-spec.md 3.6): the combined reader only, where
++ * it publishes bit 26. */
++static inline bool kui_native_zero_tail_allowed(const void *module,size_t bytes,bool dual) {
++    return KUI_NATIVE_ZERO_TAIL_ALLOWED && dual &&
++        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_ZERO_TAIL_BIT)!=0u;
++}
+ /* A record of family 12 or higher is for the combined reader only, where the
+  * module publishes that family's bit and K-UI knows the rule. Records of the
+  * families before them are not this function's to judge. */
+diff --git a/include/kui/native_top_stack.h b/include/kui/native_top_stack.h
+index 4a7357c..2b1bf97 100644
+--- a/include/kui/native_top_stack.h
++++ b/include/kui/native_top_stack.h
+@@ -26,6 +26,22 @@ static inline bool kui_native_owner_stack_ok(uint32_t sp,uint32_t begin,uint32_t
+     return kui_native_stack_in(sp,KUI_VMU_NATIVE_TOP_STACK_LOW,KUI_VMU_NATIVE_TOP_STACK_HIGH) &&
+         b<=KUI_NATIVE_TOP_STACK_POOL_END && bytes<=KUI_NATIVE_TOP_STACK_POOL_END-b;
+ }
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++/* docs/cdda-f1-later-round-1-spec.md 3.7: the top window with the game's own
++ * reserve, for a zero-tail launch only. The pool may end above the relay
++ * stack's top, but at least the margin below the caller's stack pointer:
++ * the hook's 52-byte frame and the 4-byte SR push lie in the margin, above
++ * the pool. It holds wherever the installers' check holds in the top window. */
++#define KUI_NATIVE_TOP_STACK_RESERVE_MARGIN UINT32_C(0x100)
++_Static_assert(KUI_NATIVE_TOP_STACK_RESERVE_MARGIN>=52u+4u &&
++    KUI_NATIVE_TOP_STACK_POOL_END<=KUI_VMU_NATIVE_TOP_STACK_LOW-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN,
++    "The reserve's margin must hold the hook's frame and include today's top window");
++static inline bool kui_native_top_stack_reserve_ok(uint32_t sp,uint32_t begin,uint32_t bytes) {
++    uint32_t b=begin&UINT32_C(0x1fffffff),p=sp&UINT32_C(0x1fffffff);
++    return kui_native_stack_in(sp,KUI_VMU_NATIVE_TOP_STACK_LOW,KUI_VMU_NATIVE_TOP_STACK_HIGH) &&
++        b<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN && bytes<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN-b;
++}
++#endif
+ /* The put-back's window: the top window when it holds sp, otherwise the IP
+  * window, whose own check then decides (include/kui/stage_hook_putback.h). */
+ struct kui_native_stack_window {uint32_t low,high;};
+diff --git a/include/kui/vmu_native_heap.h b/include/kui/vmu_native_heap.h
+index 109b14f..be1c0a4 100644
+--- a/include/kui/vmu_native_heap.h
++++ b/include/kui/vmu_native_heap.h
+@@ -174,6 +174,11 @@ bool kui_vmu_native_heap_start_row(const void *image,size_t n,
+ /* Whether a size and SHA-256 are listed (for K-UI's stored key and log). */
+ bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
+     uint32_t image_bytes);
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++/* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
++ * executable K-UI proves for a listed file, in place of the whole file. */
++bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
++#endif
+ #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+ /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
+  * discover above, for family 5 only. K-UI runs it only when the reader
+diff --git a/include/kui/vmu_native_program.h b/include/kui/vmu_native_program.h
+index 7e79344..25d3d82 100644
+--- a/include/kui/vmu_native_program.h
++++ b/include/kui/vmu_native_program.h
+@@ -25,4 +25,17 @@
+  * identical without it; otherwise the whole file is kept, never refused. */
+ bool kui_vmu_native_program_extent(const void *image,size_t source_bytes,
+     uint32_t load,size_t *program_bytes);
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++/* The zero tail (docs/cdda-f1-later-round-1-spec.md 3.3): whether the bytes
++ * from prefix to the end of the file are the start-up stack's empty memory.
++ * The file ends in the word 0xDEADDEAD, every byte between prefix and that
++ * word is zero, exactly one word of the prefix names the word's address and
++ * the program loads it only into R15 (the first stack pointer), nothing in
++ * the prefix reaches the tail by a PC-relative branch or load, and no other
++ * P1 or P2 word of the prefix names the tail. It gives no extent by itself:
++ * K-UI takes a prefix only from a reviewed start-up row, and a reader only
++ * from K-UI's record. */
++bool kui_vmu_native_program_zero_tail(const void *image,size_t source_bytes,
++    uint32_t load,size_t prefix);
++#endif
+ #endif
+diff --git a/src/apps/games_native_cache.inc b/src/apps/games_native_cache.inc
+index 02b066c..01fad38 100644
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -366,6 +366,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+      * whose program is listed; it has a key of its own. */
+     const bool rows_allowed=KUI_NATIVE_START_ROWS && proof_allowed;
+     bool start_row=false;uint8_t row_key[32];
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++    /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.5): where
++     * the rows may run and the reader publishes bit 26. */
++    const bool zero_tail=rows_allowed &&
++        kui_native_zero_tail_allowed(package->data,package->info.payload_bytes,dual);
++    bool tail_row=false;
++#endif
+ #endif
+ #if KUI_NATIVE_LAYOUT_RULES
+     /* A record whose layout came from a rule pass, and the rule. */
+@@ -594,6 +601,20 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+         }
+         goto finished;
+     }
++#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++    /* A listed file's executable is its row's prefix: the rest is the
++     * start-up stack's empty memory, which the game's own pool covers from
++     * the prefix's end (docs/cdda-f1-later-round-1-spec.md 3.5). Only the
++     * whole file, as today's proof gave it, is looked up. */
++    if(zero_tail && program_bytes==map->boot_bytes) {
++        size_t cut;
++        if(kui_vmu_native_heap_start_row_extent(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,&cut)) {
++            if(log)log("Native reader: reviewed zero tail; executable %u of %u bytes",(unsigned)cut,
++                (unsigned)program_bytes);
++            program_bytes=cut;tail_row=true;
++        }
++    }
++#endif
+     kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,program_bytes);
+     kui_smash_launch_timing_phase(KUI_SMASH_UI_MDE_PROOF);
+     char path[120],hex[65];
+@@ -840,7 +861,14 @@ admit:
+ #endif
+         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
+            !(controller && (start_row || allocator || layout_rule)) &&
+-           !(record107 && (start_row || allocator || layout_rule || controller || wrapper))) {
++           !(record107 && (start_row || allocator || layout_rule || controller || wrapper))
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++           /* Nor a zero-tail row's (round 1 spec 3.5): the row keys are
++            * asked by the whole file's SHA-256, and its row lists the
++            * prefix's. */
++           && !tail_row
++#endif
++           ) {
+ #else
+         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule)) {
+ #endif
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 6b3e9c6..d718529 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -1,6 +1,10 @@
+ /* SPDX-License-Identifier: GPL-3.0-only */
+ #include "kui/vmu_native_heap.h"
+ #include <string.h>
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++#include "kui/hash.h"
++#include "kui/vmu_native_program.h"
++#endif
+ 
+ struct heap_word {uint16_t offset,value;};
+ /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
+@@ -1241,6 +1245,10 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
+  * the game's real R4, R5 and PR with the record before any lease. */
+ struct start_row {
+     uint32_t bytes;uint8_t sha256[32];uint32_t load,call,begin,pool_bytes;
++    /* A zero-tail row (docs/cdda-f1-later-round-1-spec.md 3.4): the whole
++     * file's size. Its bytes and SHA-256 are the prefix's, which ends where
++     * the row's pool begins. 0 in every other row: its extent is its file. */
++    uint32_t whole;
+ };
+ static const struct start_row start_rows[]={
+     /* Hydro Thunder (PAL, T-9702D-50) */
+@@ -1275,6 +1283,27 @@ static const struct start_row start_rows[]={
+     {1955320u,{0x34,0x2a,0x9a,0x09,0x7c,0x38,0x78,0x00,0xd2,0xdf,0x7f,0xf0,0x17,0xe5,0xcc,0xa7,
+                0x16,0x4a,0x75,0x17,0x56,0x00,0x6f,0xea,0x65,0xa8,0x85,0x52,0x3b,0xc3,0x50,0x07},
+      UINT32_C(0x8c11542a),UINT32_C(0x8c115432),UINT32_C(0x8c493fe0),UINT32_C(0x00b6c020)},
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++    /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4): K-UI's
++     * record builder only. The two Star Wars Demolition rows are syMalloc
++     * 2.01's (family 5). */
++    /* Vigilante 8: Second Offense (PAL, T13002D) */
++    {3400128u,{0x68,0x80,0x6c,0x19,0x08,0x4e,0x33,0xa9,0x22,0x83,0x59,0x45,0x4d,0xbc,0x23,0x02,
++               0xbc,0x3e,0x08,0x14,0x5b,0x98,0xc4,0x32,0x4d,0x29,0x93,0x52,0x39,0x49,0x8a,0x73},
++     UINT32_C(0x8c05bac8),UINT32_C(0x8c05baca),UINT32_C(0x8c34e1c0),UINT32_C(0x00cade40),3531172u},
++    /* Vigilante 8: Second Offense (US, T13002N) */
++    {3399328u,{0x66,0x72,0x1a,0x60,0x4d,0x9f,0x75,0x82,0xcb,0x65,0x91,0x71,0x70,0xda,0x5e,0xbe,
++               0xfc,0xd9,0x9b,0x4a,0x2f,0x67,0x03,0x45,0x19,0x9e,0x2f,0xd8,0x80,0x8d,0xf6,0x08},
++     UINT32_C(0x8c05bac8),UINT32_C(0x8c05baca),UINT32_C(0x8c34dea0),UINT32_C(0x00cae160),3530372u},
++    /* Star Wars Demolition (PAL, T13010D-05) */
++    {3681216u,{0x50,0x0f,0xe6,0x62,0x32,0xdb,0xf6,0xa3,0x5c,0xd5,0x4d,0x78,0x14,0xb4,0xf4,0x67,
++               0xeb,0x8e,0x6a,0xe5,0x77,0x7a,0xc2,0xdc,0x6b,0x32,0x1f,0x12,0xe8,0x0d,0xe4,0x31},
++     UINT32_C(0x8c0c088a),UINT32_C(0x8c0c088c),UINT32_C(0x8c392bc0),UINT32_C(0x00c69440),3812260u},
++    /* Star Wars Demolition (US, T23003N) */
++    {3682176u,{0xfe,0x89,0x0c,0x81,0x84,0x83,0xc4,0x27,0x88,0x79,0x60,0x30,0xc4,0x8c,0xdf,0xc1,
++               0x2d,0xba,0x6b,0x69,0x46,0x90,0x33,0x1f,0x54,0xe3,0x3a,0x91,0x21,0x8a,0x8c,0xed},
++     UINT32_C(0x8c0c0c2a),UINT32_C(0x8c0c0c2c),UINT32_C(0x8c392f80),UINT32_C(0x00c69080),3813220u},
++#endif
+ };
+ static const struct start_row *start_row_for(const uint8_t sha256[32],uint32_t bytes) {
+     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
+@@ -1296,6 +1325,10 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
+     if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32
+ #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+        && !KUI_VMU_NATIVE_HEAP_IS_V101(h->family)
++#endif
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
++       /* and family 5 for a zero-tail row (round 1 spec 3.4) */
++       && !(row->whole && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
+ #endif
+        ) return false;
+     /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
+@@ -1330,6 +1363,26 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
+     *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
+     return true;
+ }
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++/* The zero tail (docs/cdda-f1-later-round-1-spec.md 3.4): a listed file
++ * whose prefix ends where its row's pool begins, whose tail passes
++ * kui_vmu_native_program_extent's zero-tail check, and whose prefix has the
++ * row's SHA-256. */
++bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out) {
++    if(!image || !out || n>UINT32_MAX) return false;
++    for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++) {
++        const struct start_row *row=&start_rows[i];
++        if(!row->whole || row->whole!=n || row->bytes>=n ||
++           phys(load)+row->bytes!=phys(row->begin) ||
++           !kui_vmu_native_program_zero_tail(image,n,load,row->bytes)) continue;
++        uint8_t digest[32];struct kui_sha256 s;
++        kui_sha256_init(&s);kui_sha256_update(&s,image,row->bytes);kui_sha256_digest(&s,digest);
++        if(memcmp(digest,row->sha256,32u)) continue;
++        *out=row->bytes;return true;
++    }
++    return false;
++}
++#endif
+ bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
+     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
+     if(!image || !sha256 || !h || !out || n>UINT32_MAX) return false;
+diff --git a/src/core/vmu_native_program.c b/src/core/vmu_native_program.c
+index 1201d91..58dc509 100644
+--- a/src/core/vmu_native_program.c
++++ b/src/core/vmu_native_program.c
+@@ -145,6 +145,51 @@ static size_t arena_tail(const void *image,size_t n,uint32_t load) {
+     return end_word && reclaimed(image,n,prefix,load,cut,false) &&
+         prefix_references(p,prefix,n,load,&boundaries)?prefix:n;
+ }
++#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
++enum { ZERO_TAIL_MARK=0xdeaddeadu };
++bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,size_t prefix) {
++    if(!image || n<0x300u || n>UINT32_C(0xc00000) || (load&3u) || !direct(load) ||
++       physical(load)<UINT32_C(0x0c010000) || n>UINT32_C(0x0d000000)-physical(load) ||
++       (n&3u) || prefix<0x300u || prefix>n || n-prefix<36u ||
++       ((physical(load)+(uint32_t)prefix)&31u)) return false;
++    const uint8_t *p=image;
++    if(u32(p+n-4u)!=ZERO_TAIL_MARK) return false;
++    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
++    const uint32_t first=physical(load)+(uint32_t)prefix,last=physical(load)+(uint32_t)n,
++        mark=last-4u;
++    size_t stack=SIZE_MAX;unsigned loads=0u;
++    for(size_t at=0;at+4u<=prefix;at+=4u) {
++        uint32_t value=u32(p+at);
++        if(!direct(value) || physical(value)<first || physical(value)>=last) continue;
++        if(physical(value)==mark && stack==SIZE_MAX) {stack=at;continue;}
++        /* A second stack word, or a P1/P2 word into the tail. */
++        if(physical(value)==mark || (value&UINT32_C(0xe0000000))) return false;
++    }
++    if(stack==SIZE_MAX) return false;
++    for(size_t at=0;at+2u<=prefix;at+=2u) {
++        uint16_t op=u16(p+at);uint32_t target=0u;bool reach=false;
++        if((op&UINT16_C(0xe000))==UINT16_C(0xa000)) {
++            int32_t displacement=op&0xfffu;if(displacement&0x800) displacement-=0x1000;
++            target=physical(load)+(uint32_t)at+4u+(uint32_t)(displacement*2);reach=true;
++        } else if((op&0xff00u)==0x8900u || (op&0xff00u)==0x8b00u ||
++                  (op&0xff00u)==0x8d00u || (op&0xff00u)==0x8f00u) {
++            int32_t displacement=op&255u;if(displacement&128) displacement-=256;
++            target=physical(load)+(uint32_t)at+4u+(uint32_t)(displacement*2);reach=true;
++        } else if((op&0xf000u)==0xd000u || (op&0xff00u)==0xc700u) {
++            target=((physical(load)+(uint32_t)at+4u)&~3u)+4u*(op&255u);reach=true;
++            /* The stack word: only mov.l into R15. */
++            if(target==physical(load)+(uint32_t)stack) {
++                if((op&0xff00u)!=0xdf00u) return false;
++                ++loads;
++            }
++        } else if((op&0xf000u)==0x9000u) {
++            target=physical(load)+(uint32_t)at+4u+2u*(op&255u);reach=true;
++        }
++        if(reach && target>=first && target<last) return false;
++    }
++    return loads!=0u;
++}
++#endif
+ bool kui_vmu_native_program_extent(const void *image,size_t n,uint32_t load,size_t *out) {
+     if(!image || !out || n<0x300u || n>UINT32_C(0xc00000) || (load&3u) ||
+        !direct(load) || physical(load)<UINT32_C(0x0c010000) ||
+diff --git a/src/loader/retail_entry.S b/src/loader/retail_entry.S
+index 8d0988e..d223166 100644
+--- a/src/loader/retail_entry.S
++++ b/src/loader/retail_entry.S
+@@ -228,7 +228,14 @@ _start:
+ #if KUI_NATIVE_PD107_RAM_END && !KUI_NATIVE_PD107
+ #error "KUI_NATIVE_PD107_RAM_END needs KUI_NATIVE_PD107 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.3)"
+ #endif
+-#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END
++#if KUI_NATIVE_ZERO_TAIL && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END)
++#error "KUI_NATIVE_ZERO_TAIL is built on pd 1.07 round 3's reader (docs/cdda-f1-later-round-1-spec.md 3.6)"
++#endif
++#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL
++    /* Bit 26 as well: the zero tail's record and the top window's reserve
++     * (docs/cdda-f1-later-round-1-spec.md 3.6). The word is 0xFC0003FF. */
++    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT
++#elif KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END
+     /* Bit 27 as well: the RAM-end tolerance, a syMalloc 1.01 pool that
+      * ends exactly at 0D000020 (docs/cdda-early-sdk-pd107-round-3-spec.md
+      * 3.6). The word is 0xF80003FF. */
+diff --git a/src/loader/vmu_native_heap_probe_stage.c b/src/loader/vmu_native_heap_probe_stage.c
+index 316b3be..e6a42d3 100644
+--- a/src/loader/vmu_native_heap_probe_stage.c
++++ b/src/loader/vmu_native_heap_probe_stage.c
+@@ -892,7 +892,14 @@ void kui_vmu_observe_stage_install(void) {
+     bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
+     uint32_t pr=c->original_pr&0x1fffffffu;
+     if((c->original_pr&1u) || pr!=native_hook_return() ||
+-       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes)) ||
++       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes)
++#if KUI_NATIVE_ZERO_TAIL
++        /* docs/cdda-f1-later-round-1-spec.md 3.7: a zero-tail launch also
++         * takes the top window with the game's own reserve. */
++        && !(native_zero_tail && kui_native_top_stack_reserve_ok(c->entry_sp,
++             NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes))
++#endif
++       ) ||
+        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
+ #elif KUI_NATIVE_TOP_STACK
+     uint32_t pr=c->original_pr&0x1fffffffu;
+@@ -1198,6 +1205,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
+     retail_display_line("COLD 04 EXECUTABLE EXTENT VERIFIED");
+ #endif
+     if(program_bytes!=exec_bytes) retail_display_line("VERIFIED RECLAIMED EXECUTABLE SUFFIX");
++#if KUI_NATIVE_ZERO_TAIL
++    const uint32_t whole_bytes=program_bytes==exec_bytes?exec_bytes:0u;
++#endif
+     exec_bytes=(uint32_t)program_bytes;
+ #if KUI_VMU_NATIVE_CACHE_PROBE
+ #if KUI_NATIVE_STAGE_FAST_SCAN
+@@ -1209,7 +1219,16 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
+ #if KUI_SMASH_PHASE_DIAGNOSTIC
+     kui_smash_phase_stage_mark(KUI_SMASH_PHASE_RESOLVE_BEGIN);
+ #endif
++#if KUI_NATIVE_ZERO_TAIL
++    /* docs/cdda-f1-later-round-1-spec.md 3.6: a record over a zero tail's
++     * prefix, only for the whole file and only where the tail is the
++     * start-up stack's empty memory; any other record replays as today. */
++    if(whole_bytes) native_zero_tail_select();
+     bool mapping_cached=native_resolution_replay();
++    if(!mapping_cached && native_zero_tail) {exec_bytes=whole_bytes;native_zero_tail=false;}
++#else
++    bool mapping_cached=native_resolution_replay();
++#endif
+     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
+     else {
+         retail_display_line("NO MATCHING NATIVE CACHE - SCANNING");
+diff --git a/src/loader/vmu_native_passive_stage.inc b/src/loader/vmu_native_passive_stage.inc
+index b4e83f5..d59ece6 100644
+--- a/src/loader/vmu_native_passive_stage.inc
++++ b/src/loader/vmu_native_passive_stage.inc
+@@ -310,6 +310,24 @@ bool __attribute__((noipa)) kui_smash_native_menu_resolution_replay(void) {
+ extern bool kui_vmu_native_cached_resolution_replay(const void *,size_t,uint32_t,
+     const void *,size_t,const uint8_t [32],struct kui_vmu_native_resolution *);
+ #endif
++#if KUI_NATIVE_ZERO_TAIL
++#if !KUI_NATIVE_GAME_STACK
++#error "The zero tail's top-window reserve is the CD music reader's (TOY_GAME_STACK=1)"
++#endif
++#include "kui/vmu_native_program.h"
++/* docs/cdda-f1-later-round-1-spec.md 3.6: K-UI's record names the prefix it
++ * proved. Fewer bytes than the whole file only for a zero tail. */
++static bool native_zero_tail;
++static void __attribute__((noipa)) native_zero_tail_select(void) {
++    const uint8_t *wire,*digest;
++    if(!kui_vmu_native_cache_seed_read(native_resolution_seed,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&digest)) return;
++    const uint32_t named=(uint32_t)wire[24]|(uint32_t)wire[25]<<8|(uint32_t)wire[26]<<16|(uint32_t)wire[27]<<24;
++    if(named>=exec_bytes || !kui_vmu_native_program_zero_tail((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
++       exec_bytes,KUI_RETAIL_EXEC_ADDRESS,named)) return;
++    retail_display_line("VERIFIED ZERO TAIL");
++    exec_bytes=named;native_zero_tail=true;
++}
++#endif
+ static bool __attribute__((noipa)) native_resolution_replay(void) {
+ #if KUI_SMASH_NATIVE_MENU
+     extern bool kui_smash_native_menu_cached_resolution_replay(void);

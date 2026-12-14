@@ -1,0 +1,15 @@
+prog  pool     sp     inits     requests    same    failed releases  peak live  free beside ends (without lease / with)
+425   8c4dbf00 8c00f3ec 1/1     9/9         True    0      1/1       2291996    9099204    step limit at 1500000000 / step limit at 1500000000
+1284  8c23f500 8c00f3e0 1/1     167/167     True    0      159/159   2982253    11147635   the program counter left the program at 78446322 / the program counter left the program at 78446481
+1285  8c23f3e0 8c00f3e0 1/1     167/167     True    0      159/159   2982253    11147923   the program counter left the program at 78445802 / the program counter left the program at 78445961
+206   8c39a5c0 8c00f330 1/1     67/67       True    0      39/39     2716112    9992272    an instruction the model does not know at 148109261 / an instruction the model does not know at 148109420
+207   8c3a4cc0 8c00f330 1/1     67/67       True    0      39/39     2716112    9949520    an instruction the model does not know at 149866878 / an instruction the model does not know at 149867037
+1018  8cbd0020 8c00f2e0 1/1     0/0         True    0      0/0       0          4100032    step limit at 1500000000 / step limit at 1500000000
+1019  8cbc8620 8c00f2e8 1/1     0/0         True    0      0/0       0          4131264    step limit at 1500000000 / step limit at 1500000000
+1017  8c1eab20 8c00f3d0 1/1     32768/32766 True    0      32767/32766 4002400    10474080   step limit at 1500000000 / step limit at 1500000000
+1173  8c1eaee0 8c00f3cc 1/1     32768/32766 True    0      32767/32766 4002400    10473120   step limit at 1500000000 / step limit at 1500000000
+1216  8c54fca0 8c00f37c 2/2     1/1         True    0      1/1       1048576    9868096    step limit at 1500000000 / step limit at 1500000001
+1399  8c34e1c0 8cffff8c 1/1     3/3         True    0      0/0       4178016    8826304    step limit at 1500000000 / step limit at 1500000000
+1400  8c34dea0 8cffff90 1/1     3/3         True    0      0/0       4178016    8827104    step limit at 1500000000 / step limit at 1500000000
+1232  8c392bc0 8cffff78 1/1     3/3         True    0      1/1       4185440    8537792    step limit at 1500000000 / step limit at 1500000000
+1233  8c392f80 8cffff78 1/1     3/3         True    0      1/1       4185440    8536832    step limit at 1500000000 / step limit at 1500000000

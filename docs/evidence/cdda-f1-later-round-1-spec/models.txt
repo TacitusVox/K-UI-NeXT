@@ -1,0 +1,20 @@
+# F-1 later kinds, round 1 spec 3.8: the start-up model's runs, one line per program:
+# name  program folder  allocator initializer, allocate, release  the start-up call's return  the pool's bytes (R5)
+# The entries are K-UI's heap scan's (heap_entries, docs/evidence/cdda-f1-study-2026-12-11/heap_entries.c; for the
+# three two-slot programs on a scratch copy with the second slot's word zeroed, oneslot.py); the return and R5 are
+# the model's first initializer call. Each line runs twice: without the lease and with the stage's three lease
+# calls at that return.
+425 425-17706D-50-F1-RACING-CHAMPIONSHIP 8c190db0 8c190e92 8c190f60 8c0ccf6a b24100
+1284 1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING 8c0f4dbc 8c0f4e6a 8c0f4f1c 8c0aa8c4 dc0b00
+1285 1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING 8c0f4fa4 8c0f5052 8c0f5104 8c0aaaa4 dc0c20
+206 206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX 8c045f40 8c045fee 8c0460a0 8c1417d8 c65a40
+207 207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX 8c045f40 8c045fee 8c0460a0 8c147918 c5b340
+1018 1018-T22901D-50-ROADSTERS 8c0b168c 8c0b173a 8c0b17ec 8c015608 42ffe0
+1019 1019-T22901N-ROADSTERS-RC7 8c0ab30c 8c0ab3ba 8c0ab46c 8c015488 4379e0
+1017 1017-MK-51010-RIPPIN-RIDERS 8c0c71f0 8c0c72d2 8c0c73a0 8c0818c0 e154e0
+1173 1173-MK-5101050-SNOW-SURFERS 8c0c75b0 8c0c7692 8c0c7760 8c081c00 e15120
+1216 1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD 8c0ce18c 8c0ce26e 8c0ce33c 8c04f224 ab0360
+1399 1399-T13002D-VIGILANTE-8-SECOND-OFFENSE 8c033adc 8c033b8a 8c033c3c 8c05bace cade40
+1400 1400-T13002N-VIGILANTE-8-SECOND-OFFENSE 8c033adc 8c033b8a 8c033c3c 8c05bace cae160
+1232 1232-T13010D-05-STAR-WARS-DEMOLITION 8c0c1030 8c0c1114 8c0c11e0 8c0c0890 c69440
+1233 1233-T23003N-STAR-WARS-DEMOLITION 8c0c13d0 8c0c14b4 8c0c1580 8c0c0c30 c69080

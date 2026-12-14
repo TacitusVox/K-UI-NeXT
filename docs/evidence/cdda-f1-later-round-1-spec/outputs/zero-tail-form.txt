@@ -1,0 +1,113 @@
+tree 987c39f23edeaf459f8fa25968ef061b1cca7eaa
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE
+3531172 bytes, prefix 3400128, tail 131044, marker 8c36e1a0, stack word at 8c05ac84, loaded at 8c05ac60
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE
+3530372 bytes, prefix 3399328, tail 131044, marker 8c36de80, stack word at 8c05ac84, loaded at 8c05ac60
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0
+1232-T13010D-05-STAR-WARS-DEMOLITION
+3812260 bytes, prefix 3681216, tail 131044, marker 8c3b2ba0, stack word at 8c04d624, loaded at 8c04d600
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0
+1233-T23003N-STAR-WARS-DEMOLITION
+3813220 bytes, prefix 3682176, tail 131044, marker 8c3b2f60, stack word at 8c04d624, loaded at 8c04d600
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX
+3843492 bytes, prefix 3712448, tail 131044, marker 8c3ba5a0, stack word at 8c0fda58, loaded at 8c0fda34
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX
+3886244 bytes, prefix 3755200, tail 131044, marker 8c3c4ca0, stack word at 8c103b98, loaded at 8c103b74
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0
+1398-T36501M-VIGILANTE8-SECOND-BATTLE
+3556324 bytes, prefix 3425280, tail 131044, marker 8c3743e0, stack word at 8c05acc4, loaded at 8c05aca0
+  as the file is                                       holds
+  a nonzero byte in the tail                           refused
+  no marker at the end                                 refused
+  a P1 word naming the tail                            refused
+  a P2 word naming the tail                            refused
+  a P0 word naming the tail (left alone)               holds
+  a second word naming the marker                      refused
+  the stack word read by mova instead of mov.l R15     refused
+  the stack word loaded into R14                       refused
+  a bra from the prefix's end into the tail            refused
+  a bf from the prefix's end into the tail             refused
+  the prefix 4 bytes longer (not 32-aligned)           refused
+  the prefix 32 bytes longer                           holds
+  cases not as expected: 0

@@ -1,0 +1,124 @@
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE  VIGILANTE 8 SECOND OFFENSE (E), tracks 4+  [zero tail, top stack (round 1)]
+    3531172 bytes  CRC-32 8B124A00  SHA-256 bf1c70dd574beb682a45926b5fee26fd224a1145f39b4c797c01018358b42362
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: READY driver_family=2 heap_family=3 heap_layout=2 exit_family=7 pool=8C34E1C0 pool_bytes=13295168 replayed_prefix=3400128 stored=False record=f01b1d33ab58bb4b23fcf3438d95d8284ddbe5ee9f4457b2e11b907a2b258a6c
+        log: Native reader: reviewed zero tail; executable 3400128 of 3531172 bytes
+        log: Native reader: data-word proof
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE  VIGILANTE 8 SECOND OFFENSE (U), tracks 4+  [zero tail, top stack (round 1)]
+    3530372 bytes  CRC-32 4553A3B1  SHA-256 06f5a6fcdc9f8e0ef486a1ce1df7fcf61f5a756dbef7248139291ae520e3d3e7
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: READY driver_family=2 heap_family=3 heap_layout=2 exit_family=7 pool=8C34DEA0 pool_bytes=13295968 replayed_prefix=3399328 stored=False record=c815e026aef01876342ac60974b245d852f29ceb12ff382e10b80ece4d1d3997
+        log: Native reader: reviewed zero tail; executable 3399328 of 3530372 bytes
+        log: Native reader: data-word proof
+1232-T13010D-05-STAR-WARS-DEMOLITION  STAR WARS:DEMOLITION (E), tracks 4+  [zero tail, top stack (round 1)]
+    3812260 bytes  CRC-32 ED2B99ED  SHA-256 bea8797033725629a4a65eb92c5d9364130f36cd0d03f5dee97e03195829a6a3
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: READY driver_family=1 heap_family=5 heap_layout=3 exit_family=4 pool=8C392BC0 pool_bytes=13014080 replayed_prefix=3681216 stored=False record=77d6f4a29784656f65d3245e6aba596aaf136f4c59591ddf7ef449c1bb4c27cb
+        log: Native reader: reviewed zero tail; executable 3681216 of 3812260 bytes
+        log: Native reader: data-word proof
+        log: Native reader: allocator syMalloc 2.01
+1233-T23003N-STAR-WARS-DEMOLITION  STAR WARS DEMOLITION (U), tracks 4+  [zero tail, top stack (round 1)]
+    3813220 bytes  CRC-32 9252350F  SHA-256 5a2e46e7b4c0937837923552592319b00f06cf49e433a7da97e24327efbace0f
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: READY driver_family=1 heap_family=5 heap_layout=3 exit_family=4 pool=8C392F80 pool_bytes=13013120 replayed_prefix=3682176 stored=False record=0d92cbb9af1063e8ab28c9aea8171bd1ebe39695d58e76b510a00a1b7dd1f0ef
+        log: Native reader: reviewed zero tail; executable 3682176 of 3813220 bytes
+        log: Native reader: data-word proof
+        log: Native reader: allocator syMalloc 2.01
+1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACING  SUZUKI ALSTARE EXTREME RACING (E), tracks 4+  [late route bind]
+    1033152 bytes  CRC-32 5EF8662C  SHA-256 35d305714769c50fd22ac3077e7650c3c57c84a40c65166085e2fc6c71bfe48a
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+1285-T17703N-SUZUKI-ALSTARE-EXTREME-RACING  SUZUKI ALSTARE EXTREME RACING (U), tracks 4+  [late route bind]
+    1032768 bytes  CRC-32 3F0D3574  SHA-256 41d5fbc3fcb4ac619a79670e1f0d269e3e4e6736a7a178f1c7f844747c2b9ecd
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX  DAVE MIRRA FREESTYLE BMX (E), tracks 4+  [late route bind]
+    3843492 bytes  CRC-32 94735121  SHA-256 230b694e6445c6d0e91e8f350ad950bf27166776ba0117a16537b37ddaebe552
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX  DAVE MIRRA FREESTYLE BMX (U), tracks 4+  [late route bind]
+    3886244 bytes  CRC-32 77D187B2  SHA-256 92a401674dce43cd6c8239b1954fca133228285569db74e3c7f36a4f867e7fbf
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+425-17706D-50-F1-RACING-CHAMPIONSHIP  F1 RACING CHAMPIONSHIP (E), tracks 4+  [late route bind]
+    2064580 bytes  CRC-32 69A8D955  SHA-256 cf06ad94dd54ca6dec5e6c4161cf58594bec1cb6fe31c8ae9b34cf3a5131511d
+    run 1: READY driver_family=1 heap_family=1 heap_layout=1 exit_family=4 pool=8C4DBF00 pool_bytes=11682048 stored=True record=9c495fe27850a21316a4db7a1d77429a5ebc9f3272ce763a4a32e26de5986173
+        log: Native reader: layout rule D4
+    run 2: READY driver_family=1 heap_family=1 heap_layout=1 exit_family=4 pool=8C4DBF00 pool_bytes=11682048 stored=True record=9c495fe27850a21316a4db7a1d77429a5ebc9f3272ce763a4a32e26de5986173
+        log: Native reader: layout rule D4
+1018-T22901D-50-ROADSTERS  ROADSTERS (E), tracks 4+  [restart row]
+    840576 bytes  CRC-32 702D56A6  SHA-256 3ef48a632796a951b68ae3d5b3499b12caa3eae0c1a3a6c114bcfd465222595d
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+1019-T22901N-ROADSTERS-RC7  ROADSTERS RC7 (U), tracks 4+  [restart row]
+    815104 bytes  CRC-32 F918AAE8  SHA-256 6534c7c73abc65718017925d0c0af86c3b6d1c9e09407ee648f51a5fdc46da56
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+1017-MK-51010-RIPPIN-RIDERS  RIPPIN' RIDERS (U), tracks 4+  [restart row]
+    1395392 bytes  CRC-32 21E782DA  SHA-256 91526a90852eb2213430178c21d2fd91e1894dba720eaf61d35ca7c157686bfb
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+1173-MK-5101050-SNOW-SURFERS  SNOW SURFERS (E), tracks 4+  [restart row]
+    1396352 bytes  CRC-32 D3654606  SHA-256 96b6c7987f1b4db3dcbc842240b295324324a2644a53821b8f3175e8e13b6155
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD  SPEC OPS2: OMEGA SQUAD (E), tracks 4+  [restart row]
+    1004180 bytes  CRC-32 FAE050B6  SHA-256 c856462f6ca3c0f4197b8b6fffd03bcae98aeffaff4af1d33459f23d946af13f
+    run 1: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+    run 2: UNSUPPORTED
+        log: Native reader: SDK not recognized; the stage would stop
+        text: Background loading cannot recognize this game's system library. Set Background loading Off
+1077-MK-5108150-SEGA-EXTREME-SPORTS  SEGA EXTREME SPORTS (E), tracks 4+  [control C1]
+    1952868 bytes  CRC-32 67E1AA49  SHA-256 bd118791949bc6527deb002f877582e3630ce39ed7d8b373cad56714fa7e21e2
+    run 1: READY driver_family=1 heap_family=5 heap_layout=3 exit_family=18 pool=8C716540 pool_bytes=9083584 stored=True record=d4fd7f4346ab89cf201fc266969cb4b9eb85ab440c1eeba772a7832b9027b10f
+        log: Native reader: exit rule family 18
+        log: Native reader: allocator syMalloc 2.01
+    run 2: READY driver_family=1 heap_family=5 heap_layout=3 exit_family=18 pool=8C716540 pool_bytes=9083584 stored=True record=d4fd7f4346ab89cf201fc266969cb4b9eb85ab440c1eeba772a7832b9027b10f
+        log: Native reader: exit rule family 18
+        log: Native reader: allocator syMalloc 2.01
+859-T-17713N-POD-SPEEDZONE  POD SPEEDZONE (U), tracks 4+  [control C2]
+    1758340 bytes  CRC-32 E41C2053  SHA-256 7c20be7e7bf8160c0d2b6f1ea405ec8bfe4bf02094f29423a9d6ec557e8b5cac
+    run 1: READY driver_family=1 heap_family=1 heap_layout=1 exit_family=3 pool=8C498580 pool_bytes=11958912 stored=True record=963c91723347f309d82da98e1af0b6669886e8c757df970beedea23bf9ca6869
+    run 2: READY driver_family=1 heap_family=1 heap_layout=1 exit_family=3 pool=8C498580 pool_bytes=11958912 stored=True record=963c91723347f309d82da98e1af0b6669886e8c757df970beedea23bf9ca6869
