@@ -29,11 +29,13 @@ Transcribed from the owner's photos [console].
 | R9 | 8C035860 | 8C035860 |
 | R8 | 8C0441A4 | 8C0441A4 |
 | SP | AC007FB8 | AC007FB8 |
-| FROM (page 1 / page 2) | 8C0881B0 / 8C055988 | 00000410 (no bytes shown) |
+| FROM (page 1 / page 2) | 8C0881B0 / 8C055988 | 00000410 / 00000410 (no bytes shown) |
 
 - EXPECT is each pool's begin + 0x20, the lease's payload (spec 3.9:
   `8C39A5C0`, `8C3A4CC0`) [record].
-- PAL page 2's 128 bytes, read as big-endian words, are text:
+- The bytes rows are in memory order (page 1 holds SH code: `862F` is
+  `mov.l r8,@-r15`). What FROM names is not yet read from the code.
+- PAL page 2's last bytes are text:
   "\nmwPly Ver.2.01 Build:Aug 26 1999 12:29:16\n\0mw@ng:too many
   library\0\nmwMng Ver.2" (the game's CRI middleware strings) [console].
 - PAL page 1's bytes (from `8C0881B0`):
