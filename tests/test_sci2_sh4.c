@@ -1,0 +1,357 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * K-UI by TacitusVox. Host model of the standalone SH-4 transport.
+ * Compile this translation unit alone to substitute the physical bus. */
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#define SCI2_MMIO_TEST
+static uint8_t r8(uint32_t);
+static uint16_t r16(uint32_t);
+static uint32_t r32(uint32_t);
+static void w8(uint32_t, uint8_t);
+static void w16(uint32_t, uint16_t);
+static void w32(uint32_t, uint32_t);
+static uint32_t block_irqs(void);
+static void unblock_irqs(uint32_t);
+static uint32_t p1_address(uint8_t *);
+static void invalidate(uint8_t *, uint32_t);
+static void standby_pause(void);
+static void settle(bool);
+#include "../src/experimental/sci2/sh4.c"
+
+enum { CAP = 69632, PHYS = 0x0c110000 };
+static _Alignas(32) uint8_t slot[CAP];
+static struct sci2_sh4 port;
+static struct sci2_io bus;
+
+static struct {
+    uint8_t sci[8], stb, input, response, sent, wr_seen;
+    uint16_t pa, iprb, gpio;
+    uint32_t dma[17], pctra, addr;
+    unsigned stores, polls, invalidations, pauses, resets, sent_count;
+    unsigned overrun_at, moved, pending;
+    bool blocked, stuck, no_resume, no_stop, bad_reset, bad_pin, read_rdr;
+    uint8_t ram[CAP];
+} m;
+
+static uint32_t block_irqs(void) {
+    assert(!m.blocked);
+    m.blocked = true;
+    return 0x40000000;
+}
+
+static void unblock_irqs(uint32_t sr) {
+    assert(m.blocked && sr == 0x40000000);
+    m.blocked = false;
+}
+
+static uint32_t p1_address(uint8_t *p) {
+    assert(p == slot || p == slot + 1);
+    return m.addr + (uint32_t)(p - slot);
+}
+
+static void invalidate(uint8_t *p, uint32_t n) {
+    assert(!m.blocked && p == slot && n <= CAP && !(n & 31));
+    ++m.invalidations;
+    memcpy(p, m.ram, n);
+}
+
+static void standby_pause(void) {
+    assert(m.blocked);
+    ++m.pauses;
+}
+
+static void settle(bool fast) {
+    assert(!m.sci[2] && m.sci[1] == (fast ? 0 : 31));
+}
+
+/* One serial character per status observation. CPU polling is incidental,
+ * the same function advances wire time with no driver call in progress. */
+static void tick(void) {
+    if (m.stuck || m.blocked) return;
+    ++m.polls;
+    if (m.pending && !--m.pending) {
+        m.sci[5] = m.response;
+        m.sci[4] = 0xc4;
+    }
+    if (m.sci[2] != 0x50 || (m.sci[4] & 0x20)) return;
+    assert(m.sci[7] == 0x83 && !m.sci[1] && !(m.pa & 128));
+    if (m.sci[4] & 0x40) {
+        m.sci[4] |= 0x20;
+        return;
+    }
+    m.sci[4] |= 0x40;
+    m.sci[5] = (uint8_t)(19u + m.moved * 13u);
+    if (m.dma[7] == 0x4911 && m.moved != m.overrun_at &&
+        m.dma[4] == 0x1fe00014 && m.dma[16] == 0x8201) {
+        assert(m.dma[5] == PHYS + m.moved && m.moved < CAP && m.dma[6]);
+        m.ram[m.moved++] = m.sci[5];
+        m.sci[4] &= 0xbfu;
+        ++m.dma[5];
+        if (!--m.dma[6]) m.dma[7] |= 2;
+    }
+}
+
+static uint8_t r8(uint32_t a) {
+    if (a == 0xffc00004u) return m.stb;
+    assert(!(m.stb & 1) && a >= 0xffe00000u && a <= 0xffe0001cu && !(a & 3));
+    if (a == 0xffe00010u) {
+        tick();
+        m.wr_seen = m.sci[4];
+    }
+    if (a == 0xffe00014u) m.read_rdr = true;
+    if (a == 0xffe0001cu)
+        return (uint8_t)((m.sci[7] & 0x8a) | (m.input & 5));
+    return m.sci[(a >> 2) & 7];
+}
+
+static void w8(uint32_t a, uint8_t v) {
+    ++m.stores;
+    if (a == 0xffc00004u) {
+        assert(m.blocked && (m.pa & 0x80) && !m.sci[2]);
+        assert((v & 0xfe) == 0x02 && m.dma[7] == 0x4000);
+        if ((v & 1) ? m.no_stop : m.no_resume) return;
+        if (v & 1) {
+            assert(!(m.sci[4] & 0x78) && (m.read_rdr || !m.moved));
+            ++m.resets;
+            memset(m.sci, 0, 7); /* SPTR retained */
+            m.sci[1] = m.bad_reset ? 7 : 255;
+            m.sci[3] = 255;
+            m.sci[4] = 0x84;
+        }
+        m.stb = v;
+        return;
+    }
+    assert(!(m.stb & 1) && a >= 0xffe00000u && a <= 0xffe0001cu && !(a & 3));
+    if (a == 0xffe00010u) {
+        uint8_t clear = (uint8_t)(m.wr_seen & ~v & 0xf8u);
+        m.sci[4] &= (uint8_t)~clear;
+        if (clear & 128) {
+            assert(m.sci[2] == 0x30 && !m.pending);
+            ++m.sent_count;
+            m.sent = m.sci[3];
+            m.sci[4] &= 0xfbu;
+            m.pending = 2;
+        }
+        m.wr_seen = 0;
+        return;
+    }
+    if (a == 0xffe00008u && v == 0x50) {
+        assert(m.blocked && m.dma[7] == 0x4911 && !(m.iprb & 240));
+        assert(m.dma[4] == 0x1fe00014 && m.dma[5] == PHYS);
+        assert(m.dma[6] && m.dma[6] <= CAP && m.sci[7] == 0x83);
+        m.moved = 0;
+        m.read_rdr = false;
+    }
+    if (a == 0xffe0001cu && v == 0x83) {
+        assert(m.sci[2] == 0x30);
+        if (m.bad_pin) return;
+    }
+    m.sci[(a >> 2) & 7] = v;
+}
+
+static uint16_t r16(uint32_t a) {
+    if (a == 0xffd00008u) return m.iprb;
+    if (a == 0xff800048u) return m.gpio;
+    assert(a == 0xff800030u);
+    return m.pa;
+}
+
+static void w16(uint32_t a, uint16_t v) {
+    assert(m.blocked);
+    ++m.stores;
+    if (a == 0xffd00008u) {
+        assert(!((m.iprb ^ v) & 0xff0f));
+        m.iprb = v;
+    } else {
+        assert(a == 0xff800030u && !((m.pa ^ v) & 0xff7f));
+        m.pa = v;
+    }
+}
+
+static uint32_t r32(uint32_t a) {
+    if (a == 0xff80002cu) return m.pctra;
+    assert(!(m.stb & 16) && a >= 0xffa00000u && a <= 0xffa00040u && !(a & 3));
+    return m.dma[(a & 255) >> 2];
+}
+
+static void w32(uint32_t a, uint32_t v) {
+    assert(m.blocked);
+    ++m.stores;
+    if (a == 0xff80002cu) {
+        assert(!((m.pctra ^ v) & ~0xc000u) && (m.pa & 128));
+        m.pctra = v;
+        return;
+    }
+    assert(!(m.stb & 16) && a >= 0xffa00010u && a <= 0xffa0001cu && !(a & 3));
+    assert(a == 0xffa0001cu || !(m.dma[7] & 1));
+    m.dma[(a & 255) >> 2] = v;
+}
+
+static void reset(void) {
+    assert(!m.blocked);
+    owner = NULL; /* Simulate a complete console restart between cases. */
+    memset(&m, 0, sizeof m);
+    port = (struct sci2_sh4){0};
+    m.stb = 2;
+    m.sci[0] = 3;
+    m.sci[1] = 220;
+    m.sci[3] = 0xe1;
+    m.sci[4] = 0x84;
+    m.sci[7] = 128;
+    m.pa = 0x4163;
+    m.pctra = 0x54328212;
+    m.iprb = 0x9a70;
+    m.dma[4] = 0x400;
+    m.dma[5] = 0x500;
+    m.dma[6] = 91;
+    m.dma[7] = 0x4000;
+    m.dma[11] = 0x1201;
+    m.dma[16] = 0x8201;
+    m.addr = PHYS | 0x80000000u;
+    m.overrun_at = UINT32_MAX;
+}
+
+static void open_fast(void) {
+    reset();
+    assert(sci2_sh4_open(&port, &bus));
+    assert(m.sci[1] == 31 && m.sci[2] == 0x30 && (m.pa & 128));
+    assert((m.pctra & 0xc000) == 0x4000);
+    assert(m.iprb == 0x9a00 && bus.fast(&port, true));
+    assert(bus.select(&port, true) && !(m.pa & 128));
+}
+
+static void begin(void) {
+    open_fast();
+    assert(bus.start(&port, slot, 512) && !m.blocked && !m.moved);
+}
+
+static void check_poison(void) {
+    assert(bus.finish(&port) == SCI2_POISONED);
+    assert(port.poisoned && strcmp(sci2_sh4_fault(&port), "none"));
+    unsigned n = m.stores;
+    assert(!bus.select(&port, true) && !sci2_sh4_close(&port));
+    assert(!sci2_sh4_open(&port, &bus) && m.stores == n);
+    assert(m.invalidations == 1);
+}
+
+static void leases(void) {
+    reset();
+    m.stb |= 1;
+    m.pa |= 128;
+    m.no_resume = true;
+    assert(!sci2_sh4_open(&port, &bus) && m.stb == 3 && !m.blocked);
+    m.no_resume = false;
+    assert(sci2_sh4_open(&port, &bus) && m.stb == 2);
+    assert(sci2_sh4_close(&port) && m.stb == 3 && !m.blocked);
+    for (int i = 1; i < 13; ++i) {
+        reset();
+        switch (i) {
+        case 1: m.stb |= 16; break;
+        case 2: m.dma[7] |= 1; break;
+        case 3: m.dma[7] |= 2; break;
+        case 4: m.dma[7] |= 4; break;
+        case 5: m.dma[16] = 0; break;
+        case 6: m.dma[16] |= 4; break;
+        case 7: m.sci[2] = 0x30; break;
+        case 8: m.sci[7] = 2; break;
+        case 9: m.sci[4] |= 0x20; break;
+        case 10: m.gpio = 128; break;
+        case 11: m.pctra |= 0x4000; break;
+        case 12: m.dma[11] = 0x4911; break;
+        }
+        assert(!sci2_sh4_open(&port, &bus) && !m.stores && !m.blocked);
+        assert(strcmp(sci2_sh4_fault(&port), "none"));
+    }
+}
+
+static void transfers(void) {
+    open_fast();
+    struct sci2_sh4 other = {0};
+    assert(!sci2_sh4_open(&other, &bus) && !sci2_sh4_close(&other));
+    uint8_t rx;
+    for (unsigned tx = 0; tx < 256u; ++tx) {
+        uint8_t flipped = 0;
+        for (unsigned b = 0; b < 8; ++b)
+            flipped = (uint8_t)((flipped << 1) | ((tx >> b) & 1u));
+        m.response = (uint8_t)tx;
+        assert(bus.exchange(&port, (uint8_t)tx, &rx));
+        assert(m.sent == flipped && rx == flipped);
+    }
+    assert(!bus.start(&port, slot + 1, 32) && !bus.start(&port, slot, 33));
+    assert(!bus.start(&port, slot, 0));
+    m.addr = 0x8cffffe0u;
+    assert(!bus.start(&port, slot, 64));
+    m.addr = PHYS | 0xa0000000u;
+    assert(!bus.start(&port, slot, 32));
+    m.addr = PHYS | 0x80000000u;
+    assert(!m.invalidations);
+    for (unsigned n = 32; n <= CAP; n += CAP - 32) {
+        m.input ^= 5;
+        memset(slot, 0x55, sizeof slot);
+        assert(bus.start(&port, slot, n) && !m.blocked);
+        assert(!bus.select(&port, false) && !bus.exchange(&port, 0, &rx));
+        for (unsigned i = 0; i < n; ++i) tick();
+        assert(m.moved == n && m.dma[7] == 0x4913 && !(m.sci[4] & 0x20));
+        assert(bus.finish(&port) == SCI2_OK && !(m.pa & 128));
+        assert(m.sci[2] == 0x30 && !m.sci[1] && m.pauses == m.resets * 2);
+        for (unsigned i = 0; i < n; ++i)
+            assert(slot[i] == (uint8_t)(19u + i * 13u));
+        if (n < CAP) assert(slot[n] == 0x55);
+        m.response = 0x27;
+        assert(bus.exchange(&port, 0x4c, &rx) && rx == 0xe4);
+    }
+    assert(m.invalidations == 4 && m.resets == 2);
+    m.iprb ^= 0x1000;
+    m.pctra ^= 1;
+    m.pa ^= 1;
+    assert(sci2_sh4_close(&port));
+    assert(m.iprb == 0x8a70 && m.pctra == 0x54328213 && m.pa == 0x41e2);
+    assert(m.sci[0] == 3 && m.sci[1] == 220 && !m.sci[2] &&
+           m.sci[3] == 0xe1 && m.sci[7] == 128 && m.stb == 2);
+    assert(m.dma[4] == 0x400 && m.dma[5] == 0x500 && m.dma[6] == 91 &&
+           m.dma[7] == 0x4000 && m.dma[11] == 0x1201);
+}
+
+static void failures(void) {
+    begin();
+    m.overrun_at = 143;
+    check_poison();
+    assert(m.moved == 143 && !m.resets && (m.pa & 128));
+    assert(!strcmp(sci2_sh4_fault(&port), "DMA short"));
+    begin(); m.sci[4] |= 8; check_poison();
+    begin(); m.stuck = true; check_poison();
+    begin(); m.no_resume = true; check_poison();
+    begin(); m.no_stop = true; check_poison();
+    assert(m.pauses == 2 && m.stb == 2);
+    begin(); m.bad_reset = true; check_poison();
+    begin(); m.dma[16] |= 4; check_poison();
+    begin(); m.dma[7] = 0x4921; check_poison();
+    assert(m.dma[7] == 0x4921);
+    begin(); m.dma[4] = 0x1234; check_poison();
+    assert(m.dma[4] == 0x1234 && m.dma[7] == 0x4911);
+    begin(); m.dma[5] = PHYS + 513; m.stuck = true; check_poison();
+    assert(m.dma[7] == 0x4911);
+    begin(); m.dma[7] |= 2; check_poison();
+    begin(); m.dma[6] = 0; m.sci[4] |= 0x20; check_poison();
+    begin(); m.stb |= 1; check_poison();
+    open_fast(); m.bad_pin = true;
+    assert(!bus.start(&port, slot, 512) && !sci2_sh4_close(&port));
+    open_fast(); m.dma[5]++;
+    assert(!bus.start(&port, slot, 512) && !m.invalidations && !sci2_sh4_close(&port));
+    open_fast(); m.stuck = true;
+    uint8_t rx = 17;
+    assert(!bus.exchange(&port, 0xff, &rx) && rx == 17 && !sci2_sh4_close(&port));
+    assert(m.pa & 128);
+}
+
+int main(void) {
+    leases();
+    transfers();
+    failures();
+    puts("SCI2 SH-4 MMIO model passed");
+    return 0;
+}

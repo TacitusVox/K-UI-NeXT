@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Standalone SCI bench. No GUI, updater, or resident loader build.
+SCI2_SRC := src/experimental/sci2
+SCI2_OUT := build/sci2
+SCI2_DIST := dist
+SCI2_BUILD := $(shell git rev-parse HEAD | cut -c1-12)
+SCI2_ELF := $(SCI2_OUT)/sci2.elf
+SCI2_OBJS := $(addprefix $(SCI2_OUT)/,bench.o reader.o card.o sh4.o sample.o \
+             sci_sd_bus.o sd_reader.o storage_policy.o boot_volume.o data.o)
+SCI2_FLAGS := -std=c11 -Wall -Wextra -Werror -MMD -MP -ffunction-sections -fdata-sections \
+              -Iinclude -Isrc/loader -DKUI_ON_CONSOLE=1
+
+.PHONY: all package force-build-id
+all: $(SCI2_ELF)
+
+package: $(SCI2_ELF)
+	python3 tools/package_sci2.py $< $(SCI2_DIST)
+
+$(SCI2_ELF): $(SCI2_OBJS)
+	kos-cc -o $@ $^ -Wl,--gc-sections,-Map,$(@:.elf=.map)
+	python3 tools/record_build.py $@
+
+# Refresh the ID shown on screen after a commit, even if bench.c did not change.
+$(SCI2_OUT)/bench.o: force-build-id
+$(SCI2_OUT)/bench.o: SCI2_FLAGS += -DSCI2_BUILD='"$(SCI2_BUILD)"'
+# Match the K-UI baseline's fast CRC16 path.
+$(SCI2_OUT)/sd_reader.o: SCI2_FLAGS += -DKUI_RETAIL_FAST_IO=1
+
+vpath %.c $(SCI2_SRC) src/loader src/core
+$(SCI2_OUT)/%.o: %.c Makefile.sci2
+	@test -n "$(KOS_BASE)" || { echo "Run source .deps/kos/environ.sh first"; exit 1; }
+	@mkdir -p $(@D)
+	kos-cc $(SCI2_FLAGS) -c $< -o $@
+
+-include $(SCI2_OBJS:.o=.d)
+
+# The model runs with no KOS, console, or access to physical storage.
+HOST_CC ?= cc
+HOST_FLAGS := -std=c11 -Wall -Wextra -Werror -Wpedantic -O1 -g -Iinclude -I$(SCI2_SRC) \
+              -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -no-pie
+.PHONY: test
+# No heap in these models. LeakSanitizer cannot run inside a traced executor.
+test: export ASAN_OPTIONS ?= detect_leaks=0
+test:
+	@mkdir -p $(SCI2_OUT)
+	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_sh4.c -o $(SCI2_OUT)/test_sh4
+	$(SCI2_OUT)/test_sh4
+	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_card.c $(SCI2_SRC)/card.c -o $(SCI2_OUT)/test_card
+	$(SCI2_OUT)/test_card
+	@set -e; for n in 16 128; do \
+	    $(HOST_CC) $(HOST_FLAGS) -DSCI2_BURST_BLOCKS=$$n tests/test_sci2_reader.c \
+	        $(SCI2_SRC)/card.c $(SCI2_SRC)/reader.c -o $(SCI2_OUT)/test_reader_$$n; \
+	    $(SCI2_OUT)/test_reader_$$n; \
+	done

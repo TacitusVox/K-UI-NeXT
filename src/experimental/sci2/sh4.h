@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * K-UI by TacitusVox — experimental Dreamcast SCI transport.
+ */
+#ifndef KUI_SCI2_SH4_H
+#define KUI_SCI2_SH4_H
+
+#include "sci2.h"
+
+/* Zero-initialize. One foreground owner, with exclusive use of SCI, PA7
+ * and DMAC channel 1 until close. No concurrent serial/SD or video DMA.
+ * The port and both DMA slots must outlive all operations, even on failure.
+ * Never access or recycle a quarantined slot before a hardware restart. */
+struct sci2_sh4 {
+    uint32_t sar, dar, count, channel, dmaor, pa_mode;
+    uint16_t priority;
+    uint8_t mode, divisor, smart, pins, data;
+    bool selected, fast, active, poisoned, was_stopped;
+    const char *fault;
+    uint8_t *wire;
+    uint32_t size, physical;
+};
+
+const char *sci2_sh4_fault(const struct sci2_sh4 *port);
+bool sci2_sh4_open(struct sci2_sh4 *port, struct sci2_io *out);
+/* Call after every successful open, including errors. A false return means
+ * the port is quarantined. Reset the console before any further use. */
+bool sci2_sh4_close(struct sci2_sh4 *port);
+
+#endif

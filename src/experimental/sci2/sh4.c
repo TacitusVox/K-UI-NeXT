@@ -1,0 +1,458 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * K-UI by TacitusVox. Standalone SH-4 SCI bus, no OS or filesystem calls.
+ * Register definitions from Renesas R01UH0456EJ0702 §§9,14,15,17–19.
+ */
+#include "sh4.h"
+
+#define SMR     0xffe00000u
+#define BRR     0xffe00004u
+#define SCR     0xffe00008u
+#define TDR     0xffe0000cu
+#define SSR     0xffe00010u
+#define RDR     0xffe00014u
+#define SCMR    0xffe00018u
+#define SPTR    0xffe0001cu
+#define STBCR   0xffc00004u
+#define IPRB    0xffd00008u
+#define PCTRA   0xff80002cu
+#define PDTRA   0xff800030u
+#define GPIOIC  0xff800048u
+#define SAR     0xffa00010u
+#define DAR     0xffa00014u
+#define TCR     0xffa00018u
+#define CHCR(n) (0xffa0000cu + 16u * (n))
+#define DMAOR   0xffa00040u
+
+enum {
+    CS = 1 << 7, PA7_OUTPUT = 1 << 14, PA7_MODE = 3 << 14,
+    SCI_PRIORITY = 0xf0, /* Table 19.5, IPRB[7:4] */
+    MSTP_SCI = 1, MSTP_DMAC = 16, DUPLEX = 0x30, RECEIVE = 0x50,
+    TDRE = 128, RDRF = 64, ORER = 32, ERRORS = 56, TEND = 4,
+    W0C = TDRE | RDRF | ERRORS,
+    PIN_CONTROL = 0x8a, MOSI_HIGH_EIO = 0x83,
+    DMAC_ENABLE = 1, DMAC_END = 2,
+    /* DAR increment, SAR fixed, RXI, cycle steal, byte, no interrupt. */
+    RX_CHANNEL = (1 << 14) | (9 << 8) | (1 << 4),
+    RX_SOURCE = RDR & 0x1fffffffu
+};
+
+#ifndef SCI2_MMIO_TEST
+#if !defined(__sh__) && !defined(KUI_ON_CONSOLE)
+#error "SCI2 requires Dreamcast SH-4 or the host MMIO test model"
+#endif
+#define MMIO(type, addr) (*(volatile type *)(uintptr_t)(addr))
+#define r8(a) MMIO(uint8_t, a)
+#define r16(a) MMIO(uint16_t, a)
+#define r32(a) MMIO(uint32_t, a)
+#define w8(a, v) (r8(a) = (uint8_t)(v))
+#define w16(a, v) (r16(a) = (uint16_t)(v))
+#define w32(a, v) (r32(a) = (uint32_t)(v))
+
+/* IPRB updates require SR.BL and a priority readback before unblocking. */
+static uint32_t block_irqs(void) {
+    uint32_t sr;
+    __asm__ volatile("stc sr,%0" : "=r"(sr));
+    __asm__ volatile("ldc %0,sr" :: "r"(sr | 0x10000000u) : "t", "memory");
+    return sr;
+}
+
+static void unblock_irqs(uint32_t sr) {
+    __asm__ volatile("ldc %0,sr" :: "r"(sr) : "t", "memory");
+}
+
+static uint32_t p1_address(uint8_t *p) { return (uint32_t)(uintptr_t)p; }
+
+static void invalidate(uint8_t *p, uint32_t size) {
+    /* Whole, private, disposable cache lines only. No dirty eviction to RAM. */
+    for (uint32_t i = 0; i < size; i += 32)
+        __asm__ volatile("ocbi @%0" :: "r"(p + i) : "memory");
+}
+
+static void standby_pause(void) {
+    for (unsigned i = 0; i < 80; ++i)
+        __asm__ volatile("nop" ::: "memory");
+}
+
+static void settle(bool fast) {
+    /* >= one bit after BRR, even at one cycle/NOP and 200 MHz. */
+    for (unsigned i = fast ? 32u : 640u; i; --i)
+        __asm__ volatile("nop" ::: "memory");
+}
+#endif
+
+static struct sci2_sh4 *owner;
+
+static bool ready(const struct sci2_sh4 *p) {
+    return p && owner == p && !p->poisoned && !p->active;
+}
+
+static bool clocks_on(void) {
+    return !(r8(STBCR) & (MSTP_SCI | MSTP_DMAC));
+}
+
+static bool other_channels_idle(void) {
+    /* Dreamcast BIOS can leave channel 2 armed for external requests.
+     * The standalone caller must keep graphics DMA quiescent. */
+    uint32_t c2 = r32(CHCR(2));
+    return (r32(CHCR(0)) & 3u) != DMAC_ENABLE &&
+           ((c2 & 3u) != DMAC_ENABLE || (c2 & 0xf00u) == 0x200u) &&
+           (r32(CHCR(3)) & 3u) != DMAC_ENABLE;
+}
+
+static bool parked(const struct sci2_sh4 *p) {
+    return clocks_on() && r32(DMAOR) == p->dmaor && other_channels_idle() &&
+           r32(CHCR(1)) == p->channel && r32(SAR) == p->sar &&
+           r32(DAR) == p->dar && r32(TCR) == p->count;
+}
+
+static bool set_cs(bool low) {
+    if ((r32(PCTRA) & PA7_MODE) != PA7_OUTPUT || (r16(GPIOIC) & CS))
+        return false;
+    uint16_t v = r16(PDTRA);
+    w16(PDTRA, low ? (v & ~CS) : (v | CS));
+    return ((r16(PDTRA) & CS) == 0) == low;
+}
+
+static bool idle(void) {
+    return (r8(SSR) & 0xfcu) == (TDRE | TEND);
+}
+
+static bool configure(bool fast) {
+    /* f_SCK = 50 MHz / (4 * (BRR + 1)) at CKS=0. */
+    uint8_t brr = fast ? 0 : 31;
+    w8(SCR, 0);
+    w8(SCMR, 0);
+    w8(SMR, 0x80);
+    w8(BRR, brr);
+    settle(fast);
+    w8(SPTR, 0);
+    w8(SCR, DUPLEX);
+    return r8(SCR) == DUPLEX && !r8(SCMR) && r8(SMR) == 0x80 &&
+           r8(BRR) == brr && !(r8(SPTR) & PIN_CONTROL) && idle();
+}
+
+static bool select_card(void *ctx, bool selected) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p))
+        return false;
+    uint32_t sr = block_irqs();
+    bool ok = clocks_on() && r8(SCR) == DUPLEX && set_cs(selected);
+    if (!ok) p->fault = "CS control";
+    p->selected = selected;
+    p->poisoned = !ok;
+    unblock_irqs(sr);
+    return ok;
+}
+
+static bool speed(void *ctx, bool fast) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p) || p->selected)
+        return false;
+    p->poisoned = !parked(p) || r8(SCR) != DUPLEX || !idle() || !configure(fast);
+    if (p->poisoned) p->fault = "clock setup";
+    p->fast = fast;
+    return !p->poisoned;
+}
+
+static uint8_t reverse(uint8_t x) {
+    unsigned v = ((x & 0x55u) << 1) | ((x >> 1) & 0x55u);
+    v = ((v & 0x33u) << 2) | ((v >> 2) & 0x33u);
+    return (uint8_t)((v << 4) | (v >> 4));
+}
+
+static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p) || !rx)
+        return false;
+    if (clocks_on() && r8(SCR) == DUPLEX && idle()) {
+        w8(TDR, reverse(tx));
+        w8(SSR, W0C & ~TDRE);
+        for (unsigned i = 0; i < 16384; ++i) {
+            uint8_t s = r8(SSR);
+            if (s & ERRORS)
+                break;
+            if ((s & (TDRE | RDRF | TEND)) == (TDRE | RDRF | TEND)) {
+                uint8_t byte = r8(RDR);
+                w8(SSR, W0C & ~RDRF);
+                *rx = reverse(byte);
+                return true;
+            }
+        }
+    }
+    uint32_t sr = block_irqs();
+    (void)set_cs(false);
+    unblock_irqs(sr);
+    p->fault = "SCI byte";
+    p->poisoned = true;
+    return false;
+}
+
+/* Stop clocks separately from DMA. Never operate a foreign descriptor. */
+static bool stop_owned(struct sci2_sh4 *p, bool *complete) {
+    if (!clocks_on())
+        return false;
+    uint8_t scr = r8(SCR);
+    if (scr != RECEIVE && scr != 0)
+        return false;
+    w8(SCR, 0);
+    uint32_t control = r32(CHCR(1));
+    uint32_t address = r32(DAR);
+    if ((control & ~2u) != (RX_CHANNEL | DMAC_ENABLE) ||
+        r32(SAR) != RX_SOURCE || address - p->physical > p->size)
+        return false;
+    *complete = (control & DMAC_END) != 0;
+    w32(CHCR(1), RX_CHANNEL); /* TE was sampled above, DE now clear. */
+    return scr == RECEIVE && r32(CHCR(1)) == RX_CHANNEL && !r8(SCR) &&
+           r32(DMAOR) == p->dmaor && other_channels_idle();
+}
+
+static bool start(void *ctx, uint8_t *wire, uint32_t size) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p) || !p->fast || !p->selected || !wire || !size ||
+        size > 128u * 1024u || (size & 31u))
+        return false;
+    uint32_t addr = p1_address(wire);
+    if ((addr & 31u) || addr < 0x8c000000u || addr > 0x8d000000u - size)
+        return false;
+
+    if (!parked(p)) {
+        uint32_t sr = block_irqs();
+        (void)set_cs(false);
+        unblock_irqs(sr);
+        p->poisoned = true;
+        p->fault = "DMA changed";
+        return false;
+    }
+    invalidate(wire, size);
+    uint32_t sr = block_irqs();
+    bool ok = parked(p) && !(r16(IPRB) & SCI_PRIORITY) &&
+              (r32(PCTRA) & PA7_MODE) == PA7_OUTPUT && !(r16(PDTRA) & CS) &&
+              r8(SCR) == DUPLEX && idle();
+    if (ok) {
+        p->physical = addr & 0x1fffffffu;
+        p->wire = wire;
+        p->size = size;
+        /* Preload the TxD latch before TE releases the pin. */
+        w8(SPTR, MOSI_HIGH_EIO);
+        w8(SCR, 0);
+        /* SPTR bit 0 samples RxD even when TxD is driven high. */
+        ok = !r8(SCR) && (r8(SPTR) & PIN_CONTROL) == 0x82;
+    }
+    if (ok) {
+        w32(SAR, RX_SOURCE);
+        w32(DAR, p->physical);
+        w32(TCR, size);
+        w32(CHCR(1), RX_CHANNEL);
+        ok = r32(SAR) == RX_SOURCE && r32(DAR) == p->physical &&
+             r32(TCR) == size && r32(CHCR(1)) == RX_CHANNEL;
+    }
+    if (ok) {
+        w32(CHCR(1), RX_CHANNEL | DMAC_ENABLE);
+        ok = r32(CHCR(1)) == (RX_CHANNEL | DMAC_ENABLE);
+        if (ok) {
+            w8(SCR, RECEIVE);
+            ok = r8(SCR) == RECEIVE;
+            if (!ok) {
+                bool ignored;
+                (void)stop_owned(p, &ignored);
+            }
+        }
+    }
+    if (!ok) {
+        p->fault = "DMA arm";
+        (void)set_cs(false);
+    }
+    p->active = ok;
+    p->poisoned = !ok;
+    unblock_irqs(sr);
+    return ok;
+}
+
+/* Clearing DE is not a drain acknowledgement (§14.3.6). Even a stable
+ * partial count cannot authorize reset, slot reuse or a second transfer. */
+static bool terminal(const struct sci2_sh4 *p) {
+    return !r32(TCR) && r32(DAR) == p->physical + p->size &&
+           r32(SAR) == RX_SOURCE && r32(CHCR(1)) == RX_CHANNEL;
+}
+
+static bool standby(uint8_t value) {
+    w8(STBCR, value);
+    standby_pause();
+    for (unsigned i = 0; i < 32; ++i)
+        if (r8(STBCR) == value)
+            return true;
+    return false;
+}
+
+static bool recover(struct sci2_sh4 *p) {
+    w32(SAR, p->sar);
+    w32(DAR, p->dar);
+    w32(TCR, p->count);
+    w32(CHCR(1), p->channel);
+    if (!parked(p) || !set_cs(false))
+        return false;
+    uint8_t status = r8(SSR);
+    if ((status & ERRORS) != ORER)
+        return false;
+    if (status & RDRF)
+        (void)r8(RDR);
+    w8(SSR, W0C & ~(status & (RDRF | ORER)));
+    if (r8(SSR) & (RDRF | ERRORS))
+        return false;
+    /* Reset only SCI. Never touch its registers until resume is confirmed. */
+    uint8_t saved = r8(STBCR);
+    bool stopped = standby(saved | MSTP_SCI);
+    if (!standby(saved) || !stopped)
+        return false;
+    if (r8(SCR)) {
+        w8(SCR, 0);
+        return false;
+    }
+    return !r8(SMR) && r8(BRR) == 255 && !r8(SCMR) && idle() &&
+           (r8(SPTR) & PIN_CONTROL) == 0x82 && configure(true) && set_cs(true);
+}
+
+static enum sci2_result finish(void *ctx) {
+    struct sci2_sh4 *p = ctx;
+    if (!p || owner != p || !p->active || p->poisoned)
+        return SCI2_POISONED;
+
+    /* No global mask here. After the terminal count, one byte fills RDR
+     * and another sets ORER. Ignore both. Limit polls even for dead clocks. */
+    uint8_t status = 0;
+    for (uint32_t i = 0; i < 65536u + 256u * p->size; ++i) {
+        if (!clocks_on())
+            break;
+        status = r8(SSR);
+        if (status & ERRORS)
+            break;
+    }
+    uint32_t sr = block_irqs();
+    bool complete = false;
+    if (!stop_owned(p, &complete))
+        p->fault = "DMA ownership";
+    else if (!(status & ERRORS))
+        p->fault = "DMA timeout";
+    else if ((status & ERRORS) != ORER || (r8(SSR) & ERRORS) != ORER ||
+             (r16(IPRB) & SCI_PRIORITY) || (r8(SPTR) & PIN_CONTROL) != 0x82 ||
+             (r16(PDTRA) & CS) || r8(SMR) != 0x80 || r8(BRR) || r8(SCMR))
+        p->fault = "SCI capture";
+    else if (!complete)
+        p->fault = "DMA short";
+    else if (!terminal(p))
+        p->fault = "DMA end mismatch";
+    else if (!recover(p))
+        p->fault = "SCI reset";
+    bool ok = !p->fault;
+    if (!ok) (void)set_cs(false);
+    p->poisoned = !ok;
+    unblock_irqs(sr);
+
+    if (!ok)
+        return SCI2_POISONED;
+    invalidate(p->wire, p->size);
+    p->active = false;
+    return SCI2_OK;
+}
+
+static bool restore(const struct sci2_sh4 *p) {
+    if (!parked(p) || !set_cs(false))
+        return false;
+    w8(SCR, 0);
+    w8(SPTR, p->pins);
+    w8(SCMR, p->smart);
+    w8(SMR, p->mode);
+    w8(BRR, p->divisor);
+    w8(TDR, p->data);
+    w32(PCTRA, (r32(PCTRA) & ~PA7_MODE) | p->pa_mode);
+    w16(IPRB, (r16(IPRB) & ~SCI_PRIORITY) | p->priority);
+    return (r16(IPRB) & SCI_PRIORITY) == p->priority &&
+           (r32(PCTRA) & PA7_MODE) == p->pa_mode && !r8(SCR) &&
+           (r8(SPTR) & PIN_CONTROL) == p->pins && r8(SCMR) == p->smart &&
+           r8(SMR) == p->mode && r8(BRR) == p->divisor && idle() &&
+           (!p->was_stopped || standby(r8(STBCR) | MSTP_SCI));
+}
+
+const char *sci2_sh4_fault(const struct sci2_sh4 *p) {
+    return p && p->fault ? p->fault : "none";
+}
+
+static const char *unavailable(void) {
+    if (r8(STBCR) & MSTP_DMAC) return "DMAC clock off";
+    if (r32(CHCR(1)) & 7u) return "DMA1 busy";
+    if ((r32(DMAOR) & 7u) != 1) return "DMAOR disabled/error";
+    if (!other_channels_idle()) return "other DMA active";
+    if ((r16(GPIOIC) & CS) ||
+        ((r32(PCTRA) & PA7_OUTPUT) && !(r16(PDTRA) & CS)))
+        return "PA7 in use";
+    return 0;
+}
+
+bool sci2_sh4_open(struct sci2_sh4 *p, struct sci2_io *out) {
+    if (!p || !out || p->poisoned)
+        return false;
+    uint32_t sr = block_irqs();
+    if (owner == p) {
+        unblock_irqs(sr);
+        return false;
+    }
+    p->fault = owner ? "SCI already claimed" : unavailable();
+    if (p->fault) {
+        unblock_irqs(sr);
+        return false;
+    }
+
+    /* A previous reader may have released a sleeping SCI. Only wake
+     * this module, and never read the SCI registers before confirmation. */
+    uint8_t saved = r8(STBCR);
+    bool sleeping = (saved & MSTP_SCI) != 0;
+    if (sleeping && !standby(saved & ~MSTP_SCI)) p->fault = "SCI wake";
+    else if (r8(SCR) || !idle()) p->fault = "SCI busy";
+    else if (r8(SPTR) & 10) p->fault = "SCI pin in use";
+    if (p->fault) {
+        if (sleeping && !(r8(STBCR) & MSTP_SCI) && !standby(saved))
+            p->poisoned = true;
+        unblock_irqs(sr);
+        return false;
+    }
+    *p = (struct sci2_sh4){
+        .was_stopped = sleeping,
+        .sar = r32(SAR), .dar = r32(DAR), .count = r32(TCR),
+        .channel = r32(CHCR(1)), .dmaor = r32(DMAOR),
+        .pa_mode = r32(PCTRA) & PA7_MODE, .priority = r16(IPRB) & SCI_PRIORITY,
+        .pins = r8(SPTR) & PIN_CONTROL, .mode = r8(SMR),
+        .divisor = r8(BRR), .data = r8(TDR), .smart = r8(SCMR)
+    };
+    owner = p;
+    w16(IPRB, r16(IPRB) & ~SCI_PRIORITY);
+    w16(PDTRA, r16(PDTRA) | CS);
+    w32(PCTRA, (r32(PCTRA) & ~PA7_MODE) | PA7_OUTPUT);
+    bool ok = !(r16(IPRB) & SCI_PRIORITY) && set_cs(false) && configure(false);
+    if (!ok) {
+        p->fault = "SCI/PA7 setup";
+        if (restore(p)) owner = 0;
+        else p->poisoned = true;
+    }
+    unblock_irqs(sr);
+    if (ok)
+        *out = (struct sci2_io){p, select_card, speed, exchange, start, finish};
+    return ok;
+}
+
+bool sci2_sh4_close(struct sci2_sh4 *p) {
+    if (!p || owner != p)
+        return false;
+    if (p->active && !p->poisoned)
+        (void)finish(p);
+    uint32_t sr = block_irqs();
+    bool ok = !p->poisoned && clocks_on() &&
+              r8(SCR) == DUPLEX && restore(p);
+    if (ok)
+        owner = 0;
+    else {
+        if (!p->fault) p->fault = "SCI restore";
+        p->poisoned = true;
+    }
+    unblock_irqs(sr);
+    return ok;
+}
