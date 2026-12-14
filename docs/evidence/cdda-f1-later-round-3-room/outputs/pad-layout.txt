@@ -1,0 +1,51 @@
+worktree /dev/shm/r3room/base; HEAD 8eec1e9b3db72860569da57e139966382c42561e; tracked changes 1
+  diff:  src/dreamcast/main.c | 7 +++++++
+  diff:  1 file changed, 7 insertions(+)
+-- sh-elf-readelf -lW (LOAD and TLS)
+  LOAD           0x000100 0x8c010000 0x8c010000 0x20e960 0x20e960 R E 0x80
+  LOAD           0x20ea80 0x8c220000 0x8c220000 0x1a7dd0 0x1a7dd0 R E 0x80
+  LOAD           0x3b6850 0x8c3c7e50 0x8c3c7e50 0x019b8 0x42bf54 RW  0x80
+  TLS            0x3b6850 0x8c3c7e50 0x8c3c7e50 0x00000 0x0001c R   0x4
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text 
+   01     .init .fini .rodata .eh_frame 
+   02     .ctors .dtors .data .got .bss 
+   03     .tbss 
+-- allocated sections (sh-elf-readelf -SW)
+  [ 1] .text             PROGBITS        8c010000 000100 20e960 00  AX  0   0 32
+  [ 2] .init             PROGBITS        8c220000 20ea80 000036 00  AX  0   0  4
+  [ 3] .fini             PROGBITS        8c220038 20eab8 00002a 00  AX  0   0  4
+  [ 4] .rodata           PROGBITS        8c220080 20eb00 1a7be8 00   A  0   0 32
+  [ 5] .eh_frame         PROGBITS        8c3c7c68 3b66e8 000168 00   A  0   0  4
+  [ 6] .tbss             NOBITS          8c3c7e50 3b6850 00001c 00 WAT  0   0  4
+  [ 7] .ctors            PROGBITS        8c3c7e50 3b6850 00000c 00  WA  0   0  4
+  [ 8] .dtors            PROGBITS        8c3c7e5c 3b685c 000008 00  WA  0   0  4
+  [ 9] .data             PROGBITS        8c3c7e64 3b6864 001998 00  WA  0   0  4
+  [10] .got              PROGBITS        8c3c97fc 3b81fc 00000c 04  WA  0   0  4
+  [11] .bss              NOBITS          8c3c9820 3b8208 42a584 00  WA  0   0 32
+-- map: .sub0 slot and the first .init line
+.sub0           0x8c220000        0x0
+.init           0x8c220000       0x36
+-- symbols
+  __bss_start 8c3c9808
+  __sub0_start 8c220000
+  __sub9_end 8c220000
+  _edata 8c3c9808
+  _end 8c7f3da4
+first segment ends 8C21E960; next 0x2000 boundary 8C220000; slack 5792 bytes
+memory end 8C7F3DA4; file end 8C3C9808
+payload 3905544 bytes; room under the 4 MiB payload limit 288760
+memory 8273316 bytes; room under the 8 MiB memory limit 115292 (limit address 8C810000)
+-- runtime.kui
+  3905608 boot.kui
+  3905608 runtime.kui
+  boot.kui = runtime.kui
+  3735ada92c9174694bf7bcbda0e86d30466afee0855e8abb180922c9ba2f83e6  runtime.kui
+{
+  "format": 1,
+  "build": "8eec1e9b3db7",
+  "payload_bytes": 3905544,
+  "memory_bytes": 8273316,
+  "crc32": "7e2da334"
+}

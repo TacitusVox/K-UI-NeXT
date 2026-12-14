@@ -1,0 +1,13 @@
+worktree /dev/shm/r3room/base; HEAD 8eec1e9b3db7; runtime.kui 3735ada92c9174694bf7bcbda0e86d30466afee0855e8abb180922c9ba2f83e6
+ok   gui-verify
+ok   stage-output
+ok   verify-gui
+ok   route-synthetic
+ok   route-packaged
+ok   game-vga
+game-vga.log: differs (2 diff lines)
+gui-verify.log: differs (16 diff lines)
+route-packaged.log: identical
+route-synthetic.log: identical
+stage-output.log: identical
+verify-gui.log: identical

@@ -1,0 +1,12 @@
+--- a/src/dreamcast/main.c
++++ b/src/dreamcast/main.c
+@@ -29,2 +29,9 @@
+     __attribute__((used,aligned(4)))=KUI_UPDATE_HANDOFF_INITIALIZER;
++/* Room study only (docs/cdda-f1-later-round-3-room.md); never committed. 2560 bytes of never-called code in
++ * the first LOAD segment's .text, kept from --gc-sections by the section's retain flag (R, SHF_GNU_RETAIN). */
++__asm__(".pushsection .text.kui_room_study_pad,\"axR\",@progbits\n"
++        "\t.balign 4\n"
++        "_kui_room_study_pad:\n"
++        "\t.rept 1280\n\tnop\n\t.endr\n"
++        "\t.popsection");
+ #include "kui/shell.h"

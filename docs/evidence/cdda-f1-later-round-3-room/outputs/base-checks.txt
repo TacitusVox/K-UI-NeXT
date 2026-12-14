@@ -1,0 +1,7 @@
+worktree /dev/shm/r3room/base; HEAD 8eec1e9b3db7; runtime.kui 52ca41c5724d2ac09ba7fe2143361cd1b00cccafab85b3183350460c1c79038d
+ok   gui-verify
+ok   stage-output
+ok   verify-gui
+ok   route-synthetic
+ok   route-packaged
+ok   game-vga
