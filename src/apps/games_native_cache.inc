@@ -366,6 +366,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
      * whose program is listed; it has a key of its own. */
     const bool rows_allowed=KUI_NATIVE_START_ROWS && proof_allowed;
     bool start_row=false;uint8_t row_key[32];
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.5): where
+     * the rows may run and the reader publishes bit 26. */
+    const bool zero_tail=rows_allowed &&
+        kui_native_zero_tail_allowed(package->data,package->info.payload_bytes,dual);
+    bool tail_row=false;
+#endif
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     /* A record whose layout came from a rule pass, and the rule. */
@@ -594,6 +601,20 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         }
         goto finished;
     }
+#if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    /* A listed file's executable is its row's prefix: the rest is the
+     * start-up stack's empty memory, which the game's own pool covers from
+     * the prefix's end (docs/cdda-f1-later-round-1-spec.md 3.5). Only the
+     * whole file, as today's proof gave it, is looked up. */
+    if(zero_tail && program_bytes==map->boot_bytes) {
+        size_t cut;
+        if(kui_vmu_native_heap_start_row_extent(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,&cut)) {
+            if(log)log("Native reader: reviewed zero tail; executable %u of %u bytes",(unsigned)cut,
+                (unsigned)program_bytes);
+            program_bytes=cut;tail_row=true;
+        }
+    }
+#endif
     kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,program_bytes);
     kui_smash_launch_timing_phase(KUI_SMASH_UI_MDE_PROOF);
     char path[120],hex[65];
@@ -840,7 +861,14 @@ admit:
 #endif
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
            !(controller && (start_row || allocator || layout_rule)) &&
-           !(record107 && (start_row || allocator || layout_rule || controller || wrapper))) {
+           !(record107 && (start_row || allocator || layout_rule || controller || wrapper))
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+           /* Nor a zero-tail row's (round 1 spec 3.5): the row keys are
+            * asked by the whole file's SHA-256, and its row lists the
+            * prefix's. */
+           && !tail_row
+#endif
+           ) {
 #else
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule)) {
 #endif

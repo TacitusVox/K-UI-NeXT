@@ -174,6 +174,11 @@ bool kui_vmu_native_heap_start_row(const void *image,size_t n,
 /* Whether a size and SHA-256 are listed (for K-UI's stored key and log). */
 bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
     uint32_t image_bytes);
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
+ * executable K-UI proves for a listed file, in place of the whole file. */
+bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
+#endif
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
 /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
  * discover above, for family 5 only. K-UI runs it only when the reader

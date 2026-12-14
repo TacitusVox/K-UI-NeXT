@@ -343,6 +343,15 @@ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_PD107_ALLOWED=1
 # KUI_NATIVE_PD107_RAM_END_ALLOWED 0, with no new reader. The reader's own
 # switch, KUI_NATIVE_PD107_RAM_END, is never set here.
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_PD107_RAM_END_ALLOWED=1
+# The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4, 3.5): K-UI's
+# zero-tail check, rows and launch check; admitted only for a reader that
+# publishes bit 26. K-UI withdraws them by KUI_NATIVE_ZERO_TAIL_ALLOWED 0,
+# with no new reader. The reader's own recipe sets KUI_NATIVE_ZERO_TAIL.
+GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
+    build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+$(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+$(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

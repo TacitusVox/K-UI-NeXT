@@ -193,6 +193,24 @@ def main():
     at = bound.index("uniform_store_root(")
     guard = bound.rindex("#if KUI_NATIVE_LAYOUT_RULES", 0, at)
     assert "#endif" not in bound[guard:at] and "#else" not in bound[guard:at]
+    # F-1 later kinds round 1 (docs/cdda-f1-later-round-1-spec.md 3.5): K-UI's
+    # withdraw value for the zero-tail rows is set on games_retail.o only; the
+    # switch KUI_NATIVE_ZERO_TAIL on K-UI's three objects (the zero-tail check,
+    # the rows, the launch check) and in the CD music reader's recipe flag,
+    # and in no other makefile.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL_ALLOWED=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_ZERO_TAIL_ALLOWED" in path.read_text()} == \
+        {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_ZERO_TAIL=1" in path.read_text()} == \
+        {"Makefile.dc": ["$(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += "],
+         "Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
+    dc = (ROOT / "Makefile.dc").read_text()
+    assert re.findall(r"^GUI_ZERO_TAIL_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_program.o \\\n    build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
+    toy = (ROOT / "Makefile.vmu-native-toy-suite").read_text()
+    flag = toy[toy.index("ifeq ($(TOY_ZERO_TAIL),1)"):]
+    assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_ZERO_TAIL=1") < flag.index("else ifneq ($(TOY_ZERO_TAIL),0)")
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

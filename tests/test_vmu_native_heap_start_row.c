@@ -5,7 +5,10 @@
  * both a proved call and a two-answer call); and the listed-image test.
  * The table's own rows are checked against the owner's programs by the
  * build's evidence script. Run by tests/run_native_exit_rules.sh in its
- * rules, layout and heap states (KUI_NATIVE_EXIT_RULES). */
+ * rules, layout and heap states (KUI_NATIVE_EXIT_RULES). With the zero
+ * tail (KUI_NATIVE_ZERO_TAIL, docs/cdda-f1-later-round-1-spec.md 3.4) a
+ * row with `whole` takes family 5 at line 2, and the extent takes an
+ * authored zero-tail file. */
 #include "../src/core/vmu_native_heap.c"
 #include <assert.h>
 #include <stdio.h>
@@ -47,7 +50,7 @@ static struct kui_vmu_native_heap program(void) {
     return h;
 }
 static const struct start_row authored={BYTES,{0},UINT32_C(0x8c010404),UINT32_C(0x8c010406),
-    UINT32_C(0x8c500020),UINT32_C(0x00afffe0)};
+    UINT32_C(0x8c500020),UINT32_C(0x00afffe0)START_ROW_WHOLE(0u)};
 static struct kui_vmu_native_heap_call out;
 static bool row_check(const struct kui_vmu_native_heap *h,const struct start_row *row) {
     memset(&out,0xa5,sizeof(out));
@@ -60,6 +63,61 @@ static bool row_check(const struct kui_vmu_native_heap *h,const struct start_row
 static struct start_row moved(uint32_t load,uint32_t call,uint32_t begin,uint32_t pool_bytes) {
     struct start_row row=authored;row.load=load;row.call=call;row.begin=begin;row.pool_bytes=pool_bytes;return row;
 }
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* The extent (spec 3.4) on an authored file: a 0x1800-byte prefix, then
+ * 0x800 bytes of zeros ending in the marker 0xDEADDEAD, whose one word
+ * MOV.L @(disp,PC),R15 loads; the row lists the prefix. */
+enum {ZT_BYTES=0x2000u,ZT_PREFIX=0x1800u,ZT_WORD=0x100u,ZT_LOAD=0xc0u};
+static _Alignas(8) uint8_t tail_file[ZT_BYTES+4u];
+static void tail_put32(size_t at,uint32_t v) {for(unsigned i=0;i<4u;i++)tail_file[at+i]=(uint8_t)(v>>(8u*i));}
+static void tail_image(void) {
+    memset(tail_file,0,sizeof(tail_file));
+    tail_put32(ZT_BYTES-4u,UINT32_C(0xdeaddead));
+    tail_put32(ZT_WORD,base+ZT_BYTES-4u);
+    const uint16_t op=(uint16_t)(0xdf00u|(ZT_WORD-((ZT_LOAD+4u)&~3u))/4u);
+    tail_file[ZT_LOAD]=(uint8_t)op;tail_file[ZT_LOAD+1u]=(uint8_t)(op>>8);
+    tail_file[0x10u]=0x5au;
+}
+static struct start_row tail_row(void) {
+    struct start_row row={ZT_PREFIX,{0},0u,0u,base+ZT_PREFIX,0x00100000u START_ROW_WHOLE(ZT_BYTES)};
+    struct kui_sha256 s;kui_sha256_init(&s);kui_sha256_update(&s,tail_file,ZT_PREFIX);kui_sha256_digest(&s,row.sha256);
+    return row;
+}
+static void zero_tail_extent(void) {
+    tail_image();
+    const struct start_row row=tail_row();
+    CHECK(kui_vmu_native_program_zero_tail(tail_file,ZT_BYTES,base,ZT_PREFIX));
+    /* The row's file passes; its P2 alias names the same load. */
+    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base));
+    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base|UINT32_C(0x20000000)));
+    /* A file one byte longer. */
+    CHECK(!start_row_extent(&row,tail_file,ZT_BYTES+1u,base));
+    /* A changed prefix byte. */
+    tail_file[0x10u]^=1u;CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base));tail_file[0x10u]^=1u;
+    /* A changed tail byte. */
+    tail_file[ZT_PREFIX+0x40u]=1u;CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base));tail_file[ZT_PREFIX+0x40u]=0u;
+    /* A row whose begin is not the prefix's end. */
+    struct start_row moved_begin=row;moved_begin.begin+=32u;CHECK(!start_row_extent(&moved_begin,tail_file,ZT_BYTES,base));
+    /* A row without whole. */
+    struct start_row no_whole=row;no_whole.whole=0u;CHECK(!start_row_extent(&no_whole,tail_file,ZT_BYTES,base));
+    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base));
+    /* The public entry: no table row lists the authored file. */
+    size_t cut=0u;
+    CHECK(!kui_vmu_native_heap_start_row_extent(tail_file,ZT_BYTES,base,&cut) && !cut);
+    CHECK(!kui_vmu_native_heap_start_row_extent(NULL,ZT_BYTES,base,&cut));
+    CHECK(!kui_vmu_native_heap_start_row_extent(tail_file,ZT_BYTES,base,NULL));
+    /* The table: four zero-tail rows, each tail 131,044 bytes and its pool
+     * 32-byte aligned; every other row whole 0. */
+    unsigned tails=0u;
+    for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++) {
+        if(!start_rows[i].whole) continue;
+        ++tails;
+        CHECK(start_rows[i].whole-start_rows[i].bytes==131044u && !(start_rows[i].begin&31u));
+    }
+    CHECK(tails==4u);
+    puts("Start-up pool row: the zero-tail extent takes the authored file and refuses each named change");
+}
+#endif
 int main(void) {
     struct kui_vmu_native_heap h=program();
     struct kui_vmu_native_heap_call ordinary;
@@ -93,6 +151,20 @@ int main(void) {
         v201.allocate=v201.initializer+0xe4u;
         CHECK(metadata(&v201) && !row_check(&v201,&authored));
         puts("Start-up pool row: line 2 refused a syMalloc 2.01 heap");
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+        /* A zero-tail row (whole set) takes family 5: lines 1 to 8 pass
+         * with the authored row's record; the same row without whole is
+         * refused at line 2 above. A family-1 heap takes it as before. */
+        struct start_row whole=authored;whole.whole=0x4000u;
+        CHECK(call_discover(image,sizeof(image),&v201,&ordinary REVIEWED_SKIP(0u))==0);
+        CHECK(row_check(&v201,&whole));
+        CHECK(out.load==0x8c010404u && out.call==0x8c010406u && out.return_pr==0x8c01040au &&
+            out.entry_begin==0x8c500020u && out.entry_bytes==0x00afffe0u);
+        CHECK(row_check(&h,&whole));
+        /* Line 8 still holds for it: a pool past main RAM's end. */
+        whole.begin=0x8cf00000u;whole.pool_bytes=0x00200000u;CHECK(!row_check(&v201,&whole));
+        puts("Start-up pool row: a zero-tail row passed lines 1 to 8 on a syMalloc 2.01 heap");
+#endif
     }
 #endif
     /* Line 2 and syMalloc 1.01 (docs/cdda-early-sdk-pd107-round-4-spec.md
@@ -115,7 +187,7 @@ int main(void) {
             out.entry_begin==0x8c500020u && out.entry_bytes==0x00afffe0u);
         CHECK(!kui_vmu_native_heap_call_is_tail(&v101,&out) && !kui_vmu_native_heap_call_is_wrapper(&v101,&out));
         /* Line 8 still holds for it: a pool past main RAM's end. */
-        CHECK(!row_check(&v101,&(struct start_row){0,{0},authored.load,authored.call,0x8cf00000u,0x00200000u}));
+        CHECK(!row_check(&v101,&(struct start_row){0,{0},authored.load,authored.call,0x8cf00000u,0x00200000u START_ROW_WHOLE(0u)}));
         puts("Start-up pool row: a syMalloc 1.01 heap passed lines 1 to 8 with the authored row's record");
 #else
         CHECK(metadata(&v101) && !row_check(&v101,&authored));
@@ -181,7 +253,7 @@ int main(void) {
             moved(authored.load,authored.call,0x8cf00000u,0x00200000u),  /* past its end */
         };
         for(unsigned i=0;i<sizeof(rows)/sizeof(rows[0]);i++)CHECK(!row_check(&h,&rows[i]));
-        CHECK(row_check(&h,&(struct start_row){0,{0},authored.load,authored.call,0x8cf00000u,0x00100000u}));
+        CHECK(row_check(&h,&(struct start_row){0,{0},authored.load,authored.call,0x8cf00000u,0x00100000u START_ROW_WHOLE(0u)}));
     }
     /* The listed-image test: a listed size and hash; another size; one
      * changed hash byte. */
@@ -195,8 +267,13 @@ int main(void) {
         }
     }
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
-    /* Monaco Grand Prix Racing Simulation 2 (J) beside the six. */
+    /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
+     * zero tail, its four rows after them. */
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u);
+#else
     CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u);
+#endif
     {
         static const uint8_t monaco_j[32]={
             0xb1,0xd4,0x5e,0x4b,0x00,0xd2,0x5b,0xc8,0xd0,0x37,0xfe,0x8f,0x0a,0x71,0x2a,0xa9,
@@ -209,6 +286,9 @@ int main(void) {
     CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u);
 #endif
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    zero_tail_extent();
+#endif
     printf("Start-up pool row: %u checks passed; the authored row gives its record, each of the eight lines refuses, "
         "the listed-image test takes exactly the listed size and hash\n",checks);
     return 0;

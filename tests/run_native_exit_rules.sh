@@ -54,13 +54,20 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
  -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
  -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1" ;;
     esac
+    # With the zero tail, K-UI's rows (vmu_native_heap.c) take the zero
+    # tail's check and the SHA-256: each program built with them links both.
+    tail_hash=;tail_check=
+    if [ $state = zerotail ]; then
+        tail_hash=src/core/hash.c
+        tail_check="src/core/vmu_native_program.c src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/hash.c"
+    fi
     out=$build/$state
     mkdir -p "$out"
     echo "== exit rules: $state =="
     $cc $passive $flags tests/test_vmu_native_exit_shape.c -o "$out/test-exit-shape"
     "$out/test-exit-shape"
     $cc $passive $flags tests/test_vmu_native_exit.c src/core/vmu_native_program.c src/core/vmu_native_heap.c \
-        src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit"
+        src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/data.c $tail_hash -o "$out/test-exit"
     "$out/test-exit"
     # The stage's pre-arm (docs/cdda-groups-b-d-after-e1-study.md, commit 2):
     # family 6, and with the forms families 19 and 20.
@@ -74,7 +81,8 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         src/core/vmu_native_patch.c src/core/hash.c src/core/data.c -o "$out/test-layout"
     "$out/test-layout"
     $cc $passive $flags tests/test_vmu_native_early_compact.c src/core/vmu_native_exit.c \
-        src/core/vmu_native_patch.c src/core/vmu_native_heap.c -o "$out/test-early-compact"
+        src/core/vmu_native_patch.c src/core/vmu_native_heap.c ${tail_hash:+src/core/vmu_native_program.c $tail_hash src/core/data.c} \
+        -o "$out/test-early-compact"
     "$out/test-early-compact"
     CC="$cc $flags" python3 tests/test_vmu_native_firmware_exit.py --report "$out/firmware-exit-host.json"
     $cc $passive $flags tests/test_vmu_native_resolution_cache.c $cache src/core/hash.c src/core/data.c \
@@ -92,7 +100,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         # its authored image: each condition broken alone refuses.
         $cc $passive $flags tests/test_vmu_native_program.c src/core/vmu_native_program.c \
             src/core/vmu_native_heap.c src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/data.c \
-            -o "$out/test-program-zero-tail"
+            src/core/hash.c -o "$out/test-program-zero-tail"
         "$out/test-program-zero-tail"
     fi
     if [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] || [ $state = zerotail ]; then
@@ -110,7 +118,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         "$out/test-discovery-pd107"
         # K-UI's syMalloc 1.01 scan and its NEG start-up (spec 3.4) on the
         # authored module, beside the record's row and tables.
-        $cc $base $flags -Iinclude tests/test_vmu_native_heap_bottom_code.c -o "$out/test-heap-v101-scan"
+        $cc $base $flags -Iinclude tests/test_vmu_native_heap_bottom_code.c $tail_check ${tail_check:+src/core/data.c} -o "$out/test-heap-v101-scan"
         "$out/test-heap-v101-scan"
     fi
     if [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] ||
@@ -126,11 +134,12 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"
-        # The reviewed start-up pool rows' check (docs/cdda-f1-pool-table.md, 7.6 check 1).
-        $cc $passive $flags tests/test_vmu_native_heap_start_row.c src/core/data.c -o "$out/test-heap-start-row"
+        # The reviewed start-up pool rows' check (docs/cdda-f1-pool-table.md, 7.6 check 1);
+        # with the zero tail, its extent's check and hash as well.
+        $cc $passive $flags tests/test_vmu_native_heap_start_row.c $tail_check src/core/data.c -o "$out/test-heap-start-row"
         "$out/test-heap-start-row"
         $cc $passive $flags tests/test_vmu_native_exit_rules.c src/core/vmu_native_program.c \
-            src/core/vmu_native_heap.c src/core/vmu_native_patch.c src/core/data.c -o "$out/test-exit-rules"
+            src/core/vmu_native_heap.c src/core/vmu_native_patch.c src/core/data.c $tail_hash -o "$out/test-exit-rules"
         "$out/test-exit-rules"
         # The data-word proof (docs/cdda-data-word-proof.md): its fixtures,
         # and every existing scanner test through the unchanged calls.

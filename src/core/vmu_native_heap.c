@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_heap.h"
 #include <string.h>
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+#include "kui/hash.h"
+#include "kui/vmu_native_program.h"
+#endif
 
 struct heap_word {uint16_t offset,value;};
 /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
@@ -1241,40 +1245,73 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
  * the game's real R4, R5 and PR with the record before any lease. */
 struct start_row {
     uint32_t bytes;uint8_t sha256[32];uint32_t load,call,begin,pool_bytes;
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    /* A zero-tail row (docs/cdda-f1-later-round-1-spec.md 3.4): the whole
+     * file's size. Its bytes and SHA-256 are the prefix's, which ends where
+     * the row's pool begins. 0 in every other row: its extent is its file. */
+    uint32_t whole;
+#endif
 };
+/* The field's value in a row; nothing without the switch. */
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+#define START_ROW_WHOLE(n) ,n
+#else
+#define START_ROW_WHOLE(n)
+#endif
 static const struct start_row start_rows[]={
     /* Hydro Thunder (PAL, T-9702D-50) */
     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
-     UINT32_C(0x8c09642e),UINT32_C(0x8c09643a),UINT32_C(0x8c3f32e0),UINT32_C(0x00c0cd20)},
+     UINT32_C(0x8c09642e),UINT32_C(0x8c09643a),UINT32_C(0x8c3f32e0),UINT32_C(0x00c0cd20)START_ROW_WHOLE(0u)},
     /* Monaco Grand Prix (US, 17701N) */
     {1399652u,{0xae,0xdd,0xd1,0xf5,0xf6,0xab,0x7e,0x47,0x07,0xd2,0x60,0x81,0x67,0xd7,0xa3,0xa2,
                0xaf,0xd7,0x0d,0x73,0x99,0xd0,0x3d,0x40,0x85,0xba,0x17,0x51,0x6b,0x36,0xea,0x50},
-     UINT32_C(0x8c0cd79a),UINT32_C(0x8c0cd7a2),UINT32_C(0x8c44eda0),UINT32_C(0x00bb1260)},
+     UINT32_C(0x8c0cd79a),UINT32_C(0x8c0cd7a2),UINT32_C(0x8c44eda0),UINT32_C(0x00bb1260)START_ROW_WHOLE(0u)},
     /* Monaco Grand Prix Racing Simulation 2 (PAL, 17701D) */
     {1399876u,{0x24,0xd6,0x93,0xe6,0xe9,0x43,0xc4,0xac,0xbb,0xd5,0xfe,0x30,0x71,0x17,0x1f,0x8b,
                0x2f,0xd7,0xeb,0xd3,0x43,0x18,0x54,0xad,0x34,0x6b,0x6d,0x5a,0x53,0xa2,0x3b,0x5a},
-     UINT32_C(0x8c0cd87a),UINT32_C(0x8c0cd882),UINT32_C(0x8c44ee80),UINT32_C(0x00bb1180)},
+     UINT32_C(0x8c0cd87a),UINT32_C(0x8c0cd882),UINT32_C(0x8c44ee80),UINT32_C(0x00bb1180)START_ROW_WHOLE(0u)},
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
     /* Monaco Grand Prix Racing Simulation 2 (J, T17701M): syMalloc 1.01
      * (family 7), K-UI's record builder only
      * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.6) */
     {1678946u,{0xb1,0xd4,0x5e,0x4b,0x00,0xd2,0x5b,0xc8,0xd0,0x37,0xfe,0x8f,0x0a,0x71,0x2a,0xa9,
                0x4c,0x23,0x26,0x1c,0xbc,0x79,0x3a,0xf0,0xa8,0x7c,0x81,0xfa,0xcc,0x64,0x78,0x15},
-     UINT32_C(0x8c0f4814),UINT32_C(0x8c0f481c),UINT32_C(0x8c4a2860),UINT32_C(0x00b5d7a0)},
+     UINT32_C(0x8c0f4814),UINT32_C(0x8c0f481c),UINT32_C(0x8c4a2860),UINT32_C(0x00b5d7a0)START_ROW_WHOLE(0u)},
 #endif
     /* PenPen (PAL, T15103D-50) */
     {2286684u,{0xaf,0x54,0x2a,0xce,0x65,0xdb,0xd5,0xdc,0x17,0x1c,0x38,0x3e,0x3e,0x0a,0x35,0x60,
                0x5a,0x44,0x06,0xc8,0x54,0xfe,0xbe,0xab,0x12,0x60,0x9d,0x7a,0x26,0x49,0x00,0x64},
-     UINT32_C(0x8c0101b6),UINT32_C(0x8c0101c2),UINT32_C(0x8c23e460),UINT32_C(0x00c01ba0)},
+     UINT32_C(0x8c0101b6),UINT32_C(0x8c0101c2),UINT32_C(0x8c23e460),UINT32_C(0x00c01ba0)START_ROW_WHOLE(0u)},
     /* PenPen TriIcelon (US, T15105N) */
     {2287804u,{0xe1,0xf1,0x6c,0xe1,0xd4,0x6c,0xba,0x45,0x8b,0x26,0xf3,0xb7,0x91,0xa6,0xf2,0x93,
                0x9f,0xcc,0x54,0xe0,0x64,0xb8,0x0c,0x75,0xc1,0x3d,0xac,0x9b,0x45,0x83,0xc5,0x9d},
-     UINT32_C(0x8c0101b6),UINT32_C(0x8c0101c2),UINT32_C(0x8c23e8c0),UINT32_C(0x00c01740)},
+     UINT32_C(0x8c0101b6),UINT32_C(0x8c0101c2),UINT32_C(0x8c23e8c0),UINT32_C(0x00c01740)START_ROW_WHOLE(0u)},
     /* NFL Blitz 2001 (US, T9712N) */
     {1955320u,{0x34,0x2a,0x9a,0x09,0x7c,0x38,0x78,0x00,0xd2,0xdf,0x7f,0xf0,0x17,0xe5,0xcc,0xa7,
                0x16,0x4a,0x75,0x17,0x56,0x00,0x6f,0xea,0x65,0xa8,0x85,0x52,0x3b,0xc3,0x50,0x07},
-     UINT32_C(0x8c11542a),UINT32_C(0x8c115432),UINT32_C(0x8c493fe0),UINT32_C(0x00b6c020)},
+     UINT32_C(0x8c11542a),UINT32_C(0x8c115432),UINT32_C(0x8c493fe0),UINT32_C(0x00b6c020)START_ROW_WHOLE(0u)},
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    /* The zero-tail rows (docs/cdda-f1-later-round-1-spec.md 3.4): K-UI's
+     * record builder only. The two Star Wars Demolition rows are syMalloc
+     * 2.01's (family 5). */
+    /* Vigilante 8: Second Offense (PAL, T13002D) */
+    {3400128u,{0x68,0x80,0x6c,0x19,0x08,0x4e,0x33,0xa9,0x22,0x83,0x59,0x45,0x4d,0xbc,0x23,0x02,
+               0xbc,0x3e,0x08,0x14,0x5b,0x98,0xc4,0x32,0x4d,0x29,0x93,0x52,0x39,0x49,0x8a,0x73},
+     UINT32_C(0x8c05bac8),UINT32_C(0x8c05baca),UINT32_C(0x8c34e1c0),UINT32_C(0x00cade40),3531172u},
+    /* Vigilante 8: Second Offense (US, T13002N) */
+    {3399328u,{0x66,0x72,0x1a,0x60,0x4d,0x9f,0x75,0x82,0xcb,0x65,0x91,0x71,0x70,0xda,0x5e,0xbe,
+               0xfc,0xd9,0x9b,0x4a,0x2f,0x67,0x03,0x45,0x19,0x9e,0x2f,0xd8,0x80,0x8d,0xf6,0x08},
+     UINT32_C(0x8c05bac8),UINT32_C(0x8c05baca),UINT32_C(0x8c34dea0),UINT32_C(0x00cae160),3530372u},
+    /* Star Wars Demolition (PAL, T13010D-05) */
+    {3681216u,{0x50,0x0f,0xe6,0x62,0x32,0xdb,0xf6,0xa3,0x5c,0xd5,0x4d,0x78,0x14,0xb4,0xf4,0x67,
+               0xeb,0x8e,0x6a,0xe5,0x77,0x7a,0xc2,0xdc,0x6b,0x32,0x1f,0x12,0xe8,0x0d,0xe4,0x31},
+     UINT32_C(0x8c0c088a),UINT32_C(0x8c0c088c),UINT32_C(0x8c392bc0),UINT32_C(0x00c69440),3812260u},
+    /* Star Wars Demolition (US, T23003N) */
+    {3682176u,{0xfe,0x89,0x0c,0x81,0x84,0x83,0xc4,0x27,0x88,0x79,0x60,0x30,0xc4,0x8c,0xdf,0xc1,
+               0x2d,0xba,0x6b,0x69,0x46,0x90,0x33,0x1f,0x54,0xe3,0x3a,0x91,0x21,0x8a,0x8c,0xed},
+     UINT32_C(0x8c0c0c2a),UINT32_C(0x8c0c0c2c),UINT32_C(0x8c392f80),UINT32_C(0x00c69080),3813220u},
+#endif
 };
 static const struct start_row *start_row_for(const uint8_t sha256[32],uint32_t bytes) {
     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
@@ -1296,6 +1333,10 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
     if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
        && !KUI_VMU_NATIVE_HEAP_IS_V101(h->family)
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL && defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+       /* and family 5 for a zero-tail row (round 1 spec 3.4) */
+       && !(row->whole && KUI_VMU_NATIVE_HEAP_IS_V201(h->family))
 #endif
        ) return false;
     /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
@@ -1330,6 +1371,26 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
     *out=(struct kui_vmu_native_heap_call){row->load,row->call,row->call+4u,row->begin,row->pool_bytes};
     return true;
 }
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* The zero tail (docs/cdda-f1-later-round-1-spec.md 3.4): a listed file
+ * whose prefix ends where its row's pool begins, whose tail passes
+ * kui_vmu_native_program_extent's zero-tail check, and whose prefix has the
+ * row's SHA-256. */
+static bool start_row_extent(const struct start_row *row,const void *image,size_t n,uint32_t load) {
+    if(!row->whole || row->whole!=n || row->bytes>=n ||
+       phys(load)+row->bytes!=phys(row->begin) ||
+       !kui_vmu_native_program_zero_tail(image,n,load,row->bytes)) return false;
+    uint8_t digest[32];struct kui_sha256 s;
+    kui_sha256_init(&s);kui_sha256_update(&s,image,row->bytes);kui_sha256_digest(&s,digest);
+    return !memcmp(digest,row->sha256,32u);
+}
+bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out) {
+    if(!image || !out || n>UINT32_MAX) return false;
+    for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
+        if(start_row_extent(&start_rows[i],image,n,load)) {*out=start_rows[i].bytes;return true;}
+    return false;
+}
+#endif
 bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
     if(!image || !sha256 || !h || !out || n>UINT32_MAX) return false;

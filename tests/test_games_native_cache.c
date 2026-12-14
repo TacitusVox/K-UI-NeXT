@@ -38,6 +38,18 @@ static bool test_kui_pd107_allowed=true;
 static bool test_kui_pd107_ram_end_allowed=true;
 #define KUI_NATIVE_PD107_RAM_END_ALLOWED test_kui_pd107_ram_end_allowed
 #endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* K-UI's withdraw value for the zero-tail rows
+ * (docs/cdda-f1-later-round-1-spec.md 3.5), the same way; a value given
+ * on the command line is its start. */
+#ifdef KUI_NATIVE_ZERO_TAIL_ALLOWED
+static bool test_kui_zero_tail_allowed=KUI_NATIVE_ZERO_TAIL_ALLOWED;
+#undef KUI_NATIVE_ZERO_TAIL_ALLOWED
+#else
+static bool test_kui_zero_tail_allowed=true;
+#endif
+#define KUI_NATIVE_ZERO_TAIL_ALLOWED test_kui_zero_tail_allowed
+#endif
 /* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
  * commit 8), a variable here so that a test can set it to 0. */
 static bool test_kui_layout_unaligned_allowed=true;
@@ -73,6 +85,9 @@ static struct {
     size_t forced_program_bytes;
     uint32_t forced_pool,forced_pool_bytes;
     unsigned source_sha_calls,extent_calls,vmu_path_lookups;
+    /* A zero-tail row's prefix for the authored program (0: none listed),
+     * and the row table's lookups. */
+    size_t zero_tail_prefix;unsigned zero_tail_lookups;
     bool authored_resolution,fail_extent;
     /* A program read in pieces: the piece (from 1) whose read fails or is
      * cancelled, and the largest piece seen. */
@@ -272,6 +287,10 @@ static bool fixture_build_proof(const void *image,size_t bytes,uint32_t address,
     if(rules&KUI_VMU_NATIVE_RESOLUTION_START_ROWS)io.rows_seen=true;
     rules&=~KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
     io.proof_seen=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF)!=0u;
+    /* A zero-tail file: only its prefix has a call, as for the four
+     * (docs/cdda-f1-later-round-1-spec.md 3.1); over the whole file the
+     * builder finds none. */
+    if(io.zero_tail_prefix && bytes!=io.zero_tail_prefix) {++io.builds;return false;}
     /* A listed row image: only the row gives its call, with the rows' flag
      * beside the proof's bit and a rule bit; the record is a proof record. */
     if(io.authored_resolution && io.start_row && !io.layout_rule) {
@@ -478,6 +497,18 @@ static bool fixture_start_row_image(const uint8_t sha256[32],uint32_t bytes) {
     digest(io.boot,io.bytes,expected);return !memcmp(expected,sha256,32u);
 }
 #define kui_vmu_native_heap_start_row_image fixture_start_row_image
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* No authored program is a listed zero-tail file: the row's prefix is the
+ * test's, given for the authored program's whole file only. An original
+ * program takes the table's own answer. */
+static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address,size_t *out) {
+    ++io.zero_tail_lookups;
+    if(!io.authored_resolution)return kui_vmu_native_heap_start_row_extent(image,n,address,out);
+    if(!io.zero_tail_prefix || !image || !out || n!=io.bytes || address!=load || memcmp(image,io.boot,n))return false;
+    *out=io.zero_tail_prefix;return true;
+}
+#define kui_vmu_native_heap_start_row_extent fixture_start_row_extent
+#endif
 #endif
 #define kui_vmu_native_resolution_cache_build_prefixed fixture_build_prefixed
 #define kui_vmu_native_resolution_cache_replay_hashed fixture_replay_hashed
@@ -492,6 +523,7 @@ static bool fixture_start_row_image(const uint8_t sha256[32],uint32_t bytes) {
 #undef kui_vmu_native_resolution_cache_replay_hashed
 #undef kui_vmu_native_program_extent
 #undef kui_vmu_native_heap_start_row_image
+#undef kui_vmu_native_heap_start_row_extent
 
 static struct kui_game_image game;
 static struct kui_retail_manifest map;
@@ -1888,6 +1920,73 @@ static void start_row_tests(void) {
         "today's card reads for every other file");
 }
 #endif
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* The zero-tail rows in K-UI's launch check (docs/cdda-f1-later-round-1-spec.md
+ * 3.5): an authored program of 1024 bytes whose row lists a 768-byte
+ * prefix, its pool from the prefix's end. */
+enum {ZERO_TAIL_PREFIX=768u};
+static enum native_cache_result zero_tail_launch(const uint8_t *boot,size_t bytes,bool vmu_on) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.proof_family=KUI_VMU_NATIVE_EXIT_FAMILY;io.zero_tail_prefix=ZERO_TAIL_PREFIX;
+    io.forced_pool=load+ZERO_TAIL_PREFIX;io.forced_pool_bytes=0x400000u;
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Tail",vmu_on,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed && !standalone);
+    if(result==NATIVE_CACHE_READY) {
+        /* The record replays over the prefix, and names it. */
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        CHECK(kui_vmu_native_resolution_cache_replay(boot,ZERO_TAIL_PREFIX,load,wire,1024u,pin,&out));
+        CHECK(out.driver.image_bytes==ZERO_TAIL_PREFIX && get32(wire+24u)==ZERO_TAIL_PREFIX);
+        CHECK(!kui_vmu_native_resolution_cache_replay(boot,bytes,load,wire,1024u,pin,&out));
+    } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
+    return result;
+}
+static void tail_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=false;}
+static void zero_tail_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*13u+5u);
+    const uint32_t all=63u,bit=UINT32_C(0x04000000);
+    const char *line="Native reader: reviewed zero tail; executable 768 of 1024 bytes";
+    const char *today="Native reader: SDK not recognized; the stage would stop";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_start_rows=true;test_kui_zero_tail_allowed=true;
+    tail_clear();
+    /* Bit 26, the withdraw value 1, Virtual VMU Off: READY over the prefix,
+     * the new line before the proof's, nothing stored; a second launch
+     * builds it again. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_READY);
+    CHECK(io.zero_tail_lookups==1u && io.builds==1u && logged(line) && !logged(today));
+    CHECK(logged("Native reader: data-word proof") &&
+        strstr(log_text,line)<strstr(log_text,"Native reader: data-word proof"));
+    CHECK(!stored_count());
+    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && !io.replays && logged(line) && !stored_count());
+    /* Without bit 26: today's sentence, no lookup, nothing stored. */
+    tail_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.zero_tail_lookups && logged(today) && !logged(line) && !stored_count());
+    /* The withdraw value 0: the same. */
+    tail_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    test_kui_zero_tail_allowed=false;
+    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.zero_tail_lookups && logged(today) && !logged(line) && !stored_count());
+    test_kui_zero_tail_allowed=true;
+    /* Virtual VMU On: refused, no lookup, no line. */
+    tail_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(zero_tail_launch(boot,sizeof(boot),true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.zero_tail_lookups && !logged(line) && !stored_count());
+    tail_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS the zero-tail rows in the launch check: bit 26 and the withdraw value 1 admit the prefix with the "
+        "new line, never stored; without bit 26, with the withdraw value 0 and with Virtual VMU On today's answer");
+}
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
 /* The layout rules in K-UI's launch check (docs/cdda-groups-c-d-study.md,
  * Round D-1, "Where the rules run"). */
@@ -2506,6 +2605,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     exit_rule_tests();
     data_word_tests();
     start_row_tests();
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+    zero_tail_tests();
+#endif
 #endif
 #if KUI_NATIVE_LAYOUT_RULES
     layout_rule_tests();
