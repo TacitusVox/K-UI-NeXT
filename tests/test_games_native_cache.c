@@ -74,6 +74,18 @@ static bool test_kui_early_p2_form2_allowed=true;
 #endif
 #define KUI_NATIVE_EARLY_P2_FORM2_ALLOWED test_kui_early_p2_form2_allowed
 #endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+/* K-UI's withdraw value for the late programs
+ * (docs/cdda-f1-later-round-3-spec.md 3.3), the same way; a value given on
+ * the command line is its start. */
+#ifdef KUI_NATIVE_LATE_ROUTE_ALLOWED
+static bool test_kui_late_route_allowed=KUI_NATIVE_LATE_ROUTE_ALLOWED;
+#undef KUI_NATIVE_LATE_ROUTE_ALLOWED
+#else
+static bool test_kui_late_route_allowed=true;
+#endif
+#define KUI_NATIVE_LATE_ROUTE_ALLOWED test_kui_late_route_allowed
+#endif
 /* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
  * commit 8), a variable here so that a test can set it to 0. */
 static bool test_kui_layout_unaligned_allowed=true;
@@ -580,6 +592,23 @@ static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address
 #define kui_vmu_native_heap_start_row_extent fixture_start_row_extent
 #endif
 #endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+/* The late table's seam (host builds only): no authored program is a
+ * listed late program; the authored program is listed where the test says
+ * so (test_late_row), by its whole file's digest. An original program takes
+ * the table's own answer. */
+#include "kui/native_sdk_sci_late.h"
+static bool test_late_row;
+static unsigned late_lookups;
+static bool fixture_late_row(const uint8_t sha256[32],uint32_t bytes) {
+    uint8_t expected[32];
+    ++late_lookups;
+    if(!io.authored_resolution)return kui_native_sdk_sci_late_row(sha256,bytes);
+    if(!test_late_row || !sha256 || bytes!=io.bytes)return false;
+    digest(io.boot,io.bytes,expected);return !memcmp(expected,sha256,32u);
+}
+#define kui_native_sdk_sci_late_row fixture_late_row
+#endif
 #define kui_vmu_native_resolution_cache_build_prefixed fixture_build_prefixed
 #define kui_vmu_native_resolution_cache_replay_hashed fixture_replay_hashed
 #define kui_vmu_native_program_extent fixture_extent
@@ -594,6 +623,7 @@ static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address
 #undef kui_vmu_native_program_extent
 #undef kui_vmu_native_heap_start_row_image
 #undef kui_vmu_native_heap_start_row_extent
+#undef kui_native_sdk_sci_late_row
 
 static struct kui_game_image game;
 static struct kui_retail_manifest map;
@@ -2196,6 +2226,95 @@ static void form2_tests(void) {
         "refused; first-form and family 2 records as before");
 }
 #endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+/* The late programs in K-UI's launch check (docs/cdda-f1-later-round-3-spec.md
+ * 3.3): an authored program through the data-word proof, listed in the late
+ * table by the test's seam. A record's key names the module, so a stored
+ * record without bit 25 is one stored while the program was not listed. */
+static void late_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=false;}
+static bool late_standalone;
+static enum native_cache_result late_launch(const uint8_t *boot,size_t bytes,bool dual) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.proof_family=KUI_VMU_NATIVE_EXIT_FAMILY;
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;late_standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,dual,map.reader,false,
+        &package,"/Games/Late",false,logger,cancelled,&proof,&late_standalone,&pending);
+    if(result!=NATIVE_CACHE_READY)CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    return result;
+}
+static void late_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*31u+7u);
+    const uint32_t all=63u,bit=KUI_NATIVE_LATE_ROUTE_BIT;
+    const char *line="Native reader: late serial route";
+    const char *refusal="Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only";
+    const char *proof="Native reader: data-word proof";
+    CHECK(bit==UINT32_C(0x02000000));
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_late_route_allowed=true;
+    test_late_row=true;late_clear();
+    /* Listed, bit 25, the withdraw value 1, the combined reader: READY with
+     * the line after the proof's, stored; read back, READY with the line
+     * again. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && logged(line) && !logged(refusal) && logged(proof) &&
+        strstr(log_text,proof)<strstr(log_text,line));
+    CHECK(stored_count()==1u && stored_at(boot,sizeof(boot),true));
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line) && !logged(refusal) && stored_count()==1u);
+    /* Stored, the withdraw value 0: refused with the new line and the CD
+     * music sentence. */
+    test_kui_late_route_allowed=false;
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.builds && io.replays==1u && logged(refusal) && !logged(line) && stored_count()==1u);
+    CHECK(native_cache_cdda_refusal(NATIVE_CACHE_UNSUPPORTED,late_standalone,true)!=NULL);
+    /* Fresh, the withdraw value 0: the same, nothing stored. */
+    late_clear();
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(io.builds==1u && logged(refusal) && !logged(line) && !stored_count());
+    test_kui_late_route_allowed=true;
+    /* Fresh, without bit 25 (round 1b's word): the same. */
+    late_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(io.builds==1u && logged(refusal) && !logged(line) && !stored_count());
+    /* Stored without bit 25 (stored while not listed): read back and
+     * refused with the new line. */
+    test_late_row=false;
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_READY && stored_count()==1u);
+    test_late_row=true;
+    CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.builds && io.replays==1u && logged(refusal) && !logged(line) && stored_count()==1u);
+    /* Not the combined reader, listed, with bit 25: the check is not asked,
+     * and the answer is the unlisted one. */
+    for(unsigned listed=0u;listed<2u;listed++) {
+        late_clear();rule_module(boot,sizeof(boot),true,all|bit);test_late_row=listed!=0u;
+        const enum native_cache_result answer=late_launch(boot,sizeof(boot),false);
+        static enum native_cache_result unlisted;
+        if(!listed)unlisted=answer;else CHECK(answer==unlisted);
+        CHECK(!logged(line) && !logged(refusal));
+    }
+    /* Not listed: as before with and without bit 25 and with either
+     * withdraw value: READY with the proof's line, neither new line,
+     * stored. */
+    test_late_row=false;
+    for(unsigned c=0u;c<4u;c++) {
+        late_clear();rule_module(boot,sizeof(boot),true,(c&1u)?all|bit:all);
+        test_kui_late_route_allowed=(c&2u)!=0u;
+        CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && logged(proof) && !logged(line) && !logged(refusal) && stored_count()==1u);
+        CHECK(late_launch(boot,sizeof(boot),true)==NATIVE_CACHE_READY);
+        CHECK(!io.builds && io.replays==1u && !logged(line) && !logged(refusal));
+    }
+    late_clear();
+    test_kui_late_route_allowed=true;test_kui_exit_rule_bits=0u;
+    puts("PASS the late programs in the launch check: bit 25, the withdraw value 1 and the combined reader admit a "
+        "listed record with the new line, fresh and stored; without bit 25 or with the withdraw value 0 the new "
+        "refusal and the CD music sentence, fresh and stored; another module and an unlisted record as before");
+}
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
 /* The layout rules in K-UI's launch check (docs/cdda-groups-c-d-study.md,
  * Round D-1, "Where the rules run"). */
@@ -2822,6 +2941,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #endif
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
     form2_tests();
+#endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+    late_tests();
 #endif
 #endif
 #if KUI_NATIVE_LAYOUT_RULES

@@ -8,6 +8,9 @@
 #include "kui/vmu_native_stage_window.h"
 #include "kui/vmu_native_program.h"
 #include "kui/native_sdk_sci_family.h"
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+#include "kui/native_sdk_sci_late.h"
+#endif
 #include "kui/native_sdk_proof_capability.h"
 #include "kui/hash.h"
 #include "kui/sha256_prefix.h"
@@ -777,6 +780,22 @@ admit:
             goto finished;
         }
         if(log)log("Native reader: second heap call");
+    }
+#endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+    /* A listed late program (docs/cdda-f1-later-round-3-spec.md 3.3), fresh
+     * or stored: only for a reader that publishes bit 25. Any other
+     * combined reader's stage would stop at its route bind (phase 0xA,
+     * detail 7), so K-UI refuses before launch with today's sentence. */
+    if(dual && kui_native_sdk_sci_late_row(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes)) {
+        if(!kui_native_late_route_allowed(package->data,package->info.payload_bytes,dual)) {
+            if(log)log("Native reader: the game sets its interrupt table up after its start; this reader binds its serial route at the start only");
+            native_cache_standalone(boot,map,standalone);
+            result=NATIVE_CACHE_UNSUPPORTED;
+            goto finished;
+        }
+        if(log)log("Native reader: late serial route");
     }
 #endif
 #if KUI_NATIVE_LAYOUT_RULES

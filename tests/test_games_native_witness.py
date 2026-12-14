@@ -256,6 +256,24 @@ def main():
          "build/dc/src/apps/games_retail.o"]
     flag = toy[toy.index("ifeq ($(TOY_EARLY_P2_FORM2),1)"):]
     assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1") < flag.index("else ifneq ($(TOY_EARLY_P2_FORM2),0)")
+    # F-1 later kinds round 3 (docs/cdda-f1-later-round-3-spec.md 3.3, 3.7):
+    # K-UI's withdraw value for the late programs is set on games_retail.o
+    # only; the switch KUI_NATIVE_LATE_ROUTE on K-UI's two objects (the rows,
+    # the launch check) and in the CD music reader's recipe flag (its stage,
+    # front page, worker and entry, and the front page's host scenarios), and
+    # in no other makefile.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_LATE_ROUTE_ALLOWED=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*"))
+            if "KUI_NATIVE_LATE_ROUTE_ALLOWED" in path.read_text()} == \
+        {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_LATE_ROUTE=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_LATE_ROUTE=1" in path.read_text()} == \
+        {"Makefile.dc": ["$(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += "],
+         "Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += ", "TOY_WIRE_TICK_FLAG += "]}
+    assert re.findall(r"^GUI_LATE_ROUTE_OBJECTS := (.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
+    flag = toy[toy.index("ifeq ($(TOY_LATE_ROUTE),1)"):]
+    assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_LATE_ROUTE=1") < flag.index("else ifneq ($(TOY_LATE_ROUTE),0)")
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

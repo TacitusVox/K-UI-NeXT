@@ -8,13 +8,28 @@
  * rules, layout and heap states (KUI_NATIVE_EXIT_RULES). With the zero
  * tail (KUI_NATIVE_ZERO_TAIL, docs/cdda-f1-later-round-1-spec.md 3.4) a
  * row with `whole` takes family 5 at line 2, and the extent takes an
- * authored zero-tail file. */
+ * authored zero-tail file. With the late route bind (KUI_NATIVE_LATE_ROUTE,
+ * docs/cdda-f1-later-round-3-spec.md 3.2) its four rows, each also in the
+ * late table; given the originals (KUI_TEST_LATE_1284, KUI_TEST_LATE_1285,
+ * KUI_TEST_LATE_206, KUI_TEST_LATE_207: paths to their 1ST_READ.BIN), each
+ * passes lines 1 to 8 with its row's record. */
 #include "../src/core/vmu_native_heap.c"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #if !KUI_VMU_NATIVE_HEAP_REVIEWED
 #error "The start-up pool rows are compiled with the exit rules only"
+#endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+#include "kui/hash.h"
+#include "kui/native_sdk_sci_late.h"
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+enum {LATE_ROWS=4u,LATE_TAILS=2u};
+#else
+enum {LATE_ROWS=2u,LATE_TAILS=0u};
+#endif
+#else
+enum {LATE_ROWS=0u,LATE_TAILS=0u};
 #endif
 static unsigned checks;
 #define CHECK(x) do {++checks;if(!(x)) {fprintf(stderr,"start-up pool row failed at line %u\n",__LINE__);exit(1);}} while(0)
@@ -114,8 +129,63 @@ static void zero_tail_extent(void) {
         ++tails;
         CHECK(start_rows[i].whole-start_rows[i].bytes==131044u && !(start_rows[i].begin&31u));
     }
-    CHECK(tails==4u);
+    CHECK(tails==4u+LATE_TAILS);
     puts("Start-up pool row: the zero-tail extent takes the authored file and refuses each named change");
+}
+#endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+/* The late rows (spec 3.2): the late table's Suzuki and Dave Mirra rows are
+ * start rows with the spec's values; F1 Racing Championship's is not one. */
+static const struct {uint32_t load,call,begin,pool_bytes,whole;const char *name;} late_values[5]={
+    {0u,0u,0u,0u,0u,"425"},
+    {UINT32_C(0x8c0aa8b8),UINT32_C(0x8c0aa8c0),UINT32_C(0x8c23f500),UINT32_C(0x00dc0b00),0u,"1284"},
+    {UINT32_C(0x8c0aaa98),UINT32_C(0x8c0aaaa0),UINT32_C(0x8c23f3e0),UINT32_C(0x00dc0c20),0u,"1285"},
+    {UINT32_C(0x8c1417cc),UINT32_C(0x8c1417d4),UINT32_C(0x8c39a5c0),UINT32_C(0x00c65a40),3843492u,"206"},
+    {UINT32_C(0x8c14790c),UINT32_C(0x8c147914),UINT32_C(0x8c3a4cc0),UINT32_C(0x00c5b340),3886244u,"207"}};
+static void late_rows(void) {
+    CHECK(!start_row_for(kui_native_sdk_sci_late_rows[0].sha256,kui_native_sdk_sci_late_rows[0].bytes));
+    unsigned originals=0u;
+    for(unsigned i=1u;i<1u+LATE_ROWS;i++) {
+        const struct start_row *row=start_row_for(kui_native_sdk_sci_late_rows[i].sha256,kui_native_sdk_sci_late_rows[i].bytes);
+        CHECK(row && row->load==late_values[i].load && row->call==late_values[i].call &&
+            row->begin==late_values[i].begin && row->pool_bytes==late_values[i].pool_bytes);
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+        CHECK(row->whole==late_values[i].whole);
+#endif
+        char name[32];snprintf(name,sizeof(name),"KUI_TEST_LATE_%s",late_values[i].name);
+        const char *path=getenv(name);
+        if(!path || !*path)continue;
+        FILE *file=fopen(path,"rb");CHECK(file!=NULL);
+        CHECK(!fseek(file,0,SEEK_END));const long size=ftell(file);CHECK(size>0 && !fseek(file,0,SEEK_SET));
+        uint8_t *file_bytes=malloc((size_t)size);CHECK(file_bytes && fread(file_bytes,1u,(size_t)size,file)==(size_t)size);
+        fclose(file);
+        size_t n=(size_t)size;
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+        /* A zero-tail row's file: the row names its prefix. */
+        if(late_values[i].whole) {
+            size_t cut=0u;
+            CHECK(n==late_values[i].whole && kui_vmu_native_heap_start_row_extent(file_bytes,n,base,&cut) &&
+                cut==row->bytes);
+            n=cut;
+        }
+#endif
+        uint8_t digest[32];
+        struct kui_sha256 s;kui_sha256_init(&s);kui_sha256_update(&s,file_bytes,n);kui_sha256_digest(&s,digest);
+        CHECK(n==row->bytes && !memcmp(digest,row->sha256,32u));
+        CHECK(kui_native_sdk_sci_late_row(digest,(uint32_t)n));
+        struct kui_vmu_native_heap h;
+        CHECK(kui_vmu_native_heap_discover(file_bytes,n,base,&h)==KUI_VMU_NATIVE_HEAP_FOUND);
+        struct kui_vmu_native_heap_call call;
+        CHECK(kui_vmu_native_heap_start_row(file_bytes,n,digest,&h,&call));
+        CHECK(call.load==row->load && call.call==row->call && call.return_pr==row->call+4u &&
+            call.entry_begin==row->begin && call.entry_bytes==row->pool_bytes);
+        printf("Start-up pool row: %s passed lines 1 to 8 on its original (%zu bytes, heap family %u): load %08x, "
+            "call %08x, pool %08x + %08x\n",late_values[i].name,n,(unsigned)h.family,(unsigned)call.load,
+            (unsigned)call.call,(unsigned)call.entry_begin,(unsigned)call.entry_bytes);
+        free(file_bytes);++originals;
+    }
+    printf("Start-up pool row: the late table's %u start rows hold the spec's values; F1 Racing Championship has "
+        "none; %u originals\n",LATE_ROWS,originals);
 }
 #endif
 int main(void) {
@@ -270,9 +340,9 @@ int main(void) {
     /* Monaco Grand Prix Racing Simulation 2 (J) beside the six; with the
      * zero tail, its four rows after them. */
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==11u+LATE_ROWS);
 #else
-    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u);
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u+LATE_ROWS);
 #endif
     {
         static const uint8_t monaco_j[32]={
@@ -288,6 +358,9 @@ int main(void) {
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
     zero_tail_extent();
+#endif
+#if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+    late_rows();
 #endif
     printf("Start-up pool row: %u checks passed; the authored row gives its record, each of the eight lines refuses, "
         "the listed-image test takes exactly the listed size and hash\n",checks);
