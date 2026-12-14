@@ -191,16 +191,33 @@ new base. It changes no rule of section 3.
 - **Room** (replaces 3.12's K-UI line and stop rule for K-UI). Round
   1b's K-UI has 160 bytes left in its first segment below `8C21E000`
   [record]. This round's K-UI part, about +1 KB, does not fit in that
-  gap. Whether the gap is a real limit is being studied separately in
-  `docs/cdda-f1-later-round-3-room.md`. The build waits for that
-  study's answer. The stage, worker and front-page stop rules of 3.12
+  gap. The room study ([cdda-f1-later-round-3-room.md](cdda-f1-later-round-3-room.md))
+  found the gap is alignment slack, not a limit. KOS's linker script
+  puts ten empty 8 KiB-aligned sections after `.text`. When the first
+  segment crosses `8C21E000`, every later section moves up by `0x2000`
+  and `runtime.kui` grows by 8,192 bytes. Nothing in the repository
+  depends on the old address. A padded build crossed the gap and passed
+  `runtime_package.py verify`, `--verify-gui`, the CD music route test
+  and `make test-game-vga` [count]. Not measured: a crossed K-UI on the
+  console. **K-UI's stop rule** (replaces 3.12's): stop and ask before
+  going on if K-UI's code grows by more than 2 KiB, or if `runtime.kui`'s
+  payload passes 4 MiB or its memory passes 8 MiB (`tools/runtime_package.py`'s
+  limits). The first segment may cross `8C21E000`. If it does:
+  - the second segment must start at `8C220000`, one 8 KiB step;
+  - the three LOAD segments must keep their sections and order;
+  - `runtime.kui` must grow by 8,192 bytes plus the read-only and data
+    growth.
+
+  Anything else is a stop. Record the new segment addresses and the
+  room left under both limits. After one crossing, about 112 KiB of
+  memory is left. The stage, worker and front-page stop rules of 3.12
   stand, measured from round 1b's reader.
 - **Section 1's conditions** become:
   1. done (rounds 1 and 1b accepted);
   2. as written;
   3. rebuild round 1b's pair and confirm the bytes above;
   4. step 0 with the lock check;
-  5. the room study's answer, applied to 3.12.
+  5. room: settled (above).
 
 ## 1. Baseline and scope
 
