@@ -1018,8 +1018,8 @@ static bool pd107_timers(const uint8_t *p,size_t n,uint32_t base,uint32_t *one,u
     *one=chosen[0];*two=chosen[1];return true;
 }
 static bool pd107_from_bound(const void *image,size_t n,
-    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out) {
-    const uint8_t *p=image;uint32_t base=d->load_address;
+    const struct kui_vmu_native_discovery *d,struct kui_vmu_native_layout *out,bool d2,uint32_t *rule) {
+    const uint8_t *p=image;uint32_t base=d->load_address,applied=0u;
     if(!kui_vmu_native_pd107(d->family) || !pd107_entry(p,n,base,d)) return false;
     /* The wrapper, version A or B (B sets 0x3000 in A05F6920 after the
      * call, its pool 0xc later): IRQs masked, then the entry called with the
@@ -1048,9 +1048,9 @@ static bool pd107_from_bound(const void *image,size_t n,
         api_site=s;if(++found>1u) return false;
     }
     if(found!=1u) return false;
-    /* Today's first root form only: exactly one call of the API with
-     * literal R5 (RX) and R6 (TX) and mode zero, raw buffers 4-aligned and
-     * TX 0xc020 bytes after RX. No layout rule. */
+    /* Today's first root form: exactly one call of the API with literal R5
+     * (RX) and R6 (TX) and mode zero, raw buffers 4-aligned and TX 0xc020
+     * bytes after RX. */
     struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
     for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
@@ -1059,6 +1059,21 @@ static bool pd107_from_bound(const void *image,size_t n,
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
+#if KUI_NATIVE_LAYOUT_RULES
+    /* Layout rule D2 (docs/cdda-early-sdk-pd107-round-4-spec.md 3.5): only
+     * where the first form found no root, and only when the caller asks for
+     * D1 and D2. The same loop with D2's root form; exactly one root. The
+     * tests after it stay. */
+    if(!found && d2) for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
+        if((u16(p+s)&0xf0ffu)!=0x400bu ||
+           !uniform_store_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
+        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+        r.initializer_call=base+(uint32_t)s;applied=KUI_VMU_NATIVE_LAYOUT_RULE_D2;if(++found>1u) return false;
+    }
+#else
+    (void)d2;
+#endif
     if(found!=1u || !ram(rx,0xc020u,4u) || !ram(tx,0x6020u,4u) || tx-rx!=0xc020u) return false;
     r.version=1u;r.bytes=sizeof(r);r.initializer=d->initializer;r.initializer_wrapper=base+(uint32_t)wrapper;
     r.rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48;r.inputs=1u;r.input_values[0]=rx;r.indices[0]=tx;
@@ -1069,6 +1084,7 @@ static bool pd107_from_bound(const void *image,size_t n,
     bool infile;
     if(!source_buffers(p,n,d,&r,&infile)) return false;
     r.version=infile?KUI_VMU_NATIVE_LAYOUT_INFILE_VERSION:KUI_VMU_NATIVE_LAYOUT_VERSION;
+    if(rule) *rule=applied;
     *out=r;return true;
 }
 #endif
@@ -1109,12 +1125,13 @@ bool kui_vmu_native_discover_layout_pd109(const void *image,size_t n,uint32_t lo
 #if KUI_NATIVE_PD107_DISCOVERY
 bool kui_vmu_native_discover_layout_pd107(const void *image,size_t n,uint32_t load,
     struct kui_vmu_native_discovery *driver,struct kui_vmu_native_layout *out,
-    const struct kui_sha256_prefix *source) {
+    const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule) {
     if(!layout_arguments(image,n,driver,out) || object_overlap(image,n,driver,sizeof(*driver))) return false;
     struct kui_vmu_native_discovery fresh;
-    struct kui_vmu_native_layout layout;
+    struct kui_vmu_native_layout layout;uint32_t applied=0u;
     if(kui_vmu_native_discover_pd107(image,n,load,&fresh,source)!=KUI_VMU_NATIVE_RESOLVED ||
-       !pd107_from_bound(image,n,&fresh,&layout)) return false;
+       !pd107_from_bound(image,n,&fresh,&layout,(rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12)!=0u,&applied)) return false;
+    if(rule) *rule=applied;
     *driver=fresh;*out=layout;return true;
 }
 #endif

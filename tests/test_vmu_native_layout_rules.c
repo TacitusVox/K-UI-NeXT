@@ -197,11 +197,124 @@ static void d4_tests(void) {
         KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D2 &&
         KUI_VMU_NATIVE_LAYOUT_RULE_D4!=KUI_VMU_NATIVE_LAYOUT_RULE_D1);
 }
+#if KUI_NATIVE_PD107_DISCOVERY
+/* Layout rule D2 for the pd 1.07 layout (family 5,
+ * docs/cdda-early-sdk-pd107-round-4-spec.md 3.5): an authored image built
+ * from the layout's own tables (entry, constructor, wrapper A, API), today's
+ * two timer dispatchers and their setters, and the roots placed per case.
+ * The driver record is authored too; pd107_from_bound() is called with it. */
+enum {PD107_BYTES=0x2000u,PD107_ENTRY=0x400u,PD107_CONSTRUCTOR=0x600u,PD107_WRAPPER=0x800u,PD107_API=0xa00u};
+static uint8_t pd107_image[PD107_BYTES];
+static void p16(size_t at_,uint16_t v) {CHECK(at_+2u<=PD107_BYTES);pd107_image[at_]=(uint8_t)v;pd107_image[at_+1u]=(uint8_t)(v>>8);}
+static void p32(size_t at_,uint32_t v) {p16(at_,(uint16_t)v);p16(at_+2u,(uint16_t)(v>>16));}
+static void p_table(size_t at_,const uint16_t *w,size_t bytes) {for(size_t i=0;i<bytes/2u;i++) p16(at_+2u*i,w[i]);}
+/* The literal of the table's own MOV.L at `at_`, wherever it points. */
+static void p_literal(size_t at_,uint32_t v) {
+    const uint16_t op=u16(pd107_image+at_);CHECK((op&0xf000u)==0xd000u);
+    p32((size_t)((((BASE+at_+4u)&~3u)+4u*(op&255u))-BASE),v);
+}
+static void p_long(size_t pc,unsigned reg,size_t slot,uint32_t value) {
+    size_t origin=(pc+4u)&~3u;CHECK(slot>=origin && !((slot-origin)&3u) && (slot-origin)/4u<=255u);
+    p16(pc,(uint16_t)(0xd000u|(reg<<8)|((slot-origin)/4u)));p32(slot,value);
+}
+static void p_short(size_t pc,unsigned reg,size_t slot,uint16_t value) {
+    CHECK(slot>=pc+4u && !((slot-pc-4u)&1u) && (slot-pc-4u)/2u<=255u);
+    p16(pc,(uint16_t)(0x9000u|(reg<<8)|((slot-pc-4u)/2u)));p16(slot,value);
+}
+/* Today's timer dispatcher and its setter (tests/test_vmu_native_timer_registration.c). */
+static void p_timer(size_t s,size_t pool,unsigned timer,uint32_t callback) {
+    static const uint16_t w[18]={0,0x6030,0,0x2300,0,0xe3df,0x6241,0x2239,0x2421,
+        0,0x6141,0x2129,0x2411,0,0,0x6012,0x402b,0x6432};
+    for(unsigned i=0;i<18u;i++) p16(s+2u*i,w[i]);
+    p16(s+4u,timer?0xc9fbu:0xc9fdu);
+    p_long(s,3u,pool,0xffd80004u);p_long(s+8u,4u,pool+4u,timer?0xffd80028u:0xffd8001cu);
+    p_short(s+18u,2u,pool+16u,0xfeffu);
+    p_long(s+26u,1u,pool+8u,callback);p_long(s+28u,3u,pool+12u,callback+4u);
+    const size_t r=timer?s+0x52u:s-0xaeu;
+    p_short(r+2u,0u,pool+18u,timer?0x248u:0x244u);
+    p_long(r+4u,timer?3u:2u,pool+20u,BASE+(uint32_t)s);
+    if(!timer) {
+        p16(r,0x0122u);p16(r+8u,0x0126u);p16(r+12u,0x2352u);p16(r+14u,0x2262u);
+        p_long(r+6u,3u,pool+24u,callback);p_long(r+10u,2u,pool+28u,callback+4u);
+    } else {
+        p16(r,0x0222u);p16(r+6u,0x0236u);p16(r+12u,0x2242u);p16(r+14u,0x2352u);
+        p_long(r+8u,3u,pool+28u,callback+4u);p_long(r+10u,2u,pool+24u,callback);
+    }
+}
+#define PD107_RX UINT32_C(0x8c200000)
+static struct kui_vmu_native_discovery pd107_build(void) {
+    memset(pd107_image,0,sizeof(pd107_image));
+    struct kui_vmu_native_discovery d={.version=1u,.bytes=sizeof(d),.family=KUI_VMU_NATIVE_FAMILY_PD107_V1,
+        .image_bytes=PD107_BYTES,.load_address=BASE,.initializer=BASE+PD107_ENTRY,
+        .manager_cell=UINT32_C(0x8c701200),.manager_initial=UINT32_C(0x8c700000)};
+    p_table(PD107_ENTRY,pd107_entry_words,sizeof(pd107_entry_words));
+    p_literal(PD107_ENTRY+4u,d.manager_initial);p_literal(PD107_ENTRY+0x16u,d.manager_cell);
+    p_literal(PD107_ENTRY+0x58u,0xa0000000u);p_literal(PD107_ENTRY+0x6eu,BASE+PD107_CONSTRUCTOR);
+    p_table(PD107_CONSTRUCTOR,pd107_constructor_words,sizeof(pd107_constructor_words));
+    p_literal(PD107_CONSTRUCTOR+8u,d.manager_cell);
+    p_table(PD107_WRAPPER,pd107_wrapperA_words,sizeof(pd107_wrapperA_words));
+    p_literal(PD107_WRAPPER+0x80u,d.initializer);
+    p_table(PD107_API,pd107_api_words,sizeof(pd107_api_words));
+    p_literal(PD107_API+0x88u,BASE+PD107_WRAPPER);
+    /* The literals land in the tables' holes only. */
+    CHECK(PD107_WORDS(pd107_image,PD107_BYTES,PD107_ENTRY,pd107_entry_words,pd107_entry_holes) &&
+        PD107_WORDS(pd107_image,PD107_BYTES,PD107_CONSTRUCTOR,pd107_constructor_words,pd107_constructor_holes) &&
+        PD107_WORDS(pd107_image,PD107_BYTES,PD107_WRAPPER,pd107_wrapperA_words,pd107_wrapperA_holes) &&
+        PD107_WORDS(pd107_image,PD107_BYTES,PD107_API,pd107_api_words,pd107_api_holes));
+    p_timer(0x1000u,0x1100u,0u,UINT32_C(0x8c090000));p_timer(0x1400u,0x1580u,1u,UINT32_C(0x8c090008));
+    return d;
+}
+/* A root at `at_` (4-aligned): an earlier JSR, `delay` in its slot, the
+ * API's address in R3, RX in R5, TX in R6, JSR @R3, mode zero. */
+static void pd107_root(size_t at_,uint16_t delay) {
+    p16(at_-10u,0x410bu);p16(at_-8u,delay);
+    p_long(at_-6u,3u,at_+0x20u,BASE+PD107_API);p_long(at_-4u,5u,at_+0x24u,PD107_RX);
+    p_long(at_-2u,6u,at_+0x28u,PD107_RX+0xc020u);
+    p16(at_,0x430bu);p16(at_+2u,0xe400u);
+}
+static bool pd107_layout(bool asked,uint32_t *rule,struct kui_vmu_native_layout *l,
+    const struct kui_vmu_native_discovery *d) {
+    *rule=0xffu;memset(l,0,sizeof(*l));
+    return pd107_from_bound(pd107_image,PD107_BYTES,d,l,asked,rule);
+}
+static void pd107_tests(void) {
+    struct kui_vmu_native_layout l;uint32_t rule;
+    /* The only root has D2's form: found when the rules are asked, with
+     * rule D2; refused when they are not. */
+    struct kui_vmu_native_discovery d=pd107_build();pd107_root(0x140u,0x2122u);
+    CHECK(pd107_layout(true,&rule,&l,&d) && rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2);
+    CHECK(l.initializer_call==BASE+0x140u && l.input_values[0]==PD107_RX && l.indices[0]==PD107_RX+0xc020u &&
+        l.input_array==BASE+0x164u && l.index_array==BASE+0x168u && l.initializer_wrapper==BASE+PD107_WRAPPER &&
+        l.timer1_callback==0x8c090000u && l.timer2_callback==0x8c090008u && !l.gun_flag);
+    CHECK(!pd107_layout(false,&rule,&l,&d) && rule==0xffu);
+    /* Any register store in the slot is D2's; a pre-decrement store is not. */
+    d=pd107_build();pd107_root(0x140u,0x2f72u);CHECK(pd107_layout(true,&rule,&l,&d) && rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2);
+    d=pd107_build();pd107_root(0x140u,0x2126u);CHECK(!pd107_layout(true,&rule,&l,&d));
+    /* Today's first form alone: found either way, no rule. */
+    d=pd107_build();pd107_root(0x1c0u,0x54f1u);
+    CHECK(pd107_layout(false,&rule,&l,&d) && rule==0u && l.initializer_call==BASE+0x1c0u);
+    CHECK(pd107_layout(true,&rule,&l,&d) && rule==0u && l.initializer_call==BASE+0x1c0u);
+    /* A first-form root as well as a D2 root: the first form, and no rule. */
+    d=pd107_build();pd107_root(0x140u,0x2122u);pd107_root(0x1c0u,0x54f1u);
+    CHECK(pd107_layout(true,&rule,&l,&d) && rule==0u && l.initializer_call==BASE+0x1c0u);
+    /* Two D2 roots: refused. */
+    d=pd107_build();pd107_root(0x140u,0x2122u);pd107_root(0x1c0u,0x2132u);
+    CHECK(!pd107_layout(true,&rule,&l,&d) && !pd107_layout(false,&rule,&l,&d));
+    /* The tests after the root stay: TX not 0xc020 bytes after RX. */
+    d=pd107_build();pd107_root(0x140u,0x2122u);p32(0x140u+0x28u,PD107_RX+0xc000u);
+    CHECK(!pd107_layout(true,&rule,&l,&d));
+    puts("Layout rules: D2 for the pd 1.07 layout only when asked and only where the first form finds no root; "
+        "the first form first; two D2 roots refused");
+}
+#endif
 int main(void) {
     d2_tests();
     d1_tests();
     d3_tests();
     d4_tests();
+#if KUI_NATIVE_PD107_DISCOVERY
+    pd107_tests();
+#endif
     printf("Layout rules: %u checks passed\n",checks);
     return 0;
 }

@@ -184,6 +184,15 @@ def main():
     for at in [match.start() for match in re.finditer(r"v101_wrapper\(", heap)]:
         guard = heap.rindex("#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY", 0, at)
         assert "#endif" not in heap[guard:at] and "#else" not in heap[guard:at]
+    # Round 4 (spec 3.5): layout rule D2 for family 5 is one pass in
+    # pd107_from_bound(), under KUI_NATIVE_LAYOUT_RULES, through
+    # uniform_store_root(), reporting KUI_VMU_NATIVE_LAYOUT_RULE_D2.
+    bound = layout[layout.index("static bool pd107_from_bound("):]
+    bound = bound[:bound.index("\n}\n") + 3]
+    assert bound.count("uniform_store_root(") == 1 and bound.count("KUI_VMU_NATIVE_LAYOUT_RULE_D2") == 1
+    at = bound.index("uniform_store_root(")
+    guard = bound.rindex("#if KUI_NATIVE_LAYOUT_RULES", 0, at)
+    assert "#endif" not in bound[guard:at] and "#else" not in bound[guard:at]
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

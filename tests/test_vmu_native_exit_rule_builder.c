@@ -109,7 +109,10 @@ bool fake_layout_pd109(const void *image,size_t n,uint32_t address,struct kui_vm
  * was called, and whether it finds the driver. */
 static bool pd107_finds;static unsigned pd107_calls;
 bool fake_layout_pd107(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
-    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source) {
+    struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule) {
+    /* Round 4's layout rule D2 for family 5 (its spec 3.5): the arguments
+     * taken, never a rule applied here. */
+    (void)rules;(void)rule;
     ++pd107_calls;
     if(!pd107_finds || !fake_layout(image,n,address,d,l,source))return false;
     d->family=KUI_VMU_NATIVE_FAMILY_PD107_V1;return true;

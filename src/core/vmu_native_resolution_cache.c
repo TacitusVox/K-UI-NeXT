@@ -320,8 +320,10 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #endif
 #if KUI_NATIVE_PD107_DISCOVERY
        /* Only where both find nothing, and only when asked: the pd 1.07
-        * driver and its layout. */
-       && !(pd107 && kui_vmu_native_discover_layout_pd107(image,n,load,&r->driver,&r->layout,source))
+        * driver and its layout, with layout rule D2 where the rules are
+        * asked (docs/cdda-early-sdk-pd107-round-4-spec.md 3.5). */
+       && !(pd107 && kui_vmu_native_discover_layout_pd107(image,n,load,&r->driver,&r->layout,source,
+            layout_rules?KUI_VMU_NATIVE_LAYOUT_RULES_D12:0u,layout_rule))
 #endif
        )
         return false;

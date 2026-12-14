@@ -76,11 +76,14 @@ bool kui_vmu_native_discover_layout_pd109(const void *image,size_t bytes,uint32_
 /* docs/cdda-early-sdk-pd107-spec.md 3.3: the pd 1.07 driver (family 5) and
  * its layout, K-UI's record builder and host tests only. The driver from
  * kui_vmu_native_discover_pd107(), then the layout with its own witnesses:
- * the uniform form, gun_flag 0, today's first root form only, no layout
- * rule. Fills nothing on failure. */
+ * the uniform form, gun_flag 0, today's first root form; where none is
+ * found and rules asks for D1 and D2 (KUI_VMU_NATIVE_LAYOUT_RULES_D12),
+ * layout rule D2's root form, under KUI_NATIVE_LAYOUT_RULES
+ * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.5). On success *rule, when
+ * given, names the rule applied, or 0. Fills nothing on failure. */
 bool kui_vmu_native_discover_layout_pd107(const void *image,size_t bytes,uint32_t load,
     struct kui_vmu_native_discovery *,struct kui_vmu_native_layout *,
-    const struct kui_sha256_prefix *source);
+    const struct kui_sha256_prefix *source,uint32_t rules,uint32_t *rule);
 #endif
 /* Layout must be freshly resolved from the immutable executable. An installed
  * hook/lifetime adapter remains independently necessary. Out is modified only

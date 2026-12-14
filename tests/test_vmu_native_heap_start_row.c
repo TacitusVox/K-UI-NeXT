@@ -95,6 +95,34 @@ int main(void) {
         puts("Start-up pool row: line 2 refused a syMalloc 2.01 heap");
     }
 #endif
+    /* Line 2 and syMalloc 1.01 (docs/cdda-early-sdk-pd107-round-4-spec.md
+     * 3.6): with its scan (KUI_NATIVE_PD107_DISCOVERY) a family-7 heap
+     * passes lines 1 to 8 with the authored row's record; without it the
+     * row is refused at line 2. Without the family-7 form
+     * (KUI_NATIVE_PD107) there is no such heap. */
+#if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
+    {
+        struct kui_vmu_native_heap v101=h;
+        v101.family=KUI_VMU_NATIVE_HEAP_V101;v101.layout=KUI_VMU_NATIVE_HEAP_LAYOUT_V101;
+        v101.allocate=v101.initializer+(uint32_t)heap_shapes[v101.layout-1u].allocate;
+        v101.release=v101.initializer+(uint32_t)heap_shapes[v101.layout-1u].release;
+        v101.dispatch_cell=v101.dispatch_table=0u;
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+        CHECK(metadata(&v101));
+        CHECK(call_discover(image,sizeof(image),&v101,&ordinary REVIEWED_SKIP(0u))==0);
+        CHECK(row_check(&v101,&authored));
+        CHECK(out.load==0x8c010404u && out.call==0x8c010406u && out.return_pr==0x8c01040au &&
+            out.entry_begin==0x8c500020u && out.entry_bytes==0x00afffe0u);
+        CHECK(!kui_vmu_native_heap_call_is_tail(&v101,&out) && !kui_vmu_native_heap_call_is_wrapper(&v101,&out));
+        /* Line 8 still holds for it: a pool past main RAM's end. */
+        CHECK(!row_check(&v101,&(struct start_row){0,{0},authored.load,authored.call,0x8cf00000u,0x00200000u}));
+        puts("Start-up pool row: a syMalloc 1.01 heap passed lines 1 to 8 with the authored row's record");
+#else
+        CHECK(metadata(&v101) && !row_check(&v101,&authored));
+        puts("Start-up pool row: line 2 refused a syMalloc 1.01 heap without its scan");
+#endif
+    }
+#endif
     /* Line 3: a proved call (R4 and R5 loaded before the slot's load) ... */
     load_literal(0x400u,4u,0x600u,0x8c500020u);load_literal(0x402u,5u,0x604u,0x00afffe0u);
     CHECK(call_discover(image,sizeof(image),&h,&ordinary REVIEWED_SKIP(0u))==1 && !row_check(&h,&authored));
@@ -166,7 +194,20 @@ int main(void) {
             sha[byte]^=1u;CHECK(!kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes));sha[byte]^=1u;
         }
     }
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+    /* Monaco Grand Prix Racing Simulation 2 (J) beside the six. */
+    CHECK(sizeof(start_rows)/sizeof(start_rows[0])==7u);
+    {
+        static const uint8_t monaco_j[32]={
+            0xb1,0xd4,0x5e,0x4b,0x00,0xd2,0x5b,0xc8,0xd0,0x37,0xfe,0x8f,0x0a,0x71,0x2a,0xa9,
+            0x4c,0x23,0x26,0x1c,0xbc,0x79,0x3a,0xf0,0xa8,0x7c,0x81,0xfa,0xcc,0x64,0x78,0x15};
+        const struct start_row *row=start_row_for(monaco_j,1678946u);
+        CHECK(row && row->load==0x8c0f4814u && row->call==0x8c0f481cu && row->begin==0x8c4a2860u &&
+            row->pool_bytes==0x00b5d7a0u && row->begin+row->pool_bytes==0x8d000000u);
+    }
+#else
     CHECK(sizeof(start_rows)/sizeof(start_rows[0])==6u);
+#endif
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
     printf("Start-up pool row: %u checks passed; the authored row gives its record, each of the eight lines refuses, "
         "the listed-image test takes exactly the listed size and hash\n",checks);

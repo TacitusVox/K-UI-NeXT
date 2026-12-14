@@ -1255,6 +1255,14 @@ static const struct start_row start_rows[]={
     {1399876u,{0x24,0xd6,0x93,0xe6,0xe9,0x43,0xc4,0xac,0xbb,0xd5,0xfe,0x30,0x71,0x17,0x1f,0x8b,
                0x2f,0xd7,0xeb,0xd3,0x43,0x18,0x54,0xad,0x34,0x6b,0x6d,0x5a,0x53,0xa2,0x3b,0x5a},
      UINT32_C(0x8c0cd87a),UINT32_C(0x8c0cd882),UINT32_C(0x8c44ee80),UINT32_C(0x00bb1180)},
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+    /* Monaco Grand Prix Racing Simulation 2 (J, T17701M): syMalloc 1.01
+     * (family 7), K-UI's record builder only
+     * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.6) */
+    {1678946u,{0xb1,0xd4,0x5e,0x4b,0x00,0xd2,0x5b,0xc8,0xd0,0x37,0xfe,0x8f,0x0a,0x71,0x2a,0xa9,
+               0x4c,0x23,0x26,0x1c,0xbc,0x79,0x3a,0xf0,0xa8,0x7c,0x81,0xfa,0xcc,0x64,0x78,0x15},
+     UINT32_C(0x8c0f4814),UINT32_C(0x8c0f481c),UINT32_C(0x8c4a2860),UINT32_C(0x00b5d7a0)},
+#endif
     /* PenPen (PAL, T15103D-50) */
     {2286684u,{0xaf,0x54,0x2a,0xce,0x65,0xdb,0xd5,0xdc,0x17,0x1c,0x38,0x3e,0x3e,0x0a,0x35,0x60,
                0x5a,0x44,0x06,0xc8,0x54,0xfe,0xbe,0xab,0x12,0x60,0x9d,0x7a,0x26,0x49,0x00,0x64},
@@ -1283,8 +1291,13 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
     /* 1. The arguments. */
     if(!image || !row || !out || !metadata(h) || !h->initializer_slot || n!=h->image_bytes ||
        overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
-    /* 2. The heap family. */
-    if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32) return false;
+    /* 2. The heap family; with syMalloc 1.01's scan, family 7 as well
+     * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.6). */
+    if(h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 && h->family!=KUI_VMU_NATIVE_HEAP_DIRECT32
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+       && !KUI_VMU_NATIVE_HEAP_IS_V101(h->family)
+#endif
+       ) return false;
     /* 3. The ordinary proof finds no call: neither proved (1) nor two answers (-1). */
     struct kui_vmu_native_heap_call ordinary;
     if(call_discover(image,n,h,&ordinary REVIEWED_SKIP(0u))!=0) return false;
