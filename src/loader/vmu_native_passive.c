@@ -431,7 +431,8 @@ _Static_assert(offsetof(struct toy_cdda_slim_overlay,stats)==offsetof(struct kui
     offsetof(struct toy_cdda_slim_overlay,address)==offsetof(struct kui_vmu_readonly_overlay,address) &&
     offsetof(struct toy_cdda_slim_overlay,target_count)==offsetof(struct kui_vmu_readonly_overlay,target_count),
     "The stand-in is the head of the reply state, member for member");
-#ifdef __sh__
+#include "kui/target.h"
+#ifdef KUI_SH_COMPILER
 _Static_assert(sizeof(struct toy_cdda_slim_overlay)==96u &&
     offsetof(struct kui_vmu_readonly_overlay,frames)==96u && sizeof(durable_card)==20u,
     "The stand-ins are 96 and 20 bytes");
