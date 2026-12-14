@@ -147,6 +147,10 @@ TOY_PD107 ?= 0
 # docs/cdda-early-sdk-pd107-round-3-spec.md 3.3: pd 1.07's RAM-end tolerance
 # (bit 27), the CD music reader's stage, worker and entry; needs TOY_PD107=1.
 TOY_PD107_RAM_END ?= 0
+# docs/cdda-f1-later-round-1-spec.md 3.6, 3.7: the zero tail's record and the
+# top window's reserve for that launch (bit 26); the CD music reader's stage
+# and entry; needs TOY_PD107_RAM_END=1 and TOY_GAME_STACK=1.
+TOY_ZERO_TAIL ?= 0
 # docs/pal-60hz-tv-catalog.md: PAL games at 60 Hz on a TV cable (stage only).
 TOY_TV60 ?= 0
 # docs/cdda-speed-devils-5b-spec.md: games that ask for less memory beside
@@ -1307,6 +1311,23 @@ NATIVE_FLAGS += -DKUI_NATIVE_PD107_RAM_END=1
 $(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
 else ifneq ($(TOY_PD107_RAM_END),0)
 $(error TOY_PD107_RAM_END must be 0 or 1)
+endif
+ifeq ($(TOY_ZERO_TAIL),1)
+# docs/cdda-f1-later-round-1-spec.md 3.6, 3.7: the stage replays K-UI's
+# record over a zero tail's prefix and, for that launch, takes the top
+# window with the game's reserve; the entry publishes bit 26. Built on
+# pd 1.07 round 3's reader.
+ifneq ($(TOY_PD107_RAM_END),1)
+$(error TOY_ZERO_TAIL is built on pd 1.07 round 3's reader: it needs TOY_PD107_RAM_END=1)
+endif
+ifneq ($(TOY_GAME_STACK),1)
+$(error TOY_ZERO_TAIL widens the game window's installer check: it needs TOY_GAME_STACK=1)
+endif
+FLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+NATIVE_FLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+$(BUILD)/entry_asm.o: $(BUILD)/toy-suite-config
+else ifneq ($(TOY_ZERO_TAIL),0)
+$(error TOY_ZERO_TAIL must be 0 or 1)
 endif
 ifeq ($(TOY_DRIVER_RESTART),1)
 # docs/cdda-d1-spec-s-h1.md (fix S): the worker retires a capture whose

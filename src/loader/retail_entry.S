@@ -228,7 +228,14 @@ _start:
 #if KUI_NATIVE_PD107_RAM_END && !KUI_NATIVE_PD107
 #error "KUI_NATIVE_PD107_RAM_END needs KUI_NATIVE_PD107 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.3)"
 #endif
-#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END
+#if KUI_NATIVE_ZERO_TAIL && !(KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END)
+#error "KUI_NATIVE_ZERO_TAIL is built on pd 1.07 round 3's reader (docs/cdda-f1-later-round-1-spec.md 3.6)"
+#endif
+#if KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END && KUI_NATIVE_ZERO_TAIL
+    /* Bit 26 as well: the zero tail's record and the top window's reserve
+     * (docs/cdda-f1-later-round-1-spec.md 3.6). The word is 0xFC0003FF. */
+    .long KUI_NATIVE_EXIT_RULE_VERSION,KUI_NATIVE_EXIT_RULE_READER_BITS|KUI_NATIVE_HEAP_V201_BIT|KUI_NATIVE_LAYOUT_UNALIGNED_BIT|KUI_NATIVE_EARLY_SDK_BIT|KUI_NATIVE_PD107_BIT|KUI_NATIVE_PD107_RAM_END_BIT|KUI_NATIVE_ZERO_TAIL_BIT
+#elif KUI_NATIVE_PD107 && KUI_NATIVE_PD107_RAM_END
     /* Bit 27 as well: the RAM-end tolerance, a syMalloc 1.01 pool that
      * ends exactly at 0D000020 (docs/cdda-early-sdk-pd107-round-3-spec.md
      * 3.6). The word is 0xF80003FF. */

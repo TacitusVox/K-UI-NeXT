@@ -892,7 +892,14 @@ void kui_vmu_observe_stage_install(void) {
     bool in_game=kui_native_stack_in(c->entry_sp,game.low,game.high);
     uint32_t pr=c->original_pr&0x1fffffffu;
     if((c->original_pr&1u) || pr!=native_hook_return() ||
-       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes)) ||
+       (!in_game && !kui_native_owner_stack_ok(c->entry_sp,NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes)
+#if KUI_NATIVE_ZERO_TAIL
+        /* docs/cdda-f1-later-round-1-spec.md 3.7: a zero-tail launch also
+         * takes the top window with the game's own reserve. */
+        && !(native_zero_tail && kui_native_top_stack_reserve_ok(c->entry_sp,
+             NATIVE_CALL_POOL_BEGIN(c->heap_begin),c->heap_bytes))
+#endif
+       ) ||
        !kui_vmu_native_heap_preallocate(&lease,native_read,NULL,1u))
 #elif KUI_NATIVE_TOP_STACK
     uint32_t pr=c->original_pr&0x1fffffffu;
@@ -1198,6 +1205,9 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
     retail_display_line("COLD 04 EXECUTABLE EXTENT VERIFIED");
 #endif
     if(program_bytes!=exec_bytes) retail_display_line("VERIFIED RECLAIMED EXECUTABLE SUFFIX");
+#if KUI_NATIVE_ZERO_TAIL
+    const uint32_t whole_bytes=program_bytes==exec_bytes?exec_bytes:0u;
+#endif
     exec_bytes=(uint32_t)program_bytes;
 #if KUI_VMU_NATIVE_CACHE_PROBE
 #if KUI_NATIVE_STAGE_FAST_SCAN
@@ -1209,7 +1219,16 @@ void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {
 #if KUI_SMASH_PHASE_DIAGNOSTIC
     kui_smash_phase_stage_mark(KUI_SMASH_PHASE_RESOLVE_BEGIN);
 #endif
+#if KUI_NATIVE_ZERO_TAIL
+    /* docs/cdda-f1-later-round-1-spec.md 3.6: a record over a zero tail's
+     * prefix, only for the whole file and only where the tail is the
+     * start-up stack's empty memory; any other record replays as today. */
+    if(whole_bytes) native_zero_tail_select();
     bool mapping_cached=native_resolution_replay();
+    if(!mapping_cached && native_zero_tail) {exec_bytes=whole_bytes;native_zero_tail=false;}
+#else
+    bool mapping_cached=native_resolution_replay();
+#endif
     if(mapping_cached) retail_display_line("USING VERIFIED NATIVE MAPPING CACHE");
     else {
         retail_display_line("NO MATCHING NATIVE CACHE - SCANNING");

@@ -97,6 +97,11 @@
 #ifndef KUI_NATIVE_PD107_RAM_END_ALLOWED
 #define KUI_NATIVE_PD107_RAM_END_ALLOWED 0
 #endif
+/* docs/cdda-f1-later-round-1-spec.md 3.6: bit 26 of the same word says the
+ * reader replays a record over a reviewed zero tail's prefix and, for that
+ * launch only, takes the top window with the game's own reserve
+ * (KUI_NATIVE_ZERO_TAIL). It is not an exit family. */
+#define KUI_NATIVE_ZERO_TAIL_BIT 0x04000000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

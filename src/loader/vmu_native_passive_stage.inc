@@ -310,6 +310,24 @@ bool __attribute__((noipa)) kui_smash_native_menu_resolution_replay(void) {
 extern bool kui_vmu_native_cached_resolution_replay(const void *,size_t,uint32_t,
     const void *,size_t,const uint8_t [32],struct kui_vmu_native_resolution *);
 #endif
+#if KUI_NATIVE_ZERO_TAIL
+#if !KUI_NATIVE_GAME_STACK
+#error "The zero tail's top-window reserve is the CD music reader's (TOY_GAME_STACK=1)"
+#endif
+#include "kui/vmu_native_program.h"
+/* docs/cdda-f1-later-round-1-spec.md 3.6: K-UI's record names the prefix it
+ * proved. Fewer bytes than the whole file only for a zero tail. */
+static bool native_zero_tail;
+static void __attribute__((noipa)) native_zero_tail_select(void) {
+    const uint8_t *wire,*digest;
+    if(!kui_vmu_native_cache_seed_read(native_resolution_seed,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&digest)) return;
+    const uint32_t named=(uint32_t)wire[24]|(uint32_t)wire[25]<<8|(uint32_t)wire[26]<<16|(uint32_t)wire[27]<<24;
+    if(named>=exec_bytes || !kui_vmu_native_program_zero_tail((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+       exec_bytes,KUI_RETAIL_EXEC_ADDRESS,named)) return;
+    retail_display_line("VERIFIED ZERO TAIL");
+    exec_bytes=named;native_zero_tail=true;
+}
+#endif
 static bool __attribute__((noipa)) native_resolution_replay(void) {
 #if KUI_SMASH_NATIVE_MENU
     extern bool kui_smash_native_menu_cached_resolution_replay(void);

@@ -12,8 +12,13 @@ installers' check (kui_native_owner_stack_ok): every bound of both windows,
 Unreal Tournament's stack and pool, the pool-end rule, the relay stack and
 the pool itself, each in the three address aliases of the stack and of the
 pool's start. Then for the put-back's window choice, with the put-back's own
-rules (include/kui/stage_hook_putback.h) on Monaco's pattern. Then each
-listed mutation of the two headers must fail a case.
+rules (include/kui/stage_hook_putback.h) on Monaco's pattern. With
+KUI_NATIVE_ZERO_TAIL, the zero tail's reserve (kui_native_top_stack_reserve_ok,
+docs/cdda-f1-later-round-1-spec.md 3.7): its bounds (the margin exactly, 4
+bytes short), the stack outside the top window, a pool over the stack, the
+four programs' stacks and pools; and every installer case today's top window
+admits, the reserve admits too. Then each listed mutation of the two headers
+must fail a case.
 
 With --build DIR (a TOY_TOP_STACK=1 build) it checks the build:
 - the markers: the SCI hook and the stage carry the pair, the legacy hook
@@ -83,6 +88,28 @@ OWNER = [
     ('wrapping pool', UT_SP, 0x8C010000, 0xFFFFFFF0, False),
 ]
 
+# The zero tail's reserve (docs/cdda-f1-later-round-1-spec.md 3.7):
+# name, physical stack, pool start, pool bytes, admitted
+MARGIN = 0x100
+RESERVE = [
+    ('V8 (PAL)', 0x0CFFFF8C, 0x8C34E1C0, 0x00CADE40, True),
+    ('V8 (US)', 0x0CFFFF90, 0x8C34DEA0, 0x00CAE160, True),
+    ('Star Wars (PAL)', 0x0CFFFF78, 0x8C392BC0, 0x00C69440, True),
+    ('Star Wars (US)', 0x0CFFFF78, 0x8C392F80, 0x00C69080, True),
+    ('the margin exactly', 0x0CFFFF78, 0x8C392BC0, 0x0CFFFF78 - MARGIN - 0x0C392BC0, True),
+    ('4 bytes short of the margin', 0x0CFFFF78, 0x8C392BC0, 0x0CFFFF78 - MARGIN - 0x0C392BC0 + 4, False),
+    ('the margin at the window low end', TOP[0], 0x8C010000, TOP[0] - MARGIN - 0x0C010000, True),
+    ('the margin at the window high end', TOP[1], 0x8C010000, TOP[1] - MARGIN - 0x0C010000, True),
+    ('stack 4 below the top window', TOP[0] - 4, 0x8C010000, 0x100000, False),
+    ('stack 4 above the top window', TOP[1] + 4, 0x8C010000, 0x100000, False),
+    ('stack in the IP window', 0x0C00ED00, 0x8C010000, 0x100000, False),
+    ('stack unaligned', 0x0CFFFF7A, 0x8C392BC0, 0x00C69440, False),
+    ('a pool over the stack', 0x0CFFFF78, 0x8C392BC0, 0x0CFFFF80 - 0x0C392BC0, False),
+    ('a pool to the end of RAM', 0x0CFFFF78, 0x8C392BC0, 0x0D000000 - 0x0C392BC0, False),
+    ('a pool above the stack', 0x0CFFF000, 0x8CFFF800, 0x100, False),
+    ('a wrapping pool', 0x0CFFFF78, 0x8C392BC0, 0xFFFFFFF0, False),
+]
+
 # name, physical stack, window, put-back outcome (Monaco's pattern)
 PUTBACK = [
     ('IP', 0x0C00F000, IP, RESTORED),
@@ -121,6 +148,12 @@ int main(void){
             printf("%d\n",(int)kui_native_owner_stack_ok((uint32_t)sp,(uint32_t)begin,(uint32_t)bytes));
             continue;
         }
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+        if(kind=='r'){
+            printf("%d\n",(int)kui_native_top_stack_reserve_ok((uint32_t)sp,(uint32_t)begin,(uint32_t)bytes));
+            continue;
+        }
+#endif
         struct kui_native_stack_window w=kui_native_putback_window((uint32_t)sp);
         struct kui_putback_layout layout={0x8c007e00u,0x8c007e20u,56u,0x8c007e60u,16u};
         struct kui_putback_result r;
@@ -142,6 +175,8 @@ TOP_CHOICE = ('    if(kui_native_stack_in(sp,KUI_VMU_NATIVE_TOP_STACK_LOW,KUI_VM
 IP_CHOICE = ('    return (struct kui_native_stack_window){KUI_VMU_NATIVE_OWNER_STACK_LOW,'
              'KUI_VMU_NATIVE_OWNER_STACK_HIGH};')
 POOL_RULE = 'b<=KUI_NATIVE_TOP_STACK_POOL_END && bytes<=KUI_NATIVE_TOP_STACK_POOL_END-b'
+RESERVE_WINDOW = ('    return kui_native_stack_in(sp,KUI_VMU_NATIVE_TOP_STACK_LOW,KUI_VMU_NATIVE_TOP_STACK_HIGH) &&\n'
+                  '        b<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN')
 MUTATIONS = {
     'top window low end 4 lower': [(STACK_H, '(KUI_RETAIL_STAGE_STACK & 0x1fffffff) + 0x100)',
                                     '(KUI_RETAIL_STAGE_STACK & 0x1fffffff) + 0xfc)')],
@@ -162,6 +197,13 @@ MUTATIONS = {
     'top window dropped from the put-back': [(TOP_H, TOP_CHOICE, '    (void)sp;\n')],
     'put-back always takes the top window': [
         (TOP_H, IP_CHOICE, IP_CHOICE.replace('OWNER_STACK', 'TOP_STACK'))],
+    'reserve margin 4 lower': [(TOP_H, 'RESERVE_MARGIN UINT32_C(0x100)', 'RESERVE_MARGIN UINT32_C(0xfc)')],
+    'reserve stack window dropped': [(TOP_H, RESERVE_WINDOW, '    return b<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN')],
+    'reserve pool start bound dropped': [
+        (TOP_H, 'b<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN && bytes', 'bytes')],
+    'reserve stack alias kept': [
+        (TOP_H, 'uint32_t b=begin&UINT32_C(0x1fffffff),p=sp&UINT32_C(0x1fffffff);',
+         'uint32_t b=begin&UINT32_C(0x1fffffff),p=sp;')],
 }
 
 
@@ -170,8 +212,10 @@ def require(condition, message):
         raise AssertionError(message)
 
 
-def cases():
-    """Every host case in every alias: (kind, sp, begin, bytes, label, want)."""
+def cases(zero_tail=True):
+    """Every host case in every alias: (kind, sp, begin, bytes, label, want).
+    The reserve's cases ('r') only where the header is compiled with
+    KUI_NATIVE_ZERO_TAIL."""
     out = []
     for name, sp, begin, size, admitted in OWNER:
         for sp_alias in ALIASES:
@@ -179,6 +223,18 @@ def cases():
                 out.append(('o', sp_alias | sp, begin_alias | begin & 0x1FFFFFFF, size,
                             f'{name} {sp_alias | sp:08x} {begin_alias | begin & 0x1FFFFFFF:08x}',
                             str(int(admitted))))
+    for name, sp, begin, size, admitted in RESERVE if zero_tail else ():
+        for sp_alias in ALIASES:
+            for begin_alias in ALIASES:
+                out.append(('r', sp_alias | sp, begin_alias | begin & 0x1FFFFFFF, size,
+                            f'reserve {name} {sp_alias | sp:08x} {begin_alias | begin & 0x1FFFFFFF:08x}',
+                            str(int(admitted))))
+    # Every installer case today's top window admits, the reserve admits.
+    for name, sp, begin, size, admitted in OWNER if zero_tail else ():
+        if admitted and TOP[0] <= sp <= TOP[1]:
+            for sp_alias in ALIASES:
+                out.append(('r', sp_alias | sp, begin, size,
+                            f'reserve takes today\'s {name} {sp_alias | sp:08x}', '1'))
     for name, sp, window, outcome in PUTBACK:
         for alias in ALIASES:
             out.append(('p', alias | sp, 0, 0, f'put-back {name} {alias | sp:08x}',
@@ -186,24 +242,25 @@ def cases():
     return out
 
 
-def host_rows(cc, headers, *, strict):
+def host_rows(cc, headers, *, strict, zero_tail=True):
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / 'kui').mkdir()
         for name, text in headers.items():
             (Path(tmp) / 'kui' / name).write_text(text)
         src, exe = Path(tmp) / 'top.c', Path(tmp) / 'top'
         src.write_text(HOST)
-        flags = ['-Wall', '-Wextra'] + (['-Werror'] if strict else [])
+        flags = ['-Wall', '-Wextra'] + (['-DKUI_NATIVE_ZERO_TAIL=1'] if zero_tail else []) + \
+            (['-Werror'] if strict else [])
         subprocess.run([cc, '-std=c11', *flags, '-O2', '-I', tmp, '-I', str(ROOT / 'include'),
                         str(src), '-o', str(exe)], check=True)
-        stdin = ''.join(f'{k} {sp:x} {begin:x} {size:x}\n' for k, sp, begin, size, _, _ in cases())
+        stdin = ''.join(f'{k} {sp:x} {begin:x} {size:x}\n' for k, sp, begin, size, _, _ in cases(zero_tail))
         out = subprocess.run([str(exe)], input=stdin, check=True, capture_output=True,
                              text=True).stdout
     return out.strip().splitlines()
 
 
-def failures(rows):
-    table = cases()
+def failures(rows, zero_tail=True):
+    table = cases(zero_tail)
     require(len(rows) == len(table), f'{len(rows)} rows for {len(table)} cases')
     return [label for (_, _, _, _, label, want), got in zip(table, rows) if got != want]
 
@@ -212,16 +269,34 @@ def host(cc):
     headers = {name: (ROOT / 'include/kui' / name).read_text() for name in (STACK_H, TOP_H)}
     bad = failures(host_rows(cc, headers, strict=True))
     require(not bad, 'host cases fail: ' + '; '.join(bad[:6]))
-    print(f'PASS the top window on the host ({len(OWNER)} installer cases and '
-          f'{len(PUTBACK)} put-back cases, {len(cases())} with the aliases)')
+    bad = failures(host_rows(cc, headers, strict=True, zero_tail=False), zero_tail=False)
+    require(not bad, 'host cases fail without KUI_NATIVE_ZERO_TAIL: ' + '; '.join(bad[:6]))
+    print(f'PASS the top window on the host ({len(OWNER)} installer cases, {len(RESERVE)} reserve '
+          f'cases and {len(PUTBACK)} put-back cases, {len(cases())} with the aliases)')
     for name, edits in MUTATIONS.items():
         changed = dict(headers)
         for header, old, new in edits:
             require(changed[header].count(old) == 1, f'mutation {name}: {old!r} not found once')
             changed[header] = changed[header].replace(old, new)
-        bad = failures(host_rows(cc, changed, strict=False))
+        # Without KUI_NATIVE_ZERO_TAIL as before, for the mutations of
+        # today's rules; with it, the reserve's mutations. With the switch,
+        # the reserve's static assertion refuses a top window or pool end
+        # that the margin no longer covers.
+        zero_tail = name.startswith('reserve')
+        try:
+            rows = host_rows(cc, changed, strict=False, zero_tail=zero_tail)
+        except subprocess.CalledProcessError:
+            require(False, f'mutation {name} does not compile')
+        bad = failures(rows, zero_tail)
         require(bad, f'mutation survives: {name}')
         print(f'PASS mutation fails: {name} ({len(bad)} cases, first: {bad[0]})')
+        if not zero_tail:
+            try:
+                bad = failures(host_rows(cc, changed, strict=False))
+            except subprocess.CalledProcessError:
+                print(f'     and with KUI_NATIVE_ZERO_TAIL the static assertion refuses it')
+                continue
+            require(bad, f'mutation survives with KUI_NATIVE_ZERO_TAIL: {name}')
 
 
 # ---- linked ---------------------------------------------------------------

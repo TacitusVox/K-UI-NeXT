@@ -26,6 +26,22 @@ static inline bool kui_native_owner_stack_ok(uint32_t sp,uint32_t begin,uint32_t
     return kui_native_stack_in(sp,KUI_VMU_NATIVE_TOP_STACK_LOW,KUI_VMU_NATIVE_TOP_STACK_HIGH) &&
         b<=KUI_NATIVE_TOP_STACK_POOL_END && bytes<=KUI_NATIVE_TOP_STACK_POOL_END-b;
 }
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+/* docs/cdda-f1-later-round-1-spec.md 3.7: the top window with the game's own
+ * reserve, for a zero-tail launch only. The pool may end above the relay
+ * stack's top, but at least the margin below the caller's stack pointer:
+ * the hook's 52-byte frame and the 4-byte SR push lie in the margin, above
+ * the pool. It holds wherever the installers' check holds in the top window. */
+#define KUI_NATIVE_TOP_STACK_RESERVE_MARGIN UINT32_C(0x100)
+_Static_assert(KUI_NATIVE_TOP_STACK_RESERVE_MARGIN>=52u+4u &&
+    KUI_NATIVE_TOP_STACK_POOL_END<=KUI_VMU_NATIVE_TOP_STACK_LOW-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN,
+    "The reserve's margin must hold the hook's frame and include today's top window");
+static inline bool kui_native_top_stack_reserve_ok(uint32_t sp,uint32_t begin,uint32_t bytes) {
+    uint32_t b=begin&UINT32_C(0x1fffffff),p=sp&UINT32_C(0x1fffffff);
+    return kui_native_stack_in(sp,KUI_VMU_NATIVE_TOP_STACK_LOW,KUI_VMU_NATIVE_TOP_STACK_HIGH) &&
+        b<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN && bytes<=p-KUI_NATIVE_TOP_STACK_RESERVE_MARGIN-b;
+}
+#endif
 /* The put-back's window: the top window when it holds sp, otherwise the IP
  * window, whose own check then decides (include/kui/stage_hook_putback.h). */
 struct kui_native_stack_window {uint32_t low,high;};

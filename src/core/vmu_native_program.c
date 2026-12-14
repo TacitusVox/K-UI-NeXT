@@ -145,6 +145,51 @@ static size_t arena_tail(const void *image,size_t n,uint32_t load) {
     return end_word && reclaimed(image,n,prefix,load,cut,false) &&
         prefix_references(p,prefix,n,load,&boundaries)?prefix:n;
 }
+#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+#define ZERO_TAIL_MARK UINT32_C(0xdeaddead)
+bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,size_t prefix) {
+    if(!image || n<0x300u || n>UINT32_C(0xc00000) || (load&3u) || !direct(load) ||
+       physical(load)<UINT32_C(0x0c010000) || n>UINT32_C(0x0d000000)-physical(load) ||
+       (n&3u) || prefix<0x300u || prefix>n || n-prefix<36u ||
+       ((physical(load)+(uint32_t)prefix)&31u)) return false;
+    const uint8_t *p=image;
+    if(u32(p+n-4u)!=ZERO_TAIL_MARK) return false;
+    for(size_t at=prefix;at<n-4u;at++) if(p[at]) return false;
+    const uint32_t first=physical(load)+(uint32_t)prefix,last=physical(load)+(uint32_t)n,
+        mark=last-4u;
+    size_t stack=SIZE_MAX;unsigned loads=0u;
+    for(size_t at=0;at+4u<=prefix;at+=4u) {
+        uint32_t value=u32(p+at);
+        if(!direct(value) || physical(value)<first || physical(value)>=last) continue;
+        if(physical(value)==mark && stack==SIZE_MAX) {stack=at;continue;}
+        /* A second stack word, or a P1/P2 word into the tail. */
+        if(physical(value)==mark || (value&UINT32_C(0xe0000000))) return false;
+    }
+    if(stack==SIZE_MAX) return false;
+    for(size_t at=0;at+2u<=prefix;at+=2u) {
+        uint16_t op=u16(p+at);uint32_t target=0u;bool reach=false;
+        if((op&UINT16_C(0xe000))==UINT16_C(0xa000)) {
+            int32_t displacement=op&0xfffu;if(displacement&0x800) displacement-=0x1000;
+            target=physical(load)+(uint32_t)at+4u+(uint32_t)(displacement*2);reach=true;
+        } else if((op&0xff00u)==0x8900u || (op&0xff00u)==0x8b00u ||
+                  (op&0xff00u)==0x8d00u || (op&0xff00u)==0x8f00u) {
+            int32_t displacement=op&255u;if(displacement&128) displacement-=256;
+            target=physical(load)+(uint32_t)at+4u+(uint32_t)(displacement*2);reach=true;
+        } else if((op&0xf000u)==0xd000u || (op&0xff00u)==0xc700u) {
+            target=((physical(load)+(uint32_t)at+4u)&~3u)+4u*(op&255u);reach=true;
+            /* The stack word: only mov.l into R15. */
+            if(target==physical(load)+(uint32_t)stack) {
+                if((op&0xff00u)!=0xdf00u) return false;
+                ++loads;
+            }
+        } else if((op&0xf000u)==0x9000u) {
+            target=physical(load)+(uint32_t)at+4u+2u*(op&255u);reach=true;
+        }
+        if(reach && target>=first && target<last) return false;
+    }
+    return loads!=0u;
+}
+#endif
 bool kui_vmu_native_program_extent(const void *image,size_t n,uint32_t load,size_t *out) {
     if(!image || !out || n<0x300u || n>UINT32_C(0xc00000) || (load&3u) ||
        !direct(load) || physical(load)<UINT32_C(0x0c010000) ||
