@@ -206,32 +206,71 @@ static uint8_t reverse(uint8_t x) {
     return (uint8_t)((v << 4) | (v >> 4));
 }
 
+/* An idle SSR read must precede every send. Keep the receive byte raw
+ * for ready polls, since bit reversal preserves exactly 0xff. */
+static inline void send_raw(uint8_t byte) {
+    w8(TDR, byte);
+    w8(SSR, W0C & ~TDRE);
+}
+
+static inline bool receive_raw(uint8_t *byte) {
+    for (unsigned i = 0; i < 16384; ++i) {
+        uint8_t status = r8(SSR);
+        if (status & ERRORS) break;
+        if ((status & (TDRE | RDRF | TEND)) == (TDRE | RDRF | TEND)) {
+            *byte = r8(RDR);
+            w8(SSR, W0C & ~RDRF);
+            return true;
+        }
+    }
+    return false;
+}
+
+static enum sci2_result byte_failure(struct sci2_sh4 *p, const char *fault) {
+    uint32_t sr = block_irqs();
+    (void)release_tx(p);
+    (void)set_cs(false);
+    p->fault = fault;
+    p->poisoned = true;
+    unblock_irqs(sr);
+    return SCI2_POISONED;
+}
+
 static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
     struct sci2_sh4 *p = ctx;
     if (!ready(p) || !rx)
         return false;
     if (clocks_on() && r8(SCR) == DUPLEX && idle()) {
-        w8(TDR, reverse(tx));
-        w8(SSR, W0C & ~TDRE);
-        for (unsigned i = 0; i < 16384; ++i) {
-            uint8_t s = r8(SSR);
-            if (s & ERRORS)
-                break;
-            if ((s & (TDRE | RDRF | TEND)) == (TDRE | RDRF | TEND)) {
-                uint8_t byte = r8(RDR);
-                w8(SSR, W0C & ~RDRF);
-                *rx = reverse(byte);
-                return true;
-            }
+        uint8_t byte;
+        send_raw(reverse(tx));
+        if (receive_raw(&byte)) {
+            *rx = reverse(byte);
+            return true;
         }
     }
-    uint32_t sr = block_irqs();
-    (void)release_tx(p);
-    (void)set_cs(false);
-    unblock_irqs(sr);
-    p->fault = "SCI byte";
-    p->poisoned = true;
+    (void)byte_failure(p, "SCI byte");
     return false;
+}
+
+enum sci2_result sci2_sh4_tx_poll(void *ctx, uint32_t limit, uint32_t *busy) {
+    struct sci2_sh4 *p = ctx;
+    if (!ready(p) || !p->selected || !p->fast || !p->tx_held || !busy || !limit)
+        return SCI2_ARGUMENT;
+    /* Stay in duplex for the entire wait. The SD layer has already
+     * validated the response. No new DMA can start until this succeeds. */
+    if (!clocks_on() || r8(SCR) != DUPLEX) return byte_failure(p, "TX poll state");
+    for (uint32_t n = 0; n < limit; ++n) {
+        uint8_t byte;
+        if (!idle()) return byte_failure(p, "TX poll idle");
+        send_raw(0xff);
+        if (!receive_raw(&byte)) return byte_failure(p, "TX poll byte");
+        if (byte == 0xff) {
+            *busy = n;
+            return SCI2_OK;
+        }
+    }
+    *busy = limit;
+    return byte_failure(p, "TX poll timeout");
 }
 
 /* Stop clocks separately from DMA. Never operate a foreign descriptor. */
@@ -511,8 +550,7 @@ bool sci2_sh4_tx_frame(void *ctx, const uint8_t *wire) {
     return start_tx(ctx, wire, TX_FRAME);
 }
 
-enum sci2_result sci2_sh4_tx_finish(void *ctx) {
-    struct sci2_sh4 *p = ctx;
+static enum sci2_result finish_tx(struct sci2_sh4 *p, uint8_t *first) {
     if (!p || owner != p || !p->active || p->poisoned || !p->transmitting)
         return SCI2_POISONED;
 
@@ -549,6 +587,9 @@ enum sci2_result sci2_sh4_tx_finish(void *ctx) {
          * caller's CRC (sector mode) or response (whole-frame mode). */
         w8(SCR, DUPLEX);
         if (r8(SCR) != DUPLEX || !idle()) p->fault = "TX duplex restore";
+        /* Start the first response byte now, while the IRQ mask still
+         * protects the preceding idle check. Overlap it with teardown. */
+        else if (first) send_raw(0xff);
     }
     if (p->fault) {
         (void)release_tx(p);
@@ -559,7 +600,23 @@ enum sci2_result sci2_sh4_tx_finish(void *ctx) {
         p->active = false;
     }
     unblock_irqs(sr);
-    return p->poisoned ? SCI2_POISONED : SCI2_OK;
+    if (p->poisoned) return SCI2_POISONED;
+    if (first) {
+        uint8_t byte;
+        if (!receive_raw(&byte)) return byte_failure(p, "TX reply byte");
+        *first = reverse(byte);
+    }
+    return SCI2_OK;
+}
+
+enum sci2_result sci2_sh4_tx_finish(void *ctx) {
+    return finish_tx(ctx, 0);
+}
+
+enum sci2_result sci2_sh4_tx_finish_reply(void *ctx, uint8_t *first) {
+    struct sci2_sh4 *p = ctx;
+    if (!p || !first || !p->reuse_tx || p->size != TX_FRAME) return SCI2_ARGUMENT;
+    return finish_tx(p, first);
 }
 
 static bool restore(const struct sci2_sh4 *p) {

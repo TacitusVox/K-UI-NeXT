@@ -8,20 +8,29 @@
 #include "kui/media.h"
 
 enum tx_mode {
-    TX_REFERENCE, TX_PIPELINE, TX_FRAME, TX_REUSE, TX_HINT, TX_BOTH,
-    TX_PROFILE_PIPE, TX_PROFILE_BOTH, TX_MODES
+    TX_REFERENCE, TX_HOLD, TX_POLL, TX_REPLY, TX_BOTH,
+    TX_PROFILE_HOLD, TX_PROFILE_POLL, TX_PROFILE_REPLY, TX_PROFILE_BOTH, TX_MODES
 };
 
-static inline bool tx_hint(enum tx_mode mode) {
-    return mode == TX_HINT || mode == TX_BOTH || mode == TX_PROFILE_BOTH;
+/* Profile the exact same strategy with only the ready timer added. */
+static inline bool tx_profile(enum tx_mode mode) {
+    return mode >= TX_PROFILE_HOLD;
 }
 
-static inline bool tx_profile(enum tx_mode mode) {
-    return mode == TX_PROFILE_PIPE || mode == TX_PROFILE_BOTH;
+static inline enum tx_mode tx_strategy(enum tx_mode mode) {
+    return tx_profile(mode) ? mode - TX_PROFILE_HOLD + TX_HOLD : mode;
+}
+
+static inline bool tx_reply(enum tx_mode mode) {
+    return tx_strategy(mode) == TX_REPLY || tx_strategy(mode) == TX_BOTH;
+}
+
+static inline bool tx_poll(enum tx_mode mode) {
+    return tx_strategy(mode) == TX_POLL || tx_strategy(mode) == TX_BOTH;
 }
 
 struct tx_counts {
-    uint32_t blocks, busy_bytes, hints, unsupported;
+    uint32_t blocks, busy_bytes, reply_calls, poll_calls;
     uint32_t ready_us, max_ready_us, ready_calls;
 };
 

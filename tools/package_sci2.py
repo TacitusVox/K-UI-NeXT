@@ -68,23 +68,23 @@ def sample():
 def instructions(build, write):
     heading = f"K-UI SCI2 by Michael Goers (TacitusVox) | experimental build {build}\n"
     if write:
-        body = f"""SCI2 write tuning with automatic TXT capture.
+        body = f"""SCI2 Hold 1400 write benchmark with automatic TXT capture.
 
 Use only a spare SCI test card with no irreplaceable files. This diagnostic
 performs real SD writes. Keep the regular K-UI and games card aside.
 
-1. Use the same spare exFAT card as the first write test. Allow 4 MiB free
+1. Use the same spare exFAT card as the last write test. Allow 4 MiB free
    with room for a contiguous 2.13 MiB temporary file and the TXT.
 2. On a prepared card replace only KUI/boot.kui and KUI/runtime.kui.
    Keep KUI/SCI2/SAMPLE.BIN and the earlier reports. On an empty spare
    card extract this ZIP to the root. The sample must be contiguous.
 3. With the Dreamcast off, insert the SCI adapter and test card, disconnect
    other storage adapters and cold boot with the existing K-UI CD.
-4. Check for Write tune and build {build}. No buttons needed. Let the
+4. Check for Hold 1400 and build {build}. No buttons needed. Let the
    single and multi-block checks and 12 timed passes finish. Keep power
    on until Saved or No TXT. Power off before removing the card.
-5. Send the new TXT in KUI/SCI2, normally EXFAT-0005.TXT if you kept the
-   earlier four. If you see No TXT, type the STOP and pass lines.
+5. Send the new TXT in KUI/SCI2, normally EXFAT-0006.TXT if you kept the
+   earlier five. If you see No TXT, type the STOP and pass lines.
    No photo or FAT32 test is needed.
 
 The existing K-UI driver checks the sample and creates a new numbered
@@ -101,17 +101,21 @@ Each pass writes 2 MiB in 147-block requests, the size of 32 raw disc
 sectors. The last request is 127 blocks. Times include status and sync.
 All passes use the stock clock, CRC checks and a different data pattern.
 
-Pipe    Original SCI2 writer with overlapping sector preparation.
-Frame   Send token, sector and CRC together. Flush the next slot early.
-Hold    Use Frame and retain the disabled DMA setup within each command.
-Hint    Use Pipe and tell the card exactly how many blocks are coming.
-Both    Use Hold with the same hint.
+Hold    Previous winner. Send a complete frame in one DMA, prepare
+        the next while it transmits and keep the disabled DMA setup.
+Poll    Use Hold with a shorter loop to check readiness after each block.
+Reply   Use Hold and start the first response byte at DMA completion.
+Both    Enable both changes together. All modes leave pre-erase hints off.
 
-The first ten passes run these modes in forward and reverse order.
-Compare both rounds against Pipe. Pooled rates use total data divided
-by total time. A skipped mode did not get all its hints accepted.
-P-Pipe and P-Both time ready waits separately, including polling costs.
-These last two passes do not contribute to the pooled results.
+Passes 1-8 run these modes in forward and reverse order. Each pooled
+rate divides 4 MiB by total time. Passes 9-10 repeat Hold and the fastest
+challenger on fresh card sessions. Passes 11-12 measure time waiting
+for readiness. These last two passes are excluded from scoring.
+
+The screen and TXT show whether Hold and the challenger each exceeded
+1,400 KiB/s in both rounds and the rematch. They also show whether the
+challenger beat Hold three times. Rates on screen are truncated to
+whole KiB/s. The decisions use elapsed microseconds before rounding.
 
 This measures raw writes to allocated space. No GD-ROM data is ripped,
 no game is started and no production reader is replaced by this driver.
@@ -175,7 +179,7 @@ def package(elf, dist, write=False):
     payload, memory = flatten_elf(binary)
     if build.encode() not in payload:
         raise ValueError("Bench build label differs from its link record")
-    if (b"Write tune" in payload) != write or (b"Stream test" in payload) == write:
+    if (b"Hold 1400" in payload) != write or (b"Stream test" in payload) == write:
         raise ValueError("Wrong benchmark for these instructions")
     image = envelope(payload, memory, build)
     info = verify(image)
@@ -186,7 +190,7 @@ def package(elf, dist, write=False):
     files["LICENSES/LICENSE.FatFs"] = (ROOT / "LICENSES/LICENSE.FatFs").read_bytes()
     files["LICENSES/LICENSE.KOS"] = (ROOT / "LICENSES/LICENSE.KOS").read_bytes()
     files["LICENSES/AUTHORS.KOS"] = (Path(os.environ["KOS_BASE"]) / "AUTHORS").read_bytes()
-    previous = "baca00a058a7" if write else "410352f32096"
+    previous = "406c7ba5c096" if write else "410352f32096"
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
              "Keep previous SCI2 reports. Use a dedicated test card.",
@@ -197,7 +201,7 @@ def package(elf, dist, write=False):
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    kind = "Tune" if write else "Stream"
+    kind = "Hold1400" if write else "Stream"
     name = f"KUI-SCI2-{kind}-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:

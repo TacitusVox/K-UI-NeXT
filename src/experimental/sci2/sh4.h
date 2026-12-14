@@ -42,6 +42,11 @@ bool sci2_sh4_tx_frame(void *ctx, const uint8_t *wire);
  * finish the active frame before abandoning the command. */
 bool sci2_sh4_tx_prepare(void *ctx, const uint8_t *wire);
 enum sci2_result sci2_sh4_tx_finish(void *ctx);
+/* Optional for full frames with descriptor reuse. finish_reply replaces
+ * finish and returns exactly the first SD-order response byte. poll runs
+ * after decoding the response and counts only non-idle bytes. */
+enum sci2_result sci2_sh4_tx_finish_reply(void *ctx, uint8_t *first);
+enum sci2_result sci2_sh4_tx_poll(void *ctx, uint32_t limit, uint32_t *busy);
 /* Call after every successful open, including errors. A false return means
  * the port is quarantined. Reset the console before any further use. */
 bool sci2_sh4_close(struct sci2_sh4 *port);

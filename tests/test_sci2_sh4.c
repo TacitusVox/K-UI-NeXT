@@ -32,6 +32,8 @@ static struct sci2_io bus;
 
 static struct {
     uint8_t sci[8], stb, input, response, sent, wr_seen;
+    const uint8_t *replies;
+    unsigned reply_count, overrun_byte, stall_byte;
     uint16_t pa, iprb, gpio;
     uint32_t dma[17], pctra, addr;
     unsigned stores, polls, invalidations, pauses, resets, sent_count;
@@ -102,6 +104,7 @@ static void tick(void) {
     if (m.pending && !--m.pending) {
         m.sci[5] = m.response;
         m.sci[4] = 0xc4;
+        if (m.sent_count == m.overrun_byte) m.sci[4] |= ORER;
     }
     if (m.sci[2] == 0xa0) {
         /* DMA finishes with one byte queued and another still shifting.
@@ -172,11 +175,20 @@ static void w8(uint32_t a, uint8_t v) {
     assert(!(m.stb & 1) && a >= 0xffe00000u && a <= 0xffe0001cu && !(a & 3));
     if (a == 0xffe00010u) {
         uint8_t clear = (uint8_t)(m.wr_seen & ~v & 0xf8u);
+        if (m.replies && (clear & RDRF)) assert(m.read_rdr);
         m.sci[4] &= (uint8_t)~clear;
         if (clear & 128) {
             assert(m.sci[2] == 0x30 && !m.pending);
             ++m.sent_count;
             m.sent = m.sci[3];
+            if (m.replies) {
+                assert(m.sent_count <= m.reply_count && m.sent == 0xff && !(m.pa & CS));
+                assert(m.tx_guards == m.tx_starts && !m.tx_drain && m.dma[7] == TX_CHANNEL);
+                assert(!(m.sci[4] & RDRF));
+                m.read_rdr = false;
+                m.response = m.replies[m.sent_count - 1];
+            }
+            if (m.sent_count == m.stall_byte) m.stuck = true;
             m.sci[4] &= 0xfbu;
             m.pending = 2;
         }
@@ -482,6 +494,10 @@ static void transmit(void) {
 static void tx_poisoned(void) {
     assert(!m.blocked && port.poisoned && port.fault && (m.pa & 128));
     unsigned stores = m.stores;
+    uint8_t reply;
+    uint32_t busy;
+    assert(sci2_sh4_tx_finish_reply(&port, &reply) != SCI2_OK);
+    assert(sci2_sh4_tx_poll(&port, 1, &busy) != SCI2_OK);
     assert(!bus.select(&port, true) && !bus.start(&port, slot, 512));
     assert(!sci2_sh4_tx_frame(&port, slot) && !sci2_sh4_tx_prepare(&port, slot));
     assert(!sci2_sh4_tx_start(&port, slot) && !sci2_sh4_close(&port));
@@ -551,6 +567,130 @@ static void held_frame(void) {
     assert(sci2_sh4_tx_frame(&port, slot));
     assert(sci2_sh4_tx_prepare(&port, slot + 544));
     assert(sci2_sh4_tx_finish(&port) == SCI2_OK && port.tx_held);
+}
+
+static void reply_frame(const uint8_t *raw, unsigned count) {
+    open_fast();
+    port.reuse_tx = true;
+    assert(sci2_sh4_tx_frame(&port, slot));
+    assert(sci2_sh4_tx_prepare(&port, slot + 544));
+    m.replies = raw;
+    m.reply_count = count;
+}
+
+static void tx_replies(void) {
+    /* First wire byte is fill. The next exchange must still see 0x05.
+     * Neither partially idle byte is ready. Leave the final byte unread. */
+    const uint8_t raw[] = {0xff, 0xa0, 0, 0x7f, 0xfe, 0xff, 0x12};
+    uint8_t first;
+    uint32_t busy;
+    /* Sector-only DMA still owes the CRC. It must never clock a reply. */
+    open_fast();
+    port.reuse_tx = true;
+    assert(sci2_sh4_tx_start(&port, slot));
+    assert(sci2_sh4_tx_finish_reply(&port, &first) != SCI2_OK);
+    assert(sci2_sh4_tx_finish(&port) == SCI2_OK && !port.tx_held);
+    assert(sci2_sh4_tx_poll(&port, 1, &busy) != SCI2_OK && !m.sent_count);
+    assert(sci2_sh4_close(&port));
+
+    for (unsigned mode = 1; mode <= 3; ++mode) {
+        bool reply = mode & 1, poll = mode & 2;
+        reply_frame(raw, sizeof raw);
+        if (reply) {
+            assert(sci2_sh4_tx_finish_reply(&port, &first) == SCI2_OK && first == 0xff);
+            assert(m.sent_count == 1);
+        } else {
+            assert(sci2_sh4_tx_finish(&port) == SCI2_OK && !m.sent_count);
+            assert(bus.exchange(&port, 0xff, &first) && first == 0xff);
+        }
+        assert(bus.exchange(&port, 0xff, &first) && first == 5);
+        if (poll) {
+            busy = UINT32_MAX;
+            assert(sci2_sh4_tx_poll(&port, mode == 2 ? 4 : 8, &busy) == SCI2_OK && busy == 3);
+        } else {
+            for (unsigned i = 0; i < 4; ++i)
+                assert(bus.exchange(&port, 0xff, &first) && (first == 0xff) == (i == 3));
+        }
+        assert(m.sent_count == 6 && !m.blocked && !m.pending && m.sci[4] == 0x84);
+        assert(port.tx_held && port.prepared && !port.active && m.tx_guards == 1);
+        assert(sci2_sh4_tx_frame(&port, slot + 544) && m.writebacks == 2);
+        assert(sci2_sh4_tx_finish(&port) == SCI2_OK && !m.tx_cuts);
+        assert(sci2_sh4_close(&port));
+        check_saved_channel();
+    }
+
+    const uint8_t immediate[] = {0xa0, 0xff};
+    reply_frame(immediate, sizeof immediate);
+    unsigned stores = m.stores;
+    assert(sci2_sh4_tx_finish_reply(NULL, &first) != SCI2_OK);
+    assert(sci2_sh4_tx_finish_reply(&port, NULL) != SCI2_OK);
+    assert(sci2_sh4_tx_poll(&port, 1, &busy) != SCI2_OK && stores == m.stores);
+    assert(sci2_sh4_tx_finish_reply(&port, &first) == SCI2_OK && first == 5);
+    stores = m.stores;
+    assert(sci2_sh4_tx_finish_reply(&port, &first) != SCI2_OK);
+    assert(sci2_sh4_tx_poll(NULL, 1, &busy) != SCI2_OK);
+    assert(sci2_sh4_tx_poll(&port, 1, NULL) != SCI2_OK);
+    assert(sci2_sh4_tx_poll(&port, 0, &busy) != SCI2_OK && m.stores == stores);
+    busy = UINT32_MAX;
+    assert(sci2_sh4_tx_poll(&port, 1, &busy) == SCI2_OK && !busy && m.sent_count == 2);
+    assert(bus.select(&port, false));
+    assert(sci2_sh4_tx_poll(&port, 1, &busy) != SCI2_OK && sci2_sh4_close(&port));
+    check_saved_channel();
+}
+
+static void tx_reply_errors(void) {
+    const uint8_t raw[] = {0xa0, 0, 0xfe, 0xff};
+    uint8_t first;
+    uint32_t busy;
+    for (unsigned i = 0; i < 2; ++i) {
+        for (unsigned byte = 1; byte <= 3; byte += 2) {
+            reply_frame(raw, sizeof raw);
+            if (i) m.stall_byte = byte;
+            else m.overrun_byte = byte;
+            if (byte == 1) {
+                assert(sci2_sh4_tx_finish_reply(&port, &first) == SCI2_POISONED);
+            } else {
+                assert(sci2_sh4_tx_finish_reply(&port, &first) == SCI2_OK && first == 5);
+                assert(sci2_sh4_tx_poll(&port, 3, &busy) == SCI2_POISONED);
+            }
+            assert(m.sent_count == byte && !port.prepared);
+            check_saved_channel();
+            tx_poisoned();
+        }
+    }
+
+    reply_frame(raw, sizeof raw);
+    m.no_duplex = true;
+    assert(sci2_sh4_tx_finish_reply(&port, &first) == SCI2_POISONED && !m.sent_count);
+    check_saved_channel();
+    tx_poisoned();
+
+    /* No dummy byte until the SCI is awake, in duplex and idle. */
+    for (unsigned i = 0; i < 3; ++i) {
+        held_frame();
+        unsigned stores = m.dma_stores;
+        if (i == 0) m.stb |= MSTP_SCI;
+        if (i == 1) m.sci[2] = 0;
+        if (i == 2) m.sci[4] |= RDRF;
+        assert(sci2_sh4_tx_poll(&port, 1, &busy) == SCI2_POISONED && !m.sent_count);
+        if (i == 0) assert(m.dma_stores == stores);
+        else check_saved_channel();
+        tx_poisoned();
+    }
+
+    /* Stop on the last busy byte, even if readiness is one byte away.
+     * A foreign descriptor must not be overwritten during this abort. */
+    for (unsigned lost = 0; lost < 2; ++lost) {
+        reply_frame(raw, sizeof raw);
+        assert(sci2_sh4_tx_finish_reply(&port, &first) == SCI2_OK && first == 5);
+        unsigned stores = m.dma_stores;
+        if (lost) ++m.dma[4];
+        assert(sci2_sh4_tx_poll(&port, 2, &busy) == SCI2_POISONED);
+        assert(m.sent_count == 3 && busy == 2 && !port.prepared);
+        if (lost) assert(stores == m.dma_stores);
+        else check_saved_channel();
+        tx_poisoned();
+    }
 }
 
 static void frame_releases(void) {
@@ -740,6 +880,8 @@ int main(void) {
     transmit();
     tx_failures();
     transmit_frames();
+    tx_replies();
+    tx_reply_errors();
     frame_releases();
     frame_failures();
     failures();

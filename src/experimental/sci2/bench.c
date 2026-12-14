@@ -262,17 +262,14 @@ static const char *open_tx(enum tx_mode which, struct kui_media_ops *media) {
         if (!sci2_sh4_close(&port)) return sci2_sh4_fault(&port);
         return explain(rc);
     }
-    port.reuse_tx = mode == TX_REUSE || mode == TX_BOTH || mode == TX_PROFILE_BOTH;
+    port.reuse_tx = true;
     writer = (struct sci2_writer){
-        .finish = sci2_sh4_tx_finish, .pipeline = true, .preerase = tx_hint(mode),
+        .frame = sci2_sh4_tx_frame, .prepare = sci2_sh4_tx_prepare,
+        .finish = sci2_sh4_tx_finish, .pipeline = true,
+        .finish_reply = tx_reply(mode) ? sci2_sh4_tx_finish_reply : NULL,
+        .poll = tx_poll(mode) ? sci2_sh4_tx_poll : NULL,
         .ticks = tx_profile(mode) ? tx_ticks : NULL
     };
-    if (mode == TX_FRAME || port.reuse_tx) {
-        writer.frame = sci2_sh4_tx_frame;
-        writer.prepare = sci2_sh4_tx_prepare;
-    } else {
-        writer.start = sci2_sh4_tx_start;
-    }
     device = (struct sci2_media){.card = &card, .writer = &writer};
     *media = sci2_read_write(&device);
     return NULL;
@@ -289,8 +286,8 @@ static const char *close_tx(struct tx_counts *out) {
     }
     out->blocks = writer.blocks;
     out->busy_bytes = writer.busy_bytes;
-    out->hints = writer.hints;
-    out->unsupported = writer.unsupported;
+    out->reply_calls = writer.reply_calls;
+    out->poll_calls = writer.poll_calls;
     out->ready_us = ticks_to_us(writer.ready_ticks);
     out->max_ready_us = ticks_to_us(writer.max_ready_ticks);
     out->ready_calls = writer.ready_calls;
@@ -310,7 +307,7 @@ static const char *run_test(void) {
     record("Sample LBA %u, TMU2 %u Hz. Stock clock. CRC16 on. Writer %u bytes.\r\n",
            first, period, (unsigned)sizeof writer);
     line(12, "147 SD blocks = 32 raw disc sectors");
-    line(13, "Passes 11-12 measure card-ready waits.");
+    line(13, "9-10 rematch     11-12 ready wait timing");
     return sci2_write_bench(&ops, first, capacity, &quarantined);
 }
 
@@ -541,8 +538,8 @@ int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
 #ifdef SCI2_WRITE_TEST
-    line(0, "K-UI SCI2   %s   Write tune", SCI2_BUILD);
-    record("K-UI SCI2 write tune %s\r\n", SCI2_BUILD);
+    line(0, "K-UI SCI2   %s   Hold 1400", SCI2_BUILD);
+    record("K-UI SCI2 Hold 1400 %s\r\n", SCI2_BUILD);
 #else
     line(0, "K-UI SCI2   %s   Stream test", SCI2_BUILD);
     record("K-UI SCI2 stream and batch test %s\r\n", SCI2_BUILD);

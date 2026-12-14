@@ -15,6 +15,14 @@ struct sci2_writer {
     bool (*start)(void *ctx, const uint8_t *wire);
     bool (*frame)(void *ctx, const uint8_t *wire);
     enum sci2_result (*finish)(void *ctx);
+    /* Optional frame callbacks. finish_reply drains DMA and clocks exactly
+     * one SD-order reply byte, possibly 0xff. Plain finish is still required
+     * to drain without clocking a reply if preparation failed. poll runs
+     * only after a valid data response. Clock at most limit bytes, reporting
+     * non-idle bytes in *busy and success only after receiving 0xff. */
+    enum sci2_result (*finish_reply)(void *ctx, uint8_t *first);
+    enum sci2_result (*poll)(void *ctx, uint32_t limit, uint32_t *busy);
+    uint32_t reply_calls, poll_calls;
     /* Optional cache writeback for the next pipelined frame while the
      * current DMA runs. frame handles the first slot on its own. */
     bool (*prepare)(void *ctx, const uint8_t *wire);
