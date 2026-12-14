@@ -1,32 +1,88 @@
 # SCI2 read-only driver and console comparison
 
-This experiment asks whether K-UI can sustain **1,450 KiB/s of verified SD
-payload** at the stock Dreamcast SCI clock. The comparison uses the existing
-K-UI synchronous SCI reader from `2a1679b417c5`. The current standalone diagnostic
-[8b9490144b94](https://github.com/TacitusVox/K-UI-NeXT/commit/8b9490144b9461d7d1ea2317b78c4421ed37f16a)
-adds automatic TXT capture to the
-[first diagnostic](https://github.com/TacitusVox/K-UI-NeXT/commit/51330186da1ca49207ab942d75e080274804aefd).
-No console results have been recorded yet.
+The [memory and latency benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/85a6c5b5798c965485e644c83177ed71511684d2)
+measures how much of the full SCI2 rate survives smaller DMA buffers and
+shorter requests. It compares the same raw sectors on one card against
+K-UI's synchronous reader from `2a1679b417c5`. All clocks stay at stock speed.
+The previous diagnostic reached 1,455.9 KiB/s on the exFAT test card.
 
-## Run the comparison
+## Run the memory test
 
-1. Extract the same ZIP to the root of each **empty spare FAT32 or exFAT
-   card**. Keep your regular K-UI and games card aside. The benchmark uses
-   the GUI filenames `KUI/boot.kui` and `KUI/runtime.kui`. If upgrading a
-   previous SCI2 test card, replace just those two files. Keep the existing
-   contiguous 1 MiB `KUI/SCI2/SAMPLE.BIN` and any previous reports.
-2. With the Dreamcast off, insert one test card in the SCI adapter and
-   disconnect other storage adapters. Cold boot with the existing K-UI boot
-   CD. Look for **Auto TXT** and build `8b9490144b94`. No buttons are needed.
-3. Wait for **Saved** and the filename before powering off. Repeat with
-   the second card, always switching cards with power off.
-4. Send both TXT files. The first reports are `KUI/SCI2/FAT32-0001.TXT`
-   and `KUI/SCI2/EXFAT-0001.TXT`. The program picks the first free number
-   from 0001 to 9999, skipping existing TXT and TMP files. Ignore TMP files.
+1. Use the **same spare exFAT card**. Replace only `KUI/boot.kui` and
+   `KUI/runtime.kui`. Keep the original contiguous 1 MiB
+   `KUI/SCI2/SAMPLE.BIN` and earlier reports. For an empty spare card,
+   extract the entire ZIP to its root. Keep the regular games card aside
+   because the benchmark occupies both GUI filenames.
+2. With power off, put the test card in the SCI adapter, disconnect other
+   storage adapters and cold boot from the existing K-UI CD. Check for
+   **Memory test** and build `85a6c5b5798c`. No buttons are needed.
+3. Let all 72 passes run. Wait for **Saved** and the filename. Power off
+   before removing the card. Send the one named report, normally
+   `KUI/SCI2/EXFAT-0002.TXT` if the first report is still there.
+   The program skips existing TXT and TMP files. Ignore TMP files.
 
-If the test stops early, a report can still contain the completed readings
+If the test stops early, the report can still contain the completed readings
 and the reason it stopped. If you see **No TXT**, type that message and any
 **STOP** line. No photo is needed.
+
+## What fits
+
+The [CD music layout](cdda-small-lease.md#what-the-lease-holds-today)
+uses a 284 KiB reservation. Its 180 KiB data arena includes 62 read-ahead
+sectors, stream state and a shared 32 KiB ring. The [background DMA
+segment limit](../src/loader/toy_wire_stream.h) is 8,192 wire bytes. The
+ring is already in use. These measurements explore potential replacements
+within that space.
+
+| Cap in SD blocks | One DMA slot | Reader with two slots | Within 8,192 bytes per DMA |
+| ---: | ---: | ---: | :--- |
+| 128 | 66,336 B | 133,472 B | No, full control |
+| 30 | 15,584 B | 31,968 B | No, ring size comparison only |
+| 15 | 7,808 B | 16,416 B | Yes |
+| 14 | 7,296 B | 15,392 B | Yes |
+| 6 | 3,168 B | 7,136 B | Yes |
+
+Each pass binds two adjacent, aligned slots at the selected stride in one
+reusable pool. The footprint includes 800 bytes of reader state. Card and
+port sizes are reported separately. The standalone program also needs code,
+stack, instrumentation, the largest pool and a separate 1 MiB destination
+for checking every read. These measurements cannot establish in-game fit.
+
+## Reading the memory report
+
+Each of 12 phases runs six profiles. Cap 0 is K-UI. The order reverses each
+phase. The first and last two phases repeat the sequential and scattered
+controls in opposite orders. **Hold** divides each profile's pooled sequential
+throughput by the full 128-block SCI2 throughput measured in this run.
+
+- **Req 2048** reads 1 MiB sequentially. **Req 64** scatters 32 calls of
+  32 KiB each, visiting chunks with a stride of 13 modulo 32.
+- **Req 2, 4, 5, 6, 8, 15, 16** each use 128 independent reads in the same
+  permuted 8 KiB slots. Five and six blocks cover a 2,352-byte sector at
+  different alignments. A one-block remainder is read through programmed
+  I/O and counted under **Tail**. **Recovery** counts only PIO re-reads
+  caused by incomplete framing in a completed DMA capture.
+- **Req 0** alternates 6 KiB of game data with 1 KiB of audio from a separate
+  part of the sample for 128 cycles. The main row measures the full cycle.
+  **Over** counts cycles longer than 1,024 bytes at 176,400 bytes/s, about
+  5.805 ms. The **Mix** line gives game throughput, effective audio bytes/s
+  and latency for just the audio requests. A buffered player can absorb some
+  long cycles. This synthetic test does not play audio or run a scheduler.
+
+All other latency rows measure individual call completion intervals in
+microseconds. **P95** uses nearest rank. **Over** counts intervals longer
+than 3 ms, the [soft CDDA work window](../include/kui/toy_cdda_card.h).
+An [audio visit](../include/kui/toy_cdda_mail.h) can deliver up to 1 KiB
+and several visits can occur in one window. A long synchronous call cannot
+by itself predict an asynchronous deadline miss.
+
+The timer includes command setup, token waits, DMA, decoding, CRC16, output,
+stop and loop instrumentation. Card setup, screen drawing, sample mapping,
+timestamp conversion, sorting and final word checks occur outside timing.
+Every requested word is checked against its absolute offset. Unrequested
+gaps between short reads are excluded. The reference must receive exactly
+the scheduled number of blocks by DMA. SCI2 remaps the sample after each
+pass. **All 72 passes verified** describes data integrity only.
 
 ## How capture works
 
@@ -37,14 +93,19 @@ if known. It skips writing if the port is still active or quarantined.
 FatFs writes a new temporary file on the selected FAT volume. The benchmark
 closes it, reads it back and compares every byte before renaming it to TXT.
 
-The report identifies the filesystem, cluster size, card capacity, build,
-sample LBA and timer frequency. It records the reader order, microseconds
-and KiB/s for each verified pass, plus fallback counts, maximum fill gap and
-the verdict. Compare SCI2 against K-UI **on each card**. Both readers use
-raw sectors during timing, and different cards can have different speeds.
-These results cannot isolate filesystem overhead.
+The TXT includes filesystem, cluster size, capacity, build, sample LBA
+and timer frequency. Compare profiles on one card. The timed work uses
+raw sectors, so results do not isolate filesystem overhead.
 
-## What the numbers mean
+## Earlier 12-pass comparison
+
+The [automatic capture build](https://github.com/TacitusVox/K-UI-NeXT/commit/8b9490144b9461d7d1ea2317b78c4421ed37f16a)
+added TXT output to the [first diagnostic](https://github.com/TacitusVox/K-UI-NeXT/commit/51330186da1ca49207ab942d75e080274804aefd).
+On the exFAT card all 12 console passes verified, with zero timed SCI2
+PIO blocks. Sequential throughput was 1,455.9 versus 1,175.8 KiB/s and
+scattered throughput was 1,320.0 versus 1,154.6 KiB/s, computed from total
+bytes and total elapsed time. The separate FAT32 card also verified but
+its longer gaps triggered recovery on all 12,288 SCI2 blocks.
 
 Each pair reads the same file in the same order on both drivers. First
 reader alternates. Both enable CMD59, transmit command CRC7 and validate
@@ -108,9 +169,7 @@ The new design amortizes the reset across a burst. Each 128-sector capture
 clocks 66,336 bytes, including padding. The read deliberately stops inside
 the following frame when necessary, so the last physical LBA is reserved.
 
-The default workspace is 133,472 bytes. The tested 16-sector build uses
-17,440 bytes. Neither has been installed into a game resident. A future
-game experiment must budget the actual RAM, preserve the VMU and CDDA
+SCI2 has not been installed into a game resident. A future game experiment must budget the actual RAM, preserve the VMU and CDDA
 deadlines, support yielding and cancellation, and compare the same game,
 reader options, card and image. Retain the existing Toy Commander recovery
 and scheduling until that comparison passes. No image conversion, compression,
@@ -138,6 +197,18 @@ a diagnostic, check out its source revision before building. The packer
 validates the runtime header, CRC, both aliases and the SCI handoff marker
 with the K-UI bootstrap code.
 
+### Memory and latency build
+
+| Check | Result for `85a6c5b5798c` |
+| --- | --- |
+| Toolchain | GCC 15.2.0, KOS fcfa7d869471 |
+| Runtime payload | 155,752 bytes, CRC32 5FF072C4 |
+| Runtime RAM including BSS | 1,382,076 bytes |
+| ZIP SHA-256 | `5034977956cb185358232c22f147d96c9de5e5cd2e5752cb5620ca8472c55537` |
+| Host tests | SH-4 registers, SD commands, SPI/DMA at seven slot sizes, request schedules, timing statistics and FatFs report tests passed |
+| Local simulation | 14 scenarios passed including all 72 timing rows, summary math, timer rollover, sparse data corruption, mixed-read CRC failure and port quarantine |
+| Console | Pending |
+
 ### Automatic TXT build
 
 | Check | Result for `8b9490144b94` |
@@ -149,7 +220,7 @@ with the K-UI bootstrap code.
 | Host tests | Passed SH-4 register model, SD commands, 16- and 128-block SPI/DMA models and FatFs report tests |
 | Report tests | FAT32 and exFAT disk images, partition selection beside Linux, previous TXT and TMP preservation, write, sync and readback failures |
 | Additional local checks | 14 simulated benchmark scenarios, existing SCI storage and boot volume tests passed |
-| Console | Pending |
+| Console | Both cards verified. The exFAT card cleared the throughput target |
 
 ### First diagnostic
 
