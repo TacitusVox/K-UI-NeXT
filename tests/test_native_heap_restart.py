@@ -80,6 +80,11 @@ if START:
 V201 = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_V201=1" in _CONFIG.read_text())
 if V201:
     FLAGS.append("-DKUI_NATIVE_HEAP_V201=1")
+# docs/cdda-f1-later-round-2-spec.md section 4: a TOY_HEAP_CALL build's
+# harness has the call rows and their proof.
+CALL = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_CALL=1" in _CONFIG.read_text())
+if CALL:
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_CALL=1")
 V201_STARTUP = os.environ.get("KUI_V201_STARTUP")          # Ms. Pac-Man Maze Madness (US)
 V201_CONTROL = os.environ.get("KUI_V201_CONTROL_BUILD")    # the same recipe without TOY_HEAP_V201
 BLOCK_WORDS = 10 if ROUTINE else 9

@@ -110,6 +110,26 @@ static bool native_start_ok(const struct kui_native_heap_start_row *s) {
     return true;
 }
 #endif
+#if KUI_NATIVE_HEAP_RESTART_CALL
+/* docs/cdda-f1-later-round-2-spec.md 3.5, in RAM before any patch:
+ * native_restart_init_ok (the record's startup slot is the row's, the second
+ * slot holds the initializer, the initializer's six instructions); then the
+ * call: a long load into the row's register whose literal is the second
+ * slot; for R3 the four instructions between are kui_native_heap_call_r3's;
+ * JSR @ that register at the return - 4, with the row's word in its delay
+ * slot. */
+static bool native_call_ok(const struct kui_native_heap_call_row *c) {
+    if(!native_restart_init_ok(c->startup_slot,c->slot)) return false;
+    const uint32_t reg=c->reg,between=reg==3u?4u:0u;
+    const uint16_t op=native_restart_half(c->load);
+    if((reg!=0u && reg!=3u) || (op&0xff00u)!=(0xd000u|reg<<8) ||
+       native_restart_literal(c->load,op)!=c->slot || c->load+2u+2u*between!=c->pr-4u ||
+       native_restart_half(c->pr-4u)!=(0x400bu|reg<<8) || native_restart_half(c->pr-2u)!=c->delay) return false;
+    for(unsigned i=0;i<between;i++)
+        if(native_restart_half(c->load+2u+2u*i)!=kui_native_heap_call_r3[i]) return false;
+    return true;
+}
+#endif
 static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_native_passive_exports *e,
     uint32_t dest,uint32_t bytes) {
     native_restart_row=NULL;native_restart_slot=0u;
@@ -148,6 +168,20 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
             if(native_driver.image_bytes==kui_native_heap_start_rows[i].bytes &&
                !memcmp(native_driver.image_sha256,kui_native_heap_start_rows[i].sha256,32u))
                 s=&kui_native_heap_start_rows[i];
+#if KUI_NATIVE_HEAP_RESTART_CALL
+        /* docs/cdda-f1-later-round-2-spec.md 3.5: a call row, for an image
+         * with no routine row and no start row. */
+        const struct kui_native_heap_call_row *c=NULL;
+        for(unsigned i=0;!r && !s && i<3u;i++)
+            if(native_driver.image_bytes==kui_native_heap_call_rows[i].bytes &&
+               !memcmp(native_driver.image_sha256,kui_native_heap_call_rows[i].sha256,32u))
+                c=&kui_native_heap_call_rows[i];
+        if(c) {
+            /* 0x5C: the call row's proof. Both returns are the row's. */
+            if(!native_call_ok(c)) native_report(9u,0x5cu);
+            slot=c->slot;pr=pr2=c->pr;
+        } else
+#endif
         if(s) {
             /* 0x5B: the start row's proof. Both returns are the row's. */
             if(!native_start_ok(s)) native_report(9u,0x5bu);
