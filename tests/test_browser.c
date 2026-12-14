@@ -10,7 +10,8 @@ static struct {
     const char *input;
     size_t input_size, input_at, visible, room, output_size;
     unsigned listens, closes, disconnects, reads, opens, file_closes, dirs, dir_closes;
-    unsigned dir_at, entries;
+    unsigned dir_at, entries, padding;
+    char folder[KUI_FILES_PATH_CAP + 3u];
     uint64_t file_size, file_at;
     bool closed, fail_read, stuck_send, pending_ack, fail_close, bad_net;
     char output[200000];
@@ -84,15 +85,6 @@ static const struct kui_net_sockets net = {
     .disconnect = disconnect_socket, .state = socket_state, .received = received,
     .receive = receive, .room = room, .send = send_data, .sent = sent
 };
-FRESULT f_stat(const TCHAR *path, FILINFO *info) {
-    memset(info, 0, sizeof(*info));
-    if(strstr(path, "missing")) return FR_NO_FILE;
-    if(strstr(path, "hidden")) info->fattrib = AM_HID;
-    if(!strrchr(path, '.') || strstr(path, "/support") == path + strlen(path) - 8)
-        info->fattrib |= AM_DIR;
-    info->fsize = (FSIZE_t)model.file_size;
-    return FR_OK;
-}
 FRESULT f_open(FIL *file, const TCHAR *path, BYTE mode) {
     assert(mode == FA_READ && !strncmp(path, "0:/KUI/", 7));
     ++model.opens;
@@ -113,7 +105,9 @@ FRESULT f_read(FIL *file, void *data, UINT bytes, UINT *got) {
 FRESULT f_close(FIL *file) { (void)file; ++model.file_closes; return FR_OK; }
 FRESULT f_opendir(DIR *dir, const TCHAR *path) {
     (void)dir;
-    assert(!strncmp(path, "0:/KUI/", 7));
+    assert(!strncmp(path, "0:/", 3) && strlen(path) < sizeof(model.folder));
+    assert(model.dirs == model.dir_closes);
+    strcpy(model.folder, path);
     ++model.dirs;
     model.dir_at = 0;
     return FR_OK;
@@ -121,11 +115,33 @@ FRESULT f_opendir(DIR *dir, const TCHAR *path) {
 FRESULT f_readdir(DIR *dir, FILINFO *info) {
     (void)dir;
     memset(info, 0, sizeof(*info));
-    if(model.dir_at >= model.entries) return FR_OK;
-    if(model.dir_at == 0) snprintf(info->fname, sizeof(info->fname), "Fish & Chips.bmp");
-    else snprintf(info->fname, sizeof(info->fname), "KUI-%06u.bmp", model.dir_at);
-    info->fsize = 321u + model.dir_at;
-    ++model.dir_at;
+    unsigned at = model.dir_at++;
+    if(at < model.padding) {
+        snprintf(info->fname, sizeof(info->fname), "padding-%u", at);
+        return FR_OK;
+    }
+    at -= model.padding;
+    if(!strcmp(model.folder, KUI_BROWSER_SCREENSHOTS)) {
+        if(at == 0) strcpy(info->fname, "Fish & Chips.bmp");
+        else if(at < model.entries) snprintf(info->fname, sizeof(info->fname), "KUI-%06u.bmp", at);
+        else if(at == model.entries) strcpy(info->fname, "a.bmp");
+        info->fsize = 321u + at;
+        return FR_OK;
+    }
+    static const struct { const char *parent, *name; BYTE attr; } tree[] = {
+        {"0:/", "KUI", AM_DIR},
+        {"0:/KUI", "screenshots", AM_DIR}, {"0:/KUI", "reports", AM_DIR},
+        {"0:/KUI", "exports", AM_DIR}, {"0:/KUI/reports", "support", AM_DIR},
+        {"0:/KUI/exports", "saves", AM_DIR}, {KUI_BROWSER_REPORTS, "empty.txt", 0},
+        {KUI_BROWSER_SAVES, "Card.vmd", 0}, {KUI_BROWSER_SAVES, "card.journal", 0}
+    };
+    for(size_t i = 0; i < sizeof(tree) / sizeof(tree[0]); ++i) {
+        if(strcmp(tree[i].parent, model.folder)) continue;
+        if(at) { --at; continue; }
+        strcpy(info->fname, tree[i].name);
+        info->fattrib = tree[i].attr;
+        break;
+    }
     return FR_OK;
 }
 FRESULT f_closedir(DIR *dir) { (void)dir; ++model.dir_closes; return FR_OK; }
@@ -239,7 +255,7 @@ static void listings_and_errors(void) {
     complete(s); assert_response(200, false);
     assert(strstr(model.output, "Fish &amp; Chips.bmp") && strstr(model.output, "Fish%20%26%20Chips.bmp"));
     assert(strstr(model.output, "?page=1") && !strstr(model.output, "KUI-000006.bmp"));
-    assert(model.dirs == 1 && model.dir_closes == 1);
+    assert(model.dirs == 3 && model.dir_closes == 3);
     kui_browser_service_destroy(s);
     reset(); s = begin("GET /screenshots/?page=1 HTTP/1.0\r\n\r\n");
     complete(s); assert_response(200, false);
@@ -253,19 +269,40 @@ static void listings_and_errors(void) {
         "DELETE /saves/Card.vmd HTTP/1.0\r\n\r\n"
     };
     const unsigned codes[] = {403,403,403,404,405};
+    const unsigned dirs[] = {0,4,0,3,0};
     for(unsigned i=0;i<5;++i) {
         reset(); s=begin(requests[i]); complete(s); assert_response(codes[i], false);
-        assert(!model.opens && !model.dirs && status.failures == 1);
+        assert(!model.opens && model.dirs == dirs[i] && model.dir_closes == dirs[i] && status.failures == 1);
         kui_browser_service_destroy(s);
     }
+}
+static void lookup_limits(void) {
+    /* Keep a full scan budget per directory, even when several are large. */
+    reset(); model.padding=1000;
+    struct kui_browser_service *s=begin("GET /screenshots/a.bmp HTTP/1.0\r\n\r\n");
+    complete(s); assert_response(200, false);
+    assert(model.opens==1 && model.dir_closes==3);
+    kui_browser_service_destroy(s);
+    reset(); model.padding=1024;
+    s=begin("GET /screenshots/a.bmp HTTP/1.0\r\n\r\n");
+    complete(s); assert_response(403, false);
+    assert(!model.opens && model.dir_at==1024 && model.dir_closes==1);
+    kui_browser_service_destroy(s);
+    reset(); model.padding=1000;
+    s=begin("GET /screenshots/a.bmp HTTP/1.0\r\n\r\n");
+    step(s,512); step(s,0);
+    assert(model.dir_at==8 && model.dirs==1 && !model.dir_closes);
+    kui_browser_service_destroy(s);
+    assert(model.dir_closes==1 && !model.opens);
 }
 static void interrupted(void) {
     reset(); model.entries=1024;
     struct kui_browser_service *s=begin("GET /screenshots/?page=127 HTTP/1.0\r\n\r\n");
-    step(s,512); assert(model.dirs==1 && !model.dir_closes);
+    step(s,512); step(s,0); step(s,0);
+    assert(model.dirs==3 && model.dir_closes==2);
     step(s,0); assert(model.dir_at<=8); /* one bounded directory pass */
     kui_browser_service_destroy(s);
-    assert(model.dir_closes==1);
+    assert(model.dir_closes==3);
     reset(); model.room=1000;
     s=begin("GET /screenshots/a.bmp HTTP/1.0\r\n\r\n");
     while(!model.reads) step(s,512);
@@ -298,7 +335,7 @@ static void interrupted(void) {
     kui_browser_service_destroy(s);
 }
 int main(void) {
-    protocol(); html_and_head(); files(); listings_and_errors(); interrupted();
+    protocol(); html_and_head(); files(); listings_and_errors(); lookup_limits(); interrupted();
     puts("browser: partial HTTP, export allowlist, escaping, content lengths, pagination, cancellation and disconnects passed");
     return 0;
 }

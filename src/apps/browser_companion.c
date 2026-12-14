@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define PAGE_ROWS 6u
 #define SCAN_LIMIT 1024u
@@ -14,7 +15,7 @@
 #define REQUEST_MS 15000u
 #define STALL_MS 60000u
 #define DRAIN_MS 10000u
-enum browser_phase { B_LISTEN, B_REQUEST, B_LISTING, B_HEADERS, B_BODY, B_FILE, B_DRAIN, B_FIN, B_CLOSE };
+enum browser_phase { B_LISTEN, B_REQUEST, B_LOOKUP, B_LISTING, B_HEADERS, B_BODY, B_FILE, B_DRAIN, B_FIN, B_CLOSE };
 struct kui_browser_service {
     struct kui_net_sockets net;
     unsigned socket;
@@ -22,7 +23,11 @@ struct kui_browser_service {
     struct kui_browser_status *status;
     enum browser_phase phase;
     struct kui_browser_request request;
-    char incoming[KUI_BROWSER_REQUEST_CAP];
+    union {
+        char incoming[KUI_BROWSER_REQUEST_CAP];
+        char path[KUI_FILES_PATH_CAP + 3u]; /* Reuse the input after parsing. */
+    };
+    char *component;
     size_t received;
     char headers[512], body[BODY_CAP];
     size_t header_bytes, header_sent, body_bytes, body_sent;
@@ -101,18 +106,15 @@ static const char *category(const char *path) {
     if(!strncmp(path, "/reports", 8)) return "Problem reports";
     return "Save exports";
 }
-static bool begin_listing(struct kui_browser_service *s, const char *path) {
+static bool open_directory(struct kui_browser_service *s, const char *path) {
     FRESULT result = f_opendir(&s->directory, path);
     if(result != FR_OK) {
         error_response(s, result == FR_NO_FILE || result == FR_NO_PATH ? 404 : 500,
             result == FR_NO_FILE || result == FR_NO_PATH ? "No exports in this folder yet." : "The folder could not be read.");
-        return true;
+        return false;
     }
     s->dir_open = true;
-    s->scanned = s->eligible = s->rows = 0;
-    s->body_bytes = 0;
-    if(!add(s, "%s<h1>%s</h1><nav><a href=\"/\">Home</a></nav><ul>", page_start, category(s->request.path))) return false;
-    s->phase = B_LISTING;
+    s->scanned = 0;
     return true;
 }
 static void route(struct kui_browser_service *s) {
@@ -126,30 +128,56 @@ static void route(struct kui_browser_service *s) {
         response(s, 200, s->body_bytes, "text/html; charset=utf-8");
         return;
     }
-    char path[KUI_FILES_PATH_CAP + 3u];
-    if(!kui_browser_path(s->request.path, path)) { error_response(s, 403, "This address is outside the shared exports."); return; }
-    FILINFO info;
-    FRESULT result = f_stat(path, &info);
-    if(result != FR_OK) {
-        error_response(s, result == FR_NO_FILE || result == FR_NO_PATH ? 404 : 500,
-            result == FR_NO_FILE || result == FR_NO_PATH ? "This export does not exist yet." : "This export could not be read.");
-        return;
-    }
-    if(info.fattrib & (AM_HID | AM_SYS)) { error_response(s, 403, "This export is not shared."); return; }
-    if(info.fattrib & AM_DIR) {
-        if(!begin_listing(s, path)) error_response(s, 500, "This folder page is too large.");
+    if(!kui_browser_path(s->request.path, s->path)) { error_response(s, 403, "This address is outside the shared exports."); return; }
+    s->eligible = s->rows = 0;
+    s->component = s->path + strlen("0:/");
+    if(open_directory(s, "0:/")) s->phase = B_LOOKUP;
+}
+static void serve_export(struct kui_browser_service *s, bool directory) {
+    if(directory) {
+        if(!open_directory(s, s->path)) return;
+        s->body_bytes = 0;
+        if(!add(s, "%s<h1>%s</h1><nav><a href=\"/\">Home</a></nav><ul>", page_start, category(s->request.path))) {
+            error_response(s, 500, "This folder page is too large."); return;
+        }
+        s->phase = B_LISTING;
         return;
     }
     size_t n = strlen(s->request.path);
     if(s->request.page || s->request.path[n-1] == '/' || !kui_browser_export_name(s->request.path)) {
         error_response(s, 403, "This file is not a supported export."); return;
     }
-    result = f_open(&s->file, path, FA_READ);
+    FRESULT result = f_open(&s->file, s->path, FA_READ);
     if(result != FR_OK) { error_response(s, 500, "This export could not be opened."); return; }
     s->file_open = true;
     s->download = true;
     s->remaining = f_size(&s->file);
     response(s, 200, s->remaining, "application/octet-stream");
+}
+/* f_stat can echo a caller's 8.3 spelling. Only a parent directory read
+ * supplies the stored long name. Require the policy-checked component to
+ * match that name, even for intermediate directories and the export root. */
+static bool lookup_entry(struct kui_browser_service *s, const FILINFO *info) {
+    char *next = strchr(s->component, '/');
+    size_t n = next ? (size_t)(next - s->component) : strlen(s->component);
+    if(strlen(info->fname) != n || strncasecmp(s->component, info->fname, n)) {
+        if(strlen(info->altname) != n || strncasecmp(s->component, info->altname, n)) return false;
+        error_response(s, 403, "Use the published export name."); return true;
+    }
+    if(info->fattrib & (AM_HID | AM_SYS)) { error_response(s, 403, "This export is not shared."); return true; }
+    close_storage(s);
+    memcpy(s->component, info->fname, n);
+    if(!next) {
+        serve_export(s, (info->fattrib & AM_DIR) != 0);
+    } else if(!(info->fattrib & AM_DIR)) {
+        error_response(s, 404, "This export does not exist yet.");
+    } else {
+        *next = 0;
+        open_directory(s, s->path);
+        *next = '/';
+        s->component = next + 1;
+    }
+    return true;
 }
 static void finish_listing(struct kui_browser_service *s, bool more) {
     if(s->dir_open) { (void)f_closedir(&s->directory); s->dir_open = false; }
@@ -164,13 +192,26 @@ static void finish_listing(struct kui_browser_service *s, bool more) {
 }
 /* At most eight directory reads on one gateway pass; a large export folder
  * cannot monopolize the worker or defer user cancellation indefinitely. */
-static void listing_step(struct kui_browser_service *s) {
+static void directory_step(struct kui_browser_service *s) {
     for(unsigned pass = 0; pass < 8; ++pass) {
+        if(s->scanned >= SCAN_LIMIT) {
+            if(s->phase == B_LOOKUP) error_response(s, 403, "This export could not be verified.");
+            else finish_listing(s, false);
+            return;
+        }
         FILINFO info;
         FRESULT result = f_readdir(&s->directory, &info);
         if(result != FR_OK) { error_response(s, 500, "This folder could not be read."); return; }
-        if(!info.fname[0]) { finish_listing(s, false); return; }
-        if(++s->scanned > SCAN_LIMIT) { finish_listing(s, false); return; }
+        if(!info.fname[0]) {
+            if(s->phase == B_LOOKUP) error_response(s, 404, "This export does not exist yet.");
+            else finish_listing(s, false);
+            return;
+        }
+        ++s->scanned;
+        if(s->phase == B_LOOKUP) {
+            if(lookup_entry(s, &info)) return;
+            continue;
+        }
         if(info.fname[0] == '.' || (info.fattrib & (AM_HID | AM_SYS))) continue;
         char child[KUI_FILES_PATH_CAP], card[KUI_FILES_PATH_CAP + 3u];
         size_t n = strlen(s->request.path);
@@ -260,7 +301,7 @@ bool kui_browser_service_step(struct kui_browser_service *s, uint64_t now) {
         return false;
     }
     if(now - s->progress_ms >= (s->phase == B_DRAIN ? DRAIN_MS : STALL_MS)) { abort_connection(s, now); return true; }
-    if(s->phase == B_LISTING) { listing_step(s); return true; }
+    if(s->phase == B_LOOKUP || s->phase == B_LISTING) { directory_step(s); return true; }
     if(s->phase == B_DRAIN) {
         bool all = false;
         if(!s->net.sent(s->net.ctx, s->socket, &all)) { abort_connection(s, now); return true; }

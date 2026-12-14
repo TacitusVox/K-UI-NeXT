@@ -4,17 +4,22 @@
 
 Usage: python3 kui-startup-bundle.py /path/to/disc.gdi
 Reads existing track files only. Creates DOA2-startup.zip in the current folder
-and refuses to overwrite it. Requires only Python 3's standard library.
+and refuses to overwrite it. Requires Python 3 with POSIX directory descriptors
+and O_NOFOLLOW. Supply regular files in the same directory, without symlinks.
 """
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
+import stat
 import zipfile
 import zlib
 
 RAW, DATA = 2352, 2048
+GDI_LIMIT = 64 * 1024
 BOOT_LIMIT = 12 * 1024 * 1024
 
 
@@ -27,7 +32,37 @@ def both(data, offset, width):
 
 
 def extract(gdi):
-    text = gdi.read_text(encoding='utf-8-sig')
+    if (os.open not in os.supports_dir_fd or not hasattr(os, 'O_DIRECTORY')
+            or not hasattr(os, 'O_NOFOLLOW') or not hasattr(os, 'O_NONBLOCK')):
+        raise OSError('Secure extraction requires POSIX directory descriptors and O_NOFOLLOW')
+    # Pin the directory and retain the checked handles through the last read.
+    # A renamed directory or swapped track name cannot redirect later extents.
+    gdi = Path(gdi)
+    with ExitStack() as inputs:
+        directory = os.open(gdi.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        inputs.callback(os.close, directory)
+
+        def opener(name, flags):
+            return os.open(name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+
+        def open_input(name):
+            source = inputs.enter_context(open(name, 'rb', opener=opener))
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError('GDI and tracks must be regular files')
+            return source, info.st_size
+
+        return extract_files(gdi.name, open_input)
+
+
+def extract_files(descriptor_name, open_input):
+    descriptor, length = open_input(descriptor_name)
+    if not 0 < length <= GDI_LIMIT:
+        raise ValueError('GDI descriptor must be between 1 byte and 64 KiB')
+    raw = descriptor.read(GDI_LIMIT + 1)
+    if len(raw) != length:
+        raise ValueError('GDI descriptor size changed during extraction')
+    text = raw.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
     lines = [shlex.split(line) for line in text.splitlines() if line.strip()]
     if not lines or len(lines[0]) != 1 or not 1 <= int(lines[0][0]) <= 16:
         raise ValueError('Expected a GDI with 1–16 tracks')
@@ -41,16 +76,15 @@ def extract(gdi):
         name, offset = row[4], int(row[5])
         if (number != index or start < 0 or control not in (0, 4) or
                 size != RAW or offset or '/' in name or '\\' in name or
-                name in ('', '.', '..')):
+                ':' in name or name in ('', '.', '..')):
             raise ValueError('Requires native raw2352 tracks with zero file offsets')
-        path = gdi.parent / name
-        length = path.stat().st_size
+        source, length = open_input(name)
         if not length or length % RAW:
             raise ValueError('Track length is not a whole number of raw sectors')
         end = start + length // RAW
         if end > 719850 or (tracks and tracks[-1][1] > start):
             raise ValueError('Invalid or overlapping GDI track range')
-        tracks.append((start, end, control, path))
+        tracks.append((start, end, control, source))
     sessions = [t[0] for t in tracks if t[2] == 4 and t[0] >= 45000]
     if not sessions:
         raise ValueError('No native GD high-density data session found')
@@ -61,20 +95,19 @@ def extract(gdi):
             raise ValueError('Requested extent is outside the extraction limit')
         count = (size + DATA - 1) // DATA
         result = bytearray()
-        # Open once per contiguous track span, not once per logical sector.
         while count:
             track = next((t for t in tracks if t[0] <= lba < t[1]), None)
             if not track or track[2] != 4:
                 raise ValueError('Startup extent leaves the data tracks')
             take = min(count, track[1] - lba)
-            with track[3].open('rb') as source:
-                source.seek((lba - track[0]) * RAW)
-                for _ in range(take):
-                    sector = source.read(RAW)
-                    if (len(sector) != RAW or sector[:12] != b'\0' + b'\xff' * 10 + b'\0'
-                            or sector[15] != 1):
-                        raise ValueError('Truncated or non-Mode1 raw data sector')
-                    result.extend(sector[16:16 + DATA])
+            source = track[3]
+            source.seek((lba - track[0]) * RAW)
+            for _ in range(take):
+                sector = source.read(RAW)
+                if (len(sector) != RAW or sector[:12] != b'\0' + b'\xff' * 10 + b'\0'
+                        or sector[15] != 1):
+                    raise ValueError('Truncated or non-Mode1 raw data sector')
+                result.extend(sector[16:16 + DATA])
             lba += take
             count -= take
         return bytes(result[:size])
