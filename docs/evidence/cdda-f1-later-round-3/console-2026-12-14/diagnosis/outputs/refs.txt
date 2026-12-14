@@ -1,0 +1,13 @@
+# refs.py: what names each address (4-aligned pool words, the PC-relative loads of them, bsr/bra)
+## 206 (PAL)
+8C04419C: literal words 8C084734; loads 8C0846FC->r11; branches 
+8C0441A4: literal words 8C087EC8 8C087F84; loads 8C087DC6->r8 8C087F24->r8; branches 
+8C045268: literal words 8C0441BC 8C044B5C; loads 8C0441A6->r3 8C044AD2->r2; branches 
+8C087DA0: literal words 8C0D0048; loads 8C0CFF06->r12; branches 
+8C035860: literal words 8C02F220 8C02F7A8 8C02F8D4 8C087EC4 8C087F88 8C13FAA4 8C140580; loads 8C02F204->r3 8C02F780->r3 8C02F790->r2 8C02F88E->r3 8C087DC4->r9 8C087F2E->r9 8C13FA3E->r3 8C140522->r3; branches 
+## 207 (US)
+8C04419C: literal words 8C087F74; loads 8C087F3C->r11; branches 
+8C0441A4: literal words 8C08BCC8 8C08BD84; loads 8C08BBC6->r8 8C08BD24->r8; branches 
+8C045268: literal words 8C0441BC 8C044B5C; loads 8C0441A6->r3 8C044AD2->r2; branches 
+8C08BBA0: literal words 8C0D545C; loads 8C0D5306->r2 8C0D53AE->r2; branches 
+8C035860: literal words 8C02F220 8C02F7A8 8C02F8D4 8C08BCC4 8C08BD88 8C145BE4 8C1466C0; loads 8C02F204->r3 8C02F780->r3 8C02F790->r2 8C02F88E->r3 8C08BBC4->r9 8C08BD2E->r9 8C145B7E->r3 8C146662->r3; branches 

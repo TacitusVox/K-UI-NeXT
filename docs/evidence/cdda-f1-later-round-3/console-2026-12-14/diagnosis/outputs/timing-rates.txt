@@ -1,0 +1,51 @@
+build        product          bytes hit   read    sha   crc   disc replay  total  file
+8e1161da2808 MK-5102050      748444   0    923    321    27   1144     59   6422  docs/evidence/cdda-background-test-100/console-2026-12-04/launch-timing-1.txt
+8e1161da2808 MK-5102050      748444   1    948    296    26      -    107   5042  docs/evidence/cdda-background-test-100/console-2026-12-04/launch-timing-2.txt
+8e1161da2808 MK-5102050      748444   0    888    353    27   1112     40   6283  docs/evidence/cdda-background-test-101/console-2026-12-04/launch-timing-1.txt
+8e1161da2808 MK-5102050      748444   1    910    336    27      -    129   4956  docs/evidence/cdda-background-test-101/console-2026-12-04/launch-timing-2.txt
+8e1161da2808 T3101N         2369764   0   2793   1070   137   2747     41  12468  docs/evidence/cdda-background-test-101/console-2026-12-04/launch-timing-3.txt
+8e1161da2808 T-17713N       1758340   0   2081    828    63   1976     42   7578  docs/evidence/cdda-background-test-102/console-2026-12-04/launch-timing-1.txt
+8e1161da2808 T-17713N       1758340   1   2063    853    63      -     82   5334  docs/evidence/cdda-background-test-102/console-2026-12-04/launch-timing-2.txt
+8e1161da2808 MK-51049       1532256   0   1841    686    55   1685     42   7450  docs/evidence/cdda-background-test-102/console-2026-12-04/launch-timing-3.txt
+8e1161da2808 MK-5102050      748444   0    920    323    27   1144     62   6423  docs/evidence/cdda-background-test-102/console-2026-12-04/launch-timing-4.txt
+8e1161da2808 T-17713N       1758340   0   2085    824    66   1955     50   7634  docs/evidence/cdda-background-test-103/console-2026-12-05/launch-timing-1.txt
+8e1161da2808 T-17713N       1758340   1   2063    849    63      -    102   5403  docs/evidence/cdda-background-test-103/console-2026-12-05/launch-timing-2.txt
+8e1161da2808 MK-5102050      748444   0    919    318    47   1117     52   6637  docs/evidence/cdda-background-test-103/console-2026-12-05/launch-timing-3.txt
+8e1161da2808 MK-5102050      748444   1    946    296    27      -    155   5112  docs/evidence/cdda-background-test-103/console-2026-12-05/launch-timing-4.txt
+8e1161da2808 T1402N          939488   0   1132    437    47   1022     29   6712  docs/evidence/cdda-background-test-91/console-2026-11-29/T91/launch-timing (2).txt
+8e1161da2808 T1402N          939488   1   1109    448    34      -     60   5335  docs/evidence/cdda-background-test-91/console-2026-11-29/T91/launch-timing (3).txt
+8e1161da2808 T3101N         2369764   0   2758   1054    85   2751     30  12049  docs/evidence/cdda-background-test-91/console-2026-11-29/T91/launch-timing (4).txt
+8e1161da2808 T18701M         391680   0    506    165    34    505     30   5281  docs/evidence/cdda-background-test-91/console-2026-11-29/T91/launch-timing (5).txt
+8e1161da2808 T1402N          939488   1   1109    449    34      -     57   5280  docs/evidence/cdda-background-test-91/console-2026-11-29/T91/launch-timing.txt
+8e1161da2808 T1402N          939488   0   1112    446    34   1022     31   6645  docs/evidence/cdda-background-test-92/console-2026-11-29/T92/launch-timing (2).txt
+8e1161da2808 T1402N          939488   1   1133    424    34      -     61   5349  docs/evidence/cdda-background-test-92/console-2026-11-29/T92/launch-timing (3).txt
+8e1161da2808 T3101N         2369764   0   2799   1093    86   2747     56  12369  docs/evidence/cdda-background-test-92/console-2026-11-29/T92/launch-timing (4).txt
+8e1161da2808 T18701M         391680   0    516    209    14    516     32   5588  docs/evidence/cdda-background-test-92/console-2026-11-29/T92/launch-timing (5).txt
+8e1161da2808 MK-51049       1532256   0   1821    679    55   1645     32   7333  docs/evidence/cdda-background-test-92/console-2026-11-29/T92/launch-timing (6).txt
+8e1161da2808 T1402N          939488   1   1108    448    34      -     59   5429  docs/evidence/cdda-background-test-92/console-2026-11-29/T92/launch-timing.txt
+8e1161da2808 MK-5102050      748444   0    949    298    27   1153     53   6547  docs/evidence/cdda-background-test-93/console-2026-11-29/T93/launch-timing (2).txt
+8e1161da2808 MK-5102050      748444   1    900    342    26      -     86   5072  docs/evidence/cdda-background-test-93/console-2026-11-29/T93/launch-timing (3).txt
+8e1161da2808 T-8106N        1610812   0   1858    736    68   1840     33   6967  docs/evidence/cdda-background-test-93/console-2026-11-29/T93/launch-timing (4).txt
+8e1161da2808 MK-5102050      748444   0    897    299    27   1104     33   6242  docs/evidence/cdda-background-test-93/console-2026-11-29/T93/launch-timing.txt
+8e1161da2808 T1402N          939488   0   1134    424    34   1044     36   6725  docs/evidence/cdda-background-test-94/console-2026-11-30/T94/launch-timing (2).txt
+8e1161da2808 MK-5102050      748444   0    897    343    29   1133     34   6301  docs/evidence/cdda-background-test-94/console-2026-11-30/T94/launch-timing.txt
+8e1161da2808 MK-5102050      748444   1    923    319    27      -    110   5018  docs/evidence/cdda-background-test-95/console-2026-11-30/T95/launch-timing (2).txt
+8e1161da2808 T1402N          939488   0   1108    449    34   1020     36   6684  docs/evidence/cdda-background-test-95/console-2026-11-30/T95/launch-timing (3).txt
+8e1161da2808 MK-5102050      748444   0    922    298    37   1119     39   6548  docs/evidence/cdda-background-test-95/console-2026-11-30/T95/launch-timing.txt
+8e1161da2808 MK-5102050      748444   1    872    373    27      -     74   4968  docs/evidence/cdda-background-test-96/console-2026-12-01/T96/launch-timing (2).txt
+8e1161da2808 T1402N          939488   0   1137    424    33   1020     45   6642  docs/evidence/cdda-background-test-96/console-2026-12-01/T96/launch-timing (3).txt
+8e1161da2808 MK-5102050      748444   1    921    322    37      -     75   5126  docs/evidence/cdda-background-test-96/console-2026-12-01/T96/launch-timing.txt
+8e1161da2808 MK-5102050      748444   1    922    321    27      -     93   5032  docs/evidence/cdda-background-test-97/console-2026-12-01/T97/launch-timing (2).txt
+8e1161da2808 T1402N          939488   0   1110    450    34   1043     37   6702  docs/evidence/cdda-background-test-97/console-2026-12-01/T97/launch-timing (3).txt
+8e1161da2808 MK-5102050      748444   0    924    296    27   1098     91   6471  docs/evidence/cdda-background-test-97/console-2026-12-01/T97/launch-timing.txt
+8e1161da2808 MK-5102050      748444   1    924    321    27      -    128   5031  docs/evidence/cdda-background-test-98/console-2026-12-01/T98/launch-timing (2).txt
+8e1161da2808 T1402N          939488   0   1130    424    34   1043     39   6676  docs/evidence/cdda-background-test-98/console-2026-12-01/T98/launch-timing (4).txt
+8e1161da2808 MK-5102050      748444   0    922    306    40   1128     58   6459  docs/evidence/cdda-background-test-98/console-2026-12-01/T98/launch-timing.txt
+8e1161da2808 MK-5102050      748444   1    889    330    27      -    112   5041  docs/evidence/cdda-background-test-99/console-2026-12-01/T99/launch-timing (2).txt
+8e1161da2808 MK-5102050      748444   0    918    327    47   1091     39   6527  docs/evidence/cdda-background-test-99/console-2026-12-01/T99/launch-timing.txt
+f8807cb16561 T1711N         4057056   1   6621   4049   145      -   2057  21704  docs/evidence/evolution2-f8807cb/launch-timing.txt
+2ef39f4e2f3c T1404N         1375232   0   1634    647    78   3369    757   9328  docs/evidence/freestyle-low-keep-2026-12-09/launch-timing-route3-control.txt
+median read: 1.232 ms per KiB over 46 files (min 1.181, max 1.671)
+median sha: 0.462 ms per KiB over 46 files (min 0.405, max 1.022)
+median crc: 0.037 ms per KiB over 46 files (min 0.036, max 0.089)
+median disc: 1.189 ms per KiB over 29 files (min 1.099, max 2.509)
