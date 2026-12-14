@@ -50,6 +50,18 @@ static bool test_kui_zero_tail_allowed=true;
 #endif
 #define KUI_NATIVE_ZERO_TAIL_ALLOWED test_kui_zero_tail_allowed
 #endif
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+/* K-UI's withdraw value for the call rows
+ * (docs/cdda-f1-later-round-2-spec.md 3.4), the same way; a value given on
+ * the command line is its start. */
+#ifdef KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED
+static bool test_kui_heap_restart_call_allowed=KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED;
+#undef KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED
+#else
+static bool test_kui_heap_restart_call_allowed=true;
+#endif
+#define KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED test_kui_heap_restart_call_allowed
+#endif
 /* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
  * commit 8), a variable here so that a test can set it to 0. */
 static bool test_kui_layout_unaligned_allowed=true;
@@ -497,6 +509,19 @@ static bool fixture_start_row_image(const uint8_t sha256[32],uint32_t bytes) {
     digest(io.boot,io.bytes,expected);return !memcmp(expected,sha256,32u);
 }
 #define kui_vmu_native_heap_start_row_image fixture_start_row_image
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+/* No authored program is a listed call row: the authored program is listed
+ * where the test says so (test_call_row), by its whole file's digest. An
+ * original program takes the table's own answer. */
+static bool test_call_row;
+static bool fixture_restart_call_image(const uint8_t sha256[32],uint32_t bytes) {
+    uint8_t expected[32];
+    if(!io.authored_resolution)return kui_vmu_native_heap_restart_call_image(sha256,bytes);
+    if(!test_call_row || !sha256 || bytes!=io.bytes)return false;
+    digest(io.boot,io.bytes,expected);return !memcmp(expected,sha256,32u);
+}
+#define kui_vmu_native_heap_restart_call_image fixture_restart_call_image
+#endif
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 /* No authored program is a listed zero-tail file: the row's prefix is the
  * test's, given for the authored program's whole file only. An original
@@ -1987,6 +2012,72 @@ static void zero_tail_tests(void) {
         "new line, never stored; without bit 26, with the withdraw value 0 and with Virtual VMU On today's answer");
 }
 #endif
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+/* The call rows in K-UI's launch check (docs/cdda-f1-later-round-2-spec.md
+ * 3.4): an authored program through the data-word proof, listed as a call
+ * row by the test's seam. A record's key names the module, so a stored
+ * record without bit 24 is one stored while the program was not listed. */
+static void call_row_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=false;}
+static enum native_cache_result call_row_launch(const uint8_t *boot,size_t bytes) {
+    return proof_launch(boot,bytes,KUI_VMU_NATIVE_EXIT_FAMILY,false,0u);
+}
+static void call_row_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*29u+3u);
+    const uint32_t all=63u,bit=KUI_NATIVE_HEAP_RESTART_CALL_BIT;
+    const char *line="Native reader: second heap call";
+    const char *refusal="Native reader: the game starts its heap again through a second call; this reader does not follow it";
+    const char *proof="Native reader: data-word proof";
+    CHECK(bit==UINT32_C(0x01000000));
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_restart_call_allowed=true;
+    test_call_row=true;call_row_clear();
+    /* Listed, bit 24, the withdraw value 1: READY with the line after the
+     * proof's, stored; read back, READY with the line again. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && logged(line) && !logged(refusal) && logged(proof) &&
+        strstr(log_text,proof)<strstr(log_text,line));
+    CHECK(stored_count()==1u && stored_at(boot,sizeof(boot),true));
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line) && !logged(refusal) && stored_count()==1u);
+    /* Stored, the withdraw value 0: refused with the new line. */
+    test_kui_heap_restart_call_allowed=false;
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.builds && io.replays==1u && logged(refusal) && !logged(line) && stored_count()==1u);
+    /* Fresh, the withdraw value 0: refused with the new line, nothing stored. */
+    call_row_clear();
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(io.builds==1u && logged(refusal) && !logged(line) && !stored_count());
+    test_kui_heap_restart_call_allowed=true;
+    /* Fresh, without bit 24: the same. */
+    call_row_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(io.builds==1u && logged(refusal) && !logged(line) && !stored_count());
+    /* Stored without bit 24 (stored while not listed): read back and
+     * refused with the new line. */
+    test_call_row=false;
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_READY && stored_count()==1u);
+    test_call_row=true;
+    CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(!io.builds && io.replays==1u && logged(refusal) && !logged(line) && stored_count()==1u);
+    /* Not listed: as before with and without bit 24 and with either
+     * withdraw value: READY with the proof's line, neither new line,
+     * stored. */
+    test_call_row=false;
+    for(unsigned c=0u;c<4u;c++) {
+        call_row_clear();rule_module(boot,sizeof(boot),true,(c&1u)?all|bit:all);
+        test_kui_heap_restart_call_allowed=(c&2u)!=0u;
+        CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && logged(proof) && !logged(line) && !logged(refusal) && stored_count()==1u);
+        CHECK(call_row_launch(boot,sizeof(boot))==NATIVE_CACHE_READY);
+        CHECK(!io.builds && io.replays==1u && !logged(line) && !logged(refusal));
+    }
+    call_row_clear();
+    test_kui_heap_restart_call_allowed=true;test_kui_exit_rule_bits=0u;
+    puts("PASS the call rows in the launch check: bit 24 and the withdraw value 1 admit a listed record with the "
+        "new line, fresh and stored; without bit 24 or with the withdraw value 0 the new refusal, fresh and stored; "
+        "an unlisted record as before");
+}
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
 /* The layout rules in K-UI's launch check (docs/cdda-groups-c-d-study.md,
  * Round D-1, "Where the rules run"). */
@@ -2607,6 +2698,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     start_row_tests();
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
     zero_tail_tests();
+#endif
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+    call_row_tests();
 #endif
 #endif
 #if KUI_NATIVE_LAYOUT_RULES

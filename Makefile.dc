@@ -352,6 +352,15 @@ GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
 $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
 $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
+# The call rows (docs/cdda-f1-later-round-2-spec.md 3.2 to 3.4): K-UI's rows
+# for a second heap call and its launch check; admitted only for a reader
+# that publishes bit 24. K-UI withdraws them by
+# KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0, with no new reader. The reader's own
+# recipe sets KUI_NATIVE_HEAP_RESTART_CALL for its stage and entry.
+GUI_RESTART_CALL_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+$(GUI_RESTART_CALL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1
+$(GUI_RESTART_CALL_OBJECTS): Makefile.dc
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

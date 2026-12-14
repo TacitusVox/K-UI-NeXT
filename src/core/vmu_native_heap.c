@@ -1171,6 +1171,26 @@ static const struct reviewed_reinit {
     {2611836u,{0x10,0x1b,0x81,0x46,0x42,0x33,0x01,0x9e,0x37,0xb4,0xe6,0xc4,0xc7,0xdd,0x5b,0x93,
                0x23,0xc7,0xae,0xcf,0xd4,0x20,0x89,0xa4,0x54,0x4d,0x06,0xcc,0x32,0x3e,0x4d,0xa1},
      UINT32_C(0x8c05b1fc),UINT32_C(0x8c05b1f8),UINT32_C(0x8c05b2a4),UINT32_C(0x8c05b2a0),UINT32_C(0x0cfdd000)},
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+    /* The call rows (docs/cdda-f1-later-round-2-spec.md 3.2): the same
+     * second heap start with no data word below either slot (0 for both
+     * words and the value), so each call excuses no other word. The game
+     * calls the initializer once at start-up and once again, through the
+     * second slot, from its own routine. Each row is also in
+     * include/kui/native_heap_restart.h. */
+    /* Rippin' Riders (US, MK-51010) */
+    {1395392u,{0x91,0x52,0x6a,0x90,0x85,0x2e,0xb2,0x21,0x34,0x30,0x17,0x8c,0x21,0xd2,0xfd,0x91,
+          0xe1,0x89,0x4d,0xba,0x72,0x0e,0xaf,0x61,0xd3,0x5c,0xa7,0xc1,0x57,0x68,0x6b,0xfb},
+     UINT32_C(0x8c081938),0u,UINT32_C(0x8c081a44),0u,0u},
+    /* Snow Surfers (PAL, MK-5101050) */
+    {1396352u,{0x96,0xb6,0xc7,0x98,0x7f,0x1b,0x4d,0xb3,0xdc,0xbc,0x84,0x22,0x40,0xb2,0x95,0x32,
+          0x43,0x24,0xa2,0x64,0x4a,0x53,0x82,0x1b,0x8f,0x31,0x75,0xe8,0xe1,0x3b,0x61,0x55},
+     UINT32_C(0x8c081c78),0u,UINT32_C(0x8c081d84),0u,0u},
+    /* Spec Ops II: Omega Squad (PAL, T45004D 50) */
+    {1004180u,{0xc8,0x56,0x46,0x2f,0x6c,0xa3,0xc0,0xf4,0x19,0x7b,0x8b,0x6f,0xff,0xd0,0x3b,0xca,
+          0xe9,0x8a,0xef,0xfa,0xff,0x4a,0xf1,0xd3,0x34,0x59,0xf2,0x3d,0x94,0x6a,0xf1,0x3f},
+     UINT32_C(0x8c04f2f0),0u,UINT32_C(0x8c04f3f0),0u,0u},
+#endif
 };
 static const struct reviewed_reinit *reviewed_plan(const uint8_t sha256[32],uint32_t bytes) {
     for(size_t i=0;i<sizeof(reviewed_reinits)/sizeof(reviewed_reinits[0]);i++)
@@ -1181,11 +1201,25 @@ static const struct reviewed_reinit *reviewed_plan(const uint8_t sha256[32],uint
 bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes) {
     return sha256 && reviewed_plan(sha256,image_bytes);
 }
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes) {
+    const struct reviewed_reinit *plan=sha256?reviewed_plan(sha256,image_bytes):NULL;
+    return plan && !plan->data;
+}
+#endif
 /* The slot holds the initializer and the word below it is the plan's data
  * word, whose low halfword is exactly a load of the slot. */
 static bool reviewed_slot(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_native_heap *found,
     uint32_t slot,uint32_t data,uint32_t value,struct kui_vmu_native_heap *out) {
     size_t at,word;
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+    /* A call row's slot has no data word: only the initializer. */
+    if(!data) {
+        if(!index(slot,base,n,4u,&at) || phys(h32(p+at))!=phys(found->initializer)) return false;
+        *out=*found;out->initializer_slot=slot;out->initializer_target=h32(p+at);
+        return true;
+    }
+#endif
     if(data!=slot-4u || !index(slot,base,n,4u,&at) || !index(data,base,n,4u,&word) ||
        h32(p+word)!=value || phys(h32(p+at))!=phys(found->initializer)) return false;
     uint16_t op=h16(p+word);

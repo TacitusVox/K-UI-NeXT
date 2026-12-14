@@ -754,6 +754,23 @@ admit:
         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
         "Native reader: data-word proof");
 #endif
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+    /* A listed second heap call (docs/cdda-f1-later-round-2-spec.md 3.4),
+     * fresh or stored: only for a reader that publishes bit 24. Any other
+     * combined reader leaves the second slot to the initializer, whose entry
+     * it guards, so the game would stop at its second start: K-UI refuses
+     * before launch with today's sentence. */
+    if(dual && kui_vmu_native_heap_restart_call_image(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes)) {
+        if(!kui_native_heap_restart_call_allowed(package->data,package->info.payload_bytes,dual)) {
+            if(log)log("Native reader: the game starts its heap again through a second call; this reader does not follow it");
+            native_cache_standalone(boot,map,standalone);
+            result=NATIVE_CACHE_UNSUPPORTED;
+            goto finished;
+        }
+        if(log)log("Native reader: second heap call");
+    }
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
     /* And for a layout a rule found, fresh or stored. */
     if(log && layout_rule)log("Native reader: layout rule %s",

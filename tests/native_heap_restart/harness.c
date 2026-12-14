@@ -205,6 +205,57 @@ unsigned harness_start_rows(uint32_t out[][5],uint8_t sha[][32]) {
 }
 unsigned harness_start_r2(uint16_t out[5]) {memcpy(out,kui_native_heap_start_r2,10);return 5u;}
 #endif
+#if KUI_NATIVE_HEAP_RESTART_CALL
+/* docs/cdda-f1-later-round-2-spec.md 3.5: the call rows, for the call tests. */
+unsigned harness_call_rows(uint32_t out[][7],uint8_t sha[][32]) {
+    for(unsigned i=0;i<3u;i++) {
+        const struct kui_native_heap_call_row *r=&kui_native_heap_call_rows[i];
+        const uint32_t w[7]={r->bytes,r->startup_slot,r->slot,r->load,r->pr,r->reg,r->delay};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return 3u;
+}
+unsigned harness_call_r3(uint16_t out[4]) {memcpy(out,kui_native_heap_call_r3,8);return 4u;}
+/* K-UI's query (spec 3.3). */
+uint32_t harness_kui_call_image(const uint8_t sha[32],uint32_t bytes) {
+    return kui_vmu_native_heap_restart_call_image(sha,bytes);
+}
+/* The reviewed proof's parts, for an image read under the plan of SHA (the
+ * test's edited copies keep the original's size and plan): out[0] the plain
+ * discovery's answer (-100 for no plan); out[1] the TAIL32 allocators found; out[2] the pointer
+ * copies of its initializer; out[3] and out[4] each slot's reviewed_slot();
+ * out[5] and out[6] call_discover() for each slot; out[7] whether both calls
+ * name the same pool; out[8..11] the two calls' begin and bytes. As
+ * kui_vmu_native_heap_reviewed_reinit() reads them, every part is taken. */
+void harness_kui_proof_parts(const void *image,size_t n,uint32_t base,const uint8_t sha[32],int32_t out[12]) {
+    const struct reviewed_reinit *plan=reviewed_plan(sha,(uint32_t)n);
+    struct kui_vmu_native_heap ordinary,found={0},first,second;
+    struct kui_vmu_native_heap_call a={0},b={0};
+    memset(out,0,12u*sizeof(out[0]));
+    out[0]=(int32_t)kui_vmu_native_heap_discover(image,n,base,&ordinary);
+    if(!plan) {out[0]=-100;return;}
+    const uint8_t *p=image;unsigned count=0;
+    for(size_t at=0;at<n && n-at>=0x1d0u;at+=2u) {
+        uint16_t op=h16(p+at);
+        bool dispatch=op==0x2fe6u && h16(p+at+2u)==0x6e53u;
+        if(!dispatch && op!=0x741fu) continue;
+        struct kui_vmu_native_heap h={0};
+        if(dispatch?!candidate(p,n,base,at,&h):!direct_candidate(p,n,base,at,&h)) continue;
+        if(!count++) found=h;
+    }
+    out[1]=(int32_t)(count==1u && found.family==KUI_VMU_NATIVE_HEAP_TAIL32?1u:count?2u+count:0u);
+    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+        uint32_t value=h32(p+at);
+        if(span(value,2u) && phys(value)==phys(found.initializer)) ++out[2];
+    }
+    out[3]=reviewed_slot(p,n,base,&found,plan->slot,plan->data,plan->data_value,&first);
+    out[4]=reviewed_slot(p,n,base,&found,plan->again,plan->again_data,plan->data_value,&second);
+    if(out[3]) out[5]=call_discover(image,n,&first,&a,plan->data);
+    if(out[4]) out[6]=call_discover(image,n,&second,&b,plan->again_data);
+    out[7]=out[5]==1 && out[6]==1 && a.entry_begin==b.entry_begin && a.entry_bytes==b.entry_bytes;
+    out[8]=(int32_t)a.entry_begin;out[9]=(int32_t)a.entry_bytes;out[10]=(int32_t)b.entry_begin;out[11]=(int32_t)b.entry_bytes;
+}
+#endif
 /* K-UI's own discovery for an image with no reviewed plan (Heisei Mahjong,
  * Spec Ops): the record and the first call. */
 int harness_kui_first(const void *image,size_t n,uint32_t base,struct kui_vmu_native_heap *record,

@@ -23,6 +23,9 @@
 #          (docs/cdda-f1-later-round-1-spec.md 3.3), the CD music reader's
 #          stage and K-UI's rows; the launch check's test sets the withdraw
 #          value itself
+#   call   the zero tail's state and KUI_NATIVE_HEAP_RESTART_CALL: K-UI's
+#          call rows and their launch check (docs/cdda-f1-later-round-2-spec.md
+#          3.2 to 3.4); the launch check's test sets the withdraw value itself
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -36,7 +39,7 @@ cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/v
  src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
  src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules layout heap early pd107 ramend zerotail; do
+for state in off forms rules layout heap early pd107 ramend zerotail call; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
@@ -53,11 +56,18 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
     zerotail) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
  -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
  -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1" ;;
+    call) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1" ;;
     esac
+    # The call state is the zero tail's with the call rows: every test the
+    # zero tail's state runs, it runs.
+    tail=0
+    case $state in zerotail|call) tail=1 ;; esac
     # With the zero tail, K-UI's rows (vmu_native_heap.c) take the zero
     # tail's check and the SHA-256: each program built with them links both.
     tail_hash=;tail_check=
-    if [ $state = zerotail ]; then
+    if [ $tail = 1 ]; then
         tail_hash=src/core/hash.c
         tail_check="src/core/vmu_native_program.c src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/hash.c"
     fi
@@ -95,7 +105,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         tests/test_games_native_cache_hint.c $cache src/core/hash.c src/core/data.c \
         src/core/game_launch_settings.c src/core/game_ram_patches.c -o "$out/test-games-native-cache-hint"
     "$out/test-games-native-cache-hint"
-    if [ $state = zerotail ]; then
+    if [ $tail = 1 ]; then
         # The zero tail's check (docs/cdda-f1-later-round-1-spec.md 3.3) on
         # its authored image: each condition broken alone refuses.
         $cc $passive $flags tests/test_vmu_native_program.c src/core/vmu_native_program.c \
@@ -103,14 +113,14 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
             src/core/hash.c -o "$out/test-program-zero-tail"
         "$out/test-program-zero-tail"
     fi
-    if [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] || [ $state = zerotail ]; then
+    if [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] || [ $tail = 1 ]; then
         # pd 1.09's discovery (docs/cdda-early-sdk-spec.md 3.3): one authored
         # driver, and each named condition broken alone refuses.
         $cc $passive $flags tests/test_vmu_native_discovery_pd109.c src/core/vmu_native_discovery.c \
             src/core/hash.c src/core/data.c -o "$out/test-discovery-pd109"
         "$out/test-discovery-pd109"
     fi
-    if [ $state = pd107 ] || [ $state = ramend ] || [ $state = zerotail ]; then
+    if [ $state = pd107 ] || [ $state = ramend ] || [ $tail = 1 ]; then
         # pd 1.07's discovery (docs/cdda-early-sdk-pd107-spec.md 3.3): one
         # authored driver, and each named condition broken alone refuses.
         $cc $passive $flags tests/test_vmu_native_discovery_pd107.c src/core/vmu_native_discovery.c \
@@ -122,7 +132,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         "$out/test-heap-v101-scan"
     fi
     if [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] || [ $state = ramend ] ||
-       [ $state = zerotail ]; then
+       [ $tail = 1 ]; then
         $cc $passive $flags tests/test_vmu_native_layout_rules.c src/core/vmu_native_discovery.c \
             src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c \
             src/core/vmu_native_runtime.c src/core/hash.c src/core/data.c src/core/vmu_native_patch.c \
@@ -130,7 +140,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail; do
         "$out/test-layout-rules"
     fi
     if [ $state = rules ] || [ $state = layout ] || [ $state = heap ] || [ $state = early ] || [ $state = pd107 ] ||
-       [ $state = ramend ] || [ $state = zerotail ]; then
+       [ $state = ramend ] || [ $tail = 1 ]; then
         $cc $passive $flags tests/test_vmu_native_exit_rule_builder.c src/core/hash.c src/core/data.c \
             -o "$out/test-exit-rule-builder"
         "$out/test-exit-rule-builder"

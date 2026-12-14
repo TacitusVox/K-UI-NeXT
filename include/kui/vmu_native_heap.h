@@ -160,6 +160,12 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *,size_t,uint32_t base,
     const uint8_t sha256[32],struct kui_vmu_native_heap *,struct kui_vmu_native_heap_call *);
 /* Whether an image is one of the listed ones (for K-UI's log line only). */
 bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_bytes);
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+/* docs/cdda-f1-later-round-2-spec.md 3.3: whether an image is one of the
+ * listed call rows, a reviewed second heap start with no data word below
+ * either slot. K-UI's launch check asks the reader's bit 24 for it. */
+bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes);
+#endif
 /* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.2): for exactly
  * the listed images (size and SHA-256), whose start-up call the ordinary
  * proof above cannot read, a row names the call's load, its JSR and the

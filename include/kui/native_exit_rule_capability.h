@@ -107,6 +107,16 @@
 #ifndef KUI_NATIVE_ZERO_TAIL_ALLOWED
 #define KUI_NATIVE_ZERO_TAIL_ALLOWED 0
 #endif
+/* docs/cdda-f1-later-round-2-spec.md 3.6: bit 24 of the same word says the
+ * reader follows a listed game's second heap call: its stage points the
+ * game's second slot at the heap restart handler
+ * (KUI_NATIVE_HEAP_RESTART_CALL). It is not an exit family. */
+#define KUI_NATIVE_HEAP_RESTART_CALL_BIT 0x01000000
+/* K-UI withdraws the call rows by KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0 (its
+ * default; 1 for games_retail.o only), with no new reader. */
+#ifndef KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED
+#define KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -170,6 +180,16 @@ static inline bool kui_native_zero_tail_allowed(const void *module,size_t bytes,
     return KUI_NATIVE_ZERO_TAIL_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_ZERO_TAIL_BIT)!=0u;
 }
+#if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
+/* Whether K-UI may admit a listed second heap call
+ * (docs/cdda-f1-later-round-2-spec.md 3.4): the combined reader only, where
+ * it publishes bit 24. Under the call switch only, so that every object
+ * built without it reads as before. */
+static inline bool kui_native_heap_restart_call_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_RESTART_CALL_BIT)!=0u;
+}
+#endif
 /* A record of family 12 or higher is for the combined reader only, where the
  * module publishes that family's bit and K-UI knows the rule. Records of the
  * families before them are not this function's to judge. */
