@@ -286,6 +286,25 @@ not approval. Say plainly that the step would run on Fable and use the
 owner's Fable usage, and ask first. On 8 December a study started on Fable
 from an Opus session hit the owner's Fable limit within minutes.
 
+From 14 December 2026, the owner asked to recalibrate: max effort was being
+recommended for nearly every spec, and usage is short. This default replaces
+the list above where they differ:
+- **Max:** only a mechanism with no accepted precedent (for example F-1
+  later kinds round 3's late route bind), or a console stop whose cause the
+  page does not show.
+- **High:** specs that reuse accepted machinery or extend an existing rule,
+  table or form to new titles (for example rounds 1, 1b and 2 of F-1 later
+  kinds); every build from a spec; the independent read; a diagnosis whose
+  page names the failing check, which then only needs tracing.
+- **Medium:** a diagnosis where the page points straight at a known check,
+  step 0 reruns, spec amendments, recording results, packaging and counts.
+- **Low:** housekeeping: commits, evidence copies, simple questions.
+- **Fable:** only with the owner's go-ahead, and only after Opus at max has
+  tried and the answer is still unsettled.
+A high-effort spec that misses something usually costs one fix round, which
+is still cheaper than running every spec at max. Ultracode stays off unless
+a study's question is broad.
+
 ## Owner's standing request: do only what the step names
 
 From 5 December 2026. The owner's usage is limited and is not to be spent
