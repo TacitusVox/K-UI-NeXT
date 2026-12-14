@@ -1,6 +1,74 @@
-# SCI2 read-only driver and console comparison
+# SCI2 SD driver and console benchmarks
 
 **K-UI SCI2 by Michael Goers (TacitusVox)**
+
+The [write test](https://github.com/TacitusVox/K-UI-NeXT/commit/baca00a058a76017bf801bf762800babfe975700)
+compares the current K-UI writer with SCI2 on the same card, at the same
+addresses, using a new file reserved for this run. This diagnostic performs
+real writes. The production ripper, bootloader, game readers, VMU and CDDA
+paths are unchanged. Hardware write performance is pending.
+
+## Run the write test
+
+1. Use a **spare exFAT test card with no irreplaceable data**. Allow 4 MiB
+   free, including space for one contiguous 2.13 MiB file. Replace only
+   `KUI/boot.kui` and `KUI/runtime.kui`. Keep `KUI/SCI2/SAMPLE.BIN` and
+   prior reports. On an empty spare card, extract the entire ZIP to its root.
+2. With power off, fit the card in the SCI adapter, disconnect other storage
+   adapters and cold boot from the existing K-UI CD. Check for **Write test**
+   and build `baca00a058a7`. No buttons are needed.
+3. Keep power on through the initial check and 12 timed passes. Wait for
+   **Saved** or **No TXT**, then power off before removing the card.
+   Send the new report, normally `KUI/SCI2/EXFAT-0004.TXT` if the previous
+   three reports are present. For **No TXT**, record the **STOP** message
+   and the pass shown. No second card run is required.
+
+The reference driver checks the entire 1 MiB sample and creates a new
+numbered `TXnnnn.BIN` with exclusive creation. It allocates and fills
+4,354 sectors, remounts, verifies every byte and checks the file's extent.
+The write window excludes 256 prefix sectors and two suffix sectors.
+Each session rechecks the card capacity and the two adjacent guard sectors
+before and after writing. Only the reference driver manages files.
+
+An initial one-block CMD24 and two-block CMD25 exercise both commands.
+After each pass a fresh reference session remounts and verifies the full
+file, including untouched bytes and guards. The last successful check
+removes the temporary file. A failed run can leave it behind. A write,
+sync, guard, verification or port failure prevents further test passes
+and blocks saving a report on uncertain storage. Existing files are never
+selected as scratch space.
+
+## Reading the write report
+
+| Mode | Work before and during each DMA transfer |
+| --- | --- |
+| K-UI | Existing SCI writer with CRC calculation during transmission |
+| Serial | SCI2 prepares each sector and its CRC before starting DMA |
+| Pipe | SCI2 prepares the next sector and CRC in the alternate slot while DMA transmits the current one |
+
+Each mode writes a different 2 MiB pattern twice per request size, in
+forward and reverse order. **128 blocks** matches 64 KiB storage calls.
+**147 blocks** matches 32 raw disc sectors of 2,352 bytes each. The last
+request in this group is 127 blocks. There are 24 MiB of timed writes.
+The pooled rate divides total bytes by total time for the two passes.
+Compare Pipe with K-UI to measure the net change and with Serial to
+isolate the effect of overlapping preparation.
+
+**Time_us** includes final sync, also reported as **Sync_us**. Latencies
+measure individual requests before the separate final sync. **Over100ms**
+counts calls strictly above 100 ms. **Busy_bytes** counts SCI2 non-idle
+samples during write polling, excluding the final separate sync. Zero for
+K-UI means uninstrumented. This count cannot be converted directly into
+card programming time.
+
+Allocation, remount, verification and reporting are outside timing.
+These are raw writes inside a preallocated file. Real capture includes
+FatFs request splitting, optical DMA, hashing and checkpoints. The
+[historical 1,201 KiB/s result](evidence/sci-inline-crc-result-2026-10-01.md)
+timed filesystem calls on a different recorded volume geometry. Use
+the paired K-UI numbers in this report to judge the new driver.
+
+## Earlier stream benchmark
 
 The [stream test](https://github.com/TacitusVox/K-UI-NeXT/commit/6ade1e321188bd34992f572382b872e30f51ec1e)
 measures how much throughput the exFAT test card retains with two 7,808-byte
@@ -182,8 +250,8 @@ pass. **All 72 passes verified** describes data integrity only.
 
 ## How capture works
 
-The benchmark records results in RAM between timed reads. SCI2 remains
-read-only. After timing ends, the program reopens the card with K-UI's
+Both benchmarks keep their reports in RAM while timing. The stream test
+uses SCI2 only for reads. For TXT output the program reopens the card with K-UI's
 existing SCI driver, checks the capacity and reconfirms the sample location
 if known. It skips writing if the port is still active or quarantined.
 FatFs writes a new temporary file on the selected FAT volume. The benchmark
@@ -269,7 +337,15 @@ compiled independently of KOS and the existing reader.
   bus and keep competing DMA quiescent. A partial or unconfirmed DMA
   quarantines the transport and buffers until reset.
 - `card.c` initializes SDSC, SDHC and SDXC cards, decodes capacity from the
-  CSD and handles CMD17, CMD18 and CMD12. No SD write command is provided.
+  CSD and handles CMD17, CMD18 and CMD12. The optional writer adds CMD24
+  and CMD25, per-block CRC16 and acceptance checks, bounded busy waits,
+  stop handling and both bytes of CMD13 status. A failed transfer never
+  resumes in the middle of the sector. `sci2_sync` waits for readiness and
+  checks status. No speculative pre-erase is issued.
+- The SH-4 TX path writes back the cache lines of a dedicated 512-byte
+  slot, checks both DMA completion and the shift register, then restores
+  duplex mode for the CRC and response. Two aligned slots plus state use
+  1,056 bytes on SH-4. The diagnostic has a separate 2 MiB source buffer.
 - `reader.c` captures framed bytes in alternating dedicated buffers. One
   buffer receives up to 128 sectors while the CPU checks the previous one.
   No active DMA buffer is read. The parser counts actual fill bytes and
@@ -277,8 +353,9 @@ compiled independently of KOS and the existing reader.
   completed capture can trigger the final two-block DMA retry or checked
   PIO recovery. A CRC, token or DMA failure stops the read. The last card
   sector uses exact-length PIO.
-- `media.h` exposes 512-byte block reads to K-UI with no write or sync
-  callback. The caller owns the lease and must discard all output on error.
+- `media.h` retains the read-only adapter. A separate opt-in adapter takes
+  a writer and provides write and sync callbacks. Discard read output on
+  failure. Failed writes can leave a partial prefix on the medium.
 
 The [earlier capture](evidence/sci-async-speed-cmd18-2026-10-02.md) found
 one fill byte between sectors on the tested card. At that spacing the
@@ -308,13 +385,25 @@ The default K-UI build and its production routing are unchanged.
 ```sh
 make -f Makefile.sci2 test
 source .deps/kos/environ.sh
-make -f Makefile.sci2 package
+make -f Makefile.sci2 package        # stream test
+make -f Makefile.sci2 write-package  # separate write test
 ```
 
 The package takes its displayed ID from the checked-out commit. To reproduce
 a diagnostic, check out its source revision before building. The packer
 validates the runtime header, CRC, both aliases and the SCI handoff marker
 with the K-UI bootstrap code.
+
+### Write build
+
+| Check | Result for `baca00a058a7` |
+| --- | --- |
+| Runtime payload | 164,424 bytes, CRC32 64FDECCF, identical GUI aliases |
+| Runtime RAM including BSS | 2,369,372 bytes |
+| ZIP SHA-256 | `c637879cf7455db6fca02ab0bf8a768c5ea2e692184c15534f108361146bbdd6` |
+| Host checks | SH-4 register model, PIO and DMA protocol, single and multi-block writes, error handling, 17 injected benchmark failures, FAT32 and exFAT file reservation, cleanup and TXT checks passed |
+| Local simulation | All 12 passes and initial commands verified on a simulated exFAT card with 128 KiB clusters. Three old reports and an existing scratch file survived. Hardware and timing were modeled |
+| Console | Pending on the spare exFAT card |
 
 ### Stream build
 
@@ -325,7 +414,7 @@ with the K-UI bootstrap code.
 | ZIP SHA-256 | `e898b31c05df4b0fb999b904fff806642c8c78698d87efa76a7dd939d565b00e` |
 | Host tests | SH-4 tail handling, SD commands, SPI/DMA at seven slot sizes, spacing changes, transfer faults, scheduling, FIFO limits and both FatFs formats passed |
 | Local simulation | 38 scenarios passed with 445 checked timing rows, including qualification boundaries, confirmation misses and save failures |
-| Console | Pending on the exFAT test card. Host timing simulations provide no throughput measurement |
+| Console | All 21 read passes verified on exFAT. Open-S pooled 1,494.9 KiB/s. Open-4 confirmation delivered 1,160 KiB/s game data and 198,034 audio bytes/s in the synthetic workload |
 
 ### Adaptive gap build
 
