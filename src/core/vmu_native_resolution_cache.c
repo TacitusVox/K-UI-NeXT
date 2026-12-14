@@ -171,7 +171,9 @@ static bool heap_schema(const struct kui_vmu_native_resolution *r) {
         return kui_vmu_native_heap_metadata_valid(h) && h->initializer_slot;
 #if KUI_NATIVE_PD107
     /* syMalloc 1.01 (docs/cdda-early-sdk-pd107-spec.md 3.4): its own family
-     * and layout, its slot, and a direct start-up call only. */
+     * and layout, its slot, and a start-up call, direct or through the
+     * wrapper form (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3); never
+     * today's tail kind. */
     if(h->family==KUI_VMU_NATIVE_HEAP_V101)
         return h->layout==KUI_VMU_NATIVE_HEAP_LAYOUT_V101 && kui_vmu_native_heap_metadata_valid(h) &&
             h->initializer_slot && !kui_vmu_native_heap_call_is_tail(h,&r->call);

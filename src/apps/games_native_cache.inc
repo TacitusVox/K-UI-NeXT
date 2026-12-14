@@ -753,6 +753,10 @@ admit:
     /* And for a pd 1.07 record, fresh or stored. */
     if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_PD107_V1)
         log("Native reader: controller pd 1.07");
+    /* And for a syMalloc 1.01 start-up call through the wrapper form
+     * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.7), fresh or stored. */
+    if(log && kui_vmu_native_heap_call_is_wrapper(&work->resolution.heap,&work->resolution.call))
+        log("Native reader: start-up call through a wrapper");
     /* syMalloc 1.01's pool begins 32 bytes past the R4 its call passes
      * (docs/cdda-early-sdk-pd107-spec.md 3.10): one that ends past main
      * RAM is refused before launch, with today's sentence, unless it ends
@@ -827,12 +831,16 @@ admit:
          * syMalloc2.01, a layout rule or pd 1.09 is not stored: no read
          * asks for it. */
         const bool record107=native_cache_pd107_record(&work->resolution);
+        /* Nor is one whose start-up call goes through the wrapper form
+         * (round 4 spec 3.7): an earlier K-UI would replay it under the
+         * same key without proving the call again. */
+        const bool wrapper=kui_vmu_native_heap_call_is_wrapper(&work->resolution.heap,&work->resolution.call);
 #else
-        const bool record107=false;
+        const bool record107=false,wrapper=false;
 #endif
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
            !(controller && (start_row || allocator || layout_rule)) &&
-           !(record107 && (start_row || allocator || layout_rule || controller))) {
+           !(record107 && (start_row || allocator || layout_rule || controller || wrapper))) {
 #else
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule)) {
 #endif

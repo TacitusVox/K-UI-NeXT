@@ -187,6 +187,15 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
  * publishes bit 28 and the plain and 2.01 scans find no allocator. */
 enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v101(
     const void *,size_t,uint32_t,struct kui_vmu_native_heap *);
+/* A syMalloc 1.01 start-up call through the wrapper form
+ * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3): the call is not the
+ * plain form 2 to 16 bytes after the load. A direct family-7 call, and a
+ * start-up row's, answer no. For K-UI's launch check only. */
+static inline bool kui_vmu_native_heap_call_is_wrapper(const struct kui_vmu_native_heap *heap,
+    const struct kui_vmu_native_heap_call *call) {
+    return KUI_VMU_NATIVE_HEAP_IS_V101(heap->family) &&
+        (call->call<call->load || call->call-call->load>16u);
+}
 #endif
 #else
 #define KUI_VMU_NATIVE_HEAP_REVIEWED 0

@@ -103,7 +103,7 @@ static struct {
     /* pd 1.07: whether the authored program has only a family-5 driver and
      * a syMalloc 1.01 allocator (and needs the data-word proof beside
      * them), and whether the builder was handed the pd 1.07 flag. */
-    bool pd107,pd107_proof,pd107_seen,pd107_exit21;
+    bool pd107,pd107_proof,pd107_seen,pd107_exit21,pd107_wrapper;
     unsigned gmcache_stats;char gmcache[16][120];bool gmcache_frozen;
 } io;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
@@ -364,7 +364,7 @@ static void v201_heap(struct kui_vmu_native_resolution *r) {
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
 /* A syMalloc 1.01 record: family 7, layout 4, with geometry that passes the
  * record's metadata check (no dispatch cell or table), a slot and a direct
- * start-up call. */
+ * start-up call (its JSR 8 bytes after the load; not the wrapper form). */
 static void v101_heap(struct kui_vmu_native_resolution *r) {
     struct kui_vmu_native_heap *h=&r->heap;
     const uint32_t at=h->load+0x100u,sentinel=UINT32_C(0x8c200000);
@@ -374,7 +374,7 @@ static void v101_heap(struct kui_vmu_native_resolution *r) {
     h->sentinel=sentinel;h->dispatch_cell=0u;h->dispatch_table=0u;
     h->cursor_cell=sentinel+0x20u;h->begin_cell=sentinel+0x24u;
     h->bytes_cell=sentinel+0x28u;h->begin_copy_cell=sentinel+0x2cu;
-    r->call.return_pr=r->call.call+2u;
+    r->call.call=r->call.load+8u;r->call.return_pr=r->call.call+2u;
 }
 #endif
 /* A program whose only allocator is syMalloc2.01: the builder finds it only
@@ -403,6 +403,9 @@ static bool fixture_build_heap(const void *image,size_t bytes,uint32_t address,v
         io.rules_seen=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;++io.rule_builds;++io.builds;
         if(!io.pd107_seen || (io.pd107_proof && (!io.proof_seen || !io.rules_seen)))return false;
         mock(image,bytes,out);out->driver.family=KUI_VMU_NATIVE_FAMILY_PD107_V1;v101_heap(out);
+        /* The wrapper form (round 4 spec 3.3): the caller's JSR, before the
+         * slot's load. */
+        if(io.pd107_wrapper) {out->call.call=out->call.load-0x100u;out->call.return_pr=out->call.call+2u;}
         /* A pool in RAM, clear of the program and the reader's memory: the
          * mock's own call words are not RAM, which the family-7 span rule
          * refuses. */
@@ -2236,12 +2239,14 @@ static void controller_tests(void) {
 }
 #endif
 #if NATIVE_REPEAT_PD107
+/* The next pd107_launch's record has the wrapper form's call. */
+static bool pd107_wrapper_next;
 /* pd 1.07 in K-UI's launch check (docs/cdda-early-sdk-pd107-spec.md 3.6,
  * 3.10). The reader publishes bit 28 beside its exit-rule bits. */
 static enum native_cache_result pd107_launch(const uint8_t *boot,size_t bytes,bool vmu_on,
     uint32_t pool,uint32_t pool_bytes,bool with_proof,bool exit21) {
     memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
-    io.pd107=true;io.pd107_proof=with_proof;io.pd107_exit21=exit21;
+    io.pd107=true;io.pd107_proof=with_proof;io.pd107_exit21=exit21;io.pd107_wrapper=pd107_wrapper_next;
     if(pool) {io.forced_pool=pool;io.forced_pool_bytes=pool_bytes;}
     memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
     struct native_repeat_record *pending=NULL;bool standalone=false;
@@ -2430,6 +2435,39 @@ static void pd107_ram_end_tests(void) {
         "the pool to 0D000020 with the new line, fresh and stored; without bit 27, with the withdraw value 0, "
         "with Virtual VMU On and for the pool to 0D000040 today's answer; such a pool over the program an overlap");
 }
+/* A syMalloc 1.01 start-up call through the wrapper form in K-UI's launch
+ * check (docs/cdda-early-sdk-pd107-round-4-spec.md 3.7): admitted with the
+ * new line after the controller's and never stored, so each launch builds
+ * it again; a direct family-7 record is stored as today, with no new line. */
+static void pd107_wrapper_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*11u+3u);
+    const uint32_t all=63u|0x1c0u|0x200u,bit=UINT32_C(0x10000000),ram_end=UINT32_C(0x08000000);
+    const char *line="Native reader: controller pd 1.07",*wrapper="Native reader: start-up call through a wrapper";
+    const char *tolerated="Native reader: SDK pool 8C100020+15728640 ends 32 bytes past main RAM (1.01's last unit)";
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_heap_v201_allowed=true;
+    test_kui_early_sdk_allowed=true;test_kui_pd107_allowed=true;test_kui_pd107_ram_end_allowed=true;
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    pd107_wrapper_next=true;
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_READY);
+    CHECK(logged(line) && logged(wrapper) && strstr(log_text,line)<strstr(log_text,wrapper) && !stored_count());
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && !io.replays && logged(wrapper) && !stored_count());
+    /* With exit rule 21 and the RAM-end pool, as Godzilla's: READY with
+     * both lines, not stored. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit|ram_end);
+    CHECK(pd107_launch(boot,sizeof(boot),false,UINT32_C(0x8c100000),0x00f00000u,false,true)==NATIVE_CACHE_READY);
+    CHECK(logged("Native reader: exit rule family 21") && logged(wrapper) && logged(tolerated) &&
+        strstr(log_text,wrapper)<strstr(log_text,tolerated) && !stored_count());
+    pd107_wrapper_next=false;
+    /* A direct family-7 record: stored, no new line. */
+    allocator_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(pd107_launch(boot,sizeof(boot),false,0u,0u,false,false)==NATIVE_CACHE_READY);
+    CHECK(logged(line) && !logged(wrapper) && stored_count()==1u && pd107_stored_at(boot,sizeof(boot),false));
+    allocator_clear();
+    test_kui_exit_rule_bits=0u;
+    puts("PASS the wrapper form in the launch check: admitted with the new line after the controller's, "
+        "never stored (built again on each launch); a direct family-7 record stored as today");
+}
 #endif
 #ifndef KUI_GAMES_NATIVE_CACHE_TEST_MAIN
 #define KUI_GAMES_NATIVE_CACHE_TEST_MAIN main
@@ -2479,7 +2517,7 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     controller_tests();
 #endif
 #if NATIVE_REPEAT_PD107
-    pd107_tests();pd107_ram_end_tests();
+    pd107_tests();pd107_ram_end_tests();pd107_wrapper_tests();
 #endif
     stage_window_tests();
     uint8_t authored[1024];

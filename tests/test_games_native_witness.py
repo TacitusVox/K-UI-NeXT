@@ -174,6 +174,16 @@ def main():
     assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_PD107_RAM_END_ALLOWED=1", path.read_text(), flags=re.M)
             for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_PD107_RAM_END_ALLOWED" in path.read_text()} == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    # pd 1.07 round 4 (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3):
+    # v101_wrapper(), syMalloc 1.01's start-up call through the wrapper
+    # form, is in vmu_native_heap.c only, defined and called under
+    # KUI_NATIVE_PD107_DISCOVERY.
+    whole = {path.relative_to(ROOT).as_posix(): calls("v101_wrapper", path) for path in sources}
+    assert {name: count for name, count in whole.items() if count} == {"src/core/vmu_native_heap.c": 2}, whole
+    heap = re.sub(r"/\*.*?\*/", "", (ROOT / "src/core/vmu_native_heap.c").read_text(), flags=re.S)
+    for at in [match.start() for match in re.finditer(r"v101_wrapper\(", heap)]:
+        guard = heap.rindex("#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY", 0, at)
+        assert "#endif" not in heap[guard:at] and "#else" not in heap[guard:at]
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

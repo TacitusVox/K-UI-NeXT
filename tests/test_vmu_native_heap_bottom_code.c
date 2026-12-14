@@ -319,6 +319,89 @@ static void v101_scan(void) {
     h=v101_fixture(&s,UINT32_C(0x80000000),0u);
     CHECK(kui_vmu_native_heap_discover(data,n,s.load,&got)!=KUI_VMU_NATIVE_HEAP_FOUND);
     ++v101_checks;
+    /* A direct call is not the wrapper form. */
+    CHECK(!kui_vmu_native_heap_call_is_wrapper(&h,&call));++v101_checks;
+}
+/* The wrapper form (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3) on an
+ * authored caller and wrapper beside the authored module: the caller loads
+ * the wrapper's address into R2 and calls it, R4's ADD #32 in the delay
+ * slot; the wrapper stores five words, clears its table and tail-jumps
+ * through the slot. Each condition broken alone refuses. */
+#define W_ENTRY 0x380u
+static struct kui_vmu_native_heap wrapper_fixture(struct source *s) {
+    struct kui_vmu_native_heap h=v101_fixture(s,UINT32_C(0x80000000),0u);
+    static const uint16_t code[27]={
+        0xe600,0x2fe6,0xd30c,0x6e63,0x2342,0xd20c,0x2252,0xd10c,0x2162,0xd30c,0x2352,0xd20c,0x2262,
+        0x9117,0xd70c,0x7e01,0x6063,0x63ef,0x2762,0x3313,0x8172,0x8173,0x8ff7,0x7708,0xd308,0x432b,0x6ef6};
+    for(unsigned i=0;i<27u;i++)put16(s,s->load+W_ENTRY+2u*i,code[i]);
+    /* The five words at 8C100000, the count, the table at +20, the slot. */
+    for(unsigned i=0;i<5u;i++)put32(s,s->load+0x3b8u+4u*i,UINT32_C(0x8c100000)+4u*i);
+    put16(s,s->load+0x3ccu,0x1000u);put32(s,s->load+0x3d0u,UINT32_C(0x8c100014));
+    h.initializer_slot=s->load+0x3d4u;put32(s,h.initializer_slot,h.initializer);
+    /* The caller: R4 X, R1 minus the size, NEG R1,R5, the wrapper's address
+     * into R2 from its word, JSR @R2, ADD #32,R4. */
+    put16(s,s->load+0x40u,0xd407u);put32(s,s->load+0x60u,UINT32_C(0x8c3fffe0));
+    put16(s,s->load+0x42u,0xd108u);put32(s,s->load+0x64u,UINT32_C(0xfff00000));
+    put16(s,s->load+0x44u,0x651bu);
+    put16(s,s->load+0x46u,0xd208u);put32(s,s->load+0x68u,s->load+W_ENTRY);
+    put16(s,s->load+0x48u,0x420bu);put16(s,s->load+0x4au,0x7420u);
+    return h;
+}
+static bool wrapper_refused(struct source *s,const struct kui_vmu_native_heap *h) {
+    struct kui_vmu_native_heap_call call;++v101_checks;
+    return !v101_wrapper(s->data,0x1000u,h,W_ENTRY+0x30u,&call);
+}
+static void v101_wrapper_cases(void) {
+    static uint8_t data[0x20000];struct source s={data,sizeof(data),0u,0u,0u};
+    const size_t n=0x1000u;
+    struct kui_vmu_native_heap h=wrapper_fixture(&s),bad;struct kui_vmu_native_heap_call call;
+    const uint32_t slot_load=s.load+W_ENTRY+0x30u;
+    /* Proved, with the expected record; the slot's load is the record's. */
+    CHECK(wrapper_refused(&s,&h)==false);
+    CHECK(kui_vmu_native_heap_call_discover(data,n,&h,&call));
+    CHECK(call.load==slot_load && call.call==s.load+0x48u && call.return_pr==s.load+0x4cu &&
+        call.entry_begin==UINT32_C(0x8c400000) && call.entry_bytes==0x100000u);
+    CHECK(kui_vmu_native_heap_call_is_wrapper(&h,&call));
+    /* An RTS and its slot before the entry stand for the padding. */
+    put16(&s,s.load+W_ENTRY-4u,0x000bu);put16(&s,s.load+W_ENTRY-2u,0x0009u);
+    CHECK(!wrapper_refused(&s,&h));
+    /* 2. One halfword of the code (R4 stored where R5 is). */
+    h=wrapper_fixture(&s);put16(&s,s.load+W_ENTRY+0x14u,0x2342u);CHECK(wrapper_refused(&s,&h));
+    CHECK(!kui_vmu_native_heap_call_discover(data,n,&h,&call));
+    /* 3. The padding: an instruction runs into the entry. */
+    h=wrapper_fixture(&s);put16(&s,s.load+W_ENTRY-2u,0x0009u);CHECK(wrapper_refused(&s,&h));
+    /* 4. The words not consecutive; the table not after them; the count;
+     * the table reaching R4; the words inside the image. */
+    h=wrapper_fixture(&s);put32(&s,s.load+0x3c0u,UINT32_C(0x8c10000c));CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put32(&s,s.load+0x3d0u,UINT32_C(0x8c100018));CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x3ccu,0x0fffu);CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);
+    for(unsigned i=0;i<5u;i++)put32(&s,s.load+0x3b8u+4u*i,UINT32_C(0x8c3f8000)+4u*i);
+    put32(&s,s.load+0x3d0u,UINT32_C(0x8c3f8014));CHECK(wrapper_refused(&s,&h));
+    for(unsigned i=0;i<5u;i++)put32(&s,s.load+0x3b8u+4u*i,UINT32_C(0x8c3f7fe0)+4u*i);
+    put32(&s,s.load+0x3d0u,UINT32_C(0x8c3f7ff4));CHECK(!wrapper_refused(&s,&h));
+    for(unsigned i=0;i<5u;i++)put32(&s,s.load+0x3b8u+4u*i,s.load+0x800u+4u*i);
+    put32(&s,s.load+0x3d0u,s.load+0x814u);CHECK(wrapper_refused(&s,&h));
+    /* 5. A second word naming the entry, in another alias; its load into R4. */
+    h=wrapper_fixture(&s);put32(&s,s.load+0x700u,UINT32_C(0xac010380));CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x46u,0xd408u);put16(&s,s.load+0x48u,0x440bu);CHECK(wrapper_refused(&s,&h));
+    /* 6. A word naming the body, or the halfword before the entry; a MOVA
+     * into the body; a branch into the body; a MOV.W or a branch reaching
+     * the slot. */
+    h=wrapper_fixture(&s);put32(&s,s.load+0x700u,s.load+W_ENTRY+0x10u);CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put32(&s,s.load+0x700u,s.load+W_ENTRY-2u);CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x370u,0xc704u);CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x600u,0xaecdu);CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x370u,0x9130u);CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x370u,0xa030u);CHECK(wrapper_refused(&s,&h));
+    /* 7. R5 not a 32-byte multiple; R4 unknown. */
+    h=wrapper_fixture(&s);put32(&s,s.load+0x64u,UINT32_C(0xfff00010));CHECK(wrapper_refused(&s,&h));
+    h=wrapper_fixture(&s);put16(&s,s.load+0x40u,0x6473u);CHECK(wrapper_refused(&s,&h));
+    /* 8. The caller's window loads the allocator's slot (into R7). */
+    h=wrapper_fixture(&s);put16(&s,s.load+0x3eu,0xd7e5u);CHECK(wrapper_refused(&s,&h));
+    /* 1. The same image with a family-1 allocator: no wrapper. */
+    h=wrapper_fixture(&s);bad=h;bad.family=KUI_VMU_NATIVE_HEAP_TAIL32;CHECK(wrapper_refused(&s,&bad));
+    CHECK(!kui_vmu_native_heap_call_is_wrapper(&bad,&call));
 }
 #endif
 #endif
@@ -348,6 +431,7 @@ int main(int argc,char **argv) {
     v101();
 #if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY && KUI_VMU_NATIVE_HEAP_REVIEWED
     v101_scan();
+    v101_wrapper_cases();
 #endif
     printf("syMalloc 1.01: %u targeted cases\n",v101_checks);
 #endif

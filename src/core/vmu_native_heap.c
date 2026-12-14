@@ -500,6 +500,118 @@ static bool tail_initializer(const uint8_t *p,size_t n,const struct kui_vmu_nati
     return true;
 }
 #endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+/* syMalloc 1.01's start-up call through a leaf wrapper
+ * (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3): K-UI's record builder
+ * only. The caller loads the wrapper's address from one image word and
+ * calls it with JSR. The wrapper stores R4, R5, 0, R5 and 0 in five
+ * consecutive words, clears a table of 0x1000 eight-byte entries after
+ * them, then loads the allocator's slot into R3 and jumps there, popping
+ * R14 in the delay slot. It writes neither R4, R5 nor PR and leaves SP as
+ * it found it, so the initializer starts with the caller's values and
+ * returns to the caller. The call is proved one level up, as a direct call
+ * with the naming word in the slot's place; the reader's low hook still
+ * compares the game's real R4, R5 and PR with the record. target_load is
+ * the slot's one load, into R3. */
+static bool v101_wrapper(const uint8_t *p,size_t n,const struct kui_vmu_native_heap *h,
+    size_t target_load,struct kui_vmu_native_heap_call *out) {
+    /* From 0x30 bytes before the slot's load through R14's pop; the
+     * PC-relative loads' literal offsets masked. */
+    static const uint16_t code[]={
+        0xe600,0x2fe6,0xd300,0x6e63,0x2342,0xd200,0x2252,0xd100,0x2162,0xd300,0x2352,0xd200,0x2262,
+        0x9100,0xd700,0x7e01,0x6063,0x63ef,0x2762,0x3313,0x8172,0x8173,0x8ff7,0x7708,0xd300,0x432b,0x6ef6};
+    /* 1. The allocator is syMalloc 1.01. */
+    if(!KUI_VMU_NATIVE_HEAP_IS_V101(h->family) || target_load<0x34u || n-target_load<6u) return false;
+    const size_t start=target_load-0x30u;
+    /* 2. The code. */
+    for(size_t i=0;i<sizeof(code)/sizeof(code[0]);i++) {
+        uint16_t op=h16(p+start+2u*i);
+        if((code[i]>>12)==0xdu || (code[i]>>12)==9u) op&=0xff00u;
+        if(op!=code[i]) return false;
+    }
+    /* 3. No fall-through: two zero halfwords, or an RTS and its slot. */
+    if(!((h16(p+start-4u)==0u && h16(p+start-2u)==0u) || h16(p+start-4u)==0x000bu)) return false;
+    /* 4. Five consecutive words, the table after them, the count 0x1000;
+     * all in RAM above the image. */
+    static const uint8_t store_at[5]={4u,10u,14u,18u,22u},store_reg[5]={3u,2u,1u,3u,2u};
+    uint32_t word0=0,table;
+    for(unsigned i=0;i<5u;i++) {
+        uint32_t w;
+        if(!literal(p,n,h->load,start+store_at[i],store_reg[i],&w)) return false;
+        if(!i) word0=w;
+        else if(w!=word0+4u*i) return false;
+    }
+    if(!literal(p,n,h->load,start+28u,7u,&table) || table!=word0+20u) return false;
+    {
+        const uint32_t pool=h->load+(uint32_t)start+26u+4u+2u*(h16(p+start+26u)&255u);size_t slot;
+        if(!index(pool&~3u,h->load,n,4u,&slot) || h16(p+slot+(pool&2u))!=0x1000u) return false;
+    }
+    const uint32_t end=table+8u*0x1000u;
+    if(!span(word0,end-word0) || phys(word0)<phys(h->load)+n) return false;
+    /* 5 and 6. One image word names the entry, and none any other address
+     * of the wrapper or the two halfwords before it (in any RAM alias). One
+     * PC-relative load reads that word, into R0..R3. No MOVA reaches the
+     * wrapper or the slot; no MOV.W and no branch reaches the slot; no
+     * branch enters the wrapper but its own loop's. */
+    const uint32_t lo=h->load+(uint32_t)start,hi=h->load+(uint32_t)target_load+6u;
+    const uint32_t loop=h->load+(uint32_t)start+0x2cu;
+    size_t word=0;unsigned words=0;
+    for(size_t i=0;i+4u<=n;i+=4u) {
+        const uint32_t a=h32(p+i);
+        if(!span(a,2u) || phys(a)<phys(lo)-2u || phys(a)>=phys(hi)) continue;
+        if(phys(a)!=phys(lo)) return false;
+        word=i;++words;
+    }
+    if(words!=1u) return false;
+    size_t load=0;unsigned loads=0,reg=0;
+    for(size_t i=0;i+2u<=n;i+=2u) {
+        const uint16_t op=h16(p+i);const uint32_t pc=h->load+(uint32_t)i;int32_t disp;
+        if((op&0xf000u)==0xd000u && phys(((pc+4u)&~3u)+4u*(op&255u))==phys(h->load+(uint32_t)word)) {
+            load=i;reg=(op>>8)&15u;++loads;
+        }
+        if((op>>12)==9u && phys(pc+4u+2u*(op&255u))-phys(h->initializer_slot)<4u) return false;
+        if((op>>8)==0xc7u) {
+            const uint32_t address=((pc+4u)&~3u)+4u*(op&255u);
+            if((phys(address)>=phys(lo)-2u && phys(address)<phys(hi)) ||
+               phys(address)==phys(h->initializer_slot)) return false;
+        }
+        if((op>>12)==10u || (op>>12)==11u) disp=(int32_t)((op&4095u)^2048u)-2048;
+        else if((op>>8)==0x89u || (op>>8)==0x8bu || (op>>8)==0x8du || (op>>8)==0x8fu) disp=(int8_t)op;
+        else continue;
+        const uint32_t dest=pc+4u+2u*(uint32_t)disp;
+        if(phys(dest)-phys(h->initializer_slot)<4u) return false;
+        if(phys(dest)>=phys(lo)-2u && phys(dest)<phys(hi) && pc!=loop) return false;
+    }
+    if(loads!=1u || reg>3u) return false;
+    size_t call=0;
+    for(size_t c=load+2u;c<=load+16u && c+4u<=n;c+=2u) if(h16(p+c)==(0x400bu|(reg<<8))) {call=c;break;}
+    if(!call) return false;
+    /* 7. R4 and R5 from the caller's window, every start that resolves
+     * giving the same pair, on a record whose slot is the naming word and
+     * whose target is the entry. */
+    struct kui_vmu_native_heap via=*h;
+    via.initializer_slot=h->load+(uint32_t)word;via.initializer_target=lo;
+    bool resolved=false;uint32_t first=0,bytes=0;
+    for(size_t s=call<48u?0u:call-48u;s<=load;s+=2u) {
+        uint32_t f,b;
+        if(!call_expression(p,n,&via,s,load,call,reg,&f,&b)) continue;
+        if(resolved && (f!=first || b!=bytes)) return false;
+        first=f;bytes=b;resolved=true;
+    }
+    if(!resolved) return false;
+    /* 8. The caller's window does not load the allocator's slot. */
+    for(size_t s=call<48u?0u:call-48u;s<=call;s+=2u) {
+        const uint16_t op=h16(p+s);const uint32_t pc=h->load+(uint32_t)s;
+        if(((op&0xf000u)==0xd000u && phys(((pc+4u)&~3u)+4u*(op&255u))==phys(h->initializer_slot)) ||
+           ((op>>12)==9u && phys(pc+4u+2u*(op&255u))-phys(h->initializer_slot)<4u)) return false;
+    }
+    /* 9. The wrapper's stores lie below the pool. */
+    if(phys(end)>phys(first)) return false;
+    *out=(struct kui_vmu_native_heap_call){h->load+(uint32_t)target_load,h->load+(uint32_t)call,
+        h->load+(uint32_t)call+4u,first,bytes};
+    return true;
+}
+#endif
 static int call_discover(const void *image,size_t n,
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out REVIEWED_SKIP_PARAM) {
     if(!image || !out || !metadata(h) || !h->initializer_slot || n!=h->image_bytes ||
@@ -518,6 +630,15 @@ static int call_discover(const void *image,size_t n,
         if(reg==3u && tail_initializer(p,n,h,at,&tail)) {
             if(++found>1u)return -1;
             chosen=tail;continue;
+        }
+#endif
+#if defined(KUI_NATIVE_PD107_DISCOVERY) && KUI_NATIVE_PD107_DISCOVERY
+        /* syMalloc 1.01 through the wrapper form: one answer, as the tail
+         * rule's. The census below still holds the slot to this load. */
+        struct kui_vmu_native_heap_call wrapped;
+        if(reg==3u && v101_wrapper(p,n,h,at,&wrapped)) {
+            if(++found>1u)return -1;
+            chosen=wrapped;continue;
         }
 #endif
         for(size_t call=at+2u;call<=at+16u && call<n && n-call>=4u;call+=2u) {
