@@ -1,0 +1,6 @@
+# F-1 later kinds, round 2b spec: name, corpus folder, initializer, allocate, release, start-up call's return, pool
+# bytes (R5), second call's return, and the wait query the model returns 0 from at once (- for none). Read from each
+# program with heapcheck.c (outputs/heapcheck.txt) and dis.py. Roadsters' lease was measured by round 1's spec
+# (its outputs/leasecmp.jsonl); its second start is not reached by the model, so it is not run again here.
+169 169-6107174-COOL-BOARDERS-BURRRN 8c0a2188 8c0a2236 8c0a22e8 8c063220 e3c160 8c063356 -
+170 170-T36901M-COOL-BOARDERS-BURRRN 8c0c1008 8c0c10b6 8c0c1168 8c07bae0 e0eac0 8c07bc16 -

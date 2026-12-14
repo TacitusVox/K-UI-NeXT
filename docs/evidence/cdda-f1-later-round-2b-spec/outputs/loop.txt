@@ -1,0 +1,20 @@
+# Read by hand in round 2's dis.py (the stream-ports study's sh4dis.py), with python3 -I, on the originals in place.
+# Addresses and short facts only; no instruction stream. Spec 3.1.
+== 1018: the main loop (function 8C015760) and its flag 8C094D64
+the flag's address is loaded into R10 at 8C015786 (the loop's register for it); the flag is 0 in the file
+8C0157A0  the loop's top; 8C0157D2 calls 8C02B420, which loads the mode function 8C015B52 (8C02B42A)
+8C0157E0  R0 = 0, R3 = R0, TST R3,R3: the BF/S at 8C0157E6 (to 8C0157A0) is never taken
+8C0157E8  the BF/S's slot stores R0 (0) into the flag: it runs on every pass
+8C0157FE  calls 8C02CC8C; 8C015808 (the slot of BT/S 8C015806) stores its result into the flag
+          result 0: on to 8C01580E; nonzero: BRA 8C015B20 (8C01580A)
+8C015810  calls 8C026BC0; 8C015818 BF 8C0157A0 when the flag is nonzero
+8C01581C  calls 8C020BC0; 8C015822 BT 8C0157A0 only when it returns 0 (it returns 1 on every path, as read: flow.txt)
+8C015824  the rest of the pass; it reaches 8C015B44 (BRA at 8C015B1C)
+8C015B20  three calls of the release 8C0B17EC, then a call of 8C019D52; falls into 8C015B44
+8C015B44  reads the flag: nonzero, BRA 8C0157A0 (8C015B4E); zero, BRA 8C0157EA (the next pass, past the clear)
+so the loop's top is reached with the flag clear only at the first entry, or if 8C020BC0 returned 0
+== the routine's cell: every PC-relative load of its address, and what follows
+1018 cell 8C0D3758: 8C010106 (start-up code, read as the end of the area it zeroes), 8C0155E2 and 8C0155EE (start function), 8C015672 and 8C01567C (routine); each is followed by a read, none by a store
+1019 cell 8C0CD3D8: 8C010106, 8C015462, 8C01546E, 8C0154F2, 8C0154FC; the same
+169 cell 8C12E9B8: 8C010106, 8C0631FA, 8C063204 (the startup slot's function), 8C063330, 8C06333A (the routine); the same
+aligned words equal to each cell: two in 1018 and 1019 (the start-up code's literal, and one the start function and the routine share), three in 169 (the start-up code's, the function's and the routine's)

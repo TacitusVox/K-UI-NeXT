@@ -1,0 +1,4 @@
+$ compare426.py route426-base-ff8.jsonl <round 3's K-UI, word FFC003FF>
+READY before 195 after 195
+module words [('0xff8003ff', '0xffc003ff')]
+rows changed: 0 of 426

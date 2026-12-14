@@ -1,0 +1,60 @@
+== 1018
+initializer 8c0b168c: six instructions 741f d353 e6e0 d751 2469 d252 (DIRECT32 replay form: True)
+  copy cell 8cb7f4c0 (literal 00000150), begin cell 8cb7f4b8 (literal 0000014c), bytes cell 8cb7f4bc (literal 00000154)
+  +32 a095 (BRA to +160, the release), delay 6ef6; finish at +36: 000b 0009
+slot 8c0156b8 holds 8c0b168c; aligned words naming the slot: 0; words naming the initializer: 8c0156b8
+  load 8c0155f8 into r2; between: 20e9 3508 6403 1f03 75e0; JSR @r2 at 8c015604, delay 7420; return 8c015608
+  load 8c01568a into r3; between: 6403 3508 7420 2f02 75e0; JMP @r3 at 8c015696, delay 7f04
+routine 8c015670: 21 instructions, differing from the template at none
+  literals: cell 8c0d3758 and 8c0d3758; e0000000 80000000 0d000000; slot 8c0156b8 (load at 8c01568a)
+  the cell 8c0d3758 holds 8cbd0000 in the file: pool 8cbd0020 + 0042ffe0
+  aligned words naming the routine: 8c015bec
+    loaded at 8c015b62 into r13
+    JSR @r13 at 8c015c2a, delay 0009, return 8c015c2e
+    JSR @r13 at 8c015c5c, delay 0009, return 8c015c60
+    JSR @r13 at 8c015c7a, delay 0009, return 8c015c7e
+== 1019
+initializer 8c0ab30c: six instructions 741f d353 e6e0 d751 2469 d252 (DIRECT32 replay form: True)
+  copy cell 8cb77ac0 (literal 00000150), begin cell 8cb77ab8 (literal 0000014c), bytes cell 8cb77abc (literal 00000154)
+  +32 a095 (BRA to +160, the release), delay 6ef6; finish at +36: 000b 0009
+slot 8c015538 holds 8c0ab30c; aligned words naming the slot: 0; words naming the initializer: 8c015538
+  load 8c015478 into r2; between: 20e9 3508 6403 1f03 75e0; JSR @r2 at 8c015484, delay 7420; return 8c015488
+  load 8c01550a into r3; between: 6403 3508 7420 2f02 75e0; JMP @r3 at 8c015516, delay 7f04
+routine 8c0154f0: 21 instructions, differing from the template at none
+  literals: cell 8c0cd3d8 and 8c0cd3d8; e0000000 80000000 0d000000; slot 8c015538 (load at 8c01550a)
+  the cell 8c0cd3d8 holds 8cbc8600 in the file: pool 8cbc8620 + 004379e0
+  aligned words naming the routine: 8c015a4c
+    loaded at 8c0159e2 into r14
+    JSR @r14 at 8c015a8a, delay 0009, return 8c015a8e
+    JSR @r14 at 8c015aa4, delay 0009, return 8c015aa8
+    JSR @r14 at 8c015ac2, delay 0009, return 8c015ac6
+== 169
+initializer 8c0a2188: six instructions 741f d353 e6e0 d751 2469 d252 (DIRECT32 replay form: True)
+  copy cell 8c16e530 (literal 00000150), begin cell 8c16e528 (literal 0000014c), bytes cell 8c16e52c (literal 00000154)
+  +32 a095 (BRA to +160, the release), delay 6ef6; finish at +36: 000b 0009
+words naming the initializer: 8c063298 8c0633a4
+slot 8c063298 holds 8c0a2188; aligned words naming it: 0
+  load 8c063212 into r3; between: 3508 1f03 6403 75e0; JSR @r3 at 8c06321c, delay 7420; return 8c063220
+  function 8c0631e0; its words: 8c048468
+    loaded at 8c048426 into r14
+slot 8c0633a4 holds 8c0a2188; aligned words naming it: 0
+  load 8c063348 into r3; between: 3508 2f02 6403 75e0; JSR @r3 at 8c063352, delay 7420; return 8c063356
+  function 8c063326; its words: 8c04898c
+  loads the finish (initializer + 36) at 8c06332a
+    loaded at 8c048936 into r3
+cell 8c12e9b8 holds 8c1c3e80 in the file: pool 8c1c3ea0 + 00e3c160
+== 170
+initializer 8c0c1008: six instructions 741f d353 e6e0 d751 2469 d252 (DIRECT32 replay form: True)
+  copy cell 8c19bb70 (literal 00000150), begin cell 8c19bb68 (literal 0000014c), bytes cell 8c19bb6c (literal 00000154)
+  +32 a095 (BRA to +160, the release), delay 6ef6; finish at +36: 000b 0009
+words naming the initializer: 8c07bb58 8c07bc64
+slot 8c07bb58 holds 8c0c1008; aligned words naming it: 0
+  load 8c07bad2 into r3; between: 3508 1f03 6403 75e0; JSR @r3 at 8c07badc, delay 7420; return 8c07bae0
+  function 8c07baa0; its words: 8c05a448
+    loaded at 8c05a406 into r14
+slot 8c07bc64 holds 8c0c1008; aligned words naming it: 0
+  load 8c07bc08 into r3; between: 3508 2f02 6403 75e0; JSR @r3 at 8c07bc12, delay 7420; return 8c07bc16
+  function 8c07bbe6; its words: 8c05a9f0
+  loads the finish (initializer + 36) at 8c07bbea
+    loaded at 8c05a980 into r3
+cell 8c14dfac holds 8c1f1520 in the file: pool 8c1f1540 + 00e0eac0

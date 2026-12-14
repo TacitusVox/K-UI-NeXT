@@ -1,0 +1,6 @@
+base   src/core/vmu_native_heap.o                 code  26416 read-only   3202 data     0
+proto  src/core/vmu_native_heap.o                 code  27580 read-only   3548 data     0
+base   src/core/vmu_native_resolution_cache.o     code   8140 read-only     50 data     0
+proto  src/core/vmu_native_resolution_cache.o     code   8216 read-only     50 data     0
+base   src/apps/games_retail.o                    code  89260 read-only  30779 data     0
+proto  src/apps/games_retail.o                    code  89452 read-only  30911 data     0

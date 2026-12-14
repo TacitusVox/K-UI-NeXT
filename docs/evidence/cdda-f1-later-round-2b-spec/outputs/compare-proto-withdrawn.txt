@@ -1,0 +1,10 @@
+$ compare426.py route426-base-ff8.jsonl <prototype K-UI with KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0, word FFC003FF>
+READY before 195 after 195
+module words [('0xff8003ff', '0xffc003ff')]
+1018-T22901D-50-ROADSTERS: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+1019-T22901N-ROADSTERS-RC7: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+169-6107174-COOL-BOARDERS-BURRRN: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+rows changed: 3 of 426
