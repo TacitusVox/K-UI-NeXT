@@ -128,6 +128,25 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI, F-1 later kinds round 1: Star Wars Demolition on the console 14 December, e3690f642191 with 005d600b1889, 2026-12-14
+
+Seven slots from the CD music reader `005d600b1889`, K-UI `e3690f642191`
+([delivery](cdda-f1-later-round-1-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-1/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, K-UI admits the
+four programs whose file ends in the start-up stack's zero tail, by
+reviewed rows (reader bit 26). **Star Wars Demolition (PAL T13010D-05 and
+US T23003N) played with CD music** (72.2 s and 93.5 s; 12 and 9 rings run
+dry, 9.98 and 5.77 a minute). **Vigilante 8: Second Offense (PAL and US)
+stops** on the reader's page, fault code 5 at `8C0305F8` (value
+`AC0305FC`, expected `FFFFFFFF`), with no report saved: under diagnosis,
+not accepted. Controls: POD SpeedZone (US) played (43.9 s, 0 dry); Sega
+Extreme Sports (E) stopped once on the shelved 0x100 page (the same values
+as 11 December, on another reader) and played on its second launch
+(108.9 s, 1 dry). Not run: the games' own exit, saves. The owner accepted
+Star Wars Demolition ×2 as heard: "Yes to both questions, no need to wait
+for Fable".
+
 ## K-UI, pd 1.07 round 4: on the console 14 December, fb41effd8238 with 36dda6dc085a, 2026-12-14
 
 Two slots from the CD music reader `36dda6dc085a`, K-UI `fb41effd8238`

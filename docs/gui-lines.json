@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-f1tail1-14DEC2026-0328-CST-e3690f642191-005d600b1889.zip (14 December 2026, 03:28 CST), docs/cdda-f1-later-round-1-delivery.md: K-UI and the CD music reader 005d600b1889; the CART lease reader be05b52800ec retained on the card; CONTROL/ is fb41effd8238 with the reader 36dda6dc085a",
   "test": "F-1 later kinds round 1 (docs/cdda-f1-later-round-1-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; Vigilante 8: Second Offense (1399, 1400) and Star Wars Demolition (1232, 1233), whose file ends in its start-up stack's zero tail, newly admitted by the reviewed zero-tail rows (bit 26) with the CD music reader 005d600b1889, are expected to start with working controls; controls Sega Extreme Sports (E) and POD SpeedZone (US) as before; CART and Super Speed Racing keep the CART lease reader be05b52800ec",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id e3690f642191, in a clean worktree at e3690f64 (docs/evidence/cdda-f1-later-round-1/gui.sh); as fb41effd8238's recipe",
-  "seen": "not yet: no console log names e3690f642191",
+  "seen": "14 December 2026: the owner's STREAM.TXT (Star Wars Demolition PAL and US, which only e3690f642191 admits, slots 2 and 3; every slot names the reader 005d600b1889), docs/cdda-f1-later-round-1-delivery.md",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",

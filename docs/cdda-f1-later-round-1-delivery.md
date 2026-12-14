@@ -170,3 +170,11 @@ One independent read of the three source commits (`7c70ba7b`, `1465c372`, `005d6
 3. `src/apps/games_native_cache.inc:869`: the `!tail_row` store guard is only in the `NATIVE_REPEAT_EARLY_SDK` branch, not the `#else` at :873. The production K-UI builds with EARLY_SDK, so it is not affected.
 
 Spec 3.8 ("under seeds" read as "every seed that reaches the call"): the reader agrees, and notes it is weaker than F-1's 6 of 6. The reader ran the zero-tail program test, the start-row test and `test_native_top_stack.py` (pass); `run_native_exit_rules.sh` could not run there (no FatFs in that checkout), so it relied on the build's check 3.
+
+## Console result and acceptance, 14 December 2026
+
+Evidence: [console-2026-12-14](evidence/cdda-f1-later-round-1/console-2026-12-14/README.md). Every slot names the reader `005d600b1889`.
+
+- **Star Wars Demolition, PAL and US: play with CD music** (72.2 s, 12 run dry; 93.5 s, 9 run dry). **Accepted as heard, 14 December** (the owner: "Yes to both questions, no need to wait for Fable").
+- **Vigilante 8: Second Offense, PAL and US: stop** on the reader's page: fault code 5, at `8C0305F8`, value `AC0305FC`, expected `FFFFFFFF`, result `FFFFFFFD`; heap restarts 0; frame all zero; no report saved. Not accepted. A diagnosis (docs only) was started on the owner's go-ahead.
+- Controls: POD SpeedZone (US) played (43.9 s, 0 dry). Sega Extreme Sports (E) stopped once on the shelved 0x100 page with the same values as 11 December (GAME PR `8C16032A`), then played (108.9 s, 1 dry): its second occurrence, on a different reader; not caused by this round's change.
