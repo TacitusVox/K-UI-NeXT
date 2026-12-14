@@ -1,0 +1,39 @@
+patched godzilla monaco
+record 502: 1b872102c042b8a9d7529d570b3367b9b948c7f9a7418122163770c548361444
+record 753: 943ba4775eecbf2a30f08648c24d8e13d2a1d96020a4d57efe753e721be17561
+tools: admits emu_r3s lease_at_return route426_dump route_at_call stage_check 
+== 502: at the initializer's entry (8c0d1b74)
+  model: step 12575236 R4 8c3be060 R5 00c41fa0 PR 8c010222 SP 8c00f3b8 marks 0000; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  3 route admission (route_at_call): {"result":1,"structural":1,"extent":1354688,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c101048","eri_slot":"8c00f65c","previous":"8c1011dc","live_image_equals_file":false}
+  3 the interrupt table before the call: VBR 8c00f400, table copy (VBR+0x600) writes 1, ERI slot (VBR+0x25C) writes 1
+  2 the record (stage_check): {"stage_replay":true,"entry_phases":true,"release_head":true,"placed":true,"owner_stack":true,"tail_call":false,"driver_family":5,"heap_family":7,"heap_layout":4,"exit_family":21,"call":["8c0355d0","8c01021e","8c010222"],"r4_r5":["8c3be060","00c41fa0"],"pool":"8c3be080","coherence":true,"coherence_skipped_by_family":true,"unmapped_reads":0,"budget":0}
+  2 K-UI's admission for the packaged reader: 502.wire: exit family 21, extended proof 0, admitted as the combined reader 1, as another module 0
+== 502: at the call's return (8c010222) and after the stage's three calls
+  model: step 12575485; stage-window writes to the end of the calls ffffffff-00000000; low reader area writes ffffffff-00000000
+  call: {"call":1,"r0":"8c4050c0","call_steps":55}
+  call: {"call":2,"r0":"8c3be0a0","call_steps":50}
+  call: {"call":3,"r0":"600000f0","call_steps":59}
+  4 the lease (lease_at_return): {"family":7,"allocate":"8c0d1c1e","release":"8c0d1cda","pool":"8c3be080","pool_bytes":"00c41fa0","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00bfaf60","placeholder":"8c4050c0","bottom_placeholder":true,"payload":"8c3be0a0","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c3be080","lease_end":"8c4050a0"}
+  5 live comparisons at the return: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 268 2
+  5 live comparisons after the three calls: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true}
+== controls of the tools, on 502
+  the pool 32 bytes short -> bottom_fresh False
+  one changed byte in the allocator's live code -> heap_code False; lease tool at the return -> code_unchanged_at_return False
+  the record with one bit changed -> {"stage_replay":false}
+  the record replayed on 753's program -> {"stage_replay":false}
+  a stack outside both windows (8C7FF000) -> owner_stack False
+  the stage end moved up to the pool's begin (8C3BE080+0x200) -> placed False
+== 753: at the initializer's entry (8c15e868)
+  model: step 15760732 R4 8c4a2860 R5 00b5d7a0 PR 8c0f4820 SP 8c00f3b4 marks 0000; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  3 route admission (route_at_call): {"result":1,"structural":1,"extent":1678946,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c18293c","eri_slot":"8c00f65c","previous":"8c182ad0","live_image_equals_file":false}
+  3 the interrupt table before the call: VBR 8c00f400, table copy (VBR+0x600) writes 1, ERI slot (VBR+0x25C) writes 1
+  2 the record (stage_check): {"stage_replay":true,"entry_phases":true,"release_head":true,"placed":true,"owner_stack":true,"tail_call":false,"driver_family":5,"heap_family":7,"heap_layout":4,"exit_family":21,"call":["8c0f4814","8c0f481c","8c0f4820"],"r4_r5":["8c4a2860","00b5d7a0"],"pool":"8c4a2880","coherence":true,"coherence_skipped_by_family":true,"unmapped_reads":0,"budget":0}
+  2 K-UI's admission for the packaged reader: 753.wire: exit family 21, extended proof 0, admitted as the combined reader 1, as another module 0
+== 753: at the call's return (8c0f4820) and after the stage's three calls
+  model: step 15760981; stage-window writes to the end of the calls ffffffff-00000000; low reader area writes ffffffff-00000000
+  call: {"call":1,"r0":"8c4e98c0","call_steps":55}
+  call: {"call":2,"r0":"8c4a28a0","call_steps":50}
+  call: {"call":3,"r0":"600000f0","call_steps":59}
+  4 the lease (lease_at_return): {"family":7,"allocate":"8c15e912","release":"8c15e9ce","pool":"8c4a2880","pool_bytes":"00b5d7a0","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00b16760","placeholder":"8c4e98c0","bottom_placeholder":true,"payload":"8c4a28a0","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c4a2880","lease_end":"8c4e98a0"}
+  5 live comparisons at the return: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 268 2
+  5 live comparisons after the three calls: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true}
