@@ -187,6 +187,12 @@ though".
 - Godzilla Generations: Maximum Impact (J) is a different program, not
   in the 426 corpus: K-UI refused its CD music. Not part of this round.
 
+## Accepted, 14 December 2026
+
+The owner: "Yes accept it, and start the F-1 study on Opus max". K-UI
+`fb41effd8238` is accepted with the CD music reader `36dda6dc085a`
+([accepted-progress.md](accepted-progress.md)).
+
 ## Not established
 
 - Any console behaviour. The spec's section 10 stands.

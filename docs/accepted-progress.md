@@ -128,6 +128,24 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI, pd 1.07 round 4: on the console 14 December, fb41effd8238 with 36dda6dc085a, 2026-12-14
+
+Two slots from the CD music reader `36dda6dc085a`, K-UI `fb41effd8238`
+([delivery and result](cdda-early-sdk-pd107-round-4-delivery.md)). With CD
+music On, Background New (X) and Virtual VMU Off, K-UI now admits the last
+two pd 1.07 programs: Godzilla Generations (J), whose syMalloc 1.01
+start-up call goes through a wrapper, and Monaco Grand Prix Racing
+Simulation 2 (J), by layout rule D2 for family 5 and a reviewed start-up
+row. No other program's answer changes on the host. Both played with CD
+music (122.6 s and 60.5 s), none dry; Monaco 2's serial route was bound
+again twice with no refusal. Not run: the games' own exit, saves. The
+owner: "Yes accept it, and start the F-1 study on Opus max".
+**K-UI `fb41effd8238` is the accepted K-UI** (boot.kui and runtime.kui
+identical, SHA-256 `c7da5740ecbcf5ba8cc7576b96f0efa764d0a8dd1920a8d06a26352b792af717`,
+payload CRC32 `6E9593C4`); it supersedes `98e7183e1f40`. **`36dda6dc085a`
+stays the accepted CD music reader**, unchanged. The CART lease reader
+`be05b52800ec` stays accepted for CART and Super Speed Racing.
+
 ## CD music reader and K-UI, pd 1.07 round 3: on the console 13 December, 36dda6dc085a with 98e7183e1f40, 2026-12-13
 
 Seven slots from the CD music reader `36dda6dc085a`, K-UI `98e7183e1f40`
