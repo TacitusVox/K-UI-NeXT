@@ -128,6 +128,24 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI, F-1 later kinds round 2: on the console 14 December, 31305dc93085 with 76ed0379abc9, 2026-12-14
+
+Five slots from the CD music reader `76ed0379abc9`, K-UI `31305dc93085`
+([delivery](cdda-f1-later-round-2-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-2/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, K-UI admits the
+three programs that call their heap initializer a second time through a
+second slot (reviewed call rows, reader bit 24; the reader points the second
+slot at Unreal Tournament's accepted heap-restart handler). **Rippin'
+Riders (US), Snow Surfers (PAL) and Spec Ops II (PAL) played with CD
+music** (80.5 s, 18.2 s and 214.8 s; none dry); each got past its second
+heap start to the report save. Spec Ops II's music is quiet because of the
+game's own music level (CD mixers 6 of 15 at the save), not the reader.
+Controls: Spec Ops (US) and POD SpeedZone (US) played (61.6 s, 66.2 s;
+none dry). Not run: the games' own exit, saves. The owner: "Snow Surfers
+worked and I accept Round 2's results".
+**K-UI `31305dc93085` with the CD music reader `76ed0379abc9` is accepted.**
+
 ## K-UI, F-1 later kinds round 1: Star Wars Demolition on the console 14 December, e3690f642191 with 005d600b1889, 2026-12-14
 
 Seven slots from the CD music reader `005d600b1889`, K-UI `e3690f642191`
