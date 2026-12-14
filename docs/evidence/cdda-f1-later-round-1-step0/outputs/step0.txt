@@ -1,0 +1,59 @@
+word f80003ff -> fc0003ff
+record 1232: 77d6f4a29784656f65d3245e6aba596aaf136f4c59591ddf7ef449c1bb4c27cb
+record 1233: 0d92cbb9af1063e8ab28c9aea8171bd1ebe39695d58e76b510a00a1b7dd1f0ef
+record 1399: f01b1d33ab58bb4b23fcf3438d95d8284ddbe5ee9f4457b2e11b907a2b258a6c
+record 1400: c815e026aef01876342ac60974b245d852f29ceb12ff382e10b80ece4d1d3997
+model 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63 (generated source)
+tools: emu_r3s lease_at_return route_at_call stage_check 
+== 1399: at the initializer's entry (8c033adc)
+  model: step 2649123 R4 8c34e1c0 R5 00cade40 PR 8c05bace SP 8cffff8c marks 0000; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  3 route admission (route_at_call): {"zero_tail":true,"result":1,"structural":1,"extent":3400128,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c033884","eri_slot":"8c00f65c","previous":"8c033a18","live_image_equals_file":false}
+  3 the interrupt table before the call: VBR 8c00f400, table copy (VBR+0x600) writes 1, ERI slot (VBR+0x25C) writes 1
+  2 the record and the budget plan (stage_check): {"source":3531172,"zero_tail":true,"executable":3400128,"stage_replay":true,"owner_stack":false,"reserve_stack":true,"stack_rule":true,"entry_phases":true,"release_head":true,"placed":true,"tail_call":false,"driver_family":2,"heap_family":3,"heap_layout":2,"exit_family":7,"call":["8c05bac8","8c05baca","8c05bace"],"r4_r5":["8c34e1c0","00cade40"],"pool":"8c34e1c0","coherence":true,"coherence_skipped_by_family":true,"unmapped_reads":0,"budget":0}
+== 1399: at the call's return (8c05bace) and after the stage's three calls
+  model: step 2649367 SP 8cffff8c; stage-window writes to the end of the calls ffffffff-00000000; low reader area writes ffffffff-00000000
+  call: {"call":1,"r0":"8c395200","call_steps":53}
+  call: {"call":2,"r0":"8c34e1e0","call_steps":48}
+  call: {"call":3,"r0":"600000f0","call_steps":58}
+  4 the lease (lease_at_return): {"zero_tail":true,"executable":3400128,"owner_stack_today":false,"reserve_stack":true,"family":3,"allocate":"8c033b8a","release":"8c033c3c","pool":"8c34e1c0","pool_bytes":"00cade40","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00c66e00","placeholder":"8c395200","bottom_placeholder":true,"payload":"8c34e1e0","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c34e1c0","lease_end":"8c3951e0"}
+  5 live comparisons at the return: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 268 2
+  5 live comparisons after the three calls: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true}
+== 1400: at the initializer's entry (8c033adc)
+  model: step 2649123 R4 8c34dea0 R5 00cae160 PR 8c05bace SP 8cffff90 marks 0000; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  3 route admission (route_at_call): {"zero_tail":true,"result":1,"structural":1,"extent":3399328,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c033884","eri_slot":"8c00f65c","previous":"8c033a18","live_image_equals_file":false}
+  3 the interrupt table before the call: VBR 8c00f400, table copy (VBR+0x600) writes 1, ERI slot (VBR+0x25C) writes 1
+  2 the record and the budget plan (stage_check): {"source":3530372,"zero_tail":true,"executable":3399328,"stage_replay":true,"owner_stack":false,"reserve_stack":true,"stack_rule":true,"entry_phases":true,"release_head":true,"placed":true,"tail_call":false,"driver_family":2,"heap_family":3,"heap_layout":2,"exit_family":7,"call":["8c05bac8","8c05baca","8c05bace"],"r4_r5":["8c34dea0","00cae160"],"pool":"8c34dea0","coherence":true,"coherence_skipped_by_family":true,"unmapped_reads":0,"budget":0}
+== 1400: at the call's return (8c05bace) and after the stage's three calls
+  model: step 2649367 SP 8cffff90; stage-window writes to the end of the calls ffffffff-00000000; low reader area writes ffffffff-00000000
+  call: {"call":1,"r0":"8c394ee0","call_steps":53}
+  call: {"call":2,"r0":"8c34dec0","call_steps":48}
+  call: {"call":3,"r0":"600000f0","call_steps":58}
+  4 the lease (lease_at_return): {"zero_tail":true,"executable":3399328,"owner_stack_today":false,"reserve_stack":true,"family":3,"allocate":"8c033b8a","release":"8c033c3c","pool":"8c34dea0","pool_bytes":"00cae160","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00c67120","placeholder":"8c394ee0","bottom_placeholder":true,"payload":"8c34dec0","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c34dea0","lease_end":"8c394ec0"}
+  5 live comparisons at the return: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 268 2
+  5 live comparisons after the three calls: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true}
+== 1232: at the initializer's entry (8c0c1030)
+  model: step 4391477 R4 8c392bc0 R5 00c69440 PR 8c0c0890 SP 8cffff78 marks 0000; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  3 route admission (route_at_call): {"zero_tail":true,"result":1,"structural":1,"extent":3681216,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c02e9a0","eri_slot":"8c00f65c","previous":"8c02e484","live_image_equals_file":false}
+  3 the interrupt table before the call: VBR 8c00f400, table copy (VBR+0x600) writes 1, ERI slot (VBR+0x25C) writes 1
+  2 the record and the budget plan (stage_check): {"source":3812260,"zero_tail":true,"executable":3681216,"stage_replay":true,"owner_stack":false,"reserve_stack":true,"stack_rule":true,"entry_phases":true,"release_head":true,"placed":true,"tail_call":false,"driver_family":1,"heap_family":5,"heap_layout":3,"exit_family":4,"call":["8c0c088a","8c0c088c","8c0c0890"],"r4_r5":["8c392bc0","00c69440"],"pool":"8c392bc0","coherence":true,"coherence_skipped_by_family":false,"unmapped_reads":0,"budget":0}
+== 1232: at the call's return (8c0c0890) and after the stage's three calls
+  model: step 4391739 SP 8cffff78; stage-window writes to the end of the calls ffffffff-00000000; low reader area writes ffffffff-00000000
+  call: {"call":1,"r0":"8c3d9c00","call_steps":53}
+  call: {"call":2,"r0":"8c392be0","call_steps":48}
+  call: {"call":3,"r0":"600000f0","call_steps":58}
+  4 the lease (lease_at_return): {"zero_tail":true,"executable":3681216,"owner_stack_today":false,"reserve_stack":true,"family":5,"allocate":"8c0c1114","release":"8c0c11e0","pool":"8c392bc0","pool_bytes":"00c69440","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00c22400","placeholder":"8c3d9c00","bottom_placeholder":true,"payload":"8c392be0","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c392bc0","lease_end":"8c3d9be0"}
+  5 live comparisons at the return: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 270 2
+  5 live comparisons after the three calls: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true}
+== 1233: at the initializer's entry (8c0c13d0)
+  model: step 4391605 R4 8c392f80 R5 00c69080 PR 8c0c0c30 SP 8cffff78 marks 0000; stage-window writes ffffffff-00000000; low reader area writes ffffffff-00000000
+  3 route admission (route_at_call): {"zero_tail":true,"result":1,"structural":1,"extent":3682176,"extent_ok":true,"vbr":"8c00f400","plan_vbr":"8c00f400","common":"8c02e9a0","eri_slot":"8c00f65c","previous":"8c02e484","live_image_equals_file":false}
+  3 the interrupt table before the call: VBR 8c00f400, table copy (VBR+0x600) writes 1, ERI slot (VBR+0x25C) writes 1
+  2 the record and the budget plan (stage_check): {"source":3813220,"zero_tail":true,"executable":3682176,"stage_replay":true,"owner_stack":false,"reserve_stack":true,"stack_rule":true,"entry_phases":true,"release_head":true,"placed":true,"tail_call":false,"driver_family":1,"heap_family":5,"heap_layout":3,"exit_family":4,"call":["8c0c0c2a","8c0c0c2c","8c0c0c30"],"r4_r5":["8c392f80","00c69080"],"pool":"8c392f80","coherence":true,"coherence_skipped_by_family":false,"unmapped_reads":0,"budget":0}
+== 1233: at the call's return (8c0c0c30) and after the stage's three calls
+  model: step 4391867 SP 8cffff78; stage-window writes to the end of the calls ffffffff-00000000; low reader area writes ffffffff-00000000
+  call: {"call":1,"r0":"8c3d9fc0","call_steps":53}
+  call: {"call":2,"r0":"8c392fa0","call_steps":48}
+  call: {"call":3,"r0":"600000f0","call_steps":58}
+  4 the lease (lease_at_return): {"zero_tail":true,"executable":3682176,"owner_stack_today":false,"reserve_stack":true,"family":5,"allocate":"8c0c14b4","release":"8c0c1580","pool":"8c392f80","pool_bytes":"00c69080","placed":true,"code_unchanged_at_return":true,"bottom_fresh":true,"owner_stack":true,"preallocate":true,"empty_budget_plan":true,"bottom_code_valid":true,"lease_bytes":"00047000","placeholder_bytes":"00c22040","placeholder":"8c3d9fc0","bottom_placeholder":true,"payload":"8c392fa0","bottom_allocated":true,"lease_valid_with_release":true,"release_size_right":true,"bottom_code_valid_after":true,"bottom_ready":true,"lease_valid":true,"code_unchanged_after_calls":[true,true,true],"lease_begin":"8c392f80","lease_end":"8c3d9fa0"}
+  5 live comparisons at the return: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true} 270 2
+  5 live comparisons after the three calls: {"heap_code": true, "release_head": true, "exit_entries": true, "submit_head": true, "completion_slot": true}
