@@ -36,6 +36,9 @@
 #define kui_vmu_native_exit_discover_rules fake_second
 #define kui_vmu_native_exit_discover_proof fake_third
 #define kui_vmu_native_heap_discover_v201 fake_v201
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+#define kui_vmu_native_early_p2_form2_call fake_form2
+#endif
 #include "../src/core/vmu_native_resolution_cache.c"
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,18 +65,24 @@ static struct {
      * slot, the reviewed second heap start gives the call, and the row
      * stand-in gives one; how often the row was asked. */
     bool call_fails,no_slot,reviewed_gives,row_gives;unsigned row_calls;
+    /* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.3):
+     * an early P2 driver whose closed form holds (unless refused), and the
+     * closed form's output that differs from the record (1 to 6: none). */
+    bool form2,form2_refuses;unsigned form2_wrong;
 } io;
 static const uint32_t submit=UINT32_C(0x8c010100),initializer=UINT32_C(0x8c010200),release_at=UINT32_C(0x8c010300);
 bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
     struct kui_vmu_native_layout *l,const struct kui_sha256_prefix *source) {
     (void)source;
     *d=(struct kui_vmu_native_discovery){.version=KUI_VMU_NATIVE_DISCOVERY_VERSION,.bytes=sizeof(*d),
-        .family=io.deferred?KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1:KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,
+        .family=io.deferred||io.form2?KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1:KUI_VMU_NATIVE_FAMILY_UNIFORM_V1,
         .image_bytes=(uint32_t)n,.load_address=address,.requirements=KUI_VMU_NATIVE_REQUIREMENTS,
         .submit=submit,.gate_register=12u};
     hash(image,n,d->image_sha256);
     *l=(struct kui_vmu_native_layout){.version=KUI_VMU_NATIVE_LAYOUT_VERSION,.bytes=sizeof(*l),
         .rx_layout=KUI_VMU_NATIVE_RX_UNIFORM48,.inputs=1u,.initializer_call=address+0x80u+(io.deferred?44u:26u)};
+    /* The second form's Maple call: 0x28 bytes after the row's call. */
+    if(io.form2)l->initializer_call=address+0x90u+0x28u;
     return true;
 }
 #if KUI_NATIVE_LAYOUT_RULES
@@ -151,10 +160,21 @@ bool fake_start_row(const void *image,size_t n,const uint8_t sha256[32],const st
     uint8_t whole[32];hash(image,n,whole);
     CHECK(!memcmp(whole,sha256,32u) && h->initializer_slot);
     if(!io.row_gives)return false;
-    *c=(struct kui_vmu_native_heap_call){.load=load+0x90u-12u,.call=load+0x90u,.return_pr=load+0x94u,
+    *c=(struct kui_vmu_native_heap_call){.load=load+0x90u-(io.form2?2u:12u),.call=load+0x90u,.return_pr=load+0x94u,
         .entry_begin=UINT32_C(0x8c900000),.entry_bytes=0x200000u};
     return true;
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* The second form's closed form: the heap stand-in's slot and word, and the
+ * row stand-in's call and pool, one of them changed where asked. */
+bool fake_form2(const void *image,size_t n,const struct kui_vmu_native_discovery *d,uint32_t out[6]) {
+    (void)image;(void)n;
+    if(!io.form2 || io.form2_refuses || d->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1)return false;
+    const uint32_t f[6]={load+0x40u,0u,load+0x8eu,load+0x90u,UINT32_C(0x8c900000),0x200000u};
+    for(unsigned i=0;i<6u;i++)out[i]=f[i]+(io.form2_wrong==i+1u?32u:0u);
+    return true;
+}
+#endif
 bool fake_call(const void *image,size_t n,const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *c) {
     (void)image;(void)n;(void)h;
     if(io.call_fails)return false;
@@ -470,6 +490,31 @@ int main(void) {
             "the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; "
             "the flag reaches no pass; a row is a proof record");
     }
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    /* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.3,
+     * 3.4): for an early P2 driver whose call holds in closed form the row
+     * is asked; the record's slot, slot word, load, call and pool must be
+     * the closed form's, or the cache's discovery refuses. */
+    {
+        const uint32_t S=KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
+        memset(&io,0,sizeof(io));io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.first_passes=true;
+        io.call_fails=true;io.row_gives=true;io.form2=true;
+        CHECK(run(63u|P|S,&out) && io.row_calls==1u && proof_out && wire[20]==1u);
+        CHECK(out.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && out.call.load==load+0x8eu &&
+            out.call.call==load+0x90u && out.layout.initializer_call==load+0xb8u);
+        for(unsigned wrong=1u;wrong<=6u;wrong++) {
+            io.form2_wrong=wrong;io.row_calls=0u;
+            CHECK(!run(63u|P|S,&out) && io.row_calls==1u);
+        }
+        io.form2_wrong=0u;
+        /* Its closed form refused: early P2 as today, no row. */
+        io.form2_refuses=true;io.row_calls=0u;
+        CHECK(!run(63u|P|S,&out) && !io.row_calls);
+        memset(&io,0,sizeof(io));
+        puts("Exit rule builder: the second start-up form's row is asked where its closed form holds, and its "
+            "record must be the closed form's");
+    }
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
     /* The layout rules are asked for only with the proof's bit beside a rule
      * bit; the rule a pass applied comes out with the record, and none comes

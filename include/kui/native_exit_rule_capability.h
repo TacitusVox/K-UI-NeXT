@@ -117,6 +117,10 @@
 #ifndef KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED
 #define KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED 0
 #endif
+/* docs/cdda-f1-later-round-1b-spec.md 3.5: bit 23 of the same word says the
+ * reader replays an EARLY_P2 record of the second start-up form
+ * (KUI_NATIVE_EARLY_P2_FORM2). It is not an exit family. */
+#define KUI_NATIVE_EARLY_P2_FORM2_BIT 0x00800000
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>

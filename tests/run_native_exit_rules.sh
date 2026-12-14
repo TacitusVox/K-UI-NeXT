@@ -26,6 +26,11 @@
 #   call   the zero tail's state and KUI_NATIVE_HEAP_RESTART_CALL: K-UI's
 #          call rows and their launch check (docs/cdda-f1-later-round-2-spec.md
 #          3.2 to 3.4); the launch check's test sets the withdraw value itself
+#   form2  the call state and KUI_NATIVE_EARLY_P2_FORM2: the second start-up
+#          form (docs/cdda-f1-later-round-1b-spec.md 3.2 to 3.4); its own
+#          test runs in every state, and with KUI_TEST_V8_J, KUI_TEST_V8_PAL,
+#          KUI_TEST_V8_US, KUI_TEST_MDK2_PAL and KUI_TEST_MDK2_US (paths to
+#          the originals' 1ST_READ.BIN) on the originals as well
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -39,7 +44,7 @@ cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/v
  src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
  src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules layout heap early pd107 ramend zerotail call; do
+for state in off forms rules layout heap early pd107 ramend zerotail call form2; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
@@ -59,11 +64,15 @@ for state in off forms rules layout heap early pd107 ramend zerotail call; do
     call) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
  -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
  -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1" ;;
+    form2) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1" ;;
     esac
-    # The call state is the zero tail's with the call rows: every test the
-    # zero tail's state runs, it runs.
+    # The call state is the zero tail's with the call rows, and the form2
+    # state the call state's with the second start-up form: every test the
+    # zero tail's state runs, they run.
     tail=0
-    case $state in zerotail|call) tail=1 ;; esac
+    case $state in zerotail|call|form2) tail=1 ;; esac
     # With the zero tail, K-UI's rows (vmu_native_heap.c) take the zero
     # tail's check and the SHA-256: each program built with them links both.
     tail_hash=;tail_check=
@@ -105,6 +114,13 @@ for state in off forms rules layout heap early pd107 ramend zerotail call; do
         tests/test_games_native_cache_hint.c $cache src/core/hash.c src/core/data.c \
         src/core/game_launch_settings.c src/core/game_ram_patches.c -o "$out/test-games-native-cache-hint"
     "$out/test-games-native-cache-hint"
+    # The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2, 3.3):
+    # with the switch its cases, without it today's answers.
+    $cc $passive $flags tests/test_native_early_p2_form2.c src/core/vmu_native_program.c src/core/vmu_native_layout.c \
+        src/core/vmu_native_heap.c src/core/vmu_native_exit.c src/core/vmu_native_patch.c \
+        src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/hash.c src/core/data.c \
+        -o "$out/test-early-p2-form2"
+    "$out/test-early-p2-form2"
     if [ $tail = 1 ]; then
         # The zero tail's check (docs/cdda-f1-later-round-1-spec.md 3.3) on
         # its authored image: each condition broken alone refuses.

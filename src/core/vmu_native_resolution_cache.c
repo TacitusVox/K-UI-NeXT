@@ -194,12 +194,30 @@ static bool early_startup_schema(const struct kui_vmu_native_resolution *r) {
     const struct kui_vmu_native_discovery *d=&r->driver;
     if(d->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1)return true;
     const uint32_t target=r->layout.initializer_call,call=r->call.call;
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    /* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.3). */
+    if(r->heap.initializer_slot && call>=d->load_address && call-d->load_address>=0x6au &&
+       r->call.load==call-2u && r->call.return_pr==call+4u)
+        return target>=d->load_address && target-d->load_address<=d->image_bytes-4u &&
+            target>=call && target-call==0x28u;
+#endif
     if(!r->heap.initializer_slot || call<d->load_address || call-d->load_address<82u ||
        r->call.load!=call-12u || r->call.return_pr!=call+4u)return false;
     /* Both calls and their delay slots must lie in the verified executable. */
     return target>=d->load_address && target-d->load_address<=d->image_bytes-4u &&
         ((target>=call && target-call==26u) || kui_vmu_native_deferred_maple_startup(d->family,call,target));
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* The record's slot and heap call are the second start-up form's, in closed
+ * form from the image (docs/cdda-f1-later-round-1b-spec.md 3.3). */
+static bool early_p2_form2_call_valid(const void *image,size_t n,const struct kui_vmu_native_resolution *r) {
+    uint32_t f[6];
+    return kui_vmu_native_early_p2_form2_call(image,n,&r->driver,f) &&
+        r->heap.initializer_slot==f[0] && r->heap.initializer_target==f[1] &&
+        r->call.load==f[2] && r->call.call==f[3] && r->call.return_pr==f[3]+4u &&
+        r->call.entry_begin==f[4] && r->call.entry_bytes==f[5];
+}
+#endif
 static bool schema(const struct kui_vmu_native_resolution *r) {
     const struct kui_vmu_native_discovery *d=&r->driver;
     return d->version==KUI_VMU_NATIVE_DISCOVERY_VERSION && d->bytes==sizeof(*d) &&
@@ -349,7 +367,14 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
      * the proof pass. */
     const bool rows_asked=start_rows && (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+        /* or the second start-up form's, whose call is proved again in
+         * closed form (docs/cdda-f1-later-round-1b-spec.md 3.4) */
+        (r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 ||
+         kui_vmu_native_early_p2_form2_call(image,n,&r->driver,(uint32_t[6]){0}));
+#else
         r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+#endif
     bool row=false;
 #endif
 #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
@@ -411,6 +436,10 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #endif
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call)) return false;
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u &&
+       !early_p2_form2_call_valid(image,n,r)) return false;
+#endif
     const struct kui_vmu_native_patch_window windows[]={
         {r->driver.submit,12u},{r->heap.initializer,12u},{r->heap.release,20u}};
 #if KUI_NATIVE_EXIT_RULES
@@ -557,6 +586,10 @@ static bool replay_sdk_roles(const void *image,size_t n,const struct kui_vmu_nat
        !kui_vmu_native_heap_call_is_tail(&r->heap,&r->call))return true;
     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call))return false;
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u)
+        return early_p2_form2_call_valid(image,n,r);
+#endif
     struct kui_vmu_native_heap_call call;
     return kui_vmu_native_heap_call_discover(image,n,&r->heap,&call) && !memcmp(&call,&r->call,sizeof(call));
 }

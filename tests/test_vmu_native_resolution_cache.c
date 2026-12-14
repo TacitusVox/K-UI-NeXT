@@ -666,9 +666,99 @@ static void generic_actual_tests(const char *path) {
         fresh.layout.rx_layout,fresh.layout.inputs,fresh.exits.family,n,program_bytes,n-program_bytes,source_hex,program_hex);
     free(image);
 }
+/* The second start-up form's record (docs/cdda-f1-later-round-1b-spec.md
+ * 3.3 and 3.4): a family 3 record whose load is 2 bytes before its call and
+ * whose Maple call is 0x28 bytes after it. Only the build with
+ * KUI_NATIVE_EARLY_P2_FORM2 has the shape; every other build refuses it. */
+static void form2_record(struct kui_vmu_native_resolution *r,const uint8_t *image,size_t n) {
+    mock(image,n,r);direct_record(r);r->driver.family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
+    r->call.call=load+0x80u;r->call.load=r->call.call-2u;r->call.return_pr=r->call.call+4u;
+    r->layout.initializer_call=r->call.call+0x28u;
+}
+static void form2_schema_tests(void) {
+    uint8_t image[1024],wire[1024],pin[32];
+    for(unsigned i=0;i<sizeof(image);i++)image[i]=(uint8_t)(i*17u+1u);
+    struct kui_vmu_native_resolution source,out;
+    form2_record(&source,image,sizeof(image));
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)) && get32(wire+20u)==1u);
+    /* The authored image has no start-up: the replay proves the call again
+     * and refuses. */
+    CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+    CHECK(!replay(image,sizeof(image),load,wire,sizeof(wire),pin,&out));
+    /* The shape, each part wrong alone. */
+    for(unsigned wrong=0;wrong<6u;wrong++) {
+        form2_record(&source,image,sizeof(image));
+        if(wrong==0u)source.layout.initializer_call-=2u;
+        if(wrong==1u)source.layout.initializer_call+=2u;
+        if(wrong==2u)source.call.return_pr+=2u;
+        if(wrong==3u) {source.call.call=load+0x68u;source.call.load=source.call.call-2u;
+            source.call.return_pr=source.call.call+4u;source.layout.initializer_call=source.call.call+0x28u;}
+        if(wrong==4u)source.heap.initializer_slot=0u;
+        if(wrong==5u) {source.call.call=load+(uint32_t)sizeof(image)-0x28u;source.call.load=source.call.call-2u;
+            source.call.return_pr=source.call.call+4u;source.layout.initializer_call=source.call.call+0x28u;}
+        memset(wire,0xa5,sizeof(wire));
+        CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
+    }
+#else
+    CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
+    (void)pin;(void)out;
+#endif
+    /* The first form's shape, as before. */
+    form2_record(&source,image,sizeof(image));source.call.load=source.call.call-12u;
+    source.layout.initializer_call=source.call.call+26u;
+    CHECK(kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
+    source.layout.initializer_call=source.call.call+0x28u;
+    CHECK(!kui_vmu_native_resolution_cache_encode(&source,wire,sizeof(wire)));
+}
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* Vigilante 8: Second Offense's originals, where given (KUI_TEST_V8_PAL,
+ * KUI_TEST_V8_US; read in place, never kept): the record over the zero
+ * tail's prefix is family 3 with the closed form's call, and the replay
+ * refuses each of its slot, slot word, load, call, return and pool changed. */
+static void form2_actual_tests(const char *env,size_t prefix,uint32_t pool,uint32_t pool_bytes) {
+    const char *path=getenv(env);if(!path || !*path)return;
+    FILE *f=fopen(path,"rb");CHECK(f);CHECK(!fseek(f,0,SEEK_END));long length=ftell(f);
+    CHECK(length>0 && (size_t)length>prefix);rewind(f);
+    uint8_t *image=malloc((size_t)length);CHECK(image);CHECK(fread(image,1,(size_t)length,f)==(size_t)length);CHECK(!fclose(f));
+    struct kui_vmu_native_resolution fresh,out;uint8_t wire[1024],other[1024],pin[32],whole[32];bool proof=false;
+    struct kui_sha256_prefix marks={0};kui_sha256_prefix_hash(&marks,image,prefix,whole);
+    CHECK(kui_vmu_native_resolution_cache_build_proof(image,prefix,load,wire,sizeof(wire),&fresh,&marks,
+        63u|KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF|KUI_VMU_NATIVE_RESOLUTION_START_ROWS,&proof));
+    kui_sha256_prefix_free(&marks);
+    CHECK(get32(wire+20u)==1u && fresh.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1);
+    CHECK(fresh.call.load==UINT32_C(0x8c05bac8) && fresh.call.call==UINT32_C(0x8c05baca) &&
+        fresh.call.return_pr==UINT32_C(0x8c05bace) && fresh.layout.initializer_call==UINT32_C(0x8c05baf2));
+    CHECK(fresh.call.entry_begin==pool && fresh.call.entry_bytes==pool_bytes);
+    CHECK(fresh.heap.initializer_slot==UINT32_C(0x8c05bbf4) && fresh.heap.initializer_target==UINT32_C(0x8c033adc));
+    CHECK(kui_vmu_native_resolution_cache_record_digest(wire,sizeof(wire),pin));
+    CHECK(replay(image,prefix,load,wire,sizeof(wire),pin,&out) && !memcmp(&fresh,&out,sizeof(out)));
+    for(unsigned wrong=0;wrong<7u;wrong++) {
+        struct kui_vmu_native_resolution bad=fresh;
+        if(wrong==0u)bad.heap.initializer_slot+=4u;
+        if(wrong==1u)bad.heap.initializer_target+=4u;
+        if(wrong==2u)bad.call.load-=2u;
+        if(wrong==3u) {bad.call.call+=2u;bad.call.load+=2u;bad.call.return_pr+=2u;}
+        if(wrong==4u)bad.call.return_pr+=2u;
+        if(wrong==5u)bad.call.entry_begin+=32u;
+        if(wrong==6u)bad.call.entry_bytes-=32u;
+        memset(other,0xa5,sizeof(other));
+        if(!kui_vmu_native_resolution_cache_encode(&bad,other,sizeof(other)))continue;
+        CHECK(kui_vmu_native_resolution_cache_record_digest(other,sizeof(other),pin));
+        CHECK(!replay(image,prefix,load,other,sizeof(other),pin,&out));
+    }
+    printf("  Second start-up form: %s record %08x/%08x pool %08x + %08x replays; each field changed is refused\n",
+        env,fresh.call.load,fresh.call.call,fresh.call.entry_begin,fresh.call.entry_bytes);
+    free(image);
+}
+#endif
 int main(int argc,char **argv) {
     CHECK(argc>=1);codec_and_trust_tests();direct_codec_tests();fresh_hash_replay_tests();tail_codec_tests();
-    exit_rule_form_tests();
+    exit_rule_form_tests();form2_schema_tests();
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    form2_actual_tests("KUI_TEST_V8_PAL",3400128u,UINT32_C(0x8c34e1c0),UINT32_C(0x00cade40));
+    form2_actual_tests("KUI_TEST_V8_US",3399328u,UINT32_C(0x8c34dea0),UINT32_C(0x00cae160));
+#endif
     if(argc>=2 && strcmp(argv[1],"--generic")) actual_tests(argv[1]);
     for(int i=2;i<argc;i++) generic_actual_tests(argv[i]);
     printf("Native complete resolution cache: %u checks passed%s\n",checks,argc>=2?" including actual images, stale/forged records and first-build mutations":"");

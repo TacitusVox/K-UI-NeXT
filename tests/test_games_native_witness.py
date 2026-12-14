@@ -77,12 +77,20 @@ def main():
 
     # The discovery's site table is `words`, and the launcher's is the same, in
     # order. Its other three tables belong to startup_p2_at, a later step that
-    # accepts no site. A fifth table is a new family.
+    # accepts no site. The fifth, `form2`, is the second start-up form's
+    # (docs/cdda-f1-later-round-1b-spec.md 3.2): it belongs to
+    # startup_p2_form2_at, a later step that accepts no site either. A sixth
+    # table is a new family.
     assert core.count("struct witness {int16_t offset;uint16_t value;};") == 1
-    assert re.findall(r"static const struct witness (\w+)\[\]", core) == ["words", "w", "ordinary", "extended"], \
-        "another witness table: a new family?"
+    assert re.findall(r"static const struct witness (\w+)\[\]", core) == \
+        ["words", "w", "ordinary", "extended", "form2"], "another witness table: a new family?"
     later = core[core.index("static bool startup_p2_at("):]
     assert all(later.count(f"static const struct witness {name}[]") == 1 for name in ("w", "ordinary", "extended"))
+    form2 = core[core.index("static const struct witness form2[]"):]
+    assert form2.index("static bool startup_p2_form2_at(") < form2.index("static int startup_p2(") and \
+        not re.search(r"\bform2\s*\[", core[:core.index("static const struct witness form2[]")]) and \
+        not re.search(r"\bform2\s*\[", core[core.index("static bool sdk_at("):core.index("static bool wrapper_at(")]), \
+        "the second start-up form's table is read before its matcher or by sdk_at"
     assert len(re.findall(r"\bwords\s*[\[)]", core)) == 5 and not re.search(r"\bwords\s*[\[)]", later), \
         "the site table is read outside sdk_at"
     words = table(core, "static const struct witness words[]")

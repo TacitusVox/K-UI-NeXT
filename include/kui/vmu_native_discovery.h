@@ -179,4 +179,15 @@ bool kui_vmu_native_early_p2_calls_valid(const void *image,size_t bytes,
  * Cache and stage admission later require both independently bound calls. */
 bool kui_vmu_native_early_p2_layout_call_valid(const void *image,size_t bytes,
     const struct kui_vmu_native_discovery *,uint32_t maple_call);
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2): where
+ * the driver is EARLY_P2 and its one start-up is that form, its heap call in
+ * closed form: out[0] the slot (the literal its JSR's register loads), out[1]
+ * the slot's word, out[2] the load, out[3] the JSR, out[4] the pool's first
+ * byte (R4 after the delay slot), out[5] its bytes (R5), from the end cell's
+ * word in the image. The load is the slot's only PC-relative consumer and no
+ * image word names the slot. False for the first form and for any refusal. */
+bool kui_vmu_native_early_p2_form2_call(const void *image,size_t bytes,
+    const struct kui_vmu_native_discovery *,uint32_t out[6]);
+#endif
 #endif
