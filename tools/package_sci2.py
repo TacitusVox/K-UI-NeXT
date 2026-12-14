@@ -67,21 +67,27 @@ def sample():
 
 def instructions(build):
     return f"""K-UI SCI2 by TacitusVox | experimental build {build}
-SCI2 memory and latency benchmark with automatic TXT capture.
+SCI2 adaptive gap test with automatic TXT capture.
 
-1. Use the same spare exFAT card as the first test. Keep your regular
+1. Use the spare FAT32 card from the first test. Keep your regular
    K-UI and games card aside. The benchmark replaces both GUI files.
 2. On a prepared SCI2 card replace only KUI/boot.kui and KUI/runtime.kui.
    Keep KUI/SCI2/SAMPLE.BIN and your old reports. On an empty spare card
    extract the whole ZIP to the root. The 1 MiB sample must be contiguous.
 3. With the Dreamcast off, fit the test card in the SCI adapter, remove
    other storage adapters and insert the existing K-UI boot CD. Cold boot.
-4. Confirm Memory test and build {build}. No buttons needed. Wait through
+4. Confirm Gap test and build {build}. No buttons needed. Wait through
    72 passes until Saved and a filename appear. Power off before removing
-   the card. Send that one TXT from KUI/SCI2. With EXFAT-0001.TXT already
-   present this will normally be EXFAT-0002.TXT. No FAT32 run is needed.
+   the card. Send that one TXT from KUI/SCI2. With FAT32-0001.TXT already
+   present this will normally be FAT32-0002.TXT. No exFAT run is needed.
 
 Reading the results
+
+The driver learns the gap between SD frames on each card. For 4 to 7 fill
+bytes it allows more room per frame in the same buffers. EndCap is the burst
+limit after learning. DMA_retry counts two-block rereads of a truncated last
+frame. Check Recovery_PIO for blocks that needed programmed reads. Planned
+one-block tails are counted separately. All retries are timed and CRC checked.
 
 Each cap is the maximum number of 512-byte payload blocks in one DMA burst.
 0 is the existing K-UI synchronous reader. 128 repeats the full SCI2 control.
@@ -129,14 +135,14 @@ def package(elf, dist):
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
              "Keep previous SCI2 reports. Use a dedicated test card.",
-             "Changed from 8b9490144b94: both GUI aliases, README.txt and this inventory.",
+             "Changed from 85a6c5b5798c: both GUI aliases, README.txt and this inventory.",
              "Unchanged: KUI/SCI2/SAMPLE.BIN and all license files.",
              "Package files (SHA-256, bytes, path) plus INVENTORY.txt"]
     lines.extend(f"{sha256(data).hexdigest()}  {len(data):8d}  {path}" for path, data in files.items())
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    name = f"KUI-SCI2-Memory-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
+    name = f"KUI-SCI2-Gaps-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:
         archive = Path(tmp) / name

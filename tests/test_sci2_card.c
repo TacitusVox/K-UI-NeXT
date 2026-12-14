@@ -160,7 +160,9 @@ static void address_tests(void) {
     assert(!memcmp(dst, src, 512) && !p.selected && p.trailing == 2);
 
     for (unsigned version = 1; version <= 2; ++version) {
+        c.wide_gap = true;
         assert(init(&p, &c, version == 2, false, sc, false) == SCI2_OK);
+        assert(!c.wide_gap);
         assert(!c.block_addressed && c.blocks == 0x4d8u * 256);
         assert(sci2_read_pio(&c, c.blocks - 1, 2, dst) == SCI2_RANGE);
         cmd(&p, 17, 0x1234 * 512, 0);

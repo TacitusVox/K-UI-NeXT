@@ -30,6 +30,7 @@ struct sci2_card {
     struct sci2_io io;
     uint64_t blocks;
     bool ready, block_addressed, active, poisoned;
+    bool wide_gap; /* Learned from this card's CMD18 frames. Cleared by init. */
 };
 
 /* Zero-initialize descriptors before first use. All calls require exclusive

@@ -21,7 +21,11 @@ struct sci2_reader {
     /* Last request. pio_blocks includes planned tails and short-capture
      * recovery. A tail can include the reserved final block on the card. */
     uint32_t bursts, pio_blocks, tail_blocks, max_gap;
+    uint32_t dma_retries; /* Included in bursts. Each covers the final two blocks. */
 };
+
+/* Effective burst ceiling for a prepared reader on this card. */
+uint32_t sci2_burst_limit(const struct sci2_reader *reader, const struct sci2_card *card);
 
 /* Prepare only while idle. Supply separate 32-byte-aligned storage of at
  * least SCI2_SLOT_BYTES(blocks) bytes for the two DMA slots, blocks 2..128.

@@ -18,9 +18,13 @@ struct model {
     uint32_t sector, arg, left, index, gap, fill, size, test_lba;
     unsigned begins, stops, starts, finishes, cmd, response;
     bool selected, streaming, moving, check_overlap;
-    uint8_t *wire, *last;
+    uint8_t *wire;
     uint16_t crc;
-    enum fault fault;
+    enum fault fault, retry_fault;
+    /* Optional DMA-only schedule checks, including addresses of repairs. */
+    const struct sci2_card *card;
+    uint32_t next_lba, remaining, slot_end[2];
+    unsigned wide_limit, retries;
 };
 
 static uint8_t value(uint32_t lba, unsigned offset) {
@@ -98,10 +102,36 @@ static bool byte(void *ctx, uint8_t tx, uint8_t *rx) {
 static bool start(void *ctx, uint8_t *wire, uint32_t size) {
     struct model *m = ctx;
     assert(m->selected && m->streaming && !m->moving && m->index == 1);
-    assert(wire != m->last && !((uintptr_t)wire % 32) && !(size % 32));
+    assert(!((uintptr_t)wire % 32) && !(size % 32));
     uint32_t stride = SCI2_CAPTURE_BYTES(reader.burst_blocks);
-    assert(wire == slots + (m->starts % 2) * stride);
     assert(size <= stride && size >= 1028);
+    unsigned slot = (m->starts - m->retries) % 2;
+    if (m->card && m->sector < m->next_lba) {
+        /* Only a two-block repair can reuse an earlier slot. */
+        slot = wire == slots ? 0 : 1;
+        assert(m->card->wide_gap && size == SCI2_CAPTURE_BYTES(2));
+        assert(m->sector + 2 == m->slot_end[slot]);
+        m->slot_end[slot] = 0;
+        ++m->retries;
+        m->fault = m->retry_fault;
+        m->test_lba = m->sector + 1;
+    } else if (m->card) {
+        bool wide = m->card->wide_gap;
+        uint32_t n = wide ? m->wide_limit : reader.burst_blocks;
+        assert(sci2_burst_limit(&reader, m->card) == n);
+        if (n > m->remaining) n = m->remaining;
+        if (wide && n > 2 && m->remaining == n + 1) --n;
+        assert(n >= 2 && m->sector == m->next_lba);
+        if (!wide || n <= 13) assert(size == SCI2_CAPTURE_BYTES(n));
+        else assert(size >= 514 + (n - 1) * 522);
+        /* Even with no fill, the two overrun bytes must leave the one
+         * reserved following sector incomplete. */
+        assert(size + 2 < 514 + n * 515);
+        m->remaining -= n;
+        m->next_lba += n;
+        m->slot_end[slot] = m->next_lba;
+    }
+    assert(wire == slots + slot * stride);
     if (m->fault == NO_ARM) return false;
     ++m->starts;
     m->moving = true;
@@ -129,7 +159,6 @@ static enum sci2_result finish(void *ctx) {
     }
     (void)next(m);
     (void)next(m);
-    m->last = m->wire;
     return SCI2_OK;
 }
 
@@ -158,6 +187,52 @@ static void good(uint32_t lba, uint32_t n, unsigned gap, unsigned tail, unsigned
         assert(output[1 + i] == value(lba + i / 512, i % 512));
 }
 
+static void dma_read(struct sci2_card *c, unsigned limit, uint32_t lba, unsigned n,
+                     unsigned gap, unsigned retries) {
+    struct model *m = c->io.ctx;
+    *m = (struct model){.card = c, .gap = gap, .next_lba = lba,
+                        .remaining = n, .wide_limit = limit};
+    memset(output, 0xaa, n * 512 + 2);
+    assert(sci2_read(&reader, c, lba, n, output + 1) == SCI2_OK);
+    assert(!m->remaining && m->begins == m->starts && m->starts == m->finishes);
+    assert(m->stops == m->starts && reader.bursts == m->starts);
+    assert(m->retries == retries && reader.dma_retries == retries);
+    assert(reader.max_gap == gap && !reader.pio_blocks && !reader.tail_blocks);
+    assert(!c->active && !c->poisoned && !m->moving && !m->selected && !m->streaming);
+    assert(c->ready);
+    assert(output[0] == 0xaa && output[n * 512 + 1] == 0xaa);
+    for (uint32_t i = 0; i < n * 512; ++i)
+        assert(output[1 + i] == value(lba + i / 512, i % 512));
+}
+
+static void card_gaps(unsigned limit) {
+    struct model m;
+    unsigned cap = reader.burst_blocks;
+    for (unsigned n = 64; n <= MAX; n *= 32) {
+        struct sci2_card c = attach(&m);
+        unsigned repairs = cap <= 13 ? 0 : n <= cap ? 1 : 2;
+        dma_read(&c, limit, 4096, n, 7, repairs);
+        assert(c.wide_gap);
+        dma_read(&c, limit, 4096, n, 7, 0);
+        if (limit > 2) dma_read(&c, limit, 4096, limit + 1, 7, 0);
+        /* The gap vanishes beside the last LBA of this same card. */
+        dma_read(&c, limit, UINT32_MAX - 64, 64, 0, 0);
+        assert(m.sector == UINT32_MAX);
+        c = attach(&m);
+        dma_read(&c, limit, 4096, n, 1, 0);
+        assert(!c.wide_gap && m.starts == (n + cap - 1) / cap);
+    }
+}
+
+static void failed_repair(enum fault fault, enum sci2_result want) {
+    struct model m = {.gap = 7, .next_lba = 100, .remaining = 128, .retry_fault = fault};
+    struct sci2_card c = attach(&m);
+    m.card = &c;
+    assert(sci2_read(&reader, &c, 100, 128, output) == want);
+    assert(m.begins == 2 && m.stops == 2 && m.retries == 1 && !reader.pio_blocks);
+    assert(!c.active && !m.moving && !m.selected && !m.streaming);
+}
+
 static void bad(enum fault fault, uint32_t offset, enum sci2_result want, unsigned stops) {
     struct model m = {.fault = fault, .test_lba = 100 + offset, .gap = 1};
     struct sci2_card c = attach(&m);
@@ -172,7 +247,7 @@ static void bad(enum fault fault, uint32_t offset, enum sci2_result want, unsign
     }
 }
 
-static void test_profile(unsigned n, size_t footprint) {
+static void test_profile(unsigned n, size_t footprint, unsigned wide_limit) {
     struct model m = {0};
     struct sci2_card c = attach(&m);
     memset(arena, 0xa5, sizeof arena);
@@ -212,6 +287,7 @@ static void test_profile(unsigned n, size_t footprint) {
     bad(NO_ARM, 0, SCI2_POISONED, 0);
     bad(NO_END, 0, SCI2_POISONED, 0);
     bad(SHORT_DMA, 0, SCI2_SHORT, 1);
+    card_gaps(wide_limit);
     for (unsigned i = 0; i < 32; ++i) assert(arena[i] == 0xa5);
     for (size_t i = 32 + bytes; i < sizeof arena; ++i) assert(arena[i] == 0xa5);
     printf("SCI2 integrated SPI/DMA model passed, %u-block slots, %zu-byte workspace\n",
@@ -229,12 +305,22 @@ int main(void) {
     assert(!sci2_prepare(&reader, slots, SIZE_MAX, 1));
     assert(!sci2_prepare(&reader, slots, SIZE_MAX, 129));
     assert(!sci2_prepare(&reader, slots, SIZE_MAX, UINT32_MAX));
-    test_profile(2, 2976);
-    test_profile(6, 7136);
-    test_profile(14, 15392);
-    test_profile(15, 16416);
-    test_profile(16, 17440);
-    test_profile(30, 31968);
-    test_profile(128, 133472);
+    test_profile(2, 2976, 2);
+    test_profile(6, 7136, 6);
+    test_profile(14, 15392, 13);
+    test_profile(15, 16416, 14);
+    test_profile(16, 17440, 15);
+    test_profile(30, 31968, 29);
+    test_profile(128, 133472, 64);
+    /* A gap can change after a fast transfer in the same card session. */
+    for (unsigned gap = 4; gap <= 7; ++gap) {
+        struct sci2_card changing = attach(&m);
+        dma_read(&changing, 64, 4096, 64, 1, 0);
+        dma_read(&changing, 64, 4096, MAX, gap, 2);
+        dma_read(&changing, 64, 4096, MAX, gap, 0);
+    }
+    failed_repair(WRONG_CRC, SCI2_CRC);
+    failed_repair(BAD_TOKEN, SCI2_TOKEN);
+    failed_repair(SHORT_DMA, SCI2_SHORT);
     return 0;
 }

@@ -34,7 +34,7 @@ bool sci2_prepare(struct sci2_reader *reader, uint8_t *slots, size_t bytes, uint
     }
     reader->burst_blocks = blocks;
     reader->slots = slots;
-    reader->bursts = reader->pio_blocks = reader->tail_blocks = reader->max_gap = 0;
+    reader->dma_retries = reader->bursts = reader->pio_blocks = reader->tail_blocks = reader->max_gap = 0;
     return true;
 }
 
@@ -53,24 +53,42 @@ static bool decode(const uint8_t *raw, uint8_t *dst, const uint8_t *reverse,
 /* Only inspect a slot once its entire transfer and CMD12 have succeeded.
  * The command path consumed the first token. Further frames start at an
  * arbitrary offset. A non-fill byte other than a token is never skipped. */
-static enum sci2_result unpack(struct sci2_reader *r, const struct burst *b) {
+static enum sci2_result unpack(struct sci2_reader *r, const struct burst *b, uint32_t *missing) {
     const uint8_t *p = b->wire, *end = p + b->bytes;
     uint8_t *dst = b->dst;
-    for (uint32_t block = 0; block < b->blocks; ++block) {
+    uint32_t block = 0;
+    for (; block < b->blocks; ++block) {
         if (block) {
             const uint8_t *start = p;
             while (p < end && *p == 0xff) ++p;
             uint32_t gap = (uint32_t)(p - start);
             if (gap > r->max_gap) r->max_gap = gap;
-            if (p == end) return SCI2_SHORT;
+            if (p == end) break;
             if (r->reverse[*p++] != 0xfe) return SCI2_TOKEN;
         }
-        if (end - p < 514) return SCI2_SHORT;
+        if (end - p < 514) break;
         if (!decode(p, dst, r->reverse, r->crc)) return SCI2_CRC;
         p += 514;
         dst += 512;
     }
-    return SCI2_OK;
+    *missing = b->blocks - block;
+    return *missing ? SCI2_SHORT : SCI2_OK;
+}
+
+/* CMD18 already consumed the first token. Subsequent frames can have
+ * seven fill bytes, one token, 512 data bytes and two CRC bytes. With
+ * zero actual fill, 64 frames plus alignment and the two post-DMA bytes
+ * still end inside the one reserved sector. Keep the original slot stride. */
+static uint32_t wide_bytes(uint32_t n) {
+    return (514u + (n - 1u) * 522u + 31u) & ~31u;
+}
+
+uint32_t sci2_burst_limit(const struct sci2_reader *r, const struct sci2_card *c) {
+    if (!c->wide_gap) return r->burst_blocks;
+    uint32_t n = r->burst_blocks < 64 ? r->burst_blocks : 64;
+    /* At most 4 extra bytes per frame, so dropping one always suffices. */
+    if (wide_bytes(n) > SCI2_CAPTURE_BYTES(r->burst_blocks)) --n;
+    return n;
 }
 
 static enum sci2_result quarantine(struct sci2_card *card) {
@@ -79,12 +97,53 @@ static enum sci2_result quarantine(struct sci2_card *card) {
     return SCI2_POISONED;
 }
 
+static enum sci2_result start_burst(struct sci2_reader *r, struct sci2_card *c,
+                                     const struct burst *b) {
+    enum sci2_result status = sci2_begin(c, b->lba, b->blocks);
+    if (status != SCI2_OK) return status;
+    if (!c->io.start(c->io.ctx, b->wire, b->bytes)) return quarantine(c);
+    ++r->bursts;
+    return SCI2_OK;
+}
+
+static enum sci2_result finish_burst(struct sci2_card *c) {
+    enum sci2_result status = c->io.finish(c->io.ctx);
+    if (status != SCI2_OK && status != SCI2_SHORT) return quarantine(c);
+    enum sci2_result stopped = sci2_stop(c);
+    return stopped == SCI2_OK ? status : stopped;
+}
+
 /* Recovery is limited to an insufficient framing budget in a completed
  * capture. Never mask a bad CRC, a data error token or a DMA fault. */
 static enum sci2_result read_exact(struct sci2_reader *r, struct sci2_card *c,
                                    const struct burst *b) {
     r->pio_blocks += b->blocks;
     return sci2_read_pio(c, b->lba, b->blocks, b->dst);
+}
+
+/* Only parser shortages reach recovery. The card is idle and both slots
+ * have been released by DMA. A gap of 4..7 can truncate the final frame.
+ * Reuse that slot for a single checked two-block retry ending at the same
+ * LBA. Re-reading the penultimate sector keeps this a CMD18 transfer. */
+static enum sci2_result finish_decode(struct sci2_reader *r, struct sci2_card *c,
+                                       const struct burst *b, enum sci2_result status,
+                                       uint32_t missing) {
+    if (status != SCI2_OK && status != SCI2_SHORT) return status;
+    if (r->max_gap > 3 && r->max_gap <= 7) c->wide_gap = true;
+    if (status == SCI2_OK) return SCI2_OK;
+    if (missing == 1 && c->wide_gap && r->max_gap <= 7) {
+        uint32_t skip = b->blocks - 2;
+        struct burst retry = {b->lba + skip, 2, SCI2_CAPTURE_BYTES(2), b->wire,
+                              b->dst + skip * 512u};
+        status = start_burst(r, c, &retry);
+        if (status != SCI2_OK) return status;
+        ++r->dma_retries;
+        status = finish_burst(c);
+        if (status != SCI2_OK) return status;
+        status = unpack(r, &retry, &missing);
+        if (status != SCI2_SHORT) return status;
+    }
+    return read_exact(r, c, b);
 }
 
 enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
@@ -111,25 +170,27 @@ enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
     uint8_t *dst = out;
     struct burst prev = {0};
     unsigned slot = 0;
-    r->bursts = r->pio_blocks = r->tail_blocks = r->max_gap = 0;
+    r->dma_retries = r->bursts = r->pio_blocks = r->tail_blocks = r->max_gap = 0;
     while (remaining >= 2) {
-        uint32_t n = remaining < r->burst_blocks ? remaining : r->burst_blocks;
-        struct burst next = {lba, n, SCI2_CAPTURE_BYTES(n), r->slots + slot * stride, dst};
-        enum sci2_result status = sci2_begin(c, lba, n);
+        uint32_t cap = sci2_burst_limit(r, c);
+        uint32_t n = remaining < cap ? remaining : cap;
+        if (c->wide_gap && n > 2 && remaining == n + 1) --n;
+        uint32_t bytes = SCI2_CAPTURE_BYTES(n);
+        if (c->wide_gap && wide_bytes(n) > bytes) bytes = wide_bytes(n);
+        struct burst next = {lba, n, bytes, r->slots + slot * stride, dst};
+        enum sci2_result status = start_burst(r, c, &next);
         if (status != SCI2_OK) return status;
-        if (!c->io.start(c->io.ctx, next.wire, next.bytes)) return quarantine(c);
-        ++r->bursts;
 
-        enum sci2_result checked = prev.blocks ? unpack(r, &prev) : SCI2_OK;
-        /* Always join, even when the previous slot failed. Only the backend
-         * can certify ownership. Do not send commands on an uncertain bus. */
-        status = c->io.finish(c->io.ctx);
-        if (status != SCI2_OK && status != SCI2_SHORT) return quarantine(c);
-        enum sci2_result stopped = sci2_stop(c);
-        if (stopped != SCI2_OK) return stopped;
+        uint32_t missing = 0;
+        enum sci2_result checked = prev.blocks ? unpack(r, &prev, &missing) : SCI2_OK;
+        /* Join even after a bad CRC. A short DMA is a transport error,
+         * never a reason to retry the previous frame. */
+        status = finish_burst(c);
         if (status != SCI2_OK) return status;
-        if (checked == SCI2_SHORT) checked = read_exact(r, c, &prev);
-        if (checked != SCI2_OK) return checked;
+        if (prev.blocks) {
+            checked = finish_decode(r, c, &prev, checked, missing);
+            if (checked != SCI2_OK) return checked;
+        }
 
         prev = next;
         slot ^= 1;
@@ -140,8 +201,9 @@ enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
     }
 
     if (prev.blocks) {
-        enum sci2_result status = unpack(r, &prev);
-        if (status == SCI2_SHORT) status = read_exact(r, c, &prev);
+        uint32_t missing = 0;
+        enum sci2_result status = unpack(r, &prev, &missing);
+        status = finish_decode(r, c, &prev, status, missing);
         if (status != SCI2_OK) return status;
     }
     if (!count) return SCI2_OK;

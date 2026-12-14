@@ -29,7 +29,7 @@ _Static_assert(SCI2_WORKSPACE_BYTES(30) <= 32768 && SCI2_WORKSPACE_BYTES(14) <= 
                SCI2_WORKSPACE_BYTES(6) <= 8192, "SCI2 reader memory budgets");
 
 struct result {
-    uint32_t elapsed, blocks, tail, retry, gap, bursts;
+    uint32_t elapsed, blocks, tail, retry, gap, bursts, dma_retries, end_cap;
     struct latency call, audio;
 };
 struct summary {
@@ -260,6 +260,7 @@ static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
             out->tail += reader.tail_blocks;
             out->retry += reader.pio_blocks - reader.tail_blocks;
             out->bursts += reader.bursts;
+            out->dma_retries += reader.dma_retries;
             if (reader.max_gap > out->gap) out->gap = reader.max_gap;
         } else if (reference_read(&ref, first + r.offset, r.blocks, dst)) {
             err = "Reference read or CRC";
@@ -270,6 +271,7 @@ static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
     }
 
     if (cap) {
+        out->end_cap = sci2_burst_limit(&reader, &card);
         if (!err) {
             uint32_t mapped;
             err = sci2_sample_lba(&media, &mapped);
@@ -302,9 +304,10 @@ static void capture(unsigned phase, unsigned profile, const struct result *r) {
     if (pattern == STEP) s->step += r->elapsed;
     s->retry += r->retry;
     s->tail += r->tail;
-    record("%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\r\n", phase + 1, caps[profile],
+    record("%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\r\n", phase + 1, caps[profile],
            pattern, calls(pattern), r->blocks, r->elapsed, kib_s(r->blocks, r->elapsed),
-           r->call.min, r->call.p95, r->call.max, r->call.over, r->bursts, r->tail, r->retry, r->gap);
+           r->call.min, r->call.p95, r->call.max, r->call.over, r->bursts, r->tail, r->retry, r->gap,
+           r->dma_retries, r->end_cap);
     if (pattern == MIXED) {
         s->mix = kib_s(VISITS * GAME_BLOCKS, r->elapsed);
         record("Mix cap %u game_KiB/s %u audio_B/s %u audio_us min %u p95 %u max %u over3ms %u\r\n",
@@ -314,7 +317,7 @@ static void capture(unsigned phase, unsigned profile, const struct result *r) {
 }
 
 static void summary(void) {
-    line(4, "Cap    Seq    Step    Game   Hold   Retry");
+    line(4, "Cap    Seq    Step    Game   Hold   PIO-R");
     record("Summary. Rates in KiB/s. Hold = %% of SCI2 128 sequential rate.\r\n"
            "Cap Seq Step Mixed_game Hold_pct Planned_PIO Recovery_PIO\r\n");
     for (unsigned i = 0; i < PROFILES; ++i) {
@@ -329,7 +332,7 @@ static void summary(void) {
     }
     line(11, "KiB/s. 0 = K-UI. Hold vs SCI2 cap 128.");
     line(12, "Game = data share of mixed read test.");
-    line(13, "Caps 15, 14, 6 fit the DMA segment limit.");
+    line(13, "PIO-R = blocks reread via programmed I/O.");
     line(14, "All %u passes verified.", PHASES * PROFILES);
     record("All %u passes verified. Synthetic reads only.\r\n", PHASES * PROFILES);
 }
@@ -356,7 +359,8 @@ static const char *run(void) {
            "Latency us per call, over counts >3000 us. Req 0 uses cycle latency and\r\n"
            "counts cycles longer than 1024 B at 176400 B/s. No audio playback.\r\n"
            "Tail and recovery are PIO blocks. Gap in bytes. Bursts count SCI2 DMA starts.\r\n"
-           "Phase Cap Req Calls Blocks Time_us KiB/s Min P95 Max Over Bursts Tail Recovery Gap\r\n");
+           "DMA_retry counts two-block retries inside Bursts. EndCap = final burst limit.\r\n"
+           "Phase Cap Req Calls Blocks Time_us KiB/s Min P95 Max Over Bursts Tail Recovery Gap DMA_retry EndCap\r\n");
     for (unsigned phase = 0; phase < PHASES; ++phase) {
         for (unsigned j = 0; j < PROFILES; ++j) {
             unsigned i = phase & 1u ? PROFILES - 1 - j : j;
@@ -365,8 +369,8 @@ static const char *run(void) {
                  i ? "SCI2" : "K-UI", caps[i]);
             err = measure(caps[i], patterns[phase], &r);
             if (err) {
-                record("Stopped phase %u cap %u req %u after %u blocks. Tail %u recovery %u gap %u\r\n",
-                       phase + 1, caps[i], patterns[phase], r.blocks, r.tail, r.retry, r.gap);
+                record("Stopped phase %u cap %u req %u after %u blocks. Tail %u recovery %u gap %u DMA_retry %u\r\n",
+                       phase + 1, caps[i], patterns[phase], r.blocks, r.tail, r.retry, r.gap, r.dma_retries);
                 return err;
             }
             capture(phase, i, &r);
@@ -380,8 +384,8 @@ static const char *run(void) {
 int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
-    line(0, "K-UI SCI2   %s   Memory test", SCI2_BUILD);
-    record("K-UI SCI2 memory and latency %s\r\n", SCI2_BUILD);
+    line(0, "K-UI SCI2   %s   Gap test", SCI2_BUILD);
+    record("K-UI SCI2 adaptive gap test %s\r\n", SCI2_BUILD);
     line(1, "Automatic TXT   Keep power on until Saved");
     const char *err = run();
     if (err) {
