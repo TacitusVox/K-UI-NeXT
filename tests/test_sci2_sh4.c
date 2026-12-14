@@ -33,7 +33,7 @@ static struct {
     uint32_t dma[17], pctra, addr;
     unsigned stores, polls, invalidations, pauses, resets, sent_count;
     unsigned overrun_at, moved, pending;
-    bool blocked, stuck, no_resume, no_stop, bad_reset, bad_pin, read_rdr;
+    bool blocked, stuck, no_resume, no_stop, bad_reset, bad_pin, read_rdr, drop_tail;
     uint8_t ram[CAP];
 } m;
 
@@ -146,6 +146,8 @@ static void w8(uint32_t a, uint8_t v) {
         m.moved = 0;
         m.read_rdr = false;
     }
+    if (a == 0xffe00008u && !v && m.drop_tail)
+        m.sci[4] &= (uint8_t)~RDRF;
     if (a == 0xffe0001cu && v == 0x83) {
         assert(m.sci[2] == 0x30);
         if (m.bad_pin) return;
@@ -316,6 +318,71 @@ static void transfers(void) {
            m.dma[7] == 0x4000 && m.dma[11] == 0x1201);
 }
 
+static void stream_arms(void) {
+    open_fast();
+    assert(bus.start_stream && !bus.start_stream(&port, slot + 1, 514));
+    assert(!bus.start_stream(&port, slot, 0) && !bus.start_stream(&port, slot, 513));
+    assert(!bus.start_stream(&port, slot, UINT32_MAX));
+    m.addr = 0x8d000000u - 10336; /* DMA fits, the appended byte does not. */
+    assert(!bus.start_stream(&port, slot, 10337) && !m.invalidations);
+    m.addr = PHYS | 0x80000000u;
+
+    /* One block, 15 with one fill, 4 with seven, 20 with two. The
+     * last case places the CRC tail at the start of a new cache line. */
+    const unsigned lengths[] = {514, 7738, 2080, 10337};
+    for (unsigned j = 0; j < sizeof lengths / sizeof lengths[0]; ++j) {
+        unsigned n = lengths[j], span = (n + 31u) & ~31u;
+        memset(slot, 0x55, sizeof slot);
+        memset(m.ram, 0xa5, sizeof m.ram);
+        assert(bus.start_stream(&port, slot, n));
+        assert(m.dma[6] == n - 1 && !m.blocked);
+        assert(!bus.start_stream(&port, slot, n) && !bus.start(&port, slot, 512));
+        assert(bus.finish(&port) == SCI2_OK);
+        assert(m.moved == n - 1 && m.read_rdr && m.resets == j + 1);
+        assert(!m.blocked && !(m.pa & CS) && m.sci[2] == DUPLEX);
+        for (unsigned i = 0; i < n; ++i)
+            assert(slot[i] == (uint8_t)(19u + i * 13u));
+        assert(m.ram[n - 1] == 0xa5 && slot[span] == 0x55);
+        for (unsigned i = n; i < span; ++i) assert(slot[i] == 0xa5);
+        uint8_t rx;
+        m.response = 0x7f;
+        assert(bus.exchange(&port, 0xff, &rx) && rx == 0xfe);
+    }
+    /* A following ordinary burst still discards the overrun pair. */
+    slot[512] = 0x55;
+    assert(bus.start(&port, slot, 512) && m.dma[6] == 512);
+    assert(bus.finish(&port) == SCI2_OK && slot[512] == 0x55);
+    assert(sci2_sh4_close(&port));
+}
+
+static void stream_failures(void) {
+    open_fast();
+    assert(bus.start_stream(&port, slot, 514));
+    for (unsigned i = 0; i < 515; ++i) tick();
+    assert(m.moved == 513 && (m.sci[4] & ORER));
+    m.sci[4] &= (uint8_t)~RDRF;
+    check_poison();
+    assert(!m.read_rdr && !m.resets && !strcmp(port.fault, "Missing SCI tail"));
+
+    open_fast();
+    assert(bus.start_stream(&port, slot, 514));
+    m.drop_tail = true;
+    check_poison();
+    assert(!m.read_rdr && !m.resets);
+
+    open_fast();
+    assert(bus.start_stream(&port, slot, 7738));
+    m.overrun_at = 7736;
+    check_poison();
+    assert(m.moved == 7736 && !m.read_rdr && !m.resets);
+
+    open_fast();
+    assert(bus.start_stream(&port, slot, 514));
+    m.no_resume = true;
+    check_poison();
+    assert(m.read_rdr && !slot[513]); /* Failed reset cannot publish a tail. */
+}
+
 static void failures(void) {
     begin();
     m.overrun_at = 143;
@@ -351,6 +418,8 @@ static void failures(void) {
 int main(void) {
     leases();
     transfers();
+    stream_arms();
+    stream_failures();
     failures();
     puts("SCI2 SH-4 MMIO model passed");
     return 0;

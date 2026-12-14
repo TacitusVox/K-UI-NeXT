@@ -18,28 +18,42 @@
 KOS_INIT_FLAGS(INIT_IRQ | INIT_NO_DCLOAD | INIT_QUIET);
 static volatile struct kui_storage_boot_marker boot_marker = KUI_STORAGE_BOOT_INITIALIZER;
 
-/* Bracket the short reads with the original controls in opposite orders.
- * Zero in the burst list selects K-UI's synchronous reference driver. */
-static const unsigned patterns[] = {SEQUENTIAL, STEP, 2, 4, 5, 6, 8, 15, 16, MIXED, STEP, SEQUENTIAL};
-static const unsigned caps[] = {0, 128, 30, 15, 14, 6};
-enum { PHASES = sizeof patterns / sizeof patterns[0], PROFILES = sizeof caps / sizeof caps[0] };
-_Static_assert(SCI2_CAPTURE_BYTES(15) <= 8192 && SCI2_CAPTURE_BYTES(16) > 8192,
-               "CDDA wire segment limit");
-_Static_assert(SCI2_WORKSPACE_BYTES(30) <= 32768 && SCI2_WORKSPACE_BYTES(14) <= 16384 &&
-               SCI2_WORKSPACE_BYTES(6) <= 8192, "SCI2 reader memory budgets");
+enum reader_mode { KUI, BURSTS, STREAM };
+struct trial {
+    enum reader_mode mode;
+    unsigned pattern, batch;
+    const char *name;
+};
+
+/* Read identical LBA ranges in both orders. Compare the same 15-block
+ * slots with CMD18 reopened for every arm and kept open where possible. */
+static const struct trial trials[] = {
+    {KUI,    MIXED,       1, "KUI-1"},
+    {BURSTS, MIXED,       1, "Burst-1"},
+    {BURSTS, MIXED,       2, "Burst-2"},
+    {BURSTS, MIXED,       4, "Burst-4"},
+    {BURSTS, SEQUENTIAL,  1, "Burst-S"},
+    {BURSTS, STEP,        1, "Burst-R"},
+    {STREAM, SEQUENTIAL,  1, "Open-S"},
+    {STREAM, STEP,        1, "Open-R"},
+    {STREAM, MIXED,       2, "Open-2"},
+    {STREAM, MIXED,       4, "Open-4"}
+};
+enum { TRIALS = sizeof trials / sizeof trials[0], CAP = 15 };
+_Static_assert(SCI2_CAPTURE_BYTES(CAP) <= 8192, "CDDA wire segment limit");
+_Static_assert(SCI2_WORKSPACE_BYTES(CAP) + AUDIO_FIFO_BYTES +
+               sizeof(struct sci2_card) + sizeof(struct sci2_sh4) <= 32768,
+               "Reader and modeled FIFO must fit the ring budget");
 
 struct result {
     uint32_t elapsed, blocks, tail, retry, gap, bursts, dma_retries, end_cap;
+    uint32_t commands, arms, restarts, spacing, reserve;
     struct latency call, audio;
 };
-struct summary {
-    uint64_t seq, step;
-    uint32_t mix, retry, tail;
-};
-static struct summary totals[PROFILES];
+static struct candidate results[TRIALS];
 static struct sci2_sh4 port;
 static struct sci2_reader reader;
-static _Alignas(32) uint8_t slots[SCI2_SLOT_BYTES(128) + 32];
+static _Alignas(32) uint8_t slots[SCI2_SLOT_BYTES(CAP) + 32];
 /* Diagnostic storage only. This keeps verification and sorting out of the
  * measurement and gives each completed read its own destination. */
 static timer_val_t stamp[VISITS * 2 + 1];
@@ -192,11 +206,13 @@ static const char *explain(enum sci2_result rc) {
 
 /* Completion intervals include the loop and clock read. Save raw TMU2
  * stamps while measuring. Convert them only after releasing the port. */
-static const char *analyze(unsigned pattern, struct result *out) {
+static const char *analyze(const struct trial *t, struct result *out) {
+    unsigned pattern = t->pattern;
+    unsigned count = batch_calls(pattern, t->batch);
     static uint32_t intervals[VISITS], audio[VISITS];
     uint64_t begin = time_us(stamp[0]), last = begin;
-    for (unsigned i = 0; i < calls(pattern); ++i) {
-        struct request r = request_at(pattern, i);
+    for (unsigned i = 0; i < count; ++i) {
+        struct request r = batch_request(pattern, t->batch, i);
         uint64_t now = time_us(stamp[i + 1]);
         /* Even an unframed block needs 327.68 us at the stock SCI clock. */
         if (now <= last || now - last < r.blocks * 8192u / 25u || now - begin > UINT32_MAX)
@@ -219,15 +235,19 @@ static const char *analyze(unsigned pattern, struct result *out) {
     }
     out->elapsed = (uint32_t)(last - begin);
     if (pattern == MIXED) {
-        /* One 1 KiB delivery per cycle. A real audio buffer can absorb
-         * variation, so a long cycle alone does not imply an underrun. */
-        out->call = summarize(intervals, VISITS, AUDIO_BLOCKS * 512000000u / AUDIO_BYTES_S);
-        out->audio = summarize(audio, VISITS, WINDOW_US);
-    } else out->call = summarize(intervals, calls(pattern), WINDOW_US);
+        unsigned budget = (unsigned)((uint64_t)t->batch * AUDIO_BLOCKS * 512000000u / AUDIO_BYTES_S);
+        out->reserve = reserve_bytes(intervals, count / 2, t->batch);
+        out->call = summarize(intervals, count / 2, budget);
+        out->audio = summarize(audio, count / 2, WINDOW_US);
+    } else out->call = summarize(intervals, count, WINDOW_US);
     return NULL;
 }
 
-static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
+static const char *measure(const struct trial *t, struct result *out) {
+    unsigned cap = t->mode == KUI ? 0 : CAP;
+    unsigned pattern = t->pattern;
+    unsigned count = batch_calls(pattern, t->batch);
+    if (!count || count > VISITS * 2) return "Invalid schedule";
     struct kui_loader_sd ref;
     struct sci2_card card = {0};
     struct kui_sci_sd_stats before, after;
@@ -251,12 +271,14 @@ static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
     }
 
     stamp[0] = clock_sample();
-    for (unsigned i = 0; !err && i < calls(pattern); ++i) {
-        struct request r = request_at(pattern, i);
+    for (unsigned i = 0; !err && i < count; ++i) {
+        struct request r = batch_request(pattern, t->batch, i);
         uint8_t *dst = (uint8_t *)data + r.offset * 512u;
         if (cap) {
-            if (media.read(media.ctx, first + r.offset, r.blocks, dst))
-                err = explain(device.result);
+            enum sci2_result rc = t->mode == STREAM
+                ? sci2_read_stream(&reader, &card, first + r.offset, r.blocks, dst)
+                : sci2_read(&reader, &card, first + r.offset, r.blocks, dst);
+            if (rc != SCI2_OK) err = explain(rc);
             out->tail += reader.tail_blocks;
             out->retry += reader.pio_blocks - reader.tail_blocks;
             out->bursts += reader.bursts;
@@ -271,7 +293,12 @@ static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
     }
 
     if (cap) {
+        /* Snapshot before the out-of-band card map check. */
         out->end_cap = sci2_burst_limit(&reader, &card);
+        out->commands = card.commands;
+        out->arms = card.stream_arms;
+        out->restarts = card.stream_restarts;
+        out->spacing = card.stream_gap;
         if (!err) {
             uint32_t mapped;
             err = sci2_sample_lba(&media, &mapped);
@@ -294,47 +321,51 @@ static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
                      after.tx_blocks != before.tx_blocks || after.failures != before.failures))
             err = "Reference DMA incomplete";
     }
-    return err ? err : analyze(pattern, out);
+    return err ? err : analyze(t, out);
 }
 
-static void capture(unsigned phase, unsigned profile, const struct result *r) {
-    unsigned pattern = patterns[phase];
-    struct summary *s = &totals[profile];
-    if (pattern == SEQUENTIAL) s->seq += r->elapsed;
-    if (pattern == STEP) s->step += r->elapsed;
-    s->retry += r->retry;
-    s->tail += r->tail;
-    record("%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\r\n", phase + 1, caps[profile],
-           pattern, calls(pattern), r->blocks, r->elapsed, kib_s(r->blocks, r->elapsed),
-           r->call.min, r->call.p95, r->call.max, r->call.over, r->bursts, r->tail, r->retry, r->gap,
-           r->dma_retries, r->end_cap);
-    if (pattern == MIXED) {
-        s->mix = kib_s(VISITS * GAME_BLOCKS, r->elapsed);
-        record("Mix cap %u game_KiB/s %u audio_B/s %u audio_us min %u p95 %u max %u over3ms %u\r\n",
-               caps[profile], s->mix, (unsigned)((uint64_t)VISITS * AUDIO_BLOCKS * 512000000u / r->elapsed),
-               r->audio.min, r->audio.p95, r->audio.max, r->audio.over);
-    }
+static bool eligible(const struct trial *t, const struct result *r) {
+    if (t->mode == KUI || t->pattern != MIXED || r->retry) return false;
+    if (t->mode == STREAM && (!r->arms || r->restarts || r->spacing == UINT8_MAX))
+        return false;
+    return fits_audio(r->elapsed, r->reserve);
 }
 
-static void summary(void) {
-    line(4, "Cap    Seq    Step    Game   Hold   PIO-R");
-    record("Summary. Rates in KiB/s. Hold = %% of SCI2 128 sequential rate.\r\n"
-           "Cap Seq Step Mixed_game Hold_pct Planned_PIO Recovery_PIO\r\n");
-    for (unsigned i = 0; i < PROFILES; ++i) {
-        struct summary *s = &totals[i];
-        unsigned seq = kib_s(SAMPLE_SECTORS * 2, s->seq);
-        unsigned step = kib_s(SAMPLE_SECTORS * 2, s->step);
-        unsigned hold = (unsigned)((totals[1].seq * 1000u + s->seq / 2) / s->seq);
-        record("%u %u %u %u %u.%u %u %u\r\n", caps[i], seq, step, s->mix, hold / 10,
-               hold % 10, s->tail, s->retry);
-        line(5 + i, "%3u   %4u    %4u    %4u   %3u.%u%%  %4u", caps[i], seq, step, s->mix,
-             hold / 10, hold % 10, s->retry);
+static const char *pass(unsigned number, unsigned index, bool confirm) {
+    const struct trial *t = &trials[index];
+    struct result r = {0};
+    line(3, "%s %u   %s", confirm ? "Confirmation" : "Pass", number, t->name);
+    const char *err = measure(t, &r);
+    if (err) {
+        record("Stopped pass %u %s after %u blocks. Gap %u arms %u restarts %u\r\n",
+               number, t->name, r.blocks, r.gap, r.arms, r.restarts);
+        return err;
     }
-    line(11, "KiB/s. 0 = K-UI. Hold vs SCI2 cap 128.");
-    line(12, "Game = data share of mixed read test.");
-    line(13, "PIO-R = blocks reread via programmed I/O.");
-    line(14, "All %u passes verified.", PHASES * PROFILES);
-    record("All %u passes verified. Synthetic reads only.\r\n", PHASES * PROFILES);
+    uint32_t rate = kib_s(r.blocks, r.elapsed);
+    record("%u %s %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\r\n",
+           number, t->name, batch_calls(t->pattern, t->batch), r.blocks, r.elapsed,
+           rate, r.call.min, r.call.p95, r.call.max, r.call.over, r.bursts, r.tail,
+           r.retry, r.gap, r.dma_retries, r.end_cap, r.commands, r.arms, r.restarts,
+           r.spacing, r.reserve);
+
+    if (t->pattern == MIXED) {
+        uint32_t game = kib_s(VISITS * GAME_BLOCKS, r.elapsed);
+        uint32_t audio = (uint32_t)((uint64_t)VISITS * AUDIO_BLOCKS * 512000000u / r.elapsed);
+        record("Mix %s game_KiB/s %u audio_B/s %u audio_us min %u p95 %u max %u "
+               "over3ms %u rate_and_fifo %s eligible %s\r\n",
+               t->name, game, audio, r.audio.min, r.audio.p95, r.audio.max, r.audio.over,
+               fits_audio(r.elapsed, r.reserve) ? "yes" : "no", eligible(t, &r) ? "yes" : "no");
+        if (confirm) {
+            line(15, "%s %s   Audio %u B/s", t->name, eligible(t, &r) ? "confirmed" : "missed", audio);
+            record("Confirmation %s %s\r\n", t->name, eligible(t, &r) ? "met target" : "missed target");
+        } else {
+            score_pass(&results[index], r.elapsed, eligible(t, &r));
+            line(5 + index, "%-8s %4u   %4u   %6u    %5u", t->name, rate, game, audio, r.reserve);
+        }
+    } else {
+        line(5 + index, "%-8s %4u", t->name, rate);
+    }
+    return used >= sizeof report ? "Report too long" : NULL;
 }
 
 static const char *run(void) {
@@ -345,51 +376,52 @@ static const char *run(void) {
     line(2, "Mapping 1 MiB sample on SCI...");
     const char *err = find_sample();
     if (err) return err;
-    line(2, "LBA %u   TMU2 %u Hz", first, period);
+    line(2, "Cap 15   Total and game in KiB/s");
+    line(4, "Mode     Total  Game  Audio B/s  Need B");
     record("Sample LBA %u, TMU2 %u Hz, stock clock, CRC16 on\r\n"
-           "Cap 0 = synchronous K-UI. SCI2 workspace = reader state + two slots.\r\n"
-           "Separate card %u B, port %u B. Excludes stack, output and diagnostics.\r\n"
-           "Cap_blocks Slot_bytes Workspace_bytes Fits_8192_wire\r\n",
-           first, period, (unsigned)sizeof(struct sci2_card), (unsigned)sizeof port);
-    for (unsigned i = 1; i < PROFILES; ++i)
-        record("%u %u %u %s\r\n", caps[i], SCI2_CAPTURE_BYTES(caps[i]),
-               (unsigned)SCI2_WORKSPACE_BYTES(caps[i]), SCI2_CAPTURE_BYTES(caps[i]) <= 8192 ? "yes" : "no");
-    record("Req in 512 B blocks. 2048 sequential, 64 scattered, 2..16 short.\r\n"
-           "Req 0 = 128 cycles of 12 game + 2 audio blocks, separate regions.\r\n"
-           "Latency us per call, over counts >3000 us. Req 0 uses cycle latency and\r\n"
-           "counts cycles longer than 1024 B at 176400 B/s. No audio playback.\r\n"
-           "Tail and recovery are PIO blocks. Gap in bytes. Bursts count SCI2 DMA starts.\r\n"
-           "DMA_retry counts two-block retries inside Bursts. EndCap = final burst limit.\r\n"
-           "Phase Cap Req Calls Blocks Time_us KiB/s Min P95 Max Over Bursts Tail Recovery Gap DMA_retry EndCap\r\n");
-    for (unsigned phase = 0; phase < PHASES; ++phase) {
-        for (unsigned j = 0; j < PROFILES; ++j) {
-            unsigned i = phase & 1u ? PROFILES - 1 - j : j;
-            struct result r = {0};
-            line(3, "Pass %u/%u   %s   Cap %u", phase * PROFILES + j + 1, PHASES * PROFILES,
-                 i ? "SCI2" : "K-UI", caps[i]);
-            err = measure(caps[i], patterns[phase], &r);
-            if (err) {
-                record("Stopped phase %u cap %u req %u after %u blocks. Tail %u recovery %u gap %u DMA_retry %u\r\n",
-                       phase + 1, caps[i], patterns[phase], r.blocks, r.tail, r.retry, r.gap, r.dma_retries);
-                return err;
-            }
-            capture(phase, i, &r);
-            if (used >= sizeof report) return "Report too long";
-        }
+           "SCI2 cap %u, slots 2 x %u B, reader with slots %u B, card %u B, port %u B.\r\n"
+           "Output and diagnostics separate. FIFO %u B modeled. No audio playing.\r\n"
+           "KUI = reference. Burst reopens CMD18. Open continues it where possible.\r\n"
+           "S = 1 MiB linear, R = 32 x 32 KiB scattered. Digits = audio KiB per batch.\r\n"
+           "Mixed = 768 KiB game and 128 KiB audio. Each cycle reads game then audio.\r\n"
+           "Timing us per call or mixed cycle. Over counts >3 ms or mixed cycles above\r\n"
+           "batch duration at 176400 B/s. Need = peak audio deficit in bytes.\r\n"
+           "Arms = exact DMA starts. Restart = framing changes. Spacing 0 untrained, 255 off.\r\n"
+           "Cmd counts SCI2 CMD17/18. Tail, Recovery are PIO blocks. Gap in bytes.\r\n"
+           "Pass Mode Calls Blocks Time_us KiB/s Min P95 Max Over Bursts Tail Recovery "
+           "Gap DMA_retry EndCap Cmd Arms Restart Spacing Need\r\n",
+           first, period, CAP, SCI2_CAPTURE_BYTES(CAP), (unsigned)SCI2_WORKSPACE_BYTES(CAP),
+           (unsigned)sizeof(struct sci2_card), (unsigned)sizeof port, AUDIO_FIFO_BYTES);
+    for (unsigned i = 0; i < 2 * TRIALS; ++i) {
+        unsigned index = i < TRIALS ? i : 2 * TRIALS - 1 - i;
+        err = pass(i + 1, index, false);
+        if (err) return err;
     }
-    summary();
+    unsigned best = choose_batch(results, TRIALS);
+    if (best == TRIALS) {
+        line(15, "No SCI2 mix qualified in both rounds.");
+        record("No SCI2 mix qualified in both rounds.\r\n");
+    } else {
+        record("Selected %s, slower of two passes %u us. Repeating on a fresh lease.\r\n",
+               trials[best].name, results[best].worst_us);
+        err = pass(2 * TRIALS + 1, best, true);
+        if (err) return err;
+    }
+    unsigned done = 2 * TRIALS + (best != TRIALS);
+    line(3, "Data verified on %u passes. Last round shown.", done);
+    record("Data verified on all %u passes. Synthetic reads only.\r\n", done);
     return NULL;
 }
 
 int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
-    line(0, "K-UI SCI2   %s   Gap test", SCI2_BUILD);
-    record("K-UI SCI2 adaptive gap test %s\r\n", SCI2_BUILD);
+    line(0, "K-UI SCI2   %s   Stream test", SCI2_BUILD);
+    record("K-UI SCI2 stream and batch test %s\r\n", SCI2_BUILD);
     line(1, "Automatic TXT   Keep power on until Saved");
     const char *err = run();
     if (err) {
-        line(14, "STOP  %s", err);
+        line(15, "STOP  %s", err);
         record("STOP  %s\r\n", err);
     }
     line(16, "Saving TXT... Keep power on.");

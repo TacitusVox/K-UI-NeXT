@@ -276,6 +276,7 @@ static enum sci2_result open_read(struct sci2_card *c, uint32_t lba,
     if (!c->io.select(c->io.ctx, true))
         return poison(c);
     uint32_t arg = c->block_addressed ? lba : lba << 9;
+    ++c->commands;
     enum sci2_result rc = expect(c, multi ? CMD18 : CMD17, arg, 0);
     /* A missing R1 leaves acceptance of CMD18 unknown. */
     c->active = multi && (rc == SCI2_OK || rc == SCI2_TIMEOUT);

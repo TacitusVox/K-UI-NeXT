@@ -13,7 +13,8 @@ static _Alignas(32) uint8_t arena[32 + SCI2_SLOT_BYTES(128) + 32];
 static uint8_t *const slots = arena + 32;
 static uint8_t output[MAX * 512 + 2];
 
-enum fault { GOOD, BIT_FLIP, WRONG_CRC, BAD_TOKEN, NO_STOP, NO_ARM, NO_END, SHORT_DMA };
+enum fault { GOOD, BIT_FLIP, WRONG_CRC, BAD_TOKEN, NO_STOP, NO_ARM, NO_END, SHORT_DMA,
+             BAD_RDR, NO_EXCHANGE, WIDER_INSIDE, WIDER_BETWEEN };
 struct model {
     uint32_t sector, arg, left, index, gap, fill, size, test_lba;
     unsigned begins, stops, starts, finishes, cmd, response;
@@ -25,6 +26,11 @@ struct model {
     const struct sci2_card *card;
     uint32_t next_lba, remaining, slot_end[2];
     unsigned wide_limit, retries;
+    /* A stream can change its inter-frame spacing after calibration. */
+    const struct sci2_card *stream_card;
+    unsigned arms, first_arm;
+    bool exact;
+    uint8_t *last_arm;
 };
 
 static uint8_t value(uint32_t lba, unsigned offset) {
@@ -95,7 +101,10 @@ static bool byte(void *ctx, uint8_t tx, uint8_t *rx) {
             m->fill = 1;
             *rx = 0;
         }
-    } else if (m->streaming) *rx = next(m);
+    } else if (m->streaming) {
+        if (m->fault == NO_EXCHANGE && m->arms) return false;
+        *rx = next(m);
+    }
     return true;
 }
 
@@ -131,12 +140,38 @@ static bool start(void *ctx, uint8_t *wire, uint32_t size) {
         m->next_lba += n;
         m->slot_end[slot] = m->next_lba;
     }
-    assert(wire == slots + slot * stride);
+    if (m->stream_card) assert(wire == slots || wire == slots + stride);
+    else assert(wire == slots + slot * stride);
     if (m->fault == NO_ARM) return false;
     ++m->starts;
+    m->exact = false;
     m->moving = true;
     m->wire = wire;
     m->size = size;
+    return true;
+}
+
+static bool start_stream(void *ctx, uint8_t *wire, uint32_t bytes) {
+    struct model *m = ctx;
+    unsigned gap = m->stream_card->stream_gap;
+    assert(gap && gap <= 7 && m->cmd == 18);
+    assert(m->selected && m->streaming && !m->moving && m->index == 1 && !m->fill);
+    /* Like the real receiver, DMA moves bytes-1 and RDR supplies the last. */
+    unsigned stride = SCI2_CAPTURE_BYTES(reader.burst_blocks);
+    assert(bytes >= 514 && bytes <= stride && (bytes - 514) % (515 + gap) == 0);
+    unsigned n = 1 + (bytes - 514) / (515 + gap);
+    assert(n <= reader.burst_blocks && n <= 64 && bytes + 1 < 514 + n * 515);
+    assert((wire == slots || wire == slots + stride) && wire != m->last_arm);
+    if (m->fault == NO_ARM) return false;
+    if (!m->arms) {
+        m->first_arm = m->sector;
+        if (m->fault == WIDER_INSIDE) ++m->gap;
+    }
+    ++m->arms;
+    ++m->starts;
+    m->moving = m->exact = true;
+    m->last_arm = m->wire = wire;
+    m->size = bytes;
     return true;
 }
 
@@ -153,11 +188,15 @@ static enum sci2_result finish(void *ctx) {
     }
     /* No bytes in the current capture exist until finish. */
     for (uint32_t i = 0; i < m->size; ++i) {
+        if (m->exact && i + 1 == m->size && m->arms == 1 && m->fault == WIDER_BETWEEN)
+            ++m->gap;
         uint8_t b = next(m), raw = 0;
         for (unsigned bit = 0; bit < 8; ++bit) raw |= ((b >> bit) & 1u) << (7 - bit);
         m->wire[i] = raw;
     }
-    (void)next(m);
+    if (m->exact && m->fault == BAD_RDR && m->sector - 1 == m->test_lba)
+        m->wire[m->size - 1] ^= 1;
+    if (!m->exact) (void)next(m);
     (void)next(m);
     return SCI2_OK;
 }
@@ -233,6 +272,90 @@ static void failed_repair(enum fault fault, enum sci2_result want) {
     assert(!c.active && !m.moving && !m.selected && !m.streaming);
 }
 
+/* Keep the same card session across requests. Compare its cumulative
+ * counters with an independent count of the commands seen on the wire. */
+static void stream_read(struct sci2_card *c, unsigned gap, uint32_t lba, unsigned n,
+                        enum fault fault) {
+    struct model *m = c->io.ctx;
+    *m = (struct model){.stream_card = c, .gap = gap, .fault = fault};
+    unsigned commands = c->commands, arms = c->stream_arms;
+    assert(n <= MAX);
+    memset(output, 0xaa, n * 512 + 2);
+    assert(sci2_read_stream(&reader, c, lba, n, output + 1) == SCI2_OK);
+    assert(c->commands - commands == m->begins && c->stream_arms - arms == m->arms);
+    assert(m->starts == m->finishes && m->starts == reader.bursts);
+    assert(c->ready && !c->poisoned && !c->active && !m->moving && !m->selected && !m->streaming);
+    assert(output[0] == 0xaa && output[n * 512 + 1] == 0xaa);
+    for (unsigned i = 0; i < n * 512; ++i)
+        assert(output[1 + i] == value(lba + i / 512, i % 512));
+}
+
+static void stream_profile(unsigned gap, unsigned limit) {
+    struct model m;
+    struct sci2_card c = attach(&m);
+    c.io.start_stream = start_stream;
+    unsigned prefix = reader.burst_blocks < 8 ? reader.burst_blocks : 8;
+    unsigned cap = limit < 64 ? limit : 64;
+    stream_read(&c, gap, 100, MAX, GOOD);
+    assert(c.stream_gap == gap && !c.stream_restarts && !reader.pio_blocks);
+    assert(m.begins == 2 && m.stops == 2 && m.starts == m.arms + 1);
+    assert(m.first_arm == 100 + prefix && m.arms == (MAX - prefix + cap - 1) / cap);
+    const unsigned sizes[] = {2, 24, 4, 48, 8, 64, limit + 1, MAX};
+    for (unsigned i = 0; i < sizeof sizes / sizeof *sizes; ++i) {
+        unsigned n = sizes[i];
+        stream_read(&c, gap, 3000 + 13 * i, n, GOOD);
+        assert(m.begins == 1 && m.stops == 1 && !reader.pio_blocks);
+        if (n > limit) assert(m.arms == (n + cap - 1) / cap);
+        else assert(!m.arms && m.starts == 1);
+    }
+    /* Preserve the reserved final sector even if the card address wraps. */
+    stream_read(&c, gap, UINT32_MAX - 255, 256, GOOD);
+    assert(!m.arms && m.sector == 0 && !c.stream_restarts);
+    assert(reader.tail_blocks == (limit == 2 ? 2 : 1));
+}
+
+static void stream_fallback(void) {
+    struct model m;
+    struct sci2_card c = attach(&m);
+    stream_read(&c, 1, 100, 64, GOOD);
+    assert(m.begins > 1 && !m.arms);
+    const unsigned gaps[] = {0, UINT32_MAX, 8};
+    for (unsigned i = 0; i < sizeof gaps / sizeof *gaps; ++i) {
+        c = attach(&m);
+        c.io.start_stream = start_stream;
+        stream_read(&c, gaps[i], 100, 64, GOOD);
+        assert(!m.arms && c.stream_gap == UINT8_MAX);
+    }
+    for (enum fault fault = WIDER_INSIDE; fault <= WIDER_BETWEEN; ++fault) {
+        c = attach(&m);
+        c.io.start_stream = start_stream;
+        c.stream_gap = 1;
+        stream_read(&c, 1, 100, 64, fault);
+        assert(m.arms && c.stream_restarts == 1 && c.stream_gap == UINT8_MAX);
+        assert(m.begins == m.stops && m.begins > 1);
+        stream_read(&c, 2, 200, 64, GOOD);
+        assert(!m.arms && c.stream_restarts == 1);
+    }
+}
+
+static void stream_fault(enum fault fault, uint32_t offset, enum sci2_result want) {
+    struct model m = {.gap = 1, .fault = fault, .test_lba = 100 + offset};
+    struct sci2_card c = attach(&m);
+    c.io.start_stream = start_stream;
+    c.stream_gap = 1;
+    m.stream_card = &c;
+    assert(sci2_read_stream(&reader, &c, 100, 64, output + 1) == want);
+    assert(m.begins == 1 && !c.stream_restarts && !reader.pio_blocks);
+    if (want == SCI2_POISONED) {
+        assert(c.poisoned && !c.ready && m.stops == (fault == NO_STOP));
+        assert(sci2_read_stream(&reader, &c, 100, 64, output + 1) == SCI2_POISONED);
+        assert(m.begins == 1 && m.stops == (fault == NO_STOP));
+    } else {
+        assert(m.arms && m.arms == m.finishes && m.stops == 1);
+        assert(!c.active && !m.selected && !m.streaming && !m.moving);
+    }
+}
+
 static void bad(enum fault fault, uint32_t offset, enum sci2_result want, unsigned stops) {
     struct model m = {.fault = fault, .test_lba = 100 + offset, .gap = 1};
     struct sci2_card c = attach(&m);
@@ -263,6 +386,9 @@ static void test_profile(unsigned n, size_t footprint, unsigned wide_limit) {
     assert(sci2_read(&reader, &c, 0, 0, output) == SCI2_ARGUMENT);
     assert(sci2_read(&reader, &c, UINT32_MAX, 2, output) == SCI2_RANGE);
     assert(sci2_read(&reader, &c, 0, UINT32_MAX, output) == SCI2_RANGE);
+    assert(sci2_read_stream(&reader, &c, 0, 0, output) == SCI2_ARGUMENT);
+    assert(sci2_read_stream(&reader, &c, UINT32_MAX, 2, output) == SCI2_RANGE);
+    assert(sci2_read_stream(&reader, &c, 0, 64, slots) == SCI2_ARGUMENT);
     c.active = true;
     assert(sci2_read(&reader, &c, 0, 1, output) == SCI2_BUSY);
     struct sci2_media dev = {.reader = &reader, .card = &c};
@@ -288,6 +414,21 @@ static void test_profile(unsigned n, size_t footprint, unsigned wide_limit) {
     bad(NO_END, 0, SCI2_POISONED, 0);
     bad(SHORT_DMA, 0, SCI2_SHORT, 1);
     card_gaps(wide_limit);
+    stream_profile(1, n);
+    stream_profile(7, wide_limit);
+    if (n == 15) {
+        stream_fallback();
+        stream_fault(BIT_FLIP, 1, SCI2_CRC);
+        stream_fault(BAD_RDR, 14, SCI2_CRC);
+        stream_fault(BAD_RDR, 63, SCI2_CRC);
+        stream_fault(BAD_TOKEN, 1, SCI2_TOKEN);
+        stream_fault(BAD_TOKEN, 15, SCI2_TOKEN);
+        stream_fault(NO_ARM, 0, SCI2_POISONED);
+        stream_fault(NO_END, 0, SCI2_POISONED);
+        stream_fault(NO_EXCHANGE, 0, SCI2_POISONED);
+        stream_fault(SHORT_DMA, 0, SCI2_SHORT);
+        stream_fault(NO_STOP, 0, SCI2_POISONED);
+    }
     for (unsigned i = 0; i < 32; ++i) assert(arena[i] == 0xa5);
     for (size_t i = 32 + bytes; i < sizeof arena; ++i) assert(arena[i] == 0xa5);
     printf("SCI2 integrated SPI/DMA model passed, %u-block slots, %zu-byte workspace\n",

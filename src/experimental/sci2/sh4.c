@@ -206,13 +206,20 @@ static bool stop_owned(struct sci2_sh4 *p, bool *complete) {
            r32(DMAOR) == p->dmaor && other_channels_idle();
 }
 
-static bool start(void *ctx, uint8_t *wire, uint32_t size) {
+/* Both receive modes own whole lines. Only the cache operation rounds up. */
+static uint32_t cache_span(uint32_t bytes) {
+    return (bytes + 31u) & ~31u;
+}
+
+static bool start_rx(void *ctx, uint8_t *wire, uint32_t bytes, bool keep_tail) {
     struct sci2_sh4 *p = ctx;
-    if (!ready(p) || !p->fast || !p->selected || !wire || !size ||
-        size > 128u * 1024u || (size & 31u))
+    if (!ready(p) || !p->fast || !p->selected || !wire || !bytes ||
+        bytes > 128u * 1024u || (keep_tail ? bytes < 514u : (bytes & 31u)))
         return false;
+    uint32_t size = bytes - (keep_tail ? 1u : 0u);
+    uint32_t span = cache_span(bytes);
     uint32_t addr = p1_address(wire);
-    if ((addr & 31u) || addr < 0x8c000000u || addr > 0x8d000000u - size)
+    if ((addr & 31u) || addr < 0x8c000000u || addr > 0x8d000000u - span)
         return false;
 
     if (!parked(p)) {
@@ -223,7 +230,7 @@ static bool start(void *ctx, uint8_t *wire, uint32_t size) {
         p->fault = "DMA changed";
         return false;
     }
-    invalidate(wire, size);
+    invalidate(wire, span);
     uint32_t sr = block_irqs();
     bool ok = parked(p) && !(r16(IPRB) & SCI_PRIORITY) &&
               (r32(PCTRA) & PA7_MODE) == PA7_OUTPUT && !(r16(PDTRA) & CS) &&
@@ -232,6 +239,7 @@ static bool start(void *ctx, uint8_t *wire, uint32_t size) {
         p->physical = addr & 0x1fffffffu;
         p->wire = wire;
         p->size = size;
+        p->keep_tail = keep_tail;
         /* Preload the TxD latch before TE releases the pin. */
         w8(SPTR, MOSI_HIGH_EIO);
         w8(SCR, 0);
@@ -268,6 +276,16 @@ static bool start(void *ctx, uint8_t *wire, uint32_t size) {
     return ok;
 }
 
+static bool start(void *ctx, uint8_t *wire, uint32_t size) {
+    return start_rx(ctx, wire, size, false);
+}
+
+/* In a continuing CMD18, finish DMA one byte before the end of the CRC.
+ * The final CRC byte lands in RDR and the first fill byte causes ORER. */
+static bool start_stream(void *ctx, uint8_t *wire, uint32_t bytes) {
+    return start_rx(ctx, wire, bytes, true);
+}
+
 /* Clearing DE is not a drain acknowledgement (§14.3.6). Even a stable
  * partial count cannot authorize reset, slot reuse or a second transfer. */
 static bool terminal(const struct sci2_sh4 *p) {
@@ -284,7 +302,7 @@ static bool standby(uint8_t value) {
     return false;
 }
 
-static bool recover(struct sci2_sh4 *p) {
+static bool recover(struct sci2_sh4 *p, uint8_t *tail) {
     w32(SAR, p->sar);
     w32(DAR, p->dar);
     w32(TCR, p->count);
@@ -295,7 +313,9 @@ static bool recover(struct sci2_sh4 *p) {
     if ((status & ERRORS) != ORER)
         return false;
     if (status & RDRF)
-        (void)r8(RDR);
+        *tail = r8(RDR);
+    else if (p->keep_tail)
+        return false;
     w8(SSR, W0C & ~(status & (RDRF | ORER)));
     if (r8(SSR) & (RDRF | ERRORS))
         return false;
@@ -318,8 +338,8 @@ static enum sci2_result finish(void *ctx) {
         return SCI2_POISONED;
 
     /* No global mask here. After the terminal count, one byte fills RDR
-     * and another sets ORER. Ignore both. Limit polls even for dead clocks. */
-    uint8_t status = 0;
+     * and another sets ORER. Limit polls even for dead clocks. */
+    uint8_t status = 0, tail = 0;
     for (uint32_t i = 0; i < 65536u + 256u * p->size; ++i) {
         if (!clocks_on())
             break;
@@ -341,7 +361,9 @@ static enum sci2_result finish(void *ctx) {
         p->fault = "DMA short";
     else if (!terminal(p))
         p->fault = "DMA end mismatch";
-    else if (!recover(p))
+    else if (p->keep_tail && !(status & RDRF))
+        p->fault = "Missing SCI tail";
+    else if (!recover(p, &tail))
         p->fault = "SCI reset";
     bool ok = !p->fault;
     if (!ok) (void)set_cs(false);
@@ -350,7 +372,11 @@ static enum sci2_result finish(void *ctx) {
 
     if (!ok)
         return SCI2_POISONED;
-    invalidate(p->wire, p->size);
+    invalidate(p->wire, cache_span(p->size + p->keep_tail));
+    /* RDR uses the same bit order as the capture. Append only after full
+     * ownership, reset and cache checks so the last line keeps the patch. */
+    if (p->keep_tail)
+        p->wire[p->size] = tail;
     p->active = false;
     return SCI2_OK;
 }
@@ -435,7 +461,7 @@ bool sci2_sh4_open(struct sci2_sh4 *p, struct sci2_io *out) {
     }
     unblock_irqs(sr);
     if (ok)
-        *out = (struct sci2_io){p, select_card, speed, exchange, start, finish};
+        *out = (struct sci2_io){p, select_card, speed, exchange, start, finish, start_stream};
     return ok;
 }
 

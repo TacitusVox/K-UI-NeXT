@@ -15,9 +15,10 @@ struct sci2_sh4 {
     uint16_t priority;
     uint8_t mode, divisor, smart, pins, data;
     bool selected, fast, active, poisoned, was_stopped;
+    bool keep_tail; /* Append the raw RDR byte to the DMA bytes. */
     const char *fault;
     uint8_t *wire;
-    uint32_t size, physical;
+    uint32_t size, physical; /* Actual DMA count and base address. */
 };
 
 const char *sci2_sh4_fault(const struct sci2_sh4 *port);

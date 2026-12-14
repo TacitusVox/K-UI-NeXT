@@ -67,40 +67,40 @@ def sample():
 
 def instructions(build):
     return f"""K-UI SCI2 by TacitusVox | experimental build {build}
-SCI2 adaptive gap test with automatic TXT capture.
+SCI2 stream test with automatic TXT capture.
 
-1. Use the spare FAT32 card from the first test. Keep your regular
-   K-UI and games card aside. The benchmark replaces both GUI files.
-2. On a prepared SCI2 card replace only KUI/boot.kui and KUI/runtime.kui.
-   Keep KUI/SCI2/SAMPLE.BIN and your old reports. On an empty spare card
-   extract the whole ZIP to the root. The 1 MiB sample must be contiguous.
-3. With the Dreamcast off, fit the test card in the SCI adapter, remove
-   other storage adapters and insert the existing K-UI boot CD. Cold boot.
-4. Confirm Gap test and build {build}. No buttons needed. Wait through
-   72 passes until Saved and a filename appear. Power off before removing
-   the card. Send that one TXT from KUI/SCI2. With FAT32-0001.TXT already
-   present this will normally be FAT32-0002.TXT. No exFAT run is needed.
+1. Use the spare exFAT card from the memory test. Keep the regular games
+   card aside. The test occupies both K-UI GUI filenames.
+2. Replace only KUI/boot.kui and KUI/runtime.kui on the prepared test card.
+   Leave KUI/SCI2/SAMPLE.BIN and earlier reports in place. On an empty
+   spare card extract the entire ZIP to the root. The 1 MiB sample must be
+   contiguous. No FAT32 retest is needed.
+3. With the Dreamcast off, put the card in the SCI adapter, disconnect
+   other storage adapters and cold boot with the existing K-UI CD.
+4. Check for Stream test and build {build}. No buttons needed.
+   Let the test run 20 passes and an automatic confirmation if a setting
+   qualifies. Wait for Saved and the filename. Power off before removal.
+   Send that one TXT from KUI/SCI2, normally EXFAT-0003.TXT if you kept
+   both earlier reports.
 
 Reading the results
 
-The driver learns the gap between SD frames on each card. For 4 to 7 fill
-bytes it allows more room per frame in the same buffers. EndCap is the burst
-limit after learning. DMA_retry counts two-block rereads of a truncated last
-frame. Check Recovery_PIO for blocks that needed programmed reads. Planned
-one-block tails are counted separately. All retries are timed and CRC checked.
+KUI-1 uses the existing K-UI reference reader. Burst starts a new SD read
+for each DMA transfer. Open keeps a multi-block command running across
+transfers when the spacing between sectors is stable. The two SCI2 modes
+use the same two 7,808-byte slots. S reads 1 MiB sequentially. R scatters
+32 requests of 32 KiB each. Compare Cmd, Arms, Restart and elapsed time.
 
-Each cap is the maximum number of 512-byte payload blocks in one DMA burst.
-0 is the existing K-UI synchronous reader. 128 repeats the full SCI2 control.
-30 fits the 32 KiB ring space but exceeds the background DMA segment limit.
-15, 14 and 6 fit the 8192-byte segment limit. The benchmark reuses one pool
-with two bounded slots per test. The reported workspace excludes the card,
-port, stack, output buffer and instrumentation.
+The numbered tests read 768 KiB of game data and 128 KiB of audio in
+6+1, 12+2 or 24+4 KiB batches. Need is the peak audio deficit in bytes
+with an initially full 8 KiB buffer. Each SCI2 candidate must sustain
+176,400 audio bytes/s and fit that buffer in both orders. The fastest
+by its slower pass gets a fresh confirmation. Check the Confirmation
+line for the result. Data verification alone says nothing about speed.
 
-Seq and Step give sequential and scattered rates. Hold shows the percentage
-of this run's full SCI2 sequential rate. Game is the data share of a synthetic
-test alternating 6 KiB of game data with 1 KiB of audio. Compare audio_B/s
-with 176400 and look at latency in the TXT. The benchmark uses raw sectors.
-It does not run a game, play sound or change the installed CDDA reader.
+This reads raw sectors at the stock clock with CRC16 verification.
+The audio buffer is modeled. No game or live CDDA playback is involved.
+The test changes no game reader or settings.
 
 A stopped test can still produce a useful report. Ignore .TMP files. If
 the screen says No TXT, type that message and any STOP line. No photo needed.
@@ -135,14 +135,14 @@ def package(elf, dist):
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
              "Keep previous SCI2 reports. Use a dedicated test card.",
-             "Changed from 85a6c5b5798c: both GUI aliases, README.txt and this inventory.",
+             "Changed from 410352f32096: both GUI aliases, README.txt and this inventory.",
              "Unchanged: KUI/SCI2/SAMPLE.BIN and all license files.",
              "Package files (SHA-256, bytes, path) plus INVENTORY.txt"]
     lines.extend(f"{sha256(data).hexdigest()}  {len(data):8d}  {path}" for path, data in files.items())
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    name = f"KUI-SCI2-Gaps-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
+    name = f"KUI-SCI2-Stream-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:
         archive = Path(tmp) / name

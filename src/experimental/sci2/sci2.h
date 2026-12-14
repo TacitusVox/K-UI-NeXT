@@ -24,6 +24,9 @@ struct sci2_io {
     bool (*exchange)(void *ctx, uint8_t tx, uint8_t *rx);
     bool (*start)(void *ctx, uint8_t *wire, uint32_t size);
     enum sci2_result (*finish)(void *ctx);
+    /* Optional exact capture. The final raw byte comes from RDR. The
+     * caller reserves complete cache lines through the end of the slot. */
+    bool (*start_stream)(void *ctx, uint8_t *wire, uint32_t bytes);
 };
 
 struct sci2_card {
@@ -31,6 +34,8 @@ struct sci2_card {
     uint64_t blocks;
     bool ready, block_addressed, active, poisoned;
     bool wide_gap; /* Learned from this card's CMD18 frames. Cleared by init. */
+    uint8_t stream_gap; /* 0 unknown, 1..7 observed, 255 use regular captures. */
+    uint32_t commands, stream_arms, stream_restarts;
 };
 
 /* Zero-initialize descriptors before first use. All calls require exclusive

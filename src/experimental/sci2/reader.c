@@ -50,8 +50,8 @@ static bool decode(const uint8_t *raw, uint8_t *dst, const uint8_t *reverse,
     return reverse[raw[512]] == (crc >> 8) && reverse[raw[513]] == (uint8_t)crc;
 }
 
-/* Only inspect a slot once its entire transfer and CMD12 have succeeded.
- * The command path consumed the first token. Further frames start at an
+/* Only inspect a slot after its DMA has finished. The command path
+ * consumed the first token. Further frames start at an
  * arbitrary offset. A non-fill byte other than a token is never skipped. */
 static enum sci2_result unpack(struct sci2_reader *r, const struct burst *b, uint32_t *missing) {
     const uint8_t *p = b->wire, *end = p + b->bytes;
@@ -146,8 +146,8 @@ static enum sci2_result finish_decode(struct sci2_reader *r, struct sci2_card *c
     return read_exact(r, c, b);
 }
 
-enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
-                           uint32_t lba, uint32_t count, void *out) {
+static enum sci2_result validate(struct sci2_reader *r, struct sci2_card *c,
+                                 uint32_t lba, uint32_t count, void *out) {
     if (!r || !c || !out || !count || !r->slots || !c->io.start || !c->io.finish)
         return SCI2_ARGUMENT;
     if (c->poisoned) return SCI2_POISONED;
@@ -163,14 +163,22 @@ enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
         overlaps(out, count * 512u, r, sizeof *r))
         return SCI2_ARGUMENT;
 
+    r->dma_retries = r->bursts = r->pio_blocks = r->tail_blocks = r->max_gap = 0;
+    return SCI2_OK;
+}
+
+/* Internal calls share the range check and per-request counters. */
+static enum sci2_result read_bursts(struct sci2_reader *r, struct sci2_card *c,
+                                    uint32_t lba, uint32_t count, uint8_t *dst) {
+    uint32_t stride = SCI2_CAPTURE_BYTES(r->burst_blocks);
+    uint64_t end = (uint64_t)lba + count;
+    uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
     /* Even with zero fill the capture overshoots by less than one block.
      * Reserve one following sector on the card. Never ask DMA to clock
      * beyond the last LBA or a single-block request. */
     uint32_t remaining = count - (end == c->blocks || end == limit);
-    uint8_t *dst = out;
     struct burst prev = {0};
     unsigned slot = 0;
-    r->dma_retries = r->bursts = r->pio_blocks = r->tail_blocks = r->max_gap = 0;
     while (remaining >= 2) {
         uint32_t cap = sci2_burst_limit(r, c);
         uint32_t n = remaining < cap ? remaining : cap;
@@ -210,4 +218,135 @@ enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
     r->tail_blocks = count;
     struct burst tail = {.lba = lba, .blocks = count, .dst = dst};
     return read_exact(r, c, &tail);
+}
+
+enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
+                           uint32_t lba, uint32_t count, void *out) {
+    enum sci2_result status = validate(r, c, lba, count, out);
+    return status == SCI2_OK ? read_bursts(r, c, lba, count, out) : status;
+}
+
+/* The first token was already consumed. Exact DMA captures all remaining
+ * bytes including the low CRC in RDR. The hardware overrun consumes one
+ * further byte, which must be idle fill for continuation to work. */
+static uint32_t exact_bytes(uint32_t blocks, unsigned gap) {
+    return 514u + (blocks - 1) * (515u + gap);
+}
+
+static bool uniform(const uint8_t *wire, uint32_t blocks, unsigned gap) {
+    for (unsigned i = 1; i < blocks; ++i) {
+        const uint8_t *p = wire + exact_bytes(i, gap);
+        for (unsigned j = 0; j < gap; ++j)
+            if (p[j] != 0xff) return false;
+        if (p[gap] != 0x7f) return false; /* raw, bit-reversed 0xfe */
+    }
+    return true;
+}
+
+/* SCI2_SHORT here means the observed fill count changed. A card error
+ * token or bus fault is fatal. Never skip a non-fill byte to find a token. */
+static enum sci2_result next_token(struct sci2_card *c) {
+    for (unsigned i = 1; i <= c->stream_gap; ++i) {
+        uint8_t v;
+        if (!c->io.exchange(c->io.ctx, 0xff, &v)) return quarantine(c);
+        if (v != 0xfe && v != 0xff) return SCI2_TOKEN;
+        if ((v == 0xfe) != (i == c->stream_gap)) return SCI2_SHORT;
+    }
+    return SCI2_OK;
+}
+
+static enum sci2_result stop_stream(struct sci2_card *c, enum sci2_result result) {
+    if (c->poisoned) return SCI2_POISONED;
+    enum sci2_result stopped = sci2_stop(c);
+    return stopped == SCI2_OK ? result : stopped;
+}
+
+/* Reopen at the first unverified block, once, using normal framed reads.
+ * A different next card gets a fresh measurement in sci2_card_init. */
+static enum sci2_result restart(struct sci2_reader *r, struct sci2_card *c,
+                                uint32_t lba, uint32_t count, uint8_t *dst) {
+    enum sci2_result rc = sci2_stop(c);
+    if (rc != SCI2_OK) return rc;
+    ++c->stream_restarts;
+    c->stream_gap = UINT8_MAX;
+    return read_bursts(r, c, lba, count, dst);
+}
+
+enum sci2_result sci2_read_stream(struct sci2_reader *r, struct sci2_card *c,
+                                  uint32_t lba, uint32_t count, void *out) {
+    enum sci2_result rc = validate(r, c, lba, count, out);
+    if (rc != SCI2_OK) return rc;
+    uint8_t *dst = out;
+    uint64_t end = (uint64_t)lba + count;
+    uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
+    if (!c->io.start_stream || !c->io.exchange || c->stream_gap > 7 ||
+        count <= sci2_burst_limit(r, c) || end == c->blocks || end == limit)
+        return read_bursts(r, c, lba, count, dst);
+
+    uint32_t stride = SCI2_CAPTURE_BYTES(r->burst_blocks);
+    if (!c->stream_gap) {
+        /* Train once from a real, fully verified prefix of the request.
+         * Eight blocks fit even with seven idle bytes between frames. */
+        uint32_t n = r->burst_blocks < 8 ? r->burst_blocks : 8;
+        rc = read_bursts(r, c, lba, n, dst);
+        if (rc != SCI2_OK) return rc;
+        lba += n;
+        count -= n;
+        dst += n * 512u;
+        if (!r->max_gap || r->max_gap > 7 || r->dma_retries || r->pio_blocks ||
+            !uniform(r->slots, n, r->max_gap)) {
+            c->stream_gap = UINT8_MAX;
+            return read_bursts(r, c, lba, count, dst);
+        }
+        c->stream_gap = (uint8_t)r->max_gap;
+        if (count < 2) return read_bursts(r, c, lba, count, dst);
+    }
+
+    /* Bound the overshoot to one reserved sector if gaps shrink to zero.
+     * The two slots retain their original stride even when we shorten an arm. */
+    uint32_t cap = sci2_burst_limit(r, c);
+    if (cap > 64) cap = 64;
+    if (exact_bytes(cap, c->stream_gap) > stride) --cap;
+    rc = sci2_begin(c, lba, count);
+    if (rc != SCI2_OK) return rc;
+    struct burst prev = {0};
+    unsigned slot = 0;
+    for (;;) {
+        uint32_t n = count < cap ? count : cap;
+        if (n > 2 && count == n + 1) --n;
+        struct burst b = {lba, n, exact_bytes(n, c->stream_gap), r->slots + slot * stride, dst};
+        if (!c->io.start_stream(c->io.ctx, b.wire, b.bytes)) return quarantine(c);
+        ++r->bursts;
+        ++c->stream_arms;
+        uint32_t missing = 0;
+        enum sci2_result prior = prev.blocks ? unpack(r, &prev, &missing) : SCI2_OK;
+        rc = c->io.finish(c->io.ctx);
+        if (rc != SCI2_OK && rc != SCI2_SHORT) return quarantine(c);
+        if (rc != SCI2_OK || prior != SCI2_OK)
+            return stop_stream(c, rc != SCI2_OK ? rc : prior);
+
+        /* Check boundaries before asking for another token. Decode and CRC
+         * the payload during the next DMA, never reading an active slot. */
+        if (!uniform(b.wire, n, c->stream_gap)) {
+            rc = unpack(r, &b, &missing);
+            if (rc != SCI2_OK && rc != SCI2_SHORT) return stop_stream(c, rc);
+            return restart(r, c, lba, count, dst);
+        }
+        if (count == n) {
+            rc = unpack(r, &b, &missing);
+            return stop_stream(c, rc);
+        }
+        rc = next_token(c);
+        if (rc == SCI2_SHORT) {
+            rc = unpack(r, &b, &missing);
+            if (rc != SCI2_OK) return stop_stream(c, rc);
+            return restart(r, c, lba + n, count - n, dst + n * 512u);
+        }
+        if (rc != SCI2_OK) return stop_stream(c, rc);
+        prev = b;
+        slot ^= 1;
+        count -= n;
+        lba += n;
+        dst += n * 512u;
+    }
 }

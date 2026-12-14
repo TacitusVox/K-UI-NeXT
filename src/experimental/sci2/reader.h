@@ -37,4 +37,9 @@ bool sci2_prepare(struct sci2_reader *reader, uint8_t *slots, size_t bytes, uint
 enum sci2_result sci2_read(struct sci2_reader *reader, struct sci2_card *card,
                            uint32_t lba, uint32_t count, void *out);
 
+/* Use a single CMD18 over multiple slot captures on cards with stable
+ * framing. Same output and ownership contract as sci2_read. */
+enum sci2_result sci2_read_stream(struct sci2_reader *reader, struct sci2_card *card,
+                                  uint32_t lba, uint32_t count, void *out);
+
 #endif
