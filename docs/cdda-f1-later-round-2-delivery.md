@@ -155,3 +155,13 @@ known; a disc not at hand is not run, and the record says so.
   were not re-run, as in round 1.
 - The stage-end tests and the route re-bind linked test at the new stage
   end `8CED68E8`: not run; the spec's checks do not name them.
+
+## Independent read, 14 December 2026
+
+One independent read of the two source commits (`88a2f516`, `76ed0379`), in a separate session at high effort, read-only. **No high or medium defect.** The code does what the spec says and nothing more. Low notes, not fixed in this round:
+
+1. `src/loader/retail_entry.S:237` publishes bit 24 whenever `KUI_NATIVE_HEAP_RESTART_CALL` is set with PD107, RAM_END and ZERO_TAIL, while the stage's call lookup (`native_heap_restart_stage.inc:171`) is compiled only under ROUTINE and START. Only the Makefile's `$(error)` (`Makefile.vmu-native-toy-suite:1258`) ties them; the delivered recipe cannot hit it. An `#error` in the stage would close it for builds outside the recipe.
+2. Test gap: spec section 4's authored-image pass and refusal cases were written on edited copies of Rippin' Riders (`tests/test_native_heap_call.py:210-279`), which skip without the originals; without the games nothing exercises the call-row branch of `reviewed_slot()` (`vmu_native_heap.c:1215`). The evidence README's departures list does not mention it.
+3. Wording: this record and the README say "after the routine-row lookup"; the code also requires that no start row matched, as the spec says.
+
+The reader's `run_native_exit_rules.sh` 'call' state passed there with the FatFs path adjusted (that checkout's layout, not this round's).
