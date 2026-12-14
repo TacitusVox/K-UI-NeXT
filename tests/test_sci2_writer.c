@@ -260,6 +260,8 @@ static void success(enum mode mode, bool hc, bool hinted) {
     setup(mode, hc);
     writer.preerase = hinted;
     if (hinted) writer.ticks = ticks;
+    writer.slow_threshold = 7;
+    uint32_t slow = 0;
     /* Include a count whose ACMD23 argument needs more than one byte. */
     const unsigned sizes[] = {1, 2, 3, 128, 147, MAX_BLOCKS};
     unsigned blocks = 0, busy = 0, calls = 0;
@@ -292,6 +294,9 @@ static void success(enum mode mode, bool hc, bool hinted) {
             calls += waits;
             elapsed += p.busy + waits + (n > 1);
         }
+        /* The seven-tick stop and each seventh data wait hit the cutoff. */
+        if (writer.ticks) slow += (n > 1) + n / 7;
+        assert(writer.slow_calls == slow && writer.slow_ticks == 7u * slow);
         assert(writer.ready_calls == calls && writer.ready_ticks == elapsed);
         assert(writer.max_ready_ticks == (writer.ticks ? (n > 1 ? 7u : 3u) : 0u));
         assert(!memcmp(original, source, sizeof source));
@@ -367,6 +372,7 @@ static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_r
         assert(writer.ready_calls == (fault == STUCK_BUSY ? 4u : 6u));
         assert(writer.ready_ticks == (fault == STUCK_BUSY ? 5u : 11u) + p.polls);
         assert(writer.max_ready_ticks == p.polls + (fault == STUCK_STOP));
+        assert(!writer.slow_calls && !writer.slow_ticks);
     }
     unsigned pos = p.pos, starts = p.starts, polls = p.polls, trailing = p.trailing;
     enum sci2_result latched = card.poisoned ? SCI2_POISONED : SCI2_CARD;

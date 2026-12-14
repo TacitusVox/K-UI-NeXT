@@ -68,7 +68,7 @@ def sample():
 def instructions(build, write):
     heading = f"K-UI SCI2 by Michael Goers (TacitusVox) | experimental build {build}\n"
     if write:
-        body = f"""SCI2 Hold 1400 write benchmark with automatic TXT capture.
+        body = f"""SCI2 Poll alignment write benchmark with automatic TXT capture.
 
 Use only a spare SCI test card with no irreplaceable files. This diagnostic
 performs real SD writes. Keep the regular K-UI and games card aside.
@@ -80,11 +80,11 @@ performs real SD writes. Keep the regular K-UI and games card aside.
    card extract this ZIP to the root. The sample must be contiguous.
 3. With the Dreamcast off, insert the SCI adapter and test card, disconnect
    other storage adapters and cold boot with the existing K-UI CD.
-4. Check for Hold 1400 and build {build}. No buttons needed. Let the
-   single and multi-block checks and 12 timed passes finish. Keep power
+4. Check for Poll alignment and build {build}. No buttons needed. Let the
+   single and multi-block checks and 16 timed passes finish. Keep power
    on until Saved or No TXT. Power off before removing the card.
-5. Send the new TXT in KUI/SCI2, normally EXFAT-0006.TXT if you kept the
-   earlier five. If you see No TXT, type the STOP and pass lines.
+5. Send the new TXT in KUI/SCI2, normally EXFAT-0007.TXT if you kept the
+   earlier six. If you see No TXT, type the STOP and pass lines.
    No photo or FAT32 test is needed.
 
 The existing K-UI driver checks the sample and creates a new numbered
@@ -97,25 +97,32 @@ including publishing a TXT. Do not remove or reinsert a live card.
 
 Reading the results
 
-Each pass writes 2 MiB in 147-block requests, the size of 32 raw disc
-sectors. The last request is 127 blocks. Times include status and sync.
-All passes use the stock clock, CRC checks and a different data pattern.
+Each pass writes the same 2 MiB window with a new data pattern.
+All modes use the fast ready loop, stock clock and CRC checks. The
+timer includes status and sync. All block counts are in 512-byte units.
 
-Hold    Previous winner. Send a complete frame in one DMA, prepare
-        the next while it transmits and keep the disabled DMA setup.
-Poll    Use Hold with a shorter loop to check readiness after each block.
-Reply   Use Hold and start the first response byte at DMA completion.
-Both    Enable both changes together. All modes leave pre-erase hints off.
+Poll    Previous winner. Use 27 ripper-sized requests of 147 blocks
+        and one final request of 127 blocks.
+Stage   Keep those requests and preload the disabled DMA channel for
+        the next block while the card is busy.
+Split   Use two 128-block requests, then fifteen 256-block requests.
+Shift   Put one 128-block request at each end of the fifteen full ones.
+Wide    Send sixteen 256-block requests.
+WideS   Use Wide with the same DMA change as Stage.
 
-Passes 1-8 run these modes in forward and reverse order. Each pooled
-rate divides 4 MiB by total time. Passes 9-10 repeat Hold and the fastest
-challenger on fresh card sessions. Passes 11-12 measure time waiting
-for readiness. These last two passes are excluded from scoring.
+Split and Shift move the full requests by 64 KiB while keeping their
+sizes, count and total data the same. Compare Stage with Poll and
+WideS with Wide to measure the DMA change at each request size.
 
-The screen and TXT show whether Hold and the challenger each exceeded
-1,400 KiB/s in both rounds and the rematch. They also show whether the
-challenger beat Hold three times. Rates on screen are truncated to
-whole KiB/s. The decisions use elapsed microseconds before rounding.
+Passes 1-12 run the table forward and backward. Passes 13-14 repeat Poll
+and the fastest challenger from the two rounds. The last two passes
+time ready waits separately, including waits of 1 ms or more. They do
+not count toward the scores. Requests_us gives the pass number followed
+by the time for each request in issue order.
+
+The screen and TXT show whether the two finalists each exceeded
+1,400 KiB/s in both rounds and the rematch, and whether the challenger
+beat Poll three times. The decisions use elapsed times before rounding.
 
 This measures raw writes to allocated space. No GD-ROM data is ripped,
 no game is started and no production reader is replaced by this driver.
@@ -179,7 +186,7 @@ def package(elf, dist, write=False):
     payload, memory = flatten_elf(binary)
     if build.encode() not in payload:
         raise ValueError("Bench build label differs from its link record")
-    if (b"Hold 1400" in payload) != write or (b"Stream test" in payload) == write:
+    if (b"Poll alignment" in payload) != write or (b"Stream test" in payload) == write:
         raise ValueError("Wrong benchmark for these instructions")
     image = envelope(payload, memory, build)
     info = verify(image)
@@ -190,7 +197,7 @@ def package(elf, dist, write=False):
     files["LICENSES/LICENSE.FatFs"] = (ROOT / "LICENSES/LICENSE.FatFs").read_bytes()
     files["LICENSES/LICENSE.KOS"] = (ROOT / "LICENSES/LICENSE.KOS").read_bytes()
     files["LICENSES/AUTHORS.KOS"] = (Path(os.environ["KOS_BASE"]) / "AUTHORS").read_bytes()
-    previous = "406c7ba5c096" if write else "410352f32096"
+    previous = "428afaf5f258" if write else "410352f32096"
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
              "Keep previous SCI2 reports. Use a dedicated test card.",
@@ -201,7 +208,7 @@ def package(elf, dist, write=False):
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    kind = "Hold1400" if write else "Stream"
+    kind = "Align" if write else "Stream"
     name = f"KUI-SCI2-{kind}-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:

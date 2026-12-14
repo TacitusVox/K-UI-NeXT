@@ -133,18 +133,27 @@ static bool restore_channel(const struct sci2_sh4 *p) {
     return parked(p);
 }
 
-static bool tx_terminal(const struct sci2_sh4 *p) {
-    return !r32(TCR) && r32(SAR) == p->physical + p->size &&
+static bool tx_matches(uint32_t source, uint32_t count) {
+    return r32(TCR) == count && r32(SAR) == source &&
            r32(DAR) == TX_TARGET && r32(CHCR(1)) == TX_CHANNEL;
 }
 
-/* Called with IRQs blocked. A retained descriptor must still be disabled,
- * with the exact end address from the previous frame, even on abort. */
+static bool tx_terminal(const struct sci2_sh4 *p) {
+    return tx_matches(p->physical + p->size, 0);
+}
+
+static bool held_matches(const struct sci2_sh4 *p) {
+    return p->tx_staged ? tx_matches(p->prepared & 0x1fffffffu, TX_FRAME)
+                        : tx_terminal(p);
+}
+
+/* IRQs blocked. Check the exact disabled descriptor even on abort. */
 static bool release_tx(struct sci2_sh4 *p) {
+    bool ok = !p->tx_held || (dma_ready(p) && held_matches(p) && restore_channel(p));
     p->prepared = 0;
-    if (!p->tx_held) return true;
     p->tx_held = false;
-    return dma_ready(p) && tx_terminal(p) && restore_channel(p);
+    p->tx_staged = false;
+    return ok;
 }
 
 static bool set_cs(bool low) {
@@ -252,6 +261,31 @@ static bool exchange(void *ctx, uint8_t tx, uint8_t *rx) {
     return false;
 }
 
+static bool tx_selected(void) {
+    return !(r16(IPRB) & SCI_PRIORITY) && !(r16(GPIOIC) & CS) &&
+           (r32(PCTRA) & PA7_MODE) == PA7_OUTPUT && !(r16(PDTRA) & CS) &&
+           !(r8(SPTR) & PIN_CONTROL) && r8(SMR) == 0x80 && !r8(BRR) && !r8(SCMR);
+}
+
+/* prepare validated and flushed this disjoint slot. Even a rejected
+ * block needs ready polling, so only start_tx may enable the channel. */
+static bool stage_frame(struct sci2_sh4 *p) {
+    uint32_t sr = block_irqs();
+    bool owned = dma_ready(p) && tx_terminal(p);
+    bool ok = owned && tx_selected() && r8(SCR) == DUPLEX && idle();
+    if (ok) {
+        uint32_t source = p->prepared & 0x1fffffffu;
+        w32(SAR, source);
+        w32(TCR, TX_FRAME);
+        owned = tx_matches(source, TX_FRAME);
+        p->tx_staged = owned;
+        if (owned) ++p->staged_frames;
+    }
+    if (!owned) p->tx_held = false; /* Never retry a failed ownership check. */
+    unblock_irqs(sr);
+    return ok && owned;
+}
+
 enum sci2_result sci2_sh4_tx_poll(void *ctx, uint32_t limit, uint32_t *busy) {
     struct sci2_sh4 *p = ctx;
     if (!ready(p) || !p->selected || !p->fast || !p->tx_held || !busy || !limit)
@@ -268,6 +302,9 @@ enum sci2_result sci2_sh4_tx_poll(void *ctx, uint32_t limit, uint32_t *busy) {
             *busy = n;
             return SCI2_OK;
         }
+        if (!n && p->stage_tx && p->reuse_tx && p->prepared && !p->tx_staged &&
+            !stage_frame(p))
+            return byte_failure(p, "TX stage");
     }
     *busy = limit;
     return byte_failure(p, "TX poll timeout");
@@ -295,6 +332,18 @@ static bool stop_owned(struct sci2_sh4 *p, bool *complete) {
            r32(DMAOR) == p->dmaor && other_channels_idle();
 }
 
+/* IRQs stay blocked from descriptor verification through enable. */
+static bool enable_channel(struct sci2_sh4 *p, uint32_t channel, uint8_t request) {
+    w32(CHCR(1), channel | DMAC_ENABLE);
+    if (r32(CHCR(1)) == (channel | DMAC_ENABLE)) {
+        w8(SCR, request);
+        if (r8(SCR) == request) return true;
+    }
+    bool ignored;
+    (void)stop_owned(p, &ignored);
+    return false;
+}
+
 /* Only arm while SCI requests are off and the descriptor is disabled.
  * Do not trust the control register alone as proof of the transfer span. */
 static bool arm(struct sci2_sh4 *p, bool reuse) {
@@ -309,14 +358,7 @@ static bool arm(struct sci2_sh4 *p, bool reuse) {
     if (r32(SAR) != src || r32(DAR) != dst || r32(TCR) != p->size ||
         r32(CHCR(1)) != channel)
         return false;
-    w32(CHCR(1), channel | DMAC_ENABLE);
-    if (r32(CHCR(1)) == (channel | DMAC_ENABLE)) {
-        w8(SCR, request);
-        if (r8(SCR) == request) return true;
-    }
-    bool ignored;
-    (void)stop_owned(p, &ignored);
-    return false;
+    return enable_channel(p, channel, request);
 }
 
 /* Both receive modes own whole lines. Only the cache operation rounds up. */
@@ -473,12 +515,6 @@ static enum sci2_result finish(void *ctx) {
     return SCI2_OK;
 }
 
-static bool tx_selected(void) {
-    return !(r16(IPRB) & SCI_PRIORITY) && !(r16(GPIOIC) & CS) &&
-           (r32(PCTRA) & PA7_MODE) == PA7_OUTPUT && !(r16(PDTRA) & CS) &&
-           !(r8(SPTR) & PIN_CONTROL) && r8(SMR) == 0x80 && !r8(BRR) && !r8(SCMR);
-}
-
 static uint32_t tx_address(const uint8_t *wire, uint32_t span) {
     uint32_t addr = wire ? p1_address(wire) : 0;
     if ((addr & 31u) || addr < 0x8c000000u || addr > 0x8d000000u - span)
@@ -507,14 +543,15 @@ static bool start_tx(struct sci2_sh4 *p, const uint8_t *wire, uint32_t size) {
     if (!ready(p)) return false;
     uint32_t span = cache_span(size);
     uint32_t addr = tx_address(wire, span);
-    bool valid = p->fast && p->selected && addr;
-    if (valid && (size != TX_FRAME || p->prepared != addr)) writeback(wire, span);
-    p->prepared = 0;
-    uint32_t sr = block_irqs();
+    bool staged = p->tx_staged;
     bool reuse = p->tx_held && p->reuse_tx && size == TX_FRAME;
+    bool valid = p->fast && p->selected && addr &&
+                 (!staged || (reuse && addr == p->prepared));
+    if (valid && (size != TX_FRAME || p->prepared != addr)) writeback(wire, span);
+    uint32_t sr = block_irqs();
     bool ok = valid;
     if (ok && reuse) {
-        ok = dma_ready(p) && tx_terminal(p);
+        ok = dma_ready(p) && held_matches(p);
         if (!ok) p->tx_held = false; /* Lost ownership. Do not attempt restore. */
     } else if (ok) {
         ok = p->tx_held ? release_tx(p) : parked(p);
@@ -526,10 +563,12 @@ static bool start_tx(struct sci2_sh4 *p, const uint8_t *wire, uint32_t size) {
     }
     if (ok) {
         p->tx_held = false;
+        p->tx_staged = false;
+        p->prepared = 0;
         p->physical = addr & 0x1fffffffu;
         p->size = size;
         p->transmitting = true;
-        ok = arm(p, reuse);
+        ok = staged ? enable_channel(p, TX_CHANNEL, TRANSMIT) : arm(p, reuse);
     }
     if (!ok) {
         p->fault = valid ? "TX DMA arm" : "TX buffer or state";

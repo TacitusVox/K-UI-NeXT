@@ -35,6 +35,10 @@ struct sci2_writer {
     uint32_t (*ticks)(void);
     uint64_t ready_ticks; /* A full run may span multiple clock wraps. */
     uint32_t max_ready_ticks, ready_calls;
+    /* A zero threshold disables the long-wait breakdown. A long wait
+     * contributes its entire duration, not just the excess. */
+    uint32_t slow_threshold, slow_calls;
+    uint64_t slow_ticks;
     /* Accepted ACMD23 hints. A clean illegal-command response disables
      * further hints for this lease and sets unsupported to one. */
     uint32_t hints, unsupported;

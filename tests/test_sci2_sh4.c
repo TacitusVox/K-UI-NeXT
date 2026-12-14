@@ -38,9 +38,9 @@ static struct {
     uint32_t dma[17], pctra, addr;
     unsigned stores, polls, invalidations, pauses, resets, sent_count;
     unsigned overrun_at, moved, pending;
-    unsigned writebacks, early_writebacks, dma_stores;
+    unsigned writebacks, early_writebacks, dma_stores, stage_byte;
     unsigned tx_starts, tx_guards, tx_drain, tx_cuts, tx_moved;
-    bool no_tx, no_duplex, no_drain, late_error, bad_save, bad_source_once;
+    bool no_tx, no_duplex, no_drain, late_error, bad_save, bad_source_once, bad_stage_read;
     bool blocked, stuck, no_resume, no_stop, bad_reset, bad_pin, read_rdr, drop_tail;
     uint8_t ram[CAP], sent_sector[515];
 } m;
@@ -146,6 +146,7 @@ static uint8_t r8(uint32_t a) {
     if (a == 0xffc00004u) return m.stb;
     assert(!(m.stb & 1) && a >= 0xffe00000u && a <= 0xffe0001cu && !(a & 3));
     if (a == 0xffe00010u) {
+        if (m.replies && m.pending) assert(!m.blocked);
         tick();
         m.wr_seen = m.sci[4];
     }
@@ -264,6 +265,16 @@ static void w32(uint32_t a, uint32_t v) {
     assert(!(m.stb & 16) && a >= 0xffa00010u && a <= 0xffa0001cu && !(a & 3));
     assert(a == 0xffa0001cu || !(m.dma[7] & 1));
     ++m.dma_stores;
+    if (m.sci[2] == DUPLEX) {
+        if (a == CHCR(1)) assert(!(v & DMAC_ENABLE));
+        if ((a == SAR && v != port.sar) || (a == TCR && v != port.count)) {
+            /* Preloading must follow a complete busy byte with DMA disabled. */
+            assert(port.stage_tx && m.dma[7] == TX_CHANNEL && !(m.pa & CS));
+            assert(!m.pending && m.read_rdr && m.sci[4] == 0x84 && m.sci[5] != 0xff);
+            m.stage_byte = m.sent_count;
+            if (m.bad_stage_read && a == TCR) m.bad_source_once = true;
+        }
+    }
     if (a == 0xffa00010u && v == 0x400 && m.bad_save) return;
     m.dma[(a & 255) >> 2] = v;
 }
@@ -693,6 +704,111 @@ static void tx_reply_errors(void) {
     }
 }
 
+/* Wire-order replies. A partial high byte still means busy. */
+static const uint8_t stage_raw[] = {0xa0, 0xfe, 0x00, 0xff};
+
+static void stage_begin(const uint8_t *raw, unsigned count, bool prepare) {
+    open_fast();
+    port.reuse_tx = port.stage_tx = true;
+    assert(sci2_sh4_tx_frame(&port, slot));
+    if (prepare) assert(sci2_sh4_tx_prepare(&port, slot + 544));
+    assert(sci2_sh4_tx_finish(&port) == SCI2_OK);
+    m.replies = raw;
+    m.reply_count = count;
+    uint8_t reply;
+    assert(bus.exchange(&port, 0xff, &reply) && reply == (raw[0] == 0xa0 ? 5 : 0x0b));
+    assert(m.sent_count == 1 && !port.tx_staged && !port.staged_frames);
+}
+
+static void staged_frame(void) {
+    stage_begin(stage_raw, sizeof stage_raw, true);
+    uint32_t busy;
+    unsigned stores = m.dma_stores;
+    assert(sci2_sh4_tx_poll(&port, 3, &busy) == SCI2_OK && busy == 2);
+    assert(m.stage_byte == 2 && m.sent_count == 4 && m.dma_stores == stores + 2);
+    assert(m.dma[4] == PHYS + 544 && m.dma[5] == TX_TARGET && m.dma[6] == 515);
+    assert(m.dma[7] == TX_CHANNEL && m.sci[2] == DUPLEX && !m.pending && !m.blocked);
+    assert(!port.active && port.tx_held && port.tx_staged && port.staged_frames == 1);
+    assert(m.tx_starts == 1 && m.writebacks == 2);
+}
+
+static void staged_transfers(void) {
+    staged_frame();
+    unsigned stores = m.dma_stores;
+    assert(sci2_sh4_tx_frame(&port, slot + 544));
+    /* The host only enables DMA here. Neither SAR nor TCR needs rewriting. */
+    assert(m.dma_stores == stores + 1 && m.tx_starts == 2 && m.writebacks == 2);
+    assert(!port.tx_staged && !port.prepared && port.active);
+    assert(sci2_sh4_tx_finish(&port) == SCI2_OK && !memcmp(m.sent_sector, slot + 544, 515));
+    assert(sci2_sh4_close(&port) && port.staged_frames == 1 && !m.tx_cuts);
+    check_saved_channel();
+
+    /* An immediately ready card and the last frame use the ordinary path. */
+    const uint8_t immediate[] = {0xa0, 0xff};
+    uint32_t busy;
+    stage_begin(immediate, sizeof immediate, true);
+    stores = m.dma_stores;
+    assert(sci2_sh4_tx_poll(&port, 1, &busy) == SCI2_OK && !busy);
+    assert(m.dma_stores == stores && !port.tx_staged && !port.staged_frames);
+    assert(sci2_sh4_tx_frame(&port, slot + 544) && m.dma_stores == stores + 3);
+    assert(sci2_sh4_tx_finish(&port) == SCI2_OK && sci2_sh4_close(&port));
+    stage_begin(stage_raw, sizeof stage_raw, false);
+    stores = m.dma_stores;
+    assert(sci2_sh4_tx_poll(&port, 3, &busy) == SCI2_OK && busy == 2);
+    assert(m.dma_stores == stores && !port.tx_staged && !port.staged_frames);
+    assert(sci2_sh4_close(&port));
+
+    /* A rejected frame is polled until ready but its successor is never sent. */
+    const uint8_t reject[] = {0xd0, 0x00, 0xff};
+    stage_begin(reject, sizeof reject, true);
+    assert(sci2_sh4_tx_poll(&port, 2, &busy) == SCI2_OK && busy == 1);
+    assert(port.tx_staged && bus.select(&port, false) && !port.tx_staged && !port.prepared);
+    assert(m.tx_starts == 1);
+    check_saved_channel();
+    slot[544] ^= 0xff;
+    assert(bus.select(&port, true) && sci2_sh4_tx_frame(&port, slot + 544));
+    assert(m.writebacks == 3 && sci2_sh4_tx_finish(&port) == SCI2_OK);
+    assert(!memcmp(m.sent_sector, slot + 544, 515) && sci2_sh4_close(&port));
+    staged_frame();
+    assert(sci2_sh4_close(&port) && !port.prepared && !port.tx_staged && m.tx_starts == 1);
+    check_saved_channel();
+}
+
+static void stage_failures(void) {
+    uint32_t busy;
+    for (unsigned fault = 0; fault < 3; ++fault) {
+        stage_begin(stage_raw, sizeof stage_raw, true);
+        if (fault == 1) m.overrun_byte = 3;
+        if (fault == 2) m.stall_byte = 3;
+        assert(sci2_sh4_tx_poll(&port, 2, &busy) == SCI2_POISONED);
+        if (!fault) assert(busy == 2);
+        assert(m.sent_count == 3 && m.tx_starts == 1 && m.stage_byte == 2);
+        assert(!port.prepared && !port.tx_staged);
+        check_saved_channel();
+        tx_poisoned();
+    }
+    /* A single failed ownership read, before staging or on readback,
+     * must not be retried to justify restoring the channel. */
+    for (unsigned after = 0; after < 2; ++after) {
+        stage_begin(stage_raw, sizeof stage_raw, true);
+        unsigned stores = m.dma_stores;
+        if (after) m.bad_stage_read = true;
+        else m.bad_source_once = true;
+        assert(sci2_sh4_tx_poll(&port, 3, &busy) == SCI2_POISONED);
+        assert(!m.bad_source_once && m.dma_stores == stores + after * 2 && m.tx_starts == 1);
+        assert(!port.tx_held && !port.tx_staged && !port.prepared);
+        tx_poisoned();
+    }
+    for (unsigned sector = 0; sector < 2; ++sector) {
+        staged_frame();
+        if (sector) assert(!sci2_sh4_tx_start(&port, slot + 544));
+        else assert(!sci2_sh4_tx_frame(&port, slot));
+        assert(!port.prepared && !port.tx_staged && m.tx_starts == 1);
+        check_saved_channel();
+        tx_poisoned();
+    }
+}
+
 static void frame_releases(void) {
     held_frame();
     assert(sci2_sh4_close(&port) && !port.prepared);
@@ -767,10 +883,14 @@ static void frame_failures(void) {
         if (i == 6) assert(m.dma[7] == 0x1913);
         tx_poisoned();
     }
+}
+
+static void frame_ownership(bool staged) {
     /* Nobody may reprogram a changed channel, even to restore on close. */
     for (unsigned op = 0; op < 3; ++op) {
         for (unsigned i = 0; i < 9; ++i) {
-            held_frame();
+            if (staged) staged_frame();
+            else held_frame();
             unsigned stores = m.dma_stores;
             switch (i) {
             case 0: ++m.dma[4]; break;
@@ -882,8 +1002,12 @@ int main(void) {
     transmit_frames();
     tx_replies();
     tx_reply_errors();
+    staged_transfers();
+    stage_failures();
     frame_releases();
     frame_failures();
+    frame_ownership(false);
+    frame_ownership(true);
     failures();
     puts("SCI2 SH-4 MMIO model passed");
     return 0;

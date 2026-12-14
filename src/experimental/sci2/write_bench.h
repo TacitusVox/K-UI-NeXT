@@ -8,30 +8,27 @@
 #include "kui/media.h"
 
 enum tx_mode {
-    TX_REFERENCE, TX_HOLD, TX_POLL, TX_REPLY, TX_BOTH,
-    TX_PROFILE_HOLD, TX_PROFILE_POLL, TX_PROFILE_REPLY, TX_PROFILE_BOTH, TX_MODES
+    TX_REFERENCE, TX_POLL, TX_STAGE, TX_SPLIT, TX_SHIFT, TX_WIDE, TX_WIDE_S,
+    TX_PROFILE_POLL, TX_PROFILE_STAGE, TX_PROFILE_SPLIT, TX_PROFILE_SHIFT,
+    TX_PROFILE_WIDE, TX_PROFILE_WIDE_S, TX_MODES
 };
 
-/* Profile the exact same strategy with only the ready timer added. */
+/* Profiles repeat the matching strategy with only the wait timer added. */
 static inline bool tx_profile(enum tx_mode mode) {
-    return mode >= TX_PROFILE_HOLD;
+    return mode >= TX_PROFILE_POLL;
 }
 
 static inline enum tx_mode tx_strategy(enum tx_mode mode) {
-    return tx_profile(mode) ? mode - TX_PROFILE_HOLD + TX_HOLD : mode;
+    return tx_profile(mode) ? mode - TX_PROFILE_POLL + TX_POLL : mode;
 }
 
-static inline bool tx_reply(enum tx_mode mode) {
-    return tx_strategy(mode) == TX_REPLY || tx_strategy(mode) == TX_BOTH;
-}
-
-static inline bool tx_poll(enum tx_mode mode) {
-    return tx_strategy(mode) == TX_POLL || tx_strategy(mode) == TX_BOTH;
+static inline bool tx_stage(enum tx_mode mode) {
+    return tx_strategy(mode) == TX_STAGE || tx_strategy(mode) == TX_WIDE_S;
 }
 
 struct tx_counts {
-    uint32_t blocks, busy_bytes, reply_calls, poll_calls;
-    uint32_t ready_us, max_ready_us, ready_calls;
+    uint32_t blocks, busy_bytes, staged_frames, poll_calls;
+    uint32_t ready_us, max_ready_us, ready_calls, slow_us, slow_calls;
 };
 
 struct tx_bench {

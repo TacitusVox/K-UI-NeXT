@@ -19,11 +19,14 @@ struct sci2_sh4 {
     bool keep_tail; /* Append the raw RDR byte to the DMA bytes. */
     bool transmitting;
     bool reuse_tx; /* Opt in after open, before selecting the card. */
-    bool tx_held; /* Disabled channel still holds the last frame's end. */
+    bool stage_tx; /* Opt in with reuse_tx to preload while the card is busy. */
+    bool tx_held; /* Disabled channel retained until rearm or deselect. */
+    bool tx_staged; /* SAR/TCR hold the next prepared frame, still disabled. */
     const char *fault;
     uint8_t *wire;
     uint32_t size, physical; /* Actual DMA count and base address. */
     uint32_t prepared; /* P1 address of one preflushed frame, or zero. */
+    uint32_t staged_frames; /* Verified preloads during this lease. */
 };
 
 const char *sci2_sh4_fault(const struct sci2_sh4 *port);
@@ -44,7 +47,8 @@ bool sci2_sh4_tx_prepare(void *ctx, const uint8_t *wire);
 enum sci2_result sci2_sh4_tx_finish(void *ctx);
 /* Optional for full frames with descriptor reuse. finish_reply replaces
  * finish and returns exactly the first SD-order response byte. poll runs
- * after decoding the response and counts only non-idle bytes. */
+ * after decoding the response and counts only non-idle bytes. With
+ * stage_tx, only the prepared slot may start after a busy poll. */
 enum sci2_result sci2_sh4_tx_finish_reply(void *ctx, uint8_t *first);
 enum sci2_result sci2_sh4_tx_poll(void *ctx, uint32_t limit, uint32_t *busy);
 /* Call after every successful open, including errors. A false return means

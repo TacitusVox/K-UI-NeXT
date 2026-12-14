@@ -263,12 +263,12 @@ static const char *open_tx(enum tx_mode which, struct kui_media_ops *media) {
         return explain(rc);
     }
     port.reuse_tx = true;
+    port.stage_tx = tx_stage(mode);
     writer = (struct sci2_writer){
         .frame = sci2_sh4_tx_frame, .prepare = sci2_sh4_tx_prepare,
         .finish = sci2_sh4_tx_finish, .pipeline = true,
-        .finish_reply = tx_reply(mode) ? sci2_sh4_tx_finish_reply : NULL,
-        .poll = tx_poll(mode) ? sci2_sh4_tx_poll : NULL,
-        .ticks = tx_profile(mode) ? tx_ticks : NULL
+        .poll = sci2_sh4_tx_poll, .ticks = tx_profile(mode) ? tx_ticks : NULL,
+        .slow_threshold = period / 1000u + (period % 1000u != 0)
     };
     device = (struct sci2_media){.card = &card, .writer = &writer};
     *media = sci2_read_write(&device);
@@ -286,11 +286,13 @@ static const char *close_tx(struct tx_counts *out) {
     }
     out->blocks = writer.blocks;
     out->busy_bytes = writer.busy_bytes;
-    out->reply_calls = writer.reply_calls;
+    out->staged_frames = port.staged_frames;
     out->poll_calls = writer.poll_calls;
     out->ready_us = ticks_to_us(writer.ready_ticks);
     out->max_ready_us = ticks_to_us(writer.max_ready_ticks);
     out->ready_calls = writer.ready_calls;
+    out->slow_us = ticks_to_us(writer.slow_ticks);
+    out->slow_calls = writer.slow_calls;
     if (!sci2_sh4_close(&port)) return sci2_sh4_fault(&port);
     if (device.result != SCI2_OK) return explain(device.result);
     if (card.poisoned || !card.ready || card.active) return "SCI2 state after TX";
@@ -306,8 +308,8 @@ static const char *run_test(void) {
     const struct tx_bench ops = {open_tx, close_tx, now_us, line, record};
     record("Sample LBA %u, TMU2 %u Hz. Stock clock. CRC16 on. Writer %u bytes.\r\n",
            first, period, (unsigned)sizeof writer);
-    line(12, "147 SD blocks = 32 raw disc sectors");
-    line(13, "9-10 rematch     11-12 ready wait timing");
+    line(14, "147 blocks = ripper   256 blocks = 128 KiB");
+    line(13, "13-14 rematch     15-16 ready wait timing");
     return sci2_write_bench(&ops, first, capacity, &quarantined);
 }
 
@@ -538,8 +540,8 @@ int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
 #ifdef SCI2_WRITE_TEST
-    line(0, "K-UI SCI2   %s   Hold 1400", SCI2_BUILD);
-    record("K-UI SCI2 Hold 1400 %s\r\n", SCI2_BUILD);
+    line(0, "K-UI SCI2   %s   Poll alignment", SCI2_BUILD);
+    record("K-UI SCI2 Poll alignment %s\r\n", SCI2_BUILD);
 #else
     line(0, "K-UI SCI2   %s   Stream test", SCI2_BUILD);
     record("K-UI SCI2 stream and batch test %s\r\n", SCI2_BUILD);

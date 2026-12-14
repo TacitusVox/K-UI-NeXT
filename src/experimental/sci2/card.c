@@ -361,6 +361,10 @@ static enum sci2_result wait_ready(struct sci2_card *c, struct sci2_writer *w,
     w->ready_ticks += elapsed;
     if (elapsed > w->max_ready_ticks) w->max_ready_ticks = elapsed;
     ++w->ready_calls;
+    if (w->slow_threshold && elapsed >= w->slow_threshold) {
+        ++w->slow_calls;
+        w->slow_ticks += elapsed;
+    }
     return rc;
 }
 
