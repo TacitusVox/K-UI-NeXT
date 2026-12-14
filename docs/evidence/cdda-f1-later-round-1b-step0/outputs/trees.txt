@@ -1,0 +1,13 @@
+tree: git archive 31305dc9 (31305dc93085a9ff3b775e66105e5b2910e14266)
+proto: 40599f74de9716c0cac497e3e4876c868a39569f with the working tree's src include tests; diff against HEAD:
+ Makefile.dc                               |  10 +++
+ Makefile.vmu-native-toy-suite             |  19 ++++-
+ include/kui/native_exit_rule_capability.h |  20 +++++
+ include/kui/native_sdk_proof_capability.h |   8 ++
+ include/kui/vmu_native_discovery.h        |  11 +++
+ src/apps/games_native_cache.inc           |   8 ++
+ src/core/vmu_native_discovery.c           | 130 ++++++++++++++++++++++++++++++
+ src/core/vmu_native_resolution_cache.c    |  34 +++++++-
+ src/loader/retail_entry.S                 |  13 ++-
+ 9 files changed, 250 insertions(+), 3 deletions(-)
+proto diff SHA-256 b2df050151ca472f7e6fc6a3a5516730f9d1bdbf17ea46e316f9416a8669644d

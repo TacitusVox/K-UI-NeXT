@@ -1,0 +1,12 @@
+1232-T13010D-05-STAR-WARS-DEMOLITION
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE
+681-T12501D-50-MDK2
+rec.1 wire 77d6f4a29784656f65d3245e6aba596aaf136f4c59591ddf7ef449c1bb4c27cb
+rec.2 wire c8e5c30ac0a1945c59578569e353b285dc1d5f27792c523a233547f46a625702
+rec.3 wire 2010d0055bb8b8728c2904a270ca35b33fc368f358b37143d8b82c0f954843c1
+rec.4 wire bfdd690c7605686ac5c0488fb285429be41b800da1ea6bbc2256501141316b94
+{"driver_family": 1, "exit_family": 4, "heap_family": 5, "heap_layout": 3, "id": "1232-T13010D-05-STAR-WARS-DEMOLITION", "kind": 1, "lease": 290816, "log": ["Native reader: reviewed zero tail; executable 3681216 of 3812260 bytes", "Native reader: data-word proof", "Native reader: allocator syMalloc 2.01"], "pool": "8C392BC0", "pool_bytes": 13014080, "published": "0xfd8003ff", "record": "77d6f4a29784656f65d3245e6aba596aaf136f4c59591ddf7ef449c1bb4c27cb", "replay": true, "replayed_prefix": 3681216, "result": "READY", "standalone": false, "stored": false}
+{"driver_family": 3, "exit_family": 7, "heap_family": 3, "heap_layout": 2, "id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "kind": 1, "lease": 290816, "log": ["Native reader: reviewed zero tail; executable 3400128 of 3531172 bytes", "Native reader: data-word proof", "Native reader: controller start-up, second form"], "pool": "8C34E1C0", "pool_bytes": 13295168, "published": "0xfd8003ff", "record": "c8e5c30ac0a1945c59578569e353b285dc1d5f27792c523a233547f46a625702", "replay": true, "replayed_prefix": 3400128, "result": "READY", "standalone": false, "stored": false}
+{"driver_family": 3, "exit_family": 7, "heap_family": 3, "heap_layout": 2, "id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "kind": 1, "lease": 290816, "log": ["Native reader: reviewed zero tail; executable 3399328 of 3530372 bytes", "Native reader: data-word proof", "Native reader: controller start-up, second form"], "pool": "8C34DEA0", "pool_bytes": 13295968, "published": "0xfd8003ff", "record": "2010d0055bb8b8728c2904a270ca35b33fc368f358b37143d8b82c0f954843c1", "replay": true, "replayed_prefix": 3399328, "result": "READY", "standalone": false, "stored": false}
+{"driver_family": 3, "exit_family": 10, "heap_family": 3, "heap_layout": 2, "id": "681-T12501D-50-MDK2", "kind": 5, "lease": 290816, "log": [], "pool": "8C504300", "pool_bytes": 11517184, "published": "0xfd8003ff", "record": "bfdd690c7605686ac5c0488fb285429be41b800da1ea6bbc2256501141316b94", "replay": true, "result": "READY", "standalone": false, "stored": true}

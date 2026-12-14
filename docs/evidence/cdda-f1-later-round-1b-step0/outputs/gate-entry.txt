@@ -1,0 +1,24 @@
+== 1232 at the driver initializer's entry (8c036f10)
+step 4425490 pc 8c036f10 sr 600000f1 (IMASK 15) pr 8c035ce4 sp 8cffff40
+8c02afa8:4 ac02afac
+ac02afa8:4 ac02afac
+8c02afac:1 00
+ac02afac:1 00
+== 1399 at the driver initializer's entry (8c03bb9c)
+step 50917276 pc 8c03bb9c sr 600000f1 (IMASK 15) pr 8c03a998 sp 8cffff54
+8c0305f8:4 ac0305fc
+ac0305f8:4 ac0305fc
+8c0305fc:1 00
+ac0305fc:1 00
+== 1400 at the driver initializer's entry (8c03bb9c)
+step 50917276 pc 8c03bb9c sr 600000f1 (IMASK 15) pr 8c03a998 sp 8cffff58
+8c0305f8:4 ac0305fc
+ac0305f8:4 ac0305fc
+8c0305fc:1 00
+ac0305fc:1 00
+== 681 at the driver initializer's entry (8c0c3654)
+step 55836507 pc 8c0c3654 sr 600000f1 (IMASK 15) pr 8c0b2d9c sp 8c00f380
+8c0a8444:4 ac0a8448
+ac0a8444:4 ac0a8448
+8c0a8448:1 00
+ac0a8448:1 00
