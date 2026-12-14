@@ -1,0 +1,4 @@
+{"ready_round1": 186, "ready_base": 182, "ready_round1_by_driver_family": {"1": 131, "2": 38, "4": 7, "5": 10}}
+{"id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "normalizer_stores": ["8C05BA82"], "round1": "READY", "round1_driver_family": 2, "round1_stored": false, "base": "UNSUPPORTED", "base_stored": null}
+{"id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "normalizer_stores": ["8C05BA82"], "round1": "READY", "round1_driver_family": 2, "round1_stored": false, "base": "UNSUPPORTED", "base_stored": null}
+{"id": "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC", "normalizer_stores": ["8C0E0652"], "round1": "READY", "round1_driver_family": 2, "round1_stored": true, "base": "READY", "base_stored": true}

@@ -1,0 +1,59 @@
+# The delivered CD music reader's worker (005d600b1889; the round's build tree at e3690f64, build/zt-new/native-worker.elf,
+# SHA-256 558306cdf8eaff2ea714026797edb3c3ec3029a8e584d06f8705f6161a4b7553; the .kui built beside it is d48d8fda..., the delivered bytes).
+# sh4-linux-gnu-objdump -d native-worker.elf: the lock pointer the worker expects, and the only state.error=5 site (fail(5) after live_boundary).
+
+8c101870 <_kui_vmu_native_lock_pointer.constprop.0>:
+8c101870:	08 d1       	mov.l	8c101894 <_kui_vmu_native_lock_pointer.constprop.0+0x24>,r1	! ac10e998 <_config>
+8c101872:	15 50       	mov.l	@(20,r1),r0
+8c101874:	02 88       	cmp/eq	#2,r0
+8c101876:	0b 8d       	bt.s	8c101890 <_kui_vmu_native_lock_pointer.constprop.0+0x20>
+8c101878:	1e 51       	mov.l	@(56,r1),r1
+8c10187a:	fc 70       	add	#-4,r0
+8c10187c:	01 e2       	mov	#1,r2
+8c10187e:	26 30       	cmp/hi	r2,r0
+8c101880:	06 8b       	bf	8c101890 <_kui_vmu_native_lock_pointer.constprop.0+0x20>
+8c101882:	05 d2       	mov.l	8c101898 <_kui_vmu_native_lock_pointer.constprop.0+0x28>,r2	! 1fffffff
+8c101884:	29 21       	and	r2,r1
+8c101886:	05 d2       	mov.l	8c10189c <_kui_vmu_native_lock_pointer.constprop.0+0x2c>,r2	! a0000000
+8c101888:	04 71       	add	#4,r1
+8c10188a:	2b 21       	or	r2,r1
+8c10188c:	0b 00       	rts	
+8c10188e:	13 60       	mov	r1,r0
+8c101890:	fc af       	bra	8c10188c <_kui_vmu_native_lock_pointer.constprop.0+0x1c>
+8c101892:	04 71       	add	#4,r1
+8c101894:	98 e9       	mov	#-104,r9
+8c101896:	10 ac       	bra	8c1010ba <_controller_layout_valid+0x32>
+8c101898:	ff ff       	.word 0xffff
+...
+8c1040a0:	82 51       	mov.l	@(8,r8),r1
+8c1040a2:	18 21       	tst	r1,r1
+8c1040a4:	3a 8b       	bf	8c10411c <_kui_vmu_native_passive_submit+0x1a4>
+8c1040a6:	48 d0       	mov.l	8c1041c8 <_kui_vmu_native_passive_submit+0x250>,r0	! 8c1007f8 <_live_boundary>
+8c1040a8:	f3 69       	mov	r15,r9
+8c1040aa:	34 d8       	mov.l	8c10417c <_kui_vmu_native_passive_submit+0x204>,r8	! ac10e934 <_state>
+8c1040ac:	1c 79       	add	#28,r9
+8c1040ae:	92 2f       	mov.l	r9,@r15
+8c1040b0:	b3 64       	mov	r11,r4
+8c1040b2:	85 56       	mov.l	@(20,r8),r6
+8c1040b4:	0c e7       	mov	#12,r7
+8c1040b6:	0b 40       	jsr	@r0
+8c1040b8:	00 e5       	mov	#0,r5
+8c1040ba:	08 20       	tst	r0,r0
+8c1040bc:	e3 8d       	bt.s	8c104086 <_kui_vmu_native_passive_submit+0x10e>
+8c1040be:	05 e4       	mov	#5,r4
+8c1040c0:	42 d0       	mov.l	8c1041cc <_kui_vmu_native_passive_submit+0x254>,r0	! 8c1024cc <_chain>
+8c1040c2:	00 e5       	mov	#0,r5
+8c1040c4:	0b 40       	jsr	@r0
+...
+# live_boundary returned false: T set, BT.S to 8c104086 with MOV #5,R4 in its slot, then BRA to the shared fail call.
+8c104086:	8a af       	bra	8c103f9e <_kui_vmu_native_passive_submit+0x26>
+8c104088:	09 00       	nop	
+...
+8c103f9e:	78 d1       	mov.l	8c104180 <_kui_vmu_native_passive_submit+0x208>,r1	! 8c102238 <_fail>
+8c103fa0:	0b 41       	jsr	@r1
+8c103fa2:	09 00       	nop	
+
+# The worker's other five MOV #5,R4 sites do not reach fail() with 5: driver_restart adds 0x70000 and calls
+# failure_witness (8c1013c6); the uniform and variable coherence gates OR 0x20000 and jump to the runtime fault
+# hook (8c10c188, 8c10c288); the other two are inside the heap restart step (8c103b3a, 8c10bd5a), and the page
+# shows HEAP RESTARTS 0.

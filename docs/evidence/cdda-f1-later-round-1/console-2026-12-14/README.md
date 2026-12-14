@@ -15,6 +15,6 @@ K-UI e3690f642191 with the CD music reader 005d600b1889 (every page and report n
 | 5 | C2 POD SpeedZone (US) | E41C2053 | Played: 43.9 s, 0 run dry |
 | 6 | C1 Sega Extreme Sports (E), again | 67E1AA49 | Played: 108.9 s, 1 run dry (0.55 a minute) |
 
-**Vigilante 8, both pressings** (owner's photo): `HYBRID / BUILD 005D600B1889 / NATIVE`; `FAULT CODE AT VALUE EXPECT RESULT` = `00000005 8C0305F8 AC0305FC FFFFFFFF FFFFFFFD`; `HEAP RESTARTS 00000000`; `FRAME PR SR COPY PR SR` all zero; `IMAGE/JOURNAL ONLY`. Not yet diagnosed.
+**Vigilante 8, both pressings** (owner's photo): `HYBRID / BUILD 005D600B1889 / NATIVE`; `FAULT CODE AT VALUE EXPECT RESULT` = `00000005 8C0305F8 AC0305FC FFFFFFFF FFFFFFFD`; `HEAP RESTARTS 00000000`; `FRAME PR SR COPY PR SR` all zero; `IMAGE/JOURNAL ONLY`. Diagnosed in [diagnosis.md](diagnosis.md): the worker's first driver proof found the lock pointer that the game's own start-up made uncached (P2), where K-UI's record names a cached-lock driver (family 2).
 
 **Sega Extreme Sports, first launch** (owner's photos, pages 1 and 2): `00000100 A05F6C18 00000000 FFFFFFFF 00000000`; `HEAP RESTARTS 0`; `GAME PR R14 R13 R12 R11` = `8C16032A 00000000 8CB82D24 00000000 000001B8`; `R10 R9 R8 SP FROM` = `8CB82E10 8CB82E04 00000000 AC007FB8 00000410`; `R12 NOT IN RAM`. After the loading screen that follows the intro videos, before the main menu. These are the same values as the shelved stop of 11 December on reader 4cb9553b3834 (`docs/shelved.md`): its second occurrence, on a different reader. The second launch played.

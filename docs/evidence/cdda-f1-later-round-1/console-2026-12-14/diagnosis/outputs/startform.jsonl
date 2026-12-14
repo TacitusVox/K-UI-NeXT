@@ -1,0 +1,44 @@
+{"id": "1108-T41301N-SEVENTH-CROSS-EVOLUTION", "family": 2, "forms": [{"store": "8C1247D2", "form": "other"}, {"store": "8C124830", "form": "other"}]}
+{"id": "1204-T-8112D-50-SOUTH-PARK-RALLY", "family": 2, "forms": [{"store": "8C0B5A0C", "form": "other"}]}
+{"id": "1205-T-8116N-SOUTH-PARK-RALLY", "family": 2, "forms": [{"store": "8C0B528C", "form": "other"}]}
+{"id": "131-T40602N-CENTIPEDE", "family": 2, "forms": [{"store": "8C066C44", "form": "other"}]}
+{"id": "1398-T36501M-VIGILANTE8-SECOND-BATTLE", "family": 2, "forms": [{"store": "8C05B742", "form": "v8_startup", "routine": "8C05B720", "heap_jsr_offset": "0x6A"}]}
+{"id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "family": 2, "forms": [{"store": "8C05BA82", "form": "v8_startup", "routine": "8C05BA60", "heap_jsr_offset": "0x6A"}]}
+{"id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "family": 2, "forms": [{"store": "8C05BA82", "form": "v8_startup", "routine": "8C05BA60", "heap_jsr_offset": "0x6A"}]}
+{"id": "1424-T-8103N-50-WWF-ATTITUDE", "family": 2, "forms": [{"store": "8C0B2656", "form": "other"}, {"store": "8C0B85AE", "form": "reviewed_startup", "routine": "8C0B8588"}]}
+{"id": "1426-T-8103N-WWF-ATTITUDE", "family": 2, "forms": [{"store": "8C0B2A86", "form": "other"}, {"store": "8C0B89DE", "form": "reviewed_startup", "routine": "8C0B89B8"}]}
+{"id": "1432-T36809D-50-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR", "family": 2, "forms": [{"store": "8C0670BE", "form": "other"}]}
+{"id": "1433-T36804N-WALT-DISNEY-WORLD-QUEST-MAGICAL-RACING-TOUR", "family": 2, "forms": [{"store": "8C0670FE", "form": "other"}]}
+{"id": "372-T8119D-50-ECW-ANARCHY-RULZ", "family": 2, "forms": [{"store": "8C0CE2F2", "form": "other"}, {"store": "8C0D45FE", "form": "reviewed_startup", "routine": "8C0D45D8"}]}
+{"id": "373-T-8114N-ECW-ANARCHY-RULZ", "family": 2, "forms": [{"store": "8C0CE3AA", "form": "other"}, {"store": "8C0D4692", "form": "reviewed_startup", "routine": "8C0D466C"}]}
+{"id": "374-T-8111D-50-ECW-HARDCORE-REVOLUTION", "family": 2, "forms": [{"store": "8C0B1EC2", "form": "other"}, {"store": "8C0B77F2", "form": "reviewed_startup", "routine": "8C0B77CC"}]}
+{"id": "375-T-8111D-58-ECW-HARDCORE-REVOLUTION", "family": 2, "forms": [{"store": "8C0B1942", "form": "other"}, {"store": "8C0B7272", "form": "reviewed_startup", "routine": "8C0B724C"}]}
+{"id": "376-T-8112N-ECW-HARDCORE-REVOLUTION", "family": 2, "forms": [{"store": "8C0B1EC6", "form": "other"}, {"store": "8C0B77F6", "form": "reviewed_startup", "routine": "8C0B77D0"}]}
+{"id": "380-MK-5103350-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE", "family": 2, "forms": [{"store": "8C033228", "form": "other"}]}
+{"id": "381-HDR-0103-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE", "family": 2, "forms": [{"store": "8C03373C", "form": "other"}]}
+{"id": "382-MK-51033-ECCO-THE-DOLPHIN-DEFENDER-OF-THE-FUTURE", "family": 2, "forms": [{"store": "8C03324C", "form": "other"}]}
+{"id": "413-T10005D-05-EVILDEAD-HAIL-TO-THE-KING", "family": 2, "forms": [{"store": "8C09AD1E", "form": "other"}]}
+{"id": "415-T10003N-EVIL-DEAD-HAIL-TO-THE-KING", "family": 2, "forms": [{"store": "8C09AC7E", "form": "other"}]}
+{"id": "481-T9707D-50-GAUNTLET-LEGENDS", "family": 2, "forms": [{"store": "8C0D12FE", "form": "other"}]}
+{"id": "482-T9710N-GAUNTLET-LEGENDS", "family": 2, "forms": [{"store": "8C0D0E3E", "form": "other"}]}
+{"id": "670-T36802N-SOUL-REAVER", "family": 2, "forms": [{"store": "8C128B3A", "form": "other"}]}
+{"id": "671-T36802N-SOUL-REAVER", "family": 2, "forms": [{"store": "8C128B3A", "form": "other"}]}
+{"id": "672-T36802N-SOUL-REAVER", "family": 2, "forms": [{"store": "8C128B3A", "form": "other"}]}
+{"id": "673-T36802N-SOUL-REAVER", "family": 2, "forms": [{"store": "8C128B3A", "form": "other"}]}
+{"id": "674-T36802N-SOUL-REAVER", "family": 2, "forms": [{"store": "8C128B3A", "form": "other"}]}
+{"id": "681-T12501D-50-MDK2", "family": 3, "forms": [{"store": "8C069476", "form": "reviewed_startup", "routine": "8C069450"}]}
+{"id": "682-T12502N-MDK2", "family": 3, "forms": [{"store": "8C0691EE", "form": "reviewed_startup", "routine": "8C0691C8"}]}
+{"id": "780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC", "family": 2, "forms": [{"store": "8C0E0652", "form": "other"}]}
+{"id": "796-MK-5102550-NHL-2K", "family": 2, "forms": [{"store": "8C0470F6", "form": "other"}]}
+{"id": "797-MK-51025-NHL-2K", "family": 2, "forms": [{"store": "8C046C36", "form": "other"}]}
+{"id": "801-T1403N-NAMCO-MUSEUM", "family": 2, "forms": [{"store": "8C0A3C5E", "form": "other"}]}
+{"id": "961-6100003-50-RE-VOLT-DEMO", "family": 2, "forms": [{"store": "8C0E1014", "form": "other"}]}
+{"id": "962-T8107D-50-REVOLT", "family": 2, "forms": [{"store": "8C0B8CB4", "form": "other"}]}
+{"id": "963-T-8101M-RE-VOLT", "family": 2, "forms": [{"store": "8C0B8CD4", "form": "other"}]}
+{"id": "964-T-8109N-RE-VOLT", "family": 2, "forms": [{"store": "8C0B8AD4", "form": "other"}]}
+{"id": "965-T9704D-50-READY-2-RUMBLE-BOXING", "family": 2, "forms": [{"store": "8C060984", "form": "other"}]}
+{"id": "966-T9704D-05-READY-2-RUMBLE-BOXING", "family": 2, "forms": [{"store": "8C060984", "form": "other"}]}
+{"id": "967-T9704N-READY-2-RUMBLE-BOXING-C-1999-MIDWAY-INC", "family": 2, "forms": [{"store": "8C04BC44", "form": "other"}]}
+{"id": "968-T9704N-READY-2-RUMBLE-BOXING", "family": 2, "forms": [{"store": "8C05F0E4", "form": "other"}]}
+{"id": "969-T9704N-READY-2-RUMBLE-BOXING", "family": 2, "forms": [{"store": "8C05F3A4", "form": "other"}]}
+{"id": "973-HDR-0051-READY-2-RUMBLE-BOXING", "family": 2, "forms": [{"store": "8C062424", "form": "other"}]}
