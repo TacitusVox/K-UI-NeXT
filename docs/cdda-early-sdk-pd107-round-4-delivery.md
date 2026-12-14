@@ -159,6 +159,34 @@ from the copied root before each disc (not Restart K-UI). Bring back
   hand is not run, and the record will say so.
 - The reading table is the spec's section 7 and the archive's README.
 
+## Console result, 14 December 2026
+
+The owner's run, two slots in `KUI/SURVEY/STREAM.TXT`
+([file and decode](evidence/cdda-early-sdk-pd107-round-4/console-2026-12-14/),
+SHA-256 `f2e27adb…0defd42786`), both from reader `36dda6dc085a`. Only K-UI
+`fb41effd8238` admits these two, so it is the K-UI that ran [console,
+code]. The owner: "Appears to have worked", and earlier "Monaco worked,
+though".
+
+| Slot | Program | CRC-32 | CD music | Game's PLAY / PAUSE | Drive at the save | Dry |
+|---|---|---|---:|---|---|---:|
+| 0 | Monaco Grand Prix Racing Simulation 2 (J), T17701M (753) | `67EE1F51` | 60.5 s | 2 / 1 | playing | 0 |
+| 1 | Godzilla Generations (J), HDR-0004 (502) | `34014C5F` | 122.6 s | 3 / 3 | paused | 0 |
+
+- [console] Both started under the new K-UI and played with CD music. No
+  stop page. No play refused or lost; no stream not begun; card blocks
+  rebuilt 6.4% (Monaco); no read-ahead window given up.
+- [console] Monaco: the serial route was bound again 2 times, with no
+  refusal, so a second set-up (as the US version's) is likely and the
+  re-bind held on pd 1.07's table [inference]. It streamed without a
+  spare timer (73 streams), as Monaco (US) and (PAL) do, and still ran
+  0 rings dry.
+- [console] Godzilla: 85 streams with the game's spare TMU1.
+- Not reported by the owner: pad, where the console went at the end;
+  the games' own exit is still not exercised.
+- Godzilla Generations: Maximum Impact (J) is a different program, not
+  in the 426 corpus: K-UI refused its CD music. Not part of this round.
+
 ## Not established
 
 - Any console behaviour. The spec's section 10 stands.

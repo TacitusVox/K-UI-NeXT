@@ -21,7 +21,7 @@
   "delivered": "KUI-CD-Music-pd107r4-13DEC2026-1953-CST-fb41effd8238.zip (13 December 2026, 19:53 CST), docs/cdda-early-sdk-pd107-round-4-delivery.md: K-UI only; the CD music reader 36dda6dc085a and the CART lease reader be05b52800ec retained on the card; CONTROL/ is 98e7183e1f40",
   "test": "Early SDK pd 1.07 round 4 (docs/cdda-early-sdk-pd107-round-4-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; Godzilla Generations (502), whose syMalloc 1.01 start-up call goes through a wrapper, and Monaco Grand Prix Racing Simulation 2 (J, 753), by layout rule D2 for family 5 and a reviewed start-up row, newly admitted with the CD music reader 36dda6dc085a, are expected to start with working controls, for the discs at hand; no controls (the change reaches only these two programs)",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id fb41effd8238, in a clean worktree at fb41effd (docs/evidence/cdda-early-sdk-pd107-round-4/gui.sh); as 98e7183e1f40's recipe",
-  "seen": "not yet: no console log names fb41effd8238",
+  "seen": "14 December 2026: the owner's STREAM.TXT (Godzilla Generations and Monaco Grand Prix Racing Simulation 2 (J), which only fb41effd8238 admits), docs/cdda-early-sdk-pd107-round-4-delivery.md",
   "line": "claude/hopeful-franklin-iw92h9",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
