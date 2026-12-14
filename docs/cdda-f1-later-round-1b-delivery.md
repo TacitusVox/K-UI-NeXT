@@ -175,3 +175,7 @@ One independent read of the two source commits (`b08fa3dc`, `ccc4bb8a`), in a se
 1. `tests/test_games_native_witness.py:35`: the whole-file pin of `vmu_native_discovery.c` no longer matches (`0e59d65f` → `493179e6`); the known earlier failure at line 263 hides it.
 2. The K-UI discovery switch applies to every K-UI route, so 1398's refusal also reaches the physical-disc VMU preflight (`disc_vmu_launcher.c:135`) and Virtual VMU On; neither was measured. Most likely only the disc preflight's log text changes.
 3. The disc preflight has no check like `kui_native_reader_admits_sdk_proof`. No program reaches it today; a future second-form program whose call the generic proof finds would stop after the bootstrap, not before launch.
+
+## Console result and acceptance, 14 December 2026
+
+Evidence: [console-2026-12-14](evidence/cdda-f1-later-round-1b/console-2026-12-14/README.md). Every slot names the reader `ccc4bb8af0f3`. Vigilante 8: Second Offense PAL 38.5 s and US 36.9 s, none dry; control MDK2 (PAL) 27.0 s; Star Wars Demolition (PAL) 46.8 s, 8.97 dry a minute as in round 1. Input lag reported in both zero-tail games; the same with CD music Off (the owner), so not the reader's. **Accepted, 14 December** (the owner: "Accept Vigilante 8").

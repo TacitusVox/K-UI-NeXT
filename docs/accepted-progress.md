@@ -128,6 +128,24 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI, F-1 later kinds round 1b: Vigilante 8 on the console 14 December, 8eec1e9b3db7 with ccc4bb8af0f3, 2026-12-14
+
+Four slots from the CD music reader `ccc4bb8af0f3`, K-UI `8eec1e9b3db7`
+([delivery](cdda-f1-later-round-1b-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-1b/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, K-UI recognises
+the second start-up form of controller driver family 3 (bit 23).
+**Vigilante 8: Second Offense (PAL and US) played with CD music** (38.5 s
+and 36.9 s, none dry); round 1's fault code 5 stop is gone. Control MDK2
+(PAL) played (27.0 s, none dry); Star Wars Demolition (PAL) as in round 1
+(46.8 s, 8.97 dry a minute). The owner reported input lag of nearly a
+second in Vigilante 8 and less in Star Wars, and the same lag with CD music
+Off, so it is not the CD music reader's. The slower start with CD music On
+is round 1's unstored zero-tail record (each launch hashes the prefix
+again). Not run: the games' own exit, saves; the lag with Background
+loading Off. The owner: "Accept Vigilante 8".
+**K-UI `8eec1e9b3db7` with the CD music reader `ccc4bb8af0f3` is accepted.**
+
 ## K-UI, F-1 later kinds round 2: on the console 14 December, 31305dc93085 with 76ed0379abc9, 2026-12-14
 
 Five slots from the CD music reader `76ed0379abc9`, K-UI `31305dc93085`
