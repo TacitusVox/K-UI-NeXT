@@ -165,3 +165,7 @@ One independent read of the two source commits (`88a2f516`, `76ed0379`), in a se
 3. Wording: this record and the README say "after the routine-row lookup"; the code also requires that no start row matched, as the spec says.
 
 The reader's `run_native_exit_rules.sh` 'call' state passed there with the FatFs path adjusted (that checkout's layout, not this round's).
+
+## Console result and acceptance, 14 December 2026
+
+Evidence: [console-2026-12-14](evidence/cdda-f1-later-round-2/console-2026-12-14/README.md). Every slot names the reader `76ed0379abc9`. Rippin' Riders (US) 80.5 s, Snow Surfers (PAL) 18.2 s (the owner: it worked), Spec Ops II (PAL) 214.8 s, all with no ring dry and past the second heap start; Spec Ops II's music quiet by the game's own level (mixers 6 of 15). Controls Spec Ops (US) and POD SpeedZone (US) played. **Accepted, 14 December** (the owner: "Snow Surfers worked and I accept Round 2's results").
