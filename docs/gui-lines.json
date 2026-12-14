@@ -22,6 +22,7 @@
   "test": "F-1 later kinds round 3 (docs/cdda-f1-later-round-3-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; F1 Racing Championship (PAL 425), Suzuki Alstare Extreme Racing (PAL 1284, US 1285) and Dave Mirra Freestyle BMX (PAL 206, US 207), which set their interrupt table up after their start, admitted with bit 25 by the CD music reader 40a75f064390, are expected to show SDK SCI ROUTE WAITS / LEVEL 0, start with working controls and bind the serial route later (the report row CD RL ST), for the discs at hand; controls Monaco Grand Prix (US) and POD SpeedZone (US) as before; CART and Super Speed Racing keep the CART lease reader be05b52800ec",
   "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 24e67e824a4c, in a clean worktree at 24e67e82 (docs/evidence/cdda-f1-later-round-3/gui.sh); as 8eec1e9b3db7's recipe",
   "line": "claude/hopeful-franklin-iw92h9",
+  "seen": "14 December 2026: the owner's STREAM.TXT (Suzuki Alstare PAL and US, which only 24e67e824a4c admits; every slot names the reader 40a75f064390), docs/evidence/cdda-f1-later-round-3/console-2026-12-14/README.md; accepted 14 December for Suzuki x2 and F1 Racing Championship",
   "contains": [
    "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
    "claude/great-darwin-yjmgfi 3f757bc2ac0a",

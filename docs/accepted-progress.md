@@ -128,6 +128,28 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI, F-1 later kinds round 3: Suzuki and F1 Racing Championship on the console 14 December, 24e67e824a4c with 40a75f064390, 2026-12-14
+
+Seven slots from the CD music reader `40a75f064390`, K-UI `24e67e824a4c`
+([delivery](cdda-f1-later-round-3-delivery.md),
+[console evidence](evidence/cdda-f1-later-round-3/console-2026-12-14/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, the reader waits
+for programs that set their interrupt table up after their start and binds
+the serial route at a later take-over (bit 25). **Suzuki Alstare Extreme
+Racing (PAL and US) and F1 Racing Championship (PAL) played with CD music**
+(50.1 s, 73.1 s and 73.6 s, none dry; `CD RL ST` 1, no refusal). Controls
+POD SpeedZone (US) and Monaco Grand Prix Racing Simulation 2 On-line (PAL)
+played (51.8 s, none dry; 54.6 s, 2 dry). **Dave Mirra Freestyle BMX ×2
+stopped** at the 0x100 page: the stage hooks the game's BIOS disc check as
+an exit ([diagnosis](evidence/cdda-f1-later-round-3/console-2026-12-14/diagnosis.md));
+fix A1 is specified ([spec](cdda-disc-check-a1-spec.md)). The owner
+reported input lag in Suzuki (less in F1 Racing Championship), not measured
+with CD music Off, and slow zero-tail launches (diagnosed as ours, unrelated
+to the stop). Not run: the games' own exit, saves. The owner: "Accept and
+build A1". **K-UI `24e67e824a4c` with the CD music reader `40a75f064390` is
+accepted for Suzuki ×2 and F1 Racing Championship; Dave Mirra ×2 wait for
+A1.**
+
 ## K-UI, F-1 later kinds round 1b: Vigilante 8 on the console 14 December, 8eec1e9b3db7 with ccc4bb8af0f3, 2026-12-14
 
 Four slots from the CD music reader `ccc4bb8af0f3`, K-UI `8eec1e9b3db7`

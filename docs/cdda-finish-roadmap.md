@@ -547,18 +547,21 @@ diagnosis), so **102 READY**, 81 refused. Updated 14 December after round 2
 (K-UI `31305dc93085`): Rippin' Riders, Snow Surfers and Spec Ops II heard,
 so **105 READY**, 78 refused. Updated 14 December after round 1b (K-UI
 `8eec1e9b3db7`): Vigilante 8: Second Offense ×2 heard (READY already, so
-still **105 READY**, 78 refused); the table below counts them.
+still **105 READY**, 78 refused). Updated 14 December after round 3
+(K-UI `24e67e824a4c`): Suzuki Alstare ×2 and F1 Racing Championship heard;
+Dave Mirra ×2 admitted but stopping at the disc check (fix A1, spec
+written), so **109 READY**, 74 refused; the table below counts them.
 
 | Standing | Discs |
 |---|---:|
-| Heard on the console | 64 |
+| Heard on the console | 67 |
 | Expected to play by evidence, not run: copies and same-rule discs | 17 |
 | Run, ask for no CD track (Maken X ×3, Kitahe, Seimataisen) | 5 |
-| **Settled working** | **86** |
-| READY but known not to play yet: track map over 80 (Rogue Spear, Yamazaki), Looney Tunes (a known risk), Hydro Thunder (PAL), F1 Racing Championship (E) | 5 |
+| **Settled working** | **89** |
+| READY but known not to play yet: track map over 80 (Rogue Spear, Yamazaki), Looney Tunes (a known risk), Hydro Thunder (PAL), Dave Mirra Freestyle BMX ×2 (the disc check, fix A1) | 6 |
 | Shelved: Speed Devils ×3, Speed Devils Online, Freestyle Scooter, Jet Coaster Dream 2 | 6 |
 | Out: fail with CD music Off too, own modules, disc menus and magazines, What's Shenmue, and the rest of 12 December's "Out" rows | about 24 |
-| Refused today, within reach of a step below | about 62 |
+| Refused today, within reach of a step below | about 58 |
 
 Steps and what each is expected to release (cumulative from 77):
 

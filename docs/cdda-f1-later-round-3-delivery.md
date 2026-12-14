@@ -197,3 +197,7 @@ One independent read of the two source commits (`0bf09d3b`, `40a75f06`), in a se
 6. Check 10's text search finds stores by field name only; it would miss a whole-region copy such as the stage's zeroing copy of the boot region, which runs before the wait.
 
 Not checked there: any SH build, step 0, checks 4 and 6 on the originals, the console.
+
+## Console result and acceptance, 14 December 2026
+
+Evidence: [console-2026-12-14](evidence/cdda-f1-later-round-3/console-2026-12-14/README.md). Every slot names the reader `40a75f064390`. Suzuki Alstare PAL 50.1 s, US 73.1 s and F1 Racing Championship PAL 73.6 s, none dry, the serial route bound late with no refusal. Controls POD SpeedZone (US) and Monaco Grand Prix Racing Simulation 2 On-line (PAL) played. Dave Mirra ×2 stopped at the 0x100 page: the disc check hooked as an exit ([diagnosis](evidence/cdda-f1-later-round-3/console-2026-12-14/diagnosis.md), fix [A1](cdda-disc-check-a1-spec.md)). **Accepted, 14 December, for Suzuki ×2 and F1 Racing Championship** (the owner: "Accept and build A1"); Dave Mirra ×2 wait for A1.
