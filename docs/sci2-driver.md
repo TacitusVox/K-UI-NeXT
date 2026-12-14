@@ -1,32 +1,104 @@
 # SCI2 read-only driver and console comparison
 
-The [adaptive gap test](https://github.com/TacitusVox/K-UI-NeXT/commit/410352f32096f6a22aa07e49e9976d9cce9279d5)
-uses the 72-pass schedule from the
-[memory benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/85a6c5b5798c965485e644c83177ed71511684d2).
-It targets the seven-byte gaps seen on the FAT32 test card. The driver
-selects the transfer size from the card's behavior, independently of the
-filesystem. K-UI's synchronous reader from `2a1679b417c5` is the reference.
+The [stream test](https://github.com/TacitusVox/K-UI-NeXT/commit/6ade1e321188bd34992f572382b872e30f51ec1e)
+measures how much throughput the exFAT test card retains with two 7,808-byte
+DMA slots. It compares the cost of reopening each multi-block command with
+keeping it open across transfers, then tries three ways to batch audio reads.
+The reference is K-UI's synchronous reader from `2a1679b417c5`. The benchmark
+uses the stock clock and leaves the background and CDDA game readers alone.
 
-## Run the gap test
+## Run the stream test
 
-1. Use the **original spare FAT32 card**. Replace only `KUI/boot.kui` and
-   `KUI/runtime.kui`. Keep the original contiguous 1 MiB
-   `KUI/SCI2/SAMPLE.BIN` and earlier reports. For an empty spare card,
-   extract the entire ZIP to its root. Keep the regular games card aside
-   because the benchmark occupies both GUI filenames.
-2. With power off, put the test card in the SCI adapter, disconnect other
-   storage adapters and cold boot from the existing K-UI CD. Check for
-   **Gap test** and build `410352f32096`. No buttons are needed.
-3. Let all 72 passes run. Wait for **Saved** and the filename. Power off
-   before removing the card. Send the one named report, normally
-   `KUI/SCI2/FAT32-0002.TXT` if the first report is still there.
-   The program skips existing TXT and TMP files. Ignore TMP files.
+1. On the **spare exFAT test card**, replace only `KUI/boot.kui` and
+   `KUI/runtime.kui`. Keep the contiguous 1 MiB `KUI/SCI2/SAMPLE.BIN` and
+   previous reports. For an empty spare card, extract the ZIP to its root.
+   Keep the regular games card aside because this test replaces the GUI.
+2. With power off, put the card in the SCI adapter, disconnect other storage
+   adapters and cold boot from the existing K-UI CD. Check for **Stream test**
+   and build `6ade1e321188`. Everything runs automatically.
+3. Wait for **Saved** after 20 passes and an optional confirmation. Power
+   off before removing the card. Send the one named TXT, normally
+   `KUI/SCI2/EXFAT-0003.TXT` with both earlier reports present. The test
+   skips existing TXT and TMP names. Ignore TMP files.
 
-If the test stops early, the report can still contain the completed readings
-and the reason it stopped. If you see **No TXT**, type that message and any
-**STOP** line. No photo is needed.
+A stopped test can still save its completed readings and the reason it
+stopped. If the screen says **No TXT**, record that message and the **STOP**
+line. No photo or FAT32 run is needed.
 
-## How the gap test works
+## Reading the stream report
+
+Each row starts with a fresh card initialization. Ten profiles run in order,
+then in reverse. The benchmark times raw sectors after mapping the sample.
+Card initialization, sample checks, display and report writes are outside
+the timer. Learning the card's spacing, stopping the command, decoding and
+checking each block's CRC16 are inside it. After timing, the benchmark
+compares every requested word to the expected data at that exact offset.
+
+| Profile | Work per call or cycle | Question |
+| --- | --- | --- |
+| KUI-1 | 6 KiB game + 1 KiB audio | How does the reference handle the original schedule? |
+| Burst-1, Burst-2, Burst-4 | 6+1, 12+2, 24+4 KiB | What does batching save with a new command per burst? |
+| Burst-S, Open-S | One 1 MiB read | How much does a continuous command save on a long read? |
+| Burst-R, Open-R | 32 scattered reads of 32 KiB | How much survives shorter requests? |
+| Open-2, Open-4 | 12+2, 24+4 KiB | Does a continuous command improve batched mixed reads? |
+
+All mixes transfer the same 768 KiB of game data and 128 KiB of audio.
+Both reads in the 6+1 KiB schedule fit individually in a single burst,
+so an Open-1 profile would repeat Burst-1. **Over** counts mixed cycles
+longer than the playback duration of one batch. For S and R it counts
+calls over 3 ms. The Mix line also reports audio-only latency.
+
+**Need** is the largest number of bytes consumed from an initially full
+8,192-byte audio FIFO before a refill. The calculation preserves the
+order of completion times, carries deficits forward, and discards surplus
+when full. It rounds up once. A single late refill can fit, while a run
+of late refills can empty the FIFO even at a good average rate.
+
+A mixed SCI2 profile qualifies only if both rounds sustain at least 176,400
+audio bytes/s, fit the modeled FIFO and avoid recovery PIO. An Open profile
+must also use exact transfers without a spacing restart or disabled stream.
+The lowest **slower** time wins, with ties going to the earlier profile in
+the table of trials. A fresh pass reports **met target** or **missed target**.
+If no profile qualifies the run ends at 20 passes. Data verification checks
+correctness separately from that target. No settings are persisted.
+
+The modeled FIFO, reader, two DMA slots, card and port fit within 32 KiB
+by a compile-time check. The benchmark has separate output and diagnostic
+memory. It does not play audio, enforce the game's work windows, contend
+with VMU activity or prove that the live reader fits a game's memory budget.
+
+## Continuous multi-block reads
+
+The optional `sci2_read_stream` path trains on up to eight CRC-checked
+blocks of the first eligible request. It accepts uniform gaps of one to
+seven fill bytes. Small requests, blocks at the card boundary, unsupported
+transports and irregular spacing use the existing bounded reads. The
+choice depends on the observed card, independently of FAT32 or exFAT.
+
+For each continuation, DMA stops one byte short of the final CRC. The SH-4
+receive register supplies the last byte after DMA ownership and status
+checks. The overrun uses the first idle byte. The driver verifies the next
+token before rearming and decodes the previous slot while DMA fills the
+other one. On a detected spacing change it stops CMD18 and rereads from
+the affected transfer or next unverified sector using bounded reads.
+The stream stays disabled until the next card initialization. CRC, invalid
+token and transfer faults stop the request. An uncertain DMA state prevents
+another driver from taking the port to write a report.
+
+**Cmd** counts timed SCI2 CMD17 and CMD18 commands. **Arms** counts exact
+DMA transfers and **Restart** counts spacing fallbacks. **Spacing** is the
+learned gap in bytes, 0 before training and 255 when disabled. **EndCap**
+is the final bounded burst limit. **Tail** and **Recovery** count planned
+and recovery PIO blocks separately. **DMA_retry** counts the bounded
+two-block repairs described below.
+
+## Earlier adaptive gap test
+
+The [gap test](https://github.com/TacitusVox/K-UI-NeXT/commit/410352f32096f6a22aa07e49e9976d9cce9279d5)
+repeated the 72-pass [memory benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/85a6c5b5798c965485e644c83177ed71511684d2)
+on the FAT32 card. All 72 passes verified with zero recovery PIO. At cap
+128 the two sequential reads took 697,853 and 697,809 microseconds, giving
+1,467.4 KiB/s pooled. This is a different physical card from the exFAT test.
 
 The first run on this card verified the data but reread 12,288 sectors
 through programmed I/O. A 128-block slot clocks 66,336 bytes. With seven
@@ -45,8 +117,7 @@ slot to reread the final two blocks once by DMA. Both CRCs must pass.
 **DMA_retry** counts these transfers within **Bursts**. The pipeline can
 already have started the next capture before the first gap is detected.
 Two early DMA retries can therefore be normal. For the seven-byte case,
-look for zero **Recovery_PIO** blocks, verified data and an improvement over
-the prior 395.6 KiB/s sequential result. **Planned_PIO** is separate.
+the verified result improved on the prior 395.6 KiB/s sequential rate. **Planned_PIO** is separate.
 
 ## What fits
 
@@ -242,6 +313,17 @@ a diagnostic, check out its source revision before building. The packer
 validates the runtime header, CRC, both aliases and the SCI handoff marker
 with the K-UI bootstrap code.
 
+### Stream build
+
+| Check | Result for `6ade1e321188` |
+| --- | --- |
+| Runtime payload | 164,344 bytes, CRC32 8047C1EB, identical boot and runtime files |
+| Runtime RAM including BSS | 1,273,532 bytes |
+| ZIP SHA-256 | `e898b31c05df4b0fb999b904fff806642c8c78698d87efa76a7dd939d565b00e` |
+| Host tests | SH-4 tail handling, SD commands, SPI/DMA at seven slot sizes, spacing changes, transfer faults, scheduling, FIFO limits and both FatFs formats passed |
+| Local simulation | 38 scenarios passed with 445 checked timing rows, including qualification boundaries, confirmation misses and save failures |
+| Console | Pending on the exFAT test card. Host timing simulations provide no throughput measurement |
+
 ### Adaptive gap build
 
 | Check | Result for `410352f32096` |
@@ -251,7 +333,7 @@ with the K-UI bootstrap code.
 | ZIP SHA-256 | `b5bdd0609368af7d093b721bd3d8c576227d5b222e73081dcb4704696a7eab8f` |
 | Host checks | Seven slot sizes, four to seven fill bytes, one-byte transfer sizes, gap disappearance at the card boundary and retry faults passed |
 | Local simulation | 14 timing and capture scenarios passed, including early-stop reports |
-| Console | Pending |
+| Console | All 72 FAT32 passes verified with zero recovery PIO. Cap 128 reached 1,467.4 KiB/s sequentially |
 
 ### Memory and latency build
 
