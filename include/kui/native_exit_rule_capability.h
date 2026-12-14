@@ -121,6 +121,12 @@
  * reader replays an EARLY_P2 record of the second start-up form
  * (KUI_NATIVE_EARLY_P2_FORM2). It is not an exit family. */
 #define KUI_NATIVE_EARLY_P2_FORM2_BIT 0x00800000
+/* K-UI withdraws the second form's records by
+ * KUI_NATIVE_EARLY_P2_FORM2_ALLOWED 0 (its default; 1 for games_retail.o
+ * only), with no new reader. */
+#ifndef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
+#define KUI_NATIVE_EARLY_P2_FORM2_ALLOWED 0
+#endif
 
 #ifndef __ASSEMBLER__
 #include <stdbool.h>
@@ -192,6 +198,16 @@ static inline bool kui_native_zero_tail_allowed(const void *module,size_t bytes,
 static inline bool kui_native_heap_restart_call_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_RESTART_CALL_BIT)!=0u;
+}
+#endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* Whether K-UI may admit an EARLY_P2 record of the second start-up form
+ * (docs/cdda-f1-later-round-1b-spec.md 3.5): the combined reader only, where
+ * it publishes bit 23. Under the form switch only, so that every object
+ * built without it reads as before. */
+static inline bool kui_native_early_p2_form2_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_EARLY_P2_FORM2_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_EARLY_P2_FORM2_BIT)!=0u;
 }
 #endif
 /* A record of family 12 or higher is for the combined reader only, where the

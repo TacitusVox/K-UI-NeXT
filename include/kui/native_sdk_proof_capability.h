@@ -48,6 +48,14 @@ static inline bool kui_native_reader_admits_sdk_proof(const void *module,size_t 
     if(r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 &&
        ((r->layout.input_values[0]|r->layout.indices[0])&3u) &&
        !kui_native_layout_unaligned_allowed(module,bytes,dual))return false;
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    /* An EARLY_P2 record of the second start-up form (its heap call's load
+     * 2 bytes before the JSR; docs/cdda-f1-later-round-1b-spec.md 3.5),
+     * fresh or stored, only where K-UI allows it for this module. A K-UI
+     * without the switch never builds one, and its schema refuses one. */
+    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u &&
+       !kui_native_early_p2_form2_allowed(module,bytes,dual))return false;
+#endif
     if(!kui_vmu_native_extended_sdk_proof(r))return true;
     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
         KUI_NATIVE_SDK_PROOF_VERSION,0,0,0,KUI_NATIVE_SDK_PROOF_EXTENDED,0,0,0 };

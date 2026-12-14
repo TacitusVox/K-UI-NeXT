@@ -62,6 +62,18 @@ static bool test_kui_heap_restart_call_allowed=true;
 #endif
 #define KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED test_kui_heap_restart_call_allowed
 #endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* K-UI's withdraw value for the second start-up form's records
+ * (docs/cdda-f1-later-round-1b-spec.md 3.5), the same way; a value given on
+ * the command line is its start. */
+#ifdef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
+static bool test_kui_early_p2_form2_allowed=KUI_NATIVE_EARLY_P2_FORM2_ALLOWED;
+#undef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
+#else
+static bool test_kui_early_p2_form2_allowed=true;
+#endif
+#define KUI_NATIVE_EARLY_P2_FORM2_ALLOWED test_kui_early_p2_form2_allowed
+#endif
 /* K-UI's layout rule D3 withdraw value (docs/cdda-groups-b-d-after-e1-study.md,
  * commit 8), a variable here so that a test can set it to 0. */
 static bool test_kui_layout_unaligned_allowed=true;
@@ -70,6 +82,9 @@ static bool test_kui_layout_unaligned_allowed=true;
 #define main resolution_cache_codec_main
 #include "test_vmu_native_resolution_cache.c"
 #undef main
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+#include "native_early_p2_form2_image.h"
+#endif
 #define KUI_PROBE_H
 typedef void (*kui_log_fn)(const char *,...);
 typedef bool (*kui_cancel_fn)(void);
@@ -101,6 +116,9 @@ static struct {
      * and the row table's lookups. */
     size_t zero_tail_prefix;unsigned zero_tail_lookups;
     bool authored_resolution,fail_extent;
+    /* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.5):
+     * the record the proof gives the authored program (0: the mock's). */
+    unsigned form2;
     /* A program read in pieces: the piece (from 1) whose read fails or is
      * cancelled, and the largest piece seen. */
     unsigned fail_piece,cancel_piece,largest_piece;
@@ -250,6 +268,30 @@ static bool fixture_extent(const void *image,size_t bytes,uint32_t address,size_
     }
     return kui_vmu_native_program_extent(image,bytes,address,program_bytes);
 }
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+/* The second start-up form in K-UI's launch check
+ * (docs/cdda-f1-later-round-1b-spec.md 3.5): an authored program with that
+ * form (tests/native_early_p2_form2_image.h) through the data-word proof.
+ * The test's seam makes its record family 3 of the second form, its call
+ * and pool the closed form's, so that the real replay proves it again; or a
+ * first-form family 3 record, or a family 2 record, for today's answers. */
+enum {FORM2_SECOND=1u,FORM2_FIRST=2u,FORM2_FAMILY2=3u};
+static void form2_record_fixture(struct kui_vmu_native_resolution *r,const void *image,size_t n) {
+    if(io.form2==FORM2_FAMILY2) {
+        r->driver.family=KUI_VMU_NATIVE_FAMILY_EARLY_V1;r->call.call=load+0x100u;r->call.load=r->call.call-2u;
+        r->call.return_pr=r->call.call+4u;return;
+    }
+    r->driver.family=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;r->driver.lock_cell=F2_LOCK;
+    if(io.form2==FORM2_FIRST) {
+        r->call.call=load+0x100u;r->call.load=r->call.call-12u;r->call.return_pr=r->call.call+4u;
+        r->layout.initializer_call=r->call.call+26u;return;
+    }
+    uint32_t f[6];CHECK(kui_vmu_native_early_p2_form2_call(image,n,&r->driver,f));
+    r->heap.initializer_slot=f[0];r->heap.initializer_target=f[1];
+    r->call.load=f[2];r->call.call=f[3];r->call.return_pr=f[3]+4u;r->call.entry_begin=f[4];r->call.entry_bytes=f[5];
+    r->layout.initializer_call=f[3]+0x28u;
+}
+#endif
 /* The default run supplies authored SDK metadata for this small generated
  * image. With an original executable the actual full detector is used. */
 static bool fixture_build_prefixed(const void *image,size_t bytes,uint32_t address,void *wire,
@@ -324,6 +366,9 @@ static bool fixture_build_proof(const void *image,size_t bytes,uint32_t address,
             !(rules&KUI_VMU_NATIVE_EXIT_RULE_BIT(io.proof_family))))return false;
         mock(image,bytes,out);
         if(io.proof_family>=KUI_VMU_NATIVE_EXIT_RULE_FIRST)rule_exits(out,io.proof_family);
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+        if(io.form2)form2_record_fixture(out,image,bytes);
+#endif
         if(io.forced_pool) {
             out->call.entry_begin=io.forced_pool;
             out->call.entry_bytes=io.forced_pool_bytes?io.forced_pool_bytes:0x100000u;
@@ -2078,6 +2123,79 @@ static void call_row_tests(void) {
         "an unlisted record as before");
 }
 #endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+static void form2_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=false;}
+static enum native_cache_result form2_launch(const uint8_t *boot,size_t bytes,unsigned form,bool dual) {
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.proof_family=KUI_VMU_NATIVE_EXIT_FAMILY;io.form2=form;
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    enum native_cache_result result=native_cache_prepare_repeat(&game,&map,dual,map.reader,false,
+        &package,"/Games/Form2",false,logger,cancelled,&proof,&standalone,&pending);
+    if(result==NATIVE_CACHE_READY) {
+        const uint8_t *wire=NULL,*pin=NULL;struct kui_vmu_native_resolution out;
+        CHECK(kui_vmu_native_cache_seed_read(module+RULE_SEED_AT,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&pin));
+        /* The real replay proves the second form again on the authored
+         * image; a first-form record has no first-form head to prove. */
+        if(form!=FORM2_FIRST) {
+            CHECK(kui_vmu_native_resolution_cache_replay(boot,bytes,load,wire,1024u,pin,&out));
+            CHECK(out.driver.family==(form==FORM2_FAMILY2?KUI_VMU_NATIVE_FAMILY_EARLY_V1:KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1));
+        }
+    } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
+    CHECK(!io.writes && !io.renames);
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    return result;
+}
+static void form2_tests(void) {
+    static uint8_t boot[F2_BYTES];f2_image(boot,NULL);
+    const uint32_t all=63u,bit=KUI_NATIVE_EARLY_P2_FORM2_BIT;
+    const char *line="Native reader: controller start-up, second form";
+    const char *proof="Native reader: data-word proof";
+    CHECK(bit==UINT32_C(0x00800000));
+    test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;test_kui_early_p2_form2_allowed=true;
+    form2_clear();
+    /* Bit 23, the withdraw value 1, the combined reader: READY with the
+     * line after the proof's, stored; read back (the real replay proves the
+     * form again), READY with the line again. */
+    rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(form2_launch(boot,sizeof(boot),FORM2_SECOND,true)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && logged(line) && logged(proof) && strstr(log_text,proof)<strstr(log_text,line));
+    CHECK(stored_count()==1u && stored_at(boot,sizeof(boot),true));
+    CHECK(form2_launch(boot,sizeof(boot),FORM2_SECOND,true)==NATIVE_CACHE_READY);
+    CHECK(!io.builds && io.replays==1u && logged(line) && stored_count()==1u);
+    /* Stored, the withdraw value 0: READER_TOO_OLD, no line. */
+    test_kui_early_p2_form2_allowed=false;
+    CHECK(form2_launch(boot,sizeof(boot),FORM2_SECOND,true)==NATIVE_CACHE_READER_TOO_OLD);
+    CHECK(!io.builds && io.replays==1u && !logged(line) && stored_count()==1u);
+    /* Fresh, the withdraw value 0: the same, nothing stored. */
+    form2_clear();
+    CHECK(form2_launch(boot,sizeof(boot),FORM2_SECOND,true)==NATIVE_CACHE_READER_TOO_OLD);
+    CHECK(io.builds==1u && !logged(line) && !stored_count());
+    test_kui_early_p2_form2_allowed=true;
+    /* Fresh, without bit 23 (round 2's word): the same. */
+    form2_clear();rule_module(boot,sizeof(boot),true,all);
+    CHECK(form2_launch(boot,sizeof(boot),FORM2_SECOND,true)==NATIVE_CACHE_READER_TOO_OLD);
+    CHECK(io.builds==1u && !logged(line) && !stored_count());
+    /* Not the combined reader, with bit 23: not READY, no line. */
+    form2_clear();rule_module(boot,sizeof(boot),true,all|bit);
+    CHECK(form2_launch(boot,sizeof(boot),FORM2_SECOND,false)!=NATIVE_CACHE_READY);
+    CHECK(!logged(line) && !stored_count());
+    /* A first-form family 3 record and a family 2 record: READY as before
+     * with and without bit 23 and with either withdraw value, no line. */
+    for(unsigned form=FORM2_FIRST;form<=FORM2_FAMILY2;form++) for(unsigned c=0u;c<4u;c++) {
+        form2_clear();rule_module(boot,sizeof(boot),true,(c&1u)?all|bit:all);
+        test_kui_early_p2_form2_allowed=(c&2u)!=0u;
+        CHECK(form2_launch(boot,sizeof(boot),form,true)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && logged(proof) && !logged(line));
+    }
+    form2_clear();
+    test_kui_early_p2_form2_allowed=true;test_kui_exit_rule_bits=0u;
+    puts("PASS the second start-up form in the launch check: bit 23, the withdraw value 1 and the combined reader "
+        "admit it with the new line, fresh and stored; without bit 23, with the withdraw value 0 or another module "
+        "refused; first-form and family 2 records as before");
+}
+#endif
 #if KUI_NATIVE_LAYOUT_RULES
 /* The layout rules in K-UI's launch check (docs/cdda-groups-c-d-study.md,
  * Round D-1, "Where the rules run"). */
@@ -2701,6 +2819,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #endif
 #if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
     call_row_tests();
+#endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    form2_tests();
 #endif
 #endif
 #if KUI_NATIVE_LAYOUT_RULES

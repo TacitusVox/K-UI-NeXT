@@ -238,6 +238,24 @@ def main():
     flag = toy[toy.index("ifeq ($(TOY_HEAP_CALL),1)"):]
     assert flag.index("$(BUILD)/entry_asm.o: private FLAGS += -DKUI_NATIVE_HEAP_RESTART_CALL=1") < \
         flag.index("else ifneq ($(TOY_HEAP_CALL),0)")
+    # F-1 later kinds round 1b (docs/cdda-f1-later-round-1b-spec.md 3.5): K-UI's
+    # withdraw value for the second start-up form's records is set on
+    # games_retail.o only; the switch KUI_NATIVE_EARLY_P2_FORM2 on K-UI's three
+    # objects (the discovery, the resolution cache, the launch check) and in
+    # the CD music reader's recipe flag, and in no other makefile.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*"))
+            if "KUI_NATIVE_EARLY_P2_FORM2_ALLOWED" in path.read_text()} == \
+        {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_EARLY_P2_FORM2=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_EARLY_P2_FORM2=1" in path.read_text()} == \
+        {"Makefile.dc": ["$(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += "],
+         "Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
+    assert re.findall(r"^GUI_EARLY_P2_FORM2_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_discovery.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
+         "build/dc/src/apps/games_retail.o"]
+    flag = toy[toy.index("ifeq ($(TOY_EARLY_P2_FORM2),1)"):]
+    assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1") < flag.index("else ifneq ($(TOY_EARLY_P2_FORM2),0)")
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

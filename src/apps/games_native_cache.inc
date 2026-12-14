@@ -754,6 +754,14 @@ admit:
         work->resolution.driver.image_bytes)?"Native reader: reviewed second heap start":
         "Native reader: data-word proof");
 #endif
+#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
+    /* A family 3 record of the second start-up form, fresh or stored, which
+     * kui_native_reader_admits_sdk_proof() admitted above only for a reader
+     * that publishes bit 23 (docs/cdda-f1-later-round-1b-spec.md 3.5). */
+    if(log && work->resolution.driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
+       work->resolution.call.load==work->resolution.call.call-2u)
+        log("Native reader: controller start-up, second form");
+#endif
 #if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
     /* A listed second heap call (docs/cdda-f1-later-round-2-spec.md 3.4),
      * fresh or stored: only for a reader that publishes bit 24. Any other
