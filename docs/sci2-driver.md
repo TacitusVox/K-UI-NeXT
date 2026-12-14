@@ -2,27 +2,47 @@
 
 This experiment asks whether K-UI can sustain **1,450 KiB/s of verified SD
 payload** at the stock Dreamcast SCI clock. The comparison uses the existing
-K-UI synchronous SCI reader from `2a1679b417c5`. The separate diagnostic was
-built from [51330186da1c](https://github.com/TacitusVox/K-UI-NeXT/commit/51330186da1ca49207ab942d75e080274804aefd).
-No hardware result is recorded yet.
+K-UI synchronous SCI reader from `2a1679b417c5`. The current standalone diagnostic
+[8b9490144b94](https://github.com/TacitusVox/K-UI-NeXT/commit/8b9490144b9461d7d1ea2317b78c4421ed37f16a)
+adds automatic TXT capture to the
+[first diagnostic](https://github.com/TacitusVox/K-UI-NeXT/commit/51330186da1ca49207ab942d75e080274804aefd).
+No console results have been recorded yet.
 
 ## Run the comparison
 
-1. Extract the entire manual-copy ZIP to an **empty spare FAT32 or exFAT SD
-   card**. Keep your current K-UI and games card out of the console. The two
-   files named `KUI/boot.kui` and `KUI/runtime.kui` are the benchmark.
-   Installing them over a working card would replace its GUI.
-2. With the Dreamcast off, put the spare card in the SCI adapter. Cold boot
-   with the existing K-UI boot CD. The test starts automatically. It requires
-   an SCI boot marker and a contiguous 1 MiB `KUI/SCI2/SAMPLE.BIN`.
-3. Photograph the whole final screen, including any stop message. Keep the
-   card model and console revision with the result. Power off to finish.
-   Restore the original SD card with power off.
+1. Extract the same ZIP to the root of each **empty spare FAT32 or exFAT
+   card**. Keep your regular K-UI and games card aside. The benchmark uses
+   the GUI filenames `KUI/boot.kui` and `KUI/runtime.kui`. If upgrading a
+   previous SCI2 test card, replace just those two files. Keep the existing
+   contiguous 1 MiB `KUI/SCI2/SAMPLE.BIN` and any previous reports.
+2. With the Dreamcast off, insert one test card in the SCI adapter and
+   disconnect other storage adapters. Cold boot with the existing K-UI boot
+   CD. Look for **Auto TXT** and build `8b9490144b94`. No buttons are needed.
+3. Wait for **Saved** and the filename before powering off. Repeat with
+   the second card, always switching cards with power off.
+4. Send both TXT files. The first reports are `KUI/SCI2/FAT32-0001.TXT`
+   and `KUI/SCI2/EXFAT-0001.TXT`. The program picks the first free number
+   from 0001 to 9999, skipping existing TXT and TMP files. Ignore TMP files.
 
-There is no updater package, saved bank, report write or game reader in this
-test. The diagnostic reads a deterministic file and keeps the results on
-screen. A faster score on a spare card only establishes the result on that
-card.
+If the test stops early, a report can still contain the completed readings
+and the reason it stopped. If you see **No TXT**, type that message and any
+**STOP** line. No photo is needed.
+
+## How capture works
+
+The benchmark records results in RAM between timed reads. SCI2 remains
+read-only. After timing ends, the program reopens the card with K-UI's
+existing SCI driver, checks the capacity and reconfirms the sample location
+if known. It skips writing if the port is still active or quarantined.
+FatFs writes a new temporary file on the selected FAT volume. The benchmark
+closes it, reads it back and compares every byte before renaming it to TXT.
+
+The report identifies the filesystem, cluster size, card capacity, build,
+sample LBA and timer frequency. It records the reader order, microseconds
+and KiB/s for each verified pass, plus fallback counts, maximum fill gap and
+the verdict. Compare SCI2 against K-UI **on each card**. Both readers use
+raw sectors during timing, and different cards can have different speeds.
+These results cannot isolate filesystem overhead.
 
 ## What the numbers mean
 
@@ -113,10 +133,25 @@ source .deps/kos/environ.sh
 make -f Makefile.sci2 package
 ```
 
-The package takes its displayed ID from the checked-out commit. For the
-first diagnostic, use the source revision above. The packer validates the
-actual runtime header, CRC, both aliases and the SCI handoff marker with
-the K-UI bootstrap code.
+The package takes its displayed ID from the checked-out commit. To reproduce
+a diagnostic, check out its source revision before building. The packer
+validates the runtime header, CRC, both aliases and the SCI handoff marker
+with the K-UI bootstrap code.
+
+### Automatic TXT build
+
+| Check | Result for `8b9490144b94` |
+| --- | --- |
+| Toolchain | GCC 15.2.0, KOS fcfa7d869471 |
+| Runtime payload | 154,964 bytes, CRC32 6BA84D80 |
+| Runtime RAM including BSS | 1,357,468 bytes |
+| ZIP SHA-256 | `3f0a6bd3f61e70973230de6ef0d1aac49507354397aff0b299fae191bd07924d` |
+| Host tests | Passed SH-4 register model, SD commands, 16- and 128-block SPI/DMA models and FatFs report tests |
+| Report tests | FAT32 and exFAT disk images, partition selection beside Linux, previous TXT and TMP preservation, write, sync and readback failures |
+| Additional local checks | 14 simulated benchmark scenarios, existing SCI storage and boot volume tests passed |
+| Console | Pending |
+
+### First diagnostic
 
 | Check | First diagnostic |
 | --- | --- |
