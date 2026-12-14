@@ -7,10 +7,22 @@
 
 #include "kui/media.h"
 
-enum tx_mode { TX_REFERENCE, TX_SERIAL, TX_PIPELINE, TX_MODES };
+enum tx_mode {
+    TX_REFERENCE, TX_PIPELINE, TX_FRAME, TX_REUSE, TX_HINT, TX_BOTH,
+    TX_PROFILE_PIPE, TX_PROFILE_BOTH, TX_MODES
+};
+
+static inline bool tx_hint(enum tx_mode mode) {
+    return mode == TX_HINT || mode == TX_BOTH || mode == TX_PROFILE_BOTH;
+}
+
+static inline bool tx_profile(enum tx_mode mode) {
+    return mode == TX_PROFILE_PIPE || mode == TX_PROFILE_BOTH;
+}
 
 struct tx_counts {
-    uint32_t blocks, busy_bytes;
+    uint32_t blocks, busy_bytes, hints, unsupported;
+    uint32_t ready_us, max_ready_us, ready_calls;
 };
 
 struct tx_bench {

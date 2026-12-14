@@ -18,9 +18,12 @@ struct sci2_sh4 {
     bool selected, fast, active, poisoned, was_stopped;
     bool keep_tail; /* Append the raw RDR byte to the DMA bytes. */
     bool transmitting;
+    bool reuse_tx; /* Opt in after open, before selecting the card. */
+    bool tx_held; /* Disabled channel still holds the last frame's end. */
     const char *fault;
     uint8_t *wire;
     uint32_t size, physical; /* Actual DMA count and base address. */
+    uint32_t prepared; /* P1 address of one preflushed frame, or zero. */
 };
 
 const char *sci2_sh4_fault(const struct sci2_sh4 *port);
@@ -30,6 +33,14 @@ bool sci2_sh4_open(struct sci2_sh4 *port, struct sci2_io *out);
  * finish succeeds. CRC, response and busy handling belong to the caller.
  * A failed transfer requires reset. Never retry part of a sector. */
 bool sci2_sh4_tx_start(void *ctx, const uint8_t *wire);
+/* As above, but the slot owns 544 bytes and contains 515 wire bytes
+ * (reversed token, data, CRC). Only response and busy remain after finish.
+ * With reuse_tx, keep the disabled TX descriptor until deselect or close. */
+bool sci2_sh4_tx_frame(void *ctx, const uint8_t *wire);
+/* Optional during a frame transfer. Flush the next disjoint slot early.
+ * Keep it immutable until its own finish or deselect. Even if this fails,
+ * finish the active frame before abandoning the command. */
+bool sci2_sh4_tx_prepare(void *ctx, const uint8_t *wire);
 enum sci2_result sci2_sh4_tx_finish(void *ctx);
 /* Call after every successful open, including errors. A false return means
  * the port is quarantined. Reset the console before any further use. */

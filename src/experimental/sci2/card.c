@@ -10,7 +10,7 @@
 
 enum {
     CMD0 = 0, CMD8 = 8, CMD9 = 9, CMD12 = 12, CMD13 = 13, CMD16 = 16,
-    CMD17 = 17, CMD18 = 18, CMD24 = 24, CMD25 = 25,
+    CMD17 = 17, CMD18 = 18, ACMD23 = 23, CMD24 = 24, CMD25 = 25,
     ACMD41 = 41, CMD55 = 55, CMD58 = 58, CMD59 = 59,
     IDLE = 1, ILLEGAL = 4, R1_CRC = 8,
     /* At most 400 kHz for initialization, 25 MHz for reads. Allow over
@@ -331,7 +331,7 @@ static enum sci2_result writable(const struct sci2_card *c) {
 
 /* A stop token may precede the assertion of busy by up to one byte.
  * Never send a command into that gap, or into a card still programming. */
-static enum sci2_result wait_ready(struct sci2_card *c, struct sci2_writer *w,
+static enum sci2_result poll_ready(struct sci2_card *c, struct sci2_writer *w,
                                    bool after_stop) {
     for (unsigned i = 0; i < PROGRAM_POLLS; ++i) {
         uint8_t b;
@@ -341,6 +341,18 @@ static enum sci2_result wait_ready(struct sci2_card *c, struct sci2_writer *w,
         } else if (w) ++w->busy_bytes;
     }
     return SCI2_POISONED;
+}
+
+static enum sci2_result wait_ready(struct sci2_card *c, struct sci2_writer *w,
+                                   bool after_stop) {
+    if (!w || !w->ticks) return poll_ready(c, w, after_stop);
+    uint32_t before = w->ticks();
+    enum sci2_result rc = poll_ready(c, w, after_stop);
+    uint32_t elapsed = w->ticks() - before;
+    w->ready_ticks += elapsed;
+    if (elapsed > w->max_ready_ticks) w->max_ready_ticks = elapsed;
+    ++w->ready_calls;
+    return rc;
 }
 
 /* A data response indicates acceptance, not successful programming.
@@ -373,16 +385,28 @@ enum sci2_result sci2_sync(struct sci2_card *c) {
     return close_write(c, rc);
 }
 
+static inline uint8_t reverse_byte(unsigned b) {
+    b = ((b & 0x55u) << 1) | ((b >> 1) & 0x55u);
+    b = ((b & 0x33u) << 2) | ((b >> 2) & 0x33u);
+    return (uint8_t)((b << 4) | (b >> 4));
+}
+
 /* The SCI shifts low bit first. Form the wire bytes and the SD-order
- * checksum from each logical byte in one pass, also for unaligned input. */
-static uint16_t prepare_tx(uint8_t *wire, const uint8_t *src) {
+ * checksum from each logical byte in one pass, also for unaligned input.
+ * Only the 512 data bytes contribute to CRC16 in either DMA mode. */
+static uint16_t prepare_tx(struct sci2_writer *w, unsigned slot,
+                           const uint8_t *src, uint8_t start_token) {
+    uint8_t *wire = w->wire[slot];
+    if (w->frame) *wire++ = reverse_byte(start_token);
     uint16_t crc = 0;
     for (unsigned i = 0; i < 512; ++i) {
         unsigned b = src[i];
         crc = fold(crc, b);
-        b = ((b & 0x55u) << 1) | ((b >> 1) & 0x55u);
-        b = ((b & 0x33u) << 2) | ((b >> 2) & 0x33u);
-        wire[i] = (uint8_t)((b << 4) | (b >> 4));
+        wire[i] = reverse_byte(b);
+    }
+    if (w->frame) {
+        wire[512] = reverse_byte(crc >> 8);
+        wire[513] = reverse_byte((uint8_t)crc);
     }
     return crc;
 }
@@ -395,8 +419,7 @@ static bool send_byte(struct sci2_card *c, uint8_t value) {
 /* SD Physical Layer §7.3.3.1. An explicit block rejection during CMD25
  * requires CMD12. The 0xfd stop token is for ordinary completion only. */
 static enum sci2_result accept_block(struct sci2_card *c, struct sci2_writer *w,
-                                     bool multi, uint16_t crc) {
-    if (!send_byte(c, crc >> 8) || !send_byte(c, (uint8_t)crc)) return SCI2_IO;
+                                     bool multi) {
     for (unsigned i = 0; i < 16; ++i) {
         uint8_t reply;
         if (!recv_byte(c, &reply)) return SCI2_IO;
@@ -423,18 +446,25 @@ static enum sci2_result accept_block(struct sci2_card *c, struct sci2_writer *w,
 static enum sci2_result send_blocks(struct sci2_writer *w, struct sci2_card *c,
                                     uint32_t count, const uint8_t *src) {
     bool multi = count > 1;
+    uint8_t start_token = multi ? 0xfc : 0xfe;
+    bool (*start)(void *, const uint8_t *) = w->frame ? w->frame : w->start;
     uint16_t crc[2] = {0};
-    if (w->start && w->pipeline) crc[0] = prepare_tx(w->wire[0], src);
+    if (start && w->pipeline) crc[0] = prepare_tx(w, 0, src, start_token);
     for (unsigned slot = 0; count; --count, src += 512, slot ^= 1) {
-        if (w->start && !w->pipeline) crc[slot] = prepare_tx(w->wire[slot], src);
-        if (!send_byte(c, multi ? 0xfc : 0xfe)) return SCI2_IO;
-        if (w->start) {
-            if (!w->start(c->io.ctx, w->wire[slot])) return poison(c);
+        if (start && !w->pipeline) crc[slot] = prepare_tx(w, slot, src, start_token);
+        if (!w->frame && !send_byte(c, start_token)) return SCI2_IO;
+        if (start) {
+            if (!start(c->io.ctx, w->wire[slot])) return poison(c);
             /* Never touch the active slot or submit a second transfer
              * before the current sector has been acknowledged. */
-            if (w->pipeline && count > 1)
-                crc[slot ^ 1] = prepare_tx(w->wire[slot ^ 1], src + 512);
-            if (w->finish(c->io.ctx) != SCI2_OK) return poison(c);
+            bool prepared = true;
+            if (w->pipeline && count > 1) {
+                unsigned next = slot ^ 1;
+                crc[next] = prepare_tx(w, next, src + 512, start_token);
+                if (w->prepare) prepared = w->prepare(c->io.ctx, w->wire[next]);
+            }
+            /* Drain the current DMA even if preparing the next slot failed. */
+            if (w->finish(c->io.ctx) != SCI2_OK || !prepared) return poison(c);
         } else {
             crc[slot] = 0;
             for (unsigned i = 0; i < 512; ++i) {
@@ -443,12 +473,29 @@ static enum sci2_result send_blocks(struct sci2_writer *w, struct sci2_card *c,
                 crc[slot] = fold(crc[slot], byte);
             }
         }
-        enum sci2_result rc = accept_block(c, w, multi, crc[slot]);
+        if (!w->frame && (!send_byte(c, crc[slot] >> 8) ||
+                          !send_byte(c, (uint8_t)crc[slot]))) return SCI2_IO;
+        enum sci2_result rc = accept_block(c, w, multi);
         if (rc != SCI2_OK) return rc;
     }
     if (!multi) return SCI2_OK;
     if (!send_byte(c, 0xfd)) return SCI2_IO;
     return wait_ready(c, w, true);
+}
+
+/* Only an unambiguous illegal command permits proceeding without the hint.
+ * A lost response leaves it unclear which command the card expects next. */
+static enum sci2_result preerase(struct sci2_card *c, struct sci2_writer *w,
+                                 uint32_t count) {
+    uint8_t r1;
+    enum sci2_result rc = command(c, CMD55, 0, &r1);
+    if (rc == SCI2_OK && !r1) rc = command(c, ACMD23, count, &r1);
+    if (rc == SCI2_TIMEOUT) return SCI2_POISONED;
+    if (rc != SCI2_OK) return rc;
+    if (r1 == ILLEGAL) w->unsupported = 1;
+    else if (r1) return SCI2_CARD;
+    else ++w->hints;
+    return SCI2_OK;
 }
 
 /* Cached and uncached SH-4 aliases of the same RAM must compare equal. */
@@ -479,12 +526,17 @@ enum sci2_result sci2_write(struct sci2_writer *w, struct sci2_card *c,
     if (overlaps(w, sizeof *w, c, sizeof *c) ||
         overlaps(src, count * 512u, w, sizeof *w) ||
         overlaps(src, count * 512u, c, sizeof *c) ||
-        (!w->start != !w->finish))
+        (w->start && w->frame) || ((w->start || w->frame) != (w->finish != NULL)) ||
+        (w->prepare && (!w->frame || !w->pipeline)))
         return SCI2_ARGUMENT;
 
     if (!c->io.select(c->io.ctx, true)) return poison(c);
     c->active = true;
     rc = wait_ready(c, w, false);
+    /* The byte-count check above also bounds count to ACMD23's 23 bits.
+     * Always hint exactly this CMD25, never round up or span requests. */
+    if (rc == SCI2_OK && count > 1 && w->preerase && !w->unsupported)
+        rc = preerase(c, w, count);
     if (rc == SCI2_OK) {
         if (count == 1) ++w->singles;
         else ++w->multis;

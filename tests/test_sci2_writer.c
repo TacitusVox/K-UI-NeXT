@@ -1,29 +1,31 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * K-UI SCI2 by Michael Goers (TacitusVox)
  * Script a card's exact SPI transaction independently of the writer. DMA
- * consumes only the scripted payload, with bit order reversed on the wire.
+ * consumes either the payload or a complete reversed token/data/CRC frame.
  */
 #include "writer.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
 
-enum { MAX_BLOCKS = 147, SCRIPT_BYTES = MAX_BLOCKS * 560 };
-enum mode { PIO, SERIAL, PIPELINE };
+enum { MAX_BLOCKS = 257, SCRIPT_BYTES = MAX_BLOCKS * 560 };
+enum mode { PIO, SERIAL, PIPELINE, FRAME, FRAME_PIPELINE, FRAME_PREPARE };
+enum hint { NO_HINT, HINT, ILLEGAL_CMD55, ILLEGAL_ACMD23 };
 enum fault {
     OK, NO_SELECT, NO_RELEASE, NO_TRAILING, NO_COMMAND_REPLY, COMMAND_CRC,
     COMMAND_REJECT, NO_START, NO_FINISH, LOST_CARD, NO_DATA_REPLY,
     BAD_RESPONSE, DATA_CRC, WRITE_ERROR, STUCK_BUSY, STUCK_STOP, BAD_STOP,
-    STATUS_R1, STATUS_R2
+    STATUS_R1, STATUS_R2, HINT_IO, NO_PREPARE
 };
 
 struct peer {
     enum fault fault;
-    unsigned size, pos, busy, polls, count, trailing, starts, finishes;
+    unsigned size, pos, busy, polls, count, trailing, tick_reads;
+    unsigned starts, finishes, prepares;
     unsigned payload[MAX_BLOCKS];
     bool selected;
     const uint8_t *active;
-    uint8_t previous[512];
+    uint8_t previous[544];
 };
 static uint8_t tx[SCRIPT_BYTES], rx[SCRIPT_BYTES];
 static uint8_t source[MAX_BLOCKS * 512 + 4], original[sizeof source];
@@ -74,9 +76,15 @@ static void payload(const uint8_t *data) {
     byte(crc, 0xff);
 }
 
-static void script(uint32_t lba, unsigned count, const uint8_t *data, enum fault fault) {
+static void script(uint32_t lba, unsigned count, const uint8_t *data,
+                   enum fault fault, enum hint hint) {
     p = (struct peer){.count = count, .fault = fault};
     ready(2);
+    if (count > 1 && hint != NO_HINT) {
+        command(55, 0, hint == ILLEGAL_CMD55 ? 4 : 0);
+        if (hint != ILLEGAL_CMD55)
+            command(23, count, hint == ILLEGAL_ACMD23 ? 4 : 0);
+    }
     uint8_t r1 = fault == COMMAND_REJECT ? 4 : fault == COMMAND_CRC ? 8 :
                  fault == NO_COMMAND_REPLY ? 0xff : 0;
     command(count > 1 ? 25 : 24, card.block_addressed ? lba : lba * 512, r1);
@@ -135,15 +143,28 @@ static bool exchange(void *ctx, uint8_t out, uint8_t *in) {
         return true;
     }
     assert(out == tx[p.pos]);
-    if (p.fault == LOST_CARD && p.pos == p.payload[1] + 513) return false;
+    if (p.fault == HINT_IO && p.pos + 1 == p.size) return false;
+    if (p.fault == LOST_CARD && p.pos == p.payload[1] + (writer.frame ? 514 : 513))
+        return false;
     *in = rx[p.pos++];
     return true;
 }
 
-static void check_wire(const uint8_t *wire, unsigned block) {
+/* Each byte takes one tick. The first ready wait crosses the clock wrap. */
+static uint32_t ticks(void) {
+    ++p.tick_reads;
+    return UINT32_MAX - 1 + p.pos + p.polls;
+}
+
+static unsigned dma_offset(unsigned block) {
     assert(block < p.count && p.payload[block]);
-    for (unsigned i = 0; i < 512; ++i) {
-        unsigned b = tx[p.payload[block] + i], reversed = 0;
+    return p.payload[block] - (writer.frame != NULL);
+}
+
+static void check_wire(const uint8_t *wire, unsigned block) {
+    unsigned offset = dma_offset(block);
+    for (unsigned i = 0; i < (writer.frame ? 515u : 512u); ++i) {
+        unsigned b = tx[offset + i], reversed = 0;
         for (unsigned j = 0; j < 8; ++j) reversed = reversed * 2 + ((b >> j) & 1);
         assert(wire[i] == reversed);
     }
@@ -151,13 +172,23 @@ static void check_wire(const uint8_t *wire, unsigned block) {
 
 static bool start(void *ctx, const uint8_t *wire) {
     assert(ctx == &p && p.selected && !p.active && !((uintptr_t)wire & 31));
-    assert(p.starts < p.count && p.pos == p.payload[p.starts]);
+    if (writer.prepare) assert(p.prepares == p.starts);
+    assert(p.pos == dma_offset(p.starts));
     check_wire(wire, p.starts);
     if (p.starts++ == 1 && p.fault == NO_START) return false;
     p.active = wire;
     assert(wire == writer.wire[p.finishes % 2]);
-    memcpy(p.previous, writer.wire[wire == writer.wire[0]], 512);
+    memcpy(p.previous, writer.wire[wire == writer.wire[0]], sizeof p.previous);
     return true;
+}
+
+static bool prepare(void *ctx, const uint8_t *wire) {
+    assert(ctx == &p && p.selected && p.active && wire != p.active);
+    assert(p.starts < p.count && p.prepares + 1 == p.starts);
+    assert(wire == writer.wire[p.starts % 2]);
+    if (p.payload[p.starts]) check_wire(wire, p.starts);
+    ++p.prepares;
+    return p.prepares != 2 || p.fault != NO_PREPARE;
 }
 
 static enum sci2_result finish(void *ctx) {
@@ -166,10 +197,10 @@ static enum sci2_result finish(void *ctx) {
     unsigned other = p.active == writer.wire[0];
     if (writer.pipeline && p.starts < p.count && p.payload[p.starts])
         check_wire(writer.wire[other], p.starts);
-    else if (!writer.pipeline)
-        assert(!memcmp(writer.wire[other], p.previous, 512));
+    else if (!writer.pipeline || p.starts == p.count)
+        assert(!memcmp(writer.wire[other], p.previous, sizeof p.previous));
     if (p.finishes++ == 1 && p.fault == NO_FINISH) return SCI2_SHORT;
-    p.pos += 512;
+    p.pos += writer.frame ? 515 : 512;
     p.active = NULL;
     return SCI2_OK;
 }
@@ -180,29 +211,50 @@ static void setup(enum mode mode, bool hc) {
         .ready = true, .block_addressed = hc, .blocks = UINT64_C(1) << (hc ? 32 : 23),
         .io = {.ctx = &p, .select = select_card, .exchange = exchange}
     };
-    writer = (struct sci2_writer){.pipeline = mode == PIPELINE};
+    writer = (struct sci2_writer){.pipeline = mode == PIPELINE || mode >= FRAME_PIPELINE};
+    _Static_assert(sizeof writer.wire[0] == sizeof p.previous, "DMA slot stride");
     if (mode != PIO) {
-        writer.start = start;
+        if (mode >= FRAME) writer.frame = start;
+        else writer.start = start;
+        if (mode == FRAME_PREPARE) writer.prepare = prepare;
         writer.finish = finish;
     }
 }
 
-static void success(enum mode mode, bool hc) {
+static void success(enum mode mode, bool hc, bool hinted) {
     setup(mode, hc);
-    const unsigned sizes[] = {1, 2, 3, 128, MAX_BLOCKS};
-    unsigned blocks = 0, busy = 0;
+    writer.preerase = hinted;
+    if (hinted) writer.ticks = ticks;
+    /* Include a count whose ACMD23 argument needs more than one byte. */
+    const unsigned sizes[] = {1, 2, 3, 128, 147, MAX_BLOCKS};
+    unsigned blocks = 0, busy = 0, calls = 0;
+    /* Force a carry in the cumulative counter as the raw timer wraps. */
+    uint64_t elapsed = writer.ticks ? UINT32_MAX - 1u : 0;
+    writer.ready_ticks = elapsed;
     for (unsigned i = 0; i < sizeof sizes / sizeof sizes[0]; ++i) {
         unsigned n = sizes[i];
         uint32_t lba = (uint32_t)(card.blocks - n);
         const uint8_t *src = source + i % 4; /* includes misaligned inputs */
-        script(lba, n, src, OK);
+        script(lba, n, src, OK, hinted ? HINT : NO_HINT);
         assert(sci2_write(&writer, &card, lba, n, src) == SCI2_OK);
         assert(p.pos == p.size && !p.active && !p.selected && p.trailing == 1);
         assert(p.starts == (mode == PIO ? 0 : n) && p.finishes == p.starts);
+        assert(p.prepares == (mode == FRAME_PREPARE ? n - 1 : 0));
         blocks += n;
         busy += p.busy;
         assert(writer.singles == 1 && writer.multis == i);
         assert(writer.blocks == blocks && writer.busy_bytes == busy);
+        assert(writer.hints == (hinted ? i : 0) && !writer.unsupported);
+        if (writer.ticks) {
+            /* Selection, post-command, each block, then (for CMD25) stop.
+             * Stop also consumes one byte before busy can be observed. */
+            unsigned waits = 2 + n + (n > 1);
+            assert(p.tick_reads == waits * 2);
+            calls += waits;
+            elapsed += p.busy + waits + (n > 1);
+        }
+        assert(writer.ready_calls == calls && writer.ready_ticks == elapsed);
+        assert(writer.max_ready_ticks == (writer.ticks ? (n > 1 ? 7u : 3u) : 0u));
         assert(!memcmp(original, source, sizeof source));
 
         p = (struct peer){0};
@@ -210,13 +262,44 @@ static void success(enum mode mode, bool hc) {
         status();
         assert(sci2_sync(&card) == SCI2_OK);
         assert(p.pos == p.size && !p.selected && p.trailing == 1);
+        assert(!p.tick_reads);
         assert(card.ready && !card.active && !card.poisoned);
     }
 }
 
+static void fallback(enum hint illegal) {
+    setup(FRAME_PIPELINE, true);
+    writer.preerase = true;
+    /* The first illegal command disables hints for this card lease. */
+    for (unsigned i = 0; i < 2; ++i) {
+        script(17, 3, source, OK, i ? NO_HINT : illegal);
+        assert(sci2_write(&writer, &card, 17, 3, source) == SCI2_OK);
+        assert(p.pos == p.size && !p.selected && p.trailing == 1);
+        assert(!writer.hints && writer.unsupported == 1);
+        assert(writer.multis == i + 1 && writer.blocks == (i + 1) * 3);
+    }
+}
+
+static void hint_error(unsigned cmd, uint8_t r1, enum fault fault,
+                       enum sci2_result want) {
+    setup(FRAME_PIPELINE, true);
+    writer.preerase = true;
+    p.fault = fault;
+    ready(2);
+    if (cmd == 23) command(55, 0, 0);
+    command(cmd, cmd == 23 ? 3 : 0, r1);
+    assert(sci2_write(&writer, &card, 17, 3, source) == want);
+    assert(!writer.hints && !writer.unsupported && !writer.multis && !writer.blocks);
+    assert(p.pos + (fault == HINT_IO) == p.size && !p.selected && !p.starts);
+    assert(!card.ready && !card.active && card.poisoned == (want == SCI2_POISONED));
+    assert(p.trailing == (want != SCI2_POISONED));
+}
+
 static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_result want) {
     setup(mode, true);
-    script(17, count, source + 1, fault);
+    writer.ticks = ticks;
+    writer.preerase = mode >= FRAME_PIPELINE;
+    script(17, count, source + 1, fault, writer.preerase ? HINT : NO_HINT);
     assert(sci2_write(&writer, &card, 17, count, source + 1) == want);
     assert(!card.ready && !card.active && card.poisoned == (want == SCI2_POISONED));
     assert(!memcmp(original, source, sizeof source));
@@ -226,8 +309,19 @@ static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_r
         assert(writer.blocks == (count > 1 ? 1u : 0u));
     if (want != SCI2_POISONED)
         assert(p.pos == p.size && !p.selected && !p.active && p.trailing == 1);
-    if (fault == NO_START || fault == NO_FINISH)
+    if (fault == NO_START || fault == NO_FINISH || fault == NO_PREPARE)
         assert(p.starts == 2 && !p.trailing && p.selected);
+    if (fault == NO_PREPARE) {
+        /* Drain the active DMA but don't clock even its data response. */
+        assert(p.prepares == 2 && p.finishes == 2 && !p.active);
+        assert(p.pos == p.payload[1] + 514 && writer.blocks == 1);
+    }
+    if (fault == STUCK_BUSY || fault == STUCK_STOP) {
+        /* Count the timed-out wait, including the stop token's delay byte. */
+        assert(writer.ready_calls == (fault == STUCK_BUSY ? 4u : 6u));
+        assert(writer.ready_ticks == (fault == STUCK_BUSY ? 5u : 11u) + p.polls);
+        assert(writer.max_ready_ticks == p.polls + (fault == STUCK_STOP));
+    }
     unsigned pos = p.pos, starts = p.starts, polls = p.polls, trailing = p.trailing;
     enum sci2_result latched = card.poisoned ? SCI2_POISONED : SCI2_CARD;
     assert(sci2_write(&writer, &card, 17, count, source + 1) == latched);
@@ -258,10 +352,23 @@ static void bounds(void) {
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_BUSY);
     assert(sci2_sync(&card) == SCI2_BUSY);
     card.active = false;
+    writer.prepare = prepare;
+    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
+    writer.prepare = NULL;
     writer.start = NULL;
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
     writer.start = start;
+    writer.frame = start;
+    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
+    writer.frame = NULL;
     writer.finish = NULL;
+    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
+    writer.start = NULL;
+    writer.frame = start;
+    assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
+    writer.finish = finish;
+    writer.pipeline = false;
+    writer.prepare = prepare;
     assert(sci2_write(&writer, &card, 0, 1, source) == SCI2_ARGUMENT);
     assert(!p.selected && !p.trailing && !writer.multis && !writer.singles && card.ready);
 }
@@ -275,9 +382,22 @@ int main(void) {
         original[i] = source[i] = i < 512 ? (uint8_t)i : (uint8_t)seed;
     }
     bounds();
-    for (enum mode mode = PIO; mode <= PIPELINE; ++mode) {
-        success(mode, false);
-        success(mode, true);
+    fallback(ILLEGAL_CMD55);
+    fallback(ILLEGAL_ACMD23);
+    const unsigned commands[] = {55, 23};
+    for (unsigned i = 0; i < sizeof commands / sizeof commands[0]; ++i) {
+        hint_error(commands[i], 0x0c, OK, SCI2_CRC);
+        hint_error(commands[i], 0x05, OK, SCI2_CARD);
+        hint_error(commands[i], 0x40, OK, SCI2_CARD);
+        hint_error(commands[i], 0xff, NO_COMMAND_REPLY, SCI2_POISONED);
+        hint_error(commands[i], 0x00, HINT_IO, SCI2_POISONED);
+    }
+    reject(FRAME_PREPARE, 3, NO_PREPARE, SCI2_POISONED);
+    for (enum mode mode = PIO; mode <= FRAME_PREPARE; ++mode) {
+        success(mode, false, false);
+        success(mode, true, false);
+        success(mode, false, true);
+        success(mode, true, true);
         reject(mode, 1, DATA_CRC, SCI2_CRC);
         reject(mode, 3, DATA_CRC, SCI2_CRC);
         reject(mode, 3, WRITE_ERROR, SCI2_TOKEN);
@@ -293,8 +413,10 @@ int main(void) {
     }
     const enum fault fatal[] = {NO_SELECT, NO_RELEASE, NO_TRAILING, NO_COMMAND_REPLY,
         NO_DATA_REPLY, BAD_RESPONSE, STUCK_BUSY, STUCK_STOP, BAD_STOP};
-    for (unsigned i = 0; i < sizeof fatal / sizeof fatal[0]; ++i)
+    for (unsigned i = 0; i < sizeof fatal / sizeof fatal[0]; ++i) {
         reject(PIPELINE, 3, fatal[i], SCI2_POISONED);
+        reject(FRAME_PIPELINE, 3, fatal[i], SCI2_POISONED);
+    }
     setup(PIPELINE, true);
     p.fault = STATUS_R2;
     ready(0);
@@ -305,5 +427,5 @@ int main(void) {
     p.fault = STUCK_BUSY;
     assert(sci2_sync(&card) == SCI2_POISONED);
     assert(!card.ready && card.poisoned && !p.selected && p.polls);
-    puts("SCI2 SD writes, sync, DMA overlap, SPI framing and fault handling passed");
+    puts("SCI2 SD writes, sync, DMA overlap, SPI frames, pre-erase, timing and faults passed");
 }

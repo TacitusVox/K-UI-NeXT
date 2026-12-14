@@ -13,19 +13,40 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { CAPACITY = 262144, SAMPLE = 8192, FIRST = 16384, PASSES = 12, SYNC_US = 947 };
+enum { CAPACITY = 262144, SAMPLE = 8192, FIRST = 16384, PASSES = 12, SYNC_US = 947,
+       REQUEST = 147, CALLS = 28 };
+/* Pass zero is a short smoke test. The last two are instrumented only. */
 static const enum tx_mode order[] = {
-    TX_REFERENCE, TX_SERIAL, TX_PIPELINE, TX_PIPELINE, TX_SERIAL, TX_REFERENCE
+    TX_REUSE,
+    TX_PIPELINE, TX_FRAME, TX_REUSE, TX_HINT, TX_BOTH,
+    TX_BOTH, TX_HINT, TX_REUSE, TX_FRAME, TX_PIPELINE,
+    TX_PROFILE_PIPE, TX_PROFILE_BOTH
 };
+static const struct {
+    const char *name;
+    unsigned cost;
+    bool hint, profile;
+} variant[TX_MODES] = {
+    [TX_PIPELINE]     = {"Pipe",   388, false, false},
+    [TX_FRAME]        = {"Frame",  376, false, false},
+    [TX_REUSE]        = {"Hold",   368, false, false},
+    [TX_HINT]         = {"Hint",   380, true,  false},
+    [TX_BOTH]         = {"Both",   361, true,  false},
+    [TX_PROFILE_PIPE] = {"P-Pipe", 391, false, true},
+    [TX_PROFILE_BOTH] = {"P-Both", 364, true,  true}
+};
+enum hint_state { ACCEPT, DECLINE, PARTIAL };
 enum fault {
     OK, CREATE, OVERLAP, OUTSIDE, OPEN, RESIZE, GUARD_BEFORE, GUARD_AFTER, WRITE,
-    SYNC, SHORT_COUNT, CLOSE, CORRUPT, SOURCE, ZERO_TIME, TOO_FAST, BACKWARD_SYNC, LONG_TIME
+    SYNC, SHORT_COUNT, CLOSE, CORRUPT, SOURCE, ZERO_TIME, TOO_FAST, BACKWARD_SYNC, LONG_TIME,
+    BAD_POLLS, ZERO_PEAK, BAD_PEAK, EXCESS_WAIT
 };
 enum role { ALLOCATE, SEND, CHECK };
 static uint8_t disk[SCI2_TX_BLOCKS * 512u];
 static char log_text[SCI2_REPORT_BYTES];
 static struct {
     enum fault fault;
+    enum hint_state hints;
     enum role role;
     unsigned opens, closes, pass, guards, calls, blocks, checks;
     bool active, synced, removed, faulted;
@@ -46,8 +67,7 @@ static uint64_t capacity(void *ctx) {
 }
 
 static uint32_t duration(unsigned pass, unsigned call, unsigned n) {
-    static const unsigned cost[] = {430, 418, 388};
-    return n * (cost[order[(pass - 1) % 6]] + pass) + call * 97 +
+    return n * (variant[order[pass]].cost + pass) + call * 97 +
            (call % 11 == 0 ? 72000 : 0);
 }
 
@@ -62,8 +82,8 @@ static int write_blocks(void *ctx, uint32_t lba, size_t n, const uint8_t *data) 
         assert(s.calls <= 2 && n == s.calls);
         s.us += 500 * n;
     } else {
-        unsigned size = s.pass <= 6 ? 128 : 147, left = SCI2_TX_BLOCKS - s.blocks;
-        assert(n == (left < size ? left : size));
+        unsigned left = SCI2_TX_BLOCKS - s.blocks;
+        assert(n == (left < REQUEST ? left : REQUEST));
         if (s.calls == 3 && inject(WRITE)) return -1;
         uint64_t elapsed = duration(s.pass, s.calls, (unsigned)n);
         if (s.calls == 2) {
@@ -94,10 +114,9 @@ static int sync_disk(void *ctx) {
 
 static const char *open_media(enum tx_mode mode, struct kui_media_ops *m) {
     assert(!s.active && !s.removed);
-    /* A block counter discrepancy alone still permits a read-only check. */
-    if (s.faulted) assert(s.fault == SHORT_COUNT && s.role == CHECK);
-    enum tx_mode expected = s.pass ? order[(s.pass - 1) % 6] : TX_PIPELINE;
-    assert(mode == (s.role == SEND ? expected : TX_REFERENCE));
+    /* A counter discrepancy alone still permits a read-only check. */
+    if (s.faulted) assert((s.fault == SHORT_COUNT || s.fault >= BAD_POLLS) && s.role == CHECK);
+    assert(s.pass <= PASSES && mode == (s.role == SEND ? order[s.pass] : TX_REFERENCE));
     if (s.role == SEND && inject(OPEN)) return "no port";
     *m = (struct kui_media_ops){.ctx = &s, .blocks = capacity, .write = write_blocks,
                                .sync = sync_disk};
@@ -110,15 +129,29 @@ static const char *open_media(enum tx_mode mode, struct kui_media_ops *m) {
 }
 
 static const char *close_media(struct tx_counts *out) {
-    assert(s.active);
+    assert(s.active && out);
     s.active = false;
     ++s.closes;
-    if (out) *out = (struct tx_counts){s.blocks, s.blocks * 7};
+    *out = (struct tx_counts){.blocks = s.blocks, .busy_bytes = s.blocks * 7};
     if (s.role == SEND) {
         if (!s.faulted) assert(s.synced && s.guards == 2);
+        enum tx_mode mode = order[s.pass];
+        if (variant[mode].hint) {
+            if (s.hints == DECLINE) out->unsupported = 1;
+            else out->hints = s.calls - (s.hints == PARTIAL && s.pass == 4);
+        }
+        if (variant[mode].profile) {
+            out->ready_calls = s.blocks + 3 * s.calls;
+            out->ready_us = s.blocks * s.pass;
+            out->max_ready_us = 500 + s.pass;
+            if (inject(BAD_POLLS)) --out->ready_calls;
+            if (inject(ZERO_PEAK)) out->max_ready_us = 0;
+            if (inject(BAD_PEAK)) out->max_ready_us = out->ready_us + 1;
+            if (inject(EXCESS_WAIT)) out->ready_us = UINT32_MAX;
+        }
         if (inject(CLOSE)) return "quarantined";
         if (inject(SHORT_COUNT)) {
-            assert(out && out->blocks);
+            assert(out->blocks);
             --out->blocks;
         }
         s.role = CHECK;
@@ -201,28 +234,41 @@ static int compare_time(const void *a, const void *b) {
 /* Recompute every reported row, including the shorter final 147-block request.
  * The synthetic timer charges setup and verification separately, outside TX. */
 static void check_report(void) {
-    unsigned pass = 0, groups = 0, totals[TX_MODES] = {0};
+    unsigned pass = 0, pooled = 0, totals[TX_MODES] = {0};
     for (char *p = strtok(log_text, "\r\n"); p; p = strtok(NULL, "\r\n")) {
-        unsigned size, rates[TX_MODES];
-        if (sscanf(p, "Pooled %u blocks %*s %u %*s %u %*s %u", &size, &rates[0],
-                   &rates[1], &rates[2]) == 4) {
-            assert(size == (groups ? 147u : 128u) && pass == 6 * (groups + 1));
-            for (unsigned i = 0; i < TX_MODES; ++i) {
-                assert(totals[i] && rates[i] == 4096000000u / totals[i]);
-                totals[i] = 0;
-            }
-            ++groups;
+        unsigned size, rate;
+        char name[16];
+        if (sscanf(p, "Pooled %u blocks %15s", &size, name) == 2) {
+            assert(size == REQUEST && pass >= 10 && pooled < 5);
+            enum tx_mode mode = order[++pooled];
+            assert(!strcmp(name, variant[mode].name) && totals[mode]);
+            /* Even one incomplete visit disqualifies the pair. */
+            bool skip = (s.hints == DECLINE && variant[mode].hint) ||
+                        (s.hints == PARTIAL && mode == TX_HINT);
+            int scored = sscanf(p, "Pooled %*u blocks %*s %u", &rate);
+            if (skip) assert(scored == 0 && strstr(p, " skipped"));
+            else assert(scored == 1 && rate == 4096000000u / totals[mode]);
             continue;
         }
-        unsigned id, calls, blocks, elapsed, sync, rate, min, p95, max, over, tx, busy;
-        if (sscanf(p, "%u %*s %u %u %u %u %u %u %u %u %u %u %u %u", &id, &size, &calls,
-                   &blocks, &elapsed, &sync, &rate, &min, &p95, &max, &over, &tx, &busy) != 13)
+        unsigned id, calls, blocks, elapsed, sync, min, p95, max, over, tx, busy;
+        unsigned hints, unsupported, ready, peak, polls;
+        if (sscanf(p, "%u %15s %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u",
+                   &id, name, &size, &calls, &blocks, &elapsed, &sync, &rate, &min, &p95, &max,
+                   &over, &tx, &busy, &hints, &unsupported, &ready, &peak, &polls) != 19)
             continue;
         ++pass;
-        assert(id == pass && size == (pass <= 6 ? 128u : 147u));
+        assert(pass <= PASSES && id == pass && size == REQUEST && calls == CALLS);
+        enum tx_mode mode = order[pass];
+        assert(!strcmp(name, variant[mode].name));
         assert(blocks == SCI2_TX_BLOCKS && tx == blocks && busy == blocks * 7);
-        assert(calls == (pass <= 6 ? 32u : 28u));
-        unsigned times[32], total = SYNC_US, late = 0;
+        assert(unsupported == (variant[mode].hint && s.hints == DECLINE));
+        if (variant[mode].hint && !unsupported)
+            assert(hints == calls - (s.hints == PARTIAL && pass == 4));
+        else assert(!hints);
+        if (variant[mode].profile)
+            assert(polls == 4180 && ready == blocks * pass && peak == 500 + pass);
+        else assert(!polls && !ready && !peak);
+        unsigned times[CALLS], total = SYNC_US, late = 0;
         for (unsigned i = 0; i < calls; ++i) {
             unsigned n = i + 1 == calls ? blocks - i * size : size;
             times[i] = duration(pass, i + 1, n);
@@ -233,16 +279,17 @@ static void check_report(void) {
         assert(sync == SYNC_US && elapsed == total && rate == 2048000000u / total);
         assert(min == times[0] && p95 == times[calls - 2] && max == times[calls - 1]);
         assert(over == late);
-        totals[order[(pass - 1) % 6]] += total;
+        totals[mode] += total;
     }
-    assert(groups == 2 && pass == PASSES);
+    assert(pooled == 5 && pass == PASSES);
 }
 
 static const struct tx_bench ops = {open_media, close_media, now_us, line, record};
 
-static void run(enum fault f) {
+static void run(enum fault f, enum hint_state hints) {
     memset(&s, 0, sizeof s);
     s.fault = f;
+    s.hints = hints;
     s.us = UINT32_MAX - 3500000u;
     bool quarantined = false;
     const char *err = sci2_write_bench(&ops, SAMPLE, CAPACITY, &quarantined);
@@ -252,7 +299,10 @@ static void run(enum fault f) {
         check_report();
     } else {
         assert(err && *err && s.faulted);
-        if (f != SHORT_COUNT) assert(quarantined);
+        if (f >= BAD_POLLS) {
+            assert(!strcmp(err, "Check ready timing") && !quarantined && s.checks == 12);
+            assert(!strstr(log_text, "Pooled "));
+        } else if (f != SHORT_COUNT) assert(quarantined);
     }
 }
 
@@ -263,6 +313,8 @@ int main(void) {
     assert(sci2_write_bench(&ops, SAMPLE, UINT64_C(1) << 32, &quarantined));
     assert(sci2_write_bench(&ops, CAPACITY - 2, CAPACITY, &quarantined));
     assert(!s.opens);
-    for (enum fault f = OK; f <= LONG_TIME; ++f) run(f);
+    for (enum fault f = OK; f <= EXCESS_WAIT; ++f) run(f, ACCEPT);
+    run(OK, DECLINE);
+    run(OK, PARTIAL);
     puts("SCI2 write benchmark order, timing, verification and fault handling passed");
 }

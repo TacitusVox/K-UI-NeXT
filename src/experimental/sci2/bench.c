@@ -235,6 +235,17 @@ static struct sci2_writer writer;
 static struct sci2_media device;
 static enum tx_mode mode;
 
+/* Read raw TMU2 ticks only in the two diagnostic passes. A single
+ * ready wait fits comfortably within the 32-bit wrapping interval. */
+static uint32_t tx_ticks(void) {
+    timer_val_t t = clock_sample();
+    return (uint32_t)t.secs * period + (uint32_t)t.ticks;
+}
+
+static uint32_t ticks_to_us(uint64_t ticks) {
+    return (uint32_t)((ticks * 1000000u + period / 2u) / period);
+}
+
 static const char *open_tx(enum tx_mode which, struct kui_media_ops *media) {
     mode = which;
     if (mode == TX_REFERENCE) {
@@ -251,8 +262,17 @@ static const char *open_tx(enum tx_mode which, struct kui_media_ops *media) {
         if (!sci2_sh4_close(&port)) return sci2_sh4_fault(&port);
         return explain(rc);
     }
-    writer = (struct sci2_writer){.start = sci2_sh4_tx_start, .finish = sci2_sh4_tx_finish,
-                                  .pipeline = mode == TX_PIPELINE};
+    port.reuse_tx = mode == TX_REUSE || mode == TX_BOTH || mode == TX_PROFILE_BOTH;
+    writer = (struct sci2_writer){
+        .finish = sci2_sh4_tx_finish, .pipeline = true, .preerase = tx_hint(mode),
+        .ticks = tx_profile(mode) ? tx_ticks : NULL
+    };
+    if (mode == TX_FRAME || port.reuse_tx) {
+        writer.frame = sci2_sh4_tx_frame;
+        writer.prepare = sci2_sh4_tx_prepare;
+    } else {
+        writer.start = sci2_sh4_tx_start;
+    }
     device = (struct sci2_media){.card = &card, .writer = &writer};
     *media = sci2_read_write(&device);
     return NULL;
@@ -269,6 +289,11 @@ static const char *close_tx(struct tx_counts *out) {
     }
     out->blocks = writer.blocks;
     out->busy_bytes = writer.busy_bytes;
+    out->hints = writer.hints;
+    out->unsupported = writer.unsupported;
+    out->ready_us = ticks_to_us(writer.ready_ticks);
+    out->max_ready_us = ticks_to_us(writer.max_ready_ticks);
+    out->ready_calls = writer.ready_calls;
     if (!sci2_sh4_close(&port)) return sci2_sh4_fault(&port);
     if (device.result != SCI2_OK) return explain(device.result);
     if (card.poisoned || !card.ready || card.active) return "SCI2 state after TX";
@@ -284,9 +309,8 @@ static const char *run_test(void) {
     const struct tx_bench ops = {open_tx, close_tx, now_us, line, record};
     record("Sample LBA %u, TMU2 %u Hz. Stock clock. CRC16 on. Writer %u bytes.\r\n",
            first, period, (unsigned)sizeof writer);
-    line(8, "Serial prepares each block before DMA.");
-    line(9, "Pipe prepares the next block during DMA.");
-    line(10, "128 = 64 KiB    147 = 32 raw disc sectors");
+    line(12, "147 SD blocks = 32 raw disc sectors");
+    line(13, "Passes 11-12 measure card-ready waits.");
     return sci2_write_bench(&ops, first, capacity, &quarantined);
 }
 
@@ -517,8 +541,8 @@ int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
 #ifdef SCI2_WRITE_TEST
-    line(0, "K-UI SCI2   %s   Write test", SCI2_BUILD);
-    record("K-UI SCI2 write test %s\r\n", SCI2_BUILD);
+    line(0, "K-UI SCI2   %s   Write tune", SCI2_BUILD);
+    record("K-UI SCI2 write tune %s\r\n", SCI2_BUILD);
 #else
     line(0, "K-UI SCI2   %s   Stream test", SCI2_BUILD);
     record("K-UI SCI2 stream and batch test %s\r\n", SCI2_BUILD);
