@@ -52,11 +52,10 @@ test:
 	$(SCI2_OUT)/test_sh4
 	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_card.c $(SCI2_SRC)/card.c -o $(SCI2_OUT)/test_card
 	$(SCI2_OUT)/test_card
-	@set -e; for n in 16 128; do \
-	    $(HOST_CC) $(HOST_FLAGS) -DSCI2_BURST_BLOCKS=$$n tests/test_sci2_reader.c \
-	        $(SCI2_SRC)/card.c $(SCI2_SRC)/reader.c -o $(SCI2_OUT)/test_reader_$$n; \
-	    $(SCI2_OUT)/test_reader_$$n; \
-	done
+	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_reader.c $(SCI2_SRC)/card.c $(SCI2_SRC)/reader.c -o $(SCI2_OUT)/test_reader
+	$(SCI2_OUT)/test_reader
+	$(HOST_CC) $(HOST_FLAGS) tests/test_sci2_plan.c -o $(SCI2_OUT)/test_plan
+	$(SCI2_OUT)/test_plan
 	@sed 's/^#define FF_USE_MKFS 0/#define FF_USE_MKFS 1/' fatfs/source/ffconf.h > $(SCI2_OUT)/ffconf.h
 	$(HOST_CC) $(HOST_FLAGS) -Ifatfs/source -include $(SCI2_OUT)/ffconf.h \
 	    tests/test_sci2_save.c $(SCI2_SRC)/save.c src/core/diskio.c src/core/data.c src/core/clock.c src/core/boot_volume.c \

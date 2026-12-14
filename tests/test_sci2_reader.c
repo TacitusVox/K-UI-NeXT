@@ -7,8 +7,10 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { N = SCI2_BURST_BLOCKS, MAX = 2048 };
+enum { MAX = 2048 };
 static struct sci2_reader reader;
+static _Alignas(32) uint8_t arena[32 + SCI2_SLOT_BYTES(128) + 32];
+static uint8_t *const slots = arena + 32;
 static uint8_t output[MAX * 512 + 2];
 
 enum fault { GOOD, BIT_FLIP, WRONG_CRC, BAD_TOKEN, NO_STOP, NO_ARM, NO_END, SHORT_DMA };
@@ -97,7 +99,9 @@ static bool start(void *ctx, uint8_t *wire, uint32_t size) {
     struct model *m = ctx;
     assert(m->selected && m->streaming && !m->moving && m->index == 1);
     assert(wire != m->last && !((uintptr_t)wire % 32) && !(size % 32));
-    assert(size <= sizeof reader.slots[0] && size >= 1028);
+    uint32_t stride = SCI2_CAPTURE_BYTES(reader.burst_blocks);
+    assert(wire == slots + (m->starts % 2) * stride);
+    assert(size <= stride && size >= 1028);
     if (m->fault == NO_ARM) return false;
     ++m->starts;
     m->moving = true;
@@ -113,8 +117,10 @@ static enum sci2_result finish(void *ctx) {
     if (m->fault == NO_END) return SCI2_POISONED;
     m->moving = false;
     if (m->fault == SHORT_DMA) return SCI2_SHORT;
-    if (m->check_overlap && m->finishes == 2)
-        assert(output[1] == value(7, 0) && output[N * 512] == value(6 + N, 511));
+    if (m->check_overlap && m->finishes == 2) {
+        uint32_t n = reader.burst_blocks;
+        assert(output[1] == value(7, 0) && output[n * 512] == value(6 + n, 511));
+    }
     /* No bytes in the current capture exist until finish. */
     for (uint32_t i = 0; i < m->size; ++i) {
         uint8_t b = next(m), raw = 0;
@@ -135,8 +141,8 @@ static struct sci2_card attach(struct model *m) {
     return c;
 }
 
-static void good(uint32_t lba, uint32_t n, unsigned gap, unsigned pio) {
-    struct model m = {.gap = gap, .check_overlap = lba == 7 && !pio};
+static void good(uint32_t lba, uint32_t n, unsigned gap, unsigned tail, unsigned recovery) {
+    struct model m = {.gap = gap, .check_overlap = lba == 7 && !recovery};
     struct sci2_card c = attach(&m);
     assert(n <= MAX);
     memset(output, 0xaa, sizeof output);
@@ -145,7 +151,8 @@ static void good(uint32_t lba, uint32_t n, unsigned gap, unsigned pio) {
     assert(!media.write && !media.sync && media.blocks(media.ctx) == c.blocks);
     assert(media.read(media.ctx, lba, n, output + 1) == 0 && dev.result == SCI2_OK);
     assert(!c.poisoned && c.ready && !c.active && !m.moving && !m.selected && !m.streaming);
-    assert(m.starts == m.finishes && reader.bursts == m.starts && reader.pio_blocks == pio);
+    assert(m.starts == m.finishes && reader.bursts == m.starts);
+    assert(reader.tail_blocks == tail && reader.pio_blocks == tail + recovery);
     assert(output[0] == 0xaa && output[n * 512 + 1] == 0xaa);
     for (uint32_t i = 0; i < n * 512; ++i)
         assert(output[1 + i] == value(lba + i / 512, i % 512));
@@ -154,7 +161,7 @@ static void good(uint32_t lba, uint32_t n, unsigned gap, unsigned pio) {
 static void bad(enum fault fault, uint32_t offset, enum sci2_result want, unsigned stops) {
     struct model m = {.fault = fault, .test_lba = 100 + offset, .gap = 1};
     struct sci2_card c = attach(&m);
-    assert(sci2_read(&reader, &c, 100, N * 3, output) == want);
+    assert(sci2_read(&reader, &c, 100, reader.burst_blocks * 3, output) == want);
     assert(m.starts == m.finishes && m.stops == stops && !reader.pio_blocks);
     if (want == SCI2_POISONED) {
         assert(c.poisoned && !c.ready);
@@ -165,11 +172,19 @@ static void bad(enum fault fault, uint32_t offset, enum sci2_result want, unsign
     }
 }
 
-int main(void) {
+static void test_profile(unsigned n, size_t footprint) {
     struct model m = {0};
     struct sci2_card c = attach(&m);
+    memset(arena, 0xa5, sizeof arena);
+    size_t bytes = SCI2_SLOT_BYTES(n);
+    assert(SCI2_WORKSPACE_BYTES(n) == footprint);
+    assert(sci2_prepare(&reader, slots, bytes, n));
+    assert(!sci2_prepare(&reader, slots, bytes - 1, n));
     assert(sci2_read(&reader, &c, 0, 1, output) == SCI2_ARGUMENT);
-    sci2_prepare(&reader);
+    assert(sci2_prepare(&reader, slots, bytes, n) && reader.burst_blocks == n);
+    assert(sci2_read(&reader, &c, 0, 1, slots + bytes - 1) == SCI2_ARGUMENT);
+    assert(sci2_read(&reader, &c, 0, 1, arena) == SCI2_ARGUMENT);
+    assert(sci2_read(&reader, &c, 0, 1, &reader) == SCI2_ARGUMENT);
     assert(sci2_read(&reader, &c, 0, 0, output) == SCI2_ARGUMENT);
     assert(sci2_read(&reader, &c, UINT32_MAX, 2, output) == SCI2_RANGE);
     assert(sci2_read(&reader, &c, 0, UINT32_MAX, output) == SCI2_RANGE);
@@ -179,24 +194,47 @@ int main(void) {
     struct kui_media_ops media = sci2_read_only(&dev);
     assert(media.read(media.ctx, 0, SIZE_MAX, output) == -1 && dev.result == SCI2_RANGE);
     assert(!m.begins);
-    good(7, 2048, 1, 0);
-    good(7, N * 3, 0, 0);
-    good(7, N * 2, UINT32_MAX, 0);
-    good(7, N + 1, 1, 1);
-    good(7, 2, 3, 0);
-    good(7, 1, 0, 1);
-    good(UINT32_MAX, 1, 0, 1);
-    good(UINT32_MAX - N, N + 1, 0, 1);
-    good(UINT32_MAX - 1, 2, 1, 2);
-    good(7, N * 2, 128, N * 2);
+    good(7, 2048, 1, 0, 0);
+    good(7, n * 3, 0, 0, 0);
+    good(7, n * 2, UINT32_MAX, 0, 0);
+    good(7, n + 1, 1, 1, 0);
+    good(7, 2, 3, 0, 0);
+    good(7, 1, 0, 1, 0);
+    good(UINT32_MAX, 1, 0, 1, 0);
+    good(UINT32_MAX - n, n + 1, 0, 1, 0);
+    good(UINT32_MAX - 1, 2, 1, 2, 0);
+    good(7, n * 2, 128, 0, n * 2);
+    good(7, n * 2 + 1, 128, 1, n * 2);
     bad(BIT_FLIP, 0, SCI2_CRC, 2);
-    bad(WRONG_CRC, 3 * N - 1, SCI2_CRC, 3);
+    bad(WRONG_CRC, 3 * n - 1, SCI2_CRC, 3);
     bad(BAD_TOKEN, 1, SCI2_TOKEN, 2);
     bad(NO_STOP, 0, SCI2_POISONED, 1);
     bad(NO_ARM, 0, SCI2_POISONED, 0);
     bad(NO_END, 0, SCI2_POISONED, 0);
     bad(SHORT_DMA, 0, SCI2_SHORT, 1);
-    printf("SCI2 integrated SPI/DMA model passed, %u-block slots, %zu-byte reader\n",
-           N, sizeof reader);
+    for (unsigned i = 0; i < 32; ++i) assert(arena[i] == 0xa5);
+    for (size_t i = 32 + bytes; i < sizeof arena; ++i) assert(arena[i] == 0xa5);
+    printf("SCI2 integrated SPI/DMA model passed, %u-block slots, %zu-byte workspace\n",
+           n, footprint);
+}
+
+int main(void) {
+    struct model m = {0};
+    struct sci2_card c = attach(&m);
+    assert(sci2_read(&reader, &c, 0, 1, output) == SCI2_ARGUMENT);
+    assert(!sci2_prepare(NULL, slots, SCI2_SLOT_BYTES(2), 2));
+    assert(!sci2_prepare(&reader, NULL, SCI2_SLOT_BYTES(2), 2));
+    assert(!sci2_prepare(&reader, slots + 1, SCI2_SLOT_BYTES(2), 2));
+    assert(!sci2_prepare(&reader, (uint8_t *)&reader, SCI2_SLOT_BYTES(2), 2));
+    assert(!sci2_prepare(&reader, slots, SIZE_MAX, 1));
+    assert(!sci2_prepare(&reader, slots, SIZE_MAX, 129));
+    assert(!sci2_prepare(&reader, slots, SIZE_MAX, UINT32_MAX));
+    test_profile(2, 2976);
+    test_profile(6, 7136);
+    test_profile(14, 15392);
+    test_profile(15, 16416);
+    test_profile(16, 17440);
+    test_profile(30, 31968);
+    test_profile(128, 133472);
     return 0;
 }

@@ -5,29 +5,28 @@
 #define KUI_SCI2_READER_H
 
 #include "sci2.h"
-
-/* Both slots are private to the driver. Size can be reduced at build time
- * for a different latency/memory budget. Recompile all users together. */
-#ifndef SCI2_BURST_BLOCKS
-#define SCI2_BURST_BLOCKS 128u
-#endif
-_Static_assert(SCI2_BURST_BLOCKS >= 2 && SCI2_BURST_BLOCKS <= 128,
-               "unsupported SCI2 burst length");
+#include <stddef.h>
 
 /* 512 data + 2 CRC, then a token and an allowance of 3 fill bytes.
  * The parser determines actual boundaries. This is only a DMA budget. */
 #define SCI2_CAPTURE_BYTES(n) (((n) * 518u + 63u) & ~31u)
+#define SCI2_SLOT_BYTES(n) (2u * SCI2_CAPTURE_BYTES(n))
+#define SCI2_WORKSPACE_BYTES(n) (sizeof(struct sci2_reader) + SCI2_SLOT_BYTES(n))
 
 struct sci2_reader {
-    uint16_t crc[256];
+    _Alignas(32) uint16_t crc[256];
     uint8_t reverse[256];
-    bool prepared;
-    /* Last request, including any PIO recovery. */
-    uint32_t bursts, pio_blocks, max_gap;
-    _Alignas(32) uint8_t slots[2][SCI2_CAPTURE_BYTES(SCI2_BURST_BLOCKS)];
+    uint8_t *slots;
+    uint32_t burst_blocks;
+    /* Last request. pio_blocks includes planned tails and short-capture
+     * recovery. A tail can include the reserved final block on the card. */
+    uint32_t bursts, pio_blocks, tail_blocks, max_gap;
 };
 
-void sci2_prepare(struct sci2_reader *reader);
+/* Prepare only while idle. Supply separate 32-byte-aligned storage of at
+ * least SCI2_SLOT_BYTES(blocks) bytes for the two DMA slots, blocks 2..128.
+ * Keep it reserved until all reads complete or a poisoned port is reset. */
+bool sci2_prepare(struct sci2_reader *reader, uint8_t *slots, size_t bytes, uint32_t blocks);
 /* Transfer count*512 bytes to a disjoint buffer. Caller serializes access
  * and must discard the entire output on failure. Active DMA is never retried.
  * A protocol error may require reinitializing the card. */

@@ -5,7 +5,7 @@
 #include "kui/media.h"
 
 #define SCI2_PATH_BYTES 32
-#define SCI2_REPORT_BYTES 2048
+#define SCI2_REPORT_BYTES 12288
 
 /* Standalone bench only, after all timed reads and SCI2 port release.
  * Return NULL and the published FatFs path on success. Never reuse a name

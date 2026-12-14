@@ -13,7 +13,8 @@ static uint8_t disk[40u * 1024u * 1024u];
 static FATFS fs;
 static enum fault { NONE, WRITE_ERROR, SYNC_ERROR, BAD_READBACK } fault;
 static const char tail[] = "SCI2 final line\r\n";
-static char report[1024 + sizeof tail];
+enum { BODY = SCI2_REPORT_BYTES - sizeof tail };
+static char report[SCI2_REPORT_BYTES];
 
 static uint64_t blocks(void *ctx) {
     (void)ctx;
@@ -170,8 +171,8 @@ static void test_save(bool exfat) {
 }
 
 int main(void) {
-    memset(report, 'A', 1024);
-    memcpy(report + 1024, tail, sizeof tail);
+    memset(report, 'A', BODY);
+    memcpy(report + BODY, tail, sizeof tail);
     test_save(false);
     test_save(true);
     puts("SCI2 FAT32 and exFAT report save tests passed");

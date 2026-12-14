@@ -67,26 +67,37 @@ def sample():
 
 def instructions(build):
     return f"""K-UI SCI2 by TacitusVox | experimental build {build}
-Standalone read test with automatic TXT capture on feature/kui-sci-driver.
+SCI2 memory and latency benchmark with automatic TXT capture.
 
-1. Use a spare FAT32 or exFAT card. Keep your regular K-UI card aside.
-   The benchmark occupies both GUI filenames.
-2. Extract the ZIP to the root of an empty spare card. If updating the
-   previous SCI2 diagnostic card, replace its two .kui files and keep
-   /KUI/SCI2/SAMPLE.BIN. Its contents are unchanged. The 1 MiB sample
-   must be contiguous. Keep the KUI/SCI2 directory and old reports.
-3. With the Dreamcast powered off, fit the spare card to the SCI adapter,
-   remove other storage adapters and insert your existing K-UI boot CD.
-   Cold boot from the CD. The test starts automatically. No buttons needed.
-4. Confirm build {build}. Wait until Saved and a filename appear.
-   Power off before removing the card. Send the TXT named on screen.
-   The first report is /KUI/SCI2/FAT32-0001.TXT or /KUI/SCI2/EXFAT-0001.TXT.
-   Each run uses a free number. You can use the same ZIP on both cards.
+1. Use the same spare exFAT card as the first test. Keep your regular
+   K-UI and games card aside. The benchmark replaces both GUI files.
+2. On a prepared SCI2 card replace only KUI/boot.kui and KUI/runtime.kui.
+   Keep KUI/SCI2/SAMPLE.BIN and your old reports. On an empty spare card
+   extract the whole ZIP to the root. The 1 MiB sample must be contiguous.
+3. With the Dreamcast off, fit the test card in the SCI adapter, remove
+   other storage adapters and insert the existing K-UI boot CD. Cold boot.
+4. Confirm Memory test and build {build}. No buttons needed. Wait through
+   72 passes until Saved and a filename appear. Power off before removing
+   the card. Send that one TXT from KUI/SCI2. With EXFAT-0001.TXT already
+   present this will normally be EXFAT-0002.TXT. No FAT32 run is needed.
 
-Both drivers read the same sample. After timing ends, K-UI writes a new
-temporary report, checks every byte and renames it to TXT. A stopped test
-can still produce a useful report. Ignore .TMP files. If the screen says
-No TXT, type the STOP and No TXT messages. No picture is needed.
+Reading the results
+
+Each cap is the maximum number of 512-byte payload blocks in one DMA burst.
+0 is the existing K-UI synchronous reader. 128 repeats the full SCI2 control.
+30 fits the 32 KiB ring space but exceeds the background DMA segment limit.
+15, 14 and 6 fit the 8192-byte segment limit. The benchmark reuses one pool
+with two bounded slots per test. The reported workspace excludes the card,
+port, stack, output buffer and instrumentation.
+
+Seq and Step give sequential and scattered rates. Hold shows the percentage
+of this run's full SCI2 sequential rate. Game is the data share of a synthetic
+test alternating 6 KiB of game data with 1 KiB of audio. Compare audio_B/s
+with 176400 and look at latency in the TXT. The benchmark uses raw sectors.
+It does not run a game, play sound or change the installed CDDA reader.
+
+A stopped test can still produce a useful report. Ignore .TMP files. If
+the screen says No TXT, type that message and any STOP line. No photo needed.
 
 The new card contains the files listed in INVENTORY.txt. Your regular card
 and all its files stay untouched. No saved banks, selectors, updater or user
@@ -118,12 +129,14 @@ def package(elf, dist):
     lines = [f"Source revision {stamp['commit']}", f"Local changes at link time {stamp['source_dirty']}",
              f"Runtime CRC32 {info['crc32']} | payload {len(payload)} bytes | RAM {memory} bytes",
              "Keep previous SCI2 reports. Use a dedicated test card.",
-             "Added files (SHA-256, bytes, path) plus INVENTORY.txt"]
+             "Changed from 8b9490144b94: both GUI aliases, README.txt and this inventory.",
+             "Unchanged: KUI/SCI2/SAMPLE.BIN and all license files.",
+             "Package files (SHA-256, bytes, path) plus INVENTORY.txt"]
     lines.extend(f"{sha256(data).hexdigest()}  {len(data):8d}  {path}" for path, data in files.items())
     files["INVENTORY.txt"] = ("\n".join(lines) + "\n").encode()
 
     now = datetime.now(ZoneInfo("America/Chicago"))
-    name = f"KUI-SCI2-TXT-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
+    name = f"KUI-SCI2-Memory-{now:%d%b%Y-%H%M%S-%Z}-{build}.zip"
     dist.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dist) as tmp:
         archive = Path(tmp) / name

@@ -2,14 +2,26 @@
  * K-UI by TacitusVox. Read whole SD frames from continuous SCI captures.
  */
 #include "reader.h"
-#include <stddef.h>
 
 struct burst {
     uint32_t lba, blocks, bytes;
     uint8_t *wire, *dst;
 };
 
-void sci2_prepare(struct sci2_reader *reader) {
+static bool overlaps(const void *a, size_t na, const void *b, size_t nb) {
+    uintptr_t x = (uintptr_t)a, y = (uintptr_t)b;
+    return x <= y ? y - x < na : x - y < nb;
+}
+
+bool sci2_prepare(struct sci2_reader *reader, uint8_t *slots, size_t bytes, uint32_t blocks) {
+    if (!reader) return false;
+    reader->slots = NULL;
+    if (!slots || ((uintptr_t)slots & 31u) || blocks < 2 || blocks > 128 ||
+        bytes < SCI2_SLOT_BYTES(blocks) ||
+        (uintptr_t)slots > UINTPTR_MAX - SCI2_SLOT_BYTES(blocks) ||
+        overlaps(reader, sizeof *reader, slots, SCI2_SLOT_BYTES(blocks)))
+        return false;
+
     for (unsigned i = 0; i < 256; ++i) {
         unsigned reverse = 0;
         uint16_t crc = (uint16_t)(i << 8);
@@ -20,7 +32,10 @@ void sci2_prepare(struct sci2_reader *reader) {
         reader->reverse[i] = (uint8_t)reverse;
         reader->crc[i] = crc;
     }
-    reader->prepared = true;
+    reader->burst_blocks = blocks;
+    reader->slots = slots;
+    reader->bursts = reader->pio_blocks = reader->tail_blocks = reader->max_gap = 0;
+    return true;
 }
 
 /* Separate the inner loop so both tables stay in registers on SH-4. */
@@ -74,15 +89,20 @@ static enum sci2_result read_exact(struct sci2_reader *r, struct sci2_card *c,
 
 enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
                            uint32_t lba, uint32_t count, void *out) {
-    if (!r || !c || !out || !count || !r->prepared || !c->io.start || !c->io.finish)
+    if (!r || !c || !out || !count || !r->slots || !c->io.start || !c->io.finish)
         return SCI2_ARGUMENT;
     if (c->poisoned) return SCI2_POISONED;
     if (c->active) return SCI2_BUSY;
     if (!c->ready) return SCI2_CARD;
     uint64_t end = (uint64_t)lba + count;
     uint64_t limit = c->block_addressed ? (UINT64_C(1) << 32) : (UINT64_C(1) << 23);
-    if (end > c->blocks || end > limit || count > UINT32_MAX / 512u)
+    if (end > c->blocks || end > limit || count > UINT32_MAX / 512u ||
+        (uintptr_t)out > UINTPTR_MAX - count * 512u)
         return SCI2_RANGE;
+    uint32_t stride = SCI2_CAPTURE_BYTES(r->burst_blocks);
+    if (overlaps(out, count * 512u, r->slots, 2u * stride) ||
+        overlaps(out, count * 512u, r, sizeof *r))
+        return SCI2_ARGUMENT;
 
     /* Even with zero fill the capture overshoots by less than one block.
      * Reserve one following sector on the card. Never ask DMA to clock
@@ -91,10 +111,10 @@ enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
     uint8_t *dst = out;
     struct burst prev = {0};
     unsigned slot = 0;
-    r->bursts = r->pio_blocks = r->max_gap = 0;
+    r->bursts = r->pio_blocks = r->tail_blocks = r->max_gap = 0;
     while (remaining >= 2) {
-        uint32_t n = remaining < SCI2_BURST_BLOCKS ? remaining : SCI2_BURST_BLOCKS;
-        struct burst next = {lba, n, SCI2_CAPTURE_BYTES(n), r->slots[slot], dst};
+        uint32_t n = remaining < r->burst_blocks ? remaining : r->burst_blocks;
+        struct burst next = {lba, n, SCI2_CAPTURE_BYTES(n), r->slots + slot * stride, dst};
         enum sci2_result status = sci2_begin(c, lba, n);
         if (status != SCI2_OK) return status;
         if (!c->io.start(c->io.ctx, next.wire, next.bytes)) return quarantine(c);
@@ -125,6 +145,7 @@ enum sci2_result sci2_read(struct sci2_reader *r, struct sci2_card *c,
         if (status != SCI2_OK) return status;
     }
     if (!count) return SCI2_OK;
+    r->tail_blocks = count;
     struct burst tail = {.lba = lba, .blocks = count, .dst = dst};
     return read_exact(r, c, &tail);
 }

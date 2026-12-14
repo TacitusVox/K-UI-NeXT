@@ -12,17 +12,39 @@
 #include "save.h"
 #include "sci_sd_bus.h"
 #include "media.h"
-#include "sample.h"
+#include "plan.h"
 #include "sh4.h"
 
 KOS_INIT_FLAGS(INIT_IRQ | INIT_NO_DCLOAD | INIT_QUIET);
 static volatile struct kui_storage_boot_marker boot_marker = KUI_STORAGE_BOOT_INITIALIZER;
 
-enum { LONG_PAIRS = 4, PAIRS = LONG_PAIRS + 2, TARGET = 1450 };
+/* Bracket the short reads with the original controls in opposite orders.
+ * Zero in the burst list selects K-UI's synchronous reference driver. */
+static const unsigned patterns[] = {SEQUENTIAL, STEP, 2, 4, 5, 6, 8, 15, 16, MIXED, STEP, SEQUENTIAL};
+static const unsigned caps[] = {0, 128, 30, 15, 14, 6};
+enum { PHASES = sizeof patterns / sizeof patterns[0], PROFILES = sizeof caps / sizeof caps[0] };
+_Static_assert(SCI2_CAPTURE_BYTES(15) <= 8192 && SCI2_CAPTURE_BYTES(16) > 8192,
+               "CDDA wire segment limit");
+_Static_assert(SCI2_WORKSPACE_BYTES(30) <= 32768 && SCI2_WORKSPACE_BYTES(14) <= 16384 &&
+               SCI2_WORKSPACE_BYTES(6) <= 8192, "SCI2 reader memory budgets");
+
+struct result {
+    uint32_t elapsed, blocks, tail, retry, gap, bursts;
+    struct latency call, audio;
+};
+struct summary {
+    uint64_t seq, step;
+    uint32_t mix, retry, tail;
+};
+static struct summary totals[PROFILES];
 static struct sci2_sh4 port;
 static struct sci2_reader reader;
+static _Alignas(32) uint8_t slots[SCI2_SLOT_BYTES(128) + 32];
+/* Diagnostic storage only. This keeps verification and sorting out of the
+ * measurement and gives each completed read its own destination. */
+static timer_val_t stamp[VISITS * 2 + 1];
 static _Alignas(32) uint32_t data[SAMPLE_BYTES / 4];
-static uint32_t period, first, max_gap, fallback;
+static uint32_t period, first;
 static uint64_t capacity;
 static bool quarantined;
 static char report[SCI2_REPORT_BYTES];
@@ -52,10 +74,14 @@ static void line(unsigned row, const char *fmt, ...) {
 
 /* KOS uses a nominal 80 ns per tick. Scale the raw TMU2 count by the
  * actual one-second reload period, including across second boundaries. */
-static uint64_t now_us(void) {
+static timer_val_t clock_sample(void) {
     __asm__ volatile("" ::: "memory");
     timer_val_t t = __dreamcast_get_ticks();
     __asm__ volatile("" ::: "memory");
+    return t;
+}
+
+static uint64_t time_us(timer_val_t t) {
     return (uint64_t)t.secs * 1000000 + (uint64_t)t.ticks * 1000000 / period;
 }
 
@@ -164,9 +190,44 @@ static const char *explain(enum sci2_result rc) {
     return name[rc];
 }
 
-/* 1 MiB sequential, or 32 separate 32 KiB reads in the same non-linear
- * order for both readers. Each writes the sample at its original offset. */
-static const char *measure(bool candidate, bool scattered, uint32_t *time_us) {
+/* Completion intervals include the loop and clock read. Save raw TMU2
+ * stamps while measuring. Convert them only after releasing the port. */
+static const char *analyze(unsigned pattern, struct result *out) {
+    static uint32_t intervals[VISITS], audio[VISITS];
+    uint64_t begin = time_us(stamp[0]), last = begin;
+    for (unsigned i = 0; i < calls(pattern); ++i) {
+        struct request r = request_at(pattern, i);
+        uint64_t now = time_us(stamp[i + 1]);
+        /* Even an unframed block needs 327.68 us at the stock SCI clock. */
+        if (now <= last || now - last < r.blocks * 8192u / 25u || now - begin > UINT32_MAX)
+            return "Check TMU2 timing";
+        if (pattern != MIXED) intervals[i] = (uint32_t)(now - last);
+        else if (i & 1u) {
+            audio[i / 2] = (uint32_t)(now - last);
+            intervals[i / 2] = (uint32_t)(now - time_us(stamp[i - 1]));
+        }
+        last = now;
+        /* Short reads leave holes in the fixture. Verify every requested
+         * word against its absolute sample offset, including both streams. */
+        unsigned start = r.offset * 128u;
+        for (unsigned j = start; j < start + r.blocks * 128u; ++j) {
+            if (data[j] != (j + 1u) * UINT32_C(0x9e3779b1)) {
+                record("Mismatch request %u byte %u\r\n", i + 1, j * 4u);
+                return "Fixture mismatch";
+            }
+        }
+    }
+    out->elapsed = (uint32_t)(last - begin);
+    if (pattern == MIXED) {
+        /* One 1 KiB delivery per cycle. A real audio buffer can absorb
+         * variation, so a long cycle alone does not imply an underrun. */
+        out->call = summarize(intervals, VISITS, AUDIO_BLOCKS * 512000000u / AUDIO_BYTES_S);
+        out->audio = summarize(audio, VISITS, WINDOW_US);
+    } else out->call = summarize(intervals, calls(pattern), WINDOW_US);
+    return NULL;
+}
+
+static const char *measure(unsigned cap, unsigned pattern, struct result *out) {
     struct kui_loader_sd ref;
     struct sci2_card card = {0};
     struct kui_sci_sd_stats before, after;
@@ -175,7 +236,9 @@ static const char *measure(bool candidate, bool scattered, uint32_t *time_us) {
     struct kui_media_ops media = sci2_read_only(&device);
     const char *err = NULL;
     memset(data, 0, sizeof data);
-    if (candidate) {
+    if (cap) {
+        if (!sci2_prepare(&reader, slots, SCI2_SLOT_BYTES(cap), cap)) return "Slot layout";
+        memset(slots + SCI2_SLOT_BYTES(cap), 0xa5, 32);
         if (!sci2_sh4_open(&port, &io)) return sci2_sh4_fault(&port);
         enum sci2_result rc = sci2_card_init(&card, &io);
         if (rc != SCI2_OK) err = explain(rc);
@@ -187,25 +250,26 @@ static const char *measure(bool candidate, bool scattered, uint32_t *time_us) {
         kui_sci_sd_stats_get(&before);
     }
 
-    uint32_t count = scattered ? 64u : SAMPLE_SECTORS;
-    uint64_t start = now_us();
-    for (uint32_t i = 0; !err && i < SAMPLE_SECTORS / count; ++i) {
-        uint32_t offset = ((i * 13u) * count) % SAMPLE_SECTORS;
-        uint8_t *out = (uint8_t *)data + offset * 512u;
-        if (candidate) {
-            if (media.read(media.ctx, first + offset, count, out))
+    stamp[0] = clock_sample();
+    for (unsigned i = 0; !err && i < calls(pattern); ++i) {
+        struct request r = request_at(pattern, i);
+        uint8_t *dst = (uint8_t *)data + r.offset * 512u;
+        if (cap) {
+            if (media.read(media.ctx, first + r.offset, r.blocks, dst))
                 err = explain(device.result);
-            fallback += reader.pio_blocks;
-            if (reader.max_gap > max_gap) max_gap = reader.max_gap;
-        } else if (reference_read(&ref, first + offset, count, out)) {
+            out->tail += reader.tail_blocks;
+            out->retry += reader.pio_blocks - reader.tail_blocks;
+            out->bursts += reader.bursts;
+            if (reader.max_gap > out->gap) out->gap = reader.max_gap;
+        } else if (reference_read(&ref, first + r.offset, r.blocks, dst)) {
             err = "Reference read or CRC";
         }
+        stamp[i + 1] = clock_sample();
+        if (err) record("Failed request %u offset %u blocks %u\r\n", i + 1, r.offset, r.blocks);
+        else out->blocks += r.blocks;
     }
-    uint64_t elapsed = now_us() - start;
 
-    if (candidate) {
-        /* Prove the card returns to command mode. Read the file map through
-         * SCI2 itself after each timed pass, outside the throughput total. */
+    if (cap) {
         if (!err) {
             uint32_t mapped;
             err = sci2_sample_lba(&media, &mapped);
@@ -216,25 +280,58 @@ static const char *measure(bool candidate, bool scattered, uint32_t *time_us) {
             quarantined = true;
             err = sci2_sh4_fault(&port);
         }
+        if (!err && quarantined) err = "SCI quarantined";
+        if (!err) {
+            for (unsigned i = 0; i < 32; ++i)
+                if (slots[SCI2_SLOT_BYTES(cap) + i] != 0xa5) return "Slot boundary";
+        }
     } else {
         kui_sci_sd_stats_get(&after);
         close_reference(&ref);
-        if (!err && (after.rx_blocks - before.rx_blocks != SAMPLE_SECTORS ||
+        if (!err && (after.rx_blocks - before.rx_blocks != out->blocks ||
                      after.tx_blocks != before.tx_blocks || after.failures != before.failures))
             err = "Reference DMA incomplete";
     }
-    if (err) return err;
-    for (unsigned i = 0; i < SAMPLE_BYTES / 4; ++i) {
-        if (data[i] != (i + 1u) * UINT32_C(0x9e3779b1)) {
-            line(13, "First mismatch at byte %u", i * 4u);
-            record("First mismatch at byte %u\r\n", i * 4u);
-            return "Fixture mismatch";
-        }
+    return err ? err : analyze(pattern, out);
+}
+
+static void capture(unsigned phase, unsigned profile, const struct result *r) {
+    unsigned pattern = patterns[phase];
+    struct summary *s = &totals[profile];
+    if (pattern == SEQUENTIAL) s->seq += r->elapsed;
+    if (pattern == STEP) s->step += r->elapsed;
+    s->retry += r->retry;
+    s->tail += r->tail;
+    record("%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\r\n", phase + 1, caps[profile],
+           pattern, calls(pattern), r->blocks, r->elapsed, kib_s(r->blocks, r->elapsed),
+           r->call.min, r->call.p95, r->call.max, r->call.over, r->bursts, r->tail, r->retry, r->gap);
+    if (pattern == MIXED) {
+        s->mix = kib_s(VISITS * GAME_BLOCKS, r->elapsed);
+        record("Mix cap %u game_KiB/s %u audio_B/s %u audio_us min %u p95 %u max %u over3ms %u\r\n",
+               caps[profile], s->mix, (unsigned)((uint64_t)VISITS * AUDIO_BLOCKS * 512000000u / r->elapsed),
+               r->audio.min, r->audio.p95, r->audio.max, r->audio.over);
     }
-    /* Reject impossible results even if the fixture matches. */
-    if (elapsed < 671088 || elapsed > UINT32_MAX) return "Check TMU2 timing";
-    *time_us = (uint32_t)elapsed;
-    return NULL;
+}
+
+static void summary(void) {
+    line(4, "Cap    Seq    Step    Game   Hold   Retry");
+    record("Summary. Rates in KiB/s. Hold = %% of SCI2 128 sequential rate.\r\n"
+           "Cap Seq Step Mixed_game Hold_pct Planned_PIO Recovery_PIO\r\n");
+    for (unsigned i = 0; i < PROFILES; ++i) {
+        struct summary *s = &totals[i];
+        unsigned seq = kib_s(SAMPLE_SECTORS * 2, s->seq);
+        unsigned step = kib_s(SAMPLE_SECTORS * 2, s->step);
+        unsigned hold = (unsigned)((totals[1].seq * 1000u + s->seq / 2) / s->seq);
+        record("%u %u %u %u %u.%u %u %u\r\n", caps[i], seq, step, s->mix, hold / 10,
+               hold % 10, s->tail, s->retry);
+        line(5 + i, "%3u   %4u    %4u    %4u   %3u.%u%%  %4u", caps[i], seq, step, s->mix,
+             hold / 10, hold % 10, s->retry);
+    }
+    line(11, "KiB/s. 0 = K-UI. Hold vs SCI2 cap 128.");
+    line(12, "Game = data share of mixed read test.");
+    line(13, "Caps 15, 14, 6 fit the DMA segment limit.");
+    line(14, "All %u passes verified.", PHASES * PROFILES);
+    record("All %u passes verified. Synthetic reads only.\r\n", PHASES * PROFILES);
 }
 
 static const char *run(void) {
@@ -242,62 +339,55 @@ static const char *run(void) {
         return "Boot the spare card via SCI";
     period = *(volatile uint32_t *)(uintptr_t)0xffd80020u + 1u;
     if (!period) return "Missing TMU2 period";
-    sci2_prepare(&reader);
     line(2, "Mapping 1 MiB sample on SCI...");
     const char *err = find_sample();
     if (err) return err;
     line(2, "LBA %u   TMU2 %u Hz", first, period);
-    line(3, "          K-UI     SCI2   SCI2 us    First");
-    record("Sample LBA %u, TMU2 %u Hz, CRC16 on, stock clock\r\n"
-           "1 MiB per verified pass. 32KiB step visits 32 chunks in strides of 13.\r\n"
-           "Pair  Pattern     Reader  Time_us     KiB/s\r\n", first, period);
-    bool reached = true;
-    for (unsigned pair = 0; pair < PAIRS; ++pair) {
-        uint32_t us[2] = {0};
-        bool scattered = pair >= LONG_PAIRS;
-        for (unsigned pass = 0; pass < 2; ++pass) {
-            unsigned which = (pair + pass) & 1u;
-            line(11, "Pair %u/%u  Reading via %s...", pair + 1, PAIRS,
-                 which ? "SCI2" : "K-UI");
-            err = measure(which, scattered, &us[which]);
+    record("Sample LBA %u, TMU2 %u Hz, stock clock, CRC16 on\r\n"
+           "Cap 0 = synchronous K-UI. SCI2 workspace = reader state + two slots.\r\n"
+           "Separate card %u B, port %u B. Excludes stack, output and diagnostics.\r\n"
+           "Cap_blocks Slot_bytes Workspace_bytes Fits_8192_wire\r\n",
+           first, period, (unsigned)sizeof(struct sci2_card), (unsigned)sizeof port);
+    for (unsigned i = 1; i < PROFILES; ++i)
+        record("%u %u %u %s\r\n", caps[i], SCI2_CAPTURE_BYTES(caps[i]),
+               (unsigned)SCI2_WORKSPACE_BYTES(caps[i]), SCI2_CAPTURE_BYTES(caps[i]) <= 8192 ? "yes" : "no");
+    record("Req in 512 B blocks. 2048 sequential, 64 scattered, 2..16 short.\r\n"
+           "Req 0 = 128 cycles of 12 game + 2 audio blocks, separate regions.\r\n"
+           "Latency us per call, over counts >3000 us. Req 0 uses cycle latency and\r\n"
+           "counts cycles longer than 1024 B at 176400 B/s. No audio playback.\r\n"
+           "Tail and recovery are PIO blocks. Gap in bytes. Bursts count SCI2 DMA starts.\r\n"
+           "Phase Cap Req Calls Blocks Time_us KiB/s Min P95 Max Over Bursts Tail Recovery Gap\r\n");
+    for (unsigned phase = 0; phase < PHASES; ++phase) {
+        for (unsigned j = 0; j < PROFILES; ++j) {
+            unsigned i = phase & 1u ? PROFILES - 1 - j : j;
+            struct result r = {0};
+            line(3, "Pass %u/%u   %s   Cap %u", phase * PROFILES + j + 1, PHASES * PROFILES,
+                 i ? "SCI2" : "K-UI", caps[i]);
+            err = measure(caps[i], patterns[phase], &r);
             if (err) {
-                record("Stopped at pair %u, %s, %s\r\n", pair + 1,
-                       scattered ? "32 KiB scattered" : "1 MiB sequential",
-                       which ? "SCI2" : "K-UI");
+                record("Stopped phase %u cap %u req %u after %u blocks. Tail %u recovery %u gap %u\r\n",
+                       phase + 1, caps[i], patterns[phase], r.blocks, r.tail, r.retry, r.gap);
                 return err;
             }
-            record("%4u  %-10s  %s  %9u  %8u\r\n", pair + 1,
-                   scattered ? "32KiB step" : "1MiB seq", which ? "SCI2" : "K-UI",
-                   us[which], 1024000000u / us[which]);
+            capture(phase, i, &r);
+            if (used >= sizeof report) return "Report too long";
         }
-        uint32_t base = 1024000000u / us[0], rate = 1024000000u / us[1];
-        line(4 + pair, "%s %u   %5u    %5u   %7u    %s",
-             scattered ? "32K " : "1MiB", pair + 1, base, rate, us[1],
-             (pair & 1u) ? "SCI2" : "K-UI");
-        if (!scattered && (rate < TARGET || us[1] >= us[0])) reached = false;
     }
-    line(11, "12 passes verified. Max fill gap %u bytes", max_gap);
-    line(12, "Timed PIO blocks %u   Target %u KiB/s", fallback, TARGET);
-    const char *result = reached && !fallback ? "PASS  4/4 sequential wins at target"
-                                              : "Verified data. Speed target unproven.";
-    line(14, "%s", result);
-    record("12 passes verified. %s\r\n", result);
+    summary();
     return NULL;
 }
 
 int main(void) {
     vid_set_mode(DM_640x480, PM_RGB565);
     vid_clear(0, 0, 0);
-    line(0, "K-UI   SCI2   %s   Auto TXT", SCI2_BUILD);
-    record("K-UI SCI2 benchmark %s   Target %u KiB/s\r\n", SCI2_BUILD, TARGET);
-    line(1, "Stock clock   CRC16 on   Rates in KiB/s");
+    line(0, "K-UI SCI2   %s   Memory test", SCI2_BUILD);
+    record("K-UI SCI2 memory and latency %s\r\n", SCI2_BUILD);
+    line(1, "Automatic TXT   Keep power on until Saved");
     const char *err = run();
     if (err) {
-        line(12, "SCI2 bursts %u   Max gap %u", reader.bursts, reader.max_gap);
         line(14, "STOP  %s", err);
-        record("STOP  %s\r\nSCI2 bursts in last request %u\r\n", err, reader.bursts);
+        record("STOP  %s\r\n", err);
     }
-    record("Timed SCI2 PIO blocks %u, max fill gap %u bytes\r\n", fallback, max_gap);
     line(16, "Saving TXT... Keep power on.");
     char path[SCI2_PATH_BYTES];
     const char *save_error = save_report(path);
