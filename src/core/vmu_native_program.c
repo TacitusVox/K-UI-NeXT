@@ -123,28 +123,6 @@ static bool reclaimed(const void *image,size_t n,size_t prefix,uint32_t load,uin
     return !memcmp(&raw,&program,sizeof(raw)) && !memcmp(&before,&after,sizeof(before)) &&
         kui_vmu_native_exit_discover(image,prefix,load,&exits);
 }
-/* Code linked after the end word the startup sizes its arena from can run a
- * few bytes past the granule the startup leaves above that word. The
- * supported initializer writes the first free block's two header words at
- * the arena's begin before any allocation, so such a tail is heap from then
- * on in an ordinary boot too; the stage rechecks both words after the
- * original initializer returns. Only an end word in the granule below the
- * boundary starts this proof, so other images skip the allocator scan. */
-enum { ARENA_TAIL_MAX=8 };
-static size_t arena_tail(const void *image,size_t n,uint32_t load) {
-    const uint8_t *p=image;
-    size_t tail=(physical(load)+(uint32_t)n)&31u,prefix=n-tail;
-    uint32_t cut=physical(load)+(uint32_t)prefix;
-    if(!tail || tail>ARENA_TAIL_MAX) return n;
-    bool end_word=false;
-    for(size_t at=0;at+4u<=n && !end_word;at+=4u) {
-        uint32_t value=u32(p+at);
-        end_word=direct(value) && physical(value)<=cut && physical(value)+32u>=cut;
-    }
-    unsigned boundaries;
-    return end_word && reclaimed(image,n,prefix,load,cut,false) &&
-        prefix_references(p,prefix,n,load,&boundaries)?prefix:n;
-}
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 #define ZERO_TAIL_MARK UINT32_C(0xdeaddead)
 bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,size_t prefix) {
@@ -190,6 +168,28 @@ bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,s
     return loads!=0u;
 }
 #endif
+/* Code linked after the end word the startup sizes its arena from can run a
+ * few bytes past the granule the startup leaves above that word. The
+ * supported initializer writes the first free block's two header words at
+ * the arena's begin before any allocation, so such a tail is heap from then
+ * on in an ordinary boot too; the stage rechecks both words after the
+ * original initializer returns. Only an end word in the granule below the
+ * boundary starts this proof, so other images skip the allocator scan. */
+enum { ARENA_TAIL_MAX=8 };
+static size_t arena_tail(const void *image,size_t n,uint32_t load) {
+    const uint8_t *p=image;
+    size_t tail=(physical(load)+(uint32_t)n)&31u,prefix=n-tail;
+    uint32_t cut=physical(load)+(uint32_t)prefix;
+    if(!tail || tail>ARENA_TAIL_MAX) return n;
+    bool end_word=false;
+    for(size_t at=0;at+4u<=n && !end_word;at+=4u) {
+        uint32_t value=u32(p+at);
+        end_word=direct(value) && physical(value)<=cut && physical(value)+32u>=cut;
+    }
+    unsigned boundaries;
+    return end_word && reclaimed(image,n,prefix,load,cut,false) &&
+        prefix_references(p,prefix,n,load,&boundaries)?prefix:n;
+}
 bool kui_vmu_native_program_extent(const void *image,size_t n,uint32_t load,size_t *out) {
     if(!image || !out || n<0x300u || n>UINT32_C(0xc00000) || (load&3u) ||
        !direct(load) || physical(load)<UINT32_C(0x0c010000) ||
