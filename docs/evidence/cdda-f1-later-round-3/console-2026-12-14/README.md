@@ -1,9 +1,33 @@
-# Round 3 console result, 14 December 2026 (first part)
+# Round 3 console result, 14 December 2026
 
 K-UI `24e67e824a4c`, CD music reader `40a75f064390` (every page names
-BUILD 40A75F064390, HYBRID, NATIVE). STREAM.TXT not yet received.
+BUILD 40A75F064390, HYBRID, NATIVE). `STREAM.TXT` is the owner's report
+(SHA-256 `8d71f32b…c45b`); `decoded.txt` is `python3 -I
+tools/toy_cdda_report.py STREAM.TXT`.
+
+| Slot | Program | Music taken | Rings run dry | Late route | Result |
+|---|---|---|---|---|---|
+| 0 | Dave Mirra PAL (T8120D 50) | none | — | no report saved | 0x100 page |
+| 1 | Dave Mirra US (T-8120N) | none | — | no report saved | 0x100 page |
+| 2 | Suzuki Alstare PAL (T17703D 50) | 50.1 s | 0 | `CD RL ST` 1; bound again 1 time, no refusal | plays |
+| 3 | Suzuki Alstare US (T17703N) | 73.1 s | 0 | `CD RL ST` 1; bound again 1 time, no refusal | plays |
+| 4 | F1 Racing Championship PAL (17706D-50) | 73.6 s | 0 | `CD RL ST` 1; bound again 3 times, no refusal | plays |
+| 5 | POD SpeedZone US (control) | 51.8 s | 0 | — | plays |
+| 6 | Monaco Grand Prix Racing Simulation 2 On-line PAL (T-45006D50, control) | 54.6 s | 2 (2.20 a minute) | — | plays |
+
+The Monaco control run was the PAL Racing Simulation 2 On-line, not the
+US 17701N the README named.
 
 ## The owner's words
+
+Second message: "The Suzuki games the input lag was pretty substantial.
+Less so on F1 Racing Championship. Both F1(PAL) and Suzuki (PAL) had the
+screen issues that seem to be common on PAL titles. I heard audio cut a
+single time on Monaco. POD was fine, as per usual." And: it takes a
+while to launch into the bootstrap and a while for the bootstrap to
+complete on the zero-tail games.
+
+First message:
 
 "Cold 40 sdk route bind begin takes forever. As well as the zero tail and
 entering the bootstrap to begin with. Both Dave Mirras failed."
@@ -48,6 +72,7 @@ Transcribed from the owner's photos [console].
   E0A6058C E0A6058C E0A6058C E0A6058C 9CA4318C 90A5398C A0A5398C
   A0A5398C, then the text above.
 
-Not yet known: the other three programs and the two controls; the
-report rows; the cause of the exit; the slow "COLD 40 SDK ROUTE BIND
-BEGIN" phase.
+Not yet known: the cause of Dave Mirra's exit; the slow "COLD 40 SDK
+ROUTE BIND BEGIN" phase; the slow start of the zero-tail launches.
+Not measured: Suzuki's and F1 Racing Championship's input lag with CD
+music Off (Vigilante 8's was the same with CD music Off).
