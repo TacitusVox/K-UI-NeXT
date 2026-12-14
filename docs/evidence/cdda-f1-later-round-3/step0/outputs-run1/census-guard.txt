@@ -1,0 +1,4 @@
+census guard (cached-lock READY records with a P2 store): round 1b's K-UI then the build's
+  base:  780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC
+  build: 780-T-9706D-50-NBA-SHOWTIME-NBA-ON-NBC
+added by the build: none

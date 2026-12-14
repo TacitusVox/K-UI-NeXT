@@ -1,0 +1,56 @@
+$ room.sh <base worktree 8eec1e9b (check 1's rebuild, build/f2-new = ccc4bb8af0f3)> <clean worktree 40a75f06 (build/f3-new)> <K-UI worktree 24e67e82>
+== f2-new (in base)
+stage.bin 363260
+  .text      145968 at 8CE00060
+  .rodata    138456 at 8CE23AA0
+  .bss       517128 at 8CE58B00
+  stage end 8CED6F08; room below 8CF00000 168184
+native-worker.bin 52864; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 1916
+reader file 371516
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== f3-new (in c2wt)
+stage.bin 367912
+  .text      149584 at 8CE00060
+  .rodata    139492 at 8CE248C0
+  .bss       517128 at 8CE59D40
+  stage end 8CED8148; room below 8CF00000 163512
+native-worker.bin 52960; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+reader file 376168
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+stage.bin growth: 4652 bytes (under the 5 KiB stop)
+native-worker.bin growth: 96 bytes (under the 128-byte stop)
+front page growth: 320 bytes, 2236 of 4096 (under the stop)
+resident-sci.bin: 15868 -> 15868 bytes; equal with the label replaced (0)
+low hook .text.vmu_observe_boot: byte-identical to the base's (320 bytes; 0)
+stage, worker and front-page symbols (sh-elf-nm -S, the base's and the new):
+  stage _kui_native_sdk_sci_family_find  -> 00000a1c
+  stage _native_sdk_sci_route_wait  -> 000001b4
+  stage _native_sdk_sci_route_bind 000003b0 -> 00000430
+  stage _kui_native_sdk_sci_late_wait  -> 
+  native-ra-aux _kui_wire_route_hook 00000190 -> 000002d0
+== K-UI (section 0's stop rule)
+K-UI 8eec1e9b3db7: runtime.kui 3897416 bytes
+  text 3890448 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20df60 memsz 0x20df60
+  LOAD 0x8c21e000 filesz 0x1a7dd0 memsz 0x1a7dd0
+  LOAD 0x8c3c5e50 filesz 0x019b8 memsz 0x42bf54
+  payload 3897352 bytes, memory 8265124 bytes, CRC32 d04f8233
+K-UI 24e67e824a4c: runtime.kui 3897980 bytes
+  text 3891108 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x3b6004 memsz 0x3b6004
+  LOAD 0x8c3c6084 filesz 0x019b8 memsz 0x42bf40
+  payload 3897916 bytes, memory 8265668 bytes, CRC32 ae031f93
+code (.text) growth: 96 bytes (under the 2 KiB stop)
+read-only and data growth (loaded sections other than .text): 564 bytes
+runtime.kui growth: 564 bytes
+.text: 8C010000 to 8C21DFC0; .init at 8C21E000 (base 8C21E000); the code does not cross 8C21E000
+sections that moved: .ctors 8C3C5E50 -> 8C3C6084, .data 8C3C5E64 -> 8C3C6098, .dtors 8C3C5E5C -> 8C3C6090, .eh_frame 8C3C5C68 -> 8C3C5E9C, .got 8C3C77FC -> 8C3C7A30
+base LOAD segments: 8C010000 filesz 20DF60 memsz 20DF60 [.text]; 8C21E000 filesz 1A7DD0 memsz 1A7DD0 [.init .fini .rodata .eh_frame]; 8C3C5E50 filesz 19B8 memsz 42BF54 [.ctors .dtors .data .got .bss]
+new LOAD segments: 8C010000 filesz 3B6004 memsz 3B6004 [.text .init .fini .rodata .eh_frame]; 8C3C6084 filesz 19B8 memsz 42BF40 [.ctors .dtors .data .got .bss]
+room left for code below 8C21E000: 64 bytes
+runtime.kui growth 564 = the read-only/data growth 564 (the code grew into the gap below 8C21E000): equal
+LOAD grouping: the linker joined .text and the read-only segment into one LOAD (the gap below .init is now under the 0x80 segment alignment); .text, .init, .fini and .rodata keep their addresses; .eh_frame and the data sections follow the .rodata growth; the package is a flat image by address
+base: payload 3897352 of 4,194,304 (296952 left); memory 8265124 of 8,388,608 (123484 left)
+wtD: payload 3897916 of 4,194,304 (296388 left); memory 8265668 of 8,388,608 (122940 left)

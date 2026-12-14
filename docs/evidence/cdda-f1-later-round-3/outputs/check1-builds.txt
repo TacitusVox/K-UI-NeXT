@@ -1,0 +1,11 @@
+# check 1: the base rebuilt in a clean worktree at 8eec1e9b3db72860569da57e139966382c42561e (worktree changes: 0)
+reader (round 1b's build.sh new ccc4bb8af0f3):
+815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267  build/f2-new/retail-toy-test-105.kui
+recorded: 815e1f0dd32e8cf3cf03a38c2682c1455c7bc9f2cdb19f4ad927011768ac5267
+PASS reader = delivered ccc4bb8af0f3
+K-UI (build_distribution_gui.sh --candidate; runtime_package.py --build-id 8eec1e9b3db7):
+52ca41c5724d2ac09ba7fe2143361cd1b00cccafab85b3183350460c1c79038d  -
+recorded: 52ca41c5724d2ac09ba7fe2143361cd1b00cccafab85b3183350460c1c79038d
+PASS K-UI = delivered 8eec1e9b3db7
+worktree changes after: 0
+rc=0

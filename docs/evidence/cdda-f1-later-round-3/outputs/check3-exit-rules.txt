@@ -1,0 +1,148 @@
+# tests/run_native_exit_rules.sh at commit 2 (the K-UI side, the same files as committed), with the same originals (read in place); every state header and the named lines; exit 0
+== exit rules: off ==
+Native launcher cache: 150093 checks passed
+Native mapping hints: 1688 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+== exit rules: forms ==
+Native launcher cache: 150093 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+== exit rules: rules ==
+Native launcher cache: 152740 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 241 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: layout ==
+Native launcher cache: 153443 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 241 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: heap ==
+Native launcher cache: 153670 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 243 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: early ==
+Native launcher cache: 153822 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 243 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 961697 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: pd107 ==
+Native launcher cache: 154329 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 256 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: ramend ==
+Native launcher cache: 154329 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 256 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: zerotail ==
+Native launcher cache: 154406 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 299 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: call ==
+Native launcher cache: 154693 checks passed
+Native mapping hints: 1859 checks passed
+KUI_TEST_V8_PAL: family 2
+KUI_TEST_V8_US: family 2
+KUI_TEST_V8_J: family 2, not refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch off): the authored cases passed; 5 originals
+Start-up pool row: 299 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: form2 ==
+PASS the second start-up form in the launch check: bit 23, the withdraw value 1 and the combined reader admit it with the new line, fresh and stored; without bit 23, with the withdraw value 0 or another module refused; first-form and family 2 records as before
+Native launcher cache: 154936 checks passed
+PASS the second start-up form on the stored record's path: bit 23, the withdraw value 1 and the combined reader only; first-form and family 2 records as before
+Native mapping hints: 1895 checks passed
+KUI_TEST_V8_PAL: family 3; slot 8c05bbf4, target 8c033adc, load 8c05bac8, call 8c05baca, pool 8c34e1c0 + 00cade40
+KUI_TEST_V8_US: family 3; slot 8c05bbf4, target 8c033adc, load 8c05bac8, call 8c05baca, pool 8c34dea0 + 00cae160
+KUI_TEST_V8_J: refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch on): the authored cases passed; 5 originals
+Exit rule builder: the second start-up form's row is asked where its closed form holds, and its record must be the closed form's
+Start-up pool row: 299 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+== exit rules: late ==
+PASS the second start-up form in the launch check: bit 23, the withdraw value 1 and the combined reader admit it with the new line, fresh and stored; without bit 23, with the withdraw value 0 or another module refused; first-form and family 2 records as before
+PASS the late programs in the launch check: bit 25, the withdraw value 1 and the combined reader admit a listed record with the new line, fresh and stored; without bit 25 or with the withdraw value 0 the new refusal and the CD music sentence, fresh and stored; another module and an unlisted record as before
+Native launcher cache: 155157 checks passed
+PASS the second start-up form on the stored record's path: bit 23, the withdraw value 1 and the combined reader only; first-form and family 2 records as before
+Native mapping hints: 1895 checks passed
+KUI_TEST_V8_PAL: family 3; slot 8c05bbf4, target 8c033adc, load 8c05bac8, call 8c05baca, pool 8c34e1c0 + 00cade40
+KUI_TEST_V8_US: family 3; slot 8c05bbf4, target 8c033adc, load 8c05bac8, call 8c05baca, pool 8c34dea0 + 00cae160
+KUI_TEST_V8_J: refused at 8C05B564
+KUI_TEST_MDK2_PAL: family 3, the first form (Maple call 8c0694ce)
+KUI_TEST_MDK2_US: family 3, the first form (Maple call 8c069246)
+second start-up form (switch on): the authored cases passed; 5 originals
+  425: 2064580 bytes, listed; vector 8c1da1d4, plain 8c1da260, nesting 8c1da3c8, default 8c1da0a4, full family; mark 1c2170d1
+  1284: 1033152 bytes, listed; vector 8c100fa0, plain 8c100fd4, nesting 8c101120, default 8c1012b4, early family; mark 02bec91e
+  1285: 1032768 bytes, listed; vector 8c100e68, plain 8c100e9c, nesting 8c100fe8, default 8c10117c, early family; mark 02becac6
+  206: 3712448 bytes, listed; vector 8c045b68, plain 8c045b9c, nesting 8c045ce8, default 8c045e7c, early family; mark 02aa85c6
+  207: 3755200 bytes, listed; vector 8c045b68, plain 8c045b9c, nesting 8c045ce8, default 8c045e7c, early family; mark 02aa85c6
+late route: 605 checks; the rule and the mark on both families (ROLES, STUB per word, COMMON, MARK_LOST); the waiting route's order and its details 0x0D, 0x0E, 0x0F, 8, 9; its condition; originals 5 of 5
+Exit rule builder: the second start-up form's row is asked where its closed form holds, and its record must be the closed form's
+Start-up pool row: 1284 passed lines 1 to 8 on its original (1033152 bytes, heap family 3): load 8c0aa8b8, call 8c0aa8c0, pool 8c23f500 + 00dc0b00
+Start-up pool row: 1285 passed lines 1 to 8 on its original (1032768 bytes, heap family 3): load 8c0aaa98, call 8c0aaaa0, pool 8c23f3e0 + 00dc0c20
+Start-up pool row: 206 passed lines 1 to 8 on its original (3712448 bytes, heap family 3): load 8c1417cc, call 8c1417d4, pool 8c39a5c0 + 00c65a40
+Start-up pool row: 207 passed lines 1 to 8 on its original (3755200 bytes, heap family 3): load 8c14790c, call 8c147914, pool 8c3a4cc0 + 00c5b340
+Start-up pool row: the late table's 4 start rows hold the spec's values; F1 Racing Championship has none; 4 originals
+Start-up pool row: 368 checks passed; the authored row gives its record, each of the eight lines refuses, the listed-image test takes exactly the listed size and hash
+Exit rules: 1929911 checks passed; each rule's program under its own bit only, each named condition broken alone refuses
+Exit rules: the host tests passed in each build state

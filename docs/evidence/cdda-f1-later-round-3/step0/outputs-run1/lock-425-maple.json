@@ -1,0 +1,3 @@
+== 425: driver family 1; lock cell 8c1dc68c, expected ac1dc690; driver initializer 8c1daa50; Maple call 8c0ccfac, return 8c0ccfb0; pool 8C4DBF00, lease payload 8C4DBF20
+{"source":2064580,"zero_tail":false,"executable":2064580,"replay":true,"driver_family":1,"cached_lock":false,"lock_cell":"8c1dc68c","lock_expected":"ac1dc690","lock_in_file":"8c1dc690","manager_cell":"8c4cc780","manager_initial":"8c4cb684","driver_initializer":"8c1daa50","submit":"8c1daf8c","completion_call":"8c1bb6da","layout_initializer":"8c1daa50","layout_wrapper":"8c1bb328","layout_call":"8c0ccfac","tx_base":"ac420f00","rx_layout":0,"heap_call":"8c0ccf66"}
+no dump at the Maple initializer's return: model-425-maple.json ended at its step limit without the hit

@@ -1,0 +1,30 @@
+# The archive KUI-CD-Music-f1late3-14DEC2026-1522-CST-24e67e824a4c-40a75f064390.zip, 11,946,810 bytes, SHA-256 6165110ef19d36c1da68ee046768f7bd415d1a9123d0d17a510eac3f957f0673, extracted to a fresh folder with python3 -I zipfile:
+./CONTROL/KUI/apps/games/retail-native-cdda.kui
+./CONTROL/KUI/boot.kui
+./CONTROL/KUI/runtime.kui
+./INVENTORY.json
+./KUI/SURVEY/STREAM.TXT
+./KUI/apps/games/retail-native-cdda.kui
+./KUI/boot.kui
+./KUI/runtime.kui
+./README.txt
+./SHA256SUMS.txt
+$ sha256sum -c SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+KUI/boot.kui = KUI/runtime.kui
+CONTROL/KUI/boot.kui = CONTROL/KUI/runtime.kui
+runtime_package verify KUI/boot.kui: {"format":1,"build":"24e67e824a4c","payload_bytes":3897916,"memory_bytes":8265668,"crc32":"ae031f93"}
+runtime_package verify KUI/runtime.kui: {"format":1,"build":"24e67e824a4c","payload_bytes":3897916,"memory_bytes":8265668,"crc32":"ae031f93"}
+runtime_package verify KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"40a75f064390","payload_bytes":376104,"memory_bytes":376104,"crc32":"deb0fca8"}
+runtime_package verify CONTROL/KUI/boot.kui: {"format":1,"build":"8eec1e9b3db7","payload_bytes":3897352,"memory_bytes":8265124,"crc32":"d04f8233"}
+runtime_package verify CONTROL/KUI/runtime.kui: {"format":1,"build":"8eec1e9b3db7","payload_bytes":3897352,"memory_bytes":8265124,"crc32":"d04f8233"}
+runtime_package verify CONTROL/KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"ccc4bb8af0f3","payload_bytes":371452,"memory_bytes":371452,"crc32":"2fdd2c84"}
+model names in README.txt, INVENTORY.json, SHA256SUMS.txt: 0
