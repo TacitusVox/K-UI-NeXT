@@ -160,3 +160,13 @@ says so.
   end `8CED6728`: not run; the spec's checks do not name them.
 - Repeat-launch time for the four unstored records (K-UI to the
   bootstrap): not measured.
+
+## Independent read, 14 December 2026
+
+One independent read of the three source commits (`7c70ba7b`, `1465c372`, `005d600b`), in a separate session at high effort, read-only. **No high or medium defect.** The code does what the spec says, and only that. `005d600b` is a pure move. Low notes, not fixed in this round:
+
+1. `src/core/vmu_native_heap.c:1377`: the comment names "kui_vmu_native_program_extent's zero-tail check"; the check is `kui_vmu_native_program_zero_tail()`.
+2. `src/core/vmu_native_heap.c:1384`: the prefix SHA-256 hashes 3.4 to 3.7 MB on every launch of the four, since the records are not stored. Time only; K-UI-to-bootstrap time is unmeasured (spec 10).
+3. `src/apps/games_native_cache.inc:869`: the `!tail_row` store guard is only in the `NATIVE_REPEAT_EARLY_SDK` branch, not the `#else` at :873. The production K-UI builds with EARLY_SDK, so it is not affected.
+
+Spec 3.8 ("under seeds" read as "every seed that reaches the call"): the reader agrees, and notes it is weaker than F-1's 6 of 6. The reader ran the zero-tail program test, the start-row test and `test_native_top_stack.py` (pass); `run_native_exit_rules.sh` could not run there (no FatFs in that checkout), so it relied on the build's check 3.
