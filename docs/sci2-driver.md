@@ -1,29 +1,52 @@
 # SCI2 read-only driver and console comparison
 
-The [memory and latency benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/85a6c5b5798c965485e644c83177ed71511684d2)
-measures how much of the full SCI2 rate survives smaller DMA buffers and
-shorter requests. It compares the same raw sectors on one card against
-K-UI's synchronous reader from `2a1679b417c5`. All clocks stay at stock speed.
-The previous diagnostic reached 1,455.9 KiB/s on the exFAT test card.
+The [adaptive gap test](https://github.com/TacitusVox/K-UI-NeXT/commit/410352f32096f6a22aa07e49e9976d9cce9279d5)
+uses the 72-pass schedule from the
+[memory benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/85a6c5b5798c965485e644c83177ed71511684d2).
+It targets the seven-byte gaps seen on the FAT32 test card. The driver
+selects the transfer size from the card's behavior, independently of the
+filesystem. K-UI's synchronous reader from `2a1679b417c5` is the reference.
 
-## Run the memory test
+## Run the gap test
 
-1. Use the **same spare exFAT card**. Replace only `KUI/boot.kui` and
+1. Use the **original spare FAT32 card**. Replace only `KUI/boot.kui` and
    `KUI/runtime.kui`. Keep the original contiguous 1 MiB
    `KUI/SCI2/SAMPLE.BIN` and earlier reports. For an empty spare card,
    extract the entire ZIP to its root. Keep the regular games card aside
    because the benchmark occupies both GUI filenames.
 2. With power off, put the test card in the SCI adapter, disconnect other
    storage adapters and cold boot from the existing K-UI CD. Check for
-   **Memory test** and build `85a6c5b5798c`. No buttons are needed.
+   **Gap test** and build `410352f32096`. No buttons are needed.
 3. Let all 72 passes run. Wait for **Saved** and the filename. Power off
    before removing the card. Send the one named report, normally
-   `KUI/SCI2/EXFAT-0002.TXT` if the first report is still there.
+   `KUI/SCI2/FAT32-0002.TXT` if the first report is still there.
    The program skips existing TXT and TMP files. Ignore TMP files.
 
 If the test stops early, the report can still contain the completed readings
 and the reason it stopped. If you see **No TXT**, type that message and any
 **STOP** line. No photo is needed.
+
+## How the gap test works
+
+The first run on this card verified the data but reread 12,288 sectors
+through programmed I/O. A 128-block slot clocks 66,336 bytes. With seven
+fill bytes between adjacent sectors, 128 frames need 66,808 bytes after
+the first token. The last sector cannot fit.
+
+SCI2 starts each card session with the original transfer sizes. On seeing
+four to seven fill bytes, it allows seven for later frames. Both DMA slots
+keep their original sizes. To stay within the slot and one reserved sector
+even if the gaps disappear, the **EndCap** limits are 64, 29, 14, 13 and
+6 blocks for configured caps 128, 30, 15, 14 and 6. The card is initialized
+for each pass. All adaptation takes place during the timed reads.
+
+If only the last frame is incomplete, the driver can reuse the completed
+slot to reread the final two blocks once by DMA. Both CRCs must pass.
+**DMA_retry** counts these transfers within **Bursts**. The pipeline can
+already have started the next capture before the first gap is detected.
+Two early DMA retries can therefore be normal. For the seven-byte case,
+look for zero **Recovery_PIO** blocks, verified data and an improvement over
+the prior 395.6 KiB/s sequential result. **Planned_PIO** is separate.
 
 ## What fits
 
@@ -97,6 +120,28 @@ The TXT includes filesystem, cluster size, capacity, build, sample LBA
 and timer frequency. Compare profiles on one card. The timed work uses
 raw sectors, so results do not isolate filesystem overhead.
 
+## Console memory test on the exFAT card
+
+Build `85a6c5b5798c` verified all 72 passes. Recovery PIO was zero. Rates
+below use the measured microseconds, pooling both sequential and both
+scattered passes. Game throughput is just the data share in the mixed test.
+
+| Cap | Sequential KiB/s | Scattered KiB/s | Mixed game KiB/s | Mixed audio B/s |
+| ---: | ---: | ---: | ---: | ---: |
+| K-UI | 1,183.6 | 1,160.8 | 814.3 | 138,981 |
+| 128 | 1,452.8 | 1,320.7 | 923.1 | 157,543 |
+| 30 | 1,367.2 | 1,325.5 | 923.1 | 157,550 |
+| 15 | 1,259.5 | 1,225.4 | 922.8 | 157,488 |
+| 14 | 1,238.5 | 1,218.6 | 923.2 | 157,560 |
+| 6 | 1,010.4 | 999.6 | 808.8 | 138,031 |
+
+Cap 15 retained 86.7% of the sequential control while fitting the DMA
+segment limit. Its mixed audio reads took at most 2.336 ms. All 128 full
+cycles exceeded 5.805 ms and averaged 6.502 ms. The 6 KiB to 1 KiB schedule
+therefore delivered 10.7% less audio than sustained CDDA needs. Even cap
+128 fell short. The existing asynchronous game reader uses a different
+schedule. Playback and in-game memory fit remain unmeasured here.
+
 ## Earlier 12-pass comparison
 
 The [automatic capture build](https://github.com/TacitusVox/K-UI-NeXT/commit/8b9490144b9461d7d1ea2317b78c4421ed37f16a)
@@ -154,10 +199,10 @@ decoder can be compiled independently of KOS and the existing reader.
 - `reader.c` captures framed bytes in alternating dedicated buffers. One
   buffer receives up to 128 sectors while the CPU checks the previous one.
   No active DMA buffer is read. The parser counts actual fill bytes and
-  requires a valid token and CRC on each block. If an otherwise complete
-  capture runs out of space for a long gap, the driver rereads that run
-  with checked PIO and reports it. CRC errors and DMA failures cannot take
-  this path. The last card sector uses exact-length PIO.
+  requires a valid token and CRC on each block. An incomplete frame in a
+  completed capture can trigger the final two-block DMA retry or checked
+  PIO recovery. A CRC, token or DMA failure stops the read. The last card
+  sector uses exact-length PIO.
 - `media.h` exposes 512-byte block reads to K-UI with no write or sync
   callback. The caller owns the lease and must discard all output on error.
 
@@ -197,6 +242,17 @@ a diagnostic, check out its source revision before building. The packer
 validates the runtime header, CRC, both aliases and the SCI handoff marker
 with the K-UI bootstrap code.
 
+### Adaptive gap build
+
+| Check | Result for `410352f32096` |
+| --- | --- |
+| Runtime payload | 155,864 bytes, CRC32 F19F12E8 |
+| Runtime RAM including BSS | 1,382,172 bytes |
+| ZIP SHA-256 | `b5bdd0609368af7d093b721bd3d8c576227d5b222e73081dcb4704696a7eab8f` |
+| Host checks | Seven slot sizes, four to seven fill bytes, one-byte transfer sizes, gap disappearance at the card boundary and retry faults passed |
+| Local simulation | 14 timing and capture scenarios passed, including early-stop reports |
+| Console | Pending |
+
 ### Memory and latency build
 
 | Check | Result for `85a6c5b5798c` |
@@ -207,7 +263,7 @@ with the K-UI bootstrap code.
 | ZIP SHA-256 | `5034977956cb185358232c22f147d96c9de5e5cd2e5752cb5620ca8472c55537` |
 | Host tests | SH-4 registers, SD commands, SPI/DMA at seven slot sizes, request schedules, timing statistics and FatFs report tests passed |
 | Local simulation | 14 scenarios passed including all 72 timing rows, summary math, timer rollover, sparse data corruption, mixed-read CRC failure and port quarantine |
-| Console | Pending |
+| Console | All 72 exFAT passes verified. The mixed schedule fell short of continuous CDDA |
 
 ### Automatic TXT build
 
