@@ -1,0 +1,9 @@
+READY before 186 after 186
+module words [('0xfc0003ff', '0xfc0003ff')]
+1017-MK-51010-RIPPIN-RIDERS: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: the game starts its heap again through a second call; this reader does not follow it"]
+1173-MK-5101050-SNOW-SURFERS: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: the game starts its heap again through a second call; this reader does not follow it"]
+1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD: UNSUPPORTED -> UNSUPPORTED
+    log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: the game starts its heap again through a second call; this reader does not follow it"]
+rows changed: 3 of 426

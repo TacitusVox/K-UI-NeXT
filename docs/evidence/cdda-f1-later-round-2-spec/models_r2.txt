@@ -1,0 +1,7 @@
+# F-1 later kinds, round 2 spec: name, corpus folder, initializer, allocate, release, start-up call's return, pool
+# bytes (R5), second call's return, and the wait query the model returns 0 from at once (- for none). Initializer,
+# allocate, release, return and pool as round 1's models.txt; the second return and the query from this round's
+# reading of each program.
+1017 1017-MK-51010-RIPPIN-RIDERS 8c0c71f0 8c0c72d2 8c0c73a0 8c0818c0 e154e0 8c0819f6 8c0c69d4=0
+1173 1173-MK-5101050-SNOW-SURFERS 8c0c75b0 8c0c7692 8c0c7760 8c081c00 e15120 8c081d36 8c0c6d94=0
+1216 1216-T45004D-50-SPEC-OPS2-OMEGA-SQUAD 8c0ce18c 8c0ce26e 8c0ce33c 8c04f224 ab0360 8c04f3d4 -

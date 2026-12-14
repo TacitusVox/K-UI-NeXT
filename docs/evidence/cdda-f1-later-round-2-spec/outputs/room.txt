@@ -1,0 +1,48 @@
+Room: the prototype reader, built with and without its switch by round 1's recipe (14 December 2026, CST).
+
+Tree: c46c020d's source (round 1's delivered K-UI e3690f642191 and reader 005d600b1889 have this source) with
+proto.patch, in a scratch copy; label BUILD_ID=005d600b1889 (a label only); PATH with the repository's sh-elf
+toolchain (sh-elf-gcc 15.2.0). Command (BUILD=build/call-room with TOY_HEAP_CALL=1; BUILD=build/call-off without it):
+  make -j8 -f Makefile.vmu-native-toy-suite $(cat docs/evidence/cdda-edc-study-2026-12-05/switches.txt) \
+    TOY_WIRE_SHUT=1 TOY_EXIT_RULE_FORMS=1 TOY_EXIT_STACK=1 TOY_LEFTOVER_CLEAR=1 TOY_HOOK_PUTBACK=1 TOY_TV60=1 \
+    TOY_TOP_STACK=1 TOY_HEAP_RESTART=1 TOY_DRIVER_RESTART=1 TOY_MEMORY_FIT=1 TOY_HEAP_ROUTINE=1 TOY_HEAP_START=1 \
+    TOY_HEAP_V201=1 TOY_LOW_KEEP=1 TOY_ROUTE_REBIND=1 TOY_CDDA_WAIT_ALL=1 TOY_GAME_STACK=1 TOY_TMU2_RESET=1 \
+    TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 \
+    [TOY_HEAP_CALL=1] BUILD_ID=005d600b1889 BUILD=build/<dir> build/<dir>/retail-toy-test-105.kui
+Measured with sh-elf-size -A and sh-elf-nm -S on the stage ELF, stat on the binaries, and a byte search of each
+part in round 1's delivered module.
+
+Switch off (build/call-off): retail-native-dual.kui SHA-256
+  d48d8fda3af5d052c8fe64bc5aa70a2a02bc2fb0ba7a3f0dbf664b28519d79a8, word 0xFC0003FF: round 1's delivered reader
+  005d600b1889, byte for byte.
+Switch on (build/call-room): retail-native-dual.kui 369,944 bytes, SHA-256
+  96a1b6de0fc9ffbd4c41c0680890439899aaa011da95c686fdeb571775467b1c, payload 369,880 bytes, CRC32 15F708BF,
+  word 0xFD0003FF. A host measurement only: never packaged, never run on a console.
+
+Item                                   Round 1 (= switch off)   Prototype    Change
+stage.bin                              361,244                  361,688      +444
+stage .text                            144,432                  144,688      +256
+stage .rodata                          137,976                  138,164      +188
+stage .bss                             517,128                  517,128      0
+stage end (__retail_stage_bss_end)     8CED6728                 8CED68E8     +448 (0x1C0)
+  room below 8CF00000                  170,200                  169,752
+native-worker.bin                      52,864                   52,864       0 (found verbatim in round 1's module)
+native-ra-aux.bin (its front page in)  30,656                   30,656       0 (verbatim)
+native-ra-aux.reloc                    2,688                    2,688        0 (verbatim)
+resident-sci.bin (the low reader)      15,868                   15,868       0 (verbatim, 4 copies as in round 1's)
+resident-legacy.bin                    15,124                   15,124       0 (verbatim)
+reader file                            369,500                  369,944      +444
+
+Stage symbols (sh-elf-nm -S): _native_restart_bind 0x4D0 (1,232) -> 0x5E0 (1,504), +272 (the call row's lookup
+and proof, inlined); _kui_native_heap_call_rows 0xB4 (180, new); _kui_native_heap_call_r3 8 (new);
+_native_restart_install 0x40, unchanged.
+
+K-UI (not linked here; the two changed objects compiled by each tree's Makefile.dc rules, KOS environment from the
+repository's .deps, and measured with sh-elf-size -A; an estimate of the linked delta):
+  vmu_native_heap.o  +564: reviewed_reinits +168 (3 rows of 56), reviewed_slot +320, the query
+                     kui_vmu_native_heap_restart_call_image +120, kui_vmu_native_heap_reviewed_reinit -52,
+                     kui_vmu_native_heap_reviewed_image +8
+  games_retail.o     +348: native_cache_prepare_repeat .text +112, its strings +132, and
+                     kui_native_exit_rules_published out of line +104
+  total about +912 bytes. Round 1's K-UI has 3,104 bytes free below 8C21E000 [record: F-1 later kinds round 3's
+  room.txt]; about 2.2 KB would stay free (about 1.2 KB if round 3's K-UI part, about +1 KB, is built too).
