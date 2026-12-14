@@ -1,0 +1,28 @@
+commit 31305dc93085a9ff3b775e66105e5b2910e14266; build 31305dc93085; worktree changes: 0
+CD music reader 931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d; title reader 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5
+ok   check-gui-lines
+ok   reader-inputs
+ok   gui-build
+ok   gui-package
+ok   gui-verify
+ok   reader-verify
+ok   cart-verify
+ok   gui-receipt
+ok   switch-reach
+ok   title-strings
+ok   new-line
+ok   stage-output
+ok   verify-gui
+ok   route-synthetic
+ok   route-packaged
+ok   game-vga
+ok   reader-build
+931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d  build/hc-new/retail-toy-test-105.kui
+reader rebuilt here = NEW_READER
+6949c3a186520843b8bcb189690fc00de294a3b837dc07d9b04f972b1f4adad4  runtime.kui
+6949c3a186520843b8bcb189690fc00de294a3b837dc07d9b04f972b1f4adad4  boot.kui
+boot.kui = runtime.kui
+-rw-r--r-- 1 root root 3897052 Dec 14 16:28 runtime.kui
+worktree changes after: 0
+done
+rc=0

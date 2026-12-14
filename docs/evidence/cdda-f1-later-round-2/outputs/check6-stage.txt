@@ -1,0 +1,6 @@
+READY 189; highest pool begin 8CCDE420; pools beginning at or above 8CE00000: 0
+
+== stage_r2.sh
+1017 K-UI READY; stage {"source":1395392,"extent":1395392,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C0818B2","8C0818BC","8C0818C0"],"pool":["8C1EAB20",14767328],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3D0","stack_today":true,"stack_reserve":false}
+1173 K-UI READY; stage {"source":1396352,"extent":1396352,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C081BF2","8C081BFC","8C081C00"],"pool":["8C1EAEE0",14766368],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F3CC","stack_today":true,"stack_reserve":false}
+1216 K-UI READY; stage {"source":1004180,"extent":1004180,"zero_tail":false,"replay":true,"driver":1,"heap":"1/1","exit":4,"call":["8C04F21E","8C04F220","8C04F224"],"pool":["8C54FCA0",11207520],"pool_end":"8D000000","release_head":true,"coherence":true,"placed":true,"sp":"8C00F37C","stack_today":true,"stack_reserve":false}

@@ -1,0 +1,5 @@
+python3 tools/check_native_test_vga.py build/hc-new
+PASS native test reader VGA handoff, catalog and packaged boot stage
+cp build/hc-new/retail-maple-observe.kui build/hc-new/retail-native-dual.kui
+cp build/hc-new/retail-native-dual.kui build/hc-new/retail-toy-test-105.kui
+931b27538297998d769f945ad4f717a0d1b2157cbdb8651555de729e8f1d8b8d  build/hc-new/retail-toy-test-105.kui

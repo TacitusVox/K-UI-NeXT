@@ -1,0 +1,58 @@
+package: KUI-CD-Music-f1call2-14DEC2026-1036-CST-31305dc93085-76ed0379abc9.zip
+sha256: 78bdbef19fba096ad99558fb52bd0205df2f007c43601fd4e605ba0a8043cfb7  bytes: 11929062
+File Name                                             Modified             Size
+README.txt                                     2026-12-14 10:36:00        10193
+INVENTORY.json                                 2026-12-14 10:36:00         6686
+KUI/boot.kui                                   2026-12-14 10:36:00      3897052
+KUI/runtime.kui                                2026-12-14 10:36:00      3897052
+KUI/apps/games/retail-native-cdda.kui          2026-12-14 10:36:00       369944
+KUI/SURVEY/STREAM.TXT                          2026-12-14 10:36:00       154112
+CONTROL/KUI/boot.kui                           2026-12-14 10:36:00      3896756
+CONTROL/KUI/runtime.kui                        2026-12-14 10:36:00      3896756
+CONTROL/KUI/apps/games/retail-native-cdda.kui  2026-12-14 10:36:00       369500
+SHA256SUMS.txt                                 2026-12-14 10:36:00          800
+== sha256sum -c SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+rc=0
+KUI/boot.kui = KUI/runtime.kui
+CONTROL boot = runtime
+== runtime_package verify KUI/runtime.kui
+{
+  "format": 1,
+  "build": "31305dc93085",
+  "payload_bytes": 3896988,
+  "memory_bytes": 8264740,
+  "crc32": "56a15702"
+}
+== runtime_package verify KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "76ed0379abc9",
+  "payload_bytes": 369880,
+  "memory_bytes": 369880,
+  "crc32": "afcf90e8"
+}
+== runtime_package verify CONTROL/KUI/runtime.kui
+{
+  "format": 1,
+  "build": "e3690f642191",
+  "payload_bytes": 3896692,
+  "memory_bytes": 8264452,
+  "crc32": "01f791b1"
+}
+== runtime_package verify CONTROL/KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "005d600b1889",
+  "payload_bytes": 369436,
+  "memory_bytes": 369436,
+  "crc32": "c5d54454"
+}

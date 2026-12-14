@@ -1,0 +1,43 @@
+== zt-new (in base)
+stage.bin 361244
+  .text      144432 at 8CE00060
+  .rodata    137976 at 8CE234A0
+  .bss       517128 at 8CE58320
+  stage end 8CED6728; room below 8CF00000 170200
+native-worker.bin 52864; native-ra-aux.bin 30656; resident-sci.bin 15868
+reader file 369500
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== hc-new (in c2)
+stage.bin 361688
+  .text      144688 at 8CE00060
+  .rodata    138164 at 8CE235A0
+  .bss       517128 at 8CE584E0
+  stage end 8CED68E8; room below 8CF00000 169752
+native-worker.bin 52864; native-ra-aux.bin 30656; resident-sci.bin 15868
+reader file 369944
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+stage.bin growth: 444 bytes (under the 1 KiB stop)
+native-worker.bin: 52864 -> 52864 bytes; label copies 2; equal with each label replaced (0)
+native-ra-aux.bin: 30656 -> 30656 bytes; label copies 0; byte-identical (0)
+native-ra-aux.reloc: 2688 -> 2688 bytes; label copies 0; byte-identical (0)
+resident-sci.bin: 15868 -> 15868 bytes; label copies 1; equal with each label replaced (0)
+resident-legacy.bin: 15124 -> 15124 bytes; label copies 1; equal with each label replaced (0)
+low hook .text.vmu_observe_boot: byte-identical to the base's (320 bytes; 0)
+stage symbols (sh-elf-nm -S, the base's and the new):
+  _native_restart_bind 000004d0 -> 000005e0
+  _native_restart_install 00000040 -> 00000040
+  _kui_native_heap_call_rows  -> 000000b4
+  _kui_native_heap_call_r3  -> 00000008
+== K-UI (spec 3.12; stop rule: K-UI grows by more than 1.5 KiB or past its first segment's gap below 8C21E000)
+K-UI e3690f642191: runtime.kui 3896756 bytes
+  text 3886844 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20d3e0 memsz 0x20d3e0
+  LOAD 0x8c21e000 filesz 0x1a7b3c memsz 0x1a7b3c
+  LOAD 0x8c3c5bbc filesz 0x019b8 memsz 0x42bf48
+K-UI 31305dc93085: runtime.kui 3897052 bytes
+  text 3887908 data 6584 bss 4367776
+  LOAD 0x8c010000 filesz 0x20d6e0 memsz 0x20d6e0
+  LOAD 0x8c21e000 filesz 0x1a7c64 memsz 0x1a7c64
+  LOAD 0x8c3c5ce4 filesz 0x019b8 memsz 0x42bf40
+runtime.kui growth: 296 bytes; code (text) growth: 1064 bytes; the first segment grew 0x300, 0x920 (2336) bytes still free below 8C21E000
+under the 1.5 KiB stop rule
