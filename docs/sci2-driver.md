@@ -2,12 +2,12 @@
 
 **K-UI SCI2 by Michael Goers (TacitusVox)**
 
-The [Hold 1400 benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/428afaf5f25842237f999027d321d9058fb8e1cb)
-tests whether earlier response handling and faster ready polling can push
-raw write throughput past **1,400 KiB/s**. Hold reached **1,367.1 KiB/s**
-on the spare exFAT card. Every run measures Hold again on the same sectors
-as the three challengers, with the stock clock, CRC checks and pre-erase
-hints off. This diagnostic performs real writes. The production ripper,
+The [Poll alignment benchmark](https://github.com/TacitusVox/K-UI-NeXT/commit/e88b70ad6929c26eac187c1107b3c893ebd0c057)
+tests whether moving DMA setup into card busy time or changing request
+boundaries can improve on Poll. The previous exFAT comparison measured
+**1,356.8 KiB/s** for Poll. Every run measures it again on the same sectors
+as five challengers, with the stock clock, CRC checks and pre-erase hints
+off. This diagnostic performs real writes. The production ripper,
 bootloader, game readers, VMU and CDDA paths are unchanged.
 
 ## Run the write test
@@ -17,12 +17,12 @@ bootloader, game readers, VMU and CDDA paths are unchanged.
    `KUI/boot.kui` and `KUI/runtime.kui`. Keep `KUI/SCI2/SAMPLE.BIN` and
    prior reports. On an empty spare card, extract the entire ZIP to its root.
 2. With power off, fit the card in the SCI adapter, disconnect other storage
-   adapters and cold boot from the existing K-UI CD. Check for **Hold 1400**
-   and build `428afaf5f258`. No buttons are needed.
-3. Keep power on through the initial check and 12 timed passes. Wait for
+   adapters and cold boot from the existing K-UI CD. Check for **Poll alignment**
+   and build `e88b70ad6929`. No buttons are needed.
+3. Keep power on through the initial check and 16 timed passes. Wait for
    **Saved** or **No TXT**, then power off before removing the card.
-   Send the new report, normally `KUI/SCI2/EXFAT-0006.TXT` if the previous
-   five reports are present. For **No TXT**, record the **STOP** message
+   Send the new report, normally `KUI/SCI2/EXFAT-0007.TXT` if the previous
+   six reports are present. For **No TXT**, record the **STOP** message
    and the pass shown. No second card run is required.
 
 The reference driver checks the entire 1 MiB sample and creates a new
@@ -40,53 +40,80 @@ sync, guard, verification or port failure prevents further test passes
 and blocks saving a report on uncertain storage. Existing files are never
 selected as scratch space.
 
-## Reading Hold 1400
+## Reading Poll alignment
 
-Each pass writes a different 2 MiB pattern to the same sectors. The
-ripper's 32 raw sectors of 2,352 bytes fit exactly into 147 SD blocks.
-There are 27 requests of that size and a final request of 127 blocks.
+Each pass writes a new 2 MiB pattern to the same 4,096 blocks. One block
+is 512 bytes. Poll uses a dedicated ready loop after the card responds to
+each frame. In the two staged modes, the first busy byte allows the host
+to preload the next frame's address and count while DMA remains disabled.
+The writer still needs acceptance, readiness and a valid descriptor before
+it can start the next transmission.
 
-| Mode | What changes |
-| --- | --- |
-| Hold | Send each 515-byte frame by DMA, flush the next slot during transmission and retain the disabled DMA setup between blocks |
-| Poll | Add a dedicated ready loop to Hold. Check for a full 0xff byte directly in wire order after the data response |
-| Reply | Start the first response byte as Hold restores duplex mode after the DMA and shift register drain |
-| Both | Combine Poll and Reply |
+| Mode | Request sequence in blocks | What to compare |
+| --- | --- | --- |
+| Poll | 27 × 147, then 127 | The ripper's usual 32 raw disc sectors fit into 147 blocks |
+| Stage | Same as Poll | Stage vs Poll measures DMA staging with the current chunk size |
+| Split | 128, 128, then 15 × 256 | Compare with Shift for alignment and Wide for one extra command |
+| Shift | 128, then 15 × 256, then 128 | Move each full request by 64 KiB and keep the same size distribution |
+| Wide | 16 × 256 | Test 128 KiB requests with the ordinary Poll driver |
+| WideS | Same as Wide | WideS vs Wide measures DMA staging at 128 KiB |
 
-1. **Passes 1–8** run the table in forward and reverse order. The pooled
-   rate divides 4 MiB by the sum of two elapsed times for each mode.
-2. **Passes 9–10** repeat Hold and the challenger with the lowest sum.
-   Exact ties favor the first challenger in the table. This rematch runs
-   even if all three challengers were slower than Hold.
-3. **Passes 11–12** time ready waits for the same two modes. These
+The report records full-request starting LBAs modulo 256. A zero means
+the full requests begin on absolute 128 KiB boundaries. The starting LBA
+depends on allocation. These addresses give no direct measurement of
+the card's internal flash geometry. A gain confined to larger requests
+would require the ripper to group output differently.
+
+1. **Passes 1–12** run the table forward and backward. The pooled rate
+   divides 4 MiB by the sum of two elapsed times per mode.
+2. **Passes 13–14** repeat Poll and the challenger with the lowest sum.
+   Exact ties favor the first challenger in the table. The rematch runs
+   even if Poll won both rounds.
+3. **Passes 15–16** time ready waits for those two modes. These
    instrumented passes stay out of all scores.
 
-The final verdicts use microseconds before rounding. A 2 MiB pass must
-finish in at most 1,462,857 microseconds to exceed 1,400 KiB/s. The
-screen reports whether each finalist cleared that mark in both rounds
-and the rematch. A second check compares the challenger with Hold in all
-three paired runs. The TXT includes every elapsed time, so a single peak
-and a repeatable gain can be distinguished even when displayed rates tie.
+A 2 MiB pass must finish in at most 1,462,857 microseconds to exceed
+1,400 KiB/s. The screen reports whether each finalist cleared that mark
+in both rounds and the rematch. A second check compares the challenger
+with Poll in each of those three pairs. Both use unrounded times.
 
-**Time_us** includes status and final sync, also reported as **Sync_us**.
-Request latencies exclude the final sync. **Reply_calls** and **Poll_calls**
-must each equal the number of blocks when enabled and zero otherwise.
-The first response byte counts toward the same 16-byte search limit.
-Poll preserves the full ready-byte check and bounded wait. Command, stop,
-rejection and status handling keep the same protocol rules.
+**Requests_us** lists the pass number followed by each request time in
+issue order. Their sum plus **Sync_us** equals **Time_us**. Compare full
+requests of equal length before interpreting latency. **Staged** counts
+verified preloads. The last block of each request has no successor, and
+immediately ready blocks use ordinary setup. A zero count means there
+were no successful preloads to measure.
 
-The two profile rows report total **Ready_us**, longest **Max_ready_us**
-and **Ready_calls**. The expected 4,180 waits include one per block and
-three per request. They exclude final sync. The measured times include
-host polling overhead. **Busy_bytes** counts non-idle responses and can
-increase when polling faster even if elapsed time decreases.
+The profiles report total ready time, the longest wait, and the count
+and total duration of waits of at least 1 ms. All include host polling
+overhead. Expect one ready check per block and three per request, excluding
+the final sync. This gives 4,180 checks for Poll and Stage, 4,147 for
+Split and Shift, and 4,144 for Wide and WideS.
+
+## Hold 1400 results
+
+The [Hold 1400 build](https://github.com/TacitusVox/K-UI-NeXT/commit/428afaf5f25842237f999027d321d9058fb8e1cb)
+verified all 12 passes on exFAT with 128 KiB clusters in `EXFAT-0006.TXT`.
+All modes used ripper-sized requests. The fastest challenger was Poll.
+
+| Mode | Forward µs | Reverse µs | Pooled KiB/s | Rematch µs |
+| --- | ---: | ---: | ---: | ---: |
+| Hold | 1,526,856 | 1,519,921 | 1,344.4 | 1,515,078 |
+| Poll | 1,502,459 | 1,516,332 | 1,356.8 | 1,506,738 |
+| Reply | 1,520,600 | 1,507,400 | 1,352.7 | — |
+| Poll plus Reply | 1,518,494 | 1,511,124 | 1,352.0 | — |
+
+Poll beat Hold in all three pairs. Its pooled lead of 0.93% was smaller
+than the change in Hold between captures. Neither finalist reached 1,400.
+The separate profiles recorded 115,891 µs of ready waits for Hold and
+113,462 µs for Poll. The next test keeps Poll and omits early replies.
 
 ## Previous write tuning results
 
 The [write tuning build](https://github.com/TacitusVox/K-UI-NeXT/commit/406c7ba5c096359600f62f8c63e6f9714ddfe464)
 verified all 12 passes on exFAT with 128 KiB clusters in `EXFAT-0005.TXT`.
 All requests completed within 100 ms. The old **Both** mode used ACMD23
-with Hold. The **Hold 1400** build uses that label for Poll plus Reply.
+with Hold. The **Hold 1400** build used that label for Poll plus Reply.
 
 | Previous mode | Forward µs | Reverse µs | Pooled KiB/s |
 | --- | ---: | ---: | ---: |
@@ -402,9 +429,10 @@ compiled independently of KOS and the existing reader.
 - The SH-4 TX path checks DMA completion and the shift register before
   restoring duplex mode. Each aligned slot holds up to 515 wire bytes in
   544 bytes of dedicated cache lines. Only the next slot can be flushed
-  during DMA. When enabled, setup reuse checks the disabled channel and
-  previous end address before each rearm and restores the saved channel
-  at deselect. Two slots plus state use 1,184 bytes on SH-4. The
+  during DMA. Setup reuse validates the disabled channel against the
+  previous end address or the staged source and count before each rearm.
+  It restores the saved channel at deselect. Two slots plus state use
+  1,184 bytes on SH-4. The
   diagnostic has a separate 2 MiB source buffer.
 - `reader.c` captures framed bytes in alternating dedicated buffers. One
   buffer receives up to 128 sectors while the CPU checks the previous one.
@@ -454,6 +482,17 @@ a diagnostic, check out its source revision before building. The packer
 validates the runtime header, CRC, both aliases and the SCI handoff marker
 with the K-UI bootstrap code.
 
+### Poll alignment build
+
+| Check | Result for `e88b70ad6929` |
+| --- | --- |
+| Runtime payload | 173,420 bytes, CRC32 DEAAB3A9, identical GUI aliases |
+| Runtime RAM including BSS | 2,378,524 bytes |
+| ZIP SHA-256 | `2c228e6313c3beb733b3e929830310d9b8e7e1e7ce2b789de969457720eb3afd` |
+| Host checks | Disabled DMA staging, descriptor ownership loss, timeouts, all six score rows, 27 benchmark fault cases, long waits, threshold edges, FAT32 and exFAT file handling passed |
+| Simulated exFAT | All five challenger selections passed. Each run verified 65,539 written blocks including the initial check, guard reads, scratch cleanup and a new TXT while preserving six prior reports, sample and existing scratch file |
+| Console | Hardware timing pending |
+
 ### Hold 1400 build
 
 | Check | Result for `428afaf5f258` |
@@ -463,7 +502,7 @@ with the K-UI bootstrap code.
 | ZIP SHA-256 | `3544e058474ce51b4fded86ce95892e3a156d02ba68b62e652667bdab0283441` |
 | Host checks | Frame replies, busy polls, DMA handoff, faults, strict target edges, ties, rematch scoring and FAT32 and exFAT file handling passed |
 | Simulated exFAT | All three challenger selections passed. Verified 49,155 blocks per run including the smoke test, a new TXT, cleanup and preservation of the sample, five prior reports and a preexisting scratch file |
-| Console | Hardware timing pending |
+| Console | All 12 passes verified. Poll led with 1,356.8 KiB/s and won the rematch |
 
 ### Write tuning build
 
