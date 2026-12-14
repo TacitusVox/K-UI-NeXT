@@ -1,0 +1,6 @@
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE
+rec.1 wire c8e5c30ac0a1945c59578569e353b285dc1d5f27792c523a233547f46a625702
+rec.2 wire 2010d0055bb8b8728c2904a270ca35b33fc368f358b37143d8b82c0f954843c1
+{"driver_family": 3, "exit_family": 7, "heap_family": 3, "heap_layout": 2, "id": "1399-T13002D-VIGILANTE-8-SECOND-OFFENSE", "kind": 1, "lease": 290816, "log": ["Native reader: reviewed zero tail; executable 3400128 of 3531172 bytes", "Native reader: data-word proof"], "pool": "8C34E1C0", "pool_bytes": 13295168, "published": "0xfc8003ff", "record": "c8e5c30ac0a1945c59578569e353b285dc1d5f27792c523a233547f46a625702", "replay": true, "replayed_prefix": 3400128, "result": "READY", "standalone": false, "stored": false}
+{"driver_family": 3, "exit_family": 7, "heap_family": 3, "heap_layout": 2, "id": "1400-T13002N-VIGILANTE-8-SECOND-OFFENSE", "kind": 1, "lease": 290816, "log": ["Native reader: reviewed zero tail; executable 3399328 of 3530372 bytes", "Native reader: data-word proof"], "pool": "8C34DEA0", "pool_bytes": 13295968, "published": "0xfc8003ff", "record": "2010d0055bb8b8728c2904a270ca35b33fc368f358b37143d8b82c0f954843c1", "replay": true, "replayed_prefix": 3399328, "result": "READY", "standalone": false, "stored": false}

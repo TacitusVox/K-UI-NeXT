@@ -1,0 +1,306 @@
+--- a/include/kui/native_exit_rule_capability.h
++++ b/include/kui/native_exit_rule_capability.h
+@@ -107,6 +107,16 @@
+ #ifndef KUI_NATIVE_ZERO_TAIL_ALLOWED
+ #define KUI_NATIVE_ZERO_TAIL_ALLOWED 0
+ #endif
++/* docs/cdda-f1-later-round-1b-spec.md 3.5: bit 23 of the same word says the
++ * reader replays an EARLY_P2 record of the second start-up form
++ * (KUI_NATIVE_EARLY_P2_FORM2). It is not an exit family. */
++#define KUI_NATIVE_EARLY_P2_FORM2_BIT 0x00800000
++/* K-UI withdraws the second form's records by
++ * KUI_NATIVE_EARLY_P2_FORM2_ALLOWED 0 (its default; 1 for games_retail.o
++ * only), with no new reader. */
++#ifndef KUI_NATIVE_EARLY_P2_FORM2_ALLOWED
++#define KUI_NATIVE_EARLY_P2_FORM2_ALLOWED 0
++#endif
+ 
+ #ifndef __ASSEMBLER__
+ #include <stdbool.h>
+@@ -170,6 +180,13 @@
+     return KUI_NATIVE_ZERO_TAIL_ALLOWED && dual &&
+         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_ZERO_TAIL_BIT)!=0u;
+ }
++/* Whether K-UI may admit an EARLY_P2 record of the second start-up form
++ * (docs/cdda-f1-later-round-1b-spec.md 3.5): the combined reader only, where
++ * it publishes bit 23. */
++static inline bool kui_native_early_p2_form2_allowed(const void *module,size_t bytes,bool dual) {
++    return KUI_NATIVE_EARLY_P2_FORM2_ALLOWED && dual &&
++        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_EARLY_P2_FORM2_BIT)!=0u;
++}
+ /* A record of family 12 or higher is for the combined reader only, where the
+  * module publishes that family's bit and K-UI knows the rule. Records of the
+  * families before them are not this function's to judge. */
+--- a/include/kui/native_sdk_proof_capability.h
++++ b/include/kui/native_sdk_proof_capability.h
+@@ -48,6 +48,14 @@
+     if(r->layout.rx_layout==KUI_VMU_NATIVE_RX_UNIFORM48 &&
+        ((r->layout.input_values[0]|r->layout.indices[0])&3u) &&
+        !kui_native_layout_unaligned_allowed(module,bytes,dual))return false;
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++    /* An EARLY_P2 record of the second start-up form (its heap call's load
++     * 2 bytes before the JSR; docs/cdda-f1-later-round-1b-spec.md 3.5),
++     * fresh or stored, only where K-UI allows it for this module. A K-UI
++     * without the switch never builds one, and its schema refuses one. */
++    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u &&
++       !kui_native_early_p2_form2_allowed(module,bytes,dual))return false;
++#endif
+     if(!kui_vmu_native_extended_sdk_proof(r))return true;
+     static const uint8_t cap[16]={ 'K','U','I','S','D','P','0','1',
+         KUI_NATIVE_SDK_PROOF_VERSION,0,0,0,KUI_NATIVE_SDK_PROOF_EXTENDED,0,0,0 };
+--- a/include/kui/vmu_native_discovery.h
++++ b/include/kui/vmu_native_discovery.h
+@@ -179,4 +179,15 @@
+  * Cache and stage admission later require both independently bound calls. */
+ bool kui_vmu_native_early_p2_layout_call_valid(const void *image,size_t bytes,
+     const struct kui_vmu_native_discovery *,uint32_t maple_call);
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++/* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2): where
++ * the driver is EARLY_P2 and its one start-up is that form, its heap call in
++ * closed form: out[0] the slot (the literal its JSR's register loads), out[1]
++ * the slot's word, out[2] the load, out[3] the JSR, out[4] the pool's first
++ * byte (R4 after the delay slot), out[5] its bytes (R5), from the end cell's
++ * word in the image. The load is the slot's only PC-relative consumer and no
++ * image word names the slot. False for the first form and for any refusal. */
++bool kui_vmu_native_early_p2_form2_call(const void *image,size_t bytes,
++    const struct kui_vmu_native_discovery *,uint32_t out[6]);
++#endif
+ #endif
+--- a/src/core/vmu_native_discovery.c
++++ b/src/core/vmu_native_discovery.c
+@@ -254,6 +254,88 @@
+        !pc_literal(p,n,base,tail_base+106u,6u,&tx) || !ram(tx)) return false;
+     return startup_head_no_entries(p,n,base,s,deferred);
+ }
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++/* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.2): one
++ * exact register allocation, from the prologue through the Maple call's
++ * delay slot (0x96 bytes). It loads the lock cell into R2, reads its word,
++ * ORs in R8 = A0000000 and stores it back: only the P2 alias. It then masks
++ * IMASK to 15 (the mask kept in R13), makes three calls, calls one routine
++ * through P2 with R4 = 0x121, sets CCR's 0x20 bit, sizes the pool from the
++ * end cell, calls the heap initializer through R1 (its slot loaded 2 bytes
++ * before, R4 += 32 in the delay slot), makes four ordinary calls and calls
++ * the Maple initializer with R5 and R6 in RAM. Every instruction is fixed;
++ * each PC-relative load is checked by its register and value. No branch,
++ * MOVA or raw pointer may enter the head: there is no frame-pool exception. */
++static bool startup_p2_form2_head(const uint8_t *p,size_t n,uint32_t base,size_t head) {
++    uint32_t first=physical(base)+(uint32_t)head,last=first+0x96u;
++    for(size_t at=0;at+2u<=n;at+=2u) {
++        uint16_t op=u16(p+at);uint32_t target=0u;bool transport=false;
++        if((op&0xe000u)==0xa000u) {
++            int32_t d=op&0xfffu;if(d&0x800) d-=0x1000;
++            target=physical(base)+(uint32_t)at+4u+(uint32_t)(2*d);transport=true;
++        } else if((op&0xff00u)==0x8900u || (op&0xff00u)==0x8b00u ||
++                  (op&0xff00u)==0x8d00u || (op&0xff00u)==0x8f00u) {
++            int32_t d=op&255u;if(d&128) d-=256;
++            target=physical(base)+(uint32_t)at+4u+(uint32_t)(2*d);transport=true;
++        } else if((op&0xff00u)==0xc700u) {
++            target=((physical(base)+(uint32_t)at+4u)&~3u)+4u*(op&255u);transport=true;
++        }
++        if(transport && target>first && target<last) return false;
++        if(!(at&3u) && n-at>=4u) {
++            uint32_t value=u32(p+at);
++            if(ram(value) && physical(value)>first && physical(value)<last) return false;
++        }
++    }
++    return true;
++}
++static bool startup_p2_form2_at(const uint8_t *p,size_t n,uint32_t base,size_t s,
++    const struct kui_vmu_native_discovery *driver) {
++    static const struct witness w[]={
++        {0x00,0x2f86},{0x02,0x2f96},{0x04,0x2fa6},{0x06,0x2fb6},{0x08,0x2fc6},{0x0a,0x2fd6},
++        {0x0c,0x2fe6},{0x0e,0x4f22},{0x10,0x7ffc},{0x12,0x6a43},{0x14,0x6b53},{0x16,0x6c63},
++        {0x1c,0x6122},{0x20,0x218b},{0x22,0x2212},{0x24,0x0002},{0x28,0xcbf0},{0x2a,0x400e},
++        {0x2e,0x410b},{0x30,0x0009},{0x34,0x410b},{0x36,0x0009},{0x3a,0x410b},{0x3c,0x0009},
++        {0x40,0x218b},{0x44,0x410b},{0x46,0xe8e0},{0x48,0x6092},{0x4a,0xcb20},{0x4c,0x2902},
++        {0x50,0x6512},{0x54,0x245b},{0x56,0x2489},{0x5a,0x2519},{0x5e,0x251b},{0x60,0x358c},
++        {0x62,0x3548},{0x66,0x351c},{0x6a,0x410b},{0x6c,0x7420},{0x70,0x410b},{0x72,0xe400},
++        {0x76,0x64a3},{0x78,0x65b3},{0x7a,0xe601},{0x7c,0x410b},{0x7e,0xe700},{0x82,0x410b},
++        {0x84,0x64c3},{0x88,0x410b},{0x8a,0x0009},{0x92,0x410b},{0x94,0xe400}
++    };
++    /* The five R1 calls between the heap call and the Maple call, and the
++     * four before the pool's sizing: each target is code in the image. */
++    static const uint8_t code[]={0x2c,0x32,0x38,0x3e,0x6e,0x74,0x80,0x86,0x90};
++    if(s>n || n-s<0x96u) return false;
++    for(unsigned i=0;i<sizeof(w)/sizeof(w[0]);i++)
++        if(u16(p+s+(size_t)w[i].offset)!=w[i].value) return false;
++    uint32_t value,end_cell;size_t end;
++    if(!pc_literal(p,n,base,s+0x18u,9u,&value) || value!=0xff00001cu ||
++       !pc_literal(p,n,base,s+0x1au,2u,&value) || value!=driver->lock_cell ||
++       !pc_literal(p,n,base,s+0x1eu,8u,&value) || value!=0xa0000000u ||
++       !pc_word(p,n,base,s+0x26u,13u,0xff0fu) || !pc_word(p,n,base,s+0x42u,4u,0x0121u) ||
++       !pc_literal(p,n,base,s+0x4eu,1u,&end_cell) || !index_of(end_cell,base,n,4u,&end) ||
++       !ram(u32(p+end)) ||
++       !pc_literal(p,n,base,s+0x52u,4u,&value) || value!=0x80000000u ||
++       !pc_literal(p,n,base,s+0x58u,1u,&value) || value!=0xe0000000u ||
++       !pc_literal(p,n,base,s+0x5cu,1u,&value) || value!=0x0d000000u ||
++       !pc_word(p,n,base,s+0x64u,1u,0xc000u) ||
++       !pc_literal(p,n,base,s+0x68u,1u,&value) || !source_code(value,base,n) ||
++       !pc_literal(p,n,base,s+0x8cu,5u,&value) || !ram(value) ||
++       !pc_literal(p,n,base,s+0x8eu,6u,&value) || !ram(value)) return false;
++    for(unsigned i=0;i<sizeof(code);i++)
++        if(!pc_literal(p,n,base,s+code[i],1u,&value) || !source_code(value,base,n)) return false;
++    return startup_p2_form2_head(p,n,base,s);
++}
++/* Its anchors: the prologue, the lock store (with the load of R8 between)
++ * and the pool's sizing. Two hint a candidate, as for the first form. */
++static const uint16_t form2_prologue[]={0x2f86,0x2f96,0x2fa6,0x2fb6,0x2fc6,0x2fd6,0x2fe6,0x4f22,0x7ffc};
++static bool form2_anchor_lock(const uint8_t *p) {
++    return u16(p+0x1cu)==0x6122u && u16(p+0x20u)==0x218bu && u16(p+0x22u)==0x2212u;
++}
++static bool form2_anchor_heap(const uint8_t *p) {
++    return u16(p+0x5eu)==0x251bu && u16(p+0x60u)==0x358cu && u16(p+0x62u)==0x3548u &&
++        u16(p+0x66u)==0x351cu && u16(p+0x6au)==0x410bu && u16(p+0x6cu)==0x7420u;
++}
++#endif
+ static const uint16_t startup_p2_prologue[]={
+     0x2fe6,0x2fd6,0x2fc6,0x2fb6,0x2fa6,0x2f96,0x4f22,0x7ff0,0x1f41};
+ static const uint16_t startup_p2_lock[]={0x6242,0x223b,0x2422};
+@@ -272,6 +354,23 @@
+     unsigned found=0;
+     for(size_t at=0;at+2u<=n;at+=2u) {
+         uint16_t op=u16(p+at);size_t s;
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++        {
++            size_t t=SIZE_MAX;
++            if(op==form2_prologue[0]) t=at;
++            else if(op==0x6122u && at>=0x1cu) t=at-0x1cu;
++            else if(op==0x251bu && at>=0x5eu) t=at-0x5eu;
++            if(t!=SIZE_MAX && n-t>=0x96u && !(found && t==*chosen)) {
++                unsigned anchors=(unsigned)startup_words(p+t,form2_prologue,9u)+
++                    (unsigned)form2_anchor_lock(p+t)+(unsigned)form2_anchor_heap(p+t);
++                if(anchors>=2u) {
++                    if(!startup_p2_form2_at(p,n,base,t,driver) || ++found>1u) return -1;
++                    *chosen=t;
++                }
++                continue;
++            }
++        }
++#endif
+         if(op==startup_p2_prologue[0]) s=at;
+         else if(op==startup_p2_lock[0] && at>=34u) s=at-34u;
+         else if(op==startup_p2_heap[0] && at>=72u) s=at-72u;
+@@ -297,6 +396,9 @@
+        driver->image_bytes!=n || !valid(image,n,driver->load_address) ||
+        startup_p2(image,n,driver->load_address,driver,&startup)!=1) return false;
+     uint32_t start=driver->load_address+(uint32_t)startup;
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++    if(u16((const uint8_t *)image+startup)==form2_prologue[0]) {*heap=start+0x6au;*maple=start+0x92u;return true;}
++#endif
+     *heap=start+82u;
+     *maple=start+(u16((const uint8_t *)image+startup+16u)==0x2f42u?126u:108u);
+     return true;
+@@ -311,6 +413,42 @@
+     uint32_t heap,maple;
+     return early_p2_call_sites(image,n,driver,&heap,&maple) && maple_call==maple;
+ }
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++bool kui_vmu_native_early_p2_form2_call(const void *image,size_t n,
++    const struct kui_vmu_native_discovery *driver,uint32_t out[6]) {
++    size_t startup=0;
++    if(!out || !driver || driver->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 ||
++       driver->version!=KUI_VMU_NATIVE_DISCOVERY_VERSION || driver->bytes!=sizeof(*driver) ||
++       driver->image_bytes!=n || !valid(image,n,driver->load_address) ||
++       startup_p2(image,n,driver->load_address,driver,&startup)!=1) return false;
++    const uint8_t *p=image;const uint32_t base=driver->load_address;
++    if(u16(p+startup)!=form2_prologue[0]) return false;
++    /* The slot: the literal the load at +0x68 reads; its word the target. */
++    const size_t at=startup+0x68u;
++    const uint32_t slot=((base+(uint32_t)at+4u)&~3u)+4u*(u16(p+at)&255u);
++    uint32_t target,end_cell;size_t end,where;
++    if(!pc_literal(p,n,base,at,1u,&target) || !index_of(slot,base,n,4u,&where) ||
++       !pc_literal(p,n,base,startup+0x4eu,1u,&end_cell) || !index_of(end_cell,base,n,4u,&end)) return false;
++    /* R4 = (W|80000000)&~31 (R8 = -32 from +0x46); R5 = ((W&E0000000)|0D000000)
++     * - 32 - R4 + (int16)C000; the delay slot adds 32 to R4. */
++    const uint32_t w=u32(p+end),r4=(w|0x80000000u)&~UINT32_C(31);
++    const uint32_t r5=((w&0xe0000000u)|0x0d000000u)-32u-r4+UINT32_C(0xffffc000);
++    const uint32_t first=r4+32u;
++    /* As the ordinary proof requires of a pool. */
++    if(!ram(first) || r5<64u || ((first|r5)&31u) || !ram(first+r5-1u) ||
++       physical(first)>physical(first+r5-1u)) return false;
++    /* The load is the slot's one PC-relative consumer; no word names it. */
++    for(size_t i=0;i+2u<=n;i+=2u) {
++        if(!(i&3u) && n-i>=4u && ram(u32(p+i)) && physical(u32(p+i))==physical(slot)) return false;
++        const uint16_t op=u16(p+i);
++        if((op&0xf000u)==0xd000u && i!=at &&
++           physical(((base+(uint32_t)i+4u)&~3u)+4u*(op&255u))==physical(slot)) return false;
++    }
++    out[0]=slot;out[1]=target;out[2]=base+(uint32_t)at;out[3]=base+(uint32_t)at+2u;
++    out[4]=first;out[5]=r5;
++    return true;
++}
++#endif
+ /* The pd 1.46 server entry, completion_call-0x3a: it saves R8-R14 and PR,
+  * calls the lock helper with the busy word set to one in the delay slot, and
+  * records a -2 (lock held) result in manager+0x10e8 for the API wrappers'
+--- a/src/core/vmu_native_resolution_cache.c
++++ b/src/core/vmu_native_resolution_cache.c
+@@ -194,12 +194,30 @@
+     const struct kui_vmu_native_discovery *d=&r->driver;
+     if(d->family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1)return true;
+     const uint32_t target=r->layout.initializer_call,call=r->call.call;
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++    /* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.3). */
++    if(r->heap.initializer_slot && call>=d->load_address && call-d->load_address>=0x6au &&
++       r->call.load==call-2u && r->call.return_pr==call+4u)
++        return target>=d->load_address && target-d->load_address<=d->image_bytes-4u &&
++            target>=call && target-call==0x28u;
++#endif
+     if(!r->heap.initializer_slot || call<d->load_address || call-d->load_address<82u ||
+        r->call.load!=call-12u || r->call.return_pr!=call+4u)return false;
+     /* Both calls and their delay slots must lie in the verified executable. */
+     return target>=d->load_address && target-d->load_address<=d->image_bytes-4u &&
+         ((target>=call && target-call==26u) || kui_vmu_native_deferred_maple_startup(d->family,call,target));
+ }
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++/* The record's slot and heap call are the second start-up form's, in closed
++ * form from the image (docs/cdda-f1-later-round-1b-spec.md 3.3). */
++static bool early_p2_form2_call_valid(const void *image,size_t n,const struct kui_vmu_native_resolution *r) {
++    uint32_t f[6];
++    return kui_vmu_native_early_p2_form2_call(image,n,&r->driver,f) &&
++        r->heap.initializer_slot==f[0] && r->heap.initializer_target==f[1] &&
++        r->call.load==f[2] && r->call.call==f[3] && r->call.return_pr==f[3]+4u &&
++        r->call.entry_begin==f[4] && r->call.entry_bytes==f[5];
++}
++#endif
+ static bool schema(const struct kui_vmu_native_resolution *r) {
+     const struct kui_vmu_native_discovery *d=&r->driver;
+     return d->version==KUI_VMU_NATIVE_DISCOVERY_VERSION && d->bytes==sizeof(*d) &&
+@@ -349,7 +367,13 @@
+      * the proof pass. */
+     const bool rows_asked=start_rows && (rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+         (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+-        r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
++        (r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++         /* the second start-up form's call is proved again in closed form
++          * (docs/cdda-f1-later-round-1b-spec.md 3.4) */
++         || kui_vmu_native_early_p2_form2_call(image,n,&r->driver,(uint32_t[6]){0})
++#endif
++        );
+     bool row=false;
+ #endif
+ #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
+@@ -411,6 +435,10 @@
+ #endif
+     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
+        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call)) return false;
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u &&
++       !early_p2_form2_call_valid(image,n,r)) return false;
++#endif
+     const struct kui_vmu_native_patch_window windows[]={
+         {r->driver.submit,12u},{r->heap.initializer,12u},{r->heap.release,20u}};
+ #if KUI_NATIVE_EXIT_RULES
+@@ -557,6 +585,10 @@
+        !kui_vmu_native_heap_call_is_tail(&r->heap,&r->call))return true;
+     if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 &&
+        !kui_vmu_native_early_p2_calls_valid(image,n,&r->driver,r->call.call,r->layout.initializer_call))return false;
++#if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
++    if(r->driver.family==KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1 && r->call.load==r->call.call-2u)
++        return early_p2_form2_call_valid(image,n,r);
++#endif
+     struct kui_vmu_native_heap_call call;
+     return kui_vmu_native_heap_call_discover(image,n,&r->heap,&call) && !memcmp(&call,&r->call,sizeof(call));
+ }
