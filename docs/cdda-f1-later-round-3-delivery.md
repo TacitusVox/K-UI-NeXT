@@ -184,3 +184,16 @@ from the copied root before each disc (not Restart K-UI). Bring back
   1, 2 and 1b.
 - Check 5's MDK2 and Toy Commander exact adapters: not rebuilt; retained
   files, staged by pinned SHA-256.
+
+## Independent read, 14 December 2026
+
+One independent read of the two source commits (`0bf09d3b`, `40a75f06`), in a separate session at high effort, read-only. **No high or medium defect.** The code does what spec 3.2 to 3.7 and 3.11 say, with section 0's base. The late table's five sizes and SHA-256 values and the four start rows match the spec. The wait writes nothing to game memory and publishes the cookie last. A route bound at the call takes today's path. K-UI's check applies to fresh and stored records alike, and a refusal stores nothing. Check 10's narrowed claim holds: the legacy low reader loads only on a launch where the wait and the front page never run. The late host test was rebuilt there (535 checks pass without the originals). Low notes, not fixed in this round:
+
+1. `tests/test_games_native_cache.c:2294`: the "not the combined reader" case passes `false` as the `native` argument, not `dual`, so both launches stop before the late check; the `dual`-off path is untested (the code guards it with `dual &&`). The `late_lookups` counter is never checked.
+2. `src/apps/games_native_cache.inc:790`: the check is gated on `dual`, which includes Legacy (Y), where the stage never binds the route. No reader that publishes the word runs on Y today, so no launch changes; a latent over-refusal only.
+3. The stage's wiring (`vmu_native_sdk_sci_route_stage.inc:142-163`) and the worker's `CD RL ST` row have no host test; the header functions they call do. Check 6's stage model covers the wiring.
+4. The front page writes the record's state word through the cached view with no purge (`toy_wire_stream.c:949,959`); correct under these games' write-through CCR, as the accepted route record does. Diagnostic only.
+5. K-UI's `.text` and read-only sections now link as one LOAD segment, without a crossing; section 0's segment rules cover only a crossing. `runtime_package verify` passed and the image is flat. A record point.
+6. Check 10's text search finds stores by field name only; it would miss a whole-region copy such as the stage's zeroing copy of the boot region, which runs before the wait.
+
+Not checked there: any SH build, step 0, checks 4 and 6 on the originals, the console.
