@@ -179,6 +179,18 @@ static inline uint32_t kui_vmu_native_exit_window(const struct kui_vmu_native_ex
 #endif
         ) && !i?8u:12u;
 }
+#ifndef KUI_NATIVE_DISC_CHECK_PASS
+#define KUI_NATIVE_DISC_CHECK_PASS 0
+#endif
+#if KUI_NATIVE_DISC_CHECK_PASS
+/* docs/cdda-disc-check-a1-spec.md 3.2: whether a reader patches entry i.
+ * The pair's second routine is the BIOS disc check (function 2), which the
+ * low resident answers; the early pair's eight-byte head borrows its
+ * veneer, and function 1 reaches the resident too. */
+static inline bool kui_vmu_native_exit_hooked(const struct kui_vmu_native_exit *e,unsigned i) {
+    return i>=2u || (i==0u && kui_vmu_native_exit_window(e,0u)!=8u);
+}
+#endif
 /* Fresh immutable-image discovery for three strict SDK exit/exec shapes or
  * an exact legacy pair with no additional encoded firmware consumers and no
  * reviewed loader prologue. PAIR_ONLY returns count=2, entries[2]=0 and

@@ -10,6 +10,15 @@ __asm__(".global __kui_native_virtual_slot_stage\n.set __kui_native_virtual_slot
 #include "kui/vmu_native_patch.h"
 #include "kui/vmu_native_worker.h"
 #include "kui/vmu_native_relocate.h"
+#if KUI_NATIVE_DISC_CHECK_PASS
+/* docs/cdda-disc-check-a1-spec.md 3.3: the CD music reader's stage only. */
+#if !KUI_VMU_NATIVE_PERSISTENT_PROBE || !KUI_VMU_NATIVE_BACKGROUND || !KUI_RETAIL_NATIVE_DISC_CHECK
+#error "KUI_NATIVE_DISC_CHECK_PASS needs the persistent Background stage whose resident answers the disc check"
+#endif
+#if KUI_NATIVE_PHYSICAL_DISC || defined(KUI_RETAIL_CE) || KUI_NATIVE_SESSION_CONTROLS || KUI_SMASH_NATIVE_MENU
+#error "KUI_NATIVE_DISC_CHECK_PASS is the CD music reader's: not the physical disc, CE, session or Smash stages"
+#endif
+#endif
 #if KUI_NATIVE_SESSION_CONTROLS
 #include "vmu_native_session_stage.inc"
 #endif
@@ -684,6 +693,11 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
     for(unsigned i=0;i<native_exits.count;i++) {
         if(memcmp((const void *)(uintptr_t)native_exits.entries[i],persistent_exit_windows[i],12u))
             native_report(9u,7u);
+#if KUI_NATIVE_DISC_CHECK_PASS
+        /* docs/cdda-disc-check-a1-spec.md 3.3: the disc check (entries[1])
+         * and the early pair's head are left to the resident. */
+        if(!kui_vmu_native_exit_hooked(&native_exits,i)) continue;
+#endif
         readonly_patch_entry(native_exits.entries[i],NATIVE_LOW_RETURN_HOOK);
     }
 #endif

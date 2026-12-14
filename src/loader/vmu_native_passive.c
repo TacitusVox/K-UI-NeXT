@@ -36,6 +36,9 @@
      !KUI_NATIVE_SPLIT_CONTROLLER_STREAM_GUARD || !KUI_NATIVE_REQUEST_TIMING)
 #error "Toy cache capture requires the compact X stream guard and request timing"
 #endif
+#if KUI_NATIVE_DISC_CHECK_PASS && !KUI_VMU_NATIVE_PERSISTENT_PROBE
+#error "KUI_NATIVE_DISC_CHECK_PASS drops exit witnesses of the persistent worker only"
+#endif
 #include "retail_display.h"
 #include <string.h>
 #if KUI_VMU_NATIVE_READONLY_PROBE || KUI_VMU_NATIVE_PERSISTENT_PROBE
@@ -1135,6 +1138,11 @@ static bool prepare_installed_hooks(void) {
 #endif
        !hook_word(config.driver.completion_slot,kui_vmu_native_worker_exports.complete_hook,UINT32_MAX)) return false;
     for(unsigned i=0;i<config.exits.count;i++)
+#if KUI_NATIVE_DISC_CHECK_PASS
+        /* docs/cdda-disc-check-a1-spec.md 3.4: the stage leaves these
+         * windows to the game, so no word of theirs is witnessed. */
+        if(kui_vmu_native_exit_hooked(&config.exits,i))
+#endif
         if(!prepare_hook_entry(config.exits.entries[i],config.low_terminal,
                                kui_vmu_native_exit_window(&config.exits,i))) return false;
 #if KUI_TOY_POOL_WATCH

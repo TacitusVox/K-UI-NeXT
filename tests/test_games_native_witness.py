@@ -274,6 +274,12 @@ def main():
         ["build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
     flag = toy[toy.index("ifeq ($(TOY_LATE_ROUTE),1)"):]
     assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_LATE_ROUTE=1") < flag.index("else ifneq ($(TOY_LATE_ROUTE),0)")
+    # Fix A1 (docs/cdda-disc-check-a1-spec.md 3.7): KUI_NATIVE_DISC_CHECK_PASS
+    # is set only by the CD music reader's recipe flag (its stage and worker),
+    # in no other makefile and on no K-UI object.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_DISC_CHECK_PASS=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_DISC_CHECK_PASS" in path.read_text()} == \
+        {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

@@ -226,6 +226,31 @@ int main(void) {
         wrong.family=22u;CHECK(!kui_vmu_native_exit_shape_valid(&wrong));
     }
 #endif
+#if KUI_NATIVE_DISC_CHECK_PASS
+    /* docs/cdda-disc-check-a1-spec.md 3.2 and 5 (fix A1): for one
+     * shape-valid record of each family, entries[1] (the disc check) is
+     * never hooked; entries[0] is not hooked exactly for the early pair
+     * (families 7, 8, 10, 11, 14), whose eight-byte head borrows the second
+     * entry's veneer; entries[2] and entries[3] are hooked. */
+    for(unsigned family=1;family<=TEST_RULE_LAST;family++) {
+        const bool early=family==7u || family==8u || family==10u || family==11u || family==14u;
+        const uint32_t pair=early?8u:family==12u||family==13u||family==15u||family==17u?54u:
+            family==16u||(family>=18u&&family<=20u)?48u:family==21u?18u:0x100u;
+        const unsigned count=family==4u||family==7u||family==12u||family==21u?2u:
+            family==6u||family==15u||family==20u?4u:3u;
+        const uint32_t thunk=family==5u?64u:family==8u||family==15u||family==18u?76u:
+            family==13u||family==14u||family==16u?106u:family==17u?112u:0u;
+        e=(struct kui_vmu_native_exit){.version=2u,.bytes=52u,.family=family,.count=count,
+            .entries={UINT32_C(0x8c020000),UINT32_C(0x8c020000)+pair,count>2u?UINT32_C(0x8c030000):0u,
+                count>3u?UINT32_C(0x8c040000):0u}};
+        e.exec_thunk=thunk?e.entries[2]+thunk:0u;
+        CHECK(reference(&e) && kui_vmu_native_exit_shape_valid(&e));
+        CHECK(!kui_vmu_native_exit_hooked(&e,1u));
+        CHECK(kui_vmu_native_exit_hooked(&e,0u)==!early);
+        CHECK(kui_vmu_native_exit_hooked(&e,2u) && kui_vmu_native_exit_hooked(&e,3u));
+    }
+    printf("Disc check pass (A1): entries[1] dropped in families 1 to %u, entries[0] in 7, 8, 10, 11, 14 only\n",TEST_RULE_LAST);
+#endif
     printf("Exit descriptor reference: %u checks across twenty families, null roles, aliases, wrap, invalid tags and bit mutants\n",checks);
 #else
     printf("Exit descriptor reference: %u checks across eleven families, null roles, aliases, wrap, invalid tags and bit mutants\n",checks);
