@@ -2,7 +2,8 @@
 # CD music: the reader delivers a game's disc read into sound memory, Roadsters (delivery)
 
 Built and packaged 15 December 2026 (CST; packaged 00:17 CST,
-America/Chicago). **Not yet run on the console.** The independent read
+America/Chicago). **Console result 15 December: both Roadsters still
+crash; shelved** (see the section at the end). The independent read
 (15 December) is clean; nothing blocks delivery:
 [independent-read.md](evidence/cdda-sound-memory-read/independent-read.md).
 
@@ -197,3 +198,25 @@ archive's README.
 - Check 7 used a copy of `readers.sh` with local clones instead of
   `git worktree add`.
 - The archive name follows the spec, `KUI-CD-Music-soundread-…`.
+
+## Console result (15 December 2026) and shelving
+
+The owner ran the ZIP (reader `75d195c74fd5`, K-UI `fdec3387be2a`):
+"So BOTH Roadsters crash right now." [console]
+- Roadsters PAL: "seems normal until it's almost to the main menu and
+  just hard reboots."
+- Roadsters US: "goes through the intro company logos at about 5 frames
+  per second and is horribly slow, until it gets to where I assume is
+  right before the main menu is and hard reboots."
+- Both now pass the bootstrap, where round 2b stopped them on a fault
+  page; both still hard reboot (no stop page) near the main menu.
+- The control (Suzuki Alstare US) was not reported. No STREAM.TXT was
+  sent.
+
+The owner: "Put a pin in Roadsters for now. We'll fix it later if we
+have time." Shelved in [shelved.md](shelved.md). Not diagnosed.
+A lead to check first when it is picked up [inference]: the independent
+read's N2, the copy into sound memory runs with interrupts masked for
+up to tens of ms per visit, which could slow the US intro; and N1, a
+wait for the sound bus with interrupts masked. Neither is established.
+
