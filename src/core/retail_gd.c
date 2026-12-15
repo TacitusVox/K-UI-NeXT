@@ -18,6 +18,14 @@
 #include "kui/retail_vram_dma.h"
 #include <stddef.h>
 #include <string.h>
+#if KUI_NATIVE_GD_SOUND_READ
+/* docs/cdda-sound-memory-read-spec.md 4.1: the CD music reader's resident,
+ * whose VALIDATE callers are the REQUEST's read destination and GETSCD. */
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_MMU_BUFFERS || KUI_NATIVE_OCRAM_BOOTSTRAP || KUI_NATIVE_GD_LEGACY_STREAM || KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_VRAM_DMA
+#error "The sound-memory read is built for the native background reader's plain RAM service"
+#endif
+#include "kui/native_gd_sound.h"
+#endif
 #if KUI_NATIVE_GD_LEGACY_STREAM && !defined(KUI_RETAIL_GD_ASYNC)
 #error "Legacy native stream pieces require the native async payload engine"
 #endif
@@ -95,7 +103,18 @@ static uint8_t *guest(struct kui_retail_gd *s, uint32_t address,
         return s->ops.map(s->ops.context, address, bytes, writing);
     }
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.1 (a): a VALIDATE caller's
+     * destination outside main RAM is the map's to decide, with the
+     * alignment in its access (0x60 DMA, 0x42 PIO, 0x41 GETSCD). Before the
+     * stage's bind the resident's map stops on it, as before; after it the
+     * worker's sound map admits sound memory clear of the reader's rings. */
+    if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u)
+        return writing == KUI_RETAIL_MAP_VALIDATE ?
+            s->ops.map(s->ops.context, address, bytes, (int)(KUI_RETAIL_MAP_SOUND_VALIDATE + align)) : NULL;
+#else
     if(area != 0x0c000000u && area != 0x8c000000u && area != 0xac000000u) return NULL;
+#endif
 #endif
     uint32_t p1 = (address & 0x00ffffffu) | 0x8c000000u;
     if(!bytes || (p1 & (align - 1u)) || p1 < s->guest_begin ||
@@ -460,7 +479,12 @@ accept_request:
     if(stream) s->status = KUI_RETAIL_GD_STREAMING;
     s->xfer_left = 0;
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.6, T2: the low resident's room.
+     * Only the GD stop page reads the count, not in this recipe; it stays 0. */
+#else
     DIAG_OBSERVE(++s->diag.requests);
+#endif
     return (int32_t)s->token;
 #if KUI_RETAIL_GD_REJECTION_DETAILS
 rejected:
@@ -542,7 +566,12 @@ static void subcode(const struct kui_retail_gd *s, uint8_t *out) {
     memcpy(out, data, s->request_bytes);
 }
 static int32_t execute(struct kui_retail_gd *s) {
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.6, T1: the low resident's room.
+     * Nothing in this recipe reads the count; it stays 0. */
+#else
     DIAG_OBSERVE(++s->diag.exec_calls);
+#endif
     if(!s->pending) return 0;
 #if KUI_NATIVE_GD_LEGACY_STREAM
     if(s->command==KUI_RETAIL_GD_DMAREAD_LEGACY_STREAM) return 0;

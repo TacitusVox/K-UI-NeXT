@@ -1,0 +1,36 @@
+<scratch>/STREAM.TXT: 100 slots, 154112 bytes, ID 8909B2D9F18ED6CE58597D73A102E4C0
+KUI-CD-Music-soundread-15DEC2026-0017-CST-fdec3387be2a-75d195c74fd5.zip 6209209 49161293c1b5b12d7beb2ed5f300fcceb52ec6f5d7665a78e97dcde174a363e5
+{
+ "cd_music_reader": {
+  "bytes": 378152,
+  "sha256": "b8578e68812111521636742608a9cf2b69bd1e77fd4e96fc8509c7076d0b7ddf",
+  "format": 1,
+  "build": "75d195c74fd5",
+  "payload_bytes": 378088,
+  "memory_bytes": 378088,
+  "crc32": "1ed8feb3"
+ },
+ "kui": {
+  "bytes": 3906576,
+  "sha256": "ed78eb952c79a7cdd67d7a49748c835731e8aeb1c32a31812da79a4b6fdd1a00",
+  "format": 1,
+  "build": "fdec3387be2a",
+  "payload_bytes": 3906512,
+  "memory_bytes": 8274276,
+  "crc32": "61cf2061"
+ },
+ "control_reader": {
+  "bytes": 377272,
+  "sha256": "ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c",
+  "format": 1,
+  "build": "9d30e9155a1e",
+  "payload_bytes": 377208,
+  "memory_bytes": 377208,
+  "crc32": "aa7728d9"
+ },
+ "stream": {
+  "bytes": 154112,
+  "sha256": "52d5705a9d15150ab4a86a9a3f5d0301ca557fa10aeff290ffd3fc19d65c0765",
+  "id": "8909B2D9F18ED6CE58597D73A102E4C0"
+ }
+}

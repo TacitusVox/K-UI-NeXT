@@ -80,6 +80,12 @@ __asm__(".global __kui_native_timed_resident\n.set __kui_native_timed_resident,1
 #include "sci_sd_bus.h"
 #include "kui/retail_loader_layout.h"
 #include <string.h>
+#if KUI_NATIVE_GD_SOUND_READ
+#if defined(KUI_RETAIL_CE) || KUI_NATIVE_GD_DMA_STREAM || KUI_NATIVE_GD_VRAM_DMA || KUI_NATIVE_GD_PIO_STREAM || KUI_NATIVE_SESSION_CONTROLS || KUI_NATIVE_GD_MMU_BUFFERS || !KUI_VMU_NATIVE_BACKGROUND
+#error "The sound-memory read is the CD music reader's: the native background reader's plain RAM write_out and start"
+#endif
+#include "kui/native_gd_sound.h"
+#endif
 #if KUI_ARMADA_CE_STREAM
 static void wake(void);
 #if !defined(KUI_RETAIL_CE) || !defined(KUI_RETAIL_ASYNC)
@@ -738,7 +744,15 @@ static void write_out(void *unused, uint32_t offset, const uint8_t *bytes, uint3
 #if KUI_NATIVE_GD_VRAM_DMA
     if(!native_payload_write(e.destination+offset,bytes,count TEXTURE_OFFSET(offset)))e.failed=KUI_GD_ERROR_MEMORY;
 #else
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.1 (c): the map gets the piece's
+     * source (the resident's map ignores its first argument). The sound map
+     * writes sound memory itself and returns the source, so this copies the
+     * source onto itself. */
+    uint8_t *out = s->ops.map(KUI_NATIVE_GD_SOUND_PIECE(bytes, s->ops.context), e.destination + offset, count, 1);
+#else
     uint8_t *out = s->ops.map(s->ops.context, e.destination + offset, count, 1);
+#endif
     if(out) memcpy(out, bytes, count);
     else e.failed = KUI_GD_ERROR_MEMORY;
 #endif
@@ -1172,7 +1186,13 @@ static void start(void) {
     if(!(s->cpu_mmu && (s->command==KUI_GD_PIOREAD ||
                         s->command==KUI_RETAIL_GD_PIOREAD_STREAM)))
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+        /* docs/cdda-sound-memory-read-spec.md 4.1 (b): the physical address
+         * kept, so a read into sound memory is not rebased into main RAM. */
+        e.destination = KUI_NATIVE_GD_SOUND_REBASE(s->destination);
+#else
         e.destination = (s->destination & 0x00ffffffu) | 0x8c000000u;
+#endif
 #endif
     if(
 #if KUI_NATIVE_STANDALONE_FOREGROUND

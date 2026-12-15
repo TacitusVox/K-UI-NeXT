@@ -1,0 +1,38 @@
+# Step 0 (docs/cdda-sound-memory-read-spec.md 7), at the spec's commit 2dd753c0, before commit 1.
+
+Remote Main: 12bda8fa is an ancestor of 2dd753c0 (git merge-base --is-ancestor); no merge.
+
+gui-lines: python3 tools/check_gui_lines.py --installed-has 9d30e915: FAIL, the installed K-UI 5e555cf70a86 lacks
+9d30e9155a1e (outputs/check10-gui-lines-before.log). 9d30e915 is an ancestor of fdec3387, the K-UI the archive brings.
+
+Rebuild: docs/evidence/cdda-f1-later-round-2b/build.sh new 9d30e9155a1e at 2dd753c0 (clean build folder
+build/r2b-new) gives ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c, 9d30e9155a1e's delivered
+bytes (outputs/step0-build.log, last line). PASS.
+
+The compiled KUI_RETAIL_MAP_VALIDATE callers of guest() (the low resident's retail_gd.c, preprocessed as compiled by
+the recipe, -E -P): two, both in the REQUEST path:
+  guest(s, destination, bytes, cmd == KUI_GD_DMAREAD ? 32 : 2, KUI_RETAIL_MAP_VALIDATE)        the read's destination
+  guest(s, destination, bytes, ... KUI_RETAIL_GD_GETSCD ? 1 : 4, cmd == KUI_RETAIL_GD_GETSCD ? KUI_RETAIL_MAP_VALIDATE : 1)
+                                                                                                GETSCD's buffer
+  No stream function (DMAREAD_STREAM, PIOREAD_STREAM, STREAM_GUEST, stream_step) is compiled: the stream callers at
+  retail_gd.c 777, 830, 1015, 1050, 1052 sit under KUI_RETAIL_CE, which this recipe does not set. PASS (no stream
+  caller compiled).
+
+Every caller of ops.map in the recipe's units (the same listing at commit 2, outputs/check4-callers.txt): the low
+resident's guest() (and, at commit 1, its new sound branch) with the service context, and write_out in retail_async.c
+(at commit 1 with the piece's source as the first argument). The legacy low reader's copies are the switch-off code.
+No ops.map caller in the worker, the auxiliary or the stage.
+
+Every writer of ops.map: vmu_native_background_resident.c's init (ops.map = native_background_map) and the
+manifest bind's copy of the service, both before the stage runs; nothing writes ops.map after the stage's bind
+(native_gd_sound_bind, 4.3). PASS.
+
+execute(): with KUI_RETAIL_GD_ASYNC (this recipe) a PIOREAD or DMAREAD sets executing = 0 and returns 0 before its own
+guest(..., 1) (retail_gd.c 568-573 at 2dd753c0), so write_out is the only writer of a read's bytes. PASS.
+
+The linked low failure: the sound map's stop loads R8 = 0x534D0000 | reason and R9 = the address and jumps to the
+resident's low failure, which saves the game's registers to the page; the page's R8 and R9 cells show them
+("SM" and the reason; the address). The linked stop stub and its jump are pinned by tests/test_native_gd_sound_linked.py
+(outputs/check4-linked-pins.json).
+
+No stop rule fired.

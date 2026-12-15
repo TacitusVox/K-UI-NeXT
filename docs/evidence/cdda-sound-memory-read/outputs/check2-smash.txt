@@ -1,0 +1,4 @@
+units: 1
+== retail_async.c, Smash menu loader (header e9d7c99dc05767ab)
+  exit new 0 base 0; bytes 58381
+  PASS equal
