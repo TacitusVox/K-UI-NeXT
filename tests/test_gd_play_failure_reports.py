@@ -55,26 +55,29 @@ program = r'''
 #define KUI_RELEASE_SHORT "K-UI test"
 #define KUI_ROLE "SD runtime"
 #define KUI_BUILD_ID "0123456789ab"
-#define LOG_LINES 32
+#define LOG_LINES 1500
 #define LINE_BYTES 77
 #include "kui/apps.h"
 #include "kui/report.h"
+#include "kui/startup_report.h"
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 static int lock;
 static char lines[LOG_LINES][LINE_BYTES],report[LOG_LINES*LINE_BYTES+256];
-static unsigned line_count,connects,disconnects,saves,forgets,observations;
+static unsigned line_head,line_count,connects,disconnects,saves,forgets,observations;
 static bool log_truncated,cancel_requested,saving_report,dma_degraded,busy,locked;
 static bool connected,connect_ok,request_new_stop,optical_owned,files_open;
 static enum kui_report_result returned;
 static char saved[sizeof(report)];
 static void mutex_lock(int *p) {assert(p==&lock && !locked);locked=true;}
 static void mutex_unlock(int *p) {assert(p==&lock && locked);locked=false;}
+''' + function('log_row') + '\n' + function('append_log_locked') + r'''
 static void kui_log(const char *fmt,...) {
-    assert(!locked && line_count<LOG_LINES);
-    va_list a;va_start(a,fmt);vsnprintf(lines[line_count++],LINE_BYTES,fmt,a);va_end(a);
+    char text[256];
+    va_list a;va_start(a,fmt);vsnprintf(text,sizeof(text),fmt,a);va_end(a);
+    mutex_lock(&lock);append_log_locked(text);mutex_unlock(&lock);
 }
 static bool kui_cancelled(void) {return cancel_requested;}
 static void kui_memory_log(const char *reason) {assert(!strcmp(reason,"save log"));}
@@ -95,10 +98,14 @@ enum kui_report_result kui_report_save(const void *data,size_t bytes,char path[9
     if(request_new_stop) {cancel_requested=true;assert(cancel());return KUI_REPORT_STOPPED;}
     strcpy(path,"0:/KUI/probes/p0001/diagnostics.txt");return returned;
 }
-''' + function('save_report') + '\n' + function('disc_launch_failure_report') + r'''
+bool kui_startup_report_append_mounted(const void *data,size_t bytes) {
+    assert(!locked && bytes<KUI_STARTUP_REPORT_RECORD_MAX);
+    memcpy(saved,data,bytes);saved[bytes]=0;return true;
+}
+''' + '\n'.join(function(n) for n in ('save_report','disc_launch_failure_report','startup_report_save_mounted')) + r'''
 static void reset(void) {
     memset(lines,0,sizeof(lines));memset(report,0,sizeof(report));memset(saved,0,sizeof(saved));
-    connects=disconnects=saves=forgets=observations=line_count=0;
+    connects=disconnects=saves=forgets=observations=line_head=line_count=0;
     log_truncated=cancel_requested=saving_report=dma_degraded=locked=connected=false;
     request_new_stop=optical_owned=files_open=false;busy=connect_ok=true;returned=KUI_REPORT_SAVED;
 }
@@ -109,6 +116,21 @@ static struct kui_app_status status(void) {
     strcpy(s.lines[1],"Last read: FAD 549158, 1 sector(s)");return s;
 }
 int main(void) {
+    reset();
+    for(unsigned i=0;i<LOG_LINES;i++)kui_log("%04u",i);
+    assert(line_count==LOG_LINES && !log_truncated);
+    char expected[LOG_LINES*5+1];
+    for(unsigned i=0;i<LOG_LINES+3;i++) {
+        kui_log("%04u",i+LOG_LINES);
+        if(i>=3)snprintf(expected+5*(i-3),6,"%04u\n",i+LOG_LINES);
+    }
+    assert(line_count==LOG_LINES && log_truncated);
+    /* Each report logs its own completion after freezing the body. */
+    startup_report_save_mounted();
+    assert(strstr(saved,expected) && strstr(saved,"(RAM log truncated)"));
+    save_report("manual","test",false);
+    assert(strstr(saved,"Log truncated: YES") && strstr(saved,expected+5));
+    assert(strstr(saved,"\nStartup report saved: /KUI/startup.txt\n") && !locked);
     for(unsigned mask=0;mask<16u;mask++) {
         reset();struct kui_app_status s=status();
         s.complete=!!(mask&1u);s.passed=!!(mask&2u);s.stopped=!!(mask&4u);s.errors=!!(mask&8u);

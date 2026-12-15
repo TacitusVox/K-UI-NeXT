@@ -564,7 +564,7 @@ static enum kui_shell_page probe_handoff_failure_page(bool disc) {
 }
 #endif
 static char lines[LOG_LINES][LINE_BYTES];
-static unsigned line_count;
+static unsigned line_head,line_count;
 static bool log_truncated, busy, cancel_requested, saving_report;
 static unsigned pending;
 static char report[LOG_LINES * LINE_BYTES + 256];
@@ -621,6 +621,42 @@ void kui_capture_status(void *ctx,const struct kui_capture_progress *p) {
 }
 #endif
 
+/* The caller holds lock. Row zero is the oldest retained line. Both the
+ * index and line_head are below LOG_LINES, so at most one wrap is needed. */
+static char *log_row(unsigned index) {
+    unsigned slot=line_head+index;
+    return lines[slot<LOG_LINES?slot:slot-LOG_LINES];
+}
+
+static void append_log_locked(const char *text) {
+    size_t left=strlen(text);
+    do {
+        if(line_count==LOG_LINES) {
+            if(++line_head==LOG_LINES)line_head=0;
+            log_truncated=true;
+        } else ++line_count;
+        char *row=log_row(line_count-1u);
+        size_t bytes=left<LINE_BYTES?left:LINE_BYTES-1u;
+        memcpy(row,text,bytes);
+        row[bytes]=0;
+        text+=bytes;
+        left-=bytes;
+    } while(left);
+}
+
+/* Snapshot the visible rows before either renderer releases the lock. */
+static unsigned log_window_locked(unsigned *scroll,unsigned rows,char visible[][LINE_BYTES],const char *out[]) {
+    unsigned count=line_count<rows?line_count:rows;
+    unsigned maximum=line_count-count;
+    if(*scroll>maximum)*scroll=maximum;
+    unsigned first=maximum-*scroll;
+    for(unsigned i=0;i<count;i++) {
+        strcpy(visible[i],log_row(first+i));
+        out[i]=visible[i];
+    }
+    return count;
+}
+
 void kui_log(const char *format, ...) {
     char text[256];
     va_list args;
@@ -639,15 +675,7 @@ void kui_log(const char *format, ...) {
         disc_snapshot.state=KUI_DISC_IDENTITY_RESET_REQUIRED;
     }
 #endif
-    size_t size = strlen(text);
-    for(size_t pos = 0; pos < size || pos == 0; pos += LINE_BYTES - 1) {
-        if(line_count == LOG_LINES) {
-            log_truncated = true;
-            memmove(lines, lines + 1, (LOG_LINES - 1) * LINE_BYTES);
-            --line_count;
-        }
-        snprintf(lines[line_count++], LINE_BYTES, "%.*s", LINE_BYTES - 1, text + pos);
-    }
+    append_log_locked(text);
     mutex_unlock(&lock);
 }
 bool kui_cancelled(void) {
@@ -680,7 +708,7 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
             "SET; PIO remains usable; reboot to restore DMA":"not observed this boot");
 #endif
         for(unsigned i=0;i<line_count;i++)
-            used+=(size_t)snprintf(report+used,sizeof(report)-used,"%s\n",lines[i]);
+            used+=(size_t)snprintf(report+used,sizeof(report)-used,"%s\n",log_row(i));
         mutex_unlock(&lock);
         result=kui_report_save(report,used,path,kui_log,kui_cancelled);
         kui_sd_disconnect();
@@ -2552,9 +2580,10 @@ static void problem_report_freeze_locked(void) {
         KUI_BUILD_ID,log_truncated?"YES":"no");
     size_t used=n>0 && (size_t)n<sizeof(report)?(size_t)n:0u;
     for(unsigned i=0u;i<line_count;i++) {
-        size_t bytes=0u;while(bytes<LINE_BYTES && lines[i][bytes])++bytes;
+        const char *line=log_row(i);
+        size_t bytes=0u;while(bytes<LINE_BYTES && line[bytes])++bytes;
         if(bytes+1u>=sizeof(report)-used)break;
-        memcpy(report+used,lines[i],bytes);used+=bytes;report[used++]='\n';
+        memcpy(report+used,line,bytes);used+=bytes;report[used++]='\n';
     }
     report[used]=0;problem_report_log_bytes_pending=used;
 }
@@ -5090,17 +5119,11 @@ static void draw_boot(void) {
     struct kui_boot_view view={.build=KUI_BUILD_ID,.worker_available=boot_worker_available,
         .from_card=kui_storage_boot_from_card()};
     mutex_lock(&lock);
-    unsigned maximum=line_count>KUI_BOOT_LOG_ROWS?line_count-KUI_BOOT_LOG_ROWS:0;
-    if(boot_ui.scroll>maximum) boot_ui.scroll=maximum;
-    unsigned end=line_count-boot_ui.scroll;
-    unsigned first=end>KUI_BOOT_LOG_ROWS?end-KUI_BOOT_LOG_ROWS:0;
-    view.line_count=end-first;view.total_lines=line_count;
-    for(unsigned i=0;i<view.line_count;i++) {
-        strcpy(visible[i],lines[first+i]);view.lines[i]=visible[i];
-    }
+    view.line_count=log_window_locked(&boot_ui.scroll,KUI_BOOT_LOG_ROWS,visible,view.lines);
+    view.total_lines=line_count;
     view.busy=busy;view.cancelled=cancel_requested;
     if(busy) snprintf(status,sizeof(status),"%s",cancel_requested?"Stopping safely...":
-        saving_report?"Saving diagnostic report...":line_count?lines[line_count-1]:"Working...");
+        saving_report?"Saving diagnostic report...":line_count?log_row(line_count-1u):"Working...");
     else snprintf(status,sizeof(status),"%s",boot_notice);
     mutex_unlock(&lock);
     uint64_t now=timer_ms_gettime64();
@@ -5224,14 +5247,8 @@ static bool draw_shell_frame(bool force) {
         view.theme_picker_image=picker_visible;view.theme_picker_status=picker_status;
     }
     mutex_lock(&lock);
-    unsigned max_scroll = line_count > KUI_SHELL_LOG_ROWS ? line_count - KUI_SHELL_LOG_ROWS : 0;
-    if(shell.scroll > max_scroll) shell.scroll = max_scroll;
-    unsigned end = line_count - shell.scroll;
-    unsigned first = end > KUI_SHELL_LOG_ROWS ? end - KUI_SHELL_LOG_ROWS : 0;
-    for(unsigned i = first; i < end; ++i) {
-        strcpy(visible[i - first], lines[i]); log_rows[i - first] = visible[i - first];
-    }
-    view.log_count = end - first; view.total_log_lines = line_count;
+    view.log_count=log_window_locked(&shell.scroll,KUI_SHELL_LOG_ROWS,visible,log_rows);
+    view.total_log_lines=line_count;
     view.log_truncated = log_truncated;
     test_progress=storage_test_progress;
     view.storage_test_progress=storage_test_running?&test_progress:NULL;
@@ -5592,9 +5609,10 @@ static void startup_report_save_mounted(void) {
         "Earlier CD bootstrap/firmware logs are not carried across execution.\n",KUI_BUILD_ID);
     bool clipped=false;
     for(unsigned i=0;i<line_count;i++) {
-        size_t bytes=strlen(lines[i]);
+        const char *line=log_row(i);
+        size_t bytes=strlen(line);
         if(bytes+used+80u>=limit) {clipped=true;break;}
-        memcpy(report+used,lines[i],bytes);used+=bytes;report[used++]='\n';
+        memcpy(report+used,line,bytes);used+=bytes;report[used++]='\n';
     }
     used+=(size_t)snprintf(report+used,limit-used,"--- End startup record%s ---\n",
         clipped || log_truncated?" (RAM log truncated)":"");
