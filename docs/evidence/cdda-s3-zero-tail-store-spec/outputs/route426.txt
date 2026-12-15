@@ -1,0 +1,20 @@
+# route_run.sh (A1's check 4: SDP=1, rounds 2's, 1b's and 3's switches) on the 426 with reader 75805fbde542: the 04cab01c tree, then the prototype (s3)
+== A: A1's check4-route-E-a1.jsonl (K-UI 24e67e824a4c); B: base (3d5c65a6d0dbaddfd35ff4b8f71bc18cc2798fd49f2f8867625fc8412309b9c6)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0
+== A: A1's check4-route-E-a1.jsonl (K-UI 24e67e824a4c); B: s3 (3d5c65a6d0dbaddfd35ff4b8f71bc18cc2798fd49f2f8867625fc8412309b9c6)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0
+base and s3 outputs: byte-identical
+# route_run.sh (A1's check 4: SDP=1, rounds 2's, 1b's and 3's switches) on the 426 with reader 75805fbde542: the 04cab01c tree, then the prototype (s23)
+== A: A1's check4-route-E-a1.jsonl (K-UI 24e67e824a4c); B: base (3d5c65a6d0dbaddfd35ff4b8f71bc18cc2798fd49f2f8867625fc8412309b9c6)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0
+== A: A1's check4-route-E-a1.jsonl (K-UI 24e67e824a4c); B: s23 (3d5c65a6d0dbaddfd35ff4b8f71bc18cc2798fd49f2f8867625fc8412309b9c6)
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0
+base and s23 outputs: byte-identical

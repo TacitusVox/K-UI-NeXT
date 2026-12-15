@@ -1,0 +1,22 @@
+== base: runtime.kui 3897980 bytes (+0), payload CRC32 ae031f93
+  .text 8C010000 to 8C21DFC0, 2154432 bytes (+0); .init at 8C21E000; 64 bytes left below 8C21E000
+  LOAD 8C010000 filesz 3B6004 memsz 3B6004 [.text .init .fini .rodata .eh_frame]
+  LOAD 8C3C6084 filesz 0019B8 memsz 42BF40 [.ctors .dtors .data .got .bss]
+  read-only and data growth +0 bytes; runtime.kui growth +0 = equal
+  payload 3897916 of 4,194,304 (296388 left); memory 8265668 of 8,388,608 (122940 left)
+== s3: runtime.kui 3906220 bytes (+8240), payload CRC32 2ab799d5
+  .text 8C010000 to 8C21E400, 2155520 bytes (+1088); .init at 8C220000; crosses 8C21E000
+  LOAD 8C010000 filesz 20E400 memsz 20E400 [.text]
+  LOAD 8C220000 filesz 1A8034 memsz 1A8034 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C80B4 filesz 0019B8 memsz 42BF50 [.ctors .dtors .data .got .bss]
+  read-only and data growth +48 bytes; runtime.kui growth +8240 = 8192 + 48: one 8 KiB step
+  room for code below 8C220000: 7168 bytes
+  payload 3906156 of 4,194,304 (288148 left); memory 8273924 of 8,388,608 (114684 left)
+== s2+s3: runtime.kui 3906220 bytes (+8240), payload CRC32 ab99f922
+  .text 8C010000 to 8C21E4E0, 2155744 bytes (+1312); .init at 8C220000; crosses 8C21E000
+  LOAD 8C010000 filesz 20E4E0 memsz 20E4E0 [.text]
+  LOAD 8C220000 filesz 1A8034 memsz 1A8034 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C80B4 filesz 0019B8 memsz 42BF50 [.ctors .dtors .data .got .bss]
+  read-only and data growth +48 bytes; runtime.kui growth +8240 = 8192 + 48: one 8 KiB step
+  room for code below 8C220000: 6944 bytes
+  payload 3906156 of 4,194,304 (288148 left); memory 8273924 of 8,388,608 (114684 left)
