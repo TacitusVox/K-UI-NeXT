@@ -1,0 +1,45 @@
+== US 1ST_READ.BIN sha256 6534c7c7..da56, 815104 bytes
+  PASS the program the diagnosis read
+  PASS 'engines.kat' at 8C088990: loaded at 8C064C5E, then bsr 8C063D60
+  PASS 'drivers.kat' at 8C08899C: loaded at 8C064C64, then bsr 8C063D60
+  PASS 'shell.kat' at 8C0889A8: loaded at 8C064C6C, then bsr 8C063D60
+  PASS loader 8C063D60: size 8C074A50; heap 8C073840 with r6=32 (mov #32,r6) r7=2 (mov #2,r7); load 8C074944
+  PASS the heap routine names the audio heap ("amHeapAlloc - audio heap ...", 8C08A600)
+  PASS callback 8C0635C0: operation 1 (cmp/eq #1) -> bsr 8C063790
+  PASS read 8C063790: refuses a buffer with (buffer & 31) != 0 (mov #31,r2; tst r12,r2; bf)
+  PASS read 8C063790: whole sectors straight into the buffer through 8C0A8E5E
+  PASS library read 8C0A8E5E: (buffer & 31) == 0 -> bsr 8C0A8FC4
+  PASS aligned path: the transfer mode is the handle halfword +78 (mov #78,r0; mov.w @(r0,r14),r7) at 8C0A9042
+  PASS open 8C0A8400 copies the default halfword 8C0CD540 = 1 into the handle
+  PASS setter 8C0A8E44 writes the handle halfword +78
+  PASS no literal and no bsr names the setter 8C0A8E44 (0 found)
+  PASS builder 8C0B5B06: mov r6,r13; mode 1 -> command 17, buffer & 1FFFFFFF; mode 0 -> command 16, buffer | A0000000
+  PASS the library string "can't read an asset into aica memory using gdfs" is present
+  ENGINES.KAT LBA 461818, 869152 bytes: 424 whole sectors (868352 bytes) by one read, tail 800 by the game's CPU
+  DRIVERS.KAT LBA 461647, 349048 bytes: 170 whole sectors (348160 bytes) by one read, tail 888 by the game's CPU
+  SHELL.KAT   LBA 548426, 359624 bytes: 175 whole sectors (358400 bytes) by one read, tail 1224 by the game's CPU
+  the three: 1577824 bytes; from 00830040 they end below 009B13A0
+  PASS all three, unpadded, lie below the survey window 009F4000
+== PAL 1ST_READ.BIN sha256 3ef48a63..595d, 840576 bytes
+  PASS the program the diagnosis read
+  PASS 'engines.kat' at 8C08DC90: loaded at 8C06847E, then bsr 8C067580
+  PASS 'drivers.kat' at 8C08DC9C: loaded at 8C068484, then bsr 8C067580
+  PASS 'shell.kat' at 8C08DCA8: loaded at 8C06848C, then bsr 8C067580
+  PASS loader 8C067580: size 8C078F90; heap 8C077D80 with r6=32 (mov #32,r6) r7=2 (mov #2,r7); load 8C078E84
+  PASS the heap routine names the audio heap ("amHeapAlloc - audio heap ...", 8C08F924)
+  PASS callback 8C066DE0: operation 1 (cmp/eq #1) -> bsr 8C066FB0
+  PASS read 8C066FB0: refuses a buffer with (buffer & 31) != 0 (mov #31,r2; tst r12,r2; bf)
+  PASS read 8C066FB0: whole sectors straight into the buffer through 8C0AF1DE
+  PASS library read 8C0AF1DE: (buffer & 31) == 0 -> bsr 8C0AF344
+  PASS aligned path: the transfer mode is the handle halfword +78 (mov #78,r0; mov.w @(r0,r14),r7) at 8C0AF3C2
+  PASS open 8C0AE780 copies the default halfword 8C0D38C0 = 1 into the handle
+  PASS setter 8C0AF1C4 writes the handle halfword +78
+  PASS no literal and no bsr names the setter 8C0AF1C4 (0 found)
+  PASS builder 8C0BBE86: mov r6,r13; mode 1 -> command 17, buffer & 1FFFFFFF; mode 0 -> command 16, buffer | A0000000
+  PASS the library string "can't read an asset into aica memory using gdfs" is present
+  ENGINES.KAT LBA 461696, 869152 bytes: 424 whole sectors (868352 bytes) by one read, tail 800 by the game's CPU
+  DRIVERS.KAT LBA 461525, 349048 bytes: 170 whole sectors (348160 bytes) by one read, tail 888 by the game's CPU
+  SHELL.KAT   LBA 548413, 359624 bytes: 175 whole sectors (358400 bytes) by one read, tail 1224 by the game's CPU
+  the three: 1577824 bytes; from 00830040 they end below 009B13A0
+  PASS all three, unpadded, lie below the survey window 009F4000
+ALL PASS
