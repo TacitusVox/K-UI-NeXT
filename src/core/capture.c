@@ -861,6 +861,22 @@ static bool metadata_digest(const char *name,size_t limit,uint8_t digest[32],boo
     if(retain)job.text[at]=0;
     kui_sha256_digest(&hash,digest);return true;
 }
+/* The producer and the in-place repair verifier compare the same bytes. */
+static bool encode_gdi(size_t *used) {
+    *used=0;
+    if(!append(used,"%u\n",job.plan->count)) return false;
+    for(unsigned i=0;i<job.plan->count;i++) {
+        const struct kui_capture_track *t=&job.plan->tracks[i];uint32_t lba;
+        if(!kui_fad_to_lba(t->start,&lba) || !append(used,"%u %" PRIu32 " %" PRIu32 " %u track%02u.%s 0\n",
+            i+1,lba,t->control,saved_stride(i),i+1,saved_suffix(i))) return false;
+    }
+    return true;
+}
+static bool encode_cue(size_t *used) {
+    uint8_t modes[99]={0};
+    for(unsigned i=0;i<job.plan->count;i++) modes[i]=job.state.track[i].sector_mode;
+    return kui_capture_cue_encode(job.plan,modes,job.text,sizeof(job.text),used);
+}
 /* A finalized explicit in-place repair retains provenance in a receipt. It is
  * not permission to trust arbitrary metadata: every saved byte has already
  * been checked, the exact checkpoint/manifest/descriptor bytes are bound, and
@@ -897,16 +913,12 @@ static int repaired_metadata(bool require_verified) {
            (manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE && manifest.track[i].sector_mode!=job.state.track[i].sector_mode))return -1;
     }
     if(!metadata_digest(manifest.gdi,8192,digest,false) || memcmp(receipt+112,digest,32))return -1;
-    size_t used=0;if(!append(&used,"%u\n",job.plan->count))return -1;
-    for(unsigned i=0;i<job.plan->count;i++) {
-        const struct kui_capture_track *t=&job.plan->tracks[i];
-        if(!append(&used,"%u %" PRIu32 " %" PRIu32 " 2352 track%02u.%s 0\n",i+1,t->start-150,t->control,i+1,t->control==4?"bin":"raw"))return -1;
-    }
-    path_for(manifest.gdi);if(!matches_file(job.path,job.text,used))return -1;
+    size_t used;
+    path_for(manifest.gdi);
+    if(!encode_gdi(&used) || !matches_file(job.path,job.text,used))return -1;
     if(manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE) {
-        uint8_t modes[99]={0};for(unsigned i=0;i<job.plan->count;i++)modes[i]=job.state.track[i].sector_mode;
         if(!metadata_digest(manifest.cue,16384,digest,false) || memcmp(receipt+144,digest,32) ||
-           !kui_capture_cue_encode(job.plan,modes,job.text,sizeof(job.text),&used))return -1;
+           !encode_cue(&used))return -1;
         path_for(manifest.cue);if(!matches_file(job.path,job.text,used))return -1;
     } else for(unsigned i=144;i<176;i++)if(receipt[i])return -1;
     snprintf(job.gdi_name,sizeof(job.gdi_name),"%s",manifest.gdi);
@@ -930,119 +942,87 @@ static bool disc_manifest_fields(char out[80]) {
     if(emit)snprintf(out,80u,"  \"disc_number\":%u,\"disc_total\":%u,\n",job.disc_number,job.disc_total);
     return true;
 }
+/* Published manifests are compared byte-for-byte on Resume and Verify.
+ * Preserve key order, spacing and the original hash fields for each schema. */
+static bool manifest_header(size_t *used,const char *disc_fields) {
+    const char *profile=kui_capture_profile_name(job.plan);
+    if(direct_cooked()) {
+        return append(used,"{\n  \"schema\":3,\"complete\":true,\"saved_data_verified\":true,\n"
+            "  \"profile\":\"gdi-direct2048-rawaudio-v1\",\"optical_profile\":\"%s\",\n"
+            "  \"identity\":\"%s\",\"capture_build\":\"%s\",\"title\":\"%s\",\n%s"
+            "  \"output_format\":\"gdi_direct_2048\",\"gdi_file\":\"%s\",\"crc_only\":%s,\n"
+            "  \"hash_scope\":\"saved payload bytes; raw catalogue comparison unavailable\",\n",
+            profile,job.identity,job.state.build,job.title,disc_fields,job.gdi_name,job.state.crc_only?"true":"false");
+    }
+    /* Schema 2 records a CRC, with no claim about the current readback. */
+    if(!append(used,"{\n  %s\n  \"profile\":\"%s\",\"identity\":\"%s\",\n  \"capture_build\":\"%s\",\n"
+               "  \"title\":\"%s\",\"sector_bytes\":2352,%s\n%s",
+               job.state.crc_only?"\"schema\":2,\"complete\":true,\"hashes\":[\"crc32\"],":
+                                  "\"schema\":1,\"complete\":true,\"saved_data_verified\":true,",
+               profile,job.identity,job.state.build,job.title,
+               job.state.crc_only?"":"\"reference\":\"not compared\",",disc_fields)) return false;
+    if(job.state.format==KUI_CAPTURE_FORMAT_BIN_CUE)
+        return append(used,"  \"output_format\":\"bin_cue\",\"cue_file\":\"%s\",\n  \"gdi_file\":\"%s\",\n",
+                      job.output_name,job.gdi_name);
+    if(derivative()) {
+        char sha[65];
+        kui_hex(job.exported.sha256,32,sha);
+        return append(used,
+            "  \"output_format\":\"%s\",\"output_file\":\"%s\",\"gdi_file\":\"%s\",\n"
+            "  \"output_bytes\":%" PRIu64 ",\"output_crc32\":\"%08" PRIx32 "\",\"output_sha256\":\"%s\",\n"
+            "  \"output_logical_bytes\":%" PRIu64 ",\"output_data_track\":%u,\n",
+            kui_capture_format_key(job.state.format),job.output_name,job.gdi_name,
+            job.exported.bytes,job.exported.crc32,sha,job.exported.logical_bytes,job.exported.data_track);
+    }
+    return !job.named_output || append(used,"  \"gdi_file\":\"%s\",\n",job.gdi_name);
+}
+
+static bool manifest_track(size_t *used,unsigned i) {
+    const struct kui_capture_track *t=&job.plan->tracks[i];
+    if(!append(used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
+        ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
+        ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\"",
+        i+1,t->session,t->control,t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,saved_suffix(i))) return false;
+    if(direct_cooked() && !append(used,",\"sector_bytes\":%u",saved_stride(i))) return false;
+    if(!append(used,",\"bytes\":%" PRIu64 ",\"crc32\":\"%08" PRIx32 "\"",
+               (uint64_t)job.state.track[i].sectors*saved_stride(i),job.state.track[i].crc32)) return false;
+    /* Schema 3 retains a zeroed SHA field even for CRC-only direct output. */
+    if(!job.state.crc_only || direct_cooked()) {
+        char sha[65];
+        kui_hex(job.state.track[i].sha256,32,sha);
+        if(!append(used,",\"sha256\":\"%s\"",sha)) return false;
+    }
+    if(job.state.format!=KUI_CAPTURE_FORMAT_GDI &&
+       !append(used,",\"sector_mode\":%u",job.state.track[i].sector_mode)) return false;
+    return append(used,"}%s\n",i+1==job.plan->count?"":",");
+}
 static bool final_metadata(bool create) {
-    int repaired=repaired_metadata(true);if(repaired<0) {job.ops->log("Finalized in-place repair receipt/metadata mismatch; source preserved");return false;}
+    if((!job.state.crc_only || direct_cooked() || derivative()) && !job.verified) {
+        job.ops->log("Output requires full saved-byte readback");
+        return false;
+    }
+    int repaired=repaired_metadata(true);
+    if(repaired<0) {
+        job.ops->log("Finalized in-place repair receipt/metadata mismatch; source preserved");
+        return false;
+    }
     if(repaired>0)return true;
     char disc_fields[80];if(!disc_manifest_fields(disc_fields))return false;
-    size_t used=0;
-    if(!append(&used,"%u\n",job.plan->count)) return false;
-    for(unsigned i=0;i<job.plan->count;i++) {
-        const struct kui_capture_track *t=&job.plan->tracks[i];uint32_t lba;
-        if(!kui_fad_to_lba(t->start,&lba) || !append(&used,"%u %" PRIu32 " %" PRIu32 " %u track%02u.%s 0\n",
-            i+1,lba,t->control,saved_stride(i),i+1,saved_suffix(i))) return false;
-    }
-    if(!publish(job.gdi_name,used,create)) return false;
+    size_t used;
+    if(!encode_gdi(&used) || !publish(job.gdi_name,used,create)) return false;
     if(job.state.format==KUI_CAPTURE_FORMAT_BIN_CUE) {
-        uint8_t modes[99]={0};
-        for(unsigned i=0;i<job.plan->count;i++) modes[i]=job.state.track[i].sector_mode;
-        if(!kui_capture_cue_encode(job.plan,modes,job.text,sizeof(job.text),&used) ||
-           !publish(job.output_name,used,create)) return false;
+        if(!encode_cue(&used) || !publish(job.output_name,used,create)) return false;
     } else if(derivative()) {
-        char reason[160];
-        if(!job.verified) {job.ops->log("Exported output requires full raw-track readback");return false;}
-        if(!kui_capture_export_preflight(job.plan,&job.state,job.state.format,reason,sizeof(reason))) {
-            job.ops->log("%s export refused: %s",kui_capture_format_name(job.state.format),reason);return false;
-        }
         if(kui_capture_export_file(job.plan,&job.state,job.ops,job.dir,job.output_name,create,&job.exported)!=KUI_EXPORT_COMPLETE)
             return false;
     }
     used=0;
-    if(direct_cooked()) {
-        if(!job.verified) {job.ops->log("Direct 2048 output requires full saved-byte readback");return false;}
-        if(!append(&used,"{\n  \"schema\":3,\"complete\":true,\"saved_data_verified\":true,\n"
-            "  \"profile\":\"gdi-direct2048-rawaudio-v1\",\"optical_profile\":\"%s\",\n"
-            "  \"identity\":\"%s\",\"capture_build\":\"%s\",\"title\":\"%s\",\n%s"
-            "  \"output_format\":\"gdi_direct_2048\",\"gdi_file\":\"%s\",\"crc_only\":%s,\n"
-            "  \"hash_scope\":\"saved payload bytes; raw catalogue comparison unavailable\",\n"
-            "  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n",
-            kui_capture_profile_name(job.plan),job.identity,job.state.build,job.title,disc_fields,job.gdi_name,job.state.crc_only?"true":"false"))return false;
-        for(unsigned i=0;i<job.plan->count;i++) {
-            const struct kui_capture_track *t=&job.plan->tracks[i];char sha[65];kui_hex(job.state.track[i].sha256,32,sha);
-            if(!append(&used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
-                ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
-                ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\",\"sector_bytes\":%u,\"bytes\":%" PRIu64
-                ",\"crc32\":\"%08" PRIx32 "\",\"sha256\":\"%s\",\"sector_mode\":%u}%s\n",
-                i+1,t->session,t->control,t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,saved_suffix(i),saved_stride(i),
-                (uint64_t)job.state.track[i].sectors*saved_stride(i),job.state.track[i].crc32,sha,job.state.track[i].sector_mode,
-                i+1==job.plan->count?"":","))return false;
-        }
-        return append(&used,"  ]\n}\n") && publish("manifest.json",used,create);
-    }
-    char descriptor[768]={0};
-    if(job.state.format==KUI_CAPTURE_FORMAT_BIN_CUE)
-        snprintf(descriptor,sizeof(descriptor),"  \"output_format\":\"bin_cue\",\"cue_file\":\"%s\",\n  \"gdi_file\":\"%s\",\n",
-            job.output_name,job.gdi_name);
-    else if(derivative()) {
-        char sha[65];kui_hex(job.exported.sha256,32,sha);
-        snprintf(descriptor,sizeof(descriptor),
-            "  \"output_format\":\"%s\",\"output_file\":\"%s\",\"gdi_file\":\"%s\",\n"
-            "  \"output_bytes\":%" PRIu64 ",\"output_crc32\":\"%08" PRIx32 "\",\"output_sha256\":\"%s\",\n"
-            "  \"output_logical_bytes\":%" PRIu64 ",\"output_data_track\":%u,\n",
-            job.state.format==KUI_CAPTURE_FORMAT_CSO?"cso":job.state.format==KUI_CAPTURE_FORMAT_ZSO?"zso":
-                job.state.format==KUI_CAPTURE_FORMAT_GDI_2048?"gdi_2048":"chd",
-            job.output_name,job.gdi_name,job.exported.bytes,job.exported.crc32,sha,
-            job.exported.logical_bytes,job.exported.data_track);
-    }
-    else if(job.named_output)
-        snprintf(descriptor,sizeof(descriptor),"  \"gdi_file\":\"%s\",\n",job.gdi_name);
-    /* Schema 1 (SHA-256 jobs) promises a passed console read-back, so it is only
-     * written after one. Schema 2 (CRC-only jobs) states facts about the content
-     * and makes no verification claim: how a run verified belongs in its report,
-     * and a claim in the manifest could never be upgraded by a later Verify, since
-     * published metadata is never overwritten. */
-    if(job.state.crc_only) {
-        if(!append(&used,"{\n  \"schema\":2,\"complete\":true,\"hashes\":[\"crc32\"],\n"
-            "  \"profile\":\"%s\",\"identity\":\"%s\",\n  \"capture_build\":\"%s\",\n"
-            "  \"title\":\"%s\",\"sector_bytes\":2352,\n%s%s"
-            "  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n",
-            kui_capture_profile_name(job.plan),job.identity,job.state.build,job.title,disc_fields,descriptor)) return false;
-        for(unsigned i=0;i<job.plan->count;i++) {
-            const struct kui_capture_track *t=&job.plan->tracks[i];
-            char mode[32]={0};
-            if(job.state.format!=KUI_CAPTURE_FORMAT_GDI)
-                snprintf(mode,sizeof(mode),",\"sector_mode\":%u",job.state.track[i].sector_mode);
-            if(!append(&used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
-                ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
-                ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\",\"bytes\":%" PRIu64
-                ",\"crc32\":\"%08" PRIx32 "\"%s}%s\n",i+1,t->session,t->control,
-                t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,t->control==4?"bin":"raw",
-                (uint64_t)job.state.track[i].sectors*KUI_RAW_BYTES,job.state.track[i].crc32,
-                mode,i+1==job.plan->count?"":",")) return false;
-        }
-        if(!append(&used,"  ]\n}\n")) return false;
-        return publish("manifest.json",used,create);
-    }
-    if(!append(&used,"{\n  \"schema\":1,\"complete\":true,\"saved_data_verified\":true,\n"
-        "  \"profile\":\"%s\",\"identity\":\"%s\",\n  \"capture_build\":\"%s\",\n"
-        "  \"title\":\"%s\",\"sector_bytes\":2352,\"reference\":\"not compared\",\n%s%s"
-        "  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n",
-        kui_capture_profile_name(job.plan),job.identity,job.state.build,job.title,disc_fields,descriptor)) return false;
-    for(unsigned i=0;i<job.plan->count;i++) {
-        const struct kui_capture_track *t=&job.plan->tracks[i];char sha[65];
-        char mode[32]={0};
-        if(job.state.format!=KUI_CAPTURE_FORMAT_GDI)
-            snprintf(mode,sizeof(mode),",\"sector_mode\":%u",job.state.track[i].sector_mode);
-        kui_hex(job.state.track[i].sha256,32,sha);
-        if(!append(&used,"    {\"number\":%u,\"session\":%" PRIu32 ",\"control\":%" PRIu32
-            ",\"start_fad\":%" PRIu32 ",\"end_fad\":%" PRIu32 ",\"toc_end_fad\":%" PRIu32
-            ",\"excluded_tail_sectors\":%" PRIu32 ",\"file\":\"track%02u.%s\",\"bytes\":%" PRIu64
-            ",\"crc32\":\"%08" PRIx32 "\",\"sha256\":\"%s\"%s}%s\n",i+1,t->session,t->control,
-            t->start,t->end,t->toc_end,t->toc_end-t->end,i+1,t->control==4?"bin":"raw",
-            (uint64_t)job.state.track[i].sectors*KUI_RAW_BYTES,job.state.track[i].crc32,sha,
-            mode,i+1==job.plan->count?"":",")) return false;
-    }
-    if(!append(&used,"  ]\n}\n")) return false;
-    return publish("manifest.json",used,create);
+    if(!manifest_header(&used,disc_fields) ||
+       !append(&used,"  \"audio\":\"raw drive bytes; no offset/subchannel correction\",\n  \"tracks\":[\n"))
+        return false;
+    for(unsigned i=0;i<job.plan->count;i++)
+        if(!manifest_track(&used,i)) return false;
+    return append(&used,"  ]\n}\n") && publish("manifest.json",used,create);
 }
 static bool enough_space(FATFS *fs) {
     DWORD clusters;FATFS *mounted;
