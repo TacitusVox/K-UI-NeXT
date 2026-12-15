@@ -238,3 +238,12 @@ The reading table is the archive's README:
   (the result is recorded with the rerun).
 - The unchanged standalone SDK scope test ran on a standalone stage built
   at commit 2 with a check label (no standalone reader is delivered).
+
+## Console result and acceptance (15 December 2026)
+
+One launch per game on reader `713ffc33dbcf` with K-UI `5e555cf70a86`.
+COLD 40: Dave Mirra PAL about 18 s to about 2 s (its game 16 s sooner),
+F1 Racing Championship PAL about 5 s to about 1 s, Suzuki Alstare PAL about
+1 s; the control Vigilante 8 PAL read `00000121` and timed as before.
+[Console evidence](evidence/cdda-s5-cached-route-bind/console-2026-12-14/README.md).
+The owner: "Accept S5 and spec". **Accepted 15 December.**

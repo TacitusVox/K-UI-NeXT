@@ -128,6 +128,25 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, fix S5: the cached route bind on the console 14 December, 713ffc33dbcf with K-UI 5e555cf70a86, 2026-12-15
+
+Four launches on the CD music reader `713ffc33dbcf` with S2's K-UI
+`5e555cf70a86` ([delivery](cdda-s5-cached-route-bind-delivery.md),
+[console evidence](evidence/cdda-s5-cached-route-bind/console-2026-12-14/README.md)).
+Baseline: the S2 run (same K-UI, S1's reader `84b6a23bde6c`). CD music On,
+Background New (X), one launch per game. Under `TOY_ROUTE_BIND_CACHED` the
+late route bind's discovery and finder run in a guarded cached scope when
+CCR reads 0. **COLD 40 took about 2 s instead of about 18 s on Dave Mirra
+(PAL), which reached its game 16 s sooner; about 1 s instead of about 5 s
+on F1 Racing Championship (PAL); about 1 s on Suzuki Alstare (PAL), first
+measured.** Each read `COLD 40 CCR 00000000`. The control, Vigilante 8:
+Second Offense (PAL), read `00000121` and timed as before. Not run: music
+and play past the intros; the independent read of `713ffc33`. The owner:
+"Accept S5 and spec". **The CD music reader `713ffc33dbcf` with K-UI
+`5e555cf70a86` is accepted for the cached route bind; every title accepted
+on S1's reader `84b6a23bde6c` keeps that acceptance, and S5 is carried into
+the next combining build.**
+
 ## K-UI, fix S2: the prefix SHA from the whole-file pass on the console 14 December, 5e555cf70a86 with the CD music reader 84b6a23bde6c, 2026-12-15
 
 Four launches on K-UI `5e555cf70a86` with S1's CD music reader
