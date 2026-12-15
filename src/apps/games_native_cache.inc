@@ -520,7 +520,29 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
                 }
 #endif
             }
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+            /* Try the prefix record before the ordinary keys. Failed
+             * replays fall through to the same cold path as a miss. */
+            else if(zero_tail && kui_vmu_native_heap_start_row_whole(map->boot_bytes)) {
+                static const uint32_t rules[]={0u,KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+                    KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+                for(unsigned r=0;r<(layout_unaligned?5u:3u);r++) {
+                    uint8_t tail_key[32];
+                    native_repeat_key(row_key,image_hash,map,package,dual,true,true,rules[r],false);
+                    native_repeat_tail_key(tail_key,row_key);
+                    if(!native_repeat_read(repeat,tail_key,boot,map,package,dual,&image_marks,image_hash,work))
+                        continue;
+                    if(!kui_vmu_native_heap_start_row_prefix(map->boot_bytes,work->resolution.driver.image_sha256,
+                        work->resolution.driver.image_bytes)) continue;
+                    proof=hit=tail_row=true;
+                    layout_rule=rules[r];
+                    break;
+                }
+            }
+            if(!row_image && !hit)
+#else
             if(!row_image)
+#endif
 #endif
             hit=native_repeat_read(repeat,repeat_key,boot,map,package,dual,&image_marks,image_hash,work);
 #if KUI_NATIVE_EXIT_RULES
@@ -601,6 +623,10 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
             if(hit) {
                 kui_smash_launch_timing_metric(KUI_SMASH_UI_PROGRAM_BYTES,work->resolution.driver.image_bytes);
                 kui_smash_launch_timing_metric(KUI_SMASH_UI_CACHE_HIT,1u);
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+                if(log && tail_row)log("Native reader: reviewed zero tail; executable %u of %u bytes",
+                    (unsigned)work->resolution.driver.image_bytes,(unsigned)map->boot_bytes);
+#endif
                 if(log)log("Native reader mapping: reused proof for the verified executable and reader");
                 goto admit;
             }
@@ -951,7 +977,9 @@ admit:
         if(repeat && !hit && !allow_persistent_cache && !(allocator && layout_rule) &&
            !(controller && (start_row || allocator || layout_rule)) &&
            !(record107 && (start_row || allocator || layout_rule || controller || wrapper))
-#if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+           && (!tail_row || start_row)
+#elif defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
            /* Nor a zero-tail row's (round 1 spec 3.5): the row keys are
             * asked by the whole file's SHA-256, and its row lists the
             * prefix's. */
@@ -963,7 +991,12 @@ admit:
 #endif
             /* A row record goes under its row key, with its layout rule
              * where it has one (docs/cdda-f1-pool-table.md, 7.4). */
-            if(start_row)native_repeat_key(row_key,image_hash,map,package,dual,true,true,layout_rule,false);
+            if(start_row) {
+                native_repeat_key(row_key,image_hash,map,package,dual,true,true,layout_rule,false);
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+                if(tail_row)native_repeat_tail_key(row_key,row_key);
+#endif
+            }
             else if(allocator)native_repeat_key(heap_v201_key,image_hash,map,package,dual,proof,false,0u,true);
             else if(layout_rule)native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rule,false);
 #if NATIVE_REPEAT_EARLY_SDK

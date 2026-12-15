@@ -203,6 +203,12 @@ bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t lo
 #else
 bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
 #endif
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+/* A whole size only selects candidates. A replay must match both sizes
+ * and the executable digest in the same reviewed row. */
+bool kui_vmu_native_heap_start_row_whole(size_t n);
+bool kui_vmu_native_heap_start_row_prefix(size_t whole,const uint8_t sha256[32],size_t bytes);
+#endif
 #endif
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
 /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as

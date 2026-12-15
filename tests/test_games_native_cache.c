@@ -128,6 +128,8 @@ typedef struct {size_t fsize;unsigned fattrib;char fname[256];} FILINFO;
 typedef struct {unsigned node;size_t at;} FIL;
 struct fake_node {char path[128];uint8_t data[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES+64u];size_t size;bool directory,exists;};
 static struct fake_node disk[20];
+/* Twelve standard lookups plus up to five zero-tail keys. */
+enum {GMCACHE_NAMES=20};
 static struct {
     const uint8_t *boot;size_t bytes;unsigned reads,opens,closed,writes,syncs,renames,unlinks,builds,replays,logs;
     unsigned cancel_checks,cancel_at,allocation_at,allocation_also,allocations,stats,mkdirs;
@@ -173,7 +175,7 @@ static struct {
      * a syMalloc 1.01 allocator (and needs the data-word proof beside
      * them), and whether the builder was handed the pd 1.07 flag. */
     bool pd107,pd107_proof,pd107_seen,pd107_exit21,pd107_wrapper;
-    unsigned gmcache_stats;char gmcache[16][120];bool gmcache_frozen;
+    unsigned gmcache_stats;char gmcache[GMCACHE_NAMES][120];bool gmcache_frozen;
     /* K2: the names the listing answered without the card. */
     unsigned gmcache_skipped;size_t gmcache_read_bytes;
 } io;
@@ -219,7 +221,7 @@ static unsigned node_add(const char *path,bool directory) {
 static FRESULT f_stat(const char *path,FILINFO *out) {
     ++io.stats;
     if(!strncmp(path,"0:/KUI/GMCACHE/",15u) && !io.gmcache_frozen) {
-        if(io.gmcache_stats<16u)snprintf(io.gmcache[io.gmcache_stats],sizeof(io.gmcache[0]),"%s",path);
+        if(io.gmcache_stats<GMCACHE_NAMES)snprintf(io.gmcache[io.gmcache_stats],sizeof(io.gmcache[0]),"%s",path);
         ++io.gmcache_stats;
     }
     int n=node_find(path);if(n<0) return FR_NO_FILE;
@@ -318,7 +320,7 @@ static void fixture_repeat_skipped(const uint8_t key[32]) {
     snprintf(path,sizeof(path),"0:/KUI/GMCACHE/%s.nvr",hex);
     CHECK(node_find(path)<0);
     if(!io.gmcache_frozen) {
-        if(io.gmcache_stats<16u)snprintf(io.gmcache[io.gmcache_stats],sizeof(io.gmcache[0]),"%s",path);
+        if(io.gmcache_stats<GMCACHE_NAMES)snprintf(io.gmcache[io.gmcache_stats],sizeof(io.gmcache[0]),"%s",path);
         ++io.gmcache_stats;
     }
     ++io.gmcache_skipped;
@@ -642,8 +644,8 @@ static void *fixture_malloc(size_t bytes) {
  * the authored program's, where the test says so. */
 static bool fixture_start_row_image(const uint8_t sha256[32],uint32_t bytes) {
     uint8_t expected[32];
-    if(!io.start_row || !sha256 || bytes!=io.bytes)return false;
-    digest(io.boot,io.bytes,expected);return !memcmp(expected,sha256,32u);
+    if(!io.start_row || !sha256 || bytes!=(io.zero_tail_prefix?io.zero_tail_prefix:io.bytes))return false;
+    digest(io.boot,bytes,expected);return !memcmp(expected,sha256,32u);
 }
 #define kui_vmu_native_heap_start_row_image fixture_start_row_image
 #if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
@@ -678,6 +680,18 @@ static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address
     *out=io.zero_tail_prefix;return true;
 }
 #define kui_vmu_native_heap_start_row_extent fixture_start_row_extent
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+static bool fixture_start_row_whole(size_t n) {
+    if(!io.authored_resolution)return kui_vmu_native_heap_start_row_whole(n);
+    return io.zero_tail_prefix && io.bytes==n;
+}
+static bool fixture_start_row_prefix(size_t n,const uint8_t sha256[32],size_t bytes) {
+    if(!io.authored_resolution)return kui_vmu_native_heap_start_row_prefix(n,sha256,bytes);
+    return fixture_start_row_whole(n) && bytes==io.zero_tail_prefix && fixture_start_row_image(sha256,bytes);
+}
+#define kui_vmu_native_heap_start_row_whole fixture_start_row_whole
+#define kui_vmu_native_heap_start_row_prefix fixture_start_row_prefix
+#endif
 #endif
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
@@ -725,6 +739,8 @@ static bool fixture_restart_direct_image(const uint8_t sha256[32],uint32_t bytes
 #undef kui_vmu_native_program_extent
 #undef kui_vmu_native_heap_start_row_image
 #undef kui_vmu_native_heap_start_row_extent
+#undef kui_vmu_native_heap_start_row_whole
+#undef kui_vmu_native_heap_start_row_prefix
 #undef kui_native_sdk_sci_late_row
 #undef kui_vmu_native_heap_restart_direct_image
 
@@ -1997,13 +2013,13 @@ static bool stored_row_at(const uint8_t *boot,size_t bytes,uint32_t rule) {
 static bool row_key_asked(const uint8_t *boot,size_t bytes) {
     for(uint32_t rule=0u;rule<=4u;rule++) {
         char path[120];row_key_path(path,boot,bytes,rule);
-        for(unsigned i=0;i<io.gmcache_stats && i<16u;i++)if(!strcmp(io.gmcache[i],path))return true;
+        for(unsigned i=0;i<io.gmcache_stats && i<GMCACHE_NAMES;i++)if(!strcmp(io.gmcache[i],path))return true;
     }
     return false;
 }
 /* Every lookup of the launch was of a row key. */
 static bool only_row_keys_asked(const uint8_t *boot,size_t bytes) {
-    CHECK(io.gmcache_stats<=16u);
+    CHECK(io.gmcache_stats<=GMCACHE_NAMES);
     for(unsigned i=0;i<io.gmcache_stats;i++) {
         bool row=false;
         for(uint32_t rule=0u;rule<=4u && !row;rule++) {
@@ -2039,12 +2055,12 @@ static enum native_cache_result row_launch(const uint8_t *boot,size_t bytes,uint
 }
 /* The card's lookups of one fresh launch of an ordinary or a proof program,
  * as the list of paths. */
-static unsigned card_reads(const uint8_t *boot,size_t bytes,bool proof_program,char paths[16][120]) {
+static unsigned card_reads(const uint8_t *boot,size_t bytes,bool proof_program,char paths[GMCACHE_NAMES][120]) {
     for(unsigned i=0;i<20u;i++)disk[i].exists=false;
     rule_module(boot,bytes,true,63u);
     const enum native_cache_result result=proof_program?proof_launch(boot,bytes,KUI_VMU_NATIVE_EXIT_FAMILY,false,0u):
         rule_launch(boot,bytes,0u,false,0u,true);
-    CHECK(result==NATIVE_CACHE_READY && io.gmcache_stats<=16u);
+    CHECK(result==NATIVE_CACHE_READY && io.gmcache_stats<=GMCACHE_NAMES);
     memcpy(paths,io.gmcache,sizeof(io.gmcache));
     return io.gmcache_stats;
 }
@@ -2108,7 +2124,7 @@ static void start_row_tests(void) {
      * switch on as with it off (which is today's K-UI), for an ordinary
      * program and one through the data-word proof. */
     for(unsigned kind=0;kind<2u;kind++) {
-        static char on[16][120],off[16][120];
+        static char on[GMCACHE_NAMES][120],off[GMCACHE_NAMES][120];
         const unsigned reads_on=card_reads(boot,sizeof(boot),kind!=0u,on);
         CHECK(io.rows_seen==(kind!=0u) || kind==0u);
         test_kui_start_rows=false;
@@ -2128,9 +2144,9 @@ static void start_row_tests(void) {
  * 3.5): an authored program of 1024 bytes whose row lists a 768-byte
  * prefix, its pool from the prefix's end. */
 enum {ZERO_TAIL_PREFIX=768u};
-static enum native_cache_result zero_tail_launch(const uint8_t *boot,size_t bytes,bool vmu_on) {
+static enum native_cache_result zero_tail_launch(const uint8_t *boot,size_t bytes,bool vmu_on,bool listed) {
     memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
-    io.proof_family=KUI_VMU_NATIVE_EXIT_FAMILY;io.zero_tail_prefix=ZERO_TAIL_PREFIX;
+    io.start_row=listed;io.proof_family=KUI_VMU_NATIVE_EXIT_FAMILY;io.zero_tail_prefix=ZERO_TAIL_PREFIX;
     io.forced_pool=load+ZERO_TAIL_PREFIX;io.forced_pool_bytes=0x400000u;
     memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
     struct native_repeat_record *pending=NULL;bool standalone=false;
@@ -2147,11 +2163,93 @@ static enum native_cache_result zero_tail_launch(const uint8_t *boot,size_t byte
         CHECK(!kui_vmu_native_resolution_cache_replay(boot,bytes,load,wire,1024u,pin,&out));
     } else CHECK(!pending && !memcmp(before,module,sizeof(module)));
     CHECK(!io.writes && !io.renames);
+    io.gmcache_frozen=true;
     if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
     CHECK(!cache_tree_touched() && (vmu_on || !io.vmu_path_lookups));
     return result;
 }
 static void tail_clear(void) {for(unsigned i=0;i<20u;i++)disk[i].exists=false;}
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && NATIVE_REPEAT_HEAP_V201
+/* Construct the proposed on-card record independently of the store switch,
+ * so the old lookup can be run against exactly the same card. */
+static void tail_record(struct native_repeat_record *record,const uint8_t *boot,size_t whole,size_t bytes) {
+    static const char domain[]="K-UI zero-tail row record 1";
+    uint8_t input[sizeof(domain)+32u],file_hash[32];
+    memcpy(input,domain,sizeof(domain));digest(boot,whole,file_hash);
+    native_repeat_key(input+sizeof(domain),file_hash,&map,&package,true,true,true,0u,false);
+    digest(input,sizeof(input),record->key);
+    struct kui_vmu_native_resolution r;mock(boot,bytes,&r);
+    r.call.entry_begin=load+(uint32_t)bytes;r.call.entry_bytes=0x400000u;
+    CHECK(kui_vmu_native_resolution_cache_encode(&r,record->wire,sizeof(record->wire)));
+    native_repeat_seal(record,record->seal);
+}
+static void tail_store_tests(void) {
+    uint8_t boot[1024]={0};
+    for(unsigned i=0;i<ZERO_TAIL_PREFIX;i++)boot[i]=(uint8_t)(i*13u+5u);
+    rule_module(boot,sizeof(boot),true,UINT32_C(0xff8003ff));
+    struct native_repeat_record expected;char path[120];
+    tail_record(&expected,boot,sizeof(boot),ZERO_TAIL_PREFIX);
+    native_repeat_path(path,expected.key);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,true)==NATIVE_CACHE_READY);
+    CHECK(io.extent_calls==1u && io.zero_tail_lookups==1u && io.builds==1u);
+    uint8_t seed[KUI_VMU_NATIVE_CACHE_SEED_BYTES];memcpy(seed,module+RULE_SEED_AT,sizeof(seed));
+#if KUI_NATIVE_ZERO_TAIL_STORE
+    CHECK(io.writes==1u && io.renames==1u && stored_count()==1u);
+    CHECK(!strcmp(io.gmcache[0],path));
+#if NATIVE_REPEAT_PD107
+    CHECK(io.gmcache_stats==17u);
+#endif
+#if KUI_NATIVE_GMCACHE_LIST
+    CHECK(io.gmcache_skipped==io.gmcache_stats);
+#endif
+#else
+    CHECK(!io.writes && !stored_count());
+#if NATIVE_REPEAT_PD107
+    CHECK(io.gmcache_stats==12u);
+#endif
+    native_repeat_publish(&expected,logger,cancelled);
+#endif
+    int at=node_find(path);
+    CHECK(at>=0 && disk[at].size==sizeof(expected) && !memcmp(disk[at].data,&expected,sizeof(expected)));
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,true)==NATIVE_CACHE_READY);
+    CHECK(!memcmp(seed,module+RULE_SEED_AT,sizeof(seed)) && !io.writes && !io.renames);
+    CHECK(logged("Native reader: reviewed zero tail; executable 768 of 1024 bytes"));
+    CHECK(logged("Native reader: reviewed start-up pool"));
+#if KUI_NATIVE_ZERO_TAIL_STORE
+    CHECK(io.gmcache_stats==1u && !strcmp(io.gmcache[0],path) && io.replays==1u);
+    CHECK(!io.extent_calls && !io.zero_tail_lookups && !io.builds);
+    /* Whole and unlisted prefix records have valid seals and replayable
+     * bytes. Neither authorizes the stored cut. A wrong key is unowned. */
+    enum {WHOLE,UNLISTED,BAD_SEAL,BAD_KEY};
+    for(unsigned fault=WHOLE;fault<=BAD_KEY;fault++) {
+        struct native_repeat_record bad=expected;
+        if(fault==WHOLE || fault==UNLISTED)
+            tail_record(&bad,boot,sizeof(boot),fault==WHOLE?sizeof(boot):ZERO_TAIL_PREFIX+32u);
+        if(fault==BAD_SEAL)bad.seal[0]^=1u;
+        if(fault==BAD_KEY) {bad.key[0]^=1u;native_repeat_seal(&bad,bad.seal);}
+        at=node_find(path);CHECK(at>=0);memcpy(disk[at].data,&bad,sizeof(bad));
+        CHECK(zero_tail_launch(boot,sizeof(boot),false,true)==NATIVE_CACHE_READY);
+        CHECK(io.builds==1u && io.extent_calls==1u && io.zero_tail_lookups==1u);
+        CHECK(!memcmp(seed,module+RULE_SEED_AT,sizeof(seed)) && stored_count()==1u);
+        at=node_find(path);CHECK(at>=0);
+        CHECK(!memcmp(disk[at].data,fault==BAD_KEY?&bad:&expected,sizeof(expected)));
+        CHECK(io.renames==(fault!=BAD_KEY));
+    }
+    /* Same prefix but a changed suffix must miss the old name. */
+    memcpy(disk[at].data,&expected,sizeof(expected));boot[sizeof(boot)-1u]=1u;
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,false)==NATIVE_CACHE_READY);
+    CHECK(io.builds==1u && !io.replays && !io.writes && stored_count()==1u);
+    tail_record(&expected,boot,sizeof(boot),ZERO_TAIL_PREFIX);
+    char changed[120];native_repeat_path(changed,expected.key);
+    CHECK(strcmp(changed,path) && io.gmcache_stats && !strcmp(io.gmcache[0],changed));
+    puts("PASS S3: stored prefix, exact repeat seed, rejection and fallback, full-file key");
+#else
+    CHECK(!io.replays && io.builds==1u && io.gmcache_stats<=GMCACHE_NAMES);
+    for(unsigned i=0;i<io.gmcache_stats;i++)CHECK(strcmp(io.gmcache[i],path));
+    puts("PASS S3 disabled: the stored tail key is ignored and discovery runs again");
+#endif
+}
+#endif
 static void zero_tail_tests(void) {
     uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*13u+5u);
     const uint32_t all=63u,bit=UINT32_C(0x04000000);
@@ -2163,31 +2261,34 @@ static void zero_tail_tests(void) {
      * the new line before the proof's, nothing stored; a second launch
      * builds it again. */
     rule_module(boot,sizeof(boot),true,all|bit);
-    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_READY);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,false)==NATIVE_CACHE_READY);
     CHECK(io.zero_tail_lookups==1u && io.builds==1u && logged(line) && !logged(today));
     CHECK(logged("Native reader: data-word proof") &&
         strstr(log_text,line)<strstr(log_text,"Native reader: data-word proof"));
     CHECK(!stored_count());
-    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_READY);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,false)==NATIVE_CACHE_READY);
     CHECK(io.builds==1u && !io.replays && logged(line) && !stored_count());
     /* Without bit 26: today's sentence, no lookup, nothing stored. */
     tail_clear();rule_module(boot,sizeof(boot),true,all);
-    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,false)==NATIVE_CACHE_UNSUPPORTED);
     CHECK(!io.zero_tail_lookups && logged(today) && !logged(line) && !stored_count());
     /* The withdraw value 0: the same. */
     tail_clear();rule_module(boot,sizeof(boot),true,all|bit);
     test_kui_zero_tail_allowed=false;
-    CHECK(zero_tail_launch(boot,sizeof(boot),false)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(zero_tail_launch(boot,sizeof(boot),false,false)==NATIVE_CACHE_UNSUPPORTED);
     CHECK(!io.zero_tail_lookups && logged(today) && !logged(line) && !stored_count());
     test_kui_zero_tail_allowed=true;
     /* Virtual VMU On: refused, no lookup, no line. */
     tail_clear();rule_module(boot,sizeof(boot),true,all|bit);
-    CHECK(zero_tail_launch(boot,sizeof(boot),true)==NATIVE_CACHE_UNSUPPORTED);
+    CHECK(zero_tail_launch(boot,sizeof(boot),true,false)==NATIVE_CACHE_UNSUPPORTED);
     CHECK(!io.zero_tail_lookups && !logged(line) && !stored_count());
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && NATIVE_REPEAT_HEAP_V201
+    tail_store_tests();
+#endif
     tail_clear();
     test_kui_exit_rule_bits=0u;
     puts("PASS the zero-tail rows in the launch check: bit 26 and the withdraw value 1 admit the prefix with the "
-        "new line, never stored; without bit 26, with the withdraw value 0 and with Virtual VMU On today's answer");
+        "new line, no record without a listed start row; without bit 26, with the withdraw value 0 and with Virtual VMU On today's answer");
 }
 #endif
 #if defined(KUI_NATIVE_HEAP_RESTART_CALL) && KUI_NATIVE_HEAP_RESTART_CALL
@@ -3122,7 +3223,7 @@ static void advisory_alias_publication_faults(void) {
  * f_stat calls for names the card does not have. */
 struct k2_outcome {
     enum native_cache_result result;unsigned names,skipped,stats,opens,closed,builds,replays;size_t read_bytes;
-    char gmcache[16][120];char log[sizeof(log_text)];uint8_t module[sizeof(module)];struct fake_node disk[20];
+    char gmcache[GMCACHE_NAMES][120];char log[sizeof(log_text)];uint8_t module[sizeof(module)];struct fake_node disk[20];
 };
 static struct k2_outcome k2_today,k2_listed;static struct fake_node k2_start[20];static unsigned k2_skip;
 static void k2_run(struct k2_outcome *out,const uint8_t *boot,size_t bytes) {
@@ -3151,7 +3252,7 @@ static unsigned k2_case(const uint8_t *boot,size_t bytes,const struct fake_dir *
     dirfx=*fx;k2_run(&k2_listed,boot,bytes);
     CHECK(dirfx.opens==1u && dirfx.closes==(fx->open_error?0u:dirfx.reads?1u:0u));
     const struct k2_outcome *a=&k2_today,*b=&k2_listed;
-    CHECK(a->result==b->result && a->names==b->names && a->names>1u && a->names<=16u);
+    CHECK(a->result==b->result && a->names==b->names && a->names>1u && a->names<=GMCACHE_NAMES);
     CHECK(!memcmp(a->gmcache,b->gmcache,sizeof(a->gmcache)));
     CHECK(a->opens==b->opens && a->closed==b->closed && a->read_bytes==b->read_bytes);
     CHECK(a->builds==b->builds && a->replays==b->replays && !strcmp(a->log,b->log));

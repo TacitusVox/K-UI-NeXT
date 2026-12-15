@@ -462,6 +462,14 @@ int main(void) {
      * changed hash byte. */
     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++) {
         uint8_t sha[32];memcpy(sha,start_rows[i].sha256,32u);
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+        const size_t whole=start_rows[i].whole,bytes=start_rows[i].bytes;
+        CHECK(kui_vmu_native_heap_start_row_whole(whole)==(whole!=0u));
+        CHECK(kui_vmu_native_heap_start_row_prefix(whole,sha,bytes)==(whole!=0u));
+        CHECK(!kui_vmu_native_heap_start_row_prefix(whole+1u,sha,bytes));
+        CHECK(!kui_vmu_native_heap_start_row_prefix(whole,sha,bytes+1u));
+        sha[0]^=1u;CHECK(!kui_vmu_native_heap_start_row_prefix(whole,sha,bytes));sha[0]^=1u;
+#endif
         CHECK(kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes));
         CHECK(!kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes+1u));
         CHECK(!kui_vmu_native_heap_start_row_image(sha,start_rows[i].bytes-1u));

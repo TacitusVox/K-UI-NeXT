@@ -84,7 +84,7 @@ test-ce-crc16-factoring:
 test-package-universal-loader:
 	python3 tests/test_package_universal_loader_test.py
 
-test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2
+test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2 test-games-native-cache-s3
 	python3 tests/test_vmu_game_card_service.py
 	python3 tests/test_vmu_launch_history.py
 	python3 tests/test_frontend_job_fences.py
@@ -118,6 +118,13 @@ test-games-native-cache-k2:
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-k2
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-rules
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-k2
+
+# The enabled and rollback launchers use the same generated tail record.
+.PHONY: test-games-native-cache-s3
+test-games-native-cache-s3:
+	@mkdir -p build
+	@CACHE_SOURCES="$(NATIVE_CACHE_SOURCES)" sh tests/run_native_cache_s3.sh \
+		$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS)
 
 .PHONY: test-shared-game-launch
 test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start

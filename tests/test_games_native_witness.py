@@ -67,7 +67,18 @@ def table(text, declaration):
     return [(int(offset), int(value, 16)) for offset, value in PAIR.findall(found[0])]
 
 
+def check_zero_tail_store():
+    """S3 is confined to two GUI objects. Readers never publish its keys."""
+    dc = (ROOT / "Makefile.dc").read_text()
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL_STORE=1", path.read_text(), flags=re.M)
+            for path in ROOT.glob("Makefile*") if "-DKUI_NATIVE_ZERO_TAIL_STORE=1" in path.read_text()} == {
+        "Makefile.dc": ["$(GUI_ZERO_TAIL_STORE_OBJECTS): CPPFLAGS += "]}
+    assert re.findall(r"^GUI_ZERO_TAIL_STORE_OBJECTS := (.*)$", dc, flags=re.M) == [
+        "build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
+
+
 def main():
+    check_zero_tail_store()
     core = (ROOT / "src/core/vmu_native_discovery.c").read_text()
     gui = (ROOT / "src/apps/games_native_witness.inc").read_text()
     layout = (ROOT / "src/core/vmu_native_layout.c").read_text()

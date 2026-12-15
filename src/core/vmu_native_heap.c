@@ -11,6 +11,10 @@
 #error "S2 takes a zero-tail row's prefix SHA-256 from the marks (docs/cdda-s2-prefix-sha-spec.md 3.2)"
 #endif
 
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE && !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
+#error "Stored zero-tail records require the zero-tail rows"
+#endif
+
 struct heap_word {uint16_t offset,value;};
 /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
  * The initializer's PC-relative pointer loads are decoded independently. */
@@ -1556,6 +1560,19 @@ bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t lo
     return false;
 }
 #undef START_ROW_MARKS
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+bool kui_vmu_native_heap_start_row_whole(size_t n) {
+    if(!n) return false;
+    for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
+        if(start_rows[i].whole==n) return true;
+    return false;
+}
+bool kui_vmu_native_heap_start_row_prefix(size_t whole,const uint8_t sha256[32],size_t bytes) {
+    if(!sha256 || bytes>=whole || whole>UINT32_MAX) return false;
+    const struct start_row *row=start_row_for(sha256,(uint32_t)bytes);
+    return row && row->whole==whole;
+}
+#endif
 #endif
 bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {

@@ -363,6 +363,14 @@ $(GUI_ZERO_TAIL_MARKS_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_MARKS=1
 else ifneq ($(GUI_ZERO_TAIL_MARKS),0)
 $(error GUI_ZERO_TAIL_MARKS is 0 or 1)
 endif
+# S3 stores reviewed zero-tail records for repeat launches in the GUI.
+GUI_ZERO_TAIL_STORE ?= 1
+ifeq ($(GUI_ZERO_TAIL_STORE),1)
+GUI_ZERO_TAIL_STORE_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+$(GUI_ZERO_TAIL_STORE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_STORE=1
+else ifneq ($(GUI_ZERO_TAIL_STORE),0)
+$(error GUI_ZERO_TAIL_STORE is 0 or 1)
+endif
 # The call rows (docs/cdda-f1-later-round-2-spec.md 3.2 to 3.4): K-UI's rows
 # for a second heap call and its launch check; admitted only for a reader
 # that publishes bit 24. K-UI withdraws them by

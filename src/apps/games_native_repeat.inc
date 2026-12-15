@@ -142,6 +142,20 @@ static void native_repeat_key(uint8_t key[32],const uint8_t image_hash[32],
         NATIVE_REPEAT_PD107_ARG(false));
 }
 #endif
+#if defined(KUI_NATIVE_ZERO_TAIL_STORE) && KUI_NATIVE_ZERO_TAIL_STORE
+#if !NATIVE_REPEAT_HEAP_V201 || !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
+#error "S3's key is a zero-tail row record's (docs/cdda-s3-zero-tail-store-spec.md 3.2)"
+#endif
+/* Keep prefix records out of older GUIs' lookups. The input already
+ * binds the complete image, reader, layout and start-row version. */
+static void native_repeat_tail_key(uint8_t key[32],const uint8_t row_key[32]) {
+    static const char domain[]="K-UI zero-tail row record 1";
+    struct kui_sha256 hash;kui_sha256_init(&hash);
+    kui_sha256_update(&hash,domain,sizeof(domain));
+    kui_sha256_update(&hash,row_key,32u);
+    kui_sha256_digest(&hash,key);
+}
+#endif
 static void native_repeat_seal(const struct native_repeat_record *record,uint8_t digest[32]) {
     struct kui_sha256 hash;kui_sha256_init(&hash);
     kui_sha256_update(&hash,record->key,sizeof(record->key));
