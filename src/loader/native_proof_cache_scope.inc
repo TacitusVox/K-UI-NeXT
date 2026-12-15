@@ -532,6 +532,295 @@ C(kui_vmu_native_cached_zero_tail):
     .size C(kui_vmu_native_cached_zero_tail),.-C(kui_vmu_native_cached_zero_tail)
 #endif
 
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+#if !KUI_NATIVE_COLD_CRC_CACHE || !KUI_NATIVE_LATE_ROUTE || KUI_NATIVE_PHYSICAL_DISC
+#error "The heap call's cached route bind (docs/cdda-s5-cached-route-bind-spec.md 3.2)"
+#endif
+/* docs/cdda-s5-cached-route-bind-spec.md 3.2: the standalone's guarded SDK
+ * scope (native_sdk_cache_scope.inc), twice, for the heap call's route bind.
+ * Same SR/MMU/CCR/image/output/stack guard and whole-RAM publication; only
+ * the admitted CCR (0: both caches off, the game's own state at a late heap
+ * call), the restore (0x808: that CCR with both invalidates) and the leaf
+ * differ. The discovery's object is 44 bytes (its three values and plan). */
+    .text
+    .align 2
+    .global __kui_native_heap_cached_route_discover
+    .set __kui_native_heap_cached_route_discover,1
+    .global C(kui_native_heap_cached_route_discover)
+    .type C(kui_native_heap_cached_route_discover),@function
+C(kui_native_heap_cached_route_discover):
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    sts.l pr,@-r15
+    mov #0,r8
+    stc sr,r0
+    mov.l .Lhdisc_sr_mask,r1
+    and r1,r0
+    cmp/eq r1,r0
+    bf .Lhdisc_call
+    mov.l .Lhdisc_mmucr,r1
+    mov.l @r1,r0
+    tst #1,r0
+    bf .Lhdisc_call
+    mov.l .Lhdisc_ccr,r1
+    mov.l @r1,r0
+    mov.l .Lhdisc_expected,r2
+    cmp/eq r2,r0
+    bf .Lhdisc_call
+    mov.l .Lhdisc_load,r0
+    cmp/eq r0,r6
+    bf .Lhdisc_call
+    cmp/eq r4,r6
+    bf .Lhdisc_call
+    mov.l .Lhdisc_ram,r0
+    cmp/hs r0,r4
+    bf .Lhdisc_call
+    mov.l .Lhdisc_ramend,r1
+    cmp/hs r1,r4
+    bt .Lhdisc_call
+    mov r1,r2
+    sub r4,r2
+    cmp/hs r5,r2
+    bf .Lhdisc_call
+    tst r5,r5
+    bt .Lhdisc_call
+    cmp/hs r0,r7
+    bf .Lhdisc_call
+    cmp/hs r1,r7
+    bt .Lhdisc_call
+    mov r1,r2
+    sub r7,r2
+    mov #44,r0
+    cmp/hs r0,r2
+    bf .Lhdisc_call
+    mov r7,r0
+    tst #3,r0
+    bf .Lhdisc_call
+    cmp/hs r4,r7
+    bf .Lhdisc_output_before
+    mov r4,r0
+    add r5,r0
+    cmp/hs r0,r7
+    bf .Lhdisc_call
+    bra .Lhdisc_output_checked
+    nop
+.Lhdisc_output_before:
+    mov r7,r0
+    add #44,r0
+    cmp/hi r4,r0
+    bt .Lhdisc_call
+.Lhdisc_output_checked:
+    mov.l .Lhdisc_stack_low,r0
+    cmp/hs r0,r15
+    bf .Lhdisc_call
+    mov r15,r0
+    tst #3,r0
+    bf .Lhdisc_call
+    add #12,r0
+    cmp/hi r1,r0
+    bt .Lhdisc_call
+    mov #1,r8
+    mov.l .Lhdisc_p2_address,r0
+    jmp @r0
+    nop
+.Lhdisc_p2:
+    mov.l .Lhdisc_ccr,r1
+    mov.l .Lhdisc_on,r0
+    mov.l r0,@r1
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+.Lhdisc_call:
+    mov.l .Lhdisc_proof,r0
+    jsr @r0
+    nop
+    mov r0,r9
+    tst r8,r8
+    bt .Lhdisc_done
+    mov.l .Lhdisc_ram,r0
+    mov.l .Lhdisc_ramend,r1
+.Lhdisc_purge:
+    ocbp @r0
+    add #32,r0
+    cmp/hs r1,r0
+    bf .Lhdisc_purge
+    mov.l .Lhdisc_ccr,r1
+    mov.l .Lhdisc_restore,r0
+    mov.l r0,@r1
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+.Lhdisc_done:
+    mov r9,r0
+    lds.l @r15+,pr
+    mov.l @r15+,r9
+    mov.l @r15+,r8
+    rts
+    nop
+    .align 2
+.Lhdisc_sr_mask: .long 0x400000f0
+.Lhdisc_mmucr: .long 0xff000010
+.Lhdisc_ccr: .long 0xff00001c
+.Lhdisc_expected: .long 0
+.Lhdisc_ram: .long 0x8c000000
+.Lhdisc_ramend: .long KUI_RETAIL_RAM_END
+.Lhdisc_load: .long KUI_RETAIL_EXEC_ADDRESS
+.Lhdisc_stack_low: .long 0x8c010000
+.Lhdisc_p2_address: .long .Lhdisc_p2+0x20000000
+.Lhdisc_on: .long 0x909
+.Lhdisc_proof: .long C(kui_native_heap_route_discover_leaf)
+.Lhdisc_restore: .long 0x808
+    .size C(kui_native_heap_cached_route_discover),.-C(kui_native_heap_cached_route_discover)
+    .align 2
+    .global __kui_native_heap_cached_sdk_family
+    .set __kui_native_heap_cached_sdk_family,1
+    .global C(kui_native_heap_cached_sdk_family)
+    .type C(kui_native_heap_cached_sdk_family),@function
+C(kui_native_heap_cached_sdk_family):
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    sts.l pr,@-r15
+    mov #0,r8
+    stc sr,r0
+    mov.l .Lhsdk_sr_mask,r1
+    and r1,r0
+    cmp/eq r1,r0
+    bf .Lhsdk_call
+    mov.l .Lhsdk_mmucr,r1
+    mov.l @r1,r0
+    tst #1,r0
+    bf .Lhsdk_call
+    mov.l .Lhsdk_ccr,r1
+    mov.l @r1,r0
+    mov.l .Lhsdk_expected,r2
+    cmp/eq r2,r0
+    bf .Lhsdk_call
+    mov.l .Lhsdk_load,r0
+    cmp/eq r0,r6
+    bf .Lhsdk_call
+    cmp/eq r4,r6
+    bf .Lhsdk_call
+    mov.l .Lhsdk_ram,r0
+    cmp/hs r0,r4
+    bf .Lhsdk_call
+    mov.l .Lhsdk_ramend,r1
+    cmp/hs r1,r4
+    bt .Lhsdk_call
+    mov r1,r2
+    sub r4,r2
+    cmp/hs r5,r2
+    bf .Lhsdk_call
+    tst r5,r5
+    bt .Lhsdk_call
+    cmp/hs r0,r7
+    bf .Lhsdk_call
+    cmp/hs r1,r7
+    bt .Lhsdk_call
+    mov r1,r2
+    sub r7,r2
+    mov #16,r0
+    cmp/hs r0,r2
+    bf .Lhsdk_call
+    mov r7,r0
+    tst #3,r0
+    bf .Lhsdk_call
+    cmp/hs r4,r7
+    bf .Lhsdk_output_before
+    mov r4,r0
+    add r5,r0
+    cmp/hs r0,r7
+    bf .Lhsdk_call
+    bra .Lhsdk_output_checked
+    nop
+.Lhsdk_output_before:
+    mov r7,r0
+    add #16,r0
+    cmp/hi r4,r0
+    bt .Lhsdk_call
+.Lhsdk_output_checked:
+    mov.l .Lhsdk_stack_low,r0
+    cmp/hs r0,r15
+    bf .Lhsdk_call
+    mov r15,r0
+    tst #3,r0
+    bf .Lhsdk_call
+    add #12,r0
+    cmp/hi r1,r0
+    bt .Lhsdk_call
+    mov #1,r8
+    mov.l .Lhsdk_p2_address,r0
+    jmp @r0
+    nop
+.Lhsdk_p2:
+    mov.l .Lhsdk_ccr,r1
+    mov.l .Lhsdk_on,r0
+    mov.l r0,@r1
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+.Lhsdk_call:
+    mov.l .Lhsdk_proof,r0
+    jsr @r0
+    nop
+    mov r0,r9
+    tst r8,r8
+    bt .Lhsdk_done
+    mov.l .Lhsdk_ram,r0
+    mov.l .Lhsdk_ramend,r1
+.Lhsdk_purge:
+    ocbp @r0
+    add #32,r0
+    cmp/hs r1,r0
+    bf .Lhsdk_purge
+    mov.l .Lhsdk_ccr,r1
+    mov.l .Lhsdk_restore,r0
+    mov.l r0,@r1
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+.Lhsdk_done:
+    mov r9,r0
+    lds.l @r15+,pr
+    mov.l @r15+,r9
+    mov.l @r15+,r8
+    rts
+    nop
+    .align 2
+.Lhsdk_sr_mask: .long 0x400000f0
+.Lhsdk_mmucr: .long 0xff000010
+.Lhsdk_ccr: .long 0xff00001c
+.Lhsdk_expected: .long 0
+.Lhsdk_ram: .long 0x8c000000
+.Lhsdk_ramend: .long KUI_RETAIL_RAM_END
+.Lhsdk_load: .long KUI_RETAIL_EXEC_ADDRESS
+.Lhsdk_stack_low: .long 0x8c010000
+.Lhsdk_p2_address: .long .Lhsdk_p2+0x20000000
+.Lhsdk_on: .long 0x909
+.Lhsdk_proof: .long C(kui_native_sdk_sci_family_find)
+.Lhsdk_restore: .long 0x808
+    .size C(kui_native_heap_cached_sdk_family),.-C(kui_native_heap_cached_sdk_family)
+#endif
+
 #if KUI_SMASH_NATIVE_MENU
 #if !KUI_VMU_NATIVE_CACHED_CODE || !KUI_VMU_NATIVE_CACHE_PROBE
 #error "Smash native cached resolution requires the instruction-cached resolution relay"
