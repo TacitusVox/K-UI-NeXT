@@ -1,0 +1,4 @@
+A1 check 7 at 8CED8188: 195 records; step 0 (round 1 prototype K-UI, the same reader): 198 records
+in both: 195; the same record and the same stage answers: 195
+only in step 0: 962-T8107D-50-REVOLT 963-T-8101M-RE-VOLT 964-T-8109N-RE-VOLT
+only in A1 check 7: -
