@@ -1,0 +1,64 @@
+# tree 0c299fc3bfb2 (worktree changes 0)
+== make -s -f Makefile.vmu-native-toy-suite BUILD=<scratch>/c3/host native-gd-sound-host-test
+native GD sound map: 1780062919 assertions passed
+rc 0
+== make -s -f Makefile.vmu-native-toy-suite BUILD=<scratch>/c3/host native-gd-sound-mutation-check
+unchanged copy: passed
+1 no check of the AUDIO64 span                     caught
+2 no check of the MANATEE span                     caught
+3a each span's end taken as inclusive              caught
+3b each span one word short                        caught
+4 GETSCD admitted                                  caught
+5 DMA with 4-byte alignment                        caught
+6 no recheck at the write                          caught
+7a no FIFO wait                                    caught
+7b bursts of 9                                     caught
+8 no G2 DMA check                                  caught
+9 SR not restored                                  caught
+10 NULL returned after a write                     caught
+11 the last word not written                       caught
+12 (b) left out: the write lands at 8C830040       caught
+13 (c) left out: the map sees the old context      caught
+14 sound writes chained to the resident            caught
+16 of 16 mutations caught
+rc 0
+== make -s build/test-retail-gd build/test-retail-gd-async build/test-retail-gd-subcode build/test-retail-pace
+rc 0
+== ./build/test-retail-gd
+retail GD service: 677796 checks passed
+rc 0
+== ./build/test-retail-gd-async
+retail GD service: 1385 checks passed
+rc 0
+== ./build/test-retail-gd-subcode
+GD subcode overlapping request fields: 1104 cases passed
+rc 0
+== ./build/test-retail-pace
+retail read pacing: 1541 checks passed
+rc 0
+== python3 tests/test_retail_pace.py
+retail read pacing: 1541 checks passed
+Standard CHECK-only progress: 75846 checks; six accepted DMAREAD cases, exact dispatch/step, invalid/changing/valid SPG, bounded batches and complete output
+rc 0
+== make -s -f Makefile.vmu-native-toy-suite BUILD=<scratch>/c3/output toy-cdda-output-host-test
+CD-music output: 2765533138 checks passed (VOLUME 1, ADPCM 1, SPARE 1, AUDIO64 1, RETURN 1, LEND 1, RESERVE 1); host model only
+rc 0
+output test lines reporting a pass: 277
+== heap tests (round 2b's heap_tests.sh, build/snd-new)
+rc 0
+== tests/test_native_heap_direct.py (snd-new)
+Ran 7 tests in 10.915s
+OK
+== tests/test_native_heap_call.py (snd-new)
+Ran 5 tests in 8.380s
+OK
+== tests/test_native_heap_start.py (snd-new)
+Ran 4 tests in 8.979s
+OK
+== tests/test_native_heap_routine.py (snd-new)
+Ran 10 tests in 82.033s
+OK
+== tests/test_native_heap_restart.py (snd-new)
+Ran 12 tests in 1.218s
+OK (skipped=10)
+exit 0

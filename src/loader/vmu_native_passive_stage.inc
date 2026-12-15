@@ -452,6 +452,39 @@ static void __attribute__((noipa)) native_passive_lease_only(
 #if KUI_NATIVE_HEAP_RESTART
 #include "native_heap_restart_stage.inc"
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+#if !KUI_NATIVE_HEAP_RESTART || !KUI_VMU_NATIVE_BACKGROUND || !KUI_VMU_NATIVE_CACHED_CODE
+#error "The sound map's bind follows the heap restart handler's, in the CD music reader's stage"
+#endif
+#include "kui/native_gd_sound.h"
+#include "gd_sound_symbols.h"
+_Static_assert(__builtin_offsetof(kui_retail_async_region_type,shared.service.ops.map)==
+    KUI_NATIVE_GD_SOUND_MAP_OFFSET,"the live region's map pointer");
+/* docs/cdda-sound-memory-read-spec.md 4.3: once, after the region has moved
+ * into the live lease and the worker is relocated and checked, as KHR1 is
+ * bound, and before the game resumes from the heap call. The descriptor
+ * KSM1 behind KHR1 (the trace table +84) names the sound map's entry inside
+ * the worker's image (8, 0x76); the live region's map pointer holds the
+ * resident's map (11, 0x76); the entry written there, published and read
+ * back through P2 (11, 0x77). */
+static void __attribute__((noipa)) native_gd_sound_bind(const struct kui_vmu_native_passive_exports *e,
+    uint32_t dest,uint32_t bytes,uint32_t payload) {
+    const uint32_t table=e->trace_exports,at=table&UINT32_C(0x1fffffff),begin=dest&UINT32_C(0x1fffffff);
+    const uint32_t end=KUI_NATIVE_GD_SOUND_TABLE_OFFSET+KUI_NATIVE_GD_SOUND_DESCRIPTOR_BYTES;
+    if((table&3u) || bytes<end || at<begin || at-begin>bytes-end) native_report(8u,0x76u);
+    const uint32_t *d=(const void *)(uintptr_t)(table+KUI_NATIVE_GD_SOUND_TABLE_OFFSET);
+    if(d[0]!=KUI_NATIVE_GD_SOUND_MAGIC || d[1]!=1u || !passive_entry(d[2],dest,bytes))
+        native_report(8u,0x76u);
+    const uint32_t region=((payload&UINT32_C(0x1fffffff))|UINT32_C(0x80000000))+
+        KUI_VMU_NATIVE_BACKGROUND_REGION_OFFSET,slot=region+KUI_NATIVE_GD_SOUND_MAP_OFFSET;
+    if(!kui_vmu_native_background_region_address(payload,region) ||
+       native_word(slot|UINT32_C(0x20000000))!=UINT32_C(KUI_GD_SOUND_RESIDENT_MAP))
+        native_report(11u,0x76u);
+    *(volatile uint32_t *)(uintptr_t)slot=d[2];
+    native_publish(slot);
+    if(native_word(slot|UINT32_C(0x20000000))!=d[2]) native_report(11u,0x77u);
+}
+#endif
 static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #if KUI_NATIVE_E1_WAIT_CAPTURE || KUI_NATIVE_MAPLE_DELAY_ISOLATION || KUI_NATIVE_METADATA_CACHE_ISOLATION || KUI_NATIVE_SPLIT_CONTROLLER_ISOLATION
     /* These controls have exact Evolution contracts. Check the complete
@@ -633,6 +666,9 @@ static void native_passive_run(struct kui_vmu_native_heap_lease *lease) {
 #endif
 #if KUI_NATIVE_HEAP_RESTART
     native_restart_bind(e,dest,bytes);
+#endif
+#if KUI_NATIVE_GD_SOUND_READ
+    native_gd_sound_bind(e,dest,bytes,lease->payload);
 #endif
     uint32_t unused=0;
 #if KUI_NATIVE_PHYSICAL_DISC

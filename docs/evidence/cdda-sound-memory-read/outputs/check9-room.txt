@@ -1,0 +1,23 @@
+base (9d30e9155a1e, build/snd-off): file 377272; stage.bin 369016, stage end 8CED8588 (162424 below 8CF00000); worker 53056 (.bss end AC10FB20, stack bottom AC110840, gap 3360), relocation table 7232; resident-sci 15868 (image end 8C007DFC, .bss end 8C007E80, hook stack 8C007E80..8C007FE0)
+new (75d195c74fd5, build/snd-new): file 378152; stage.bin 369896, stage end 8CED8908 (161528 below 8CF00000); worker 53664 (.bss end AC10FD80, stack bottom AC110840, gap 2752), relocation table 7264; resident-sci 15872 (image end 8C007E00, .bss end 8C007E80, hook stack 8C007E80..8C007FE0)
+== the low resident
+  PASS image end 8C007E00, at or below 8C007E00 (0 bytes free)
+  PASS .bss end 8C007E80 at or below the hook stack bottom 8C007E80
+  PASS hook stack 8C007E80..8C007FE0 unchanged
+== the worker
+  PASS worker +608 (stop above +640)
+  PASS worker .bss end AC10FD80 below its stack bottom AC110840 (gap 2752)
+== the stage
+  stage.bin +880 = worker blob +608, its relocation table +32, the stage's own +240
+  PASS stage's own +240 (stop above +384)
+  PASS stage end 8CED8588 -> 8CED8908 (+896), below 8CF00000
+== unchanged byte for byte
+  PASS native-ra-aux.bin: 30656 bytes, byte-identical
+  PASS the front page (.front): 2236 bytes, byte-identical
+  PASS the low hook (.text.vmu_observe_boot): 320 bytes, byte-identical
+  PASS resident-legacy.bin: 15124 bytes, equal with the build label replaced (12 bytes differ, at file offsets 14662..14673: the label 9d30e9155a1e -> 75d195c74fd5)
+room: PASS
+== which trade steps the build took (4.6): each counter's increment and the switch line above it
+  ++s->diag.exec_calls (line 573): dropped under the switch
+  ++s->diag.requests (line 486): dropped under the switch
+  ++s->diag.calls (line 1101): kept

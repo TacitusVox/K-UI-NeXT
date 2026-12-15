@@ -218,4 +218,17 @@ C(kui_native_heap_restart_exports):
     .long 0x4b485231,1,C(kui_native_heap_restart_entry),C(kui_native_heap_restart_block)
     .size C(kui_native_heap_restart_exports),.-C(kui_native_heap_restart_exports)
 #endif
+#if KUI_NATIVE_GD_SOUND_READ
+    /* docs/cdda-sound-memory-read-spec.md 4.3: the sound map's descriptor,
+     * right behind the heap restart handler's 16 bytes, at the trace table
+     * +84: "KSM1", version 1, the map's entry in this worker's image. */
+#if !KUI_NATIVE_HEAP_RESTART
+#error The sound map's descriptor follows the heap restart handler's
+#endif
+    .global C(kui_native_gd_sound_exports)
+    .type C(kui_native_gd_sound_exports),@object
+C(kui_native_gd_sound_exports):
+    .long 0x314d534b,1,C(kui_native_gd_sound_map)
+    .size C(kui_native_gd_sound_exports),.-C(kui_native_gd_sound_exports)
+#endif
 #endif

@@ -1,0 +1,97 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-soundread-15DEC2026-0017-CST-fdec3387be2a-75d195c74fd5.zip",
+  "prepared": "2026-12-15 00:17 CST (America/Chicago)",
+  "round": "CD music: the sound-memory read: Roadsters (PAL T22901D-50, US T22901N), whose start-up sends a GD REQUEST (command 17, DMA) into sound memory, which round 2b's reader refused (the 0x100 page of 14 December) (docs/cdda-sound-memory-read-spec.md; docs/cdda-sound-memory-read-delivery.md)",
+  "source_commit": "0c299fc3bfb2e734d7e2b33bc57fe4c748c274a2",
+  "source_commits": "75d195c7 (the low resident's guest() lets the map decide a non-RAM VALIDATE, the start rebase, write_out's source argument, the worker's sound map with its G2 writes and SM stop, the stage's KSM1 bind, the two counter trades T1 and T2, the recipe flag TOY_GD_SOUND_READ, with host, mutation and linked tests), 0c299fc3 (the reader-inputs record); on 2dd753c0 (the spec; remote Main 12bda8fa contained)",
+  "packaged_at": "0c299fc3bfb2e734d7e2b33bc57fe4c748c274a2",
+  "decisions": "the owner: \"Build Roadsters fix\" (15 December): the sound-memory read as docs/cdda-sound-memory-read-spec.md writes it, on round 2b's reader 9d30e9155a1e with round 2b's K-UI fdec3387be2a; one control (Suzuki Alstare US); one launch per game; no videos",
+  "gui": {
+    "build": "fdec3387be2a",
+    "replaced": true,
+    "status": "restored: round 2b's delivered K-UI fdec3387be2a, copied byte for byte from KUI-CD-Music-f1later2b-14DEC2026-2035-CST-fdec3387be2a-9d30e9155a1e.zip (not rebuilt); it replaces S5's K-UI 5e555cf70a86 on the card, which does not admit Roadsters",
+    "requires": "python3 tools/check_gui_lines.py --installed-has 9d30e915: FAIL against the installed K-UI 5e555cf70a86, which lacks 9d30e9155a1e; fdec3387be2a contains it (9d30e915 is an ancestor of fdec3387), so this archive brings it (outputs/check10-*.log)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 378152,
+      "sha256": "b8578e68812111521636742608a9cf2b69bd1e77fd4e96fc8509c7076d0b7ddf",
+      "runtime": {
+        "format": 1,
+        "build": "75d195c74fd5",
+        "payload_bytes": 378088,
+        "memory_bytes": 378088,
+        "crc32": "1ed8feb3"
+      },
+      "status": "replaced: the CD music reader 75d195c74fd5: round 2b's reader 9d30e9155a1e with the sound-memory read only: a GD read whose destination is sound memory clear of the CD music ring's spans is written there through the G2 bus by the worker's sound map; every other destination is refused as before; main-RAM reads are handed to the resident's map unchanged; the published word 0xFFC003FF unchanged. Replaces S5's reader 713ffc33dbcf on the card",
+      "recipe": "label 75d195c74fd5 (commit 1, 75d195c74fd55673924c33c57281a0480b5a10b7, its last source commit), built at that commit by docs/evidence/cdda-sound-memory-read/build.sh new: round 2b's recipe (fix A1's: the stream-ports recipe with TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 TOY_HEAP_CALL=1 TOY_EARLY_P2_FORM2=1 TOY_LATE_ROUTE=1 TOY_DISC_CHECK_PASS=1, plus TOY_HEAP_DIRECT=1) with TOY_GD_SOUND_READ=1; without TOY_GD_SOUND_READ the same tree gives 9d30e9155a1e's bytes (check 1)"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "52d5705a9d15150ab4a86a9a3f5d0301ca557fa10aeff290ffd3fc19d65c0765",
+      "status": "replaced: a new blank report file of this round, 100 slots, ID 8909B2D9F18ED6CE58597D73A102E4C0; a report file, not software"
+    }
+  ],
+  "retained_exact_copies": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3906576,
+      "sha256": "ed78eb952c79a7cdd67d7a49748c835731e8aeb1c32a31812da79a4b6fdd1a00",
+      "runtime": {
+        "format": 1,
+        "build": "fdec3387be2a",
+        "payload_bytes": 3906512,
+        "memory_bytes": 8274276,
+        "crc32": "61cf2061"
+      },
+      "status": "an exact copy of round 2b's delivered KUI/boot.kui (KUI-CD-Music-f1later2b-14DEC2026-2035-CST-fdec3387be2a-9d30e9155a1e.zip), K-UI fdec3387be2a; identical to KUI/runtime.kui; it puts round 2b's K-UI back over S5's 5e555cf70a86",
+      "source_archive_sha256": "0422b0541fd8dc2a09cc0acbe9ce8f02d494161547708563e288ac2e8c9233bb"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3906576,
+      "sha256": "ed78eb952c79a7cdd67d7a49748c835731e8aeb1c32a31812da79a4b6fdd1a00",
+      "runtime": {
+        "format": 1,
+        "build": "fdec3387be2a",
+        "payload_bytes": 3906512,
+        "memory_bytes": 8274276,
+        "crc32": "61cf2061"
+      },
+      "status": "an exact copy of round 2b's delivered KUI/runtime.kui (KUI-CD-Music-f1later2b-14DEC2026-2035-CST-fdec3387be2a-9d30e9155a1e.zip), K-UI fdec3387be2a; identical to KUI/boot.kui",
+      "source_archive_sha256": "0422b0541fd8dc2a09cc0acbe9ce8f02d494161547708563e288ac2e8c9233bb"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 377272,
+      "sha256": "ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c",
+      "runtime": {
+        "format": 1,
+        "build": "9d30e9155a1e",
+        "payload_bytes": 377208,
+        "memory_bytes": 377208,
+        "crc32": "aa7728d9"
+      },
+      "status": "only to run a disc on the old reader: the CD music reader 9d30e9155a1e, round 2b, the reader of round 2b's console run of 14 December with K-UI fdec3387be2a"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (367660 bytes, SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5), on the card since the CART lease round; not in this archive and not touched; K-UI fdec3387be2a's production admission ran on these exact bytes (outputs/check5-route-packaged.log)",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "S5's reader 713ffc33dbcf and K-UI 5e555cf70a86 (the way back to S5 is their own archive, KUI-CD-Music-s5bind-14DEC2026-2223-CST-5e555cf70a86-713ffc33dbcf.zip), updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build fdec3387be2a",
+  "report_file": {
+    "id": "8909B2D9F18ED6CE58597D73A102E4C0",
+    "slots": 100
+  },
+  "console": "not run on a console",
+  "baseline": "round 2b's console run of 14 December (docs/evidence/cdda-f1-later-round-2b/console-2026-12-14/README.md): K-UI fdec3387be2a, reader 9d30e9155a1e (= CONTROL), the same settings: both Roadsters stopped on the 0x100 page at start-up; Suzuki Alstare US played with CD music",
+  "runs": "on 75d195c74fd5, one launch each, cold boot before each, no repeats, no videos: R1 Roadsters (PAL, T22901D 50, 702D56A6); R2 Roadsters (US, T22901N, F918AAE8), if at hand; C1 Suzuki Alstare Extreme Racing (US, T17703N, 3F0D3574), the control; the owner says what happened per game and sends KUI/SURVEY/STREAM.TXT; a photograph of both pages on a stop page",
+  "controls": "C1 Suzuki Alstare US, the one control; its reason is in README.txt"
+}
