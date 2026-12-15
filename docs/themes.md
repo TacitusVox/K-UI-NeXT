@@ -180,6 +180,18 @@ python3 tools/pack_theme.py build my-theme.json staging/KUI/themes/my-theme
 python3 tools/pack_theme.py verify staging/KUI/themes/my-theme
 ```
 
+New source names and authors use ASCII words separated by single spaces;
+letters, digits, periods, underscores and hyphens are accepted. This keeps
+command substitutions and shell control or redirection syntax out of generated
+assignments while existing hand-authored manifests retain the runtime's
+printable-ASCII compatibility.
+The build command creates missing ordinary directories and safely updates an
+existing ordinary output folder. It refuses symlinked output path components,
+symlink or special final files, and pre-existing legacy `<name>.tmp` entries.
+Each generated file is published through a new exclusive temporary file in the
+opened output directory, and unrelated files such as saved preferences remain
+untouched.
+
 To stage the seven factory themes and three banners for a full release, run
 `python3 tools/pack_theme.py stage-all --managed staging/KUI/assets/themes`.
 The SD ZIP and full KUP use the same files. The command verifies the tracked
@@ -189,7 +201,15 @@ packs in `KUI/themes` take precedence when their IDs match a factory pack.
 The manifest, artwork and previews all follow the same source. Saved choices
 continue to use the theme IDs and the existing settings records.
 
-Source PNG paths are relative to the JSON file. Each image supports these options.
+Keep custom PNGs beside the source JSON or in its subdirectories, such as
+`art/sky.png`. Use forward slashes and omit empty, `.` and `..` components.
+The packer rejects absolute paths, symlinks and special files. The source
+JSON may be up to 1 MiB and each PNG up to 128 MiB and 16,777,216 pixels.
+The full image and its preview use the same bytes checked against any
+supplied SHA-256. Only the ten bundled definitions in this repository can
+use their matching SHA-256-pinned PNG in `resources/themes/sources/`.
+
+Each image supports these options.
 
 | Option | Meaning |
 | --- | --- |

@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import struct
 import subprocess
@@ -78,12 +79,25 @@ size_t test_fixture(unsigned kind,unsigned alias,unsigned half,uint8_t *out) {
 '''
 
 
+def instrument_discovery(source):
+    # The v201 and reviewed reinitialization paths have their own candidates.
+    # Measure only the function test_scan calls. Both source versions close
+    # its definition with a brace in column zero.
+    definitions = list(re.finditer(
+        r'^enum kui_vmu_native_heap_result kui_vmu_native_heap_discover\([^;{}]*\)\s*\{.*?^\}',
+        source, re.MULTILINE | re.DOTALL))
+    assert len(definitions) == 1, 'Expected one heap discovery definition'
+    function = definitions[0]
+    body = function.group()
+    assert body.count(INITIALIZER) == 1, 'Candidate initialization is no longer unique in heap discovery'
+    at = function.start() + body.index(INITIALIZER)
+    return source[:at] + '++scan_candidate_initializations; ' + source[at:]
+
+
 def build(folder, label, source, fast, compiler):
-    assert source.count(INITIALIZER) == 1, 'Candidate initialization is no longer unique'
     instrumented = ('#include "kui/vmu_native_heap.h"\n'
                     'static uint64_t scan_candidate_initializations;\n' +
-                    source.replace(INITIALIZER,
-                                   '++scan_candidate_initializations; ' + INITIALIZER))
+                    instrument_discovery(source))
     source_path = folder / f'{label}-{fast}-source.c'
     source_path.write_text(instrumented)
     fixture = (ROOT / 'tests/test_vmu_native_heap.c').read_text()
