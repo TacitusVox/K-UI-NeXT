@@ -1,0 +1,159 @@
+{
+  "calls": {
+    "_kui_native_heap_cached_route_discover": [
+      "_native_sdk_sci_route_bind"
+    ],
+    "_kui_native_heap_cached_sdk_family": [
+      "_native_sdk_sci_route_wait"
+    ],
+    "_kui_native_heap_route_discover_leaf": [
+      "_kui_native_heap_cached_route_discover"
+    ],
+    "_kui_native_sdk_sci_family_find": [
+      "_kui_native_heap_cached_sdk_family"
+    ],
+    "_kui_native_sdk_sci_route_discover": [
+      "_kui_native_heap_route_discover_leaf"
+    ]
+  },
+  "elf_sha256": "8b91112a990fa15327e3c26019cd2643d0ee9dd7dbd5a8ba44b78d102bed618c",
+  "entries": {
+    "_kui_native_heap_cached_route_discover": {
+      "address": "0x8ce24350",
+      "admitted_ccr": 0,
+      "bytes": 272,
+      "enable": "0x909",
+      "engaged_cases": 108,
+      "halfwords_differing_from_standalone": [
+        82,
+        112,
+        236,
+        268
+      ],
+      "instruction_model_cases": 720,
+      "leaf": "_kui_native_heap_route_discover_leaf",
+      "mutation_rejections": 21,
+      "mutations": 21,
+      "output_bytes": 44,
+      "rejected": [
+        "nop@8",
+        "nop@16",
+        "nop@24",
+        "nop@34",
+        "nop@40",
+        "nop@84",
+        "nop@104",
+        "nop@116",
+        "nop@140",
+        "nop@182",
+        "nop@194",
+        "exit CCR 0x000",
+        "exit CCR 0x800",
+        "exit CCR 0x008",
+        "exit CCR 0x908",
+        "exit CCR 0x105",
+        "enable 0x009",
+        "enable 0x901",
+        "leaf through P2",
+        "admitted CCR 0x100",
+        "purge removed"
+      ],
+      "restore": "0x808"
+    },
+    "_kui_native_heap_cached_sdk_family": {
+      "address": "0x8ce24460",
+      "admitted_ccr": 0,
+      "bytes": 272,
+      "enable": "0x909",
+      "engaged_cases": 108,
+      "halfwords_differing_from_standalone": [
+        236,
+        268
+      ],
+      "instruction_model_cases": 720,
+      "leaf": "_kui_native_sdk_sci_family_find",
+      "mutation_rejections": 21,
+      "mutations": 21,
+      "output_bytes": 16,
+      "rejected": [
+        "nop@8",
+        "nop@16",
+        "nop@24",
+        "nop@34",
+        "nop@40",
+        "nop@84",
+        "nop@104",
+        "nop@116",
+        "nop@140",
+        "nop@182",
+        "nop@194",
+        "exit CCR 0x000",
+        "exit CCR 0x800",
+        "exit CCR 0x008",
+        "exit CCR 0x908",
+        "exit CCR 0x105",
+        "enable 0x009",
+        "enable 0x901",
+        "leaf through P2",
+        "admitted CCR 0x100",
+        "purge removed"
+      ],
+      "restore": "0x808"
+    }
+  },
+  "old": {
+    "direct_calls": {
+      "_kui_native_sdk_sci_family_find": [
+        "_native_sdk_sci_route_wait"
+      ],
+      "_kui_native_sdk_sci_route_discover": [
+        "_native_sdk_sci_route_bind"
+      ]
+    },
+    "elf_sha256": "9fa91b27e3f25aa9fbb05f52621e0c56619061f32f4120af976dd878dd7eabf9",
+    "markers_absent": true
+  },
+  "schema": "kui.native-heap-route-scope.v1",
+  "stack": {
+    "kui_native_heap_route_discover_leaf": {
+      "closed_depth": 972,
+      "frame": 24,
+      "via": [
+        "kui_native_heap_route_discover_leaf",
+        "kui_native_sdk_sci_route_discover",
+        "normalized",
+        "kui_sha256_digest",
+        "kui_sha256_update",
+        "memcpy"
+      ]
+    },
+    "native_sdk_sci_route_bind": {
+      "closed_depth": 1156,
+      "frame": 164,
+      "via": [
+        "native_sdk_sci_route_bind",
+        "native_sdk_sci_route_wait",
+        "kui_native_heap_cached_sdk_family",
+        "kui_native_sdk_sci_family_find",
+        "normalized",
+        "kui_sha256_digest",
+        "kui_sha256_update",
+        "memcpy"
+      ]
+    },
+    "native_sdk_sci_route_wait": {
+      "closed_depth": 992,
+      "frame": 36,
+      "via": [
+        "native_sdk_sci_route_wait",
+        "kui_native_heap_cached_sdk_family",
+        "kui_native_sdk_sci_family_find",
+        "normalized",
+        "kui_sha256_digest",
+        "kui_sha256_update",
+        "memcpy"
+      ]
+    }
+  },
+  "status": "PASS"
+}
