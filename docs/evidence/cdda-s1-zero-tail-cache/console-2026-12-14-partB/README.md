@@ -15,7 +15,17 @@ are not stored here (they show game screens); their SHA-256:
 | `20261214_204559117.mp4` (31.0 s) | F1 Racing Championship (Europe), control C1 | `594fc90743860e7cdbdea92fd794bab6d8b4637845537de13447720694ef4633` |
 
 The owner: "Here's the results from S1. I will give you the stream as well
-though it's not like I'm playing past the intro." STREAM.TXT is to follow.
+though it's not like I'm playing past the intro."
+
+- `STREAM.TXT` (SHA-256 `33e13a1ceccc2cd8ba14c0b0bc634516001c9e6d609f49411a026021eab3383b`)
+  and `decoded.txt` (`python3 -I tools/toy_cdda_report.py STREAM.TXT`).
+- [console] Four launch rows, slots 000-003, each `SURVEY 83 BUILD 84b6a23bde6c`:
+  Dave Mirra T8120D-50 (BOOTCRC 94735121), Star Wars T13010D-05,
+  Vigilante 8 T13002D, F1 Racing Championship 17706D-50. So the S1 reader
+  ran on all four. Part A's rows are not in this file.
+- [console] No row has gameplay: Vigilante 8 took 1.9 s of music (1 play,
+  0 rings run dry); the others 0. Music and play after the intros are not
+  measured in this run.
 
 ## Times read from the videos (1 s frames, each mark +/-1 s)
 
@@ -57,5 +67,5 @@ though it's not like I'm playing past the intro." STREAM.TXT is to follow.
   16 s. The host estimate (docs/evidence/cdda-kui-launch-prep-diagnosis)
   gave 17.9, 21.1, about 24 and 12.7 s: each about 2-3 s under.
 - Not measured: gameplay and music past the intros (the owner did not play
-  past them); STREAM.TXT not yet read; Dave Mirra's game picture (the video
+  past them); Dave Mirra's game picture (the video
   ends in the black).
