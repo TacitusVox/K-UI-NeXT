@@ -71,7 +71,7 @@ inventory = {
     "packaged_at": commit,
     "decisions": "the owner asked for one K-UI build with the index and K2, without item 2 (hashing while reading); "
                  "Dave Mirra with Virtual VMU On, ending at its refusal page, is the launch without CD music; the "
-                 "archive holds the new K-UI in KUI/ and CONTROL (commit 1 alone) in CONTROL/KUI/, with the "
+                 "archive holds the new K-UI in KUI/ and CONTROL (the same base with commit 1 alone) in CONTROL/KUI/, with the "
                  "installed CD music reader so that the card matches; the owner accepted the K-UI's second 8 KiB "
                  "step (15 December 2026); one launch per game; no videos",
     "gui": {"build": GUI, "replaced": True, "recipe": gui_recipe,
@@ -79,8 +79,8 @@ inventory = {
                      "(outputs/merge/check-gui-lines.log)" % GUI},
     "changed": [
         {"path": "KUI/boot.kui", "bytes": len(boot), "sha256": sha(boot), "runtime": rg,
-         "status": "replaced in Part B: K-UI %s, identical to KUI/runtime.kui. Against %s: the scan index, the "
-                   "GMCACHE listing and the timing file (each launch's block appended); the same answers; the code "
+         "status": "replaced in Part B: K-UI %s, identical to KUI/runtime.kui. Against %s: the scan index and the "
+                   "GMCACHE listing (both have the timing file, each launch's block appended); the same answers; the code "
                    "crosses 8C220000, so the read-only sections start at 8C222000 (one more 8 KiB step, accepted "
                    "by the owner)" % (GUI, CGUI)},
         {"path": "KUI/runtime.kui", "bytes": len(gui), "sha256": sha(gui), "runtime": rg,
@@ -88,8 +88,8 @@ inventory = {
     ],
     "control": [
         {"path": "CONTROL/KUI/boot.kui", "bytes": len(cboot), "sha256": sha(cboot), "runtime": rcg, "recipe": cgui_recipe,
-         "status": "copied in Part A and to go back: K-UI %s, the owner's K-UI %s's line with only the timing file "
-                   "added (and the same merged line); identical to CONTROL/KUI/runtime.kui" % (CGUI, BASE)},
+         "status": "copied in Part A and to go back: K-UI %s, the owner's K-UI %s with round 2b's K-UI line "
+                   "(fdec3387be2a) merged, as the spec's base, and the timing file added (and the same merged line); identical to CONTROL/KUI/runtime.kui" % (CGUI, BASE)},
         {"path": "CONTROL/KUI/runtime.kui", "bytes": len(cgui), "sha256": sha(cgui), "runtime": rcg,
          "status": "copied in Part A and to go back: K-UI %s" % CGUI},
     ],

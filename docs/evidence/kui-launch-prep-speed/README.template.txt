@@ -36,8 +36,9 @@ What changes:
    build @GUI@: the faster searches, the folder list and the
    timing file.
 2. The CONTROL K-UI (CONTROL/KUI/boot.kui and runtime.kui), build
-   @CGUI@: the K-UI on your card today (@BASE@) with
-   only the timing file added. It is the baseline for Part A.
+   @CGUI@: the K-UI on your card today (@BASE@),
+   with round 2b's K-UI rows (fdec3387be2a, built earlier) merged
+   in and the timing file added. It is the baseline for Part A.
 No reader changes. No menu, start-up or updater change.
 
 The CD music reader retail-native-cdda.kui (build @GEN@, the
@@ -137,8 +138,8 @@ IF SOMETHING GOES WRONG
 
 GOING BACK
 - The K-UI you had before this round is @BASE@. The CONTROL
-  K-UI is that K-UI with only the timing file added; to go back,
-  copy the CONTROL files over the card's:
+  K-UI is that K-UI with round 2b's rows and the timing file
+  added; to go back, copy the CONTROL files over the card's:
      CONTROL/KUI/runtime.kui -> KUI/runtime.kui
      CONTROL/KUI/boot.kui    -> KUI/boot.kui
   The readers stay as they are.

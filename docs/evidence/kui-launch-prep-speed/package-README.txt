@@ -36,8 +36,9 @@ What changes:
    build 58dc682931a2: the faster searches, the folder list and the
    timing file.
 2. The CONTROL K-UI (CONTROL/KUI/boot.kui and runtime.kui), build
-   4a668b1a8459: the K-UI on your card today (5e555cf70a86) with
-   only the timing file added. It is the baseline for Part A.
+   4a668b1a8459: the K-UI on your card today (5e555cf70a86),
+   with round 2b's K-UI rows (fdec3387be2a, built earlier) merged
+   in and the timing file added. It is the baseline for Part A.
 No reader changes. No menu, start-up or updater change.
 
 The CD music reader retail-native-cdda.kui (build 713ffc33dbcf, the
@@ -137,8 +138,8 @@ IF SOMETHING GOES WRONG
 
 GOING BACK
 - The K-UI you had before this round is 5e555cf70a86. The CONTROL
-  K-UI is that K-UI with only the timing file added; to go back,
-  copy the CONTROL files over the card's:
+  K-UI is that K-UI with round 2b's rows and the timing file
+  added; to go back, copy the CONTROL files over the card's:
      CONTROL/KUI/runtime.kui -> KUI/runtime.kui
      CONTROL/KUI/boot.kui    -> KUI/boot.kui
   The readers stay as they are.

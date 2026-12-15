@@ -1,4 +1,4 @@
-archive: KUI-launchprep-15DEC2026-0109-CST-58dc682931a2-control-4a668b1a8459.zip 11739506 1469808a6e93da317284c877001433ba7a9d79ff66665be24b9b34718a075adf
+archive: KUI-launchprep-15DEC2026-0111-CST-58dc682931a2-control-4a668b1a8459.zip 11739616 cdb3dd3f4612df9b27ccba59286a1781e8b04efb53d01084643d119e93491e64
 == files
 ./CONTROL/KUI/boot.kui
 ./CONTROL/KUI/runtime.kui
@@ -24,24 +24,21 @@ CONTROL pair identical
 new ok
 control ok
 reader = S5 packaged 713ffc33dbcf
+== README, INVENTORY, SHA256SUMS = evidence package-* copies
+same
 == runtime_package verify
 -- KUI/boot.kui
-  "memory_bytes": 8282564,
+  "build": "58dc682931a2",
   "crc32": "86cb1131"
-}
 -- KUI/runtime.kui
-  "memory_bytes": 8282564,
+  "build": "58dc682931a2",
   "crc32": "86cb1131"
-}
 -- CONTROL/KUI/boot.kui
-  "memory_bytes": 8274340,
+  "build": "4a668b1a8459",
   "crc32": "4dad7298"
-}
 -- CONTROL/KUI/runtime.kui
-  "memory_bytes": 8274340,
+  "build": "4a668b1a8459",
   "crc32": "4dad7298"
-}
 -- KUI/apps/games/retail-native-cdda.kui
-  "memory_bytes": 376980,
+  "build": "713ffc33dbcf",
   "crc32": "e9cbd75c"
-}
