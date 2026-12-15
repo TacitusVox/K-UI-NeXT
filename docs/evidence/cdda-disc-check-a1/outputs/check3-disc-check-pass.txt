@@ -1,0 +1,20 @@
+== the stage's exit loop ==
+Stage exit loop, switch on: 12334 checks; families 7, 8, 4, 9, 21, 19 at both alignments; entries[1] and the early head keep the game's bytes, kept entries hold today's patch, 9/7 on any changed window
+Stage exit loop, switch off: 12198 checks; families 7, 8, 4, 9, 21, 19 at both alignments; every entry patched as today, 9/7 on any changed window
+== the worker, the switch on ==
+Native worker guest reads/pair: first=382 controller=140 INFO=345 READ=753 fragmented64=140
+Disc check pass (A1): 38 records, 576 dropped-window bytes ignored, 396 kept-window halfwords stop the free with 0x30, 38 admitted frees
+Arena lease: 288 witness bit mutations, 15 arm refusals
+Early driver on the arena lease: 16 sessions at every inherited level
+Native persistent bridge: 8545285 checks passed; filtered hardware chain, PIO save, reboot recovery and no false ACK
+== the worker, the switch off ==
+Native worker guest reads/pair: first=388 controller=146 INFO=351 READ=765 fragmented64=146
+Prepared hook witnesses: 6400 byte/bit mutations, 960 ignored neighbor bits, 215 read-fault positions
+Early exit pair: 320 joint byte/bit mutations
+Early compact exits: 512 joint/loader byte-bit mutations
+Firmware check exits: 1600 byte-bit refusals, 224 ignored adjacent bits; ordinary12/12/12 and early8/12/12
+Arena lease: 288 witness bit mutations, 15 arm refusals
+Early driver on the arena lease: 16 sessions at every inherited level
+Native persistent bridge: 8571337 checks passed; filtered hardware chain, PIO save, reboot recovery and no false ACK
+Disc check pass: the host cases passed
+rc=0

@@ -918,6 +918,100 @@ static void firmware_check_hook_witnesses(void) {
     }
     printf("Firmware check exits: %u byte-bit refusals, %u ignored adjacent bits; ordinary12/12/12 and early8/12/12\n",mutations,neighbors);
 }
+#if KUI_NATIVE_DISC_CHECK_PASS
+/* docs/cdda-disc-check-a1-spec.md 3.4 and 5 (fix A1): with the switch the
+ * worker witnesses only the exit entries the stage patches
+ * (kui_vmu_native_exit_hooked): never entries[1], the disc check, nor the
+ * early pair's eight-byte head. One shape-valid record of each family this
+ * build admits (family 5, the terminal dispatch, as prepared_hook_witnesses
+ * leaves it), at both alignments. The dropped windows hold the game's own
+ * bytes (any bytes); every kept window's word is witnessed and a change to
+ * one stops the next free with 0x30. */
+static void disc_check_record(unsigned family,unsigned half) {
+    model_reset();fixture();prepare_handoff();model_card.bus.transfer_block=block_transfer;
+    lease_calls=block_callbacks=0u;corrupt_before_loan=corrupt_after_loan=0u;release_saw_unpublished=false;
+    const bool early=family==7u || family==8u || family==10u || family==11u || family==14u;
+    const uint32_t pair=early?8u:family==12u||family==13u||family==15u||family==17u?54u:
+        family==16u||family>=18u?48u:0x100u;
+    const unsigned count=family==4u||family==7u||family==12u?2u:family==6u||family==15u||family==20u?4u:3u;
+    const uint32_t first=UINT32_C(0x8c013000);
+    input.exits.family=family;input.exits.count=count;
+    input.exits.entries[0]=first;input.exits.entries[1]=first+pair;
+    input.exits.entries[2]=count>2u?UINT32_C(0x8c013200):0u;
+    input.exits.entries[3]=count>3u?UINT32_C(0x8c013300):0u;
+    const uint32_t thunk=family==8u||family==15u||family==18u?76u:
+        family==13u||family==14u||family==16u?106u:family==17u?112u:0u;
+    input.exits.exec_thunk=thunk?input.exits.entries[2]+thunk:0u;
+    for(unsigned i=0;i<count;i++) input.exits.entries[i]+=half*2u;
+    if(input.exits.exec_thunk) input.exits.exec_thunk+=half*2u;
+    CHECK(kui_vmu_native_exit_shape_valid(&input.exits));
+}
+static bool disc_check_dropped_byte(uint32_t address) {
+    for(unsigned i=0;i<input.exits.count;i++)
+        if(!kui_vmu_native_exit_hooked(&input.exits,i) &&
+           address>=input.exits.entries[i] && address-input.exits.entries[i]<12u) return true;
+    return false;
+}
+static void disc_check_free_stops(void) {
+    frame.r4=0u;terminal_error=0u;
+    if(setjmp(terminal)==0) {kui_vmu_native_readonly_release_check(&frame);CHECK(false);}
+    CHECK(terminal_error==0x30u);
+}
+static void disc_check_hook_witnesses(void) {
+    unsigned records=0u,game_bytes=0u,kept_words=0u,frees=0u;
+    for(unsigned family=1u;family<=KUI_VMU_NATIVE_EXIT_RULE_LAST;family++) for(unsigned half=0u;half<2u;half++) {
+        if(family==KUI_VMU_NATIVE_EXIT_TERMINAL_DISPATCH) continue;
+        disc_check_record(family,half);arm();install_hooks();
+        const bool early=kui_vmu_native_exit_window(&input.exits,0u)==8u;
+        /* The predicate: entries[1] always dropped, entries[0] exactly for the
+         * early pair, entries[2] and [3] kept. */
+        CHECK(!kui_vmu_native_exit_hooked(&input.exits,1u));
+        CHECK(kui_vmu_native_exit_hooked(&input.exits,0u)==!early);
+        CHECK(kui_vmu_native_exit_hooked(&input.exits,2u) && kui_vmu_native_exit_hooked(&input.exits,3u));
+        /* The dropped windows hold the game's bytes, not a veneer. */
+        for(unsigned i=0;i<input.exits.count;i++) if(!kui_vmu_native_exit_hooked(&input.exits,i))
+            for(unsigned byte=0;byte<12u;byte++)
+                put(input.exits.entries[i]+byte,1u,(0x5au+17u*byte+31u*i)&255u);
+        CHECK(installed_hooks_valid());
+        unsigned kept=0u;
+        for(unsigned i=0;i<input.exits.count;i++)
+            if(kui_vmu_native_exit_hooked(&input.exits,i)) kept+=(input.exits.entries[i]&2u)?4u:3u;
+        CHECK(hook_witness_count==11u+kept);
+        /* No witnessed byte lies inside a dropped window. */
+        for(unsigned w=0;w<hook_witness_count;w++) for(unsigned byte=0;byte<4u;byte++)
+            if((hook_witness[w].mask>>(8u*byte))&255u)
+                CHECK(!disc_check_dropped_byte((hook_witness[w].address&UINT32_C(0x1fffffff))+byte+UINT32_C(0x80000000)));
+        /* Any bytes in a dropped window: still valid. */
+        for(unsigned i=0;i<input.exits.count;i++) if(!kui_vmu_native_exit_hooked(&input.exits,i))
+            for(unsigned byte=0;byte<12u;byte++) {
+                uint32_t at=input.exits.entries[i]+byte;uint8_t old=memory[physical(at)-UINT32_C(0x0c000000)];
+                put(at,1u,old^0xffu);CHECK(installed_hooks_valid());put(at,1u,old);++game_bytes;
+            }
+        /* A free with every kept window in place is admitted. */
+        frame.r4=0u;kui_vmu_native_readonly_release_check(&frame);CHECK(installed_hooks_valid());++frees;
+        /* Each word of each kept exit window, changed: invalid, and the next
+         * free stops with 0x30. */
+        for(unsigned i=0;i<input.exits.count;i++) {
+            if(!kui_vmu_native_exit_hooked(&input.exits,i)) continue;
+            for(unsigned byte=0;byte<12u;byte+=2u) {
+                uint32_t at=input.exits.entries[i]+byte;uint8_t old=memory[physical(at)-UINT32_C(0x0c000000)];
+                put(at,1u,old^1u);CHECK(!installed_hooks_valid());
+                disc_check_free_stops();
+                put(at,1u,old);CHECK(installed_hooks_valid());++kept_words;
+            }
+            /* The fail path leaves the worker stopped; a fresh arm for the next window. */
+            disc_check_record(family,half);arm();install_hooks();
+            for(unsigned j=0;j<input.exits.count;j++) if(!kui_vmu_native_exit_hooked(&input.exits,j))
+                for(unsigned byte=0;byte<12u;byte++)
+                    put(input.exits.entries[j]+byte,1u,(0x5au+17u*byte+31u*j)&255u);
+            CHECK(installed_hooks_valid());
+        }
+        ++records;
+    }
+    printf("Disc check pass (A1): %u records, %u dropped-window bytes ignored, %u kept-window halfwords stop the free with 0x30, %u admitted frees\n",
+        records,game_bytes,kept_words,frees);
+}
+#endif
 /* A no-allocator arena lease (The House of the Dead 2): the reviewed fixed
  * arena is the whole lease. The worker hooks the submit entry, the borrowed
  * literal, the completion slot and the exits, never a release or initializer
@@ -938,7 +1032,9 @@ static void arena_lease_mode(void) {
     uint8_t next[512];memset(next,0x5a,sizeof(next));
     unsigned mutations=0u,refusals=0u;
     arena_setup();arm();install_hooks();
-    CHECK(installed_hooks_valid() && hook_witness_count==5u+3u*input.exits.count);
+    /* docs/cdda-disc-check-a1-spec.md 3.4: with the switch, family 1's
+     * entries[1] (the disc check) is not witnessed. */
+    CHECK(installed_hooks_valid() && hook_witness_count==5u+3u*(input.exits.count-KUI_NATIVE_DISC_CHECK_PASS));
     for(unsigned i=0;i<hook_witness_count;i++)
         CHECK(physical(hook_witness[i].address)>=physical(input.driver.load_address) &&
               physical(hook_witness[i].address)<physical(input.driver.load_address)+input.driver.image_bytes);
@@ -1002,7 +1098,9 @@ static void early_arena_setup(uint32_t family) {
     uint16_t patch[4];CHECK(kui_vmu_native_patch_encode_head(input.exits.entries[0],patch));
     for(unsigned byte=0;byte<8u;byte++)
         put(input.exits.entries[0]+byte,1u,(patch[byte/2u]>>(8u*(byte&1u)))&255u);
-    CHECK(installed_hooks_valid() && hook_witness_count==10u);
+    /* docs/cdda-disc-check-a1-spec.md 3.4: with the switch, neither entry
+     * of the early pair is witnessed. */
+    CHECK(installed_hooks_valid() && hook_witness_count==(KUI_NATIVE_DISC_CHECK_PASS?5u:10u));
 }
 static void early_arena_session(void) {
     volatile unsigned sessions=0u;
@@ -1268,6 +1366,10 @@ int main(void) {
     /* Virtual payloads and full SDK state remain immutable through completion.
      * None of these corruptions may invoke the SD gateway or publish RX. */
     for(unsigned corruption=0;corruption<20u;corruption++) {
+#if KUI_NATIVE_DISC_CHECK_PASS
+        /* docs/cdda-disc-check-a1-spec.md 3.4: entries[1] is not witnessed. */
+        if(corruption==13u || corruption==14u) continue;
+#endif
         setup();stage_block(42u,next);begin_batch(13u,42u,4u,NULL);physical_complete();
         if(corruption==0u) put(state.source+12u,4u,0x02000000u);
         else if(corruption==1u) put(input.layout.input_array,4u,0xac510000u);
@@ -1313,7 +1415,15 @@ int main(void) {
     CHECK(!durable_card.commits && durable_card.faulted && !memcmp(target,rx_bytes(VIRTUAL),sizeof(target)));
     CHECK(!memcmp(sd.media[image_lba(42u)],next,512u));
     held_report_gesture_session();
+#if KUI_NATIVE_DISC_CHECK_PASS
+    /* docs/cdda-disc-check-a1-spec.md 5: the exit witness cases that expect
+     * every exit entry hooked give way to the switch's own. */
+    bounded_controller_work();external_boundary_mutations();disc_check_hook_witnesses();
+    (void)halfword_exit_hooks;(void)prepared_hook_witnesses;(void)early_pair_hook_witnesses;
+    (void)early_compact_hook_witnesses;(void)firmware_check_hook_witnesses;
+#else
     bounded_controller_work();external_boundary_mutations();halfword_exit_hooks();prepared_hook_witnesses();early_pair_hook_witnesses();early_compact_hook_witnesses();firmware_check_hook_witnesses();
+#endif
     arena_lease_mode();early_arena_session();
     polling_ownership_scope();gameplay_diagnostics();hooks_only_has_no_virtual_card_or_io();raw_chain_preserves_original_dma();completion_context_failures();
 #if !KUI_NATIVE_SPLIT_CONTROLLER_GENERAL

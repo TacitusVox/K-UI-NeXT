@@ -1,0 +1,8 @@
+== clean worktree at 75805fbde542cff93f411583ddf496ae890ed986 (worktree changes: 0)
+9d66064f1f34c638d8ec2215ef8a804803a9e92fb7c302be9594b5576ea0316a  build/a1-off/retail-toy-test-105.kui (build.sh off)
+recorded: 9d66064f1f34c638d8ec2215ef8a804803a9e92fb7c302be9594b5576ea0316a
+PASS switch off = round 3's reader 40a75f064390
+== clean worktree at e2779aa454e1cf4caf12d86230f797c36c42391f (worktree changes: 0)
+9d66064f1f34c638d8ec2215ef8a804803a9e92fb7c302be9594b5576ea0316a  build/a1-off/retail-toy-test-105.kui (build.sh off)
+recorded: 9d66064f1f34c638d8ec2215ef8a804803a9e92fb7c302be9594b5576ea0316a
+PASS switch off = round 3's reader 40a75f064390

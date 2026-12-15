@@ -1,0 +1,40 @@
+base <step 0 worktree>/build/f3-new/native-worker.elf: loop 0x8c1036d0 to 0x8c1036de
+new <commit 1 worktree>/build/a1-new/native-worker.elf: loop 0x8c1036d2 to 0x8c1036e0
+family 7 entry at 0x8c010100: base 5 exit words (997 steps), new 0 (31 steps); dropped entries [1, 0], kept []; kept words equal to base: True; no new word masks a dropped byte: True: PASS
+    base ac010100 value 402bd003 mask ffffffff
+    base ac010104 value 00090009 mask ffffffff
+    base ac010108 value 402bd001 mask ffffffff
+    base ac01010c value 00090009 mask ffffffff
+    base ac010110 value 8c004a20 mask ffffffff
+family 7 entry at 0x8c010102: base 7 exit words (1135 steps), new 0 (31 steps); dropped entries [1, 0], kept []; kept words equal to base: True; no new word masks a dropped byte: True: PASS
+    base ac010100 value d0030000 mask ffff0000
+    base ac010104 value 0009402b mask ffffffff
+    base ac010108 value 00000009 mask 0000ffff
+    base ac010108 value d0010000 mask ffff0000
+    base ac01010c value 0009402b mask ffffffff
+    base ac010110 value 8c004a20 mask ffffffff
+    base ac010114 value 00000009 mask 0000ffff
+family 4 entry at 0x8c010100: base 6 exit words (1087 steps), new 3 (563 steps); dropped entries [1], kept [0]; kept words equal to base: True; no new word masks a dropped byte: True: PASS
+    new  ac010100 value 402bd001 mask ffffffff
+    new  ac010104 value 00090009 mask ffffffff
+    new  ac010108 value 8c004a20 mask ffffffff
+    base ac010100 value 402bd001 mask ffffffff
+    base ac010104 value 00090009 mask ffffffff
+    base ac010108 value 8c004a20 mask ffffffff
+    base ac01010c value 402bd001 mask ffffffff
+    base ac010110 value 00090009 mask ffffffff
+    base ac010114 value 8c004a20 mask ffffffff
+family 4 entry at 0x8c010102: base 8 exit words (1225 steps), new 4 (632 steps); dropped entries [1], kept [0]; kept words equal to base: True; no new word masks a dropped byte: True: PASS
+    new  ac010100 value d0010000 mask ffff0000
+    new  ac010104 value 0009402b mask ffffffff
+    new  ac010108 value 8c004a20 mask ffffffff
+    new  ac01010c value 00000009 mask 0000ffff
+    base ac010100 value d0010000 mask ffff0000
+    base ac010104 value 0009402b mask ffffffff
+    base ac010108 value 8c004a20 mask ffffffff
+    base ac01010c value 00000009 mask 0000ffff
+    base ac01010c value d0010000 mask ffff0000
+    base ac010110 value 0009402b mask ffffffff
+    base ac010114 value 8c004a20 mask ffffffff
+    base ac010118 value 00000009 mask 0000ffff
+check 8 (linked loop on sh4_mini): 4 of 4 configurations pass

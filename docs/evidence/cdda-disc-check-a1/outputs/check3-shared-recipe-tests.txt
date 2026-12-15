@@ -1,0 +1,22 @@
+== test_wince_kernel_read_reuse.py
+rc 0
+PASS old-source control: real preparation counts two full kernel reads across four profiles/raw/cooked; the one-read regression rejects that behavior
+== test_game_reader_provenance.py
+rc 0
+PASS final reader source provenance: 10 production preparations; 2 old-source CRC failures
+== test_native_cold_discovery.py
+rc 0
+PASS exact original miss chain: 96 successes,16288 refusals, outputs and predicate order identical
+PASS exact original miss chain: 24 successes,16360 refusals, outputs and predicate order identical
+PASS exact original miss chain: 12 successes,16372 refusals, outputs and predicate order identical
+PASS exact original miss chain: 384 successes,16000 refusals, outputs and predicate order identical
+== test_native_sdk_coherence_reuse.py
+rc 0
+PASS12 production coherence cases: identical complete admission/refusals; EARLY_P2 immutable roles2->1 and every live slot check retained
+PASS2 unsafe omission controls rejected; later live-install source exact
+== test_cold_handoff_policy.py
+rc 0
+  "status": "PASS",
+== test_disc_stage_launch_policy.py
+rc 0
+  "status": "PASS",

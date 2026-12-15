@@ -1,0 +1,2 @@
+PASS native Background routes: 38 launches on FAT32 and exFAT; each refusal names its setting and leaves the card unchanged; another game's saved record is never taken; a program too large to hold is read once in pieces and refused, with the SDK message where the Maple code is not in it and as too large where it is
+rc=0

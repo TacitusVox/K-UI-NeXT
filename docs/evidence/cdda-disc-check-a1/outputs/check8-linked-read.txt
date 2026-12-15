@@ -1,0 +1,108 @@
+# check 8, the linked loops read (docs/cdda-disc-check-a1-spec.md 6): sh4-linux-gnu-objdump -d of the delivered reader's
+# build (clean worktree at commit 1, build/a1-new). The stage's exit loop in _native_passive_run, and the worker's exit
+# loop in _kui_vmu_native_passive_arm (prepare_installed_hooks() inlined). The worker's loop also ran on sh4_mini
+# (check8.py, outputs/check8-worker-sh4.txt).
+== stage.elf, the exit loop: memcmp of each 12-byte window (a mismatch: page 9, detail 7), then the predicate, then
+   readonly_patch_entry(). r11 = i, r12 = &native_exits (+8 family, +20 count); 0x9b = families 7, 8, 10, 11, 14 from 7.
+   i>1: patched; i==1: skipped; i==0: skipped where (family-7)<=7 and bit (family-7) of 0x9b is set. (The literal pool
+   8ce05266-8ce052db between the two parts is left out.)
+8ce05248:	22 d2       	mov.l	8ce052d4 <_native_passive_run+0x7cc>,r2	! 8ce5a0b0 <_native_exits>
+8ce0524a:	23 d1       	mov.l	8ce052d8 <_native_passive_run+0x7d0>,r1	! 8ce5a080 <_persistent_exit_windows>
+8ce0524c:	23 6c       	mov	r2,r12
+8ce0524e:	64 a0       	bra	8ce0531a <_native_passive_run+0x812>
+8ce05250:	19 1f       	mov.l	r1,@(36,r15)
+8ce05252:	13 d0       	mov.l	8ce052a0 <_native_passive_run+0x798>,r0	! 8ce0a282 <_memcmp>
+8ce05254:	26 54       	mov.l	@(24,r2),r4
+8ce05256:	f9 55       	mov.l	@(36,r15),r5
+8ce05258:	0b 40       	jsr	@r0
+8ce0525a:	24 1f       	mov.l	r2,@(16,r15)
+8ce0525c:	08 20       	tst	r0,r0
+8ce0525e:	3d 8d       	bt.s	8ce052dc <_native_passive_run+0x7d4>
+8ce05260:	f4 52       	mov.l	@(16,r15),r2
+8ce05262:	59 af       	bra	8ce05118 <_native_passive_run+0x610>
+8ce05264:	07 e5       	mov	#7,r5
+8ce052dc:	01 e1       	mov	#1,r1
+8ce052de:	16 3b       	cmp/hi	r1,r11
+8ce052e0:	0d 8d       	bt.s	8ce052fe <_native_passive_run+0x7f6>
+8ce052e2:	b8 2b       	tst	r11,r11
+8ce052e4:	15 8f       	bf.s	8ce05312 <_native_passive_run+0x80a>
+8ce052e6:	f9 57       	mov.l	@(36,r15),r7
+8ce052e8:	c2 51       	mov.l	@(8,r12),r1
+8ce052ea:	07 e7       	mov	#7,r7
+8ce052ec:	f9 71       	add	#-7,r1
+8ce052ee:	76 31       	cmp/hi	r7,r1
+8ce052f0:	05 8d       	bt.s	8ce052fe <_native_passive_run+0x7f6>
+8ce052f2:	1b 61       	neg	r1,r1
+8ce052f4:	a9 90       	mov.w	8ce0544a <_native_passive_run+0x942>,r0	! 9b
+8ce052f6:	1d 40       	shld	r1,r0
+8ce052f8:	01 c8       	tst	#1,r0
+8ce052fa:	0a 8f       	bf.s	8ce05312 <_native_passive_run+0x80a>
+8ce052fc:	f9 57       	mov.l	@(36,r15),r7
+8ce052fe:	26 54       	mov.l	@(24,r2),r4
+8ce05300:	24 1f       	mov.l	r2,@(16,r15)
+8ce05302:	0b 4e       	jsr	@r14
+8ce05304:	45 1f       	mov.l	r4,@(20,r15)
+8ce05306:	53 d1       	mov.l	8ce05454 <_native_passive_run+0x94c>,r1	! 8ce02e20 <_readonly_patch_entry>
+8ce05308:	01 55       	mov.l	@(4,r0),r5
+8ce0530a:	0b 41       	jsr	@r1
+8ce0530c:	f5 54       	mov.l	@(20,r15),r4
+8ce0530e:	f4 52       	mov.l	@(16,r15),r2
+8ce05310:	f9 57       	mov.l	@(36,r15),r7
+8ce05312:	01 7b       	add	#1,r11
+8ce05314:	04 72       	add	#4,r2
+8ce05316:	0c 77       	add	#12,r7
+8ce05318:	79 1f       	mov.l	r7,@(36,r15)
+8ce0531a:	c5 51       	mov.l	@(20,r12),r1
+8ce0531c:	b6 31       	cmp/hi	r11,r1
+8ce0531e:	98 8d       	bt.s	8ce05252 <_native_passive_run+0x74a>
+8ce05320:	0c e6       	mov	#12,r6
+== native-worker.elf, the exit loop: r11 = i, r13 = config+0x8bc (+32 count, +20 family, +4 low_terminal),
+   r8 = &config.exits.entries[i], r10 = prepare_hook_entry; i>1 witnessed; i==1 skipped; i==0 skipped where the family's bit is set.
+8c1036d2:	3b dd       	mov.l	8c1037c0 <_kui_vmu_native_passive_arm+0x5e4>,r13	! ac10f2d4
+8c1036d4:	4f 92       	mov.w	8c103776 <_kui_vmu_native_passive_arm+0x59a>,r2	! 9b
+8c1036d6:	d8 51       	mov.l	@(32,r13),r1
+8c1036d8:	12 3b       	cmp/hs	r1,r11
+8c1036da:	01 89       	bt	8c1036e0 <_kui_vmu_native_passive_arm+0x504>
+8c1036dc:	e7 a1       	bra	8c103aae <_kui_vmu_native_passive_arm+0x8d2>
+8c1036de:	01 e1       	mov	#1,r1
+8c1036e0:	95 50       	mov.l	@(20,r9),r0
+8c103aae:	16 3b       	cmp/hi	r1,r11
+8c103ab0:	0b 8d       	bt.s	8c103aca <_kui_vmu_native_passive_arm+0x8ee>
+8c103ab2:	b8 2b       	tst	r11,r11
+8c103ab4:	1f 8f       	bf.s	8c103af6 <_kui_vmu_native_passive_arm+0x91a>
+8c103ab6:	07 e3       	mov	#7,r3
+8c103ab8:	d5 51       	mov.l	@(20,r13),r1
+8c103aba:	f9 71       	add	#-7,r1
+8c103abc:	36 31       	cmp/hi	r3,r1
+8c103abe:	04 8d       	bt.s	8c103aca <_kui_vmu_native_passive_arm+0x8ee>
+8c103ac0:	1b 61       	neg	r1,r1
+8c103ac2:	23 60       	mov	r2,r0
+8c103ac4:	1d 40       	shld	r1,r0
+8c103ac6:	01 c8       	tst	#1,r0
+8c103ac8:	15 8b       	bf	8c103af6 <_kui_vmu_native_passive_arm+0x91a>
+8c103aca:	d5 51       	mov.l	@(20,r13),r1
+8c103acc:	07 e3       	mov	#7,r3
+8c103ace:	82 64       	mov.l	@r8,r4
+8c103ad0:	0c e6       	mov	#12,r6
+8c103ad2:	f9 71       	add	#-7,r1
+8c103ad4:	36 31       	cmp/hi	r3,r1
+8c103ad6:	09 8d       	bt.s	8c103aec <_kui_vmu_native_passive_arm+0x910>
+8c103ad8:	d1 55       	mov.l	@(4,r13),r5
+8c103ada:	1b 61       	neg	r1,r1
+8c103adc:	23 60       	mov	r2,r0
+8c103ade:	1d 40       	shld	r1,r0
+8c103ae0:	01 c8       	tst	#1,r0
+8c103ae2:	03 8d       	bt.s	8c103aec <_kui_vmu_native_passive_arm+0x910>
+8c103ae4:	b8 2b       	tst	r11,r11
+8c103ae6:	08 e6       	mov	#8,r6
+8c103ae8:	00 89       	bt	8c103aec <_kui_vmu_native_passive_arm+0x910>
+8c103aea:	0c e6       	mov	#12,r6
+8c103aec:	0b 4a       	jsr	@r10
+8c103aee:	25 1f       	mov.l	r2,@(20,r15)
+8c103af0:	08 20       	tst	r0,r0
+8c103af2:	da 8d       	bt.s	8c103aaa <_kui_vmu_native_passive_arm+0x8ce>
+8c103af4:	f5 52       	mov.l	@(20,r15),r2
+8c103af6:	01 7b       	add	#1,r11
+8c103af8:	ed ad       	bra	8c1036d6 <_kui_vmu_native_passive_arm+0x4fa>
+8c103afa:	04 78       	add	#4,r8
+== 9b literals: stage 2 (base 1: the other is readonly_patch_entry()'s own window size), worker 1 (base 1)
