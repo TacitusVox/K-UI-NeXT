@@ -8,7 +8,7 @@ from test_images import run
 from test_legacy_import_images import fixture
 from make_recovery_vectors import sector,mode2_sector
 ROOT=Path(__file__).resolve().parents[1]
-CASES=('clean','damaged-end','partial','prefix-corrupt','sha-mismatch','source-unstable','wrong-disc','fatal','cancel','crc-only','no-hd-prefix','cd-audio','cd-data','cd-mode2','cd-silence','cd-repeated','cd-fixed-silence-mismatch','cd-anchor-silence')
+CASES=('clean','damaged-end','partial','prefix-corrupt','sha-mismatch','source-unstable','wrong-disc','fatal','cancel','crc-only','no-hd-prefix','cd-audio','cd-data','cd-mode2','cd-silence','cd-constant-pcm','cd-repeated','cd-fixed-silence-mismatch','cd-anchor-silence')
 def main():
     with tempfile.TemporaryDirectory(prefix='kui-saved-identity-') as temp:
         base=Path(temp)
@@ -25,6 +25,7 @@ def main():
                         name=f'{i:02d}.{"bin" if data_track else "raw"}'
                         if data_track:data=b''.join((mode2_sector if case=='cd-mode2' else sector)(fad,fad) for fad in range(start,start+4))
                         elif case=='cd-silence':data=bytes(4*2352)
+                        elif case=='cd-constant-pcm':data=bytes((i,0))*(4*2352//2)
                         elif case=='cd-repeated':data=bytes(j&255 for j in range(2352))*4
                         else:data=bytes((j*31+i)&255 for j in range(4*2352))
                         if case=='cd-fixed-silence-mismatch' and i==1:data=bytes(2352)+data[2352:]

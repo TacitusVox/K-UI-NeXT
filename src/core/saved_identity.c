@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/saved_identity.h"
 #include "kui/recovery_checks.h"
+#include "recovery_identity.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,21 +23,9 @@ static bool stop(struct saved_context *s) {
     if(s->ops->cancelled && s->ops->cancelled(s->ops->ctx)){outcome(s,KUI_SAVED_IDENTITY_STOPPED,"Saved-anchor identity check stopped");return true;}
     return false;
 }
-static bool plan_valid(const struct kui_capture_plan *p) {
-    if(!p || !p->count || p->count>99 || (p->profile!=KUI_CAPTURE_PROFILE_GD && p->profile!=KUI_CAPTURE_PROFILE_CD_TOC))return false;
-    uint64_t bytes=0;
-    for(unsigned i=0;i<p->count;++i) {
-        const struct kui_capture_track *t=&p->tracks[i];
-        if(t->number!=i+1 || (t->control!=0 && t->control!=4) || t->start<150 || t->end<=t->start || t->end>KUI_RECOVERY_FAD_MAX+1u ||
-           t->toc_end<t->end || t->toc_end>KUI_RECOVERY_FAD_MAX+1u || t->session>1 || (p->profile==KUI_CAPTURE_PROFILE_CD_TOC && t->session) ||
-           (i && t->start<p->tracks[i-1].end))return false;
-        bytes+=(uint64_t)(t->end-t->start)*KUI_RAW_BYTES;
-    }
-    return bytes==p->bytes;
-}
 static bool source_binding(const struct kui_saved_identity_source *s,uint8_t out[32]) {
     char directory[KUI_DEST_JOB_CAP];
-    if(!s || !plan_valid(s->plan) || !s->files || !s->sectors || !s->crc32 || (!s->crc_only && !s->sha256) || !s->capture_identity ||
+    if(!s || !recovery_plan_valid(s->plan) || !s->files || !s->sectors || !s->crc32 || (!s->crc_only && !s->sha256) || !s->capture_identity ||
        !kui_destination_job_normalize(directory,s->directory))return false;
     struct kui_sha256 h;kui_sha256_init(&h);kui_sha256_update(&h,"KUI saved-anchor repair binding v1",strlen("KUI saved-anchor repair binding v1"));
     kui_sha256_update(&h,directory,strlen(directory)+1);kui_sha256_update(&h,s->capture_identity,32);
@@ -90,13 +79,21 @@ static bool verify_prefixes(struct saved_context *s) {
                 for(unsigned j=0;j<objects;++j)if(clusters[j]==f.obj.sclust) {ok=outcome(s,KUI_SAVED_IDENTITY_SOURCE_INVALID,"Saved track names alias the same file");break;}
                 if(ok)clusters[objects++]=f.obj.sclust;
             }
-            struct kui_sha256 hash;kui_sha256_init(&hash);uint32_t crc=0;uint64_t at=0;
+            struct kui_sha256 hash;
+            uint32_t crc=0;
+            uint64_t at=0;
+            if(!s->source->crc_only)kui_sha256_init(&hash);
             while(ok && at<wanted) {
                 unsigned n=(unsigned)(wanted-at>sizeof(s->buffer)?sizeof(s->buffer):wanted-at);
-                ok=exact(s,&f,s->buffer,n);if(ok) {crc=kui_crc32(crc,s->buffer,n);kui_sha256_update(&hash,s->buffer,n);at+=n;}
+                ok=exact(s,&f,s->buffer,n);
+                if(!ok)break;
+                crc=kui_crc32(crc,s->buffer,n);
+                if(!s->source->crc_only)kui_sha256_update(&hash,s->buffer,n);
+                at+=n;
             }
             if(!close_file(s,&f,ok))return false;
-            uint8_t sha[32];kui_sha256_digest(&hash,sha);
+            uint8_t sha[32];
+            if(!s->source->crc_only)kui_sha256_digest(&hash,sha);
             if(crc!=s->source->crc32[i] || (!s->source->crc_only && memcmp(sha,s->source->sha256[i],32)))
                 return outcome(s,KUI_SAVED_IDENTITY_SOURCE_INVALID,"Original saved prefix does not match recorded hashes");
         }
@@ -114,15 +111,11 @@ static bool optical_read(struct saved_context *s,uint32_t fad,bool data,uint8_t 
     }
     return false;
 }
-static bool audio_useful(const uint8_t *raw) {
-    for(unsigned i=1;i<KUI_RAW_BYTES;++i)if(raw[i]!=raw[0])return true;
-    return false;
-}
 static bool matched_pair(struct saved_context *s,unsigned ti,uint32_t sector,bool require_useful_anchor) {
     const struct kui_capture_track *t=&s->source->plan->tracks[ti];uint32_t fad=t->start+sector;bool data=t->control==4;
     if(!read_sector(s,ti,sector,s->saved))return false;
     if(require_useful_anchor && data && data_flags(s->source->plan,s->saved,fad))return false;
-    if(require_useful_anchor && !data && !audio_useful(s->saved))return false;
+    if(require_useful_anchor && !data && !recovery_audio_varies(s->saved))return false;
     for(unsigned pair=0;pair<2;++pair) {
         if(!optical_read(s,fad,data,s->optical))return false;
         if(memcmp(s->saved,s->optical,KUI_RAW_BYTES))return outcome(s,KUI_SAVED_IDENTITY_DIFFERENT,"Readable optical bytes differ from recorded saved bytes");
@@ -144,20 +137,15 @@ static bool compare_fixed(struct saved_context *s) {
     }
     return true;
 }
-static uint32_t sample_sector(uint32_t count,unsigned n,bool reverse) {
-    uint32_t sector;
-    if(n<16u)sector=n;
-    else if(n<48u)sector=(uint32_t)((uint64_t)(count-1u)*(n-15u)/33u);
-    else if(n<64u) {uint32_t middle=(count-1u)/2u,delta=(n-48u)/2u;sector=(n&1u)?middle+delta:middle>=delta?middle-delta:0u;}
-    else sector=(uint32_t)(((uint64_t)(n-63u)*2654435761u)%count);
-    if(sector>=count)sector=count-1u;
-    return reverse?count-1u-sector:sector;
-}
 enum kui_saved_identity_result kui_saved_identity_discover(const struct kui_saved_identity_source *source,const struct kui_capture_ops *ops,
     unsigned attempts,struct kui_saved_identity *out,char message[128]) {
     uint8_t binding[32];
     if(!out || !ops || !ops->read || !attempts || attempts>50 || !source_binding(source,binding)) {if(message)snprintf(message,128,"Invalid alternate saved-identity request");return KUI_SAVED_IDENTITY_FAILED;}
-    struct saved_context *s=calloc(1,sizeof(*s));if(!s)return KUI_SAVED_IDENTITY_FAILED;
+    struct saved_context *s=calloc(1,sizeof(*s));
+    if(!s) {
+        if(message)snprintf(message,128,"Not enough memory for saved-anchor identity check");
+        return KUI_SAVED_IDENTITY_FAILED;
+    }
     s->source=source;s->ops=ops;s->attempts=attempts;s->message=message;s->result=KUI_SAVED_IDENTITY_UNREADABLE;
     kui_destination_job_normalize(s->directory,source->directory);
     struct kui_saved_identity identity={.profile=source->plan->profile};memcpy(identity.source_binding,binding,32);
@@ -169,7 +157,7 @@ enum kui_saved_identity_result kui_saved_identity_discover(const struct kui_save
                 const struct kui_capture_track *t=&source->plan->tracks[ti];uint32_t count=source->sectors[ti];
                 if(!count || (audio_pass?(t->control!=0):(t->control!=4)) || (source->plan->profile==KUI_CAPTURE_PROFILE_GD && t->session!=1))continue;
                 for(unsigned n=0;n<128 && !found;++n) {
-                    uint32_t sector=sample_sector(count,n,anchor!=0),fad=t->start+sector;
+                    uint32_t sector=recovery_anchor_sector(count,n,anchor!=0),fad=t->start+sector;
                     if(anchor && fad==identity.fad[0])continue;
                     if(matched_pair(s,ti,sector,true)) {
                         struct kui_sha256 hash;uint8_t digest[32];kui_sha256_init(&hash);kui_sha256_update(&hash,s->saved,KUI_RAW_BYTES);kui_sha256_digest(&hash,digest);
@@ -186,7 +174,7 @@ enum kui_saved_identity_result kui_saved_identity_discover(const struct kui_save
     {enum kui_saved_identity_result result=s->result;free(s);return result;}
 }
 static bool receipt_valid(const struct kui_saved_identity *id,const struct kui_capture_plan *p) {
-    if(!id || !plan_valid(p) || id->profile!=p->profile || id->fad[0]==id->fad[1] || !memcmp(id->sha256[0],id->sha256[1],32))return false;
+    if(!id || !recovery_plan_valid(p) || id->profile!=p->profile || id->fad[0]==id->fad[1] || !memcmp(id->sha256[0],id->sha256[1],32))return false;
     for(unsigned a=0;a<2;++a) {
         bool found=false;
         for(unsigned i=0;i<p->count;++i) {
@@ -206,17 +194,28 @@ bool kui_saved_identity_decode(const uint8_t data[KUI_SAVED_IDENTITY_BYTES],cons
 }
 enum kui_saved_identity_result kui_saved_identity_recheck(const struct kui_saved_identity *id,const struct kui_capture_plan *plan,
     const struct kui_capture_ops *ops,unsigned attempts,char message[128]) {
-    if(!receipt_valid(id,plan) || !ops || !ops->read || !attempts || attempts>50)return KUI_SAVED_IDENTITY_FAILED;
+    if(!receipt_valid(id,plan) || !ops || !ops->read || !attempts || attempts>50) {
+        if(message)snprintf(message,128,"Invalid saved-anchor identity recheck");
+        return KUI_SAVED_IDENTITY_FAILED;
+    }
     struct kui_saved_identity_source source={.plan=plan};
-    struct saved_context *s=calloc(1,sizeof(*s));if(!s)return KUI_SAVED_IDENTITY_FAILED;
+    struct saved_context *s=calloc(1,sizeof(*s));
+    if(!s) {
+        if(message)snprintf(message,128,"Not enough memory for saved-anchor identity check");
+        return KUI_SAVED_IDENTITY_FAILED;
+    }
     s->source=&source;s->ops=ops;s->attempts=attempts;s->message=message;s->result=KUI_SAVED_IDENTITY_UNREADABLE;
     for(unsigned a=0;a<2;++a) {
         bool data=false;for(unsigned ti=0;ti<plan->count;++ti)if(id->fad[a]>=plan->tracks[ti].start && id->fad[a]<plan->tracks[ti].end)data=plan->tracks[ti].control==4;
         for(unsigned n=0;n<2;++n) {
-            if(!optical_read(s,id->fad[a],data,s->optical))goto done;
+            if(!optical_read(s,id->fad[a],data,s->optical)) {
+                if(s->result==KUI_SAVED_IDENTITY_UNREADABLE)
+                    outcome(s,s->result,"Saved recovery identity anchor is unreadable");
+                goto done;
+            }
             struct kui_sha256 hash;uint8_t sha[32];kui_sha256_init(&hash);kui_sha256_update(&hash,s->optical,KUI_RAW_BYTES);kui_sha256_digest(&hash,sha);
             if(memcmp(sha,id->sha256[a],32)) {outcome(s,KUI_SAVED_IDENTITY_DIFFERENT,"Saved recovery identity anchor differs; replacement anchors are refused");goto done;}
-            if(!data && !audio_useful(s->optical)) {outcome(s,KUI_SAVED_IDENTITY_UNREADABLE,"Constant audio cannot establish saved recovery identity");goto done;}
+            if(!data && !recovery_audio_varies(s->optical)) {outcome(s,KUI_SAVED_IDENTITY_UNREADABLE,"Constant audio cannot establish saved recovery identity");goto done;}
         }
     }
     outcome(s,KUI_SAVED_IDENTITY_MATCH,"Same saved recovery anchors matched; original capture digest not reestablished");
@@ -224,5 +223,5 @@ enum kui_saved_identity_result kui_saved_identity_recheck(const struct kui_saved
     {enum kui_saved_identity_result result=s->result;free(s);return result;}
 }
 bool kui_saved_checkpoint_decode(const uint8_t data[KUI_CHECKPOINT_BYTES],const struct kui_capture_plan *plan,struct kui_checkpoint *out) {
-    return data && plan_valid(plan) && out && kui_checkpoint_decode(data,plan,data+24,out);
+    return data && recovery_plan_valid(plan) && out && kui_checkpoint_decode(data,plan,data+24,out);
 }
