@@ -212,3 +212,26 @@ The reading table is the spec's section 9 and the archive's README:
   padding), within the 192-byte stop.
 - The archive name follows the brief, `KUI-CD-Music-s1cache-…`, not the
   spec's form.
+
+## Independent read (15 December 2026)
+
+One read-only read of `84b6a23b` against the spec. Verdict: no high or
+medium defects. The new entry is the extent scope's code with only the
+proof literal changed (frame, forwarding, CCR test and set, whole-RAM
+purge before the restore, bypass and all 8 literals match). The zero-tail
+proof is pure: it reads the image, its literals and locals, calls only
+`direct()`, writes no global. Nothing else runs inside the scope (IMASK 15,
+no BIOS call, store queue or DMA). The `#error` fires where it can. With
+the switch off the preprocessed text is the same. Three low notes, all in
+the tests, none fixed this round:
+
+1. `tools/check_vmu_native_cache_gateway.py:659-662`: the zero-tail case's
+   "no write outside the two frames" check cannot fail as modelled; the
+   proof's purity rests on step 0's linked read.
+2. `tools/check_vmu_native_cache_gateway.py:779-783`: the stray-literal
+   scan covers executable sections only, not a proof pointer in data.
+3. `tests/test_native_zero_tail_scope.py` is not wired into a make target
+   or the shared audits, which pin only the extent scope.
+
+Guard gap, as the spec (3.5) accepts: like the extent scope, the entry
+checks CCR only, not SR or MMU. Not a regression on this route.
