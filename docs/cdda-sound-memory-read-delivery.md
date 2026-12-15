@@ -3,7 +3,8 @@
 
 Built and packaged 15 December 2026 (CST; packaged 00:17 CST,
 America/Chicago). **Not yet run on the console.** The independent read
-of the source commit was not run here (the coordinator starts it).
+(15 December) is clean; nothing blocks delivery:
+[independent-read.md](evidence/cdda-sound-memory-read/independent-read.md).
 
 - Spec: [cdda-sound-memory-read-spec.md](cdda-sound-memory-read-spec.md),
   approved by the owner ("Build Roadsters fix").
@@ -172,7 +173,6 @@ archive's README.
   for the one that opens a changed file (rerun, equal).
 - `make test-shared-game-launch` was not run as a whole; the step named
   the spec's checks only.
-- The independent read.
 
 ## Deviations from the spec
 
