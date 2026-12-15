@@ -343,6 +343,29 @@ only with such a reader, read
 study. For Sakatsuku 1 and 2, a reader of their own is designed, not built:
 [docs/cdda-small-lease.md](docs/cdda-small-lease.md).
 
+## Which SD driver each thread uses (owner, 15 December 2026)
+
+The owner: "we are going to finish CDDA work on the old reader but for any
+future work (WinCE) we will likely use SCI2."
+- CD music and the other game readers stay on the old SCI driver. Their
+  accepted behaviour was tuned against it (stream timing, overruns, the
+  card lease). Do not move a game reader to SCI2 as part of CD music work.
+- SCI2 (`docs/sci2-ripper.md`) stays behind its own switch
+  (`KUI_SCI2_RIPPER`, or a new switch for a new use) and off in every game
+  reader recipe. If `config/distribution.json`'s reader-inputs hash moves
+  because of SCI2, show that every accepted reader rebuilds to its
+  delivered bytes before going on.
+- Windows CE may move to SCI2. Treat that as a reader change: its own
+  spec, a switch, the 24 Windows CE recipes compared before and after, and
+  console runs. Host tests are not console results.
+- SCI2 in K-UI's own launch preparation (the program read before any
+  reader runs) is a K-UI change: the readers stay byte-identical, and it
+  needs `launch-timing.txt` before and after.
+- List the SCI2 thread in `docs/gui-lines.json`, so that every K-UI built
+  from either thread carries the other's work.
+- One behaviour change per source commit; docs and evidence in separate
+  commits; tag each claim as host-checked or console-run.
+
 ## Shelved work
 
 When the owner asks what is left to fix (for example "What can we still
