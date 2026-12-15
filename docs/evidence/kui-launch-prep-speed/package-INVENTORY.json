@@ -1,0 +1,95 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-launchprep-15DEC2026-0109-CST-58dc682931a2-control-4a668b1a8459.zip",
+  "prepared": "2026-12-15 01:09 CST (America/Chicago)",
+  "round": "K-UI launch preparation speed-up: one scan index for K-UI's whole-image scans, one GMCACHE listing, one timing file for every launch (docs/kui-launch-prep-speed-spec.md; docs/kui-launch-prep-speed-delivery.md)",
+  "source_commit": "58dc682931a292db47c6f3e3d3abf79ffb7dd985",
+  "source_commits": "dc992ce6 (the timing file appends each launch's block), d92673ce (the scan index, switch KUI_NATIVE_SCAN_INDEX / GUI_SCAN_INDEX), a2ea2243 (the GMCACHE listing, switch KUI_NATIVE_GMCACHE_LIST / GUI_GMCACHE_LIST), 4d8a905e (the reader-inputs record), 58dc6829 (the merge of claude/hopeful-franklin-iw92h9 at 66da9a51, which check_gui_lines.py named: the shelved sound-memory read; no K-UI object changes but the build label); CONTROL 4a668b1a (dc992ce6 with the same merge)",
+  "packaged_at": "58dc682931a292db47c6f3e3d3abf79ffb7dd985",
+  "decisions": "the owner asked for one K-UI build with the index and K2, without item 2 (hashing while reading); Dave Mirra with Virtual VMU On, ending at its refusal page, is the launch without CD music; the archive holds the new K-UI in KUI/ and CONTROL (commit 1 alone) in CONTROL/KUI/, with the installed CD music reader so that the card matches; the owner accepted the K-UI's second 8 KiB step (15 December 2026); one launch per game; no videos",
+  "gui": {
+    "build": "58dc682931a2",
+    "replaced": true,
+    "recipe": "build 58dc682931a2 (source 58dc682931a292db47c6f3e3d3abf79ffb7dd985): docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py build --build-id 58dc682931a2, in a clean worktree at that commit with a clean build/ (docs/evidence/kui-launch-prep-speed/rebuild.sh); Makefile.dc's GUI_SCAN_INDEX and GUI_GMCACHE_LIST default to 1",
+    "lines": "python3 tools/check_gui_lines.py: PASS at 58dc682931a2 after the merge it asked for (outputs/merge/check-gui-lines.log)"
+  },
+  "changed": [
+    {
+      "path": "KUI/boot.kui",
+      "bytes": 3914804,
+      "sha256": "4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e",
+      "runtime": {
+        "format": 1,
+        "build": "58dc682931a2",
+        "payload_bytes": 3914740,
+        "memory_bytes": 8282564,
+        "crc32": "86cb1131"
+      },
+      "status": "replaced in Part B: K-UI 58dc682931a2, identical to KUI/runtime.kui. Against 4a668b1a8459: the scan index, the GMCACHE listing and the timing file (each launch's block appended); the same answers; the code crosses 8C220000, so the read-only sections start at 8C222000 (one more 8 KiB step, accepted by the owner)"
+    },
+    {
+      "path": "KUI/runtime.kui",
+      "bytes": 3914804,
+      "sha256": "4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e",
+      "runtime": {
+        "format": 1,
+        "build": "58dc682931a2",
+        "payload_bytes": 3914740,
+        "memory_bytes": 8282564,
+        "crc32": "86cb1131"
+      },
+      "status": "replaced in Part B: K-UI 58dc682931a2, identical to KUI/boot.kui"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/boot.kui",
+      "bytes": 3906616,
+      "sha256": "d1c92f2c5d1b3a6752c6e24d8b05b6a1b17eedb3aef71987b0b1b8cee5fea7c8",
+      "runtime": {
+        "format": 1,
+        "build": "4a668b1a8459",
+        "payload_bytes": 3906552,
+        "memory_bytes": 8274340,
+        "crc32": "4dad7298"
+      },
+      "recipe": "build 4a668b1a8459 (source 4a668b1a84594508053faafed9a224f6d2b84754, commit 1 dc992ce6 with the same line merged): the same recipe in a clean worktree at that commit (the switches do not exist there)",
+      "status": "copied in Part A and to go back: K-UI 4a668b1a8459, the owner's K-UI 5e555cf70a86's line with only the timing file added (and the same merged line); identical to CONTROL/KUI/runtime.kui"
+    },
+    {
+      "path": "CONTROL/KUI/runtime.kui",
+      "bytes": 3906616,
+      "sha256": "d1c92f2c5d1b3a6752c6e24d8b05b6a1b17eedb3aef71987b0b1b8cee5fea7c8",
+      "runtime": {
+        "format": 1,
+        "build": "4a668b1a8459",
+        "payload_bytes": 3906552,
+        "memory_bytes": 8274340,
+        "crc32": "4dad7298"
+      },
+      "status": "copied in Part A and to go back: K-UI 4a668b1a8459"
+    }
+  ],
+  "retained": {
+    "KUI/apps/games/retail-native-cdda.kui": {
+      "bytes": 377044,
+      "sha256": "74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369",
+      "runtime": {
+        "format": 1,
+        "build": "713ffc33dbcf",
+        "payload_bytes": 376980,
+        "memory_bytes": 376980,
+        "crc32": "e9cbd75c"
+      },
+      "status": "in this archive as an exact copy of fix S5's delivered file (the CD music reader 713ffc33dbcf, on the card since S5); copied in Part A so that the card matches; not rebuilt. Both K-UIs' production admission ran on these exact bytes (outputs/merge/route-new.log, outputs/merge/route-control.log)"
+    },
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5); not in this archive and not touched; both K-UIs' production admission ran on its exact bytes",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves, the timing file and the games"
+  },
+  "excluded": "every other reader, updater packages, activation records, banks, settings, every other module and helper, game data and user data",
+  "owner_checks": "before each part, the first line of Diagnostics after the cold boot: Part A Running K-UI 3.0 RC1 SD runtime build 4a668b1a8459; Part B build 58dc682931a2 (no photo)",
+  "record": "KUI/apps/games/launch-timing.txt, copied once at the end; one block per launch",
+  "console": "not run on a console",
+  "runs": "Part A on CONTROL K-UI 4a668b1a8459: A1 Vigilante 8: Second Offense (PAL, 1399) and A2 Star Wars Demolition (PAL, 1232), CD music On, Background loading New, Virtual VMU Off; A3 Dave Mirra Freestyle BMX (PAL, 206), CD music Off, Standard, Virtual VMU On (the refusal page). Part B on K-UI 58dc682931a2: B1 to B3 the same; one launch each; no videos",
+  "controls": "C1 Suzuki Alstare Extreme Racing (PAL, 1284), once, on the new K-UI; its reason is in README.txt"
+}

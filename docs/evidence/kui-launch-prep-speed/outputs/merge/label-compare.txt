@@ -1,0 +1,69 @@
+== new K-UI: 4d8a905eaea2 (before the merge) against 58dc682931a2 (after)
+runtime.kui: 3914804 and 3914804 bytes; label places old [(40, 12), (68640, 12), (2179556, 12), (2202286, 12)] new [(40, 12), (68640, 12), (2179556, 12), (2202286, 12)]
+runtime.kui bytes differing after masking: 27 at [32, 34, 35, 60, 61, 62, 63, 132820, 132821, 132822, 132823, 132824, 132825, 132826, 132827, 132832]
+DIFFER: payload bytes beyond the label
+ELF allocated sections (name, type, address, size, flags): 11 and 11; equal
+ELF entry and LOAD segments: equal
+  Entry point 0x8c010000
+  LOAD           0x000100 0x8c010000 0x8c010000 0x2102e0 0x2102e0 R E 0x80
+  LOAD           0x210400 0x8c222000 0x8c222000 0x1a81bc 0x1a81bc R E 0x80
+  LOAD           0x3b85bc 0x8c3ca23c 0x8c3ca23c 0x019b8 0x42bf88 RW  0x80
+ELF symbols: 6758 and 6758 lines; equal (names, addresses, sizes)
+ELF section bytes differing after masking: [('.text', 20)]
+RESULT: OTHER DIFFERENCES (stop)
+rc=1
+== CONTROL K-UI: dc992ce6b025 (before the merge) against 4a668b1a8459 (after)
+runtime.kui: 3906616 and 3906616 bytes; label places old [(40, 12), (68640, 12), (2171364, 12), (2194094, 12)] new [(40, 12), (68640, 12), (2171364, 12), (2194094, 12)]
+runtime.kui bytes differing after masking: 331788 at [32, 33, 34, 35, 60, 61, 62, 63, 344, 752, 784, 816, 820, 2820, 4320, 6724]
+DIFFER: payload bytes beyond the label
+ELF allocated sections (name, type, address, size, flags): 11 and 11; equal
+ELF entry and LOAD segments: equal
+  Entry point 0x8c010000
+  LOAD           0x000100 0x8c010000 0x8c010000 0x20e960 0x20e960 R E 0x80
+  LOAD           0x20ea80 0x8c220000 0x8c220000 0x1a81c0 0x1a81c0 R E 0x80
+  LOAD           0x3b6c40 0x8c3c8240 0x8c3c8240 0x019b8 0x42bf64 RW  0x80
+ELF symbols: 6749 and 6749 lines; DIFFER
+--- 
++++ 
+@@ -4687,43 +4687,43 @@
+-8c28765c 00000018 r _names.0
+-8c287674 00000018 r _names.1
+-8c28768c 00000024 r _names.2
+-8c2876b0 00000014 r _retry_values
+-8c2876c4 00000014 r _CSWTCH.11
+-8c2876d8 00000400 r _table.0
+-8c287ad8 0000000c r _days.0
+-8c287ae4 00000010 r _CSWTCH.3
+-8c287af4 00000010 r _CSWTCH.1
+-8c287b04 00000024 r _addresses.0
+-8c287b28 00000030 r _bus.1
+-8c287b58 00000028 r _names.0
+-8c287b80 0000001c r _bus
+-8c287b9c 00000374 r _glyphs
+-8c288110 00000020 r _profiles.0
+-8c288130 00000010 r _control_ops
+-8c288140 00000080 r _ExCvt
+-8c2881c0 0000000d r _LfnOfs
+-8c2881ce 000000bc r _cvt2.0
+-8c28828a 000001f2 r _cvt1.1
+-8c28847c 00000100 r _uc437
+-8c28857c 00000018 r _CSWTCH.1455
+-8c288594 00000040 r _CSWTCH.1454
+-8c2885d4 0000000c r _CSWTCH.1453
+-8c2885e0 0000004c r _CSWTCH.1449
+-8c28862c 00000014 r _CSWTCH.1448
+-8c288640 00000010 r _CSWTCH.1447
+-8c288650 00000010 r _CSWTCH.1438
+-8c288660 0000000c r _CSWTCH.1416
+-8c28866c 0000000c r _CSWTCH.1415
+-8c288678 0000000c r _CSWTCH.1249
+-8c288684 0000008a r _CSWTCH.1246
+-8c288710 00000024 r _names.1
+-8c288734 00000018 r _phases.2
+-8c28874c 00000020 r _names.3
+-8c28876c 0000000f r _root.5
+-8c28877c 00000014 r _names.10
+
+ELF section bytes differing after masking: [('.text', 9202), ('.rodata', 322561), ('.data', 17)]
+RESULT: OTHER DIFFERENCES (stop)
+rc=1

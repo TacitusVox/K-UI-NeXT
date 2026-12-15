@@ -1,0 +1,17 @@
+Mutations (KUI_NATIVE_SCAN_INDEX_TEST, SCAN_MUTATION=n) with the shadow, against the index-off run c2-off-vmu0:
+1 drop, 2 extra, 3 odd, 4 class, 5 first, 6 last, 7 reverse, 8 parity, 9 offset, 10 stale.
+17 programs (the IDs 001 to 040 and 155 206 425 765 1112 1232 1284 1399 present in the corpus), then 4 and 5 on the 426.
+mut     mutation  1: rows  17; rows differing  0; shadow FAIL lines 16 (first 20 per process are printed); shadow failures in the summary lines 9717
+mut     mutation  2: rows  17; rows differing  0; shadow FAIL lines 16 (first 20 per process are printed); shadow failures in the summary lines 9717
+mut     mutation  3: rows  17; rows differing  0; shadow FAIL lines 16 (first 20 per process are printed); shadow failures in the summary lines 9718
+mut     mutation  4: rows  17; rows differing  0; shadow FAIL lines 20 (first 20 per process are printed); shadow failures in the summary lines 0
+mut     mutation  5: rows  17; rows differing  0; shadow FAIL lines  0 (first 20 per process are printed); shadow failures in the summary lines 0
+mut     mutation  6: rows  17; rows differing  0; shadow FAIL lines  4 (first 20 per process are printed); shadow failures in the summary lines 4
+mut     mutation  7: rows  17; rows differing  0; shadow FAIL lines 16 (first 20 per process are printed); shadow failures in the summary lines 19434
+mut     mutation  8: rows  17; rows differing 10; shadow FAIL lines 20 (first 20 per process are printed); shadow failures in the summary lines 0
+mut     mutation  9: rows  17; rows differing 10; shadow FAIL lines 20 (first 20 per process are printed); shadow failures in the summary lines 0
+mut     mutation 10: rows  17; rows differing  0; shadow FAIL lines 18 (first 20 per process are printed); shadow failures in the summary lines 82
+mut426  mutation  4: rows 426; rows differing  0; shadow FAIL lines 20 (first 20 per process are printed); shadow failures in the summary lines 0
+mut426  mutation  5: rows 426; rows differing  0; shadow FAIL lines  0 (first 20 per process are printed); shadow failures in the summary lines 0
+Note: the logs keep the 20 most frequent stderr lines, so with many FAIL lines the summary lines are cut (the sum then shows 0 although FAIL lines are present).
+Mutation 5 (first) is not caught on the 426: no converted scan has a class position at its first step there. make test-native-scan-index catches it (15 comparison mismatches; 15 shadow failures).

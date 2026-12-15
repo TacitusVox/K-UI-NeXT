@@ -1,0 +1,47 @@
+archive: KUI-launchprep-15DEC2026-0109-CST-58dc682931a2-control-4a668b1a8459.zip 11739506 1469808a6e93da317284c877001433ba7a9d79ff66665be24b9b34718a075adf
+== files
+./CONTROL/KUI/boot.kui
+./CONTROL/KUI/runtime.kui
+./INVENTORY.json
+./KUI/apps/games/retail-native-cdda.kui
+./KUI/boot.kui
+./KUI/runtime.kui
+./README.txt
+./SHA256SUMS.txt
+== sha256sum -c
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+== files not in SHA256SUMS (besides itself)
+== boot = runtime
+KUI pair identical
+CONTROL pair identical
+== matches evidence copies
+new ok
+control ok
+reader = S5 packaged 713ffc33dbcf
+== runtime_package verify
+-- KUI/boot.kui
+  "memory_bytes": 8282564,
+  "crc32": "86cb1131"
+}
+-- KUI/runtime.kui
+  "memory_bytes": 8282564,
+  "crc32": "86cb1131"
+}
+-- CONTROL/KUI/boot.kui
+  "memory_bytes": 8274340,
+  "crc32": "4dad7298"
+}
+-- CONTROL/KUI/runtime.kui
+  "memory_bytes": 8274340,
+  "crc32": "4dad7298"
+}
+-- KUI/apps/games/retail-native-cdda.kui
+  "memory_bytes": 376980,
+  "crc32": "e9cbd75c"
+}

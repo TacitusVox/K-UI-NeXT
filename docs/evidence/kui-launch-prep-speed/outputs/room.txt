@@ -1,0 +1,28 @@
+== control-dc992ce6b025: runtime.kui 3906616 bytes (+0), payload CRC32 3d38125f
+  .text 8C010000 to 8C21E960, 2156896 bytes (+0); .init at 8C220000; crosses 8C21E000
+  LOAD 8C010000 filesz 20E960 memsz 20E960 [.text]
+  LOAD 8C220000 filesz 1A81C0 memsz 1A81C0 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C8240 filesz 0019B8 memsz 42BF64 [.ctors .dtors .data .got .bss]
+  read-only and data growth +0 bytes; runtime.kui growth +0 = equal
+  room for code below 8C220000: 5792 bytes
+  payload 3906552 of 4,194,304 (287752 left); memory 8274340 of 8,388,608 (114268 left)
+== new-4d8a905eaea2: runtime.kui 3914804 bytes (+8188), payload CRC32 f5dd119a
+  .text 8C010000 to 8C2202E0, 2163424 bytes (+6528); .init at 8C222000; crosses 8C21E000
+  LOAD 8C010000 filesz 2102E0 memsz 2102E0 [.text]
+  LOAD 8C222000 filesz 1A81BC memsz 1A81BC [.init .fini .rodata .eh_frame]
+  LOAD 8C3CA23C filesz 0019B8 memsz 42BF88 [.ctors .dtors .data .got .bss]
+  read-only and data growth -4 bytes; runtime.kui growth +8188 = 8192 + -4: one 8 KiB step
+  room for code below 8C220000: -736 bytes
+  payload 3914740 of 4,194,304 (279564 left); memory 8282564 of 8,388,608 (106044 left)
+   +20 disc_vmu_launcher.o
+   +72 vmu_native_discovery_pd107.o
+  +100 vmu_native_discovery_pd109.o
+  +232 vmu_native_patch.o
+  +336 vmu_native_program.o
+  +392 vmu_native_discovery.o
+  +528 vmu_native_exit.o
+  +772 games_retail.o
+  +964 vmu_native_heap.o
+ +1200 vmu_native_layout.o
+ +1920 native_scan_index.o
+total 6536 sum a 2363312 sum b 2369848

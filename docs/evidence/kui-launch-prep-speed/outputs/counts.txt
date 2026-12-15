@@ -1,0 +1,16 @@
+route cdda; counts in millions of instructions (M); build_heap is discovery, extent the program extent
+program                                      result        heap b    heap a  extent b  extent a    scan b    scan a   index
+1232-T13010D-05-STAR-WARS-DEMOLITION         READY          769.4      41.3      22.2     154.8     919.3     216.6   153.7
+1284-T17703D-50-SUZUKI-ALSTARE-EXTREME-RACIN READY          127.1      90.0       0.5       0.5     127.6      90.5    54.6
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      READY         1084.1      97.2      34.0     149.4    1238.4     272.6   146.0
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       READY          442.9      55.4      38.9     172.1     610.8     261.8   165.9
+425-17706D-50-F1-RACING-CHAMPIONSHIP         READY          502.4      83.9       6.7     114.3     509.1     198.1   110.5
+765-T1404N-MS-PAC-MAN-MAZE-MADNESS           READY          321.7     157.4       0.5       0.5     322.1     157.9    70.1
+route vmu; counts in millions of instructions (M); build_heap is discovery, extent the program extent
+program                                      result        heap b    heap a  extent b  extent a    scan b    scan a   index
+1112-T-8106N-SHADOWMAN                       READY          183.4     140.9       0.5       0.5     183.9     141.4    85.3
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      UNSUPPORTED     605.0      33.3      34.0     149.4     639.0     182.7   146.0
+155-MK-51049-CHUCHU-ROCKET                   READY          156.0     126.8       0.5       0.5     156.5     127.2    83.2
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       UNSUPPORTED     237.0      15.2      38.9     172.1     275.9     187.3   165.9
+425-17706D-50-F1-RACING-CHAMPIONSHIP         UNSUPPORTED     190.2      16.8       6.7     114.3     196.9     131.1   110.4
+765-T1404N-MS-PAC-MAN-MAZE-MADNESS           UNSUPPORTED     193.4      84.3       0.5       0.5     193.9      84.8    70.1

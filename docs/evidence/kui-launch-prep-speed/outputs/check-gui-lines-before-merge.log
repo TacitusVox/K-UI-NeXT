@@ -1,0 +1,11 @@
+ok    main                                 12bda8fa3a1c contained
+MISS  claude/hopeful-franklin-iw92h9       6aae31354609 Merge branch 'snd-build' into claude/hopeful-franklin-iw92h9
+MISS  claude/hopeful-franklin-iw92h9       0c299fc3bfb2 CD music reader sound-memory read: the reader-inputs record
+MISS  claude/hopeful-franklin-iw92h9       75d195c74fd5 CD music reader: deliver a game's disc read into sound memory (Roadsters)
+docs  claude/hopeful-franklin-iw92h9       66da9a518b0a Roadsters sound-memory read: console result (both still reboot); shelved by the 
+docs  claude/hopeful-franklin-iw92h9       8aa49a3d758c Sound-memory read: record the independent read (clean)
+docs  claude/hopeful-franklin-iw92h9       49dba4b85527 Sound-memory read: delivery record; roadmap row 7 built and delivered
+docs  claude/hopeful-franklin-iw92h9       1fbb4c217b71 Sound-memory read: build evidence (step 0, checks 1 to 10, packaging)
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+FAIL  claude/hopeful-franklin-iw92h9: 3 commit(s) with code this build lacks; merge origin/claude/hopeful-franklin-iw92h9 first (regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains)
+FAIL K-UI build 4d8a905eaea2 lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI

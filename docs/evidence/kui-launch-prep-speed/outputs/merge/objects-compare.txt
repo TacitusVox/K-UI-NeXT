@@ -1,0 +1,12 @@
+== CONTROL: dc992ce6 (rebuilt, = a95f4ae5) against 4a668b1a
+object lists equal: 273 objects
+differs: ./main-runtime.o (334984 and 334984 bytes); after masking the label: 0 bytes differ
+differs: ./src/apps/games_library.o (66332 and 66332 bytes); after masking the label: 0 bytes differ
+differs: ./src/apps/games_retail.o (182260 and 182260 bytes); after masking the label: 0 bytes differ
+objects differing before masking: 3
+== new: 4d8a905e against 58dc6829
+object lists equal: 274 objects
+differs: ./main-runtime.o (334984 and 334984 bytes); after masking the label: 0 bytes differ
+differs: ./src/apps/games_library.o (66332 and 66332 bytes); after masking the label: 0 bytes differ
+differs: ./src/apps/games_retail.o (183620 and 183620 bytes); after masking the label: 0 bytes differ
+objects differing before masking: 3
