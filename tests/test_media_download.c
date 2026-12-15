@@ -23,7 +23,7 @@ static struct {
     unsigned gets, pages, commits, limit_page, fail_page, identities, connects;
     bool mounted, owner_cover, temp, video, saved, short_write, race, dirty, stop, corrupt_png, corrupt_pdf, bad_pages;
     bool has_url, cancel_conversion, fail_identity, small_url, small_bad, small_tiny, small_changed, cover_identity;
-    bool legacy, deny_cleanup, corrupt_readback, pending_cleanup;
+    bool legacy, deny_cleanup, corrupt_readback, pending_cleanup, provider_responded;
     unsigned removed;
     char legacy_path[KUI_GAMES_FILE_CAP];
     enum kui_http_result small_result;
@@ -351,11 +351,12 @@ static struct kui_internet *connect_for_test(void *ctx) {
     return (struct kui_internet *)&dummy;
 }
 static enum kui_media_result fetch(enum kui_media_kind kind) {
-    struct kui_media_game selected={.entry=&game,.artwork_mode=test.artwork_mode};
+    struct kui_media_game selected={.entry=&game,.artwork_mode=test.artwork_mode,.provider_responded=true};
     enum kui_media_result r=kui_media_fetch_internet(&selected,kind,connect_for_test,NULL,cancel,NULL,NULL);
     test.last_reason=selected.reason;
     test.removed=selected.previews_removed;
     test.pending_cleanup=selected.preview_cleanup_pending;
+    test.provider_responded=selected.provider_responded;
     assert(!test.temp && !test.video && !test.mounted);
     return r;
 }
@@ -420,11 +421,15 @@ static void grouped_covers(void) {
 static void refresh_covers(void) {
     reset();test.offers_validator=true;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_INSTALLED && test.commits==1 && test.bodies==1);
+    assert(test.provider_responded);
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_EXISTING && test.bodies==1);
+    assert(!test.provider_responded);
     test.artwork_mode=KUI_ART_CHECK;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_EXISTING && test.conditional==1 && test.bodies==1);
+    assert(test.provider_responded);
     test.artwork_mode=KUI_ART_REDOWNLOAD;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_EXISTING && test.conditional==1 && test.bodies==2 && test.commits==1);
+    assert(test.provider_responded);
     test.artwork_mode=KUI_ART_CHECK;
     test.new_pixels=true;
     test.response=KUI_HTTP_ERROR;
@@ -483,6 +488,9 @@ int main(void) {
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_STOPPED && test.gets==1 && !test.saved);
     reset();test.small_url=true;test.small_result=KUI_HTTP_CONNECT_FAILED;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_CONNECT_FAILED && test.gets==1 && !test.saved && !test.temp);
+    assert(!test.provider_responded);
+    reset();test.small_url=true;test.small_result=KUI_HTTP_MISSING;test.response=KUI_HTTP_CONNECT_FAILED;
+    assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_CONNECT_FAILED && test.gets==2 && test.provider_responded);
     reset();test.small_url=true;test.small_result=KUI_HTTP_LIMITED;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_LIMITED && test.gets==1 && !test.saved);
     reset();test.owner_cover=true;assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_OWNER && !test.connects && !test.identities);
@@ -495,8 +503,10 @@ int main(void) {
         assert(fetch(k)==KUI_MEDIA_UNIDENTIFIED && test.last_reason==KUI_MEDIA_REASON_NO_RELEASE && !test.connects);
         test.no_release=false;
         assert(fetch(k)==KUI_MEDIA_MISSING && test.last_reason==KUI_MEDIA_REASON_NOT_LISTED && !test.connects);
+        assert(!test.provider_responded);
         test.has_url=true;test.response=KUI_HTTP_MISSING;
         assert(fetch(k)==KUI_MEDIA_MISSING && test.last_reason==KUI_MEDIA_REASON_PROVIDER_MISSING);
+        assert(test.provider_responded);
         test.response=KUI_HTTP_TOO_LARGE;
         assert(fetch(k)==KUI_MEDIA_MISSING && test.last_reason==KUI_MEDIA_REASON_TOO_LARGE);
     }

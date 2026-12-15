@@ -129,18 +129,6 @@ static bool write_data(void *ctx, const void *data, size_t size) {
     UINT n = (UINT)size, actual = 0;
     return n == size && f_write(file,data,n,&actual) == FR_OK && actual == n;
 }
-static enum kui_media_result media_result(enum kui_http_result r,enum kui_media_reason *reason) {
-    *reason=KUI_MEDIA_REASON_NONE;
-    switch(r) {
-    case KUI_HTTP_OK:        return KUI_MEDIA_INSTALLED;
-    case KUI_HTTP_LIMITED:   return KUI_MEDIA_LIMITED;
-    case KUI_HTTP_TOO_LARGE: *reason=KUI_MEDIA_REASON_TOO_LARGE; return KUI_MEDIA_MISSING;
-    case KUI_HTTP_MISSING:   *reason=KUI_MEDIA_REASON_PROVIDER_MISSING; return KUI_MEDIA_MISSING;
-    case KUI_HTTP_CONNECT_FAILED: return KUI_MEDIA_CONNECT_FAILED;
-    case KUI_HTTP_STOPPED:   return KUI_MEDIA_STOPPED;
-    default:                 return KUI_MEDIA_ERROR;
-    }
-}
 enum cache_status { CACHE_FOUND, CACHE_MISSING, CACHE_INVALID_PREVIEW, CACHE_ERROR };
 static enum cache_status cached(const char *path, enum kui_media_kind kind, bool pdf, unsigned *version) {
     FIL file;
@@ -245,18 +233,34 @@ struct transfer {
     struct kui_internet *session;
     const struct kui_games_disc_identity *id;
     enum kui_media_reason reason;
+    bool provider_responded;
     kui_media_progress_fn progress;
     void *ctx;
     kui_cancel_fn cancel;
     kui_log_fn log;
     char url[768];
 };
+static enum kui_media_result media_result(struct transfer *t,enum kui_http_result r) {
+    t->reason=KUI_MEDIA_REASON_NONE;
+    /* Keep the first reply across alternate URLs and multi-page manuals. */
+    if(r==KUI_HTTP_OK || r==KUI_HTTP_MISSING || r==KUI_HTTP_TOO_LARGE || r==KUI_HTTP_LIMITED)
+        t->provider_responded=true;
+    switch(r) {
+    case KUI_HTTP_OK:        return KUI_MEDIA_INSTALLED;
+    case KUI_HTTP_LIMITED:   return KUI_MEDIA_LIMITED;
+    case KUI_HTTP_TOO_LARGE: t->reason=KUI_MEDIA_REASON_TOO_LARGE; return KUI_MEDIA_MISSING;
+    case KUI_HTTP_MISSING:   t->reason=KUI_MEDIA_REASON_PROVIDER_MISSING; return KUI_MEDIA_MISSING;
+    case KUI_HTTP_CONNECT_FAILED: return KUI_MEDIA_CONNECT_FAILED;
+    case KUI_HTTP_STOPPED:   return KUI_MEDIA_STOPPED;
+    default:                 return KUI_MEDIA_ERROR;
+    }
+}
 static void received(void *ctx,uint32_t bytes,uint32_t total) {
     struct transfer *t = ctx;
     if(t->progress) t->progress(t->ctx,KUI_MEDIA_RECEIVE,bytes,total);
 }
 static enum kui_media_result get(struct transfer *t,uint32_t max,FIL *file) {
-    return media_result(kui_internet_get(t->session,t->url,max,write_data,file,received,t),&t->reason);
+    return media_result(t,kui_internet_get(t->session,t->url,max,write_data,file,received,t));
 }
 static enum kui_media_result unavailable(struct transfer *t,enum kui_media_reason reason) {
     t->reason=reason;
@@ -279,10 +283,15 @@ static enum kui_media_result get_cover(struct transfer *t,FIL *file,bool small,
     enum kui_http_result r=kui_internet_get_conditional(t->session,t->url,
         small?SMALL_COVER_MAX:KUI_INTERNET_COVER_MAX_BYTES,small?write_small_image:write_data,
         small?(void *)&image:(void *)file,received,t,known,response);
-    if(r==KUI_HTTP_NOT_MODIFIED) return known?KUI_MEDIA_EXISTING:KUI_MEDIA_ERROR;
+    if(r==KUI_HTTP_NOT_MODIFIED) {
+        if(!known) return KUI_MEDIA_ERROR;
+        t->provider_responded=true;
+        return KUI_MEDIA_EXISTING;
+    }
+    enum kui_media_result result=media_result(t,r);
     if(r==KUI_HTTP_OK && small && !kui_internet_cover_small_matches(t->id,image.bytes,image.crc))
         return unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
-    return media_result(r,&t->reason);
+    return result;
 }
 static void le32(uint8_t *dst, uint32_t value) {
     for(unsigned i = 0; i < 4; ++i) dst[i] = (uint8_t)(value >> (8*i));
@@ -333,8 +342,8 @@ static enum kui_media_result fetch_preview(struct transfer *t, FIL *output, unsi
     FIL source;
     if(f_open(&source,VIDEO_TEMP,FA_READ|FA_WRITE|FA_CREATE_ALWAYS) != FR_OK) return KUI_MEDIA_ERROR;
     struct preview_sink sink = {.file=&source, .track.start_seconds=start};
-    enum kui_media_result result = media_result(kui_internet_get_prefix(t->session,t->url,SOURCE_VIDEO_MAX,
-        write_video,&sink,received,t,preview_complete),&t->reason);
+    enum kui_media_result result = media_result(t,kui_internet_get_prefix(t->session,t->url,SOURCE_VIDEO_MAX,
+        write_video,&sink,received,t,preview_complete));
     if(result == KUI_MEDIA_INSTALLED) {
         if(t->progress) t->progress(t->ctx,KUI_MEDIA_CONVERTING,0,0);
         switch(kui_internet_preview_convert(&source,output,start,t->cancel,t->log,readback_crc)) {
@@ -806,6 +815,7 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         game->reason=KUI_MEDIA_REASON_NONE;
         game->previews_removed=0;
         game->preview_cleanup_pending=false;
+        game->provider_responded=false;
     }
     if(stopped(cancel)) return KUI_MEDIA_STOPPED;
     char final[KUI_GAMES_FILE_CAP];
@@ -817,6 +827,7 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     if(kui_games_storage_open(log) != KUI_GAMES_STORAGE_OK) return KUI_MEDIA_ERROR;
     struct transfer t = {.progress=progress,.ctx=ctx,.cancel=cancel,.log=log};
     enum kui_media_result r = fetch_mounted(&t,game,kind,connect,final);
+    game->provider_responded=t.provider_responded;
     if(r == KUI_MEDIA_ERROR && log) log("Media: could not install the complete asset for %.80s",game->entry->name);
     if(!kui_games_storage_done(r != KUI_MEDIA_ERROR)) return KUI_MEDIA_ERROR;
     if(stopped(cancel)) return KUI_MEDIA_STOPPED;

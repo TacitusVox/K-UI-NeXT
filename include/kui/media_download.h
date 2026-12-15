@@ -58,6 +58,9 @@ struct kui_media_game {
     const struct kui_games_entry *entry;
     unsigned previews_removed;
     bool preview_cleanup_pending;
+    /* At least one provider replied during this fetch, even if a later
+     * fallback failed. A local hit leaves this false. */
+    bool provider_responded;
     enum kui_media_reason reason; /* Result detail for the most recent asset request. */
     struct kui_artwork_batch *artwork_batch;
     struct kui_games_disc_identity identity;

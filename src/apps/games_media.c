@@ -165,7 +165,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             else if(r==KUI_MEDIA_ORIGINAL || r==KUI_MEDIA_ORIGINAL_EXISTING)b->manual=MANUAL_PDF;
             else if(r==KUI_MEDIA_MISSING)b->manual=MANUAL_MISSING;
         }
-        if(r==KUI_MEDIA_INSTALLED || r==KUI_MEDIA_ORIGINAL) b->consecutive_connections=0;
+        if(game.provider_responded) b->consecutive_connections=0;
         const struct kui_games_disc_identity *id=kind[i]!=KUI_MEDIA_COVER && game.set_identity.product[0]?
             &game.set_identity:&game.identity;
         const char *reason=kui_media_reason_text(game.reason);

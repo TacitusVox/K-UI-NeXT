@@ -23,6 +23,7 @@ static struct {
     enum kui_internet_route route;
     enum kui_media_result inject;
     unsigned inject_at,inject_count;
+    unsigned cached_at,not_modified_at;
     struct kui_media_report_entry details[40];
     unsigned detail_count;
     char report_state[32];
@@ -126,7 +127,8 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     unsigned id;
     assert(sscanf(entry->name,"Game %u",&id)==1 && id<14 && kind<=KUI_MEDIA_PREVIEW);
     assert(!state.seen[id][kind]++);
-    if(++state.checked<=state.cached)return KUI_MEDIA_EXISTING;
+    game->provider_responded=false;
+    if(++state.checked<=state.cached || state.checked==state.cached_at)return KUI_MEDIA_EXISTING;
     char product[11];
     snprintf(product,sizeof(product),"T-%u",id);
     if(game->identity.product[0])assert(!strcmp(game->identity.product,product));
@@ -134,13 +136,17 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     struct kui_internet *session=connect(ctx);
     if(!session)return KUI_MEDIA_ERROR;
     assert(session==&mock && session->active);
+    if(++state.requests==state.not_modified_at) {
+        assert(kind==KUI_MEDIA_COVER && game->artwork_mode==KUI_ART_CHECK);
+        game->provider_responded=true;
+        return KUI_MEDIA_EXISTING;
+    }
     if(id==10 && !state.selected_group)assert(!strcmp(entry->cover_path,"/Custom/group.png"));
     if(id==11 && !state.selected_group)assert(!strcmp(entry->cover_path,"/Custom/disc2.png"));
     if(kind==KUI_MEDIA_MANUAL)progress(ctx,KUI_MEDIA_MANUAL_PAGE,1,5);
     progress(ctx,KUI_MEDIA_RECEIVE,512,1024);
     if(kind==KUI_MEDIA_PREVIEW)progress(ctx,KUI_MEDIA_CONVERTING,0,0);
     if(kind==KUI_MEDIA_COVER)progress(ctx,KUI_MEDIA_COVER_SCALING,0,0);
-    ++state.requests;
     if(state.requests==state.inject_at || (state.requests>state.inject_at && state.requests-state.inject_at<state.inject_count)) {
         if(state.inject==KUI_MEDIA_STOPPED)state.stopped=true;
         return state.inject;
@@ -149,12 +155,13 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         game->reason=KUI_MEDIA_REASON_NOT_LISTED;
         return KUI_MEDIA_MISSING;
     }
-    if(id==10 && kind==KUI_MEDIA_MANUAL)return KUI_MEDIA_ORIGINAL;
     if(id==1 && kind==KUI_MEDIA_COVER) {
         game->reason=KUI_MEDIA_REASON_NO_RELEASE;
         return KUI_MEDIA_UNIDENTIFIED;
     }
     if(entry->cover_path[0] && kind==KUI_MEDIA_COVER)return KUI_MEDIA_EXISTING;
+    game->provider_responded=true;
+    if(id==10 && kind==KUI_MEDIA_MANUAL)return KUI_MEDIA_ORIGINAL;
     return KUI_MEDIA_INSTALLED;
 }
 static void report(const struct kui_app_status *out) {
@@ -216,6 +223,19 @@ int main(void) {
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(!status.passed && status.errors==3 && state.requests==3 && state.main_pages==1);
     assert(strstr(status.message,"three connection failures") && strstr(status.lines[2],"Failed Preview: Game 0"));
+    /* Two failures, an unchanged cover, then another failure. Only a
+     * provider reply breaks the streak. Both runs retain the error total. */
+    struct kui_games_media_job artwork={.all=true,.kinds=KUI_GAMES_MEDIA_ART,.artwork_mode=KUI_ART_CHECK};
+    reset();state.expected_artwork_mode=KUI_ART_CHECK;
+    state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=1;state.inject_count=4;state.not_modified_at=3;
+    kui_games_media_run(&artwork,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==3 && state.seen[12][KUI_MEDIA_COVER]);
+    assert(!strcmp(state.report_state,"Completed with errors") && strstr(status.message,"Retry 3 failed connections"));
+    reset();state.expected_artwork_mode=KUI_ART_CHECK;
+    state.inject=KUI_MEDIA_CONNECT_FAILED;state.inject_at=1;state.inject_count=3;state.cached_at=3;
+    kui_games_media_run(&artwork,&status,NULL,stop,report);
+    assert(!status.passed && status.errors==3 && state.requests==3 && state.checked==4);
+    assert(!strcmp(state.report_state,"Incomplete") && strstr(status.message,"three connection failures"));
     reset();state.online=false;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.errors==1 && !strcmp(status.message,"Adapter link down.") && !state.requests && !state.ends && state.releases==1);
     reset();state.online=false;state.cached=4;kui_games_media_run(&job,&status,NULL,stop,report);
