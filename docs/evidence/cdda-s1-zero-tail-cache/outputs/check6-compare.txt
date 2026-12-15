@@ -1,0 +1,5 @@
+records 195; the same record and the same stage answers at 8CED8188 and 8CED8228: 195; differ: 0
+at 8CED8228, replay true: 195
+at 8CED8228, release_head true: 195
+at 8CED8228, coherence true: 195
+at 8CED8228, placed true: 195

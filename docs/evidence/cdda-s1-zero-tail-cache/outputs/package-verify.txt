@@ -1,0 +1,21 @@
+# extract-and-verify of KUI-CD-Music-s1cache-14DEC2026-1932-CST-24e67e824a4c-84b6a23bde6c.zip in a fresh folder
+zip: 457005 bytes, SHA-256 b0bbaaae9e59a400320abe83646dffbf87256c34b29d07f25831e025a698534d
+files:
+  ./CONTROL/KUI/apps/games/retail-native-cdda.kui
+  ./INVENTORY.json
+  ./KUI/SURVEY/STREAM.TXT
+  ./KUI/apps/games/retail-native-cdda.kui
+  ./README.txt
+  ./SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+listed in SHA256SUMS: 5; files besides SHA256SUMS.txt: 5
+runtime_package verify KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"84b6a23bde6c","payload_bytes":376328,"memory_bytes":376328,"crc32":"cb34bb0a"}
+runtime_package verify CONTROL/KUI/apps/games/retail-native-cdda.kui: {"format":1,"build":"75805fbde542","payload_bytes":376168,"memory_bytes":376168,"crc32":"f3dc12c1"}
+model names in text files: 0
+kup/bank/selection files: 0
+INVENTORY.json parses
+README lines over 72: 0; non-ASCII bytes: 0

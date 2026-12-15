@@ -1,0 +1,7 @@
+retail-native-cdda-75805fbde542.kui: the select calls the proof directly
+retail-toy-test-105.kui: the select calls the zero-tail cache scope at 8CE2424C, whose proof literal names 8CE0D370
+proof at 8CE0D370 in A, 8CE0D370 in B; 632 bytes compared (to its literal pool end)
+halfwords differing only as a relocated address word (same offset from the proof): 0
+other differing halfwords: 0 []
+SAME PROOF
+direct() at 8CE0D08C in A, 8CE0D08C in B; 44 bytes with its pool equal: True; same offset below the proof: True

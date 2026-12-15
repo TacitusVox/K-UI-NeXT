@@ -1,0 +1,6 @@
+== switch off (build.sh off, label 75805fbde542) at commits 1 and 2; recorded A1 reader b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+commit 1: b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  build/s1-off/retail-toy-test-105.kui
+commit 1 new: cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc  build/s1-new/retail-toy-test-105.kui
+commit 2: b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  build/s1-off/retail-toy-test-105.kui
+commit 2 new: cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc  build/s1-new/retail-toy-test-105.kui
+PASS switch off = A1's reader 75805fbde542 at both commits; the new reader is the same at both commits
