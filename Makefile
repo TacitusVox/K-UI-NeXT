@@ -1080,6 +1080,16 @@ build/test-recovery-manifest: tests/test_recovery_manifest.c src/core/recovery_m
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/recovery_manifest.c src/core/capture_plan.c src/core/data.c tests/test_recovery_manifest.c -o $@
 
+# Shared capture policies and included helpers must also invalidate the host fixtures.
+build/test-options build/test-settings build/test-capture-core build/test-capture-display \
+build/capture-image build/bench-image build/test-capture-adapter: include/kui/capture_retry.h include/kui/capture_format.h
+build/test-capture-adapter: src/dreamcast/capture_dma.h
+build/capture-image build/bench-image build/test-capture-export: src/core/capture_export_internal.h
+build/test-legacy-import build/legacy-import-image build/saved-identity-image \
+build/test-repair-identity build/repair-copy-image build/capture-image: src/core/recovery_identity.h
+build/salvage-image build/salvage-completion-image build/salvage-session-image \
+build/salvage-read-trial-image build/salvage-revalidate-image: src/core/salvage_format.h src/core/recovery_identity.h
+
 build/test-capture-core: tests/test_capture_core.c src/core/hash.c src/core/capture_plan.c src/core/data.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c include/kui/game_image.h include/kui/hash.h include/kui/capture.h include/kui/zso.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/core/data.c src/core/hash.c src/core/capture_plan.c src/core/game_image.c src/core/zso.c src/core/lzo1x.c tests/test_capture_core.c -o $@
