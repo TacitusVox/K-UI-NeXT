@@ -1,0 +1,4 @@
+vector-prefix scan: finder 319 characters, discovery 319 characters, SAME
+full family checks: finder 3243 characters, discovery 3243 characters, SAME
+early family: both call early_family(p,image_bytes,load,&early): finder True, discovery True
+both include native_sdk_sci_family.inc: True

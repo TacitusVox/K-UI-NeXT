@@ -1,0 +1,68 @@
+== off
+-- _native_sdk_sci_route_bind at 8ce03e34, 1072 bytes; its calls to the two searches:
+    8ce04034:	mov.l	8ce04114 <_native_sdk_sci_route_bind+0x2e0>,r0	! 8ce210e8 <_kui_native_sdk_sci_route_discover>
+-- _native_sdk_sci_route_wait at 8ce0215c, 436 bytes; its calls to the two searches:
+    8ce0216c:	mov.l	8ce022dc <_native_sdk_sci_route_wait+0x180>,r0	! 8ce2339c <_kui_native_sdk_sci_family_find>
+-- the waiting route's first 26 instructions:
+    8ce0215c <_native_sdk_sci_route_wait>:
+    8ce0215c:	mov.l	r8,@-r15
+    8ce0215e:	mov	r4,r8
+    8ce02160:	mov.l	r9,@-r15
+    8ce02162:	mov	r5,r9
+    8ce02164:	mov.l	r10,@-r15
+    8ce02166:	mov	r6,r10
+    8ce02168:	mov.l	r11,@-r15
+    8ce0216a:	sts.l	pr,@-r15
+    8ce0216c:	mov.l	8ce022dc <_native_sdk_sci_route_wait+0x180>,r0	! 8ce2339c <_kui_native_sdk_sci_family_find>
+    8ce0216e:	add	#-16,r15
+    8ce02170:	mov.l	8ce022e0 <_native_sdk_sci_route_wait+0x184>,r6	! 8c010000
+    8ce02172:	mov	r15,r7
+    8ce02174:	mov.l	8ce022e4 <_native_sdk_sci_route_wait+0x188>,r11	! 8ceaa8c0 <_exec_bytes>
+    8ce02176:	mov	r6,r4
+    8ce02178:	jsr	@r0
+    8ce0217a:	mov.l	@r11,r5
+    8ce0217c:	cmp/eq	#1,r0
+    8ce0217e:	bf.s	8ce021b2 <_native_sdk_sci_route_wait+0x56>
+    8ce02180:	mov	#-1,r1
+    8ce02182:	mov.l	@r15,r2
+    8ce02184:	mov.l	8ce022e8 <_native_sdk_sci_route_wait+0x18c>,r7	! 8c00ffff
+    8ce02186:	mov	r2,r0
+    8ce02188:	tst	#3,r0
+    8ce0218a:	negc	r1,r1
+    8ce0218c:	cmp/hs	r2,r7
+    8ce0218e:	movt	r7
+-- low reader: descriptor 8c007de8 magic 4b535231 version 1 bytes 20 callback 8c0072e4 (in 8C004000..8C007BA0, even: True)
+== on
+-- _native_sdk_sci_route_bind at 8ce03e48, 1100 bytes; its calls to the two searches:
+    8ce0405a:	mov.l	8ce04138 <_native_sdk_sci_route_bind+0x2f0>,r0	! 8ce21110 <_kui_native_sdk_sci_route_discover_family>
+-- _native_sdk_sci_route_wait at 8ce0215c, 456 bytes; its calls to the two searches:
+    8ce02186:	mov.l	8ce022f4 <_native_sdk_sci_route_wait+0x198>,r0	! 8ce23478 <_kui_native_sdk_sci_family_find>
+-- the waiting route's first 26 instructions:
+    8ce0215c <_native_sdk_sci_route_wait>:
+    8ce0215c:	mov.l	r8,@-r15
+    8ce0215e:	mov	r4,r8
+    8ce02160:	mov.l	r9,@-r15
+    8ce02162:	mov	r5,r9
+    8ce02164:	mov.l	r10,@-r15
+    8ce02166:	mov	r7,r5
+    8ce02168:	mov.l	r11,@-r15
+    8ce0216a:	add	#4,r5
+    8ce0216c:	sts.l	pr,@-r15
+    8ce0216e:	mov.l	8ce022ec <_native_sdk_sci_route_wait+0x190>,r0	! 8ce0a26a <_memcpy>
+    8ce02170:	add	#-16,r15
+    8ce02172:	mov	r7,r11
+    8ce02174:	mov	r6,r10
+    8ce02176:	mov	r15,r4
+    8ce02178:	jsr	@r0
+    8ce0217a:	mov	#16,r6
+    8ce0217c:	mov.l	@r11,r0
+    8ce0217e:	mov.l	8ce022f0 <_native_sdk_sci_route_wait+0x194>,r11	! 8ceaa9a0 <_exec_bytes>
+    8ce02180:	cmp/eq	#2,r0
+    8ce02182:	bf.s	8ce02190 <_native_sdk_sci_route_wait+0x34>
+    8ce02184:	mov	r15,r7
+    8ce02186:	mov.l	8ce022f4 <_native_sdk_sci_route_wait+0x198>,r0	! 8ce23478 <_kui_native_sdk_sci_family_find>
+    8ce02188:	mov.l	8ce022f8 <_native_sdk_sci_route_wait+0x19c>,r6	! 8c010000
+    8ce0218a:	mov.l	@r11,r5
+    8ce0218c:	jsr	@r0
+    8ce0218e:	mov	r6,r4
+-- low reader: descriptor 8c007de8 magic 4b535231 version 1 bytes 20 callback 8c0072e4 (in 8C004000..8C007BA0, even: True)

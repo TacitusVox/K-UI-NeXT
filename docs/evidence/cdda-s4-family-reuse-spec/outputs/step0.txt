@@ -1,0 +1,17 @@
+S4 spec step 0 (host), 15 December 2026 (CST). Prototype tree: 04cab01c (source equal to 75805fbd, the reader's) with proto.patch, SHA-256 5dd606ba09264f63ee1d632199b9b7fbe88dc794d616ab0dc508cd27ccf4d952.
+Recipe: fix A1's (docs/evidence/cdda-stream-ports-round-1/build.sh with A1's flags), in the prototype tree:
+  off: label 75805fbde542, no TOY_LATE_FAMILY_REUSE    -> b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+  on:  label 000000005400, TOY_LATE_FAMILY_REUSE=1     -> a02067858efd7ebef8a2a88f392a1be1f58918e6afbfb3dcdaa3405da4edf4de
+75805fbde542 as delivered (docs/evidence/cdda-disc-check-a1/retail-native-cdda-75805fbde542.kui): b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+switch off equals the delivered reader: yes
+each build was made twice (the second after deleting the build folder); both times the same SHA-256.
+stack use (-fstack-usage, bytes), off then on:
+  off: kui_native_sdk_sci_route_discover 172
+  off: native_sdk_sci_route_wait 36
+  off: native_sdk_sci_route_bind 120
+  off: kui_native_sdk_sci_family_find 168
+  on: kui_native_sdk_sci_route_discover_family 176
+  on: native_sdk_sci_route_wait 36
+  on: native_sdk_sci_route_bind 144
+  on: kui_native_sdk_sci_family_find 168
+the bind's search paths: bind + discovery off 292, on 320 bytes; bind + waiting route + finder off 324, on 348 bytes (on: the finder runs only when the discovery did not reach its image half)
