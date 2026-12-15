@@ -1,0 +1,12 @@
+# The start-up model (round 1 spec's emu_r3s, generated source sha256 8d18426024ec7d60a2fe383b222a93d3bc4d86a1c5153febd2c7c433e6f3bb63), Roadsters US,
+# the stage's lease at the start-up call's return as round 1's run_models.sh, 400,000,000 steps,
+# breaks: 8C078DC4 (GD REQUEST wrapper), 8C0B5B46 (read builder's jsr), 8C0A8E5E (library read).
+hit 8c078dc4 step 91014118 r4 00000018 (command) pr 8c0b5ce2
+hit 8c078dc4 step 91014558 r4 00000018 (command) pr 8c0b5ce2
+hit 8c078dc4 step 91014998 r4 00000018 (command) pr 8c0b5ce2
+hit 8c078dc4 step 91015438 r4 00000018 (command) pr 8c0b5ce2
+hit 8c078dc4 step 91015878 r4 00000018 (command) pr 8c0b5ce2
+hit 8c078dc4 step 91016318 r4 00000018 (command) pr 8c0b5ce2
+end: six hits at step 91016319
+# Reading: the model reaches only command 0x18 (24, the drive's init), from slot 7, again and again: its firmware stub
+# completes nothing, so the disc library never leaves its set-up. No read, and no sound-RAM buffer, is in the model's reach.
