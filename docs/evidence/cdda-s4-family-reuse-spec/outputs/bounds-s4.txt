@@ -1,0 +1,16 @@
+program: per proof, passes; COLD 40 today (the delivered reader); the second search; the diagnosis's figure
+Dave Mirra PAL         image 3712392 bytes; discovery 5 scans, second search 3 scans
+    COLD 40 today 1.04 to 1.78 s; S4 removes 0.39 to 0.64 s (3 of 8 scans); leaves 0.65 to 1.14 s
+    the diagnosis counted both searches with the pd 1.07/1.09 scans: 1.30 to 2.27 s
+Dave Mirra US          image 3755144 bytes; discovery 5 scans, second search 3 scans
+    COLD 40 today 1.05 to 1.80 s; S4 removes 0.40 to 0.65 s (3 of 8 scans); leaves 0.66 to 1.15 s
+    the diagnosis counted both searches with the pd 1.07/1.09 scans: 1.31 to 2.30 s
+Suzuki PAL             image 1033096 bytes; discovery 5 scans, second search 3 scans
+    COLD 40 today 0.29 to 0.49 s; S4 removes 0.11 to 0.18 s (3 of 8 scans); leaves 0.18 to 0.32 s
+    the diagnosis counted both searches with the pd 1.07/1.09 scans: 0.36 to 0.63 s
+Suzuki US              image 1032712 bytes; discovery 5 scans, second search 3 scans
+    COLD 40 today 0.29 to 0.49 s; S4 removes 0.11 to 0.18 s (3 of 8 scans); leaves 0.18 to 0.32 s
+    the diagnosis counted both searches with the pd 1.07/1.09 scans: 0.36 to 0.63 s
+F1 Racing Championship image 2064524 bytes; discovery 2 scans, second search 2 scans
+    COLD 40 today 0.31 to 0.53 s; S4 removes 0.16 to 0.26 s (2 of 4 scans); leaves 0.16 to 0.26 s
+    the diagnosis counted both searches with the pd 1.07/1.09 scans: 0.31 to 0.53 s

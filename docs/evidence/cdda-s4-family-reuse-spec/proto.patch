@@ -1,0 +1,206 @@
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 1fca0f57..b9a28b2c 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -161,6 +161,7 @@ TOY_ZERO_TAIL ?= 0
+ # listed late programs (bit 25); the CD music reader's stage, front page,
+ # worker and entry; built on F-1 later kinds round 1b's reader.
+ TOY_LATE_ROUTE ?= 0
++TOY_LATE_FAMILY_REUSE ?= 0
+ # docs/cdda-disc-check-a1-spec.md 3.7 (fix A1): the stage leaves the exit
+ # record's disc check (entries[1]) and the early pair's head unpatched, and
+ # the worker witnesses neither; the low resident answers the disc check.
+@@ -1406,6 +1407,16 @@ $(BUILD)/stage.elf: $(STAGE_OBJ)
+ else ifneq ($(TOY_LATE_ROUTE),0)
+ $(error TOY_LATE_ROUTE must be 0 or 1)
+ endif
++ifeq ($(TOY_LATE_FAMILY_REUSE),1)
++# docs/cdda-s4-family-reuse-spec.md 3.4: the waiting route takes the family
++# from the structural discovery's image half instead of a second search.
++ifneq ($(TOY_LATE_ROUTE),1)
++$(error TOY_LATE_FAMILY_REUSE reuses the waiting route's family: it needs TOY_LATE_ROUTE=1)
++endif
++FLAGS += -DKUI_NATIVE_SDK_SCI_FAMILY_REUSE=1
++else ifneq ($(TOY_LATE_FAMILY_REUSE),0)
++$(error TOY_LATE_FAMILY_REUSE must be 0 or 1)
++endif
+ ifeq ($(TOY_DISC_CHECK_PASS),1)
+ # docs/cdda-disc-check-a1-spec.md 3.7: the disc check left to the CD music
+ # reader's resident (the stage's exit loop and the worker's witnesses).
+@@ -1503,7 +1514,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_LATE_FAMILY_REUSE)),'TOY_LATE_FAMILY_REUSE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/include/kui/native_sdk_sci_route.h b/include/kui/native_sdk_sci_route.h
+index 6d6cad10..96e64d12 100644
+--- a/include/kui/native_sdk_sci_route.h
++++ b/include/kui/native_sdk_sci_route.h
+@@ -75,8 +75,24 @@ int kui_native_sdk_sci_route_admit(const void *image,size_t image_bytes,uint32_t
+  * publishes only the two callback words under the same quiescent contract.
+  * Out clearing/overlap and no-write guarantees match the exact helper above.
+  */
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++#include "kui/native_sdk_sci_family.h"
++/* docs/cdda-s4-family-reuse-spec.md 3.2: the discovery above, which also
++ * keeps its image half's answer. result is NOT_RUN until the arguments
++ * pass; then 1, 0 or -1 with the roles exactly as
++ * kui_native_sdk_sci_family_find() gives them for the same bytes (zero
++ * unless 1). The return value and *out are the discovery's, unchanged.
++ * *family is written only when it does not overlap the image. */
++#define KUI_NATIVE_SDK_SCI_FAMILY_NOT_RUN 2
++struct kui_native_sdk_sci_route_family {int result;struct kui_native_sdk_sci_family roles;};
++int kui_native_sdk_sci_route_discover_family(const void *image,size_t image_bytes,uint32_t load,
++    uint32_t current_vbr,uint32_t current_sr,uint32_t callback,
++    kui_native_sdk_sci_route_read read,void *context,
++    struct kui_native_sdk_sci_route_plan *out,struct kui_native_sdk_sci_route_family *family);
++#else
+ int kui_native_sdk_sci_route_discover(const void *image,size_t image_bytes,uint32_t load,
+     uint32_t current_vbr,uint32_t current_sr,uint32_t callback,
+     kui_native_sdk_sci_route_read read,void *context,
+     struct kui_native_sdk_sci_route_plan *out);
+ #endif
++#endif
+diff --git a/src/core/native_sdk_sci_route.c b/src/core/native_sdk_sci_route.c
+index 8b4cd021..ecd8069d 100644
+--- a/src/core/native_sdk_sci_route.c
++++ b/src/core/native_sdk_sci_route.c
+@@ -138,10 +138,21 @@ int kui_native_sdk_sci_route_admit(const void *image,size_t image_bytes,uint32_t
+ }
+ 
+ #include "native_sdk_sci_family.inc"
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++/* docs/cdda-s4-family-reuse-spec.md 3.2: the same discovery, keeping its
++ * image half's answer for the stage's waiting route. The image half below
++ * is kui_native_sdk_sci_family_find()'s, check for check; *family records
++ * what that finder returns for the same bytes. */
++int kui_native_sdk_sci_route_discover_family(const void *image,size_t image_bytes,uint32_t load,
++    uint32_t current_vbr,uint32_t current_sr,uint32_t callback,
++    kui_native_sdk_sci_route_read read,void *context,
++    struct kui_native_sdk_sci_route_plan *out,struct kui_native_sdk_sci_route_family *family) {
++#else
+ int kui_native_sdk_sci_route_discover(const void *image,size_t image_bytes,uint32_t load,
+     uint32_t current_vbr,uint32_t current_sr,uint32_t callback,
+     kui_native_sdk_sci_route_read read,void *context,
+     struct kui_native_sdk_sci_route_plan *out) {
++#endif
+     if(!out)return -1;
+     if((image && overlap(image,image_bytes,out,sizeof(*out))) ||
+        sizeof(*out)>UINTPTR_MAX-(uintptr_t)out)return -1;
+@@ -153,6 +164,13 @@ int kui_native_sdk_sci_route_discover(const void *image,size_t image_bytes,uint3
+        (current_vbr&255u) ||
+        (current_sr&UINT32_C(0x400000f0))!=UINT32_C(0x400000f0) || (callback&1u) ||
+        callback<UINT32_C(0x8c004000) || callback>=UINT32_C(0x8c007ba0))return -1;
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++    /* 3.2: every return of the image half leaves -1, as the finder's do,
++     * unless it is recorded below. Nothing here changes the answer. */
++    struct kui_native_sdk_sci_route_family *const keep=
++        family && !overlap(image,image_bytes,family,sizeof(*family))?family:NULL;
++    if(keep)*keep=(struct kui_native_sdk_sci_route_family){-1,{0u,0u,0u,0u}};
++#endif
+     const uint8_t *p=image;size_t vector_at=0u;unsigned vectors=0u;
+     for(size_t at=0u;at<image_bytes && image_bytes-at>=64u;at+=4u) {
+         if(u32(p+at)!=UINT32_C(0x00090009) || u32(p+at+4u)!=UINT32_C(0x00090009) ||
+@@ -162,6 +180,14 @@ int kui_native_sdk_sci_route_discover(const void *image,size_t image_bytes,uint3
+     }
+     if(!vectors) {
+         struct early_family early;int found=early_family(p,image_bytes,load,&early);
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++        /* 3.2: the finder's early answer and roles. */
++        if(keep) {
++            keep->result=found;
++            if(found==1)keep->roles=(struct kui_native_sdk_sci_family){early.stub,early.common,
++                early.nesting?early.nesting:early.common,early.original};
++        }
++#endif
+         if(found!=1)return found;
+         /* The live INTEVT copy must equal its template; only its R0 scratch
+          * word may differ. Its common word is therefore the handler the
+@@ -244,6 +270,13 @@ int kui_native_sdk_sci_route_discover(const void *image,size_t image_bytes,uint3
+     for(size_t i=0u;i<sizeof(helper_windows)/sizeof(helper_windows[0]);i++)
+         if(!fingerprint(p+helper_at+helper_windows[i].offset,helper_windows[i].bytes,
+             helper_windows[i].sha256))return -1;
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++    /* 3.2: the finder returns 1 with these roles at this point. */
++    if(keep) {
++        keep->result=1;
++        keep->roles=(struct kui_native_sdk_sci_family){vector,raw_normal,raw_fpu,original};
++    }
++#endif
+     uint32_t selected=0u,eri,rxi;
+     for(unsigned i=0u;i<24u;i++) {
+         if(i==20u)continue;
+diff --git a/src/loader/vmu_native_sdk_sci_route_stage.inc b/src/loader/vmu_native_sdk_sci_route_stage.inc
+index 403a6dc2..3e8130eb 100644
+--- a/src/loader/vmu_native_sdk_sci_route_stage.inc
++++ b/src/loader/vmu_native_sdk_sci_route_stage.inc
+@@ -42,6 +42,9 @@ static bool native_sdk_sci_route_disjoint(uint32_t vbr,uint32_t payload) {
+ }
+ #endif
+ 
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE && !KUI_NATIVE_LATE_ROUTE
++#error "The family is reused only on the waiting route (docs/cdda-s4-family-reuse-spec.md 3.3)"
++#endif
+ #if KUI_NATIVE_LATE_ROUTE
+ #if !KUI_NATIVE_SDK_SCI_STRUCTURAL || !KUI_TOY_ROUTE_REBIND
+ #error "The waiting route needs the structural route and the front page's re-bind (TOY_ROUTE_REBIND=1)"
+@@ -66,11 +69,23 @@ _Static_assert(offsetof(kui_retail_async_region_type,vector100)==KUI_NATIVE_SDK_
+  * its table again: the default, the vector base, the cookie last
+  * (kui_native_sdk_sci_late_wait). The auxiliary's front page binds at a
+  * stream's take-over, once the live table is the proved one. */
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++/* docs/cdda-s4-family-reuse-spec.md 3.3: the discovery's image half already
++ * answered for these bytes; search again only if it did not run. */
++static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_region_type *r,
++    uint32_t address,uint32_t vbr,const struct kui_native_sdk_sci_route_family *proved) {
++    const uint32_t load=KUI_RETAIL_EXEC_ADDRESS;
++    struct kui_native_sdk_sci_family f=proved->roles;
++    const bool found=(proved->result==KUI_NATIVE_SDK_SCI_FAMILY_NOT_RUN?
++        kui_native_sdk_sci_family_find((const void *)(uintptr_t)load,exec_bytes,load,&f):
++        proved->result)==1;
++#else
+ static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_region_type *r,
+     uint32_t address,uint32_t vbr) {
+     const uint32_t load=KUI_RETAIL_EXEC_ADDRESS;
+     struct kui_native_sdk_sci_family f;
+     const bool found=kui_native_sdk_sci_family_find((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
++#endif
+     const uint32_t detail=kui_native_sdk_sci_late_wait(r->vector100,r->vector600,address,vbr,
+         found?&f:NULL,load,exec_bytes);
+     if(detail)native_report(10u,detail);
+@@ -142,10 +157,19 @@ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
+ #if KUI_NATIVE_LATE_ROUTE
+     const bool unknown=admitted==0;
+ #endif
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++    /* docs/cdda-s4-family-reuse-spec.md 3.3: the same discovery, keeping its
++     * image half's answer for the waiting route below. */
++    struct kui_native_sdk_sci_route_family proved={KUI_NATIVE_SDK_SCI_FAMILY_NOT_RUN,{0u,0u,0u,0u}};
++    if(admitted==0)admitted=kui_native_sdk_sci_route_discover_family(
++        (const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,KUI_RETAIL_EXEC_ADDRESS,
++        vbr,sr,exports.callback,native_read,NULL,&plan,&proved);
++#else
+     if(admitted==0)admitted=kui_native_sdk_sci_route_discover(
+         (const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,KUI_RETAIL_EXEC_ADDRESS,
+         vbr,sr,exports.callback,native_read,NULL,&plan);
+ #endif
++#endif
+ #if KUI_NATIVE_LATE_ROUTE
+     /* Only an identity the exact owners do not know, which the structural
+      * admission refuses (-1), and only for a reviewed late program: every
+@@ -154,7 +178,11 @@ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
+        native_driver.image_sha256,
+        /* A refusal for the vector base or the mode is today's, detail 7. */
+        kui_native_sdk_sci_vbr_address(vbr),sr)) {
++#if KUI_NATIVE_SDK_SCI_FAMILY_REUSE
++        native_sdk_sci_route_wait(r,address,vbr,&proved);
++#else
+         native_sdk_sci_route_wait(r,address,vbr);
++#endif
+ #if KUI_NATIVE_COLD_PROGRESS_STAGE
+         retail_display_line("COLD 41 SDK ROUTE WAITS");
+ #endif

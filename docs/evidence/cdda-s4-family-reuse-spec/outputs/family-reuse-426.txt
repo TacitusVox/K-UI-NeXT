@@ -1,0 +1,181 @@
+built: proto 8011a94cbe9b7f9e base c2971bd105d5ce7c finder 7a67f496acfd2fd7 inc d8cb16831d4bc4fa
+032 finders differ: reader -1 flagged 1 (flagged vector 8c152d50)
+032 Z record 1 differs from the reader's finder -1
+032 F record 1 differs from the reader's finder -1
+032 L record 1 differs from the reader's finder -1
+033 finders differ: reader -1 flagged 1 (flagged vector 8c152430)
+033 Z record 1 differs from the reader's finder -1
+033 F record 1 differs from the reader's finder -1
+033 L record 1 differs from the reader's finder -1
+206 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+206 LATE F: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+206 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+207 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+207 LATE F: discovery -1 (waiting route taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+207 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; reader's finder 1 vector 8c045b68 normal 8c045b9c fpu 8c045ce8 original 8c045e7c; SAME
+220 finders differ: reader -1 flagged 1 (flagged vector 8c189670)
+220 Z record 1 differs from the reader's finder -1
+220 F record 1 differs from the reader's finder -1
+220 L record 1 differs from the reader's finder -1
+235 finders differ: reader -1 flagged 1 (flagged vector 8c0293e0)
+235 Z record 1 differs from the reader's finder -1
+235 F record 1 differs from the reader's finder -1
+235 L record 1 differs from the reader's finder -1
+243 finders differ: reader -1 flagged 1 (flagged vector 8c3c7644)
+243 Z record 1 differs from the reader's finder -1
+243 F record 1 differs from the reader's finder -1
+243 L record 1 differs from the reader's finder -1
+425 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; reader's finder 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; SAME
+425 LATE F: discovery -1 (waiting route taken), record 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; reader's finder 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; SAME
+425 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; reader's finder 1 vector 8c1da1d4 normal 8c1da260 fpu 8c1da3c8 original 8c1da0a4; SAME
+455 finders differ: reader -1 flagged 1 (flagged vector 8c0dbc44)
+455 Z record 1 differs from the reader's finder -1
+455 F record 1 differs from the reader's finder -1
+455 L record 1 differs from the reader's finder -1
+502 finders differ: reader -1 flagged 1 (flagged vector 8c100ec8)
+502 Z record 1 differs from the reader's finder -1
+502 F record 1 differs from the reader's finder -1
+502 L record 1 differs from the reader's finder -1
+573 finders differ: reader -1 flagged 1 (flagged vector 8c1e4130)
+573 Z record 1 differs from the reader's finder -1
+573 F record 1 differs from the reader's finder -1
+573 L record 1 differs from the reader's finder -1
+583 finders differ: reader -1 flagged 1 (flagged vector 8c0be144)
+583 Z record 1 differs from the reader's finder -1
+583 F record 1 differs from the reader's finder -1
+583 L record 1 differs from the reader's finder -1
+753 finders differ: reader -1 flagged 1 (flagged vector 8c1827bc)
+753 Z record 1 differs from the reader's finder -1
+753 F record 1 differs from the reader's finder -1
+753 L record 1 differs from the reader's finder -1
+868 finders differ: reader -1 flagged 1 (flagged vector 8c111bb0)
+868 Z record 1 differs from the reader's finder -1
+868 F record 1 differs from the reader's finder -1
+868 L record 1 differs from the reader's finder -1
+869 finders differ: reader -1 flagged 1 (flagged vector 8c110d10)
+869 Z record 1 differs from the reader's finder -1
+869 F record 1 differs from the reader's finder -1
+869 L record 1 differs from the reader's finder -1
+870 finders differ: reader -1 flagged 1 (flagged vector 8c10601c)
+870 Z record 1 differs from the reader's finder -1
+870 F record 1 differs from the reader's finder -1
+870 L record 1 differs from the reader's finder -1
+890 finders differ: reader -1 flagged 1 (flagged vector 8c8e5af4)
+890 Z record 1 differs from the reader's finder -1
+890 F record 1 differs from the reader's finder -1
+890 L record 1 differs from the reader's finder -1
+891 finders differ: reader -1 flagged 1 (flagged vector 8c8e4814)
+891 Z record 1 differs from the reader's finder -1
+891 F record 1 differs from the reader's finder -1
+891 L record 1 differs from the reader's finder -1
+922 finders differ: reader -1 flagged 1 (flagged vector 8c0774e8)
+922 Z record 1 differs from the reader's finder -1
+922 F record 1 differs from the reader's finder -1
+922 L record 1 differs from the reader's finder -1
+923 finders differ: reader -1 flagged 1 (flagged vector 8c0d1e68)
+923 Z record 1 differs from the reader's finder -1
+923 F record 1 differs from the reader's finder -1
+923 L record 1 differs from the reader's finder -1
+924 finders differ: reader -1 flagged 1 (flagged vector 8c077668)
+924 Z record 1 differs from the reader's finder -1
+924 F record 1 differs from the reader's finder -1
+924 L record 1 differs from the reader's finder -1
+927 finders differ: reader -1 flagged 1 (flagged vector 8c0aebe8)
+927 Z record 1 differs from the reader's finder -1
+927 F record 1 differs from the reader's finder -1
+927 L record 1 differs from the reader's finder -1
+928 finders differ: reader -1 flagged 1 (flagged vector 8c0aed88)
+928 Z record 1 differs from the reader's finder -1
+928 F record 1 differs from the reader's finder -1
+928 L record 1 differs from the reader's finder -1
+940 finders differ: reader -1 flagged 1 (flagged vector 8c136564)
+940 Z record 1 differs from the reader's finder -1
+940 F record 1 differs from the reader's finder -1
+940 L record 1 differs from the reader's finder -1
+941 finders differ: reader -1 flagged 1 (flagged vector 8c1a8e60)
+941 Z record 1 differs from the reader's finder -1
+941 F record 1 differs from the reader's finder -1
+941 L record 1 differs from the reader's finder -1
+987 finders differ: reader -1 flagged 1 (flagged vector 8c0e0e78)
+987 Z record 1 differs from the reader's finder -1
+987 F record 1 differs from the reader's finder -1
+987 L record 1 differs from the reader's finder -1
+1107 finders differ: reader -1 flagged 1 (flagged vector 8c159590)
+1107 Z record 1 differs from the reader's finder -1
+1107 F record 1 differs from the reader's finder -1
+1107 L record 1 differs from the reader's finder -1
+1146 finders differ: reader -1 flagged 1 (flagged vector 8c0cfd1c)
+1146 Z record 1 differs from the reader's finder -1
+1146 F record 1 differs from the reader's finder -1
+1146 L record 1 differs from the reader's finder -1
+1230 finders differ: reader -1 flagged 1 (flagged vector 8c8e46f4)
+1230 Z record 1 differs from the reader's finder -1
+1230 F record 1 differs from the reader's finder -1
+1230 L record 1 differs from the reader's finder -1
+1231 finders differ: reader -1 flagged 1 (flagged vector 8c8e47f4)
+1231 Z record 1 differs from the reader's finder -1
+1231 F record 1 differs from the reader's finder -1
+1231 L record 1 differs from the reader's finder -1
+1280 finders differ: reader -1 flagged 1 (flagged vector 8c0db9c4)
+1280 Z record 1 differs from the reader's finder -1
+1280 F record 1 differs from the reader's finder -1
+1280 L record 1 differs from the reader's finder -1
+1284 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; reader's finder 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; SAME
+1284 LATE F: discovery -1 (waiting route taken), record 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; reader's finder 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; SAME
+1284 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; reader's finder 1 vector 8c100fa0 normal 8c100fd4 fpu 8c101120 original 8c1012b4; SAME
+1285 LATE Z: discovery -1 (waiting route taken), record 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; reader's finder 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; SAME
+1285 LATE F: discovery -1 (waiting route taken), record 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; reader's finder 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; SAME
+1285 LATE L: discovery 1 (waiting route not taken), record 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; reader's finder 1 vector 8c100e68 normal 8c100e9c fpu 8c100fe8 original 8c10117c; SAME
+1289 finders differ: reader -1 flagged 1 (flagged vector 8c161000)
+1289 Z record 1 differs from the reader's finder -1
+1289 F record 1 differs from the reader's finder -1
+1289 L record 1 differs from the reader's finder -1
+1290 finders differ: reader -1 flagged 1 (flagged vector 8c161000)
+1290 Z record 1 differs from the reader's finder -1
+1290 F record 1 differs from the reader's finder -1
+1290 L record 1 differs from the reader's finder -1
+1291 finders differ: reader -1 flagged 1 (flagged vector 8c161040)
+1291 Z record 1 differs from the reader's finder -1
+1291 F record 1 differs from the reader's finder -1
+1291 L record 1 differs from the reader's finder -1
+1292 finders differ: reader -1 flagged 1 (flagged vector 8c161040)
+1292 Z record 1 differs from the reader's finder -1
+1292 F record 1 differs from the reader's finder -1
+1292 L record 1 differs from the reader's finder -1
+1293 finders differ: reader -1 flagged 1 (flagged vector 8c161040)
+1293 Z record 1 differs from the reader's finder -1
+1293 F record 1 differs from the reader's finder -1
+1293 L record 1 differs from the reader's finder -1
+1294 finders differ: reader -1 flagged 1 (flagged vector 8c1645c0)
+1294 Z record 1 differs from the reader's finder -1
+1294 F record 1 differs from the reader's finder -1
+1294 L record 1 differs from the reader's finder -1
+1295 finders differ: reader -1 flagged 1 (flagged vector 8c161000)
+1295 Z record 1 differs from the reader's finder -1
+1295 F record 1 differs from the reader's finder -1
+1295 L record 1 differs from the reader's finder -1
+1296 finders differ: reader -1 flagged 1 (flagged vector 8c160f40)
+1296 Z record 1 differs from the reader's finder -1
+1296 F record 1 differs from the reader's finder -1
+1296 L record 1 differs from the reader's finder -1
+1315 finders differ: reader -1 flagged 1 (flagged vector 8c0b0d5c)
+1315 Z record 1 differs from the reader's finder -1
+1315 F record 1 differs from the reader's finder -1
+1315 L record 1 differs from the reader's finder -1
+1436 finders differ: reader -1 flagged 1 (flagged vector 8c1084f0)
+1436 Z record 1 differs from the reader's finder -1
+1436 F record 1 differs from the reader's finder -1
+1436 L record 1 differs from the reader's finder -1
+1437 finders differ: reader -1 flagged 1 (flagged vector 8c1082d0)
+1437 Z record 1 differs from the reader's finder -1
+1437 F record 1 differs from the reader's finder -1
+1437 L record 1 differs from the reader's finder -1
+1443 finders differ: reader -1 flagged 1 (flagged vector 8c1553c8)
+1443 Z record 1 differs from the reader's finder -1
+1443 F record 1 differs from the reader's finder -1
+1443 L record 1 differs from the reader's finder -1
+1444 finders differ: reader -1 flagged 1 (flagged vector 8c1551a8)
+1444 Z record 1 differs from the reader's finder -1
+1444 F record 1 differs from the reader's finder -1
+1444 L record 1 differs from the reader's finder -1
+images 426 (late rows 5); cases 1278: return equal 1278, plan equal 1278, record NOT_RUN 0, record equal to the flagged finder 1278, to the reader's finder 1155, differs from the reader's 123; mismatches 0
