@@ -17,6 +17,11 @@ way too much time. I did two at first for controls but no longer. Here are
 the controls." So no repeat launches; F1 Racing Championship (C1) is for
 Part B.
 
+Run order, from the owner: Dave Mirra US first (they ran the US pressing
+because they had not seen that the plan named PAL), then Dave Mirra PAL,
+Star Wars PAL, Vigilante 8 PAL. That matches the video timestamps and the
+K-UI path lines above.
+
 ## Times read from the videos (1 s frames, so each mark is ±1 s)
 
 Seconds from the start of each video. M0 is in the video only for Vigilante

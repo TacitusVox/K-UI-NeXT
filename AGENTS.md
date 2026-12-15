@@ -326,6 +326,11 @@ running a thousand controls each round."
 - A change that reaches only named programs (a title route) needs no
   control when host checks show every other program's route, record and
   reader bytes unchanged. Say in the record that host checks cover them.
+- From 15 December 2026: one launch per game. "I'm only running one video
+  of each. Asking me to do two takes way too much time." Do not ask for a
+  first and a repeat launch; a timing run is one video per game on the
+  baseline and one on the change. Where a change only acts on a repeat
+  launch (S3's stored record), ask the owner first.
 
 ## A reader's lease can starve the game
 
