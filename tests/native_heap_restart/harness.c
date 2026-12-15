@@ -15,7 +15,18 @@
 #include <string.h>
 #include "kui/vmu_native_heap.h"
 #include "kui/vmu_native_passive.h"
+#if HARNESS_DIRECT_LOAD_MOVED
+/* tests/test_native_heap_direct.py test_proof: K-UI's table with Roadsters
+ * (PAL)'s row load moved by 2, so that the row's load is not the routine +
+ * 26 (host only; no other word of the file is that value). */
+#undef UINT32_C
+#define UINT32_C(c) ((c##U)==0x8c01568aU?0x8c01568cU:(c##U))
+#endif
 #include "../../src/core/vmu_native_heap.c"
+#if HARNESS_DIRECT_LOAD_MOVED
+#undef UINT32_C
+#define UINT32_C(c) c##U
+#endif
 #include "../../src/core/vmu_native_lifetime.c"
 #include "kui/vmu_native_patch.h"
 
@@ -286,6 +297,26 @@ unsigned harness_direct_rows(uint32_t out[][10],uint8_t sha[][32]) {
     return 2u;
 }
 unsigned harness_direct_ops(uint16_t out[21]) {memcpy(out,kui_native_heap_direct_ops,42);return 21u;}
+/* K-UI's side (docs/cdda-f1-later-round-2b-spec.md 3.2, 3.3): its DIRECT32
+ * restart rows, its query, and Roadsters' routine proof on the record K-UI's
+ * own discovery gives (0, or -1 where discovery finds no one record, -2
+ * where the proof refuses). */
+unsigned harness_kui_direct_rows(uint32_t out[][4],uint8_t sha[][32]) {
+    for(unsigned i=0;i<3u;i++) {
+        const struct direct_restart_row *r=&direct_restart_rows[i];
+        const uint32_t w[4]={r->bytes,r->slot,r->routine,r->routine_load};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return 3u;
+}
+uint32_t harness_kui_direct_image(const uint8_t sha[32],uint32_t bytes) {
+    return kui_vmu_native_heap_restart_direct_image(sha,bytes);
+}
+int harness_kui_routine(const void *image,size_t n,uint32_t base,const uint8_t sha[32],
+    struct kui_vmu_native_heap *record,struct kui_vmu_native_heap_call *call) {
+    if(kui_vmu_native_heap_discover(image,n,base,record)!=KUI_VMU_NATIVE_HEAP_FOUND) return -1;
+    return kui_vmu_native_heap_restart_routine(image,n,sha,record,call)?0:-2;
+}
 /* A DIRECT32 program's record and call from K-UI's own pieces
  * (src/core/vmu_native_heap.c), as its reviewed proof finds them: the one
  * allocator in the image (which must be DIRECT32), SLOT holding its

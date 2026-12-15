@@ -12,7 +12,8 @@ This test runs, in the SH model of tests/test_native_heap_restart.py, the
 games' own second routine from its entry to its JSR (the supplied original
 programs), and the production C: K-UI's reviewed proof and query.
   test_rows   the rows against the originals and K-UI (spec section 4,
-              commit 1)
+              commit 1); with a TOY_HEAP_DIRECT build, the same answers with
+              Cool Boarders Burrrn's fourth row present (round 2b)
   test_proof  K-UI's reviewed proof with call rows: it passes on each
               original with two slots and two calls; on edited copies of
               Rippin' Riders a third pointer copy, a slot that does not hold
@@ -206,6 +207,18 @@ class CallRowTests(unittest.TestCase):
                 r4 = (m.r[4] + (32 if reg == 3 else 0)) & T.MASK
                 self.assertEqual((r4, m.r[5]), (first[3], first[4]))
                 self.assertEqual(m.r[reg], words[6])
+        if T.DIRECT:
+            # docs/cdda-f1-later-round-2b-spec.md 3.2, 3.4: with Cool Boarders
+            # Burrrn's row present (a fourth reader row and a K-UI row), the
+            # three rows above are the first three, as they were.
+            out, shas = (U32 * 7 * 8)(), (ctypes.c_uint8 * 32 * 8)()
+            n = lib.harness_call_rows_all(out, shas)
+            self.assertEqual(n, 4)
+            self.assertEqual([(list(r), bytes(h)) for r, h in list(zip(out, shas))[:3]],
+                             [([x["bytes"], x["startup"], x["slot"], x["load"], x["pr"], x["reg"], x["delay"]],
+                               x["sha"]) for x in rows()])
+            self.assertEqual(len(table), len([x for x in table if x["bytes"]]))
+            self.assertEqual(sum(1 for x in table if x["bytes"] == out[3][0] and x["sha"] == bytes(shas[3])), 1)
 
     def test_proof(self):
         """K-UI's reviewed proof with call rows. Each original passes with

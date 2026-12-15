@@ -27,6 +27,9 @@
 #define kui_vmu_native_heap_call_discover fake_call
 #define kui_vmu_native_heap_reviewed_reinit fake_reviewed
 #define kui_vmu_native_heap_start_row fake_start_row
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+#define kui_vmu_native_heap_restart_routine fake_routine
+#endif
 #define kui_vmu_native_heap_fixed_plan fake_fixed
 #define kui_vmu_native_heap_arena_plan fake_arena
 #define kui_vmu_native_heap_metadata_valid fake_metadata
@@ -69,6 +72,9 @@ static struct {
      * an early P2 driver whose closed form holds (unless refused), and the
      * closed form's output that differs from the record (1 to 6: none). */
     bool form2,form2_refuses;unsigned form2_wrong;
+    /* Roadsters' routine rows (docs/cdda-f1-later-round-2b-spec.md 3.3):
+     * whether the stand-in gives the call, and how often it was asked. */
+    bool routine_gives;unsigned routine_calls;
 } io;
 static const uint32_t submit=UINT32_C(0x8c010100),initializer=UINT32_C(0x8c010200),release_at=UINT32_C(0x8c010300);
 bool fake_layout(const void *image,size_t n,uint32_t address,struct kui_vmu_native_discovery *d,
@@ -164,6 +170,20 @@ bool fake_start_row(const void *image,size_t n,const uint8_t sha256[32],const st
         .entry_begin=UINT32_C(0x8c900000),.entry_bytes=0x200000u};
     return true;
 }
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+/* The routine rows' stand-in: asked only where the ordinary call proof and
+ * the start row found no call, with the program's own image and hash. */
+bool fake_routine(const void *image,size_t n,const uint8_t sha256[32],const struct kui_vmu_native_heap *h,
+    struct kui_vmu_native_heap_call *c) {
+    ++io.routine_calls;
+    uint8_t whole[32];hash(image,n,whole);
+    CHECK(!memcmp(whole,sha256,32u) && h->initializer_slot);
+    if(!io.routine_gives)return false;
+    *c=(struct kui_vmu_native_heap_call){.load=load+0xa0u-12u,.call=load+0xa0u,.return_pr=load+0xa4u,
+        .entry_begin=UINT32_C(0x8ca00000),.entry_bytes=0x300000u};
+    return true;
+}
+#endif
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
 /* The second form's closed form: the heap stand-in's slot and word, and the
  * row stand-in's call and pool, one of them changed where asked. */
@@ -490,6 +510,54 @@ int main(void) {
             "the ordinary call proof fails on a slot; never for the reviewed second heap start or early P2; "
             "the flag reaches no pass; a row is a proof record");
     }
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* Roadsters' routine rows (docs/cdda-f1-later-round-2b-spec.md 3.3):
+     * asked after the start row, where the data-word proof may run beside a
+     * rule bit (the start rows' flag not needed), only where neither the
+     * ordinary call proof nor a start row gives the call; its record counts
+     * as one through the proof. */
+    {
+        const uint32_t S=KUI_VMU_NATIVE_RESOLUTION_START_ROWS;
+        memset(&io,0,sizeof(io));io.heap=KUI_VMU_NATIVE_HEAP_FOUND;io.first_passes=true;
+        io.call_fails=true;io.routine_gives=true;
+        CHECK(run(63u|P|S,&out) && io.row_calls==1u && io.routine_calls==1u && proof_out && wire[20]==1u);
+        CHECK(out.call.call==load+0xa0u && out.call.entry_begin==0x8ca00000u && out.call.entry_bytes==0x300000u);
+        io.row_calls=io.routine_calls=0u;
+        CHECK(run(63u|P,&out) && !io.row_calls && io.routine_calls==1u && proof_out);
+        /* It refuses: no record. */
+        io.routine_gives=false;io.routine_calls=0u;
+        CHECK(!run(63u|P|S,&out) && io.routine_calls==1u && !proof_out);
+        io.routine_gives=true;
+        /* Not asked: the proof's bit absent, or no rule bit beside it. */
+        io.routine_calls=0u;
+        {
+            struct kui_sha256_prefix marks={0};uint8_t whole[32];
+            kui_sha256_prefix_hash(&marks,image,sizeof(image),whole);
+            CHECK(!kui_vmu_native_resolution_cache_build_rules(image,sizeof(image),load,wire,sizeof(wire),&out,&marks,
+                63u|S) && !io.routine_calls);
+            kui_sha256_prefix_free(&marks);
+        }
+        CHECK(!run(P|S,&out) && !io.routine_calls);
+        CHECK(!run(P,&out) && !io.routine_calls);
+        /* The start row gives the call, or the ordinary proof does: not
+         * asked. */
+        io.row_gives=true;io.row_calls=0u;
+        CHECK(run(63u|P|S,&out) && io.row_calls==1u && !io.routine_calls && out.call.call==load+0x90u);
+        io.row_gives=false;io.call_fails=false;
+        CHECK(run(63u|P|S,&out) && !io.routine_calls && !proof_out && out.call.call==load+0x80u);
+        io.call_fails=true;
+        /* The strict path for an untrusted record has no routine row. */
+        CHECK(run(63u|P,&out) && proof_out && io.routine_calls==1u);
+        {
+            uint8_t record[1024];memcpy(record,wire,sizeof(record));io.routine_calls=0u;
+            CHECK(!kui_vmu_native_resolution_cache_validate_untrusted(image,sizeof(image),load,record,sizeof(record),&out) &&
+                !io.routine_calls);
+        }
+        memset(&io,0,sizeof(io));
+        puts("Exit rule builder: Roadsters' routine row only beside the proof's bit and a rule bit, after the start "
+            "row, where neither the ordinary call proof nor a start row gives the call; a routine row is a proof record");
+    }
+#endif
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
     /* The second start-up form (docs/cdda-f1-later-round-1b-spec.md 3.3,
      * 3.4): for an early P2 driver whose call holds in closed form the row

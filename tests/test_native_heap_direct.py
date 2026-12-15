@@ -32,6 +32,15 @@ the worker's step and release checks):
   test_release_return on a DIRECT32 block, a release whose PR is the TAIL32
                       return stops at step 3a (0x32, AT 0x14), and the
                       reverse
+With K-UI's side (commit 2), test_rows also compares K-UI's rows, and
+  test_proof          K-UI's routine proof passes on each Roadsters original
+                      and refuses edited copies: a changed routine
+                      instruction, a third load of the slot, an aligned word
+                      naming the slot, a cell word giving another pool, and
+                      (a harness built with the row's load moved) a row whose
+                      load is not the routine + 26; the reviewed proof passes
+                      on Cool Boarders Burrrn with DIRECT32 and refuses an
+                      image that is not listed
 
 No game bytes are stored here. Supply them and the built reader:
 
@@ -47,7 +56,10 @@ are skipped and say so.
 import ctypes
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -127,6 +139,34 @@ def record(image, slot, excused):
     rec, call = (U32 * 18)(), (U32 * 5)()
     result = T.harness().harness_direct_record(image, len(image), T.LOAD, slot, excused, rec, call)
     return result, rec, list(call)
+
+
+def kui_rows():
+    lib = T.harness()
+    out, shas = (U32 * 4 * 3)(), (ctypes.c_uint8 * 32 * 3)()
+    lib.harness_kui_direct_rows(out, shas)
+    return [dict(bytes=r[0], slot=r[1], routine=r[2], load=r[3], sha=bytes(s)) for r, s in zip(out, shas)]
+
+
+def routine(image, sha, lib=None):
+    """K-UI's routine proof on K-UI's own record: (result, record, call)."""
+    rec, call = (U32 * 18)(), (U32 * 5)()
+    result = (lib or T.harness()).harness_kui_routine(bytes(image), len(image), T.LOAD, sha, rec, call)
+    return result, list(rec), list(call)
+
+
+def moved_harness():
+    """The harness with Roadsters (PAL)'s row load moved by 2 in K-UI's table
+    (HARNESS_DIRECT_LOAD_MOVED; host only)."""
+    work = Path(tempfile.mkdtemp(prefix="heap-direct-moved-"))
+    out = work / "harness.so"
+    subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
+                    "-fPIC", "-shared", *T.FLAGS, "-DHARNESS_DIRECT_LOAD_MOVED=1", "-I", str(T.ROOT / "include"),
+                    "-I", str(T.ROOT / "src/loader"), str(T.HARNESS), str(T.ROOT / "src/core/vmu_native_patch.c"),
+                    "-o", str(out)], check=True)
+    lib = ctypes.CDLL(str(out))
+    shutil.rmtree(work)
+    return lib
 
 
 def half(image, a):
@@ -258,12 +298,18 @@ class RowTests(unittest.TestCase):
         need_build()
         want = ops()
         self.assertEqual(len(want), 21)
+        lib = T.harness()
+        kui = kui_rows()
+        self.assertEqual(len(kui), 3)
         for (name, path, extra) in paths:
             with self.subTest(program=name):
                 image, sha = T.program(path)
                 if name in STARTUP_RETURN:
                     d = direct_rows()[extra]
                     self.assertEqual((len(image), sha), (d["bytes"], d["sha"]))
+                    k = [x for x in kui if x["sha"] == sha and x["bytes"] == len(image)]
+                    self.assertEqual([(x["slot"], x["routine"], x["load"]) for x in k],
+                                     [(d["slot"], d["routine"], d["routine"] + 26)])
                     result, rec, first = record(image, d["slot"], d["routine"] + 26)
                     self.assertEqual(result, 0)
                     init = rec[6]
@@ -297,6 +343,9 @@ class RowTests(unittest.TestCase):
                     c = [r for r in call_rows() if r["sha"] == sha and r["bytes"] == len(image)]
                     self.assertEqual(len(c), 1)
                     c = c[0]
+                    k = [x for x in kui if x["sha"] == sha and x["bytes"] == len(image)]
+                    self.assertEqual([(x["slot"], x["routine"], x["load"]) for x in k], [(c["startup"], 0, 0)])
+                    self.assertEqual(lib.harness_kui_call_image(sha, len(image)), 1)
                     result, rec, first = record(image, c["startup"], 0)
                     self.assertEqual(result, 0)
                     init = rec[6]
@@ -319,12 +368,94 @@ class RowTests(unittest.TestCase):
                     m.go(extra, c["pr"] - 4)
                     self.assertEqual(((m.r[4] + 32) & MASK, m.r[5]), (first[3], first[4]))
                     self.assertEqual(m.r[3], word(image, c["slot"]))
+                self.assertEqual(lib.harness_kui_direct_image(sha, len(image)), 1)
+                self.assertEqual(lib.harness_kui_direct_image(sha, len(image) + 2), 0)
                 # DIRECT32's six instructions, the reader's family-aware check.
                 six = [half(image, init + 2 * i) for i in range(6)]
                 for i, mask, value in DIRECT_SIX:
                     self.assertEqual(six[i] & mask, value, i)
                 self.assertEqual([word(image, T.literal(init + 2 + 4 * k, six[1 + 2 * k])) for k in range(3)],
                                  [rec[17], rec[15], rec[16]])          # the copy, begin and bytes cells
+
+
+class ProofTests(unittest.TestCase):
+    def test_proof(self):
+        """K-UI's routine proof (docs/cdda-f1-later-round-2b-spec.md 3.3)
+        passes on each Roadsters original, its call the start-up call. Edited
+        copies, read under the row (same size and SHA-256 given), each
+        refuse: a changed routine instruction; a third load of the slot; an
+        aligned word naming the slot; a cell word giving another pool; and,
+        with the row's load moved in K-UI's table, the original itself. The
+        reviewed proof passes on Cool Boarders Burrrn with its DIRECT32
+        allocator, and refuses an edited copy, which is not listed."""
+        paths = programs()
+        need_build()
+        for name, path, extra in paths:
+            image, sha = T.program(path)
+            if name not in STARTUP_RETURN:
+                with self.subTest(program=name):
+                    rec, first, second = (U32 * 18)(), (U32 * 5)(), (U32 * 5)()
+                    lib = T.harness()
+                    self.assertEqual(lib.harness_kui_calls(image, len(image), T.LOAD, sha, rec, first, second), 0)
+                    self.assertEqual(rec[2], 3)                                  # DIRECT32
+                    edited = bytearray(image)
+                    spare = max(i for i in range(0, len(edited) - 3, 4) if edited[i:i + 4] == bytes(4))
+                    edited[spare] = 1
+                    self.assertEqual(lib.harness_kui_calls(bytes(edited), len(edited), T.LOAD,
+                                                           T.hashlib.sha256(edited).digest(), rec, first, second), -1)
+                continue
+            d = direct_rows()[extra]
+            with self.subTest(program=name):
+                result, rec, call = routine(image, sha)
+                self.assertEqual(result, 0)
+                self.assertEqual((rec[2], rec[7]), (3, d["slot"]))
+                _, _, first = record(image, d["slot"], d["routine"] + 26)
+                self.assertEqual(call, list(first))
+                self.assertEqual(call[2], STARTUP_RETURN[name])
+                lit = [T.literal(d["routine"] + 2 * i, half(image, d["routine"] + 2 * i)) for i in range(21)]
+
+                def put(img, a, v, n=4):
+                    img[a - T.LOAD:a - T.LOAD + n] = v.to_bytes(n, "little")
+                changed = bytearray(image)
+                put(changed, d["routine"] + 6, 0x6523, 2)
+                third = bytearray(image)
+                # A word within a load's reach below the slot, outside the
+                # routine, its literals and the start-up call's load: MOV.L
+                # @(disp,PC),R3 in its low halfword names the slot.
+                keep = set(range(d["routine"], d["routine"] + 42)) | set(lit) | {first[0]}
+                at = [a for a in range(d["slot"] - 4, d["slot"] - 1020, -4)
+                      if not keep & {a, a + 2} and a >= T.LOAD]
+                self.assertTrue(at)
+                at = at[0]
+                put(third, at, 0xD300 | ((d["slot"] - ((at + 4) & ~3)) // 4), 2)
+                self.assertEqual(T.literal(at, half(third, at)), d["slot"])
+                naming = bytearray(image)
+                spare = max(i for i in range(0, len(naming) - 3, 4) if naming[i:i + 4] == bytes(4))
+                put(naming, T.LOAD + spare, d["slot"])
+                cases = {"a changed routine instruction": changed, "a third load of the slot": third,
+                         "an aligned word naming the slot": naming}
+                # The routine's cell (both literals) moved to another word of
+                # the file, one whose word gives another pool. (The cell's own
+                # word changed would move the start-up call's pool with it.)
+                cell = word(image, lit[1])
+                self.assertTrue(T.LOAD <= cell and cell + 4 <= T.LOAD + len(image))
+
+                def base(w):
+                    return (w | 0x80000000) & ~31 & T.MASK
+                other = next(cell + 4 * k for k in range(1, 64) if cell + 4 * k + 4 <= T.LOAD + len(image) and
+                             base(word(image, cell + 4 * k)) != base(word(image, cell)))
+                pool = bytearray(image)
+                put(pool, lit[1], other)
+                put(pool, lit[6], other)
+                cases["a cell word giving another pool"] = pool
+                for what, img in cases.items():
+                    self.assertEqual(routine(img, sha)[0], -2, what)
+                if name == "RoadstersPAL":
+                    moved = moved_harness()
+                    out, shas = (U32 * 4 * 3)(), (ctypes.c_uint8 * 32 * 3)()
+                    moved.harness_kui_direct_rows(out, shas)
+                    self.assertEqual(out[1][3], d["routine"] + 28)
+                    self.assertEqual(routine(image, sha, moved)[0], -2, "a row whose load is not the routine + 26")
 
 
 class StageTests(Base):

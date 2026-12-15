@@ -380,6 +380,15 @@ GUI_LATE_ROUTE_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/
 $(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE=1
 $(GUI_LATE_ROUTE_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1
+# The DIRECT32 restart rows (docs/cdda-f1-later-round-2b-spec.md 3.2 to 3.6):
+# K-UI's rows, Roadsters' routine proof and the launch check; admitted only
+# for a reader that publishes bit 22. K-UI withdraws them by
+# KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0, with no new reader.
+GUI_RESTART_DIRECT_OBJECTS := build/dc/src/core/vmu_native_heap.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
+$(GUI_RESTART_DIRECT_OBJECTS): Makefile.dc
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

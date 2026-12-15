@@ -376,6 +376,9 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
         r->driver.family!=KUI_VMU_NATIVE_FAMILY_EARLY_P2_V1;
 #endif
     bool row=false;
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+    bool routine=false;
+#endif
 #endif
 #if KUI_NATIVE_EXIT_RULES && KUI_NATIVE_HEAP_V201
     /* syMalloc2.01, only when asked and where neither scan above found an
@@ -413,7 +416,16 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
 #endif
 #if KUI_VMU_NATIVE_HEAP_REVIEWED
        (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call) &&
-            !(row=rows_asked && kui_vmu_native_heap_start_row(image,n,r->driver.image_sha256,&r->heap,&r->call)):
+            !(row=rows_asked && kui_vmu_native_heap_start_row(image,n,r->driver.image_sha256,&r->heap,&r->call))
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+            /* docs/cdda-f1-later-round-2b-spec.md 3.3: Roadsters' routine rows,
+             * where the data-word proof may run beside a rule bit; its record
+             * counts as one through the proof pass, as a start row's. */
+            && !(routine=(rules&KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+                 (rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF) &&
+                 kui_vmu_native_heap_restart_routine(image,n,r->driver.image_sha256,&r->heap,&r->call))
+#endif
+            :
 #else
        (r->heap.initializer_slot?!kui_vmu_native_heap_call_discover(image,n,&r->heap,&r->call):
 #endif
@@ -448,6 +460,9 @@ static bool discover(const void *image,size_t n,uint32_t load,struct kui_vmu_nat
      * deferred form gets none: a stage replays its record by running today's
      * check again, and would stop the launch after the bootstrap. */
     const uint32_t bits=rules&~KUI_VMU_NATIVE_RESOLUTION_DATA_WORD_PROOF;
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+    if(routine && proof) *proof=true;
+#endif
     if((reviewed || row) && proof) *proof=true;
     if(kui_vmu_native_exit_discover_guarded(image,n,load,windows,3u,&r->exits)) return schema(r);
     if(!bits || kui_vmu_native_deferred_maple_startup(r->driver.family,r->call.call,r->layout.initializer_call))
