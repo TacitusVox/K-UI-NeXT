@@ -139,21 +139,60 @@ static void delay(uint32_t count) {
 #endif
 }
 
+#if KUI_SCI2_RIPPER
+static const char *release_problem;
+const char *kui_sci_sd_release_problem(void) {
+    return port.fault ? (release_problem ? release_problem : "SCI transfer") : NULL;
+}
+static void lease_fault(const char *reason) {
+    if(!release_problem) release_problem=reason;
+    port.fault=true;
+}
+/* Only MSTP0 belongs to SCI. Allow the clock transition to settle before
+ * checking it, and never use an SCI register to probe a sleeping module. */
+static bool set_standby(uint8_t stopped) {
+    wr8(STB,(rd8(STB)&~1u)|stopped);
+    delay(80u);
+    for(unsigned i=0;i<32u;++i)
+        if((rd8(STB)&1u)==stopped) return true;
+    return false;
+}
+#endif
+
 enum kui_loader_sd_result kui_sci_sd_acquire(void) {
     if(port.acquired) return KUI_LOADER_SD_NOT_READY;
+#if KUI_SCI2_RIPPER
+    uint8_t stopped=rd8(STB)&1u;
+    if(stopped && !set_standby(0)) {
+        lease_fault(set_standby(1)?"SCI wake":"SCI wake restore");
+        return KUI_LOADER_SD_TIMEOUT;
+    }
+#endif
     uint8_t scr = rd8(SCR), status = rd8(SSR);
     /* TIE/RIE/TE/RE/TEIE or unread/error state belong to another user. */
-    if((scr & 0xf4u) || (status & (RDRF | ERRORS)))
+    if((scr & 0xf4u) || (status & (RDRF | ERRORS))) {
+#if KUI_SCI2_RIPPER
+        if(stopped && !set_standby(1)) lease_fault("SCI wake restore");
+#endif
         return KUI_LOADER_SD_UNSUPPORTED;
+    }
     port.scr = scr; port.smr = rd8(SMR); port.brr = rd8(BRR);
-    port.ptr = rd8(PTR); port.standby = rd8(STB) & 1u;
+    port.ptr = rd8(PTR);
+#if KUI_SCI2_RIPPER
+    release_problem=NULL;
+    port.standby=stopped;
+#else
+    port.standby = rd8(STB) & 1u;
+#endif
     port.mode = rd32(PCTR) & CS_MODE; port.data = rd16(PDTR) & CS;
+#if !KUI_SCI2_RIPPER
     if(port.standby) {
         wr8(STB, rd8(STB) & ~1u);
         /* Module standby leaves CPG running (SH7750 manual 9.6.2).
          * Confirm the write; the required BRR settling wait follows below. */
         (void)rd8(STB);
     }
+#endif
     wr8(SCR, 0);
     wr16(PDTR, rd16(PDTR) | CS); /* Deselected before changing pin direction. */
     wr32(PCTR, (rd32(PCTR) & ~CS_MODE) | CS_OUTPUT);
@@ -174,7 +213,17 @@ void kui_sci_sd_release(void) {
     if(!port.acquired) return;
     /* Full duplex transfers consume their received byte; stop on a latched
      * timeout before returning controls. Never attempt an unbounded drain. */
+#if KUI_SCI2_RIPPER
+    if(rd8(STB)&1u) {
+        lease_fault("SCI clock stopped");
+        port.acquired=false;
+        return;
+    }
+    if(port.fault) lease_fault("SCI transfer");
+    else if(!wait_flag(TEND)) lease_fault("SCI release timing");
+#else
     if(!port.fault) (void)wait_flag(TEND);
+#endif
     wr8(SCR, 0);
     wr16(PDTR, rd16(PDTR) | CS);
     uint8_t status = rd8(SSR);
@@ -184,6 +233,15 @@ void kui_sci_sd_release(void) {
     wr32(PCTR, (rd32(PCTR) & ~CS_MODE) | port.mode);
     wr16(PDTR, (rd16(PDTR) & (uint16_t)~CS) | port.data);
     wr8(SCR, port.scr);
+#if KUI_SCI2_RIPPER
+    /* PTR is SCMR, not SCSPTR. PA7 data reflects an external pin when the
+     * saved direction is input, so verify the latch only for outputs. */
+    if(rd8(SMR)!=port.smr || rd8(BRR)!=port.brr || rd8(PTR)!=port.ptr || rd8(SCR)!=port.scr)
+        lease_fault("SCI restore registers");
+    if((rd32(PCTR)&CS_MODE)!=port.mode || ((port.mode&CS_OUTPUT) && (rd16(PDTR)&CS)!=port.data))
+        lease_fault("SCI restore GPIO");
+    if(!set_standby(port.standby)) lease_fault("SCI restore standby");
+#else
 #if KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT || KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_VMU_NATIVE_PERSISTENT_PROBE || (KUI_VC2_VMU_PERSIST && !KUI_RETAIL_ASYNC)
     /* The shared VMU lease acknowledges only after ownership restoration.
      * Check SCI while its module is still running: a saved standby setting
@@ -196,6 +254,7 @@ void kui_sci_sd_release(void) {
     wr8(STB, (rd8(STB) & ~1u) | port.standby);
 #if KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT || KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_VMU_NATIVE_PERSISTENT_PROBE || (KUI_VC2_VMU_PERSIST && !KUI_RETAIL_ASYNC)
     if((rd8(STB)&1u)!=port.standby) port.fault=true;
+#endif
 #endif
     port.acquired = false;
 }
@@ -699,7 +758,7 @@ static const struct kui_loader_sd_bus bus = {
 #endif
 const struct kui_loader_sd_bus *kui_sci_sd_bus(void) { return &bus; }
 bool kui_sci_sd_healthy(void) { return port.acquired && !port.fault; }
-#if KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT || KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_VMU_NATIVE_PERSISTENT_PROBE || KUI_VC2_VMU_PERSIST || KUI_SMASH_CARD_SESSION
+#if KUI_SCI2_RIPPER || KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT || KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_VMU_NATIVE_PERSISTENT_PROBE || KUI_VC2_VMU_PERSIST || KUI_SMASH_CARD_SESSION
 bool kui_sci_sd_faulted(void) { return port.fault; }
 #endif
 #if KUI_TOY_PILOT_DATA_SCHEDULE_MODE == 2
@@ -714,7 +773,10 @@ enum kui_loader_sd_result kui_sci_sd_acquire(void) { return KUI_LOADER_SD_UNSUPP
 void kui_sci_sd_release(void) {}
 const struct kui_loader_sd_bus *kui_sci_sd_bus(void) { return NULL; }
 bool kui_sci_sd_healthy(void) { return false; }
-#if KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT || KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_VMU_NATIVE_PERSISTENT_PROBE || KUI_VC2_VMU_PERSIST || KUI_SMASH_CARD_SESSION
+#if KUI_SCI2_RIPPER
+const char *kui_sci_sd_release_problem(void) { return "SCI unsupported"; }
+#endif
+#if KUI_SCI2_RIPPER || KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT || KUI_ARMADA_CE_VMU_WRITE_RUNTIME || KUI_VMU_NATIVE_PERSISTENT_PROBE || KUI_VC2_VMU_PERSIST || KUI_SMASH_CARD_SESSION
 bool kui_sci_sd_faulted(void) { return true; }
 #endif
 #ifndef KUI_RETAIL_TRANSPORT

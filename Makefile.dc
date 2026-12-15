@@ -78,6 +78,40 @@ RUNTIME_OBJECTS += build/dc/src/dreamcast/sci_async_probe.o build/dc/src/dreamca
 RUNTIME_OBJECTS += $(BENCH_OBJECTS)
 RUNTIME_OBJECTS += build/dc/src/core/storage_test_model.o build/dc/src/core/storage_test.o build/dc/src/core/storage_test_store.o
 RUNTIME_OBJECTS += build/dc/src/dreamcast/capture.o
+
+# Local SCI capture and verification. The boot CD, games, VMU and reader recipes
+# continue to use their existing SCI implementations.
+KUI_SCI2_RIPPER ?= 1
+ifneq ($(filter 0 1,$(KUI_SCI2_RIPPER)),$(KUI_SCI2_RIPPER))
+$(error KUI_SCI2_RIPPER must be 0 or 1)
+endif
+SCI2_GUI_CALLERS := build/dc/main-runtime.o build/dc/sd-runtime.o \
+    build/dc/src/dreamcast/capture.o build/dc/src/dreamcast/shell_draw.o \
+    build/dc/src/loader/sci_sd_bus.o
+.PHONY: force-sci2-ripper-config
+force-sci2-ripper-config:
+build/dc/sci2-ripper.config: force-sci2-ripper-config
+	@mkdir -p $(@D)
+	@printf '%s\n' '$(KUI_SCI2_RIPPER)' > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+$(SCI2_GUI_CALLERS): build/dc/sci2-ripper.config
+ifeq ($(KUI_SCI2_RIPPER),1)
+# Runtime-only objects keep the boot CD and shared diagnostic code on
+# their normal recipes even if the two targets are built together.
+RUNTIME_OBJECTS := $(subst build/dc/src/core/hash.o,build/dc/sci2-core/hash.o,$(RUNTIME_OBJECTS))
+RUNTIME_OBJECTS := $(subst build/dc/src/core/capture.o,build/dc/sci2-core/capture.o,$(RUNTIME_OBJECTS))
+build/dc/sci2-core/%.o: src/core/%.c Makefile.dc
+	@mkdir -p $(@D)
+	kos-cc -std=c11 -Wall -Wextra -Werror -MMD -MP $(CPPFLAGS) -DKUI_SCI2_RIPPER=1 -c $< -o $@
+SCI2_GUI_OBJECTS := $(addprefix build/dc/src/experimental/sci2/,card.o reader.o sh4.o) \
+    $(addprefix build/dc/src/dreamcast/,sci2_gate.o sci2_session.o sci2_trial.o)
+$(SCI2_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_RIPPER=1
+$(SCI2_GUI_OBJECTS): CPPFLAGS += -DKUI_SCI2_RIPPER=1 -Isrc/experimental/sci2
+# Use the benchmarked kos-cc optimization for the SD engine.
+$(filter build/dc/src/dreamcast/%,$(SCI2_GUI_OBJECTS)): CPPFLAGS += -Os
+$(SCI2_GUI_OBJECTS): Makefile.dc
+RUNTIME_OBJECTS += $(SCI2_GUI_OBJECTS)
+endif
 RUNTIME_OBJECTS += build/dc/src/dreamcast/memory.o
 RUNTIME_OBJECTS += build/dc/src/core/recovery_manifest.o build/dc/src/core/recovery_scan.o build/dc/src/core/repair_copy.o build/dc/src/core/legacy_import.o build/dc/src/core/raw_cue.o build/dc/src/core/saved_identity.o build/dc/src/core/recovery_guard.o build/dc/src/core/salvage_completion.o
 include config/media-tls.mk

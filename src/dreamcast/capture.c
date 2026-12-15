@@ -1,6 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
 #include "capture_dma.h"
+#if KUI_SCI2_RIPPER
+#include "sci2_gate.h"
+#include "sci2_session.h"
+#include <stdlib.h>
+#endif
 #include "kui/capture_network.h"
 #include "kui/network_bba.h"
 #include "kui/network_w5500.h"
@@ -44,6 +49,31 @@ static struct kui_capture_network *open_pc_volume(void) {
     return remote;
 }
 
+#if KUI_SCI2_RIPPER
+struct capture_target {
+    struct capture_dma dma; /* First member for capture_read_begin/end. */
+    struct kui_capture_options *options;
+    bool consumed,active;
+};
+
+static void allocate_windows(struct kui_capture_options *options) {
+    _Static_assert(KUI_CAPTURE_DMA_SECTORS<=KUI_OPT_SWEEP_CHUNK_MAX,"GD DMA limit");
+    options->windows=aligned_alloc(32,sizeof(*options->windows));
+    if(options->windows) options->windows->schedule=kui_sci2_schedule;
+    else kui_log("SCI2 working memory busy, using 32-sector buffers");
+}
+
+static bool reopen_saved(void *ctx,bool writable) {
+    struct capture_target *target=ctx;
+    target->consumed=true;
+    target->active=kui_sci2_saved_open(writable);
+    /* Prefix reads benefit from the large windows even with optical DMA
+     * disabled. The engine separately checks eligibility for wide writes. */
+    if(target->active) allocate_windows(target->options);
+    return target->active;
+}
+#endif
+
 enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,const char *build,
     const char *destination,const char *job_directory,const char *folder_label,
     bool quick_resume,bool network,bool cd_toc) {
@@ -86,6 +116,18 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         kui_log("Single-session scope declared by user; session count is not queried from firmware");
     }
     struct kui_capture_network *remote=NULL;
+#if KUI_SCI2_RIPPER
+    /* For saved jobs, only the checkpoint can tell us the actual format.
+     * Resolve and admit it on the original device before changing owners. */
+    const bool trial=mode==KUI_CAPTURE_NEW && !network && !cd_toc &&
+        output.format==KUI_CAPTURE_FORMAT_GDI && kui_storage_active()==KUI_STORAGE_SCI;
+    if(trial) {
+        if(!kui_sci2_capture_open()) {
+            kui_log("SCI2 checks incomplete. No new dump started.");
+            return KUI_CAPTURE_FAILED;
+        }
+    } else
+#endif
     if(network) {
         remote=open_pc_volume();
         if(!remote) return kui_cancelled()?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
@@ -98,13 +140,27 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .read_dma=kui_options.capture_dma[0],.output=&output,
         .retry_limit=kui_options.capture_retry_limit,.strict_sectors=kui_options.capture_strict_sectors,
         .job_directory=selected[0]?selected:NULL};
-    struct capture_dma dma={0};
+#if KUI_SCI2_RIPPER
+    struct capture_target target={.options=&options,.active=trial};
+    if(trial) {
+        options.skip_end_readback=false;
+        if(options.read_dma && options.crc_only && !options.sample_every && !options.strict_sectors)
+            allocate_windows(&options);
+    }
+#else
+    struct capture_dma target={0};
+#endif
     struct kui_capture_ops ops={
-        .ctx=&dma,.read=kui_disc_read_raw,.cancelled=cancelled,.now_ms=now,
+        .ctx=&target,.read=kui_disc_read_raw,.cancelled=cancelled,.now_ms=now,
         .progress=kui_capture_status,.log=kui_log,.build=build,.now_us=now_us,
         .read_phase=kui_disc_timing_phase,.read_begin=capture_read_begin,.read_end=capture_read_end,
         .options=&options,.stats=&last_stats
     };
+#if KUI_SCI2_RIPPER
+    if((mode==KUI_CAPTURE_VERIFY || mode==KUI_CAPTURE_RESUME) && !network && !cd_toc &&
+       kui_storage_selected()==KUI_STORAGE_SCI && kui_storage_active()==KUI_STORAGE_SCI)
+        options.reopen_saved=reopen_saved;
+#endif
     /* Whole-operation CPU split: how much of this capture the UI thread took. */
     struct kui_cpu_census cpu_before,cpu_after;
     kui_cpu_census_mark(&cpu_before);
@@ -120,7 +176,17 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
             result=KUI_CAPTURE_FAILED;
         }
         if(!kui_capture_network_end(remote)) result=KUI_CAPTURE_FAILED;
-    } else kui_sd_disconnect();
+    }
+#if KUI_SCI2_RIPPER
+    else if(target.active) {
+        if(!kui_sci2_capture_close()) result=KUI_CAPTURE_FAILED;
+        /* A failed abort can leave firmware writing to the target. The
+         * gate blocks another session until reset. Never recycle it. */
+        if(options.windows && !kui_disc_read_pending(NULL)) free(options.windows);
+    } else if(!target.consumed) kui_sd_disconnect();
+#else
+    else kui_sd_disconnect();
+#endif
     kui_disc_timing_report();
     /* A Stop that triggered an unconfirmed abort needs a reset, even if
      * the already captured prefix was safely checkpointed. */

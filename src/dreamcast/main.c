@@ -1,5 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
+#if KUI_SCI2_RIPPER
+#include "sci2_gate.h"
+#include "sci2_session.h"
+#include <kos/sem.h>
+#endif
 #include "kui/version.h"
 #include "kui/vmu_lcd.h"
 #include "kui/ui_rate.h"
@@ -487,6 +492,28 @@ static bool is_capture_action(unsigned action) {
 #define LINE_BYTES 77
 #define VISIBLE_LINES 19
 static mutex_t lock = MUTEX_INITIALIZER;
+#if KUI_SCI2_RIPPER
+/* KOS mutex unlock wakes a waiter but permits immediate reacquisition.
+ * A single semaphore permit reserves the next turn for the queued thread.
+ * Never wait under the UI lock. Release before logging or waiting for VBL. */
+static semaphore_t sci2_bus_window = SEM_INITIALIZER(1);
+void kui_sci2_transfer_begin(void) {sem_wait(&sci2_bus_window);}
+void kui_sci2_transfer_end(void) {sem_signal(&sci2_bus_window);}
+
+/* The storage worker publishes a durable on-screen result. A failed
+ * attempt must not leave the preceding successful path on display. */
+static char report_notice[96];
+static bool report_blocked;
+
+static void report_unavailable(void) {
+    const char *reason=kui_sci2_failure();
+    mutex_lock(&lock);
+    report_blocked=true;
+    snprintf(report_notice,sizeof(report_notice),"No log. Power off. %.38s",*reason?reason:"SCI halted");
+    mutex_unlock(&lock);
+    kui_log("No SD log. Power cycle required. %s",reason);
+}
+#endif
 #ifdef KUI_SD_RUNTIME
 static void disc_launch_progress(const struct kui_app_status *status) {
     mutex_lock(&lock);probe_status=*status;mutex_unlock(&lock);
@@ -604,6 +631,13 @@ void kui_cpu_census_mark(struct kui_cpu_census *out) {
 }
 #ifdef KUI_SD_RUNTIME
 static struct kui_capture_progress capture_status;
+#if KUI_SCI2_RIPPER
+static bool sci2_progress;
+static unsigned verify_eta_kib;
+static uint64_t verify_start_ms,verify_start_bytes;
+struct frame_stats { uint32_t last_ms, count, longest_ms; };
+static struct frame_stats rip_frames[3]; /* capture, verification, resume prefix */
+#endif
 static uint64_t rate_at,rate_bytes;
 static unsigned rate_kib;
 static uint64_t phase_started_ms, progress_updated_ms;
@@ -612,10 +646,26 @@ void kui_capture_status(void *ctx,const struct kui_capture_progress *p) {
     if(capture_status.phase!=p->phase || p->elapsed_ms<rate_at || p->done<rate_bytes) {
         rate_at=p->elapsed_ms;rate_bytes=p->done;rate_kib=0;
         phase_started_ms=timer_ms_gettime64();
+#if KUI_SCI2_RIPPER
+        verify_start_ms=p->elapsed_ms;
+        verify_start_bytes=p->done;
+        verify_eta_kib=0;
+#endif
     } else if(p->elapsed_ms-rate_at>=1000) {
         rate_kib=(unsigned)((p->done-rate_bytes)*1000/(p->elapsed_ms-rate_at)/1024);
         rate_at=p->elapsed_ms;rate_bytes=p->done;
+#if KUI_SCI2_RIPPER
+        /* Keep the live speed responsive. Pair the first completed read
+         * with its timestamp so it cannot bias the phase-wide estimate. */
+        if(sci2_progress && (p->phase==KUI_VERIFYING || p->phase==KUI_PREFIX_CHECK))
+            verify_eta_kib=(unsigned)((p->done-verify_start_bytes)*1000/
+                                      (p->elapsed_ms-verify_start_ms)/1024);
+#endif
     }
+#if KUI_SCI2_RIPPER
+    /* Only the worker reads the session. Publish with progress. */
+    sci2_progress=kui_sci2_active();
+#endif
     kui_capture_display_progress(&capture_display,p);
     capture_status=*p;progress_updated_ms=timer_ms_gettime64();mutex_unlock(&lock);
 }
@@ -686,6 +736,12 @@ bool kui_cancelled(void) {
 }
 
 static void save_report(const char *trigger,const char *outcome,bool automatic) {
+#if KUI_SCI2_RIPPER
+    if(kui_sci2_storage_blocked()) {
+        report_unavailable();
+        return;
+    }
+#endif
     /* A new B press can cancel saving. The earlier capture Stop must not
      * suppress its own report. Keep busy set until all report I/O has ended. */
     mutex_lock(&lock);
@@ -713,10 +769,24 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
         result=kui_report_save(report,used,path,kui_log,kui_cancelled);
         kui_sd_disconnect();
     }
-    if(result==KUI_REPORT_SAVED) kui_log("Report saved: %s",path+2);
+#if KUI_SCI2_RIPPER
+    if(kui_sci2_storage_blocked()) report_unavailable();
     else {
-        kui_log("Report save %s; diagnostics Y can retry.",result==KUI_REPORT_STOPPED?"cancelled":"FAILED");
-        if(automatic) kui_log("Capture result remains: %s",outcome);
+        mutex_lock(&lock);
+        if(result==KUI_REPORT_SAVED)
+            snprintf(report_notice,sizeof(report_notice),"Saved %.80s",path+2);
+        else snprintf(report_notice,sizeof(report_notice),"No log saved. %s",
+            result==KUI_REPORT_STOPPED?"Save cancelled.":"SD save failed.");
+        mutex_unlock(&lock);
+    }
+    if(!report_blocked)
+#endif
+    {
+        if(result==KUI_REPORT_SAVED) kui_log("Report saved: %s",path+2);
+        else {
+            kui_log("Report save %s; diagnostics Y can retry.",result==KUI_REPORT_STOPPED?"cancelled":"FAILED");
+            if(automatic) kui_log("Capture result remains: %s",outcome);
+        }
     }
 #ifdef KUI_SD_RUNTIME
     if(result!=KUI_REPORT_SAVED)salvage_session_forget();
@@ -1906,10 +1976,43 @@ static void scan_operation(void) {
     snprintf(result.message,sizeof(result.message),"Could not connect SD for Advanced CRC scan.");
     const struct kui_scan_ops ops={.cancelled=scan_cancel,.now_ms=scan_now,
         .progress=scan_progress,.log=kui_log};
+#if KUI_SCI2_RIPPER
+    kui_sci2_reset_failure();
+#endif
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     if(kui_sd_connect()) {
-        kui_recovery_scan(scan_path_pending,&ops,&result);
-        kui_sd_disconnect();
+#if KUI_SCI2_RIPPER
+        /* The folder verifier never writes a track, but it does sync and
+         * publish evidence and can set or retire a recovery guard. Keep its
+         * independent sector rereads and use the full writable preflight. */
+        if(kui_storage_selected()==KUI_STORAGE_SCI && kui_storage_active()==KUI_STORAGE_SCI &&
+           !kui_cd_audio_owns_drive() && !kui_disc_reset_required()) {
+            struct kui_music_status music;
+            kui_music_status_copy(&music);
+            if(music.playing) kui_music_pause();
+            kui_log("SCI2 Advanced CRC: saved tracks, report and recovery evidence");
+            if(kui_sci2_saved_open(true)) {
+                kui_recovery_scan(scan_path_pending,&ops,&result);
+                if(!kui_sci2_capture_close()) {
+                    result.result=KUI_SCAN_FAILED;
+                    result.complete=false;
+                    snprintf(result.message,sizeof(result.message),"SCI2 scan close failed. Check Diagnostics.");
+                }
+            } else {
+                result.result=kui_cancelled()?KUI_SCAN_STOPPED:KUI_SCAN_FAILED;
+                snprintf(result.message,sizeof(result.message),"SCI2 checks incomplete. Scan did not start.");
+            }
+            if(kui_sci2_storage_blocked()) {
+                result.result=KUI_SCAN_FAILED;
+                result.complete=false;
+                snprintf(result.message,sizeof(result.message),"Power off. SCI2 %.50s",kui_sci2_failure());
+            } else if(music.playing) kui_music_resume();
+        } else
+#endif
+        {
+            kui_recovery_scan(scan_path_pending,&ops,&result);
+            kui_sd_disconnect();
+        }
     }
     scan_progress(NULL,&result);
     mutex_lock(&lock);
@@ -4995,17 +5098,37 @@ static void *worker(void *unused) {
             if(action == 10 || action == 11) destination_operation(action == 11);
             if(is_capture_action(action)) {
                 kui_memory_log("capture/verify start");
+#if KUI_SCI2_RIPPER
+                kui_sci2_reset_failure();
+                /* Quiesce menu audio before switching owners. The capture
+                 * adapter refreshes settings and decides final eligibility. */
+                struct kui_music_status before_capture;
+                kui_music_status_copy(&before_capture);
+                bool resume_menu=!capture_network_pending && !capture_cd_toc_pending &&
+                    kui_storage_selected()==KUI_STORAGE_SCI && before_capture.playing;
+                if(resume_menu) kui_music_pause();
+#endif
                 enum kui_capture_result result=kui_capture_start_target(
                     action==22?KUI_CAPTURE_RESUME:(enum kui_capture_mode)(action-4),KUI_BUILD_ID,
                     capture_destination,action==4?NULL:capture_job_pending,
                     action==4?capture_label_pending:NULL,action==22,capture_network_pending,capture_cd_toc_pending);
+#if KUI_SCI2_RIPPER
+                bool storage_reset=kui_sci2_storage_blocked();
+                if(resume_menu && !storage_reset) kui_music_resume();
+#endif
                 mutex_lock(&lock);
                 capture_summary = *kui_capture_last_stats();
                 observing_capture=false;
+#if KUI_SCI2_RIPPER
+                struct frame_stats cap=rip_frames[0],verify=rip_frames[1],prefix=rip_frames[2];
+#endif
                 capture_outcome = result == KUI_CAPTURE_COMPLETE ? KUI_SHELL_OUTCOME_COMPLETE :
                     result == KUI_CAPTURE_STOPPED ? KUI_SHELL_OUTCOME_STOPPED : KUI_SHELL_OUTCOME_FAILED;
                 const char *stage=action==6?"Verification":(action==5 || action==22)?"Resume":"Capture";
                 snprintf(capture_message,sizeof(capture_message),"%s",
+#if KUI_SCI2_RIPPER
+                    *kui_sci2_failure()?kui_sci2_failure():
+#endif
                     result==KUI_CAPTURE_FAILED?(drive_reset_required?
                         "Drive reset required. Reboot, then Resume the partial dump.":
                         capture_status.phase==KUI_EXPORTING?"Raw rip kept; export failed. See Diagnostics, then Resume.":
@@ -5017,6 +5140,13 @@ static void *worker(void *unused) {
                         "Stopped safely; the committed partial dump is kept.":
                         "Stopped before a dump job was created."):"");
                 mutex_unlock(&lock);
+#if KUI_SCI2_RIPPER
+                if(prefix.count) kui_log("SCI2 prefix frames=%u max_gap_ms=%u",prefix.count,prefix.longest_ms);
+                if(cap.count || verify.count) {
+                    kui_log("SCI2 capture frames=%u max_gap_ms=%u",cap.count,cap.longest_ms);
+                    kui_log("SCI2 verify frames=%u max_gap_ms=%u",verify.count,verify.longest_ms);
+                }
+#endif
                 kui_log("%s operation ended during %s",stage,
                     capture_status.phase==KUI_VERIFYING?"saved-file verification":
                     capture_status.phase==KUI_CAPTURING?"disc capture":
@@ -5027,12 +5157,23 @@ static void *worker(void *unused) {
                 kui_memory_log("capture/verify end");
                 const char *outcome=result==KUI_CAPTURE_COMPLETE?"complete":result==KUI_CAPTURE_STOPPED?"stopped":"failed";
                 kui_log("Capture result: %s",outcome);
-                kui_log("Saving diagnostic report automatically; B cancels log save.");
-                save_report(action==4?"auto new capture":action==5?"auto resume":action==22?"auto quick resume":"auto verify",outcome,true);
+#if KUI_SCI2_RIPPER
+                if(storage_reset) report_unavailable();
+                else
+#endif
+                {
+                    kui_log("Saving diagnostic report automatically; B cancels log save.");
+                    save_report(action==4?"auto new capture":action==5?"auto resume":action==22?"auto quick resume":"auto verify",outcome,true);
+                }
             }
 #endif
         }
 #ifdef KUI_SD_RUNTIME
+#if KUI_SCI2_RIPPER
+        if(kui_sci2_storage_blocked()) {
+            if(!report_blocked) report_unavailable();
+        } else
+#endif
         if(action!=12 && action!=27 && action!=60) kui_log("Operation ended. Diagnostics page: Y saves the log to SD.");
         if(kui_disc_idle_cleanup(action)) {
             enum kui_disc_idle_result cleanup=kui_disc_idle_complete(&disc_idle,action,
@@ -5208,6 +5349,32 @@ static uint32_t shell_view_fingerprint(const struct kui_shell_view *v,const char
     uint32_t inset_word=inset;kui_ui_fingerprint_words(&f,&inset_word,1);
     return kui_ui_fingerprint_value(&f);
 }
+#if KUI_SCI2_RIPPER
+/* During a ripper job the destination, theme and controls are fixed. The
+ * renderer owns the cache. Invalidate it on any change outside the panel,
+ * including the RAM line and music header. No pointers to the view survive. */
+static bool ripper_panel_only(bool eligible,const struct kui_shell_view *v) {
+    static bool valid;
+    static char song[40],title[129],message[128];
+    if(!eligible || !v->busy || v->saving || v->cancel_requested || v->video_trial ||
+       v->retry_attempt || v->drive_reset_required || v->dma_degraded ||
+       v->music_change_pending || !v->disc_title[0] ||
+       (v->phase!=KUI_CAPTURING && v->phase!=KUI_VERIFYING && v->phase!=KUI_PREFIX_CHECK)) {
+        valid=false;
+        return false;
+    }
+    const uint32_t current[]={v->memory_valid,v->memory_used/1024u,v->memory_physical/1024u,
+        v->memory_peak/1024u,v->music_enabled,v->music_paused,v->music_playing,v->music_volume};
+    static uint32_t prior[sizeof(current)/sizeof(*current)];
+    if(valid && !memcmp(prior,current,sizeof(current)) && !strcmp(song,v->music_title) &&
+       !strcmp(title,v->disc_title) && !strcmp(message,v->message)) return true;
+    memcpy(prior,current,sizeof(current));
+    /* Sizes match the bounded snapshots in draw_shell_frame. */
+    strcpy(song,v->music_title);strcpy(title,v->disc_title);strcpy(message,v->message);
+    valid=true;
+    return false;
+}
+#endif
 /* Returns whether a frame was painted. `force` repaints regardless: input,
  * published results, busy edges and motion. Busy screens keep their existing
  * redraw caps unchanged; only idle frames can be skipped. */
@@ -5246,6 +5413,10 @@ static bool draw_shell_frame(bool force) {
     if(shell.page==KUI_SHELL_THEME_PICKER) {
         view.theme_picker_image=picker_visible;view.theme_picker_status=picker_status;
     }
+#if KUI_SCI2_RIPPER
+    /* Take the progress snapshot only after the current SD transfer ends. */
+    kui_sci2_transfer_begin();
+#endif
     mutex_lock(&lock);
     view.log_count=log_window_locked(&shell.scroll,KUI_SHELL_LOG_ROWS,visible,log_rows);
     view.total_log_lines=line_count;
@@ -5269,6 +5440,11 @@ static bool draw_shell_frame(bool force) {
     view.reference = capture_summary.reference;
     snprintf(notice,sizeof(notice),"%s",shell.page==KUI_SHELL_SETTINGS?system_note:settings_note);
     snprintf(message,sizeof(message),"%s",capture_message[0]?capture_message:shell.destination_notice);
+#if KUI_SCI2_RIPPER
+    if(shell.page==KUI_SHELL_DIAGNOSTICS ||
+       (shell.page==KUI_SHELL_RIPPER && report_blocked))
+        snprintf(message,sizeof(message),"%s",report_notice);
+#endif
     snprintf(inserted,sizeof(inserted),"%s",disc_snapshot.state==KUI_DISC_IDENTITY_READY?
         disc_snapshot.title:kui_disc_identity_text(disc_snapshot.state));
     snprintf(music_title,sizeof(music_title),"%s",music_snapshot.title);
@@ -5336,6 +5512,11 @@ static bool draw_shell_frame(bool force) {
     unsigned screen_inset=system_current.screen_inset*16u;
     char capture_notice[sizeof(screenshot_notice)]={0};
     if(now<screenshot_notice_until)snprintf(capture_notice,sizeof(capture_notice),"%s",screenshot_notice);
+#if KUI_SCI2_RIPPER
+    bool rip_screen=observing_capture && sci2_progress && shell.page==KUI_SHELL_RIPPER;
+    if(rip_screen && (view.phase==KUI_VERIFYING || view.phase==KUI_PREFIX_CHECK)) view.eta_rate_kib=verify_eta_kib;
+    bool panel_candidate=rip_screen && frame && shell_frame_ready && !screen_inset && !capture_notice[0] && !force;
+#endif
     mutex_unlock(&lock);
     view.memory_valid = memory_valid; view.memory_used = memory_status.used;
     view.memory_physical = memory_status.physical; view.memory_peak = memory_status.sampled_peak;
@@ -5345,18 +5526,39 @@ static bool draw_shell_frame(bool force) {
         if(kui_ui_frame_unchanged(force,shell_frame_ready,shell_frame_fingerprint_valid,
            shell_frame_fingerprint,fingerprint,now,shell_frame_drawn_at)) {
             /* The displayed buffer already shows this state; nothing is flipped. */
+#if KUI_SCI2_RIPPER
+            kui_sci2_transfer_end();
+#endif
             mutex_lock(&lock);kui_sci_video_quiet_draw_skipped(&sci_video_quiet);mutex_unlock(&lock);
             return false;
         }
     }
-    /* DM_MULTIBUFFER/vid_flip leave vram_s on the next offscreen buffer.
-     * Complete the cached frame before its one sequential store-queue upload;
-     * sq_wait drains the upload before the buffer can become visible. */
-    kui_shell_draw_background(frame?frame:vram_s,&shell,&view);
+    /* DM_MULTIBUFFER cycles through every VRAM page. After any full redraw
+     * send a complete RAM image to each page once before narrowing uploads. */
     uint16_t theme_background=kui_theme_rgb565(theme->palette.colors[KUI_THEME_BACKGROUND]);
-    kui_shell_draw_content(frame?frame:vram_s, &shell, &view, NULL, NULL);
-    kui_viewport_inset(frame?frame:vram_s,640,480,screen_inset,theme_background);
-    if(frame) {sq_cpy(vram_s,frame,640u*480u*sizeof(*frame));sq_wait();}
+    unsigned first=0,rows=480;
+#if KUI_SCI2_RIPPER
+    static unsigned prime;
+    if(ripper_panel_only(panel_candidate,&view)) {
+        kui_shell_redraw_ripper_panel(frame,&view);
+        if(!prime) {first=KUI_RIPPER_PANEL_TOP;rows=KUI_RIPPER_PANEL_HEIGHT;}
+    } else
+#endif
+    {
+        kui_shell_draw_background(frame?frame:vram_s,&shell,&view);
+        kui_shell_draw_content(frame?frame:vram_s, &shell, &view, NULL, NULL);
+        kui_viewport_inset(frame?frame:vram_s,640,480,screen_inset,theme_background);
+#if KUI_SCI2_RIPPER
+        prime=vid_mode->fb_count;
+#endif
+    }
+    if(frame) {
+        sq_cpy(vram_s+first*640u,frame+first*640u,640u*rows*sizeof(*frame));
+        sq_wait();
+#if KUI_SCI2_RIPPER
+        if(prime) --prime;
+#endif
+    }
     shell_frame_ready=frame!=NULL;
     /* Toasts are displayed after the captured RAM picture is complete. A
      * release screenshot therefore never contains its own save notification. */
@@ -5366,9 +5568,23 @@ static bool draw_shell_frame(bool force) {
         kui_shell_font_draw(vram_s,40+(int)screen_inset,410,
             kui_theme_rgb565(theme->palette.colors[KUI_THEME_TEXT]),capture_notice,false);
     }
+#if KUI_SCI2_RIPPER
+    kui_sci2_transfer_end();
+#endif
     shell_frame_fingerprint=fingerprint;shell_frame_fingerprint_valid=!working && frame;
     shell_frame_drawn_at=now;
     wait_vblank(); vid_flip(-1);
+#if KUI_SCI2_RIPPER
+    if(rip_screen && (view.phase==KUI_CAPTURING || view.phase==KUI_VERIFYING || view.phase==KUI_PREFIX_CHECK)) {
+        uint32_t tick=(uint32_t)timer_ms_gettime64();
+        mutex_lock(&lock);
+        struct frame_stats *f=&rip_frames[view.phase==KUI_PREFIX_CHECK?2:view.phase==KUI_VERIFYING];
+        if(f->count && tick-f->last_ms>f->longest_ms) f->longest_ms=tick-f->last_ms;
+        f->last_ms=tick;
+        ++f->count;
+        mutex_unlock(&lock);
+    }
+#endif
     return true;
 }
 /* Startup and fatal paths always paint, exactly as before. */
@@ -6567,6 +6783,11 @@ int main(void) {
                 capture_summary = (struct kui_capture_stats){0};
                 capture_outcome = KUI_SHELL_OUTCOME_NONE;
                 rate_at = rate_bytes = 0; rate_kib = 0;
+#if KUI_SCI2_RIPPER
+                sci2_progress=false;
+                memset(rip_frames,0,sizeof(rip_frames));
+                if(!report_blocked) report_notice[0]=0;
+#endif
                 capture_message[0]=0;phase_started_ms=progress_updated_ms=input_at;
             }
         }

@@ -809,6 +809,7 @@ struct kui_shell_view {
     struct kui_known_summary reference;
     enum kui_shell_outcome outcome;
     unsigned phase, track, tracks, rate_kib, retries;
+    unsigned eta_rate_kib; /* Zero uses the live rate. */
     unsigned retry_attempt, retry_limit;
     uint32_t retry_fad;
     uint64_t done, total, committed, elapsed_ms;
@@ -859,4 +860,9 @@ void kui_shell_draw_background(uint16_t *frame,const struct kui_shell *shell,
 /* Console path: draw_background first, followed by content. */
 void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *shell,
     const struct kui_shell_view *view, kui_shell_text_fn text, void *ctx);
+enum { KUI_RIPPER_PANEL_TOP=182, KUI_RIPPER_PANEL_HEIGHT=122 };
+#if KUI_SCI2_RIPPER
+/* Repaint the opaque panel on a complete, unscaled Ripper frame. */
+void kui_shell_redraw_ripper_panel(uint16_t *frame,const struct kui_shell_view *view);
+#endif
 #endif

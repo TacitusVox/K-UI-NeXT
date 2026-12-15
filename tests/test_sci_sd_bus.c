@@ -45,6 +45,9 @@ static struct {
     size_t dma_size;
     bool timeout, overrun, active, receive_enabled, patterned_rx, queued;
     bool dma_available, dma_stall, dma_completion_stall, dma_error, dma_late_error, irq_disabled;
+#if KUI_SCI2_RIPPER
+    bool wake_pending,refuse_sleep;
+#endif
 } hw;
 
 /* Deliberately independent of the driver's lookup/bit-twiddling method. */
@@ -180,6 +183,10 @@ void kui_sci_sd_test_cache_purge(void *buffer,size_t count) {
 }
 uint32_t kui_sci_sd_test_read(uint32_t address, unsigned width) {
     ++hw.reads;
+#if KUI_SCI2_RIPPER
+    if(address==STB) hw.wake_pending=false;
+    if(address>=SMR && address<=SPTR) assert(!(hw.stb&1u) && !hw.wake_pending);
+#endif
     switch(address) {
         case SAR1: assert(width==4); return hw.sar;
         case DAR1: assert(width==4); return hw.dar;
@@ -204,6 +211,13 @@ uint32_t kui_sci_sd_test_read(uint32_t address, unsigned width) {
 }
 void kui_sci_sd_test_write(uint32_t address,uint32_t value,unsigned width) {
     ++hw.writes;
+#if KUI_SCI2_RIPPER
+    if(address>=SMR && address<=SPTR) assert(!(hw.stb&1u) && !hw.wake_pending);
+    if(address==STB) {
+        if((value&1u) && hw.refuse_sleep) return;
+        hw.wake_pending=!(value&1u);
+    }
+#endif
     if(address==hw.ignored_write) return;
     switch(address) {
         case SAR1: case DAR1: case TCR1: case CHCR1:
@@ -288,10 +302,16 @@ static void test_ownership(const struct kui_loader_sd_bus *bus) {
     for(unsigned bit=4;bit<=128;bit<<=1) {
         if(bit==8) continue;
         reset(); hw.scr|=bit;
+#if KUI_SCI2_RIPPER
+        hw.stb&=~1u; /* Already awake: refusal must not write anything. */
+#endif
         assert(kui_sci_sd_acquire()==KUI_LOADER_SD_UNSUPPORTED && !hw.writes);
     }
     for(unsigned bit=8;bit<=64;bit<<=1) {
         reset(); hw.ssr|=bit;
+#if KUI_SCI2_RIPPER
+        hw.stb&=~1u;
+#endif
         assert(kui_sci_sd_acquire()==KUI_LOADER_SD_UNSUPPORTED && !hw.writes);
     }
     reset(); assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
@@ -805,7 +825,69 @@ static void test_borrower_baud_cache(const struct kui_loader_sd_bus *bus) {
     kui_sci_sd_release();restored();
 }
 
-#if KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT
+#if KUI_SCI2_RIPPER
+static void assert_lease_problem(const char *reason) {
+    unsigned reads=hw.reads,writes=hw.writes;
+    assert(kui_sci_sd_faulted() && !kui_sci_sd_healthy());
+    const char *actual=kui_sci_sd_release_problem();
+    assert(actual && !strcmp(actual,reason));
+    assert(reads==hw.reads && writes==hw.writes);
+}
+
+static void test_gui_lease(void) {
+    /* Failed claims of a sleeping SCI may touch only the clock bit. */
+    for(unsigned i=0;i<3;++i) {
+        reset();
+        if(!i) hw.scr|=TE;
+        else hw.ssr|=i==1?RDRF:ORER;
+        assert(kui_sci_sd_acquire()==KUI_LOADER_SD_UNSUPPORTED);
+        assert(hw.stb==0x81 && hw.writes==2 && !hw.received);
+        assert(!kui_sci_sd_faulted() && !kui_sci_sd_release_problem());
+    }
+    reset();hw.ignored_write=STB;
+    assert(kui_sci_sd_acquire()==KUI_LOADER_SD_TIMEOUT && hw.stb==0x81 && hw.reads<40);
+    assert_lease_problem("SCI wake");
+    reset();assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+    assert(!kui_sci_sd_release_problem());
+    kui_sci_sd_release();restored();
+    reset();hw.scr|=TE;hw.refuse_sleep=true;
+    assert(kui_sci_sd_acquire()==KUI_LOADER_SD_UNSUPPORTED && hw.stb==0x80);
+    assert_lease_problem("SCI wake restore");
+
+    /* Same changed PA7 level. Only the saved output direction requires
+     * matching data. Test both pull-up configurations. */
+    for(unsigned mode=0;mode<4;++mode) {
+        reset();hw.pctr|=mode<<14;
+        assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+        hw.ignored_write=PDTR;
+        kui_sci_sd_release();
+        assert((hw.pdtr&0x80) && ((hw.pctr>>14)&3u)==mode && hw.stb==0x81);
+        if(mode&1u) assert_lease_problem("SCI restore GPIO");
+        else assert(!kui_sci_sd_faulted() && !kui_sci_sd_release_problem());
+    }
+    /* Bit zero belongs to SCMR. Masking it as sampled SPTR data would
+     * allow a failed register restore through. */
+    reset();hw.ptr=1;
+    assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+    hw.ignored_write=PTR;
+    kui_sci_sd_release();assert_lease_problem("SCI restore registers");
+    reset();assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+    hw.missing_flags=TEND;
+    kui_sci_sd_release();assert_lease_problem("SCI release timing");
+    reset();assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+    hw.refuse_sleep=true;
+    kui_sci_sd_release();assert_lease_problem("SCI restore standby");
+    reset();assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+    hw.stb|=1u;
+    kui_sci_sd_release();assert_lease_problem("SCI clock stopped");
+    reset();hw.stb&=~1u;
+    assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+    kui_sci_sd_release();assert(hw.stb==0x80 && !kui_sci_sd_faulted());
+    puts("SCI2 legacy lease: wake, refused acquire, PA7 input/output and restoration passed");
+}
+#endif
+
+#if KUI_SCI2_RIPPER || KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT
 static void test_persistent_release_fault(void) {
     reset();assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
     assert(!kui_sci_sd_faulted());
@@ -823,7 +905,11 @@ static void test_persistent_release_fault(void) {
 
     const uint32_t controls[]={SMR,BRR,PTR,SCR,PCTR,PDTR,STB};
     for(unsigned i=0;i<sizeof(controls)/sizeof(controls[0]);i++) {
-        reset();assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
+        reset();
+#if KUI_SCI2_RIPPER
+        if(controls[i]==PDTR) hw.pctr|=0x4000u;
+#endif
+        assert(kui_sci_sd_acquire()==KUI_LOADER_SD_OK);
         hw.ignored_write=controls[i];
         kui_sci_sd_release();
         assert(!kui_sci_sd_healthy() && kui_sci_sd_faulted());
@@ -855,8 +941,11 @@ int main(void) {
     test_dma_failures(bus);
     test_dma_profile(bus);
     test_borrower_baud_cache(bus);
-#if KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT
+#if KUI_SCI2_RIPPER || KUI_VMU_READONLY_PROOF >= 2 || KUI_VMU_PERSIST_PROOF || KUI_VMU_PERSIST_IMPORT
     test_persistent_release_fault();
+#endif
+#if KUI_SCI2_RIPPER
+    test_gui_lease();
 #endif
     puts("SCI SD bus: polled/DMA data, CRC, profiling, bounded faults and ownership restoration passed");
 }

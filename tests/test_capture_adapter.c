@@ -3,6 +3,9 @@
  * A rejected destination/preference load must never reach the drive or engine;
  * outcome details must come from this operation, not an earlier successful one. */
 #include "platform.h"
+#if KUI_SCI2_RIPPER
+#include "sci2_gate.h"
+#endif
 #include "kui/capture_network.h"
 #include <assert.h>
 #include <stdarg.h>
@@ -18,6 +21,7 @@ static struct {
     struct kui_capture_stats stats;
     unsigned engine_calls, simulated_writes;
     unsigned storage, dma_ends;
+    bool sci2_active, fail_sci2_open, fail_sci2_close, admitted, other_selected;
     bool exercise_dma, dma_pending;
     enum kui_read_result dma_result;
     bool load_format;
@@ -125,6 +129,32 @@ bool kui_plan_tracks(const struct kui_toc sessions[2],struct kui_capture_plan *o
 bool kui_sd_connect(void) {note('S');return fake.connect_ok;}
 unsigned kui_storage_active(void) {return fake.storage;}
 void kui_sd_disconnect(void) {note('U');}
+#if KUI_SCI2_RIPPER
+bool kui_disc_read_pending(void *ctx) {(void)ctx;return fake.dma_pending;}
+void kui_sci2_schedule(void (*step)(void *,uint32_t),void *arg) {
+    (void)step;(void)arg;assert(!"unexpected transfer");
+}
+bool kui_sci2_capture_open(void) {
+    assert(!fake.sci2_active);
+    note('A');
+    fake.sci2_active=!fake.fail_sci2_open;
+    return fake.sci2_active;
+}
+unsigned kui_storage_selected(void) {return fake.other_selected?KUI_STORAGE_SCIF:fake.storage;}
+bool kui_sci2_saved_open(bool writable) {
+    assert(fake.admitted && !fake.sci2_active && fake.mode!=KUI_CAPTURE_NEW);
+    assert(writable==(fake.mode==KUI_CAPTURE_RESUME));
+    note(writable?'W':'V');
+    fake.sci2_active=!fake.fail_sci2_open;
+    return fake.sci2_active;
+}
+bool kui_sci2_capture_close(void) {
+    assert(fake.sci2_active && !fake.dma_pending);
+    note('Z');
+    fake.sci2_active=false;
+    return !fake.fail_sci2_close;
+}
+#endif
 enum kui_read_result kui_disc_read_raw(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
     (void)ctx;(void)fad;(void)sectors;(void)out;assert(!"unexpected disc read");return KUI_READ_FATAL;
 }
@@ -156,8 +186,15 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     assert(ops->now_ms(ops->ctx)==1234 && ops->now_us(ops->ctx)==1234567);
     assert(ops->read_phase==kui_disc_timing_phase && ops->read_begin && ops->read_end);
     assert(ops->options && ops->stats);
+    bool wide=fake.sci2_active && kui_options.capture_dma[0] && kui_options.capture_crc_only[0]
+        && !kui_options.sample_readback[0] && !kui_options.capture_strict_sectors;
+    assert(!!ops->options->windows==wide);
+    if(wide) assert(!((uintptr_t)ops->options->windows & 31u));
+#if KUI_SCI2_RIPPER
+    if(wide) assert(ops->options->windows->schedule==kui_sci2_schedule);
+#endif
     assert(ops->options->crc_only==kui_options.capture_crc_only[0]);
-    assert(ops->options->skip_end_readback==!kui_options.end_readback[0]);
+    assert(ops->options->skip_end_readback==(!fake.sci2_active && !kui_options.end_readback[0]));
     assert(ops->options->resume_size_only==(fake.quick_resume||kui_options.resume_size[0]));
     assert(ops->options->sample_every==kui_options.sample_readback[0]);
     assert(ops->options->read_dma==kui_options.capture_dma[0]);
@@ -174,6 +211,22 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     if(fake.mutate_job)assert(ops->options->job_directory!=fake.mutate_job);
     if(fake.mutate_label)assert(ops->options->output->folder_label!=fake.mutate_label);
     assert(!ops->options->bench);
+#if KUI_SCI2_RIPPER
+    if(fake.admitted) {
+        assert(ops->options->reopen_saved && !ops->options->windows);
+        if(!ops->options->reopen_saved(ops->ctx,mode==KUI_CAPTURE_RESUME)) {
+            assert(!ops->options->windows && !fake.sci2_active);
+            return KUI_CAPTURE_FAILED;
+        }
+        assert(ops->options->windows && ops->options->windows->schedule==kui_sci2_schedule);
+        assert(!((uintptr_t)ops->options->windows & 31u));
+        assert(ops->options->skip_end_readback==!kui_options.end_readback[0]);
+    } else if(mode==KUI_CAPTURE_NEW || fake.storage!=KUI_STORAGE_SCI || fake.other_selected) {
+        assert(!ops->options->reopen_saved);
+    }
+#else
+    assert(!ops->options->reopen_saved);
+#endif
     if(fake.exercise_dma) {
         _Alignas(32) uint8_t buffer[2*KUI_RAW_BYTES];
         assert(ops->read_begin(ops->ctx,45150,2,buffer));
@@ -212,14 +265,75 @@ static void expect_stats(void) {
     for(unsigned i=0;i<KUI_TIME_BUCKETS;++i)
         assert(got->capture_bucket_us[i]==fake.stats.capture_bucket_us[i]);
 }
-static void run_destination(const char *destination) {
+static void run_destination(const char *destination,const char *order) {
     assert(kui_capture_start(fake.mode,"123456abcdef",destination)==fake.result);
-    assert(!strcmp(fake.order,"OTDPSCECLUR"));
+    assert(!strcmp(fake.order,order));
     assert(fake.engine_calls==1);
     assert(fake.simulated_writes==(fake.mode!=KUI_CAPTURE_VERIFY?1u:0u));
     expect_stats();
 }
-static void run_success(void) {run_destination("/Games");}
+static void run_success(void) {run_destination("/Games","OTDPSCECLUR");}
+#if KUI_SCI2_RIPPER
+static void sci2_requests(void) {
+    reset();fake.storage=KUI_STORAGE_SCI;fake.refresh_ok=false;
+    assert(kui_capture_start(fake.mode,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
+    assert(!strcmp(fake.order,"O") && !fake.engine_calls);expect_empty_stats();
+    /* A failed gate may not fall back to the legacy writer. */
+    reset();fake.storage=KUI_STORAGE_SCI;fake.fail_sci2_open=true;
+    assert(kui_capture_start(fake.mode,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
+    assert(!strcmp(fake.order,"OTDPA") && !fake.engine_calls);expect_empty_stats();
+    for(unsigned result=KUI_CAPTURE_FAILED;result<=KUI_CAPTURE_COMPLETE;++result) {
+        for(unsigned fail_close=0;fail_close<2;++fail_close) {
+            reset();fake.storage=KUI_STORAGE_SCI;
+            fake.result=(enum kui_capture_result)result;
+            fake.fail_sci2_close=fail_close!=0;
+            struct kui_options before=kui_options;
+            assert(kui_capture_start(fake.mode,"123456abcdef","/Games")==
+                (fail_close?KUI_CAPTURE_FAILED:fake.result));
+            assert(!strcmp(fake.order,"OTDPACECLZR") && fake.engine_calls==1);
+            assert(!fake.sci2_active && !memcmp(&before,&kui_options,sizeof(before)));
+            expect_stats();
+        }
+    }
+    /* SCI alone is insufficient. Honor the freshly loaded format, the
+     * requested disc profile (even for a GD), the destination and the mode. */
+    for(unsigned format=0;format<KUI_CAPTURE_FORMAT_COUNT;++format) {
+        if(format==KUI_CAPTURE_FORMAT_GDI)continue;
+        reset();fake.storage=KUI_STORAGE_SCI;
+        fake.load_format=true;fake.loaded_format=(enum kui_capture_format)format;
+        run_success();
+    }
+    for(unsigned mode=KUI_CAPTURE_RESUME;mode<=KUI_CAPTURE_VERIFY;++mode) {
+        reset();fake.storage=KUI_STORAGE_SCI;fake.mode=(enum kui_capture_mode)mode;
+        run_success(); /* Declined by the engine, e.g. a non-GDI checkpoint. */
+        reset();fake.storage=KUI_STORAGE_SCI;fake.mode=(enum kui_capture_mode)mode;
+        fake.other_selected=true;run_success();
+        for(unsigned fail=0;fail<3;fail++) {
+            reset();fake.storage=KUI_STORAGE_SCI;fake.mode=(enum kui_capture_mode)mode;
+            fake.admitted=true;fake.fail_sci2_open=fail==1;fake.fail_sci2_close=fail==2;
+            fake.load_format=true;fake.loaded_format=KUI_CAPTURE_FORMAT_BIN_CUE;
+            kui_options.capture_crc_only[0]=false;kui_options.capture_dma[0]=false;
+            assert(kui_capture_start(fake.mode,"123456abcdef","/Games")==
+                (fail?KUI_CAPTURE_FAILED:KUI_CAPTURE_COMPLETE));
+            const char *order=mode==KUI_CAPTURE_VERIFY?
+                (fail==1?"OTDPSCEVCLR":"OTDPSCEVCLZR"):(fail==1?"OTDPSCEWCLR":"OTDPSCEWCLZR");
+            assert(!strcmp(fake.order,order) && !fake.sci2_active);
+            assert(fake.simulated_writes==(fail!=1 && mode==KUI_CAPTURE_RESUME));
+        }
+    }
+    for(unsigned cd=0;cd<2;++cd) {
+        reset();fake.storage=KUI_STORAGE_SCI;fake.cd=cd!=0;
+        assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games",NULL,NULL,
+            false,false,true)==KUI_CAPTURE_COMPLETE);
+        assert(!strcmp(fake.order,"OTDPSCECLUR"));
+    }
+    reset();fake.storage=KUI_STORAGE_SCI;
+    assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games",NULL,NULL,
+        false,true,false)==KUI_CAPTURE_COMPLETE);
+    assert(!strcmp(fake.order,"OTDPSMuUNCECLuER"));
+    puts("PASS SCI2 capture routing: new GDI, saved Verify and Resume, no fallback, cleanup on all outcomes");
+}
+#endif
 static void remote_requests(void) {
     /* The saved-job browser is local. An identical path on the receiver
      * can refer to a different capture, even for the same physical disc. */
@@ -316,6 +430,9 @@ static void selected_requests(void) {
 }
 int main(void) {
     expect_empty_stats();
+#if KUI_SCI2_RIPPER
+    sci2_requests();
+#endif
     remote_requests();
     reset();fake.cancel_in_prepare=true;fake.reset_required=true;
     assert(kui_capture_start(KUI_CAPTURE_NEW,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
@@ -345,6 +462,12 @@ int main(void) {
         for(unsigned result=KUI_READ_OK;result<=KUI_READ_FATAL;++result) {
             reset();fake.storage=storage;fake.exercise_dma=true;
             fake.dma_result=(enum kui_read_result)result;
+#if KUI_SCI2_RIPPER
+            if(storage==KUI_STORAGE_SCI) {
+                run_destination("/Games","OTDPACECLZR");
+                continue;
+            }
+#endif
             run_success();
         }
     }
@@ -410,7 +533,7 @@ int main(void) {
     /* Normalize once before options/media access, and retain that stable path
      * throughout the synchronous engine call. */
     reset();strcpy(fake.destination,"/Games/My Discs");
-    run_destination("//Games/./My Discs//");
+    run_destination("//Games/./My Discs//","OTDPSCECLUR");
     const char *invalid[]={NULL,"","Games","0:/Games","/../Games","/Games/..",
         "/Games/Bad\"Name","/Games/Bad?Name","/Games/NUL","/Games/trailing."};
     for(unsigned i=0;i<sizeof(invalid)/sizeof(invalid[0]);++i) {
@@ -436,6 +559,7 @@ int main(void) {
     }
     for(unsigned failure=0;failure<4;++failure) {
         reset();run_success();reset();
+        if(failure<3)fake.storage=KUI_STORAGE_SCI;
         if(failure==0) fake.prepare_ok=false;
         if(failure==1) fake.cancel_in_prepare=true;
         if(failure==2) fake.plan_ok=false;

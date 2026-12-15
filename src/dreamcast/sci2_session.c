@@ -1,0 +1,291 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#include "sci2_session.h"
+#include "sci2_gate.h"
+#include "platform.h"
+#include "kui/media.h"
+#include "kui/vmu_backing.h"
+#include "sd_reader.h"
+#include "reader.h"
+#include "writer.h"
+#include "sh4.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <kos/timer.h>
+#include <string.h>
+
+enum { BURST = 15 };
+
+struct totals {
+    uint64_t blocks, us, wait_us;
+    uint32_t calls, worst_us;
+};
+
+/* Never place DMA targets on a worker stack. No path can recycle the
+ * buffers after a failed release, including a second attempt to open. */
+static _Alignas(32) uint8_t slots[SCI2_SLOT_BYTES(BURST)];
+static struct {
+    struct sci2_sh4 port;
+    struct sci2_card card;
+    struct sci2_reader reader;
+    struct sci2_writer writer;
+    struct totals reads, writes;
+    struct sci2_recovery recovery;
+    uint32_t bursts, pio, tails, retries, syncs;
+    bool active, failed, writable, stream;
+} session;
+static bool quarantined;
+
+void kui_sci2_schedule(void (*step)(void *, uint32_t), void *arg) {
+    session.card.on_dma = step;
+    session.card.arg = arg;
+}
+
+bool kui_sci2_active(void) { return session.active; }
+bool kui_sci2_quarantined(void) { return quarantined; }
+
+/* Use the same bounded CMD10, CRC and CID checks as the original path.
+ * The older byte callbacks lack an error return, so latch any bus fault
+ * and stop clocking immediately. */
+static void cid_select(void *ctx, bool select) {
+    struct sci2_io *io = ctx;
+    if (!session.failed && !io->select(io->ctx, select)) session.failed = true;
+}
+static uint8_t cid_byte(void *ctx, uint8_t tx, bool slow) {
+    struct sci2_io *io = ctx;
+    uint8_t rx = 0;
+    if (!session.failed && (slow || !io->exchange(io->ctx, tx, &rx))) session.failed = true;
+    return rx;
+}
+static uint32_t ticks(void *ctx) {
+    (void)ctx;
+    return (uint32_t)(timer_us_gettime64() * 25u / 2u);
+}
+static bool same_card(const struct kui_vmu_sd_identity *expected) {
+    struct kui_loader_sd sd = {
+        .bus = {.ctx = &session.card.io, .select = cid_select, .transfer = cid_byte, .ticks = ticks},
+        .blocks = session.card.blocks, .high_capacity = session.card.block_addressed, .ready = true
+    };
+    struct kui_vmu_sd_identity actual;
+    return sd.blocks == expected->sectors && sd.high_capacity == expected->high_capacity &&
+           kui_vmu_sd_identity_read(&sd, &actual) == KUI_VMU_BACKING_OK && !session.failed &&
+           !memcmp(actual.cid, expected->cid, sizeof(actual.cid));
+}
+
+static bool usable(void) {
+    return session.active && !session.failed && !quarantined;
+}
+
+/* Quarantine can prevent saving a log. Copy the controller's fault before
+ * close attempts to park the port and can replace the register diagnosis. */
+static void note_bus_fault(const char *operation, enum sci2_result result) {
+    static const char *const names[] = {
+        "failed", "busy", "I/O", "timeout", "short transfer", "CRC",
+        "token", "argument", "range", "card", "protocol", "bus halted"
+    };
+    const char *cause = session.port.fault;
+    if (!cause) cause = (unsigned)result < sizeof(names)/sizeof(names[0]) ? names[result] : "unknown";
+    char message[51];
+    if (!strcmp(operation, "read") && !strcmp(cause, "DMA short"))
+        snprintf(message, sizeof(message), "%s DMA short after %" PRIu64 " blocks",
+                 session.stream ? "Stream" : "Bounded", session.reads.blocks);
+    else if (!strcmp(operation, "write") && session.port.arm_issue.site) {
+        const struct sci2_arm_issue *issue = &session.port.arm_issue;
+        snprintf(message, sizeof(message), "TX %c %s=%08" PRIx32 " w=%" PRIu32,
+                 issue->path, issue->site, issue->value, session.writes.calls);
+    } else if (!strcmp(operation, "write"))
+        snprintf(message, sizeof(message), "SCI2 write %s w=%" PRIu32, cause, session.writes.calls);
+    else
+        snprintf(message, sizeof(message), "SCI2 %s / %s", operation, cause);
+    kui_sci2_note_failure(message);
+}
+
+static int fail(const char *operation, enum sci2_result result, uint32_t lba, size_t count) {
+    note_bus_fault(operation, result);
+    session.failed = true;
+    if (result == SCI2_POISONED || session.port.poisoned || session.card.poisoned)
+        quarantined = true;
+    kui_log("SCI2 %s failed rc=%u LBA=%" PRIu32 " blocks=%lu", operation,
+            (unsigned)result, lba, (unsigned long)count);
+    if (result == SCI2_CRC) kui_log("SCI2 CRC error");
+    return -1;
+}
+
+static uint64_t capacity(void *ctx) {
+    (void)ctx;
+    return usable() ? session.card.blocks : 0;
+}
+
+/* Keep rendering delays separate from the time spent in the driver. */
+static uint64_t enter_transfer(struct totals *t) {
+    uint64_t waiting = timer_us_gettime64();
+    kui_sci2_transfer_begin();
+    uint64_t start = timer_us_gettime64();
+    t->wait_us += start - waiting;
+    return start;
+}
+
+static void record(struct totals *t, size_t count, uint32_t us) {
+    ++t->calls;
+    t->blocks += count;
+    t->us += us;
+    if (us > t->worst_us) t->worst_us = us;
+}
+
+/* A normal prefetch owns its own buffer and may overlap SD access.
+ * After an unconfirmed abort the engine can still try a checkpoint.
+ * Reject that and all later I/O until power off. */
+static bool drive_usable(void) {
+    if (!kui_disc_reset_required()) return true;
+    kui_sci2_note_failure(kui_disc_read_pending(NULL) ? "GD read still pending" : "GD reset required");
+    session.failed = true;
+    quarantined = true;
+    return false;
+}
+
+static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
+    (void)ctx;
+    if (!usable() || !drive_usable()) return -1;
+    if (count > UINT32_MAX / 512u) return fail("read", SCI2_RANGE, lba, count);
+    uint64_t start = enter_transfer(&session.reads);
+    enum sci2_result rc = session.stream ?
+        sci2_read_stream(&session.reader, &session.card, lba, (uint32_t)count, dst) :
+        sci2_read(&session.reader, &session.card, lba, (uint32_t)count, dst);
+    uint32_t us = (uint32_t)(timer_us_gettime64() - start);
+    kui_sci2_transfer_end();
+    if (rc != SCI2_OK) return fail("read", rc, lba, count);
+    record(&session.reads, count, us);
+    session.bursts += session.reader.bursts;
+    session.pio += session.reader.pio_blocks;
+    session.tails += session.reader.tail_blocks;
+    session.retries += session.reader.dma_retries;
+    return 0;
+}
+
+static int write_blocks(void *ctx, uint32_t lba, size_t count, const uint8_t *src) {
+    (void)ctx;
+    if (!usable() || !session.writable || !drive_usable()) return -1;
+    if (count > UINT32_MAX / 512u) return fail("write", SCI2_RANGE, lba, count);
+    uint64_t start = enter_transfer(&session.writes);
+    enum sci2_result rc = sci2_write(&session.writer, &session.card, lba, (uint32_t)count, src);
+    uint32_t us = (uint32_t)(timer_us_gettime64() - start);
+    kui_sci2_transfer_end();
+    if (rc != SCI2_OK) return fail("write", rc, lba, count);
+    record(&session.writes, count, us);
+    return 0;
+}
+
+static int sync_card(void *ctx) {
+    (void)ctx;
+    if (!usable() || !session.writable || !drive_usable()) return -1;
+    kui_sci2_transfer_begin();
+    enum sci2_result rc = sci2_sync(&session.card);
+    kui_sci2_transfer_end();
+    if (rc != SCI2_OK) return fail("sync", rc, 0, 0);
+    ++session.syncs;
+    return 0;
+}
+
+static void report(const char *operation, const struct totals *t) {
+    if (!t->calls) return;
+    kui_log("SCI2 %s calls=%" PRIu32 " blocks=%" PRIu64 " us=%" PRIu64,
+            operation, t->calls, t->blocks, t->us);
+    kui_log("SCI2 %s KiB/s=%" PRIu64 " max_us=%" PRIu32, operation,
+            t->us ? t->blocks * 500000u / t->us : 0, t->worst_us);
+}
+
+bool kui_sci2_close(void) {
+    if (!session.active) return false;
+    kui_media_set(NULL);
+    if (usable() && session.writable) (void)sync_card(NULL);
+    if (!sci2_sh4_close(&session.port) || session.port.poisoned || session.card.poisoned)
+        quarantined = true;
+    session.active = false;
+    report("read", &session.reads);
+    report("write", &session.writes);
+    if (session.writes.calls)
+        kui_log("SCI2 render wait us read=%" PRIu64 " write=%" PRIu64 " busy bytes=%" PRIu32,
+                session.reads.wait_us, session.writes.wait_us, session.writer.busy_bytes);
+    kui_log("SCI2 bursts=%" PRIu32 " PIO=%" PRIu32 " tails=%" PRIu32 " DMA_retry=%" PRIu32,
+            session.bursts, session.pio, session.tails, session.retries);
+    kui_log("SCI2 arms=%" PRIu32 " restarts=%" PRIu32 " syncs=%" PRIu32,
+            session.card.stream_arms, session.card.stream_restarts, session.syncs);
+    const struct sci2_recovery *a = session.card.recovery;
+    if (a && session.card.stream_arms) {
+        kui_log("SCI2 stream blocks=%" PRIu64 " bounded=%" PRIu64,
+                a->stream_blocks, a->read_blocks - a->stream_blocks);
+        if (session.card.stream_restarts)
+            kui_log("SCI2 first gap after=%" PRIu64 " blocks probes=%" PRIu32 " recovered=%" PRIu32,
+                    a->first_gap_after, a->attempts, a->recoveries);
+    }
+    if (quarantined) {
+        note_bus_fault("close", SCI2_POISONED);
+        kui_log("SCI2 quarantined: %s. Reset required.", sci2_sh4_fault(&session.port));
+    }
+    return !quarantined && !session.failed;
+}
+
+bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks) {
+    if (session.active || quarantined) return false;
+    const struct kui_vmu_sd_identity *id = kui_sci2_expected_card();
+    if (!id || !expected_blocks || expected_blocks > UINT32_MAX || expected_blocks != id->sectors)
+        return false;
+    memset(&session, 0, sizeof(session));
+    if (!sci2_prepare(&session.reader, slots, sizeof(slots), BURST)) {
+        kui_sci2_note_failure("SCI2 DMA buffers");
+        return false;
+    }
+    struct sci2_io io;
+    if (!sci2_sh4_open(&session.port, &io)) {
+        quarantined = session.port.poisoned;
+        note_bus_fault("open", SCI2_IO);
+        kui_log("SCI2 open failed: %s", sci2_sh4_fault(&session.port));
+        return false;
+    }
+    session.active = true;
+    session.stream = stream;
+    enum sci2_result rc = sci2_card_init(&session.card, &io);
+    if (rc != SCI2_OK) {
+        fail("init", rc, 0, 0);
+        goto reject;
+    }
+    if (!same_card(id)) {
+        kui_sci2_note_failure("SCI2 card ID check");
+        kui_log("SCI2 card identity check failed");
+        goto reject;
+    }
+    struct kui_media_ops media = {.blocks = capacity, .read = read_blocks};
+    if (stream) session.card.recovery = &session.recovery;
+    if (writable) {
+        /* Prepare the next frame during TX, release DMA before polling. */
+        session.writable = true;
+        session.port.isolated_tx = true;
+        session.writer.tables = &session.reader;
+        session.writer.frame = sci2_sh4_tx_frame;
+        session.writer.prepare = sci2_sh4_tx_prepare;
+        session.writer.finish = sci2_sh4_tx_finish;
+        session.writer.pipeline = true;
+        session.writer.poll = sci2_sh4_tx_poll;
+        media.write = write_blocks;
+        media.sync = sync_card;
+        kui_media_set(&media);
+    } else {
+        /* The protected FatFs view takes an explicit partition. Apply the
+         * same volume discovery as a normal writable disk_initialize. */
+        uint8_t sector[512];
+        struct kui_volume volume;
+        if (read_blocks(NULL, 0, 1, sector) ||
+            !kui_select_volume(sector, expected_blocks, &volume) ||
+            !kui_media_boot_view(&media, &volume)) {
+            kui_sci2_note_failure("SCI2 volume check");
+            kui_log("SCI2 read-only volume refused");
+            goto reject;
+        }
+    }
+    kui_log("SCI2 CID matched, %s reads, %s", stream ? "stream" : "bounded",
+            writable ? "isolated TX" : "read-only");
+    return true;
+reject:
+    session.failed = true;
+    (void)kui_sci2_close();
+    return false;
+}

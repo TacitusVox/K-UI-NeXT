@@ -1918,7 +1918,8 @@ bool kui_shell_phase_eta(const struct kui_shell_view *v,uint64_t *seconds) {
     if(!v || !seconds || !v->busy || v->saving || v->cancel_requested ||
        v->phase<1 || v->phase>4 || !v->total || !v->rate_kib ||
        v->phase_elapsed_ms<2000 || v->progress_age_ms>3000) return false;
-    uint64_t bytes_per_second=(uint64_t)v->rate_kib*1024u;
+    unsigned rate=v->eta_rate_kib?v->eta_rate_kib:v->rate_kib;
+    uint64_t bytes_per_second=(uint64_t)rate*1024u;
     uint64_t remaining=v->done<v->total?v->total-v->done:0;
     *seconds=remaining/bytes_per_second+(remaining%bytes_per_second!=0);
     return true;

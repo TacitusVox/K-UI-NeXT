@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef KUI_SCI2_SESSION_H
+#define KUI_SCI2_SESSION_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+/* The GUI drains its store queues before returning this lock. */
+void kui_sci2_transfer_begin(void);
+void kui_sci2_transfer_end(void);
+
+/* One filesystem worker. The previous bus owner must be disconnected and
+ * FatFs unmounted before open. The identity is pinned by the capture gate.
+ * Success installs media operations. Unmount before the matching close.
+ * A failed close invalidates the job even when the bus was released. */
+bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks);
+bool kui_sci2_close(void);
+bool kui_sci2_active(void);
+/* Synchronous worker only. Clear before the calling FatFs buffer expires. */
+void kui_sci2_schedule(void (*step)(void *, uint32_t), void *arg);
+/* A quarantined bus and DMA buffers stay reserved until hardware reset. */
+bool kui_sci2_quarantined(void);
+
+#endif

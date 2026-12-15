@@ -64,6 +64,14 @@ struct kui_capture_output {
      * title and optical identity retain the inserted disc's title. */
     const char *folder_label;
 };
+/* Optional, job-owned optical windows. Each DMA target occupies complete
+ * cache lines. The adapter must retain them if firmware cannot release G1. */
+#define KUI_CAPTURE_DMA_SECTORS 128u
+struct kui_capture_windows {
+    /* Current write, completed read for checks and outstanding G1 DMA. */
+    _Alignas(32) uint8_t data[3][KUI_CAPTURE_DMA_SECTORS*KUI_RAW_BYTES];
+    void (*schedule)(void (*step)(void *,uint32_t),void *arg);
+};
 /* Runtime choices for the capture engine. All-zero, or no options at all, is the
  * engine exactly as it has always been: SHA-256 and CRC32 per track, every saved
  * byte re-read after capture, a full prefix check on resume, no sampling. They
@@ -104,6 +112,11 @@ struct kui_capture_options {
      * Unsupported Mode2 fails closed; audio has no sector parity. Saved
      * prefix verification remains the job's recorded hash check. */
     bool strict_sectors;
+    struct kui_capture_windows *windows; /* Optional local raw GDI trial only. */
+    /* Optional media handoff after admitting a saved raw GD job. Called
+     * unmounted. The engine remounts and authenticates the same checkpoint
+     * before reading the prefix or changing any job files. */
+    bool (*reopen_saved)(void *,bool writable);
 };
 /* What a run did, for the benchmark and application. Optional; filled at end. */
 struct kui_capture_stats {

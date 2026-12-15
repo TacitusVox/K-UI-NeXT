@@ -502,6 +502,10 @@ static void phase_eta(void) {
         .progress_age_ms=0,.total=2050,.done=1,.rate_kib=1};
     uint64_t seconds=999;
     assert(kui_shell_phase_eta(&v,&seconds) && seconds==3); /* Round up. */
+    v.eta_rate_kib=2;
+    assert(kui_shell_phase_eta(&v,&seconds) && seconds==2 && v.rate_kib==1);
+    v.progress_age_ms=3001;assert(!kui_shell_phase_eta(&v,&seconds));
+    v.progress_age_ms=0;v.eta_rate_kib=0;
     v.phase_elapsed_ms=1999;assert(!kui_shell_phase_eta(&v,&seconds));
     v.phase_elapsed_ms=2000;v.progress_age_ms=3000;
     assert(kui_shell_phase_eta(&v,&seconds));

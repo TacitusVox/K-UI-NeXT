@@ -456,31 +456,21 @@ static void memory(struct paint *p, unsigned y, const struct kui_shell_view *v) 
     else snprintf(text,sizeof(text),"RAM snapshot unavailable.");
     label(p,40,y,MUTED,text);
 }
-static void ripper(struct paint *p, const struct kui_shell *s,
-        const struct kui_shell_view *v) {
+static void ripper_panel(struct paint *p,const struct kui_shell_view *v) {
     static const char *phases[]={"Identifying disc","Checking saved prefix",
         "Capturing disc","Verifying saved files","Creating export","Completed"};
-    title(p,40,108,"Disc Ripper");
     char title_line[160];
-    snprintf(title_line,sizeof(title_line),"%s: %s",v->busy?"Disc":"Inserted",
-        v->busy?(v->disc_title&&v->disc_title[0]?v->disc_title:
-            v->inserted_title&&v->inserted_title[0]?v->inserted_title:"Identifying..."):
-        (v->inserted_title&&v->inserted_title[0]?v->inserted_title:"No disc detected"));
-    label(p,40,136,CYAN,title_line);
-    char destination[160];
-    if(s->capture_job[0]) {
-        label(p,40,158,MUTED,"Resume/Verify job:");path_words(p,200,158,608,CYAN,s->capture_job);
-    } else {
-        snprintf(destination,sizeof(destination),"Destination: %s%s",s->capture_network?"PC ":"",s->destination);
-        label(p,40,158,MUTED,destination);
-    }
-    panel(p,32,182,576,122,PANEL);
+    panel(p,32,KUI_RIPPER_PANEL_TOP,576,KUI_RIPPER_PANEL_HEIGHT,PANEL);
     const char *phase=v->saving ? "Saving diagnostic report" :
         v->cancel_requested && v->busy ? "Stopping safely..." :
         v->drive_reset_required && !v->busy ? "Drive stopped - restart required" :
         v->outcome==KUI_SHELL_OUTCOME_STOPPED && !v->busy ?
             (v->job_dir && v->job_dir[0]?"Stopped - partial dump kept":"Stopped") :
+#if KUI_SCI2_RIPPER
+        v->outcome==KUI_SHELL_OUTCOME_FAILED && !v->busy ? "Operation failed - details below" :
+#else
         v->outcome==KUI_SHELL_OUTCOME_FAILED && !v->busy ? "Operation failed - see diagnostics" :
+#endif
         v->outcome==KUI_SHELL_OUTCOME_COMPLETE && !v->busy ? "Completed" :
         !v->busy && v->outcome==KUI_SHELL_OUTCOME_NONE ? "Ready for a disc" :
         v->phase<sizeof(phases)/sizeof(phases[0]) ? phases[v->phase] : "Working";
@@ -523,6 +513,32 @@ static void ripper(struct paint *p, const struct kui_shell *s,
             v->cancel_requested?"waiting":"calculating");
         label(p,336,280,MUTED,line);
     }
+}
+#if KUI_SCI2_RIPPER
+void kui_shell_redraw_ripper_panel(uint16_t *frame,const struct kui_shell_view *v) {
+    struct paint p={.fb=frame};
+    paint_palette(&p,v);
+    ripper_panel(&p,v);
+}
+#endif
+static void ripper(struct paint *p, const struct kui_shell *s,
+        const struct kui_shell_view *v) {
+    title(p,40,108,"Disc Ripper");
+    char title_line[160];
+    snprintf(title_line,sizeof(title_line),"%s: %s",v->busy?"Disc":"Inserted",
+        v->busy?(v->disc_title&&v->disc_title[0]?v->disc_title:
+            v->inserted_title&&v->inserted_title[0]?v->inserted_title:"Identifying..."):
+        (v->inserted_title&&v->inserted_title[0]?v->inserted_title:"No disc detected"));
+    label(p,40,136,CYAN,title_line);
+    char destination[160];
+    if(s->capture_job[0]) {
+        label(p,40,158,MUTED,"Resume/Verify job:");path_words(p,200,158,608,CYAN,s->capture_job);
+    } else {
+        snprintf(destination,sizeof(destination),"Destination: %s%s",s->capture_network?"PC ":"",s->destination);
+        label(p,40,158,MUTED,destination);
+    }
+    ripper_panel(p,v);
+    char line[112];
     if(v->retry_attempt) {
         snprintf(line,sizeof(line),"Read retry %u/%u at FAD %lu",v->retry_attempt,v->retry_limit,(unsigned long)v->retry_fad);
         label(p,40,312,AMBER,line);
@@ -2377,6 +2393,11 @@ static void video_trial(struct paint *p,const struct kui_shell_view *v) {
 static void diagnostics(struct paint *p, const struct kui_shell *s,
         const struct kui_shell_view *v) {
     title(p,40,108,"Diagnostics");
+#if KUI_SCI2_RIPPER
+    if(v->saving) label(p,40,138,MUTED,"Saving diagnostic report...");
+    else if(v->message && v->message[0]) label(p,40,138,WHITE,v->message);
+    else
+#endif
     label(p,40,138,v->busy?MUTED:WHITE,"A Disc probe   X SD test   Y Save log");
     label(p,40,160,MUTED,"L Memory   R Storage tests   START Report   UP/DOWN Scroll");
     panel(p,32,190,576,190,PANEL);
@@ -2650,10 +2671,18 @@ static void confirmation(struct paint *p,const struct kui_shell *s,bool quick) {
     box(p,48,160,544,180,EDGE); box(p,52,164,536,172,PANEL);
     box(p,52,164,536,4,PINK);
     label(p,72,188,WHITE,quick?"USE QUICK RESUME?":"START A NEW DUMP?");
-    label(p,72,222,MUTED,quick?"Raw jobs can skip saved-prefix hash checks.":
-        "Insert the retail GD-ROM and close the lid.");
-    label(p,72,244,MUTED,quick?"Direct 2048 and repaired jobs verify saved bytes.":
-        "A new folder keeps existing dumps intact.");
+#if KUI_SCI2_RIPPER
+    if(!quick && !s->capture_network && !s->capture_cd_toc && s->draft.capture_format==KUI_CAPTURE_FORMAT_GDI) {
+        label(p,72,222,AMBER,"SCI SD only: SCI2 raw GDI test");
+        label(p,72,244,MUTED,"Includes scratch write and full readback.");
+    } else
+#endif
+    {
+        label(p,72,222,MUTED,quick?"Raw jobs can skip saved-prefix hash checks.":
+            "Insert the retail GD-ROM and close the lid.");
+        label(p,72,244,MUTED,quick?"Direct 2048 and repaired jobs verify saved bytes.":
+            "A new folder keeps existing dumps intact.");
+    }
     if(quick) label(p,72,266,AMBER,"Use Verify to detect same-size raw-job damage.");
     else {
         char label[128];snprintf(label,sizeof(label),"New folder label: %s",

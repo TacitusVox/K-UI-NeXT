@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
+#if KUI_SCI2_RIPPER
+#include "sci2_gate.h"
+#endif
 #include "kui/media.h"
 #include "kui/storage_policy.h"
 #include "kui/storage_error.h"
@@ -360,6 +363,12 @@ static bool open_volume(void *ctx,unsigned transport) {
     return ok;
 }
 bool kui_sd_connect(void) {
+#if KUI_SCI2_RIPPER
+    if(kui_sci2_storage_blocked()) {
+        kui_log("SCI2 storage unavailable. Power cycle before using the card.");
+        return false;
+    }
+#endif
 #ifdef KUI_SCI_ASYNC_RUNTIME
     if(sci_probe_poisoned) {
         kui_log("SCI probe recovery not verified; restart before accessing storage.");
