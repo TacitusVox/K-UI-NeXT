@@ -43,7 +43,8 @@ FRESULT __wrap_f_read(FIL *f,void *data,UINT bytes,UINT *got) {
     if(r!=FR_OK || *got!=bytes)return r;
     repair_read_budget_record(cluster,offset,*got);
     if(fault("source-read-fail") && cluster==test.source_clusters[2]) {test.injected=true;return FR_DISK_ERR;}
-    if((fault("source-unstable") || fault("forensic-unstable")) && test.evidence && cluster==test.source_clusters[2] && bytes==KUI_RAW_BYTES && offset==2u*KUI_RAW_BYTES) {
+    if((fault("source-unstable") || fault("forensic-unstable") || fault("source-unstable-read-fail")) && test.evidence && cluster==test.source_clusters[2] && bytes==KUI_RAW_BYTES && offset==2u*KUI_RAW_BYTES) {
+        if(test.source_reopens && fault("source-unstable-read-fail"))return FR_DISK_ERR;
         ((uint8_t *)data)[37]^=1;test.injected=true;++test.source_reopens;
     }
     if(fault("evidence-readback") && bytes==64u+3u*KUI_RAW_BYTES) {((uint8_t *)data)[80]^=1;test.injected=true;}
@@ -109,7 +110,11 @@ static enum kui_read_result optical(void *ctx,uint32_t fad,unsigned count,uint8_
     if(strstr(test.fault,"saved-anchor") && !fault("saved-anchor-readable-wrong") && fad==45189 && (!test.repair || test.repair->pass<2u))return KUI_READ_RETRY;
     if(fault("partial-cd-audio-continuous") && fad==202 && test.repair && test.repair->phase==KUI_REPAIR_COPYING && test.repair->track==3 && test.repair->pass<2u)return KUI_READ_RETRY;
     if((fault("partial-continuous") || fault("partial-holes-finite") || fault("partial-holes-stop")) && fad==45160 && test.repair && test.repair->phase==KUI_REPAIR_COPYING && test.repair->track==3 && (fault("partial-holes-finite") || test.repair->pass<2u))return KUI_READ_RETRY;
-    if(fad==45152) {++test.repair_reads;if(test.block_repair)return KUI_READ_RETRY;}
+    if(fad==45152) {
+        ++test.repair_reads;
+        if(test.block_repair || fault("imported-inplace-finite") ||
+           (fault("inplace-target-continuous") && test.repair->pass<2u))return KUI_READ_RETRY;
+    }
     for(unsigned i=0;i<3;++i)if(fad>=plan.tracks[i].start && fad<plan.tracks[i].end) {
         uint32_t at=fad-plan.tracks[i].start;
         if(fault("optical-fatal") && fad==45152) {test.injected=true;return KUI_READ_FATAL;}
@@ -168,6 +173,15 @@ static void seed(const char *host) {
     if(!strcmp(test.fault,"truncated")) {
         char path[KUI_DEST_PATH_CAP];source_path(path,"track03.bin");write_file(path,test.optical[2],40u*KUI_RAW_BYTES-1);
     }
+    if(!strcmp(test.fault,"inplace-multidisc")) {
+        char path[KUI_DEST_PATH_CAP],text[32768];source_path(path,"manifest.json");
+        size_t n=load(path,text,sizeof(text));
+        const char fields[]="\"disc_number\":2,\"disc_total\":3,";
+        assert(text[0]=='{' && n+sizeof(fields)<sizeof(text));
+        memmove(text+sizeof(fields),text+1,n-1);
+        memcpy(text+1,fields,sizeof(fields)-1);
+        write_file(path,text,(UINT)(n+sizeof(fields)-1));
+    }
     if(!strncmp(test.fault,"partial",7)) {
         char path[KUI_DEST_PATH_CAP];uint8_t text[32768];source_path(path,"manifest.json");size_t n=load(path,text,sizeof(text));
         struct kui_scan_manifest manifest;assert(kui_recovery_manifest_parse(text,n,&manifest));
@@ -179,7 +193,10 @@ static void seed(const char *host) {
         }
         uint8_t record[KUI_CHECKPOINT_BYTES];kui_checkpoint_encode(&checkpoint,record);
         if(!strcmp(test.fault,"partial-invalid"))record[32]^=1;
-        source_path(path,"checkpoint-a.bin");write_file(path,record,sizeof(record));--checkpoint.sequence;kui_checkpoint_encode(&checkpoint,record);
+        source_path(path,"checkpoint-a.bin");write_file(path,record,sizeof(record));
+        if(!strcmp(test.fault,"partial-conflict"))checkpoint.track[2].crc32^=1;
+        else --checkpoint.sequence;
+        kui_checkpoint_encode(&checkpoint,record);
         if(!strcmp(test.fault,"partial-invalid"))record[32]^=1;
         source_path(path,"checkpoint-b.bin");write_file(path,record,sizeof(record));
         source_path(path,"manifest.json");assert(f_unlink(path)==FR_OK);
@@ -291,7 +308,7 @@ int main(int argc,char **argv) {
         enum kui_repair_result result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
         if(special) {
             if(!strncmp(argv[3],"partial",7)) {
-                assert(result==(!strcmp(argv[3],"partial-invalid")?KUI_REPAIR_FAILED:KUI_REPAIR_COMPLETE));
+                assert(result==((!strcmp(argv[3],"partial-invalid") || !strcmp(argv[3],"partial-conflict"))?KUI_REPAIR_FAILED:KUI_REPAIR_COMPLETE));
                 if(result==KUI_REPAIR_COMPLETE) {assert(status.partial_source);check_completed_copy(&status);}
                 else assert(!status.job[0]);
                 goto source_check;
@@ -343,7 +360,10 @@ int main(int argc,char **argv) {
                 assert(status.repaired==(!strcmp(test.fault,"clean")?0u:2u));
             }
         }
-        if(!strcmp(test.fault,"source-unstable"))assert(status.storage_unstable && test.source_reopens);
+        if(!strncmp(test.fault,"source-unstable",15)) {
+            char path[KUI_DEST_PATH_CAP];FILINFO marker;source_path(path,".kui-readback-unstable");
+            assert(status.storage_unstable && test.source_reopens && f_stat(path,&marker)==FR_OK);
+        }
         if(!strncmp(test.fault,"wrong-disc",10) || !strcmp(test.fault,"imported-wrong-disc") || !strcmp(test.fault,"layout") || !strcmp(test.fault,"truncated"))assert(!status.job[0]);
         if(!strcmp(test.fault,"cancel-before"))assert(test.writes==writes && !test.reads && !status.job[0]);
         if(!strcmp(test.fault,"repeat")) {

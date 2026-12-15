@@ -8,31 +8,11 @@ static bool repair_seek(struct recovery_copy *s,FIL *f,uint64_t at) {
     if(f_lseek(f,(FSIZE_t)at)!=FR_OK || f_tell(f)!=at)return fail(s,"Repair checkpoint seek failed");
     return true;
 }
-static bool capture_identity(struct recovery_copy *s,uint8_t digest[32]) {
-    const struct kui_capture_plan *p=s->optical_plan;
-    if(!p || !p->count || p->count>99)return fail(s,"Invalid prepared capture plan");
-    struct kui_sha256 hash;kui_sha256_init(&hash);
-    const char *profile=kui_capture_profile_name(p);kui_sha256_update(&hash,profile,strlen(profile));hash32(&hash,p->count);
-    uint64_t bytes=0;
-    for(unsigned i=0;i<p->count;++i) {
-        const struct kui_capture_track *t=&p->tracks[i];
-        if(t->number!=i+1 || (t->control!=0 && t->control!=4) || t->end<=t->start ||
-           t->start<150 || t->end>KUI_RECOVERY_FAD_MAX+1u || t->toc_end<t->end ||
-           t->toc_end>KUI_RECOVERY_FAD_MAX+1u || t->session>1 || (i && t->start<p->tracks[i-1].end))
-            return fail(s,"Invalid prepared capture ranges");
-        bytes+=(uint64_t)(t->end-t->start)*KUI_RAW_BYTES;
-        hash32(&hash,t->number);hash32(&hash,t->control);hash32(&hash,t->session);hash32(&hash,t->start);hash32(&hash,t->end);hash32(&hash,t->toc_end);
-        uint32_t points[3]={t->start,t->start+(t->end-t->start-1)/2,t->end-1};
-        for(unsigned n=0;n<3;++n) {
-            if(!optical_identity_read(s,points[n],t->control==4,s->candidate)) {if(!s->failed && !cancelled(s))s->identity_unreadable=true;return false;}
-            hash32(&hash,points[n]);kui_sha256_update(&hash,s->candidate,KUI_RAW_BYTES);
-        }
-    }
-    if(bytes!=p->bytes)return fail(s,"Prepared capture byte count is invalid");
-    kui_sha256_digest(&hash,digest);return true;
-}
 static bool load_partial_source(struct recovery_copy *s) {
-    uint8_t identity[32]={0};bool exact=capture_identity(s,identity);
+    const char *profile=kui_capture_profile_name(s->optical_plan);
+    if(!profile || !recovery_plan_valid(s->optical_plan))return fail(s,"Invalid prepared capture plan");
+    uint8_t identity[32]={0};
+    bool exact=capture_identity(s,profile,identity);
     if(!exact && (s->failed || cancelled(s) || !s->identity_unreadable))return false;
     if(!exact && (!s->repair_options->allow_saved_identity || s->in_place))return fail(s,"Exact partial capture identity unreadable; use explicit saved-anchor separate-copy repair");
     struct kui_checkpoint best={0},candidate;bool found=false;
@@ -49,9 +29,17 @@ static bool load_partial_source(struct recovery_copy *s) {
         if(r!=FR_OK)return fail(s,"Cannot read partial capture checkpoint");
         bool valid=f_size(&f)==KUI_CHECKPOINT_BYTES;
         if(valid)valid=exact_read(s,&f,s->state,KUI_CHECKPOINT_BYTES);
-        if(!close_file(s,&f,true))return false;
-        if(s->failed)return false;
-        if(valid && (exact?kui_checkpoint_decode(s->state,s->optical_plan,identity,&candidate):kui_saved_checkpoint_decode(s->state,s->optical_plan,&candidate)) && (!found || candidate.sequence>best.sequence)) {best=candidate;found=true;}
+        if(!close_metadata(s,&f))return false;
+        if(!valid)continue;
+        bool decoded=exact?kui_checkpoint_decode(s->state,s->optical_plan,identity,&candidate):
+            kui_saved_checkpoint_decode(s->state,s->optical_plan,&candidate);
+        if(!decoded)continue;
+        if(found && candidate.sequence==best.sequence && memcmp(s->state,s->metadata,KUI_CHECKPOINT_BYTES))
+            return fail(s,"Conflicting partial capture checkpoints; original files preserved");
+        if(!found || candidate.sequence>best.sequence) {
+            best=candidate;found=true;
+            memcpy(s->metadata,s->state,KUI_CHECKPOINT_BYTES);
+        }
     }
     if(!found)return fail(s,"No valid matching partial capture checkpoint; original files preserved");
     if(!exact)memcpy(identity,best.identity,32);
@@ -133,8 +121,7 @@ static bool repair_load_checkpoint(struct recovery_copy *s) {
         job_path(s,slot?"resume-b.bin":"resume-a.bin");FIL f;FRESULT r=f_open(&f,s->path,FA_READ);if(r==FR_NO_FILE)continue;
         if(r!=FR_OK)return fail(s,"Cannot open retained repair checkpoint");
         bool ok=f_size(&f)==REPAIR_STATE_BYTES;if(ok)ok=exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
-        if(!close_file(s,&f,true))return false;
-        if(s->failed)return false;
+        if(!close_metadata(s,&f))return false;
         bool valid=ok && !memcmp(s->state,"KUIRPC2",8) && repair_get32(s->state+8)==2 && repair_get32(s->state+12)==REPAIR_STATE_BYTES &&
             !memcmp(s->state+24,s->binding,32) && repair_get32(s->state+56)==((s->partial_source?1u:0u)|(s->in_place?2u:0u)) && repair_get32(s->state+60)==s->source.plan.count &&
             repair_get32(s->state+REPAIR_STATE_BYTES-4)==kui_crc32(0,s->state,REPAIR_STATE_BYTES-4);
@@ -203,7 +190,7 @@ static bool repair_pending_load(struct recovery_copy *s) {
     job_path(s,"pending.bin");FIL f;FRESULT r=f_open(&f,s->path,FA_READ);if(r==FR_NO_FILE)return true;
     if(r!=FR_OK)return fail(s,"Cannot inspect pending repair patch");
     bool ok=f_size(&f)==REPAIR_STATE_BYTES;if(ok)ok=exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
-    if(!close_file(s,&f,ok))return false;
+    if(!close_metadata(s,&f))return false;
     const uint8_t *p=s->state;uint64_t sequence=repair_get64(p+32);unsigned ti=repair_get32(p+12);uint32_t sector=repair_get32(p+16);
     if(!ok || memcmp(p,"KUIRPN2",8) || repair_get32(p+8)!=2 || ti>=s->source.plan.count || sector>=s->committed[ti] ||
        memcmp(p+40,s->binding,32) || repair_get32(p+REPAIR_STATE_BYTES-4)!=kui_crc32(0,p,REPAIR_STATE_BYTES-4) ||
@@ -238,7 +225,7 @@ static bool repair_pending(struct recovery_copy *s) {
         char name[32];track_name(name,s->pending_track,&s->source.plan.tracks[s->pending_track]);job_path(s,name);FIL f;
         if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Cannot verify committed pending patch");
         bool same=repair_seek(s,&f,(uint64_t)s->pending_sector*KUI_RAW_BYTES) && exact_read(s,&f,s->samples[1],KUI_RAW_BYTES) && !memcmp(s->samples[1],s->candidate,KUI_RAW_BYTES);
-        if(!close_file(s,&f,same))return false;
+        if(!close_metadata(s,&f))return false;
         if(!same)return fail(s,"Committed pending candidate differs from saved sector");
     }
     job_path(s,"pending.bin");if(f_unlink(s->path)!=FR_OK)return fail(s,"Cannot retire committed pending patch");
@@ -259,7 +246,6 @@ static bool repair_chunk_load(struct recovery_copy *s,bool payload) {
         if(ok && (repair_get32(p+24)!=kui_crc32(0,s->data,count*KUI_RAW_BYTES) || memcmp(p+112,digest,32)))ok=fail(s,"Pending copied chunk payload changed");
     }
     if(!close_file(s,&f,ok))return false;
-    if(!ok)return false;
     s->chunk_loaded=true;s->chunk_committed=sequence!=s->state_sequence;s->chunk_track=ti;s->chunk_sector=sector;s->chunk_count=count;
     if(s->pending_loaded)return fail(s,"Conflicting pending copy and sector patch");
     if(!s->chunk_committed) {s->committed_evidence=repair_get64(p+72);s->committed_records=repair_get64(p+80);}
@@ -288,7 +274,7 @@ static bool repair_chunk_replay(struct recovery_copy *s) {
     uint8_t check[4096];unsigned at=0;
     while(ok && at<bytes) {unsigned n=bytes-at>sizeof(check)?sizeof(check):bytes-at;ok=exact_read(s,&f,check,n) && !memcmp(check,s->data+at,n);at+=n;}
     if(ok && kui_crc32(0,s->data,bytes)!=expected)ok=fail(s,"Replayed copied chunk source changed");
-    if(!close_file(s,&f,ok))return false;
+    if(!close_metadata(s,&f))return false;
     if(!ok)return fail(s,"Replayed copied chunk did not read back exactly");
     if(hash_known)kui_sha256_update(&hash,s->data,bytes);
     s->committed[ti]+=s->chunk_count;s->crc[ti]=next;
@@ -383,7 +369,7 @@ static bool repair_job(struct recovery_copy *s) {
     }
     snprintf(s->job,sizeof(s->job),"/KUI/repair/job-%04u",latest);snprintf(s->repair->job,sizeof(s->repair->job),"%s",s->job);
     job_path(s,"resume.bin");FIL f;if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Retained repair header is missing");
-    bool ok=f_size(&f)==512 && exact_read(s,&f,s->state,512);if(!close_file(s,&f,ok))return false;
+    bool ok=f_size(&f)==512 && exact_read(s,&f,s->state,512);if(!close_metadata(s,&f))return false;
     if(!ok || memcmp(s->state,"KUIRPH2",8) || repair_get32(s->state+8)!=2 || repair_get32(s->state+12)!=(s->in_place?1u:0u) || repair_get32(s->state+508)!=kui_crc32(0,s->state,508) || memcmp(s->state+32,s->binding,32))
         return fail(s,"Selected source changed or retained repair header is damaged; copy preserved");
     if(!repair_load_checkpoint(s) || !repair_pending_load(s) || !repair_chunk_load(s,false))return false;
@@ -428,8 +414,8 @@ static bool repair_unresolved(struct recovery_copy *s,unsigned ti) {
         unsigned flags=check_sector(s,s->data,t->start+sector);if(!flags)continue;
         if(s->in_place)++s->repair->suspects;
         bool stable=false;
-        if(sector>=s->available[ti] || !reopen_evidence(s,ti,sector,s->data,flags,&stable)) {ok=false;break;}
-        if(!stable) {s->repair->storage_unstable=true;(void)kui_recovery_guard_mark(s->directory,logger(s));ok=fail(s,"Saved-sector rereads disagree; optical repair blocked");break;}
+        if(!reopen_evidence(s,ti,sector,s->data,flags,&stable)) {ok=false;break;}
+        if(!stable) {ok=fail(s,"Saved-sector rereads disagree; optical repair blocked");break;}
         if((flags&KUI_RECOVERY_SECTOR_UNSUPPORTED) || !read_candidate(s,ti,sector)) {
             if(s->failed || cancelled(s)) {ok=false;break;}
             ++s->repair->unresolved;continue;
@@ -438,5 +424,9 @@ static bool repair_unresolved(struct recovery_copy *s,unsigned ti) {
         if(!repair_patch_publish(s,ti,sector,s->data)) {ok=false;break;}
         update(s,true);
     }
-    return close_file(s,&f,ok);
+    if(!close_file(s,&f,ok))return false;
+    /* A failed final candidate leaves its reread record beyond the last
+     * successful patch checkpoint. An already complete in-place track has
+     * no append checkpoint to include it before the next recovery pass. */
+    return !s->in_place || s->evidence_records==s->committed_records || repair_commit(s);
 }

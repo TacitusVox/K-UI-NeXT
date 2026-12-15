@@ -96,6 +96,11 @@ static bool close_file(struct recovery_copy *s,FIL *f,bool ok) {
     if(f_close(f)!=FR_OK)return fail(s,"Storage close failed; output is incomplete");
     return ok;
 }
+/* Close before validating a record. Keep read errors separate from a
+ * wrong-sized or mismatching record so the caller reports the right cause. */
+static bool close_metadata(struct recovery_copy *s,FIL *f) {
+    return close_file(s,f,true) && !s->failed;
+}
 static bool exact_read(struct recovery_copy *s,FIL *f,void *data,unsigned bytes) {
     UINT got=0;if(f_read(f,data,bytes,&got)!=FR_OK || got!=bytes)return fail(s,"Storage read failed or track is truncated");return true;
 }
@@ -146,7 +151,7 @@ static bool load_source(struct recovery_copy *s,const char *directory) {
             uint8_t record[512];bool valid=f_size(&marker)==512 && exact_read(s,&marker,record,512) &&
                 ((!memcmp(record,"KUIIPG1",8) && record[8]==1) || (!memcmp(record,"KUIIPG2",8) && record[8]==2)) &&
                 kui_crc32(0,record,508)==((uint32_t)record[508]|(uint32_t)record[509]<<8|(uint32_t)record[510]<<16|(uint32_t)record[511]<<24);
-            if(!close_file(s,&marker,valid))return false;
+            if(!close_metadata(s,&marker))return false;
             if(!valid)return fail(s,"In-place active guard is invalid");
             s->inplace_marker_version=record[8];
             if(record[8]==2) {
@@ -322,7 +327,15 @@ static bool reopen_evidence(struct recovery_copy *s,unsigned ti,uint32_t sector,
     for(unsigned i=1;i<3;++i) {
         if(cancelled(s) || !read_saved_sector(s,ti,sector,s->samples[i]))return false;
         uint32_t at=0,diff=differences(s->samples[0],s->samples[i],&at);
-        if(diff)*stable=false;
+        if(diff && *stable) {
+            /* Record the first disagreement before the second read, report
+             * write or cancellation can interrupt evidence collection. */
+            *stable=false;
+            if(s->repair)s->repair->storage_unstable=true;
+            else ++s->forensic->unstable;
+            if(!kui_recovery_guard_mark(s->directory,logger(s)))
+                return fail(s,"Cannot retain storage instability guard");
+        }
         if(!line(s,"REREAD track=%02u fad=%" PRIu32 " pass=%u different_bytes=%" PRIu32 " first_offset=%" PRIu32
             " initial_crc32=%08" PRIx32 " reread_crc32=%08" PRIx32 "\n",ti+1,s->source.plan.tracks[ti].start+sector,i,diff,at,
             kui_crc32(0,s->samples[0],KUI_RAW_BYTES),kui_crc32(0,s->samples[i],KUI_RAW_BYTES)))return false;
@@ -405,6 +418,7 @@ static bool copy_track(struct recovery_copy *s,unsigned ti) {
     s->repair->track=ti+1;s->repair->phase=KUI_REPAIR_COPYING;
     if(!repair_unresolved(s,ti))return false;
     char name[32];track_name(name,ti,t);
+    if(t->control==0 && (!s->manifest_present || s->available[ti]<sectors))s->repair->audio_unverified=true;
     if(s->in_place && s->committed[ti]==sectors)return true;
     struct kui_sha256 sha;uint32_t crc;bool hash_known=true;
     if(!(s->in_place?repair_baseline_load(s,ti,&sha,&crc,&hash_known):repair_prefix(s,ti,&sha,&crc)))return false;
@@ -421,7 +435,6 @@ static bool copy_track(struct recovery_copy *s,unsigned ti) {
     }
     bool ok=repair_seek(s,&output,(uint64_t)position*KUI_RAW_BYTES);
     if(ok && f_truncate(&output)!=FR_OK)ok=fail(s,"Cannot discard uncommitted copy tail");
-    if(t->control==0 && (!s->manifest_present || s->available[ti]<sectors))s->repair->audio_unverified=true;
     while(ok && position<sectors) {
         if(cancelled(s)) {ok=false;break;}
         unsigned count=sectors-position;if(count>COPY_SECTORS)count=COPY_SECTORS;
@@ -451,7 +464,7 @@ static bool copy_track(struct recovery_copy *s,unsigned ti) {
                 if(flags) {
                     ++s->repair->suspects;bool stable=false;
                     if(!reopen_evidence(s,ti,position+i,raw,flags,&stable)) {ok=false;break;}
-                    if(!stable) {s->repair->storage_unstable=true;(void)kui_recovery_guard_mark(s->directory,logger(s));ok=fail(s,"Saved-sector rereads disagree; optical repair blocked");break;}
+                    if(!stable) {ok=fail(s,"Saved-sector rereads disagree; optical repair blocked");break;}
                     if((flags&KUI_RECOVERY_SECTOR_UNSUPPORTED) || !read_candidate(s,ti,position+i)) {
                         if(s->failed || cancelled(s)) {ok=false;break;}
                         ++s->repair->unresolved;s->unresolved=true;
@@ -543,6 +556,46 @@ static bool copy_receipt_prefix(struct recovery_copy *s,size_t *used) {
     if(!accepted)return fail(s,"Immutable copy receipt header differs from repair state");
     memcpy(s->metadata,prior,prefix);*used=prefix;return true;
 }
+/* Close both evidence files before publishing either descriptor. A resume
+ * may encounter an already published file after an interrupted final rename.
+ * Accept only an exact match and never replace a differing descriptor. */
+static bool stage_descriptor(struct recovery_copy *s,const char *name,unsigned bytes) {
+    job_path(s,name);
+    FRESULT r=f_unlink(s->path);
+    if(r!=FR_OK && r!=FR_NO_FILE)return fail(s,"Cannot discard unfinished copy descriptor");
+    FIL f;
+    if(f_open(&f,s->path,FA_WRITE|FA_CREATE_NEW)!=FR_OK)return fail(s,"Cannot stage copy descriptor");
+    bool ok=exact_write(s,&f,s->metadata,bytes) && sync_file(s,&f);
+    return close_file(s,&f,ok);
+}
+static bool publish_descriptor(struct recovery_copy *s,const char *staged,const char *name) {
+    char final[KUI_DEST_PATH_CAP];
+    snprintf(final,sizeof(final),"0:%s/%s",s->job,name);
+    job_path(s,staged);
+    FIL retained;
+    FRESULT r=f_open(&retained,final,FA_READ);
+    if(r==FR_NO_FILE)
+        return f_rename(s->path,final)==FR_OK || fail(s,"Cannot publish completed copy descriptor");
+    if(r!=FR_OK)return fail(s,"Cannot inspect retained repair descriptor");
+
+    FIL pending;
+    if(f_open(&pending,s->path,FA_READ)!=FR_OK) {
+        close_file(s,&retained,false);
+        return fail(s,"Cannot inspect staged repair descriptor");
+    }
+    uint64_t left=f_size(&pending);
+    bool same=left==f_size(&retained);
+    while(same && left) {
+        unsigned bytes=(unsigned)(left>KUI_RAW_BYTES?KUI_RAW_BYTES:left);
+        same=exact_read(s,&pending,s->samples[0],bytes) && exact_read(s,&retained,s->samples[1],bytes) &&
+             !memcmp(s->samples[0],s->samples[1],bytes);
+        left-=bytes;
+    }
+    bool closed=close_file(s,&pending,true);
+    if(!close_file(s,&retained,closed) || s->failed)return false;
+    if(!same)return fail(s,"Published repair descriptor differs from retained state");
+    return f_unlink(s->path)==FR_OK || fail(s,"Cannot retire duplicate staged descriptor");
+}
 static bool publish_copy(struct recovery_copy *s) {
     if(cancelled(s))return false;
     s->repair->phase=KUI_REPAIR_PUBLISHING;update(s,true);
@@ -565,9 +618,7 @@ static bool publish_copy(struct recovery_copy *s) {
     if(s->source.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC) {
         uint8_t modes[99]={0};for(unsigned i=0;i<s->source.plan.count;++i)modes[i]=s->manifest.track[i].sector_mode;
         if(!kui_capture_cue_encode(&s->source.plan,modes,s->metadata,sizeof(s->metadata),&used))return fail(s,"Cannot encode repaired CD CUE");
-        job_path(s,"cue.part");FRESULT old=f_unlink(s->path);if(old!=FR_OK && old!=FR_NO_FILE)return fail(s,"Cannot discard unfinished repaired CUE");
-        FIL cue;if(f_open(&cue,s->path,FA_WRITE|FA_CREATE_NEW)!=FR_OK)return fail(s,"Cannot stage repaired CD CUE");
-        bool saved=exact_write(s,&cue,s->metadata,(unsigned)used) && sync_file(s,&cue);if(!close_file(s,&cue,saved))return false;
+        if(!stage_descriptor(s,"cue.part",(unsigned)used))return false;
     }
     used=(size_t)snprintf(s->metadata,sizeof(s->metadata),"%u\n",s->source.plan.count);
     for(unsigned i=0;i<s->source.plan.count;++i) {
@@ -577,13 +628,7 @@ static bool publish_copy(struct recovery_copy *s) {
         used+=(size_t)n;
     }
     if(!line(s,"COMPLETE repaired=%" PRIu32 " bytes=%" PRIu64 " audio_unverified=%s\n",s->repair->repaired,s->repair->done,s->repair->audio_unverified?"YES":"NO") || !sync_file(s,&s->log))return false;
-    /* Keep the GDI staged until the binary evidence and log have both closed
-     * successfully. A final rename below is the publication step. */
-    job_path(s,"disc.part");FIL f;
-    FRESULT removed=f_unlink(s->path);if(removed!=FR_OK && removed!=FR_NO_FILE)return fail(s,"Cannot discard unpublished copy descriptor");
-    if(f_open(&f,s->path,FA_WRITE|FA_CREATE_NEW)!=FR_OK)return fail(s,"Cannot stage copy descriptor");
-    bool ok=exact_write(s,&f,s->metadata,(unsigned)used) && sync_file(s,&f);
-    return close_file(s,&f,ok);
+    return stage_descriptor(s,"disc.part",(unsigned)used);
 }
 static bool finish_logs(struct recovery_copy *s,bool success) {
     if(s->evidence_open) {bool ok=sync_file(s,&s->evidence);if(!close_file(s,&s->evidence,ok))success=false;s->evidence_open=false;}
@@ -671,30 +716,9 @@ enum kui_repair_result kui_repair_copy(const char *directory,const struct kui_ca
 done:
     ok=finish_logs(s,ok);
     if(ok && cancelled(s))ok=false;
-    if(ok && !s->in_place && s->source.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC) {
-        job_path(s,"cue.part");char final[KUI_DEST_PATH_CAP];snprintf(final,sizeof(final),"0:%s/disc.cue",s->job);FILINFO info;FRESULT exists=f_stat(final,&info);
-        if(exists==FR_NO_FILE) {if(f_rename(s->path,final)!=FR_OK) {fail(s,"Cannot publish repaired CD CUE");ok=false;}}
-        else if(exists==FR_OK) {if(f_unlink(s->path)!=FR_OK) {fail(s,"Cannot retire duplicate staged CUE");ok=false;}}
-        else {fail(s,"Cannot inspect repaired CD CUE");ok=false;}
-    }
-    if(ok && !s->in_place) {
-        job_path(s,"disc.part");char final[KUI_DEST_PATH_CAP];snprintf(final,sizeof(final),"0:%s/disc.gdi",s->job);
-        FILINFO info;FRESULT existing=f_stat(final,&info);
-        if(existing==FR_OK) {
-            /* The descriptor is deterministic. Never replace a published one. */
-            FIL a,b;bool opened=f_open(&a,s->path,FA_READ)==FR_OK;
-            if(!opened) {fail(s,"Cannot inspect staged repair descriptor");ok=false;}
-            else if(f_open(&b,final,FA_READ)!=FR_OK) {close_file(s,&a,true);fail(s,"Cannot inspect retained repair descriptor");ok=false;}
-            else {
-                ok=f_size(&a)==f_size(&b);uint8_t x[256],y[256];uint64_t left=f_size(&a);
-                while(ok && left) {unsigned n=(unsigned)(left>sizeof(x)?sizeof(x):left);ok=exact_read(s,&a,x,n) && exact_read(s,&b,y,n) && !memcmp(x,y,n);left-=n;}
-                if(!close_file(s,&a,ok))ok=false;
-                if(!close_file(s,&b,ok))ok=false;
-                if(!ok && !s->failed)fail(s,"Published repair descriptor differs from retained state");
-                if(ok && f_unlink(s->path)!=FR_OK) {fail(s,"Cannot retire duplicate staged descriptor");ok=false;}
-            }
-        } else if(existing!=FR_NO_FILE || f_rename(s->path,final)!=FR_OK) {fail(s,"Cannot publish completed copy descriptor");ok=false;}
-    }
+    if(ok && !s->in_place && s->source.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC)
+        ok=publish_descriptor(s,"cue.part","disc.cue");
+    if(ok && !s->in_place)ok=publish_descriptor(s,"disc.part","disc.gdi");
     if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(s,"Volume unmount failed; operation is not successful");ok=false;}
     if(s->failed)out->result=KUI_REPAIR_FAILED;
     else if(cancelled(s))out->result=KUI_REPAIR_STOPPED;
@@ -721,7 +745,7 @@ static bool forensic_track(struct recovery_copy *s,unsigned ti) {
                 if(s->forensic->sampled<KUI_FORENSIC_SECTOR_LIMIT) {
                     bool stable=false;
                     if(!reopen_evidence(s,ti,position+i,s->data+i*KUI_RAW_BYTES,flags,&stable)) {ok=false;break;}
-                    ++s->forensic->sampled;if(!stable) {++s->forensic->unstable;if(!kui_recovery_guard_mark(s->directory,logger(s))) {ok=fail(s,"Cannot retain storage instability guard");break;}}
+                    ++s->forensic->sampled;
                 } else s->forensic->limit_reached=true;
             }
             s->forensic->done+=KUI_RAW_BYTES;
