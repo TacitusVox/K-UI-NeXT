@@ -466,6 +466,23 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
              * The whole file's size and hash: a row's extent is its file. */
             const bool row_image=rows_allowed &&
                 kui_vmu_native_heap_start_row_image(image_hash,map->boot_bytes);
+#if KUI_NATIVE_GMCACHE_LIST
+            /* K2: list the folder once only where more than one name can
+             * be asked; a one-name route does exactly today's I/O. */
+            {
+                bool several=row_image || proof_allowed;
+#if NATIVE_REPEAT_HEAP_V201
+                several=several || heap_v201;
+#endif
+#if NATIVE_REPEAT_EARLY_SDK
+                several=several || early_sdk;
+#endif
+#if NATIVE_REPEAT_PD107
+                several=several || pd107;
+#endif
+                if(several)native_repeat_list();
+            }
+#endif
             if(row_image) {
                 /* Not read: the key a record through the data-word proof
                  * would be stored under if the builder gave no row. */
@@ -985,6 +1002,13 @@ admit:
             hit?"cached":"resolved");
     }
 finished:
+#if KUI_NATIVE_GMCACHE_LIST
+    {
+        bool listed;const unsigned skipped=native_repeat_unlist(&listed);
+        if(listed)kui_smash_launch_timing_metric(KUI_SMASH_UI_GMCACHE_SKIPPED,skipped);
+        (void)skipped;
+    }
+#endif
 #if KUI_NATIVE_SCAN_INDEX
     {
         const uint32_t scan_entries=kui_native_scan_index_detach();

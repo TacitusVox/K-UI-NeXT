@@ -416,6 +416,15 @@ $(GUI_SCAN_INDEX_OBJECTS): CPPFLAGS += -DKUI_NATIVE_SCAN_INDEX=1
 else ifneq ($(GUI_SCAN_INDEX),0)
 $(error GUI_SCAN_INDEX is 0 or 1)
 endif
+# K2 (docs/kui-launch-prep-speed-spec.md 5): where more than one GMCACHE
+# name can be asked, one folder listing first; a name the listing lacks is
+# not asked of the card. GUI_GMCACHE_LIST=0 builds the K-UI without it.
+GUI_GMCACHE_LIST ?= 1
+ifeq ($(GUI_GMCACHE_LIST),1)
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_GMCACHE_LIST=1
+else ifneq ($(GUI_GMCACHE_LIST),0)
+$(error GUI_GMCACHE_LIST is 0 or 1)
+endif
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

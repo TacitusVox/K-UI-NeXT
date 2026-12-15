@@ -170,10 +170,78 @@ static bool native_cache_replay_program(const uint8_t *boot,size_t source_bytes,
     return kui_vmu_native_resolution_cache_replay_hashed(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,
         work->wire,sizeof(work->wire),work->digest,digest,&work->resolution);
 }
+#ifndef KUI_NATIVE_GMCACHE_LIST
+#define KUI_NATIVE_GMCACHE_LIST 0
+#endif
+#if KUI_NATIVE_GMCACHE_LIST
+/* K2 (docs/kui-launch-prep-speed-spec.md 5): where more than one name can be
+ * asked, one listing of 0:/KUI/GMCACHE first. A record's name is 64 hex
+ * digits and .nvr; each listed one, in any letter case, sets the bit of its
+ * key's first 15 bits. A clear bit is a name f_stat would not find, so its
+ * read fails as today without a card access. No map (NULL): ask the card. */
+enum {GMCACHE_MAP_BYTES=4096};
+/* A test's seam: a name the map answered without the card. */
+#ifndef NATIVE_REPEAT_SKIPPED
+#define NATIVE_REPEAT_SKIPPED(key) ((void)(key))
+#endif
+static uint8_t *native_repeat_listed;
+static unsigned native_repeat_skipped;
+static int native_repeat_nibble(char c) {
+    if(c>='0' && c<='9')return c-'0';
+    if(c>='a' && c<='f')return c-'a'+10;
+    if(c>='A' && c<='F')return c-'A'+10;
+    return -1;
+}
+static void native_repeat_list(void) {
+    free(native_repeat_listed);native_repeat_listed=NULL;native_repeat_skipped=0u;
+    uint8_t *listed=calloc(GMCACHE_MAP_BYTES,1u);
+    if(!listed)return;
+    DIR dir;FILINFO info;
+    FRESULT result=f_opendir(&dir,"0:/KUI/GMCACHE");
+    /* No folder: every name is absent, as f_stat answers today. */
+    if(result==FR_NO_PATH || result==FR_NO_FILE) {native_repeat_listed=listed;return;}
+    if(result!=FR_OK) {free(listed);return;}
+    bool known=true;
+    while(known) {
+        if(f_readdir(&dir,&info)!=FR_OK) {known=false;break;}
+        const char *name=info.fname;
+        if(!name[0])break;
+        size_t length=0u;
+        /* FatFs folds names before it compares them; a name outside ASCII
+         * leaves the map unknown rather than miss one f_stat would find. */
+        for(;name[length];length++) if((unsigned char)name[length]>=0x80u) known=false;
+        if(!known || length!=68u || name[64]!='.' || (name[65]|0x20)!='n' || (name[66]|0x20)!='v' ||
+           (name[67]|0x20)!='r')continue;
+        unsigned first=0u;bool hex=true;
+        for(unsigned i=0;i<64u;i++) {
+            const int nibble=native_repeat_nibble(name[i]);
+            if(nibble<0) {hex=false;break;}
+            if(i<4u)first=first<<4|(unsigned)nibble;
+        }
+        if(hex) {first>>=1;listed[first>>3]|=(uint8_t)(1u<<(first&7u));}
+    }
+    if(f_closedir(&dir)!=FR_OK)known=false;
+    if(known)native_repeat_listed=listed;
+    else free(listed);
+}
+static unsigned native_repeat_unlist(bool *listed) {
+    *listed=native_repeat_listed!=NULL;
+    free(native_repeat_listed);native_repeat_listed=NULL;
+    return native_repeat_skipped;
+}
+#endif
 static bool native_repeat_read(struct native_repeat_record *record,const uint8_t key[32],
     const uint8_t *boot,const struct kui_retail_manifest *map,const struct kui_runtime_image *package,
     bool dual,const struct kui_sha256_prefix *marks,const uint8_t image_hash[32],
     struct native_cache_workspace *work) {
+#if KUI_NATIVE_GMCACHE_LIST
+    if(native_repeat_listed) {
+        const unsigned bit=(unsigned)key[0]<<7|key[1]>>1;
+        if(!(native_repeat_listed[bit>>3]>>(bit&7u)&1u)) {
+            NATIVE_REPEAT_SKIPPED(key);++native_repeat_skipped;return false;
+        }
+    }
+#endif
     char path[120];native_repeat_path(path,key);
     if(!native_cache_read_bytes(path,record,sizeof(*record)) || memcmp(record->key,key,32u))return false;
     uint8_t seal[32];native_repeat_seal(record,seal);

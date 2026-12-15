@@ -84,7 +84,7 @@ test-ce-crc16-factoring:
 test-package-universal-loader:
 	python3 tests/test_package_universal_loader_test.py
 
-test-gui-launch-preparation: test-native-scan-index
+test-gui-launch-preparation: test-native-scan-index test-games-native-cache-k2
 	python3 tests/test_vmu_game_card_service.py
 	python3 tests/test_vmu_launch_history.py
 	python3 tests/test_frontend_job_fences.py
@@ -100,6 +100,24 @@ test-native-scan-index:
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude -DKUI_NATIVE_SCAN_INDEX=1 -DKUI_NATIVE_SCAN_INDEX_SHADOW=1 -DKUI_NATIVE_SCAN_INDEX_TEST=1 tests/test_native_scan_index.c src/core/native_scan_index.c -o build/test-native-scan-index-shadow
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-scan-index
 	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-scan-index-shadow
+
+# K2 (docs/kui-launch-prep-speed-spec.md 5, 9.5): the launch check's
+# fixture with K-UI's games_retail.o switches, without and with the GMCACHE
+# listing; with it, every name is still asked in order (a skipped name is
+# one the card lacks) and the K2 fixtures run.
+GMCACHE_LIST_FIXTURE_FLAGS := -DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 \
+    -DKUI_NATIVE_HEAP_V201=1 -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 \
+    -DKUI_NATIVE_PD107_DISCOVERY=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1 \
+    -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1 -DKUI_NATIVE_EARLY_P2_FORM2=1 \
+    -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1 -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_LATE_ROUTE_ALLOWED=1 \
+    -DKUI_NATIVE_ZERO_TAIL_MARKS=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT=1 -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+.PHONY: test-games-native-cache-k2
+test-games-native-cache-k2:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=0 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-rules
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -fno-pie -no-pie -Wl,--wrap=kui_sha256_update -Iinclude $(GMCACHE_LIST_FIXTURE_FLAGS) -DKUI_NATIVE_GMCACHE_LIST=1 tests/test_games_native_cache.c $(NATIVE_CACHE_SOURCES) src/core/hash.c src/core/data.c -o build/test-games-native-cache-k2
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-rules
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-games-native-cache-k2
 
 .PHONY: test-shared-game-launch
 test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start

@@ -124,7 +124,7 @@ typedef unsigned UINT;
 typedef unsigned FRESULT;
 enum {FR_OK,FR_NO_FILE,FR_NO_PATH,FR_EXIST,FR_DISK_ERR,FR_DENIED};
 enum {AM_DIR=16u,FA_READ=1u,FA_WRITE=2u,FA_CREATE_NEW=4u};
-typedef struct {size_t fsize;unsigned fattrib;} FILINFO;
+typedef struct {size_t fsize;unsigned fattrib;char fname[256];} FILINFO;
 typedef struct {unsigned node;size_t at;} FIL;
 struct fake_node {char path[128];uint8_t data[KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES+64u];size_t size;bool directory,exists;};
 static struct fake_node disk[20];
@@ -174,7 +174,17 @@ static struct {
      * them), and whether the builder was handed the pd 1.07 flag. */
     bool pd107,pd107_proof,pd107_seen,pd107_exit21,pd107_wrapper;
     unsigned gmcache_stats;char gmcache[16][120];bool gmcache_frozen;
+    /* K2: the names the listing answered without the card. */
+    unsigned gmcache_skipped;size_t gmcache_read_bytes;
 } io;
+/* K2's listing (docs/kui-launch-prep-speed-spec.md 5): how the fake folder
+ * answers, kept across launches. fold: f_stat and f_open compare names as
+ * FatFs does, ignoring ASCII case. */
+struct fake_dir {
+    unsigned open_error,close_error,fail_at,extra,name_count,opens,reads,closes;
+    const char *names[4];bool fold;
+};
+static struct fake_dir dirfx;
 void __real_kui_sha256_update(struct kui_sha256 *,const void *,size_t);
 void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t bytes) {
     uintptr_t at=(uintptr_t)data,first=(uintptr_t)io.runtime_boot;
@@ -185,9 +195,17 @@ void __wrap_kui_sha256_update(struct kui_sha256 *sha,const void *data,size_t byt
 }
 enum {FAIL_NONE,FAIL_OPEN,FAIL_WRITE,FAIL_SHORT,FAIL_SYNC,FAIL_CLOSE,FAIL_READBACK,FAIL_RENAME,FAIL_MKDIR,
     FAIL_BOOT_READ,FAIL_BOOT_CANCEL};
+static bool same_name(const char *a,const char *b) {
+    if(!dirfx.fold)return !strcmp(a,b);
+    for(;*a && *b;a++,b++) {
+        const char x=*a>='A' && *a<='Z'?(char)(*a+32):*a,y=*b>='A' && *b<='Z'?(char)(*b+32):*b;
+        if(x!=y)return false;
+    }
+    return *a==*b;
+}
 static int node_find(const char *path) {
     if(!strncmp(path,"0:/KUI/VMU",10u) && (!path[10] || path[10]=='/'))++io.vmu_path_lookups;
-    for(unsigned i=0;i<20u;i++) if(disk[i].exists && !strcmp(disk[i].path,path)) return (int)i;
+    for(unsigned i=0;i<20u;i++) if(disk[i].exists && same_name(disk[i].path,path)) return (int)i;
     return -1;
 }
 static unsigned node_add(const char *path,bool directory) {
@@ -205,7 +223,7 @@ static FRESULT f_stat(const char *path,FILINFO *out) {
         ++io.gmcache_stats;
     }
     int n=node_find(path);if(n<0) return FR_NO_FILE;
-    *out=(FILINFO){disk[n].size,disk[n].directory?AM_DIR:0u};return FR_OK;
+    *out=(FILINFO){.fsize=disk[n].size,.fattrib=disk[n].directory?AM_DIR:0u};return FR_OK;
 }
 static FRESULT f_open(FIL *f,const char *path,unsigned flags) {
     if((flags&FA_WRITE) && io.fail==FAIL_OPEN) return FR_DENIED;
@@ -220,6 +238,7 @@ static FRESULT f_read(FIL *f,void *out,UINT size,UINT *got) {
     if(io.fail==FAIL_READBACK && strstr(disk[f->node].path,".tmp")) {*got=0;return FR_DISK_ERR;}
     if(strstr(disk[f->node].path,".tmp") && io.cancel_when==6u) io.cancelled=true;
     size_t take=disk[f->node].size-f->at;if(take>size) take=size;
+    if(!strncmp(disk[f->node].path,"0:/KUI/GMCACHE/",15u))io.gmcache_read_bytes+=take;
     memcpy(out,disk[f->node].data+f->at,take);f->at+=take;*got=(UINT)take;return FR_OK;
 }
 static FRESULT f_write(FIL *f,const void *in,UINT size,UINT *put) {
@@ -257,6 +276,55 @@ static FRESULT f_rename(const char *from,const char *to) {
     if(io.cancel_when==8u) io.cancelled=true;
     return FR_OK;
 }
+#if defined(KUI_NATIVE_GMCACHE_LIST) && KUI_NATIVE_GMCACHE_LIST
+/* The folder's entries: the card's nodes directly under it, then dirfx's
+ * synthetic record names, then its own names. */
+typedef struct {unsigned at,extra,named;bool open;} DIR;
+static FRESULT f_opendir(DIR *dir,const char *path) {
+    CHECK(!strcmp(path,"0:/KUI/GMCACHE"));++dirfx.opens;
+    if(dirfx.open_error)return dirfx.open_error;
+    bool found=false;
+    for(unsigned i=0;i<20u;i++) if(disk[i].exists && (!strcmp(disk[i].path,path) ||
+        !strncmp(disk[i].path,"0:/KUI/GMCACHE/",15u)))found=true;
+    if(!found && !dirfx.extra && !dirfx.name_count)return FR_NO_PATH;
+    *dir=(DIR){0u,0u,0u,true};return FR_OK;
+}
+static FRESULT f_readdir(DIR *dir,FILINFO *info) {
+    CHECK(dir->open);++dirfx.reads;
+    if(dirfx.fail_at && dirfx.reads==dirfx.fail_at)return FR_DISK_ERR;
+    memset(info,0,sizeof(*info));
+    for(;dir->at<20u;dir->at++) {
+        const struct fake_node *node=&disk[dir->at];
+        if(!node->exists || strncmp(node->path,"0:/KUI/GMCACHE/",15u) || strchr(node->path+15,'/'))continue;
+        snprintf(info->fname,sizeof(info->fname),"%s",node->path+15);
+        info->fsize=node->size;info->fattrib=node->directory?AM_DIR:0u;dir->at++;return FR_OK;
+    }
+    if(dir->extra<dirfx.extra) {
+        /* A record name no launch asks for: 64 hex digits from a counter. */
+        uint32_t x=0x9e3779b9u*(++dir->extra);
+        for(unsigned i=0;i<64u;i++) {x=x*1664525u+1013904223u;info->fname[i]="0123456789abcdef"[x>>28];}
+        memcpy(info->fname+64,".nvr",5u);info->fsize=KUI_VMU_NATIVE_RESOLUTION_CACHE_BYTES;return FR_OK;
+    }
+    if(dir->named<dirfx.name_count)snprintf(info->fname,sizeof(info->fname),"%s",dirfx.names[dir->named++]);
+    return FR_OK;
+}
+static FRESULT f_closedir(DIR *dir) {
+    CHECK(dir->open);dir->open=false;++dirfx.closes;return dirfx.close_error;
+}
+/* A name the listing answered: f_stat would not have found it. */
+static void fixture_repeat_skipped(const uint8_t key[32]) {
+    char path[120],hex[65];
+    for(unsigned i=0;i<32u;i++)snprintf(hex+2u*i,3u,"%02x",key[i]);
+    snprintf(path,sizeof(path),"0:/KUI/GMCACHE/%s.nvr",hex);
+    CHECK(node_find(path)<0);
+    if(!io.gmcache_frozen) {
+        if(io.gmcache_stats<16u)snprintf(io.gmcache[io.gmcache_stats],sizeof(io.gmcache[0]),"%s",path);
+        ++io.gmcache_stats;
+    }
+    ++io.gmcache_skipped;
+}
+#define NATIVE_REPEAT_SKIPPED(key) fixture_repeat_skipped(key)
+#endif
 enum kui_game_result kui_game_image_read(const struct kui_game_image *image,uint32_t lba,
     unsigned count,enum kui_game_sector_format format,void *out,size_t capacity) {
     (void)image;CHECK(lba>=100u && count && format==KUI_GAME_SECTOR_MODE1 && capacity==(size_t)count*2048u);
@@ -3046,6 +3114,144 @@ static void advisory_alias_publication_faults(void) {
     }
     puts("PASS actual advisory alias publisher: nested path, temporary/sync/exact readback/rename, every I/O failure and cancellation boundary; no partial final record");
 }
+#if defined(KUI_NATIVE_GMCACHE_LIST) && KUI_NATIVE_GMCACHE_LIST && KUI_NATIVE_EXIT_RULES
+/* K2 (docs/kui-launch-prep-speed-spec.md 5, 9.5): each card launches twice
+ * from the same state, once with the map unknown (the listing fails: today's
+ * I/O) and once with the listing. Same result, names asked in order, card
+ * opens and bytes read, log, seed and card after; the listing only drops
+ * f_stat calls for names the card does not have. */
+struct k2_outcome {
+    enum native_cache_result result;unsigned names,skipped,stats,opens,closed,builds,replays;size_t read_bytes;
+    char gmcache[16][120];char log[sizeof(log_text)];uint8_t module[sizeof(module)];struct fake_node disk[20];
+};
+static struct k2_outcome k2_today,k2_listed;static struct fake_node k2_start[20];static unsigned k2_skip;
+static void k2_run(struct k2_outcome *out,const uint8_t *boot,size_t bytes) {
+    /* proof_launch's launch, with the card's I/O taken before the record is
+     * published. */
+    memcpy(disk,k2_start,sizeof(disk));
+    memset(&io,0,sizeof(io));io.boot=boot;io.bytes=bytes;io.authored_resolution=true;
+    io.proof_family=KUI_VMU_NATIVE_EXIT_FAMILY;
+    memcpy(module,before,sizeof(module));log_used=0u;log_text[0]=0;
+    struct native_repeat_record *pending=NULL;bool standalone=false;
+    struct native_cache_source_proof proof={0};
+    out->result=native_cache_prepare_repeat(&game,&map,true,map.reader,false,
+        &package,"/Games/Proof",false,logger,cancelled,&proof,&standalone,&pending);
+    CHECK(io.reads==1u && proof.complete && io.opens==io.closed && !standalone && !io.writes);
+    out->names=io.gmcache_stats;out->skipped=io.gmcache_skipped;out->stats=io.stats;
+    out->opens=io.opens;out->closed=io.closed;out->builds=io.builds;out->replays=io.replays;
+    out->read_bytes=io.gmcache_read_bytes;memcpy(out->gmcache,io.gmcache,sizeof(out->gmcache));
+    memcpy(out->module,module,sizeof(out->module));
+    if(pending) {native_repeat_publish(pending,logger,cancelled);free(pending);}
+    memcpy(out->log,log_text,sizeof(out->log));memcpy(out->disk,disk,sizeof(out->disk));
+}
+/* Returns the names the listing skipped. */
+static unsigned k2_case(const uint8_t *boot,size_t bytes,const struct fake_dir *fx) {
+    dirfx=*fx;dirfx.open_error=FR_DISK_ERR;k2_run(&k2_today,boot,bytes);
+    CHECK(dirfx.opens==1u && !dirfx.reads && !dirfx.closes && !k2_today.skipped);
+    dirfx=*fx;k2_run(&k2_listed,boot,bytes);
+    CHECK(dirfx.opens==1u && dirfx.closes==(fx->open_error?0u:dirfx.reads?1u:0u));
+    const struct k2_outcome *a=&k2_today,*b=&k2_listed;
+    CHECK(a->result==b->result && a->names==b->names && a->names>1u && a->names<=16u);
+    CHECK(!memcmp(a->gmcache,b->gmcache,sizeof(a->gmcache)));
+    CHECK(a->opens==b->opens && a->closed==b->closed && a->read_bytes==b->read_bytes);
+    CHECK(a->builds==b->builds && a->replays==b->replays && !strcmp(a->log,b->log));
+    CHECK(!memcmp(a->module,b->module,sizeof(a->module)) && !memcmp(a->disk,b->disk,sizeof(a->disk)));
+    CHECK(a->stats==b->stats+b->skipped && b->skipped<b->names+1u);
+    return b->skipped;
+}
+static void k2_tests(void) {
+    uint8_t boot[1024];for(unsigned i=0;i<sizeof(boot);i++)boot[i]=(uint8_t)(i*17u+1u);
+    const uint32_t all=63u;test_kui_exit_rule_bits=all;test_kui_data_word_proof=true;
+    rule_module(boot,sizeof(boot),true,all);
+    const struct fake_dir plain={0};
+    /* No folder: every name answered absent without the card; the first
+     * launch builds and stores its record. */
+    memset(disk,0,sizeof(disk));memcpy(k2_start,disk,sizeof(disk));
+    k2_skip=k2_case(boot,sizeof(boot),&plain);CHECK(k2_skip==k2_listed.names && k2_listed.result==NATIVE_CACHE_READY);
+    CHECK(k2_listed.builds==1u && !k2_listed.replays && !k2_listed.opens);
+    const unsigned first_names=k2_listed.names;char asked[120];strcpy(asked,k2_listed.gmcache[0]);
+    struct fake_node stored[20];memcpy(stored,k2_listed.disk,sizeof(stored));
+    memcpy(disk,stored,sizeof(disk));CHECK(stored_count()==1u);
+    unsigned record=20u;
+    for(unsigned i=0;i<20u;i++)if(stored[i].exists && !stored[i].directory &&
+        !strncmp(stored[i].path,"0:/KUI/GMCACHE/",15u))record=i;
+    CHECK(record<20u);
+    /* An empty folder. */
+    memset(disk,0,sizeof(disk));(void)node_add("0:/KUI/GMCACHE",true);memcpy(k2_start,disk,sizeof(disk));
+    k2_skip=k2_case(boot,sizeof(boot),&plain);CHECK(k2_skip==first_names);
+    /* Entries that are not record names are ignored. */
+    {
+        struct fake_dir fx=plain;fx.name_count=4u;
+        fx.names[0]="readme.txt";fx.names[1]="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.nvr";
+        fx.names[2]="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdefg.nvr";
+        fx.names[3]="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.nvr.tmp";
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip==first_names);
+    }
+    /* The record stored: a hit, with the same opens and bytes; only the
+     * names before it that the card lacks are skipped. */
+    memcpy(k2_start,stored,sizeof(stored));
+    k2_skip=k2_case(boot,sizeof(boot),&plain);CHECK(k2_skip==k2_listed.names-1u);
+    CHECK(k2_listed.result==NATIVE_CACHE_READY && k2_listed.replays==1u && !k2_listed.builds && k2_listed.read_bytes);
+    /* Upper-case names: FatFs finds them, and so does the listing. */
+    {
+        memcpy(k2_start,stored,sizeof(stored));
+        for(char *c=k2_start[record].path+15;*c && *c!='.';c++)if(*c>='a' && *c<='f')*c=(char)(*c-32);
+        char *nvr=strstr(k2_start[record].path,".nvr");CHECK(nvr);memcpy(nvr,".NVR",4u);
+        struct fake_dir fx=plain;fx.fold=true;
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip==k2_listed.names-1u);
+        CHECK(k2_listed.replays==1u && !k2_listed.builds);
+        fx.fold=false;(void)k2_case(boot,sizeof(boot),&fx);CHECK(k2_listed.builds==1u);
+    }
+    /* A directory named like the record: asked, refused as today. */
+    memcpy(k2_start,stored,sizeof(stored));k2_start[record].directory=true;k2_start[record].size=0u;
+    k2_skip=k2_case(boot,sizeof(boot),&plain);CHECK(k2_skip==first_names-1u && k2_listed.builds==1u && !k2_listed.replays);
+    /* A record of the wrong size: asked, refused as today. */
+    memcpy(k2_start,stored,sizeof(stored));k2_start[record].size--;
+    k2_skip=k2_case(boot,sizeof(boot),&plain);CHECK(k2_skip==first_names-1u && k2_listed.builds==1u && !k2_listed.replays);
+    /* A name outside ASCII, a listing that fails midway, a close that fails:
+     * the map is unknown and every name is asked as today. */
+    {
+        memcpy(k2_start,stored,sizeof(stored));
+        struct fake_dir fx=plain;fx.name_count=1u;fx.names[0]="\xc3\xa9t\xc3\xa9.nvr";
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(!k2_skip && k2_listed.replays==1u);
+        fx=plain;fx.extra=5u;fx.fail_at=3u;
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(!k2_skip && k2_listed.replays==1u);
+        fx=plain;fx.close_error=FR_DISK_ERR;
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(!k2_skip && k2_listed.replays==1u);
+        memcpy(k2_start,stored,sizeof(stored));k2_start[record].exists=false;
+        fx=plain;fx.extra=5u;fx.fail_at=1u;
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(!k2_skip && k2_listed.builds==1u);
+    }
+    /* 1,000 other records: the same answers, on the first launch and the hit. */
+    {
+        struct fake_dir fx=plain;fx.extra=1000u;
+        memset(disk,0,sizeof(disk));memcpy(k2_start,disk,sizeof(disk));
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip<=first_names && k2_listed.builds==1u && dirfx.reads==1001u);
+        memcpy(k2_start,stored,sizeof(stored));
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip<k2_listed.names && k2_listed.replays==1u);
+    }
+    /* A false hit: a name that shares an asked name's first 15 bits. That
+     * name is asked of the card, which does not have it, as today. */
+    {
+        static char near[80];CHECK(strlen(asked)==15u+68u);strcpy(near,asked+15);
+        near[63]=near[63]=='0'?'1':'0';
+        struct fake_dir fx=plain;fx.name_count=1u;fx.names[0]=near;
+        memset(disk,0,sizeof(disk));memcpy(k2_start,disk,sizeof(disk));
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip==first_names-1u && !strcmp(k2_listed.gmcache[0],asked));
+        near[3]^=1;
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip==first_names-1u);
+        near[3]^=1;near[2]=near[2]=='0'?'1':'0';
+        k2_skip=k2_case(boot,sizeof(boot),&fx);CHECK(k2_skip==first_names);
+    }
+    /* Virtual VMU On asks one name: no listing. */
+    dirfx=plain;memcpy(disk,stored,sizeof(stored));
+    (void)proof_launch(boot,sizeof(boot),KUI_VMU_NATIVE_EXIT_FAMILY,true,0u);
+    CHECK(!dirfx.opens && !io.gmcache_skipped);
+    memset(&dirfx,0,sizeof(dirfx));
+    test_kui_exit_rule_bits=0u;
+    puts("PASS K2's GMCACHE listing: no folder, an empty one, other entries, a hit, upper-case names, a directory named like a key, a wrong size, a non-ASCII name, a listing or close that fails, 1,000 entries and a false hit each give today's answers, names, opens, bytes, log, seed and card; only absent names skip f_stat; one-name routes do not list");
+}
+#endif
 int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
     CHECK(argc>=1 && argc<=4);codec_and_trust_tests();gates_and_hits();dual_gates_and_hits();
     fixed_arena_needs_dual();arena_needs_compact_dual();pool_placement_tests();pool_size_tests();unsupported_tests();large_program_tests();
@@ -3054,6 +3260,9 @@ int KUI_GAMES_NATIVE_CACHE_TEST_MAIN(int argc,char **argv) {
 #if KUI_NATIVE_EXIT_RULES
     exit_rule_tests();
     data_word_tests();
+#if defined(KUI_NATIVE_GMCACHE_LIST) && KUI_NATIVE_GMCACHE_LIST
+    k2_tests();
+#endif
     start_row_tests();
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
     zero_tail_tests();
