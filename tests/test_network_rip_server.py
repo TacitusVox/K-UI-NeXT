@@ -238,6 +238,30 @@ class NetworkRipServerTests(unittest.TestCase):
         self.assertEqual(second.request(server.READ, 100, 1)[1], payload[:512])
         second.request(server.CLOSE)
 
+    def test_only_the_authenticated_gap_between_frames_uses_the_idle_timeout(self):
+        # Model a slow optical identification followed by a fragmented READ.
+        # After even one byte arrives, the entire frame shares one deadline.
+        frame = encode(server.READ, 1, 2, self.key, 100, 1)
+        sock = mock.Mock()
+        sock.recv.side_effect = [frame[:1], frame[1:48], frame[48:]]
+        with mock.patch.object(server.time, "monotonic", side_effect=[100, 101, 104]):
+            self.assertEqual(server._recv_frame(sock, self.key, 1, 2, False), (server.READ, 100, 1, b""))
+        self.assertGreater(server.IDLE_TIMEOUT, server.TIMEOUT)
+        self.assertEqual(sock.settimeout.call_args_list,
+                         [mock.call(server.IDLE_TIMEOUT), mock.call(server.TIMEOUT - 1), mock.call(server.TIMEOUT - 4)])
+
+        # Authentication and stalled partial requests still time out promptly.
+        for authenticating in (True, False):
+            sock = mock.Mock()
+            sock.recv.side_effect = [frame[:1]]
+            with mock.patch.object(server.time, "monotonic", side_effect=[0, 0, server.TIMEOUT]), \
+                    self.assertRaises(TimeoutError):
+                if not authenticating:
+                    sock.recv.side_effect = [frame[:1], frame[1:2]]
+                server._recv_frame(sock, self.key, 1, 2, authenticating)
+            if authenticating:
+                sock.settimeout.assert_called_once_with(server.TIMEOUT)
+
     def test_wrong_key_and_wrong_nonce_cannot_authenticate(self):
         session = self.start()
         self.rejected(session, encode(server.AUTH, session.session, 1, bytes([7]) * 32,

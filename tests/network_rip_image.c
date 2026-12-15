@@ -25,5 +25,6 @@ int main(int argc,char **argv){
     }
     int result=local_fixture_main(argc-3,argv+3);
     assert(f_mount(NULL,"0:",0)==FR_OK);kui_media_set(NULL);kui_network_rip_close(&remote_client);
+    assert(!kui_network_rip_problem(&remote_client)[0]);
     return result;
 }

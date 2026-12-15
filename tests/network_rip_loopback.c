@@ -34,11 +34,11 @@ int main(int argc,char **argv){
     assert(!media.write(media.ctx,10,40,write));assert(!media.sync(media.ctx));
     memset(read,0,sizeof(read));assert(!media.read(media.ctx,10,40,read)&&!memcmp(read,write,sizeof(read)));
     assert(media.read(media.ctx,0,0,read));assert(media.write(media.ctx,UINT32_MAX,2,write));assert(client->live);
-    kui_network_rip_close(client);assert(!client->live&&!client->connected);
+    kui_network_rip_close(client);assert(!client->live&&!client->connected&&!client->problem[0]);
     for(size_t i=0;i<sizeof(client->config.key);i++)assert(!client->config.key[i]);
     assert(kui_network_rip_open(client,&net,0,&config,&hooks));kui_network_rip_media(client,&media);
     assert(!media.read(media.ctx,10,40,read)&&!memcmp(read,write,sizeof(read)));
-    kui_network_rip_close(client);free(client);
+    kui_network_rip_close(client);assert(!client->problem[0]);free(client);
     if(bba){kui_bba_sockets_end(&net);puts("PASS BBA authenticated remote I/O, sync and reconnect");return 0;}
     puts("PASS fragmented authenticated remote random I/O, sync and reconnect");return 0;
 }

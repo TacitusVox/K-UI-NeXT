@@ -87,7 +87,38 @@ static struct kui_capture_network *start_session(void){
     struct kui_net_ports ports={.w5500=&wired_port,.wifi=&wifi_port,.bba=&bba_port};struct kui_network_rip_config cfg=config();char why[128];
     struct kui_capture_network *s=kui_capture_network_start(&ports,&cfg,record_log,stop_fn,NULL,why);assert(s&&!why[0]&&registered.blocks&&registered.blocks(registered.ctx)==1000);return s;
 }
-static void finish(struct kui_capture_network *s){m.stop=true;assert(!kui_capture_network_end(s));assert(!registered.blocks&&!registered.ctx);}
+static void finish(struct kui_capture_network *s){m.send_fail=true;assert(!kui_capture_network_end(s));assert(!registered.blocks&&!registered.ctx);}
+static void safe_stop(void){
+    static const char sync_after_write[]=
+        "4b4e5231010501003412000000000000030000000000000000000000000000000000000000000000da9d4bee00000000"
+        "e83ed2ab3f9241c7468173d0112ee3c58da2cc848db5d2cc33554564631c3413";
+    static const char close_after_write[]=
+        "4b4e52310106010034120000000000000400000000000000000000000000000000000000000000004294ea9f00000000"
+        "e2659a46dd588e9ff88cdd866200c3f8d246610f0a4be3d1fe208cdba46ee313";
+    struct kui_net_ports ports={.w5500=&wired_port};
+    struct kui_network_rip_config cfg=config();
+    char why[128];
+    reset();m.stop=true;
+    assert(!kui_capture_network_start(&ports,&cfg,NULL,stop_fn,NULL,why));
+    assert(strstr(why,"stopped") && !m.written && !registered.ctx);
+
+    for(unsigned stalled=0;stalled<=1;++stalled){
+        reset();
+        m.length=0;
+        append(challenge);append(authenticated);append(wrote_8);append(sync_after_write);
+        if(!stalled)append(close_after_write);
+        struct kui_capture_network *s=start_session();
+        /* Stop is already latched when capture commits its final prefix. */
+        m.stop=true;
+        uint8_t checkpoint[4096]={0};
+        assert(!registered.write(registered.ctx,10,8,checkpoint));
+        m.now=KUI_NETWORK_RIP_TIMEOUT_MS-2;
+        assert(kui_capture_network_end(s)==!stalled);
+        assert(!registered.ctx && m.closes==1 && m.at==m.length);
+        if(stalled)assert(m.now==KUI_NETWORK_RIP_TIMEOUT_MS && strstr(last_log,"timed out during Stop"));
+    }
+    puts("PASS Stop cancels setup but allows a bounded checkpoint, SYNC and CLOSE");
+}
 static void final_close(void){
     assert(kui_capture_network_end(NULL));
     reset();append(closed);struct kui_capture_network *s=start_session();
@@ -132,6 +163,7 @@ int main(void){
     expansion_sessions();
     file_configuration();
     final_close();
+    safe_stop();
     reset();struct kui_capture_network *s=start_session();assert(!wifi_steps);m.now=1800000;assert(!registered.sync(registered.ctx)&&renews==1);finish(s);assert(wired_end==1&&!wifi_end);
     reset();s=start_session();m.now=3600000;assert(registered.sync(registered.ctx)&&strstr(kui_capture_network_problem(s),"expired"));finish(s);assert(wired_end==1);
     for(unsigned mode=1;mode<=3;mode++){
