@@ -1,0 +1,33 @@
+# package verify: KUI-CD-Music-f1later2b-14DEC2026-2035-CST-fdec3387be2a-9d30e9155a1e.zip
+zip sha256 0422b0541fd8dc2a09cc0acbe9ce8f02d494161547708563e288ac2e8c9233bb, 11954939 bytes
+entries 10
+  README.txt 10411
+  INVENTORY.json 7480
+  KUI/boot.kui 3906576
+  KUI/runtime.kui 3906576
+  KUI/apps/games/retail-native-cdda.kui 377272
+  KUI/SURVEY/STREAM.TXT 154112
+  CONTROL/KUI/boot.kui 3897980
+  CONTROL/KUI/runtime.kui 3897980
+  CONTROL/KUI/apps/games/retail-native-cdda.kui 376232
+  SHA256SUMS.txt 800
+sha256sum -c:
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/boot.kui: OK
+CONTROL/KUI/runtime.kui: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+files on disk: 10 (SHA256SUMS lists 9 + itself)
+KUI/boot.kui = KUI/runtime.kui
+CONTROL boot = runtime
+KUI/runtime.kui: fdec3387be2a 3906512 61cf2061
+KUI/apps/games/retail-native-cdda.kui: 9d30e9155a1e 377208 aa7728d9
+CONTROL/KUI/runtime.kui: 24e67e824a4c 3897916 ae031f93
+CONTROL/KUI/apps/games/retail-native-cdda.kui: 75805fbde542 376168 f3dc12c1
+model names in text files: README.txt:0 INVENTORY.json:0 SHA256SUMS.txt:0 
+kup/bank/activation/selection files: 0
+INVENTORY.json parses

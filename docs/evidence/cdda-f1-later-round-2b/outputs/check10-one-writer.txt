@@ -1,0 +1,25 @@
+the block's words (include/kui/native_heap_restart.h, under the switch): slot pr begin_cell begin_copy_cell resume allocate release count armed pr2 bytes_cell pr3
+stores to the block's words:
+  src/loader/native_heap_restart_stage.inc:284 slot: k->slot=slot;k->pr=pr;
+  src/loader/native_heap_restart_stage.inc:284 pr: k->slot=slot;k->pr=pr;
+  src/loader/native_heap_restart_stage.inc:285 begin_cell: k->begin_cell=native_heap.begin_cell;k->begin_copy_cell=native_heap.begin_copy_cell;
+  src/loader/native_heap_restart_stage.inc:285 begin_copy_cell: k->begin_cell=native_heap.begin_cell;k->begin_copy_cell=native_heap.begin_copy_cell;
+  src/loader/native_heap_restart_stage.inc:286 resume: k->resume=init+12u;k->allocate=native_heap.allocate;k->release=native_heap.release;
+  src/loader/native_heap_restart_stage.inc:286 allocate: k->resume=init+12u;k->allocate=native_heap.allocate;k->release=native_heap.release;
+  src/loader/native_heap_restart_stage.inc:286 release: k->resume=init+12u;k->allocate=native_heap.allocate;k->release=native_heap.release;
+  src/loader/native_heap_restart_stage.inc:287 count: k->count=0u;k->armed=0u;
+  src/loader/native_heap_restart_stage.inc:287 armed: k->count=0u;k->armed=0u;
+  src/loader/native_heap_restart_stage.inc:289 pr2: k->pr2=pr2;
+  src/loader/native_heap_restart_stage.inc:294 bytes_cell: k->bytes_cell=native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32?native_heap.bytes_cell:0u;
+  src/loader/native_heap_restart_stage.inc:295 pr3: k->pr3=pr3?pr3:pr;
+  src/loader/native_heap_restart_worker.inc:100 armed: k->armed=l->payload;return 0u;
+  src/loader/native_heap_restart_worker.inc:123 count: k->count++;return 0u;
+  src/loader/native_heap_restart_worker.inc:149 armed: k->armed=0u;return true;
+the stage's stores all in native_restart_bind: yes; each word once: yes; words: slot pr begin_cell begin_copy_cell resume allocate release count armed pr2 bytes_cell pr3
+the bind's pointers to the block: 1
+the worker's stores: armed count
+the stage calls the bind before arming the worker, and the install after: yes
+the handler's stores into the block: 0
+the reader build's compile lines with -DKUI_NATIVE_HEAP_RESTART_DIRECT=1: 51 (data.o entry_asm.o hash.o leftover_clear_asm.o minic.o mode1_erasure.o native_fault_capture_hooks.o native_loader_timeline.o native_passive_exports.o native_passive_hooks.o native_ra_aux_entry.o native_readahead_aux.o native_readahead_cache.o native_return_hardware.o native_sdk_coherence_hooks.o native_trace_hooks.o native_worker_call.o preclear_tail_asm.o retail_cursor.o retail_display.o retail_image.o sci_sd_storage.o sd_reader.o stage_asm.o toy_cdda_card.o toy_cdda_output.o toy_cdda_player.o toy_return_hardware.o toy_wire_stream.o vmu_backing.o vmu_durable.o vmu_emulation.o vmu_image.o vmu_native_fault_capture.o vmu_native_heap.o vmu_native_layout.o vmu_native_lifetime.o vmu_native_live.o vmu_native_passive.o vmu_native_patch.o vmu_native_profile.o vmu_native_runtime.o vmu_native_sdk_coherence.o vmu_native_trace.o vmu_readonly.o vmu_readonly_overlay.o vmu_store.o vmu_volatile_chain.o)
+files naming TOY_HEAP_DIRECT=1 or -DKUI_NATIVE_HEAP_RESTART_DIRECT=1: Makefile.dc, Makefile.vmu-native-toy-suite, docs/evidence/cdda-f1-later-round-2b-amend/check4.sh, docs/evidence/cdda-f1-later-round-2b-amend/lock_r2b_amend.sh, docs/evidence/cdda-f1-later-round-2b-amend/step0.sh, docs/evidence/cdda-f1-later-round-2b-spec/lock_r2b.sh
+PASS one writer of the block; the flag on this reader's recipe only

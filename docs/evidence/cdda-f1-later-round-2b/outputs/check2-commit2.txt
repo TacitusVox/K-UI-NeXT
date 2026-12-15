@@ -1,0 +1,13 @@
+# at 9d30e9155a1eca0836e41ff4979c87953ec21c72 (worktree changes: 0); base 92923eefe2c9d79da8f9f4d6e91ba721541768a9
+off build:  b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+recorded:   b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+PASS switch off: byte-identical to 75805fbde542
+reader compile lines for vmu_native_heap.c and vmu_native_resolution_cache.c in the off build: 3
+compile lines in all (reader and K-UI): 6
+  src/core/vmu_native_heap.c -> build/r2b-off/native/src/core/vmu_native_heap.o: equal (55936 bytes)
+  src/core/vmu_native_heap.c -> build/r2b-off/stage/src/core/vmu_native_heap.o: equal (57097 bytes)
+  src/core/vmu_native_resolution_cache.c -> build/r2b-off/stage/src/core/vmu_native_resolution_cache.o: equal (40984 bytes)
+  src/core/vmu_native_resolution_cache.c -> build/dc/src/core/vmu_native_resolution_cache.o: equal (56444 bytes)
+  src/core/vmu_native_heap.c -> build/dc/src/core/vmu_native_heap.o: equal (79173 bytes)
+  src/apps/games_retail.c -> build/dc/src/apps/games_retail.o: equal (424372 bytes)
+PASS preprocessed without the switch: equal to the base's in 6 of 6

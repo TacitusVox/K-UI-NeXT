@@ -1,0 +1,64 @@
+== 1018 (excused load 8c01568a)
+bytes 840576 discover 1
+allocator 1: family 3 layout 2 initializer 8c0b168c allocate 8c0b173a release 8c0b17ec
+  begin_cell 8cb7f4b8 begin_copy_cell 8cb7f4c0 bytes_cell 8cb7f4bc sentinel 8cb7f494 cursor_cell 8cb7f4b4
+slot 8c0156b8 holds 8c0b168c
+  aligned words naming the slot: 0
+  PC-relative load at 8c0155f8 into r2
+  PC-relative load at 8c01568a into r3
+  call_discover, nothing excused      0
+  call_discover, the named load excused  1  load 8c0155f8 call 8c015604 return 8c015608 pool 8cbd0020 + 0042ffe0
+== 1019 (excused load 8c01550a)
+bytes 815104 discover 1
+allocator 1: family 3 layout 2 initializer 8c0ab30c allocate 8c0ab3ba release 8c0ab46c
+  begin_cell 8cb77ab8 begin_copy_cell 8cb77ac0 bytes_cell 8cb77abc sentinel 8cb77a94 cursor_cell 8cb77ab4
+slot 8c015538 holds 8c0ab30c
+  aligned words naming the slot: 0
+  PC-relative load at 8c015478 into r2
+  PC-relative load at 8c01550a into r3
+  call_discover, nothing excused      0
+  call_discover, the named load excused  1  load 8c015478 call 8c015484 return 8c015488 pool 8cbc8620 + 004379e0
+== 169
+bytes 1232256 discover -2
+allocator 1: family 3 layout 2 initializer 8c0a2188 allocate 8c0a2236 release 8c0a22e8
+  begin_cell 8c16e528 begin_copy_cell 8c16e530 bytes_cell 8c16e52c sentinel 8c16e504 cursor_cell 8c16e524
+slot 8c063298 holds 8c0a2188
+  aligned words naming the slot: 0
+  PC-relative load at 8c063212 into r3
+  call_discover, nothing excused      1  load 8c063212 call 8c06321c return 8c063220 pool 8c1c3ea0 + 00e3c160
+slot 8c0633a4 holds 8c0a2188
+  aligned words naming the slot: 0
+  PC-relative load at 8c063348 into r3
+  call_discover, nothing excused      1  load 8c063348 call 8c063352 return 8c063356 pool 8c1c3ea0 + 00e3c160
+== 170
+bytes 1360672 discover -2
+allocator 1: family 3 layout 2 initializer 8c0c1008 allocate 8c0c10b6 release 8c0c1168
+  begin_cell 8c19bb68 begin_copy_cell 8c19bb70 bytes_cell 8c19bb6c sentinel 8c19bb44 cursor_cell 8c19bb64
+slot 8c07bb58 holds 8c0c1008
+  aligned words naming the slot: 0
+  PC-relative load at 8c07bad2 into r3
+  call_discover, nothing excused      1  load 8c07bad2 call 8c07badc return 8c07bae0 pool 8c1f1540 + 00e0eac0
+slot 8c07bc64 holds 8c0c1008
+  aligned words naming the slot: 0
+  PC-relative load at 8c07bc08 into r3
+  call_discover, nothing excused      1  load 8c07bc08 call 8c07bc12 return 8c07bc16 pool 8c1f1540 + 00e0eac0
+== 1018
+bytes 840576 plain 1 family 7 count 2
+rules (bits 3ff) 0 family 0
+proof (no bit) 1 family 7
+proof (bits 3ff) 0 family 0
+== 1019
+bytes 815104 plain 1 family 7 count 2
+rules (bits 3ff) 0 family 0
+proof (no bit) 1 family 7
+proof (bits 3ff) 0 family 0
+== 169
+bytes 1232256 plain 1 family 7 count 2
+rules (bits 3ff) 0 family 0
+proof (no bit) 1 family 7
+proof (bits 3ff) 0 family 0
+== 170
+bytes 1360672 plain 0 family 0 count 0
+rules (bits 3ff) 0 family 0
+proof (no bit) 0 family 0
+proof (bits 3ff) 0 family 0

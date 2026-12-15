@@ -1,0 +1,5 @@
+# check 2 at commit 1 (18320d3c): A1's recipe without TOY_HEAP_DIRECT, label 75805fbde542 (build.sh off)
+# expected (A1, docs/evidence/cdda-disc-check-a1): b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  build/r2b-off/retail-toy-test-105.kui
+b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  docs/evidence/cdda-disc-check-a1/retail-native-cdda-75805fbde542.kui
+PASS: identical bytes
