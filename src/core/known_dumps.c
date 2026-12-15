@@ -32,12 +32,6 @@ static void trim_line(char *line) {
     size_t n = strlen(line);
     while(n && (line[n - 1] == '\r' || line[n - 1] == '\n')) line[--n] = 0;
 }
-static const struct kui_known_track *find_track(const struct kui_known_track *tracks,
-                                                unsigned count, uint32_t number) {
-    for(unsigned i = 0; i < count; ++i) if(tracks[i].number == number) return &tracks[i];
-    return NULL;
-}
-
 /* How well one catalogue entry matches, as a grade plus a rank for choosing
  * between entries of the same grade (more exact tracks wins). Rank 0 means no
  * useful match. The ladder is the one the earlier GD Ripper used, unchanged. */
@@ -111,7 +105,15 @@ enum kui_known_result kui_known_search(kui_known_line_fn next, void *ctx,
     if(!next(ctx, line, sizeof(line))) return KUI_KNOWN_ERROR;
     trim_line(line);
     if(strcmp(line, DB_HEADER)) return KUI_KNOWN_ERROR;   /* not a catalogue we know how to read */
-    for(unsigned i = 0; i < count; ++i) if(tracks[i].data) ++local_data;
+    /* Catalogue track numbers need not be sequential. Index the local
+     * tracks once instead of rescanning them for every catalogue row. */
+    uint8_t index[MAX_TRACKS + 1] = {0};
+    for(unsigned i = 0; i < count; ++i) {
+        uint32_t number = tracks[i].number;
+        if(!number || number > MAX_TRACKS || index[number]) return KUI_KNOWN_ERROR;
+        index[number] = (uint8_t)(i + 1);
+        if(tracks[i].data) ++local_data;
+    }
     memset(&cand, 0, sizeof(cand));
     memset(&best, 0, sizeof(best));
     best.result = KUI_KNOWN_NO_MATCH;
@@ -144,8 +146,8 @@ enum kui_known_result kui_known_search(kui_known_line_fn next, void *ctx,
             }
             cand.listed[number] = true;
             ++cand.seen;
-            track = find_track(tracks, count, (uint32_t)number);
-            if(!track) continue;
+            if(!index[number]) continue;
+            track = &tracks[index[number] - 1];
             if(track->data) ++cand.data_represented;
             if(track->bytes == size && track->crc32 == crc) {
                 ++cand.exact;
