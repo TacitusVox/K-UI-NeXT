@@ -128,6 +128,26 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, fix A1: Dave Mirra on the console 15 December, 75805fbde542 with K-UI 24e67e824a4c, 2026-12-15
+
+Four slots from the CD music reader `75805fbde542`, K-UI `24e67e824a4c`
+unchanged ([delivery](cdda-disc-check-a1-delivery.md),
+[console evidence](evidence/cdda-disc-check-a1/console-2026-12-15/README.md)).
+With CD music On, Background New (X) and Virtual VMU Off, the reader leaves
+the game's BIOS disc check (and the early pair's head) unhooked under
+`TOY_DISC_CHECK_PASS`. **Dave Mirra Freestyle BMX (PAL and US) went past
+their start with no page and played with CD music** (92.1 s and 115.4 s,
+none dry; `CD RL ST` 1). Controls Suzuki Alstare (US disc, not the PAL the
+README named) and F1 Racing Championship (PAL) played as in round 3 (32.0 s
+and 58.9 s, none dry; the reader's heartbeat costs equal round 3's). The
+owner found the input lag "a bit better... still noticeable but games are
+playable now" (not measured; nothing in A1 aims at it) and Dave Mirra's
+launch still slow into and out of the bootstrap (the zero-tail cost, fixes
+S1 to S4 not built). Not run: the games' own exit, saves. The owner: "Accept
+Dave Mirra". **The CD music reader `75805fbde542` with K-UI `24e67e824a4c`
+is accepted for Dave Mirra ×2; Suzuki ×2 and F1 Racing Championship keep
+their round 3 acceptance and played again on it.**
+
 ## K-UI, F-1 later kinds round 3: Suzuki and F1 Racing Championship on the console 14 December, 24e67e824a4c with 40a75f064390, 2026-12-14
 
 Seven slots from the CD music reader `40a75f064390`, K-UI `24e67e824a4c`

@@ -173,3 +173,9 @@ window. Nothing leaks outside the switch. Three low notes:
    restart), not the worker's terminal. CD music is not explicitly
    stopped first, so sound may carry on over that page (inference, by
    code). That is the spec's accepted path (section 2), not a new fault.
+
+## Console result and acceptance (15 December 2026)
+
+Dave Mirra PAL and US went past their start with music (92.1 s and 115.4 s,
+0 dry); both controls played as in round 3. [Evidence](evidence/cdda-disc-check-a1/console-2026-12-15/README.md).
+The owner: "Accept Dave Mirra". **Accepted 15 December for Dave Mirra ×2.**
