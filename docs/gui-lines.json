@@ -16,31 +16,45 @@
   }
  ],
  "installed": {
-  "build": "ed3f706939ec",
-  "source": "ef116912ef6322d043acab088efb50e38d935f90",
-  "delivered": "KUI-CD-Music-s3store-15DEC2026-0715-CST-ed3f706939ec.zip (15 December 2026, 07:15 CST), docs/cdda-s3-zero-tail-store-delivery.md. GUI only, with 58dc682931a2 under CONTROL. Retain CD music 713ffc33dbcf and CART be05b52800ec.",
-  "test": "Two cold launches each of Dave Mirra Freestyle BMX, Star Wars Demolition and Vigilante 8 Second Offense (PAL). CD music On, Background loading New (X), Virtual VMU Off. Copy launch-timing.txt once after all six.",
-  "recipe": "GUI_ZERO_TAIL_STORE=1. The installed label ed3f706939ec is the original local commit. The GitHub source at ef116912ef63 has the same tree. See docs/cdda-s3-zero-tail-store-delivery.md.",
-  "line": "main (S3 from codex/s3-zero-tail-repeat)",
-  "seen": "Confirmed in all six S3 launches in docs/evidence/cdda-s3-zero-tail-store/console-2026-12-15/README.md. The owner retained S3 with 713ffc33dbcf on 15 December 2026.",
+  "build": "8657f2aa252a",
+  "source": "4fbe050bfe56a3f2cbd2c7e330a754b814986ed8",
+  "delivered": "KUI-Ripper-VA1-15DEC2026-0837-CST-8657f2aa252a.zip (15 December 2026, manual GUI test). CONTROL holds Main baf5f5faf86c. See docs/ripper-va1-2026-12-15.md.",
+  "test": "One fresh mixed-track GD on SCI and exFAT. Stop in a data track after audio, then normal Resume with saved-file readback. Keep both automatic diagnostics.",
+  "recipe": "Clean candidate GUI, tools/build_distribution_gui.sh --candidate, default S3 enabled, original SCI. Public source 4fbe050bfe56 has the exact tested tree of local build 8657f2aa252a.",
+  "line": "main (accepted VA1 ripper)",
+  "seen": "Confirmed in the two Frogger 2 VA1 reports on 15 December 2026. The owner accepted the ripper result with partial card readback. See docs/ripper-va1-2026-12-15.md.",
   "contains": [
-   "main and claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 including accepted launch preparation 58dc682931a2",
-   "claude/great-darwin-yjmgfi at 3f757bc2ac0a",
-   "S3 f49081d62515 and reader input digest ef116912ef63 (local d567cf8d2503 and ed3f706939ec)"
+   "Main baf5f5faf86c including S3, the nine app fixes and Games label cleanup",
+   "claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 and claude/great-darwin-yjmgfi at 3f757bc2ac0a",
+   "Ripper 9d0a81468542, failed I/O and drive abort reporting, reviewed reader input fingerprint"
   ],
   "previous": {
-   "build": "58dc682931a2",
-   "source": "58dc682931a292db47c6f3e3d3abf79ffb7dd985",
-   "line": "claude/hopeful-franklin-iw92h9 (built on branch kspeed-build)",
-   "seen": "Confirmed in Part B of docs/evidence/kui-launch-prep-speed/console-2026-12-15/launch-timing.txt. The owner kept this GUI with CD music reader 713ffc33dbcf.",
-   "delivered": "docs/kui-launch-prep-speed-delivery.md. Also preserved as CONTROL in the S3 delivery.",
-   "history": "docs/evidence/kui-launch-prep-speed/gui-lines-before-s3.json"
-  },
-  "equivalent": [
-   {
-    "source": "22c87a9e8d81a9b5a2e299cd66e4d3905f1a85f3",
-    "evidence": "docs/cdda-s3-zero-tail-store-delivery.md, Main integration. Same GUI package with the original build identity through the switch cycle."
-   }
-  ]
+   "build": "ed3f706939ec",
+   "source": "ef116912ef6322d043acab088efb50e38d935f90",
+   "delivered": "KUI-CD-Music-s3store-15DEC2026-0715-CST-ed3f706939ec.zip (15 December 2026, 07:15 CST), docs/cdda-s3-zero-tail-store-delivery.md. GUI only, with 58dc682931a2 under CONTROL. Retain CD music 713ffc33dbcf and CART be05b52800ec.",
+   "test": "Two cold launches each of Dave Mirra Freestyle BMX, Star Wars Demolition and Vigilante 8 Second Offense (PAL). CD music On, Background loading New (X), Virtual VMU Off. Copy launch-timing.txt once after all six.",
+   "recipe": "GUI_ZERO_TAIL_STORE=1. The installed label ed3f706939ec is the original local commit. The GitHub source at ef116912ef63 has the same tree. See docs/cdda-s3-zero-tail-store-delivery.md.",
+   "line": "main (S3 from codex/s3-zero-tail-repeat)",
+   "seen": "Confirmed in all six S3 launches in docs/evidence/cdda-s3-zero-tail-store/console-2026-12-15/README.md. The owner retained S3 with 713ffc33dbcf on 15 December 2026.",
+   "contains": [
+    "main and claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 including accepted launch preparation 58dc682931a2",
+    "claude/great-darwin-yjmgfi at 3f757bc2ac0a",
+    "S3 f49081d62515 and reader input digest ef116912ef63 (local d567cf8d2503 and ed3f706939ec)"
+   ],
+   "previous": {
+    "build": "58dc682931a2",
+    "source": "58dc682931a292db47c6f3e3d3abf79ffb7dd985",
+    "line": "claude/hopeful-franklin-iw92h9 (built on branch kspeed-build)",
+    "seen": "Confirmed in Part B of docs/evidence/kui-launch-prep-speed/console-2026-12-15/launch-timing.txt. The owner kept this GUI with CD music reader 713ffc33dbcf.",
+    "delivered": "docs/kui-launch-prep-speed-delivery.md. Also preserved as CONTROL in the S3 delivery.",
+    "history": "docs/evidence/kui-launch-prep-speed/gui-lines-before-s3.json"
+   },
+   "equivalent": [
+    {
+     "source": "22c87a9e8d81a9b5a2e299cd66e4d3905f1a85f3",
+     "evidence": "docs/cdda-s3-zero-tail-store-delivery.md, Main integration. Same GUI package with the original build identity through the switch cycle."
+    }
+   ]
+  }
  }
 }

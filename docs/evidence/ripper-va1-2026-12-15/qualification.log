@@ -1,0 +1,15 @@
+candidate {'format': 1, 'build': '8657f2aa252a', 'payload_bytes': 3914148, 'memory_bytes': 8269764, 'crc32': '7553cdc3'}
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+
+fat32 autoboot PASS 8657f2aa252a CRC 7553cdc3, verified payload plus SCI transport marker
+fat32 normal PASS 8657f2aa252a CRC 7553cdc3, verified payload plus SCI transport marker
+exfat autoboot PASS 8657f2aa252a CRC 7553cdc3, verified payload plus SCI transport marker
+exfat normal PASS 8657f2aa252a CRC 7553cdc3, verified payload plus SCI transport marker
+main {'format': 1, 'build': 'baf5f5faf86c', 'payload_bytes': 3914928, 'memory_bytes': 8282820, 'crc32': '3658d894'}
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+
+fat32 autoboot PASS baf5f5faf86c CRC 3658d894, verified payload plus SCI transport marker
+fat32 normal PASS baf5f5faf86c CRC 3658d894, verified payload plus SCI transport marker
+exfat autoboot PASS baf5f5faf86c CRC 3658d894, verified payload plus SCI transport marker
+exfat normal PASS baf5f5faf86c CRC 3658d894, verified payload plus SCI transport marker
+PASS exact packaged GUI aliases, cold CD selection and normal SCI loading through the C boot code. Both filesystem images unchanged by loading, fsck clean.
