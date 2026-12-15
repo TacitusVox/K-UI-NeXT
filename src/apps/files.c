@@ -160,6 +160,10 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
         memset(scan, 0, sizeof(*scan));
         total = passed = 0;
         bool backward = seek == KUI_FILES_SEEK_PREVIOUS;
+        /* On refresh the sole item on the last page may have been removed.
+         * Reuse the same eight slots for the previous page until we find
+         * the first item at or after the anchor. */
+        bool fallback = seek == KUI_FILES_SEEK_AT;
         for(unsigned scanned = 0;; ++scanned) {
             if(stopped(cancel)) { problem = "Folder listing stopped"; goto done; }
             if(scanned == SCAN_LIMIT) { problem = "Folder too large to list"; goto done; }
@@ -177,10 +181,18 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
                 /* passed counts rows before the anchor (PREVIOUS keeps
                  * the last of them) or rows the page starts after. */
                 if(backward) { if(!candidate) continue; ++passed; }
-                else if(!candidate) { ++passed; continue; }
+                else if(!candidate) {
+                    ++passed;
+                    if(fallback) keep(scan, &info, directory, true);
+                    continue;
+                } else if(fallback) {
+                    scan->count = 0;
+                    fallback = false;
+                }
             }
             keep(scan, &info, directory, backward);
         }
+        if(fallback) passed -= scan->count;
         /* Too few rows before the anchor to fill a page: show the first. */
         if(!backward || scan->count == KUI_FILES_ROWS) break;
         seek = KUI_FILES_SEEK_FIRST;

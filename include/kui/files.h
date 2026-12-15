@@ -29,7 +29,7 @@
 enum kui_files_kind { KUI_FILES_KIND_FOLDER, KUI_FILES_KIND_GDI, KUI_FILES_KIND_AUDIO,
     KUI_FILES_KIND_PICTURE, KUI_FILES_KIND_OTHER };
 /* FIRST: the folder's first page. NEXT/PREVIOUS: the rows after/before the
- * anchor. AT: rows from the anchor on, the anchor included if it exists. */
+ * anchor. AT: rows at or after the anchor, or the last page if none remain. */
 enum kui_files_seek { KUI_FILES_SEEK_FIRST, KUI_FILES_SEEK_NEXT, KUI_FILES_SEEK_PREVIOUS,
     KUI_FILES_SEEK_AT };
 enum kui_files_op { KUI_FILES_OP_NONE, KUI_FILES_OP_DETAILS, KUI_FILES_OP_COPY,

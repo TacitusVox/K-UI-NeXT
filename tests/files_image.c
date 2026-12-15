@@ -386,10 +386,52 @@ static void scroll_transfer(enum kui_files_op op, unsigned folder_index) {
     else assert(!present(shell.files_job.source) && same("/Scroll/Folder18/item00.bin", output));
     mounted(false);
 }
+/* Drive the same refresh requested on commit. The only row on the last
+ * page disappears, but Up and Down must still work without pressing R. */
+static void delete_last_page(void) {
+    static struct kui_shell s;
+    static const struct kui_settings settings = {0};
+    mounted(true);
+    folder("/Tail");
+    for(unsigned i = 0; i <= 2 * KUI_FILES_ROWS; ++i) {
+        char path[40];
+        snprintf(path, sizeof(path), "/Tail/%02u.bin", i);
+        put(path, 32, i);
+    }
+    mounted(false);
+    kui_shell_init(&s, &settings);
+    s.page = KUI_SHELL_FILES;
+    strcpy(s.files_path, "/Tail");
+    assert(kui_shell_input(&s, KUI_SHELL_R, false) == KUI_SHELL_FILES_LIST);
+    scroll_read(&s);
+    for(unsigned i = 0; i < 2 * KUI_FILES_ROWS; ++i)
+        if(kui_shell_input(&s, KUI_SHELL_DOWN, false) == KUI_SHELL_FILES_LIST) scroll_read(&s);
+    assert(kui_shell_input(&s, KUI_SHELL_X, false) == KUI_SHELL_NONE);
+    for(int i = 0; i < 4; ++i) assert(kui_shell_input(&s, KUI_SHELL_DOWN, false) == KUI_SHELL_NONE);
+    assert(kui_shell_input(&s, KUI_SHELL_A, false) == KUI_SHELL_FILES_CHECK);
+    assert(s.files_job.op == KUI_FILES_OP_DELETE && !strcmp(s.files_job.source, "/Tail/16.bin"));
+    struct kui_files_preview pv;
+    struct kui_app_status st;
+    assert(check(s.files_job, &pv));
+    kui_shell_set_files_preview(&s, &pv);
+    assert(kui_shell_input(&s, KUI_SHELL_A, false) == KUI_SHELL_FILES_RUN);
+    assert(run(s.files_job, &pv, &st));
+    scroll_read(&s);
+    kui_shell_set_files_status(&s, &st);
+    const struct kui_files_page *p = kui_shell_files_page(&s, false);
+    assert(p->ok && p->count == 8 && p->before == 8 && p->total == 16);
+    assert(!strcmp(p->first, "08.bin") && !strcmp(p->last, "15.bin"));
+    assert(kui_shell_input(&s, KUI_SHELL_UP, false) == KUI_SHELL_FILES_LIST);
+    scroll_read(&s);
+    assert(!strcmp(kui_shell_files_row(&s, false, 7)->name, "07.bin"));
+    assert(kui_shell_input(&s, KUI_SHELL_DOWN, false) == KUI_SHELL_NONE);
+    assert(!strcmp(kui_shell_files_row(&s, false, 8)->name, "08.bin"));
+}
 static void case_scroll(void) {
     scroll_seed();
     scroll_transfer(KUI_FILES_OP_COPY, 18);
     scroll_transfer(KUI_FILES_OP_MOVE, 16);
+    delete_last_page();
 }
 static void seed_tree(void) {
     folder("/Src"); folder("/Dst");
