@@ -1,0 +1,13 @@
+scope overhead (the whole-RAM OCBP loop from P2; two CCR writes): 0.052 to 0.157 s
+1232 Star Wars Demolition PAL  tail 131041 words 920305 halfwords 1840609; instructions 131.6 M; line fills 234171
+                               off 2.92 to 5.19 s; on 0.75 to 1.17 s; saving 1.76 to 4.44 s
+1233 Star Wars Demolition US   tail 131041 words 920545 halfwords 1841089; instructions 131.6 M; line fills 234231
+                               off 2.92 to 5.19 s; on 0.75 to 1.17 s; saving 1.76 to 4.44 s
+1399 Vigilante 8 SO PAL        tail 131041 words 850033 halfwords 1700065; instructions 121.6 M; line fills 216603
+                               off 2.70 to 4.79 s; on 0.69 to 1.09 s; saving 1.61 to 4.10 s
+1400 Vigilante 8 SO US         tail 131041 words 849833 halfwords 1699665; instructions 121.6 M; line fills 216553
+                               off 2.70 to 4.79 s; on 0.69 to 1.09 s; saving 1.61 to 4.10 s
+206 Dave Mirra PAL             tail 131041 words 928113 halfwords 1856225; instructions 132.7 M; line fills 236123
+                               off 2.95 to 5.23 s; on 0.75 to 1.18 s; saving 1.77 to 4.48 s
+207 Dave Mirra US              tail 131041 words 938801 halfwords 1877601; instructions 134.2 M; line fills 238795
+                               off 2.98 to 5.29 s; on 0.76 to 1.19 s; saving 1.79 to 4.53 s

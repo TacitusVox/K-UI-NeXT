@@ -1,0 +1,144 @@
+== gui [KUI/runtime.kui, KUI/boot.kui (make -k: the dry run cannot make the module bundle)] (make -n exit 2): compile lines 285; with -DKUI_NATIVE_ZERO_TAIL=1: 3
+    zero tail on: 1 src/apps/games_retail.c
+    zero tail on: 1 src/core/vmu_native_heap.c
+    zero tail on: 1 src/core/vmu_native_program.c
+== diag [kui-diagnostic.elf, KUI/tools.kui] (make -n exit 0): compile lines 75; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+== stage1 [boot CD stage1] (make -n exit 0): compile lines 3; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+== probes [probe.kui, image-probe.kui] (make -n exit 0): compile lines 20; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+== ce-boot [ce-boot.kui] (make -n exit 0): compile lines 51; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== ce-armada [ce-cdda-armada.kui] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== ce-worms [ce-cdda-worms.kui] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== ce-wwp [ce-cdda-wwp.kui and 11 kernels] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== ce-bam4 [ce-cdda-bam4.kui and 7 kernels] (make -n exit 0): compile lines 63; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== ce-armada-all-on [ce-armada-all-on.kui] (make -n exit 0): compile lines 97; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== retail-boot [retail-boot.kui (Standard)] (make -n exit 0): compile lines 87; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+== dual [retail-native-dual.kui] (make -n exit 0): compile lines 106; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+== dual-a1 [retail-native-dual-a1.kui] (make -n exit 0): compile lines 106; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+== physical [retail-physical.kui] (make -n exit 0): compile lines 52; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== zso [zso-boot.kui] (make -n exit 0): compile lines 23; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== lzo [lzo-boot.kui] (make -n exit 0): compile lines 25; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== standalone [retail-native-standalone.kui] (make -n exit 0): compile lines 26; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== disc [native-disc.kui] (make -n exit 0): compile lines 8; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+== disc-vmu [native-disc-vmu.kui] (make -n exit 0): compile lines 73; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/disc_vmu_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+  1     stage unit src/loader/disc_vmu_stage_asm.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+== disc-vmu-a1 [native-disc-vmu-a1.kui] (make -n exit 0): compile lines 73; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/disc_vmu_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+  1     stage unit src/loader/disc_vmu_stage_asm.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_PHYSICAL_DISC=1
+== mdk2 [cdda-native-mdk2.kui, retail-cdda-mdk2.kui] (make -n exit 0): compile lines 33; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== toy-raw [cdda-native-toy-raw.kui, cdda-toy-raw.kui] (make -n exit 0): compile lines 46; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== toy-cooked [cdda-native-toy-cooked.kui, cdda-toy-cooked.kui] (make -n exit 0): compile lines 46; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== cdda-inventory [retail-native-cdda.kui (the inventory recipe of 11 December)] (make -n exit 0): compile lines 119; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+== cdda-a1 [retail-native-cdda.kui as delivered, 75805fbde542 (fix A1 recipe)] (make -n exit 0): compile lines 120; with -DKUI_NATIVE_ZERO_TAIL=1: 96
+    zero tail on: 1  src/loader/retail_stage.S
+    zero tail on: 1 src/core/ata.c
+    zero tail on: 3 src/core/data.c
+    zero tail on: 3 src/core/hash.c
+    zero tail on: 1 src/core/mode1_erasure.c
+    zero tail on: 1 src/core/native_loader_timeline.c
+    zero tail on: 1 src/core/native_readahead_cache.c
+    zero tail on: 1 src/core/native_sdk_sci_family.c
+    zero tail on: 1 src/core/native_sdk_sci_route.c
+    zero tail on: 1 src/core/retail_cursor.c
+    zero tail on: 2 src/core/retail_image.c
+    zero tail on: 1 src/core/retail_observe.c
+    zero tail on: 1 src/core/toy_survey.c
+    zero tail on: 1 src/core/toy_survey_fat.c
+    zero tail on: 2 src/core/vmu_durable.c
+    zero tail on: 1 src/core/vmu_emulation.c
+    zero tail on: 1 src/core/vmu_fs_admission.c
+    zero tail on: 2 src/core/vmu_image.c
+    zero tail on: 1 src/core/vmu_native_cache_seed.c
+    zero tail on: 1 src/core/vmu_native_discovery.c
+    zero tail on: 1 src/core/vmu_native_exit.c
+    zero tail on: 2 src/core/vmu_native_heap.c
+    zero tail on: 1 src/core/vmu_native_heap_budget.c
+    zero tail on: 2 src/core/vmu_native_layout.c
+    zero tail on: 1 src/core/vmu_native_lifetime.c
+    zero tail on: 1 src/core/vmu_native_live.c
+    zero tail on: 1 src/core/vmu_native_mode.c
+    zero tail on: 2 src/core/vmu_native_patch.c
+    zero tail on: 1 src/core/vmu_native_profile.c
+    zero tail on: 1 src/core/vmu_native_program.c
+    zero tail on: 1 src/core/vmu_native_relocate.c
+    zero tail on: 1 src/core/vmu_native_resolution_cache.c
+    zero tail on: 1 src/core/vmu_native_runtime.c
+    zero tail on: 1 src/core/vmu_native_stage_placement.c
+    zero tail on: 1 src/core/vmu_persist_profile.c
+    zero tail on: 1 src/core/vmu_persist_session.c
+    zero tail on: 1 src/core/vmu_readonly.c
+    zero tail on: 2 src/core/vmu_store.c
+    zero tail on: 1 src/dreamcast/ata_bus.c
+    zero tail on: 2 src/dreamcast/sci_sd_storage.c
+    zero tail on: 4 src/loader/minic.c
+    zero tail on: 1 src/loader/native_readahead_aux.c
+    zero tail on: 1 src/loader/native_readahead_aux_entry.S
+    zero tail on: 1 src/loader/native_return_hardware.S
+    zero tail on: 1 src/loader/native_return_hardware.c
+    zero tail on: 3 src/loader/retail_display.c
+    zero tail on: 1 src/loader/retail_entry.S
+    zero tail on: 1 src/loader/retail_sd.c
+    zero tail on: 1 src/loader/retail_storage.c
+    zero tail on: 1 src/loader/sci_sd_bus.c
+    zero tail on: 2 src/loader/sd_reader.c
+    zero tail on: 1 src/loader/smash_fat_read_cache.c
+    zero tail on: 1 src/loader/stage_leftover_clear.S
+    zero tail on: 1 src/loader/toy_cdda_card.c
+    zero tail on: 1 src/loader/toy_cdda_output.c
+    zero tail on: 1 src/loader/toy_cdda_player.c
+    zero tail on: 1 src/loader/toy_wire_stream.c
+    zero tail on: 1 src/loader/vc2_ce_vmu_stage_cache.c
+    zero tail on: 2 src/loader/vmu_backing.c
+    zero tail on: 1 src/loader/vmu_maple_hook.S
+    zero tail on: 1 src/loader/vmu_maple_observe_worker.c
+    zero tail on: 1 src/loader/vmu_native_fault_capture.S
+    zero tail on: 1 src/loader/vmu_native_fault_capture.c
+    zero tail on: 1 src/loader/vmu_native_heap_probe_stage.c
+    zero tail on: 1 src/loader/vmu_native_passive.c
+    zero tail on: 1 src/loader/vmu_native_passive_exports.S
+    zero tail on: 1 src/loader/vmu_native_passive_hooks.S
+    zero tail on: 1 src/loader/vmu_native_preclear_tail.S
+    zero tail on: 1 src/loader/vmu_native_sdk_coherence.S
+    zero tail on: 1 src/loader/vmu_native_sdk_coherence.c
+    zero tail on: 2 src/loader/vmu_native_trace.c
+    zero tail on: 1 src/loader/vmu_native_trace_hooks.S
+    zero tail on: 1 src/loader/vmu_native_worker_call.S
+    zero tail on: 1 src/loader/vmu_persist_stage.c
+    zero tail on: 1 src/loader/vmu_readonly_overlay.c
+    zero tail on: 1 src/loader/vmu_volatile_chain.c
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_ZERO_TAIL=1 KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_GAME_STACK=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_ZERO_TAIL=1 KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_GAME_STACK=1
+== cart [retail-native-cdda-cart.kui, be05b52800ec] (make -n exit 0): compile lines 119; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_GAME_STACK=1 KUI_TOY_CART_LEASE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1 KUI_NATIVE_GAME_STACK=1 KUI_TOY_CART_LEASE=1
+== smash-menu [retail-smash-menu.kui] (make -n exit 0): compile lines 45; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== smash-native-menu [retail-smash-native-menu.kui] (make -n exit 0): compile lines 105; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+  1     stage unit src/loader/vmu_native_heap_probe_stage.c: KUI_NATIVE_CACHED_EXTENT=1 KUI_VMU_NATIVE_CACHED_CODE=1 KUI_VMU_NATIVE_PASSIVE_PROBE=1 KUI_VMU_NATIVE_CACHE_PROBE=1
+== smash-swirl [retail-smash-swirl.kui] (make -n exit 0): compile lines 95; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+== smash-vc2 [retail-smash-vc2.kui] (make -n exit 0): compile lines 95; with -DKUI_NATIVE_ZERO_TAIL=1: 0
+  1     stage unit src/loader/retail_stage.S:
+worktree changes after: 0
