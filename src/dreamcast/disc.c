@@ -72,6 +72,7 @@ static uint64_t last_pass_us;
 static struct kui_probe_stats *probe_stats;
 static unsigned probe_service_us;
 void kui_disc_set_yield_us(unsigned us) { pio_quantum_us=us?us:PIO_SERVICE_QUANTUM_US; }
+bool kui_disc_reset_required(void) { return poisoned; }
 
 void kui_disc_timing_reset(void) {
     memset(optical,0,sizeof(optical));optical_phase=0;active_command=NULL;
@@ -174,6 +175,10 @@ static void abort_command(void *ctx, int handle) {
     syscall_gdrom_abort_command(handle);
     if(active_command) {active_command->abort_us+=timer_us_gettime64()-start;++active_command->aborts;}
 }
+static const struct kui_command_ops disc_commands={
+    .now_ms=now,.yield=pause_worker,.cancelled=cancelled,
+    .submit=submit,.poll=poll,.abort=abort_command
+};
 static bool command_run_deadlines(int code,void *params,uint32_t timeout,
     uint32_t abort_ms,bool can_cancel,enum kui_command_result *outcome) {
     if(outcome)*outcome=KUI_CMD_INVALID;
@@ -185,12 +190,13 @@ static bool command_run_deadlines(int code,void *params,uint32_t timeout,
     last_poll_status=-2;
     fast_pio=code==CD_CMD_PIOREAD;
     last_pass_us=timer_us_gettime64();
-    struct kui_command_ops ops = {NULL, now, pause_worker,
-        can_cancel?cancelled:never_cancelled, submit, poll, abort_command};
+    struct kui_command_ops ops=disc_commands;
+    if(!can_cancel) ops.cancelled=never_cancelled;
     command_running=true;
     enum kui_command_result result = kui_command(&ops, code, params, timeout, abort_ms);
     if(outcome)*outcome=result;
-    command_running=false;
+    /* A failed abort leaves G1 reserved even after this function returns. */
+    command_running=result==KUI_CMD_RECOVERY_FAILED;
     fast_pio=false;
     if(active_command) ++active_command->result[result];
     if(result == KUI_CMD_OK) return true;
@@ -325,49 +331,48 @@ bool kui_disc_controls_trial_begin(void) {
     kui_log("Drive control trial begin: %s; physical speed not measured",kui_drive_control_result_name(result));
     return result==KUI_DRIVE_CONTROL_OK;
 }
+/* A rejected profile is skippable only after verified rollback. Both
+ * trial types recheck the resulting tuple after the next format change. */
+static int select_drive_control(const struct kui_drive_options *option,unsigned index,bool speed_probe) {
+    if(kui_cancelled() || !controls_safe(NULL) || controls_format_refused || !controls.trial)
+        return -1;
+    uint64_t start=timer_us_gettime64();
+    enum kui_drive_control_result result=kui_drive_controls_select(&controls,&control_ops,option);
+    uint64_t elapsed=timer_us_gettime64()-start;
+    if(speed_probe)
+        kui_log("SPEED mode selection=%u label=%s result=%s control_us=%" PRIu64,
+            index,kui_drive_speed_name(index),kui_drive_control_result_name(result),elapsed);
+    else
+        kui_log("Drive trial profile %u: %s control_us=%" PRIu64,
+            index,kui_drive_control_result_name(result),elapsed);
+    log_control_attempt();
+    if(!controls.verified || !controls_safe(NULL)) {
+        controls_format_refused=true;
+        poisoned=true;
+        kui_log("%s rollback unavailable: RESET REQUIRED",speed_probe?"SPEED":"Drive trial");
+        return -1;
+    }
+    controls_format_pending=true;
+    if(result==KUI_DRIVE_CONTROL_OK) {
+        log_mode(speed_probe?"speed probe selected":"trial selected",&controls.requested);
+        return 1;
+    }
+    log_mode(speed_probe?"speed probe verified rollback":"trial rollback",&controls.requested);
+    return 0;
+}
 int kui_disc_controls_trial_select(void *ctx,unsigned profile) {
     (void)ctx;
     static const struct kui_drive_options profiles[]={{0,0},{0,2},{4,2},{3,2}};
-    if(profile>=sizeof(profiles)/sizeof(profiles[0]) || kui_cancelled() ||
-       !controls_safe(NULL) || controls_format_refused || !controls.trial)return -1;
-    uint64_t start=timer_us_gettime64();
-    enum kui_drive_control_result result=kui_drive_controls_select(&controls,&control_ops,&profiles[profile]);
-    kui_log("Drive trial profile %u: %s control_us=%" PRIu64,
-        profile,kui_drive_control_result_name(result),timer_us_gettime64()-start);
-    log_control_attempt();
-    if(result==KUI_DRIVE_CONTROL_OK) {
-        controls_format_pending=true;log_mode("trial selected",&controls.requested);return 1;
-    }
-    if(controls.verified && controls_safe(NULL)) {
-        /* The controller has already proved rollback. Verify it again after
-         * the next sector-format setup before any later optical transfer. */
-        controls_format_pending=true;log_mode("trial rollback",&controls.requested);return 0;
-    }
-    controls_format_refused=true;
-    /* A partially applied tuple without verified rollback is unsuitable for
-     * any further optical work, even if the last command released ownership. */
-    poisoned=true;kui_log("Drive trial rollback unavailable: RESET REQUIRED");return -1;
+    if(profile>=sizeof(profiles)/sizeof(profiles[0])) return -1;
+    return select_drive_control(&profiles[profile],profile,false);
 }
 int kui_disc_controls_speed_select(void *ctx,unsigned selection) {
     (void)ctx;
-    if(selection>=KUI_DRIVE_SPEED_CHOICES || kui_cancelled() || !controls_safe(NULL) ||
-       controls_format_refused || !controls.trial)return -1;
-    /* All speed requests use the same verified retry policy. Selection zero
-     * retains the entry speed; selections 1..8 request wire codes 0..7. */
+    if(selection>=KUI_DRIVE_SPEED_CHOICES) return -1;
+    /* Selection zero retains the entry speed. The second index requests
+     * one firmware retry for every speed. */
     const struct kui_drive_options option={selection,2};
-    uint64_t start=timer_us_gettime64();
-    enum kui_drive_control_result result=kui_drive_controls_select(&controls,&control_ops,&option);
-    kui_log("SPEED mode selection=%u label=%s result=%s control_us=%" PRIu64,
-        selection,kui_drive_speed_name(selection),kui_drive_control_result_name(result),timer_us_gettime64()-start);
-    log_control_attempt();
-    if(result==KUI_DRIVE_CONTROL_OK) {
-        controls_format_pending=true;log_mode("speed probe selected",&controls.requested);return 1;
-    }
-    if(controls.verified && controls_safe(NULL)) {
-        controls_format_pending=true;log_mode("speed probe verified rollback",&controls.requested);return 0;
-    }
-    controls_format_refused=true;poisoned=true;
-    kui_log("SPEED rollback unavailable: RESET REQUIRED");return -1;
+    return select_drive_control(&option,selection,true);
 }
 static bool controls_reapply(void) {
     if(!controls.active || (!controls.modified && !controls.trial))return true;
@@ -415,8 +420,13 @@ static bool read_sector_deadlines(void *data,uint32_t fad,uint32_t read_ms,uint3
                                    .buffer = data, .is_test = 0};
     return command_run_deadlines(CD_CMD_PIOREAD,&read_params,read_ms,abort_ms,true,NULL);
 }
-static bool read_sector(void *data,uint32_t fad) {
-    return read_sector_deadlines(data,fad,5000u,1000u);
+/* Both PIO and GD-ROM DMA report bytes. A stale tail in an audio buffer
+ * cannot be detected by sector EDC or by hashing the bytes after capture. */
+static bool transfer_complete(uint32_t fad,size_t expected) {
+    if(detail.size==expected) return true;
+    kui_log("Transfer size mismatch FAD=%" PRIu32 " got=%lu want=%lu",
+        fad,(unsigned long)detail.size,(unsigned long)expected);
+    return false;
 }
 
 static bool native_handoff_ready(void) {
@@ -488,13 +498,15 @@ static bool sample(const struct kui_track *track, uint32_t fad) {
      * of coverage/stability, not a full CD integrity or reference check. */
     for(unsigned i = 0; i < 2; ++i) {
         memset(&raw[i], i ? 0x5a : 0xa5, sizeof(raw[i]));
-        if(!read_sector(raw[i].data, fad)) return false;
+        bool read_ok=read_sector_deadlines(raw[i].data,fad,5000u,1000u);
+        if(poisoned) return false;
         uint8_t fill = i ? 0x5a : 0xa5;
         if(!kui_guard_is(raw[i].before, 32, fill) ||
            !kui_guard_is(raw[i].after, 32, fill)) {
             kui_log("RAW GUARD CORRUPTION: RESET REQUIRED"); poisoned = true;
             return false;
         }
+        if(!read_ok || !transfer_complete(fad,sizeof(raw[i].data))) return false;
     }
     if(memcmp(raw[0].data, raw[1].data, KUI_RAW_BYTES)) {
         kui_log("Raw reads differ: underfill, jitter or unstable data"); return false;
@@ -511,13 +523,15 @@ static bool sample(const struct kui_track *track, uint32_t fad) {
     if(!set_mode(2048, offset == 16 ? 1024 : 2048)) return false;
     for(unsigned i = 0; i < 2; ++i) {
         memset(&cooked[i], i ? 0x5a : 0xa5, sizeof(cooked[i]));
-        if(!read_sector(cooked[i].data, fad)) return false;
+        bool read_ok=read_sector_deadlines(cooked[i].data,fad,5000u,1000u);
+        if(poisoned) return false;
         uint8_t fill = i ? 0x5a : 0xa5;
         if(!kui_guard_is(cooked[i].before, 32, fill) ||
            !kui_guard_is(cooked[i].after, 32, fill)) {
             kui_log("COOKED GUARD CORRUPTION: RESET REQUIRED"); poisoned = true;
             return false;
         }
+        if(!read_ok || !transfer_complete(fad,sizeof(cooked[i].data))) return false;
     }
     if(memcmp(cooked[0].data, cooked[1].data, KUI_DATA_BYTES) ||
        memcmp(raw[0].data + offset, cooked[0].data, KUI_DATA_BYTES)) {
@@ -757,6 +771,10 @@ static bool boot_read_owner_clear(void) {
     return !poisoned && !media_changed && !g1_probe_active && !command_running &&
         !dma_in_flight && !controls.active && !controls_format_pending && !controls_format_refused;
 }
+static bool raw_span_valid(uint32_t fad,unsigned sectors,unsigned limit) {
+    return sectors && sectors<=limit && fad>=150u && fad<=0xffffffu &&
+        sectors<=0x1000000u-fad;
+}
 static enum kui_read_result read_raw(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out,
     uint32_t read_ms,uint32_t abort_ms,bool allow_partial,unsigned repeated_reads,bool *boot_cancelled) {
     (void)ctx;
@@ -766,15 +784,14 @@ static enum kui_read_result read_raw(void *ctx,uint32_t fad,unsigned sectors,uin
     bool read_called=false;
     if(boot_cancelled)*boot_cancelled=false;
     ++t->requests;
-    if(boot_cancelled) {
-        if(!boot_read_owner_clear()) {++t->refused;goto done;}
-        if(out && sectors && sectors<=KUI_CAPTURE_CHUNK && fad>=150u && fad<=0xffffffu &&
-           sectors<=0x1000000u-fad && kui_cancelled()) {
-            *boot_cancelled=true;++t->refused;goto done;
-        }
+    if(!out || !raw_span_valid(fad,sectors,KUI_CAPTURE_CHUNK) || poisoned || media_changed ||
+       (boot_cancelled && !boot_read_owner_clear())) {
+        ++t->refused;goto done;
     }
-    if(!out || !sectors || sectors>KUI_CAPTURE_CHUNK || fad<150 || fad>0xffffff ||
-       sectors>0x1000000u-fad || poisoned || media_changed || kui_cancelled()) {++t->refused;goto done;}
+    if(kui_cancelled()) {
+        if(boot_cancelled)*boot_cancelled=true;
+        ++t->refused;goto done;
+    }
     start=timer_us_gettime64();bool mode_ok=set_mode(2352,0);
     t->mode_us+=timer_us_gettime64()-start;++t->modes;
     if(!mode_ok) {++t->mode_failures;goto done;}
@@ -830,13 +847,8 @@ static enum kui_read_result read_raw(void *ctx,uint32_t fad,unsigned sectors,uin
             }
             goto done;
         }
-        /* KOS defines status.size as transferred bytes. This check detects a
-         * reported short transfer without rereading CDDA or guessing from its
-         * contents (legitimate audio can match any buffer fill pattern). */
-        if(detail.size!=bytes) {
+        if(!transfer_complete(fad,bytes)) {
             ++t->short_transfers;
-            kui_log("Transfer size mismatch FAD=%" PRIu32 " got=%lu want=%lu",
-                fad,(unsigned long)detail.size,(unsigned long)bytes);
             result=KUI_READ_RETRY;goto done;
         }
         c->bytes+=bytes;
@@ -964,8 +976,8 @@ static _Alignas(32) struct {
 enum kui_read_result kui_disc_read_probe(void *ctx,uint32_t fad,unsigned sectors,unsigned service_us,
         const uint8_t **out,struct kui_probe_stats *stats) {
     (void)ctx;
-    if(!out||!stats||!sectors||sectors>KUI_OPT_SWEEP_CHUNK_MAX||fad<150||fad>0xffffff||
-       sectors>0x1000000u-fad||poisoned||media_changed||kui_cancelled()) return KUI_READ_FATAL;
+    if(!out || !stats || !raw_span_valid(fad,sectors,KUI_OPT_SWEEP_CHUNK_MAX) ||
+       poisoned || media_changed || kui_cancelled()) return KUI_READ_FATAL;
     if(!set_mode(2352,0)) return KUI_READ_FATAL;
     size_t bytes=(size_t)sectors*KUI_RAW_BYTES;
     size_t tail=sizeof(probe_raw.data)-bytes;
@@ -986,32 +998,14 @@ enum kui_read_result kui_disc_read_probe(void *ctx,uint32_t fad,unsigned sectors
         kui_guard_is(probe_raw.data+bytes,tail,0xa5);
     if(!guard_ok) {poisoned=true;kui_log("PROBE GUARD CORRUPTION: RESET REQUIRED");return KUI_READ_FATAL;}
     if(!read_ok) return media_changed||kui_cancelled()?KUI_READ_FATAL:KUI_READ_RETRY;
-    if(detail.size!=bytes) {
-        kui_log("Transfer size mismatch FAD=%" PRIu32 " got=%lu want=%lu",
-            fad,(unsigned long)detail.size,(unsigned long)bytes);
-        return KUI_READ_RETRY;
-    }
+    if(!transfer_complete(fad,bytes)) return KUI_READ_RETRY;
     *out=probe_raw.data;
     return KUI_READ_OK;
 }
 
-/* The GD-ROM DMA probe is EXPERIMENTAL and opt-in at build time: `make diagnostic
- * KUI_EXPERIMENTAL=1`. It is bench-only hardware probing that has never run on a console and
- * that failed to build twice on this project's CI (register allocation in KOS's cache helper, then
- * my own wrong macro test that let it back in), so it is not compiled into the
- * default build: nothing experimental may be able to break the build the capture engine ships
- * in. The host tests build it (test-disc is compiled with the define). */
-/* Data-cache maintenance for GD-ROM DMA (the capture's overlapped read and the bench probe): one `ocbp` (write back, then invalidate) or `ocbi`
- * (invalidate) per 32-byte line, each with a single register operand. KOS's own
- * arch_dcache_purge_range/inval_range were used first and did not compile under the CI's GCC
- * 15.2 ("asm operand has impossible constraints"): their per-line helper is one inline asm with
- * EIGHT memory operands plus a register, which the allocator could not satisfy once inlined into
- * a function with many live values, as the probe is. Nothing here needs that generality, and a
- * one-register asm cannot fail that way. Kept out of line so the asm never sees the probe's
- * register pressure at all. The host tests substitute KOS's header with a recording double. */
-#ifndef KUI_ON_CONSOLE
-#include <arch/cache.h>   /* host tests only: a recording double. The console does not use KOS's header here. */
-#endif
+/* Capture and the optional probe share cache maintenance. Use one SH-4
+ * register operand per 32-byte line: the pinned KOS multi-operand helper
+ * exceeded GCC 15.2's register budget in this path. */
 #ifdef KUI_ON_CONSOLE
 __attribute__((noinline)) static void cache_purge(uintptr_t start,size_t bytes) {
     uintptr_t end=start+bytes;
@@ -1022,35 +1016,13 @@ __attribute__((noinline)) static void cache_inval(uintptr_t start,size_t bytes) 
     for(start&=~(uintptr_t)31;start<end;start+=32) __asm__ __volatile__("ocbi @%0"::"r"(start):"memory");
 }
 #else
+#include <arch/cache.h> /* Host cache-operation recorder. */
 static void cache_purge(uintptr_t start,size_t bytes) { arch_dcache_purge_range(start,bytes); }
 static void cache_inval(uintptr_t start,size_t bytes) { arch_dcache_inval_range(start,bytes); }
 #endif
 
-/* --- bench-only GD-ROM DMA probe --------------------------------------------------
- * EXPERIMENTAL. Whether this drive can DMA raw 2352-byte sectors, what it costs, and how
- * much CPU it leaves free are not known; this exists to find out, and is reached only by
- * the bench's `sweep_mode=dma`. It goes through the same command layer as every other
- * read here (deadlines, cancellation, abort, poisoning) and POLLS for completion. It does
- * not use an interrupt: this runtime does not initialize KOS's CD-ROM subsystem (no
- * INIT_CDROM), so nothing installs the DMA-end handler, and what that handler does in KOS
- * is call exec_server and read the command status, which the polling loop does anyway. If
- * a drive never completes a DMA that way the probe says so and an interrupt-driven
- * variant is the next thing to try.
- *
- * Between polls the worker SLEEPS (thd_sleep, ~10 ms resolution) rather than yielding, so
- * the CPU is genuinely free while the drive transfers, and a completion can be noticed up
- * to one scheduler tick late: the rate includes that latency, about 8% at 32 sectors and
- * 2% at 128.
- *
- * Three hazards this handles that a copy of KOS's own path would not:
- *  - A sector is 2352 bytes, a multiple of 32 only for an even count: the transfer must be.
- *  - KOS invalidates the cache over cnt * 2048 bytes (its default sector size, which this
- *    code never sets); these sectors are 2352, so the whole range is invalidated here.
- *  - The guard pattern is written by the CPU, so it is purged (written back) before the
- *    DMA, or dirty lines could later be written back over what the drive wrote.
- * After any failure to complete, DMA stays off until reboot: an unfinished transfer may
- * still own the buffer, and an untested bus state is not one to keep poking. */
-#ifdef KUI_EXPERIMENTAL_DMA   /* the probe's 300 KB buffer exists only in the research build */
+/* Only the blocking benchmark needs a dedicated 128-sector DMA buffer. */
+#ifdef KUI_EXPERIMENTAL_DMA
 static _Alignas(32) struct {
     uint8_t before[32], data[KUI_OPT_SWEEP_CHUNK_MAX*KUI_RAW_BYTES], after[32];
 } probe_dma_raw;
@@ -1064,12 +1036,8 @@ static void *dma_address(void *p) {
 #endif
 }
 
-/* The same DMA read, split so the CPU can write the previous chunk to the SD card while the
- * drive fills this one. Measured: a DMA read costs the CPU under 1% (Trip 6a), so the whole
- * disc time can hide behind the SD write. The caller MUST call end after a successful begin:
- * until it does, the firmware owns read_params and the buffer it was given.
- * The capture engine's overlapped read (capture_read=dma, the default since 2026-09-20): proven
- * byte-perfect on Sword of the Berserk and MDK2 against TOSEC, docs/evidence/t11-... and t12-... */
+/* The capture worker can write its previous chunk during DMA. Firmware
+ * owns read_params and the target buffer until end confirms release. */
 static struct kui_command_async dma_async;
 static unsigned dma_failures;   /* consecutive DMA reads that failed on an unchanged disc */
 static uint8_t *dma_target;
@@ -1079,7 +1047,7 @@ bool kui_disc_stop(void) {
     /* In particular do not reset/init after failed recovery: static firmware
      * objects may still be owned. An unfinished DMA must be ended by its owner
      * before STOP can safely share the command detail/parameter workspace. */
-    if(poisoned || g1_probe_active || dma_in_flight) return false;
+    if(poisoned || g1_probe_active || command_running || dma_in_flight) return false;
     if(!initialized) {kui_drive_init_bus();initialized=true;}
     /* This only initializes the BIOS dispatcher workspace. Disc INIT (24),
      * which discovers/spins media, remains exclusive to explicit preparation. */
@@ -1091,9 +1059,10 @@ bool kui_disc_stop(void) {
 
 bool kui_disc_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
     (void)ctx;
-    if(!out||!sectors||(sectors&1u)||sectors>KUI_OPT_SWEEP_CHUNK_MAX||fad<150||fad>0xffffff||
-       sectors>0x1000000u-fad||poisoned||media_changed||dma_broken||dma_in_flight||
-       ((uintptr_t)out&31u)||kui_cancelled()) return false;
+    /* 2352-byte sectors end on a cache line only for even counts. */
+    if(!out || ((uintptr_t)out&31u) || (sectors&1u) ||
+       !raw_span_valid(fad,sectors,KUI_OPT_SWEEP_CHUNK_MAX) ||
+       poisoned || media_changed || dma_broken || dma_in_flight || kui_cancelled()) return false;
     if(!set_mode(2352,0)) return false;
     dma_target=out;dma_target_bytes=(size_t)sectors*KUI_RAW_BYTES;
     /* The CPU must not hold dirty lines over this range: the drive writes it behind our back. */
@@ -1101,41 +1070,43 @@ bool kui_disc_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
     cache_inval((uintptr_t)out,dma_target_bytes);
     read_params=(cd_read_params_t){.start_sec=fad,.num_sec=sectors,
         .buffer=dma_address(out),.is_test=0};
-    struct kui_command_ops ops={NULL,now,pause_worker,cancelled,submit,poll,abort_command};
     memset(&detail,0,sizeof(detail));
-    if(kui_command_begin(&ops,CD_CMD_DMAREAD,&read_params,5000,1000,&dma_async)!=KUI_CMD_OK) return false;
     dma_in_flight=true;
+    if(kui_command_begin(&disc_commands,CD_CMD_DMAREAD,&read_params,5000,1000,&dma_async)!=KUI_CMD_OK) {
+        dma_in_flight=false;
+        return false;
+    }
     return true;
 }
 bool kui_disc_read_pending(void *ctx) {
     (void)ctx;
-    if(g1_probe_active)return true;
-    if(!dma_in_flight) return false;
-    struct kui_command_ops ops={NULL,now,pause_worker,cancelled,submit,poll,abort_command};
-    return !kui_command_ready(&ops,&dma_async);
+    /* Storage uses this as a G1 ownership gate. Only the read owner may
+     * consume the terminal reply, validate its byte count and release G1. */
+    return g1_probe_active || command_running || dma_in_flight;
 }
 enum kui_read_result kui_disc_read_end(void *ctx) {
     (void)ctx;
-    if(!dma_in_flight) return KUI_READ_FATAL;
-    struct kui_command_ops ops={NULL,now,pause_worker,cancelled,submit,poll,abort_command};
-    enum kui_command_result r=kui_command_end(&ops,&dma_async);
-    dma_in_flight=false;
-    /* Read what the drive wrote, not whatever the cache kept. */
+    if(!dma_in_flight || poisoned) return KUI_READ_FATAL;
+    enum kui_command_result r=kui_command_end(&disc_commands,&dma_async);
+    if(r==KUI_CMD_RECOVERY_FAILED) {
+        /* Do not release G1 or touch the target while firmware may own it. */
+        poisoned=true;
+        kui_log("CMD %d %s",CD_CMD_DMAREAD,kui_command_name(r));
+        return KUI_READ_FATAL;
+    }
     cache_inval((uintptr_t)dma_target,dma_target_bytes);
-    if(r==KUI_CMD_RECOVERY_FAILED) {poisoned=true;dma_broken=true;return KUI_READ_FATAL;}
-    if(r==KUI_CMD_OK) {dma_failures=0;return KUI_READ_OK;}
-    /* The same disc-change latch as command(): the async path skipped it, so a lid-open during
-     * a DMA read was only noticed by the PIO re-read that followed. */
-    if(detail.err1==6||detail.err1==2) media_changed=true;
-    /* Turn DMA off only when DMA itself misbehaved. Until 2026-09-20 any unfinished read did,
-     * so an ordinary B stop or a lid-open (nearly always landing with a read in flight) left
-     * the rest of the boot at PIO speed: seen on hardware, docs/evidence/lid-open-...
-     * A stop and a disc change end with the command recovered, so the buffer is free and DMA
-     * did nothing wrong. */
-    if(r==KUI_CMD_CANCELLED||media_changed||kui_cancelled()) return KUI_READ_FATAL;
-    /* A read error on an unchanged disc is usually the disc (a damaged sector): re-read the
-     * chunk with PIO and its ordinary retries, and keep DMA. A read the drive never completed,
-     * or three failures in a row, is DMA misbehaving: off until reboot. */
+    dma_in_flight=false;
+    if(r==KUI_CMD_OK) {
+        if(transfer_complete(read_params.start_sec,dma_target_bytes)) {
+            dma_failures=0;
+            return KUI_READ_OK;
+        }
+        r=KUI_CMD_FAILED;
+    }
+    if(detail.err1==6 || detail.err1==2) media_changed=true;
+    /* Stop and lid changes retain DMA for Resume. Retry ordinary errors
+     * through PIO. A timeout or three consecutive errors disable DMA. */
+    if(r==KUI_CMD_CANCELLED || media_changed || kui_cancelled()) return KUI_READ_FATAL;
     if(r==KUI_CMD_TIMEOUT||++dma_failures>=3) {
         dma_broken=true;
         kui_log("GD-ROM DMA read did not complete (%s); DMA stays off until reboot",kui_command_name(r));
@@ -1147,8 +1118,8 @@ enum kui_read_result kui_disc_read_end(void *ctx) {
 enum kui_read_result kui_disc_read_probe_dma(void *ctx,uint32_t fad,unsigned sectors,
         const uint8_t **out,struct kui_probe_stats *stats) {
     (void)ctx;
-    if(!out||!stats||!sectors||(sectors&1u)||sectors>KUI_OPT_SWEEP_CHUNK_MAX||fad<150||fad>0xffffff||
-       sectors>0x1000000u-fad||poisoned||media_changed||dma_broken||kui_cancelled()) return KUI_READ_FATAL;
+    if(!out || !stats || (sectors&1u) || !raw_span_valid(fad,sectors,KUI_OPT_SWEEP_CHUNK_MAX) ||
+       poisoned || media_changed || dma_broken || kui_cancelled()) return KUI_READ_FATAL;
     if(!set_mode(2352,0)) return KUI_READ_FATAL;
     size_t bytes=(size_t)sectors*KUI_RAW_BYTES;   /* a multiple of 32: sectors is even */
     size_t tail=sizeof(probe_dma_raw.data)-bytes;
@@ -1168,13 +1139,13 @@ enum kui_read_result kui_disc_read_probe_dma(void *ctx,uint32_t fad,unsigned sec
     uint64_t duration=timer_us_gettime64()-start;
     probe_stats=NULL;
     stats->cmd_us+=duration;stats->last_us=duration;stats->reported_bytes=detail.size;
+    if(poisoned) return KUI_READ_FATAL;
     cache_inval((uintptr_t)probe_dma_raw.data,bytes);   /* read what the drive wrote, not old lines */
+    if(read_ok) read_ok=transfer_complete(fad,bytes);
     if(!read_ok && !kui_cancelled()) {
         dma_broken=true;
         kui_log("GD-ROM DMA read did not complete; DMA stays off until reboot");
     }
-    /* A failed abort may leave firmware owning this static object. */
-    if(poisoned) {dma_broken=true;return KUI_READ_FATAL;}
     bool guard_ok=kui_guard_is(probe_dma_raw.before,32,0xa5)&&kui_guard_is(probe_dma_raw.after,32,0xa5)&&
         kui_guard_is(probe_dma_raw.data+bytes,tail,0xa5);
     if(!guard_ok) {
@@ -1182,8 +1153,6 @@ enum kui_read_result kui_disc_read_probe_dma(void *ctx,uint32_t fad,unsigned sec
         kui_log("DMA PROBE GUARD CORRUPTION: RESET REQUIRED");return KUI_READ_FATAL;
     }
     if(!read_ok) return media_changed||kui_cancelled()?KUI_READ_FATAL:KUI_READ_RETRY;
-    /* detail.size is recorded, not enforced: whether a DMA read reports it is unknown, and
-     * the CRC comparison against a PIO read is what proves the data. */
     *out=probe_dma_raw.data;
     return KUI_READ_OK;
 }

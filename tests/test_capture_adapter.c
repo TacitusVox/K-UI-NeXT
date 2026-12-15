@@ -12,15 +12,17 @@
 struct kui_options kui_options;
 static struct {
     bool refresh_ok, prepare_ok, plan_ok, connect_ok, stop;
-    bool cancel_in_prepare, quick_resume;
+    bool cancel_in_prepare, quick_resume, reset_required;
     enum kui_capture_mode mode;
     enum kui_capture_result result;
     struct kui_capture_stats stats;
     unsigned engine_calls, simulated_writes;
     unsigned storage, dma_ends;
     bool exercise_dma, dma_pending;
+    enum kui_read_result dma_result;
     bool load_format;
-    bool cd, mount_ok,config_ok,remote_ok,remote_close_ok;
+    bool cd, mount_ok,config_ok,remote_ok,remote_close_ok,cancel_in_config;
+    unsigned unmounts,fail_unmount;
     enum kui_capture_format loaded_format;
     char order[32], log[512], destination[KUI_DEST_ROOT_CAP];
     char selected_job[KUI_DEST_JOB_CAP],folder_label[KUI_DEST_TITLE_CAP];
@@ -67,6 +69,7 @@ bool kui_options_refresh(void) {
     return fake.refresh_ok;
 }
 bool kui_cancelled(void) {return fake.stop;}
+bool kui_disc_reset_required(void) {return fake.reset_required;}
 uint64_t timer_ms_gettime64(void) {return 1234;}
 uint64_t timer_us_gettime64(void) {return 1234567;}
 void kui_log(const char *format,...) {
@@ -94,12 +97,14 @@ bool kui_plan_cd_tracks(const struct kui_toc *toc,struct kui_capture_plan *out) 
 }
 bool kui_mount(FATFS *fs,kui_log_fn log) {(void)fs;(void)log;note('M');return fake.mount_ok;}
 FRESULT f_mount(FATFS *fs,const TCHAR *drive,BYTE now) {
-    assert(!fs && !strcmp(drive,"0:") && !now);note('u');return FR_OK;
+    assert(!fs && !strcmp(drive,"0:") && !now);note('u');
+    return ++fake.unmounts==fake.fail_unmount?FR_DISK_ERR:FR_OK;
 }
 const struct kui_bba_port *kui_bba_console_port(void) {return NULL;}
 const struct kui_w5500_port *kui_w5500_console_port(void) {return NULL;}
 const struct kui_wifi_port *kui_wifi_console_port(void) {return NULL;}
 bool kui_capture_network_config_load(struct kui_network_rip_config *out,char problem[128]) {
+    if(fake.cancel_in_config)fake.stop=true;
     memset(out,0,sizeof(*out));if(!fake.config_ok)snprintf(problem,128,"invalid local configuration");
     return fake.config_ok;
 }
@@ -129,7 +134,7 @@ bool kui_disc_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
 }
 enum kui_read_result kui_disc_read_end(void *ctx) {
     (void)ctx;assert(fake.exercise_dma && fake.dma_pending);
-    fake.dma_pending=false;++fake.dma_ends;return KUI_READ_OK;
+    fake.dma_pending=false;++fake.dma_ends;return fake.dma_result;
 }
 void kui_capture_status(void *ctx,const struct kui_capture_progress *progress) {
     (void)ctx;(void)progress;
@@ -144,7 +149,7 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     const struct kui_capture_ops *ops,enum kui_capture_mode mode) {
     note('E');++fake.engine_calls;
     assert(mode==fake.mode && plan->count==3 && plan->bytes==987654321);
-    assert(ops->ctx==NULL && ops->read==kui_disc_read_raw);
+    assert(ops->read==kui_disc_read_raw);
     assert(ops->progress==kui_capture_status && ops->log==kui_log);
     assert(!strcmp(ops->build,"123456abcdef"));
     assert(!ops->cancelled(ops->ctx));
@@ -170,12 +175,12 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     if(fake.mutate_label)assert(ops->options->output->folder_label!=fake.mutate_label);
     assert(!ops->options->bench);
     if(fake.exercise_dma) {
-        uint8_t buffer[32];
-        assert(ops->read_begin(NULL,45150,1,buffer));
+        _Alignas(32) uint8_t buffer[2*KUI_RAW_BYTES];
+        assert(ops->read_begin(ops->ctx,45150,2,buffer));
         /* This is where the engine can write the previous chunk. IDE must
          * have finished optical DMA already; serial SD retains overlap. */
         assert(fake.dma_pending==(fake.storage!=KUI_STORAGE_IDE));
-        assert(ops->read_end(NULL)==KUI_READ_OK);
+        assert(ops->read_end(ops->ctx)==fake.dma_result);
         assert(!fake.dma_pending && fake.dma_ends==1);
     }
     *ops->stats=fake.stats;
@@ -215,6 +220,38 @@ static void run_destination(const char *destination) {
     expect_stats();
 }
 static void run_success(void) {run_destination("/Games");}
+static void remote_requests(void) {
+    /* The saved-job browser is local. An identical path on the receiver
+     * can refer to a different capture, even for the same physical disc. */
+    for(unsigned mode=KUI_CAPTURE_RESUME;mode<=KUI_CAPTURE_VERIFY;++mode) {
+        reset();run_success();reset();fake.mode=(enum kui_capture_mode)mode;
+        assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games","/Games/MDK2",
+            NULL,false,true,false)==KUI_CAPTURE_FAILED);
+        assert(!fake.order[0] && !fake.engine_calls && !fake.simulated_writes);
+        assert(strstr(fake.log,"Automatic"));expect_empty_stats();
+        reset();fake.mode=(enum kui_capture_mode)mode;
+        assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games","",
+            NULL,false,true,false)==KUI_CAPTURE_COMPLETE);
+        assert(!strcmp(fake.order,"OTDPSMuUNCECLuER") && fake.engine_calls==1);
+    }
+    reset();fake.cancel_in_config=true;
+    assert(kui_capture_start_target(KUI_CAPTURE_NEW,"123456abcdef","/Games",NULL,NULL,
+        false,true,false)==KUI_CAPTURE_STOPPED);
+    assert(!strcmp(fake.order,"OTDPSMuU") && !fake.engine_calls);
+    reset();fake.fail_unmount=1;
+    assert(kui_capture_start_target(KUI_CAPTURE_NEW,"123456abcdef","/Games",NULL,NULL,
+        false,true,false)==KUI_CAPTURE_FAILED);
+    assert(!strcmp(fake.order,"OTDPSMuU") && !fake.engine_calls);
+    /* A stop is safe to report only after the PC has confirmed cleanup. */
+    for(unsigned failure=0;failure<2;++failure) {
+        reset();fake.result=KUI_CAPTURE_STOPPED;
+        if(failure)fake.fail_unmount=2;
+        else fake.remote_close_ok=false;
+        assert(kui_capture_start_target(KUI_CAPTURE_NEW,"123456abcdef","/Games",NULL,NULL,
+            false,true,false)==KUI_CAPTURE_FAILED);
+        assert(!strcmp(fake.order,"OTDPSMuUNCECLuER"));expect_stats();
+    }
+}
 static void selected_requests(void) {
     /* Copy all request strings before a refresh callback can change UI-owned
      * buffers. Sanitizing the folder label must not change optical metadata. */
@@ -279,6 +316,13 @@ static void selected_requests(void) {
 }
 int main(void) {
     expect_empty_stats();
+    remote_requests();
+    reset();fake.cancel_in_prepare=true;fake.reset_required=true;
+    assert(kui_capture_start(KUI_CAPTURE_NEW,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
+    assert(!fake.engine_calls);expect_empty_stats();
+    reset();fake.result=KUI_CAPTURE_STOPPED;fake.reset_required=true;
+    assert(kui_capture_start(KUI_CAPTURE_NEW,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
+    assert(!strcmp(fake.order,"OTDPSCECLUR"));expect_stats();
     reset();fake.cd=true;
     assert(kui_capture_start(KUI_CAPTURE_NEW,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
     assert(!fake.engine_calls);
@@ -298,7 +342,11 @@ int main(void) {
     assert(kui_capture_start_target(KUI_CAPTURE_NEW,"123456abcdef","/Games",NULL,NULL,false,true,false)==KUI_CAPTURE_FAILED);
     assert(!strcmp(fake.order,"OTDPSMuUN") && !fake.engine_calls);
     for(unsigned storage=KUI_STORAGE_SCIF;storage<=KUI_STORAGE_IDE;storage++) {
-        reset();fake.storage=storage;fake.exercise_dma=true;run_success();
+        for(unsigned result=KUI_READ_OK;result<=KUI_READ_FATAL;++result) {
+            reset();fake.storage=storage;fake.exercise_dma=true;
+            fake.dma_result=(enum kui_read_result)result;
+            run_success();
+        }
     }
     /* Completion is not necessarily read-back verification. Preserve exactly
      * what the engine reports for every action and returned outcome. */
