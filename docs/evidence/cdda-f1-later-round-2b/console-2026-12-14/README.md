@@ -103,3 +103,16 @@ slot 4:
   spec expected 1 ("the second slot's call, once at boot", an inference).
 - 9 read-ahead windows, 0 errors; the timer rule took TMU1 for 11 streams.
 - Not yet known from the owner: whether it reached the title and a run.
+
+## The owner's answers (15 December)
+
+- Cool Boarders Burrrn 169: "I was playing for a while. It sounded like
+  music was in the background in both the main menu and the game itself."
+  [console] It plays: menus and a run, with CD music On, on round 2b's
+  reader. [inference] The music heard is the game's own sound, not CD
+  music: the report counts 0 PLAY and 0 KiB taken, and the disc has two
+  audio tracks, one of them high-density (TRACKS 5, AUDIO 2, HDAUDIO 1).
+  Not checked against the disc's track list. It played with `CD HR N 0`, so
+  this session did not need the heap restart.
+- Roadsters (both): "blue screen was directly after the bootstrap". The
+  exit is at start-up, before any menu.
