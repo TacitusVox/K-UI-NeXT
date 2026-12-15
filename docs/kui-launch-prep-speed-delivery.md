@@ -157,9 +157,13 @@ copied once, at the end; both K-UIs append to it. Bring back that file and one l
 
 **Expected** [estimate, from the after counts]: Vigilante 8 `total.action_to_ready` about 21 to 22 s in Part A,
 about 10 to 12 s in Part B; Star Wars Demolition about 7 to 8 s shorter; Dave Mirra's refusal about 1 s sooner
-(the spec said about 2 s); `metric.scan_index_entries` above 0 in every Part B block; the time after the reader's
+(the spec said about 2 s); `metric.scan_index_entries` above 0 in every Part B block that runs discovery (`metric.sdk_cache_hit: 0`); a stored-record hit, likely for C1, runs no discovery and shows 0, which is not an allocation failure (independent read, finding 1); the time after the reader's
 first screen unchanged; each game reaches its title with music. The reading table is the spec's 11.6 and the
 archive's README.
+
+## Independent read
+
+15 December, high effort: **clean, nothing blocks delivery** ([report](evidence/kui-launch-prep-speed/independent-read.md)). Its two record findings are applied in the run and Not established sections.
 
 ## Not established
 
@@ -168,6 +172,14 @@ archive's README.
 - The GMCACHE folder's size on the card, and so K2's saving there.
 - The standalone New route and the physical disc route's discovery counts.
 - Repeat launches (not run, by the owner's request of 15 December).
+- That every route running discovery gains. The index costs about five whole-image walks (146 M instructions on
+  Vigilante 8), paid at the first converted loop even when few walks follow. On the host, 2 of 187 repeat hits
+  still build it (MDK2 PAL and US, about 115,000 entries), and early refusals build it too (4 Wheel Thunder,
+  157,405 entries). Whether those launches are slower than on CONTROL is unmeasured; only 12 rows were counted.
+  A later option: build the index only when a second converted loop opens (independent read, finding 2).
+- `scan_index_entries` 0 has several causes (failed allocation, the cap, no converted loop ran); there is no
+  separate fallback metric. The disc preflight, the fallback path and loops not called in the 426 sweep rest on
+  the independent read, not on the sweep.
 - The CD music reader recipe at the merge (the shelved sound-memory read); not built, not delivered.
 - The independent read of `dc992ce6`, `d92673ce`, `a2ea2243`.
 
