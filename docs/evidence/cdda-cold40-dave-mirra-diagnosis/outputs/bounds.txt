@@ -1,0 +1,42 @@
+== Calibration: the zero-tail check, operand cache off (console M3 - M2, 3 to 4 s on the four videos)
+  3 s at 1.0 instr/cycle -> 15.3 cycles per uncached read (writes 2/3 of that)
+  3 s at 0.7 instr/cycle -> 13.5 cycles per uncached read (writes 2/3 of that)
+  4 s at 1.0 instr/cycle -> 21.9 cycles per uncached read (writes 2/3 of that)
+  4 s at 0.7 instr/cycle -> 20.0 cycles per uncached read (writes 2/3 of that)
+  The range used below: R = 15 to 30 cycles per uncached read (the earlier documents' assumption);
+  the calibration above gives about 13 to 22.
+
+== COLD 40 to COLD 41 per program: passes of the delivered scans, and time under each cache state
+   cached: 0.7 to 1 instr/cycle, 30 to 60 cycles per 32-byte line fill of the image
+   operand cache off only: + R per uncached data read (R 15 to 30), writes 10 to 20
+   both caches off: + one uncached 32-bit fetch per two instructions, also R
+206   discovery + finder (waiting route): 254.3 M instructions, 50.1 M data reads, 0.93 M writes
+      caches on  1.41 to  2.09 s | operand cache off  5.08 to  9.43 s | both off 14.61 to 28.50 s
+      the finder alone (what S4 removes): 94.7 M instructions, 22.3 M reads; caches on  0.53 to  0.78 s | both off  5.74 to 11.21 s
+207   discovery + finder (waiting route): 257.2 M instructions, 50.7 M data reads, 0.94 M writes
+      caches on  1.43 to  2.12 s | operand cache off  5.14 to  9.54 s | both off 14.78 to 28.83 s
+      the finder alone (what S4 removes): 95.8 M instructions, 22.5 M reads; caches on  0.53 to  0.79 s | both off  5.81 to 11.34 s
+1284  discovery + finder (waiting route): 70.8 M instructions, 13.9 M data reads, 0.26 M writes
+      caches on  0.39 to  0.58 s | operand cache off  1.41 to  2.62 s | both off  4.07 to  7.93 s
+      the finder alone (what S4 removes): 26.3 M instructions, 6.2 M reads; caches on  0.15 to  0.22 s | both off  1.60 to  3.12 s
+1285  discovery + finder (waiting route): 70.7 M instructions, 13.9 M data reads, 0.26 M writes
+      caches on  0.39 to  0.58 s | operand cache off  1.41 to  2.62 s | both off  4.06 to  7.93 s
+      the finder alone (what S4 removes): 26.3 M instructions, 6.2 M reads; caches on  0.15 to  0.22 s | both off  1.60 to  3.12 s
+425   discovery + finder (waiting route): 69.7 M instructions, 14.5 M data reads, 0.52 M writes
+      caches on  0.39 to  0.58 s | operand cache off  1.46 to  2.72 s | both off  4.07 to  7.94 s
+      the finder alone (what S4 removes): 36.1 M instructions, 8.8 M reads; caches on  0.20 to  0.30 s | both off  2.22 to  4.34 s
+1399  discovery only (binds; no finder): 146.2 M instructions, 25.5 M data reads, 0.00 M writes
+      caches on  0.81 to  1.20 s | operand cache off  2.64 to  4.87 s | both off  8.13 to 15.83 s
+1232  discovery only (binds; no finder): 59.8 M instructions, 10.1 M data reads, 0.00 M writes
+      caches on  0.33 to  0.50 s | operand cache off  1.06 to  1.95 s | both off  3.30 to  6.43 s
+
+== What the console's 18 s implies for Dave Mirra PAL (206), both caches off
+  17 s with R = 13: 10.8 cycles per instruction fetched uncached
+  17 s with R = 22: 9.0 cycles per instruction fetched uncached
+  19 s with R = 13: 12.3 cycles per instruction fetched uncached
+  19 s with R = 22: 10.6 cycles per instruction fetched uncached
+  The same fit split between the two searches (what S4 alone would remove is the finder):
+  17 s, R = 13: finder 6.59 s, discovery 10.41 s
+  17 s, R = 22: finder 6.77 s, discovery 10.23 s
+  19 s, R = 13: finder 7.33 s, discovery 11.67 s
+  19 s, R = 22: finder 7.51 s, discovery 11.49 s
