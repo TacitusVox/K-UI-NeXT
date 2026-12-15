@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/files.h"
 #include "platform.h"
+#include "diskio.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +16,7 @@
 #define CHUNK (32u * 1024u)
 #define SCAN_LIMIT 32768u
 static const char STOPPED[] = "Stopped";
+static const char CHANGED[] = "The item or card changed. Review it again.";
 
 static bool stopped(kui_cancel_fn cancel) { return cancel && cancel(); }
 static bool card(char out[CARD_CAP], const char *path) {
@@ -67,6 +69,30 @@ static FRESULT stat_path(const char *path, FILINFO *info) {
 }
 static bool dot_entry(const char *name) { return !strcmp(name, ".") || !strcmp(name, ".."); }
 static bool missing(FRESULT r) { return r == FR_NO_FILE || r == FR_NO_PATH; }
+
+/* Preview and commit mount separately. Include partition bounds and the
+ * volume serial, skipping exFAT's mutable flags and percentage in use. */
+static bool volume_crc(const FATFS *fs, uint32_t *out) {
+    const struct kui_volume *v = kui_media_volume();
+    uint8_t boot[512];
+    if(!v || !v->count || disk_read(0, boot, 0, 1) != RES_OK) return false;
+    uint32_t bounds[] = {v->start, v->count, fs->fs_type};
+    uint32_t crc = kui_crc32(0, bounds, sizeof(bounds));
+    if(fs->fs_type == FS_EXFAT) {
+        crc = kui_crc32(crc, boot + 64, 42);
+        *out = kui_crc32(crc, boot + 108, 4);
+    } else *out = kui_crc32(crc, boot + 11, 60);
+    return true;
+}
+
+/* Hash only defined fields, including the path to catch a renamed child
+ * even if the totals shown on the confirmation screen stayed the same. */
+static uint32_t entry_crc(uint32_t crc, const char *path, const FILINFO *info) {
+    uint16_t fields[] = {info->fattrib, info->fdate, info->ftime, info->crdate, info->crtime};
+    crc = kui_crc32(crc, path, strlen(path) + 1);
+    crc = kui_crc32(crc, fields, sizeof(fields));
+    return info->fattrib & AM_DIR ? crc : kui_crc32(crc, &info->fsize, sizeof(info->fsize));
+}
 
 /* ---- Listing: one pass over the folder per page ---- */
 struct slot { char name[KUI_FILES_KEY_CAP]; uint64_t bytes; uint16_t date, time; uint8_t attributes; bool directory; };
@@ -207,13 +233,14 @@ struct walker {
     size_t length[KUI_FILES_DEPTH + 1];
     uint16_t date[KUI_FILES_DEPTH + 1], time[KUI_FILES_DEPTH + 1];
     unsigned open, left; /* open levels; the level a LEAVE step closed */
+    uint32_t tree_crc;
     bool pop;
     FRESULT result;
     char path[WALK_CAP], item[WALK_CAP];
     FILINFO info;
 };
 static bool walk_start(struct walker *w, const char *root, uint16_t date, uint16_t time) {
-    w->open = 0; w->pop = false;
+    w->open = 0; w->pop = false; w->tree_crc = 0;
     size_t n = strlen(root);
     if(n >= WALK_CAP) { w->result = FR_INVALID_NAME; return false; }
     memcpy(w->path, root, n + 1u);
@@ -265,6 +292,12 @@ static void walk_abort(struct walker *w) {
     while(w->open) f_closedir(&w->dir[--w->open]);
     w->pop = false;
 }
+static enum step walk_checked_next(struct walker *w) {
+    enum step step = walk_next(w);
+    if(step == STEP_FILE || step == STEP_ENTER)
+        w->tree_crc = entry_crc(w->tree_crc, step == STEP_FILE ? w->item : w->path, &w->info);
+    return step;
+}
 static bool walk_broken(enum step step) { return step == STEP_FAILED || step == STEP_DEEP || step == STEP_LONG; }
 static const char *walk_problem(enum step step, const char *failed) {
     return step == STEP_DEEP ? "Folders inside are nested more than 16 deep" :
@@ -282,7 +315,7 @@ static const char *count_tree(struct walker *w, const char *root, uint64_t clust
     size_t base = strlen(root);
     for(unsigned seen = 0;; ++seen) {
         if(stopped(cancel)) { walk_abort(w); return STOPPED; }
-        enum step step = walk_next(w);
+        enum step step = walk_checked_next(w);
         if(step == STEP_END) return NULL;
         if(walk_broken(step)) { walk_abort(w); return walk_problem(step, "Cannot read a folder inside"); }
         if(step == STEP_FILE) {
@@ -455,7 +488,7 @@ static const char *copy_tree(struct copier *c, const char *from, const char *to,
     if(!walk_start(w, from, root->fdate, root->ftime)) return "Cannot open the folder to copy";
     for(;;) {
         if(stopped(c->cancel)) { walk_abort(w); return STOPPED; }
-        enum step step = walk_next(w);
+        enum step step = walk_checked_next(w);
         if(step == STEP_END) return NULL;
         if(walk_broken(step)) { walk_abort(w); return walk_problem(step, "Cannot read a folder to copy"); }
         const char *problem = NULL;
@@ -546,6 +579,10 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
     out->directory = (info.fattrib & AM_DIR) != 0;
     out->date = info.fdate; out->time = info.ftime; out->attributes = info.fattrib;
+    if(job->op != KUI_FILES_OP_DETAILS) {
+        if(!volume_crc(&session.fs, &out->volume_crc)) { problem = "Cannot identify the volume"; goto done; }
+        out->source_crc = entry_crc(0, info.fname, &info);
+    }
     if(!out->directory) {
         out->bytes = (uint64_t)info.fsize;
         out->files = 1;
@@ -574,6 +611,7 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
         if(failed == STOPPED) { was_stopped = true; problem = "Stopped while counting"; goto done; }
         if(failed) { problem = failed; goto done; }
         out->bytes = t.bytes; out->files = t.files; out->folders = t.folders; out->read_only = t.read_only;
+        out->tree_crc = walker->tree_crc;
         allocated = t.allocated + cluster;
         longest = t.longest;
     } else allocated = rounded(out->bytes, cluster);
@@ -636,6 +674,7 @@ static const char *commit_copy(const struct kui_files_job *job, const struct kui
     c->total = 2u * bytes;
     c->files = directory ? (totals ? totals->files : 0) : 1u;
     problem = directory ? copy_tree(c, source, part, info) : copy_file(c, source, part, info);
+    if(!problem && totals && directory && c->walk.tree_crc != totals->tree_crc) problem = CHANGED;
     if(!problem) {
         r = f_rename(part, final);
         if(r != FR_OK) problem = r == FR_EXIST ? "The chosen name was taken during the copy" : "Cannot give the copy its name";
@@ -704,6 +743,19 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
     bool directory = (info.fattrib & AM_DIR) != 0;
     card(from, job->source);
+    if(totals && job->op != KUI_FILES_OP_RENAME) {
+        uint32_t volume;
+        if(!totals->ready || !totals->status.passed || totals->job.op != job->op ||
+           strncmp(totals->job.source, job->source, sizeof(job->source)) ||
+           (job->op != KUI_FILES_OP_DELETE &&
+            (strncmp(totals->job.target, job->target, sizeof(job->target)) ||
+             strncmp(totals->job.name, job->name, sizeof(job->name)))) ||
+           totals->directory != directory || totals->source_crc != entry_crc(0, info.fname, &info) ||
+           !volume_crc(&session.fs, &volume) || volume != totals->volume_crc) {
+            problem = CHANGED;
+            goto done;
+        }
+    }
     switch(job->op) {
     case KUI_FILES_OP_RENAME: {
         char parent[KUI_FILES_PATH_CAP];
@@ -745,6 +797,19 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
         } else {
             walker = malloc(sizeof(*walker));
             if(!walker) { problem = "Insufficient memory"; break; }
+            /* Finish a fresh walk before the first unlink. Checking while
+             * deleting could discover a mismatch after losing earlier files. */
+            if(totals) {
+                struct tally t = {0};
+                problem = count_tree(walker, from, 0, &t, out, progress, cancel);
+                if(problem == STOPPED) { was_stopped = true; break; }
+                if(problem) break;
+                if(walker->tree_crc != totals->tree_crc || t.files != totals->files ||
+                   t.folders != totals->folders || t.bytes != totals->bytes) {
+                    problem = CHANGED;
+                    break;
+                }
+            }
             uint64_t total = totals ? (uint64_t)totals->files + totals->folders + 1u : 0;
             problem = delete_tree(walker, from, &deleted, out, total, progress, cancel);
             if(problem == STOPPED) {

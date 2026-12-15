@@ -19,7 +19,7 @@ static struct {
     uint64_t blocks;
     const char *fault;
     unsigned files, dirs, progress, cancel_after, writes, fail_after;
-    bool active, connected, cancelled;
+    bool active, connected, cancelled, other_volume;
     FIL *corrupt;
 } test;
 static FATFS fs;
@@ -30,7 +30,9 @@ static void log_line(const char *format, ...) {
 static uint64_t blocks(void *ctx) { (void)ctx; return test.blocks; }
 static int read_image(void *ctx, uint32_t block, size_t count, uint8_t *data) {
     (void)ctx;
-    return fseeko(test.image, (off_t)block * 512, SEEK_SET) || fread(data, 512, count, test.image) != count ? -1 : 0;
+    if(fseeko(test.image, (off_t)block * 512, SEEK_SET) || fread(data, 512, count, test.image) != count) return -1;
+    if(test.other_volume && !block && count) data[!memcmp(data + 3, "EXFAT   ", 8) ? 100 : 67] ^= 1;
+    return 0;
 }
 static int write_image(void *ctx, uint32_t block, size_t count, const uint8_t *data) {
     (void)ctx;
@@ -553,6 +555,58 @@ static void case_move(void) {
     assert(present("/KUI/runtime.kui") && look("/Dst/x.txt", &kept) == FR_OK && kept.fsize == 4 && present("/Src/x.txt"));
     mounted(false);
 }
+static void case_stale(void) {
+    struct kui_files_preview pv, copy;
+    struct kui_app_status st;
+    mounted(true);
+    seed_tree();
+    put("/Test", 111, 9);
+    mounted(false);
+
+    /* The menu approved one file. A subsequent mount finds a directory. */
+    assert(check(job(KUI_FILES_OP_DELETE, "/Test", NULL, NULL), &pv) && !pv.directory);
+    mounted(true);
+    assert(f_unlink("0:/Test") == FR_OK);
+    folder("/Test"); put("/Test/Other.bin", 450, 3);
+    mounted(false);
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    mounted(true); assert(present("/Test/Other.bin")); mounted(false);
+
+    /* The volume changed but all visible item metadata stayed identical. */
+    assert(check(job(KUI_FILES_OP_MOVE, "/Src/data.bin", "/Dst", NULL), &pv));
+    test.other_volume = true;
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    test.other_volume = false;
+    struct kui_files_job other = pv.job;
+    strcpy(other.name, "different.bin");
+    assert(!run(other, &pv, &st) && strstr(st.message, "changed"));
+    mounted(true);
+    assert(!entries("/Dst") && present("/Src/data.bin"));
+    put("/Src/data.bin", 101, 2);
+    mounted(false);
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    assert(checked_run(KUI_FILES_OP_MOVE, "/Src/data.bin", "/Dst", &pv, &st));
+
+    /* The same file count, bytes and root metadata can hide a new child. */
+    assert(check(job(KUI_FILES_OP_DELETE, "/Src/tree", NULL, NULL), &pv));
+    assert(check(job(KUI_FILES_OP_COPY, "/Src/tree", "/Dst", NULL), &copy));
+    mounted(true);
+    assert(f_rename("0:/Src/tree/sub/deeper/c.txt", "0:/Src/tree/sub/deeper/d.txt") == FR_OK);
+    mounted(false);
+    assert(!run(pv.job, &pv, &st) && strstr(st.message, "changed"));
+    assert(!run(copy.job, &copy, &st) && strstr(st.message, "changed"));
+    assert(check(job(KUI_FILES_OP_DELETE, "/Src/tree", NULL, NULL), &pv));
+    test.cancel_after = 1;
+    assert(!run(pv.job, &pv, &st) && st.stopped);
+    test.cancelled = false; test.cancel_after = 0;
+    mounted(true);
+    assert(!parts("/Dst") && !present("/Dst/tree") && present("/Dst/data.bin"));
+    assert(present("/Src/tree/a.txt") && present("/Src/tree/empty") && present("/Src/tree/sub/b.bin"));
+    assert(present("/Src/tree/sub/deeper/d.txt"));
+    mounted(false);
+    assert(run(pv.job, &pv, &st));
+    mounted(true); assert(!present("/Src/tree")); mounted(false);
+}
 static void case_delete(void) {
     struct kui_files_preview pv; struct kui_app_status st;
     mounted(true);
@@ -702,6 +756,7 @@ int main(int argc, char **argv) {
     else if(!strcmp(name, "verify-fail")) case_verify_fail();
     else if(!strcmp(name, "full")) case_full();
     else if(!strcmp(name, "move")) case_move();
+    else if(!strcmp(name, "stale")) case_stale();
     else if(!strcmp(name, "delete")) case_delete();
     else if(!strcmp(name, "rename")) case_rename();
     else if(!strcmp(name, "mkdir")) case_mkdir();

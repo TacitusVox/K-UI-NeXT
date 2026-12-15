@@ -69,6 +69,8 @@ struct kui_files_job {
 struct kui_files_preview {
     struct kui_files_job job;
     struct kui_app_status status;
+    /* Remount checks for confirmation. These describe metadata, not file contents. */
+    uint32_t volume_crc, source_crc, tree_crc;
     /* Everything below source, the source itself included. */
     uint64_t bytes, free_bytes;
     unsigned files, folders, read_only;
@@ -123,8 +125,9 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
  * anything: each is written under a .kui-part name, read back and compared
  * with the source (size and CRC32), then renamed. Stop or a failure removes
  * the partial copy. Moves and renames only rename. Delete removes files one
- * by one; Stop keeps whatever is not yet deleted. totals: the preview's
- * counts for progress, or NULL. */
+ * by one; Stop keeps whatever is not yet deleted. Pass the successful preview
+ * for COPY, MOVE and DELETE to check it against this mount. NULL is for
+ * direct calls without a preceding preview. RENAME and MKDIR ignore it. */
 bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_preview *totals,
                       struct kui_app_status *out, kui_log_fn log, kui_cancel_fn cancel,
                       kui_app_progress_fn progress);
