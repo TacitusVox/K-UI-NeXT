@@ -1,0 +1,8 @@
+_kui_native_sdk_sci_route_discover: 3780 bytes at 8ce210e8 -> 8ce21160; SAME CODE, 66 relocated words
+_kui_native_sdk_sci_family_find: 2588 bytes at 8ce2339c -> 8ce23414; SAME CODE, 47 relocated words
+_native_read: 84 bytes at 8ce0045c -> 8ce0045c; SAME CODE, 0 relocated words
+_kui_sha256_init: 84 bytes at 8ce0b468 -> 8ce0b4e0; SAME CODE, 1 relocated words
+_kui_sha256_update: 516 bytes at 8ce0b4bc -> 8ce0b534; SAME CODE, 2 relocated words
+_kui_sha256_digest: 224 bytes at 8ce0b6c0 -> 8ce0b738; SAME CODE, 4 relocated words
+_kui_native_sdk_sci_route_admit: 796 bytes at 8ce20dcc -> 8ce20e44; SAME CODE, 14 relocated words
+_native_sdk_sci_route_wait: 436 bytes at 8ce0215c -> 8ce0215c; 1 words differ otherwise
