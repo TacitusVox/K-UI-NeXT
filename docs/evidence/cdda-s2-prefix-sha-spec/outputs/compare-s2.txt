@@ -1,0 +1,8 @@
+programs 426; zero-tail rows (the line "reviewed zero tail") 6; other 420
+differences other than a zero-tail row's SHA-256 bytes: 0 []
+1232-T13010D-05-STAR-WARS-DEMOLITION         whole   3812260 prefix   3681216 (%64  0, %65536 11200): SHA-256 bytes   7504676 ->   3834660, 3670016 fewer (the prefix less its last part past a 64 KiB mark); both launches alike: True
+1233-T23003N-STAR-WARS-DEMOLITION            whole   3813220 prefix   3682176 (%64  0, %65536 12160): SHA-256 bytes   7507556 ->   3837540, 3670016 fewer (the prefix less its last part past a 64 KiB mark); both launches alike: True
+1399-T13002D-VIGILANTE-8-SECOND-OFFENSE      whole   3531172 prefix   3400128 (%64  0, %65536 57792): SHA-256 bytes   6989092 ->   3646756, 3342336 fewer (the prefix less its last part past a 64 KiB mark); both launches alike: True
+1400-T13002N-VIGILANTE-8-SECOND-OFFENSE      whole   3530372 prefix   3399328 (%64 32, %65536 56992): SHA-256 bytes   6986692 ->   3644356, 3342336 fewer (the prefix less its last part past a 64 KiB mark); both launches alike: True
+206-T8120D-50-DAVE-MIRRA-FREESTYLE-BMX       whole   3843492 prefix   3712448 (%64  0, %65536 42432): SHA-256 bytes   7598372 ->   3928356, 3670016 fewer (the prefix less its last part past a 64 KiB mark); both launches alike: True
+207-T-8120N-DAVE-MIRRA-FREESTYLE-BMX         whole   3886244 prefix   3755200 (%64  0, %65536 19648): SHA-256 bytes   7661092 ->   3925540, 3735552 fewer (the prefix less its last part past a 64 KiB mark); both launches alike: True

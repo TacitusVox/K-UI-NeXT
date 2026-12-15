@@ -1,0 +1,15 @@
+== S2: the prefix SHA-256 from the whole-file pass (every zero-tail launch; first and repeat alike before S3)
+Star Wars Demolition PAL   prefix   3681216:   3670016 bytes fewer hashed; 1.66 s at the median rate (1.45 to 3.66 s over the observed rates)
+Star Wars Demolition US    prefix   3682176:   3670016 bytes fewer hashed; 1.66 s at the median rate (1.45 to 3.66 s over the observed rates)
+Vigilante 8 PAL            prefix   3400128:   3342336 bytes fewer hashed; 1.51 s at the median rate (1.32 to 3.34 s over the observed rates)
+Vigilante 8 US             prefix   3399328:   3342336 bytes fewer hashed; 1.51 s at the median rate (1.32 to 3.34 s over the observed rates)
+Dave Mirra PAL             prefix   3712448:   3670016 bytes fewer hashed; 1.66 s at the median rate (1.45 to 3.66 s over the observed rates)
+Dave Mirra US              prefix   3755200:   3735552 bytes fewer hashed; 1.69 s at the median rate (1.48 to 3.73 s over the observed rates)
+== S3: a repeat launch replays the stored record (what it no longer runs, less the replay)
+Star Wars Demolition PAL   discovery 4.3 to 9.0 s, zero-tail check 0.7 s, extent 0.11 s, prefix SHA-256 1.66 s; saved on a repeat launch: 6.6 to 11.4 s over K-UI 24e67e824a4c, 4.9 to 9.8 s over S2
+Star Wars Demolition US    discovery 4.3 to 9.0 s, zero-tail check 0.7 s, extent 0.11 s, prefix SHA-256 1.66 s; saved on a repeat launch: 6.6 to 11.4 s over K-UI 24e67e824a4c, 4.9 to 9.8 s over S2
+Vigilante 8 PAL            discovery 3.9 to 8.3 s, zero-tail check 0.7 s, extent 0.10 s, prefix SHA-256 1.51 s; saved on a repeat launch: 6.1 to 10.6 s over K-UI 24e67e824a4c, 4.6 to 9.1 s over S2
+Vigilante 8 US             discovery 3.9 to 8.3 s, zero-tail check 0.7 s, extent 0.10 s, prefix SHA-256 1.51 s; saved on a repeat launch: 6.1 to 10.6 s over K-UI 24e67e824a4c, 4.6 to 9.1 s over S2
+Dave Mirra PAL             discovery 4.3 to 9.1 s, zero-tail check 0.7 s, extent 0.11 s, prefix SHA-256 1.66 s; saved on a repeat launch: 6.6 to 11.5 s over K-UI 24e67e824a4c, 5.0 to 9.8 s over S2
+Dave Mirra US              discovery 4.4 to 9.2 s, zero-tail check 0.7 s, extent 0.11 s, prefix SHA-256 1.69 s; saved on a repeat launch: 6.7 to 11.6 s over K-UI 24e67e824a4c, 5.0 to 10.0 s over S2
+A first launch with S3 is the K-UI before it, plus five card lookups that miss and one record written (not measured).

@@ -1,0 +1,138 @@
+diff --git a/Makefile.dc b/Makefile.dc
+index 86bd8a8b..9bab1afa 100644
+--- a/Makefile.dc
++++ b/Makefile.dc
+@@ -352,6 +352,16 @@ GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
+ $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
+ $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
+ build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
++# S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): a zero-tail row's prefix SHA-256
++# from the whole-file pass's 64 KiB states. GUI_ZERO_TAIL_MARKS=0 builds the
++# K-UI without it (the switch-off check).
++GUI_ZERO_TAIL_MARKS ?= 1
++ifeq ($(GUI_ZERO_TAIL_MARKS),1)
++GUI_ZERO_TAIL_MARKS_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
++$(GUI_ZERO_TAIL_MARKS_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_MARKS=1
++else ifneq ($(GUI_ZERO_TAIL_MARKS),0)
++$(error GUI_ZERO_TAIL_MARKS is 0 or 1)
++endif
+ # The call rows (docs/cdda-f1-later-round-2-spec.md 3.2 to 3.4): K-UI's rows
+ # for a second heap call and its launch check; admitted only for a reader
+ # that publishes bit 24. K-UI withdraws them by
+diff --git a/include/kui/vmu_native_heap.h b/include/kui/vmu_native_heap.h
+index 7b8ace32..ab743018 100644
+--- a/include/kui/vmu_native_heap.h
++++ b/include/kui/vmu_native_heap.h
+@@ -183,8 +183,17 @@ bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
+ #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
+ /* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
+  * executable K-UI proves for a listed file, in place of the whole file. */
++#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
++/* docs/cdda-s2-prefix-sha-spec.md 3.2: the same answer, with the prefix's
++ * SHA-256 resumed from the whole-file pass's 64 KiB states (marks, made
++ * from this image by kui_sha256_prefix_hash). */
++struct kui_sha256_prefix;
++bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,
++    const struct kui_sha256_prefix *marks,size_t *out);
++#else
+ bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
+ #endif
++#endif
+ #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
+ /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as
+  * discover above, for family 5 only. K-UI runs it only when the reader
+diff --git a/src/apps/games_native_cache.inc b/src/apps/games_native_cache.inc
+index 99b3e308..0a1426ce 100644
+--- a/src/apps/games_native_cache.inc
++++ b/src/apps/games_native_cache.inc
+@@ -611,7 +611,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
+      * whole file, as today's proof gave it, is looked up. */
+     if(zero_tail && program_bytes==map->boot_bytes) {
+         size_t cut;
++#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
++        /* docs/cdda-s2-prefix-sha-spec.md 3.3: the prefix's SHA-256 from
++         * the marks of the pass above, at most 64 KiB more. */
++        if(kui_vmu_native_heap_start_row_extent(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,&image_marks,&cut)) {
++#else
+         if(kui_vmu_native_heap_start_row_extent(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,&cut)) {
++#endif
+             if(log)log("Native reader: reviewed zero tail; executable %u of %u bytes",(unsigned)cut,
+                 (unsigned)program_bytes);
+             program_bytes=cut;tail_row=true;
+diff --git a/src/core/vmu_native_heap.c b/src/core/vmu_native_heap.c
+index 572e8683..979acfa7 100644
+--- a/src/core/vmu_native_heap.c
++++ b/src/core/vmu_native_heap.c
+@@ -5,6 +5,10 @@
+ #include "kui/hash.h"
+ #include "kui/vmu_native_program.h"
+ #endif
++#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS && \
++    !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
++#error "S2 takes a zero-tail row's prefix SHA-256 from the marks (docs/cdda-s2-prefix-sha-spec.md 3.2)"
++#endif
+ 
+ struct heap_word {uint16_t offset,value;};
+ /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
+@@ -1433,20 +1437,36 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
+  * whose prefix ends where its row's pool begins, whose tail passes
+  * kui_vmu_native_program_extent's zero-tail check, and whose prefix has the
+  * row's SHA-256. */
+-static bool start_row_extent(const struct start_row *row,const void *image,size_t n,uint32_t load) {
++#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
++/* docs/cdda-s2-prefix-sha-spec.md 3.2: the prefix's SHA-256 resumes from the
++ * whole-file pass's nearest 64 KiB state at or below the prefix. */
++#include "kui/sha256_prefix.h"
++#define START_ROW_MARKS(x) ,x
++#else
++#define START_ROW_MARKS(x)
++#endif
++static bool start_row_extent(const struct start_row *row,const void *image,size_t n,uint32_t load
++    START_ROW_MARKS(const struct kui_sha256_prefix *marks)) {
+     if(!row->whole || row->whole!=n || row->bytes>=n ||
+        phys(load)+row->bytes!=phys(row->begin) ||
+        !kui_vmu_native_program_zero_tail(image,n,load,row->bytes)) return false;
++#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
++    uint8_t digest[32];
++    if(!kui_sha256_prefix_digest(marks,image,row->bytes,digest,NULL)) return false;
++#else
+     uint8_t digest[32];struct kui_sha256 s;
+     kui_sha256_init(&s);kui_sha256_update(&s,image,row->bytes);kui_sha256_digest(&s,digest);
++#endif
+     return !memcmp(digest,row->sha256,32u);
+ }
+-bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out) {
++bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load
++    START_ROW_MARKS(const struct kui_sha256_prefix *marks),size_t *out) {
+     if(!image || !out || n>UINT32_MAX) return false;
+     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
+-        if(start_row_extent(&start_rows[i],image,n,load)) {*out=start_rows[i].bytes;return true;}
++        if(start_row_extent(&start_rows[i],image,n,load START_ROW_MARKS(marks))) {*out=start_rows[i].bytes;return true;}
+     return false;
+ }
++#undef START_ROW_MARKS
+ #endif
+ bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
+     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {
+diff --git a/tests/test_games_native_cache.c b/tests/test_games_native_cache.c
+index 7ffeb4b8..17c7283f 100644
+--- a/tests/test_games_native_cache.c
++++ b/tests/test_games_native_cache.c
+@@ -583,9 +583,17 @@ static bool fixture_restart_call_image(const uint8_t sha256[32],uint32_t bytes)
+ /* No authored program is a listed zero-tail file: the row's prefix is the
+  * test's, given for the authored program's whole file only. An original
+  * program takes the table's own answer. */
++#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
++static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address,
++    const struct kui_sha256_prefix *marks,size_t *out) {
++    ++io.zero_tail_lookups;
++    if(!io.authored_resolution)return kui_vmu_native_heap_start_row_extent(image,n,address,marks,out);
++    (void)marks;
++#else
+ static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address,size_t *out) {
+     ++io.zero_tail_lookups;
+     if(!io.authored_resolution)return kui_vmu_native_heap_start_row_extent(image,n,address,out);
++#endif
+     if(!io.zero_tail_prefix || !image || !out || n!=io.bytes || address!=load || memcmp(image,io.boot,n))return false;
+     *out=io.zero_tail_prefix;return true;
+ }

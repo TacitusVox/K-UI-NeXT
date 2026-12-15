@@ -1,0 +1,7 @@
+# commits under src/ that add or remove 'GMCACHE' (git log -S), up to 04cab01c:
+  234f6788 2026-11-20 Recognize the deferred controller initialization in the early SDK
+# key domains in every version of src/apps/games_native_repeat.inc up to 04cab01c (10 versions):
+      10 char domain[]="K-UI complete native reader proof v1"
+# key domains at the 34 branch heads (of 150) that hold the file:
+      34 char domain[]="K-UI complete native reader proof v1"
+# every older key hashes 37 bytes b'K-UI complete native reader proof v1\x00' first; S3 hashes b'K-UI zero-tail row record 1\x00' first; they differ at byte 5 (b'c', b'z')
