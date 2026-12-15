@@ -74,6 +74,8 @@
  *   capture_read=dma,pio       DEFAULT dma: read the disc with GD-ROM DMA and overlap it with
  *                              the SD write (+36% on a whole disc, same bytes). Falls back to
  *                              PIO for any chunk it cannot overlap. pio = the old engine
+ *   capture_retry_limit=10     additional attempts (1, 5, 10, 20 or 50)
+ *   capture_strict_sectors=off require Mode 1 P/Q parity on data when on
  *   end_readback=on,off        re-read every saved byte after capture. off
  *                              applies to crc32 jobs only; Verify always reads
  *   resume_check=full,size     full re-reads the committed bytes on resume;

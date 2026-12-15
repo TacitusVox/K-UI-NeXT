@@ -41,6 +41,11 @@ int main(void) {
     const struct kui_known_track disc[3] = {
         {1, true, 1000, 0xaaaa0001}, {2, false, 2000, 0xbbbb0002}, {3, true, 3000, 0xcccc0003}};
 
+    const struct kui_known_track sparse[2] = {disc[2],disc[0]};
+    const struct kui_known_track duplicate[2] = {disc[0],disc[0]};
+    assert(search_text(H "G\t2\tSparse\nT\t1\t1000\taaaa0001\nT\t3\t3000\tcccc0003\nE\n",
+                       sparse, 2, name) == KUI_KNOWN_FULL_MATCH);
+    assert(search_text(H, duplicate, 2, name) == KUI_KNOWN_ERROR);
     /* --- the grade ladder ------------------------------------------------- */
     assert(search_text(H "G\t3\tFull Game\nT\t1\t1000\taaaa0001\nT\t2\t2000\tbbbb0002\nT\t3\t3000\tcccc0003\nE\n",
                        disc, 3, name) == KUI_KNOWN_FULL_MATCH);

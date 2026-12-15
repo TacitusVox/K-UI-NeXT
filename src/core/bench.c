@@ -832,6 +832,8 @@ static enum kui_bench_result bench_capture(const struct kui_options *o) {
         co.skip_end_readback = !o->end_readback[e];
         co.sample_every = o->sample_readback[s];
         co.read_dma = o->capture_dma[d];
+        co.retry_limit = o->capture_retry_limit;
+        co.strict_sectors = o->capture_strict_sectors;
         snprintf(brief, sizeof(brief), "hash=%s end=%s sample=%u read=%s", co.crc_only ? "crc32" : "both",
             o->end_readback[e] ? "on" : "off", co.sample_every, co.read_dma ? "dma" : "pio");
         cpu_begin();

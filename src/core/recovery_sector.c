@@ -36,7 +36,10 @@ static bool parity_ok(const uint8_t *src, unsigned major_count,
         uint8_t a = 0, b = 0;
         for (unsigned minor = 0; minor < minor_count; ++minor) {
             uint8_t v = src[index];
-            index = (index + minor_inc) % size;
+            /* Both P and Q strides are smaller than their spans. Avoid a
+             * software division for every parity byte on the SH-4. */
+            index += minor_inc;
+            if (index >= size) index -= size;
             a ^= v;
             b ^= v;
             a = ecc_f[a];

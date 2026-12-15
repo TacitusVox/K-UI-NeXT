@@ -17,6 +17,8 @@ struct kui_capture_network {
     struct kui_w5500_session wired;
     struct kui_wifi_session *wifi;
     kui_cancel_fn cancel;
+    bool registered;
+    uint64_t stop_deadline;
     kui_log_fn log;
     void (*stage)(const char *);
     uint8_t ip[4];
@@ -44,8 +46,21 @@ bool kui_capture_network_config_load(struct kui_network_rip_config *out, char pr
 static void stage(struct kui_capture_network *s,const char *text){if(s->stage)s->stage(text);if(s->log)s->log("PC destination: %s",text);}
 static uint64_t now_ms(void *ctx){(void)ctx;return timer_ms_gettime64();}
 static void pause_ms(void *ctx,unsigned ms){(void)ctx;thd_sleep(ms);}
-static bool cancelled(void *ctx){struct kui_capture_network *s=ctx;return s->cancel&&s->cancel();}
 static bool problem(struct kui_capture_network *s,const char *text){snprintf(s->problem,sizeof(s->problem),"%s",text);return false;}
+static bool cancelled(void *ctx) {
+    struct kui_capture_network *s=ctx;
+    if(!s->stop_deadline) {
+        if(!s->cancel || !s->cancel())return false;
+        if(!s->registered)return true;
+        /* The capture worker observes Stop between chunks. Aborting the
+         * mounted volume mid-write would also prevent its final checkpoint.
+         * Give all remaining I/O together one request timeout to drain. */
+        s->stop_deadline=now_ms(s)+KUI_NETWORK_RIP_TIMEOUT_MS;
+    }
+    if(now_ms(s)<s->stop_deadline)return false;
+    problem(s,"PC volume timed out during Stop; resume from the last saved checkpoint");
+    return true;
+}
 static void wifi_stage(void *ctx,const char *text){stage(ctx,text);}
 static bool poll_network(void *ctx) {
     struct kui_capture_network *s=ctx;
@@ -63,7 +78,7 @@ static bool poll_network(void *ctx) {
     if(!kui_w5500_session_expires_in(&s->wired,now))return problem(s,"The network address lease expired; resume explicitly");
     if(kui_w5500_session_renew_in(&s->wired,now))return true;
     bool refused=false;
-    if(kui_w5500_session_renew(&s->wired,1,2000,&refused,s->cancel)){
+    if(kui_w5500_session_renew(&s->wired,1,2000,&refused,s->registered?NULL:s->cancel)){
         if(memcmp(s->ip,s->wired.config.ip,4))return problem(s,"The network address changed; resume explicitly");
         if(s->log)s->log("PC destination: network address lease renewed");
     }else if(refused)return problem(s,"The network refused address renewal; resume explicitly");
@@ -140,7 +155,10 @@ struct kui_capture_network *kui_capture_network_start(const struct kui_net_ports
     stage(s,"Authenticating the PC destination volume");
     struct kui_network_rip_hooks hooks={s,now_ms,pause_ms,cancelled,poll_network};
     if(!kui_network_rip_open(&s->client,&net,0,config,&hooks)){if(!s->problem[0])problem(s,kui_network_rip_problem(&s->client));goto failed;}
-    struct kui_media_ops media;kui_network_rip_media(&s->client,&media);kui_media_set(&media);
+    struct kui_media_ops media;
+    kui_network_rip_media(&s->client,&media);
+    kui_media_set(&media);
+    s->registered=true;
     stage(s,"PC destination authenticated; capture writes directly to its volume image");
     return s;
 failed:

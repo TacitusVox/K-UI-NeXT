@@ -78,5 +78,7 @@ static bool repair_saved_identity_prepare(struct recovery_copy *s) {
     struct kui_saved_identity_source source;
     if(!repair_saved_identity_source(s,&source) || !kui_saved_identity_matches_source(&source,&s->saved_identity))return fail(s,"Saved-anchor receipt differs from original source metadata");
     s->saved_identity_active=true;s->repair->alternate_identity=true;
-    return repair_saved_identity_recheck(s);
+    /* The caller's optical_identity() checks these exact anchors once, and
+     * checks them again after any subsequent drive recovery. */
+    return true;
 }

@@ -91,6 +91,7 @@ def main():
             begins, ends, pending = (int(x) for x in re.search(r"^DMA BEGINS (\d+) ENDS (\d+) PENDING (\d+)$", output, re.M).groups())
             assert begins > 0 and begins == ends and pending == 0, (begins, ends, pending)
             dma, pio = (int(x) for x in re.search(r"Disc read: (\d+) chunks by DMA, (\d+) by PIO", output).groups())
+            assert output.count("Disc read: ") == 1
             assert dma > pio > 0, (dma, pio)            # mostly DMA; first chunks and odd tails are PIO
             assert "WARNING: capture_read=dma" not in output
 
@@ -112,6 +113,14 @@ def main():
             assert "SAVED DATA VERIFIED" in output
             assert digests(export(image, base / f"{kind}-dma-endfail")) == baseline
             assert re.search(r"^DMA BEGINS (\d+) ENDS \1 PENDING 0$", output, re.M)
+
+            # A failed DMA at the very start of a batch consumes the
+            # initial attempt. Only the configured extra attempts remain.
+            image = fresh()
+            output = run(image, "new", "dma-first-fail", opts="dma,retry=1", expected=1)
+            assert "BAD_ATTEMPTS 2 " in output and "PENDING 0" in output
+            assert output.count("Read retry 1/1: track 03 FAD=45182") == 1
+            assert output.count("Disc read: ") == 1
 
             # A DMA that reports a fatal error ends the capture, and nothing is left in flight.
             image = fresh()

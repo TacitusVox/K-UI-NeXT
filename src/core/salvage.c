@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/salvage.h"
-#include "kui/recovery_checks.h"
+#include "salvage_format.h"
 #include "kui/recovery_guard.h"
 #include "kui/media.h"
 #include "diskio.h"
@@ -14,8 +14,6 @@
  * can be discarded: data commits follow track sync; repairs follow immutable
  * candidate publication plus exact track readback. Earlier corruption fails
  * closed. FatFs/card firmware cannot promise physical power-failure atomicity. */
-#define HEADER_BYTES 4096u
-#define PROFILE_OFFSET 4064u
 #define EVENT_BYTES 512u
 #define PATCH_BYTES 8192u
 #define PACKED_PATCH_BYTES 5120u
@@ -44,7 +42,14 @@ struct salvage {
     uint8_t header[HEADER_BYTES], event[EVENT_BYTES];
     /* calloc need not return a 32-byte-aligned object. Align the candidate
      * buffer inside owned padding, including when heap placement changes. */
-    uint8_t patch_storage[PATCH_BYTES+31u], *patch;
+    union {
+        uint8_t patch_storage[PATCH_BYTES+31u];
+        /* Job discovery never reads patches. Drive recovery only runs
+         * between publications, and its probes each read one sector. */
+        uint8_t jobs[(SALVAGE_JOB_LIMIT+8u)/8u];
+        uint8_t retained[2][KUI_RAW_BYTES];
+    };
+    uint8_t *patch;
     /* Reconciliation stages a sector-aligned SD window into a 32-byte-aligned
      * address inside data; leading/trailing SD bytes and pointer rounding fit
      * in this bounded padding without a separate allocation. */
@@ -53,7 +58,6 @@ struct salvage {
     char path[KUI_DEST_PATH_CAP];
 };
 _Static_assert(sizeof(struct salvage)<=256u*1024u,"Salvage worker memory must remain bounded");
-static uint32_t get32(const uint8_t *p) {return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
 static uint64_t get64(const uint8_t *p) {return get32(p)|(uint64_t)get32(p+4)<<32;}
 static void put32(uint8_t *p,uint32_t n) {for(unsigned i=0;i<4;++i)p[i]=(uint8_t)(n>>(i*8));}
 static void put64(uint8_t *p,uint64_t n) {put32(p,(uint32_t)n);put32(p+4,(uint32_t)(n>>32));}
@@ -155,9 +159,8 @@ static bool seek(struct salvage *s,FIL *file,uint64_t offset) {
     return true;
 }
 #include "salvage_files.inc"
-_Static_assert(sizeof(struct salvage)+sizeof(((struct salvage *)0)->data)+
-    sizeof(((struct salvage *)0)->scratch)+SALVAGE_TRACK_MAP_WORDS*sizeof(DWORD)<=256u*1024u,
-    "Salvage worker, retained acquisition bytes and largest track map must remain bounded");
+_Static_assert(sizeof(struct salvage)+SALVAGE_TRACK_MAP_WORDS*sizeof(DWORD)<=256u*1024u,
+    "Salvage worker and largest track map must remain bounded");
 /* The target index is a disposable, bounded-RAM acceleration file. The
  * immutable header and ordered journal are the authority; cold resumes
  * rebuild this file. A same-boot exclusive session may reuse only the exact
@@ -268,31 +271,22 @@ static bool write_new(struct salvage *s,const char *name,const void *data,unsign
     path(s,name);FIL file;if(f_open(&file,s->path,FA_WRITE|FA_CREATE_NEW)!=FR_OK)return fail(s,"Cannot create unique salvage metadata");
     bool ok=write_exact(s,&file,data,bytes) && sync_file(s,&file);return io_close(s,&file,ok);
 }
-static bool plan_valid(const struct kui_capture_plan *p) {
-    if(!p || !p->count || p->count>99 || (p->profile!=KUI_CAPTURE_PROFILE_GD && p->profile!=KUI_CAPTURE_PROFILE_CD_TOC))return false;
-    uint64_t bytes=0;
-    for(unsigned i=0;i<p->count;++i) {
-        const struct kui_capture_track *t=&p->tracks[i];
-        if(t->number!=i+1 || (t->control!=0 && t->control!=4) || t->session>1 || t->start<150 || t->end<=t->start ||
-           t->toc_end<t->end || t->toc_end>KUI_RECOVERY_FAD_MAX+1u ||
-           t->end>KUI_RECOVERY_FAD_MAX+1u || (i && t->start<p->tracks[i-1].end))return false;
-        if(p->profile==KUI_CAPTURE_PROFILE_CD_TOC && (t->session || t->toc_end!=t->end || (i && t->start!=p->tracks[i-1].end)))return false;
-        bytes+=(uint64_t)(t->end-t->start)*KUI_RAW_BYTES;
-    }
-    return bytes==p->bytes;
-}
 static bool validate_header(struct salvage *s);
 static bool recover_drive(struct salvage *s) {
     if(!s->ops->recover || s->recovering || s->failed || stop(s))return !s->failed && !stop(s);
     s->recovering=true;struct read_progress interrupted=save_read_progress(s->status);
     snprintf(s->status->message,sizeof(s->status->message),"Safely reinitializing drive; checking saved disc identity");update(s,true);
-    uint8_t *retained=NULL;
-    if(s->identified) {retained=malloc(sizeof(s->data)+sizeof(s->scratch));if(!retained) {s->recovering=false;return fail(s,"Not enough memory to retain acquisition bytes during drive recovery");}
-        memcpy(retained,s->data,sizeof(s->data));memcpy(retained+sizeof(s->data),s->scratch,sizeof(s->scratch));}
+    if(s->identified) {
+        memcpy(s->retained[0],s->data,KUI_RAW_BYTES);
+        memcpy(s->retained[1],s->scratch,KUI_RAW_BYTES);
+    }
     bool ok=s->ops->recover(s->ops->ctx,s->plan);
     if(!ok && !stop(s))fail(s,"Drive recovery refused or layout changed; committed progress retained");
-    if(ok && s->identified)ok=validate_header(s);
-    if(retained) {memcpy(s->data,retained,sizeof(s->data));memcpy(s->scratch,retained+sizeof(s->data),sizeof(s->scratch));free(retained);}
+    if(ok && s->identified) {
+        ok=validate_header(s);
+        memcpy(s->data,s->retained[0],KUI_RAW_BYTES);
+        memcpy(s->scratch,s->retained[1],KUI_RAW_BYTES);
+    }
     if(ok)restore_read_progress(s->status,&interrupted);
     else if(s->failed)s->status->read_state=KUI_SALVAGE_READ_FATAL;
     s->recovering=false;s->read_failures=0;update(s,false);return ok;
@@ -332,9 +326,9 @@ static enum kui_read_result optical(struct salvage *s,uint32_t fad,unsigned coun
     }
     return r;
 }
-static bool candidate(struct salvage *s,unsigned track,uint32_t sector,bool audio_twice,unsigned attempt,unsigned limit) {
+static bool candidate(struct salvage *s,unsigned track,uint32_t sector,unsigned attempt,unsigned limit) {
     uint32_t fad=s->plan->tracks[track].start+sector;
-    bool audio=s->plan->tracks[track].control!=4 && audio_twice;
+    bool audio=s->plan->tracks[track].control!=4;
     s->status->track=track+1;
     enum kui_read_result r=optical(s,fad,1,s->data,attempt,limit,1,audio?2:1);
     bool good=(r==KUI_READ_OK || (r==KUI_READ_PARTIAL && s->plan->tracks[track].control==4)) &&
@@ -353,38 +347,38 @@ static bool candidate(struct salvage *s,unsigned track,uint32_t sector,bool audi
         attempt==limit?KUI_SALVAGE_READ_DEFERRED:KUI_SALVAGE_READ_RETRY);
     return good;
 }
-/* Discovery probes one prospective location, then searches elsewhere. Saved
- * identity instead retries its exact location; never substitute another anchor
- * for an existing job. A valid different payload means a different disc.
- * An audio probe still needs its pair of matching reads. */
-static bool anchor_read(struct salvage *s,unsigned track,uint32_t fad,const uint8_t *expected,bool *different) {
-    unsigned retries=0;
-    if(expected) {
-        retries=s->ops->options && s->ops->options->retry_limit?s->ops->options->retry_limit:KUI_CAPTURE_RETRIES;
-        if(retries>50)retries=50; /* Foreign options cannot create unbounded identity reads. */
-    }
-    *different=false;
-    for(unsigned attempt=0;attempt<=retries && !stop(s) && !s->failed;++attempt) {
-        if(!candidate(s,track,fad-s->plan->tracks[track].start,true,attempt+1,retries+1))continue;
-        uint8_t digest[32];struct kui_sha256 hash;kui_sha256_init(&hash);kui_sha256_update(&hash,s->data,KUI_RAW_BYTES);kui_sha256_digest(&hash,digest);
-        if(expected && memcmp(digest,expected,32)) {*different=true;return false;}
-        return true;
-    }
-    return false;
+static void anchor_digest(const uint8_t *data,uint8_t digest[32]) {
+    struct kui_sha256 hash;
+    kui_sha256_init(&hash);
+    kui_sha256_update(&hash,data,KUI_RAW_BYTES);
+    kui_sha256_digest(&hash,digest);
 }
-static unsigned header_version(struct salvage *s) {
-    const uint8_t *b=s->header;unsigned v=get32(b+8);
-    if(v<1 || v>3 || memcmp(b,v==3?"KUISALV3":v==2?"KUISALV2":"KUISALV1",8))return 0;
-    if(v==3) {if(s->plan->profile!=KUI_CAPTURE_PROFILE_CD_TOC || get32(b+PROFILE_OFFSET)!=KUI_CAPTURE_PROFILE_CD_TOC)return 0;}
-    else if(s->plan->profile!=KUI_CAPTURE_PROFILE_GD)return 0;
-    return v;
-}
-static int anchor_track(struct salvage *s,uint32_t fad) {
-    for(unsigned i=0;i<s->plan->count;++i) {
-        const struct kui_capture_track *t=&s->plan->tracks[i];
-        if((s->plan->profile==KUI_CAPTURE_PROFILE_CD_TOC || (t->control==4 && t->session==1)) && fad>=t->start && fad<t->end)return (int)i;
+
+/* Only a valid, different payload permits discovery to try an older job.
+ * Exhausting the retry budget or losing the drive stops discovery. */
+static bool saved_anchors_match(struct salvage *s,bool discovery) {
+    unsigned retries=s->ops->options?s->ops->options->retry_limit:0;
+    if(!retries)retries=KUI_CAPTURE_RETRIES;
+    if(retries>50)retries=50;
+    for(unsigned a=0;a<2;++a) {
+        uint32_t fad=get32(s->header+24+a*4);
+        int track=salvage_anchor_track(s->plan,fad);
+        if(track<0)return fail(s,"Invalid salvage identity anchor");
+        bool matched=false;
+        for(unsigned attempt=1;attempt<=retries+1 && !stop(s) && !s->failed;++attempt) {
+            if(candidate(s,(unsigned)track,fad-s->plan->tracks[track].start,attempt,retries+1)) {
+                matched=true;
+                break;
+            }
+        }
+        if(stop(s) || s->failed)return false;
+        if(!matched)return fail(s,"Disc identity anchor remains unreadable after bounded retries; no saved data changed");
+        uint8_t digest[32];
+        anchor_digest(s->data,digest);
+        if(memcmp(digest,s->header+32+a*32,32))
+            return discovery?false:fail(s,"Inserted disc bytes do not match this salvage job");
     }
-    return -1;
+    return true;
 }
 static bool make_header(struct salvage *s) {
     memset(s->header,0,HEADER_BYTES);bool cd=s->plan->profile==KUI_CAPTURE_PROFILE_CD_TOC;
@@ -415,12 +409,11 @@ static bool make_header(struct salvage *s) {
                 uint32_t fad=t->start+sector;
                 if(fad==chosen[0])continue;
                 if(stop(s) || s->failed)return false;
-                bool different;if(!anchor_read(s,i,fad,NULL,&different))continue;
-                struct kui_sha256 hash;kui_sha256_init(&hash);kui_sha256_update(&hash,s->data,KUI_RAW_BYTES);
-                uint8_t digest[32];kui_sha256_digest(&hash,digest);
+                if(!candidate(s,i,sector,1,1))continue;
+                uint8_t digest[32];
+                anchor_digest(s->data,digest);
                 if(cd && t->control==0) {
-                    bool varying=false;for(unsigned at=2;at<KUI_RAW_BYTES;++at)if(s->data[at]!=s->data[at%2]) {varying=true;break;}
-                    if(!varying || (a && !memcmp(digest,s->header+32,32)))continue;
+                    if(!recovery_audio_varies(s->data) || (a && !memcmp(digest,s->header+32,32)))continue;
                 }
                 memcpy(s->header+32+a*32,digest,32);put32(s->header+24+a*4,fad);
                 chosen[a]=fad;++found;accepted=true;break;
@@ -428,38 +421,22 @@ static bool make_header(struct salvage *s) {
         }
         if(!accepted)break; /* No first anchor means no usable two-anchor header. */
     }
+    if(s->failed || stop(s))return false;
     if(found!=2)return fail(s,"Cannot establish two stable disc identity anchors; no salvage files created");
     put32(s->header+HEADER_BYTES-4,kui_crc32(0,s->header,HEADER_BYTES-4));
     return true;
 }
 static bool validate_header(struct salvage *s) {
-    const uint8_t *b=s->header;
-    unsigned version=header_version(s);s->packed=version>=2;
-    if(!version || get32(b+12)!=HEADER_BYTES || get32(b+16)!=s->plan->count ||
-       get32(b+20)>1 || get32(b+HEADER_BYTES-4)!=kui_crc32(0,b,HEADER_BYTES-4))return fail(s,"Invalid salvage header/profile; original metadata retained");
-    for(unsigned i=0;i<s->plan->count;++i) {
-        const uint8_t *p=b+96+i*24;const struct kui_capture_track *t=&s->plan->tracks[i];
-        if(get32(p)!=t->number || get32(p+4)!=t->control || get32(p+8)!=t->session || get32(p+12)!=t->start ||
-           get32(p+16)!=t->end || get32(p+20)!=t->toc_end)return fail(s,"Inserted disc TOC does not match this salvage job");
-    }
-    for(unsigned i=96+s->plan->count*24;i<HEADER_BYTES-4;++i)
-        if(!(version==3 && i>=PROFILE_OFFSET && i<PROFILE_OFFSET+4) && b[i])return fail(s,"Unknown salvage header fields");
-    if(get32(b+24)==get32(b+28) || (version==3 && !memcmp(b+32,b+64,32)))return fail(s,"Salvage identity anchors are not distinct");
-    for(unsigned a=0;a<2;++a) {
-        uint32_t fad=get32(b+24+a*4);int track=anchor_track(s,fad);bool different;
-        if(track<0)return fail(s,"Invalid salvage identity anchor");
-        if(!anchor_read(s,(unsigned)track,fad,b+32+a*32,&different)) {
-            if(stop(s) || s->failed)return false;
-            return fail(s,different?"Inserted disc bytes do not match this salvage job":"Disc identity anchor remains unreadable after bounded retries; no saved data changed");
-        }
-    }
-    return true;
+    const char *problem=salvage_header_problem(s->plan,s->header);
+    if(problem)return fail(s,problem);
+    s->packed=get32(s->header+8)>=2;
+    return saved_anchors_match(s,false);
 }
 static void identity(struct salvage *s) {struct kui_sha256 hash;kui_sha256_init(&hash);kui_sha256_update(&hash,s->header,HEADER_BYTES);kui_sha256_digest(&hash,s->identity);s->identified=true;}
 static bool make_job(struct salvage *s) {
     const char *parents[]={"0:/KUI","0:/KUI/salvage"};
     for(unsigned i=0;i<2;++i) {FRESULT r=f_mkdir(parents[i]);if(r!=FR_OK && r!=FR_EXIST)return fail(s,"Cannot create salvage parent folder");}
-    for(unsigned i=1;i<=9999;++i) {
+    for(unsigned i=1;i<=SALVAGE_JOB_LIMIT;++i) {
         if(stop(s))return false;
         snprintf(s->status->job,sizeof(s->status->job),"/KUI/salvage/job-%04u",i);
         snprintf(s->path,sizeof(s->path),"0:%s",s->status->job);
@@ -474,9 +451,7 @@ static bool make_job(struct salvage *s) {
 static bool job_path(struct salvage *s,const char *job) {
     if(!job)return fail(s,"Select an existing salvage job");
     if(!strncmp(job,"0:",2))job+=2;
-    if(strlen(job)!=21 || strncmp(job,"/KUI/salvage/job-",17))return fail(s,"Select an exact /KUI/salvage/job-NNNN folder");
-    for(unsigned i=17;i<21;++i)if(job[i]<'0'||job[i]>'9')return fail(s,"Invalid salvage job number");
-    if(!strcmp(job+17,"0000"))return fail(s,"Invalid salvage job number");
+    if(!salvage_job_valid(job))return fail(s,"Select an exact /KUI/salvage/job-NNNN folder");
     snprintf(s->status->job,sizeof(s->status->job),"%s",job);return true;
 }
 static bool append(struct salvage *s,unsigned type,uint32_t track,uint32_t sector,uint32_t count,uint32_t crc) {
@@ -645,14 +620,14 @@ static bool collection_health(struct salvage *s) {
     s->ops->log("Salvage collection: health check after %u wholly unverified ranges",s->collection_bad_ranges);
     s->recovering=true;
     for(unsigned a=0;a<2;++a) {
-        uint32_t fad=get32(s->header+24+a*4);int track=anchor_track(s,fad);
+        uint32_t fad=get32(s->header+24+a*4);int track=salvage_anchor_track(s->plan,fad);
         if(track<0) {s->recovering=false;return fail(s,"Invalid salvage identity anchor during collection health check");}
-        if(!candidate(s,(unsigned)track,fad-s->plan->tracks[track].start,true,1,1)) {
+        if(!candidate(s,(unsigned)track,fad-s->plan->tracks[track].start,1,1)) {
             if(stop(s) || s->failed) {s->recovering=false;return false;}
             continue;
         }
-        struct kui_sha256 hash;uint8_t digest[32];
-        kui_sha256_init(&hash);kui_sha256_update(&hash,s->data,KUI_RAW_BYTES);kui_sha256_digest(&hash,digest);
+        uint8_t digest[32];
+        anchor_digest(s->data,digest);
         if(memcmp(digest,s->header+32+a*32,sizeof(digest))) {
             s->recovering=false;return fail(s,"Inserted disc bytes changed during collection; committed data retained");
         }
@@ -970,6 +945,74 @@ static bool store_repair(struct salvage *s,unsigned index,const struct target *t
     if(!publish_patch(s,index) || stop(s) || s->failed)return false;
     return apply_patch(s,index);
 }
+
+/* Compare the same evenly spaced data targets under every trial profile,
+ * even after an earlier profile repaired them. */
+struct trial_target { unsigned index; uint32_t track,sector; };
+
+static uint64_t trial_now(struct salvage *s) {return s->ops->now_ms(s->ops->ctx);}
+
+static bool trial_budget(struct salvage *s,uint64_t started) {
+    uint64_t limit=s->options->read_trial?600000u:300000u;
+    uint64_t now=trial_now(s);
+    if(now>=started && now-started>=limit)s->status->trial_budget_expired=true;
+    return s->status->trial_budget_expired;
+}
+
+static bool trial_sample(struct salvage *s,uint64_t started,struct trial_target *sample,unsigned capacity) {
+    unsigned available=0;
+    for(unsigned i=0;i<s->target_count;++i) {
+        if(stop(s) || trial_budget(s,started))return false;
+        struct target t;
+        if(!target_get(s,i,&t))return false;
+        if(!t.repaired && s->plan->tracks[t.track].control==4)++available;
+    }
+    if(!available && s->status->remaining)
+        return fail(s,"No unresolved data sectors available for this trial");
+
+    unsigned wanted=available<capacity?available:capacity;
+    s->status->trial_sample_count=wanted;
+    unsigned rank=0,next=0,count=0;
+    for(unsigned i=0;i<s->target_count && count<wanted;++i) {
+        if(stop(s) || trial_budget(s,started))return false;
+        struct target t;
+        if(!target_get(s,i,&t))return false;
+        if(t.repaired || s->plan->tracks[t.track].control!=4 || rank++!=next)continue;
+        sample[count]=(struct trial_target){i,t.track,t.sector};
+        if(s->options->read_trial)
+            s->ops->log("READTRIAL sample=%u target=%u track=%" PRIu32 " sector=%" PRIu32 " FAD=%" PRIu32,
+                count,i,t.track+1,t.sector,s->plan->tracks[t.track].start+t.sector);
+        ++count;
+        if(count<wanted)next=(unsigned)((uint64_t)count*(available-1)/(wanted-1));
+    }
+    return count==wanted || fail(s,"Frozen trial target set changed");
+}
+
+static bool trial_load(struct salvage *s,const struct trial_target *sample,struct target *t) {
+    if(!target_get(s,sample->index,t))return false;
+    if(t->track!=sample->track || t->sector!=sample->sector)
+        return fail(s,"Frozen trial target changed; no repair attempted");
+    return true;
+}
+
+static bool trial_accept(struct salvage *s,unsigned index,const struct target *t,unsigned profile,unsigned sectors) {
+    struct kui_salvage_status *o=s->status;
+    if(t->repaired) {
+        if(!read_target(s,index))return false;
+        if(memcmp(s->scratch,s->data,KUI_RAW_BYTES))
+            return fail(s,"Valid trial reread differs from saved repair; original repair retained");
+    } else {
+        uint32_t expected=kui_crc32(0,s->data,KUI_RAW_BYTES);
+        if(!store_repair(s,index,t,expected))return false;
+        ++o->trial_profile_repairs[profile];
+    }
+    ++o->trial_profile_valid[profile];
+    if(sectors>1)++o->repair_batch_accepted;
+    else ++o->repair_single_accepted;
+    s->read_failures=0;
+    return true;
+}
+
 #include "salvage_control_trial.inc"
 #include "salvage_read_trial.inc"
 static void repair_message(struct salvage *s,unsigned index,const struct target *t) {
@@ -1020,7 +1063,7 @@ static bool repair_group(struct salvage *s,const unsigned *indices,const struct 
             memcpy(s->data,raw,KUI_RAW_BYTES);expected=crc[slot];
         } else {
             repair_message(s,indices[j],t);
-            if(!candidate(s,t->track,t->sector,true,1,1)) {
+            if(!candidate(s,t->track,t->sector,1,1)) {
                 if(s->failed || stop(s))return false;
                 continue;
             }
@@ -1042,10 +1085,10 @@ static bool repair(struct salvage *s) {
         for(unsigned n=0;n<s->target_count;) {
             unsigned indices[REPAIR_CHUNK],count=1;
             struct target targets[REPAIR_CHUNK];
+            if(stop(s))goto done;
             indices[0]=forward?n:s->target_count-1-n;
             if(!target_get(s,indices[0],&targets[0]))goto done;
             if(targets[0].repaired) {++n;continue;}
-            if(stop(s))goto done;
             if(s->repair_batching && s->plan->tracks[targets[0].track].control==4) {
                 while(count<REPAIR_CHUNK && n+count<s->target_count) {
                     unsigned next=forward?n+count:s->target_count-1-(n+count);struct target t;
@@ -1352,7 +1395,7 @@ enum kui_salvage_result kui_salvage_run(const struct kui_capture_plan *plan,cons
     bool session_available=session.valid;session.valid=false;
     if(!status)return KUI_SALVAGE_FAILED;
     memset(status,0,sizeof(*status));
-    if(!plan_valid(plan) || !ops || !ops->read || !ops->log || !options || action<KUI_SALVAGE_NEW || action>KUI_SALVAGE_RECOVER ||
+    if(!salvage_plan_valid(plan) || !ops || !ops->read || !ops->log || !options || action<KUI_SALVAGE_NEW || action>KUI_SALVAGE_RECOVER ||
        (options->control_trial && (action!=KUI_SALVAGE_RECOVER || !options->trial_select || !ops->now_ms)) ||
        (options->read_trial && (action!=KUI_SALVAGE_RECOVER || options->control_trial || options->defer_next_range || !ops->now_ms)) ||
        (options->defer_next_range && action!=KUI_SALVAGE_RESUME) ||
@@ -1389,7 +1432,7 @@ enum kui_salvage_result kui_salvage_run(const struct kui_capture_plan *plan,cons
     }
     if(!reconcile_patch_tail(s))goto done;
     ops->log("Salvage job: %s; unverified sectors are recorded as unresolved placeholders",status->job);
-    ops->log("Salvage format: version=%u; candidates=%s",header_version(s),s->packed?"packed":"legacy files");
+    ops->log("Salvage format: version=%u; candidates=%s",(unsigned)get32(s->header+8),s->packed?"packed":"legacy files");
     if(options->read_trial)ops->log("Salvage: bounded read approach comparison; at most 16 data targets, 4 methods, ten-minute soft budget after saved-data checks");
     else if(options->control_trial)ops->log("Salvage: bounded drive settings comparison; at most 8 data targets, four fixed profiles");
     else if(options->passes)ops->log("Salvage: automatic recovery, up to %u alternating passes",options->passes);
@@ -1445,62 +1488,60 @@ done:
     update(s,true);enum kui_salvage_result result=status->result;free(s);return result;
 }
 
+/* Gather the four-digit job numbers once. A disc with many older jobs
+ * needs one directory walk even if several newer jobs have the same TOC. */
+static unsigned list_jobs(struct salvage *s) {
+    DIR dir;
+    FRESULT result=f_opendir(&dir,"0:/KUI/salvage");
+    if(result==FR_NO_PATH)return 0;
+    if(result!=FR_OK) {
+        fail(s,"Cannot list salvage jobs");
+        return 0;
+    }
+    unsigned highest=0;
+    FILINFO info;
+    while(!stop(s) && (result=f_readdir(&dir,&info))==FR_OK && info.fname[0]) {
+        if(!(info.fattrib&AM_DIR))continue;
+        unsigned n=salvage_job_number(info.fname);
+        if(!n)continue;
+        s->jobs[n/8u]|=(uint8_t)(1u<<(n%8u));
+        if(n>highest)highest=n;
+    }
+    if(f_closedir(&dir)!=FR_OK || result!=FR_OK)fail(s,"Salvage directory read failed");
+    return highest;
+}
+
 bool kui_salvage_latest(const struct kui_capture_plan *plan,const struct kui_capture_ops *ops,char job[KUI_DEST_JOB_CAP]) {
     if(job)job[0]=0;
-    if(!job || !plan_valid(plan) || !ops || !ops->read || !ops->log)return false;
+    if(!job || !salvage_plan_valid(plan) || !ops || !ops->read || !ops->log)return false;
     struct salvage *s=calloc(1,sizeof(*s));if(!s)return false;
     struct kui_salvage_status status={0};const struct kui_salvage_options options={.passes=1};
     s->plan=plan;s->ops=ops;s->status=&status;s->options=&options;
-    FATFS fs;bool found=false,mounted=false;
+    FATFS fs;bool found=false;
     if(stop(s) || !kui_mount(&fs,ops->log))goto end;
-    mounted=true;
-    unsigned ceiling=10000;
-    while(!stop(s)) {
-        DIR dir;FRESULT r=f_opendir(&dir,"0:/KUI/salvage");
-        if(r==FR_NO_PATH)break;
-        if(r!=FR_OK) {fail(s,"Cannot list salvage jobs");break;}
-        unsigned selected=0;FILINFO info;
-        while((r=f_readdir(&dir,&info))==FR_OK && info.fname[0] && !stop(s)) {
-            if(!(info.fattrib&AM_DIR) || strlen(info.fname)!=8 || strncmp(info.fname,"job-",4))continue;
-            unsigned number=0;bool digits=true;
-            for(unsigned i=4;i<8;++i) {if(info.fname[i]<'0'||info.fname[i]>'9')digits=false;number=number*10+(unsigned)(info.fname[i]-'0');}
-            if(!digits || number<=selected || number>=ceiling)continue;
-            snprintf(status.job,sizeof(status.job),"/KUI/salvage/%.8s",info.fname);
-            path(s,"header.bin");FIL file;FRESULT opened=f_open(&file,s->path,FA_READ);
-            if(opened==FR_NO_FILE)continue;
-            if(opened!=FR_OK) {fail(s,"Cannot read salvage header during discovery");break;}
-            bool valid=f_size(&file)==HEADER_BYTES;
-            if(valid)valid=read_exact(s,&file,s->header,HEADER_BYTES);
-            if(!io_close(s,&file,true))break;
-            const uint8_t *b=s->header;
-            valid=valid && header_version(s) && get32(b+12)==HEADER_BYTES && get32(b+16)==plan->count &&
-                get32(b+20)<=1 && get32(b+HEADER_BYTES-4)==kui_crc32(0,b,HEADER_BYTES-4);
-            for(unsigned i=0;valid && i<plan->count;++i) {
-                const struct kui_capture_track *t=&plan->tracks[i];const uint8_t *p=b+96+i*24;
-                valid=get32(p)==t->number && get32(p+4)==t->control && get32(p+8)==t->session && get32(p+12)==t->start && get32(p+16)==t->end && get32(p+20)==t->toc_end;
-            }
-            if(valid)selected=number;
+    for(unsigned n=list_jobs(s);n && !s->failed;--n) {
+        if(!(s->jobs[n/8u]&(1u<<(n%8u))))continue;
+        if(stop(s))break;
+        snprintf(status.job,sizeof(status.job),SALVAGE_JOB_PREFIX "job-%04u",n);
+        path(s,"header.bin");
+        FIL file;
+        FRESULT opened=f_open(&file,s->path,FA_READ);
+        if(opened==FR_NO_FILE)continue;
+        if(opened!=FR_OK) {
+            fail(s,"Cannot read salvage header during discovery");
+            break;
         }
-        if(f_closedir(&dir)!=FR_OK || r!=FR_OK)fail(s,"Salvage directory read failed");
-        if(s->failed || !selected || stop(s))break;
-        snprintf(status.job,sizeof(status.job),"/KUI/salvage/job-%04u",selected);
-        if(!exact_file(s,"header.bin",s->header,HEADER_BYTES))break;
-        /* A valid different payload skips this job; transient reads retry the
-         * exact saved location. Fatal/Stop never probes older jobs. */
-        bool same=true;
-        for(unsigned a=0;a<2;++a) {
-            uint32_t fad=get32(s->header+24+a*4);int track=anchor_track(s,fad);bool different;
-            if(track<0 || fad==get32(s->header+24+(1-a)*4)) {same=false;break;}
-            if(!anchor_read(s,(unsigned)track,fad,s->header+32+a*32,&different)) {
-                same=false;if(!different && !stop(s) && !s->failed)fail(s,"Cannot read salvage identity anchor after bounded discovery retries");break;
-            }
+        bool valid=f_size(&file)==HEADER_BYTES && read_exact(s,&file,s->header,HEADER_BYTES);
+        if(!io_close(s,&file,true) || s->failed)break;
+        if(!valid || salvage_header_problem(plan,s->header))continue;
+        if(saved_anchors_match(s,true)) {
+            found=true;
+            break;
         }
-        if(s->failed)break;
-        if(same) {snprintf(job,KUI_DEST_JOB_CAP,"%s",status.job);found=true;break;}
-        ceiling=selected;
     }
+    if(f_mount(NULL,"0:",0)!=FR_OK)found=false;
 end:
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK)found=false;
-    if(!found)job[0]=0;
-    free(s);return found;
+    if(found)snprintf(job,KUI_DEST_JOB_CAP,"%s",status.job);
+    free(s);
+    return found;
 }

@@ -7,6 +7,7 @@ published patch. It does not establish a TOSEC/Redump match or certify that two
 matching audio rereads were the original disc's correct bytes.
 """
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +16,8 @@ import sys
 import zlib
 
 RAW = 2352
+ZERO_SECTOR = bytes(RAW)
+PACKED_PATCH_BYTES = 5120
 
 
 def require(condition, message):
@@ -74,6 +77,9 @@ def verify(directory):
                 yield data
     packed_count = 0
     sectors, crc, baseline = [0] * count, [0] * count, [None] * count
+    # A legacy job can commit short chunks. Retain only the eight bytes
+    # needed to reconstruct each exact prefix, even for singleton commits.
+    checkpoints = [bytearray() for _ in plan]
     targets, pending = [], []
     ready = complete = False
     for sequence, event in enumerate(journal_records(), 1):
@@ -97,6 +103,7 @@ def verify(directory):
                     and all(item < sector + length for item in pending), "Invalid first-pass commit")
             targets.extend({"track": track, "sector": item, "crc": None, "slot": None, "candidate_crc": None} for item in pending)
             pending = []
+            checkpoints[track].extend(struct.pack("<II", length, value))
             sectors[track] += length
             crc[track] = value
         elif kind == 3:
@@ -129,33 +136,39 @@ def verify(directory):
             raise ValueError("Unknown salvage journal event")
     require(complete and ready and not pending, "Salvage is incomplete; no verified result")
     packed_path = root / "patches.bin"
-    if packed and packed_count:
+    if packed and (packed_count or packed_path.exists() or packed_path.is_symlink()):
         require(packed_path.is_file() and not packed_path.is_symlink()
-                and packed_path.stat().st_size == packed_count * 5120,
+                and packed_path.stat().st_size == packed_count * PACKED_PATCH_BYTES,
                 "Missing/unsafe/incomplete packed candidates")
-    def load_patch(index, target):
+
+    def open_patches():
+        return packed_path.open("rb") if packed_count else nullcontext(None)
+
+    def load_patch(stream, index):
+        target = targets[index]
         if packed:
-            with packed_path.open("rb") as stream:
-                stream.seek(target["slot"] * 5120)
-                patch = stream.read(5120)
-            require(len(patch) == 5120, "Truncated packed candidate")
+            stream.seek(target["slot"] * PACKED_PATCH_BYTES)
+            patch = stream.read(PACKED_PATCH_BYTES)
+            require(len(patch) == PACKED_PATCH_BYTES, "Truncated packed candidate")
         else:
             patch = read_file(root / f"patch-{index:04}.bin", 8192, 8192)
         checked(patch, b"KUISPAT2" if packed else b"KUISPAT1")
-        return patch
-    replacements = [[] for _ in plan]
-    for index, target in enumerate(targets):
-        patch = load_patch(index, target)
         track, sector = target["track"], target["sector"]
         before, after = patch[64:64 + RAW], patch[64 + RAW:64 + 2 * RAW]
         require(u32(patch, 8) == index and u32(patch, 12) == track and u32(patch, 16) == sector
                 and u32(patch, 20) == (1 if plan[track][1] == 4 else 2)
-                and patch[32:64] == identity and not any(before)
+                and patch[32:64] == identity and before == ZERO_SECTOR
                 and not any(patch[64 + 2 * RAW:-4])
                 and u32(patch, 24) == zlib.crc32(before)
                 and u32(patch, 28) == zlib.crc32(after) == target["crc"],
                 f"Invalid immutable patch {index}")
-        replacements[track].append((sector * RAW, index))
+        return after
+
+    # Reopen once between evidence validation and saved-track comparison.
+    # Keep the original two passes without reopening a packed file per sector.
+    with open_patches() as patches:
+        for index in range(len(targets)):
+            load_patch(patches, index)
     manifest = json.loads(read_file(root / "salvage.json", 32768))
     require(isinstance(manifest, dict), "Invalid salvage manifest")
     require(manifest.get("salvage_schema") == version and manifest.get("identity") == identity.hex()
@@ -165,56 +178,66 @@ def verify(directory):
             and isinstance(manifest.get("tracks"), list) and len(manifest["tracks"]) == count,
             "Final manifest disagrees with salvage journal")
     expected_gdi, results = (["REM CAPTURE_PROFILE cd-toc-index01-raw2352-v1", "REM TOC INDEX01 ONLY; INDEX00 AND SUBCHANNELS NOT CAPTURED"] if cd else [str(count)]), []
-    for i, (_, control, _, start, end, _) in enumerate(plan):
-        name = f"track{i + 1:02}.{'bin' if control == 4 else 'raw'}"
-        path, wanted = root / name, (end - start) * RAW
-        require(path.is_file() and not path.is_symlink() and path.stat().st_size == wanted,
-                f"Missing/unsafe/truncated {name}")
-        if cd:
-            with path.open("rb") as first_sector:
-                mode=first_sector.read(16)[15] if control==4 else 0
-            require(control!=4 or mode in (1,2),"Unsupported completed CD data mode")
-            expected_gdi.extend((f'FILE "{name}" BINARY',f'  TRACK {i+1:02d} MODE{mode}/2352' if control==4 else f'  TRACK {i+1:02d} AUDIO'))
-            if i==0 and start>150:
-                gap=start-150
-                expected_gdi.append(f'    PREGAP {gap//4500:02d}:{gap//75%60:02d}:{gap%75:02d}')
-            expected_gdi.append('    INDEX 01 00:00:00')
-        else:
-            expected_gdi.append(f"{i + 1} {start - 150} {control} 2352 {name} 0")
-        full_crc = original_crc = position = 0
-        sha = hashlib.sha256()
-        intervals = sorted(replacements[i])
-        target_index = 0
-        with path.open("rb") as source:
-            while chunk := source.read(1024 * 1024):
-                full_crc = zlib.crc32(chunk, full_crc)
-                sha.update(chunk)
-                original = bytearray(chunk)
-                while target_index < len(intervals) and intervals[target_index][0] + RAW <= position:
-                    target_index += 1
-                at = target_index
-                while at < len(intervals) and intervals[at][0] < position + len(chunk):
-                    offset, target_id = intervals[at]
-                    patch = load_patch(target_id, targets[target_id])
-                    after = patch[64 + RAW:64 + 2 * RAW]
-                    require(zlib.crc32(after) == targets[target_id]["crc"], "Candidate changed during verification")
-                    lo, hi = max(offset, position), min(offset + RAW, position + len(chunk))
-                    require(chunk[lo - position:hi - position] == after[lo - offset:hi - offset],
-                            f"{name}: repaired bytes differ from immutable patch at sector {offset // RAW}")
-                    original[lo - position:hi - position] = bytes(hi - lo)
-                    at += 1
-                original_crc = zlib.crc32(original, original_crc)
-                position += len(chunk)
-            for anchor_index, fad in enumerate(anchors):
-                if (cd or control == 4) and start <= fad < end:
-                    source.seek((fad - start) * RAW)
-                    require(hashlib.sha256(source.read(RAW)).digest() == header[32 + anchor_index * 32:64 + anchor_index * 32],
-                            "Saved identity anchor does not match original disc binding")
-        require(original_crc == baseline[i], f"{name}: bytes outside repaired targets differ from immutable baseline")
-        expected = manifest["tracks"][i]
-        require(expected == {"number": i + 1, "bytes": wanted, "crc32": f"{full_crc:08x}"},
-                f"{name}: complete saved-file CRC mismatch")
-        results.append({"file": name, "bytes": wanted, "crc32": f"{full_crc:08x}", "sha256": sha.hexdigest()})
+    target_index = 0
+    with open_patches() as patches:
+        for i, (_, control, _, start, end, _) in enumerate(plan):
+            name = f"track{i + 1:02}.{'bin' if control == 4 else 'raw'}"
+            path, wanted = root / name, (end - start) * RAW
+            require(path.is_file() and not path.is_symlink() and path.stat().st_size == wanted,
+                    f"Missing/unsafe/truncated {name}")
+            full_crc = original_crc = position = 0
+            sha = hashlib.sha256()
+            mode = None
+            with path.open("rb") as source:
+                for length, expected_crc in struct.iter_unpack("<II", checkpoints[i]):
+                    chunk = bytearray(source.read(length * RAW))
+                    require(len(chunk) == length * RAW, f"{name}: short read at sector {position}")
+                    full_crc = zlib.crc32(chunk, full_crc)
+                    sha.update(chunk)
+                    if cd and control == 4:
+                        if mode is None:
+                            mode = chunk[15]
+                            require(mode in (1, 2), "Unsupported completed CD data mode")
+                        require(chunk[15::RAW] == bytes([mode]) * length, f"{name}: mixed CD sector modes")
+                    for anchor_index, fad in enumerate(anchors):
+                        offset = (fad - start - position) * RAW
+                        if 0 <= offset < len(chunk):
+                            digest = hashlib.sha256(chunk[offset:offset + RAW]).digest()
+                            require(digest == header[32 + anchor_index * 32:64 + anchor_index * 32],
+                                    "Saved identity anchor does not match original disc binding")
+
+                    # TARGET records were admitted in ascending track/sector
+                    # order. Zero only those sectors after checking saved bytes.
+                    while target_index < len(targets):
+                        target = targets[target_index]
+                        sector = target["sector"]
+                        if target["track"] != i or sector >= position + length:
+                            break
+                        offset = (sector - position) * RAW
+                        require(chunk[offset:offset + RAW] == load_patch(patches, target_index),
+                                f"{name}: repaired bytes differ from immutable patch at sector {sector}")
+                        chunk[offset:offset + RAW] = ZERO_SECTOR
+                        target_index += 1
+                    position += length
+                    original_crc = zlib.crc32(chunk, original_crc)
+                    require(original_crc == expected_crc,
+                            f"{name}: original prefix CRC mismatch through sector {position - 1}")
+                require(position * RAW == wanted and not source.read(1), f"{name}: length changed during verification")
+            require(original_crc == baseline[i], f"{name}: bytes outside repaired targets differ from immutable baseline")
+            expected = manifest["tracks"][i]
+            require(expected == {"number": i + 1, "bytes": wanted, "crc32": f"{full_crc:08x}"},
+                    f"{name}: complete saved-file CRC mismatch")
+            results.append({"file": name, "bytes": wanted, "crc32": f"{full_crc:08x}", "sha256": sha.hexdigest()})
+            if cd:
+                expected_gdi.extend((f'FILE "{name}" BINARY',
+                                     f'  TRACK {i+1:02d} MODE{mode}/2352' if control == 4 else f'  TRACK {i+1:02d} AUDIO'))
+                if i == 0 and start > 150:
+                    gap = start - 150
+                    expected_gdi.append(f'    PREGAP {gap//4500:02d}:{gap//75%60:02d}:{gap%75:02d}')
+                expected_gdi.append('    INDEX 01 00:00:00')
+            else:
+                expected_gdi.append(f"{i + 1} {start - 150} {control} 2352 {name} 0")
+    require(target_index == len(targets), "Saved tracks did not cover all original targets")
     for fad in anchors:
         require(any((cd or (control == 4 and session == 1)) and start <= fad < end for _, control, session, start, end, _ in plan),
                 "Identity anchor outside all data tracks")

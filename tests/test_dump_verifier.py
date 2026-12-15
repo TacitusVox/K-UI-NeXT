@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import copy
 import hashlib
+import io
 import json
 from pathlib import Path
 import sys
+import struct
 import tempfile
 import unittest
 import zlib
@@ -43,6 +45,22 @@ class DumpVerifierTests(unittest.TestCase):
         del m["saved_data_verified"]
         for t in m["tracks"]: del t["sha256"]
         return m
+
+    def test_direct_crc_only_reference_uses_recorded_digest(self):
+        results = [{"file": "track01.iso", "bytes": 2048, "crc32": "deadbeef", "sha256": "b"*64}]
+        track = dict(results[0], sha256="0"*64)
+        reference = dict(schema=3, profile=v.DIRECT_PROFILE, crc_only=True, tracks=[track])
+        self.assertEqual(v.compare_reference(results, reference, v.DIRECT_PROFILE), (True, 1))
+        track["crc32"] = "deadbeee"
+        with self.assertRaisesRegex(ValueError, "crc32 mismatch"):
+            v.compare_reference(results, reference, v.DIRECT_PROFILE)
+        del track["crc32"]
+        with self.assertRaisesRegex(ValueError, "CRC-only direct"):
+            v.compare_reference(results, reference, v.DIRECT_PROFILE)
+        track["crc32"] = results[0]["crc32"]
+        reference["crc_only"] = False
+        with self.assertRaisesRegex(ValueError, "sha256 mismatch"):
+            v.compare_reference(results, reference, v.DIRECT_PROFILE)
 
     def test_schema2_crc_only(self):
         self.m=self.crc_only();self.write()
@@ -179,6 +197,42 @@ class DumpVerifierTests(unittest.TestCase):
             output_crc32=f"{zlib.crc32(descriptor):08x}", output_sha256=hashlib.sha256(descriptor).hexdigest(),
             output_logical_bytes=4096, output_data_track=0)
         self.write()
+
+    def test_container_header_and_terminal_index(self):
+        for kind, magic in (("cso", b"CISO"), ("zso", b"ZISO")):
+            header = struct.pack("<4sIQIBB2x", magic, 24, 2048, 2048, 1, 0)
+            payload = header + struct.pack("<II", 0x80000020, 2080) + bytes(2048)
+            manifest = dict(output_format=kind, output_logical_bytes=2048, output_bytes=len(payload))
+            stream = io.BytesIO(payload)
+            v.check_container(stream, manifest)
+            self.assertEqual(stream.tell(), 0)
+            for at in (0, 31):
+                altered = bytearray(payload)
+                altered[at] ^= 0x80
+                with self.assertRaisesRegex(ValueError, "Compressed output"):
+                    v.check_container(io.BytesIO(altered), manifest)
+
+    def test_chd_logical_length_includes_gap_and_track_alignment(self):
+        self.cooked_fixture()
+        for path in self.path.glob("*.iso"):
+            path.unlink()
+        (self.path / "Game.gdi").unlink()
+        # Construct a header fixture with spans of 151, 44849 and one frame.
+        logical = (152 + 44852 + 4) * 2448
+        hunks = (logical + 8*2448 - 1) // (8*2448)
+        meta = 108 + (hunks + 1)*16 + hunks
+        header = struct.pack(">8s5I2QI", b"MComprHD", 108, 4, 0, 1, hunks, logical, meta, 8*2448)
+        data = header.ljust(meta+16, b"\0")
+        (self.path / "Game.chd").write_bytes(data)
+        self.m.update(output_format="chd", output_file="Game.chd", output_logical_bytes=logical,
+                      output_crc32=f"{zlib.crc32(data):08x}", output_sha256=hashlib.sha256(data).hexdigest(),
+                      output_bytes=len(data))
+        self.write()
+        self.assertEqual(len(v.verify(self.path)), 3)
+        self.m["output_logical_bytes"] -= 2448
+        self.write()
+        with self.assertRaisesRegex(ValueError, "CHD logical geometry"):
+            v.verify(self.path)
 
     def test_cooked_gdi_all_data_payloads_and_both_modes(self):
         self.cooked_fixture()

@@ -107,6 +107,12 @@ PC image and identity. If capture
 catalogue checks are wanted, put the optional `/KUI/redump.db` and
 `/KUI/tosec.db` files inside the remote volume before starting the receiver.
 
+The receiver allows 15 minutes of idle time between authenticated requests
+so the drive can seek or retry. Initial negotiation and partial messages
+retain the 15-second timeout. After Stop on a mounted volume, the console
+allows up to 15 seconds total for outstanding transfers and the final
+checkpoint. A failed save is reported as a failure.
+
 A disconnect, timeout, authentication error, or changed image stops the session.
 There is no automatic reconnect or write retry. An interrupted write may have
 reached the PC before its acknowledgement was lost. Reconnect explicitly and use

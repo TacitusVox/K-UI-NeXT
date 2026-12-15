@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-#include "kui/capture_export.h"
+#include "capture_export_internal.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
@@ -30,8 +30,41 @@ static bool path(char out[KUI_DEST_PATH_CAP],const char *dir,unsigned track,cons
     int n=snprintf(out,KUI_DEST_PATH_CAP,"%s/track%02u.%s",dir,track,suffix);
     return n>0 && (size_t)n<KUI_DEST_PATH_CAP;
 }
-static bool convert_track(const struct kui_capture_plan *plan,const struct kui_checkpoint *state,
-    const struct kui_capture_ops *ops,const char *dir,unsigned i,bool create,uint64_t *done,uint64_t total) {
+struct conversion {
+    const struct kui_capture_plan *plan;
+    const struct kui_checkpoint *state;
+    const struct kui_capture_ops *ops;
+    uint64_t done,total;
+};
+static bool convert_pass(struct conversion *job,unsigned i,FIL *input,FIL *output,
+    bool writing,uint8_t *payload_digest) {
+    const struct kui_checkpoint *state=job->state;
+    struct kui_export_track_hash source;
+    kui_export_hash_begin(&source,state);
+    struct kui_sha256 payload;
+    if(payload_digest) kui_sha256_init(&payload);
+    for(uint32_t sector=0;sector<state->track[i].sectors;sector++) {
+        if(stopped(job->ops) || !exact_read(input,raw,sizeof(raw))) return false;
+        const uint8_t *data=kui_export_payload(raw,state->track[i].sector_mode);
+        if(!data) return false;
+        if(writing) {
+            if(!exact_write(output,data,KUI_DATA_BYTES)) return false;
+        } else {
+            if(!exact_read(output,saved,sizeof(saved)) || memcmp(saved,data,sizeof(saved))) return false;
+        }
+        kui_export_hash_update(&source,state,raw,sizeof(raw));
+        /* Compare the two passes even for CRC-only sources. Verification of
+         * an existing ISO has just one pass and compares every byte directly. */
+        if(payload_digest) kui_sha256_update(&payload,writing?data:saved,KUI_DATA_BYTES);
+        job->done+=payload_digest?KUI_DATA_BYTES/2u:KUI_DATA_BYTES;
+        if(!(sector%32u)) progress(job->plan,job->ops,i,job->done,job->total);
+    }
+    if(payload_digest) kui_sha256_digest(&payload,payload_digest);
+    return kui_export_hash_matches(&source,state,i);
+}
+static bool convert_track(struct conversion *job,const char *dir,unsigned i,bool create) {
+    const struct kui_capture_plan *plan=job->plan;
+    const struct kui_checkpoint *state=job->state;
     const struct kui_capture_track *t=&plan->tracks[i];
     char source[KUI_DEST_PATH_CAP],final[KUI_DEST_PATH_CAP],temporary[KUI_DEST_PATH_CAP];
     if(!path(source,dir,t->number,"bin") || !path(final,dir,t->number,"iso") ||
@@ -52,41 +85,16 @@ static bool convert_track(const struct kui_capture_plan *plan,const struct kui_c
     bool opened=ok && f_open(&output,writing?temporary:final,
         writing?(FA_READ|FA_WRITE|FA_CREATE_NEW):FA_READ)==FR_OK;
     ok=opened && (writing || f_size(&output)==(uint64_t)state->track[i].sectors*KUI_DATA_BYTES);
-    uint32_t crc=0;struct kui_sha256 hash,cooked_hash;kui_sha256_init(&hash);kui_sha256_init(&cooked_hash);
-    for(uint32_t sector=0;ok && sector<state->track[i].sectors;sector++) {
-        if(stopped(ops)) {ok=false;break;}
-        ok=exact_read(&input,raw,sizeof(raw));
-        int offset=ok?kui_data_offset(raw):-1;
-        ok=ok && offset>=0 && kui_sector_edc_valid(raw);
-        if(!ok)break;
-        crc=kui_crc32(crc,raw,sizeof(raw));kui_sha256_update(&hash,raw,sizeof(raw));
-        kui_sha256_update(&cooked_hash,raw+(unsigned)offset,KUI_DATA_BYTES);
-        if(writing)ok=exact_write(&output,raw+(unsigned)offset,KUI_DATA_BYTES);
-        else ok=exact_read(&output,saved,sizeof(saved)) && !memcmp(saved,raw+(unsigned)offset,sizeof(saved));
-        *done+=KUI_DATA_BYTES;
-        if(!(sector%32u))progress(plan,ops,i,*done,total);
-    }
-    uint8_t digest[32],expected_cooked[32];kui_sha256_digest(&hash,digest);kui_sha256_digest(&cooked_hash,expected_cooked);
-    ok=ok && crc==state->track[i].crc32 && (state->crc_only || !memcmp(digest,state->track[i].sha256,32));
+    uint8_t expected[32],actual[32];
     if(ok && writing) {
-        ok=f_sync(&output)==FR_OK && f_lseek(&output,0)==FR_OK && f_lseek(&input,0)==FR_OK;
-        kui_sha256_init(&hash);kui_sha256_init(&cooked_hash);crc=0;
-        /* Read every new byte back and compare with the authoritative raw file. */
-        for(uint32_t sector=0;ok && sector<state->track[i].sectors;sector++) {
-            if(stopped(ops)) {ok=false;break;}
-            ok=exact_read(&input,raw,sizeof(raw)) && exact_read(&output,saved,sizeof(saved));
-            int offset=ok?kui_data_offset(raw):-1;
-            ok=ok && offset>=0 && kui_sector_edc_valid(raw) && !memcmp(saved,raw+(unsigned)offset,sizeof(saved));
-            if(ok) {crc=kui_crc32(crc,raw,sizeof(raw));kui_sha256_update(&hash,raw,sizeof(raw));
-                kui_sha256_update(&cooked_hash,saved,sizeof(saved));}
-        }
-        uint8_t actual_cooked[32];kui_sha256_digest(&hash,digest);kui_sha256_digest(&cooked_hash,actual_cooked);
-        ok=ok && crc==state->track[i].crc32 && (state->crc_only || !memcmp(digest,state->track[i].sha256,32)) &&
-            !memcmp(expected_cooked,actual_cooked,32);
+        ok=convert_pass(job,i,&input,&output,true,expected) &&
+           f_sync(&output)==FR_OK && f_lseek(&output,0)==FR_OK && f_lseek(&input,0)==FR_OK;
     }
+    if(ok) ok=convert_pass(job,i,&input,&output,false,writing?actual:NULL);
+    if(ok && writing) ok=!memcmp(expected,actual,sizeof(expected));
     if(opened && f_close(&output)!=FR_OK)ok=false;
     if(f_close(&input)!=FR_OK)ok=false;
-    if(ok && writing)ok=!stopped(ops) && f_rename(temporary,final)==FR_OK;
+    if(ok && writing)ok=!stopped(job->ops) && f_rename(temporary,final)==FR_OK;
     return ok;
 }
 enum kui_capture_export_result kui_capture_cooked_file(const struct kui_capture_plan *plan,
@@ -102,7 +110,7 @@ enum kui_capture_export_result kui_capture_cooked_file(const struct kui_capture_
         if(state->track[i].sectors!=plan->tracks[i].end-plan->tracks[i].start)return KUI_EXPORT_FAILED;
     size_t used=0;int n=snprintf(descriptor,sizeof(descriptor),"%u\n",plan->count);
     if(n<0 || (size_t)n>=sizeof(descriptor))return KUI_EXPORT_FAILED;
-    used=(size_t)n;uint64_t total=0,done=0;
+    used=(size_t)n;uint64_t total=0;
     for(unsigned i=0;i<plan->count;i++) {
         const struct kui_capture_track *t=&plan->tracks[i];bool data=t->control==4u;
         n=snprintf(descriptor+used,sizeof(descriptor)-used,"%" PRIu32 " %" PRIu32 " %" PRIu32 " %u track%02" PRIu32 ".%s 0\n",
@@ -111,8 +119,9 @@ enum kui_capture_export_result kui_capture_cooked_file(const struct kui_capture_
         used+=(size_t)n;
         if(data)total+=(uint64_t)state->track[i].sectors*KUI_DATA_BYTES;
     }
+    struct conversion job={.plan=plan,.state=state,.ops=ops,.total=total};
     for(unsigned i=0;i<plan->count;i++)if(plan->tracks[i].control==4u &&
-        !convert_track(plan,state,ops,dir,i,create,&done,total))
+        !convert_track(&job,dir,i,create))
         return stopped(ops)?KUI_EXPORT_STOPPED:KUI_EXPORT_FAILED;
     char final[KUI_DEST_PATH_CAP],temporary[KUI_DEST_PATH_CAP];
     n=snprintf(final,sizeof(final),"%s/%s",dir,primary);

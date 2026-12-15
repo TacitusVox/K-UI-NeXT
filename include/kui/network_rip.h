@@ -7,6 +7,8 @@
 #define KUI_NETWORK_RIP_CONFIG_CAP 2048u
 #define KUI_NETWORK_RIP_BLOCKS 32u
 #define KUI_NETWORK_RIP_BYTES (512u * KUI_NETWORK_RIP_BLOCKS)
+#define KUI_NETWORK_RIP_HEADER_BYTES 48u
+#define KUI_NETWORK_RIP_TAG_BYTES 32u
 #define KUI_NETWORK_RIP_TIMEOUT_MS 15000u
 struct kui_network_rip_config {
     uint8_t host[4];
@@ -37,7 +39,8 @@ struct kui_network_rip {
     unsigned socket;
     bool connected, live;
     char problem[128];
-    uint8_t buffer[KUI_NETWORK_RIP_BYTES];
+    /* One request at a time. Reuse the outgoing frame for its reply. */
+    uint8_t buffer[KUI_NETWORK_RIP_HEADER_BYTES + KUI_NETWORK_RIP_BYTES + KUI_NETWORK_RIP_TAG_BYTES];
 };
 /* Close after every attempted open, including failure, to wipe the key. */
 bool kui_network_rip_open(struct kui_network_rip *client, const struct kui_net_sockets *net,

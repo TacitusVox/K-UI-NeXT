@@ -10,7 +10,7 @@
 static tdefl_compressor deflater;
 static tinfl_decompressor inflater;
 static _Alignas(max_align_t) uint8_t lzo_work[LZO1X_1_MEM_COMPRESS];
-static uint8_t raw[KUI_RAW_BYTES],cooked[KUI_DATA_BYTES],decoded[KUI_DATA_BYTES];
+static uint8_t raw[KUI_RAW_BYTES],decoded[KUI_DATA_BYTES];
 static uint8_t packed[KUI_DATA_BYTES+KUI_DATA_BYTES/16u+67u],chunk[4096];
 
 size_t kui_export_deflate(const uint8_t *src,size_t bytes,uint8_t *out,size_t capacity) {
@@ -49,8 +49,9 @@ bool kui_capture_export_preflight(const struct kui_capture_plan *plan,const stru
     unsigned high_data=0;
     for(unsigned i=0;i<plan->count;i++) {
         const struct kui_capture_track *t=&plan->tracks[i];
-        if(t->number!=i+1u || t->control>4u || (t->control!=0u && t->control!=4u) ||
+        if(t->number!=i+1u || (t->control!=0u && t->control!=4u) ||
            t->session>1u || t->start<150u || t->end<=t->start || t->toc_end<t->end ||
+           t->toc_end>0xffffffu || (uint64_t)(t->end-t->start)*KUI_RAW_BYTES>UINT32_MAX ||
            (i && (t->start<plan->tracks[i-1u].end || t->session<plan->tracks[i-1u].session)))
             return refuse(why,capacity,"The raw capture track layout is invalid");
         if(t->session==1u && t->control==4u) {
@@ -120,122 +121,187 @@ bool kui_capture_export_bound(const struct kui_capture_plan *plan,enum kui_captu
     }
     return false;
 }
-static bool source_sector(const struct kui_capture_export_io *io,unsigned track,uint32_t sector) {
-    if(!io->track_read(io->ctx,track,(uint64_t)sector*KUI_RAW_BYTES,raw,sizeof(raw))) return false;
-    int offset=kui_data_offset(raw);
-    if(offset<0 || !kui_sector_edc_valid(raw)) return false;
-    memcpy(cooked,raw+(unsigned)offset,sizeof(cooked));return true;
+void kui_export_hash_begin(struct kui_export_track_hash *hash,const struct kui_checkpoint *state) {
+    hash->crc=0;
+    if(!state->crc_only) kui_sha256_init(&hash->sha);
 }
-static enum kui_capture_export_result ciso_write(const struct kui_capture_plan *plan,
-    const struct kui_checkpoint *state,enum kui_capture_format format,const struct kui_capture_export_io *io,
+void kui_export_hash_update(struct kui_export_track_hash *hash,const struct kui_checkpoint *state,
+    const void *bytes,size_t count) {
+    hash->crc=kui_crc32_capture(hash->crc,bytes,count);
+    if(!state->crc_only) kui_sha256_update(&hash->sha,bytes,count);
+}
+bool kui_export_hash_matches(const struct kui_export_track_hash *hash,const struct kui_checkpoint *state,
+    unsigned track) {
+    if(hash->crc!=state->track[track].crc32) return false;
+    if(state->crc_only) return true;
+    uint8_t digest[32];
+    kui_sha256_digest(&hash->sha,digest);
+    return !memcmp(digest,state->track[track].sha256,sizeof(digest));
+}
+
+enum { CISO_HEADER=24, CISO_BATCH=sizeof(chunk)/4u-1u };
+#define CISO_PLAIN UINT32_C(0x80000000)
+
+static size_t encode_block(enum kui_capture_format format,const uint8_t *data) {
+    if(format==KUI_CAPTURE_FORMAT_CSO)
+        return kui_export_deflate(data,KUI_DATA_BYTES,packed,sizeof(packed));
+    lzo_uint n=sizeof(packed);
+    if(lzo1x_1_compress(data,KUI_DATA_BYTES,packed,&n,lzo_work)!=LZO_E_OK) return 0;
+    return (size_t)n;
+}
+static bool decode_block(enum kui_capture_format format,size_t bytes,bool plain,const uint8_t *data) {
+    if(plain) return bytes==KUI_DATA_BYTES && !memcmp(packed,data,bytes);
+    if(bytes>=KUI_DATA_BYTES) return false; /* Writer always stores those blocks plain. */
+    if(format==KUI_CAPTURE_FORMAT_CSO) {
+        if(!kui_export_inflate(packed,bytes,decoded,sizeof(decoded))) return false;
+    } else {
+        lzo_uint n=sizeof(decoded);
+        if(lzo1x_decompress_safe(packed,bytes,decoded,&n,NULL)!=LZO_E_OK || n!=sizeof(decoded))
+            return false;
+    }
+    return !memcmp(decoded,data,sizeof(decoded));
+}
+
+static bool ciso_pass(const struct kui_checkpoint *state,unsigned track,enum kui_capture_format format,
+    const struct kui_capture_export_io *io,bool verify,uint64_t *bytes) {
+    const uint32_t blocks=state->track[track].sectors;
+    const uint64_t logical=(uint64_t)blocks*KUI_DATA_BYTES;
+    uint64_t position=CISO_HEADER+4u*((uint64_t)blocks+1u);
+    uint8_t header[CISO_HEADER]={0};
+    memcpy(header,format==KUI_CAPTURE_FORMAT_CSO?"CISO":"ZISO",4);
+    put32(header+4,CISO_HEADER);
+    for(unsigned i=0;i<8;i++) header[8u+i]=(uint8_t)(logical>>(8u*i));
+    put32(header+16,KUI_DATA_BYTES);
+    header[20]=1u;
+    if(verify) {
+        if(*bytes<=position || *bytes>position+logical ||
+           !io->read(io->ctx,0,chunk,sizeof(header)) || memcmp(chunk,header,sizeof(header))) return false;
+    } else {
+        if(!io->write(io->ctx,0,header,sizeof(header))) return false;
+        memset(chunk,0,sizeof(chunk));
+        for(uint64_t offset=CISO_HEADER;offset<position;) {
+            if(stopped(io)) return false;
+            size_t n=position-offset>sizeof(chunk)?sizeof(chunk):(size_t)(position-offset);
+            if(!io->write(io->ctx,offset,chunk,n)) return false;
+            offset+=n;
+        }
+    }
+
+    /* FatFs may walk a cluster chain from its beginning on a backward seek.
+     * Batch index entries and stream the corresponding payloads sequentially.
+     * The extra entry gives the end offset of the batch's last block. */
+    struct kui_export_track_hash hash;
+    kui_export_hash_begin(&hash,state);
+    for(uint32_t base=0;base<blocks;) {
+        uint32_t count=blocks-base;
+        if(count>CISO_BATCH) count=CISO_BATCH;
+        uint64_t index=CISO_HEADER+4u*(uint64_t)base;
+        if(verify && !io->read(io->ctx,index,chunk,4u*(count+1u))) return false;
+        for(uint32_t i=0;i<count;i++) {
+            if(stopped(io)) return false;
+            uint32_t block=base+i;
+            if(!io->track_read(io->ctx,track,(uint64_t)block*KUI_RAW_BYTES,raw,sizeof(raw))) return false;
+            const uint8_t *data=kui_export_payload(raw,state->track[track].sector_mode);
+            if(!data) return false;
+            kui_export_hash_update(&hash,state,raw,sizeof(raw));
+            uint8_t *entry=chunk+4u*i;
+            if(verify) {
+                uint32_t first=get32(entry),next=get32(entry+4);
+                uint32_t end=next&~CISO_PLAIN;
+                if((first&~CISO_PLAIN)!=position || end<=position || end>*bytes ||
+                   end-position>KUI_DATA_BYTES || (block+1u==blocks && next!=*bytes)) return false;
+                size_t n=(size_t)(end-position);
+                if(!io->read(io->ctx,position,packed,n) ||
+                   !decode_block(format,n,(first&CISO_PLAIN)!=0,data)) return false;
+                position=end;
+            } else {
+                size_t n=encode_block(format,data);
+                if(!n) return false;
+                bool plain=n>=KUI_DATA_BYTES;
+                if(plain) n=KUI_DATA_BYTES;
+                put32(entry,(uint32_t)position|(plain?CISO_PLAIN:0u));
+                if(!io->write(io->ctx,position,plain?data:packed,n)) return false;
+                position+=n;
+            }
+            if(io->progress) io->progress(io->ctx,(uint64_t)(block+1u)*KUI_DATA_BYTES,logical,verify);
+        }
+        base+=count;
+        if(!verify) {
+            if(base==blocks) {
+                put32(chunk+4u*count,(uint32_t)position);
+                ++count;
+            }
+            if(!io->write(io->ctx,index,chunk,4u*count)) return false;
+        }
+    }
+    if(!kui_export_hash_matches(&hash,state,track)) return false;
+    *bytes=position;
+    return true;
+}
+
+static bool ciso(const struct kui_capture_plan *plan,const struct kui_checkpoint *state,
+    enum kui_capture_format format,const struct kui_capture_export_io *io,uint64_t existing_bytes,
     struct kui_capture_export_report *report) {
     unsigned track=0;
     while(track<plan->count && !(plan->tracks[track].session==1u && plan->tracks[track].control==4u)) ++track;
-    if(track==plan->count) return KUI_EXPORT_FAILED;
-    uint32_t blocks=state->track[track].sectors;
-    uint64_t logical=(uint64_t)blocks*KUI_DATA_BYTES;
-    uint64_t position=24u+4u*((uint64_t)blocks+1u);
-    /* Even an incompressible image must fit the 31-bit offset field, align=0. */
-    if(position+logical>=UINT64_C(0x80000000)) return KUI_EXPORT_FAILED;
-    if(format==KUI_CAPTURE_FORMAT_ZSO && lzo_init()!=LZO_E_OK) return KUI_EXPORT_FAILED;
-    uint8_t header[24]={0};memcpy(header,format==KUI_CAPTURE_FORMAT_CSO?"CISO":"ZISO",4);
-    put32(header+4,24u);for(unsigned i=0;i<8;i++) header[8u+i]=(uint8_t)(logical>>(8u*i));
-    put32(header+16,KUI_DATA_BYTES);header[20]=1u;
-    if(!io->write(io->ctx,0,header,sizeof(header))) return KUI_EXPORT_FAILED;
-    memset(chunk,0,sizeof(chunk));
-    for(uint64_t offset=24u;offset<position;) {
-        if(stopped(io)) return KUI_EXPORT_STOPPED;
-        size_t n=position-offset>sizeof(chunk)?sizeof(chunk):(size_t)(position-offset);
-        if(!io->write(io->ctx,offset,chunk,n)) return KUI_EXPORT_FAILED;
-        offset+=n;
-    }
-    uint32_t source_crc=0;struct kui_sha256 source_sha;kui_sha256_init(&source_sha);
-    for(uint32_t block=0;block<blocks;block++) {
-        if(stopped(io)) return KUI_EXPORT_STOPPED;
-        if(!source_sector(io,track,block)) return KUI_EXPORT_FAILED;
-        source_crc=kui_crc32(source_crc,raw,sizeof(raw));kui_sha256_update(&source_sha,raw,sizeof(raw));
-        size_t n=0;
-        if(format==KUI_CAPTURE_FORMAT_CSO) n=kui_export_deflate(cooked,sizeof(cooked),packed,sizeof(packed));
-        else {
-            lzo_uint written=sizeof(packed);
-            if(lzo1x_1_compress(cooked,sizeof(cooked),packed,&written,lzo_work)!=LZO_E_OK)
-                return KUI_EXPORT_FAILED;
-            n=(size_t)written;
-        }
-        if(!n) return KUI_EXPORT_FAILED;
-        bool plain=n>=sizeof(cooked);if(plain) n=sizeof(cooked);
-        uint8_t entry[4];put32(entry,(uint32_t)position|(plain?UINT32_C(0x80000000):0u));
-        if(!io->write(io->ctx,position,plain?cooked:packed,n) ||
-           !io->write(io->ctx,24u+(uint64_t)block*4u,entry,sizeof(entry))) return KUI_EXPORT_FAILED;
-        position+=n;
-        if(io->progress) io->progress(io->ctx,(uint64_t)(block+1u)*KUI_DATA_BYTES,logical,false);
-    }
-    uint8_t digest[32];kui_sha256_digest(&source_sha,digest);
-    if(source_crc!=state->track[track].crc32 || (!state->crc_only && memcmp(digest,state->track[track].sha256,32)))
-        return KUI_EXPORT_FAILED;
-    uint8_t end[4];put32(end,(uint32_t)position);
-    if(!io->write(io->ctx,24u+(uint64_t)blocks*4u,end,4u) || !io->sync(io->ctx)) return KUI_EXPORT_FAILED;
-    uint8_t read_header[24];
-    if(!io->read(io->ctx,0,read_header,sizeof(read_header)) || memcmp(header,read_header,sizeof(header)))
-        return KUI_EXPORT_FAILED;
-    /* Read every on-card index and payload back, decode with the safe decoder,
-     * and compare directly with the authoritative raw sector's data bytes. */
-    uint64_t expected=24u+4u*((uint64_t)blocks+1u);
-    source_crc=0;kui_sha256_init(&source_sha);
-    for(uint32_t block=0;block<blocks;block++) {
-        if(stopped(io)) return KUI_EXPORT_STOPPED;
-        uint8_t indices[8];
-        if(!io->read(io->ctx,24u+(uint64_t)block*4u,indices,sizeof(indices))) return KUI_EXPORT_FAILED;
-        uint32_t first=get32(indices),last=get32(indices+4)&UINT32_C(0x7fffffff);
-        uint64_t offset=first&UINT32_C(0x7fffffff);
-        if(offset!=expected || last<=offset || last>position || last-offset>sizeof(packed)) return KUI_EXPORT_FAILED;
-        size_t n=(size_t)(last-offset);
-        if(!io->read(io->ctx,offset,packed,n)) return KUI_EXPORT_FAILED;
-        if(first&UINT32_C(0x80000000)) {
-            if(n!=sizeof(decoded)) return KUI_EXPORT_FAILED;
-            memcpy(decoded,packed,sizeof(decoded));
-        } else if(format==KUI_CAPTURE_FORMAT_CSO) {
-            if(!kui_export_inflate(packed,n,decoded,sizeof(decoded))) return KUI_EXPORT_FAILED;
-        } else {
-            lzo_uint written=sizeof(decoded);
-            if(lzo1x_decompress_safe(packed,n,decoded,&written,NULL)!=LZO_E_OK || written!=sizeof(decoded))
-                return KUI_EXPORT_FAILED;
-        }
-        if(!source_sector(io,track,block) || memcmp(decoded,cooked,sizeof(cooked))) return KUI_EXPORT_FAILED;
-        source_crc=kui_crc32(source_crc,raw,sizeof(raw));kui_sha256_update(&source_sha,raw,sizeof(raw));
-        expected=last;
-        if(io->progress) io->progress(io->ctx,(uint64_t)(block+1u)*KUI_DATA_BYTES,logical,true);
-    }
-    kui_sha256_digest(&source_sha,digest);
-    if(expected!=position || source_crc!=state->track[track].crc32 ||
-       (!state->crc_only && memcmp(digest,state->track[track].sha256,32))) return KUI_EXPORT_FAILED;
-    report->bytes=position;report->logical_bytes=logical;report->data_track=plan->tracks[track].number;
-    return KUI_EXPORT_COMPLETE;
+    if(track==plan->count || (format==KUI_CAPTURE_FORMAT_ZSO && lzo_init()!=LZO_E_OK)) return false;
+    uint64_t bytes=existing_bytes;
+    if(!existing_bytes && (!ciso_pass(state,track,format,io,false,&bytes) || !io->sync(io->ctx))) return false;
+    if(!ciso_pass(state,track,format,io,true,&bytes)) return false;
+    report->bytes=bytes;
+    report->logical_bytes=(uint64_t)state->track[track].sectors*KUI_DATA_BYTES;
+    report->data_track=plan->tracks[track].number;
+    return true;
 }
-enum kui_capture_export_result kui_capture_export_write(const struct kui_capture_plan *plan,
+
+static enum kui_capture_export_result container(const struct kui_capture_plan *plan,
     const struct kui_checkpoint *state,enum kui_capture_format format,const struct kui_capture_export_io *io,
-    struct kui_capture_export_report *report) {
+    uint64_t existing_bytes,struct kui_capture_export_report *report) {
     if(!report) return KUI_EXPORT_FAILED;
     memset(report,0,sizeof(*report));
-    if(!io || !io->track_read || !io->read || !io->write || !io->sync ||
-       !kui_capture_export_preflight(plan,state,format,NULL,0)) return KUI_EXPORT_FAILED;
+    if(!io || !io->track_read || !io->read || (!existing_bytes && (!io->write || !io->sync)) ||
+       format==KUI_CAPTURE_FORMAT_GDI_2048 || !kui_capture_export_preflight(plan,state,format,NULL,0))
+        return KUI_EXPORT_FAILED;
     for(unsigned i=0;i<plan->count;i++)
         if(state->track[i].sectors!=plan->tracks[i].end-plan->tracks[i].start) return KUI_EXPORT_FAILED;
-    enum kui_capture_export_result result=format==KUI_CAPTURE_FORMAT_CHD?
-        kui_capture_chd_write(plan,state,io,report):ciso_write(plan,state,format,io,report);
-    if(result!=KUI_EXPORT_COMPLETE) {
-        memset(report,0,sizeof(*report));
-        return result==KUI_EXPORT_FAILED && stopped(io)?KUI_EXPORT_STOPPED:result;
+    if(stopped(io)) return KUI_EXPORT_STOPPED;
+    struct kui_capture_export_report result={0};
+    if(format==KUI_CAPTURE_FORMAT_CHD) {
+        enum kui_capture_export_result status=kui_export_chd(plan,state,io,existing_bytes,&result);
+        if(status!=KUI_EXPORT_COMPLETE) return status;
+    } else if(!ciso(plan,state,format,io,existing_bytes,&result)) {
+        return stopped(io)?KUI_EXPORT_STOPPED:KUI_EXPORT_FAILED;
     }
     /* Hash the complete finalized container, including the header/map/metadata.
      * These hashes are independent of the captured track digests. */
-    struct kui_sha256 hash;kui_sha256_init(&hash);uint32_t crc=0;
-    for(uint64_t offset=0;offset<report->bytes;) {
-        if(stopped(io)) {memset(report,0,sizeof(*report));return KUI_EXPORT_STOPPED;}
-        size_t n=report->bytes-offset>sizeof(chunk)?sizeof(chunk):(size_t)(report->bytes-offset);
-        if(!io->read(io->ctx,offset,chunk,n)) {memset(report,0,sizeof(*report));return KUI_EXPORT_FAILED;}
-        kui_sha256_update(&hash,chunk,n);crc=kui_crc32(crc,chunk,n);offset+=n;
+    struct kui_sha256 hash;
+    kui_sha256_init(&hash);
+    for(uint64_t offset=0;offset<result.bytes;) {
+        if(stopped(io)) return KUI_EXPORT_STOPPED;
+        size_t n=result.bytes-offset>sizeof(chunk)?sizeof(chunk):(size_t)(result.bytes-offset);
+        if(!io->read(io->ctx,offset,chunk,n)) return KUI_EXPORT_FAILED;
+        kui_sha256_update(&hash,chunk,n);
+        result.crc32=kui_crc32_capture(result.crc32,chunk,n);
+        offset+=n;
     }
-    if(!io->sync(io->ctx)) {memset(report,0,sizeof(*report));return KUI_EXPORT_FAILED;}
-    report->crc32=crc;kui_sha256_digest(&hash,report->sha256);return KUI_EXPORT_COMPLETE;
+    if(!existing_bytes && !io->sync(io->ctx)) return KUI_EXPORT_FAILED;
+    kui_sha256_digest(&hash,result.sha256);
+    *report=result;
+    return KUI_EXPORT_COMPLETE;
+}
+
+enum kui_capture_export_result kui_capture_export_write(const struct kui_capture_plan *plan,
+    const struct kui_checkpoint *state,enum kui_capture_format format,const struct kui_capture_export_io *io,
+    struct kui_capture_export_report *report) {
+    return container(plan,state,format,io,0,report);
+}
+
+enum kui_capture_export_result kui_export_verify(const struct kui_capture_plan *plan,
+    const struct kui_checkpoint *state,const struct kui_capture_export_io *io,uint64_t bytes,
+    struct kui_capture_export_report *report) {
+    if(!state || !bytes) {
+        if(report) memset(report,0,sizeof(*report));
+        return KUI_EXPORT_FAILED;
+    }
+    return container(plan,state,state->format,io,bytes,report);
 }

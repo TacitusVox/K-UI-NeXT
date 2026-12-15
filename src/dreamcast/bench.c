@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
+#include "capture_dma.h"
 #include "kui/settings.h"
 #include <kos/thread.h>
 #include <kos/timer.h>
@@ -11,30 +12,6 @@
  * syscalls, or the SD adapter lives here; src/core/bench.c never sees them.
  * This mirrors src/dreamcast/capture.c, which plays the same role for the
  * capture engine. */
-
-/* The split DMA read is in every build (the pipeline section uses it). The blocking probe and
- * its competing thread are research tools and stay in the opt-in experimental build only. */
-/* IDE and the GD-ROM share G1. Preserve GD DMA, but finish it here
- * before the engine can write the preceding chunk to the ATA slave. */
-static bool serialized_read;
-static enum kui_read_result serialized_result;
-static bool read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
-    if(!kui_disc_read_begin(ctx,fad,sectors,out)) return false;
-    if(kui_storage_active()==KUI_STORAGE_IDE) {
-        serialized_result=kui_disc_read_end(ctx);serialized_read=true;
-    }
-    return true;
-}
-static enum kui_read_result read_end(void *ctx) {
-    if(serialized_read) {serialized_read=false;return serialized_result;}
-    return kui_disc_read_end(ctx);
-}
-#ifdef KUI_EXPERIMENTAL_DMA
-#define KUI_DMA_OPS(disc) ((disc) ? kui_disc_read_probe_dma : NULL), spin, spin_count, sleep_ms, \
-                          ((disc) ? read_begin : NULL), ((disc) ? read_end : NULL)
-#else
-#define KUI_DMA_OPS(disc) NULL, NULL, NULL, NULL, ((disc) ? read_begin : NULL), ((disc) ? read_end : NULL)
-#endif
 
 struct kui_options kui_options;   /* last loaded /KUI/bench.cfg; defaults until then */
 
@@ -68,8 +45,12 @@ enum kui_capture_result kui_capture_bench_run(uint32_t fad,unsigned sectors,bool
      * mounts it to check free space before the first run and again after every run to delete
      * the job, and the console closes it when the bench ends. Opening and closing it here left
      * it closed for both of those. */
-    struct kui_capture_ops ops={NULL,kui_disc_read_raw,cancelled,now,NULL,bench_log,"000000000000",now_us,
-        kui_disc_timing_phase,read_begin,read_end,options,stats,NULL};
+    struct capture_dma dma={0};
+    struct kui_capture_ops ops={
+        .ctx=&dma,.read=kui_disc_read_raw,.cancelled=cancelled,.now_ms=now,
+        .log=bench_log,.build="000000000000",.now_us=now_us,.read_phase=kui_disc_timing_phase,
+        .read_begin=capture_read_begin,.read_end=capture_read_end,.options=options,.stats=stats
+    };
     return kui_capture_bench(&ops,fad,sectors,audio,mode);
 }
 static void set_ui(void *ctx, unsigned hz) { (void)ctx; kui_ui_set_hz(hz); }
@@ -178,10 +159,18 @@ enum kui_bench_result kui_bench_start(void) {
     if(kui_cancelled()) return KUI_BENCH_STOPPED;
     /* No connect here: kui_bench opens the link itself once per swept
      * transport, so the SD benches and the link always agree. */
-    struct kui_bench_ops ops = {NULL, disc ? kui_disc_read_raw : NULL, reconnect,
-                                cancelled, now_us, kui_log, set_ui, cpu_mark,
-                                disc ? kui_disc_read_probe : NULL, disc ? capture_run : NULL,
-                                crc16_kos, KUI_DMA_OPS(disc)};
+    struct capture_dma dma={0};
+    struct kui_bench_ops ops={
+        .ctx=&dma,.read=disc?kui_disc_read_raw:NULL,.reconnect=reconnect,
+        .cancelled=cancelled,.now_us=now_us,.log=kui_log,.set_ui=set_ui,.cpu_mark=cpu_mark,
+        .read_probe=disc?kui_disc_read_probe:NULL,.capture_run=disc?capture_run:NULL,
+        .crc16_kos=crc16_kos,
+#ifdef KUI_EXPERIMENTAL_DMA
+        .read_probe_dma=disc?kui_disc_read_probe_dma:NULL,
+        .spin=spin,.spin_count=spin_count,.sleep_ms=sleep_ms,
+#endif
+        .read_begin=disc?capture_read_begin:NULL,.read_end=disc?capture_read_end:NULL
+    };
     enum kui_bench_result result = kui_bench(&ops, &kui_options);
     kui_sd_disconnect();
     kui_sd_set_params(KUI_STORAGE_AUTO,true);

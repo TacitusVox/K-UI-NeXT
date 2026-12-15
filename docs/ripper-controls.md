@@ -74,21 +74,25 @@ browser and saved-job picker still list **local storage**, and scan/repair/
 evidence tools remain local. The destination path is reused inside the PC
 volume; the UI does not browse remote directories. Use Automatic selection for
 remote Resume/Verify, with the same volume image and identity. Folder labels
-work for remote New jobs. This is a dedicated block-volume destination through
-W5500 or Wi-Fi, not an SMB/NFS share or a mounted `/pc` folder. Disconnects stop
+work for remote New jobs. The PC hosts a dedicated volume image over a
+Broadband Adapter, W5500 or Wi-Fi connection. Disconnects stop
 the operation without automatic reconnect; reconnect explicitly and use Resume
 or Verify. Adapter compatibility and throughput require console acceptance.
 
 ## Capture settings and output formats
 
 Open **Start > Capture settings**, change a row with Left/Right, then press A
-to save. Explicit `KUI/bench.cfg` keys continue to override saved preferences.
+to save. Explicit `KUI/bench.cfg` keys override saved preferences. For example,
+`capture_retry_limit=5` allows five additional attempts after the initial
+request. A failed DMA batch consumes that first attempt. The fallback reads
+one sector at a time. Set `capture_strict_sectors=on` to request Mode 1
+parity checks in normal capture and capture benchmarks.
 
 | Row | Choices and effect |
 | --- | --- |
 | Capture hashes | CRC32, or CRC32 + SHA-256. Existing jobs keep their recorded hash mode |
-| Read back saved files | Off/On for CRC-only raw GDI/BIN-CUE. SHA jobs and post-capture exports require full raw readback |
-| Output format | GDI, BIN/CUE, CSO, ZSO, CHD or GDI 2048. Applies to New; Resume/Verify keep the job's format |
+| Read back saved files | Off/On for CRC-only raw GDI/BIN-CUE. SHA jobs, direct 2048 and post-capture exports require full saved-byte readback |
+| Output format | GDI, BIN/CUE, CSO, ZSO, CHD, GDI 2048 or [GDI 2048 direct](direct-cooked-capture.md). Applies to New; Resume/Verify keep the job's format |
 | Read retries | 1/5/10/20/50 additional attempts after a failed request; default 10. Shrinking a batch to one sector does not reset this budget |
 | Strict sector checks | Off by default. On checks newly acquired Mode 1 sync/address/EDC/reserved bytes/P/Q. Strict Mode 2 is refused; audio has no equivalent sector parity |
 

@@ -3,6 +3,7 @@
 """Direct payload-only captures on real FAT32/exFAT with raw synthetic oracle."""
 from pathlib import Path
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -50,6 +51,9 @@ def main():
                 assert 'REFERENCE checked=0' in out
                 folder = export(image, base / f'{fs}-direct-{mode}', layout='six-track', mode=mode)
                 expected = validate(folder, raw_folder)
+                # Timing and progress describe stored bytes, including 2048-byte data tracks.
+                timed = sum(map(int, re.findall(r'^track wall_us=\d+ bytes=(\d+)$', out, re.M)))
+                assert timed == sum(p.stat().st_size for p in folder.glob('track*'))
                 before = digest(image)
                 assert 'WRITES 0' in run(image, 'verify', layout='six-track', mode=mode)
                 assert digest(image) == before

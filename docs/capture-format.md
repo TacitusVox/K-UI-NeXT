@@ -94,7 +94,7 @@ Checkpoint schema 1 uses little-endian integers:
 | 24 | Full disc fingerprint (32 bytes) |
 | 56 / 60 | Track count / cumulative retries (u32) |
 | 64 | Original capture build ID (12 hexadecimal ASCII bytes) |
-| 76 | Flags: bit 0 CRC-only; bits 1–3 output format (0 GDI, 1 BIN/CUE, 2 CSO, 3 ZSO, 4 CHD, 5 GDI 2048) |
+| 76 | Flags: bit 0 CRC-only; bits 1–3 output format (0 GDI, 1 BIN/CUE, 2 CSO, 3 ZSO, 4 CHD, 5 GDI 2048, 6 GDI 2048 direct) |
 | 80–92 | Non-GDI jobs: one Mode 2 bit per saved data track; Mode 1 is zero. GDI jobs retain zero bytes. |
 | 93–95 | Reserved, zero |
 | 96 | Up to 99 entries: sectors (u32), CRC32 (u32), SHA-256 (32 bytes) |
@@ -103,13 +103,16 @@ Checkpoint schema 1 uses little-endian integers:
 
 Complete tracks precede at most one partial track; later counts/hashes are zero.
 Decode checks checksum, identity, version, reserved fields, sequence, bounds and
-ordering. Resume rereads and validates every committed prefix before **any**
+ordering. Full Resume rereads and validates every committed prefix before **any**
 track mutation. Short or mismatching committed data causes refusal. Only the
 first incomplete file can have an uncommitted suffix; after successful prefix
 checks, truncate that suffix and append from the checkpoint. Unexpected later
 track files or excess sizes cause refusal. Corrupt/incomplete jobs remain for
 inspection. A valid older record can recover a torn newer checkpoint when its
-file invariants still hold; arbitrary FAT/exFAT power-loss recovery is not promised.
+file invariants still hold. An I/O error reading either slot leaves its sequence
+unknown, so Resume stops before any track writes. If two valid slots share a
+sequence, their encoded bytes must agree. A failed checkpoint or track close
+takes precedence over a simultaneous Stop request.
 
 ## Completion and verification
 
@@ -146,6 +149,10 @@ CRC32 from the checkpoint (CRC-only jobs only; it catches a wrong size but **not
 corrupted prefix, which only the end read-back or the PC verifier will find);
 `sample_readback=N` re-reads and byte-compares 1 chunk in N while capturing, so a
 bad write stops the capture where it happens.
+
+If a job stopped after the final track checkpoint but before publication,
+Quick Resume still honors `end_readback=on`. No new optical payload is needed
+in that case. Use Verify for a full check of an already published dump.
 
 **Reference check.** If `KUI/redump.db` and/or `KUI/tosec.db` are on the card
 (`data/known-dumps/`; the SD update includes them), the finished capture's
@@ -203,7 +210,11 @@ is stored in its checkpoint. Resume and Verify use that stored choice even when
 the current preferences select another format; they never transform an older job
 into a different output format.
 
-Non-GDI jobs keep the authoritative `trackNN.bin` data and `trackNN.raw` audio
+[Direct GDI 2048](direct-cooked-capture.md) writes only the saved payload
+for data tracks and keeps raw audio. It uses schema 3 and requires full
+saved-byte readback. A CRC-only job has a zero-filled SHA field.
+
+The following post-capture formats keep `trackNN.bin` data and `trackNN.raw` audio
 files and a fixed hidden `.capture.gdi`. Their visible descriptor or container
 is `disc.cue`/`.cso`/`.zso`/`.chd`/`.gdi`, or the sanitized game title with that extension.
 The hidden GDI prevents two launcher entries while retaining the original layout
@@ -240,7 +251,12 @@ CHDv4 preserves the captured mainchannel and audio in a standard hunk container.
 It declares absent subchannels and the capture profile's omitted regions, with
 virtual padding for the density gap and track alignment. It does not reconstruct
 unread physical pregaps or subchannels. Audio is stored in CHD's canonical byte
-order; the unmodified bytes returned by the drive remain in the raw source files.
+order. The unmodified bytes returned by the drive remain in the raw source files.
+
+For GD CHDs, use `tools/game_image_import.py` to recover GDI and raw audio.
+In the mixed-track test in `tests/test_capture_chd_oracle.py`, MAME 0.276
+split CUE extraction omitted 75 audio frames before the final high-density
+data track. The GDI import recovered every sample with both 0.251 and 0.276.
 
 Compressed exports require a full raw-file readback even if CRC-only options
 otherwise skip it. Space checks reserve the bounded worst-case output in addition
@@ -250,8 +266,9 @@ and compared with the source, hashed, synchronized and renamed without replacing
 an existing differing output. `manifest.json` is published last. A stopped export
 leaves the completed raw job safe; Resume restarts export without recapturing its
 optical tracks. An already published identical container is verified and reused.
-Verify reads existing metadata and containers without writing or creating missing
-files.
+Verify decodes an existing container against the source, checks its length and
+hashes, and compares the final metadata. It never invokes the compressor or
+creates a missing output.
 
 Non-GDI manifests add `output_format` and per-track `sector_mode`. BIN/CUE also
 records `cue_file`; compressed formats record `output_file`, `output_bytes`,

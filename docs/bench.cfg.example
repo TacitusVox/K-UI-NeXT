@@ -90,6 +90,8 @@ note=
 #resume_check=full,size       # size: sizes only, crc32 jobs only. It cannot see a
 #                               corrupted prefix; the end read-back or PC verifier will
 #sample_readback=0,32         # re-read + compare 1 chunk in N while capturing
+#capture_retry_limit=10       # 1, 5, 10, 20 or 50 extra tries after a failed request
+#capture_strict_sectors=off   # on checks Mode 1 address, EDC and parity. Refuses Mode 2.
 #capture_sectors=4096         # bench: sectors per capture run
 #capture_fad=45150            # bench: where it starts (default optical_fad)
 #capture_type=data            # data (EDC checked) or audio

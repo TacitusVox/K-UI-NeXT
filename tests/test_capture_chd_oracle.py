@@ -21,8 +21,10 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 CHDMAN = shutil.which(os.environ.get("KUI_CHDMAN", "chdman"))
 LIBCHDR = shutil.which(os.environ.get("KUI_LIBCHDR_DUMP", ""))
-COUNTS = (10, 7, 13, 5, 9)
-STARTS = (0, 160, 45000, 45163, 45318)
+# MAME 0.276 removes 75 audio frames before the final HD data track
+# on split CUE extraction. A shorter fixture underflows its frame count.
+COUNTS = (10, 7, 13, 155, 9)
+STARTS = (0, 160, 45000, 45163, 45468)
 AUDIO = (False, True, False, True, False)
 FRAME = 2448
 
@@ -33,8 +35,9 @@ FIXTURE = r'''
 #include <stdlib.h>
 #include <string.h>
 static FILE *container;
+static unsigned deflates;
 static unsigned char *sources[5];
-static const unsigned counts[]={10,7,13,5,9},starts[]={150,310,45150,45313,45468};
+static const unsigned counts[]={10,7,13,155,9},starts[]={150,310,45150,45313,45618};
 static const unsigned controls[]={4,0,4,0,4};
 static const unsigned modes[]={1,0,1,0,2};
 size_t __real_kui_export_deflate(const uint8_t *,size_t,uint8_t *,size_t);
@@ -42,7 +45,7 @@ size_t __wrap_kui_export_deflate(const uint8_t *src,size_t size,uint8_t *out,siz
  /* Exercise the legitimate uncompressed fallback once. NONE subchannel
   * filler compresses even random mainchannel frames, so entropy alone
   * cannot reliably exercise both v4 map entry types. */
- static unsigned calls;if(!calls++)return 0;
+ if(!deflates++)return 0;
  return __real_kui_export_deflate(src,size,out,capacity);
 }
 static bool track(void *c,unsigned n,uint64_t at,void *out,size_t size) {
@@ -58,7 +61,7 @@ static bool write_container(void *c,uint64_t at,const void *data,size_t size) {
 static bool sync_container(void *c) {(void)c;return fflush(container)==0;}
 int main(int argc,char **argv) {
  if(argc!=2 || !(container=fopen(argv[1],"w+b")))return 1;
- struct kui_capture_plan plan={0};struct kui_checkpoint state={0};plan.count=state.count=5;
+ struct kui_capture_plan plan={0};struct kui_checkpoint state={0};plan.count=state.count=5;state.format=KUI_CAPTURE_FORMAT_CHD;
  for(unsigned n=0;n<5;n++) {
   unsigned end=starts[n]+counts[n];
   unsigned toc_end=n==0 || n==2 || n==3?end+150:end;
@@ -76,8 +79,16 @@ int main(int argc,char **argv) {
  }
  struct kui_capture_export_io io={NULL,track,read_container,write_container,sync_container,NULL,NULL};
  struct kui_capture_export_report report={0};
- enum kui_capture_export_result result=kui_capture_chd_write(&plan,&state,&io,&report);
- if(fclose(container) || result!=KUI_EXPORT_COMPLETE)return 4;
+ if(kui_capture_export_write(&plan,&state,state.format,&io,&report)!=KUI_EXPORT_COMPLETE)return 4;
+ unsigned calls=deflates;
+ io.write=NULL;
+ io.sync=NULL;
+ struct kui_capture_export_report verified;
+ if(!calls || kui_export_verify(&plan,&state,&io,report.bytes,&verified)!=KUI_EXPORT_COMPLETE ||
+    deflates!=calls || report.bytes!=verified.bytes || report.logical_bytes!=verified.logical_bytes ||
+    memcmp(report.sha256,verified.sha256,32) || report.crc32!=verified.crc32)return 5;
+ if(kui_export_verify(&plan,&state,&io,report.bytes+1,&verified)!=KUI_EXPORT_FAILED)return 6;
+ if(fclose(container))return 7;
  for(unsigned n=0;n<5;n++)free(sources[n]);return 0;
 }
 '''
@@ -206,23 +217,31 @@ class CaptureCHDOracle(unittest.TestCase):
     def test_mame_verify_extract_track_geometry_and_original_audio(self):
         run([CHDMAN, "verify", "-i", str(self.image)])
         cue = self.folder / "roundtrip.cue"
-        run([CHDMAN, "extractcd", "-i", str(self.image), "-o", str(cue)])
-        cue_bytes = cue.with_suffix(".bin").read_bytes()
+        result = run([CHDMAN, "extractcd", "-i", str(self.image), "-o", str(cue)])
+        names = [shlex.split(line)[1] for line in cue.read_text().splitlines() if line.startswith("FILE ")]
+        self.assertIn(len(names), (1, len(COUNTS)))
+        cue_bytes = b"".join((self.folder / name).read_bytes() for name in names)
         original_bytes = b"".join(self.originals)
-        # Legacy MAME 0.264 CUE extraction expands ordinary missing PAD
-        # ranges as zero frames, but omits the density hole. Current MAME
-        # excludes declared PAD. Both must recover all original LE audio and
-        # raw data exactly; no arbitrary bytes or captured gap claim allowed.
-        # The old tool explicitly warns that its GD-ROM CUE descriptor is
-        # unusable. Its payload is an audio oracle; GDI below proves geometry.
+        # MAME 0.264 expands the ordinary PAD ranges as zero frames but
+        # omits the density hole. Some versions omit all PAD ranges.
+        # GDI below checks the full track geometry and every audio byte.
         legacy_cue = bytearray()
         for n, original in enumerate(self.originals):
             legacy_cue.extend(original)
             if n + 1 < len(STARTS) and STARTS[n + 1] != 45000:
                 omitted = STARTS[n + 1] - STARTS[n] - COUNTS[n]
                 legacy_cue.extend(bytes(omitted * 2352))
-        self.assertTrue(cue_bytes == original_bytes or cue_bytes == legacy_cue,
-                        "CUE payload differs from captured raw/LE audio plus declared legacy PAD")
+        if cue_bytes != original_bytes and len(names) == len(COUNTS) and b"manager 0.276 " in result.stdout:
+            # This version moves 75 frames to a synthetic pregap and drops
+            # those samples on the split CUE path. Check exactly what it
+            # extracted. The GDI and importer checks still require every byte.
+            expected = list(self.originals)
+            expected[3] = expected[3][:-75 * 2352]
+            self.assertIn("PREGAP 00:03:00", cue.read_text())
+            self.assertEqual(cue_bytes, b"".join(expected))
+        else:
+            self.assertTrue(cue_bytes == original_bytes or cue_bytes == legacy_cue,
+                            "CUE payload differs from captured raw/LE audio plus declared legacy PAD")
         gdi = self.folder / "roundtrip-gdi.gdi"
         run([CHDMAN, "extractcd", "-i", str(self.image), "-o", str(gdi)])
         lines = gdi.read_text().splitlines()
@@ -233,7 +252,7 @@ class CaptureCHDOracle(unittest.TestCase):
             actual = (self.folder / fields[4]).read_bytes()
             expected = self.originals[n]
             # chdman v4 GD extraction retains canonical CHGD audio byte order;
-            # CUE above independently proves reversal to the captured bytes.
+            # The importer round trip also checks the complete LE audio.
             if AUDIO[n]:
                 expected = b"".join(expected[i:i + 2][::-1] for i in range(0, len(expected), 2))
             self.assertEqual(actual, expected)

@@ -80,6 +80,40 @@ def main():
             shutil.copyfile(clean, baseline)
             run(baseline, "new", opts="crc32,noend")
             expected = hashes(export(baseline, base / f"{kind}-baseline"))
+            # An I/O failure is not proof that a slot is corrupt. Rolling
+            # back here would truncate an already committed prefix.
+            image = base / f"{kind}-checkpoint.img"
+            shutil.copyfile(clean, image)
+            run(image, "new", "stop-early", expected=3)
+            before = image_hash(image)
+            output = run(image, "resume", "checkpoint-io", expected=1)
+            assert "FAULT_INJECTED 1" in output and "WRITES 0" in output
+            assert image_hash(image) == before
+            run(image, "resume")
+            assert hashes(export(image, base / f"{kind}-after-io")) == expected
+            image.unlink()
+            print(f"PASS {kind}: transient checkpoint I/O preserves committed prefix", flush=True)
+
+            # A stop cannot be called safe if the last checkpoint failed.
+            shutil.copyfile(clean, image)
+            output = run(image, "new", "stop-sync-fail", opts="dma", expected=1)
+            assert "FAULT_INJECTED 1" in output and "CAPTURE/VERIFY FAILED" in output
+            assert "PENDING 0" in output and "last committed bytes=0" in output
+            image.unlink()
+
+            # Stop after the final write and corrupt an earlier track. Even
+            # a size-only Resume must honor the requested full end readback.
+            for fmt in ("crc32", "crc32,cue"):
+                shutil.copyfile(clean, image)
+                run(image, "new", "stop-late", opts=fmt, expected=3)
+                run(image, "mutate", "prefix")
+                before = image_hash(image)
+                output = run(image, "resume", opts=fmt + ",size", expected=1)
+                assert "Saved data mismatch" in output and "WRITES 0" in output
+                assert image_hash(image) == before
+                image.unlink()
+            print(f"PASS {kind}: failed stop sync, completed raw/CUE Quick Resume readback", flush=True)
+
             for dma in (False, True):
                 options = "crc32,noend" + (",dma" if dma else "")
                 for fault in ("buffer-mutate", "buffer-mutate-writefail"):

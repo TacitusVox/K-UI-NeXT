@@ -635,8 +635,51 @@ static void check_refused(uint8_t *out) {
     const struct kui_capture_plan expected={.count=1};
     assert(!kui_disc_recover(NULL,&expected) && fake.sends==sends);
 }
-/* The bench's GD-ROM DMA probe against the fake firmware. Each failure mode that turns DMA off
- * runs as its own process (like abort-fail above): the state it leaves is meant to persist. */
+static void dma_completion_checks(void) {
+    static _Alignas(32) uint8_t buf[32*KUI_RAW_BYTES];
+    /* A short successful DMA would leave old bytes in the audio track.
+     * A reported overrun or zero count must also force a fresh PIO read. */
+    const int delta[]={-1,1,-(int)sizeof(buf)};
+    for(unsigned i=0;i<sizeof(delta)/sizeof(delta[0]);++i) {
+        reset();fake.underfill=delta[i]<0;fake.reported_delta=delta[i];
+        assert(kui_disc_read_begin(NULL,45150,32,buf));
+        assert(kui_disc_read_end(NULL)==KUI_READ_RETRY);
+        expect("Transfer size mismatch FAD=45150");
+        assert(!kui_disc_read_pending(NULL) && !fake.aborts);
+        fake.underfill=false;fake.reported_delta=0;
+        assert(kui_disc_read_raw(NULL,45150,32,buf)==KUI_READ_OK);
+        assert(kui_disc_read_begin(NULL,45182,2,buf));
+        assert(kui_disc_read_end(NULL)==KUI_READ_OK);
+    }
+    /* Storage checks for exclusive G1 access must not consume the terminal
+     * firmware reply before the read owner validates the transfer. */
+    reset();fake.submit_fail=true;
+    assert(!kui_disc_read_begin(NULL,45150,32,buf) && !kui_disc_read_pending(NULL));
+    fake.submit_fail=false;fake.target_polls=1;
+    assert(kui_disc_read_begin(NULL,45150,32,buf));
+    assert(kui_disc_read_pending(NULL) && !fake.total_polls);
+    assert(kui_disc_read_end(NULL)==KUI_READ_OK && fake.total_polls==1);
+    assert(!kui_disc_read_pending(NULL));
+
+    /* A failed abort is permanent, so run it in a separate process. */
+    pid_t child=fork();assert(child>=0);
+    if(!child) {
+        reset();fake.timeout=fake.abort_fail=true;test_cache_n=0;
+        assert(kui_disc_read_begin(NULL,45150,32,buf));
+        assert(kui_disc_read_end(NULL)==KUI_READ_FATAL && fake.aborts==1);
+        expect("CMD 17 ABORT FAILED: RESET REQUIRED");
+        assert(kui_disc_reset_required());
+        assert(!strcmp(test_cache_log,"PID")); /* no post-transfer touches */
+        unsigned polls=fake.total_polls;
+        assert(kui_disc_read_pending(NULL));
+        assert(kui_disc_read_end(NULL)==KUI_READ_FATAL);
+        assert(!kui_disc_stop() && fake.total_polls==polls && fake.sends==1);
+        _exit(0);
+    }
+    int status;assert(waitpid(child,&status,0)==child && WIFEXITED(status) && WEXITSTATUS(status)==0);
+    puts("PASS DMA completion: exact byte counts, exclusive ownership and failed abort");
+}
+
 /* The split DMA read's failure policy. Each mode is its own process, so disc.c's latches start
  * clean. The bug these pin down was seen on hardware: a lid-open left DMA off for the rest of
  * the boot, and a same-boot resume ran at PIO speed. */
@@ -751,6 +794,10 @@ static int run_dma(const char *mode) {
         fake.stop=true;
         assert(kui_disc_read_probe_dma(NULL,45150,32,&data,&st)==KUI_READ_FATAL);
         assert(fake.sends==sends);
+        fake.stop=false;fake.reported_delta=-1;data=NULL;
+        assert(kui_disc_read_probe_dma(NULL,45150,32,&data,&st)==KUI_READ_RETRY);
+        assert(!data && st.reported_bytes==32*KUI_RAW_BYTES-1);
+        expect("DMA stays off until reboot");
         puts("PASS dma probe: data, alignment, sleeping poll, cache order and 2352-byte ranges, refusals");
         return 0;
     }
@@ -1691,7 +1738,13 @@ int main(int argc,char **argv) {
     if(argc==2 && !strncmp(argv[1],"trial-native-",13))return run_control_trial(argv[1]);
     if(argc==2 && !strncmp(argv[1],"speed-native-",13))return run_speed_control_probe(argv[1]);
     if(argc==2 && !strncmp(argv[1],"g1-gate-",8))return run_g1_gate(argv[1]);
-    if(argc==1) {boot_read_policy_subprocesses();boot_handoff_policy_subprocesses();launch_ready_subprocesses();native_handoff_subprocesses();prepare_subprocess();recovery_subprocesses();salvage_policy_subprocesses();controls_subprocesses();trial_control_subprocesses();speed_control_subprocesses();g1_gate_subprocesses();}
+    if(argc==1) {
+        boot_read_policy_subprocesses();boot_handoff_policy_subprocesses();
+        launch_ready_subprocesses();native_handoff_subprocesses();prepare_subprocess();
+        recovery_subprocesses();salvage_policy_subprocesses();controls_subprocesses();
+        trial_control_subprocesses();speed_control_subprocesses();g1_gate_subprocesses();
+        dma_completion_checks();
+    }
     memset(out,0xd3,sizeof(out));reset();
     if(argc==2) {
         capture_phase();
@@ -1711,6 +1764,7 @@ int main(int argc,char **argv) {
             assert(kui_disc_read_raw(NULL,45150,2,out)==KUI_READ_FATAL);
             assert(fake.aborts==1 && fake.us>=6000000 && fake.us<6024000);
             assert(fake.passes>0 && fake.sleeps==0);
+            assert(kui_disc_reset_required() && kui_disc_read_pending(NULL));
             kui_disc_timing_report();expect("abort_failed=1");
         } else if(!strcmp(argv[1],"media-change")) {
             fake.changed=true;
@@ -1738,6 +1792,12 @@ int main(int argc,char **argv) {
     assert(!kui_disc_stop());
     assert(fake.sends==2 && fake.bus_inits==1 && fake.reads==0 && fake.modes==0);
     assert(fake.aborts==1 && fake.us-stop_start>=3000000 && fake.us-stop_start<3012000);
+    reset();
+
+    /* The diagnostic sampler must also respect the reported byte count. */
+    fake.reported_delta=-1;
+    kui_disc_probe();
+    assert(fake.reads==1);expect("Transfer size mismatch");
     reset();
 
     /* Identification stays paired and byte-identical; short service commands

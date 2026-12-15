@@ -211,8 +211,8 @@ def main():
             assert "WRITES 0" in failed and digest(exact) == before
             failed = run(exact, "bench", "new", "32", selected=older, expected=1)
             assert "no I/O performed" in failed and digest(exact) == before
-            for fault in ("cancel-before", "stop-identify", "stop-prefix"):
-                for mode in ("resume", "verify"):
+            for mode, read_stop in (("resume", "stop-prefix"), ("verify", "stop-verify")):
+                for fault in ("cancel-before", "stop-identify", read_stop):
                     before = digest(exact)
                     stopped = run(exact, mode, fault, selected=older, expected=3)
                     assert "WRITES 0" in stopped and digest(exact) == before, (fault, stopped)

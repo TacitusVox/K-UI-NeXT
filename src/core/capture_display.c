@@ -18,7 +18,7 @@ void kui_capture_display_log(struct kui_capture_display *out,const char *text) {
     }
     if(sscanf(text,"Read retry %u/%u: track %u FAD=%" SCNu32 "%n",
               &attempt,&limit,&track,&fad,&end)==4 && !text[end] &&
-       attempt && attempt<=limit && limit==KUI_CAPTURE_RETRIES && track && track<=99) {
+       attempt && attempt<=limit && kui_capture_retry_limit_valid(limit) && track && track<=99) {
         if(out->retries!=UINT32_MAX) ++out->retries;
         out->retry_attempt=attempt;out->retry_limit=limit;out->retry_fad=fad;
         return;

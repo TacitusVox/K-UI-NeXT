@@ -79,7 +79,7 @@ int main(int argc,char **argv) {
     bool invalid=!strcmp(test.fault,"crc-mismatch") || !strcmp(test.fault,"baseline-corrupt") || !strcmp(test.fault,"baseline-nontarget") ||
         !strcmp(test.fault,"wrong-disc") || !strcmp(test.fault,"fatal") || !strcmp(test.fault,"source-unstable") ||
         !strcmp(test.fault,"no-identity") || !strcmp(test.fault,"bad-map") || !strcmp(test.fault,"bad-suspect") ||
-        !strcmp(test.fault,"guard") || !strcmp(test.fault,"state-range") || !strcmp(test.fault,"state-cooked") || !strcmp(test.fault,"cd-silence") || !strcmp(test.fault,"cd-repeated");
+        !strcmp(test.fault,"guard") || !strcmp(test.fault,"state-range") || !strcmp(test.fault,"state-cooked") || !strcmp(test.fault,"cd-silence") || !strcmp(test.fault,"cd-constant-pcm") || !strcmp(test.fault,"cd-repeated");
     if(invalid) {if(result!=KUI_LEGACY_INVALID)fprintf(stderr,"result %d: %s\n",result,job->message);assert(result==KUI_LEGACY_INVALID);}
     else if(!strcmp(test.fault,"cancel"))assert(result==KUI_LEGACY_STOPPED && !test.optical_reads);
     else if(!strcmp(test.fault,"absent"))assert(result==KUI_LEGACY_ABSENT && !test.optical_reads);

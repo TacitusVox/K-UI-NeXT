@@ -36,6 +36,22 @@ static void transaction_run(const char *name) {
         assert(kui_repair_copy(folder,&plan,&ops,&options,&status)==KUI_REPAIR_COMPLETE);test.active=false;remount();
         assert(strcmp(old,status.job) && status.resume_ready && !status.resumed);transaction_hash(old,again);assert(!memcmp(retained,again,32));check_completed_copy(&status);return;
     }
+    if(strstr(name,"inplace-receipt")) {
+        options.in_place=true;
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        assert(kui_repair_copy(folder,&plan,&ops,&options,&status)==KUI_REPAIR_COMPLETE);
+        remount();
+        char path[KUI_DEST_PATH_CAP];
+        source_path(path,".kui-inplace-complete");
+        if(strstr(name,"missing"))assert(f_unlink(path)==FR_OK);
+        else write_file(path,"KUIIPD1",8);
+        unsigned writes=test.writes;
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        assert(kui_repair_copy(folder,&plan,&ops,&options,&status)==KUI_REPAIR_FAILED);
+        remount();
+        assert(test.writes==writes && !status.complete && strstr(status.message,"completion"));
+        return;
+    }
     if(strstr(name,"active-torn")) {
         options.in_place=true;test.fault="inplace-stop";assert(f_mount(NULL,"0:",0)==FR_OK);test.active=true;
         assert(kui_repair_copy(folder,&plan,&ops,&options,&status)==KUI_REPAIR_STOPPED);test.active=false;remount();

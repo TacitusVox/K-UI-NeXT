@@ -29,6 +29,10 @@ SECTOR = 512
 MAX_BLOCKS = 32
 MAX_PAYLOAD = SECTOR * MAX_BLOCKS
 TIMEOUT = 15.0
+# After authentication the console samples three points per track twice
+# before mounting the image. A difficult sector alone can take 50 retries
+# with 5 s reads and 1 s aborts. Bound this idle gap separately from I/O.
+IDLE_TIMEOUT = 15 * 60.0
 HEADER = struct.Struct("<4sBBHQQIIIIII")
 CHALLENGE, AUTH, READ, WRITE, SYNC, CLOSE = range(1, 7)
 OK, IO_ERROR, BOUNDS_ERROR = range(3)
@@ -221,8 +225,9 @@ def make_frame(op: int, session: int, sequence: int, *, block: int = 0,
                          block, count, len(payload), status, 0, 0)
     crc = zlib.crc32(payload, zlib.crc32(header))
     header = header[:40] + struct.pack("<I", crc) + header[44:]
-    tag = hmac.digest(key, header + payload, "sha256") if key is not None else bytes(32)
-    return header + payload + tag
+    frame = header + payload
+    tag = hmac.digest(key, frame, "sha256") if key is not None else bytes(32)
+    return frame + tag
 
 
 def _recv_exact(sock: socket.socket, length: int, deadline: float) -> bytes:
@@ -241,8 +246,15 @@ def _recv_exact(sock: socket.socket, length: int, deadline: float) -> bytes:
 
 def _recv_frame(sock: socket.socket, key: bytes, session: int, sequence: int,
                 authenticating: bool) -> tuple[int, int, int, bytes]:
+    header = b""
+    if not authenticating:
+        # recv returns as soon as any part of the next header arrives.
+        sock.settimeout(IDLE_TIMEOUT)
+        header = sock.recv(HEADER.size)
+        if not header:
+            raise EOFError("peer closed between requests")
     deadline = time.monotonic() + TIMEOUT
-    header = _recv_exact(sock, HEADER.size, deadline)
+    header += _recv_exact(sock, HEADER.size - len(header), deadline)
     magic, version, op, flags, sid, seq, block, count, length, status, crc, reserved = HEADER.unpack(header)
     if (magic != b"KNR1" or version != 1 or flags or sid != session or
             seq != sequence or status or reserved or length > MAX_PAYLOAD or

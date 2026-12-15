@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/settings.h"
+#include "kui/capture_retry.h"
 #include <string.h>
 
 static const uint8_t magic[8]={'K','U','I','S','E','T','0','1'};
@@ -21,9 +22,8 @@ void kui_settings_default(struct kui_settings *out) {
 bool kui_settings_encode(uint8_t out[KUI_SETTINGS_RECORD_SIZE],
                          const struct kui_settings *settings,uint64_t sequence) {
     if(!out || !settings || !sequence || (unsigned)settings->capture_format>=KUI_CAPTURE_FORMAT_COUNT) return false;
-    static const unsigned limits[]={0,1,5,10,20,50};unsigned retry=0;
-    while(retry<6u && limits[retry]!=settings->retry_limit)++retry;
-    if(retry==6u)return false;
+    unsigned retry=kui_capture_retry_code(settings->retry_limit);
+    if(retry==KUI_CAPTURE_RETRY_COUNT)return false;
     memcpy(out,magic,sizeof(magic));
     unsigned version=settings->capture_format==KUI_CAPTURE_FORMAT_GDI?1u:2u;
     if(retry || settings->strict_sectors)version=3u;
@@ -42,9 +42,8 @@ bool kui_settings_decode(struct kui_settings *settings,uint64_t *sequence,
     if(memcmp(p,magic,sizeof(magic)-1u) || (version!=1u && version!=2u && version!=3u) ||
        p[7]!=(uint8_t)('0'+version) || get32(p+12)!=KUI_SETTINGS_RECORD_SIZE ||
        !get64(p+16) || (version==1u && format) || format>=KUI_CAPTURE_FORMAT_COUNT ||
-       (version<3u && (flags>>6)) || retry>5u || get32(p+28)!=kui_crc32(0,p,28)) return false;
-    static const unsigned limits[]={0,1,5,10,20,50};
+       (version<3u && (flags>>6)) || retry>=KUI_CAPTURE_RETRY_COUNT || get32(p+28)!=kui_crc32(0,p,28)) return false;
     *settings=(struct kui_settings){(flags&1u)!=0,(flags&2u)!=0,(flags&4u)!=0,(enum kui_capture_format)format,
-        limits[retry],(flags&64u)!=0};
+        kui_capture_retries[retry],(flags&64u)!=0};
     *sequence=get64(p+16);return true;
 }

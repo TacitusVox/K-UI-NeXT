@@ -3,6 +3,7 @@ static void expansion_verify_source(const struct kui_repair_status *status) {
     uint8_t data[100000];char path[KUI_DEST_PATH_CAP];FILINFO info;
     for(unsigned i=0;i<3;++i) {source_path(path,files[4+i]);size_t n=load(path,data,sizeof(data));assert(n==(size_t)(plan.tracks[i].end-plan.tracks[i].start)*KUI_RAW_BYTES && !memcmp(data,test.optical[i],n));}
     source_path(path,".kui-inplace-active");assert(f_stat(path,&info)==FR_NO_FILE);
+    if(status->imported)assert(status->audio_unverified); /* mixed data/audio, no saved hashes */
     if(!status->imported) {
     source_path(path,"manifest.json");size_t n=load(path,data,sizeof(data));struct kui_scan_manifest m;assert(kui_recovery_manifest_parse(data,n,&m));
     for(unsigned i=0;i<3;++i)assert(m.track[i].crc32==kui_crc32(0,test.optical[i],(plan.tracks[i].end-plan.tracks[i].start)*KUI_RAW_BYTES));
@@ -31,18 +32,62 @@ static void expansion_run(const char *name) {
         assert(result==KUI_REPAIR_STOPPED || result==KUI_REPAIR_FAILED);
         assert(!status.complete && status.job[0]);char job[KUI_DEST_JOB_CAP];snprintf(job,sizeof(job),"%s",status.job);
         if(inplace) {char path[KUI_DEST_PATH_CAP];source_path(path,".kui-inplace-active");FILINFO info;if(!strstr(name,"initial-state"))assert(f_stat(path,&info)==FR_OK);}
+        if(!strcmp(name,"saved-anchor-stop")) {
+            /* The same anchor bytes on a longer disc cannot authorize this job. */
+            struct kui_capture_plan longer=plan;
+            ++longer.tracks[2].end;
+            ++longer.tracks[2].toc_end;
+            longer.bytes+=KUI_RAW_BYTES;
+            unsigned prior=test.reads;
+            test.fault="none";test.active=true;assert(f_mount(NULL,"0:",0)==FR_OK);
+            result=kui_repair_copy(folder,&longer,&ops,&options,&status);test.active=false;remount();
+            assert(result==KUI_REPAIR_FAILED && !status.complete && test.reads==prior);
+        }
+        unsigned before=test.reads;
         test.fault="none";test.active=true;assert(f_mount(NULL,"0:",0)==FR_OK);
         result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
         assert(!strcmp(job,status.job) && status.resumed);
+        if(!strcmp(name,"saved-anchor-stop"))assert(test.reads-before==4u); /* two reads of each retained anchor */
     }
     if(strstr(name,"saved-anchor"))assert(status.alternate_identity);
-    if(strstr(name,"finite")) {assert(result==KUI_REPAIR_UNRESOLVED && !status.complete && status.unresolved);return;}
+    if(strstr(name,"finite")) {
+        assert(result==KUI_REPAIR_UNRESOLVED && !status.complete && status.unresolved && status.pass==options.passes);
+        if(inplace) {
+            char path[KUI_DEST_PATH_CAP];FILINFO info;
+            source_path(path,".kui-inplace-active");assert(f_stat(path,&info)==FR_OK);
+            snprintf(path,sizeof(path),"0:%s/samples.bin",status.job);assert(check_evidence(path)==3);
+            test.fault="none";test.active=true;assert(f_mount(NULL,"0:",0)==FR_OK);
+            result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
+            assert(result==KUI_REPAIR_COMPLETE && status.resumed);expansion_verify_source(&status);
+        }
+        return;
+    }
     if(result!=KUI_REPAIR_COMPLETE)fprintf(stderr,"EXPANSION FAILED %s: %d %s\n",name,result,status.message);
     assert(result==KUI_REPAIR_COMPLETE && status.complete && status.catalogue_checked);
     if(strstr(name,"catalogue"))assert((status.catalogue.result==KUI_KNOWN_FULL_MATCH)==!strstr(name,"mismatch"));
     if(inplace)expansion_verify_source(&status);else check_completed_copy(&status);
     if(plan.profile==KUI_CAPTURE_PROFILE_CD_TOC) {char cue[KUI_DEST_PATH_CAP];FILINFO info;snprintf(cue,sizeof(cue),"0:%s/disc.cue",inplace?"/Games/Repair Test":status.job);assert(f_stat(cue,&info)==FR_OK);}
 
+    if(!strcmp(name,"inplace-multidisc")) {
+        char path[KUI_DEST_PATH_CAP],data[32768];struct kui_scan_manifest m;
+        source_path(path,"manifest.json");size_t bytes=load(path,data,sizeof(data));
+        assert(kui_recovery_manifest_parse(data,bytes,&m) && m.disc_number==2 && m.disc_total==3);
+    }
+    if(!strcmp(name,"cd-retained-cue")) {
+        char cue[KUI_DEST_PATH_CAP],original[1024],changed[1024];
+        snprintf(cue,sizeof(cue),"0:%s/disc.cue",status.job);
+        size_t bytes=load(cue,original,sizeof(original));
+        mutate_job(status.job,"disc.cue",7);
+        original[7]^=1;
+        test.active=true;assert(f_mount(NULL,"0:",0)==FR_OK);
+        result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
+        assert(result==KUI_REPAIR_FAILED && status.resumed && !status.complete);
+        assert(load(cue,changed,sizeof(changed))==bytes && !memcmp(original,changed,bytes));
+        mutate_job(status.job,"disc.cue",7);
+        test.active=true;assert(f_mount(NULL,"0:",0)==FR_OK);
+        result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
+        assert(result==KUI_REPAIR_COMPLETE && status.resumed);check_completed_copy(&status);
+    }
     if(strstr(name,"second")) {
         char first[KUI_DEST_JOB_CAP];snprintf(first,sizeof(first),"%s",status.job);char path[KUI_DEST_PATH_CAP];uint8_t original[32768];
         snprintf(path,sizeof(path),"0:%s/original-metadata.bin",first);size_t bytes=load(path,original,sizeof(original));uint32_t original_crc=kui_crc32(0,original,bytes);

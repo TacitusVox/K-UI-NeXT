@@ -2,6 +2,7 @@
 /* Independent, read-only admission of TPMJB's legacy GD Ripper state v1.
  * The legacy formats are evidence, never new engine checkpoints. */
 #include "kui/legacy_import.h"
+#include "recovery_identity.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,22 +34,9 @@ static bool newline(struct text *t) {
 static bool field(struct text *t,uint64_t max,unsigned base,uint64_t *out) {
     return number(t,max,base,out) && literal(t," ");
 }
-static bool prepared_valid(const struct kui_capture_plan *p) {
-    if(!p || !p->count || p->count>99 || (p->profile!=KUI_CAPTURE_PROFILE_GD && p->profile!=KUI_CAPTURE_PROFILE_CD_TOC))return false;
-    uint64_t total=0;
-    for(unsigned i=0;i<p->count;++i) {
-        const struct kui_capture_track *t=&p->tracks[i];
-        if(t->number!=i+1 || (t->control!=0 && t->control!=4) || t->start<150 || t->end<=t->start ||
-           t->end>KUI_RECOVERY_FAD_MAX+1u || t->toc_end<t->end || t->toc_end>KUI_RECOVERY_FAD_MAX+1u ||
-           (i && t->start<p->tracks[i-1].end) || t->session>1 ||
-           (p->profile==KUI_CAPTURE_PROFILE_CD_TOC && t->session))return false;
-        total+=(uint64_t)(t->end-t->start)*KUI_RAW_BYTES;
-    }
-    return total==p->bytes;
-}
 static bool parse_state(const void *data,size_t bytes,const struct kui_capture_plan *plan,
     struct kui_legacy_job *out) {
-    if(!data || !bytes || bytes>KUI_LEGACY_STATE_LIMIT || !prepared_valid(plan) || memchr(data,0,bytes))return false;
+    if(!data || !bytes || bytes>KUI_LEGACY_STATE_LIMIT || !recovery_plan_valid(plan) || memchr(data,0,bytes))return false;
     struct text t={(const char *)data,(const char *)data+bytes};uint64_t disc,use_bin,count;
     if(!literal(&t,"DreamShell GD Ripper state v1") || !newline(&t) ||
        !literal(&t,"disc_type ") || !number(&t,255,10,&disc) || !newline(&t) ||
@@ -85,7 +73,7 @@ struct importer {
     const struct kui_capture_ops *ops;struct kui_legacy_job *job;
     char directory[KUI_DEST_JOB_CAP],path[KUI_DEST_PATH_CAP];
     bool stopped,failed;struct kui_sha256 binding;
-    uint8_t saved[16u*KUI_RAW_BYTES],repeat[16u*KUI_RAW_BYTES],optical[KUI_RAW_BYTES];
+    uint8_t saved[16u*KUI_RAW_BYTES],optical[KUI_RAW_BYTES];
 };
 static bool fail(struct importer *s,const char *message) {
     s->failed=true;snprintf(s->job->message,sizeof(s->job->message),"%s",message);return false;
@@ -237,7 +225,14 @@ static bool saved_hash(struct importer *s,unsigned i,bool base,uint32_t expected
      * is never used to bless source instability during import. */
     if(!path(s,s->job->source.files[i],NULL) || f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Cannot reopen legacy source");
     struct kui_sha256 again;kui_sha256_init(&again);at=0;crc=0;
-    while(ok && at<total) {unsigned n=(unsigned)(total-at>sizeof(s->repeat)?sizeof(s->repeat):total-at);ok=exact(s,&f,s->repeat,n);if(ok) {crc=kui_crc32(crc,s->repeat,n);kui_sha256_update(&again,s->repeat,n);at+=n;}}
+    while(ok && at<total) {
+        unsigned n=(unsigned)(total-at>sizeof(s->saved)?sizeof(s->saved):total-at);
+        ok=exact(s,&f,s->saved,n);
+        if(!ok)break;
+        crc=kui_crc32(crc,s->saved,n);
+        kui_sha256_update(&again,s->saved,n);
+        at+=n;
+    }
     if(!close_file(s,&f,ok))return false;
     uint8_t digest[32];kui_sha256_digest(&again,digest);
     if(!ok)return false;
@@ -253,10 +248,6 @@ static bool optical(struct importer *s,uint32_t fad,bool data,uint8_t *bytes) {
         if(r==KUI_READ_FATAL)return fail(s,"Drive reset required during legacy identity check");
         if(r==KUI_READ_OK && (!data || !data_flags(s,bytes,fad)))return !stop(s);
     }
-    return false;
-}
-static bool audio_useful(const uint8_t *raw) {
-    for(unsigned i=1;i<KUI_RAW_BYTES;++i)if(raw[i]!=raw[0])return true;
     return false;
 }
 static bool identity(struct importer *s) {
@@ -290,7 +281,7 @@ static bool identity(struct importer *s) {
             if(fad==previous || kui_legacy_target_is_marked(s->job,i,sector))continue;
             if(!read_sector(s,i,sector,s->saved))return false;
             if(p->tracks[i].control==4 && data_flags(s,s->saved,fad))continue;
-            if(p->tracks[i].control==0 && !audio_useful(s->saved))continue;
+            if(p->tracks[i].control==0 && !recovery_audio_varies(s->saved))continue;
             if(!optical(s,fad,p->tracks[i].control==4,s->optical)) {if(s->failed || s->stopped)return false;continue;}
             if(memcmp(s->saved,s->optical,KUI_RAW_BYTES))return fail(s,"Inserted CD differs from legacy saved anchor");
             if(!optical(s,fad,p->tracks[i].control==4,s->optical)) {if(s->failed || s->stopped)return false;continue;}
@@ -305,7 +296,7 @@ static bool identity(struct importer *s) {
 }
 enum kui_legacy_result kui_legacy_import(const char *directory,const struct kui_capture_plan *prepared,
     const struct kui_capture_ops *ops,struct kui_legacy_job *out) {
-    if(!out || !ops || !ops->read || !prepared_valid(prepared))return KUI_LEGACY_INVALID;
+    if(!out || !ops || !ops->read || !recovery_plan_valid(prepared))return KUI_LEGACY_INVALID;
     struct importer *s=calloc(1,sizeof(*s));struct kui_legacy_job *job=calloc(1,sizeof(*job));
     if(!s || !job) {free(s);free(job);return KUI_LEGACY_INVALID;}
     s->job=job;s->ops=ops;enum kui_legacy_result result=KUI_LEGACY_INVALID;
@@ -347,7 +338,7 @@ enum kui_legacy_result kui_legacy_import(const char *directory,const struct kui_
 }
 
 enum kui_legacy_result kui_legacy_identity_check(const struct kui_legacy_job *job,const struct kui_capture_ops *ops) {
-    if(!job || !ops || !ops->read || !prepared_valid(&job->source.plan) ||
+    if(!job || !ops || !ops->read || !recovery_plan_valid(&job->source.plan) ||
        (!job->boot_identity && !memcmp(job->identity_sha256[0],job->identity_sha256[1],32)))return KUI_LEGACY_INVALID;
     uint8_t *raw=malloc(KUI_RAW_BYTES);if(!raw)return KUI_LEGACY_INVALID;
     enum kui_legacy_result result=KUI_LEGACY_READY;
@@ -365,7 +356,7 @@ enum kui_legacy_result kui_legacy_identity_check(const struct kui_legacy_job *jo
                 if(ops->cancelled && ops->cancelled(ops->ctx)) {result=KUI_LEGACY_STOPPED;break;}
                 enum kui_read_result r=ops->read(ops->ctx,fad,1,raw);
                 if(r==KUI_READ_FATAL) {result=KUI_LEGACY_INVALID;break;}
-                if(r!=KUI_READ_OK || (!data && !audio_useful(raw)) || (data && (job->source.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC?kui_recovery_cd_sector_check(raw,KUI_RAW_BYTES,fad):kui_recovery_sector_check(raw,KUI_RAW_BYTES,fad))))continue;
+                if(r!=KUI_READ_OK || (!data && !recovery_audio_varies(raw)) || (data && (job->source.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC?kui_recovery_cd_sector_check(raw,KUI_RAW_BYTES,fad):kui_recovery_sector_check(raw,KUI_RAW_BYTES,fad))))continue;
                 struct kui_sha256 hash;uint8_t digest[32];kui_sha256_init(&hash);kui_sha256_update(&hash,raw+(job->boot_identity?16u:0u),job->boot_identity?2048u:KUI_RAW_BYTES);kui_sha256_digest(&hash,digest);
                 if(memcmp(digest,job->identity_sha256[a],32)) {result=KUI_LEGACY_INVALID;break;}
                 matched=true;break;
