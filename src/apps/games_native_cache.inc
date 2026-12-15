@@ -611,7 +611,13 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
      * whole file, as today's proof gave it, is looked up. */
     if(zero_tail && program_bytes==map->boot_bytes) {
         size_t cut;
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+        /* docs/cdda-s2-prefix-sha-spec.md 3.3: the prefix's SHA-256 from
+         * the marks of the pass above, at most 64 KiB more. */
+        if(kui_vmu_native_heap_start_row_extent(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,&image_marks,&cut)) {
+#else
         if(kui_vmu_native_heap_start_row_extent(boot,program_bytes,KUI_RETAIL_EXEC_ADDRESS,&cut)) {
+#endif
             if(log)log("Native reader: reviewed zero tail; executable %u of %u bytes",(unsigned)cut,
                 (unsigned)program_bytes);
             program_bytes=cut;tail_row=true;

@@ -1,0 +1,17 @@
+== base-50a471027a98: runtime.kui 3906204 bytes (+0), payload CRC32 7624bfcd
+  .text 8C010000 to 8C21E1E0, 2154976 bytes (+0); .init at 8C220000; crosses 8C21E000
+  LOAD 8C010000 filesz 20E1E0 memsz 20E1E0 [.text]
+  LOAD 8C220000 filesz 1A8024 memsz 1A8024 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C80A4 filesz 0019B8 memsz 42BF40 [.ctors .dtors .data .got .bss]
+  read-only and data growth +0 bytes; runtime.kui growth +0 = equal
+  room for code below 8C220000: 7712 bytes
+  payload 3906140 of 4,194,304 (288164 left); memory 8273892 of 8,388,608 (114716 left)
+== s2 (delivered, 5e555cf70a86): runtime.kui 3906204 bytes (+0), payload CRC32 3a558ca4
+  .text 8C010000 to 8C21E2C0, 2155200 bytes (+224); .init at 8C220000; crosses 8C21E000
+  LOAD 8C010000 filesz 20E2C0 memsz 20E2C0 [.text]
+  LOAD 8C220000 filesz 1A8024 memsz 1A8024 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C80A4 filesz 0019B8 memsz 42BF40 [.ctors .dtors .data .got .bss]
+  read-only and data growth +0 bytes; runtime.kui growth +0 = equal
+  room for code below 8C220000: 7488 bytes
+  payload 3906140 of 4,194,304 (288164 left); memory 8273892 of 8,388,608 (114716 left)
+24e67e824a4c (recorded, the S2 spec's outputs/room.txt): runtime.kui 3897980 bytes; .text ends 8C21DFC0, 64 below 8C21E000; payload 3897916, memory 8265668

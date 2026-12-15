@@ -5,6 +5,10 @@
 #include "kui/hash.h"
 #include "kui/vmu_native_program.h"
 #endif
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS && \
+    !(defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL)
+#error "S2 takes a zero-tail row's prefix SHA-256 from the marks (docs/cdda-s2-prefix-sha-spec.md 3.2)"
+#endif
 
 struct heap_word {uint16_t offset,value;};
 /* Sparse authored contracts for the reviewed dispatch-table tail32 variant.
@@ -1433,20 +1437,36 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
  * whose prefix ends where its row's pool begins, whose tail passes
  * kui_vmu_native_program_extent's zero-tail check, and whose prefix has the
  * row's SHA-256. */
-static bool start_row_extent(const struct start_row *row,const void *image,size_t n,uint32_t load) {
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+/* docs/cdda-s2-prefix-sha-spec.md 3.2: the prefix's SHA-256 resumes from the
+ * whole-file pass's nearest 64 KiB state at or below the prefix. */
+#include "kui/sha256_prefix.h"
+#define START_ROW_MARKS(x) ,x
+#else
+#define START_ROW_MARKS(x)
+#endif
+static bool start_row_extent(const struct start_row *row,const void *image,size_t n,uint32_t load
+    START_ROW_MARKS(const struct kui_sha256_prefix *marks)) {
     if(!row->whole || row->whole!=n || row->bytes>=n ||
        phys(load)+row->bytes!=phys(row->begin) ||
        !kui_vmu_native_program_zero_tail(image,n,load,row->bytes)) return false;
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+    uint8_t digest[32];
+    if(!kui_sha256_prefix_digest(marks,image,row->bytes,digest,NULL)) return false;
+#else
     uint8_t digest[32];struct kui_sha256 s;
     kui_sha256_init(&s);kui_sha256_update(&s,image,row->bytes);kui_sha256_digest(&s,digest);
+#endif
     return !memcmp(digest,row->sha256,32u);
 }
-bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out) {
+bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load
+    START_ROW_MARKS(const struct kui_sha256_prefix *marks),size_t *out) {
     if(!image || !out || n>UINT32_MAX) return false;
     for(size_t i=0;i<sizeof(start_rows)/sizeof(start_rows[0]);i++)
-        if(start_row_extent(&start_rows[i],image,n,load)) {*out=start_rows[i].bytes;return true;}
+        if(start_row_extent(&start_rows[i],image,n,load START_ROW_MARKS(marks))) {*out=start_rows[i].bytes;return true;}
     return false;
 }
+#undef START_ROW_MARKS
 #endif
 bool kui_vmu_native_heap_start_row(const void *image,size_t n,const uint8_t sha256[32],
     const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out) {

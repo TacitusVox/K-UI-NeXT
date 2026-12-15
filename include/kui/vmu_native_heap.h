@@ -183,7 +183,16 @@ bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 /* A zero-tail row's prefix (docs/cdda-f1-later-round-1-spec.md 3.4): the
  * executable K-UI proves for a listed file, in place of the whole file. */
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+/* docs/cdda-s2-prefix-sha-spec.md 3.2: the same answer, with the prefix's
+ * SHA-256 resumed from the whole-file pass's 64 KiB states (marks, made
+ * from this image by kui_sha256_prefix_hash). */
+struct kui_sha256_prefix;
+bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,
+    const struct kui_sha256_prefix *marks,size_t *out);
+#else
 bool kui_vmu_native_heap_start_row_extent(const void *image,size_t n,uint32_t load,size_t *out);
+#endif
 #endif
 #if defined(KUI_NATIVE_HEAP_V201) && KUI_NATIVE_HEAP_V201
 /* syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): the same answers as

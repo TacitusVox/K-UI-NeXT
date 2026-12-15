@@ -1,0 +1,62 @@
+# Remote Main and the launch path (15 December 2026). K-UI 24e67e824a4c's source is 24e67e82; the merged base is 50a47102.
+$ git fetch origin main -> origin/main 12bda8fa3a1c64a382f0ba39ad6cd9a10dafc1bb
+50a47102 contains remote Main 12bda8fa: yes
+== K-UI build inputs changed 24e67e82 -> 50a47102 (src, include, Makefile.dc, tools/build_distribution_gui.sh, resources):
+   include/kui/vmu_native_exit.h           | 12 +++++
+   src/apps/browser_companion.c            | 91 ++++++++++++++++++++++++---------
+   src/apps/games_retail.c                 |  4 +-
+   src/loader/native_proof_cache_scope.inc | 84 ++++++++++++++++++++++++++++++
+   src/loader/vmu_native_passive.c         | 11 +++-
+   src/loader/vmu_native_passive_stage.inc | 34 +++++++++++-
+   6 files changed, 207 insertions(+), 29 deletions(-)
+== include/kui/vmu_native_exit.h: fix A1's reader predicate (75805fbd), all of it under #if KUI_NATIVE_DISC_CHECK_PASS, which
+   only the CD music reader's recipe sets (the witness test's A1 statement); K-UI preprocesses it as before.
+== of these, compiled into K-UI (Makefile.dc's GUI objects): src/apps/browser_companion.c (browser export paths) and src/apps/games_retail.c;
+   src/loader/* are reader sources (S1's flagged stage scope; Main's VMU scan instrumentation scope), not K-UI objects.
+== src/apps/games_retail.c, the whole change:
+  diff --git a/src/apps/games_retail.c b/src/apps/games_retail.c
+  index a664dd10..c66dfd9f 100644
+  --- a/src/apps/games_retail.c
+  +++ b/src/apps/games_retail.c
+  @@ -46,7 +46,7 @@ extern bool kui_update_runtime_absent(const char *logical) __attribute__((weak))
+   #include "kui/media.h"
+   #include "../core/games_cdda_profile.h"
+   #include "platform.h"
+  -#ifdef __sh__
+  +#ifdef KUI_SH_COMPILER
+   #include <dc/video.h>
+   #else
+   extern bool kui_games_host_vga_cable(void) __attribute__((weak));
+  @@ -133,7 +133,7 @@ static bool metadata_range(void *ctx,uint32_t lba,uint32_t count) {
+   /* A prepared full-image VGA patch is its own GDI with its own tracks.
+    * Game options and disc-set membership continue to use the original selection. */
+   static bool vga_connected(void) {
+  -#ifdef __sh__
+  +#ifdef KUI_SH_COMPILER
+       return vid_check_cable()==CT_VGA;
+   #else
+       return kui_games_host_vga_cable && kui_games_host_vga_cable();
+== include/kui/target.h defines KUI_SH_COMPILER for the SH compiler: 1 line(s); the change is the VGA cable query's guard.
+== the launch path's files, unchanged 24e67e82 -> 50a47102 (no output from git diff --stat):
+  src/apps/games_native_cache.inc: unchanged
+  src/apps/games_native_repeat.inc: unchanged
+  src/apps/games_native_owner_cache.inc: unchanged
+  src/apps/games_native_witness.inc: unchanged
+  include/kui/sha256_prefix.h: unchanged
+  src/core/hash.c: unchanged
+  include/kui/hash.h: unchanged
+  src/core/vmu_native_heap.c: unchanged
+  include/kui/vmu_native_heap.h: unchanged
+  src/core/vmu_native_program.c: unchanged
+  src/core/vmu_native_resolution_cache.c: unchanged
+  src/core/vmu_native_discovery.c: unchanged
+  src/core/vmu_native_cache_seed.c: unchanged
+  src/core/vmu_native_layout.c: unchanged
+  src/core/vmu_native_exit.c: unchanged
+  src/core/vmu_native_discovery_pd107.c: unchanged
+  src/core/vmu_native_discovery_pd109.c: unchanged
+  src/core/native_sdk_sci_family.c: unchanged
+  include/kui/native_sdk_sci_late.h: unchanged
+  Makefile.dc: unchanged
+== Main's theme fixes are in tools/pack_theme.py and tools/kui-startup-bundle.py (host tools, not K-UI objects).
+So admission, the records and the SHA-256 passes are the same in 24e67e824a4c and the merged base; the merged base's K-UI differs by Main's browser code (+544 code bytes, crossing 8C21E000) and the VGA guard's spelling.

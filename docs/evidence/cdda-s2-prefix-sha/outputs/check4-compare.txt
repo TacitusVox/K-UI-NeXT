@@ -1,0 +1,8 @@
+# check 4: route_run.sh (SDP=1) on the 426, read in place. K-UI tree: commit 0b5abffe494632439968ddf7afff8c2ecd532595.
+# Module: 75805fbde542 b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+== A: A1's check 4 (K-UI 24e67e824a4c's tree, reader 75805fbde542); B: the S2 tree with the switch, the same reader
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0
+byte-identical to A1's rows: yes
+READY rows: 195

@@ -1,0 +1,8 @@
+# check 3, the rest: tests/test_sha256_prefix.c (unchanged) and the witness test, at 5e555cf7 (sources = commit 1's)
+PASS SHA-256 prefix marks: one pass, exact fresh digests for every prefix, stride bounds, no-marks fallback, NIST abc
+rc 0
+== python3 tests/test_games_native_witness.py (known failure at its layout statement, after S1's and S2's statements):
+  File "<worktree>/tests/test_games_native_witness.py", line 301, in main
+AssertionError
+the failing statement is the base's:     assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_boun
+the S2 statement sits at lines 289 to 296, before it (it passes: the run reaches line 301); at 50a47102 the same layout statement fails at line 293
