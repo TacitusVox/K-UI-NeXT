@@ -583,9 +583,17 @@ static bool fixture_restart_call_image(const uint8_t sha256[32],uint32_t bytes) 
 /* No authored program is a listed zero-tail file: the row's prefix is the
  * test's, given for the authored program's whole file only. An original
  * program takes the table's own answer. */
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address,
+    const struct kui_sha256_prefix *marks,size_t *out) {
+    ++io.zero_tail_lookups;
+    if(!io.authored_resolution)return kui_vmu_native_heap_start_row_extent(image,n,address,marks,out);
+    (void)marks;
+#else
 static bool fixture_start_row_extent(const void *image,size_t n,uint32_t address,size_t *out) {
     ++io.zero_tail_lookups;
     if(!io.authored_resolution)return kui_vmu_native_heap_start_row_extent(image,n,address,out);
+#endif
     if(!io.zero_tail_prefix || !image || !out || n!=io.bytes || address!=load || memcmp(image,io.boot,n))return false;
     *out=io.zero_tail_prefix;return true;
 }

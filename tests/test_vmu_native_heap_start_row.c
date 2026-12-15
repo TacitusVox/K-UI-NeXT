@@ -12,7 +12,15 @@
  * docs/cdda-f1-later-round-3-spec.md 3.2) its four rows, each also in the
  * late table; given the originals (KUI_TEST_LATE_1284, KUI_TEST_LATE_1285,
  * KUI_TEST_LATE_206, KUI_TEST_LATE_207: paths to their 1ST_READ.BIN), each
- * passes lines 1 to 8 with its row's record. */
+ * passes lines 1 to 8 with its row's record. With S2
+ * (KUI_NATIVE_ZERO_TAIL_MARKS, docs/cdda-s2-prefix-sha-spec.md 3.2 and 6) the
+ * extent takes K-UI's marks, made from the file by kui_sha256_prefix_hash:
+ * every answer is the same, with and without the marks' states; marks of
+ * another buffer, no marks, or marks of fewer bytes than the prefix refuse;
+ * and the prefix's digest is exact for any prefix length (zero-tail files
+ * whose prefix is any 32-byte multiple, on either side of a 64-byte block and
+ * of a 64 KiB mark, and the resumed digest itself for every length in
+ * windows around those marks). */
 #include "../src/core/vmu_native_heap.c"
 #include <assert.h>
 #include <stdio.h>
@@ -78,6 +86,26 @@ static bool row_check(const struct kui_vmu_native_heap *h,const struct start_row
 static struct start_row moved(uint32_t load,uint32_t call,uint32_t begin,uint32_t pool_bytes) {
     struct start_row row=authored;row.load=load;row.call=call;row.begin=begin;row.pool_bytes=pool_bytes;return row;
 }
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+#include "kui/sha256_prefix.h"
+#define TEST_MARKS(x) ,x
+/* The extent as K-UI's launch check calls it: marks made from the file's n
+ * bytes. The same row and file without the marks' states (the form a failed
+ * allocation leaves) give the same answer. */
+static bool row_extent(const struct start_row *row,const uint8_t *file,size_t n,uint32_t load) {
+    struct kui_sha256_prefix m={0};uint8_t whole[32];
+    kui_sha256_prefix_hash(&m,file,n,whole);
+    CHECK(m.marks!=NULL && m.count==n/KUI_SHA256_PREFIX_STRIDE+1u);
+    const bool given=start_row_extent(row,file,n,load,&m);
+    struct kui_sha256 *saved=m.marks;const size_t count=m.count;m.marks=NULL;m.count=0u;
+    CHECK(start_row_extent(row,file,n,load,&m)==given);
+    m.marks=saved;m.count=count;kui_sha256_prefix_free(&m);
+    return given;
+}
+#else
+#define TEST_MARKS(x)
+#define row_extent start_row_extent
+#endif
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 /* The extent (spec 3.4) on an authored file: a 0x1800-byte prefix, then
  * 0x800 bytes of zeros ending in the marker 0xDEADDEAD, whose one word
@@ -103,24 +131,51 @@ static void zero_tail_extent(void) {
     const struct start_row row=tail_row();
     CHECK(kui_vmu_native_program_zero_tail(tail_file,ZT_BYTES,base,ZT_PREFIX));
     /* The row's file passes; its P2 alias names the same load. */
-    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base));
-    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base|UINT32_C(0x20000000)));
+    CHECK(row_extent(&row,tail_file,ZT_BYTES,base));
+    CHECK(row_extent(&row,tail_file,ZT_BYTES,base|UINT32_C(0x20000000)));
     /* A file one byte longer. */
-    CHECK(!start_row_extent(&row,tail_file,ZT_BYTES+1u,base));
+    CHECK(!row_extent(&row,tail_file,ZT_BYTES+1u,base));
     /* A changed prefix byte. */
-    tail_file[0x10u]^=1u;CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base));tail_file[0x10u]^=1u;
+    tail_file[0x10u]^=1u;CHECK(!row_extent(&row,tail_file,ZT_BYTES,base));tail_file[0x10u]^=1u;
     /* A changed tail byte. */
-    tail_file[ZT_PREFIX+0x40u]=1u;CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base));tail_file[ZT_PREFIX+0x40u]=0u;
+    tail_file[ZT_PREFIX+0x40u]=1u;CHECK(!row_extent(&row,tail_file,ZT_BYTES,base));tail_file[ZT_PREFIX+0x40u]=0u;
     /* A row whose begin is not the prefix's end. */
-    struct start_row moved_begin=row;moved_begin.begin+=32u;CHECK(!start_row_extent(&moved_begin,tail_file,ZT_BYTES,base));
+    struct start_row moved_begin=row;moved_begin.begin+=32u;CHECK(!row_extent(&moved_begin,tail_file,ZT_BYTES,base));
     /* A row without whole. */
-    struct start_row no_whole=row;no_whole.whole=0u;CHECK(!start_row_extent(&no_whole,tail_file,ZT_BYTES,base));
-    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base));
+    struct start_row no_whole=row;no_whole.whole=0u;CHECK(!row_extent(&no_whole,tail_file,ZT_BYTES,base));
+    CHECK(row_extent(&row,tail_file,ZT_BYTES,base));
     /* The public entry: no table row lists the authored file. */
     size_t cut=0u;
-    CHECK(!kui_vmu_native_heap_start_row_extent(tail_file,ZT_BYTES,base,&cut) && !cut);
-    CHECK(!kui_vmu_native_heap_start_row_extent(NULL,ZT_BYTES,base,&cut));
-    CHECK(!kui_vmu_native_heap_start_row_extent(tail_file,ZT_BYTES,base,NULL));
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+    struct kui_sha256_prefix marks={0};uint8_t whole[32];
+    kui_sha256_prefix_hash(&marks,tail_file,ZT_BYTES,whole);
+#endif
+    CHECK(!kui_vmu_native_heap_start_row_extent(tail_file,ZT_BYTES,base TEST_MARKS(&marks),&cut) && !cut);
+    CHECK(!kui_vmu_native_heap_start_row_extent(NULL,ZT_BYTES,base TEST_MARKS(&marks),&cut));
+    CHECK(!kui_vmu_native_heap_start_row_extent(tail_file,ZT_BYTES,base TEST_MARKS(&marks),NULL));
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+    /* S2: the row passes with the file's own marks; marks of another buffer
+     * with the same bytes, no marks, and marks of fewer bytes than the prefix
+     * refuse it. */
+    CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base,&marks));
+    {
+        static _Alignas(8) uint8_t copy[sizeof(tail_file)];memcpy(copy,tail_file,sizeof(copy));
+        struct kui_sha256_prefix other={0};
+        kui_sha256_prefix_hash(&other,copy,ZT_BYTES,whole);
+        CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base,&other));
+        CHECK(start_row_extent(&row,copy,ZT_BYTES,base,&other));
+        kui_sha256_prefix_free(&other);
+        CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base,NULL));
+        struct kui_sha256_prefix shorter={0};
+        kui_sha256_prefix_hash(&shorter,tail_file,ZT_PREFIX-32u,whole);
+        CHECK(!start_row_extent(&row,tail_file,ZT_BYTES,base,&shorter));
+        kui_sha256_prefix_free(&shorter);
+        kui_sha256_prefix_hash(&shorter,tail_file,ZT_PREFIX,whole);
+        CHECK(start_row_extent(&row,tail_file,ZT_BYTES,base,&shorter));
+        kui_sha256_prefix_free(&shorter);
+    }
+    kui_sha256_prefix_free(&marks);
+#endif
     /* The table: four zero-tail rows, each tail 131,044 bytes and its pool
      * 32-byte aligned; every other row whole 0. */
     unsigned tails=0u;
@@ -132,6 +187,74 @@ static void zero_tail_extent(void) {
     CHECK(tails==4u+LATE_TAILS);
     puts("Start-up pool row: the zero-tail extent takes the authored file and refuses each named change");
 }
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+/* S2, any prefix length: an authored zero-tail file of Dave Mirra US's whole
+ * size, whose prefix is filled with bytes 0x40 to 0x7f (no branch, PC load or
+ * address word reaches the tail) apart from the stack word and its load. */
+enum {SW_BYTES=3886244u};
+static uint8_t *sweep_file;
+static void sweep_image(size_t prefix) {
+    uint32_t x=UINT32_C(0x2468ace1)^(uint32_t)prefix;
+    memset(sweep_file,0,SW_BYTES);
+    for(size_t at=0x200u;at<prefix;at++) {x=x*1664525u+1013904223u;sweep_file[at]=(uint8_t)(0x40u|(x>>26));}
+    const uint32_t mark=UINT32_C(0xdeaddead),stack=base+SW_BYTES-4u;
+    for(unsigned i=0;i<4u;i++) {sweep_file[SW_BYTES-4u+i]=(uint8_t)(mark>>(8u*i));sweep_file[ZT_WORD+i]=(uint8_t)(stack>>(8u*i));}
+    const uint16_t op=(uint16_t)(0xdf00u|(ZT_WORD-((ZT_LOAD+4u)&~3u))/4u);
+    sweep_file[ZT_LOAD]=(uint8_t)op;sweep_file[ZT_LOAD+1u]=(uint8_t)(op>>8);
+}
+static void prefix_sweep(void) {
+    sweep_file=malloc(SW_BYTES);CHECK(sweep_file!=NULL);
+    /* Every prefix a multiple of 32, the zero-tail check's own alignment:
+     * 0 and 32 past a 64-byte block, below, at and past a 64 KiB mark, and
+     * Vigilante 8 US's 3,399,328 (32 past a block) and Dave Mirra US's
+     * 3,755,200. */
+    static const size_t prefixes[]={0x300u,0x320u,65536u-64u,65536u-32u,65536u,65536u+32u,65536u+64u,
+        2u*65536u+96u,5u*65536u+32u,3399328u-32u,3399328u,3399328u+32u,51u*65536u,SW_BYTES-131044u};
+    unsigned passed=0u;
+    for(size_t q=0;q<sizeof(prefixes)/sizeof(prefixes[0]);q++) {
+        const size_t prefix=prefixes[q];
+        CHECK(!(prefix&31u) && (base+prefix)%32u==0u && prefix+36u<=SW_BYTES);
+        sweep_image(prefix);
+        CHECK(kui_vmu_native_program_zero_tail(sweep_file,SW_BYTES,base,prefix));
+        struct start_row row={(uint32_t)prefix,{0},0u,0u,base+(uint32_t)prefix,0x00100000u START_ROW_WHOLE(SW_BYTES)};
+        struct kui_sha256 s;kui_sha256_init(&s);kui_sha256_update(&s,sweep_file,prefix);kui_sha256_digest(&s,row.sha256);
+        CHECK(row_extent(&row,sweep_file,SW_BYTES,base));
+        /* The resumed digest hashed only the part past the last mark. */
+        struct kui_sha256_prefix m={0};uint8_t whole[32],digest[32];size_t rehashed=0u;
+        kui_sha256_prefix_hash(&m,sweep_file,SW_BYTES,whole);
+        CHECK(kui_sha256_prefix_digest(&m,sweep_file,prefix,digest,&rehashed) &&
+            rehashed==prefix%KUI_SHA256_PREFIX_STRIDE && !memcmp(digest,row.sha256,32u));
+        kui_sha256_prefix_free(&m);
+        /* One changed digest byte refuses. */
+        row.sha256[31]^=1u;CHECK(!row_extent(&row,sweep_file,SW_BYTES,base));
+        ++passed;
+    }
+    /* The resumed digest for every prefix length in windows around 0, the
+     * first, fifth and 51st 64 KiB marks, Vigilante 8 US's prefix and the
+     * file's end, against one plain streaming pass over the same bytes. */
+    struct kui_sha256_prefix m={0};uint8_t whole[32];
+    kui_sha256_prefix_hash(&m,sweep_file,SW_BYTES,whole);
+    static const size_t windows[][2]={{0u,130u},{65536u-130u,65536u+130u},{5u*65536u-70u,5u*65536u+70u},
+        {51u*65536u-70u,51u*65536u+70u},{3399328u-130u,3399328u+130u},{SW_BYTES-130u,SW_BYTES}};
+    struct kui_sha256 run;kui_sha256_init(&run);size_t at=0u,lengths=0u;
+    for(size_t w=0;w<sizeof(windows)/sizeof(windows[0]);w++) {
+        kui_sha256_update(&run,sweep_file+at,windows[w][0]-at);at=windows[w][0];
+        for(;;) {
+            struct kui_sha256 copy=run;uint8_t expect[32],got[32];size_t rehashed=0u;
+            kui_sha256_digest(&copy,expect);
+            CHECK(kui_sha256_prefix_digest(&m,sweep_file,at,got,&rehashed) && !memcmp(got,expect,32u) &&
+                rehashed==at%KUI_SHA256_PREFIX_STRIDE);
+            ++lengths;
+            if(at==windows[w][1]) break;
+            kui_sha256_update(&run,sweep_file+at,1u);++at;
+        }
+    }
+    CHECK(!memcmp(whole,m.whole,32u));
+    kui_sha256_prefix_free(&m);free(sweep_file);sweep_file=NULL;
+    printf("Start-up pool row: S2's marks give the exact prefix digest: %u zero-tail prefixes pass and refuse a "
+        "changed digest; %zu prefix lengths equal one plain pass\n",passed,lengths);
+}
+#endif
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
 /* The late rows (spec 3.2): the late table's Suzuki and Dave Mirra rows are
@@ -164,8 +287,18 @@ static void late_rows(void) {
         /* A zero-tail row's file: the row names its prefix. */
         if(late_values[i].whole) {
             size_t cut=0u;
-            CHECK(n==late_values[i].whole && kui_vmu_native_heap_start_row_extent(file_bytes,n,base,&cut) &&
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+            /* S2: with marks of the whole file, as K-UI's launch check. */
+            struct kui_sha256_prefix marks={0};uint8_t whole_digest[32];
+            kui_sha256_prefix_hash(&marks,file_bytes,n,whole_digest);
+#endif
+            CHECK(n==late_values[i].whole && kui_vmu_native_heap_start_row_extent(file_bytes,n,base TEST_MARKS(&marks),&cut) &&
                 cut==row->bytes);
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+            kui_sha256_prefix_free(&marks);
+            printf("Start-up pool row: %s's zero-tail row passed with the whole file's marks (prefix %zu)\n",
+                late_values[i].name,cut);
+#endif
             n=cut;
         }
 #endif
@@ -358,6 +491,9 @@ int main(void) {
     CHECK(!kui_vmu_native_heap_start_row_image(NULL,start_rows[0].bytes));
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
     zero_tail_extent();
+#endif
+#if defined(KUI_NATIVE_ZERO_TAIL_MARKS) && KUI_NATIVE_ZERO_TAIL_MARKS
+    prefix_sweep();
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     late_rows();

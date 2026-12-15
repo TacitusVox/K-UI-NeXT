@@ -352,6 +352,16 @@ GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
 $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
 $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
+# S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): a zero-tail row's prefix SHA-256
+# from the whole-file pass's 64 KiB states. GUI_ZERO_TAIL_MARKS=0 builds the
+# K-UI without it (the switch-off check).
+GUI_ZERO_TAIL_MARKS ?= 1
+ifeq ($(GUI_ZERO_TAIL_MARKS),1)
+GUI_ZERO_TAIL_MARKS_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o
+$(GUI_ZERO_TAIL_MARKS_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_MARKS=1
+else ifneq ($(GUI_ZERO_TAIL_MARKS),0)
+$(error GUI_ZERO_TAIL_MARKS is 0 or 1)
+endif
 # The call rows (docs/cdda-f1-later-round-2-spec.md 3.2 to 3.4): K-UI's rows
 # for a second heap call and its launch check; admitted only for a reader
 # that publishes bit 24. K-UI withdraws them by

@@ -39,6 +39,11 @@
 #   disccheck the late state and KUI_NATIVE_DISC_CHECK_PASS: the CD music
 #          reader's exit predicate (docs/cdda-disc-check-a1-spec.md 3.2, 5);
 #          every test the late state runs, it runs
+#   marks  the late state and KUI_NATIVE_ZERO_TAIL_MARKS: K-UI's zero-tail
+#          prefix SHA-256 from the whole-file pass's marks (S2,
+#          docs/cdda-s2-prefix-sha-spec.md 6); every test the late state runs,
+#          it runs, and the start-row test with KUI_TEST_LATE_206 and
+#          KUI_TEST_LATE_207 passes the two Dave Mirra rows with marks
 # Usage: tests/run_native_exit_rules.sh [BUILD_DIR]
 set -eu
 cd "$(dirname "$0")/.."
@@ -52,7 +57,7 @@ cache="src/core/vmu_native_program.c src/core/vmu_native_cache_seed.c src/core/v
  src/core/vmu_native_exit.c src/core/vmu_native_patch.c src/core/native_sdk_sci_family.c
  src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c"
 export ASAN_OPTIONS=detect_leaks=0
-for state in off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck; do
+for state in off forms rules layout heap early pd107 ramend zerotail call form2 late disccheck marks; do
     case $state in
     off) flags= ;;
     forms) flags=-DKUI_NATIVE_EXIT_RULE_FORMS=1 ;;
@@ -83,13 +88,17 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
  -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
  -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
  -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_DISC_CHECK_PASS=1" ;;
+    marks) flags="-DKUI_NATIVE_EXIT_RULE_FORMS=1 -DKUI_NATIVE_EXIT_RULES=1 -DKUI_NATIVE_LAYOUT_RULES=1 -DKUI_NATIVE_HEAP_V201=1
+ -DKUI_NATIVE_EARLY_SDK=1 -DKUI_NATIVE_EARLY_SDK_DISCOVERY=1 -DKUI_NATIVE_PD107=1 -DKUI_NATIVE_PD107_DISCOVERY=1
+ -DKUI_NATIVE_PD107_RAM_END=1 -DKUI_NATIVE_ZERO_TAIL=1 -DKUI_NATIVE_HEAP_RESTART_CALL=1 -DKUI_NATIVE_EARLY_P2_FORM2=1
+ -DKUI_NATIVE_LATE_ROUTE=1 -DKUI_NATIVE_ZERO_TAIL_MARKS=1" ;;
     esac
     # The call state is the zero tail's with the call rows, the form2 state
     # the call state's with the second start-up form, and the late state the
     # form2 state's with the late route bind: every test the zero tail's
     # state runs, they run.
     tail=0
-    case $state in zerotail|call|form2|late|disccheck) tail=1 ;; esac
+    case $state in zerotail|call|form2|late|disccheck|marks) tail=1 ;; esac
     # With the zero tail, K-UI's rows (vmu_native_heap.c) take the zero
     # tail's check and the SHA-256: each program built with them links both.
     tail_hash=;tail_check=
@@ -138,7 +147,7 @@ for state in off forms rules layout heap early pd107 ramend zerotail call form2 
         src/core/vmu_native_discovery_pd109.c src/core/vmu_native_discovery_pd107.c src/core/hash.c src/core/data.c \
         -o "$out/test-early-p2-form2"
     "$out/test-early-p2-form2"
-    if [ $state = late ] || [ $state = disccheck ]; then
+    if [ $state = late ] || [ $state = disccheck ] || [ $state = marks ]; then
         # The late rule, the mark and the stage's waiting route
         # (docs/cdda-f1-later-round-3-spec.md section 4) on authored images
         # of both families, and on the originals given.

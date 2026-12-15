@@ -286,6 +286,14 @@ def main():
     assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_CACHED_ZERO_TAIL=1", path.read_text(), flags=re.M)
             for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_CACHED_ZERO_TAIL" in path.read_text()} == \
         {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
+    # Fix S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): KUI_NATIVE_ZERO_TAIL_MARKS
+    # is set on one line of Makefile.dc, for K-UI's two objects (the rows, the
+    # launch check), in no other makefile and by no reader recipe.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL_MARKS=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_ZERO_TAIL_MARKS" in path.read_text()} == \
+        {"Makefile.dc": ["$(GUI_ZERO_TAIL_MARKS_OBJECTS): CPPFLAGS += "]} and \
+        re.findall(r"^GUI_ZERO_TAIL_MARKS_OBJECTS := (.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with
