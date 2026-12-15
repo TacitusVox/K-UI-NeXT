@@ -161,6 +161,12 @@ about 10 to 12 s in Part B; Star Wars Demolition about 7 to 8 s shorter; Dave Mi
 first screen unchanged; each game reaches its title with music. The reading table is the spec's 11.6 and the
 archive's README.
 
+## Console result and acceptance
+
+15 December: Vigilante 8 23.1 s to 11.2 s, Star Wars Demolition 19.6 s to 10.7 s, Dave Mirra 16.8 s to 11.3 s;
+Suzuki 4.6 s (stored record). All four reached their titles with music. The owner: "All played, accept".
+**Accepted** ([evidence](evidence/kui-launch-prep-speed/console-2026-12-15/README.md)).
+
 ## Independent read
 
 15 December, high effort: **clean, nothing blocks delivery** ([report](evidence/kui-launch-prep-speed/independent-read.md)). Its two record findings are applied in the run and Not established sections.

@@ -128,6 +128,27 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI launch-preparation speed-up (scan index, K2, appended timing file) on the console 15 December, 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
+
+Seven first launches, no video, timed by `launch-timing.txt`
+([delivery](kui-launch-prep-speed-delivery.md),
+[console evidence](evidence/kui-launch-prep-speed/console-2026-12-15/README.md),
+[independent read](evidence/kui-launch-prep-speed/independent-read.md)).
+Part A on CONTROL `4a668b1a8459` (timing file only), Part B on
+`58dc682931a2` (plus the scan index and the K2 GMCACHE presence map; the
+owner chose the three changes in one build and accepted the second 8 KiB
+step). CD music On, Background New (X), Virtual VMU Off.
+**`total.action_to_ready`: Vigilante 8 (PAL) 23.1 s to 11.2 s, Star Wars
+Demolition (PAL) 19.6 s to 10.7 s, Dave Mirra (PAL) 16.8 s to 11.3 s;
+Suzuki Alstare (PAL, control) 4.6 s on a stored-record hit.** The owner:
+all four reached their titles with music. Not measured: repeat launches,
+K-UI's free heap during preparation, Virtual VMU On, the physical disc
+preflight and launches that build the index but search little (record
+Not established). The owner: "All played, accept". **K-UI `58dc682931a2`
+is accepted for launch preparation with the S5 reader `713ffc33dbcf`; it
+carries S2 and round 2b's rows, and is carried into the next combining
+build.**
+
 ## CD music reader, fix S5: the cached route bind on the console 14 December, 713ffc33dbcf with K-UI 5e555cf70a86, 2026-12-15
 
 Four launches on the CD music reader `713ffc33dbcf` with S2's K-UI
