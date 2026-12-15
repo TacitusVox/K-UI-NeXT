@@ -158,7 +158,7 @@ static enum kui_read_result read_disc(void *p,uint32_t fad,unsigned count,uint8_
     bool hits=fad<=test.bad_fad && fad+count>test.bad_fad;
     if(hits) {
         if(fad==test.bad_fad) ++test.bad_attempts;
-        if(fault("disc-fail")) return KUI_READ_RETRY;
+        if(fault("disc-fail") || fault("dma-first-fail")) return KUI_READ_RETRY;
         if(fault("disc-change")) {++test.failures;return KUI_READ_FATAL;}
         if(fault("transient") && test.failures++<2) return KUI_READ_RETRY;
     }
@@ -414,6 +414,7 @@ int main(int argc,char **argv) {
     } else assert(kui_plan_tracks(sessions,&test.plan));
     test.first_fad=test.plan.tracks[0].start;
     test.bad_fad=test.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC?test.first_fad+100u:45250u;
+    if(fault("dma-first-fail")) test.bad_fad=test.plan.tracks[2].start+KUI_CAPTURE_CHUNK;
     const char *disc=getenv("KUI_TEST_DISC_FILE");if(disc) {test.disc=fopen(disc,"rb");assert(test.disc);}
     int result=0;
     if(!strcmp(argv[2],"bench")) {   /* bench new|resume <sectors>: the benchmark entry point, real engine */

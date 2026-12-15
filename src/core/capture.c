@@ -30,7 +30,6 @@ static struct {
     char gdi_name[KUI_DEST_TITLE_CAP+5u];
     char output_name[KUI_DEST_TITLE_CAP+5u];
     unsigned disc_number,disc_total;
-    bool cue_layout_bad,strict_unsupported;
     struct kui_capture_export_report exported;
     bool named_output,reference_checked;
     struct kui_known_summary reference;
@@ -183,59 +182,68 @@ static bool sync_file(FIL *file) {
     return r==FR_OK;
 }
 
-/* An unsuccessful batch is retried as a single sector at the same FAD.
- * Reducing the request size never resets the selected additional-attempt budget. */
-/* Every data sector's EDC. Shared by the ordinary read and the overlapped one, so both check
- * exactly the same thing. */
-static bool edc_ok(unsigned i,const uint8_t *data,unsigned count,uint32_t fad) {
-    if(job.plan->tracks[i].control!=4) return true;
+/* DMA and PIO feed the same validator. Only transient read/sector errors
+ * may consume another attempt. Unsupported layouts stop immediately. */
+static enum kui_read_result validate_chunk(unsigned i,const uint8_t *data,unsigned count,uint32_t fad) {
+    if(job.plan->tracks[i].control!=4) return KUI_READ_OK;
     uint64_t start=kui_timing_begin(&job.timing);
-    bool ok=true;
+    enum kui_read_result result=KUI_READ_OK;
     unsigned mode=job.state.track[i].sectors?job.state.track[i].sector_mode:data[15];
     unsigned checked=0;
     for(unsigned s=0;s<count;s++) {
+        const uint8_t *sector=data+s*KUI_RAW_BYTES;
         ++checked;
-        if(!kui_sector_edc_valid_at(data+s*KUI_RAW_BYTES,fad+s)) {
-            job.ops->log("Invalid data-sector layout/EDC at FAD=%" PRIu32 " (requested address checked)",fad+s);
-            ok=false;break;
-        }
-        if(job.opt->strict_sectors) {
-            unsigned flags=kui_recovery_sector_check(data+s*KUI_RAW_BYTES,KUI_RAW_BYTES,fad+s);
+        /* Strict Mode 1 already checks sync, address and EDC in addition to
+         * P/Q. Validate other forms before treating Mode 2 as unsupported. */
+        if(job.opt->strict_sectors && sector[15]==1u) {
+            unsigned flags=kui_recovery_sector_check(sector,KUI_RAW_BYTES,fad+s);
             if(flags) {
-                job.strict_unsupported=(flags&KUI_RECOVERY_SECTOR_UNSUPPORTED)!=0;
-                job.ops->log(job.strict_unsupported?
-                    "Strict acquisition supports Mode1 data only; Mode2 refused at FAD=%" PRIu32:
-                    "Strict sync/address/EDC/P/Q acquisition check failed at FAD=%" PRIu32,fad+s);
-                ok=false;break;
+                job.ops->log("Strict sync/address/EDC/P/Q acquisition check failed at FAD=%" PRIu32
+                    " (requested address checked)",fad+s);
+                result=KUI_READ_RETRY;
+                break;
             }
+        } else if(!kui_sector_edc_valid_at(sector,fad+s)) {
+            job.ops->log("Invalid data-sector layout/EDC at FAD=%" PRIu32 " (requested address checked)",fad+s);
+            result=KUI_READ_RETRY;
+            break;
+        } else if(job.opt->strict_sectors) {
+            job.ops->log("Strict acquisition supports Mode1 data only; Mode2 refused at FAD=%" PRIu32,fad+s);
+            result=KUI_READ_FATAL;
+            break;
         }
-        if(job.state.format!=KUI_CAPTURE_FORMAT_GDI && data[s*KUI_RAW_BYTES+15u]!=mode) {
+        if(job.state.format!=KUI_CAPTURE_FORMAT_GDI && sector[15]!=mode) {
             job.ops->log("Unsupported %s layout: mixed data sector modes in track %02u; raw job preserved",
                 kui_capture_format_name(job.state.format),i+1u);
-            job.cue_layout_bad=true;ok=false;break;
+            result=KUI_READ_FATAL;
+            break;
         }
     }
     kui_timing_end(&job.timing,KUI_TIME_EDC,start,checked*KUI_RAW_BYTES);
-    if(ok && job.state.format!=KUI_CAPTURE_FORMAT_GDI) job.state.track[i].sector_mode=(uint8_t)mode;
-    return ok;
+    if(result==KUI_READ_OK && job.state.format!=KUI_CAPTURE_FORMAT_GDI)
+        job.state.track[i].sector_mode=(uint8_t)mode;
+    return result;
 }
-static bool read_raw(unsigned i,uint32_t fad,unsigned *count,uint8_t *out) {
+
+/* A begun DMA is the first attempt for this request. Always release it,
+ * even on cancellation. Subsequent attempts use one sector at the same FAD. */
+static bool read_raw(unsigned i,uint32_t fad,unsigned *count,uint8_t *out,bool dma) {
     for(unsigned attempt=0;attempt<=job.retry_limit;attempt++) {
-        if(cancelled()) return false;
-        uint64_t start=kui_timing_begin(&job.timing);
-        enum kui_read_result r=job.ops->read(job.ops->ctx,fad,*count,out);
-        kui_timing_end(&job.timing,KUI_TIME_DISC,start,r==KUI_READ_OK?*count*KUI_RAW_BYTES:0);
-        if(r==KUI_READ_FATAL) return false;
-        if(r==KUI_READ_OK && !edc_ok(i,out,*count,fad)) {
-            if(job.cue_layout_bad || job.strict_unsupported) return false;
-            r=KUI_READ_RETRY;
+        if(!dma && cancelled()) return false;
+        if(attempt) {
+            if(job.state.retries!=UINT32_MAX) ++job.state.retries;
+            *count=1;
+            job.ops->log("Read retry %u/%u: track %02u FAD=%" PRIu32,
+                attempt,job.retry_limit,i+1,fad);
         }
+        uint64_t start=kui_timing_begin(&job.timing);
+        enum kui_read_result r=dma?job.ops->read_end(job.ops->ctx):
+            job.ops->read(job.ops->ctx,fad,*count,out);
+        kui_timing_end(&job.timing,KUI_TIME_DISC,start,r==KUI_READ_OK?*count*KUI_RAW_BYTES:0);
+        if(r==KUI_READ_OK) r=validate_chunk(i,out,*count,fad);
+        if(r==KUI_READ_FATAL) return false;
         if(r==KUI_READ_OK) return true;
-        if(attempt==job.retry_limit) break;
-        if(job.state.retries!=UINT32_MAX) ++job.state.retries;
-        *count=1;
-        job.ops->log("Read retry %u/%u: track %02u FAD=%" PRIu32,
-            attempt+1,job.retry_limit,i+1,fad);
+        dma=false;
     }
     job.ops->log("Read retries exhausted: track %02u FAD=%" PRIu32,i+1,fad);
     return false;
@@ -263,7 +271,7 @@ static bool identify(void) {
         uint32_t points[3]={t->start,t->start+(t->end-t->start-1)/2,t->end-1};
         for(unsigned k=0;k<3;k++) {
             unsigned one=1;
-            if(!read_raw(i,points[k],&one,job.data)) return false;
+            if(!read_raw(i,points[k],&one,job.data,false)) return false;
             hash_u32(&hash,points[k]);kui_sha256_update(&hash,job.data,KUI_RAW_BYTES);
             if((job.plan->profile==KUI_CAPTURE_PROFILE_GD && t->start==45150 && k==0) ||
                (job.plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && t->control==4u && k==0)) {
@@ -692,7 +700,6 @@ static unsigned capture_read_count(unsigned i,uint32_t position) {
     return left>KUI_CAPTURE_CHUNK?KUI_CAPTURE_CHUNK:(unsigned)left;
 }
 static bool capture_tracks(void) {
-    job.dma_chunks=job.pio_chunks=0;
     kui_timing_phase(&job.timing,KUI_TIME_CAPTURE);
     if(job.ops->read_phase) job.ops->read_phase(job.ops->ctx,true);
     for(unsigned i=0;i<job.plan->count;i++) {
@@ -715,52 +722,32 @@ static bool capture_tracks(void) {
         if(tail<t->end) job.ops->log("GD leadout approach FAD=[%" PRIu32 ",%" PRIu32
             "): single-sector PIO; every TOC sector retained",tail,t->end);
         bool storage_failed=!ok;
-        /* Two buffers, so the drive can fill the next chunk while this one is written and
-         * hashed (opt->read_dma). `pending` means a DMA read is in flight into buf[cur^1];
-         * from the moment it is begun the firmware owns that buffer, so EVERY path out of
-         * this loop must end it. Anything the overlap cannot handle - an odd sector count,
-         * the single-sector reads that follow a bad sector, a completion that fails or whose
-         * EDC fails - falls back to the ordinary PIO read for that chunk, which keeps the
-         * retry and recovery behaviour exactly as it was. */
+        /* Prefetch only the next contiguous chunk. The buffer swap and
+         * position advance happen together after a successful write. On
+         * any earlier exit the cleanup below drains the unused read. */
         uint8_t *buf[2]={job.data,job.data_b};
         unsigned cur=0;
         bool pending=false;
-        uint32_t pending_fad=0;unsigned pending_n=0;
-        const bool overlap=job.opt&&job.opt->read_dma&&job.ops->read_begin&&job.ops->read_end;
+        const bool overlap=job.opt->read_dma && job.ops->read_begin && job.ops->read_end;
         while(ok && position<total && !cancelled()) {
-            unsigned n=capture_read_count(i,position);
-            if(position<recovery_until) n=1;
+            unsigned n=position<recovery_until?1:capture_read_count(i,position);
             unsigned requested=n;
             uint8_t *data=buf[cur];
-            bool have=false;
-            if(pending) {
-                /* Use it only if it is exactly the chunk now wanted; otherwise finish and drop it. */
-                bool wanted=pending_fad==t->start+position && pending_n==n;
-                uint64_t start=kui_timing_begin(&job.timing);
-                enum kui_read_result r=job.ops->read_end(job.ops->ctx);
-                kui_timing_end(&job.timing,KUI_TIME_DISC,start,
-                    wanted&&r==KUI_READ_OK?(uint64_t)n*KUI_RAW_BYTES:0);
-                pending=false;
-                /* FATAL means do not continue (media changed, cancelled, or the bus is
-                 * poisoned), so it ends the capture rather than falling back: a PIO read
-                 * would fail the same way, and retrying it would only hide the reason.
-                 * RETRY and a failed EDC do fall back, which is the ordinary retry path. */
-                if(r==KUI_READ_FATAL) {ok=false;break;}
-                have=wanted&&r==KUI_READ_OK&&edc_ok(i,data,n,t->start+position);
-                if(job.cue_layout_bad || job.strict_unsupported) {ok=false;break;}
+            ok=read_raw(i,t->start+position,&n,data,pending);
+            /* DMA requests are even-sized. A successful fallback is a
+             * single PIO sector and starts a one-sector recovery window. */
+            if(ok) {
+                if(pending && n==requested) ++job.dma_chunks;
+                else ++job.pio_chunks;
             }
-            if(!have&&!read_raw(i,t->start+position,&n,data)) {ok=false;break;}
-            if(have) ++job.dma_chunks; else ++job.pio_chunks;
+            pending=false;
+            if(!ok) break;
             if(n<requested) recovery_until=position+requested;
             if(cancelled()) break;
-            /* Start the next chunk's read NOW: it runs while this one is written and hashed. */
-            if(overlap&&!pending) {
-                uint32_t done=position+n,left=total-done;
-                unsigned next=capture_read_count(i,done);
-                if(left&&!(next&1u)&&done>=recovery_until&&
-                   job.ops->read_begin(job.ops->ctx,t->start+done,next,buf[cur^1])) {
-                    pending=true;pending_fad=t->start+done;pending_n=next;
-                }
+            if(overlap && position+n>=recovery_until) {
+                unsigned next=capture_read_count(i,position+n);
+                if(next && !(next&1u))
+                    pending=job.ops->read_begin(job.ops->ctx,t->start+position+n,next,buf[cur^1]);
             }
             if(!pack_saved(i,data,n)) {ok=false;break;}
             UINT bytes=n*saved_stride(i);
@@ -821,16 +808,6 @@ static bool matches_file(const char *path,const char *text,size_t bytes) {
         ok=exact_read(&file,job.data,n) && !memcmp(job.data,text+at,n);at+=n;
     }
     if(!close_file(&file)) ok=false;
-    /* A request for DMA that was never honoured used to be silent: the capture just ran at PIO
-     * speed. Every track's first chunk and any odd-length tail are always PIO, so only zero DMA
-     * chunks means something is wrong (a drive that refuses DMA, or DMA switched off after a
-     * failed read). */
-    if(job.opt&&job.opt->read_dma) {
-        job.ops->log("Disc read: %u chunks by DMA, %u by PIO",job.dma_chunks,job.pio_chunks);
-        if(!job.dma_chunks&&job.pio_chunks)
-            job.ops->log("WARNING: capture_read=dma was asked for, but no chunk was read by DMA; "
-                         "this capture ran at PIO speed");
-    }
     return ok;
 }
 /* Publish only verified complete jobs. Existing final metadata must match;
@@ -1276,6 +1253,12 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
         ops->log("Output: %s/%s",job.dir+2,job.output_name);
     }
 out:
+    if(job.opt->read_dma && (job.dma_chunks || job.pio_chunks)) {
+        job.ops->log("Disc read: %u chunks by DMA, %u by PIO",job.dma_chunks,job.pio_chunks);
+        if(!job.dma_chunks)
+            job.ops->log("WARNING: capture_read=dma was asked for, but no chunk was read by DMA; "
+                         "this capture ran at PIO speed");
+    }
     if(result!=KUI_CAPTURE_COMPLETE) {
         if(cancelled()) result=KUI_CAPTURE_STOPPED;
         ops->log("%s: last committed bytes=%" PRIu64 "; retries=%" PRIu32,
