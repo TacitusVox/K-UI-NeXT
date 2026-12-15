@@ -149,3 +149,13 @@ The reading table is the spec's section 9 without the repeat launches, and the a
 - The host tests add a prefix sweep (the brief: any prefix length, including lengths that are not multiples of 64
   or of 64 KiB) beside the spec's cases.
 - Check 7 compares `04cab01c` with the delivered merge `5e555cf7`.
+
+## Console result and acceptance (15 December 2026)
+
+One launch per game on K-UI `5e555cf70a86` with S1's reader `84b6a23bde6c`
+(the owner kept S1's reader on the card; S2 changes only K-UI, so S1 Part B
+is the matching baseline). K-UI's phase: about 2 to 3 s shorter on Dave
+Mirra, Star Wars Demolition and Vigilante 8 (PAL each); each reached its
+game; F1 Racing Championship reached its intro.
+[Console evidence](evidence/cdda-s2-prefix-sha/console-2026-12-14/README.md).
+The owner: "Accept S2 and build S5 with Suzuki". **Accepted 15 December.**

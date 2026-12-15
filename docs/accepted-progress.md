@@ -128,6 +128,28 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## K-UI, fix S2: the prefix SHA from the whole-file pass on the console 14 December, 5e555cf70a86 with the CD music reader 84b6a23bde6c, 2026-12-15
+
+Four launches on K-UI `5e555cf70a86` with S1's CD music reader
+`84b6a23bde6c` unchanged ([delivery](cdda-s2-prefix-sha-delivery.md),
+[console evidence](evidence/cdda-s2-prefix-sha/console-2026-12-14/README.md),
+[independent read](evidence/cdda-s2-prefix-sha/independent-read.md)). The
+baseline is S1 Part B: the same reader with K-UI `24e67e824a4c`. CD music
+On, Background New (X), one launch per game. K-UI takes the zero-tail
+prefix SHA-256 from the whole-file pass's 64 KiB marks. **K-UI's phase (A
+to the reader's first screen) was about 2 to 3 s shorter on Dave Mirra
+(PAL), Star Wars Demolition (PAL) and Vigilante 8: Second Offense (PAL)**
+(18/20, 21/23, 24/27 s; video marks, +/-1 s); each reached its game.
+F1 Racing Championship (PAL), which S2 does not change, reached its intro;
+its shorter K-UI phase (about 8.5 s against 16 s) is probably its stored
+repeat record on the same reader, not S2 (inference; no
+`launch-timing.txt`). Dave Mirra still waits about 18 s on COLD 40 (fix
+S5). Not run: music and play past the intros. The owner: "Accept S2 and
+build S5 with Suzuki". **K-UI `5e555cf70a86` is accepted for the prefix
+SHA speed-up with the CD music reader `84b6a23bde6c`; S2 is carried into
+the next combining build, which starts from a clean `build/` (the
+independent read's M1).**
+
 ## CD music reader, fix S1: the cached zero-tail check on the console 14 December, 84b6a23bde6c with K-UI 24e67e824a4c, 2026-12-15
 
 Four launch rows from the CD music reader `84b6a23bde6c`, K-UI
