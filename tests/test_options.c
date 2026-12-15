@@ -189,12 +189,23 @@ int main(int argc, char **argv) {
     o = d; assert(parse(&o, "ui_hz=full") && o.ui_hz[0] == KUI_OPT_UI_FULL);
 
     /* --- capture engine keys ------------------------------------------------ */
+    o = d; logged = 0;
+    assert(parse(&o,"capture_retry_limit=20\ncapture_strict_sectors=on"));
+    assert(!logged && o.capture_retry_limit == 20 && o.capture_strict_sectors);
+    transcript[0]=0; kui_options_log(&o,log_line);
+    assert(strstr(transcript,"capture_retry_limit=20 capture_strict_sectors=on"));
+    assert(parse(&o,"capture_retry_limit=1\ncapture_strict_sectors=off"));
+    assert(o.capture_retry_limit == 1 && !o.capture_strict_sectors);
+    o = d; assert(!parse(&o,"capture_strict_sectors=on\ncapture_retry_limit=2") && !memcmp(&o,&d,sizeof(o)));
+    assert(!parse(&o,"capture_retry_limit=0") && !memcmp(&o,&d,sizeof(o)));
+    assert(!parse(&o,"capture_strict_sectors=maybe") && !memcmp(&o,&d,sizeof(o)));
     o = d; assert(d.capture_format==KUI_CAPTURE_FORMAT_GDI);
     assert(parse(&o,"capture_format=bin_cue") && o.capture_format==KUI_CAPTURE_FORMAT_BIN_CUE);
     assert(parse(&o,"capture_format=gdi") && o.capture_format==KUI_CAPTURE_FORMAT_GDI);
     assert(parse(&o,"capture_format=cso") && o.capture_format==KUI_CAPTURE_FORMAT_CSO);
     assert(parse(&o,"capture_format=zso") && o.capture_format==KUI_CAPTURE_FORMAT_ZSO);
     assert(parse(&o,"capture_format=chd") && o.capture_format==KUI_CAPTURE_FORMAT_CHD);
+    assert(parse(&o,"capture_format=gdi_2048") && o.capture_format==KUI_CAPTURE_FORMAT_GDI_2048);
     assert(parse(&o,"capture_format=gdi_direct_2048") && o.capture_format==KUI_CAPTURE_FORMAT_GDI_DIRECT_2048);
     o = d; assert(!parse(&o,"capture_format=") && !memcmp(&o,&d,sizeof(o)));
     o = d; assert(!parse(&o,"capture_format=unknown") && !memcmp(&o,&d,sizeof(o)));
@@ -266,7 +277,7 @@ int main(int argc, char **argv) {
 
     /* The echo prints the list in file order. */
     o = d; logged = 0; kui_options_log(&o, log_line);
-    assert(logged == 13 && strstr(last, "note=(none)"));
+    assert(logged == 14 && strstr(last, "note=(none)"));
 
     /* Every example config we ship (paths come from the Makefile) must parse
      * with no complaint, so a later change to a limit cannot silently break a

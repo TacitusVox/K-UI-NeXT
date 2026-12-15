@@ -7,6 +7,19 @@ enum kui_capture_format {
     KUI_CAPTURE_FORMAT_GDI_DIRECT_2048, /* Payload-only data files; raw audio. */
     KUI_CAPTURE_FORMAT_COUNT
 };
+/* Shared spelling for bench.cfg, diagnostics and published manifests. */
+static inline const char *kui_capture_format_key(enum kui_capture_format format) {
+    switch(format) {
+    case KUI_CAPTURE_FORMAT_GDI:return "gdi";
+    case KUI_CAPTURE_FORMAT_BIN_CUE:return "bin_cue";
+    case KUI_CAPTURE_FORMAT_CSO:return "cso";
+    case KUI_CAPTURE_FORMAT_ZSO:return "zso";
+    case KUI_CAPTURE_FORMAT_CHD:return "chd";
+    case KUI_CAPTURE_FORMAT_GDI_2048:return "gdi_2048";
+    case KUI_CAPTURE_FORMAT_GDI_DIRECT_2048:return "gdi_direct_2048";
+    default:return "unknown";
+    }
+}
 static inline const char *kui_capture_format_name(enum kui_capture_format format) {
     switch(format) {
     case KUI_CAPTURE_FORMAT_GDI:return "GDI";

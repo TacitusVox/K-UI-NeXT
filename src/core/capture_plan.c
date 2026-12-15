@@ -7,9 +7,6 @@ static uint32_t get32(const uint8_t *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
 }
 static void put32(uint8_t *p,uint32_t n) { for(unsigned i=0;i<4;i++) p[i]=(uint8_t)(n>>(8*i)); }
-bool kui_capture_retry_limit_valid(unsigned limit) {
-    return !limit || limit==1u || limit==5u || limit==10u || limit==20u || limit==50u;
-}
 static bool cd_plan_valid(const struct kui_capture_plan *plan) {
     if(!plan || plan->profile!=KUI_CAPTURE_PROFILE_CD_TOC || !plan->count || plan->count>99u) return false;
     uint64_t bytes=0;

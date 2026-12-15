@@ -30,6 +30,15 @@ int main(void) {
     kui_capture_display_log(&v,"Read retry 99/10: track 03 FAD=380111");
     kui_capture_display_log(&v,"Read retry 1/10: track 03 FAD=380111 junk");
     assert(v.retries==13);
+    kui_capture_display_log(&v,"Read retry 1/2: track 03 FAD=380111");
+    assert(v.retries==13);
+    const unsigned limits[]={1,5,10,20,50};
+    for(unsigned i=0;i<sizeof(limits)/sizeof(limits[0]);i++) {
+        char text[96];
+        snprintf(text,sizeof(text),"Read retry 1/%u: track 03 FAD=380111",limits[i]);
+        kui_capture_display_log(&v,text);
+        assert(v.retries==14+i && v.retry_limit==limits[i] && v.retry_attempt==1);
+    }
     p.retries=UINT32_MAX;kui_capture_display_progress(&v,&p);
     kui_capture_display_log(&v,"Read retry 1/10: track 03 FAD=380111");
     assert(v.retries==UINT32_MAX);
