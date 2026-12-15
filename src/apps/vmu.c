@@ -602,7 +602,7 @@ void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
             size_t length=strlen(file.fname);
             if((file.fattrib&AM_DIR) || length<5) continue;
             bool is_image=extension_is(file.fname+length-4,"vmd");
-            if(!is_image && strcmp(file.fname+length-4,".vms")) continue;
+            if(!is_image && !extension_is(file.fname+length-4,"vms")) continue;
             char path[KUI_VMU_BACKUP_PATH_CAP],peer[KUI_VMU_BACKUP_PATH_CAP];
             n=snprintf(path,sizeof(path),"%s/%s",directory,file.fname);
             if(n<0 || n>=(int)sizeof(path)) continue;

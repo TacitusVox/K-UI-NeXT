@@ -437,6 +437,15 @@ static void test_restore(const char *mode) {
     memcpy(source_data,card[0],sizeof(source_data));memcpy(source_entry,card[253],32);
     kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
     kui_vmu_app_run(1,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed && !vmu_writes);
+    bool renamed=!strcmp(mode,"restore-uppercase") || !strcmp(mode,"restore-mixed");
+    if(renamed) {
+        mount_image(&fs);assert(f_unlink(path)==FR_OK);
+        path=!strcmp(mode,"restore-uppercase")?"0:/KUI/backups/vmu/A1-0002/001_SAVE00.VMS":
+            "0:/KUI/backups/vmu/A1-0002/001_SAVE00.VmS";
+        write_file(path,source_data,sizeof(source_data));
+        write_file("0:/KUI/backups/vmu/A1-0002/NO_PROOF.VMS",source_data,sizeof(source_data));
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+    }
     kui_vmu_backups_run(0,&list,log_line,cancelled,progress);
     assert(list.status.passed && list.count==1 && list.total==1 && !strcmp(list.entries[0].path,path));
     if(!strcmp(mode,"restore-page")) {
@@ -481,6 +490,7 @@ static void test_restore(const char *mode) {
         assert(!memcmp(card,original_card,sizeof(card)));return;
     }
     assert(out.status.passed && out.restore_ready && out.status.total==1024 && !vmu_writes);
+    if(renamed) return;
     if(!strcmp(mode,"restore-changed-card")) card[255][48]^=1;
     if(!strcmp(mode,"restore-changed-source")) {
         mount_image(&fs);alter_file(path);assert(f_mount(NULL,"0:",0)==FR_OK);

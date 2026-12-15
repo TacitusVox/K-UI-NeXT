@@ -16,7 +16,8 @@ READ_ONLY = ("missing", "empty", "list", "slot-d2", "invalid-slot", "cycle", "ra
 BACKUPS = ("backup-selected", "selected-page", "backup-all", "unsafe-name", "game-save", "contents-change", "write-fail",
            "sync-fail", "readback-fail", "readback-corrupt", "cancel-write")
 
-RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-existing", "restore-capacity", "restore-corrupt",
+RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-uppercase", "restore-mixed",
+            "restore-existing", "restore-capacity", "restore-corrupt",
             "restore-bad-proof", "restore-bad-dir", "restore-legacy", "restore-invalid-path", "restore-unpreviewed", "restore-flag10",
             "restore-changed-card", "restore-changed-source", "restore-device-change", "restore-write-fail",
             "restore-data-corrupt", "restore-fat-fail", "restore-fat-corrupt", "restore-dir-fail",
