@@ -201,7 +201,15 @@ packs in `KUI/themes` take precedence when their IDs match a factory pack.
 The manifest, artwork and previews all follow the same source. Saved choices
 continue to use the theme IDs and the existing settings records.
 
-Source PNG paths are relative to the JSON file. Each image supports these options.
+Keep custom PNGs beside the source JSON or in its subdirectories, such as
+`art/sky.png`. Use forward slashes and omit empty, `.` and `..` components.
+The packer rejects absolute paths, symlinks and special files. The source
+JSON may be up to 1 MiB and each PNG up to 128 MiB and 16,777,216 pixels.
+The full image and its preview use the same bytes checked against any
+supplied SHA-256. Only the ten bundled definitions in this repository can
+use their matching SHA-256-pinned PNG in `resources/themes/sources/`.
+
+Each image supports these options.
 
 | Option | Meaning |
 | --- | --- |

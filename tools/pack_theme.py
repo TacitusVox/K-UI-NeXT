@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -38,6 +39,13 @@ COLOR_KEYS = (
 )
 MANIFEST_MAX = 4096
 IMAGE_PIXELS_MAX = 16 * 1024 * 1024
+SOURCE_JSON_MAX = 1024 * 1024
+SOURCE_PNG_MAX = 128 * 1024 * 1024
+BUNDLED_THEMES = Path(__file__).resolve().parents[1] / "resources" / "themes"
+SHARED_ARTWORK_IDS = {
+    "chrome-muramasa", "gravy-racer", "indigo-waves", "midnight-forge", "moonlit-muramasa",
+    "neon-eclipse", "thanksgiving-pie", "thanksgiving-samurai", "vermilion-sun", "zombie-turkey",
+}
 
 
 def checked_name(value: object, label: str) -> str:
@@ -84,8 +92,28 @@ def json_object(pairs):
     return result
 
 
+def read_source_file(path: Path, limit: int) -> bytes:
+    """Read an ordinary file through the same no-follow walk used for publication."""
+    directory = open_theme_directory(path.parent)
+    try:
+        descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    finally:
+        os.close(directory)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
+            raise ValueError(f"Theme input must be a nonempty regular file of at most {limit} bytes")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            contents = stream.read(info.st_size + 1)
+        if len(contents) != info.st_size:
+            raise ValueError("Theme input changed size during read")
+        return contents
+    finally:
+        os.close(descriptor)
+
+
 def source_definition(path: Path) -> dict:
-    definition = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=json_object)
+    definition = json.loads(read_source_file(path, SOURCE_JSON_MAX).decode("utf-8"), object_pairs_hook=json_object)
     if not isinstance(definition, dict):
         raise ValueError("Source definition must be a JSON object")
     unknown = set(definition) - {"version", "name", "author", "colors", "assets", "type"}
@@ -211,10 +239,9 @@ def compose_banner_lettering(canvas, source, spec: dict, author: str, matte: str
     canvas.paste(artwork, (0, 0))
 
 
-def image_pixels(path: Path, specification: object, kind: str, matte: str, banner_only: bool = False,
-                 *, preview: bool = False, author: str = "") -> bytes:
+def source_image(path: Path, specification: object, kind: str):
     # Import here: verify does not require image tooling on the installed system.
-    from PIL import Image, ImageEnhance, ImageOps
+    from PIL import Image
 
     if not isinstance(specification, dict):
         raise ValueError(f"{kind}: asset must be an object or the string 'none'")
@@ -225,13 +252,41 @@ def image_pixels(path: Path, specification: object, kind: str, matte: str, banne
     source = specification.get("source")
     if not isinstance(source, str) or not source:
         raise ValueError(f"{kind}: source PNG path is required")
-    source_path = path.parent / source
+    # Factory definitions share a sibling artwork folder. Map only their exact
+    # pinned names to a fixed repository path, never follow a manifest's "..".
+    definition = path.absolute()
+    theme_id = definition.parent.name
+    if (theme_id in SHARED_ARTWORK_IDS and definition == BUNDLED_THEMES / theme_id / "source.json"
+            and source == f"../sources/{theme_id}.png" and "sha256" in specification):
+        source_path = BUNDLED_THEMES / "sources" / f"{theme_id}.png"
+    else:
+        if (any(part in ("", ".", "..") for part in source.split("/"))
+                or any(c in "\\:" or ord(c) < 32 or ord(c) == 127 for c in source)):
+            raise ValueError(f"{kind}: source must be a relative path inside the theme directory")
+        source_path = path.parent / source
+    contents = read_source_file(source_path, SOURCE_PNG_MAX)
     if "sha256" in specification:
         expected = specification["sha256"]
         if not isinstance(expected, str) or not re.fullmatch("[0-9a-f]{64}", expected):
             raise ValueError(f"{kind}: sha256 must be 64 lowercase hexadecimal digits")
-        if hashlib.sha256(source_path.read_bytes()).hexdigest() != expected:
+        if hashlib.sha256(contents).hexdigest() != expected:
             raise ValueError(f"{kind}: source SHA-256 differs from the pinned image")
+    with Image.open(io.BytesIO(contents), formats=("PNG",)) as opened:
+        if opened.width * opened.height > IMAGE_PIXELS_MAX:
+            raise ValueError(f"{kind}: source exceeds {IMAGE_PIXELS_MAX} pixels")
+        return opened.convert("RGBA")
+
+
+def image_pixels(path: Path, specification: object, kind: str, matte: str, banner_only: bool = False,
+                 *, preview: bool = False, author: str = "") -> bytes:
+    return render_pixels(source_image(path, specification, kind), specification, kind, matte,
+                         banner_only, preview=preview, author=author)
+
+
+def render_pixels(image, specification: dict, kind: str, matte: str, banner_only: bool = False,
+                  *, preview: bool = False, author: str = "") -> bytes:
+    from PIL import Image, ImageEnhance, ImageOps
+
     fit = specification.get("fit", "contain")
     if fit not in ("contain", "cover", "header-left"):
         raise ValueError(f"{kind}: unsupported fit")
@@ -248,12 +303,6 @@ def image_pixels(path: Path, specification: object, kind: str, matte: str, banne
     brightness = specification.get("brightness", 1.0)
     if type(brightness) not in (int, float) or not 0 <= brightness <= 1:
         raise ValueError(f"{kind}: brightness must be between 0 and 1")
-    with Image.open(source_path) as opened:
-        if opened.format != "PNG":
-            raise ValueError(f"{kind}: source must be a PNG")
-        if opened.width * opened.height > IMAGE_PIXELS_MAX:
-            raise ValueError(f"{kind}: source exceeds {IMAGE_PIXELS_MAX} pixels")
-        image = opened.convert("RGBA")
     original = image if "logo_detail" in specification else None
     if "crop" in specification:
         image = image.crop(checked_rect(specification["crop"], image.size, "crop"))
@@ -376,7 +425,8 @@ def prepare(source: Path) -> dict[str, bytes]:
             continue
         matte = definition.get("colors", {}).get("background", "#080F23")
         banner = definition.get("type") == "banner"
-        pixels = image_pixels(source, spec, kind, matte, banner_only=banner, author=definition.get("author", ""))
+        image = source_image(source, spec, kind)
+        pixels = render_pixels(image, spec, kind, matte, banner_only=banner, author=definition.get("author", ""))
         data = encode_image(pixels, kind)
         verify_image(data, kind)
         files[f"{kind}.kuiimg"] = data
@@ -386,7 +436,7 @@ def prepare(source: Path) -> dict[str, bytes]:
             stride = DIMENSIONS["header"][0] * 2
             thumbnail = b"".join(pixels[row:row + stride // 2] for row in range(0, len(pixels), stride))
         else:
-            thumbnail = image_pixels(source, spec, kind, matte, preview=True)
+            thumbnail = render_pixels(image, spec, kind, matte, preview=True)
         files[f"{kind}.kuiimg.thumb"] = encode_thumbnail(thumbnail, kind, zlib.crc32(pixels), banner)
     files["theme.ini"] = manifest_text(definition)
     return files
@@ -463,24 +513,24 @@ def verify_folder(folder: Path) -> dict:
     return result
 
 
-def open_output_directory(output: Path) -> int:
-    """Create/open an output path without following any directory symlink."""
+def open_theme_directory(path: Path, *, create: bool = False) -> int:
+    """Walk a path without following directory symlinks. Only outputs may be created."""
     if os.name != "posix" or not hasattr(os, "O_DIRECTORY") or not hasattr(os, "O_NOFOLLOW"):
-        raise OSError("Secure theme publication requires POSIX directory descriptors and O_NOFOLLOW")
+        raise OSError("Secure theme builds require POSIX directory descriptors and O_NOFOLLOW")
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
-    if output.is_absolute():
-        descriptor = os.open(output.anchor, flags)
-        components = output.parts[1:]
+    if path.is_absolute():
+        descriptor = os.open(path.anchor, flags)
+        components = path.parts[1:]
     else:
         descriptor = os.open(".", flags)
-        components = output.parts
+        components = path.parts
     try:
         for component in components:
             try:
                 try:
                     following = os.open(component, flags, dir_fd=descriptor)
                 except FileNotFoundError:
-                    if component == "..":
+                    if not create or component == "..":
                         raise
                     try:
                         os.mkdir(component, 0o777, dir_fd=descriptor)
@@ -490,7 +540,7 @@ def open_output_directory(output: Path) -> int:
                         os.fsync(descriptor)
                     following = os.open(component, flags, dir_fd=descriptor)
             except OSError as error:
-                raise ValueError(f"Theme output component is not an ordinary directory: {component}") from error
+                raise ValueError(f"Theme path component is not an ordinary directory: {component}") from error
             previous = descriptor
             descriptor = following
             os.close(previous)
@@ -566,7 +616,7 @@ def build(source: Path, output: Path, check: bool = False) -> dict:
             if not target.is_file() or target.read_bytes() != contents:
                 raise ValueError(f"Stale or missing theme output: {target}")
     else:
-        directory = open_output_directory(output)
+        directory = open_theme_directory(output, create=True)
         try:
             # Reject old predictable temporaries and special final entries before
             # changing anything. The manifest remains last in prepare()'s order.
@@ -585,7 +635,7 @@ def build(source: Path, output: Path, check: bool = False) -> dict:
 def stage_all(output: Path, managed: bool = False, collection: Path | None = None) -> dict:
     """Assemble every shipped pack into a new manual-install staging directory."""
     if collection is None:
-        collection = Path(__file__).resolve().parents[1] / "resources" / "themes"
+        collection = BUNDLED_THEMES
     packs = sorted({p.parent for name in ("source.json", "theme.ini") for p in collection.glob("*/" + name)})
     if not packs:
         raise ValueError("No bundled theme packs found")

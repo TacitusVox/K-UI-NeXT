@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Theme producer checks: actual image bytes, malformed packs and preservation."""
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -117,6 +118,81 @@ class ThemePackingTests(unittest.TestCase):
             (output / "theme.ini").write_bytes(original + b"\n")
             with self.assertRaises(ValueError):
                 pack.build(source, output, check=True)
+
+    def test_asset_paths_stay_beneath_definition_even_with_a_matching_pin(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            theme = root / "moonlit-muramasa"
+            theme.mkdir()
+            artwork = root / "sources"
+            artwork.mkdir()
+            external = artwork / "moonlit-muramasa.png"
+            Image.new("RGB", (16, 16), "red").save(external)
+            pin = hashlib.sha256(external.read_bytes()).hexdigest()
+            (theme / "file.png").symlink_to(external)
+            (theme / "linked").symlink_to(artwork, target_is_directory=True)
+            (theme / "local").mkdir()
+            (theme / "local/art.png").write_bytes(external.read_bytes())
+            source = theme / "source.json"
+            output = root / "output"
+            for name in (str(external), "../sources/moonlit-muramasa.png", "local/../../sources/moonlit-muramasa.png",
+                         "file.png", "linked/moonlit-muramasa.png", "local/../local/art.png", "local//art.png",
+                         "./local/art.png", "local\\art.png", "C:/art.png", "local/\x00art.png", "local"):
+                with self.subTest(name=name):
+                    source.write_text(json.dumps({"version": 1, "name": "Theme", "assets": {
+                        "header": {"source": name, "sha256": pin}}}))
+                    with self.assertRaises((ValueError, OSError)):
+                        pack.build(source, output)
+                    self.assertFalse(output.exists())
+
+    def test_shared_artwork_requires_its_own_factory_definition_and_pin(self):
+        source = ROOT / "resources/themes/moonlit-muramasa/source.json"
+        other = ROOT / "resources/themes/neon-eclipse/source.json"
+        unpinned = pack.source_definition(source)["assets"]["header"]
+        del unpinned["sha256"]
+        for spec in (unpinned, pack.source_definition(other)["assets"]["header"]):
+            with self.subTest(name=spec["source"]), self.assertRaisesRegex(ValueError, "relative path"):
+                pack.source_image(source, spec, "header")
+
+    def test_source_directory_and_definition_cannot_be_symlinks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "real").mkdir()
+            source = root / "real/source.json"
+            source.write_text(json.dumps({"version": 1, "name": "Theme"}))
+            (root / "link").symlink_to(source.parent, target_is_directory=True)
+            (root / "source.json").symlink_to(source)
+            for path in (root / "link/source.json", root / "source.json", root / "missing/source.json"):
+                with self.subTest(path=path), self.assertRaises((ValueError, OSError)):
+                    pack.prepare(path)
+            self.assertFalse((root / "missing").exists())
+
+    def test_nested_png_hash_full_image_and_preview_use_one_snapshot(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            artwork = root / "art/day/header.png"
+            artwork.parent.mkdir(parents=True)
+            Image.new("RGB", (640, 100), "red").save(artwork)
+            spec = {"source": "art/day/header.png", "sha256": hashlib.sha256(artwork.read_bytes()).hexdigest(),
+                    "dither": False}
+            source = root / "source.json"
+            source.write_text(json.dumps({"version": 1, "name": "Theme", "assets": {"header": spec}}))
+            with mock.patch.object(pack, "SOURCE_PNG_MAX", artwork.stat().st_size - 1), self.assertRaises(ValueError):
+                pack.prepare(source)
+            original_open = Image.open
+
+            def replace_before_decode(*args, **kwargs):
+                artwork.write_bytes(b"file changed after hashing")
+                return original_open(*args, **kwargs)
+
+            with mock.patch.object(Image, "open", side_effect=replace_before_decode):
+                files = pack.prepare(source)
+            self.assertEqual(files["header.kuiimg"][32:], b"\0\xf8" * (640 * 100))
+            self.assertEqual(files["header.kuiimg.thumb"][32:], b"\0\xf8" * (320 * 50))
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                pack.prepare(source)
 
     def test_build_refuses_planted_temporary_symlinks(self):
         with tempfile.TemporaryDirectory() as temporary:

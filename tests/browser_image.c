@@ -54,12 +54,30 @@ static void browser_seed(void) {
     assert(kui_sd_connect() && kui_mount(&fs, log_line));
     const char *dirs[] = {"0:/KUI/screenshots", "0:/KUI/reports", "0:/KUI/reports/support",
         "0:/KUI/reports/support/REPORT-000001", "0:/KUI/reports/support/REPORT-000002.part",
+        KUI_BROWSER_REPORTS "/hidden", KUI_BROWSER_REPORTS "/system",
         "0:/KUI/exports", "0:/KUI/exports/saves"};
     for(unsigned i=0;i<sizeof(dirs)/sizeof(dirs[0]);++i) assert(f_mkdir(dirs[i]) == FR_OK);
     put("0:/KUI/screenshots/Fish & Chips.bmp", "screen capture\n");
     put("0:/KUI/screenshots/KUI-000002.part", "unfinished screenshot\n");
     put("0:/KUI/reports/support/REPORT-000001/manifest.json", "{\"complete\":true}\n");
     put("0:/KUI/reports/support/REPORT-000002.part/log.txt", "not published\n");
+    put(KUI_BROWSER_REPORTS "/hidden/log.txt", "hidden report\n");
+    put(KUI_BROWSER_REPORTS "/system/log.txt", "system report\n");
+    assert(f_chmod(KUI_BROWSER_REPORTS "/hidden", AM_HID, AM_HID) == FR_OK);
+    assert(f_chmod(KUI_BROWSER_REPORTS "/system", AM_SYS, AM_SYS) == FR_OK);
+    put(KUI_BROWSER_REPORTS "/private.txtdata", "unsupported report\n");
+    put(KUI_BROWSER_REPORTS "/real~1.txt", "literal tilde\n");
+    /* Use the actual on-card aliases and check that FatFs can reach both
+     * objects through them, independently of the HTTP authorization test. */
+    FILINFO stage, private_file;
+    assert(f_stat(KUI_BROWSER_REPORTS "/REPORT-000002.part", &stage) == FR_OK && stage.altname[0]);
+    assert(f_stat(KUI_BROWSER_REPORTS "/private.txtdata", &private_file) == FR_OK && private_file.altname[0]);
+    char alias[128];
+    snprintf(alias, sizeof(alias), KUI_BROWSER_REPORTS "/%s/log.txt", stage.altname);
+    assert(f_stat(alias, NULL) == FR_OK);
+    snprintf(alias, sizeof(alias), KUI_BROWSER_REPORTS "/%s", private_file.altname);
+    assert(f_stat(alias, NULL) == FR_OK && strstr(private_file.altname, ".TXT"));
+    printf("BROWSER_ALIASES %s %s\n", stage.altname, private_file.altname);
     put("0:/KUI/exports/saves/Card.vmd", "explicitly exported card\n");
     put("0:/KUI/exports/saves/card.journal", "never shared\n");
     FIL file; UINT wrote;
