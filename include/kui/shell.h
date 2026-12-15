@@ -715,8 +715,8 @@ bool kui_shell_games_encoding_ready(const struct kui_shell *shell);
 /* Represented playable audio allows an experimental opt-in. This does not
  * establish runtime compatibility or successful playback. */
 bool kui_shell_games_cdda_ready(const struct kui_shell *shell);
-/* Inspection publishes a tested status only after checking exact content
- * identity. Unknown, stale and out-of-range statuses never imply a test. */
+/* Return NULL to omit the status line for playable tracks without an
+ * exact compatibility result. Unavailable audio is reported separately. */
 const char *kui_shell_games_cdda_status(const struct kui_shell *shell);
 bool kui_shell_games_launch_ready(const struct kui_shell *shell);
 bool kui_shell_games_patches_ready(const struct kui_shell *shell);

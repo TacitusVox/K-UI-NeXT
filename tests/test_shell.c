@@ -2879,7 +2879,6 @@ static void games_bam4_ce_music_controls(void) {
 }
 static void games_cdda_compatibility_status(void) {
     struct kui_shell_view view={0};
-    const char *experimental="CD audio: Experimental / untested";
     const char *tested="CD audio: Tested (known version)";
     const char *limited="CD audio: Tested; FMV issues remain";
     assert(!strcmp(kui_shell_games_cdda_status(NULL),"CD audio: Unavailable"));
@@ -2891,21 +2890,21 @@ static void games_cdda_compatibility_status(void) {
         strcpy(detail.product,ce?"T40601N":"T-12501N");
         install_launch_detail(&detail);
         assert(kui_shell_games_cdda_ready(&s) && !s.games_launch_cdda);
-        assert(!strcmp(kui_shell_games_cdda_status(&s),experimental));
-        render(&view);assert(strstr(drawn,experimental));
+        assert(!kui_shell_games_cdda_status(&s));
+        render(&view);assert(!strstr(drawn,"CD audio:") && strstr(drawn,"CD music: Off"));
         const struct kui_game_launch_settings saved={.reader=KUI_GAME_READER_STANDARD,.cdda=true,.encoding=KUI_GAME_ENCODING_AUTO};
         kui_shell_set_game_launch_settings(&s,detail.path,&saved,true);
-        assert(s.games_launch_cdda && !strcmp(kui_shell_games_cdda_status(&s),experimental));
+        assert(s.games_launch_cdda && !kui_shell_games_cdda_status(&s));
         s.page=KUI_SHELL_GAMES_LAUNCH_OPTIONS;s.games_launch_selected=KUI_SHELL_GAME_OPTION_CDDA;
-        render(&view);assert(strstr(drawn,experimental) && strstr(drawn,"START Launch"));
+        render(&view);assert(!strstr(drawn,"CD audio:") && strstr(drawn,"CD music") && strstr(drawn,"START Launch"));
         assert(press(KUI_SHELL_START,false)==KUI_SHELL_GAMES_RETAIL);
         s.page=KUI_SHELL_GAMES_RETAIL_CONFIRM;render(&view);
-        assert(strstr(drawn,experimental) && strstr(drawn,"CD music: On"));
+        assert(!strstr(drawn,"CD audio:") && strstr(drawn,"CD music: On"));
         /* The worker owns content matching. Only its explicit status may
          * display a tested claim; the claim concerns audio, not the game. */
         s.games_detail.cdda_compatibility=KUI_GAME_CDDA_TESTED;
         s.games_launch_cdda=false;render(&view);
-        assert(strstr(drawn,tested) && strstr(drawn,"CD music: Off") && !strstr(drawn,experimental));
+        assert(strstr(drawn,tested) && strstr(drawn,"CD music: Off"));
         assert(strstr(drawn,"RAM patches: Off"));
         if(!ce) {
             s.games_launch_patches.entries[0]=(struct kui_game_ram_patch){UINT32_C(0x8c010000),0u,true};
@@ -2919,18 +2918,19 @@ static void games_cdda_compatibility_status(void) {
         render(&view);assert(strstr(drawn,limited) && !strstr(drawn,tested));
         s.page=KUI_SHELL_GAMES_DETAIL;render(&view);assert(strstr(drawn,limited));
         s.games_detail.cdda_compatibility=(enum kui_game_cdda_compatibility)99;
-        assert(!strcmp(kui_shell_games_cdda_status(&s),experimental));
+        assert(!kui_shell_games_cdda_status(&s));
+        render(&view);assert(!strstr(drawn,"CD audio:"));
         s.games_detail.cdda_compatibility=KUI_GAME_CDDA_TESTED;
         strcpy(s.games_detail.path,"/Games/Stale/disc.gdi");
         assert(!strcmp(kui_shell_games_cdda_status(&s),"CD audio: Unavailable"));
         s.page=KUI_SHELL_GAMES_LAUNCH_OPTIONS;render(&view);
-        assert(!strstr(drawn,tested) && !strstr(drawn,experimental) && !strstr(drawn,"START Launch"));
+        assert(!strstr(drawn,"CD audio:") && !strstr(drawn,"START Launch"));
         install_launch_detail(&detail);
         s.games_detail.audio=(struct kui_game_audio_info){KUI_GAME_AUDIO_GD_LOW_DENSITY_ONLY,1u,0u,1u};
         s.games_detail.cdda_compatibility=KUI_GAME_CDDA_TESTED;
         assert(!strcmp(kui_shell_games_cdda_status(&s),"CD audio: Unavailable"));
     }
-    puts("PASS CD audio status: unknown versions remain experimental, tested audio comes from inspection, stale evidence is hidden");
+    puts("PASS CD audio status: unknown and stale results stay hidden, tested audio comes from inspection");
 }
 static void games_launch_options_controls(void) {
     struct kui_games_detail detail=launch_detail(false,false);

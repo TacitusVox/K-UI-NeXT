@@ -1542,7 +1542,7 @@ const char *kui_shell_games_cdda_status(const struct kui_shell *s) {
     switch(s->games_detail.cdda_compatibility) {
     case KUI_GAME_CDDA_TESTED: return "CD audio: Tested (known version)";
     case KUI_GAME_CDDA_TESTED_LIMITED: return "CD audio: Tested; FMV issues remain";
-    default: return "CD audio: Experimental / untested";
+    default: return NULL;
     }
 }
 bool kui_shell_games_launch_ready(const struct kui_shell *s) {
