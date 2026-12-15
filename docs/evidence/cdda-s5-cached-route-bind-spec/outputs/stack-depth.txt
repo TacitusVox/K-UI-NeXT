@@ -1,0 +1,12 @@
+== s5p-s1
+kui_native_heap_route_discover_leaf not in this build
+kui_native_sdk_sci_route_discover        frame   172 closed depth    948 via kui_native_sdk_sci_route_discover > normalized > kui_sha256_digest > kui_sha256_update > memcpy
+kui_native_sdk_sci_family_find           frame   168 closed depth    944 via kui_native_sdk_sci_family_find > normalized > kui_sha256_digest > kui_sha256_update > memcpy
+native_sdk_sci_route_bind                frame   120 closed depth   1100 via native_sdk_sci_route_bind > native_sdk_sci_route_wait > kui_native_sdk_sci_family_find > normalized > kui_sha256_digest > kui_sha256_update
+native_sdk_sci_route_wait                frame    36 closed depth    980 via native_sdk_sci_route_wait > kui_native_sdk_sci_family_find > normalized > kui_sha256_digest > kui_sha256_update > memcpy
+== s5p-s5
+kui_native_heap_route_discover_leaf      frame    24 closed depth    972 via kui_native_heap_route_discover_leaf > kui_native_sdk_sci_route_discover > normalized > kui_sha256_digest > kui_sha256_update > memcpy
+kui_native_sdk_sci_route_discover        frame   172 closed depth    948 via kui_native_sdk_sci_route_discover > normalized > kui_sha256_digest > kui_sha256_update > memcpy
+kui_native_sdk_sci_family_find           frame   168 closed depth    944 via kui_native_sdk_sci_family_find > normalized > kui_sha256_digest > kui_sha256_update > memcpy
+native_sdk_sci_route_bind                frame   164 closed depth   1156 via native_sdk_sci_route_bind > native_sdk_sci_route_wait > kui_native_heap_cached_sdk_family > kui_native_sdk_sci_family_find > normalized > kui_sha256_digest
+native_sdk_sci_route_wait                frame    36 closed depth    992 via native_sdk_sci_route_wait > kui_native_heap_cached_sdk_family > kui_native_sdk_sci_family_find > normalized > kui_sha256_digest > kui_sha256_update

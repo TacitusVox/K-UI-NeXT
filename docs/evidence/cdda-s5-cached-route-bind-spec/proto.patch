@@ -1,0 +1,421 @@
+diff --git a/Makefile.vmu-native-toy-suite b/Makefile.vmu-native-toy-suite
+index 943276ab..ca749ca7 100644
+--- a/Makefile.vmu-native-toy-suite
++++ b/Makefile.vmu-native-toy-suite
+@@ -169,6 +169,7 @@ TOY_DISC_CHECK_PASS ?= 0
+ # check runs in the extent scope's operand-cache scope; the CD music reader's
+ # stage only; needs TOY_ZERO_TAIL=1.
+ TOY_ZERO_TAIL_CACHED ?= 0
++TOY_ROUTE_BIND_CACHED ?= 0
+ # docs/cdda-f1-later-round-2b-spec.md 3.4 to 3.7: the heap restart handler's
+ # DIRECT32 replay, Roadsters' direct rows and Cool Boarders Burrrn's call row
+ # (bit 22); the CD music reader's stage, worker, handler and entry; built on
+@@ -1435,6 +1436,22 @@ NATIVE_FLAGS += -DKUI_NATIVE_CACHED_ZERO_TAIL=1
+ else ifneq ($(TOY_ZERO_TAIL_CACHED),0)
+ $(error TOY_ZERO_TAIL_CACHED must be 0 or 1)
+ endif
++ifeq ($(TOY_ROUTE_BIND_CACHED),1)
++# docs/cdda-s5-cached-route-bind-spec.md 3.2 to 3.5 (fix S5): at the heap
++# call, the route bind's discovery and the waiting route's finder run in
++# copies of the standalone's guarded SDK scope admitted only for CCR 0
++# (both caches on for the search, whole-RAM purge, CCR 0x808 on exit).
++ifneq ($(TOY_LATE_ROUTE),1)
++$(error TOY_ROUTE_BIND_CACHED caches the late route bind's searches: it needs TOY_LATE_ROUTE=1)
++endif
++ifneq ($(TOY_ZERO_TAIL_CACHED),1)
++$(error TOY_ROUTE_BIND_CACHED is built on fix S1's reader: it needs TOY_ZERO_TAIL_CACHED=1)
++endif
++FLAGS += -DKUI_NATIVE_CACHED_ROUTE_BIND=1
++NATIVE_FLAGS += -DKUI_NATIVE_CACHED_ROUTE_BIND=1
++else ifneq ($(TOY_ROUTE_BIND_CACHED),0)
++$(error TOY_ROUTE_BIND_CACHED must be 0 or 1)
++endif
+ ifeq ($(TOY_HEAP_DIRECT),1)
+ # docs/cdda-f1-later-round-2b-spec.md 3.4 to 3.7: the stage proves the direct
+ # rows (0x5D) and Cool Boarders Burrrn's call row with DIRECT32's six
+@@ -1541,7 +1558,7 @@ $(BUILD)/native-worker.elf: $(NATIVE_OBJ)
+ 
+ $(BUILD)/toy-suite-config: force-mode-config
+ 	@mkdir -p $(BUILD)
+-	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
++	@printf '%s\n' 'TOY_SUITE_MODE=$(TOY_SUITE_MODE)' 'TOY_FMV_COMPARE=$(TOY_FMV_COMPARE)' 'TOY_WIRE_STREAM=$(TOY_WIRE_STREAM)' $(if $(filter 1,$(TOY_WIRE_TICK)),'TOY_WIRE_TICK=1') $(if $(filter 1,$(TOY_WIRE_CACHED)),'TOY_WIRE_CACHED=1') $(if $(filter 1,$(TOY_WIRE_WORDS)),'TOY_WIRE_WORDS=1') $(if $(filter 1,$(TOY_WIRE_PACE)),'TOY_WIRE_PACE=1') $(if $(filter 1,$(TOY_WIRE_IDLE)),'TOY_WIRE_IDLE=1') $(if $(filter 1,$(TOY_WIRE_LEAN)),'TOY_WIRE_LEAN=1 OPEN=$(TOY_WIRE_OPEN) CLEAN=$(TOY_WIRE_CLEAN) MSB=$(TOY_WIRE_MSB) QUICK=$(TOY_WIRE_QUICK) SWIFT=$(TOY_WIRE_SWIFT)') $(if $(filter 1,$(TOY_WIRE_STEADY)),'TOY_WIRE_STEADY=1 STAY=$(TOY_WIRE_STAY) LATER=$(TOY_WIRE_LATER) RING=$(TOY_WIRE_RING)') $(if $(filter 1,$(TOY_WIRE_FLUID)),'TOY_WIRE_FLUID=1 QUIT=$(TOY_WIRE_QUIT) HOT=$(TOY_WIRE_HOT) COPY=$(TOY_WIRE_COPY) GAP=$(TOY_WIRE_GAP) APART=$(TOY_WIRE_APART)') $(if $(filter 1,$(TOY_WIRE_SEQ)),'TOY_WIRE_SEQ=1') $(if $(filter 1,$(TOY_WIRE_ANY)),'TOY_WIRE_ANY=1') $(if $(filter 1,$(TOY_WIRE_TITLES)),'TOY_WIRE_TITLES=1') $(if $(filter 1,$(TOY_WIRE_QUERY)),'TOY_WIRE_QUERY=1') $(if $(filter 1,$(TOY_WIRE_TIMER)),'TOY_WIRE_TIMER=1') $(if $(filter 1,$(TOY_WIRE_STAND)),'TOY_WIRE_STAND=1') $(if $(filter 1,$(TOY_WIRE_VMU)),'TOY_WIRE_VMU=1') $(if $(filter 1,$(TOY_WIRE_SAVE)),'TOY_WIRE_SAVE=1') $(if $(filter 1,$(TOY_SURVEY_MIXED_PAD)),'TOY_SURVEY_MIXED_PAD=1') $(if $(filter 1,$(TOY_CDDA_ROOM)),'TOY_CDDA_ROOM=1') $(if $(filter 1,$(TOY_CDDA_HOOK)),'TOY_CDDA_HOOK=1') $(if $(filter 1,$(TOY_CDDA_DRIVE)),'TOY_CDDA_DRIVE=1') $(if $(filter 1,$(TOY_CDDA_KEEP)),'TOY_CDDA_KEEP=1') $(if $(filter 1,$(TOY_CDDA_SURVEY)),'TOY_CDDA_SURVEY=1') $(if $(filter 1,$(TOY_CDDA_CARD)),'TOY_CDDA_CARD=1') $(if $(filter 1,$(TOY_CDDA_YIELD)),'TOY_CDDA_YIELD=1') $(if $(filter 1,$(TOY_CDDA_OUTPUT)),'TOY_CDDA_OUTPUT=1') $(if $(filter 1,$(TOY_CDDA_VOLUME)),'TOY_CDDA_VOLUME=1') $(if $(filter 1,$(TOY_CDDA_ADPCM)),'TOY_CDDA_ADPCM=1') $(if $(filter 1,$(TOY_CDDA_SPARE)),'TOY_CDDA_SPARE=1') $(if $(filter 1,$(TOY_CDDA_AUDIO64)),'TOY_CDDA_AUDIO64=1') $(if $(filter 1,$(TOY_CDDA_RETURN)),'TOY_CDDA_RETURN=1') $(if $(filter 1,$(TOY_CDDA_LEND)),'TOY_CDDA_LEND=1') $(if $(filter 1,$(TOY_CDDA_RESERVE)),'TOY_CDDA_RESERVE=1') $(if $(filter 1,$(TOY_CDDA_WAIT)),'TOY_CDDA_WAIT=1') $(if $(filter 1,$(TOY_CDDA_PICKUP)),'TOY_CDDA_PICKUP=1') $(if $(filter 1,$(TOY_CDDA_SLIM)),'TOY_CDDA_SLIM=1') $(if $(filter 1,$(TOY_CDDA_PAGE)),'TOY_CDDA_PAGE=1') $(if $(filter 1,$(TOY_WIRE_WHOSE)),'TOY_WIRE_WHOSE=1') $(if $(filter 1,$(TOY_WIRE_SHUT)),'TOY_WIRE_SHUT=1 CONTROL=$(TOY_WIRE_SHUT_CONTROL)') $(if $(filter 1,$(TOY_EXIT_RULE_FORMS)),'TOY_EXIT_RULE_FORMS=1') $(if $(filter 1,$(TOY_EXIT_STACK)),'TOY_EXIT_STACK=1') $(if $(filter 1,$(TOY_LEFTOVER_CLEAR)),'TOY_LEFTOVER_CLEAR=1') $(if $(filter 1,$(TOY_LOW_CHECK)),'TOY_LOW_CHECK=1') $(if $(filter 1,$(TOY_LOW_REPAIR)),'TOY_LOW_REPAIR=1') $(if $(filter 1,$(TOY_HOOK_PUTBACK)),'TOY_HOOK_PUTBACK=1') $(if $(filter 1,$(TOY_TOP_STACK)),'TOY_TOP_STACK=1') $(if $(filter 1,$(TOY_HEAP_RESTART)),'TOY_HEAP_RESTART=1') $(if $(filter 1,$(TOY_DRIVER_RESTART)),'TOY_DRIVER_RESTART=1') $(if $(filter 1,$(TOY_HEAP_ROUTINE)),'TOY_HEAP_ROUTINE=1') $(if $(filter 1,$(TOY_HEAP_START)),'TOY_HEAP_START=1') $(if $(filter 1,$(TOY_HEAP_CALL)),'TOY_HEAP_CALL=1') $(if $(filter 1,$(TOY_EARLY_P2_FORM2)),'TOY_EARLY_P2_FORM2=1') $(if $(filter 1,$(TOY_LATE_ROUTE)),'TOY_LATE_ROUTE=1') $(if $(filter 1,$(TOY_DISC_CHECK_PASS)),'TOY_DISC_CHECK_PASS=1') $(if $(filter 1,$(TOY_ZERO_TAIL_CACHED)),'TOY_ZERO_TAIL_CACHED=1') $(if $(filter 1,$(TOY_ROUTE_BIND_CACHED)),'TOY_ROUTE_BIND_CACHED=1') $(if $(filter 1,$(TOY_HEAP_DIRECT)),'TOY_HEAP_DIRECT=1') $(if $(filter 1,$(TOY_HEAP_V201)),'TOY_HEAP_V201=1') $(if $(filter 1,$(TOY_EARLY_SDK)),'TOY_EARLY_SDK=1') $(if $(filter 1,$(TOY_PD107)),'TOY_PD107=1') $(if $(filter 1,$(TOY_PD107_RAM_END)),'TOY_PD107_RAM_END=1') $(if $(filter 1,$(TOY_TV60)),'TOY_TV60=1') $(if $(filter 1,$(TOY_MEMORY_FIT)),'TOY_MEMORY_FIT=1') $(if $(filter 1,$(TOY_LOW_KEEP)),'TOY_LOW_KEEP=1') $(if $(filter-out 0,$(TOY_STAGE_LIVE_LIMIT)),'TOY_STAGE_LIVE_LIMIT=$(TOY_STAGE_LIVE_LIMIT)') $(if $(filter 1,$(TOY_POOL_WATCH)),'TOY_POOL_WATCH=1') $(if $(filter 1,$(TOY_ROUTE_REBIND)),'TOY_ROUTE_REBIND=1') $(if $(filter 1,$(TOY_CDDA_WAIT_ALL)),'TOY_CDDA_WAIT_ALL=1') $(if $(filter 1,$(TOY_GAME_STACK)),'TOY_GAME_STACK=1') $(if $(filter 1,$(TOY_TMU2_RESET)),'TOY_TMU2_RESET=1') $(if $(filter 1,$(TOY_CDDA_SHARE)),'TOY_CDDA_SHARE=1') $(if $(filter 1,$(TOY_PORT_SPLIT)),'TOY_PORT_SPLIT=1') $(if $(filter 1,$(TOY_CART_LEASE)),'TOY_CART_LEASE=1') > $@.tmp
+ 	@cmp -s $@.tmp $@ || cp $@.tmp $@
+ 	@rm -f $@.tmp
+ 
+diff --git a/src/loader/native_proof_cache_scope.inc b/src/loader/native_proof_cache_scope.inc
+index ad7343e0..25a78418 100644
+--- a/src/loader/native_proof_cache_scope.inc
++++ b/src/loader/native_proof_cache_scope.inc
+@@ -532,6 +532,295 @@ C(kui_vmu_native_cached_zero_tail):
+     .size C(kui_vmu_native_cached_zero_tail),.-C(kui_vmu_native_cached_zero_tail)
+ #endif
+ 
++#if KUI_NATIVE_CACHED_ROUTE_BIND
++#if !KUI_NATIVE_COLD_CRC_CACHE || !KUI_NATIVE_LATE_ROUTE || KUI_NATIVE_PHYSICAL_DISC
++#error "The heap call's cached route bind is the CD music reader's (docs/cdda-s5-cached-route-bind-spec.md 3.2)"
++#endif
++/* docs/cdda-s5-cached-route-bind-spec.md 3.2: the standalone's guarded SDK
++ * scope (native_sdk_cache_scope.inc), twice, for the heap call's route bind.
++ * Same SR/MMU/CCR/image/output/stack guard and whole-RAM publication; only
++ * the admitted CCR (0: both caches off, the game's own state at a late heap
++ * call), the restore (0x808: that CCR with both invalidates) and the leaf
++ * differ. The discovery's object is 44 bytes (its three values and plan). */
++    .text
++    .align 2
++    .global __kui_native_heap_cached_route_discover
++    .set __kui_native_heap_cached_route_discover,1
++    .global C(kui_native_heap_cached_route_discover)
++    .type C(kui_native_heap_cached_route_discover),@function
++C(kui_native_heap_cached_route_discover):
++    mov.l r8,@-r15
++    mov.l r9,@-r15
++    sts.l pr,@-r15
++    mov #0,r8
++    stc sr,r0
++    mov.l .Lhdisc_sr_mask,r1
++    and r1,r0
++    cmp/eq r1,r0
++    bf .Lhdisc_call
++    mov.l .Lhdisc_mmucr,r1
++    mov.l @r1,r0
++    tst #1,r0
++    bf .Lhdisc_call
++    mov.l .Lhdisc_ccr,r1
++    mov.l @r1,r0
++    mov.l .Lhdisc_expected,r2
++    cmp/eq r2,r0
++    bf .Lhdisc_call
++    mov.l .Lhdisc_load,r0
++    cmp/eq r0,r6
++    bf .Lhdisc_call
++    cmp/eq r4,r6
++    bf .Lhdisc_call
++    mov.l .Lhdisc_ram,r0
++    cmp/hs r0,r4
++    bf .Lhdisc_call
++    mov.l .Lhdisc_ramend,r1
++    cmp/hs r1,r4
++    bt .Lhdisc_call
++    mov r1,r2
++    sub r4,r2
++    cmp/hs r5,r2
++    bf .Lhdisc_call
++    tst r5,r5
++    bt .Lhdisc_call
++    cmp/hs r0,r7
++    bf .Lhdisc_call
++    cmp/hs r1,r7
++    bt .Lhdisc_call
++    mov r1,r2
++    sub r7,r2
++    mov #44,r0
++    cmp/hs r0,r2
++    bf .Lhdisc_call
++    mov r7,r0
++    tst #3,r0
++    bf .Lhdisc_call
++    cmp/hs r4,r7
++    bf .Lhdisc_output_before
++    mov r4,r0
++    add r5,r0
++    cmp/hs r0,r7
++    bf .Lhdisc_call
++    bra .Lhdisc_output_checked
++    nop
++.Lhdisc_output_before:
++    mov r7,r0
++    add #44,r0
++    cmp/hi r4,r0
++    bt .Lhdisc_call
++.Lhdisc_output_checked:
++    mov.l .Lhdisc_stack_low,r0
++    cmp/hs r0,r15
++    bf .Lhdisc_call
++    mov r15,r0
++    tst #3,r0
++    bf .Lhdisc_call
++    add #12,r0
++    cmp/hi r1,r0
++    bt .Lhdisc_call
++    mov #1,r8
++    mov.l .Lhdisc_p2_address,r0
++    jmp @r0
++    nop
++.Lhdisc_p2:
++    mov.l .Lhdisc_ccr,r1
++    mov.l .Lhdisc_on,r0
++    mov.l r0,@r1
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++.Lhdisc_call:
++    mov.l .Lhdisc_proof,r0
++    jsr @r0
++    nop
++    mov r0,r9
++    tst r8,r8
++    bt .Lhdisc_done
++    mov.l .Lhdisc_ram,r0
++    mov.l .Lhdisc_ramend,r1
++.Lhdisc_purge:
++    ocbp @r0
++    add #32,r0
++    cmp/hs r1,r0
++    bf .Lhdisc_purge
++    mov.l .Lhdisc_ccr,r1
++    mov.l .Lhdisc_restore,r0
++    mov.l r0,@r1
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++.Lhdisc_done:
++    mov r9,r0
++    lds.l @r15+,pr
++    mov.l @r15+,r9
++    mov.l @r15+,r8
++    rts
++    nop
++    .align 2
++.Lhdisc_sr_mask: .long 0x400000f0
++.Lhdisc_mmucr: .long 0xff000010
++.Lhdisc_ccr: .long 0xff00001c
++.Lhdisc_expected: .long 0
++.Lhdisc_ram: .long 0x8c000000
++.Lhdisc_ramend: .long KUI_RETAIL_RAM_END
++.Lhdisc_load: .long KUI_RETAIL_EXEC_ADDRESS
++.Lhdisc_stack_low: .long 0x8c010000
++.Lhdisc_p2_address: .long .Lhdisc_p2+0x20000000
++.Lhdisc_on: .long 0x909
++.Lhdisc_proof: .long C(kui_native_heap_route_discover_leaf)
++.Lhdisc_restore: .long 0x808
++    .size C(kui_native_heap_cached_route_discover),.-C(kui_native_heap_cached_route_discover)
++    .align 2
++    .global __kui_native_heap_cached_sdk_family
++    .set __kui_native_heap_cached_sdk_family,1
++    .global C(kui_native_heap_cached_sdk_family)
++    .type C(kui_native_heap_cached_sdk_family),@function
++C(kui_native_heap_cached_sdk_family):
++    mov.l r8,@-r15
++    mov.l r9,@-r15
++    sts.l pr,@-r15
++    mov #0,r8
++    stc sr,r0
++    mov.l .Lhsdk_sr_mask,r1
++    and r1,r0
++    cmp/eq r1,r0
++    bf .Lhsdk_call
++    mov.l .Lhsdk_mmucr,r1
++    mov.l @r1,r0
++    tst #1,r0
++    bf .Lhsdk_call
++    mov.l .Lhsdk_ccr,r1
++    mov.l @r1,r0
++    mov.l .Lhsdk_expected,r2
++    cmp/eq r2,r0
++    bf .Lhsdk_call
++    mov.l .Lhsdk_load,r0
++    cmp/eq r0,r6
++    bf .Lhsdk_call
++    cmp/eq r4,r6
++    bf .Lhsdk_call
++    mov.l .Lhsdk_ram,r0
++    cmp/hs r0,r4
++    bf .Lhsdk_call
++    mov.l .Lhsdk_ramend,r1
++    cmp/hs r1,r4
++    bt .Lhsdk_call
++    mov r1,r2
++    sub r4,r2
++    cmp/hs r5,r2
++    bf .Lhsdk_call
++    tst r5,r5
++    bt .Lhsdk_call
++    cmp/hs r0,r7
++    bf .Lhsdk_call
++    cmp/hs r1,r7
++    bt .Lhsdk_call
++    mov r1,r2
++    sub r7,r2
++    mov #16,r0
++    cmp/hs r0,r2
++    bf .Lhsdk_call
++    mov r7,r0
++    tst #3,r0
++    bf .Lhsdk_call
++    cmp/hs r4,r7
++    bf .Lhsdk_output_before
++    mov r4,r0
++    add r5,r0
++    cmp/hs r0,r7
++    bf .Lhsdk_call
++    bra .Lhsdk_output_checked
++    nop
++.Lhsdk_output_before:
++    mov r7,r0
++    add #16,r0
++    cmp/hi r4,r0
++    bt .Lhsdk_call
++.Lhsdk_output_checked:
++    mov.l .Lhsdk_stack_low,r0
++    cmp/hs r0,r15
++    bf .Lhsdk_call
++    mov r15,r0
++    tst #3,r0
++    bf .Lhsdk_call
++    add #12,r0
++    cmp/hi r1,r0
++    bt .Lhsdk_call
++    mov #1,r8
++    mov.l .Lhsdk_p2_address,r0
++    jmp @r0
++    nop
++.Lhsdk_p2:
++    mov.l .Lhsdk_ccr,r1
++    mov.l .Lhsdk_on,r0
++    mov.l r0,@r1
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++.Lhsdk_call:
++    mov.l .Lhsdk_proof,r0
++    jsr @r0
++    nop
++    mov r0,r9
++    tst r8,r8
++    bt .Lhsdk_done
++    mov.l .Lhsdk_ram,r0
++    mov.l .Lhsdk_ramend,r1
++.Lhsdk_purge:
++    ocbp @r0
++    add #32,r0
++    cmp/hs r1,r0
++    bf .Lhsdk_purge
++    mov.l .Lhsdk_ccr,r1
++    mov.l .Lhsdk_restore,r0
++    mov.l r0,@r1
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++    nop
++.Lhsdk_done:
++    mov r9,r0
++    lds.l @r15+,pr
++    mov.l @r15+,r9
++    mov.l @r15+,r8
++    rts
++    nop
++    .align 2
++.Lhsdk_sr_mask: .long 0x400000f0
++.Lhsdk_mmucr: .long 0xff000010
++.Lhsdk_ccr: .long 0xff00001c
++.Lhsdk_expected: .long 0
++.Lhsdk_ram: .long 0x8c000000
++.Lhsdk_ramend: .long KUI_RETAIL_RAM_END
++.Lhsdk_load: .long KUI_RETAIL_EXEC_ADDRESS
++.Lhsdk_stack_low: .long 0x8c010000
++.Lhsdk_p2_address: .long .Lhsdk_p2+0x20000000
++.Lhsdk_on: .long 0x909
++.Lhsdk_proof: .long C(kui_native_sdk_sci_family_find)
++.Lhsdk_restore: .long 0x808
++    .size C(kui_native_heap_cached_sdk_family),.-C(kui_native_heap_cached_sdk_family)
++#endif
++
+ #if KUI_SMASH_NATIVE_MENU
+ #if !KUI_VMU_NATIVE_CACHED_CODE || !KUI_VMU_NATIVE_CACHE_PROBE
+ #error "Smash native cached resolution requires the instruction-cached resolution relay"
+diff --git a/src/loader/vmu_native_sdk_sci_route_stage.inc b/src/loader/vmu_native_sdk_sci_route_stage.inc
+index 403a6dc2..fee132cd 100644
+--- a/src/loader/vmu_native_sdk_sci_route_stage.inc
++++ b/src/loader/vmu_native_sdk_sci_route_stage.inc
+@@ -42,6 +42,25 @@ static bool native_sdk_sci_route_disjoint(uint32_t vbr,uint32_t payload) {
+ }
+ #endif
+ 
++#if KUI_NATIVE_CACHED_ROUTE_BIND
++#if !KUI_NATIVE_LATE_ROUTE || !KUI_NATIVE_SDK_SCI_STRUCTURAL
++#error "The cached route bind caches the late route's searches (docs/cdda-s5-cached-route-bind-spec.md 3.3)"
++#endif
++/* docs/cdda-s5-cached-route-bind-spec.md 3.3: the discovery's nine arguments
++ * as the scope's four. The three values and the plan sit in one 44-byte
++ * object the scope bounds; the callback is the stage's own RAM read. */
++#include "kui/native_sdk_sci_family.h"
++struct native_route_discover_io {uint32_t vbr,sr,callback;struct kui_native_sdk_sci_route_plan plan;};
++_Static_assert(sizeof(struct native_route_discover_io)==44u,"the discovery scope bounds 44 bytes");
++int kui_native_heap_cached_route_discover(const void *,size_t,uint32_t,struct native_route_discover_io *);
++int kui_native_heap_cached_sdk_family(const void *,size_t,uint32_t,struct kui_native_sdk_sci_family *);
++int kui_native_heap_route_discover_leaf(const void *,size_t,uint32_t,struct native_route_discover_io *);
++int __attribute__((noipa)) kui_native_heap_route_discover_leaf(const void *image,size_t bytes,uint32_t load,
++    struct native_route_discover_io *io) {
++    return kui_native_sdk_sci_route_discover(image,bytes,load,io->vbr,io->sr,io->callback,
++        native_read,NULL,&io->plan);
++}
++#endif
+ #if KUI_NATIVE_LATE_ROUTE
+ #if !KUI_NATIVE_SDK_SCI_STRUCTURAL || !KUI_TOY_ROUTE_REBIND
+ #error "The waiting route needs the structural route and the front page's re-bind (TOY_ROUTE_REBIND=1)"
+@@ -70,7 +89,13 @@ static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_re
+     uint32_t address,uint32_t vbr) {
+     const uint32_t load=KUI_RETAIL_EXEC_ADDRESS;
+     struct kui_native_sdk_sci_family f;
++#if KUI_NATIVE_CACHED_ROUTE_BIND
++    /* docs/cdda-s5-cached-route-bind-spec.md 3.3: the same image-only finder in
++     * the heap call's guarded cache scope. */
++    const bool found=kui_native_heap_cached_sdk_family((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
++#else
+     const bool found=kui_native_sdk_sci_family_find((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
++#endif
+     const uint32_t detail=kui_native_sdk_sci_late_wait(r->vector100,r->vector600,address,vbr,
+         found?&f:NULL,load,exec_bytes);
+     if(detail)native_report(10u,detail);
+@@ -81,6 +106,10 @@ static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_re
+ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
+ #if KUI_NATIVE_COLD_PROGRESS_STAGE
+     retail_display_line("COLD 40 SDK ROUTE BIND BEGIN");
++#if KUI_NATIVE_CACHED_ROUTE_BIND
++    /* docs/cdda-s5-cached-route-bind-spec.md 3.6: the CCR the scopes will read. */
++    retail_display_hex("COLD 40 CCR",native_word(UINT32_C(0xff00001c)));
++#endif
+ #endif
+     struct kui_native_sdk_sci_runtime_exports exports;
+     uint32_t descriptor,sr,vbr;
+@@ -142,10 +171,21 @@ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
+ #if KUI_NATIVE_LATE_ROUTE
+     const bool unknown=admitted==0;
+ #endif
++#if KUI_NATIVE_CACHED_ROUTE_BIND
++    /* docs/cdda-s5-cached-route-bind-spec.md 3.3: the same discovery, through
++     * the heap call's guarded cache scope; its plan is copied out after. */
++    if(admitted==0) {
++        struct native_route_discover_io io={.vbr=vbr,.sr=sr,.callback=exports.callback};
++        admitted=kui_native_heap_cached_route_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
++            exec_bytes,KUI_RETAIL_EXEC_ADDRESS,&io);
++        plan=io.plan;
++    }
++#else
+     if(admitted==0)admitted=kui_native_sdk_sci_route_discover(
+         (const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,KUI_RETAIL_EXEC_ADDRESS,
+         vbr,sr,exports.callback,native_read,NULL,&plan);
+ #endif
++#endif
+ #if KUI_NATIVE_LATE_ROUTE
+     /* Only an identity the exact owners do not know, which the structural
+      * admission refuses (-1), and only for a reviewed late program: every
