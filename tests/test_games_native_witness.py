@@ -31,20 +31,25 @@ PAIR = re.compile(r"\{\s*(-?\d+)\s*,\s*0x([0-9a-fA-F]{4})\s*\}")
 # longer than the boot file), change src/apps/games_native_witness.inc and its
 # use in games_native_cache.inc in the same commit, so that the launcher no
 # longer refuses such a program; then update the pin.
+#
+# The indexed loop still visits candidates for words[0] and sdk_at still
+# checks every word before either startup form. Layout rules still require
+# that discovery. The arena and zero-tail proofs can only shorten the file,
+# CART can refuse it, and an unseeded relay must still run discovery.
 PINS = (
     ("the Maple discovery", "src/core/vmu_native_discovery.c", None, None,
-     "0e59d65f37f8908787fedbb5397d83dccbc73bb1929a38581118d96b60684a72"),
+     "0b8c4604cb19a1ac347c657655d59aac2d99a2d250a203d9eb4c50a1ee85af73"),
     ("the program extent", "src/core/vmu_native_program.c", "static size_t arena_tail(", None,
-     "a8d5ac9b47f962e86811640d5b6149e84fb56e29e271359cd20a7c918bac2900"),
+     "2d46a919acae80b3e4fe74209145ce0c16b2d5383b6460185a909fcbe187e719"),
     ("the layout step", "src/core/vmu_native_layout.c", "bool kui_vmu_native_layout_discover(",
      "static bool bind_failure(",
-     "d7f70520f83caaa661a82c5615eff3fc580b15350025cae9f4f411503c37360c"),
+     "23f5ba568654f9134d994ad0055e0a84d5c405b53165af4d02971e82f28f9b7d"),
     ("the stage's check", "src/loader/native_cold_discovery.inc", None, None,
      "699bea267e9570ef9b735c99dbbf5791bd4786da6e5783a1f9385d6dcaa859a5"),
     ("the stage's relay up to its check", "src/loader/vmu_native_heap_probe_stage.c",
      "void kui_retail_stage_relay(const uint32_t *frame,uint32_t ccr) {",
      "native_report(2u,native_heap.initializer_slot);",
-     "486cc29adc22a45a152331ea23b175a40be8b0967f1f392f535dde4231138745"),
+     "49653014df2f1bc3dd1ac20990265a4fa822df85b55e83467a2027ea26885a02"),
 )
 
 
@@ -65,6 +70,30 @@ def table(text, declaration):
     found = re.findall(re.escape(declaration) + r"\s*=\s*\{(.*?)\};", text, re.S)
     assert len(found) == 1, f"{declaration}: {len(found)} tables"
     return [(int(offset), int(value, 16)) for offset, value in PAIR.findall(found[0])]
+
+
+def production_recipes():
+    """Account for the K2/S3 host fixture without exempting the root Makefile."""
+    recipes = {path.name: path.read_text() for path in sorted(ROOT.glob("Makefile*"))}
+    host = recipes["Makefile"].replace("\\\n", " ")
+    fixture = "GMCACHE_LIST_FIXTURE_FLAGS"
+    declaration, = re.findall(r"^GMCACHE_LIST_FIXTURE_FLAGS := (.*)$", host, re.M)
+    expected = (
+        "EXIT_RULE_FORMS EXIT_RULES LAYOUT_RULES HEAP_V201 EARLY_SDK EARLY_SDK_DISCOVERY PD107 "
+        "PD107_DISCOVERY ZERO_TAIL ZERO_TAIL_ALLOWED HEAP_RESTART_CALL HEAP_RESTART_CALL_ALLOWED "
+        "EARLY_P2_FORM2 EARLY_P2_FORM2_ALLOWED LATE_ROUTE LATE_ROUTE_ALLOWED ZERO_TAIL_MARKS "
+        "HEAP_RESTART_DIRECT HEAP_RESTART_DIRECT_ALLOWED"
+    )
+    assert declaration.split() == [f"-DKUI_NATIVE_{name}=1" for name in expected.split()]
+    host = host.replace(f"{fixture} := {declaration}", "", 1)
+    # The only consumers are two K2 test binaries and S3's test script.
+    uses = [line for line in host.splitlines() if fixture in line]
+    assert len(uses) == 3 and all(line.startswith("\t") and line.count(fixture) == 1 for line in uses)
+    assert all("tests/test_games_native_cache.c" in line for line in uses[:2])
+    assert "tests/run_native_cache_s3.sh" in uses[2]
+    assert all(fixture not in body for file, body in recipes.items() if file != "Makefile")
+    recipes["Makefile"] = host
+    return recipes
 
 
 def check_zero_tail_store():
@@ -118,7 +147,13 @@ def main():
 
     # The discovery's loop: its first site, its last, its step; resolved only through sdk_at.
     discover = core[core.index("const uint8_t *p=image;unsigned found=0,partial=0;"):]
-    assert "for(size_t site=0x53cu;site<n && n-site>=0x1b8u;site+=2u) {" in discover
+    assert ("KUI_SCAN_FOR(size_t,site,0x53cu,site<n && n-site>=0x1b8u,2u,"
+            "KUI_SCAN_9028,p,n,u16(p+site)==0x9028u) {") in discover
+    assert words[0] == (0, 0x9028)
+    scan = (ROOT / "include/kui/native_scan_index.h").read_text()
+    index = (ROOT / "src/core/native_scan_index.c").read_text()
+    assert "#define KUI_SCAN_FOR(T,V,INIT,COND,STEP,SET,P,N,TEST) for(T V=INIT;COND;V+=STEP)" in scan
+    assert "case 0x9u: m=KUI_SCAN_MOVW|(op==0x9028u?KUI_SCAN_9028:0u); break;" in index
     assert "if(!sdk_at(p,n,base,site,&r)) continue;" in discover
     assert "if(!found) return partial?KUI_VMU_NATIVE_INCOMPLETE:KUI_VMU_NATIVE_NOT_FOUND;" in discover
     assert discover.count("return KUI_VMU_NATIVE_RESOLVED;") == 1
@@ -133,6 +168,17 @@ def main():
     assert number("NATIVE_WITNESS_AFTER") == max(offset for offset, _ in words) + 2 == 368
     assert number("NATIVE_WITNESS_AFTER") <= number("NATIVE_WITNESS_TAIL")
     assert number("NATIVE_WITNESS_BEFORE") <= number("NATIVE_WITNESS_FIRST")
+
+    recipes = production_recipes()
+
+    def switch_sites(name):
+        sites = {}
+        for file, body in recipes.items():
+            if name not in body:
+                continue
+            sites[file] = re.findall(r"^(.*)-D" + name + r"=1(?=\s|$)", body, re.M)
+            assert len(sites[file]) == len(re.findall("-D" + name + r"\b", body)), (file, name)
+        return sites
 
     # pd 1.09 (docs/cdda-early-sdk-spec.md 3.4): the family-4 discovery is
     # K-UI's record builder alone. It is called only in the builder's
@@ -161,6 +207,7 @@ def main():
     for path in sorted(ROOT.glob("Makefile*")):
         if path.name not in ("Makefile", "Makefile.dc"):
             assert "KUI_NATIVE_EARLY_SDK_DISCOVERY" not in path.read_text(), path.name
+            assert "KUI_NATIVE_SCAN_INDEX" not in path.read_text(), path.name
 
     # pd 1.07 (docs/cdda-early-sdk-pd107-spec.md 3.6): the family-5
     # discovery and the syMalloc 1.01 scan are K-UI's record builder alone,
@@ -190,8 +237,7 @@ def main():
     # pd 1.07 round 3 (docs/cdda-early-sdk-pd107-round-3-spec.md 3.4): K-UI's
     # withdraw value for the RAM-end tolerance is set on games_retail.o only,
     # and no other K-UI or loader makefile sets it.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_PD107_RAM_END_ALLOWED=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_PD107_RAM_END_ALLOWED" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_PD107_RAM_END_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
     # pd 1.07 round 4 (docs/cdda-early-sdk-pd107-round-4-spec.md 3.3):
     # v101_wrapper(), syMalloc 1.01's start-up call through the wrapper
@@ -217,11 +263,9 @@ def main():
     # switch KUI_NATIVE_ZERO_TAIL on K-UI's three objects (the zero-tail check,
     # the rows, the launch check) and in the CD music reader's recipe flag,
     # and in no other makefile.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL_ALLOWED=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_ZERO_TAIL_ALLOWED" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_ZERO_TAIL_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_ZERO_TAIL=1" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_ZERO_TAIL") == \
         {"Makefile.dc": ["$(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
     dc = (ROOT / "Makefile.dc").read_text()
@@ -235,12 +279,9 @@ def main():
     # switch KUI_NATIVE_HEAP_RESTART_CALL on K-UI's two objects (the rows and
     # the query, the launch check) and in the CD music reader's recipe flag
     # (its stage and entry), and in no other makefile.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_HEAP_RESTART_CALL_ALLOWED=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*"))
-            if "KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_CALL_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_HEAP_RESTART_CALL=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_HEAP_RESTART_CALL=1" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_CALL") == \
         {"Makefile.dc": ["$(GUI_RESTART_CALL_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ",
                                            "$(BUILD)/entry_asm.o: private FLAGS += "]}
@@ -254,12 +295,9 @@ def main():
     # games_retail.o only; the switch KUI_NATIVE_EARLY_P2_FORM2 on K-UI's three
     # objects (the discovery, the resolution cache, the launch check) and in
     # the CD music reader's recipe flag, and in no other makefile.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*"))
-            if "KUI_NATIVE_EARLY_P2_FORM2_ALLOWED" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_EARLY_P2_FORM2_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_EARLY_P2_FORM2=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_EARLY_P2_FORM2=1" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_EARLY_P2_FORM2") == \
         {"Makefile.dc": ["$(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
     assert re.findall(r"^GUI_EARLY_P2_FORM2_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
@@ -273,12 +311,9 @@ def main():
     # the launch check) and in the CD music reader's recipe flag (its stage,
     # front page, worker and entry, and the front page's host scenarios), and
     # in no other makefile.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_LATE_ROUTE_ALLOWED=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*"))
-            if "KUI_NATIVE_LATE_ROUTE_ALLOWED" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_LATE_ROUTE_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_LATE_ROUTE=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_LATE_ROUTE=1" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_LATE_ROUTE") == \
         {"Makefile.dc": ["$(GUI_LATE_ROUTE_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += ", "TOY_WIRE_TICK_FLAG += "]}
     assert re.findall(r"^GUI_LATE_ROUTE_OBJECTS := (.*)$", dc, flags=re.M) == \
@@ -288,21 +323,18 @@ def main():
     # Fix A1 (docs/cdda-disc-check-a1-spec.md 3.7): KUI_NATIVE_DISC_CHECK_PASS
     # is set only by the CD music reader's recipe flag (its stage and worker),
     # in no other makefile and on no K-UI object.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_DISC_CHECK_PASS=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_DISC_CHECK_PASS" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_DISC_CHECK_PASS") == \
         {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
     # Fix S1 (docs/cdda-s1-zero-tail-cache-spec.md 3.4): KUI_NATIVE_CACHED_ZERO_TAIL
     # is set only by the CD music reader's recipe flag (its stage), on the toy
     # suite's two flag lines, in no other makefile and on no K-UI object.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_CACHED_ZERO_TAIL=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_CACHED_ZERO_TAIL" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_CACHED_ZERO_TAIL") == \
         {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
     # Fix S5 (docs/cdda-s5-cached-route-bind-spec.md 3.4): KUI_NATIVE_CACHED_ROUTE_BIND
     # is set only by the CD music reader's recipe flag TOY_ROUTE_BIND_CACHED, on
     # the toy suite's two flag lines, which needs TOY_LATE_ROUTE=1 and
     # TOY_ZERO_TAIL_CACHED=1; in no other makefile and on no K-UI object.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_CACHED_ROUTE_BIND=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_CACHED_ROUTE_BIND" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_CACHED_ROUTE_BIND") == \
         {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
     flag = toy[toy.index("ifeq ($(TOY_ROUTE_BIND_CACHED),1)"):]
     flag = flag[:flag.index("else ifneq ($(TOY_ROUTE_BIND_CACHED),0)")]
@@ -311,8 +343,7 @@ def main():
     # Fix S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): KUI_NATIVE_ZERO_TAIL_MARKS
     # is set on one line of Makefile.dc, for K-UI's two objects (the rows, the
     # launch check), in no other makefile and by no reader recipe.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_ZERO_TAIL_MARKS=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_ZERO_TAIL_MARKS" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_ZERO_TAIL_MARKS") == \
         {"Makefile.dc": ["$(GUI_ZERO_TAIL_MARKS_OBJECTS): CPPFLAGS += "]} and \
         re.findall(r"^GUI_ZERO_TAIL_MARKS_OBJECTS := (.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
@@ -322,12 +353,9 @@ def main():
     # three objects (the rows and Roadsters' routine proof, the resolution
     # cache's proof pass, the launch check) and in the CD music reader's
     # recipe flag (its stage, worker and entry), and in no other makefile.
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*"))
-            if "KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED") == \
         {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
-    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_HEAP_RESTART_DIRECT=1", path.read_text(), flags=re.M)
-            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_HEAP_RESTART_DIRECT=1" in path.read_text()} == \
+    assert switch_sites("KUI_NATIVE_HEAP_RESTART_DIRECT") == \
         {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
          "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
                                            "$(BUILD)/entry_asm.o: private FLAGS += "]}
@@ -341,9 +369,12 @@ def main():
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with
     # the layout step.
-    assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED || !layout_from_bound(image,n,&fresh,&layout)) return false;") == 1
+    assert layout.count("if(result!=KUI_VMU_NATIVE_RESOLVED ||\n"
+                        "       !layout_from_bound(image,n,&fresh,&layout LAYOUT_RULES_ARG(rules) "
+                        "LAYOUT_RULES_ARG(&applied))) return false;") == 1
     build = resolution[resolution.index("static bool discover(const void *image,size_t n,uint32_t load,"):]
     build = build[:build.index("enum kui_vmu_native_heap_result heap=")]
+    assert "if(!kui_vmu_native_discover_layout_rules(image,n,load,&r->driver,&r->layout,source," in build
     assert "kui_vmu_native_discover_layout_prefixed(image,n,load,&r->driver,&r->layout,source))return false;" in build
     assert "kui_vmu_native_discover_layout(image,n,load,&r->driver,&r->layout)) return false;" in build
     assert "if(!kui_vmu_native_discover_layout(image,bytes,load,&native_driver,&passive_layout)) {" in stage
@@ -360,6 +391,11 @@ def main():
     assert flat("""if(!native_program_extent((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
         exec_bytes,KUI_RETAIL_EXEC_ADDRESS,&program_bytes)) native_report(2u,13u);""") in probe
     assert "exec_bytes=(uint32_t)program_bytes;" in probe
+    passive = flat((ROOT / "src/loader/vmu_native_passive_stage.inc").read_text())
+    assert flat("""if(named>=exec_bytes || !native_zero_tail_proof((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,named)) return;""") in passive
+    assert "exec_bytes=named;native_zero_tail=true;" in passive
+    assert "if(!mapping_cached&&native_zero_tail){exec_bytes=whole_bytes;native_zero_tail=false;}" in probe
     extent = (ROOT / "src/core/vmu_native_program.c").read_text()
     extent = extent[extent.index("bool kui_vmu_native_program_extent("):]
     assert re.findall(r"\*out=([^;]+);", extent) == ["arena_tail(image,n,load)", "prefix"]
