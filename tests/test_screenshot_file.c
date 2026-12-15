@@ -4,12 +4,35 @@
 #include <stdio.h>
 #include <string.h>
 
-struct entry {char name[40];uint8_t data[128];size_t size;bool used;};
+/* A short full-width frame crosses two 32 KiB boundaries mid-scanline. */
+enum { WIDTH=640, HEIGHT=35, BMP_BYTES=54+WIDTH*HEIGHT*3, BATCH=32768 };
+struct entry {char name[40];uint8_t data[BMP_BYTES];size_t size;bool used;};
 static struct entry entries[16];
 static bool kui_folder,shots_folder,folder_is_file;
 enum fault {NONE,DIR_OPEN,DIR_READ,DIR_CLOSE,MKDIR,CREATE,WRITE,SHORT_WRITE,SYNC,CLOSE,RENAME};
 static enum fault fault;
 static unsigned reads,opens,writes,syncs,closes,renames,unlinks;
+static unsigned fail_at,write_sizes[3],allocation_attempts;
+static bool low_memory;
+static void *active_buffer;
+
+void *__real_aligned_alloc(size_t alignment,size_t size);
+void __real_free(void *p);
+void *__wrap_aligned_alloc(size_t alignment,size_t size) {
+    ++allocation_attempts;
+    assert(!active_buffer && size==BATCH);
+    if(low_memory)return NULL;
+    active_buffer=__real_aligned_alloc(alignment,size);
+    assert(active_buffer);
+    return active_buffer;
+}
+void __wrap_free(void *p) {
+    if(!p)return;
+    assert(p==active_buffer);
+    active_buffer=NULL;
+    __real_free(p);
+}
+
 static const uint16_t frame[]={0xf800,0x07e0,0x001f,0xffff};
 static const char *leaf(const char *path) {
     static const char prefix[]=KUI_SCREENSHOT_FOLDER "/";
@@ -22,7 +45,8 @@ static int find(const char *name) {
 static unsigned add(const char *name) {
     assert(find(name)<0);
     for(unsigned i=0;i<16u;i++)if(!entries[i].used) {
-        entries[i]=(struct entry){.used=true};snprintf(entries[i].name,sizeof(entries[i].name),"%s",name);return i;
+        memset(&entries[i],0,sizeof(entries[i]));entries[i].used=true;
+        snprintf(entries[i].name,sizeof(entries[i].name),"%s",name);return i;
     }
     assert(false);return 0;
 }
@@ -62,11 +86,13 @@ FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
 }
 FRESULT f_write(FIL *file,const void *data,UINT size,UINT *written) {
     ++writes;unsigned index=file->obj.id-1u;assert(index<16u);
-    UINT count=fault==SHORT_WRITE?size-1u:size;
+    assert(size);
+    if(writes<=3)write_sizes[writes-1]=size;
+    UINT count=fault==SHORT_WRITE && writes==fail_at?size-1u:size;
     assert(entries[index].size+count<=sizeof(entries[index].data));
     memcpy(entries[index].data+entries[index].size,data,count);entries[index].size+=count;
     file->obj.objsize=entries[index].size;*written=count;
-    return fault==WRITE?FR_DISK_ERR:FR_OK;
+    return fault==WRITE && writes==fail_at?FR_DISK_ERR:FR_OK;
 }
 FRESULT f_sync(FIL *file) {(void)file;++syncs;return fault==SYNC?FR_DISK_ERR:FR_OK;}
 FRESULT f_close(FIL *file) {(void)file;++closes;return fault==CLOSE?FR_DISK_ERR:FR_OK;}
@@ -83,6 +109,8 @@ FRESULT f_unlink(const TCHAR *path) {
 static void reset(void) {
     memset(entries,0,sizeof(entries));kui_folder=shots_folder=folder_is_file=false;fault=NONE;
     reads=opens=writes=syncs=closes=renames=unlinks=0;
+    assert(!active_buffer);
+    low_memory=false;allocation_attempts=0;fail_at=1;
 }
 static bool save(char path[KUI_SCREENSHOT_PATH_CAP]) {
     memset(path,'x',KUI_SCREENSHOT_PATH_CAP);
@@ -93,7 +121,7 @@ static void successful(void) {
     assert(!strcmp(path,KUI_SCREENSHOT_FOLDER "/KUI-000001.bmp"));
     assert(kui_folder && shots_folder && opens==1 && writes==3 && syncs==1 && closes==1 && renames==1);
     int first=find("KUI-000001.bmp");assert(first>=0 && entries[first].size==70);
-    struct entry original=entries[first];
+    static struct entry original;original=entries[first];
     assert(save(path) && !strcmp(path,KUI_SCREENSHOT_FOLDER "/KUI-000002.bmp"));
     assert(!memcmp(&entries[first],&original,sizeof(original)));
     add("kui-000009.bmp");add("KUI-000010.part");add("KUI-abc123.bmp");add("KUI-.bmp");
@@ -108,7 +136,7 @@ static void failures(void) {
     char path[KUI_SCREENSHOT_PATH_CAP];
     for(enum fault failed=DIR_OPEN;failed<=RENAME;failed++) {
         reset();unsigned old=add("KUI-000001.bmp");entries[old].data[0]=91;entries[old].size=1;
-        struct entry original=entries[old];fault=failed;
+        static struct entry original;original=entries[old];fault=failed;
         assert(!save(path) && !path[0]);assert(!memcmp(&entries[old],&original,sizeof(original)));
         assert(find("KUI-000002.bmp")<0);
         if(failed>=WRITE) {
@@ -122,4 +150,37 @@ static void failures(void) {
     assert(!path[0] && !reads && !opens && !kui_folder);
     puts("PASS screenshot files: directory, open, short-write, write, sync, close and rename failures never report success");
 }
-int main(void) {successful();failures();return 0;}
+static void batching(void) {
+    static uint16_t pixels[WIDTH*HEIGHT];
+    for(unsigned i=0;i<WIDTH*HEIGHT;i++)pixels[i]=(uint16_t)(i*137u);
+    char path[KUI_SCREENSHOT_PATH_CAP];
+    reset();
+    assert(kui_screenshot_save_rgb565(pixels,WIDTH*HEIGHT,WIDTH,HEIGHT,WIDTH,path,NULL));
+    assert(allocation_attempts==1 && !active_buffer);
+    assert(writes==3 && write_sizes[0]==BATCH && write_sizes[1]==BATCH &&
+           write_sizes[2]==BMP_BYTES-2*BATCH);
+    int first=find("KUI-000001.bmp");
+    assert(first>=0 && entries[first].size==BMP_BYTES && syncs==1 && closes==1 && renames==1);
+
+    low_memory=true;writes=0;
+    assert(kui_screenshot_save_rgb565(pixels,WIDTH*HEIGHT,WIDTH,HEIGHT,WIDTH,path,NULL));
+    assert(allocation_attempts==2 && !active_buffer && writes==HEIGHT+1);
+    int second=find("KUI-000002.bmp");
+    assert(second>=0 && entries[second].size==BMP_BYTES);
+    assert(!memcmp(entries[first].data,entries[second].data,BMP_BYTES));
+
+    /* Hard errors and short writes must stop at the first failed batch,
+     * including the final partial batch. Never retry the tail on error. */
+    for(enum fault failed=WRITE;failed<=SHORT_WRITE;failed++) {
+        for(unsigned at=1;at<=3;at++) {
+            reset();fault=failed;fail_at=at;
+            path[0]='x';
+            assert(!kui_screenshot_save_rgb565(pixels,WIDTH*HEIGHT,WIDTH,HEIGHT,WIDTH,path,NULL));
+            assert(!path[0] && allocation_attempts==1 && !active_buffer && writes==at);
+            assert(!syncs && closes==1 && !renames && unlinks==1);
+            assert(find("KUI-000001.bmp")<0 && find("KUI-000001.part")<0);
+        }
+    }
+    puts("PASS screenshot files: two 32 KiB writes, final tail, write errors, low-memory byte parity");
+}
+int main(void) {successful();failures();batching();return 0;}

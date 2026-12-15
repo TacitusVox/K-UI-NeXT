@@ -1590,7 +1590,7 @@ build/test-screenshot: tests/test_screenshot.c src/core/screenshot.c include/kui
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_screenshot.c src/core/screenshot.c -o $@
 build/test-screenshot-file: tests/test_screenshot_file.c src/core/screenshot.c src/apps/screenshot_file.c include/kui/screenshot.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_screenshot_file.c src/core/screenshot.c src/apps/screenshot_file.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) tests/test_screenshot_file.c src/core/screenshot.c src/apps/screenshot_file.c -Wl,--wrap=aligned_alloc,--wrap=free -o $@
 
 .PHONY: test-games-activity
 test-games-activity: build/test-games-activity

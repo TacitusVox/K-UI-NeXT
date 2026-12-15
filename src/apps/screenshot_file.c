@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/screenshot.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define SCREENSHOT_LAST 999999u
@@ -43,10 +44,41 @@ static bool next_number(unsigned *next) {
     if(result!=FR_OK || closed!=FR_OK)return false;
     *next=highest==SCREENSHOT_LAST?1u:highest+1u;return true;
 }
-static bool write_bytes(void *context,const void *data,size_t size) {
-    UINT written=0;FRESULT result=f_write(context,data,(UINT)size,&written);
-    return result==FR_OK && written==size;
+
+/* Combine the BMP header and scanlines into whole-sector writes. Keep the
+ * encoder's original write sizes if the optional scratch allocation fails. */
+#define SCREENSHOT_BATCH_BYTES (32u * 1024u)
+struct screenshot_writer {
+    FIL *file;
+    uint8_t *buffer;
+    size_t used;
+};
+
+static bool write_exact(FIL *file,const void *data,size_t size) {
+    UINT written=0;
+    return f_write(file,data,(UINT)size,&written)==FR_OK && written==size;
 }
+
+static bool write_bytes(void *context,const void *data,size_t size) {
+    struct screenshot_writer *writer=context;
+    if(!writer->buffer)return write_exact(writer->file,data,size);
+
+    const uint8_t *src=data;
+    while(size) {
+        size_t count=SCREENSHOT_BATCH_BYTES-writer->used;
+        if(count>size)count=size;
+        memcpy(writer->buffer+writer->used,src,count);
+        writer->used+=count;
+        src+=count;
+        size-=count;
+        if(writer->used==SCREENSHOT_BATCH_BYTES) {
+            if(!write_exact(writer->file,writer->buffer,writer->used))return false;
+            writer->used=0;
+        }
+    }
+    return true;
+}
+
 bool kui_screenshot_save_rgb565(const uint16_t *pixels,size_t pixel_count,
     unsigned width,unsigned height,unsigned stride,
     char path[KUI_SCREENSHOT_PATH_CAP],kui_log_fn log) {
@@ -73,7 +105,13 @@ bool kui_screenshot_save_rgb565(const uint16_t *pixels,size_t pixel_count,
         next=next==SCREENSHOT_LAST?1u:next+1u;
     }
     if(!opened) {if(log)log("Screenshot: no new output file available");return false;}
-    bool ok=kui_screenshot_bmp_rgb565(pixels,pixel_count,width,height,stride,write_bytes,&file);
+    struct screenshot_writer writer={
+        .file=&file,
+        .buffer=bytes>=SCREENSHOT_BATCH_BYTES?aligned_alloc(32u,SCREENSHOT_BATCH_BYTES):NULL
+    };
+    bool ok=kui_screenshot_bmp_rgb565(pixels,pixel_count,width,height,stride,write_bytes,&writer);
+    if(ok && writer.used)ok=write_exact(&file,writer.buffer,writer.used);
+    free(writer.buffer);
     if(ok)ok=f_size(&file)==bytes && f_sync(&file)==FR_OK;
     FRESULT closed=f_close(&file);if(closed!=FR_OK)ok=false;
     if(ok)ok=f_rename(part,final)==FR_OK;
