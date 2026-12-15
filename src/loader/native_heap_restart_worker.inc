@@ -6,7 +6,9 @@
  * names the first word that differed: AT, VALUE, EXPECT. AT is an address,
  * or for a register 0 (R0), 4 (R4), 5 (R5) or 15 (SP); 0x10 the armed word,
  * 0x11 the installed hooks, 0x12 the lease, 0x13 the worker's stack, 0x14
- * the release's caller. The stage fills the block before arming. */
+ * the release's caller, 0x15 the block's family word
+ * (docs/cdda-f1-later-round-2b-spec.md 3.5). The stage fills the block
+ * before arming. */
 #include "kui/native_heap_restart.h"
 #include "kui/native_top_stack.h"
 struct kui_native_heap_restart_block kui_native_heap_restart_block;
@@ -15,6 +17,14 @@ struct kui_native_heap_restart_block kui_native_heap_restart_block;
 #ifndef HEAP_RESTART_RETURN
 extern const char kui_native_heap_restart_return[];
 #define HEAP_RESTART_RETURN ((uint32_t)(uintptr_t)kui_native_heap_restart_return)
+#endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+/* The DIRECT32 replay's return point (docs/cdda-f1-later-round-2b-spec.md
+ * 3.5); a host test supplies its own. */
+#ifndef HEAP_RESTART_DIRECT_RETURN
+extern const char kui_native_heap_restart_direct_return[];
+#define HEAP_RESTART_DIRECT_RETURN ((uint32_t)(uintptr_t)kui_native_heap_restart_direct_return)
+#endif
 #endif
 /* A word of the handler's frame (step 2); a host test reads its model's. */
 #ifndef HEAP_RESTART_FRAME_WORD
@@ -60,7 +70,13 @@ uint32_t kui_native_heap_restart_step(uint32_t step,uint32_t a,uint32_t b,uint32
          * on a stack the first call would admit; the worker armed, its
          * hooks (the second slot's included) and its lease intact. */
         const uint32_t pr=HEAP_RESTART_FRAME_WORD(c,4),sp=c+48u;
-#if KUI_NATIVE_HEAP_RESTART_ROUTINE
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+        /* docs/cdda-f1-later-round-2b-spec.md 3.5: any of three returns; a
+         * stop still names the first. */
+        const uint32_t got=(pr&1u)|physical(pr);
+        heap_restart_same(c+16u,got==physical(k->pr2) || got==physical(k->pr3)?physical(k->pr):got,
+            physical(k->pr),0x31u);
+#elif KUI_NATIVE_HEAP_RESTART_ROUTINE
         /* docs/cdda-d1-spec-s-h1.md 3.4 (fix H1): either return; a stop
          * still names the first. */
         const uint32_t got=(pr&1u)|physical(pr);
@@ -75,6 +91,12 @@ uint32_t kui_native_heap_restart_step(uint32_t step,uint32_t a,uint32_t b,uint32
         heap_restart_same(0x11u,installed_hooks_valid(),1u,0x31u);
         heap_restart_same(0x12u,lease_valid(),1u,0x31u);
         heap_restart_same(0x13u,stack_valid(),1u,0x31u);
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+        /* The family word, before any game code: the worker's own record's
+         * bytes cell for a DIRECT32 record, else 0. */
+        heap_restart_same(0x15u,k->bytes_cell,
+            l->owner.family==KUI_VMU_NATIVE_HEAP_DIRECT32?l->owner.bytes_cell:0u,0x31u);
+#endif
         k->armed=l->payload;return 0u;
     }
     if(step==4u) {
@@ -108,8 +130,14 @@ static bool __attribute__((noinline)) heap_restart_release(const struct kui_vmu_
     const uint32_t payload=config.lease.payload;
     heap_restart_same(0x10u,k->armed,payload,0x32u);
     heap_restart_same(4u,f->r4,payload,0x32u);
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* The replay that ran: the family word picks its return. */
+    heap_restart_same(0x14u,physical(f->pr),
+        physical(k->bytes_cell?HEAP_RESTART_DIRECT_RETURN:HEAP_RESTART_RETURN),0x32u);
+#else
     heap_restart_same(0x14u,physical(f->pr),
         physical(HEAP_RESTART_RETURN),0x32u);
+#endif
     heap_restart_same(0x11u,installed_hooks_valid(),1u,0x32u);
     heap_restart_same(0x13u,stack_valid(),1u,0x32u);
     for(unsigned i=0;i<7u;i++) {

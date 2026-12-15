@@ -11,7 +11,12 @@
  * routine's word for the initializer, is pointed at the same handler. With
  * KUI_NATIVE_HEAP_RESTART_START (docs/cdda-h2-spec.md 5.4, fix H2-A) the
  * start rows of four programs that run their whole system start again are
- * proved (0x5B) and their startup slot itself is pointed at the handler. */
+ * proved (0x5B) and their startup slot itself is pointed at the handler.
+ * With KUI_NATIVE_HEAP_RESTART_DIRECT (docs/cdda-f1-later-round-2b-spec.md
+ * 3.4) the initializer's check knows DIRECT32's six instructions, Cool
+ * Boarders Burrrn (J, 6107174) is a fourth call row, and Roadsters' direct
+ * rows are proved (0x5D) and point their startup slot at the handler; the
+ * block's family word picks the handler's replay. */
 #include "kui/native_heap_restart.h"
 /* RAM through a pointer; a host test maps it onto its own memory. */
 #ifndef NATIVE_RESTART_POINTER
@@ -40,6 +45,19 @@ static bool native_restart_init_ok(uint32_t startup_slot,uint32_t slot) {
 #endif
     const uint32_t init=native_heap.initializer;
     const uint16_t *w=readonly_init_window;
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* docs/cdda-f1-later-round-2b-spec.md 3.4: a DIRECT32 record's six:
+     * ADD #31,R4; the copy cell into R3; MOV #-32,R6; the begin cell into
+     * R7; AND R6,R4; the bytes cell into R2. Every other record: below. */
+    if(native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32)
+        return !native_arena && native_heap.initializer_slot==startup_slot &&
+           (native_word(slot)&0x1fffffffu)==(holds&0x1fffffffu) &&
+           w[0]==0x741fu && (w[1]&0xff00u)==0xd300u && w[2]==0xe6e0u &&
+           (w[3]&0xff00u)==0xd700u && w[4]==0x2469u && (w[5]&0xff00u)==0xd200u &&
+           native_word(native_restart_literal(init+2u,w[1]))==native_heap.begin_copy_cell &&
+           native_word(native_restart_literal(init+6u,w[3]))==native_heap.begin_cell &&
+           native_word(native_restart_literal(init+10u,w[5]))==native_heap.bytes_cell;
+#endif
     return !native_arena && native_heap.initializer_slot==startup_slot &&
 #if KUI_NATIVE_HEAP_RESTART_START
        (native_word(slot)&0x1fffffffu)==(holds&0x1fffffffu) &&
@@ -130,6 +148,41 @@ static bool native_call_ok(const struct kui_native_heap_call_row *c) {
     return true;
 }
 #endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+/* docs/cdda-f1-later-round-2b-spec.md 3.4 (0x5D), in RAM before any patch,
+ * as H1's routine proof: the record is DIRECT32, its startup slot is the
+ * row's and holds the low heap hook, and the initializer's six instructions
+ * are DIRECT32's (native_restart_init_holds); the routine's 21 instructions;
+ * its 2nd's and 7th's literals hold the cell, its 3rd's, 5th's and 8th's
+ * E0000000, 80000000 and 0D000000, and its 14th's literal is the slot; the
+ * pool it works out from the cell's word is the record's call; the caller
+ * loads the routine into the row's register, and each of the three returns
+ * follows JSR @ that register with a NOP in its delay slot. */
+static bool native_direct_ok(const struct kui_native_heap_direct_row *d) {
+    if(native_heap.family!=KUI_VMU_NATIVE_HEAP_DIRECT32 ||
+       !native_restart_init_holds(d->slot,d->slot,NATIVE_LOW_HEAP_HOOK)) return false;
+    uint32_t lit[21];
+    for(unsigned i=0;i<21u;i++) {
+        const uint32_t pc=d->routine+2u*i;
+        const uint16_t op=native_restart_half(pc),want=kui_native_heap_direct_ops[i];
+        const bool load=(want&0xf000u)==0xd000u;
+        if((load?op&0xff00u:op)!=want) return false;
+        lit[i]=native_restart_literal(pc,op);
+    }
+    if(native_word(lit[1])!=d->cell || native_word(lit[6])!=d->cell ||
+       native_word(lit[2])!=UINT32_C(0xe0000000) || native_word(lit[4])!=UINT32_C(0x80000000) ||
+       native_word(lit[7])!=UINT32_C(0x0d000000) || lit[13]!=d->slot) return false;
+    const uint32_t end=native_word(d->cell),base=(end|UINT32_C(0x80000000))&~31u;
+    if(base+32u!=native_call.entry_begin ||
+       ((end&UINT32_C(0xe0000000))|UINT32_C(0x0d000000))-base-32u!=native_call.entry_bytes) return false;
+    const uint16_t op=native_restart_half(d->load);
+    if((op&0xff00u)!=(0xd000u|d->reg<<8) || native_word(native_restart_literal(d->load,op))!=d->routine) return false;
+    for(unsigned i=0;i<3u;i++)
+        if(native_restart_half(d->pr[i]-4u)!=(0x400bu|d->reg<<8) ||
+           native_restart_half(d->pr[i]-2u)!=0x0009u) return false;
+    return true;
+}
+#endif
 static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_native_passive_exports *e,
     uint32_t dest,uint32_t bytes) {
     native_restart_row=NULL;native_restart_slot=0u;
@@ -140,6 +193,10 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
     const struct kui_native_heap_restart_row *row=native_restart_row;
     const uint32_t init=native_heap.initializer;
     uint32_t slot,pr,pr2;
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* The third return: a direct row's; every other row takes pr. */
+    uint32_t pr3=0u;
+#endif
     if(row) {
         /* In RAM, before any patch: native_restart_init_ok; the data word
          * below the second slot holds 0CFDD000, whose low halfword is a load
@@ -172,10 +229,25 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
         /* docs/cdda-f1-later-round-2-spec.md 3.5: a call row, for an image
          * with no routine row and no start row. */
         const struct kui_native_heap_call_row *c=NULL;
-        for(unsigned i=0;!r && !s && i<3u;i++)
+        for(unsigned i=0;!r && !s && i<KUI_NATIVE_HEAP_CALL_ROWS;i++)
             if(native_driver.image_bytes==kui_native_heap_call_rows[i].bytes &&
                !memcmp(native_driver.image_sha256,kui_native_heap_call_rows[i].sha256,32u))
                 c=&kui_native_heap_call_rows[i];
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+        /* docs/cdda-f1-later-round-2b-spec.md 3.4: a direct row, last, for
+         * an image with no UT row, routine row, start row or call row. */
+        const struct kui_native_heap_direct_row *dr=NULL;
+        for(unsigned i=0;!r && !s && !c && i<2u;i++)
+            if(native_driver.image_bytes==kui_native_heap_direct_rows[i].bytes &&
+               !memcmp(native_driver.image_sha256,kui_native_heap_direct_rows[i].sha256,32u))
+                dr=&kui_native_heap_direct_rows[i];
+        if(dr) {
+            /* 0x5D: the direct row's proof. The startup slot, and the three
+             * returns of the routine's callers. */
+            if(!native_direct_ok(dr)) native_report(9u,0x5du);
+            slot=dr->slot;pr=dr->pr[0];pr2=dr->pr[1];pr3=dr->pr[2];
+        } else
+#endif
         if(c) {
             /* 0x5C: the call row's proof. Both returns are the row's. */
             if(!native_call_ok(c)) native_report(9u,0x5cu);
@@ -215,6 +287,12 @@ static void __attribute__((noipa)) native_restart_bind(const struct kui_vmu_nati
     k->count=0u;k->armed=0u;
 #if KUI_NATIVE_HEAP_RESTART_ROUTINE
     k->pr2=pr2;
+#endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* The family word: the record's bytes cell for DIRECT32, else 0 (both
+     * families' records carry one, so it is chosen by family). */
+    k->bytes_cell=native_heap.family==KUI_VMU_NATIVE_HEAP_DIRECT32?native_heap.bytes_cell:0u;
+    k->pr3=pr3?pr3:pr;
 #endif
     native_restart_entry=d[2];native_restart_slot=slot;
 }

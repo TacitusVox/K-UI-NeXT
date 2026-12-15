@@ -132,6 +132,10 @@
  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
 #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
+/* docs/cdda-f1-later-round-2b-spec.md 3.6: bit 22 of the same word says the
+ * reader's restart handler replays a DIRECT32 initializer and follows its
+ * listed rows (KUI_NATIVE_HEAP_RESTART_DIRECT). It is not an exit family. */
+#define KUI_NATIVE_HEAP_RESTART_DIRECT_BIT 0x00400000
 /* K-UI withdraws the late programs by KUI_NATIVE_LATE_ROUTE_ALLOWED 0 (its
  * default; 1 for games_retail.o only), with no new reader. */
 #ifndef KUI_NATIVE_LATE_ROUTE_ALLOWED

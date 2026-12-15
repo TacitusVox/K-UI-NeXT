@@ -85,9 +85,15 @@ if V201:
 CALL = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_CALL=1" in _CONFIG.read_text())
 if CALL:
     FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_CALL=1")
+# docs/cdda-f1-later-round-2b-spec.md section 4: a TOY_HEAP_DIRECT build's
+# block has the family word and a third return (12 words); its harness has
+# the direct rows and the DIRECT32 replay's return.
+DIRECT = bool(_CONFIG and _CONFIG.exists() and "TOY_HEAP_DIRECT=1" in _CONFIG.read_text())
+if DIRECT:
+    FLAGS.append("-DKUI_NATIVE_HEAP_RESTART_DIRECT=1")
 V201_STARTUP = os.environ.get("KUI_V201_STARTUP")          # Ms. Pac-Man Maze Madness (US)
 V201_CONTROL = os.environ.get("KUI_V201_CONTROL_BUILD")    # the same recipe without TOY_HEAP_V201
-BLOCK_WORDS = 10 if ROUTINE else 9
+BLOCK_WORDS = 12 if DIRECT else 10 if ROUTINE else 9
 U32 = ctypes.c_uint32
 READ = ctypes.CFUNCTYPE(ctypes.c_bool, U32, ctypes.POINTER(U32))
 CALL = ctypes.CFUNCTYPE(U32, U32, U32)
@@ -298,6 +304,11 @@ class Game:
         self.hook = CODE
         self.entry = CODE + entry[0] - begin
         self.ret = CODE + sym["kui_native_heap_restart_return"][0] - begin
+        if DIRECT:
+            # docs/cdda-f1-later-round-2b-spec.md 3.5: the DIRECT32 replay's
+            # return, which branches to the return above.
+            self.direct_ret = CODE + sym["kui_native_heap_restart_direct_return"][0] - begin
+            self.lib.harness_set_direct_return(self.direct_ret)
         self.model.write(RESUME_CELL, self.release + 20)
         exports = sym["kui_native_heap_restart_exports"][0]
         self.t.assertEqual(exports - sym["kui_vmu_native_trace_exports"][0], 68)
@@ -348,10 +359,17 @@ class Game:
         changed = [i for i in range(0, len(after), 4) if after[i:i + 4] != before[i:i + 4]]
         slot, block = (self.row[2] & 0x1FFFFFFF) - 0x0C000000, (BLOCK & 0x1FFFFFFF) - 0x0C000000
         extra = [block + 36] if ROUTINE else []
+        # The family word (the record's bytes cell for DIRECT32, else 0) and
+        # the third return (pr for every row but a direct row).
+        family = self.bytes_cell if self.record[2] == 3 else 0
+        pr3 = getattr(self, "pr3", self.pr)
+        if DIRECT:
+            extra += ([block + 40] if family else []) + [block + 44]
         self.t.assertEqual(sorted(changed), sorted([slot] + [block + 4 * i for i in range(7)] + extra))
         words = [int.from_bytes(after[block + 4 * i:block + 4 * i + 4], "little") for i in range(BLOCK_WORDS)]
         self.t.assertEqual(words, [self.row[2], self.pr, self.begin_cell, self.copy_cell, self.init + 12,
-                                   self.allocate, self.release, 0, 0] + ([self.pr2] if ROUTINE else []))
+                                   self.allocate, self.release, 0, 0] + ([self.pr2] if ROUTINE else []) +
+                           ([family, pr3] if DIRECT else []))
         self.t.assertEqual(int.from_bytes(after[slot:slot + 4], "little"), self.entry)
         self.model.write(self.row[2], self.entry)
         for i, w in enumerate(words):
