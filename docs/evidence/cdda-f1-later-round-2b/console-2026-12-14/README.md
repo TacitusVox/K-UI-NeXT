@@ -83,3 +83,23 @@ designed [record].
 ## Controls
 
 Suzuki Alstare (US) and Rippin' Riders wrote their report pages [record].
+
+## Second STREAM: Cool Boarders Burrrn 169 (the Taikenban)
+
+The owner then ran the Taikenban (体験版, the trial disc), which is program
+169, the one round 2b targets: "What tripped me up on Cool Boarders was the
+version you were looking for was the Taikenban. Didn't expect you to want a
+demo". Their second `STREAM.TXT` (committed as `STREAM-2.TXT`, SHA-256
+`a07081141b7575bd61cf20dc7b22e8a003d5f1e6a1acc1c38483bade6d77c1c9`; decode
+`decoded-2.txt`) has the same card ID, slots 0 to 3 as above, and a new
+slot 4:
+
+- 6107174, COOL BOARDERS BURRRN, `1ST_READ.BIN` CRC `85E4B587`, 1,232,256
+  bytes; reader `9d30e9155a1e`; TRACKS 5, AUDIO 2 (one high-density audio
+  track).
+- A report was saved. The game sent 0 PLAY and 9 PAUSE; no sound driver was
+  seen (version word 0); the output stayed off; 0 KiB of music.
+- `CD HR N 0`: the DIRECT32 heap restart did not run in this session. The
+  spec expected 1 ("the second slot's call, once at boot", an inference).
+- 9 read-ahead windows, 0 errors; the timer rule took TMU1 for 11 streams.
+- Not yet known from the owner: whether it reached the title and a run.
