@@ -541,3 +541,36 @@ the owner's go-ahead, after max effort has tried.
 - **Switch:** `KUI_NATIVE_ZERO_TAIL_STORE`; Makefile.dc variable
   `GUI_ZERO_TAIL_STORE`.
 - **M0, M1:** section 9.
+
+## 16. S3 on the combined build, 15 December 2026
+
+This amendment replaces sections 1, 5, 8 and 9 where they describe the older
+base, timings, placement and console run. The accepted GUI is
+`58dc682931a292db47c6f3e3d3abf79ffb7dd985`, SHA-256
+`4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e`.
+Main `72ae7bfa1f48` has only documentation changes since that build. Keep
+CD music reader `713ffc33dbcf` and CART reader `be05b52800ec`. Round 2b's
+reader bit stays off. S2, the scan index and the K2 directory filter stay on.
+
+Use the distribution candidate recipe. For the off comparison use the
+original build ID, verified source setting and GUI inputs. Both the rebuilt
+base and the disabled build match all 3,914,804 bytes of the accepted GUI
+with the same KOS banner and newlib archive order. The approved read-only
+boundary is now 8C222000. There are 7,456 bytes of code space below it.
+Keep the 1,536-byte code growth limit and require no new 8 KiB step.
+The stronger read check binds a stored prefix digest and length to the
+same row as the whole length. The key and on-card format follow section 3.
+
+The [timings](evidence/kui-launch-prep-speed/console-2026-12-15/launch-timing.txt)
+put extent plus SDK discovery at 2,263 ms on Vigilante 8, 1,753 ms on
+Star Wars Demolition and 2,111 ms on Dave Mirra (PAL). These are parts of
+previous first launches. Do not use the old four-second threshold. A cache
+hit still reads and hashes the executable and verifies the stored proof.
+
+The owner chose two launches each on S3 for those three PAL games, on the
+same card with CD music On, Background loading New (X), Virtual VMU Off.
+Collect one appended timing file. Check build, reader, payload CRC, program
+length, cache miss then hit, disappearance of extent and discovery on a hit,
+actual action-to-ready delta and music at the title. A prior S3 record
+can give two hits. Do not clear the cache or alter the card to force a miss.
+No control runs or videos are requested. Keep the original GUI for rollback.
