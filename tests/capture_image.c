@@ -35,7 +35,14 @@ static uint64_t blocks(void *p) {(void)p;return test.blocks;}
 static int read_image(void *p,uint32_t sector,size_t count,uint8_t *data) {
     (void)p;++test.reads;test.profile_ticks+=2300;
     if(fault("read-fail") && test.phase==KUI_VERIFYING) return -1;
-    return fseeko(test.image,(off_t)sector*512,SEEK_SET) || fread(data,512,count,test.image)!=count?-1:0;
+    if(fseeko(test.image,(off_t)sector*512,SEEK_SET) || fread(data,512,count,test.image)!=count) return -1;
+    /* Fail one block read of the newest valid slot after stop-early. The
+     * other slot still describes an empty job. */
+    if(fault("checkpoint-io") && !test.injected && count && !memcmp(data,"KUICKP1",8) && data[16]==2u) {
+        test.injected=true;
+        return -1;
+    }
+    return 0;
 }
 static int write_image(void *p,uint32_t sector,size_t count,const uint8_t *data) {
     (void)p;++test.writes;test.profile_ticks+=3100;
@@ -68,6 +75,10 @@ static int write_image(void *p,uint32_t sector,size_t count,const uint8_t *data)
 }
 static int sync_image(void *p) {
     (void)p;test.profile_ticks+=4700;
+    if(fault("stop-sync-fail") && test.stop) {
+        test.injected=true;
+        return -1;
+    }
     if(fault("sync-fail") && test.phase==KUI_CAPTURING) return -1;
     return fflush(test.image) || fsync(fileno(test.image))?-1:0;
 }
@@ -91,7 +102,7 @@ static void progress(void *p,const struct kui_capture_progress *status) {
     if(status->phase==KUI_CAPTURING) {
         if(fault("tail-stop") && status->track==test.plan.count &&
            status->fad>=test.plan.tracks[test.plan.count-1u].end-142u) test.stop=true;
-        if((fault("stop-small") && status->done>=16*2352) || (fault("stop-early") && status->done>=128*2352) ||
+        if((fault("stop-small") && status->done>=16*2352) || ((fault("stop-early") || fault("stop-sync-fail")) && status->done>=128*2352) ||
            (fault("stop-middle") && status->done>=5000*2352) ||
            (fault("stop-late") && status->done==status->total)) test.stop=true;
         if(fault("full-during") && !test.injected) {test.injected=true;exhaust_space();}
