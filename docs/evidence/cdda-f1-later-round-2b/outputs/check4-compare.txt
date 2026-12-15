@@ -1,0 +1,80 @@
+# check 4: route_run.sh (SDP=1) on the 426, read in place. Base tree: git archive 92923eef. New tree: 9d30e9155a1eca0836e41ff4979c87953ec21c72.
+# Modules: A1 75805fbde542 b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd; new ed8915b1954d012e26e1003fe5c951d4ffa85807d25a37059283088e8e30d03c
+A = A1's check 4 rows (K-UI 24e67e824a4c, the same reader), byte for byte
+== A: base K-UI, A1's reader; B: base K-UI, new reader
+  READY before 195 after 195
+  module words [('0xff8003ff', '0xffc003ff')]
+  rows changed: 0 of 426
+== A: base K-UI, A1's reader; B: new K-UI, new reader
+  READY before 195 after 198
+  module words [('0xff8003ff', '0xffc003ff')]
+  1018-T22901D-50-ROADSTERS: UNSUPPORTED -> READY
+      driver_family: null -> 2
+      exit_family: null -> 7
+      heap_family: null -> 3
+      heap_layout: null -> 2
+      kind: null -> 1
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: second heap start, DIRECT32"]
+      pool: null -> "8CBD0020"
+      pool_bytes: null -> 4390880
+      record: null -> "8aed6e060393f5ed1e5bc521d7eb39fafc3a1d06e2dcd92b268a1468179bc66f"
+      replay: null -> true
+      standalone: true -> false
+      stored: null -> true
+      text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+  1019-T22901N-ROADSTERS-RC7: UNSUPPORTED -> READY
+      driver_family: null -> 2
+      exit_family: null -> 7
+      heap_family: null -> 3
+      heap_layout: null -> 2
+      kind: null -> 1
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: second heap start, DIRECT32"]
+      pool: null -> "8CBC8620"
+      pool_bytes: null -> 4422112
+      record: null -> "4a8c7aa6b8f1323def499029f70ae4ae781ecba19436d0a4840c0e8f342b3a19"
+      replay: null -> true
+      standalone: true -> false
+      stored: null -> true
+      text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+  169-6107174-COOL-BOARDERS-BURRRN: UNSUPPORTED -> READY
+      driver_family: null -> 2
+      exit_family: null -> 7
+      heap_family: null -> 3
+      heap_layout: null -> 2
+      kind: null -> 1
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call", "Native reader: second heap start, DIRECT32"]
+      pool: null -> "8C1C3EA0"
+      pool_bytes: null -> 14926176
+      record: null -> "d0398620ab45ad7d0e8004def2053baacd9703d8ed0c491943a61a40e027042d"
+      replay: null -> true
+      standalone: true -> false
+      stored: null -> true
+      text: "Background loading cannot recognize this game's system library. Set Background loading Off" -> null
+  rows changed: 3 of 426
+== A: base K-UI, A1's reader; B: new K-UI, A1's reader
+  READY before 195 after 195
+  module words [('0xff8003ff', '0xff8003ff')]
+  1018-T22901D-50-ROADSTERS: UNSUPPORTED -> UNSUPPORTED
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+  1019-T22901N-ROADSTERS-RC7: UNSUPPORTED -> UNSUPPORTED
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+  169-6107174-COOL-BOARDERS-BURRRN: UNSUPPORTED -> UNSUPPORTED
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+  rows changed: 3 of 426
+== A: base K-UI, A1's reader; B: new K-UI with the withdraw value 0, new reader
+  READY before 195 after 195
+  module words [('0xff8003ff', '0xffc003ff')]
+  1018-T22901D-50-ROADSTERS: UNSUPPORTED -> UNSUPPORTED
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+  1019-T22901N-ROADSTERS-RC7: UNSUPPORTED -> UNSUPPORTED
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: data-word proof", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+  169-6107174-COOL-BOARDERS-BURRRN: UNSUPPORTED -> UNSUPPORTED
+      log: ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed second heap start", "Native reader: second heap call", "Native reader: the game starts its DIRECT32 heap again; this reader does not follow it"]
+  rows changed: 3 of 426
+== the study's prototype (route426-proto-ffc.jsonl) against E
+  READY before 198 after 198
+  module words [('0xffc003ff', '0xffc003ff')]
+  rows changed: 0 of 426
+  1018-T22901D-50-ROADSTERS: READY, stored True, record 8aed6e060393f5ed1e5bc521d7eb39fafc3a1d06e2dcd92b268a1468179bc66f (prototype 8aed6e060393f5ed1e5bc521d7eb39fafc3a1d06e2dcd92b268a1468179bc66f): equal
+  1019-T22901N-ROADSTERS-RC7: READY, stored True, record 4a8c7aa6b8f1323def499029f70ae4ae781ecba19436d0a4840c0e8f342b3a19 (prototype 4a8c7aa6b8f1323def499029f70ae4ae781ecba19436d0a4840c0e8f342b3a19): equal
+  169-6107174-COOL-BOARDERS-BURRRN: READY, stored True, record d0398620ab45ad7d0e8004def2053baacd9703d8ed0c491943a61a40e027042d (prototype d0398620ab45ad7d0e8004def2053baacd9703d8ed0c491943a61a40e027042d): equal

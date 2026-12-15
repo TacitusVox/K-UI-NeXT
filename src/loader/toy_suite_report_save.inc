@@ -457,6 +457,13 @@ static void toy_report_wire(char **at,const char *end,const struct kui_native_ra
             toy_report_short(at,end,"CD RL ST",(uint32_t[]){late[KUI_NATIVE_SDK_SCI_LATE_STATE]},1u);
     }
 #endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT && !defined(KUI_TOY_WIRE_REPORT_HOST_TEST)
+    /* The heap restarts (docs/cdda-f1-later-round-2b-spec.md 3.6): a row
+     * only on a launch whose stage filled the restart block's slot. N: the
+     * restarts that passed step 8. */
+    if(kui_native_heap_restart_block.slot)
+        toy_report_short(at,end,"CD HR N",(uint32_t[]){kui_native_heap_restart_block.count},1u);
+#endif
 #if KUI_TOY_WIRE_SHUT
     /* Test 105 (SHUT). OW: windows opened for ordinary reads. ER:
      * windows given up for an error of any kind. WT: windows given

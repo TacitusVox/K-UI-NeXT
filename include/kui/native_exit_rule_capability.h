@@ -132,6 +132,16 @@
  * (include/kui/native_sdk_sci_late.h) to a bind at a stream's take-over
  * (KUI_NATIVE_LATE_ROUTE). It is not an exit family. */
 #define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
+/* docs/cdda-f1-later-round-2b-spec.md 3.6: bit 22 of the same word says the
+ * reader's restart handler replays a DIRECT32 initializer and follows its
+ * listed rows (KUI_NATIVE_HEAP_RESTART_DIRECT). It is not an exit family. */
+#define KUI_NATIVE_HEAP_RESTART_DIRECT_BIT 0x00400000
+/* K-UI withdraws the DIRECT32 restart rows by
+ * KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0 (its default; 1 for
+ * games_retail.o only), with no new reader. */
+#ifndef KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED
+#define KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED 0
+#endif
 /* K-UI withdraws the late programs by KUI_NATIVE_LATE_ROUTE_ALLOWED 0 (its
  * default; 1 for games_retail.o only), with no new reader. */
 #ifndef KUI_NATIVE_LATE_ROUTE_ALLOWED
@@ -218,6 +228,15 @@ static inline bool kui_native_heap_restart_call_allowed(const void *module,size_
 static inline bool kui_native_early_p2_form2_allowed(const void *module,size_t bytes,bool dual) {
     return KUI_NATIVE_EARLY_P2_FORM2_ALLOWED && dual &&
         (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_EARLY_P2_FORM2_BIT)!=0u;
+}
+#endif
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+/* Whether K-UI may admit a listed DIRECT32 restart row
+ * (docs/cdda-f1-later-round-2b-spec.md 3.6): the combined reader only, where
+ * it publishes bit 22. Under the switch only. */
+static inline bool kui_native_heap_restart_direct_allowed(const void *module,size_t bytes,bool dual) {
+    return KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED && dual &&
+        (kui_native_exit_rules_published(module,bytes)&(uint32_t)KUI_NATIVE_HEAP_RESTART_DIRECT_BIT)!=0u;
 }
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE

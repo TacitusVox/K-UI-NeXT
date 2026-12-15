@@ -788,6 +788,22 @@ admit:
         if(log)log("Native reader: second heap call");
     }
 #endif
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* A listed DIRECT32 restart row (docs/cdda-f1-later-round-2b-spec.md
+     * 3.6), fresh or stored: only for a reader that publishes bit 22. Any
+     * other combined reader's stage binds no row for it, so the game would
+     * stop at its second start: K-UI refuses before launch. */
+    if(dual && kui_vmu_native_heap_restart_direct_image(work->resolution.driver.image_sha256,
+        work->resolution.driver.image_bytes)) {
+        if(!kui_native_heap_restart_direct_allowed(package->data,package->info.payload_bytes,dual)) {
+            if(log)log("Native reader: the game starts its DIRECT32 heap again; this reader does not follow it");
+            native_cache_standalone(boot,map,standalone);
+            result=NATIVE_CACHE_UNSUPPORTED;
+            goto finished;
+        }
+        if(log)log("Native reader: second heap start, DIRECT32");
+    }
+#endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     /* A listed late program (docs/cdda-f1-later-round-3-spec.md 3.3), fresh
      * or stored: only for a reader that publishes bit 25. Any other

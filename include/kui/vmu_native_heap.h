@@ -166,6 +166,16 @@ bool kui_vmu_native_heap_reviewed_image(const uint8_t sha256[32],uint32_t image_
  * either slot. K-UI's launch check asks the reader's bit 24 for it. */
 bool kui_vmu_native_heap_restart_call_image(const uint8_t sha256[32],uint32_t image_bytes);
 #endif
+#if defined(KUI_NATIVE_HEAP_RESTART_DIRECT) && KUI_NATIVE_HEAP_RESTART_DIRECT
+/* docs/cdda-f1-later-round-2b-spec.md 3.2: whether an image is one of the
+ * DIRECT32 restart rows. K-UI's launch check asks the reader's bit 22. */
+bool kui_vmu_native_heap_restart_direct_image(const uint8_t sha256[32],uint32_t image_bytes);
+/* 3.3: Roadsters' routine rows: one slot, loaded by the start-up call and by
+ * the restart routine. The call is the ordinary proof's with the routine's
+ * load excused; the routine is proved by its form and its pool. */
+bool kui_vmu_native_heap_restart_routine(const void *image,size_t n,const uint8_t sha256[32],
+    const struct kui_vmu_native_heap *h,struct kui_vmu_native_heap_call *out);
+#endif
 /* Reviewed start-up pools (docs/cdda-f1-pool-table.md, 7.2): for exactly
  * the listed images (size and SHA-256), whose start-up call the ordinary
  * proof above cannot read, a row names the call's load, its JSR and the

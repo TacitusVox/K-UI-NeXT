@@ -15,7 +15,18 @@
 #include <string.h>
 #include "kui/vmu_native_heap.h"
 #include "kui/vmu_native_passive.h"
+#if HARNESS_DIRECT_LOAD_MOVED
+/* tests/test_native_heap_direct.py test_proof: K-UI's table with Roadsters
+ * (PAL)'s row load moved by 2, so that the row's load is not the routine +
+ * 26 (host only; no other word of the file is that value). */
+#undef UINT32_C
+#define UINT32_C(c) ((c##U)==0x8c01568aU?0x8c01568cU:(c##U))
+#endif
 #include "../../src/core/vmu_native_heap.c"
+#if HARNESS_DIRECT_LOAD_MOVED
+#undef UINT32_C
+#define UINT32_C(c) c##U
+#endif
 #include "../../src/core/vmu_native_lifetime.c"
 #include "kui/vmu_native_patch.h"
 
@@ -54,6 +65,13 @@ static bool stack_valid(void) {return harness_stack_ok;}
 /* The release hook's resume word (the worker's data); setup makes it right. */
 uint32_t kui_vmu_native_readonly_release_resume;
 #define HEAP_RESTART_RETURN harness_return
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+/* docs/cdda-f1-later-round-2b-spec.md 3.5: the DIRECT32 replay's return
+ * point (the handler's kui_native_heap_restart_direct_return). */
+static uint32_t harness_direct_return;
+#define HEAP_RESTART_DIRECT_RETURN harness_direct_return
+void harness_set_direct_return(uint32_t v) {harness_direct_return=v;}
+#endif
 static uint32_t harness_frame_word(uint32_t a) {uint32_t v=UINT32_MAX;if(!reader(a,&v)) v=UINT32_MAX;return v;}
 #define HEAP_RESTART_FRAME_WORD(frame,index) harness_frame_word((frame)+4u*(index))
 #include "../../src/loader/native_heap_restart_worker.inc"
@@ -216,6 +234,17 @@ unsigned harness_call_rows(uint32_t out[][7],uint8_t sha[][32]) {
     return 3u;
 }
 unsigned harness_call_r3(uint16_t out[4]) {memcpy(out,kui_native_heap_call_r3,8);return 4u;}
+/* Every call row, with docs/cdda-f1-later-round-2b-spec.md 3.4's fourth
+ * (Cool Boarders Burrrn) under its switch; the first three are the rows
+ * harness_call_rows gives. */
+unsigned harness_call_rows_all(uint32_t out[][7],uint8_t sha[][32]) {
+    for(unsigned i=0;i<KUI_NATIVE_HEAP_CALL_ROWS;i++) {
+        const struct kui_native_heap_call_row *r=&kui_native_heap_call_rows[i];
+        const uint32_t w[7]={r->bytes,r->startup_slot,r->slot,r->load,r->pr,r->reg,r->delay};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return KUI_NATIVE_HEAP_CALL_ROWS;
+}
 /* K-UI's query (spec 3.3). */
 uint32_t harness_kui_call_image(const uint8_t sha[32],uint32_t bytes) {
     return kui_vmu_native_heap_restart_call_image(sha,bytes);
@@ -254,6 +283,63 @@ void harness_kui_proof_parts(const void *image,size_t n,uint32_t base,const uint
     if(out[4]) out[6]=call_discover(image,n,&second,&b,plan->again_data);
     out[7]=out[5]==1 && out[6]==1 && a.entry_begin==b.entry_begin && a.entry_bytes==b.entry_bytes;
     out[8]=(int32_t)a.entry_begin;out[9]=(int32_t)a.entry_bytes;out[10]=(int32_t)b.entry_begin;out[11]=(int32_t)b.entry_bytes;
+}
+#endif
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+/* docs/cdda-f1-later-round-2b-spec.md 3.4: the direct rows and the
+ * routine's instructions, for tests/test_native_heap_direct.py. */
+unsigned harness_direct_rows(uint32_t out[][10],uint8_t sha[][32]) {
+    for(unsigned i=0;i<2u;i++) {
+        const struct kui_native_heap_direct_row *r=&kui_native_heap_direct_rows[i];
+        const uint32_t w[10]={r->bytes,r->slot,r->routine,r->cell,r->load,r->reg,r->pr[0],r->pr[1],r->pr[2],0u};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return 2u;
+}
+unsigned harness_direct_ops(uint16_t out[21]) {memcpy(out,kui_native_heap_direct_ops,42);return 21u;}
+/* K-UI's side (docs/cdda-f1-later-round-2b-spec.md 3.2, 3.3): its DIRECT32
+ * restart rows, its query, and Roadsters' routine proof on the record K-UI's
+ * own discovery gives (0, or -1 where discovery finds no one record, -2
+ * where the proof refuses). */
+unsigned harness_kui_direct_rows(uint32_t out[][4],uint8_t sha[][32]) {
+    for(unsigned i=0;i<3u;i++) {
+        const struct direct_restart_row *r=&direct_restart_rows[i];
+        const uint32_t w[4]={r->bytes,r->slot,r->routine,r->routine_load};
+        memcpy(out[i],w,sizeof(w));memcpy(sha[i],r->sha256,32);
+    }
+    return 3u;
+}
+uint32_t harness_kui_direct_image(const uint8_t sha[32],uint32_t bytes) {
+    return kui_vmu_native_heap_restart_direct_image(sha,bytes);
+}
+int harness_kui_routine(const void *image,size_t n,uint32_t base,const uint8_t sha[32],
+    struct kui_vmu_native_heap *record,struct kui_vmu_native_heap_call *call) {
+    if(kui_vmu_native_heap_discover(image,n,base,record)!=KUI_VMU_NATIVE_HEAP_FOUND) return -1;
+    return kui_vmu_native_heap_restart_routine(image,n,sha,record,call)?0:-2;
+}
+/* A DIRECT32 program's record and call from K-UI's own pieces
+ * (src/core/vmu_native_heap.c), as its reviewed proof finds them: the one
+ * allocator in the image (which must be DIRECT32), SLOT holding its
+ * initializer, and the ordinary call proof through that slot with the load
+ * EXCUSED (0 for none). 0, or the part that refused (-1 to -3). */
+int harness_direct_record(const void *image,size_t n,uint32_t base,uint32_t slot,uint32_t excused,
+    struct kui_vmu_native_heap *record,struct kui_vmu_native_heap_call *call) {
+    const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
+    for(size_t at=0;at<n && n-at>=0x1d0u;at+=2u) {
+        uint16_t op=h16(p+at);
+        bool dispatch=op==0x2fe6u && h16(p+at+2u)==0x6e53u;
+        if(!dispatch && op!=0x741fu) continue;
+        struct kui_vmu_native_heap h={0};
+        if(dispatch?!candidate(p,n,base,at,&h):!direct_candidate(p,n,base,at,&h)) continue;
+        if(++count>1u) return -1;
+        found=h;
+    }
+    size_t at;
+    if(count!=1u || found.family!=KUI_VMU_NATIVE_HEAP_DIRECT32 || !index(slot,base,n,4u,&at) ||
+       phys(h32(p+at))!=phys(found.initializer)) return -2;
+    found.initializer_slot=slot;found.initializer_target=h32(p+at);
+    if(call_discover(image,n,&found,call,excused)!=1) return -3;
+    *record=found;return 0;
 }
 #endif
 /* K-UI's own discovery for an image with no reviewed plan (Heisei Mahjong,

@@ -477,6 +477,14 @@ C(kui_native_heap_restart_entry):
      * (the exception, step 3a) and returns here. */
     mov.l .Lrestart_block,r1
     mov r9,r4
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* docs/cdda-f1-later-round-2b-spec.md 3.5: the block's family word
+     * (the record's bytes cell for DIRECT32, else 0; step 2 checked it
+     * against the worker's record) picks the replay. */
+    mov.l @(KUI_NATIVE_HEAP_RESTART_BYTES_CELL,r1),r2
+    tst r2,r2
+    bf .Lrestart_direct
+#endif
     mov.l r14,@-r15
     mov r10,r14
     add #31,r4
@@ -542,6 +550,26 @@ C(kui_native_heap_restart_return):
     lds r11,pr
     rts
     nop
+#if KUI_NATIVE_HEAP_RESTART_DIRECT
+    /* Step 3, DIRECT32 (docs/cdda-f1-later-round-2b-spec.md 3.5): the six
+     * instructions under the initializer's patch (R2 already holds the
+     * bytes cell), then the rest of it from +0x0C with the call's R5. It
+     * pushes R14 itself. Its tail-called release keeps PR, so the release
+     * hook sees this return (step 3a) and comes back here. */
+.Lrestart_direct:
+    add #31,r4
+    mov.l @(KUI_NATIVE_HEAP_RESTART_COPY_CELL,r1),r3
+    mov #-32,r6
+    mov.l @(KUI_NATIVE_HEAP_RESTART_BEGIN_CELL,r1),r7
+    and r6,r4
+    mov.l @(KUI_NATIVE_HEAP_RESTART_RESUME,r1),r1
+    jsr @r1
+    mov r10,r5
+    .global C(kui_native_heap_restart_direct_return)
+C(kui_native_heap_restart_direct_return):
+    bra C(kui_native_heap_restart_return)
+    nop
+#endif
     .align 2
 .Lrestart_block: .long C(kui_native_heap_restart_block)
 .Lrestart_stack: .long RUNTIME_STACK_TOP

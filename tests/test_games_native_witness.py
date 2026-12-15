@@ -294,6 +294,27 @@ def main():
         {"Makefile.dc": ["$(GUI_ZERO_TAIL_MARKS_OBJECTS): CPPFLAGS += "]} and \
         re.findall(r"^GUI_ZERO_TAIL_MARKS_OBJECTS := (.*)$", dc, flags=re.M) == \
         ["build/dc/src/core/vmu_native_heap.o build/dc/src/apps/games_retail.o"]
+    # F-1 later kinds round 2b (docs/cdda-f1-later-round-2b-spec.md 3.6, 3.7):
+    # K-UI's withdraw value for the DIRECT32 restart rows is set on
+    # games_retail.o only; the switch KUI_NATIVE_HEAP_RESTART_DIRECT on K-UI's
+    # three objects (the rows and Roadsters' routine proof, the resolution
+    # cache's proof pass, the launch check) and in the CD music reader's
+    # recipe flag (its stage, worker and entry), and in no other makefile.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*"))
+            if "KUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED" in path.read_text()} == \
+        {"Makefile.dc": ["build/dc/src/apps/games_retail.o: CPPFLAGS += "]}
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_HEAP_RESTART_DIRECT=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "-DKUI_NATIVE_HEAP_RESTART_DIRECT=1" in path.read_text()} == \
+        {"Makefile.dc": ["$(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += "],
+         "Makefile.vmu-native-toy-suite": ["$(STAGE_OBJ): private FLAGS += ", "NATIVE_FLAGS += ",
+                                           "$(BUILD)/entry_asm.o: private FLAGS += "]}
+    assert re.findall(r"^GUI_RESTART_DIRECT_OBJECTS := (.*\n.*)$", dc, flags=re.M) == \
+        ["build/dc/src/core/vmu_native_heap.o \\\n    build/dc/src/core/vmu_native_resolution_cache.o "
+         "build/dc/src/apps/games_retail.o"]
+    flag = toy[toy.index("ifeq ($(TOY_HEAP_DIRECT),1)"):]
+    assert flag.index("NATIVE_FLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1") < \
+        flag.index("else ifneq ($(TOY_HEAP_DIRECT),0)")
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

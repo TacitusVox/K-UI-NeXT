@@ -481,6 +481,44 @@
      }
     }
    }
-  }
+  },
+  "also_delivered": [
+   {
+    "build": "fdec3387be2a",
+    "source": "fdec3387be2a7d096bb923be2508025ceed2665e",
+    "delivered": "KUI-CD-Music-f1later2b-14DEC2026-2035-CST-fdec3387be2a-9d30e9155a1e.zip (14 December 2026, 20:35 CST), docs/cdda-f1-later-round-2b-delivery.md: K-UI and the CD music reader 9d30e9155a1e; the CART lease reader be05b52800ec retained on the card; CONTROL/ is 24e67e824a4c with fix A1's reader 75805fbde542",
+    "test": "F-1 later kinds round 2b (docs/cdda-f1-later-round-2b-spec.md, 7): CD music On, Background loading New, Virtual VMU Off; Roadsters (PAL 1018, US 1019) and Cool Boarders Burrrn (J 169), whose DIRECT32 heap starts a second time, admitted with bit 22 by the CD music reader 9d30e9155a1e, are expected to start with working controls and put the reader's lease back at each second start (the report row CD HR N), for the discs at hand; the report saved by the held-button gesture before leaving each game (Roadsters after its second race); controls Rippin' Riders (US) and Suzuki Alstare Extreme Racing (PAL) as before; CART and Super Speed Racing keep the CART lease reader be05b52800ec",
+    "recipe": "docs/gui-lines.md, Building the owner's K-UI: tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id fdec3387be2a, in a clean worktree at fdec3387 (docs/evidence/cdda-f1-later-round-2b/gui.sh); as 24e67e824a4c's recipe. The first K-UI with the crossed layout (.init at 8C220000)",
+    "line": "claude/hopeful-franklin-iw92h9",
+    "contains": [
+     "main 31279870aa3a (the automatic VGA fix, with its K-UI change 5032d31d)",
+     "claude/great-darwin-yjmgfi 3f757bc2ac0a",
+     "A2 0d54cb6e (the stage-window refusal) and CD music round 2's data-word proof, with B1 withdrawn",
+     "Unreal Tournament round 1: the reviewed second heap start 431ea8de, the reader-inputs record f6210a1b",
+     "Round D-1: layout rules D2 9633dfdc and D1 618a538c, the reader-inputs record 945f4e0a",
+     "Rule E1: the reader side dac0a612, the K-UI rule 36d3b303, the reader-inputs record 2ef39f4e",
+     "Round 3, groups B and D: 5508a5d2, c129192a, rules g 9525c784, h d6e0a120, i 7b22fd20, census data words 46facb80, D3's binding ab6bb1e9, D3 06a55c02, D4 2169b7ca, the reader-inputs record 1ea24df1",
+     "F-1 round 1: the start-up pool rows b11dd6bf, the reader-inputs record f22538ee",
+     "F-2 round 1: the direct start 85556a4d, the reader-inputs record 88487137",
+     "main 4e7211537cff (merge 70cec325)",
+     "Stream ports round 1: the port-split list 948759b9 and 87b0cf7e (the CD music reader 87b0cf7e4123), the reader-inputs record fbdac344",
+     "main 2a1679b417c5 (merge 0e7f5554)",
+     "Early SDK round 1: the reader's side 2e92c839, K-UI's side c0f17b54 (pd 1.09 discovery, layout, gate, key and admission), the reader-inputs record daa1ec03",
+     "CART lease: the reader's title switch be05b528, K-UI's title route 520be5bf, the reader-inputs record d72ce8cb",
+     "Early SDK pd 1.07 round 2: the reader's side 372697be, K-UI's side 75155542 (pd 1.07 discovery and layout, syMalloc 1.01, rule 21, admission), the reader-inputs record 3ec361b0",
+     "Early SDK pd 1.07 round 3: the reader's side 36dda6dc, K-UI's side fa18c7ba (the RAM-end tolerance, bit 27, withdraw value on games_retail.o), the reader-inputs record 98e7183e",
+     "Early SDK pd 1.07 round 4: K-UI's wrapper form 11f7e07a and D2 for family 5 with Monaco's row 8f841f10, the reader-inputs record fb41effd",
+     "F-1 later kinds round 1: the reader's side 7c70ba7b, K-UI's side 1465c372 (the zero tail, bit 26, the withdraw value on games_retail.o), the reader-inputs record 44a50bad, the zero-tail check moved 005d600b, the reader-inputs record e3690f64",
+     "F-1 later kinds round 2: K-UI's side 88a2f516 (the call rows, bit 24, the withdraw value on games_retail.o), the reader's side 76ed0379, the reader-inputs record 31305dc9",
+     "F-1 later kinds round 1b: the shared code and the reader's side b08fa3dc (the second family 3 start-up form, bit 23), K-UI's side ccc4bb8a (the withdraw value on games_retail.o), the reader-inputs record 7a8cebfa, the merge of claude/hopeful-franklin-iw92h9 at 07cb20b0 (8eec1e9b)",
+     "F-1 later kinds round 3: the reader's side 0bf09d3b (the late route bind, bit 25), K-UI's side 40a75f06 (the late rows and check, the withdraw value on games_retail.o), the reader-inputs record 24e67e82",
+     "main 12bda8fa3a1c (merged at 92923eef: the browser and theme fixes)",
+     "fix A1: the reader's side 75805fbd (the disc check left to the resident, TOY_DISC_CHECK_PASS), the reader-inputs record e2779aa4",
+     "F-1 later kinds round 2b: the reader's side 18320d3c (the DIRECT32 heap restart, bit 22), K-UI's side 9d30e915 (the three restart rows, Roadsters' routine proof, the withdraw value on games_retail.o), the reader-inputs record fdec3387",
+     "not fix S1 (84b6a23b, 7da1cf88, the reader's zero-tail check): the round's brief builds from A1's base on its own; check_gui_lines.py at fdec3387 fails on S1's commits only"
+    ],
+    "note": "A second K-UI candidate delivered beside the installed one (15 December 2026): built from round 2b's branch on A1's base, without S1 or S2. Each candidate is tested on its own against CONTROL 24e67e824a4c; a combining build follows acceptance. Whichever the owner runs first becomes \"installed\"."
+   }
+  ]
  }
 }
