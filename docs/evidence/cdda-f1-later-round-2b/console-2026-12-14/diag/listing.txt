@@ -1,0 +1,122 @@
+# Short listings for diagnosis.md (addresses and instructions only).
+# 1. K-UI's low resident of 9d30e9155a1e (local build, resident equal to the delivered one): the stop checks.
+8c006e84 <.LM4624+0xe>:
+8c006e84:	mov	#1,r4
+8c006e86:	bsr	8c006cbc <_kui_retail_async_trace>
+8c006e88:	mov	r8,r5
+8c006e8a:	mov.l	@r10,r1
+8c006e8c:	mov.w	8c006ece <.LM4646+0x14>,r2
+8c006e8e:	add	r1,r2
+8c006e90 <.LM4632>:
+8c006e90:	mov.l	@(48,r2),r0
+8c006e92:	cmp/eq	#1,r0
+8c006e94:	bf	8c006ea0 <.LM4634+0x6>
+8c006e96:	mov.w	8c006ec6 <.LM4646+0xc>,r0
+8c006e98:	add	r1,r0
+8c006e9a <.LM4634>:
+8c006e9a:	mov.b	@(13,r0),r0
+8c006e9c:	tst	r0,r0
+8c006e9e:	bt	8c006ea4 <.LM4634+0xa>
+8c006ea0:	bra	8c007032 <.LM4771>
+8c006ea2:	tst	r8,r8
+8c006ea4:	mov.l	8c006f00 <.LM4646+0x46>,r1
+8c006ea6:	jsr	@r1
+8c006ea8:	nop
+  ...
+8c007032 <.LM4771>:
+8c007032:	bf	8c007052 <.LM4775>
+8c007034 <.LM4772>:
+8c007034:	mov.l	@(20,r2),r1
+8c007036:	or	r11,r1
+8c007038:	tst	r1,r1
+8c00703a:	bt	8c007064 <.LM4777+0x6>
+8c00703c:	mov	r11,r0
+8c00703e:	add	#12,r15
+8c007040:	lds.l	@r15+,pr
+8c007042:	mov.l	@r15+,r14
+8c007044:	mov.l	@r15+,r13
+8c007046:	mov.l	@r15+,r12
+8c007048:	mov.l	@r15+,r11
+8c00704a:	mov.l	@r15+,r10
+8c00704c:	mov.l	@r15+,r9
+8c00704e:	rts
+8c007050:	mov.l	@r15+,r8
+8c007052 <.LM4775>:
+8c007052:	cmp/pz	r11
+8c007054:	bt.s	8c00703c <.LM4772+0x8>
+8c007056:	mov	#10,r1
+8c007058 <.LM4776>:
+8c007058:	cmp/hi	r1,r8
+8c00705a:	bt.s	8c007064 <.LM4777+0x6>
+8c00705c:	add	#-5,r8
+8c00705e <.LM4777>:
+8c00705e:	mov	#2,r1
+8c007060:	cmp/hi	r1,r8
+8c007062:	bt	8c007068 <.LM4778>
+8c007064:	bra	8c006ea4 <.LM4634+0xa>
+8c007066:	nop
+# 2. Roadsters (US, 1019) disc driver slot 1, the read request builder (PAL 1018: the same code at 8C0BBE86).
+8c0b5b06:	mov.l	r14,@-r15
+8c0b5b08:	mov.l	r13,@-r15
+8c0b5b0a:	sts.l	pr,@-r15
+8c0b5b0c:	add	#-20,r15
+8c0b5b0e:	mov	r15,r14
+8c0b5b10:	add	#4,r14
+8c0b5b12:	mov.l	r5,@r15
+8c0b5b14:	mov	r6,r13
+8c0b5b16:	mov	#0,r2
+8c0b5b18:	mov.l	0x8c0b5cec,r6
+8c0b5b1a:	mov	r14,r5
+8c0b5b1c:	mov	r7,r0
+8c0b5b1e:	cmp/eq	#1,r0
+8c0b5b20:	add	#8,r5
+8c0b5b22:	mov.l	r4,@r14
+8c0b5b24:	mov.l	@r15,r3
+8c0b5b26:	mov.l	r3,@(4,r14)
+8c0b5b28:	mov.l	r2,@(12,r14)
+8c0b5b2a:	bf.s	0x8c0b5b32
+8c0b5b2c:	and	r13,r6
+8c0b5b2e:	bra	0x8c0b5b3c
+8c0b5b30:	mov	#17,r4
+8c0b5b32:	tst	r7,r7
+8c0b5b34:	bf	0x8c0b5b40
+8c0b5b36:	mov.l	0x8c0b5cf0,r2
+8c0b5b38:	mov	#16,r4
+8c0b5b3a:	or	r2,r6
+8c0b5b3c:	bra	0x8c0b5b44
+8c0b5b3e:	mov.l	r6,@r5
+8c0b5b40:	bra	0x8c0b5b7c
+8c0b5b42:	mov	#-18,r0
+8c0b5b44:	mov.l	0x8c0b5cf4,r2
+8c0b5b46:	jsr	@r2
+8c0b5b48:	mov	r14,r5
+8c0b5b4a:	mov	r0,r14
+# 3. Roadsters (US) the library read: a 32-byte-aligned buffer takes 8C0A8FC4 (transfer mode from the handle), any other 8C0A8EEC (r7 = 0).
+8c0a8e6e:	mov.l	r10,@-r15
+8c0a8e70:	tst	r11,r3
+8c0a8e72:	mov.l	r9,@-r15
+8c0a8e74:	mov.l	r8,@-r15
+8c0a8e76:	sts.l	pr,@-r15
+8c0a8e78:	bf.s	0x8c0a8e80
+8c0a8e7a:	mov	#0,r4
+8c0a8e7c:	bra	0x8c0a8e82
+8c0a8e7e:	mov	#1,r9
+8c0a8e80:	mov	r4,r9
+8c0a8e82:	mov.w	0x8c0a8f3e,r10
+8c0a8e84:	mov.l	0x8c0a8f40,r8
+8c0a8e86:	bra	0x8c0a8ec2
+8c0a8e88:	mov	r4,r13
+8c0a8e8a:	mov	r9,r0
+8c0a8e8c:	cmp/eq	#1,r0
+8c0a8e8e:	bf	0x8c0a8e9c
+8c0a8e90:	mov	r12,r5
+8c0a8e92:	mov	r11,r6
+8c0a8e94:	bsr	0x8c0a8fc4
+8c0a8e96:	mov	r14,r4
+8c0a8e98:	bra	0x8c0a8ea4
+8c0a8e9a:	nop
+8c0a8e9c:	mov	r12,r5
+8c0a8e9e:	mov	r11,r6
+8c0a8ea0:	bsr	0x8c0a8eec
+8c0a8ea2:	mov	r14,r4
+8c0a8ea4:	mov	r0,r4
