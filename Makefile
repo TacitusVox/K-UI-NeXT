@@ -541,7 +541,7 @@ test: build/test-retail-gd-ce-vram build/test-retail-async-ce-vram
 test: build/test-retail-async-native-bounds build/test-retail-async-native-hybrid
 test: build/test-boot-volume build/ext4-boot build/boot-recovery build/test-boot-ui
 test: build/test-ata build/test-storage-policy build/test-sci-sd-bus build/test-retail-storage build/test-sci-sd-storage build/test-sci-async-probe build/test-sci-async-heartbeat build/test-sci-async-runtime build/test-sci-video-quiet
-test: build/test-storage-errors build/test-cd-audio build/test-network-probe build/test-network-connect build/test-menu-sound build/test-music-ogg build/test-capture-display build/test-viewport build/test-clock build/test-clock-platform build/test-music-thread build/test-recovery-checks build/test-wav-stream build/test-music-player build/test-startup-sound build/test-splash build/test-boot-stage1 build/test-gd-play build/test-network-app build/test-system-settings build/test-disc-identity build/test-wav build/test-music build/test-memory-app build/test-core build/test-capture-core build/test-timing build/test-disc build/test-options build/test-ui-rate build/test-known-dumps build/test-crc16 build/test-settings build/test-shell build/test-shell-font build/test-capture-adapter build/test-destination
+test: build/test-bench-adapter build/test-storage-errors build/test-cd-audio build/test-network-probe build/test-network-connect build/test-menu-sound build/test-music-ogg build/test-capture-display build/test-viewport build/test-clock build/test-clock-platform build/test-music-thread build/test-recovery-checks build/test-wav-stream build/test-music-player build/test-startup-sound build/test-splash build/test-boot-stage1 build/test-gd-play build/test-network-app build/test-system-settings build/test-disc-identity build/test-wav build/test-music build/test-memory-app build/test-core build/test-capture-core build/test-timing build/test-disc build/test-options build/test-ui-rate build/test-known-dumps build/test-crc16 build/test-settings build/test-shell build/test-shell-font build/test-capture-adapter build/test-destination
 	./build/test-vmu-lcd
 	./build/test-vmu-save-format
 	./build/test-storage-errors
@@ -666,6 +666,7 @@ test: build/test-storage-errors build/test-cd-audio build/test-network-probe bui
 	./build/test-shell
 	./build/test-shell-font
 	./build/test-capture-adapter
+	./build/test-bench-adapter
 	./build/test-capture-core
 	./build/test-capture-export
 	./build/test-timing
@@ -1141,7 +1142,7 @@ build/test-recovery-manifest: tests/test_recovery_manifest.c src/core/recovery_m
 
 # Shared capture policies and included helpers must also invalidate the host fixtures.
 build/test-options build/test-settings build/test-capture-core build/test-capture-display \
-build/capture-image build/bench-image build/test-capture-adapter: include/kui/capture_retry.h include/kui/capture_format.h
+build/capture-image build/bench-image build/test-capture-adapter build/test-bench-adapter: include/kui/capture_retry.h include/kui/capture_format.h
 build/test-capture-adapter: src/dreamcast/capture_dma.h
 build/capture-image build/bench-image build/test-capture-export: src/core/capture_export_internal.h
 build/test-legacy-import build/legacy-import-image build/saved-identity-image \
@@ -1187,6 +1188,10 @@ build/test-shell-font: tests/test_shell_font.c src/dreamcast/shell_font.c src/dr
 build/render-shell: $(DRIVE_CONTROLS) $(SALVAGE_DISPLAY) include/kui/games_selection.h include/kui/zso.h include/kui/game_launch_settings.h src/core/wifi_text.c include/kui/network_wifi.h $(STORAGE_TEST_MODEL) include/kui/storage_test.h include/kui/storage_error.h src/core/files_path.c include/kui/files.h include/kui/version.h src/core/clock.c src/apps/system_settings.c include/kui/system_settings.h src/core/destination.c src/core/data.c include/kui/destination.h tests/render_shell.c src/core/games_selection.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/shell.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/dreamcast/shell_art.inc src/dreamcast/shell_font_data.inc include/kui/shell.h include/kui/shell_font.h include/kui/game_ram_patches.h src/apps/splash_art.c include/kui/splash.h src/dreamcast/shell_art.inc
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(STORAGE_TEST_MODEL) src/core/wifi_text.c src/core/destination.c src/core/files_path.c src/core/data.c src/core/game_launch_settings.c src/core/game_ram_patches.c src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c src/core/theme.c src/core/shell.c src/core/clock.c src/dreamcast/shell_draw.c src/apps/splash_art.c third_party/miniz/miniz.c src/dreamcast/shell_font.c src/apps/system_settings.c src/core/salvage_display.c src/core/drive_controls.c tests/render_shell.c -o $@
+
+build/test-bench-adapter: tests/test_bench_adapter.c src/dreamcast/bench.c src/dreamcast/capture_dma.h src/dreamcast/platform.h include/kui/bench.h include/kui/capture.h include/kui/options.h include/kui/settings.h .deps/fatfs/source/ff.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/stubs -Isrc/dreamcast src/dreamcast/bench.c tests/test_bench_adapter.c -o $@
 
 build/test-capture-adapter: src/core/destination.c src/core/data.c include/kui/destination.h tests/test_capture_adapter.c src/dreamcast/capture.c src/dreamcast/platform.h include/kui/capture.h .deps/fatfs/source/ff.h
 	@mkdir -p $(@D)

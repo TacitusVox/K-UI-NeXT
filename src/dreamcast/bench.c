@@ -139,6 +139,14 @@ bool kui_options_refresh(void) {
     return ok;
 }
 
+/* A failed abort can leave the drive owning its buffer. A cancelled run
+ * or a skipped pipeline row must not hide that reset requirement. */
+static bool bench_drive_failed(void) {
+    if(!kui_disc_reset_required()) return false;
+    kui_log("BENCH failed: drive reset required. Restart the console.");
+    return true;
+}
+
 enum kui_bench_result kui_bench_start(void) {
     if(!kui_options_refresh()) {
         kui_log("Bench refused: bench.cfg rejected or SD unavailable; see lines above");
@@ -147,6 +155,7 @@ enum kui_bench_result kui_bench_start(void) {
     struct kui_toc sessions[2];
     kui_disc_timing_reset();
     bool disc = kui_disc_prepare(sessions);
+    if(bench_drive_failed()) return KUI_BENCH_FAILED;
     if(disc) kui_disc_timing_phase(NULL, true);   /* single-read capture policy */
     else kui_log("No readable disc; hash and SD benches will still run");
     /* Say so before a long run measures the wrong thing (see kui_bench_fad_note). */
@@ -177,5 +186,5 @@ enum kui_bench_result kui_bench_start(void) {
     /* Prints the OPTICAL capture subtimers (submit/poll/wait) for the bench
      * reads, the same breakdown a capture report shows. */
     if(disc) kui_disc_timing_report();
-    return result;
+    return bench_drive_failed()?KUI_BENCH_FAILED:result;
 }
