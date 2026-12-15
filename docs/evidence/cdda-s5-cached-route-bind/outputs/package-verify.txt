@@ -1,0 +1,52 @@
+# extract KUI-CD-Music-s5bind-14DEC2026-2223-CST-5e555cf70a86-713ffc33dbcf.zip (6206041 bytes, SHA-256 5d3a9b480a8958303bfab5eeff408f338c97538eacc53d1c19c12471eead0155) into a fresh folder
+./CONTROL/KUI/apps/games/retail-native-cdda.kui
+./INVENTORY.json
+./KUI/SURVEY/STREAM.TXT
+./KUI/apps/games/retail-native-cdda.kui
+./KUI/boot.kui
+./KUI/runtime.kui
+./README.txt
+./SHA256SUMS.txt
+README.txt: OK
+INVENTORY.json: OK
+KUI/boot.kui: OK
+KUI/runtime.kui: OK
+KUI/apps/games/retail-native-cdda.kui: OK
+KUI/SURVEY/STREAM.TXT: OK
+CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+files: 8; listed in SHA256SUMS.txt: 7 (+ itself)
+== runtime_package verify KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "713ffc33dbcf",
+  "payload_bytes": 376980,
+  "memory_bytes": 376980,
+  "crc32": "e9cbd75c"
+}
+== runtime_package verify CONTROL/KUI/apps/games/retail-native-cdda.kui
+{
+  "format": 1,
+  "build": "84b6a23bde6c",
+  "payload_bytes": 376328,
+  "memory_bytes": 376328,
+  "crc32": "cb34bb0a"
+}
+== runtime_package verify KUI/runtime.kui
+{
+  "format": 1,
+  "build": "5e555cf70a86",
+  "payload_bytes": 3906140,
+  "memory_bytes": 8273892,
+  "crc32": "3a558ca4"
+}
+== runtime_package verify KUI/boot.kui
+{
+  "format": 1,
+  "build": "5e555cf70a86",
+  "payload_bytes": 3906140,
+  "memory_bytes": 8273892,
+  "crc32": "3a558ca4"
+}
+KUI/boot.kui = KUI/runtime.kui
+KUI/boot.kui and KUI/runtime.kui equal S2 archive members byte for byte: True
+model names in the text files: 0

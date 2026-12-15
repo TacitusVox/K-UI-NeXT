@@ -1,0 +1,6 @@
+# K-UI's answers: route_run.sh (SDP=1) on the 426, read in place. K-UI tree: git archive of 5e555cf70a8619f00022b39572f2930b7155dd7c; extra switches: -DKUI_NATIVE_ZERO_TAIL_MARKS=1.
+# Modules: S1's run 84b6a23bde6c cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc; new 74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369
+== A: S1's route E (K-UI 24e67e824a4c, reader 84b6a23bde6c); B: K-UI 5e555cf70a86, the new reader
+  A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+  rows differing 0

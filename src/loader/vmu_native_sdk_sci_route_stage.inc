@@ -42,6 +42,25 @@ static bool native_sdk_sci_route_disjoint(uint32_t vbr,uint32_t payload) {
 }
 #endif
 
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+#if !KUI_NATIVE_LATE_ROUTE || !KUI_NATIVE_SDK_SCI_STRUCTURAL
+#error "The cached route bind caches the late route's searches (docs/cdda-s5-cached-route-bind-spec.md 3.3)"
+#endif
+/* docs/cdda-s5-cached-route-bind-spec.md 3.3: the discovery's nine arguments
+ * as the scope's four. The three values and the plan sit in one 44-byte
+ * object the scope bounds; the callback is the stage's own RAM read. */
+#include "kui/native_sdk_sci_family.h"
+struct native_route_discover_io {uint32_t vbr,sr,callback;struct kui_native_sdk_sci_route_plan plan;};
+_Static_assert(sizeof(struct native_route_discover_io)==44u,"the discovery scope bounds 44 bytes");
+int kui_native_heap_cached_route_discover(const void *,size_t,uint32_t,struct native_route_discover_io *);
+int kui_native_heap_cached_sdk_family(const void *,size_t,uint32_t,struct kui_native_sdk_sci_family *);
+int kui_native_heap_route_discover_leaf(const void *,size_t,uint32_t,struct native_route_discover_io *);
+int __attribute__((noipa)) kui_native_heap_route_discover_leaf(const void *image,size_t bytes,uint32_t load,
+    struct native_route_discover_io *io) {
+    return kui_native_sdk_sci_route_discover(image,bytes,load,io->vbr,io->sr,io->callback,
+        native_read,NULL,&io->plan);
+}
+#endif
 #if KUI_NATIVE_LATE_ROUTE
 #if !KUI_NATIVE_SDK_SCI_STRUCTURAL || !KUI_TOY_ROUTE_REBIND
 #error "The waiting route needs the structural route and the front page's re-bind (TOY_ROUTE_REBIND=1)"
@@ -70,7 +89,13 @@ static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_re
     uint32_t address,uint32_t vbr) {
     const uint32_t load=KUI_RETAIL_EXEC_ADDRESS;
     struct kui_native_sdk_sci_family f;
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+    /* docs/cdda-s5-cached-route-bind-spec.md 3.3: the same image-only finder in
+     * the heap call's guarded cache scope. */
+    const bool found=kui_native_heap_cached_sdk_family((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
+#else
     const bool found=kui_native_sdk_sci_family_find((const void *)(uintptr_t)load,exec_bytes,load,&f)==1;
+#endif
     const uint32_t detail=kui_native_sdk_sci_late_wait(r->vector100,r->vector600,address,vbr,
         found?&f:NULL,load,exec_bytes);
     if(detail)native_report(10u,detail);
@@ -81,6 +106,10 @@ static void __attribute__((noipa)) native_sdk_sci_route_wait(kui_retail_async_re
 static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
 #if KUI_NATIVE_COLD_PROGRESS_STAGE
     retail_display_line("COLD 40 SDK ROUTE BIND BEGIN");
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+    /* docs/cdda-s5-cached-route-bind-spec.md 3.6: the CCR the scopes will read. */
+    retail_display_hex("COLD 40 CCR",native_word(UINT32_C(0xff00001c)));
+#endif
 #endif
     struct kui_native_sdk_sci_runtime_exports exports;
     uint32_t descriptor,sr,vbr;
@@ -142,9 +171,20 @@ static void __attribute__((noipa)) native_sdk_sci_route_bind(uint32_t payload) {
 #if KUI_NATIVE_LATE_ROUTE
     const bool unknown=admitted==0;
 #endif
+#if KUI_NATIVE_CACHED_ROUTE_BIND
+    /* docs/cdda-s5-cached-route-bind-spec.md 3.3: the same discovery, through
+     * the heap call's guarded cache scope; its plan is copied out after. */
+    if(admitted==0) {
+        struct native_route_discover_io io={.vbr=vbr,.sr=sr,.callback=exports.callback};
+        admitted=kui_native_heap_cached_route_discover((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+            exec_bytes,KUI_RETAIL_EXEC_ADDRESS,&io);
+        plan=io.plan;
+    }
+#else
     if(admitted==0)admitted=kui_native_sdk_sci_route_discover(
         (const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,exec_bytes,KUI_RETAIL_EXEC_ADDRESS,
         vbr,sr,exports.callback,native_read,NULL,&plan);
+#endif
 #endif
 #if KUI_NATIVE_LATE_ROUTE
     /* Only an identity the exact owners do not know, which the structural

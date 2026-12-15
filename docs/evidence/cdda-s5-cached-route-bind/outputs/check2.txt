@@ -1,0 +1,36 @@
+generated header game_stack_symbols.h from build/s5-new: d5995088ba96fe24
+generated header hook_putback_symbols.h from build/s5-new: c7404145119098f3
+generated header vmu_maple_observe_symbols.h from build/s5-new: ea21c9863d56015f
+generated header vmu_maple_observe_legacy_symbols.h from build/s5-new: b71c9e7b7bfcef00
+generated header smash_menu_return_symbols.h from build/smash-native-menu: df4bba9729644d29
+generated header disc_vmu_worker_symbols.h from build/disc-vmu: a855570b921c38b6
+# check 2: new f45cecf8816a (worktree changes 0), base 177618d048e7
+recipes.sh dry runs at the new tree: 30 recipes; equal to the spec's outputs/recipes.txt: yes
+compile lines (sh-elf-gcc and kos-cc, .c and .S, all recipes, unique): 2172; with the new switch: 0
+units: 2172; equal 2145; fail alike in both trees 27; different 0; units that open a changed file: 18
+units that open a changed file (source, count of compile lines, result):
+  2 src/loader/disc_vmu_stage_asm.S opens equal
+  11 src/loader/retail_stage.S opens equal
+  5 src/loader/vmu_native_heap_probe_stage.c opens equal
+PASS preprocessed without the switch: equal to the base's in every unit that preprocesses
+units that fail alike (both trees, same message):
+  1 build/dc/kos-bba.c - fails alike: cc1: fatal error: build/dc/kos-bba.c: No such file or directory
+  1 build/dc/kos-modem-irq.c - fails alike: cc1: fatal error: build/dc/kos-modem-irq.c: No such file or directory
+  1 build/dc/kos-ppp-net.c - fails alike: cc1: fatal error: build/dc/kos-ppp-net.c: No such file or directory
+  1 build/dc/kos-ppp-session.c - fails alike: cc1: fatal error: build/dc/kos-ppp-session.c: No such file or directory
+  1 build/dc/kos-tcp.c - fails alike: cc1: fatal error: build/dc/kos-tcp.c: No such file or directory
+  1 src/apps/boot_splash.c - fails alike: src/apps/boot_splash.c:5:10: fatal error: ../../build/boot_splash_art.inc: No such file or directory
+  1 src/apps/splash.c - fails alike: src/apps/splash.c:7:10: fatal error: ../../build/splash_art.inc: No such file or directory
+  1 src/apps/startup_sound.c - fails alike: src/apps/startup_sound.c:9:10: fatal error: ../../build/startup_ogg.inc: No such file or directory
+  1 src/core/media_tls.c - fails alike: src/core/media_tls.c:9:10: fatal error: media_tls_roots.h: No such file or directory
+  1 src/loader/mdk2_cdda_stage.c - fails alike: src/loader/mdk2_cdda_stage.c:20:10: fatal error: toy_pilot_resident_symbols.h: No such file or directory
+  1 src/loader/retail_async.c - fails alike: src/loader/retail_async.c:15:10: fatal error: smash_menu_handoff_symbols.h: No such file or directory
+  2 src/loader/retail_resident.c - fails alike: In file included from src/loader/retail_resident.c:1712:
+  2 src/loader/retail_stage.S - fails alike: src/loader/retail_stage.S:56:10: fatal error: vc2_ce_vmu_symbols.h: No such file or directory
+  1 src/loader/retail_stage.c - fails alike: In file included from src/loader/retail_stage.c:549:
+  2 src/loader/retail_stage.c - fails alike: In file included from src/loader/retail_stage.c:568:
+  1 src/loader/retail_stage.c - fails alike: In file included from src/loader/retail_stage.c:581:
+  2 src/loader/toy_loader_data_probe.c - fails alike: src/loader/toy_loader_data_probe.c:37:10: fatal error: toy_pilot_resident_symbols.h: No such file or directory
+  2 src/loader/toy_pilot_gd.c - fails alike: src/loader/toy_pilot_gd.c:12:10: fatal error: toy_pilot_resident_symbols.h: No such file or directory
+  2 src/loader/toy_pilot_stage.c - fails alike: src/loader/toy_pilot_stage.c:20:10: fatal error: toy_pilot_resident_symbols.h: No such file or directory
+  2 src/loader/toy_pilot_worker.c - fails alike: src/loader/toy_pilot_worker.c:11:10: fatal error: toy_pilot_resident_symbols.h: No such file or directory

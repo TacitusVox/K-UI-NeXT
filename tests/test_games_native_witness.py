@@ -286,6 +286,17 @@ def main():
     assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_CACHED_ZERO_TAIL=1", path.read_text(), flags=re.M)
             for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_CACHED_ZERO_TAIL" in path.read_text()} == \
         {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
+    # Fix S5 (docs/cdda-s5-cached-route-bind-spec.md 3.4): KUI_NATIVE_CACHED_ROUTE_BIND
+    # is set only by the CD music reader's recipe flag TOY_ROUTE_BIND_CACHED, on
+    # the toy suite's two flag lines, which needs TOY_LATE_ROUTE=1 and
+    # TOY_ZERO_TAIL_CACHED=1; in no other makefile and on no K-UI object.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_CACHED_ROUTE_BIND=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_CACHED_ROUTE_BIND" in path.read_text()} == \
+        {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
+    flag = toy[toy.index("ifeq ($(TOY_ROUTE_BIND_CACHED),1)"):]
+    flag = flag[:flag.index("else ifneq ($(TOY_ROUTE_BIND_CACHED),0)")]
+    assert "ifneq ($(TOY_LATE_ROUTE),1)" in flag and "ifneq ($(TOY_ZERO_TAIL_CACHED),1)" in flag
+    assert flag.index("ifneq ($(TOY_ZERO_TAIL_CACHED),1)") < flag.index("NATIVE_FLAGS += -DKUI_NATIVE_CACHED_ROUTE_BIND=1")
     # Fix S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): KUI_NATIVE_ZERO_TAIL_MARKS
     # is set on one line of Makefile.dc, for K-UI's two objects (the rows, the
     # launch check), in no other makefile and by no reader recipe.

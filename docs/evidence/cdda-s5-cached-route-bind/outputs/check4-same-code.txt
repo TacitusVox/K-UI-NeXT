@@ -1,0 +1,15 @@
+# same_code.py (the S5 spec's evidence, unchanged): S1's reader 84b6a23bde6c (build/s5-off, switch off at commit 2) against the new reader 713ffc33dbcf (build/s5-new, commit 2)
+_kui_native_sdk_sci_route_discover: 3780 bytes at 8ce210e8 -> 8ce21160; SAME CODE, 66 relocated words
+_kui_native_sdk_sci_family_find: 2588 bytes at 8ce2339c -> 8ce23414; SAME CODE, 47 relocated words
+_native_read: 84 bytes at 8ce0045c -> 8ce0045c; SAME CODE, 0 relocated words
+_kui_sha256_init: 84 bytes at 8ce0b468 -> 8ce0b4e0; SAME CODE, 1 relocated words
+_kui_sha256_update: 516 bytes at 8ce0b4bc -> 8ce0b534; SAME CODE, 2 relocated words
+_kui_sha256_digest: 224 bytes at 8ce0b6c0 -> 8ce0b738; SAME CODE, 4 relocated words
+_kui_native_sdk_sci_route_admit: 796 bytes at 8ce20dcc -> 8ce20e44; SAME CODE, 14 relocated words
+_native_sdk_sci_route_wait: 436 bytes at 8ce0215c -> 8ce0215c; 1 words differ otherwise
+_native_sdk_sci_route_wait, word by word:
+  8ce022dc: 8ce2339c -> 8ce24460  the call literal: _kui_native_sdk_sci_family_find (8ce2339c) -> _kui_native_heap_cached_sdk_family (8ce24460)
+  8ce022e4: 8ceaa960 -> 8ceaabe0  relocated (carried by _exec_bytes)
+  8ce02304: 8ce0b0d8 -> 8ce0b150  relocated (carried by _retail_display_line)
+  8ce02308: 8ce3d060 -> 8ce3d2e0  relocated (carried by __native_resolution_cache_seed_end)
+PASS the wait differs from 84b6a23bde6c only in its call literal, apart from relocated words

@@ -1,0 +1,6 @@
+records 195; the same record and the same stage answers at 8CED8228 and 8CED84A8: 195; differ: 0
+at 8CED84A8, replay true: 195
+at 8CED84A8, release_head true: 195
+at 8CED84A8, coherence true: 195
+at 8CED84A8, placed true: 195
+the 8CED8228 rows against S1's check 6 rows at 8CED8228 (reader 84b6a23bde6c): 195 of 195 the same record and answers; ids equal: True

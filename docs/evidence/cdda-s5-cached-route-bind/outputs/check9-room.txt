@@ -1,0 +1,30 @@
+== s5-off: reader 376392 bytes, SHA-256 cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc
+   stage.bin 368136; front page 2236 of 4096
+   .text      149776 at 8CE00060
+   .rodata    139524 at 8CE24980
+   .bss       517128 at 8CE59E20
+   stage end 8CED8228; room below 8CF00000: 163288 bytes
+== s5-new: reader 377044 bytes, SHA-256 74aeedcafe33e88598fbf294e4dd2081b4194f4d17e3ae1764236f8f4a15f369
+   stage.bin 368788; front page 2236 of 4096
+   .text      150416 at 8CE00060
+   .rodata    139536 at 8CE24C00
+   .bss       517128 at 8CE5A0A0
+   stage end 8CED84A8; room below 8CF00000: 162648 bytes
+stage.bin growth: 652 bytes
+native-worker.bin: 52992 bytes, equal with the label replaced
+native-ra-aux.bin: 30656 bytes, byte-identical
+resident-sci.bin: 15868 bytes, equal with the label replaced
+resident-legacy.bin: 15124 bytes, equal with the label replaced
+new or changed stage functions (S5 build):
+   00000001 A __kui_native_heap_cached_route_discover
+   00000001 A __kui_native_heap_cached_sdk_family
+   8ce24350 00000110 T _kui_native_heap_cached_route_discover
+   8ce24460 00000110 T _kui_native_heap_cached_sdk_family
+   8ce07764 00000030 T _kui_native_heap_route_discover_leaf
+   8ce03e34 00000478 t _native_sdk_sci_route_bind
+   8ce0215c 000001b4 t _native_sdk_sci_route_wait
+the same in the S1 build:
+   8ce03e34 00000430 t _native_sdk_sci_route_bind
+   8ce0215c 000001b4 t _native_sdk_sci_route_wait
+stop rule (3.7): stage growth 652 bytes: within the 768-byte stop
+low hook .text.vmu_observe_boot: byte-identical (320 bytes)
