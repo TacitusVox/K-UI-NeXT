@@ -1,0 +1,4 @@
+# check 2: compile lines carrying -DKUI_NATIVE_ZERO_TAIL_MARKS=1 (commit 1, switch on; the commit 2 delivery build's are in outputs/gui/switch-reach.log)
+c1-on: 2 line(s) -c src/core/vmu_native_heap.c -c src/apps/games_retail.c 
+c1-off: 0 line(s) 
+c2-off: 0 line(s) 

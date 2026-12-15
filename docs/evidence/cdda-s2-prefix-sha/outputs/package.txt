@@ -1,0 +1,27 @@
+<zip folder>/STREAM.TXT: 100 slots, 154112 bytes, ID F553685B097F0E104CCD912D1DB3638C
+KUI-S2-prefixsha-14DEC2026-2022-CST-5e555cf70a86.zip 11503274 34eb352c37cce18356c0ef469666dc236f7ffa35ee6d7c86432c97bf80bdbd13
+{
+ "gui": {
+  "bytes": 3906204,
+  "sha256": "f1b41de771524c66cb91f1adf915ff41e617e3fedbcc5966cf66f7b8ad9717ad",
+  "format": 1,
+  "build": "5e555cf70a86",
+  "payload_bytes": 3906140,
+  "memory_bytes": 8273892,
+  "crc32": "3a558ca4"
+ },
+ "control_gui": {
+  "bytes": 3897980,
+  "sha256": "ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c",
+  "format": 1,
+  "build": "24e67e824a4c",
+  "payload_bytes": 3897916,
+  "memory_bytes": 8265668,
+  "crc32": "ae031f93"
+ },
+ "stream": {
+  "bytes": 154112,
+  "sha256": "6e0c5fa7adc7d2432d3ba78953411ba79656b96c3f3c9fa20e17914ef6cb9c4e",
+  "id": "F553685B097F0E104CCD912D1DB3638C"
+ }
+}

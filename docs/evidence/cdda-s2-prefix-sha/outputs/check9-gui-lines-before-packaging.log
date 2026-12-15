@@ -1,0 +1,7 @@
+# check 9: python3 tools/check_gui_lines.py again before packaging, at 5e555cf7, 14 Dec 2026 20:22 CST
+ok    main                                 12bda8fa3a1c contained
+docs  claude/hopeful-franklin-iw92h9       d366feb43251 K-UI launch preparation on the CD music route: diagnosis (docs and host counts o
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+WARN  claude/hopeful-franklin-iw92h9: only 1 docs commit(s) missing
+PASS K-UI build 5e555cf70a86 contains every active line of docs/gui-lines.json
+rc 0
