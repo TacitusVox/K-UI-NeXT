@@ -15,6 +15,9 @@
 const volatile uint32_t kui_smash_launch_timing_profile[4] __attribute__((used))={
     UINT32_C(0x5349554b),UINT32_C(0x31544955),1u,16u};
 enum { REPORT_BYTES=8192 };
+/* Each save appends one complete, self-checking block. A file that would
+ * pass this size starts fresh, so a long series of launches stays bounded. */
+#define REPORT_FILE_CAP (UINT32_C(256)*1024u)
 struct sample {uint64_t ms;struct kui_smash_phase_stamp clock;};
 struct account {
     uint64_t ms,cycles,cpu_ms;
@@ -56,7 +59,8 @@ static const char *const metrics[KUI_SMASH_UI_METRICS]={
     "outer_capsule_bytes","child_capsule_bytes","outer_capsule_crc32","child_capsule_crc32",
     "native_profile_flags","module_crc32","module_bytes","executable_source_bytes",
     "executable_sha256_bytes","program_bytes","source_read_callbacks","source_read_bytes","source_seeks",
-    "history_read_calls","history_read_bytes","verify_batch_bytes","raw_sessions","raw_blocks"};
+    "history_read_calls","history_read_bytes","verify_batch_bytes","raw_sessions","raw_blocks",
+    "scan_index_entries","gmcache_skipped"};
 void kui_smash_launch_timing_clock(uint64_t (*read)(void *),void *context) {
     test_clock=read;test_context=context;
 }
@@ -255,13 +259,19 @@ bool kui_smash_launch_timing_save_mounted(kui_log_fn log,kui_cancel_fn cancel) {
     char *text=malloc(REPORT_BYTES);if(!text)return false;
     size_t bytes=kui_smash_launch_timing_format(text,REPORT_BYTES);bool ok=false;FIL file;
     const char *path=timing.native?KUI_NATIVE_LAUNCH_TIMING_PATH:KUI_SMASH_LAUNCH_TIMING_PATH;
-    if(!bytes || f_open(&file,path,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK)goto done;
-    UINT got=0u;ok=!cancel() && f_write(&file,text,(UINT)bytes,&got)==FR_OK && got==bytes;
+    if(!bytes || f_open(&file,path,FA_WRITE|FA_OPEN_APPEND)!=FR_OK)goto done;
+    FSIZE_t old=f_size(&file);
+    if(old>REPORT_FILE_CAP || bytes>REPORT_FILE_CAP-old) {
+        if(f_close(&file)!=FR_OK || f_open(&file,path,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK)goto done;
+        old=0u;
+    }
+    UINT got=0u;ok=f_tell(&file)==old && !cancel() && f_write(&file,text,(UINT)bytes,&got)==FR_OK && got==bytes;
     if(ok)ok=f_sync(&file)==FR_OK;
     if(f_close(&file)!=FR_OK)ok=false;
     if(!ok || cancel()) {ok=false;goto done;}
     if(f_open(&file,path,FA_READ)!=FR_OK) {ok=false;goto done;}
-    ok=f_size(&file)==bytes;uint8_t check[512];
+    /* Only the appended bytes are read back. */
+    ok=f_size(&file)==old+bytes && f_lseek(&file,old)==FR_OK && f_tell(&file)==old;uint8_t check[512];
     for(size_t at=0u;ok && at<bytes;) {
         UINT take=bytes-at>sizeof(check)?sizeof(check):(UINT)(bytes-at);got=0u;
         ok=!cancel() && f_read(&file,check,take,&got)==FR_OK && got==take && !memcmp(check,text+at,take);at+=take;

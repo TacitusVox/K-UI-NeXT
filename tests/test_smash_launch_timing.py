@@ -58,7 +58,9 @@ def audit():
         'checks': ['native-route gating', 'controller timestamp', 'non-overlapping major sum',
                    'nested spans excluded from major sum', 'unavailable hardware clock labels',
                    'report I/O excluded', 'mounted writer owns no mount/connect', 'CRC/readback',
-                   'failure/cancellation/unsafe-destination suppression', 'short I/O and sync failures'],
+                   'failure/cancellation/unsafe-destination suppression', 'short I/O and sync failures',
+                   'append after earlier blocks', 'appended bytes read back', '256 KiB cap starts fresh',
+                   'each block keeps its crc32'],
         'source_sha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in INPUTS},
         'measured_console_time': False,
     }
