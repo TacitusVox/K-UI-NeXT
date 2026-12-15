@@ -165,3 +165,10 @@ control changes: stop and compare against `713ffc33dbcf`.
    426 sweep, more cost)? Recommended: the README note.
 3. Run the console round, or accept on host checks alone (S5 spec 12 left
    that to the owner)?
+
+## Decision (15 December 2026)
+
+The owner: "Installed pair is it". No build. The installed K-UI `58dc682931a2` with reader `713ffc33dbcf` is
+recorded as the combined build in [accepted-progress.md](accepted-progress.md). Round 2b's reader switch stays
+off; Cool Boarders 169 stays refused.
+

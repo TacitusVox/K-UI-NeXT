@@ -128,6 +128,16 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## The combined build: the installed pair K-UI 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
+
+The combining spec ([cdda-combining-build-spec.md](cdda-combining-build-spec.md)) found [code] [record] that
+this pair already carries every accepted piece: F-1 later kinds rounds 1, 1b, 2 and 3; A1, S1 and S5 in the
+reader; S2 and the launch-preparation speed-up in K-UI. Left out: round 2b's reader switch `TOY_HEAP_DIRECT`
+(delivered, not accepted; it would admit Cool Boarders Burrrn 169 and readmit the shelved Roadsters) and the
+shelved sound-memory read. The owner: "Installed pair is it". **K-UI `58dc682931a2` with the CD music reader
+`713ffc33dbcf` (and the CART reader `be05b52800ec` retained) is the combined build.** Nothing was built; no
+console run beyond the accepted rounds'. Cool Boarders 169 stays refused.
+
 ## K-UI launch-preparation speed-up (scan index, K2, appended timing file) on the console 15 December, 58dc682931a2 with the CD music reader 713ffc33dbcf, 2026-12-15
 
 Seven first launches, no video, timed by `launch-timing.txt`
