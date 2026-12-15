@@ -1,6 +1,6 @@
 {
   "schema": "kui.toy-switch-production-text.v1",
-  "source": "The merge of the two lines of 22 Nov 2026: this branch (Main 4441e92 with the owner's Test 83 reader and GUI lines, recorded as: Main 776c9259 (origin/main on 16 Nov 2026), the production text before the Toy test sources were merged; include/kui/retail_loader_layout.h, src/loader/retail_async.c, retail_display.c, retail_resident.S, retail_resident.c, retail_stage.c and sci_sd_bus.c as Main 4441e92 has them (20 Nov 2026), with the Windows CE data probe's text of a257f13 and c25e9f5; src/core/wce_probe_fat.c as Main 4441e92 has it) and claude/great-darwin-yjmgfi at b616e2db (Main 776c9259 (origin/main on 16 Nov 2026), the production text before the Toy test sources were merged; then the reviewed WinCE data probe hunks (KUI_WCE_PROBE, a257f13e and c25e9f5e); then the reviewed CE VRAM stream admission (KUI_RETAIL_CE_VRAM_DMA); then the reviewed generic WinCE reader switches (KUI_CE_SLOW_WINDOW, KUI_CE_SLOW_ADAPT, KUI_CE_POOL_KIB, KUI_CE_READAHEAD)). Four sources were changed in production by both lines (include/kui/retail_loader_layout.h, src/loader/retail_resident.S, retail_resident.c, retail_stage.c); their production text is the clean three-way union of both lines' changes. Then the Windows CE line to 83becb53 (22 Nov 2026): src/loader/retail_stage.c gains its KUI_ARMADA_CE_BOOT2_SCRATCH block, the clean union again. Then the Windows CE line to b7c92e0c (22 Nov 2026), which records the same retail_stage.c changes (9e89e778's kernel records and KUI_ARMADA_CE_BOOT2_SCRATCH) for that line alone; no shared source changes, so the union's fingerprints stand. Then the Windows CE line to 949be408 (22 Nov 2026): Virtua Cop 2's CD music reader keeps a 1 KiB stack (KUI_ARMADA_CE_STREAM_SMALL_STACK in include/kui/retail_loader_layout.h, a marker in src/loader/retail_resident.S, 0414c2d0) and takes video-memory stream pieces (949be408); both sources are the clean union again, recorded with --write. Then Main to 603c53e9 (22 Nov 2026), the Windows CE line's head fast-forwarded into Main: 1ac6f424 moves the small-stack #error in include/kui/retail_loader_layout.h ahead of its profile chain; the clean union again, recorded with --write.",
+  "source": "The merge of the two lines of 22 Nov 2026: this branch (Main 4441e92 with the owner's Test 83 reader and GUI lines, recorded as: Main 776c9259 (origin/main on 16 Nov 2026), the production text before the Toy test sources were merged; include/kui/retail_loader_layout.h, src/loader/retail_async.c, retail_display.c, retail_resident.S, retail_resident.c, retail_stage.c and sci_sd_bus.c as Main 4441e92 has them (20 Nov 2026), with the Windows CE data probe's text of a257f13 and c25e9f5; src/core/wce_probe_fat.c as Main 4441e92 has it) and claude/great-darwin-yjmgfi at b616e2db (Main 776c9259 (origin/main on 16 Nov 2026), the production text before the Toy test sources were merged; then the reviewed WinCE data probe hunks (KUI_WCE_PROBE, a257f13e and c25e9f5e); then the reviewed CE VRAM stream admission (KUI_RETAIL_CE_VRAM_DMA); then the reviewed generic WinCE reader switches (KUI_CE_SLOW_WINDOW, KUI_CE_SLOW_ADAPT, KUI_CE_POOL_KIB, KUI_CE_READAHEAD)). Four sources were changed in production by both lines (include/kui/retail_loader_layout.h, src/loader/retail_resident.S, retail_resident.c, retail_stage.c); their production text is the clean three-way union of both lines' changes. Then the Windows CE line to 83becb53 (22 Nov 2026): src/loader/retail_stage.c gains its KUI_ARMADA_CE_BOOT2_SCRATCH block, the clean union again. Then the Windows CE line to b7c92e0c (22 Nov 2026), which records the same retail_stage.c changes (9e89e778's kernel records and KUI_ARMADA_CE_BOOT2_SCRATCH) for that line alone; no shared source changes, so the union's fingerprints stand. Then the Windows CE line to 949be408 (22 Nov 2026): Virtua Cop 2's CD music reader keeps a 1 KiB stack (KUI_ARMADA_CE_STREAM_SMALL_STACK in include/kui/retail_loader_layout.h, a marker in src/loader/retail_resident.S, 0414c2d0) and takes video-memory stream pieces (949be408); both sources are the clean union again, recorded with --write. Then Main to 603c53e9 (22 Nov 2026), the Windows CE line's head fast-forwarded into Main: 1ac6f424 moves the small-stack #error in include/kui/retail_loader_layout.h ahead of its profile chain; the clean union again, recorded with --write. The six affected fingerprints match the VGA merge at 43d9c8be (28 Nov 2026). Reviewed through Main 2a1679b4 (11 Dec 2026): retail_resident.c gains the LOW RAM map, retail_stage.c gains startup policies, stage placement and low-memory handling. The VMU header, heap probe, passive worker and passive stage gain stack and heap handling, hook restoration, heap and driver restart support and syMalloc 2.01 support. Recorded these six with --write after resolving the Toy exit-stack and pool-watch diagnostics off.",
   "files": {
     "include/kui/hash.h": {
       "mode": "code",
@@ -24,7 +24,7 @@
     },
     "include/kui/vmu_native_passive.h": {
       "mode": "code",
-      "sha256": "8b7d107044787eb4501f28809df90032a7e2cea6fcc5cebaace22f34c369d10e"
+      "sha256": "81f2f2d112cb1c0c4eb0090f815a6c9b5ebdf02ffb6913be313164dd6aa10d59"
     },
     "src/core/hash.c": {
       "mode": "code",
@@ -76,11 +76,11 @@
     },
     "src/loader/retail_resident.c": {
       "mode": "code",
-      "sha256": "914d1ce8ba1e15c5334f2a74473e7e1256f40904d15c1999e59c6a260b17df70"
+      "sha256": "6abd0ab951d7bb75b4e41a3b896a79cf956357418178077069767d04856ecf38"
     },
     "src/loader/retail_stage.c": {
       "mode": "code",
-      "sha256": "6971afbf014494302670f8ee8e6fa852cb628864996ef5cac1554b467c04953f"
+      "sha256": "13f853d9e68d6119e52b9af03fd22fe0dc3b2f9f409ec5605ea7340f8b156aac"
     },
     "src/loader/sci_sd_bus.c": {
       "mode": "code",
@@ -104,15 +104,15 @@
     },
     "src/loader/vmu_native_heap_probe_stage.c": {
       "mode": "code",
-      "sha256": "bb4d4ac512de22d4041b6c244b91fdca41136e9d263f7a25f6166062a8edfed9"
+      "sha256": "43cd37ef80d2226c8bfc04cc5909b282afe06ef159213dbe43a26b9331c4ddc2"
     },
     "src/loader/vmu_native_passive.c": {
       "mode": "code",
-      "sha256": "c5ffc1ba5d3d4bcf37cb48b51b06d9e7c8d6a8261eed248e88b71bc94b24150f"
+      "sha256": "6880faf7297534541f14503f3890c60bada442f73e7e757129d99a0a1e9f666a"
     },
     "src/loader/vmu_native_passive_stage.inc": {
       "mode": "code",
-      "sha256": "40bbd2f1f067b939189f22e9034c306b305ff5f7850087d466af3e3ac65bf2c9"
+      "sha256": "227049b707ea58022e610e942ae5d7b4160d4ba67e4bb206bfa89325961ec142"
     },
     "src/loader/vmu_native_readahead_stage.inc": {
       "mode": "code",

@@ -118,7 +118,7 @@ def request(port, target="/", method="GET", partial=False):
     return code, headers, body
 
 
-def trial(image, mode):
+def trial(image, mode, stage_alias, file_alias):
     original = digest(image)
     port = free_port()
     service = Server(image, port, mode)
@@ -137,8 +137,17 @@ def trial(image, mode):
         assert code == 200 and not body and int(headers["Content-Length"]) == len(expected)
         code, _, body = request(port, "/reports/")
         assert code == 200 and b"REPORT-000001" in body and b".part" not in body
+        assert b"/reports/hidden/" not in body and b"/reports/system/" not in body and b"private.txtdata" not in body
         code, _, body = request(port, "/reports/REPORT-000001/manifest.json")
         assert code == 200 and body == b'{"complete":true}\n'
+        assert request(port, "/reports/report-000001/MANIFEST.JSON")[2] == body
+        assert request(port, "/reports/real~1.txt")[2] == b"literal tilde\n"
+        for path in (f"/reports/{stage_alias}/", f"/reports/{stage_alias.lower()}/log.txt",
+                     f"/reports/{file_alias}", "/reports/hidden/log.txt", "/reports/system/log.txt"):
+            for method in ("GET", "HEAD"):
+                code, headers, body = request(port, path, method)
+                assert code == 403 and "Content-Disposition" not in headers, (method, path, code)
+                assert b"not published" not in body and b"unsupported report" not in body
         code, _, body = request(port, "/saves/Card.vmd")
         assert code == 200 and body == b"explicitly exported card\n"
         for path in ("/KUI/runtime.kui", "/KUI/ftp-password.txt", "/reports/../runtime.kui",
@@ -244,9 +253,10 @@ def main():
         seed = subprocess.run([str(BINARY), str(image), "browser-seed"], env=ENV,
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         assert seed.returncode == 0, seed.stdout
-        trial(image, "bba")
-        trial(image, "w5500")
-        trial(image, "wifi")
+        _, stage_alias, file_alias = next(line.split() for line in seed.stdout.splitlines()
+                                          if line.startswith("BROWSER_ALIASES "))
+        for mode in ("bba", "w5500", "wifi"):
+            trial(image, mode, stage_alias, file_alias)
         ftp_regression(image, "bba")
         ftp_regression(image, "w5500")
         ftp_regression(image, "wifi")
