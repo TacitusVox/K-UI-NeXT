@@ -1,0 +1,25 @@
+== the reader: A1's 75805fbde542 rebuilt in the base tree (b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd)
+stage.bin 367976
+  .text      149616 at 8CE00060
+  .rodata    139524 at 8CE248E0
+  .bss       517128 at 8CE59D80
+  stage end 8CED8188; room below 8CF00000 163448
+  stop rule +2 KiB: stage.bin at most 370024 bytes; the end then near 8CED8988 (161400 below 8CF00000)
+native-worker.bin 52992; stop rule +192: at most 53184
+native-ra-aux.bin 30656; front page (native-ra-aux.elf .front, of 4096) 2236; resident-sci.bin 15868; low hook .text.vmu_observe_boot 320: stop rule any change
+== K-UI
+24e67e824a4c (recorded, round 3's check9-room.txt): runtime.kui 3897980 bytes; .text 8C010000 to 8C21DFC0 (2154432 bytes), 64 below 8C21E000; .init at 8C21E000; LOAD 8C010000 filesz 3B6004 [.text .init .fini .rodata .eh_frame], 8C3C6084 filesz 19B8 memsz 42BF40; payload 3897916, memory 8265668, CRC32 ae031f93
+base (A1 + Main), build d0ab3a86a2e6: runtime.kui 3906204 bytes; .text 8C010000 to 8C21E1E0 (2154976 bytes); .init at 8C220000; 7712 below 8C220000
+  LOAD 8C010000 filesz 20E1E0 memsz 20E1E0 [.text]
+  LOAD 8C220000 filesz 1A8024 memsz 1A8024 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C80A4 filesz 019B8 memsz 42BF40 [.ctors .dtors .data .got .bss]
+  payload 3906140 (288164 below 4 MiB), memory 8273892 (114716 below 8 MiB), CRC32 6663d540
+prototype, build 0000000002b0: runtime.kui 3906552 bytes; .text 8C010000 to 8C21E7A0 (2156448 bytes); .init at 8C220000; 6240 below 8C220000
+  LOAD 8C010000 filesz 20E7A0 memsz 20E7A0 [.text]
+  LOAD 8C220000 filesz 1A8200 memsz 1A8200 [.init .fini .rodata .eh_frame]
+  LOAD 8C3C8200 filesz 019B8 memsz 42BF44 [.ctors .dtors .data .got .bss]
+  payload 3906488 (287816 below 4 MiB), memory 8274244 (114364 below 8 MiB), CRC32 4a96b0f0
+Main merge over 24e67e824a4c: code +544; read-only and data (LOAD file sizes after .text) +32; runtime.kui +8224 (= 8192 + 32)
+the round (prototype) over the merged base: code +1472 (stop 2 KiB: within); read-only and data (LOAD file sizes after .text) +476; runtime.kui +348
+the round and Main over 24e67e824a4c: code +2016 (within 2 KiB)
+crossing: 24e67e824a4c ends 8C21DFC0 (below 8C21E000); the merged base ends 8C21E1E0 (crossed, .init at 8C220000); the prototype ends 8C21E7A0, 6240 below 8C220000 (no second step)
