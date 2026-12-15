@@ -1,0 +1,4 @@
+1018-T22901D-50-ROADSTERS lock_cell 8c0d25ec normalizer_stores []
+1019-T22901N-ROADSTERS-RC7 lock_cell 8c0cc26c normalizer_stores []
+169-6107174-COOL-BOARDERS-BURRRN lock_cell 8c0eb9ec normalizer_stores []
+170-T36901M-COOL-BOARDERS-BURRRN lock_cell 8c10b7e4 normalizer_stores []

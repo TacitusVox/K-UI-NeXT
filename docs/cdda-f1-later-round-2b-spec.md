@@ -9,7 +9,8 @@ and the roadmap's step "F-1 later kinds"
 the four programs and this round's spec are one step. The owner asked
 for it at max effort, "covering both Roadsters and Cool Boarders
 Burrrn". **Not built. Not run on a console.** For a build
-at high effort, once section 0's amendment is made. The evidence is in
+at high effort: section 0's amendment is made (A1's base; 14 December,
+CST). The evidence is in
 [`evidence/cdda-f1-later-round-2b-spec/`](evidence/cdda-f1-later-round-2b-spec/README.md),
 with K-UI's prototype as `outputs/proto-kui.patch`. It follows round 3's
 spec ([cdda-f1-later-round-3-spec.md](cdda-f1-later-round-3-spec.md)) in
@@ -76,8 +77,11 @@ commit `40a75f06`; its reader commit is `0bf09d3b`); [record];
 - **The base** (section 0). Round 3 was accepted while this study ran,
   for Suzuki ×2 and F1 Racing Championship; Dave Mirra waits for fix A1.
   A1 is a reader-only round (no K-UI change, no bit, word `0xFF8003FF`).
-  This round stacks on K-UI `24e67e824a4c` with A1's reader, once A1 is
-  accepted. A medium-effort amendment fills in A1's reader.
+  A1 is accepted (15 December), so this round stacks on K-UI
+  `24e67e824a4c` with A1's reader `75805fbde542`, and remote Main merged.
+  Section 0's amendment fills them in: word `0xFFC003FF` (bit 22 free),
+  195 → 198 again, step 0 and the lock check pass, and Main's merge
+  already crosses `8C21E000`, so this round needs no step of its own.
 - **Dave Mirra's diagnosis** (committed `22df60af`; section 1.1). Its
   cause is in exit family 7's hooks, not in the heap. The three are exit
   family 7, but none names its disc check [count]. So the cause is not
@@ -102,66 +106,148 @@ commit `40a75f06`; its reader commit is `0bf09d3b`); [record];
 
 ## 0. The base, and the amendment that rebases this spec
 
-- **What this study measured against** [record]: round 3's pair. K-UI
-  `24e67e824a4c` (boot.kui and runtime.kui identical, 3,897,980 bytes,
-  SHA-256
-  `ffe0156e23ed46071faa026ac479e44abe54872b6e3db1e8329437703f19b18c`,
-  payload 3,897,916 bytes, CRC32 `AE031F93`) with the CD music reader
-  `40a75f064390` (376,168 bytes, SHA-256
-  `9d66064f1f34c638d8ec2215ef8a804803a9e92fb7c302be9594b5576ea0316a`,
-  payload 376,104 bytes, CRC32 `DEB0FCA8`, word `0xFF8003FF`, lease
-  0x47000, stage end `8CED8148`) [record:
+Amended 14 December 2026, about 19:10 CST (15 December UTC), after the
+owner accepted A1 on 15 December. Host only; nothing was built for
+delivery or packaged. The evidence is in
+[`evidence/cdda-f1-later-round-2b-amend/`](evidence/cdda-f1-later-round-2b-amend/README.md).
+
+- **What the study measured against** [record]: round 3's pair, K-UI
+  `24e67e824a4c` with the CD music reader `40a75f064390` (word
+  `0xFF8003FF`, stage end `8CED8148`) [record:
   [cdda-f1-later-round-3-delivery.md](cdda-f1-later-round-3-delivery.md)].
-- **Since then** [record: `c656f666`, `a1fb97db`]:
-  - Round 3's pair is accepted for Suzuki ×2 and F1 Racing
-    Championship. Dave Mirra ×2 wait for A1. The owner: "Accept and
-    build A1".
-  - The A1 spec ([cdda-disc-check-a1-spec.md](cdda-disc-check-a1-spec.md))
-    is a reader-only round: round 3's recipe plus `TOY_DISC_CHECK_PASS=1`.
-    It changes no K-UI, adds no bit and keeps the word `0xFF8003FF`. It
-    leaves the record's second exit entry unpatched, and for exit family 7
-    the first entry's head as well.
-- **The build's base** [design]: K-UI `24e67e824a4c` with A1's reader,
-  once A1 is built, run on the console and accepted (or the owner says to
-  go on). The reader recipe is A1's plus `TOY_HEAP_DIRECT=1`. K-UI is
-  `24e67e824a4c`'s source plus this round's K-UI commit.
-- **The design does not depend on A1 or on round 3's late route.**
-  `TOY_HEAP_DIRECT` needs round 2's machinery only (`TOY_HEAP_CALL=1`). So
-  if the owner picks another base, the same amendment applies.
-- **The amendment** (medium effort; a new section 0 in this form, before
-  commit 1) names the base and checks these:
-  1. **The identities**: A1's reader (bytes, SHA-256, payload CRC32,
-     word, lease, stage end) from its delivery record, and its recipe.
-  2. **The word**: the base's word plus bit 22. With A1 that is
-     `0xFFC003FF`. Bit 22 must be free in the base's word. If it is not,
-     the amendment names another free bit and changes 3.6's define.
-  3. **Check 2's bytes**: the reader built by the base's recipe without
-     `TOY_HEAP_DIRECT` gives the base reader's bytes exactly.
-  4. **Check 4's counts**: the base K-UI's READY count plus exactly
-     three (1018, 1019, 169). With A1 and `24e67e824a4c` that is 195 to
-     198, as measured here, since A1 changes no K-UI answer (its check
-     4). With the base's word, or with the withdraw value 0, the three stay
-     UNSUPPORTED with the new line. Every other row equals the base's.
-  5. **Step 0 again with the lock check** (section 5), at the build's real
-     stage end.
-  6. **Room**: 3.12's stop rules, measured from the base's reader and
-     K-UI.
-  7. **The crossing**: `24e67e824a4c`'s code ends 64 bytes below
-     `8C21E000` [record: round 3's check 9]. This round's K-UI crosses
-     there, once, under round 3's section 0 rule (3.12). If the base's
-     K-UI has already crossed, this round keeps its layout and must not
-     need a second step.
-  8. **The report**: the base's family 7 exit does not decide where
-     `CD HR N` is read. The report is saved by the owner's held-button
-     gesture through the worker's controller hook, not at an exit [code:
-     `toy_suite_finish_gesture()`, `vmu_native_passive.c:1202`; A1's
-     spec, 2]. The amendment confirms it from A1's console record (its
-     family 7 control's `STREAM.TXT`).
-  9. **Main and the GUI lines**: verify remote Main's head and merge it if
-     it moved; run `python3 tools/check_gui_lines.py` from the clean
-     checkout and merge any line it names.
-- **If A1 fails or is withdrawn**, the owner picks the base. The
-  amendment is the same.
+- **The base, now settled** [record]: K-UI `24e67e824a4c` with the CD
+  music reader `75805fbde542`, A1's build. The owner accepted A1 on 15
+  December for Dave Mirra ×2 ("Accept Dave Mirra"); its controls played as
+  in round 3 [record: [cdda-disc-check-a1-delivery.md](cdda-disc-check-a1-delivery.md),
+  `docs/accepted-progress.md`]. A1 changed no K-UI, so K-UI stays
+  `24e67e824a4c`, plus remote Main (item 9).
+- **The build's recipes** [design]: the reader is A1's recipe
+  (`evidence/cdda-disc-check-a1/build.sh new`: round 3's recipe with
+  `TOY_DISC_CHECK_PASS=1`) plus `TOY_HEAP_DIRECT=1`. K-UI is the base's
+  source with remote Main merged, plus this round's K-UI commit.
+- **The base's switches** (3.6's entry): the new first branch of the
+  published word is round 3's branch (`KUI_NATIVE_PD107`,
+  `KUI_NATIVE_PD107_RAM_END`, `KUI_NATIVE_ZERO_TAIL`,
+  `KUI_NATIVE_EARLY_P2_FORM2`, `KUI_NATIVE_HEAP_RESTART_CALL`,
+  `KUI_NATIVE_LATE_ROUTE`) with `KUI_NATIVE_HEAP_RESTART_DIRECT`. The
+  `#error` asks for the same six. A1's `KUI_NATIVE_DISC_CHECK_PASS` is in
+  the recipe but changes no word, and the design does not depend on it,
+  so the `#error` does not ask for it [design].
+
+The items [count unless marked; `outputs/` in the evidence]:
+
+1. **The identities** (`items-1-2-3.txt`). A1's reader: build
+   `75805fbde542`, 376,232 bytes, SHA-256
+   `b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd`,
+   payload 376,168 bytes, CRC32 `F3DC12C1`, word `0xFF8003FF`, lease
+   0x47000, stage end `8CED8188` (163,448 bytes below `8CF00000`). The
+   file kept in A1's evidence verifies with these figures; the stage end
+   is from the rebuild (item 6).
+2. **The word.** The base's word uses bits 0 to 9 (exit-rule families 12
+   to 21) and bits 23 to 31. **Bit 22 is free**: no define, entry or
+   family names it. This round's word is `0xFF8003FF | 0x00400000 =
+   0xFFC003FF`. 3.6's define stands.
+3. **Check 2's bytes.** A1's recipe without `TOY_HEAP_DIRECT`, built in
+   the merge of item 9, gives `b284a4a3…361443dd`, A1's bytes exactly.
+   Main's change to the worker (`vmu_native_passive.c`: a compiler guard)
+   changes no reader byte. **PASS.**
+4. **Check 4's counts** (`compare-*.txt`; `route426-A.jsonl`,
+   `route426-B.jsonl`). Round 1b's `route_run.sh` with `SDP=1` over the
+   426, read in place, on the merge's K-UI source:
+   - the base's K-UI with A1's actual reader: READY 195; every row equal,
+     byte for byte, to A1's own check 4 rows;
+   - the base's K-UI with A1's reader carrying bit 22: 0 rows change;
+   - the prototype K-UI (the study's `make_proto_kui.py`, applied
+     unchanged to the merge; the same changed lines as the study's
+     patch) with bit 22: exactly 1018, 1019 and 169 go from UNSUPPORTED
+     to READY, **195 → 198**, each stored, with the study's pools,
+     families and record digests (`8aed6e06…`, `4a8c7aa6…`, `d0398620…`);
+   - with A1's word, and with the withdraw value 0: the three stay
+     UNSUPPORTED with the new line; READY 195. Every other row equals the
+     base's. **PASS.** Each comparison's changed rows equal the study's.
+5. **Step 0 again with the lock check** (`step0/`). On the merge and the
+   prototype K-UI, with A1's reader carrying bit 22:
+   - K-UI's own proofs (`heapcheck.c`, `exitcheck.c`, K-UI's defines for
+     `vmu_native_heap.o`) on the four: output identical to the study's;
+   - the stage (`stage_r2.sh`) for the three, with their stacks at the
+     call: replay, release head, coherence, placement and stack rule all
+     pass, at A1's stage end `8CED8188` and at `8CED8988` (the end at
+     3.12's 2 KiB stop). The answers are identical at both and to the
+     study's at `8CED8148`. The build's own stage end is not known until
+     it is built; it falls between the two if the stage keeps within its
+     stop rule, and section 5 runs step 0 there again;
+   - the standing lock check (the study's `lock_r2b.sh`, its work folder
+     on disk and A1's stage switch added): **PASS ×3**; every output
+     identical to the study's (lock cells, managers, proof −4, terms 24 /
+     2, the gate at the driver initializer). The census guard: none of
+     the four stores the P2 alias into its lock cell. **PASS.**
+6. **Room** (`room.txt`), from the base's reader and K-UI. 3.12's stop
+   rules become, over A1's reader:
+   - stage: 367,976 bytes, end `8CED8188`; stop at more than 370,024
+     bytes (+2 KiB; the end then near `8CED8988`, 161,400 bytes below
+     `8CF00000`);
+   - worker: 52,992 bytes; stop at more than 53,184 (+192);
+   - auxiliary 30,656, front page 2,236 of 4,096, low reader 15,868 (its
+     label aside), low hook 320: any change is a stop.
+   The reader's side is not prototyped (as in the study); its growth is
+   measured at the build (check 9). K-UI: the prototype's code is +1,472
+   bytes over the merge's K-UI (stop 2 KiB; +2,016 over `24e67e824a4c`,
+   Main's 544 included); read-only and data +476; `runtime.kui` +348.
+   Payload 3,906,488 (287,816 below 4 MiB); memory 8,274,244 (114,364
+   below 8 MiB). The prototype has 170's rows; the build leaves them out.
+   **PASS.**
+7. **The crossing.** `24e67e824a4c`'s code ends at `8C21DFC0`. **Remote
+   Main's merge already crosses `8C21E000`**: Main's K-UI change (the
+   browser's export and asset paths, `browser_companion.c`) adds 544
+   bytes of code, so the merge's K-UI code ends at `8C21E1E0`, `.init`
+   moves to `8C220000`, one 8 KiB step, and the three LOAD segments keep
+   their sections and order (`.text`; `.init .fini .rodata .eh_frame`;
+   `.ctors .dtors .data .got .bss`). `runtime.kui` grows by 8,192 + 32
+   bytes, as round 3's section 0 rule expects. So this round keeps that
+   layout: the prototype's code ends at `8C21E7A0`, 6,240 bytes below
+   `8C220000`, with `.init` still at `8C220000`. **No second step. PASS.**
+   The crossed layout belongs to every K-UI built from Main from now on;
+   it has not run on a console (3.12).
+8. **The report** (`item8-report.txt`). Confirmed from A1's console
+   record. Suzuki Alstare (US, slot 002) is exit family 7, as are both
+   Dave Mirra programs (slots 000 and 001). F1 Racing Championship (slot
+   003) is exit family 4, A1's family 4 control. All four reports were
+   saved with the drive still playing and end with `CD RL ST 1`, the row
+   after which `CD HR N` goes (3.6). Under A1 no exit of a family 7 game
+   reaches the report: neither exit entry is patched and the worker
+   witnesses no exit word. So the family 7 reports came by the owner's
+   held-button gesture, through `toy_suite_finish_gesture()` (now
+   `vmu_native_passive.c:1211`, called from the worker's controller hook
+   at :2840 and :3100). `CD HR N` is read the same way. A game that exits
+   by its own function 1 takes the resident's RET page and saves nothing,
+   so the console round's README asks for the gesture before leaving a
+   game (Roadsters: after its second race). **Confirmed.**
+9. **Main and the GUI lines** (`item9-main-gui-lines.txt`). Remote Main
+   moved: `2a1679b4` → `12bda8fa`, 8 commits (security fixes to the
+   browser's exports and the theme packer, a shared SH compiler guard,
+   test changes). The branch's base `3b6a3017` lacks them, and
+   `check_gui_lines.py` there fails on Main only. Merged in a scratch
+   tree (not committed): one conflict, `config/distribution.json`'s
+   reader-inputs digest, resolved to the merge's own digest
+   (`dd7f3196…4cdd`). On that merge `check_gui_lines.py` passes (the
+   other K-UI line's code is contained; this line has two docs commits
+   ahead, a warning only). **The build's first step merges `12bda8fa`
+   (or Main's head then) the same way**, before commit 1.
+
+**What the build must know from this amendment:**
+- Merge remote Main first (item 9). After the merge the reader still
+  rebuilds to A1's bytes (item 3). K-UI does not rebuild to
+  `24e67e824a4c`'s bytes: Main changes its code. So check 1's K-UI half
+  and the K-UI comparisons read against the merge's own K-UI (built from
+  the merge commit by `tools/build_distribution_gui.sh --candidate`),
+  whose layout item 7 records; A1's reader is checked against its bytes.
+- The delivered K-UI carries Main's browser and theme fixes as well, and
+  is the first crossed K-UI on a console (item 7).
+- Run step 0 again at the build's real stage end (section 5).
+- `gui-lines.json`: this line's head has moved since `3b6a3017` (docs
+  only); run `check_gui_lines.py` again at the build.
+- **If A1 is later withdrawn**, the owner picks the base. The amendment
+  is the same.
 
 ## 1. Baseline and scope
 
@@ -736,10 +822,15 @@ its data [program, by hand; check: section 4's payload test].
 | K-UI code | `.text` ends `8C21DFC0`, 64 bytes below `8C21E000` | about +1,430 [count: the prototype's objects] | +2 KiB |
 | K-UI read-only | | about +390 without 170's rows (+478 with them) [count, estimate] | |
 
-A1 adds 8 to 32 bytes to the stage and the worker [A1's estimate];
-section 0's amendment measures from A1's reader.
+A1 added 64 bytes to the stage and 32 to the worker [record]. Section
+0's amendment (item 6) gives the stop rules over A1's reader: stage at
+most 370,024 bytes, worker at most 53,184.
 
-**K-UI crosses `8C21E000`** under round 3's section 0 rule:
+**K-UI crosses `8C21E000`** under round 3's section 0 rule. Section 0's
+amendment (item 7) found that remote Main's merge already crosses it
+(code to `8C21E1E0`, `.init` at `8C220000`, the rule's layout); this
+round then keeps that layout and must not need a second step (the
+prototype ends 6,240 bytes below `8C220000`). The rule:
 - the second segment must start at `8C220000`, one 8 KiB step;
 - the three LOAD segments keep their sections and order;
 - `runtime.kui` grows by 8,192 bytes plus the read-only and data growth
@@ -884,7 +975,10 @@ diagnosis's `normalizers.jsonl`]. After this round the guard's list
 stays 780 only.
 
 1. **The base.** K-UI `24e67e824a4c` and A1's reader, rebuilt from the
-   merged head by their recipes, have their recorded bytes.
+   merged head by their recipes, have their recorded bytes. Since Main
+   changes K-UI's code (section 0, items 7 and 9), K-UI's half is the
+   merge's own K-UI, built from the merge commit, with the layout item 7
+   records; A1's reader keeps its bytes.
 2. **Switch off** (the deciding check). At each new commit, the reader
    built by the base's recipe without `TOY_HEAP_DIRECT` gives the base
    reader's bytes exactly. Beside it, `vmu_native_heap.c`,
@@ -1084,7 +1178,8 @@ follow AGENTS.md's rule of 14 December.
   tracks.
 - 170's exits: why K-UI finds none was not looked at.
 - A crossed K-UI on a console.
-- A1's reader: not built. Section 0's amendment fills it in.
+- The reader's side of this round on A1's reader: not prototyped
+  (section 0, item 6); its room is measured at the build.
 - The three on other routes (Background New without CD music,
   Standard): not admitted by code (3.6); not counted over the 426 on
   those routes.

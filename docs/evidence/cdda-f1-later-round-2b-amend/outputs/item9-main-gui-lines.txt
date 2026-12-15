@@ -1,0 +1,59 @@
+# item 9: remote Main and the GUI lines (15 December 2026)
+$ git fetch origin main  ->  origin/main 12bda8fa3a1c64a382f0ba39ad6cd9a10dafc1bb
+branch base 3b6a3017 contains it: no
+Main's commits not in the base: 8
+  12bda8fa Merge pull request #38 from TacitusVox/security/secure-export-and-asset-paths
+  dabe7f10 Merge pull request #37 from TacitusVox/codex-security/arp_e2603fba4ad0ed7252c4abe6ff56ec2c
+  d6ea9fc7 Keep browser exports, GDI tracks and theme artwork within their allowed paths
+  e3ca687d Allow 90 minutes for the host checks and stream filesystem test progress
+  0a6254b1 Use the shared SH compiler guard for VGA and the slim VMU overlay
+  f87cbc0d Scope VMU scan instrumentation to the allocator discovery function
+  7bf46fb4 Refresh reviewed Toy Commander reader fingerprints and cover two diagnostics
+  0d666324 Fix security finding acf_f545760ddcb545b636ae3065332eab5b
+files Main changes against the merge base:
+   .github/workflows/diagnostic.yml               |  11 +-
+   Makefile                                       |   4 +
+   config/distribution.json                       |   2 +-
+   docs/browser-companion.md                      |  18 ++-
+   docs/themes.md                                 |  22 ++-
+   src/apps/browser_companion.c                   |  91 ++++++++---
+   src/apps/games_retail.c                        |   4 +-
+   src/loader/vmu_native_passive.c                |   3 +-
+   tests/browser_image.c                          |  18 +++
+   tests/fixtures/toy-switch-production-text.json |  14 +-
+   tests/test_browser.c                           |  79 ++++++---
+   tests/test_browser_images.py                   |  18 ++-
+   tests/test_legacy_startup_bundle.py            | 103 ++++++++++++
+   tests/test_pack_theme.py                       | 129 +++++++++++++++
+   tests/test_toy_test_switches.py                |  10 +-
+   tests/test_vmu_native_heap_scan_work.py        |  20 ++-
+   tests/toy_test_switches.py                     |   3 +-
+   tools/kui-startup-bundle.py                    |  63 ++++++--
+   tools/pack_theme.py                            | 212 ++++++++++++++++++++++---
+   19 files changed, 703 insertions(+), 121 deletions(-)
+$ python3 tools/check_gui_lines.py   (clean checkout at 3b6a3017)
+  MISS  main                                 12bda8fa3a1c Merge pull request #38 from TacitusVox/security/secure-export-and-asset-paths
+  MISS  main                                 dabe7f10e728 Merge pull request #37 from TacitusVox/codex-security/arp_e2603fba4ad0ed7252c4ab
+  MISS  main                                 d6ea9fc7a7db Keep browser exports, GDI tracks and theme artwork within their allowed paths
+  MISS  main                                 e3ca687dbe00 Allow 90 minutes for the host checks and stream filesystem test progress
+  MISS  main                                 0a6254b18f4a Use the shared SH compiler guard for VGA and the slim VMU overlay
+  MISS  main                                 f87cbc0db3a6 Scope VMU scan instrumentation to the allocator discovery function
+  MISS  main                                 7bf46fb4e269 Refresh reviewed Toy Commander reader fingerprints and cover two diagnostics
+  MISS  main                                 0d666324dd69 Fix security finding acf_f545760ddcb545b636ae3065332eab5b
+  docs  claude/hopeful-franklin-iw92h9       04cab01cdb8a S1 spec: record the owner's choices (three games with Vigilante 8 PAL, video, ba
+  docs  claude/hopeful-franklin-iw92h9       03ca005f6393 S1 spec: the stage's zero-tail check in the extent scope's cached scope
+  ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+  WARN  claude/hopeful-franklin-iw92h9: only 2 docs commit(s) missing
+  FAIL  main: 8 commit(s) with code this build lacks; merge origin/main first (Main)
+  FAIL K-UI build 3b6a3017e31f lacks another line's work: merge it, rebuild each line's delivered modules from the merge and compare their bytes, then build K-UI
+scratch merge (detached, not committed to any branch): git merge origin/main on 3b6a3017; one conflict, config/distribution.json reader_inputs_sha256 (A1's fca70190... against Main's 5a04a2ac...), resolved to the merged tree's --print-reader-inputs: dd7f31965ff2c61db0b2009431d88db7d55528174d95dc290e5c699edb724cdd
+$ python3 tools/check_gui_lines.py   (clean scratch merge d0ab3a86a2e6)
+  worktree changes: 0
+  ok    main                                 12bda8fa3a1c contained
+  docs  claude/hopeful-franklin-iw92h9       04cab01cdb8a S1 spec: record the owner's choices (three games with Vigilante 8 PAL, video, ba
+  docs  claude/hopeful-franklin-iw92h9       03ca005f6393 S1 spec: the stage's zero-tail check in the extent scope's cached scope
+  ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+  WARN  claude/hopeful-franklin-iw92h9: only 2 docs commit(s) missing
+  PASS K-UI build d0ab3a86a2e6 contains every active line of docs/gui-lines.json
+$ python3 tools/check_gui_lines.py --installed-has 24e67e82
+  PASS the installed K-UI 24e67e824a4c contains 24e67e824a4c

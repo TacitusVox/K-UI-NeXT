@@ -1,0 +1,33 @@
+# items 1 to 3 (15 December 2026)
+== item 1: A1's reader, the accepted file kept in docs/evidence/cdda-disc-check-a1/
+sha256 b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd; bytes 376232
+$ python3 tools/runtime_package.py verify retail-native-cdda-75805fbde542.kui
+{
+  "format": 1,
+  "build": "75805fbde542",
+  "payload_bytes": 376168,
+  "memory_bytes": 376168,
+  "crc32": "f3dc12c1"
+}
+payload CRC32 (computed) F3DC12C1; KUIXRL01 at payload 0x150: True, version 1, word 0xFF8003FF
+lease 0x47000 (the delivery record; K-UI's records for the three: lease [290816], 0x47000 = 290816); stage end 8CED8188 (rebuilt here, room.txt)
+recipe: docs/evidence/cdda-disc-check-a1/build.sh new 75805fbde542 (round 3's recipe, TOY_DISC_CHECK_PASS=1)
+== item 2: the word
+base word 0xFF8003FF; bits used: 0x3FF (the exit-rule families 12 to 21, bits 0 to 9) and bits 23 to 31; bit 22 (0x00400000) set: 0; the new word 0xFF8003FF|0x00400000 = 0xFFC003FF
+$ grep -rn '0x00400000' include/kui/native_exit_rule_capability.h src/loader/retail_entry.S   (base tree)
+  none
+$ grep -n 'define KUI_NATIVE_.*_BIT ' include/kui/native_exit_rule_capability.h
+  59:#define KUI_NATIVE_HEAP_V201_BIT 0x80000000
+  66:#define KUI_NATIVE_LAYOUT_UNALIGNED_BIT 0x40000000
+  75:#define KUI_NATIVE_EARLY_SDK_BIT 0x20000000
+  84:#define KUI_NATIVE_PD107_BIT 0x10000000
+  94:#define KUI_NATIVE_PD107_RAM_END_BIT 0x08000000
+  104:#define KUI_NATIVE_ZERO_TAIL_BIT 0x04000000
+  114:#define KUI_NATIVE_HEAP_RESTART_CALL_BIT 0x01000000
+  123:#define KUI_NATIVE_EARLY_P2_FORM2_BIT 0x00800000
+  134:#define KUI_NATIVE_LATE_ROUTE_BIT 0x02000000
+KUI_VMU_NATIVE_EXIT_RULE_BIT(family) = 1 << (family - 12); the highest family is 21 (bit 9), so bit 22 names no family
+== item 3: A1's recipe in the scratch merge (A1's source with remote Main merged), no TOY_HEAP_DIRECT
+$ REPO=<merge> bash docs/evidence/cdda-disc-check-a1/build.sh new 75805fbde542
+b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  build/a1-new/retail-toy-test-105.kui
+A1's recorded file: b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd: equal, byte for byte
