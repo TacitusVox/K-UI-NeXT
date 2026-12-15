@@ -15,7 +15,7 @@
 static struct {
     FILE *image,*disc;uint64_t blocks,ticks,profile_ticks;unsigned writes,reads,failures,bad_attempts;
     uint32_t first_fad,bad_fad;
-    const char *fault;bool stop,injected;enum kui_capture_phase phase;
+    const char *fault;bool stop,injected,manifest_written;enum kui_capture_phase phase;
     /* Split DMA. `pend` is a read in flight; the harness asserts it is always ended. */
     bool pend;uint32_t pend_fad;unsigned pend_n;uint8_t *pend_out;
     unsigned begins,ends,end_fails,tail_reads;
@@ -49,6 +49,8 @@ static int write_image(void *p,uint32_t sector,size_t count,const uint8_t *data)
     if(fault("manifest-write-fail") && contains(data,count*512,"\"profile\":\"" KUI_CAPTURE_PROFILE "\"")) {
         test.injected=true;return -1;
     }
+    if(fault("stop-manifest-sync-fail") && contains(data,count*512,"\"profile\":\"" KUI_CAPTURE_PROFILE "\""))
+        test.manifest_written=true;
     if(fault("cue-write-fail") && contains(data,count*512,"REM CAPTURE_PROFILE " KUI_CAPTURE_PROFILE)) {
         test.injected=true;return -1;
     }
@@ -75,6 +77,10 @@ static int write_image(void *p,uint32_t sector,size_t count,const uint8_t *data)
 }
 static int sync_image(void *p) {
     (void)p;test.profile_ticks+=4700;
+    if(test.manifest_written && !test.injected) {
+        test.stop=test.injected=true;
+        return -1;
+    }
     if(fault("stop-sync-fail") && test.stop) {
         test.injected=true;
         return -1;

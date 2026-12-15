@@ -101,6 +101,17 @@ def main():
             assert "PENDING 0" in output and "last committed bytes=0" in output
             image.unlink()
 
+            # A Stop during the final manifest sync must not mask an I/O
+            # error, even though every track is already checkpointed.
+            shutil.copyfile(clean, image)
+            output = run(image, "new", "stop-manifest-sync-fail", opts="dma", expected=1)
+            assert "FAULT_INJECTED 1" in output and "SD sync failed" in output
+            assert "CAPTURE/VERIFY FAILED" in output and "STOPPED:" not in output
+            run(image, "resume")
+            assert hashes(export(image, base / f"{kind}-after-manifest")) == expected
+            image.unlink()
+            print(f"PASS {kind}: Stop during failed manifest sync, then Resume", flush=True)
+
             # Stop after the final write and corrupt an earlier track. Even
             # a size-only Resume must honor the requested full end readback.
             for fmt in ("crc32", "crc32,cue"):

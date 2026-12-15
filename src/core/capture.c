@@ -159,14 +159,19 @@ static void track_path(unsigned i) {
         job.plan->tracks[i].number,saved_suffix(i));
 }
 static void path_for(const char *name) { snprintf(job.path,sizeof(job.path),"%s/%s",job.dir,name); }
+static bool storage_ok(FRESULT r,const char *operation) {
+    if(r==FR_OK) return true;
+    job.storage_failed=true;
+    job.ops->log("%s failed: FatFs=%u",operation,(unsigned)r);
+    return false;
+}
 static bool close_file(FIL *file) {
-    FRESULT r=f_close(file);
-    if(r!=FR_OK) job.ops->log("File close failed: FatFs=%u",(unsigned)r);
-    return r==FR_OK;
+    return storage_ok(f_close(file),"File close");
 }
 static bool exact_read(FIL *file,void *data,UINT bytes) {
     UINT done=0;FRESULT r=f_read(file,data,bytes,&done);
     if(r!=FR_OK || done!=bytes) {
+        job.storage_failed=true;
         job.ops->log("SD read failed: FatFs=%u bytes=%u/%u",(unsigned)r,done,bytes);return false;
     }
     return true;
@@ -174,14 +179,13 @@ static bool exact_read(FIL *file,void *data,UINT bytes) {
 static bool exact_write(FIL *file,const void *data,UINT bytes) {
     UINT done=0;FRESULT r=f_write(file,data,bytes,&done);
     if(r!=FR_OK || done!=bytes) {
+        job.storage_failed=true;
         job.ops->log("SD write failed/full: FatFs=%u bytes=%u/%u",(unsigned)r,done,bytes);return false;
     }
     return true;
 }
 static bool sync_file(FIL *file) {
-    FRESULT r=f_sync(file);
-    if(r!=FR_OK) job.ops->log("SD sync failed: FatFs=%u",(unsigned)r);
-    return r==FR_OK;
+    return storage_ok(f_sync(file),"SD sync");
 }
 
 /* DMA and PIO feed the same validator. Only transient read/sector errors
@@ -731,7 +735,7 @@ static bool capture_tracks(void) {
         uint32_t tail=capture_tail_start(i);
         if(tail<t->end) job.ops->log("GD leadout approach FAD=[%" PRIu32 ",%" PRIu32
             "): single-sector PIO; every TOC sector retained",tail,t->end);
-        job.storage_failed=!ok;
+        if(!ok) job.storage_failed=true;
         /* Prefetch only the next contiguous chunk. The buffer swap and
          * position advance happen together after a successful write. On
          * any earlier exit the cleanup below drains the unused read. */
@@ -813,7 +817,7 @@ static bool append(size_t *used,const char *format,...) {
     *used+=(size_t)n;return true;
 }
 static bool matches_file(const char *path,const char *text,size_t bytes) {
-    FIL file;if(f_open(&file,path,FA_READ)!=FR_OK) return false;
+    FIL file;if(!storage_ok(f_open(&file,path,FA_READ),"Metadata open")) return false;
     bool ok=f_size(&file)==bytes;size_t at=0;
     while(ok && at<bytes) {
         UINT n=bytes-at>sizeof(job.data)?sizeof(job.data):(UINT)(bytes-at);
@@ -832,14 +836,15 @@ static bool publish(const char *name,size_t size,bool create) {
         if(matches_file(final,job.text,size)) return true;
         job.ops->log("Existing %s differs from verified checkpoint; preserved",name);return false;
     }
-    if(r!=FR_NO_FILE || !create || cancelled()) {job.ops->log("Missing/unreadable %s",name);return false;}
+    if(r!=FR_NO_FILE) return storage_ok(r,"Metadata lookup");
+    if(!create || cancelled()) {job.ops->log("Missing/unreadable %s",name);return false;}
     snprintf(temp,sizeof(temp),"%s.tmp",final);
     FIL file;r=f_open(&file,temp,FA_WRITE|FA_CREATE_ALWAYS);
-    if(r!=FR_OK) return false;
+    if(!storage_ok(r,"Metadata create")) return false;
     bool ok=exact_write(&file,job.text,(UINT)size) && sync_file(&file);
     if(!close_file(&file)) ok=false;
     if(!ok || cancelled()) return false;
-    if(f_rename(temp,final)!=FR_OK) return false;
+    if(!storage_ok(f_rename(temp,final),"Metadata rename")) return false;
     return matches_file(final,job.text,size);
 }
 static uint32_t receipt32(const uint8_t *p) {return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
@@ -1253,7 +1258,7 @@ out:
                          "this capture ran at PIO speed");
     }
     if(result!=KUI_CAPTURE_COMPLETE) {
-        /* A stop is only safe if the final track sync and checkpoint succeeded. */
+        /* A concurrent Stop must not hide a failed checkpoint or metadata write. */
         if(cancelled() && !job.storage_failed) result=KUI_CAPTURE_STOPPED;
         ops->log("%s: last committed bytes=%" PRIu64 "; retries=%" PRIu32,
             result==KUI_CAPTURE_STOPPED?"STOPPED":"CAPTURE/VERIFY FAILED",job.committed,job.state.retries);
