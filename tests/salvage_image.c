@@ -26,7 +26,7 @@ static struct {
     bool fatal_resume_injected,resuming_after_fatal;
     unsigned fatal_read_at,resumed_collection_reads;
     uint32_t collection_fad[512];unsigned collection_count[512],collection_calls,collection_recoveries;
-    unsigned collection_anchor_reads;
+    unsigned collection_anchor_reads,job_scans;
     bool defer_seen,defer_stop_before,defer_stop_after,defer_block_repairs,defer_block_all_repairs;
     unsigned defer_anchor_result,defer_bad_collection_reads;
     uint32_t defer_start,defer_count;uint64_t defer_initial_done;
@@ -122,7 +122,10 @@ static const struct kui_media_ops media={NULL,blocks,image_read,image_write,imag
 FRESULT __real_f_stat(const TCHAR *,FILINFO *);
 FRESULT __wrap_f_stat(const TCHAR *path,FILINFO *info) {return legacy_index_stat(path,info);}
 FRESULT __real_f_opendir(DIR *,const TCHAR *);
-FRESULT __wrap_f_opendir(DIR *dir,const TCHAR *path) {return legacy_index_opendir(dir,path);}
+FRESULT __wrap_f_opendir(DIR *dir,const TCHAR *path) {
+    if(!strcmp(path,"0:/KUI/salvage"))++test.job_scans;
+    return legacy_index_opendir(dir,path);
+}
 FRESULT __real_f_readdir(DIR *,FILINFO *);
 FRESULT __wrap_f_readdir(DIR *dir,FILINFO *info) {return legacy_index_readdir(dir,info);}
 FRESULT __real_f_closedir(DIR *);
@@ -312,7 +315,8 @@ static enum kui_read_result optical(void *ctx,uint32_t fad,unsigned count,uint8_
     if(test.identity_fault && fad==45150 && count==1) {
         ++test.anchor_fault_reads;
         if(!strcmp(test.test,"anchor-resume-fatal"))return KUI_READ_FATAL;
-        if(!strcmp(test.test,"anchor-resume-exhausted") || test.anchor_failures++<3)return KUI_READ_RETRY;
+        if(!strcmp(test.test,"anchor-resume-exhausted") || !strcmp(test.test,"latest-reserved") ||
+           test.anchor_failures++<3)return KUI_READ_RETRY;
     }
     if(!strcmp(test.test,"drive-fatal") && test.pass==1 && fad==152)return KUI_READ_FATAL;
     if(!strcmp(test.test,"cd-audio-anchor-mismatch") && count==1) {memcpy(data,original[ti]+(fad-plan.tracks[ti].start)*KUI_RAW_BYTES,count*KUI_RAW_BYTES);data[17]^=(uint8_t)(test.reads&1);return KUI_READ_OK;}
@@ -732,6 +736,33 @@ int main(int argc,char **argv) {
         if(!strcmp(test.test,"index-delete"))assert(f_unlink(path)==FR_OK);
         else {uint8_t invalid[64];memset(invalid,0xa7,sizeof(invalid));write_file(path,invalid,sizeof(invalid));}
         assert(f_mount(NULL,"0:",0)==FR_OK);
+    }
+    if(!strcmp(test.test,"latest-reserved")) {
+        /* The newest valid header belongs to another disc. The next one
+         * has matching anchors but a field Resume would refuse. */
+        remount();
+        uint8_t header[4096];
+        assert(load("0:/KUI/salvage/job-0001/header.bin",header,sizeof(header))==sizeof(header));
+        header[32]^=1;
+        put32(header+4092,kui_crc32(0,header,4092));
+        assert(f_mkdir("0:/KUI/salvage/job-9999")==FR_OK);
+        write_file("0:/KUI/salvage/job-9999/header.bin",header,sizeof(header));
+        header[32]^=1;
+        header[4000]=1;
+        put32(header+4092,kui_crc32(0,header,4092));
+        assert(f_mkdir("0:/KUI/salvage/job-0002")==FR_OK);
+        write_file("0:/KUI/salvage/job-0002/header.bin",header,sizeof(header));
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        unsigned reads=test.reads,writes=test.writes;
+        char selected[KUI_DEST_JOB_CAP];
+        assert(kui_salvage_latest(&plan,&ops,selected) && !strcmp(selected,job));
+        assert(test.job_scans==1 && test.writes==writes && test.reads==reads+3);
+        /* A valid mismatch permits an older job. An unreadable anchor
+         * must stop discovery after the initial read and ten retries. */
+        test.identity_fault=true;
+        assert(!kui_salvage_latest(&plan,&ops,selected) && !selected[0]);
+        assert(test.job_scans==2 && test.writes==writes && test.anchor_fault_reads==11);
+        goto end;
     }
     if(!strcmp(test.test,"latest-wrong-disc")) {
         remount();uint8_t header[4096];char source[512];snprintf(source,sizeof(source),"0:%s/header.bin",job);

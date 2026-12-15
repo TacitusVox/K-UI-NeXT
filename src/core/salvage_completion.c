@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/salvage_completion.h"
+#include "salvage_format.h"
 #include <inttypes.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -24,52 +25,28 @@ static void progress(const struct kui_salvage_check_ops *ops,
 }
 static bool valid_receipt(const struct kui_capture_plan *plan,
         const struct kui_salvage_status *receipt) {
-    if(!plan || !receipt || !plan->count || plan->count>99 ||
-       (plan->profile!=KUI_CAPTURE_PROFILE_GD && plan->profile!=KUI_CAPTURE_PROFILE_CD_TOC) ||
-       receipt->result!=KUI_SALVAGE_RESOLVED || !receipt->complete ||
-       !receipt->first_pass_complete || receipt->remaining ||
-       receipt->targets!=receipt->recovered || receipt->tracks!=plan->count ||
-       receipt->total!=plan->bytes || receipt->done!=plan->bytes ||
-       receipt->job[21] || memcmp(receipt->job,"/KUI/salvage/job-",17) ||
-       !strcmp(receipt->job+17,"0000"))return false;
-    for(unsigned i=17;i<21;++i)if(receipt->job[i]<'0'||receipt->job[i]>'9')return false;
-    uint64_t total=0;
-    for(unsigned i=0;i<plan->count;++i) {
-        const struct kui_capture_track *t=&plan->tracks[i];
-        if(t->number!=i+1 || (t->control!=0 && t->control!=4) || t->end<=t->start)return false;
-        total+=(uint64_t)(t->end-t->start)*KUI_RAW_BYTES;
-    }
-    return total==plan->bytes;
-}
-static uint32_t header_word(const uint8_t *p) {
-    return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+    return salvage_plan_valid(plan) && receipt && receipt->result==KUI_SALVAGE_RESOLVED &&
+        receipt->complete && receipt->first_pass_complete && !receipt->remaining &&
+        receipt->targets==receipt->recovered && receipt->tracks==plan->count &&
+        receipt->total==plan->bytes && receipt->done==plan->bytes && salvage_job_valid(receipt->job);
 }
 static bool identity_matches(const struct kui_capture_plan *plan,const struct kui_salvage_status *receipt,
-        const struct kui_salvage_check_ops *ops,struct kui_salvage_check_status *out) {
+        uint8_t *header,struct kui_salvage_check_status *out) {
     char path[KUI_DEST_PATH_CAP];snprintf(path,sizeof(path),"0:%s/header.bin",receipt->job);
     FIL file;if(f_open(&file,path,FA_READ)!=FR_OK) {
         snprintf(out->message,sizeof(out->message),"Cannot reopen salvage identity header");return false;
     }
-    uint8_t bytes[512],digest[32];struct kui_sha256 hash;kui_sha256_init(&hash);
-    bool ok=f_size(&file)==4096;
-    for(unsigned at=0;ok && at<4096;at+=sizeof(bytes)) {
-        if(stopped(ops)) {ok=false;break;}
-        UINT got=0;ok=f_read(&file,bytes,sizeof(bytes),&got)==FR_OK && got==sizeof(bytes);
-        if(ok && at==0 && header_word(bytes+16)!=plan->count)ok=false;
-        if(ok && at==0 && (header_word(bytes+8)==3)!=(plan->profile==KUI_CAPTURE_PROFILE_CD_TOC))ok=false;
-        if(ok && at==3584 && plan->profile==KUI_CAPTURE_PROFILE_CD_TOC && header_word(bytes+480)!=KUI_CAPTURE_PROFILE_CD_TOC)ok=false;
-        for(unsigned n=0;ok && n<sizeof(bytes);n+=4) {
-            unsigned offset=at+n;
-            if(offset<96 || offset>=96+plan->count*24)continue;
-            unsigned index=(offset-96)/24,field=((offset-96)%24)/4;
-            const struct kui_capture_track *t=&plan->tracks[index];
-            const uint32_t fields[]={t->number,t->control,t->session,t->start,t->end,t->toc_end};
-            if(header_word(bytes+n)!=fields[field])ok=false;
-        }
-        if(ok)kui_sha256_update(&hash,bytes,sizeof(bytes));
-    }
+    UINT got=0;
+    bool ok=f_size(&file)==HEADER_BYTES &&
+        f_read(&file,header,HEADER_BYTES,&got)==FR_OK && got==HEADER_BYTES;
     if(f_close(&file)!=FR_OK)ok=false;
-    kui_sha256_digest(&hash,digest);
+    uint8_t digest[32];
+    if(ok && !salvage_header_problem(plan,header)) {
+        struct kui_sha256 hash;
+        kui_sha256_init(&hash);
+        kui_sha256_update(&hash,header,HEADER_BYTES);
+        kui_sha256_digest(&hash,digest);
+    } else ok=false;
     if(!ok || memcmp(digest,receipt->identity,sizeof(digest))) {
         snprintf(out->message,sizeof(out->message),"Salvage identity or track plan changed; checks refused");return false;
     }
@@ -93,8 +70,6 @@ static bool report_flush(struct check_report *report,struct kui_salvage_check_st
 static bool report_begin(struct check_report *report,const struct kui_capture_plan *plan,
         const struct kui_salvage_status *receipt,const struct kui_salvage_check_ops *ops,
         struct kui_salvage_check_status *out) {
-    report->text=malloc(REPORT_CAPACITY);
-    if(!report->text) {snprintf(out->message,sizeof(out->message),"Not enough memory for recovery-check evidence");return false;}
     for(unsigned n=1;n<=9999;++n) {
         if(stopped(ops))return false;
         snprintf(report->partial,sizeof(report->partial),"0:%s/completion-check-%04u.part",receipt->job,n);
@@ -210,7 +185,12 @@ enum kui_salvage_check_result kui_salvage_check_complete(
     if(stopped(ops))goto done;
     if(!kui_mount(&fs,ops->log)) {snprintf(out->message,sizeof(out->message),"Cannot mount storage for recovery checks");goto done;}
     mounted=true;
-    if(!identity_matches(plan,receipt,ops,out) || !report_begin(&report,plan,receipt,ops,out))goto done;
+    /* Reuse the report allocation for the header before composing any text. */
+    _Static_assert(REPORT_CAPACITY>=HEADER_BYTES,"Report buffer must fit a salvage header");
+    report.text=malloc(REPORT_CAPACITY);
+    if(!report.text) {snprintf(out->message,sizeof(out->message),"Not enough memory for recovery-check evidence");goto done;}
+    if(stopped(ops) || !identity_matches(plan,receipt,(uint8_t *)report.text,out) ||
+       !report_begin(&report,plan,receipt,ops,out))goto done;
     if(verify_files) {
         out->verifying_files=true;
         if(!read_saved(plan,receipt,ops,out))goto done;
