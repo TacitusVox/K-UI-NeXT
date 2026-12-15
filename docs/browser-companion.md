@@ -18,8 +18,11 @@ Only BMP/PNG/PPM screenshots, TXT/JSON/ZIP/LOG/MD reports (plus their optional
 BMP screenshot) and VMS/VMI/DCI/VMD/ZIP
 save exports are offered. Live virtual cards and their journals are outside
 these roots. Incomplete `.part`, `.tmp` and `.kui-part` paths are refused,
-including unpublished report directories. Exporting a card into the dedicated
-save directory is an explicit operation separate from downloading it.
+including unpublished report directories. Use the names shown in the browser.
+K-UI checks the stored name of every folder and file. It rejects alternate
+FAT short names and hidden or system entries anywhere along the path.
+Exporting a card into the dedicated save directory is an explicit operation
+separate from downloading it.
 
 This is a read-only LAN service with no login. Anyone who can reach the shown
 address while it is enabled can download these exports. The page includes no
@@ -45,11 +48,12 @@ does not start FTP listeners or create/read an FTP password file.
 Two bounded HTTP connection slots reuse adapter sockets 3 and 4. The gateway
 services each once per pass; Wi-Fi still uses the existing bounded SPI pump.
 Each connection has a 2 KiB request limit, 16 KiB listing buffer and 4 KiB file
-buffer. Sends are at most 1 KiB per pass; directory generation reads at most
-eight entries per pass and displays six entries per page. A request scans at
-most 1,024 directory entries, allows eight descendant levels and page indices
-0–127. These limits intentionally avoid allocating a complete card catalogue.
-Very large export folders should be split into subdirectories.
+buffer. Each pass sends at most 1 KiB or reads up to eight directory entries.
+Each path lookup examines up to 1,024 entries per directory. If the browser
+cannot verify a name within that limit, it refuses the request. Listings
+have their own limit of 1,024 entries, with six displayed per page. Requests
+allow eight descendant levels and page indices 0–127. Split very large
+export folders into subdirectories.
 
 GET and HEAD requests use explicit Content-Length and close the connection
 after each response. Request bodies, chunked uploads, request pipelining,

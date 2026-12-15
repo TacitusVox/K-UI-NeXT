@@ -1,0 +1,33 @@
+== a1-new (in wt)
+stage.bin 367976
+  .text      149616 at 8CE00060
+  .rodata    139524 at 8CE248E0
+  .bss       517128 at 8CE59D80
+  stage end 8CED8188; room below 8CF00000 163448
+native-worker.bin 52992; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+reader file 376232
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+== s1-new (in wt)
+stage.bin 368136
+  .text      149776 at 8CE00060
+  .rodata    139524 at 8CE24980
+  .bss       517128 at 8CE59E20
+  stage end 8CED8228; room below 8CF00000 163288
+native-worker.bin 52992; native-ra-aux.bin 30656; resident-sci.bin 15868
+front page (native-ra-aux.elf .front, of 4096) 2236
+reader file 376392
+low hook observe_boot_asm.o: .text 0  .data 0  .text.vmu_observe_boot 320  
+labels: base 75805fbde542, new 84b6a23bde6c
+stage.bin growth: 160 bytes (within the 192-byte stop)
+front page: 2236 -> 2236 bytes of 4096 (unchanged)
+native-worker.bin: 52992 -> 52992 bytes; equal with the label replaced (2 places)
+native-ra-aux.bin: 30656 bytes, byte-identical
+resident-sci.bin: 15868 -> 15868 bytes; equal with the label replaced (1 places)
+low hook .text.vmu_observe_boot: byte-identical to the base's (320 bytes)
+the changed functions (sh-elf-nm -S, the base's and the new):
+  stage _native_zero_tail_select 8ce016b8 00000090 -> 8ce016b8 00000090
+  stage _kui_vmu_native_cached_extent 8ce241c0 0000008c -> 8ce241c0 0000008c
+  stage _kui_vmu_native_cached_zero_tail  -> 8ce2424c 0000008c
+  stage _kui_vmu_native_program_zero_tail 8ce0d370 00000278 -> 8ce0d370 00000278
+reader file: 376232 -> 376392 bytes (160)

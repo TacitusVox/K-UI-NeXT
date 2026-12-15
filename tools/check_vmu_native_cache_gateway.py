@@ -564,23 +564,31 @@ class ExtentGateway(CacheGateway):
     The only fold is the exact four-op normal-index whole-RAM OCBP loop.
     Cached callee writes are withheld from uncached readers until that purge,
     a stronger publication requirement than this scope's P1 write-through.
+
+    entry/proof name the scope and its pure proof; output says whether the
+    proof's fourth argument is an output pointer it sets on success (the
+    extent proof) or a plain value it never writes through (the zero-tail
+    proof, docs/cdda-s1-zero-tail-cache-spec.md 6). The defaults are the
+    extent scope's.
     """
-    def __init__(self,stage,seed,mask,ccr,result,blob=None):
-        begin,body,_=symbol_bytes(stage,"_kui_vmu_native_cached_extent",2)
+    def __init__(self,stage,seed,mask,ccr,result,blob=None,*,entry="_kui_vmu_native_cached_extent",
+                 proof="_kui_vmu_native_program_extent",output=True):
+        begin,body,_=symbol_bytes(stage,entry,2)
         CPU.__init__(self,seed,begin,1)
         self.blob=body if blob is None else blob
         self.pc,self.r[15],self.mem=begin,0x8cff0000,{}
         self.start_sp=self.r[15]
-        self.r[4:8]=[0x8c010000,0x3de7e0,0x8c010000,self.start_sp+32]
+        self.output=output
+        self.r[4:8]=[0x8c010000,0x3de7e0,0x8c010000,self.start_sp+32 if output else 0x389000+4*seed]
         self.args=self.r[4:8].copy()
         self.sr=(self.sr&~0xf0)|(mask<<4)
         self.pr=begin+len(body)+0x100
         self.before=(self.r.copy(),self.pr,self.sr,self.fpscr,self.fr.copy())
         self.owner_ccr,self.ccr,self.result=ccr,ccr,result
         self.calls,self.ccr_writes,self.wait,self.purged,self.dirty=[],[],0,False,set()
-        self.targets={stage[4]["_kui_vmu_native_program_extent"][0]:"extent"}
+        self.targets={stage[4][proof][0]:"extent"}
         self.output_before=0xa5b6c7d8
-        self.mem[self.args[3]]=self.output_before
+        if output:self.mem[self.args[3]]=self.output_before
 
     def code(self,address,size):
         offset=(address-self.base)&MASK
@@ -632,7 +640,7 @@ class ExtentGateway(CacheGateway):
         for i in range(1,33):
             a=self.r[15]-4*i;self.mem[a]=(0x13579bdf+7*i)&MASK
             if self.ccr&1:self.dirty.add(a)
-        if self.result:
+        if self.result and self.output:
             self.mem[self.args[3]]=self.args[1]-0x8000
             if self.ccr&1:self.dirty.add(self.args[3])
         for i in range(8):self.r[i]=(0x913579bd+0x13579bd*i)&MASK
@@ -645,8 +653,22 @@ class ExtentGateway(CacheGateway):
         assert self.calls==["extent"] and self.ccr==self.owner_ccr and not self.wait
         assert self.ccr_writes==([0x909,0x908] if self.owner_ccr==0x100 else [])
         assert self.purged==(self.owner_ccr==0x100)
-        assert self.mem[self.args[3]]==(self.args[1]-0x8000 if self.result else self.output_before)
+        if self.output:
+            assert self.mem[self.args[3]]==(self.args[1]-0x8000 if self.result else self.output_before)
+        else:
+            # No output: every write is the scope's 12-byte frame or the
+            # proof's own frame below it.
+            assert all(self.start_sp-12-4*32<=a<self.start_sp and a%4==0 for a in self.mem)
         if self.owner_ccr==0x100:assert not self.dirty
+
+
+# The extent scope's 54 linked halfwords (its last is the pad before the
+# literal pool). docs/cdda-s1-zero-tail-cache-spec.md 3.2: the zero-tail
+# scope is the same code.
+EXTENT_SCOPE_OPS=(0x2f86,0x2f96,0x4f22,0xd019,0x402b,9,0xd118,0x6012,0x6803,0xd218,
+    0x3020,0x8b09,0xd017,0x2102,9,9,9,9,9,9,9,9,0xd013,0x400b,9,0x6903,
+    0xd00f,0x3800,0x8b11,0xd011,0xd111,0x00a3,0x7020,0x3012,0x8bfb,
+    0xd010,0x208b,0xd109,0x2102,9,9,9,9,9,9,9,9,0x6093,0x4f26,0x69f6,0x68f6,0xb,9,9)
 
 
 def check_extent_scope(stage,self_test=False):
@@ -654,10 +676,7 @@ def check_extent_scope(stage,self_test=False):
     if marker is None:return {"enabled":False}
     require(marker==(1,0,0,0xfff1),"invalid pure-proof cache marker")
     begin,body,_=symbol_bytes(stage,"_kui_vmu_native_cached_extent",2)
-    ops=(0x2f86,0x2f96,0x4f22,0xd019,0x402b,9,0xd118,0x6012,0x6803,0xd218,
-         0x3020,0x8b09,0xd017,0x2102,9,9,9,9,9,9,9,9,0xd013,0x400b,9,0x6903,
-         0xd00f,0x3800,0x8b11,0xd011,0xd111,0x00a3,0x7020,0x3012,0x8bfb,
-         0xd010,0x208b,0xd109,0x2102,9,9,9,9,9,9,9,9,0x6093,0x4f26,0x69f6,0x68f6,0xb,9,9)
+    ops=EXTENT_SCOPE_OPS
     expected=struct.pack('<54H8I',*ops,begin+12+0x20000000,0xff00001c,0x100,0x909,
                          stage[4]['_kui_vmu_native_program_extent'][0],0x8c000000,0x8d000000,0x808)
     require(body==expected,'linked pure-proof cache scope instructions/literals changed')
@@ -695,6 +714,100 @@ def check_extent_scope(stage,self_test=False):
         "full_ram_purge_bytes":0x1000000,"cache_write_nops":[8,8],
         "callee_preserved_integer_frame_bytes":12,"operand_cache_restored_off":True,
         "proof_output_published_before_cache_restore":True,"console_speed_verified":False}
+
+
+ZERO_TAIL_ENTRY,ZERO_TAIL_PROOF="_kui_vmu_native_cached_zero_tail","_kui_vmu_native_program_zero_tail"
+
+
+def check_zero_tail_scope(stage,self_test=False):
+    """docs/cdda-s1-zero-tail-cache-spec.md 3.2, 6: the extent scope's copy
+    around the zero-tail proof. Pinned to the extent scope's 54 halfwords and
+    literal layout, then executed with ExtentGateway (no output write)."""
+    marker=stage[4].get("__kui_native_cached_zero_tail")
+    if marker is None:
+        require(ZERO_TAIL_ENTRY not in stage[4],"zero-tail cache scope without its marker")
+        return {"enabled":False}
+    require(marker==(1,0,0,0xfff1),"invalid zero-tail cache scope marker")
+    require("__kui_native_cached_extent" in stage[4],"zero-tail cache scope without the extent scope")
+    begin,body,section=symbol_bytes(stage,ZERO_TAIL_ENTRY,2)
+    require(section[1]==1 and section[2]&7==6 and STAGE<=begin<begin+len(body)<=LIMIT and begin%4==0,
+            "zero-tail cache scope is not a bounded typed stage function")
+    proof=stage[4][ZERO_TAIL_PROOF][0]
+    expected=struct.pack('<54H8I',*EXTENT_SCOPE_OPS,begin+12+0x20000000,0xff00001c,0x100,0x909,
+                         proof,0x8c000000,0x8d000000,0x808)
+    require(body==expected,'linked zero-tail cache scope instructions/literals changed')
+    _,extent,_=symbol_bytes(stage,"_kui_vmu_native_cached_extent",2)
+    require(extent[:108]==body[:108],"zero-tail cache scope differs from the extent scope's code")
+    def gateway(seed,mask,ccr,result,blob=None):
+        return ExtentGateway(stage,seed,mask,ccr,result,blob,entry=ZERO_TAIL_ENTRY,proof=ZERO_TAIL_PROOF,output=False)
+    cases=0
+    for seed in range(24):
+        for mask in range(16):
+            for ccr in (0,1,4,0x20,0x80,0x100,0x105,0x1a7):
+                for result in (0,1):
+                    gateway(seed,mask,ccr,result).run().check();cases+=1
+    rejected=0
+    if self_test:
+        # The extent scope's mutations: unsafe profile, unsafe restore, the
+        # purge removed, the proof literal changed, each NOP after a CCR write.
+        mutations=[]
+        for needle,replacement in ((struct.pack("<I",0x909),struct.pack("<I",0x908)),
+                                   (struct.pack("<I",0x808),struct.pack("<I",0x809)),
+                                   (struct.pack("<4H",0x00a3,0x7020,0x3012,0x8bfb),
+                                    struct.pack("<4H",9,0x7020,0x3012,0x8bfb))):
+            at=body.find(needle);require(at>=0,"missing zero-tail scope mutation target")
+            changed=bytearray(body);changed[at:at+len(needle)]=replacement;mutations.append(bytes(changed))
+        at=body.find(struct.pack("<I",proof));require(at>=0,"zero-tail scope lacks its exact proof target")
+        changed=bytearray(body);struct.pack_into("<I",changed,at,0x8ce00002);mutations.append(bytes(changed))
+        for at in (*range(28,44,2),*range(78,94,2)):
+            changed=bytearray(body);struct.pack_into('<H',changed,at,0x6003);mutations.append(bytes(changed))
+        for changed in mutations:
+            try:gateway(7,15,0x100,1,changed).run().check()
+            except (AssertionError,struct.error,KeyError):rejected+=1
+            else:raise ValueError("zero-tail cache scope accepted unsafe mutation")
+    return {"enabled":True,"entry":hex(begin),"bytes":len(body),
+        "actual_instruction_model_cases":cases,"mutation_rejections":rejected,
+        "complete_linked_assembly_pinned":True,"same_code_as_extent_scope":True,
+        "proof":ZERO_TAIL_PROOF,"proof_address":hex(proof),
+        "eligible_entry_ccr":"0x100","proof_ccr":"0x101","other_ccr_profiles_unchanged":True,
+        "arguments_forwarded_unchanged":4,"output_writes":0,
+        "full_ram_purge_bytes":0x1000000,"cache_write_nops":[8,8],
+        "callee_preserved_integer_frame_bytes":12,"operand_cache_restored_off":True,
+        "console_speed_verified":False}
+
+
+def executable_words(stage):
+    """Every 4-aligned word of the stage's allocated executable sections."""
+    data,_,_,sections,_=stage
+    for section in sections:
+        if section[1]!=1 or not section[2]&2 or not section[2]&4:continue
+        base,offset,size=section[3],section[4],section[5]
+        for at in range((-base)%4,size-3,4):
+            yield base+at,struct.unpack_from('<I',data,offset+at)[0]
+
+
+def check_zero_tail_select(stage,cached):
+    """docs/cdda-s1-zero-tail-cache-spec.md 6: native_zero_tail_select's call
+    literal names the scope (cached) or the proof (switch off); with the
+    scope, no literal outside it names the proof."""
+    symbols=stage[4]
+    begin,body,_=symbol_bytes(stage,"_native_zero_tail_select",2)
+    proof=symbols[ZERO_TAIL_PROOF][0]
+    if cached:
+        require("__kui_native_cached_zero_tail" in symbols,"cached zero-tail select without its scope marker")
+        entry,scope,_=symbol_bytes(stage,ZERO_TAIL_ENTRY,2)
+        require(body.count(struct.pack('<I',entry))==1 and struct.pack('<I',proof) not in body,
+                "native_zero_tail_select does not call the zero-tail cache scope")
+        outside=[hex(a) for a,w in executable_words(stage) if w==proof and not entry<=a<entry+len(scope)]
+        require(not outside,"a literal outside the scope names the zero-tail proof: "+",".join(outside))
+        target,name=entry,ZERO_TAIL_ENTRY
+    else:
+        require("__kui_native_cached_zero_tail" not in symbols and ZERO_TAIL_ENTRY not in symbols,
+                "switch-off stage holds the zero-tail cache scope")
+        require(body.count(struct.pack('<I',proof))==1,"native_zero_tail_select does not call the proof directly")
+        target,name=proof,ZERO_TAIL_PROOF
+    return {"select":hex(begin),"select_bytes":len(body),"calls":name,"target":hex(target),
+            "proof_literals_outside_scope":0 if cached else None}
 
 
 def check_common_replay_pin(image):

@@ -46,7 +46,7 @@ extern bool kui_update_runtime_absent(const char *logical) __attribute__((weak))
 #include "kui/media.h"
 #include "../core/games_cdda_profile.h"
 #include "platform.h"
-#ifdef __sh__
+#ifdef KUI_SH_COMPILER
 #include <dc/video.h>
 #else
 extern bool kui_games_host_vga_cable(void) __attribute__((weak));
@@ -133,7 +133,7 @@ static bool metadata_range(void *ctx,uint32_t lba,uint32_t count) {
 /* A prepared full-image VGA patch is its own GDI with its own tracks.
  * Game options and disc-set membership continue to use the original selection. */
 static bool vga_connected(void) {
-#ifdef __sh__
+#ifdef KUI_SH_COMPILER
     return vid_check_cable()==CT_VGA;
 #else
     return kui_games_host_vga_cable && kui_games_host_vga_cable();

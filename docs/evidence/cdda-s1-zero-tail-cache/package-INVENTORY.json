@@ -1,0 +1,66 @@
+{
+  "schema": "kui.manual-copy-inventory.v1",
+  "package": "KUI-CD-Music-s1cache-14DEC2026-1932-CST-24e67e824a4c-84b6a23bde6c.zip",
+  "prepared": "2026-12-14 19:32 CST (America/Chicago)",
+  "round": "CD music: fix S1, the stage's zero-tail check in the extent scope's cached scope: the start of Dave Mirra Freestyle BMX, Star Wars Demolition and Vigilante 8: Second Offense, timed against the reader on the card (docs/cdda-s1-zero-tail-cache-spec.md; docs/cdda-s1-zero-tail-cache-delivery.md)",
+  "source_commit": "7da1cf887f0dff570fa594e111b479aea2611d28",
+  "source_commits": "84b6a23b (S1: the zero-tail cache scope, the select's call, the recipe flag TOY_ZERO_TAIL_CACHED, with host tests), 7da1cf88 (the reader-inputs record); on remote Main 12bda8fa merged into A1's accepted line",
+  "packaged_at": "7da1cf887f0dff570fa594e111b479aea2611d28",
+  "decisions": "the owner approved S1 as docs/cdda-s1-zero-tail-cache-spec.md writes it (section 10: the baseline runs in the same session, three games with Vigilante 8 PAL added, video, the extent scope's purge), built beside round 2b on A1's accepted pair (K-UI 24e67e824a4c, reader 75805fbde542) and tested against 75805fbde542 alone",
+  "gui": {
+    "build": "24e67e824a4c",
+    "replaced": false,
+    "requires": "python3 tools/check_gui_lines.py --installed-has 40a75f06: PASS (the installed K-UI 24e67e824a4c contains 40a75f064390)"
+  },
+  "changed": [
+    {
+      "path": "KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 376392,
+      "sha256": "cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc",
+      "runtime": {
+        "format": 1,
+        "build": "84b6a23bde6c",
+        "payload_bytes": 376328,
+        "memory_bytes": 376328,
+        "crc32": "cb34bb0a"
+      },
+      "status": "replaced in Part B: the CD music reader 84b6a23bde6c: A1's reader 75805fbde542 with fix S1 only: the stage's zero-tail check runs in a copy of the extent scope's operand-cache scope; the same proof, arguments and answer; the published word 0xFF8003FF unchanged. Replaces 75805fbde542 on the card",
+      "recipe": "label 84b6a23bde6c (commit 1, 84b6a23bde6c9aaf09894dd7bd28d4ab0715ea05, its last source commit), built at that commit by docs/evidence/cdda-s1-zero-tail-cache/build.sh new: fix A1's recipe (the stream-ports recipe with TOY_CDDA_SHARE=1 TOY_PORT_SPLIT=1 TOY_EARLY_SDK=1 TOY_PD107=1 TOY_PD107_RAM_END=1 TOY_ZERO_TAIL=1 TOY_HEAP_CALL=1 TOY_EARLY_P2_FORM2=1 TOY_LATE_ROUTE=1 TOY_DISC_CHECK_PASS=1) with TOY_ZERO_TAIL_CACHED=1; rebuilt at commit 2 (7da1cf887f0dff570fa594e111b479aea2611d28) to the same bytes"
+    },
+    {
+      "path": "KUI/SURVEY/STREAM.TXT",
+      "bytes": 154112,
+      "sha256": "2572aceb34dd37f69e12fac57bfae0f280dc38c1e938a9a6d8d96d4850a8b824",
+      "status": "replaced in Part A: a new blank report file of this round, 100 slots, ID 20B82C5A03932718BD466B629CAC2BE2; a report file, not software"
+    }
+  ],
+  "control": [
+    {
+      "path": "CONTROL/KUI/apps/games/retail-native-cdda.kui",
+      "bytes": 376232,
+      "sha256": "b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd",
+      "runtime": {
+        "format": 1,
+        "build": "75805fbde542",
+        "payload_bytes": 376168,
+        "memory_bytes": 376168,
+        "crc32": "f3dc12c1"
+      },
+      "status": "copied in Part A (the baseline runs A1 to A6) and to go back: the CD music reader 75805fbde542, fix A1, on the card today"
+    }
+  ],
+  "retained": {
+    "KUI/boot.kui, KUI/runtime.kui": "K-UI 24e67e824a4c, on the card since round 3; not in this archive and not touched",
+    "KUI/apps/games/retail-native-cdda-cart.kui": "the CART lease title reader be05b52800ec (367660 bytes, SHA-256 7806f089a52463c7f5b97143196e2f6e9313c66e1c817aa34827def790c397f5), on the card since the CART lease round; not in this archive and not touched",
+    "everything else": "every other reader, adapter and helper under KUI/apps, the Windows CE and Smash Pack modules, banks and their selection records, settings, virtual VMU cards, saves and the games"
+  },
+  "excluded": "K-UI, updater packages, activation records, banks, settings, every other reader module and helper, game data and user data",
+  "owner_checks": "the first line of Diagnostics after the cold boot: Running K-UI 3.0 RC1 SD runtime build 24e67e824a4c",
+  "report_file": {
+    "id": "20B82C5A03932718BD466B629CAC2BE2",
+    "slots": 100
+  },
+  "console": "not run on a console",
+  "runs": "Part A on CONTROL 75805fbde542: A1, A2 Dave Mirra Freestyle BMX (PAL, T8120D-50, 94735121); A3, A4 Star Wars Demolition (PAL, T13010D-05, ED2B99ED); A5, A6 Vigilante 8: Second Offense (PAL, T13002D, 8B124A00); Part B on 84b6a23bde6c: B1 to B6 the same; first and repeat launch each; marks M0 to M4 on video",
+  "controls": "C1 F1 Racing Championship (PAL, 17706D-50, 69A8D955), once, on the new reader; its reason is in README.txt"
+}

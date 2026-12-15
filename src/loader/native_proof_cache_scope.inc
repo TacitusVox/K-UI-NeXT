@@ -448,6 +448,90 @@ C(kui_vmu_native_cached_extent):
     .size C(kui_vmu_native_cached_extent),.-C(kui_vmu_native_cached_extent)
 #endif
 
+#if KUI_NATIVE_CACHED_ZERO_TAIL
+#if !KUI_NATIVE_CACHED_EXTENT || !KUI_VMU_NATIVE_CACHED_CODE
+#error "The zero tail's cache scope is the extent scope's (docs/cdda-s1-zero-tail-cache-spec.md 3.2)"
+#endif
+/* docs/cdda-s1-zero-tail-cache-spec.md 3.2: the extent scope, unchanged,
+ * around the zero-tail proof. Same four register arguments and bool result,
+ * same CCR guard, same whole-RAM publication before CCR is restored. */
+    .align 2
+    .global __kui_native_cached_zero_tail
+    .set __kui_native_cached_zero_tail,1
+    .global C(kui_vmu_native_cached_zero_tail)
+    .type C(kui_vmu_native_cached_zero_tail),@function
+C(kui_vmu_native_cached_zero_tail):
+    mov.l r8,@-r15
+    mov.l r9,@-r15
+    sts.l pr,@-r15
+    mov.l .Lzero_tail_p2_address,r0
+    jmp @r0
+    nop
+.Lzero_tail_p2:
+    mov.l .Lzero_tail_ccr,r1
+    mov.l @r1,r0
+    mov r0,r8
+    mov.l .Lzero_tail_expected,r2
+    cmp/eq r2,r0
+    bf .Lzero_tail_call
+    mov.l .Lzero_tail_on,r0
+    mov.l r0,@r1
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+.Lzero_tail_call:
+    mov.l .Lzero_tail_proof,r0
+    jsr @r0
+    nop
+    mov r0,r9
+    mov.l .Lzero_tail_expected,r0
+    cmp/eq r0,r8
+    bf .Lzero_tail_done
+/* Publish the proof's P1 stack before returning to operand-cache-off relay
+ * code. A full normal-index RAM purge also includes this 12B frame. */
+    mov.l .Lzero_tail_ram,r0
+    mov.l .Lzero_tail_ramend,r1
+.Lzero_tail_purge:
+    ocbp @r0
+    add #32,r0
+    cmp/hs r1,r0
+    bf .Lzero_tail_purge
+    mov.l .Lzero_tail_off,r0
+    or r8,r0
+    mov.l .Lzero_tail_ccr,r1
+    mov.l r0,@r1
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+.Lzero_tail_done:
+    mov r9,r0
+    lds.l @r15+,pr
+    mov.l @r15+,r9
+    mov.l @r15+,r8
+    rts
+    nop
+    .align 2
+.Lzero_tail_p2_address: .long .Lzero_tail_p2+0x20000000
+.Lzero_tail_ccr: .long 0xff00001c
+.Lzero_tail_expected: .long 0x100
+.Lzero_tail_on: .long 0x909
+.Lzero_tail_proof: .long C(kui_vmu_native_program_zero_tail)
+.Lzero_tail_ram: .long 0x8c000000
+.Lzero_tail_ramend: .long KUI_RETAIL_RAM_END
+.Lzero_tail_off: .long 0x808
+    .size C(kui_vmu_native_cached_zero_tail),.-C(kui_vmu_native_cached_zero_tail)
+#endif
+
 #if KUI_SMASH_NATIVE_MENU
 #if !KUI_VMU_NATIVE_CACHED_CODE || !KUI_VMU_NATIVE_CACHE_PROBE
 #error "Smash native cached resolution requires the instruction-cached resolution relay"

@@ -497,6 +497,7 @@ test: build/test-capture-export
 test: build/test-game-image build/test-game-metadata build/test-loader-probe build/test-loader-sd build/loader-probe.dat
 test: build/test-pvr-texture build/test-game-cover build/test-cover-image build/test-files
 test: build/test-w5500 build/test-network-w5500 build/test-network-wifi build/test-wifi-pacing build/test-wifi-update build/test-ftp build/test-ftp-cleanup
+test: build/test-browser
 test: build/test-resident-image build/test-gd-service build/test-image-client
 test: build/test-retail-image build/test-retail-gd build/test-retail-gd-subcode build/test-retail-pace build/test-retail-sd build/test-ce-load-plan build/test-retail-boot
 test: build/test-retail-relay build/test-retail-relay-ce build/test-retail-relay-ce-pool build/test-retail-startup-trace build/test-retail-gd-trace build/test-retail-mount-trace build/test-sonic-stack
@@ -582,6 +583,7 @@ test: build/test-storage-errors build/test-cd-audio build/test-network-probe bui
 	./build/test-wifi-update --header
 	./build/test-ftp
 	./build/test-ftp-cleanup
+	./build/test-browser
 	./build/test-menu-sound
 	./build/test-music-ogg
 	./build/test-music-ogg-seek
@@ -1210,6 +1212,7 @@ test-images: build/vmu-import-image build/test-wifi-update build/storage-test-im
 	python3 tests/test_games_covers_images.py
 	python3 tests/test_files_images.py
 	python3 tests/test_ftp_images.py
+	python3 tests/test_browser_images.py
 	python3 tests/test_salvage_images.py
 	python3 tests/test_salvage_session_images.py
 	python3 tests/test_maintenance_images.py
@@ -1634,6 +1637,7 @@ build/ftp-image: tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests $(FTP) $(CORE) $(FATFS) tests/w5500_model.c $(WIFI_MODEL) tests/ftp_image.c $(FTP_WRAP) -o $@
 
+test-images: build/browser-image
 build/browser-image: tests/browser_image.c tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI_MODEL) $(WIFI_HEADERS) include/kui/network_bba.h include/kui/bba_sockets.h include/kui/browser.h include/kui/browser_service.h config/ffconf.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests $(FTP) $(CORE) $(FATFS) tests/w5500_model.c $(WIFI_MODEL) tests/browser_image.c $(FTP_WRAP) -o $@

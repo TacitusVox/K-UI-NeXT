@@ -319,7 +319,16 @@ bool __attribute__((noipa)) kui_smash_native_menu_resolution_replay(void) {
 extern bool kui_vmu_native_cached_resolution_replay(const void *,size_t,uint32_t,
     const void *,size_t,const uint8_t [32],struct kui_vmu_native_resolution *);
 #endif
+#if KUI_NATIVE_CACHED_ZERO_TAIL && !KUI_NATIVE_ZERO_TAIL
+#error "The zero tail's cache scope needs the zero tail (docs/cdda-s1-zero-tail-cache-spec.md 3.3)"
+#endif
 #if KUI_NATIVE_ZERO_TAIL
+#if KUI_NATIVE_CACHED_ZERO_TAIL && (!KUI_NATIVE_CACHED_EXTENT || !KUI_VMU_NATIVE_CACHED_CODE)
+#error "The zero tail's cache scope is the extent scope's (docs/cdda-s1-zero-tail-cache-spec.md 3.3)"
+#endif
+#if KUI_NATIVE_CACHED_ZERO_TAIL && KUI_NATIVE_PHYSICAL_DISC
+#error "The zero tail's cache scope is the CD music reader's (docs/cdda-s1-zero-tail-cache-spec.md 3.3)"
+#endif
 #if !KUI_NATIVE_GAME_STACK
 #error "The zero tail's top-window reserve is the CD music reader's (TOY_GAME_STACK=1)"
 #endif
@@ -331,8 +340,17 @@ static void __attribute__((noipa)) native_zero_tail_select(void) {
     const uint8_t *wire,*digest;
     if(!kui_vmu_native_cache_seed_read(native_resolution_seed,KUI_VMU_NATIVE_CACHE_SEED_BYTES,&wire,&digest)) return;
     const uint32_t named=(uint32_t)wire[24]|(uint32_t)wire[25]<<8|(uint32_t)wire[26]<<16|(uint32_t)wire[27]<<24;
-    if(named>=exec_bytes || !kui_vmu_native_program_zero_tail((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
+#if KUI_NATIVE_CACHED_ZERO_TAIL
+    /* docs/cdda-s1-zero-tail-cache-spec.md 3.3: the same pure proof in the
+     * extent scope's operand-cache scope. */
+    extern bool kui_vmu_native_cached_zero_tail(const void *,size_t,uint32_t,size_t);
+#define native_zero_tail_proof kui_vmu_native_cached_zero_tail
+#else
+#define native_zero_tail_proof kui_vmu_native_program_zero_tail
+#endif
+    if(named>=exec_bytes || !native_zero_tail_proof((const void *)(uintptr_t)KUI_RETAIL_EXEC_ADDRESS,
        exec_bytes,KUI_RETAIL_EXEC_ADDRESS,named)) return;
+#undef native_zero_tail_proof
     retail_display_line("VERIFIED ZERO TAIL");
     exec_bytes=named;native_zero_tail=true;
 }

@@ -1,0 +1,9 @@
+== step 0 at the merged tree 01d86798 (Main 12bda8fa merged into 04cab01c)
+A1 recipe (docs/evidence/cdda-disc-check-a1/build.sh new 75805fbde542):
+b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd  build/a1-new/retail-toy-test-105.kui
+recorded A1 reader: b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd
+PASS A1's reader rebuilds exactly
+spec recipes.sh output at the merged tree vs docs/evidence/cdda-s1-zero-tail-cache-spec/outputs/recipes.txt:
+  recorded 11289 bytes sha256 83df24986855c13cd54e5d771735f9fdfc1a53197eb50e31dc9edfaa57f10fb0
+  rerun    11289 bytes sha256 83df24986855c13cd54e5d771735f9fdfc1a53197eb50e31dc9edfaa57f10fb0
+PASS byte-identical

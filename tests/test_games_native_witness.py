@@ -280,6 +280,12 @@ def main():
     assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_DISC_CHECK_PASS=1", path.read_text(), flags=re.M)
             for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_DISC_CHECK_PASS" in path.read_text()} == \
         {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
+    # Fix S1 (docs/cdda-s1-zero-tail-cache-spec.md 3.4): KUI_NATIVE_CACHED_ZERO_TAIL
+    # is set only by the CD music reader's recipe flag (its stage), on the toy
+    # suite's two flag lines, in no other makefile and on no K-UI object.
+    assert {path.name: re.findall(r"^(.*)-DKUI_NATIVE_CACHED_ZERO_TAIL=1", path.read_text(), flags=re.M)
+            for path in sorted(ROOT.glob("Makefile*")) if "KUI_NATIVE_CACHED_ZERO_TAIL" in path.read_text()} == \
+        {"Makefile.vmu-native-toy-suite": ["FLAGS += ", "NATIVE_FLAGS += "]}
 
     # The SDK check starts with that discovery wherever it runs: the layout
     # step needs it resolved, the launcher's and the stage's checks start with

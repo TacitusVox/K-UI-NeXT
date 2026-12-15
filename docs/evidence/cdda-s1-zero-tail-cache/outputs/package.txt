@@ -1,0 +1,27 @@
+<scratch>/zip/STREAM.TXT: 100 slots, 154112 bytes, ID 20B82C5A03932718BD466B629CAC2BE2
+KUI-CD-Music-s1cache-14DEC2026-1932-CST-24e67e824a4c-84b6a23bde6c.zip 457005 b0bbaaae9e59a400320abe83646dffbf87256c34b29d07f25831e025a698534d
+{
+ "cd_music_reader": {
+  "bytes": 376392,
+  "sha256": "cd62a1706476f4d00b1b4a0eeea7f31491a69ec5c8e991b6bdbb25889219affc",
+  "format": 1,
+  "build": "84b6a23bde6c",
+  "payload_bytes": 376328,
+  "memory_bytes": 376328,
+  "crc32": "cb34bb0a"
+ },
+ "control_reader": {
+  "bytes": 376232,
+  "sha256": "b284a4a39e9e2c6f3b46c17cdb4f6b5815bf21f8cbc3e691d3838bbd361443dd",
+  "format": 1,
+  "build": "75805fbde542",
+  "payload_bytes": 376168,
+  "memory_bytes": 376168,
+  "crc32": "f3dc12c1"
+ },
+ "stream": {
+  "bytes": 154112,
+  "sha256": "2572aceb34dd37f69e12fac57bfae0f280dc38c1e938a9a6d8d96d4850a8b824",
+  "id": "20B82C5A03932718BD466B629CAC2BE2"
+ }
+}
