@@ -511,7 +511,6 @@ static void end_transfer(struct server *sv, struct session *s, bool ok, uint64_t
     s->active_ready = false;
     s->kind = T_NONE;
     s->phase = P_IDLE;
-    s->rest = 0;
     s->rate = 0;
     s->pattern[0] = 0;
     sv->changed = true;
@@ -1111,7 +1110,15 @@ static bool data_prepared(struct session *s) {
     reply(s, "425 Use PASV, EPSV, PORT or EPRT first");
     return false;
 }
+/* REST belongs to one transfer attempt. Consume it before any path or
+ * socket check can fail, but let the client prepare TYPE and data ports. */
+static uint64_t take_restart(struct session *s) {
+    uint64_t from = s->rest;
+    s->rest = 0;
+    return from;
+}
 static void start_list(struct server *sv, struct session *s, enum transfer kind, const char *argument, uint64_t now) {
+    s->rest = 0;
     char path[KUI_FILES_PATH_CAP], folder[KUI_FTP_LINE_CAP];
     const char *target = kind == T_MLSD ? argument : kui_ftp_list_path(argument);
     /* "NLST *.bin" (mget) lists the folder, filtered. */
@@ -1151,6 +1158,7 @@ static void start_list(struct server *sv, struct session *s, enum transfer kind,
     }
 }
 static void start_retr(struct server *sv, struct session *s, const char *argument, uint64_t now) {
+    uint64_t from = take_restart(s);
     char path[KUI_FILES_PATH_CAP], c[CARD_CAP];
     if(!resolved(s, path, argument)) return;
     FILINFO info;
@@ -1160,11 +1168,11 @@ static void start_retr(struct server *sv, struct session *s, const char *argumen
         return;
     }
     if(busy(sv, s, path)) return;
-    if(s->rest > info.fsize) { reply(s, "554 The restart point is past the end of the file"); s->rest = 0; return; }
+    if(from > info.fsize) { reply(s, "554 The restart point is past the end of the file"); return; }
     if(!data_prepared(s)) return;
     if(!(s->buffer = malloc(BUFFER_BYTES))) { reply(s, "451 Insufficient memory"); return; }
     FRESULT opened = card(c, path) ? f_open(&s->file, c, FA_READ) : FR_INVALID_NAME;
-    if(opened == FR_OK && f_lseek(&s->file, s->rest) != FR_OK) {
+    if(opened == FR_OK && f_lseek(&s->file, from) != FR_OK) {
         (void)f_close(&s->file);
         opened = FR_INT_ERR;
     }
@@ -1175,7 +1183,6 @@ static void start_retr(struct server *sv, struct session *s, const char *argumen
         return;
     }
     s->file_open = true;
-    uint64_t from = s->rest;
     begin_transfer(sv, s, T_RETR, path, now);
     if(s->kind != T_RETR) return;
     s->total = info.fsize - from;
@@ -1183,10 +1190,11 @@ static void start_retr(struct server *sv, struct session *s, const char *argumen
     else reply(s, "150 Sending %s (%llu bytes)", path, (unsigned long long)s->total);
 }
 static void start_stor(struct server *sv, struct session *s, const char *argument, uint64_t now) {
+    uint64_t from = take_restart(s);
     char path[KUI_FILES_PATH_CAP], parent[KUI_FILES_PATH_CAP], c[CARD_CAP];
     if(!resolved(s, path, argument)) return;
     if(!path[1]) { reply(s, "553 Name a file to store"); return; }
-    if(s->rest) { s->rest = 0; reply(s, "554 Resuming an upload is not supported; send the whole file"); return; }
+    if(from) { reply(s, "554 Resuming an upload is not supported; send the whole file"); return; }
     if(protect(s, path) || busy(sv, s, path)) return;
     FILINFO info;
     FRESULT r = stat_path(path, &info);
@@ -1347,6 +1355,7 @@ static void command(struct server *sv, struct session *s, char *line, uint64_t n
         reply(s, " DELE MKD RMD RNFR RNTO PASV EPSV PORT EPRT ABOR");
         reply(s, "214 End");
     } else if(!strcmp(verb, "ABOR")) {
+        s->rest = 0;
         if(transferring(s)) {
             fail_transfer(sv, s, now, "426 Transfer aborted");
             reply(s, "226 Abort successful");
@@ -1382,6 +1391,7 @@ static void command(struct server *sv, struct session *s, char *line, uint64_t n
         if(!ok) reply(s, ipv6 ? "522 Only IPv4 is supported (1)" : "501 Invalid address");
         else set_active(sv, s, ip, port, now);
     } else if(!strcmp(verb, "REST")) {
+        s->rest = 0;
         uint64_t at = 0;
         const char *p = arg;
         bool digits = *p;
@@ -1479,7 +1489,10 @@ static bool next_line(struct session *s, char *line, size_t cap, bool consume) {
     if(consume) {
         memmove(s->in, end + 1, s->in_len - n - 1u);
         s->in_len -= n + 1u;
-        if(bad && !s->discarding) reply(s, "500 Command line too long or invalid");
+        if(bad) {
+            s->rest = 0;
+            if(!s->discarding) reply(s, "500 Command line too long or invalid");
+        }
         s->discarding = false;
     }
     if(bad) line[0] = 0;
