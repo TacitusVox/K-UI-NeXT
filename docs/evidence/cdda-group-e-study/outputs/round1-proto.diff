@@ -1,0 +1,153 @@
+--- kui-24e/include/kui/vmu_native_layout.h	2026-12-14 21:12:10.000000000 +0000
++++ proto-both/include/kui/vmu_native_layout.h	2026-12-15 01:26:15.310404122 +0000
+@@ -53,6 +53,10 @@
+ /* Commit 9: layout rule D4, D3's pass where a second uniform root with the
+  * same two raw buffers as the first is not counted as a second root. */
+ #define KUI_VMU_NATIVE_LAYOUT_RULE_D4 4u
++/* Group E round 1 (docs/cdda-group-e-round-1-spec.md 3.2): layout rule
++ * D9, the uniform root as a function's whole entry: R14 and PR pushed
++ * between the three literal loads, mode zero before the call. */
++#define KUI_VMU_NATIVE_LAYOUT_RULE_D9 5u
+ /* The passes `rules` asks for: D2 and D1; D3 and D4 (for a reader that
+  * binds raw buffers of any alignment). */
+ #define KUI_VMU_NATIVE_LAYOUT_RULES_D12 1u
+--- kui-24e/src/core/vmu_native_layout.c	2026-12-14 21:12:10.000000000 +0000
++++ proto-both/src/core/vmu_native_layout.c	2026-12-15 01:26:15.312100581 +0000
+@@ -502,6 +502,28 @@
+     uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
+     return uniform_root_registers(p,n,base,call,upper,rx_slot,rx,tx_slot,tx,0xdu,false,true);
+ }
++/* Rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): the root is the whole
++ * entry of a function the image names once and calls once (called_once, as
++ * the tail and leaf roots). Seven straight-line instructions from its first:
++ *   MOV.L R14,@-R15; MOV.L @(d,PC),R5; MOV.L @(d,PC),Rt (the upper wrapper);
++ *   STS.L PR,@-R15; MOV.L @(d,PC),R6; MOV #0,R4; JSR @Rt; MOV R15,R14.
++ * Rt is R0 to R3. The two pushes and the delay slot write only R15, R14 and
++ * memory below the stack, never R4, R5, R6 or Rt, so the call receives
++ * exactly the three literals and mode zero. A function entry has no earlier
++ * instruction to skip, and called_once leaves no second way in. Only its own
++ * final pass in layout_from_bound tries it. */
++static bool uniform_entry_root(const uint8_t *p,size_t n,uint32_t base,size_t call,
++    uint32_t upper,uint32_t *rx_slot,uint32_t *rx,uint32_t *tx_slot,uint32_t *tx) {
++    if(call<12u || call>n || n-call<4u || (u16(p+call)&0xf0ffu)!=0x400bu) return false;
++    unsigned t=(u16(p+call)>>8)&15u;
++    if(t>3u || u16(p+call-12u)!=0x2fe6u || u16(p+call-6u)!=0x4f22u ||
++       u16(p+call-2u)!=0xe400u || u16(p+call+2u)!=0x6ef3u ||
++       !literal(p,n,base,call-10u,5u,rx) || !target(p,n,base,call-8u,t,upper) ||
++       !literal(p,n,base,call-4u,6u,tx) || !called_once(p,n,base,base+(uint32_t)call-12u)) return false;
++    *rx_slot=((base+(uint32_t)call-6u)&~3u)+4u*(u16(p+call-10u)&255u);
++    *tx_slot=((base+(uint32_t)call)&~3u)+4u*(u16(p+call-4u)&255u);
++    return true;
++}
+ #endif
+ /* A reviewed uniform entry is a pure tail thunk: its three literal loads
+  * supply the upper wrapper, RX and TX; JMP samples R3 before the zero-mode
+@@ -614,13 +636,22 @@
+         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
+         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
+     }
++    /* Rule D9: its own pass only. */
++    if(!found && unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D9) for(size_t s=12u;s<n && n-s>=4u;s+=2u) {
++        uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
++        if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_entry_root(p,n,base,s,base+(uint32_t)upper_site,
++           &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
++        r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
++        r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
++    }
+ #endif
+ #if KUI_NATIVE_LAYOUT_RULES
+     /* Layout rule D3 (docs/cdda-groups-b-d-after-e1-study.md, "Why D3 is
+      * safe"): the raw buffers may have any alignment. The initializer
+      * rounds both up to 32 bytes, as the bases below do, and their spans
+      * still allow the up to 31 bytes the rounding skips. */
+-#define RAW_ALIGNMENT (unaligned?1u:4u)
++#define RAW_ALIGNMENT ((unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D3 || \
++    unaligned==KUI_VMU_NATIVE_LAYOUT_RULE_D4)?1u:4u)
+ #else
+ #define RAW_ALIGNMENT 4u
+ #endif
+@@ -729,6 +760,13 @@
+        (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
+            KUI_VMU_NATIVE_LAYOUT_RULE_D4)))
+         applied=KUI_VMU_NATIVE_LAYOUT_RULE_D4;
++    /* Layout rule D9 (docs/cdda-group-e-round-1-spec.md 3.2): the uniform
++     * root as a function's whole entry, 4-aligned buffers. Last, for every
++     * reader the rules run for: K-UI only. */
++    if((rules&KUI_VMU_NATIVE_LAYOUT_RULES_D12) && !variable_found && !uniform_found &&
++       (uniform_found=uniform_from_bound(image,n,d,&uniform_layout,false,false,false,false,
++           KUI_VMU_NATIVE_LAYOUT_RULE_D9)))
++        applied=KUI_VMU_NATIVE_LAYOUT_RULE_D9;
+ #endif
+     if(variable_found==uniform_found) return false;
+     struct kui_vmu_native_layout chosen=variable_found?variable_layout:uniform_layout;bool infile;
+--- kui-24e/src/apps/games_native_repeat.inc	2026-12-14 21:12:10.000000000 +0000
++++ proto-both/src/apps/games_native_repeat.inc	2026-12-15 01:26:15.312410364 +0000
+@@ -85,10 +85,13 @@
+     /* Round 3 (docs/cdda-groups-b-d-after-e1-study.md): D3's and D4's own
+      * texts. */
+     static const char rule_d3[]="layout rule D3 1",rule_d4[]="layout rule D4 1";
++    /* Group E round 1: D9's own text. */
++    static const char rule_d9[]="layout rule D9 1";
+     if(proof || layout_rule)kui_sha256_update(&hash,data_word,sizeof(data_word));
+     if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2)kui_sha256_update(&hash,rule_d2,sizeof(rule_d2));
+     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3)kui_sha256_update(&hash,rule_d3,sizeof(rule_d3));
+     else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D4)kui_sha256_update(&hash,rule_d4,sizeof(rule_d4));
++    else if(layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9)kui_sha256_update(&hash,rule_d9,sizeof(rule_d9));
+     else if(layout_rule)kui_sha256_update(&hash,rule_d1,sizeof(rule_d1));
+ #if NATIVE_REPEAT_HEAP_V201
+     /* A syMalloc2.01 record: this text after the proof's. Never with a
+--- kui-24e/src/apps/games_native_cache.inc	2026-12-14 21:12:10.000000000 +0000
++++ proto-both/src/apps/games_native_cache.inc	2026-12-15 01:26:15.313188417 +0000
+@@ -484,8 +484,8 @@
+                 /* Then with each layout rule this reader may use, in the
+                  * order of the reads below. */
+                 static const uint32_t row_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+-                    KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+-                for(unsigned r=0;!hit && r<(layout_unaligned?4u:2u);r++) {
++                    KUI_VMU_NATIVE_LAYOUT_RULE_D9,KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
++                for(unsigned r=0;!hit && r<(layout_unaligned?5u:3u);r++) {
+                     native_repeat_key(row_key,image_hash,map,package,dual,true,true,row_rules[r]
+ #if NATIVE_REPEAT_HEAP_V201
+                         ,false
+@@ -520,8 +520,8 @@
+              * key; a K-UI without the rules never reads it. D3's and D4's
+              * keys are read only where K-UI allows them for this reader. */
+             static const uint32_t layout_rules[]={KUI_VMU_NATIVE_LAYOUT_RULE_D2,KUI_VMU_NATIVE_LAYOUT_RULE_D1,
+-                KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
+-            const unsigned layout_rule_count=layout_unaligned?4u:2u;
++                KUI_VMU_NATIVE_LAYOUT_RULE_D9,KUI_VMU_NATIVE_LAYOUT_RULE_D3,KUI_VMU_NATIVE_LAYOUT_RULE_D4};
++            const unsigned layout_rule_count=layout_unaligned?5u:3u;
+             for(unsigned r=0;!hit && proof_allowed && !row_image && r<layout_rule_count;r++) {
+                 native_repeat_key(rule_key,image_hash,map,package,dual,true,false,layout_rules[r]
+ #if NATIVE_REPEAT_HEAP_V201
+@@ -802,7 +802,8 @@
+     /* And for a layout a rule found, fresh or stored. */
+     if(log && layout_rule)log("Native reader: layout rule %s",
+         layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D2?"D2":layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D1?"D1":
+-        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":"D4");
++        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D3?"D3":
++        layout_rule==KUI_VMU_NATIVE_LAYOUT_RULE_D9?"D9":"D4");
+ #endif
+ #if NATIVE_REPEAT_HEAP_V201
+     /* And for a syMalloc2.01 record, fresh or stored. */
+--- kui-24e/src/core/vmu_native_heap.c	2026-12-14 21:12:10.000000000 +0000
++++ proto-both/src/core/vmu_native_heap.c	2026-12-15 01:26:15.313684108 +0000
+@@ -1345,6 +1345,18 @@
+     {3682176u,{0xfe,0x89,0x0c,0x81,0x84,0x83,0xc4,0x27,0x88,0x79,0x60,0x30,0xc4,0x8c,0xdf,0xc1,
+                0x2d,0xba,0x6b,0x69,0x46,0x90,0x33,0x1f,0x54,0xe3,0x3a,0x91,0x21,0x8a,0x8c,0xed},
+      UINT32_C(0x8c0c0c2a),UINT32_C(0x8c0c0c2c),UINT32_C(0x8c392f80),UINT32_C(0x00c69080),3813220u},
++    /* Re-Volt (PAL, T8107D-50): a zero-tail row (docs/cdda-group-e-round-1-spec.md 3.3) */
++    {2809024u,{0x35,0x3d,0x70,0xbe,0x96,0xa5,0x4b,0xac,0x7d,0x27,0xde,0x0e,0x8c,0xf4,0xa3,0x24,
++               0x96,0x04,0xf8,0xb9,0x60,0x87,0x54,0x99,0x9e,0xde,0x5b,0xe8,0x95,0x84,0xe6,0x79},
++     UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bdcc0),UINT32_C(0x00d42340),2940068u},
++    /* Re-Volt (J, T-8101M): a zero-tail row (docs/cdda-group-e-round-1-spec.md 3.3) */
++    {2809440u,{0xf6,0x4a,0xe1,0x48,0xd8,0xed,0x2d,0x50,0x7d,0x5c,0xed,0x9f,0xce,0xd7,0xb4,0x01,
++               0x7f,0x40,0xda,0x92,0x4d,0x2d,0x57,0xc3,0x09,0xd8,0xaf,0x4f,0xc7,0xfc,0x9e,0x94},
++     UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bde60),UINT32_C(0x00d421a0),2940484u},
++    /* Re-Volt (US, T-8109N): a zero-tail row (docs/cdda-group-e-round-1-spec.md 3.3) */
++    {2806112u,{0xcd,0x3c,0xee,0x4b,0x22,0x38,0x3c,0x21,0x8d,0xff,0xad,0x0a,0xfd,0xab,0xdb,0x03,
++               0xa8,0xf4,0x64,0x03,0xff,0x4f,0x62,0xce,0x01,0xa4,0x53,0x96,0x4b,0x0d,0x6a,0x21},
++     UINT32_C(0x8c0785d8),UINT32_C(0x8c0785e0),UINT32_C(0x8c2bd160),UINT32_C(0x00d42ea0),2937156u},
+ #endif
+ #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
+     /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's

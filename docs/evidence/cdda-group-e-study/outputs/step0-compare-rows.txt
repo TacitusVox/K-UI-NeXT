@@ -1,0 +1,6 @@
+A 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+B 426 POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+962-T8107D-50-REVOLT log ['Native reader: SDK not recognized; the stage would stop'] -> ['Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes', 'Native reader: SDK not recognized; the stage would stop']
+963-T-8101M-RE-VOLT log ['Native reader: SDK not recognized; the stage would stop'] -> ['Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes', 'Native reader: SDK not recognized; the stage would stop']
+964-T-8109N-RE-VOLT log ['Native reader: SDK not recognized; the stage would stop'] -> ['Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes', 'Native reader: SDK not recognized; the stage would stop']
+rows differing 3
