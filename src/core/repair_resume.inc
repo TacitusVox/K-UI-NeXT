@@ -115,19 +115,48 @@ static bool repair_commit(struct recovery_copy *s) {
     if(!repair_store(s,((s->state_sequence+1)&1)?"resume-a.bin":"resume-b.bin",s->state,sizeof(s->state)))return false;
     ++s->state_sequence;s->committed_evidence=f_tell(&s->evidence);s->committed_records=s->evidence_records;return true;
 }
-static bool repair_load_checkpoint(struct recovery_copy *s) {
-    uint64_t best=0;uint8_t *selected=(uint8_t *)s->metadata;
+/* A completed in-place transaction may have started with a partial dump.
+ * Its original partial flag is independent of the now-complete source. */
+static bool repair_state_valid(const struct recovery_copy *s,bool prior_inplace) {
+    const uint8_t *state=s->state;
+    uint32_t flags=repair_get32(state+56);
+    if(prior_inplace) {
+        if((flags&~1u)!=2u)return false;
+    } else if(flags!=((s->partial_source?1u:0u)|(s->in_place?2u:0u)))return false;
+    return !memcmp(state,"KUIRPC2",8) && repair_get32(state+8)==2 &&
+        repair_get32(state+12)==REPAIR_STATE_BYTES && repair_get64(state+16)!=0 &&
+        !memcmp(state+24,s->binding,32) && repair_get32(state+60)==s->source.plan.count &&
+        repair_get32(state+REPAIR_STATE_BYTES-4)==kui_crc32(0,state,REPAIR_STATE_BYTES-4);
+}
+
+/* Both Resume and prior-repair verification need the newest unambiguous
+ * generation. The metadata scratch buffer holds the best slot during I/O. */
+static bool repair_select_checkpoint(struct recovery_copy *s,bool prior_inplace,uint64_t *best) {
+    *best=0;
     for(unsigned slot=0;slot<2;++slot) {
-        job_path(s,slot?"resume-b.bin":"resume-a.bin");FIL f;FRESULT r=f_open(&f,s->path,FA_READ);if(r==FR_NO_FILE)continue;
+        job_path(s,slot?"resume-b.bin":"resume-a.bin");
+        FIL file;
+        FRESULT r=f_open(&file,s->path,FA_READ);
+        if(r==FR_NO_FILE)continue;
         if(r!=FR_OK)return fail(s,"Cannot open retained repair checkpoint");
-        bool ok=f_size(&f)==REPAIR_STATE_BYTES;if(ok)ok=exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
-        if(!close_metadata(s,&f))return false;
-        bool valid=ok && !memcmp(s->state,"KUIRPC2",8) && repair_get32(s->state+8)==2 && repair_get32(s->state+12)==REPAIR_STATE_BYTES &&
-            !memcmp(s->state+24,s->binding,32) && repair_get32(s->state+56)==((s->partial_source?1u:0u)|(s->in_place?2u:0u)) && repair_get32(s->state+60)==s->source.plan.count &&
-            repair_get32(s->state+REPAIR_STATE_BYTES-4)==kui_crc32(0,s->state,REPAIR_STATE_BYTES-4);
-        uint64_t sequence=valid?repair_get64(s->state+16):0;
-        if(sequence>best) {best=sequence;memcpy(selected,s->state,REPAIR_STATE_BYTES);}
+        bool sized=f_size(&file)==REPAIR_STATE_BYTES;
+        bool read_ok=!sized || exact_read(s,&file,s->state,REPAIR_STATE_BYTES);
+        if(!close_metadata(s,&file) || !read_ok)return false;
+        if(!sized || !repair_state_valid(s,prior_inplace))continue;
+        uint64_t sequence=repair_get64(s->state+16);
+        if(sequence==*best && memcmp(s->metadata,s->state,REPAIR_STATE_BYTES))
+            return fail(s,"Conflicting repair checkpoints; retained work preserved");
+        if(sequence>*best) {
+            *best=sequence;
+            memcpy(s->metadata,s->state,REPAIR_STATE_BYTES);
+        }
     }
+    if(*best)memcpy(s->state,s->metadata,REPAIR_STATE_BYTES);
+    return true;
+}
+static bool repair_load_checkpoint(struct recovery_copy *s) {
+    uint64_t best;
+    if(!repair_select_checkpoint(s,false,&best))return false;
     if(!best) {
         /* A durable binding may precede its first checkpoint. Bootstrap only
          * when there cannot be any committed copied or candidate bytes. */
@@ -145,7 +174,7 @@ static bool repair_load_checkpoint(struct recovery_copy *s) {
         job_path(s,"samples.bin");if(f_stat(s->path,&info)!=FR_OK || info.fsize)return fail(s,"Missing repair checkpoint beside nonempty evidence");
         return true;
     }
-    memcpy(s->state,selected,REPAIR_STATE_BYTES);s->state_sequence=best;
+    s->state_sequence=best;
     s->repair->done=repair_get64(s->state+64);s->repair->suspects=repair_get32(s->state+72);s->repair->repaired=repair_get32(s->state+76);s->repair->unresolved=repair_get32(s->state+80);
     s->evidence_records=repair_get64(s->state+88);s->committed_records=s->evidence_records;s->committed_evidence=repair_get64(s->state+96);
     if(s->committed_evidence!=s->evidence_records*(EVIDENCE_HEADER+3u*KUI_RAW_BYTES))return fail(s,"Repair evidence offset is invalid");

@@ -249,6 +249,24 @@ static void check_completed_copy(const struct kui_repair_status *status) {
 static void mutate_job(const char *job,const char *name,unsigned offset) {
     char path[KUI_DEST_PATH_CAP];uint8_t data[100000];snprintf(path,sizeof(path),"0:%s/%s",job,name);size_t n=load(path,data,sizeof(data));assert(offset<n);data[offset]^=1;write_file(path,data,(UINT)n);
 }
+/* Duplicate the newest valid generation. A divergent suspect count is
+ * deliberately covered by a correct CRC so slot order cannot decide. */
+static void duplicate_checkpoint(const char *job,bool conflict) {
+    char a[KUI_DEST_PATH_CAP],b[KUI_DEST_PATH_CAP];
+    uint8_t first[8192],second[8192];
+    snprintf(a,sizeof(a),"0:%s/resume-a.bin",job);
+    snprintf(b,sizeof(b),"0:%s/resume-b.bin",job);
+    assert(load(a,first,sizeof(first))==sizeof(first));
+    assert(load(b,second,sizeof(second))==sizeof(second));
+    uint8_t *newest=get32(first+16)>get32(second+16)?first:second;
+    write_file(a,newest,sizeof(first));
+    if(conflict) {
+        ++newest[72];
+        uint32_t crc=kui_crc32(0,newest,sizeof(first)-4);
+        for(unsigned i=0;i<4;++i)newest[sizeof(first)-4+i]=(uint8_t)(crc>>(i*8));
+    }
+    write_file(b,newest,sizeof(first));
+}
 #include "repair_expansion_cases.inc"
 #include "repair_transaction_cases.inc"
 #include "repair_read_budget.inc"
@@ -303,7 +321,11 @@ int main(int argc,char **argv) {
         const struct kui_repair_options options={.attempts=5,.progress=repair_progress};
         struct kui_repair_status status;test.repair=&status;
         bool special=!strncmp(argv[3],"resume-",7) || !strncmp(argv[3],"partial",7);
-        if(!strcmp(argv[3],"resume-source-change") || !strcmp(argv[3],"resume-corrupt-output") || !strcmp(argv[3],"resume-corrupt-state"))test.fault="resume-stop";
+        bool conflict=!strcmp(argv[3],"resume-state-conflict");
+        bool identical=!strcmp(argv[3],"resume-state-identical");
+        bool refuse=conflict || !strcmp(argv[3],"resume-source-change") ||
+            !strcmp(argv[3],"resume-corrupt-output") || !strcmp(argv[3],"resume-corrupt-state");
+        if(refuse || identical)test.fault="resume-stop";
         if(!strcmp(argv[3],"resume-torn-patch") || !strcmp(argv[3],"resume-patch-checkpoint"))test.fault="resume-unresolved";
         enum kui_repair_result result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
         if(special) {
@@ -321,6 +343,7 @@ int main(int argc,char **argv) {
             if(!strcmp(argv[3],"resume-source-change")) {mutate("track03.bin",17u*KUI_RAW_BYTES+37,1);snapshot(before,bsize);}
             if(!strcmp(argv[3],"resume-corrupt-output"))mutate_job(job,"track01.bin",17);
             if(!strcmp(argv[3],"resume-corrupt-state")) {mutate_job(job,"resume-a.bin",40);mutate_job(job,"resume-b.bin",40);}
+            if(identical || conflict)duplicate_checkpoint(job,conflict);
             unsigned before_resume_reads=test.repair_reads,before_writes=test.writes;
             if(!strcmp(argv[3],"resume-torn-chunk"))test.block_repair=true;
             test.fault=patch?argv[3]:"none";test.injected=false;test.active=true;assert(f_mount(NULL,"0:",0)==FR_OK);
@@ -331,7 +354,6 @@ int main(int argc,char **argv) {
                 result=kui_repair_copy(folder,&plan,&ops,&options,&status);test.active=false;remount();
                 assert(test.repair_reads==before_resume_reads);
             }
-            bool refuse=!strcmp(argv[3],"resume-source-change") || !strcmp(argv[3],"resume-corrupt-output") || !strcmp(argv[3],"resume-corrupt-state");
             assert(result==(refuse?KUI_REPAIR_FAILED:KUI_REPAIR_COMPLETE));
             assert(!strcmp(job,status.job));
             if(refuse)assert(test.writes==before_writes && !status.complete);

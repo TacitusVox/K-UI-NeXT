@@ -126,10 +126,8 @@ static bool inplace_job_complete(struct recovery_copy *s) {
     if(f_open(&f,s->path,FA_READ)!=FR_OK)return fail(s,"Final in-place repair checkpoint is missing");
     bool ok=f_size(&f)==REPAIR_STATE_BYTES && exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
     if(!close_metadata(s,&f))return false;
-    if(!ok || memcmp(s->state,"KUIRPC2",8) || repair_get32(s->state+8)!=2 ||
-       repair_get64(s->state+16)!=s->state_sequence || memcmp(s->state+24,s->binding,32) ||
-       repair_get64(s->state+64)!=s->source.plan.bytes ||
-       repair_get32(s->state+REPAIR_STATE_BYTES-4)!=kui_crc32(0,s->state,REPAIR_STATE_BYTES-4))
+    if(!ok || !repair_state_valid(s,false) || repair_get64(s->state+16)!=s->state_sequence ||
+       repair_get64(s->state+64)!=s->source.plan.bytes)
         return fail(s,"Final in-place repair checkpoint differs from transaction");
     for(unsigned i=0;i<s->source.plan.count;++i) {
         const uint8_t *track=s->state+128+i*80;const struct kui_capture_track *t=&s->source.plan.tracks[i];
@@ -213,21 +211,10 @@ static bool inplace_start_fresh(struct recovery_copy *s) {
        memcmp(header+32,s->binding,32) || !memchr(header+128,0,KUI_DEST_JOB_CAP) ||
        strcmp((const char *)header+128,s->directory) || repair_get32(header+508)!=kui_crc32(0,header,508))
         return fail(s,"Prior repair header does not bind this completed source");
-    uint64_t sequence=0,fence=0,records=0;
-    for(unsigned slot=0;slot<2u;++slot) {
-        job_path(s,slot?"resume-b.bin":"resume-a.bin");r=f_open(&f,s->path,FA_READ);if(r==FR_NO_FILE)continue;
-        if(r!=FR_OK)return fail(s,"Cannot inspect completed repair checkpoints");
-        ok=f_size(&f)==REPAIR_STATE_BYTES && exact_read(s,&f,s->state,REPAIR_STATE_BYTES);
-        if(!close_metadata(s,&f))return false;
-        const uint8_t *state=s->state;
-        bool valid=ok && !memcmp(state,"KUIRPC2",8) && repair_get32(state+8)==2 && repair_get32(state+12)==REPAIR_STATE_BYTES &&
-            !memcmp(state+24,s->binding,32) && (repair_get32(state+56)&2u) && repair_get32(state+60)==s->source.plan.count &&
-            repair_get32(state+REPAIR_STATE_BYTES-4)==kui_crc32(0,state,REPAIR_STATE_BYTES-4);
-        uint64_t current=valid?repair_get64(state+16):0;
-        if(current>sequence) {sequence=current;memcpy(s->metadata,state,REPAIR_STATE_BYTES);}
-    }
+    uint64_t sequence,fence=0,records=0;
+    if(!repair_select_checkpoint(s,true,&sequence))return false;
     if(!sequence)return fail(s,"No valid completed repair evidence checkpoint");
-    memcpy(s->state,s->metadata,REPAIR_STATE_BYTES);const uint8_t *state=s->state;
+    const uint8_t *state=s->state;
     bool final=repair_get64(state+64)==s->source.plan.bytes && repair_get32(state+76)<=repair_get32(state+72);
     for(unsigned i=0;i<s->source.plan.count && final;++i) {
         const uint8_t *track=state+128+i*80;const struct kui_capture_track *t=&s->source.plan.tracks[i];
