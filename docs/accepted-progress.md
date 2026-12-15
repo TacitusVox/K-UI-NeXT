@@ -128,6 +128,26 @@ bytes. It is host/linked-qualified only.
   no owner's log names it yet, so a console result is read against the
   build its Diagnostics page names.
 
+## CD music reader, fix S1: the cached zero-tail check on the console 14 December, 84b6a23bde6c with K-UI 24e67e824a4c, 2026-12-15
+
+Four launch rows from the CD music reader `84b6a23bde6c`, K-UI
+`24e67e824a4c` unchanged ([delivery](cdda-s1-zero-tail-cache-delivery.md),
+[baseline](evidence/cdda-s1-zero-tail-cache/console-2026-12-14-baseline/README.md),
+[console evidence](evidence/cdda-s1-zero-tail-cache/console-2026-12-14-partB/README.md)).
+CD music On, Background New (X), one launch per game. Under
+`TOY_ZERO_TAIL_CACHED` the stage's zero-tail check runs in the extent
+scope's operand-cache scope. **The check took about 1 s instead of about
+3 s on Dave Mirra (PAL), Star Wars Demolition (PAL) and Vigilante 8: Second
+Offense (PAL)** (video marks, +/-1 s each); each reached its game or the
+black before it. Control F1 Racing Championship (PAL) reached its intro.
+Dave Mirra still waits about 18 s on COLD 40 (the caches-off route bind,
+[diagnosis](evidence/cdda-cold40-dave-mirra-diagnosis/README.md); fix S5).
+Not run: music and play past the intros. The owner: "Accept S1 and spec
+S5". **The CD music reader `84b6a23bde6c` with K-UI `24e67e824a4c` is
+accepted for the zero-tail speed-up; every title accepted on A1's reader
+`75805fbde542` keeps that acceptance, and S1 is carried into the next
+combining build.**
+
 ## CD music reader, fix A1: Dave Mirra on the console 15 December, 75805fbde542 with K-UI 24e67e824a4c, 2026-12-15
 
 Four slots from the CD music reader `75805fbde542`, K-UI `24e67e824a4c`

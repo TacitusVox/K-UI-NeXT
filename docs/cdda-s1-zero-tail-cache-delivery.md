@@ -235,3 +235,12 @@ the tests, none fixed this round:
 
 Guard gap, as the spec (3.5) accepts: like the extent scope, the entry
 checks CCR only, not SR or MMU. Not a regression on this route.
+
+## Console result and acceptance (15 December 2026)
+
+One launch per game (the owner's rule from 15 December), Part A on A1's
+reader, Part B on `84b6a23bde6c`. The zero-tail check: about 3 s to about
+1 s on Dave Mirra, Star Wars Demolition and Vigilante 8 (PAL each); F1
+Racing Championship reached its intro. [Baseline](evidence/cdda-s1-zero-tail-cache/console-2026-12-14-baseline/README.md),
+[Part B](evidence/cdda-s1-zero-tail-cache/console-2026-12-14-partB/README.md).
+The owner: "Accept S1 and spec S5". **Accepted 15 December.**
