@@ -501,9 +501,9 @@ plays, so `STREAM.TXT` names the reader's build and the program's CRC-32.
 **Order.** Part A first, on the baseline; then Part B.
 - **Part A, baseline:** copy `CONTROL/KUI/apps/games/retail-native-cdda.kui`
   (`75805fbde542`, the reader already on the card) and the blank
-  `KUI/SURVEY/STREAM.TXT`. Runs A1 to A4.
+  `KUI/SURVEY/STREAM.TXT`. Runs A1 to A6.
 - **Part B, S1:** copy `KUI/apps/games/retail-native-cdda.kui`. Runs B1 to
-  B4, then C1.
+  B6, then C1.
 
 | Run | Reader | Disc | `1ST_READ.BIN` CRC-32 | Launch |
 |---|---|---|---|---|
@@ -511,6 +511,8 @@ plays, so `STREAM.TXT` names the reader's build and the program's CRC-32.
 | A3, A4 | `75805fbde542` | Star Wars Demolition (PAL, T13010D-05) | `ED2B99ED` | first, repeat |
 | B1, B2 | new | Dave Mirra Freestyle BMX (PAL) | `94735121` | first, repeat |
 | B3, B4 | new | Star Wars Demolition (PAL) | `ED2B99ED` | first, repeat |
+| A5, A6 | `75805fbde542` | Vigilante 8: Second Offense (PAL, T13002D) | `8B124A00` | first, repeat |
+| B5, B6 | new | Vigilante 8: Second Offense (PAL) | `8B124A00` | first, repeat |
 | C1 | new | F1 Racing Championship (PAL, 17706D-50) | `69A8D955` | once |
 
 **Marks to time** (a video gives all of them; a stopwatch at least M0, M1
@@ -544,7 +546,7 @@ and the report gesture.
   shows that an ordinary launch is unchanged on the new reader. Host checks
   5 to 7 cover every other program's route, record and the other readers'
   bytes. No second control.
-- **Not run:** Star Wars Demolition US, Vigilante 8 ×2 and Dave Mirra US:
+- **Not run:** Star Wars Demolition US, Vigilante 8 US and Dave Mirra US:
   the same code path (4.2); check 6 shows their answers unchanged.
 
 **The decision it answers:** does the stage's zero-tail check take about 1 s
@@ -583,6 +585,14 @@ the owner's spread (K-UI is unchanged). All five play.
 5. **The scope's purge** stays the extent scope's (all 16 MiB, about 0.05 to
    0.16 s, estimated). A purge of the stack frame only, as the CRC scope
    does, would be a new scope shape; not proposed.
+
+**The owner's choices (15 December 2026):** asked to approve decisions 1
+to 5 with two games, the owner answered "Add Vigilante 8". Recorded: S1
+approved as specified; the baseline runs in the same session; three games
+(Vigilante 8: Second Offense PAL added, runs A5, A6, B5, B6: twelve timed
+launches and one control); video; the extent scope's purge. The build
+waits for round 2b's console result and is then rebased on its reader by a
+short amendment (the CONTROL reader becomes round 2b's).
 
 ## 11. Not established
 
