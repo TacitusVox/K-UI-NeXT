@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_exit.h"
 #include "kui/vmu_native_patch.h"
+#include "kui/native_scan_index.h"
 #include "kui/vmu_native_terminal_dispatch.h"
 #include <string.h>
 /* An argument, a value or an expression that only K-UI's second pass has
@@ -111,7 +112,7 @@ static bool exit_early_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t a
 static bool early_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,
     size_t exec EXIT_RULES_PARAM(size_t boot) EXIT_RULES_PARAM(bool islands)) {
     unsigned vectors=0u,boots=0u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_MOVL,p,bytes,(u16(p+at)&0xf000u)==0xd000u) {
         uint16_t op=u16(p+at);uint32_t address,value;
         if((op&UINT16_C(0xf000))!=UINT16_C(0xd000) ||
            !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;
@@ -150,7 +151,7 @@ static bool exit_pd107_pair(const uint8_t *p,size_t bytes,uint32_t load,size_t a
 /* The pair owns both vector loads, and nothing loads the boot entry. */
 static bool pd107_consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,bool islands) {
     unsigned vectors=0u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_MOVL,p,bytes,(u16(p+at)&0xf000u)==0xd000u) {
         uint16_t op=u16(p+at);uint32_t address,value;
         if((op&UINT16_C(0xf000))!=UINT16_C(0xd000) ||
            !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;
@@ -179,7 +180,7 @@ static int terminal_dispatch(const uint8_t *p,size_t bytes,uint32_t load,
         {10,0x422b},{12,0x4f26}};
     unsigned found=0u;uint32_t selected_common=0u,selected_table=0u;
     struct kui_vmu_native_heap heap={0};bool heap_ready=false;
-    for(size_t at=2u;at+0xf2u<=bytes;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,2u,at+0xf2u<=bytes,4u,KUI_SCAN_4F22,p,bytes,u16(p+at)==0x4f22u) {
         if(u16(p+at)!=0x4f22u || !WORDS(p,at,common_words)) continue;
         uint32_t slot,value,log,fatal,cleanup,target;
         if(!literal(p,bytes,load,at+6u,3u,&slot,&value) || !in_image(value,load,bytes,1u) ||
@@ -220,7 +221,7 @@ static int terminal_dispatch(const uint8_t *p,size_t bytes,uint32_t load,
         if(!entries) continue;
         /* A duplicate table cannot silently select a different capability. */
         unsigned copies=0u;
-        for(size_t pos=0u;pos+16u<=bytes;pos+=4u) {
+        KUI_SCAN_FOR(size_t,pos,0u,pos+16u<=bytes,4u,(physical(common+kui_vmu_native_terminal_dispatch_entries[0])>=UINT32_C(0x0c000000) && physical(common+kui_vmu_native_terminal_dispatch_entries[0])<UINT32_C(0x0d000000)?KUI_SCAN_WORD:0u),p,bytes,u32(p+pos)==common+kui_vmu_native_terminal_dispatch_entries[0]) {
             bool same=true;
             for(unsigned i=0;i<4u;i++) if(u32(p+pos+4u*i)!=common+kui_vmu_native_terminal_dispatch_entries[i]) {same=false;break;}
             if(same) ++copies;
@@ -380,7 +381,7 @@ static bool exec_compact(const uint8_t *p,size_t bytes,uint32_t load,size_t at,
 static bool exec_compact_no_external_interiors(const uint8_t *p,size_t bytes,
     uint32_t load,size_t exec) {
     uint32_t first=physical(load)+(uint32_t)exec,last=first+0x78u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_TRANS | KUI_SCAN_WORD | KUI_SCAN_MOVL | KUI_SCAN_MOVW,p,bytes,(u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (!((load+(uint32_t)at)&3u) && at+4u<=bytes && direct(u32(p+at))) || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xff00u)==0xc700u || (u16(p+at)&0xf000u)==0x9000u) {
         if(at>=exec && at<exec+0x78u) continue;
         uint16_t op=u16(p+at);int32_t displacement=0;bool branch=false;
         if((op&0xf000u)==0xa000u || (op&0xf000u)==0xb000u) {
@@ -417,7 +418,7 @@ static bool exec_compact_no_external_interiors(const uint8_t *p,size_t bytes,
 static bool exec_pvr_no_external_interiors(const uint8_t *p,size_t bytes,
     uint32_t load,size_t exec) {
     uint32_t first=physical(load)+(uint32_t)exec,last=first+0xa8u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_TRANS | KUI_SCAN_WORD | KUI_SCAN_MOVL | KUI_SCAN_MOVW,p,bytes,(u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (!((load+(uint32_t)at)&3u) && at+4u<=bytes && direct(u32(p+at))) || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xff00u)==0xc700u || (u16(p+at)&0xf000u)==0x9000u) {
         if(at>=exec && at<exec+0xa8u) continue;
         uint16_t op=u16(p+at);int32_t displacement=0;bool branch=false;
         if((op&0xf000u)==0xa000u || (op&0xf000u)==0xb000u) {
@@ -501,7 +502,7 @@ static bool crt_bootstrap(const uint8_t *p,size_t bytes,uint32_t load,size_t at
  * This conservative scan makes no claim about arbitrary computed targets. */
 static bool crt_no_external_interiors(const uint8_t *p,size_t bytes,uint32_t load,size_t crt) {
     uint32_t first=physical(load)+(uint32_t)crt,last=first+0x4cu;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_TRANS | KUI_SCAN_WORD,p,bytes,(u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (!((load+(uint32_t)at)&3u) && at+4u<=bytes && direct(u32(p+at)))) {
         if(at>=crt && at<crt+0x4cu) continue;
         uint16_t op=u16(p+at);int32_t displacement=0;bool branch=false;
         if((op&0xf000u)==0xa000u || (op&0xf000u)==0xb000u) {
@@ -526,7 +527,7 @@ static bool consumers(const uint8_t *p,size_t bytes,uint32_t load,size_t pair,si
     EXIT_RULES_PARAM(size_t table) EXIT_RULES_PARAM(unsigned *data) EXIT_RULES_PARAM(bool islands)) {
     bool pair_only=exec_shape->family==KUI_VMU_NATIVE_EXIT_PAIR_ONLY;
     unsigned vectors=0u,boots=0u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_MOVL,p,bytes,(u16(p+at)&0xf000u)==0xd000u) {
         uint16_t op=u16(p+at);uint32_t address,value;
         if((op&UINT16_C(0xf000))!=UINT16_C(0xd000) ||
            !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;
@@ -623,7 +624,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 #if KUI_NATIVE_EXIT_RULES && defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
     bool pd107=false;uint32_t pd107_vector=0u;
 #endif
-    for(size_t at=0;at+0x60u<=bytes;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at+0x60u<=bytes,4u,KUI_SCAN_D3XX | KUI_SCAN_D1XX | KUI_SCAN_D206 | KUI_SCAN_4F22,p,bytes,(u16(p+at)&0xff00u)==0xd300u || (u16(p+at)&0xff00u)==0xd100u || u16(p+at)==0xd206u || u16(p+at)==0x4f22u) {
         uint16_t op=u16(p+at),next=u16(p+at+2u);uint32_t target;
         if((op&UINT16_C(0xff00))==UINT16_C(0xd300) && next==UINT16_C(0x6030) &&
            exit_pair(p,bytes,load,at,&target)) {
@@ -676,7 +677,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
 #if KUI_NATIVE_EXIT_RULES
         bool ordinary=false;
 #endif
-        for(size_t at=0;at+24u<=bytes;at+=4u) {
+        KUI_SCAN_FOR(size_t,at,0,at+24u<=bytes,4u,KUI_SCAN_2FE6,p,bytes,u16(p+at)==0x2fe6u) {
             if(u16(p+at)!=UINT16_C(0x2fe6)) continue;
             if(exec_prologue(p,bytes,at)) ++prologues;
             struct exec_shape shape;
@@ -736,7 +737,7 @@ bool kui_vmu_native_exit_discover_guarded(const void *image,size_t bytes,uint32_
         return true;
     }
     count=0u;bool loader_prologue=false;
-    for(size_t at=0;at+24u<=bytes;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at+24u<=bytes,4u,KUI_SCAN_2FE6,p,bytes,u16(p+at)==0x2fe6u) {
         if(u16(p+at)!=UINT16_C(0x2fe6)) continue;
         if(exec_prologue(p,bytes,at)) loader_prologue=true;
         if(bytes-at<0x78u) continue;

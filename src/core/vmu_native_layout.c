@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_layout.h"
+#include "kui/native_scan_index.h"
 #include <string.h>
 #if KUI_NATIVE_LAYOUT_RULES
 #if KUI_ON_CONSOLE && !KUI_GUI_DIGEST_REUSE
@@ -146,7 +147,7 @@ static bool timers(const uint8_t *p,size_t n,uint32_t base,uint32_t *one,uint32_
     static const struct witness w[]={{2,0x6030},{6,0x2300},{10,0xe3df},{12,0x6241},{14,0x2239},{16,0x2421},
         {20,0x6141},{22,0x2129},{24,0x2411},{30,0x6012},{32,0x402b},{34,0x6432}};
     unsigned counts[2]={0,0};uint32_t chosen[2]={0,0};
-    for(size_t s=0;s<n && n-s>=36u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=36u,2u,KUI_SCAN_D3XX,p,n,(u16(p+s)&0xff00u)==0xd300u) {
         /* Most halfwords are not a dispatch prologue. Avoid entering the
          * bounded witness decoder on every instruction/data halfword while
          * retaining the complete witness and uniqueness checks below. */
@@ -175,7 +176,7 @@ static bool gun(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_nat
      * completion call is the driver family's. */
     const uint32_t span=kui_vmu_native_server_span(d->family);
     unsigned count=0;uint32_t chosen=0;
-    for(size_t s=0;s<n && n-s>=92u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=92u,2u,KUI_SCAN_2FE6,p,n,u16(p+s)==0x2fe6u) {
         if(u16(p+s)!=0x2fe6u || u16(p+s+2u)!=0x2fd6u || u16(p+s+4u)!=0x0002u) continue;
         if(!WORDS(p,n,s,w)) continue;
         /* Both reviewed IRQ wrappers mask SR and test the same flag. The
@@ -202,8 +203,8 @@ static bool gun(const uint8_t *p,size_t n,uint32_t base,const struct kui_vmu_nat
  * stack before either reviewed wrapper saves its context. */
 static bool called_once(const uint8_t *p,size_t n,uint32_t base,uint32_t function) {
     unsigned words=0,loads=0;bool called=false;
-    for(size_t i=0;i<n && n-i>=4u;i+=4u) if(phys(u32(p+i))==phys(function)) ++words;
-    for(size_t s=0;s<n && n-s>=6u;s+=2u) {
+    KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=4u,4u,(phys(function)>=0x0c000000u && phys(function)<0x0d000000u?KUI_SCAN_WORD:0u),p,n,phys(u32(p+i))==phys(function)) if(phys(u32(p+i))==phys(function)) ++words;
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=6u,2u,KUI_SCAN_MOVL,p,n,(u16(p+s)&0xf000u)==0xd000u) {
         uint16_t code=u16(p+s);unsigned reg=(code>>8)&15u;uint32_t value;
         if((code&0xf000u)!=0xd000u || !literal(p,n,base,s,reg,&value) || phys(value)!=phys(function)) continue;
         ++loads;called=reg!=15u && u16(p+s+2u)==(0x400bu|reg<<8) && u16(p+s+4u)==0x0009u;
@@ -258,7 +259,7 @@ static bool variable_from_bound(const void *image,size_t n,
         {16,0x1f61},{18,0xc90f},{20,0x2f72},{22,0x1f04},{24,0x0002},{26,0x2039},{28,0xcbf0},{30,0x400e},
         {36,0x6242},{38,0x223b},{42,0x2422},{44,0x55f2},{48,0x67f2},{50,0x56f1},{52,0x430b},{54,0x54f3}};
     unsigned found=0;size_t wrapper=0;
-    for(size_t s=0;s<n && n-s>=56u;s+=2u) if(u16(p+s)==0x4f22u &&
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=56u,2u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) if(u16(p+s)==0x4f22u &&
        u16(p+s+2u)==0x7fecu && u16(p+s+4u)==0x0002u && WORDS(p,n,s,wrap) &&
        word_literal(p,n,base,s+6u,3u,0xff0fu) && target(p,n,base,s+32u,4u,d->lock_cell) &&
        exact_literal(p,n,base,s+34u,3u,0xa0000000u) && bsr_code(p,n,base,s+40u) &&
@@ -272,7 +273,7 @@ static bool variable_from_bound(const void *image,size_t n,
         {48,0x2012},{50,0x23e2},{52,0x420b},{54,0x64c3},{56,0x53f1},{58,0x2338},{60,0x890b},
         {62,0x63f2},{64,0x2338},{66,0x8908},{70,0xe301},{72,0x2232},{74,0x65f2},{78,0x57fb},{80,0x56f1},{82,0x430b},{84,0x54f2}};
     found=0;size_t upper_site=0;
-    for(size_t s=0;s<n && n-s>=86u;s+=2u) if(u16(p+s)==0x2fe6u &&
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=86u,2u,KUI_SCAN_2FE6,p,n,u16(p+s)==0x2fe6u) if(u16(p+s)==0x2fe6u &&
        u16(p+s+2u)==0x2fd6u && u16(p+s+4u)==0x2fc6u && WORDS(p,n,s,upper) && upper_context(p,n,base,s,true) &&
        target(p,n,base,s+76u,3u,r.initializer_wrapper)) {upper_site=s;++found;}
     if(found!=1u) return false;
@@ -280,7 +281,7 @@ static bool variable_from_bound(const void *image,size_t n,
      * immediate count on the stack. Its unrelated first argument is forwarded
      * to the upper wrapper's mode cell, never to the SDK initializer. */
     found=0;uint32_t tx=0,input=0,index=0,count=0;
-    for(size_t s=12u;s<n && n-s>=4u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,12u,s<n && n-s>=4u,2u,KUI_SCAN_420B,p,n,u16(p+s)==0x420bu) {
         if(u16(p+s)!=0x420bu || u16(p+s+2u)!=0x64a3u || u16(p+s-2u)!=0x2f36u ||
            (u16(p+s-10u)&0xff00u)!=0xe300u || !target(p,n,base,s-6u,2u,base+(uint32_t)upper_site)) continue;
         uint32_t a,b,c;if(!literal(p,n,base,s-12u,6u,&a) || !literal(p,n,base,s-8u,5u,&b) ||
@@ -294,7 +295,7 @@ static bool variable_from_bound(const void *image,size_t n,
          * and R6 to fc4 (TX storage). Keep that transport explicit. */
         input=a;index=b;tx=c;count=u16(p+s-10u)&255u;r.initializer_call=base+(uint32_t)s;++found;
     }
-    for(size_t s=0;leaf && !found && s<n && n-s>=26u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,leaf && !found && s<n && n-s>=26u,2u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) {
         uint32_t a,b,c,k;
         if(!variable_leaf_root(p,n,base,s,base+(uint32_t)upper_site,&a,&b,&c,&k)) continue;
         input=a;index=b;tx=c;count=k;r.initializer_call=base+(uint32_t)s+14u;++found;
@@ -303,7 +304,7 @@ static bool variable_from_bound(const void *image,size_t n,
      * three literal pointers and pushed immediate count, with R2/R3 swapped,
      * mode zero in the delay slot, straight after a JSR whose delay slot is a
      * NOP. No value is forwarded from the caller. */
-    if(zero && !found) for(size_t s=16u;s<n && n-s>=4u;s+=2u) {
+    if(zero && !found) KUI_SCAN_FOR(size_t,s,16u,s<n && n-s>=4u,2u,KUI_SCAN_430B,p,n,u16(p+s)==0x430bu) {
         uint32_t a,b,c;
         if(u16(p+s)!=0x430bu || u16(p+s+2u)!=0xe400u || u16(p+s-2u)!=0x2f26u ||
            (u16(p+s-10u)&0xff00u)!=0xe200u || (u16(p+s-16u)&0xf0ffu)!=0x400bu ||
@@ -319,7 +320,7 @@ static bool variable_from_bound(const void *image,size_t n,
      * standard registers (call through R2, count in R3), mode zero in the
      * delay slot, straight after a call whose delay slot is a no-op. No
      * value is forwarded from the caller. */
-    for(size_t s=16u;after_call && !found && s<n && n-s>=4u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,16u,after_call && !found && s<n && n-s>=4u,2u,KUI_SCAN_420B,p,n,u16(p+s)==0x420bu) {
         uint32_t a,b,c,k;
         if(!variable_after_call_root(p,n,base,s,base+(uint32_t)upper_site,&a,&b,&c,&k)) continue;
         input=a;index=b;tx=c;count=k;r.initializer_call=base+(uint32_t)s;
@@ -538,7 +539,7 @@ static bool uniform_from_bound(const void *image,size_t n,
     };
     const bool early=kui_vmu_native_early_server(d->family);
     unsigned found=0;size_t wrapper=0;
-    for(size_t s=0;early && s<n && n-s>=44u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,early && s<n && n-s>=44u,2u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) {
         uint32_t capacity;
         if(u16(p+s)!=0x4f22u || u16(p+s+2u)!=0x7ff4u || !WORDS(p,n,s,early_wrap) ||
            !word_literal(p,n,base,s+6u,3u,0xff0fu) || !bsr_code(p,n,base,s+28u) ||
@@ -546,7 +547,7 @@ static bool uniform_from_bound(const void *image,size_t n,
            !target(p,n,base,s+34u,3u,d->initializer)) continue;
         wrapper=s;if(++found>1u) return false;
     }
-    for(size_t s=0;!early && s<n && n-s>=52u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,!early && s<n && n-s>=52u,2u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) {
         uint32_t alias,capacity;
         if(u16(p+s)!=0x4f22u || u16(p+s+2u)!=0x7ff4u || !WORDS(p,n,s,wrap) ||
            !word_literal(p,n,base,s+6u,3u,0xff0fu) || !target(p,n,base,s+28u,4u,d->lock_cell) ||
@@ -564,13 +565,13 @@ static bool uniform_from_bound(const void *image,size_t n,
         {60,0x53f1},{62,0x2338},{64,0x8906},{68,0xe301},{70,0x2232},{74,0x65f2},{76,0x430b},{78,0x54f1}
     };
     found=0;size_t upper_site=0;
-    for(size_t s=0;s<n && n-s>=80u;s+=2u) if(u16(p+s)==0x2fe6u && u16(p+s+2u)==0x2fd6u &&
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=80u,2u,KUI_SCAN_2FE6,p,n,u16(p+s)==0x2fe6u) if(u16(p+s)==0x2fe6u && u16(p+s+2u)==0x2fd6u &&
        WORDS(p,n,s,upper) && upper_context(p,n,base,s,false) && target(p,n,base,s+72u,3u,base+(uint32_t)wrapper)) {
         upper_site=s;if(++found>1u) return false;
     }
     if(found!=1u) return false;
     struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
-    for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu ||
            !uniform_root(p,n,base,s,base+(uint32_t)upper_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
@@ -585,21 +586,21 @@ static bool uniform_from_bound(const void *image,size_t n,
     }
     /* Existing complete roots keep their exact metadata. Only an image
      * without one may use the separately proved single-caller tail thunk. */
-    if(!found && tail) for(size_t s=6u;s<n && n-s>=4u;s+=2u) {
+    if(!found && tail) KUI_SCAN_FOR(size_t,s,6u,s<n && n-s>=4u,2u,KUI_SCAN_432B,p,n,u16(p+s)==0x432bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if(!uniform_tail_root(p,n,base,s,base+(uint32_t)upper_site,
            &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
-    if(!found && r1) for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    if(!found && r1) KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if(!uniform_r1_root(p,n,base,s,base+(uint32_t)upper_site,
            &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
         r.input_array=rx_at;rx=raw_rx;r.index_array=tx_at;tx=raw_tx;
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
-    if(!found && r5) for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    if(!found && r5) KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_r5_root(p,n,base,s,base+(uint32_t)upper_site,
            &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
@@ -607,7 +608,7 @@ static bool uniform_from_bound(const void *image,size_t n,
         r.initializer_call=base+(uint32_t)s;if(++found>1u) return false;
     }
 #if KUI_NATIVE_LAYOUT_RULES
-    if(!found && store) for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    if(!found && store) KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu || !uniform_store_root(p,n,base,s,base+(uint32_t)upper_site,
            &rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
@@ -808,7 +809,7 @@ static bool pd109_from_bound(const void *image,size_t n,
         {120,0x4e0b},{122,0xe500},{128,0x66f2},{130,0x6573},{132,0x430b},{134,0x54f1},{136,0xbf86},{138,0x2f02}
     };
     unsigned found=0;size_t wrapper=0;
-    for(size_t s=0;s<n && n-s>=140u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=140u,2u,KUI_SCAN_2FE6,p,n,u16(p+s)==0x2fe6u) {
         uint32_t capacity;
         if(u16(p+s)!=0x2fe6u || u16(p+s+6u)!=0x4f22u || u16(p+s+8u)!=0x7ff4u || !WORDS(p,n,s,wrap) ||
            !word_literal(p,n,base,s+12u,3u,0xff0fu) ||
@@ -827,7 +828,7 @@ static bool pd109_from_bound(const void *image,size_t n,
         {74,0x64f2}
     };
     found=0;size_t api_site=0;
-    for(size_t s=0;s<n && n-s>=76u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=76u,2u,KUI_SCAN_2FE6,p,n,u16(p+s)==0x2fe6u) {
         if(u16(p+s)!=0x2fe6u || u16(p+s+14u)!=0x4f22u || !WORDS(p,n,s,api) ||
            !word_literal(p,n,base,s+38u,6u,0x4e0u) ||
            !target(p,n,base,s+68u,3u,base+(uint32_t)wrapper)) continue;
@@ -837,7 +838,7 @@ static bool pd109_from_bound(const void *image,size_t n,
     /* Today's first root form only: exactly one call of the API with
      * literal R5 (RX) and R6 (TX) and mode zero, raw buffers 4-aligned. */
     struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
-    for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu ||
            !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
@@ -998,7 +999,7 @@ static bool pd107_timers(const uint8_t *p,size_t n,uint32_t base,uint32_t *one,u
     static const struct witness w[]={{2,0x6030},{6,0x2300},{10,0xe3df},{12,0x6241},{14,0x2239},{16,0x2421},
         {20,0x6141},{22,0x2129},{24,0x2411},{30,0x6012},{32,0x402b},{34,0x6432}};
     unsigned counts[2]={0,0};uint32_t chosen[2]={0,0};
-    for(size_t s=0;s<n && n-s>=36u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=36u,2u,KUI_SCAN_D3XX,p,n,(u16(p+s)&0xff00u)==0xd300u) {
         if((u16(p+s)&0xff00u)!=0xd300u || u16(p+s+2u)!=0x6030u) continue;
         if(!WORDS(p,n,s,w)) continue;
         uint32_t tstr,tcr,callback,arg;
@@ -1025,7 +1026,7 @@ static bool pd107_from_bound(const void *image,size_t n,
      * call, its pool 0xc later): IRQs masked, then the entry called with the
      * caller's R4 as TX, its R5 as RX and the capacity 0xc000 in R7. */
     unsigned found=0;size_t wrapper=0;
-    for(size_t s=0;s<n && n-s>=sizeof(pd107_wrapperA_words);s+=4u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=sizeof(pd107_wrapperA_words),4u,KUI_SCAN_2FE6,p,n,u16(p+s)==0x2fe6u) {
         if(u16(p+s)!=0x2fe6u || u16(p+s+2u)!=0x0002u) continue;
         const bool b=u16(p+s+4u)==0x9357u;
         uint32_t capacity;
@@ -1041,7 +1042,7 @@ static bool pd107_from_bound(const void *image,size_t n,
     /* The API: where its R5 and R6 are not zero, it calls the wrapper with
      * R4 = its R6 and R5 = its R5. */
     found=0;size_t api_site=0;
-    for(size_t s=0;s<n && n-s>=sizeof(pd107_api_words);s+=4u) {
+    KUI_SCAN_FOR(size_t,s,0,s<n && n-s>=sizeof(pd107_api_words),4u,KUI_SCAN_4F22,p,n,u16(p+s)==0x4f22u) {
         if(u16(p+s)!=0x4f22u || u16(p+s+2u)!=0x7ff0u || !PD107_WORDS(p,n,s,pd107_api_words,pd107_api_holes) ||
            !word_literal(p,n,base,s+0x1cu,6u,0x4e0u) ||
            !target(p,n,base,s+0x88u,3u,base+(uint32_t)wrapper)) continue;
@@ -1052,7 +1053,7 @@ static bool pd107_from_bound(const void *image,size_t n,
      * (RX) and R6 (TX) and mode zero, raw buffers 4-aligned and TX 0xc020
      * bytes after RX. */
     struct kui_vmu_native_layout r={0};uint32_t rx=0,tx=0;found=0;
-    for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu ||
            !uniform_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;
@@ -1064,7 +1065,7 @@ static bool pd107_from_bound(const void *image,size_t n,
      * where the first form found no root, and only when the caller asks for
      * D1 and D2. The same loop with D2's root form; exactly one root. The
      * tests after it stay. */
-    if(!found && d2) for(size_t s=8u;s<n && n-s>=4u;s+=2u) {
+    if(!found && d2) KUI_SCAN_FOR(size_t,s,8u,s<n && n-s>=4u,2u,KUI_SCAN_JSR,p,n,(u16(p+s)&0xf0ffu)==0x400bu) {
         uint32_t rx_at=0,raw_rx=0,tx_at=0,raw_tx=0;
         if((u16(p+s)&0xf0ffu)!=0x400bu ||
            !uniform_store_root(p,n,base,s,base+(uint32_t)api_site,&rx_at,&raw_rx,&tx_at,&raw_tx)) continue;

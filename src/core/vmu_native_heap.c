@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_heap.h"
+#include "kui/native_scan_index.h"
 #include <string.h>
 #if defined(KUI_NATIVE_ZERO_TAIL) && KUI_NATIVE_ZERO_TAIL
 #include "kui/hash.h"
@@ -193,7 +194,7 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover(
     if(!image || n<2u || n>0xc00000u || n>UINTPTR_MAX-(uintptr_t)image ||
        (base&3u) || !span(base,(uint32_t)n)) return KUI_VMU_NATIVE_HEAP_INVALID;
     const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
-    for(size_t at=0;at<n && n-at>=0x1d0u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=0x1d0u,2u,KUI_SCAN_2FE6|KUI_SCAN_741F,p,n,h16(p+at)==0x2fe6u || h16(p+at)==0x741fu) {
         /* Most halfwords cannot start either allocator. Keep that cheap gate
          * ahead of the candidate's scratch initialization: the cold stage's
          * freestanding memset otherwise clears 72 bytes at every offset. */
@@ -217,7 +218,7 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover(
      * remains intercepted independently once the worker owns its lease. */
     enum {REFERENCE_LIMIT=8};
     uint32_t slots[REFERENCE_LIMIT],targets[REFERENCE_LIMIT];unsigned references=0;
-    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=4u,4u,KUI_SCAN_WORD,p,n,span(h32(p+at),2u)) {
         uint32_t value=h32(p+at);
         if(span(value,2u) && phys(value)==phys(found.initializer)) {
             if(references==REFERENCE_LIMIT) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
@@ -287,7 +288,7 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
     if(!image || n<2u || n>0xc00000u || n>UINTPTR_MAX-(uintptr_t)image ||
        (base&3u) || !span(base,(uint32_t)n)) return KUI_VMU_NATIVE_HEAP_INVALID;
     const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
-    for(size_t at=0;at<n && n-at>=0x270u;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=0x270u,4u,KUI_SCAN_2FE6,p,n,h16(p+at)==0x2fe6u) {
         if(h16(p+at)!=0x2fe6u || h16(p+at+2u)!=0x6e53u || h16(p+at+4u)!=0xd348u) continue;
         struct kui_vmu_native_heap h={0};
         if(!v201_candidate(p,n,base,at,&h)) continue;
@@ -298,7 +299,7 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v201(
     /* The slot and the call as for the reviewed build (above). */
     enum {REFERENCE_LIMIT=8};
     uint32_t slots[REFERENCE_LIMIT],targets[REFERENCE_LIMIT];unsigned references=0;
-    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=4u,4u,KUI_SCAN_WORD,p,n,span(h32(p+at),2u)) {
         uint32_t value=h32(p+at);
         if(span(value,2u) && phys(value)==phys(found.initializer)) {
             if(references==REFERENCE_LIMIT) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
@@ -478,7 +479,7 @@ static bool tail_initializer(const uint8_t *p,size_t n,const struct kui_vmu_nati
     /* The wrapper has no internal branches. Reject other encoded entrances
      * or pointer references to its body, including aliases of game RAM. */
     uint32_t lo=h->load+(uint32_t)start,hi=lo+sizeof(code),caller=0;
-    for(size_t i=0;i+2<=n;i+=2u) {
+    KUI_SCAN_FOR(size_t,i,0,i+2<=n,2u,KUI_SCAN_WORD|KUI_SCAN_MOVW|KUI_SCAN_TRANS,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),2u)) || (h16(p+i)>>12)==9u || (h16(p+i)>>12)==10u || (h16(p+i)>>12)==11u || (h16(p+i)>>8)==0x89u || (h16(p+i)>>8)==0x8bu || (h16(p+i)>>8)==0x8du || (h16(p+i)>>8)==0x8fu || (h16(p+i)>>8)==0xc7u) {
         uint16_t op=h16(p+i);int32_t disp;
         if(!(i&3u) && n-i>=4u) {
             uint32_t a=h32(p+i);
@@ -564,7 +565,7 @@ static bool v101_wrapper(const uint8_t *p,size_t n,const struct kui_vmu_native_h
     const uint32_t lo=h->load+(uint32_t)start,hi=h->load+(uint32_t)target_load+6u;
     const uint32_t loop=h->load+(uint32_t)start+0x2cu;
     size_t word=0;unsigned words=0;
-    for(size_t i=0;i+4u<=n;i+=4u) {
+    KUI_SCAN_FOR(size_t,i,0,i+4u<=n,4u,KUI_SCAN_WORD,p,n,span(h32(p+i),2u)) {
         const uint32_t a=h32(p+i);
         if(!span(a,2u) || phys(a)<phys(lo)-2u || phys(a)>=phys(hi)) continue;
         if(phys(a)!=phys(lo)) return false;
@@ -572,7 +573,7 @@ static bool v101_wrapper(const uint8_t *p,size_t n,const struct kui_vmu_native_h
     }
     if(words!=1u) return false;
     size_t load=0;unsigned loads=0,reg=0;
-    for(size_t i=0;i+2u<=n;i+=2u) {
+    KUI_SCAN_FOR(size_t,i,0,i+2u<=n,2u,KUI_SCAN_MOVL|KUI_SCAN_MOVW|KUI_SCAN_TRANS,p,n,(h16(p+i)&0xf000u)==0xd000u || (h16(p+i)>>12)==9u || (h16(p+i)>>12)==10u || (h16(p+i)>>12)==11u || (h16(p+i)>>8)==0x89u || (h16(p+i)>>8)==0x8bu || (h16(p+i)>>8)==0x8du || (h16(p+i)>>8)==0x8fu || (h16(p+i)>>8)==0xc7u) {
         const uint16_t op=h16(p+i);const uint32_t pc=h->load+(uint32_t)i;int32_t disp;
         if((op&0xf000u)==0xd000u && phys(((pc+4u)&~3u)+4u*(op&255u))==phys(h->load+(uint32_t)word)) {
             load=i;reg=(op>>8)&15u;++loads;
@@ -625,7 +626,7 @@ static int call_discover(const void *image,size_t n,
     if(!image || !out || !metadata(h) || !h->initializer_slot || n!=h->image_bytes ||
        overlaps((uintptr_t)image,n,(uintptr_t)out,sizeof(*out))) return false;
     const uint8_t *p=image;struct kui_vmu_native_heap_call chosen={0};unsigned found=0;
-    for(size_t at=0;at<n && n-at>=6u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=6u,2u,KUI_SCAN_MOVL,p,n,(h16(p+at)&0xf000u)==0xd000u) {
         uint16_t op=h16(p+at);uint32_t target;
         unsigned reg=(op>>8)&15u;
         /* R0..R3 allocations share the same bounded expression and sampled
@@ -674,7 +675,7 @@ static int call_discover(const void *image,size_t n,
      * conservative: coincidental data matches also prevent admission. It is
      * not a whole-program proof of synthesized indirect memory accesses. */
     unsigned consumers=0u;
-    for(size_t at=0;at<n && n-at>=2u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(at&3u) && n-at>=4u && span(h32(p+at),4u)) || (h16(p+at)&0xf000u)==0xd000u) {
         if(!(at&3u) && n-at>=4u && span(h32(p+at),4u) &&
            phys(h32(p+at))==phys(h->initializer_slot)) return false;
         uint16_t op=h16(p+at);
@@ -736,7 +737,7 @@ int kui_vmu_native_heap_preclear_plan(const void *image,size_t n,const uint8_t s
        h32(p+0x1599cu)!=h->cursor_cell || h32(p+0x1598cu)!=h->begin_cell ||
        h32(p+0x15994u)!=h->bytes_cell || h32(p+0x15990u)!=h->begin_copy_cell) return -1;
     unsigned consumers=0;
-    for(size_t at=0;at+2u<=n;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=n,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(at&3u) && at+4u<=n && span(h32(p+at),4u)) || (h16(p+at)&0xf000u)==0xd000u) {
         if(!(at&3u) && at+4u<=n && span(h32(p+at),4u) &&
            phys(h32(p+at))==UINT32_C(0x0c0102d0)) return -1;
         uint16_t op=h16(p+at);
@@ -787,7 +788,7 @@ static bool borrowed_call(const uint8_t *p,size_t n,uint32_t base,const struct f
        !literal(p,n,base,load,reg,&value) || value!=plan->target ||
        h16(p+call)!=(0x400bu|(reg<<8)) || h16(p+call+2u)!=0x0009u) return false;
     unsigned consumers=0u;
-    for(size_t at=0;at<n && n-at>=2u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(at&3u) && n-at>=4u && span(h32(p+at),4u)) || (h16(p+at)&0xf000u)==0xd000u) {
         if(!(at&3u) && n-at>=4u && span(h32(p+at),4u) && phys(h32(p+at))==phys(plan->slot)) return false;
         uint16_t word=h16(p+at);
         if((word&0xf000u)!=0xd000u ||
@@ -1106,7 +1107,7 @@ static enum kui_vmu_native_heap_result v101_slot(const void *image,size_t n,uint
     const uint8_t *p=image;
     enum {REFERENCE_LIMIT=8};
     uint32_t slots[REFERENCE_LIMIT],targets[REFERENCE_LIMIT];unsigned references=0;
-    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=4u,4u,KUI_SCAN_WORD,p,n,span(h32(p+at),2u)) {
         uint32_t value=h32(p+at);
         if(span(value,2u) && phys(value)==phys(found->initializer)) {
             if(references==REFERENCE_LIMIT) return KUI_VMU_NATIVE_HEAP_AMBIGUOUS;
@@ -1139,7 +1140,7 @@ enum kui_vmu_native_heap_result kui_vmu_native_heap_discover_v101(
     if(!image || n<2u || n>0xc00000u || n>UINTPTR_MAX-(uintptr_t)image ||
        (base&3u) || !span(base,(uint32_t)n)) return KUI_VMU_NATIVE_HEAP_INVALID;
     const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
-    for(size_t at=0;at<n && n-at>=0x268u;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=0x268u,4u,KUI_SCAN_2FE6,p,n,h16(p+at)==0x2fe6u) {
         if(h16(p+at)!=0x2fe6u || h16(p+at+2u)!=0x7420u || h16(p+at+4u)!=0xd251u) continue;
         struct kui_vmu_native_heap h={0};
         if(!v101_candidate(p,n,base,at,&h)) continue;
@@ -1278,7 +1279,7 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
         return false;
     /* The one allocator, found as the discovery above finds it. */
     const uint8_t *p=image;struct kui_vmu_native_heap found={0};unsigned count=0;
-    for(size_t at=0;at<n && n-at>=0x1d0u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=0x1d0u,2u,KUI_SCAN_2FE6|KUI_SCAN_741F,p,n,h16(p+at)==0x2fe6u || h16(p+at)==0x741fu) {
         uint16_t op=h16(p+at);
         bool dispatch=op==0x2fe6u && h16(p+at+2u)==0x6e53u;
         if(!dispatch && op!=0x741fu) continue;
@@ -1298,7 +1299,7 @@ bool kui_vmu_native_heap_reviewed_reinit(const void *image,size_t n,uint32_t bas
 #endif
     /* Exactly the plan's two pointer copies. */
     unsigned references=0u;
-    for(size_t at=0;at<n && n-at>=4u;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=4u,4u,KUI_SCAN_WORD,p,n,span(h32(p+at),2u)) {
         uint32_t value=h32(p+at),address=base+(uint32_t)at;
         if(!span(value,2u) || phys(value)!=phys(found.initializer)) continue;
         if(address!=plan->slot && address!=plan->again) return false;
@@ -1463,7 +1464,7 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
     if(h16(p+call)!=(0x400bu|(reg<<8))) return false;
     /* 7. No word naming the slot, and the row's load the slot's only
      * PC-relative consumer, as the ordinary proof requires. */
-    for(size_t i=0;i<n && n-i>=2u;i+=2u) {
+    KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),4u)) || (h16(p+i)&0xf000u)==0xd000u) {
         if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
         const uint16_t o=h16(p+i);
         if((o&0xf000u)==0xd000u && i!=at &&

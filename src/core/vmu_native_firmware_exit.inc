@@ -29,7 +29,7 @@ static bool firmware_exit_body(const uint8_t *p,size_t bytes,size_t at) {
  * Every admitted load below is already an exact decoded pair witness. */
 static bool firmware_exit_pvr_pool(const uint8_t *p,size_t bytes,uint32_t load,size_t pair) {
     uint32_t first=physical(load)+(uint32_t)pair+0x48u,last=first+0x24u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_TRANS | KUI_SCAN_WORD | KUI_SCAN_MOVL | KUI_SCAN_MOVW,p,bytes,(u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (!((load+(uint32_t)at)&3u) && at+4u<=bytes && direct(u32(p+at))) || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xff00u)==0xc700u || (u16(p+at)&0xf000u)==0x9000u) {
         uint16_t op=u16(p+at);int32_t displacement=0;bool branch=false;
         if((op&0xe000u)==0xa000u) {
             displacement=(int32_t)((op&4095u)^2048u)-2048;branch=true;
@@ -133,7 +133,7 @@ static int firmware_exit_closed(const uint8_t *p,size_t bytes,uint32_t load,size
      * words require pre-entry MOV.L references; no word is unaccounted. */
     size_t global_pool=SIZE_MAX;
     unsigned references=(1u<<1)|(1u<<3)|(1u<<4)|(1u<<5);
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_TRANS | KUI_SCAN_WORD | KUI_SCAN_MOVL | KUI_SCAN_MOVW,p,bytes,(u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (!((load+(uint32_t)at)&3u) && at+4u<=bytes && direct(u32(p+at))) || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xff00u)==0xc700u || (u16(p+at)&0xf000u)==0x9000u) {
         if(at>=entry && at<entry+62u) continue;
         uint16_t op=u16(p+at);int32_t displacement=0;bool branch=false;
         if((op&0xe000u)==0xa000u) {
@@ -199,12 +199,12 @@ static int firmware_exit_extra(const uint8_t *p,size_t bytes,uint32_t load,
        pair_shape->vector_loads[1]!=(pvr?46u:40u) ||
        pair_shape->vector_loads[2]!=(pvr?62u:56u))) return -1;
     size_t selected=SIZE_MAX;unsigned matches=0u;
-    for(size_t at=0;at+8u<=bytes;at+=2u) if(firmware_exit_prefix(p,bytes,at)) {
+    KUI_SCAN_FOR(size_t,at,0,at+8u<=bytes,2u,KUI_SCAN_D3XX,p,bytes,firmware_exit_prefix(p,bytes,at)) if(firmware_exit_prefix(p,bytes,at)) {
         if(!firmware_exit_body(p,bytes,at) || ++matches>1u) return -1;
         selected=at;
     }
     unsigned vectors=0u,boots=0u,extra=0u;
-    for(size_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=bytes,2u,KUI_SCAN_MOVL,p,bytes,(u16(p+at)&0xf000u)==0xd000u) {
         uint16_t op=u16(p+at);uint32_t address,value;
         if((op&0xf000u)!=0xd000u ||
            !literal(p,bytes,load,at,(op>>8)&15u,&address,&value) || !direct(value)) continue;

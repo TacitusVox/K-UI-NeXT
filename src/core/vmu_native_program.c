@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_program.h"
+#include "kui/native_scan_index.h"
 #include "kui/vmu_native_heap.h"
 #include "kui/vmu_native_exit.h"
 #include <string.h>
@@ -66,7 +67,7 @@ static bool prefix_references(const uint8_t *p,size_t prefix,size_t total,uint32
     unsigned *boundaries) {
     uint32_t first=physical(load)+(uint32_t)prefix,last=physical(load)+(uint32_t)total;
     *boundaries=0u;
-    for(size_t at=0;at+2u<=prefix;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=prefix,2u,KUI_SCAN_WORD|KUI_SCAN_TRANS|KUI_SCAN_MOVL|KUI_SCAN_MOVW,p,prefix,(!(at&3u) && prefix-at>=4u && direct(u32(p+at))) || (u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xff00u)==0xc700u || (u16(p+at)&0xf000u)==0x9000u) {
         if(!(at&3u) && prefix-at>=4u) {
             uint32_t value=u32(p+at);
             if(direct(value) && physical(value)>=first && physical(value)<last) {
@@ -136,7 +137,7 @@ bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,s
     const uint32_t first=physical(load)+(uint32_t)prefix,last=physical(load)+(uint32_t)n,
         mark=last-4u;
     size_t stack=SIZE_MAX;unsigned loads=0u;
-    for(size_t at=0;at+4u<=prefix;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at+4u<=prefix,4u,KUI_SCAN_WORD,p,prefix,direct(u32(p+at))) {
         uint32_t value=u32(p+at);
         if(!direct(value) || physical(value)<first || physical(value)>=last) continue;
         if(physical(value)==mark && stack==SIZE_MAX) {stack=at;continue;}
@@ -144,7 +145,7 @@ bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,s
         if(physical(value)==mark || (value&UINT32_C(0xe0000000))) return false;
     }
     if(stack==SIZE_MAX) return false;
-    for(size_t at=0;at+2u<=prefix;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=prefix,2u,KUI_SCAN_TRANS|KUI_SCAN_MOVL|KUI_SCAN_MOVW,p,prefix,(u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u || (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xff00u)==0xc700u || (u16(p+at)&0xf000u)==0x9000u) {
         uint16_t op=u16(p+at);uint32_t target=0u;bool reach=false;
         if((op&UINT16_C(0xe000))==UINT16_C(0xa000)) {
             int32_t displacement=op&0xfffu;if(displacement&0x800) displacement-=0x1000;
@@ -182,7 +183,7 @@ static size_t arena_tail(const void *image,size_t n,uint32_t load) {
     uint32_t cut=physical(load)+(uint32_t)prefix;
     if(!tail || tail>ARENA_TAIL_MAX) return n;
     bool end_word=false;
-    for(size_t at=0;at+4u<=n && !end_word;at+=4u) {
+    KUI_SCAN_FOR(size_t,at,0,at+4u<=n && !end_word,4u,KUI_SCAN_WORD,p,n,direct(u32(p+at))) {
         uint32_t value=u32(p+at);
         end_word=direct(value) && physical(value)<=cut && physical(value)+32u>=cut;
     }

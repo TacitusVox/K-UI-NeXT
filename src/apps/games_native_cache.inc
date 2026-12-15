@@ -7,6 +7,7 @@
 #include "kui/vmu_native_resolution_cache.h"
 #include "kui/vmu_native_stage_window.h"
 #include "kui/vmu_native_program.h"
+#include "kui/native_scan_index.h"
 #include "kui/native_sdk_sci_family.h"
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
 #include "kui/native_sdk_sci_late.h"
@@ -428,6 +429,11 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
         goto finished;
     }
     if(native_cache_cancelled(cancel)) {result=NATIVE_CACHE_CANCELLED;goto finished;}
+#if KUI_NATIVE_SCAN_INDEX
+    /* The scan index (docs/kui-launch-prep-speed-spec.md 3): built at the
+     * first converted scan of this buffer, freed at finished. */
+    kui_native_scan_index_attach(boot,map->boot_bytes);
+#endif
     kui_smash_launch_timing_metric(KUI_SMASH_UI_EXEC_SOURCE_BYTES,map->boot_bytes);
     KUI_SMASH_TIME_SPAN(source_sha,KUI_SMASH_UI_EXEC_SHA);
     kui_sha256_prefix_hash(&image_marks,boot,map->boot_bytes,image_hash);
@@ -979,6 +985,12 @@ admit:
             hit?"cached":"resolved");
     }
 finished:
+#if KUI_NATIVE_SCAN_INDEX
+    {
+        const uint32_t scan_entries=kui_native_scan_index_detach();
+        kui_smash_launch_timing_metric(KUI_SMASH_UI_SCAN_INDEX_ENTRIES,scan_entries);(void)scan_entries;
+    }
+#endif
     kui_sha256_prefix_free(&image_marks);
     free(repeat);free(work);free(boot);return result;
 }

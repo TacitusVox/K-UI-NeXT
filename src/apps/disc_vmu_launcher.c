@@ -8,6 +8,7 @@
 #include "kui/vmu_native_cache_seed.h"
 #include "kui/vmu_native_resolution_cache.h"
 #include "kui/vmu_native_program.h"
+#include "kui/native_scan_index.h"
 #include "platform.h"
 #include <inttypes.h>
 #include <stdio.h>
@@ -130,6 +131,9 @@ static bool selected_card(const char *product,const void *executable,uint32_t ex
      * post-bootstrap program, then rebinds live ownership before any hook. */
     struct kui_disc_vmu_probe probe={0};
     struct kui_vmu_native_resolution resolution;size_t program_bytes;
+#if KUI_NATIVE_SCAN_INDEX
+    kui_native_scan_index_attach(executable,executable_bytes);
+#endif
     bool compatible=kui_vmu_native_program_extent(executable,executable_bytes,
         KUI_DISC_LAUNCH_EXEC_ADDRESS,&program_bytes) &&
         kui_vmu_native_resolution_cache_build(executable,program_bytes,KUI_DISC_LAUNCH_EXEC_ADDRESS,
@@ -151,6 +155,9 @@ static bool selected_card(const char *product,const void *executable,uint32_t ex
          * Maple/layout/allocator diagnosis without slowing successful boots. */
         (void)kui_disc_vmu_probe_run(executable,executable_bytes,KUI_DISC_LAUNCH_EXEC_ADDRESS,&probe);
     }
+#if KUI_NATIVE_SCAN_INDEX
+    (void)kui_native_scan_index_detach();
+#endif
     log("Physical disc VMU preflight: product %s; exact file CRC32 %08" PRIx32
         "; full bytes %" PRIu32 "; program bytes %" PRIu32,
         product,probe.file_crc32,probe.file_bytes,probe.program_bytes);

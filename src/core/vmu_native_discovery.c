@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_discovery.h"
 #include "kui/hash.h"
+#include "kui/native_scan_index.h"
 #if !KUI_ON_CONSOLE || KUI_GUI_DIGEST_REUSE
 #include "kui/sha256_prefix.h"
 #endif
@@ -131,7 +132,10 @@ static bool startup_frame_pool(const uint8_t *p,size_t n,uint32_t base,size_t po
        u16(p+first)!=0xff7cu || u16(p+first+2u)!=0x0084u || u16(p+first+4u)!=0u) return false;
     for(unsigned i=0;i<POINTERS;i++) if(!ram(u32(p+begin+4u*i))) return false;
     uint32_t mask=0u;unsigned dec=0u,inc=0u;
-    for(size_t at=0;at+2u<=n;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=n,2u,KUI_SCAN_TRANS|KUI_SCAN_WORD|KUI_SCAN_MOVL|KUI_SCAN_MOVW,p,n,
+        (u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u ||
+        (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (u16(p+at)&0xff00u)==0xc700u ||
+        (!(at&3u) && n-at>=4u && ram(u32(p+at))) || (u16(p+at)&0xf000u)==0xd000u || (u16(p+at)&0xf000u)==0x9000u) {
         uint16_t op=u16(p+at);
         size_t target=SIZE_MAX;
         if((op&0xe000u)==0xa000u) {
@@ -181,7 +185,10 @@ static bool startup_head_no_entries(const uint8_t *p,size_t n,uint32_t base,size
     uint32_t first=physical(base)+(uint32_t)head,last=first+(deferred?130u:86u);
 #endif
     size_t pool_begin=0u,pool_end=0u;
-    for(size_t at=0;at+2u<=n;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=n,2u,KUI_SCAN_TRANS|KUI_SCAN_WORD,p,n,
+        (u16(p+at)&0xe000u)==0xa000u || (u16(p+at)&0xff00u)==0x8900u || (u16(p+at)&0xff00u)==0x8b00u ||
+        (u16(p+at)&0xff00u)==0x8d00u || (u16(p+at)&0xff00u)==0x8f00u || (u16(p+at)&0xff00u)==0xc700u ||
+        (!(at&3u) && n-at>=4u && ram(u32(p+at)))) {
         uint16_t op=u16(p+at);uint32_t target=0u;bool transport=false;
         if((op&0xe000u)==0xa000u) {
             int32_t d=op&0xfffu;if(d&0x800) d-=0x1000;
@@ -344,7 +351,10 @@ static bool startup_words(const uint8_t *p,const uint16_t *expected,unsigned cou
 static int startup_p2(const uint8_t *p,size_t n,uint32_t base,
     const struct kui_vmu_native_discovery *driver,size_t *chosen) {
     unsigned found=0;
-    for(size_t at=0;at+2u<=n;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at+2u<=n,2u,KUI_SCAN_P2,p,n,
+        u16(p+at)==startup_p2_prologue[0] || u16(p+at)==startup_p2_lock[0] || u16(p+at)==startup_p2_heap[0] ||
+        u16(p+at)==form2[form2_anchors[0][0]].value || u16(p+at)==form2[form2_anchors[1][0]].value ||
+        u16(p+at)==form2[form2_anchors[2][0]].value) {
         uint16_t op=u16(p+at);size_t s;
 #if defined(KUI_NATIVE_EARLY_P2_FORM2) && KUI_NATIVE_EARLY_P2_FORM2
         /* The second form's candidates: its anchors' first words, none a
@@ -431,7 +441,8 @@ bool kui_vmu_native_early_p2_form2_call(const void *image,size_t n,
     if(!ram(first) || r5<64u || ((first|r5)&31u) || !ram(first+r5-1u) ||
        physical(first)>physical(first+r5-1u)) return false;
     /* The load is the slot's one PC-relative consumer; no word names it. */
-    for(size_t i=0;i+2u<=n;i+=2u) {
+    KUI_SCAN_FOR(size_t,i,0,i+2u<=n,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,
+        (!(i&3u) && n-i>=4u && ram(u32(p+i))) || (u16(p+i)&0xf000u)==0xd000u) {
         if(!(i&3u) && n-i>=4u && ram(u32(p+i)) && physical(u32(p+i))==physical(slot)) return false;
         const uint16_t op=u16(p+i);
         if((op&0xf000u)==0xd000u && i!=at &&
@@ -513,12 +524,12 @@ enum kui_vmu_native_discovery_result kui_vmu_native_discover(
     memset(out,0,sizeof(*out));if(!valid(image,n,base)) return KUI_VMU_NATIVE_INVALID;
     const uint8_t *p=image;unsigned found=0,partial=0;
     struct kui_vmu_native_discovery chosen={0};
-    for(size_t site=0x53cu;site<n && n-site>=0x1b8u;site+=2u) {
+    KUI_SCAN_FOR(size_t,site,0x53cu,site<n && n-site>=0x1b8u,2u,KUI_SCAN_9028,p,n,u16(p+site)==0x9028u) {
         if(u16(p+site)!=0x9028u || u16(p+site+2u)!=0x63e2u) continue;
         struct kui_vmu_native_discovery r={0};
         if(!sdk_at(p,n,base,site,&r)) continue;
         ++partial;
-        for(size_t call=8u;call<n && n-call>=6u;call+=2u) {
+        KUI_SCAN_FOR(size_t,call,8u,call<n && n-call>=6u,2u,KUI_SCAN_D3XX,p,n,(u16(p+call)&0xff00u)==0xd300u) {
             if(!wrapper_at(p,n,base,site,call,&r)) continue;
             if(++found>1u) return KUI_VMU_NATIVE_AMBIGUOUS;
             chosen=r;

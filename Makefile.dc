@@ -113,7 +113,8 @@ RUNTIME_OBJECTS += build/dc/src/core/vmu_native_cache_seed.o build/dc/src/core/v
     build/dc/src/core/vmu_native_discovery.o build/dc/src/core/vmu_native_layout.o \
     build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_exit.o build/dc/src/core/vmu_native_patch.o \
     build/dc/src/core/vmu_native_program.o build/dc/src/core/native_sdk_sci_family.o \
-    build/dc/src/core/vmu_native_discovery_pd109.o build/dc/src/core/vmu_native_discovery_pd107.o
+    build/dc/src/core/vmu_native_discovery_pd109.o build/dc/src/core/vmu_native_discovery_pd107.o \
+    build/dc/src/core/native_scan_index.o
 RUNTIME_OBJECTS += build/dc/src/core/native_source_owner.o
 RUNTIME_OBJECTS += build/dc/src/core/game_image.o build/dc/src/core/game_metadata.o
 RUNTIME_OBJECTS += build/dc/src/core/games_group.o
@@ -399,6 +400,22 @@ GUI_RESTART_DIRECT_OBJECTS := build/dc/src/core/vmu_native_heap.o \
 $(GUI_RESTART_DIRECT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT=1
 $(GUI_RESTART_DIRECT_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_HEAP_RESTART_DIRECT_ALLOWED=1
+# The scan index (docs/kui-launch-prep-speed-spec.md 3): K-UI's whole-image
+# scans visit only the positions of the classes their first test implies.
+# The answers are the same; readers build without it. GUI_SCAN_INDEX=0 builds
+# the K-UI without it (the switch-off check).
+GUI_SCAN_INDEX ?= 1
+ifeq ($(GUI_SCAN_INDEX),1)
+GUI_SCAN_INDEX_OBJECTS := build/dc/src/core/native_scan_index.o \
+    build/dc/src/core/vmu_native_discovery.o build/dc/src/core/vmu_native_layout.o \
+    build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_exit.o \
+    build/dc/src/core/vmu_native_patch.o build/dc/src/core/vmu_native_program.o \
+    build/dc/src/core/vmu_native_discovery_pd109.o build/dc/src/core/vmu_native_discovery_pd107.o \
+    build/dc/src/apps/games_retail.o build/dc/src/apps/disc_vmu_launcher.o
+$(GUI_SCAN_INDEX_OBJECTS): CPPFLAGS += -DKUI_NATIVE_SCAN_INDEX=1
+else ifneq ($(GUI_SCAN_INDEX),0)
+$(error GUI_SCAN_INDEX is 0 or 1)
+endif
 # Experimental, never-run-on-hardware code (the GD-ROM DMA probe and its competing thread) is NOT in
 # the default build. Opt in with: make diagnostic KUI_EXPERIMENTAL=1
 ifdef KUI_EXPERIMENTAL

@@ -84,12 +84,22 @@ test-ce-crc16-factoring:
 test-package-universal-loader:
 	python3 tests/test_package_universal_loader_test.py
 
-test-gui-launch-preparation:
+test-gui-launch-preparation: test-native-scan-index
 	python3 tests/test_vmu_game_card_service.py
 	python3 tests/test_vmu_launch_history.py
 	python3 tests/test_frontend_job_fences.py
 	python3 tests/test_native_gui_fast_scan.py
 	python3 tests/test_smash_launch_timing.py
+
+# The scan index (docs/kui-launch-prep-speed-spec.md 3, 9.3, 9.4): authored
+# fixtures and mutations, plain and with the shadow.
+.PHONY: test-native-scan-index
+test-native-scan-index:
+	@mkdir -p build
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude -DKUI_NATIVE_SCAN_INDEX=1 -DKUI_NATIVE_SCAN_INDEX_TEST=1 tests/test_native_scan_index.c src/core/native_scan_index.c -o build/test-native-scan-index
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -Iinclude -DKUI_NATIVE_SCAN_INDEX=1 -DKUI_NATIVE_SCAN_INDEX_SHADOW=1 -DKUI_NATIVE_SCAN_INDEX_TEST=1 tests/test_native_scan_index.c src/core/native_scan_index.c -o build/test-native-scan-index-shadow
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-scan-index
+	ASAN_OPTIONS=detect_leaks=0 ./build/test-native-scan-index-shadow
 
 .PHONY: test-shared-game-launch
 test-shared-game-launch: test-games-native-cache test-games-native-cache-hint test-games-native-route test-games-native-cdda-route test-games-native-witness test-native-direct-start

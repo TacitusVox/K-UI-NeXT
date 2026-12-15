@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_native_patch.h"
+#include "kui/native_scan_index.h"
 static uint32_t physical(uint32_t a) {return a&0x1fffffffu;}
 static bool ram(uint32_t a,uint32_t n) {
     uint32_t p=physical(a),area=a&0xe0000000u;
@@ -288,7 +289,7 @@ static bool island_proof(const uint8_t *p,uint32_t bytes,uint32_t load,uint32_t 
     for(size_t i=0;i<windows;i++)
         if(physical(load)+guard<ends[i] && begins[i]<physical(load)+s.end) return false;
     uint32_t marks[ISLAND_REACH/64u]={0};
-    for(uint32_t pos=0;pos+2u<=bytes;pos+=2u) {
+    KUI_SCAN_FOR(uint32_t,pos,0,pos+2u<=bytes,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL|KUI_SCAN_MOVW|KUI_SCAN_TRANS,p,bytes,(!((physical(load)+pos)&3u) && pos+4u<=bytes && ram(pointer(p+pos),1u)) || (halfword(p+pos)&0xf000u)==0xd000u || (halfword(p+pos)&0xff00u)==0xc700u || (halfword(p+pos)&0xf000u)==0x9000u || (halfword(p+pos)&0xe000u)==0xa000u || (halfword(p+pos)&0xff00u)==0x8900u || (halfword(p+pos)&0xff00u)==0x8b00u || (halfword(p+pos)&0xff00u)==0x8d00u || (halfword(p+pos)&0xff00u)==0x8f00u) {
         uint16_t op=halfword(p+pos);uint32_t target;
         if(!((physical(load)+pos)&3u) && pos+4u<=bytes) {
             uint32_t value=pointer(p+pos);
@@ -372,7 +373,7 @@ bool kui_vmu_native_patch_no_interiors(const void *image,size_t bytes,uint32_t l
     const uint8_t *data=image;uint32_t pool_begin=0u,pool_end=0u;
     struct pointer_pool_graph pools;
     pools.count=0u;pools.windows=(unsigned)count;pools.begins=begins;pools.ends=ends;
-    for(uint32_t at=0;at+2u<=bytes;at+=2u) {
+    KUI_SCAN_FOR(uint32_t,at,0,at+2u<=bytes,2u,KUI_SCAN_TRANS|KUI_SCAN_WORD,data,bytes,(halfword(data+at)&0xe000u)==0xa000u || (halfword(data+at)&0xff00u)==0x8900u || (halfword(data+at)&0xff00u)==0x8b00u || (halfword(data+at)&0xff00u)==0x8d00u || (halfword(data+at)&0xff00u)==0x8f00u || (!((load+at)&3u) && at+4u<=bytes && ram(pointer(data+at),1u))) {
         uint32_t op=(uint32_t)data[at]|(uint32_t)data[at+1u]<<8;
         int32_t displacement=0;bool branch=false;
         if((op&0xf000u)==0xa000u || (op&0xf000u)==0xb000u) {

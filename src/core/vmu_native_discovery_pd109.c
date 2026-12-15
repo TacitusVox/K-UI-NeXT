@@ -17,6 +17,7 @@
 #error "Family 4's discovery is for K-UI's record builder and host tests"
 #endif
 #include "kui/hash.h"
+#include "kui/native_scan_index.h"
 #include "kui/sha256_prefix.h"
 #include <string.h>
 
@@ -127,7 +128,7 @@ static bool halfwords(const uint8_t *p,const uint16_t *w,size_t count,size_t hol
  * The cell then keeps the image's cached pointer, lock cell + 4. */
 static bool lock_never_stored(const uint8_t *p,size_t n,uint32_t base,uint32_t lock) {
     unsigned words=0;
-    for(size_t w=0;w<n && n-w>=4u;w+=4u) {
+    KUI_SCAN_FOR(size_t,w,0,w<n && n-w>=4u,4u,(physical(lock)>=0x0c000000u && physical(lock)<0x0d000000u?KUI_SCAN_WORD:0u),p,n,physical(u32(p+w))==physical(lock)) {
         if(physical(u32(p+w))!=physical(lock)) continue;
         ++words;
         /* (base+at+4)&~3 + 4*disp == base+w with disp at most 255. */
@@ -198,7 +199,7 @@ static int server(const uint8_t *p,size_t n,uint32_t base,size_t site,struct kui
     if(!ram(consumer) || !ram(gate) || !ram(ready) || ((consumer|gate|ready)&1u) ||
        physical(consumer)!=s+0x10au || physical(gate)!=s+0x8au || physical(ready)!=s+0xf4u) return -1;
     unsigned loads=0,words=0;
-    for(size_t at=0;at<n && n-at>=2u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=2u,2u,KUI_SCAN_MOVL|KUI_SCAN_WORD,p,n,(u16(p+at)&0xf000u)==0xd000u || (!(at&3u) && n-at>=4u && physical(u32(p+at))==physical(consumer))) {
         uint16_t op=u16(p+at);size_t to;uint32_t value;
         if((op&0xf000u)==0xd000u && pc_slot(p,n,base,at,(op>>8)&15u,&value,&to) && to==slot) ++loads;
         if(!(at&3u) && n-at>=4u && physical(u32(p+at))==physical(consumer)) ++words;
@@ -235,7 +236,7 @@ enum kui_vmu_native_discovery_result kui_vmu_native_discover_pd109(
     const uint8_t *p=image;unsigned windows=0;size_t site=0;
     /* Every even site with the window's six words is a candidate: more than
      * one, or one that is not the whole driver, is no record. */
-    for(size_t at=0;at<n && n-at>=12u;at+=2u) {
+    KUI_SCAN_FOR(size_t,at,0,at<n && n-at>=12u,2u,KUI_SCAN_MOVW,p,n,u16(p+at)==pd109_window[0]) {
         if(u16(p+at)!=pd109_window[0] || !halfwords(p+at,pd109_window,6u,0u,0u)) continue;
         if(++windows>1u) return KUI_VMU_NATIVE_AMBIGUOUS;
         site=at;
