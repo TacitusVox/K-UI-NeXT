@@ -8,12 +8,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "kui/games_activity.h"
+
+static unsigned activity_lookups;
+static const struct kui_games_activity_entry *counted_find(
+        const struct kui_games_activity *table,const char *path,const char *group) {
+    ++activity_lookups;
+    return kui_games_activity_find(table,path,group);
+}
+#define kui_games_activity_find counted_find
 /* Every allocation of the library and of the frozen copy can be refused. */
 static void *test_malloc(size_t bytes);
 static void *test_calloc(size_t count,size_t bytes);
 #define malloc(bytes) test_malloc(bytes)
 #define calloc(count,bytes) test_calloc(count,bytes)
 #include "../src/apps/games_library.c"
+#undef kui_games_activity_find
 
 /* Frozen copy of games_library.c at 40ac038, before the header-first cold
  * load, precomputed display keys and grouping changes: decode, validation,
@@ -714,9 +724,56 @@ static void test_media_family(void) {
         library_free(&lib);free(wire);
     }
 }
+/* Playing every game in display order reverses the whole Recent list.
+ * Include a tied pair on the next scan and cross the low 32-bit boundary. */
+static void test_recent_order(void) {
+    const unsigned cap=KUI_GAMES_ACTIVITY_CAP;
+    unsigned count=0;
+    for(unsigned i=0;i<cap;i++) {
+        char name[32];
+        snprintf(name,sizeof(name),"Recent %03u",i);
+        as_file(add(&count),name);
+    }
+    size_t bytes;
+    uint8_t *wire=encode(count,ROOT,7,&bytes);
+    admit(&saved,wire,bytes,false);
+    free(wire);
+    require(saved.display_count==cap);
+    activity=calloc(1,sizeof(*activity));require(activity);
+    activity->count=cap;
+    for(unsigned i=0;i<cap;i++) {
+        struct kui_games_entry row;
+        require(decode_record(&saved,saved.display[i],&row));
+        struct kui_games_activity_entry *entry=&activity->entries[i];
+        require(kui_games_activity_key(entry,row.path,""));
+        entry->played=(uint64_t)UINT32_MAX-cap/2u+i;
+        entry->favorite=(i%2u)==0;
+        activity->clock=entry->played;
+    }
+    activity_lookups=0;
+    activity_lists();
+    require(saved.filtered_count[0]==cap/2u && saved.filtered_count[1]==cap);
+    for(unsigned i=0;i<cap;i++) {
+        require(saved.filtered[1][i]==saved.display[cap-1u-i]);
+        if(i%2u==0)require(saved.filtered[0][i/2u]==saved.display[i]);
+    }
+    activity_lists();
+    printf("Recent: %u lookups for %u played games and a cached revisit\n",activity_lookups,cap);
+    require(activity_lookups==cap);
+    saved.filtered_ready=false;
+    activity->entries[cap-2u].played=activity->clock;
+    activity->entries[0].played=0;
+    activity_lists();
+    require(saved.filtered_count[0]==cap/2u && saved.filtered_count[1]==cap-1u);
+    require(saved.filtered[1][0]==saved.display[cap-2u] && saved.filtered[1][1]==saved.display[cap-1u]);
+    require(activity_lookups==2u*cap);
+    library_free(&saved);
+    free(activity);activity=NULL;
+}
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     edits=calloc(1,sizeof(*edits));require(edits);
+    test_recent_order();
     test_media_family();
     static const struct {enum mode mode;unsigned count;uint32_t seed;} catalogues[]={
         {MIXED,0,1},{MIXED,1,2},{MIXED,2,3},{MIXED,3,4},{MIXED,7,5},{MIXED,41,6},{MIXED,300,7},{MIXED,300,8},

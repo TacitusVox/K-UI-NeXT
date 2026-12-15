@@ -1074,19 +1074,26 @@ static bool clear_favorite(struct kui_games_activity *table,const char *path) {
 }
 static void activity_lists(void) {
     if(saved.filtered_ready)return;
+    /* Resolving activity can decode every disc in a group. Keep each time
+     * with its row while sorting, retaining display order for equal times. */
+    uint64_t played[KUI_GAMES_ACTIVITY_CAP];
+    uint32_t *recent=saved.filtered[1];
     saved.filtered_count[0]=saved.filtered_count[1]=0;
     for(unsigned at=0;at<saved.display_count;at++) {
-        unsigned index=saved.display[at];struct kui_games_activity_entry a;if(!row_activity(index,&a))continue;
-        if(a.favorite && saved.filtered_count[0]<KUI_GAMES_ACTIVITY_CAP)saved.filtered[0][saved.filtered_count[0]++]=index;
-        if(a.played && saved.filtered_count[1]<KUI_GAMES_ACTIVITY_CAP) {
-            unsigned position=saved.filtered_count[1]++;
-            while(position) {
-                struct kui_games_activity_entry previous;
-                if(row_activity(saved.filtered[1][position-1u],&previous) && previous.played>=a.played)break;
-                saved.filtered[1][position]=saved.filtered[1][position-1u];--position;
-            }
-            saved.filtered[1][position]=index;
+        unsigned index=saved.display[at];
+        struct kui_games_activity_entry a;
+        if(!row_activity(index,&a))continue;
+        if(a.favorite && saved.filtered_count[0]<KUI_GAMES_ACTIVITY_CAP)
+            saved.filtered[0][saved.filtered_count[0]++]=index;
+        if(!a.played || saved.filtered_count[1]==KUI_GAMES_ACTIVITY_CAP)continue;
+        unsigned position=saved.filtered_count[1]++;
+        while(position && played[position-1u]<a.played) {
+            played[position]=played[position-1u];
+            recent[position]=recent[position-1u];
+            --position;
         }
+        played[position]=a.played;
+        recent[position]=index;
     }
     saved.filtered_ready=true;
 }
