@@ -1,0 +1,10 @@
+Before building
+ok    main                                 72ae7bfa1f48 contained
+ok    claude/hopeful-franklin-iw92h9       72ae7bfa1f48 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build ed3f706939ec contains every active line of docs/gui-lines.json
+Before packaging
+ok    main                                 72ae7bfa1f48 contained
+ok    claude/hopeful-franklin-iw92h9       72ae7bfa1f48 contained
+ok    claude/great-darwin-yjmgfi           3f757bc2ac0a contained
+PASS K-UI build ed3f706939ec contains every active line of docs/gui-lines.json

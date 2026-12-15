@@ -1,0 +1,64 @@
+scan build bytes=3531172 class=256
+kui_native_scan_open at trace.c:152 (discriminator 1)
+startup_p2 at vmu_native_discovery.c:354
+early_p2_call_sites at vmu_native_discovery.c:403
+kui_vmu_native_early_p2_calls_valid at vmu_native_discovery.c:415
+replay_sdk_roles at vmu_native_resolution_cache.c:603
+kui_vmu_native_resolution_cache_replay_hashed at vmu_native_resolution_cache.c:639
+fixture_replay_hashed at test_games_native_cache.c:355
+native_cache_replay_program at games_native_repeat.inc:184
+native_repeat_read at games_native_repeat.inc:271
+native_cache_prepare_repeat at games_native_cache.inc:533
+launch at route.c:48
+main at route.c:140
+?? ??:0
+?? ??:0
+_start at ??:?
+scan build bytes=3531172 class=256
+kui_native_scan_open at trace.c:152 (discriminator 1)
+startup_p2 at vmu_native_discovery.c:354
+early_p2_call_sites at vmu_native_discovery.c:403
+kui_vmu_native_early_p2_calls_valid at vmu_native_discovery.c:415
+replay_sdk_roles at vmu_native_resolution_cache.c:603
+kui_vmu_native_resolution_cache_replay_hashed at vmu_native_resolution_cache.c:639
+fixture_replay_hashed at test_games_native_cache.c:355
+native_cache_replay_program at games_native_repeat.inc:184
+native_repeat_read at games_native_repeat.inc:271
+native_cache_prepare_repeat at games_native_cache.inc:533
+launch at route.c:48
+main at route.c:141
+?? ??:0
+?? ??:0
+_start at ??:?
+scan build bytes=3530372 class=256
+kui_native_scan_open at trace.c:152 (discriminator 1)
+startup_p2 at vmu_native_discovery.c:354
+early_p2_call_sites at vmu_native_discovery.c:403
+kui_vmu_native_early_p2_calls_valid at vmu_native_discovery.c:415
+replay_sdk_roles at vmu_native_resolution_cache.c:603
+kui_vmu_native_resolution_cache_replay_hashed at vmu_native_resolution_cache.c:639
+fixture_replay_hashed at test_games_native_cache.c:355
+native_cache_replay_program at games_native_repeat.inc:184
+native_repeat_read at games_native_repeat.inc:271
+native_cache_prepare_repeat at games_native_cache.inc:533
+launch at route.c:48
+main at route.c:140
+?? ??:0
+?? ??:0
+_start at ??:?
+scan build bytes=3530372 class=256
+kui_native_scan_open at trace.c:152 (discriminator 1)
+startup_p2 at vmu_native_discovery.c:354
+early_p2_call_sites at vmu_native_discovery.c:403
+kui_vmu_native_early_p2_calls_valid at vmu_native_discovery.c:415
+replay_sdk_roles at vmu_native_resolution_cache.c:603
+kui_vmu_native_resolution_cache_replay_hashed at vmu_native_resolution_cache.c:639
+fixture_replay_hashed at test_games_native_cache.c:355
+native_cache_replay_program at games_native_repeat.inc:184
+native_repeat_read at games_native_repeat.inc:271
+native_cache_prepare_repeat at games_native_cache.inc:533
+launch at route.c:48
+main at route.c:141
+?? ??:0
+?? ??:0
+_start at ??:?

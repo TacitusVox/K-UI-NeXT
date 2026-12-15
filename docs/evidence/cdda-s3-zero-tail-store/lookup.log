@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "build": "713ffc33dbcf",
+  "payload_bytes": 376980,
+  "memory_bytes": 376980,
+  "crc32": "e9cbd75c"
+}
+{
+  "format": 1,
+  "build": "be05b52800ec",
+  "payload_bytes": 367596,
+  "memory_bytes": 367596,
+  "crc32": "248e4a31"
+}
+fixture archived first-launch lookup counts and order digests match 426; stored paths covered: 187
+fixture on/off: 420 unchanged, 6 changed
+  all six prototype stored key prefixes and archived request digests match
+  30 distinct extra lookup names before the original 12, all skipped by K2 on empty card; no old-name collision
+  all six: changed digest at same length, short record, 15-bit bucket collision and switch-off lookup passed
+vmu archived first-launch lookup counts and order digests match 426; stored paths covered: 0
+vmu on/off: 426 unchanged, 0 changed
+reader on/off: 420 unchanged, 6 changed
+  30 distinct extra lookup names before the original 12, all skipped by K2 on empty card; no old-name collision
+  all six: changed digest at same length, short record, 15-bit bucket collision and switch-off lookup passed
+cart on/off: 426 unchanged, 0 changed
+PASS lookup only. Metadata SHA-256 injected. Stopped before extent scan, discovery and replay.

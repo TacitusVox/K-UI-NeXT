@@ -1,0 +1,55 @@
+Existing exit-rule build states, run by tests/run_native_exit_rules.sh
+Each test ran in its own state. Three states ran concurrently.
+Identical preprocessed units and flags shared host compiler objects.
+PASS off
+PASS forms
+PASS rules
+PASS layout
+PASS heap
+PASS early
+PASS ramend
+PASS pd107
+PASS zerotail
+PASS form2
+PASS call
+PASS late
+PASS disccheck
+PASS marks
+PASS store
+PASS direct
+
+PASS route-packaged
+PASS route-synthetic
+PASS launch-prep
+PASS vga
+PASS native-cache (rerun with ASAN_OPTIONS=detect_leaks=0)
+Standard build manifest: 1556 checks passed; current cohort only, code immutable, valid profile mutable
+Native launcher cache: 150093 checks passed
+PASS VGA: 64 profiles, identity checks, atomic edits, guarded source copies and Dream Match DCP oracle
+PASS CD music reader routes: 140 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+PASS CD music reader routes: 142 cases on FAT32 and exFAT; 0x801 stages CD music Off's bytes; MDK2, and Toy Commander with Virtual VMU On, keep 0x800's adapter route; the US Toy Commander with Virtual VMU Off takes the CD music reader; each refusal names its setting and leaves the card unchanged
+native scan index: OK
+native scan index (shadow): OK
+Native launcher cache: 155377 checks passed
+Native launcher cache: 159474 checks passed
+PASS S3 disabled: the stored tail key is ignored and discovery runs again
+Native launcher cache: 159566 checks passed
+PASS S3: stored prefix, exact repeat seed, rejection and fallback, full-file key
+Native launcher cache: 159798 checks passed
+vmu game card service (exFAT): 51794 checks
+vmu game card service (exFAT): 48766 checks
+vmu game card service (FAT32): 90408 checks
+PASS shared launch history: checkpoint2->1, identical durable receipt generations, both fresh allocation checks; write/error/reset/identity/cancel/job-end fallback
+PASS frontend job fences: actual automatic117/mounted launch request gates, VMUOff/no prefs, immutable query, stale prefetch/edit/history results
+
+test_games_native_witness.py fails at the same legacy assertion on both builds.
+witness-base.log
+    File "tests/test_games_native_witness.py", line 110, in main
+    assert "for(size_t site=0x53cu;site<n && n-site>=0x1b8u;site+=2u) {" in discover
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+witness.log
+    File "tests/test_games_native_witness.py", line 121, in main
+    assert "for(size_t site=0x53cu;site<n && n-site>=0x1b8u;site+=2u) {" in discover
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

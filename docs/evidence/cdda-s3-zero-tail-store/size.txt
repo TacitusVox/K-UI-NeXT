@@ -1,0 +1,8 @@
+S3 GUI ed3f706939ec92074d17fce82f9b861f6f82a59a
+control SHA-256 4a09f6aa45fd9b7595c01e58e368f6781bf65bf36ed731cf5b7dbe5475172b1e matches the original and S3-off
+GUI SHA-256 bd717487c061733a702568b5993751d9f79894f337457b3cb2f47809fef7e0fc CRC32 54e7c9c9
+code end 8C2207E0, growth +1280 bytes, 6176 bytes remain before 8C222000
+data and read-only growth 48 package growth 48
+payload left 279516 memory left 105980
+switch scope src/apps/games_retail.c src/core/vmu_native_heap.c
+PASS linked GUI size, switch scope and build identity
