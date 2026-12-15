@@ -1,15 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-#include "kui/capture_export.h"
+#include "../src/core/capture_export_internal.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define BLOCKS 16u
+#define LONG_TRACK 1025u
 static struct {
-    uint8_t source[3][BLOCKS*KUI_RAW_BYTES],output[128u*1024u];
+    uint8_t source[3][LONG_TRACK*KUI_RAW_BYTES],output[LONG_TRACK*KUI_DATA_BYTES+8192u];
     size_t bytes;unsigned writes,reads,blocks;
-    bool readonly,fail_write,fail_read,corrupt,stop_write,stop_verify,stop;
+    unsigned source_reads,backward_writes;
+    bool fail_write,fail_read,corrupt,stop_write,stop_verify,stop;
     struct kui_capture_plan plan;
     struct kui_checkpoint state;
 } test;
@@ -21,13 +23,13 @@ static uint32_t random_word(uint32_t *s) {
 static void put32(uint8_t *p,uint32_t value) {
     for(unsigned i=0;i<4u;i++) p[i]=(uint8_t)(value>>(8u*i));
 }
-static void setup(enum kui_capture_format format) {
+static void setup_blocks(enum kui_capture_format format,unsigned blocks) {
     memset(&test,0,sizeof(test));
     test.plan=(struct kui_capture_plan){.tracks={{1,4,0,150,154,304},{2,0,0,304,308,308},
-        {3,4,1,45150,45150+BLOCKS,45150+BLOCKS}},.count=3};
+        {3,4,1,45150,45150+blocks,45150+blocks}},.count=3};
     test.state.count=3;test.state.format=format;uint32_t prng=0x74b83921u;
     for(unsigned t=0;t<3u;t++) {
-        unsigned sectors=t==2u?BLOCKS:4u;test.state.track[t].sectors=sectors;
+        unsigned sectors=t==2u?blocks:4u;test.state.track[t].sectors=sectors;
         struct kui_sha256 hash;kui_sha256_init(&hash);uint32_t crc=0;
         for(unsigned s=0;s<sectors;s++) {
             uint8_t *raw=test.source[t]+s*KUI_RAW_BYTES;
@@ -45,10 +47,13 @@ static void setup(enum kui_capture_format format) {
         test.plan.bytes+=(uint64_t)sectors*KUI_RAW_BYTES;
     }
 }
+static void setup(enum kui_capture_format format) {
+    setup_blocks(format,BLOCKS);
+}
 static bool source_read(void *ctx,unsigned track,uint64_t offset,void *out,size_t bytes) {
     (void)ctx;if(track>=3u || offset>test.state.track[track].sectors*KUI_RAW_BYTES ||
         bytes>test.state.track[track].sectors*KUI_RAW_BYTES-offset) return false;
-    memcpy(out,test.source[track]+offset,bytes);return true;
+    ++test.source_reads;memcpy(out,test.source[track]+offset,bytes);return true;
 }
 static bool output_read(void *ctx,uint64_t offset,void *out,size_t bytes) {
     (void)ctx;++test.reads;
@@ -57,7 +62,7 @@ static bool output_read(void *ctx,uint64_t offset,void *out,size_t bytes) {
 }
 static bool output_write(void *ctx,uint64_t offset,const void *data,size_t bytes) {
     (void)ctx;
-    if(test.readonly) return true;
+    if(offset<test.bytes) ++test.backward_writes;
     ++test.writes;if(test.fail_write || offset>sizeof(test.output) || bytes>sizeof(test.output)-offset) return false;
     memcpy(test.output+offset,data,bytes);
     if(offset+bytes>test.bytes) test.bytes=(size_t)offset+bytes;
@@ -79,6 +84,12 @@ static struct kui_capture_export_io io(void) {
 static enum kui_capture_export_result run(struct kui_capture_export_report *report) {
     struct kui_capture_export_io ops=io();
     return kui_capture_export_write(&test.plan,&test.state,test.state.format,&ops,report);
+}
+static enum kui_capture_export_result verify(struct kui_capture_export_report *report) {
+    struct kui_capture_export_io ops=io();
+    ops.write=NULL;
+    ops.sync=NULL;
+    return kui_export_verify(&test.plan,&test.state,&ops,test.bytes,report);
 }
 static void save(const char *dir,enum kui_capture_format format) {
     char path[1024];int n=snprintf(path,sizeof(path),"%s/test%s",dir,kui_capture_format_extension(format));
@@ -102,11 +113,42 @@ int main(int argc,char **argv) {
         struct kui_sha256 hash;uint8_t digest[32];kui_sha256_init(&hash);kui_sha256_update(&hash,test.output,test.bytes);
         kui_sha256_digest(&hash,digest);CHECK(!memcmp(digest,report.sha256,32));
         if(argc==2) save(argv[1],format);
-        /* Strict read-only reconstruction must still decode and verify the
-         * existing image, but issue no real output write. */
-        unsigned writes=test.writes;test.readonly=true;
-        CHECK(run(&report)==KUI_EXPORT_COMPLETE);CHECK(test.writes==writes);
-        test.output[0]^=1u;CHECK(run(&report)==KUI_EXPORT_FAILED);CHECK(test.writes==writes);
+        /* Verify decodes the saved blocks in one track pass without write hooks. */
+        unsigned writes=test.writes;
+        test.source_reads=0;
+        CHECK(verify(&report)==KUI_EXPORT_COMPLETE);
+        CHECK(!memcmp(digest,report.sha256,32));
+        CHECK(test.writes==writes && test.source_reads==BLOCKS);
+        test.output[0]^=1u;
+        CHECK(verify(&report)==KUI_EXPORT_FAILED);
+        test.output[0]^=1u;
+        /* The sentinel is the exact file length, with no plain-block flag. */
+        test.output[24+4*BLOCKS+3]^=0x80;
+        CHECK(verify(&report)==KUI_EXPORT_FAILED);
+        CHECK(!report.bytes && test.writes==writes);
+        test.output[24+4*BLOCKS+3]^=0x80;
+        test.output[test.bytes-1]^=1u;
+        CHECK(verify(&report)==KUI_EXPORT_FAILED);
+        test.output[test.bytes-1]^=1u;
+        test.state.track[2].crc32^=1u;
+        CHECK(verify(&report)==KUI_EXPORT_FAILED);
+        test.state.track[2].crc32^=1u;
+        test.state.track[2].sha256[0]^=1u;
+        CHECK(verify(&report)==KUI_EXPORT_FAILED);
+        test.state.track[2].sha256[0]^=1u;
+        test.stop_verify=true;
+        CHECK(verify(&report)==KUI_EXPORT_STOPPED);
+        CHECK(!report.bytes && test.writes==writes);
+
+        /* Cross the 4 KiB index window. Seeking back once per sector on FAT
+         * would walk the file's cluster chain over a thousand times here. */
+        setup_blocks(format,LONG_TRACK);
+        CHECK(run(&report)==KUI_EXPORT_COMPLETE);
+        CHECK(test.backward_writes==2u);
+        CHECK(verify(&report)==KUI_EXPORT_COMPLETE);
+        test.output[24+4*1023]^=1u;
+        CHECK(verify(&report)==KUI_EXPORT_FAILED);
+
         setup(format);test.fail_write=true;CHECK(run(&report)==KUI_EXPORT_FAILED);CHECK(!report.bytes);
         setup(format);test.fail_read=true;CHECK(run(&report)==KUI_EXPORT_FAILED);CHECK(!report.bytes);
         setup(format);test.corrupt=true;CHECK(run(&report)==KUI_EXPORT_FAILED);CHECK(!report.bytes);
@@ -123,5 +165,9 @@ int main(int argc,char **argv) {
         setup(format);memset(test.state.track,0,sizeof(test.state.track));
         CHECK(kui_capture_export_preflight(&test.plan,&test.state,format,reason,sizeof(reason)));
     }
+    /* A multi-file GDI 2048 export cannot be written to one container. */
+    setup(KUI_CAPTURE_FORMAT_GDI_2048);
+    CHECK(run(&report)==KUI_EXPORT_FAILED);
+    CHECK(!test.writes && !report.bytes);
     printf("capture export: %u checks passed\n",checks);return 0;
 }

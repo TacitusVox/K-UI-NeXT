@@ -18,16 +18,21 @@
 
 struct chd_sha1 { uint32_t h[5]; uint64_t bytes; uint8_t block[64]; };
 struct chd_track {
-    uint32_t captured,frames,pad,pregap,physical,stored;
+    uint32_t captured,frames,pad,stored;
     unsigned mode;
 };
 struct chd_cursor {
-    unsigned track;uint32_t frame,source_crc;
-    struct kui_sha256 source_sha;
+    unsigned track;
+    uint32_t frame;
+    struct kui_export_track_hash source;
 };
 struct chd_work {
     struct chd_track tracks[99];
-    uint8_t metadata_hash[99][24];
+    /* The map is finished before metadata processing on both passes. */
+    union {
+        uint8_t metadata_hash[99][24];
+        uint8_t entries[128][CHD_MAP];
+    };
     uint8_t expected[CHD_HUNK],decoded[CHD_HUNK],compressed[CHD_HUNK];
     uint8_t raw[CHD_FRAMES*KUI_RAW_BYTES];
 };
@@ -88,32 +93,18 @@ static void progress(const struct kui_capture_export_io *io,uint64_t done,uint64
 
 static bool geometry(const struct kui_capture_plan *plan,const struct kui_checkpoint *state,
     const struct kui_capture_export_io *io,struct chd_work *work,uint64_t *frames) {
-    if(!plan || !state || !plan->count || plan->count>99u || state->count!=plan->count) return false;
-    bool high=false;*frames=0;
+    /* Preflight has checked the session transition, track bounds and gaps.
+     * Represent omitted ranges as zero PAD tails. PREGAP stays zero because
+     * consumers add virtual pregaps to cumulative addresses. */
+    *frames=0;
     for(unsigned i=0;i<plan->count;i++) {
         const struct kui_capture_track *source=&plan->tracks[i];
         struct chd_track *t=&work->tracks[i];
-        if(source->number!=i+1u || source->session>1u || source->start<150u ||
-           source->end<=source->start || source->toc_end<source->end || source->toc_end>0xffffffu ||
-           (source->control!=0u && source->control!=4u) ||
-           state->track[i].sectors!=source->end-source->start ||
-           (uint64_t)state->track[i].sectors*KUI_RAW_BYTES>UINT32_MAX) return false;
-        if((source->session==0u && (source->start>=45150u || source->toc_end>45150u)) ||
-           (source->session==1u && source->start<45150u)) return false;
-        if(!i) {
-            if(source->start!=150u || source->session!=0u) return false;
-        } else {
-            const struct kui_capture_track *previous=&plan->tracks[i-1u];
-            if(source->session<previous->session || source->start<previous->toc_end) return false;
-            if(source->session==previous->session) {
-                uint32_t gap=previous->toc_end-previous->end;
-                if(source->start!=previous->toc_end || gap!=(source->control!=previous->control?150u:0u)) return false;
-            } else {
-                if(high || source->start!=45150u || source->control!=4u || previous->end!=previous->toc_end) return false;
-                high=true;
-            }
-        }
-        t->captured=state->track[i].sectors;t->frames=t->captured;t->physical=source->start-150u;
+        t->captured=state->track[i].sectors;
+        t->pad=i+1u<plan->count?plan->tracks[i+1u].start-source->end:0u;
+        t->frames=t->captured+t->pad;
+        t->stored=(t->frames+3u)&~3u;
+        *frames+=t->stored;
         if(source->control==4u) {
             t->mode=state->track[i].sector_mode;
             if(!t->mode) {
@@ -122,27 +113,8 @@ static bool geometry(const struct kui_capture_plan *plan,const struct kui_checkp
             }
             if(t->mode!=1u && t->mode!=2u) return false;
         }
-        if(i) {
-            struct chd_track *previous=&work->tracks[i-1u];
-            uint64_t previous_end=(uint64_t)previous->frames+previous->physical;
-            if(previous_end>t->physical) return false;
-            uint32_t gap=(uint32_t)((uint64_t)t->physical-previous_end);
-            /* The established GD-ROM CHDv4 convention stores every omitted
-             * gap as a zero-filled PAD tail on the preceding track. PREGAP
-             * stays zero: GD-ROM consumers add virtual pregaps to cumulative
-             * addresses, which would shift the high-density area and CDDA.
-             * PAD keeps original track starts and captured lengths exact. */
-            if((uint64_t)previous->frames+gap>UINT32_MAX) return false;
-            previous->frames+=gap;previous->pad=gap;
-        }
     }
-    if(!high || plan->tracks[plan->count-1u].end!=plan->tracks[plan->count-1u].toc_end) return false;
-    for(unsigned i=0;i<plan->count;i++) {
-        struct chd_track *t=&work->tracks[i];
-        if(t->frames>UINT32_MAX-3u) return false;
-        t->stored=(t->frames+3u)&~3u;*frames+=t->stored;
-    }
-    return *frames && *frames<=UINT64_MAX/CHD_FRAME;
+    return true;
 }
 
 static const char *track_type(const struct chd_track *t) {
@@ -151,19 +123,10 @@ static const char *track_type(const struct chd_track *t) {
 static size_t metadata(const struct chd_work *work,unsigned track,char text[CHD_META_CAP]) {
     const struct chd_track *t=&work->tracks[track];
     int n=snprintf(text,CHD_META_CAP,
-        "TRACK:%u TYPE:%s SUBTYPE:NONE FRAMES:%u PAD:%u PREGAP:%u PGTYPE:MODE1 PGSUB:NONE POSTGAP:0",
-        track+1u,track_type(t),(unsigned)t->frames,(unsigned)t->pad,(unsigned)t->pregap);
+        "TRACK:%u TYPE:%s SUBTYPE:NONE FRAMES:%u PAD:%u PREGAP:0 PGTYPE:MODE1 PGSUB:NONE POSTGAP:0",
+        track+1u,track_type(t),(unsigned)t->frames,(unsigned)t->pad);
     return n>0 && (unsigned)n<CHD_META_CAP?(size_t)n+1u:0u;
 }
-static uint64_t metadata_size(const struct kui_capture_plan *plan,const struct chd_work *work) {
-    uint64_t bytes=0;char text[CHD_META_CAP];
-    for(unsigned i=0;i<plan->count;i++) {
-        size_t n=metadata(work,i,text);if(!n) return 0;
-        bytes+=16u+n;
-    }
-    return bytes;
-}
-
 static bool hunk(const struct kui_capture_plan *plan,const struct kui_checkpoint *state,
     const struct kui_capture_export_io *io,struct chd_work *work,
     struct chd_cursor *cursor,unsigned *logical_frames) {
@@ -174,21 +137,15 @@ static bool hunk(const struct kui_capture_plan *plan,const struct kui_checkpoint
         unsigned take=CHD_FRAMES-filled;if(take>left) take=(unsigned)left;
         unsigned raw_frames=0;
         if(cursor->frame<t->captured) {
-            if(!cursor->frame) {cursor->source_crc=0u;kui_sha256_init(&cursor->source_sha);}
+            if(!cursor->frame) kui_export_hash_begin(&cursor->source,state);
             uint32_t raw_left=t->captured-cursor->frame;
             raw_frames=take;if(raw_frames>raw_left) raw_frames=(unsigned)raw_left;
             if(!io->track_read(io->ctx,cursor->track,(uint64_t)cursor->frame*KUI_RAW_BYTES,
                 work->raw,(size_t)raw_frames*KUI_RAW_BYTES)) return false;
             size_t source_bytes=(size_t)raw_frames*KUI_RAW_BYTES;
-            cursor->source_crc=kui_crc32(cursor->source_crc,work->raw,source_bytes);
-            if(!state->crc_only) kui_sha256_update(&cursor->source_sha,work->raw,source_bytes);
-            if(cursor->frame+raw_frames==t->captured) {
-                if(cursor->source_crc!=state->track[cursor->track].crc32) return false;
-                if(!state->crc_only) {
-                    uint8_t digest[32];kui_sha256_digest(&cursor->source_sha,digest);
-                    if(memcmp(digest,state->track[cursor->track].sha256,sizeof(digest))) return false;
-                }
-            }
+            kui_export_hash_update(&cursor->source,state,work->raw,source_bytes);
+            if(cursor->frame+raw_frames==t->captured &&
+               !kui_export_hash_matches(&cursor->source,state,cursor->track)) return false;
             for(unsigned i=0;i<raw_frames;i++) {
                 uint8_t *dest=work->expected+(filled+i)*CHD_FRAME;
                 const uint8_t *raw=work->raw+i*KUI_RAW_BYTES;
@@ -207,21 +164,6 @@ static bool hunk(const struct kui_capture_plan *plan,const struct kui_checkpoint
     *logical_frames=filled;return filled!=0u;
 }
 
-static bool write_metadata(const struct kui_capture_plan *plan,const struct kui_capture_export_io *io,
-    struct chd_work *work,uint64_t offset) {
-    uint8_t header[16];char text[CHD_META_CAP];
-    for(unsigned i=0;i<plan->count;i++) {
-        size_t n=metadata(work,i,text);if(!n) return false;
-        uint64_t next=i+1u<plan->count?offset+16u+n:0u;
-        memcpy(header,"CHGD",4);put32(header+4,0x01000000u|(uint32_t)n);put64(header+8,next);
-        if(!io->write(io->ctx,offset,header,sizeof(header)) ||
-           !io->write(io->ctx,offset+16u,text,n)) return false;
-        struct chd_sha1 sha;sha1_init(&sha);sha1_update(&sha,text,n);
-        memcpy(work->metadata_hash[i],"CHGD",4);sha1_digest(&sha,work->metadata_hash[i]+4);
-        offset+=16u+n;
-    }
-    return true;
-}
 static void overall_sha1(struct chd_work *work,unsigned tracks,const uint8_t raw[20],uint8_t digest[20]) {
     /* Metadata hashes are sorted by tag and digest, not track number. */
     for(unsigned i=1;i<tracks;i++) {
@@ -234,100 +176,144 @@ static void overall_sha1(struct chd_work *work,unsigned tracks,const uint8_t raw
     struct chd_sha1 sha;sha1_init(&sha);sha1_update(&sha,raw,20u);
     sha1_update(&sha,work->metadata_hash,(size_t)tracks*24u);sha1_digest(&sha,digest);
 }
-static bool verify_metadata(const struct kui_capture_plan *plan,const struct kui_capture_export_io *io,
-    const struct chd_work *work,uint64_t offset) {
-    uint8_t actual[16],expected[16];char text[CHD_META_CAP],readback[CHD_META_CAP];
+/* Header, cookie and metadata are small deterministic records. Compare
+ * their exact bytes on readback, including the terminating NULs. */
+static bool record(const struct kui_capture_export_io *io,bool verify,uint64_t at,
+    const void *data,size_t bytes) {
+    uint8_t saved[CHD_META_CAP];
+    if(!verify) return io->write(io->ctx,at,data,bytes);
+    return bytes<=sizeof(saved) && io->read(io->ctx,at,saved,bytes) && !memcmp(saved,data,bytes);
+}
+
+static bool chd_metadata(const struct kui_capture_plan *plan,const struct kui_capture_export_io *io,
+    struct chd_work *work,bool verify,uint64_t *offset) {
+    uint8_t header[16];
+    char text[CHD_META_CAP];
     for(unsigned i=0;i<plan->count;i++) {
-        size_t n=metadata(work,i,text);if(!n) return false;
-        uint64_t next=i+1u<plan->count?offset+16u+n:0u;
-        memcpy(expected,"CHGD",4);put32(expected+4,0x01000000u|(uint32_t)n);put64(expected+8,next);
-        if(!io->read(io->ctx,offset,actual,sizeof(actual)) || memcmp(actual,expected,sizeof(actual)) ||
-           !io->read(io->ctx,offset+16u,readback,n) || memcmp(text,readback,n)) return false;
-        offset+=16u+n;
+        size_t n=metadata(work,i,text);
+        if(!n || cancelled(io)) return false;
+        uint64_t next=*offset+sizeof(header)+n;
+        memcpy(header,"CHGD",4);
+        put32(header+4,0x01000000u|(uint32_t)n);
+        put64(header+8,i+1u<plan->count?next:0u);
+        if(!record(io,verify,*offset,header,sizeof(header)) ||
+           !record(io,verify,*offset+sizeof(header),text,n)) return false;
+        struct chd_sha1 sha;
+        sha1_init(&sha);
+        sha1_update(&sha,text,n);
+        memcpy(work->metadata_hash[i],"CHGD",4);
+        sha1_digest(&sha,work->metadata_hash[i]+4);
+        *offset=next;
     }
     return true;
 }
 
-enum kui_capture_export_result kui_capture_chd_write(const struct kui_capture_plan *plan,
-    const struct kui_checkpoint *state,const struct kui_capture_export_io *io,
-    struct kui_capture_export_report *report) {
-    if(!io || !io->track_read || !io->read || !io->write || !io->sync || !report) return KUI_EXPORT_FAILED;
-    memset(report,0,sizeof(*report));
-    if(cancelled(io)) return KUI_EXPORT_STOPPED;
-    struct chd_work *work=calloc(1u,sizeof(*work));if(!work) return KUI_EXPORT_FAILED;
-    enum kui_capture_export_result result=KUI_EXPORT_FAILED;uint64_t frames=0;
-    if(!geometry(plan,state,io,work,&frames)) goto done;
-    uint64_t logical=frames*CHD_FRAME,hunks=(frames+CHD_FRAMES-1u)/CHD_FRAMES;
-    if(hunks>UINT32_MAX) goto done;
-    uint64_t payload=CHD_HEADER+(hunks+1u)*CHD_MAP,offset=payload;
-    uint8_t header[CHD_HEADER]={0},entry[CHD_MAP],raw_sha[20],combined_sha[20];
-    /* Reserve the map in bounded writes; never require sparse-file behavior. */
-    memset(work->decoded,0,CHD_HUNK);
-    for(uint64_t at=0;at<payload;) {
-        if(cancelled(io)) {result=KUI_EXPORT_STOPPED;goto done;}
-        size_t n=(size_t)(payload-at);if(n>CHD_HUNK) n=CHD_HUNK;
-        if(!io->write(io->ctx,at,work->decoded,n)) goto done;
-        at+=n;
-    }
-    if(!io->write(io->ctx,payload-CHD_MAP,"EndOfListCookie\0",CHD_MAP)) goto done;
-    struct chd_sha1 sha;sha1_init(&sha);struct chd_cursor cursor={0};uint64_t processed=0;
-    for(uint64_t i=0;i<hunks;i++) {
-        if(cancelled(io)) {result=KUI_EXPORT_STOPPED;goto done;}
-        unsigned logical_frames=0;if(!hunk(plan,state,io,work,&cursor,&logical_frames)) goto done;
-        size_t logical_bytes=(size_t)logical_frames*CHD_FRAME;
-        sha1_update(&sha,work->expected,logical_bytes);
-        size_t compressed=kui_export_deflate(work->expected,CHD_HUNK,work->compressed,CHD_HUNK);
-        bool use_compressed=compressed && compressed<CHD_HUNK;
-        size_t stored=use_compressed?compressed:CHD_HUNK;
-        if(offset>UINT64_MAX-stored || !io->write(io->ctx,offset,
-            use_compressed?work->compressed:work->expected,stored)) goto done;
-        put64(entry,offset);put32(entry+8,kui_crc32(0,work->expected,CHD_HUNK));
-        entry[12]=(uint8_t)(stored>>8);entry[13]=(uint8_t)stored;
-        entry[14]=(uint8_t)(stored>>16);entry[15]=(uint8_t)(use_compressed?1u:2u);
-        if(!io->write(io->ctx,CHD_HEADER+i*CHD_MAP,entry,sizeof(entry))) goto done;
-        offset+=stored;processed+=logical_bytes;progress(io,processed,logical,false);
-    }
-    if(processed!=logical || cursor.track!=plan->count) goto done;
-    sha1_digest(&sha,raw_sha);
-    uint64_t meta_offset=offset,meta_bytes=metadata_size(plan,work);
-    if(!meta_bytes || offset>UINT64_MAX-meta_bytes || !write_metadata(plan,io,work,offset)) goto done;
-    offset+=meta_bytes;overall_sha1(work,plan->count,raw_sha,combined_sha);
-    memcpy(header,"MComprHD",8);put32(header+8,CHD_HEADER);put32(header+12,4u);
-    put32(header+16,0u);put32(header+20,1u);put32(header+24,(uint32_t)hunks);
-    put64(header+28,logical);put64(header+36,meta_offset);put32(header+44,CHD_HUNK);
-    memcpy(header+48,combined_sha,20);memcpy(header+88,raw_sha,20);
-    if(!io->write(io->ctx,0u,header,sizeof(header)) || !io->sync(io->ctx)) goto done;
+static size_t write_hunk(const struct kui_capture_export_io *io,struct chd_work *work,
+    uint64_t offset,uint8_t entry[CHD_MAP]) {
+    size_t compressed=kui_export_deflate(work->expected,CHD_HUNK,work->compressed,CHD_HUNK);
+    bool use_compressed=compressed && compressed<CHD_HUNK;
+    size_t stored=use_compressed?compressed:CHD_HUNK;
+    if(!io->write(io->ctx,offset,use_compressed?work->compressed:work->expected,stored)) return 0;
+    put64(entry,offset);
+    put32(entry+8,kui_crc32_capture(0,work->expected,CHD_HUNK));
+    entry[12]=(uint8_t)(stored>>8);
+    entry[13]=(uint8_t)stored;
+    entry[14]=(uint8_t)(stored>>16);
+    entry[15]=(uint8_t)(use_compressed?1u:2u);
+    return stored;
+}
 
-    /* Semantic readback rebuilds every source frame, decodes the saved hunk,
-     * checks CRC and both SHA1s, and verifies all geometry metadata exactly. */
-    if(cancelled(io)) {result=KUI_EXPORT_STOPPED;goto done;}
-    if(!io->read(io->ctx,0u,work->decoded,sizeof(header)) || memcmp(header,work->decoded,sizeof(header)) ||
-       !io->read(io->ctx,payload-CHD_MAP,entry,sizeof(entry)) || memcmp(entry,"EndOfListCookie\0",CHD_MAP)) goto done;
-    cursor=(struct chd_cursor){0};sha1_init(&sha);processed=0;uint64_t read_offset=payload;
-    for(uint64_t i=0;i<hunks;i++) {
-        if(cancelled(io)) {result=KUI_EXPORT_STOPPED;goto done;}
-        unsigned logical_frames=0;if(!hunk(plan,state,io,work,&cursor,&logical_frames) ||
-            !io->read(io->ctx,CHD_HEADER+i*CHD_MAP,entry,sizeof(entry))) goto done;
-        uint32_t length=(uint32_t)entry[12]<<8|entry[13]|(uint32_t)entry[14]<<16;
-        if(be64(entry)!=read_offset || !length || length>CHD_HUNK ||
-           (entry[15]!=1u && entry[15]!=2u) ||
-           (entry[15]==2u && length!=CHD_HUNK) || (entry[15]==1u && length>=CHD_HUNK) ||
-           read_offset>meta_offset || length>meta_offset-read_offset) goto done;
-        if(!io->read(io->ctx,read_offset,work->compressed,length)) goto done;
-        if(entry[15]==1u) {
-            if(!kui_export_inflate(work->compressed,length,work->decoded,CHD_HUNK)) goto done;
-        } else memcpy(work->decoded,work->compressed,CHD_HUNK);
-        if(memcmp(work->decoded,work->expected,CHD_HUNK) ||
-           be32(entry+8)!=kui_crc32(0,work->decoded,CHD_HUNK)) goto done;
-        size_t logical_bytes=(size_t)logical_frames*CHD_FRAME;sha1_update(&sha,work->decoded,logical_bytes);
-        read_offset+=length;processed+=logical_bytes;progress(io,processed,logical,true);
+static size_t verify_hunk(const struct kui_capture_export_io *io,struct chd_work *work,
+    uint64_t offset,const uint8_t entry[CHD_MAP],uint64_t limit) {
+    uint32_t length=(uint32_t)entry[12]<<8|entry[13]|(uint32_t)entry[14]<<16;
+    if(be64(entry)!=offset || !length || length>CHD_HUNK ||
+       (entry[15]!=1u && entry[15]!=2u) || (entry[15]==2u)!=(length==CHD_HUNK) ||
+       offset>limit || length>limit-offset) return 0;
+    uint8_t *data=entry[15]==1u?work->compressed:work->decoded;
+    if(!io->read(io->ctx,offset,data,length)) return 0;
+    if(entry[15]==1u && !kui_export_inflate(data,length,work->decoded,CHD_HUNK)) return 0;
+    if(memcmp(work->decoded,work->expected,CHD_HUNK) ||
+       be32(entry+8)!=kui_crc32_capture(0,work->decoded,CHD_HUNK)) return 0;
+    return length;
+}
+
+static bool chd_pass(const struct kui_capture_plan *plan,const struct kui_checkpoint *state,
+    const struct kui_capture_export_io *io,struct chd_work *work,uint64_t frames,bool verify,
+    uint64_t *bytes) {
+    const uint64_t logical=frames*CHD_FRAME;
+    const uint32_t hunks=(uint32_t)((frames+CHD_FRAMES-1u)/CHD_FRAMES);
+    uint64_t offset=CHD_HEADER+(hunks+1u)*CHD_MAP;
+    if(verify) {
+        if(*bytes<=offset || *bytes>UINT32_MAX) return false;
+    } else {
+        /* Reserve the map without relying on sparse-file support. */
+        memset(work->decoded,0,CHD_HUNK);
+        for(uint64_t at=0;at<offset;) {
+            if(cancelled(io)) return false;
+            size_t n=offset-at>CHD_HUNK?CHD_HUNK:(size_t)(offset-at);
+            if(!io->write(io->ctx,at,work->decoded,n)) return false;
+            at+=n;
+        }
     }
-    sha1_digest(&sha,combined_sha);
-    if(processed!=logical || cursor.track!=plan->count || read_offset!=meta_offset ||
-       memcmp(combined_sha,raw_sha,20) || !verify_metadata(plan,io,work,meta_offset) ||
-       !io->sync(io->ctx)) goto done;
-    report->bytes=offset;report->logical_bytes=logical;report->data_track=0u;result=KUI_EXPORT_COMPLETE;
-done:
-    if(result==KUI_EXPORT_FAILED && cancelled(io)) result=KUI_EXPORT_STOPPED;
-    free(work);return result;
+    if(!record(io,verify,offset-CHD_MAP,"EndOfListCookie",CHD_MAP)) return false;
+
+    struct chd_cursor cursor={0};
+    struct chd_sha1 sha;
+    sha1_init(&sha);
+    uint64_t processed=0;
+    /* Keep the FAT file positioned at the payload between adjacent hunks. */
+    for(uint32_t base=0;base<hunks;) {
+        uint32_t count=hunks-base;
+        const uint32_t capacity=sizeof(work->entries)/CHD_MAP;
+        if(count>capacity) count=capacity;
+        uint64_t map_at=CHD_HEADER+base*CHD_MAP;
+        if(verify && !io->read(io->ctx,map_at,work->entries,count*CHD_MAP)) return false;
+        for(uint32_t i=0;i<count;i++) {
+            unsigned used=0;
+            if(cancelled(io) || !hunk(plan,state,io,work,&cursor,&used)) return false;
+            size_t stored=verify?verify_hunk(io,work,offset,work->entries[i],*bytes):
+                write_hunk(io,work,offset,work->entries[i]);
+            if(!stored) return false;
+            size_t n=(size_t)used*CHD_FRAME;
+            sha1_update(&sha,verify?work->decoded:work->expected,n);
+            offset+=stored;
+            processed+=n;
+            progress(io,processed,logical,verify);
+        }
+        if(!verify && !io->write(io->ctx,map_at,work->entries,count*CHD_MAP)) return false;
+        base+=count;
+    }
+    if(processed!=logical || cursor.track!=plan->count) return false;
+    uint64_t meta_offset=offset;
+    if(!chd_metadata(plan,io,work,verify,&offset) || (verify && offset!=*bytes)) return false;
+    uint8_t header[CHD_HEADER]={0};
+    memcpy(header,"MComprHD",8);
+    put32(header+8,CHD_HEADER);
+    put32(header+12,4u);
+    put32(header+20,1u);
+    put32(header+24,hunks);
+    put64(header+28,logical);
+    put64(header+36,meta_offset);
+    put32(header+44,CHD_HUNK);
+    sha1_digest(&sha,header+88);
+    overall_sha1(work,plan->count,header+88,header+48);
+    if(!record(io,verify,0,header,sizeof(header))) return false;
+    *bytes=offset;
+    return true;
+}
+
+enum kui_capture_export_result kui_export_chd(const struct kui_capture_plan *plan,
+    const struct kui_checkpoint *state,const struct kui_capture_export_io *io,
+    uint64_t existing_bytes,struct kui_capture_export_report *report) {
+    struct chd_work *work=calloc(1u,sizeof(*work));
+    if(!work) return KUI_EXPORT_FAILED;
+    uint64_t frames=0,bytes=existing_bytes;
+    bool ok=geometry(plan,state,io,work,&frames);
+    if(ok && !existing_bytes) ok=chd_pass(plan,state,io,work,frames,false,&bytes) && io->sync(io->ctx);
+    if(ok) ok=chd_pass(plan,state,io,work,frames,true,&bytes);
+    free(work);
+    if(!ok) return cancelled(io)?KUI_EXPORT_STOPPED:KUI_EXPORT_FAILED;
+    report->bytes=bytes;
+    report->logical_bytes=frames*CHD_FRAME;
+    return KUI_EXPORT_COMPLETE;
 }
