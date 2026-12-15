@@ -131,7 +131,7 @@ from the copied root before each disc (not Restart K-UI). Bring back
 
 - Any console behaviour. Whether Dave Mirra plays past its start is not
   known: the model stops before that point (spec section 11).
-- The independent read (not run here).
+- The linked stage loop was read, not run.
 - Check 8 ran the worker's linked exit loop, not the whole arm function
   (it needs the heap lease, SDK image and card), and compared with round
   3's linked loop rather than the host build's table.
@@ -142,12 +142,34 @@ from the copied root before each disc (not Restart K-UI). Bring back
 - The archive name follows the brief, `KUI-CD-Music-a1disc-…`, not the
   spec's `discA1` form.
 - Check 8: as above.
-- The worker host test covers families 1 to 20 (no PD107 build of the
-  worker host test links); family 21 is covered by the predicate test
-  and the stage loop test.
+- The worker host test's A1 case covers families 1 to 20 except family 5
+  (correction from the independent read: `tests/test_vmu_native_persistent.c`
+  :935/:963 skip family 5 too). No PD107 build of the worker host test
+  links. Families 5 and 21 are covered by the predicate test and the
+  stage loop test only.
 - Under the switch, the worker host test's existing exit-witness cases
   are replaced by the A1 cases (they assert witnesses that A1 removes);
   without the switch every existing case runs as today.
 - Added `tests/run_disc_check_pass.sh` and
   `tests/test_disc_check_pass_stage.{py,c}` to run the stage and worker
   cases, beside the existing tests.
+
+## Independent read (15 December 2026)
+
+One read-only read of `75805fbd` against the spec. Verdict: no high or
+medium defects. The stage and the worker skip the same entries through
+the same rule over the same record, and alignment plays no part. Only the
+intended checks still read the skipped windows, so no hook is left
+without its witness and the 0x30/0x45 checks cannot trip on a dropped
+window. Nothing leaks outside the switch. Three low notes:
+
+1. The worker host test's A1 case skips family 5 (6 READY programs) as
+   well as family 21 (10). Both go through the shared loop and rule.
+   `disc_check_record()` would give family 21 the wrong shape if a PD107
+   build of that test ever linked. Not fixed this round.
+2. The deviation note above said families 1 to 20; corrected above.
+3. Reading the console result: a function 1 exit from a family 7, 8, 10,
+   11 or 14 game now takes the resident's RET page (about 15 s, then a
+   restart), not the worker's terminal. CD music is not explicitly
+   stopped first, so sound may carry on over that page (inference, by
+   code). That is the spec's accepted path (section 2), not a new fault.
