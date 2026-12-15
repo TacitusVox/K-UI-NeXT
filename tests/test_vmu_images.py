@@ -17,7 +17,7 @@ BACKUPS = ("backup-selected", "selected-page", "backup-all", "unsafe-name", "gam
            "sync-fail", "readback-fail", "readback-corrupt", "cancel-write")
 
 RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-existing", "restore-capacity", "restore-corrupt",
-            "restore-bad-proof", "restore-bad-dir", "restore-legacy", "restore-invalid-path", "restore-unpreviewed",
+            "restore-bad-proof", "restore-bad-dir", "restore-legacy", "restore-invalid-path", "restore-unpreviewed", "restore-flag10",
             "restore-changed-card", "restore-changed-source", "restore-device-change", "restore-write-fail",
             "restore-data-corrupt", "restore-fat-fail", "restore-fat-corrupt", "restore-dir-fail",
             "restore-dir-corrupt", "restore-final-corrupt", "restore-cancel", "restore-stop-commit", "restore-remove",
@@ -41,7 +41,7 @@ IMAGES = ("card-image", "card-image-empty", "card-image-read-fail", "card-image-
           "card-image-write-fail", "card-image-sync-fail", "card-image-readback-fail", "card-image-readback-corrupt", "card-image-cancel",
           "image-browse", "image-empty", "image-uppercase", "image-unlisted", "image-proof-good", "image-proof-bad", "image-proof-mismatch", "image-cancel-read", "image-page", "image-extract-selected", "image-selected-page", "image-extract-all",
           "image-cycle", "image-range", "image-shared", "image-short-chain", "image-layout", "image-root", "image-header",
-          "image-dirty", "image-protection", "image-nameless", "image-truncated", "image-oversized",
+          "image-dirty", "image-protection", "image-game-flag10", "image-mixed-flag10", "image-nameless", "image-truncated", "image-oversized",
           "image-read-fail", "image-read-corrupt", "image-stale", "image-change-during", "image-partial", "image-invalid-path",
           "image-invalid-page", "image-invalid-row", "image-write-fail", "image-sync-fail", "image-readback-fail",
           "image-readback-corrupt", "image-cancel-start", "image-cancel-write")
@@ -67,8 +67,8 @@ BULK_READ_ONLY = BULK[1:20] + ("bulk-changed-source", "bulk-changed-payload-last
 PUBLISH = ("publish-ok", "publish-type", "publish-protection", "publish-first-block", "publish-nameless", "publish-header",
            "publish-dirty", "publish-reserved", "publish-count", "publish-zero", "publish-short", "publish-large",
            "publish-null-entry", "publish-null-data", "publish-write-fail", "publish-sync-fail", "publish-readback-fail",
-           "publish-readback-corrupt", "publish-cancel-start", "publish-cancel-write")
-PUBLISH_READ_ONLY = tuple(case for case in PUBLISH[1:14] if case != "publish-first-block") + ("publish-cancel-start",)
+           "publish-readback-corrupt", "publish-cancel-start", "publish-cancel-write", "publish-flag10")
+PUBLISH_READ_ONLY = tuple(case for case in PUBLISH[1:14] if case != "publish-first-block") + ("publish-cancel-start", "publish-flag10")
 
 
 COLLECTION = ("collection-all", "collection-selected-page", "collection-game", "collection-preview-only",

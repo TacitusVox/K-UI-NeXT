@@ -920,11 +920,16 @@ static bool image_snapshot(struct session *s,const uint8_t *data,struct snapshot
     for(unsigned i=0;i<snap->directory_blocks;i++)
         memcpy(snap->directory+i*BLOCK_BYTES,data+(snap->directory_start-i)*BLOCK_BYTES,BLOCK_BYTES);
     if(!validate_snapshot(s,snap)) return false;
+    bool copy_ready=true;
     for(unsigned i=0;i<snap->count;i++) {
         const uint8_t *entry=snap->directory+snap->entries[i]*32;
-        if((entry[1]!=0 && entry[1]!=0xff) || !entry[4])
+        /* Crazy Taxi 2 writes 0x10 on data saves. Show the entire card, but
+         * keep the original metadata requirements for every save action. */
+        if(entry[0]==0x33 && entry[1]==0x10 && entry[4]) copy_ready=false;
+        else if((entry[1]!=0 && entry[1]!=0xff) || !entry[4])
             return fail(s,"VMD save has invalid copy flag or an empty filename");
     }
+    s->out->copy_ready=copy_ready;
     return true;
 }
 void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned action,
@@ -953,11 +958,15 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
     status(&s,"Reading and checking read-only VMD image...");
     if(!image_read(&s,path,data,false) || !image_read(&s,path,data,true) || !image_proof(&s,path,data) || !image_snapshot(&s,data,snap)) goto done;
     uint32_t crc=kui_crc32(0,data,IMAGE_BYTES);
-    if(action && crc!=image_listed.crc) {
+    if(action && (!out->copy_ready || crc!=image_listed.crc)) {
         image_listed.valid=false;fail(&s,"VMD changed since browsing; refresh before extraction");goto done;
     }
     fill_view(&s,snap,page);image_descriptions(&s,snap,data);out->present=true;
     if(!action) {
+        if(!out->copy_ready) {
+            status(&s,"Copy flag 0x10 on this card. Extraction and deletion disabled.");
+            ok=true;goto done;
+        }
         strcpy(image_listed.path,path);image_listed.crc=crc;image_listed.valid=true;
         status(&s,"VMD image: %u saves, %u free blocks (read only)",snap->count,snap->free_blocks);ok=true;goto done;
     }

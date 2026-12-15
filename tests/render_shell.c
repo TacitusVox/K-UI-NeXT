@@ -692,7 +692,7 @@ int main(int argc,char **argv) {
         shell.page=KUI_SHELL_VMU_ACTIONS;shell.vmu.present=true;shell.vmu_action_selected=2;shell.vmu_copy_slot=1;
         view.app_status=&status;strcpy(status.message,"Card image saved and read back successfully.");
     } else if(!strcmp(argv[1],"vmu-image") || !strcmp(argv[1],"vmu-image-working")) {
-        shell.page=KUI_SHELL_VMU_IMAGE;shell.vmu_image.present=true;
+        shell.page=KUI_SHELL_VMU_IMAGE;shell.vmu_image.present=true;shell.vmu_image.copy_ready=true;
         shell.vmu_image.count=8;shell.vmu_image.total=14;shell.vmu_image_selected=7;
         strcpy(shell.vmu_image_path,"/KUI/backups/vmu/A1-0001/card.vmd");
         for(unsigned i=0;i<8;i++) {

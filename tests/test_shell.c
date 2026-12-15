@@ -287,7 +287,7 @@ static void app_navigation_and_vmu(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_LIST);
 }
 static struct kui_vmu_view scroll_vmu_page(unsigned page,unsigned total) {
-    struct kui_vmu_view view={.page=page,.count=KUI_VMU_ROWS,.total=total,.present=true};
+    struct kui_vmu_view view={.page=page,.count=KUI_VMU_ROWS,.total=total,.present=true,.copy_ready=true};
     for(unsigned i=0;i<KUI_VMU_ROWS;i++) {
         unsigned index=page*KUI_VMU_ROWS+i;
         snprintf(view.entries[i].name,sizeof(view.entries[i].name),"RAW_%02u",index);
@@ -5575,6 +5575,13 @@ static void small_tools_controls(void) {
     assert(s.vmu_slot==5 && s.vmu.count==1 && !s.vmu_image.count);
     struct kui_vmu_view image={.page=0,.count=2,.total=10,.present=true};
     strcpy(image.entries[0].name,"FIRST_SAVE");strcpy(image.entries[1].name,"SECOND_SAVE");
+    kui_shell_set_vmu_image(&s,s.vmu_image_path,0,&image);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_IMAGE_LIST);
+    kui_shell_set_vmu_image(&s,s.vmu_image_path,0,&image);
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_IMAGE_LIST && s.vmu_image_page==1);
+    image.page=1;kui_shell_set_vmu_image(&s,s.vmu_image_path,1,&image);
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_IMAGE_LIST && !s.vmu_image_page);
+    image.page=0;image.copy_ready=true;
     kui_shell_set_vmu_image(&s,"/other.vmd",0,&image);assert(!s.vmu_image.count);
     image.page=1;kui_shell_set_vmu_image(&s,s.vmu_image_path,image.page,&image);assert(!s.vmu_image.count);
     image.page=0;kui_shell_set_vmu_image(&s,s.vmu_image_path,image.page,&image);assert(s.vmu_image.count==2);
@@ -5649,7 +5656,7 @@ static void small_tools_rendering(void) {
     assert(strstr(drawn,"all 256 blocks") && strstr(drawn,"Two full reads must agree") &&
         strstr(drawn,"unstable free blocks refuse") && !strstr(drawn,"Rebuilds the card layout"));
     reset(KUI_SHELL_VMU_IMAGE);strcpy(s.vmu_image_path,"/KUI/backups/vmu/A1-0001/card.vmd");
-    s.vmu_image.present=true;s.vmu_image.count=8;s.vmu_image.total=13;
+    s.vmu_image.present=true;s.vmu_image.copy_ready=true;s.vmu_image.count=8;s.vmu_image.total=13;
     for(unsigned i=0;i<8;i++) {
         snprintf(s.vmu_image.entries[i].name,16,"SAVE_%02u",i);s.vmu_image.entries[i].bytes=32768;
     }
@@ -6010,7 +6017,7 @@ static void vmu_collection_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_IMAGE_LIST && s.page==KUI_SHELL_VMU_IMAGE);
     assert(s.vmu_image_collection && !strcmp(s.vmu_image_path,cards.entries[0].path));
     assert(s.vmu_slot==5 && !s.confirm_vmu_restore);
-    struct kui_vmu_view image={.count=1,.total=1,.present=true};
+    struct kui_vmu_view image={.count=1,.total=1,.present=true,.copy_ready=true};
     strcpy(image.entries[0].name,"SELECTED");image.entries[0].bytes=4096;
     kui_shell_set_vmu_image(&s,s.vmu_image_path,0,&image);
     assert(press(KUI_SHELL_X,false)==KUI_SHELL_VMU_IMAGE_EXTRACT);
@@ -6574,6 +6581,12 @@ static void virtual_vmu_delete_controls(void) {
     strcpy(s.vmu_card.path,"0:/KUI/vmu-test/p0012/card.vmd");strcpy(s.vmu_image_path,s.vmu_card.path);
     s.vmu_image.present=true;s.vmu_image.count=2;s.vmu_image.total=10;s.vmu_image_page=1;s.vmu_image_selected=1;
     strcpy(s.vmu_image.entries[0].name,"OTHER");strcpy(s.vmu_image.entries[1].name,"EXACTSAVE");s.vmu_image.entries[1].bytes=2048;
+    render(&view);assert(strstr(drawn,"Browse only") && !strstr(drawn,"R Delete save") && !strstr(drawn,"X Extract"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_NONE && !s.vmu_virtual_delete_loading);
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && !s.vmu_image_selected);
+    assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && s.vmu_image_selected==1);
+    s.vmu_image.copy_ready=true;
     render(&view);assert(strstr(drawn,"R Delete save"));
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_VIRTUAL_DELETE_PREVIEW);
     assert(!s.vmu_virtual_delete_request.whole_card && !strcmp(s.vmu_virtual_delete_request.save_name,"EXACTSAVE"));
@@ -6585,7 +6598,7 @@ static void virtual_vmu_delete_controls(void) {
     assert(kui_shell_set_vmu_virtual_delete(&s,s.vmu_virtual_delete_generation,true,false,2,&checked)==KUI_SHELL_VMU_IMAGE_LIST);
     assert(s.page==KUI_SHELL_VMU_IMAGE && !s.vmu_image.count && !s.vmu_image.present && s.vmu_card.free_blocks==104);
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_NONE); /* Cleared rows cannot dispatch stale saves. */
-    s.vmu_image.present=true;s.vmu_image.count=1;strcpy(s.vmu_image.entries[0].name,"OTHER");
+    s.vmu_image.present=true;s.vmu_image.copy_ready=true;s.vmu_image.count=1;strcpy(s.vmu_image.entries[0].name,"OTHER");
     s.vmu_card.active=false;render(&view);
     assert(strstr(drawn,"Backup snapshot: assign a game") && !strstr(drawn,"R Delete save"));
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_NONE);

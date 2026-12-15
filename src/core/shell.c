@@ -4704,7 +4704,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             return action;
         }
     case KUI_SHELL_VMU_IMAGE:
-        if(buttons==KUI_SHELL_R && s->vmu_image_collection) return virtual_delete_preview(s,false);
+        if(buttons==KUI_SHELL_R && s->vmu_image_collection && s->vmu_image.copy_ready) return virtual_delete_preview(s,false);
         if(vmu_scroll_rows(&s->vmu_image_page,&s->vmu_image_selected,&s->vmu_image_select_last,
                 buttons,s->vmu_image.count,s->vmu_image.total)) {
             bool last=s->vmu_image_select_last;
@@ -4712,10 +4712,12 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             s->vmu_image_select_last=last;return action;
         }
         if(buttons&KUI_SHELL_A) return list_vmu_image(s);
-        if((buttons&KUI_SHELL_X) && s->vmu_image.present && s->vmu_image_selected<s->vmu_image.count)
-            return KUI_SHELL_VMU_IMAGE_EXTRACT;
-        if((buttons&KUI_SHELL_Y) && s->vmu_image.present && s->vmu_image.total)
-            return KUI_SHELL_VMU_IMAGE_EXTRACT_ALL;
+        if(s->vmu_image.present && s->vmu_image.copy_ready) {
+            if((buttons&KUI_SHELL_X) && s->vmu_image_selected<s->vmu_image.count)
+                return KUI_SHELL_VMU_IMAGE_EXTRACT;
+            if((buttons&KUI_SHELL_Y) && s->vmu_image.total)
+                return KUI_SHELL_VMU_IMAGE_EXTRACT_ALL;
+        }
         if(buttons&KUI_SHELL_START) {
             if(s->vmu_image_page<UINT_MAX/KUI_VMU_ROWS &&
                (s->vmu_image_page+1)*KUI_VMU_ROWS<s->vmu_image.total) ++s->vmu_image_page;

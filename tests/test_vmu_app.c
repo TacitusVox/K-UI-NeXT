@@ -433,6 +433,7 @@ static void test_restore(const char *mode) {
     uint8_t source_data[1024],source_entry[32];
     bool game=!strncmp(mode,"restore-game",12);
     if(game) {card[253][0]=0xcc;put16(card[253]+26,1);}
+    if(!strcmp(mode,"restore-flag10")) card[253][1]=0x10;
     memcpy(source_data,card[0],sizeof(source_data));memcpy(source_entry,card[253],32);
     kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
     kui_vmu_app_run(1,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed && !vmu_writes);
@@ -474,7 +475,7 @@ static void test_restore(const char *mode) {
         !strcmp(mode,"restore-existing") || !strcmp(mode,"restore-capacity") ||
         !strcmp(mode,"restore-game-blocked-zero") || !strcmp(mode,"restore-game-fragmented-prefix") || !strcmp(mode,"restore-game-existing") ||
         !strcmp(mode,"restore-corrupt") || !strcmp(mode,"restore-bad-proof") || !strcmp(mode,"restore-bad-dir") ||
-        !strcmp(mode,"restore-legacy") || !strcmp(mode,"restore-invalid-path");
+        !strcmp(mode,"restore-legacy") || !strcmp(mode,"restore-invalid-path") || !strcmp(mode,"restore-flag10");
     if(preview_fail) {
         assert(!out.status.passed && !out.restore_ready && out.status.errors && !vmu_writes);
         assert(!memcmp(card,original_card,sizeof(card)));return;
@@ -723,6 +724,7 @@ static void test_import_publish(const char *mode) {
     size_t length=sizeof(data);
     if(!strcmp(mode,"publish-type")) entry[0]=0x17;
     if(!strcmp(mode,"publish-protection")) entry[1]=0x13;
+    if(!strcmp(mode,"publish-flag10")) entry[1]=0x10;
     if(!strcmp(mode,"publish-first-block")) put16(entry+2,0xffff);
     if(!strcmp(mode,"publish-nameless")) memset(entry+4,0,12);
     if(!strcmp(mode,"publish-header")) put16(entry+26,2);
@@ -732,7 +734,7 @@ static void test_import_publish(const char *mode) {
     if(!strcmp(mode,"publish-zero")) length=0;
     if(!strcmp(mode,"publish-short")) length=513;
     if(!strcmp(mode,"publish-large")) length=131072;
-    bool invalid=!strcmp(mode,"publish-type") || !strcmp(mode,"publish-protection") ||
+    bool invalid=!strcmp(mode,"publish-type") || !strcmp(mode,"publish-protection") || !strcmp(mode,"publish-flag10") ||
         !strcmp(mode,"publish-nameless") || !strcmp(mode,"publish-header") || !strcmp(mode,"publish-dirty") ||
         !strcmp(mode,"publish-reserved") || !strcmp(mode,"publish-count") || !strcmp(mode,"publish-zero") ||
         !strcmp(mode,"publish-short") || !strcmp(mode,"publish-large") || !strcmp(mode,"publish-null-entry") || !strcmp(mode,"publish-null-data");
@@ -887,6 +889,10 @@ static void test_image_tools(const char *mode) {
     if(!strcmp(mode,"image-header")) put16(card[253]+26,2);
     if(!strcmp(mode,"image-dirty")) card[253][28]=1;
     if(!strcmp(mode,"image-protection")) card[253][1]=3;
+    if(!strcmp(mode,"image-game-flag10")) card[253][1]=0x10;
+    if(!strcmp(mode,"image-mixed-flag10")) {
+        card[253][33]=0x10;memcpy(card[253]+36,"C_TAXI02.SYS",12);
+    }
     if(!strcmp(mode,"image-nameless")) card[253][4]=0;
     memcpy(original_card,card,sizeof(card));
     mount_image(&fs);size_t size=sizeof(card);
@@ -915,7 +921,7 @@ static void test_image_tools(const char *mode) {
     fault=mode;kui_vmu_image_run(fixture,!strcmp(mode,"image-page") || !strcmp(mode,"image-read-fail")?1:0,0,0,&out,log_line,cancelled,image_progress);
     bool malformed=!strcmp(mode,"image-cycle") || !strcmp(mode,"image-range") || !strcmp(mode,"image-shared") ||
         !strcmp(mode,"image-short-chain") || !strcmp(mode,"image-layout") || !strcmp(mode,"image-root") ||
-        !strcmp(mode,"image-header") || !strcmp(mode,"image-dirty") || !strcmp(mode,"image-protection") ||
+        !strcmp(mode,"image-header") || !strcmp(mode,"image-dirty") || !strcmp(mode,"image-protection") || !strcmp(mode,"image-game-flag10") ||
         !strcmp(mode,"image-nameless") || !strcmp(mode,"image-truncated") || !strcmp(mode,"image-oversized") ||
         !strcmp(mode,"image-read-fail") || !strcmp(mode,"image-read-corrupt") || !strcmp(mode,"image-cancel-read") ||
         !strcmp(mode,"image-proof-bad") || !strcmp(mode,"image-proof-mismatch");
@@ -926,6 +932,19 @@ static void test_image_tools(const char *mode) {
         fault=NULL;return;
     }
     assert(out.present && out.total==(!strcmp(mode,"image-empty")?0u:10u));
+    if(!strcmp(mode,"image-mixed-flag10")) {
+        assert(!out.copy_ready && out.count==8 && !strcmp(out.entries[1].name,"C_TAXI02.SYS"));
+        assert(!strcmp(out.entries[2].name,"SAVE02") && strstr(out.status.message,"0x10"));
+        kui_vmu_image_run(fixture,1,0,0,&out,log_line,cancelled,image_progress);
+        assert(out.status.passed && out.present && !out.copy_ready && out.count==2 && !strcmp(out.entries[0].name,"SAVE08"));
+        /* The browse-only listing cannot authorize either save or the full card. */
+        for(unsigned row=1;row<=3;row++) {
+            kui_vmu_image_run(fixture,0,row,row==3?2:1,&out,log_line,cancelled,image_progress);
+            assert(!out.status.passed && out.status.errors && writes==before && !reads && !enumerations && !vmu_writes);
+        }
+        fault=NULL;return;
+    }
+    assert(out.copy_ready);
     if(!strcmp(mode,"image-page")) assert(out.page==1 && out.count==2 && !strcmp(out.entries[0].name,"SAVE08"));
     if(!strcmp(mode,"image-browse") || !strcmp(mode,"image-page") || !strcmp(mode,"image-empty") || !strcmp(mode,"image-proof-good") || !strcmp(mode,"image-uppercase")) {
         fault=NULL;kui_vmu_backups_run(0,&backups,log_line,cancelled,progress);

@@ -2120,11 +2120,12 @@ static void vmu_image(struct paint *p,const struct kui_shell *s,const struct kui
     words(p,40,138,258,CYAN,range,false);
     words(p,270,138,608,MUTED,s->vmu_image_collection?
         (s->vmu_card.label[0]?s->vmu_card.label:s->vmu_card.name):s->vmu_image_path,false);
-    label(p,40,160,v->busy?MUTED:WHITE,s->vmu_image_collection && s->vmu_card.active?
+    const struct kui_vmu_view *image=&s->vmu_image;
+    bool browse_only=image->present && !image->copy_ready;
+    label(p,40,160,v->busy?MUTED:WHITE,browse_only?"A Refresh   Browse only":s->vmu_image_collection && s->vmu_card.active?
         "A Refresh   X Extract selected   Y Extract all   R Delete save":
         "A Refresh   X Extract selected   Y Extract all");
     panel(p,32,190,576,178,PANEL);
-    const struct kui_vmu_view *image=&s->vmu_image;
     unsigned count=image->count<KUI_VMU_ROWS?image->count:KUI_VMU_ROWS;
     if(!count) label(p,48,206,MUTED,v->busy?"Reading card image...":
         image->present?"No saves on this page.":"Image not loaded. Press A to check again.");
@@ -2133,8 +2134,8 @@ static void vmu_image(struct paint *p,const struct kui_shell *s,const struct kui
     const struct kui_app_status *deleted=&s->vmu_virtual_delete_status;
     if(deleted->complete && !deleted->passed) status=deleted;
     label(p,40,378,status->complete&&!status->passed?AMBER:CYAN,status->message[0]?status->message:
-        "Extracts verified SD backups only.");
-    if(s->vmu_image_collection) label(p,40,398,MUTED,s->vmu_card.active?
+        browse_only?"Extraction and deletion disabled.":"Extracts verified SD backups only.");
+    if(s->vmu_image_collection && !browse_only) label(p,40,398,MUTED,s->vmu_card.active?
         "R Delete save checks this exact save before asking for confirmation.":
         "Backup snapshot: assign a game to edit individual saves.");
 }
