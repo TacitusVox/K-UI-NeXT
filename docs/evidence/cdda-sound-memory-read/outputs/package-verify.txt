@@ -1,0 +1,44 @@
+# the archive: KUI-CD-Music-soundread-15DEC2026-0017-CST-fdec3387be2a-75d195c74fd5.zip, 6209209 bytes, SHA-256 49161293c1b5b12d7beb2ed5f300fcceb52ec6f5d7665a78e97dcde174a363e5
+== members (unzip -l)
+  Archive:  <scratch>/KUI-CD-Music-soundread-15DEC2026-0017-CST-fdec3387be2a-75d195c74fd5.zip
+    Length      Date    Time    Name
+  ---------  ---------- -----   ----
+       9056  2026-12-15 00:17   README.txt
+       7333  2026-12-15 00:17   INVENTORY.json
+    3906576  2026-12-15 00:17   KUI/boot.kui
+    3906576  2026-12-15 00:17   KUI/runtime.kui
+     378152  2026-12-15 00:17   KUI/apps/games/retail-native-cdda.kui
+     154112  2026-12-15 00:17   KUI/SURVEY/STREAM.TXT
+     377272  2026-12-15 00:17   CONTROL/KUI/apps/games/retail-native-cdda.kui
+        623  2026-12-15 00:17   SHA256SUMS.txt
+  ---------                     -------
+    8739700                     8 files
+== extracted to a fresh folder; sha256sum -c SHA256SUMS.txt
+  README.txt: OK
+  INVENTORY.json: OK
+  KUI/boot.kui: OK
+  KUI/runtime.kui: OK
+  KUI/apps/games/retail-native-cdda.kui: OK
+  KUI/SURVEY/STREAM.TXT: OK
+  CONTROL/KUI/apps/games/retail-native-cdda.kui: OK
+  files on disk: 8; listed in SHA256SUMS.txt plus itself: 8
+== boot.kui and runtime.kui
+  identical
+  equal to round 2b's archive member KUI/runtime.kui
+  CONTROL reader equal to round 2b's archive member KUI/apps/games/retail-native-cdda.kui
+  the new reader equal to the commit-1 build (build/snd-new)
+== runtime_package verify KUI/runtime.kui
+  {  "format": 1,  "build": "fdec3387be2a",  "payload_bytes": 3906512,  "memory_bytes": 8274276,  "crc32": "61cf2061"}
+== runtime_package verify KUI/boot.kui
+  {  "format": 1,  "build": "fdec3387be2a",  "payload_bytes": 3906512,  "memory_bytes": 8274276,  "crc32": "61cf2061"}
+== runtime_package verify KUI/apps/games/retail-native-cdda.kui
+  {  "format": 1,  "build": "75d195c74fd5",  "payload_bytes": 378088,  "memory_bytes": 378088,  "crc32": "1ed8feb3"}
+== runtime_package verify CONTROL/KUI/apps/games/retail-native-cdda.kui
+  {  "format": 1,  "build": "9d30e9155a1e",  "payload_bytes": 377208,  "memory_bytes": 377208,  "crc32": "aa7728d9"}
+== model names in the text members (README.txt, INVENTORY.json, SHA256SUMS.txt)
+  matches: 0
+== KUP, bank, activation record, settings, save or game files in the archive
+  0
+== STREAM.TXT head
+  K-UI STREAM SURVEY FILE 1
+  ID 8909B2D9F18ED6CE58597D73A102E4C0

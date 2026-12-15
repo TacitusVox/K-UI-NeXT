@@ -1,0 +1,3 @@
+python3 tools/check_gui_lines.py --installed-has 9d30e915   (before packaging; tree 0c299fc3bfb2)
+FAIL the installed K-UI 5e555cf70a86 lacks 9d30e9155a1e: deliver a K-UI that has it, or the module that needs it is refused
+rc 1
