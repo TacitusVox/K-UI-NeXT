@@ -13,7 +13,7 @@ static const char part_name[]=".kui-readback-unstable.part";
 /* A failed publication/unlink/sync can leave directory state uncertain even if the marker
  * is no longer visible through FatFs. Never interpret that absence as repair
  * authority later in this boot. Re-marking below is best effort only. */
-static bool clear_uncertain;
+static bool guard_uncertain;
 static uint32_t get32(const uint8_t *p) {return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
 static void put32(uint8_t *p,uint32_t n) {for(unsigned i=0;i<4;++i)p[i]=(uint8_t)(n>>(8*i));}
 static bool paths(const char *directory,char folder[KUI_DEST_JOB_CAP],char final[KUI_DEST_PATH_CAP],char part[KUI_DEST_PATH_CAP]) {
@@ -48,17 +48,30 @@ static bool binding(const char *folder,uint8_t result[64]) {
     }
     kui_sha256_digest(&hash,result+32);return true;
 }
-static bool read_marker(const char *path,uint8_t data[GUARD_BYTES]) {
-    FIL file;FRESULT r=f_open(&file,path,FA_READ);if(r!=FR_OK)return false;
-    UINT got=0;bool ok=f_size(&file)==GUARD_BYTES && f_read(&file,data,GUARD_BYTES,&got)==FR_OK && got==GUARD_BYTES;
-    if(f_close(&file)!=FR_OK)ok=false;
-    return ok;
+enum marker_result { MARKER_IO_ERROR, MARKER_TORN, MARKER_READ };
+static enum marker_result read_marker(const char *path,uint8_t data[GUARD_BYTES]) {
+    FIL file;
+    if(f_open(&file,path,FA_READ)!=FR_OK)return MARKER_IO_ERROR;
+    enum marker_result result=MARKER_TORN;
+    if(f_size(&file)==GUARD_BYTES) {
+        UINT got=0;
+        result=f_read(&file,data,GUARD_BYTES,&got)==FR_OK && got==GUARD_BYTES?
+            MARKER_READ:MARKER_IO_ERROR;
+    }
+    return f_close(&file)==FR_OK?result:MARKER_IO_ERROR;
 }
 static bool valid_marker(const uint8_t data[GUARD_BYTES],const uint8_t identity[64]) {
     if(memcmp(data,"KUIGRD1",8) || get32(data+8)!=1 || get32(data+12)!=GUARD_BYTES ||
-       memcmp(data+16,identity,64) || get32(data+508)!=kui_crc32(0,data,508))return false;
+       (identity && memcmp(data+16,identity,64)) || get32(data+508)!=kui_crc32(0,data,508))return false;
     for(unsigned i=80;i<508;++i)if(data[i])return false;
     return true;
+}
+/* An interrupted write may leave a short or torn marker. A read error
+ * cannot tell us whether a complete marker belongs to another job. */
+static bool part_matches(const char *part,const uint8_t identity[64],uint8_t data[GUARD_BYTES]) {
+    enum marker_result result=read_marker(part,data);
+    if(result==MARKER_IO_ERROR)return false;
+    return result==MARKER_TORN || !valid_marker(data,NULL) || !memcmp(data+16,identity,64);
 }
 static bool salvage_folder(const char *folder) {
     /* The ordinary scanner cannot admit unfinished salvage metadata or check
@@ -72,7 +85,7 @@ static bool salvage_folder(const char *folder) {
     return true;
 }
 bool kui_recovery_guard_check(const char *directory,kui_log_fn log) {
-    if(clear_uncertain) {
+    if(guard_uncertain) {
         if(log)log("Recovery guard state uncertain; repair blocked until restart");
         return false;
     }
@@ -95,24 +108,26 @@ bool kui_recovery_guard_mark(const char *directory,kui_log_fn log) {
     char folder[KUI_DEST_JOB_CAP],final[KUI_DEST_PATH_CAP],part[KUI_DEST_PATH_CAP];uint8_t data[GUARD_BYTES],identity[64],saved[GUARD_BYTES];bool exists=false;
     if(!paths(directory,folder,final,part) || !binding(folder,identity) || !present(final,&exists))goto failed;
     if(exists) {
-        if(read_marker(final,saved) && valid_marker(saved,identity))return true;
+        if(read_marker(final,saved)==MARKER_READ && valid_marker(saved,identity))return true;
         goto failed;
     }
+    if(!present(part,&exists) || (exists && !part_matches(part,identity,saved)))goto failed;
     memset(data,0,sizeof(data));memcpy(data,"KUIGRD1",8);put32(data+8,1);put32(data+12,GUARD_BYTES);
     memcpy(data+16,identity,64);put32(data+508,kui_crc32(0,data,508));
     FIL file;if(f_open(&file,part,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK)goto failed;
     UINT put=0;bool ok=f_write(&file,data,GUARD_BYTES,&put)==FR_OK && put==GUARD_BYTES && f_sync(&file)==FR_OK;
     if(f_close(&file)!=FR_OK)ok=false;
-    if(!ok || !read_marker(part,saved) || memcmp(data,saved,GUARD_BYTES) || f_rename(part,final)!=FR_OK ||
-       !read_marker(final,saved) || !valid_marker(saved,identity))goto failed;
+    if(!ok || read_marker(part,saved)!=MARKER_READ || memcmp(data,saved,GUARD_BYTES) || f_rename(part,final)!=FR_OK ||
+       read_marker(final,saved)!=MARKER_READ || !valid_marker(saved,identity))goto failed;
     if(log)log("Saved-read instability quarantined: %s",folder);
     return true;
 failed:
-    if(log)log("Cannot publish saved-read quarantine; operation must remain incomplete");
+    guard_uncertain=true;
+    if(log)log("Cannot publish saved-read quarantine; recovery blocked until restart");
     return false;
 }
 bool kui_recovery_guard_validate(const char *directory,kui_log_fn log) {
-    if(clear_uncertain) {
+    if(guard_uncertain) {
         if(log)log("Recovery guard state uncertain; restart before revalidation");
         return false;
     }
@@ -120,12 +135,12 @@ bool kui_recovery_guard_validate(const char *directory,kui_log_fn log) {
     if(!paths(directory,folder,final,part) || !present(final,&a) || !present(part,&b))return false;
     if(!a && !b)return true;
     if(!binding(folder,identity))return false;
-    if(a && (!read_marker(final,data) || !valid_marker(data,identity))) {
+    if(a && (read_marker(final,data)!=MARKER_READ || !valid_marker(data,identity))) {
         if(log)log("Saved-read quarantine identity/CRC differs; refusing to clear it");
         return false;
     }
-    if(b && read_marker(part,data) && valid_marker(data,data+16) && memcmp(data+16,identity,64)) {
-        if(log)log("Interrupted quarantine belongs to another job/volume; refusing to clear it");
+    if(b && !part_matches(part,identity,data)) {
+        if(log)log("Cannot confirm interrupted quarantine belongs to this job/volume; refusing to clear it");
         return false;
     }
     return true;
@@ -147,7 +162,7 @@ uncertain:
     return false;
 }
 void kui_recovery_guard_reblock(const char *directory,kui_log_fn log) {
-    clear_uncertain=true;
+    guard_uncertain=true;
     (void)kui_recovery_guard_mark(directory,log);
     if(log)log("Recovery guard unconfirmed; repair blocked until restart; preserve this job");
 }
