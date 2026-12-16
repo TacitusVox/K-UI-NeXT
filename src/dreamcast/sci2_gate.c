@@ -118,7 +118,7 @@ static bool open_session(bool connected,bool writable) {
 
 bool kui_sci2_capture_open(void) {
     if(!open_session(false,true)) return false;
-    kui_log("SCI2 GDI: GD overlap, isolated TX, full readback");
+    kui_log("SCI2 GDI: GD overlap, isolated TX");
     return true;
 }
 

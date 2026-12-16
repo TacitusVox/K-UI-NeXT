@@ -194,7 +194,7 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     if(wide) assert(ops->options->windows->schedule==kui_sci2_schedule);
 #endif
     assert(ops->options->crc_only==kui_options.capture_crc_only[0]);
-    assert(ops->options->skip_end_readback==(!fake.sci2_active && !kui_options.end_readback[0]));
+    assert(ops->options->skip_end_readback==!kui_options.end_readback[0]);
     assert(ops->options->resume_size_only==(fake.quick_resume||kui_options.resume_size[0]));
     assert(ops->options->sample_every==kui_options.sample_readback[0]);
     assert(ops->options->read_dma==kui_options.capture_dma[0]);
@@ -275,6 +275,19 @@ static void run_destination(const char *destination,const char *order) {
 static void run_success(void) {run_destination("/Games","OTDPSCECLUR");}
 #if KUI_SCI2_RIPPER
 static void sci2_requests(void) {
+    /* Exercise the production windowed path and the same preference
+     * without overlap. Explicit Verify ignores this hint in the engine. */
+    for(unsigned crc=0;crc<2;++crc) for(unsigned full=0;full<2;++full) {
+        reset();fake.storage=KUI_STORAGE_SCI;
+        kui_options.capture_crc_only[0]=crc!=0;
+        kui_options.end_readback[0]=full!=0;
+        kui_options.sample_readback[0]=0;
+        kui_options.capture_strict_sectors=false;
+        struct kui_options before=kui_options;
+        run_destination("/Games","OTDPACECLZR");
+        assert(!memcmp(&before,&kui_options,sizeof(before)));
+        assert(strstr(fake.log,crc && !full ? "stream CRC32, end readback off" : "full end readback"));
+    }
     reset();fake.storage=KUI_STORAGE_SCI;fake.refresh_ok=false;
     assert(kui_capture_start(fake.mode,"123456abcdef","/Games")==KUI_CAPTURE_FAILED);
     assert(!strcmp(fake.order,"O") && !fake.engine_calls);expect_empty_stats();

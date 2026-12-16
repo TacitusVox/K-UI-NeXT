@@ -143,7 +143,10 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
 #if KUI_SCI2_RIPPER
     struct capture_target target={.options=&options,.active=trial};
     if(trial) {
-        options.skip_end_readback=false;
+        /* Keep the selected CRC32 policy. The engine enforces full reads
+         * for SHA-256 and for explicit Verify, independently of this flag. */
+        kui_log("SCI2 GDI: %s",options.crc_only && options.skip_end_readback ?
+            "stream CRC32, end readback off" : "full end readback");
         if(options.read_dma && options.crc_only && !options.sample_every && !options.strict_sectors)
             allocate_windows(&options);
     }
