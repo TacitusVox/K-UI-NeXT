@@ -673,8 +673,12 @@ static bool vmu_scroll_rows(unsigned *page,unsigned *selected,bool *last,
     }
     return false;
 }
-void kui_shell_set_vmu(struct kui_shell *s,const struct kui_vmu_view *view) {
-    if(!s || !view || view->slot!=s->vmu_slot || view->page!=s->vmu_page) return;
+void kui_shell_set_vmu(struct kui_shell *s,unsigned requested_page,const struct kui_vmu_view *view) {
+    if(!s || !view || (s->page!=KUI_SHELL_VMU && s->page!=KUI_SHELL_VMU_ACTIONS) ||
+       view->slot!=s->vmu_slot || requested_page!=s->vmu_page) return;
+    /* The card reader returns page zero when the requested page no longer exists. */
+    if(view->page!=requested_page && (view->page || vmu_page_count(requested_page,1,view->total))) return;
+    s->vmu_page=view->page;
     s->vmu=*view;
     s->vmu.status.message[sizeof(s->vmu.status.message)-1]=0;
     s->vmu.count=vmu_page_count(s->vmu_page,s->vmu.count,s->vmu.total);

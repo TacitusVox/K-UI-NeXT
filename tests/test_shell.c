@@ -267,23 +267,23 @@ static void app_navigation_and_vmu(void) {
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_VMU_LIST && s.vmu_slot==0);
     struct kui_vmu_view view={.slot=0,.page=0,.count=8,.total=10,.present=true};
     strcpy(view.entries[0].name,"SONIC2__S01");
-    kui_shell_set_vmu(&s,&view);assert(s.vmu.count==8);
+    kui_shell_set_vmu(&s,view.page,&view);assert(s.vmu.count==8);
     press(KUI_SHELL_UP,false);assert(s.vmu_selected==0);
     for(unsigned i=0;i<7;i++) press(KUI_SHELL_DOWN,false);
     assert(s.vmu_selected==7);
     assert(vmu_backup_selected()==KUI_SHELL_VMU_BACKUP);
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_VMU_BACKUP_ALL);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_LIST && s.vmu_page==1 && !s.vmu.count);
-    kui_shell_set_vmu(&s,&view);assert(!s.vmu.count); /* Stale previous page. */
-    view.page=1;view.count=2;kui_shell_set_vmu(&s,&view);
+    kui_shell_set_vmu(&s,view.page,&view);assert(!s.vmu.count); /* Stale previous page. */
+    view.page=1;view.count=2;kui_shell_set_vmu(&s,view.page,&view);
     assert(s.vmu.count==2 && s.vmu_selected==0);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_LIST && s.vmu_page==0);
     view.page=0;view.count=UINT_MAX;
     memset(view.entries[0].name,'x',sizeof(view.entries[0].name));
-    kui_shell_set_vmu(&s,&view);
+    kui_shell_set_vmu(&s,view.page,&view);
     assert(s.vmu.count==8 && !s.vmu.entries[0].name[15]);
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_VMU_LIST && s.vmu_slot==1);
-    kui_shell_set_vmu(&s,&view);assert(!s.vmu.count); /* Stale previous VMU. */
+    kui_shell_set_vmu(&s,view.page,&view);assert(!s.vmu.count); /* Stale previous VMU. */
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_LIST);
 }
 static struct kui_vmu_view scroll_vmu_page(unsigned page,unsigned total) {
@@ -304,7 +304,7 @@ static void vmu_continuous_scrolling(void) {
         strcpy(s.vmu_image_path,"0:/KUI/vmu/cards/v0001/card.vmd");
         struct kui_vmu_view view=scroll_vmu_page(0,19);
         if(image) kui_shell_set_vmu_image(&s,s.vmu_image_path,0,&view);
-        else kui_shell_set_vmu(&s,&view);
+        else kui_shell_set_vmu(&s,view.page,&view);
         unsigned *page=image?&s.vmu_image_page:&s.vmu_page;
         unsigned *selected=image?&s.vmu_image_selected:&s.vmu_selected;
         struct kui_vmu_view *listing=image?&s.vmu_image:&s.vmu;
@@ -328,11 +328,11 @@ static void vmu_continuous_scrolling(void) {
                 assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE);
                 assert(press(KUI_SHELL_UP,true)==KUI_SHELL_NONE);
                 if(image) kui_shell_set_vmu_image(&s,s.vmu_image_path,view.page,&view);
-                else kui_shell_set_vmu(&s,&view);
+                else kui_shell_set_vmu(&s,view.page,&view);
                 assert(!listing->count); /* An old page cannot republish old rows. */
                 view=scroll_vmu_page(*page,19);
                 if(image) kui_shell_set_vmu_image(&s,s.vmu_image_path,*page,&view);
-                else kui_shell_set_vmu(&s,&view);
+                else kui_shell_set_vmu(&s,view.page,&view);
             }
         }
         for(unsigned index=18;index;index--) {
@@ -341,11 +341,11 @@ static void vmu_continuous_scrolling(void) {
             if(boundary) {
                 assert(*last && !listing->count && !*selected);
                 if(image) kui_shell_set_vmu_image(&s,s.vmu_image_path,view.page,&view);
-                else kui_shell_set_vmu(&s,&view);
+                else kui_shell_set_vmu(&s,view.page,&view);
                 assert(*last && !listing->count);
                 view=scroll_vmu_page(*page,19);
                 if(image) kui_shell_set_vmu_image(&s,s.vmu_image_path,*page,&view);
-                else kui_shell_set_vmu(&s,&view);
+                else kui_shell_set_vmu(&s,view.page,&view);
                 assert(!*last && *selected==7);
             }
             assert(*page*KUI_VMU_ROWS+*selected==index-1);
@@ -356,12 +356,12 @@ static void vmu_continuous_scrolling(void) {
             assert(press(KUI_SHELL_START,false)==action && *page==(i+1)%3 && !*selected && !*last);
             view=scroll_vmu_page(*page,19);
             if(image) kui_shell_set_vmu_image(&s,s.vmu_image_path,*page,&view);
-            else kui_shell_set_vmu(&s,&view);
+            else kui_shell_set_vmu(&s,view.page,&view);
         }
         if(!image) {
             s.vmu_selected=7;
             assert(press(KUI_SHELL_DOWN,false)==action);
-            view=scroll_vmu_page(1,19);kui_shell_set_vmu(&s,&view);
+            view=scroll_vmu_page(1,19);kui_shell_set_vmu(&s,view.page,&view);
             assert(press(KUI_SHELL_L,false)==KUI_SHELL_NONE);
             assert(!strcmp(s.vmu.entries[s.vmu_selected].name,"RAW_08"));
             assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_DELETE_PREVIEW);
@@ -1299,7 +1299,7 @@ static void vmu_restore_return(void) {
     struct kui_vmu_view original=scroll_vmu_page(0,9);
     original.free_blocks=167;
     reset(KUI_SHELL_VMU);
-    kui_shell_set_vmu(&s,&original);s.vmu_selected=2;
+    kui_shell_set_vmu(&s,original.page,&original);s.vmu_selected=2;
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_BACKUPS_LIST);
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.restore_slot==1 && s.vmu_slot==0);
     render(&display);assert(strstr(drawn,"Target VMU A2"));
@@ -1307,9 +1307,9 @@ static void vmu_restore_return(void) {
     assert(s.page==KUI_SHELL_VMU && s.vmu_slot==0 && !s.vmu.present && !s.vmu.total && !s.vmu.free_blocks);
     struct kui_vmu_view other=scroll_vmu_page(0,1);other.slot=1;
     strcpy(other.entries[0].name,"OTHER_A2");
-    kui_shell_set_vmu(&s,&other);
+    kui_shell_set_vmu(&s,other.page,&other);
     assert(!s.vmu.count && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
-    kui_shell_set_vmu(&s,&original);
+    kui_shell_set_vmu(&s,original.page,&original);
     assert(s.vmu_selected==2 && !strcmp(s.vmu.entries[2].name,"RAW_02"));
     render(&display);assert(strstr(drawn,"VMU A1") && !strstr(drawn,"OTHER_A2"));
 
@@ -1328,22 +1328,64 @@ static void vmu_restore_return(void) {
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && !s.vmu.count);
     original.total++;original.free_blocks--;
     strcpy(original.entries[2].name,"NEW_SAVE");
-    kui_shell_set_vmu(&s,&original);
+    kui_shell_set_vmu(&s,original.page,&original);
     assert(s.vmu.total==10 && s.vmu.free_blocks==166 && !strcmp(s.vmu.entries[2].name,"NEW_SAVE"));
 
     /* Enter from an absent A2. A different restore target cannot populate it. */
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_VMU_LIST);
     struct kui_vmu_view missing={.slot=1};
-    kui_shell_set_vmu(&s,&missing);
+    kui_shell_set_vmu(&s,missing.page,&missing);
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_BACKUPS_LIST && s.restore_slot==1);
     press(KUI_SHELL_LEFT,false);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && s.vmu_slot==1);
-    kui_shell_set_vmu(&s,&original);kui_shell_set_vmu(&s,&missing);
+    kui_shell_set_vmu(&s,original.page,&original);kui_shell_set_vmu(&s,missing.page,&missing);
     assert(!s.vmu.present && !s.vmu.count && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
     puts("PASS physical VMU return: independent restore slot, list refresh, stale slot and missing card");
 }
+static void vmu_delete_last_on_page(void) {
+    for(unsigned total=1;total<=17;total+=KUI_VMU_ROWS) {
+        reset(KUI_SHELL_VMU);
+        unsigned requested=total/KUI_VMU_ROWS;
+        s.vmu_page=requested;
+        struct kui_vmu_view old=scroll_vmu_page(requested,total);
+        kui_shell_set_vmu(&s,requested,&old);
+        assert(s.vmu.count==1 && press(KUI_SHELL_L,false)==KUI_SHELL_NONE);
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_DELETE_PREVIEW);
+        old.count=1;old.delete_ready=true;
+        kui_shell_set_vmu_delete_preview(&s,&old);
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_DELETE_COMMIT);
+        struct kui_vmu_view fresh=scroll_vmu_page(0,total-1);
+        if(total==1) fresh.count=0;
+        fresh.status.complete=fresh.status.passed=true;
+        if(requested) {
+            kui_shell_set_vmu(&s,0,&fresh); /* Reply for an earlier first-page request. */
+            fresh.slot=1;kui_shell_set_vmu(&s,requested,&fresh);fresh.slot=0;
+            fresh.total=total;kui_shell_set_vmu(&s,requested,&fresh);fresh.total--;
+            assert(s.vmu_page==requested && s.vmu.total==total && s.vmu.count==1);
+        }
+        kui_shell_set_vmu(&s,requested,&fresh);
+        assert(!s.vmu_page && !s.vmu.page && s.vmu.total==total-1 && !s.vmu_selected);
+        assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST);
+        kui_shell_set_vmu(&s,0,&fresh);
+        if(requested) {
+            kui_shell_set_vmu(&s,requested,&old);
+            assert(s.vmu.count==KUI_VMU_ROWS && !strcmp(s.vmu.entries[s.vmu_selected].name,"RAW_00"));
+            assert(press(KUI_SHELL_Y,false)==KUI_SHELL_VMU_BACKUP_ALL);
+        } else assert(!s.vmu.count && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
+    }
+    reset(KUI_SHELL_VMU);
+    struct kui_vmu_view old=scroll_vmu_page(1,9),failed={.status.complete=true};
+    s.vmu_page=1;kui_shell_set_vmu(&s,1,&old);
+    assert(press(KUI_SHELL_L,false)==KUI_SHELL_NONE);
+    kui_shell_set_vmu(&s,1,&failed);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST);
+    kui_shell_set_vmu(&s,0,&failed);
+    assert(!s.vmu_page && !s.vmu.count && !s.vmu.total && !s.vmu_selected);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && press(KUI_SHELL_A,false)==KUI_SHELL_VMU_LIST);
+    puts("PASS physical VMU delete: normalized 9 to 8, 17 to 16, empty card, stale and failed replies");
+}
 static void vmu_scroll_rendering(void) {
-    vmu_restore_return();
+    vmu_restore_return();vmu_delete_last_on_page();
     struct kui_shell_view view={0};
     reset(KUI_SHELL_VMU);
     struct kui_vmu_view listing=scroll_vmu_page(0,19);
@@ -1351,7 +1393,7 @@ static void vmu_scroll_rendering(void) {
     listing.entries[1].description[0]=0;
     listing.entries[2].description[0]=listing.entries[2].app_id[0]=0;
     strcpy(listing.entries[3].description,"12345678901234567890123456789012");
-    kui_shell_set_vmu(&s,&listing);render(&view);
+    kui_shell_set_vmu(&s,listing.page,&listing);render(&view);
     assert(strstr(drawn,"Saves 1-8 of 19") && strstr(drawn,"81 free blocks"));
     assert(strstr(drawn,"Game 00 save") && strstr(drawn,"Game 07 save"));
     assert(strstr(drawn,"EXAMPLE_GAME") && strstr(drawn,"RAW_02"));
@@ -1363,7 +1405,7 @@ static void vmu_scroll_rendering(void) {
     s.vmu_selected=7;render(&view);
     assert(pixels[1+196*640+593]==0x318a && pixels[1+234*640+593]==0x675e);
     listing=scroll_vmu_page(2,19);s.vmu_page=2;s.vmu_selected=2;
-    kui_shell_set_vmu(&s,&listing);render(&view);
+    kui_shell_set_vmu(&s,listing.page,&listing);render(&view);
     assert(strstr(drawn,"Saves 17-19 of 19") && strstr(drawn,"File: RAW_18"));
     assert(!strstr(drawn,"Game 19 save"));
     assert(pixels[1+196*640+593]==0x318a && pixels[1+363*640+593]==0x675e);
@@ -1378,7 +1420,7 @@ static void vmu_scroll_rendering(void) {
     listing=scroll_vmu_page(0,1);s.page=KUI_SHELL_VMU;s.vmu_page=0;
     memset(listing.entries[0].description,'d',sizeof(listing.entries[0].description));
     memset(listing.entries[0].app_id,'a',sizeof(listing.entries[0].app_id));
-    kui_shell_set_vmu(&s,&listing);
+    kui_shell_set_vmu(&s,listing.page,&listing);
     assert(!s.vmu.entries[0].description[KUI_VMU_LONG_UTF8_CAP-1] && !s.vmu.entries[0].app_id[KUI_VMU_SHORT_UTF8_CAP-1]);
     render(&view);
     assert(pixels[1+196*640+593]==0x675e && pixels[1+363*640+593]==0x675e);

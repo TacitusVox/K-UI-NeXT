@@ -612,7 +612,7 @@ const char *kui_shell_theme_picker_asset_id(const struct kui_shell *);
 void kui_shell_theme_draft_palette(const struct kui_shell *,struct kui_theme_palette *);
 /* Main controls video_trial only while its reversible platform preview is
  * active. The reducer returns CONFIRM/CANCEL; it never commits a video mode. */
-void kui_shell_set_vmu(struct kui_shell *shell, const struct kui_vmu_view *view);
+void kui_shell_set_vmu(struct kui_shell *shell, unsigned requested_page, const struct kui_vmu_view *view);
 /* Wizard publications belong to the current page and exact request generation. */
 void kui_shell_set_vmu_wizard(struct kui_shell *,const struct kui_vmu_wizard_view *);
 void kui_shell_set_game_vmu_cards(struct kui_shell *,unsigned generation,const struct kui_vmu_game_info *);

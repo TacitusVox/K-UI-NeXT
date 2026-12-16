@@ -4931,18 +4931,20 @@ static void *worker(void *unused) {
                     result.status.complete=true;result.status.errors=1;
                     snprintf(result.status.message,sizeof(result.status.message),"Choose a physical VMU or start a new virtual card check.");
                 }
-                if((action==38 || action==40) && result.status.passed) {
+                if(action==38 || action==40) {
                     struct kui_app_status completed=result.status;
-                    struct kui_vmu_view refreshed;
-                    kui_vmu_app_run(0,vmu_slot_pending,vmu_page_pending,0,&refreshed,
-                        kui_log,NULL,NULL);
-                    if(refreshed.status.passed) {result=refreshed;result.status=completed;}
-                    else result.count=0;
+                    if(completed.passed) {
+                        kui_vmu_app_run(0,vmu_slot_pending,vmu_page_pending,0,&result,kui_log,NULL,NULL);
+                        if(!result.status.passed)
+                            snprintf(completed.message,sizeof(completed.message),
+                                "Save %s. VMU refresh failed. Press B to retry.",action==38?"deleted":"copied");
+                    } else {
+                        memset(&result,0,sizeof(result));result.slot=vmu_slot_pending;
+                    }
+                    result.status=completed;
                 }
                 mutex_lock(&lock);vmu_snapshot=result;
                 if(action==38 || action==40) {
-                    if(!result.status.passed) vmu_snapshot.count=0;
-                    if(!vmu_snapshot.count) {vmu_snapshot.slot=vmu_slot_pending;vmu_snapshot.page=vmu_page_pending;}
                     ++vmu_generation;
                 } else if(action==37) ++vmu_delete_generation;else ++vmu_copy_generation;
                 mutex_unlock(&lock);
@@ -6125,7 +6127,7 @@ int main(void) {
             seen_system_generation=system_generation;
         }
         if(seen_vmu_generation!=vmu_generation) {
-            kui_shell_set_vmu(&shell,&vmu_snapshot);seen_vmu_generation=vmu_generation;
+            kui_shell_set_vmu(&shell,vmu_page_pending,&vmu_snapshot);seen_vmu_generation=vmu_generation;
         }
         if(seen_vmu_image!=vmu_image_generation) {
             kui_shell_set_vmu_image(&shell,vmu_image_path_pending,vmu_image_page_pending,&vmu_image_snapshot);
