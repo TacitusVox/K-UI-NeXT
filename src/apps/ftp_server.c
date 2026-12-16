@@ -527,6 +527,14 @@ static void end_transfer(struct server *sv, struct session *s, bool ok, uint64_t
     s->pattern[0] = 0;
     sv->changed = true;
 }
+static void transfer_failure(struct server *sv, bool upload, const char *name, const char *reason) {
+    struct kui_ftp_status *st = sv->status;
+    const char *direction = upload ? "Upload" : "Download";
+    event(sv, "%s of %.40s stopped: %.40s", direction, name, reason);
+    ++st->failures;
+    snprintf(st->failed_transfer, sizeof(st->failed_transfer), "%s: %.37s", direction, name);
+    snprintf(st->failure_reason, sizeof(st->failure_reason), "%.79s", reason);
+}
 /* Stops the transfer with the given reply (426 and the like). */
 static void fail_transfer(struct server *sv, struct session *s, uint64_t now, const char *format, ...) {
     char text[KUI_FTP_LINE_CAP];
@@ -534,11 +542,8 @@ static void fail_transfer(struct server *sv, struct session *s, uint64_t now, co
     va_start(args, format);
     vsnprintf(text, sizeof(text), format, args);
     va_end(args);
-    if(s->kind == T_STOR || s->kind == T_RETR) {
-        event(sv, "%s %.40s stopped: %.40s", s->kind == T_STOR ? "Upload of" : "Download of", kui_files_leaf(s->path),
-            text + 4);
-        ++sv->status->failures;
-    }
+    if(s->kind == T_STOR || s->kind == T_RETR)
+        transfer_failure(sv, s->kind == T_STOR, kui_files_leaf(s->path), text + 4);
     end_transfer(sv, s, false, now);
 #if KUI_SCI2_FTP
     /* A failed DMA release also prevents saving an SD report. Preserve

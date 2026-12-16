@@ -43,7 +43,7 @@ const char *kui_system_video_name(unsigned mode) {
     return mode<KUI_VIDEO_MODE_COUNT?names[mode]:"Invalid";
 }
 const char *kui_system_startup_name(unsigned app) {
-    static const char *const names[]={"Home","Disc Ripper","VMU tools","Music","Diagnostics"};
+    static const char *const names[]={"Home","Disc Ripper","VMU tools","Music","Diagnostics","Games"};
     return app<KUI_STARTUP_APP_COUNT?names[app]:"Invalid";
 }
 bool kui_system_settings_encode(uint8_t out[KUI_SYSTEM_SETTINGS_RECORD_SIZE],
@@ -73,6 +73,7 @@ bool kui_system_settings_decode(struct kui_system_settings *settings,uint64_t *s
     kui_system_settings_default(&decoded);
     decoded.video_mode=p[24];decoded.show_memory=(p[25]&1u)!=0;
     decoded.music_enabled=(p[25]&2u)!=0;decoded.music_volume=p[26];
+    if(version<4 && p[27]>=KUI_STARTUP_GAMES)return false;
     if(version>=2) {decoded.startup_chime=(p[25]&4u)!=0;decoded.startup_app=p[27];}
     if(version>=3) {decoded.screen_inset=p[28];decoded.menu_sounds=(p[25]&8u)!=0;}
     if(version>=4) {decoded.menu_repeat=p[29];decoded.stick_deadzone=p[30];}

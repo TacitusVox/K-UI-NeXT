@@ -3,6 +3,7 @@
 #include "kui/capture_export.h"
 #include "kui/disc_number.h"
 #include "kui/known_dumps.h"
+#include "kui/capture_receipt.h"
 #if KUI_SCI2_RIPPER
 #include "kui/media.h"
 #endif
@@ -1372,6 +1373,37 @@ static bool switch_saved(FATFS *fs,enum kui_capture_mode mode,uint32_t identific
 }
 #endif
 
+static struct kui_capture_receipt *receipt;
+void kui_capture_set_receipt(struct kui_capture_receipt *value) {
+    receipt=value;
+    if(receipt) receipt->ready=false;
+}
+
+/* Outside the capture loop, bind the exact elected checkpoint and folder
+ * to the same volume fingerprint as the recovery guard. */
+static bool record_receipt(bool wrote_checkpoint) {
+    uint8_t binding[64];
+    if(!kui_recovery_guard_binding(job.dir+2,binding)) return false;
+    struct kui_sha256 hash;
+    if(wrote_checkpoint) {
+        /* Only the last committed record is authoritative. A loaded record
+         * may include a different retry count than the in-memory state. */
+        kui_sha256_init(&hash);
+        kui_sha256_update(&hash,job.record,sizeof(job.record));
+        kui_sha256_digest(&hash,job.loaded_checkpoint_sha);
+    }
+    kui_sha256_init(&hash);
+    kui_sha256_update(&hash,binding,sizeof(binding));
+    kui_sha256_update(&hash,job.loaded_checkpoint_sha,sizeof(job.loaded_checkpoint_sha));
+    uint8_t key[32];
+    kui_sha256_digest(&hash,key);
+    if(receipt->guarded && memcmp(key,receipt->key,sizeof(key))) return false;
+    memcpy(receipt->key,key,sizeof(key));
+    receipt->cd=job.plan->profile==KUI_CAPTURE_PROFILE_CD_TOC;
+    receipt->ready=true;
+    return true;
+}
+
 enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     const struct kui_capture_ops *ops,enum kui_capture_mode mode) {
     if(!plan || !plan->count || plan->count>99 || !ops || !ops->read || !ops->cancelled ||
@@ -1400,6 +1432,9 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
             ops->log("Invalid or too-long selected job folder; no I/O performed");return KUI_CAPTURE_FAILED;
         }
         snprintf(job.exact_dir,sizeof(job.exact_dir),"0:%.*s",(int)KUI_DEST_JOB_CAP-3,selected);
+    }
+    if(receipt && receipt->guarded && (mode!=KUI_CAPTURE_VERIFY || !job.exact_dir[0])) {
+        ops->log("Recent dump requires Verify with its exact folder");return KUI_CAPTURE_FAILED;
     }
     if(!job.opt->bench && job.opt->output && (job.opt->output->format<KUI_CAPTURE_FORMAT_GDI ||
        job.opt->output->format>=KUI_CAPTURE_FORMAT_COUNT))
@@ -1456,6 +1491,11 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
         if(job.opt->resume_size_only && !job.state.crc_only)
             ops->log("This job records SHA-256, so every committed byte is re-read to rebuild it");
         if(mode==KUI_CAPTURE_VERIFY) {
+            /* Admission and any storage handoff have finished. A stale
+             * shortcut cannot fall back to another matching job. */
+            if(receipt && !job.opt->bench && !record_receipt(false) && receipt->guarded) {
+                ops->log("Recent dump: card or checkpoint changed or unreadable");goto out;
+            }
             ops->log("Checking all saved bytes...");
             if(!check_files(true,KUI_VERIFYING)) goto out;
         } else {
@@ -1493,6 +1533,8 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     }
     kui_timing_phase(&job.timing,KUI_TIME_FINISH);
     if(!job.opt->bench && !final_metadata(mode!=KUI_CAPTURE_VERIFY)) goto out;
+    if(receipt && !job.opt->bench && mode!=KUI_CAPTURE_VERIFY)
+        (void)record_receipt(!already_complete);
     result=KUI_CAPTURE_COMPLETE;
     progress(KUI_FINISHED,plan->count-1,job.committed,job.committed);
     if(job.opt->bench) ops->log("Benchmark run complete; no metadata published");

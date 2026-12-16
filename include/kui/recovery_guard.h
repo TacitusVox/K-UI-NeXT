@@ -3,6 +3,10 @@
 #define KUI_RECOVERY_GUARD_H
 #include "kui/probe.h"
 
+/* Read-only. Caller owns the mounted volume. Use a normalized absolute
+ * folder without a drive prefix. Returns the folder and volume SHA-256s. */
+bool kui_recovery_guard_binding(const char *folder,uint8_t result[64]);
+
 /* Caller owns the mounted volume. A persistent, job-local quarantine records
  * disagreement between SAVED-file reads. Optical disagreement is not storage
  * instability. An uncommitted capture tail needs no quarantine: Resume must

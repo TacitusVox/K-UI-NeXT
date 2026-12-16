@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _POSIX_C_SOURCE 200809L
 #include "kui/apps.h"
+#include "kui/vmu_library.h"
 #include "kui/destination.h"
 #include "kui/media.h"
 #include "kui/storage.h"
@@ -88,6 +89,9 @@ static void alter_file(const char *path);
 static void log_line(const char *format,...) {
     char line[512];va_list args;va_start(args,format);
     vsnprintf(line,sizeof(line),format,args);va_end(args);puts(line);
+    if(!injected && is("collection-recovery-torn") && strstr(line,"VS-0001/card.vmd bytes=")) {
+        alter_file("0:/KUI/backups/vmu/VS-0001/card.vmd");injected=true;
+    }
     /* Damage the final SD name after .part verification, while saving the
      * diagnostic metadata. There must be no physical commit without a
      * complete, restorable backup after the last SD write. */
@@ -533,7 +537,26 @@ static void test_restore(const char *mode) {
     assert(list.status.passed && list.count==1 && list.total==1 && !strcmp(list.entries[0].path,path));
     if(!strcmp(mode,"restore-page")) {
         kui_vmu_backups_run(1,&list,log_line,cancelled,progress);
-        assert(list.status.passed && !list.count && list.total==1);return;
+        assert(list.status.passed && !list.count && list.total==1);
+        mount_image(&fs);
+        char target[KUI_VMU_BACKUP_PATH_CAP],peer[KUI_VMU_BACKUP_PATH_CAP];
+        for(unsigned i=1;i<2*KUI_VMU_ROWS+3;i++) {
+            snprintf(target,sizeof(target),"0:/KUI/backups/vmu/A1-0002/%03u_SAVE%02u.vms",i+1,i);
+            snprintf(peer,sizeof(peer),"0:/KUI/backups/vmu/A1-0002/%03u_SAVE%02u.crc",i+1,i);
+            write_file(target,source_data,sizeof(source_data));write_file(peer,source_data,32);
+        }
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        kui_vmu_backups_focus(0,target,&list,log_line,cancelled,progress);
+        assert(list.status.passed && list.page==2 && list.count==3 && list.total==2*KUI_VMU_ROWS+3);
+        assert(!strcmp(list.entries[2].path,target));
+        kui_vmu_backups_focus(0,path,&list,log_line,cancelled,progress);
+        assert(list.status.passed && !list.page && list.count==KUI_VMU_ROWS && list.total==2*KUI_VMU_ROWS+3);
+        /* The first backup may follow a newly occupied temporary-file slot. */
+        unsigned found=0;
+        for(unsigned i=0;i<list.count;i++) if(!strcmp(list.entries[i].path,path)) ++found;
+        assert(found==1);
+        kui_vmu_backups_focus(0,"0:/KUI/backups/vmu/A1-0003/001_SAVE00.vms",&list,log_line,cancelled,progress);
+        assert(!list.status.passed && !list.count && !list.total && !vmu_writes);return;
     }
     setup(1);memset(card[253]+4,0,12);memcpy(card[253]+4,"OTHER_SAVE",10);card[0][10]^=0xa7;card[1][11]^=0x8b;
     if(!strcmp(mode,"restore-game")) move_first_save(2);
@@ -1337,7 +1360,8 @@ static void test_collection_adapter(const char *mode) {
     if(!strcmp(mode,"collection-sync-fail")) fault="sync-fail";
     if(!strcmp(mode,"collection-readback-corrupt")) fault="readback-corrupt";
     kui_vmu_collection_copy_run(0,page,selected,all,true,&out,log_line,cancelled,progress);
-    bool success=!strcmp(mode,"collection-all") || !strcmp(mode,"collection-selected-page") || !strcmp(mode,"collection-game") ||
+    bool recovery=!strncmp(mode,"collection-recovery-",20);
+    bool success=recovery || !strcmp(mode,"collection-all") || !strcmp(mode,"collection-selected-page") || !strcmp(mode,"collection-game") ||
         !strcmp(mode,"collection-commit-twice") || !strcmp(mode,"collection-system-fat") ||
         !strcmp(mode,"collection-root-geometry") || !strcmp(mode,"collection-user-240") ||
         !strcmp(mode,"collection-relocated-metadata") || !strcmp(mode,"collection-inactive-padding") ||
@@ -1390,6 +1414,70 @@ static void test_collection_adapter(const char *mode) {
     for(unsigned i=all?10u:1u;i<208u;i++) {
         const uint8_t *entry=captured+(253u-i/16u)*512u+(i%16u)*32u;
         for(unsigned j=0;j<32u;j++) assert(!entry[j]);
+    }
+    if(recovery) {
+        struct kui_vmu_delete_preview token;char label[8];
+        assert(kui_vmu_library_delete_preview(catalog.entries[0].path,catalog.entries[0].identity,NULL,
+            &token,log_line,cancelled)==KUI_VMU_LIBRARY_OK && token.ready && token.files==10);
+        if(!strcmp(mode,"collection-recovery-flag10") || !strcmp(mode,"collection-recovery-opaque")) {
+            /* Card format allows opaque game metadata. A mixed card must
+             * never be deleted if the manager cannot extract its saves. */
+            struct kui_vmu_collection_card mixed;
+            captured[253u*512u+32u+(!strcmp(mode,"collection-recovery-flag10")?1u:28u)]=0x10;
+            assert(!kui_vmu_collection_publish(captured,131072u,"Mixed",&mixed,log_line,cancelled));
+            uint8_t id[16];char idpath[96];
+            snprintf(idpath,sizeof(idpath),"0:/KUI/vmu/cards/v%04u/identity.bin",mixed.id);
+            assert(f_open(&file,idpath,FA_READ)==FR_OK && f_read(&file,id,16,&got)==FR_OK && got==16 && f_close(&file)==FR_OK);
+            assert(!kui_vmu_library_delete_preview(mixed.path,id,NULL,&token,log_line,cancelled));
+            unsigned prior=writes;
+            assert(kui_vmu_predelete_archive(&token,label,log_line,cancelled)==KUI_VMU_LIBRARY_UNEXTRACTABLE);
+            assert(!label[0] && prior==writes);equal_file(mixed.path,captured,131072u);
+            free(captured);verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);return;
+        }
+        if(!strcmp(mode,"collection-recovery-stale")) token.image_sha256[0]^=1u;
+        fault=mode;injected=false;
+        int result=kui_vmu_predelete_archive(&token,label,log_line,cancelled);
+        const char *backup="0:/KUI/backups/vmu/VS-0001/card.vmd";
+        bool ok=!strcmp(mode,"collection-recovery-ok");
+        assert((result==KUI_VMU_LIBRARY_OK)==ok && (label[0]!=0)==ok);
+        if(ok) {assert(!strcmp(label,"VS-0001"));equal_file(backup,captured,131072u);}
+        if(is("collection-recovery-torn")) assert(injected);
+        if(is("collection-recovery-stale")) {
+            FILINFO info;FRESULT r=f_stat(backup,&info);assert(r==FR_NO_FILE || r==FR_NO_PATH);
+        }
+        equal_file(catalog.entries[0].path,captured,131072u);
+        if(ok) {
+            assert(!kui_vmu_library_delete_commit(&token,NULL,label,log_line,cancelled));
+            FILINFO info;FRESULT r=f_stat(catalog.entries[0].path,&info);
+            assert(r==FR_NO_FILE || r==FR_NO_PATH);equal_file(backup,captured,131072u);
+        }
+        fault=NULL;free(captured);verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);
+        if(ok) {
+            kui_vmu_image_run(backup,0,0,0,&out,log_line,cancelled,progress);
+            assert(out.status.passed && out.present && out.copy_ready && out.total==10);
+            kui_vmu_image_run(backup,0,0,1,&out,log_line,cancelled,progress);
+            assert(out.status.passed && !strncmp(out.backup_path,"0:/KUI/backups/vmu/VS-0002/",27));
+            char extracted[KUI_VMU_BACKUP_PATH_CAP];strcpy(extracted,out.backup_path);
+            kui_vmu_backups_focus(0,extracted,&catalog,log_line,cancelled,progress);
+            assert(catalog.status.passed && catalog.count>=2);
+            mount_image(&fs);assert(f_unlink("0:/KUI/backups/vmu/VS-0001/card.vmd.crc")==FR_OK);
+            assert(f_mount(NULL,"0:",0)==FR_OK);
+            kui_vmu_image_run(backup,0,0,0,&out,log_line,cancelled,progress);
+            assert(!out.status.passed && !out.copy_ready);
+            assert(!vmu_writes && !source_vmu_writes && reads==before_reads && enumerations==before_enumerations);
+            uint8_t saved[1024];memcpy(saved,card[0],sizeof(saved));setup(0);
+            kui_vmu_restore_run(extracted,0,false,&out,log_line,cancelled,progress);
+            assert(out.status.passed && out.restore_ready && !vmu_writes);
+            kui_vmu_restore_run(extracted,0,true,&out,log_line,cancelled,progress);
+            assert(out.status.passed && vmu_writes==4);
+            unsigned block=card[253][2]|(unsigned)card[253][3]<<8;
+            assert(block<200 && !memcmp(card[block],saved,512));
+            block=card[254][2*block]|(unsigned)card[254][2*block+1]<<8;
+            assert(block<200 && !memcmp(card[block],saved+512,512));
+            return;
+        }
+        assert(!vmu_writes && !source_vmu_writes && reads==before_reads && enumerations==before_enumerations);
+        return;
     }
     free(captured);verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);
     kui_vmu_image_run(catalog.entries[0].path,0,0,0,&out,log_line,cancelled,progress);

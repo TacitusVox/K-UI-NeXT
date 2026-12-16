@@ -410,16 +410,19 @@ static bool verify_card_files(struct session *s,const char *path,const char *sid
     return verify_file(s,sidecar,proof,32,kui_crc32(0,proof,32)) &&
            verify_file(s,path,data,IMAGE_BYTES,le32(proof+12));
 }
-static bool new_folder(struct session *s,char folder[KUI_DEST_JOB_CAP]) {
+static bool new_folder_for(struct session *s,char folder[KUI_DEST_JOB_CAP],char letter,char unit) {
     if(!kui_destination_mkdirs(BACKUP_ROOT,s->log)) return fail(s,"Cannot create VMU backup directory");
     for(unsigned i=1;i<=9999;i++) {
         if(cancelled(s)) return false;
-        snprintf(folder,KUI_DEST_JOB_CAP,"0:%s/%c%u-%04u",BACKUP_ROOT,'A'+s->port,s->unit,i);
+        snprintf(folder,KUI_DEST_JOB_CAP,"0:%s/%c%c-%04u",BACKUP_ROOT,letter,unit,i);
         FRESULT r=f_mkdir(folder);
         if(r==FR_OK) return true;
         if(r!=FR_EXIST) return fail(s,"Cannot create a new VMU backup folder");
     }
     return fail(s,"VMU backup folder numbers are exhausted");
+}
+static bool new_folder(struct session *s,char folder[KUI_DEST_JOB_CAP]) {
+    return new_folder_for(s,folder,(char)('A'+s->port),(char)('0'+s->unit));
 }
 /* A complete raw image includes unallocated and system blocks. Two full scans
  * must agree, in addition to the transport's immediate per-block rereads. */
@@ -586,8 +589,10 @@ static bool backup_path(const char *path,char peer[KUI_VMU_BACKUP_PATH_CAP],cons
     size_t length=strlen(path);
     if(length>=KUI_VMU_BACKUP_PATH_CAP || length<sizeof(prefix)+5 || !extension_is(path+length-4,source_ext)) return false;
     const char *folder=path+sizeof(prefix)-1,*slash=strchr(folder,'/');
-    if(!slash || slash-folder!=7 || path+length-4==slash+1 || folder[0]<'A' || folder[0]>'D' ||
-       folder[1]<'1' || folder[1]>'2' || folder[2]!='-') return false;
+    if(!slash || slash-folder!=7 || path+length-4==slash+1 || folder[2]!='-') return false;
+    bool physical=folder[0]>='A' && folder[0]<='D' && folder[1]>='1' && folder[1]<='2';
+    if(!physical && (strncmp(folder,"VS-",3) ||
+       (strcmp(source_ext,"vms") && strcmp(slash+1,"card.vmd")))) return false;
     for(unsigned i=3;i<7;i++) if(folder[i]<'0' || folder[i]>'9') return false;
     for(const char *p=slash+1;p<path+length-4;p++)
         if(!((*p>='a'&&*p<='z') || (*p>='A'&&*p<='Z') || (*p>='0'&&*p<='9') || *p=='_' || *p=='-')) return false;
@@ -651,6 +656,11 @@ static bool verify_bundle(struct session *s,const char *path,const uint8_t entry
 }
 void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    kui_vmu_backups_focus(page,NULL,out,log,cancel,progress);
+}
+void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup_view *out,
+    kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    bool seeking=focus && *focus;
     if(!out) return;
     pending_preview=PREVIEW_NONE;
     memset(out,0,sizeof(*out));out->page=page;
@@ -695,7 +705,15 @@ void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
             FILINFO proof_info;FRESULT proof_result=is_image?FR_OK:f_stat(peer,&proof_info);
             if(proof_result==FR_NO_FILE || proof_result==FR_NO_PATH) continue; /* Legacy backup: no restore proof. */
             if(proof_result!=FR_OK) {fail(&s,"Cannot inspect backup CRC record");goto done;}
-            if(out->total>=page*KUI_VMU_ROWS && out->count<KUI_VMU_ROWS) {
+            /* Keep just the current page until the imported path is seen.
+             * Continue the scan to count all rows. Never substitute a neighbor. */
+            if(seeking) {
+                if(!(out->total%KUI_VMU_ROWS)) {
+                    out->page=out->total/KUI_VMU_ROWS;out->count=0;
+                }
+                if(!strcmp(path,focus)) seeking=false;
+            }
+            if(out->total>=out->page*KUI_VMU_ROWS && out->count<KUI_VMU_ROWS) {
                 struct kui_vmu_backup_entry *row=&out->entries[out->count++];
                 /* Full validation is performed at preview. A damaged source remains
                  * visible and gets an explicit error rather than disappearing. */
@@ -714,6 +732,8 @@ done:
     if(root_open && f_closedir(&root)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
     if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;}
     if(connected) kui_sd_disconnect();
+    if(ok && seeking) ok=fail(&s,"Saved backup missing. Check SD and refresh.");
+    if(!ok) {out->page=page;out->total=out->count=0;}
     scratch.status.complete=ok;scratch.status.passed=ok;out->status=scratch.status;
     if(progress) progress(&out->status);
 }
@@ -1011,7 +1031,11 @@ static bool image_proof(struct session *s,const char *path,const uint8_t *data) 
     int n=snprintf(proof_path,sizeof(proof_path),"%s.crc",path);
     if(n<0 || n>=(int)sizeof(proof_path)) return fail(s,"VMD checksum path is too long");
     FILINFO info;FRESULT r=f_stat(proof_path,&info);
-    if(r==FR_NO_FILE || r==FR_NO_PATH) return true; /* External raw images need no K-UI sidecar. */
+    if(r==FR_NO_FILE || r==FR_NO_PATH) {
+        /* The reserved virtual recovery folder never contains external VMDs. */
+        static const char prefix[]="0:" BACKUP_ROOT "/VS-";
+        return strncmp(path,prefix,sizeof(prefix)-1u) || fail(s,"Recovery image checksum missing");
+    }
     if(r!=FR_OK) return fail(s,"Cannot inspect VMD checksum record");
     uint8_t proof[32];
     if(!load_exact(s,proof_path,proof,sizeof(proof))) return false;
@@ -1020,6 +1044,53 @@ static bool image_proof(struct session *s,const char *path,const uint8_t *data) 
        le32(proof+28)!=kui_crc32(0,proof,28))
         return fail(s,"VMD image or checksum record is damaged");
     return true;
+}
+static bool image_snapshot(struct session *,const uint8_t *,struct snapshot *);
+int kui_vmu_predelete_archive(const struct kui_vmu_delete_preview *preview,char label[8],
+                              kui_log_fn log,kui_cancel_fn cancel) {
+    if(!label) return KUI_VMU_LIBRARY_ARGUMENT;
+    label[0]=0;
+    if(!preview || !preview->ready) return KUI_VMU_LIBRARY_INVALID;
+    if(!preview->files) return KUI_VMU_LIBRARY_OK;
+    struct kui_vmu_view scratch={0};
+    struct session s={&scratch,log?log:quiet_log,cancel,NULL,NULL,0,0,true};
+    /* Confirm the preview, including journal, save entry and assignments,
+     * before allocating anything. The delete backend checks it again. */
+    struct kui_vmu_delete_preview current;
+    int result=kui_vmu_library_delete_preview(preview->path,preview->identity,
+        preview->whole_card?NULL:preview->save_name,&current,log,cancel);
+    if(result) return result;
+    if(memcmp(&current,preview,sizeof(current))) return KUI_VMU_LIBRARY_INVALID;
+    result=kui_vmu_library_check_allocation(cancel);
+    if(result) return result;
+    uint8_t *data=malloc(IMAGE_BYTES);
+    if(!data) return KUI_VMU_LIBRARY_IO;
+    result=kui_vmu_library_read(preview->path,data,log,cancel);
+    if(result) {free(data);return result;}
+    uint8_t digest[32],proof[32]={0};struct kui_sha256 hash;
+    kui_sha256_init(&hash);kui_sha256_update(&hash,data,IMAGE_BYTES);kui_sha256_digest(&hash,digest);
+    if(memcmp(digest,preview->image_sha256,32)) {free(data);return KUI_VMU_LIBRARY_INVALID;}
+    /* A byte-perfect archive can still be browse-only. Require this build's
+     * actual extraction parser to admit every save before risking the source. */
+    struct snapshot *snap=malloc(sizeof(*snap));
+    if(!snap) {free(data);return KUI_VMU_LIBRARY_IO;}
+    bool usable=image_snapshot(&s,data,snap) && scratch.copy_ready && snap->count==preview->files;
+    free(snap);
+    if(!usable) {free(data);return KUI_VMU_LIBRARY_UNEXTRACTABLE;}
+    char folder[KUI_DEST_JOB_CAP],path[KUI_DEST_PATH_CAP],sidecar[KUI_DEST_PATH_CAP];
+    result=KUI_VMU_LIBRARY_IO;
+    if(!new_folder_for(&s,folder,'V','S')) goto done;
+    snprintf(path,sizeof(path),"%s/card.vmd",folder);
+    snprintf(sidecar,sizeof(sidecar),"%s/card.vmd.crc",folder);
+    memcpy(proof,"KUIVMD1",7);put32(proof+8,IMAGE_BYTES);put32(proof+12,kui_crc32(0,data,IMAGE_BYTES));
+    put32(proof+28,kui_crc32(0,proof,28));
+    if(!save_file(&s,sidecar,proof,sizeof(proof)) || !save_file(&s,path,data,IMAGE_BYTES) ||
+       !verify_card_files(&s,path,sidecar,data,proof) || !image_proof(&s,path,data) || cancelled(&s)) goto done;
+    memcpy(label,strrchr(folder,'/')+1,8);
+    result=KUI_VMU_LIBRARY_OK;
+done:
+    free(data);
+    return scratch.status.stopped?KUI_VMU_LIBRARY_CANCELLED:result;
 }
 static bool image_snapshot(struct session *s,const uint8_t *data,struct snapshot *snap) {
     memset(snap,0,sizeof(*snap));memcpy(snap->root,data+255*BLOCK_BYTES,BLOCK_BYTES);
@@ -1052,7 +1123,9 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
     if(action && (!image_listed.valid || strcmp(path,image_listed.path))) {
         fail(&s,"Browse this VMD image before extracting saves");goto done;
     }
-    if(!collection_image_path(path)) {
+    static const char recovery_root[]="0:" BACKUP_ROOT "/VS-";
+    bool recovery=!strncmp(path,recovery_root,sizeof(recovery_root)-1u);
+    if(!recovery && !collection_image_path(path)) {
         const char *origin=path+sizeof("0:" BACKUP_ROOT "/")-1;
         s.port=(unsigned)(origin[0]-'A');s.unit=(unsigned)(origin[1]-'0');
     }
@@ -1089,7 +1162,8 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
         goto done;
     }
     uint32_t exported[FILES_MAX];
-    char folder[KUI_DEST_JOB_CAP];if(!new_folder(&s,folder)) goto done;
+    char folder[KUI_DEST_JOB_CAP];
+    if(!(recovery?new_folder_for(&s,folder,'V','S'):new_folder(&s,folder))) goto done;
     for(unsigned i=first;i<end;i++) {
         const uint8_t *entry=snap->directory+snap->entries[i]*32;
         unsigned blocks=le16(entry+24),at=le16(entry+2);size_t bytes=blocks*BLOCK_BYTES;

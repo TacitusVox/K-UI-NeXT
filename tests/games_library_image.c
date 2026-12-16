@@ -459,6 +459,9 @@ static void query_check(void) {
     query_page("",&query,&result); /* An edit invalidates the saved-view cache once. */
     unsigned reads=test.block_reads,opens=test.opens,dirs=test.readdirs,stats=test.stats,writes=test.writes;
     strcpy(query.text,"fIlLeR 0");query_page("",&query,&result);assert(result.total==10 && result.count==8 && result.has_more);
+    unsigned previous=123u;
+    assert(kui_games_library_step_query("/Games","",&query,9,false,&previous,log_line,cancel) && !previous);
+    assert(!kui_games_library_step_query("/Games","",&query,0,true,&previous,log_line,cancel) && !previous);
     query.region=KUI_GAMES_REGION_USA;query_page("",&query,&result);assert(!result.total);
     query.text[0]=0;query_page("",&query,&result);assert(result.total==1 && !strcmp(result.entries[0].path,verified.path));
     query.region=KUI_GAMES_REGION_JAPAN;query_page("",&query,&result);assert(result.total==1);
@@ -467,6 +470,8 @@ static void query_check(void) {
     query.region=KUI_GAMES_REGION_ANY;strcpy(query.text,"skies");query.disc=2;query_page("",&query,&result);assert(result.total==2 && result.entries[0].group[0]);
     query_page(group.group,&query,&result);assert(result.count==1 && result.entries[0].disc==2 && strstr(result.entries[0].path,"Disc 2/"));
     unsigned offset=777;assert(kui_games_library_find_query("/Games",group.group,result.entries[0].name,&query,&offset,log_line,cancel) && !offset);
+    assert(kui_games_library_jump_query("/Games",group.group,'D',&query,&offset,log_line,cancel) && !offset);
+    assert(!kui_games_library_jump_query("/Games",group.group,'S',&query,&offset,log_line,cancel));
     kui_games_query_default(&query);assert(kui_games_library_jump_query("/Games","",'V',&query,&offset,log_line,cancel));
     assert(kui_games_library_rows_query("/Games","",offset,KUI_GAMES_VIEW_LIST,&query,&result,log_line,cancel));assert(!strcmp(result.entries[0].path,verified.path));
     assert(!kui_games_library_jump_query("/Games","",'Z',&query,&offset,log_line,cancel));
@@ -478,6 +483,9 @@ static void editor_check(const char *name) {
     struct kui_games_entry selected,group;assert(find("Standalone",&selected) && find("Skies of Arcadia",&group));
     char real_path[KUI_GAMES_FILE_CAP];strcpy(real_path,selected.path);
     struct kui_games_library_edit edit={0},readback;
+    unsigned first_writes=test.writes;
+    assert(kui_games_library_set_edit("/Games","",real_path,&edit,log_line,cancel));
+    assert(first_writes==test.writes);
     if(!strcmp(name,"editor-corrupt")) {
         strcpy(edit.alias,"First complete alias");assert(kui_games_library_set_edit("/Games","",real_path,&edit,log_line,cancel));
         strcpy(edit.alias,"Second complete alias");assert(kui_games_library_set_edit("/Games","",real_path,&edit,log_line,cancel));
@@ -510,7 +518,31 @@ static void editor_check(const char *name) {
     for(unsigned i=0;i<KUI_COVER_SMALL*KUI_COVER_SMALL;i++)assert(pixels[i]==0xf800u);
     opens=test.opens;reads=test.block_reads;memset(pixels,0,KUI_COVER_PIXELS*sizeof(*pixels));
     assert(kui_games_selected_cover(&selected,KUI_COVER_SIZE_SMALL,pixels,&cover,log_line,cancel) && cover.cover);
-    assert(test.opens==opens && test.block_reads==reads && pixels[0]==0xf800u);free(pixels);
+    assert(test.opens==opens && test.block_reads==reads && pixels[0]==0xf800u);
+    /* Same display name and representative image, but automatic member art
+     * is missing, while its set has a red owner assignment. */
+    struct kui_games_entry set=group,member=group;
+    strcpy(set.cover_path,selected.cover_path);member.group[0]=0;
+    for(unsigned view=0;view<KUI_GAMES_VIEW_COUNT;view++) {
+        enum kui_cover_size size=kui_games_view_size(view);
+        for(unsigned first=0;first<=1;first++) {
+            kui_games_covers_content_clear();
+            for(unsigned r=0;r<4;r++) {
+                bool assigned=(r+first)%2!=0;opens=test.opens;reads=test.block_reads;
+                assert(kui_games_selected_cover(assigned?&set:&member,size,pixels,&cover,log_line,cancel));
+                assert(cover.size==size && cover.cover==assigned && (!assigned || pixels[0]==0xf800u));
+                if(r>=2)assert(test.opens==opens && test.block_reads==reads);
+            }
+            struct kui_games_entry changed=set;
+            strcpy(changed.cover_path,"/kui/covers/bad.png");
+            assert(!kui_games_selected_cover(&changed,size,pixels,&cover,log_line,cancel));
+            changed=set;changed.group[0]=0;opens=test.opens;
+            assert(kui_games_selected_cover(&changed,size,pixels,&cover,log_line,cancel) && cover.cover);
+            assert(test.opens>opens);
+        }
+    }
+    free(pixels);
+    puts("EVIDENCE set and member art, negative hits, changed assignment and every layout in both orders");
     strcpy(edit.alias,"Do not publish invalid art");strcpy(edit.cover_path,"/kui/covers/bad.png");
     assert(!kui_games_library_set_edit("/Games","",real_path,&edit,log_line,cancel));
     assert(kui_games_library_get_edit("/Games","",real_path,&readback,log_line) && !strcmp(readback.alias,"AAA Custom Release"));
@@ -638,6 +670,12 @@ static void identity_check(const char *name) {
     assert(!kui_games_library_settings_path(original_path,resolved,log_line));
     clear();assert(find("Moved",&selected) && selected.favorite && !strcmp(selected.title,"Remembered verified game"));
     assert(kui_games_library_settings_path(selected.path,resolved,log_line) && !strcmp(resolved,anchor));
+    edit=(struct kui_games_library_edit){0};
+    assert(kui_games_library_set_edit("/Games","",selected.path,&edit,log_line,cancel));
+    clear();assert(find("Moved",&selected) && selected.favorite && !selected.custom_title);
+    assert(kui_games_library_settings_path(selected.path,resolved,log_line) && !strcmp(resolved,anchor));
+    assert(!kui_games_library_settings_path(original_path,resolved,log_line));
+    puts("EVIDENCE clearing a moved title retained its favorite and settings anchor through reload");
     puts("EVIDENCE explicit whole-image verified move preserved favorite, recent launch, alias, assigned cover and existing launch settings through the stable anchor; real paths stayed current");
 }
 static unsigned read16(const uint8_t *p) {return p[0]|(unsigned)p[1]<<8;}

@@ -74,16 +74,49 @@ workflow on the reported card; it does not establish exact raw-VMD backup,
 which historical bit was correct, or a subsequent in-game reload of every
 imported save. The underlying source of changing read samples remains open.
 
-## Delete and copy write paths
+## Physical save retention
 
-Delete clears the selected directory entry, verifies the directory, frees only
-the selected chain in the FAT, then compares the complete root/FAT/directory
-snapshot. It does not erase the freed payload blocks. Copy/restore writes new
-payload only to selected free blocks, verifies it, then publishes FAT and
-directory changes and compares metadata. A failed copy can leave new bytes in
-still-free blocks; those bytes must nevertheless read consistently later.
-No out-of-range write or deliberate overwrite of unrelated allocated payload
-was found in these application paths.
+The host harness reproduced three ways a previously checked save could
+change before an operation finished. Later SD writes could damage an earlier
+final filename. The source payload could change while the VMU directory
+stayed identical. A destination could claim a block that had been free when
+the transfer started. The manager now checks each of these boundaries.
+
+- **Confirmation.** A refresh, a competing physical preview or an attempted
+  confirmation consumes the previous approval. Delete and selected copy
+  require the displayed page. The device object must still address the
+  selected Maple port and unit.
+- **SD backup.** Each file is checked under its temporary and final names.
+  Save exports also reopen the entire set before and after writing the
+  completion note. Keep all three files per save. The manager checks the
+  original directory bytes, the proof, and the payload length and CRC again.
+  Raw and rebuilt VMD backups publish their proof first. External imports
+  check the final `import.txt` and the restorable save bundle together.
+- **Before a physical change.** The manager rereads the published save with
+  the restore parser and compares every payload byte. Delete and copy also
+  reread the source blocks against the staged bytes and recheck the chain.
+  Copy All checks the full SD batch before the first write and each save
+  again before its turn.
+- **Restore and copy.** The manager checks allocation between data writes,
+  rereads the new bytes and original metadata, then commits the FAT before
+  adding the directory entry. Delete removes the directory entry before
+  freeing the selected FAT chain. It leaves the old payload blocks intact.
+  Both orders check the entire root, FAT and directory between metadata
+  writes and after the last write. The extra physical reads cost time.
+  No console timings have been measured for these changes.
+
+If a metadata write starts and verification fails, keep the SD folder and
+inspect the VMU before any further writes. An interruption can leave
+unreferenced blocks or damaged metadata. K-UI never replays the change or
+attempts automatic repair. The fault tests interrupt restore after its FAT
+write and delete after its directory write. They verify that an immediate
+retry fails and that a fresh preview restores the saved bytes onto a
+different healthy test card. They leave the interrupted card unrepaired.
+
+Even with these checks, Maple cannot identify every replacement card or
+bank. A change during a single transport call, a torn write, or storage
+failure after verification can still cause data loss. Keep independent
+copies of important saves. Use only disposable cards for write acceptance.
 
 ## Remaining SDK write concerns
 

@@ -26,7 +26,7 @@ static bool present(const char *path,bool *exists) {
     FILINFO info;FRESULT r=f_stat(path,&info);*exists=r==FR_OK;
     return r==FR_OK || r==FR_NO_FILE;
 }
-static bool binding(const char *folder,uint8_t result[64]) {
+bool kui_recovery_guard_binding(const char *folder,uint8_t result[64]) {
     struct kui_sha256 hash;kui_sha256_init(&hash);
     /* ASCII case aliases identify the same FAT folder. The actual canonical
      * spelling is retained for all filesystem operations. */
@@ -106,7 +106,7 @@ bool kui_recovery_guard_check(const char *directory,kui_log_fn log) {
 }
 bool kui_recovery_guard_mark(const char *directory,kui_log_fn log) {
     char folder[KUI_DEST_JOB_CAP],final[KUI_DEST_PATH_CAP],part[KUI_DEST_PATH_CAP];uint8_t data[GUARD_BYTES],identity[64],saved[GUARD_BYTES];bool exists=false;
-    if(!paths(directory,folder,final,part) || !binding(folder,identity) || !present(final,&exists))goto failed;
+    if(!paths(directory,folder,final,part) || !kui_recovery_guard_binding(folder,identity) || !present(final,&exists))goto failed;
     if(exists) {
         if(read_marker(final,saved)==MARKER_READ && valid_marker(saved,identity))return true;
         goto failed;
@@ -134,7 +134,7 @@ bool kui_recovery_guard_validate(const char *directory,kui_log_fn log) {
     char folder[KUI_DEST_JOB_CAP],final[KUI_DEST_PATH_CAP],part[KUI_DEST_PATH_CAP];bool a=false,b=false;uint8_t data[GUARD_BYTES],identity[64];
     if(!paths(directory,folder,final,part) || !present(final,&a) || !present(part,&b))return false;
     if(!a && !b)return true;
-    if(!binding(folder,identity))return false;
+    if(!kui_recovery_guard_binding(folder,identity))return false;
     if(a && (read_marker(final,data)!=MARKER_READ || !valid_marker(data,identity))) {
         if(log)log("Saved-read quarantine identity/CRC differs; refusing to clear it");
         return false;

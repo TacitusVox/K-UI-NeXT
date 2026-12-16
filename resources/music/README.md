@@ -62,6 +62,42 @@ retain the original arrangements; the largest is Harbor Lights at 197,444
 bytes. They are not embedded in the runtime binary. The separate
 manifest/generator need not be copied onto the card.
 
+## Why the menu still uses Ogg
+
+For the six 22,050 Hz mono tracks, a native four-bit ADPCM stream could
+shift decoding work from the SH-4 to the AICA. The KOS sound stream API
+provides `snd_stream_start_adpcm`. The tradeoff is more card traffic during
+preload and more retained data for the full playlist.
+
+| Six-track comparison | Ogg Vorbis, shipped | Yamaha ADPCM, host experiment |
+| --- | ---: | ---: |
+| Files on card | 717,978 bytes | 1,832,488 bytes in WAV containers |
+| Files plus retained decoder workspace | 1,111,209 bytes | At least 1,830,017 bytes even with raw data and no decoder workspace |
+| Waveform SNR against original PCM | 26.9–29.4 dB | 33.3–41.4 dB |
+| Additional decoded samples per file | 0 | 8–1,232 from encoder padding |
+
+The raw ADPCM lower bound is the sum of each track's frame count divided
+by two and rounded up. The full playlist needs at least 718,808 extra
+bytes by this measure. Stream buffers, the temporary validation arena and
+other audio resources are outside this comparison. A single short ADPCM
+track could use less RAM if the Vorbis workspace could be released.
+
+To reproduce the host comparison, regenerate the six PCM files with
+`tools/generate_menu_music.py --directory build/music-comparison` and check
+their SHA-256 digests against the manifest. Run `build/music-asset-check`
+with matching Ogg/WAV pairs. For ADPCM, use FFmpeg 7.1.6 with
+`-i source.wav -c:a adpcm_yamaha test.wav` and decode with
+`-i test.wav -f s16le decoded.pcm`. Count the extra samples, then compare
+only the original number of samples using the same signal-to-noise
+calculation as the asset check. Waveform SNR alone cannot predict perceived
+quality. This host experiment did not measure console CPU time.
+
+Keep the shipped Ogg loops pending a hardware comparison of decode time,
+underruns and navigation latency during concurrent SD activity. Any ADPCM
+trial needs exact loop lengths, including the odd sample count in Midnight
+Vector, and must check the AICA predictor state at each wrap. Preserve custom
+Ogg and PCM playback and the existing audio service interval.
+
 ## Independent player
 
 The shared background player accepts PCM16 WAV and Ogg Vorbis files, mono or

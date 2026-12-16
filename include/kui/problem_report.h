@@ -11,6 +11,7 @@ struct kui_problem_report_view {
     struct kui_app_status status;
     char path[KUI_PROBLEM_REPORT_PATH_CAP];
     unsigned files,unavailable;
+    bool screenshot_requested,screenshot_included; /* Confirmed export only, independent of the next request. */
     uint64_t bytes;
 };
 /* Sole storage worker, mounted volume. log_data is a frozen session log.

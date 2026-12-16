@@ -951,7 +951,7 @@ int main(int argc,char **argv) {
             snprintf(shell.backups.entries[i].name,16,"SAVE_%02u",i);
             snprintf(shell.backups.entries[i].folder,16,"v%04u",i+1);
         }
-        shell.backup_selected=2;strcpy(shell.restore_name,"MDK2_SAVE");shell.restore_bytes=4096;
+        shell.backup_selected=2;strcpy(shell.restore_name,"MDK2_SAVE");shell.restore_bytes=4096;shell.restore_free_blocks=139;
         strcpy(shell.backups.status.message,"Select a backup, then choose the target VMU.");
         shell.confirm_vmu_restore=!strcmp(argv[1],"vmu-restore-confirm");
     } else if(!strcmp(argv[1],"crc-scan")) {
@@ -987,7 +987,8 @@ int main(int argc,char **argv) {
         strcpy(u->running,"0123456789ab");strcpy(u->selected,"0123456789ab");strcpy(u->previous,"abcdef012345");
         for(unsigned i=0;i<u->count;i++) {
             snprintf(u->rows[i].name,sizeof(u->rows[i].name),"K-UI-%s-%012u.kup",i&1u?"testing":"stable",i+123u);
-            snprintf(u->rows[i].path,sizeof(u->rows[i].path),"0:/KUI/updates/%s",u->rows[i].name);
+            char filename[sizeof(u->rows[i].name)];strcpy(filename,u->rows[i].name);
+            snprintf(u->rows[i].path,sizeof(u->rows[i].path),"0:/KUI/updates/%s",filename);
             u->rows[i].bytes=(uint64_t)(12u+i)*1048576u+i*1011u;
         }
         shell.update_selected=3u;
@@ -1479,7 +1480,7 @@ int main(int argc,char **argv) {
         for(unsigned i=0;i<8;i++) {shell.vmu_history.entries[i].sequence=24u-i;shell.vmu_history.entries[i].timestamp_seconds=1793664000u-i*3600u;strcpy(shell.vmu_history.entries[i].label,i==0?"After return":"Before launch");}
         strcpy(shell.vmu_history.notice,"8 verified checkpoints. Current card stays available.");shell.confirm_vmu_history_restore=!strcmp(argv[1],"medium-restore");
     } else if(!strcmp(argv[1],"medium-browser")) {
-        shell.page=KUI_SHELL_BROWSER;view.busy=true;shell.browser.state=KUI_BROWSER_READY;strcpy(shell.browser.url,"http://192.168.1.10:8080/");strcpy(shell.browser.message,"Ready for downloads");strcpy(shell.browser.adapter,"W5500 Ethernet");shell.browser.requests=18;shell.browser.downloads=4;
+        shell.page=KUI_SHELL_BROWSER;view.busy=true;shell.browser.state=KUI_BROWSER_READY;shell.browser.link=true;strcpy(shell.browser.url,"http://192.168.1.10:8080/");strcpy(shell.browser.message,"Ready for downloads");strcpy(shell.browser.adapter,"W5500 Ethernet");shell.browser.requests=18;shell.browser.downloads=4;
     } else if(!strcmp(argv[1],"medium-report")) {
         shell.page=KUI_SHELL_REPORT;shell.problem_report.status.complete=shell.problem_report.status.passed=true;strcpy(shell.problem_report.status.message,"Verified problem report saved");strcpy(shell.problem_report.path,"0:/KUI/reports/support/report-0001");
     } else if(!strcmp(argv[1],"medium-profile")) {

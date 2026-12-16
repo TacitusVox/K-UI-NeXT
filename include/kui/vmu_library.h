@@ -13,7 +13,7 @@ enum kui_vmu_library_result {
     KUI_VMU_LIBRARY_OK=0, KUI_VMU_LIBRARY_ARGUMENT=-1,
     KUI_VMU_LIBRARY_IO=-2, KUI_VMU_LIBRARY_INVALID=-3,
     KUI_VMU_LIBRARY_CANCELLED=-4,
-    KUI_VMU_LIBRARY_UNCERTAIN=-5
+    KUI_VMU_LIBRARY_UNCERTAIN=-5, KUI_VMU_LIBRARY_UNEXTRACTABLE=-6
 };
 bool kui_vmu_library_path(const char *path);
 /* Admits only this page's cards. Optional game titles come from one bounded
@@ -59,10 +59,19 @@ int kui_vmu_library_delete_preview(const char *path,const uint8_t expected_ident
  * Stop is deferred once reference or namespace commit begins. UNCERTAIN means
  * a storage failure may have changed references or left quarantined files;
  * never automatically retry or roll back. */
+/* Nonempty sources require the matching, verified VS folder throughout
+ * staging and publication. Never retire an unprotected original. */
 int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
-    const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel);
+    const struct kui_vmu_game_candidates_storage *storage,const char backup[8],kui_log_fn log,kui_cancel_fn cancel);
+/* SD already mounted. Archive a nonempty card's effective image separately
+ * from its assignments. On success, folder identifies the new backup. */
+int kui_vmu_predelete_archive(const struct kui_vmu_delete_preview *,char folder[8],
+    kui_log_fn,kui_cancel_fn);
 int kui_vmu_library_describe(const char *path,const uint8_t expected_identity[16],
     struct kui_vmu_backup_entry *out,kui_log_fn log,kui_cancel_fn cancel);
+/* An exact import path can select a page during the normal read-only scan. */
+void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup_view *out,
+    kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
 /* The caller holds a mounted SD volume. Include import.txt in the same
  * publication and final verification as the restorable bundle. */
 bool kui_vmu_import_publish_record(const uint8_t entry[32],const uint8_t *data,size_t length,

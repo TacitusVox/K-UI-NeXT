@@ -31,6 +31,7 @@ int main(void) {
     assert(!strcmp(kui_system_startup_name(KUI_STARTUP_VMU),"VMU tools"));
     assert(!strcmp(kui_system_startup_name(KUI_STARTUP_MUSIC),"Music"));
     assert(!strcmp(kui_system_startup_name(KUI_STARTUP_DIAGNOSTICS),"Diagnostics"));
+    assert(KUI_STARTUP_GAMES==5 && !strcmp(kui_system_startup_name(KUI_STARTUP_GAMES),"Games"));
     assert(!strcmp(kui_system_startup_name(KUI_STARTUP_APP_COUNT),"Invalid"));
     /* Independent Python struct.pack/zlib fixtures: same defaults in all three
      * formats. New fields are defaults when reading the older record. */
@@ -64,6 +65,8 @@ int main(void) {
             crc(record);rejects(record,KUI_SYSTEM_SETTINGS_RECORD_SIZE);
         }
     }
+    memcpy(record,fixtures[2],KUI_SYSTEM_SETTINGS_RECORD_SIZE);
+    record[27]=KUI_STARTUP_GAMES;crc(record);rejects(record,KUI_SYSTEM_SETTINGS_RECORD_SIZE);
     const uint64_t sequences[]={1,0x0807060504030201ull,UINT64_MAX};
     for(unsigned mode=0;mode<KUI_VIDEO_MODE_COUNT;mode++) for(unsigned flags=0;flags<8;flags++)
         for(unsigned app=0;app<KUI_STARTUP_APP_COUNT;app++) for(unsigned volume=0;volume<=100;volume++)

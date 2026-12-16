@@ -31,6 +31,9 @@ bool kui_games_storage_release(void);
 bool kui_games_storage_active(void);
 /* Identifies this live mount; zero after release or a foreign mount. */
 uint64_t kui_games_storage_session(void);
+/* Stable identity of the currently mounted FAT32/exFAT volume. Reads the
+ * boot sector. Use only on a worker after a successful mount. */
+bool kui_games_storage_identity(uint8_t out[32]);
 /* Jobs finished on an open session, so the worker can time an idle one out. */
 unsigned kui_games_storage_jobs(void);
 /* Cover and title lookups search the flat KUI/covers folder; FatFs rereads

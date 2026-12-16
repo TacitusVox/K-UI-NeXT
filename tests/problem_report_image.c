@@ -234,6 +234,7 @@ static void host_export(const char *folder_path,const char *name,const void *dat
 }
 static void check_report(const struct kui_problem_report_view *view,bool screenshot,bool save_host) {
     assert(view->status.complete && view->status.passed && !view->status.errors && !view->status.stopped);
+    assert(view->screenshot_requested==screenshot && view->screenshot_included==screenshot);
     assert(view->files==(screenshot?7u:6u) && view->unavailable==0u && exists(view->path));
     compare_file(view->path,"session-log.txt",long_log,sizeof(long_log));
     compare_file(view->path,"last-launch-a.txt",originals[4].bytes,originals[4].size);
@@ -300,6 +301,7 @@ static void failures(BYTE fmt,BYTE expected,const char *label) {
     for(unsigned i=0;i<sizeof(cases)/sizeof(cases[0]);i++) {
         format(fmt,expected);seed();struct kui_problem_report_view view;
         activate(cases[i]);assert(!export(true,&view));active=false;
+        assert(!view.screenshot_included);
         assert(injected && !open_count && !view.path[0] && !view.status.passed && view.status.complete);
         assert(view.status.stopped==cancelled && view.status.errors==(cancelled?0u:1u));
         bool published=!strcmp(cases[i],"uncertain-rename") || !strcmp(cases[i],"cancel-after-rename");
@@ -315,6 +317,7 @@ static void missing_and_invalid(BYTE fmt,BYTE expected,const char *label) {
     format_name=label;format(fmt,expected);struct kui_problem_report_view view;
     const struct kui_problem_report_options options={true};activate("none");
     assert(kui_problem_report_export_mounted(&options,"3.0.0","aabbccddeeff",NULL,0,&view,log_line,cancel));active=false;
+    assert(view.screenshot_requested && !view.screenshot_included);
     assert(view.files==3u && view.unavailable==4u && !open_count);
     compare_file(view.path,"session-log.txt","No session log was available.\n",30u);
     activate("none");cancelled=true;assert(!export(false,&view));active=false;

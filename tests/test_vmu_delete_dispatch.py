@@ -43,9 +43,19 @@ static unsigned previews,commits,mounts,releases,depth;
 static int lock;
 static bool mount_fail,close_fail,pin_fail,cancelled;
 static bool snapshot_source,swap_during_preview,swap_during_commit,pin_fail_during_commit;
-static int backend_result;
-static struct kui_volume volume={.start=2048,.count=900000};
+static int backend_result,archive_result;
+static unsigned archived;
 static struct kui_vmu_sd_identity current_sd;
+static bool swap_during_archive;
+int kui_vmu_predelete_archive(const struct kui_vmu_delete_preview *token,char folder[8],
+        kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;(void)cancel;assert(token->ready && !commits);
+    ++archived;if(swap_during_archive) ++current_sd.cid[0];
+    if(!archive_result) strcpy(folder,"VS-0009");
+    return archive_result;
+}
+static struct kui_volume volume={.start=2048,.count=900000};
+
 static void mutex_lock(int *p) {(void)p;assert(!depth);depth=1;}
 static void mutex_unlock(int *p) {(void)p;assert(depth==1);depth=0;}
 static void kui_sd_set_params(unsigned transport,bool crc) {assert(transport==KUI_STORAGE_AUTO && crc);}
@@ -72,8 +82,9 @@ int kui_vmu_library_delete_preview(const char *path,const uint8_t id[16],const c
     return backend_result;
 }
 int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *token,
-    const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel) {
+    const struct kui_vmu_game_candidates_storage *storage,const char backup[8],kui_log_fn log,kui_cancel_fn cancel) {
     (void)log;assert(!depth && cancel==kui_cancelled && token==&vmu_virtual_preview && token->ready);++commits;
+    assert(!strcmp(backup,"VS-0009"));
     assert(storage->cid[0]==42 && storage->card_sectors==1000000 && storage->high_capacity==1);
     assert(storage->partition_first==2048 && storage->partition_end==902048);
     if(swap_during_commit) ++current_sd.cid[0];
@@ -88,6 +99,7 @@ static void reset(void) {
     strcpy(vmu_virtual_request_pending.path,"0:/KUI/vmu-test/p0012/card.vmd");
     vmu_virtual_request_pending.identity[0]=12;strcpy(vmu_virtual_request_pending.save_name,"EXACTSAVE");
     vmu_virtual_request_generation=7;vmu_virtual_generation=0;
+    archived=0;archive_result=0;swap_during_archive=false;
     previews=commits=mounts=releases=0;mount_fail=close_fail=pin_fail=cancelled=false;backend_result=0;
     snapshot_source=swap_during_preview=swap_during_commit=pin_fail_during_commit=false;
     memset(&current_sd,0,sizeof(current_sd));current_sd.cid[0]=42;current_sd.sectors=1000000;current_sd.high_capacity=true;
@@ -103,12 +115,13 @@ int main(void) {
     assert(worker_action(KUI_SHELL_VMU_CARD_LOAD)==125);
     assert(worker_action(KUI_SHELL_VMU_DELETE_COMMIT)==38); /* Physical route preserved. */
     reset();vmu_virtual_delete_work(false);
-    assert(previews==1 && !commits && mounts==1 && releases==1);
+    assert(previews==1 && !commits && !archived && mounts==1 && releases==1);
     assert(vmu_virtual_ready && !vmu_virtual_committed && vmu_virtual_users==3);
     assert(vmu_virtual_preview_storage_valid && vmu_virtual_preview_storage.cid[0]==42);
     assert(vmu_virtual_result_generation==7 && vmu_virtual_status.passed);
     ++vmu_virtual_request_generation;vmu_virtual_delete_work(true);
     assert(commits==1 && !vmu_virtual_preview.ready && !vmu_virtual_ready && vmu_virtual_committed);
+    assert(archived==1 && strstr(vmu_virtual_status.message,"VS-0009"));
     assert(!vmu_virtual_preview_storage_valid);
     assert(vmu_virtual_result_generation==8 && vmu_virtual_status.passed);
     vmu_virtual_delete_work(true);assert(commits==1 && vmu_virtual_status.errors); /* One use. */
@@ -139,6 +152,18 @@ int main(void) {
         vmu_virtual_delete_work(true);
         assert(!commits && vmu_virtual_status.errors && !vmu_virtual_preview.ready && !vmu_virtual_preview_storage_valid);
     }
+    for(unsigned i=0;i<4;i++) {
+        reset();vmu_virtual_delete_work(false);
+        if(i==3) archive_result=KUI_VMU_LIBRARY_UNEXTRACTABLE;
+        if(i==0) archive_result=KUI_VMU_LIBRARY_IO;
+        if(i==1) swap_during_archive=true;
+        if(i==2) archive_result=KUI_VMU_LIBRARY_CANCELLED;
+        vmu_virtual_delete_work(true);
+        assert(!commits && archived==1 && !vmu_virtual_status.passed && !vmu_virtual_preview.ready);
+        assert(vmu_virtual_status.stopped==(i==2));
+        if(i==3) assert(strstr(vmu_virtual_status.message,"cannot be extracted"));
+        vmu_virtual_delete_work(true);assert(!commits && archived==1);
+    }
     reset();pin_fail=true;vmu_virtual_delete_work(false);
     assert(!previews && !commits && !vmu_virtual_ready && !vmu_virtual_preview_storage_valid);
     reset();swap_during_preview=true;vmu_virtual_delete_work(false);
@@ -148,6 +173,7 @@ int main(void) {
         swap_during_commit=failure==0;pin_fail_during_commit=failure==1;
         vmu_virtual_delete_work(true);
         assert(commits==1 && vmu_virtual_status.errors && !vmu_virtual_status.passed);
+        assert(strstr(vmu_virtual_status.message,"VS-0009"));
         assert(strstr(vmu_virtual_status.message,"uncertain") && !vmu_virtual_preview.ready && !vmu_virtual_preview_storage_valid);
     }
     reset();mount_fail=true;vmu_virtual_delete_work(false);

@@ -2,6 +2,9 @@
 #include "kui/games_storage.h"
 #include "platform.h"
 #include "kui/media.h"
+#include "kui/hash.h"
+#include "kui/storage.h"
+#include "diskio.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -71,3 +74,23 @@ void kui_games_storage_hold(bool hold) {held=hold;}
 bool kui_games_storage_active(void) {return open_session;}
 uint64_t kui_games_storage_session(void) {return open_session && fs.fs_type?mount_serial:0;}
 unsigned kui_games_storage_jobs(void) {return jobs;}
+
+static void put32(uint8_t *p,uint32_t n) {for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(n>>(8*i));}
+/* Bind display data to the mounted filesystem's stable BPB identity. The
+ * transport's mounted view is already partition-bounded by diskio.c. Avoid
+ * exFAT's mutable volume flags/percent-in-use and FAT32's free-space hints.
+ * This is a consistency fence, not detection of arbitrary host-side edits. */
+bool kui_games_storage_identity(uint8_t out[32]) {
+    const struct kui_volume *volume=kui_media_volume();uint8_t boot[512];
+    if(!volume || !volume->count || disk_read(0,boot,0,1)!=RES_OK)return false;
+    memset(out,0,32);put32(out,kui_storage_active());put32(out+4,volume->start);put32(out+8,volume->count);
+    if(!memcmp(boot+3,"EXFAT   ",8)) {
+        put32(out+12,2);memcpy(out+16,boot+100,4); /* serial */
+        put32(out+20,kui_crc32(0,boot+64,36)); /* offsets/length/FAT/heap/root */
+        memcpy(out+24,boot+108,4); /* sector/cluster shifts/FAT count/drive */
+    } else if(!memcmp(boot+82,"FAT32   ",8)) {
+        put32(out+12,1);memcpy(out+16,boot+67,4);
+        put32(out+20,kui_crc32(0,boot+11,53)); /* BPB through FSInfo/backups */
+    } else return false;
+    put32(out+28,kui_crc32(0,out,28));return true;
+}

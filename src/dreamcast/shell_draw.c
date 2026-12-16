@@ -217,6 +217,16 @@ static const char *media_controls(const struct kui_shell *s,bool busy) {
         "Y Scan details   X Read manual   A/B Back":"Y Scan details   A/B Back";
     return s->games_media_readable?"X Read manual   A/B Back":"A/B Back";
 }
+static bool system_opens(unsigned row) {
+    return row==6 || row==7 || row==9 || row>=11;
+}
+static const char *system_hint(const struct kui_shell *s) {
+    bool dirty=kui_shell_system_dirty(s);
+    if(s->system_selected==7)return dirty?"A Review defaults   B Discard changes":"A Review defaults   B Back";
+    if(system_opens(s->system_selected))return dirty?"A Open   B Discard changes":"A Open   B Back";
+    if(s->system_draft.video_mode!=s->system_saved.video_mode)return "A Preview video   B Discard changes";
+    return dirty?"A Save   B Discard changes":"A Save   B Back";
+}
 static void footer(struct paint *p, const struct kui_shell *s,
         const struct kui_shell_view *v) {
     rule(p,416);
@@ -233,6 +243,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
             s->page==KUI_SHELL_WIFI && s->wifi.firmware_committing?"Finishing update; keep the console powered on":
             song_page?"B Stop safely   L/R Songs":s->page==KUI_SHELL_FTP || s->page==KUI_SHELL_BROWSER?"B Stop the server":"B Stop safely") :
         s->confirm_gd_boot ? "A Exit to BIOS   B Cancel" :
+        s->confirm_recent ? "A Verify this folder   B Cancel" :
         s->confirm_quick_resume ? "A Quick resume   B Cancel" :
         s->confirm_new ? "A Start capture   B Cancel" :
         s->confirm_clock ? "A Set clock   B Cancel" :
@@ -278,21 +289,23 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_GD_OPTIONS ? "D-pad Select   A Change   X Reload   B GD Play" :
         s->page==KUI_SHELL_HOME ? "D-pad Select   A Open   Y Volume   L/R Songs" :
         s->page==KUI_SHELL_DISC_TOOLS ? "D-pad Select   A Open   B Home" :
-        s->page==KUI_SHELL_CONTROLS ? "A Save   X Normal controls   B Settings" :
+        s->page==KUI_SHELL_CONTROLS ? (s->system_draft.video_mode!=s->system_saved.video_mode?
+            "A Preview video   B Settings":"A Save   B Settings") :
         s->page==KUI_SHELL_GAMES_QUERY ? "D-pad Choose/change   A Edit/apply   B Library options" :
         s->page==KUI_SHELL_GAMES_EDIT ? "A Edit/Save   X Reload   B Library options" :
-        s->page==KUI_SHELL_VMU_HISTORY ? "A Restore  X Export  Y Refresh  START Create  B Back" :
+        s->page==KUI_SHELL_VMU_HISTORY ? (s->vmu_history.known?"A Restore   B Back   Y Refresh":
+            "Y Refresh   B Back") :
         s->page==KUI_SHELL_REPORT ? "A Export   X Screenshot   Y SD browser   B Diagnostics" :
-        s->page==KUI_SHELL_BROWSER ? "A Start server   B Network" :
+        s->page==KUI_SHELL_BROWSER ? (s->browser_from_report?"A Start server   B Report":"A Start server   B Network") :
         s->page==KUI_SHELL_NETWORK && s->network_selected>=5u ? "A Run again   X Test network   B Network menu" :
-        s->page==KUI_SHELL_SETTINGS ? "A Save / Open   B Back / discard" :
+        s->page==KUI_SHELL_SETTINGS ? system_hint(s) :
         s->page==KUI_SHELL_RIPPER_SETTINGS ? "A Save   B Back / discard" :
         s->page==KUI_SHELL_CLOCK ? "A Set clock   X Reload   B Settings" :
         s->page==KUI_SHELL_CRC_SCAN && s->scan_return==KUI_SHELL_DISC_TOOLS ? "A Verify saved dump   B Disc tools" :
-        s->page==KUI_SHELL_CRC_SCAN ? (s->recovery_operation==4u?"A Start new copy   B Advanced":s->recovery_operation==1u || s->recovery_operation==3u?
-            "A Repair / Resume   B Advanced":s->recovery_operation==2u?
+        s->page==KUI_SHELL_CRC_SCAN ? (s->recovery_operation==KUI_PICK_NEW_COPY?"A Start new copy   B Advanced":s->recovery_operation==KUI_PICK_RESUME_COPY || s->recovery_operation==KUI_PICK_IN_PLACE?
+            "A Repair / Resume   B Advanced":s->recovery_operation==KUI_PICK_REREAD?
             "A Reread again   B Advanced":"A Scan again   B Advanced") :
-        s->page==KUI_SHELL_VMU_TOOLS ? "D-pad Select   A Open / Toggle   X Reload   B Home" :
+        s->page==KUI_SHELL_VMU_TOOLS ? "A Open / Toggle   B Home   X Reload" :
         s->page==KUI_SHELL_GAMES_VMU_CARD ? (s->games_vmu_disc?
             (s->games_vmu_loading?"B Stop":!s->games_vmu_info.known?"B Back":
              s->games_vmu_info.candidates_sequence?"A Boot   X Set default   Y Always ask   B Back":"A Boot   B Back"):
@@ -317,7 +330,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
             "A Import   L/R Slot   Y Card   START Match saves   X Reset   B Tools") :
         s->page==KUI_SHELL_VMU_ACTIONS ? "A Open   B VMU   LEFT/RIGHT Copy target" :
         s->page==KUI_SHELL_VMU_IMAGE ? (s->vmu_image_collection?"UP/DOWN Scroll   B Card   START Page":"UP/DOWN Scroll   B SD backups   START Page") :
-        s->page==KUI_SHELL_VMU_COLLECTION ? "A Open   X Actions   Y Refresh   B Back   START Page" :
+        s->page==KUI_SHELL_VMU_COLLECTION ? "A Open   B Back   START Page" :
         s->page==KUI_SHELL_VMU_CARD ? (s->vmu_card_details?"B Card":s->vmu_card_return==KUI_SHELL_GAMES_VMU_CARD?
             "D-pad Select   A Open   Y Details   B Matching cards":"D-pad Select   A Open   Y Details   B Virtual VMUs") :
         s->page==KUI_SHELL_VMU_IMPORT ? (s->confirm_vmu_import?"A Stage SD backup   B SD backups":
@@ -327,19 +340,26 @@ static void footer(struct paint *p, const struct kui_shell *s,
             "D-pad Select   A Start / Open   B Disc tools") :
         s->page==KUI_SHELL_SALVAGE_OPTIONS ? "UP/DOWN Select   A Change / Open   B Recovery" :
         s->page==KUI_SHELL_SALVAGE_DRIVE ? "D-pad Select   A Run / Open   B Recovery" :
-        s->page==KUI_SHELL_SYSTEM_TOOLS ? "D-pad Select   A Open   B Settings" :
-        s->page==KUI_SHELL_VMU_RESTORE ? "UP/DOWN Scroll   B Back   LEFT/RIGHT Target   START Page" :
+        s->page==KUI_SHELL_SYSTEM_TOOLS ? (s->system_detail_page?"UP/DOWN Scroll   B System tools":
+            "D-pad Select   A Open   B Settings") :
+        s->page==KUI_SHELL_VMU_RESTORE ? (s->backup_selected<s->backups.count && s->backups.entries[s->backup_selected].path[0]?
+            "A Open / check   B Back   LEFT/RIGHT Target":"B Back   LEFT/RIGHT Target") :
         s->page==KUI_SHELL_DESTINATION ? "B Parent   START Cancel   LEFT/RIGHT Page" :
         s->page==KUI_SHELL_KEYBOARD ? "A Key   X Backspace   Y Shift   B Cancel" :
         s->page==KUI_SHELL_ADVANCED ? (s->capture_network && s->advanced_selected==KUI_SHELL_RIPPER_TOOL_JOB?
             "D-pad Select   B Ripper":"D-pad Select   A Open   B Ripper") :
         s->page==KUI_SHELL_RIPPER ? (kui_shell_capture_job(s)[0]?"LEFT Automatic job   START Advanced   L/R Songs   B Disc tools":
             "B Disc tools   START Advanced   L/R Songs") :
-        s->page==KUI_SHELL_VMU ? "A Open   X Actions   LEFT/RIGHT VMU   R Backups   B Tools" :
+        s->page==KUI_SHELL_VMU ? (s->vmu.present && s->vmu.count?
+            "A Open   B Tools   X Actions   R Backups   LEFT/RIGHT VMU":
+            "A Refresh   B Tools   R Backups   LEFT/RIGHT VMU") :
+        s->page==KUI_SHELL_GAMES && s->games_scanning ? (s->games_scan_details?
+            (s->games_scan_retryable?"X Retry matching games   B Results":"B Results"):
+            s->games_scan_count?"A Failed items   B Return to games":"B Return to games") :
         s->page==KUI_SHELL_GAMES ? (s->games_selected<s->games_listing.count &&
             s->games_listing.entries[s->games_selected].favorite?
-            "A Open   X Unfavorite   Y Tabs   L/R Letter   START Options   B Back":
-            "A Open   X Favorite   Y Tabs   L/R Letter   START Options   B Back") :
+            "A Open   B Back   X Unfavorite   Y Tabs   L/R Letter   START Options":
+            "A Open   B Back   X Favorite   Y Tabs   L/R Letter   START Options") :
         s->page==KUI_SHELL_GAMES_VARIANTS ? "D-pad Select   A Inspect   B Games" :
         s->page==KUI_SHELL_GAMES_DETAIL ? (kui_shell_games_retail_ready(s)?
             (s->games_from_files?"A Launch   Y Options   B Files":kui_shell_games_variant_label(s)?
@@ -367,7 +387,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
             "D-pad Select/change   A Open   B Diagnostics") :
         s->page==KUI_SHELL_SCI_ASYNC_PROBE ? "A Quick   X 60s stress   Y With screen   R Speed   B Back" :
         s->page==KUI_SHELL_STORAGE_TEST_HISTORY ? "A View   Y Baseline   X Refresh   B Back" :
-        s->page==KUI_SHELL_WIFI ? (s->wifi.found?"A Join   X Scan   Y Forget   START Update   B Network":"X Look again   B Network") :
+        s->page==KUI_SHELL_WIFI ? (s->wifi.found?"A Join   B Network   X Scan   Y Forget   START Update":"X Look again   B Network") :
         s->page==KUI_SHELL_GAMES_MEDIA ? media_controls(s,v->busy) :
         s->page==KUI_SHELL_GAMES_ADVANCED ? (s->games_advanced_selected==6u?
             "LEFT/RIGHT Layout   A Next and open   B Games":s->games_advanced_selected==KUI_GAMES_OPTION_ART_SOURCE?
@@ -447,26 +467,63 @@ static void home(struct paint *p, const struct kui_shell *s,const struct kui_she
     } else label(p,264,144,CYAN,chosen->category);
     panel(p,264,172,344,140,PANEL);
     art(p,372,178,128,128,art_pack(KUI_ART_ICONS_OFFSET+(size_t)chosen->art*128u*128u));
-    for(unsigned i=0;i<3;i++) label(p,264,326+i*19,MUTED,chosen->details[i]);
+    const char *detail[3]={chosen->details[0],chosen->details[1],chosen->details[2]};
+    char outcome[48];
+    if(chosen->page==KUI_SHELL_GAMES && s->games_selected<s->games_listing.count &&
+       s->games_selected<KUI_GAMES_ROWS) {
+        const struct kui_games_entry *row=&s->games_listing.entries[s->games_selected];
+        if(!row->disabled && (row->title[0] || row->name[0])) {
+            detail[1]="Last highlighted";
+            detail[2]=row->title[0]?row->title:row->name;
+        }
+    } else if(chosen->page==KUI_SHELL_DISC_TOOLS && v->outcome!=KUI_SHELL_OUTCOME_NONE) {
+        const char *job=v->capture_mode==KUI_CAPTURE_VERIFY?"Verify":v->capture_mode==KUI_CAPTURE_RESUME?"Resume":"Copy";
+        const char *state=v->outcome==KUI_SHELL_OUTCOME_COMPLETE?"complete":
+            v->outcome==KUI_SHELL_OUTCOME_STOPPED?"stopped":"failed";
+        snprintf(outcome,sizeof(outcome),"Last job   %s %s",job,state);
+        detail[2]=outcome;
+    } else if(chosen->page==KUI_SHELL_NETWORK && v->network.adapter[0]) {
+        detail[0]="Last known network";
+        detail[1]=v->network.adapter;detail[2]=v->network.link;
+    }
+    for(unsigned i=0;i<3;i++) words(p,264,326+i*19,605,MUTED,detail[i],false);
     panel(p,264,382,344,28,CYAN);
     label(p,382,388,NAVY,"A  Open app");
 }
 static void disc_tools(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
+    if(s->confirm_recent) {
+        title(p,40,108,"Verify last local dump");
+        label(p,40,146,MUTED,"Saved title");
+        words(p,40,170,600,WHITE,s->recent_title[0]?s->recent_title:"Untitled disc",false);
+        label(p,40,208,MUTED,"Exact folder");
+        path_words(p,40,232,600,CYAN,s->recent_job);
+        label(p,40,274,s->recent_verify==KUI_SHELL_OUTCOME_COMPLETE?GREEN:AMBER,
+            s->recent_verify==KUI_SHELL_OUTCOME_COMPLETE?"Last verification passed":
+            s->recent_verify==KUI_SHELL_OUTCOME_STOPPED?"Last verification stopped":
+            s->recent_verify==KUI_SHELL_OUTCOME_FAILED?"Last verification failed":
+            "No full readback yet");
+        label(p,40,324,WHITE,s->recent_receipt.cd?"Insert the matching single-session CD.":"Insert the matching GD-ROM.");
+        label(p,40,352,MUTED,"Checks the card and checkpoint before reading tracks.");
+        label(p,40,380,MUTED,"The dump and normal job selection stay unchanged.");
+        return;
+    }
     title(p,40,108,"Disc tools");
     char inserted[160];snprintf(inserted,sizeof(inserted),"Inserted: %s",
         v->inserted_title&&v->inserted_title[0]?v->inserted_title:"No disc detected");
     label(p,40,140,CYAN,inserted);
-    const char *names[]={"Copy a disc","Recover a damaged disc","Verify a saved dump","Play inserted disc"};
+    const char *names[]={"Copy a disc","Recover a damaged disc","Verify a saved dump","Play inserted disc","Verify last local dump"};
     const char *details[]={"Make a normal copy, or resume one already started.",
         "Keep readable data and work on damaged sectors.",
         "Check an existing dump saved on the SD card.",
-        "Leave K-UI and boot the disc through the console BIOS."};
-    for(unsigned i=0;i<4;i++) {
-        unsigned y=164+i*58;panel(p,32,y,576,52,i==s->disc_tools_selected?SELECTED:PANEL);
+        "Leave K-UI and boot the disc through the console BIOS.",
+        s->recent_title[0]?s->recent_title:"Review this session's last completed dump."};
+    bool recent=kui_shell_can_verify_recent(s);
+    for(unsigned i=0;i<(recent?5u:4u);i++) {
+        unsigned y=164+i*(recent?50:58);panel(p,32,y,576,recent?47:52,i==s->disc_tools_selected?SELECTED:PANEL);
         label(p,48,y+7,i==s->disc_tools_selected?WHITE:CYAN,names[i]);
-        label(p,48,y+29,MUTED,details[i]);
+        words(p,48,y+(recent?26:29),600,MUTED,details[i],false);
     }
-    label(p,40,396,MUTED,"Choose what you want to do with the disc or saved copy.");
+    if(!recent) label(p,40,396,MUTED,"Choose what you want to do with the disc or saved copy.");
 }
 static void memory(struct paint *p, unsigned y, const struct kui_shell_view *v) {
     char text[73];
@@ -566,7 +623,9 @@ static void ripper(struct paint *p, const struct kui_shell *s,
         (v->inserted_title&&v->inserted_title[0]?v->inserted_title:"No disc detected"));
     label(p,40,136,CYAN,title_line);
     char destination[160];
-    if(kui_shell_capture_job(s)[0]) {
+    if(v->verifying_recent) {
+        label(p,40,158,MUTED,"Verifying folder:");path_words(p,200,158,608,CYAN,s->recent_job);
+    } else if(kui_shell_capture_job(s)[0]) {
         label(p,40,158,MUTED,"Resume/Verify job:");path_words(p,200,158,608,CYAN,s->capture_job);
     } else {
         snprintf(destination,sizeof(destination),"Destination: %s%s",s->capture_network?"PC ":"",s->destination);
@@ -620,15 +679,9 @@ static void ripper(struct paint *p, const struct kui_shell *s,
 static void destination(struct paint *p,const struct kui_shell *s,
         const struct kui_shell_view *v) {
     /* Y acts on the open folder. Only the saved-job picker uses the highlighted row. */
-    static const struct {const char *title,*controls,*detail;} modes[]={
-        {"Choose dump to scan","A Open folder   Y Scan this folder","Check saved tracks without reading the disc."},
-        {"Repair / resume a separate copy","A Open folder   Y Repair / resume copy","Insert the matching disc. Original files stay intact."},
-        {"Suspect-sector reread evidence","A Open folder   Y Reread saved sectors","Save evidence without changing the dump."},
-        {"Repair / resume in place","A Open folder   Y Review in-place repair","You must confirm before changing original tracks."},
-        {"Choose source for a new repair copy","A Open folder   Y Review new copy","Review the source and recovery settings before starting."}
-    };
-    unsigned mode=s->recovery_operation<sizeof(modes)/sizeof(modes[0])?s->recovery_operation:0;
-    title(p,40,108,s->browse_for_capture_job?"Choose saved job":s->browse_for_scan?modes[mode].title:"Choose destination");
+    const struct kui_shell_picker_info *mode=&kui_shell_pickers[
+        (unsigned)s->recovery_operation<KUI_PICK_COUNT?s->recovery_operation:KUI_PICK_SCAN];
+    title(p,40,108,s->browse_for_capture_job?"Choose saved job":s->browse_for_scan?mode->title:"Choose destination");
     if(s->browse_for_scan) path_words(p,40,138,478,CYAN,s->browse_path);
     else words(p,40,138,478,CYAN,s->browse_path,false);
     char page[32]; snprintf(page,sizeof(page),"PAGE %u%s",s->browser_page+1,
@@ -653,11 +706,11 @@ static void destination(struct paint *p,const struct kui_shell *s,
     }
     label(p,40,376,v->busy?MUTED:WHITE,s->browse_for_capture_job?
         "A Open   Y Select highlighted job   X Select this folder":s->browse_for_scan?
-        modes[mode].controls:"A Open folder   Y Use folder   X Type path");
+        mode->controls:"A Open folder   Y Use folder   X Type path");
     label(p,40,396,s->destination_notice[0]?AMBER:MUTED,
         s->destination_notice[0]?s->destination_notice:
         s->browse_for_capture_job?"Resume/Verify only; disc and checkpoint checks still apply.":
-        s->browse_for_scan?modes[mode].detail:
+        s->browse_for_scan?mode->detail:
         "The selected destination is saved to SD.");
 }
 static void keyboard(struct paint *p,const struct kui_shell *s) {
@@ -850,16 +903,24 @@ static void system_feedback_lines(struct paint *p,const struct kui_shell *s,
     if(v->system_feedback==KUI_SYSTEM_SAVE_FAILED)
         detail=s->page==KUI_SHELL_CONTROLS?"Draft kept. A retries saving. B returns to Settings.":
             "Draft kept. A retries on a preference row. B discards.";
+    if(dirty)label(p,512,112,AMBER,"Edited");
     label(p,40,366,MUTED,detail);
     label(p,40,390,failed || (dirty && !show)?AMBER:CYAN,show?v->settings_notice:
-        dirty?(s->page==KUI_SHELL_CONTROLS?"Unsaved changes":"Unsaved changes. A saves. B discards."):
-        s->page==KUI_SHELL_CONTROLS?"No unsaved changes":"A saves preferences. Clock and tools open separately.");
+        dirty?"Unsaved changes":"No unsaved changes");
 }
 static void system_settings(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
+    /* Keep the existing navigation order. Repeat the group heading when
+     * scrolling its first row off screen, or when a group resumes. */
+    enum {DISPLAY,SOUND,STARTUP,CONTROLS,SYSTEM};
+    static const char *const groups[]={"Display","Sound","Startup","Controls","System"};
+    static const uint8_t group[KUI_SHELL_SYSTEM_ROWS]={
+        DISPLAY,DISPLAY,SOUND,SOUND,STARTUP,STARTUP,SYSTEM,SYSTEM,
+        DISPLAY,SYSTEM,SOUND,CONTROLS,SYSTEM,DISPLAY
+    };
     title(p,40,108,"System settings");
-    label(p,40,136,MUTED,"UP/DOWN Choose   LEFT/RIGHT Change");
+    label(p,40,136,MUTED,system_opens(s->system_selected)?"UP/DOWN Choose":"UP/DOWN Choose   LEFT/RIGHT Change");
     const char *names[]={"Video mode","Home memory display","Background music","Music volume",
-        "Startup chime","Start in","Console clock","Restore defaults","Safe area","System tools","Menu sounds","Controls","Updates","Appearance"};
+        "Startup chime","Start in","Console clock","Restore defaults","Safe area","System tools","Menu sounds","Repeat and deadzone","Updates","Appearance"};
     char volume[16];snprintf(volume,sizeof(volume),"%u%%",s->system_draft.music_volume);
     const char *values[]={kui_system_video_name(s->system_draft.video_mode),
         s->system_draft.show_memory?"ON":"OFF",s->system_draft.music_enabled?"ON":"OFF",volume,
@@ -874,7 +935,9 @@ static void system_settings(struct paint *p,const struct kui_shell *s,const stru
         unsigned y=158+(i-first)*25;
         panel(p,32,y,576,23,i==s->system_selected?SELECTED:PANEL);
         if(i==s->system_selected) box(p,32,y+3,3,17,PINK);
-        label(p,48,y+3,i==s->system_selected?SELECTION_TEXT:WHITE,names[i]);
+        if(i==first || group[i]!=group[i-1])
+            words(p,48,y+3,142,i==s->system_selected?SELECTION_TEXT:CYAN,groups[group[i]],false);
+        words(p,154,y+3,394,i==s->system_selected?SELECTION_TEXT:WHITE,names[i],false);
         words(p,400,y+3,596,i==s->system_selected?SELECTION_TEXT:MUTED,values[i],false);
     }
     list_scrollbar(p,600,158,198,first,8,KUI_SHELL_SYSTEM_ROWS);
@@ -1059,7 +1122,7 @@ static void controls_page(struct paint *p,const struct kui_shell *s,const struct
     }
     char line[128];snprintf(line,sizeof(line),"Repeat: %u ms delay / %u ms between steps",kui_system_repeat_delay_ms(&s->system_draft),kui_system_repeat_interval_ms(&s->system_draft));
     label(p,40,294,MUTED,line);label(p,40,320,MUTED,"Only menu navigation repeats. Action buttons remain single presses.");
-    system_feedback_lines(p,s,v,"A Save   X Normal controls   B Back");
+    system_feedback_lines(p,s,v,"X Normal controls");
 }
 static void clock_page(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Console clock");
@@ -1500,7 +1563,8 @@ static void vmu_page(struct paint *p,const struct kui_shell *s,const struct kui_
     snprintf(line,sizeof(line),"VMU %c%u   %s   %u free blocks",
         'A'+s->vmu_slot/2,s->vmu_slot%2+1,range,s->vmu.free_blocks);
     label(p,40,138,CYAN,line);
-    label(p,40,160,v->busy?MUTED:WHITE,"UP/DOWN Scroll   START Page / refresh   Y Back up all");
+    label(p,40,160,v->busy?MUTED:WHITE,s->vmu.present && s->vmu.total?
+        "UP/DOWN Scroll   START Page / refresh   Y Back up all":"START Refresh   L Card actions");
     panel(p,32,190,576,178,PANEL);
     unsigned count=s->vmu.count<KUI_VMU_ROWS?s->vmu.count:KUI_VMU_ROWS;
     if(!count) label(p,48,206,MUTED,v->busy?"Reading VMU...":
@@ -2070,6 +2134,23 @@ static void salvage_drive(struct paint *p,const struct kui_shell *s) {
 }
 
 static void system_tools(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
+    const struct kui_app_status *status=v->app_status;
+    unsigned n=status?status->line_count:0;
+    if(n>KUI_APP_LINES) n=KUI_APP_LINES;
+    if(s->system_detail_page) {
+        const unsigned rows=8;
+        unsigned first=s->system_detail_page==2 && n>rows?n-rows:0;
+        title(p,40,108,s->system_compare_path[0]?
+            (s->system_compare_bios?"BIOS comparison":"Flash comparison"):"System hardware");
+        words(p,40,138,608,MUTED,s->system_compare_path[0]?s->system_compare_path:"Read-only inspection",false);
+        if(status && status->errors) label(p,40,162,AMBER,status->message);
+        else app_status(p,status,v->busy,162);
+        panel(p,32,202,576,204,PANEL);
+        for(unsigned i=first;i<n && i<first+rows;i++)
+            words(p,40,212+(i-first)*24,594,i<2?WHITE:MUTED,status->lines[i],false);
+        list_scrollbar(p,600,206,196,first,rows,n);
+        return;
+    }
     title(p,40,108,"System tools");
     words(p,40,138,608,MUTED,s->system_compare_path[0]?s->system_compare_path:
         "Inspect hardware, save backups or compare with SD images.",false);
@@ -2079,10 +2160,8 @@ static void system_tools(struct paint *p,const struct kui_shell *s,const struct 
         unsigned y=160+i*27;panel(p,32,y,576,24,i==s->tools_selected?SELECTED:PANEL);
         label(p,48,y+3,i==s->tools_selected?WHITE:MUTED,names[i]);
     }
-    const struct kui_app_status *status=v->app_status;
     app_status(p,status,v->busy,330);
-    if(status && status->line_count) {
-        unsigned n=status->line_count<KUI_APP_LINES?status->line_count:KUI_APP_LINES;
+    if(n) {
         for(unsigned i=n>2?n-2:0;i<n;i++) label(p,40,374+(i-(n>2?n-2:0))*18,MUTED,status->lines[i]);
     }
 }
@@ -2091,7 +2170,7 @@ static void vmu_restore(struct paint *p,const struct kui_shell *s,const struct k
     char line[112],range[48];vmu_range(range,sizeof(range),"Backups",s->backup_page,s->backups.count,s->backups.total);
     snprintf(line,sizeof(line),"Target VMU %c%u   %s",'A'+s->restore_slot/2,s->restore_slot%2+1,range);
     label(p,40,138,CYAN,line);
-    label(p,40,160,v->busy?MUTED:WHITE,"A Open / check   X Refresh   Y Import save");
+    label(p,40,160,v->busy?MUTED:WHITE,"X Refresh   Y Import save   START Page");
     panel(p,32,190,576,178,PANEL);
     unsigned count=s->backups.count<KUI_VMU_ROWS?s->backups.count:KUI_VMU_ROWS;
     if(!count) label(p,48,206,MUTED,v->busy?"Reading backups...":"No compatible backups on this page.");
@@ -2103,8 +2182,8 @@ static void vmu_restore(struct paint *p,const struct kui_shell *s,const struct k
         words(p,352,y+1,584,MUTED,e->folder,false);
     }
     vmu_scrollbar(p,s->backup_page,s->backup_selected,s->backups.total);
-    const struct kui_app_status *status=v->app_status?v->app_status:&s->backups.status;
-    label(p,40,378,status->complete&&!status->passed?AMBER:CYAN,status->message);
+    const struct kui_app_status *status=v->busy && v->app_status?v->app_status:&s->backups.status;
+    label(p,40,378,status->errors || status->stopped || (status->complete&&!status->passed)?AMBER:CYAN,status->message);
     label(p,40,396,MUTED,"VMD: browse / extract. Existing names are refused on restore.");
 }
 static void vmu_collection(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
@@ -2131,7 +2210,11 @@ static void vmu_collection(struct paint *p,const struct kui_shell *s,const struc
     }
     vmu_scrollbar(p,s->vmu_collection_page,s->vmu_collection_selected,s->vmu_collection.total);
     const struct kui_app_status *status=v->app_status?v->app_status:&s->vmu_collection.status;
-    if(count && s->vmu_collection_selected<count) {
+    if(!v->busy && s->vmu_virtual_delete_status.passed && s->vmu_virtual_delete_status.message[0] &&
+       s->vmu_collection.status.passed) {
+        label(p,40,378,CYAN,s->vmu_virtual_delete_status.message);
+        label(p,40,396,MUTED,"Open a card to continue.");
+    } else if(count && s->vmu_collection_selected<count) {
         const struct kui_vmu_backup_entry *e=&s->vmu_collection.entries[s->vmu_collection_selected];
         if(!e->readable) {label(p,40,378,AMBER,e->games);label(p,40,396,MUTED,"X Card actions / Details shows the storage path.");}
         else {
@@ -2214,7 +2297,8 @@ static void vmu_image(struct paint *p,const struct kui_shell *s,const struct kui
     vmu_save_rows(p,image,s->vmu_image_page,s->vmu_image_selected);
     const struct kui_app_status *status=v->app_status?v->app_status:&image->status;
     const struct kui_app_status *deleted=&s->vmu_virtual_delete_status;
-    if(deleted->complete && !deleted->passed) status=deleted;
+    if(deleted->complete && deleted->message[0] && (!deleted->passed || (!v->busy &&
+       image->status.passed && !image->status.errors))) status=deleted;
     /* The list owns y378 for the filename and size. Give results their own line. */
     const char *hint=browse_only?"Extraction and deletion disabled.":!s->vmu_image_collection || !image->present?
         "Extracts verified SD backups only.":s->vmu_card.active?
@@ -2249,16 +2333,16 @@ static void vmu_import(struct paint *p,const struct kui_shell *s,const struct ku
     label(p,40,396,MUTED,"Creates an SD backup only; restore separately from backups.");
 }
 static void crc_scan(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
-    title(p,40,108,s->scan_return==KUI_SHELL_DISC_TOOLS && !s->recovery_operation?"Verify a saved dump":s->recovery_operation==4u?"Start a new repair copy":s->recovery_operation==3u?"Repair / resume in place":s->recovery_operation==1u?"Repair / resume a separate copy":s->recovery_operation==2u?
+    title(p,40,108,s->scan_return==KUI_SHELL_DISC_TOOLS && s->recovery_operation==KUI_PICK_SCAN?"Verify a saved dump":s->recovery_operation==KUI_PICK_NEW_COPY?"Start a new repair copy":s->recovery_operation==KUI_PICK_IN_PLACE?"Repair / resume in place":s->recovery_operation==KUI_PICK_RESUME_COPY?"Repair / resume a separate copy":s->recovery_operation==KUI_PICK_REREAD?
         "Suspect-sector reread evidence":"Advanced CRC scan");
     if(s->repair_copy_review) {
         label(p,40,138,MUTED,"Source");
         path_words(p,110,138,608,CYAN,s->browse_path);
     } else words(p,40,138,608,CYAN,s->browse_path,false);
-    label(p,40,160,MUTED,s->recovery_operation==4u?"The source and previous repair jobs stay intact.":s->recovery_operation==3u?"Targeted original-track changes; durable backups retained.":s->recovery_operation==1u?"Matching disc required; original dump files are read-only.":
-        s->recovery_operation==2u?"Repeat saved-sector reads; no optical reads or dump changes.":
+    label(p,40,160,MUTED,s->recovery_operation==KUI_PICK_NEW_COPY?"The source and previous repair jobs stay intact.":s->recovery_operation==KUI_PICK_IN_PLACE?"Targeted original-track changes; durable backups retained.":s->recovery_operation==KUI_PICK_RESUME_COPY?"Matching disc required; original dump files are read-only.":
+        s->recovery_operation==KUI_PICK_REREAD?"Repeat saved-sector reads; no optical reads or dump changes.":
         "Mode1 EDC/parity + saved hashes + catalogue; no disc reads.");
-    bool repair_controls=(s->recovery_operation==1u || s->recovery_operation==3u || s->recovery_operation==4u) && !v->busy && !s->confirm_repair_in_place;
+    bool repair_controls=(s->recovery_operation==KUI_PICK_RESUME_COPY || s->recovery_operation==KUI_PICK_IN_PLACE || s->recovery_operation==KUI_PICK_NEW_COPY) && !v->busy && !s->confirm_repair_in_place;
     panel(p,32,repair_controls?216:190,576,repair_controls?198:214,PANEL);
     const struct kui_app_status *status=v->app_status;
     if(s->repair_copy_review) {
@@ -2279,7 +2363,7 @@ static void crc_scan(struct paint *p,const struct kui_shell *s,const struct kui_
         if(s->salvage_passes)snprintf(passes,sizeof(passes),"Recovery passes: %u   LEFT/RIGHT changes",s->salvage_passes);
         else snprintf(passes,sizeof(passes),"Recovery passes: Until stopped   LEFT/RIGHT changes");
         label(p,40,180,CYAN,passes);
-        label(p,40,198,s->recovery_operation!=3u && s->repair_saved_identity?AMBER:MUTED,s->recovery_operation==3u?
+        label(p,40,198,s->recovery_operation!=KUI_PICK_IN_PLACE && s->repair_saved_identity?AMBER:MUTED,s->recovery_operation==KUI_PICK_IN_PLACE?
             "Original identity required; use Copy for saved anchors":s->repair_saved_identity?
             "Identity fallback: saved anchors enabled   X disables":
             "Identity: original samples   X allows saved anchors");
@@ -2390,7 +2474,8 @@ static void app_confirmation(struct paint *p,const struct kui_shell *s) {
             s->vmu_virtual_delete_users,s->vmu_virtual_delete_users==1?"":"s");
         else snprintf(line,sizeof(line),"No games are assigned to this card.");
         label(p,72,274,s->vmu_virtual_delete_users>1?AMBER:MUTED,line);
-        label(p,72,302,MUTED,"This cannot be undone. Keep the SD card connected.");
+        label(p,72,302,MUTED,r->whole_card?"Nonempty cards are saved to SD backups first.":
+            "A full card copy goes to SD backups first.");
         panel(p,68,330,180,28,s->vmu_virtual_delete_selected==0?SELECTED:PANEL);
         panel(p,284,330,180,28,s->vmu_virtual_delete_selected==1?SELECTED:PANEL);
         label(p,80,336,s->vmu_virtual_delete_selected==0?WHITE:MUTED,"Cancel");
@@ -2448,8 +2533,8 @@ static void app_confirmation(struct paint *p,const struct kui_shell *s) {
             'A'+s->restore_slot/2,s->restore_slot%2+1);
         label(p,72,188,WHITE,"WRITE THIS SAVE TO THE VMU?");
         words(p,72,220,568,CYAN,line,false);
-        snprintf(line,sizeof(line),"%lu bytes / %lu blocks checked from SD",
-            (unsigned long)s->restore_bytes,(unsigned long)(((uint64_t)s->restore_bytes+511u)/512u));
+        snprintf(line,sizeof(line),"SD verified   %lu blocks needed   %u free",
+            (unsigned long)s->restore_bytes/512u,(unsigned)s->restore_free_blocks);
         label(p,72,248,MUTED,line);
         label(p,72,276,MUTED,"Keep the VMU inserted until verification finishes.");
         label(p,72,302,MUTED,"Existing saves are never overwritten.");
@@ -3074,15 +3159,48 @@ static void centred(struct paint *p,unsigned x,unsigned y,unsigned width,uint16_
     unsigned w=kui_shell_font_width(text,false);
     words(p,w<width?x+(width-w)/2:x,y,x+width,color,text,false);
 }
-static void games_scan(struct paint *p,const struct kui_shell_view *v) {
+static void games_scan(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     const struct kui_app_status *st=v->app_status;
     panel(p,32,140,576,250,PANEL);
-    label(p,48,152,CYAN,"Scanning for box art");
-    label(p,48,176,WHITE,st && st->message[0]?st->message:"Finding games...");
-    box(p,48,202,544,10,EDGE);
-    if(st && st->total) box(p,48,202,(unsigned)(544u*(st->done<st->total?st->done:st->total)/st->total),10,CYAN);
-    for(unsigned i=0;st && i<st->line_count && i<6;i++) label(p,48,224+i*22,MUTED,st->lines[i]);
-    label(p,48,366,MUTED,"B stops safely; finished covers are kept.");
+    if(s->games_scan_details && !v->busy && st) {
+        char title[64];
+        snprintf(title,sizeof(title),"Failed items: showing %u of %u",s->games_scan_count,st->errors);
+        label(p,48,150,CYAN,title);
+        for(unsigned i=0;i<s->games_scan_count && i<KUI_GAMES_SCAN_DETAIL_CAP;i++)
+            words(p,48,184+i*26,592,WHITE,st->lines[KUI_GAMES_SCAN_DETAIL_START+i],false);
+        label(p,48,330,MUTED,"Check means identity changed or unavailable.");
+        label(p,48,354,MUTED,"Use a full scan for other or changed games.");
+        return;
+    }
+    label(p,48,150,CYAN,v->busy?"Scanning for box art":"Box art results");
+    words(p,48,174,592,!v->busy && st && !st->passed?AMBER:WHITE,
+        st && st->message[0]?st->message:"Finding games...",false);
+    if(v->busy) {
+        box(p,48,198,544,10,EDGE);
+        if(st && st->total)box(p,48,198,(unsigned)(544u*(st->done<st->total?st->done:st->total)/st->total),10,CYAN);
+        label(p,48,366,MUTED,"B stops safely. Finished covers are kept.");
+    }
+    for(unsigned i=0;st && i<st->line_count && i<7;i++)
+        words(p,48,(v->busy?214:204)+i*22,592,!v->busy && i+1==st->line_count?WHITE:MUTED,st->lines[i],false);
+}
+/* The list and Flow reserve 40 pixels after the title. A count belongs
+ * only to group rows. In a member row "disc" is the disc number. */
+static void disc_set_badge(struct paint *p,unsigned y,const struct kui_games_entry *entry) {
+    char badge[6]="SET";
+    if(entry->disc && entry->disc<=99u)snprintf(badge,sizeof(badge),"%ux",entry->disc);
+    words(p,372,y,412,MUTED,badge,false);
+}
+static const char set_controls[]="A Choose a disc   X Favorite or unfavorite the set";
+/* Short visits only swap rows. On slower media the destination appears
+ * below the outgoing page, without replacing its breadcrumb or artwork. */
+static bool games_folder_status(struct paint *p,const struct kui_shell *s) {
+    if(!s->games_folder_turn)return false;
+    if(s->games_flow_now>=s->games_folder_started && s->games_flow_now-s->games_folder_started>=160u) {
+        char line[KUI_DEST_ROOT_CAP+12];
+        snprintf(line,sizeof(line),"Opening %s",s->games_group[0]?"disc set":s->games_path);
+        words(p,40,398,608,CYAN,line,false);
+    }
+    return true;
 }
 static void games_flow(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     const unsigned top=158u,bottom=382u,height=bottom-top;
@@ -3103,7 +3221,7 @@ static void games_flow(struct paint *p,const struct kui_shell *s,const struct ku
         if(e->favorite)label(p,34,at,AMBER,"*");
         words(p,44,at,e->directory || e->group[0]?368:412,ink,entry_text(e),false);
         if(e->directory)words(p,378,at,412,MUTED,"DIR",false);
-        else if(e->group[0])words(p,372,at,412,MUTED,"DISCS",false);
+        else if(e->group[0])disc_set_badge(p,at,e);
     }
     p->clip=false;
     if(s->games_listing.total>KUI_GAMES_ROWS) {
@@ -3121,9 +3239,11 @@ static void games_flow(struct paint *p,const struct kui_shell *s,const struct ku
         bool art=entry_art(p,s,v,selected,436,166,KUI_COVER_LARGE);
         centred(p,436,336,KUI_COVER_LARGE,MUTED,e->directory?"Folder":art?"":
             s->games_art_loading?"Loading box art...":"No box art yet");
-    } else if(!v->busy)label(p,40,210,MUTED,"No games match this view.");
+    } else if(!v->busy || s->games_folder_turn)label(p,40,210,MUTED,"No games match this view.");
+    if(games_folder_status(p,s))return;
     label(p,40,398,s->games_loading?CYAN:s->games_listing.activity_notice?AMBER:MUTED,
         s->games_loading?"Loading more games...":s->games_listing.activity_notice?s->games_listing.message:
+        s->games_listing.count && s->games_listing.entries[selected].group[0]?set_controls:
         "UP/DOWN Scroll continuously   LEFT/RIGHT Move one window");
 }
 
@@ -3137,8 +3257,10 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
         if(s->games_filter==i)box(p,x+8u,130,172,2,CYAN);
         centred(p,x+6u,109,176,s->games_filter==i?WHITE:MUTED,tabs[i]);
     }
-    char line[180];snprintf(line,sizeof(line),"%s%s",s->games_group[0]?"Discs: ":"",
-        s->games_group[0]?l->group_name:s->games_path);
+    if(s->games_scanning) {games_scan(p,s,v);return;}
+    bool group=s->games_folder_turn?l->group[0]!=0:s->games_group[0]!=0;
+    char line[180];snprintf(line,sizeof(line),"%s%s",group?"Discs: ":"",
+        group?l->group_name:s->games_folder_turn?l->root:s->games_path);
     if(s->games_query.text[0] || s->games_query.region || s->games_query.disc) {
         const char *regions[]={"Any region","Japan","USA","Europe","Unknown"};
         char disc[16]="";if(s->games_query.disc)snprintf(disc,sizeof(disc)," D%u",s->games_query.disc);
@@ -3156,7 +3278,6 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
     else snprintf(line,sizeof(line),"Page %u%s",page+1,l->has_more?" +":"");
     unsigned width=kui_shell_font_width(line,false);
     words(p,width<196?600-width:404,138,608,MUTED,line,false);
-    if(s->games_scanning && v->busy) {games_scan(p,v);return;}
     if(view==KUI_GAMES_VIEW_FLOW) {games_flow(p,s,v);return;}
     unsigned chosen=shown_selected(s)<count?shown_selected(s):0;
     for(unsigned i=0;i<count;i++) {
@@ -3182,7 +3303,7 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
             if(e->favorite)label(p,34,y,AMBER,"*");
             words(p,44,y,e->directory || e->group[0]?368:412,ink,entry_text(e),false);
             if(e->directory) words(p,378,y,412,MUTED,"DIR",false);
-            else if(e->group[0]) words(p,372,y,412,MUTED,"DISCS",false);
+            else if(e->group[0]) disc_set_badge(p,y,e);
         }
     }
     if(view==KUI_GAMES_VIEW_LIST && count) {
@@ -3191,14 +3312,15 @@ static void games(struct paint *p,const struct kui_shell *s,const struct kui_she
         centred(p,436,336,KUI_COVER_LARGE,MUTED,e->directory?"Folder":art?(strcmp(entry_text(e),e->name)?e->name:""):
             s->games_art_loading?"Loading box art...":l->artwork?"No box art found":"No box art yet");
     }
-    if(!count && !v->busy) {
+    if(!count && (!v->busy || s->games_folder_turn)) {
         label(p,40,210,MUTED,s->games_filter==KUI_GAMES_FILTER_FAVORITES?
             "Y changes tabs. In All games, press X to add a favorite.":
             s->games_filter==KUI_GAMES_FILTER_RECENT?"Your recently launched games will appear here.":
             "No selectable disc images or folders in this view.");
     }
+    if(games_folder_status(p,s))return;
     label(p,40,398,v->busy?CYAN:AMBER,l->activity_notice?l->message:!v->busy && count && l->entries[chosen].group[0]?
-        "A chooses a disc. X adds or removes the whole set as a favorite.":!v->busy && count && l->entries[chosen].variant_2048_path[0]?
+        set_controls:!v->busy && count && l->entries[chosen].variant_2048_path[0]?
         "A chooses Original or 2048-byte copy.":!v->busy && count && !l->artwork?
         "No box art yet: press START, then Scan box art.":l->message);
 }
@@ -3330,20 +3452,38 @@ static void history_page(struct paint *p,const struct kui_shell *s) {
         snprintf(line,sizeof(line),"#%llu  %s",(unsigned long long)e->sequence,when);label(p,48,y+3,WHITE,line);
         words(p,340,y+3,592,MUTED,e->label,false);
     }
-    if(!s->vmu_history.count)label(p,48,182,MUTED,s->vmu_history_loading?"Reading history...":"No checkpoints yet. START creates one.");
-    words(p,40,354,608,s->vmu_history_loading?CYAN:MUTED,s->vmu_history.notice,false);
+    if(!s->vmu_history.count)label(p,48,182,MUTED,s->vmu_history_loading?"Reading history...":
+        !s->vmu_history.known?"History unavailable. Refresh before writing.":"No checkpoints yet. START creates one.");
+    words(p,40,354,608,s->vmu_history_loading?CYAN:s->vmu_history.known?MUTED:AMBER,s->vmu_history.notice,false);
     if(s->vmu_history.exported)words(p,40,375,608,CYAN,s->vmu_history.export_path,false);
-    label(p,40,402,WHITE,"A Restore   X Export   Y Refresh   START Checkpoint");
+    if(s->vmu_history.known)label(p,40,402,WHITE,"A Restore   X Export   Y Refresh   START Checkpoint");
+}
+/* The exporter publishes one REPORT-nnnnnn directory only after readback.
+ * Keep that receipt separate from the next export's screenshot choice. */
+static const char *saved_report(const struct kui_shell *s) {
+    const struct kui_problem_report_view *r=&s->problem_report;
+    if(!r->status.complete || !r->status.passed || r->status.stopped || !r->path[0])return NULL;
+    return kui_files_leaf(r->path);
 }
 static void report_page(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
+    const struct kui_problem_report_view *r=&s->problem_report;
     title(p,40,108,"Create problem report");
-    label(p,40,144,MUTED,"Session log, launch reports and package details in one folder.");
-    panel(p,32,182,576,74,PANEL);label(p,48,196,WHITE,"Include latest screenshot");
-    label(p,492,196,CYAN,s->problem_report_options.include_latest_screenshot?"ON":"OFF");
-    label(p,48,228,MUTED,"X changes screenshot inclusion before export.");
-    app_status(p,&s->problem_report.status,v->busy,282);
-    if(s->problem_report.path[0])path_words(p,40,346,608,CYAN,s->problem_report.path);
-    label(p,40,398,WHITE,"A Export report   Y Open SD browser   B Diagnostics");
+    label(p,40,140,MUTED,"Session log, launch reports and package details in one folder.");
+    panel(p,32,170,576,58,PANEL);label(p,48,178,WHITE,"Include latest screenshot");
+    label(p,492,178,CYAN,s->problem_report_options.include_latest_screenshot?"ON":"OFF");
+    label(p,48,202,MUTED,"X changes the next export only.");
+    const char *saved=saved_report(s);
+    app_status(p,&r->status,v->busy,242);
+    if(saved) {
+        char path[KUI_PROBLEM_REPORT_PATH_CAP+16];
+        snprintf(path,sizeof(path),"%s/manifest.json",r->path);
+        panel(p,32,286,576,28,SELECTED);
+        path_words(p,44,292,592,SELECTION_TEXT,path);
+        label(p,40,328,WHITE,r->screenshot_included?"Screenshot included: screenshot.bmp":
+            r->screenshot_requested?"No screenshot available.":"Screenshot not requested.");
+        if(r->status.line_count>=2)label(p,40,352,MUTED,r->status.lines[1]);
+    }
+    label(p,40,392,MUTED,"Y opens the SD browser. Sharing stays off until you press A.");
 }
 static void profile_page(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Games / Recommended setup");
@@ -3636,7 +3776,10 @@ static void games_vmu_card_picker(struct paint *p,const struct kui_shell *s) {
         s->games_vmu_disc && !info->known?"Check the disc and SD card, then press A to retry.":
         info->enabled?"No imported versions; a game card is selected at launch.":"Virtual VMU is Off; physical cards are used.",false);
     vmu_scrollbar(p,start/KUI_VMU_WIZARD_ROWS,selected%KUI_VMU_WIZARD_ROWS,info->count);
-    label(p,40,374,MUTED,s->games_vmu_disc?
+    const struct kui_app_status *deleted=&s->vmu_virtual_delete_status;
+    if(!s->games_vmu_loading && deleted->passed && deleted->message[0])
+        label(p,40,374,CYAN,deleted->message);
+    else label(p,40,374,MUTED,s->games_vmu_disc?
         (s->games_vmu_loading?"Checking disc and virtual VMU preference...":!info->known?"A Retry   B Back to GD Play":
          !info->enabled?"A Boot with physical VMUs   B Back":info->count?
          "A Boot with this card   X Default   Y Always ask":"A Create game card and boot   B Back"):
@@ -4078,12 +4221,31 @@ static void browser_page(struct paint *p,const struct kui_shell *s,const struct 
     title(p,40,108,"SD card in browser");
     label(p,40,142,MUTED,"Download screenshots, support reports and exported saves.");
     panel(p,32,174,576,178,PANEL);
-    label(p,48,192,s->browser.state==KUI_BROWSER_FAILED?AMBER:CYAN,s->browser.message[0]?s->browser.message:"Ready to start");
-    if(s->browser.url[0]) {title(p,48,230,s->browser.url);label(p,48,274,MUTED,s->browser.adapter);}
-    else label(p,48,242,MUTED,"A starts the server on your local network.");
-    char line[160];snprintf(line,sizeof(line),"Requests %u   Downloads %u   Errors %u",s->browser.requests,s->browser.downloads,s->browser.failures);
+    /* Ready can outlive a link and its address. Never echo the old Ready message. */
+    const struct kui_browser_status *b=&s->browser;
+    if(b->state==KUI_BROWSER_READY) {
+        if(b->link && b->url[0]) {
+            label(p,48,192,CYAN,"Open this address on your local network");
+            const char *folder=s->browser_from_report?saved_report(s):NULL;
+            const char *url=b->url;
+            char direct[KUI_BROWSER_URL_CAP+24];
+            if(folder && !strncmp(folder,"REPORT-",7u) && strlen(folder)==13u &&
+               strspn(folder+7,"0123456789")==6u) {
+                snprintf(direct,sizeof(direct),"%sreports/%.13s/",b->url,folder);
+                url=direct;
+            }
+            words(p,48,230,592,CYAN,url,word_width(p,url,true)<=544u);
+            words(p,48,274,592,MUTED,b->adapter,false);
+        } else {
+            label(p,48,192,AMBER,b->wifi?"Reconnecting to Wi-Fi...":"Waiting for network link...");
+            label(p,48,242,MUTED,"The current address will appear when connected.");
+        }
+    } else {
+        words(p,48,192,592,b->state==KUI_BROWSER_FAILED?AMBER:CYAN,b->message[0]?b->message:"Ready to start",false);
+        if(!v->busy)label(p,48,242,MUTED,"A starts the server on your local network.");
+    }
+    char line[160];snprintf(line,sizeof(line),"Requests %u   Downloads %u   Errors %u",b->requests,b->downloads,b->failures);
     label(p,48,316,MUTED,line);
-    label(p,40,376,WHITE,v->busy?"B Stop server":"A Start server   B Network");
 }
 static void ftp_client(struct paint *p,const struct kui_ftp_client *c,unsigned y) {
     char line[160],done[16],total[16],rate[16];
@@ -4110,6 +4272,12 @@ static void ftp_client(struct paint *p,const struct kui_ftp_client *c,unsigned y
         snprintf(line,sizeof(line),"%s received so far",done);
         words(p,48,y+19,592,MUTED,line,false);
     }
+}
+/* Both the BBA and SCI summaries lead with a rate. Leave their full
+ * diagnostics intact in the log and make space for a retained failure. */
+static int ftp_rate_length(const char *line) {
+    const char *end=strstr(line,"KiB/s");
+    return end?(int)(end-line)+5:(int)strlen(line);
 }
 static void ftp_page(struct paint *p,const struct kui_shell_view *v) {
     const struct kui_ftp_status *f=v->ftp;
@@ -4147,9 +4315,10 @@ static void ftp_page(struct paint *p,const struct kui_shell_view *v) {
         ++rows;
     }
     if(!rows) {
-        label(p,48,232,MUTED,ready?"No client connected yet. Connect an FTP client to the":"No clients connected.");
+        label(p,48,232,MUTED,!ready?"No clients connected.":f->connections?
+            "Waiting for the next client.":"No client connected yet.");
         if(ready) {
-            label(p,48,252,MUTED,"address above, in passive mode (the usual setting).");
+            label(p,48,252,MUTED,"Connect to the address above in passive mode.");
             label(p,48,284,MUTED,"Plain FTP is not encrypted: use it on your home network.");
         }
     }
@@ -4159,6 +4328,17 @@ static void ftp_page(struct paint *p,const struct kui_shell_view *v) {
     snprintf(line,sizeof(line),"Received %u file%s (%s), sent %u (%s)",f->files_in,f->files_in==1?"":"s",in,
         f->files_out,out);
     words(p,200,114,608,MUTED,line,false);
+    if(f->failures) {
+        snprintf(line,sizeof(line),"%.*s%s%.*s",ftp_rate_length(f->last_in),f->last_in,
+            f->last_in[0] && f->last_out[0]?"   ":"",ftp_rate_length(f->last_out),f->last_out);
+        words(p,40,352,438,CYAN,line,false);
+        snprintf(line,sizeof(line),"%u failed",f->failures);
+        label(p,450,352,AMBER,line);
+        words(p,40,373,348,AMBER,f->failed_transfer,false);
+        if(f->event_count && !strstr(f->events[0]," stopped: ")) label(p,358,373,MUTED,f->events[0]);
+        label(p,40,394,AMBER,f->failure_reason);
+        return;
+    }
     /* The last upload's and download's speeds stay until the next one the
      * same way ends; recent events, newest first, fill the rest. */
     const char *lines[3];
@@ -4241,8 +4421,8 @@ static void wifi_page(struct paint *p,const struct kui_shell *s,const struct kui
         }
     }
     list_scrollbar(p,600,188,22u*WIFI_ROWS,first,WIFI_ROWS,rows);
-    if(!w->count) label(p,52,188+22,MUTED,v->busy?"Looking for networks...":"No networks listed yet: X scans.");
-    label(p,40,380,w->failed?AMBER:v->busy?CYAN:MUTED,w->message);
+    if(!w->count) label(p,52,188+2*22+2,MUTED,v->busy?"Looking for networks...":"No networks listed yet: X scans.");
+    words(p,40,380,rows>WIFI_ROWS?488:608,w->failed?AMBER:v->busy?CYAN:MUTED,w->message,false);
     if(rows>WIFI_ROWS) {
         snprintf(line,sizeof(line),"%u networks",w->count);
         label(p,500,380,MUTED,line);

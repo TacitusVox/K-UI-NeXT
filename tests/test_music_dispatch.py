@@ -122,7 +122,7 @@ bool kui_system_settings_save(const struct kui_system_settings *s,kui_log_fn log
 static bool kui_cancelled(void) {return false;}
 #define theme_startup_load() assert(0)
 #define f_mount(fs,root,mode) ((void)0)
-''' + function("configure_music") + "\n" + function("system_operation") + r'''
+''' + function("configure_music") + "\n" + function("system_transfer") + "\n" + function("system_operation") + r'''
 static unsigned cd_track_pending=3,cd_publications;
 static bool cd_failure;
 static struct kui_cd_audio_status cd;
@@ -190,6 +190,15 @@ static void preferences(void) {
     int action=21;
     ''' + block("if(action==21) {\n                static const unsigned levels[]") + r'''
     assert(live.volume==75 && live.playing && stored.music_enabled);
+    write_failed=true;
+    ''' + block("if(action==21) {\n                static const unsigned levels[]") + r'''
+    assert(!system_ok && system_feedback==KUI_SYSTEM_NOTICE && strstr(system_note,"not saved"));
+    assert(live.volume==100 && live.playing && stored.music_volume==75 && system_current.music_volume==75);
+    /* Saving an unrelated draft later must not persist the unconfirmed gain. */
+    write_failed=false;
+    system_pending=system_current;system_pending.show_memory=!system_current.show_memory;
+    system_operation(true);
+    assert(system_ok && live.volume==100 && stored.music_volume==75 && system_current.music_volume==75);
     music_requested=3;system_pending=system_current;system_pending.music_enabled=false;
     system_operation(true);
     assert(!live.enabled && !live.playing && music_requested==-1);

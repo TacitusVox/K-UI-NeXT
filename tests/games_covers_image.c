@@ -26,7 +26,7 @@ static struct {
     const char *cover_fault;
     unsigned cover_syncs;
     const char *view_fault;
-    bool view_read;
+    bool view_read,fail_user,retry_only,unreadable;
 } test;
 static FATFS fs;
 static uint16_t pixels[KUI_GAMES_ROWS][KUI_COVER_PIXELS];
@@ -64,6 +64,10 @@ static void progress(const struct kui_app_status *status) {
 
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
+    if(test.retry_only && !strncmp(path,"0:/Games/",9))assert(!strncmp(path,"0:/Games/User Art/",18));
+    if(test.fail_user && (flags&FA_WRITE) && !strcmp(path,KUI_GAMES_COVERS_FOLDER "/User Art.new"))
+        return FR_DISK_ERR;
+    if(test.unreadable && !strcmp(path,"0:/Games/User Art/track03.bin"))return FR_DISK_ERR;
     bool view=test.active && !strcmp(path,KUI_GAMES_VIEW_FILE);
     if(view && (flags&FA_WRITE) && test.view_fault && !strcmp(test.view_fault,"open"))return FR_DISK_ERR;
     if(test.active && (flags&FA_WRITE)) assert(!strncmp(path,"0:/KUI/",7));
@@ -124,6 +128,7 @@ FRESULT __wrap_f_sync(FIL *file) {
 }
 FRESULT __real_f_opendir(DIR *dir, const TCHAR *path);
 FRESULT __wrap_f_opendir(DIR *dir, const TCHAR *path) {
+    assert(!test.retry_only || strncmp(path,"0:/Games",8)); /* No rediscovery on retry. */
     FRESULT result = __real_f_opendir(dir, path);
     if(test.active && result == FR_OK) ++test.dirs;
     return result;
@@ -286,6 +291,70 @@ static void scan(struct kui_games_scan_counts *counts, bool expect_ok) {
     struct kui_app_status status;
     assert(kui_games_scan(&status, counts, progress, log_line, cancel) == expect_ok);
     assert(status.complete && status.message[0] && status.line_count >= 5);
+    assert(status.errors==counts->failed && status.passed==(expect_ok && !counts->failed));
+    if(expect_ok && counts->failed)assert(strstr(status.message,"incomplete:") && !strstr(status.message,"ready"));
+    assert(strstr(status.lines[1],"New covers:") && strstr(status.lines[2],"Unchanged") &&
+           strstr(status.lines[3],"No artwork") && strstr(status.lines[4],"failures"));
+    struct kui_app_status copy=status;
+    kui_games_scan_catalogue_result(&copy,false,true,test.cancelled);
+    assert(!copy.passed && strstr(copy.lines[copy.line_count-1],"Previous catalogue kept.") &&
+        strstr(copy.lines[copy.line_count-1],test.cancelled?"stopped.":"failed."));
+    copy=status;
+    kui_games_scan_catalogue_result(&copy,false,false,false);
+    assert(!copy.passed && !strstr(copy.lines[copy.line_count-1],"kept."));
+    copy=status;
+    kui_games_scan_catalogue_result(&copy,true,false,false);
+    assert(copy.passed==status.passed && !strcmp(copy.lines[copy.line_count-1],"Catalogue updated."));
+}
+static void check_review(void) {
+    struct kui_games_scan_review review={0};
+    struct kui_games_scan_counts c;
+    struct kui_app_status status;
+    bool changed=!strcmp(test.fault,"review-changed");
+    test.unreadable=!strcmp(test.fault,"review-unreadable");
+    test.fail_user=!test.unreadable;
+    assert(kui_games_scan_reviewed(&status,&c,&review,false,progress,log_line,cancel));
+    assert(c.games==9 && c.disc==5 && c.none==3 && c.failed==1 && !c.user && !status.passed &&
+        review.count==1 && review.retryable==!test.unreadable && strstr(status.message,"incomplete"));
+    assert(strstr(status.lines[KUI_GAMES_SCAN_DETAIL_START],"User Art/disc.gdi"));
+    if(!test.unreadable) {
+        test.retry_only=true;
+        unsigned writes=test.writes;
+        review.volume[0]^=1;
+        assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(!status.passed && strstr(status.message,"same SD card") && test.writes==writes);
+        review.volume[0]^=1;
+        test.cancel_after=test.progress+2;
+        assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(status.stopped && review.retryable==1 && c.failed==1 && test.writes==writes);
+        test.cancelled=false;
+        /* A repeated error remains one failure. */
+        assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(review.count==1 && c.failed==1 && !status.passed);
+        test.fail_user=false;
+        if(changed) {
+            /* Leave the selector itself untouched. Change only the identity
+             * inside the sector of the same-size backing track. */
+            test.active=false;mounted(true);
+            FIL file;UINT put;
+            assert(f_open(&file,"0:/Games/User Art/track03.bin",FA_WRITE)==FR_OK);
+            assert(f_lseek(&file,16+64)==FR_OK && f_write(&file,"X",1,&put)==FR_OK && put==1);
+            assert(f_close(&file)==FR_OK);
+            mounted(false);test.active=true;
+        }
+        writes=test.writes;
+        assert(kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+        assert(status.done==1 && status.total==1 && !review.retryable && c.games==9 && c.disc==5 && c.none==3);
+        if(changed)assert(!status.passed && c.failed==1 && review.count==1 && test.writes==writes &&
+            strstr(status.lines[KUI_GAMES_SCAN_DETAIL_START],"Check"));
+        else assert(status.passed && !c.failed && c.user==1 && !review.count && test.writes>writes);
+    }
+    unsigned connects=test.connects;
+    assert(!kui_games_scan_reviewed(&status,&c,&review,true,progress,log_line,cancel));
+    assert(connects==test.connects); /* Empty review must never mean a full scan. */
+    kui_games_scan_forget(&review);kui_games_scan_forget(&review);
+    assert(!review.items && !review.count);
+    test.retry_only=test.unreadable=false;
 }
 static void check_replacement(const char *host) {
     const char *png = KUI_GAMES_COVERS_FOLDER "/User Art.png";
@@ -301,6 +370,18 @@ static void check_replacement(const char *host) {
     unsigned row;
     assert(entry(&page, "User Art", &row)->cover);
     memcpy(original, pixels[row], sizeof(original));
+    /* A damaged replacement has no usable disc fallback. Retain the
+     * previous cover byte-for-byte across a cold lookup, then repair it. */
+    mounted(true);
+    write_file(png,"truncated",9);
+    mounted(false);
+    test.writes=0;
+    scan(&counts,true);
+    assert(counts.failed==1 && !counts.none && counts.unchanged==8 && !test.writes);
+    kui_games_covers_cache_clear();
+    list(KUI_GAMES_VIEW_SAVED,&page);
+    selected(&page,"User Art",KUI_COVER_SIZE_LARGE);
+    assert(entry(&page,"User Art",&row)->cover && !memcmp(original,pixels[row],sizeof(original)));
     char path[1024];
     snprintf(path, sizeof(path), "%s/extra/User Art.png", host);
     size_t bytes;
@@ -442,6 +523,16 @@ static void check_scan(const char *host) {
     selected(&page,"User Art",KUI_COVER_SIZE_LARGE);
     assert(!e->cover && !strcmp(e->title, "USER ART GAME"));
     assert(records() == 8);
+    /* A usable disc fallback still wins over a damaged owner image. */
+    mounted(true);
+    write_file(KUI_GAMES_COVERS_FOLDER "/Twiddled Game.png","bad",3);
+    mounted(false);
+    scan(&c,true);
+    assert(c.disc==1 && c.unchanged==8 && !c.failed);
+    list(KUI_GAMES_VIEW_LIST,&page);
+    selected(&page,"Twiddled Game",KUI_COVER_SIZE_LARGE);
+    assert(entry(&page,"Twiddled Game",&row)->cover);
+    check_split(pixels[row],KUI_COVER_LARGE);
 }
 static void check_selected_cache(void) {
     struct kui_games_scan_counts counts;scan(&counts,true);
@@ -627,6 +718,7 @@ static void check_layout_save(void) {
     puts("PASS layout-only persistence: exact cold readback, open/write/short/sync/close/read/substitution failures and no-write cancel");
 }
 static void check(const char *host) {
+    if(!strncmp(test.fault,"review",6)) {check_review();return;}
     if(!strcmp(test.fault,"replace-fail")) {check_replacement(host);return;}
     if(!strcmp(test.fault,"layout-save")) {check_layout_save();return;}
     if(!strcmp(test.fault,"session")) {check_session();return;}
@@ -683,6 +775,11 @@ static void check(const char *host) {
     if(!strcmp(test.fault, "write-fail")) {
         scan(&c, true);
         assert(c.failed == 9 && c.disc + c.user + c.none == 0);
+        struct kui_games_scan_review review={0};
+        struct kui_app_status status;
+        assert(kui_games_scan_reviewed(&status,&c,&review,false,progress,log_line,cancel));
+        assert(c.failed==9 && status.errors==9 && review.count==KUI_GAMES_SCAN_DETAIL_CAP);
+        kui_games_scan_forget(&review);
         assert(records() == 0);
         return;
     }

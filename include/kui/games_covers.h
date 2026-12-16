@@ -84,4 +84,26 @@ struct kui_games_scan_counts {
  * every game; B (cancel) stops between reads and keeps finished records. */
 bool kui_games_scan(struct kui_app_status *status, struct kui_games_scan_counts *counts,
     kui_app_progress_fn progress, kui_log_fn log, kui_cancel_fn cancel);
+/* An optional, zero-initialized review owns at most five failed game
+ * identities. The first seven status lines are for summary and catalogue
+ * results. The remaining lines hold display labels for this review only. */
+#define KUI_GAMES_SCAN_DETAIL_START 7u
+#define KUI_GAMES_SCAN_DETAIL_CAP (KUI_APP_LINES-KUI_GAMES_SCAN_DETAIL_START)
+struct kui_games_scan_review {
+    struct kui_games_scan_failure *items;
+    struct kui_games_scan_counts totals;
+    uint8_t volume[32];
+    unsigned count,retryable;
+    bool volume_ok;
+};
+/* Retry is limited to this review. The worker checks the volume, exact
+ * selector path and stamp, then rereads the game's disc identity. */
+bool kui_games_scan_reviewed(struct kui_app_status *status, struct kui_games_scan_counts *counts,
+    struct kui_games_scan_review *review, bool retry, kui_app_progress_fn progress,
+    kui_log_fn log, kui_cancel_fn cancel);
+/* Release on dismissal, after the worker finishes. */
+void kui_games_scan_forget(struct kui_games_scan_review *review);
+/* Append the outcome of the separate catalogue refresh to a local scan. */
+void kui_games_scan_catalogue_result(struct kui_app_status *status,
+    bool refreshed, bool retained, bool stopped);
 #endif

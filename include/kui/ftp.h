@@ -71,6 +71,8 @@ struct kui_ftp_status {
     /* The last upload's and download's speeds ("" until one ends), kept
      * until the next one the same way ends. */
     char last_in[KUI_APP_LINE_CAP], last_out[KUI_APP_LINE_CAP];
+    /* Independent of the event ring: disconnects and retries can fill it. */
+    char failed_transfer[48], failure_reason[KUI_APP_LINE_CAP];
 };
 typedef void (*kui_ftp_publish_fn)(const struct kui_ftp_status *status);
 /* Selects the Broadband Adapter first, then W5500 and Wi-Fi, and serves the

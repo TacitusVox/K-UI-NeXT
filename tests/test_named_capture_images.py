@@ -26,11 +26,11 @@ BINARY = str(ROOT / "build/capture-image")
 
 
 def run(image, *args, root="/Games", title="MDK2", variant=0, job=None,
-        opts="crc32,noend", selected=None, folder_label=None, disc_info=None, expected=0):
+        opts="crc32,noend", selected=None, folder_label=None, disc_info=None, receipt=None, layout=None, expected=0):
     env = dict(os.environ, KUI_TEST_OPTS=opts, KUI_TEST_TITLE=title,
                KUI_TEST_DISC_VARIANT=str(variant))
     for key in ("KUI_TEST_OUTPUT_ROOT", "KUI_TEST_GAME_NAMES", "KUI_TEST_JOB",
-                "KUI_TEST_SELECTED_JOB", "KUI_TEST_FOLDER_LABEL", "KUI_TEST_DISC_INFO"):
+                "KUI_TEST_SELECTED_JOB", "KUI_TEST_FOLDER_LABEL", "KUI_TEST_DISC_INFO", "KUI_TEST_RECEIPT"):
         env.pop(key, None)
     if root is not None:
         env.update(KUI_TEST_OUTPUT_ROOT=root, KUI_TEST_GAME_NAMES="1")
@@ -40,6 +40,10 @@ def run(image, *args, root="/Games", title="MDK2", variant=0, job=None,
         env["KUI_TEST_SELECTED_JOB"] = selected
     if folder_label is not None:
         env["KUI_TEST_FOLDER_LABEL"] = folder_label
+    if layout is not None:
+        env["KUI_TEST_LAYOUT"] = layout
+    if receipt is not None:
+        env["KUI_TEST_RECEIPT"] = receipt
     if disc_info is not None:
         env["KUI_TEST_DISC_INFO"] = disc_info
     result = subprocess.run([BINARY, str(image), *args], env=env, text=True,
@@ -89,6 +93,68 @@ def named_manifest(folder, expected_name="MDK2.gdi"):
     return manifest
 
 
+def recent_verify(image, kind):
+    """A recent Verify must never fall back to Automatic, Resume or a different card."""
+    saved = run(image, "new", receipt="")
+    older, key = job_path(saved), field(saved, "RECEIPT")
+    assert "verified=0" in saved
+    partial = run(image, "new", "stop-middle", receipt="", expected=3)
+    assert "RECEIPT " not in partial
+    newer = job_path(partial)
+    resumed = run(image, "resume", selected=newer, receipt="")
+    assert field(resumed, "RECEIPT") != key and older != newer
+    before = digest(image)
+    stopped = run(image, "verify", "stop-verify", selected=older, receipt="", expected=3)
+    assert field(stopped, "RECEIPT") == key and "WRITES 0" in stopped
+    verified = run(image, "verify", selected=older, receipt=key, root="/Different")
+    assert field(verified, "RECEIPT") == key and "verified=1" in verified and "WRITES 0" in verified
+    automatic = run(image, "verify", receipt="")
+    assert job_path(automatic) == newer and field(automatic, "RECEIPT") == field(resumed, "RECEIPT")
+    for mode, selected, variant in (("resume", older, 0), ("new", None, 0),
+                                    ("verify", None, 0), ("verify", newer, 0),
+                                    ("verify", older, 1), ("verify", "/Games/Missing", 0)):
+        rejected = run(image, mode, selected=selected, variant=variant, receipt=key, expected=1)
+        assert "WRITES 0" in rejected and "RECEIPT " not in rejected
+    assert digest(image) == before
+
+    # A valid replacement checkpoint for the same folder and disc is stale too.
+    run(image, "mutate", "new-retry-count", job=older)
+    before = digest(image)
+    rejected = run(image, "verify", selected=older, receipt=key, expected=1)
+    assert "checkpoint changed" in rejected and "WRITES 0" in rejected
+    new_key = field(run(image, "verify", selected=older, receipt=""), "RECEIPT")
+    assert new_key != key and digest(image) == before
+
+    # A declared CD source can also admit GD-ROMs. Remember the actual profile.
+    audio = run(image, "new", opts="cue", layout="cd-audio", receipt="")
+    before = digest(image)
+    checked = run(image, "verify", opts="cue", layout="cd-audio",
+                  selected=job_path(audio), receipt=field(audio, "RECEIPT"))
+    assert "verified=1" in checked and "WRITES 0" in checked and digest(image) == before
+
+    # Change only the volume serial. Keep both boot regions and their checksums valid.
+    with image.open("r+b") as card:
+        for start in ((0, 6) if kind == "fat32" else (0, 12)):
+            card.seek(start * 512)
+            boot = bytearray(card.read(512 if kind == "fat32" else 11 * 512))
+            boot[67 if kind == "fat32" else 100] ^= 1
+            card.seek(start * 512)
+            card.write(boot)
+            if kind == "exfat":
+                checksum = 0
+                for i, byte in enumerate(boot):
+                    if i not in (106, 107, 112):
+                        checksum = (((checksum & 1) << 31) + (checksum >> 1) + byte) & 0xffffffff
+                card.write(checksum.to_bytes(4, "little") * 128)
+    before = digest(image)
+    rejected = run(image, "verify", selected=older, receipt=new_key, expected=1)
+    assert "checkpoint changed" in rejected and "WRITES 0" in rejected
+    assert "verified=1" in run(image, "verify", selected=older)
+    assert digest(image) == before
+    command("fsck.fat" if kind == "fat32" else "fsck.exfat", "-n", str(image))
+    print(f"PASS {kind} recent Verify: exact job, Stop, competing folders, replacement volume/checkpoint, zero writes", flush=True)
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="kui-named-") as temp:
         base = Path(temp)
@@ -107,6 +173,9 @@ def main():
                 shutil.copyfile(source, target)
                 return target
 
+            recent = copy_image("recent")
+            recent_verify(recent, kind)
+            recent.unlink()
             # NULL output retains the old directory and metadata contract.
             legacy = copy_image("legacy")
             legacy_output = run(legacy, "new", root=None)

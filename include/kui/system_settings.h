@@ -15,6 +15,7 @@ enum kui_startup_app {
     KUI_STARTUP_VMU,
     KUI_STARTUP_MUSIC,
     KUI_STARTUP_DIAGNOSTICS,
+    KUI_STARTUP_GAMES, /* Append only. Existing values are stored in byte 27. */
     KUI_STARTUP_APP_COUNT
 };
 struct kui_system_settings {

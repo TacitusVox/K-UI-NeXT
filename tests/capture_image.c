@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _POSIX_C_SOURCE 200809L
 #include "kui/capture.h"
+#include "kui/capture_receipt.h"
 #include "kui/media.h"
 #include "kui/recovery_guard.h"
 #include "kui/repair_copy.h"
@@ -354,7 +355,7 @@ static void mutate(const char *kind) {
         snprintf(path,sizeof(path),"%s/track01.bin",dir);FIL f;
         assert(f_open(&f,path,FA_WRITE)==FR_OK && f_lseek(&f,2352)==FR_OK && f_truncate(&f)==FR_OK);
         assert(f_close(&f)==FR_OK);
-    } else if(!strcmp(kind,"checkpoint") || !strcmp(kind,"both-checkpoints")) {
+    } else if(!strcmp(kind,"checkpoint") || !strcmp(kind,"both-checkpoints") || !strcmp(kind,"new-retry-count")) {
         uint64_t seq[2]={0};
         for(unsigned i=0;i<2;i++) {
             snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",dir,i?'b':'a');FIL f;UINT done;uint8_t b[24];
@@ -363,7 +364,20 @@ static void mutate(const char *kind) {
             for(unsigned k=0;k<8;k++) seq[i]|=(uint64_t)b[16+k]<<(k*8);
         }
         for(unsigned i=0;i<2;i++) if(seq[i] && (!strcmp(kind,"both-checkpoints") || seq[i]>=seq[1-i])) {
-            snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",dir,i?'b':'a');flip_byte(path,20);
+            snprintf(path,sizeof(path),"%s/checkpoint-%c.bin",dir,i?'b':'a');
+            if(strcmp(kind,"new-retry-count")) flip_byte(path,20);
+            else {
+                /* Still valid for this disc, but no longer the same saved record. */
+                uint8_t raw[KUI_CHECKPOINT_BYTES];FIL file;UINT n;
+                assert(f_open(&file,path,FA_READ|FA_WRITE)==FR_OK);
+                assert(f_read(&file,raw,sizeof(raw),&n)==FR_OK && n==sizeof(raw));
+                raw[60]^=1;
+                uint32_t crc=kui_crc32(0,raw,sizeof(raw)-4);
+                for(unsigned k=0;k<4;k++)raw[sizeof(raw)-4+k]=(uint8_t)(crc>>(8*k));
+                assert(f_lseek(&file,0)==FR_OK);
+                assert(f_write(&file,raw,sizeof(raw),&n)==FR_OK && n==sizeof(raw));
+                assert(f_close(&file)==FR_OK);
+            }
         }
     } else assert(!"Unknown mutation");
 }
@@ -474,7 +488,21 @@ int main(int argc,char **argv) {
             !strcmp(argv[2],"resume")?KUI_CAPTURE_RESUME:KUI_CAPTURE_VERIFY;
         struct kui_capture_options opts=test_options();struct kui_capture_stats stats;
         struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL};
+        const char *ticket=getenv("KUI_TEST_RECEIPT");
+        struct kui_capture_receipt receipt={0};
+        if(ticket) {
+            if(*ticket) {
+                assert(strlen(ticket)==64);receipt.guarded=true;
+                for(unsigned i=0;i<32;i++) assert(sscanf(ticket+2*i,"%2hhx",&receipt.key[i])==1);
+            }
+            kui_capture_set_receipt(&receipt);
+        }
         enum kui_capture_result r=kui_capture(&test.plan,&ops,mode);
+        kui_capture_set_receipt(NULL);
+        if(receipt.ready) {
+            assert(receipt.cd==(test.plan.profile==KUI_CAPTURE_PROFILE_CD_TOC));
+            char key[65];kui_hex(receipt.key,32,key);printf("RECEIPT %s\n",key);
+        }
         printf("RESULT %u WRITES %u BAD_ATTEMPTS %u FATAL %u OPTICAL_READS %llu\n",r,test.writes,test.bad_attempts,test.failures,(unsigned long long)test.ticks);
         printf("FAULT_INJECTED %u\n",test.injected?1u:0u);
         /* Every begun read must have been ended: an unfinished one still owns its buffer. */

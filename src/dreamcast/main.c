@@ -176,6 +176,8 @@ static char capture_destination[KUI_DEST_ROOT_CAP], destination_note[128];
 static char capture_job_pending[KUI_DEST_JOB_CAP],capture_label_pending[KUI_DEST_TITLE_CAP];
 static bool capture_network_pending;
 static bool capture_cd_toc_pending;
+static struct kui_capture_receipt receipt_pending,receipt_result;
+static bool receipt_published;
 static bool destination_ready;
 static unsigned destination_generation, destination_result, destination_offset;
 static struct kui_destination_page destination_listing;
@@ -205,6 +207,8 @@ static struct kui_app_status memory_test_status, network_test_status,maintenance
 static struct kui_vmu_view vmu_snapshot;
 static unsigned vmu_generation, vmu_slot_pending, vmu_page_pending, vmu_selected_pending;
 static struct kui_vmu_backup_view vmu_backups;
+static unsigned vmu_backups_request,vmu_backups_result;
+static char vmu_backup_focus[KUI_VMU_BACKUP_PATH_CAP];
 static unsigned vmu_backups_generation,vmu_backup_page_pending,vmu_restore_generation;
 static unsigned vmu_delete_generation,vmu_copy_generation,vmu_copy_slot_pending;
 static char vmu_restore_path_pending[KUI_VMU_BACKUP_PATH_CAP];
@@ -396,6 +400,8 @@ static struct {
 static struct kui_games_entry games_art_entry,games_art_running_entry;
 static struct kui_games_cover_result games_art_result;
 static struct kui_app_status games_scan_status, games_media_status;
+static struct kui_games_scan_review games_scan_review;
+static bool games_scan_retry_pending,games_scan_refreshed,games_scan_retained;
 static struct kui_games_media_job games_media_pending;
 static bool games_media_manual,games_media_readable,games_media_saved;
 static struct kui_media_report_page games_report_page;
@@ -426,7 +432,7 @@ static uint16_t games_cover_pixels[KUI_COVER_PIXELS],games_cover_staging[KUI_COV
  * and frees, so frames may draw published buffers without the lock. */
 #define GAMES_TILE_BYTES (KUI_COVER_MEDIUM*KUI_COVER_MEDIUM*sizeof(uint16_t))
 static uint16_t *games_tiles[KUI_GAMES_ROWS];
-static struct {char path[KUI_GAMES_FILE_CAP],name[KUI_DEST_NAME_CAP];unsigned view;bool published;}
+static struct {char path[KUI_GAMES_FILE_CAP],name[KUI_DEST_NAME_CAP],group[33],cover_path[KUI_GAMES_FILE_CAP];unsigned view;bool published;}
     games_tile_info[KUI_GAMES_ROWS];
 static bool games_tiles_changed,games_tiles_invalid;
 /* Main only, lock held. Frames never draw a freed or unpublished tile. */
@@ -443,7 +449,9 @@ static void games_tiles_snapshot_locked(struct kui_shell_view *view) {
         if(!games_tile_info[row].published) continue;
         bool match=!games_tiles_invalid && games_tiles[row] && row<l->count && l->view==shown &&
             games_tile_info[row].view==shown && !strcmp(games_tile_info[row].path,l->entries[row].path) &&
-            !strcmp(games_tile_info[row].name,l->entries[row].name);
+            !strcmp(games_tile_info[row].name,l->entries[row].name) &&
+            !strncmp(games_tile_info[row].group,l->entries[row].group,sizeof(l->entries[row].group)) &&
+            !strncmp(games_tile_info[row].cover_path,l->entries[row].cover_path,sizeof(l->entries[row].cover_path));
         if(match) view->game_tile_covers[row]=games_tiles[row];
         else games_tile_info[row].published=false;
     }
@@ -932,9 +940,7 @@ static void disc_launch_release_menu_memory(void) {
     mutex_unlock(&lock);
     kui_memory_log("physical disc preload after menu cache release");
 }
-static void configure_music(bool volume_only,bool resume) {
-    struct kui_system_settings value;
-    mutex_lock(&lock);value=system_current;mutex_unlock(&lock);
+static void configure_music(struct kui_system_settings value,bool volume_only,bool resume) {
     struct kui_music_status status;
     kui_music_status_copy(&status);
     /* Playing a file can enable music for this session even when the next
@@ -1046,11 +1052,15 @@ static void music_step(int direction) {
 #include "theme_runtime.inc"
 #include "theme_startup_draw.inc"
 
-static void system_operation(bool save) {
+/* A Home volume command is already audible before its best-effort write.
+ * Publish it to the settings editors only once the card confirms the save. */
+static void system_transfer(bool save,const struct kui_system_settings *live_volume) {
     static bool scan_log_shown;
     struct kui_system_settings value;
     bool legacy_memory;
-    mutex_lock(&lock); value=system_pending; legacy_memory=settings_current.show_memory; mutex_unlock(&lock);
+    mutex_lock(&lock);
+    value=live_volume?*live_volume:system_pending;legacy_memory=settings_current.show_memory;
+    mutex_unlock(&lock);
     if(!save) kui_system_settings_default(&value);
     bool ok=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
@@ -1069,17 +1079,19 @@ static void system_operation(bool save) {
     }
     mutex_lock(&lock);
     bool volume_only=save && value.music_enabled==system_current.music_enabled;
-    bool apply_audio=!volume_only || value.music_volume!=system_current.music_volume;
+    bool apply_audio=!live_volume && (!volume_only || value.music_volume!=system_current.music_volume);
     if(ok) {system_current=value;system_loaded=true;}
     system_ok=ok;++system_generation;
-    system_feedback=ok?KUI_SYSTEM_CONFIRMED:save?KUI_SYSTEM_SAVE_FAILED:KUI_SYSTEM_LOAD_FAILED;
+    system_feedback=ok?KUI_SYSTEM_CONFIRMED:live_volume?KUI_SYSTEM_NOTICE:save?KUI_SYSTEM_SAVE_FAILED:KUI_SYSTEM_LOAD_FAILED;
     snprintf(system_note,sizeof(system_note),"%s",ok?
         (save?"System preferences saved.":"System preferences loaded."):
+        live_volume?"Music volume applied. Preferences not saved to SD.":
         save?"Save not confirmed. See Diagnostics.":"Settings could not be loaded. See Diagnostics.");
     mutex_unlock(&lock);
-    if(ok && apply_audio) configure_music(volume_only,false);
+    if(ok && apply_audio) configure_music(value,volume_only,false);
     kui_log("System settings %s: %s",save?"save":"load",ok?"complete":"failed or stopped");
 }
+static void system_operation(bool save) {system_transfer(save,NULL);}
 static void app_progress(const struct kui_app_status *status) {
     mutex_lock(&lock);
     if(active_app==19) memory_test_status=*status;
@@ -2681,11 +2693,23 @@ static void games_media_queue_viewer(void) {
     }
     mutex_unlock(&lock);
 }
+/* Under the publication lock, remember only an adapter and its last
+ * observation. No addresses, credentials, extra probes or open sessions. */
+static struct kui_home_network home_network;
+static void home_network_locked(const char *adapter,const char *link) {
+    if(!adapter || !*adapter) return;
+    snprintf(home_network.adapter,sizeof(home_network.adapter),"%.47s",adapter);
+    snprintf(home_network.link,sizeof(home_network.link),"%.47s",link);
+}
 static void ftp_publish(const struct kui_ftp_status *status) {
-    mutex_lock(&lock);ftp_status=*status;ftp_seen=true;mutex_unlock(&lock);
+    mutex_lock(&lock);ftp_status=*status;ftp_seen=true;
+    home_network_locked(status->adapter,status->link?"Link up":"No link reported");
+    mutex_unlock(&lock);
 }
 static void browser_publish(const struct kui_browser_status *status) {
-    mutex_lock(&lock);browser_snapshot=*status;++browser_generation;mutex_unlock(&lock);
+    mutex_lock(&lock);browser_snapshot=*status;++browser_generation;
+    home_network_locked(status->adapter,status->link?"Link up":"No link reported");
+    mutex_unlock(&lock);
 }
 /* Caller holds lock and has not queued a worker yet. The existing report
  * buffer is exclusively worker-owned while busy, and becomes an immutable
@@ -2745,12 +2769,12 @@ static void problem_report_operation(void) {
     mutex_lock(&lock);problem_report_snapshot=result;++problem_report_generation;mutex_unlock(&lock);
 }
 static void games_edit_operation(unsigned action) {
-    struct kui_games_library_edit result=games_edit_pending;bool ok=false;
+    struct kui_games_library_edit result=games_edit_pending;bool ok=false,full=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     if(action==112u)ok=kui_games_library_get_edit(games_edit_root_pending,games_edit_group_pending,
         games_edit_path_pending,&result,kui_log);
-    else if(action==113u)ok=kui_games_library_set_edit(games_edit_root_pending,games_edit_group_pending,
-        games_edit_path_pending,&result,kui_log,kui_cancelled);
+    else if(action==113u)ok=kui_games_library_save_edit(games_edit_root_pending,games_edit_group_pending,
+        games_edit_path_pending,&result,kui_log,kui_cancelled,&full);
     else {
         struct kui_game_launch_settings settings;bool found=false;char anchor[KUI_GAMES_FILE_CAP];
         if(game_launch_settings_load(games_edit_path_pending,&settings,&found))
@@ -2765,7 +2789,8 @@ static void games_edit_operation(unsigned action) {
     snprintf(games_edit_result_path,sizeof(games_edit_result_path),"%s",games_edit_path_pending);
     snprintf(games_edit_result_notice,sizeof(games_edit_result_notice),"%s",ok?
         action==112u?"Display choices loaded.":action==113u?"Display choices saved.":"Content identity verified.":
-        stopped?"Stopped; reopen to check current choices.":"Could not verify this operation; see Diagnostics.");
+        stopped?"Stopped; reopen to check current choices.":
+        full?"Display and identity slots full (128). Edit not saved.":"Could not verify this operation; see Diagnostics.");
     ++games_edit_result_generation;
     mutex_unlock(&lock);
 }
@@ -2792,7 +2817,10 @@ static void vmu_history_previous_session(void) {
     }
 }
 static void wifi_publish(const struct kui_wifi_view *view) {
-    mutex_lock(&lock);wifi_view=*view;++wifi_generation;mutex_unlock(&lock);
+    mutex_lock(&lock);wifi_view=*view;++wifi_generation;
+    if(view->found && !view->working)
+        home_network_locked("Wi-Fi board",view->wifi.state==KWM_WIFI_ONLINE?"Online":"Offline");
+    mutex_unlock(&lock);
 }
 static void files_progress(const struct kui_app_status *status) {
     mutex_lock(&lock);files_status=*status;mutex_unlock(&lock);
@@ -2808,7 +2836,7 @@ static void files_song_result(const struct kui_app_status *result) {
 }
 static bool needs_cd_handoff(unsigned action) {
     return action==1 || (action>=4 && action<=7) || action==12 || action==22 ||
-        action==24 || action==25 || action==56 || action==57 || action==58 || action==121 || action==122 || action==65 || action==79 || action==81 || action==96 || action==97 || action==103 || action==104 || action==105 || action==119 || action==120 || action==126 || (action>=68 && action<=71) || (action>=46 && action<=48);
+        action==24 || action==25 || action==56 || action==57 || action==58 || action==121 || action==122 || action==65 || action==79 || action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY || action==103 || action==104 || action==105 || action==119 || action==120 || action==126 || (action>=68 && action<=71) || (action>=46 && action<=48);
 }
 static bool games_page(enum kui_shell_page page) {
     return page==KUI_SHELL_GAMES || page==KUI_SHELL_GAMES_ADVANCED || page==KUI_SHELL_GAMES_MEDIA ||
@@ -3196,9 +3224,9 @@ static bool games_action_invalidates(unsigned action) {
      * Writers, transport probes and memory handoffs explicitly invalidate it. */
     return action==2 || action==3 || (action>=4 && action<=9) || action==11 ||
         action==14 || action==17 || action==18 || action==19 || action==21 || action==22 ||
-        action==25 || action==30 || action==33 || action==38 || action==40 ||
+        action==25 || action==KUI_WORK_SCAN || action==33 || action==38 || action==40 ||
         (action>=42 && action<=48) || (action>=56 && action<=58) || action==62 ||
-        action==64 || action==65 || action==67 || action==79 || action==81 || action==96 || action==97 || action==82 ||
+        action==64 || action==65 || action==67 || action==79 || action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY || action==KUI_WORK_REREAD ||
         action==83 || action==118 || action==119 || action==120 || action==126 || action==85 || action==86 || action==90 || action==92 || action==95 || action==98 || action==100 || action==104 || action==105 || action==106 || action==107 || (action>=68 && action<=71);
 }
 static bool games_action_changes_content(unsigned action) {
@@ -3565,6 +3593,7 @@ static bool vmu_virtual_storage_same(const struct kui_vmu_game_candidates_storag
 }
 static void vmu_virtual_delete_work(bool commit) {
     struct kui_app_status status={0};int result=KUI_VMU_LIBRARY_IO;
+    char backup[8]={0};bool backup_failed=false;
     if(!commit) {
         memset(&vmu_virtual_preview,0,sizeof(vmu_virtual_preview));
         memset(&vmu_virtual_preview_storage,0,sizeof(vmu_virtual_preview_storage));
@@ -3594,9 +3623,17 @@ static void vmu_virtual_delete_work(bool commit) {
                 !memcmp(r->identity,vmu_virtual_preview.identity,16u) &&
                 r->whole_card==vmu_virtual_preview.whole_card &&
                 (r->whole_card || !strcmp(r->save_name,vmu_virtual_preview.save_name));
-            result=same && pin && vmu_virtual_preview_storage_valid &&
-                vmu_virtual_storage_same(&storage,&vmu_virtual_preview_storage)?
-                kui_vmu_library_delete_commit(&vmu_virtual_preview,&storage,kui_log,kui_cancelled):KUI_VMU_LIBRARY_INVALID;
+            result=KUI_VMU_LIBRARY_INVALID;
+            if(same && pin && vmu_virtual_preview_storage_valid &&
+               vmu_virtual_storage_same(&storage,&vmu_virtual_preview_storage)) {
+                result=kui_vmu_predelete_archive(&vmu_virtual_preview,backup,kui_log,kui_cancelled);
+                backup_failed=result!=KUI_VMU_LIBRARY_OK;
+                if(!backup_failed) {
+                    struct kui_vmu_game_candidates_storage after_backup;
+                    result=vmu_virtual_storage_pin(&after_backup) && vmu_virtual_storage_same(&storage,&after_backup)?
+                        kui_vmu_library_delete_commit(&vmu_virtual_preview,&storage,backup,kui_log,kui_cancelled):KUI_VMU_LIBRARY_INVALID;
+                }
+            }
             if(result==KUI_VMU_LIBRARY_OK) {
                 struct kui_vmu_game_candidates_storage after;
                 if(!vmu_virtual_storage_pin(&after) || !vmu_virtual_storage_same(&storage,&after))
@@ -3617,6 +3654,15 @@ static void vmu_virtual_delete_work(bool commit) {
         status.stopped?"Delete stopped safely; reopen the card to check it.":
         result==KUI_VMU_LIBRARY_UNCERTAIN?"Storage result uncertain. Refresh VMU tools before another action.":
         "Delete refused: card or save changed, or storage could not be checked. Refresh and retry.");
+    if(status.passed && commit && backup[0])
+        snprintf(status.message,sizeof(status.message),"%s deleted. SD backups / %s / card.vmd",
+            vmu_virtual_request_pending.whole_card?"Card":"Save",backup);
+    if(commit && backup[0] && !status.passed && !status.stopped)
+        snprintf(status.message,sizeof(status.message),result==KUI_VMU_LIBRARY_UNCERTAIN?
+            "Delete uncertain. Check card and SD backups / %s":"Delete blocked. Check card and SD backups / %s",backup);
+    if(backup_failed && !status.stopped && result!=KUI_VMU_LIBRARY_UNCERTAIN)
+        snprintf(status.message,sizeof(status.message),"%s",result==KUI_VMU_LIBRARY_UNEXTRACTABLE?
+            "Delete blocked. Some saves cannot be extracted.":"Delete blocked. Cannot verify the SD recovery copy.");
     mutex_lock(&lock);vmu_virtual_status=status;vmu_virtual_committed=commit;
     vmu_virtual_ready=!commit && status.passed && vmu_virtual_preview.ready;
     vmu_virtual_users=vmu_virtual_preview.users;vmu_virtual_result_generation=vmu_virtual_request_generation;
@@ -3747,20 +3793,25 @@ static bool games_prefetch_rows(unsigned offset,struct kui_games_page *rows) {
 /* Worker only. True when the row's tile is published or not needed. */
 static bool games_tile_publish(unsigned row,const struct kui_games_entry *entry,unsigned view,enum kui_cover_size size) {
     if(row>=KUI_GAMES_ROWS || (view!=KUI_GAMES_VIEW_COMPACT && view!=KUI_GAMES_VIEW_GALLERY) ||
-       size!=kui_games_view_size(view)) return true;
+       size!=kui_games_view_size(view) || !memchr(entry->group,0,sizeof(entry->group)) ||
+       !memchr(entry->cover_path,0,sizeof(entry->cover_path))) return true;
     unsigned edge=kui_cover_edge(size);
     bool done=false;
     mutex_lock(&lock);
     if(!games_prefetch_current() || games_tiles_invalid) done=true; /* Nothing to show now. */
     else if(games_tile_info[row].published) {
         done=games_tile_info[row].view==view && !strcmp(games_tile_info[row].path,entry->path) &&
-            !strcmp(games_tile_info[row].name,entry->name);
+            !strcmp(games_tile_info[row].name,entry->name) &&
+            !strcmp(games_tile_info[row].group,entry->group) &&
+            !strcmp(games_tile_info[row].cover_path,entry->cover_path);
     } else {
         if(!games_tiles[row]) games_tiles[row]=malloc(GAMES_TILE_BYTES);
         if(games_tiles[row]) {
             memcpy(games_tiles[row],games_prefetch_pixels,(size_t)edge*edge*sizeof(uint16_t));
             snprintf(games_tile_info[row].path,sizeof(games_tile_info[row].path),"%s",entry->path);
             snprintf(games_tile_info[row].name,sizeof(games_tile_info[row].name),"%s",entry->name);
+            strcpy(games_tile_info[row].group,entry->group);
+            strcpy(games_tile_info[row].cover_path,entry->cover_path);
             games_tile_info[row].view=view;games_tile_info[row].published=true;games_tiles_changed=true;
         }
         done=true; /* Allocation failure leaves the placeholder. */
@@ -3909,41 +3960,48 @@ static void update_restart_operation(void) {
 }
 #endif
 #ifdef KUI_SD_RUNTIME
-/* Letter group of a row: the same '#'/A-Z bucket as the letter jump picker. */
-static unsigned games_letter_group(const struct kui_games_entry *e) {
-    char c=kui_games_query_letter(e->title,e->name);
-    return c>='A' && c<='Z'?(unsigned)(c-'A')+1u:0u;
+/* A failed fill may have decoded part of a page. Keep the request
+ * identity and reason for the shell, never a selectable partial row.
+ * Matching the layout lets Flow keep its window at a failed cold edge. */
+static void games_failed_rows(struct kui_games_page *page,unsigned view,bool stopped) {
+    page->count=page->total=0;page->has_more=false;page->activity_notice=true;
+    if(view<KUI_GAMES_VIEW_COUNT)page->view=view;
+    if(!page->message[0])snprintf(page->message,sizeof(page->message),"%s",stopped?
+        "Games browse stopped.":"Cannot read this folder. Check storage or scan again.");
 }
-/* Worker only, over the in-RAM catalogue. Forward: the first row after
- * `from` in another letter group. Backward: the start of from's group, or of
- * the previous group when `from` already starts one. False at either end. */
-static bool games_letter_step(const char *root,const char *group,const struct kui_games_query *query,
-    unsigned from,bool forward,unsigned *out,kui_cancel_fn cancel) {
-    struct kui_games_page *page=malloc(sizeof(*page));
-    if(!page) return false;
-    bool found=false,have_from=false;
-    unsigned from_group=0u,run_start=0u,previous_start=0u,run_group=0u;bool have_run=false,have_previous=false;
-    /* Forward needs no earlier rows; backward may need the previous group. */
-    for(unsigned at=forward?from/KUI_GAMES_ROWS*KUI_GAMES_ROWS:0u;at<=UINT_MAX-KUI_GAMES_ROWS && !found;at+=KUI_GAMES_ROWS) {
-        if(!kui_games_library_rows_query(root,group,at,KUI_GAMES_VIEW_SAVED,query,page,kui_log,cancel)) break;
-        for(unsigned i=0;i<page->count && !found;i++) {
-            unsigned index=at+i,g=games_letter_group(&page->entries[i]);
-            if(!have_run || g!=run_group) {
-                if(have_run) {previous_start=run_start;have_previous=true;}
-                run_start=index;run_group=g;have_run=true;
-            }
-            if(index==from) {have_from=true;from_group=g;
-                if(!forward) {
-                    if(run_start!=from) {*out=run_start;found=true;}
-                    else if(have_previous) {*out=previous_start;found=true;}
-                    else break;
-                }
-            } else if(forward && have_from && index>from && g!=from_group) {*out=index;found=true;}
-        }
-        if(!found && (!page->has_more || (!forward && have_from))) break;
+/* Only a successful jump overrides the selected name. On a miss, follow
+ * the row through the newly filtered order, then choose its nearest
+ * surviving neighbor. A shorter final page may now be one page earlier. */
+static bool games_seek_rows(bool jump,unsigned row,unsigned *offset,unsigned *selected,
+        struct kui_games_page *page,kui_cancel_fn cancel) {
+    bool missing=false;
+    if(jump) {
+        if(games_jump_step_pending) {
+            (void)kui_games_library_step_query(games_path_pending,games_group_pending,&games_query_pending,
+                row,games_jump_step_pending>0,&row,kui_log,cancel);
+        } else missing=!kui_games_library_jump_query(games_path_pending,games_group_pending,games_jump_pending,
+            &games_query_pending,&row,kui_log,cancel);
     }
-    free(page);
-    return found;
+    if((!jump || missing) && games_seek_pending[0])
+        (void)kui_games_library_find_query(games_path_pending,games_group_pending,games_seek_pending,
+            &games_query_pending,&row,kui_log,cancel);
+    *offset=row/KUI_GAMES_ROWS*KUI_GAMES_ROWS;
+    if(!kui_games_library_rows_query(games_path_pending,games_group_pending,*offset,games_view_pending,
+            &games_query_pending,page,kui_log,cancel))return false;
+    if(row>=page->total) {
+        row=page->total?page->total-1u:0u;
+        if(row<*offset) {
+            *offset=row/KUI_GAMES_ROWS*KUI_GAMES_ROWS;
+            if(page->total && !kui_games_library_rows_query(games_path_pending,games_group_pending,*offset,
+                    games_view_pending,&games_query_pending,page,kui_log,cancel))return false;
+        }
+    }
+    *selected=row-*offset;
+    if(missing) {
+        page->activity_notice=true;
+        snprintf(page->message,sizeof(page->message),"No %c titles in this view.",games_jump_pending);
+    }
+    return true;
 }
 #endif
 static void *worker(void *unused) {
@@ -4068,7 +4126,7 @@ static void *worker(void *unused) {
         if(games_action_invalidates(action)) games_cache_invalidate();
         if(action>=49u && action<=53u) kui_disc_idle_cancel(&disc_idle);
         if(action==1 || is_capture_action(action) || action==7 || action==49 ||
-           action==81 || action==96 || action==97) {
+           action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY) {
             mutex_lock(&lock);kui_recovery_dashboard_clear(&recovery_dashboard);mutex_unlock(&lock);
         }
         if(action && needs_cd_handoff(action) && !kui_cd_audio_stop_for_io(kui_log)) {
@@ -4084,7 +4142,7 @@ static void *worker(void *unused) {
             if(is_capture_action(action)) {capture_outcome=KUI_SHELL_OUTCOME_FAILED;observing_capture=false;}
             if(action==24) {player_status.errors=1;snprintf(player_status.message,sizeof(player_status.message),"Audio CD stop failed; SD playback refused.");}
             if(action>=46 && action<=48) {salvage_status.complete=true;salvage_status.errors=1;snprintf(salvage_status.message,sizeof(salvage_status.message),"Audio CD stop failed; salvage refused.");}
-            if(action==81 || action==96 || action==97) {scan_status=(struct kui_app_status){.complete=true,.errors=1};
+            if(action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY) {scan_status=(struct kui_app_status){.complete=true,.errors=1};
                 snprintf(scan_status.message,sizeof(scan_status.message),"Audio CD stop failed; repair did not start.");}
             if(action==56 || action==57 || action==58 || action==104 || action==121 || action==122) probe_launch_failed=true;
             if(action==103 || action==104 || action==105) {
@@ -4180,11 +4238,14 @@ static void *worker(void *unused) {
             if(action>=30 && action<=33) {
                 struct kui_app_status stopped={.stopped=true};
                 snprintf(stopped.message,sizeof(stopped.message),"Operation stopped before starting.");
-                if(action==30) scan_status=stopped;
-                else if(action==31) {vmu_backups.status=stopped;++vmu_backups_generation;}
+                if(action==KUI_WORK_SCAN) scan_status=stopped;
+                else if(action==31) {
+                    memset(&vmu_backups,0,sizeof(vmu_backups));vmu_backups.page=vmu_backup_page_pending;
+                    vmu_backups.status=stopped;vmu_backups_result=vmu_backups_request;++vmu_backups_generation;
+                }
                 else {vmu_snapshot.status=stopped;vmu_snapshot.restore_ready=false;++vmu_restore_generation;}
             }
-            if(action==81 || action==82 || action==96 || action==97) {
+            if(action==KUI_WORK_RESUME_COPY || action==KUI_WORK_REREAD || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY) {
                 scan_status=(struct kui_app_status){.complete=true,.stopped=true};
                 snprintf(scan_status.message,sizeof(scan_status.message),"Operation stopped before starting.");
             }
@@ -4197,16 +4258,20 @@ static void *worker(void *unused) {
                 snprintf(cd_audio_snapshot.message,sizeof(cd_audio_snapshot.message),"Audio CD operation stopped before starting.");
                 ++cd_audio_generation;
             }
-            if(action==54 || action==59 || action==109 || action==114) {
+            if(action==59) {
+                games_scan_status.complete=games_scan_status.stopped=true;
+                games_scan_status.passed=false;
+                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Box art scan stopped before starting");
+            }
+            if(action==54 || action==109 || action==114) {
                 memset(&games_listing,0,sizeof(games_listing));
                 games_listing.view=games_view_pending<KUI_GAMES_VIEW_COUNT?games_view_pending:KUI_GAMES_VIEW_SAVED;
                 games_listing.filter=games_filter_pending;games_listing.query=games_query_pending;
                 snprintf(games_listing.root,sizeof(games_listing.root),"%.*s",
-                    (int)sizeof(games_listing.root)-1,action==59?KUI_GAMES_SCAN_ROOT:games_path_pending);
-                if(action!=59)snprintf(games_listing.group,sizeof(games_listing.group),"%s",games_group_pending);
-                snprintf(games_listing.message,sizeof(games_listing.message),"%s",action==59?
-                    "Box art scan stopped before starting":"Games browse stopped before starting");
-                games_result_offset=action==59?0:games_offset_pending;
+                    (int)sizeof(games_listing.root)-1,games_path_pending);
+                snprintf(games_listing.group,sizeof(games_listing.group),"%s",games_group_pending);
+                snprintf(games_listing.message,sizeof(games_listing.message),"Games browse stopped before starting");
+                games_result_offset=games_offset_pending;
                 games_result_restore=(action==54 || action==109 || action==114) && games_seek_request;games_result_selected=0;
                 games_result_epoch=games_epoch_pending;games_result_view=games_view_pending;++games_listing_generation;
             }
@@ -4460,18 +4525,9 @@ static void *worker(void *unused) {
                 if(wanted) next.music_volume=wanted;
                 /* A volume/off command remains effective even if SD is full
                  * or unavailable. Persistence is a separate best-effort step. */
-                system_current=next;system_pending=next;
-                system_ok=true;++system_generation;
                 mutex_unlock(&lock);
-                configure_music(false,true);
-                system_operation(true);
-                mutex_lock(&lock);
-                if(!system_ok) {
-                    system_ok=true;++system_generation;
-                    snprintf(system_note,sizeof(system_note),
-                        "Music volume applied; preferences not saved to SD.");
-                }
-                mutex_unlock(&lock);
+                configure_music(next,false,true);
+                system_transfer(true,&next);
             }
             if(action==23) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
@@ -4513,32 +4569,13 @@ static void *worker(void *unused) {
                 }
                 bool stopped_scan=action==54 && games_refresh_pending && !scanned && kui_cancelled();
                 unsigned offset=games_offset_pending,selected=0;
-                bool restore=games_seek_request;
+                bool restore=games_seek_request || action==114;
                 kui_cancel_fn list_cancel=stopped_scan && kui_games_library_ready(games_path_pending)?NULL:kui_cancelled;
-                if(action==114u) {
-                    unsigned found=0u;restore=true;offset=selected=0u;
-                    bool hit=games_jump_step_pending?
-                        games_letter_step(games_path_pending,games_group_pending,&games_query_pending,
-                            games_jump_from_pending,games_jump_step_pending>0,&found,list_cancel):
-                        kui_games_library_jump_query(games_path_pending,games_group_pending,games_jump_pending,
-                            &games_query_pending,&found,kui_log,list_cancel);
-                    /* A step past the first or last group keeps the row on screen. */
-                    if(!hit && games_jump_step_pending) found=games_jump_from_pending;
-                    if(hit || games_jump_step_pending) {
-                        offset=found/KUI_GAMES_ROWS*KUI_GAMES_ROWS;selected=found%KUI_GAMES_ROWS;
-                    }
-                }
-                if(action!=114u && restore && games_seek_pending[0]) {
-                    unsigned found;
-                    offset=0;
-                    if(kui_games_library_find_query(games_path_pending,games_group_pending,games_seek_pending,
-                       &games_query_pending,&found,kui_log,list_cancel)) {
-                        offset=found/KUI_GAMES_ROWS*KUI_GAMES_ROWS;selected=found%KUI_GAMES_ROWS;
-                    }
-                }
                 struct kui_games_page page={0};
-                bool ok=kui_games_library_rows_query(games_path_pending,games_group_pending,offset,games_view_pending,
-                    &games_query_pending,&page,kui_log,list_cancel);
+                bool ok=restore?games_seek_rows(action==114,action==54?0u:games_jump_from_pending,
+                        &offset,&selected,&page,list_cancel):
+                    kui_games_library_rows_query(games_path_pending,games_group_pending,offset,games_view_pending,
+                        &games_query_pending,&page,kui_log,list_cancel);
                 if(!ok && games_group_pending[0] && !kui_cancelled()) {
                     offset=selected=0;restore=true;
                     ok=kui_games_library_rows_query(games_path_pending,"",0,games_view_pending,
@@ -4557,10 +4594,11 @@ static void *worker(void *unused) {
                     snprintf(page.message,sizeof(page.message),"%s",favorite_saved?
                         "Favorite updated.":"Favorite not saved; previous favorites retained.");
                 }
-                /* Keep Flow's cold-edge refusal in the same layout so its
-                 * empty result retains the outgoing window and selection. */
-                if(!ok && !page.count && games_view_pending<KUI_GAMES_VIEW_COUNT)page.view=games_view_pending;
-                if(!ok && !kui_cancelled()) games_cache_invalidate();
+                if(!ok) {
+                    bool stopped=kui_cancelled();
+                    games_failed_rows(&page,games_view_pending,stopped);
+                    if(!stopped)games_cache_invalidate();
+                }
                 kui_log("Games list: %lu ms, %u/%u rows%s %.38s",
                     (unsigned long)(timer_ms_gettime64()-list_started),page.count,page.total,
                     ok?"":" (failed/stopped)",page.root[0]?page.root:games_path_pending);
@@ -4608,21 +4646,25 @@ static void *worker(void *unused) {
             if(action==59) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
                 struct kui_app_status status;struct kui_games_scan_counts counts;
-                kui_games_scan(&status,&counts,games_scan_progress,kui_log,kui_cancelled);
-                /* Show the library either way: finished covers are kept, and
-                 * a Stop request already ended the scan itself. */
-                struct kui_games_page page;
-                kui_games_cache_clear();kui_games_covers_cache_clear();games_prefetch_reset();
-                if(!kui_cancelled()) (void)kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,kui_log,kui_cancelled);
-                kui_cancel_fn list_cancel=kui_games_library_ready(KUI_GAMES_SCAN_ROOT)?NULL:kui_cancelled;
-                if(kui_games_library_rows_query(KUI_GAMES_SCAN_ROOT,"",0,games_view_pending,
-                   &games_query_pending,&page,kui_log,list_cancel))
-                    snprintf(page.message,sizeof(page.message),"%s",status.message);
-                else games_cache_invalidate();
-                mutex_lock(&lock);games_listing=page;games_result_offset=0;
-                games_result_restore=false;
-                games_result_epoch=games_epoch_pending;games_result_view=games_view_pending;
-                ++games_listing_generation;mutex_unlock(&lock);
+                kui_games_scan_reviewed(&status,&counts,&games_scan_review,games_scan_retry_pending,
+                    games_scan_progress,kui_log,kui_cancelled);
+                kui_games_cache_clear();games_artwork_changed();
+                /* A retry must never rediscover or rescan unrelated games.
+                 * Keep the original catalogue outcome visible across retries. */
+                bool cancelled=false;
+                if(!games_scan_retry_pending) {
+                    games_scan_refreshed=false;
+                    if(!kui_cancelled()) {
+                        mutex_lock(&lock);
+                        snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Updating game catalogue...");
+                        mutex_unlock(&lock);
+                        games_scan_refreshed=kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,kui_log,kui_cancelled);
+                    }
+                    games_scan_retained=kui_games_library_ready(KUI_GAMES_SCAN_ROOT);
+                    cancelled=!games_scan_refreshed && kui_cancelled();
+                }
+                kui_games_scan_catalogue_result(&status,games_scan_refreshed,games_scan_retained,cancelled);
+                games_scan_progress(&status);
             }
             if(action==60) {
                 kui_sd_set_params(KUI_STORAGE_AUTO,true);
@@ -4907,13 +4949,13 @@ static void *worker(void *unused) {
                 }
                 publish_cd_audio();
             }
-            if(action==30) scan_operation();
-            if(action==81 || action==82 || action==96 || action==97)repair_operation(action==82);
+            if(action==KUI_WORK_SCAN) scan_operation();
+            if(action==KUI_WORK_RESUME_COPY || action==KUI_WORK_REREAD || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY)repair_operation(action==KUI_WORK_REREAD);
             if(action==31) {
                 struct kui_vmu_backup_view result;
                 active_app=31;kui_sd_set_params(KUI_STORAGE_AUTO,true);
-                kui_vmu_backups_run(vmu_backup_page_pending,&result,kui_log,kui_cancelled,app_progress);
-                mutex_lock(&lock);vmu_backups=result;++vmu_backups_generation;mutex_unlock(&lock);
+                kui_vmu_backups_focus(vmu_backup_page_pending,vmu_backup_focus,&result,kui_log,kui_cancelled,app_progress);
+                mutex_lock(&lock);vmu_backups=result;vmu_backups_result=vmu_backups_request;++vmu_backups_generation;mutex_unlock(&lock);
             }
             if(action==32 || action==33) {
                 struct kui_vmu_view result;
@@ -4951,7 +4993,10 @@ static void *worker(void *unused) {
                 if(action==38 || action==40) {
                     struct kui_app_status completed=result.status;
                     if(completed.passed) {
-                        kui_vmu_app_run(0,vmu_slot_pending,vmu_page_pending,0,&result,kui_log,NULL,NULL);
+                        unsigned refresh=vmu_page_pending;
+                        if(action==38 && refresh && !vmu_selected_pending &&
+                           result.total==refresh*KUI_VMU_ROWS+1u) --refresh;
+                        kui_vmu_app_run(0,vmu_slot_pending,refresh,0,&result,kui_log,NULL,NULL);
                         if(!result.status.passed)
                             snprintf(completed.message,sizeof(completed.message),
                                 "Save %s. VMU refresh failed. Press B to retry.",action==38?"deleted":"copied");
@@ -5093,7 +5138,9 @@ static void *worker(void *unused) {
                 struct kui_app_status result;
                 active_app=action;
                 kui_network_connect_run(NULL,&result,kui_log,kui_cancelled,app_progress);
-                mutex_lock(&lock);network_test_status=result;mutex_unlock(&lock);
+                mutex_lock(&lock);network_test_status=result;
+                if(!result.stopped) home_network_locked("Network test",result.message);
+                mutex_unlock(&lock);
                 kui_ui_set_hz(KUI_OPT_UI_FULL);
                 save_report("auto network connection",result.passed?"local network passed":
                     result.stopped?"stopped":"not confirmed",true);
@@ -5110,7 +5157,15 @@ static void *worker(void *unused) {
                     if(action==19) kui_memory_app_run(&result,kui_log,kui_cancelled,app_progress);
                     else kui_network_app_run(&result,kui_log,kui_cancelled);
                     mutex_lock(&lock);
-                    if(action==19) memory_test_status=result;else network_test_status=result;
+                    if(action==19) memory_test_status=result;
+                    else {
+                        network_test_status=result;
+                        if(!result.stopped && result.complete) {
+                            if(result.line_count>=3 && !strncmp(result.lines[0],"Adapter: ",9))
+                                home_network_locked(result.lines[0]+9,result.lines[2]);
+                            else home_network_locked("Network inspection",result.message);
+                        }
+                    }
                     mutex_unlock(&lock);
                 }
             }
@@ -5127,16 +5182,21 @@ static void *worker(void *unused) {
                     kui_storage_selected()==KUI_STORAGE_SCI && before_capture.playing;
                 if(resume_menu) kui_music_pause();
 #endif
+                struct kui_capture_receipt receipt=receipt_pending;
+                kui_capture_set_receipt(capture_network_pending?NULL:&receipt);
                 enum kui_capture_result result=kui_capture_start_target(
                     capture_mode,KUI_BUILD_ID,
                     capture_destination,action==4?NULL:capture_job_pending,
                     action==4?capture_label_pending:NULL,action==22,capture_network_pending,capture_cd_toc_pending);
+                kui_capture_set_receipt(NULL);
 #if KUI_SCI2_RIPPER
                 bool storage_reset=kui_sci2_storage_blocked();
                 if(resume_menu && !storage_reset) kui_music_resume();
 #endif
                 mutex_lock(&lock);
                 capture_summary = *kui_capture_last_stats();
+                receipt_result=receipt;
+                receipt_published=!capture_network_pending;
                 observing_capture=false;
 #if KUI_SCI2_RIPPER
                 struct frame_stats cap=rip_frames[0],verify=rip_frames[1],prefix=rip_frames[2];
@@ -5150,6 +5210,7 @@ static void *worker(void *unused) {
 #endif
                     result==KUI_CAPTURE_FAILED?(drive_reset_required?
                         "Drive reset required. Reboot, then Resume the partial dump.":
+                        receipt.guarded && !receipt.ready?"Cannot match recent disc, card or job. Check all three.":
                         capture_status.phase==KUI_EXPORTING?"Raw rip kept; export failed. See Diagnostics, then Resume.":
                         capture_status.phase==KUI_VERIFYING?"Saved-file verification failed. See Diagnostics.":
                         capture_status.phase==KUI_PREFIX_CHECK?"Saved-prefix check failed. See Diagnostics.":
@@ -5176,7 +5237,8 @@ static void *worker(void *unused) {
                 if(storage_reset) report_unavailable();
                 else
 #endif
-                {
+                if(receipt.guarded) kui_log("Recent Verify: automatic report skipped; no card writes");
+                else {
                     kui_log("Saving diagnostic report automatically; B cancels log save.");
                     save_report(action==4?"auto new capture":action==5?"auto resume":action==22?"auto quick resume":"auto verify",outcome,true);
                 }
@@ -5324,6 +5386,20 @@ static void draw_boot(void) {
  * together with the reducer state that selects them. */
 typedef uint32_t __attribute__((may_alias)) shell_word;
 static uint32_t shell_frame_fingerprint;
+/* Draw-thread counters. Read only on explicit support export, under lock.
+ * No on-frame logging or changes to busy capture cadence. */
+static struct kui_ui_idle_cost idle_cost[3];
+static void report_idle_cost_locked(void) {
+    static const char *const labels[]={"Home","Files","Flow"};
+    for(unsigned i=0;i<3;i++) {
+        const struct kui_ui_idle_cost *c=&idle_cost[i];
+        if(!c->checks) continue;
+        char line[LINE_BYTES];
+        snprintf(line,sizeof(line),"UI %s hash %llu us / %lu checks, %lu skipped",labels[i],
+            (unsigned long long)c->us,(unsigned long)c->checks,(unsigned long)c->skipped);
+        append_log_locked(line);
+    }
+}
 static bool shell_frame_fingerprint_valid;
 static uint64_t shell_frame_drawn_at;
 static void fingerprint_pixels(struct kui_ui_fingerprint *f,const uint16_t *pixels,size_t count) {
@@ -5446,7 +5522,9 @@ static bool draw_shell_frame(bool force) {
     view.salvage_diagnostic=salvage_diagnostic_pending;
     view.sci_video_quiet=sci_video_quiet.requested;
     view.outcome = capture_outcome; view.capture_mode = capture_mode;
+    if(shell.page==KUI_SHELL_HOME) view.network=home_network;
     view.saved_verified = capture_summary.verified;
+    view.verifying_recent=observing_capture && receipt_pending.guarded;
     snprintf(path, sizeof(path), "%s", capture_summary.job_dir);
     snprintf(title, sizeof(title), "%s", capture_summary.disc_title[0]?
         capture_summary.disc_title:capture_display.title);
@@ -5542,9 +5620,16 @@ static bool draw_shell_frame(bool force) {
     view.memory_physical = memory_status.physical; view.memory_peak = memory_status.sampled_peak;
     uint32_t fingerprint=0;
     if(!working && frame) {
+        struct kui_ui_idle_cost *cost=shell.page==KUI_SHELL_HOME?&idle_cost[0]:
+            shell.page==KUI_SHELL_FILES?&idle_cost[1]:
+            shell.page==KUI_SHELL_GAMES && kui_shell_games_view(&shell)==KUI_GAMES_VIEW_FLOW?&idle_cost[2]:NULL;
+        uint64_t started=cost?timer_us_gettime64():0;
         fingerprint=shell_view_fingerprint(&view,capture_notice,screen_inset);
-        if(kui_ui_frame_unchanged(force,shell_frame_ready,shell_frame_fingerprint_valid,
-           shell_frame_fingerprint,fingerprint,now,shell_frame_drawn_at)) {
+        uint64_t finished=cost?timer_us_gettime64():0;
+        bool reuse=kui_ui_frame_unchanged(force,shell_frame_ready,shell_frame_fingerprint_valid,
+           shell_frame_fingerprint,fingerprint,now,shell_frame_drawn_at);
+        if(cost) kui_ui_idle_observe(cost,started,finished,reuse);
+        if(reuse) {
             /* The displayed buffer already shows this state; nothing is flipped. */
 #if KUI_SCI2_RIPPER
             kui_sci2_transfer_end();
@@ -5626,11 +5711,17 @@ static unsigned shell_buttons(unsigned buttons) {
 }
 static unsigned worker_action(enum kui_shell_action action) {
     switch(action) {
+        case KUI_SHELL_ADVANCED_CRC: return KUI_WORK_SCAN;
+        case KUI_SHELL_REPAIR_COPY: return KUI_WORK_RESUME_COPY;
+        case KUI_SHELL_FORENSIC: return KUI_WORK_REREAD;
+        case KUI_SHELL_REPAIR_IN_PLACE: return KUI_WORK_IN_PLACE;
+        case KUI_SHELL_REPAIR_NEW_COPY: return KUI_WORK_NEW_COPY;
         case KUI_SHELL_DISC_PROBE: return 1;
         case KUI_SHELL_STORAGE_PROBE: return 2;
         case KUI_SHELL_SAVE_LOG: return 3;
         case KUI_SHELL_NEW_DUMP: return 4;
         case KUI_SHELL_RESUME: return 5;
+        case KUI_SHELL_VERIFY_RECENT:
         case KUI_SHELL_VERIFY: return 6;
         case KUI_SHELL_BENCH: return 7;
         case KUI_SHELL_LOAD_SETTINGS: return 8;
@@ -5649,7 +5740,7 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_MUSIC_LIST: return 23;
         case KUI_SHELL_MUSIC_PLAY: return 24;
         case KUI_SHELL_GD_BOOT: return 25;
-        case KUI_SHELL_ADVANCED_CRC: return 30;
+
         case KUI_SHELL_VMU_BACKUPS_LIST: return 31;
         case KUI_SHELL_VMU_RESTORE_PREVIEW: return 32;
         case KUI_SHELL_VMU_RESTORE_COMMIT: return 33;
@@ -5709,10 +5800,6 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_GAMES_CHECK_EXECUTABLE: return 79;
         case KUI_SHELL_WIFI_UPDATE_CHECK: return 77;
         case KUI_SHELL_WIFI_UPDATE: return 78;
-        case KUI_SHELL_REPAIR_COPY:return 81;
-        case KUI_SHELL_REPAIR_IN_PLACE:return 96;
-        case KUI_SHELL_REPAIR_NEW_COPY:return 97;
-        case KUI_SHELL_FORENSIC:return 82;
         case KUI_SHELL_VMU_BACKUP_CARD:return 83;
         case KUI_SHELL_VMU_IMAGE_LIST:return 84;
         case KUI_SHELL_VMU_IMAGE_EXTRACT:return 85;
@@ -6091,7 +6178,7 @@ int main(void) {
     bool startup_routed=false;
     unsigned held_navigation = 0;
     uint64_t repeat_at = 0;
-    bool screenshot_chord_held=false;
+    struct kui_ui_screenshot screenshot={0};
 #endif
     for(;;) {
         unsigned buttons = controller_buttons();
@@ -6101,26 +6188,18 @@ int main(void) {
         const unsigned navigation = CONT_DPAD_UP | CONT_DPAD_DOWN | CONT_DPAD_LEFT | CONT_DPAD_RIGHT;
         unsigned held = buttons & navigation;
         uint64_t input_at = timer_ms_gettime64();
-        const unsigned screenshot_shoulders=KUI_BUTTON_MSTATS|KUI_BUTTON_BENCH;
-        bool screenshot_chord=(buttons&(screenshot_shoulders|CONT_Y))==(screenshot_shoulders|CONT_Y);
-        bool screenshot_pressed=screenshot_chord && !screenshot_chord_held;
-        screenshot_chord_held=screenshot_chord;
-        /* With both triggers held, Y belongs to capture rather than Options.
-         * Suppress the ordinary music/memory controls throughout the chord. */
-        if((buttons&screenshot_shoulders)==screenshot_shoulders) {pressed&=CONT_B;held=0;}
-        pressed=kui_ui_navigation_repeat_configured(held,pressed,&held_navigation,&repeat_at,input_at,
-            kui_system_repeat_delay_ms(&shell.system_saved),kui_system_repeat_interval_ms(&shell.system_saved));
-        /* Preserve Stop/cancel priority even if B was held before an A edge. */
-        if(pressed && (buttons & CONT_B)) pressed |= CONT_B;
         bool games_ui_changed=false;
         enum kui_shell_action vmu_virtual_refresh=KUI_SHELL_NONE;
         publish_music_if_ready();
         mutex_lock(&lock);
         if(theme_accept_result()) {last_draw=0;games_ui_changed=true;}
-        if(screenshot_pressed) {screenshot_request();last_draw=0;}
+        if(receipt_published) {
+            kui_shell_set_recent(&shell,&capture_summary,&receipt_result,capture_mode,capture_outcome);
+            receipt_published=false;
+        }
         if(repair_new_copy_created) {
             repair_new_copy_created=false;
-            if(shell.recovery_operation==4u)shell.recovery_operation=1u;
+            if(shell.recovery_operation==KUI_PICK_NEW_COPY)shell.recovery_operation=KUI_PICK_RESUME_COPY;
         }
         if(splash_active && input_at>=splash_deadline) {splash_active=false;last_draw=0;}
         if(seen_settings_generation != settings_generation) {
@@ -6173,6 +6252,12 @@ int main(void) {
             kui_shell_set_music_listing(&shell,&music_listing);
             seen_music_listing=music_listing_generation;
         }
+        /* Only the worker accesses review storage until it drops busy.
+         * Snapshot the counts, then release its bounded list on dismissal. */
+        if(!busy && shell.games_scanning) {
+            shell.games_scan_count=games_scan_review.count;
+            shell.games_scan_retryable=games_scan_review.retryable!=0;
+        } else if(!busy && games_scan_review.items)kui_games_scan_forget(&games_scan_review);
         if(seen_games_listing!=games_listing_generation) {
             if(games_result_restore)(void)kui_shell_set_games_found_rows(&shell,&games_listing,games_result_epoch,
                 games_result_offset,games_result_view,games_result_selected);
@@ -6279,7 +6364,7 @@ int main(void) {
             seen_storage_history=storage_history_generation;
         }
         if(seen_vmu_backups!=vmu_backups_generation) {
-            kui_shell_set_vmu_backups(&shell,&vmu_backups);
+            kui_shell_set_vmu_backups_result(&shell,vmu_backups_result,&vmu_backups);
             seen_vmu_backups=vmu_backups_generation;
         }
         if(seen_vmu_collection!=vmu_collection_generation) {
@@ -6344,9 +6429,11 @@ int main(void) {
         if(seen_cd_audio!=cd_audio_generation) {
             kui_shell_set_cd_audio(&shell,&cd_audio_snapshot);seen_cd_audio=cd_audio_generation;
         }
-        if(startup_finished && !busy && !startup_routed) {
+        enum kui_shell_action requested=KUI_SHELL_NONE;
+        enum kui_shell_page page_before_input=shell.page;
+        if(startup_finished && !splash_active && !busy && !startup_routed) {
             startup_routed=true;
-            shell.page=kui_shell_startup_page(system_current.startup_app);
+            requested=kui_shell_open_startup(&shell,system_current.startup_app);
             if(shell.page==KUI_SHELL_VMU_TOOLS) kui_shell_vmu_tools_enter(&shell);
             /* Populate read-only lists through the storage worker. A save,
              * rip or VMU write always needs an explicit controller action. */
@@ -6372,10 +6459,17 @@ int main(void) {
         shell.salvage_dashboard=recovery_dashboard;
         bool flow_moved=kui_shell_games_flow_tick(&shell,input_at);
         if(flow_moved && !kui_shell_games_flow_animating(&shell))games_ui_changed=true;
-        enum kui_shell_action requested=KUI_SHELL_NONE;
-        enum kui_shell_page page_before_input=shell.page;
+        /* Resolve deferred edges against the page after worker results.
+         * Capture still owns the last completed frame, before shell input. */
+        if(kui_ui_screenshot_poll(&screenshot,buttons,&pressed,&held,KUI_BUTTON_MSTATS|KUI_BUTTON_BENCH,
+                CONT_Y,CONT_B,shell.page,busy)) {screenshot_request();last_draw=0;}
+        if(splash_active || vmu_virtual_refresh!=KUI_SHELL_NONE)screenshot.pending=0;
+        pressed=kui_ui_navigation_repeat_configured(held,pressed,&held_navigation,&repeat_at,input_at,
+            kui_system_repeat_delay_ms(&shell.system_saved),kui_system_repeat_interval_ms(&shell.system_saved));
+        /* Preserve Stop/cancel priority even if B was held before an A edge. */
+        if(pressed && (buttons & CONT_B)) pressed |= CONT_B;
         if(splash_active) {if(pressed&CONT_B) {startup_skip=true;splash_active=false;last_draw=0;}}
-        else {
+        else if(requested==KUI_SHELL_NONE) {
             requested=vmu_virtual_refresh!=KUI_SHELL_NONE?vmu_virtual_refresh:
                 kui_shell_input(&shell,shell_buttons(pressed),busy);
             if(pressed && !busy && startup_finished)
@@ -6426,7 +6520,7 @@ int main(void) {
             requested=KUI_SHELL_NONE;
         }
         unsigned action = worker_action(requested);
-        if(drive_reset_required && (action==1 || (action>=4 && action<=7) || action==22 || action==81 || action==96 || action==97 || action==103 || action==104 || action==105 || action==119 || (action>=46 && action<=53))) {
+        if(drive_reset_required && (action==1 || (action>=4 && action<=7) || action==22 || action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY || action==103 || action==104 || action==105 || action==119 || (action>=46 && action<=53))) {
             snprintf(capture_message,sizeof(capture_message),
                 "Drive reset required. Reboot, then Resume the partial dump.");
             if(action==119) disc_cards_failure(shell.disc_cards_request.generation,false,
@@ -6444,7 +6538,7 @@ int main(void) {
                 salvage_status=(struct kui_app_status){.complete=true,.errors=1};
                 snprintf(salvage_status.message,sizeof(salvage_status.message),"Drive reset required. Use System Tools > Restart.");
             }
-            if(action==81 || action==96 || action==97) {scan_status=(struct kui_app_status){.complete=true,.errors=1};
+            if(action==KUI_WORK_RESUME_COPY || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY) {scan_status=(struct kui_app_status){.complete=true,.errors=1};
                 snprintf(scan_status.message,sizeof(scan_status.message),"Drive reset required. Use System Tools > Restart.");}
             if(action==103 || action==104 || action==105) {
                 probe_status=(struct kui_app_status){.complete=true,.errors=1};
@@ -6529,10 +6623,13 @@ int main(void) {
             }
             if(is_capture_action(action)) {
                 strcpy(capture_destination,shell.destination);
-                strcpy(capture_job_pending,kui_shell_capture_job(&shell));
+                bool recent=requested==KUI_SHELL_VERIFY_RECENT;
+                strcpy(capture_job_pending,recent?shell.recent_job:kui_shell_capture_job(&shell));
                 strcpy(capture_label_pending,shell.capture_folder_label);
-                capture_network_pending=shell.capture_network;
-                capture_cd_toc_pending=shell.capture_cd_toc;
+                capture_network_pending=!recent && shell.capture_network;
+                capture_cd_toc_pending=recent?shell.recent_receipt.cd:shell.capture_cd_toc;
+                receipt_pending=recent?shell.recent_receipt:(struct kui_capture_receipt){0};
+                receipt_pending.guarded=recent;
             }
             if(action == 9) settings_pending = shell.draft;
             if(action==14) system_pending=shell.system_draft;
@@ -6545,12 +6642,13 @@ int main(void) {
                 vmu_selected_pending=shell.vmu_selected;
                 vmu_snapshot.status=(struct kui_app_status){0};
             }
-            if(action==30 || action==81 || action==82 || action==96 || action==97) {
+            if(action==KUI_WORK_SCAN || action==KUI_WORK_RESUME_COPY || action==KUI_WORK_REREAD || action==KUI_WORK_IN_PLACE || action==KUI_WORK_NEW_COPY) {
                 /* Consume New only after creation. Preparation failures retain
                  * it, while stopped created work uses Resume on this page. */
-                shell.recovery_operation=action==97?4u:action==81?1u:action==82?2u:action==96?3u:0u;
-                repair_in_place_pending=action==96;
-                repair_new_copy_pending=action==97;
+                for(unsigned i=0;i<KUI_PICK_COUNT;++i)
+                    if(kui_shell_pickers[i].action==requested) shell.recovery_operation=(enum kui_shell_picker)i;
+                repair_in_place_pending=action==KUI_WORK_IN_PLACE;
+                repair_new_copy_pending=action==KUI_WORK_NEW_COPY;
                 repair_new_copy_created=false;
                 repair_saved_identity_pending=shell.repair_saved_identity;
                 repair_passes_pending=shell.salvage_passes;
@@ -6560,7 +6658,8 @@ int main(void) {
                 scan_status=(struct kui_app_status){0};
             }
             if(action==31) {
-                vmu_backup_page_pending=shell.backup_page;
+                vmu_backup_page_pending=shell.backup_page;vmu_backups_request=shell.backup_generation;
+                snprintf(vmu_backup_focus,sizeof(vmu_backup_focus),"%s",shell.backup_focus);
                 vmu_backups.status=(struct kui_app_status){0};
             }
             if(action==32 || action==33) {
@@ -6703,7 +6802,7 @@ int main(void) {
                 games_vmu_selection_pending=disc_vmu_launch_pending?shell.games_vmu_selection:(struct kui_vmu_game_selection){0};
             }
             if(action==55) {games_codec_pending=shell.games_launch_codec;games_codec_override_pending=shell.games_codec_override;}
-            if(action==54 || action==59 || action==109 || action==114) {
+            if(action==54 || action==109 || action==114) {
                 games_view_pending=shell.games_view;games_epoch_pending=shell.games_generation;
                 games_filter_pending=shell.games_filter;
                 games_query_pending=shell.games_query;games_query_pending.activity=shell.games_filter;
@@ -6750,6 +6849,7 @@ int main(void) {
             }
             if(action==116) {
                 problem_report_options_pending=shell.problem_report_options;
+                report_idle_cost_locked();
                 problem_report_freeze_locked();
                 memset(&problem_report_snapshot,0,sizeof(problem_report_snapshot));
                 snprintf(problem_report_snapshot.status.message,sizeof(problem_report_snapshot.status.message),"Exporting problem report...");
@@ -6775,8 +6875,10 @@ int main(void) {
                 }
             }
             if(action==59) {
-                games_scan_status=(struct kui_app_status){0};
-                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"Finding games...");
+                games_scan_retry_pending=shell.games_scan_retry;
+                if(!games_scan_retry_pending)games_scan_status=(struct kui_app_status){0};
+                snprintf(games_scan_status.message,sizeof(games_scan_status.message),"%s",
+                    games_scan_retry_pending?"Checking games...":"Finding games...");
             }
             if(action==79) {
                 probe_status=(struct kui_app_status){0};

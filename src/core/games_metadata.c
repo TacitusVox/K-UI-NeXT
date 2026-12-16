@@ -42,11 +42,45 @@ const struct kui_games_metadata_entry *kui_games_metadata_find(const struct kui_
     for(unsigned i=0;i<table->count;i++)if(!strcmp(table->entries[i].path,key.path) && !strcmp(table->entries[i].group,key.group))return &table->entries[i];
     return NULL;
 }
+/* Only unverified, path-local display records can be removed. A record at
+ * the old location of a verified move can change settings resolution even
+ * when its two display fields are empty. Preserve that collision. */
+static bool display_only(const struct kui_games_metadata_entry *e) {
+    return !e->verified && !e->product[0] && !e->version[0] && !e->region[0] &&
+        !e->disc && !e->representation && !strcmp(e->path,e->anchor);
+}
+static bool referenced(const struct kui_games_metadata *table,const struct kui_games_metadata_entry *e) {
+    if(!e->group[0])for(unsigned i=0;i<table->count;i++) {
+        const struct kui_games_metadata_entry *other=&table->entries[i];
+        if(other!=e && !other->group[0] && !strcmp(other->anchor,e->path))return true;
+    }
+    return false;
+}
 bool kui_games_metadata_upsert(struct kui_games_metadata *table,const struct kui_games_metadata_entry *entry) {
     if(!valid(table) || !entry_valid(entry))return false;
     const struct kui_games_metadata_entry *found=kui_games_metadata_find(table,entry->path,entry->group);
     unsigned at=found?(unsigned)(found-table->entries):table->count;
-    if(at==KUI_GAMES_METADATA_CAP)return false;
+    if(!entry->edit.alias[0] && !entry->edit.cover_path[0] && display_only(entry)) {
+        if(!found)return true;
+        if(!display_only(found))return false;
+        if(!referenced(table,found)) {
+            --table->count;
+            memmove(&table->entries[at],found+1,(table->count-at)*sizeof(*found));
+            memset(&table->entries[table->count],0,sizeof(*found));
+            return true;
+        }
+    }
+    /* Reuse a single eligible legacy empty record only on capacity pressure.
+     * Keep the wire format, verified identities and every other row intact. */
+    if(at==KUI_GAMES_METADATA_CAP) {
+        for(at=0;at<table->count;at++) {
+            const struct kui_games_metadata_entry *old=&table->entries[at];
+            if(!old->edit.alias[0] && !old->edit.cover_path[0] && display_only(old) &&
+               (old->group[0] || entry->group[0] || strcmp(entry->anchor,old->path)) &&
+               !referenced(table,old))break;
+        }
+        if(at==KUI_GAMES_METADATA_CAP)return false;
+    }
     table->entries[at]=*entry;if(at==table->count)++table->count;return true;
 }
 bool kui_games_metadata_encode(void *wire,size_t capacity,size_t *bytes,const struct kui_games_metadata *table,uint64_t sequence) {

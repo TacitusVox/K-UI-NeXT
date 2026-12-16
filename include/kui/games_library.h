@@ -30,8 +30,12 @@ bool kui_games_library_find_query(const char *root,const char *group,const char 
     const struct kui_games_query *,unsigned *offset,kui_log_fn,kui_cancel_fn);
 bool kui_games_library_jump_query(const char *root,const char *group,char letter,
     const struct kui_games_query *,unsigned *offset,kui_log_fn,kui_cancel_fn);
+bool kui_games_library_step_query(const char *root,const char *group,const struct kui_games_query *,
+    unsigned from,bool forward,unsigned *offset,kui_log_fn,kui_cancel_fn);
 bool kui_games_library_get_edit(const char *root,const char *group,const char *path,
     struct kui_games_library_edit *,kui_log_fn);
+bool kui_games_library_save_edit(const char *root,const char *group,const char *path,
+    const struct kui_games_library_edit *,kui_log_fn,kui_cancel_fn,bool *full);
 bool kui_games_library_set_edit(const char *root,const char *group,const char *path,
     const struct kui_games_library_edit *,kui_log_fn,kui_cancel_fn);
 /* Expensive, explicit selected-image verification. Never called by a scan.

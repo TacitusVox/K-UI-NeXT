@@ -77,6 +77,11 @@ bool kui_problem_report_export_mounted(const struct kui_problem_report_options *
 
 suffix=r'''
 int main(void){
+    assert(worker_action(KUI_SHELL_ADVANCED_CRC)==30u);
+    assert(worker_action(KUI_SHELL_REPAIR_COPY)==81u);
+    assert(worker_action(KUI_SHELL_FORENSIC)==82u);
+    assert(worker_action(KUI_SHELL_REPAIR_IN_PLACE)==96u);
+    assert(worker_action(KUI_SHELL_REPAIR_NEW_COPY)==97u);
     assert(worker_action(KUI_SHELL_BROWSER_START)==110u);
     assert(worker_action(KUI_SHELL_PROBLEM_REPORT)==116u);
     assert(worker_action(KUI_SHELL_VMU_HISTORY_RUN)==111u);

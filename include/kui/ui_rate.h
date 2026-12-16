@@ -52,6 +52,39 @@ static inline unsigned kui_ui_menu_poll_delay(bool busy) {
 static inline unsigned kui_ui_menu_wait_ms(bool busy,bool drew) {
     return !busy && drew?0u:kui_ui_menu_poll_delay(busy);
 }
+/* L+R+Y can span controller polls when analog triggers cross the threshold
+ * separately. Delay only an isolated chord edge until the next sample.
+ * Taps still fire on release. Holding never repeats. A second overlapping
+ * edge can extend the grace by one sample while a third is still missing. */
+struct kui_ui_screenshot {
+    unsigned pending,page;
+    bool busy,held;
+};
+static inline bool kui_ui_screenshot_poll(struct kui_ui_screenshot *state,
+        unsigned buttons,unsigned *pressed,unsigned *navigation,
+        unsigned shoulders,unsigned y,unsigned back,unsigned page,bool busy) {
+    unsigned previous=state->page==page && state->busy==busy?state->pending:0;
+    state->pending=0;state->page=page;state->busy=busy;
+    bool both=(buttons&shoulders)==shoulders;
+    bool chord=both && (buttons&y);
+    bool capture=chord && !state->held && !(buttons&back);
+    state->held=chord;
+    if(both) {
+        *pressed&=back;
+        *navigation=0;
+        return capture;
+    }
+    /* An unrelated new command owns this poll. Never replay an earlier
+     * trigger over Back, a newly selected row or an active confirmation. */
+    if((buttons&back) || (*pressed&~(shoulders|y)))return false;
+    state->pending=*pressed;
+    if(*pressed && previous && (buttons&previous)==previous) {
+        state->pending|=previous;
+        previous=0;
+    }
+    *pressed=previous;
+    return false;
+}
 /* held contains only navigation bits; action buttons are never repeated.
  * An initial edge is already in pressed. Direction changes reset the hold
  * timer, while a late loop emits one step rather than a burst of catch-up. */
@@ -85,6 +118,18 @@ static inline unsigned kui_ui_poll_delay(bool games, bool busy) {
  * over aligned 32-bit words, then over any trailing bytes. A missed change
  * is still painted by the periodic refresh below. */
 #define KUI_UI_IDLE_REFRESH_MS 1000u
+/* Only idle checks with a cached framebuffer are timed. Freeze counters
+ * together at saturation, so rates remain meaningful on long sessions. */
+struct kui_ui_idle_cost {
+    uint64_t us;
+    uint32_t checks,skipped;
+};
+static inline void kui_ui_idle_observe(struct kui_ui_idle_cost *cost,
+        uint64_t start,uint64_t finish,bool skipped) {
+    if(!cost || finish<start || cost->checks==UINT32_MAX || UINT64_MAX-cost->us<finish-start) return;
+    ++cost->checks;cost->us+=finish-start;
+    if(skipped) ++cost->skipped;
+}
 struct kui_ui_fingerprint { uint32_t a,b; };
 static inline void kui_ui_fingerprint_init(struct kui_ui_fingerprint *f) {
     f->a=UINT32_C(0x9e3779b9);f->b=UINT32_C(0x85ebca6b);

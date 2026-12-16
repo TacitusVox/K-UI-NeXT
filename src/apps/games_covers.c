@@ -25,17 +25,20 @@ static const char *const user_images[] = {".png", ".jpg", ".jpeg"};
 #define COVER_CACHE_BYTES (512u * 1024u)
 struct cached_cover {
     struct kui_games_cover_result result;
-    uint16_t *pixels;
+    char group[33],cover_path[KUI_GAMES_FILE_CAP];
     unsigned used,bytes;
-    bool valid;
+    bool custom_title;
+    uint16_t pixels[];
 };
-static struct cached_cover covers[COVER_CACHE_SLOTS];
+/* Keep the larger exact keys with the optional pixels, not in the GUI's
+ * fixed RAM footprint. On allocation failure the caller still has its copy. */
+static struct cached_cover *covers[COVER_CACHE_SLOTS];
 static unsigned cover_clock,cover_bytes,saved_view;
 static bool view_known,artwork_known,artwork_exists,art_preference_known;
 static enum kui_games_art_preference art_preference;
 /* Display titles of rows near the page on screen, read from record headers
- * alone, so a page shows its titles as soon as it is drawn. Same identity
- * rule as the artwork cache: this exact path and row name. */
+ * alone. Only store ordinary automatic titles here. A group or alias
+ * must never supply the real folder's title to a later directory listing. */
 #define TITLE_CACHE_SLOTS 128u
 struct cached_title {
     char path[KUI_GAMES_FILE_CAP],name[KUI_DEST_NAME_CAP],title[KUI_COVER_TITLE_CAP];
@@ -45,13 +48,13 @@ struct cached_title {
 static struct cached_title titles[TITLE_CACHE_SLOTS];
 static unsigned title_clock;
 void kui_games_covers_cache_clear(void) {
-    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) free(covers[i].pixels);
+    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) free(covers[i]);
     memset(covers,0,sizeof(covers));cover_clock=cover_bytes=saved_view=0;
     view_known=artwork_known=artwork_exists=art_preference_known=false;
     memset(titles,0,sizeof(titles));title_clock=0;
 }
 void kui_games_covers_content_clear(void) {
-    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++)free(covers[i].pixels);
+    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++)free(covers[i]);
     memset(covers,0,sizeof(covers));cover_clock=cover_bytes=0;
     memset(titles,0,sizeof(titles));title_clock=0;
 }
@@ -61,6 +64,7 @@ static struct cached_title *title_find(const struct kui_games_entry *entry) {
     return NULL;
 }
 static void title_store(const struct kui_games_entry *entry,const char *title) {
+    if(entry->group[0] || entry->custom_title || entry->cover_path[0])return;
     struct cached_title *slot=title_find(entry);
     for(unsigned i=0;!slot && i<TITLE_CACHE_SLOTS;i++) if(!titles[i].valid) slot=&titles[i];
     if(!slot) {
@@ -460,7 +464,11 @@ static bool preferred_pixels(const char *key, FIL *file, const struct kui_cover_
     enum kui_cover_size size, uint16_t *pixels, kui_log_fn log, kui_cancel_fn cancel, bool *cacheable);
 
 static bool same_cover(const struct cached_cover *cover,const struct kui_games_entry *entry) {
-    return cover->valid && !strcmp(cover->result.path,entry->path) && !strcmp(cover->result.name,entry->name);
+    return cover && !strcmp(cover->result.path,entry->path) && !strcmp(cover->result.name,entry->name) &&
+        !strncmp(cover->group,entry->group,sizeof(cover->group)) &&
+        !strncmp(cover->cover_path,entry->cover_path,sizeof(cover->cover_path)) &&
+        cover->custom_title==entry->custom_title &&
+        (!entry->custom_title || !strncmp(cover->result.title,entry->title,sizeof(entry->title)));
 }
 struct view_job {unsigned requested,view;};
 static void page_view(void *ctx,kui_log_fn log,kui_cancel_fn cancel) {
@@ -505,8 +513,8 @@ bool kui_games_list_rows(const char *root,unsigned offset,unsigned view,
         struct kui_games_entry *entry=&out->entries[row];
         kui_cover_display_title(NULL,entry->name,entry->title);entry->cover=false;
         const struct cached_cover *latest=NULL;
-        for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(same_cover(&covers[i],entry) &&
-            (!latest || covers[i].used>latest->used)) latest=&covers[i];
+        for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(same_cover(covers[i],entry) &&
+            (!latest || covers[i]->used>latest->used)) latest=covers[i];
         if(latest) strcpy(entry->title,latest->result.title);
         else {
             const struct cached_title *known=title_find(entry);
@@ -521,25 +529,26 @@ bool kui_games_list_covers(const char *root, unsigned offset, unsigned view,
     return kui_games_list_rows(root,offset,view,out,log,cancel);
 }
 static void cover_drop(unsigned slot) {
-    cover_bytes-=covers[slot].bytes;free(covers[slot].pixels);memset(&covers[slot],0,sizeof(covers[slot]));
+    cover_bytes-=covers[slot]->bytes;free(covers[slot]);covers[slot]=NULL;
 }
 static unsigned cover_oldest(void) {
     unsigned oldest=COVER_CACHE_SLOTS;
-    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(covers[i].valid &&
-        (oldest==COVER_CACHE_SLOTS || covers[i].used<covers[oldest].used)) oldest=i;
+    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(covers[i] &&
+        (oldest==COVER_CACHE_SLOTS || covers[i]->used<covers[oldest]->used)) oldest=i;
     return oldest;
 }
-static void cover_store(const struct kui_games_cover_result *result,const uint16_t *pixels) {
+static void cover_store(const struct kui_games_entry *entry,const struct kui_games_cover_result *result,const uint16_t *pixels) {
     unsigned edge=kui_cover_edge(result->size),bytes=result->cover?edge*edge*2u:0;
-    uint16_t *copy=bytes?malloc(bytes):NULL;
-    if(bytes && !copy) return;
-    if(copy) memcpy(copy,pixels,bytes);
-    while(cover_bytes+bytes>COVER_CACHE_BYTES) cover_drop(cover_oldest());
+    struct cached_cover *copy=malloc(sizeof(*copy)+bytes);
+    if(!copy)return;
+    copy->result=*result;copy->custom_title=entry->custom_title;
+    strcpy(copy->group,entry->group);strcpy(copy->cover_path,entry->cover_path);
+    if(bytes)memcpy(copy->pixels,pixels,bytes);
+    while(cover_bytes+bytes>COVER_CACHE_BYTES)cover_drop(cover_oldest());
     unsigned slot=0;
-    while(slot<COVER_CACHE_SLOTS && covers[slot].valid) ++slot;
-    if(slot==COVER_CACHE_SLOTS) {slot=cover_oldest();cover_drop(slot);}
-    covers[slot].result=*result;covers[slot].pixels=copy;covers[slot].bytes=bytes;
-    covers[slot].used=++cover_clock;covers[slot].valid=true;cover_bytes+=bytes;
+    while(slot<COVER_CACHE_SLOTS && covers[slot])++slot;
+    if(slot==COVER_CACHE_SLOTS){slot=cover_oldest();cover_drop(slot);}
+    copy->bytes=bytes;copy->used=++cover_clock;covers[slot]=copy;cover_bytes+=bytes;
 }
 /* An owner can assign another game's downloaded PNG. Keep such existing
  * choices working after that managed PNG has been compacted. */
@@ -581,7 +590,7 @@ static bool assigned_cover(const struct kui_games_entry *entry,enum kui_cover_si
     if(!kui_games_storage_done(ok || stopped(cancel)))ok=false;
     if(stopped(cancel)) {out->stopped=true;ok=false;}
     out->cover=ok;
-    if(ok) {cover_store(out,pixels);title_store(entry,out->title);}
+    if(ok) {cover_store(entry,out,pixels);title_store(entry,out->title);}
     else if(log && !out->stopped)log("Assigned cover unavailable for %.72s; choose another image",entry->name);
     return ok;
 }
@@ -590,15 +599,17 @@ bool kui_games_selected_cover(const struct kui_games_entry *entry,enum kui_cover
     if(!out) return false;
     memset(out,0,sizeof(*out));out->size=size;
     if(!entry || !pixels || (unsigned)size>KUI_COVER_SIZE_SMALL ||
+       !memchr(entry->group,0,sizeof(entry->group)) || !memchr(entry->cover_path,0,sizeof(entry->cover_path)) ||
+       (entry->custom_title && !memchr(entry->title,0,sizeof(entry->title))) ||
        !memchr(entry->name,0,sizeof(entry->name)) || !memchr(entry->path,0,sizeof(entry->path))) return false;
     strcpy(out->name,entry->name);strcpy(out->path,entry->path);
     kui_cover_display_title(NULL,entry->name,out->title);
     if(entry->custom_title)snprintf(out->title,sizeof(out->title),"%s",entry->title);
     if(stopped(cancel)) {out->stopped=true;return false;}
     if(entry->directory || entry->disabled) return true;
-    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(same_cover(&covers[i],entry) && covers[i].result.size==size) {
-        *out=covers[i].result;covers[i].used=++cover_clock;
-        if(out->cover) memcpy(pixels,covers[i].pixels,covers[i].bytes);
+    for(unsigned i=0;i<COVER_CACHE_SLOTS;i++) if(same_cover(covers[i],entry) && covers[i]->result.size==size) {
+        *out=covers[i]->result;covers[i]->used=++cover_clock;
+        if(out->cover) memcpy(pixels,covers[i]->pixels,covers[i]->bytes);
         return true;
     }
     if(entry->cover_path[0])return assigned_cover(entry,size,pixels,out,log,cancel);
@@ -640,7 +651,7 @@ done:
     if(ok) {
         if(observed) {artwork_known=true;artwork_exists=exists;}
         if(out->cover) {artwork_known=artwork_exists=true;}
-        if(cacheable) cover_store(out,pixels);
+        if(cacheable) cover_store(entry,out,pixels);
         title_store(entry,out->title);
     } else {
         out->cover=false;
@@ -654,10 +665,10 @@ bool kui_games_prefetch_titles(const struct kui_games_page *page,kui_log_fn log,
     bool opened=false,worked=false,failed=false;
     for(unsigned row=0;row<page->count && row<KUI_GAMES_ROWS && !failed;row++) {
         const struct kui_games_entry *entry=&page->entries[row];
-        if(entry->directory || entry->disabled || !memchr(entry->name,0,sizeof(entry->name)) ||
-           !memchr(entry->path,0,sizeof(entry->path)) || title_find(entry)) continue;
+        if(entry->directory || entry->disabled || entry->group[0] || entry->custom_title || entry->cover_path[0] ||
+           !memchr(entry->name,0,sizeof(entry->name)) || !memchr(entry->path,0,sizeof(entry->path)) || title_find(entry)) continue;
         bool cached=false;
-        for(unsigned i=0;i<COVER_CACHE_SLOTS && !cached;i++) cached=same_cover(&covers[i],entry);
+        for(unsigned i=0;i<COVER_CACHE_SLOTS && !cached;i++) cached=same_cover(covers[i],entry);
         char key[KUI_COVER_PATH_CAP];
         if(cached || !kui_cover_key(entry->name,key)) continue;
         if(stopped(cancel)) break;
@@ -732,6 +743,7 @@ struct scan {
     unsigned found;
     uint8_t *record, *raw;       /* One record file; sixteen raw sectors. */
     uint16_t *scaled;
+    bool local_scan; /* Full or selective local scan, including retries. */
     bool disc_only; /* Build a disposable secondary copy without touching the primary record. */
     uint64_t overlay_generation;
     bool compact_verified; /* Single-game internet scan has checked the master. */
@@ -1309,7 +1321,9 @@ static enum outcome build(struct scan *s, const char *name, const char *gdi_path
     }
     if(!image_close(&files)) io = true;
     free(image);
-    if(io || stopped(s->cancel)) return OUT_FAILED;
+    /* Keep a successful disc fallback. If an owner image cannot be read
+     * or decoded and there is no fallback, preserve any prior cover. */
+    if(io || stopped(s->cancel) || (s->local_scan && user[0] && !art)) return OUT_FAILED;
     if(s->disc_only) {
         if(!kui_cover_header_encode(s->record, &record)) return OUT_FAILED;
     } else if(!record_write(s, key, &record)) return OUT_FAILED;
@@ -1551,22 +1565,105 @@ static void summary(struct kui_app_status *status, const struct kui_games_scan_c
     status->line_count = 0;
     char (*l)[KUI_APP_LINE_CAP] = status->lines;
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Games found: %u", c->games);
-    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "New covers from discs: %u", c->disc);
-    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "New covers from your images: %u", c->user);
-    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "No artwork found: %u", c->none);
+    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "New covers: %u   Disc: %u   Your images: %u",
+        c->disc+c->user,c->disc,c->user);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Unchanged since last scan: %u", c->unchanged);
+    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "No artwork found: %u", c->none);
+    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Read or save failures: %u", c->failed);
     if(c->duplicates)
         snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Separate records for same-name games: %u", c->duplicates);
-    if(c->failed) snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Could not be read or saved: %u", c->failed);
+}
+void kui_games_scan_catalogue_result(struct kui_app_status *status,
+        bool refreshed,bool retained,bool cancelled) {
+    if(!status || status->line_count>=KUI_APP_LINES)return;
+    status->stopped|=cancelled;
+    status->passed&=refreshed && !status->stopped;
+    snprintf(status->lines[status->line_count++],KUI_APP_LINE_CAP,"Catalogue %s%s",
+        refreshed?"updated.":status->stopped?"update stopped.":"update failed.",
+        !refreshed && retained?" Previous catalogue kept.":"");
+}
+struct kui_games_scan_failure {
+    char key[KUI_COVER_PATH_CAP], path[KUI_GAMES_FILE_CAP];
+    struct kui_cover_stamp stamp;
+    struct kui_games_disc_identity disc;
+    bool retryable, resolved;
+};
+void kui_games_scan_forget(struct kui_games_scan_review *review) {
+    if(!review)return;
+    free(review->items);
+    memset(review,0,sizeof(*review));
+}
+static bool retry_identity(const struct scan *s,const char *path,
+        struct kui_cover_stamp *stamp,struct kui_games_disc_identity *disc) {
+    FILINFO info;
+    char file[PATH_CAP];
+    snprintf(file,sizeof(file),"0:%s",path);
+    if(stopped(s->cancel) || f_stat(file,&info)!=FR_OK || (info.fattrib&AM_DIR))return false;
+    stamp_of(&info,stamp);
+    return kui_games_media_identity(path,disc,s->log,s->cancel)==KUI_GAMES_IDENTITY_FOUND;
+}
+static void remember_failure(struct kui_games_scan_review *review,struct scan *s,
+        const char *key,const char *path) {
+    if(!review || review->count>=KUI_GAMES_SCAN_DETAIL_CAP)return;
+    if(!review->items) {
+        review->items=calloc(KUI_GAMES_SCAN_DETAIL_CAP,sizeof(*review->items));
+        if(!review->items)return; /* Totals and full rescan are still available. */
+        review->volume_ok=kui_games_storage_identity(review->volume);
+    }
+    struct kui_games_scan_failure *item=&review->items[review->count++];
+    strcpy(item->key,key);
+    strcpy(item->path,path);
+    item->retryable=review->volume_ok && retry_identity(s,path,&item->stamp,&item->disc);
+}
+/* Keep the original identity on repeated errors. Never promote an unknown
+ * or replaced disc to a new retry target at the same path. */
+static bool retry_matches(struct scan *s,struct kui_games_scan_failure *item) {
+    struct kui_cover_stamp stamp;
+    struct kui_games_disc_identity disc;
+    if(retry_identity(s,item->path,&stamp,&disc) && same_stamp(&stamp,&item->stamp) &&
+       !memcmp(&disc,&item->disc,sizeof(disc)))return true;
+    if(!stopped(s->cancel))item->retryable=false;
+    return false;
+}
+static void review_finish(struct kui_games_scan_review *review,struct kui_app_status *status,
+        const struct kui_games_scan_counts *counts,bool allow_retry) {
+    if(!review)return;
+    review->totals=*counts;
+    review->retryable=0;
+    unsigned kept=0;
+    for(unsigned i=0;i<review->count;i++) {
+        struct kui_games_scan_failure *item=&review->items[i];
+        if(item->resolved)continue;
+        if(!allow_retry)item->retryable=false;
+        if(item->retryable)++review->retryable;
+        snprintf(status->lines[KUI_GAMES_SCAN_DETAIL_START+kept],KUI_APP_LINE_CAP,
+            "%s  %.62s",item->retryable?"Retry":"Check",item->path+strlen(KUI_GAMES_SCAN_ROOT)+1u);
+        if(kept!=i)review->items[kept]=*item;
+        ++kept;
+    }
+    review->count=kept;
 }
 bool kui_games_scan(struct kui_app_status *status, struct kui_games_scan_counts *counts,
     kui_app_progress_fn progress, kui_log_fn log, kui_cancel_fn cancel) {
+    return kui_games_scan_reviewed(status,counts,NULL,false,progress,log,cancel);
+}
+bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan_counts *counts,
+        struct kui_games_scan_review *review,bool retry,kui_app_progress_fn progress,
+        kui_log_fn log,kui_cancel_fn cancel) {
     if(!status || !counts) return false;
     kui_games_covers_cache_clear();
     memset(status, 0, sizeof(*status));
     memset(counts, 0, sizeof(*counts));
-    struct scan s = {.log = log, .cancel = cancel, .counts = counts};
-    snprintf(status->message, sizeof(status->message), "Finding games...");
+    if(retry) {
+        if(!review || !review->items || !review->retryable || !review->volume_ok) {
+            status->complete=true;
+            snprintf(status->message,sizeof(status->message),"No matching games to retry");
+            return false;
+        }
+        *counts=review->totals;
+    } else kui_games_scan_forget(review);
+    struct scan s = {.log = log, .cancel = cancel, .counts = retry?NULL:counts, .local_scan=true};
+    snprintf(status->message, sizeof(status->message), "%s",retry?"Checking games...":"Finding games...");
     if(progress) progress(status);
     const char *problem = NULL;
     bool connected = false, mounted = false;
@@ -1575,38 +1672,58 @@ bool kui_games_scan(struct kui_app_status *status, struct kui_games_scan_counts 
     else if(!(connected = kui_sd_connect())) problem = "SD card unavailable";
     else if(!(mounted = kui_mount(&fs, log))) problem = "Cannot mount SD card";
     static const char *const folders[] = {"0:/KUI", KUI_GAMES_COVERS_FOLDER};
-    if(!problem && !make_folders(folders, 2, log)) problem = "Cannot create KUI/covers";
+    if(!problem && retry) {
+        uint8_t volume[32];
+        if(!kui_games_storage_identity(volume) || memcmp(volume,review->volume,sizeof(volume)))
+            problem="Cannot verify the same SD card";
+    } else if(!problem && !make_folders(folders, 2, log)) problem = "Cannot create KUI/covers";
     if(!problem) {
         s.record = malloc(KUI_COVER_FILE_BYTES);
         s.raw = malloc(16u * KUI_GAME_RAW_BYTES);
         s.scaled = malloc(KUI_COVER_PIXELS * sizeof(uint16_t));
         if(!s.record || !s.raw || !s.scaled) problem = "Insufficient memory for the box art scan";
     }
-    if(!problem && !walk(&s, KUI_GAMES_SCAN_ROOT, 0))
+    if(!problem && !retry && !walk(&s, KUI_GAMES_SCAN_ROOT, 0))
         problem = stopped(cancel) ? "Box art scan stopped" : "Cannot read the /Games folder";
-    counts->games = s.found;
+    if(!retry)counts->games = s.found;
+    status->total=retry?review->retryable:s.found;
+    unsigned limit=retry?review->count:s.found;
     const char *at = s.names;
-    for(unsigned i = 0; !problem && i < s.found; ++i) {
-        const char *key = at, *path = nth_path(at);
-        at = path + strlen(path) + 1u;
+    for(unsigned i = 0; !problem && i < limit; ++i) {
+        struct kui_games_scan_failure *item=retry?&review->items[i]:NULL;
+        if(item && !item->retryable)continue;
+        const char *key=item?item->key:at;
+        const char *path=item?item->path:nth_path(at);
+        if(!item)at=path+strlen(path)+1u;
         if(stopped(cancel)) { problem = "Box art scan stopped"; break; }
-        status->done = i;
-        status->total = s.found;
-        snprintf(status->message, sizeof(status->message), "Box art %u of %u: %.90s", i + 1u, s.found, key);
+        snprintf(status->message,sizeof(status->message),"Box art %u of %u: %.90s",
+            (unsigned)status->done+1u,(unsigned)status->total,key);
         summary(status, counts);
         if(progress) progress(status);
-        switch(build(&s, key, path)) {
+        enum outcome result=(item && !retry_matches(&s,item))?OUT_FAILED:build(&s,key,path);
+        if(item && result!=OUT_FAILED) {
+            item->resolved=true;
+            --counts->failed;
+        }
+        switch(result) {
         case OUT_UNCHANGED: ++counts->unchanged; break;
         case OUT_DISC: ++counts->disc; break;
         case OUT_USER: ++counts->user; break;
         case OUT_NONE: ++counts->none; break;
         default:
             if(stopped(cancel)) problem = "Box art scan stopped";
-            else { ++counts->failed; if(log) log("Box art: %s: skipped after a read or save problem", key); }
+            else {
+                if(!item) {
+                    ++counts->failed;
+                    remember_failure(review,&s,key,path);
+                }
+                if(log)log("Box art: %s: skipped after a read or save problem",key);
+            }
             break;
         }
-        status->done = i + 1u;
+        if(!problem)++status->done;
     }
+    if(!problem && stopped(cancel))problem="Box art scan stopped";
     free(s.names); free(s.record); free(s.raw); free(s.scaled);
     if(mounted && f_mount(NULL, "0:", 0) != FR_OK && !problem) problem = "Cannot release SD filesystem";
     if(connected) kui_sd_disconnect();
@@ -1615,10 +1732,12 @@ bool kui_games_scan(struct kui_app_status *status, struct kui_games_scan_counts 
     status->stopped = problem && stopped(cancel);
     status->errors = counts->failed;
     status->passed = !problem && !counts->failed;
+    review_finish(review,status,counts,retry || !problem);
     if(problem) snprintf(status->message, sizeof(status->message), "%s after %u of %u games", problem,
-                         (unsigned)status->done, counts->games);
-    else snprintf(status->message, sizeof(status->message), "Box art ready: %u new, %u unchanged, %u without art",
-                  counts->disc + counts->user, counts->unchanged, counts->none);
+                         (unsigned)status->done, (unsigned)status->total);
+    else if(counts->failed) snprintf(status->message,sizeof(status->message),
+        "Box art incomplete: %u failed",counts->failed);
+    else snprintf(status->message,sizeof(status->message),"Box art scan complete");
     if(log) {
         log("%s", status->message);
         for(unsigned i = 0; i < status->line_count; ++i) log("  %s", status->lines[i]);

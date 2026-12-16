@@ -13,6 +13,27 @@ static void deletion_image(uint8_t image[131072]) {
     put16(fat+17u*2u,0xfffau);memset(image+5u*512u,0x51,512u);
     memset(image+9u*512u,0x91,512u);memset(image+17u*512u,0x71,512u);
 }
+#define ARCHIVE "0:/KUI/backups/vmu/VS-0001/card.vmd"
+static void recovery_fixture(const uint8_t *image) {
+    uint8_t proof[32]={0};memcpy(proof,"KUIVMD1",7u);
+    put32(proof+8u,131072u);put32(proof+12u,kui_crc32(0,image,131072u));
+    put32(proof+28u,kui_crc32(0,proof,28u));
+    file_write(ARCHIVE,image,131072u);file_write(ARCHIVE ".crc",proof,sizeof(proof));
+}
+static char cancel_stage_path[96];
+static bool archive_changed;
+static bool lose_proof_during_stage(void) {
+    FILINFO info;
+    if(!archive_changed && f_stat(cancel_stage_path,&info)==FR_OK) {
+        CHECK(f_unlink(ARCHIVE ".crc")==FR_OK);archive_changed=true;
+    }
+    return false;
+}
+static void lose_archive_after_references(const char *format,...) {
+    if(!strcmp(format,"Virtual VMU choices saved (generation %lu)")) {
+        CHECK(f_unlink(ARCHIVE)==FR_OK);archive_changed=true;
+    }
+}
 static void storage_pin(struct kui_vmu_game_candidates_storage *out) {
     struct kui_vmu_game_card_raw raw={0};CHECK(identity(&volume,&raw));
     memset(out,0,sizeof(*out));memcpy(out->cid,raw.cid,16u);out->card_sectors=raw.card_sectors;
@@ -22,7 +43,6 @@ static void storage_pin(struct kui_vmu_game_candidates_storage *out) {
 static void stop_after_reference_publication(const char *format,...) {
     if(!strcmp(format,"Virtual VMU choices saved (generation %lu)")) cancelled_flag=true;
 }
-static char cancel_stage_path[96];
 static unsigned cancel_stage_poison;
 static char live_journal[96];
 static uint8_t newer_journal[1024];
@@ -80,37 +100,41 @@ int main(int argc,char **argv) {
     memset(expected+253u*512u,0,32u);put16(expected+254u*512u+5u*2u,0xfffcu);
     put16(expected+254u*512u+9u*2u,0xfffcu);
     struct kui_vmu_game_candidates_storage storage;storage_pin(&storage);
+    CHECK(!kui_vmu_library_read(path,result,log_line,cancelled));
+    CHECK(f_mkdir("0:/KUI/backups")==FR_OK && f_mkdir("0:/KUI/backups/vmu")==FR_OK);
+    CHECK(f_mkdir("0:/KUI/backups/vmu/VS-0001")==FR_OK);
+    recovery_fixture(result);
     struct kui_vmu_delete_preview token;writes=0;
     CHECK(!kui_vmu_library_delete_preview(path,id,"DELETE_ME",&token,log_line,cancelled));
     CHECK(!writes && token.ready && token.users==2u && token.blocks==2u && !token.whole_card);
     struct kui_vmu_delete_preview bad=token;bad.identity[0]^=1u;
-    CHECK(kui_vmu_library_delete_commit(&bad,&storage,log_line,cancelled)<0 && !writes);
+    CHECK(kui_vmu_library_delete_commit(&bad,&storage,"VS-0001",log_line,cancelled)<0 && !writes);
     bad=token;bad.entry[4]^=1u;
-    CHECK(kui_vmu_library_delete_commit(&bad,&storage,log_line,cancelled)<0 && !writes);
+    CHECK(kui_vmu_library_delete_commit(&bad,&storage,"VS-0001",log_line,cancelled)<0 && !writes);
     struct kui_vmu_game_candidates_storage wrong=storage;wrong.cid[0]^=1u;
     /* A present catalogue is storage-pinned. Bootstrap it before testing a
      * copied-device refusal, retaining both shared legacy assignments. */
     CHECK(!kui_vmu_game_candidates_apply(assigns,2u,&storage,log_line,cancelled));
     CHECK(!kui_vmu_library_delete_preview(path,id,"DELETE_ME",&token,log_line,cancelled));writes=0;
-    CHECK(kui_vmu_library_delete_commit(&token,&wrong,log_line,cancelled)<0 && !writes);
+    CHECK(kui_vmu_library_delete_commit(&token,&wrong,"VS-0001",log_line,cancelled)<0 && !writes);
     /* A payload edit after confirmation invalidates the whole-image pin even
      * when the chosen directory entry and identity still match exactly. */
     FIL changed;UINT done=0;uint8_t changed_byte=0x61,original_byte=image[100u*512u];
     CHECK(f_open(&changed,path,FA_WRITE)==FR_OK && f_lseek(&changed,100u*512u)==FR_OK &&
         f_write(&changed,&changed_byte,1u,&done)==FR_OK && done==1u && f_sync(&changed)==FR_OK && f_close(&changed)==FR_OK);
-    writes=0;CHECK(kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled)<0 && !writes);
+    writes=0;CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled)<0 && !writes);
     CHECK(f_open(&changed,path,FA_WRITE)==FR_OK && f_lseek(&changed,100u*512u)==FR_OK &&
         f_write(&changed,&original_byte,1u,&done)==FR_OK && done==1u && f_sync(&changed)==FR_OK && f_close(&changed)==FR_OK);
     char foreign[96];pair_path(foreign,selected,"unrelated.bin");file_write(foreign,"keep",4u);writes=0;
     CHECK(kui_vmu_library_delete_preview(path,id,NULL,&bad,log_line,cancelled)<0 && !writes);
     CHECK(f_unlink(foreign)==FR_OK);writes=0;
-    cancelled_flag=true;CHECK(kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled)<0 && !writes);
+    cancelled_flag=true;CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled)<0 && !writes);
     cancelled_flag=false;
     /* Stop immediately after our stage directory is created. Cleanup may
      * remove only that identity-pinned stage, leaving the original image and
      * journal byte-exact and permitting a freshly confirmed retry. */
     snprintf(cancel_stage_path,sizeof(cancel_stage_path),"0:/KUI/vmu-test/staged-p%04u",selected);
-    CHECK(kui_vmu_library_delete_commit(&token,&storage,log_line,cancel_when_stage_exists)==KUI_VMU_LIBRARY_CANCELLED);
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancel_when_stage_exists)==KUI_VMU_LIBRARY_CANCELLED);
     FILINFO cancelled_stage;CHECK(f_stat(cancel_stage_path,&cancelled_stage)==FR_NO_FILE);
     CHECK(file_read(path,result,131072u)==131072u && !memcmp(result,image,131072u));
     uint8_t saved_journal[1024];CHECK(file_read(journal_path,saved_journal,sizeof(saved_journal))==sizeof(saved_journal) &&
@@ -122,7 +146,7 @@ int main(int argc,char **argv) {
      * cancellation succeeded. A preexisting stage is never ours to remove. */
     for(unsigned mode=1u;mode<=2u;mode++) {
         cancel_stage_poison=mode;
-        CHECK(kui_vmu_library_delete_commit(&token,&storage,log_line,cancel_when_stage_exists)==KUI_VMU_LIBRARY_UNCERTAIN);
+        CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancel_when_stage_exists)==KUI_VMU_LIBRARY_UNCERTAIN);
         CHECK(f_stat(cancel_stage_path,&cancelled_stage)==FR_OK);
         CHECK(file_read(path,result,131072u)==131072u && !memcmp(result,image,131072u));
         protected_unchanged();char target[120];
@@ -133,13 +157,20 @@ int main(int argc,char **argv) {
     CHECK(f_mkdir(cancel_stage_path)==FR_OK);char stage_identity_path[120];
     snprintf(stage_identity_path,sizeof(stage_identity_path),"%s/identity.bin",cancel_stage_path);
     file_write(stage_identity_path,id,16u);writes=0;
-    CHECK(kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled)==KUI_VMU_LIBRARY_INVALID && !writes);
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled)==KUI_VMU_LIBRARY_INVALID && !writes);
     CHECK(file_read(stage_identity_path,saved_journal,sizeof(saved_journal))==16u && !memcmp(saved_journal,id,16u));
     CHECK(f_unlink(stage_identity_path)==FR_OK && f_unlink(cancel_stage_path)==FR_OK);
     unmount();uint8_t *seed=malloc(disk_bytes);CHECK(seed);memcpy(seed,disk,disk_bytes);mount();
+    writes=0;
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,NULL,log_line,cancelled)==KUI_VMU_LIBRARY_INVALID && !writes);
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0002",log_line,cancelled)==KUI_VMU_LIBRARY_INVALID && !writes);
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,lose_proof_during_stage)==KUI_VMU_LIBRARY_INVALID);
+    CHECK(archive_changed && file_read(path,result,131072u)==131072u && !memcmp(result,image,131072u));
+    CHECK(file_read(journal_path,saved_journal,sizeof(saved_journal))==sizeof(journal) && !memcmp(journal,saved_journal,sizeof(journal)));
+    protected_unchanged();unmount();memcpy(disk,seed,disk_bytes);mount();
     memcpy(live_journal,journal_path,sizeof(live_journal));
     journal_make(newer_journal,&p,17u,0xceu);
-    int changed_result=kui_vmu_library_delete_commit(&token,&storage,log_line,change_during_stage);
+    int changed_result=kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,change_during_stage);
     CHECK(journal_changed && changed_result==KUI_VMU_LIBRARY_INVALID);
     CHECK(file_read(path,result,131072u)==131072u && !memcmp(image,result,131072u));
     CHECK(file_read(journal_path,saved_journal,sizeof(saved_journal))==sizeof(newer_journal));
@@ -147,7 +178,7 @@ int main(int argc,char **argv) {
     CHECK(!kui_vmu_library_read(path,result,log_line,cancelled));
     for(unsigned i=0;i<512u;i++) CHECK(result[17u*512u+i]==0xceu);
     protected_unchanged();unmount();memcpy(disk,seed,disk_bytes);mount();
-    writes=0;CHECK(!kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled));unsigned complete_writes=writes;
+    writes=0;CHECK(!kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled));unsigned complete_writes=writes;
     CHECK(!kui_vmu_library_read(path,result,log_line,cancelled) && !memcmp(result,expected,131072u));
     CHECK(file_read(journal_path,journal,sizeof(journal))==sizeof(journal));
     for(unsigned i=0;i<sizeof(journal);i++) CHECK(!journal[i]);
@@ -161,7 +192,7 @@ int main(int argc,char **argv) {
      * remain byte-identical throughout. No partial image can become active. */
     for(unsigned cut=0;cut<=complete_writes;cut++) {
         memcpy(disk,seed,disk_bytes);fail_after=-1;mount();writes=0;fail_after=(int)cut;
-        int deleted=kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled);
+        int deleted=kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled);
         fail_after=-1;unmount();mount();
         int admitted=kui_vmu_library_read(path,result,log_line,cancelled);
         if(!admitted) {
@@ -179,11 +210,16 @@ int main(int argc,char **argv) {
     /* A selected shared card is detached from both products in one catalogue
      * generation. Empty coverage suppresses the preserved v1 predecessor. */
     CHECK(!kui_vmu_library_delete_preview(path,id,NULL,&token,log_line,cancelled) && token.users==2u);
-    writes=0;CHECK(!kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled));
+    archive_changed=false;
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",lose_archive_after_references,cancelled)==KUI_VMU_LIBRARY_UNCERTAIN);
+    CHECK(archive_changed && file_read(path,result,131072u)==131072u);deletion_image(image);
+    CHECK(!memcmp(result,image,131072u) && file_read(journal_path,saved_journal,sizeof(saved_journal))==sizeof(journal));
+    protected_unchanged();unmount();memcpy(disk,seed,disk_bytes);mount();
+    writes=0;CHECK(!kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled));
     unsigned card_writes=writes;unmount();
     for(unsigned cut=0;cut<=card_writes;cut++) {
         memcpy(disk,seed,disk_bytes);fail_after=-1;mount();writes=0;fail_after=(int)cut;
-        (void)kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled);
+        (void)kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled);
         fail_after=-1;unmount();mount();FILINFO present;
         bool exists=f_stat(path,&present)==FR_OK;
         for(unsigned i=0;i<2u;i++) {
@@ -196,7 +232,7 @@ int main(int argc,char **argv) {
         protected_unchanged();unmount();
     }
     memcpy(disk,seed,disk_bytes);mount();
-    CHECK(!kui_vmu_library_delete_commit(&token,&storage,stop_after_reference_publication,cancelled));
+    CHECK(!kui_vmu_library_delete_commit(&token,&storage,"VS-0001",stop_after_reference_publication,cancelled));
     CHECK(cancelled_flag);cancelled_flag=false;
     FILINFO info;CHECK(f_stat(path,&info)==FR_NO_PATH || f_stat(path,&info)==FR_NO_FILE);
     for(unsigned i=0;i<2u;i++) CHECK(!kui_vmu_game_candidates_list(assigns[i].key,&storage,&candidates,log_line,cancelled) &&
@@ -211,7 +247,7 @@ int main(int argc,char **argv) {
         CHECK(strstr(choice.problem,"No virtual VMU remains; assign/import a card in VMU tools") && !choice.created && !writes);
         for(unsigned j=0;j<sizeof(profile);j++) CHECK(!profile[j]);
     }
-    CHECK(kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled)<0);
+    CHECK(kui_vmu_library_delete_commit(&token,&storage,"VS-0001",log_line,cancelled)<0);
     protected_unchanged();
     /* Snapshot save deletion is refused; explicit whole-snapshot deletion is
      * supported independently of active references or physical storage pins. */
@@ -219,7 +255,10 @@ int main(int argc,char **argv) {
     uint8_t snapshot_id[16];CHECK(file_read(identity_path,snapshot_id,16u)==16u);writes=0;
     CHECK(kui_vmu_library_delete_preview(snapshot.path,snapshot_id,"DELETE_ME",&token,log_line,cancelled)<0 && !writes);
     CHECK(!kui_vmu_library_delete_preview(snapshot.path,snapshot_id,NULL,&token,log_line,cancelled) && !writes);
-    CHECK(!kui_vmu_library_delete_commit(&token,NULL,log_line,cancelled));
+    /* A different, well-formed recovery pair is still the wrong card. */
+    CHECK(kui_vmu_library_delete_commit(&token,NULL,"VS-0001",log_line,cancelled)==KUI_VMU_LIBRARY_INVALID && !writes);
+    CHECK(file_read(snapshot.path,result,131072u)==131072u);recovery_fixture(result);
+    CHECK(!kui_vmu_library_delete_commit(&token,NULL,"VS-0001",log_line,cancelled));
     CHECK(f_stat(snapshot.path,&info)==FR_NO_PATH || f_stat(snapshot.path,&info)==FR_NO_FILE);
     unmount();printf("VMU library deletion (%s): %u checks, %u write boundaries passed\n",exfat?"exFAT":"FAT32",checks,complete_writes+card_writes+2u);
     for(unsigned i=0;i<protected_count;i++) free(protected_files[i].data);

@@ -805,8 +805,30 @@ static int delete_image_checked(const struct kui_vmu_delete_preview *preview,uin
     delete_digest(image,KUI_VMU_IMAGE_BYTES,digest);
     return memcmp(identity,preview->identity,16u) || memcmp(digest,expected,32u)?BAD:OK;
 }
+/* Reread the actual recovery pair after later directory updates. The
+ * archive is on the same volume as the staged and retired cards. A valid
+ * input before staging does not establish that it survived publication. */
+static int delete_archive_checked(const struct kui_vmu_delete_preview *preview,
+    const char backup[8],uint8_t *image,kui_cancel_fn cancel) {
+    if(!preview->files) return OK;
+    if(!backup || strncmp(backup,"VS-",3u) || !image) return BAD;
+    for(unsigned i=3u;i<7u;i++) if(backup[i]<'0' || backup[i]>'9') return BAD;
+    if(backup[7] || !strcmp(backup,"VS-0000")) return BAD;
+    char path[64];uint8_t proof[32],digest[32];
+    snprintf(path,sizeof(path),"0:/KUI/backups/vmu/%s/card.vmd",backup);
+    int result=read_exact(path,image,KUI_VMU_IMAGE_BYTES,cancel);
+    if(result) return result;
+    delete_digest(image,KUI_VMU_IMAGE_BYTES,digest);
+    if(memcmp(digest,preview->image_sha256,32u)) return BAD;
+    strcat(path,".crc");
+    result=read_exact(path,proof,sizeof(proof),cancel);
+    if(result) return result;
+    return memcmp(proof,"KUIVMD1\0",8u) || get32(proof+8u)!=KUI_VMU_IMAGE_BYTES ||
+        get32(proof+12u)!=kui_crc32(0,image,KUI_VMU_IMAGE_BYTES) || !zero(proof+16u,12u) ||
+        get32(proof+28u)!=kui_crc32(0,proof,28u)?BAD:OK;
+}
 int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
-    const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel) {
+    const struct kui_vmu_game_candidates_storage *storage,const char backup[8],kui_log_fn log,kui_cancel_fn cancel) {
     if(!preview || !preview->ready || !kui_vmu_library_path(preview->path) ||
        preview->snapshot!=!path_pair(preview->path) || (!preview->whole_card && preview->snapshot)) return ARG;
     unsigned pair=path_pair(preview->path);
@@ -838,7 +860,14 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
     uint8_t *image=NULL,expected_image[32]={0};bool stage_created=false;
     if(!preview->whole_card) {
         r=f_stat(stage,&info);if(r!=FR_NO_FILE && r!=FR_NO_PATH) return r==FR_OK?BAD:IO;
+    }
+    if(preview->files || pair) {
         image=malloc(KUI_VMU_IMAGE_BYTES);if(!image) return IO;
+        result=delete_archive_checked(preview,backup,image,cancel);
+        if(result) {free(image);return result;}
+    }
+    if(!preview->whole_card) {
+        if(!image) return BAD;
         result=delete_image_checked(preview,image,preview->image_sha256,log,cancel);
         if(!result) result=delete_image_save(image,preview);
         if(!result) delete_digest(image,KUI_VMU_IMAGE_BYTES,expected_image);
@@ -852,20 +881,29 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
         if(!result) result=delete_image_checked(preview,image,preview->image_sha256,log,cancel);
     }
     if(!result && stopped(cancel)) result=STOP;
+    if(!result && stage_created) result=delete_archive_checked(preview,backup,image,NULL);
     if(result) {
         free(image);
         return result==STOP && stage_created?delete_cancel_stage(stage,pair,preview->identity):result;
     }
     if(pair && preview->whole_card) {
-        struct active_card *card=malloc(sizeof(*card));if(!card) return IO;
+        struct active_card *card=malloc(sizeof(*card));if(!card) {free(image);return IO;}
         result=active_metadata(preview->path,card,cancel);
         if(!result && stopped(cancel)) result=STOP;
         /* Reference publication is the first commit. Stop is deferred from
          * here through the directory move and bounded quarantine removal. */
         if(!result) result=kui_vmu_game_candidates_remove_card(pair,preview->identity,card->key,
             preview->references_sha256,storage,log,NULL);
-        free(card);if(result) return result==KUI_VMU_GAME_CANDIDATES_IO?KUI_VMU_LIBRARY_UNCERTAIN:
-            result==KUI_VMU_GAME_CANDIDATES_CANCELLED?STOP:BAD;
+        free(card);
+        if(result) {
+            free(image);
+            return result==KUI_VMU_GAME_CANDIDATES_IO?KUI_VMU_LIBRARY_UNCERTAIN:
+                result==KUI_VMU_GAME_CANDIDATES_CANCELLED?STOP:BAD;
+        }
+        if(delete_archive_checked(preview,backup,image,NULL) ||
+           (image && delete_image_checked(preview,image,preview->image_sha256,log,NULL))) {
+            free(image);return KUI_VMU_LIBRARY_UNCERTAIN;
+        }
     }
     /* From this boundary Stop is deferred. A failed rename may already be
      * durable; neither cleanup nor rollback is attempted on an error. */
@@ -874,10 +912,11 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
         /* Reuse the existing buffer so the first post-rename check does
          * not need to allocate another complete image. */
         result=f_rename(stage,folder)==FR_OK?delete_image_checked(preview,image,expected_image,log,NULL):IO;
-        free(image);
-        if(result) return KUI_VMU_LIBRARY_UNCERTAIN;
     }
-    result=delete_folder_remove(quarantine,pair);
+    if(!result) result=delete_archive_checked(preview,backup,image,NULL);
+    if(!result) result=delete_folder_remove(quarantine,pair);
+    if(!result) result=delete_archive_checked(preview,backup,image,NULL);
+    free(image);
     if(result) return KUI_VMU_LIBRARY_UNCERTAIN;
     if(log) log("Virtual VMU: deleted %s",preview->whole_card?folder:preview->save_name);
     return OK;
