@@ -804,6 +804,9 @@ static bool restore_write(struct session *s,const struct snapshot *original,stru
         fat[selected[i]]=i+1<found?selected[i+1]:0xfffa;
     }
     dir[free_entry]=added;dir[free_entry].dirty=1;
+    /* Progress notification may yield to the UI. Read back both the payload
+     * and metadata after it, before publishing either FAT or directory. */
+    status(s,"Committing VMU save; keep the VMU connected...");
     unsigned at=added.firstblk;
     for(unsigned i=0;i<added.filesize;i++) {
         if(!read_block(s,at,bytes)) goto done;
@@ -811,7 +814,6 @@ static bool restore_write(struct session *s,const struct snapshot *original,stru
         at=fat[at];
     }
     if(cancelled(s) || !same_device(s)) goto done;
-    status(s,"Committing VMU save; keep the VMU connected...");
     if(!read_snapshot(s,check)) goto done;
     if(!snapshots_equal(original,check)) {
         fail(s,"VMU changed during transfer; no save was published");goto done;

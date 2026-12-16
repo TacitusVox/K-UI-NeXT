@@ -27,6 +27,7 @@ RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-uppercase", "
             "restore-duplicate", "restore-existing-tail", "restore-truncated", "restore-dir-existing-corrupt",
             "restore-game-blocked-zero", "restore-game-fragmented-prefix", "restore-game-existing", "restore-final-sd-payload",
             "restore-claim-before-data", "restore-claim-after-first-data", "restore-change-before-fat",
+            "restore-data-before-fat", "restore-remove-after-fat",
             "restore-remove-before-fat", "restore-change-after-fat", "restore-relist", "restore-route-change")
 
 

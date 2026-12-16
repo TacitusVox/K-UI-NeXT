@@ -350,6 +350,7 @@ int vmufs_fat_write(maple_device_t *device,vmu_root_t *root,uint16_t *fat) {
     if(device!=&devices[destination_active]) ++source_vmu_writes;
     if((is("restore-fat-fail") || is("delete-fat-fail") || is("copy-fat-fail") || is("bulk-fat-fail") || (is("bulk-fat-fail-after-one") && reported_done>=1024))) {injected=true;memcpy(storage[root->fat_loc]+384,(uint8_t *)fat+384,64);return -1;}
     memcpy(storage[root->fat_loc],fat,512);
+    if(is("restore-remove-after-fat")) {missing=true;injected=true;}
     if(is("restore-change-after-fat")) {storage[253][20]^=1;original_card[253][20]^=1;injected=true;}
     if((is("restore-fat-corrupt") || is("delete-fat-corrupt") || is("copy-fat-corrupt") || is("bulk-fat-corrupt"))) {injected=true;storage[root->fat_loc][20]^=1;}
     return 0;
@@ -432,6 +433,9 @@ void kui_sd_disconnect(void) {++disconnects;kui_media_set(NULL);}
 static void progress(const struct kui_app_status *value) {
     if(!injected && is("restore-claim-before-data") && strstr(value->message,"Writing new save")) claim_block(199);
     if(!injected && strstr(value->message,"Committing VMU save")) {
+        /* Reinsert a card whose metadata and Maple object are identical,
+         * but whose free flash does not contain the new payload. */
+        if(is("restore-data-before-fat")) {card[198][511]^=1;injected=true;}
         if(is("restore-change-before-fat")) {card[253][20]^=1;original_card[253][20]^=1;injected=true;}
         if(is("copy-change-before-fat") || is("bulk-change-before-fat")) {
             destination_card[253][20]^=1;original_destination[253][20]^=1;injected=true;
@@ -612,8 +616,27 @@ static void test_restore(const char *mode) {
         for(unsigned j=0;j<512;j++) assert(card[block][j]==0x7b);
         assert(card[254][block*2]==0xfa);
     }
+    if(is("restore-data-before-fat"))
+        assert(injected && vmu_writes==2 && !memcmp(card[253],original_card[253],1024));
     if(is("restore-change-before-fat") || is("restore-remove-before-fat"))
         assert(injected && vmu_writes==2 && !memcmp(card[254],original_card[254],512));
+    if(is("restore-remove-after-fat")) {
+        assert(injected && vmu_writes==3 && strstr(out.status.message,"unverified"));
+        assert(!memcmp(card[253],original_card[253],512));
+        /* The card is now inconsistent. A reconnect must not replay or
+         * auto-repair the transaction. The original archive still restores
+         * on a fresh card after an independent preview and confirmation. */
+        missing=false;fault=NULL;
+        kui_vmu_restore_run(path,0,true,&out,log_line,cancelled,progress);
+        assert(!out.status.passed && vmu_writes==3);
+        kui_vmu_restore_run(path,0,false,&out,log_line,cancelled,progress);
+        assert(!out.restore_ready && !out.status.passed && vmu_writes==3);
+        setup(0);
+        kui_vmu_restore_run(path,0,false,&out,log_line,cancelled,progress);
+        assert(out.restore_ready && out.status.passed);
+        kui_vmu_restore_run(path,0,true,&out,log_line,cancelled,progress);
+        assert(out.status.passed && !memcmp(card[199],source_data,512) && !memcmp(card[198],source_data+512,512));
+    }
     if(is("restore-change-after-fat")) {
         assert(injected && vmu_writes==3 && strstr(out.status.message,"unverified"));
         assert(!memcmp(card[253],original_card[253],512));
@@ -761,9 +784,19 @@ static void test_managed(const char *mode) {
     fault=NULL;missing=false;mount_image(&fs);verify_preserved();
     if(backed) equal_file(backup,source_data,sizeof(source_data));
     assert(f_mount(NULL,"0:",0)==FR_OK);
-    if(!strcmp(mode,"delete-restore")) {
+    if(!strcmp(mode,"delete-remove")) {
+        assert(injected && backed && vmu_writes==1 && strstr(out.status.message,"unverified"));
+        assert(!memcmp(card[254],original_card[254],512));
+        kui_vmu_delete_run(0,0,0,true,&out,log_line,cancelled,progress);
+        assert(!out.status.passed && vmu_writes==1);
+        kui_vmu_restore_run(backup,0,false,&out,log_line,cancelled,progress);
+        assert(!out.restore_ready && !out.status.passed && vmu_writes==1);
+        setup(0); /* Restore the preserved SD copy to a different healthy card. */
+    }
+    if(!strcmp(mode,"delete-restore") || !strcmp(mode,"delete-remove")) {
         kui_vmu_restore_run(backup,0,false,&out,log_line,cancelled,progress);assert(out.status.passed && out.restore_ready);
-        kui_vmu_restore_run(backup,0,true,&out,log_line,cancelled,progress);assert(out.status.passed && out.free_blocks==180);
+        kui_vmu_restore_run(backup,0,true,&out,log_line,cancelled,progress);
+        assert(out.status.passed && out.free_blocks==(!strcmp(mode,"delete-remove")?198:180));
         assert(!memcmp(card[199],source_data,512) && !memcmp(card[198],source_data+512,512));
     }
 }
