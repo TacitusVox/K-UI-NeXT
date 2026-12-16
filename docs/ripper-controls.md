@@ -18,10 +18,10 @@ package described in [sd-bootstrap.md](sd-bootstrap.md).
 | Advanced | Up/Down selects one of 15 tools; A opens the tool or changes its session toggle. The list scrolls after eight visible rows. B returns to the ripper |
 | Destination browser | Up/Down selects; A opens a subfolder; B goes to its parent. Left/Right changes page. Y saves the current destination; X opens path entry. Start cancels |
 | Saved-job browser | A opens a folder; Y selects the highlighted child; X selects the current folder. B goes to the parent, or leaves at the browser root. Start cancels and retains the previous selection |
-| Scan, repair or evidence browser | A opens a local folder; Y starts the chosen operation on the current folder. Start cancels |
+| Scan, repair or evidence browser | A opens a local folder. Y uses the current folder. New copy and in-place repair ask for review first. A confirms and B cancels the review. Start cancels browsing |
 | Path or folder-label keyboard | Directions select a key; A enters it; X deletes; Y changes the keyboard layer. Start or DONE applies the value. B cancels |
 | Capture settings | Up/Down selects one of five rows; Left/Right changes its value. A saves. B discards unsaved edits |
-| Active operation | B requests Stop. Wait for the operation and automatic diagnostic report save to finish before another action |
+| Active operation | B requests Stop. Wait for the operation and automatic diagnostic report save to finish before another action. If standalone Verify was stopped, run Verify again. It leaves the dump unchanged. |
 | Diagnostics | A runs disc samples; X runs the storage test; Y saves the log. Up/Down scrolls; Start shows the latest lines. L records an mstats snapshot; R retains the configured benchmark entry |
 
 Directions repeat while held. Action buttons require a new press, so holding A
@@ -206,7 +206,9 @@ before continuation; unrelated sources and damaged state are refused. Originals
 remain read-only. See [repair copies](repair-copy.md) for supported partial jobs
 and exact restart behavior.
 
-**Start a new repair copy** creates a separate numbered transaction, including
+**Start a new repair copy** opens a review when you press Y in the source folder.
+Check the source, destination, pass count and disc identity settings. B returns to
+Advanced without creating a job. A starts a separate numbered transaction, including
 when a source at the same path has changed since its previous repair. It keeps
 the old jobs and their evidence. After starting, the page returns to repair/resume
 mode so A continues the new job if stopped. Use the explicit New action again to
