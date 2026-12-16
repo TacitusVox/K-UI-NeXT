@@ -1031,9 +1031,10 @@ static void music_step(int direction) {
     music_requested=(int)wanted;
     unsigned generation=++music_request_generation;
     if(!generation) generation=++music_request_generation;
-    bool cached=music_snapshot.cached_mask>>wanted&1u;
     mutex_unlock(&lock);
-    if(cached) kui_music_request_select(wanted,generation);
+    /* Even an uncached step supersedes the previous request. The audio
+     * service only tries RAM. The worker still owns every file read. */
+    kui_music_request_select(wanted,generation);
     publish_music_if_ready();
 }
 #include "theme_runtime.inc"

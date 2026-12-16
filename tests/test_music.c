@@ -557,6 +557,24 @@ static void nonblocking_requests(void) {
     kui_music_request_select(HARBOR,10u);kui_music_service();
     assert(state().current_index==2 && state().selected_request==9u && state().playing);
     assert(fake.reads==reads && fake.connects==connects);
+    /* A Pause (also used for the standalone CD player) wins whichever side
+     * of a poll it lands on. A later intentional step is still allowed. */
+    kui_music_request_select(1,20u);kui_music_pause();kui_music_service();
+    assert(!state().playing && state().paused && state().current_index==2 && state().selected_request==9u);
+    kui_music_request_select(3,21u);kui_music_service();
+    assert(state().playing && state().current_index==3 && state().selected_request==21u);
+    kui_music_pause();kui_music_service();assert(state().paused && state().current_index==3);
+    kui_music_request_select(1,22u);kui_music_set_config(false,20);kui_music_set_config(true,20);
+    kui_music_service();assert(!state().playing && state().current_index==3);
+    kui_music_request_select(1,23u);assert(kui_music_select_cached(2));kui_music_service();
+    assert(state().playing && state().current_index==2);
+    kui_music_request_select(1,24u);kui_music_request_select(HARBOR,25u);kui_music_service();
+    assert(state().playing && state().current_index==2 && state().selected_request==21u);
+    kui_music_request_select(1,26u);kui_music_release_audio();kui_music_service();
+    assert(state().paused && state().current_index==2 && !fake.active);
+    assert(fake.reads==reads && fake.connects==connects);
+    kui_music_request_select(1,27u);kui_music_clear_cache();assert(kui_music_cache_menu(1,cancel));
+    kui_music_service();assert(!state().loaded && !state().playing);
     /* A request made before the service restarts is not replayed. */
     kui_music_request_select(1,11u);kui_music_shutdown();reset(1);kui_music_init(log_line);kui_music_set_config(true,20);
     assert(kui_music_load(0,cancel) && kui_music_cache_menu(1,cancel));kui_music_service();

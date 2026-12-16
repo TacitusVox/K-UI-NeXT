@@ -89,9 +89,9 @@ int main(void) {
     assert(music_requested==3 && requests==2 && request_index==3 && request_number==music_request_generation);
     music_step(-1);music_step(-1);music_step(-1);
     assert(music_requested==0 && request_index==0 && requests==5 && !status_copies);
-    /* Uncached: the worker loads it; no audio request is made. */
+    /* Uncached: supersede the queued request, leaving all reads to the worker. */
     music_snapshot.cached_mask=0x01u;
-    music_step(1);assert(music_requested==1 && requests==5 && publishes==6);
+    music_step(1);assert(music_requested==1 && requests==6 && request_index==1 && publishes==6);
     /* The request number skips zero when the generation wraps. */
     music_snapshot.cached_mask=0x3fu;music_requested=-1;music_request_generation=UINT32_MAX;
     music_step(1);assert(request_number==1u && music_request_generation==1u && music_requested==2);

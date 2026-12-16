@@ -72,6 +72,10 @@ static void unlock_audio(void) {}
  * and after the index is the same nonzero value. */
 static volatile unsigned request_index,request_number;
 static unsigned request_seen;
+/* Called only by explicit controls, under audio_lock. The UI remains the
+ * sole writer of the mailbox. Do not discard a newer request in the stream
+ * teardown inside select_locked: the UI can already have queued it. */
+static void supersede_request_locked(void) {request_seen=request_number;}
 /* KOS requests the next callback before draining the preceding transfer. */
 static _Alignas(32) uint8_t callback_data[2][MUSIC_CALLBACK_BYTES];
 /* A separate AICA stream preserves the selected song's decoder position. The
@@ -236,12 +240,12 @@ static void pause_locked(void) {
     music.status.paused=music.status.loaded && music.status.enabled;
 }
 void kui_music_pause(void) {
-    lock_audio();music.preview_suspended=true;pause_locked();
+    lock_audio();supersede_request_locked();music.preview_suspended=true;pause_locked();
     if(music.status.paused && !music.playback_failed) notice_locked("Music paused");
     unlock_audio();
 }
 void kui_music_release_audio(void) {
-    lock_audio();music.preview_suspended=true;pause_locked();
+    lock_audio();supersede_request_locked();music.preview_suspended=true;pause_locked();
     if(music.audio_initialized) {snd_stream_shutdown();music.audio_initialized=false;}
     unlock_audio();
 }
@@ -330,7 +334,7 @@ void kui_music_set_config(bool enabled,unsigned volume_percent) {
     lock_audio();music.playback_failed=false;
     if(enabled && !music.status.enabled) music.preview_suspended=false;
     music.status.enabled=enabled;music.status.volume=volume_percent>100?100:volume_percent;
-    if(!enabled) {pause_locked();notice_locked("Music off");}
+    if(!enabled) {supersede_request_locked();pause_locked();notice_locked("Music off");}
     else {
         if(!music.status.volume) preview_stop_locked();
         if(preview.stream!=SND_STREAM_INVALID)
@@ -466,7 +470,10 @@ out:
     /* Custom loads also select their new PCM in this same transaction. Leaving
      * the old loop visible after freeing its selected file would let a Resume
      * on another thread dereference that freed memory at the unlock boundary. */
-    if(selected || index==KUI_MUSIC_CUSTOM_INDEX) (void)select_locked(index);
+    if(selected || index==KUI_MUSIC_CUSTOM_INDEX) {
+        supersede_request_locked();
+        (void)select_locked(index);
+    }
     unlock_audio();return true;
 }
 static bool cache_menu(unsigned index,bool mounted,kui_cancel_fn cancel) {
@@ -503,7 +510,7 @@ static bool select_locked(unsigned index) {
     music.status.paused=music.status.enabled;notice_locked("Track cached in RAM");resume_locked();return true;
 }
 bool kui_music_select_cached(unsigned index) {
-    lock_audio();bool ok=select_locked(index);unlock_audio();return ok;
+    lock_audio();supersede_request_locked();bool ok=select_locked(index);unlock_audio();return ok;
 }
 /* Bundled songs this card lacks drop out of the cycle. With nothing else
  * eligible, the current index is kept. */
@@ -529,10 +536,11 @@ unsigned kui_music_next_index(unsigned current,int direction) {
 bool kui_music_step_cached(int direction,unsigned *wanted) {
     lock_audio();unsigned index=next_index_locked(music.status.current_index,direction);
     if(wanted) *wanted=index;
+    supersede_request_locked();
     bool ok=select_locked(index);unlock_audio();return ok;
 }
 void kui_music_clear_cache(void) {
-    lock_audio();music.preview_suspended=true;pause_locked();kui_ogg_close(&music.ogg);
+    lock_audio();supersede_request_locked();music.preview_suspended=true;pause_locked();kui_ogg_close(&music.ogg);
     for(unsigned i=0;i<MUSIC_SLOTS;i++) {
         release_file_locked(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));
     }
