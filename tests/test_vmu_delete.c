@@ -24,6 +24,22 @@ static void stop_after_reference_publication(const char *format,...) {
 }
 static char cancel_stage_path[96];
 static unsigned cancel_stage_poison;
+static char live_journal[96];
+static uint8_t newer_journal[1024];
+static bool journal_changed;
+/* Inject a new, valid committed block for the save that must survive while
+ * the replacement directory is being written. Neither entry changes. */
+static bool change_during_stage(void) {
+    FILINFO info;
+    if(!journal_changed && f_stat(cancel_stage_path,&info)==FR_OK) {
+        FIL file;UINT done;
+        CHECK(f_open(&file,live_journal,FA_WRITE)==FR_OK);
+        CHECK(f_write(&file,newer_journal,sizeof(newer_journal),&done)==FR_OK && done==sizeof(newer_journal));
+        CHECK(f_sync(&file)==FR_OK && f_close(&file)==FR_OK);
+        journal_changed=true;
+    }
+    return false;
+}
 static bool cancel_when_stage_exists(void) {
     FILINFO info;if(f_stat(cancel_stage_path,&info)!=FR_OK) return false;
     if(cancel_stage_poison) {
@@ -121,6 +137,16 @@ int main(int argc,char **argv) {
     CHECK(file_read(stage_identity_path,saved_journal,sizeof(saved_journal))==16u && !memcmp(saved_journal,id,16u));
     CHECK(f_unlink(stage_identity_path)==FR_OK && f_unlink(cancel_stage_path)==FR_OK);
     unmount();uint8_t *seed=malloc(disk_bytes);CHECK(seed);memcpy(seed,disk,disk_bytes);mount();
+    memcpy(live_journal,journal_path,sizeof(live_journal));
+    journal_make(newer_journal,&p,17u,0xceu);
+    int changed_result=kui_vmu_library_delete_commit(&token,&storage,log_line,change_during_stage);
+    CHECK(journal_changed && changed_result==KUI_VMU_LIBRARY_INVALID);
+    CHECK(file_read(path,result,131072u)==131072u && !memcmp(image,result,131072u));
+    CHECK(file_read(journal_path,saved_journal,sizeof(saved_journal))==sizeof(newer_journal));
+    CHECK(!memcmp(saved_journal,newer_journal,sizeof(newer_journal)));
+    CHECK(!kui_vmu_library_read(path,result,log_line,cancelled));
+    for(unsigned i=0;i<512u;i++) CHECK(result[17u*512u+i]==0xceu);
+    protected_unchanged();unmount();memcpy(disk,seed,disk_bytes);mount();
     writes=0;CHECK(!kui_vmu_library_delete_commit(&token,&storage,log_line,cancelled));unsigned complete_writes=writes;
     CHECK(!kui_vmu_library_read(path,result,log_line,cancelled) && !memcmp(result,expected,131072u));
     CHECK(file_read(journal_path,journal,sizeof(journal))==sizeof(journal));

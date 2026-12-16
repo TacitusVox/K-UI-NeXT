@@ -794,6 +794,17 @@ int kui_vmu_library_delete_preview(const char *path,const uint8_t expected_ident
     if(result) memset(out,0,sizeof(*out));else out->ready=true;
     return result;
 }
+/* A structurally valid image can carry a newer journal or a different
+ * identity. Check the complete effective image each time it is admitted. */
+static int delete_image_checked(const struct kui_vmu_delete_preview *preview,uint8_t *image,
+    const uint8_t expected[32],kui_log_fn log,kui_cancel_fn cancel) {
+    uint8_t identity[16],digest[32];char key[KUI_VMU_GAME_CARD_KEY_BYTES];
+    struct kui_vmu_image_summary summary;
+    int result=read_admitted(preview->path,image,identity,key,&summary,NULL,log,cancel);
+    if(result) return result;
+    delete_digest(image,KUI_VMU_IMAGE_BYTES,digest);
+    return memcmp(identity,preview->identity,16u) || memcmp(digest,expected,32u)?BAD:OK;
+}
 int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
     const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel) {
     if(!preview || !preview->ready || !kui_vmu_library_path(preview->path) ||
@@ -828,18 +839,23 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
     if(!preview->whole_card) {
         r=f_stat(stage,&info);if(r!=FR_NO_FILE && r!=FR_NO_PATH) return r==FR_OK?BAD:IO;
         image=malloc(KUI_VMU_IMAGE_BYTES);if(!image) return IO;
-        result=kui_vmu_library_read(preview->path,image,log,cancel);
+        result=delete_image_checked(preview,image,preview->image_sha256,log,cancel);
         if(!result) result=delete_image_save(image,preview);
         if(!result) delete_digest(image,KUI_VMU_IMAGE_BYTES,expected_image);
         if(!result) {
             if(f_mkdir(stage)!=FR_OK) result=IO;else stage_created=true;
         }
         if(!result) result=delete_stage(preview->path,stage,preview->identity,image,cancel);
-        free(image);
-        if(result) return result==STOP && stage_created?
-            delete_cancel_stage(stage,pair,preview->identity):result;
+        /* Do not retire a card that changed while the replacement was being
+         * written. Preserve both directories on a failed storage check. */
+        if(!result) result=kui_vmu_library_check_allocation(cancel);
+        if(!result) result=delete_image_checked(preview,image,preview->image_sha256,log,cancel);
     }
-    if(stopped(cancel)) return stage_created?delete_cancel_stage(stage,pair,preview->identity):STOP;
+    if(!result && stopped(cancel)) result=STOP;
+    if(result) {
+        free(image);
+        return result==STOP && stage_created?delete_cancel_stage(stage,pair,preview->identity):result;
+    }
     if(pair && preview->whole_card) {
         struct active_card *card=malloc(sizeof(*card));if(!card) return IO;
         result=active_metadata(preview->path,card,cancel);
@@ -853,14 +869,12 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
     }
     /* From this boundary Stop is deferred. A failed rename may already be
      * durable; neither cleanup nor rollback is attempted on an error. */
-    if(f_rename(folder,quarantine)!=FR_OK) return KUI_VMU_LIBRARY_UNCERTAIN;
-    if(!preview->whole_card && f_rename(stage,folder)!=FR_OK) return KUI_VMU_LIBRARY_UNCERTAIN;
+    if(f_rename(folder,quarantine)!=FR_OK) {free(image);return KUI_VMU_LIBRARY_UNCERTAIN;}
     if(!preview->whole_card) {
-        uint8_t *verified=malloc(KUI_VMU_IMAGE_BYTES);if(!verified) return KUI_VMU_LIBRARY_UNCERTAIN;
-        result=kui_vmu_library_read(preview->path,verified,log,NULL);
-        uint8_t digest[32];if(!result) {delete_digest(verified,KUI_VMU_IMAGE_BYTES,digest);
-            if(memcmp(digest,expected_image,32u)) result=BAD;}
-        free(verified);
+        /* Reuse the existing buffer so the first post-rename check does
+         * not need to allocate another complete image. */
+        result=f_rename(stage,folder)==FR_OK?delete_image_checked(preview,image,expected_image,log,NULL):IO;
+        free(image);
         if(result) return KUI_VMU_LIBRARY_UNCERTAIN;
     }
     result=delete_folder_remove(quarantine,pair);
