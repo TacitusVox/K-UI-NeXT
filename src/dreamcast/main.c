@@ -6529,7 +6529,7 @@ int main(void) {
             }
             if(is_capture_action(action)) {
                 strcpy(capture_destination,shell.destination);
-                strcpy(capture_job_pending,shell.capture_job);
+                strcpy(capture_job_pending,kui_shell_capture_job(&shell));
                 strcpy(capture_label_pending,shell.capture_folder_label);
                 capture_network_pending=shell.capture_network;
                 capture_cd_toc_pending=shell.capture_cd_toc;

@@ -582,6 +582,10 @@ extern const enum kui_shell_page kui_shell_home_pages[KUI_SHELL_HOME_APPS];
 /* Persisted KUI_STARTUP_* values are independent of Home's visible rows. */
 enum kui_shell_page kui_shell_startup_page(unsigned startup);
 void kui_shell_init(struct kui_shell *shell, const struct kui_settings *settings);
+/* Exact selections refer to SD folders. All PC actions use the latest match. */
+static inline const char *kui_shell_capture_job(const struct kui_shell *s) {
+    return s->capture_network?"":s->capture_job;
+}
 /* Main owns the reducer. Pass new button edges; a held B must also be included
  * when another edge arrives, so Stop/cancel retains priority over a new action.
  * Busy includes queued work and settings I/O, not background audio playback.

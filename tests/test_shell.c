@@ -1511,7 +1511,31 @@ static void reference_and_destination_rendering(void) {
     assert(strstr(drawn,"SPACE") && strstr(drawn,"BACK") && strstr(drawn,"DONE"));
     assert(strstr(drawn,"X Backspace") && strstr(drawn,"Y Shift"));
 }
+static void ripper_pc_job(void) {
+    reset(KUI_SHELL_ADVANCED);struct kui_shell_view v={0};
+    strcpy(s.capture_job,"/Games/Local");
+    s.advanced_selected=KUI_SHELL_RIPPER_TOOL_NETWORK;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.capture_job[0] && s.capture_network);
+    s.advanced_selected=KUI_SHELL_RIPPER_TOOL_JOB;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_ADVANCED);
+    render(&v);assert(strstr(drawn,"PC Resume and Verify use Automatic.") && !strstr(drawn,"A Open"));
+    strcpy(s.capture_job,"/Games/Stale"); /* Even a stale local selection cannot reach PC output. */
+    s.advanced_selected=KUI_SHELL_RIPPER_TOOL_QUICK;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.confirm_quick_resume);
+    render(&v);assert(strstr(drawn,"PC volume: Automatic") && !strstr(drawn,"Stale"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_RESUME_QUICK && !kui_shell_capture_job(&s)[0]);
+    render(&v);assert(strstr(drawn,"Destination: PC /Games") && !strstr(drawn,"Stale"));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_RESUME && !kui_shell_capture_job(&s)[0]);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_VERIFY && !kui_shell_capture_job(&s)[0]);
+    s.capture_cd_toc=true;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.confirm_new);
+    render(&v);assert(strstr(drawn,"Single-session CD source enabled.") && !strstr(drawn,"retail GD-ROM"));
+    press(KUI_SHELL_B,false);s.page=KUI_SHELL_ADVANCED;s.advanced_selected=KUI_SHELL_RIPPER_TOOL_NETWORK;
+    press(KUI_SHELL_A,false);assert(!s.capture_network && !s.capture_job[0]);
+    open_capture_job();
+    puts("PASS PC output keeps exact local jobs out of Resume, Quick Resume and Verify");
+}
 static void ripper_saved_job_rendering(void) {
+    ripper_pc_job();
     reset(KUI_SHELL_RIPPER);struct kui_shell_view v={0};render(&v);
     assert(strstr(drawn,"Resume/Verify: Automatic latest matching job."));
     assert(strstr(drawn,"New folder label: Auto (disc title)"));

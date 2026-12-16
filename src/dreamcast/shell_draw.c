@@ -331,8 +331,9 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_VMU_RESTORE ? "UP/DOWN Scroll   B Back   LEFT/RIGHT Target   START Page" :
         s->page==KUI_SHELL_DESTINATION ? "B Parent   START Cancel   LEFT/RIGHT Page" :
         s->page==KUI_SHELL_KEYBOARD ? "A Key   X Backspace   Y Shift   B Cancel" :
-        s->page==KUI_SHELL_ADVANCED ? "D-pad Select   A Open   B Ripper" :
-        s->page==KUI_SHELL_RIPPER ? (s->capture_job[0]?"LEFT Automatic job   START Advanced   L/R Songs   B Disc tools":
+        s->page==KUI_SHELL_ADVANCED ? (s->capture_network && s->advanced_selected==KUI_SHELL_RIPPER_TOOL_JOB?
+            "D-pad Select   B Ripper":"D-pad Select   A Open   B Ripper") :
+        s->page==KUI_SHELL_RIPPER ? (kui_shell_capture_job(s)[0]?"LEFT Automatic job   START Advanced   L/R Songs   B Disc tools":
             "B Disc tools   START Advanced   L/R Songs") :
         s->page==KUI_SHELL_VMU ? "A Open   X Actions   LEFT/RIGHT VMU   R Backups   B Tools" :
         s->page==KUI_SHELL_GAMES ? (s->games_selected<s->games_listing.count &&
@@ -565,7 +566,7 @@ static void ripper(struct paint *p, const struct kui_shell *s,
         (v->inserted_title&&v->inserted_title[0]?v->inserted_title:"No disc detected"));
     label(p,40,136,CYAN,title_line);
     char destination[160];
-    if(s->capture_job[0]) {
+    if(kui_shell_capture_job(s)[0]) {
         label(p,40,158,MUTED,"Resume/Verify job:");path_words(p,200,158,608,CYAN,s->capture_job);
     } else {
         snprintf(destination,sizeof(destination),"Destination: %s%s",s->capture_network?"PC ":"",s->destination);
@@ -579,7 +580,7 @@ static void ripper(struct paint *p, const struct kui_shell *s,
     } else label(p,40,312,v->drive_reset_required||v->dma_degraded?AMBER:v->busy?MUTED:WHITE,
         v->drive_reset_required?"Restart the console before another disc operation.":
         v->dma_degraded?"Drive errors: PIO active. Reboot to restore DMA.":
-        s->capture_job[0]?"A New dump   X Resume selected   Y Verify selected":
+        kui_shell_capture_job(s)[0]?"A New dump   X Resume selected   Y Verify selected":
         "A New dump   X Resume latest   Y Verify latest");
     if(!v->busy && v->outcome==KUI_SHELL_OUTCOME_COMPLETE) {
         uint16_t color=MUTED;
@@ -601,7 +602,8 @@ static void ripper(struct paint *p, const struct kui_shell *s,
         label(p,40,368,v->saved_verified?CYAN:MUTED,v->saved_verified?
             "Saved bytes reread and verified.":"Saved bytes not fully reread. Verify later if needed.");
     } else if(!v->busy && v->outcome==KUI_SHELL_OUTCOME_NONE) {
-        label(p,40,342,MUTED,v->message && v->message[0]?v->message:s->capture_job[0]?
+        label(p,40,342,MUTED,v->message && v->message[0]?v->message:s->capture_network?
+            "PC Resume and Verify use Automatic.":kui_shell_capture_job(s)[0]?
             "Resume/Verify: selected job. LEFT restores Automatic latest.":"Resume/Verify: Automatic latest matching job.");
         char folder[160];snprintf(folder,sizeof(folder),"New folder label: %s",
             s->capture_folder_label[0]?s->capture_folder_label:"Auto (disc title)");
@@ -764,10 +766,16 @@ static void advanced(struct paint *p,const struct kui_shell *s) {
         label(p,48,y+2,selected==i?WHITE:MUTED,names[i]);
     }
     list_scrollbar(p,600,156,174,first,8,KUI_SHELL_RIPPER_TOOL_COUNT);
+    if(s->capture_network && selected==KUI_SHELL_RIPPER_TOOL_JOB) {
+        label(p,40,344,AMBER,"PC Resume and Verify use Automatic.");
+        label(p,40,362,MUTED,"Switch to local storage to select a saved job.");
+        path_words(p,40,401,608,CYAN,s->destination);
+        return;
+    }
     for(unsigned i=0;i<3;i++) label(p,40,344+i*18,MUTED,details[selected][i]);
     if(selected==KUI_SHELL_RIPPER_TOOL_JOB) {
         panel(p,32,397,576,22,PANEL);
-        path_words(p,40,401,608,CYAN,s->capture_job[0]?s->capture_job:"Automatic latest matching job");
+        path_words(p,40,401,608,CYAN,kui_shell_capture_job(s)[0]?s->capture_job:"Automatic latest matching job");
     } else if(selected==KUI_SHELL_RIPPER_TOOL_LABEL) {
         panel(p,32,397,576,22,PANEL);
         label(p,40,401,CYAN,s->capture_folder_label[0]?s->capture_folder_label:"Auto (disc title)");
@@ -2748,6 +2756,7 @@ static void confirmation(struct paint *p,const struct kui_shell *s,bool quick) {
 #endif
     {
         label(p,72,222,MUTED,quick?"Raw jobs can skip saved-prefix hash checks.":
+            s->capture_cd_toc?"Single-session CD source enabled.":
             "Insert the retail GD-ROM and close the lid.");
         label(p,72,244,MUTED,quick?"Direct 2048 and repaired jobs verify saved bytes.":
             "A new folder keeps existing dumps intact.");
@@ -2758,7 +2767,8 @@ static void confirmation(struct paint *p,const struct kui_shell *s,bool quick) {
             s->capture_folder_label[0]?s->capture_folder_label:"Auto (disc title)");
         words(p,72,266,568,MUTED,label,false);
     }
-    if(quick) path_words(p,72,282,568,MUTED,s->capture_job[0]?s->capture_job:"Automatic latest matching job");
+    if(quick) path_words(p,72,282,568,MUTED,s->capture_network?"PC volume: Automatic latest matching job":
+        kui_shell_capture_job(s)[0]?s->capture_job:"Automatic latest matching job");
     label(p,72,304,CYAN,quick?"A Quick resume":"A Start capture"); label(p,368,304,WHITE,"B Cancel");
 }
 static void gd_message(struct paint *p,const char *text,uint16_t color) {

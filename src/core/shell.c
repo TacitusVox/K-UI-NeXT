@@ -2003,6 +2003,7 @@ static enum kui_shell_action save_destination(struct kui_shell *s, const char *p
     return KUI_SHELL_DEST_SAVE;
 }
 static enum kui_shell_action select_capture_job(struct kui_shell *s,bool highlighted) {
+    if(s->capture_network) return KUI_SHELL_NONE;
     char qualified[KUI_DEST_JOB_CAP],selected[KUI_DEST_JOB_CAP];
     const char *path=s->browse_path;
     if(highlighted) {
@@ -4261,7 +4262,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 return list_destination(s,true);
             }
             if(s->advanced_selected==KUI_SHELL_RIPPER_TOOL_JOB) {
-                if(buttons!=KUI_SHELL_A) break;
+                if(buttons!=KUI_SHELL_A || s->capture_network) break;
                 s->browse_for_capture_job=true;s->browse_for_scan=false;s->page=KUI_SHELL_DESTINATION;
                 snprintf(s->browse_path,sizeof(s->browse_path),"%s",s->destination);
                 return list_destination(s,true);
