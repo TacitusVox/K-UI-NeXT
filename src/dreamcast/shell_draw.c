@@ -2547,8 +2547,8 @@ static void test_rate_range(const struct kui_storage_test_result *r,uint32_t chu
     for(unsigned i=0;i<r->sample_count && i<KUI_STORAGE_TEST_SAMPLES;i++) {
         const struct kui_storage_test_sample *s=&r->samples[i];
         uint64_t us=write?s->write_us:s->read_us;
-        if(s->chunk_bytes!=chunk || !s->verified || !us) continue;
-        uint64_t value=(s->bytes/1024)*1000000/us;
+        if(s->chunk_bytes!=chunk || !s->verified || !s->bytes || !us || s->bytes>UINT64_MAX/1000000) continue;
+        uint64_t value=s->bytes*1000000/us/1024;
         uint32_t rate=value>UINT32_MAX?UINT32_MAX:(uint32_t)value;
         if(rate<*low) *low=rate;
         if(rate>*high) *high=rate;
@@ -2602,25 +2602,28 @@ static void storage_test_result(struct paint *p,const struct kui_shell *s) {
     static const uint32_t chunks[]={16384,65536,262144};
     uint32_t chunk=r->request.preset==KUI_STORAGE_TEST_COMPARE?chunks[s->storage_test_chunk%3]:65536;
     uint32_t write=kui_storage_test_rate(r,chunk,true),read=kui_storage_test_rate(r,chunk,false);
-    snprintf(line,sizeof(line),"%lu KiB chunks  |  Median write %lu / read %lu KiB/s",
-        (unsigned long)(chunk/1024),(unsigned long)write,(unsigned long)read);
-    label(p,40,166,WHITE,line);
+    bool soak=r->request.preset==KUI_STORAGE_TEST_SOAK;
     uint32_t wl,wh,rl,rh;unsigned wn,rn;
     test_rate_range(r,chunk,true,&wl,&wh,&wn);test_rate_range(r,chunk,false,&rl,&rh,&rn);
-    if(wn>1 && rn>1) snprintf(line,sizeof(line),"Range: write %lu-%lu / read %lu-%lu KiB/s",
-        (unsigned long)wl,(unsigned long)wh,(unsigned long)rl,(unsigned long)rh);
-    else snprintf(line,sizeof(line),"%s",r->request.preset==KUI_STORAGE_TEST_SOAK?
-        "Soak rate covers all complete cycles; X shows run details.":"One verified sample per chunk; use repeats to measure variation.");
+    if(wn && rn) snprintf(line,sizeof(line),"%lu KiB  |  %s write %lu / read %lu KiB/s",
+        (unsigned long)(chunk/1024),soak?"Aggregate":"Median",(unsigned long)write,(unsigned long)read);
+    else snprintf(line,sizeof(line),"%lu KiB  |  Write n/a / read n/a",(unsigned long)(chunk/1024));
+    label(p,40,166,WHITE,line);
+    if(!wn || !rn) snprintf(line,sizeof(line),"No verified samples for this chunk size.");
+    else if(soak) snprintf(line,sizeof(line),"Verified cycles: %llu",(unsigned long long)r->cycles);
+    else if(wn>1 && rn>1) snprintf(line,sizeof(line),"n=%u   Range: write %lu-%lu / read %lu-%lu KiB/s",
+        wn,(unsigned long)wl,(unsigned long)wh,(unsigned long)rl,(unsigned long)rh);
+    else snprintf(line,sizeof(line),"n=1   Repeat to measure variation.");
     label(p,40,188,MUTED,line);
     snprintf(line,sizeof(line),"Verification: %s  |  Errors %lu  |  Cycles %llu",
         r->outcome==KUI_STORAGE_TEST_PASSED?"PASSED":r->outcome==KUI_STORAGE_TEST_STOPPED?"STOPPED / partial":"FAILED / incomplete",
         (unsigned long)r->errors.total,(unsigned long long)r->cycles);
     label(p,40,214,r->outcome==KUI_STORAGE_TEST_PASSED?GREEN:AMBER,line);
-    snprintf(line,sizeof(line),"Worst pause: write %lu.%lu / read %lu.%lu ms",
+    snprintf(line,sizeof(line),"Run worst pause: write %lu.%lu / read %lu.%lu ms",
         (unsigned long)(r->write_latency.max_us/1000),(unsigned long)(r->write_latency.max_us%1000/100),
         (unsigned long)(r->read_latency.max_us/1000),(unsigned long)(r->read_latency.max_us%1000/100));
     label(p,40,238,MUTED,line);
-    snprintf(line,sizeof(line),"p95 upper bound: write %lu / read %lu ms",
+    snprintf(line,sizeof(line),"Run p95 upper bound: write %lu / read %lu ms",
         (unsigned long)(((uint64_t)r->write_latency.p95_upper_us+999)/1000),
         (unsigned long)(((uint64_t)r->read_latency.p95_upper_us+999)/1000));label(p,40,260,MUTED,line);
     if(!s->storage_test_history.baseline_valid) {
