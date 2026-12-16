@@ -280,11 +280,14 @@ static void image_descriptions(struct session *s,const struct snapshot *snap,con
             describe_row(&s->out->entries[i],data+block*BLOCK_BYTES,package_bytes);
     }
 }
+static bool snapshots_equal(const struct snapshot *a,const struct snapshot *b) {
+    return a->directory_blocks==b->directory_blocks && !memcmp(a->root,b->root,BLOCK_BYTES) &&
+        !memcmp(a->fat,b->fat,BLOCK_BYTES) &&
+        !memcmp(a->directory,b->directory,a->directory_blocks*BLOCK_BYTES);
+}
 static bool check_snapshot(struct session *s,const struct snapshot *original,struct snapshot *check) {
     if(!locked_snapshot(s,check)) return false;
-    if(check->fingerprint!=original->fingerprint || memcmp(check->root,original->root,BLOCK_BYTES) ||
-       memcmp(check->fat,original->fat,BLOCK_BYTES) ||
-       memcmp(check->directory,original->directory,original->directory_blocks*BLOCK_BYTES))
+    if(!snapshots_equal(check,original))
         return fail(s,"VMU contents changed; operation stopped, refresh the list");
     return true;
 }
@@ -1066,8 +1069,33 @@ static bool capture_backup_save(struct session *s,const struct snapshot *snap,
     free(pins);return ok;
 }
 
+/* A card with unchanged metadata can still return different save bytes
+ * during staging. Under the VMU lock, match every block against the pinned
+ * backup, then verify that the original chain and directory still apply. */
+static bool source_matches_locked(struct session *s,const struct snapshot *snap,struct snapshot *check,
+                                  const uint8_t entry[32],const uint8_t *data,uint32_t pinned_crc) {
+    unsigned block=le16(entry+2),count=le16(entry+24);
+    uint8_t bytes[BLOCK_BYTES];uint32_t crc=0;
+    for(unsigned i=0;i<count;i++) {
+        if(!read_block(s,block,bytes)) return false;
+        if(memcmp(bytes,data+i*BLOCK_BYTES,BLOCK_BYTES))
+            return fail(s,"Source save changed during backup. Refresh the VMU.");
+        crc=kui_crc32(crc,bytes,BLOCK_BYTES);
+        block=le16(snap->fat+block*2);
+    }
+    if(crc!=pinned_crc) return fail(s,"Source save checksum changed during backup. Refresh the VMU.");
+    if(!read_snapshot(s,check)) return false;
+    return snapshots_equal(snap,check) || fail(s,"Source VMU changed during backup. Refresh the VMU.");
+}
+static bool copy_source_matches(struct session *s,const struct snapshot *snap,struct snapshot *check,
+                                const uint8_t entry[32],const uint8_t *data,uint32_t pinned_crc) {
+    if(vmufs_mutex_lock()!=0) return fail(s,"Cannot lock VMU source");
+    bool ok=source_matches_locked(s,snap,check,entry,data,pinned_crc);
+    if(vmufs_mutex_unlock()!=0) return fail(s,"Cannot unlock VMU source");
+    return ok;
+}
 static bool delete_write(struct session *s,const struct snapshot *original,
-                         struct snapshot *check,unsigned entry_index) {
+                         struct snapshot *check,unsigned entry_index,const uint8_t *data,uint32_t pinned_crc) {
     vmu_root_t root;uint16_t fat[256];uint8_t bytes[BLOCK_BYTES];
     vmu_dir_t *dir=malloc(original->directory_blocks*BLOCK_BYTES);
     if(!dir) return fail(s,"Not enough RAM for VMU delete metadata");
@@ -1076,17 +1104,12 @@ static bool delete_write(struct session *s,const struct snapshot *original,
     bool ok=false,locked=false,metadata_started=false;kui_cancel_fn old_cancel=s->cancel;
     if(vmufs_mutex_lock()!=0) {fail(s,"Cannot lock VMU deletion");goto done;}
     locked=true;
-    if(!read_snapshot(s,check) || check->fingerprint!=original->fingerprint ||
-       memcmp(check->root,original->root,BLOCK_BYTES) || memcmp(check->fat,original->fat,BLOCK_BYTES) ||
-       memcmp(check->directory,original->directory,original->directory_blocks*BLOCK_BYTES)) {
-        if(!s->out->status.errors && !s->out->status.stopped) fail(s,"VMU changed before deletion; preview again");
-        goto done;
-    }
+    status(s,"Checking backed-up save before deletion. Keep VMU connected.");
+    if(!source_matches_locked(s,original,check,original->directory+entry_index*32,data,pinned_crc)) goto done;
     unsigned at=dir[entry_index].firstblk,blocks=dir[entry_index].filesize;
     for(unsigned i=0;i<blocks;i++) {unsigned next=fat[at];fat[at]=0xfffc;at=next;}
     memset(&dir[entry_index],0,sizeof(dir[entry_index]));dir[entry_index].dirty=1;
     if(cancelled(s) || !same_device(s)) goto done;
-    status(s,"Deleting backed-up save; keep the VMU connected...");
     s->cancel=NULL;metadata_started=true;
     if(vmufs_dir_write(s->device,&root,dir)!=0 || !same_device(s)) {
         fail(s,"VMU delete directory commit failed; card is unverified, retain the SD backup");goto done;
@@ -1200,6 +1223,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     source.log("VMU %s backup=%s source=%c%u name=%s bytes=%u CRC32=%08" PRIx32,
         copy?"copy":"delete",out->backup_path+2,'A'+source.port,source.unit,out->entries[0].name,(unsigned)length,crc);
     if(copy) {
+        if(!copy_source_matches(&source,snap,check,entry,data,crc)) goto done;
         listed[destination_slot].valid=false;
         if(!restore_write(&target,destination,check,entry,data,NULL)) goto done;
         out->free_blocks=check->free_blocks;
@@ -1207,7 +1231,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
         source.log("VMU copy verified destination=%c%u; source and SD backup retained",'A'+target.port,target.unit);
     } else {
         listed[source_slot].valid=false;
-        if(!delete_write(&source,snap,check,entry_index)) goto done;
+        if(!delete_write(&source,snap,check,entry_index,data,crc)) goto done;
         out->free_blocks=check->free_blocks;
         status(&source,"Deleted %s from %c%u; verified SD backup retained",out->entries[0].name,'A'+source.port,source.unit);
         source.log("VMU delete verified: %u blocks freed, restore source=%s",(unsigned)(length/BLOCK_BYTES),out->backup_path+2);
@@ -1244,11 +1268,6 @@ static struct {
     unsigned source_slot,destination_slot;
     bool valid;
 } copy_all_preview;
-static bool snapshots_equal(const struct snapshot *a,const struct snapshot *b) {
-    return a->directory_blocks==b->directory_blocks && !memcmp(a->root,b->root,BLOCK_BYTES) &&
-        !memcmp(a->fat,b->fat,BLOCK_BYTES) &&
-        !memcmp(a->directory,b->directory,a->directory_blocks*BLOCK_BYTES);
-}
 static bool bulk_metadata(struct session *s,const struct snapshot *snap) {
     if(!healthy_metadata(s,snap)) return false;
     for(unsigned i=0;i<snap->count;i++) {
@@ -1391,16 +1410,14 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
         const uint8_t *entry=snap->directory+snap->entries[i]*32;
         size_t bytes=(size_t)le16(entry+24)*BLOCK_BYTES;
         status(&source,"Copy all: %u/%u verified; preparing save %u...",out->bulk_completed,out->bulk_total,i+1);
-        if(cancelled(&source) || !check_snapshot(&source,snap,check) || !check_snapshot(&target,destination,check) ||
-           !read_save(&source,snap,entry,scratch)) goto done;
-        if(memcmp(scratch,data+at,bytes)) {fail(&source,"Source save changed before copying; batch stopped");goto done;}
+        if(cancelled(&source) || !check_snapshot(&source,snap,check) || !check_snapshot(&target,destination,check)) goto done;
         if(!fits_destination(&target,destination,entry)) goto done;
         snprintf(metadata,sizeof(metadata),"%s/before-copy-%03u-destination.bin",folder,i+1);
-        if(!save_file(&target,metadata,(const uint8_t *)destination,2*BLOCK_BYTES+destination->directory_blocks*BLOCK_BYTES) ||
-           !check_snapshot(&source,snap,check)) goto done;
+        if(!save_file(&target,metadata,(const uint8_t *)destination,2*BLOCK_BYTES+destination->directory_blocks*BLOCK_BYTES)) goto done;
         char bundle[KUI_VMU_BACKUP_PATH_CAP];
         if(!bulk_bundle_path(&source,folder,entry,i,bundle) ||
-           !verify_bundle(&source,bundle,entry,data+at,crc[i])) goto done;
+           !verify_bundle(&source,bundle,entry,data+at,crc[i]) ||
+           !copy_source_matches(&source,snap,check,entry,data+at,crc[i])) goto done;
         strcpy(out->backup_path,bundle);
         if(!restore_write(&target,destination,check,entry,data+at,&out->bulk_unverified)) goto done;
         *destination=*check;verified_bytes+=bytes;out->status.done=verified_bytes;

@@ -26,7 +26,7 @@ static bool two_cards;
 static maple_device_t devices[4]={{1,0,1,{MAPLE_FUNC_MEMCARD}},{1,0,1,{MAPLE_FUNC_MEMCARD}},{1,0,2,{MAPLE_FUNC_MEMCARD}},{1,0,2,{MAPLE_FUNC_MEMCARD}}};
 static unsigned destination_active=2,source_vmu_writes,bulk_dir_commits;
 static uint64_t reported_done;
-static bool bulk_staging_checked;
+static bool bulk_staging_checked,managed_staged;
 static void verify_save(unsigned index);
 static unsigned active,reads,locks,connects,disconnects,writes,source_slot,enumerations,raw_zero_reads,media_reads;
 static bool missing,payload_seen,injected;
@@ -107,6 +107,16 @@ static void log_line(const char *format,...) {
         } else if(is("delete-final-sd-missing")) {
             assert(f_unlink("0:/KUI/backups/vmu/A1-0002/001_SAVE00.vms")==FR_OK);injected=true;
         }
+    }
+    if(strstr(line,"VMU delete backup=") || strstr(line,"VMU copy backup=")) managed_staged=true;
+    if(!injected && is("bulk-source-after-one") && strstr(line,"before-copy-002-destination.bin")) {
+        card[3][511]^=1u;original_card[3][511]^=1u;injected=true;
+    }
+    /* Reuse the same Maple device and identical directory and FAT. Change
+     * only the second block after the SD safety copy has been read back. */
+    if(!injected && (is("delete-source-after-stage") || is("copy-source-after-stage")) &&
+       (strstr(line,"VMU delete backup=") || strstr(line,"VMU copy backup="))) {
+        card[1][511]^=1u;injected=true;
     }
     if(strstr(line,"VMU block 128 read") && strstr(line,"changed:")) {
         ++recovery_changes;
@@ -216,6 +226,9 @@ const struct kui_vmu_read_bounded_diagnostic *kui_vmu_read_bounded_last(void) {
 }
 int kui_vmu_read_bounded(maple_device_t *device,uint16_t block,uint8_t out[512]) {
     assert(locks==1 && block<256);++reads;uint8_t (*storage)[512]=device_card(device);
+    if(managed_staged && block==1u && (is("delete-source-reread-fail") || is("copy-source-reread-fail"))) {
+        injected=true;return -1;
+    }
     if(collection_read_guard) {
         unsigned fat=storage[255][70]|(unsigned)storage[255][71]<<8;
         unsigned dir=storage[255][74]|(unsigned)storage[255][75]<<8;
@@ -325,6 +338,7 @@ int vmufs_dir_write(maple_device_t *device,vmu_root_t *root,vmu_dir_t *dir) {
     return 0;
 }
 static bool cancelled(void) {
+    if(managed_staged && is("delete-source-reread-cancel")) {injected=true;return true;}
     if(whole_mode && whole_cancel) return true;
     if(is("read-recovery-cancel") && recovery_reads>=3u) {injected=true;return true;}
     if(is("bulk-cancel-start") || (is("bulk-cancel-data") && vmu_writes) || (is("bulk-cancel-after-one") && reported_done>=1024)) {injected=true;return true;}
@@ -620,6 +634,23 @@ static void test_managed(const char *mode) {
     /* No source payload is ever erased; no unrelated payload/metadata is
      * intentionally changed. Injected physical directory corruption is an
      * explicit unverified outcome, not a rollback promise. */
+    if(strstr(mode,"source-reread-")) {
+        assert(injected && !vmu_writes && out.backup_path[0]);
+        assert(out.status.stopped==is("delete-source-reread-cancel"));
+    }
+    if(is("delete-source-after-stage") || is("copy-source-after-stage")) {
+        assert(injected && !vmu_writes && out.backup_path[0]);
+        original_card[1][511]^=1u;
+        assert(!memcmp(card,original_card,sizeof(card)));
+        if(copy) assert(!memcmp(destination_card,original_destination,sizeof(destination_card)));
+        /* Consumed confirmation cannot silently delete the changed save. */
+        char old[KUI_VMU_BACKUP_PATH_CAP];strcpy(old,out.backup_path);
+        if(copy) kui_vmu_copy_run(0,0,0,1,true,&out,log_line,cancelled,progress);
+        else kui_vmu_delete_run(0,0,0,true,&out,log_line,cancelled,progress);
+        assert(!out.status.passed && !vmu_writes);
+        fault=NULL;mount_image(&fs);verify_preserved();equal_file(old,source_data,sizeof(source_data));
+        assert(f_mount(NULL,"0:",0)==FR_OK);return;
+    }
     if(strcmp(mode,"delete-changed-payload") && strcmp(mode,"copy-changed-payload")) assert(!memcmp(card[0],source_data,sizeof(source_data)));
     assert(!memcmp(card[2],original_card[2],198*512));
     if(copy && strcmp(mode,"copy-changed-source") && strcmp(mode,"copy-changed-payload")) assert(!memcmp(card,original_card,sizeof(card)));
@@ -727,6 +758,7 @@ static void test_bulk_copy(const char *mode) {
     assert(out.status.passed==success && !out.copy_ready && !out.restore_ready);
     if(is("bulk-final-sd-payload")) assert(injected && !vmu_writes && !out.backup_path[0]);
     if(is("bulk-final-sd-after-one")) assert(injected && vmu_writes==4 && !out.backup_path[0]);
+    if(is("bulk-source-after-one")) assert(injected && vmu_writes==4 && out.status.errors);
     assert(out.bulk_total==3 && out.bulk_completed==expected_completed && out.bulk_remaining==3-expected_completed);
     assert(out.bulk_unverified==metadata_unverified && out.status.done==(uint64_t)expected_completed*1024 && out.status.total==3072);
     assert(out.status.complete==success);
@@ -756,6 +788,7 @@ static void test_bulk_copy(const char *mode) {
     /* Entire source batch is durably staged before any destination write. */
     if(vmu_writes) {
         assert(bulk_staging_checked);
+        if(!strcmp(mode,"bulk-source-after-one")) card[3][511]^=1u; /* The preserved backup predates the fault. */
         for(unsigned i=0;i<3;i++) if(i!=1 || strcmp(mode,"bulk-final-sd-after-one")) verify_save(i);
     }
     assert(f_mount(NULL,"0:",0)==FR_OK);
