@@ -582,8 +582,18 @@ static void ripper(struct paint *p, const struct kui_shell *s,
 }
 static void destination(struct paint *p,const struct kui_shell *s,
         const struct kui_shell_view *v) {
-    title(p,40,108,s->browse_for_capture_job?"Choose saved job":s->browse_for_scan?"Choose dump to scan":"Choose destination");
-    words(p,40,138,478,CYAN,s->browse_path,false);
+    /* Y acts on the open folder. Only the saved-job picker uses the highlighted row. */
+    static const struct {const char *title,*controls,*detail;} modes[]={
+        {"Choose dump to scan","A Open folder   Y Scan this folder","Check saved tracks without reading the disc."},
+        {"Repair / resume a separate copy","A Open folder   Y Repair / resume copy","Insert the matching disc. Original files stay intact."},
+        {"Suspect-sector reread evidence","A Open folder   Y Reread saved sectors","Save evidence without changing the dump."},
+        {"Repair / resume in place","A Open folder   Y Review in-place repair","You must confirm before changing original tracks."},
+        {"Choose source for a new repair copy","A Open folder   Y Review new copy","Review the source and recovery settings before starting."}
+    };
+    unsigned mode=s->recovery_operation<sizeof(modes)/sizeof(modes[0])?s->recovery_operation:0;
+    title(p,40,108,s->browse_for_capture_job?"Choose saved job":s->browse_for_scan?modes[mode].title:"Choose destination");
+    if(s->browse_for_scan) path_words(p,40,138,478,CYAN,s->browse_path);
+    else words(p,40,138,478,CYAN,s->browse_path,false);
     char page[32]; snprintf(page,sizeof(page),"PAGE %u%s",s->browser_page+1,
         s->listing.has_more?" +":"");
     label(p,492,138,MUTED,page);
@@ -591,7 +601,7 @@ static void destination(struct paint *p,const struct kui_shell *s,
     unsigned count=s->listing.count<KUI_DEST_PAGE_SIZE?s->listing.count:KUI_DEST_PAGE_SIZE;
     if(!count) label(p,48,188,MUTED,v->busy?"Loading folders...":
         s->browse_for_capture_job?"No subfolders. X selects this saved-job folder.":
-        s->browse_for_scan?"No subfolders. Y scans this dump folder.":
+        s->browse_for_scan?"No subfolders. Y uses this folder.":
         "No subfolders. Y selects the current folder.");
     for(unsigned i=0;i<count;i++) {
         const struct kui_destination_entry *entry=&s->listing.entries[i];
@@ -606,11 +616,11 @@ static void destination(struct paint *p,const struct kui_shell *s,
     }
     label(p,40,376,v->busy?MUTED:WHITE,s->browse_for_capture_job?
         "A Open   Y Select highlighted job   X Select this folder":s->browse_for_scan?
-        "A Open folder   Y Scan this folder":"A Open folder   Y Use folder   X Type path");
+        modes[mode].controls:"A Open folder   Y Use folder   X Type path");
     label(p,40,396,s->destination_notice[0]?AMBER:MUTED,
         s->destination_notice[0]?s->destination_notice:
         s->browse_for_capture_job?"Resume/Verify only; disc and checkpoint checks still apply.":
-        s->browse_for_scan?"Choose the game folder containing its .gdi file.":
+        s->browse_for_scan?modes[mode].detail:
         "The selected destination is saved to SD.");
 }
 static void keyboard(struct paint *p,const struct kui_shell *s) {
@@ -2183,15 +2193,24 @@ static void vmu_import(struct paint *p,const struct kui_shell *s,const struct ku
 static void crc_scan(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     title(p,40,108,s->scan_return==KUI_SHELL_DISC_TOOLS && !s->recovery_operation?"Verify a saved dump":s->recovery_operation==4u?"Start a new repair copy":s->recovery_operation==3u?"Repair / resume in place":s->recovery_operation==1u?"Repair / resume a separate copy":s->recovery_operation==2u?
         "Suspect-sector reread evidence":"Advanced CRC scan");
-    words(p,40,138,608,CYAN,s->browse_path,false);
-    label(p,40,160,MUTED,s->recovery_operation==4u?"New transaction; source and previous repair jobs retained.":s->recovery_operation==3u?"Targeted original-track changes; durable backups retained.":s->recovery_operation==1u?"Matching disc required; original dump files are read-only.":
+    if(s->repair_copy_review) {
+        label(p,40,138,MUTED,"Source");
+        path_words(p,110,138,608,CYAN,s->browse_path);
+    } else words(p,40,138,608,CYAN,s->browse_path,false);
+    label(p,40,160,MUTED,s->recovery_operation==4u?"The source and previous repair jobs stay intact.":s->recovery_operation==3u?"Targeted original-track changes; durable backups retained.":s->recovery_operation==1u?"Matching disc required; original dump files are read-only.":
         s->recovery_operation==2u?"Repeat saved-sector reads; no optical reads or dump changes.":
         "Mode1 EDC/parity + saved hashes + catalogue; no disc reads.");
     bool repair_controls=(s->recovery_operation==1u || s->recovery_operation==3u || s->recovery_operation==4u) && !v->busy && !s->confirm_repair_in_place;
     panel(p,32,repair_controls?216:190,576,repair_controls?198:214,PANEL);
     const struct kui_app_status *status=v->app_status;
-    app_status(p,status,v->busy,repair_controls?226:200);
-    if(status) {
+    if(s->repair_copy_review) {
+        label(p,48,236,WHITE,"Destination");
+        label(p,48,262,CYAN,"New numbered folder under /KUI/repair/");
+        label(p,48,304,WHITE,"Insert the matching disc before starting.");
+        label(p,48,330,MUTED,"K-UI checks the disc before creating the copy.");
+        label(p,48,366,MUTED,"B returns to Advanced without creating a job.");
+    } else if(status) {
+        app_status(p,status,v->busy,repair_controls?226:200);
         unsigned count=status->line_count<KUI_APP_LINES?status->line_count:KUI_APP_LINES;
         unsigned first=count>7?count-7:0;
         for(unsigned i=first;i<count;i++) label(p,40,(repair_controls?276:250)+(i-first)*20,MUTED,status->lines[i]);

@@ -3297,7 +3297,9 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         if(s->confirm_vmu_restore) {s->confirm_vmu_restore=false;return KUI_SHELL_NONE;}
         if(s->page==KUI_SHELL_CD_AUDIO) {s->page=KUI_SHELL_MUSIC;return KUI_SHELL_NONE;}
         if(s->page==KUI_SHELL_CLOCK || s->page==KUI_SHELL_CONTROLS) {s->page=KUI_SHELL_SETTINGS;return KUI_SHELL_NONE;}
-        if(s->page==KUI_SHELL_CRC_SCAN) {s->page=s->scan_return;return KUI_SHELL_NONE;}
+        if(s->page==KUI_SHELL_CRC_SCAN) {
+            s->repair_copy_review=false;s->page=s->scan_return;return KUI_SHELL_NONE;
+        }
         if(s->page==KUI_SHELL_VMU_IMAGE) {
             s->page=s->vmu_image_collection?KUI_SHELL_VMU_CARD:KUI_SHELL_VMU_RESTORE;
             return KUI_SHELL_NONE;
@@ -4289,7 +4291,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             if(s->browse_for_scan) {
                 s->page=KUI_SHELL_CRC_SCAN;
                 if(s->recovery_operation==3u) {s->confirm_repair_in_place=true;return KUI_SHELL_NONE;}
-                if(s->recovery_operation==4u)return KUI_SHELL_REPAIR_NEW_COPY;
+                if(s->recovery_operation==4u) {s->repair_copy_review=true;return KUI_SHELL_NONE;}
                 return s->recovery_operation==1u?KUI_SHELL_REPAIR_COPY:
                     s->recovery_operation==2u?KUI_SHELL_FORENSIC:KUI_SHELL_ADVANCED_CRC;
             }
@@ -4423,7 +4425,11 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             s->salvage_passes=limits[selected];return KUI_SHELL_NONE;
         }
         if((buttons&KUI_SHELL_A) && s->recovery_operation==3u) {s->confirm_repair_in_place=true;return KUI_SHELL_NONE;}
-        if((buttons&KUI_SHELL_A) && s->recovery_operation==4u)return KUI_SHELL_REPAIR_NEW_COPY;
+        if(s->recovery_operation==4u) {
+            if(buttons!=KUI_SHELL_A)break;
+            s->repair_copy_review=false;
+            return KUI_SHELL_REPAIR_NEW_COPY;
+        }
         if(buttons&KUI_SHELL_A)return s->recovery_operation==1u?KUI_SHELL_REPAIR_COPY:
             s->recovery_operation==2u?KUI_SHELL_FORENSIC:KUI_SHELL_ADVANCED_CRC;
         break;

@@ -1345,7 +1345,7 @@ int main(int argc,char **argv) {
         if(!strcmp(argv[1],"advanced-destination")) shell.advanced_selected=4;
         if(!strcmp(argv[1],"advanced-repair")) shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR;
         if(!strcmp(argv[1],"advanced-new-copy")) shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR_NEW_COPY;
-        if(!strcmp(argv[1],"new-copy")) {shell.page=KUI_SHELL_CRC_SCAN;shell.recovery_operation=4;strcpy(shell.browse_path,"/Games/Changed source");}
+        if(!strcmp(argv[1],"new-copy")) {shell.page=KUI_SHELL_CRC_SCAN;shell.recovery_operation=4;shell.repair_copy_review=true;strcpy(shell.browse_path,"/Games/Changed source");}
         if(!strcmp(argv[1],"advanced-inplace")) shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR_IN_PLACE;
         if(!strcmp(argv[1],"inplace-confirm")) {shell.page=KUI_SHELL_CRC_SCAN;shell.recovery_operation=3;shell.confirm_repair_in_place=true;strcpy(shell.browse_path,"/Games/Recovered disc");}
         if(!strcmp(argv[1],"advanced-network")) {shell.advanced_selected=KUI_SHELL_RIPPER_TOOL_NETWORK;shell.capture_network=true;}

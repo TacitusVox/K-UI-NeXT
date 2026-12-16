@@ -511,6 +511,7 @@ struct kui_shell {
      * an empty folder label means the disc title for NEW captures only. */
     char capture_job[KUI_DEST_JOB_CAP], capture_folder_label[KUI_DEST_TITLE_CAP];
     bool browse_for_capture_job, capture_label_keyboard;
+    bool repair_copy_review; /* Keep earlier worker results off the new-copy review. */
     unsigned recovery_operation; /* 0 scan, 1 resume copy, 2 reread evidence, 3 in-place, 4 new copy. */
     bool capture_network;
     bool capture_cd_toc; /* Explicitly declared single-session CD source. */

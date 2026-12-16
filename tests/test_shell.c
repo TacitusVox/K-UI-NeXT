@@ -692,11 +692,19 @@ static void ripper_parity_controls(void) {
     reset(KUI_SHELL_ADVANCED);s.advanced_selected=KUI_SHELL_RIPPER_TOOL_REPAIR_NEW_COPY;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_DEST_LIST && s.recovery_operation==4u && s.browse_for_scan);
     strcpy(s.browse_path,"/Games/Changed source");
-    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_REPAIR_NEW_COPY && s.page==KUI_SHELL_CRC_SCAN);
-    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_REPAIR_NEW_COPY);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_CRC_SCAN && s.repair_copy_review);
+    assert(press(KUI_SHELL_A|KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.repair_copy_review);
+    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.repair_copy_review);
+    assert(press(KUI_SHELL_B|KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_ADVANCED && !s.repair_copy_review);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_DEST_LIST);
+    strcpy(s.browse_path,"/Games/Changed source");
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.repair_copy_review);
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.salvage_passes==1u);
     assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.repair_saved_identity);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_REPAIR_NEW_COPY && !s.repair_copy_review);
+    assert(!strcmp(s.browse_path,"/Games/Changed source") && s.salvage_passes==1u && s.repair_saved_identity);
+    /* A preparation failure can still retry the requested new copy. */
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_REPAIR_NEW_COPY);
     /* Native dispatch consumes New once; the retained page resumes that job. */
     s.recovery_operation=1u;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_REPAIR_COPY);
@@ -2294,6 +2302,45 @@ static void update_folders_controls(void) {
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_SETTINGS);
     puts("PASS update folders: enter/back, ZIP dispatch, refresh/review/restore directory preservation, sibling-path rejection and stale-directory replies");
 }
+static void repair_folder_rendering(void) {
+    static const struct {
+        enum kui_shell_ripper_tool tool;
+        const char *title,*hint;
+        enum kui_shell_action action;
+    } cases[]={
+        {KUI_SHELL_RIPPER_TOOL_SCAN,"Choose dump to scan","Y Scan this folder",KUI_SHELL_ADVANCED_CRC},
+        {KUI_SHELL_RIPPER_TOOL_REPAIR,"Repair / resume a separate copy","Y Repair / resume copy",KUI_SHELL_REPAIR_COPY},
+        {KUI_SHELL_RIPPER_TOOL_FORENSIC,"Suspect-sector reread evidence","Y Reread saved sectors",KUI_SHELL_FORENSIC},
+        {KUI_SHELL_RIPPER_TOOL_REPAIR_IN_PLACE,"Repair / resume in place","Y Review in-place repair",KUI_SHELL_NONE},
+        {KUI_SHELL_RIPPER_TOOL_REPAIR_NEW_COPY,"Choose source for a new repair copy","Y Review new copy",KUI_SHELL_NONE}
+    };
+    struct kui_app_status status={.complete=true,.message="Previous scan result"};
+    struct kui_shell_view view={.app_status=&status};
+    for(unsigned i=0;i<sizeof(cases)/sizeof(cases[0]);i++) {
+        reset(KUI_SHELL_ADVANCED);s.advanced_selected=cases[i].tool;
+        assert(press(KUI_SHELL_A,false)==KUI_SHELL_DEST_LIST);
+        strcpy(s.browse_path,"/Games/Saved dump");
+        render(&view);
+        assert(strstr(drawn,cases[i].title) && strstr(drawn,cases[i].hint));
+        if(i) assert(!strstr(drawn,"scan") && !strstr(drawn,"Scan"));
+        assert(press(KUI_SHELL_Y,false)==cases[i].action && s.page==KUI_SHELL_CRC_SCAN);
+        if(cases[i].tool==KUI_SHELL_RIPPER_TOOL_REPAIR_IN_PLACE) {
+            render(&view);
+            assert(strstr(drawn,"REPAIR THIS DUMP IN PLACE?") && !s.repair_copy_review);
+        } else if(cases[i].tool==KUI_SHELL_RIPPER_TOOL_REPAIR_NEW_COPY) {
+            render(&view);
+            assert(strstr(drawn,"/Games/Saved dump") && strstr(drawn,"/KUI/repair/"));
+            assert(strstr(drawn,"Until stopped") && strstr(drawn,"X allows saved anchors"));
+            assert(strstr(drawn,"A Start new copy") && !strstr(drawn,status.message));
+            press(KUI_SHELL_RIGHT,false);press(KUI_SHELL_X,false);render(&view);
+            assert(strstr(drawn,"Recovery passes: 1 ") && strstr(drawn,"saved anchors enabled"));
+            assert(press(KUI_SHELL_A,false)==KUI_SHELL_REPAIR_NEW_COPY);
+            strcpy(status.message,"Drive reset required");render(&view);
+            assert(strstr(drawn,status.message) && !strstr(drawn,"New numbered folder"));
+        }
+    }
+    puts("PASS repair picker: mode-specific prompts, new-copy review, identity and pass choices, separate in-place confirmation");
+}
 static void round_four_rendering(void) {
     struct kui_shell_view v={.music_cache_bytes=4674286};
     reset(KUI_SHELL_SETTINGS);render(&v);
@@ -2309,6 +2356,7 @@ static void round_four_rendering(void) {
     s.confirm_vmu_restore=true;strcpy(s.restore_name,"MDK2_SAVE");s.restore_bytes=4096;render(&v);
     assert(strstr(drawn,"WRITE THIS SAVE TO THE VMU?") && strstr(drawn,"4096 bytes / 8 blocks"));
     assert(strstr(drawn,"never overwritten"));
+    repair_folder_rendering();
     reset(KUI_SHELL_DESTINATION);s.browse_for_scan=true;render(&v);
     assert(strstr(drawn,"Choose dump to scan") && strstr(drawn,"Y Scan this folder") && !strstr(drawn,"X Type path"));
     reset(KUI_SHELL_CRC_SCAN);strcpy(s.browse_path,"/Games/MDK2");render(&v);
