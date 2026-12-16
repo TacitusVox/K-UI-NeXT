@@ -6645,6 +6645,9 @@ static void vmu_wizard_rendering(void) {
     s.confirm_vmu_wizard_reset=true;render(&view);assert(strstr(drawn,"Start a new import?") && strstr(drawn,"A Start over"));s.confirm_vmu_wizard_reset=false;
     w->existing_card=true;w->stage=KUI_VMU_WIZARD_GAMES_STAGE;w->total=40;w->count=8;w->selected_games=5;s.vmu_wizard_selected=7;
     for(unsigned i=0;i<8;i++) {snprintf(w->games[i].title,sizeof(w->games[i].title),"Game %u with a deliberately long title that must be clipped safely",i);snprintf(w->games[i].product,sizeof(w->games[i].product),"T-%04u",i);w->games[i].supported=i!=7;}
+    w->existing_card=false;render(&view);
+    assert(strstr(drawn,"A Saves   X Blank   Left/Right Page   START Review   B Back"));
+    w->existing_card=true;
     w->games[0].selected=true;render(&view);
     assert(strstr(drawn,"[x]") && strstr(drawn,"Game 7") && strstr(drawn,"No VMU") && strstr(drawn,"T-0007"));
     w->stage=KUI_VMU_WIZARD_REVIEW;render(&view);

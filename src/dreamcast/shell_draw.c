@@ -286,7 +286,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
             "A Pick   Y Details   L/R Source   START Keep   B Games":s->vmu_wizard.stage==KUI_VMU_WIZARD_GAMES_STAGE?
             (s->vmu_wizard.publication_started?"L/R Card   LEFT/RIGHT Page   START Retry   B Saves":
              s->vmu_wizard.existing_card?"A Select   L/R Card   LEFT/RIGHT Page   START Review   B Saves":
-             "A Saves   X Blank/remove   LEFT/RIGHT Page   START Review   B Sources"):
+             "A Saves   X Blank   Left/Right Page   START Review   B Back"):
             s->vmu_wizard.stage==KUI_VMU_WIZARD_REVIEW?(s->vmu_wizard.publication_started?
             "A Retry saving these choices   B View games":s->vmu_wizard.automatic?
              (s->vmu_wizard.unresolved_groups?"A Answer questions   X Change matches   B Questions":
