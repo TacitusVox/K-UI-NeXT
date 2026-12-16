@@ -26,7 +26,7 @@ RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-uppercase", "
             "restore-duplicate", "restore-existing-tail", "restore-truncated", "restore-dir-existing-corrupt",
             "restore-game-blocked-zero", "restore-game-fragmented-prefix", "restore-game-existing", "restore-final-sd-payload",
             "restore-claim-before-data", "restore-claim-after-first-data", "restore-change-before-fat",
-            "restore-remove-before-fat", "restore-change-after-fat", "restore-relist")
+            "restore-remove-before-fat", "restore-change-after-fat", "restore-relist", "restore-route-change")
 
 
 MANAGED = ("delete-final-sd-payload", "copy-final-sd-payload", "delete-final-sd-proof", "delete-final-sd-missing",
@@ -34,6 +34,7 @@ MANAGED = ("delete-final-sd-payload", "copy-final-sd-payload", "delete-final-sd-
            "delete-source-after-stage", "copy-source-after-stage",
            "delete-change-after-dir", "copy-change-before-fat",
            "delete-second-page", "delete-relist", "copy-relist", "delete-other-page", "copy-other-page", "delete-relist-failed", "copy-new-preview",
+           "delete-route-change", "copy-route-change",
            "delete-ok", "delete-preview-only", "delete-restore", "delete-unlisted", "delete-invalid-row", "delete-unpreviewed",
            "delete-orphan", "delete-duplicate", "delete-nameless", "delete-nul-first", "delete-invalid-protection", "delete-changed-card", "delete-changed-payload", "delete-device-change",
            "delete-sd-write-fail", "delete-sd-sync-fail", "delete-readback-fail", "delete-readback-corrupt", "delete-cancel-backup",

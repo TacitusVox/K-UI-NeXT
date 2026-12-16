@@ -99,7 +99,10 @@ static bool cancelled(struct session *s) {
 }
 static bool same_device(struct session *s) {
     maple_device_t *now=maple_enum_dev((int)s->port,(int)s->unit);
-    if(now!=s->device || !now || !now->valid || !(now->info.functions&MAPLE_FUNC_MEMCARD))
+    /* Maple frames use the address on the returned object. A stale object
+     * must never redirect a read or a write into another occupied slot. */
+    if(now!=s->device || !now || !now->valid || !(now->info.functions&MAPLE_FUNC_MEMCARD) ||
+       now->port!=(int)s->port || now->unit!=(int)s->unit)
         return fail(s,"VMU removed or changed; refresh the list");
     return true;
 }

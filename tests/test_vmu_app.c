@@ -109,6 +109,12 @@ static void log_line(const char *format,...) {
         }
     }
     if(strstr(line,"VMU delete backup=") || strstr(line,"VMU copy backup=")) managed_staged=true;
+    if(!injected && managed_staged && is("delete-route-change")) {
+        devices[active].port=1;injected=true;
+    }
+    if(!injected && managed_staged && is("copy-route-change")) {
+        devices[destination_active].unit=1;injected=true;
+    }
     if(!injected && is("bulk-source-after-one") && strstr(line,"before-copy-002-destination.bin")) {
         card[3][511]^=1u;original_card[3][511]^=1u;injected=true;
     }
@@ -317,6 +323,7 @@ int vmu_block_write(maple_device_t *device,uint16_t block,const uint8_t *data) {
     if((is("restore-write-fail") || is("copy-write-fail") || is("bulk-write-fail") || (is("bulk-write-fail-after-one") && reported_done>=1024))) {injected=true;return -1;}
     memcpy(storage[block],data,512);
     if((is("restore-data-corrupt") || is("copy-data-corrupt") || is("bulk-data-corrupt"))) {storage[block][0]^=1;injected=true;}
+    if(!injected && is("restore-route-change")) {devices[active].unit=2;injected=true;}
     if(!injected && is("restore-claim-after-first-data")) claim_block(198);
     if(is("restore-remove")) {missing=true;injected=true;}
     return 0;
@@ -580,6 +587,7 @@ static void test_restore(const char *mode) {
     unsigned keep_first=!strcmp(mode,"restore-game")?2:0;
     assert(!memcmp(card[keep_first],original_card[keep_first],1024));
     if(strcmp(mode,"restore-dir-existing-corrupt")) assert(!memcmp(card[253],original_card[253],32));
+    if(is("restore-route-change")) assert(injected && vmu_writes==1 && !memcmp(card[253],original_card[253],1024));
     if(!strcmp(mode,"restore-remove")) assert(vmu_writes==1);
     if(is("restore-claim-before-data") || is("restore-claim-after-first-data")) {
         unsigned block=is("restore-claim-before-data")?199:198;
@@ -695,6 +703,11 @@ static void test_managed(const char *mode) {
      * intentionally changed. Injected physical directory corruption is an
      * explicit unverified outcome, not a rollback promise. */
     if(is("delete-relist") || is("copy-relist") || is("copy-new-preview")) assert(!vmu_writes && !connects);
+    if(is("delete-route-change") || is("copy-route-change")) {
+        assert(injected && !vmu_writes && out.backup_path[0]);
+        assert(!memcmp(card,original_card,sizeof(card)));
+        if(copy) assert(!memcmp(destination_card,original_destination,sizeof(destination_card)));
+    }
     if(is("delete-change-after-dir"))
         assert(injected && vmu_writes==1 && card[254][198*2]==0xfa && card[254][0]==1);
     if(is("copy-change-before-fat"))
