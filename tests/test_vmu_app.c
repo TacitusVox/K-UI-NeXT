@@ -91,6 +91,23 @@ static void log_line(const char *format,...) {
     /* Damage the final SD name after .part verification, while saving the
      * diagnostic metadata. There must be no physical commit without a
      * complete, restorable backup after the last SD write. */
+    if(!injected && strstr(line,"VMU backup verified")) {
+        const char *victim=NULL;
+        if(strstr(line,"001_SAVE00.crc")) {
+            if(is("backup-final-entry")) victim="001_SAVE00.dir";
+            if(is("backup-final-payload")) victim="001_SAVE00.vms";
+            if(is("image-final-proof")) victim="001_SAVE00.crc";
+        }
+        if(strstr(line,"010_SAVE09.crc") && (is("backup-all-final") || is("image-all-final")))
+            victim="001_SAVE00.vms";
+        if(strstr(line,"complete.txt") && is("backup-final-marker")) victim="001_SAVE00.vms";
+        if(strstr(line,"card.vmd bytes=") && is("card-image-final-data")) victim="card.vmd";
+        if(strstr(line,"card.vmd.crc") && is("card-image-final-proof")) victim="card.vmd.crc";
+        if(victim) {
+            char path[128];snprintf(path,sizeof(path),"0:/KUI/backups/vmu/A1-0002/%s",victim);
+            alter_file(path);injected=true;
+        }
+    }
     if(!injected && is("bulk-final-sd-after-one") && strstr(line,"before-copy-002-destination.bin")) {
         alter_file("0:/KUI/backups/vmu/A1-0002/002_SAVE01.vms");injected=true;
     }
@@ -1018,6 +1035,7 @@ static void test_card_image(const char *mode) {
         assert(out.status.done==131072 && out.status.total==131072);
         assert(!strcmp(out.backup_path,"0:/KUI/backups/vmu/A1-0002/card.vmd"));
     }
+    if(strstr(mode,"card-image-final-")) assert(injected && !out.backup_path[0]);
     if(strcmp(mode,"card-image-changed")) assert(!memcmp(card,original_card,sizeof(card)));
     fault=NULL;missing=false;mount_image(&fs);FILINFO info;
     if(success) {
@@ -1126,10 +1144,11 @@ static void test_image_tools(const char *mode) {
     if(!strcmp(mode,"image-cancel-write")) fault="cancel-write";
     kui_vmu_image_run(!strcmp(mode,"image-invalid-path")?"0:/KUI/backups/vmu/A1-0001/../fixture.vmd":fixture,
         !strcmp(mode,"image-selected-page")?1:!strcmp(mode,"image-invalid-page")?UINT32_MAX:0,
-        !strcmp(mode,"image-invalid-row")?8:0,!strcmp(mode,"image-extract-all") || !strcmp(mode,"image-partial")?2:1,
+        !strcmp(mode,"image-invalid-row")?8:0,!strcmp(mode,"image-extract-all") || !strcmp(mode,"image-all-final") || !strcmp(mode,"image-partial")?2:1,
         &out,log_line,cancelled,image_progress);
     bool success=!strcmp(mode,"image-extract-selected") || !strcmp(mode,"image-selected-page") || !strcmp(mode,"image-extract-all");
     assert(out.status.passed==success && !reads && !enumerations && !vmu_writes && !locks);
+    if(is("image-final-proof") || is("image-all-final")) assert(injected && !out.backup_path[0]);
     assert(!memcmp(card,original_card,sizeof(card)));
     if(!success) assert(out.status.errors || out.status.stopped);
     fault=NULL;mount_image(&fs);verify_preserved();FILINFO info;
@@ -1597,7 +1616,7 @@ int main(int argc,char **argv) {
         }
         if(!strcmp(mode,"stale-list")) card[253][4]='X';
         fault=mode;reads=0;
-        kui_vmu_app_run(!strcmp(mode,"backup-all")?2:1,0,!strcmp(mode,"invalid-page")?UINT32_MAX:!strcmp(mode,"selected-page")?1:0,
+        kui_vmu_app_run(!strcmp(mode,"backup-all") || !strcmp(mode,"backup-all-final")?2:1,0,!strcmp(mode,"invalid-page")?UINT32_MAX:!strcmp(mode,"selected-page")?1:0,
             !strcmp(mode,"invalid-row")?8:0,&out,log_line,cancelled,progress);
         assert(!locks && connects==disconnects+(!strcmp(mode,"connect-fail")?1u:0u));
         bool success=!strcmp(mode,"backup-all") || !strcmp(mode,"backup-selected") || !strcmp(mode,"selected-page") ||
@@ -1625,6 +1644,11 @@ int main(int argc,char **argv) {
             } else if(!strcmp(mode,"backup-all")) for(unsigned i=0;i<10;i++) verify_save(i);
             else verify_save(!strcmp(mode,"selected-page")?8:0);
             FILINFO info;assert(f_stat("0:/KUI/backups/vmu/A1-0002/complete.txt",&info)==FR_OK);
+        } else if(strstr(mode,"backup-final-") || !strcmp(mode,"backup-all-final")) {
+            assert(injected && !out.backup_path[0] && !vmu_writes);
+            FILINFO info;
+            if(strcmp(mode,"backup-final-marker"))
+                assert(f_stat("0:/KUI/backups/vmu/A1-0002/complete.txt",&info)!=FR_OK);
         } else {
             FILINFO info;assert(f_stat("0:/KUI/backups/vmu/A1-0002/complete.txt",&info)!=FR_OK);
             assert(f_stat("0:/KUI/backups/vmu/A1-0002/001_SAVE00.vms",&info)!=FR_OK);

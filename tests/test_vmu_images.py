@@ -13,7 +13,8 @@ READ_ONLY = ("missing", "empty", "list", "slot-d2", "invalid-slot", "cycle", "ra
              "short-chain", "bad-header", "vmu-read-fail", "short-block", "oversize-block",
              "device-change", "cancel-start", "cancel-read", "stale-list", "unlisted", "invalid-row", "invalid-page", "connect-fail",
              "copy-game-source-nonzero", "copy-game-source-fragmented", "copy-game-source-multiple")
-BACKUPS = ("backup-selected", "selected-page", "backup-all", "unsafe-name", "game-save", "contents-change", "write-fail",
+BACKUPS = ("backup-final-entry", "backup-final-payload", "backup-all-final", "backup-final-marker",
+           "backup-selected", "selected-page", "backup-all", "unsafe-name", "game-save", "contents-change", "write-fail",
            "sync-fail", "readback-fail", "readback-corrupt", "cancel-write")
 
 RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-uppercase", "restore-mixed",
@@ -46,7 +47,8 @@ MANAGED = ("delete-final-sd-payload", "copy-final-sd-payload", "delete-final-sd-
            "copy-game", "copy-game-blocked-zero", "copy-game-fragmented-prefix", "copy-game-existing")
 
 
-IMAGES = ("card-image", "card-image-empty", "card-image-read-fail", "card-image-removed", "card-image-changed",
+IMAGES = ("card-image-final-data", "card-image-final-proof", "image-final-proof", "image-all-final",
+          "card-image", "card-image-empty", "card-image-read-fail", "card-image-removed", "card-image-changed",
           "card-image-write-fail", "card-image-sync-fail", "card-image-readback-fail", "card-image-readback-corrupt", "card-image-cancel",
           "image-browse", "image-empty", "image-uppercase", "image-unlisted", "image-proof-good", "image-proof-bad", "image-proof-mismatch", "image-cancel-read", "image-page", "image-extract-selected", "image-selected-page", "image-extract-all",
           "image-cycle", "image-range", "image-shared", "image-short-chain", "image-layout", "image-root", "image-header",

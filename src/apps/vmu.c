@@ -318,6 +318,9 @@ static bool read_save(struct session *s,const struct snapshot *snap,const uint8_
     if(vmufs_mutex_unlock()!=0) return fail(s,"Cannot unlock VMU reader");
     return ok;
 }
+/* Byte comparisons are mandatory when publishing or about to modify a VMU.
+ * Only a subsequent archive-wide pass can omit bytes: it checks the pinned
+ * CRC and length again after releasing the payload of each earlier file. */
 static bool verify_file(struct session *s,const char *path,const uint8_t *bytes,size_t length,uint32_t expected) {
     FIL file;FRESULT r=f_open(&file,path,FA_READ);
     if(r!=FR_OK) return fail(s,"Cannot reopen SD backup for verification");
@@ -328,7 +331,7 @@ static bool verify_file(struct session *s,const char *path,const uint8_t *bytes,
         if(cancelled(s) || (!s->sd_source && !same_device(s))) {ok=false;break;}
         UINT count=(UINT)(length-at>sizeof(buffer)?sizeof(buffer):length-at),got=0;
         r=f_read(&file,buffer,count,&got);
-        if(r!=FR_OK || got!=count || memcmp(buffer,bytes+at,count)) {
+        if(r!=FR_OK || got!=count || (bytes && memcmp(buffer,bytes+at,count))) {
             ok=fail(s,"SD backup verification read failed or bytes differ");break;
         }
         crc=kui_crc32(crc,buffer,count);at+=count;
@@ -363,6 +366,49 @@ static bool save_file(struct session *s,const char *path,const uint8_t *bytes,si
     if(!verify_file(s,path,bytes,length,crc)) return false;
     if(s->log) s->log("VMU backup verified %s bytes=%u CRC32=%08" PRIx32,path+2,(unsigned)length,crc);
     return true;
+}
+static void save_proof(uint8_t proof[32],const uint8_t entry[32],uint32_t payload_crc) {
+    memset(proof,0,32);memcpy(proof,"KUIVMU1",7);
+    put32(proof+8,(uint32_t)le16(entry+24)*BLOCK_BYTES);put32(proof+12,kui_crc32(0,entry,32));
+    put32(proof+16,payload_crc);put32(proof+28,kui_crc32(0,proof,28));
+}
+static bool publish_save(struct session *s,const char *folder,const uint8_t entry[32],
+                         const uint8_t *data,unsigned index) {
+    char base[32],path[KUI_DEST_PATH_CAP];filename(base,entry,index);
+    uint32_t length=(uint32_t)le16(entry+24)*BLOCK_BYTES;
+    snprintf(path,sizeof(path),"%s/%s.dir",folder,base);
+    if(!save_file(s,path,entry,32)) return false;
+    snprintf(path,sizeof(path),"%s/%s.vms",folder,base);
+    if(!save_file(s,path,data,length)) return false;
+    if(strlen(path)>=sizeof(s->out->backup_path)) return fail(s,"Managed backup path is too long");
+    char backup[KUI_VMU_BACKUP_PATH_CAP];strcpy(backup,path);
+    uint8_t proof[32];save_proof(proof,entry,kui_crc32(0,data,length));
+    snprintf(path,sizeof(path),"%s/%s.crc",folder,base);
+    if(!save_file(s,path,proof,sizeof(proof))) return false;
+    strcpy(s->out->backup_path,backup);return true;
+}
+/* Preserve unusual but readable source metadata in archival copies even if
+ * a managed physical restore would refuse it. Every file was already read
+ * back byte-for-byte. Reopen the entire set after later directory updates. */
+static bool verify_exports(struct session *s,const char *folder,const struct snapshot *snap,
+                           unsigned first,unsigned end,const uint32_t *crc) {
+    for(unsigned i=first;i<end;i++) {
+        const uint8_t *entry=snap->directory+snap->entries[i]*32;
+        char base[32],path[KUI_DEST_PATH_CAP];filename(base,entry,i);
+        uint8_t proof[32];save_proof(proof,entry,crc[i]);
+        snprintf(path,sizeof(path),"%s/%s.dir",folder,base);
+        if(!verify_file(s,path,entry,32,le32(proof+12))) return false;
+        snprintf(path,sizeof(path),"%s/%s.crc",folder,base);
+        if(!verify_file(s,path,proof,32,kui_crc32(0,proof,32))) return false;
+        snprintf(path,sizeof(path),"%s/%s.vms",folder,base);
+        if(!verify_file(s,path,NULL,le32(proof+8),crc[i])) return false;
+    }
+    return true;
+}
+static bool verify_card_files(struct session *s,const char *path,const char *sidecar,
+                              const uint8_t *data,const uint8_t proof[32]) {
+    return verify_file(s,sidecar,proof,32,kui_crc32(0,proof,32)) &&
+           verify_file(s,path,data,IMAGE_BYTES,le32(proof+12));
 }
 static bool new_folder(struct session *s,char folder[KUI_DEST_JOB_CAP]) {
     if(!kui_destination_mkdirs(BACKUP_ROOT,s->log)) return fail(s,"Cannot create VMU backup directory");
@@ -462,13 +508,14 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
         const char *leaf=saves_only?"saves.vmd":"card.vmd";
         char path[KUI_DEST_PATH_CAP];snprintf(path,sizeof(path),"%s/%s",folder,leaf);
         status(&s,saves_only?"Saving and verifying VMU saves image...":"Saving and verifying complete VMU image...");
-        if(!save_file(&s,path,data,IMAGE_BYTES)) goto done;
-        strcpy(out->backup_path,path);
         uint8_t proof[32]={0};memcpy(proof,"KUIVMD1",7);
         put32(proof+8,IMAGE_BYTES);put32(proof+12,kui_crc32(0,data,IMAGE_BYTES));
         put32(proof+28,kui_crc32(0,proof,28));
-        snprintf(path,sizeof(path),"%s/%s.crc",folder,leaf);
-        if(!save_file(&s,path,proof,sizeof(proof)) || !check_snapshot(&s,snap,check)) goto done;
+        /* An interrupted internal image must not appear in the browser as
+         * an external VMD with no proof. Publish the sidecar first. */
+        char sidecar[KUI_DEST_PATH_CAP];snprintf(sidecar,sizeof(sidecar),"%s/%s.crc",folder,leaf);
+        if(!save_file(&s,sidecar,proof,sizeof(proof)) || !save_file(&s,path,data,IMAGE_BYTES) ||
+           !check_snapshot(&s,snap,check) || !verify_card_files(&s,path,sidecar,data,proof)) goto done;
         static const uint8_t note[]="K-UI complete 131072-byte raw VMU image, blocks 0..255.\n"
             "Source read only; two full captures agreed; SD reread and CRC verified.\n"
             "No whole-card image restore is implemented. Keep card.vmd.crc with card.vmd.\n";
@@ -480,33 +527,30 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
             "require three fresh matching whole-save copies within six acquisitions.\n"
             "SD files were reread byte-for-byte and CRC verified. Keep saves.vmd.crc.\n"
             "Browse saves.vmd in K-UI to extract saves; whole-card restore is unavailable.\n";
-        snprintf(path,sizeof(path),"%s/complete.txt",folder);
-        if(!save_file(&s,path,saves_only?saves_note:note,saves_only?sizeof(saves_note)-1:sizeof(note)-1)) goto done;
+        char marker[KUI_DEST_PATH_CAP];snprintf(marker,sizeof(marker),"%s/complete.txt",folder);
+        if(!save_file(&s,marker,saves_only?saves_note:note,saves_only?sizeof(saves_note)-1:sizeof(note)-1) ||
+           !verify_card_files(&s,path,sidecar,data,proof)) goto done;
+        strcpy(out->backup_path,path);
         out->status.done=IMAGE_BYTES;status(&s,saves_only?"Verified saves VMD: %s":"Verified full-card VMD: %s",out->backup_path+2);ok=true;goto done;
     }
+    uint32_t crc[FILES_MAX];
     if(log) log("VMU backup: %s (.vms raw payload; .dir original metadata; no VMU writes)",folder+2);
     for(unsigned i=first;i<end;i++) {
         const uint8_t *entry=snap->directory+snap->entries[i]*32;
         size_t bytes=(size_t)le16(entry+24)*BLOCK_BYTES;
-        char name[16],base[32],path[KUI_DEST_PATH_CAP];display_name(name,entry);filename(base,entry,i);
+        char name[16];display_name(name,entry);
         status(&s,"Reading %s (%u/%u)...",name,i-first+1,end-first);
         data=malloc(bytes);
         if(!data) {fail(&s,"Not enough RAM for VMU save payload");goto done;}
         if(!capture_backup_save(&s,snap,check,entry,data)) goto done;
         status(&s,"Saving and rereading %s...",name);
-        snprintf(path,sizeof(path),"%s/%s.dir",folder,base);
-        if(!save_file(&s,path,entry,32)) goto done;
-        snprintf(path,sizeof(path),"%s/%s.vms",folder,base);
-        if(!save_file(&s,path,data,bytes)) goto done;
-        uint8_t proof[32]={0};memcpy(proof,"KUIVMU1",7);
-        put32(proof+8,(uint32_t)bytes);put32(proof+12,kui_crc32(0,entry,32));
-        put32(proof+16,kui_crc32(0,data,bytes));put32(proof+28,kui_crc32(0,proof,28));
-        snprintf(path,sizeof(path),"%s/%s.crc",folder,base);
-        if(!save_file(&s,path,proof,sizeof(proof))) goto done;
+        crc[i]=kui_crc32(0,data,bytes);
+        if(!publish_save(&s,folder,entry,data,i)) goto done;
+        out->backup_path[0]=0; /* The archive result describes the whole folder. */
         free(data);data=NULL;out->status.done+=bytes;
         status(&s,"Verified %s (%u/%u)",name,i-first+1,end-first);
     }
-    if(!check_snapshot(&s,snap,check)) goto done;
+    if(!check_snapshot(&s,snap,check) || !verify_exports(&s,folder,snap,first,end,crc)) goto done;
     static const uint8_t note[]=
         "K-UI VMU backup completed. Each .vms is a raw, 512-byte-block-padded\n"
         "VMU file payload. Its .dir is the original 32-byte directory entry,\n"
@@ -517,7 +561,7 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
         "Source saves were independently reread, with bounded whole-save recovery\n"
         "on later differences. The VMU was read only during this backup.\n";
     char marker[KUI_DEST_PATH_CAP];snprintf(marker,sizeof(marker),"%s/complete.txt",folder);
-    if(!save_file(&s,marker,note,sizeof(note)-1)) goto done;
+    if(!save_file(&s,marker,note,sizeof(note)-1) || !verify_exports(&s,folder,snap,first,end,crc)) goto done;
     status(&s,"Verified %u saves: %s",end-first,folder+2);ok=true;
 done:
     free(data);free(check);free(snap);
@@ -878,23 +922,6 @@ static bool healthy_metadata(struct session *s,const struct snapshot *snap) {
     }
     return owned==allocated || fail(s,"VMU has unowned allocated blocks; no managed write is allowed");
 }
-static bool publish_save(struct session *s,const char *folder,const uint8_t entry[32],
-                         const uint8_t *data,unsigned index) {
-    char base[32],path[KUI_DEST_PATH_CAP];filename(base,entry,index);
-    uint32_t length=(uint32_t)le16(entry+24)*BLOCK_BYTES;
-    snprintf(path,sizeof(path),"%s/%s.dir",folder,base);
-    if(!save_file(s,path,entry,32)) return false;
-    snprintf(path,sizeof(path),"%s/%s.vms",folder,base);
-    if(!save_file(s,path,data,length)) return false;
-    if(strlen(path)>=sizeof(s->out->backup_path)) return fail(s,"Managed backup path is too long");
-    char backup[KUI_VMU_BACKUP_PATH_CAP];strcpy(backup,path);
-    uint8_t proof[32]={0};memcpy(proof,"KUIVMU1",7);
-    put32(proof+8,length);put32(proof+12,kui_crc32(0,entry,32));
-    put32(proof+16,kui_crc32(0,data,length));put32(proof+28,kui_crc32(0,proof,28));
-    snprintf(path,sizeof(path),"%s/%s.crc",folder,base);
-    if(!save_file(s,path,proof,sizeof(proof))) return false;
-    strcpy(s->out->backup_path,backup);return true;
-}
 bool kui_vmu_import_publish_record(const uint8_t entry[32],const uint8_t *data,size_t length,
     const char *record,struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return false;
@@ -1059,6 +1086,7 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
         if(!cancelled(&s)) fail(&s,"Virtual VMU allocation needs attention; no saves were extracted");
         goto done;
     }
+    uint32_t exported[FILES_MAX];
     char folder[KUI_DEST_JOB_CAP];if(!new_folder(&s,folder)) goto done;
     for(unsigned i=first;i<end;i++) {
         const uint8_t *entry=snap->directory+snap->entries[i]*32;
@@ -1067,18 +1095,20 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
         payload=malloc(bytes);
         if(!payload) {fail(&s,"Not enough RAM for extracted VMU save");goto done;}
         for(unsigned n=0;n<blocks;n++) {memcpy(payload+n*BLOCK_BYTES,data+at*BLOCK_BYTES,BLOCK_BYTES);at=le16(snap->fat+at*2);}
+        exported[i]=kui_crc32(0,payload,bytes);
         if(!image_read(&s,path,data,true) || !publish_save(&s,folder,entry,payload,i)) goto done;
         free(payload);payload=NULL;out->status.done+=bytes;
     }
-    if(!image_read(&s,path,data,true)) goto done;
+    if(!image_read(&s,path,data,true) || !verify_exports(&s,folder,snap,first,end,exported)) goto done;
     static const uint8_t note[]="K-UI VMD save extraction completed. Original .vmd was read only.\n"
         "Each .vms + .dir + .crc bundle preserves complete payload and original metadata.\n"
         "All output files were synchronized and reread byte-for-byte with CRC checks.\n"
         "A .crc published before an interruption marks a complete individual save bundle.\n";
     char marker[KUI_DEST_PATH_CAP];snprintf(marker,sizeof(marker),"%s/complete.txt",folder);
-    if(!save_file(&s,marker,note,sizeof(note)-1)) goto done;
+    if(!save_file(&s,marker,note,sizeof(note)-1) || !verify_exports(&s,folder,snap,first,end,exported)) goto done;
     status(&s,"Extracted %u verified saves: %s",end-first,folder+2);ok=true;
 done:
+    if(!ok) out->backup_path[0]=0;
     free(payload);free(data);free(snap);
     if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount VMD filesystem");ok=false;}
     if(connected) kui_sd_disconnect();
