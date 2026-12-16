@@ -447,6 +447,12 @@ void kui_vmu_collection_copy_run(unsigned source_slot,unsigned page,unsigned sel
     if(!kui_mount(&fs,source.log)) {fail(&source,"Cannot mount SD for a new virtual card");goto done;}
     mounted=true;
     if(!collection_same_source(&physical) || !collection_check_snapshot(&physical,snap,check) || cancelled(&source)) goto done;
+    /* CREATE_NEW protects names, but the allocator could still reuse
+     * another card's clusters if a FAT chain or exFAT bitmap is damaged. */
+    if(kui_vmu_library_check_allocation(cancel)!=KUI_VMU_LIBRARY_OK) {
+        if(!cancelled(&source)) fail(&source,"Virtual VMU allocation could not be checked; no new card was written");
+        goto done;
+    }
     status(&source,"Creating and verifying a separate virtual save-set card...");
     int result=kui_vmu_collection_publish(image,IMAGE_BYTES,label,&card,source.log,cancel);
     if(result) {

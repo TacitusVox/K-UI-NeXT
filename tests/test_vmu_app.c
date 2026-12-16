@@ -1265,6 +1265,31 @@ static void test_collection_adapter(const char *mode) {
     assert(out.free_blocks==(all?180u:198u) && out.status.total==(all?10240u:1024u));
     if(!all) assert(out.count==1 && !strcmp(out.entries[0].name,"SAVE09"));
     if(!strcmp(mode,"collection-preview-only")) return;
+    if(!strcmp(mode,"collection-damaged-allocation")) {
+        /* A live card still names a cluster the allocator sees as free.
+         * New directories and CREATE_NEW cannot protect such an allocation. */
+        const char *other="0:/KUI/vmu-test/p0042/card.vmd";
+        mount_image(&fs);assert(kui_destination_mkdirs("/KUI/vmu-test/p0042",log_line));
+        write_file(other,original_card,sizeof(original_card));
+        FIL file;assert(f_open(&file,other,FA_READ)==FR_OK);
+        uint32_t cluster=file.obj.sclust;assert(cluster>=2u && f_close(&file)==FR_OK);
+        bool exfat=fs.fs_type==FS_EXFAT;
+        off_t offset=((off_t)kui_media_volume()->start+(exfat?fs.bitbase:fs.fatbase))*512+
+            (exfat?(cluster-2u)/8u:cluster*4u);
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        uint8_t old[4],damaged[4]={0};size_t bytes=exfat?1u:4u;
+        assert(!fseeko(image,offset,SEEK_SET) && fread(old,1u,bytes,image)==bytes);
+        if(exfat) damaged[0]=old[0]&~(1u<<((cluster-2u)%8u));
+        assert(memcmp(old,damaged,bytes) && !fseeko(image,offset,SEEK_SET));
+        assert(fwrite(damaged,1u,bytes,image)==bytes && !fflush(image));
+        writes=0;
+        kui_vmu_collection_copy_run(0,page,selected,all,true,&out,log_line,cancelled,progress);
+        assert(!writes && !out.status.passed && out.status.errors && strstr(out.status.message,"allocation"));
+        assert(!vmu_writes && !source_vmu_writes && !memcmp(card,original_card,sizeof(card)));
+        assert(!fseeko(image,offset,SEEK_SET) && fwrite(old,1u,bytes,image)==bytes && !fflush(image));
+        mount_image(&fs);equal_file(other,original_card,sizeof(original_card));assert(f_mount(NULL,"0:",0)==FR_OK);
+        return;
+    }
     if(!strcmp(mode,"collection-changed-payload")) {card[0][13]^=1;memcpy(original_card,card,sizeof(card));}
     if(!strcmp(mode,"collection-changed-metadata")) {card[255][48]^=1;memcpy(original_card,card,sizeof(card));}
     if(!strcmp(mode,"collection-device-changed")) active=1;

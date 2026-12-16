@@ -91,7 +91,7 @@ COLLECTION = ("collection-all", "collection-selected-page", "collection-game", "
               "collection-commit-twice", "collection-root-geometry", "collection-sort-flag",
               "collection-user-240", "collection-relocated-metadata", "collection-inactive-padding",
               "collection-active-reserved", "collection-control-name", "collection-over-capacity",
-              "collection-capture-read-fail")
+              "collection-capture-read-fail", "collection-damaged-allocation")
 COLLECTION_READ_ONLY = tuple(case for case in COLLECTION[3:19] if case!="collection-system-fat") + (
     "collection-active-reserved", "collection-control-name", "collection-over-capacity", "collection-capture-read-fail")
 DESCRIPTIONS = ("description-physical", "description-fragmented", "description-malformed",
