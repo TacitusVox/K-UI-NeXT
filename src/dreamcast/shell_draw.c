@@ -2187,11 +2187,13 @@ static void vmu_image(struct paint *p,const struct kui_shell *s,const struct kui
     const struct kui_app_status *status=v->app_status?v->app_status:&image->status;
     const struct kui_app_status *deleted=&s->vmu_virtual_delete_status;
     if(deleted->complete && !deleted->passed) status=deleted;
-    label(p,40,378,status->complete&&!status->passed?AMBER:CYAN,status->message[0]?status->message:
-        browse_only?"Extraction and deletion disabled.":"Extracts verified SD backups only.");
-    if(s->vmu_image_collection && !browse_only) label(p,40,398,MUTED,s->vmu_card.active?
-        "R Delete save checks this exact save before asking for confirmation.":
-        "Backup snapshot: assign a game to edit individual saves.");
+    /* The list owns y378 for the filename and size. Give results their own line. */
+    const char *hint=browse_only?"Extraction and deletion disabled.":!s->vmu_image_collection || !image->present?
+        "Extracts verified SD backups only.":s->vmu_card.active?
+        "R checks the selected save before asking for confirmation.":
+        "Backup snapshot: assign a game to edit individual saves.";
+    label(p,40,398,status->errors || (status->complete && !status->passed)?AMBER:CYAN,
+        status->message[0]?status->message:hint);
 }
 static void vmu_import(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     title(p,40,108,"Import save to SD");

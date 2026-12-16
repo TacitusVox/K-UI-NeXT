@@ -1235,6 +1235,7 @@ static void games_variant_controls(void) {
 }
 static uint16_t pixels[640*480+2], prepared[640*480+2];
 static char drawn[8192];
+static unsigned image_filename_y,image_result_y;
 static size_t drawn_size;
 static uint16_t badge_color;
 static bool header_link_seen;
@@ -1248,6 +1249,8 @@ static const char *const ripper_tool_names[]={"Verify saved files","Resume inter
     "Repair / resume in place","Start a new repair copy"};
 static uint16_t ripper_tool_colors[KUI_SHELL_RIPPER_TOOL_COUNT],update_comparison_color;
 static void observe(void *ctx,unsigned x,unsigned y,uint16_t color,const char *value,bool large) {
+    if(!strncmp(value,"File: SAVE_07",13u))image_filename_y=y;
+    if(!strcmp(value,"Extract failed. Backup unchanged."))image_result_y=y;
     (void)ctx;
     if(!strncmp(value,"STREAM CRC:",11)) badge_color=color;
     if(s.page==KUI_SHELL_UPDATES && x==40 && y==160 && strstr(value,"Package GUI"))
@@ -5910,6 +5913,10 @@ static void small_tools_rendering(void) {
     s.vmu_image_selected=7;render(&view);
     assert(strstr(drawn,"VMU backup / Saves") && strstr(drawn,"SAVE_07") && strstr(drawn,"X Extract selected"));
     assert(strstr(drawn,"verified SD backups only") && !strstr(drawn,"WRITE THIS SAVE"));
+    s.vmu_image.status.complete=true;s.vmu_image.status.errors=1;
+    strcpy(s.vmu_image.status.message,"Extract failed. Backup unchanged.");
+    image_filename_y=image_result_y=0;render(&view);
+    assert(image_filename_y && image_result_y>=image_filename_y+18u);
     s.vmu_image.count=0;render(&view);assert(strstr(drawn,"No saves on this page"));
     view.busy=true;render(&view);assert(strstr(drawn,"Reading card image"));
     view.busy=false;reset(KUI_SHELL_SYSTEM_TOOLS);s.tools_selected=5;
