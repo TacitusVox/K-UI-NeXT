@@ -296,6 +296,15 @@ int kui_vmu_read_bounded(maple_device_t *device,uint16_t block,uint8_t out[512])
     if(is("contents-change") && block<200 && !injected) {card[255][48]^=1;injected=true;}
     return 0;
 }
+/* Simulate a changed card on the same logical device. The newly owned
+ * block must stay intact, even if it was free at the original preflight. */
+static void claim_block(unsigned block) {
+    assert(block==199 || block==198);
+    uint8_t *entry=card[253]+32;
+    memcpy(entry,card[253],32);put16(entry+2,block);put16(entry+24,1);
+    memcpy(entry+4,"CHANGED_CARD",12);
+    put16(card[254]+block*2,0xfffa);memset(card[block],0x7b,512);injected=true;
+}
 /* Transport fault model plus upstream FAT/directory publish boundaries. */
 int vmu_block_write(maple_device_t *device,uint16_t block,const uint8_t *data) {
     assert(locks==1 && block<200);
@@ -308,6 +317,7 @@ int vmu_block_write(maple_device_t *device,uint16_t block,const uint8_t *data) {
     if((is("restore-write-fail") || is("copy-write-fail") || is("bulk-write-fail") || (is("bulk-write-fail-after-one") && reported_done>=1024))) {injected=true;return -1;}
     memcpy(storage[block],data,512);
     if((is("restore-data-corrupt") || is("copy-data-corrupt") || is("bulk-data-corrupt"))) {storage[block][0]^=1;injected=true;}
+    if(!injected && is("restore-claim-after-first-data")) claim_block(198);
     if(is("restore-remove")) {missing=true;injected=true;}
     return 0;
 }
@@ -316,6 +326,7 @@ int vmufs_fat_write(maple_device_t *device,vmu_root_t *root,uint16_t *fat) {
     if(device!=&devices[destination_active]) ++source_vmu_writes;
     if((is("restore-fat-fail") || is("delete-fat-fail") || is("copy-fat-fail") || is("bulk-fat-fail") || (is("bulk-fat-fail-after-one") && reported_done>=1024))) {injected=true;memcpy(storage[root->fat_loc]+384,(uint8_t *)fat+384,64);return -1;}
     memcpy(storage[root->fat_loc],fat,512);
+    if(is("restore-change-after-fat")) {storage[253][20]^=1;original_card[253][20]^=1;injected=true;}
     if((is("restore-fat-corrupt") || is("delete-fat-corrupt") || is("copy-fat-corrupt") || is("bulk-fat-corrupt"))) {injected=true;storage[root->fat_loc][20]^=1;}
     return 0;
 }
@@ -333,6 +344,7 @@ int vmufs_dir_write(maple_device_t *device,vmu_root_t *root,vmu_dir_t *dir) {
         if(is("restore-dir-existing-corrupt")) {injected=true;storage[root->dir_loc-block][31]^=1;}
         if(is("restore-final-corrupt") || is("copy-final-corrupt")) {injected=true;storage[199][1]^=1;}
         if(is("bulk-final-corrupt")) {injected=true;storage[198][1]^=1;}
+        if(is("delete-change-after-dir")) {put16(card[254]+198*2,0xfffa);injected=true;}
         if(is("delete-remove")) {injected=true;missing=true;}
     }
     return 0;
@@ -394,6 +406,14 @@ bool kui_sd_connect(void) {
 }
 void kui_sd_disconnect(void) {++disconnects;kui_media_set(NULL);}
 static void progress(const struct kui_app_status *value) {
+    if(!injected && is("restore-claim-before-data") && strstr(value->message,"Writing new save")) claim_block(199);
+    if(!injected && strstr(value->message,"Committing VMU save")) {
+        if(is("restore-change-before-fat")) {card[253][20]^=1;original_card[253][20]^=1;injected=true;}
+        if(is("copy-change-before-fat") || is("bulk-change-before-fat")) {
+            destination_card[253][20]^=1;original_destination[253][20]^=1;injected=true;
+        }
+        if(is("restore-remove-before-fat")) {missing=true;injected=true;}
+    }
     if(whole_mode) {
         unsigned attempt,streak;
         if(sscanf(value->message,"Checking save TIME_STK.001: acquisition %u/6; matches %u/3",&attempt,&streak)==2) {
@@ -557,6 +577,18 @@ static void test_restore(const char *mode) {
     assert(!memcmp(card[keep_first],original_card[keep_first],1024));
     if(strcmp(mode,"restore-dir-existing-corrupt")) assert(!memcmp(card[253],original_card[253],32));
     if(!strcmp(mode,"restore-remove")) assert(vmu_writes==1);
+    if(is("restore-claim-before-data") || is("restore-claim-after-first-data")) {
+        unsigned block=is("restore-claim-before-data")?199:198;
+        assert(injected && vmu_writes==199-block && !memcmp(card[253]+36,"CHANGED_CARD",12));
+        for(unsigned j=0;j<512;j++) assert(card[block][j]==0x7b);
+        assert(card[254][block*2]==0xfa);
+    }
+    if(is("restore-change-before-fat") || is("restore-remove-before-fat"))
+        assert(injected && vmu_writes==2 && !memcmp(card[254],original_card[254],512));
+    if(is("restore-change-after-fat")) {
+        assert(injected && vmu_writes==3 && strstr(out.status.message,"unverified"));
+        assert(!memcmp(card[253],original_card[253],512));
+    }
     if(is("restore-final-sd-payload")) assert(injected && !vmu_writes && !memcmp(card,original_card,sizeof(card)));
     fault=NULL;missing=false;mount_image(&fs);verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);
 }
@@ -634,6 +666,10 @@ static void test_managed(const char *mode) {
     /* No source payload is ever erased; no unrelated payload/metadata is
      * intentionally changed. Injected physical directory corruption is an
      * explicit unverified outcome, not a rollback promise. */
+    if(is("delete-change-after-dir"))
+        assert(injected && vmu_writes==1 && card[254][198*2]==0xfa && card[254][0]==1);
+    if(is("copy-change-before-fat"))
+        assert(injected && vmu_writes==2 && !memcmp(destination_card[253],original_destination[253],1024));
     if(strstr(mode,"source-reread-")) {
         assert(injected && !vmu_writes && out.backup_path[0]);
         assert(out.status.stopped==is("delete-source-reread-cancel"));
@@ -758,6 +794,7 @@ static void test_bulk_copy(const char *mode) {
     assert(out.status.passed==success && !out.copy_ready && !out.restore_ready);
     if(is("bulk-final-sd-payload")) assert(injected && !vmu_writes && !out.backup_path[0]);
     if(is("bulk-final-sd-after-one")) assert(injected && vmu_writes==4 && !out.backup_path[0]);
+    if(is("bulk-change-before-fat")) assert(injected && vmu_writes==2 && !memcmp(destination_card[253],original_destination[253],1024));
     if(is("bulk-source-after-one")) assert(injected && vmu_writes==4 && out.status.errors);
     assert(out.bulk_total==3 && out.bulk_completed==expected_completed && out.bulk_remaining==3-expected_completed);
     assert(out.bulk_unverified==metadata_unverified && out.status.done==(uint64_t)expected_completed*1024 && out.status.total==3072);

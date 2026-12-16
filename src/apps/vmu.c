@@ -679,6 +679,15 @@ static bool fits_destination(struct session *s,const struct snapshot *snap,const
                 return fail(s,"VMU mini-game needs contiguous free blocks starting at block 0");
     return true;
 }
+/* Both operations publish two pieces of metadata in opposite order. The
+ * unchanged half must still match before we replace it, even when Maple
+ * reports the same device. Never try to undo a partially committed change. */
+static bool metadata_matches(struct session *s,struct snapshot *check,const struct snapshot *original,
+                             const void *fat,const void *directory) {
+    return read_snapshot(s,check) && !memcmp(check->root,original->root,BLOCK_BYTES) &&
+           !memcmp(check->fat,fat,BLOCK_BYTES) &&
+           !memcmp(check->directory,directory,original->directory_blocks*BLOCK_BYTES);
+}
 /* Uses upstream metadata commit primitives and data-down/game-up free-block
  * selection. Each payload write checks device identity; the upstream whole-file
  * writer lacks that boundary. Preserves metadata and verifies free-block data
@@ -697,13 +706,13 @@ static bool restore_write(struct session *s,const struct snapshot *original,stru
     bool ok=false,locked=false,metadata_started=false;
     if(vmufs_mutex_lock()!=0) {fail(s,"Cannot lock VMU restore");goto done;}
     locked=true;
-    if(!read_snapshot(s,check) || check->fingerprint!=original->fingerprint) {
+    status(s,"Writing new save to free VMU blocks...");
+    if(!read_snapshot(s,check) || !snapshots_equal(check,original)) {
         if(!s->out->status.errors && !s->out->status.stopped) fail(s,"VMU changed before restore; preview again");
         goto done;
     }
     if(!fits_destination(s,check,entry)) goto done;
     if(cancelled(s) || !same_device(s)) goto done;
-    status(s,"Writing new save to free VMU blocks...");
     unsigned free_entry=0;
     while(free_entry<root.dir_size*16u && dir[free_entry].filetype) ++free_entry;
     if(free_entry>=root.dir_size*16u) {fail(s,"VMU directory became full");goto done;}
@@ -716,8 +725,16 @@ static bool restore_write(struct session *s,const struct snapshot *original,stru
         if(fat[block]==0xfffc) selected[found++]=(uint16_t)block;
     }
     if(!found || found!=added.filesize) {fail(s,"VMU free-block count changed");goto done;}
-    added.firstblk=selected[0];
+    added.firstblk=selected[0];uint8_t bytes[BLOCK_BYTES];
     for(unsigned i=0;i<found;i++) {
+        /* The first block was checked by read_snapshot above. A card can
+         * change during a long transfer, so recheck allocation between writes. */
+        if(i) {
+            if(!read_block(s,root.fat_loc,bytes)) goto done;
+            if(memcmp(bytes,original->fat,BLOCK_BYTES)) {
+                fail(s,"VMU allocation changed during transfer; no save was published");goto done;
+            }
+        }
         if(cancelled(s) || !same_device(s)) goto done;
         if(vmu_block_write(s->device,selected[i],data+i*BLOCK_BYTES)!=0) {
             fail(s,"VMU data write failed; no new FAT or directory was published");goto done;
@@ -726,7 +743,7 @@ static bool restore_write(struct session *s,const struct snapshot *original,stru
         fat[selected[i]]=i+1<found?selected[i+1]:0xfffa;
     }
     dir[free_entry]=added;dir[free_entry].dirty=1;
-    unsigned at=added.firstblk;uint8_t bytes[BLOCK_BYTES];
+    unsigned at=added.firstblk;
     for(unsigned i=0;i<added.filesize;i++) {
         if(!read_block(s,at,bytes)) goto done;
         if(memcmp(bytes,data+i*BLOCK_BYTES,BLOCK_BYTES)) {fail(s,"VMU data readback mismatch; save was not published");goto done;}
@@ -734,19 +751,23 @@ static bool restore_write(struct session *s,const struct snapshot *original,stru
     }
     if(cancelled(s) || !same_device(s)) goto done;
     status(s,"Committing VMU save; keep the VMU connected...");
+    if(!read_snapshot(s,check)) goto done;
+    if(!snapshots_equal(original,check)) {
+        fail(s,"VMU changed during transfer; no save was published");goto done;
+    }
+    if(cancelled(s) || !same_device(s)) goto done;
     /* The final commit and check must finish even if Stop is pressed. */
     kui_cancel_fn previous_cancel=s->cancel;s->cancel=NULL;metadata_started=true;
     if(vmufs_fat_write(s->device,&root,fat)!=0 || !same_device(s)) {
         fail(s,"VMU FAT commit failed; card is unverified, retain the SD backup");goto committed_done;
     }
-    if(!read_block(s,root.fat_loc,bytes) || memcmp(bytes,fat,BLOCK_BYTES)) {
-        fail(s,"VMU FAT readback failed; card is unverified, retain the SD backup");goto committed_done;
+    if(!metadata_matches(s,check,original,fat,original->directory)) {
+        fail(s,"VMU changed at FAT commit; card is unverified, retain the SD backup");goto committed_done;
     }
     if(vmufs_dir_write(s->device,&root,dir)!=0 || !same_device(s)) {
         fail(s,"VMU directory commit failed; card is unverified, retain the SD backup");goto committed_done;
     }
-    if(!read_snapshot(s,check) || memcmp(check->root,original->root,BLOCK_BYTES) ||
-       memcmp(check->fat,fat,BLOCK_BYTES) || memcmp(check->directory,dir,original->directory_blocks*BLOCK_BYTES)) {
+    if(!metadata_matches(s,check,original,fat,dir)) {
         fail(s,"VMU metadata readback differs; restore is not verified");goto committed_done;
     }
     at=added.firstblk;
@@ -1096,7 +1117,7 @@ static bool copy_source_matches(struct session *s,const struct snapshot *snap,st
 }
 static bool delete_write(struct session *s,const struct snapshot *original,
                          struct snapshot *check,unsigned entry_index,const uint8_t *data,uint32_t pinned_crc) {
-    vmu_root_t root;uint16_t fat[256];uint8_t bytes[BLOCK_BYTES];
+    vmu_root_t root;uint16_t fat[256];
     vmu_dir_t *dir=malloc(original->directory_blocks*BLOCK_BYTES);
     if(!dir) return fail(s,"Not enough RAM for VMU delete metadata");
     memcpy(&root,original->root,sizeof(root));memcpy(fat,original->fat,sizeof(fat));
@@ -1114,16 +1135,13 @@ static bool delete_write(struct session *s,const struct snapshot *original,
     if(vmufs_dir_write(s->device,&root,dir)!=0 || !same_device(s)) {
         fail(s,"VMU delete directory commit failed; card is unverified, retain the SD backup");goto done;
     }
-    /* Inspect every directory block before releasing any old allocation. */
-    for(unsigned i=0;i<root.dir_size;i++)
-        if(!read_block(s,root.dir_loc-i,bytes) || memcmp(bytes,dir+i*16,BLOCK_BYTES)) {
-            fail(s,"VMU delete directory readback differs; blocks were not released");goto done;
-        }
+    if(!metadata_matches(s,check,original,original->fat,dir)) {
+        fail(s,"VMU changed at directory commit; card is unverified, blocks were not released");goto done;
+    }
     if(vmufs_fat_write(s->device,&root,fat)!=0 || !same_device(s)) {
         fail(s,"VMU delete FAT commit failed; card is unverified, retain the SD backup");goto done;
     }
-    if(!read_snapshot(s,check) || memcmp(check->root,original->root,BLOCK_BYTES) ||
-       memcmp(check->fat,fat,BLOCK_BYTES) || memcmp(check->directory,dir,original->directory_blocks*BLOCK_BYTES)) {
+    if(!metadata_matches(s,check,original,fat,dir)) {
         fail(s,"VMU delete metadata readback differs; card is unverified");goto done;
     }
     s->out->status.done=s->out->status.total;ok=true;
