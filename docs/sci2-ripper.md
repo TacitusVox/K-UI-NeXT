@@ -15,6 +15,20 @@ and shows the first failure on screen.
 | Resume | Elect and recheck the checkpoint and recovery guards, check the prefix using the original hash mode, then append the missing data. |
 | Advanced CRC | Scan a folder without optical identification. The scanner can write reports and recovery information but leaves track data alone. |
 
+For a normal raw GD capture with CRC32 and end readback off, K-UI
+checks the stream during capture, publishes the GDI and manifest, and
+can compare the track CRCs with the installed catalogue. The preflight
+still verifies its small scratch file. The saved tracks are read in full
+when end readback is on, when SHA-256 requires it, or when the user
+selects Verify. An explicit `end_readback` in `bench.cfg` takes precedence
+over the saved setting.
+
+**Host verification, 15 December 2026.** The SCI2 adapter tests cover
+both CRC32 settings. A six-track FatFs fixture on FAT32 and exFAT recorded
+zero track bytes reread with automatic readback disabled. Both metadata
+files were present after remount. With readback enabled, explicit Verify,
+or SHA-256, the engine read all 16,494,576 track bytes.
+
 CRC32 verification can overlap hashing the previous buffer with the next read.
 SHA-256 remains serial. The display tracks phase progress and estimates the
 time left from a separate rate. On an unsafe release, power off before
