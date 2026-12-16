@@ -69,6 +69,22 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def check_readonly_stops(image):
+    before = digest(image)
+    for mode, stop, hint in (
+        ("verify", "stop-identify", "Verification stopped. Dump unchanged. Run Verify again."),
+        ("verify", "stop-verify", "Verification stopped. Dump unchanged. Run Verify again."),
+        ("resume", "stop-prefix", "Prefix check stopped. Resume to repeat the check"),
+    ):
+        output = run(BINARY, str(image), mode, stop, expected=3)
+        assert hint in output and "Partial job preserved" not in output
+        assert "STATS verified=0" in output and "SAVED DATA VERIFIED" not in output
+        assert "WRITES 0" in output and digest(image) == before
+    output = run(BINARY, str(image), "verify")
+    assert "SAVED DATA VERIFIED" in output and "WRITES 0" in output and digest(image) == before
+    return output
+
+
 def export(image, destination):
     destination.mkdir()
     run(BINARY, str(image), "export", str(destination))
@@ -105,9 +121,7 @@ def main():
                 assert stats["verify"]["buckets"][bucket]["bytes"] == total
             assert "read" not in stats["capture"]["buckets"]
             assert "disc" not in stats["verify"]["buckets"]
-            before = digest(baseline)
-            output = run(BINARY, str(baseline), "verify")
-            assert "WRITES 0" in output and digest(baseline) == before
+            output = check_readonly_stops(baseline)
             stats = timings(output)
             assert "capture" not in stats and "resume" not in stats
             assert stats["verify"]["buckets"]["sha256"]["bytes"] == total
@@ -120,6 +134,10 @@ def main():
                 shutil.copyfile(clean, image)
                 output = run(BINARY, str(image), "new", stop, expected=3)
                 assert "SAVED DATA VERIFIED" not in output
+                if stop in ("stop-early", "stop-middle"):
+                    assert "Partial job preserved" in output
+                if stop == "stop-verify":
+                    assert "Saved tracks kept:" in output and "Verification stopped" not in output
                 stopped = timings(output)
                 saved = stopped["capture"]["buckets"]["write"]["bytes"]
                 assert stopped["capture"]["buckets"]["sha256"]["bytes"] == saved

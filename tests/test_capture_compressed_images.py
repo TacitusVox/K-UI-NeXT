@@ -101,6 +101,12 @@ def main():
                 validate(folder, kind)
                 assert tracks(folder) == original
                 before = digest(image)
+                if kind == "cso":
+                    stopped = run(image, "verify", "stop-export-verify", expected=3)
+                    assert "Verification stopped. Dump unchanged. Run Verify again." in stopped
+                    assert "Resume restarts export" not in stopped and "Partial job preserved" not in stopped
+                    assert "STATS verified=0" in stopped and "SAVED DATA VERIFIED" not in stopped
+                    assert "WRITES 0" in stopped and digest(image) == before
                 verified = run(image, "verify")
                 assert "WRITES 0" in verified and digest(image) == before
                 assert f"OUTPUT_NAME disc.{kind}" in verified
@@ -129,7 +135,8 @@ def main():
             # Controlled stop in creation and in decoded readback publishes no
             # partial primary. Resume completes from untouched verified raw files.
             for fault in ("stop-export", "stop-export-verify"):
-                run(fresh(), "new", fault, opts="cso", expected=3)
+                output = run(fresh(), "new", fault, opts="cso", expected=3)
+                assert "Export stopped" in output and "Partial job preserved" not in output
                 stopped = export(image, base / f"{filesystem}-{fault}")
                 assert not (stopped / "disc.cso").exists() and (stopped / ".capture.gdi").exists()
                 source_hashes = tracks(stopped)

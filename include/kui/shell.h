@@ -2,6 +2,7 @@
 #ifndef KUI_SHELL_H
 #define KUI_SHELL_H
 #include "kui/settings.h"
+#include "kui/capture.h"
 #include "kui/destination.h"
 #include "kui/known_dumps.h"
 #include "kui/system_settings.h"
@@ -817,6 +818,7 @@ struct kui_shell_view {
     unsigned video_seconds;
     struct kui_known_summary reference;
     enum kui_shell_outcome outcome;
+    enum kui_capture_mode capture_mode; /* A readback phase also occurs during New and Resume. */
     unsigned phase, track, tracks, rate_kib, retries;
     unsigned eta_rate_kib; /* Zero uses the live rate. */
     unsigned retry_attempt, retry_limit;

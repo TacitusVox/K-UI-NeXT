@@ -1410,11 +1410,13 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     kui_timing_start(&job.timing,ops->now_us,ops->ctx);
     job.started=ops->now_ms(ops->ctx);job.state.count=plan->count;memcpy(job.state.build,ops->build,12);
     FATFS fs;enum kui_capture_result result=KUI_CAPTURE_FAILED;
+    static const char verify_stopped[]="Verification stopped. Dump unchanged. Run Verify again.";
     ops->log("%s: guarded raw reads, data EDC, no zero-fill",mode==KUI_CAPTURE_NEW?"NEW CAPTURE":
         mode==KUI_CAPTURE_RESUME?(job.exact_dir[0]?"RESUME SELECTED JOB":"RESUME LATEST MATCHING JOB"):
         job.exact_dir[0]?"VERIFY SELECTED JOB":"VERIFY LATEST MATCHING JOB");
     if(cancelled() || !identify()) {
         result=cancelled()?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
+        if(mode==KUI_CAPTURE_VERIFY && result==KUI_CAPTURE_STOPPED) ops->log("%s",verify_stopped);
         report_timing();publish_stats();return result;
     }
     if(mode==KUI_CAPTURE_NEW && derivative()) {
@@ -1517,7 +1519,17 @@ out:
         if(cancelled() && !job.storage_failed) result=KUI_CAPTURE_STOPPED;
         ops->log("%s: last committed bytes=%" PRIu64 "; retries=%" PRIu32,
             result==KUI_CAPTURE_STOPPED?"STOPPED":"CAPTURE/VERIFY FAILED",job.committed,job.state.retries);
-        if(job.dir[0]) ops->log("Partial job preserved: %s; Resume checks saved bytes first",job.dir+2);
+        if(mode==KUI_CAPTURE_VERIFY) {
+            /* Raw tracks may have passed before a check of the exported file stopped. */
+            job.verified=false;
+            if(result==KUI_CAPTURE_STOPPED) ops->log("%s",verify_stopped);
+            else if(job.dir[0]) ops->log("Verification failed. Saved job unchanged: %s",job.dir+2);
+        } else if(job.dir[0]) {
+            if(result==KUI_CAPTURE_STOPPED && job.progress.phase==KUI_PREFIX_CHECK && !job.verified)
+                ops->log("Prefix check stopped. Resume to repeat the check: %s",job.dir+2);
+            else if(job.progress.phase==KUI_VERIFYING || job.verified) ops->log("Saved tracks kept: %s",job.dir+2);
+            else ops->log("Partial job preserved: %s; Resume checks saved bytes first",job.dir+2);
+        }
     }
     if(f_mount(NULL,"0:",0)!=FR_OK) result=KUI_CAPTURE_FAILED;
     report_timing();publish_stats();

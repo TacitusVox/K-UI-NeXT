@@ -183,6 +183,7 @@ static struct kui_capture_stats capture_summary;
 static struct kui_capture_display capture_display;
 static bool observing_capture;
 static enum kui_shell_outcome capture_outcome;
+static enum kui_capture_mode capture_mode;
 static char capture_message[128];
 static bool drive_reset_required, dma_degraded;
 static struct kui_system_settings system_current, system_pending;
@@ -5114,7 +5115,7 @@ static void *worker(void *unused) {
                 if(resume_menu) kui_music_pause();
 #endif
                 enum kui_capture_result result=kui_capture_start_target(
-                    action==22?KUI_CAPTURE_RESUME:(enum kui_capture_mode)(action-4),KUI_BUILD_ID,
+                    capture_mode,KUI_BUILD_ID,
                     capture_destination,action==4?NULL:capture_job_pending,
                     action==4?capture_label_pending:NULL,action==22,capture_network_pending,capture_cd_toc_pending);
 #if KUI_SCI2_RIPPER
@@ -5139,11 +5140,7 @@ static void *worker(void *unused) {
                         capture_status.phase==KUI_EXPORTING?"Raw rip kept; export failed. See Diagnostics, then Resume.":
                         capture_status.phase==KUI_VERIFYING?"Saved-file verification failed. See Diagnostics.":
                         capture_status.phase==KUI_PREFIX_CHECK?"Saved-prefix check failed. See Diagnostics.":
-                        "Disc operation failed before verification completed."):
-                    result==KUI_CAPTURE_STOPPED?(capture_status.phase==KUI_EXPORTING?
-                        "Raw rip kept; export stopped. Resume to recreate it.":capture_summary.job_dir[0]?
-                        "Stopped safely; the committed partial dump is kept.":
-                        "Stopped before a dump job was created."):"");
+                        "Disc operation failed before verification completed."):"");
                 mutex_unlock(&lock);
 #if KUI_SCI2_RIPPER
                 if(prefix.count) kui_log("SCI2 prefix frames=%u max_gap_ms=%u",prefix.count,prefix.longest_ms);
@@ -5435,7 +5432,8 @@ static bool draw_shell_frame(bool force) {
     view.salvage_speed_probe=salvage_speed_probe_pending;
     view.salvage_diagnostic=salvage_diagnostic_pending;
     view.sci_video_quiet=sci_video_quiet.requested;
-    view.outcome = capture_outcome; view.saved_verified = capture_summary.verified;
+    view.outcome = capture_outcome; view.capture_mode = capture_mode;
+    view.saved_verified = capture_summary.verified;
     snprintf(path, sizeof(path), "%s", capture_summary.job_dir);
     snprintf(title, sizeof(title), "%s", capture_summary.disc_title[0]?
         capture_summary.disc_title:capture_display.title);
@@ -5447,7 +5445,9 @@ static bool draw_shell_frame(bool force) {
         view.system_feedback=system_feedback;
         snprintf(notice,sizeof(notice),"%s",system_note);
     } else snprintf(notice,sizeof(notice),"%s",settings_note);
-    snprintf(message,sizeof(message),"%s",capture_message[0]?capture_message:shell.destination_notice);
+    /* The renderer supplies the operation-specific Stop hint unless a device error takes priority. */
+    snprintf(message,sizeof(message),"%s",capture_message[0] || capture_outcome==KUI_SHELL_OUTCOME_STOPPED?
+        capture_message:shell.destination_notice);
 #if KUI_SCI2_RIPPER
     if(shell.page==KUI_SHELL_DIAGNOSTICS ||
        (shell.page==KUI_SHELL_RIPPER && report_blocked))
@@ -6795,6 +6795,7 @@ int main(void) {
                 capture_status = (struct kui_capture_progress){0};
                 capture_summary = (struct kui_capture_stats){0};
                 capture_outcome = KUI_SHELL_OUTCOME_NONE;
+                capture_mode=action==22?KUI_CAPTURE_RESUME:(enum kui_capture_mode)(action-4);
                 rate_at = rate_bytes = 0; rate_kib = 0;
 #if KUI_SCI2_RIPPER
                 sci2_progress=false;

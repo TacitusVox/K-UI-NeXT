@@ -456,6 +456,21 @@ static void memory(struct paint *p, unsigned y, const struct kui_shell_view *v) 
     else snprintf(text,sizeof(text),"RAM snapshot unavailable.");
     label(p,40,y,MUTED,text);
 }
+struct ripper_stop {const char *title,*hint;};
+static struct ripper_stop ripper_stopped(const struct kui_shell_view *v) {
+    /* Standalone Verify is read-only, including when it checks an exported file. */
+    if(v->capture_mode==KUI_CAPTURE_VERIFY)
+        return (struct ripper_stop){"Verification stopped","Dump unchanged. Run Verify again."};
+    if(!v->job_dir || !v->job_dir[0])
+        return (struct ripper_stop){"Stopped","Stopped before a dump job was opened."};
+    if(v->phase==KUI_PREFIX_CHECK)
+        return (struct ripper_stop){"Prefix check stopped","Saved job kept. Resume to repeat the check."};
+    if(v->phase==KUI_EXPORTING || (v->phase==KUI_VERIFYING && !v->track))
+        return (struct ripper_stop){"Export stopped","Raw rip kept. Resume to finish the export."};
+    if(v->phase==KUI_VERIFYING)
+        return (struct ripper_stop){"Readback stopped","Saved tracks kept. Resume to finish the dump."};
+    return (struct ripper_stop){"Stopped - partial dump kept","Stopped safely. The committed partial dump is kept."};
+}
 static void ripper_panel(struct paint *p,const struct kui_shell_view *v) {
     static const char *phases[]={"Identifying disc","Checking saved prefix",
         "Capturing disc","Verifying saved files","Creating export","Completed"};
@@ -464,8 +479,7 @@ static void ripper_panel(struct paint *p,const struct kui_shell_view *v) {
     const char *phase=v->saving ? "Saving diagnostic report" :
         v->cancel_requested && v->busy ? "Stopping safely..." :
         v->drive_reset_required && !v->busy ? "Drive stopped - restart required" :
-        v->outcome==KUI_SHELL_OUTCOME_STOPPED && !v->busy ?
-            (v->job_dir && v->job_dir[0]?"Stopped - partial dump kept":"Stopped") :
+        v->outcome==KUI_SHELL_OUTCOME_STOPPED && !v->busy ? ripper_stopped(v).title :
 #if KUI_SCI2_RIPPER
         v->outcome==KUI_SHELL_OUTCOME_FAILED && !v->busy ? "Operation failed - details below" :
 #else
@@ -574,6 +588,7 @@ static void ripper(struct paint *p, const struct kui_shell *s,
         label(p,40,368,MUTED,folder);
     } else {
         label(p,40,342,MUTED,v->message && v->message[0]?v->message:
+            !v->busy && v->outcome==KUI_SHELL_OUTCOME_STOPPED?ripper_stopped(v).hint:
             "A new dump always uses a separate folder.");
         if(v->gdi_name && v->gdi_name[0]) label(p,40,368,MUTED,v->gdi_name);
         else if(v->job_dir && v->job_dir[0]) label(p,40,368,MUTED,v->job_dir);

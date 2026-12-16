@@ -147,7 +147,8 @@ enum kui_capture_export_result kui_capture_export_file(const struct kui_capture_
     if(result!=KUI_EXPORT_COMPLETE) {
         memset(report,0,sizeof(*report));
         if(ops->log) ops->log(result==KUI_EXPORT_STOPPED?
-            "Export stopped; raw capture is safe, Resume restarts export":"Export failed; raw capture and existing final output preserved");
+            (create?"Export stopped; raw capture is safe, Resume restarts export":"Stopped checking the existing export"):
+            "Export failed; raw capture and existing final output preserved");
     } else if(ops->log) ops->log("Decoded output verified: %s (%" PRIu64 " bytes)",primary,report->bytes);
     return result;
 }
