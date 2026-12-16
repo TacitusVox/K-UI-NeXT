@@ -2023,7 +2023,7 @@ static void system_tools(struct paint *p,const struct kui_shell *s,const struct 
 static void vmu_restore(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     title(p,40,108,"VMU backups on SD");
     char line[112],range[48];vmu_range(range,sizeof(range),"Backups",s->backup_page,s->backups.count,s->backups.total);
-    snprintf(line,sizeof(line),"Target VMU %c%u   %s",'A'+s->vmu_slot/2,s->vmu_slot%2+1,range);
+    snprintf(line,sizeof(line),"Target VMU %c%u   %s",'A'+s->restore_slot/2,s->restore_slot%2+1,range);
     label(p,40,138,CYAN,line);
     label(p,40,160,v->busy?MUTED:WHITE,"A Open / check   X Refresh   Y Import save");
     panel(p,32,190,576,178,PANEL);
@@ -2368,7 +2368,7 @@ static void app_confirmation(struct paint *p,const struct kui_shell *s) {
         label(p,72,334,CYAN,"A Set clock");
     } else {
         char line[100];snprintf(line,sizeof(line),"Restore %s to VMU %c%u?",s->restore_name,
-            'A'+s->vmu_slot/2,s->vmu_slot%2+1);
+            'A'+s->restore_slot/2,s->restore_slot%2+1);
         label(p,72,188,WHITE,"WRITE THIS SAVE TO THE VMU?");
         words(p,72,220,568,CYAN,line,false);
         snprintf(line,sizeof(line),"%lu bytes / %lu blocks checked from SD",

@@ -6533,7 +6533,7 @@ int main(void) {
                 vmu_backups.status=(struct kui_app_status){0};
             }
             if(action==32 || action==33) {
-                vmu_slot_pending=shell.vmu_slot;
+                vmu_slot_pending=shell.restore_slot;
                 snprintf(vmu_restore_path_pending,sizeof(vmu_restore_path_pending),"%s",shell.restore_path);
                 vmu_snapshot.status=(struct kui_app_status){0};
             }

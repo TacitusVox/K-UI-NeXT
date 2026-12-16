@@ -946,7 +946,7 @@ int main(int argc,char **argv) {
     } else if(!strcmp(argv[1],"defaults")) {
         shell.page=KUI_SHELL_SETTINGS;shell.system_selected=7;shell.confirm_defaults=true;
     } else if(!strcmp(argv[1],"vmu-restore") || !strcmp(argv[1],"vmu-restore-confirm")) {
-        shell.page=KUI_SHELL_VMU_RESTORE;shell.vmu_slot=5;shell.backups.total=12;shell.backups.count=8;
+        shell.page=KUI_SHELL_VMU_RESTORE;shell.restore_slot=5;shell.backups.total=12;shell.backups.count=8;
         for(unsigned i=0;i<8;i++) {
             snprintf(shell.backups.entries[i].name,16,"SAVE_%02u",i);
             snprintf(shell.backups.entries[i].folder,16,"v%04u",i+1);

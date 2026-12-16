@@ -465,7 +465,7 @@ static void restore_and_scan_controls(void) {
     strcpy(backups.entries[0].name,"MDK2_SAVE");strcpy(backups.entries[0].folder,"v0001");
     strcpy(backups.entries[0].path,"/KUI/backups/vmu/v0001/MDK2_SAVE.vms");backups.entries[0].bytes=4096;
     kui_shell_set_vmu_backups(&s,&backups);
-    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.vmu_slot==7);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && s.restore_slot==7 && s.vmu_slot==0);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_RESTORE_PREVIEW);
     assert(!strcmp(s.restore_path,backups.entries[0].path) && !s.confirm_vmu_restore);
     struct kui_vmu_view preview={.slot=0,.restore_ready=true,.count=1};
@@ -473,7 +473,7 @@ static void restore_and_scan_controls(void) {
     kui_shell_set_vmu_restore_preview(&s,&preview);assert(!s.confirm_vmu_restore); /* Wrong card. */
     preview.slot=7;kui_shell_set_vmu_restore_preview(&s,&preview);assert(s.confirm_vmu_restore);
     assert(!strcmp(s.restore_name,"CHECKED_SAVE") && s.restore_bytes==8192);
-    assert(press(KUI_SHELL_RIGHT|KUI_SHELL_START,false)==KUI_SHELL_NONE && s.vmu_slot==7);
+    assert(press(KUI_SHELL_RIGHT|KUI_SHELL_START,false)==KUI_SHELL_NONE && s.restore_slot==7 && s.vmu_slot==0);
     assert(press(KUI_SHELL_A|KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.confirm_vmu_restore);
     kui_shell_set_vmu_restore_preview(&s,&preview);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_RESTORE_COMMIT && !s.confirm_vmu_restore);
@@ -482,7 +482,7 @@ static void restore_and_scan_controls(void) {
     backups.page=1;backups.count=1;memset(backups.entries[0].path,'x',sizeof(backups.entries[0].path));
     kui_shell_set_vmu_backups(&s,&backups);
     assert(!s.backups.entries[0].path[0] && press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
-    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_VMU);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && s.page==KUI_SHELL_VMU);
     reset(KUI_SHELL_ADVANCED);s.advanced_selected=5;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_DEST_LIST && s.page==KUI_SHELL_DESTINATION && s.browse_for_scan);
     strcpy(s.browse_path,"/Games/MDK2");
@@ -1286,7 +1286,56 @@ static void render(struct kui_shell_view *v) {
     assert(memcmp(pixels,prepared,sizeof(pixels))==0);
 
 }
+static void vmu_restore_return(void) {
+    struct kui_shell_view display={0};
+    struct kui_vmu_view original=scroll_vmu_page(0,9);
+    original.free_blocks=167;
+    reset(KUI_SHELL_VMU);
+    kui_shell_set_vmu(&s,&original);s.vmu_selected=2;
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_BACKUPS_LIST);
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.restore_slot==1 && s.vmu_slot==0);
+    render(&display);assert(strstr(drawn,"Target VMU A2"));
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST);
+    assert(s.page==KUI_SHELL_VMU && s.vmu_slot==0 && !s.vmu.present && !s.vmu.total && !s.vmu.free_blocks);
+    struct kui_vmu_view other=scroll_vmu_page(0,1);other.slot=1;
+    strcpy(other.entries[0].name,"OTHER_A2");
+    kui_shell_set_vmu(&s,&other);
+    assert(!s.vmu.count && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
+    kui_shell_set_vmu(&s,&original);
+    assert(s.vmu_selected==2 && !strcmp(s.vmu.entries[2].name,"RAW_02"));
+    render(&display);assert(strstr(drawn,"VMU A1") && !strstr(drawn,"OTHER_A2"));
+
+    /* Restore onto the current slot, then request its updated directory. */
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_BACKUPS_LIST && s.restore_slot==0);
+    struct kui_vmu_backup_view backups={.total=1,.count=1};
+    strcpy(backups.entries[0].path,"/KUI/backups/vmu/A1-0001/NEW_SAVE.vms");
+    kui_shell_set_vmu_backups(&s,&backups);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_RESTORE_PREVIEW);
+    struct kui_vmu_view preview={.restore_ready=true,.count=1};
+    strcpy(preview.entries[0].name,"NEW_SAVE");
+    kui_shell_set_vmu_restore_preview(&s,&preview);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_RESTORE_COMMIT);
+    preview.restore_ready=false;preview.status.complete=preview.status.passed=true;
+    kui_shell_set_vmu_restore_preview(&s,&preview);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && !s.vmu.count);
+    original.total++;original.free_blocks--;
+    strcpy(original.entries[2].name,"NEW_SAVE");
+    kui_shell_set_vmu(&s,&original);
+    assert(s.vmu.total==10 && s.vmu.free_blocks==166 && !strcmp(s.vmu.entries[2].name,"NEW_SAVE"));
+
+    /* Enter from an absent A2. A different restore target cannot populate it. */
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_VMU_LIST);
+    struct kui_vmu_view missing={.slot=1};
+    kui_shell_set_vmu(&s,&missing);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_BACKUPS_LIST && s.restore_slot==1);
+    press(KUI_SHELL_LEFT,false);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && s.vmu_slot==1);
+    kui_shell_set_vmu(&s,&original);kui_shell_set_vmu(&s,&missing);
+    assert(!s.vmu.present && !s.vmu.count && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
+    puts("PASS physical VMU return: independent restore slot, list refresh, stale slot and missing card");
+}
 static void vmu_scroll_rendering(void) {
+    vmu_restore_return();
     struct kui_shell_view view={0};
     reset(KUI_SHELL_VMU);
     struct kui_vmu_view listing=scroll_vmu_page(0,19);
@@ -2254,7 +2303,7 @@ static void round_four_rendering(void) {
     kui_shell_set_clock(&s,&d,NULL);render(&v);
     assert(strstr(drawn,"2026") && strstr(drawn,"Existing dates stay intact"));
     s.confirm_clock=true;render(&v);assert(strstr(drawn,"2026-09-23  20:15:31") && strstr(drawn,"SET THE CONSOLE CLOCK?"));
-    reset(KUI_SHELL_VMU_RESTORE);s.vmu_slot=5;s.backups.count=1;
+    reset(KUI_SHELL_VMU_RESTORE);s.restore_slot=5;s.backups.count=1;
     strcpy(s.backups.entries[0].name,"MDK2_SAVE");strcpy(s.backups.entries[0].folder,"v0001");render(&v);
     assert(strstr(drawn,"Target VMU C2") && strstr(drawn,"Existing names are refused"));
     s.confirm_vmu_restore=true;strcpy(s.restore_name,"MDK2_SAVE");s.restore_bytes=4096;render(&v);
@@ -5572,11 +5621,11 @@ static void small_tools_controls(void) {
     strcpy(backups.entries[0].name,"card.VMD");
     strcpy(backups.entries[1].path,"/KUI/backups/vmu/A1-0002/TESTSAVE.vms");
     strcpy(backups.entries[1].name,"TESTSAVE");
-    kui_shell_set_vmu_backups(&s,&backups);s.vmu_slot=5;
+    kui_shell_set_vmu_backups(&s,&backups);s.restore_slot=5;
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_VMU_RESTORE);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_IMAGE_LIST && s.page==KUI_SHELL_VMU_IMAGE);
     assert(!strcmp(s.vmu_image_path,backups.entries[0].path) && !s.restore_path[0] && !s.confirm_vmu_restore);
-    assert(s.vmu_slot==5 && s.vmu.count==1 && !s.vmu_image.count);
+    assert(s.restore_slot==5 && s.vmu.count==1 && !s.vmu_image.count);
     struct kui_vmu_view image={.page=0,.count=2,.total=10,.present=true};
     strcpy(image.entries[0].name,"FIRST_SAVE");strcpy(image.entries[1].name,"SECOND_SAVE");
     kui_shell_set_vmu_image(&s,s.vmu_image_path,0,&image);
@@ -5593,7 +5642,7 @@ static void small_tools_controls(void) {
     assert(press(KUI_SHELL_X,true)==KUI_SHELL_NONE && s.vmu_image_selected==1);
     assert(press(KUI_SHELL_X,false)==KUI_SHELL_VMU_IMAGE_EXTRACT && s.vmu_image_selected==1);
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_VMU_IMAGE_EXTRACT_ALL);
-    assert(s.vmu_slot==5 && s.vmu_selected==0 && !s.confirm_vmu_restore);
+    assert(s.restore_slot==5 && s.vmu_selected==0 && !s.confirm_vmu_restore);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_VMU_IMAGE_LIST && s.vmu_image_page==1);
     assert(!s.vmu_image.count && s.vmu_image_selected==0);
     kui_shell_set_vmu_image(&s,s.vmu_image_path,image.page,&image);assert(!s.vmu_image.count);
@@ -5603,12 +5652,12 @@ static void small_tools_controls(void) {
     image.page=0;kui_shell_set_vmu_image(&s,s.vmu_image_path,1,&image);
     assert(s.vmu_image_page==0 && s.vmu_image.count==2); /* Refresh can return a shorter image. */
     assert(press(KUI_SHELL_B|KUI_SHELL_X,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_VMU_RESTORE);
-    assert(s.backups.count==2 && s.backup_selected==0 && s.vmu_slot==5);
+    assert(s.backups.count==2 && s.backup_selected==0 && s.restore_slot==5);
     kui_shell_set_vmu_image(&s,s.vmu_image_path,image.page,&image);assert(s.page==KUI_SHELL_VMU_RESTORE);
     s.backup_selected=1;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_RESTORE_PREVIEW);
     assert(!strcmp(s.restore_path,backups.entries[1].path)); /* Original physical restore. */
-    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_VMU);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && s.page==KUI_SHELL_VMU);
     for(unsigned bios=0;bios<2;bios++) {
         reset(KUI_SHELL_SYSTEM_TOOLS);s.tools_selected=4+bios;
         strcpy(s.files_path,"/Music");
@@ -6438,7 +6487,7 @@ static void vmu_menu_cleanup_controls(void) {
     s.vmu_tools_selected=1;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_LIST);
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_VMU_BACKUPS_LIST);
-    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_VMU);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_VMU_LIST && s.page==KUI_SHELL_VMU);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_VMU_TOOLS);
     s.vmu_tools_selected=0;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_VMU_COLLECTION_LIST);

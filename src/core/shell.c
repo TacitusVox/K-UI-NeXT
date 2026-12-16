@@ -874,7 +874,7 @@ void kui_shell_set_vmu_collection_copy(struct kui_shell *s,unsigned source,unsig
         snprintf(copy->status.message,sizeof(copy->status.message),"Backup card saved; assign games from Virtual VMUs.");
 }
 void kui_shell_set_vmu_restore_preview(struct kui_shell *s,const struct kui_vmu_view *view) {
-    if(!s || !view || s->page!=KUI_SHELL_VMU_RESTORE || view->slot!=s->vmu_slot) return;
+    if(!s || !view || s->page!=KUI_SHELL_VMU_RESTORE || view->slot!=s->restore_slot) return;
     s->backups.status=view->status;
     s->backups.status.message[sizeof(s->backups.status.message)-1]=0;
     s->confirm_vmu_restore=view->restore_ready && s->restore_path[0] && view->count &&
@@ -975,6 +975,20 @@ static enum kui_shell_action list_backups(struct kui_shell *s,bool first) {
     unsigned total=first?0:s->backups.total;
     memset(&s->backups,0,sizeof(s->backups));s->backups.total=total;
     return KUI_SHELL_VMU_BACKUPS_LIST;
+}
+static enum kui_shell_action open_backups(struct kui_shell *s) {
+    s->restore_slot=s->vmu_slot;
+    s->vmu_backups_return=s->page;
+    s->page=KUI_SHELL_VMU_RESTORE;
+    return list_backups(s,true);
+}
+static enum kui_shell_action open_physical_vmu(struct kui_shell *s) {
+    /* A restore or card swap can change the original slot, too. Retain its
+     * cursor but do not expose any old rows while the worker rereads it. */
+    s->page=KUI_SHELL_VMU;
+    s->vmu_select_last=false;
+    memset(&s->vmu,0,sizeof(s->vmu));
+    return KUI_SHELL_VMU_LIST;
 }
 void kui_shell_set_cd_audio(struct kui_shell *s,const struct kui_cd_audio_status *status) {
     if(!s || !status) return;
@@ -3289,7 +3303,10 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             return KUI_SHELL_NONE;
         }
         if(s->page==KUI_SHELL_VMU_COLLECTION) {s->page=s->vmu_collection_return;return KUI_SHELL_NONE;}
-        if(s->page==KUI_SHELL_VMU_RESTORE) {s->page=s->vmu_backups_return;return KUI_SHELL_NONE;}
+        if(s->page==KUI_SHELL_VMU_RESTORE) {
+            if(s->vmu_backups_return==KUI_SHELL_VMU) return open_physical_vmu(s);
+            s->page=s->vmu_backups_return;return KUI_SHELL_NONE;
+        }
         if(s->confirm_quick_resume) { s->confirm_quick_resume=false; return KUI_SHELL_NONE; }
         if(s->confirm_gd_boot) { s->confirm_gd_boot=false; return KUI_SHELL_NONE; }
         if(s->confirm_gd_direct) { s->confirm_gd_direct=false; return KUI_SHELL_NONE; }
@@ -4420,11 +4437,8 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 s->vmu_collection_return=KUI_SHELL_VMU_TOOLS;s->page=KUI_SHELL_VMU_COLLECTION;
                 return list_vmu_collection(s,true);
             }
-            if(s->vmu_tools_selected==1) {s->page=KUI_SHELL_VMU;return KUI_SHELL_VMU_LIST;}
-            if(s->vmu_tools_selected==3) {
-                s->vmu_backups_return=KUI_SHELL_VMU_TOOLS;s->page=KUI_SHELL_VMU_RESTORE;
-                return list_backups(s,true);
-            }
+            if(s->vmu_tools_selected==1) return open_physical_vmu(s);
+            if(s->vmu_tools_selected==3) return open_backups(s);
             if(s->vmu_tools_selected==4) {
                 if(s->vmu_emulation_known) return emulation_request(s,true);
                 return emulation_request(s,false);
@@ -4626,7 +4640,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         }
         unsigned horizontal=buttons&(KUI_SHELL_LEFT|KUI_SHELL_RIGHT);
         if(horizontal==KUI_SHELL_LEFT || horizontal==KUI_SHELL_RIGHT) {
-            s->vmu_slot=(s->vmu_slot+(horizontal==KUI_SHELL_LEFT?7:1))%8;
+            s->restore_slot=(s->restore_slot+(horizontal==KUI_SHELL_LEFT?7:1))%8;
             s->restore_path[0]=0;
         }
         if(vmu_scroll_rows(&s->backup_page,&s->backup_selected,&s->backup_select_last,
@@ -5092,10 +5106,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             memset(&s->vmu_copy_all,0,sizeof(s->vmu_copy_all));s->page=KUI_SHELL_VMU_ACTIONS;
             return KUI_SHELL_NONE;
         }
-        if(buttons&KUI_SHELL_R) {
-            s->vmu_backups_return=KUI_SHELL_VMU;s->page=KUI_SHELL_VMU_RESTORE;
-            return list_backups(s,true);
-        }
+        if(buttons&KUI_SHELL_R) return open_backups(s);
         unsigned horizontal=buttons&(KUI_SHELL_LEFT|KUI_SHELL_RIGHT);
         if(horizontal==KUI_SHELL_LEFT || horizontal==KUI_SHELL_RIGHT) {
             s->vmu_slot=(s->vmu_slot+(horizontal==KUI_SHELL_LEFT?7:1))%8;

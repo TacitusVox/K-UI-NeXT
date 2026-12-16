@@ -389,6 +389,7 @@ struct kui_shell {
     struct kui_vmu_view vmu_image;
     bool vmu_image_collection;
     char restore_path[KUI_VMU_BACKUP_PATH_CAP], restore_name[16];
+    uint8_t restore_slot; /* A restore target never moves the physical browser. */
     uint32_t restore_bytes;
     char music_path[KUI_DEST_ROOT_CAP], music_selected_path[KUI_DEST_ROOT_CAP];
     unsigned music_page, music_selected;
