@@ -646,7 +646,7 @@ static bool verify_bundle(struct session *s,const char *path,const uint8_t entry
        le32(proof+16)==pinned_crc && verify_file(s,path,data,size,pinned_crc)) return true;
     s->out->backup_path[0]=0;
     if(!s->out->status.stopped && !s->out->status.errors)
-        fail(s,"Final SD backup check failed. This save was not written.");
+        fail(s,"Final SD backup check failed. Keep the source save.");
     return false;
 }
 void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
@@ -1397,6 +1397,17 @@ static bool bulk_bundle_path(struct session *s,const char *folder,const uint8_t 
     int n=snprintf(path,KUI_VMU_BACKUP_PATH_CAP,"%s/%s.vms",folder,base);
     return (n>=0 && n<(int)KUI_VMU_BACKUP_PATH_CAP) || fail(s,"Bulk backup path is too long");
 }
+static bool bulk_verify_archives(struct session *s,const char *folder,const struct snapshot *snap,
+                                 const uint8_t *data,const uint32_t *crc) {
+    size_t at=0;
+    for(unsigned i=0;i<snap->count;i++) {
+        const uint8_t *entry=snap->directory+snap->entries[i]*32;
+        char path[KUI_VMU_BACKUP_PATH_CAP];
+        if(!bulk_bundle_path(s,folder,entry,i,path) || !verify_bundle(s,path,entry,data+at,crc[i])) return false;
+        at+=(size_t)le16(entry+24)*BLOCK_BYTES;
+    }
+    return true;
+}
 void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool commit,
     struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return;
@@ -1476,14 +1487,7 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
     snprintf(metadata,sizeof(metadata),"%s/before-copy-all-source.bin",folder);
     if(!save_file(&source,metadata,(const uint8_t *)snap,2*BLOCK_BYTES+snap->directory_blocks*BLOCK_BYTES) ||
        !bulk_payloads(&source,snap,check,data,scratch,true,crc) || !check_snapshot(&target,destination,check)) goto done;
-    at=0;
-    for(unsigned i=0;i<snap->count;i++) {
-        const uint8_t *entry=snap->directory+snap->entries[i]*32;
-        char path[KUI_VMU_BACKUP_PATH_CAP];
-        if(!bulk_bundle_path(&source,folder,entry,i,path) ||
-           !verify_bundle(&source,path,entry,data+at,crc[i])) goto done;
-        at+=(size_t)le16(entry+24)*BLOCK_BYTES;
-    }
+    if(!bulk_verify_archives(&source,folder,snap,data,crc)) goto done;
     source.log("VMU COPY ALL staged %u verified backups at %s; source=%c%u destination=%c%u",snap->count,folder+2,
         'A'+source.port,source.unit,'A'+target.port,target.unit);
     at=0;listed[destination_slot].valid=false;
@@ -1511,7 +1515,10 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
     static const uint8_t note[]="K-UI copy-all completed. Every destination save was reread and verified.\n"
         "The source VMU and preexisting destination saves were retained; verified SD backups remain.\n";
     char marker[KUI_DEST_PATH_CAP];snprintf(marker,sizeof(marker),"%s/complete.txt",folder);
-    if(!save_file(&target,marker,note,sizeof(note)-1)) goto done;
+    /* Publishing the last SD file may affect earlier entries. Keep the
+     * verified destination count, but do not promise a usable archive. */
+    if(!save_file(&target,marker,note,sizeof(note)-1) ||
+       !bulk_verify_archives(&source,folder,snap,data,crc)) goto done;
     status(&source,"Copied all %u saves to %c%u; every byte verified",out->bulk_total,'A'+target.port,target.unit);ok=true;
 done:
     if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&source,"Cannot unmount bulk-copy backup filesystem");ok=false;}

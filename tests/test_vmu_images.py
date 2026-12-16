@@ -70,7 +70,7 @@ BULK = ("bulk-ok", "bulk-preview-only", "bulk-unpreviewed", "bulk-same-slot", "b
         "bulk-fat-fail", "bulk-fat-corrupt", "bulk-dir-fail", "bulk-dir-corrupt", "bulk-final-corrupt", "bulk-final-read-fail", "bulk-game", "bulk-empty-source", "bulk-cancel-data",
         "bulk-source-payload-change-during-stage", "bulk-destination-change-during-stage",
         "bulk-source-removed-during-stage", "bulk-destination-removed-during-stage",
-        "bulk-game-blocked-zero", "bulk-game-fragmented-prefix", "bulk-game-existing", "bulk-final-sd-payload", "bulk-final-sd-after-one", "bulk-source-after-one", "bulk-change-before-fat", "bulk-relist", "bulk-wrong-confirmation")
+        "bulk-game-blocked-zero", "bulk-game-fragmented-prefix", "bulk-game-existing", "bulk-final-sd-payload", "bulk-final-marker", "bulk-final-sd-after-one", "bulk-source-after-one", "bulk-change-before-fat", "bulk-relist", "bulk-wrong-confirmation")
 BULK_READ_ONLY = BULK[1:20] + ("bulk-changed-source", "bulk-changed-payload-last", "bulk-changed-destination", "bulk-source-device-change",
                             "bulk-destination-device-change", "bulk-source-removed-before-commit", "bulk-destination-removed-before-commit", "bulk-cancel-start", "bulk-empty-source",
                             "bulk-game-blocked-zero", "bulk-game-fragmented-prefix", "bulk-game-existing")

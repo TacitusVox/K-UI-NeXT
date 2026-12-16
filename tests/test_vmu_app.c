@@ -100,7 +100,7 @@ static void log_line(const char *format,...) {
         }
         if(strstr(line,"010_SAVE09.crc") && (is("backup-all-final") || is("image-all-final")))
             victim="001_SAVE00.vms";
-        if(strstr(line,"complete.txt") && is("backup-final-marker")) victim="001_SAVE00.vms";
+        if(strstr(line,"complete.txt") && (is("backup-final-marker") || is("bulk-final-marker"))) victim="001_SAVE00.vms";
         if(strstr(line,"card.vmd bytes=") && is("card-image-final-data")) victim="card.vmd";
         if(strstr(line,"card.vmd.crc") && is("card-image-final-proof")) victim="card.vmd.crc";
         if(victim) {
@@ -891,12 +891,13 @@ static void test_bulk_copy(const char *mode) {
     fault=mode;reported_done=0;
     kui_vmu_copy_all_run(0,1,true,&out,log_line,cancelled,progress);
     bool success=!strcmp(mode,"bulk-ok") || !strcmp(mode,"bulk-game");
-    unsigned expected_completed=success?3:strstr(mode,"after-one")?1:0;
+    unsigned expected_completed=(success || is("bulk-final-marker"))?3:strstr(mode,"after-one")?1:0;
     bool metadata_unverified=!strcmp(mode,"bulk-fat-fail") || !strcmp(mode,"bulk-fat-corrupt") ||
         !strcmp(mode,"bulk-dir-fail") || !strcmp(mode,"bulk-dir-corrupt") || !strcmp(mode,"bulk-final-corrupt") ||
         !strcmp(mode,"bulk-final-read-fail") || !strcmp(mode,"bulk-fat-fail-after-one") || !strcmp(mode,"bulk-dir-fail-after-one");
     assert(out.status.passed==success && !out.copy_ready && !out.restore_ready);
     if(is("bulk-final-sd-payload")) assert(injected && !vmu_writes && !out.backup_path[0]);
+    if(is("bulk-final-marker")) assert(injected && vmu_writes==12 && !out.backup_path[0] && out.status.errors);
     if(is("bulk-final-sd-after-one")) assert(injected && vmu_writes==4 && !out.backup_path[0]);
     if(is("bulk-change-before-fat")) assert(injected && vmu_writes==2 && !memcmp(destination_card[253],original_destination[253],1024));
     if(is("bulk-source-after-one")) assert(injected && vmu_writes==4 && out.status.errors);
@@ -930,7 +931,11 @@ static void test_bulk_copy(const char *mode) {
     if(vmu_writes) {
         assert(bulk_staging_checked);
         if(!strcmp(mode,"bulk-source-after-one")) card[3][511]^=1u; /* The preserved backup predates the fault. */
-        for(unsigned i=0;i<3;i++) if(i!=1 || strcmp(mode,"bulk-final-sd-after-one")) verify_save(i);
+        for(unsigned i=0;i<3;i++) {
+            if(i==0 && !strcmp(mode,"bulk-final-marker")) continue;
+            if(i==1 && !strcmp(mode,"bulk-final-sd-after-one")) continue;
+            verify_save(i);
+        }
     }
     assert(f_mount(NULL,"0:",0)==FR_OK);
 }
