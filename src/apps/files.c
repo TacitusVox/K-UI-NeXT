@@ -637,6 +637,9 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
         if(failed == STOPPED) { was_stopped = true; problem = "Stopped while counting"; goto done; }
         if(failed) { problem = failed; goto done; }
         out->bytes = t.bytes; out->files = t.files; out->folders = t.folders; out->read_only = t.read_only;
+        /* Delete also removes the selected folder. Details lists its own
+         * attributes separately and reports only read-only items inside. */
+        if(job->op == KUI_FILES_OP_DELETE && (info.fattrib & AM_RDO)) ++out->read_only;
         out->tree_crc = walker->tree_crc;
         allocated = t.allocated + cluster;
         longest = t.longest;

@@ -3906,10 +3906,16 @@ static void files_confirm(struct paint *p,const struct kui_shell *s,const struct
     if(op==KUI_FILES_OP_DELETE) {
         label(p,72,250,AMBER,"This cannot be undone.");
         if(pv->read_only) {
-            snprintf(line,sizeof(line),"Includes %u read-only item%s.",pv->read_only,pv->read_only==1?"":"s");
-            label(p,72,276,MUTED,line);
+            bool folder_read_only=pv->directory && (pv->attributes&AM_RDO);
+            unsigned inside=pv->read_only-(folder_read_only?1u:0u);
+            if(!pv->directory) snprintf(line,sizeof(line),"This file is read-only.");
+            else if(!inside) snprintf(line,sizeof(line),"This folder is read-only.");
+            else snprintf(line,sizeof(line),"%s%u read-only item%s inside.",
+                folder_read_only?"Read-only folder. ":"",inside,inside==1?"":"s");
+            label(p,72,274,AMBER,line);
+            label(p,72,295,MUTED,"Deleting may clear read-only flags.");
         }
-        label(p,72,302,MUTED,"B stops part way; items already deleted stay deleted.");
+        label(p,72,318,MUTED,"B stops part way. Items already deleted stay deleted.");
         label(p,72,352,CYAN,"A Delete");
     } else {
         char where[KUI_FILES_PATH_CAP+8];

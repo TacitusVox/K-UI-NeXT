@@ -686,8 +686,40 @@ static void delete_failures(void) {
         mounted(false);
     }
 }
+static void delete_read_only(void) {
+    static struct kui_shell shell;
+    struct kui_files_preview pv;
+    struct kui_app_status st;
+    struct kui_files_job del = job(KUI_FILES_OP_DELETE, "/ReadOnly", NULL, NULL);
+    mounted(true);
+    folder("/ReadOnly");
+    assert(f_chmod("0:/ReadOnly", AM_RDO, AM_RDO) == FR_OK);
+    mounted(false);
+    assert(check(del, &pv) && pv.read_only == 1 && !pv.files && !pv.folders);
+    mounted(true);
+    put("/ReadOnly/child.bin", 4, 8);
+    assert(f_chmod("0:/ReadOnly/child.bin", AM_RDO, AM_RDO) == FR_OK);
+    mounted(false);
+    assert(check(job(KUI_FILES_OP_DETAILS, "/ReadOnly", NULL, NULL), &pv));
+    assert((pv.attributes & AM_RDO) && pv.read_only == 1);
+    assert(check(del, &pv) && pv.read_only == 2);
+    kui_shell_init(&shell, NULL);
+    shell.page = KUI_SHELL_FILES_CONFIRM;
+    shell.files_job = del;
+    kui_shell_set_files_preview(&shell, &pv);
+    assert(kui_shell_files_ready(&shell));
+    assert(kui_shell_input(&shell, KUI_SHELL_B, false) == KUI_SHELL_NONE);
+    FILINFO info;
+    mounted(true);
+    assert(look("/ReadOnly", &info) == FR_OK && (info.fattrib & AM_RDO));
+    assert(look("/ReadOnly/child.bin", &info) == FR_OK && (info.fattrib & AM_RDO));
+    mounted(false);
+    assert(checked_run(KUI_FILES_OP_DELETE, "/ReadOnly", NULL, &pv, &st));
+    mounted(true); assert(!present("/ReadOnly")); mounted(false);
+}
 static void case_delete(void) {
     delete_failures();
+    delete_read_only();
     struct kui_files_preview pv; struct kui_app_status st;
     mounted(true);
     seed_tree(); folder("/KUI"); folder("/KUI/apps"); folder("/KUI/apps/games");

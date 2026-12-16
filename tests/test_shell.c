@@ -5107,7 +5107,15 @@ static void files_rendering(void) {
     s.files_job.op=KUI_FILES_OP_DELETE;pv->job=s.files_job;pv->ready=true;pv->read_only=2;
     render(&v);
     assert(strstr(drawn,"DELETE THIS FOLDER?") && strstr(drawn,"This cannot be undone.") && strstr(drawn,"2 read-only items"));
-    assert(strstr(drawn,"A Delete"));
+    assert(strstr(drawn,"A Delete") && strstr(drawn,"Deleting may clear read-only flags."));
+    pv->attributes=AM_DIR|AM_RDO;render(&v);
+    assert(strstr(drawn,"Read-only folder. 1 read-only item inside.") && strstr(drawn,"B Cancel"));
+    pv->read_only=1;render(&v);
+    assert(strstr(drawn,"This folder is read-only.") && !strstr(drawn,"item inside"));
+    pv->directory=false;render(&v);
+    assert(strstr(drawn,"This file is read-only.") && strstr(drawn,"A Delete"));
+    pv->attributes=0;pv->read_only=0;pv->directory=true;render(&v);
+    assert(!strstr(drawn,"read-only") && strstr(drawn,"This cannot be undone."));
     /* Details and pictures. */
     s.page=KUI_SHELL_FILES_INFO;s.files_job.op=KUI_FILES_OP_DETAILS;
     snprintf(s.files_job.source,sizeof(s.files_job.source),"/KUI/runtime.kui");
