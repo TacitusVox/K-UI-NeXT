@@ -119,10 +119,44 @@ bool kui_system_settings_save(const struct kui_system_settings *s,kui_log_fn log
 #define kui_sd_disconnect() ((void)0)
 #define kui_mount(fs,log) ((void)(fs),true)
 #define kui_games_scan_log_show(log) ((void)0)
-#define kui_cancelled() false
+static bool kui_cancelled(void) {return false;}
 #define theme_startup_load() assert(0)
 #define f_mount(fs,root,mode) ((void)0)
 ''' + function("configure_music") + "\n" + function("system_operation") + r'''
+static unsigned cd_track_pending=3,cd_publications;
+static bool cd_failure;
+static struct kui_cd_audio_status cd;
+void kui_music_pause(void) {live.playing=false;live.paused=live.loaded;}
+void kui_cd_audio_status_copy(struct kui_cd_audio_status *out) {*out=cd;}
+void kui_cd_audio_run(enum kui_cd_audio_action action,unsigned track,struct kui_cd_audio_status *out,
+                      kui_log_fn log,kui_cancel_fn cancel) {
+    (void)log;(void)cancel;assert(!out && track==cd_track_pending);
+    cd.playing=!cd_failure && (action==KUI_CD_AUDIO_PLAY || action==KUI_CD_AUDIO_RESUME);
+    cd.paused=action==KUI_CD_AUDIO_PAUSE;
+    cd_owned=cd.playing || cd.paused;
+}
+static void publish_cd_audio(void) {++cd_publications;}
+static void cd_action(int action) {
+    ''' + block("if(action>=49 && action<=53) {\n                if(action==50 || action==52) {") + r'''
+}
+static void cd_settings(void) {
+    unsigned generation=system_generation;
+    system_pending=system_current;
+    system_pending.show_memory=!system_current.show_memory;
+    bool edit=system_pending.show_memory;
+    music_requested=3;
+    cd_action(50);
+    assert(cd_owned && cd_volume==system_current.music_volume && live.enabled && !live.playing);
+    assert(!system_current.music_enabled && music_requested==-1 && system_generation==generation);
+    cd_action(51);cd_action(52);
+    assert(cd_volume==system_current.music_volume && cd.playing);
+    cd_failure=true;cd_action(50);
+    assert(!cd.playing && cd_publications==4 && system_generation==generation);
+    assert(system_pending.show_memory==edit && !system_pending.music_enabled);
+    system_operation(true);
+    assert(stored.show_memory==edit && !stored.music_enabled);
+    puts("PASS standalone CD: independent playback publication, gain survives Pause/Resume and edits survive both Play outcomes");
+}
 static void preferences(void) {
     enum kui_shell_action requested=KUI_SHELL_LOAD_SYSTEM;
     ''' + block("if(requested==KUI_SHELL_LOAD_SYSTEM && system_loaded)") + r'''
@@ -201,6 +235,7 @@ int main(void) {
     session_ok=true;
     assert(music_cache(0) && own_reads==2 && releases==3 && opens==5);
     preferences();
+    cd_settings();
     puts("PASS music dispatch: actual step/preload C, no audio wait on L/R, newest-request stepping, cached/uncached routing, Games session shared and released only on unexplained failure");
     return 0;
 }

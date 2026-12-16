@@ -2561,6 +2561,17 @@ static void round_five_controls(void) {
     assert(!s.system_saved.menu_sounds && !s.system_draft.menu_sounds);
     press(KUI_SHELL_RIGHT,false);assert(s.system_draft.menu_sounds && kui_shell_system_dirty(&s));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_SYSTEM);
+    /* X can change an audio CD track while Settings still owns a draft. */
+    reset(KUI_SHELL_SETTINGS);s.system_selected=1;
+    press(KUI_SHELL_RIGHT,false);s.system_selected=3;
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_MUSIC_NEXT);
+    struct kui_cd_audio_status playing={.loaded=true,.current=3,.playing=true};
+    kui_shell_set_cd_audio(&s,&playing);
+    assert(kui_shell_system_dirty(&s) && !s.system_draft.show_memory);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_SYSTEM);
+    playing.playing=false;kui_shell_set_cd_audio(&s,&playing);
+    assert(kui_shell_system_dirty(&s) && !s.system_draft.show_memory);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_DISCARD_SYSTEM && s.system_draft.show_memory);
     reset(KUI_SHELL_MUSIC);assert(press(KUI_SHELL_L,false)==KUI_SHELL_CD_LIST && s.page==KUI_SHELL_CD_AUDIO);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
     struct kui_cd_audio_status cd={.loaded=true,.count=2};cd.tracks[0].number=2;cd.tracks[1].number=4;

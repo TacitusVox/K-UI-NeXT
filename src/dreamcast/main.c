@@ -4895,14 +4895,14 @@ static void *worker(void *unused) {
                     mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
                     kui_music_pause();publish_music();
                 }
-                kui_cd_audio_set_volume(action==50?system_current.music_volume:
-                    system_current.music_enabled?system_current.music_volume:0);
+                /* The CD player retains its own gain across Pause/Resume.
+                 * Playing a track explicitly enables sound for this session. */
+                if(action==50) kui_cd_audio_set_volume(system_current.music_volume);
                 kui_cd_audio_run((enum kui_cd_audio_action)(action-49),cd_track_pending,NULL,kui_log,kui_cancelled);
                 struct kui_cd_audio_status result;kui_cd_audio_status_copy(&result);
                 if(action==50 && result.playing) {
-                    mutex_lock(&lock);system_current.music_enabled=true;system_pending=system_current;
-                    system_ok=true;++system_generation;mutex_unlock(&lock);
-                    /* Keep the cached PCM stream paused while enabling volume controls. */
+                    /* Publish playback only. A general settings publication would
+                     * replace edits made while browsing with X in Settings. */
                     kui_music_set_config(true,system_current.music_volume);publish_music();
                 }
                 publish_cd_audio();
@@ -5481,9 +5481,8 @@ static bool draw_shell_frame(bool force) {
     if(cd_drive_owned) {
         snprintf(music_title,sizeof(music_title),"Audio CD - Track %u",cd_audio_snapshot.current);
         snprintf(music_notice,sizeof(music_notice),"%s",cd_audio_snapshot.message);
-        view.music_enabled=system_current.music_enabled;
         view.music_playing=cd_audio_snapshot.playing;view.music_paused=cd_audio_snapshot.paused;
-        view.music_volume=system_current.music_enabled?system_current.music_volume:0;
+        if(!view.music_enabled) view.music_volume=0;
         view.music_change_pending=false;
     }
     view.drive_reset_required=drive_reset_required;
