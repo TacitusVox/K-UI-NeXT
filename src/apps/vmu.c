@@ -302,13 +302,33 @@ static bool read_save(struct session *s,const struct snapshot *snap,const uint8_
     if(vmufs_mutex_unlock()!=0) return fail(s,"Cannot unlock VMU reader");
     return ok;
 }
+static bool verify_file(struct session *s,const char *path,const uint8_t *bytes,size_t length,uint32_t expected) {
+    FIL file;FRESULT r=f_open(&file,path,FA_READ);
+    if(r!=FR_OK) return fail(s,"Cannot reopen SD backup for verification");
+    bool ok=f_size(&file)==length;
+    if(!ok) fail(s,"SD backup verification length mismatch");
+    uint8_t buffer[4096];uint32_t crc=0;size_t at=0;
+    while(ok && at<length) {
+        if(cancelled(s) || (!s->sd_source && !same_device(s))) {ok=false;break;}
+        UINT count=(UINT)(length-at>sizeof(buffer)?sizeof(buffer):length-at),got=0;
+        r=f_read(&file,buffer,count,&got);
+        if(r!=FR_OK || got!=count || memcmp(buffer,bytes+at,count)) {
+            ok=fail(s,"SD backup verification read failed or bytes differ");break;
+        }
+        crc=kui_crc32(crc,buffer,count);at+=count;
+    }
+    if(f_close(&file)!=FR_OK) ok=fail(s,"SD verification close failed");
+    if(ok && crc!=expected) ok=fail(s,"SD backup CRC32 mismatch");
+    return ok;
+}
 /* Publish only after sync, close, reopen, exact length and every-byte/CRC
- * comparison. A failure leaves only new .part files in the new backup folder.
+ * comparison. Then read the final name again before reporting success.
  * CREATE_NEW and rename prevent overwriting any existing backup. */
 static bool save_file(struct session *s,const char *path,const uint8_t *bytes,size_t length) {
     char part[KUI_DEST_PATH_CAP];int n=snprintf(part,sizeof(part),"%s.part",path);
     if(n<0 || n>=(int)sizeof(part)) return fail(s,"VMU backup path is too long");
     if(cancelled(s) || (!s->sd_source && !same_device(s))) return false;
+    uint32_t crc=kui_crc32(0,bytes,length);
     FIL file;FRESULT r=f_open(&file,part,FA_WRITE|FA_CREATE_NEW);
     if(r!=FR_OK) return fail(s,"Cannot create new SD backup file");
     bool ok=true;size_t at=0;
@@ -322,23 +342,9 @@ static bool save_file(struct session *s,const char *path,const uint8_t *bytes,si
     if(ok && f_sync(&file)!=FR_OK) ok=fail(s,"SD backup sync failed");
     if(f_close(&file)!=FR_OK) ok=fail(s,"SD backup close failed");
     if(!ok) return false;
-    r=f_open(&file,part,FA_READ);
-    if(r!=FR_OK) return fail(s,"Cannot reopen SD backup for verification");
-    if(f_size(&file)!=length) ok=fail(s,"SD backup verification length mismatch");
-    uint8_t buffer[4096];uint32_t crc=0;at=0;
-    while(ok && at<length) {
-        if(cancelled(s) || (!s->sd_source && !same_device(s))) {ok=false;break;}
-        UINT count=(UINT)(length-at>sizeof(buffer)?sizeof(buffer):length-at),got=0;
-        r=f_read(&file,buffer,count,&got);
-        if(r!=FR_OK || got!=count || memcmp(buffer,bytes+at,count)) {
-            ok=fail(s,"SD backup verification read failed or bytes differ");break;
-        }
-        crc=kui_crc32(crc,buffer,count);at+=count;
-    }
-    if(f_close(&file)!=FR_OK) ok=fail(s,"SD verification close failed");
-    if(ok && crc!=kui_crc32(0,bytes,length)) ok=fail(s,"SD backup CRC32 mismatch");
-    if(!ok || cancelled(s) || (!s->sd_source && !same_device(s))) return false;
+    if(!verify_file(s,part,bytes,length,crc) || cancelled(s) || (!s->sd_source && !same_device(s))) return false;
     if(f_rename(part,path)!=FR_OK) return fail(s,"Cannot publish verified backup file");
+    if(!verify_file(s,path,bytes,length,crc)) return false;
     if(s->log) s->log("VMU backup verified %s bytes=%u CRC32=%08" PRIx32,path+2,(unsigned)length,crc);
     return true;
 }
@@ -566,6 +572,20 @@ static bool load_metadata(struct session *s,const char *path,uint8_t entry[32],u
     if(!entry[4]) return fail(s,"Backup has no VMU filename");
     return true;
 }
+/* The staging readback alone cannot protect against a missing or damaged
+ * final path after subsequent SD writes. Use the real restore parser and
+ * compare the complete published payload before permitting a VMU change. */
+static bool verify_bundle(struct session *s,const char *path,const uint8_t entry[32],
+                          const uint8_t *data,uint32_t pinned_crc) {
+    uint8_t stored[32],proof[32];
+    size_t size=(size_t)le16(entry+24)*BLOCK_BYTES;
+    if(load_metadata(s,path,stored,proof) && !memcmp(stored,entry,32) &&
+       le32(proof+16)==pinned_crc && verify_file(s,path,data,size,pinned_crc)) return true;
+    s->out->backup_path[0]=0;
+    if(!s->out->status.stopped && !s->out->status.errors)
+        fail(s,"Final SD backup check failed. This save was not written.");
+    return false;
+}
 void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return;
@@ -789,6 +809,7 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     snprintf(metadata,sizeof(metadata),"%s/before-restore.bin",folder);
     if(!save_file(&s,metadata,(const uint8_t *)snap,2*BLOCK_BYTES+snap->directory_blocks*BLOCK_BYTES)) goto done;
     s.log("VMU restore source=%s destination=%c%u metadata backup=%s",path+2,'A'+s.port,s.unit,metadata+2);
+    if(!verify_bundle(&s,path,entry,data,le32(proof+16))) goto done;
     listed[slot].valid=false;
     if(!restore_write(&s,snap,check,entry,data,NULL)) goto done;
     out->free_blocks=check->free_blocks;
@@ -1169,22 +1190,16 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     mounted=true;
     char folder[KUI_DEST_JOB_CAP],metadata[KUI_DEST_PATH_CAP];
     if(!new_folder(&source,folder) || !publish_save(&source,folder,entry,data,index)) goto done;
-    /* Also pass the published record through the normal restore parser. A
-     * backup that the restore workflow cannot open must never permit delete. */
-    uint8_t backup_entry[32],backup_proof[32];
-    if(!load_metadata(&source,out->backup_path,backup_entry,backup_proof) ||
-       memcmp(backup_entry,entry,32) || le32(backup_proof+16)!=crc) {
-        if(!out->status.errors && !out->status.stopped) fail(&source,"Published backup is not restorable; VMU unchanged");
-        goto done;
-    }
     snprintf(metadata,sizeof(metadata),"%s/before-%s.bin",folder,copy?"copy-source":"delete");
     if(!save_file(&source,metadata,(const uint8_t *)snap,2*BLOCK_BYTES+snap->directory_blocks*BLOCK_BYTES)) goto done;
-    if(!check_snapshot(&source,snap,check)) goto done;
-    source.log("VMU %s backup=%s source=%c%u name=%s bytes=%u CRC32=%08" PRIx32,
-        copy?"copy":"delete",out->backup_path+2,'A'+source.port,source.unit,out->entries[0].name,(unsigned)length,crc);
     if(copy) {
         snprintf(metadata,sizeof(metadata),"%s/before-copy-destination.bin",folder);
         if(!save_file(&target,metadata,(const uint8_t *)destination,2*BLOCK_BYTES+destination->directory_blocks*BLOCK_BYTES)) goto done;
+    }
+    if(!verify_bundle(&source,out->backup_path,entry,data,crc) || !check_snapshot(&source,snap,check)) goto done;
+    source.log("VMU %s backup=%s source=%c%u name=%s bytes=%u CRC32=%08" PRIx32,
+        copy?"copy":"delete",out->backup_path+2,'A'+source.port,source.unit,out->entries[0].name,(unsigned)length,crc);
+    if(copy) {
         listed[destination_slot].valid=false;
         if(!restore_write(&target,destination,check,entry,data,NULL)) goto done;
         out->free_blocks=check->free_blocks;
@@ -1355,17 +1370,20 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
         status(&source,"Staging verified SD backup %u/%u; VMUs unchanged...",i+1,snap->count);
         if(!check_snapshot(&source,snap,check) || !same_device(&target) ||
            !publish_save(&source,folder,entry,data+at,i)) goto done;
-        uint8_t saved_entry[32],proof[32];
-        if(!load_metadata(&source,out->backup_path,saved_entry,proof) || memcmp(saved_entry,entry,32) || le32(proof+16)!=crc[i]) {
-            if(!out->status.errors && !out->status.stopped) fail(&source,"Staged save backup failed normal restore validation");
-            goto done;
-        }
         at+=(size_t)le16(entry+24)*BLOCK_BYTES;
     }
     char metadata[KUI_DEST_PATH_CAP];
     snprintf(metadata,sizeof(metadata),"%s/before-copy-all-source.bin",folder);
     if(!save_file(&source,metadata,(const uint8_t *)snap,2*BLOCK_BYTES+snap->directory_blocks*BLOCK_BYTES) ||
        !bulk_payloads(&source,snap,check,data,scratch,true,crc) || !check_snapshot(&target,destination,check)) goto done;
+    at=0;
+    for(unsigned i=0;i<snap->count;i++) {
+        const uint8_t *entry=snap->directory+snap->entries[i]*32;
+        char path[KUI_VMU_BACKUP_PATH_CAP];
+        if(!bulk_bundle_path(&source,folder,entry,i,path) ||
+           !verify_bundle(&source,path,entry,data+at,crc[i])) goto done;
+        at+=(size_t)le16(entry+24)*BLOCK_BYTES;
+    }
     source.log("VMU COPY ALL staged %u verified backups at %s; source=%c%u destination=%c%u",snap->count,folder+2,
         'A'+source.port,source.unit,'A'+target.port,target.unit);
     at=0;listed[destination_slot].valid=false;
@@ -1381,7 +1399,8 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
         if(!save_file(&target,metadata,(const uint8_t *)destination,2*BLOCK_BYTES+destination->directory_blocks*BLOCK_BYTES) ||
            !check_snapshot(&source,snap,check)) goto done;
         char bundle[KUI_VMU_BACKUP_PATH_CAP];
-        if(!bulk_bundle_path(&source,folder,entry,i,bundle)) goto done;
+        if(!bulk_bundle_path(&source,folder,entry,i,bundle) ||
+           !verify_bundle(&source,bundle,entry,data+at,crc[i])) goto done;
         strcpy(out->backup_path,bundle);
         if(!restore_write(&target,destination,check,entry,data+at,&out->bulk_unverified)) goto done;
         *destination=*check;verified_bytes+=bytes;out->status.done=verified_bytes;

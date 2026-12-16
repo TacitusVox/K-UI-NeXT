@@ -84,9 +84,30 @@ int __wrap_kui_vmu_image_pack(const struct kui_vmu_image_file *files,size_t coun
     return result;
 }
 #endif
+static void alter_file(const char *path);
 static void log_line(const char *format,...) {
     char line[512];va_list args;va_start(args,format);
     vsnprintf(line,sizeof(line),format,args);va_end(args);puts(line);
+    /* Damage the final SD name after .part verification, while saving the
+     * diagnostic metadata. There must be no physical commit without a
+     * complete, restorable backup after the last SD write. */
+    if(!injected && is("bulk-final-sd-after-one") && strstr(line,"before-copy-002-destination.bin")) {
+        alter_file("0:/KUI/backups/vmu/A1-0002/002_SAVE01.vms");injected=true;
+    }
+    if(!injected && is("restore-final-sd-payload") && strstr(line,"before-restore.bin")) {
+        alter_file("0:/KUI/backups/vmu/A1-0002/001_SAVE00.vms");injected=true;
+    }
+    if(!injected && strstr(line,"VMU backup verified") &&
+       (strstr(line,"before-delete.bin") || strstr(line,"before-copy-destination.bin") ||
+        strstr(line,"before-copy-all-source.bin"))) {
+        if(is("delete-final-sd-payload") || is("copy-final-sd-payload") || is("bulk-final-sd-payload")) {
+            alter_file("0:/KUI/backups/vmu/A1-0002/001_SAVE00.vms");injected=true;
+        } else if(is("delete-final-sd-proof")) {
+            alter_file("0:/KUI/backups/vmu/A1-0002/001_SAVE00.crc");injected=true;
+        } else if(is("delete-final-sd-missing")) {
+            assert(f_unlink("0:/KUI/backups/vmu/A1-0002/001_SAVE00.vms")==FR_OK);injected=true;
+        }
+    }
     if(strstr(line,"VMU block 128 read") && strstr(line,"changed:")) {
         ++recovery_changes;
         if(strstr(line,"CRC32 ") && strstr(line,"first byte 12:")) recovery_diagnostic=true;
@@ -522,6 +543,7 @@ static void test_restore(const char *mode) {
     assert(!memcmp(card[keep_first],original_card[keep_first],1024));
     if(strcmp(mode,"restore-dir-existing-corrupt")) assert(!memcmp(card[253],original_card[253],32));
     if(!strcmp(mode,"restore-remove")) assert(vmu_writes==1);
+    if(is("restore-final-sd-payload")) assert(injected && !vmu_writes && !memcmp(card,original_card,sizeof(card)));
     fault=NULL;missing=false;mount_image(&fs);verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);
 }
 static void test_managed(const char *mode) {
@@ -604,6 +626,11 @@ static void test_managed(const char *mode) {
     if(copy) {unsigned keep_first=!strcmp(mode,"copy-game")?2:0;assert(!memcmp(destination_card[keep_first],original_destination[keep_first],2*512));}
     if(!vmu_writes && strcmp(mode,"delete-changed-card") && strcmp(mode,"delete-changed-payload"))
         assert(!memcmp(card,original_card,sizeof(card)) || copy);
+    if(strstr(mode,"-final-sd-")) {
+        assert(injected && !vmu_writes && !out.backup_path[0]);
+        assert(!memcmp(card,original_card,sizeof(card)));
+        if(copy) assert(!memcmp(destination_card,original_destination,sizeof(destination_card)));
+    }
     bool backed=out.backup_path[0]!=0;char backup[KUI_VMU_BACKUP_PATH_CAP];strcpy(backup,out.backup_path);
     fault=NULL;missing=false;mount_image(&fs);verify_preserved();
     if(backed) equal_file(backup,source_data,sizeof(source_data));
@@ -698,6 +725,8 @@ static void test_bulk_copy(const char *mode) {
         !strcmp(mode,"bulk-dir-fail") || !strcmp(mode,"bulk-dir-corrupt") || !strcmp(mode,"bulk-final-corrupt") ||
         !strcmp(mode,"bulk-final-read-fail") || !strcmp(mode,"bulk-fat-fail-after-one") || !strcmp(mode,"bulk-dir-fail-after-one");
     assert(out.status.passed==success && !out.copy_ready && !out.restore_ready);
+    if(is("bulk-final-sd-payload")) assert(injected && !vmu_writes && !out.backup_path[0]);
+    if(is("bulk-final-sd-after-one")) assert(injected && vmu_writes==4 && !out.backup_path[0]);
     assert(out.bulk_total==3 && out.bulk_completed==expected_completed && out.bulk_remaining==3-expected_completed);
     assert(out.bulk_unverified==metadata_unverified && out.status.done==(uint64_t)expected_completed*1024 && out.status.total==3072);
     assert(out.status.complete==success);
@@ -725,7 +754,10 @@ static void test_bulk_copy(const char *mode) {
     }
     fault=NULL;missing=false;two_cards=true;mount_image(&fs);verify_preserved();
     /* Entire source batch is durably staged before any destination write. */
-    if(vmu_writes) {assert(bulk_staging_checked);for(unsigned i=0;i<3;i++) verify_save(i);}
+    if(vmu_writes) {
+        assert(bulk_staging_checked);
+        for(unsigned i=0;i<3;i++) if(i!=1 || strcmp(mode,"bulk-final-sd-after-one")) verify_save(i);
+    }
     assert(f_mount(NULL,"0:",0)==FR_OK);
 }
 static void test_import_publish(const char *mode) {
