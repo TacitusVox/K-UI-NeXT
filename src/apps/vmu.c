@@ -51,19 +51,28 @@ struct session {
 /* Only the existing I/O worker calls this module. Remember the view the user
  * selected, so a changed VMU cannot silently turn a selected row into another
  * save. A card with identical metadata is indistinguishable at the Maple API. */
-static struct { maple_device_t *device;uint32_t fingerprint;bool valid; } listed[8];
+static struct { maple_device_t *device;uint32_t fingerprint;unsigned page;bool valid; } listed[8];
+/* There is only one confirmation dialog. Consume its authority before doing
+ * any I/O, even for a rejected attempt. A refresh or newer physical preview
+ * supersedes an earlier one, including previews of a different operation. */
+enum physical_action { PREVIEW_NONE,PREVIEW_RESTORE,PREVIEW_MANAGED,PREVIEW_BULK };
+static enum physical_action pending_preview;
+static bool consume_preview(enum physical_action action) {
+    bool matches=pending_preview==action;
+    pending_preview=PREVIEW_NONE;
+    return matches;
+}
 static struct {
     char path[KUI_VMU_BACKUP_PATH_CAP];
     maple_device_t *device;
     uint32_t fingerprint,proof_crc;
     unsigned slot;
-    bool valid;
 } restore_preview;
 static struct {
     maple_device_t *source_device,*destination_device;
     uint32_t source_fingerprint,destination_fingerprint,payload_crc;
     unsigned source_slot,destination_slot,page,selected;
-    bool valid,copy;
+    bool copy;
 } managed_preview;
 
 static uint16_t le16(const uint8_t *p) {return (uint16_t)(p[0]|((unsigned)p[1]<<8));}
@@ -394,7 +403,9 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
     struct session s={out,log,cancel,progress,NULL,slot/2,slot%2+1,false};
     struct snapshot *snap=NULL,*check=NULL;uint8_t *data=NULL;
     bool connected=false,mounted=false,ok=false;FATFS fs;
+    pending_preview=PREVIEW_NONE;
     if(slot>=8 || action>4) {fail(&s,"Invalid VMU slot or action");goto done;}
+    if(!action) listed[slot].valid=false;
     if(cancelled(&s)) goto done;
     s.device=maple_enum_dev((int)s.port,(int)s.unit);
     if(!s.device || !s.device->valid || !(s.device->info.functions&MAPLE_FUNC_MEMCARD)) {
@@ -410,7 +421,8 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
     fill_view(&s,snap,page);
     if(!action) {
         physical_descriptions(&s,snap);
-        listed[slot].device=s.device;listed[slot].fingerprint=snap->fingerprint;listed[slot].valid=true;
+        listed[slot].device=s.device;listed[slot].fingerprint=snap->fingerprint;
+        listed[slot].page=out->page;listed[slot].valid=true;
         status(&s,"VMU %c%u: %u saves, %u free blocks",'A'+s.port,s.unit,snap->count,snap->free_blocks);
         if(!snap->count) status(&s,"VMU %c%u is empty; %u free blocks",'A'+s.port,s.unit,snap->free_blocks);
         ok=true;goto done;
@@ -592,6 +604,7 @@ static bool verify_bundle(struct session *s,const char *path,const uint8_t entry
 void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return;
+    pending_preview=PREVIEW_NONE;
     memset(out,0,sizeof(*out));out->page=page;
     struct kui_vmu_view scratch={0};struct session s={&scratch,log?log:quiet_log,cancel,progress,NULL,0,0,false};
     FATFS fs;bool connected=false,mounted=false,ok=false,root_open=false,sub_open=false;
@@ -793,9 +806,9 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     struct session s={out,log?log:quiet_log,cancel,progress,NULL,slot/2,slot%2+1,false};
     struct snapshot *snap=NULL,*check=NULL;uint8_t *data=NULL,entry[32],proof[32];
     bool connected=false,mounted=false,ok=false;FATFS fs;
-    if(!commit) restore_preview.valid=false;
+    bool previewed=consume_preview(PREVIEW_RESTORE);
     if(slot>=8 || !path || strlen(path)>=KUI_VMU_BACKUP_PATH_CAP) {fail(&s,"Invalid restore destination or backup path");goto done;}
-    if(commit && (!restore_preview.valid || restore_preview.slot!=slot || strcmp(path,restore_preview.path))) {
+    if(commit && (!previewed || restore_preview.slot!=slot || strcmp(path,restore_preview.path))) {
         fail(&s,"Preview this backup and destination before confirming restore");goto done;
     }
     if(cancelled(&s)) goto done;
@@ -818,13 +831,12 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     if(!commit) {
         memcpy(restore_preview.path,path,strlen(path)+1);restore_preview.device=s.device;
         restore_preview.fingerprint=snap->fingerprint;restore_preview.proof_crc=le32(proof+28);
-        restore_preview.slot=slot;restore_preview.valid=true;out->restore_ready=true;
+        restore_preview.slot=slot;out->restore_ready=true;
         status(&s,"Restore %s: %u blocks to %c%u? Existing saves stay.",out->entries[0].name,(unsigned)(length/BLOCK_BYTES),'A'+s.port,s.unit);
         ok=true;goto done;
     }
     bool matches=restore_preview.device==s.device && restore_preview.fingerprint==snap->fingerprint &&
         restore_preview.proof_crc==le32(proof+28);
-    restore_preview.valid=false;
     if(!matches) {fail(&s,"Backup or VMU changed since preview; preview again");goto done;}
     /* Save exact destination metadata before touching free blocks. This does
      * not claim power-fail atomicity, and is never replayed automatically. */
@@ -840,11 +852,11 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     status(&s,"Restored %s to %c%u; every byte verified",out->entries[0].name,'A'+s.port,s.unit);
     s.log("VMU restore verified name=%s bytes=%u CRC32=%08" PRIx32,out->entries[0].name,(unsigned)length,le32(proof+16));ok=true;
 done:
-    if(!ok) restore_preview.valid=false;
     free(data);free(snap);free(check);
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;out->restore_ready=false;restore_preview.valid=false;}
+    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;out->restore_ready=false;}
     if(connected) kui_sd_disconnect();
     out->status.complete=ok;out->status.passed=ok;
+    if(ok && !commit) pending_preview=PREVIEW_RESTORE;
     if(progress) progress(&out->status);
 }
 
@@ -1159,11 +1171,11 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     struct session target={out,log?log:quiet_log,cancel,progress,NULL,destination_slot/2,destination_slot%2+1,false};
     struct snapshot *snap=NULL,*check=NULL,*destination=NULL;uint8_t *data=NULL;
     bool connected=false,mounted=false,ok=false;FATFS fs;
-    if(!commit) managed_preview.valid=false;
+    bool previewed=consume_preview(PREVIEW_MANAGED);
     if(source_slot>=8 || destination_slot>=8 || (copy && source_slot==destination_slot)) {
         fail(&source,"Choose valid, different VMU source and destination slots");goto done;
     }
-    if(commit && (!managed_preview.valid || managed_preview.copy!=copy ||
+    if(commit && (!previewed || managed_preview.copy!=copy ||
        managed_preview.source_slot!=source_slot || managed_preview.destination_slot!=destination_slot ||
        managed_preview.page!=page || managed_preview.selected!=selected)) {
         fail(&source,"Preview the selected save and destination before confirming");goto done;
@@ -1173,7 +1185,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     if(!source.device || !source.device->valid || !(source.device->info.functions&MAPLE_FUNC_MEMCARD)) {
         fail(&source,"No VMU in the selected source slot");goto done;
     }
-    if(!listed[source_slot].valid || listed[source_slot].device!=source.device) {
+    if(!listed[source_slot].valid || listed[source_slot].device!=source.device || listed[source_slot].page!=page) {
         fail(&source,"Refresh the source VMU list before selecting this save");goto done;
     }
     snap=malloc(sizeof(*snap));check=malloc(sizeof(*check));
@@ -1212,7 +1224,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
         managed_preview.source_fingerprint=snap->fingerprint;
         managed_preview.destination_fingerprint=copy?destination->fingerprint:snap->fingerprint;
         managed_preview.payload_crc=crc;managed_preview.source_slot=source_slot;managed_preview.destination_slot=destination_slot;
-        managed_preview.page=page;managed_preview.selected=selected;managed_preview.copy=copy;managed_preview.valid=true;
+        managed_preview.page=page;managed_preview.selected=selected;managed_preview.copy=copy;
         out->copy_ready=copy;out->delete_ready=!copy;
         if(copy) status(&source,"Copy %s: %u blocks, %c%u to %c%u? Source stays.",out->entries[0].name,(unsigned)(length/BLOCK_BYTES),
             'A'+source.port,source.unit,'A'+target.port,target.unit);
@@ -1222,7 +1234,6 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     bool matches=managed_preview.source_device==source.device && managed_preview.source_fingerprint==snap->fingerprint &&
         managed_preview.payload_crc==crc && (!copy || (managed_preview.destination_device==target.device &&
         managed_preview.destination_fingerprint==destination->fingerprint));
-    managed_preview.valid=false;
     if(!matches) {fail(&source,"VMU or save bytes changed since preview; preview again");goto done;}
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     if(!kui_sd_connect()) {fail(&source,"Cannot connect SD; VMU managed writes require a verified backup");goto done;}
@@ -1256,14 +1267,14 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     }
     ok=true;
 done:
-    if(!ok) managed_preview.valid=false;
     free(data);free(snap);free(check);free(destination);
     if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {
-        fail(&source,"Cannot unmount SD backup filesystem");ok=false;managed_preview.valid=false;
+        fail(&source,"Cannot unmount SD backup filesystem");ok=false;
     }
     if(connected) kui_sd_disconnect();
     if(!ok) out->copy_ready=out->delete_ready=false;
     out->status.complete=ok;out->status.passed=ok;
+    if(ok && !commit) pending_preview=PREVIEW_MANAGED;
     if(progress) progress(&out->status);
 }
 void kui_vmu_delete_run(unsigned slot,unsigned page,unsigned selected,bool commit,
@@ -1284,7 +1295,6 @@ static struct {
     uint32_t payload_crc[FILES_MAX];
     uint64_t bytes;
     unsigned source_slot,destination_slot;
-    bool valid;
 } copy_all_preview;
 static bool bulk_metadata(struct session *s,const struct snapshot *snap) {
     if(!healthy_metadata(s,snap)) return false;
@@ -1343,16 +1353,15 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
     uint8_t *data=NULL,*scratch=NULL;uint32_t crc[FILES_MAX]={0};
     FATFS fs;bool connected=false,mounted=false,ok=false,preview_matches=false;
     uint64_t verified_bytes=0;char folder[KUI_DEST_JOB_CAP]={0};
-    if(!commit) copy_all_preview.valid=false;
+    bool previewed=consume_preview(PREVIEW_BULK);
     if(source_slot>=8 || destination_slot>=8 || source_slot==destination_slot) {
         fail(&source,"Choose valid, different source and destination VMUs");goto done;
     }
     if(commit) {
-        preview_matches=copy_all_preview.valid && copy_all_preview.source_slot==source_slot &&
+        preview_matches=previewed && copy_all_preview.source_slot==source_slot &&
             copy_all_preview.destination_slot==destination_slot;
         if(!preview_matches) {fail(&source,"Preview the entire batch and both VMUs before confirming");goto done;}
         out->bulk_total=out->bulk_remaining=copy_all_preview.source.count;out->status.total=copy_all_preview.bytes;
-        copy_all_preview.valid=false; /* Every confirmation is consumed, including a failed attempt. */
     }
     if(cancelled(&source)) goto done;
     source.device=maple_enum_dev((int)source.port,(int)source.unit);
@@ -1385,7 +1394,7 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
         copy_all_preview.source_device=source.device;copy_all_preview.destination_device=target.device;
         copy_all_preview.source=*snap;copy_all_preview.destination=*destination;
         memcpy(copy_all_preview.payload_crc,crc,sizeof(crc));copy_all_preview.bytes=length;
-        copy_all_preview.source_slot=source_slot;copy_all_preview.destination_slot=destination_slot;copy_all_preview.valid=true;
+        copy_all_preview.source_slot=source_slot;copy_all_preview.destination_slot=destination_slot;
         out->copy_ready=true;
         status(&source,"Copy all %u saves (%u blocks), %c%u to %c%u? Source stays.",snap->count,(unsigned)(length/BLOCK_BYTES),
             'A'+source.port,source.unit,'A'+target.port,target.unit);ok=true;goto done;
@@ -1467,5 +1476,6 @@ done:
         }
     }
     out->status.complete=out->status.passed=ok;
+    if(ok && !commit) pending_preview=PREVIEW_BULK;
     if(progress) progress(&out->status);
 }

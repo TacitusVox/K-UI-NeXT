@@ -26,13 +26,14 @@ RESTORES = ("restore-ok", "restore-game", "restore-page", "restore-uppercase", "
             "restore-duplicate", "restore-existing-tail", "restore-truncated", "restore-dir-existing-corrupt",
             "restore-game-blocked-zero", "restore-game-fragmented-prefix", "restore-game-existing", "restore-final-sd-payload",
             "restore-claim-before-data", "restore-claim-after-first-data", "restore-change-before-fat",
-            "restore-remove-before-fat", "restore-change-after-fat")
+            "restore-remove-before-fat", "restore-change-after-fat", "restore-relist")
 
 
 MANAGED = ("delete-final-sd-payload", "copy-final-sd-payload", "delete-final-sd-proof", "delete-final-sd-missing",
            "delete-source-reread-fail", "copy-source-reread-fail", "delete-source-reread-cancel",
            "delete-source-after-stage", "copy-source-after-stage",
            "delete-change-after-dir", "copy-change-before-fat",
+           "delete-second-page", "delete-relist", "copy-relist", "delete-other-page", "copy-other-page", "delete-relist-failed", "copy-new-preview",
            "delete-ok", "delete-preview-only", "delete-restore", "delete-unlisted", "delete-invalid-row", "delete-unpreviewed",
            "delete-orphan", "delete-duplicate", "delete-nameless", "delete-nul-first", "delete-invalid-protection", "delete-changed-card", "delete-changed-payload", "delete-device-change",
            "delete-sd-write-fail", "delete-sd-sync-fail", "delete-readback-fail", "delete-readback-corrupt", "delete-cancel-backup",
@@ -65,7 +66,7 @@ BULK = ("bulk-ok", "bulk-preview-only", "bulk-unpreviewed", "bulk-same-slot", "b
         "bulk-fat-fail", "bulk-fat-corrupt", "bulk-dir-fail", "bulk-dir-corrupt", "bulk-final-corrupt", "bulk-final-read-fail", "bulk-game", "bulk-empty-source", "bulk-cancel-data",
         "bulk-source-payload-change-during-stage", "bulk-destination-change-during-stage",
         "bulk-source-removed-during-stage", "bulk-destination-removed-during-stage",
-        "bulk-game-blocked-zero", "bulk-game-fragmented-prefix", "bulk-game-existing", "bulk-final-sd-payload", "bulk-final-sd-after-one", "bulk-source-after-one", "bulk-change-before-fat")
+        "bulk-game-blocked-zero", "bulk-game-fragmented-prefix", "bulk-game-existing", "bulk-final-sd-payload", "bulk-final-sd-after-one", "bulk-source-after-one", "bulk-change-before-fat", "bulk-relist", "bulk-wrong-confirmation")
 BULK_READ_ONLY = BULK[1:20] + ("bulk-changed-source", "bulk-changed-payload-last", "bulk-changed-destination", "bulk-source-device-change",
                             "bulk-destination-device-change", "bulk-source-removed-before-commit", "bulk-destination-removed-before-commit", "bulk-cancel-start", "bulk-empty-source",
                             "bulk-game-blocked-zero", "bulk-game-fragmented-prefix", "bulk-game-existing")

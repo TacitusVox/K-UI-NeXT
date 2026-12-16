@@ -546,6 +546,10 @@ static void test_restore(const char *mode) {
     }
     assert(out.status.passed && out.restore_ready && out.status.total==1024 && !vmu_writes);
     if(renamed) return;
+    if(!strcmp(mode,"restore-relist")) {
+        kui_vmu_backups_run(0,&list,log_line,cancelled,progress);
+        assert(list.status.passed);
+    }
     if(!strcmp(mode,"restore-changed-card")) card[255][48]^=1;
     if(!strcmp(mode,"restore-changed-source")) {
         mount_image(&fs);alter_file(path);assert(f_mount(NULL,"0:",0)==FR_OK);
@@ -589,12 +593,24 @@ static void test_restore(const char *mode) {
         assert(injected && vmu_writes==3 && strstr(out.status.message,"unverified"));
         assert(!memcmp(card[253],original_card[253],512));
     }
+    if(is("restore-relist")) assert(!vmu_writes && !memcmp(card,original_card,sizeof(card)));
     if(is("restore-final-sd-payload")) assert(injected && !vmu_writes && !memcmp(card,original_card,sizeof(card)));
     fault=NULL;missing=false;mount_image(&fs);verify_preserved();assert(f_mount(NULL,"0:",0)==FR_OK);
 }
 static void test_managed(const char *mode) {
     bool copy=!strncmp(mode,"copy-",5);FATFS fs;struct kui_vmu_view out;
     uint8_t source_data[1024],source_entry[32];
+    if(!strcmp(mode,"delete-second-page")) {
+        memcpy(original_card,card,sizeof(card));
+        kui_vmu_app_run(0,0,1,0,&out,log_line,cancelled,progress);assert(out.status.passed && out.page==1);
+        kui_vmu_delete_run(0,1,0,false,&out,log_line,cancelled,progress);assert(out.status.passed && out.delete_ready);
+        kui_vmu_delete_run(0,1,0,true,&out,log_line,cancelled,progress);assert(out.status.passed && !out.delete_ready);
+        memset(original_card[253]+8*32,0,32);
+        put16(original_card[254]+16*2,0xfffc);put16(original_card[254]+17*2,0xfffc);
+        assert(vmu_writes==2 && !memcmp(card,original_card,sizeof(card)));
+        mount_image(&fs);equal_file(out.backup_path,original_card[16],1024);
+        assert(f_mount(NULL,"0:",0)==FR_OK);return;
+    }
     bool game=!strncmp(mode,"copy-game",9);
     if(game) {card[253][0]=0xcc;put16(card[253]+26,1);}
     memcpy(source_data,card[0],sizeof(source_data));memcpy(source_entry,card[253],32);
@@ -621,9 +637,15 @@ static void test_managed(const char *mode) {
     bool no_preview=!strcmp(mode,"delete-unpreviewed") || !strcmp(mode,"copy-unpreviewed");
     unsigned selected=!strcmp(mode,"delete-invalid-row")?8:0;
     unsigned target=!strcmp(mode,"copy-same-slot")?0:1;
-    if(copy) kui_vmu_copy_run(0,0,selected,target,no_preview,&out,log_line,cancelled,progress);
-    else kui_vmu_delete_run(0,0,selected,no_preview,&out,log_line,cancelled,progress);
-    bool preview_fail=no_preview || !strcmp(mode,"delete-unlisted") || !strcmp(mode,"delete-invalid-row") ||
+    if(!strcmp(mode,"delete-relist-failed")) {
+        fault="vmu-read-fail";
+        kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);
+        assert(!out.status.passed);fault=NULL;
+    }
+    unsigned page=!strcmp(mode,"delete-other-page") || !strcmp(mode,"copy-other-page")?1:0;
+    if(copy) kui_vmu_copy_run(0,page,selected,target,no_preview,&out,log_line,cancelled,progress);
+    else kui_vmu_delete_run(0,page,selected,no_preview,&out,log_line,cancelled,progress);
+    bool preview_fail=no_preview || page || !strcmp(mode,"delete-relist-failed") || !strcmp(mode,"delete-unlisted") || !strcmp(mode,"delete-invalid-row") ||
         !strcmp(mode,"delete-orphan") || !strcmp(mode,"delete-duplicate") || !strcmp(mode,"delete-nameless") ||
         !strcmp(mode,"delete-invalid-protection") || !strcmp(mode,"delete-nul-first") || !strcmp(mode,"copy-existing") ||
         !strcmp(mode,"copy-orphan") || !strcmp(mode,"copy-same-slot") ||
@@ -638,6 +660,12 @@ static void test_managed(const char *mode) {
     if(!strcmp(mode,"delete-preview-only") || !strcmp(mode,"copy-preview-only")) return;
     if(!strcmp(mode,"delete-changed-card") || !strcmp(mode,"copy-changed-source")) card[255][48]^=1;
     if(!strcmp(mode,"delete-changed-payload") || !strcmp(mode,"copy-changed-payload")) card[0][19]^=1;
+    if(!strcmp(mode,"delete-relist") || !strcmp(mode,"copy-relist")) {
+        kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
+    }
+    if(!strcmp(mode,"copy-new-preview")) {
+        kui_vmu_copy_all_run(0,1,false,&out,log_line,cancelled,progress);assert(out.status.passed && out.copy_ready);
+    }
     if(!strcmp(mode,"delete-device-change")) active=1;
     if(!strcmp(mode,"copy-changed-destination")) destination_card[255][48]^=1;
     if(!strcmp(mode,"copy-removed-destination")) two_cards=false;
@@ -666,6 +694,7 @@ static void test_managed(const char *mode) {
     /* No source payload is ever erased; no unrelated payload/metadata is
      * intentionally changed. Injected physical directory corruption is an
      * explicit unverified outcome, not a rollback promise. */
+    if(is("delete-relist") || is("copy-relist") || is("copy-new-preview")) assert(!vmu_writes && !connects);
     if(is("delete-change-after-dir"))
         assert(injected && vmu_writes==1 && card[254][198*2]==0xfa && card[254][0]==1);
     if(is("copy-change-before-fat"))
@@ -776,6 +805,18 @@ static void test_bulk_copy(const char *mode) {
     assert(out.status.passed && out.copy_ready && out.bulk_total==3 && !out.bulk_completed && out.bulk_remaining==3);
     assert(!out.bulk_unverified && out.status.total==3072 && !out.status.done);
     if(!strcmp(mode,"bulk-preview-only")) return;
+    if(!strcmp(mode,"bulk-relist") || !strcmp(mode,"bulk-wrong-confirmation")) {
+        if(!strcmp(mode,"bulk-relist")) {
+            kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
+        } else {
+            kui_vmu_copy_all_run(0,2,true,&out,log_line,cancelled,progress);
+            assert(!out.status.passed && out.status.errors);
+        }
+        kui_vmu_copy_all_run(0,1,true,&out,log_line,cancelled,progress);
+        assert(!out.status.passed && out.status.errors && !out.copy_ready && !vmu_writes && !connects);
+        assert(!memcmp(card,original_card,sizeof(card)) && !memcmp(destination_card,original_destination,sizeof(destination_card)));
+        return;
+    }
     if(!strcmp(mode,"bulk-changed-source")) card[255][48]^=1;
     if(!strcmp(mode,"bulk-changed-payload-last")) card[4][19]^=1;
     if(!strcmp(mode,"bulk-changed-destination")) destination_card[255][48]^=1;
