@@ -4998,6 +4998,56 @@ static void files_select(const char *name) {
         if(!strcmp(s.files_listing.entries[i].name,name)) {s.files_selected=i;return;}
     assert(!"row missing");
 }
+/* Check the actual glyphs against the fill, not only the palette callback.
+ * Both ends of RGB565 are legal, including a selected fill equal to PANEL. */
+static void contrasting_glyphs(unsigned x,unsigned y,unsigned right,uint16_t fill) {
+    unsigned ink=0;
+    for(unsigned py=y;py<y+16;py++)for(unsigned px=x;px<right;px++)
+        if(pixels[1+py*640+px]!=fill)ink++;
+    if(ink<10)fprintf(stderr,"Missing selected text at %u,%u on page %u\n",x,y,s.page);
+    assert(ink>=10);
+}
+static void selection_text_rendering(void) {
+    for(unsigned light=0;light<2;light++) {
+        uint32_t bg=light?0xffffff:0;
+        uint16_t fill=kui_theme_rgb565(bg);
+        struct kui_theme_settings choice;
+        kui_theme_settings_default(&choice);
+        choice.override_mask=(1u<<KUI_THEME_COLOR_COUNT)-1;
+        choice.palette.colors[KUI_THEME_SELECTION]=choice.palette.colors[KUI_THEME_PANEL]=bg;
+        choice.palette.colors[KUI_THEME_TEXT]=choice.palette.colors[KUI_THEME_MUTED]=bg;
+        choice.palette.colors[KUI_THEME_SELECTION_TEXT]=bg^0xffffffu;
+        assert(kui_theme_settings_valid(&choice));
+        struct kui_shell_view view={.theme_palette=&choice.palette};
+        reset(KUI_SHELL_HOME);render(&view);
+        contrasting_glyphs(80,120,220,fill);
+        /* The neighboring unfocused row must not inherit the selected ink. */
+        for(unsigned y=153;y<169;y++)for(unsigned x=80;x<220;x++)assert(pixels[1+y*640+x]==fill);
+        reset(KUI_SHELL_DISC_TOOLS);render(&view);
+        contrasting_glyphs(48,171,230,fill);contrasting_glyphs(48,193,380,fill);
+        reset(KUI_SHELL_VMU);s.vmu.count=s.vmu.total=1;strcpy(s.vmu.entries[0].name,"Save");
+        s.vmu.entries[0].bytes=512;render(&view);
+        contrasting_glyphs(52,197,212,fill);contrasting_glyphs(492,197,580,fill);
+        reset(KUI_SHELL_FILES);files_root();files_select("cover.png");render(&view);
+        contrasting_glyphs(100,281,350,fill);contrasting_glyphs(500,281,580,fill);
+        reset(KUI_SHELL_THEME_COLORS);s.theme_draft=choice;render(&view);
+        contrasting_glyphs(384,258,560,fill);
+        unsigned layouts[]={KUI_GAMES_VIEW_LIST,KUI_GAMES_VIEW_FLOW,KUI_GAMES_VIEW_GALLERY,KUI_GAMES_VIEW_COMPACT};
+        for(unsigned i=0;i<4;i++) {
+            reset(KUI_SHELL_GAMES);s.games_view=layouts[i];games_page(1,false,layouts[i]);
+            s.games_listing.entries[0].directory=true;render(&view);
+            contrasting_glyphs(48,109,205,fill);
+            if(layouts[i]==KUI_GAMES_VIEW_COMPACT) {
+                contrasting_glyphs(102,168,300,fill);contrasting_glyphs(102,190,300,fill);
+            } else if(layouts[i]==KUI_GAMES_VIEW_GALLERY)contrasting_glyphs(54,258,156,fill);
+            else {
+                unsigned y=layouts[i]==KUI_GAMES_VIEW_FLOW?163:166;
+                contrasting_glyphs(44,y,350,fill);contrasting_glyphs(378,y,412,fill);
+            }
+        }
+    }
+}
+
 static void files_controls(void) {
     reset(KUI_SHELL_HOME);s.home_selected=home_index(KUI_SHELL_FILES);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_FILES_LIST && s.page==KUI_SHELL_FILES);
@@ -7750,7 +7800,7 @@ int main(int argc,char **argv) {
     vmu_collection_copy_controls();vmu_collection_controls();vmu_collection_rendering();
     games_remembered_selection(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_report_controls(); games_navigation_steps(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
-    games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
+    selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }
     storage_test_controls();storage_test_rendering();
     launcher_and_confirmation(); operation_lock_and_stop(); settings_transaction(); ripper_export_rendering();

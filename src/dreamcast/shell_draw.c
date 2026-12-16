@@ -17,12 +17,17 @@
  * legacy UI framework. Artwork and font masks are embedded: no device I/O,
  * decoding or allocation while the capture worker is active. */
 struct paint { uint16_t *fb; kui_shell_text_fn text; void *ctx; bool crisp,clip;
-    unsigned clip_top,clip_bottom;uint16_t colors[KUI_THEME_COLOR_COUNT]; };
+    unsigned clip_top,clip_bottom;uint16_t colors[KUI_THEME_COLOR_COUNT];
+    bool custom_ink;
+    struct { unsigned left,top,right,bottom; } focus;
+};
 /* Keep every drawing helper on the same published palette, without mutable
  * global state or repeated color conversion at each text/panel operation. */
 #define NAVY (p->colors[KUI_THEME_BACKGROUND])
 #define PANEL (p->colors[KUI_THEME_PANEL])
-#define SELECTED (p->colors[KUI_THEME_SELECTION])
+/* A panel role outside RGB565. A theme may give selected and ordinary
+ * panels the very same fill, so testing the converted color is ambiguous. */
+#define SELECTED 0x10000u
 #define EDGE (p->colors[KUI_THEME_EDGE])
 #define WHITE (p->colors[KUI_THEME_TEXT])
 #define MUTED (p->colors[KUI_THEME_MUTED])
@@ -33,9 +38,15 @@ struct paint { uint16_t *fb; kui_shell_text_fn text; void *ctx; bool crisp,clip;
 #define SELECTION_TEXT (p->colors[KUI_THEME_SELECTION_TEXT])
 static void paint_palette(struct paint *p,const struct kui_shell_view *v) {
     struct kui_theme_palette fallback;
-    if(!v->theme_palette)kui_theme_palette_default(&fallback);
+    kui_theme_palette_default(&fallback);
     const struct kui_theme_palette *palette=v->theme_palette?v->theme_palette:&fallback;
     for(unsigned i=0;i<KUI_THEME_COLOR_COUNT;i++)p->colors[i]=kui_theme_rgb565(palette->colors[i]);
+    /* Preserve the original and factory palettes' existing accent/detail ink. */
+    if(memcmp(palette,&fallback,sizeof(fallback))) {
+        struct kui_theme_settings factory;
+        kui_theme_settings_default(&factory);
+        p->custom_ink=memcmp(palette,&factory.palette,sizeof(factory.palette))!=0;
+    }
 }
 static void path_words(struct paint *,unsigned,unsigned,unsigned,uint16_t,const char *);
 static void centred(struct paint *,unsigned,unsigned,unsigned,uint16_t,const char *);
@@ -94,6 +105,11 @@ static void words(struct paint *p, unsigned x, unsigned y,
         n=ellipsis_at;memcpy(clipped+n,"...",3);n+=3;
     }
     clipped[n]=0;
+    /* Row panels precede their labels and values. In Flow the highlight
+     * moves separately from the cursor, so follow the actual painted row. */
+    unsigned mid=y+(large?KUI_SHELL_FONT_LARGE_HEIGHT:KUI_SHELL_FONT_SMALL_HEIGHT)/2;
+    if(x<p->focus.right && x>=p->focus.left && mid>=p->focus.top && mid<p->focus.bottom)
+        color=SELECTION_TEXT;
     if(p->crisp) kui_shell_font_draw_crisp(p->fb,(int)x,(int)y,color,clipped,large);
     else if(p->clip)kui_shell_font_draw_clipped(p->fb,(int)x,(int)y,color,clipped,large,(int)p->clip_top,(int)p->clip_bottom);
     else kui_shell_font_draw(p->fb,(int)x,(int)y,color,clipped,large);
@@ -110,7 +126,11 @@ static void rule(struct paint *p, unsigned y) {
     box(p,32,y,576,2,EDGE);
 }
 static void panel(struct paint *p, unsigned x, unsigned y,
-        unsigned w, unsigned h, uint16_t color) {
+        unsigned w, unsigned h, unsigned fill) {
+    uint16_t color=fill==SELECTED?p->colors[KUI_THEME_SELECTION]:(uint16_t)fill;
+    if(fill==SELECTED && p->custom_ink) {
+        p->focus.left=x;p->focus.top=y;p->focus.right=x+w;p->focus.bottom=y+h;
+    }
     /* Six-pixel corners remain legible on the console's interlaced output. */
     box(p,x+4,y,w-8,1,color); box(p,x+2,y+1,w-4,2,color);
     box(p,x+1,y+3,w-2,2,color); box(p,x,y+5,w,h-10,color);
@@ -4294,6 +4314,7 @@ void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *s,
     case KUI_SHELL_FTP: ftp_page(&p,v); break;
     case KUI_SHELL_WIFI: wifi_page(&p,s,v); break;
     }
+    p.focus.right=0; /* New layer. Dialogs have their own selection. */
     footer(&p,s,v);
     if(s->confirm_new || s->confirm_quick_resume) confirmation(&p,s,s->confirm_quick_resume);
     if(s->confirm_gd_boot) gd_boot_confirmation(&p);
