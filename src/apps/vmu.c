@@ -7,6 +7,7 @@
 #include "kui/apps.h"
 #include "kui/destination.h"
 #include "kui/vmu_read_bounded.h"
+#include "kui/vmu_import.h"
 #include "kui/hash.h"
 #include "kui/vmu_collection.h"
 #include "kui/vmu_library.h"
@@ -894,8 +895,8 @@ static bool publish_save(struct session *s,const char *folder,const uint8_t entr
     if(!save_file(s,path,proof,sizeof(proof))) return false;
     strcpy(s->out->backup_path,backup);return true;
 }
-bool kui_vmu_import_publish(const uint8_t entry[32],const uint8_t *data,size_t length,
-    struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+bool kui_vmu_import_publish_record(const uint8_t entry[32],const uint8_t *data,size_t length,
+    const char *record,struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return false;
     memset(out,0,sizeof(*out));
     struct session s={out,log?log:quiet_log,cancel,progress,NULL,0,1,true};
@@ -911,17 +912,35 @@ bool kui_vmu_import_publish(const uint8_t entry[32],const uint8_t *data,size_t l
     out->status.total=length;out->count=out->total=1;
     display_name(out->entries[0].name,entry);out->entries[0].bytes=(uint32_t)length;
     if(cancelled(&s)) goto done;
-    char folder[KUI_DEST_JOB_CAP];
+    char folder[KUI_DEST_JOB_CAP],sidecar[KUI_DEST_PATH_CAP];
+    uint32_t payload_crc=kui_crc32(0,data,length),record_crc=0;
+    size_t record_length=record?strlen(record):0;
     if(!new_folder(&s,folder) || !publish_save(&s,folder,entry,data,0)) goto done;
+    if(record) {
+        record_crc=kui_crc32(0,record,record_length);
+        snprintf(sidecar,sizeof(sidecar),"%s/import.txt",folder);
+        if(!save_file(&s,sidecar,(const uint8_t *)record,record_length)) goto done;
+    }
+    if(!verify_bundle(&s,out->backup_path,entry,data,payload_crc)) goto done;
     static const uint8_t note[]="K-UI imported VMU save staged as verified .vms + .dir + .crc.\n"
         "No physical VMU was read or written. Restore is a separate preview/confirmation.\n";
     char marker[KUI_DEST_PATH_CAP];snprintf(marker,sizeof(marker),"%s/complete.txt",folder);
     if(!save_file(&s,marker,note,sizeof(note)-1)) goto done;
+    /* The last two directory updates can affect earlier final names. Check
+     * the entire published set after every write, including the marker. */
+    if(record && !verify_file(&s,sidecar,(const uint8_t *)record,record_length,record_crc)) goto done;
+    if(!verify_bundle(&s,out->backup_path,entry,data,payload_crc)) goto done;
     out->status.done=length;status(&s,"Imported save verified on SD; restore separately");ok=true;
 done:
+    if(!ok) out->backup_path[0]=0;
     out->status.complete=out->status.passed=ok;
     if(progress) progress(&out->status);
     return ok;
+}
+
+bool kui_vmu_import_publish(const uint8_t entry[32],const uint8_t *data,size_t length,
+    struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    return kui_vmu_import_publish_record(entry,data,length,NULL,out,log,cancel,progress);
 }
 
 /* Remove the directory entry before freeing the chain. A failed/torn FAT write

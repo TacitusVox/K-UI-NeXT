@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/vmu_import.h"
+#include "kui/vmu_library.h"
 #include "kui/files.h"
 #include "kui/hash.h"
 #include "platform.h"
@@ -66,28 +67,14 @@ static void describe(struct session *s,enum kui_vmu_save_format format,const str
     snprintf(out->status.lines[7],KUI_APP_LINE_CAP,"Confirm creates a new .vms/.dir/.crc bundle on SD");
     snprintf(out->status.lines[8],KUI_APP_LINE_CAP,"No physical VMU is accessed; restore is a separate action");
 }
-/* Persist how external metadata was obtained, alongside (and separate from)
- * the restore proof. CREATE_NEW plus exact readback prevents overwrites. */
-static bool provenance(struct session *s,const char *source,const char *companion,const uint8_t digest[32],const struct kui_vmu_save_info *info){
-    char part[KUI_VMU_BACKUP_PATH_CAP],final[KUI_VMU_BACKUP_PATH_CAP],text[2048],check[2048],hex[65];
-    const char *slash=strrchr(s->out->backup_path,'/');if(!slash)return fail(s,"Imported bundle path is invalid");
-    size_t folder=(size_t)(slash-s->out->backup_path);
-    int n=snprintf(part,sizeof(part),"%.*s/import.part",(int)folder,s->out->backup_path);
-    int m=snprintf(final,sizeof(final),"%.*s/import.txt",(int)folder,s->out->backup_path);
-    if(n<0||m<0||(size_t)n>=sizeof(part)||(size_t)m>=sizeof(final))return fail(s,"Import provenance path is too long");
+/* Assemble the provenance before any staging so that one publisher can
+ * verify the complete set of final files and report success only once. */
+static bool provenance(struct session *s,const char *source,const char *companion,const uint8_t digest[32],
+                       const struct kui_vmu_save_info *info,char *text,size_t cap){
+    char hex[65];
     kui_hex(digest,32,hex);
-    n=snprintf(text,sizeof(text),"K-UI external VMU save import\nSource: %s\nCompanion: %s\nInput snapshot SHA256: %s\nThe snapshot hashes normalized paths, exact lengths and original input bytes.\nVMU filename: %s\nTimestamp: %s\nNo physical VMU was accessed. Restore is a separate preview and confirmation.\n",source,companion&&companion[0]?companion:"none",hex,info->name_from_filename?"reconstructed from the explicit SD filename stem":"preserved from external metadata",info->timestamp_known?"preserved from external metadata":info->name_from_filename?"unknown; all-zero timestamp reconstructed":"unknown; external all-zero timestamp preserved");
-    if(n<0||(size_t)n>=sizeof(text))return fail(s,"Import provenance record is too long");
-    FIL file;if(f_open(&file,part,FA_WRITE|FA_CREATE_NEW)!=FR_OK)return fail(s,"Bundle is verified, but provenance cannot be created");
-    UINT written=0;bool ok=true;
-    if(f_write(&file,text,(UINT)n,&written)!=FR_OK||written!=(UINT)n||f_sync(&file)!=FR_OK)ok=fail(s,"Bundle is verified, but provenance write failed");
-    if(f_close(&file)!=FR_OK)ok=fail(s,"Cannot close import provenance");
-    if(!ok)return false;
-    if(f_open(&file,part,FA_READ)!=FR_OK)return fail(s,"Cannot verify import provenance");
-    UINT got=0;if(f_size(&file)!=(FSIZE_t)n||f_read(&file,check,(UINT)n,&got)!=FR_OK||got!=(UINT)n||memcmp(text,check,(size_t)n))ok=fail(s,"Import provenance readback differs");
-    if(f_close(&file)!=FR_OK)ok=fail(s,"Cannot close import provenance verification");
-    if(!ok)return false;
-    if(f_rename(part,final)!=FR_OK)return fail(s,"Cannot publish verified import provenance");
+    int n=snprintf(text,cap,"K-UI external VMU save import\nSource: %s\nCompanion: %s\nInput snapshot SHA256: %s\nThe snapshot hashes normalized paths, exact lengths and original input bytes.\nVMU filename: %s\nTimestamp: %s\nNo physical VMU was accessed. Restore is a separate preview and confirmation.\n",source,companion&&companion[0]?companion:"none",hex,info->name_from_filename?"reconstructed from the explicit SD filename stem":"preserved from external metadata",info->timestamp_known?"preserved from external metadata":info->name_from_filename?"unknown; all-zero timestamp reconstructed":"unknown; external all-zero timestamp preserved");
+    if(n<0||(size_t)n>=cap)return fail(s,"Import provenance record is too long");
     return true;
 }
 void kui_vmu_import_run(const char *path,bool commit,struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress){
@@ -128,10 +115,13 @@ void kui_vmu_import_run(const char *path,bool commit,struct kui_vmu_view *out,ku
     pinned.valid=false;if(stopped(&s))goto done;
     /* calloc supplies only the missing allocation padding; all actual bytes,
      * including existing padding and meaningful metadata, remain unchanged. */
-    struct kui_vmu_view published;
-    if(!kui_vmu_import_publish(info.entry,input+info.payload_offset,info.padded_bytes,&published,s.log,cancel,progress)){out->status=published.status;memcpy(out->backup_path,published.backup_path,sizeof(out->backup_path));goto done;}
+    struct kui_vmu_view published;char record[2048];
+    if(!provenance(&s,source,companion,digest,&info,record,sizeof(record)))goto done;
+    if(!kui_vmu_import_publish_record(info.entry,input+info.payload_offset,info.padded_bytes,record,
+                                      &published,s.log,cancel,progress)){
+        out->status=published.status;goto done;
+    }
     memcpy(out->backup_path,published.backup_path,sizeof(out->backup_path));
-    if(!provenance(&s,source,companion,digest,&info))goto done;
     out->status.done=out->status.total=info.padded_bytes;
     notify(&s,"Import staged as a verified SD bundle; restore separately when ready");ok=true;
 done:

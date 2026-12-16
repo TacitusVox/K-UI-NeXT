@@ -18,6 +18,7 @@ def main():
     cases = ("vms", "padded", "vmi", "vmi-game", "dci", "dci-game", "dci-ignored-first", "uppercase", "metadata-highbit",
              "qualified", "deep", "preview-only", "bad-crc", "long-name", "missing-companion",
              "source-change", "vmi-change", "path-change", "no-preview", "unsafe", "other-drive",
+             "final-payload", "final-entry", "final-proof", "final-provenance",
              "media-fail", "cancel-before", "cancel-during")
     readonly = ("preview-only", "bad-crc", "long-name", "missing-companion", "path-change", "no-preview",
                 "unsafe", "other-drive", "media-fail", "cancel-before", "cancel-during")

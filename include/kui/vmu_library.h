@@ -63,4 +63,8 @@ int kui_vmu_library_delete_commit(const struct kui_vmu_delete_preview *preview,
     const struct kui_vmu_game_candidates_storage *storage,kui_log_fn log,kui_cancel_fn cancel);
 int kui_vmu_library_describe(const char *path,const uint8_t expected_identity[16],
     struct kui_vmu_backup_entry *out,kui_log_fn log,kui_cancel_fn cancel);
+/* The caller holds a mounted SD volume. Include import.txt in the same
+ * publication and final verification as the restorable bundle. */
+bool kui_vmu_import_publish_record(const uint8_t entry[32],const uint8_t *data,size_t length,
+    const char *record,struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress);
 #endif

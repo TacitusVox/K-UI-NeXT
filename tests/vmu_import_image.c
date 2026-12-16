@@ -66,6 +66,26 @@ static void fixture(void){
 }
 static void source_digest(uint8_t digest[32]){char local[KUI_FILES_PATH_CAP+2];struct kui_sha256 hash;kui_sha256_init(&hash);const char *paths_to_hash[]={selected,resource};for(unsigned i=0;i<(strstr(selected,".vmi")&&!is("missing-companion")?2u:1u);i++){snprintf(local,sizeof(local),"0:%s",paths_to_hash[i]);FIL file;assert(f_open(&file,local,FA_READ)==FR_OK);uint8_t bytes[4096];for(;;){UINT got;assert(f_read(&file,bytes,sizeof(bytes),&got)==FR_OK);kui_sha256_update(&hash,bytes,got);if(got<sizeof(bytes))break;}assert(f_close(&file)==FR_OK);}kui_sha256_digest(&hash,digest);}
 static void change(const char *path){char local[KUI_FILES_PATH_CAP+2];snprintf(local,sizeof(local),"0:%s",path);FIL file;assert(f_open(&file,local,FA_WRITE)==FR_OK);assert(f_lseek(&file,is("vmi-change")?4:640)==FR_OK);UINT written;uint8_t b=0xea;assert(f_write(&file,&b,1,&written)==FR_OK&&written==1);assert(f_close(&file)==FR_OK);}
+/* Exercise the real rename first, then change one published file after
+ * the provenance write. No source file or synthetic Maple card is altered. */
+static bool sidecar_changed;
+FRESULT __real_f_rename(const TCHAR *old,const TCHAR *path);
+FRESULT __wrap_f_rename(const TCHAR *old,const TCHAR *path){
+    FRESULT result=__real_f_rename(old,path);
+    if(result==FR_OK&&!strncmp(mode,"final-",6)&&strstr(path,"/import.txt")){
+        char victim[KUI_VMU_BACKUP_PATH_CAP];
+        assert(!sidecar_changed&&strlen(path)<sizeof(victim));strcpy(victim,path);
+        char *leaf=strrchr(victim,'/');assert(leaf);
+        if(!is("final-provenance"))
+            strcpy(leaf+1,is("final-payload")?"001_SAVE.vms":is("final-entry")?"001_SAVE.dir":"001_SAVE.crc");
+        FIL file;UINT count;uint8_t byte;
+        assert(f_open(&file,victim,FA_READ|FA_WRITE)==FR_OK);
+        assert(f_read(&file,&byte,1,&count)==FR_OK&&count==1);byte^=1;
+        assert(f_lseek(&file,0)==FR_OK&&f_write(&file,&byte,1,&count)==FR_OK&&count==1);
+        assert(f_close(&file)==FR_OK);sidecar_changed=true;
+    }
+    return result;
+}
 static void verify_bundle(const char *path){char record[KUI_VMU_BACKUP_PATH_CAP];strcpy(record,path);char *last=strrchr(record,'/');assert(last);strcpy(last+1,"import.txt");FIL note;assert(f_open(&note,record,FA_READ)==FR_OK);uint8_t report[2048];UINT report_got=0;assert(f_read(&note,report,sizeof(report)-1,&report_got)==FR_OK);report[report_got]=0;assert(strstr((char *)report,"Input snapshot SHA256:")&&strstr((char *)report,selected));assert(f_close(&note)==FR_OK);char peer[KUI_VMU_BACKUP_PATH_CAP];strcpy(peer,path);char *dot=strrchr(peer,'.');assert(dot);strcpy(dot,".dir");FIL file;assert(f_open(&file,peer,FA_READ)==FR_OK);UINT got;assert(f_read(&file,entry,32,&got)==FR_OK&&got==32);assert(f_close(&file)==FR_OK);assert(entry[0]==(game?0xcc:0x33));if(is("dci-ignored-first"))assert(entry[2]==0xff&&entry[3]==0xff);if(is("metadata-highbit"))assert(entry[4]==0x82&&entry[5]==0xa0);else assert(!memcmp(entry+4,strstr(selected,".vmi")||strstr(selected,".dci")?"ORIGINAL":"SAVE",strstr(selected,".vmi")||strstr(selected,".dci")?8:4));assert(f_open(&file,path,FA_READ)==FR_OK);assert(f_size(&file)==padded);uint8_t bytes[2048];assert(f_read(&file,bytes,(UINT)padded,&got)==FR_OK&&got==padded);assert(f_close(&file)==FR_OK);assert(!memcmp(bytes,expected,source_bytes));if(!is("padded")&&!strstr(selected,".dci")&&!game)for(size_t i=source_bytes;i<padded;i++)assert(!bytes[i]);else assert(!memcmp(bytes,expected,padded));
     restore_phase=true;memset(card,0,sizeof(card));memset(card[255],0x55,16);put16(card[255]+70,254);put16(card[255]+72,1);put16(card[255]+74,253);put16(card[255]+76,13);put16(card[255]+80,200);for(unsigned i=0;i<256;i++)put16(card[254]+i*2,0xfffc);
     struct kui_vmu_view restored;kui_vmu_restore_run(path,0,false,&restored,logline,NULL,NULL);assert(restored.status.passed&&restored.restore_ready);restore_phase=false;
@@ -84,8 +104,19 @@ int main(int argc,char **argv){
         if(is("source-change")||is("vmi-change")){assert(kui_mount(&fs,logline));change(is("vmi-change")?selected:selected);source_digest(before);assert(f_mount(NULL,"0:",0)==FR_OK);}
         const char *commit_path=is("path-change")?"/imports/OTHER.vms":path;
         writes=0;kui_vmu_import_run(commit_path,true,&out,logline,cancel,NULL);assert(!vmucalls&&!connects&&!out.import_ready);
-        bool changed=is("source-change")||is("vmi-change")||is("path-change");assert(out.status.passed==!changed);
-        if(changed)assert(!writes);else{assert(writes&&out.backup_path[0]);char first[KUI_VMU_BACKUP_PATH_CAP];strcpy(first,out.backup_path);assert(kui_mount(&fs,logline));verify_bundle(first);assert(f_mount(NULL,"0:",0)==FR_OK);vmucalls=0;kui_vmu_import_run(path,true,&out,logline,cancel,NULL);assert(!out.status.passed);}
+        bool changed=is("source-change")||is("vmi-change")||is("path-change");
+        bool damaged=!strncmp(mode,"final-",6);
+        assert(out.status.passed==(!changed&&!damaged));
+        if(damaged){
+            assert(sidecar_changed&&writes&&out.status.errors&&!out.backup_path[0]);
+            writes=0;kui_vmu_import_run(path,true,&out,logline,cancel,NULL);
+            assert(!out.status.passed&&!writes&&!vmucalls&&!connects);
+        }else if(changed)assert(!writes);
+        else{
+            assert(writes&&out.backup_path[0]);char first[KUI_VMU_BACKUP_PATH_CAP];strcpy(first,out.backup_path);
+            assert(kui_mount(&fs,logline));verify_bundle(first);assert(f_mount(NULL,"0:",0)==FR_OK);
+            vmucalls=0;kui_vmu_import_run(path,true,&out,logline,cancel,NULL);assert(!out.status.passed);
+        }
     }
     inject_reads=false;kui_media_set(&media);assert(kui_mount(&fs,logline));source_digest(after);assert(!memcmp(before,after,32));
 done:
