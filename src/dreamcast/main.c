@@ -189,6 +189,7 @@ static struct kui_system_settings system_current, system_pending;
 static unsigned system_generation;
 static bool system_ok, system_loaded;
 static char system_note[128];
+static enum kui_system_feedback system_feedback;
 static bool video_preview, video_awaiting_save, safe_video_boot, video_prior_safe;
 static unsigned video_prior_mode;
 static uint64_t video_deadline;
@@ -1061,9 +1062,10 @@ static void system_operation(bool save) {
     mutex_lock(&lock);
     if(ok) {system_current=value;system_loaded=true;}
     system_ok=ok;++system_generation;
+    system_feedback=ok?KUI_SYSTEM_CONFIRMED:save?KUI_SYSTEM_SAVE_FAILED:KUI_SYSTEM_LOAD_FAILED;
     snprintf(system_note,sizeof(system_note),"%s",ok?
         (save?"System preferences saved.":"System preferences loaded."):
-        "System settings not confirmed. See Diagnostics.");
+        save?"Save not confirmed. See Diagnostics.":"Settings could not be loaded. See Diagnostics.");
     mutex_unlock(&lock);
     if(ok) configure_music();
     kui_log("System settings %s: %s",save?"save":"load",ok?"complete":"failed or stopped");
@@ -4148,7 +4150,8 @@ static void *worker(void *unused) {
             }
             if(action==13 || action==14) {
                 system_ok=false;++system_generation;
-                snprintf(system_note,sizeof(system_note),"System settings operation stopped.");
+                system_feedback=action==14?KUI_SYSTEM_SAVE_FAILED:KUI_SYSTEM_LOAD_FAILED;
+                snprintf(system_note,sizeof(system_note),"%s",action==14?"Save stopped before writing.":"Settings load stopped.");
             }
             if((action>=16 && action<=20) || action==23 || action==24) {
                 struct kui_app_status stopped={.stopped=true};
@@ -5440,7 +5443,10 @@ static bool draw_shell_frame(bool force) {
         capture_summary.output_name:capture_summary.gdi_name);
     view.reference_checked = capture_summary.reference_checked;
     view.reference = capture_summary.reference;
-    snprintf(notice,sizeof(notice),"%s",shell.page==KUI_SHELL_SETTINGS?system_note:settings_note);
+    if(shell.page==KUI_SHELL_SETTINGS || shell.page==KUI_SHELL_CONTROLS) {
+        view.system_feedback=system_feedback;
+        snprintf(notice,sizeof(notice),"%s",system_note);
+    } else snprintf(notice,sizeof(notice),"%s",settings_note);
     snprintf(message,sizeof(message),"%s",capture_message[0]?capture_message:shell.destination_notice);
 #if KUI_SCI2_RIPPER
     if(shell.page==KUI_SHELL_DIAGNOSTICS ||
@@ -6122,6 +6128,7 @@ int main(void) {
                 if(applied_video!=system_current.video_mode) apply_video(system_current.video_mode);
             } else if(video_awaiting_save) {
                 safe_video_boot=video_prior_safe;apply_video(video_prior_mode);
+                snprintf(system_note,sizeof(system_note),"Save not confirmed. Previous video mode restored.");
             }
             video_awaiting_save=false;
             seen_system_generation=system_generation;
@@ -6345,6 +6352,7 @@ int main(void) {
             video_preview=false;shell.video_trial=false;
             safe_video_boot=video_prior_safe;apply_video(video_prior_mode);
             shell.system_draft.video_mode=system_current.video_mode;
+            system_feedback=KUI_SYSTEM_NOTICE;
             snprintf(system_note,sizeof(system_note),"Video reverted after 10 seconds.");
         }
         /* UI-thread ownership: worker snapshots are copied under lock before
@@ -6379,7 +6387,8 @@ int main(void) {
             video_preview=false;shell.video_trial=false;
             safe_video_boot=video_prior_safe;apply_video(video_prior_mode);
             shell.system_draft.video_mode=system_current.video_mode;
-            snprintf(system_note,sizeof(system_note),"Video reverted; other edits are not saved.");
+            system_feedback=KUI_SYSTEM_NOTICE;
+            snprintf(system_note,sizeof(system_note),"Video reverted. Other edits are not saved.");
         }
         if(requested==KUI_SHELL_CONFIRM_VIDEO && video_preview) {
             video_preview=false;shell.video_trial=false;video_awaiting_save=true;
@@ -6509,8 +6518,10 @@ int main(void) {
             }
             if(action == 9) settings_pending = shell.draft;
             if(action==14) system_pending=shell.system_draft;
-            if(action==13 || action==14) snprintf(system_note,sizeof(system_note),"%s",
-                action==14?"Saving system settings...":"Loading system settings...");
+            if(action==13 || action==14) {
+                system_feedback=KUI_SYSTEM_PENDING;
+                snprintf(system_note,sizeof(system_note),"%s",action==14?"Saving system settings...":"Loading system settings...");
+            }
             if((action>=16 && action<=18) || action==83 || action==118) {
                 vmu_slot_pending=shell.vmu_slot;vmu_page_pending=shell.vmu_page;
                 vmu_selected_pending=shell.vmu_selected;

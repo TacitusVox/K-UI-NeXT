@@ -798,6 +798,20 @@ static void ripper_settings(struct paint *p, const struct kui_shell *s,
     label(p,40,396,MUTED,dirty && notice?notice:
         "New dumps use these choices. Resume keeps job hash mode.");
 }
+static void system_feedback_lines(struct paint *p,const struct kui_shell *s,
+        const struct kui_shell_view *v,const char *detail) {
+    bool dirty=kui_shell_system_dirty(s);
+    bool failed=v->system_feedback==KUI_SYSTEM_SAVE_FAILED || v->system_feedback==KUI_SYSTEM_LOAD_FAILED;
+    /* Only a previous success goes stale when the user starts editing again. */
+    bool show=v->settings_notice && v->settings_notice[0] && !(dirty && v->system_feedback==KUI_SYSTEM_CONFIRMED);
+    if(v->system_feedback==KUI_SYSTEM_SAVE_FAILED)
+        detail=s->page==KUI_SHELL_CONTROLS?"Draft kept. A retries saving. B returns to Settings.":
+            "Draft kept. A retries on a preference row. B discards.";
+    label(p,40,366,MUTED,detail);
+    label(p,40,390,failed || (dirty && !show)?AMBER:CYAN,show?v->settings_notice:
+        dirty?(s->page==KUI_SHELL_CONTROLS?"Unsaved changes":"Unsaved changes. A saves. B discards."):
+        s->page==KUI_SHELL_CONTROLS?"No unsaved changes":"A saves preferences. Clock and tools open separately.");
+}
 static void system_settings(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     title(p,40,108,"System settings");
     label(p,40,136,MUTED,"UP/DOWN Choose   LEFT/RIGHT Change");
@@ -834,10 +848,7 @@ static void system_settings(struct paint *p,const struct kui_shell *s,const stru
         s->system_selected==11?"Adjust menu repeat speed and the analog stick deadzone.":
         s->system_selected==12?"Check offline release packages, install or restore a version.":
         "Choose themes, individual images and colors. Preview before saving.";
-    label(p,40,366,MUTED,detail);
-    label(p,40,390,kui_shell_system_dirty(s)?AMBER:CYAN,kui_shell_system_dirty(s)?
-        "Unsaved changes. A saves; B discards.":v->settings_notice&&v->settings_notice[0]?
-        v->settings_notice:"A saves preferences; clock and tools open separately.");
+    system_feedback_lines(p,s,v,detail);
 }
 static const char *theme_name(const struct kui_shell *s,const char *id) {
     if(!id[0])return "Follow theme";
@@ -966,8 +977,10 @@ static void theme_colors_page(struct paint *p,const struct kui_shell *s) {
     char line[96];snprintf(line,sizeof(line),"#%06lX  /  %s",(unsigned long)rgb,
         (s->theme_draft.override_mask&(1u<<role))?"Custom color":"Theme color");
     label(p,40,354,CYAN,line);
-    label(p,40,378,MUTED,"RGB: 0-255. Hold a direction to repeat; sample updates here.");
-    label(p,40,398,MUTED,"Y previews this palette on the menu. START saves.");
+    label(p,40,378,MUTED,s->theme_failed?"Draft kept. Y retries preview. START retries saving.":
+        "RGB: 0-255. Hold a direction to repeat; sample updates here.");
+    label(p,40,398,s->theme_failed?AMBER:s->theme_loading?CYAN:MUTED,s->theme_notice[0]?
+        s->theme_notice:"Y previews this palette on the menu. START saves.");
 }
 static void theme_menu_preview(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     bool component=s->theme_preview_return==KUI_SHELL_APPEARANCE &&
@@ -993,7 +1006,7 @@ static void theme_splash_page(struct paint *p,const struct kui_shell *s,const st
     label(p,48,420,WHITE,s->theme_loading || s->theme_failed?s->theme_notice:
         "Temporary splash preview   B Back to edit   START Apply");
 }
-static void controls_page(struct paint *p,const struct kui_shell *s) {
+static void controls_page(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     title(p,40,108,"Menu controls");label(p,40,140,MUTED,"UP/DOWN Choose   LEFT/RIGHT Change");
     const char *repeat[]={"Normal","Slow","Fast"},*deadzone[]={"Normal","Small","Large"};
     for(unsigned i=0;i<2;i++) {
@@ -1003,8 +1016,7 @@ static void controls_page(struct paint *p,const struct kui_shell *s) {
     }
     char line[128];snprintf(line,sizeof(line),"Repeat: %u ms delay / %u ms between steps",kui_system_repeat_delay_ms(&s->system_draft),kui_system_repeat_interval_ms(&s->system_draft));
     label(p,40,294,MUTED,line);label(p,40,320,MUTED,"Only menu navigation repeats. Action buttons remain single presses.");
-    label(p,40,366,kui_shell_system_dirty(s)?AMBER:CYAN,kui_shell_system_dirty(s)?"Unsaved changes":"Preferences saved");
-    label(p,40,392,WHITE,"A Save   X Normal controls   B Back");
+    system_feedback_lines(p,s,v,"A Save   X Normal controls   B Back");
 }
 static void clock_page(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Console clock");
@@ -4202,7 +4214,7 @@ void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *s,
     case KUI_SHELL_THEME_COLORS: theme_colors_page(&p,s);break;
     case KUI_SHELL_THEME_MENU_PREVIEW: theme_menu_preview(&p,s,v);break;
     case KUI_SHELL_THEME_SPLASH_PREVIEW: break;
-    case KUI_SHELL_CONTROLS: controls_page(&p,s); break;
+    case KUI_SHELL_CONTROLS: controls_page(&p,s,v); break;
     case KUI_SHELL_RIPPER_SETTINGS: ripper_settings(&p,s,v); break;
     case KUI_SHELL_DIAGNOSTICS: diagnostics(&p,s,v); break;
     case KUI_SHELL_STORAGE_TESTS: storage_tests(&p,s,v); break;

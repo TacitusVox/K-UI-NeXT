@@ -1724,6 +1724,66 @@ static void settings_without_screenshot_page(void) {
     assert(kui_shell_system_dirty(&s));
     puts("PASS Settings: screenshot information page removed, fourteen rows wrap, draft preserved");
 }
+static void editor_save_feedback(void) {
+    struct kui_shell_view v={.system_feedback=KUI_SYSTEM_CONFIRMED,.settings_notice="System preferences loaded."};
+    reset(KUI_SHELL_SETTINGS);
+    s.system_selected=1;
+    press(KUI_SHELL_RIGHT,false);
+    render(&v);
+    assert(strstr(drawn,"Unsaved changes") && !strstr(drawn,"preferences loaded"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_SYSTEM);
+    v.busy=true;v.system_feedback=KUI_SYSTEM_PENDING;v.settings_notice="Saving system settings...";
+    render(&v);assert(strstr(drawn,v.settings_notice) && !strstr(drawn,"Unsaved changes"));
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
+    v.busy=false;v.system_feedback=KUI_SYSTEM_SAVE_FAILED;v.settings_notice="Save stopped before writing.";
+    render(&v);assert(strstr(drawn,v.settings_notice) && strstr(drawn,"Draft kept"));
+    assert(!s.system_draft.show_memory && s.system_saved.show_memory);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_SYSTEM);
+    v.settings_notice="Save not confirmed. See Diagnostics.";
+    render(&v);assert(strstr(drawn,v.settings_notice) && strstr(drawn,"A retries"));
+    s.system_selected=11;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_CONTROLS);
+    press(KUI_SHELL_RIGHT,false);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_SYSTEM);
+    v.settings_notice="SD card full. Save failed.";
+    render(&v);assert(strstr(drawn,v.settings_notice) && strstr(drawn,"A retries saving"));
+    assert(s.system_draft.menu_repeat!=s.system_saved.menu_repeat && !s.system_draft.show_memory);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SAVE_SYSTEM);
+    v.system_feedback=KUI_SYSTEM_PENDING;v.settings_notice="Saving system settings...";
+    render(&v);assert(strstr(drawn,v.settings_notice) && !strstr(drawn,"Draft kept"));
+    struct kui_system_settings saved=s.system_draft;
+    kui_shell_set_system_preferences(&s,&saved);
+    v.system_feedback=KUI_SYSTEM_CONFIRMED;v.settings_notice="System preferences saved.";
+    render(&v);assert(strstr(drawn,v.settings_notice) && !strstr(drawn,"Save failed") && !kui_shell_system_dirty(&s));
+    press(KUI_SHELL_LEFT,false);
+    render(&v);assert(strstr(drawn,"Unsaved changes") && !strstr(drawn,"preferences saved"));
+    v.system_feedback=KUI_SYSTEM_NOTICE;v.settings_notice="Video reverted after 10 seconds.";
+    render(&v);assert(strstr(drawn,v.settings_notice) && kui_shell_system_dirty(&s));
+    press(KUI_SHELL_B,false);assert(s.page==KUI_SHELL_SETTINGS);
+    v.system_feedback=KUI_SYSTEM_LOAD_FAILED;v.settings_notice="Settings could not be loaded. See Diagnostics.";
+    render(&v);assert(strstr(drawn,v.settings_notice) && !strstr(drawn,"A retries"));
+
+    reset(KUI_SHELL_THEME_COLORS);
+    press(KUI_SHELL_RIGHT,false);
+    assert(kui_shell_theme_dirty(&s));
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_THEME_APPLY);
+    unsigned request=s.theme_generation;
+    render(&v);assert(strstr(drawn,"Checking and saving appearance") && !strstr(drawn,"See Diagnostics"));
+    kui_shell_theme_result(&s,request,KUI_SHELL_THEME_APPLY,false,
+        "Appearance not confirmed saved; previous appearance retained.");
+    render(&v);assert(strstr(drawn,s.theme_notice) && strstr(drawn,"START retries saving") && kui_shell_theme_dirty(&s));
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_THEME_APPLY);
+    kui_shell_theme_result(&s,request,KUI_SHELL_THEME_APPLY,true,"Stale result");
+    render(&v);assert(s.theme_loading && !strstr(drawn,"Stale result") && !strstr(drawn,"Draft kept"));
+    kui_shell_theme_result(&s,s.theme_generation,KUI_SHELL_THEME_APPLY,true,NULL);
+    render(&v);assert(strstr(drawn,"Appearance saved") && !kui_shell_theme_dirty(&s));
+    press(KUI_SHELL_RIGHT,false);
+    render(&v);assert(!strstr(drawn,"Appearance saved") && kui_shell_theme_dirty(&s));
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_THEME_PREVIEW);
+    kui_shell_theme_result(&s,s.theme_generation,KUI_SHELL_THEME_PREVIEW,false,"Preview failed.");
+    render(&v);assert(strstr(drawn,"Preview failed") && strstr(drawn,"Y retries preview"));
+    puts("PASS editor feedback: Settings, Controls and Colors retain drafts and show save results, retry and stale reply handling");
+}
 static void theme_controls(void) {
     static struct kui_theme_catalog catalog;
     memset(&catalog,0,sizeof(catalog));catalog.count=4;
@@ -7589,6 +7649,7 @@ int main(int argc,char **argv) {
     if(argc==2 && !strcmp(argv[1],"--settings-scroll")) {
         settings_scroll_rendering();wifi_rendering();return 0;
     }
+    editor_save_feedback();
     theme_controls();theme_picker_controls();theme_rendering();
     if(argc==2 && !strcmp(argv[1],"--themes"))return 0;
     smash_native_tests_controls();

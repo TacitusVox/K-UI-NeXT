@@ -780,6 +780,12 @@ void kui_shell_set_wifi(struct kui_shell *shell, const struct kui_wifi_view *vie
 /* Rows on the Wi-Fi page: the band setting, each network, "Other network". */
 unsigned kui_shell_wifi_rows(const struct kui_shell *shell);
 
+/* Settings and Controls share one draft and its storage result. */
+enum kui_system_feedback {
+    KUI_SYSTEM_NOTICE, KUI_SYSTEM_PENDING, KUI_SYSTEM_CONFIRMED,
+    KUI_SYSTEM_LOAD_FAILED, KUI_SYSTEM_SAVE_FAILED
+};
+
 /* Main copies shared worker state while locked, then draws outside the lock.
  * Pointer fields remain valid for this draw. log_lines contains up to LOG_ROWS
  * already-scrolled lines; total_log_lines is the count before windowing.
@@ -794,6 +800,7 @@ struct kui_shell_view {
     bool branded_banner;
     bool sci_video_quiet;
     const char *build, *job_dir, *message, *settings_notice;
+    enum kui_system_feedback system_feedback;
     const char *disc_title, *inserted_title, *gdi_name;
     const char *music_title, *music_notice;
     const struct kui_app_status *app_status;
