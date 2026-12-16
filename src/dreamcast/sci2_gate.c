@@ -5,10 +5,15 @@
 #include "platform.h"
 #include "sci_sd_bus.h"
 #include "kui/vmu_backing.h"
+#if KUI_SCI2_FTP
+#include "kui/media.h"
+#include "diskio.h"
+#include <stdlib.h>
+#endif
 #include <stdio.h>
 #include <string.h>
 
-/* One capture worker. Pin the card before the first trial mount, including
+/* One storage worker. Pin the card before the first trial mount, including
  * across the return to original SCI for independent scratch verification. */
 static struct kui_vmu_sd_identity expected;
 static bool blocked;
@@ -122,6 +127,45 @@ bool kui_sci2_saved_open(bool writable) {
     kui_log(writable?"SCI2 saved files: streaming reads, isolated TX":"SCI2 Verify: read-only stream");
     return true;
 }
+
+#if KUI_SCI2_FTP
+/* FTP must be able to open a full volume, including a data-only card.
+ * Compare the volume header and adjacent sectors on the two drivers
+ * without creating a file or depending on a particular GUI installation.
+ * The server cannot mount, load its password or publish until this passes. */
+bool kui_sci2_ftp_open(void) {
+    enum { SECTORS=64, BYTES=SECTORS*512 };
+    if(expected.sectors || kui_sci2_storage_blocked() ||
+       kui_storage_selected()!=KUI_STORAGE_SCI || kui_disc_read_pending(NULL)) {
+        (void)kui_sci2_legacy_close();
+        return false;
+    }
+    if(!pin_or_match(0)) return false;
+    uint8_t *sample=aligned_alloc(32,2*BYTES);
+    bool ready=sample && !kui_cancelled() && !disk_initialize(0) &&
+        disk_read(0,sample,0,SECTORS)==RES_OK;
+    struct kui_volume before=*kui_media_volume();
+    bool released=kui_sci2_legacy_close();
+    bool opened=ready && released && !kui_cancelled() &&
+        kui_sci2_ftp_session(expected.sectors);
+    if(opened && !disk_initialize(0)) {
+        const struct kui_volume *after=kui_media_volume();
+        if(after->start==before.start && after->count==before.count &&
+           after->partitioned==before.partitioned &&
+           disk_read(0,sample+BYTES,0,SECTORS)==RES_OK &&
+           !memcmp(sample,sample+BYTES,BYTES) && !kui_cancelled()) {
+            free(sample);
+            kui_log("FTP SCI2: CID and volume matched, streaming RX, isolated TX");
+            return true;
+        }
+    }
+    if(!kui_cancelled()) kui_sci2_note_failure(sample?"FTP volume check":"FTP check memory");
+    free(sample);
+    if(opened && !kui_sci2_close()) kui_sci2_note_failure("FTP device close");
+    (void)restore();
+    return false;
+}
+#endif
 
 bool kui_sci2_capture_close(void) {
     bool unmounted=f_mount(NULL,"0:",0)==FR_OK;

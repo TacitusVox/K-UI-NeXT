@@ -23,6 +23,9 @@ compile_host -DKUI_SCI2_RIPPER=1 -DKUI_SCI_SD_TEST -Isrc/loader \
     src/loader/sci_sd_bus.c tests/test_sci_sd_bus.c -o "$build/lease"
 "$build/lease"
 
+compile_host -Isrc/experimental/sci2 tests/test_sci2_ftp_rx.c -o "$build/ftp-rx"
+"$build/ftp-rx"
+
 for suite in card writer reader; do
     compile_host -Isrc/experimental/sci2 "tests/test_sci2_$suite.c" \
         src/experimental/sci2/card.c src/experimental/sci2/reader.c -o "$build/$suite"

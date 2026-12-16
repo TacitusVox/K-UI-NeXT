@@ -94,7 +94,7 @@ build/dc/sci2-ripper.config: force-sci2-ripper-config
 	@mkdir -p $(@D)
 	@printf '%s\n' '$(KUI_SCI2_RIPPER)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
-$(SCI2_GUI_CALLERS): build/dc/sci2-ripper.config
+$(SCI2_GUI_CALLERS) build/dc/src/apps/ftp_server.o: build/dc/sci2-ripper.config
 ifeq ($(KUI_SCI2_RIPPER),1)
 # Runtime-only objects keep the boot CD and shared diagnostic code on
 # their normal recipes even if the two targets are built together.
@@ -109,6 +109,10 @@ $(SCI2_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_RIPPER=1
 $(SCI2_GUI_OBJECTS): CPPFLAGS += -DKUI_SCI2_RIPPER=1 -Isrc/experimental/sci2
 # Use the benchmarked kos-cc optimization for the SD engine.
 $(filter build/dc/src/dreamcast/%,$(SCI2_GUI_OBJECTS)): CPPFLAGS += -Os
+# The standalone FTP server only borrows SCI2 in the runtime GUI.
+SCI2_FTP_OBJECTS := build/dc/src/apps/ftp_server.o build/dc/src/dreamcast/sci2_gate.o \
+    build/dc/src/dreamcast/sci2_session.o
+$(SCI2_FTP_OBJECTS): CPPFLAGS += -DKUI_SCI2_FTP=1
 $(SCI2_GUI_OBJECTS): Makefile.dc
 RUNTIME_OBJECTS += $(SCI2_GUI_OBJECTS)
 endif

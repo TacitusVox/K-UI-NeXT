@@ -8,6 +8,9 @@
 #include "reader.h"
 #include "writer.h"
 #include "sh4.h"
+#if KUI_SCI2_FTP
+#include "sci2_ftp_rx.h"
+#endif
 #include <inttypes.h>
 #include <stdio.h>
 #include <kos/timer.h>
@@ -201,6 +204,10 @@ bool kui_sci2_close(void) {
         quarantined = true;
     session.active = false;
     report("read", &session.reads);
+#if KUI_SCI2_FTP
+    if (session.card.io.start == ftp_rx_bounded)
+        kui_log("FTP SCI2 RX: shared FIFO PIO slots=%" PRIu32, ftp_rx.polled);
+#endif
     report("write", &session.writes);
     if (session.writes.calls)
         kui_log("SCI2 render wait us read=%" PRIu64 " write=%" PRIu64 " busy bytes=%" PRIu32,
@@ -224,13 +231,13 @@ bool kui_sci2_close(void) {
     return !quarantined && !session.failed;
 }
 
-bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks) {
+static bool open_session(bool writable, bool stream, uint64_t expected_blocks, unsigned burst) {
     if (session.active || quarantined) return false;
     const struct kui_vmu_sd_identity *id = kui_sci2_expected_card();
     if (!id || !expected_blocks || expected_blocks > UINT32_MAX || expected_blocks != id->sectors)
         return false;
     memset(&session, 0, sizeof(session));
-    if (!sci2_prepare(&session.reader, slots, sizeof(slots), BURST)) {
+    if (!sci2_prepare(&session.reader, slots, sizeof(slots), burst)) {
         kui_sci2_note_failure("SCI2 DMA buffers");
         return false;
     }
@@ -289,3 +296,17 @@ reject:
     (void)kui_sci2_close();
     return false;
 }
+
+bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks) {
+    return open_session(writable, stream, expected_blocks, BURST);
+}
+
+#if KUI_SCI2_FTP
+bool kui_sci2_ftp_session(uint64_t expected_blocks) {
+    /* Writable open uses programmed I/O for initialization and CID. Install
+     * the guard before the first volume read, including the comparison. */
+    if (!open_session(true, true, expected_blocks, FTP_RX_BLOCKS)) return false;
+    ftp_rx_install(&session.card.io, session.reader.reverse);
+    return true;
+}
+#endif

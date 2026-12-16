@@ -60,6 +60,7 @@ struct kui_ftp_status {
     /* wifi: the Wi-Fi board is the adapter. link: the cable link, or Wi-Fi
      * online. */
     bool wifi, link;
+    bool power_off; /* Storage cannot be reopened safely on this boot. */
     uint32_t lease_left; /* seconds; UINT32_MAX when it never ends or the board keeps it */
     struct kui_ftp_client clients[KUI_FTP_SESSIONS];
     unsigned connections, files_in, files_out, failures;

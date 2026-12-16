@@ -361,11 +361,12 @@ enum sci2_result sci2_read_stream(struct sci2_reader *r, struct sci2_card *c,
     bool eligible = c->io.start_stream && c->io.exchange &&
                     count > sci2_burst_limit(r, c) && end != c->blocks && end != limit;
     struct sci2_recovery *a = c->recovery;
+    uint32_t prefix = r->burst_blocks < 8 ? r->burst_blocks : 8;
     bool probe = a && a->delay && a->clean >= a->delay && c->stream_gap == UINT8_MAX &&
-                 eligible && count >= 10 && r->burst_blocks >= 8;
+                 eligible && count >= prefix + 2;
     if (probe) {
-        /* Never guess the old spacing. Reuse the checked eight-block
-         * training read, with room for at least two streamed blocks. */
+        /* Train from scratch with the configured prefix (at most eight
+         * blocks), leaving room for at least two streamed blocks. */
         c->stream_gap = 0;
         ++a->attempts;
         a->clean = 0;

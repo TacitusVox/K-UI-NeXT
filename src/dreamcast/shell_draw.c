@@ -338,7 +338,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_FILES_CONFIRM ? (kui_shell_files_ready(s)?(s->files_job.op==KUI_FILES_OP_COPY?
             "A Copy   B Cancel":s->files_job.op==KUI_FILES_OP_MOVE?"A Move   B Cancel":"A Delete   B Cancel"):"B Back") :
         s->page==KUI_SHELL_FILES_INFO || s->page==KUI_SHELL_FILES_VIEW ? "B Files" :
-        s->page==KUI_SHELL_FTP ? "A Start again   B Network" :
+        s->page==KUI_SHELL_FTP ? (v->ftp && v->ftp->power_off ? "B Network" : "A Start again   B Network") :
         s->page==KUI_SHELL_STORAGE_TESTS ? (s->storage_test_show_result?
             (s->storage_test_result.saved && s->storage_test_result.outcome==KUI_STORAGE_TEST_PASSED?
                 (s->storage_test_details?"X Summary   Y Baseline   B Back":"X Details   Y Baseline   B Back"):
@@ -4048,7 +4048,8 @@ static void ftp_page(struct paint *p,const struct kui_shell_view *v) {
         bool failed=f->state==KUI_FTP_FAILED;
         words(p,48,141,592,failed?AMBER:CYAN,failed?"The FTP server stopped":"The FTP server is off",true);
         label(p,48,170,failed?AMBER:MUTED,f->message);
-        label(p,48,192,MUTED,"A starts it again. B returns to Network.");
+        label(p,48,192,MUTED,f->power_off ? "Power cycle before using the SD card again." :
+              "A starts it again. B returns to Network.");
     }
     panel(p,32,222,576,124,PANEL);
     unsigned rows=0;

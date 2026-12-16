@@ -22,6 +22,11 @@
 #include "kui/browser_service.h"
 #include "kui/clock.h"
 #include "platform.h"
+#if KUI_SCI2_FTP
+#include "sci2_gate.h"
+#include "kui/cd_audio.h"
+#include "kui/music.h"
+#endif
 #include <errno.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -34,8 +39,8 @@
 #define CONTROL_SOCKETS 4u
 #define BROWSER_SOCKETS 2u
 #define CARD_CAP (KUI_FILES_PATH_CAP + 2u)
-/* The card is read and written 32 KB at a time: each card command has a
- * fixed cost, so larger pieces move more for it. */
+/* Keep the original buffer for listings, shared buses and low memory.
+ * BBA + SCI2 can sustain two of these per card operation. */
 #define BUFFER_BYTES (32u * 1024u)
 /* The streamed transfer's ring: four card pieces (a power of two). */
 #define RING_BYTES (4u * BUFFER_BYTES)
@@ -66,6 +71,10 @@
 #define WIFI_BURST_FRAMES 8u
 #define WIFI_BURST_MS 20u
 #define WIFI_BURST_STALL 2u
+/* A BBA data socket stages 4 KiB at a time. Give each transfer at most
+ * one card buffer per pass and check the time between socket calls. */
+#define BBA_BURST_CHUNKS 8u
+#define BBA_BURST_MS 5u
 /* A file an upload replaces, until the upload has taken its name. */
 #define OLD_SUFFIX ".kui-old"
 enum {FREE = -1, REJECTING = -2, RENEWING = -3};
@@ -100,6 +109,8 @@ struct session {
     char pattern[KUI_FILES_NAME_CAP]; /* LIST/NLST: only names matching it */
     uint8_t *buffer;
     size_t buffered, sent;
+    bool wide;
+    uint32_t first_pass;
     uint64_t done, total, rate_mark_ms, rate_mark_bytes;
     uint32_t rate;
     /* By the stream: its count last added to `done`; the client has sent
@@ -130,6 +141,7 @@ struct server {
     const struct kui_net_ports *ports;
     struct kui_bba_session bba;
     bool bba_online;
+    bool sci2, resume_music;
     struct kui_w5500_session w5500;
     struct kui_wifi_session *wifi;
     struct kui_net_sockets net;
@@ -528,7 +540,14 @@ static void fail_transfer(struct server *sv, struct session *s, uint64_t now, co
         ++sv->status->failures;
     }
     end_transfer(sv, s, false, now);
-    reply(s, "%s", text);
+#if KUI_SCI2_FTP
+    /* A failed DMA release also prevents saving an SD report. Preserve
+     * the first fault in the client's own log before closing its socket. */
+    if(sv->sci2 && *kui_sci2_failure())
+        reply(s, "%s (%.50s)", text, kui_sci2_failure());
+    else
+#endif
+        reply(s, "%s", text);
 }
 /* A KUI-ftp-<n><suffix> name nobody uses yet beside target. */
 static bool spare_path(struct server *sv, struct session *s, char out[KUI_FILES_PATH_CAP], const char *target, const char *suffix) {
@@ -658,13 +677,26 @@ static void timing(struct server *sv, const struct session *s) {
     } else snprintf(how, sizeof(how), "%s", s->no_stream ? s->no_stream : "no DMA");
     bool in = s->kind == T_STOR;
     char *line = in ? sv->status->last_in : sv->status->last_out;
-    /* Cut short only if the speeds were absurd. */
-    if(snprintf(line, KUI_APP_LINE_CAP, "Last %s %llu KiB/s: card %llu, net %llu, %s", in ? "up" : "down",
+    if(sv->bba_online) {
+        /* The remaining time includes scheduling and other clients. It
+         * cannot tell us how fast the network ran on its own. */
+        unsigned share = (unsigned)(s->card_us * 100u / total);
+        snprintf(line, KUI_APP_LINE_CAP, "Last %s %llu KiB/s  %s  %u KiB  file I/O %u%%",
+                 in ? "up" : "down", kib_per_s(s->done, total), sv->sci2 ? "BBA + SCI2" : "BBA",
+                 s->wide ? 64u : 32u, share);
+    } else if(snprintf(line, KUI_APP_LINE_CAP, "Last %s %llu KiB/s: card %llu, net %llu, %s", in ? "up" : "down",
                 kib_per_s(s->done, total), kib_per_s(s->done, s->card_us), kib_per_s(s->done, net), how) < 0)
         line[0] = 0;
     sv->changed = true;
     if(!sv->log) return;
     sv->log("FTP: %s", line);
+    if(sv->bba_online) {
+        sv->log("FTP BBA %s %llu bytes, %u KiB buffer, %lu passes", in ? "up" : "down",
+                (unsigned long long)s->done, s->wide ? 64u : 32u,
+                (unsigned long)(sv->passes - s->first_pass + 1u));
+        sv->log("FTP BBA us total=%llu card=%llu other=%llu",
+                (unsigned long long)total, (unsigned long long)s->card_us, (unsigned long long)net);
+    }
     if(sv->wifi) {
         sv->log("FTP Wi-Fi: %lu SPI frames in %lu bounded bursts; largest %u frames",
             (unsigned long)(sv->wifi_frames - s->wifi_first_frame),
@@ -880,11 +912,24 @@ static bool stream_begin(struct server *sv, struct session *s) {
 }
 /* Move only data already in memory. The Wi-Fi burst reuses these same
  * accounting/credit paths without calling FatFs between link frames. */
+static size_t buffer_size(const struct session *s) {
+    return s->wide ? 2u * BUFFER_BYTES : BUFFER_BYTES;
+}
+static bool file_buffer(const struct server *sv, struct session *s) {
+    s->wide = sv->sci2;
+    s->buffer = malloc(buffer_size(s));
+    if(!s->buffer && s->wide) {
+        s->wide = false;
+        s->buffer = malloc(BUFFER_BYTES);
+    }
+    return s->buffer != NULL;
+}
 static bool receive_buffer(struct server *sv, struct session *s, unsigned j, uint64_t now,
                            size_t *waiting, bool *work) {
     if(!net_received(sv, j, waiting)) return false;
-    if(!*waiting || s->buffered >= BUFFER_BYTES) return true;
-    size_t take = BUFFER_BYTES - s->buffered < *waiting ? BUFFER_BYTES - s->buffered : *waiting;
+    size_t cap = buffer_size(s);
+    if(!*waiting || s->buffered >= cap) return true;
+    size_t take = cap - s->buffered < *waiting ? cap - s->buffered : *waiting;
     if(!net_receive(sv, j, s->buffer + s->buffered, take)) return false;
     s->buffered += take;
     s->done += take;
@@ -908,6 +953,50 @@ static bool send_buffer(struct server *sv, struct session *s, unsigned j, uint64
     *work = true;
     return true;
 }
+/* Move immediately available bytes only. Keep file I/O, FIN and drain
+ * decisions in transfer_step so a busy client cannot monopolize a pass. */
+static bool transfer_buffer(struct server *sv, struct session *s, unsigned j, uint64_t now,
+                            size_t *waiting, bool *work) {
+    bool upload = s->kind == T_STOR;
+    bool burst = sv->bba_online && (upload || s->kind == T_RETR);
+    uint64_t start = burst ? now_ms(sv) : 0;
+    for(unsigned i = 0; i < BBA_BURST_CHUNKS; ++i) {
+        bool moved = false;
+        if(upload) {
+            if(!receive_buffer(sv, s, j, now, waiting, &moved)) return false;
+        } else if(!send_buffer(sv, s, j, now, &moved)) return false;
+        if(!moved) break;
+        *work = true;
+        if(!burst || (upload ? s->buffered == buffer_size(s) : s->sent == s->buffered) ||
+           now_ms(sv) - start >= BBA_BURST_MS) break;
+    }
+    return true;
+}
+static bool read_buffer(struct server *sv, struct session *s) {
+    UINT bytes = (UINT)buffer_size(s), got = 0;
+    FSIZE_t at = f_tell(&s->file);
+    uint64_t left = 0;
+    if(sv->bba_online) {
+        /* REST can land anywhere. End the first read on a buffer boundary
+         * so subsequent reads avoid partial sectors and split clusters. */
+        if(s->done > s->total || at > f_size(&s->file)) return false;
+        left = s->total - s->done;
+        if(f_size(&s->file) - at != left) return false;
+        bytes -= (UINT)(at & (bytes - 1u));
+        if(left < bytes) bytes = (UINT)left;
+    }
+    uint64_t start = now_us(sv);
+    FRESULT r = bytes ? f_read(&s->file, s->buffer, bytes, &got) : FR_OK;
+    s->card_us += now_us(sv) - start;
+    if(r != FR_OK) return false;
+    /* FatFs can return FR_OK on a short read. Never report a truncated
+     * download as complete or send beyond the announced extent. */
+    if(sv->bba_online && (got != bytes || f_tell(&s->file) != at + got || f_size(&s->file) != at + left))
+        return false;
+    s->buffered = got;
+    s->source_done = sv->bba_online ? got == left : !got;
+    return true;
+}
 static bool transfer_step(struct server *sv, struct session *s, uint64_t now) {
     if(s->phase == P_CONNECT) {
         bool failed;
@@ -915,6 +1004,7 @@ static bool transfer_step(struct server *sv, struct session *s, uint64_t now) {
             s->phase = P_RUN;
             s->progress_ms = now;
             s->run_us = now_us(sv);
+            s->first_pass = sv->passes;
             s->card_us = s->net_us = s->plain_us = s->plain_card_us = s->stream_bytes = s->overlap = 0;
             s->pieces = s->starved = s->stalled = s->retries = 0;
             s->used_stream = s->fell_back = false;
@@ -933,12 +1023,12 @@ static bool transfer_step(struct server *sv, struct session *s, uint64_t now) {
     bool work = false;
     if(s->kind == T_STOR) {
         size_t waiting = 0;
-        if(!receive_buffer(sv, s, j, now, &waiting, &work)) {
+        if(!transfer_buffer(sv, s, j, now, &waiting, &work)) {
             fail_transfer(sv, s, now, "426 The network adapter stopped"); return true;
         }
         bool ended = state == KUI_NET_PEER_CLOSED && !waiting;
         /* Whole buffers suit the card; the rest is written at the end. */
-        if(s->buffered == BUFFER_BYTES || (ended && s->buffered)) {
+        if(s->buffered == buffer_size(s) || (ended && s->buffered)) {
             if(!write_buffer(sv, s, now)) return true;
             work = true;
         }
@@ -956,20 +1046,14 @@ static bool transfer_step(struct server *sv, struct session *s, uint64_t now) {
         if(s->sent == s->buffered && !s->source_done) {
             s->sent = s->buffered = 0;
             if(s->kind == T_RETR) {
-                UINT got = 0;
-                uint64_t start = now_us(sv);
-                FRESULT r = f_read(&s->file, s->buffer, BUFFER_BYTES, &got);
-                s->card_us += now_us(sv) - start;
-                if(r != FR_OK) { fail_transfer(sv, s, now, "451 The SD card could not be read"); return true; }
-                s->buffered = got;
-                if(!got) s->source_done = true;
+                if(!read_buffer(sv, s)) { fail_transfer(sv, s, now, "451 The SD card could not be read"); return true; }
             } else if(!fill_listing(sv, s)) {
                 fail_transfer(sv, s, now, "451 The folder could not be read");
                 return true;
             }
             work = true;
         }
-        if(!send_buffer(sv, s, j, now, &work)) {
+        if(!transfer_buffer(sv, s, j, now, NULL, &work)) {
             fail_transfer(sv, s, now, "426 The connection was lost"); return true;
         }
         if(s->source_done && s->sent == s->buffered) { s->phase = P_DRAIN; s->phase_ms = now; }
@@ -1170,9 +1254,10 @@ static void start_retr(struct server *sv, struct session *s, const char *argumen
     if(busy(sv, s, path)) return;
     if(from > info.fsize) { reply(s, "554 The restart point is past the end of the file"); return; }
     if(!data_prepared(s)) return;
-    if(!(s->buffer = malloc(BUFFER_BYTES))) { reply(s, "451 Insufficient memory"); return; }
+    if(!file_buffer(sv, s)) { reply(s, "451 Insufficient memory"); return; }
     FRESULT opened = card(c, path) ? f_open(&s->file, c, FA_READ) : FR_INVALID_NAME;
-    if(opened == FR_OK && f_lseek(&s->file, from) != FR_OK) {
+    if(opened == FR_OK && (f_lseek(&s->file, from) != FR_OK ||
+       (sv->bba_online && (f_size(&s->file) != info.fsize || f_tell(&s->file) != from)))) {
         (void)f_close(&s->file);
         opened = FR_INT_ERR;
     }
@@ -1207,7 +1292,7 @@ static void start_stor(struct server *sv, struct session *s, const char *argumen
     }
     if(!data_prepared(s)) return;
     if(!spare_path(sv, s, s->part, path, KUI_FILES_PART_SUFFIX)) { reply(s, "451 Too many unfinished uploads in that folder"); return; }
-    if(!(s->buffer = malloc(BUFFER_BYTES))) { s->part[0] = 0; reply(s, "451 Insufficient memory"); return; }
+    if(!file_buffer(sv, s)) { s->part[0] = 0; reply(s, "451 Insufficient memory"); return; }
     if(!card(c, s->part) || f_open(&s->file, c, FA_WRITE | FA_CREATE_NEW) != FR_OK) {
         free(s->buffer);
         s->buffer = NULL;
@@ -2006,6 +2091,51 @@ static void release_adapter(struct server *sv) {
     sv->wifi = NULL;
 }
 
+static const char *open_ftp_card(struct server *sv) {
+    if(!(sv->connected = kui_sd_connect())) return "SD card unavailable";
+#if KUI_SCI2_FTP
+    if(sv->bba_online && kui_storage_selected() == KUI_STORAGE_SCI &&
+       kui_storage_active() == KUI_STORAGE_SCI && !kui_cd_audio_owns_drive() &&
+       !kui_disc_reset_required() && !kui_disc_read_pending(NULL)) {
+        stage(sv, "Checking SCI2 storage for the Broadband Adapter");
+        struct kui_music_status music;
+        kui_music_status_copy(&music);
+        sv->resume_music = music.playing;
+        if(sv->resume_music) kui_music_pause();
+        kui_sci2_reset_failure();
+        sv->connected = false; /* The gate consumes the live device, even on refusal. */
+        if(!(sv->sci2 = kui_sci2_ftp_open())) return "SCI2 storage check failed";
+    }
+#endif
+    if(!(sv->mounted = kui_mount(&sv->fs, sv->log))) return "Cannot mount SD card";
+    return NULL;
+}
+
+static void close_ftp_card(struct server *sv) {
+#if KUI_SCI2_FTP
+    if(sv->sci2) {
+        /* All clients and staged files have been closed before bus release. */
+        if(!kui_sci2_capture_close()) {
+            const char *why = kui_sci2_failure();
+            fail(sv, *why ? why : "SCI2 storage release failed");
+        }
+    } else
+#endif
+    {
+        if(sv->mounted && f_mount(NULL, "0:", 0) != FR_OK && sv->status->state != KUI_FTP_FAILED)
+            fail(sv, "Cannot release SD filesystem");
+        if(sv->connected) kui_sd_disconnect();
+    }
+#if KUI_SCI2_FTP
+    if(kui_sci2_storage_blocked()) {
+        sv->status->power_off = true;
+        char reason[96];
+        snprintf(reason, sizeof(reason), "Power off. SCI2 %.50s", kui_sci2_failure());
+        fail(sv, reason);
+    } else if(sv->resume_music) kui_music_resume();
+#endif
+}
+
 void kui_ftp_run(const struct kui_net_ports *ports, const struct kui_ftp_options *options,
                  struct kui_ftp_status *out, kui_log_fn log, kui_cancel_fn cancel, kui_ftp_publish_fn publish_fn) {
     if(!out) return;
@@ -2017,6 +2147,15 @@ void kui_ftp_run(const struct kui_net_ports *ports, const struct kui_ftp_options
         if(publish_fn) publish_fn(out);
         return;
     }
+#if KUI_SCI2_FTP
+    if(kui_sci2_storage_blocked()) {
+        out->state = KUI_FTP_FAILED;
+        out->power_off = true;
+        snprintf(out->message, sizeof(out->message), "Power off. SCI2 %.50s", kui_sci2_failure());
+        if(publish_fn) publish_fn(out);
+        return;
+    }
+#endif
     gateway_running = true;
     struct server *sv = calloc(1, sizeof(*sv));
     if(!sv || !usable_ports(ports)) {
@@ -2045,11 +2184,16 @@ void kui_ftp_run(const struct kui_net_ports *ports, const struct kui_ftp_options
     if(!find_adapter(sv)) problem = sv->status->message;
     else {
         stage(sv, "Opening the SD card");
-        if(!(sv->connected = kui_sd_connect())) problem = "SD card unavailable";
-        else if(!(sv->mounted = kui_mount(&sv->fs, log))) problem = "Cannot mount SD card";
-        else problem = password(sv, options ? options->seed : 0);
+        problem = open_ftp_card(sv);
+        if(!problem) problem = password(sv, options ? options->seed : 0);
         if(problem) fail(sv, problem);
     }
+#if KUI_SCI2_FTP
+    if(!problem && sv->sci2 && *kui_sci2_failure()) {
+        problem = kui_sci2_failure();
+        fail(sv, problem);
+    }
+#endif
     if(!problem && start_network(sv)) {
         snprintf(out->password, sizeof(out->password), "%s", sv->password);
         out->state = KUI_FTP_READY;
@@ -2070,8 +2214,16 @@ void kui_ftp_run(const struct kui_net_ports *ports, const struct kui_ftp_options
                 if(sv->streaming) (void)kui_w5500_stream_hold(&sv->stream);
                 work = controls(sv, now);
                 data_poll(sv, now);
-                for(unsigned i = 0; i < KUI_FTP_SESSIONS; ++i)
+                for(unsigned i = 0; i < KUI_FTP_SESSIONS; ++i) {
                     if(sv->sessions[i].active) work |= service(sv, &sv->sessions[i], now);
+#if KUI_SCI2_FTP
+                    if(sv->sci2 && *kui_sci2_failure()) {
+                        sv->stop_reason = kui_sci2_failure();
+                        break;
+                    }
+#endif
+                }
+                if(sv->stop_reason) break;
                 work |= adapter_poll(sv);
                 if(sv->stop_reason) break;
                 if(sv->wifi) wifi_news(sv);
@@ -2101,19 +2253,19 @@ void kui_ftp_run(const struct kui_net_ports *ports, const struct kui_ftp_options
         out->state = KUI_FTP_STOPPED;
         snprintf(out->message, sizeof(out->message), "The FTP server was stopped on the Dreamcast");
     }
-    /* A deletion may have freed enough space for a previously failed marker. */
-    if(sv->games_marker_failed && !sv->invalidate_games(sv->log))
+    /* A deletion can free room for a marker. Never retry it on a failed card. */
+    bool retry_marker = sv->games_marker_failed;
+#if KUI_SCI2_FTP
+    if(sv->sci2 && *kui_sci2_failure()) retry_marker = false;
+#endif
+    if(retry_marker && !sv->invalidate_games(sv->log))
         event(sv, "Refresh Games after restart to pick up FTP changes");
     for(unsigned i = 0; i < KUI_FTP_SESSIONS; ++i) free(sv->sessions[i].buffer);
     free(sv->ring);
     release_adapter(sv);
     memset(out->clients, 0, sizeof(out->clients));
     out->link = false;
-    if(sv->mounted && f_mount(NULL, "0:", 0) != FR_OK && out->state != KUI_FTP_FAILED) {
-        out->state = KUI_FTP_FAILED;
-        snprintf(out->message, sizeof(out->message), "Cannot release SD filesystem");
-    }
-    if(sv->connected) kui_sd_disconnect();
+    close_ftp_card(sv);
     if(publish_fn) publish_fn(out);
     free(sv);
     gateway_running = false;

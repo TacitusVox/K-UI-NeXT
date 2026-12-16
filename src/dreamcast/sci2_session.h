@@ -14,6 +14,9 @@ void kui_sci2_transfer_end(void);
  * Success installs media operations. Unmount before the matching close.
  * A failed close invalidates the job even when the bus was released. */
 bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks);
+#if KUI_SCI2_FTP
+bool kui_sci2_ftp_session(uint64_t expected_blocks);
+#endif
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
 /* Synchronous worker only. Clear before the calling FatFs buffer expires. */

@@ -20,6 +20,9 @@ bool kui_sci2_capture_open(void);
 /* Takes ownership of the connected original SCI device after unmount.
  * A failed handoff also releases it. Resume and Advanced CRC need writes. */
 bool kui_sci2_saved_open(bool writable);
+/* FTP consumes a connected, unmounted SCI device even on failure.
+ * Successful sessions use the same close and restore as capture. */
+bool kui_sci2_ftp_open(void);
 bool kui_sci2_capture_close(void);
 
 #endif

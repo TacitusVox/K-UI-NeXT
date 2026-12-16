@@ -512,6 +512,17 @@ static void test_profile(unsigned n, size_t footprint, unsigned wide_limit) {
     card_gaps(wide_limit);
     stream_profile(1, n);
     stream_profile(7, wide_limit);
+    if (n == 2) {
+        /* A 4 KiB cluster must be sufficient to retrain the BBA reader.
+         * The verified prefix and the first new arm each need two sectors. */
+        struct sci2_recovery a = {.delay = 256, .clean = 256};
+        struct sci2_card ftp = adaptive(&m, &a);
+        ftp.stream_gap = UINT8_MAX;
+        stream_read(&ftp, 2, 100, 3, GOOD);
+        assert(!a.attempts && !m.arms);
+        stream_read(&ftp, 2, 200, 8, GOOD);
+        assert(a.attempts == 1 && a.recoveries == 1 && m.first_arm == 202 && m.arms == 3);
+    }
     if (n == 15) {
         stream_fallback();
         recover_stream();
