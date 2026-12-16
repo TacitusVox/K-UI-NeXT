@@ -288,7 +288,7 @@ static enum step walk_next(struct walker *w) {
             w->path[base] = '/';
             memcpy(w->path + base + 1u, w->info.fname, n + 1u);
             w->result = f_opendir(&w->dir[w->open], w->path);
-            if(w->result != FR_OK) { w->path[base] = 0; return STEP_FAILED; }
+            if(w->result != FR_OK) return STEP_FAILED; /* Keep the failed path for the caller. */
             w->length[w->open] = base + 1u + n;
             w->date[w->open] = w->info.fdate; w->time[w->open] = w->info.ftime;
             ++w->open;
@@ -395,25 +395,39 @@ static FRESULT remove_one(const char *path) {
     }
     return r;
 }
-struct deletion { unsigned files, folders; };
+struct deletion {
+    unsigned files, folders;
+    const char *failed; /* Borrowed from the walk until its error is reported. */
+    FRESULT result;
+};
 static const char *delete_tree(struct walker *w, const char *root, struct deletion *d, struct kui_app_status *status,
                                uint64_t total, kui_app_progress_fn progress, kui_cancel_fn cancel) {
-    if(!walk_start(w, root, 0, 0)) return "Cannot open this folder";
+    if(status) status->total = total;
+    if(!walk_start(w, root, 0, 0)) {
+        d->failed = root; d->result = w->result;
+        return "Cannot open this folder";
+    }
     for(;;) {
         if(stopped(cancel)) { walk_abort(w); return STOPPED; }
         enum step step = walk_next(w);
         if(step == STEP_END) return NULL;
-        if(walk_broken(step)) { walk_abort(w); return walk_problem(step, "Cannot read a folder inside"); }
+        if(walk_broken(step)) {
+            d->failed = step == STEP_FAILED ? w->path : w->info.fname;
+            d->result = w->result;
+            walk_abort(w);
+            return walk_problem(step, "Cannot read folder");
+        }
         if(step == STEP_FILE || step == STEP_LEAVE) {
-            FRESULT r = remove_one(step == STEP_FILE ? w->item : w->path);
+            const char *path = step == STEP_FILE ? w->item : w->path;
+            FRESULT r = remove_one(path);
             if(r != FR_OK) {
+                d->failed = path; d->result = r;
                 walk_abort(w);
-                return step == STEP_FILE ? "Cannot delete a file inside" : "Cannot delete a folder inside";
+                return step == STEP_FILE ? "Cannot delete file" : "Cannot delete folder";
             }
             if(step == STEP_FILE) ++d->files; else ++d->folders;
             if(status) {
-                status->done = d->files + d->folders;
-                status->total = total;
+                status->done = (uint64_t)d->files + d->folders;
                 say(status, "Deleting: %u of %llu items", d->files + d->folders, (unsigned long long)total);
                 report(progress, status);
             }
@@ -848,10 +862,19 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     }
 done:
     if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
-    free(walker);
     if(ok) say(out, "%s", done_text);
     else if(was_stopped) say(out, "%s stopped", job->op == KUI_FILES_OP_COPY ? "Copy" : "Delete");
-    else say(out, "%s", problem ? problem : "Operation failed");
+    else if(deleted.failed || deleted.files || deleted.folders) {
+        /* The browser shows the message and first detail. Count only successful
+         * removals, even if the final unmount is what failed. */
+        say(out, "%u file%s and %u folder%s deleted.%s%s",
+            deleted.files, deleted.files == 1 ? "" : "s", deleted.folders, deleted.folders == 1 ? "" : "s",
+            deleted.failed ? " Failed at " : "", kui_files_leaf(deleted.failed));
+        if(deleted.result != FR_OK) note(out, "%s (FatFs %u)", problem, (unsigned)deleted.result);
+        else note(out, "%s", problem);
+        if(log) log("Delete failed at %s: %s", deleted.failed ? deleted.failed : job->source, out->lines[0]);
+    } else say(out, "%s", problem ? problem : "Operation failed");
+    free(walker);
     finish_status(out, ok, was_stopped);
     if(log) log("Files %s %s%s%s: %s", op_verb(job->op), job->source, job->target[0] ? " -> " : "",
                 job->target, out->message);

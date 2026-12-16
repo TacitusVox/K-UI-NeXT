@@ -17,7 +17,7 @@
 static struct {
     FILE *image;
     uint64_t blocks;
-    const char *fault;
+    const char *fault, *fail_unlink;
     unsigned files, dirs, progress, cancel_after, writes, fail_after;
     bool active, connected, cancelled, other_volume;
     FIL *corrupt;
@@ -59,6 +59,14 @@ static void progress(const struct kui_app_status *status) {
     if(++test.progress == test.cancel_after) test.cancelled = true;
 }
 
+FRESULT __real_f_unlink(const TCHAR *path);
+FRESULT __wrap_f_unlink(const TCHAR *path) {
+    if(test.active && test.fail_unlink && !strcmp(path, test.fail_unlink)) {
+        test.fail_unlink = NULL; /* A silent retry would succeed. */
+        return FR_DISK_ERR;
+    }
+    return __real_f_unlink(path);
+}
 FRESULT __real_f_open(FIL *file, const TCHAR *path, BYTE flags);
 FRESULT __wrap_f_open(FIL *file, const TCHAR *path, BYTE flags) {
     FRESULT result = __real_f_open(file, path, flags);
@@ -649,7 +657,37 @@ static void case_stale(void) {
     assert(run(pv.job, &pv, &st));
     mounted(true); assert(!present("/Src/tree")); mounted(false);
 }
+static void delete_failures(void) {
+    static struct kui_shell shell;
+    struct kui_files_preview pv;
+    struct kui_app_status st;
+    mounted(true);
+    folder("/Fruit"); put("/Fruit/a.txt", 1, 3); put("/Fruit/b.txt", 1, 4); folder("/Fruit/empty");
+    mounted(false);
+    const char *const failed[] = {"0:/Fruit/a.txt", "0:/Fruit/b.txt", "0:/Fruit"};
+    for(unsigned i = 0; i < 3; ++i) {
+        assert(check(job(KUI_FILES_OP_DELETE, "/Fruit", NULL, NULL), &pv));
+        test.fail_unlink = failed[i];
+        assert(!run(pv.job, &pv, &st) && !test.fail_unlink && st.errors && !st.stopped);
+        assert(st.done == (i == 2 ? 2u : i) && st.total == (i == 2 ? 3u : 4u));
+        kui_shell_init(&shell, NULL);
+        kui_shell_set_files_status(&shell, &st);
+        assert(shell.files_notice_error);
+        assert(strstr(shell.files_notice, i == 0 ? "0 files and 0 folders deleted. Failed at a.txt" :
+            i == 1 ? "1 file and 0 folders deleted. Failed at b.txt" :
+                     "1 file and 1 folder deleted. Failed at Fruit"));
+        assert(strstr(shell.files_notice_detail, i == 2 ? "Cannot delete folder" : "Cannot delete file"));
+        assert(strstr(shell.files_notice_detail, "FatFs 1"));
+        mounted(true);
+        assert(present("/Fruit") && entries("/Fruit") == (i == 0 ? 3u : i == 1 ? 2u : 0u));
+        assert(present("/Fruit/a.txt") == (i == 0));
+        assert(present("/Fruit/b.txt") == (i != 2));
+        assert(present("/Fruit/empty") == (i != 2));
+        mounted(false);
+    }
+}
 static void case_delete(void) {
+    delete_failures();
     struct kui_files_preview pv; struct kui_app_status st;
     mounted(true);
     seed_tree(); folder("/KUI"); folder("/KUI/apps"); folder("/KUI/apps/games");
