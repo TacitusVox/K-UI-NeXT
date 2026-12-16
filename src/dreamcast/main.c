@@ -2888,10 +2888,10 @@ static void update_view_error(struct kui_shell_update_view *out,const char *mess
     out->status.errors=out->status.stopped?0u:1u;
     snprintf(out->status.message,sizeof(out->status.message),"%s",message);
 }
-static bool update_packages_list(const char *directory,unsigned page,struct kui_shell_update_view *out) {
+static bool update_packages_list(const char *directory,unsigned page,const char *child,struct kui_shell_update_view *out) {
     struct kui_update_browser_view *listing=malloc(sizeof(*listing));
     if(!listing) {update_view_error(out,"Not enough RAM to list this update folder.");return false;}
-    enum kui_update_browser_result result=kui_update_browser_list(directory,page,listing,kui_cancelled);
+    enum kui_update_browser_result result=kui_update_browser_focus(directory,page,child[0]?child:NULL,listing,kui_cancelled);
     if(result!=KUI_UPDATE_BROWSER_OK) {
         const char *message=result==KUI_UPDATE_BROWSER_STOPPED?"Update folder listing stopped.":
             result==KUI_UPDATE_BROWSER_LIMIT?"Too many entries in this folder; use smaller folders.":
@@ -3050,7 +3050,7 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
     }
     struct kui_update_package *package=NULL;
     if(ok && request->op==KUI_SHELL_UPDATE_LIST) {
-        update_reviewed.ready=false;ok=update_packages_list(request->directory,request->page,out);
+        update_reviewed.ready=false;ok=update_packages_list(request->directory,request->page,request->path,out);
     } else if(ok && mutation) {
         const struct kui_shell_update_request *review=&update_reviewed.reviewed;
         if(!update_reviewed.ready || !request->token || request->token!=review->token || request->op!=review->op ||

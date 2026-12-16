@@ -397,6 +397,12 @@ static enum kui_shell_action updates_request(struct kui_shell *s,enum kui_shell_
     struct kui_shell_update_request request={.op=op,.page=page};
     snprintf(request.directory,sizeof(request.directory),"%s",kui_update_browser_path(s->update.directory)?
         s->update.directory:KUI_UPDATE_BROWSER_ROOT);
+    if(op==KUI_SHELL_UPDATE_LIST && s->update_request.op==KUI_SHELL_UPDATE_CHECK &&
+       s->update.stage==KUI_SHELL_UPDATE_REVIEW &&
+       kui_update_browser_child(request.directory,s->update_request.path)) {
+        strcpy(request.path,s->update_request.path);
+        request.page=s->update_request.page;
+    }
     return updates_dispatch(s,&request);
 }
 static enum kui_shell_action updates_online_request(struct kui_shell *s,enum kui_shell_update_op op,
@@ -542,7 +548,17 @@ void kui_shell_set_update(struct kui_shell *s,const struct kui_shell_update_view
     v->reviewed.package.build[sizeof(v->reviewed.package.build)-1u]=0;
     if(v->ready)s->update_confirm_request=*review;
     else memset(&s->update_confirm_request,0,sizeof(s->update_confirm_request));
-    if(s->update_selected>=v->count)s->update_selected=0;
+    /* Progress and review snapshots have no rows. They must not reset the cursor. */
+    if(v->stage==KUI_SHELL_UPDATE_PACKAGES && v->status.complete) {
+        unsigned index=s->update_selected;
+        if(s->update_request.path[0]) {
+            if(v->page!=s->update_request.page)index=UINT_MAX;
+            for(unsigned i=0;i<v->count;i++) if(!strcmp(s->update_request.path,v->rows[i].path)) {
+                index=i;break;
+            }
+        }
+        s->update_selected=index<v->count?index:v->count?v->count-1u:0u;
+    }
     s->update_loading=!v->status.complete;
     if(!s->update_loading)s->update_stopping=false;
 }
@@ -4847,7 +4863,10 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         else if((buttons==KUI_SHELL_UP || buttons==KUI_SHELL_LEFT) && page) {--page;turn=true;}
         else if((buttons==KUI_SHELL_DOWN || buttons==KUI_SHELL_RIGHT) && page<UINT_MAX/KUI_SHELL_UPDATE_ROWS &&
                 (page+1u)*KUI_SHELL_UPDATE_ROWS<v->total) {++page;turn=true;}
-        if(turn) {s->update_selected=0;return updates_request(s,KUI_SHELL_UPDATE_LIST,page);}
+        if(turn) {
+            s->update_selected=buttons==KUI_SHELL_UP?KUI_SHELL_UPDATE_ROWS-1u:0u;
+            return updates_request(s,KUI_SHELL_UPDATE_LIST,page);
+        }
         break;
     }
     case KUI_SHELL_DISC_CARDS: {

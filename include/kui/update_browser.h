@@ -72,4 +72,7 @@ enum kui_update_browser_result { KUI_UPDATE_BROWSER_OK, KUI_UPDATE_BROWSER_ARGUM
  * At most4096 visited entries; no filesystem writes or device discovery. */
 enum kui_update_browser_result kui_update_browser_list(const char *directory,unsigned page,
     struct kui_update_browser_view *,kui_cancel_fn cancel);
+/* An optional child path locates a row in the same sorted snapshot. */
+enum kui_update_browser_result kui_update_browser_focus(const char *directory,unsigned page,
+    const char *child,struct kui_update_browser_view *,kui_cancel_fn cancel);
 #endif

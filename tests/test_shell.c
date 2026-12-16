@@ -2074,6 +2074,25 @@ static void update_controls(void) {
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_UPDATE_RUN && s.update_request.page==1u);
     list.generation=s.update_generation;list.page=1u;list.count=2u;kui_shell_set_update(&s,&list);
     assert(!s.update_loading && s.update.count==2u && s.update.page==1u);
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_UPDATE_RUN && !s.update_request.page);
+    list.generation=s.update_generation;list.page=0;list.count=8;kui_shell_set_update(&s,&list);
+    assert(s.update_selected==7u);
+    press(KUI_SHELL_UP,false);
+    assert(s.update_selected==6u && press(KUI_SHELL_A,false)==KUI_SHELL_UPDATE_RUN);
+    struct kui_shell_update_view check={.generation=s.update_generation,.stage=KUI_SHELL_UPDATE_REVIEW};
+    strcpy(check.directory,KUI_UPDATE_BROWSER_ROOT);check.status.complete=true;
+    kui_shell_set_update(&s,&check);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_UPDATE_RUN && !strcmp(s.update_request.path,list.rows[6].path));
+    list.generation=s.update_generation;
+    kui_shell_set_update(&s,&list);assert(s.update_selected==6u);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_UPDATE_RUN);
+    check.generation=s.update_generation;kui_shell_set_update(&s,&check);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_UPDATE_RUN);
+    list.page=1;list.count=2;list.rows[1]=list.rows[6];
+    kui_shell_set_update(&s,&list);assert(s.update_loading);
+    list.generation=s.update_generation;kui_shell_set_update(&s,&list);
+    assert(s.update_selected==1u && !s.update_loading);
+    press(KUI_SHELL_UP,false);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_UPDATE_RUN && s.update_request.op==KUI_SHELL_UPDATE_CHECK);
     assert(!strcmp(s.update_request.path,"0:/KUI/updates/release-0.kup"));
     struct kui_shell_update_view preview={.generation=s.update_generation,.stage=KUI_SHELL_UPDATE_REVIEW,.page=1u,
