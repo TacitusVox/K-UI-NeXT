@@ -932,13 +932,19 @@ static void disc_launch_release_menu_memory(void) {
     mutex_unlock(&lock);
     kui_memory_log("physical disc preload after menu cache release");
 }
-static void configure_music(void) {
+static void configure_music(bool volume_only,bool resume) {
     struct kui_system_settings value;
     mutex_lock(&lock);value=system_current;mutex_unlock(&lock);
     struct kui_music_status status;
     kui_music_status_copy(&status);
+    /* Playing a file can enable music for this session even when the next
+     * boot defaults to silence. A gain edit must not change that choice. */
+    if(volume_only) value.music_enabled=status.enabled;
+    if(!value.music_enabled) {
+        mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
+    }
     kui_music_set_config(value.music_enabled,value.music_volume);
-    if(value.music_enabled && !status.loaded && !kui_cd_audio_owns_drive()) {
+    if(value.music_enabled && !volume_only && !status.loaded && !kui_cd_audio_owns_drive()) {
         mutex_lock(&lock);
         if(music_requested<0) {
             music_requested=(int)(timer_ms_gettime64()%KUI_MUSIC_TRACKS);
@@ -946,9 +952,9 @@ static void configure_music(void) {
         }
         mutex_unlock(&lock);
     }
-    /* Loading an unchanged Settings page must respect Music's explicit Stop.
-     * A real off-to-on change resumes the cached selection without card I/O. */
-    if(value.music_enabled && !status.enabled && status.loaded && !kui_cd_audio_owns_drive()) kui_music_resume();
+    /* Only Home volume cycling or a real off-to-on change resumes a song. */
+    if(value.music_enabled && (resume || !status.enabled) && status.loaded && !kui_cd_audio_owns_drive())
+        kui_music_resume();
     kui_cd_audio_set_volume(value.music_enabled?value.music_volume:0);
     publish_music();
 }
@@ -1062,6 +1068,8 @@ static void system_operation(bool save) {
         kui_sd_disconnect();
     }
     mutex_lock(&lock);
+    bool volume_only=save && value.music_enabled==system_current.music_enabled;
+    bool apply_audio=!volume_only || value.music_volume!=system_current.music_volume;
     if(ok) {system_current=value;system_loaded=true;}
     system_ok=ok;++system_generation;
     system_feedback=ok?KUI_SYSTEM_CONFIRMED:save?KUI_SYSTEM_SAVE_FAILED:KUI_SYSTEM_LOAD_FAILED;
@@ -1069,7 +1077,7 @@ static void system_operation(bool save) {
         (save?"System preferences saved.":"System preferences loaded."):
         save?"Save not confirmed. See Diagnostics.":"Settings could not be loaded. See Diagnostics.");
     mutex_unlock(&lock);
-    if(ok) configure_music();
+    if(ok && apply_audio) configure_music(volume_only,false);
     kui_log("System settings %s: %s",save?"save":"load",ok?"complete":"failed or stopped");
 }
 static void app_progress(const struct kui_app_status *status) {
@@ -4441,9 +4449,10 @@ static void *worker(void *unused) {
             if(action==13 || action==14) system_operation(action==14);
             if(action==21) {
                 static const unsigned levels[]={15,30,50,75,100};
+                struct kui_music_status live;kui_music_status_copy(&live);
                 mutex_lock(&lock);
                 struct kui_system_settings next=system_current;
-                unsigned level=next.music_enabled?next.music_volume:0;
+                unsigned level=live.enabled?live.volume:0;
                 unsigned wanted=0;
                 for(unsigned i=0;i<sizeof(levels)/sizeof(levels[0]);i++)
                     if(levels[i]>level) {wanted=levels[i];break;}
@@ -4454,10 +4463,7 @@ static void *worker(void *unused) {
                 system_current=next;system_pending=next;
                 system_ok=true;++system_generation;
                 mutex_unlock(&lock);
-                kui_music_set_config(next.music_enabled,next.music_volume);
-                kui_cd_audio_set_volume(next.music_enabled?next.music_volume:0);
-                if(next.music_enabled && !kui_cd_audio_owns_drive()) kui_music_resume();
-                publish_music();
+                configure_music(false,true);
                 system_operation(true);
                 mutex_lock(&lock);
                 if(!system_ok) {
@@ -4487,8 +4493,8 @@ static void *worker(void *unused) {
                 player_status=result;
                 if(files_music) files_song_result(&result);
                 if(result.passed) {
-                    system_current.music_enabled=true;system_pending=system_current;
-                    system_ok=true;++system_generation;
+                    /* The player owns this session. Only an explicit settings
+                     * change or Home volume command changes saved preferences. */
                     music_requested=-1;++music_request_generation;
                 }
                 mutex_unlock(&lock);
@@ -6414,6 +6420,12 @@ int main(void) {
         }
         if(cd_drive_owned && requested==KUI_SHELL_MUSIC_STOP) requested=KUI_SHELL_CD_STOP;
         if(requested==KUI_SHELL_VMU_GAME_INFO && !busy) vmu_game_info_request_start();
+        /* Settings opens a draft from the confirmed snapshot. Retry SD
+         * only if the initial settings read never succeeded. */
+        if(requested==KUI_SHELL_LOAD_SYSTEM && system_loaded) {
+            system_feedback=KUI_SYSTEM_NOTICE;system_note[0]=0;
+            requested=KUI_SHELL_NONE;
+        }
         unsigned action = worker_action(requested);
         if(drive_reset_required && (action==1 || (action>=4 && action<=7) || action==22 || action==81 || action==96 || action==97 || action==103 || action==104 || action==105 || action==119 || (action>=46 && action<=53))) {
             snprintf(capture_message,sizeof(capture_message),

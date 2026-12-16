@@ -33,8 +33,19 @@ def function(name):
     return SOURCE[at:end]
 
 
+def block(start, after=""):
+    i = SOURCE.index(start, SOURCE.index(after))
+    end = SOURCE.index("{", i) + 1
+    depth = 1
+    while depth:
+        depth += (SOURCE[end] == "{") - (SOURCE[end] == "}")
+        end += 1
+    return SOURCE[i:end]
+
+
 PROGRAM = r'''
 #include "kui/music.h"
+#include "kui/shell.h"
 #include "kui/games_storage.h"
 #include <assert.h>
 #include <stdio.h>
@@ -78,6 +89,78 @@ bool kui_music_cache_menu(unsigned index,kui_cancel_fn cancel) {
     assert(cancel==music_preload_cancelled && !session_active);++own_reads;return cache_result(index);
 }
 ''' + function("music_step") + "\n" + function("music_cache") + r'''
+
+/* Exercise the worker's settings and player-result publications with an
+ * empty settings volume and a session-only music selection. */
+static struct kui_system_settings system_current,system_pending,settings_current,stored;
+static enum kui_system_feedback system_feedback;
+static char system_note[128];
+static bool system_ok,system_loaded,startup_finished=true,write_failed,cd_owned;
+static unsigned system_generation,config_calls,cd_volume,connections;
+static void publish_music(void) {music_snapshot=live;}
+void kui_music_set_config(bool enabled,unsigned volume) {
+    assert(!locked);++config_calls;live.enabled=enabled;live.volume=volume;if(!enabled) live.playing=false;
+}
+void kui_music_resume(void) {assert(!locked);live.playing=live.enabled && live.loaded;}
+void kui_cd_audio_set_volume(unsigned level) {cd_volume=level;}
+bool kui_cd_audio_owns_drive(void) {return cd_owned;}
+void kui_system_settings_default(struct kui_system_settings *s) {
+    *s=(struct kui_system_settings){.show_memory=true,.music_volume=75};
+}
+bool kui_system_settings_load(struct kui_system_settings *s,bool legacy,kui_log_fn log) {
+    (void)legacy;(void)log;kui_system_settings_default(s);return true;
+}
+bool kui_system_settings_save(const struct kui_system_settings *s,kui_log_fn log) {
+    (void)log;if(write_failed) return false;stored=*s;return true;
+}
+#define timer_ms_gettime64() 0
+#define kui_sd_set_params(mode,crc) ((void)0)
+#define kui_sd_connect() (++connections,true)
+#define kui_sd_disconnect() ((void)0)
+#define kui_mount(fs,log) ((void)(fs),true)
+#define kui_games_scan_log_show(log) ((void)0)
+#define kui_cancelled() false
+#define theme_startup_load() assert(0)
+#define f_mount(fs,root,mode) ((void)0)
+''' + function("configure_music") + "\n" + function("system_operation") + r'''
+static void preferences(void) {
+    enum kui_shell_action requested=KUI_SHELL_LOAD_SYSTEM;
+    ''' + block("if(requested==KUI_SHELL_LOAD_SYSTEM && system_loaded)") + r'''
+    assert(requested==KUI_SHELL_LOAD_SYSTEM);
+    system_operation(false);
+    assert(system_ok && system_loaded && !live.enabled && connections==1u && config_calls==1u);
+    unsigned generation=system_generation;
+    live.enabled=live.loaded=live.playing=true;
+    music_requested=2;
+    const struct kui_app_status result={.passed=true};
+    ''' + block("if(result.passed)", "if(files_music) files_song_result(&result);") + r'''
+    assert(!system_current.music_enabled && generation==system_generation && music_requested==-1);
+    for(unsigned paused=0;paused<=1;paused++) {
+        live.playing=!paused;
+        requested=KUI_SHELL_LOAD_SYSTEM;
+        unsigned before=connections;
+        ''' + block("if(requested==KUI_SHELL_LOAD_SYSTEM && system_loaded)") + r'''
+        assert(requested==KUI_SHELL_NONE && before==connections);
+        system_pending=system_current;
+        system_pending.show_memory=!system_pending.show_memory;
+        system_operation(true);
+        assert(stored.show_memory==system_current.show_memory && !stored.music_enabled);
+        assert(live.enabled && live.playing==!paused && config_calls==1u);
+    }
+    system_pending.music_volume=60;
+    write_failed=true;system_operation(true);
+    assert(!system_ok && live.volume==75 && config_calls==1u);
+    write_failed=false;system_operation(true);
+    assert(live.volume==60 && live.enabled && !live.playing && !stored.music_enabled);
+    live.playing=true;
+    int action=21;
+    ''' + block("if(action==21) {\n                static const unsigned levels[]") + r'''
+    assert(live.volume==75 && live.playing && stored.music_enabled);
+    music_requested=3;system_pending=system_current;system_pending.music_enabled=false;
+    system_operation(true);
+    assert(!live.enabled && !live.playing && music_requested==-1);
+    puts("PASS music preferences: open without a second load, session Play and Pause survive display edits, volume retry, explicit Home save and Off");
+}
 int main(void) {
     /* Cached: one request to the audio service, nothing waits for audio. */
     music_snapshot.current_index=1;music_snapshot.cached_mask=0x3fu;
@@ -117,6 +200,7 @@ int main(void) {
     /* No session: the original connect/mount/release path. */
     session_ok=true;
     assert(music_cache(0) && own_reads==2 && releases==3 && opens==5);
+    preferences();
     puts("PASS music dispatch: actual step/preload C, no audio wait on L/R, newest-request stepping, cached/uncached routing, Games session shared and released only on unexplained failure");
     return 0;
 }
