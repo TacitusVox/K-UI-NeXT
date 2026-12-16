@@ -196,8 +196,14 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
     const struct kui_update_activation *expected,bool *already_selected,
     uint64_t *required,uint64_t *available,kui_cancel_fn,struct kui_update_changes *,
     struct kui_update_review_problem *);
+/* Physical GUI review is separate from a package or a bank. The pin holds
+ * the checked runtime build and SHA-256 of the exact file on this card. */
+enum kui_update_result kui_update_review_sd(struct kui_update_pin *,
+    struct kui_app_status *,kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
+enum kui_update_result kui_update_select_sd(const struct kui_update_pin *,
+    struct kui_app_status *,kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
 /* select and rollback verify the entire target bank before publishing. Empty
- * build means the immutable root baseline, whose GUI header, payload CRC and
+ * build means the current physical SD files, whose GUI header, payload CRC and
  * updater capability are freshly checked. NULL expected_manifest is allowed
  * only for baseline; rollback checks the previous bank's own receipt. */
 enum kui_update_result kui_update_select(const char *build,const uint8_t expected_manifest[32],

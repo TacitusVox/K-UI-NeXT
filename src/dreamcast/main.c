@@ -3068,7 +3068,8 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
             }
             if(result==KUI_UPDATE_OK)result=request->op==KUI_SHELL_UPDATE_INSTALL?
                 kui_update_install(source,&review->package,&out->status,kui_log,kui_cancelled,app_progress):
-                kui_update_select(review->target,review->target[0]?review->package.manifest_sha256:NULL,
+                !review->target[0]?kui_update_select_sd(&review->package,&out->status,kui_log,kui_cancelled,app_progress):
+                kui_update_select(review->target,review->package.manifest_sha256,
                     &out->status,kui_log,kui_cancelled,app_progress);
             out->restart_required=result==KUI_UPDATE_OK || result==KUI_UPDATE_IO;
             if(result==KUI_UPDATE_OK) {
@@ -3122,7 +3123,12 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
                 const char *target=request->op==KUI_SHELL_UPDATE_BASELINE?"":activation.previous;
                 snprintf(out->reviewed.target,sizeof(out->reviewed.target),"%s",target);
                 out->baseline=!target[0];
-                result=kui_update_target_verify(target,package,&out->status,kui_log,kui_cancelled,app_progress);
+                if(out->baseline) {
+                    result=kui_update_review_sd(&out->reviewed.package,&out->status,kui_log,kui_cancelled,app_progress);
+                    if(result==KUI_UPDATE_OK)memcpy(out->gui_build,out->reviewed.package.build,sizeof(out->gui_build));
+                    /* There is no package manifest at the card root. */
+                    memset(package,0,sizeof(*package));
+                } else result=kui_update_target_verify(target,package,&out->status,kui_log,kui_cancelled,app_progress);
             }
             if(result!=KUI_UPDATE_OK) {
                 if(!out->status.message[0])snprintf(out->status.message,sizeof(out->status.message),"Update check: %s",kui_update_result_name(result));
@@ -3132,7 +3138,7 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
                 out->reviewed.op=out->restore?KUI_SHELL_UPDATE_RESTORE:KUI_SHELL_UPDATE_INSTALL;
                 if(!out->restore)snprintf(out->reviewed.path,sizeof(out->reviewed.path),"%s",review_path);
                 memcpy(out->reviewed.directory,request->directory,sizeof(out->reviewed.directory));
-                kui_update_package_pin(package,&out->reviewed.package);
+                if(!out->baseline)kui_update_package_pin(package,&out->reviewed.package);
                 for(uint32_t i=0;i<package->count;i++) {
                     const struct kui_update_entry *entry=&package->entries[i];
                     if(!strcmp(entry->path,"runtime.kui") && entry->bytes)

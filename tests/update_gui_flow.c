@@ -503,6 +503,22 @@ int main(int argc,char **argv) {
     mount_volume();CHECK(!strcmp(activation().selected,view.selected));release_volume();
     check_repeat(FULL_PATH,true);restart_selected();check_repeat(FULL_PATH,false);
     check_same_label_and_wrapped_repeat(argv[7],argv[8]);
+    /* A valid replacement between review and confirmation must not be selected. */
+    input=request(KUI_SHELL_UPDATE_BASELINE,NULL);update_work(&input,&review);view_ok(&review);
+    CHECK(review.ready && review.baseline && review.gui_build[0]);
+    mount_volume();LBA_t sector=first_sector(KUI_RUNTIME_PATH);release_volume();
+    uint8_t *header=disk+(size_t)sector*512u;
+    uint8_t saved[64];memcpy(saved,header,sizeof(saved));
+    CHECK(!memcmp(header,"KUIRUN1",7));
+    memcpy(header+40,"9876543210ab",12);
+    uint32_t changed_crc=kui_crc32(0,header,60);
+    memcpy(header+60,&changed_crc,4);
+    input=review.reviewed;input.generation=++generation;before=writes;
+    update_work(&input,&view);
+    CHECK(!view.ready && !view.status.passed && writes==before);
+    input=request(KUI_SHELL_UPDATE_BASELINE,NULL);update_work(&input,&review);view_ok(&review);
+    CHECK(review.ready && !strcmp(review.gui_build,"9876543210ab") && writes==before);
+    memcpy(header,saved,sizeof(saved));
     mount_volume();expect_helper("full helper");release_volume();shared_records(1u);
     review=check_package(A_PATH);view=install_review(&review);char a_bank[13];strcpy(a_bank,view.selected);
     CHECK(strcmp(a_bank,full_bank));check_repeat(A_PATH,true);restart_selected();check_repeat(A_PATH,false);

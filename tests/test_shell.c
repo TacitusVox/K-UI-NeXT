@@ -2070,7 +2070,7 @@ static void update_controls(void) {
     ++list.generation;kui_shell_set_update(&s,&list);assert(!s.update_loading && s.update.count==8u);
     struct kui_shell_view view={0};render(&view);
     assert(strstr(drawn,"K-UI updates") && strstr(drawn,"L GitHub updates") && strstr(drawn,"A Open/check"));
-    assert(strstr(drawn,"release-7.kup") && strstr(drawn,"Restore previous") && strstr(drawn,"Original baseline"));
+    assert(strstr(drawn,"release-7.kup") && strstr(drawn,"Restore previous") && strstr(drawn,"Use current SD files"));
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_UPDATE_RUN && s.update_request.page==1u);
     list.generation=s.update_generation;list.page=1u;list.count=2u;kui_shell_set_update(&s,&list);
     assert(!s.update_loading && s.update.count==2u && s.update.page==1u);
@@ -2212,8 +2212,9 @@ static void update_controls(void) {
     list.generation=s.update_generation;list.page=0;list.count=8;kui_shell_set_update(&s,&list);
     assert(press(KUI_SHELL_R,false)==KUI_SHELL_UPDATE_RUN && s.update_request.op==KUI_SHELL_UPDATE_BASELINE);
     preview.generation=s.update_generation;preview.baseline=true;preview.reviewed.target[0]=0;
+    strcpy(preview.gui_build,"cafe98765432");
     kui_shell_set_update(&s,&preview);render(&view);
-    assert(strstr(drawn,"Restore target: original baseline") && strstr(drawn,"checked again before selection"));
+    assert(strstr(drawn,"current SD files") && strstr(drawn,"cafe98765432") && strstr(drawn,"checked again before selection"));
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_UPDATE_RUN && s.update_request.op==KUI_SHELL_UPDATE_RESTORE && !s.update_request.target[0]);
     result.generation=s.update_generation;result.status=(struct kui_app_status){.complete=true,.stopped=true};
     strcpy(result.status.message,"Stopped before activation.");kui_shell_set_update(&s,&result);

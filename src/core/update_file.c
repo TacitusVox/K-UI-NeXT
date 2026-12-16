@@ -21,7 +21,7 @@ struct snapshot_source {bool package;char path[160];uint64_t offset;};
 static enum kui_update_result snapshot_prepare(const struct kui_update_package *,
     const struct kui_update_activation *,struct kui_update_package *,struct snapshot_source *,
     struct kui_app_status *,kui_cancel_fn,kui_app_progress_fn,struct kui_update_review_problem *);
-static enum kui_update_result baseline_verify(struct kui_app_status *,kui_cancel_fn,kui_app_progress_fn,unsigned *,struct kui_update_review_problem *);
+static enum kui_update_result baseline_verify(struct kui_app_status *,kui_cancel_fn,kui_app_progress_fn,unsigned *,struct kui_update_review_problem *,struct kui_update_pin *);
 static enum kui_update_result activation_for_update(struct kui_update_activation *,unsigned *,kui_cancel_fn,bool *);
 static void review_problem(struct kui_update_review_problem *issue,const char *operation,const char *path,int fatfs) {
     if(!issue)return;
@@ -712,7 +712,7 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
     unsigned root_engine=0u;
     struct snapshot_source *sources=NULL;
     if(kui_update_package_version(p)==1u) {
-        r=baseline_verify(NULL,cancel,NULL,&root_engine,issue);
+        r=baseline_verify(NULL,cancel,NULL,&root_engine,issue,NULL);
         if(r==KUI_UPDATE_NOT_FOUND)r=KUI_UPDATE_OK;
         if(r) {free(bank);return r;}
     }
@@ -838,7 +838,7 @@ static enum kui_update_result activation_for_update(struct kui_update_activation
             uint64_t sequence=conflict?first.sequence:0u;
             unsigned keep=conflict && first.selected[0]?1u:0u;
             unsigned engine=0u;
-            r=baseline_verify(NULL,cancel,NULL,&engine,NULL);
+            r=baseline_verify(NULL,cancel,NULL,&engine,NULL,NULL);
             unsigned required=kui_update_boot_engine_minimum?kui_update_boot_engine_minimum():0u;
             if(!r && (engine<2u || engine<required))r=KUI_UPDATE_ENGINE;
             if(!r) {
@@ -852,9 +852,9 @@ enum kui_update_result kui_update_activation_for_update(struct kui_update_activa
     return activation_for_update(a,slot,cancel,NULL);
 }
 static enum kui_update_result baseline_verify(struct kui_app_status *s,kui_cancel_fn cancel,
-    kui_app_progress_fn progress,unsigned *engine_level,struct kui_update_review_problem *issue) {
+    kui_app_progress_fn progress,unsigned *engine_level,struct kui_update_review_problem *issue,struct kui_update_pin *pin) {
     if(engine_level)*engine_level=0u;
-    phase(s,"Verifying immutable baseline runtime...",0u,progress);
+    phase(s,"Verifying current SD runtime...",0u,progress);
     if(stopped(cancel))return KUI_UPDATE_CANCELLED;
     FIL file;FRESULT opened=physical_open(&file,KUI_RUNTIME_PATH,FA_READ);
     if(opened!=FR_OK) {
@@ -868,11 +868,14 @@ static enum kui_update_result baseline_verify(struct kui_app_status *s,kui_cance
        kui_update_build_withdrawn(info.build)))r=KUI_UPDATE_RUNTIME;
     struct capability capability={0},engine2={0},engine3={0};struct kui_update_handoff_scan handoff={0};
     uint32_t crc=0u,done=0u;
+    struct kui_sha256 digest;
+    if(!r && pin) {kui_sha256_init(&digest);kui_sha256_update(&digest,header,sizeof(header));}
     if(!r && s)s->total=info.payload_bytes;
     while(!r && done<info.payload_bytes) {
         UINT n=info.payload_bytes-done;if(n>sizeof(buffer))n=sizeof(buffer);
         r=read_baseline(&file,buffer,n,cancel,issue);
         if(!r) {
+            if(pin)kui_sha256_update(&digest,buffer,n);
             crc=kui_crc32(crc,buffer,n);capability_update(&capability,buffer,n);
             marker_update(&engine2,buffer,n,2u);marker_update(&engine3,buffer,n,3u);
             kui_update_handoff_scan_update(&handoff,buffer,n);done+=n;
@@ -884,6 +887,10 @@ static enum kui_update_result baseline_verify(struct kui_app_status *s,kui_cance
     if(closed!=FR_OK && !r) {review_problem(issue,"close physical runtime",KUI_RUNTIME_PATH,closed);r=KUI_UPDATE_IO;}
     if(!r && stopped(cancel))r=KUI_UPDATE_CANCELLED;
     if(!r && engine_level)*engine_level=engine_marker_level(&engine2,&engine3);
+    if(!r && pin) {
+        memcpy(pin->build,info.build,sizeof(pin->build));
+        kui_sha256_digest(&digest,pin->manifest_sha256);
+    }
     return r;
 }
 static enum kui_update_result root_descriptor(struct kui_update_entry *entry,kui_cancel_fn cancel) {
@@ -967,7 +974,7 @@ static enum kui_update_result snapshot_prepare(const struct kui_update_package *
         }
     }
     unsigned engine=0u;
-    r=baseline_verify(s,cancel,progress,&engine,issue);
+    r=baseline_verify(s,cancel,progress,&engine,issue,NULL);
     unsigned required=kui_update_engine_minimum(incoming);if(required<2u)required=2u;
     unsigned running_required=kui_update_boot_engine_minimum?kui_update_boot_engine_minimum():0u;
     if(required<running_required)required=running_required;
@@ -1060,21 +1067,31 @@ static enum kui_update_result final_selection(enum kui_update_result r,struct ku
     if(r==KUI_UPDATE_IO && s && s->complete && strstr(s->message,"Activation could not"))return r;
     return finish(r,s,log,progress,message);
 }
-enum kui_update_result kui_update_target_verify(const char *build,struct kui_update_package *out,
+static enum kui_update_result verify_target(const char *build,struct kui_update_package *out,struct kui_update_pin *pin,
     struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(out)memset(out,0,sizeof(*out));
     phase(s,"Checking restore target and updater engine...",0u,progress);
     if(!build || (build[0] && (!kui_update_build_valid(build) || !out)))
         return finish(KUI_UPDATE_ARGUMENT,s,log,progress,"");
     unsigned root_engine=0u;
-    enum kui_update_result r=baseline_verify(NULL,cancel,NULL,&root_engine,NULL);
+    enum kui_update_result r=baseline_verify(NULL,cancel,NULL,&root_engine,NULL,pin);
     unsigned minimum=kui_update_boot_engine_minimum?kui_update_boot_engine_minimum():0u;
     if(minimum<root_engine)minimum=root_engine;
     if(!r && root_engine<minimum)r=KUI_UPDATE_ENGINE;
     if(!r && build[0])r=bank_verify_minimum(build,out,minimum,s,log,cancel,progress);
     return finish(r,s,log,progress,"Restore target verified.");
 }
-enum kui_update_result kui_update_select(const char *build,const uint8_t expected[32],
+enum kui_update_result kui_update_target_verify(const char *build,struct kui_update_package *out,
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    return verify_target(build,out,NULL,s,log,cancel,progress);
+}
+enum kui_update_result kui_update_review_sd(struct kui_update_pin *pin,
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    if(!pin)return KUI_UPDATE_ARGUMENT;
+    memset(pin,0,sizeof(*pin));
+    return verify_target("",NULL,pin,s,log,cancel,progress);
+}
+static enum kui_update_result select_verified(const char *build,const uint8_t expected[32],const struct kui_update_pin *sd,
     struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     phase(s,"Checking selected update version...",0u,progress);
     if(!build || (build[0] && (!kui_update_build_valid(build) || !expected)) || (!build[0] && expected))
@@ -1086,9 +1103,22 @@ enum kui_update_result kui_update_select(const char *build,const uint8_t expecte
         else r=kui_update_target_verify(build,p,s,log,cancel,progress);
         if(!r && memcmp(expected,p->manifest_sha256,32u))r=KUI_UPDATE_STALE;
     }
-    if(!r && !build[0])r=kui_update_target_verify(build,NULL,s,log,cancel,progress);
+    if(!r && !build[0]) {
+        struct kui_update_pin now;
+        r=sd?kui_update_review_sd(&now,s,log,cancel,progress):kui_update_target_verify(build,NULL,s,log,cancel,progress);
+        if(!r && sd && memcmp(sd->manifest_sha256,now.manifest_sha256,32u))r=KUI_UPDATE_STALE;
+    }
     if(!r)r=publish(build,expected,&a,slot,s,log,cancel,progress);
     free(p);return final_selection(r,s,log,progress,"Selected update version saved; restart to use it.");
+}
+enum kui_update_result kui_update_select(const char *build,const uint8_t expected[32],
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    return select_verified(build,expected,NULL,s,log,cancel,progress);
+}
+enum kui_update_result kui_update_select_sd(const struct kui_update_pin *pin,
+    struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    if(!pin)return KUI_UPDATE_ARGUMENT;
+    return select_verified("",NULL,pin,s,log,cancel,progress);
 }
 enum kui_update_result kui_update_rollback(struct kui_app_status *s,kui_log_fn log,
     kui_cancel_fn cancel,kui_app_progress_fn progress) {
@@ -1212,7 +1242,7 @@ enum kui_update_result kui_update_install(const char *path,const struct kui_upda
      * banks remain readable for verification and explicit rollback. */
     unsigned root_engine=0u;
     if(!r) {
-        enum kui_update_result root=baseline_verify(NULL,cancel,NULL,&root_engine,NULL);
+        enum kui_update_result root=baseline_verify(NULL,cancel,NULL,&root_engine,NULL,NULL);
         if(root!=KUI_UPDATE_NOT_FOUND && root!=KUI_UPDATE_OK)r=root;
     }
     if(!r && root_engine>=2u) {

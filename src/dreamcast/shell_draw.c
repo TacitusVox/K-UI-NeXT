@@ -1348,12 +1348,13 @@ static void updates_page(struct paint *p,const struct kui_shell *s,const struct 
     if(u->stage==KUI_SHELL_UPDATE_REVIEW) {
         panel(p,32,184,576,196,PANEL);
         snprintf(line,sizeof(line),"Restore target: %s",
-            u->baseline?"original baseline":u->reviewed.target);
+            u->baseline?"current SD files":u->reviewed.target);
         label(p,48,196,WHITE,line);
-        snprintf(line,sizeof(line),"Channel: %s",u->baseline?"retained root installation":
-            u->reviewed.package.channel==1u?"testing":"stable");label(p,48,220,CYAN,line);
+        if(u->baseline)snprintf(line,sizeof(line),"Physical GUI   %.12s",u->gui_build[0]?u->gui_build:"unknown");
+        else snprintf(line,sizeof(line),"Channel: %s",u->reviewed.package.channel==1u?"testing":"stable");
+        label(p,48,220,CYAN,line);
         label(p,48,244,MUTED,u->baseline?
-            "Original root baseline; checked again before selection.":
+            "Current SD files are checked again before selection.":
             "The complete target version was checked before this review.");
         label(p,48,294,MUTED,"Cards, saves and preferences stay outside the software bank.");
         label(p,48,320,MUTED,"Saves are kept. Restart K-UI to use the selected version.");
@@ -1390,7 +1391,7 @@ static void updates_page(struct paint *p,const struct kui_shell *s,const struct 
         label(p,48,258,MUTED,"Copy a .kup or update ZIP here, then X Refresh.");
         label(p,48,306,MUTED,"Stable and testing packages are reviewed before installation.");
     }
-    label(p,40,376,MUTED,"X Refresh   Y Restore previous   R Original baseline");
+    label(p,40,376,MUTED,"X Refresh   Y Restore previous   R Use current SD files");
     words(p,40,400,608,status->errors?AMBER:MUTED,status->message,false);
 }
 static void utility_page(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
