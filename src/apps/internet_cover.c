@@ -208,9 +208,12 @@ static const struct {
     {"hdr0156",   "usshenmue", "V1.001", "V1.001", 1}
 };
 
-/* This PAL magazine disc has no Libretro box. Keep the supplemental
- * release out of the generated table and its title-only fallback. */
+/* Supplemental PAL sources have no Libretro box. Keep them outside
+ * the generated table and its title-only fallback. */
 static const struct cover_release dreamon4 = {"Dreamon Volume 4 (Europe) (En,Fr,De,Es)", 4, 16, 0};
+static const struct cover_release viva = {
+    "Flintstones, The - Viva Rock Vegas (Europe) (En,Fr,De,Es,It) (Proto)", 4, 34, 0
+};
 
 static const struct cover_release *find_release(const struct kui_games_disc_identity *id) {
     if(!id || !memchr(id->product, 0, sizeof(id->product)) ||
@@ -223,6 +226,11 @@ static const struct cover_release *find_release(const struct kui_games_disc_iden
     if(normalize(id->product, strlen(id->product), serial, sizeof(serial))) {
         if(!strcmp(serial, "832001150"))
             return markets == dreamon4.markets && !strcmp(key, "dreamon4") ? &dreamon4 : NULL;
+        /* Corpus 457, September 2001 white label. The Dreamcast title
+         * screen for this revision reads "PRESS START BUTTON". */
+        if(!strcmp(serial, "t45003d50"))
+            return markets == viva.markets && !strcmp(key, "vivarockvegas") &&
+                !memcmp(id->version, "V1.002", sizeof(id->version)) ? &viva : NULL;
         /* Sakura Wars 3's bundled preview shares the retail Sakura Wars 2
          * serial. There is no matching release for this bonus disc. */
         if(!strcmp(serial, "hdr0082") && !strcmp(key, "sakurawars2sakurawars3previewdisc"))
@@ -368,6 +376,9 @@ bool kui_internet_cover_url(const struct kui_games_disc_identity *id, char *url,
     const struct cover_release *match = find_release(id);
     if(match == &dreamon4)
         return image_url(url, cap, "https://cdn.thegamesdb.net/images/thumb/boxart/", "front", "136290-1", ".jpg");
+    if(match == &viva)
+        return image_url(url, cap, "https://", "images.launchbox-app.com",
+                         "8375773f-5b8d-42e5-9f3c-1e120424d019", ".png");
     return image_url(url, cap,
         "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/",
         KUI_BOXART_REV "/Named_Boxarts", match ? match->name : NULL, ".png");
@@ -375,7 +386,7 @@ bool kui_internet_cover_url(const struct kui_games_disc_identity *id, char *url,
 
 static const struct small_cover *find_small(const struct cover_release *match) {
     /* Supplemental art has no index in the generated Libretro array. */
-    if(!match || match == &dreamon4) return NULL;
+    if(!match || match == &dreamon4 || match == &viva) return NULL;
     unsigned release = (unsigned)(match - cover_releases);
     size_t lo = 0, hi = COUNT(small_covers);
     while(lo < hi) {

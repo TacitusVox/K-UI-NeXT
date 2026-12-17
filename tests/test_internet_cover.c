@@ -48,8 +48,38 @@ static void test_disc_variants(void) {
     assert(!kui_internet_cover_name(&silver));
 }
 
+static void test_viva_rock_vegas(void) {
+    struct kui_games_disc_identity id = {
+        .product="T-45003D50", .region="E", .title="VIVA ROCK VEGAS", .version="V1.002"
+    };
+    const char *name=kui_internet_cover_name(&id);
+    assert(name && !strcmp(name,"Flintstones, The - Viva Rock Vegas (Europe) (En,Fr,De,Es,It) (Proto)"));
+    char url[128];
+    uint32_t bytes, crc;
+    assert(!kui_internet_cover_small_url(&id,url,sizeof(url)) && !url[0]);
+    assert(!kui_internet_cover_small_pin(&id,&bytes,&crc));
+    assert(!kui_internet_cover_small_matches(&id,297455,0));
+    assert(kui_internet_cover_url(&id,url,sizeof(url)));
+    assert(!strcmp(url,"https://images.launchbox-app.com/8375773f-5b8d-42e5-9f3c-1e120424d019.png"));
+    assert(!kui_internet_cover_url(&id,url,strlen(url)) && !url[0]);
+    strcpy(id.region,"JUE");
+    assert(!kui_internet_cover_name(&id));
+    strcpy(id.region,"E");
+    strcpy(id.title,"VIVA ROCK VEGAS DEMO");
+    assert(!kui_internet_cover_name(&id));
+    strcpy(id.title,"VIVA ROCK VEGAS");
+    strcpy(id.version,"V1.001");
+    assert(!kui_internet_cover_name(&id));
+    id.version[0]=0;
+    assert(!kui_internet_cover_name(&id));
+    strcpy(id.version,"V1.002");
+    id.product[0]=0;
+    assert(!kui_internet_cover_name(&id));
+}
+
 int main(void) {
     test_disc_variants();
+    test_viva_rock_vegas();
     check("MK-51035", "U", "CRAZY_TAXI", "Crazy Taxi (USA)");
     check("MK-51035", "E", "", "Crazy Taxi (Europe)");
     check("T-40301N", "JUE", "", "Armada (USA)");
