@@ -25,13 +25,13 @@ bool kui_sci2_preview_wait(bool enable);
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
 enum kui_sci2_volume_mode {
-    KUI_VOLUME_LOCAL, KUI_VOLUME_MEDIA, KUI_VOLUME_FTP, KUI_VOLUME_SCAN_REPORT
+    KUI_VOLUME_LOCAL, KUI_VOLUME_MEDIA, KUI_VOLUME_FTP, KUI_VOLUME_SCAN_REPORT, KUI_VOLUME_TEST_RESULT
 };
 /* Unlike storage_blocked(), this excludes a healthy held session. */
 bool kui_sci2_storage_faulted(void);
 #if KUI_SCI2_STORAGE_GUI
-/* Consume a connected unmounted SCI card. Finishing a benchmark leaves
- * the matched original device connected only on confirmed success. */
+/* Consume a connected unmounted SCI card. A measured session must
+ * close and hand back successfully before opening its result session. */
 bool kui_sci2_local_open(bool writable,enum kui_sci2_volume_mode mode);
 bool kui_sci2_local_finish(void);
 struct kui_storage_errors;

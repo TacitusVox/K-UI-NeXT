@@ -28,7 +28,7 @@ enum fault {
     CANCEL_OLD, WRONG_CID, NEW_READ, NEW_POISON, WRONG_START, WRONG_COUNT, WRONG_BYTES,
     CANCEL_NEW, SYNC_FAILED, UNMOUNT, UNSAFE_CLOSE, RESTORE_CID, RESTORE_FAILED,
     LIVE_TIMEOUT, LIVE_TIMEOUT_UNSAFE, PREVIEW, PREVIEW_TIMEOUT,
-    CROSS_DEVICE, CROSS_SCI, IDE, DRIVE_AUDIO, DRIVE_RESET, EJECTED, WRITE_TIMEOUT, LIVE_CID, END
+    CROSS_DEVICE, CROSS_SCI, IDE, DRIVE_AUDIO, DRIVE_RESET, EJECTED, WRITE_TIMEOUT, LIVE_CID, RESULT_SWAP, RESULT_READ, RESULT_SYNC, END
 };
 enum job { NETWORK, BROWSE, EDIT, BENCH, MEDIA_READ, MEDIA_WRITE, REPORT };
 enum { START=32, BLOCKS=8192 };
@@ -42,7 +42,7 @@ static struct {
     uint64_t us;
     unsigned selected, requested, old_reads, new_reads, disconnects, restores;
     unsigned opens, closes, unmounts, writes, syncs, suspends, arms;
-    unsigned pauses, resumes, connects, identities;
+    unsigned pauses, resumes, connects, identities, legacy_ids;
 } s;
 static bool media(void) {return s.job==MEDIA_READ || s.job==MEDIA_WRITE || s.job==REPORT;}
 static unsigned sectors(void) {return s.job==BROWSE || s.job==MEDIA_READ?8:64;}
@@ -95,7 +95,7 @@ static void read_sample(uint32_t lba,size_t count,uint8_t *dst,bool second) {
 }
 static uint64_t capacity(void *ctx) {assert(!ctx && s.legacy);return BLOCKS;}
 static int old_read(void *ctx,uint32_t lba,size_t count,uint8_t *dst) {
-    assert(!ctx && s.legacy && !s.port && !s.restores);
+    assert(!ctx && s.legacy && !s.port && (!s.restores || s.job==BENCH));
     ++s.old_reads;
     read_sample(lba,count,dst,false);
     return s.fault==OLD_READ && count==sectors() ? -1:0;
@@ -126,7 +126,7 @@ bool kui_sd_connect(void) {
         connected();
         return true;
     }
-    assert(s.requested==KUI_STORAGE_SCI && s.disconnects==1 && !s.restores);
+    assert(s.requested==KUI_STORAGE_SCI && s.disconnects==s.restores+1 && (!s.restores || s.job==BENCH));
     pinned();
     ++s.restores;
     if(s.fault==RESTORE_FAILED) return false;
@@ -142,6 +142,7 @@ void kui_sd_disconnect(void) {
 bool kui_sd_card_identity(struct kui_vmu_sd_identity *id) {
     assert(s.legacy && s.selected==KUI_STORAGE_SCI);
     *id=card;
+    if(++s.legacy_ids==3 && s.fault==RESULT_SWAP) id->cid[7]^=1;
     if(s.restores && (s.fault==RESTORE_CID || s.fault==LIVE_CID)) id->cid[15]^=1;
     return s.fault!=INVALID_ID;
 }
@@ -173,7 +174,7 @@ static bool arm(void *ctx,uint8_t *buf,uint32_t n) {
 }
 static enum sci2_result finish(void *ctx) {assert(s.masked && ctx==s.port);return SCI2_OK;}
 bool sci2_sh4_open(struct sci2_sh4 *p,struct sci2_io *io) {
-    assert(!s.port && !s.legacy && s.disconnects==1 && s.old_reads==2);
+    assert(!s.port && !s.legacy && s.disconnects==1+s.restores && s.old_reads==2*s.disconnects);
     pinned();s.port=p;++s.opens;
     *io=(struct sci2_io){.ctx=p,.start=arm,.start_stream=arm,.finish=finish};
     return true;
@@ -188,7 +189,8 @@ enum sci2_result sci2_card_init(struct sci2_card *c,const struct sci2_io *io) {
 }
 int kui_vmu_sd_identity_read(struct kui_loader_sd *sd,struct kui_vmu_sd_identity *id) {
     assert(sd->ready && sd->blocks==BLOCKS && sd->high_capacity && s.port);
-    if(s.identities++) assert(s.new_reads==2 && s.transfer);
+    if(s.identities++ && s.opens==1) assert(s.new_reads==2 && s.transfer);
+    else if(s.opens==2) assert(s.new_reads==2 && s.job==BENCH);
     else assert(!s.new_reads);
     *id=card;
     if(s.fault==WRONG_CID) id->cid[7]^=1;
@@ -223,7 +225,7 @@ enum sci2_result sci2_read_stream(struct sci2_reader *r,struct sci2_card *c,uint
             assert(c->io.finish(c->io.ctx)==SCI2_OK && !s.masked);
         } else assert(c->io.start_stream==arm && c->io.finish==finish);
         if(s.fault==NEW_POISON) return SCI2_POISONED;
-        if(s.fault==NEW_READ) return SCI2_CRC;
+        if(s.fault==NEW_READ || (s.fault==RESULT_READ && s.opens==2)) return SCI2_CRC;
     }
     read_sample(lba,n,out,true);
     return SCI2_OK;
@@ -236,7 +238,7 @@ enum sci2_result sci2_sh4_tx_poll(void *ctx,uint32_t n,uint32_t *busy) {
 }
 enum sci2_result sci2_write(struct sci2_writer *w,struct sci2_card *c,uint32_t lba,uint32_t n,const void *src) {
     assert(s.transfer && s.port->isolated_tx && w->pipeline && c->ready && src);
-    assert(n==1 && lba==start()+123 && !s.unmounts);
+    assert(n==1 && lba==start()+123 && (!s.unmounts || (s.job==BENCH && s.opens==2)));
     assert(w->preview_wait==s.preview && !w->late_ready);
     ++s.writes;
     if(s.fault==WRITE_TIMEOUT) return SCI2_TIMEOUT;
@@ -251,7 +253,7 @@ enum sci2_result sci2_write(struct sci2_writer *w,struct sci2_card *c,uint32_t l
 }
 enum sci2_result sci2_sync(struct sci2_card *c) {
     assert(s.transfer && s.port && c->ready);
-    ++s.syncs;return s.fault==SYNC_FAILED?SCI2_IO:SCI2_OK;
+    ++s.syncs;return s.fault==SYNC_FAILED || (s.syncs==2 && s.fault==RESULT_SYNC)?SCI2_IO:SCI2_OK;
 }
 
 static void scenario(enum fault f) {
@@ -336,9 +338,9 @@ static void local(enum job job,enum fault f) {
         f==PENDING || f==DRIVE_AUDIO || f==DRIVE_RESET || (!writable && s.cancel);
     bool success=f==OK || f==SUPERFLOPPY;
     bool live_timeout=f==LIVE_TIMEOUT || f==LIVE_TIMEOUT_UNSAFE;
-    bool late=live_timeout || f==LIVE_CID || f==WRITE_TIMEOUT || f==UNMOUNT || f==SYNC_FAILED ||
+    bool late=live_timeout || f>=RESULT_SWAP || f==LIVE_CID || f==WRITE_TIMEOUT || f==UNMOUNT || f==SYNC_FAILED ||
         f==UNSAFE_CLOSE || f==RESTORE_CID || f==RESTORE_FAILED;
-    bool blocked=f==INVALID_ID || f==LIVE_CID || f==OLD_RELEASE || f==NEW_POISON || f==UNMOUNT ||
+    bool blocked=f==INVALID_ID || f==RESULT_SWAP || f==LIVE_CID || f==OLD_RELEASE || f==NEW_POISON || f==UNMOUNT ||
         f==UNSAFE_CLOSE || f==LIVE_TIMEOUT_UNSAFE || f==RESTORE_CID || f==RESTORE_FAILED;
     struct kui_storage_session active={0}, nested={0};
     const char *error=job==REPORT?kui_storage_session_open_report(&active):
@@ -393,20 +395,29 @@ static void local(enum job job,enum fault f) {
             }
         }
         if(job==BENCH) {
+            if(f==SUPERFLOPPY) s.cancel=true;
             error=kui_storage_session_finish_test(&active);
-            assert((error==NULL)==(success || original));
-            assert(!active.sci2 && !s.port && s.legacy==!error);
-            if(success) assert(s.restores==1 && s.disconnects==1 && s.syncs==1);
+            bool saving=success || f==RESULT_SYNC;
+            assert((error==NULL)==(saving || original));
+            assert(active.sci2==saving && !!s.port==saving && s.legacy==original);
+            if(saving) {
+                uint8_t record[512]={0};
+                assert(s.restores==1 && s.disconnects==2 && s.syncs==1 && s.opens==2);
+                assert(s.old_reads==4 && s.new_reads==4 && s.legacy_ids==3);
+                assert(disk_write(0,record,123,1)==RES_OK && s.writes==2);
+                if(f==SUPERFLOPPY) assert(s.cancel);
+            }
+            if(f==RESULT_SWAP || f==RESULT_READ) assert(s.writes==1);
             if(!error) assert(kui_storage_session_open(&nested,false));
         }
     }
     if(job==REPORT) assert(s.cancel);
     const char *closed=kui_storage_session_close(&active);
-    assert((closed!=NULL)==(late && job!=BENCH));
+    assert((closed!=NULL)==((late && job!=BENCH) || f==RESULT_SYNC));
     assert(!kui_storage_session_close(&active));
     assert(!kui_sci2_expected_card() && s.opens==s.closes && s.requested==KUI_STORAGE_AUTO);
     assert(!s.port && !s.legacy && !s.transfer && !s.masked && !kui_sci2_active());
-    assert(!writable?(!s.writes && !s.syncs):s.writes<=1);
+    assert(!writable?(!s.writes && !s.syncs):s.writes<=(job==BENCH?2u:1u));
     assert(s.connects==1+s.restores && s.pauses==(!media() && !original && f!=EJECTED && f!=SUPERFLOPPY));
     assert(s.resumes==(s.pauses && !blocked));
     assert(kui_sci2_storage_blocked()==blocked);
@@ -422,6 +433,7 @@ int main(void) {
     for(enum job job=NETWORK;job<=REPORT;++job) {
         for(enum fault f=OK;f<END;++f) {
             if(job==NETWORK && f>PREVIEW_TIMEOUT) continue;
+            if(f>=RESULT_SWAP && job!=BENCH) continue;
             if(job==REPORT && (f==CANCEL_EARLY || f==CANCEL_NEW || f==CANCEL_OLD)) continue;
             if(job!=NETWORK && (f==PREVIEW || f==PREVIEW_TIMEOUT)) continue;
             if((job==BROWSE || job==MEDIA_READ) && (f==WRITE_TIMEOUT || f==SYNC_FAILED)) continue;

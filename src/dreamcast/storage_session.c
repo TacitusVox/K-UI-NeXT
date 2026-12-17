@@ -61,10 +61,8 @@ const char *kui_storage_session_open_report(struct kui_storage_session *s) {
 
 const char *kui_storage_session_finish_test(struct kui_storage_session *s) {
     if(!s || owner!=s) return "Storage test has no card";
-    if(s->sci2) {
-        if(!kui_sci2_local_finish()) return release(s,"SCI2 test release failed");
-        s->sci2=false;
-    }
+    if(s->sci2 && !kui_sci2_local_finish())
+        return release(s,"SCI2 test release or history check failed");
     return NULL;
 }
 
