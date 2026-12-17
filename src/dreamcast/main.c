@@ -3930,6 +3930,9 @@ static void update_restart_failure(bool stopped,const char *message) {
  * worker parks without further storage/audio work until main accepts or
  * rejects the image. BIOS restart remains the separate action44 path. */
 static void update_restart_operation(void) {
+    if(!update_snapshot.selection_known) {
+        update_restart_failure(false,"Restart target unchecked. Press X to refresh.");return;
+    }
     mutex_lock(&lock);kui_menu_sound_shutdown();mutex_unlock(&lock);
     kui_music_shutdown();publish_music();
     struct kui_update_boot_view view={0};FATFS fs;
@@ -3941,7 +3944,10 @@ static void update_restart_operation(void) {
         &update_restart_image,&view,kui_log,kui_cancelled);
     bool released=!mounted || f_mount(NULL,"0:",0)==FR_OK;
     kui_sd_disconnect();
-    if(result==KUI_UPDATE_BOOT_CHAIN && released && !kui_cancelled()) {
+    /* Recovery may load an older bank or ROOT. Compare the actual bank,
+     * since two kits can share a GUI and a damaged unused slot sets fallback. */
+    if(result==KUI_UPDATE_BOOT_CHAIN && released && !kui_cancelled() &&
+       !strcmp(view.bank,update_snapshot.selected)) {
         mutex_lock(&lock);update_restart_ready=true;mutex_unlock(&lock);
         for(;;) {
             thd_sleep(16);
@@ -3953,7 +3959,8 @@ static void update_restart_operation(void) {
         update_restart_failure(kui_cancelled(),!connected || !mounted?
             "Restart K-UI could not open the boot SD card; current GUI retained.":!released?
             "Restart K-UI could not release storage; current GUI retained.":kui_cancelled()?
-            "Restart K-UI stopped; current GUI retained.":view.notice[0]?view.notice:
+            "Restart K-UI stopped; current GUI retained.":result==KUI_UPDATE_BOOT_CHAIN?
+            "Restart target changed. X refresh, Y previous, R SD.":view.notice[0]?view.notice:
             "Restart K-UI could not validate the selected runtime; current GUI retained.");
     }
     /* Main freed/rejected the image and restored the original module pin.
@@ -6602,6 +6609,8 @@ int main(void) {
                 theme_pending=shell.theme_draft;theme_request_pending=shell.theme_generation;
             }
             if(action==126u) {
+                /* Use the selection shown on screen, including after leaving options. */
+                update_snapshot=shell.update;
                 update_restart_generation=shell.update_request.generation;update_restart_ready=false;
                 update_snapshot.generation=update_restart_generation;update_snapshot.stage=KUI_SHELL_UPDATE_RESULT;
                 update_snapshot.status=(struct kui_app_status){0};

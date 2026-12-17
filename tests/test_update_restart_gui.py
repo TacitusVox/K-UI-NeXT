@@ -11,14 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/dreamcast/main.c").read_text()
 
 
-def function(name):
-    at = SOURCE.rfind("static ", 0, SOURCE.index(name + "("))
+def block(at):
     brace = SOURCE.index("{", at)
     depth, end = 1, brace + 1
     while depth:
         depth += (SOURCE[end] == "{") - (SOURCE[end] == "}")
         end += 1
     return SOURCE[at:end]
+
+
+def function(name):
+    return block(SOURCE.rfind("static ", 0, SOURCE.index(name + "(")))
 
 
 # Delivery stays on main, after the worker has parked; no BIOS/game image alias.
@@ -42,7 +45,27 @@ program = r'''
 #include <string.h>
 static int lock,disc_idle;
 static bool locked,audio_on,sound_on,connected,mounted,cancelled,update_restart_ready;
-static unsigned scenario,shutdowns,inits,menu_inits,published,reloads,aborts,frees,failures,waits;
+static unsigned scenario,shutdowns,inits,menu_inits,published,reloads,aborts,frees,waits;
+static unsigned update_restart_generation,update_generation;
+static struct kui_shell_update_view update_snapshot;
+static struct kui_shell_update_request update_pending;
+static struct {struct kui_shell_update_view update;struct kui_shell_update_request update_request;} shell;
+static const struct {
+    const char *selected,*loaded;
+    bool fallback,allowed;
+} targets[]={
+    {"","",false,true}, /* Also exercise regular mount, read, release and stop failures on ROOT. */
+    {"111111111111","111111111111",false,true},
+    {"111111111111","222222222222",true,false}, /* Older kit, same GUI. */
+    {"111111111111","",true,false},             /* Automatic ROOT recovery. */
+    {"111111111111","",false,false},            /* Selectors disappeared after review. */
+    {"","222222222222",false,false},
+    {"111111111111","222222222222",false,false},
+    {"111111111111","111111111111",true,true},  /* Damaged other slot. */
+    {"","",true,true},                          /* Explicit ROOT with damaged other slot. */
+    {NULL,"",false,false}
+};
+static unsigned target;
 static unsigned music_cache_attempted;
 static char payload;
 static struct kui_runtime_image update_restart_image;
@@ -63,6 +86,9 @@ enum kui_update_boot_result kui_update_boot_reload(const char *compiled,unsigned
     assert(!strcmp(compiled,KUI_BUILD_ID) && transport==KUI_STORAGE_SCI && mounted && connected && !audio_on && !sound_on);
     assert(out==&update_restart_image && log==kui_log && cancel);++reloads;
     if(scenario==3u) {strcpy(view->notice,"Selected GUI refused");return KUI_UPDATE_BOOT_ERROR;}
+    strcpy(view->build,KUI_BUILD_ID);strcpy(view->bank,targets[target].loaded);
+    view->fallback=targets[target].fallback;
+    if(view->fallback)strcpy(view->notice,"Using a retained selection");
     out->data=&payload;out->info.payload_bytes=4096u;
     if(scenario==5u)cancelled=true;
     return KUI_UPDATE_BOOT_CHAIN;
@@ -75,8 +101,9 @@ static void kui_sd_disconnect(void) {connected=false;mounted=false;}
 static bool kui_cancelled(void) {return cancelled;}
 void kui_runtime_free(struct kui_runtime_image *image) {assert(image==&update_restart_image);*image=(struct kui_runtime_image){0};++frees;}
 void kui_update_boot_reload_abort(void) {assert(!connected && !mounted);++aborts;}
-static void update_restart_failure(bool stopped,const char *message) {
-    assert(!connected && !mounted && message[0] && stopped==cancelled);++failures;
+''' + function("update_failure") + "\n" + function("update_restart_failure") + r'''
+static void dispatch(unsigned action) {
+''' + block(SOURCE.index("if(action==126u) {")) + r'''
 }
 static void thd_sleep(unsigned milliseconds) {
     assert(milliseconds==16u && !connected && !mounted && !audio_on && !sound_on && update_restart_ready && update_restart_image.data);
@@ -103,17 +130,37 @@ int main(void) {
     assert(update_runtime_handoff_refusal(0x8cffff00u,4096u,0x8cff0000u));
     assert(update_runtime_handoff_refusal(0x8c800000u,KUI_RUNTIME_MAX_BYTES,0x8cc0fffcu));
     assert(update_runtime_handoff_refusal(0x8c800000u,4096u,0x8d000000u));
-    for(scenario=0;scenario<6u;scenario++) {
+    for(target=0;target<sizeof(targets)/sizeof(targets[0]);target++)
+    for(scenario=0;scenario<(target?1u:6u);scenario++) {
         locked=connected=mounted=cancelled=update_restart_ready=false;audio_on=sound_on=true;
-        shutdowns=inits=menu_inits=published=reloads=aborts=frees=failures=waits=0u;music_cache_attempted=255u;
+        shutdowns=inits=menu_inits=published=reloads=aborts=frees=waits=0u;music_cache_attempted=255u;
         system_current.music_enabled=scenario%2u;system_current.menu_sounds=scenario%3u;system_current.music_volume=40u+scenario;
+        /* The last worker snapshot may be preferences, distinct from the visible selection. */
+        update_snapshot=(struct kui_shell_update_view){.selection_known=true,.selected="333333333333"};
+        shell.update.selection_known=targets[target].selected!=NULL;
+        strcpy(shell.update.selected,shell.update.selection_known?targets[target].selected:"");
+        shell.update_request.generation=17u;update_generation=0;
+        dispatch(126u);
         update_restart_operation();
         assert(!connected && !mounted && !locked && !update_restart_ready && !update_restart_image.data);
+        assert(update_snapshot.generation==17u && update_snapshot.stage==KUI_SHELL_UPDATE_RESULT);
+        bool allowed=scenario==0u && targets[target].allowed;
+        assert(waits==(unsigned)allowed && update_generation==(allowed?1u:2u));
+        assert(update_snapshot.status.complete==!allowed && update_snapshot.status.stopped==cancelled);
+        if(!allowed)assert(update_snapshot.restart_required && update_snapshot.status.message[0]);
+        if(!shell.update.selection_known) {
+            assert(strstr(update_snapshot.status.message,"Press X"));
+            assert(audio_on && sound_on && !shutdowns && !reloads && !aborts && !frees);
+            continue;
+        }
+        if(!scenario && !allowed)assert(strstr(update_snapshot.status.message,"target changed") &&
+            strstr(update_snapshot.status.message,"Y previous, R SD"));
+        if(scenario==3u)assert(!strcmp(update_snapshot.status.message,"Selected GUI refused"));
         assert(audio_on && sound_on && shutdowns==1u && inits==1u && menu_inits==1u && published==2u && !music_cache_attempted);
         assert(reloads==(scenario==1u || scenario==2u?0u:1u));
-        assert(aborts==1u && frees==1u && waits==(scenario==0u?1u:0u) && failures==(scenario==0u?0u:1u));
+        assert(aborts==1u && frees==1u);
     }
-    puts("PASS direct K-UI restart GUI: separate BIOS action, runtime bounds, quiesced worker delivery, mount/read/release/Stop aborts, restored audio services");
+    puts("PASS direct K-UI restart GUI: reviewed bank/ROOT only, visible fallback refusal, separate BIOS action, runtime bounds, quiesced worker delivery, mount/read/release/Stop aborts, restored audio services");
     return 0;
 }
 '''
