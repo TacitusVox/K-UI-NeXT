@@ -89,12 +89,13 @@ def main():
                                                 "kui_storage_session_open_report"})
     expect("src/apps/games_media.o", {"kui_games_scan_prepare_report"})
     expect("src/dreamcast/capture.o", {"kui_storage_session_open", "kui_storage_session_close",
-                                      "kui_sci2_native_trial"})
+                                      "kui_sci2_native_trial", "kui_sci2_native_verify_reads"})
     expect("src/dreamcast/sci2_trial.o", {"kui_storage_session_reopen", "kui_storage_session_reopen_bounded"})
     expect("src/dreamcast/sci2_check.o", {"kui_storage_session_check", "kui_storage_session_close",
                                          "kui_sci2_card_identity"})
     expect("main-runtime.o", {"kui_disc_region_menu_load", "kui_sci2_check_card", "kui_sci_audit_copy",
-                              "kui_storage_session_open", "kui_storage_session_close", "kui_sci2_native_trial"})
+                              "kui_storage_session_open", "kui_storage_session_close", "kui_sci2_native_trial",
+                              "kui_sci2_native_verify_recovered"})
     assert "kui_disc_region_load" not in objects["main-runtime.o"]
     print("PASS SH-4 GUI SCI2 routes, launch isolation and exclusion of legacy probes")
 

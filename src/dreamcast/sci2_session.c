@@ -4,6 +4,9 @@
 #if KUI_SCI2_NATIVE_GUI
 #include "sci_audit.h"
 #include "sci2_native.h"
+#if KUI_SCI2_SPECIAL_GUI
+#include "kui/cd_audio.h"
+#endif
 #endif
 #include "platform.h"
 #include "kui/media.h"
@@ -49,6 +52,9 @@ static struct {
 #endif
 #if KUI_SCI2_NATIVE_GUI
     bool guard_vmu_writes;
+#endif
+#if KUI_SCI2_SPECIAL_GUI
+    bool verify_reads, verify_attempted, verify_recovered;
 #endif
     bool active, failed, writable, stream;
 } session;
@@ -192,6 +198,53 @@ static bool drive_usable(void) {
     return false;
 }
 
+#if KUI_SCI2_SPECIAL_GUI
+bool kui_sci2_native_verify_reads(bool enable) {
+    if(enable && (!usable() || !session.discovered.sectors || !session.stream ||
+       session.writable || session.reader.burst_blocks!=BURST || kui_sci2_storage_faulted()))
+        return false;
+    session.verify_reads=enable;
+    return true;
+}
+
+bool kui_sci2_native_verify_recovered(void) {return session.verify_recovered;}
+
+static bool verify_idle(void) {
+    const struct sci2_sh4 *p=&session.port;
+    return usable() && !session.writable && session.card.ready && !session.card.active &&
+        !session.card.poisoned && !p->active && !p->selected && !p->poisoned && !p->fault &&
+        !p->transmitting && !p->tx_held && !p->tx_staged && !p->poll_due &&
+        !kui_sci2_storage_faulted() && !kui_disc_reset_required() &&
+        !kui_disc_read_pending(NULL) && !kui_cd_audio_owns_drive();
+}
+
+/* A multi-block timeout is recoverable only if CMD12 and deselection
+ * succeeded. A single-block timeout clears card.ready. The transfer and
+ * RX permits are already held, so never recursively enter a session or
+ * call the locking identity wrapper. The original destination is invalid
+ * until a fresh bounded read has replaced every byte and passed CRC16. */
+static enum sci2_result retry_verify(uint32_t lba,size_t count,uint8_t *dst) {
+    if(count<2 || count>256 || session.verify_attempted || !verify_idle() || kui_cancelled())
+        return SCI2_TIMEOUT;
+    session.verify_attempted=true;
+    struct kui_vmu_sd_identity id;
+    if(!read_identity(&id,&session.discovered) || !verify_idle()) return SCI2_CARD;
+    if(kui_cancelled()) return SCI2_TIMEOUT;
+
+    /* The streaming attempt may already have hashed part of the preceding
+     * buffer. Leave its cursor intact. check_files finishes the exact suffix. */
+    void (*step)(void *,uint32_t)=session.card.on_dma;
+    void *arg=session.card.arg;
+    kui_sci2_schedule(NULL,NULL);
+    enum sci2_result rc=sci2_read(&session.reader,&session.card,lba,(uint32_t)count,dst);
+    kui_sci2_schedule(step,arg);
+    if(rc!=SCI2_OK) return rc;
+    if(!verify_idle() || !read_identity(&id,&session.discovered) || !verify_idle()) return SCI2_CARD;
+    session.verify_recovered=true;
+    return SCI2_OK;
+}
+#endif
+
 static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
     (void)ctx;
     if (!usable() || !drive_usable()) return -1;
@@ -214,11 +267,32 @@ static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
     enum sci2_result rc = session.stream ?
         sci2_read_stream(&session.reader, &session.card, lba, (uint32_t)count, dst) :
         sci2_read(&session.reader, &session.card, lba, (uint32_t)count, dst);
+#if KUI_SCI2_SPECIAL_GUI
+    bool timeout=rc==SCI2_TIMEOUT && session.verify_reads;
+    bool retried=session.verify_attempted;
+    if(timeout) rc=retry_verify(lba,count,dst);
+#endif
     uint32_t us = (uint32_t)(timer_us_gettime64() - start);
 #if KUI_SCI2_STORAGE_GUI
     if(wide) kui_music_rx_end();
 #endif
     kui_sci2_transfer_end();
+#if KUI_SCI2_SPECIAL_GUI
+    if(timeout) {
+        if(rc==SCI2_OK) {
+            kui_log("SCI2 Verify: read timeout recovered LBA=%" PRIu32 " blocks=%lu",lba,(unsigned long)count);
+        } else if(!session.port.fault) {
+            /* Quarantine can prevent writing a log. Fit the failing range
+             * and recovery outcome in the 38-character on-screen reason. */
+            char message[51];
+            const char *why=rc==SCI2_CARD?"ID/idle":rc==SCI2_CRC?"retry CRC":
+                rc!=SCI2_TIMEOUT?"retry failed":retried?"timeout 2":
+                session.verify_attempted?"retry timeout":"timeout";
+            snprintf(message,sizeof(message),"SCI2 %s L%" PRIu32 " n%lu",why,lba,(unsigned long)count);
+            kui_sci2_note_failure(message);
+        }
+    }
+#endif
     if (rc != SCI2_OK) return fail("read", rc, lba, count);
     record(&session.reads, count, us);
     session.bursts += session.reader.bursts;

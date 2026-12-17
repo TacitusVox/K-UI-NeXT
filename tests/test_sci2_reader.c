@@ -19,6 +19,8 @@ struct model {
     uint32_t sector, arg, left, index, gap, fill, size, test_lba;
     unsigned begins, stops, starts, finishes, cmd, response;
     bool selected, streaming, moving, check_overlap;
+    unsigned timeout_at; /* One-based read command, zero disables injection. */
+    bool omit_r1;
     uint8_t *wire;
     uint16_t crc;
     enum fault fault, retry_fault;
@@ -98,8 +100,9 @@ static bool byte(void *ctx, uint8_t tx, uint8_t *rx) {
             m->sector = m->arg;
             m->streaming = true;
             m->index = 0;
-            m->fill = 1;
-            *rx = 0;
+            bool timeout = m->begins == m->timeout_at;
+            m->fill = timeout ? UINT32_MAX : 1;
+            *rx = timeout && m->omit_r1 ? 0xff : 0;
         }
     } else if (m->streaming) {
         if (m->fault == NO_EXCHANGE && m->arms) return false;
@@ -434,6 +437,46 @@ static void recovery_fault(enum fault f, unsigned offset, enum sci2_result want)
     assert(!reader.pio_blocks && !reader.dma_retries);
 }
 
+/* Use the real command parser and token wait. Only a successful CMD12
+ * leaves a timed-out read eligible for a bounded reread by the caller. */
+static void read_timeouts(bool omit_r1) {
+    enum { lba = 100, blocks = 256 };
+    struct model m = {.gap = 2, .timeout_at = 2, .omit_r1 = omit_r1};
+    struct sci2_card c = attach(&m);
+    m.stream_card = &c;
+    c.io.start_stream = start_stream;
+    memset(output, 0xaa, blocks * 512 + 2);
+    /* First train on eight blocks, then time out opening the stream. */
+    assert(sci2_read_stream(&reader, &c, lba, blocks, output + 1) == SCI2_TIMEOUT);
+    assert(m.begins == 2 && m.stops == 2 && m.starts == 1 && m.finishes == 1);
+    assert(!m.selected && !m.moving && !m.streaming && !m.arms);
+    assert(c.ready && !c.active && !c.poisoned && c.stream_gap == 2);
+    assert(output[1] == value(lba, 0) && output[8 * 512 + 1] == 0xaa);
+    /* Throw away the prefix and demand every byte of the original request. */
+    memset(output + 1, 0xaa, blocks * 512);
+    assert(sci2_read(&reader, &c, lba, blocks, output + 1) == SCI2_OK);
+    assert(c.ready && !c.active && !c.poisoned && !m.selected && !m.moving && !m.streaming);
+    assert(!m.arms && m.starts == m.finishes && m.starts > 1);
+    assert(output[0] == 0xaa && output[blocks * 512 + 1] == 0xaa);
+    for (unsigned i = 0; i < blocks * 512; ++i)
+        assert(output[1 + i] == value(lba + i / 512, i % 512));
+
+    m = (struct model){.timeout_at = 1, .omit_r1 = omit_r1, .fault = NO_STOP};
+    c = attach(&m);
+    assert(sci2_read(&reader, &c, lba, blocks, output) == SCI2_POISONED);
+    assert(c.poisoned && !c.ready && !c.active && !m.selected);
+    assert(sci2_read(&reader, &c, lba, blocks, output) == SCI2_POISONED);
+    assert(m.begins == 1 && m.stops == 1 && !m.starts);
+
+    /* CMD17 has no CMD12 to reestablish an idle card. */
+    m = (struct model){.timeout_at = 1, .omit_r1 = omit_r1};
+    c = attach(&m);
+    assert(sci2_read_stream(&reader, &c, lba, 1, output) == SCI2_TIMEOUT);
+    assert(!c.ready && !c.poisoned && !c.active && !m.selected);
+    assert(sci2_read(&reader, &c, lba, 1, output) == SCI2_CARD);
+    assert(m.begins == 1 && !m.stops && !m.starts);
+}
+
 static void stream_fault(enum fault fault, uint32_t offset, enum sci2_result want) {
     struct model m = {.gap = 1, .fault = fault, .test_lba = 100 + offset};
     struct sci2_card c = attach(&m);
@@ -524,6 +567,8 @@ static void test_profile(unsigned n, size_t footprint, unsigned wide_limit) {
         assert(a.attempts == 1 && a.recoveries == 1 && m.first_arm == 202 && m.arms == 3);
     }
     if (n == 15) {
+        read_timeouts(false);
+        read_timeouts(true);
         stream_fallback();
         recover_stream();
         unstable_stream();

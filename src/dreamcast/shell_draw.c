@@ -687,7 +687,8 @@ static void ripper(struct paint *p, const struct kui_shell *s,
         char badge[128]; snprintf(badge,sizeof(badge),"STREAM CRC: %s",result);
         label(p,44,342,color,badge);
         label(p,40,368,v->saved_verified?CYAN:MUTED,v->saved_verified?
-            "Saved bytes reread and verified.":"Saved bytes not fully reread. Verify later if needed.");
+            (v->verify_sd_recovered?"Saved bytes verified after one SD read retry.":
+             "Saved bytes reread and verified."):"Saved bytes not fully reread. Verify later if needed.");
     } else if(!v->busy && v->outcome==KUI_SHELL_OUTCOME_NONE) {
         label(p,40,342,MUTED,v->message && v->message[0]?v->message:s->capture_network?
             "PC Resume and Verify use Automatic.":kui_shell_capture_job(s)[0]?

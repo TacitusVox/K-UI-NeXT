@@ -15,6 +15,9 @@ uint32_t kui_sci2_native_crc(void);
 const char *kui_sci2_native_reopen(bool writable,enum kui_sci2_volume_mode mode);
 const char *kui_sci2_native_retry_read(uint64_t before);
 bool kui_sci2_native_first_write_pending(void);
+/* Only for the final protected, full-width saved-file Verify session. */
+bool kui_sci2_native_verify_reads(bool enable);
+bool kui_sci2_native_verify_recovered(void);
 bool kui_sci2_retire_read(void);
 #endif
 #endif

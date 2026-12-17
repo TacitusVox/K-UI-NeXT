@@ -66,6 +66,7 @@ struct capture_target {
     struct kui_capture_options *options;
 #if KUI_SCI2_SPECIAL_GUI
     struct kui_storage_session *card;
+    bool standalone_verify;
 #else
     bool consumed,active;
 #endif
@@ -92,6 +93,9 @@ static bool reopen_saved(void *ctx,bool writable) {
     struct capture_target *target=ctx;
 #if KUI_SCI2_SPECIAL_GUI
     if(!kui_sci2_native_trial(target->card,writable)) return false;
+    /* Resume can also elect a protected repaired job. Only the separate
+     * Verify command opts in, after every comparison pass has finished. */
+    if(target->standalone_verify && (writable || !kui_sci2_native_verify_reads(true))) return false;
 #else
     target->consumed=true;
     target->active=kui_sci2_saved_open(writable);
@@ -197,7 +201,8 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .job_directory=selected[0]?selected:NULL};
 #if KUI_SCI2_RIPPER
 #if KUI_SCI2_SPECIAL_GUI
-    struct capture_target target={.options=&options,.card=&card};
+    struct capture_target target={.options=&options,.card=&card,
+        .standalone_verify=mode==KUI_CAPTURE_VERIFY};
 #else
     struct capture_target target={.options=&options,.active=trial};
 #endif
@@ -254,6 +259,7 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
 #if KUI_SCI2_RIPPER
 #if KUI_SCI2_SPECIAL_GUI
     else {
+        if(target.standalone_verify && card.sci2) (void)kui_sci2_native_verify_reads(false);
         /* Close even after a refused checkpoint or interrupted trial. */
         if(kui_storage_session_close(&card) || kui_sci2_storage_faulted()) result=KUI_CAPTURE_FAILED;
 #else

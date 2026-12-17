@@ -34,7 +34,12 @@ enum fault {
     LIVE_SWAP, LIVE_READ, LIVE_WRITE, FIRST_WRITE, VMU_WRITE, SYNC, SYNC_SWAP, UNMOUNT, RELEASE, PENDING_CLOSE, PENDING_RELEASE,
     HISTORY_SWAP, HISTORY_READ, HISTORY_SYNC, END,
     MOVED, CLOSED, RETRY_LOOKUP, RETRY_CRC, RETRY_WRITE, RETRY_STALE, RETRY_OTHER, RETRY_NO_ERROR,
-    RETRY_DUPLICATE, RETRY_CHANGED, RETRY_FAULT, RETRY_UNSAFE, RETRY_READONLY
+    RETRY_DUPLICATE, RETRY_CHANGED, RETRY_FAULT, RETRY_UNSAFE, RETRY_READONLY,
+    VERIFY_RECOVER, VERIFY_TWICE, VERIFY_SWAP_BEFORE, VERIFY_SWAP_AFTER, VERIFY_REPLAY_TIMEOUT,
+    VERIFY_REPLAY_CRC, VERIFY_REPLAY_POISON, VERIFY_STOP, VERIFY_PENDING, VERIFY_UNREADY,
+    VERIFY_ID_STOP, VERIFY_ID_PENDING, VERIFY_REPLAY_FAULT, VERIFY_RESET, VERIFY_AUDIO, VERIFY_NO_READY,
+    VERIFY_SINGLE, VERIFY_TOO_LARGE, VERIFY_CRC, VERIFY_DMA, VERIFY_SELECTED, VERIFY_ACTIVE,
+    VERIFY_CARD_ACTIVE, VERIFY_CARD_POISON, VERIFY_PORT_POISON, VERIFY_DISABLED, VERIFY_ORDINARY
 };
 enum { VOLUME=96u*1024u*1024u/512u, OFFSET=32u, SCRATCH=VOLUME-1u };
 static int image;
@@ -65,7 +70,7 @@ void *__wrap_aligned_alloc(size_t align,size_t bytes) {
 }
 void kui_log(const char *format,...) {(void)format;}
 bool kui_cancelled(void) {return s.stop;}
-bool kui_cd_audio_owns_drive(void) {return s.fault==AUDIO;}
+bool kui_cd_audio_owns_drive(void) {return s.fault==AUDIO || s.fault==VERIFY_AUDIO;}
 bool kui_disc_reset_required(void) {return s.fault==RESET;}
 bool kui_disc_read_pending(void *p) {assert(!p);return s.fault==PENDING || s.busy;}
 void kui_music_status_copy(struct kui_music_status *out) {
@@ -147,10 +152,18 @@ enum sci2_result sci2_card_init(struct sci2_card *card,const struct sci2_io *io)
     if(s.opens>=2 && s.fault==ADDRESS) card->block_addressed=!exfat;
     return SCI2_OK;
 }
+#if KUI_SCI2_SPECIAL_GUI
+static void verify_cid(struct kui_vmu_sd_identity *id);
+static enum sci2_result verify_fetch(bool stream,struct sci2_reader *r,struct sci2_card *c,
+                                     uint32_t lba,uint32_t count,uint8_t *out);
+#endif
 int kui_vmu_sd_identity_read(struct kui_loader_sd *sd,struct kui_vmu_sd_identity *id) {
     assert(s.port && sd->ready && !s.busy);
     ++s.ids;
     *id=(struct kui_vmu_sd_identity){.sectors=sd->blocks,.high_capacity=sd->high_capacity,.cid={42,7}};
+#if KUI_SCI2_SPECIAL_GUI
+    if(s.fault>=VERIFY_RECOVER) verify_cid(id);
+#endif
     if(s.port->isolated_tx && s.fault==STOP_PROMOTE) s.stop=true;
     if((s.opens==1 && s.ids>1 && s.fault==SAMPLE_SWAP) || (s.writes && s.fault==VMU_WRITE) ||
        (s.opens==2 && s.fault==SWAP) || (s.caller && s.fault==LIVE_SWAP) ||
@@ -177,6 +190,9 @@ static enum sci2_result fetch(bool stream,struct sci2_reader *r,struct sci2_card
                               uint32_t lba,uint32_t count,uint8_t *out) {
     assert(s.port && s.transfer && c->ready && s.ids);
     assert(s.rx==(r->burst_blocks==15));
+#if KUI_SCI2_SPECIAL_GUI
+    if(s.fault>=VERIFY_RECOVER) return verify_fetch(stream,r,c,lba,count,out);
+#endif
     if(!stream || guarded() || s.job==BROWSE) assert(r->burst_blocks==2);
     if(stream && (s.job==WRITE_PASS || s.job==VERIFY_PASS)) assert(r->burst_blocks==15);
     if(s.job==BOUNDED_PASS) assert(!stream);
@@ -370,6 +386,7 @@ static bool run_case(const char *fmt,enum job job,enum fault f,unsigned layout,
 
 #if KUI_SCI2_SPECIAL_GUI
 #include "sci2_special_cases.inc"
+#include "sci2_verify_retry.inc"
 #endif
 
 int main(int argc,char **argv) {
@@ -390,7 +407,7 @@ int main(int argc,char **argv) {
             ++cases;
         }
 #if KUI_SCI2_SPECIAL_GUI
-    if(!special_cases(argv[1])) return 1;
+    if(!special_cases(argv[1]) || !verify_cases(argv[1])) return 1;
 #endif
     assert(!close(image));
     printf("PASS native SCI2 storage on %s, %u cases, whole-volume and MBR, no legacy calls\n",argv[1],cases);

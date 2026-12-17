@@ -875,6 +875,7 @@ struct kui_shell_view {
     const char *music_title, *music_notice;
     const struct kui_app_status *app_status;
     bool busy, saving, cancel_requested, saved_verified, memory_valid, verifying_recent;
+    bool verify_sd_recovered;
     bool salvage_control_trial; /* Busy salvage uses fixed trial profiles. */
     bool salvage_read_trial; /* Bounded comparison of approaches to missing sectors. */
     bool salvage_speed_probe; /* Read-only speed support test; no saved job admission. */

@@ -19,6 +19,7 @@
 #include "storage_session.h"
 #if KUI_SCI2_SPECIAL_GUI
 #include "sci2_trial.h"
+#include "sci2_native.h"
 #endif
 #if KUI_SCI2_STORAGE_GUI
 #include "sci2_check.h"
@@ -193,6 +194,9 @@ static bool destination_ready;
 static unsigned destination_generation, destination_result, destination_offset;
 static struct kui_destination_page destination_listing;
 static struct kui_capture_stats capture_summary;
+#if KUI_SCI2_SPECIAL_GUI
+static bool verify_sd_recovered;
+#endif
 static struct kui_capture_display capture_display;
 static bool observing_capture;
 static enum kui_shell_outcome capture_outcome;
@@ -5557,6 +5561,11 @@ static void *worker(void *unused) {
 #endif
                 mutex_lock(&lock);
                 capture_summary = *kui_capture_last_stats();
+#if KUI_SCI2_SPECIAL_GUI
+                verify_sd_recovered=result==KUI_CAPTURE_COMPLETE && capture_mode==KUI_CAPTURE_VERIFY &&
+                    !capture_network_pending && kui_storage_selected()==KUI_STORAGE_SCI &&
+                    kui_sci2_native_verify_recovered();
+#endif
                 if(result==KUI_CAPTURE_COMPLETE)
                     kui_capture_display_finish(&capture_display,&capture_summary);
                 receipt_result=receipt;
@@ -5910,6 +5919,9 @@ static bool draw_shell_frame(bool force) {
     view.outcome = capture_outcome; view.capture_mode = capture_mode;
     if(shell.page==KUI_SHELL_HOME) view.network=home_network;
     view.saved_verified = capture_summary.verified;
+#if KUI_SCI2_SPECIAL_GUI
+    view.verify_sd_recovered=view.saved_verified && verify_sd_recovered;
+#endif
     view.verifying_recent=observing_capture && receipt_pending.guarded;
     snprintf(path, sizeof(path), "%s", capture_summary.job_dir);
     snprintf(title, sizeof(title), "%s", capture_summary.disc_title[0]?

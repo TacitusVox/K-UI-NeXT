@@ -28,7 +28,7 @@ static struct {
     unsigned engine_calls, simulated_writes;
     unsigned storage, dma_ends;
     bool sci2_active, fail_sci2_open, fail_sci2_close, admitted, other_selected;
-    bool exercise_dma, dma_pending, first_tx;
+    bool exercise_dma, dma_pending, first_tx, verify_enabled;
     enum kui_read_result dma_result;
     bool load_format;
     bool cd, mount_ok,config_ok,remote_ok,remote_close_ok,cancel_in_config;
@@ -154,6 +154,7 @@ const char *kui_storage_session_open(struct kui_storage_session *card,bool writa
 const char *kui_storage_session_close(struct kui_storage_session *card) {
     assert(card->connected);
 #if KUI_SCI2_SPECIAL_GUI
+    assert(!fake.verify_enabled);
     bool ok=!fake.mounted || f_mount(NULL,"0:",0)==FR_OK;
     note(fake.sci2_active?'Z':'U');
     fake.sci2_active=false;
@@ -174,6 +175,12 @@ void kui_sci2_schedule(void (*step)(void *,uint32_t),void *arg) {
 }
 #if KUI_SCI2_SPECIAL_GUI
 bool kui_sci2_storage_faulted(void) {return false;}
+bool kui_sci2_native_verify_reads(bool enable) {
+    assert(fake.mode==KUI_CAPTURE_VERIFY);
+    if(enable) assert(fake.admitted && fake.sci2_active && !fake.verify_enabled);
+    fake.verify_enabled=enable;
+    return true;
+}
 bool kui_sci2_native_first_write_pending(void) {assert(fake.sci2_active);return fake.first_tx;}
 bool kui_sci2_native_trial(struct kui_storage_session *card,bool writable) {
     assert(card->connected && card->sci2 && !fake.sci2_active);
@@ -272,6 +279,9 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
             assert(!ops->options->windows && !fake.sci2_active);
             return KUI_CAPTURE_FAILED;
         }
+#if KUI_SCI2_SPECIAL_GUI
+        assert(fake.verify_enabled==(mode==KUI_CAPTURE_VERIFY));
+#endif
         if(fake.stats.format==KUI_CAPTURE_FORMAT_GDI) {
             assert(ops->options->windows && ops->options->windows->schedule==kui_sci2_schedule);
             assert(!((uintptr_t)ops->options->windows & 31u));
