@@ -28,6 +28,12 @@ Five releases use scans whose titles or market tags differ from the catalogue. T
 
 A host check decoded all 79 JPEGs and validated the five assembled books with the production KDM reader. The two French listings each count one extra image. Kanon and Nasubi no Heya have no listed count. The generator looks up their specific manifest filenames. Nasubi is filed under community manuals, so the query includes that one additional item.
 
+The multilingual European, French and German releases of *UEFA Dream Soccer*
+share the [French PAL manual](https://archive.org/details/UEFA_Dream_Soccer_2000_E-Fr).
+All 16 JPEGs decoded on the host. The listing includes one extra image.
+The Spanish edition has a separate release name and keeps its own lookup.
+This match leaves the artwork, preview and *UEFA Striker* entries unchanged.
+
 ### Monaco Grand Prix On-Line
 
 The European *Racing Simulation 2 – Monaco Grand Prix On-Line* disc (T-45006D50)

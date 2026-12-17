@@ -1,44 +1,45 @@
 {
- "schema": "kui.gui-lines.v1",
- "about": "The active lines every K-UI build must contain (tools/check_gui_lines.py; docs/gui-lines.md), and the K-UI the owner runs. Update 'installed' in the docs commit of every K-UI delivery; add a line when a thread starts changing K-UI on its own branch. 'seen' names the owner's log that first shows the build; until then the delivered K-UI is the one to build against, and 'previous' the one a console result may still come from.",
- "lines": [
-  {
-   "branch": "main",
-   "thread": "Main including SCI2 disc capture, saved verification, Resume and Broadband Adapter FTP"
-  },
-  {
-   "branch": "claude/hopeful-franklin-iw92h9",
-   "thread": "regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains"
-  },
-  {
-   "branch": "claude/great-darwin-yjmgfi",
-   "thread": "Windows CE: CD music, the generic reader, CE routes"
-  },
-  {
-   "branch": "codex/gui-priority-fixes",
-   "thread": "Physical VMUs, File Manager deletion, repair review, Verify reporting and settings feedback"
-  },
-  {
-   "branch": "codex/sci2-shared-storage",
-   "thread": "SCI2 shared GUI storage, protected reads, checked writes and storage test history"
-  }
- ],
- "installed": {
-  "build": "7423a8b9cc66",
-  "source": "7423a8b9cc66550fe446c021897050169a23dd2b",
-  "line": "codex/sci2-shared-storage",
-  "delivered": "17 December 2026. KUI-SCI2-Music-17DEC26-1210CST-7423a8b9cc66.zip. Manual GUI pair with continued music. Host checks complete, console test pending. See docs/sci2-music.md.",
-  "recipe": "Distribution candidate with pinned media, KUI_SCI2_RIPPER=1, KUI_SCI2_NETWORK_GUI=1 and KUI_SCI2_STORAGE_GUI=1. Existing Ogg tracks. Cold CD boot from the physical root.",
-  "test": "Compare Frogger 2 Verify on the same rip with menu music playing and stopped. Check the averages and diagnostics. Listen during a new capture and readback.",
-  "contains": [
-   "Shared storage build a8131c10cc94 from main 84ac74cf35fc",
-   "Music during capture, Verify, Resume, Advanced CRC, local storage, internet scans and BBA FTP. Benchmarks remain quiet."
+  "schema": "kui.gui-lines.v1",
+  "about": "The active lines every K-UI build must contain (tools/check_gui_lines.py; docs/gui-lines.md), and the K-UI the owner runs. Update 'installed' in the docs commit of every K-UI delivery; add a line when a thread starts changing K-UI on its own branch. 'seen' names the owner's log that first shows the build; until then the delivered K-UI is the one to build against, and 'previous' the one a console result may still come from.",
+  "lines": [
+    {
+      "branch": "main",
+      "thread": "Main including SCI2 disc capture, saved verification, Resume and Broadband Adapter FTP"
+    },
+    {
+      "branch": "claude/hopeful-franklin-iw92h9",
+      "thread": "regular games: the Background reader, CD music, virtual VMU (with the owner's Test 83 reader and GUI lines); continued from claude/hopeful-dijkstra-r2g7c4 at 7dc84a6b, which it contains"
+    },
+    {
+      "branch": "claude/great-darwin-yjmgfi",
+      "thread": "Windows CE: CD music, the generic reader, CE routes"
+    },
+    {
+      "branch": "codex/gui-priority-fixes",
+      "thread": "Physical VMUs, File Manager deletion, repair review, Verify reporting and settings feedback"
+    },
+    {
+      "branch": "codex/sci2-shared-storage",
+      "thread": "SCI2 shared GUI storage, protected reads, checked writes and storage test history"
+    }
   ],
-  "previous": {
-   "build": "a8131c10cc94",
-   "source": "a8131c10cc948577eb246c86739f95de4b4e4e79",
-   "line": "codex/sci2-shared-storage",
-   "history": "Prior ledger retained in Git at ce07dcbd1590. See docs/sci2-shared-storage.md for the preceding GUI."
+  "installed": {
+    "build": "a4efd2dfe304",
+    "source": "ba39814d900aeb4f846acb5e2c771f231548636b",
+    "package_source": "a4efd2dfe30444b64901ec571426be3146492ec8",
+    "line": "codex/sci2-shared-storage",
+    "delivered": "17 December 2026. KUI-ADPCM-17DEC2026-1403CST-a4efd2dfe304.zip. Host checked, console test pending. See docs/sci2-adpcm.md.",
+    "recipe": "The source field records the public ancestor for reader checks. The delivered test uses the package_source revision with one additional movie record and its paired preview.kav. Distribution candidate, existing readers, physical GUI aliases and four new guides.",
+    "test": "Compare Verify avg on the same Frogger 2 rip with Ogg, then Music X and Y for ADPCM. Listen at loop boundaries.",
+    "contains": [
+      "All GUI changes in 7423a8b9cc66",
+      "Per-song AICA ADPCM, reduced G2 polling, phase speeds, PAL media matches and offline guides."
+    ],
+    "previous": {
+      "build": "7423a8b9cc66",
+      "source": "7423a8b9cc66550fe446c021897050169a23dd2b",
+      "line": "codex/sci2-shared-storage",
+      "history": "The console reported uninterrupted Ogg playback during the Frogger 2 comparison. See docs/sci2-adpcm.md."
+    }
   }
- }
 }
