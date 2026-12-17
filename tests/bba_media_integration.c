@@ -45,7 +45,7 @@ static bool card_open;
 #if KUI_SCI2_NETWORK_GUI
 static struct {
     bool active, paused;
-    unsigned opens, closes, pauses, resumes;
+    unsigned opens, closes, pauses;
     unsigned connects, reads, writes, legacy_writes;
     struct kui_vmu_sd_identity pin;
     bool failed, armed, after_network;
@@ -162,17 +162,15 @@ void kui_music_status_copy(struct kui_music_status *out) {
     *out=(struct kui_music_status){.enabled=true,.loaded=true,.playing=!guard.paused,.paused=guard.paused};
 }
 void kui_music_pause(void) {
-    assert(!guard.paused && !guard.active);
+    assert(guard.blocked && !guard.paused && !guard.active);
     guard.paused=true;
     ++guard.pauses;
 }
 void kui_music_resume(void) {
-    assert(guard.paused && !guard.active);
-    guard.paused=false;
-    ++guard.resumes;
+    assert(0); /* A retry or Stop must not select or restart a song. */
 }
 bool kui_sci2_preview_wait(bool enable) {
-    assert(guard.active && guard.paused && guard.preview!=enable);
+    assert(guard.active && !guard.paused && guard.preview!=enable);
     guard.preview=enable;
     if(!enable) return guard.late;
     ++guard.preview_calls;
@@ -188,7 +186,7 @@ const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {
 }
 bool kui_sci2_storage_blocked(void) { return guard.active || guard.blocked; }
 bool kui_sci2_ftp_open(void) {
-    assert(card_open && guard.paused && !guard.active && !mock.online);
+    assert(card_open && !guard.paused && !guard.active && !mock.online);
     kui_sd_disconnect(); /* The gate consumes the original connection. */
     struct kui_media_ops media={card,blocks,read_blocks,write_blocks,sync_blocks};
     kui_media_set(&media);
@@ -199,7 +197,7 @@ bool kui_sci2_ftp_open(void) {
     return true;
 }
 bool kui_sci2_capture_close(void) {
-    assert(guard.active && card_open && guard.paused && !mock.online && !guard.preview);
+    assert(guard.active && card_open && !guard.paused && !mock.online && !guard.preview);
     assert(f_mount(NULL,"0:",0)==FR_OK && !fflush(card));
     kui_media_set(NULL);
     card_open=guard.active=false;
@@ -210,7 +208,7 @@ bool kui_sci2_capture_close(void) {
 struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn log,kui_cancel_fn cancel,char problem[128]) {
     (void)log;(void)problem;
 #if KUI_SCI2_NETWORK_GUI
-    assert(guard.active && guard.paused);
+    assert(guard.active && !guard.paused);
     assert(route==(bmx?KUI_INTERNET_BBA:KUI_INTERNET_AUTO));
 #else
     assert(route==KUI_INTERNET_AUTO);
@@ -224,7 +222,7 @@ const char *kui_internet_adapter(const struct kui_internet *s) {assert(s==&mock 
 const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->online);return "";}
 void kui_internet_close(struct kui_internet *s) {
 #if KUI_SCI2_NETWORK_GUI
-    assert(guard.active && guard.paused);
+    assert(guard.active && !guard.paused);
 #endif
     assert(s==&mock && s->online);s->online=false;
 }
@@ -466,7 +464,7 @@ static void scan_media(const struct kui_games_media_job *job,struct kui_app_stat
 #if KUI_SCI2_NETWORK_GUI
     assert(!mock.online && !card_open && !guard.active && !guard.paused);
     assert(guard.opens==before+1 && guard.closes==guard.opens);
-    assert(guard.pauses==pauses+1 && guard.resumes==guard.pauses);
+    assert(guard.pauses==pauses);
     assert(guard.reads>reads);
     if(!(job->kinds & KUI_GAMES_MEDIA_PREVIEW)) assert(guard.preview_calls==attempts);
     if(out->passed && pages>before_pages) assert(guard.writes>writes);
@@ -1320,7 +1318,7 @@ static void report_digest(uint8_t digest[32]) {
 static void arm_lookup_timeout(const struct kui_app_status *s) {
     const char *asset=guard.after_network?"Manual:":"Artwork:";
     if(!guard.armed && !strncmp(s->message,asset,strlen(asset))) {
-        assert(guard.active && guard.paused && mock.online==guard.after_network);
+        assert(guard.active && !guard.paused && mock.online==guard.after_network);
         guard.armed=true;
     }
 }
@@ -1347,7 +1345,7 @@ static void sci2_lookup_timeouts(struct kui_games_media_job job) {
         kui_games_media_run(&job,&s,log_line,cancelled,arm_lookup_timeout);
         assert(guard.armed && !guard.timeouts);
         assert(guard.opens==opened+2 && guard.closes==guard.opens);
-        assert(guard.pauses==pauses+1 && guard.pauses==guard.resumes);
+        assert(guard.pauses==pauses);
         assert(!mock.online && !card_open && !guard.active && !guard.paused);
         assert(connections==net+online && covers==art+online && pages==books && clips==videos);
         if(!online) assert(guard.writes==writes);

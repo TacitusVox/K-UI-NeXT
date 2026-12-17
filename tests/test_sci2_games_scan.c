@@ -42,8 +42,8 @@ bool kui_disc_reset_required(void) {return reset;}
 bool kui_disc_read_pending(void *ctx) {assert(!ctx);return pending;}
 bool kui_cancelled(void) {return cancelled;}
 void kui_music_status_copy(struct kui_music_status *out) {out->playing=playing;}
-void kui_music_pause(void) {assert(playing);playing=false;record("pause");}
-void kui_music_resume(void) {assert(!playing && !leased && !blocked);playing=true;record("resume");}
+void kui_music_pause(void) {assert(playing && blocked && !leased);playing=false;record("pause");}
+void kui_music_resume(void) {assert(0);}
 bool kui_media_read_cache_suspend(void *ptr,struct kui_media_read_cache_saved *out) {
     (void)ptr;(void)out;return false;
 }
@@ -78,7 +78,7 @@ const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {
     return leased && card.sectors ? &card : NULL;
 }
 bool kui_sci2_ftp_open(void) {
-    assert(legacy && !mounted && !playing && !leased && !*reason);
+    assert(legacy && !mounted && !leased && !*reason);
     record("handoff");legacy=false;
     if(refuse){reason="volume mismatch";return false;}
     if(cancel_handoff){cancelled=true;return false;}
@@ -86,7 +86,7 @@ bool kui_sci2_ftp_open(void) {
     leased=true;return true;
 }
 bool kui_sci2_capture_close(void) {
-    assert(leased && !playing);
+    assert(leased);
     bool ok=f_mount(NULL,"0:",0)==FR_OK;
     /* Like the real gate, destroy the previous pin and volume even
      * when the next handoff will reuse the very same structures. */
@@ -112,7 +112,7 @@ static void scan_and_cancel(void) {
     assert(kui_games_storage_done(true) && mounted);
     assert(kui_games_scan_begin(NULL) && kui_games_scan_active());
     assert(!kui_games_storage_active() && !kui_games_scan_begin(NULL));
-    expect("connect mount unmount disconnect connect pause handoff");
+    expect("connect mount unmount disconnect connect handoff");
     open_ok();
     uint64_t first=kui_games_storage_session();
     assert(first && kui_games_storage_done(true));
@@ -124,8 +124,15 @@ static void scan_and_cancel(void) {
     open_ok();
     expect("mount unmount mount unmount mount");
     finish(true);
-    expect("unmount close resume");
+    expect("unmount close");
     assert(playing);
+    /* A manual Stop during a scan must survive a successful close. */
+    assert(kui_games_scan_begin(NULL) && playing);
+    open_ok();
+    playing=false;
+    finish(true);
+    assert(!playing);
+    expect("connect handoff mount unmount close");
     /* A cancelled job may already have unmounted before closing the lease. */
     playing=false;
     assert(kui_games_scan_begin(NULL));
@@ -155,7 +162,7 @@ static uint64_t begin_timeout(void) {
     next_volume=(struct kui_volume){.start=2048,.count=60000,.partitioned=true};
     assert(kui_games_scan_begin(NULL) && kui_games_scan_active());
     open_ok();
-    expect("connect pause handoff mount");
+    expect("connect handoff mount");
     /* The failed disk_read is the only mutation in the normal case. */
     epoch=UINT64_C(0x100000000);
     reason=timeout;
@@ -168,12 +175,12 @@ static void retry_read(void) {
     /* An asset failure normally closes its FatFs view before returning. */
     assert(kui_games_storage_done(false) && !mounted && leased);
     assert(kui_games_scan_read_retry(NULL,before));
-    assert(kui_games_scan_active() && !playing && !*reason);
+    assert(kui_games_scan_active() && playing && !*reason);
     open_ok();
     assert(kui_games_storage_session()!=first);
     expect("unmount unmount close connect handoff mount");
     finish(true);
-    expect("unmount close resume");
+    expect("unmount close");
 
     /* No reopening after a write, a stale error, a CRC fault, a user
      * stop, or a failed filesystem release. Never clear the first fault. */
@@ -188,7 +195,7 @@ static void retry_read(void) {
     cancelled=true;
     assert(!kui_games_scan_read_retry(NULL,before));
     cancelled=false;
-    assert(reason==timeout && leased && mounted && !playing);
+    assert(reason==timeout && leased && mounted && playing);
     card.sectors=0;
     assert(!kui_games_scan_read_retry(NULL,before));
     card=next_card;volume.count=0;
@@ -200,7 +207,7 @@ static void retry_read(void) {
     fail_unmount=false;
     assert(!kui_games_scan_read_retry(NULL,before));
     refused();finish(false);
-    expect("unmount unmount close resume");
+    expect("unmount unmount close");
 
     /* Reject every independently changed field, including a different
      * CID with identical geometry and a moved volume on the same card. */
@@ -216,40 +223,40 @@ static void retry_read(void) {
         }
         assert(!kui_games_scan_read_retry(NULL,before));
         refused();finish(false);
-        expect("unmount unmount close connect handoff unmount close resume");
+        expect("unmount unmount close connect handoff unmount close");
     }
 
     before=begin_timeout();
     no_card=true;
     assert(!kui_games_scan_read_retry(NULL,before));
     no_card=false;refused();finish(false);
-    expect("unmount unmount close connect resume");
+    expect("unmount unmount close connect");
     before=begin_timeout();
     refuse=true;
     assert(!kui_games_scan_read_retry(NULL,before));
     refuse=false;refused();finish(false);
-    expect("unmount unmount close connect handoff resume");
+    expect("unmount unmount close connect handoff");
     before=begin_timeout();
     selected=KUI_STORAGE_AUTO;
     assert(!kui_games_scan_read_retry(NULL,before));
     selected=KUI_STORAGE_SCI;refused();finish(false);
-    expect("unmount unmount close resume");
+    expect("unmount unmount close");
     before=begin_timeout();
     active=KUI_STORAGE_SCIF;
     assert(!kui_games_scan_read_retry(NULL,before));
     active=KUI_STORAGE_SCI;refused();finish(false);
-    expect("unmount unmount close connect disconnect resume");
+    expect("unmount unmount close connect disconnect");
 
     /* An unsafe close preserves the first fault and never resumes music,
      * reconnects, or attempts to use a different driver. */
     before=begin_timeout();
     fail_close=true;
     assert(!kui_games_scan_read_retry(NULL,before));
-    assert(blocked && !playing && !leased);
+    assert(blocked && !leased);
     refused();
     const char *error=kui_games_scan_end();
     assert(error && strstr(error,"Power off") && strstr(error,timeout));
-    expect("unmount unmount close");
+    expect("unmount unmount close pause");
     assert(!playing);
     /* Simulate the next boot for the remaining independent cases. */
     blocked=fail_close=false;reason="";playing=true;
@@ -275,34 +282,34 @@ int main(void) {
     expect("connect disconnect");active=KUI_STORAGE_SCI;
     refuse=true;
     assert(!kui_games_scan_begin(NULL));refused();finish(false);
-    expect("connect pause handoff resume");refuse=false;
+    expect("connect handoff");refuse=false;
     cancel_handoff=true;
     assert(!kui_games_scan_begin(NULL));finish(true);
-    expect("connect pause handoff resume");cancel_handoff=cancelled=false;
+    expect("connect handoff");cancel_handoff=cancelled=false;
 
     assert(kui_games_scan_begin(NULL));
     fail_mount=true;
     assert(kui_games_storage_open(NULL)==KUI_GAMES_STORAGE_NO_MOUNT);
     fail_mount=false;refused();finish(false);
-    expect("connect pause handoff mount unmount close resume");
+    expect("connect handoff mount unmount close");
     assert(kui_games_scan_begin(NULL));open_ok();
     fail_unmount=true;
     assert(kui_games_storage_refresh(NULL)==KUI_GAMES_STORAGE_NO_MOUNT);
     fail_unmount=false;refused();finish(false);
-    expect("connect pause handoff mount unmount unmount close resume");
+    expect("connect handoff mount unmount unmount close");
 
     /* A clean close cannot erase an I/O failure on the held mount. */
     assert(kui_games_scan_begin(NULL));open_ok();
     reason="read failure";refused();
     const char *error=kui_games_scan_end();
     assert(error && strstr(error,"read failure"));
-    expect("connect pause handoff mount unmount close resume");
+    expect("connect handoff mount unmount close");
 
     assert(kui_games_scan_begin(NULL));open_ok();
     fail_close=true;
     error=kui_games_scan_end();
     assert(error && strstr(error,"Power off") && strstr(error,"DMA release"));
-    expect("connect pause handoff mount unmount close");
+    expect("connect handoff mount unmount close pause");
     assert(!playing && !kui_games_scan_active() && !kui_games_storage_active());
     assert(!kui_games_scan_begin(NULL));refused();
     error=kui_games_scan_end();

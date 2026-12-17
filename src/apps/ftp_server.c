@@ -141,7 +141,7 @@ struct server {
     const struct kui_net_ports *ports;
     struct kui_bba_session bba;
     bool bba_online;
-    bool sci2, resume_music;
+    bool sci2;
     struct kui_w5500_session w5500;
     struct kui_wifi_session *wifi;
     struct kui_net_sockets net;
@@ -2103,10 +2103,7 @@ static const char *open_ftp_card(struct server *sv) {
        kui_storage_active() == KUI_STORAGE_SCI && !kui_cd_audio_owns_drive() &&
        !kui_disc_reset_required() && !kui_disc_read_pending(NULL)) {
         stage(sv, "Checking SCI2 storage for the Broadband Adapter");
-        struct kui_music_status music;
-        kui_music_status_copy(&music);
-        sv->resume_music = music.playing;
-        if(sv->resume_music) kui_music_pause();
+        /* Guarded SCI2 reads let the audio service keep its current state. */
         kui_sci2_reset_failure();
         sv->connected = false; /* The gate consumes the live device, even on refusal. */
         if(!(sv->sci2 = kui_sci2_ftp_open())) return "SCI2 storage check failed";
@@ -2133,11 +2130,14 @@ static void close_ftp_card(struct server *sv) {
     }
 #if KUI_SCI2_FTP
     if(kui_sci2_storage_blocked()) {
+        struct kui_music_status music;
+        kui_music_status_copy(&music);
+        if(music.playing) kui_music_pause();
         sv->status->power_off = true;
         char reason[96];
         snprintf(reason, sizeof(reason), "Power off. SCI2 %.50s", kui_sci2_failure());
         fail(sv, reason);
-    } else if(sv->resume_music) kui_music_resume();
+    }
 #endif
 }
 

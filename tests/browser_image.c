@@ -15,7 +15,7 @@
 /* The host replaces only the hardware lease. Both paths use the real
  * gateway, adapter sockets, filesystem and export restrictions. */
 static const char *scenario;
-static bool leased, unsafe, paused, resumed, tried, closed;
+static bool leased, unsafe, paused, tried, closed;
 static const char *sci2_fault = "";
 static bool scenario_is(const char *s) {return scenario && !strcmp(scenario,s);}
 unsigned kui_storage_selected(void) {return scenario_is("scif") ? KUI_STORAGE_SCIF : KUI_STORAGE_SCI;}
@@ -27,12 +27,11 @@ void kui_music_status_copy(struct kui_music_status *s) {
     *s=(struct kui_music_status){.playing=!scenario_is("quiet")};
 }
 void kui_music_pause(void) {
-    assert(!paused && !leased && active_bba && test.connected);
+    assert(unsafe && !paused && !leased && !active_bba && !test.connected);
     paused=true;
 }
 void kui_music_resume(void) {
-    assert(paused && !resumed && !active_bba && !unsafe && !leased && !test.connected);
-    resumed=true;
+    assert(0); /* Never restart a song on behalf of a network session. */
 }
 bool kui_sci2_storage_blocked(void) {return unsafe || leased;}
 const char *kui_sci2_failure(void) {return sci2_fault;}
@@ -41,7 +40,7 @@ void kui_sci2_reset_failure(void) {
     sci2_fault="";
 }
 bool kui_sci2_ftp_open(void) {
-    assert(active_bba && !tried && !unsafe && (paused || scenario_is("quiet")));
+    assert(active_bba && !tried && !unsafe && !paused);
     tried=true;
     kui_sd_disconnect(); /* The handoff consumes the connected legacy device. */
     if(scenario_is("refused")) return false;
@@ -196,8 +195,7 @@ int main(int argc, char **argv) {
             kui_storage_selected()==KUI_STORAGE_SCI && !kui_disc_read_pending(NULL) &&
             !kui_disc_reset_required() && !kui_cd_audio_owns_drive();
         assert(tried==eligible && closed==(eligible && !scenario_is("refused")));
-        assert(!leased && paused==(eligible && !scenario_is("quiet")));
-        assert(resumed==(paused && !unsafe));
+        assert(!leased && paused==scenario_is("unsafe"));
         assert(test.ready==(!scenario_is("blocked") && !scenario_is("refused")));
         assert(!test.writes);
 #endif

@@ -53,7 +53,7 @@ void kui_games_storage_lookup_end(void) {
 /* A scan can release or refresh its FatFs view between operations. Keep
  * the bus pinned even across those remounts, until the adapter is down. */
 static struct {
-    bool owned, resume, failed;
+    bool owned, failed;
     const char *problem;
 } scan_bus;
 static char scan_error[96];
@@ -86,10 +86,6 @@ bool kui_games_scan_begin(kui_log_fn log) {
         scan_bus.problem="SCI storage selection changed";
         return false;
     }
-    struct kui_music_status music;
-    kui_music_status_copy(&music);
-    scan_bus.resume=music.playing;
-    if(scan_bus.resume) kui_music_pause();
     kui_sci2_reset_failure();
     /* As in BBA FTP, consume the unmounted SCI connection even on error.
      * Use G2-safe reads from the first comparison through the last write. */
@@ -162,7 +158,13 @@ const char *kui_games_scan_end(void) {
                  ((blocked || scan_bus.owned) && *why)?why:problem?problem:"storage unavailable");
         problem=scan_error;
     }
-    if(scan_bus.resume && !blocked) kui_music_resume();
+    /* Normal scans and retries share the guarded receive path with music.
+     * Only a power-off fault should interrupt current playback. */
+    if(blocked) {
+        struct kui_music_status music;
+        kui_music_status_copy(&music);
+        if(music.playing) kui_music_pause();
+    }
     memset(&scan_bus,0,sizeof(scan_bus));
     return problem;
 }
