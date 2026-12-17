@@ -24,21 +24,21 @@
     }
   ],
   "installed": {
-    "build": "9321c16d5d8e",
-    "source": "9321c16d5d8eaa76d4c77cd801af9f18d6c9f8cc",
+    "build": "87b4aa55c47e",
+    "source": "87b4aa55c47ef3fa72ae546764ca35520ad6f84d",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-Radio-17DEC2026-1520CST-9321c16d5d8e.zip. Host checked, Dreamcast listening pending. See docs/sci2-adpcm.md.",
-    "recipe": "Distribution candidate with both physical GUI aliases and fourteen pre-encoded Yamaha ADPCM files. Keep the rest of the SD installation in place.",
-    "test": "Cold boot from CD. Check the transition at 2:00 from Midnight Express to Shibuya Rain. Confirm a saved Classic or Shuffle selection on the next cold boot and check playback through a long BBA transfer or capture.",
+    "delivered": "17 December 2026. KUI-SCI2-4AB-17DEC2026-1548CST-87b4aa55c47e.zip. Host checked, hardware comparison pending. See docs/sci2-discovery.md.",
+    "recipe": "Distribution candidate. Replace both physical GUI aliases together. Retain the installed songs, readers and the rest of the SD installation.",
+    "test": "Cold boot from CD, open Diagnostics, press R and select SCI2 card check. Repeat after checking GD Play options and scanning local box art.",
     "contains": [
-      "All prior GUI and media changes from b98104c37fb7",
-      "Music batches 1–3. Bounded RAM rotation, playback controls, eight NeXT pieces, six Classic songs and custom Ogg Vorbis and PCM16 WAV support."
+      "Previous GUI and ADPCM playback from 9321c16d5d8e",
+      "Shared GD Play menu, cover and Wi-Fi package sessions, original SCI counters and a read-only comparison of independent SCI2 discovery."
     ],
     "previous": {
-      "build": "b98104c37fb7",
-      "source": "b98104c37fb787b6a07ffb62f2e2c03f3ee573d8",
+      "build": "9321c16d5d8e",
+      "source": "9321c16d5d8eaa76d4c77cd801af9f18d6c9f8cc",
       "line": "codex/sci2-shared-storage",
-      "history": "BBA FTP with ADPCM on measured 1,068 up and 1,034 down in KiB/s. With music off the results were 1,066 up and 1,029 down."
+      "history": "Highest observed RAM reading with the new songs was 12,245 KB. The owner reported this on the previous music build."
     }
   }
 }
