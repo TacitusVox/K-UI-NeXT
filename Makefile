@@ -1218,7 +1218,10 @@ build/test-disc: $(DRIVE_CONTROLS) tests/test_disc.c src/dreamcast/disc.c src/dr
 test-capture-tail:
 	python3 tests/test_capture_tail_images.py
 
-build/capture-image: src/core/repair_baseline.inc tests/capture_image.c src/core/repair_resume.inc src/core/repair_identity.inc src/core/repair_saved_identity.inc src/core/repair_catalogue.inc src/core/repair_catalogue_report.inc src/core/repair_inplace.inc src/core/repair_holes.inc include/kui/saved_identity.h include/kui/raw_cue.h include/kui/legacy_import.h $(CORE) $(CAPTURE) $(filter-out $(CAPTURE) src/core/storage_probe.c,$(REPAIR_COPY)) src/core/storage_probe.c $(FATFS) include/kui/capture.h include/kui/timing.h
+# Reuse the normal image fixture with the SD GUI's capture handoff.
+build/sci2-capture-image: override HOST_FLAGS += -DKUI_SCI2_RIPPER=1 -DKUI_SCI2_STORAGE_GUI=1
+build/sci2-capture-image: include/kui/capture_retry.h include/kui/capture_format.h src/core/capture_export_internal.h src/core/recovery_identity.h include/kui/disc_number.h include/kui/game_metadata.h
+build/capture-image build/sci2-capture-image: src/core/repair_baseline.inc tests/capture_image.c src/core/repair_resume.inc src/core/repair_identity.inc src/core/repair_saved_identity.inc src/core/repair_catalogue.inc src/core/repair_catalogue_report.inc src/core/repair_inplace.inc src/core/repair_holes.inc include/kui/saved_identity.h include/kui/raw_cue.h include/kui/legacy_import.h $(CORE) $(CAPTURE) $(filter-out $(CAPTURE) src/core/storage_probe.c,$(REPAIR_COPY)) src/core/storage_probe.c $(FATFS) include/kui/capture.h include/kui/timing.h
 	@mkdir -p build
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(EXPORT_CODEC_FLAGS) $(CORE) $(CAPTURE) $(filter-out $(CAPTURE) src/core/storage_probe.c,$(REPAIR_COPY)) src/core/storage_probe.c $(FATFS) tests/capture_image.c -o $@
 
@@ -1654,7 +1657,7 @@ build/test-files: tests/test_files.c src/core/files_path.c src/core/destination.
 FILES_SHELL_MODEL = $(STORAGE_TEST_MODEL) src/core/game_launch_settings.c src/core/game_ram_patches.c \
         src/core/games_selection.c src/core/game_profile.c src/core/hash.c src/core/games_query.c \
         src/core/theme.c src/core/shell.c src/apps/system_settings.c src/core/settings.c
-build/files-image: tests/files_image.c $(FILES) $(CORE) $(FATFS) $(FILES_SHELL_MODEL) include/kui/shell.h include/kui/files.h include/kui/game_cover.h include/kui/cover_image.h include/kui/pvr_texture.h tests/fixtures/cover_images.h third_party/stb/stb_image.h config/ffconf.h
+build/files-image: tests/files_image.c src/dreamcast/storage_session.h $(FILES) $(CORE) $(FATFS) $(FILES_SHELL_MODEL) include/kui/shell.h include/kui/files.h include/kui/game_cover.h include/kui/cover_image.h include/kui/pvr_texture.h tests/fixtures/cover_images.h third_party/stb/stb_image.h config/ffconf.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast $(FILES) $(CORE) $(FATFS) $(FILES_SHELL_MODEL) tests/files_image.c $(FILES_WRAP) -lm -o $@
 # The Wi-Fi board's driver on a model of the board: the firmware's own

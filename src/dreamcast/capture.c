@@ -69,7 +69,8 @@ static bool reopen_saved(void *ctx,bool writable) {
     target->active=kui_sci2_saved_open(writable);
     /* Prefix reads benefit from the large windows even with optical DMA
      * disabled. The engine separately checks eligibility for wide writes. */
-    if(target->active) allocate_windows(target->options);
+    if(target->active && last_stats.format==KUI_CAPTURE_FORMAT_GDI)
+        allocate_windows(target->options);
     return target->active;
 }
 #endif
@@ -119,8 +120,14 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
 #if KUI_SCI2_RIPPER
     /* For saved jobs, only the checkpoint can tell us the actual format.
      * Resolve and admit it on the original device before changing owners. */
-    const bool trial=mode==KUI_CAPTURE_NEW && !network && !cd_toc &&
-        output.format==KUI_CAPTURE_FORMAT_GDI && kui_storage_active()==KUI_STORAGE_SCI;
+    const bool raw=!cd_toc && output.format==KUI_CAPTURE_FORMAT_GDI;
+#if KUI_SCI2_STORAGE_GUI
+    const bool supported=(unsigned)output.format<KUI_CAPTURE_FORMAT_COUNT;
+#else
+    const bool supported=raw;
+#endif
+    const bool trial=mode==KUI_CAPTURE_NEW && !network && supported &&
+        kui_storage_active()==KUI_STORAGE_SCI;
     if(trial) {
         if(!kui_sci2_capture_open()) {
             kui_log("SCI2 checks incomplete. No new dump started.");
@@ -142,7 +149,11 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .job_directory=selected[0]?selected:NULL};
 #if KUI_SCI2_RIPPER
     struct capture_target target={.options=&options,.active=trial};
-    if(trial) {
+    if(trial && !raw) {
+        /* Conversions and CD jobs retain their own sector checks, ordinary
+         * buffers and mandatory readbacks. Only the card driver changes. */
+        kui_log("SCI2 %s: standard capture buffers",kui_capture_format_name(output.format));
+    } else if(trial) {
         /* Keep the selected CRC32 policy. The engine enforces full reads
          * for SHA-256 and for explicit Verify, independently of this flag. */
         kui_log("SCI2 GDI: %s",options.crc_only && options.skip_end_readback ?
@@ -160,7 +171,10 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .options=&options,.stats=&last_stats
     };
 #if KUI_SCI2_RIPPER
-    if((mode==KUI_CAPTURE_VERIFY || mode==KUI_CAPTURE_RESUME) && !network && !cd_toc &&
+    if((mode==KUI_CAPTURE_VERIFY || mode==KUI_CAPTURE_RESUME) && !network &&
+#if !KUI_SCI2_STORAGE_GUI
+       !cd_toc &&
+#endif
        kui_storage_selected()==KUI_STORAGE_SCI && kui_storage_active()==KUI_STORAGE_SCI)
         options.reopen_saved=reopen_saved;
 #endif

@@ -38,12 +38,16 @@ compile_host -Isrc/experimental/sci2 tests/test_sci2_frames.c src/experimental/s
 compile_host -Isrc/experimental/sci2 tests/test_sci2_sh4.c -o "$build/hardware"
 "$build/hardware"
 
-for enabled in 0 1; do
-    echo "Capture adapter with KUI_SCI2_RIPPER=$enabled"
-    compile_host -DKUI_SCI2_RIPPER="$enabled" tests/test_capture_adapter.c \
+for switches in "0 0" "1 0" "1 1"; do
+    set -- $switches
+    echo "Capture adapter with KUI_SCI2_RIPPER=$1 KUI_SCI2_STORAGE_GUI=$2"
+    compile_host -DKUI_SCI2_RIPPER="$1" -DKUI_SCI2_STORAGE_GUI="$2" tests/test_capture_adapter.c \
         src/dreamcast/capture.c src/core/destination.c src/core/data.c -o "$build/capture"
     "$build/capture"
 done
+
+make -s build/sci2-capture-image
+python3 tests/test_capture_repaired_images.py --sci2
 
 compile_host -DKUI_SCI2_RIPPER=1 -Isrc/loader -Isrc/experimental/sci2 \
     -ffunction-sections -fdata-sections -Wl,--gc-sections tests/test_sci2_session.c \

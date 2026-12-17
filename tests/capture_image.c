@@ -381,6 +381,27 @@ static void mutate(const char *kind) {
         }
     } else assert(!"Unknown mutation");
 }
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+/* Exercise the production handoff on the same real filesystem. Verify
+ * and finalized repairs must work even when no writer is registered. */
+static bool reopen_saved(void *ctx,bool writable) {
+    (void)ctx;
+    struct kui_volume before=*kui_media_volume();
+    struct kui_media_ops media={NULL,blocks,read_image,write_image,sync_image};
+    printf("HANDOFF %s\n",writable?"writable":"protected");
+    if(fault("handoff-fail")) return false;
+    if(fault("handoff-receipt")) {
+        FATFS fs;
+        assert(!writable && kui_mount(&fs,log_line));
+        mutate("repair-receipt-delete");
+        assert(f_mount(NULL,"0:",0)==FR_OK);
+        test.injected=true;
+    }
+    if(!writable) return kui_media_boot_view(&media,&before);
+    kui_media_set(&media);
+    return true;
+}
+#endif
 /* Engine options from KUI_TEST_OPTS, e.g. "crc32,noend,size,sample=3". */
 static struct kui_capture_options test_options(void) {
     struct kui_capture_options o={0};const char *env=getenv("KUI_TEST_OPTS");
@@ -488,6 +509,9 @@ int main(int argc,char **argv) {
             !strcmp(argv[2],"resume")?KUI_CAPTURE_RESUME:KUI_CAPTURE_VERIFY;
         struct kui_capture_options opts=test_options();struct kui_capture_stats stats;
         struct kui_capture_ops ops={NULL,read_disc,cancelled,now,progress,log_line,"0123456789ab",now_us,read_phase,read_begin_fake,read_end_fake,&opts,&stats,NULL};
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+        if(mode!=KUI_CAPTURE_NEW) opts.reopen_saved=reopen_saved;
+#endif
         const char *ticket=getenv("KUI_TEST_RECEIPT");
         struct kui_capture_receipt receipt={0};
         if(ticket) {

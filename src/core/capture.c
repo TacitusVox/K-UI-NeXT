@@ -46,6 +46,10 @@ static struct {
     unsigned chunks,sampled,retry_limit;
 #if KUI_SCI2_RIPPER
     uint64_t tx_crc,tx_edc,rx_crc;
+#if KUI_SCI2_STORAGE_GUI
+    uint8_t repair_receipt_sha[32];
+    bool repair_bound;
+#endif
 #endif
     struct kui_capture_progress progress;
     struct kui_timing timing;
@@ -1109,6 +1113,9 @@ static int repaired_metadata(bool require_verified) {
     if(r!=FR_NO_FILE)return -1;
     path_for(".kui-inplace-complete");r=f_stat(job.path,&info);
     if(r==FR_NO_FILE) {
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+        if(job.repair_bound) return -1;
+#endif
         const char *backups[]={"manifest.json.kui-repair-original","checkpoint-a.bin.kui-repair-original","checkpoint-b.bin.kui-repair-original",
             ".kui-inplace-history",".kui-inplace-history.part"};
         for(unsigned i=0;i<sizeof(backups)/sizeof(backups[0]);i++) {path_for(backups[i]);if(f_stat(job.path,&info)!=FR_NO_FILE)return -1;}
@@ -1144,6 +1151,19 @@ static int repaired_metadata(bool require_verified) {
            !encode_cue(&used))return -1;
         path_for(manifest.cue);if(!matches_file(job.path,job.text,used))return -1;
     } else for(unsigned i=144;i<176;i++)if(receipt[i])return -1;
+#if KUI_SCI2_RIPPER && KUI_SCI2_STORAGE_GUI
+    /* Bind all 512 bytes across the driver handoff and final check. In
+     * particular, a second internally valid receipt is not interchangeable. */
+    if(job.opt->reopen_saved) {
+        kui_sha256_init(&hash);
+        kui_sha256_update(&hash,receipt,sizeof(receipt));
+        kui_sha256_digest(&hash,digest);
+        if(job.repair_bound && memcmp(digest,job.repair_receipt_sha,sizeof(digest))) return -1;
+        if(!job.repair_bound && require_verified) return -1;
+        memcpy(job.repair_receipt_sha,digest,sizeof(digest));
+        job.repair_bound=true;
+    }
+#endif
     snprintf(job.gdi_name,sizeof(job.gdi_name),"%s",manifest.gdi);
     snprintf(job.output_name,sizeof(job.output_name),"%s",manifest.format==KUI_CAPTURE_FORMAT_BIN_CUE?manifest.cue:manifest.gdi);
     if(require_verified)job.ops->log("Finalized in-place repair verified: saved bytes, receipt, checkpoint and descriptors agree");
@@ -1329,7 +1349,7 @@ static void report_known_dump(void) {
 }
 /* Read-only admission, including the repair and backup guards, must finish
  * before any track can be opened for append or truncation. */
-static int admit_saved(void) {
+static int admit_saved(bool first_mount) {
     /* A partial explicit in-place repair can contain placeholders or new
      * hashes not yet published to its original metadata. Only that repair
      * engine may continue it until its durable marker is retired. */
@@ -1340,20 +1360,28 @@ static int admit_saved(void) {
     }
     if(!kui_recovery_guard_check(job.dir,job.ops->log))return -1;
     if(!load_checkpoint()) return -1;
-    output_names();
+    /* A conversion moves the public name to output_name and replaces
+     * gdi_name with .capture.gdi. Do not derive .capture.cue (etc.) from
+     * that internal descriptor during the remount identity check. */
+    if(first_mount) output_names();
     int repaired=repaired_metadata(false);
     if(repaired<0) job.ops->log("In-place repair receipt preflight refused; source preserved");
     return repaired;
 }
 
 #if KUI_SCI2_RIPPER
-static bool switch_saved(FATFS *fs,enum kui_capture_mode mode,uint32_t identification_retries) {
+static bool switch_saved(FATFS *fs,enum kui_capture_mode mode,uint32_t identification_retries,int repaired) {
     struct kui_volume original=*kui_media_volume();
     unsigned type=fs->fs_type,cluster=fs->csize;
     uint8_t digest[32];
     memcpy(digest,job.loaded_checkpoint_sha,sizeof(digest));
+    /* The adapter may reserve large DMA windows for raw GDI only. Advertise
+     * the elected format, which can differ from the current preferences. */
+    if(job.ops->stats) job.ops->stats->format=job.state.format;
+    /* A finalized in-place repair has no data to append. Even Resume must
+     * reacquire a write-protected volume and verify the whole receipt. */
     if(f_mount(NULL,"0:",0)!=FR_OK || cancelled() ||
-       !job.opt->reopen_saved(job.ops->ctx,mode==KUI_CAPTURE_RESUME) ||
+       !job.opt->reopen_saved(job.ops->ctx,mode==KUI_CAPTURE_RESUME && !repaired) ||
        cancelled() || !kui_mount(fs,job.ops->log)) return false;
     const struct kui_volume *v=kui_media_volume();
     if(v->start!=original.start || v->count!=original.count || v->partitioned!=original.partitioned ||
@@ -1365,7 +1393,7 @@ static bool switch_saved(FATFS *fs,enum kui_capture_mode mode,uint32_t identific
      * the same folder, preserving the optical ID and counting its retries once. */
     job.state.sequence=0;
     job.state.retries=identification_retries;
-    if(admit_saved()!=0 || memcmp(digest,job.loaded_checkpoint_sha,sizeof(digest))) {
+    if(admit_saved(false)!=repaired || memcmp(digest,job.loaded_checkpoint_sha,sizeof(digest))) {
         job.ops->log("Saved job changed after remount. Refusing further I/O");
         return false;
     }
@@ -1472,13 +1500,15 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
 #if KUI_SCI2_RIPPER
         uint32_t identification_retries=job.state.retries;
 #endif
-        int repaired=admit_saved();
+        int repaired=admit_saved(true);
         if(repaired<0 || cancelled()) goto out;
         if(mode==KUI_CAPTURE_VERIFY && !all_captured()) {ops->log("Job is incomplete; use Resume");goto out;}
 #if KUI_SCI2_RIPPER
-        if(job.opt->reopen_saved && !job.opt->bench && !repaired &&
-           plan->profile==KUI_CAPTURE_PROFILE_GD && job.state.format==KUI_CAPTURE_FORMAT_GDI &&
-           !switch_saved(&fs,mode,identification_retries)) goto out;
+        if(job.opt->reopen_saved && !job.opt->bench &&
+#if !KUI_SCI2_STORAGE_GUI
+           !repaired && plan->profile==KUI_CAPTURE_PROFILE_GD && job.state.format==KUI_CAPTURE_FORMAT_GDI &&
+#endif
+           !switch_saved(&fs,mode,identification_retries,repaired)) goto out;
 #endif
         if(job.opt->output && job.opt->output->format!=job.state.format)
             ops->log("This job uses %s; keeping its output format",kui_capture_format_name(job.state.format));

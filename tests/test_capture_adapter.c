@@ -186,7 +186,8 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
     assert(ops->now_ms(ops->ctx)==1234 && ops->now_us(ops->ctx)==1234567);
     assert(ops->read_phase==kui_disc_timing_phase && ops->read_begin && ops->read_end);
     assert(ops->options && ops->stats);
-    bool wide=fake.sci2_active && kui_options.capture_dma[0] && kui_options.capture_crc_only[0]
+    bool wide=fake.sci2_active && !fake.cd && kui_options.capture_format==KUI_CAPTURE_FORMAT_GDI &&
+        kui_options.capture_dma[0] && kui_options.capture_crc_only[0]
         && !kui_options.sample_readback[0] && !kui_options.capture_strict_sectors;
     assert(!!ops->options->windows==wide);
     if(wide) assert(!((uintptr_t)ops->options->windows & 31u));
@@ -214,12 +215,15 @@ enum kui_capture_result kui_capture(const struct kui_capture_plan *plan,
 #if KUI_SCI2_RIPPER
     if(fake.admitted) {
         assert(ops->options->reopen_saved && !ops->options->windows);
+        ops->stats->format=fake.stats.format;
         if(!ops->options->reopen_saved(ops->ctx,mode==KUI_CAPTURE_RESUME)) {
             assert(!ops->options->windows && !fake.sci2_active);
             return KUI_CAPTURE_FAILED;
         }
-        assert(ops->options->windows && ops->options->windows->schedule==kui_sci2_schedule);
-        assert(!((uintptr_t)ops->options->windows & 31u));
+        if(fake.stats.format==KUI_CAPTURE_FORMAT_GDI) {
+            assert(ops->options->windows && ops->options->windows->schedule==kui_sci2_schedule);
+            assert(!((uintptr_t)ops->options->windows & 31u));
+        } else assert(!ops->options->windows);
         assert(ops->options->skip_end_readback==!kui_options.end_readback[0]);
     } else if(mode==KUI_CAPTURE_NEW || fake.storage!=KUI_STORAGE_SCI || fake.other_selected) {
         assert(!ops->options->reopen_saved);
@@ -308,17 +312,27 @@ static void sci2_requests(void) {
             expect_stats();
         }
     }
-    /* SCI alone is insufficient. Honor the freshly loaded format, the
-     * requested disc profile (even for a GD), the destination and the mode. */
+    /* Always keep conversion buffers separate from wide raw GDI windows.
+     * For saved jobs, the checkpoint wins over the current preference. */
     for(unsigned format=0;format<KUI_CAPTURE_FORMAT_COUNT;++format) {
         if(format==KUI_CAPTURE_FORMAT_GDI)continue;
         reset();fake.storage=KUI_STORAGE_SCI;
         fake.load_format=true;fake.loaded_format=(enum kui_capture_format)format;
+#if KUI_SCI2_STORAGE_GUI
+        kui_options.sample_readback[0]=0;kui_options.capture_strict_sectors=false;
+        run_destination("/Games","OTDPACECLZR");
+        for(unsigned mode=KUI_CAPTURE_RESUME;mode<=KUI_CAPTURE_VERIFY;++mode) {
+            reset();fake.storage=KUI_STORAGE_SCI;fake.mode=(enum kui_capture_mode)mode;
+            fake.admitted=true;fake.stats.format=(enum kui_capture_format)format;
+            run_destination("/Games",mode==KUI_CAPTURE_VERIFY?"OTDPSCEVCLZR":"OTDPSCEWCLZR");
+        }
+#else
         run_success();
+#endif
     }
     for(unsigned mode=KUI_CAPTURE_RESUME;mode<=KUI_CAPTURE_VERIFY;++mode) {
         reset();fake.storage=KUI_STORAGE_SCI;fake.mode=(enum kui_capture_mode)mode;
-        run_success(); /* Declined by the engine, e.g. a non-GDI checkpoint. */
+        run_success(); /* Engine did not admit a saved job. */
         reset();fake.storage=KUI_STORAGE_SCI;fake.mode=(enum kui_capture_mode)mode;
         fake.other_selected=true;run_success();
         for(unsigned fail=0;fail<3;fail++) {
@@ -338,13 +352,24 @@ static void sci2_requests(void) {
         reset();fake.storage=KUI_STORAGE_SCI;fake.cd=cd!=0;
         assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games",NULL,NULL,
             false,false,true)==KUI_CAPTURE_COMPLETE);
+#if KUI_SCI2_STORAGE_GUI
+        assert(!strcmp(fake.order,"OTDPACECLZR"));
+        if(cd) for(unsigned mode=KUI_CAPTURE_RESUME;mode<=KUI_CAPTURE_VERIFY;++mode) {
+            reset();fake.storage=KUI_STORAGE_SCI;fake.cd=true;fake.mode=(enum kui_capture_mode)mode;
+            fake.admitted=true;fake.stats.format=KUI_CAPTURE_FORMAT_BIN_CUE;
+            assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games",NULL,NULL,
+                false,false,true)==KUI_CAPTURE_COMPLETE);
+            assert(!strcmp(fake.order,mode==KUI_CAPTURE_VERIFY?"OTDPSCEVCLZR":"OTDPSCEWCLZR"));
+        }
+#else
         assert(!strcmp(fake.order,"OTDPSCECLUR"));
+#endif
     }
     reset();fake.storage=KUI_STORAGE_SCI;
     assert(kui_capture_start_target(fake.mode,"123456abcdef","/Games",NULL,NULL,
         false,true,false)==KUI_CAPTURE_COMPLETE);
     assert(!strcmp(fake.order,"OTDPSMuUNCECLuER"));
-    puts("PASS SCI2 capture routing: new GDI, saved Verify and Resume, no fallback, cleanup on all outcomes");
+    puts("PASS SCI2 capture routing: format and destination policy, saved Verify and Resume, no fallback, cleanup");
 }
 #endif
 static void remote_requests(void) {

@@ -5,6 +5,7 @@ from pathlib import Path
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from make_recovery_vectors import sector, edc, parity
 from test_capture_compressed_images import digest
@@ -90,4 +91,46 @@ def main():
             run(image,cd_disc,'verify',layout='cd-mixed',expected=1);assert digest(image)==saved
             image.unlink();print(f'PASS {fs} mixed CD: capture -> in-place repair -> normal Verify/Resume; changed CUE refused',flush=True)
 
-if __name__=='__main__':main()
+def sci2_handoff():
+    """Real FatFs. Admit on one mount and finish on a fresh protected or writable view."""
+    with tempfile.TemporaryDirectory(prefix='kui-capture-handoff-') as temp:
+        base=Path(temp)
+        gd,cd=base/'gd.raw',base/'cd.raw'
+        optical(gd);optical(cd,True)
+        for fs in ('fat32','exfat'):
+            image=base/'volume.img'
+            for fmt in ('','cue','cso','zso','chd','cooked','direct2048','cd'):
+                with image.open('wb') as f:f.truncate(128*1024*1024)
+                subprocess.run(['mkfs.fat','-F','32',str(image)] if fs=='fat32' else ['mkfs.exfat',str(image)],check=True,stdout=subprocess.DEVNULL)
+                layout,disc,option=('cd-mixed',cd,'cue') if fmt=='cd' else ('repair-small',gd,fmt)
+                def operation(*args,**kw):return run(image,disc,*args,layout=layout,**kw)
+                operation('new','stop-small',opts=option,expected=3)
+                stopped=digest(image)
+                out=operation('resume','handoff-fail',expected=1)
+                assert 'HANDOFF writable' in out and 'WRITES 0' in out and digest(image)==stopped,out
+                out=operation('resume')
+                assert 'HANDOFF writable' in out and 'SAVED DATA VERIFIED' in out,out
+                ext='cue' if fmt=='cd' else 'gdi' if fmt in ('','cooked','direct2048') else fmt
+                assert f'OUTPUT_NAME disc.{ext}\n' in out,out
+                before=digest(image)
+                out=operation('verify')
+                assert 'HANDOFF protected' in out and 'WRITES 0' in out and digest(image)==before,out
+                if fmt in ('','cue','cd'):
+                    operation('mutate','repair-cd-target' if fmt=='cd' else 'repair-target')
+                    operation('repair-inplace')
+                    repaired=digest(image)
+                    for action in ('resume','verify'):
+                        out=operation(action,opts='size')
+                        assert 'HANDOFF protected' in out and 'WRITES 0' in out and 'Finalized in-place repair verified' in out and digest(image)==repaired,out
+                    out=operation('resume','handoff-receipt',expected=1)
+                    assert 'HANDOFF protected' in out and 'Saved job changed after remount' in out and 'FAULT_INJECTED 1' in out,out
+                subprocess.run(['fsck.fat' if fs=='fat32' else 'fsck.exfat','-n',str(image)],check=True,stdout=subprocess.DEVNULL)
+                print(f'PASS {fs} SCI2 capture handoff {fmt or "gdi"}',flush=True)
+
+
+if __name__=='__main__':
+    if sys.argv[1:]==['--sci2']:
+        BINARY=ROOT/'build/sci2-capture-image'
+        sci2_handoff()
+    else:
+        main()
