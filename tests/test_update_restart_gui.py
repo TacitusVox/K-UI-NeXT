@@ -123,6 +123,8 @@ bool kui_menu_sound_init(void) {assert(locked && audio_on && !sound_on);sound_on
 void kui_menu_sound_config(bool enabled,unsigned volume) {assert(locked && sound_on && enabled==system_current.menu_sounds && volume==system_current.music_volume);}
 ''' + function("restore_menu_music") + "\n" + function("update_runtime_handoff_refusal") + "\n" + function("needs_cd_handoff") + "\n" + function("worker_action") + "\n" + function("update_restart_operation") + r'''
 int main(void) {
+    assert(worker_action(KUI_SHELL_SCI2_RUN)==KUI_SCI2_CHECK_JOB);
+    assert(KUI_SCI2_CHECK_JOB>KUI_GAMES_MEDIA_DETAILS_JOB && !needs_cd_handoff(KUI_SCI2_CHECK_JOB));
     assert(worker_action(KUI_SHELL_RESTART_KUI)==126u && worker_action(KUI_SHELL_RESTART)==44u);
     assert(needs_cd_handoff(126u) && !needs_cd_handoff(44u));
     assert(!update_runtime_handoff_refusal(0x8c800000u,KUI_RUNTIME_MAX_BYTES,0x8cc10000u));

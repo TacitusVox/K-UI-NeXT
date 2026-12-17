@@ -6032,12 +6032,30 @@ static void storage_test_controls(void) {
     assert(press(KUI_SHELL_X|KUI_SHELL_B,true)==KUI_SHELL_STOP && s.page==KUI_SHELL_SCI_ASYNC_PROBE);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_STORAGE_TESTS);
     assert(s.storage_test_selected==8);
+    /* Builds without the SCI2 comparison still wrap after the async probe. */
+    assert(!s.sci2_check_available && press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !s.storage_test_selected);
+    s.sci2_check_available=true;
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.storage_test_selected==9);
+    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_STORAGE_TESTS);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_SCI2_CHECK);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SCI2_RUN);
+    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_A|KUI_SHELL_B,true)==KUI_SHELL_STOP && s.page==KUI_SHELL_SCI2_CHECK);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SCI2_RUN);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_STORAGE_TESTS);
+    assert(s.storage_test_selected==9 && press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !s.storage_test_selected);
     puts("PASS storage tests controls: Diagnostics entry, presets, labels, confirmation, Stop, repeat, history and baseline guards");
 }
 static void storage_test_rendering(void) {
     reset(KUI_SHELL_STORAGE_TESTS);storage_test_fixture();
     struct kui_shell_view v={.build="a1b2c3d4e5f6",.storage_test_target="SCI SD"};
     render(&v);assert(strstr(drawn,"Storage tests") && strstr(drawn,"Target: SCI SD") && strstr(drawn,"Advanced benchmarks"));
+    assert(!strstr(drawn,"SCI2 card check"));
+    s.sci2_check_available=true;s.storage_test_selected=9;v.storage_test_target="Other device";render(&v);
+    assert(strstr(drawn,"SCI2 card check") && strstr(drawn,"Read-only comparison") && strstr(drawn,"SCI async probe"));
+    assert(strstr(drawn,"Target: SCI SD") && strstr(drawn,"Compare SCI and SCI2 reads") && !strstr(drawn,"Quick:"));
+    v.storage_test_target="SCI SD";
     v.busy=true;render(&v);assert(strstr(drawn,"Working...") && !strstr(drawn,"Preparing tests..."));v.busy=false;
     s.confirm_storage_test=true;render(&v);
     assert(strstr(drawn,"dedicated temporary test file") && strstr(drawn,"Music pauses") && strstr(drawn,"A Start test"));
@@ -6099,6 +6117,28 @@ static void storage_test_rendering(void) {
     assert(strstr(drawn,"Stopping safely") && strstr(drawn,"Keep the card connected"));
     v.cancel_requested=false;v.sci_video_quiet=true;render(&v);
     assert(strstr(drawn,"screen stays still") && strstr(drawn,"controller input stay active") && strstr(drawn,"Hold B"));
+    s.page=KUI_SHELL_SCI2_CHECK;
+    v.sci_video_quiet=v.busy=false;v.app_status=NULL;render(&v);
+    assert(strstr(drawn,"SCI2 card check") && strstr(drawn,"Read-only comparison") && strstr(drawn,"Press A to begin."));
+    assert(strstr(drawn,"writes no files and launches no games.") && strstr(drawn,"Power off before removing or swapping cards."));
+    assert(strstr(drawn,"A Run check   B Storage tests"));
+    v.busy=true;render(&v);
+    assert(strstr(drawn,"Checking the SCI card...") && strstr(drawn,"B Stop safely"));
+    v.cancel_requested=true;render(&v);
+    assert(strstr(drawn,"Stopping safely...") && !strstr(drawn,"Press A to begin."));
+    v.busy=v.cancel_requested=false;
+    probe=(struct kui_app_status){.complete=true,.passed=true,.line_count=6};
+    strcpy(probe.message,"Identity and volume matched. Both drivers released.");
+    strcpy(probe.lines[0],"SCI and SCI2 read the same data.");
+    strcpy(probe.lines[5],"Original SCI calls   Open 9   Read 162   Write 0");
+    v.app_status=&probe;render(&v);
+    assert(strstr(drawn,"Identity and volume matched.") && strstr(drawn,"Both drivers released."));
+    assert(strstr(drawn,probe.lines[0]) && strstr(drawn,probe.lines[5]));
+    probe.errors=1;probe.passed=false;
+    strcpy(probe.message,"Card ID mismatch. Power off before using the card.");
+    render(&v);assert(strstr(drawn,"Card ID mismatch.") && strstr(drawn,"Power off before using the card."));
+    probe.errors=0;probe.stopped=true;strcpy(probe.message,"Stopped safely.");render(&v);
+    assert(strstr(drawn,"Stopped safely.") && strstr(drawn,"A Run check"));
     puts("PASS storage tests rendering: progress, rates, safe baseline comparison, metadata, errors and persistence warnings");
 }
 /* Wi-Fi: START on the Network page opens its page, which looks for the

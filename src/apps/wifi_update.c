@@ -3,6 +3,7 @@
 #include "kui/wifi_update.h"
 #include "kui/hash.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,9 +18,10 @@ struct update {
     kui_log_fn log;
     kui_cancel_fn cancel;
     kui_wifi_publish_fn publish;
+    struct kui_storage_session card;
     FATFS fs;
     FIL file;
-    bool connected, mounted, opened, begun, committing;
+    bool opened, begun, committing;
 };
 static void quiet_log(const char *format, ...) { (void)format; }
 static void tell(struct update *u, bool failed, const char *text) {
@@ -94,8 +96,7 @@ static bool expected_digest(struct update *u, const char *path, uint8_t digest[3
 static bool close_storage(struct update *u) {
     bool ok = true;
     if(u->opened) { if(f_close(&u->file) != FR_OK) ok = false; u->opened = false; }
-    if(u->mounted) { if(f_mount(NULL, "0:", 0) != FR_OK) ok = false; u->mounted = false; }
-    if(u->connected) { kui_sd_disconnect(); u->connected = false; }
+    if(kui_storage_session_close(&u->card)) ok = false;
     return ok;
 }
 static bool read_image(struct update *u, struct kui_wifi_firmware *image) {
@@ -271,10 +272,14 @@ void kui_wifi_update_run(const struct kui_wifi_port *port, const struct kui_wifi
     tell(&u, false, "Opening the SD firmware update");
     if(request->action != KUI_WIFI_UPDATE_CHECK && !commit) { fail(&u, "Invalid firmware-update request"); goto done; }
     if(stopped(&u)) goto done;
-    if(!kui_sd_connect()) { fail(&u, "SD card unavailable for the firmware update"); goto done; }
-    u.connected = true;
+    /* The radio needs SCI throughout both file passes. AUTO can discover a
+     * card on those pins, even if a different transport ends up mounted. */
+    const char *conflict = "SCI is reserved for storage. Use SCIF or IDE/CF for the Wi-Fi update.";
+    if(kui_storage_sci_reserved()) { fail(&u, conflict); goto done; }
+    const char *error = kui_storage_session_open_media(&u.card, false);
+    if(error) { fail(&u, error); goto done; }
+    if(kui_storage_sci_reserved()) { fail(&u, conflict); goto done; }
     if(!kui_mount(&u.fs, log ? log : quiet_log)) { fail(&u, "Cannot mount the SD firmware update"); goto done; }
-    u.mounted = true;
     u.session = calloc(1, sizeof(*u.session));
     if(!u.session) { fail(&u, "Insufficient memory for the firmware updater"); goto done; }
     if(!kui_wifi_session_find(u.session, port, log)) { fail(&u, u.session->problem); goto done; }

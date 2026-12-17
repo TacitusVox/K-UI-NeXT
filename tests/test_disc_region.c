@@ -28,6 +28,7 @@ FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE immediate) {
     CHECK(!fs && connected && !strcmp(path,"0:") && !immediate);
     ++unmounts;mounted=false;return unmount_ok?FR_OK:FR_DISK_ERR;
 }
+#include "disc_menu_storage.h"
 static int fail_call=-1,write_cut=-1;
 static bool fault(void) {return fail_call>=0 && calls++==(unsigned)fail_call;}
 static int index_of(const char *path) {
@@ -85,7 +86,12 @@ static void reset(void) {
     connect_ok=mount_ok=unmount_ok=true;
     connects=disconnects=mounts=unmounts=cancel_calls=0;cancel_at=-1;
 }
-static bool loaded(void) {bool enabled=false;CHECK(kui_disc_region_load(&enabled,NULL,NULL));return enabled;}
+static bool loaded(void) {
+    bool launch=false,menu=false;
+    CHECK(kui_disc_region_load(&launch,NULL,NULL));
+    CHECK(kui_disc_region_menu_load(&menu,NULL,NULL) && menu==launch);
+    return launch;
+}
 static void put32(uint8_t *p,uint32_t value){for(unsigned i=0;i<4;i++)p[i]=(uint8_t)(value>>(i*8));}
 static void reseal(struct fake_file *slot){put32(slot->bytes+60,kui_crc32(0,slot->bytes,60));}
 static void seed(void) {
@@ -158,22 +164,39 @@ static void interruptions(void) {
 }
 static void lifecycle(void) {
     reset();bool value=false;
+#if KUI_SCI2_STORAGE_GUI
+    unsigned reads=menu_reads,saves=menu_writes;
+    CHECK(kui_disc_region_menu_load(&value,NULL,NULL) && value && !writes);
+    CHECK(menu_reads==reads+1 && menu_writes==saves && !menu_owner);
+    CHECK(kui_disc_region_save(false,NULL,NULL) && writes==1);
+    CHECK(menu_reads==reads+1 && menu_writes==saves+1 && !menu_owner);
+    CHECK(kui_disc_region_load(&value,NULL,NULL) && !value);
+    CHECK(menu_reads==reads+1 && menu_writes==saves+1 && !menu_owner);
+    reset();
+#endif
     CHECK(kui_disc_region_load(&value,NULL,NULL) && value);
     CHECK(connects==1u && mounts==1u && unmounts==1u && disconnects==1u && !connected && !mounted);
     reset();CHECK(!kui_disc_region_load(NULL,NULL,NULL) && !connects);
     reset();connect_ok=false;value=false;
     CHECK(!kui_disc_region_load(&value,NULL,NULL) && !value && connects==1u && !mounts && !disconnects);
+    CHECK(!kui_disc_region_menu_load(&value,NULL,NULL) && !value && connects==2u && !mounts && !disconnects);
     CHECK(!kui_disc_region_save(false,NULL,NULL) && !writes);
     reset();mount_ok=false;value=false;
     CHECK(!kui_disc_region_load(&value,NULL,NULL) && !value && unmounts==1u && disconnects==1u && !calls);
+    CHECK(!kui_disc_region_menu_load(&value,NULL,NULL) && !value && unmounts==2u && disconnects==2u && !calls);
     CHECK(!kui_disc_region_save(false,NULL,NULL) && !writes);
     reset();unmount_ok=false;value=false;
     CHECK(!kui_disc_region_load(&value,NULL,NULL) && !value && disconnects==1u && !connected);
     CHECK(!kui_disc_region_save(false,NULL,NULL) && disconnects==2u);
+    value=true;
+    CHECK(!kui_disc_region_menu_load(&value,NULL,NULL) && value && disconnects==3u && !connected);
     unmount_ok=true;CHECK(!loaded());
     for(int at=0;at<3;at++) {
         reset();cancel_at=at;value=false;
         CHECK(!kui_disc_region_load(&value,NULL,cancel_job) && !value && !writes && !connected && !mounted);
+        CHECK(connects==disconnects);
+        reset();cancel_at=at;value=false;
+        CHECK(!kui_disc_region_menu_load(&value,NULL,cancel_job) && !value && !writes && !connected && !mounted);
         CHECK(connects==disconnects);
     }
     for(int at=0;at<4;at++) {

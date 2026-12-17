@@ -1730,18 +1730,15 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
     snprintf(status->message, sizeof(status->message), "%s",retry?"Checking games...":"Finding games...");
     if(progress) progress(status);
     const char *problem = NULL;
-    bool connected = false, mounted = false;
-    FATFS fs;
+    bool mounted = false;
     if(stopped(cancel)) problem = "Box art scan stopped";
-#if KUI_SCI2_NETWORK_GUI
-    /* The worker owns the same pinned card through the following library
-     * refresh. Release the local filesystem only, never the legacy bus. */
-    else if(kui_games_scan_active()) {
-        if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) problem = "Cannot mount SCI2 storage";
+    else {
+        /* Games storage borrows a pinned scan bus when one exists. Otherwise
+         * it opens a checked, writable media session for the cover cache. */
+        enum kui_games_storage_result storage=kui_games_storage_open(log);
+        mounted=storage==KUI_GAMES_STORAGE_OK;
+        if(!mounted) problem=storage==KUI_GAMES_STORAGE_NO_CARD?"SD card unavailable":"Cannot mount SD card";
     }
-#endif
-    else if(!(connected = kui_sd_connect())) problem = "SD card unavailable";
-    else if(!(mounted = kui_mount(&fs, log))) problem = "Cannot mount SD card";
     static const char *const folders[] = {"0:/KUI", KUI_GAMES_COVERS_FOLDER};
     if(!problem && retry) {
         uint8_t volume[32];
@@ -1796,18 +1793,16 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
     }
     if(!problem && stopped(cancel))problem="Box art scan stopped";
     free(s.names); free(s.record); free(s.raw); free(s.scaled);
-#if KUI_SCI2_NETWORK_GUI
-    if(kui_games_scan_active() && !kui_games_storage_release() && !problem)
-        problem="Cannot release SCI2 storage";
-#endif
-    if(mounted && f_mount(NULL, "0:", 0) != FR_OK && !problem) problem = "Cannot release SD filesystem";
-    if(connected) kui_sd_disconnect();
+    /* The network worker retains its pin through the catalogue refresh.
+     * A release failure takes priority over Stop, even after the last file. */
+    bool release_failed=mounted && !kui_games_storage_release();
+    if(release_failed) problem="Cannot release SD storage";
     summary(status, counts);
     status->complete = true;
-    status->stopped = problem && stopped(cancel);
-    status->errors = counts->failed;
+    status->stopped = !release_failed && problem && stopped(cancel);
+    status->errors = counts->failed + (release_failed ? 1u : 0u);
     status->passed = !problem && !counts->failed;
-    review_finish(review,status,counts,retry || !problem);
+    review_finish(review,status,counts,!release_failed && (retry || !problem));
     if(problem) snprintf(status->message, sizeof(status->message), "%s after %u of %u games", problem,
                          (unsigned)status->done, (unsigned)status->total);
     else if(counts->failed) snprintf(status->message,sizeof(status->message),

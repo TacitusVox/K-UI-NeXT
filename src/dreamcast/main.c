@@ -17,6 +17,10 @@
 #endif
 #ifdef KUI_SD_RUNTIME
 #include "storage_session.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "sci2_check.h"
+#include "sci_audit.h"
+#endif
 #include "kui/update_handoff.h"
 #include "kui/update.h"
 #include "kui/update_nightly.h"
@@ -294,7 +298,7 @@ static struct kui_storage_test_history storage_test_history;
 static struct kui_storage_test_progress storage_test_progress;
 static unsigned storage_test_generation, storage_history_generation;
 static bool storage_test_running;
-static struct kui_app_status sci_async_status;
+static struct kui_app_status sci_async_status,sci2_check_status;
 /* Only the UI thread draws. A fresh request is acknowledged by that thread
  * after its final frame and SQ drain, never merely by the worker setting a flag. */
 static struct kui_sci_video_quiet sci_video_quiet;
@@ -767,6 +771,13 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
 #ifdef KUI_SD_RUNTIME
     kui_memory_log("save log");
     kui_music_log_stats("save log");
+#if KUI_SCI2_STORAGE_GUI
+    struct kui_sci_audit totals;
+    kui_sci_audit_copy(&totals);
+    kui_log("SCI since boot: opens %lu reads %lu writes %lu",
+        (unsigned long)totals.opens,(unsigned long)totals.reads,(unsigned long)totals.writes);
+    kui_log("SCI since boot: ID %lu sync %lu",(unsigned long)totals.identities,(unsigned long)totals.syncs);
+#endif
 #endif
     char path[96]={0};enum kui_report_result result=KUI_REPORT_FAILED;
 #ifdef KUI_SD_RUNTIME
@@ -1220,12 +1231,12 @@ static void disc_region_operation(bool save) {
             snprintf(note,sizeof(note),"Region-free %s. Applies to the next K-UI boot.",enabled?"On":"Off");
         } else {
             stopped=kui_cancelled();
-            ok=!stopped && kui_disc_region_load(&enabled,kui_log,kui_cancelled);
+            ok=!stopped && kui_disc_region_menu_load(&enabled,kui_log,kui_cancelled);
             snprintf(note,sizeof(note),ok?"Write not confirmed; the current saved choice was reloaded.":
                 stopped?"Preference operation stopped; reload to confirm.":"Could not confirm region-free setting; X Reload to retry.");
         }
     } else {
-        ok=kui_disc_region_load(&enabled,kui_log,kui_cancelled);
+        ok=kui_disc_region_menu_load(&enabled,kui_log,kui_cancelled);
         if(ok) snprintf(note,sizeof(note),"Region-free %s. Applies to the next K-UI boot.",enabled?"On":"Off");
         else snprintf(note,sizeof(note),"Could not read region-free setting; X Reload to retry.");
     }
@@ -1782,6 +1793,46 @@ done:
     if(!saved) path[0]=0;
     return saved;
 }
+#if KUI_SCI2_STORAGE_GUI
+static void sci2_check_operation(void) {
+    struct kui_sci_audit before,after;
+    struct kui_sci2_check r;
+    kui_sci_audit_copy(&before);
+    kui_sci2_check_card(&r);
+    kui_sci_audit_copy(&after);
+    if(after.writes!=before.writes) {
+        r.passed=r.stopped=false;r.halted=true;
+        r.message="Unexpected SCI write during check";
+        kui_sci2_halt(r.message);
+    }
+    if(r.halted) {
+        struct kui_music_status music;
+        kui_music_status_copy(&music);
+        if(music.playing) kui_music_pause();
+    }
+    struct kui_app_status out={.complete=true,.passed=r.passed,.stopped=r.stopped,
+        .errors=!r.passed && !r.stopped};
+    snprintf(out.message,sizeof(out.message),"%s%s",r.halted?"Power off. ":"",r.message);
+    if(r.count) {
+        snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"%s, %s, %lu card sectors",
+            r.exfat?"exFAT":"FAT32",r.partitioned?"MBR":"whole card",(unsigned long)r.sectors);
+        snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Volume start %lu, length %lu",
+            (unsigned long)r.start,(unsigned long)r.count);
+    }
+    if(r.passed)
+        snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"%u sectors matched, CRC32 %08lX",
+            KUI_SCI2_CHECK_SECTORS,(unsigned long)r.crc);
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Check only    SCI writes %lu",
+        (unsigned long)(after.writes-before.writes));
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Since boot    SCI opens %lu",(unsigned long)after.opens);
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"SCI reads %lu    SCI writes %lu",
+        (unsigned long)after.reads,(unsigned long)after.writes);
+    kui_log("Card check: %s",out.message);
+    for(unsigned i=0;i<out.line_count;i++) kui_log("%s",out.lines[i]);
+    mutex_lock(&lock);sci2_check_status=out;mutex_unlock(&lock);
+}
+#endif
+
 enum {SCI_ASYNC_QUICK, SCI_ASYNC_STRESS, SCI_ASYNC_SCREEN, SCI_ASYNC_SPEED};
 static void sci_async_operation(unsigned mode) {
     static struct kui_sd_async_result result;
@@ -4201,12 +4252,20 @@ static void *worker(void *unused) {
 #endif
         mutex_unlock(&lock);
 #ifdef KUI_SD_RUNTIME
+#if KUI_SCI2_STORAGE_GUI
+        struct kui_sci_audit prior;
+        kui_sci_audit_copy(&prior);
+#endif
         salvage_session_observe_errors();
         bool ordinary_continue=action==47 && !salvage_defer_pending && !salvage_trial_pending && !salvage_read_trial_pending &&
             !salvage_speed_probe_pending && salvage_diagnostic_pending==KUI_SALVAGE_DIAGNOSTIC_NONE;
         if(!kui_salvage_session_policy_action(action,ordinary_continue))salvage_session_forget();
         if(action && action!=31 && backup_index.rows) kui_vmu_backup_index_clear(&backup_index);
-        if(action && !games_session_action(action)) (void)kui_games_storage_release();
+        if(action && !games_session_action(action) && !kui_games_storage_release()) {
+#if KUI_SCI2_STORAGE_GUI
+            if(action==KUI_SCI2_CHECK_JOB) kui_sci2_halt("Browser storage release failed");
+#endif
+        }
         /* The worker exclusively owns cached discovery and artwork. */
         games_storage_observe();
         if(clear_games_cache) games_cache_invalidate();
@@ -4348,6 +4407,8 @@ static void *worker(void *unused) {
 #endif
         if(kui_cancelled()
 #ifdef KUI_SD_RUNTIME
+           /* The card check reports a failed release even if Stop arrived first. */
+           && action!=KUI_SCI2_CHECK_JOB
            && action!=27 && action!=53 && action!=44 && action!=108
            && !(action>=THEME_SCAN_WORK && action<=THEME_RESTORE_WORK)
 #endif
@@ -4680,6 +4741,9 @@ static void *worker(void *unused) {
             }
 #ifdef KUI_SD_RUNTIME
             if(action>=65 && action<=67) storage_test_operation(action);
+#if KUI_SCI2_STORAGE_GUI
+            if(action==KUI_SCI2_CHECK_JOB) sci2_check_operation();
+#endif
             if(action>=68 && action<=71) sci_async_operation(action-68u);
             if(action == 8 || action == 9) {
                 settings_operation(action == 9,false);
@@ -5474,6 +5538,20 @@ static void *worker(void *unused) {
         }
 #ifdef KUI_SD_RUNTIME
 #if KUI_SCI2_RIPPER
+#if KUI_SCI2_STORAGE_GUI
+        struct kui_sci_audit now;
+        kui_sci_audit_copy(&now);
+        const char *job=action==105?"GD VMU":action==106?"GD options":action==107?"GD region":
+            action==KUI_SCI2_CHECK_JOB?"Card check":action==64?"FTP":action==77 || action==78?"Wi-Fi":"";
+        if(*job || now.opens!=prior.opens || now.reads!=prior.reads || now.writes!=prior.writes ||
+           now.identities!=prior.identities || now.syncs!=prior.syncs) {
+            kui_log("Job %u %s on %s",action,job,kui_storage_name(kui_storage_selected()));
+            kui_log("Legacy SCI op=%lu rd=%lu wr=%lu id=%lu sync=%lu",
+                (unsigned long)(now.opens-prior.opens),(unsigned long)(now.reads-prior.reads),
+                (unsigned long)(now.writes-prior.writes),(unsigned long)(now.identities-prior.identities),
+                (unsigned long)(now.syncs-prior.syncs));
+        }
+#endif
         /* A healthy held browser session is not a release fault. */
         if(kui_sci2_storage_faulted()) {
             if(!report_blocked) report_unavailable();
@@ -5809,7 +5887,8 @@ static bool draw_shell_frame(bool force) {
     bool files_page=shell.page==KUI_SHELL_FILES || shell.page==KUI_SHELL_FILES_ACTIONS ||
         shell.page==KUI_SHELL_FILES_PICK || shell.page==KUI_SHELL_FILES_CONFIRM ||
         shell.page==KUI_SHELL_FILES_INFO || shell.page==KUI_SHELL_FILES_VIEW;
-    app_status=shell.page==KUI_SHELL_SCI_ASYNC_PROBE?sci_async_status:
+    app_status=shell.page==KUI_SHELL_SCI2_CHECK?sci2_check_status:
+        shell.page==KUI_SHELL_SCI_ASYNC_PROBE?sci_async_status:
         files_page?files_status:
         shell.page==KUI_SHELL_GAMES?games_scan_status:
         shell.page==KUI_SHELL_GAMES_MEDIA?games_media_status:
@@ -6026,6 +6105,7 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_TEST_RUN: return 65;
         case KUI_SHELL_TEST_HISTORY: return 66;
         case KUI_SHELL_TEST_BASELINE: return 67;
+        case KUI_SHELL_SCI2_RUN: return KUI_SCI2_CHECK_JOB;
         case KUI_SHELL_SCI_ASYNC_RUN: return 68;
         case KUI_SHELL_SCI_ASYNC_STRESS: return 69;
         case KUI_SHELL_SCI_ASYNC_SCREEN: return 70;
@@ -6330,6 +6410,9 @@ int main(void) {
     kui_settings_default(&settings_current);
     settings_pending = settings_current;
     kui_shell_init(&shell, &settings_current);
+#if KUI_SCI2_STORAGE_GUI
+    shell.sci2_check_available=true;
+#endif
     theme_init();
     shell.theme_catalog=&theme_catalog;
     kui_shell_set_system_preferences(&shell,&system_current);
@@ -6839,6 +6922,7 @@ int main(void) {
                 snprintf(update_snapshot.status.message,sizeof(update_snapshot.status.message),"Reading and validating the selected K-UI runtime...");
                 ++update_generation;
             }
+            if(action==KUI_SCI2_CHECK_JOB) sci2_check_status=(struct kui_app_status){0};
             if(action>=68 && action<=71) {
                 sci_async_status=(struct kui_app_status){0};
                 snprintf(sci_async_status.message,sizeof(sci_async_status.message),"%s",

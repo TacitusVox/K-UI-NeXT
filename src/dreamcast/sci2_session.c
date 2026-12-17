@@ -40,6 +40,9 @@ static struct {
 #if KUI_SCI2_STORAGE_GUI
     struct kui_storage_errors errors;
     uint64_t audio_wait_us;
+    /* A diagnostic discovery keeps its own pin until close. It never
+     * replaces the capture gate's reference or confers write permission. */
+    struct kui_vmu_sd_identity discovered;
 #endif
     bool active, failed, writable, stream;
 } session;
@@ -70,15 +73,18 @@ static uint32_t ticks(void *ctx) {
     (void)ctx;
     return (uint32_t)(timer_us_gettime64() * 25u / 2u);
 }
-static bool same_card(const struct kui_vmu_sd_identity *expected) {
+static bool read_identity(struct kui_vmu_sd_identity *out,
+                          const struct kui_vmu_sd_identity *expected) {
     struct kui_loader_sd sd = {
         .bus = {.ctx = &session.card.io, .select = cid_select, .transfer = cid_byte, .ticks = ticks},
-        .blocks = session.card.blocks, .high_capacity = session.card.block_addressed, .ready = true
+        .blocks = session.card.blocks, .high_capacity = session.card.block_addressed,
+        .ready = session.card.ready
     };
-    struct kui_vmu_sd_identity actual;
-    return sd.blocks == expected->sectors && sd.high_capacity == expected->high_capacity &&
-           kui_vmu_sd_identity_read(&sd, &actual) == KUI_VMU_BACKING_OK && !session.failed &&
-           !memcmp(actual.cid, expected->cid, sizeof(actual.cid));
+    if (!sd.ready || !sd.blocks || sd.blocks > UINT32_MAX) return false;
+    if (expected && (sd.blocks != expected->sectors || sd.high_capacity != expected->high_capacity))
+        return false;
+    return kui_vmu_sd_identity_read(&sd, out) == KUI_VMU_BACKING_OK && !session.failed &&
+           (!expected || !memcmp(out->cid, expected->cid, sizeof(out->cid)));
 }
 
 static bool usable(void) {
@@ -297,11 +303,9 @@ bool kui_sci2_close(void) {
     return !quarantined && !session.failed;
 }
 
-static bool open_session(bool writable, bool stream, uint64_t expected_blocks, unsigned burst) {
-    if (session.active || quarantined) return false;
-    const struct kui_vmu_sd_identity *id = kui_sci2_expected_card();
-    if (!id || !expected_blocks || expected_blocks > UINT32_MAX || expected_blocks != id->sectors)
-        return false;
+static bool open_device(bool writable, bool stream, unsigned burst,
+                        const struct kui_vmu_sd_identity *id) {
+    if (session.active || quarantined || (writable && !id)) return false;
     memset(&session, 0, sizeof(session));
     if (!sci2_prepare(&session.reader, slots, sizeof(slots), burst)) {
         kui_sci2_note_failure("SCI2 DMA buffers");
@@ -321,7 +325,8 @@ static bool open_session(bool writable, bool stream, uint64_t expected_blocks, u
         fail("init", rc, 0, 0);
         goto reject;
     }
-    if (!same_card(id)) {
+    struct kui_vmu_sd_identity actual;
+    if (!read_identity(&actual, id)) {
         kui_sci2_note_failure("SCI2 card ID check");
         kui_log("SCI2 card identity check failed");
         goto reject;
@@ -351,13 +356,20 @@ static bool open_session(bool writable, bool stream, uint64_t expected_blocks, u
         uint8_t sector[512];
         struct kui_volume volume;
         if (read_blocks(NULL, 0, 1, sector) ||
-            !kui_select_volume(sector, expected_blocks, &volume) ||
+            !kui_select_volume(sector, actual.sectors, &volume) ||
             !kui_media_boot_view(&media, &volume)) {
             kui_sci2_note_failure("SCI2 volume check");
             kui_log("SCI2 read-only volume refused");
             goto reject;
         }
     }
+#if KUI_SCI2_STORAGE_GUI
+    if (!id) {
+        session.discovered = actual;
+        kui_log("SCI2 independent CID, guarded read-only volume");
+        return true;
+    }
+#endif
     kui_log("SCI2 CID matched, %s reads, %s", stream ? "stream" : "bounded",
             writable ? "isolated TX" : "read-only");
     return true;
@@ -365,6 +377,13 @@ reject:
     session.failed = true;
     (void)kui_sci2_close();
     return false;
+}
+
+static bool open_session(bool writable, bool stream, uint64_t expected_blocks, unsigned burst) {
+    const struct kui_vmu_sd_identity *id = kui_sci2_expected_card();
+    if (!id || !expected_blocks || expected_blocks > UINT32_MAX || expected_blocks != id->sectors)
+        return false;
+    return open_device(writable, stream, burst, id);
 }
 
 bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks) {
@@ -391,6 +410,16 @@ bool kui_sci2_ftp_session(uint64_t expected_blocks) {
 #endif
 
 #if KUI_SCI2_STORAGE_GUI
+bool kui_sci2_discover(struct kui_vmu_sd_identity *out) {
+    if (!out || kui_sci2_storage_blocked() || kui_disc_reset_required() || kui_disc_read_pending(NULL))
+        return false;
+    /* Read CSD, OCR and CMD10 from this device. Bounded reads use the
+     * two-sector G2 guard from LBA 0 and the protected view has no TX ops. */
+    if (!open_device(false, false, FTP_RX_BLOCKS, NULL)) return false;
+    *out = session.discovered;
+    return true;
+}
+
 bool kui_sci2_media_session(bool writable,uint64_t expected_blocks) {
     return open_session(writable,true,expected_blocks,FTP_RX_BLOCKS);
 }
@@ -398,16 +427,19 @@ bool kui_sci2_media_session(bool writable,uint64_t expected_blocks) {
 /* VMU and recovery callers require a *live* CMD10 at their existing
  * checkpoints. A cached copy of the initial CID cannot detect removal. */
 bool kui_sci2_card_identity(struct kui_vmu_sd_identity *out) {
-    const struct kui_vmu_sd_identity *pinned=kui_sci2_expected_card();
-    if(!out || !pinned || !usable() || !drive_usable() || kui_disc_read_pending(NULL)) return false;
+    if(!out || !usable() || !drive_usable() || kui_disc_read_pending(NULL)) return false;
+    const struct kui_vmu_sd_identity *pinned=session.discovered.sectors?
+        &session.discovered:kui_sci2_expected_card();
+    if(!pinned) return false;
+    struct kui_vmu_sd_identity actual;
     kui_sci2_transfer_begin();
-    bool matched=same_card(pinned);
+    bool matched=read_identity(&actual,pinned);
     kui_sci2_transfer_end();
     if(!matched) {
         (void)fail("card identity",SCI2_CARD,0,0);
         return false;
     }
-    *out=*pinned;
+    *out=actual;
     return true;
 }
 #endif

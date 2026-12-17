@@ -43,6 +43,11 @@ bool kui_sci2_local_open(bool writable,enum kui_sci2_volume_mode mode);
 bool kui_sci2_local_finish(void);
 struct kui_storage_errors;
 struct kui_vmu_sd_identity;
+/* Worker-only read-only diagnostic. Caller has already released the bus
+ * and unmounted any prior volume. Success publishes a fresh independent
+ * identity and a protected block view until kui_sci2_close(). No gate pin
+ * is consumed or granted. Failure leaves out untouched. */
+bool kui_sci2_discover(struct kui_vmu_sd_identity *out);
 bool kui_sci2_card_identity(struct kui_vmu_sd_identity *out);
 bool kui_sci2_media_session(bool writable,uint64_t expected_blocks);
 void kui_sci2_storage_errors(struct kui_storage_errors *out);

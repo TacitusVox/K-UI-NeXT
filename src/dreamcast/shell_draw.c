@@ -402,6 +402,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
                 (s->storage_test_details?"X Summary   B Back":"X Details   B Back")):
             "D-pad Select/change   A Open   B Diagnostics") :
         s->page==KUI_SHELL_SCI_ASYNC_PROBE ? "A Quick   X 60s stress   Y With screen   R Speed   B Back" :
+        s->page==KUI_SHELL_SCI2_CHECK ? "A Run check   B Storage tests" :
         s->page==KUI_SHELL_STORAGE_TEST_HISTORY ? "A View   Y Baseline   X Refresh   B Back" :
         s->page==KUI_SHELL_WIFI ? (s->wifi.found?"A Join   B Network   X Scan   Y Forget   START Update":"X Look again   B Network") :
         s->page==KUI_SHELL_GAMES_MEDIA ? media_controls(s,v->busy) :
@@ -2807,14 +2808,17 @@ static void storage_tests(struct paint *p,const struct kui_shell *s,const struct
     if(v->busy && v->storage_test_progress) {storage_test_progress(p,v);return;}
     if(s->storage_test_show_result) {storage_test_result(p,s);return;}
     title(p,40,108,"Storage tests");
-    char line[144];snprintf(line,sizeof(line),"Target: %s",v->storage_test_target?v->storage_test_target:"active storage device");
+    bool card=s->sci2_check_available && s->storage_test_selected==9;
+    char line[144];snprintf(line,sizeof(line),"Target: %s",card?"SCI SD":v->storage_test_target?v->storage_test_target:"active storage device");
     label(p,40,137,CYAN,line);
-    const char *names[]={"Preset","Repeats","Soak duration","Card nickname","Start test","Repeat last test","History and baseline","Advanced benchmarks","SCI async probe"};
-    for(unsigned i=0;i<9;i++) {
-        unsigned y=156+i*24;bool selected=i==s->storage_test_selected;
-        panel(p,32,y,576,22,selected?SELECTED:PANEL);
-        if(selected) box(p,32,y+3,3,16,PINK);
-        label(p,48,y+3,selected?WHITE:MUTED,names[i]);
+    const char *names[]={"Preset","Repeats","Soak duration","Card nickname","Start test","Repeat last test","History and baseline","Advanced benchmarks","SCI async probe","SCI2 card check"};
+    unsigned rows=s->sci2_check_available?10u:9u,pitch=s->sci2_check_available?22u:24u;
+    for(unsigned i=0;i<rows;i++) {
+        unsigned y=156+i*pitch,top=y+(pitch-2u-KUI_SHELL_FONT_SMALL_HEIGHT)/2u;
+        bool selected=i==s->storage_test_selected;
+        panel(p,32,y,576,pitch-2u,selected?SELECTED:PANEL);
+        if(selected) box(p,32,y+3,3,pitch-8u,PINK);
+        label(p,48,top,selected?WHITE:MUTED,names[i]);
         switch(i) {
         case 0: snprintf(line,sizeof(line),"< %s >",kui_storage_test_preset_name(s->storage_test_request.preset));break;
         case 1: snprintf(line,sizeof(line),s->storage_test_request.preset==KUI_STORAGE_TEST_SOAK?"Until time target":"< %u >",s->storage_test_request.repeats);break;
@@ -2823,12 +2827,40 @@ static void storage_tests(struct paint *p,const struct kui_shell *s,const struct
         case 5: snprintf(line,sizeof(line),"%s",s->storage_test_last_valid?"A Review":"No previous test");break;
         case 7: snprintf(line,sizeof(line),"bench.cfg");break;
         case 8: snprintf(line,sizeof(line),"Experimental read test");break;
+        case 9: snprintf(line,sizeof(line),"Read-only comparison");break;
         default: snprintf(line,sizeof(line),"A Open");break;
         }
-        words(p,350,y+3,594,selected?CYAN:MUTED,line,false);
+        words(p,350,top,594,selected?CYAN:MUTED,line,false);
     }
-    test_recipe(line,sizeof(line),&s->storage_test_request);label(p,40,378,WHITE,line);
-    label(p,40,399,MUTED,v->busy?"Working... B stops safely.":"Runs on the active device. Existing files are kept.");
+    if(card) label(p,40,378,WHITE,"Compare SCI and SCI2 reads on the same SD card.");
+    else {
+        test_recipe(line,sizeof(line),&s->storage_test_request);label(p,40,378,WHITE,line);
+    }
+    label(p,40,399,MUTED,v->busy?"Working... B stops safely.":card?
+          "Power off before removing or swapping cards.":"Runs on the active device. Existing files are kept.");
+}
+static void sci2_card_check(struct paint *p,const struct kui_shell_view *v) {
+    const struct kui_app_status *r=v->app_status;
+    bool done=!v->busy && r && r->complete;
+    title(p,40,108,"SCI2 card check");
+    label(p,40,138,CYAN,"Read-only comparison of SCI and SCI2");
+    panel(p,32,168,576,208,PANEL);
+    if(done) {
+        uint16_t ink=r->stopped?CYAN:r->passed && !r->errors?GREEN:AMBER;
+        update_wrapped(p,48,176,ink,r->message);
+        for(unsigned i=0;i<r->line_count && i<6u;i++)
+            words(p,48,238+i*22,598,WHITE,r->lines[i],false);
+    } else if(v->busy) {
+        label(p,48,190,WHITE,v->cancel_requested?"Stopping safely...":"Checking the SCI card...");
+        label(p,48,222,MUTED,"Wait for both drivers to release the card.");
+    } else {
+        label(p,48,190,WHITE,"Check how SCI2 identifies your SD card.");
+        label(p,48,229,MUTED,"Each driver reads the card separately.");
+        label(p,48,255,MUTED,"K-UI compares the ID, capacity, volume and data.");
+        label(p,48,294,MUTED,"This check writes no files and launches no games.");
+        label(p,48,336,CYAN,"Press A to begin.");
+    }
+    label(p,40,390,AMBER,"Power off before removing or swapping cards.");
 }
 static void sci_async_probe(struct paint *p,const struct kui_shell_view *v) {
     title(p,40,108,"SCI async probe");
@@ -4573,6 +4605,7 @@ void kui_shell_draw_content(uint16_t *frame, const struct kui_shell *s,
     case KUI_SHELL_STORAGE_TESTS: storage_tests(&p,s,v); break;
     case KUI_SHELL_STORAGE_TEST_HISTORY: storage_test_history(&p,s,v); break;
     case KUI_SHELL_SCI_ASYNC_PROBE: sci_async_probe(&p,v); break;
+    case KUI_SHELL_SCI2_CHECK: sci2_card_check(&p,v); break;
     case KUI_SHELL_DESTINATION: destination(&p,s,v); break;
     case KUI_SHELL_KEYBOARD: keyboard(&p,s); break;
     case KUI_SHELL_ADVANCED: advanced(&p,s); break;

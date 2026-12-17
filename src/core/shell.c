@@ -3423,7 +3423,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             } else s->page=KUI_SHELL_DIAGNOSTICS;
             return KUI_SHELL_NONE;
         }
-        if(s->page==KUI_SHELL_SCI_ASYNC_PROBE) {
+        if(s->page==KUI_SHELL_SCI_ASYNC_PROBE || s->page==KUI_SHELL_SCI2_CHECK) {
             s->page=KUI_SHELL_STORAGE_TESTS;return KUI_SHELL_NONE;
         }
         if(s->page==KUI_SHELL_STORAGE_TEST_HISTORY) {
@@ -5449,7 +5449,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             }
             break;
         }
-        s->storage_test_selected=move_count(s->storage_test_selected,buttons,9);
+        s->storage_test_selected=move_count(s->storage_test_selected,buttons,s->sci2_check_available?10u:9u);
         unsigned horizontal=buttons&(KUI_SHELL_LEFT|KUI_SHELL_RIGHT);
         if(horizontal==KUI_SHELL_LEFT || horizontal==KUI_SHELL_RIGHT) {
             unsigned add=horizontal==KUI_SHELL_LEFT?2:1;
@@ -5484,10 +5484,14 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             return KUI_SHELL_TEST_HISTORY;
         case 7: s->page=KUI_SHELL_DIAGNOSTICS;return KUI_SHELL_BENCH;
         case 8: s->page=KUI_SHELL_SCI_ASYNC_PROBE;break;
+        case 9: s->page=KUI_SHELL_SCI2_CHECK;break;
         default: break;
         }
         break;
     }
+    case KUI_SHELL_SCI2_CHECK:
+        if(s->sci2_check_available && buttons==KUI_SHELL_A) return KUI_SHELL_SCI2_RUN;
+        break;
     case KUI_SHELL_SCI_ASYNC_PROBE:
         if(buttons&KUI_SHELL_A) return KUI_SHELL_SCI_ASYNC_RUN;
         if(buttons&KUI_SHELL_X) return KUI_SHELL_SCI_ASYNC_STRESS;

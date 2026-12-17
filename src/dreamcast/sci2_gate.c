@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "sci2_gate.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "sci2_check.h"
+#endif
 #include "sci2_session.h"
 #include "sci2_trial.h"
 #include "platform.h"
@@ -35,6 +38,10 @@ static void block_storage(const char *reason) {
     kui_sci2_note_failure(reason);
     blocked=true;
 }
+
+#if KUI_SCI2_STORAGE_GUI
+void kui_sci2_halt(const char *reason) {block_storage(reason);}
+#endif
 
 const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {
     return expected.sectors ? &expected : NULL;
@@ -93,6 +100,9 @@ static bool restore(bool keep_connected) {
     bool ok=!kui_sci2_storage_blocked() && expected.sectors &&
         kui_sci2_legacy_open(expected.sectors) && (keep_connected || kui_sci2_legacy_close());
     if(!ok) block_storage(kui_disc_read_pending(NULL)?"Drive still busy":"SCI restore");
+#if KUI_SCI2_STORAGE_GUI
+    kui_log("SCI2 handback: legacy SCI ID %s",ok?"verified":"failed or blocked");
+#endif
     if(!keep_connected || !ok) memset(&expected,0,sizeof(expected));
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     return ok;
@@ -153,6 +163,9 @@ static bool volume_open(bool writable,enum kui_sci2_volume_mode mode) {
         (void)kui_sci2_legacy_close();
         return false;
     }
+#if KUI_SCI2_STORAGE_GUI
+    kui_log("%s: legacy SCI checks ID and %u sectors before SCI2",name,sectors);
+#endif
     if(!pin_or_match(result?expected.sectors:0)) return false;
     uint8_t *sample=aligned_alloc(32,2*bytes);
     bool ready=sample && (finishing || !kui_cancelled()) && !disk_initialize(0) &&

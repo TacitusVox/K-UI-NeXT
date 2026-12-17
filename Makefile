@@ -1672,9 +1672,9 @@ build/test-network-wifi: tests/test_network_wifi.c src/apps/network_wifi.c src/c
 build/test-wifi-pacing: tests/test_wifi_pacing.c src/dreamcast/wifi_sci.c src/dreamcast/sci_port.h src/apps/network_wifi.c src/core/data.c src/core/wifi_text.c src/core/clock.c $(WIFI_LINK) $(WIFI_MODEL) $(WIFI_HEADERS) $(wildcard tests/wifi_platform/*/*.h)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Itests/wifi_platform -Ifirmware/kui-wifi/main -Itests src/apps/network_wifi.c src/core/data.c src/core/wifi_text.c src/core/clock.c $(WIFI_LINK) $(WIFI_MODEL) tests/test_wifi_pacing.c -o $@
-build/test-wifi-update: tests/test_wifi_update.c src/apps/wifi_update.c include/kui/wifi_update.h src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) $(WIFI_HEADERS)
+build/test-wifi-update: tests/test_wifi_update.c src/dreamcast/storage_session.h src/apps/wifi_update.c include/kui/wifi_update.h src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) $(WIFI_HEADERS)
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests src/apps/wifi_update.c src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) tests/test_wifi_update.c -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_SCI2_STORAGE_GUI=1 -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests src/apps/wifi_update.c src/apps/network_wifi.c src/core/storage_probe.c src/core/wifi_text.c $(CORE) $(FATFS) $(WIFI_LINK) $(WIFI_MODEL) tests/test_wifi_update.c -o $@
 # The FTP server: protocol pieces alone, then end to end on the W5500 model
 # and the Wi-Fi board model with real FatFs, driven by Python's ftplib
 # (tests/test_ftp_images.py).
@@ -1829,6 +1829,9 @@ build/bba-media-sci2-integration: src/apps/games_scan_storage.h
 .PHONY: test-sci2-gui-scans
 test-sci2-gui-scans: build/bba-media-sci2-integration build/browser-sci2-image
 	bash tests/run_sci2_network_gate.sh
+	bash tests/run_sci2_discovery.sh
+	bash tests/run_sci2_compare.sh
+	bash tests/run_sci2_covers.sh
 	bash tests/run_sci2_games_scan.sh
 	python3 tests/test_bba_media_integration.py --binary build/bba-media-sci2-integration
 	KUI_BROWSER_TEST_BINARY=build/browser-sci2-image python3 tests/test_browser_images.py

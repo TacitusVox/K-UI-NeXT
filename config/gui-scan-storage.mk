@@ -62,6 +62,7 @@ endif
 STORAGE_GUI_CALLERS := build/dc/sci2-core/capture.o \
     build/dc/src/dreamcast/capture.o build/dc/src/dreamcast/media_view.o \
     $(addprefix build/dc/src/apps/,files.o files_picture.o music.o music_player.o maintenance_platform.o \
+        disc_region.o disc_vmu_launcher.o games_covers.o wifi_update.o \
         vmu.o vmu_import.o games_storage.o media_scan_report.o disc_cards.o vmu_history.o vmu_game_info.o vmu_wizard.o) \
     build/dc/main-runtime.o build/dc/src/dreamcast/storage_session.o \
     build/dc/src/dreamcast/sci2_gate.o build/dc/src/dreamcast/sci2_session.o
@@ -70,7 +71,14 @@ build/dc/sci2-storage.config: force-gui-scan-config
 	@printf '%s\n' '$(KUI_SCI2_RIPPER) $(KUI_SCI2_STORAGE_GUI)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 ifeq ($(KUI_SCI2_RIPPER)$(KUI_SCI2_STORAGE_GUI),11)
-RUNTIME_OBJECTS += build/dc/src/dreamcast/storage_session.o
+RUNTIME_OBJECTS += build/dc/src/dreamcast/storage_session.o build/dc/src/dreamcast/sci2_check.o
+# Audit only the SD GUI's legacy adapter. Leave the CD, standalone tools,
+# comparison builds and freestanding reader inputs on their original objects.
+RUNTIME_OBJECTS := $(subst build/dc/sd-runtime.o,build/dc/src/dreamcast/sd_gui.o,$(RUNTIME_OBJECTS))
+STORAGE_GUI_CALLERS += build/dc/src/dreamcast/sd_gui.o build/dc/src/dreamcast/sci2_check.o
+build/dc/src/dreamcast/sd_gui.o: CPPFLAGS += -DKUI_SCI_ASYNC_RUNTIME=1 -DKUI_VMU_GAME_CARDS=1
+build/dc/src/dreamcast/sd_gui.o build/dc/src/dreamcast/sci2_check.o: CPPFLAGS += -DKUI_SCI2_RIPPER=1
+build/dc/src/dreamcast/sci2_check.o: CPPFLAGS += -Os
 RUNTIME_OBJECTS := $(subst build/dc/src/dreamcast/bench.o,build/dc/bench-runtime.o,$(RUNTIME_OBJECTS))
 STORAGE_GUI_CALLERS += build/dc/bench-runtime.o
 build/dc/bench-runtime.o: src/dreamcast/bench.c

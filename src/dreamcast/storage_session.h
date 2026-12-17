@@ -20,6 +20,7 @@ static inline bool kui_storage_session_stopped(const char *problem) {
 #if KUI_SCI2_STORAGE_GUI
 #include "platform.h"
 #include "sci2_session.h"
+bool kui_storage_session_owned(void);
 /* Never consume the launch reader's card or cached identity. */
 static inline bool kui_storage_session_identity(struct kui_vmu_sd_identity *out) {
     return kui_sci2_active()?kui_sci2_card_identity(out):kui_sd_card_identity(out);

@@ -9,6 +9,7 @@
 
 /* Do not let a nested job disconnect or unmount the current owner's card. */
 static struct kui_storage_session *owner;
+bool kui_storage_session_owned(void) {return owner!=NULL;}
 
 static const char *release(struct kui_storage_session *s, const char *error) {
     bool blocked=kui_sci2_storage_blocked();
@@ -19,21 +20,34 @@ static const char *release(struct kui_storage_session *s, const char *error) {
     } else if(s->resume_music) kui_music_resume();
     *s=(struct kui_storage_session){0};
     owner=NULL;
+    if(error && *kui_sci2_failure()) error=kui_sci2_failure();
+    if(error || blocked) kui_log("Storage release: %s",error?error:"halted");
     if(blocked) return "Storage halted. Power off before using the card.";
-    if(error && *kui_sci2_failure()) return kui_sci2_failure();
     return error;
 }
 
+static const char *refuse(const char *reason) {
+    kui_log("Storage refused: %s",reason);
+    return reason;
+}
+
 static const char *open_device(struct kui_storage_session *s, bool writable, enum kui_sci2_volume_mode mode) {
-    if(!s || owner) return "Storage already in use";
-    if(kui_sci2_storage_blocked()) return "Storage unavailable. Check Diagnostics.";
+    if(!s || owner) return refuse("Storage already in use");
+    if(kui_sci2_storage_blocked()) return refuse("Storage unavailable. Check Diagnostics.");
     kui_sci2_reset_failure();
-    if(!kui_sd_connect()) return "SD card unavailable";
+    if(!kui_sd_connect()) return refuse("SD card unavailable");
     owner=s;
     *s=(struct kui_storage_session){.connected=true};
     /* Explicit cross-device bench rows must keep their requested link. */
-    if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_storage_active()!=KUI_STORAGE_SCI ||
-       kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL)) return NULL;
+    unsigned link=kui_storage_active();
+    const char *reason=kui_storage_selected()!=KUI_STORAGE_SCI?"selected transport":
+        link!=KUI_STORAGE_SCI?"explicit transport":kui_cd_audio_owns_drive()?"CD audio":
+        kui_disc_reset_required()?"drive reset":kui_disc_read_pending(NULL)?"pending disc read":NULL;
+    if(reason) {
+        kui_log("Storage: %s retained (%s)",link==KUI_STORAGE_SCI?"legacy SCI":
+            link==KUI_STORAGE_SCIF?"SCIF":link==KUI_STORAGE_IDE?"IDE/CF":"other",reason);
+        return NULL;
+    }
 
     if(mode==KUI_VOLUME_BENCHMARK) {
         struct kui_music_status music;

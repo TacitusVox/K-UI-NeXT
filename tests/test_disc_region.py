@@ -15,15 +15,17 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     with tempfile.TemporaryDirectory(prefix="disc-region-") as work:
         output = Path(work) / "test-region"
-        subprocess.run([
-            *shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g",
-            "-Wall", "-Wextra", "-Werror", "-Wpedantic",
-            "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
-            "-Iinclude", "-Isrc/dreamcast", "-I.deps/fatfs/source", "-DKUI_DISC_REGION_TEST=1",
-            "tests/test_disc_region.c", "src/apps/disc_region.c", "src/core/data.c", "-o", str(output),
-        ], cwd=ROOT, check=True)
-        subprocess.run([str(output)], check=True,
-                       env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"})
+        for gui in (0, 1):
+            subprocess.run([
+                *shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g",
+                "-Wall", "-Wextra", "-Werror", "-Wpedantic",
+                "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
+                "-Iinclude", "-Isrc/dreamcast", "-I.deps/fatfs/source", "-DKUI_DISC_REGION_TEST=1",
+                f"-DKUI_SCI2_STORAGE_GUI={gui}",
+                "tests/test_disc_region.c", "src/apps/disc_region.c", "src/core/data.c", "-o", str(output),
+            ], cwd=ROOT, check=True)
+            subprocess.run([str(output)], check=True,
+                           env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"})
         if not (shutil.which("mkfs.fat") and shutil.which("mkfs.exfat")):
             print("SKIP disc region filesystem boundaries: mkfs.fat/mkfs.exfat unavailable")
             return
@@ -33,7 +35,7 @@ def main():
             "-Wall", "-Wextra", "-Werror", "-Wpedantic",
             "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-pie", "-no-pie",
             "-Iinclude", "-Isrc/dreamcast", "-I.deps/fatfs/source",
-            "tests/disc_region_image.c", "src/apps/disc_region.c", "src/core/data.c",
+            "-DKUI_SCI2_STORAGE_GUI=1", "tests/disc_region_image.c", "src/apps/disc_region.c", "src/core/data.c",
             "src/core/diskio.c", "src/core/command.c", "src/core/clock.c",
             ".deps/fatfs/source/ff.c", ".deps/fatfs/source/ffunicode.c", "-o", str(image_test),
         ], cwd=ROOT, check=True)

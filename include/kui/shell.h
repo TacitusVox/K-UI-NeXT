@@ -175,7 +175,7 @@ enum kui_shell_page { KUI_SHELL_HOME, KUI_SHELL_RIPPER,
     KUI_SHELL_SALVAGE_OPTIONS, KUI_SHELL_GAMES_VMU_CARD, KUI_SHELL_GD_OPTIONS, KUI_SHELL_CONTROLS, KUI_SHELL_BROWSER, KUI_SHELL_VMU_HISTORY, KUI_SHELL_GAMES_QUERY, KUI_SHELL_GAMES_EDIT, KUI_SHELL_REPORT, KUI_SHELL_GAME_PROFILE,
     KUI_SHELL_DISC_CARDS,KUI_SHELL_UPDATES,KUI_SHELL_GAMES_MEDIA,
     KUI_SHELL_APPEARANCE,KUI_SHELL_THEME_COLORS,KUI_SHELL_THEME_SPLASH_PREVIEW,KUI_SHELL_THEME_MENU_PREVIEW,
-    KUI_SHELL_THEME_PICKER };
+    KUI_SHELL_THEME_PICKER, KUI_SHELL_SCI2_CHECK };
 enum kui_shell_recovery_row {
     KUI_SHELL_RECOVERY_CONTINUE, KUI_SHELL_RECOVERY_NEW, KUI_SHELL_RECOVERY_OPTIONS,
     KUI_SHELL_RECOVERY_DIAGNOSTICS, KUI_SHELL_RECOVERY_COUNT
@@ -289,7 +289,7 @@ enum kui_shell_action {
     KUI_SHELL_MEDIA_OPEN_MANUAL, KUI_SHELL_MEDIA_PLAY_PREVIEW,
     KUI_SHELL_THEME_SCAN, KUI_SHELL_THEME_PREVIEW, KUI_SHELL_THEME_APPLY, KUI_SHELL_THEME_CANCEL,
     KUI_SHELL_GAMES_ART_SOURCE_READ, KUI_SHELL_GAMES_ART_SOURCE_SAVE, KUI_SHELL_MEDIA_SCAN_DETAILS,
-    KUI_SHELL_VERIFY_RECENT
+    KUI_SHELL_VERIFY_RECENT, KUI_SHELL_SCI2_RUN
 };
 /* Keep the existing UI values and worker numbers for the five folder actions. */
 enum kui_shell_picker {
@@ -592,6 +592,7 @@ struct kui_shell {
     uint32_t storage_test_baseline_id;
     bool storage_test_last_valid, storage_test_show_result, storage_test_details;
     bool storage_test_from_history, storage_test_keyboard, confirm_storage_test;
+    bool sci2_check_available; /* Set by the SD runtime when the diagnostic is linked. */
     /* The Wi-Fi page: the board's latest view; rows are the band setting,
      * the networks in range, then "Other network". wifi_request is the job
      * main hands to the worker (JOIN, BAND); main wipes its password once

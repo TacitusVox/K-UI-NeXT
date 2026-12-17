@@ -10,6 +10,7 @@
 #include "kui/vmu_native_program.h"
 #include "kui/native_scan_index.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,6 +27,20 @@ static bool preference(bool *enabled,unsigned *slot,kui_log_fn log,kui_cancel_fn
     kui_sd_disconnect();
     return loaded && *slot<KUI_GAME_VMU_SLOT_COUNT && released && !(cancel && cancel());
 }
+/* Inspection only. Release the protected mount before even reading the
+ * optical metadata. Actual launch and card staging retain their own path. */
+static bool preview_preference(bool *enabled,unsigned *slot,kui_log_fn log,kui_cancel_fn cancel) {
+    if(cancel()) return false;
+    struct kui_storage_session card={0};
+    const char *error=kui_storage_session_open_media(&card,false);
+    if(error) {log("GD Play VMU preview: %s",error);return false;}
+    FATFS fs;
+    bool ok=kui_mount(&fs,log) && !cancel() &&
+        kui_vmu_emulation_settings_load_full(enabled,slot,log) && *slot<KUI_GAME_VMU_SLOT_COUNT;
+    error=kui_storage_session_close(&card);
+    if(error) {log("GD Play VMU preview release: %s",error);return false;}
+    return ok && !cancel();
+}
 static bool failure(struct kui_app_status *out,const char *message,kui_cancel_fn cancel,
     kui_app_progress_fn progress) {
     *out=(struct kui_app_status){.complete=true};
@@ -40,7 +55,7 @@ void kui_disc_launcher_vmu_info(struct kui_vmu_game_info *info,struct kui_app_st
     memset(info,0,sizeof(*info));*out=(struct kui_app_status){0};
     bool enabled=false;
     unsigned slot=KUI_GAME_VMU_SLOT_A2;
-    if(!preference(&enabled,&slot,log,cancel)) {
+    if(!preview_preference(&enabled,&slot,log,cancel)) {
         snprintf(info->notice,sizeof(info->notice),"Cannot read Virtual VMU setting; check Diagnostics.");
         (void)failure(out,info->notice,cancel,progress);return;
     }
