@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#ifndef KUI_STORAGE_SESSION_H
+#define KUI_STORAGE_SESSION_H
+
+#include <stdbool.h>
+#include <string.h>
+
+/* Sole GUI filesystem worker. Zero initialize, set the normal transport
+ * parameters before open, then mount normally. No mount or open files may
+ * outlive close. Storage selection remains a physical transport, never a
+ * driver number. Returned messages are borrowed until the next operation. */
+struct kui_storage_session {
+    bool connected, sci2, resume_music;
+};
+
+static inline bool kui_storage_session_stopped(const char *problem) {
+    return problem && !strcmp(problem,"Stopped");
+}
+
+#if KUI_SCI2_STORAGE_GUI
+#include "platform.h"
+#include "sci2_session.h"
+/* Never consume the launch reader's card or cached identity. */
+static inline bool kui_storage_session_identity(struct kui_vmu_sd_identity *out) {
+    return kui_sci2_active()?kui_sci2_card_identity(out):kui_sd_card_identity(out);
+}
+/* Keep sound running. Use bounded G2-safe receive windows from the very
+ * first sector, including while menu music or preview audio is active. */
+const char *kui_storage_session_open_media(struct kui_storage_session *s, bool writable);
+const char *kui_storage_session_open(struct kui_storage_session *s, bool writable);
+/* Finish the measured I/O before recording a pass. On success only, leave
+ * the original, identity-checked device connected for result persistence. */
+const char *kui_storage_session_finish_test(struct kui_storage_session *s);
+/* Also safe after failed open, mount failure, or a previous close. */
+const char *kui_storage_session_close(struct kui_storage_session *s);
+
+#else
+#define kui_storage_session_identity kui_sd_vmu_profile_identity
+/* Driver-free host fixtures and comparison builds keep the old connection.
+ * Include after the platform adapter (or the fixture's equivalent). */
+static inline const char *kui_storage_session_open(struct kui_storage_session *s, bool writable) {
+    (void)writable;
+    if(!kui_sd_connect()) return "SD card unavailable";
+    s->connected=true;
+    return NULL;
+}
+static inline const char *kui_storage_session_open_media(struct kui_storage_session *s, bool writable) {
+    return kui_storage_session_open(s,writable);
+}
+static inline const char *kui_storage_session_finish_test(struct kui_storage_session *s) {
+    (void)s;
+    return NULL;
+}
+static inline const char *kui_storage_session_close(struct kui_storage_session *s) {
+    if(!s->connected) return NULL;
+    bool ok=f_mount(NULL,"0:",0)==FR_OK;
+    kui_sd_disconnect();
+    s->connected=false;
+    return ok?NULL:"Cannot release SD filesystem";
+}
+#endif
+#endif

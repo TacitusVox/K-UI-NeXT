@@ -24,6 +24,19 @@ bool kui_sci2_preview_wait(bool enable);
 #endif
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
+/* Unlike storage_blocked(), this excludes a healthy held session. */
+bool kui_sci2_storage_faulted(void);
+#if KUI_SCI2_STORAGE_GUI
+/* Consume a connected unmounted SCI card. Finishing a benchmark leaves
+ * the matched original device connected only on confirmed success. */
+bool kui_sci2_local_open(bool writable,bool media);
+bool kui_sci2_local_finish(void);
+struct kui_storage_errors;
+struct kui_vmu_sd_identity;
+bool kui_sci2_card_identity(struct kui_vmu_sd_identity *out);
+bool kui_sci2_media_session(bool writable,uint64_t expected_blocks);
+void kui_sci2_storage_errors(struct kui_storage_errors *out);
+#endif
 /* Synchronous worker only. Clear before the calling FatFs buffer expires. */
 void kui_sci2_schedule(void (*step)(void *, uint32_t), void *arg);
 /* A quarantined bus and DMA buffers stay reserved until hardware reset. */

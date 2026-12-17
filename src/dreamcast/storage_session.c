@@ -1,0 +1,76 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#include "platform.h"
+#include "storage_session.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "sci2_gate.h"
+#include "sci2_session.h"
+#include "kui/cd_audio.h"
+#include "kui/music.h"
+
+/* Do not let a nested job disconnect or unmount the current owner's card. */
+static struct kui_storage_session *owner;
+
+static const char *release(struct kui_storage_session *s, const char *error) {
+    bool blocked=kui_sci2_storage_blocked();
+    if(s->resume_music && !blocked) kui_music_resume();
+    *s=(struct kui_storage_session){0};
+    owner=NULL;
+    if(blocked) return "Storage halted. Power off before using the card.";
+    if(error && *kui_sci2_failure()) return kui_sci2_failure();
+    return error;
+}
+
+static const char *open_device(struct kui_storage_session *s, bool writable, bool media) {
+    if(!s || owner) return "Storage already in use";
+    if(kui_sci2_storage_blocked()) return "Storage unavailable. Check Diagnostics.";
+    kui_sci2_reset_failure();
+    if(!kui_sd_connect()) return "SD card unavailable";
+    owner=s;
+    *s=(struct kui_storage_session){.connected=true};
+    /* Explicit cross-device bench rows must keep their requested link.
+     * File Manager also requests a final read-only relist with Stop held. */
+    if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_storage_active()!=KUI_STORAGE_SCI ||
+       kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL) ||
+       (!writable && kui_cancelled())) return NULL;
+
+    if(!media) {
+        struct kui_music_status music;
+        kui_music_status_copy(&music);
+        s->resume_music=music.playing;
+        if(s->resume_music) kui_music_pause();
+    }
+    /* The gate consumes the original connection even on failure. Never
+     * retry a refused handoff or an ambiguous write on the other driver. */
+    if(!kui_sci2_local_open(writable,media))
+        return release(s,kui_cancelled()?"Stopped":"SCI2 storage check failed");
+    s->sci2=true;
+    return NULL;
+}
+
+const char *kui_storage_session_open(struct kui_storage_session *s, bool writable) {
+    return open_device(s,writable,false);
+}
+
+const char *kui_storage_session_open_media(struct kui_storage_session *s, bool writable) {
+    return open_device(s,writable,true);
+}
+
+const char *kui_storage_session_finish_test(struct kui_storage_session *s) {
+    if(!s || owner!=s) return "Storage test has no card";
+    if(s->sci2) {
+        if(!kui_sci2_local_finish()) return release(s,"SCI2 test release failed");
+        s->sci2=false;
+    }
+    return NULL;
+}
+
+const char *kui_storage_session_close(struct kui_storage_session *s) {
+    if(!s || owner!=s) return NULL;
+    if(s->sci2)
+        return release(s,kui_sci2_capture_close()?NULL:"SCI2 storage release failed");
+    bool ok=f_mount(NULL,"0:",0)==FR_OK;
+    kui_sd_disconnect();
+    kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    return release(s,ok?NULL:"Cannot release SD filesystem");
+}
+#endif

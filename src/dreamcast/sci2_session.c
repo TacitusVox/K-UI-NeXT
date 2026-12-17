@@ -3,6 +3,9 @@
 #include "sci2_gate.h"
 #include "platform.h"
 #include "kui/media.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "kui/storage_error.h"
+#endif
 #include "kui/vmu_backing.h"
 #include "sd_reader.h"
 #include "reader.h"
@@ -34,6 +37,9 @@ static struct {
     struct totals reads, writes;
     struct sci2_recovery recovery;
     uint32_t bursts, pio, tails, retries, syncs;
+#if KUI_SCI2_STORAGE_GUI
+    struct kui_storage_errors errors;
+#endif
     bool active, failed, writable, stream;
 } session;
 static bool quarantined;
@@ -102,7 +108,32 @@ static void note_bus_fault(const char *operation, enum sci2_result result) {
     kui_sci2_note_failure(message);
 }
 
+#if KUI_SCI2_STORAGE_GUI
+void kui_sci2_storage_errors(struct kui_storage_errors *out) {
+    *out=session.errors;
+}
+#endif
+
 static int fail(const char *operation, enum sci2_result result, uint32_t lba, size_t count) {
+#if KUI_SCI2_STORAGE_GUI
+    /* Like the card itself, stop at the first failed request. A later
+     * cleanup attempt cannot replace this evidence with a secondary error. */
+    if(!session.failed) {
+        struct kui_storage_errors *e=&session.errors;
+        e->total=1;
+        e->last_transport=KUI_STORAGE_SCI;
+        e->last_lba=lba;
+        e->last_count=(uint32_t)count;
+        if(!strcmp(operation,"read")) { e->read_errors=1; e->last_operation=KUI_STORAGE_ERROR_READ; }
+        else if(!strcmp(operation,"write")) { e->write_errors=1; e->last_operation=KUI_STORAGE_ERROR_WRITE; }
+        else if(!strcmp(operation,"sync")) { e->sync_errors=1; e->last_operation=KUI_STORAGE_ERROR_SYNC; }
+        else { e->init_errors=1; e->last_operation=KUI_STORAGE_ERROR_INIT; }
+        if(result==SCI2_TIMEOUT) { e->timeout_errors=1; e->last_result=KUI_STORAGE_ERROR_TIMEOUT; }
+        else if(result==SCI2_CRC) { e->crc_errors=1; e->last_result=KUI_STORAGE_ERROR_CRC; }
+        else if(result==SCI2_TOKEN) { e->rejected_errors=1; e->last_result=KUI_STORAGE_ERROR_REJECTED; }
+        else { e->io_errors=1; e->last_result=KUI_STORAGE_ERROR_IO; }
+    }
+#endif
     note_bus_fault(operation, result);
     session.failed = true;
     if (result == SCI2_POISONED || session.port.poisoned || session.card.poisoned)
@@ -219,7 +250,7 @@ bool kui_sci2_close(void) {
     report("read", &session.reads);
 #if KUI_SCI2_FTP
     if (session.card.io.start == ftp_rx_bounded)
-        kui_log("FTP SCI2 RX: shared FIFO PIO slots=%" PRIu32, ftp_rx.polled);
+        kui_log("SCI2 guarded RX: shared FIFO PIO slots=%" PRIu32, ftp_rx.polled);
 #endif
     report("write", &session.writes);
     if (session.writes.calls)
@@ -273,6 +304,10 @@ static bool open_session(bool writable, bool stream, uint64_t expected_blocks, u
         kui_log("SCI2 card identity check failed");
         goto reject;
     }
+#if KUI_SCI2_FTP
+    /* Install before a protected view reads its partition table, too. */
+    if(burst==FTP_RX_BLOCKS) ftp_rx_install(&session.card.io, session.reader.reverse);
+#endif
     struct kui_media_ops media = {.blocks = capacity, .read = read_blocks};
     if (stream) session.card.recovery = &session.recovery;
     if (writable) {
@@ -329,8 +364,28 @@ bool kui_sci2_preview_wait(bool enable) {
 bool kui_sci2_ftp_session(uint64_t expected_blocks) {
     /* Writable open uses programmed I/O for initialization and CID. Install
      * the guard before the first volume read, including the comparison. */
-    if (!open_session(true, true, expected_blocks, FTP_RX_BLOCKS)) return false;
-    ftp_rx_install(&session.card.io, session.reader.reverse);
+    return open_session(true, true, expected_blocks, FTP_RX_BLOCKS);
+}
+#endif
+
+#if KUI_SCI2_STORAGE_GUI
+bool kui_sci2_media_session(bool writable,uint64_t expected_blocks) {
+    return open_session(writable,true,expected_blocks,FTP_RX_BLOCKS);
+}
+
+/* VMU and recovery callers require a *live* CMD10 at their existing
+ * checkpoints. A cached copy of the initial CID cannot detect removal. */
+bool kui_sci2_card_identity(struct kui_vmu_sd_identity *out) {
+    const struct kui_vmu_sd_identity *pinned=kui_sci2_expected_card();
+    if(!out || !pinned || !usable() || !drive_usable() || kui_disc_read_pending(NULL)) return false;
+    kui_sci2_transfer_begin();
+    bool matched=same_card(pinned);
+    kui_sci2_transfer_end();
+    if(!matched) {
+        (void)fail("card identity",SCI2_CARD,0,0);
+        return false;
+    }
+    *out=*pinned;
     return true;
 }
 #endif

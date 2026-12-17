@@ -52,3 +52,30 @@ build/avc/preview.kav build/avc/avc_verified.h &: tools/link_avc_module.py tools
 	python3 tools/link_avc_module.py .deps/avcodec6 build/avc
 endif
 endif
+
+# Only the SD GUI opts in. Its bench adapter is a separate object because
+# the diagnostic CD links the original adapter from the same source file.
+KUI_SCI2_STORAGE_GUI ?= 1
+ifneq ($(filter 0 1,$(KUI_SCI2_STORAGE_GUI)),$(KUI_SCI2_STORAGE_GUI))
+$(error KUI_SCI2_STORAGE_GUI must be 0 or 1)
+endif
+STORAGE_GUI_CALLERS := build/dc/sci2-core/capture.o \
+    build/dc/src/dreamcast/capture.o build/dc/src/dreamcast/media_view.o \
+    $(addprefix build/dc/src/apps/,files.o files_picture.o music.o music_player.o maintenance_platform.o \
+        vmu.o vmu_import.o games_storage.o disc_cards.o vmu_history.o vmu_game_info.o vmu_wizard.o) \
+    build/dc/main-runtime.o build/dc/src/dreamcast/storage_session.o \
+    build/dc/src/dreamcast/sci2_gate.o build/dc/src/dreamcast/sci2_session.o
+build/dc/sci2-storage.config: force-gui-scan-config
+	@mkdir -p $(@D)
+	@printf '%s\n' '$(KUI_SCI2_RIPPER) $(KUI_SCI2_STORAGE_GUI)' > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
+ifeq ($(KUI_SCI2_RIPPER)$(KUI_SCI2_STORAGE_GUI),11)
+RUNTIME_OBJECTS += build/dc/src/dreamcast/storage_session.o
+RUNTIME_OBJECTS := $(subst build/dc/src/dreamcast/bench.o,build/dc/bench-runtime.o,$(RUNTIME_OBJECTS))
+STORAGE_GUI_CALLERS += build/dc/bench-runtime.o
+build/dc/bench-runtime.o: src/dreamcast/bench.c
+	@mkdir -p $(@D)
+	kos-cc -std=c11 -Wall -Wextra -Werror -MMD -MP $(CPPFLAGS) -c $< -o $@
+$(STORAGE_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_STORAGE_GUI=1
+endif
+$(STORAGE_GUI_CALLERS): build/dc/sci2-storage.config config/gui-scan-storage.mk

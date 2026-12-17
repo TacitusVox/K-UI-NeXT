@@ -5,7 +5,7 @@
 #include "platform.h"
 #include "sci_sd_bus.h"
 #include "kui/vmu_backing.h"
-#if KUI_SCI2_FTP
+#if KUI_SCI2_FTP || KUI_SCI2_STORAGE_GUI
 #include "kui/media.h"
 #include "diskio.h"
 #include <stdlib.h>
@@ -40,9 +40,12 @@ const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {
     return expected.sectors ? &expected : NULL;
 }
 
-bool kui_sci2_storage_blocked(void) {
+bool kui_sci2_storage_faulted(void) {
     if(kui_sci_sd_faulted()) block_storage(kui_sci_sd_release_problem());
-    return blocked || kui_sci2_active() || kui_sci2_quarantined();
+    return blocked || kui_sci2_quarantined();
+}
+bool kui_sci2_storage_blocked(void) {
+    return kui_sci2_storage_faulted() || kui_sci2_active();
 }
 
 bool kui_sci2_legacy_close(void) {
@@ -86,9 +89,9 @@ bool kui_sci2_legacy_open(uint64_t blocks) {
 
 /* Return to the same device before the caller can save any diagnostics.
  * A failed or uncertain DMA release forbids even a log write. */
-static bool restore(void) {
+static bool restore(bool keep_connected) {
     bool ok=!kui_sci2_storage_blocked() && expected.sectors &&
-        kui_sci2_legacy_open(expected.sectors) && kui_sci2_legacy_close();
+        kui_sci2_legacy_open(expected.sectors) && (keep_connected || kui_sci2_legacy_close());
     if(!ok) block_storage(kui_disc_read_pending(NULL)?"Drive still busy":"SCI restore");
     memset(&expected,0,sizeof(expected));
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
@@ -110,7 +113,7 @@ static bool open_session(bool connected,bool writable) {
        !kui_sci2_trial(expected.sectors,writable) || kui_cancelled() ||
        !kui_sci2_open(writable,true,expected.sectors)) {
         if(!kui_cancelled()) kui_sci2_note_failure("SCI2 preflight");
-        (void)restore();
+        (void)restore(false);
         return false;
     }
     return true;
@@ -118,7 +121,7 @@ static bool open_session(bool connected,bool writable) {
 
 bool kui_sci2_capture_open(void) {
     if(!open_session(false,true)) return false;
-    kui_log("SCI2 GDI: GD overlap, isolated TX");
+    kui_log("SCI2 capture: isolated TX");
     return true;
 }
 
@@ -128,50 +131,77 @@ bool kui_sci2_saved_open(bool writable) {
     return true;
 }
 
-#if KUI_SCI2_FTP
+#if KUI_SCI2_FTP || KUI_SCI2_STORAGE_GUI
 /* FTP must be able to open a full volume, including a data-only card.
  * Compare the volume header and adjacent sectors on the two drivers
  * without creating a file or depending on a particular GUI installation.
  * The server cannot mount, load its password or publish until this passes. */
-bool kui_sci2_ftp_open(void) {
-    enum { SECTORS=64, BYTES=SECTORS*512 };
+static bool volume_open(bool network,bool writable,bool media) {
+    /* Writable jobs and FTP compare a full 32 KiB. Ordinary browsing
+     * compares 4 KiB and gets a write-protected device, including remounts. */
+    const unsigned sectors=writable?64:8, bytes=sectors*512;
+    const char *name=network?"FTP":"Local";
     if(expected.sectors || kui_sci2_storage_blocked() ||
        kui_storage_selected()!=KUI_STORAGE_SCI || kui_disc_read_pending(NULL)) {
         (void)kui_sci2_legacy_close();
         return false;
     }
     if(!pin_or_match(0)) return false;
-    uint8_t *sample=aligned_alloc(32,2*BYTES);
+    uint8_t *sample=aligned_alloc(32,2*bytes);
     bool ready=sample && !kui_cancelled() && !disk_initialize(0) &&
-        disk_read(0,sample,0,SECTORS)==RES_OK;
+        disk_read(0,sample,0,sectors)==RES_OK;
     struct kui_volume before=*kui_media_volume();
     bool released=kui_sci2_legacy_close();
-    bool opened=ready && released && !kui_cancelled() &&
-        kui_sci2_ftp_session(expected.sectors);
-    if(opened && !disk_initialize(0)) {
+    bool opened=false;
+    if(ready && released && !kui_cancelled()) {
+#if KUI_SCI2_STORAGE_GUI
+        if(!network && media) opened=kui_sci2_media_session(writable,expected.sectors);
+        else
+#else
+        (void)media;
+#endif
+#if KUI_SCI2_FTP
+        if(network) opened=kui_sci2_ftp_session(expected.sectors);
+        else
+#endif
+            opened=kui_sci2_open(writable,true,expected.sectors);
+    }
+    if(opened && disk_initialize(0)==(writable?0:STA_PROTECT)) {
         const struct kui_volume *after=kui_media_volume();
         if(after->start==before.start && after->count==before.count &&
            after->partitioned==before.partitioned &&
-           disk_read(0,sample+BYTES,0,SECTORS)==RES_OK &&
-           !memcmp(sample,sample+BYTES,BYTES) && !kui_cancelled()) {
+           disk_read(0,sample+bytes,0,sectors)==RES_OK &&
+           !memcmp(sample,sample+bytes,bytes) && !kui_cancelled()) {
             free(sample);
-            kui_log("FTP SCI2: CID and volume matched, streaming RX, isolated TX");
+            kui_log("%s SCI2: CID and volume matched, streaming RX, %s",name,writable?"isolated TX":"read-only");
             return true;
         }
     }
-    if(!kui_cancelled()) kui_sci2_note_failure(sample?"FTP volume check":"FTP check memory");
+    if(!kui_cancelled()) kui_sci2_note_failure(network?(sample?"FTP volume check":"FTP check memory"):
+                                               (sample?"SCI2 volume check":"SCI2 check memory"));
     free(sample);
-    if(opened && !kui_sci2_close()) kui_sci2_note_failure("FTP device close");
-    (void)restore();
+    if(opened && !kui_sci2_close()) kui_sci2_note_failure(network?"FTP device close":"SCI2 device close");
+    (void)restore(false);
     return false;
 }
 #endif
 
-bool kui_sci2_capture_close(void) {
+#if KUI_SCI2_FTP
+bool kui_sci2_ftp_open(void) { return volume_open(true,true,true); }
+#endif
+
+static bool close_session(bool keep_connected) {
     bool unmounted=f_mount(NULL,"0:",0)==FR_OK;
     bool closed=kui_sci2_close();
     if(!unmounted) block_storage("SCI2 unmount");
     if(!closed) kui_sci2_note_failure("SCI2 close");
-    bool restored=restore();
+    bool restored=restore(keep_connected && unmounted && closed);
     return unmounted && closed && restored;
 }
+
+bool kui_sci2_capture_close(void) { return close_session(false); }
+
+#if KUI_SCI2_STORAGE_GUI
+bool kui_sci2_local_open(bool writable,bool media) { return volume_open(false,writable,media); }
+bool kui_sci2_local_finish(void) { return close_session(true); }
+#endif
