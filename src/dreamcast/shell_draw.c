@@ -2613,10 +2613,6 @@ static void diagnostics(struct paint *p, const struct kui_shell *s,
         s->scroll?"SCROLLED":"LATEST",v->log_truncated?"  Earlier lines truncated":"");
     label(p,40,392,CYAN,line);
 }
-static const char *test_transport(unsigned transport) {
-    return transport==KUI_STORAGE_SCIF?"SCIF":transport==KUI_STORAGE_SCI?"SCI":
-        transport==KUI_STORAGE_IDE?"IDE":"Unknown";
-}
 static void test_recipe(char *line,size_t cap,const struct kui_storage_test_request *r) {
     if(r->preset==KUI_STORAGE_TEST_SOAK)
         snprintf(line,cap,"Soak: 16 MiB, 64 KiB chunks, %u minutes",r->soak_minutes);
@@ -2698,7 +2694,7 @@ static void storage_test_result(struct paint *p,const struct kui_shell *s) {
         snprintf(line,sizeof(line),"Build %.12s   Card: %.23s",r->metadata.build,
             r->request.card_label[0]?r->request.card_label:"unlabelled");label(p,40,162,WHITE,line);
         snprintf(line,sizeof(line),"%s   %.7s   Cluster %lu KiB   UI %u Hz   Music %s",
-            test_transport(r->metadata.transport),r->metadata.filesystem,
+            kui_storage_test_driver_name(&r->metadata),r->metadata.filesystem,
             (unsigned long)(r->metadata.cluster_bytes/1024),r->metadata.ui_hz,
             r->metadata.music_playing?"on":"off");label(p,40,184,MUTED,line);
         snprintf(line,sizeof(line),"Elapsed %llu:%02llu   Cycles %llu   Verified %llu MiB",
@@ -2759,7 +2755,7 @@ static void storage_test_result(struct paint *p,const struct kui_shell *s) {
         line[0]=0;
     } else {
         snprintf(line,sizeof(line),"Baseline #%lu: %.12s / %s / %.23s",(unsigned long)b->id,
-            b->metadata.build,test_transport(b->metadata.transport),
+            b->metadata.build,kui_storage_test_driver_name(&b->metadata),
             b->request.card_label[0]?b->request.card_label:"unlabelled");label(p,40,286,CYAN,line);
         if(r->id==b->id) snprintf(line,sizeof(line),"This result is the saved baseline.");
         else if(!kui_storage_test_comparable(r,b)) snprintf(line,sizeof(line),
@@ -2773,7 +2769,7 @@ static void storage_test_result(struct paint *p,const struct kui_shell *s) {
     }
     label(p,40,308,MUTED,line);
     snprintf(line,sizeof(line),"This run: %.12s / %s / %.23s",r->metadata.build,
-        test_transport(r->metadata.transport),r->request.card_label[0]?r->request.card_label:"unlabelled");
+        kui_storage_test_driver_name(&r->metadata),r->request.card_label[0]?r->request.card_label:"unlabelled");
     label(p,40,332,MUTED,line);
     label(p,40,356,r->saved?MUTED:AMBER,r->saved?"Saved report:":"Not saved: keep a photo of these results.");
     label(p,40,376,r->saved?CYAN:AMBER,r->path[0]?r->path:r->message);
@@ -2855,12 +2851,12 @@ static void storage_test_history(struct paint *p,const struct kui_shell *s,const
         snprintf(line,sizeof(line),"%c #%lu  %-7s  %-7s  %s  %.23s",
             h->baseline_valid && h->baseline.id==r->id?'*':' ',(unsigned long)r->id,
             kui_storage_test_preset_name(r->request.preset),kui_storage_test_outcome_name(r->outcome),
-            test_transport(r->metadata.transport),r->request.card_label[0]?r->request.card_label:"unlabelled");
+            kui_storage_test_driver_name(&r->metadata),r->request.card_label[0]?r->request.card_label:"unlabelled");
         label(p,40,y+3,selected?WHITE:MUTED,line);
     }
     if(!count && !v->busy) label(p,40,178,MUTED,"No saved test results yet. B returns to test setup.");
     if(h->baseline_valid) snprintf(line,sizeof(line),"* Baseline #%lu   %.12s / %s / %.23s",
-        (unsigned long)h->baseline.id,h->baseline.metadata.build,test_transport(h->baseline.metadata.transport),
+        (unsigned long)h->baseline.id,h->baseline.metadata.build,kui_storage_test_driver_name(&h->baseline.metadata),
         h->baseline.request.card_label[0]?h->baseline.request.card_label:"unlabelled");
     else snprintf(line,sizeof(line),"Y selects a saved passing result as the baseline.");
     label(p,40,360,CYAN,line);

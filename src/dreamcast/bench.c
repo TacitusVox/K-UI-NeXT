@@ -1,6 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
 #include "capture_dma.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "storage_session.h"
+#include "sci2_gate.h"
+struct bench_worker {
+    struct capture_dma dma;
+    struct kui_storage_session card;
+    bool failed;
+};
+#endif
 #include "kui/settings.h"
 #include <kos/thread.h>
 #include <kos/timer.h>
@@ -20,14 +29,36 @@ static bool cancelled(void *ctx) { (void)ctx; return kui_cancelled(); }
 /* Explicit benchmark transports fail independently; never silently benchmark
  * a different card than the requested one. The normal boot choice is kept. */
 static int reconnect(void *ctx, unsigned use_sci, bool crc) {
+#if KUI_SCI2_STORAGE_GUI
+    struct bench_worker *worker=ctx;
+    const char *error=kui_storage_session_close(&worker->card);
+    if(error) {
+        kui_log("BENCH card release failed: %s",error);
+        worker->failed=true;
+    }
+    if(worker->failed) return -1;
+#else
     (void)ctx;
     kui_sd_disconnect();
+#endif
     if(use_sci==KUI_STORAGE_SCI && !crc) {
         kui_log("SCI benchmark skipped: this transport always verifies read CRCs");
         return -1;
     }
     kui_sd_set_params(use_sci, crc);
+#if KUI_SCI2_STORAGE_GUI
+    error=kui_storage_session_open(&worker->card,true);
+    if(error) {
+        kui_log("BENCH card skipped: %s",error);
+        /* An absent optional adapter is skippable. Never hide a refused
+         * SCI2 handoff behind a successful later row. */
+        if(kui_sci2_storage_blocked() || *kui_sci2_failure()) worker->failed=true;
+        return -1;
+    }
+    kui_log("BENCH sd driver=%s",worker->card.sci2?"SCI2":kui_storage_name(kui_storage_active()));
+#else
     if(!kui_sd_connect()) return -1;
+#endif
     return (int)kui_sd_active_sci();
 }
 static uint64_t now_us(void *ctx) { (void)ctx; return timer_us_gettime64(); }
@@ -107,7 +138,12 @@ bool kui_options_refresh(void) {
     /* A benchmark's explicit transport never changes the normal card. */
     kui_sd_set_params(KUI_STORAGE_AUTO, true);
     bool ok = false;
+#if KUI_SCI2_STORAGE_GUI
+    struct kui_storage_session settings_card={0};
+    if(!kui_storage_session_open_media(&settings_card,false)) {
+#else
     if(kui_sd_connect()) {
+#endif
         FATFS fs;
         if(kui_mount(&fs, kui_log)) {
             struct kui_settings settings;
@@ -124,9 +160,13 @@ bool kui_options_refresh(void) {
                 kui_log("Option precedence: defaults, saved settings, explicit bench.cfg keys");
                 ok = kui_options_overlay(&kui_options, "0:/KUI/bench.cfg", kui_log);
             }
-            f_mount(NULL, "0:", 0);
         }
+#if KUI_SCI2_STORAGE_GUI
+        if(kui_storage_session_close(&settings_card)) ok=false;
+#else
+        f_mount(NULL,"0:",0);
         kui_sd_disconnect();
+#endif
     }
     kui_options_log(&kui_options, kui_log);
     kui_disc_set_yield_us(kui_options.yield_us);
@@ -168,9 +208,13 @@ enum kui_bench_result kui_bench_start(void) {
     if(kui_cancelled()) return KUI_BENCH_STOPPED;
     /* No connect here: kui_bench opens the link itself once per swept
      * transport, so the SD benches and the link always agree. */
-    struct capture_dma dma={0};
+#if KUI_SCI2_STORAGE_GUI
+    struct bench_worker worker={0}; /* DMA context is the first member. */
+#else
+    struct capture_dma worker={0};
+#endif
     struct kui_bench_ops ops={
-        .ctx=&dma,.read=disc?kui_disc_read_raw:NULL,.reconnect=reconnect,
+        .ctx=&worker,.read=disc?kui_disc_read_raw:NULL,.reconnect=reconnect,
         .cancelled=cancelled,.now_us=now_us,.log=kui_log,.set_ui=set_ui,.cpu_mark=cpu_mark,
         .read_probe=disc?kui_disc_read_probe:NULL,.capture_run=disc?capture_run:NULL,
         .crc16_kos=crc16_kos,
@@ -181,7 +225,13 @@ enum kui_bench_result kui_bench_start(void) {
         .read_begin=disc?capture_read_begin:NULL,.read_end=disc?capture_read_end:NULL
     };
     enum kui_bench_result result = kui_bench(&ops, &kui_options);
+#if KUI_SCI2_STORAGE_GUI
+    const char *error=kui_storage_session_close(&worker.card);
+    if(error) kui_log("BENCH card release failed: %s",error);
+    if(error || worker.failed) result=KUI_BENCH_FAILED;
+#else
     kui_sd_disconnect();
+#endif
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     /* Prints the OPTICAL capture subtimers (submit/poll/wait) for the bench
      * reads, the same breakdown a capture report shows. */
