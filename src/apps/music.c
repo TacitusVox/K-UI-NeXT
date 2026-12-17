@@ -58,6 +58,10 @@ static struct {
     snd_stream_hnd_t stream;
     bool audio_initialized,playback_failed,thread_stop,preview_suspended;
     unsigned next_buffer;
+#if KUI_SCI2_STORAGE_GUI
+    uint32_t last_poll_ms;
+    bool poll_valid;
+#endif
 #ifdef KUI_ON_CONSOLE
     kthread_t *thread;
 #endif
@@ -95,6 +99,7 @@ void kui_music_capture_begin(void) {
     lock_audio();
     memset(&capture_audio,0,sizeof(capture_audio));
     capture_audio.active=music.status.playing;
+    music.poll_valid=false;
     capture_audio.last_ms=(uint32_t)timer_ms_gettime64();
     const char *source=!music.status.playing?"off":music.status.compressed?"Ogg":"PCM";
     unlock_audio();
@@ -314,6 +319,9 @@ static void resume_locked(void) {
         music.playback_failed=true;notice_locked("Audio stream unavailable; choose Music again");return;
     }
     music.next_buffer=0;
+#if KUI_SCI2_STORAGE_GUI
+    music.poll_valid=false;
+#endif
     snd_stream_queue_enable(music.stream);
     snd_stream_start(music.stream,music.status.sample_rate,music.loop.frame_bytes==4);
     set_song_gain_locked();
@@ -336,7 +344,18 @@ static void apply_request_locked(void) {
 }
 void kui_music_service(void) {
 #if KUI_SCI2_STORAGE_GUI
-    if(!kui_music_rx_begin()) return;
+    /* Keep 32 ms control response. A mono 22.05 kHz song has 743 ms
+     * per PCM half-buffer. Skip redundant play-cursor reads BEFORE queuing
+     * behind SCI2. Never delay a preview, track request or first poll. */
+    lock_audio();
+    bool pending=request_number && request_number!=request_seen;
+    bool slow=music.status.compressed && music.status.sample_rate<=22050 &&
+              music.loop.frame_bytes==2;
+    bool skip=!pending && preview.stream==SND_STREAM_INVALID &&
+        (!music.status.playing || (slow && music.poll_valid &&
+        (uint32_t)timer_ms_gettime64()-music.last_poll_ms<160u));
+    unlock_audio();
+    if(skip || !kui_music_rx_begin()) return;
 #endif
     lock_audio();
 #if KUI_SCI2_STORAGE_GUI
@@ -346,6 +365,12 @@ void kui_music_service(void) {
     }
 #endif
     apply_request_locked();
+#if KUI_SCI2_STORAGE_GUI
+    /* Timestamp actual service, including when the preceding wait crossed
+     * the millisecond counter wrap. A failed wait never consumes a poll. */
+    music.last_poll_ms=(uint32_t)timer_ms_gettime64();
+    music.poll_valid=music.status.playing;
+#endif
     if(preview.stream!=SND_STREAM_INVALID &&
        ((preview.cancel && preview.cancel()) || snd_stream_poll(preview.stream)<0))
         preview_stop_locked();

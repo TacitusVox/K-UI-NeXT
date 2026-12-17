@@ -528,6 +528,9 @@ static void ui_status_during_refill(void) {
     fake.ui_snapshot_during_poll=true;
 #endif
     for(unsigned i=0;i<128u;i++) {
+#if KUI_SCI2_STORAGE_GUI
+        fake_time+=160;
+#endif
         kui_music_service();
         assert(kui_music_status_try_copy(&copied) && copied.playing && copied.compressed);
         expected=state();assert(!memcmp(&copied,&expected,sizeof(copied)));
@@ -668,8 +671,13 @@ static void capture_playback(void) {
     assert(strstr(music_trace,"Capture music: Ogg"));
     fake_time+=32;
     kui_music_service();
-    assert(kui_music_rx_begin());
     unsigned polls=fake.polls;
+    for(unsigned i=0;i<4;i++) {
+        fake_time+=32;
+        kui_music_service();
+        assert(fake.polls==polls);
+    }
+    assert(kui_music_rx_begin());
     fake_time+=32;
     kui_music_service();
     assert(fake.polls==polls && state().playing);
@@ -677,7 +685,7 @@ static void capture_playback(void) {
     fake_time+=60;
     kui_music_service();
     kui_music_capture_end(false);
-    assert(strstr(music_trace,"playing polls=2 fills=2 max gap=92ms"));
+    assert(strstr(music_trace,"playing polls=2 fills=2 max gap=220ms"));
     assert(fake.starts==starts && fake.destroy==destroy && fake.reads==reads);
     kui_music_capture_begin();
     kui_music_pause();
