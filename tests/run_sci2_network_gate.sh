@@ -16,3 +16,13 @@ ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
     tests/test_sci2_network_gate.c src/dreamcast/sci2_gate.c src/dreamcast/sci2_session.c \
     src/dreamcast/storage_session.c src/core/data.c src/core/diskio.c -o "$build/gate"
 "$build/gate"
+
+# Exercise the music-side exclusion and capture counters with real Ogg data.
+${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
+    -fsanitize=address,undefined -fno-omit-frame-pointer \
+    -Iinclude -I.deps/fatfs/source -Itests/music_stubs -Itests/stubs -Isrc/dreamcast \
+    -Ifirmware/kui-wifi/components/kwlink/include \
+    -DKUI_MUSIC_ALLOC_TEST=1 -DKUI_ON_CONSOLE=1 -DKUI_SCI2_STORAGE_GUI=1 \
+    src/apps/music.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c \
+    -Wl,--wrap=malloc,--wrap=free -lm -o "$build/music"
+"$build/music"

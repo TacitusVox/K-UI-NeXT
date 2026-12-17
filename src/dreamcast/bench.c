@@ -47,7 +47,7 @@ static int reconnect(void *ctx, unsigned use_sci, bool crc) {
     }
     kui_sd_set_params(use_sci, crc);
 #if KUI_SCI2_STORAGE_GUI
-    error=kui_storage_session_open(&worker->card,true);
+    error=kui_storage_session_open_benchmark(&worker->card);
     if(error) {
         kui_log("BENCH card skipped: %s",error);
         /* An absent optional adapter is skippable. Never hide a refused

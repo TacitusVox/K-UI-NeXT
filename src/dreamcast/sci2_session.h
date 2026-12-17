@@ -25,11 +25,18 @@ bool kui_sci2_preview_wait(bool enable);
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
 enum kui_sci2_volume_mode {
-    KUI_VOLUME_LOCAL, KUI_VOLUME_MEDIA, KUI_VOLUME_FTP, KUI_VOLUME_SCAN_REPORT, KUI_VOLUME_TEST_RESULT
+    KUI_VOLUME_LOCAL, KUI_VOLUME_MEDIA, KUI_VOLUME_FTP, KUI_VOLUME_SCAN_REPORT, KUI_VOLUME_TEST_RESULT,
+    KUI_VOLUME_BENCHMARK
 };
 /* Unlike storage_blocked(), this excludes a healthy held session. */
 bool kui_sci2_storage_faulted(void);
 #if KUI_SCI2_STORAGE_GUI
+/* Only the SD runtime links the RAM music worker. Full-width reads and
+ * KOS stream polling take turns. No masking across a filesystem request. */
+bool kui_music_rx_begin(void);
+void kui_music_rx_end(void);
+void kui_music_capture_begin(void);
+void kui_music_capture_end(bool halted);
 /* Consume a connected unmounted SCI card. A measured session must
  * close and hand back successfully before opening its result session. */
 bool kui_sci2_local_open(bool writable,enum kui_sci2_volume_mode mode);

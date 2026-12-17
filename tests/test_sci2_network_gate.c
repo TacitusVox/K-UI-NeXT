@@ -37,7 +37,7 @@ static struct {
     enum fault fault;
     enum job job;
     struct sci2_sh4 *port;
-    bool legacy, cancel, transfer, masked;
+    bool legacy, cancel, transfer, masked, rx_locked;
     bool preview, late;
     uint64_t us;
     unsigned selected, requested, old_reads, new_reads, disconnects, restores;
@@ -57,9 +57,13 @@ bool kui_disc_read_pending(void *ctx) {assert(!ctx); return s.fault==PENDING;}
 bool kui_disc_reset_required(void) {return s.fault==DRIVE_RESET;}
 bool kui_cd_audio_owns_drive(void) {return s.fault==DRIVE_AUDIO;}
 void kui_music_status_copy(struct kui_music_status *out) {
-    *out=(struct kui_music_status){.playing=s.fault!=SUPERFLOPPY};
+    *out=(struct kui_music_status){.playing=s.fault!=SUPERFLOPPY && s.pauses==s.resumes};
 }
-void kui_music_pause(void) {assert(s.legacy && !s.port && !s.pauses);++s.pauses;}
+void kui_music_pause(void) {
+    assert(!s.port && !s.pauses);
+    assert((s.job==BENCH && s.legacy) || kui_sci2_storage_faulted());
+    ++s.pauses;
+}
 void kui_music_resume(void) {
     assert(!s.legacy && !s.port && !kui_sci2_storage_blocked() && s.pauses && !s.resumes);
     ++s.resumes;
@@ -156,7 +160,19 @@ bool kui_sci2_trial(uint64_t n,bool writable) {(void)n;(void)writable;assert(0);
 
 /* The SCI2 volume comparison must already use the short, guarded RX path. */
 void kui_sci2_transfer_begin(void) {assert(!s.transfer && s.port);s.transfer=true;}
-void kui_sci2_transfer_end(void) {assert(s.transfer && !s.masked);s.transfer=false;}
+void kui_sci2_transfer_end(void) {
+    assert(s.transfer && !s.masked && !s.rx_locked);
+    s.transfer=false;
+}
+bool kui_music_rx_begin(void) {
+    assert(s.transfer && !s.rx_locked && !s.masked && s.job!=NETWORK && !media());
+    s.rx_locked=true;
+    return true;
+}
+void kui_music_rx_end(void) {
+    assert(s.transfer && s.rx_locked && !s.masked);
+    s.rx_locked=false;
+}
 uint32_t kui_test_irq_disable(void) {
     assert(s.transfer && !s.masked);s.masked=true;s.suspends=0;return 19;
 }
@@ -206,6 +222,7 @@ enum sci2_result sci2_read(struct sci2_reader *r,struct sci2_card *c,uint32_t lb
 }
 enum sci2_result sci2_read_stream(struct sci2_reader *r,struct sci2_card *c,uint32_t lba,uint32_t n,void *out) {
     assert(s.transfer && !s.legacy && s.port && c->ready);
+    assert(s.rx_locked==(s.job!=NETWORK && !media()));
     ++s.new_reads;
     /* A read-only open selects its partition within the SCI2 session.
      * Installing the guard afterwards would miss the first sector. */
@@ -237,7 +254,7 @@ enum sci2_result sci2_sh4_tx_poll(void *ctx,uint32_t n,uint32_t *busy) {
     (void)ctx;(void)n;(void)busy;return SCI2_OK;
 }
 enum sci2_result sci2_write(struct sci2_writer *w,struct sci2_card *c,uint32_t lba,uint32_t n,const void *src) {
-    assert(s.transfer && s.port->isolated_tx && w->pipeline && c->ready && src);
+    assert(!s.rx_locked && s.transfer && s.port->isolated_tx && w->pipeline && c->ready && src);
     assert(n==1 && lba==start()+123 && (!s.unmounts || (s.job==BENCH && s.opens==2)));
     assert(w->preview_wait==s.preview && !w->late_ready);
     ++s.writes;
@@ -343,12 +360,14 @@ static void local(enum job job,enum fault f) {
     bool blocked=f==INVALID_ID || f==RESULT_SWAP || f==LIVE_CID || f==OLD_RELEASE || f==NEW_POISON || f==UNMOUNT ||
         f==UNSAFE_CLOSE || f==LIVE_TIMEOUT_UNSAFE || f==RESTORE_CID || f==RESTORE_FAILED;
     struct kui_storage_session active={0}, nested={0};
-    const char *error=job==REPORT?kui_storage_session_open_report(&active):
+    const char *error=job==BENCH?kui_storage_session_open_benchmark(&active):
+                      job==REPORT?kui_storage_session_open_report(&active):
                       media()?kui_storage_session_open_media(&active,writable):
                               kui_storage_session_open(&active,writable);
     assert((error==NULL)==(original || success || late));
     if(!error) {
         assert(active.connected && active.sci2==!original);
+        assert(!s.pauses || job==BENCH);
         assert(kui_storage_session_open(&nested,writable));
         assert(!kui_storage_session_close(&nested) && !s.unmounts);
         if(original) {
@@ -418,7 +437,8 @@ static void local(enum job job,enum fault f) {
     assert(!kui_sci2_expected_card() && s.opens==s.closes && s.requested==KUI_STORAGE_AUTO);
     assert(!s.port && !s.legacy && !s.transfer && !s.masked && !kui_sci2_active());
     assert(!writable?(!s.writes && !s.syncs):s.writes<=(job==BENCH?2u:1u));
-    assert(s.connects==1+s.restores && s.pauses==(!media() && !original && f!=EJECTED && f!=SUPERFLOPPY));
+    bool quiet=job==BENCH && !original && f!=EJECTED && f!=SUPERFLOPPY;
+    assert(s.connects==1+s.restores && s.pauses==(quiet || blocked));
     assert(s.resumes==(s.pauses && !blocked));
     assert(kui_sci2_storage_blocked()==blocked);
     if(blocked) {

@@ -2049,9 +2049,13 @@ static void scan_operation(void) {
          * independent sector rereads and use the full writable preflight. */
         if(kui_storage_selected()==KUI_STORAGE_SCI && kui_storage_active()==KUI_STORAGE_SCI &&
            !kui_cd_audio_owns_drive() && !kui_disc_reset_required()) {
+#if KUI_SCI2_STORAGE_GUI
+            kui_music_capture_begin();
+#else
             struct kui_music_status music;
             kui_music_status_copy(&music);
             if(music.playing) kui_music_pause();
+#endif
             kui_log("SCI2 Advanced CRC: saved tracks, report and recovery evidence");
             if(kui_sci2_saved_open(true)) {
                 kui_recovery_scan(scan_path_pending,&ops,&result);
@@ -2068,7 +2072,12 @@ static void scan_operation(void) {
                 result.result=KUI_SCAN_FAILED;
                 result.complete=false;
                 snprintf(result.message,sizeof(result.message),"Power off. SCI2 %.50s",kui_sci2_failure());
-            } else if(music.playing) kui_music_resume();
+            }
+#if KUI_SCI2_STORAGE_GUI
+            kui_music_capture_end(kui_sci2_storage_blocked());
+#else
+            else if(music.playing) kui_music_resume();
+#endif
         } else
 #endif
         {
@@ -5336,6 +5345,9 @@ static void *worker(void *unused) {
                 kui_memory_log("capture/verify start");
 #if KUI_SCI2_RIPPER
                 kui_sci2_reset_failure();
+#if KUI_SCI2_STORAGE_GUI
+                kui_music_capture_begin();
+#else
                 /* Quiesce menu audio before switching owners. The capture
                  * adapter refreshes settings and decides final eligibility. */
                 struct kui_music_status before_capture;
@@ -5343,6 +5355,7 @@ static void *worker(void *unused) {
                 bool resume_menu=!capture_network_pending && !capture_cd_toc_pending &&
                     kui_storage_selected()==KUI_STORAGE_SCI && before_capture.playing;
                 if(resume_menu) kui_music_pause();
+#endif
 #endif
                 struct kui_capture_receipt receipt=receipt_pending;
                 kui_capture_set_receipt(capture_network_pending?NULL:&receipt);
@@ -5353,7 +5366,11 @@ static void *worker(void *unused) {
                 kui_capture_set_receipt(NULL);
 #if KUI_SCI2_RIPPER
                 bool storage_reset=kui_sci2_storage_blocked();
+#if KUI_SCI2_STORAGE_GUI
+                kui_music_capture_end(storage_reset);
+#else
                 if(resume_menu && !storage_reset) kui_music_resume();
+#endif
 #endif
                 mutex_lock(&lock);
                 capture_summary = *kui_capture_last_stats();

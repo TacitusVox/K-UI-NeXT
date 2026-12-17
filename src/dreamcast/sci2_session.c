@@ -39,6 +39,7 @@ static struct {
     uint32_t bursts, pio, tails, retries, syncs;
 #if KUI_SCI2_STORAGE_GUI
     struct kui_storage_errors errors;
+    uint64_t audio_wait_us;
 #endif
     bool active, failed, writable, stream;
 } session;
@@ -181,10 +182,27 @@ static int read_blocks(void *ctx, uint32_t lba, size_t count, uint8_t *dst) {
     if (!usable() || !drive_usable()) return -1;
     if (count > UINT32_MAX / 512u) return fail("read", SCI2_RANGE, lba, count);
     uint64_t start = enter_transfer(&session.reads);
+#if KUI_SCI2_STORAGE_GUI
+    /* Preserve the 15-sector clocking and overlapped CRC work. Short
+     * guarded reads have their own bounded G2 protection. */
+    bool wide=session.reader.burst_blocks==BURST;
+    if(wide && !kui_music_rx_begin()) {
+        kui_sci2_transfer_end();
+        return fail("read",SCI2_IO,lba,count);
+    }
+    if(wide) {
+        uint64_t ready=timer_us_gettime64();
+        session.audio_wait_us+=ready-start;
+        start=ready;
+    }
+#endif
     enum sci2_result rc = session.stream ?
         sci2_read_stream(&session.reader, &session.card, lba, (uint32_t)count, dst) :
         sci2_read(&session.reader, &session.card, lba, (uint32_t)count, dst);
     uint32_t us = (uint32_t)(timer_us_gettime64() - start);
+#if KUI_SCI2_STORAGE_GUI
+    if(wide) kui_music_rx_end();
+#endif
     kui_sci2_transfer_end();
     if (rc != SCI2_OK) return fail("read", rc, lba, count);
     record(&session.reads, count, us);
@@ -248,6 +266,10 @@ bool kui_sci2_close(void) {
         quarantined = true;
     session.active = false;
     report("read", &session.reads);
+#if KUI_SCI2_STORAGE_GUI
+    if(session.audio_wait_us)
+        kui_log("SCI2 RX audio wait us=%" PRIu64,session.audio_wait_us);
+#endif
 #if KUI_SCI2_FTP
     if (session.card.io.start == ftp_rx_bounded)
         kui_log("SCI2 guarded RX: shared FIFO PIO slots=%" PRIu32, ftp_rx.polled);

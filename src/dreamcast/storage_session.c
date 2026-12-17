@@ -12,7 +12,11 @@ static struct kui_storage_session *owner;
 
 static const char *release(struct kui_storage_session *s, const char *error) {
     bool blocked=kui_sci2_storage_blocked();
-    if(s->resume_music && !blocked) kui_music_resume();
+    if(blocked) {
+        struct kui_music_status music;
+        kui_music_status_copy(&music);
+        if(music.playing) kui_music_pause();
+    } else if(s->resume_music) kui_music_resume();
     *s=(struct kui_storage_session){0};
     owner=NULL;
     if(blocked) return "Storage halted. Power off before using the card.";
@@ -31,7 +35,7 @@ static const char *open_device(struct kui_storage_session *s, bool writable, enu
     if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_storage_active()!=KUI_STORAGE_SCI ||
        kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL)) return NULL;
 
-    if(mode==KUI_VOLUME_LOCAL) {
+    if(mode==KUI_VOLUME_BENCHMARK) {
         struct kui_music_status music;
         kui_music_status_copy(&music);
         s->resume_music=music.playing;
@@ -47,6 +51,10 @@ static const char *open_device(struct kui_storage_session *s, bool writable, enu
 
 const char *kui_storage_session_open(struct kui_storage_session *s, bool writable) {
     return open_device(s,writable,KUI_VOLUME_LOCAL);
+}
+
+const char *kui_storage_session_open_benchmark(struct kui_storage_session *s) {
+    return open_device(s,true,KUI_VOLUME_BENCHMARK);
 }
 
 const char *kui_storage_session_open_media(struct kui_storage_session *s, bool writable) {

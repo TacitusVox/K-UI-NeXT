@@ -4,6 +4,10 @@
 #include "kui/music_ogg.h"
 #include "fixtures/music_vorbis.h"
 #include "platform.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "storage_session.h"
+#include <kos/sem.h>
+#endif
 #include <dc/sound/stream.h>
 #include <dc/sound/sound.h>
 #ifdef KUI_ON_CONSOLE
@@ -130,6 +134,27 @@ bool kui_sd_connect(void) {++fake.connects;return true;}
 void kui_sd_disconnect(void) {++fake.disconnects;}
 bool kui_mount(FATFS *fs,kui_log_fn log) {(void)fs;(void)log;return true;}
 FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE opt) {assert(!fs && !strcmp(path,"0:") && !opt);++fake.unmounts;return fake.unmount_error?FR_DISK_ERR:FR_OK;}
+#if KUI_SCI2_STORAGE_GUI
+static uint64_t fake_time;
+static char music_trace[128];
+uint64_t timer_ms_gettime64(void) {return fake_time;}
+void kui_log(const char *fmt,...) {
+    (void)state();
+    va_list ap;va_start(ap,fmt);vsnprintf(music_trace,sizeof(music_trace),fmt,ap);va_end(ap);
+}
+const char *kui_storage_session_open_media(struct kui_storage_session *s,bool writable) {
+    assert(!writable);
+    s->connected=kui_sd_connect();
+    return s->connected?NULL:"open failed";
+}
+const char *kui_storage_session_close(struct kui_storage_session *s) {
+    if(!s->connected) return NULL;
+    s->connected=false;
+    bool ok=f_mount(NULL,"0:",0)==FR_OK;
+    kui_sd_disconnect();
+    return ok?NULL:"close failed";
+}
+#endif
 FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
     bool bundled=!strncmp(path,"0:/KUI/apps/music/",18),ogg=strlen(path)>4u && !strcmp(path+strlen(path)-4u,".ogg");
     assert(mode==FA_READ && (bundled || !strcmp(path,"0:/Music/test.wav") || !strcmp(path,"0:/Music/test.ogg")));++fake.opens;
@@ -629,7 +654,47 @@ static void preview_playback(void) {
     kui_music_release_audio();assert(!fake.preview.active && !state().loaded);
     kui_music_shutdown();
 }
+#if KUI_SCI2_STORAGE_GUI
+/* Keep the unmodified real decoder and simulate a queued poll, timing
+ * wrap, a user's Stop and a blocked card during a job. */
+static void capture_playback(void) {
+    reset(1);fake.bundled_ogg=true;
+    kui_music_init(log_line);
+    kui_music_set_config(true,40);
+    assert(kui_music_load(0,cancel) && state().compressed && state().playing);
+    unsigned reads=fake.reads,starts=fake.starts,destroy=fake.destroy;
+    fake_time=UINT32_MAX-55u;
+    kui_music_capture_begin();
+    assert(strstr(music_trace,"Capture music: Ogg"));
+    fake_time+=32;
+    kui_music_service();
+    assert(kui_music_rx_begin());
+    unsigned polls=fake.polls;
+    fake_time+=32;
+    kui_music_service();
+    assert(fake.polls==polls && state().playing);
+    kui_music_rx_end();
+    fake_time+=60;
+    kui_music_service();
+    kui_music_capture_end(false);
+    assert(strstr(music_trace,"playing polls=2 fills=2 max gap=92ms"));
+    assert(fake.starts==starts && fake.destroy==destroy && fake.reads==reads);
+    kui_music_capture_begin();
+    kui_music_pause();
+    kui_music_capture_end(false);
+    assert(!state().playing && strstr(music_trace,"Music stopped"));
+    kui_music_capture_begin();kui_music_service();kui_music_capture_end(false);
+    assert(!state().playing && strstr(music_trace,"Capture music: off"));
+    kui_music_resume();kui_music_capture_begin();kui_music_capture_end(true);
+    assert(!state().playing && strstr(music_trace,"Music halted"));
+    kui_music_shutdown();
+    puts("PASS SCI2 capture, queued audio, Ogg continuity, user Stop and quarantine");
+}
+#endif
 int main(void) {
+#if KUI_SCI2_STORAGE_GUI
+    capture_playback();
+#endif
     preview_playback();
     for(unsigned channels=1;channels<=2;channels++) {
         reset(channels);kui_music_init(log_line);assert(!fake.connects && !fake.init);

@@ -30,6 +30,8 @@ const char *kui_storage_session_open_media(struct kui_storage_session *s, bool w
 /* Final scan log only. Stop ends downloads but retains completed findings. */
 const char *kui_storage_session_open_report(struct kui_storage_session *s);
 const char *kui_storage_session_open(struct kui_storage_session *s, bool writable);
+/* Benchmarks alone own a temporary pause, released with their card. */
+const char *kui_storage_session_open_benchmark(struct kui_storage_session *s);
 /* Finish measured I/O before recording a pass. Reopen SCI2 against
  * the same pinned card for the result and history, outside timing. */
 const char *kui_storage_session_finish_test(struct kui_storage_session *s);

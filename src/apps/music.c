@@ -6,6 +6,10 @@
 #include "storage_session.h"
 #include <dc/sound/stream.h>
 #include <dc/sound/sound.h>
+#if KUI_SCI2_STORAGE_GUI
+#include <kos/sem.h>
+#include <kos/timer.h>
+#endif
 #ifdef KUI_ON_CONSOLE
 #include <kos/mutex.h>
 #include <kos/thread.h>
@@ -66,6 +70,50 @@ static void unlock_audio(void) {mutex_unlock(&audio_lock);}
 static void lock_audio(void) {}
 static void unlock_audio(void) {}
 #endif
+#if KUI_SCI2_STORAGE_GUI
+/* A waiting refill gets the next turn between wide SCI2 reads. Neither
+ * side takes this permit under audio_lock. The sound chip keeps playing
+ * queued PCM. Short G2-guarded sessions and SD programming waits do not
+ * take it. This serializes KOS polling, not asynchronous AICA DMA. */
+static semaphore_t rx_window=SEM_INITIALIZER(1);
+bool kui_music_rx_begin(void) {return sem_wait(&rx_window)==0;}
+void kui_music_rx_end(void) {sem_signal(&rx_window);}
+
+/* One capture/verify job at a time. Only touch these counters under the
+ * audio mutex. A service gap is diagnostic evidence, not an underrun. */
+static struct {
+    bool active;
+    uint32_t last_ms,max_gap,polls,fills;
+} capture_audio;
+static void sample_gap(void) {
+    uint32_t now=(uint32_t)timer_ms_gettime64();
+    uint32_t gap=now-capture_audio.last_ms;
+    if(gap>capture_audio.max_gap) capture_audio.max_gap=gap;
+    capture_audio.last_ms=now;
+}
+void kui_music_capture_begin(void) {
+    lock_audio();
+    memset(&capture_audio,0,sizeof(capture_audio));
+    capture_audio.active=music.status.playing;
+    capture_audio.last_ms=(uint32_t)timer_ms_gettime64();
+    const char *source=!music.status.playing?"off":music.status.compressed?"Ogg":"PCM";
+    unlock_audio();
+    kui_log("Capture music: %s",source);
+}
+void kui_music_capture_end(bool halted) {
+    lock_audio();
+    bool active=capture_audio.active,playing=music.status.playing;
+    if(active && playing) sample_gap();
+    capture_audio.active=false;
+    uint32_t polls=capture_audio.polls,fills=capture_audio.fills,gap=capture_audio.max_gap;
+    unlock_audio();
+    if(halted && playing) kui_music_pause();
+    if(active) kui_log("Music %s polls=%lu fills=%lu max gap=%lums",
+        halted?"halted":playing?"playing":"stopped",
+        (unsigned long)polls,(unsigned long)fills,(unsigned long)gap);
+}
+#endif
+
 /* Control-thread song requests. One writer, one reader (the audio service,
  * under audio_lock); aligned word accesses only, so the control thread never
  * waits for the audio mutex. The writer zeroes the number while it changes
@@ -230,6 +278,9 @@ static void *stream_data(snd_stream_hnd_t hnd,int requested,int *received) {
     size_t count=music.ogg.decoder?kui_ogg_fill(&music.ogg,out,(size_t)requested):
         kui_pcm_loop_fill(&music.loop,out,(size_t)requested);
     if(!count) return NULL;
+#if KUI_SCI2_STORAGE_GUI
+    if(capture_audio.active) ++capture_audio.fills;
+#endif
     *received=(int)count;return out;
 }
 static void pause_locked(void) {
@@ -284,7 +335,16 @@ static void apply_request_locked(void) {
     if(select_locked(index)) music.status.selected_request=number;
 }
 void kui_music_service(void) {
+#if KUI_SCI2_STORAGE_GUI
+    if(!kui_music_rx_begin()) return;
+#endif
     lock_audio();
+#if KUI_SCI2_STORAGE_GUI
+    if(capture_audio.active && music.status.playing) {
+        sample_gap();
+        ++capture_audio.polls;
+    }
+#endif
     apply_request_locked();
     if(preview.stream!=SND_STREAM_INVALID &&
        ((preview.cancel && preview.cancel()) || snd_stream_poll(preview.stream)<0))
@@ -293,6 +353,9 @@ void kui_music_service(void) {
         pause_locked();music.playback_failed=true;notice_locked("Audio stopped after a playback error; choose Music again");
     }
     unlock_audio();
+#if KUI_SCI2_STORAGE_GUI
+    kui_music_rx_end();
+#endif
 }
 #ifdef KUI_ON_CONSOLE
 static void *audio_worker(void *unused) {
