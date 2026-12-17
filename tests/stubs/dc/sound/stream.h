@@ -14,6 +14,7 @@ void snd_stream_queue_enable(snd_stream_hnd_t hnd);
 void snd_stream_queue_disable(snd_stream_hnd_t hnd);
 void snd_stream_queue_go(snd_stream_hnd_t hnd);
 void snd_stream_start(snd_stream_hnd_t hnd,uint32_t rate,int stereo);
+void snd_stream_start_adpcm(snd_stream_hnd_t hnd,uint32_t rate,int stereo);
 void snd_stream_volume(snd_stream_hnd_t hnd,int volume);
 int snd_stream_poll(snd_stream_hnd_t hnd);
 #endif

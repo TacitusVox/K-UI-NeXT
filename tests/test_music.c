@@ -59,6 +59,7 @@ static struct {
     unsigned connects,disconnects,opens,reads,closes,unmounts,init,shutdown,alloc,destroy,polls,starts;
     bool cancel,missing,short_read,close_error,unmount_error,init_error,alloc_error,poll_error,queued,active;
     unsigned cancel_after_reads,volume;size_t advertised_size;
+    bool adpcm;
     snd_stream_callback_t callback;
     struct {
         snd_stream_callback_t callback;
@@ -184,13 +185,15 @@ snd_stream_hnd_t snd_stream_alloc(snd_stream_callback_t cb,int size) {
         assert(!fake.preview.active);fake.preview.callback=cb;
         return fake.alloc_error?SND_STREAM_INVALID:1;
     }
-    assert(size==65536 && !fake.active);++fake.alloc;fake.callback=cb;return fake.alloc_error?SND_STREAM_INVALID:0;}
+    assert((size==65536 || size==28672) && !fake.active);
+    fake.adpcm=size==28672;++fake.alloc;fake.callback=cb;return fake.alloc_error?SND_STREAM_INVALID:0;}
 void snd_stream_destroy(snd_stream_hnd_t hnd) {
     if(hnd==1) {assert(fake.preview.active);fake.preview.active=false;return;}
     assert(hnd==0);++fake.destroy;fake.active=false;fake.previous=NULL;}
 void snd_stream_queue_enable(snd_stream_hnd_t hnd) {if(hnd==1){fake.preview.queued=true;return;}assert(hnd==0);fake.queued=true;}
 void snd_stream_queue_disable(snd_stream_hnd_t hnd) {if(hnd==1){fake.preview.queued=false;return;}assert(hnd==0);fake.queued=false;}
 void snd_stream_queue_go(snd_stream_hnd_t hnd) {if(hnd==1){assert(fake.preview.queued);fake.preview.active=true;return;}assert(hnd==0 && fake.queued);assert(fake.volume<=255);fake.active=true;}
+static void check_adpcm(const uint8_t *data,size_t count);
 static void fill(unsigned requested) {
     int got=0;void *data=fake.callback(0,(int)requested,&got);
     assert(data && got==(int)requested && !((uintptr_t)data&31));
@@ -198,6 +201,7 @@ static void fill(unsigned requested) {
         assert(data!=fake.previous);
         assert(!memcmp(fake.previous,fake.previous_copy,fake.previous_size));
     }
+    if(fake.adpcm) check_adpcm(data,requested);
     memcpy(fake.previous_copy,data,requested);fake.previous=data;fake.previous_size=requested;
 }
 static void preview_fill(void) {
@@ -214,6 +218,10 @@ void snd_stream_start(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
     }
     assert(hnd==0 && rate==22050 && fake.queued);++fake.starts;fake.volume=255;
     fill(stereo?65536:32768);fill(stereo?65536:32768);
+}
+void snd_stream_start_adpcm(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
+    assert(fake.adpcm && !stereo && rate==22050 && hnd==0 && fake.queued);
+    ++fake.starts;fake.volume=255;fill(14336);fill(14336);
 }
 void snd_stream_volume(snd_stream_hnd_t hnd,int volume) {if(hnd==1){assert(volume>=0 && volume<=255);fake.preview.volume=(unsigned)volume;return;}assert(hnd==0 && volume>=0 && volume<=255);fake.volume=(unsigned)volume;}
 int snd_stream_poll(snd_stream_hnd_t hnd) {
@@ -235,7 +243,7 @@ int snd_stream_poll(snd_stream_hnd_t hnd) {
         ++fake.skipped_ui_snapshots;
     }
 #endif
-    fill(131072);return 0;
+    fill(fake.adpcm?14336:65536);return 0;
 }
 /* Mono starts fill two 32 KiB halves; previous_copy holds the second. A WAV
  * source's PCM byte k is (uint8_t)(44+k). */
@@ -699,7 +707,92 @@ static void capture_playback(void) {
     puts("PASS SCI2 capture, queued audio, Ogg continuity, user Stop and quarantine");
 }
 #endif
+/* Decode the bytes actually handed to the DMA callback, across two
+ * complete loops. Check the predictor independently of the encoder. */
+static struct {
+    size_t frames, position, wraps;
+    int step, sample;
+} oracle;
+static void check_adpcm(const uint8_t *data,size_t count) {
+    static const int scale[8]={230,230,230,230,307,409,512,614};
+    for(size_t i=0;i<count*2;i++) {
+        unsigned c=(data[i/2] >> (4*(i%2))) & 15u;
+        int diff=oracle.step*(2*(int)(c&7u)+1)/8;
+        assert(diff<=32767);
+        oracle.sample+=c<8?diff:-diff;
+        if(oracle.sample>32767) oracle.sample=32767;
+        if(oracle.sample< -32768) oracle.sample=-32768;
+        oracle.step=oracle.step*scale[c&7u]/256;
+        if(oracle.step<127) oracle.step=127;
+        if(oracle.step>24576) oracle.step=24576;
+        if(++oracle.position==oracle.frames) {
+            assert(oracle.step==127 && oracle.sample==0);
+            oracle.position=0;++oracle.wraps;
+        }
+    }
+}
+static unsigned calls;
+static bool midway(void) {return ++calls==3;}
+static void codec_controls(void) {
+    reset(1);
+    kui_music_init(log_line);kui_music_set_config(true,50);
+    assert(kui_music_toggle_adpcm(NULL));
+    assert(kui_music_load(0,cancel) && kui_music_toggle_adpcm(NULL));
+    static uint8_t data[256*1024];
+    for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++) {
+        char path[96];snprintf(path,sizeof(path),"resources/music/%s",kui_music_track_file(i));
+        FILE *f=fopen(path,"rb");assert(f);
+        fake.size=fread(data,1,sizeof(data),f);assert(feof(f) && fake.size && !fclose(f));
+        fake.ogg_file=data;
+        assert(kui_music_load_path("/Music/test.ogg","Bundled",cancel));
+        unsigned reads=fake.reads,starts=fake.starts;
+        struct kui_music_status original=state();
+        assert(original.playing && original.compressed && !original.adpcm);
+        calls=0;assert(kui_music_toggle_adpcm(midway) && state().playing);
+#ifdef KUI_MUSIC_ALLOC_TEST
+        heap.fail_at=2;
+        assert(kui_music_toggle_adpcm(NULL) && state().playing);
+        allocations_match();
+#endif
+        assert(fake.starts==starts && state().cache_bytes==original.cache_bytes);
+        oracle.frames=original.pcm_bytes/4u*2u;
+        oracle.step=127;oracle.sample=0;oracle.position=oracle.wraps=0;
+        assert(!kui_music_toggle_adpcm(NULL) && state().adpcm && state().playing);
+        allocations_match();
+        assert(state().cache_bytes==original.cache_bytes+original.pcm_bytes/4u);
+        uint8_t head[14336];memcpy(head,fake.previous_copy,sizeof(head));
+#if KUI_SCI2_STORAGE_GUI
+        kui_music_capture_begin();assert(strstr(music_trace,"Capture music: ADPCM"));
+#endif
+        for(unsigned j=0;j<100;j++) {
+#if KUI_SCI2_STORAGE_GUI
+            fake_time+=160;
+#endif
+            kui_music_service();
+        }
+#if KUI_SCI2_STORAGE_GUI
+        kui_music_capture_end(false);
+#endif
+        assert(oracle.wraps>=2);
+        oracle.step=127;oracle.sample=0;oracle.position=0;
+        kui_music_pause();kui_music_resume();
+        assert(state().adpcm && !memcmp(head,fake.previous_copy,sizeof(head)));
+        assert(!kui_music_toggle_adpcm(NULL) && !state().adpcm && state().playing);
+        assert(fake.reads==reads && state().cache_bytes==original.cache_bytes);
+        oracle.step=127;oracle.sample=0;oracle.position=0;
+        assert(!kui_music_toggle_adpcm(NULL));
+        assert(kui_music_select_cached(0) && !state().adpcm && played_pcm());
+        allocations_match();
+    }
+    assert(kui_music_select_cached(KUI_MUSIC_CUSTOM_INDEX));
+    oracle.step=127;oracle.sample=0;oracle.position=0;
+    assert(!kui_music_toggle_adpcm(NULL));
+    kui_music_clear_cache();assert(!state().adpcm && !state().cache_bytes);
+    allocations_match();kui_music_shutdown();
+    puts("PASS six bundled AICA loops, RAM toggle, cancel, Stop, restart, switch and cache release");
+}
 int main(void) {
+    codec_controls();
 #if KUI_SCI2_STORAGE_GUI
     capture_playback();
 #endif

@@ -2763,6 +2763,9 @@ static void round_five_controls(void) {
     assert(press(KUI_SHELL_X,true)==KUI_SHELL_NONE && !s.confirm_music_clear);
     assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.confirm_music_clear);
     assert(press(KUI_SHELL_A|KUI_SHELL_B,false)==KUI_SHELL_NONE && !s.confirm_music_clear);
+    press(KUI_SHELL_X,false);
+    assert(press(KUI_SHELL_A|KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.confirm_music_clear);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_MUSIC_CODEC && !s.confirm_music_clear);
     press(KUI_SHELL_X,false);assert(press(KUI_SHELL_A,false)==KUI_SHELL_MUSIC_CLEAR_CACHE);
     assert(!s.confirm_music_clear && press(KUI_SHELL_R,false)==KUI_SHELL_MUSIC_LIST);
     reset(KUI_SHELL_SETTINGS);s.system_selected=8;
@@ -2973,7 +2976,7 @@ static void round_five_rendering(void) {
     s.confirm_vmu_delete=true;render(&v);assert(strstr(drawn,"DELETE THIS SAVE") && strstr(drawn,"verified SD backup"));
     s.confirm_vmu_delete=false;s.confirm_vmu_copy=true;render(&v);assert(strstr(drawn,"COPY THIS SAVE") && strstr(drawn,"Destination VMU A2"));
     reset(KUI_SHELL_MUSIC);s.confirm_music_clear=true;render(&v);
-    assert(strstr(drawn,"CLEAR CACHED MUSIC?") && strstr(drawn,"files remain"));
+    assert(strstr(drawn,"Switch Ogg / ADPCM") && strstr(drawn,"files remain"));
     reset(KUI_SHELL_SETTINGS);s.system_selected=9;render(&v);
     assert(strstr(drawn,"Safe area") && strstr(drawn,"System tools"));
     reset(KUI_SHELL_SYSTEM_TOOLS);render(&v);assert(strstr(drawn,"Inspect system hardware") && strstr(drawn,"Back up visible BIOS bank"));

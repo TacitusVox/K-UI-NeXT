@@ -179,6 +179,7 @@ static void heading(struct paint *p, const struct kui_shell *s,const struct kui_
     const char *credit=v->busy || v->saving?state(v):"by TacitusVox / READY";
     char music[48];
     const char *prefix=s->page==KUI_SHELL_HOME&&!v->busy?"Y Music":"Music";
+    if(v->music_adpcm && v->music_playing) prefix=s->page==KUI_SHELL_HOME?"Y ADPCM":"ADPCM";
     if(v->music_change_pending) snprintf(music,sizeof(music),"Music change queued");
     else if(!v->music_enabled) snprintf(music,sizeof(music),"%s off",prefix);
     else if(v->music_paused) snprintf(music,sizeof(music),"%s paused",prefix);
@@ -272,7 +273,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->confirm_vmu_history_restore ? "A Restore to new card   B Cancel" :
         s->confirm_games_identity ? "A Verify image identity   B Cancel" :
         s->confirm_vmu_copy_all ? "A Copy all saves   B Cancel" :
-        s->confirm_music_clear ? "A Clear music cache   B Cancel" :
+        s->confirm_music_clear ? "Y Switch codec   A Clear cache   B Cancel" :
         s->confirm_restart ? (s->update_restart?"A Restart K-UI   B Cancel":"A Restart console   B Cancel") :
         s->confirm_repair_in_place ? "A Repair in place   B Cancel" :
         s->confirm_salvage_check ? "A Start full check   B Cancel" :
@@ -2477,11 +2478,12 @@ static void app_confirmation(struct paint *p,const struct kui_shell *s) {
         label(p,72,276,MUTED,"Wi-Fi stays off until you join a network again.");
         label(p,72,334,CYAN,"A Forget");
     } else if(s->confirm_music_clear) {
-        label(p,72,188,WHITE,"CLEAR CACHED MUSIC?");
-        label(p,72,226,MUTED,"Playback stops and loaded audio is released from RAM.");
-        label(p,72,252,MUTED,"Your music files remain on the SD card.");
-        label(p,72,278,MUTED,"Choosing a song loads it again when storage is free.");
-        label(p,72,334,CYAN,"A Clear cache");
+        label(p,72,188,WHITE,"MUSIC OPTIONS");
+        label(p,72,220,CYAN,"Y   Switch Ogg / ADPCM (experimental)");
+        label(p,72,244,MUTED,"Restarts the current mono Ogg in RAM.");
+        label(p,72,268,MUTED,"Choosing another song restores its original format.");
+        label(p,72,308,CYAN,"A   Stop playback and clear the cache");
+        label(p,72,332,MUTED,"Your music files remain on the SD card.");
     } else if(s->confirm_vmu_history_restore) {
         label(p,72,188,WHITE,"RESTORE THIS CHECKPOINT?");
         label(p,72,226,MUTED,"Creates a new verified playable virtual card.");
@@ -3100,7 +3102,7 @@ static void music_player(struct paint *p,const struct kui_shell *s,const struct 
     title(p,40,108,"Music Player");
     char line[160];snprintf(line,sizeof(line),"SD: %s",s->music_path);
     label(p,40,136,CYAN,line);
-    label(p,40,160,v->busy?MUTED:WHITE,"A Play WAV / Ogg   X Clear cache   Y Stop   R Refresh");
+    label(p,40,160,v->busy?MUTED:WHITE,"A Play   X Codec / cache   Y Stop   R Refresh");
     panel(p,32,190,576,178,PANEL);
     unsigned count=s->music_listing.count<KUI_MUSIC_PLAYER_ROWS?s->music_listing.count:KUI_MUSIC_PLAYER_ROWS;
     if(!count) label(p,48,206,MUTED,v->busy?"Opening card...":"No folders, WAV or Ogg files on this page.");

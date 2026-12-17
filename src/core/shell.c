@@ -3852,7 +3852,8 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         return KUI_SHELL_NONE;
     }
     if(s->confirm_music_clear) {
-        if(buttons&KUI_SHELL_A) {s->confirm_music_clear=false;return KUI_SHELL_MUSIC_CLEAR_CACHE;}
+        if(buttons==KUI_SHELL_Y) {s->confirm_music_clear=false;return KUI_SHELL_MUSIC_CODEC;}
+        if(buttons==KUI_SHELL_A) {s->confirm_music_clear=false;return KUI_SHELL_MUSIC_CLEAR_CACHE;}
         return KUI_SHELL_NONE;
     }
     if(s->confirm_vmu_history_restore) {

@@ -89,7 +89,7 @@ void kui_music_player_run(const char *path,unsigned volume,struct kui_app_status
             ok=false;snprintf(out->message,sizeof(out->message),"%s",status.message);
             goto done;
         }
-        snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"%u Hz | %s | cached in RAM",(unsigned)status.sample_rate,status.compressed?"Ogg Vorbis":"PCM16");
+        snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"%u Hz | %s | cached in RAM",(unsigned)status.sample_rate,status.adpcm?"AICA ADPCM":status.compressed?"Ogg Vorbis":"PCM16");
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Playback continues in other apps, including the ripper.");
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Home Y changes volume/off. Triggers include your selected song.");
         problem="Background song selected; continue browsing or press Start for Home";

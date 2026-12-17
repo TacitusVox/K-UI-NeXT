@@ -4354,12 +4354,12 @@ static void *worker(void *unused) {
                 system_feedback=action==14?KUI_SYSTEM_SAVE_FAILED:KUI_SYSTEM_LOAD_FAILED;
                 snprintf(system_note,sizeof(system_note),"%s",action==14?"Save stopped before writing.":"Settings load stopped.");
             }
-            if((action>=16 && action<=20) || action==23 || action==24) {
+            if((action>=16 && action<=20) || action==23 || action==24 || action==KUI_MUSIC_CODEC_JOB) {
                 struct kui_app_status stopped={.stopped=true};
                 snprintf(stopped.message,sizeof(stopped.message),"Operation stopped before starting.");
                 if(action==19) memory_test_status=stopped;
                 else if(action==20) network_test_status=stopped;
-                else if(action==23 || action==24) player_status=stopped;
+                else if(action==23 || action==24 || action==KUI_MUSIC_CODEC_JOB) player_status=stopped;
                 else vmu_snapshot.status=stopped;
             }
             if(action>=30 && action<=33) {
@@ -5143,10 +5143,24 @@ static void *worker(void *unused) {
                 }
             }
             if(action==34 || action==35) clock_operation(action==35);
+            if(action==KUI_MUSIC_CODEC_JOB) {
+                const char *error=kui_music_toggle_adpcm(kui_cancelled);
+                struct kui_music_status song;
+                kui_music_status_copy(&song);
+                publish_music();
+                mutex_lock(&lock);
+                player_status=(struct kui_app_status){.complete=true,.passed=!error,.errors=error?1u:0u};
+                snprintf(player_status.message,sizeof(player_status.message),"%s",error?error:
+                    song.adpcm?"AICA ADPCM active for this song.":"Original Ogg playback restored.");
+                mutex_unlock(&lock);
+                kui_music_log_stats("codec change");
+            }
             if(action==36) {
                 mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
                 kui_music_clear_cache();publish_music();
-                mutex_lock(&lock);music_cache_attempted=(1u<<KUI_MUSIC_TRACKS)-1u;mutex_unlock(&lock);
+                mutex_lock(&lock);music_cache_attempted=(1u<<KUI_MUSIC_TRACKS)-1u;
+                snprintf(player_status.message,sizeof(player_status.message),"Playback stopped. Cache cleared.");
+                mutex_unlock(&lock);
                 kui_music_log_stats("clear cache");
             }
             if(action>=37 && action<=40) {
@@ -5731,6 +5745,7 @@ static bool draw_shell_frame(bool force) {
         disc_snapshot.title:kui_disc_identity_text(disc_snapshot.state));
     snprintf(music_title,sizeof(music_title),"%s",music_snapshot.title);
     snprintf(music_notice,sizeof(music_notice),"%s",music_snapshot.message);
+    view.music_adpcm=music_snapshot.adpcm;
     view.music_enabled=music_snapshot.enabled;
     view.music_playing=music_snapshot.playing;
     view.music_paused=music_snapshot.paused;
@@ -5932,6 +5947,7 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_CLOCK_READ: return 34;
         case KUI_SHELL_CLOCK_WRITE: return 35;
         case KUI_SHELL_MUSIC_CLEAR_CACHE: return 36;
+        case KUI_SHELL_MUSIC_CODEC: return KUI_MUSIC_CODEC_JOB;
         case KUI_SHELL_VMU_DELETE_PREVIEW: return 37;
         case KUI_SHELL_VMU_DELETE_COMMIT: return 38;
         case KUI_SHELL_VMU_COPY_PREVIEW: return 39;
@@ -6955,6 +6971,10 @@ int main(void) {
                 vmu_card_pending=shell.vmu_card;vmu_card_request_generation=shell.vmu_card_generation;
             }
             if(action==35) clock_pending=shell.clock_draft;
+            if(action==KUI_MUSIC_CODEC_JOB) {
+                player_status=(struct kui_app_status){0};
+                snprintf(player_status.message,sizeof(player_status.message),"Switching codec in RAM... B Cancel");
+            }
             if(action==23 || action==24) {
                 snprintf(music_path_pending,sizeof(music_path_pending),"%s",
                     action==23?shell.music_path:shell.music_selected_path);
@@ -7154,7 +7174,9 @@ int main(void) {
         if(requested==KUI_SHELL_MUSIC_NEXT && !cd_owned) music_step(1);
         if(requested==KUI_SHELL_MUSIC_PREVIOUS && !cd_owned) music_step(-1);
         if(requested==KUI_SHELL_MUSIC_STOP) {
-            mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
+            mutex_lock(&lock);music_requested=-1;++music_request_generation;
+            player_status=(struct kui_app_status){.complete=true,.passed=true,.message="Playback stopped."};
+            mutex_unlock(&lock);
             kui_music_pause();publish_music();
         }
         mutex_lock(&lock);bool exiting=boot_ready && !screenshot_frame_pending && !screenshot_writing;mutex_unlock(&lock);

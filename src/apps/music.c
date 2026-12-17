@@ -2,6 +2,7 @@
 #include "kui/music.h"
 #include "kui/wav.h"
 #include "kui/music_ogg.h"
+#include "music_adpcm.h"
 #include "platform.h"
 #include "storage_session.h"
 #include <dc/sound/stream.h>
@@ -22,7 +23,10 @@
  * copies RAM only, leaving the single SD/optical worker free to run captures. */
 #define MUSIC_STREAM_BYTES 65536u
 #define PREVIEW_STREAM_BYTES 8192u
-#define MUSIC_CALLBACK_BYTES (MUSIC_STREAM_BYTES*2u)
+/* Pinned KOS fills at most half the per-channel size, for at most
+ * two channels. Both DMA sources stay aligned and independently owned. */
+#define MUSIC_CALLBACK_BYTES MUSIC_STREAM_BYTES
+#define ADPCM_STREAM_BYTES 28672u
 /* How often the audio worker polls the stream. Each poll reads the sound
  * chip's play position over the G2 bus, which holds the SH-4's bus long
  * enough to make an FTP upload's DMA read from the W5500 fall behind and
@@ -50,7 +54,8 @@ static struct {
     struct kui_music_status status;
     kui_log_fn log;
     struct cached_track tracks[MUSIC_SLOTS];
-    struct kui_pcm_loop loop;
+    struct kui_pcm_loop loop,encoded;
+    uint8_t *adpcm;
     /* The selected Ogg's decoder, inside arena. The arena is retained while
      * any cached song is an Ogg, so reselection never allocates. */
     struct kui_ogg ogg;
@@ -101,7 +106,7 @@ void kui_music_capture_begin(void) {
     capture_audio.active=music.status.playing;
     music.poll_valid=false;
     capture_audio.last_ms=(uint32_t)timer_ms_gettime64();
-    const char *source=!music.status.playing?"off":music.status.compressed?"Ogg":"PCM";
+    const char *source=!music.status.playing?"off":music.status.adpcm?"ADPCM":music.status.compressed?"Ogg":"PCM";
     unlock_audio();
     kui_log("Capture music: %s",source);
 }
@@ -280,7 +285,8 @@ static void *stream_data(snd_stream_hnd_t hnd,int requested,int *received) {
      * Its arguments are bytes, including both channels, in the pinned KOS. */
     if(requested<=0 || (unsigned)requested>MUSIC_CALLBACK_BYTES || !music.status.loaded) return NULL;
     uint8_t *out=callback_data[music.next_buffer];music.next_buffer^=1u;
-    size_t count=music.ogg.decoder?kui_ogg_fill(&music.ogg,out,(size_t)requested):
+    size_t count=music.adpcm?kui_pcm_loop_fill(&music.encoded,out,(size_t)requested):
+        music.ogg.decoder?kui_ogg_fill(&music.ogg,out,(size_t)requested):
         kui_pcm_loop_fill(&music.loop,out,(size_t)requested);
     if(!count) return NULL;
 #if KUI_SCI2_STORAGE_GUI
@@ -314,7 +320,8 @@ static void resume_locked(void) {
     if(!initialize_streams_locked()) {
         music.playback_failed=true;notice_locked("Audio initialization failed; choose Music again");return;
     }
-    music.stream=snd_stream_alloc(stream_data,MUSIC_STREAM_BYTES);
+    unsigned buffer=music.adpcm?ADPCM_STREAM_BYTES:MUSIC_STREAM_BYTES;
+    music.stream=snd_mem_available()<2*buffer?SND_STREAM_INVALID:snd_stream_alloc(stream_data,buffer);
     if(music.stream==SND_STREAM_INVALID) {
         music.playback_failed=true;notice_locked("Audio stream unavailable; choose Music again");return;
     }
@@ -323,7 +330,11 @@ static void resume_locked(void) {
     music.poll_valid=false;
 #endif
     snd_stream_queue_enable(music.stream);
-    snd_stream_start(music.stream,music.status.sample_rate,music.loop.frame_bytes==4);
+    if(music.adpcm) {
+        /* A new AICA channel always starts from the initial predictor. */
+        music.encoded.position=0;
+        snd_stream_start_adpcm(music.stream,music.status.sample_rate,0);
+    } else snd_stream_start(music.stream,music.status.sample_rate,music.loop.frame_bytes==4);
     set_song_gain_locked();
     snd_stream_queue_go(music.stream);snd_stream_queue_disable(music.stream);
     music.status.playing=true;music.status.paused=false;notice_locked("Playing from RAM");
@@ -400,6 +411,7 @@ void kui_music_shutdown(void) {
 #endif
     kui_music_release_audio();lock_audio();kui_ogg_close(&music.ogg);
     for(unsigned i=0;i<MUSIC_SLOTS;i++) {free(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));}
+    free(music.adpcm);music.adpcm=NULL;music.encoded=(struct kui_pcm_loop){0};
     free(music.arena);music.arena=NULL;
     memset(&music.loop,0,sizeof(music.loop));music.playback_failed=false;
     memset(&music.status,0,sizeof(music.status));notice_locked("Music off");
@@ -434,13 +446,19 @@ void kui_music_set_config(bool enabled,unsigned volume_percent) {
 }
 static void cache_status_locked(void) {
     music.status.cached_mask=0;music.status.decoder_bytes=music.arena?MUSIC_ARENA_BYTES:0;
-    music.status.cache_bytes=music.status.decoder_bytes;
+    music.status.cache_bytes=music.status.decoder_bytes+(uint32_t)music.encoded.bytes;
     for(unsigned i=0;i<MUSIC_SLOTS;i++) if(music.tracks[i].file) {
         music.status.cached_mask|=1u<<i;music.status.cache_bytes+=(uint32_t)music.tracks[i].size;
     }
 }
 static void release_file_locked(uint8_t *file) {
     if(file) {free(file);++music.status.file_frees;}
+}
+static void discard_adpcm_locked(void) {
+    release_file_locked(music.adpcm);music.adpcm=NULL;
+    music.encoded=(struct kui_pcm_loop){0};
+    music.status.adpcm=false;
+    cache_status_locked();
 }
 static void allocated_locked(size_t bytes) {
     ++music.status.file_allocations;music.status.loading_bytes+=(uint32_t)bytes;
@@ -590,7 +608,7 @@ static bool select_locked(unsigned index) {
     if(music.status.loaded && music.status.current_index==index && music.loop.data==music.tracks[index].file+music.tracks[index].wav.offset) {
         resume_locked();return true;
     }
-    pause_locked();kui_ogg_close(&music.ogg);struct cached_track *track=&music.tracks[index];
+    pause_locked();discard_adpcm_locked();kui_ogg_close(&music.ogg);struct cached_track *track=&music.tracks[index];
     /* The file passed the full check when cached. Reopening only rebuilds the
      * codec tables in the shared arena; it neither allocates nor reads SD. */
     if(track->compressed && (!music.arena || !kui_ogg_reopen(&music.ogg,track->file,track->size,
@@ -604,6 +622,60 @@ static bool select_locked(unsigned index) {
     music.status.compressed=track->compressed;
     snprintf(music.status.title,sizeof(music.status.title),"%s",track->title);
     music.status.paused=music.status.enabled;notice_locked("Track cached in RAM");resume_locked();return true;
+}
+const char *kui_music_toggle_adpcm(kui_cancel_fn cancel) {
+    lock_audio();
+    unsigned index=music.status.current_index;
+    const struct cached_track *track=&music.tracks[index];
+    if(!music.status.playing || !track->compressed || track->wav.channels!=1) {
+        unlock_audio();return "Play a mono Ogg song first.";
+    }
+    if(music.adpcm) {
+        pause_locked();
+        discard_adpcm_locked();
+        /* Reopen from the beginning for an immediate A/B comparison. */
+        music.loop.data=NULL;
+        bool ok=select_locked(index) && music.status.playing;
+        unlock_audio();return ok?NULL:"Unable to restart Ogg playback.";
+    }
+    size_t bytes=track->wav.bytes/4u;
+    if(bytes>1024u*1024u || bytes+MUSIC_ARENA_BYTES>KUI_MUSIC_CACHE_MAX-music.status.cache_bytes) {
+        unlock_audio();return "ADPCM cache full. Try a bundled song.";
+    }
+    uint8_t *data=malloc(bytes),*arena=data?malloc(MUSIC_ARENA_BYTES):NULL;
+    if(data) allocated_locked(bytes);
+    if(arena) allocated_locked(MUSIC_ARENA_BYTES);
+    unlock_audio();
+
+    /* The I/O worker owns the immutable cache while the original keeps
+     * playing. Decode a block at a time without holding the audio mutex. */
+    struct kui_ogg source={0};
+    bool ok=arena && !stopped(cancel) &&
+        kui_ogg_reopen(&source,track->file,track->size,arena_workspace(arena),KUI_OGG_WORKSPACE_BYTES) &&
+        encode_aica_loop(&source,data,bytes,cancel);
+    kui_ogg_close(&source);
+    bool cancelled=stopped(cancel);
+    lock_audio();
+    const char *error=cancelled?"Conversion cancelled.":!arena?"Insufficient RAM for ADPCM.":
+        !ok?"Cannot encode this loop. Ogg retained.":
+        !music.status.playing || index!=music.status.current_index?"Song changed. Conversion discarded.":NULL;
+    release_file_locked(arena);
+    music.status.loading_bytes=0;
+    if(error) release_file_locked(data);
+    else {
+        pause_locked();
+        music.adpcm=data;music.status.adpcm=true;
+        music.encoded=(struct kui_pcm_loop){.data=data,.bytes=bytes,.frame_bytes=1};
+        cache_status_locked();
+        resume_locked();
+        if(!music.status.playing) {
+            discard_adpcm_locked();
+            music.playback_failed=false;resume_locked();
+            error=music.status.playing?"ADPCM unavailable. Returned to Ogg.":"Could not restart playback.";
+        }
+    }
+    unlock_audio();
+    return error;
 }
 bool kui_music_select_cached(unsigned index) {
     lock_audio();supersede_request_locked();bool ok=select_locked(index);unlock_audio();return ok;
@@ -640,6 +712,7 @@ void kui_music_clear_cache(void) {
     for(unsigned i=0;i<MUSIC_SLOTS;i++) {
         release_file_locked(music.tracks[i].file);memset(&music.tracks[i],0,sizeof(music.tracks[i]));
     }
+    discard_adpcm_locked();
     release_file_locked(music.arena);music.arena=NULL;
     /* The card may have changed; look for missing songs again. */
     unload_locked();cache_status_locked();music.playback_failed=false;music.status.missing_mask=0;

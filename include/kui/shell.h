@@ -284,7 +284,7 @@ enum kui_shell_action {
     KUI_SHELL_MEDIA_OPEN_MANUAL, KUI_SHELL_MEDIA_PLAY_PREVIEW,
     KUI_SHELL_THEME_SCAN, KUI_SHELL_THEME_PREVIEW, KUI_SHELL_THEME_APPLY, KUI_SHELL_THEME_CANCEL,
     KUI_SHELL_GAMES_ART_SOURCE_READ, KUI_SHELL_GAMES_ART_SOURCE_SAVE, KUI_SHELL_MEDIA_SCAN_DETAILS,
-    KUI_SHELL_VERIFY_RECENT
+    KUI_SHELL_VERIFY_RECENT, KUI_SHELL_MUSIC_CODEC
 };
 /* Keep the existing UI values and worker numbers for the five folder actions. */
 enum kui_shell_picker {
@@ -864,7 +864,7 @@ struct kui_shell_view {
     bool salvage_speed_probe; /* Read-only speed support test; no saved job admission. */
     enum kui_salvage_diagnostic salvage_diagnostic;
     bool log_truncated, reference_checked, video_trial, drive_reset_required;
-    bool dma_degraded;
+    bool dma_degraded, music_adpcm;
     bool music_enabled, music_playing, music_paused, music_change_pending;
     unsigned music_volume;
     uint32_t music_cache_bytes, music_loading_bytes, music_peak_file_bytes;

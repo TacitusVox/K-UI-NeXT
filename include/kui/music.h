@@ -8,7 +8,7 @@
 #define KUI_MUSIC_CUSTOM_MAX (6u*1024u*1024u)
 #define KUI_MUSIC_CACHE_MAX (8u*1024u*1024u)
 struct kui_music_status {
-    bool enabled,loaded,playing,paused,compressed;
+    bool enabled,loaded,playing,paused,compressed,adpcm;
     /* missing_mask: bundled songs whose files this card lacks. They leave the
      * L/R cycle until Clear cache or a successful load of that song. */
     unsigned volume,current_index,cached_mask,missing_mask;
@@ -75,6 +75,9 @@ void kui_music_request_select(unsigned index,unsigned number);
 /* Call from the single I/O worker while no preload is active. RAM-only: Stop
  * first drains audio, then releases cached files. Enabled/volume are preserved. */
 void kui_music_clear_cache(void);
+/* Single I/O worker, like cache loads. Test the current mono Ogg in AICA
+ * ADPCM, or restore Ogg. The original cached file stays intact. */
+const char *kui_music_toggle_adpcm(kui_cancel_fn cancel);
 void kui_music_pause(void);
 void kui_music_resume(void);
 /* Normally called by the audio service thread; exposed for deterministic host
