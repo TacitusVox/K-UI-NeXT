@@ -3471,6 +3471,7 @@ static bool games_hover_idle_work(void) {
         while(!games_hover_cancelled()) {
             uint64_t now=timer_ms_gettime64();
             unsigned elapsed=next?(unsigned)((now-started)/(1000u/KUI_PREVIEW_FPS)):0;
+            if(clip.frames==1 && !clip.audio_rate && elapsed<5u*KUI_PREVIEW_FPS) elapsed=0;
             if(elapsed>=clip.frames) break;
             if(audio_wanted && next) {
                 mutex_lock(&lock);

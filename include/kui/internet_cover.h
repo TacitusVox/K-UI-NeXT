@@ -15,6 +15,8 @@ const char *kui_internet_cover_name(const struct kui_games_disc_identity *id);
 /* Writes the percent-encoded absolute origin URL including its terminator.
  * Clears the destination on a miss or insufficient space. */
 bool kui_internet_cover_url(const struct kui_games_disc_identity *id, char *url, size_t cap);
+/* A reviewed gameplay screenshot, only when no movie is indexed. */
+bool kui_internet_still_url(const struct kui_games_disc_identity *id, char *url, size_t cap);
 /* Pre-generated regional JPEG from the source. False selects the main source. */
 bool kui_internet_cover_small_url(const struct kui_games_disc_identity *id, char *url, size_t cap);
 /* A catalogue-pinned generic item tile is identified by both the expected

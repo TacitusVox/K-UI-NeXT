@@ -337,6 +337,13 @@ int main(void) {
     assert(!kui_internet_cover_small_matches(&id, 21945, UINT32_C(0x98908bea)));
     assert(!kui_internet_cover_small_url(NULL, url, sizeof(url)) && !url[0]);
     assert(!kui_internet_cover_small_url(&id, NULL, 0));
+    id = (struct kui_games_disc_identity){.product="T15002M", .region="J", .title="REDLINE RACER"};
+    assert(kui_internet_still_url(&id,url,sizeof(url)));
+    assert(strstr(url,"/Named_Snaps/Redline%20Racer%20%28Japan%29.png"));
+    assert(!kui_internet_still_url(&id,url,strlen(url)) && !url[0]);
+    assert(kui_internet_cover_url(&id,url,sizeof(url)) && strstr(url,"/Named_Boxarts/"));
+    id = (struct kui_games_disc_identity){.product="T17703N", .region="U", .title="SUZUKI ALSTARE EXTREME RACING"};
+    assert(!kui_internet_still_url(&id,url,sizeof(url)) && !url[0]);
     id = (struct kui_games_disc_identity){.product="8320011 50", .region="E", .title="DREAMON 4"};
     /* This 390 x 300 JPEG uses the normal cover decoder. */
     assert(!kui_internet_cover_small_url(&id,url,sizeof(url)) && !url[0]);

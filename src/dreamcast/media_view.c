@@ -90,6 +90,7 @@ static const char *preview(FIL *file, const struct kui_media_index *index, uint1
                 memcpy(row+2u*SCREEN_W, row, KUI_PREVIEW_WIDTH*6u);
             }
             kui_shell_font_draw(fb,32,422,0xffff,
+                count==1 && !index->audio_rate ? "Screenshot     B Back" :
                 wanted+1u==count ? "Preview finished     A Replay     B Back" : "Game preview     A Replay     B Back",false);
             present(canvas);
             if(restart) {

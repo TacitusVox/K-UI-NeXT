@@ -427,3 +427,11 @@ bool kui_internet_cover_small_matches(const struct kui_games_disc_identity *id,u
     const struct cover_tile *tile=find_tile(cover);
     return !tile || (tile->bytes==bytes && tile->crc==crc);
 }
+
+bool kui_internet_still_url(const struct kui_games_disc_identity *id,char *url,size_t cap) {
+    const char *name=kui_internet_cover_name(id);
+    /* The Japanese game has a different HUD and courses from Suzuki Alstare.
+     * Pinned 512x384 canyon race, Libretro blob c4d05f0a47312f7bbd2c367c1acbd7ef624c006a. */
+    return image_url(url,cap,"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Dreamcast/",
+        KUI_BOXART_REV "/Named_Snaps",name && !strcmp(name,"Redline Racer (Japan)") ? name : NULL,".png");
+}

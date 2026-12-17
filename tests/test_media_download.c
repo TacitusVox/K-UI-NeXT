@@ -53,7 +53,7 @@ static struct {
     enum kui_preview_conversion conversion;
     unsigned unplayable_requests;
     unsigned missing_previews, oversize_previews, preview_requests;
-    bool generator;
+    bool generator, still;
     unsigned prefix_events;
     enum kui_http_result response;
 #if KUI_AVC_HOST_TEST || KUI_MONACO_TEST
@@ -130,6 +130,9 @@ bool kui_internet_cover_small_matches(const struct kui_games_disc_identity *id,u
 }
 bool kui_internet_cover_url(const struct kui_games_disc_identity *id,char *url,size_t cap) {
     assert(id->product[0]);snprintf(url,cap,"cover");return test.has_url;
+}
+bool kui_internet_still_url(const struct kui_games_disc_identity *id,char *url,size_t cap) {
+    assert(id->product[0]);snprintf(url,cap,"cover");return test.still;
 }
 bool kui_internet_extra_url(const struct kui_games_disc_identity *id,enum kui_media_kind kind,char *url,size_t cap) {
     assert(!strcmp(id->product,"T-1"));
@@ -934,6 +937,28 @@ static void grouped_previews(void) {
     }
     strcpy(game.path,"/Games/Example/disc.gdi");
 }
+static void screenshot_preview(void) {
+    reset(); test.has_url=false; test.still=true;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_INSTALLED && test.gets==1 && test.commits==1);
+    assert(test.saved_length==KUI_PREVIEW_HEADER_BYTES+KUI_PREVIEW_FRAME_BYTES);
+    assert(!memcmp(test.saved_file,legacy_header,sizeof(legacy_header)));
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_EXISTING && test.gets==1 && test.connects==1);
+    /* A real movie takes priority the moment a source is indexed. The
+     * previous still stays usable until the staged upgrade is durable. */
+    test.has_url=true; test.legacy=true; test.saved=false;
+    strcpy(test.legacy_path,test.dest);
+    test.dirty=true;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_ERROR && test.legacy && !test.saved);
+    test.dirty=false; test.preview_requests=0;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_INSTALLED && !test.legacy && test.removed==1);
+    assert(!memcmp(test.saved_file,"KPV2",4));
+    reset(); test.has_url=false; test.still=true; test.corrupt_png=true;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_MISSING && !test.saved);
+    test.corrupt_png=false; test.fail_truncate=true;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_ERROR && !test.saved);
+    test.fail_truncate=false; test.response=KUI_HTTP_STOPPED;
+    assert(fetch(KUI_MEDIA_PREVIEW)==KUI_MEDIA_STOPPED && !test.saved);
+}
 static void refresh_covers(void) {
     reset();test.offers_validator=true;
     assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_INSTALLED && test.commits==1 && test.bodies==1);
@@ -1062,6 +1087,7 @@ int main(void) {
     }
     grouped_covers();
     grouped_previews();
+    screenshot_preview();
     char path[KUI_GAMES_FILE_CAP];
     reset();assert(fetch(KUI_MEDIA_COVER)==KUI_MEDIA_INSTALLED && test.commits==1);
     assert(kui_media_file_path(&game,KUI_MEDIA_COVER,path) && !strcmp(path,test.dest));

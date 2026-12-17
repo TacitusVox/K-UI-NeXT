@@ -4,6 +4,7 @@
 #include "kui/cover_png_rows.h"
 #include "kui/cover_jpeg.h"
 #include "kui/hash.h"
+#include "kui/media_container.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -75,6 +76,28 @@ static enum kui_compact_result decode(FIL *source, bool small_jpeg, uint16_t *ou
         return result;
     }
     free(data);
+    return result;
+}
+
+enum kui_compact_result kui_compact_still(FIL *file,kui_cancel_fn cancel) {
+    /* KPV1 is readable by older GUIs and remains eligible for a KPV2
+     * movie upgrade. The scaler centers the picture on a square plane. */
+    _Static_assert(KUI_PREVIEW_WIDTH==KUI_COVER_LARGE,"preview width");
+    static const uint8_t header[KUI_PREVIEW_HEADER_BYTES]={
+        'K','P','V','1',KUI_PREVIEW_WIDTH,0,KUI_PREVIEW_HEIGHT,0,KUI_PREVIEW_FPS,0,0,0,1
+    };
+    uint16_t *planes=malloc(KUI_COMPACT_COVER_BYTES);
+    if(!planes) return KUI_COMPACT_ERROR;
+    enum kui_compact_result result=decode(file,false,planes,cancel);
+    if(result==KUI_COMPACT_OK) {
+        unsigned top=(KUI_COVER_LARGE-KUI_PREVIEW_HEIGHT)/2;
+        UINT n;
+        if((cancel && cancel()) || f_lseek(file,0)!=FR_OK ||
+           f_write(file,header,sizeof(header),&n)!=FR_OK || n!=sizeof(header) ||
+           f_write(file,planes+top*KUI_COVER_LARGE,KUI_PREVIEW_FRAME_BYTES,&n)!=FR_OK ||
+           n!=KUI_PREVIEW_FRAME_BYTES || f_truncate(file)!=FR_OK) result=KUI_COMPACT_ERROR;
+    }
+    free(planes);
     return result;
 }
 

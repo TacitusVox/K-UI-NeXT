@@ -58,6 +58,7 @@ static uint32_t preview_key(const struct kui_games_disc_identity *id) {
 
 const char *kui_internet_preview_sample(const char *release) {
     uint32_t key=kui_media_release_key(release);
+    if(key==UINT32_C(0xb2402ca0)) return "Gameplay screenshot (no video)";
     if(SOURCE(trial_equivalents,key)) return "Online sample: full game footage";
     if(SOURCE(regional_equivalents,key) || key==UINT32_C(0x4e7d45aa))
         return "Online sample: another region";

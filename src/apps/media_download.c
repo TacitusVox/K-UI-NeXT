@@ -1233,7 +1233,11 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         }
     }
 #endif
-    if(!pages && !has_url) {
+    bool still=kind==KUI_MEDIA_PREVIEW && !has_url && kui_internet_still_url(t->id,t->url,sizeof(t->url));
+    /* An owner's legacy clip always beats a screenshot. KPV1 also lets
+     * the usual upgrade path promote this still when a movie is indexed. */
+    if(still && replacing_preview) return KUI_MEDIA_EXISTING;
+    if(!pages && !has_url && !still) {
         /* A manual saved by a previous catalogue is still available offline.
          * Disc sets already checked their shared PDF before reading the ID. */
         if(kind==KUI_MEDIA_MANUAL && !entry->media_disc1_key[0]) {
@@ -1282,6 +1286,14 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
 #if KUI_AVC_PREVIEWS
     else if(avc) result=fetch_avc(t,&file,avc-1,&preview_crc,&avc_clip,game);
 #endif
+    else if(still) {
+        result=get(t,512u*1024u,&file);
+        if(result==KUI_MEDIA_INSTALLED) {
+            enum kui_compact_result encoded=kui_compact_still(&file,t->cancel);
+            if(encoded==KUI_COMPACT_INVALID) result=unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
+            else if(encoded!=KUI_COMPACT_OK) result=KUI_MEDIA_ERROR;
+        }
+    }
     else if(kind == KUI_MEDIA_PREVIEW) result = fetch_preview(t,&file,preview_start,replacing_preview?&preview_crc:NULL);
     else {
         if(t->progress) t->progress(t->ctx,KUI_MEDIA_MANUAL_PDF,0,0);
