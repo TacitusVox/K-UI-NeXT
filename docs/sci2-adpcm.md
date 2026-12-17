@@ -64,7 +64,7 @@ pending.
 
 The September PAL Viva Rock Vegas prototype uses the Dreamcast title
 image from [LaunchBox](https://gamesdb.launchbox-app.com/games/details/87464-the-flintstones-in-viva-rock-vegas).
-The test ZIP additionally indexes the prototype movie. Its decoder
+The catalogue and the test ZIP also include the prototype movie index. Its decoder
 executable and previous 202 packet pages are unchanged. Keep the GUI
 and its matching assets/preview.kav together.
 
@@ -76,11 +76,12 @@ UEFA Dream Soccer has a French PAL manual. Four games also have new
 
 ## Test package and host checks
 
-The manual-copy ZIP uses local source a4efd2dfe304, built from ba39814d900a
-plus the movie catalogue change. The source code for the audio trial,
-guides, release lookup and speed display is in ba39814d900a. The paired
-GUI files have payload CRC32 49ec135c. The SH-4 image occupies 8,262,884
-bytes. All 69 retained distribution files including the game readers
+The manual-copy ZIP shows build `a4efd2dfe304` in Diagnostics. Its local
+source and published revision `dd742a9d6a53` have identical build inputs.
+Only the documentation differs. The archive is 7,253,285 bytes with SHA-256
+`93a5149b409872900b4ead28f98379730e302363dacd1f1ca1fb1a424cc34ddc`.
+The paired GUI files have payload CRC32 49ec135c. The SH-4 image occupies
+8,262,884 bytes. All 69 retained distribution files including the game readers
 match the previous release reference. The reader input digest is unchanged.
 
 The SH-4 candidate passed 1,556 production admission checks. The boot

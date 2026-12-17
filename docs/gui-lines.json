@@ -25,11 +25,11 @@
   ],
   "installed": {
     "build": "a4efd2dfe304",
-    "source": "ba39814d900aeb4f846acb5e2c771f231548636b",
+    "source": "dd742a9d6a53f6ddc2a6c5d520733234baf90dbf",
     "package_source": "a4efd2dfe30444b64901ec571426be3146492ec8",
     "line": "codex/sci2-shared-storage",
     "delivered": "17 December 2026. KUI-ADPCM-17DEC2026-1403CST-a4efd2dfe304.zip. Host checked, console test pending. See docs/sci2-adpcm.md.",
-    "recipe": "The source field records the public ancestor for reader checks. The delivered test uses the package_source revision with one additional movie record and its paired preview.kav. Distribution candidate, existing readers, physical GUI aliases and four new guides.",
+    "recipe": "The published source and the local package_source have identical build inputs. Only the delivery documentation differs. Distribution candidate, existing readers, physical GUI aliases, paired preview.kav and four new guides.",
     "test": "Compare Verify avg on the same Frogger 2 rip with Ogg, then Music X and Y for ADPCM. Listen at loop boundaries.",
     "contains": [
       "All GUI changes in 7423a8b9cc66",
