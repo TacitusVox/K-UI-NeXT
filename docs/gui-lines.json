@@ -24,22 +24,22 @@
     }
   ],
   "installed": {
-    "build": "a4efd2dfe304",
-    "source": "dd742a9d6a53f6ddc2a6c5d520733234baf90dbf",
-    "package_source": "a4efd2dfe30444b64901ec571426be3146492ec8",
+    "build": "b98104c37fb7",
+    "source": "b98104c37fb787b6a07ffb62f2e2c03f3ee573d8",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-ADPCM-17DEC2026-1403CST-a4efd2dfe304.zip. Host checked, console test pending. See docs/sci2-adpcm.md.",
-    "recipe": "The published source and the local package_source have identical build inputs. Only the delivery documentation differs. Distribution candidate, existing readers, physical GUI aliases, paired preview.kav and four new guides.",
-    "test": "Compare Verify avg on the same Frogger 2 rip with Ogg, then Music X and Y for ADPCM. Listen at loop boundaries.",
+    "delivered": "17 December 2026. KUI-Native-ADPCM-17DEC2026-1446CST-b98104c37fb7.zip. Host checked, FTP and rip comparisons pending. See docs/sci2-adpcm.md.",
+    "recipe": "Distribution candidate with both physical GUI aliases and six pre-encoded Yamaha ADPCM files. All existing game readers and other managed assets remain in place.",
+    "test": "Cold boot from CD. Look for ADPCM during a bundled song. Compare BBA FTP averages in both directions and Frogger 2 Rip avg with the earlier Ogg runs.",
     "contains": [
-      "All GUI changes in 7423a8b9cc66",
-      "Per-song AICA ADPCM, reduced G2 polling, phase speeds, PAL media matches and offline guides."
+      "All prior GUI and media changes from a4efd2dfe304",
+      "Default AICA playback for all six bundled songs, older card fallbacks, custom Ogg Vorbis and PCM16 WAV support."
     ],
     "previous": {
-      "build": "7423a8b9cc66",
-      "source": "7423a8b9cc66550fe446c021897050169a23dd2b",
+      "build": "a4efd2dfe304",
+      "source": "dd742a9d6a53f6ddc2a6c5d520733234baf90dbf",
+      "package_source": "a4efd2dfe30444b64901ec571426be3146492ec8",
       "line": "codex/sci2-shared-storage",
-      "history": "The console reported uninterrupted Ogg playback during the Frogger 2 comparison. See docs/sci2-adpcm.md."
+      "history": "Operator reported 1465 KiB/s on ADPCM and 1392–1431 on Ogg in the earlier manual-switch test."
     }
   }
 }
