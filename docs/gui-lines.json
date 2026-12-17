@@ -24,21 +24,21 @@
     }
   ],
   "installed": {
-    "build": "c33a3e7bfd08",
-    "source": "c33a3e7bfd08d5344acd8de8dec8398d5b6c9b2b",
+    "build": "03120be49edf",
+    "source": "03120be49edf36ddd06abcf7e52a3afe62cfc77e",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-SCI2-4C-17DEC2026-1614CST-c33a3e7bfd08.zip. Host verified, Dreamcast tests pending. See docs/sci2-native-menu.md.",
-    "recipe": "Cold boot from CD with both physical GUI aliases replaced. Retain the previous readers, music and user data.",
-    "test": "On SCI SD, repeat the card check before and after normal browsing and a disposable VMU backup. Only restore onto a spare VMU. Check the counters before running 4D or launch paths.",
+    "delivered": "17 December 2026. KUI-SCI2-4D-17DEC2026-1641CST-03120be49edf.zip. Host verified, Dreamcast tests pending. See docs/sci2-special-paths.md.",
+    "recipe": "Replace both physical GUI files on the existing 4C card. Cold boot from CD. Keep the current readers and music.",
+    "test": "Run the SCI2 card check twice and after BBA transfers, media scans and a local rip with Stop, Resume, Verify and Advanced CRC. Check for zero legacy SCI calls before launching a game.",
     "contains": [
-      "GUI features through 87b4aa55c47e",
-      "4C uses independent SCI2 reads and a checked writer in shared GUI sessions. The VMU Manager validates the SD card across confirmation and before each write."
+      "GUI features through c33a3e7bfd08",
+      "4D uses native SCI2 throughout BBA file transfers, Games scans, local capture and diagnostics. The original driver comparison and asynchronous probes are isolated in the diagnostic configuration."
     ],
     "previous": {
-      "build": "87b4aa55c47e",
-      "source": "87b4aa55c47ef3fa72ae546764ca35520ad6f84d",
+      "build": "c33a3e7bfd08",
+      "source": "c33a3e7bfd08d5344acd8de8dec8398d5b6c9b2b",
       "line": "codex/sci2-shared-storage",
-      "history": "Owner confirmed 4A and 4B on hardware. Two exFAT MBR checks each matched 64 sectors with CRC32 8643AF93 and zero SCI writes. Repeating the check added one original SCI open and two reads."
+      "history": "The owner restored BANGAI-O on 4C. Quick storage test 20 passed one 4 MiB cycle with 64 KiB chunks, 1244 KiB/s writes, 1386 KiB/s reads and zero errors. Baseline 18 was not comparable."
     }
   }
 }
