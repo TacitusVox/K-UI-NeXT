@@ -72,7 +72,7 @@ struct remembered_choice {
 };
 static bool remembered_same_storage(void) {
     struct kui_vmu_sd_identity identity={0};const struct kui_volume *volume=kui_media_volume();
-    return wizard.storage_pinned && volume && kui_sd_vmu_profile_identity(&identity) &&
+    return wizard.storage_pinned && volume && kui_storage_session_identity(&identity) &&
         !memcmp(identity.cid,wizard.storage.cid,sizeof(identity.cid)) &&
         identity.sectors==wizard.storage.sectors && identity.high_capacity==wizard.storage.high_capacity &&
         volume->start==wizard.volume.start && volume->count==wizard.volume.count;

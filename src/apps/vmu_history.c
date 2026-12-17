@@ -6,12 +6,13 @@
 #include "kui/media.h"
 #include "kui/clock.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdio.h>
 #include <string.h>
 
 static bool storage(void *unused,struct kui_vmu_game_candidates_storage *out) {
     (void)unused;struct kui_vmu_sd_identity identity={0};const struct kui_volume *volume=kui_media_volume();
-    if(!out || !volume || !volume->count || !kui_sd_vmu_profile_identity(&identity) || !identity.sectors)return false;
+    if(!out || !volume || !volume->count || !kui_storage_session_identity(&identity) || !identity.sectors)return false;
     memset(out,0,sizeof(*out));memcpy(out->cid,identity.cid,16u);
     out->card_sectors=identity.sectors;out->high_capacity=identity.high_capacity?1u:0u;
     out->partition_first=volume->start;out->partition_end=(uint64_t)volume->start+volume->count;

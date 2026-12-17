@@ -16,6 +16,7 @@
 #include "kui/boot_ui.h"
 #endif
 #ifdef KUI_SD_RUNTIME
+#include "storage_session.h"
 #include "kui/update_handoff.h"
 #include "kui/update.h"
 #include "kui/update_nightly.h"
@@ -767,7 +768,12 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
     kui_music_log_stats("save log");
 #endif
     char path[96]={0};enum kui_report_result result=KUI_REPORT_FAILED;
+#ifdef KUI_SD_RUNTIME
+    struct kui_storage_session card={0};
+    if(!kui_storage_session_open_media(&card,true)) {
+#else
     if(kui_sd_connect()) {
+#endif
         mutex_lock(&lock);
         size_t used=(size_t)snprintf(report,sizeof(report),
             KUI_RELEASE_SHORT " " KUI_ROLE " %s\nLog truncated: %s\nReport trigger: %s\nOperation result: %s\n",
@@ -781,7 +787,11 @@ static void save_report(const char *trigger,const char *outcome,bool automatic) 
             used+=(size_t)snprintf(report+used,sizeof(report)-used,"%s\n",log_row(i));
         mutex_unlock(&lock);
         result=kui_report_save(report,used,path,kui_log,kui_cancelled);
+#ifdef KUI_SD_RUNTIME
+        if(kui_storage_session_close(&card)) result=KUI_REPORT_FAILED;
+#else
         kui_sd_disconnect();
+#endif
     }
 #if KUI_SCI2_RIPPER
     if(kui_sci2_storage_blocked()) report_unavailable();
@@ -836,16 +846,16 @@ static void settings_operation(bool save,bool first_frame) {
     kui_destination_default(root);
     kui_sd_set_params(first_frame?kui_storage_selected():KUI_STORAGE_AUTO,true);
     FATFS fs;
-    bool connected=kui_sd_connect();
+    struct kui_storage_session card={0};
+    bool connected=!kui_storage_session_open_media(&card,save);
     bool mounted=connected && kui_mount(&fs,kui_log);
     if(first_frame) theme_first_frame(mounted);
     if(mounted) {
         ok = !kui_cancelled() && (save ? kui_settings_save(&value, kui_log)
                                       : kui_settings_load(&value, kui_log));
         if(!save) destination_ok = !kui_cancelled() && kui_destination_load(root, kui_log);
-        f_mount(NULL,"0:",0);
     }
-    if(connected) kui_sd_disconnect();
+    if(kui_storage_session_close(&card)) ok=destination_ok=false;
     mutex_lock(&lock);
     if(ok) { settings_current = value; ++settings_generation; }
     if(!save) {
@@ -1068,7 +1078,8 @@ static void system_transfer(bool save,const struct kui_system_settings *live_vol
     if(!save) kui_system_settings_default(&value);
     bool ok=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    if(!kui_storage_session_open_media(&card,save)) {
         FATFS fs;
         if(kui_mount(&fs,kui_log)) {
             if(!save && !scan_log_shown) {
@@ -1077,9 +1088,8 @@ static void system_transfer(bool save,const struct kui_system_settings *live_vol
             ok=!kui_cancelled() && (save?kui_system_settings_save(&value,kui_log):
                 kui_system_settings_load(&value,legacy_memory,kui_log));
             if(!save && !startup_finished) theme_startup_load();
-            f_mount(NULL,"0:",0);
         }
-        kui_sd_disconnect();
+        if(kui_storage_session_close(&card)) ok=false;
     }
     mutex_lock(&lock);
     bool volume_only=save && value.music_enabled==system_current.music_enabled;
@@ -1209,7 +1219,11 @@ static void clock_operation(bool write) {
 static uint64_t storage_test_now(void *ctx) {(void)ctx;return timer_us_gettime64();}
 static bool storage_test_cancelled(void *ctx) {(void)ctx;return kui_cancelled();}
 static void storage_test_errors(void *ctx,struct kui_storage_errors *out) {
-    (void)ctx;kui_storage_errors_get(out);
+    (void)ctx;
+#if KUI_SCI2_STORAGE_GUI
+    if(kui_sci2_active()) { kui_sci2_storage_errors(out); return; }
+#endif
+    kui_storage_errors_get(out);
 }
 static void storage_test_publish(void *ctx,const struct kui_storage_test_progress *progress) {
     (void)ctx;
@@ -1240,22 +1254,27 @@ static void storage_test_operation(unsigned action) {
         kui_storage_errors_reset();
     }
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    bool connected=kui_sd_connect();
-    if(connected) {
+    struct kui_storage_session card={0};
+    const char *problem=kui_storage_session_open(&card,action!=66);
+    const char *phase="connect";
+    if(!problem) {
         if(action==65) {
             struct kui_storage_test_metadata metadata=result.metadata;
             metadata.transport=kui_storage_active();
+            metadata.sci2=card.sci2;
+            bool profile_legacy=metadata.transport==KUI_STORAGE_SCI && !metadata.sci2;
             const struct kui_storage_test_ops ops={NULL,storage_test_now,storage_test_cancelled,
                 storage_test_publish,storage_test_errors,kui_log};
             struct kui_sci_sd_stats dma_before, dma_after;
-            kui_sci_sd_stats_get(&dma_before);
-            if(metadata.transport==KUI_STORAGE_SCI)
+            if(profile_legacy) {
+                kui_sci_sd_stats_get(&dma_before);
                 kui_sci_sd_profile_timer(storage_test_now,NULL);
+            }
             kui_storage_test_run(&storage_test_pending,&metadata,&ops,&result);
             /* Engine returns here for Pass, Stop and every failure. Disable
              * before the final snapshot and all persistence/history I/O. */
             kui_sci_sd_profile_timer(NULL,NULL);
-            if(metadata.transport==KUI_STORAGE_SCI) {
+            if(profile_legacy) {
                 kui_sci_sd_stats_get(&dma_after);
                 uint32_t reads=dma_after.rx_blocks-dma_before.rx_blocks;
                 uint32_t writes=dma_after.tx_blocks-dma_before.tx_blocks;
@@ -1294,6 +1313,11 @@ static void storage_test_operation(unsigned action) {
                         (unsigned long)reads,(unsigned long)writes,
                         (unsigned long)polled,(unsigned long)failures);
             }
+            /* A pass is provisional until SCI2 has synced, closed and
+             * handed back the very same card. Do not save on failure. */
+            phase="release";
+            problem=kui_storage_session_finish_test(&card);
+            if(problem) goto finished;
             /* Persist a small final result even after Stop. The sample loop
              * has already finished; do not lose its outcome to a latched B. */
             if(result.id && !kui_storage_test_save(&result,kui_log))
@@ -1306,16 +1330,23 @@ static void storage_test_operation(unsigned action) {
         (void)kui_storage_test_load_history(&history,kui_log);
         if(action==67) snprintf(history.message,sizeof(history.message),"%s",baseline_ok?
             "Baseline saved. Matching tests show comparisons.":"Baseline save could not be confirmed. See Diagnostics log.");
-        kui_sd_disconnect();
-    } else {
-        snprintf(history.message,sizeof(history.message),"Storage unavailable; no device switch was attempted.");
+        phase="release";
+        problem=kui_storage_session_close(&card);
+    }
+finished:
+    if(problem) {
+        snprintf(history.message,sizeof(history.message),"%s",problem);
         if(action==65) {
             result.outcome=KUI_STORAGE_TEST_FAILED;
-            snprintf(result.failure_phase,sizeof(result.failure_phase),"connect");
-            snprintf(result.message,sizeof(result.message),"Selected storage unavailable. Check Diagnostics log.");
-            kui_storage_errors_get(&result.errors);
+            if(!result.failure_phase[0])
+                snprintf(result.failure_phase,sizeof(result.failure_phase),"%s",phase);
+            snprintf(result.message,sizeof(result.message),"%s",problem);
+            if(!result.metadata.sci2) kui_storage_errors_get(&result.errors);
         }
     }
+#if KUI_SCI2_RIPPER
+    if(kui_sci2_storage_blocked()) resume_music=false;
+#endif
     if(resume_music) kui_music_resume();
     mutex_lock(&lock);
     if(action==65) {storage_test_result=result;++storage_test_generation;}
@@ -2149,7 +2180,11 @@ static void recovery_dashboard_guard_refresh(const char *job) {
 }
 static bool salvage_session_card(uint8_t digest[32]) {
     struct kui_vmu_sd_identity card;
+#if KUI_SCI2_STORAGE_GUI
+    if(!kui_storage_session_identity(&card))return false;
+#else
     if(!kui_sd_card_identity(&card))return false;
+#endif
     /* Avoid structure padding and host byte order in the card binding. */
     uint8_t geometry[9];
     for(unsigned i=0;i<8;++i)geometry[i]=(uint8_t)(card.sectors>>(i*8));
@@ -2160,14 +2195,32 @@ static bool salvage_session_card(uint8_t digest[32]) {
     kui_sha256_update(&hash,geometry,sizeof(geometry));
     kui_sha256_digest(&hash,digest);return true;
 }
+/* Even the read comparisons can publish evidence. Keep one writable
+ * session across discovery, the engine's remounts and final guard reads.
+ * A pending optical command must not fall through to an ordinary SD job. */
+static const char *recovery_storage_open(struct kui_storage_session *card) {
+    if(kui_disc_read_pending(NULL) || kui_disc_reset_required())
+        return "Drive unavailable. Check Diagnostics before recovery.";
+    return kui_storage_session_open(card,true);
+}
 static void repair_operation(bool forensic) {
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    struct kui_storage_session card={0};
+    const char *problem=NULL;
     if(forensic) {
         struct kui_forensic_status result={.result=KUI_FORENSIC_FAILED,.complete=true};
         snprintf(result.message,sizeof(result.message),"Could not connect storage for reread evidence.");
         const struct kui_forensic_ops ops={.cancelled=scan_cancel,.now_ms=scan_now,
             .progress=forensic_progress,.log=kui_log};
-        if(kui_sd_connect()) {kui_recovery_forensic(scan_path_pending,&ops,&result);kui_sd_disconnect();}
+        problem=recovery_storage_open(&card);
+        if(!problem) {
+            kui_recovery_forensic(scan_path_pending,&ops,&result);
+            problem=kui_storage_session_close(&card);
+        }
+        if(problem) {
+            result.result=kui_storage_session_stopped(problem)?KUI_FORENSIC_STOPPED:KUI_FORENSIC_FAILED;
+            snprintf(result.message,sizeof(result.message),"%s",problem);
+        }
         result.complete=true;forensic_progress(NULL,&result);
         save_report("auto suspect reread",result.result==KUI_FORENSIC_STABLE?"sampled reads stable":
             result.result==KUI_FORENSIC_UNSTABLE?"sampled reads differ":result.result==KUI_FORENSIC_STOPPED?"stopped":"failed",true);
@@ -2181,8 +2234,13 @@ static void repair_operation(bool forensic) {
             .allow_saved_identity=repair_saved_identity_pending && !repair_in_place_pending};
         const struct kui_capture_ops ops={.read=recovery_read,.cancelled=scan_cancel,
             .now_ms=scan_now,.log=kui_log,.build=KUI_BUILD_ID,.recover=kui_disc_recover};
-        if(prepare_recovery_disc(&plan) && !kui_cancelled() && kui_sd_connect()) {
-            kui_repair_copy(scan_path_pending,&plan,&ops,&options,&result);kui_sd_disconnect();
+        if(prepare_recovery_disc(&plan) && !kui_cancelled() && !(problem=recovery_storage_open(&card))) {
+            kui_repair_copy(scan_path_pending,&plan,&ops,&options,&result);
+            problem=kui_storage_session_close(&card);
+        }
+        if(problem) {
+            result.result=kui_storage_session_stopped(problem)?KUI_REPAIR_STOPPED:KUI_REPAIR_FAILED;
+            snprintf(result.message,sizeof(result.message),"%s",problem);
         }
         if(repair_new_copy_pending && result.resume_ready) {
             mutex_lock(&lock);repair_new_copy_created=true;mutex_unlock(&lock);
@@ -2289,7 +2347,7 @@ static void speed_probe_operation(void) {
 }
 struct saved_read_evidence {
     unsigned captured,profile;
-    bool profile_active;
+    bool profile_active,sci2;
     struct kui_sci_sd_stats before;
 };
 static void saved_read_bus_summary(struct saved_read_evidence *e) {
@@ -2324,7 +2382,7 @@ static void saved_read_observe(void *ctx,unsigned profile,uint32_t slot,const ch
 }
 static void saved_read_progress(void *ctx,const struct kui_saved_read_probe_status *status) {
     struct saved_read_evidence *e=ctx;
-    if(e && status->profile<KUI_SAVED_READ_PROFILES && status->tried[status->profile] &&
+    if(e && !e->sci2 && status->profile<KUI_SAVED_READ_PROFILES && status->tried[status->profile] &&
        kui_storage_active()==KUI_STORAGE_SCI && (!e->profile_active || e->profile!=status->profile)) {
         saved_read_bus_summary(e);
         e->profile=status->profile;kui_sci_sd_stats_get(&e->before);e->profile_active=true;
@@ -2362,7 +2420,11 @@ static void saved_read_probe_operation(void) {
     saved_read_progress(NULL,&result);
     bool ran=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(prepare_recovery_disc(&plan) && !kui_cancelled() && kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    const char *problem=NULL;
+    if(prepare_recovery_disc(&plan) && !kui_cancelled() && !(problem=recovery_storage_open(&card))) {
+        evidence.sci2=card.sci2;
+        if(card.sci2) kui_log("SAVED READ SCI2: per-profile read times, session-wide transfer totals");
         if(kui_salvage_latest(&plan,&discovery,salvage_path_pending)) {
             recovery_dashboard_admitted(salvage_path_pending);
             ran=kui_saved_read_probe_run(salvage_path_pending,&ops,&result);
@@ -2372,10 +2434,15 @@ static void saved_read_probe_operation(void) {
             snprintf(result.message,sizeof(result.message),"No matching saved job; see Diagnostics");
         }
         saved_read_bus_summary(&evidence);
-        kui_sd_disconnect();
+        problem=kui_storage_session_close(&card);
     } else {
         result.stopped=kui_cancelled();result.failed=!result.stopped;
         snprintf(result.message,sizeof(result.message),"Could not prepare the saved-read comparison");
+    }
+    if(problem) {
+        result.complete=ran=false;
+        result.stopped=kui_storage_session_stopped(problem);result.failed=!result.stopped;
+        snprintf(result.message,sizeof(result.message),"%s",problem);
     }
     if(!kui_disc_controls_end()) {
         result.failed=true;
@@ -2386,7 +2453,7 @@ static void saved_read_probe_operation(void) {
     kui_ui_set_hz(KUI_OPT_UI_FULL);
     kui_log("Saved-read probe end complete=%u inconsistent=%u failed=%u stopped=%u budget=%u; quarantine unchanged",
         result.complete?1u:0u,result.inconsistent?1u:0u,result.failed?1u:0u,result.stopped?1u:0u,result.budget_expired?1u:0u);
-    save_report("auto saved repair read comparison",result.stopped?"stopped":
+    save_report("auto saved repair read comparison",result.failed?"saved-read comparison failed":result.stopped?"stopped":
         result.budget_expired?"comparison budget reached":ran?"candidate observations agree; repair remains blocked":
         result.inconsistent?"saved candidate observations differ; repair remains blocked":"saved-read comparison failed",true);
 }
@@ -2408,7 +2475,7 @@ static void salvage_revalidate_progress(void *ctx,const struct kui_salvage_reval
     snprintf(view.lines[4],KUI_APP_LINE_CAP,"Checks journal, repair records and every saved track byte.");
     snprintf(view.lines[5],KUI_APP_LINE_CAP,"%s",status->guard_cleared?
         "Quarantine cleared after full saved-data validation.":
-        ended?"Validation incomplete; quarantine was not cleared.":
+        ended?"Recheck storage before continuing recovery.":
         "A full job scan can take tens of minutes; B stops safely.");
     snprintf(view.lines[6],KUI_APP_LINE_CAP,"Saved source files are not repaired or rewritten.");
     snprintf(view.lines[7],KUI_APP_LINE_CAP,"%s",status->guard_cleared?
@@ -2417,8 +2484,6 @@ static void salvage_revalidate_progress(void *ctx,const struct kui_salvage_reval
     if(status->phase>=KUI_SALVAGE_REVALIDATE_CANDIDATES)
         kui_recovery_dashboard_counts(&recovery_dashboard,status->job,
             status->targets,status->recovered,status->targets-status->recovered);
-    if(status->complete && status->guard_cleared && !status->failed && !status->stopped)
-        kui_recovery_dashboard_guard(&recovery_dashboard,status->job,false);
     salvage_status=view;mutex_unlock(&lock);
 }
 static void salvage_revalidate_operation(void) {
@@ -2429,7 +2494,9 @@ static void salvage_revalidate_operation(void) {
     salvage_revalidate_progress(NULL,&result);
     bool ran=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(prepare_recovery_disc(&plan) && !kui_cancelled() && kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    const char *problem=NULL;
+    if(prepare_recovery_disc(&plan) && !kui_cancelled() && !(problem=recovery_storage_open(&card))) {
         if(kui_salvage_latest(&plan,&ops,salvage_path_pending)) {
             recovery_dashboard_admitted(salvage_path_pending);
             ran=kui_salvage_revalidate(&plan,&ops,salvage_path_pending,salvage_revalidate_progress,&result);
@@ -2438,10 +2505,22 @@ static void salvage_revalidate_operation(void) {
             result.stopped=kui_cancelled();result.failed=!result.stopped;
             snprintf(result.message,sizeof(result.message),"No matching saved job; quarantine was not cleared");
         }
-        kui_sd_disconnect();
+        problem=kui_storage_session_close(&card);
     } else {
         result.stopped=kui_cancelled();result.failed=!result.stopped;
         snprintf(result.message,sizeof(result.message),"Could not prepare full saved-data revalidation");
+    }
+    /* A close failure can leave the on-card guard uncertain. Withhold
+     * dashboard clearance without attempting to rewrite that guard. */
+    if(problem) {
+        result.complete=result.guard_cleared=ran=false;
+        result.stopped=kui_storage_session_stopped(problem);result.failed=!result.stopped;
+        snprintf(result.message,sizeof(result.message),"%s",problem);
+    }
+    if(ran || (problem && result.failed)) {
+        mutex_lock(&lock);
+        kui_recovery_dashboard_guard(&recovery_dashboard,result.job,!ran);
+        mutex_unlock(&lock);
     }
     bool restored=kui_disc_controls_end();
     if(!restored) {
@@ -2455,6 +2534,7 @@ static void salvage_revalidate_operation(void) {
         "; no optical recovery started",result.complete?1u:0u,result.failed?1u:0u,result.stopped?1u:0u,
         result.guard_cleared?1u:0u,result.bytes_done,result.bytes_total);
     save_report("auto saved salvage revalidation",!restored?"drive restart required; see saved-data result":
+        problem && result.failed?"storage error; quarantine state unconfirmed":
         result.stopped?"stopped; quarantine was not cleared":ran?"full saved-data checks passed; recovery idle":
         "saved-data revalidation failed; quarantine was not cleared",true);
 }
@@ -2535,7 +2615,9 @@ static void salvage_operation(unsigned action) {
         if(!controls_ok)snprintf(result.message,sizeof(result.message),
             "Drive controls could not be verified; salvage not started. See Diagnostics.");
     }
-    if(controls_ok && !kui_cancelled() && kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    const char *problem=NULL;
+    if(controls_ok && !kui_cancelled() && !(problem=recovery_storage_open(&card))) {
         kui_disc_timing_phase(NULL,true);
         if(action==46 || kui_salvage_latest(&plan,&ops,salvage_path_pending)) {
             if(action!=46)recovery_dashboard_admitted(salvage_path_pending);
@@ -2565,7 +2647,19 @@ static void salvage_operation(unsigned action) {
             kui_salvage_check_complete(&plan,&result,salvage_verify_pending,&check_ops,&checked);
         }
         if(result.job[0])recovery_dashboard_guard_refresh(result.job);
-        kui_sd_disconnect();
+        problem=kui_storage_session_close(&card);
+    }
+    if(problem) {
+        checks_started=false;
+        result.complete=result.session_retained=false;
+        result.result=kui_storage_session_stopped(problem)?KUI_SALVAGE_STOPPED:KUI_SALVAGE_FAILED;
+        if(result.result==KUI_SALVAGE_STOPPED) salvage_session_forget();
+        else {
+            mutex_lock(&lock);
+            kui_recovery_dashboard_guard(&recovery_dashboard,result.job,true);
+            mutex_unlock(&lock);
+        }
+        snprintf(result.message,sizeof(result.message),"%s",problem);
     }
     /* Restore even after Stop, SD failure, failed mode application or completion
      * checks. The adapter refuses cleanup commands after uncertain ownership. */
@@ -2636,7 +2730,8 @@ static void destination_operation(bool save) {
     struct kui_destination_page listing = {0};
     bool ok = false;
     kui_sd_set_params(KUI_STORAGE_AUTO, true);
-    if(kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    if(!kui_storage_session_open_media(&card,save)) {
         FATFS fs;
         if(kui_mount(&fs, kui_log)) {
             if(!kui_cancelled()) {
@@ -2650,9 +2745,8 @@ static void destination_operation(bool save) {
                     else kui_log("Destination is not an accessible folder: FatFs=%u", (unsigned)r);
                 } else ok = kui_destination_list(root, offset, &listing, kui_log);
             }
-            f_mount(NULL, "0:", 0);
         }
-        kui_sd_disconnect();
+        if(kui_storage_session_close(&card)) ok=false;
     }
     mutex_lock(&lock);
     if(ok && save) { strcpy(destination_current, root); destination_ready = true; }
@@ -2757,7 +2851,8 @@ static void problem_report_operation(void) {
     struct kui_problem_report_view result={0};
     result.status.complete=true;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    if(kui_storage_session_open_media(&card,true)) {
         result.status.errors=1u;
         snprintf(result.status.message,sizeof(result.status.message),"SD card unavailable; report was not exported");
     } else {
@@ -2770,12 +2865,11 @@ static void problem_report_operation(void) {
             snprintf(result.status.message,sizeof(result.status.message),"Cannot mount SD card; report was not exported");
         }
         /* Deregister even a failed mount before this local FATFS leaves scope. */
-        if(f_mount(NULL,"0:",0)!=FR_OK) {
+        if(kui_storage_session_close(&card)) {
             result.status.passed=false;result.status.errors=1u;result.path[0]=0;
             result.status.line_count=0u;memset(result.status.lines,0,sizeof(result.status.lines));
             snprintf(result.status.message,sizeof(result.status.message),"SD release not confirmed; report may exist");
         }
-        kui_sd_disconnect();
     }
     mutex_lock(&lock);problem_report_snapshot=result;++problem_report_generation;mutex_unlock(&lock);
 }
@@ -3593,7 +3687,7 @@ static void vmu_game_default_work(void) {
 static bool vmu_virtual_storage_pin(struct kui_vmu_game_candidates_storage *storage) {
     memset(storage,0,sizeof(*storage));
     struct kui_vmu_sd_identity id;const struct kui_volume *volume=kui_media_volume();
-    if(!volume || !volume->count || !kui_sd_vmu_profile_identity(&id) || !id.sectors) return false;
+    if(!volume || !volume->count || !kui_storage_session_identity(&id) || !id.sectors) return false;
     memcpy(storage->cid,id.cid,16u);storage->card_sectors=id.sectors;
     storage->high_capacity=id.high_capacity?1u:0u;
     storage->partition_first=volume->start;storage->partition_end=(uint64_t)volume->start+volume->count;
@@ -3912,13 +4006,13 @@ static void screenshot_operation(void) {
     char path[KUI_SCREENSHOT_PATH_CAP]={0};
     bool saved=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(pixels && kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    if(pixels && !kui_storage_session_open_media(&card,true)) {
         FATFS fs;
         if(kui_mount(&fs,kui_log)) {
             saved=kui_screenshot_save_rgb565(pixels,640u*480u,640u,480u,640u,path,kui_log);
-            if(f_mount(NULL,"0:",0)!=FR_OK)saved=false;
         }
-        kui_sd_disconnect();
+        if(kui_storage_session_close(&card)) saved=false;
     }
     free(pixels);
     mutex_lock(&lock);
@@ -3947,11 +4041,11 @@ static void update_restart_operation(void) {
     enum kui_update_boot_result result=KUI_UPDATE_BOOT_ERROR;
     kui_disc_idle_cancel(&disc_idle);
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    bool connected=kui_sd_connect(),mounted=connected && kui_mount(&fs,kui_log);
+    struct kui_storage_session card={0};
+    bool connected=!kui_storage_session_open_media(&card,true),mounted=connected && kui_mount(&fs,kui_log);
     if(mounted)result=kui_update_boot_reload(KUI_BUILD_ID,kui_storage_selected(),
         &update_restart_image,&view,kui_log,kui_cancelled);
-    bool released=!mounted || f_mount(NULL,"0:",0)==FR_OK;
-    kui_sd_disconnect();
+    bool released=!kui_storage_session_close(&card);
     /* Recovery may load an older bank or ROOT. Compare the actual bank,
      * since two kits can share a GUI and a damaged unused slot sets fallback. */
     if(result==KUI_UPDATE_BOOT_CHAIN && released && !kui_cancelled() &&
@@ -4496,9 +4590,21 @@ static void *worker(void *unused) {
         }
         else {
             if(action == 1) kui_disc_probe();
-            if(action == 2 && kui_sd_connect()) {
-                kui_storage_probe(kui_log, kui_cancelled);
-                kui_sd_disconnect();
+            if(action == 2) {
+#ifdef KUI_SD_RUNTIME
+                struct kui_storage_session card={0};
+                const char *problem=kui_storage_session_open(&card,true);
+                if(!problem) {
+                    kui_storage_probe(kui_log,kui_cancelled);
+                    problem=kui_storage_session_close(&card);
+                }
+                if(problem) kui_log("Storage probe failed: %s",problem);
+#else
+                if(kui_sd_connect()) {
+                    kui_storage_probe(kui_log,kui_cancelled);
+                    kui_sd_disconnect();
+                }
+#endif
             }
             if(action == 3) save_report("manual","see operation log",false);
 #ifdef KUI_SD_RUNTIME
@@ -5303,7 +5409,8 @@ static void *worker(void *unused) {
         }
 #ifdef KUI_SD_RUNTIME
 #if KUI_SCI2_RIPPER
-        if(kui_sci2_storage_blocked()) {
+        /* A healthy held browser session is not a release fault. */
+        if(kui_sci2_storage_faulted()) {
             if(!report_blocked) report_unavailable();
         } else
 #endif
@@ -6046,7 +6153,8 @@ static void update_boot_start(void) {
      * device avoids AUTO's extra probe mount/unmount before our own mount. */
     kui_sd_set_params(kui_storage_selected(),true);
     uint64_t connect_started=timer_ms_gettime64();
-    bool connected=kui_sd_connect();
+    struct kui_storage_session card={0};
+    bool connected=!kui_storage_session_open_media(&card,true);
     uint64_t connected_at=timer_ms_gettime64();
     bool mounted=connected && kui_mount(&fs,kui_log);
     uint64_t mounted_at=timer_ms_gettime64();
@@ -6079,8 +6187,7 @@ static void update_boot_start(void) {
     if(mounted && (kui_update_handoff_empty(handoff.wire,sizeof(handoff.wire),NULL) ||
        result!=KUI_UPDATE_BOOT_PINNED))
         update_boot_timing_save(connected_at,mounted_at,selected_at,started,connect_started,result);
-    bool released=!mounted || f_mount(NULL,"0:",0)==FR_OK;
-    kui_sd_disconnect();
+    bool released=!kui_storage_session_close(&card);
     kui_log("Updater startup: report/release=%llu ms total=%llu ms",
         (unsigned long long)(timer_ms_gettime64()-selected_at),
         (unsigned long long)(timer_ms_gettime64()-started));

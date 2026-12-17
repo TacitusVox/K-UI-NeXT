@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/games_storage.h"
 #include "platform.h"
+#include "storage_session.h"
 #include "kui/media.h"
 #include "kui/hash.h"
 #include "kui/storage.h"
@@ -18,6 +19,7 @@
 
 /* The mounted work area must outlive each job while the session is open. */
 static FATFS fs;
+static struct kui_storage_session local;
 static bool open_session,held;
 static unsigned jobs;
 static uint64_t mount_serial;
@@ -63,13 +65,19 @@ bool kui_games_scan_faulted(void) {
 
 bool kui_games_scan_begin(kui_log_fn log) {
     if(scan_bus.owned || scan_bus.problem) return false;
+    /* A held browser mount may itself own SCI2. End it before asking
+     * the network gate to acquire the card, even on explicit refresh. */
+    if(!kui_games_storage_release()) {
+        scan_bus.problem="Cannot release browsing storage";
+        return false;
+    }
     if(kui_sci2_storage_blocked()) {
         scan_bus.problem="SCI2 storage blocked";
         return false;
     }
     if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_cd_audio_owns_drive() ||
        kui_disc_reset_required() || kui_disc_read_pending(NULL)) return true;
-    if(!kui_games_storage_release() || !kui_sd_connect()) {
+    if(!kui_sd_connect()) {
         scan_bus.problem="Cannot prepare SCI storage";
         return false;
     }
@@ -169,8 +177,7 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
      * when a remount after a media error fails. Every other job disconnects
      * after its unmount, so a cleared session starts again from a new connect. */
     if(open_session && fs.fs_type) return KUI_GAMES_STORAGE_OK;
-    if(open_session) kui_games_storage_lookup_discard();
-    open_session=false;
+    if(open_session && !kui_games_storage_release()) return KUI_GAMES_STORAGE_NO_MOUNT;
 #if KUI_SCI2_NETWORK_GUI
     if(scan_bus.owned) {
         if(!kui_mount(&fs,log)) {
@@ -180,8 +187,17 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     } else
 #endif
     {
-        if(!kui_sd_connect()) return KUI_GAMES_STORAGE_NO_CARD;
-        if(!kui_mount(&fs,log)) {kui_sd_disconnect();return KUI_GAMES_STORAGE_NO_MOUNT;}
+        /* Browsing caches and update downloads can write. Keep this same
+         * checked mount across menu reads, including music and previews. */
+        const char *problem=kui_storage_session_open_media(&local,true);
+        if(problem) {
+            if(log) log("Menu storage: %s",problem);
+            return KUI_GAMES_STORAGE_NO_CARD;
+        }
+        if(!kui_mount(&fs,log)) {
+            (void)kui_storage_session_close(&local);
+            return KUI_GAMES_STORAGE_NO_MOUNT;
+        }
     }
     if(++mount_serial==0)++mount_serial;
     open_session=true;
@@ -191,18 +207,17 @@ bool kui_games_storage_release(void) {
     kui_games_storage_lookup_discard();
     if(!open_session) return true;
     open_session=false;
-    bool ok=f_mount(NULL,"0:",0)==FR_OK;
 #if KUI_SCI2_NETWORK_GUI
     if(scan_bus.owned) {
+        bool ok=f_mount(NULL,"0:",0)==FR_OK;
         if(!ok)scan_bus.failed=true;
         return ok;
     }
 #endif
-    kui_sd_disconnect();
-    return ok;
+    return !kui_storage_session_close(&local);
 }
 enum kui_games_storage_result kui_games_storage_refresh(kui_log_fn log) {
-    if(open_session && fs.fs_type && !kui_games_storage_release())return KUI_GAMES_STORAGE_NO_MOUNT;
+    if(open_session && !kui_games_storage_release())return KUI_GAMES_STORAGE_NO_MOUNT;
     open_session=false;
     return kui_games_storage_open(log);
 }
