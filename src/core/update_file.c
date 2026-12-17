@@ -300,12 +300,12 @@ static bool recoverable_bank_error(enum kui_update_result r) {
     return r==KUI_UPDATE_NOT_FOUND || r==KUI_UPDATE_FORMAT || r==KUI_UPDATE_CHECKSUM ||
         r==KUI_UPDATE_COHORT || r==KUI_UPDATE_RUNTIME || r==KUI_UPDATE_STALE || r==KUI_UPDATE_ENGINE;
 }
-/* A damaged completed bank is never a writable destination. FULL delivery
- * bytes can repair its content through a separate deterministic instance.
- * Nonempty interrupted instances are retained too; a retry advances to the
- * next free instance and reuses any already verified matching completion. */
+/* snapshot_prepare has already checked the effective receipt and every
+ * retained source for a partial package. Only the resulting materialized
+ * snapshot can be repaired here, never the partial package in isolation.
+ * Preserve damaged banks and use the same deterministic alternatives as FULL. */
 static enum kui_update_result snapshot_target(struct kui_update_package *snapshot,
-    const struct kui_update_activation *active,struct kui_update_package *other,bool allow_repair,bool *complete,
+    const struct kui_update_activation *active,struct kui_update_package *other,bool incoming_full,bool *complete,
     struct kui_app_status *s,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress,
     struct kui_update_review_problem *issue) {
     char canonical[13],effective[13]={0};uint8_t effective_hash[32]={0};memcpy(canonical,snapshot->build,13u);
@@ -317,14 +317,19 @@ static enum kui_update_result snapshot_target(struct kui_update_package *snapsho
         if(record==KUI_UPDATE_IO || record==KUI_UPDATE_CANCELLED)return record;
         retained_valid[i]=record==KUI_UPDATE_OK;
     }
-    bool full=allow_repair;*complete=false;
-    if(!full && effective[0] && strcmp(effective,canonical)) {
+    bool failed_effective=false;*complete=false;
+    if(!incoming_full && known<0)return KUI_UPDATE_IO;
+    if(!incoming_full && effective[0] && strcmp(effective,canonical)) {
         enum kui_update_result found=receipt_read_diagnose(effective,other,cancel,issue);
         if(!found && snapshot_same(snapshot,other)) {
             review_problem(issue,"verify effective bank",effective,-1);
             enum kui_update_result verified=kui_update_bank_verify(effective,other,s,log,cancel,progress);
-            if(verified)return verified;
-            memcpy(snapshot->build,effective,13u);*complete=true;return KUI_UPDATE_OK;
+            if(!verified) {
+                if(!snapshot_same(snapshot,other))return KUI_UPDATE_STALE;
+                memcpy(snapshot->build,effective,13u);*complete=true;return KUI_UPDATE_OK;
+            }
+            if(!recoverable_bank_error(verified))return verified;
+            failed_effective=true;
         }
         if(found && !recoverable_bank_error(found))return found;
     }
@@ -338,13 +343,17 @@ static enum kui_update_result snapshot_target(struct kui_update_package *snapsho
             kui_sha256_update(&hash,index,sizeof(index));kui_sha256_digest(&hash,identity);kui_hex(identity,32u,hex);
             memcpy(snapshot->build,hex,12u);snapshot->build[12]=0;
         }
+        if(failed_effective && !strcmp(effective,snapshot->build))continue;
         enum kui_update_result found=receipt_read_diagnose(snapshot->build,other,cancel,issue);
         if(!found) {
-            if(!snapshot_same(snapshot,other)) {if(full)continue;return KUI_UPDATE_STALE;}
+            if(!snapshot_same(snapshot,other)) {if(incoming_full || attempt)continue;return KUI_UPDATE_STALE;}
             review_problem(issue,"verify target bank",snapshot->build,-1);
             enum kui_update_result verified=kui_update_bank_verify(snapshot->build,other,s,log,cancel,progress);
-            if(!verified) {*complete=true;return KUI_UPDATE_OK;}
-            if(!full || !recoverable_bank_error(verified))return verified;
+            if(!verified) {
+                if(!snapshot_same(snapshot,other))return KUI_UPDATE_STALE;
+                *complete=true;return KUI_UPDATE_OK;
+            }
+            if(!recoverable_bank_error(verified))return verified;
             continue;
         }
         if(!recoverable_bank_error(found))return found;
@@ -352,16 +361,23 @@ static enum kui_update_result snapshot_target(struct kui_update_package *snapsho
             (effective[0] && !strcmp(effective,snapshot->build));
         for(unsigned i=0;i<2u;i++)if(retained_valid[i] &&
             (!strcmp(retained[i].selected,snapshot->build) || !strcmp(retained[i].previous,snapshot->build)))protected=true;
-        if(protected) {if(full)continue;return KUI_UPDATE_PROTECTED;}
+        if(protected)continue;
         char directory_path[160];FILINFO info;
         snprintf(directory_path,sizeof(directory_path),KUI_UPDATE_SYSTEM "/%s",snapshot->build);
         FRESULT stat=f_stat(directory_path,&info);
-        if(stat==FR_OK && !(info.fattrib&AM_DIR)) {if(full)continue;return KUI_UPDATE_PROTECTED;}
+        if(stat==FR_OK && !(info.fattrib&AM_DIR)) {if(incoming_full || attempt)continue;return KUI_UPDATE_PROTECTED;}
         if(stat!=FR_OK && stat!=FR_NO_FILE && stat!=FR_NO_PATH) {review_problem(issue,"stat target directory",directory_path,stat);return KUI_UPDATE_IO;}
-        if(full && stat==FR_OK) {
-            /* Missing/bad receipts cannot prove that an old bank was never
-             * complete. Preserve every nonempty candidate, including failed
-             * repair instances. An empty directory is safe to reuse. */
+        if(!incoming_full && !attempt && found!=KUI_UPDATE_NOT_FOUND) {
+            /* A cut between creating and writing package.bin can leave an
+             * empty file. Reclaim only that unreferenced staging case. */
+            char receipt[160];snprintf(receipt,sizeof(receipt),KUI_UPDATE_SYSTEM "/%s/package.bin",snapshot->build);
+            FRESULT check=f_stat(receipt,&info);
+            if(check!=FR_OK) {review_problem(issue,"stat partial receipt",receipt,check);return KUI_UPDATE_IO;}
+            if(info.fsize || (info.fattrib&AM_DIR))continue;
+        }
+        if((incoming_full || attempt) && stat==FR_OK) {
+            /* Preserve nonempty FULL targets and interrupted recovery
+             * instances. An empty directory is safe to reuse. */
             DIR directory;FILINFO member;
             FRESULT opened=f_opendir(&directory,directory_path);
             if(opened!=FR_OK) {review_problem(issue,"open target directory",directory_path,opened);return KUI_UPDATE_IO;}
@@ -649,12 +665,12 @@ static enum kui_update_result review_contents(const struct kui_update_package *i
 }
 static enum kui_update_result review_bank_plan(const struct kui_update_package *p,
     struct kui_update_package *snapshot,struct kui_update_package *bank,const struct kui_update_activation *active,
-    bool allow_repair,bool *already_selected,uint64_t *needed,uint64_t *available,kui_cancel_fn cancel,
+    bool incoming_full,bool *already_selected,uint64_t *needed,uint64_t *available,kui_cancel_fn cancel,
     struct kui_update_review_problem *issue) {
     enum kui_update_result r;
     if(snapshot) {
         review_problem(issue,"inspect target bank",snapshot->build,-1);
-        bool complete=false;r=snapshot_target(snapshot,active,bank,allow_repair,&complete,NULL,NULL,cancel,NULL,issue);
+        bool complete=false;r=snapshot_target(snapshot,active,bank,incoming_full,&complete,NULL,NULL,cancel,NULL,issue);
         if(!r && !complete)r=quota(snapshot,needed,available,issue);
         if(r || !complete)return r;
         if(!snapshot_same(snapshot,bank))r=KUI_UPDATE_STALE;
@@ -702,7 +718,7 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
     if(!needed || !available)return KUI_UPDATE_ARGUMENT;
     *needed=*available=0u;
     if(!p || (kui_update_package_version(p)!=2u && !kui_update_package_find(p,"runtime.kui")))return KUI_UPDATE_ARGUMENT;
-    bool allow_repair=(p->flags&KUI_UPDATE_FULL)!=0u;
+    bool incoming_full=(p->flags&KUI_UPDATE_FULL)!=0u;
     struct kui_update_activation a;unsigned slot;
     enum kui_update_result r=kui_update_activation_for_update(&a,&slot,cancel);
     if(r)return r;
@@ -723,7 +739,7 @@ enum kui_update_result kui_update_plan_review_diagnose(const struct kui_update_p
         if(r) {free(sources);free(snapshot);free(bank);return r;}
         p=snapshot;
     }
-    r=review_bank_plan(p,snapshot,bank,&a,allow_repair,already_selected,needed,available,cancel,issue);
+    r=review_bank_plan(p,snapshot,bank,&a,incoming_full,already_selected,needed,available,cancel,issue);
     /* Comparing old software is for the display only. A read error invalidates the
      * current media session. Finish all required reads before the
      * comparison; the GUI disconnects after review and checks the card,

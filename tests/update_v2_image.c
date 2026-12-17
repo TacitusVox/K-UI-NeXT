@@ -171,6 +171,106 @@ static void unchanged(const uint8_t *root,const uint8_t *root_module,const uint8
 static void old_or_new(const char *old,const char *new_id) {
     struct kui_update_activation a=latest();CHECK(!strcmp(a.selected,old) || !strcmp(a.selected,new_id));verify(a.selected);
 }
+static void use_effective(const struct kui_update_activation *running) {
+    clear_faults();effective_mode=1;
+    if(running) {
+        memcpy(effective_bank,running->selected,sizeof(effective_bank));
+        memcpy(effective_hash,running->manifest_sha256,sizeof(effective_hash));
+    }
+}
+/* Engine 3, identical to the test delivery shape: a GUI and reader with
+ * distinct IDs, inherited ROOT roles, shared user files and no FULL flag. */
+static void partial_repair_cases(const uint8_t *saved,const struct kui_update_pin *delta_pin,
+    const uint8_t *reader,const uint8_t *root_module,const uint8_t *user,size_t user_bytes) {
+    const char *role="apps/games/cdda.kui";
+    uint8_t *root=runtime("999999999999",8u,true,true),*gui=runtime("777777777777",9u,true,true);
+    runtime_engine(root,3u);runtime_engine(gui,3u);
+    struct fixture pair={0};
+    add(&pair,"runtime.kui",KUI_UPDATE_SELF_KUI,"777777777777",gui,64u+BODY);
+    add(&pair,role,KUI_UPDATE_SELF_KUI,"444444444444",reader,64u+BODY);
+    pair.package.flags=KUI_UPDATE_REQUIRES_ENGINE3;seal(&pair,"dede77777777",2u);
+    reset(saved);boot_minimum=3u;file_write(KUI_RUNTIME_PATH,root,64u+BODY);file_write(BAD,pair.wire,pair.bytes);
+    struct kui_update_pin pin;struct kui_update_package package;
+    CHECK(inspect(BAD,&package)==KUI_UPDATE_OK);kui_update_package_pin(&package,&pin);
+    use_effective(NULL);CHECK(install(BAD,&pin)==KUI_UPDATE_OK);
+    struct kui_update_activation original=latest();
+    char path[160],missing[160];
+    CHECK(kui_update_bank_path(original.selected,"runtime.kui",path,sizeof(path)));
+    CHECK(kui_update_bank_path(original.selected,role,missing,sizeof(missing)));
+    use_effective(&original);strcpy(read_failure,missing);
+    CHECK(install(BAD,&pin)==KUI_UPDATE_IO && !writes);
+    /* Both on-disk members of the bank running in RAM are bad. A corrupt
+     * retained GUI must not be replaced silently from the healthy ROOT. */
+    file_write(path,"bad gui",7u);CHECK(f_unlink(missing)==FR_OK);
+    use_effective(&original);CHECK(install(READER,delta_pin)==KUI_UPDATE_CHECKSUM && !writes);
+    review(&pair,false);CHECK(changes.replaced==1u && changes.added==1u);
+    low_space=true;CHECK(install(BAD,&pin)==KUI_UPDATE_SPACE && !writes);
+    uint8_t *damaged=malloc(disk_bytes);CHECK(damaged);memcpy(damaged,disk,disk_bytes);
+    use_effective(&original);CHECK(install(BAD,&pin)==KUI_UPDATE_OK);
+    unsigned repair_writes=writes,repair_syncs=syncs;
+    struct kui_update_activation first=latest();
+    CHECK(strcmp(first.selected,original.selected) && !strcmp(first.previous,original.selected));
+    CHECK(!memcmp(first.manifest_sha256,original.manifest_sha256,32u));
+    CHECK(kui_update_bank_verify(first.selected,&package,NULL,logger,cancel,NULL)==KUI_UPDATE_OK);
+    CHECK(package.flags==KUI_UPDATE_REQUIRES_ENGINE3 && package.count==2u);
+    bank_equal(first.selected,"runtime.kui",gui,64u+BODY);bank_equal(first.selected,role,reader,64u+BODY);
+    equal(path,"bad gui",7u);absent(missing);unchanged(root,root_module,user,user_bytes);
+    /* Pending restart, running alternate, or cold ROOT all recognize the
+     * same verified result. No extra bank or activation writes. */
+    use_effective(&original);review(&pair,true);CHECK(install(BAD,&pin)==KUI_UPDATE_OK && !writes);
+    use_effective(&first);review(&pair,true);CHECK(install(BAD,&pin)==KUI_UPDATE_OK && !writes);
+    use_effective(NULL);review(&pair,true);CHECK(install(BAD,&pin)==KUI_UPDATE_OK && !writes);
+    char damaged_alternate[160];
+    CHECK(kui_update_bank_path(first.selected,role,damaged_alternate,sizeof(damaged_alternate)));
+    file_write(damaged_alternate,"bad reader",10u);
+    use_effective(&first);review(&pair,false);CHECK(install(BAD,&pin)==KUI_UPDATE_OK);
+    struct kui_update_activation second=latest();
+    CHECK(strcmp(second.selected,first.selected) && strcmp(second.selected,original.selected));
+    verify(second.selected);equal(damaged_alternate,"bad reader",10u);equal(path,"bad gui",7u);
+    char receipt[160];snprintf(receipt,sizeof(receipt),KUI_UPDATE_SYSTEM "/%s/package.bin",second.selected);
+    file_write(receipt,"broken",6u);
+    use_effective(&second);CHECK(install(BAD,&pin)==KUI_UPDATE_FORMAT && !writes);
+    /* Now a cold ROOT supplies a known base. The referenced broken receipt
+     * remains untouched while a new, independently checked bank is made. */
+    use_effective(NULL);CHECK(install(BAD,&pin)==KUI_UPDATE_OK);
+    CHECK(strcmp(latest().selected,second.selected));verify(latest().selected);equal(receipt,"broken",6u);
+    /* The original is no longer in either activation record. A nonempty
+     * malformed receipt still disqualifies it as a writable destination. */
+    snprintf(receipt,sizeof(receipt),KUI_UPDATE_SYSTEM "/%s/package.bin",original.selected);
+    file_write(receipt,"malformed",9u);use_effective(NULL);
+    CHECK(install(BAD,&pin)==KUI_UPDATE_OK && !writes);equal(receipt,"malformed",9u);
+    char recovery_dir[160];snprintf(recovery_dir,sizeof(recovery_dir),KUI_UPDATE_SYSTEM "/%s",first.selected);
+    unsigned refused=0u;
+    for(unsigned kind=0;kind<3u;kind++) {
+        unsigned limit=kind==1u?repair_syncs:repair_writes;
+        for(unsigned cut=0;cut<=limit;cut++) {
+            reset(damaged);use_effective(&original);
+            if(kind==0u)fail_write=(int)cut;else if(kind==1u)fail_sync=(int)cut;else cancel_after=(int)cut;
+            enum kui_update_result r=install(BAD,&pin);
+            CHECK(r==KUI_UPDATE_OK || r==KUI_UPDATE_CANCELLED || r==KUI_UPDATE_IO);
+            clear_faults();unmount_volume();mount_volume();struct kui_update_activation now=latest();
+            CHECK(!strcmp(now.selected,original.selected) || !strcmp(now.selected,first.selected));
+            if(!strcmp(now.selected,first.selected))verify(now.selected);
+            /* A cut inside an exFAT directory entry set can leave FatFs
+             * unable even to stat the new directory. Never turn that
+             * filesystem error into permission to write another bank. */
+            FILINFO info;bool torn=f_stat(recovery_dir,&info)==FR_INT_ERR;
+            use_effective(NULL);enum kui_update_result retry=install(BAD,&pin);now=latest();
+            if(torn) {
+                CHECK(fs.fs_type==FS_EXFAT && kind==0u && r==KUI_UPDATE_IO && ++refused==1u);
+                CHECK(retry==KUI_UPDATE_IO && !writes && !syncs && !strcmp(now.selected,original.selected));
+                printf("exFAT write cut %u: FatFs FR_INT_ERR on new directory, retry refused without writes\n",cut);
+            } else {
+                CHECK(retry==KUI_UPDATE_OK && strcmp(now.selected,original.selected));
+                CHECK(!memcmp(now.manifest_sha256,first.manifest_sha256,32u));verify(now.selected);
+            }
+            equal(path,"bad gui",7u);absent(missing);unchanged(root,root_module,user,user_bytes);
+        }
+    }
+    printf("PASS paired partial repair: %u write cuts, %u sync cuts, %u cancellation cuts; preserved damaged banks, checked retries and effective sources\n",
+        repair_writes+1u,repair_syncs+1u,repair_writes+1u);
+    boot_minimum=0u;reset(saved);free(pair.wire);free(damaged);free(gui);free(root);
+}
 static void full_repair_cases(const uint8_t *saved,const struct fixture *full,const struct kui_update_pin *pin,
     const char *old,const uint8_t *root,const uint8_t *root_module,const uint8_t *user,size_t user_bytes,
     uint8_t *raw,size_t raw_bytes) {
@@ -575,6 +675,7 @@ int main(int argc,char **argv) {
         changed(KUI_UPDATE_CHANGE_REMOVE,"apps/games/root.kui") && changed(KUI_UPDATE_CHANGE_ADD,"apps/music/player.kui"));
     CHECK(install(READER,&delta_pin)==KUI_UPDATE_OK);CHECK(!strcmp(latest().selected,delta_bank) && !latest().previous[0]);
     bank_equal(delta_bank,"runtime.kui",gui,64u+BODY);bank_equal(delta_bank,"apps/music/player.kui",music,64u+BODY);fallback_mode(delta_bank,true);
+    partial_repair_cases(saved,&delta_pin,reader,root_module,user,sizeof(user));
     full_repair_cases(saved,&full,&full_pin,full_bank,root,root_module,user,sizeof(user),raw,sizeof(raw));
     activation_recovery_cases(saved,&full,&full_pin,full_bank,root,root_module,user,sizeof(user));
     conflict_recovery_cases(saved,&full,&full_pin,full_bank);

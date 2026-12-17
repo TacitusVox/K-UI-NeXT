@@ -345,11 +345,12 @@ static void browse_without_selection(void) {
     CHECK(view.status.complete && !view.status.passed && view.status.errors && !view.ready &&
         !view.selection_known && writes==before && !mounted && !paused && pauses==resumes);
 }
-static void expect_helper(const char *expected) {
-    FIL file;UINT got=0u;char data[64]={0};CHECK(f_open(&file,HELPER,FA_READ)==FR_OK);
+static void expect_helper_path(const char *path,const char *expected) {
+    FIL file;UINT got=0u;char data[64]={0};CHECK(f_open(&file,path,FA_READ)==FR_OK);
     CHECK(f_read(&file,data,sizeof(data)-1u,&got)==FR_OK && got==strlen(expected) && !memcmp(data,expected,got));
     CHECK(f_close(&file)==FR_OK);
 }
+static void expect_helper(const char *expected) {expect_helper_path(HELPER,expected);}
 static void restart_selected(void) {
     mount_volume();struct kui_runtime_image image={0};
     CHECK(kui_update_boot_reload(KUI_BUILD_ID,KUI_STORAGE_SCI,&image,&update_boot_view,kui_log,kui_cancelled)==KUI_UPDATE_BOOT_CHAIN);
@@ -581,9 +582,16 @@ int main(int argc,char **argv) {
      * payload. A cached hash or bank ID alone cannot establish an exact repeat. */
     char selected_helper[160];CHECK(kui_update_bank_path(a_bank,"apps/games/flow-helper.bin",selected_helper,sizeof(selected_helper)));
     mount_volume();file_write(selected_helper,"tEst A helper",13u);release_volume();
-    input=request(KUI_SHELL_UPDATE_CHECK,A_PATH);before=writes;update_work(&input,&view);
-    CHECK(view.status.complete && !view.status.passed && !view.ready && !view.already_installed && view.status.errors && writes==before);
-    mount_volume();file_write(selected_helper,"test A helper",13u);release_volume();check_repeat(A_PATH,false);
+    before=writes;review=check_package(A_PATH);
+    CHECK(review.required_bytes && review.changes && review.changes->known && review.changes->replaced==1u && writes==before);
+    view=install_review(&review);CHECK(strcmp(view.selected,a_bank) && !strcmp(view.previous,a_bank));
+    /* The old bank is still damaged and cannot be chosen by Previous.
+     * The supplied replacement has its own verified instance. */
+    strcpy(a_bank,view.selected);check_repeat(A_PATH,true);
+    input=request(KUI_SHELL_UPDATE_PREVIOUS,NULL);before=writes;update_work(&input,&view);
+    CHECK(!view.status.passed && !view.ready && view.status.errors && writes==before);
+    restart_selected();check_repeat(A_PATH,false);
+    mount_volume();expect_helper("test A helper");expect_helper_path(selected_helper,"tEst A helper");release_volume();
     review=check_package(B_PATH);view=install_review(&review);CHECK(strcmp(view.selected,a_bank));restart_selected();
     mount_volume();expect_helper("test B helper");release_volume();shared_records(3u);
     /* No space needed for an old verified bank still does not mean selected. */
