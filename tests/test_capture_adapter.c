@@ -3,6 +3,7 @@
  * A rejected destination/preference load must never reach the drive or engine;
  * outcome details must come from this operation, not an earlier successful one. */
 #include "platform.h"
+#include "storage_session.h"
 #if KUI_SCI2_RIPPER
 #include "sci2_gate.h"
 #endif
@@ -129,6 +130,20 @@ bool kui_plan_tracks(const struct kui_toc sessions[2],struct kui_capture_plan *o
 bool kui_sd_connect(void) {note('S');return fake.connect_ok;}
 unsigned kui_storage_active(void) {return fake.storage;}
 void kui_sd_disconnect(void) {note('U');}
+#if KUI_SCI2_STORAGE_GUI
+const char *kui_storage_session_open(struct kui_storage_session *card,bool writable) {
+    assert(!card->connected && !writable);
+    card->connected=kui_sd_connect();
+    return card->connected?NULL:"SD card unavailable";
+}
+const char *kui_storage_session_close(struct kui_storage_session *card) {
+    assert(card->connected);
+    bool ok=f_mount(NULL,"0:",0)==FR_OK;
+    kui_sd_disconnect();
+    card->connected=false;
+    return ok && !fake.fail_sci2_close?NULL:"local card release failed";
+}
+#endif
 #if KUI_SCI2_RIPPER
 bool kui_disc_read_pending(void *ctx) {(void)ctx;return fake.dma_pending;}
 void kui_sci2_schedule(void (*step)(void *,uint32_t),void *arg) {
@@ -394,6 +409,13 @@ static void remote_requests(void) {
     assert(kui_capture_start_target(KUI_CAPTURE_NEW,"123456abcdef","/Games",NULL,NULL,
         false,true,false)==KUI_CAPTURE_FAILED);
     assert(!strcmp(fake.order,"OTDPSMuU") && !fake.engine_calls);
+#if KUI_SCI2_STORAGE_GUI
+    reset();fake.storage=KUI_STORAGE_SCI;fake.fail_sci2_close=true;
+    assert(kui_capture_start_target(KUI_CAPTURE_NEW,"123456abcdef","/Games",NULL,NULL,
+        false,true,false)==KUI_CAPTURE_FAILED);
+    assert(!strcmp(fake.order,"OTDPSMuU") && !fake.engine_calls);
+    assert(strstr(fake.log,"local card release failed"));
+#endif
     /* A stop is safe to report only after the PC has confirmed cleanup. */
     for(unsigned failure=0;failure<2;++failure) {
         reset();fake.result=KUI_CAPTURE_STOPPED;

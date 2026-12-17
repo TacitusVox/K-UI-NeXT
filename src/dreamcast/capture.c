@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "platform.h"
 #include "capture_dma.h"
+#include "storage_session.h"
 #if KUI_SCI2_RIPPER
 #include "sci2_gate.h"
 #include "sci2_session.h"
@@ -33,18 +34,23 @@ static struct kui_capture_network *open_pc_volume(void) {
     struct kui_network_rip_config config={0};
     char problem[128]={0};
     FATFS fs;
-    if(!kui_sd_connect()) return NULL;
+    struct kui_storage_session card={0};
+    const char *fault=kui_storage_session_open(&card,false);
+    if(fault) {
+        kui_log("PC destination refused: %s",fault);
+        return NULL;
+    }
     bool ok=kui_mount(&fs,kui_log) && kui_capture_network_config_load(&config,problem);
-    if(f_mount(NULL,"0:",0)!=FR_OK) ok=false;
-    kui_sd_disconnect();
+    fault=kui_storage_session_close(&card);
     struct kui_capture_network *remote=NULL;
-    if(ok && !kui_cancelled()) {
+    if(ok && !fault && !kui_cancelled()) {
         const struct kui_net_ports ports={.w5500=kui_w5500_console_port(),
             .wifi=kui_wifi_console_port(),.bba=kui_bba_console_port()};
         remote=kui_capture_network_start(&ports,&config,kui_log,kui_cancelled,NULL,problem);
     }
     clear_network_config(&config);
-    if(!remote && !kui_cancelled())
+    if(fault) kui_log("PC destination refused: %s",fault);
+    else if(!remote && !kui_cancelled())
         kui_log("PC destination refused: %s",problem[0]?problem:"local configuration unavailable");
     return remote;
 }
