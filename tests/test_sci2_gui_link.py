@@ -24,6 +24,8 @@ def main():
     assert "Renesas / SuperH SH" in header
     required = {"kui_sci2_discover", "kui_sci2_check_card", "kui_sci_audit_copy",
                 "kui_sci_audit_idle", "kui_disc_region_menu_load", "kui_disc_region_load"}
+    required.update({"kui_sci2_native_open", "kui_sci2_native_close", "kui_sci2_native_finish_test",
+                     "kui_sci_native_route", "kui_sci2_guard_vmu_writes"})
     missing = required - symbols(elf)
     assert not missing, missing
     direct = {"kui_sd_connect", "kui_sd_disconnect"}
@@ -37,6 +39,17 @@ def main():
             assert direct <= refs, app
         else:
             assert not direct & refs, app
+    storage = symbols(BUILD / "dc/src/dreamcast/storage_session.o", undefined=True)
+    native = symbols(BUILD / "dc/src/dreamcast/sci2_native.o", undefined=True)
+    legacy = {"kui_sd_connect", "kui_sci2_legacy_open", "kui_sci2_local_open", "kui_sci2_capture_close"}
+    assert not legacy & (storage | native)
+    assert {"kui_sci2_native_open", "kui_sci2_native_finish_test", "kui_sci2_native_close",
+            "kui_sci_native_route"} <= storage
+    assert {"kui_sci2_discover", "kui_sci2_native_stream", "kui_sci2_native_enable_write"} <= native
+    for app in ("vmu", "vmu_import"):
+        refs = symbols(BUILD / "dc/src/apps" / (app + ".o"), undefined=True)
+        assert {"kui_sci2_guard_vmu_writes", "kui_sci2_card_identity"} <= refs, app
+        assert not direct & refs, app
     main_refs = symbols(BUILD / "dc/main-runtime.o", undefined=True)
     assert {"kui_disc_region_menu_load", "kui_sci2_check_card", "kui_sci_audit_copy"} <= main_refs
     print("PASS SH-4 distribution GUI, menu routes, launch isolation and SCI2 diagnostic")

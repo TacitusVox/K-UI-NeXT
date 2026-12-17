@@ -22,4 +22,22 @@ void kui_sci_audit_copy(struct kui_sci_audit *out);
  * optical drive separately before starting independent discovery. */
 bool kui_sci_audit_idle(void);
 
+#if KUI_SCI2_NATIVE_GUI
+/* Shared GUI only. A connected result owns an ordinary SCIF or IDE card.
+ * Native means SCI2 must probe SCI, never the old SD adapter. */
+enum kui_sci_route {
+    KUI_SCI_ROUTE_REFUSED, KUI_SCI_ROUTE_NATIVE, KUI_SCI_ROUTE_CONNECTED
+};
+enum kui_sci_route kui_sci_native_route(void);
+/* Reserve SCI pins as soon as an SD card responds. Only a checked volume
+ * may latch an AUTO selection. Explicit benchmark rows never change it. */
+void kui_sci_native_detected(void);
+void kui_sci_native_select(void);
+/* Unpinned AUTO only, after a clean no-card result on SCI. */
+bool kui_sci_native_try_ide(void);
+/* Mirror each native session's first I/O failure into worker totals. */
+struct kui_storage_errors;
+void kui_sci_native_error(const struct kui_storage_errors *error);
+#endif
+
 #endif

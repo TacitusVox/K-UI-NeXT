@@ -949,6 +949,9 @@ static bool commit_shared(struct operation *s) {
     if(!work || !entries || !plans) {free(work);free(entries);free(plans);return fail(s,"Not enough memory to prepare imported cards");}
     counts();struct kui_vmu_game_card_choice choice={0};
     bool ok=kui_games_storage_open(s->log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(ok && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(!ok) fail(s,"Cannot open the SD card for the import");
     if(ok) ok=same_storage(s,true);
     struct kui_vmu_game_candidates_storage storage;candidates_storage(&storage);
@@ -1122,6 +1125,9 @@ static bool commit_import(struct operation *s) {
         free(work);free(entries);free(plans);free(image);return fail(s,"Not enough memory to prepare separate game cards");
     }
     bool ok=kui_games_storage_open(s->log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(ok && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(!ok) fail(s,"Cannot open the SD card for the import");
     if(ok) ok=same_storage(s,true);
     struct kui_vmu_game_candidates_storage storage;candidates_storage(&storage);

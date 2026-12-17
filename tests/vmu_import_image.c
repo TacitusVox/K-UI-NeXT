@@ -6,6 +6,10 @@
 #include "kui/media.h"
 #include "kui/storage.h"
 #include "kui/vmu_read_bounded.h"
+#if KUI_SCI2_STORAGE_GUI
+#include "kui/vmu_backing.h"
+#include "storage_session.h"
+#endif
 #include <dc/maple.h>
 #include <dc/vmufs.h>
 #include <assert.h>
@@ -23,12 +27,74 @@ static void put32(uint8_t *p,uint32_t n){for(unsigned i=0;i<4;i++)p[i]=(uint8_t)
 static unsigned crc(const uint8_t *p,size_t n){unsigned state=0;for(size_t i=0;i<n;i++){state^=(unsigned)p[i]<<8;for(unsigned j=0;j<8;j++)state=((state<<1)^((state&32768)?0x1021:0))&65535;}return state;}
 static uint64_t blocks(void *ctx){(void)ctx;return image_blocks;}
 static int rd(void *ctx,uint32_t block,size_t n,uint8_t *out){(void)ctx;++reads;if(inject_reads&&is("media-fail"))return -1;return fseeko(image,(off_t)block*512,SEEK_SET)||fread(out,512,n,image)!=n?-1:0;}
-static int wr(void *ctx,uint32_t block,size_t n,const uint8_t *data){(void)ctx;assert(!preview_only);++writes;return fseeko(image,(off_t)block*512,SEEK_SET)||fwrite(data,512,n,image)!=n?-1:0;}
+#if KUI_SCI2_NATIVE_GUI
+static bool guarded;
+#endif
+static int wr(void *ctx,uint32_t block,size_t n,const uint8_t *data){
+    (void)ctx;assert(!preview_only);
+#if KUI_SCI2_NATIVE_GUI
+    if(connects && !is("other-storage")) assert(guarded);
+#endif
+    ++writes;return fseeko(image,(off_t)block*512,SEEK_SET)||fwrite(data,512,n,image)!=n?-1:0;
+}
 static int sync_image(void *ctx){(void)ctx;return fflush(image)||fsync(fileno(image))?-1:0;}
 static const struct kui_media_ops media={NULL,blocks,rd,wr,sync_image};
 void kui_sd_set_params(unsigned transport,bool check){assert(transport==KUI_STORAGE_AUTO&&check);}
 bool kui_sd_connect(void){++connects;kui_media_set(&media);return true;}
 void kui_sd_disconnect(void){assert(connects);--connects;}
+#if KUI_SCI2_STORAGE_GUI
+/* Keep identical bytes in the image during every identity test. A matching
+ * source digest alone must not authorize writes on a replacement card. */
+static bool writable;
+static unsigned opens;
+#if KUI_SCI2_NATIVE_GUI
+void kui_sci2_guard_vmu_writes(void) {
+    assert(writable && connects==1 && !guarded && !is("other-storage") && !is("card-link"));
+    guarded=true;
+}
+#endif
+const char *kui_storage_session_open(struct kui_storage_session *s,bool write) {
+    assert(!connects && !s->connected);
+    ++opens;
+    writable=write;
+    s->sci2=!(write && is("card-link")) && !is("other-storage");
+    s->connected=true;
+    ++connects;kui_media_set(&media);
+    return NULL;
+}
+const char *kui_storage_session_close(struct kui_storage_session *s) {
+    if(!s->connected) return NULL;
+    assert(connects==1 && f_mount(NULL,"0:",0)==FR_OK);
+#if KUI_SCI2_NATIVE_GUI
+    assert(guarded==(s->sci2 && writable));
+    guarded=false;
+#endif
+    --connects;
+    *s=(struct kui_storage_session){0};
+    if(is(writable?"release-commit":"release-preview")) return "SD release failed";
+    return NULL;
+}
+bool kui_sci2_active(void) {return connects && !(writable && is("card-inactive"));}
+bool kui_sd_card_identity(struct kui_vmu_sd_identity *id) {
+    (void)id;assert(!"Inactive SCI2 session must not invoke the legacy driver");return false;
+}
+bool kui_sci2_card_identity(struct kui_vmu_sd_identity *id) {
+    assert(connects==1 && !is("other-storage"));
+    if(is(writable?"card-unreadable":"preview-unreadable")) return false;
+    *id=(struct kui_vmu_sd_identity){.sectors=image_blocks,.high_capacity=true,.cid={0x55}};
+    if(writable && is("card-cid")) id->cid[15]^=1u;
+    if(writable && is("card-capacity")) ++id->sectors;
+    if(writable && is("card-address")) id->high_capacity=false;
+    return true;
+}
+const struct kui_volume *__real_kui_media_volume(void);
+const struct kui_volume *__wrap_kui_media_volume(void) {
+    static struct kui_volume volume;
+    volume=*__real_kui_media_volume();
+    if(writable && is("card-volume")) --volume.count;
+    return &volume;
+}
+#endif
 maple_device_t *maple_enum_dev(int port,int unit){++vmucalls;assert(restore_phase&&port==0&&unit==1);return &device;}
 int vmufs_mutex_lock(void){assert(restore_phase);return 0;}
 int vmufs_mutex_unlock(void){assert(restore_phase);return 0;}
@@ -99,15 +165,18 @@ int main(int argc,char **argv){
     inject_reads=is("media-fail");cancel_during=is("cancel-during");
     kui_vmu_import_run(path,is("no-preview"),&out,is("qualified")?NULL:logline,cancel,NULL);assert(!vmucalls&&!writes&&!connects);
     bool bad=is("bad-crc")||is("long-name")||is("missing-companion")||is("no-preview")||is("unsafe")||is("other-drive")||is("media-fail")||is("cancel-before")||is("cancel-during");
+    bad=bad || is("release-preview") || is("preview-unreadable");
     assert(out.status.passed==!bad);assert(out.import_ready==!bad);
     if(!bad&&!preview_only){
         if(is("source-change")||is("vmi-change")){assert(kui_mount(&fs,logline));change(is("vmi-change")?selected:selected);source_digest(before);assert(f_mount(NULL,"0:",0)==FR_OK);}
         const char *commit_path=is("path-change")?"/imports/OTHER.vms":path;
         writes=0;kui_vmu_import_run(commit_path,true,&out,logline,cancel,NULL);assert(!vmucalls&&!connects&&!out.import_ready);
-        bool changed=is("source-change")||is("vmi-change")||is("path-change");
+        bool changed=is("source-change")||is("vmi-change")||is("path-change")||!strncmp(mode,"card-",5);
         bool damaged=!strncmp(mode,"final-",6);
-        assert(out.status.passed==(!changed&&!damaged));
-        if(damaged){
+        assert(out.status.passed==(!changed&&!damaged&&!is("release-commit")));
+        if(is("release-commit")) {
+            assert(writes && out.status.errors && !out.backup_path[0]);
+        }else if(damaged){
             assert(sidecar_changed&&writes&&out.status.errors&&!out.backup_path[0]);
             writes=0;kui_vmu_import_run(path,true,&out,logline,cancel,NULL);
             assert(!out.status.passed&&!writes&&!vmucalls&&!connects);
@@ -118,6 +187,15 @@ int main(int argc,char **argv){
             vmucalls=0;kui_vmu_import_run(path,true,&out,logline,cancel,NULL);assert(!out.status.passed);
         }
     }
+#if KUI_SCI2_STORAGE_GUI
+    if(!strncmp(mode,"card-",5) || !strncmp(mode,"release-",8) || is("preview-unreadable")) {
+        assert(out.status.errors && !out.status.stopped && !out.import_ready && !out.backup_path[0]);
+        assert(opens==(bad?1u:2u));
+        unsigned before_retry=opens;
+        writes=0;kui_vmu_import_run(path,true,&out,logline,cancel,NULL);
+        assert(!out.status.passed && out.status.errors && !vmucalls && !writes && !connects && opens==before_retry);
+    }
+#endif
     inject_reads=false;kui_media_set(&media);assert(kui_mount(&fs,logline));source_digest(after);assert(!memcmp(before,after,32));
 done:
     assert(f_mount(NULL,"0:",0)==FR_OK);assert(fclose(image)==0);printf("PASS VMU import %s\n",mode);return 0;

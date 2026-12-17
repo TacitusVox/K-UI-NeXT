@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "sci2_session.h"
 #include "sci2_gate.h"
+#if KUI_SCI2_NATIVE_GUI
+#include "sci_audit.h"
+#include "sci2_native.h"
+#endif
 #include "platform.h"
 #include "kui/media.h"
 #if KUI_SCI2_STORAGE_GUI
@@ -40,9 +44,11 @@ static struct {
 #if KUI_SCI2_STORAGE_GUI
     struct kui_storage_errors errors;
     uint64_t audio_wait_us;
-    /* A diagnostic discovery keeps its own pin until close. It never
-     * replaces the capture gate's reference or confers write permission. */
+    /* Independent sessions own their pin. The capture gate is separate. */
     struct kui_vmu_sd_identity discovered;
+#endif
+#if KUI_SCI2_NATIVE_GUI
+    bool guard_vmu_writes;
 #endif
     bool active, failed, writable, stream;
 } session;
@@ -139,6 +145,9 @@ static int fail(const char *operation, enum sci2_result result, uint32_t lba, si
         else if(result==SCI2_CRC) { e->crc_errors=1; e->last_result=KUI_STORAGE_ERROR_CRC; }
         else if(result==SCI2_TOKEN) { e->rejected_errors=1; e->last_result=KUI_STORAGE_ERROR_REJECTED; }
         else { e->io_errors=1; e->last_result=KUI_STORAGE_ERROR_IO; }
+#if KUI_SCI2_NATIVE_GUI
+        if(!kui_sci2_expected_card()) kui_sci_native_error(e);
+#endif
     }
 #endif
     note_bus_fault(operation, result);
@@ -223,6 +232,14 @@ static int write_blocks(void *ctx, uint32_t lba, size_t count, const uint8_t *sr
     (void)ctx;
     if (!usable() || !session.writable || !drive_usable()) return -1;
     if (count > UINT32_MAX / 512u) return fail("write", SCI2_RANGE, lba, count);
+#if KUI_SCI2_NATIVE_GUI
+    /* A settings or backup file may have spent time being prepared after
+     * qualification. Check the live card again at the first actual write. */
+    if(session.discovered.sectors && (session.guard_vmu_writes || !session.writes.calls)) {
+        struct kui_vmu_sd_identity id;
+        if(!kui_sci2_card_identity(&id)) return -1;
+    }
+#endif
     uint64_t start = enter_transfer(&session.writes);
     enum sci2_result rc = sci2_write(&session.writer, &session.card, lba, (uint32_t)count, src);
     uint32_t us = (uint32_t)(timer_us_gettime64() - start);
@@ -267,7 +284,23 @@ static void report(const char *operation, const struct totals *t) {
 bool kui_sci2_close(void) {
     if (!session.active) return false;
     kui_media_set(NULL);
-    if (usable() && session.writable) (void)sync_card(NULL);
+#if KUI_SCI2_NATIVE_GUI
+    /* No more card commands after a mismatch or failed unmount, even if
+     * promotion provisionally attached TX before the final extent check. */
+    if(session.discovered.sectors && (kui_sci2_storage_faulted() || kui_disc_read_pending(NULL)))
+        session.failed=true;
+#endif
+    if (usable() && session.writable) {
+        if(sync_card(NULL)) session.failed=true;
+#if KUI_SCI2_NATIVE_GUI
+        /* Confirmation follows the final sync. Never report a saved backup
+         * if the card vanished or changed while finishing the write. */
+        if(usable() && session.discovered.sectors) {
+            struct kui_vmu_sd_identity id;
+            if(!kui_sci2_card_identity(&id)) session.failed=true;
+        }
+#endif
+    }
     if (!sci2_sh4_close(&session.port) || session.port.poisoned || session.card.poisoned)
         quarantined = true;
     session.active = false;
@@ -303,6 +336,21 @@ bool kui_sci2_close(void) {
     return !quarantined && !session.failed;
 }
 
+static void install_writer(struct kui_media_ops media) {
+    /* Prepare the next frame during TX, release DMA before polling. */
+    session.writable = true;
+    session.port.isolated_tx = true;
+    session.writer.tables = &session.reader;
+    session.writer.frame = sci2_sh4_tx_frame;
+    session.writer.prepare = sci2_sh4_tx_prepare;
+    session.writer.finish = sci2_sh4_tx_finish;
+    session.writer.pipeline = true;
+    session.writer.poll = sci2_sh4_tx_poll;
+    media.write = write_blocks;
+    media.sync = sync_card;
+    kui_media_set(&media);
+}
+
 static bool open_device(bool writable, bool stream, unsigned burst,
                         const struct kui_vmu_sd_identity *id) {
     if (session.active || quarantined || (writable && !id)) return false;
@@ -325,6 +373,9 @@ static bool open_device(bool writable, bool stream, unsigned burst,
         fail("init", rc, 0, 0);
         goto reject;
     }
+#if KUI_SCI2_NATIVE_GUI
+    if(!id) kui_sci_native_detected();
+#endif
     struct kui_vmu_sd_identity actual;
     if (!read_identity(&actual, id)) {
         kui_sci2_note_failure("SCI2 card ID check");
@@ -338,18 +389,7 @@ static bool open_device(bool writable, bool stream, unsigned burst,
     struct kui_media_ops media = {.blocks = capacity, .read = read_blocks};
     if (stream) session.card.recovery = &session.recovery;
     if (writable) {
-        /* Prepare the next frame during TX, release DMA before polling. */
-        session.writable = true;
-        session.port.isolated_tx = true;
-        session.writer.tables = &session.reader;
-        session.writer.frame = sci2_sh4_tx_frame;
-        session.writer.prepare = sci2_sh4_tx_prepare;
-        session.writer.finish = sci2_sh4_tx_finish;
-        session.writer.pipeline = true;
-        session.writer.poll = sci2_sh4_tx_poll;
-        media.write = write_blocks;
-        media.sync = sync_card;
-        kui_media_set(&media);
+        install_writer(media);
     } else {
         /* The protected FatFs view takes an explicit partition. Apply the
          * same volume discovery as a normal writable disk_initialize. */
@@ -419,6 +459,31 @@ bool kui_sci2_discover(struct kui_vmu_sd_identity *out) {
     *out = session.discovered;
     return true;
 }
+
+#if KUI_SCI2_NATIVE_GUI
+/* Both passes start with a protected disk, fresh controller state and CID.
+ * The second pass uses the same stream implementation as the real job. */
+bool kui_sci2_native_stream(const struct kui_vmu_sd_identity *id,bool media) {
+    if(!id || !id->sectors || kui_sci2_storage_blocked() || kui_sci2_expected_card() ||
+       kui_disc_reset_required() || kui_disc_read_pending(NULL)) return false;
+    if(!open_device(false,true,media?FTP_RX_BLOCKS:BURST,id)) return false;
+    session.discovered=*id;
+    return true;
+}
+
+void kui_sci2_guard_vmu_writes(void) {
+    if(session.active && session.writable && session.discovered.sectors)
+        session.guard_vmu_writes=true;
+}
+
+bool kui_sci2_native_enable_write(void) {
+    if(!usable() || !session.stream || session.writable || !session.discovered.sectors ||
+       kui_sci2_storage_faulted() || kui_disc_reset_required() || kui_disc_read_pending(NULL))
+        return false;
+    install_writer((struct kui_media_ops){.blocks=capacity,.read=read_blocks});
+    return true;
+}
+#endif
 
 bool kui_sci2_media_session(bool writable,uint64_t expected_blocks) {
     return open_session(writable,true,expected_blocks,FTP_RX_BLOCKS);

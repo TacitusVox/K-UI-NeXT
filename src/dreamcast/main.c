@@ -1373,8 +1373,6 @@ static void storage_test_operation(unsigned action) {
              * has already finished; do not lose its outcome to a latched B. */
             if(result.id && !kui_storage_test_save(&result,kui_log))
                 kui_log("Storage test result could not be saved; keep the results screen.");
-            kui_log("Storage test %u: %s; result %s",(unsigned)result.id,
-                kui_storage_test_outcome_name(result.outcome),result.saved?"saved":"not saved");
         }
         bool baseline_ok=true;
         if(action==67) baseline_ok=kui_storage_test_set_baseline(storage_baseline_pending,kui_log);
@@ -1386,8 +1384,13 @@ static void storage_test_operation(unsigned action) {
     }
 finished:
     if(problem) {
+        /* Even a verified history write is provisional until the card
+         * releases cleanly. Never offer rows from an unconfirmed mount. */
+        history=(struct kui_storage_test_history){0};
         snprintf(history.message,sizeof(history.message),"%s",problem);
         if(action==65) {
+            result.saved=false;
+            result.path[0]=0; /* Show the release error in place of an unconfirmed path. */
             result.outcome=KUI_STORAGE_TEST_FAILED;
             if(!result.failure_phase[0])
                 snprintf(result.failure_phase,sizeof(result.failure_phase),"%s",phase);
@@ -1398,6 +1401,8 @@ finished:
 #if KUI_SCI2_RIPPER
     if(kui_sci2_storage_blocked()) resume_music=false;
 #endif
+    if(action==65) kui_log("Storage test %u: %s; result %s",(unsigned)result.id,
+        kui_storage_test_outcome_name(result.outcome),result.saved?"saved":"not saved");
     if(resume_music) kui_music_resume();
     mutex_lock(&lock);
     if(action==65) {storage_test_result=result;++storage_test_generation;}
@@ -1824,9 +1829,23 @@ static void sci2_check_operation(void) {
             KUI_SCI2_CHECK_SECTORS,(unsigned long)r.crc);
     snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Check only    SCI writes %lu",
         (unsigned long)(after.writes-before.writes));
+#if KUI_SCI2_NATIVE_GUI
+    /* Repeating the comparison must not look like an ordinary menu job
+     * used the old driver. Keep the unadjusted totals in the log. */
+    static uint32_t check_opens,check_reads;
+    check_opens+=after.opens-before.opens;
+    check_reads+=after.reads-before.reads;
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Outside checks    SCI opens %lu",
+        (unsigned long)(after.opens-check_opens));
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"SCI reads %lu    SCI writes %lu",
+        (unsigned long)(after.reads-check_reads),(unsigned long)after.writes);
+    kui_log("SCI incl. checks: opens %lu reads %lu writes %lu",
+        (unsigned long)after.opens,(unsigned long)after.reads,(unsigned long)after.writes);
+#else
     snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Since boot    SCI opens %lu",(unsigned long)after.opens);
     snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"SCI reads %lu    SCI writes %lu",
         (unsigned long)after.reads,(unsigned long)after.writes);
+#endif
     kui_log("Card check: %s",out.message);
     for(unsigned i=0;i<out.line_count;i++) kui_log("%s",out.lines[i]);
     mutex_lock(&lock);sci2_check_status=out;mutex_unlock(&lock);
@@ -3429,7 +3448,14 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
     if(kui_cancelled() && !out->status.passed && !out->status.errors)out->status.stopped=true;
     if(!out->status.passed && !out->status.stopped && !out->status.errors)out->status.errors=1u;
     if(!out->status.passed) {out->ready=false;update_reviewed.ready=false;}
-    if(paused_music) {kui_music_resume();publish_music();}
+    if(paused_music) {
+#if KUI_SCI2_STORAGE_GUI
+        /* A failed handback can leave the DMA or SD bus quarantined. */
+        if(!kui_sci2_storage_faulted())
+#endif
+            kui_music_resume();
+        publish_music();
+    }
 }
 static bool games_action_invalidates(unsigned action) {
     /* Read-only identity, music, directory and metadata jobs retain discovery.
@@ -3814,6 +3840,9 @@ static void vmu_virtual_delete_work(bool commit) {
     }
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     if(kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK) {
+#if KUI_SCI2_NATIVE_GUI
+        if(commit && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
         const struct kui_shell_vmu_delete_request *r=&vmu_virtual_request_pending;
         struct kui_vmu_game_candidates_storage storage;
         bool pin=vmu_virtual_storage_pin(&storage);

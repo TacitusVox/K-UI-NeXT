@@ -18,7 +18,7 @@
 #include "kui/vmu_description.h"
 #include "kui/japanese_text.h"
 #include "platform.h"
-#include "storage_session.h"
+#include "vmu_sd_pin.h"
 #include <dc/maple.h>
 #include <dc/maple/vmu.h>
 #include <dc/vmufs.h>
@@ -70,6 +70,7 @@ static struct {
     char path[KUI_VMU_BACKUP_PATH_CAP];
     maple_device_t *device;
     uint32_t fingerprint,proof_crc;
+    struct vmu_sd_pin sd;
     unsigned slot;
 } restore_preview;
 static struct {
@@ -110,7 +111,13 @@ struct vmu_volume {
 static bool vmu_volume_open(struct session *s,struct vmu_volume *v,bool writable) {
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     const char *problem=kui_storage_session_open(&v->storage,writable);
-    if(problem) return fail(s,problem);
+    if(problem) {
+        if(kui_storage_session_stopped(problem) && cancelled(s)) return false;
+        return fail(s,problem);
+    }
+#if KUI_SCI2_NATIVE_GUI
+    if(writable && v->storage.sci2) kui_sci2_guard_vmu_writes();
+#endif
     if(!kui_mount(&v->fs,s->log)) return fail(s,"Cannot mount SD card for VMU Manager");
     return !cancelled(s);
 }
@@ -1081,6 +1088,9 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     if(!s.device || !s.device->valid || !(s.device->info.functions&MAPLE_FUNC_MEMCARD)) {fail(&s,"No VMU in the selected destination slot");goto done;}
     out->present=true;
     if(!vmu_volume_open(&s,&volume,commit)) goto done;
+    if(!vmu_sd_check(&restore_preview.sd,&volume.storage,!commit)) {
+        fail(&s,"Backup card changed or unreadable. Preview the restore again.");goto done;
+    }
     if(!load_metadata(&s,path,entry,proof)) goto done;
     size_t length=le32(proof+8);data=malloc(length);snap=malloc(sizeof(*snap));check=malloc(sizeof(*check));
     if(!data || !snap || !check) {fail(&s,"Not enough RAM for VMU restore verification");goto done;}
@@ -1202,7 +1212,12 @@ bool kui_vmu_import_publish(const uint8_t entry[32],const uint8_t *data,size_t l
 
 /* Raw VMD tools operate on our own documented byte layout, never on a VMU.
  * A full-image CRC pins the viewed file until the user explicitly refreshes. */
-static struct {char path[KUI_VMU_BACKUP_PATH_CAP];uint32_t crc;bool valid;} image_listed;
+static struct {
+    char path[KUI_VMU_BACKUP_PATH_CAP];
+    struct vmu_sd_pin sd;
+    uint32_t crc;
+    bool valid;
+} image_listed;
 static bool image_read(struct session *s,const char *path,uint8_t *data,bool compare) {
     if(kui_vmu_library_path(path)) {
         uint8_t *check=compare?malloc(IMAGE_BYTES):data;
@@ -1334,6 +1349,10 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
     }
     if(cancelled(&s)) goto done;
     if(!vmu_volume_open(&s,&volume,action!=0)) goto done;
+    if(!vmu_sd_check(&image_listed.sd,&volume.storage,!action)) {
+        image_listed.valid=false;
+        fail(&s,"Image card changed or unreadable. Browse the image again.");goto done;
+    }
     data=malloc(IMAGE_BYTES);snap=malloc(sizeof(*snap));
     if(!data || !snap) {fail(&s,"Not enough RAM for VMD image");goto done;}
     status(&s,"Reading and checking read-only VMD image...");
@@ -1677,6 +1696,15 @@ static bool bulk_verify_archives(struct session *s,const char *folder,const stru
     }
     return true;
 }
+/* Each SCI2 destination commit requires a checked SD release first.
+ * Reopen only when another metadata snapshot or the final marker is due.
+ * Never continue this batch on a newly inserted card. */
+static bool bulk_reopen(struct session *s,struct vmu_volume *volume,struct vmu_sd_pin *pin) {
+    if(!pin->sci2) return true;
+    if(cancelled(s) || !vmu_volume_open(s,volume,true)) return false;
+    return vmu_sd_check(pin,&volume->storage,false) ||
+           fail(s,"Backup SD card changed or unreadable. Copy stopped.");
+}
 void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool commit,
     struct kui_vmu_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     if(!out) return;
@@ -1738,7 +1766,11 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
        memcmp(crc,copy_all_preview.payload_crc,sizeof(crc))) {
         fail(&source,"Source, destination or save bytes changed since preview; preview again");goto done;
     }
+    struct vmu_sd_pin sd={0};
     if(!vmu_volume_open(&source,&volume,true)) goto done;
+    if(!vmu_sd_check(&sd,&volume.storage,true)) {
+        fail(&source,"Cannot verify backup SD card. Copy stopped.");goto done;
+    }
     if(!new_folder(&source,folder)) goto done;
     size_t at=0;
     for(unsigned i=0;i<snap->count;i++) {
@@ -1762,11 +1794,13 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
         status(&source,"Copy all: %u/%u verified; preparing save %u...",out->bulk_completed,out->bulk_total,i+1);
         if(cancelled(&source) || !check_snapshot(&source,snap,check) || !check_snapshot(&target,destination,check)) goto done;
         if(!fits_destination(&target,destination,entry)) goto done;
+        if(i && !bulk_reopen(&source,&volume,&sd)) goto done;
         snprintf(metadata,sizeof(metadata),"%s/before-copy-%03u-destination.bin",folder,i+1);
         if(!save_file(&target,metadata,(const uint8_t *)destination,2*BLOCK_BYTES+destination->directory_blocks*BLOCK_BYTES)) goto done;
         char bundle[KUI_VMU_BACKUP_PATH_CAP];
         if(!bulk_bundle_path(&source,folder,entry,i,bundle) ||
            !verify_bundle(&source,bundle,entry,data+at,crc[i]) ||
+           (sd.sci2 && !vmu_volume_close(&source,&volume)) ||
            !copy_source_matches(&source,snap,check,entry,data+at,crc[i])) goto done;
         strcpy(out->backup_path,bundle);
         if(!restore_write(&target,destination,check,entry,data+at,&out->bulk_unverified)) goto done;
@@ -1782,7 +1816,8 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
     char marker[KUI_DEST_PATH_CAP];snprintf(marker,sizeof(marker),"%s/complete.txt",folder);
     /* Publishing the last SD file may affect earlier entries. Keep the
      * verified destination count, but do not promise a usable archive. */
-    if(!save_file(&target,marker,note,sizeof(note)-1) ||
+    if(!bulk_reopen(&source,&volume,&sd) ||
+       !save_file(&target,marker,note,sizeof(note)-1) ||
        !bulk_verify_archives(&source,folder,snap,data,crc)) goto done;
     status(&source,"Copied all %u saves to %c%u; every byte verified",out->bulk_total,'A'+target.port,target.unit);ok=true;
 done:

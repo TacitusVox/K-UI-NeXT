@@ -41,3 +41,57 @@ bool kui_sci_audit_idle(void) {
 #endif
     return !connected && !kui_sci_sd_healthy() && !kui_sci_sd_faulted();
 }
+
+#if KUI_SCI2_NATIVE_GUI
+/* The adapter owns the persistent transport selection and the boot marker.
+ * Reuse them here without claiming a legacy connection or changing sd.c.
+ * Only the filesystem worker may route a shared GUI session. */
+static bool probing_sci;
+
+enum kui_sci_route kui_sci_native_route(void) {
+    probing_sci=false;
+    if(!kui_sci_audit_idle() || kui_sci2_storage_blocked()) return KUI_SCI_ROUTE_REFUSED;
+    unsigned target=requested==KUI_STORAGE_AUTO?selected:requested;
+    if(target==KUI_STORAGE_SCI) return KUI_SCI_ROUTE_NATIVE;
+    if(target==KUI_STORAGE_SCIF || target==KUI_STORAGE_IDE)
+        return kui_sd_connect()?KUI_SCI_ROUTE_CONNECTED:KUI_SCI_ROUTE_REFUSED;
+
+    /* No boot device hint. Keep the normal SCIF -> SCI -> IDE/CF order.
+     * The middle step belongs to SCI2, so never use legacy AUTO here. */
+    if(open_volume(NULL,KUI_STORAGE_SCIF)) {
+        selected=KUI_STORAGE_SCIF;
+        return KUI_SCI_ROUTE_CONNECTED;
+    }
+    probing_sci=true;
+    return KUI_SCI_ROUTE_NATIVE;
+}
+
+void kui_sci_native_detected(void) {
+    probing_sci=false;
+    sci_detected=true;
+    active=KUI_STORAGE_SCI;
+}
+
+void kui_sci_native_select(void) {
+    if(requested==KUI_STORAGE_AUTO && selected==KUI_STORAGE_AUTO &&
+       sci_detected && active==KUI_STORAGE_SCI) selected=KUI_STORAGE_SCI;
+}
+
+bool kui_sci_native_try_ide(void) {
+    if(!probing_sci) return false;
+    probing_sci=false;
+    if(sci_detected || requested!=KUI_STORAGE_AUTO || selected!=KUI_STORAGE_AUTO ||
+       !kui_sci_audit_idle() || kui_sci2_storage_blocked() || kui_cancelled()) return false;
+    if(!open_volume(NULL,KUI_STORAGE_IDE)) return false;
+    selected=KUI_STORAGE_IDE;
+    return true;
+}
+
+void kui_sci_native_error(const struct kui_storage_errors *error) {
+    if(!error || !error->total) return;
+    /* Native sessions already enforce first failure. Do not associate
+     * stale legacy command/response bytes with a new SCI2 error. */
+    (void)failed(error->last_operation,error->last_result,KUI_STORAGE_SCI,
+                 error->last_lba,error->last_count,false);
+}
+#endif

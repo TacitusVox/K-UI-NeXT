@@ -23,6 +23,12 @@
 static unsigned checks,captures,inspects,imports,assigns,visiting;
 static unsigned fail_import,fail_assign,scan_mode,cancel_after,cancel_calls;
 static bool mounted,capture_error,capture_stopped;
+#if KUI_SCI2_NATIVE_GUI
+static bool guarded;
+#define REQUIRE_WRITE_GUARD() CHECK(mounted && guarded)
+#else
+#define REQUIRE_WRITE_GUARD() ((void)0)
+#endif
 static unsigned automatic_fixture,excluded_publications;
 static unsigned cid=1;
 static struct kui_volume volume={2048,65536,true};
@@ -48,13 +54,26 @@ static void log_line(const char *format,...) {(void)format;}
 bool kui_clock_now(struct kui_datetime *out) {memset(out,0,sizeof(*out));return false;}
 bool kui_clock_to_seconds(const struct kui_datetime *in,int64_t *out) {(void)in;*out=0;return false;}
 enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {(void)log;mounted=true;return KUI_GAMES_STORAGE_OK;}
-bool kui_games_storage_release(void) {CHECK(!visiting);mounted=false;return true;}
+bool kui_games_storage_release(void) {
+#if KUI_SCI2_NATIVE_GUI
+    guarded=false;
+#endif
+    CHECK(!visiting);mounted=false;return true;
+}
 void kui_games_storage_hold(bool hold) {(void)hold;}
 const struct kui_volume *kui_media_volume(void) {return &volume;}
 bool kui_sd_vmu_profile_identity(struct kui_vmu_sd_identity *out) {
     CHECK(mounted);memset(out,0,sizeof(*out));out->cid[0]=(uint8_t)cid;
     out->sectors=131072;out->high_capacity=true;return true;
 }
+#if KUI_SCI2_NATIVE_GUI
+bool kui_sci2_active(void) {return mounted;}
+void kui_sci2_guard_vmu_writes(void) {CHECK(mounted);guarded=true;}
+bool kui_sci2_card_identity(struct kui_vmu_sd_identity *out) {return kui_sd_vmu_profile_identity(out);}
+bool kui_sd_card_identity(struct kui_vmu_sd_identity *out) {
+    (void)out;CHECK(false);return false;
+}
+#endif
 /* This unit fixture models a card without previously remembered choices.
  * Production wizard logic still decides when lookup/learning is allowed;
  * actual durable records and failure recovery belong to the filesystem tests. */
@@ -65,11 +84,13 @@ int kui_vmu_match_memory_load(const struct kui_vmu_import_plan *plan,
 }
 int kui_vmu_match_memory_remember(const struct kui_vmu_import_plan *plan,
     const struct kui_vmu_import_match_group *group,const struct kui_vmu_match_memory_target *target) {
+    REQUIRE_WRITE_GUARD();
     CHECK(mounted && plan && group && target && target->product[0] && target->title[0]);
     ++memory_publications;return KUI_VMU_MATCH_MEMORY_OK;
 }
 int kui_vmu_match_memory_forget(const struct kui_vmu_import_plan *plan,
     const struct kui_vmu_import_match_group *group) {
+    REQUIRE_WRITE_GUARD();
     CHECK(mounted && plan && group);++memory_publications;return KUI_VMU_MATCH_MEMORY_OK;
 }
 bool kui_vmu_library_path(const char *path) {
@@ -217,6 +238,7 @@ static int memory_read(void *context,uint16_t block,void *out) {
 }
 int kui_vmu_collection_publish(const void *image,size_t bytes,const char *label,
     struct kui_vmu_collection_card *out,kui_log_fn log,kui_cancel_fn cancel) {
+    REQUIRE_WRITE_GUARD();
     (void)log;(void)cancel;CHECK(mounted && bytes==KUI_VMU_IMAGE_BYTES);
     ++archive_calls;memset(out,0,sizeof(*out));
     if(archive_calls==fail_archive && !late_archive_failure) return KUI_VMU_COLLECTION_IO;
@@ -284,6 +306,7 @@ int kui_vmu_game_candidates_preflight_confirmed(const struct kui_vmu_game_candid
 int kui_vmu_game_card_import_publish(const void *image,size_t bytes,const uint8_t salt[16],
     struct kui_vmu_game_card_work *work,struct kui_vmu_game_card_choice *choice,uint8_t identity[16],
     kui_log_fn log,kui_cancel_fn cancel) {
+    REQUIRE_WRITE_GUARD();
     (void)salt;(void)work;(void)log;(void)cancel;CHECK(mounted && bytes==131072);
     CHECK(imports<64);struct kui_vmu_image_workspace image_work;
     struct kui_vmu_image_io io={(void *)image,memory_read,NULL,NULL};
@@ -306,6 +329,7 @@ int kui_vmu_game_card_import_publish_excluding(const void *image,size_t bytes,co
 }
 int kui_vmu_game_card_assignments_apply(const struct kui_vmu_game_assignment *entries,size_t count,
     struct kui_vmu_game_card_work *work,struct kui_vmu_game_card_choice *choice,kui_log_fn log,kui_cancel_fn cancel) {
+    REQUIRE_WRITE_GUARD();
     (void)work;(void)log;(void)cancel;CHECK(mounted);++assigns;
     if(target_changed) {strcpy(choice->problem,"assigned p0042 is missing or its identity changed");return KUI_VMU_GAME_CARD_FAILED;}
     if(fail_assign) {--fail_assign;strcpy(choice->problem,"Injected assignment failure");return KUI_VMU_GAME_CARD_FAILED;}
@@ -331,6 +355,7 @@ int kui_vmu_game_candidates_apply_selected(const struct kui_vmu_game_assignment 
     ++selected_applies;return kui_vmu_game_candidates_apply(entries,count,storage,log,cancel);
 }
 int kui_vmu_library_rename(const char *path,const char *name,const uint8_t identity[16],kui_log_fn log,kui_cancel_fn cancel) {
+    REQUIRE_WRITE_GUARD();
     (void)log;(void)cancel;CHECK(mounted && strlen(name)>0 && strlen(name)<=48);
     unsigned pair=0;CHECK(sscanf(path,"0:/KUI/vmu-test/p%04u/card.vmd",&pair)==1);
     CHECK(pair>1 && pair<64 && identity[0]==pair);++label_calls;

@@ -31,7 +31,9 @@ with tempfile.TemporaryDirectory(prefix="kui-vmu-wizard-") as work:
                "src/core/vmu_image.c", "src/core/vmu_image_pack.c",
                "src/core/vmu_image_subset.c", "src/core/vmu_import_plan.c", "src/core/vmu_import_match.c", "src/core/hash.c", "src/core/vmu_game_card.c", "src/core/vmu_game_assign.c",
                "src/core/data.c", "src/core/retail_image.c")
-    subprocess.run([*compiler, *flags, "-Wl,--gc-sections", *sources, str(fingerprint), "-o", str(output)],
-                   cwd=ROOT, check=True)
-    subprocess.run([str(output)], check=True,
-                   env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1"))
+    for mode in (0, 1):
+        routing = [f"-DKUI_SCI2_STORAGE_GUI={mode}", f"-DKUI_SCI2_NATIVE_GUI={mode}"]
+        subprocess.run([*compiler, *flags, *routing, "-Wl,--gc-sections", *sources, str(fingerprint),
+                        "-o", str(output)], cwd=ROOT, check=True)
+        subprocess.run([str(output)], check=True,
+                       env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1"))

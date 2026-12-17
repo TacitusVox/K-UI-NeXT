@@ -130,6 +130,11 @@ static void log_line(const char *format,...) {
             assert(f_unlink("0:/KUI/backups/vmu/A1-0002/001_SAVE00.vms")==FR_OK);injected=true;
         }
     }
+    if(strstr(line,"VMU COPY ALL staged")) {
+        /* Prove all bundles exist before closing the volume for Maple I/O. */
+        for(unsigned i=0;i<3;i++) verify_save(i);
+        bulk_staging_checked=true;
+    }
     if(strstr(line,"VMU delete backup=") || strstr(line,"VMU copy backup=")) managed_staged=true;
     if(!injected && managed_staged && is("delete-route-change")) {
         devices[active].port=1;injected=true;
@@ -336,10 +341,7 @@ static void claim_block(unsigned block) {
 /* Transport fault model plus upstream FAT/directory publish boundaries. */
 int vmu_block_write(maple_device_t *device,uint16_t block,const uint8_t *data) {
     assert(locks==1 && block<200);
-    if(fault && !strncmp(fault,"bulk-",5) && !vmu_writes) {
-        for(unsigned i=0;i<3;i++) verify_save(i);
-        bulk_staging_checked=true;
-    }
+    if(fault && !strncmp(fault,"bulk-",5)) assert(bulk_staging_checked);
     ++vmu_writes;uint8_t (*storage)[512]=device_card(device);
     if(device!=&devices[destination_active]) ++source_vmu_writes;
     if((is("restore-write-fail") || is("copy-write-fail") || is("bulk-write-fail") || (is("bulk-write-fail-after-one") && reported_done>=1024))) {injected=true;return -1;}

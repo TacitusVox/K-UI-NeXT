@@ -55,6 +55,10 @@ endif
 
 # Only the SD GUI opts in. Its bench adapter is a separate object because
 # the diagnostic CD links the original adapter from the same source file.
+KUI_SCI2_NATIVE_GUI ?= 1
+ifneq ($(filter 0 1,$(KUI_SCI2_NATIVE_GUI)),$(KUI_SCI2_NATIVE_GUI))
+$(error KUI_SCI2_NATIVE_GUI must be 0 or 1)
+endif
 KUI_SCI2_STORAGE_GUI ?= 1
 ifneq ($(filter 0 1,$(KUI_SCI2_STORAGE_GUI)),$(KUI_SCI2_STORAGE_GUI))
 $(error KUI_SCI2_STORAGE_GUI must be 0 or 1)
@@ -68,7 +72,7 @@ STORAGE_GUI_CALLERS := build/dc/sci2-core/capture.o \
     build/dc/src/dreamcast/sci2_gate.o build/dc/src/dreamcast/sci2_session.o
 build/dc/sci2-storage.config: force-gui-scan-config
 	@mkdir -p $(@D)
-	@printf '%s\n' '$(KUI_SCI2_RIPPER) $(KUI_SCI2_STORAGE_GUI)' > $@.new
+	@printf '%s\n' '$(KUI_SCI2_RIPPER) $(KUI_SCI2_STORAGE_GUI) $(KUI_SCI2_NATIVE_GUI)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 ifeq ($(KUI_SCI2_RIPPER)$(KUI_SCI2_STORAGE_GUI),11)
 RUNTIME_OBJECTS += build/dc/src/dreamcast/storage_session.o build/dc/src/dreamcast/sci2_check.o
@@ -84,6 +88,12 @@ STORAGE_GUI_CALLERS += build/dc/bench-runtime.o
 build/dc/bench-runtime.o: src/dreamcast/bench.c
 	@mkdir -p $(@D)
 	kos-cc -std=c11 -Wall -Wextra -Werror -MMD -MP $(CPPFLAGS) -c $< -o $@
+ifeq ($(KUI_SCI2_NATIVE_GUI),1)
+RUNTIME_OBJECTS += build/dc/src/dreamcast/sci2_native.o
+STORAGE_GUI_CALLERS += build/dc/src/dreamcast/sci2_native.o
+build/dc/src/dreamcast/sci2_native.o: CPPFLAGS += -DKUI_SCI2_RIPPER=1 -Os
+$(STORAGE_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_NATIVE_GUI=1
+endif
 $(STORAGE_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_STORAGE_GUI=1
 endif
 $(STORAGE_GUI_CALLERS): build/dc/sci2-storage.config config/gui-scan-storage.mk

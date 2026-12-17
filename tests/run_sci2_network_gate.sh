@@ -22,7 +22,7 @@ ${CC:-cc} -std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic \
     -fsanitize=address,undefined -fno-omit-frame-pointer \
     -Itests/storage_stubs -Itests/stubs -Itests/apps_stubs -Iinclude -I.deps/fatfs/source \
     -Ifirmware/kui-wifi/components/kwlink/include \
-    -DKUI_VMU_GAME_CARDS=1 -DKUI_SCI2_RIPPER=1 -DKUI_SCI2_STORAGE_GUI=1 \
+    -DKUI_VMU_GAME_CARDS=1 -DKUI_SCI2_RIPPER=1 -DKUI_SCI2_STORAGE_GUI=1 -DKUI_SCI2_NATIVE_GUI=1 \
     src/dreamcast/sd_gui.c src/core/storage_error.c src/core/storage_policy.c \
     tests/test_sci_audit.c -o "$build/audit"
 "$build/audit"

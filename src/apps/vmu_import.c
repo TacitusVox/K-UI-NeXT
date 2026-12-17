@@ -4,13 +4,13 @@
 #include "kui/files.h"
 #include "kui/hash.h"
 #include "platform.h"
-#include "storage_session.h"
+#include "vmu_sd_pin.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 struct session {struct kui_vmu_view *out;kui_log_fn log;kui_cancel_fn cancel;kui_app_progress_fn progress;};
-struct preview {char path[KUI_FILES_PATH_CAP];uint8_t digest[32];bool valid;};
+struct preview {char path[KUI_FILES_PATH_CAP];uint8_t digest[32];struct vmu_sd_pin sd;bool valid;};
 static struct preview pinned;
 static void quiet_log(const char *format,...){(void)format;}
 static bool fail(struct session *s,const char *text){s->out->status.errors++;snprintf(s->out->status.message,sizeof(s->out->status.message),"%s",text);if(s->log)s->log("VMU import: %s",text);return false;}
@@ -96,9 +96,18 @@ void kui_vmu_import_run(const char *path,bool commit,struct kui_vmu_view *out,ku
     if(stopped(&s))goto done;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     problem=kui_storage_session_open(&storage,commit);
-    if(problem){fail(&s,problem);goto done;}
+    if(problem){
+        if(!kui_storage_session_stopped(problem) || !stopped(&s)) fail(&s,problem);
+        goto done;
+    }
+#if KUI_SCI2_NATIVE_GUI
+    if(commit && storage.sci2) kui_sci2_guard_vmu_writes();
+#endif
     if(!kui_mount(&fs,s.log)){fail(&s,"Cannot mount SD card for VMU import");goto done;}
     if(stopped(&s))goto done;
+    if(!vmu_sd_check(&pinned.sd,&storage,!commit)) {
+        fail(&s,"Import SD card changed or unreadable. Preview the source again.");goto done;
+    }
     input=calloc(1,KUI_VMU_IMPORT_MAX_BYTES+32u);if(!input){fail(&s,"Not enough RAM for VMU import");goto done;}
     struct kui_sha256 hash;kui_sha256_init(&hash);notify(&s,"Reading and checking import source (read-only)...");
     if(format==KUI_VMU_SAVE_VMI){

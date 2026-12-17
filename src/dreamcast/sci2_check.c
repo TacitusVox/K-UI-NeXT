@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "sci2_check.h"
+#include "sci2_bounds.h"
 #include "platform.h"
 #include "sci2_gate.h"
 #include "sci_audit.h"
@@ -32,24 +33,6 @@ static bool stopped(struct kui_sci2_check *r) {
     return true;
 }
 
-/* FatFs can mount a truncated volume if the first few sectors survive.
- * Check the BPB and the end of the cluster heap against our selected view.
- * diskio already mapped the partition, so reject a nested partition here. */
-static uint32_t le32(const uint8_t *p) {
-    return p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
-}
-static bool fits_volume(const FATFS *fs,const uint8_t *boot,uint32_t extent) {
-    if(fs->volbase || fs->n_fatent<3 || !fs->csize) return false;
-    uint64_t total;
-    if(fs->fs_type==FS_EXFAT) total=le32(boot+72) | (uint64_t)le32(boot+76)<<32;
-    else {
-        total=boot[19] | (uint32_t)boot[20]<<8;
-        if(!total) total=le32(boot+32);
-    }
-    return total>=KUI_SCI2_CHECK_SECTORS && total<=extent &&
-        kui_block_range(fs->database,(uint64_t)(fs->n_fatent-2)*fs->csize,total);
-}
-
 /* Discover before touching original SCI. No expected card, boot volume
  * or filesystem cache is borrowed. A new read-only FatFs registration
  * verifies that the selected extent contains a usable filesystem. */
@@ -75,7 +58,7 @@ static bool sample_sci2(struct kui_sci2_check *r,struct kui_vmu_sd_identity *id,
     r->sectors=(uint32_t)id->sectors;r->start=v.start;r->count=v.count;r->partitioned=v.partitioned;
     r->message="SCI2 sector read failed";
     if(disk_read(0,data,0,KUI_SCI2_CHECK_SECTORS)!=RES_OK) goto done;
-    if(!fits_volume(&fs,data,r->count)) {
+    if(!kui_sci2_fits_volume(&fs,data,r->count)) {
         r->message="Filesystem exceeds volume bounds";
         goto done;
     }

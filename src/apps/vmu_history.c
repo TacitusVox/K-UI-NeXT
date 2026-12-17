@@ -56,6 +56,9 @@ void kui_vmu_history_resume_run(struct kui_vmu_history_view *out,kui_log_fn log,
     if(!log)return;
     if(cancel && cancel()){result=KUI_VMU_HISTORY_CANCELLED;goto done;}
     opened=kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(opened && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(opened)result=kui_vmu_history_session_resume(seconds(),&platform,out,log,cancel);
 done:
     if(opened && !kui_games_storage_release()) {
@@ -74,6 +77,9 @@ void kui_vmu_history_run(const struct kui_vmu_history_request *request,
     bool opened=false;int result=KUI_VMU_HISTORY_IO;
     if(cancel && cancel()){result=KUI_VMU_HISTORY_CANCELLED;goto done;}
     opened=kui_games_storage_open(log)==KUI_GAMES_STORAGE_OK;
+#if KUI_SCI2_NATIVE_GUI
+    if(opened && kui_sci2_active()) kui_sci2_guard_vmu_writes();
+#endif
     if(!opened)goto done;
     result=kui_vmu_history_apply(request,KUI_VMU_HISTORY_MANUAL,seconds(),&platform,out,log,cancel);
 done:

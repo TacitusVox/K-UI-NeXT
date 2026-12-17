@@ -6,6 +6,10 @@
 #include "sci2_session.h"
 #include "kui/cd_audio.h"
 #include "kui/music.h"
+#if KUI_SCI2_NATIVE_GUI
+#include "sci2_native.h"
+#include "sci_audit.h"
+#endif
 
 /* Do not let a nested job disconnect or unmount the current owner's card. */
 static struct kui_storage_session *owner;
@@ -35,6 +39,13 @@ static const char *open_device(struct kui_storage_session *s, bool writable, enu
     if(!s || owner) return refuse("Storage already in use");
     if(kui_sci2_storage_blocked()) return refuse("Storage unavailable. Check Diagnostics.");
     kui_sci2_reset_failure();
+#if KUI_SCI2_NATIVE_GUI
+    enum kui_sci_route route=kui_sci_native_route();
+    if(route==KUI_SCI_ROUTE_REFUSED) return refuse("Storage busy or unavailable");
+    owner=s;
+    *s=(struct kui_storage_session){.connected=true};
+    if(route==KUI_SCI_ROUTE_CONNECTED) return NULL;
+#else
     if(!kui_sd_connect()) return refuse("SD card unavailable");
     owner=s;
     *s=(struct kui_storage_session){.connected=true};
@@ -49,17 +60,27 @@ static const char *open_device(struct kui_storage_session *s, bool writable, enu
         return NULL;
     }
 
+#endif
     if(mode==KUI_VOLUME_BENCHMARK) {
         struct kui_music_status music;
         kui_music_status_copy(&music);
         s->resume_music=music.playing;
         if(s->resume_music) kui_music_pause();
     }
+#if KUI_SCI2_NATIVE_GUI
+    const char *problem=kui_sci2_native_open(writable,mode);
+    if(problem) {
+        kui_sd_set_params(KUI_STORAGE_AUTO,true);
+        return release(s,problem);
+    }
+    s->sci2=kui_sci2_active(); /* AUTO may have found IDE after no SD. */
+#else
     /* The gate consumes the original connection even on failure. Never
      * retry a refused handoff or an ambiguous write on the other driver. */
     if(!kui_sci2_local_open(writable,mode))
         return release(s,kui_cancelled()?"Stopped":"SCI2 storage check failed");
     s->sci2=true;
+#endif
     return NULL;
 }
 
@@ -81,15 +102,32 @@ const char *kui_storage_session_open_report(struct kui_storage_session *s) {
 
 const char *kui_storage_session_finish_test(struct kui_storage_session *s) {
     if(!s || owner!=s) return "Storage test has no card";
+#if KUI_SCI2_NATIVE_GUI
+    if(s->sci2) {
+        const char *problem=kui_sci2_native_finish_test();
+        if(problem) {
+            kui_sd_set_params(KUI_STORAGE_AUTO,true);
+            return release(s,problem);
+        }
+    }
+#else
     if(s->sci2 && !kui_sci2_local_finish())
         return release(s,"SCI2 test release or history check failed");
+#endif
     return NULL;
 }
 
 const char *kui_storage_session_close(struct kui_storage_session *s) {
     if(!s || owner!=s) return NULL;
-    if(s->sci2)
+    if(s->sci2) {
+#if KUI_SCI2_NATIVE_GUI
+        const char *problem=kui_sci2_native_close();
+        kui_sd_set_params(KUI_STORAGE_AUTO,true);
+        return release(s,problem);
+#else
         return release(s,kui_sci2_capture_close()?NULL:"SCI2 storage release failed");
+#endif
+    }
     bool ok=f_mount(NULL,"0:",0)==FR_OK;
     kui_sd_disconnect();
     kui_sd_set_params(KUI_STORAGE_AUTO,true);

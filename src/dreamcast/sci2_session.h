@@ -49,6 +49,10 @@ struct kui_vmu_sd_identity;
  * is consumed or granted. Failure leaves out untouched. */
 bool kui_sci2_discover(struct kui_vmu_sd_identity *out);
 bool kui_sci2_card_identity(struct kui_vmu_sd_identity *out);
+#if KUI_SCI2_NATIVE_GUI
+/* VMU Manager arms this before mounting a native writable session. */
+void kui_sci2_guard_vmu_writes(void);
+#endif
 bool kui_sci2_media_session(bool writable,uint64_t expected_blocks);
 void kui_sci2_storage_errors(struct kui_storage_errors *out);
 #endif
