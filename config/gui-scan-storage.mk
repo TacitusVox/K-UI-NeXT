@@ -55,6 +55,11 @@ endif
 
 # Only the SD GUI opts in. Its bench adapter is a separate object because
 # the diagnostic CD links the original adapter from the same source file.
+# 0 restores the 4C special paths and the original SCI diagnostic probes.
+KUI_SCI2_SPECIAL_GUI ?= 1
+ifneq ($(filter 0 1,$(KUI_SCI2_SPECIAL_GUI)),$(KUI_SCI2_SPECIAL_GUI))
+$(error KUI_SCI2_SPECIAL_GUI must be 0 or 1)
+endif
 KUI_SCI2_NATIVE_GUI ?= 1
 ifneq ($(filter 0 1,$(KUI_SCI2_NATIVE_GUI)),$(KUI_SCI2_NATIVE_GUI))
 $(error KUI_SCI2_NATIVE_GUI must be 0 or 1)
@@ -63,6 +68,9 @@ KUI_SCI2_STORAGE_GUI ?= 1
 ifneq ($(filter 0 1,$(KUI_SCI2_STORAGE_GUI)),$(KUI_SCI2_STORAGE_GUI))
 $(error KUI_SCI2_STORAGE_GUI must be 0 or 1)
 endif
+SPECIAL_GUI_CALLERS := build/dc/src/apps/ftp_server.o build/dc/src/apps/games_media.o \
+    build/dc/src/dreamcast/sci2_trial.o
+$(SPECIAL_GUI_CALLERS): build/dc/sci2-storage.config config/gui-scan-storage.mk
 STORAGE_GUI_CALLERS := build/dc/sci2-core/capture.o \
     build/dc/src/dreamcast/capture.o build/dc/src/dreamcast/media_view.o \
     $(addprefix build/dc/src/apps/,files.o files_picture.o music.o music_player.o maintenance_platform.o \
@@ -72,7 +80,7 @@ STORAGE_GUI_CALLERS := build/dc/sci2-core/capture.o \
     build/dc/src/dreamcast/sci2_gate.o build/dc/src/dreamcast/sci2_session.o
 build/dc/sci2-storage.config: force-gui-scan-config
 	@mkdir -p $(@D)
-	@printf '%s\n' '$(KUI_SCI2_RIPPER) $(KUI_SCI2_STORAGE_GUI) $(KUI_SCI2_NATIVE_GUI)' > $@.new
+	@printf '%s\n' '$(KUI_SCI2_RIPPER) $(KUI_SCI2_STORAGE_GUI) $(KUI_SCI2_NATIVE_GUI) $(KUI_SCI2_SPECIAL_GUI) $(KUI_SCI2_NETWORK_GUI)' > $@.new
 	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 ifeq ($(KUI_SCI2_RIPPER)$(KUI_SCI2_STORAGE_GUI),11)
 RUNTIME_OBJECTS += build/dc/src/dreamcast/storage_session.o build/dc/src/dreamcast/sci2_check.o
@@ -80,7 +88,10 @@ RUNTIME_OBJECTS += build/dc/src/dreamcast/storage_session.o build/dc/src/dreamca
 # comparison builds and freestanding reader inputs on their original objects.
 RUNTIME_OBJECTS := $(subst build/dc/sd-runtime.o,build/dc/src/dreamcast/sd_gui.o,$(RUNTIME_OBJECTS))
 STORAGE_GUI_CALLERS += build/dc/src/dreamcast/sd_gui.o build/dc/src/dreamcast/sci2_check.o
-build/dc/src/dreamcast/sd_gui.o: CPPFLAGS += -DKUI_SCI_ASYNC_RUNTIME=1 -DKUI_VMU_GAME_CARDS=1
+build/dc/src/dreamcast/sd_gui.o: CPPFLAGS += -DKUI_VMU_GAME_CARDS=1
+ifneq ($(KUI_SCI2_NATIVE_GUI)$(KUI_SCI2_SPECIAL_GUI)$(KUI_SCI2_NETWORK_GUI),111)
+build/dc/src/dreamcast/sd_gui.o: CPPFLAGS += -DKUI_SCI_ASYNC_RUNTIME=1
+endif
 build/dc/src/dreamcast/sd_gui.o build/dc/src/dreamcast/sci2_check.o: CPPFLAGS += -DKUI_SCI2_RIPPER=1
 build/dc/src/dreamcast/sci2_check.o: CPPFLAGS += -Os
 RUNTIME_OBJECTS := $(subst build/dc/src/dreamcast/bench.o,build/dc/bench-runtime.o,$(RUNTIME_OBJECTS))
@@ -92,6 +103,11 @@ ifeq ($(KUI_SCI2_NATIVE_GUI),1)
 RUNTIME_OBJECTS += build/dc/src/dreamcast/sci2_native.o
 STORAGE_GUI_CALLERS += build/dc/src/dreamcast/sci2_native.o
 build/dc/src/dreamcast/sci2_native.o: CPPFLAGS += -DKUI_SCI2_RIPPER=1 -Os
+ifeq ($(KUI_SCI2_SPECIAL_GUI)$(KUI_SCI2_NETWORK_GUI),11)
+STORAGE_GUI_CALLERS += $(SPECIAL_GUI_CALLERS)
+$(STORAGE_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_SPECIAL_GUI=1
+RUNTIME_OBJECTS := $(filter-out build/dc/src/dreamcast/sci_async_probe.o build/dc/src/dreamcast/sci_async_heartbeat.o,$(RUNTIME_OBJECTS))
+endif
 $(STORAGE_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_NATIVE_GUI=1
 endif
 $(STORAGE_GUI_CALLERS): CPPFLAGS += -DKUI_SCI2_STORAGE_GUI=1

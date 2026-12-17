@@ -100,6 +100,48 @@ const char *kui_storage_session_open_report(struct kui_storage_session *s) {
     return open_device(s,true,KUI_VOLUME_SCAN_REPORT);
 }
 
+#if KUI_SCI2_SPECIAL_GUI
+const char *kui_storage_session_check(struct kui_storage_session *s,uint32_t *crc) {
+    if(!s || !crc || owner || kui_storage_selected()!=KUI_STORAGE_SCI)
+        return refuse("SCI2 card check unavailable");
+    if(kui_cancelled()) return "Stopped";
+    kui_sd_set_params(KUI_STORAGE_SCI,true);
+    const char *problem=open_device(s,false,KUI_VOLUME_CHECK);
+    if(problem) {
+        kui_sd_set_params(KUI_STORAGE_AUTO,true);
+        return problem;
+    }
+    if(!s->sci2) {
+        problem=kui_storage_session_close(s);
+        return problem?problem:"SCI2 required for card check";
+    }
+    *crc=kui_sci2_native_crc();
+    return NULL;
+}
+
+static const char *transition(struct kui_storage_session *s,bool writable,
+                             enum kui_sci2_volume_mode mode,const uint64_t *before) {
+    if(!s || owner!=s || !s->sci2) return refuse("No native storage owner");
+    const char *problem=before?kui_sci2_native_retry_read(*before):kui_sci2_native_reopen(writable,mode);
+    if(!problem) return NULL;
+    kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    return release(s,problem);
+}
+
+const char *kui_storage_session_reopen(struct kui_storage_session *s,bool writable) {
+    return transition(s,writable,KUI_VOLUME_CAPTURE,NULL);
+}
+const char *kui_storage_session_reopen_bounded(struct kui_storage_session *s) {
+    return transition(s,false,KUI_VOLUME_BOUNDED,NULL);
+}
+const char *kui_storage_session_reopen_report(struct kui_storage_session *s) {
+    return transition(s,true,KUI_VOLUME_SCAN_REPORT,NULL);
+}
+const char *kui_storage_session_retry_read(struct kui_storage_session *s,uint64_t before) {
+    return transition(s,true,KUI_VOLUME_MEDIA,&before);
+}
+#endif
+
 const char *kui_storage_session_finish_test(struct kui_storage_session *s) {
     if(!s || owner!=s) return "Storage test has no card";
 #if KUI_SCI2_NATIVE_GUI

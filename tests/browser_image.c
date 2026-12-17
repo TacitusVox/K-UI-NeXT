@@ -18,8 +18,12 @@ static const char *scenario;
 static bool leased, unsafe, paused, tried, closed;
 static const char *sci2_fault = "";
 static bool scenario_is(const char *s) {return scenario && !strcmp(scenario,s);}
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_special_ftp.inc"
+#else
 unsigned kui_storage_selected(void) {return scenario_is("scif") ? KUI_STORAGE_SCIF : KUI_STORAGE_SCI;}
 unsigned kui_storage_active(void) {return scenario_is("other") ? KUI_STORAGE_IDE : kui_storage_selected();}
+#endif
 bool kui_disc_read_pending(void *ctx) {(void)ctx;return scenario_is("pending");}
 bool kui_disc_reset_required(void) {return scenario_is("reset");}
 bool kui_cd_audio_owns_drive(void) {return scenario_is("audio");}
@@ -39,6 +43,7 @@ void kui_sci2_reset_failure(void) {
     assert(!kui_sci2_storage_blocked());
     sci2_fault="";
 }
+#if !KUI_SCI2_SPECIAL_GUI
 bool kui_sci2_ftp_open(void) {
     assert(active_bba && !tried && !unsafe && !paused);
     tried=true;
@@ -63,12 +68,13 @@ bool kui_sci2_capture_close(void) {
     return !*sci2_fault;
 }
 #endif
+#endif
 
 static bool browser_idle_requested;
 static uint16_t browser_port;
 static bool browser_cancel(void) {
 #if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
-    if(scenario) return test.ready && !scenario_is("failure");
+    if(scenario) return test.stop || (test.ready && !scenario_is("failure"));
 #endif
     struct pollfd in={.fd=0,.events=POLLIN};
     if(!test.stop && poll(&in,1,0)>0) {
@@ -108,6 +114,10 @@ static void browser_publish(const struct kui_browser_status *s) {
         assert(strstr(ftp.message, "current network") && strstr(nested.message, "current network"));
 #if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
         assert(leased==(strstr(s->adapter,"+ SCI2")!=NULL));
+#if KUI_SCI2_SPECIAL_GUI
+        assert(kui_storage_session_owned() && !writer);
+        if(leased) assert(disk_status(0)==STA_PROTECT);
+#endif
         if(scenario_is("failure")) sci2_fault="read failed";
 #endif
         test.ready = true;
@@ -134,15 +144,18 @@ static void browser_seed(void) {
     put(KUI_BROWSER_REPORTS "/real~1.txt", "literal tilde\n");
     /* Use the actual on-card aliases and check that FatFs can reach both
      * objects through them, independently of the HTTP authorization test. */
-    FILINFO stage, private_file;
-    assert(f_stat(KUI_BROWSER_REPORTS "/REPORT-000002.part", &stage) == FR_OK && stage.altname[0]);
-    assert(f_stat(KUI_BROWSER_REPORTS "/private.txtdata", &private_file) == FR_OK && private_file.altname[0]);
-    char alias[128];
-    snprintf(alias, sizeof(alias), KUI_BROWSER_REPORTS "/%s/log.txt", stage.altname);
-    assert(f_stat(alias, NULL) == FR_OK);
-    snprintf(alias, sizeof(alias), KUI_BROWSER_REPORTS "/%s", private_file.altname);
-    assert(f_stat(alias, NULL) == FR_OK && strstr(private_file.altname, ".TXT"));
-    printf("BROWSER_ALIASES %s %s\n", stage.altname, private_file.altname);
+    if(fs.fs_type==FS_EXFAT) puts("BROWSER_ALIASES REPORT-000002.part private.txtdata");
+    else {
+        FILINFO stage, private_file;
+        assert(f_stat(KUI_BROWSER_REPORTS "/REPORT-000002.part", &stage) == FR_OK && stage.altname[0]);
+        assert(f_stat(KUI_BROWSER_REPORTS "/private.txtdata", &private_file) == FR_OK && private_file.altname[0]);
+        char alias[128];
+        snprintf(alias, sizeof(alias), KUI_BROWSER_REPORTS "/%s/log.txt", stage.altname);
+        assert(f_stat(alias, NULL) == FR_OK);
+        snprintf(alias, sizeof(alias), KUI_BROWSER_REPORTS "/%s", private_file.altname);
+        assert(f_stat(alias, NULL) == FR_OK && strstr(private_file.altname, ".TXT"));
+        printf("BROWSER_ALIASES %s %s\n", stage.altname, private_file.altname);
+    }
     put("0:/KUI/exports/saves/Card.vmd", "explicitly exported card\n");
     put("0:/KUI/exports/saves/card.journal", "never shared\n");
     FIL file; UINT wrote;
@@ -155,6 +168,21 @@ static void browser_seed(void) {
     kui_sd_disconnect();
 }
 int main(int argc, char **argv) {
+#if KUI_SCI2_SPECIAL_GUI
+    scenario=getenv("KUI_TEST_BROWSER_SCI2");
+    if(scenario_is("busy"))leased=true;
+    if(scenario_is("stop"))test.stop=true;
+    if(scenario_is("blocked")) {unsafe=true;sci2_fault="prior fault";}
+    browsing=argc>=3 && !strcmp(argv[2],"browser-serve");
+    if(!browsing && argc>=3 && !strcmp(argv[2],"serve")) {
+        int rc=kui_ftp_image_main(argc,argv);
+        assert(!kui_storage_session_owned() && leased==scenario_is("busy") && !test.active);
+        if(scenario && !scenario_is("unsafe"))assert(!writer && !test.ready);
+        if(!scenario && argc==6 && !strcmp(argv[5],"bba"))
+            assert(writer && tried && closed);
+        return rc;
+    }
+#endif
     if(argc < 3 || (strcmp(argv[2], "browser-seed") && strcmp(argv[2], "browser-serve"))) return kui_ftp_image_main(argc, argv);
     setvbuf(stdout, NULL, _IOLBF, 0);
     test.image = fopen(argv[1], "r+b");
@@ -166,7 +194,11 @@ int main(int argc, char **argv) {
     if(!strcmp(argv[2], "browser-seed")) {
         browser_seed();
 #if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+#if KUI_SCI2_SPECIAL_GUI
+        puts("BROWSER_NATIVE_ENABLED");
+#else
         puts("BROWSER_SCI2_ENABLED");
+#endif
 #endif
         puts("SEEDED");
     }
@@ -191,12 +223,23 @@ int main(int argc, char **argv) {
         printf("BROWSER_STOPPED state=%d requests=%u downloads=%u failures=%u bytes=%llu message=%s\n",
             status.state,status.requests,status.downloads,status.failures,(unsigned long long)status.bytes_out,status.message);
 #if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+#if KUI_SCI2_SPECIAL_GUI
+        bool busy=scenario_is("busy"), rejected=busy || scenario_is("legacy") || scenario_is("blocked") || scenario_is("reserved") ||
+            scenario_is("unselected") || scenario_is("stop") || scenario_is("audio") ||
+            scenario_is("reset") || scenario_is("pending");
+        bool native=bba && !scenario_is("scif") && !scenario_is("other") && !rejected;
+        assert(tried==native && closed==(native && !scenario_is("refused") && !scenario_is("cancel")));
+        assert(leased==busy && paused==scenario_is("unsafe") && !kui_storage_session_owned());
+        assert(test.ready==(!rejected && !scenario_is("refused") && !scenario_is("cancel")));
+        assert(!writer);
+#else
         bool eligible=bba && !scenario_is("blocked") && kui_storage_active()==KUI_STORAGE_SCI &&
             kui_storage_selected()==KUI_STORAGE_SCI && !kui_disc_read_pending(NULL) &&
             !kui_disc_reset_required() && !kui_cd_audio_owns_drive();
         assert(tried==eligible && closed==(eligible && !scenario_is("refused")));
         assert(!leased && paused==scenario_is("unsafe"));
         assert(test.ready==(!scenario_is("blocked") && !scenario_is("refused")));
+#endif
         assert(!test.writes);
 #endif
         if(wifi)wifi_model_stop();

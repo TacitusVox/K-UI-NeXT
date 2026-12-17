@@ -6045,6 +6045,19 @@ static void storage_test_controls(void) {
     assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && press(KUI_SHELL_Y,false)==KUI_SHELL_NONE);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_STORAGE_TESTS);
     assert(s.storage_test_selected==9 && press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !s.storage_test_selected);
+    /* The normal GUI uses the final row for its two SCI2 reads. No
+     * button may dispatch the old probe, even from a stale page. */
+    s.sci2_native_check=true;
+    assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.storage_test_selected==8);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_SCI2_CHECK);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_SCI2_RUN);
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.page==KUI_SHELL_SCI2_CHECK);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_STORAGE_TESTS);
+    assert(s.storage_test_selected==8 && press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && !s.storage_test_selected);
+    s.page=KUI_SHELL_SCI_ASYNC_PROBE;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && press(KUI_SHELL_X,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && press(KUI_SHELL_R,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_STORAGE_TESTS);
     puts("PASS storage tests controls: Diagnostics entry, presets, labels, confirmation, Stop, repeat, history and baseline guards");
 }
 static void storage_test_rendering(void) {
@@ -6055,6 +6068,14 @@ static void storage_test_rendering(void) {
     s.sci2_check_available=true;s.storage_test_selected=9;v.storage_test_target="Other device";render(&v);
     assert(strstr(drawn,"SCI2 card check") && strstr(drawn,"Read-only comparison") && strstr(drawn,"SCI async probe"));
     assert(strstr(drawn,"Target: SCI SD") && strstr(drawn,"Compare SCI and SCI2 reads") && !strstr(drawn,"Quick:"));
+    s.sci2_native_check=true;s.storage_test_selected=8;render(&v);
+    assert(strstr(drawn,"SCI2 card check") && strstr(drawn,"Target: SCI2 SD") && !strstr(drawn,"SCI async probe"));
+    assert(strstr(drawn,"two independent SCI2 reads") && !strstr(drawn,"Compare SCI and SCI2 reads"));
+    s.page=KUI_SHELL_SCI2_CHECK;render(&v);
+    assert(strstr(drawn,"two SCI2 sessions") && strstr(drawn,"rereads 64 sectors") && !strstr(drawn,"Each driver"));
+    v.busy=true;render(&v);
+    assert(strstr(drawn,"Checking the card with SCI2") && !strstr(drawn,"both drivers"));
+    s.page=KUI_SHELL_STORAGE_TESTS;s.sci2_native_check=false;s.storage_test_selected=9;
     v.storage_test_target="SCI SD";
     v.busy=true;render(&v);assert(strstr(drawn,"Working...") && !strstr(drawn,"Preparing tests..."));v.busy=false;
     s.confirm_storage_test=true;render(&v);

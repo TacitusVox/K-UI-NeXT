@@ -14,6 +14,9 @@
 #include "kui/music.h"
 #include "kui/vmu_backing.h"
 #include "sci2_gate.h"
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_check.h"
+#endif
 #include <stdio.h>
 #endif
 
@@ -53,6 +56,10 @@ void kui_games_storage_lookup_end(void) {
 /* A scan can release or refresh its FatFs view between operations. Keep
  * the bus pinned even across those remounts, until the adapter is down. */
 static struct {
+#if KUI_SCI2_SPECIAL_GUI
+    struct kui_storage_session card;
+    bool retried, reporting;
+#endif
     bool owned, failed;
     const char *problem;
 } scan_bus;
@@ -60,13 +67,16 @@ static char scan_error[96];
 
 bool kui_games_scan_active(void) {return scan_bus.owned;}
 bool kui_games_scan_faulted(void) {
+#if KUI_SCI2_SPECIAL_GUI
+    if(kui_sci2_storage_faulted()) return true;
+#endif
     return scan_bus.problem || scan_bus.failed || (scan_bus.owned && *kui_sci2_failure());
 }
 
 bool kui_games_scan_begin(kui_log_fn log) {
     if(scan_bus.owned || scan_bus.problem) return false;
     /* A held browser mount may itself own SCI2. End it before asking
-     * the network gate to acquire the card, even on explicit refresh. */
+     * the scan to acquire the card, even on explicit refresh. */
     if(!kui_games_storage_release()) {
         scan_bus.problem="Cannot release browsing storage";
         return false;
@@ -75,6 +85,26 @@ bool kui_games_scan_begin(kui_log_fn log) {
         scan_bus.problem="SCI2 storage blocked";
         return false;
     }
+#if KUI_SCI2_SPECIAL_GUI
+    unsigned target=kui_storage_selected();
+    if(target!=KUI_STORAGE_SCI && target!=KUI_STORAGE_AUTO) return true;
+    /* The media session qualifies SCI2 from the first sector. A refused
+     * optical interlock or failed qualification must end the job here. */
+    const char *problem=kui_storage_session_open_media(&scan_bus.card,true);
+    if(problem) {
+        if(!kui_storage_session_stopped(problem)) scan_bus.problem=problem;
+        return false;
+    }
+    if(!scan_bus.card.sci2) {
+        /* AUTO may have resolved to SCIF or IDE. Return these transports
+         * to normal per-job mounts, without advertising an SCI2 lease. */
+        scan_bus.problem=kui_storage_session_close(&scan_bus.card);
+        if(!scan_bus.problem && target==KUI_STORAGE_SCI)
+            scan_bus.problem="SCI storage selection changed";
+        return !scan_bus.problem;
+    }
+    scan_bus.owned=true;
+#else
     if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_cd_audio_owns_drive() ||
        kui_disc_reset_required() || kui_disc_read_pending(NULL)) return true;
     if(!kui_sd_connect()) {
@@ -94,6 +124,7 @@ bool kui_games_scan_begin(kui_log_fn log) {
         if(!kui_cancelled() || *kui_sci2_failure()) scan_bus.problem="SCI2 storage check failed";
         return false;
     }
+#endif
     if(log) log("Games scan: SCI2 volume verified, guarded reads and isolated writes");
     return true;
 }
@@ -105,6 +136,13 @@ bool kui_games_scan_read_retry(kui_log_fn log,uint64_t before) {
     if(!scan_bus.owned || scan_bus.problem || scan_bus.failed || kui_cancelled() ||
        strcmp(kui_sci2_failure(),KUI_SCAN_READ_TIMEOUT) ||
        kui_media_mutation_epoch()!=before+1u) return false;
+#if KUI_SCI2_SPECIAL_GUI
+    if(scan_bus.retried || scan_bus.reporting || !kui_games_storage_release()) return false;
+    scan_bus.retried=true;
+    scan_bus.problem=kui_storage_session_retry_read(&scan_bus.card,before);
+    scan_bus.owned=!scan_bus.problem;
+    if(scan_bus.problem) return false;
+#else
     const struct kui_vmu_sd_identity *id=kui_sci2_expected_card();
     if(!id || !id->sectors || !kui_media_volume()->count) return false;
     struct kui_vmu_sd_identity previous=*id;
@@ -139,18 +177,43 @@ bool kui_games_scan_read_retry(kui_log_fn log,uint64_t before) {
     }
     if(kui_cancelled()) return false;
     scan_bus.problem=NULL;
+#endif
     if(log) log("Games scan: SCI2 card verified. Retrying SD lookup.");
     return true;
 }
+
+#if KUI_SCI2_SPECIAL_GUI
+bool kui_games_scan_prepare_report(void) {
+    if(!scan_bus.owned || scan_bus.reporting || kui_games_scan_faulted()) return false;
+    /* Network and file handles must be gone. Close and synchronize the
+     * writer before any report rename. Stop may preserve completed work,
+     * but only on a fresh qualified view of this same card and volume. */
+    if(!kui_games_storage_release()) return false;
+    scan_bus.problem=kui_storage_session_reopen_report(&scan_bus.card);
+    scan_bus.owned=scan_bus.reporting=!scan_bus.problem;
+    return scan_bus.reporting;
+}
+#endif
 
 const char *kui_games_scan_end(void) {
     if(scan_bus.owned) {
         kui_games_storage_lookup_discard();
         open_session=false;
+#if KUI_SCI2_SPECIAL_GUI
+        scan_bus.problem=kui_storage_session_close(&scan_bus.card);
+        if(!scan_bus.problem && (scan_bus.failed || *kui_sci2_failure()))
+#else
         if(!kui_sci2_capture_close() || scan_bus.failed || *kui_sci2_failure())
+#endif
             scan_bus.problem="SCI2 storage error";
     }
+#if KUI_SCI2_SPECIAL_GUI
+    /* A second end, or a refused nested job, must not mistake another
+     * healthy session for a power-off latch or interrupt its music. */
+    bool blocked=kui_sci2_storage_faulted();
+#else
     bool blocked=kui_sci2_storage_blocked();
+#endif
     const char *problem=scan_bus.problem;
     if(blocked || problem) {
         const char *why=kui_sci2_failure();
@@ -174,6 +237,9 @@ static enum kui_games_storage_result open_volume(kui_log_fn log,bool report) {
 #if KUI_SCI2_NETWORK_GUI
     if(kui_games_scan_faulted())
         return KUI_GAMES_STORAGE_NO_CARD;
+#if KUI_SCI2_SPECIAL_GUI
+    if(scan_bus.reporting && !report) return KUI_GAMES_STORAGE_NO_CARD;
+#endif
 #endif
     /* FatFs clears fs_type when anything else mounts or unmounts "0:", or
      * when a remount after a media error fails. Every other job disconnects
@@ -226,7 +292,12 @@ bool kui_games_storage_release(void) {
 #if KUI_SCI2_NETWORK_GUI
     if(scan_bus.owned) {
         bool ok=f_mount(NULL,"0:",0)==FR_OK;
-        if(!ok)scan_bus.failed=true;
+        if(!ok) {
+            scan_bus.failed=true;
+#if KUI_SCI2_SPECIAL_GUI
+            kui_sci2_halt("SCI2 Games unmount failed");
+#endif
+        }
         return ok;
     }
 #endif

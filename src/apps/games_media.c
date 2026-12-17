@@ -539,6 +539,29 @@ static void cleanup_artwork(struct batch *b) {
     b->covers_removed+=removed;
 }
 
+#if KUI_SCI2_NETWORK_GUI
+static bool storage_failure(struct batch *b,const char *fault) {
+    /* With a NULL writer this also clears a tentative report result
+     * after a failed final sync. Never write or replay on this path. */
+    (void)kui_media_report_finish(b->report,"Incomplete",false);
+    struct kui_app_status *out=b->out;
+    out->complete=true;out->passed=out->stopped=false;
+    out->errors=b->skipped_connections+1;out->done=out->total=0;
+    snprintf(out->message,sizeof(out->message),"%s",fault);
+    b->failed_asset[0]=b->failed_site[0]=0;
+    b->manual=MANUAL_UNCHECKED;
+    if(b->storage_asset)
+        snprintf(b->failed_asset,sizeof(b->failed_asset),"Stopped at %s: %.45s",b->storage_asset,b->current);
+    if(!strcmp(fault,KUI_SCAN_READ_TIMEOUT)) {
+        snprintf(out->message,sizeof(out->message),"SCI2 SD read timed out. Use Start scan.");
+        snprintf(b->failed_site,sizeof(b->failed_site),"Save log in Diagnostics with Y before rebooting.");
+    }
+    if(b->log)b->log("Media: %s after %u games. %s",fault,b->games,b->failed_asset);
+    counts(b);
+    return false;
+}
+#endif
+
 bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_status *out,
         kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     memset(out,0,sizeof(*out));
@@ -550,7 +573,10 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
        (!job->selected.path[0] || job->selected.directory || job->selected.disabled))) {
         snprintf(out->message,sizeof(out->message),"Select a game and choose a media type.");
 #if KUI_SCI2_NETWORK_GUI
-    } else if(!stopped(&b) && (job->route==KUI_INTERNET_BBA || job->route==KUI_INTERNET_AUTO) &&
+    } else if(!stopped(&b) &&
+#if !KUI_SCI2_SPECIAL_GUI
+              (job->route==KUI_INTERNET_BBA || job->route==KUI_INTERNET_AUTO) &&
+#endif
               !kui_games_scan_begin(log)) {
         /* The handoff consumed its device. End reports the cause below. */
 #endif
@@ -573,25 +599,15 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     }
     bool released=kui_games_storage_release();
 #if KUI_SCI2_NETWORK_GUI
-    /* All transfer sockets and staged handles are closed. Return to the
-     * pinned original card before the independent last-scan publication. */
+    /* All transfer sockets and staged handles are closed. Keep the
+     * native card pin until the final report has closed, even on Stop. */
+#if KUI_SCI2_SPECIAL_GUI
+    bool pinned=released && kui_games_scan_active() && !kui_games_scan_faulted();
+    const char *fault=pinned?NULL:kui_games_scan_end();
+#else
     const char *fault=kui_games_scan_end();
-    if(fault) {
-        (void)kui_media_report_finish(b.report,"Incomplete",false);
-        out->complete=true;out->passed=out->stopped=false;
-        out->errors=b.skipped_connections+1;out->done=out->total=0;
-        snprintf(out->message,sizeof(out->message),"%s",fault);
-        b.failed_asset[0]=b.failed_site[0]=0;
-        if(b.storage_asset)
-            snprintf(b.failed_asset,sizeof(b.failed_asset),"Stopped at %s: %.45s",b.storage_asset,b.current);
-        if(!strcmp(fault,KUI_SCAN_READ_TIMEOUT)) {
-            snprintf(out->message,sizeof(out->message),"SCI2 SD read timed out. Use Start scan.");
-            snprintf(b.failed_site,sizeof(b.failed_site),"Save log in Diagnostics with Y before rebooting.");
-        }
-        if(log)log("Media: %s after %u games. %s",fault,b.games,b.failed_asset);
-        counts(&b);
-        return false;
-    }
+#endif
+    if(fault) return storage_failure(&b,fault);
 #endif
     if(!released) {
         b.manual=MANUAL_UNCHECKED;
@@ -618,7 +634,6 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         "Game media scan finished.":"Missing-media scan finished.");
     else if(ok) snprintf(out->message,sizeof(out->message),"Scan finished. Retry %u failed connection%s.",
         b.skipped_connections,b.skipped_connections==1?"":"s");
-    if(log)log("Game media: %s; %s; %s",out->message,out->lines[0],out->lines[1]);
     /* Retain findings from the first game if it failed before completion. */
     bool publish=released && (job && job->retry_failed ?
         ok && !out->stopped && b.started_game : ok || b.started_game);
@@ -627,7 +642,18 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     if(b.late_write && out->passed) state=b.read_retry?"Completed (SD retry + wait)":"Completed (SD wait)";
     else if(b.read_retry && out->passed) state="Completed (SD retry)";
 #endif
+#if KUI_SCI2_NETWORK_GUI && KUI_SCI2_SPECIAL_GUI
+    if(pinned && publish && b.report && !kui_games_scan_prepare_report()) publish=false;
+#endif
     bool saved=kui_media_report_finish(b.report,state,publish);
+#if KUI_SCI2_NETWORK_GUI && KUI_SCI2_SPECIAL_GUI
+    if(pinned) {
+        b.report=NULL;
+        fault=kui_games_scan_end();
+        if(fault) return storage_failure(&b,fault);
+    }
+#endif
+    if(log)log("Game media: %s; %s; %s",out->message,out->lines[0],out->lines[1]);
     if(publish && out->line_count<KUI_APP_LINES)
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"%s",saved?
             "Scan report: /KUI/media/last-scan.txt":"Could not save this scan report.");

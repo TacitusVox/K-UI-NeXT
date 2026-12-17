@@ -55,6 +55,7 @@ bool kui_sci2_storage_blocked(void) {
     return kui_sci2_storage_faulted() || kui_sci2_active();
 }
 
+#if !KUI_SCI2_SPECIAL_GUI
 bool kui_sci2_legacy_close(void) {
     kui_sd_disconnect();
     if(kui_sci_sd_faulted()) {
@@ -233,4 +234,5 @@ bool kui_sci2_local_finish(void) {
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     return false;
 }
+#endif
 #endif

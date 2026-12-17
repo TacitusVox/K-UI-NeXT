@@ -208,6 +208,51 @@ def sci2_checks(image):
     print("PASS browser SCI2 gate, drive exclusions, refusal, read error, stop and unsafe release")
 
 
+def native_checks(image):
+    # Real shared storage owner and native two-pass qualification. A Stop
+    # during discovery or a refusal must happen before FTP creates any files.
+    from test_ftp_images import Server as FtpServer
+    original = digest(image)
+    for case, reason in (
+        ("blocked", "Power off. SCI2 prior fault"),
+        ("busy", "Storage already in use"), ("legacy", "Storage already in use"),
+        ("refused", "SCI2 discovery failed"),
+        ("pending", "Drive busy"), ("audio", "Drive busy"), ("reset", "Drive busy"),
+        ("reserved", "SCI port unavailable"), ("unselected", "SCI port unavailable"),
+        ("stop", None), ("cancel", None), ("failure", "read failed"),
+        ("quiet", None), ("scif", None), ("other", None),
+        ("unsafe", "Power off. SCI2 DMA release"),
+    ):
+        mode = {"reserved": "wifi", "unselected": "w5500"}.get(case, "bba")
+        env = dict(ENV, KUI_TEST_BROWSER_SCI2=case)
+        result = subprocess.run([str(BINARY), str(image), "browser-serve", str(free_port()), mode],
+                                env=env, stdin=subprocess.DEVNULL, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=10)
+        assert result.returncode == int(reason is not None), (case, result.stdout)
+        if reason:
+            assert "message=" + reason in result.stdout, (case, result.stdout)
+        if case in ("quiet", "scif", "other", "failure", "unsafe"):
+            continue
+        server = FtpServer(str(BINARY), image, free_port(), free_port(), extra=(mode,), env=env, ready=False)
+        try:
+            assert server.seen.wait(10), server.output()
+            code, output = server.stop()
+            assert code == result.returncode and not server.password, (case, output)
+            if reason:
+                assert "message=" + reason in output, (case, output)
+            for log in (result.stdout, output):
+                if case in ("busy", "legacy", "blocked", "stop"):
+                    assert "Starting Broadband Adapter" not in log, log
+                if mode != "bba":
+                    assert "Looking for a W5500" not in log and "Looking for the Wi-Fi" not in log, log
+        finally:
+            if server.proc.poll() is None:
+                server.proc.kill()
+                server.proc.wait()
+    assert digest(image) == original, "browser or refused FTP startup modified the card"
+    print("PASS native BBA busy, Stop, drive exclusions, refusal, SCI pin conflict, browser fault, no writes")
+
+
 def ftp_regression(image, mode):
     # The same binary retains the existing FTP harness entry point. After
     # browser cleanup, FTP must acquire its normal independent gateway, keep
@@ -250,6 +295,7 @@ def ftp_regression(image, mode):
                 received = bytearray()
                 second.retrbinary("RETR /active.bin", received.extend)
                 assert received == payload
+                assert hashlib.sha256(received).digest() == hashlib.sha256(payload).digest()
                 # A reset during replacement must discard its staging file
                 # and preserve the last completed transfer.
                 interrupted = third.transfercmd("STOR /active.bin")
@@ -281,11 +327,30 @@ def main():
                                           if line.startswith("BROWSER_ALIASES "))
         for mode in ("bba", "w5500", "wifi"):
             trial(image, mode, stage_alias, file_alias)
+        if "BROWSER_NATIVE_ENABLED" in seed.stdout:
+            native_checks(image)
         if "BROWSER_SCI2_ENABLED" in seed.stdout:
             sci2_checks(image)
         ftp_regression(image, "bba")
         ftp_regression(image, "w5500")
         ftp_regression(image, "wifi")
+        if "BROWSER_NATIVE_ENABLED" in seed.stdout:
+            from test_ftp_images import Server as FtpServer
+            server = FtpServer(str(BINARY), image, free_port(), free_port(), extra=("bba",),
+                               env=dict(ENV, KUI_TEST_BROWSER_SCI2="unsafe"))
+            assert "+ SCI2" in server.adapter, server.adapter
+            code, log = server.stop()
+            assert code == 1 and "message=Power off. SCI2 DMA release" in log, log
+            print("PASS native FTP release fault overrides Stop")
+            image = Path(tmp) / "exfat.img"
+            with image.open("wb") as stream:
+                stream.truncate(96 * 1024 * 1024)
+            subprocess.run(["mkfs.exfat", str(image)], check=True, stdout=subprocess.PIPE)
+            seed = subprocess.check_output([str(BINARY), str(image), "browser-seed"], env=ENV, text=True)
+            _, stage, private = next(line.split() for line in seed.splitlines() if line.startswith("BROWSER_ALIASES "))
+            trial(image, "bba", stage, private)
+            ftp_regression(image, "bba")
+            subprocess.run(["fsck.exfat", "-n", str(image)], check=True)
 
 
 if __name__ == "__main__":

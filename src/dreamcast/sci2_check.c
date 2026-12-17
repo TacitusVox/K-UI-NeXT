@@ -12,12 +12,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SAMPLE_BYTES (512u*KUI_SCI2_CHECK_SECTORS)
-
-static bool same_id(const struct kui_vmu_sd_identity *a,const struct kui_vmu_sd_identity *b) {
-    return a->sectors==b->sectors && a->high_capacity==b->high_capacity &&
-           !memcmp(a->cid,b->cid,sizeof(a->cid));
-}
 static bool drive_busy(void) {
     return kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL);
 }
@@ -33,6 +27,57 @@ static bool stopped(struct kui_sci2_check *r) {
     return true;
 }
 
+#if KUI_SCI2_SPECIAL_GUI
+/* The session compares protected discovery and a fresh SCI2 stream. Its
+ * second view stays read-only while we collect the result for the UI. */
+static bool check_native(struct kui_sci2_check *r) {
+    struct kui_storage_session card={0};
+    const char *problem=kui_storage_session_check(&card,&r->crc);
+    if(problem) {
+        if(kui_sci2_storage_faulted()) halt(r,*kui_sci2_failure()?kui_sci2_failure():problem);
+        else if(kui_storage_session_stopped(problem)) {
+            r->stopped=true;r->message="Card check stopped";
+        } else r->message=problem;
+        return false;
+    }
+    FATFS fs;
+    struct kui_vmu_sd_identity id={0};
+    bool ok=false;
+    r->message="SCI2 volume check failed";
+    if(stopped(r)) goto done;
+    if(!card.sci2 || !kui_sci2_active() || drive_busy() || !kui_sci_audit_idle() ||
+       kui_storage_selected()!=KUI_STORAGE_SCI || disk_initialize(0)!=STA_PROTECT) {
+        halt(r,"SCI2 protected session changed");goto done;
+    }
+    if(f_mount(&fs,"0:",1)!=FR_OK || (fs.fs_type!=FS_FAT32 && fs.fs_type!=FS_EXFAT) ||
+       disk_initialize(0)!=STA_PROTECT) goto done;
+    const struct kui_volume v=*kui_media_volume();
+    if(!kui_sci2_card_identity(&id) || !id.sectors || id.sectors>UINT32_MAX ||
+       v.count<KUI_SCI2_CHECK_SECTORS || !kui_block_range(v.start,v.count,id.sectors)) {
+        halt(r,"SCI2 card or volume changed");goto done;
+    }
+    r->exfat=fs.fs_type==FS_EXFAT;
+    r->sectors=(uint32_t)id.sectors;r->start=v.start;r->count=v.count;r->partitioned=v.partitioned;
+    ok=true;
+done:
+    /* Even a failed mount registered fs. Close it before the stack frame
+     * expires, and never let Stop hide a failed CID check or release. */
+    problem=kui_storage_session_close(&card);
+    if(problem || kui_sci2_storage_faulted() || kui_sci2_active()) {
+        halt(r,*kui_sci2_failure()?kui_sci2_failure():problem?problem:"SCI2 release failed");
+        r->stopped=false;
+    } else if(!r->halted && !stopped(r) && ok) {
+        r->passed=true;r->message="PASS  SCI2 reads match";
+    }
+    return r->passed;
+}
+#else
+#define SAMPLE_BYTES (512u*KUI_SCI2_CHECK_SECTORS)
+
+static bool same_id(const struct kui_vmu_sd_identity *a,const struct kui_vmu_sd_identity *b) {
+    return a->sectors==b->sectors && a->high_capacity==b->high_capacity &&
+           !memcmp(a->cid,b->cid,sizeof(a->cid));
+}
 /* Discover before touching original SCI. No expected card, boot volume
  * or filesystem cache is borrowed. A new read-only FatFs registration
  * verifies that the selected extent contains a usable filesystem. */
@@ -116,6 +161,7 @@ done:
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     return ok;
 }
+#endif
 
 bool kui_sci2_check_card(struct kui_sci2_check *out) {
     if(!out) return false;
@@ -127,6 +173,9 @@ bool kui_sci2_check_card(struct kui_sci2_check *out) {
         out->message="Card or drive busy. Stop other work first.";return false;
     }
     if(stopped(out)) return false;
+#if KUI_SCI2_SPECIAL_GUI
+    return check_native(out);
+#else
     uint8_t *data=aligned_alloc(32,2u*SAMPLE_BYTES);
     if(!data) {out->message="Insufficient RAM for card check";return false;}
     struct kui_vmu_sd_identity id={0};
@@ -146,4 +195,5 @@ bool kui_sci2_check_card(struct kui_sci2_check *out) {
     free(data);
     if(out->halted) out->stopped=false;
     return out->passed;
+#endif
 }

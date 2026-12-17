@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 """Exercise the GUI's read/guarded scratch gate on real FAT32 and exFAT images."""
+import argparse
 import os
 from pathlib import Path
 import shlex
@@ -11,10 +12,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", action="store_true", help="exercise GUI-only native SCI2")
+    args = parser.parse_args()
+    native = [
+        "-DKUI_SCI2_RIPPER=1", "-DKUI_SCI2_STORAGE_GUI=1", "-DKUI_SCI2_NATIVE_GUI=1",
+        "-DKUI_SCI2_SPECIAL_GUI=1", "-Wl,--wrap=f_open,--wrap=f_mount",
+    ] if args.native else []
     with tempfile.TemporaryDirectory(prefix="kui-sci2-gate-") as folder:
         binary = Path(folder) / "trial"
         subprocess.run([
-            *shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g",
+            *shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g", *native,
             "-Wall", "-Wextra", "-Werror", "-Wpedantic",
             "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
             "-Iinclude", "-I.deps/fatfs/source", "-Itests/stubs", "-Isrc/dreamcast",

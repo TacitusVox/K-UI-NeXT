@@ -1832,6 +1832,12 @@ test-sci2-native:
 	bash tests/run_sci2_vmu.sh
 	bash tests/run_sci2_vmu_import.sh
 
+.PHONY: test-sci2-special
+test-sci2-special:
+	bash tests/run_sci2_special_ftp.sh
+	bash tests/run_sci2_special_rip.sh
+	python3 tests/test_sci2_advanced_crc.py
+
 .PHONY: test-sci2-gui-scans
 test-sci2-gui-scans: build/bba-media-sci2-integration build/browser-sci2-image
 	bash tests/run_sci2_network_gate.sh

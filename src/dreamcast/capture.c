@@ -3,7 +3,12 @@
 #include "capture_dma.h"
 #include "storage_session.h"
 #if KUI_SCI2_RIPPER
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_trial.h"
+#include "sci2_native.h"
+#else
 #include "sci2_gate.h"
+#endif
 #include "sci2_session.h"
 #include <stdlib.h>
 #endif
@@ -59,8 +64,22 @@ static struct kui_capture_network *open_pc_volume(void) {
 struct capture_target {
     struct capture_dma dma; /* First member for capture_read_begin/end. */
     struct kui_capture_options *options;
+#if KUI_SCI2_SPECIAL_GUI
+    struct kui_storage_session *card;
+#else
     bool consumed,active;
+#endif
 };
+
+#if KUI_SCI2_SPECIAL_GUI
+/* Resume at an exact checkpoint can leave the first actual card write
+ * until the first appended chunk. That write checks the live CID, which
+ * requires an idle drive. Decline speculative DMA until it has passed.
+ * The engine keeps reading synchronously and retries prefetch next chunk. */
+static bool native_read_begin(void *ctx,uint32_t fad,unsigned sectors,uint8_t *out) {
+    return !kui_sci2_native_first_write_pending() && capture_read_begin(ctx,fad,sectors,out);
+}
+#endif
 
 static void allocate_windows(struct kui_capture_options *options) {
     _Static_assert(KUI_CAPTURE_DMA_SECTORS<=KUI_OPT_SWEEP_CHUNK_MAX,"GD DMA limit");
@@ -71,13 +90,18 @@ static void allocate_windows(struct kui_capture_options *options) {
 
 static bool reopen_saved(void *ctx,bool writable) {
     struct capture_target *target=ctx;
+#if KUI_SCI2_SPECIAL_GUI
+    if(!kui_sci2_native_trial(target->card,writable)) return false;
+#else
     target->consumed=true;
     target->active=kui_sci2_saved_open(writable);
+    if(!target->active) return false;
+#endif
     /* Prefix reads benefit from the large windows even with optical DMA
      * disabled. The engine separately checks eligibility for wide writes. */
-    if(target->active && last_stats.format==KUI_CAPTURE_FORMAT_GDI)
+    if(last_stats.format==KUI_CAPTURE_FORMAT_GDI)
         allocate_windows(target->options);
-    return target->active;
+    return true;
 }
 #endif
 
@@ -123,15 +147,35 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         kui_log("Single-session scope declared by user; session count is not queried from firmware");
     }
     struct kui_capture_network *remote=NULL;
+    if(network) {
+        remote=open_pc_volume();
+        if(!remote) return kui_cancelled()?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
+    }
 #if KUI_SCI2_RIPPER
     /* For saved jobs, only the checkpoint can tell us the actual format.
-     * Resolve and admit it on the original device before changing owners. */
+     * Resolve and admit it before requesting access to append data. */
     const bool raw=!cd_toc && output.format==KUI_CAPTURE_FORMAT_GDI;
 #if KUI_SCI2_STORAGE_GUI
     const bool supported=(unsigned)output.format<KUI_CAPTURE_FORMAT_COUNT;
 #else
     const bool supported=raw;
 #endif
+#endif
+#if KUI_SCI2_SPECIAL_GUI
+    /* Select the job on a protected SCI2 volume. The engine elects the
+     * saved checkpoint before requesting the pinned trial via reopen_saved.
+     * SCIF and IDE keep their ordinary local connection throughout. */
+    struct kui_storage_session card={0};
+    const char *fault=network?NULL:kui_storage_session_open(&card,false);
+    if(fault) return kui_storage_session_stopped(fault)?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
+    const bool trial=mode==KUI_CAPTURE_NEW && card.sci2;
+    if(trial && (!supported || !kui_sci2_native_trial(&card,true))) {
+        kui_log("SCI2 checks incomplete. No new dump started.");
+        if(kui_storage_session_close(&card) || kui_sci2_storage_faulted()) return KUI_CAPTURE_FAILED;
+        return kui_cancelled()?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
+    }
+#else
+#if KUI_SCI2_RIPPER
     const bool trial=mode==KUI_CAPTURE_NEW && !network && supported &&
         kui_storage_active()==KUI_STORAGE_SCI;
     if(trial) {
@@ -141,10 +185,8 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         }
     } else
 #endif
-    if(network) {
-        remote=open_pc_volume();
-        if(!remote) return kui_cancelled()?KUI_CAPTURE_STOPPED:KUI_CAPTURE_FAILED;
-    } else if(!kui_sd_connect()) return KUI_CAPTURE_FAILED;
+    if(!network && !kui_sd_connect()) return KUI_CAPTURE_FAILED;
+#endif
     /* Use the first value of each benchmark list. Resume keeps the recorded hash mode. */
     struct kui_capture_options options={
         .crc_only=kui_options.capture_crc_only[0],.skip_end_readback=!kui_options.end_readback[0],
@@ -154,7 +196,11 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .retry_limit=kui_options.capture_retry_limit,.strict_sectors=kui_options.capture_strict_sectors,
         .job_directory=selected[0]?selected:NULL};
 #if KUI_SCI2_RIPPER
+#if KUI_SCI2_SPECIAL_GUI
+    struct capture_target target={.options=&options,.card=&card};
+#else
     struct capture_target target={.options=&options,.active=trial};
+#endif
     if(trial && !raw) {
         /* Conversions and CD jobs retain their own sector checks, ordinary
          * buffers and mandatory readbacks. Only the card driver changes. */
@@ -177,11 +223,16 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         .options=&options,.stats=&last_stats
     };
 #if KUI_SCI2_RIPPER
+#if KUI_SCI2_SPECIAL_GUI
+    if(card.sci2) ops.read_begin=native_read_begin;
+    if((mode==KUI_CAPTURE_VERIFY || mode==KUI_CAPTURE_RESUME) && card.sci2)
+#else
     if((mode==KUI_CAPTURE_VERIFY || mode==KUI_CAPTURE_RESUME) && !network &&
 #if !KUI_SCI2_STORAGE_GUI
        !cd_toc &&
 #endif
        kui_storage_selected()==KUI_STORAGE_SCI && kui_storage_active()==KUI_STORAGE_SCI)
+#endif
         options.reopen_saved=reopen_saved;
 #endif
     /* Whole-operation CPU split: how much of this capture the UI thread took. */
@@ -201,12 +252,21 @@ enum kui_capture_result kui_capture_start_target(enum kui_capture_mode mode,cons
         if(!kui_capture_network_end(remote)) result=KUI_CAPTURE_FAILED;
     }
 #if KUI_SCI2_RIPPER
+#if KUI_SCI2_SPECIAL_GUI
+    else {
+        /* Close even after a refused checkpoint or interrupted trial. */
+        if(kui_storage_session_close(&card) || kui_sci2_storage_faulted()) result=KUI_CAPTURE_FAILED;
+#else
     else if(target.active) {
         if(!kui_sci2_capture_close()) result=KUI_CAPTURE_FAILED;
+#endif
         /* A failed abort can leave firmware writing to the target. The
          * gate blocks another session until reset. Never recycle it. */
         if(options.windows && !kui_disc_read_pending(NULL)) free(options.windows);
-    } else if(!target.consumed) kui_sd_disconnect();
+    }
+#if !KUI_SCI2_SPECIAL_GUI
+    else if(!target.consumed) kui_sd_disconnect();
+#endif
 #else
     else kui_sd_disconnect();
 #endif

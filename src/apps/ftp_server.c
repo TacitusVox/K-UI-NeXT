@@ -27,6 +27,13 @@
 #include "kui/cd_audio.h"
 #include "kui/music.h"
 #endif
+#if KUI_SCI2_SPECIAL_GUI
+#if !KUI_SCI2_NETWORK_GUI || !KUI_SCI2_FTP || !KUI_SCI2_NATIVE_GUI || !KUI_SCI2_STORAGE_GUI
+#error "Native network sharing requires the SCI2 network, FTP and shared storage gates"
+#endif
+#include "storage_session.h"
+#include "sci_audit.h"
+#endif
 #include <errno.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -165,7 +172,12 @@ struct server {
     char password[KUI_FTP_PASSWORD_CAP];
     uint64_t published_ms, link_ms;
     uint32_t passes; /* over the sockets, by the main loop */
-    bool changed, connected, mounted;
+    bool changed;
+#if KUI_SCI2_SPECIAL_GUI
+    struct kui_storage_session card;
+#else
+    bool connected, mounted;
+#endif
     bool (*invalidate_games)(kui_log_fn);
     const char *(*games_watch_root)(void);
     const char *games_root;
@@ -1865,6 +1877,13 @@ static void dhcp_stage(enum kui_network_stage s) {
  * adapter's startup failure is reported; absence continues discovery. */
 static bool find_adapter(struct server *sv) {
     const struct kui_net_ports *ports = sv->ports;
+#if KUI_SCI2_SPECIAL_GUI
+    if(kui_storage_session_owned() || kui_sci2_active() || !kui_sci_audit_idle()) {
+        fail(sv, "Storage already in use");
+        return false;
+    }
+    if(sv->cancel && sv->cancel()) { fail(sv, "Stopped"); return false; }
+#endif
     if(ports->bba) {
         stage(sv, "Starting Broadband Adapter and obtaining an address");
         int found = ports->bba->open(&sv->bba, sv->log, sv->cancel);
@@ -1882,6 +1901,16 @@ static bool find_adapter(struct server *sv) {
         }
         if(!ports->w5500 && !ports->wifi) { fail(sv, "No Broadband Adapter found"); return false; }
     }
+#if KUI_SCI2_SPECIAL_GUI
+    /* Both serial adapters own the SD pins. Do not probe either one with
+     * an SCI card present, or allow AUTO discovery on their live bus. */
+    if(sv->cancel && sv->cancel()) { fail(sv, "Stopped"); return false; }
+    unsigned storage = kui_storage_selected();
+    if(kui_storage_sci_reserved() || (storage != KUI_STORAGE_SCIF && storage != KUI_STORAGE_IDE)) {
+        fail(sv, "SCI port unavailable. Use a Broadband Adapter or SCIF/IDE storage.");
+        return false;
+    }
+#endif
     if(ports->w5500) {
         stage(sv, "Looking for a W5500 on the SCI port");
         if(kui_w5500_session_find(&sv->w5500, ports->w5500, sv->log)) {
@@ -1893,6 +1922,9 @@ static bool find_adapter(struct server *sv) {
         }
         if(sv->w5500.version == KUI_W5500_VERSION || !ports->wifi) { fail(sv, sv->w5500.problem); return false; }
     }
+#if KUI_SCI2_SPECIAL_GUI
+    if(sv->cancel && sv->cancel()) { fail(sv, "Stopped"); return false; }
+#endif
     stage(sv, "Looking for the Wi-Fi board on the SCI port");
     if(!(sv->wifi = calloc(1, sizeof(*sv->wifi)))) { fail(sv, "Insufficient memory for the Wi-Fi board"); return false; }
     if(!kui_wifi_session_find(sv->wifi, ports->wifi, sv->log)) {
@@ -1948,6 +1980,9 @@ static bool wifi_listeners_ready(struct server *sv) {
     return true;
 }
 static bool start_network(struct server *sv) {
+#if KUI_SCI2_SPECIAL_GUI
+    if(sv->cancel && sv->cancel()) { fail(sv, "Stopped"); return false; }
+#endif
     if(sv->wifi) {
         stage(sv, "Waiting for the Wi-Fi network");
         if(!kui_wifi_session_online(sv->wifi, WIFI_ONLINE_MS, sv->cancel, wifi_stage, sv)) {
@@ -2096,7 +2131,33 @@ static void release_adapter(struct server *sv) {
     sv->wifi = NULL;
 }
 
+#if KUI_SCI2_FTP
+static bool storage_halted(void) {
+#if KUI_SCI2_SPECIAL_GUI
+    /* Another job can hold a healthy session while this service is busy. */
+    return kui_sci2_storage_faulted();
+#else
+    return kui_sci2_storage_blocked();
+#endif
+}
+#endif
+
 static const char *open_ftp_card(struct server *sv) {
+#if KUI_SCI2_SPECIAL_GUI
+    if(sv->bba_online && kui_storage_selected() == KUI_STORAGE_SCI)
+        stage(sv, "Checking SCI2 storage for the Broadband Adapter");
+    if(sv->cancel && sv->cancel()) return "Stopped";
+    /* Keep the BBA's G2 windows guarded from discovery through final sync.
+     * Browser exports never need the writer or an FTP password. */
+    const char *problem = kui_storage_session_open_media(&sv->card, !sv->browser_status);
+    if(problem) return problem;
+    sv->sci2 = sv->card.sci2;
+    if(sv->sci2 && !sv->browser_status)
+        snprintf(sv->status->adapter, sizeof(sv->status->adapter), "%s + SCI2", sv->bba.name);
+    if(sv->cancel && sv->cancel()) return "Stopped";
+    if(!kui_mount(&sv->fs, sv->log)) return "Cannot mount SD card";
+    if(sv->cancel && sv->cancel()) return "Stopped";
+#else
     if(!(sv->connected = kui_sd_connect())) return "SD card unavailable";
 #if KUI_SCI2_FTP
     if(sv->bba_online && kui_storage_selected() == KUI_STORAGE_SCI &&
@@ -2110,10 +2171,15 @@ static const char *open_ftp_card(struct server *sv) {
     }
 #endif
     if(!(sv->mounted = kui_mount(&sv->fs, sv->log))) return "Cannot mount SD card";
+#endif
     return NULL;
 }
 
 static void close_ftp_card(struct server *sv) {
+#if KUI_SCI2_SPECIAL_GUI
+    const char *problem = kui_storage_session_close(&sv->card);
+    if(problem) fail(sv, problem);
+#else
 #if KUI_SCI2_FTP
     if(sv->sci2) {
         /* All clients and staged files have been closed before bus release. */
@@ -2128,11 +2194,14 @@ static void close_ftp_card(struct server *sv) {
             fail(sv, "Cannot release SD filesystem");
         if(sv->connected) kui_sd_disconnect();
     }
+#endif
 #if KUI_SCI2_FTP
-    if(kui_sci2_storage_blocked()) {
+    if(storage_halted()) {
+#if !KUI_SCI2_SPECIAL_GUI
         struct kui_music_status music;
         kui_music_status_copy(&music);
         if(music.playing) kui_music_pause();
+#endif
         sv->status->power_off = true;
         char reason[96];
         snprintf(reason, sizeof(reason), "Power off. SCI2 %.50s", kui_sci2_failure());
@@ -2153,7 +2222,7 @@ void kui_ftp_run(const struct kui_net_ports *ports, const struct kui_ftp_options
         return;
     }
 #if KUI_SCI2_FTP
-    if(kui_sci2_storage_blocked()) {
+    if(storage_halted()) {
         out->state = KUI_FTP_FAILED;
         out->power_off = true;
         snprintf(out->message, sizeof(out->message), "Power off. SCI2 %.50s", kui_sci2_failure());
@@ -2289,7 +2358,7 @@ void kui_browser_run(const struct kui_net_ports *ports, const struct kui_browser
         return;
     }
 #if KUI_SCI2_NETWORK_GUI && KUI_SCI2_FTP
-    if(kui_sci2_storage_blocked()) {
+    if(storage_halted()) {
         out->state = KUI_BROWSER_FAILED;
         snprintf(out->message, sizeof(out->message), "Power off. SCI2 %.50s", kui_sci2_failure());
         if(publish_fn) publish_fn(out);

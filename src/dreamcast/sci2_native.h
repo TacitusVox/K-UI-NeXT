@@ -10,4 +10,11 @@ bool kui_sci2_native_enable_write(void);
 const char *kui_sci2_native_open(bool writable,enum kui_sci2_volume_mode mode);
 const char *kui_sci2_native_finish_test(void);
 const char *kui_sci2_native_close(void);
+#if KUI_SCI2_SPECIAL_GUI
+uint32_t kui_sci2_native_crc(void);
+const char *kui_sci2_native_reopen(bool writable,enum kui_sci2_volume_mode mode);
+const char *kui_sci2_native_retry_read(uint64_t before);
+bool kui_sci2_native_first_write_pending(void);
+bool kui_sci2_retire_read(void);
+#endif
 #endif

@@ -593,6 +593,7 @@ struct kui_shell {
     bool storage_test_last_valid, storage_test_show_result, storage_test_details;
     bool storage_test_from_history, storage_test_keyboard, confirm_storage_test;
     bool sci2_check_available; /* Set by the SD runtime when the diagnostic is linked. */
+    bool sci2_native_check; /* SCI2 only. Hide the original driver's async probe. */
     /* The Wi-Fi page: the board's latest view; rows are the band setting,
      * the networks in range, then "Other network". wifi_request is the job
      * main hands to the worker (JOIN, BAND); main wipes its password once
@@ -617,6 +618,14 @@ struct kui_shell {
     struct kui_disc_cards_row disc_cards_confirm_row;
     struct kui_disc_cards_view disc_cards;
 };
+/* The shell is shared by the boot CD, comparison and SCI2-only GUIs.
+ * Items 0-7 are common. Item 8 is the optional SCI probe, 9 the card check. */
+static inline unsigned kui_shell_storage_test_rows(const struct kui_shell *s) {
+    return (s->sci2_native_check?8u:9u)+s->sci2_check_available;
+}
+static inline unsigned kui_shell_storage_test_item(const struct kui_shell *s,unsigned row) {
+    return row+(row>=8u && s->sci2_native_check);
+}
 /* Home's apps, top to bottom: A on row home_selected opens
  * kui_shell_home_pages[home_selected]. Drawing looks each app up by page. */
 #define KUI_SHELL_HOME_APPS 8u

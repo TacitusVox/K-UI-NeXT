@@ -17,6 +17,9 @@
 #endif
 #ifdef KUI_SD_RUNTIME
 #include "storage_session.h"
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_trial.h"
+#endif
 #if KUI_SCI2_STORAGE_GUI
 #include "sci2_check.h"
 #include "sci_audit.h"
@@ -1409,6 +1412,7 @@ finished:
     storage_test_history=history;++storage_history_generation;
     mutex_unlock(&lock);
 }
+#if !KUI_SCI2_SPECIAL_GUI
 /* Independent experiment report: never added to the soak history/baseline. */
 static bool sci_video_quiet_begin(uint32_t *generation,const char *notice) {
     mutex_lock(&lock);
@@ -1798,6 +1802,7 @@ done:
     if(!saved) path[0]=0;
     return saved;
 }
+#endif
 #if KUI_SCI2_STORAGE_GUI
 static void sci2_check_operation(void) {
     struct kui_sci_audit before,after;
@@ -1805,6 +1810,14 @@ static void sci2_check_operation(void) {
     kui_sci_audit_copy(&before);
     kui_sci2_check_card(&r);
     kui_sci_audit_copy(&after);
+#if KUI_SCI2_SPECIAL_GUI
+    if(after.opens!=before.opens || after.reads!=before.reads ||
+       after.identities!=before.identities || after.syncs!=before.syncs) {
+        r.passed=r.stopped=false;r.halted=true;
+        r.message="Unexpected SCI access during check";
+        kui_sci2_halt(r.message);
+    }
+#endif
     if(after.writes!=before.writes) {
         r.passed=r.stopped=false;r.halted=true;
         r.message="Unexpected SCI write during check";
@@ -1827,9 +1840,9 @@ static void sci2_check_operation(void) {
     if(r.passed)
         snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"%u sectors matched, CRC32 %08lX",
             KUI_SCI2_CHECK_SECTORS,(unsigned long)r.crc);
-    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Check only    SCI writes %lu",
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Check only    Legacy SCI writes %lu",
         (unsigned long)(after.writes-before.writes));
-#if KUI_SCI2_NATIVE_GUI
+#if KUI_SCI2_NATIVE_GUI && !KUI_SCI2_SPECIAL_GUI
     /* Repeating the comparison must not look like an ordinary menu job
      * used the old driver. Keep the unadjusted totals in the log. */
     static uint32_t check_opens,check_reads;
@@ -1837,13 +1850,13 @@ static void sci2_check_operation(void) {
     check_reads+=after.reads-before.reads;
     snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Outside checks    SCI opens %lu",
         (unsigned long)(after.opens-check_opens));
-    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"SCI reads %lu    SCI writes %lu",
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Legacy SCI reads %lu    writes %lu",
         (unsigned long)(after.reads-check_reads),(unsigned long)after.writes);
     kui_log("SCI incl. checks: opens %lu reads %lu writes %lu",
         (unsigned long)after.opens,(unsigned long)after.reads,(unsigned long)after.writes);
 #else
-    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Since boot    SCI opens %lu",(unsigned long)after.opens);
-    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"SCI reads %lu    SCI writes %lu",
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Since boot    Legacy SCI opens %lu",(unsigned long)after.opens);
+    snprintf(out.lines[out.line_count++],KUI_APP_LINE_CAP,"Legacy SCI reads %lu    writes %lu",
         (unsigned long)after.reads,(unsigned long)after.writes);
 #endif
     kui_log("Card check: %s",out.message);
@@ -1852,6 +1865,7 @@ static void sci2_check_operation(void) {
 }
 #endif
 
+#if !KUI_SCI2_SPECIAL_GUI
 enum {SCI_ASYNC_QUICK, SCI_ASYNC_STRESS, SCI_ASYNC_SCREEN, SCI_ASYNC_SPEED};
 static void sci_async_operation(unsigned mode) {
     static struct kui_sd_async_result result;
@@ -2106,6 +2120,7 @@ static void sci_async_operation(unsigned mode) {
     mutex_lock(&lock);sci_async_status=status;mutex_unlock(&lock);
 }
 
+#endif
 static bool scan_cancel(void *ctx) { (void)ctx;return kui_cancelled(); }
 static uint64_t scan_now(void *ctx) { (void)ctx;return timer_ms_gettime64(); }
 static void scan_progress(void *ctx,const struct kui_scan_status *status) {
@@ -2152,6 +2167,32 @@ static void scan_operation(void) {
     kui_sci2_reset_failure();
 #endif
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
+#if KUI_SCI2_SPECIAL_GUI
+    /* Advanced CRC can publish evidence and change recovery guards. Keep
+     * the saved job pinned through the full writable capture trial. */
+    struct kui_storage_session card={0};
+    const char *problem=kui_storage_session_open(&card,false);
+    bool capture=!problem && card.sci2 && !kui_cancelled();
+    if(capture) {
+        kui_music_capture_begin();
+        if(!kui_sci2_native_trial(&card,true))
+            problem="SCI2 checks incomplete. Scan did not start.";
+    }
+    if(!problem && !kui_cancelled()) kui_recovery_scan(scan_path_pending,&ops,&result);
+    else if(kui_cancelled() || kui_storage_session_stopped(problem)) {
+        result.result=KUI_SCAN_STOPPED;
+        snprintf(result.message,sizeof(result.message),"Stopped before scan.");
+    } else snprintf(result.message,sizeof(result.message),"%s",problem);
+    const char *close_error=kui_storage_session_close(&card);
+    bool halted=kui_sci2_storage_blocked();
+    if(close_error || halted) {
+        result.result=KUI_SCAN_FAILED;
+        result.complete=false;
+        if(halted) snprintf(result.message,sizeof(result.message),"Power off. SCI2 %.50s",kui_sci2_failure());
+        else snprintf(result.message,sizeof(result.message),"%s",close_error);
+    }
+    if(capture) kui_music_capture_end(halted);
+#else
     if(kui_sd_connect()) {
 #if KUI_SCI2_RIPPER
         /* The folder verifier never writes a track, but it does sync and
@@ -2195,6 +2236,7 @@ static void scan_operation(void) {
             kui_sd_disconnect();
         }
     }
+#endif
     scan_progress(NULL,&result);
     mutex_lock(&lock);
     scan_status.complete=true;
@@ -4773,7 +4815,9 @@ static void *worker(void *unused) {
 #if KUI_SCI2_STORAGE_GUI
             if(action==KUI_SCI2_CHECK_JOB) sci2_check_operation();
 #endif
+#if !KUI_SCI2_SPECIAL_GUI
             if(action>=68 && action<=71) sci_async_operation(action-68u);
+#endif
             if(action == 8 || action == 9) {
                 settings_operation(action == 9,false);
                 if(!system_loaded) system_operation(false);
@@ -5557,7 +5601,14 @@ static void *worker(void *unused) {
                 if(storage_reset) report_unavailable();
                 else
 #endif
+#if KUI_SCI2_SPECIAL_GUI
+                /* Keep the local Verify job read-only through completion.
+                 * A later explicit diagnostic save is a separate action. */
+                if(receipt.guarded || (!capture_network_pending && capture_mode==KUI_CAPTURE_VERIFY))
+                    kui_log("Verify: read only. Use Diagnostics Y to save a report.");
+#else
                 if(receipt.guarded) kui_log("Recent Verify: automatic report skipped; no card writes");
+#endif
                 else {
                     kui_log("Saving diagnostic report automatically; B cancels log save.");
                     save_report(action==4?"auto new capture":action==5?"auto resume":action==22?"auto quick resume":"auto verify",outcome,true);
@@ -6135,10 +6186,12 @@ static unsigned worker_action(enum kui_shell_action action) {
         case KUI_SHELL_TEST_HISTORY: return 66;
         case KUI_SHELL_TEST_BASELINE: return 67;
         case KUI_SHELL_SCI2_RUN: return KUI_SCI2_CHECK_JOB;
+#if !KUI_SCI2_SPECIAL_GUI
         case KUI_SHELL_SCI_ASYNC_RUN: return 68;
         case KUI_SHELL_SCI_ASYNC_STRESS: return 69;
         case KUI_SHELL_SCI_ASYNC_SCREEN: return 70;
         case KUI_SHELL_SCI_ASYNC_SPEED: return 71;
+#endif
         case KUI_SHELL_WIFI_REFRESH: return 72;
         case KUI_SHELL_WIFI_JOIN: return 73;
         case KUI_SHELL_WIFI_FORGET: return 74;
@@ -6441,6 +6494,9 @@ int main(void) {
     kui_shell_init(&shell, &settings_current);
 #if KUI_SCI2_STORAGE_GUI
     shell.sci2_check_available=true;
+#if KUI_SCI2_SPECIAL_GUI
+    shell.sci2_native_check=true;
+#endif
 #endif
     theme_init();
     shell.theme_catalog=&theme_catalog;
@@ -6461,7 +6517,11 @@ int main(void) {
     kui_log("Reports say if a dump matches Redump/TOSEC (copy data/known-dumps/*.db to KUI/).");
     kui_log("Capture defaults: CRC32, no automatic readback. Y Verify rereads saved files.");
     kui_log("Saved preferences apply first; explicit /KUI/bench.cfg keys override them.");
+#if KUI_SCI2_SPECIAL_GUI
+    kui_log("Capture and Resume save reports. Local Verify is read only. Wait for READY.");
+#else
     kui_log("Capture/Resume/Verify auto-save a report after ending. Wait for READY.");
+#endif
     kui_log("Diagnostics R trigger: isolated benchmarks from /KUI/bench.cfg.");
     kui_log("The screen redraws 2x a second while working, which frees CPU (ui_hz=full: off).");
 #else

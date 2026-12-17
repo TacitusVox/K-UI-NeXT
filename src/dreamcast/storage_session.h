@@ -31,6 +31,17 @@ const char *kui_storage_session_open_media(struct kui_storage_session *s, bool w
 /* Final scan log only. Stop ends downloads but retains completed findings. */
 const char *kui_storage_session_open_report(struct kui_storage_session *s);
 const char *kui_storage_session_open(struct kui_storage_session *s, bool writable);
+#if KUI_SCI2_SPECIAL_GUI
+/* Diagnostic comparison, protected throughout. On success the caller owns
+ * a live session until close. CRC is published only for matching samples. */
+const char *kui_storage_session_check(struct kui_storage_session *s,uint32_t *crc);
+/* Only the current native owner may change phases. Close every file first.
+ * A failed transition consumes the session. No caller may retry a write. */
+const char *kui_storage_session_reopen(struct kui_storage_session *s,bool writable);
+const char *kui_storage_session_reopen_bounded(struct kui_storage_session *s);
+const char *kui_storage_session_reopen_report(struct kui_storage_session *s);
+const char *kui_storage_session_retry_read(struct kui_storage_session *s,uint64_t before);
+#endif
 /* Benchmarks alone own a temporary pause, released with their card. */
 const char *kui_storage_session_open_benchmark(struct kui_storage_session *s);
 /* Finish measured I/O before recording a pass. Reopen SCI2 against

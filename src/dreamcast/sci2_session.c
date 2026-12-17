@@ -471,6 +471,25 @@ bool kui_sci2_native_stream(const struct kui_vmu_sd_identity *id,bool media) {
     return true;
 }
 
+#if KUI_SCI2_SPECIAL_GUI
+bool kui_sci2_native_first_write_pending(void) {
+    return session.discovered.sectors && session.writable && !session.writes.calls;
+}
+
+/* The normal close result includes the already failed I/O. In this one
+ * case distinguish its failure from an unsafe controller release. Never
+ * send a sync, CID or any other card request through the failed session. */
+bool kui_sci2_retire_read(void) {
+    bool retry=session.active && session.failed && session.writable && session.stream &&
+        session.reader.burst_blocks==FTP_RX_BLOCKS && session.discovered.sectors &&
+        session.errors.total==1 && session.errors.read_errors==1 && session.errors.timeout_errors==1 &&
+        !session.port.poisoned && !session.card.poisoned && !kui_sci2_storage_faulted() &&
+        !kui_disc_read_pending(NULL) && !kui_disc_reset_required();
+    (void)kui_sci2_close();
+    return retry && !session.active && !kui_sci2_storage_faulted();
+}
+#endif
+
 void kui_sci2_guard_vmu_writes(void) {
     if(session.active && session.writable && session.discovered.sectors)
         session.guard_vmu_writes=true;

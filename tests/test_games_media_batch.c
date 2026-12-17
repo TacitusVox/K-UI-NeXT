@@ -48,6 +48,9 @@ const char *kui_internet_cover_name(const struct kui_games_disc_identity *id) {
     return "Cool Boarders Burrrn! (Japan)";
 }
 
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_special_scan.inc"
+#endif
 struct kui_media_report_writer { int placeholder; };
 static struct kui_media_report_writer writer;
 struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,kui_log_fn log) {
@@ -59,6 +62,10 @@ void kui_media_report_add(struct kui_media_report_writer *w,const struct kui_med
     state.details[state.detail_count++]=*entry;
 }
 bool kui_media_report_finish(struct kui_media_report_writer *w,const char *status,bool publish) {
+#if KUI_SCI2_SPECIAL_GUI
+    state.report_state[0]=0;
+    if(w && publish) check_report(status);
+#endif
     if(!w || !publish || state.report_failed) return false;
     snprintf(state.report_state,sizeof(state.report_state),"%s",status);
     return true;
@@ -75,12 +82,14 @@ bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn 
 }
 struct kui_internet {unsigned active;};
 static struct kui_internet mock;
+#if !KUI_SCI2_SPECIAL_GUI
 enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     (void)log;
     if(state.fail_mount)return KUI_GAMES_STORAGE_NO_CARD;
     state.opened_sd=true;
     return KUI_GAMES_STORAGE_OK;
 }
+#endif
 struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn log,kui_cancel_fn cancel,char problem[128]) {
     (void)log;
     assert(!cancel() && state.opened_sd && !mock.active);
@@ -92,7 +101,9 @@ struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn 
 const char *kui_internet_adapter(const struct kui_internet *s) {assert(s==&mock && s->active);return "Test adapter";}
 const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->active);return state.inject==KUI_MEDIA_CONNECT_FAILED ? "Cannot connect: media.example.org:443" : "Certificate check failed.";}
 void kui_internet_close(struct kui_internet *s) {assert(s==&mock && s->active && state.opened_sd);++state.ends;s->active=0;}
+#if !KUI_SCI2_SPECIAL_GUI
 bool kui_games_storage_release(void) {assert(!mock.active);state.opened_sd=false;++state.releases;return true;}
+#endif
 
 static void game(struct kui_games_entry *entry,unsigned id) {
     snprintf(entry->name,sizeof(entry->name),"Game %u",id);
@@ -171,6 +182,9 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     assert(!cancel());
     assert(!entry->directory && !entry->disabled && !entry->group[0]);
     assert(game->artwork_mode==state.expected_artwork_mode);
+#if KUI_SCI2_SPECIAL_GUI
+    if(fail_lookup(kind,connect,ctx)) return KUI_MEDIA_ERROR;
+#endif
     if(state.inject_reason==KUI_MEDIA_REASON_LOOSE_BIN) {
         assert(!state.checked++ && kind==KUI_MEDIA_COVER);
         game->reason=state.inject_reason;
@@ -310,6 +324,9 @@ static void retry_jobs(void) {
     puts("PASS exact artwork, manual and preview retries, stale path and invalid page");
 }
 int main(void) {
+#if KUI_SCI2_SPECIAL_GUI
+    native_cases();
+#endif
     retry_jobs();
     struct kui_games_media_job job={.all=true,.kinds=7};
     struct kui_app_status status;

@@ -24,31 +24,40 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-enum job { BROWSE, EDIT, MEDIA_READ, MEDIA_WRITE, REPORT, BENCH };
+enum job { BROWSE, EDIT, MEDIA_READ, MEDIA_WRITE, REPORT, BENCH,
+           CARD_CHECK, CHECK_UI, BOUNDED_PASS, VERIFY_PASS, WRITE_PASS, REPORT_PASS, SCAN_RETRY };
 enum fault {
     OK, STOP_HELD, STOP_FIRST, STOP_SECOND, STOP_PROMOTE, AUDIO, RESET, PENDING, BUSY, REFUSED,
     SCIF, IDE, NO_RAM, NO_CARD, NO_ID, BAD_FS, TOO_SHORT, BAD_SAMPLE, SAMPLE_CRC, SAMPLE_CLOSE,
     SAMPLE_SWAP,
     REOPEN_FAIL, CAPACITY, ADDRESS, SWAP, PARTITION, LAST_BYTE, STREAM_CRC, PROMOTE,
     LIVE_SWAP, LIVE_READ, LIVE_WRITE, FIRST_WRITE, VMU_WRITE, SYNC, SYNC_SWAP, UNMOUNT, RELEASE, PENDING_CLOSE, PENDING_RELEASE,
-    HISTORY_SWAP, HISTORY_READ, HISTORY_SYNC, END
+    HISTORY_SWAP, HISTORY_READ, HISTORY_SYNC, END,
+    MOVED, CLOSED, RETRY_LOOKUP, RETRY_CRC, RETRY_WRITE, RETRY_STALE, RETRY_OTHER, RETRY_NO_ERROR,
+    RETRY_DUPLICATE, RETRY_CHANGED, RETRY_FAULT, RETRY_UNSAFE, RETRY_READONLY
 };
 enum { VOLUME=96u*1024u*1024u/512u, OFFSET=32u, SCRATCH=VOLUME-1u };
 static int image;
 static bool exfat;
 static struct {
-    enum job job;
+    enum job job, next;
     enum fault fault;
-    unsigned start, opens, closes, ids, bounded, stream, syncs, writes, pauses, resumes;
+    unsigned start, opens, closes, phase, ids, bounded, stream, syncs, writes, pauses, resumes;
     struct sci2_sh4 *port;
-    bool stop, alt, transfer, rx, mounted, caller, history, writing, dismount, busy;
+    bool stop, alt, transfer, rx, mounted, caller, writing, dismount, busy, explicit_sci;
     struct kui_storage_errors error;
     uint8_t scratch[512];
 } s;
-static bool writable(void) {return s.job!=BROWSE && s.job!=MEDIA_READ;}
-static bool guarded(void) {return s.job==MEDIA_READ || s.job==MEDIA_WRITE || s.job==REPORT;}
+static bool writable(void) {
+    return s.job==EDIT || s.job==MEDIA_WRITE || s.job==REPORT || s.job==BENCH ||
+        s.job==WRITE_PASS || s.job==REPORT_PASS || s.job==SCAN_RETRY;
+}
+static bool guarded(void) {
+    return s.job==MEDIA_READ || s.job==MEDIA_WRITE || s.job==REPORT ||
+        s.job==SCAN_RETRY || s.job==REPORT_PASS || s.job==CARD_CHECK || s.job==CHECK_UI;
+}
 static bool alternate(void) {return s.fault==SCIF || s.fault==IDE;}
-static unsigned sectors(void) {return writable()?64u:8u;}
+static unsigned sectors(void) {return writable() || s.job>=CARD_CHECK?64u:8u;}
 
 void *__real_aligned_alloc(size_t align,size_t bytes);
 void *__wrap_aligned_alloc(size_t align,size_t bytes) {
@@ -71,7 +80,11 @@ uint32_t kui_clock_fattime(void) {return 0;}
 bool kui_sd_connect(void) {assert(0);return false;}
 bool kui_sd_card_identity(struct kui_vmu_sd_identity *out) {(void)out;assert(0);return false;}
 void kui_sd_disconnect(void) {assert(s.alt && !s.port);s.alt=false;}
-void kui_sd_set_params(unsigned link,bool crc) {assert(link==KUI_STORAGE_AUTO && crc);}
+void kui_sd_set_params(unsigned link,bool crc) {
+    assert(crc && (link==KUI_STORAGE_AUTO ||
+           (link==KUI_STORAGE_SCI && (s.job==CARD_CHECK || s.job==CHECK_UI))));
+    s.explicit_sci=link==KUI_STORAGE_SCI;
+}
 unsigned kui_storage_selected(void) {
     return s.fault==SCIF?KUI_STORAGE_SCIF:s.fault==IDE?KUI_STORAGE_IDE:KUI_STORAGE_SCI;
 }
@@ -97,6 +110,7 @@ FRESULT __real_f_mount(FATFS *,const TCHAR *,BYTE);
 FRESULT __wrap_f_mount(FATFS *fs,const TCHAR *path,BYTE now) {
     assert((s.port || s.alt) && !strcmp(path,"0:"));
     if(fs && !s.caller) assert(disk_initialize(0)==STA_PROTECT);
+    if(fs && s.job==CHECK_UI && s.stream) s.caller=true;
     s.mounted=fs!=NULL;
     FRESULT r=__real_f_mount(fs,path,now);
     if(!fs && s.dismount && (s.fault==PENDING_CLOSE || s.fault==PENDING_RELEASE)) s.busy=true;
@@ -107,9 +121,13 @@ FRESULT __wrap_f_mount(FATFS *fs,const TCHAR *path,BYTE now) {
  * bounded read must be released before the independent streaming pass. */
 bool sci2_sh4_open(struct sci2_sh4 *port,struct sci2_io *io) {
     assert(!s.alt && !s.port && !s.mounted && s.opens==s.closes);
+    if(s.job==CARD_CHECK || s.job==CHECK_UI) assert(s.explicit_sci);
     if(s.opens && s.fault==REOPEN_FAIL) return false;
+    if(s.next || (s.job==BENCH && s.opens==2)) {
+        if(s.next) {s.job=s.next;s.next=0;}
+        s.phase=s.opens;s.bounded=0;s.stream=0;
+    }
     ++s.opens;s.port=port;s.ids=0;s.caller=false;
-    s.history=s.job==BENCH && s.opens>2;
     *io=(struct sci2_io){.ctx=port};
     return true;
 }
@@ -125,8 +143,8 @@ enum sci2_result sci2_card_init(struct sci2_card *card,const struct sci2_io *io)
     if(s.fault==NO_CARD) return SCI2_CARD;
     card->io=*io;card->ready=true;card->block_addressed=exfat;
     card->blocks=VOLUME+s.start-(s.fault==TOO_SHORT && !s.start);
-    if(s.opens==2 && s.fault==CAPACITY) ++card->blocks;
-    if(s.opens==2 && s.fault==ADDRESS) card->block_addressed=!exfat;
+    if(s.opens>=2 && s.fault==CAPACITY) ++card->blocks;
+    if(s.opens>=2 && s.fault==ADDRESS) card->block_addressed=!exfat;
     return SCI2_OK;
 }
 int kui_vmu_sd_identity_read(struct kui_loader_sd *sd,struct kui_vmu_sd_identity *id) {
@@ -159,36 +177,45 @@ static enum sci2_result fetch(bool stream,struct sci2_reader *r,struct sci2_card
                               uint32_t lba,uint32_t count,uint8_t *out) {
     assert(s.port && s.transfer && c->ready && s.ids);
     assert(s.rx==(r->burst_blocks==15));
-    if(!stream || guarded() || !writable()) assert(r->burst_blocks==2);
+    if(!stream || guarded() || s.job==BROWSE) assert(r->burst_blocks==2);
+    if(stream && (s.job==WRITE_PASS || s.job==VERIFY_PASS)) assert(r->burst_blocks==15);
+    if(s.job==BOUNDED_PASS) assert(!stream);
+    if(s.caller && s.job>=VERIFY_PASS) assert(stream);
     assert(kui_block_range(lba,count,c->blocks));
-    if(!lba && s.start) {
+    /* A different valid MBR extent can have the same CID and identical
+     * filesystem bytes. Preserve physical capacity while shifting the view. */
+    uint32_t start=s.start-(s.phase && s.fault==MOVED);
+    if(!lba && start) {
         assert(count==1);
         memset(out,0,512);
         out[510]=0x55;out[511]=0xaa;out[446+4]=exfat?0x07:0x0c;
-        le32(out+446+8,s.start);
+        le32(out+446+8,start);
         le32(out+446+12,VOLUME-(s.fault==TOO_SHORT || (s.fault==PARTITION && stream) ||
                                   (s.fault==PROMOTE && s.port->isolated_tx)));
         return SCI2_OK;
     }
-    assert(lba>=s.start);
-    if(lba==s.start+SCRATCH) {
+    assert(lba>=start);
+    if(lba==start+SCRATCH) {
         assert(s.caller && count==1);
         memcpy(out,s.scratch,512);
-        return s.fault==LIVE_READ?SCI2_TIMEOUT:SCI2_OK;
+        if(s.fault==RETRY_CRC) return SCI2_CRC;
+        if(s.fault==RETRY_FAULT) return SCI2_POISONED;
+        if(s.fault==RETRY_UNSAFE) s.port->fault="DMA short";
+        return s.fault==LIVE_READ || s.fault==RETRY_UNSAFE?SCI2_TIMEOUT:SCI2_OK;
     }
     size_t bytes=count*512u;
-    assert(pread(image,out,bytes,(off_t)(lba-s.start)*512)==(ssize_t)bytes);
+    assert(pread(image,out,bytes,(off_t)(lba-start)*512)==(ssize_t)bytes);
     if(s.fault==BAD_FS && lba==s.start) memset(out,0,512);
     if(count>1) {
-        assert(!s.caller && lba==s.start && count==sectors() && !((uintptr_t)out&31u));
+        assert(!s.caller && lba==start && count==sectors() && !((uintptr_t)out&31u));
         if(stream) {
-            assert(s.opens==2u+2u*s.history && s.bounded==s.stream+1u);
+            assert(s.opens==2u+s.phase && s.bounded==s.stream+1u);
             ++s.stream;
             if(s.fault==STOP_SECOND) s.stop=true;
             if(s.fault==LAST_BYTE) out[bytes-1]^=1;
-            if(s.fault==STREAM_CRC || (s.history && s.fault==HISTORY_READ)) return SCI2_CRC;
+            if(s.fault==STREAM_CRC || (s.phase && s.fault==HISTORY_READ)) return SCI2_CRC;
         } else {
-            assert(s.opens==1u+2u*s.history && s.bounded==s.stream);
+            assert(s.opens==1u+s.phase && s.bounded==s.stream);
             ++s.bounded;
             if(s.fault==STOP_FIRST) s.stop=true;
             if(s.fault==BAD_SAMPLE) return SCI2_SHORT;
@@ -213,7 +240,7 @@ enum sci2_result sci2_write(struct sci2_writer *w,struct sci2_card *c,uint32_t l
 enum sci2_result sci2_sync(struct sci2_card *card) {
     assert(s.transfer && s.port && card->ready && writable());
     ++s.syncs;
-    return s.fault==SYNC || (s.history && s.fault==HISTORY_SYNC)?SCI2_IO:SCI2_OK;
+    return s.fault==SYNC || (s.phase && s.fault==HISTORY_SYNC)?SCI2_IO:SCI2_OK;
 }
 bool sci2_sh4_tx_frame(void *ctx,const uint8_t *wire) {(void)ctx;(void)wire;assert(0);return false;}
 bool sci2_sh4_tx_prepare(void *ctx,const uint8_t *wire) {(void)ctx;(void)wire;assert(0);return false;}
@@ -223,8 +250,9 @@ enum sci2_result sci2_sh4_tx_poll(void *ctx,uint32_t limit,uint32_t *busy) {
 }
 
 static void exercise(FATFS *fs) {
-    assert(s.port && s.ids>=2 && s.opens==2u+2u*s.history);
-    assert(s.stream==s.bounded && s.stream==1u+s.history);
+    bool bounded=s.job==BOUNDED_PASS;
+    assert(s.port && s.ids>=2 && s.opens==2u+s.phase-bounded);
+    assert(s.bounded==1u && s.stream==s.bounded-bounded);
     assert(!s.mounted && !kui_media_read_cache_active());
     s.caller=true;
     uint8_t buf[512]={0xcd};
@@ -329,6 +357,21 @@ static void scenario(enum job job,enum fault f,unsigned offset) {
     } else assert(s.pauses==s.resumes);
 }
 
+static bool run_case(const char *fmt,enum job job,enum fault f,unsigned layout,
+                     void (*run)(enum job,enum fault,unsigned)) {
+    pid_t pid=fork();assert(pid>=0);
+    if(!pid) {run(job,f,layout?OFFSET:0);_exit(0);}
+    int status;
+    assert(waitpid(pid,&status,0)==pid);
+    if(WIFEXITED(status) && !WEXITSTATUS(status)) return true;
+    fprintf(stderr,"Failed job %u, fault %u on %s layout %u\n",job,f,fmt,layout);
+    return false;
+}
+
+#if KUI_SCI2_SPECIAL_GUI
+#include "sci2_special_cases.inc"
+#endif
+
 int main(int argc,char **argv) {
     assert(argc==3 && (!strcmp(argv[1],"fat32") || !strcmp(argv[1],"exfat")));
     exfat=!strcmp(argv[1],"exfat");
@@ -343,16 +386,12 @@ int main(int argc,char **argv) {
                (job==BROWSE || job==MEDIA_READ)) continue;
             if(job==REPORT && f>=STOP_FIRST && f<=STOP_PROMOTE) continue;
             if(f==VMU_WRITE && job!=MEDIA_WRITE && job!=EDIT) continue;
-            pid_t pid=fork();assert(pid>=0);
-            if(!pid) {scenario(job,f,layout?OFFSET:0);_exit(0);}
-            int status;
-            assert(waitpid(pid,&status,0)==pid);
-            if(!WIFEXITED(status) || WEXITSTATUS(status)) {
-                fprintf(stderr,"Failed job %u, fault %u on %s layout %u\n",job,f,argv[1],layout);
-                return 1;
-            }
+            if(!run_case(argv[1],job,f,layout,scenario)) return 1;
             ++cases;
         }
+#if KUI_SCI2_SPECIAL_GUI
+    if(!special_cases(argv[1])) return 1;
+#endif
     assert(!close(image));
     printf("PASS native SCI2 storage on %s, %u cases, whole-volume and MBR, no legacy calls\n",argv[1],cases);
     return 0;
