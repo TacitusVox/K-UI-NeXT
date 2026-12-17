@@ -24,21 +24,21 @@
     }
   ],
   "installed": {
-    "build": "87b4aa55c47e",
-    "source": "87b4aa55c47ef3fa72ae546764ca35520ad6f84d",
+    "build": "c33a3e7bfd08",
+    "source": "c33a3e7bfd08d5344acd8de8dec8398d5b6c9b2b",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-SCI2-4AB-17DEC2026-1548CST-87b4aa55c47e.zip. Host checked, hardware comparison pending. See docs/sci2-discovery.md.",
-    "recipe": "Distribution candidate. Replace both physical GUI aliases together. Retain the installed songs, readers and the rest of the SD installation.",
-    "test": "Cold boot from CD, open Diagnostics, press R and select SCI2 card check. Repeat after checking GD Play options and scanning local box art.",
+    "delivered": "17 December 2026. KUI-SCI2-4C-17DEC2026-1614CST-c33a3e7bfd08.zip. Host verified, Dreamcast tests pending. See docs/sci2-native-menu.md.",
+    "recipe": "Cold boot from CD with both physical GUI aliases replaced. Retain the previous readers, music and user data.",
+    "test": "On SCI SD, repeat the card check before and after normal browsing and a disposable VMU backup. Only restore onto a spare VMU. Check the counters before running 4D or launch paths.",
     "contains": [
-      "Previous GUI and ADPCM playback from 9321c16d5d8e",
-      "Shared GD Play menu, cover and Wi-Fi package sessions, original SCI counters and a read-only comparison of independent SCI2 discovery."
+      "GUI features through 87b4aa55c47e",
+      "4C uses independent SCI2 reads and a checked writer in shared GUI sessions. The VMU Manager validates the SD card across confirmation and before each write."
     ],
     "previous": {
-      "build": "9321c16d5d8e",
-      "source": "9321c16d5d8eaa76d4c77cd801af9f18d6c9f8cc",
+      "build": "87b4aa55c47e",
+      "source": "87b4aa55c47ef3fa72ae546764ca35520ad6f84d",
       "line": "codex/sci2-shared-storage",
-      "history": "Highest observed RAM reading with the new songs was 12,245 KB. The owner reported this on the previous music build."
+      "history": "Owner confirmed 4A and 4B on hardware. Two exFAT MBR checks each matched 64 sectors with CRC32 8643AF93 and zero SCI writes. Repeating the check added one original SCI open and two reads."
     }
   }
 }
