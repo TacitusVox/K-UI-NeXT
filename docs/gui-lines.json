@@ -24,22 +24,21 @@
     }
   ],
   "installed": {
-    "build": "b98104c37fb7",
-    "source": "b98104c37fb787b6a07ffb62f2e2c03f3ee573d8",
+    "build": "9321c16d5d8e",
+    "source": "9321c16d5d8eaa76d4c77cd801af9f18d6c9f8cc",
     "line": "codex/sci2-shared-storage",
-    "delivered": "17 December 2026. KUI-Native-ADPCM-17DEC2026-1446CST-b98104c37fb7.zip. Host checked, FTP and rip comparisons pending. See docs/sci2-adpcm.md.",
-    "recipe": "Distribution candidate with both physical GUI aliases and six pre-encoded Yamaha ADPCM files. All existing game readers and other managed assets remain in place.",
-    "test": "Cold boot from CD. Look for ADPCM during a bundled song. Compare BBA FTP averages in both directions and Frogger 2 Rip avg with the earlier Ogg runs.",
+    "delivered": "17 December 2026. KUI-Radio-17DEC2026-1520CST-9321c16d5d8e.zip. Host checked, Dreamcast listening pending. See docs/sci2-adpcm.md.",
+    "recipe": "Distribution candidate with both physical GUI aliases and fourteen pre-encoded Yamaha ADPCM files. Keep the rest of the SD installation in place.",
+    "test": "Cold boot from CD. Check the transition at 2:00 from Midnight Express to Shibuya Rain. Confirm a saved Classic or Shuffle selection on the next cold boot and check playback through a long BBA transfer or capture.",
     "contains": [
-      "All prior GUI and media changes from a4efd2dfe304",
-      "Default AICA playback for all six bundled songs, older card fallbacks, custom Ogg Vorbis and PCM16 WAV support."
+      "All prior GUI and media changes from b98104c37fb7",
+      "Music batches 1–3. Bounded RAM rotation, playback controls, eight NeXT pieces, six Classic songs and custom Ogg Vorbis and PCM16 WAV support."
     ],
     "previous": {
-      "build": "a4efd2dfe304",
-      "source": "dd742a9d6a53f6ddc2a6c5d520733234baf90dbf",
-      "package_source": "a4efd2dfe30444b64901ec571426be3146492ec8",
+      "build": "b98104c37fb7",
+      "source": "b98104c37fb787b6a07ffb62f2e2c03f3ee573d8",
       "line": "codex/sci2-shared-storage",
-      "history": "Operator reported 1465 KiB/s on ADPCM and 1392–1431 on Ogg in the earlier manual-switch test."
+      "history": "BBA FTP with ADPCM on measured 1,068 up and 1,034 down in KiB/s. With music off the results were 1,066 up and 1,029 down."
     }
   }
 }
