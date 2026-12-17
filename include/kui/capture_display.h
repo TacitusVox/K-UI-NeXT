@@ -8,8 +8,11 @@ struct kui_capture_display {
     char title[129];
     uint32_t retries, retry_fad;
     unsigned retry_attempt, retry_limit;
+    uint64_t capture_bytes;
+    unsigned rip_avg_kib, verify_avg_kib;
 };
 void kui_capture_display_start(struct kui_capture_display *out,const char *title);
 void kui_capture_display_progress(struct kui_capture_display *out,const struct kui_capture_progress *p);
+void kui_capture_display_finish(struct kui_capture_display *out,const struct kui_capture_stats *stats);
 void kui_capture_display_log(struct kui_capture_display *out,const char *text);
 #endif

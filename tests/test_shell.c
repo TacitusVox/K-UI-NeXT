@@ -1534,19 +1534,26 @@ static void rendering_semantics(void) {
     assert(strstr(drawn,"...")); /* Clipped log text is visibly incomplete. */
     reset(KUI_SHELL_RIPPER);
     v.phase=4; v.outcome=KUI_SHELL_OUTCOME_COMPLETE;
+    v.rip_avg_kib=1238;v.rate_kib=1290;
     render(&v);
     assert(strstr(drawn,"Completed"));
+    assert(strstr(drawn,"Rip avg 1238 KiB/s") && !strstr(drawn,"Verify avg") && !strstr(drawn,"1290 KiB/s"));
     assert(strstr(drawn,"Saved bytes not fully reread"));
     assert(!strstr(drawn,"reread and verified"));
-    v.saved_verified=true; render(&v);
+    v.saved_verified=true; v.verify_avg_kib=1413; render(&v);
+    assert(strstr(drawn,"Rip avg 1238 KiB/s") && strstr(drawn,"Verify avg 1413 KiB/s"));
     assert(strstr(drawn,"Saved bytes reread and verified"));
+    v.rip_avg_kib=0;render(&v);
+    assert(!strstr(drawn,"Rip avg") && strstr(drawn,"Verify avg 1413 KiB/s"));
     s.confirm_new=true; render(&v);
     assert(strstr(drawn,"START A NEW DUMP?") && strstr(drawn,"B Cancel"));
     s.confirm_new=false; v.busy=true; v.saving=true; v.cancel_requested=true;
     render(&v); assert(strstr(drawn,"CANCELLING SAVE"));
+    assert(!strstr(drawn,"Verify avg"));
     v.busy=false; v.saving=false; v.cancel_requested=false;
     v.outcome=KUI_SHELL_OUTCOME_STOPPED; v.job_dir=NULL; v.phase=KUI_CAPTURING;
     render(&v); assert(strstr(drawn,"Stopped") && !strstr(drawn,"partial dump kept"));
+    assert(!strstr(drawn,"Verify avg"));
     v.job_dir="/KUI/dumps/example"; render(&v);
     assert(strstr(drawn,"partial dump kept") && strstr(drawn,"committed partial dump"));
     v.capture_mode=KUI_CAPTURE_VERIFY; v.phase=KUI_VERIFYING; v.track=2; render(&v);

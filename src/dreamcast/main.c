@@ -5374,6 +5374,8 @@ static void *worker(void *unused) {
 #endif
                 mutex_lock(&lock);
                 capture_summary = *kui_capture_last_stats();
+                if(result==KUI_CAPTURE_COMPLETE)
+                    kui_capture_display_finish(&capture_display,&capture_summary);
                 receipt_result=receipt;
                 receipt_published=!capture_network_pending;
                 observing_capture=false;
@@ -5780,6 +5782,8 @@ static bool draw_shell_frame(bool force) {
         shell.page==KUI_SHELL_VMU_RESTORE && active_app!=32 && active_app!=33?vmu_backups.status:vmu_snapshot.status;
     view.phase = capture_status.phase; view.track = capture_status.track; view.tracks = capture_status.tracks;
     view.rate_kib = rate_kib; view.retries = capture_display.retries;
+    view.rip_avg_kib=capture_display.rip_avg_kib;
+    view.verify_avg_kib=capture_display.verify_avg_kib;
     view.retry_attempt=capture_display.retry_attempt;view.retry_limit=capture_display.retry_limit;
     view.retry_fad=capture_display.retry_fad;
     view.done = capture_status.done; view.total = capture_status.total;

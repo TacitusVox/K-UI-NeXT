@@ -873,6 +873,7 @@ struct kui_shell_view {
     enum kui_shell_outcome outcome;
     enum kui_capture_mode capture_mode; /* A readback phase also occurs during New and Resume. */
     unsigned phase, track, tracks, rate_kib, retries;
+    unsigned rip_avg_kib, verify_avg_kib;
     unsigned eta_rate_kib; /* Zero uses the live rate. */
     unsigned retry_attempt, retry_limit;
     uint32_t retry_fad;

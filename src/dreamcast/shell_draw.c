@@ -590,8 +590,19 @@ static void ripper_panel(struct paint *p,const struct kui_shell_view *v) {
     char line[112];
     snprintf(line,sizeof(line),"TRACK %u / %u   TOTAL RETRIES %u",v->track,v->tracks,v->retries);
     label(p,48,214,WHITE,line);
-    snprintf(line,sizeof(line),"%u KiB/s",v->rate_kib);
-    label(p,440,214,WHITE,line);
+    if(!v->busy && v->outcome==KUI_SHELL_OUTCOME_COMPLETE) {
+        if(v->rip_avg_kib) {
+            snprintf(line,sizeof(line),"Rip avg %u KiB/s",v->rip_avg_kib);
+            label(p,392,214,CYAN,line);
+        }
+        if(v->verify_avg_kib) {
+            snprintf(line,sizeof(line),"Verify avg %u KiB/s",v->verify_avg_kib);
+            label(p,392,280,CYAN,line);
+        }
+    } else if(v->busy && !v->saving) {
+        snprintf(line,sizeof(line),"%u KiB/s",v->rate_kib);
+        label(p,440,214,WHITE,line);
+    }
     box(p,48,238,544,12,EDGE);
     /* Clamp malformed snapshots without overflowing done*width. Progress values
      * are bytes, and whole-MiB scaling is too coarse for small audio tracks. */

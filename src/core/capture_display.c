@@ -8,8 +8,22 @@ void kui_capture_display_start(struct kui_capture_display *out,const char *title
     if(title) snprintf(out->title,sizeof(out->title),"%s",title);
 }
 void kui_capture_display_progress(struct kui_capture_display *out,const struct kui_capture_progress *p) {
+    /* The first capture update precedes the first new checkpoint. Its
+     * committed count excludes even the first chunk of a resumed rip. */
+    if(p->phase==KUI_CAPTURING && !out->capture_bytes && p->total>p->committed)
+        out->capture_bytes=p->total-p->committed;
     out->retries=p->retries;
     out->retry_attempt=out->retry_limit=0;out->retry_fad=0;
+}
+static unsigned average_kib(uint64_t bytes,uint64_t us) {
+    return us?(unsigned)((bytes*1000000/us+512)/1024):0;
+}
+void kui_capture_display_finish(struct kui_capture_display *out,const struct kui_capture_stats *stats) {
+    out->rip_avg_kib=average_kib(out->capture_bytes,stats->phase_us[KUI_TIME_CAPTURE]);
+    /* A full prefix check of an already complete job can be its only readback. */
+    uint64_t readback=stats->phase_us[KUI_TIME_VERIFY];
+    if(!readback && !out->capture_bytes) readback=stats->phase_us[KUI_TIME_RESUME];
+    out->verify_avg_kib=stats->verified?average_kib(stats->bytes,readback):0;
 }
 void kui_capture_display_log(struct kui_capture_display *out,const char *text) {
     unsigned attempt,limit,track;uint32_t fad,total;uint64_t bytes;int end=0;
