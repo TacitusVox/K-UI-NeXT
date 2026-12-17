@@ -335,8 +335,8 @@ static void local(enum job job,enum fault f) {
     s.requested=KUI_STORAGE_AUTO;
     bool writable=job!=BROWSE && job!=MEDIA_READ;
     bool original=f==OTHER || f==CROSS_DEVICE || f==CROSS_SCI || f==IDE ||
-        f==PENDING || f==DRIVE_AUDIO || f==DRIVE_RESET || (!writable && s.cancel);
-    bool success=f==OK || f==SUPERFLOPPY;
+        f==PENDING || f==DRIVE_AUDIO || f==DRIVE_RESET;
+    bool success=f==OK || f==SUPERFLOPPY || (!writable && s.cancel);
     bool live_timeout=f==LIVE_TIMEOUT || f==LIVE_TIMEOUT_UNSAFE;
     bool late=live_timeout || f>=RESULT_SWAP || f==LIVE_CID || f==WRITE_TIMEOUT || f==UNMOUNT || f==SYNC_FAILED ||
         f==UNSAFE_CLOSE || f==RESTORE_CID || f==RESTORE_FAILED;

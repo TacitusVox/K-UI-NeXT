@@ -27,11 +27,9 @@ static const char *open_device(struct kui_storage_session *s, bool writable, enu
     if(!kui_sd_connect()) return "SD card unavailable";
     owner=s;
     *s=(struct kui_storage_session){.connected=true};
-    /* Explicit cross-device bench rows must keep their requested link.
-     * File Manager also requests a final read-only relist with Stop held. */
+    /* Explicit cross-device bench rows must keep their requested link. */
     if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_storage_active()!=KUI_STORAGE_SCI ||
-       kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL) ||
-       (!writable && kui_cancelled())) return NULL;
+       kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL)) return NULL;
 
     if(mode==KUI_VOLUME_LOCAL) {
         struct kui_music_status music;

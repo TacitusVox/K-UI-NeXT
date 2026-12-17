@@ -141,7 +141,9 @@ static bool volume_open(bool writable,enum kui_sci2_volume_mode mode) {
     /* A stopped job still publishes its findings after handback. Keep
      * the Stop latch and all card and transfer checks intact. */
     const bool result=mode==KUI_VOLUME_TEST_RESULT;
-    const bool report=mode==KUI_VOLUME_SCAN_REPORT || result;
+    /* File Manager also requests a final protected relist with Stop
+     * already held. A new Stop during a normal preflight still aborts. */
+    const bool finishing=mode==KUI_VOLUME_SCAN_REPORT || result || (!writable && kui_cancelled());
     /* Writable jobs and FTP compare a full 32 KiB. Ordinary browsing
      * compares 4 KiB and gets a write-protected device, including remounts. */
     const unsigned sectors=writable?64:8, bytes=sectors*512;
@@ -153,14 +155,15 @@ static bool volume_open(bool writable,enum kui_sci2_volume_mode mode) {
     }
     if(!pin_or_match(result?expected.sectors:0)) return false;
     uint8_t *sample=aligned_alloc(32,2*bytes);
-    bool ready=sample && (report || !kui_cancelled()) && !disk_initialize(0) &&
+    bool ready=sample && (finishing || !kui_cancelled()) && !disk_initialize(0) &&
         disk_read(0,sample,0,sectors)==RES_OK;
     struct kui_volume before=*kui_media_volume();
     bool released=kui_sci2_legacy_close();
     bool opened=false;
-    if(ready && released && (report || !kui_cancelled())) {
+    if(ready && released && (finishing || !kui_cancelled())) {
 #if KUI_SCI2_STORAGE_GUI
-        if(mode==KUI_VOLUME_MEDIA || mode==KUI_VOLUME_SCAN_REPORT) opened=kui_sci2_media_session(writable,expected.sectors);
+        if(mode==KUI_VOLUME_MEDIA || mode==KUI_VOLUME_SCAN_REPORT)
+            opened=kui_sci2_media_session(writable,expected.sectors);
         else
 #endif
 #if KUI_SCI2_FTP
@@ -174,13 +177,13 @@ static bool volume_open(bool writable,enum kui_sci2_volume_mode mode) {
         if(after->start==before.start && after->count==before.count &&
            after->partitioned==before.partitioned &&
            disk_read(0,sample+bytes,0,sectors)==RES_OK &&
-           !memcmp(sample,sample+bytes,bytes) && (report || !kui_cancelled())) {
+           !memcmp(sample,sample+bytes,bytes) && (finishing || !kui_cancelled())) {
             free(sample);
             kui_log("%s SCI2: CID and volume matched, streaming RX, %s",name,writable?"isolated TX":"read-only");
             return true;
         }
     }
-    if(report || !kui_cancelled()) kui_sci2_note_failure(network?(sample?"FTP volume check":"FTP check memory"):
+    if(finishing || !kui_cancelled()) kui_sci2_note_failure(network?(sample?"FTP volume check":"FTP check memory"):
                                                (sample?"SCI2 volume check":"SCI2 check memory"));
     free(sample);
     if(opened && !kui_sci2_close()) kui_sci2_note_failure(network?"FTP device close":"SCI2 device close");
