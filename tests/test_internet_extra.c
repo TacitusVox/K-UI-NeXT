@@ -226,6 +226,10 @@ static void test_sampler_and_japanese_previews(void) {
         unsigned source;
         const char *expected;
     } cases[] = {
+        {{.product="T-45003D50", .region="E", .title="VIVA ROCK VEGAS", .version="V1.002"}, 203,
+         "https://archive.org/download/sega-dreamcast-video-snaps/"
+         "Flintstones%2C%20The%20-%20Viva%20Rock%20Vegas%20%28Europe%29%20%28Proto%29.mp4"},
+        {{.product="T-45003D50", .region="E", .title="VIVA ROCK VEGAS", .version="V1.001"}, 0, NULL},
         {{.product="8320011 50", .region="E", .title="DREAMON 4"}, 71,
          "https://archive.org/download/shenmue-ii-movie-demo-sega-dreamcast-pal-gameplay-dreamon-collection/"
          "Sega%20Preview%20Trailer%20Movie%20Demo%20Sega%20Dreamcast%20PAL%20Gameplay%20%28Dreamon%20Collection%29.mp4"},

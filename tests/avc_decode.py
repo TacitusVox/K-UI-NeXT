@@ -226,6 +226,7 @@ PICTURES = {
     "T44701M": "aaf74c75e6f79b57f836e32a0c09f4401e7864e9cfd760fb7e7332060bd6bbe4",
     "T38703M": "a6246dd465086a97ac104a71df94eb37075ec8cc05be848e318847189a19c00d",
     "T40901M": "100b63a896be57580ed5d1c9998d0aeccd0e5be708ee88e110ddbda1beab51aa",
+    "T45003D50": "ca2e24d5c83e2839bb92f4725393a6b2a5aa55e1694a37d1c28eaf393b55bfa5",
 }
 
 # Only these pinned MP4s have no audio track. Keep them separate from

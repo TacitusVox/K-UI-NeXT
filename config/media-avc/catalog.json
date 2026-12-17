@@ -1767,5 +1767,13 @@
     "releases": [
       "Golf Shiyou yo (Japan) (Rev A)"
     ]
+  },
+  {
+    "key": "T45003D50",
+    "sha256": "b25c5884a64685d974117d98fdf1a8378302be146c9f4f2d8014113b84b314ae",
+    "path": "sega-dreamcast-video-snaps/Flintstones, The - Viva Rock Vegas (Europe) (Proto).mp4",
+    "releases": [
+      "Flintstones, The - Viva Rock Vegas (Europe) (En,Fr,De,Es,It) (Proto)"
+    ]
   }
 ]

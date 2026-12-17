@@ -3,7 +3,7 @@
 #define KUI_AVC_ROUTES_H
 #include <stdint.h>
 
-#define KUI_AVC_SOURCE_COUNT 202u
+#define KUI_AVC_SOURCE_COUNT 203u
 
 static const struct { uint32_t release; uint8_t source; } avc_releases[] = {
     {0x03c11bdbu, 42},
@@ -115,6 +115,7 @@ static const struct { uint32_t release; uint8_t source; } avc_releases[] = {
     {0x72fc62d1u, 85},
     {0x73bc230cu, 65},
     {0x7403667au, 11},
+    {0x757125abu, 202},
     {0x75dd29feu, 4},
     {0x797ed917u, 155},
     {0x79e40560u, 80},

@@ -212,8 +212,9 @@ def route_table(items):
 
     # The same ID must select the same URL, hash, and decoder packet index.
     names = set(cover_names(DEST.parent / "apps/internet_cover_catalog.inc"))
-    # The PAL sampler has a supplemental release in internet_cover.c.
+    # These supplemental PAL releases are matched in internet_cover.c.
     names.add("Dreamon Volume 4 (Europe) (En,Fr,De,Es)")
+    names.add("Flintstones, The - Viva Rock Vegas (Europe) (En,Fr,De,Es,It) (Proto)")
     hashes = {hash_name(name): name for name in names}
     require(len(hashes) == len(names), "cover name hash collision")
     require(0 < len(CATALOG) == len(items) <= 255, "invalid catalogue size")
