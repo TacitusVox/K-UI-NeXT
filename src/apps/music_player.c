@@ -3,6 +3,7 @@
 #include "kui/music.h"
 #include "kui/wav.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -22,7 +23,9 @@ bool kui_music_player_list(const char *root,unsigned offset,struct kui_music_pla
         snprintf(out->message,sizeof(out->message),"Invalid music folder/page");return false;
     }
     if(cancelled(cancel)) {snprintf(out->message,sizeof(out->message),"Browse stopped");return false;}
-    if(!kui_sd_connect()) {snprintf(out->message,sizeof(out->message),"SD card unavailable");return false;}
+    struct kui_storage_session card={0};
+    const char *error=kui_storage_session_open_media(&card,false);
+    if(error) {snprintf(out->message,sizeof(out->message),"%s",error);return false;}
     FATFS fs;DIR dir;bool opened=false,ok=false;
     const char *problem="Cannot mount SD card";
     char path[KUI_DEST_ROOT_CAP+3];snprintf(path,sizeof(path),"0:%s",out->root);
@@ -55,8 +58,8 @@ bool kui_music_player_list(const char *root,unsigned offset,struct kui_music_pla
     ok=true;
 done:
     if(opened && f_closedir(&dir)!=FR_OK) {ok=false;problem="Cannot close music folder";}
-    if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="Cannot release SD filesystem";}
-    kui_sd_disconnect();
+    error=kui_storage_session_close(&card);
+    if(error) {ok=false;problem=error;}
     snprintf(out->message,sizeof(out->message),"%s",ok?"WAV / Ogg Vorbis; mono/stereo 8-44.1 kHz; file limit 6 MiB":problem);
     if(!ok) {out->count=0;out->has_more=false;if(log) log("Music browser: %s",problem);}
     return ok;

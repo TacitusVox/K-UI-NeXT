@@ -3,6 +3,7 @@
 #include "kui/wav.h"
 #include "kui/music_ogg.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <dc/sound/stream.h>
 #include <dc/sound/sound.h>
 #ifdef KUI_ON_CONSOLE
@@ -396,7 +397,13 @@ static bool is_ogg_path(const char *path) {
 static bool cache_path(unsigned index,const char *path,const char *legacy,const char *title,
     size_t limit,bool mounted,kui_cancel_fn cancel) {
     if(stopped(cancel)) {report("Load cancelled; previous song retained");return false;}
-    if(!mounted && !kui_sd_connect()) {report("SD card unavailable; previous song retained");return false;}
+    struct kui_storage_session card={0};
+    if(!mounted) {
+        /* Keep the previous song and queued trigger requests live throughout
+         * the read. A mounted preload borrows its caller's session instead. */
+        const char *error=kui_storage_session_open_media(&card,false);
+        if(error) {report(error);return false;}
+    }
     FATFS fs;FIL file;bool opened=false,ok=false;
     const char *problem="Cannot mount SD card; previous song retained";
     uint8_t *loaded=NULL,*staging=NULL;size_t file_size=0;struct kui_wav wav={0};
@@ -447,9 +454,10 @@ static bool cache_path(unsigned index,const char *path,const char *legacy,const 
 out:
     if(opened && f_close(&file)!=FR_OK) {ok=false;problem="Cannot close track; previous song retained";}
     if(!mounted) {
-        if(f_mount(NULL,"0:",0)!=FR_OK) {ok=false;problem="Cannot release SD filesystem; previous song retained";}
-        kui_sd_disconnect();
+        const char *error=kui_storage_session_close(&card);
+        if(error) {ok=false;missing=false;problem=error;}
     }
+    if(ok && stopped(cancel)) {ok=false;problem="Load cancelled; previous song retained";}
     if(!ok) {
         lock_audio();release_file_locked(loaded);release_file_locked(staging);music.status.loading_bytes=0;
         if(missing && index<KUI_MUSIC_TRACKS) music.status.missing_mask|=1u<<index;

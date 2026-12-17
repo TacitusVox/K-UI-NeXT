@@ -8,6 +8,7 @@
 #include "kui/cover_jpeg.h"
 #include "kui/shell_font.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <arch/timer.h>
 #include <dc/maple.h>
 #include <dc/maple/controller.h>
@@ -222,11 +223,12 @@ static const char *manual_view(FIL *file, struct kui_media_index *index, uint16_
 
 bool kui_media_view(const char *path, const char *local_fallback, bool manual, kui_log_fn log, char *message, size_t cap,
                     uint16_t *canvas) {
+    struct kui_storage_session card={0};
     const char *problem = NULL;
     if(!path || (strncmp(path,"0:/",3) && path[0]!='/') || !log)
         problem = "Invalid game media path";
-    else if(!kui_sd_connect()) problem = "Cannot connect to game media storage";
-    else {
+    else problem=kui_storage_session_open_media(&card,false);
+    if(!problem) {
         FATFS fs;
         if(!kui_mount(&fs,log)) problem = "Cannot mount game media storage";
         else {
@@ -268,9 +270,9 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
                 else problem = manual ? manual_view(&file,&index,canvas) : preview(&file,&index,canvas);
                 if(f_close(&file)!=FR_OK && !problem) problem = "Cannot close game media file";
             }
-            if(f_mount(NULL,"0:",0)!=FR_OK && !problem) problem = "Cannot release game media storage";
         }
-        kui_sd_disconnect();
+        const char *error=kui_storage_session_close(&card);
+        if(error) problem=error;
     }
     if(message && cap) snprintf(message,cap,"%s",problem ? problem : manual ? "Manual closed" : "Preview closed");
     if(problem && log) log("Game media: %s",problem);

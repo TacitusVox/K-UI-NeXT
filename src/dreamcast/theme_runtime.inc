@@ -2,6 +2,7 @@
 /* Included only by the SD runtime. Storage worker owns the unpublished result;
  * main owns every displayed bundle and all frees of displayed image memory. */
 #include "kui/media_theme_jobs.h"
+#include "storage_session.h"
 static struct kui_theme_bundle theme_saved_bundle,theme_preview_bundle,theme_result_bundle;
 static struct kui_theme_settings theme_pending,theme_startup_settings;
 static struct kui_theme_catalog theme_catalog,theme_catalog_result;
@@ -53,7 +54,10 @@ static void theme_operation(unsigned action) {
     const char *note="Theme storage unavailable; current appearance retained.";
     uint64_t began=timer_ms_gettime64();
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(kui_sd_connect()) {
+    struct kui_storage_session card={0};
+    const char *error=action==THEME_APPLY_WORK?kui_storage_session_open(&card,true):
+        kui_storage_session_open_media(&card,false);
+    if(!error) {
         FATFS fs;
         if(kui_mount(&fs,kui_log)) {
             if(action==THEME_SCAN_WORK) {
@@ -84,10 +88,10 @@ static void theme_operation(unsigned action) {
                     "Saved appearance restored.":"Preview only. Apply to save, B to discard."):
                     "Selected theme/image is missing, damaged or stopped; current appearance retained.";
             }
-            f_mount(NULL,"0:",0);
         }
-        kui_sd_disconnect();
+        error=kui_storage_session_close(&card);
     }
+    if(error) {ok=false;note=error;}
     if(!ok && prepared) {kui_theme_bundle_release(&theme_result_bundle);prepared=false;}
     kui_log("Theme operation %u: %s, %llu ms",action,ok?"complete":"failed/stopped",
         (unsigned long long)(timer_ms_gettime64()-began));
