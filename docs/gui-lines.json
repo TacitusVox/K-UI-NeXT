@@ -17,44 +17,30 @@
   {
    "branch": "codex/gui-priority-fixes",
    "thread": "Physical VMUs, File Manager deletion, repair review, Verify reporting and settings feedback"
+  },
+  {
+   "branch": "codex/sci2-shared-storage",
+   "thread": "SCI2 shared GUI storage, protected reads, checked writes and storage test history"
   }
  ],
  "installed": {
-  "build": "c67845c17a31",
-  "source": "9f368071b049af1a5d2993a122595fd55060356a",
-  "delivered": "16 December 2026. Updater testing ZIP and fresh SD build c67845c17a31. The public source has the same Dreamcast inputs, with synthetic network values in the host shell tests. See docs/gui-media-update.md.",
-  "test": "Install bd0f1749e45e through Settings → Updates. Restart K-UI and check the build in Diagnostics. Read both Boku Doraemon pages offline.",
-  "line": "main",
-  "recipe": "Distribution candidate with SCI2 and the pinned media assets. Partial 22-member KUP inherits active readers. Cold CD boot uses the physical GUI. Separate full SD build includes the reviewed reader set.",
+  "build": "a8131c10cc94",
+  "source": "a8131c10cc948577eb246c86739f95de4b4e4e79",
+  "line": "codex/sci2-shared-storage",
+  "delivered": "16 December 2026. KUI-SCI2-Storage-16DEC26-2038CST-a8131c10cc94.zip. Manual GUI pair. See docs/sci2-shared-storage.md. Awaiting a console result.",
+  "recipe": "Distribution candidate with the pinned media assets, KUI_SCI2_RIPPER=1, KUI_SCI2_NETWORK_GUI=1 and KUI_SCI2_STORAGE_GUI=1. Cold CD boot from the physical root.",
+  "test": "Check Diagnostics, run Storage tests Quick, confirm the SCI2 result in history and reopen a File Manager copy after a cold boot.",
   "contains": [
-   "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
-   "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
-   "Alphabetical restore list, exact backup title hints, VMU image labels and selection tracking",
-   "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans",
-   "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse",
-   "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources",
-   "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers",
-   "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports",
-   "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches",
-   "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache",
-   "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial",
-   "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources",
-   "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults",
-   "Add eight new MP4s and two labeled samples, with scan revision and elapsed time",
-   "Use idle worker diagnostics storage for the preview module and job, with per-title memory diagnostics.",
-   "Allow a bounded longer ready wait for accepted preview writes in SCI2 internet scans. Keep quarantine and report whether the extra wait was used.",
-   "Read one verified preview index page per recording. Add 89 recordings covering 92 releases and keep the previous 78 H.264 clips.",
-   "Match the PAL Monaco On-Line booklet and read its 14 JPEG spreads from one verified download.",
-   "20 offline K-UI quick guides, 29 matching booklets, 250 US booklet alternatives, 15 additional disc identities and 95 additional preview routes",
-   "Updater reliability trial 2e65bce239b3 and managed preview decoder and quick guides in the partial, full and nightly packages"
+   "main at 84ac74cf35fc with the integrated updater and active GUI lines",
+   "Shared SCI2 storage sessions, guarded media, VMU and recovery I/O, local CD and converted capture, storage result identification and checked history writes"
   ],
   "previous": {
-   "build": "a07a903db0b8",
-   "source": "a07a903db0b8f03395bcba5a712c7181d4c06b99",
-   "delivered": "16 December 2026. Local manual-copy test. See docs/gui-quick-guides.md.",
-   "test": "Open Boku Doraemon offline, check both pages and run All games with Manuals. Verify separate quick guide reporting. Try a new H.264 preview if available.",
-   "line": "gui-scan-followup (local delivery)",
-   "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav. Include the 20 KDM files under /KUI/guides for offline reading.",
+   "build": "c67845c17a31",
+   "source": "9f368071b049af1a5d2993a122595fd55060356a",
+   "delivered": "16 December 2026. Updater testing ZIP and fresh SD build c67845c17a31. The public source has the same Dreamcast inputs, with synthetic network values in the host shell tests. See docs/gui-media-update.md.",
+   "test": "Install bd0f1749e45e through Settings → Updates. Restart K-UI and check the build in Diagnostics. Read both Boku Doraemon pages offline.",
+   "line": "main",
+   "recipe": "Distribution candidate with SCI2 and the pinned media assets. Partial 22-member KUP inherits active readers. Cold CD boot uses the physical GUI. Separate full SD build includes the reviewed reader set.",
    "contains": [
     "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
     "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
@@ -74,15 +60,16 @@
     "Allow a bounded longer ready wait for accepted preview writes in SCI2 internet scans. Keep quarantine and report whether the extra wait was used.",
     "Read one verified preview index page per recording. Add 89 recordings covering 92 releases and keep the previous 78 H.264 clips.",
     "Match the PAL Monaco On-Line booklet and read its 14 JPEG spreads from one verified download.",
-    "20 offline K-UI quick guides, 29 matching booklets, 250 US booklet alternatives, 15 additional disc identities and 95 additional preview routes"
+    "20 offline K-UI quick guides, 29 matching booklets, 250 US booklet alternatives, 15 additional disc identities and 95 additional preview routes",
+    "Updater reliability trial 2e65bce239b3 and managed preview decoder and quick guides in the partial, full and nightly packages"
    ],
    "previous": {
-    "build": "8af7d9c6e92c",
-    "source": "8af7d9c6e92cbdf85e19b826f4b027b73b46b16e",
-    "delivered": "16 December 2026. Local manual-copy test. See docs/gui-preview-pages.md.",
-    "test": "All games with Manuals and Previews. Check the 14-spread Monaco On-Line booklet and playback of any new preview titles on the card.",
+    "build": "a07a903db0b8",
+    "source": "a07a903db0b8f03395bcba5a712c7181d4c06b99",
+    "delivered": "16 December 2026. Local manual-copy test. See docs/gui-quick-guides.md.",
+    "test": "Open Boku Doraemon offline, check both pages and run All games with Manuals. Verify separate quick guide reporting. Try a new H.264 preview if available.",
     "line": "gui-scan-followup (local delivery)",
-    "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
+    "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav. Include the 20 KDM files under /KUI/guides for offline reading.",
     "contains": [
      "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
      "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
@@ -101,14 +88,14 @@
      "Use idle worker diagnostics storage for the preview module and job, with per-title memory diagnostics.",
      "Allow a bounded longer ready wait for accepted preview writes in SCI2 internet scans. Keep quarantine and report whether the extra wait was used.",
      "Read one verified preview index page per recording. Add 89 recordings covering 92 releases and keep the previous 78 H.264 clips.",
-     "Match the PAL Monaco On-Line booklet and read its 14 JPEG spreads from one verified download."
+     "Match the PAL Monaco On-Line booklet and read its 14 JPEG spreads from one verified download.",
+     "20 offline K-UI quick guides, 29 matching booklets, 250 US booklet alternatives, 15 additional disc identities and 95 additional preview routes"
     ],
     "previous": {
-     "build": "9539211e0fab",
-     "source": "9539211e0fabfa81a132b789a03f67f76244ccb2",
-     "delivered": "16 December 2026. Local manual-copy test. See docs/gui-preview-write.md.",
-     "seen": "16 December 2026. Owner report last-scan(9).txt confirms 9539211e0fab. All games with artwork, manuals and previews completed in 256080 ms. Only 21 manuals without sources remain. No SD retry or extended wait was reported.",
-     "test": "Start scan for all games with only Previews. Check whether the scan finishes and whether a preview write needed extra time.",
+     "build": "8af7d9c6e92c",
+     "source": "8af7d9c6e92cbdf85e19b826f4b027b73b46b16e",
+     "delivered": "16 December 2026. Local manual-copy test. See docs/gui-preview-pages.md.",
+     "test": "All games with Manuals and Previews. Check the 14-spread Monaco On-Line booklet and playback of any new preview titles on the card.",
      "line": "gui-scan-followup (local delivery)",
      "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
      "contains": [
@@ -127,13 +114,16 @@
       "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults",
       "Add eight new MP4s and two labeled samples, with scan revision and elapsed time",
       "Use idle worker diagnostics storage for the preview module and job, with per-title memory diagnostics.",
-      "Allow a bounded longer ready wait for accepted preview writes in SCI2 internet scans. Keep quarantine and report whether the extra wait was used."
+      "Allow a bounded longer ready wait for accepted preview writes in SCI2 internet scans. Keep quarantine and report whether the extra wait was used.",
+      "Read one verified preview index page per recording. Add 89 recordings covering 92 releases and keep the previous 78 H.264 clips.",
+      "Match the PAL Monaco On-Line booklet and read its 14 JPEG spreads from one verified download."
      ],
      "previous": {
-      "build": "f7eb1ce33234",
-      "source": "f7eb1ce3323443ead62793ac8790ef3a022dfd9f",
-      "delivered": "16 December 2026. Local manual-copy test. See docs/gui-preview-ram.md.",
-      "test": "All games with only Previews enabled. Check the eight previous H.264 allocation errors and keep the new report if any remain.",
+      "build": "9539211e0fab",
+      "source": "9539211e0fabfa81a132b789a03f67f76244ccb2",
+      "delivered": "16 December 2026. Local manual-copy test. See docs/gui-preview-write.md.",
+      "seen": "16 December 2026. Owner report last-scan(9).txt confirms 9539211e0fab. All games with artwork, manuals and previews completed in 256080 ms. Only 21 manuals without sources remain. No SD retry or extended wait was reported.",
+      "test": "Start scan for all games with only Previews. Check whether the scan finishes and whether a preview write needed extra time.",
       "line": "gui-scan-followup (local delivery)",
       "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
       "contains": [
@@ -151,13 +141,14 @@
        "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources",
        "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults",
        "Add eight new MP4s and two labeled samples, with scan revision and elapsed time",
-       "Use idle worker diagnostics storage for the preview module and job, with per-title memory diagnostics."
+       "Use idle worker diagnostics storage for the preview module and job, with per-title memory diagnostics.",
+       "Allow a bounded longer ready wait for accepted preview writes in SCI2 internet scans. Keep quarantine and report whether the extra wait was used."
       ],
       "previous": {
-       "build": "30cd29b0d658",
-       "source": "30cd29b0d6588de987942a19413cee459048b4f8",
-       "delivered": "16 December 2026. Local manual-copy test. See docs/gui-ten-previews.md.",
-       "test": "Start scan on all games with Previews enabled. Check the ten additional routes and report header.",
+       "build": "f7eb1ce33234",
+       "source": "f7eb1ce3323443ead62793ac8790ef3a022dfd9f",
+       "delivered": "16 December 2026. Local manual-copy test. See docs/gui-preview-ram.md.",
+       "test": "All games with only Previews enabled. Check the eight previous H.264 allocation errors and keep the new report if any remain.",
        "line": "gui-scan-followup (local delivery)",
        "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
        "contains": [
@@ -174,13 +165,14 @@
         "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial",
         "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources",
         "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults",
-        "Add eight new MP4s and two labeled samples, with scan revision and elapsed time"
+        "Add eight new MP4s and two labeled samples, with scan revision and elapsed time",
+        "Use idle worker diagnostics storage for the preview module and job, with per-title memory diagnostics."
        ],
        "previous": {
-        "build": "f4274bf02227",
-        "source": "f4274bf022278e4c48c6671ee03783bf501cf65d",
-        "delivered": "16 December 2026. Local manual-copy test. See docs/gui-media-read-recovery.md.",
-        "test": "Start scan for all games and all three media types. Check that the scan gets past Kita e. Photo Memories. For a repeated timeout save the diagnostic log during the same boot if the screen permits.",
+        "build": "30cd29b0d658",
+        "source": "30cd29b0d6588de987942a19413cee459048b4f8",
+        "delivered": "16 December 2026. Local manual-copy test. See docs/gui-ten-previews.md.",
+        "test": "Start scan on all games with Previews enabled. Check the ten additional routes and report header.",
         "line": "gui-scan-followup (local delivery)",
         "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
         "contains": [
@@ -196,13 +188,14 @@
          "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache",
          "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial",
          "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources",
-         "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults"
+         "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults",
+         "Add eight new MP4s and two labeled samples, with scan revision and elapsed time"
         ],
         "previous": {
-         "build": "e914ef44946e",
-         "source": "e914ef44946ea241534ace6025db854d87bd4a3c",
-         "delivered": "16 December 2026. Local manual-copy test. See docs/gui-avc-catalogue.md.",
-         "test": "Copy both GUI aliases and the matching preview.kav. Use Start scan with Previews enabled. Check a new clip and repeat with the network disconnected.",
+         "build": "f4274bf02227",
+         "source": "f4274bf022278e4c48c6671ee03783bf501cf65d",
+         "delivered": "16 December 2026. Local manual-copy test. See docs/gui-media-read-recovery.md.",
+         "test": "Start scan for all games and all three media types. Check that the scan gets past Kita e. Photo Memories. For a repeated timeout save the diagnostic log during the same boot if the screen permits.",
          "line": "gui-scan-followup (local delivery)",
          "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
          "contains": [
@@ -217,13 +210,14 @@
           "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches",
           "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache",
           "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial",
-          "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources"
+          "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources",
+          "Retry one local read-only lookup on a verified fresh SCI2 handoff and preserve the previous scan report on terminal storage faults"
          ],
          "previous": {
-          "build": "e38ccd5911b7",
-          "source": "e38ccd5911b71ee6c1a678a46b9a8cfbe969352e",
-          "delivered": "16 December 2026. Local manual-copy test. See docs/gui-streamed-pages.md.",
-          "test": "Use Start scan for the Japanese release of Kanon. Check new manuals on a normal scan and leave existing media in place.",
+          "build": "e914ef44946e",
+          "source": "e914ef44946ea241534ace6025db854d87bd4a3c",
+          "delivered": "16 December 2026. Local manual-copy test. See docs/gui-avc-catalogue.md.",
+          "test": "Copy both GUI aliases and the matching preview.kav. Use Start scan with Previews enabled. Check a new clip and repeat with the network disconnected.",
           "line": "gui-scan-followup (local delivery)",
           "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
           "contains": [
@@ -237,13 +231,14 @@
            "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports",
            "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches",
            "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache",
-           "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial"
+           "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial",
+           "Support 63 more on-console H.264 preview conversions across 77 additional releases, including the eight extended sources"
           ],
           "previous": {
-           "build": "a4102428ac24",
-           "source": "a4102428ac2488cff60e4e280e9f5417a598c3d1",
-           "delivered": "16 December 2026. Local GUI and matching preview.kav, incremental source from d19d914e5537. See docs/gui-avc-previews.md.",
-           "test": "Use Start scan for Panzer Front (Japan) with previews only. Time conversion, check sound, repeat offline and then try Speed Devils Online Racing (US).",
+           "build": "e38ccd5911b7",
+           "source": "e38ccd5911b71ee6c1a678a46b9a8cfbe969352e",
+           "delivered": "16 December 2026. Local manual-copy test. See docs/gui-streamed-pages.md.",
+           "test": "Use Start scan for the Japanese release of Kanon. Check new manuals on a normal scan and leave existing media in place.",
            "line": "gui-scan-followup (local delivery)",
            "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
            "contains": [
@@ -256,15 +251,16 @@
             "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers",
             "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports",
             "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches",
-            "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache"
+            "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache",
+            "Keep the validated manual server across SD buffer flushes, show received KiB for Ogg clips and add the Japanese Kanon commercial"
            ],
            "previous": {
-            "build": "2cea433af816",
-            "source": "2cea433af8166aa2859f061f4eaf77f2089dff36",
-            "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-scan-recovery.md.",
-            "test": "Check regional titles and Refresh library. Run a normal scan for new matches, then test Retry failed downloads on a report with a connection failure.",
+            "build": "a4102428ac24",
+            "source": "a4102428ac2488cff60e4e280e9f5417a598c3d1",
+            "delivered": "16 December 2026. Local GUI and matching preview.kav, incremental source from d19d914e5537. See docs/gui-avc-previews.md.",
+            "test": "Use Start scan for Panzer Front (Japan) with previews only. Time conversion, check sound, repeat offline and then try Speed Devils Online Racing (US).",
             "line": "gui-scan-followup (local delivery)",
-            "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
+            "recipe": "KUI_AVC_PREVIEWS=1 GUI candidate with SCI2. Preserve existing readers, banks and user data. Pair both GUI aliases with the matching preview.kav.",
             "contains": [
              "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
              "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
@@ -274,13 +270,14 @@
              "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources",
              "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers",
              "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports",
-             "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches"
+             "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches",
+             "On-demand H.264 and AAC conversion of seven additional previews into the existing KPV2 cache"
             ],
             "previous": {
-             "build": "f4f73ae2bdff",
-             "source": "f4f73ae2bdff4295f60805d1b4c8349e27acec5e",
-             "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-sci2-scans.md.",
-             "test": "On an idle SCI card with BBA, stop a missing manual download after a few pages. Scan again, check the resume page and open the finished book.",
+             "build": "2cea433af816",
+             "source": "2cea433af8166aa2859f061f4eaf77f2089dff36",
+             "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-scan-recovery.md.",
+             "test": "Check regional titles and Refresh library. Run a normal scan for new matches, then test Retry failed downloads on a report with a connection failure.",
              "line": "gui-scan-followup (local delivery)",
              "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
              "contains": [
@@ -291,13 +288,14 @@
               "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse",
               "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources",
               "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers",
-              "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports"
+              "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports",
+              "Refresh library, duplicate title regions, failed-download retry, manual mirror recovery, HTTP diagnostics and seven media matches"
              ],
              "previous": {
-              "build": "6eb84c64a1a0",
-              "source": "6eb84c64a1a008a84e09351ade36a2e4a1fb2cc1",
-              "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-manual-waits.md.",
-              "test": "Scan for a missing manual. Check elapsed time and page recovery, then open the book. Keep any existing completed book.",
+              "build": "f4f73ae2bdff",
+              "source": "f4f73ae2bdff4295f60805d1b4c8349e27acec5e",
+              "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-sci2-scans.md.",
+              "test": "On an idle SCI card with BBA, stop a missing manual download after a few pages. Scan again, check the resume page and open the finished book.",
               "line": "gui-scan-followup (local delivery)",
               "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
               "contains": [
@@ -307,13 +305,14 @@
                "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans",
                "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse",
                "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources",
-               "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers"
+               "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers",
+               "Reuse HTTPS connections across pages, recover incomplete books across scans and use guarded SCI2 for eligible scans and browser exports"
               ],
               "previous": {
-               "build": "f9c4ce8028ba",
-               "source": "f9c4ce8028bab74653805e8c2b355a4bc71b7c23",
-               "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-scan-folders.md.",
-               "test": "Review a possible extra BIN in Scan details. Confirm the real game scans normally. Check missing manuals and repeat the scan offline where possible.",
+               "build": "6eb84c64a1a0",
+               "source": "6eb84c64a1a008a84e09351ade36a2e4a1fb2cc1",
+               "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-manual-waits.md.",
+               "test": "Scan for a missing manual. Check elapsed time and page recovery, then open the book. Keep any existing completed book.",
                "line": "gui-scan-followup (local delivery)",
                "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
                "contains": [
@@ -322,13 +321,14 @@
                 "Alphabetical restore list, exact backup title hints, VMU image labels and selection tracking",
                 "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans",
                 "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse",
-                "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources"
+                "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources",
+                "Reuse the page server within a verified book, show elapsed time and recover unusually slow page transfers"
                ],
                "previous": {
-                "build": "88ac3c40a770",
-                "source": "88ac3c40a770186ef94590deba14281fde941be2",
-                "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-page-retry.md.",
-                "test": "Check the selected title count for Silver and Toy Commander. Scan missing Re-Volt manuals, then repeat the scan. Preserve the report from an incomplete scan.",
+                "build": "f9c4ce8028ba",
+                "source": "f9c4ce8028bab74653805e8c2b355a4bc71b7c23",
+                "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-scan-folders.md.",
+                "test": "Review a possible extra BIN in Scan details. Confirm the real game scans normally. Check missing manuals and repeat the scan offline where possible.",
                 "line": "gui-scan-followup (local delivery)",
                 "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
                 "contains": [
@@ -336,116 +336,132 @@
                  "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
                  "Alphabetical restore list, exact backup title hints, VMU image labels and selection tracking",
                  "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans",
-                 "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse"
+                 "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse",
+                 "Check folder warning for unidentified BINs, Dorimaga GD Vol. 1 cover and additional manual sources"
                 ],
                 "previous": {
-                 "build": "90c57584be05",
-                 "source": "90c57584be05e1ffb5031b5ca5c712220e56bb82",
-                 "delivered": "16 December 2026. Local GUI test ZIP and incremental source bundle from d19d914e5537. See docs/gui-backup-sort-scan.md.",
-                 "test": "Check sorted backup groups, verify and cancel a save, then try all three retail Re-Volt manuals and repeat a Missing only scan.",
-                 "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
+                 "build": "88ac3c40a770",
+                 "source": "88ac3c40a770186ef94590deba14281fde941be2",
+                 "delivered": "16 December 2026. Local GUI test ZIP and incremental source from d19d914e5537. See docs/gui-page-retry.md.",
+                 "test": "Check the selected title count for Silver and Toy Commander. Scan missing Re-Volt manuals, then repeat the scan. Preserve the report from an incomplete scan.",
                  "line": "gui-scan-followup (local delivery)",
+                 "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
                  "contains": [
                   "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
                   "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
                   "Alphabetical restore list, exact backup title hints, VMU image labels and selection tracking",
-                  "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans"
+                  "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans",
+                  "Selected title position, completed-game count, buffered manual transfers, visible retries and same-book reuse"
                  ],
                  "previous": {
-                  "build": "7367bbae3adc",
-                  "source": "7367bbae3adc9749479857a7100d56bc79bed85e",
-                  "delivered": "16 December 2026. Local GUI test ZIP and incremental source bundle based on d19d914e5537. See docs/gui-restore-media.md.",
-                  "test": "Compare repeated backup labels and dates, check the selected save and cancel. Scan missing covers and previews and review per-title findings.",
+                  "build": "90c57584be05",
+                  "source": "90c57584be05e1ffb5031b5ca5c712220e56bb82",
+                  "delivered": "16 December 2026. Local GUI test ZIP and incremental source bundle from d19d914e5537. See docs/gui-backup-sort-scan.md.",
+                  "test": "Check sorted backup groups, verify and cancel a save, then try all three retail Re-Volt manuals and repeat a Missing only scan.",
                   "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
                   "line": "gui-scan-followup (local delivery)",
                   "contains": [
                    "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
-                   "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings"
+                   "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings",
+                   "Alphabetical restore list, exact backup title hints, VMU image labels and selection tracking",
+                   "Regional Re-Volt manuals, page timeout recovery, audited manual endpoints and faster repeat scans"
                   ],
                   "previous": {
-                   "build": "294ba8445a11",
-                   "source": "e1ef001700a047fbe27bef91b6765d60b5ef8d5e",
-                   "delivered": "16 December 2026. GUI 294ba8445a11 has the same source tree as e1ef001700a0. See docs/gui-save-safety.md.",
-                   "test": "Toy Commander deletion and cold-boot save recovery, plus Games browsing. SCI2 throughput was not measured.",
+                   "build": "7367bbae3adc",
+                   "source": "7367bbae3adc9749479857a7100d56bc79bed85e",
+                   "delivered": "16 December 2026. Local GUI test ZIP and incremental source bundle based on d19d914e5537. See docs/gui-restore-media.md.",
+                   "test": "Compare repeated backup labels and dates, check the selected save and cancel. Scan missing covers and previews and review per-title findings.",
                    "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
-                   "line": "codex/gui-priority-fixes",
-                   "seen": "16 December 2026 owner report. Toy Commander showed no save after deletion. The restored save reappeared following a cold boot. Games browsing felt more responsive.",
+                   "line": "gui-scan-followup (local delivery)",
                    "contains": [
-                    "Main 7df019a8c8ab, both active game lines and the seven GUI priority fixes",
-                    "Remaining menu findings, VMU recovery, Games browsing, recent Verify and report improvements"
+                    "Published GUI d19d914e5537 with the recorded Toy Commander cold-boot restore",
+                    "Restore titles and SD backup times, regional media matches, preview recovery and per-game scan findings"
                    ],
                    "previous": {
-                    "build": "6dae1d88593d",
-                    "source": "1505c2b245643a3c40ff33a43e5ce1ce00e0f223",
-                    "delivered": "15 December 2026. GUI-only test candidate. See docs/gui-priority-fixes.md.",
-                    "test": "Check the changed menu actions. Cold CD boot from ROOT. No compatibility retest requested.",
-                    "recipe": "Default candidate with SCI2 enabled. Local build 6dae1d88593d and public source 1505c2b24564 share the same Git tree. Keep installed readers and user data.",
+                    "build": "294ba8445a11",
+                    "source": "e1ef001700a047fbe27bef91b6765d60b5ef8d5e",
+                    "delivered": "16 December 2026. GUI 294ba8445a11 has the same source tree as e1ef001700a0. See docs/gui-save-safety.md.",
+                    "test": "Toy Commander deletion and cold-boot save recovery, plus Games browsing. SCI2 throughput was not measured.",
+                    "recipe": "Default GUI candidate with SCI2. Keep existing readers, banks and user data.",
                     "line": "codex/gui-priority-fixes",
-                    "seen": "Awaiting console confirmation. The previous entry is the last confirmed GUI.",
+                    "seen": "16 December 2026 owner report. Toy Commander showed no save after deletion. The restored save reappeared following a cold boot. Games browsing felt more responsive.",
                     "contains": [
-                     "Main 7df019a8c8ab with both active game lines, SCI2 and BBA FTP",
-                     "Seven GUI fixes in docs/gui-priority-fixes.md"
+                     "Main 7df019a8c8ab, both active game lines and the seven GUI priority fixes",
+                     "Remaining menu findings, VMU recovery, Games browsing, recent Verify and report improvements"
                     ],
                     "previous": {
-                     "build": "5db2d8a0f5b2",
-                     "source": "fa8cf2c62aef8d3cfaa7429466783244bd88eb67",
-                     "delivered": "15 December 2026. VA1 GUI with SCI2 for local GD operations and eligible BBA FTP sessions.",
-                     "test": "Concurrent binary downloads and single-file transfers in both directions.",
-                     "recipe": "Default candidate GUI. Keep S5 713ffc33dbcf and CART be05b52800ec.",
-                     "line": "main",
-                     "seen": "Console report confirmed the build label. Operator observed both downloads progressing together and single transfers around 1.1 MiB/s each way. See docs/ftp.md.",
+                     "build": "6dae1d88593d",
+                     "source": "1505c2b245643a3c40ff33a43e5ce1ce00e0f223",
+                     "delivered": "15 December 2026. GUI-only test candidate. See docs/gui-priority-fixes.md.",
+                     "test": "Check the changed menu actions. Cold CD boot from ROOT. No compatibility retest requested.",
+                     "recipe": "Default candidate with SCI2 enabled. Local build 6dae1d88593d and public source 1505c2b24564 share the same Git tree. Keep installed readers and user data.",
+                     "line": "codex/gui-priority-fixes",
+                     "seen": "Awaiting console confirmation. The previous entry is the last confirmed GUI.",
                      "contains": [
-                      "Main 1c3422afe00e with SCI2 ripper and both game lines",
-                      "BBA FTP socket batching, SCI2 card handoff and bounded G2 receive guard"
+                      "Main 7df019a8c8ab with both active game lines, SCI2 and BBA FTP",
+                      "Seven GUI fixes in docs/gui-priority-fixes.md"
                      ],
                      "previous": {
-                      "build": "8657f2aa252a",
-                      "source": "4fbe050bfe56a3f2cbd2c7e330a754b814986ed8",
-                      "delivered": "KUI-Ripper-VA1-15DEC2026-0837-CST-8657f2aa252a.zip (15 December 2026, manual GUI test). CONTROL holds Main baf5f5faf86c. See docs/ripper-va1-2026-12-15.md.",
-                      "test": "One fresh mixed-track GD on SCI and exFAT. Stop in a data track after audio, then normal Resume with saved-file readback. Keep both automatic diagnostics.",
-                      "recipe": "Clean candidate GUI, tools/build_distribution_gui.sh --candidate, default S3 enabled, original SCI. Public source 4fbe050bfe56 has the exact tested tree of local build 8657f2aa252a.",
-                      "line": "main (accepted VA1 ripper)",
-                      "seen": "Confirmed in the two Frogger 2 VA1 reports on 15 December 2026. The owner accepted the ripper result with partial card readback. See docs/ripper-va1-2026-12-15.md.",
+                      "build": "5db2d8a0f5b2",
+                      "source": "fa8cf2c62aef8d3cfaa7429466783244bd88eb67",
+                      "delivered": "15 December 2026. VA1 GUI with SCI2 for local GD operations and eligible BBA FTP sessions.",
+                      "test": "Concurrent binary downloads and single-file transfers in both directions.",
+                      "recipe": "Default candidate GUI. Keep S5 713ffc33dbcf and CART be05b52800ec.",
+                      "line": "main",
+                      "seen": "Console report confirmed the build label. Operator observed both downloads progressing together and single transfers around 1.1 MiB/s each way. See docs/ftp.md.",
                       "contains": [
-                       "Main baf5f5faf86c including S3, the nine app fixes and Games label cleanup",
-                       "claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 and claude/great-darwin-yjmgfi at 3f757bc2ac0a",
-                       "Ripper 9d0a81468542, failed I/O and drive abort reporting, reviewed reader input fingerprint"
+                       "Main 1c3422afe00e with SCI2 ripper and both game lines",
+                       "BBA FTP socket batching, SCI2 card handoff and bounded G2 receive guard"
                       ],
                       "previous": {
-                       "build": "ed3f706939ec",
-                       "source": "ef116912ef6322d043acab088efb50e38d935f90",
-                       "delivered": "KUI-CD-Music-s3store-15DEC2026-0715-CST-ed3f706939ec.zip (15 December 2026, 07:15 CST), docs/cdda-s3-zero-tail-store-delivery.md. GUI only, with 58dc682931a2 under CONTROL. Retain CD music 713ffc33dbcf and CART be05b52800ec.",
-                       "test": "Two cold launches each of Dave Mirra Freestyle BMX, Star Wars Demolition and Vigilante 8 Second Offense (PAL). CD music On, Background loading New (X), Virtual VMU Off. Copy launch-timing.txt once after all six.",
-                       "recipe": "GUI_ZERO_TAIL_STORE=1. The installed label ed3f706939ec is the original local commit. The GitHub source at ef116912ef63 has the same tree. See docs/cdda-s3-zero-tail-store-delivery.md.",
-                       "line": "main (S3 from codex/s3-zero-tail-repeat)",
-                       "seen": "Confirmed in all six S3 launches in docs/evidence/cdda-s3-zero-tail-store/console-2026-12-15/README.md. The owner retained S3 with 713ffc33dbcf on 15 December 2026.",
+                       "build": "8657f2aa252a",
+                       "source": "4fbe050bfe56a3f2cbd2c7e330a754b814986ed8",
+                       "delivered": "KUI-Ripper-VA1-15DEC2026-0837-CST-8657f2aa252a.zip (15 December 2026, manual GUI test). CONTROL holds Main baf5f5faf86c. See docs/ripper-va1-2026-12-15.md.",
+                       "test": "One fresh mixed-track GD on SCI and exFAT. Stop in a data track after audio, then normal Resume with saved-file readback. Keep both automatic diagnostics.",
+                       "recipe": "Clean candidate GUI, tools/build_distribution_gui.sh --candidate, default S3 enabled, original SCI. Public source 4fbe050bfe56 has the exact tested tree of local build 8657f2aa252a.",
+                       "line": "main (accepted VA1 ripper)",
+                       "seen": "Confirmed in the two Frogger 2 VA1 reports on 15 December 2026. The owner accepted the ripper result with partial card readback. See docs/ripper-va1-2026-12-15.md.",
                        "contains": [
-                        "main and claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 including accepted launch preparation 58dc682931a2",
-                        "claude/great-darwin-yjmgfi at 3f757bc2ac0a",
-                        "S3 f49081d62515 and reader input digest ef116912ef63 (local d567cf8d2503 and ed3f706939ec)"
+                        "Main baf5f5faf86c including S3, the nine app fixes and Games label cleanup",
+                        "claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 and claude/great-darwin-yjmgfi at 3f757bc2ac0a",
+                        "Ripper 9d0a81468542, failed I/O and drive abort reporting, reviewed reader input fingerprint"
                        ],
                        "previous": {
-                        "build": "58dc682931a2",
-                        "source": "58dc682931a292db47c6f3e3d3abf79ffb7dd985",
-                        "line": "claude/hopeful-franklin-iw92h9 (built on branch kspeed-build)",
-                        "seen": "Confirmed in Part B of docs/evidence/kui-launch-prep-speed/console-2026-12-15/launch-timing.txt. The owner kept this GUI with CD music reader 713ffc33dbcf.",
-                        "delivered": "docs/kui-launch-prep-speed-delivery.md. Also preserved as CONTROL in the S3 delivery.",
-                        "history": "docs/evidence/kui-launch-prep-speed/gui-lines-before-s3.json"
-                       },
-                       "equivalent": [
-                        {
-                         "source": "22c87a9e8d81a9b5a2e299cd66e4d3905f1a85f3",
-                         "evidence": "docs/cdda-s3-zero-tail-store-delivery.md, Main integration. Same GUI package with the original build identity through the switch cycle."
-                        }
-                       ]
+                        "build": "ed3f706939ec",
+                        "source": "ef116912ef6322d043acab088efb50e38d935f90",
+                        "delivered": "KUI-CD-Music-s3store-15DEC2026-0715-CST-ed3f706939ec.zip (15 December 2026, 07:15 CST), docs/cdda-s3-zero-tail-store-delivery.md. GUI only, with 58dc682931a2 under CONTROL. Retain CD music 713ffc33dbcf and CART be05b52800ec.",
+                        "test": "Two cold launches each of Dave Mirra Freestyle BMX, Star Wars Demolition and Vigilante 8 Second Offense (PAL). CD music On, Background loading New (X), Virtual VMU Off. Copy launch-timing.txt once after all six.",
+                        "recipe": "GUI_ZERO_TAIL_STORE=1. The installed label ed3f706939ec is the original local commit. The GitHub source at ef116912ef63 has the same tree. See docs/cdda-s3-zero-tail-store-delivery.md.",
+                        "line": "main (S3 from codex/s3-zero-tail-repeat)",
+                        "seen": "Confirmed in all six S3 launches in docs/evidence/cdda-s3-zero-tail-store/console-2026-12-15/README.md. The owner retained S3 with 713ffc33dbcf on 15 December 2026.",
+                        "contains": [
+                         "main and claude/hopeful-franklin-iw92h9 at 72ae7bfa1f48 including accepted launch preparation 58dc682931a2",
+                         "claude/great-darwin-yjmgfi at 3f757bc2ac0a",
+                         "S3 f49081d62515 and reader input digest ef116912ef63 (local d567cf8d2503 and ed3f706939ec)"
+                        ],
+                        "previous": {
+                         "build": "58dc682931a2",
+                         "source": "58dc682931a292db47c6f3e3d3abf79ffb7dd985",
+                         "line": "claude/hopeful-franklin-iw92h9 (built on branch kspeed-build)",
+                         "seen": "Confirmed in Part B of docs/evidence/kui-launch-prep-speed/console-2026-12-15/launch-timing.txt. The owner kept this GUI with CD music reader 713ffc33dbcf.",
+                         "delivered": "docs/kui-launch-prep-speed-delivery.md. Also preserved as CONTROL in the S3 delivery.",
+                         "history": "docs/evidence/kui-launch-prep-speed/gui-lines-before-s3.json"
+                        },
+                        "equivalent": [
+                         {
+                          "source": "22c87a9e8d81a9b5a2e299cd66e4d3905f1a85f3",
+                          "evidence": "docs/cdda-s3-zero-tail-store-delivery.md, Main integration. Same GUI package with the original build identity through the switch cycle."
+                         }
+                        ]
+                       }
                       }
                      }
                     }
-                   }
+                   },
+                   "seen": "Owner photos on 16 December 2026 show 63 backups and a shortened SD filename. The associated scan report identifies three Re-Volt manual issues. The first two lack sources and the third timed out."
                   },
-                  "seen": "Owner photos on 16 December 2026 show 63 backups and a shortened SD filename. The associated scan report identifies three Re-Volt manual issues. The first two lack sources and the third timed out."
-                 },
-                 "seen": "Owner photo and report on 16 December 2026. Alphabetical backups showed confusing bars. Scan reported one game before connection. The Re-Volt manual lingered at 17/56 KiB on page 2."
+                  "seen": "Owner photo and report on 16 December 2026. Alphabetical backups showed confusing bars. Scan reported one game before connection. The Re-Volt manual lingered at 17/56 KiB on page 2."
+                 }
                 }
                }
               }
@@ -454,14 +470,14 @@
            }
           }
          }
-        }
+        },
+        "seen": "16 December 2026. Owner scan 30cd29b0d658 completed in 123850 ms with eight H.264 memory errors and 21 missing manual sources."
        },
-       "seen": "16 December 2026. Owner scan 30cd29b0d658 completed in 123850 ms with eight H.264 memory errors and 21 missing manual sources."
-      },
-      "seen": "After the memory-test delivery the owner reported four previews completed before SCI2 write TX poll timeout w=3361. No build header was supplied with this report."
-     }
-    },
-    "seen": "16 December 2026. Owner last-scan(10).txt completed in 68.276 seconds with 20 unavailable manuals and no other reported gaps. Monaco no longer appears. No explicit viewer or game runtime confirmation."
+       "seen": "After the memory-test delivery the owner reported four previews completed before SCI2 write TX poll timeout w=3361. No build header was supplied with this report."
+      }
+     },
+     "seen": "16 December 2026. Owner last-scan(10).txt completed in 68.276 seconds with 20 unavailable manuals and no other reported gaps. Monaco no longer appears. No explicit viewer or game runtime confirmation."
+    }
    }
   }
  }
