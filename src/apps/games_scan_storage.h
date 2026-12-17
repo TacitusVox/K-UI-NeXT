@@ -2,6 +2,12 @@
 #ifndef KUI_GAMES_SCAN_STORAGE_H
 #define KUI_GAMES_SCAN_STORAGE_H
 #include "kui/probe.h"
+#include "kui/games_storage.h"
+#if KUI_SCI2_STORAGE_GUI
+enum kui_games_storage_result kui_games_storage_open_report(kui_log_fn log);
+#else
+#define kui_games_storage_open_report kui_games_storage_open
+#endif
 #include <stdbool.h>
 #include <stdint.h>
 

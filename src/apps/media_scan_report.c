@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/media_scan_report.h"
-#include "kui/games_storage.h"
+#include "games_scan_storage.h"
 #include "ff.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,7 +65,7 @@ static bool seek_to(FIL *f,unsigned offset) {
 }
 static bool flush(struct kui_media_report_writer *w) {
     if(!w->used) return true;
-    if(kui_games_storage_open(w->log)!=KUI_GAMES_STORAGE_OK) return false;
+    if(kui_games_storage_open_report(w->log)!=KUI_GAMES_STORAGE_OK) return false;
     FIL f;
     bool ok=w->written || (folder("0:/KUI") && folder("0:/KUI/media"));
     if(ok && f_open(&f,REPORT_TEMP,FA_WRITE|(w->written?FA_OPEN_EXISTING:FA_CREATE_ALWAYS))==FR_OK) {
@@ -187,7 +187,7 @@ bool kui_media_report_finish(struct kui_media_report_writer *w,const char *statu
             append(w,"\n",1);
         }
     }
-    if(publish && !w->failed && flush(w) && kui_games_storage_open(w->log)==KUI_GAMES_STORAGE_OK) {
+    if(publish && !w->failed && flush(w) && kui_games_storage_open_report(w->log)==KUI_GAMES_STORAGE_OK) {
         char h[HEADER_SIZE];
         int len=snprintf(h,sizeof(h),"K-UI media scan v1 | %.28s | Entries %u | Bytes %u | %s |%s%s%s",
             status,w->count,w->written,w->all?"All games":"Selected game or set",

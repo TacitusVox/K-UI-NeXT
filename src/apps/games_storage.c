@@ -8,8 +8,8 @@
 #include "diskio.h"
 #include <stdlib.h>
 #include <string.h>
-#if KUI_SCI2_NETWORK_GUI
 #include "games_scan_storage.h"
+#if KUI_SCI2_NETWORK_GUI
 #include "kui/cd_audio.h"
 #include "kui/music.h"
 #include "kui/vmu_backing.h"
@@ -168,7 +168,7 @@ const char *kui_games_scan_end(void) {
 }
 #endif
 
-enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
+static enum kui_games_storage_result open_volume(kui_log_fn log,bool report) {
 #if KUI_SCI2_NETWORK_GUI
     if(kui_games_scan_faulted())
         return KUI_GAMES_STORAGE_NO_CARD;
@@ -189,7 +189,13 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     {
         /* Browsing caches and update downloads can write. Keep this same
          * checked mount across menu reads, including music and previews. */
+#if KUI_SCI2_STORAGE_GUI
+        const char *problem=report?kui_storage_session_open_report(&local):
+                                   kui_storage_session_open_media(&local,true);
+#else
+        (void)report;
         const char *problem=kui_storage_session_open_media(&local,true);
+#endif
         if(problem) {
             if(log) log("Menu storage: %s",problem);
             return KUI_GAMES_STORAGE_NO_CARD;
@@ -203,6 +209,14 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
     open_session=true;
     return KUI_GAMES_STORAGE_OK;
 }
+enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
+    return open_volume(log,false);
+}
+#if KUI_SCI2_STORAGE_GUI
+enum kui_games_storage_result kui_games_storage_open_report(kui_log_fn log) {
+    return open_volume(log,true);
+}
+#endif
 bool kui_games_storage_release(void) {
     kui_games_storage_lookup_discard();
     if(!open_session) return true;

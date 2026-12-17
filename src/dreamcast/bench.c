@@ -160,11 +160,13 @@ bool kui_options_refresh(void) {
                 kui_log("Option precedence: defaults, saved settings, explicit bench.cfg keys");
                 ok = kui_options_overlay(&kui_options, "0:/KUI/bench.cfg", kui_log);
             }
+#if !KUI_SCI2_STORAGE_GUI
+            f_mount(NULL, "0:", 0);
+#endif
         }
 #if KUI_SCI2_STORAGE_GUI
         if(kui_storage_session_close(&settings_card)) ok=false;
 #else
-        f_mount(NULL,"0:",0);
         kui_sd_disconnect();
 #endif
     }

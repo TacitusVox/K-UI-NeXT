@@ -27,6 +27,8 @@ static inline bool kui_storage_session_identity(struct kui_vmu_sd_identity *out)
 /* Keep sound running. Use bounded G2-safe receive windows from the very
  * first sector, including while menu music or preview audio is active. */
 const char *kui_storage_session_open_media(struct kui_storage_session *s, bool writable);
+/* Final scan log only. Stop ends downloads but retains completed findings. */
+const char *kui_storage_session_open_report(struct kui_storage_session *s);
 const char *kui_storage_session_open(struct kui_storage_session *s, bool writable);
 /* Finish the measured I/O before recording a pass. On success only, leave
  * the original, identity-checked device connected for result persistence. */

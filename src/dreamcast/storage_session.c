@@ -20,7 +20,7 @@ static const char *release(struct kui_storage_session *s, const char *error) {
     return error;
 }
 
-static const char *open_device(struct kui_storage_session *s, bool writable, bool media) {
+static const char *open_device(struct kui_storage_session *s, bool writable, enum kui_sci2_volume_mode mode) {
     if(!s || owner) return "Storage already in use";
     if(kui_sci2_storage_blocked()) return "Storage unavailable. Check Diagnostics.";
     kui_sci2_reset_failure();
@@ -33,7 +33,7 @@ static const char *open_device(struct kui_storage_session *s, bool writable, boo
        kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL) ||
        (!writable && kui_cancelled())) return NULL;
 
-    if(!media) {
+    if(mode==KUI_VOLUME_LOCAL) {
         struct kui_music_status music;
         kui_music_status_copy(&music);
         s->resume_music=music.playing;
@@ -41,18 +41,22 @@ static const char *open_device(struct kui_storage_session *s, bool writable, boo
     }
     /* The gate consumes the original connection even on failure. Never
      * retry a refused handoff or an ambiguous write on the other driver. */
-    if(!kui_sci2_local_open(writable,media))
+    if(!kui_sci2_local_open(writable,mode))
         return release(s,kui_cancelled()?"Stopped":"SCI2 storage check failed");
     s->sci2=true;
     return NULL;
 }
 
 const char *kui_storage_session_open(struct kui_storage_session *s, bool writable) {
-    return open_device(s,writable,false);
+    return open_device(s,writable,KUI_VOLUME_LOCAL);
 }
 
 const char *kui_storage_session_open_media(struct kui_storage_session *s, bool writable) {
-    return open_device(s,writable,true);
+    return open_device(s,writable,KUI_VOLUME_MEDIA);
+}
+
+const char *kui_storage_session_open_report(struct kui_storage_session *s) {
+    return open_device(s,true,KUI_VOLUME_SCAN_REPORT);
 }
 
 const char *kui_storage_session_finish_test(struct kui_storage_session *s) {

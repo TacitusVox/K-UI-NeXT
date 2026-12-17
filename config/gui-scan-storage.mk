@@ -62,7 +62,7 @@ endif
 STORAGE_GUI_CALLERS := build/dc/sci2-core/capture.o \
     build/dc/src/dreamcast/capture.o build/dc/src/dreamcast/media_view.o \
     $(addprefix build/dc/src/apps/,files.o files_picture.o music.o music_player.o maintenance_platform.o \
-        vmu.o vmu_import.o games_storage.o disc_cards.o vmu_history.o vmu_game_info.o vmu_wizard.o) \
+        vmu.o vmu_import.o games_storage.o media_scan_report.o disc_cards.o vmu_history.o vmu_game_info.o vmu_wizard.o) \
     build/dc/main-runtime.o build/dc/src/dreamcast/storage_session.o \
     build/dc/src/dreamcast/sci2_gate.o build/dc/src/dreamcast/sci2_session.o
 build/dc/sci2-storage.config: force-gui-scan-config

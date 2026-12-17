@@ -30,7 +30,7 @@ enum fault {
     LIVE_TIMEOUT, LIVE_TIMEOUT_UNSAFE, PREVIEW, PREVIEW_TIMEOUT,
     CROSS_DEVICE, CROSS_SCI, IDE, DRIVE_AUDIO, DRIVE_RESET, EJECTED, WRITE_TIMEOUT, LIVE_CID, END
 };
-enum job { NETWORK, BROWSE, EDIT, BENCH, MEDIA_READ, MEDIA_WRITE };
+enum job { NETWORK, BROWSE, EDIT, BENCH, MEDIA_READ, MEDIA_WRITE, REPORT };
 enum { START=32, BLOCKS=8192 };
 static const struct kui_vmu_sd_identity card={.cid={42,7},.sectors=BLOCKS,.high_capacity=true};
 static struct {
@@ -44,7 +44,7 @@ static struct {
     unsigned opens, closes, unmounts, writes, syncs, suspends, arms;
     unsigned pauses, resumes, connects, identities;
 } s;
-static bool media(void) {return s.job==MEDIA_READ || s.job==MEDIA_WRITE;}
+static bool media(void) {return s.job==MEDIA_READ || s.job==MEDIA_WRITE || s.job==REPORT;}
 static unsigned sectors(void) {return s.job==BROWSE || s.job==MEDIA_READ?8:64;}
 static unsigned start(void) { return s.fault==SUPERFLOPPY?0:START; }
 static void pinned(void) {
@@ -328,7 +328,7 @@ static void scenario(enum fault f) {
  * persist a benchmark pass on an unverified card or after a failed sync. */
 static void local(enum job job,enum fault f) {
     memset(&s,0,sizeof(s));
-    s.job=job;s.fault=f;s.cancel=f==CANCEL_EARLY;
+    s.job=job;s.fault=f;s.cancel=job==REPORT || f==CANCEL_EARLY;
     s.selected=f==IDE?KUI_STORAGE_IDE:f==OTHER || f==CROSS_SCI?KUI_STORAGE_SCIF:KUI_STORAGE_SCI;
     s.requested=KUI_STORAGE_AUTO;
     bool writable=job!=BROWSE && job!=MEDIA_READ;
@@ -341,7 +341,8 @@ static void local(enum job job,enum fault f) {
     bool blocked=f==INVALID_ID || f==LIVE_CID || f==OLD_RELEASE || f==NEW_POISON || f==UNMOUNT ||
         f==UNSAFE_CLOSE || f==LIVE_TIMEOUT_UNSAFE || f==RESTORE_CID || f==RESTORE_FAILED;
     struct kui_storage_session active={0}, nested={0};
-    const char *error=media()?kui_storage_session_open_media(&active,writable):
+    const char *error=job==REPORT?kui_storage_session_open_report(&active):
+                      media()?kui_storage_session_open_media(&active,writable):
                               kui_storage_session_open(&active,writable);
     assert((error==NULL)==(original || success || late));
     if(!error) {
@@ -399,6 +400,7 @@ static void local(enum job job,enum fault f) {
             if(!error) assert(kui_storage_session_open(&nested,false));
         }
     }
+    if(job==REPORT) assert(s.cancel);
     const char *closed=kui_storage_session_close(&active);
     assert((closed!=NULL)==(late && job!=BENCH));
     assert(!kui_storage_session_close(&active));
@@ -417,9 +419,10 @@ static void local(enum job job,enum fault f) {
 int main(void) {
     /* Unsafe release stays latched until a reset. Isolate each case. */
     unsigned cases=0;
-    for(enum job job=NETWORK;job<=MEDIA_WRITE;++job) {
+    for(enum job job=NETWORK;job<=REPORT;++job) {
         for(enum fault f=OK;f<END;++f) {
             if(job==NETWORK && f>PREVIEW_TIMEOUT) continue;
+            if(job==REPORT && (f==CANCEL_EARLY || f==CANCEL_NEW || f==CANCEL_OLD)) continue;
             if(job!=NETWORK && (f==PREVIEW || f==PREVIEW_TIMEOUT)) continue;
             if((job==BROWSE || job==MEDIA_READ) && (f==WRITE_TIMEOUT || f==SYNC_FAILED)) continue;
             pid_t child=fork();
