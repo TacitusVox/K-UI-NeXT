@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "kui/files.h"
 #include "platform.h"
+#include "storage_session.h"
 #include "diskio.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -46,19 +47,19 @@ static void finish_status(struct kui_app_status *status, bool ok, bool was_stopp
     status->errors = ok || was_stopped ? 0u : 1u;
 }
 
-struct session { FATFS fs; bool connected; };
-static bool begin(struct session *s, kui_log_fn log, const char **problem) {
-    if(!kui_sd_connect()) { *problem = "SD card unavailable"; return false; }
-    s->connected = true;
+struct session { FATFS fs; struct kui_storage_session storage; };
+static bool begin(struct session *s, bool writable, kui_log_fn log, const char **problem) {
+    *problem = writable ? kui_storage_session_open(&s->storage, true) :
+                          kui_storage_session_open_media(&s->storage, false);
+    if(*problem) return false;
     if(!kui_mount(&s->fs, log)) { *problem = "Cannot mount SD card"; return false; }
     return true;
 }
-static bool end(struct session *s) {
-    if(!s->connected) return true;
-    bool ok = f_mount(NULL, "0:", 0) == FR_OK;
-    kui_sd_disconnect();
-    s->connected = false;
-    return ok;
+/* An unsafe handback takes precedence over a successful operation or Stop. */
+static bool end(struct session *s, const char **problem) {
+    const char *fault = kui_storage_session_close(&s->storage);
+    if(fault) *problem = fault;
+    return !fault;
 }
 /* FatFs cannot stat the root folder; it always exists. */
 static FRESULT stat_path(const char *path, FILINFO *info) {
@@ -138,14 +139,13 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     }
     if(!request_valid(request)) { snprintf(out->message, sizeof(out->message), "Invalid folder"); return false; }
     if(stopped(cancel)) { snprintf(out->message, sizeof(out->message), "Folder listing stopped"); return false; }
-    struct session session;
-    session.connected = false;
+    struct session session = {0};
     struct scan *scan = malloc(sizeof(*scan));
     const char *problem = "Insufficient memory to list the folder";
     bool opened = false, ok = false;
     DIR dir;
     if(!scan) goto done;
-    if(!begin(&session, log, &problem)) goto done;
+    if(!begin(&session, false, log, &problem)) goto done;
     char path[CARD_CAP];
     card(path, request->path);
     FRESULT r = f_opendir(&dir, path);
@@ -224,7 +224,7 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     ok = true;
 done:
     if(opened && f_closedir(&dir) != FR_OK && ok) { ok = false; problem = "Cannot close this folder"; }
-    if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
+    if(!end(&session, &problem)) ok = false;
     free(scan);
     if(ok) snprintf(out->message, sizeof(out->message), "%s", out->total ? "" :
         out->folders_only ? "No folders here." : "This folder is empty.");
@@ -445,6 +445,7 @@ struct copier {
     kui_cancel_fn cancel;
     uint64_t done, total;
     unsigned file, files;
+    bool created_part;
 };
 static void copy_progress(struct copier *c, const char *verb, const char *name) {
     c->status->done = c->done;
@@ -461,6 +462,7 @@ static const char *copy_file(struct copier *c, const char *from, const char *to,
     if(r != FR_OK) return "Cannot read a file to copy";
     r = f_open(&out, to, FA_WRITE | FA_CREATE_NEW);
     if(r != FR_OK) { f_close(&in); return r == FR_EXIST ? "The copy's name is already taken" : "Cannot create the copy"; }
+    c->created_part = true;
     const char *problem = NULL;
     uint32_t crc = 0;
     uint64_t copied = 0;
@@ -480,7 +482,7 @@ static const char *copy_file(struct copier *c, const char *from, const char *to,
         copy_progress(c, "Copying", name);
     }
     FRESULT closed_in = f_close(&in), closed_out = f_close(&out);
-    if(!problem && (closed_in != FR_OK || closed_out != FR_OK)) problem = "Cannot finish the copy";
+    if((!problem || problem == STOPPED) && (closed_in != FR_OK || closed_out != FR_OK)) problem = "Cannot finish the copy";
     if(!problem && copied != (uint64_t)source->fsize) problem = "The source changed while copying";
     if(problem) return problem;
     r = f_open(&in, to, FA_READ);
@@ -498,7 +500,7 @@ static const char *copy_file(struct copier *c, const char *from, const char *to,
         c->done += got;
         copy_progress(c, "Checking", name);
     }
-    if(f_close(&in) != FR_OK && !problem) problem = "Cannot read the copy back";
+    if(f_close(&in) != FR_OK && (!problem || problem == STOPPED)) problem = "Cannot read the copy back";
     if(!problem && (checked != copied || check != crc)) problem = "The copy does not match the source";
     if(!problem && source->fdate) f_utime(to, source);
     return problem;
@@ -510,6 +512,7 @@ static bool copy_path(const char *source_root, const char *copy_root, const char
 static const char *copy_tree(struct copier *c, const char *from, const char *to, const FILINFO *root) {
     FRESULT r = f_mkdir(to);
     if(r != FR_OK) return r == FR_EXIST ? "The copy's name is already taken" : "Cannot create the copy folder";
+    c->created_part = true;
     struct walker *w = &c->walk;
     if(!walk_start(w, from, root->fdate, root->ftime)) return "Cannot open the folder to copy";
     for(;;) {
@@ -592,14 +595,13 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
     const char *problem = refused(job);
     if(problem) { say(status, "%s", problem); finish_status(status, false, false); return false; }
     if(stopped(cancel)) { say(status, "Stopped before starting"); finish_status(status, false, true); return false; }
-    struct session session;
-    session.connected = false;
+    struct session session = {0};
     struct walker *walker = malloc(sizeof(*walker));
     char text[128];
     bool ok = false, was_stopped = false;
     problem = "Insufficient memory";
     if(!walker) goto done;
-    if(!begin(&session, log, &problem)) goto done;
+    if(!begin(&session, false, log, &problem)) goto done;
     FILINFO info;
     FRESULT r = stat_path(job->source, &info);
     if(r != FR_OK) { problem = missing(r) ? "This item is no longer on the card" : "Cannot read this item"; goto done; }
@@ -665,7 +667,7 @@ bool kui_files_preview(const struct kui_files_job *job, struct kui_files_preview
     out->ready = job->op != KUI_FILES_OP_DETAILS;
     ok = true;
 done:
-    if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
+    if(!end(&session, &problem)) ok = was_stopped = false;
     free(walker);
     if(ok) {
         out->status.done = out->status.total = 0;
@@ -704,12 +706,13 @@ static const char *commit_copy(const struct kui_files_job *job, const struct kui
     c->files = directory ? (totals ? totals->files : 0) : 1u;
     problem = directory ? copy_tree(c, source, part, info) : copy_file(c, source, part, info);
     if(!problem && totals && directory && c->walk.tree_crc != totals->tree_crc) problem = CHANGED;
+    if(!problem && stopped(cancel)) problem = STOPPED;
     if(!problem) {
         r = f_rename(part, final);
         if(r != FR_OK) problem = r == FR_EXIST ? "The chosen name was taken during the copy" : "Cannot give the copy its name";
     }
-    if(problem) {
-        /* Remove the partial copy, whatever stopped it. */
+    if(problem && c->created_part) {
+        /* Never delete an existing path if exclusive creation failed. */
         *was_stopped = problem == STOPPED;
         FILINFO left;
         r = f_stat(part, &left);
@@ -721,7 +724,7 @@ static const char *commit_copy(const struct kui_files_job *job, const struct kui
         }
         note(status, cleaned ? "The partial copy was removed." : "Could not remove the partial copy %s.",
              kui_files_leaf(part));
-    } else {
+    } else if(!problem) {
         status->done = status->total = c->total;
         char size[16];
         kui_files_size_text(size, bytes);
@@ -745,14 +748,15 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
     const char *problem = refused(job);
     if(problem) { say(out, "%s", problem); finish_status(out, false, false); return false; }
     if(stopped(cancel)) { say(out, "Stopped before starting"); finish_status(out, false, true); return false; }
-    struct session session;
-    session.connected = false;
+    struct session session = {0};
     struct walker *walker = NULL;
     bool ok = false, was_stopped = false;
     char done_text[128] = "", path[KUI_FILES_PATH_CAP], from[CARD_CAP], to[CARD_CAP];
     const char *name = kui_files_leaf(job->source);
     struct deletion deleted = {0};
-    if(!begin(&session, log, &problem)) goto done;
+    if(!begin(&session, true, log, &problem)) goto done;
+    /* A Stop can arrive while the two drivers compare the volume. */
+    if(stopped(cancel)) { was_stopped = true; goto done; }
     FILINFO info;
     FRESULT r;
     if(job->op == KUI_FILES_OP_MKDIR) {
@@ -864,12 +868,16 @@ bool kui_files_commit(const struct kui_files_job *job, const struct kui_files_pr
         break;
     }
 done:
-    if(!end(&session) && ok) { ok = false; problem = "Cannot release SD filesystem"; }
-    if(ok) say(out, "%s", done_text);
+    if(!end(&session, &problem)) {
+        ok = was_stopped = false;
+        say(out, "%s", problem);
+        if((deleted.files || deleted.folders) && !out->line_count)
+            note(out, "%u files and %u folders deleted before release.", deleted.files, deleted.folders);
+    } else if(ok) say(out, "%s", done_text);
+    else if(was_stopped && !problem) say(out, "Stopped before starting");
     else if(was_stopped) say(out, "%s stopped", job->op == KUI_FILES_OP_COPY ? "Copy" : "Delete");
     else if(deleted.failed || deleted.files || deleted.folders) {
-        /* The browser shows the message and first detail. Count only successful
-         * removals, even if the final unmount is what failed. */
+        /* The browser shows the message and first detail. Count only successful removals. */
         say(out, "%u file%s and %u folder%s deleted.%s%s",
             deleted.files, deleted.files == 1 ? "" : "s", deleted.folders, deleted.folders == 1 ? "" : "s",
             deleted.failed ? " Failed at " : "", kui_files_leaf(deleted.failed));
