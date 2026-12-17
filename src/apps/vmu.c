@@ -18,6 +18,7 @@
 #include "kui/vmu_description.h"
 #include "kui/japanese_text.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <dc/maple.h>
 #include <dc/maple/vmu.h>
 #include <dc/vmufs.h>
@@ -99,6 +100,28 @@ static bool cancelled(struct session *s) {
         return true;
     }
     return false;
+}
+/* Each operation owns its FatFs mount. Nested import/archive helpers use
+ * the caller's volume and never acquire or release the device themselves. */
+struct vmu_volume {
+    struct kui_storage_session storage;
+    FATFS fs;
+};
+static bool vmu_volume_open(struct session *s,struct vmu_volume *v,bool writable) {
+    kui_sd_set_params(KUI_STORAGE_AUTO,true);
+    const char *problem=kui_storage_session_open(&v->storage,writable);
+    if(problem) return fail(s,problem);
+    if(!kui_mount(&v->fs,s->log)) return fail(s,"Cannot mount SD card for VMU Manager");
+    return !cancelled(s);
+}
+static bool vmu_volume_close(struct session *s,struct vmu_volume *v) {
+    const char *problem=kui_storage_session_close(&v->storage);
+    if(!problem) return true;
+    /* A release error overrides Stop or a provisional success. */
+    s->out->status.stopped=false;
+    s->out->status.passed=false;
+    s->out->backup_path[0]=0;
+    return fail(s,problem);
 }
 static bool same_device(struct session *s) {
     maple_device_t *now=maple_enum_dev((int)s->port,(int)s->unit);
@@ -457,7 +480,7 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
     memset(out,0,sizeof(*out));out->slot=slot;
     struct session s={out,log,cancel,progress,NULL,slot/2,slot%2+1,false};
     struct snapshot *snap=NULL,*check=NULL;uint8_t *data=NULL;
-    bool connected=false,mounted=false,ok=false;FATFS fs;
+    struct vmu_volume volume={0};bool ok=false;
     pending_preview=PREVIEW_NONE;
     if(slot>=8 || action>4) {fail(&s,"Invalid VMU slot or action");goto done;}
     if(!action) listed[slot].valid=false;
@@ -494,11 +517,7 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
     for(unsigned i=first;action<3 && i<end;i++) out->status.total+=(uint64_t)le16(snap->directory+snap->entries[i]*32+24)*BLOCK_BYTES;
     check=malloc(sizeof(*check));
     if(!check) {fail(&s,"Not enough RAM for VMU verification");goto done;}
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&s,"Cannot connect SD card for VMU backup");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,log)) {fail(&s,"Cannot mount SD card for VMU backup");goto done;}
-    mounted=true;
+    if(!vmu_volume_open(&s,&volume,true)) goto done;
     char folder[KUI_DEST_JOB_CAP];
     if(!new_folder(&s,folder)) goto done;
     if(action>=3) {
@@ -570,8 +589,7 @@ void kui_vmu_app_run(unsigned action,unsigned slot,unsigned page,unsigned select
     status(&s,"Verified %u saves: %s",end-first,folder+2);ok=true;
 done:
     free(data);free(check);free(snap);
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&s,&volume)) ok=false;
     out->status.complete=ok;out->status.passed=ok;
     if(progress) progress(&out->status);
 }
@@ -854,7 +872,7 @@ void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsig
     pending_preview=PREVIEW_NONE;
     memset(out,0,sizeof(*out));out->page=page;
     struct kui_vmu_view scratch={0};struct session s={&scratch,log?log:quiet_log,cancel,progress,NULL,0,0,false};
-    FATFS fs;bool connected=false,mounted=false,ok=false,root_open=false,sub_open=false;
+    struct vmu_volume volume={0};bool ok=false,root_open=false,sub_open=false;
     DIR root,sub;FILINFO folder,file;
     if(page>UINT32_MAX/KUI_VMU_ROWS) {fail(&s,"Invalid backup page");goto done;}
     if(cancelled(&s)) goto done;
@@ -862,11 +880,8 @@ void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsig
         ok=backup_page(index,&s,NULL,out);goto done;
     }
     kui_vmu_backup_index_clear(index);
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&s,"Cannot connect SD card for VMU backups");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,s.log)) {fail(&s,"Cannot mount SD card for VMU backups");goto done;}
-    mounted=true;FRESULT r=f_opendir(&root,"0:" BACKUP_ROOT);
+    if(!vmu_volume_open(&s,&volume,false)) goto done;
+    FRESULT r=f_opendir(&root,"0:" BACKUP_ROOT);
     if(r==FR_NO_PATH || r==FR_NO_FILE) {ok=backup_page(index,&s,focus,out);goto done;}
     if(r!=FR_OK) {fail(&s,"Cannot open VMU backup folder");goto done;}
     root_open=true;status(&s,"Reading VMU backup titles...");
@@ -912,8 +927,7 @@ void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsig
 done:
     if(sub_open && f_closedir(&sub)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
     if(root_open && f_closedir(&root)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&s,&volume)) ok=false;
     if(!ok) {kui_vmu_backup_index_clear(index);memset(out,0,sizeof(*out));out->page=page;}
     scratch.status.complete=ok;scratch.status.passed=ok;out->status=scratch.status;
     if(progress) progress(&out->status);
@@ -1056,7 +1070,7 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     memset(out,0,sizeof(*out));out->slot=slot;
     struct session s={out,log?log:quiet_log,cancel,progress,NULL,slot/2,slot%2+1,false};
     struct snapshot *snap=NULL,*check=NULL;uint8_t *data=NULL,entry[32],proof[32];
-    bool connected=false,mounted=false,ok=false;FATFS fs;
+    struct vmu_volume volume={0};bool ok=false;
     bool previewed=consume_preview(PREVIEW_RESTORE);
     if(slot>=8 || !path || strlen(path)>=KUI_VMU_BACKUP_PATH_CAP) {fail(&s,"Invalid restore destination or backup path");goto done;}
     if(commit && (!previewed || restore_preview.slot!=slot || strcmp(path,restore_preview.path))) {
@@ -1065,11 +1079,8 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     if(cancelled(&s)) goto done;
     s.device=maple_enum_dev((int)s.port,(int)s.unit);
     if(!s.device || !s.device->valid || !(s.device->info.functions&MAPLE_FUNC_MEMCARD)) {fail(&s,"No VMU in the selected destination slot");goto done;}
-    out->present=true;kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&s,"Cannot connect SD card for VMU restore");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,s.log)) {fail(&s,"Cannot mount SD card for VMU restore");goto done;}
-    mounted=true;
+    out->present=true;
+    if(!vmu_volume_open(&s,&volume,commit)) goto done;
     if(!load_metadata(&s,path,entry,proof)) goto done;
     size_t length=le32(proof+8);data=malloc(length);snap=malloc(sizeof(*snap));check=malloc(sizeof(*check));
     if(!data || !snap || !check) {fail(&s,"Not enough RAM for VMU restore verification");goto done;}
@@ -1106,7 +1117,9 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     snprintf(metadata,sizeof(metadata),"%s/before-restore.bin",folder);
     if(!save_file(&s,metadata,(const uint8_t *)snap,2*BLOCK_BYTES+snap->directory_blocks*BLOCK_BYTES)) goto done;
     s.log("VMU restore source=%s destination=%c%u metadata backup=%s",path+2,'A'+s.port,s.unit,metadata+2);
-    if(!verify_bundle(&s,path,entry,data,le32(proof+16))) goto done;
+    /* Finish SD sync, release and card identity verification before the
+     * first Maple write. An uncertain handback invalidates confirmation. */
+    if(!verify_bundle(&s,path,entry,data,le32(proof+16)) || !vmu_volume_close(&s,&volume)) goto done;
     listed[slot].valid=false;
     if(!restore_write(&s,snap,check,entry,data,NULL)) goto done;
     out->free_blocks=check->free_blocks;
@@ -1114,8 +1127,7 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     s.log("VMU restore verified name=%s bytes=%u CRC32=%08" PRIx32,out->entries[0].name,(unsigned)length,le32(proof+16));ok=true;
 done:
     free(data);free(snap);free(check);
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;out->restore_ready=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&s,&volume)) {ok=false;out->restore_ready=false;}
     out->status.complete=ok;out->status.passed=ok;
     if(ok && !commit) pending_preview=PREVIEW_RESTORE;
     if(progress) progress(&out->status);
@@ -1308,7 +1320,7 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
     memset(out,0,sizeof(*out));out->page=page;
     struct session s={out,log?log:quiet_log,cancel,progress,NULL,0,1,true};
     struct snapshot *snap=NULL;uint8_t *data=NULL,*payload=NULL;
-    FATFS fs;bool connected=false,mounted=false,ok=false;
+    struct vmu_volume volume={0};bool ok=false;
     if(!action) image_listed.valid=false;
     if(action>2 || !image_path(path)) {fail(&s,"Select a .vmd from the VMU backup browser");goto done;}
     if(action && (!image_listed.valid || strcmp(path,image_listed.path))) {
@@ -1321,11 +1333,8 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
         s.port=(unsigned)(origin[0]-'A');s.unit=(unsigned)(origin[1]-'0');
     }
     if(cancelled(&s)) goto done;
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&s,"Cannot connect SD card for VMD image");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,s.log)) {fail(&s,"Cannot mount SD card for VMD image");goto done;}
-    mounted=true;data=malloc(IMAGE_BYTES);snap=malloc(sizeof(*snap));
+    if(!vmu_volume_open(&s,&volume,action!=0)) goto done;
+    data=malloc(IMAGE_BYTES);snap=malloc(sizeof(*snap));
     if(!data || !snap) {fail(&s,"Not enough RAM for VMD image");goto done;}
     status(&s,"Reading and checking read-only VMD image...");
     if(!image_read(&s,path,data,false) || !image_read(&s,path,data,true) || !image_proof(&s,path,data) || !image_snapshot(&s,data,snap)) goto done;
@@ -1375,10 +1384,11 @@ void kui_vmu_image_run(const char *path,unsigned page,unsigned selected,unsigned
     if(!save_file(&s,marker,note,sizeof(note)-1) || !verify_exports(&s,folder,snap,first,end,exported)) goto done;
     status(&s,"Extracted %u verified saves: %s",end-first,folder+2);ok=true;
 done:
-    if(!ok) out->backup_path[0]=0;
     free(payload);free(data);free(snap);
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount VMD filesystem");ok=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&s,&volume)) {
+        image_listed.valid=false;out->copy_ready=false;ok=false;
+    }
+    if(!ok) out->backup_path[0]=0;
     out->status.complete=ok;out->status.passed=ok;
     if(progress) progress(&out->status);
 }
@@ -1489,7 +1499,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     struct session source={out,log?log:quiet_log,cancel,progress,NULL,source_slot/2,source_slot%2+1,false};
     struct session target={out,log?log:quiet_log,cancel,progress,NULL,destination_slot/2,destination_slot%2+1,false};
     struct snapshot *snap=NULL,*check=NULL,*destination=NULL;uint8_t *data=NULL;
-    bool connected=false,mounted=false,ok=false;FATFS fs;
+    struct vmu_volume volume={0};bool ok=false;
     bool previewed=consume_preview(PREVIEW_MANAGED);
     if(source_slot>=8 || destination_slot>=8 || (copy && source_slot==destination_slot)) {
         fail(&source,"Choose valid, different VMU source and destination slots");goto done;
@@ -1554,11 +1564,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
         managed_preview.payload_crc==crc && (!copy || (managed_preview.destination_device==target.device &&
         managed_preview.destination_fingerprint==destination->fingerprint));
     if(!matches) {fail(&source,"VMU or save bytes changed since preview; preview again");goto done;}
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&source,"Cannot connect SD; VMU managed writes require a verified backup");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,source.log)) {fail(&source,"Cannot mount SD for VMU safety backup");goto done;}
-    mounted=true;
+    if(!vmu_volume_open(&source,&volume,true)) goto done;
     char folder[KUI_DEST_JOB_CAP],metadata[KUI_DEST_PATH_CAP];
     if(!new_folder(&source,folder) || !publish_save(&source,folder,entry,data,index)) goto done;
     snprintf(metadata,sizeof(metadata),"%s/before-%s.bin",folder,copy?"copy-source":"delete");
@@ -1567,7 +1573,8 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
         snprintf(metadata,sizeof(metadata),"%s/before-copy-destination.bin",folder);
         if(!save_file(&target,metadata,(const uint8_t *)destination,2*BLOCK_BYTES+destination->directory_blocks*BLOCK_BYTES)) goto done;
     }
-    if(!verify_bundle(&source,out->backup_path,entry,data,crc) || !check_snapshot(&source,snap,check)) goto done;
+    if(!verify_bundle(&source,out->backup_path,entry,data,crc) || !check_snapshot(&source,snap,check) ||
+       !vmu_volume_close(&source,&volume)) goto done;
     source.log("VMU %s backup=%s source=%c%u name=%s bytes=%u CRC32=%08" PRIx32,
         copy?"copy":"delete",out->backup_path+2,'A'+source.port,source.unit,out->entries[0].name,(unsigned)length,crc);
     if(copy) {
@@ -1587,10 +1594,7 @@ static void managed_run(bool copy,unsigned source_slot,unsigned page,unsigned se
     ok=true;
 done:
     free(data);free(snap);free(check);free(destination);
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {
-        fail(&source,"Cannot unmount SD backup filesystem");ok=false;
-    }
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&source,&volume)) ok=false;
     if(!ok) out->copy_ready=out->delete_ready=false;
     out->status.complete=ok;out->status.passed=ok;
     if(ok && !commit) pending_preview=PREVIEW_MANAGED;
@@ -1681,7 +1685,7 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
     struct session target={out,log?log:quiet_log,cancel,progress,NULL,destination_slot/2,destination_slot%2+1,false};
     struct snapshot *snap=NULL,*destination=NULL,*check=NULL;
     uint8_t *data=NULL,*scratch=NULL;uint32_t crc[FILES_MAX]={0};
-    FATFS fs;bool connected=false,mounted=false,ok=false,preview_matches=false;
+    struct vmu_volume volume={0};bool ok=false,preview_matches=false;
     uint64_t verified_bytes=0;char folder[KUI_DEST_JOB_CAP]={0};
     bool previewed=consume_preview(PREVIEW_BULK);
     if(source_slot>=8 || destination_slot>=8 || source_slot==destination_slot) {
@@ -1734,11 +1738,7 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
        memcmp(crc,copy_all_preview.payload_crc,sizeof(crc))) {
         fail(&source,"Source, destination or save bytes changed since preview; preview again");goto done;
     }
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()) {fail(&source,"Cannot connect SD for verified whole-batch backups");goto done;}
-    connected=true;
-    if(!kui_mount(&fs,source.log)) {fail(&source,"Cannot mount SD for verified whole-batch backups");goto done;}
-    mounted=true;
+    if(!vmu_volume_open(&source,&volume,true)) goto done;
     if(!new_folder(&source,folder)) goto done;
     size_t at=0;
     for(unsigned i=0;i<snap->count;i++) {
@@ -1786,8 +1786,7 @@ void kui_vmu_copy_all_run(unsigned source_slot,unsigned destination_slot,bool co
        !bulk_verify_archives(&source,folder,snap,data,crc)) goto done;
     status(&source,"Copied all %u saves to %c%u; every byte verified",out->bulk_total,'A'+target.port,target.unit);ok=true;
 done:
-    if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&source,"Cannot unmount bulk-copy backup filesystem");ok=false;}
-    if(connected) kui_sd_disconnect();
+    if(!vmu_volume_close(&source,&volume)) ok=false;
     free(data);free(scratch);free(snap);free(destination);free(check);
     out->status.done=verified_bytes;
     out->bulk_remaining=out->bulk_total-out->bulk_completed;

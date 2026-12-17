@@ -4,6 +4,7 @@
 #include "kui/files.h"
 #include "kui/hash.h"
 #include "platform.h"
+#include "storage_session.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,7 +83,8 @@ void kui_vmu_import_run(const char *path,bool commit,struct kui_vmu_view *out,ku
     memset(out,0,sizeof(*out));struct session s={out,log?log:quiet_log,cancel,progress};
     char source[KUI_FILES_PATH_CAP],companion[KUI_FILES_PATH_CAP]={0},stem[13],error[128];
     uint8_t vmi[108],digest[32];uint8_t *input=NULL;size_t length=0;struct kui_vmu_save_metadata metadata;struct kui_vmu_save_info info;
-    bool connected=false,mounted=false,ok=false;FATFS fs;
+    struct kui_storage_session storage={0};FATFS fs;bool ok=false;
+    const char *problem;
     if(!commit)pinned.valid=false;
     if(!normalize(path,source)){fail(&s,"Select a safe local SD import path within the Files path limit");goto done;}
     if(commit&&(!pinned.valid||strcmp(source,pinned.path))){fail(&s,"Preview this exact import source before staging it");goto done;}
@@ -93,8 +95,10 @@ void kui_vmu_import_run(const char *path,bool commit,struct kui_vmu_view *out,ku
     else{fail(&s,"Select a VMS, VMI or DCI file");goto done;}
     if(stopped(&s))goto done;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(!kui_sd_connect()){fail(&s,"Cannot connect SD card for VMU import");goto done;}connected=true;
-    if(!kui_mount(&fs,s.log)){fail(&s,"Cannot mount SD card for VMU import");goto done;}mounted=true;
+    problem=kui_storage_session_open(&storage,commit);
+    if(problem){fail(&s,problem);goto done;}
+    if(!kui_mount(&fs,s.log)){fail(&s,"Cannot mount SD card for VMU import");goto done;}
+    if(stopped(&s))goto done;
     input=calloc(1,KUI_VMU_IMPORT_MAX_BYTES+32u);if(!input){fail(&s,"Not enough RAM for VMU import");goto done;}
     struct kui_sha256 hash;kui_sha256_init(&hash);notify(&s,"Reading and checking import source (read-only)...");
     if(format==KUI_VMU_SAVE_VMI){
@@ -125,8 +129,8 @@ void kui_vmu_import_run(const char *path,bool commit,struct kui_vmu_view *out,ku
     out->status.done=out->status.total=info.padded_bytes;
     notify(&s,"Import staged as a verified SD bundle; restore separately when ready");ok=true;
 done:
-    if(mounted&&f_mount(NULL,"0:",0)!=FR_OK){fail(&s,"Cannot unmount SD card after VMU import");ok=false;}
-    if(connected)kui_sd_disconnect();
+    problem=kui_storage_session_close(&storage);
+    if(problem){out->status.stopped=false;out->backup_path[0]=0;fail(&s,problem);ok=false;}
     free(input);
     out->status.complete=ok;out->status.passed=ok&&!out->status.errors&&!out->status.stopped;
     if(!out->status.passed){out->import_ready=false;pinned.valid=false;}
