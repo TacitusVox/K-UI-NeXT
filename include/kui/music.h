@@ -45,7 +45,7 @@ void kui_music_set_config(bool enabled,unsigned volume_percent);
 /* Preload one bundled track without changing the selected song. Failed or
  * cancelled replacements retain current playback; inactive cache may be evicted.
  * The cache budget includes the temporary new allocation, at most 8 MiB total.
- * Bundled songs are Ogg; a card with only the original WAV still loads it. */
+ * Bundled songs use Yamaha ADPCM. Older cards can use Ogg or PCM16 WAV. */
 bool kui_music_cache_menu(unsigned index,kui_cancel_fn cancel);
 /* The same preload through a volume "0:" the calling worker has already
  * mounted and keeps: no SD connect, mount, unmount or disconnect. */
@@ -53,7 +53,7 @@ bool kui_music_cache_menu_mounted(unsigned index,kui_cancel_fn cancel);
 bool kui_music_load(unsigned index,kui_cancel_fn cancel);
 /* Normalize/validate the caller's card path before passing it here. PCM16 WAV or Ogg Vorbis,
  * up to 6 MiB including headers. Ogg compressed bytes stay cached; all I/O finishes before selecting the cache.
- * Selecting a bundled file by path (Ogg or legacy WAV name) reuses its menu
+ * Selecting a bundled file by path (including an old name) reuses its menu
  * slot instead of duplicating it as a custom song; matching is ASCII
  * case-insensitive. */
 bool kui_music_load_path(const char *path,const char *title,kui_cancel_fn cancel);
@@ -75,9 +75,6 @@ void kui_music_request_select(unsigned index,unsigned number);
 /* Call from the single I/O worker while no preload is active. RAM-only: Stop
  * first drains audio, then releases cached files. Enabled/volume are preserved. */
 void kui_music_clear_cache(void);
-/* Single I/O worker, like cache loads. Test the current mono Ogg in AICA
- * ADPCM, or restore Ogg. The original cached file stays intact. */
-const char *kui_music_toggle_adpcm(kui_cancel_fn cancel);
 void kui_music_pause(void);
 void kui_music_resume(void);
 /* Normally called by the audio service thread; exposed for deterministic host

@@ -102,6 +102,12 @@ class Distribution(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Personalized Armada"):
             dist.verify_routes({dist.ARMADA_PRIVATE: b"personalized"}, self.root)
 
+    def fixture_revision(self):
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "-qm", "fixture"], cwd=self.root, check=True)
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+
     def test_historical_assets_are_read_from_the_requested_commit(self):
         # Use a real prepared theme pack and the project's fixed G3 fixture.
         import shutil
@@ -109,17 +115,45 @@ class Distribution(unittest.TestCase):
         shutil.copytree(ROOT / "resources/themes/chrome-muramasa", themes / "chrome-muramasa")
         self.write("data/known-dumps/redump.db", b"old catalog")
         self.write("data/known-dumps/tosec.db", b"another catalog")
-        self.write("resources/music/manifest.json", b'{"tracks":[]}')
-        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
-        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-                        "commit", "-qm", "fixture"], cwd=self.root, check=True)
-        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+        music = ROOT / "resources/music"
+        manifest = json.loads((music / "manifest.json").read_text())
+        tracks = manifest["tracks"]
+        self.assertEqual(len(tracks), 6)
+        for track in tracks:
+            name = track["ogg"]["file"]
+            self.write("resources/music/" + name, (music / name).read_bytes())
+        self.write("resources/music/manifest.json",
+                   json.dumps({"tracks": [{"ogg": track["ogg"]} for track in tracks]}).encode())
+        old_revision = self.fixture_revision()
+        for track in tracks:
+            name = track["adpcm"]["file"]
+            self.write("resources/music/" + name, (music / name).read_bytes())
+        self.write("resources/music/manifest.json", json.dumps(manifest).encode())
+        revision = self.fixture_revision()
         self.write("data/known-dumps/redump.db", b"new uncommitted catalog")
-        hashes = dist.derived_hashes(revision, self.root)
+        self.write("resources/music/menu-aica.wav", b"damaged")
+        for version, codec in ((old_revision, "ogg"), (revision, "adpcm")):
+            hashes = dist.derived_hashes(version, self.root)
+            self.assertEqual({name: digest for name, digest in hashes.items() if name.startswith("apps/music/")},
+                             {"apps/music/" + t[codec]["file"]: t[codec]["sha256"] for t in tracks})
+        with self.assertRaisesRegex(ValueError, "Music differs"):
+            dist.stage_assets(self.root / "out", self.root)
+        self.assertFalse((self.root / "out").exists())
         self.assertEqual(hashes["redump.db"], hashlib.sha256(b"old catalog").hexdigest())
         self.assertEqual(hashes["assets/themes/index.txt"], hashlib.sha256(b"chrome-muramasa\n").hexdigest())
         self.assertEqual(hashes["apps/games/probe.dat"], dist.PROBE_SHA256)
         self.assertNotIn("assets/themes/chrome-muramasa/source.json", hashes)
+
+    def test_rejects_mixed_or_unexpected_music_members(self):
+        manifest = json.loads((ROOT / "resources/music/manifest.json").read_text())
+        tracks = manifest["tracks"]
+        for name in ("menu.wav", "../menu-aica.wav", tracks[1]["adpcm"]["file"]):
+            tracks[0]["adpcm"]["file"] = name
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Invalid bundled music"):
+                dist.music_records(manifest)
+        del tracks[0]["adpcm"]
+        with self.assertRaisesRegex(ValueError, "Incomplete bundled music"):
+            dist.music_records(manifest)
 
     def test_empty_output_cannot_overwrite_an_install(self):
         with self.assertRaisesRegex(ValueError, "empty"):

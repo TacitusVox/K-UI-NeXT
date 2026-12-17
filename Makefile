@@ -1334,13 +1334,13 @@ build/test-wav: tests/test_wav.c src/apps/wav.c include/kui/wav.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/apps/wav.c tests/test_wav.c -o $@
 
-build/test-music: tests/test_music.c src/apps/music.c src/apps/music_adpcm.h src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h
+build/test-music: tests/test_music.c src/apps/music.c src/apps/music_adpcm.h src/core/data.c src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/core/data.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
 
-build/test-music-thread: tests/test_music.c src/apps/music.c src/apps/music_adpcm.h src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h tests/stubs/kos/mutex.h tests/stubs/kos/thread.h
+build/test-music-thread: tests/test_music.c src/apps/music.c src/apps/music_adpcm.h src/core/data.c src/apps/wav.c src/apps/music_ogg.c include/kui/music.h include/kui/wav.h tests/stubs/kos/mutex.h tests/stubs/kos/thread.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -DKUI_ON_CONSOLE=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -DKUI_MUSIC_ALLOC_TEST=1 -DKUI_ON_CONSOLE=1 -Itests/stubs -Isrc/dreamcast src/apps/music.c src/core/data.c src/apps/wav.c src/apps/music_ogg.c tests/test_music.c -Wl,--wrap=malloc,--wrap=free -lm -o $@
 
 build/test-memory-app: tests/test_memory_app.c src/apps/memory_pattern.c include/kui/memory_test.h
 	@mkdir -p $(@D)

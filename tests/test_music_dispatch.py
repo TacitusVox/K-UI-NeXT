@@ -121,7 +121,8 @@ bool kui_system_settings_save(const struct kui_system_settings *s,kui_log_fn log
 #define kui_games_scan_log_show(log) ((void)0)
 static bool kui_cancelled(void) {return false;}
 #define theme_startup_load() assert(0)
-#define f_mount(fs,root,mode) ((void)0)
+#define f_mount(fs,root,mode) FR_OK
+#include "storage_session.h"
 ''' + function("configure_music") + "\n" + function("system_transfer") + "\n" + function("system_operation") + r'''
 static unsigned cd_track_pending=3,cd_publications;
 static bool cd_failure;
@@ -258,6 +259,7 @@ with tempfile.TemporaryDirectory(prefix="kui-music-dispatch-") as work:
                     "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-fsanitize=address,undefined",
                     "-fno-omit-frame-pointer",
                     "-I" + str(ROOT / "include"), "-I" + str(ROOT / ".deps/fatfs/source"),
+                    "-I" + str(ROOT / "src/dreamcast"),
                     "-I" + str(ROOT / "firmware/kui-wifi/components/kwlink/include"),
                     str(source), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True,

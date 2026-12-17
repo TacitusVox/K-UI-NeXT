@@ -19,8 +19,7 @@
 #include <string.h>
 /* The player's one shared decoder allocation, including alignment slack. */
 #define ARENA_BYTES (KUI_OGG_WORKSPACE_BYTES+15u)
-/* A 1.5 card holds WAVs for the first five songs only; Harbor Lights, the
- * last bundled song, has no WAV fallback. */
+/* A 1.5 card holds PCM WAVs for the first five songs only. */
 #define LEGACY_TRACKS (KUI_MUSIC_TRACKS-1u)
 #define HARBOR (KUI_MUSIC_TRACKS-1u)
 #define ALL_BUNDLED ((1u<<KUI_MUSIC_TRACKS)-1u)
@@ -53,9 +52,9 @@ void __wrap_free(void *pointer) {
 #endif
 static struct {
     uint8_t header[44];const uint8_t *ogg_file;size_t size,pos;
-    /* Bundled folder contents: packages now ship the Oggs; a 1.5 card holds
-     * only the WAVs. open_* describe the file currently being read. */
-    bool bundled_ogg,bundled_wav;const uint8_t *open_ogg;size_t open_size;
+    /* Allow any mix of ADPCM, previous Ogg and original PCM tracks. */
+    bool bundled_adpcm,bundled_ogg,bundled_wav;
+    const uint8_t *open_ogg,*open_adpcm;size_t open_size;
     unsigned connects,disconnects,opens,reads,closes,unmounts,init,shutdown,alloc,destroy,polls,starts;
     bool cancel,missing,short_read,close_error,unmount_error,init_error,alloc_error,poll_error,queued,active;
     unsigned cancel_after_reads,volume;size_t advertised_size;
@@ -73,6 +72,29 @@ static struct {
     bool ui_snapshot_during_poll;unsigned skipped_ui_snapshots;
 #endif
 } fake;
+#define ADPCM_HEADER 58u
+static struct {uint8_t *file;size_t size;} tracks[KUI_MUSIC_TRACKS];
+static struct {
+    unsigned next;
+    const uint8_t *payload;
+    size_t frames,position,wraps;
+    int step,sample;
+} oracle;
+/* Feed the actual distribution recordings through the FatFs stubs. */
+static void prepare_adpcm(void) {
+    static uint8_t data[KUI_MUSIC_CACHE_MAX];
+    size_t used=0;
+    for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++) {
+        char path[96];snprintf(path,sizeof(path),"resources/music/%s",kui_music_track_file(i));
+        FILE *f=fopen(path,"rb");assert(f);
+        tracks[i].file=data+used;
+        tracks[i].size=fread(tracks[i].file,1,sizeof(data)-used,f);
+        assert(feof(f) && tracks[i].size>ADPCM_HEADER && !fclose(f));
+        used+=tracks[i].size;
+    }
+    fake.bundled_adpcm=true;
+    oracle.next=0;
+}
 #ifdef KUI_ON_CONSOLE
 static kthread_t fake_thread;
 static bool thread_live,thread_fail;
@@ -98,8 +120,7 @@ static void reset(unsigned channels) {
     assert(!heap.bytes && heap.allocations==heap.frees);
     memset(&heap,0,sizeof(heap));
 #endif
-    /* Default to a 1.5 card, so the PCM cases below also cover the fallback
-     * from each missing bundled Ogg to its original WAV. */
+    /* Default to a 1.5 card to exercise both missing-file fallbacks. */
     memset(&fake,0,sizeof(fake));fake.bundled_wav=true;source(channels,70000u);
 }
 static struct kui_music_status state(void) {struct kui_music_status out;kui_music_status_copy(&out);return out;}
@@ -159,10 +180,20 @@ const char *kui_storage_session_close(struct kui_storage_session *s) {
 FRESULT f_open(FIL *file,const TCHAR *path,BYTE mode) {
     bool bundled=!strncmp(path,"0:/KUI/apps/music/",18),ogg=strlen(path)>4u && !strcmp(path+strlen(path)-4u,".ogg");
     assert(mode==FA_READ && (bundled || !strcmp(path,"0:/Music/test.wav") || !strcmp(path,"0:/Music/test.ogg")));++fake.opens;
-    if(fake.missing || (bundled && !(ogg?fake.bundled_ogg:fake.bundled_wav))) return FR_NO_FILE;
-    /* Every bundled Ogg is the mono fixture; other files follow source(). */
-    fake.open_ogg=bundled?(ogg?ogg_mono:NULL):fake.ogg_file;
-    fake.open_size=bundled && ogg?sizeof(ogg_mono):fake.size;
+    if(fake.missing) return FR_NO_FILE;
+    fake.open_adpcm=fake.open_ogg=NULL;
+    if(bundled && strstr(path,"-aica.wav")) {
+        if(!fake.bundled_adpcm) return FR_NO_FILE;
+        unsigned i=0;
+        while(i<KUI_MUSIC_TRACKS && strcmp(path+18,kui_music_track_file(i))) ++i;
+        assert(i<KUI_MUSIC_TRACKS);
+        fake.open_adpcm=tracks[i].file;
+        fake.open_size=tracks[i].size;
+    } else {
+        if(bundled && !(ogg?fake.bundled_ogg:fake.bundled_wav)) return FR_NO_FILE;
+        fake.open_ogg=bundled?(ogg?ogg_mono:NULL):fake.ogg_file;
+        fake.open_size=bundled && ogg?sizeof(ogg_mono):fake.size;
+    }
     memset(file,0,sizeof(*file));file->obj.objsize=fake.advertised_size?fake.advertised_size:fake.open_size;fake.pos=0;return FR_OK;
 }
 FRESULT f_read(FIL *file,void *out,UINT requested,UINT *got) {
@@ -170,7 +201,9 @@ FRESULT f_read(FIL *file,void *out,UINT requested,UINT *got) {
     /* An Ogg is read with its staging arena already reserved and allocated. */
     allocations_match();assert(state().loading_bytes==fake.open_size+(fake.open_ogg?ARENA_BYTES:0u));
     *got=fake.short_read?requested-1:requested;
-    uint8_t *p=out;for(UINT i=0;i<*got;i++) {size_t at=fake.pos+i;p[i]=fake.open_ogg?fake.open_ogg[at]:at<44u?fake.header[at]:(uint8_t)at;}
+    const uint8_t *bytes=fake.open_adpcm?fake.open_adpcm:fake.open_ogg;
+    if(bytes) memcpy(out,bytes+fake.pos,*got);
+    else for(UINT i=0;i<*got;i++) {size_t at=fake.pos+i;((uint8_t *)out)[i]=at<44u?fake.header[at]:(uint8_t)at;}
     fake.pos+=*got;
     /* Model the independently scheduled RAM-only audio poll during card I/O. */
     if(fake.active) kui_music_service();
@@ -221,6 +254,11 @@ void snd_stream_start(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
 }
 void snd_stream_start_adpcm(snd_stream_hnd_t hnd,uint32_t rate,int stereo) {
     assert(fake.adpcm && !stereo && rate==22050 && hnd==0 && fake.queued);
+    assert(oracle.next<KUI_MUSIC_TRACKS);
+    oracle.payload=tracks[oracle.next].file+ADPCM_HEADER;
+    oracle.frames=(tracks[oracle.next].size-ADPCM_HEADER)*2u;
+    oracle.position=oracle.wraps=0;
+    oracle.step=127;oracle.sample=0;
     ++fake.starts;fake.volume=255;fill(14336);fill(14336);
 }
 void snd_stream_volume(snd_stream_hnd_t hnd,int volume) {if(hnd==1){assert(volume>=0 && volume<=255);fake.preview.volume=(unsigned)volume;return;}assert(hnd==0 && volume>=0 && volume<=255);fake.volume=(unsigned)volume;}
@@ -304,7 +342,7 @@ static void corrupt_cached(size_t bytes,size_t at) {
 }
 #endif
 static void bundled_ogg(void) {
-    /* The shipped layout: five compressed songs share one decoder arena, and
+    /* Previous layout: all six Ogg songs share one decoder arena, and
      * cycling reopens the chosen song without allocating or touching SD. */
     reset(1);fake.bundled_ogg=true;fake.bundled_wav=false;
     kui_music_init(log_line);kui_music_set_config(true,20);
@@ -316,7 +354,7 @@ static void bundled_ogg(void) {
     /* Each load staged its own arena; only the first was kept for playback. */
     assert(s.file_allocations==2u*KUI_MUSIC_TRACKS && s.file_frees==KUI_MUSIC_TRACKS-1u);
     assert(s.peak_file_bytes==KUI_MUSIC_TRACKS*sizeof(ogg_mono)+2u*ARENA_BYTES);
-    assert(fake.opens==KUI_MUSIC_TRACKS);
+    assert(fake.opens==2u*KUI_MUSIC_TRACKS);
     unsigned reads=fake.reads,connects=fake.connects,allocated=s.file_allocations,starts=fake.starts;
     for(unsigned i=0;i<100u;i++) {
         assert(kui_music_select_cached(i%KUI_MUSIC_TRACKS));allocations_match();
@@ -351,16 +389,16 @@ static void bundled_ogg(void) {
     assert(!state().cache_bytes && !state().decoder_bytes && !state().loaded);
     assert(state().file_allocations==state().file_frees);
     kui_music_shutdown();
-    /* Both formats present: the Ogg wins. Only the WAV: it is played as PCM. */
+    /* Without ADPCM, prefer the Ogg to the legacy PCM WAV. */
     reset(1);fake.bundled_ogg=true;kui_music_init(log_line);kui_music_set_config(true,20);
-    assert(kui_music_load(2,cancel) && state().compressed && fake.opens==1);
+    assert(kui_music_load(2,cancel) && state().compressed && !state().adpcm && fake.opens==2);
     kui_music_shutdown();
     reset(1);kui_music_init(log_line);kui_music_set_config(true,20);
-    assert(kui_music_load(2,cancel) && !state().compressed && state().pcm_bytes==70000u && fake.opens==2);
+    assert(kui_music_load(2,cancel) && !state().compressed && !state().adpcm && state().pcm_bytes==70000u && fake.opens==3);
     assert(!state().decoder_bytes && state().cache_bytes==70044u);
     kui_music_shutdown();
     reset(1);fake.bundled_wav=false;kui_music_init(log_line);kui_music_set_config(true,20);
-    assert(!kui_music_load(2,cancel) && fake.opens==2 && strstr(state().message,"Track file missing"));
+    assert(!kui_music_load(2,cancel) && fake.opens==3 && strstr(state().message,"Track file missing"));
     kui_music_shutdown();
     /* Replacing the only cached Ogg with a WAV releases the shared arena. */
     reset(1);kui_music_init(log_line);kui_music_set_config(true,20);
@@ -408,7 +446,7 @@ static void missing_songs(void) {
     for(unsigned i=0;i<LEGACY_TRACKS;i++) assert(kui_music_cache_menu(i,cancel));
     assert(kui_music_select_cached(HARBOR-1u) && kui_music_next_index(HARBOR-1u,1)==HARBOR);
     unsigned opens=fake.opens;
-    assert(!kui_music_cache_menu(HARBOR,cancel) && fake.opens==opens+1u);
+    assert(!kui_music_cache_menu(HARBOR,cancel) && fake.opens==opens+2u);
     assert(state().missing_mask==1u<<HARBOR && strstr(state().message,"Track file missing"));
     assert(state().playing && state().current_index==HARBOR-1u);
     unsigned wanted=99;assert(kui_music_step_cached(1,&wanted) && wanted==0 && state().current_index==0);
@@ -557,7 +595,7 @@ static void shared_mount_preload(void) {
     unsigned connects=fake.connects,disconnects=fake.disconnects,unmounts=fake.unmounts,opens=fake.opens,closes=fake.closes;
     for(unsigned i=1;i<LEGACY_TRACKS;i++) assert(kui_music_cache_menu_mounted(i,cancel));
     assert(fake.connects==connects && fake.disconnects==disconnects && fake.unmounts==unmounts);
-    assert(fake.opens==opens+2u*(LEGACY_TRACKS-1u) && fake.closes==closes+LEGACY_TRACKS-1u); /* Ogg absent, WAV read. */
+    assert(fake.opens==opens+3u*(LEGACY_TRACKS-1u) && fake.closes==closes+LEGACY_TRACKS-1u);
     assert(state().cached_mask==31u && state().current_index==0 && state().playing);
     /* A missing song is recorded and the caller's mount stays untouched. */
     assert(!kui_music_cache_menu_mounted(HARBOR,cancel) && state().missing_mask==1u<<HARBOR);
@@ -709,13 +747,10 @@ static void capture_playback(void) {
 #endif
 /* Decode the bytes actually handed to the DMA callback, across two
  * complete loops. Check the predictor independently of the encoder. */
-static struct {
-    size_t frames, position, wraps;
-    int step, sample;
-} oracle;
 static void check_adpcm(const uint8_t *data,size_t count) {
     static const int scale[8]={230,230,230,230,307,409,512,614};
     for(size_t i=0;i<count*2;i++) {
+        assert(data[i/2]==oracle.payload[oracle.position/2]);
         unsigned c=(data[i/2] >> (4*(i%2))) & 15u;
         int diff=oracle.step*(2*(int)(c&7u)+1)/8;
         assert(diff<=32767);
@@ -731,38 +766,29 @@ static void check_adpcm(const uint8_t *data,size_t count) {
         }
     }
 }
-static unsigned calls;
-static bool midway(void) {return ++calls==3;}
-static void codec_controls(void) {
-    reset(1);
+static void bundled_adpcm(void) {
+    reset(1);prepare_adpcm();fake.bundled_ogg=true;
     kui_music_init(log_line);kui_music_set_config(true,50);
-    assert(kui_music_toggle_adpcm(NULL));
-    assert(kui_music_load(0,cancel) && kui_music_toggle_adpcm(NULL));
-    static uint8_t data[256*1024];
+    /* A manual install may have all three versions. Only the ADPCM file
+     * should be opened and retained, with no staging or decode arena. */
+    size_t bytes=0;
     for(unsigned i=0;i<KUI_MUSIC_TRACKS;i++) {
-        char path[96];snprintf(path,sizeof(path),"resources/music/%s",kui_music_track_file(i));
-        FILE *f=fopen(path,"rb");assert(f);
-        fake.size=fread(data,1,sizeof(data),f);assert(feof(f) && fake.size && !fclose(f));
-        fake.ogg_file=data;
-        assert(kui_music_load_path("/Music/test.ogg","Bundled",cancel));
+        oracle.next=i;
+        assert(kui_music_load(i,cancel));
+        bytes+=tracks[i].size;
+        struct kui_music_status s=state();
+        assert(s.playing && s.adpcm && !s.compressed && s.current_index==i);
+        assert(s.sample_rate==22050 && s.pcm_bytes==(tracks[i].size-ADPCM_HEADER)*4u);
+        assert(!s.decoder_bytes && !s.loading_bytes && s.cache_bytes==bytes && s.peak_file_bytes==bytes);
+        assert(fake.opens==i+1u && fake.closes==fake.opens && s.file_allocations==i+1u && !s.file_frees);
+        allocations_match();
         unsigned reads=fake.reads,starts=fake.starts;
-        struct kui_music_status original=state();
-        assert(original.playing && original.compressed && !original.adpcm);
-        calls=0;assert(kui_music_toggle_adpcm(midway) && state().playing);
-#ifdef KUI_MUSIC_ALLOC_TEST
-        heap.fail_at=2;
-        assert(kui_music_toggle_adpcm(NULL) && state().playing);
-        allocations_match();
-#endif
-        assert(fake.starts==starts && state().cache_bytes==original.cache_bytes);
-        oracle.frames=original.pcm_bytes/4u*2u;
-        oracle.step=127;oracle.sample=0;oracle.position=oracle.wraps=0;
-        assert(!kui_music_toggle_adpcm(NULL) && state().adpcm && state().playing);
-        allocations_match();
-        assert(state().cache_bytes==original.cache_bytes+original.pcm_bytes/4u);
-        uint8_t head[14336];memcpy(head,fake.previous_copy,sizeof(head));
 #if KUI_SCI2_STORAGE_GUI
         kui_music_capture_begin();assert(strstr(music_trace,"Capture music: ADPCM"));
+        kui_music_service();
+        unsigned polls=fake.polls;
+        for(unsigned j=0;j<4;j++) {fake_time+=32;kui_music_service();}
+        assert(fake.polls==polls);
 #endif
         for(unsigned j=0;j<100;j++) {
 #if KUI_SCI2_STORAGE_GUI
@@ -773,26 +799,77 @@ static void codec_controls(void) {
 #if KUI_SCI2_STORAGE_GUI
         kui_music_capture_end(false);
 #endif
-        assert(oracle.wraps>=2);
-        oracle.step=127;oracle.sample=0;oracle.position=0;
-        kui_music_pause();kui_music_resume();
-        assert(state().adpcm && !memcmp(head,fake.previous_copy,sizeof(head)));
-        assert(!kui_music_toggle_adpcm(NULL) && !state().adpcm && state().playing);
-        assert(fake.reads==reads && state().cache_bytes==original.cache_bytes);
-        oracle.step=127;oracle.sample=0;oracle.position=0;
-        assert(!kui_music_toggle_adpcm(NULL));
-        assert(kui_music_select_cached(0) && !state().adpcm && played_pcm());
+        assert(oracle.wraps>=2 && fake.starts==starts);
+        kui_music_pause();assert(!fake.active && state().paused);
+        kui_music_resume();
+        assert(fake.starts==starts+1 && state().adpcm && fake.active && fake.reads==reads);
+    }
+    assert(state().cached_mask==ALL_BUNDLED && !state().missing_mask);
+    unsigned reads=fake.reads,connects=fake.connects;
+    oracle.next=0;
+    assert(kui_music_load_path("/kui/APPS/MUSIC/MENU-AICA.WAV","After Hours",cancel));
+    assert(state().current_index==0 && state().adpcm);
+    for(unsigned i=1;i<KUI_MUSIC_TRACKS;i++) {
+        oracle.next=i;
+        unsigned wanted=99;
+        assert(kui_music_step_cached(1,&wanted) && wanted==i && state().adpcm);
+    }
+    assert(fake.reads==reads && fake.connects==connects && state().file_allocations==KUI_MUSIC_TRACKS);
+    /* Crossing to user files must select the right decoder and release the
+     * Ogg arena when its only owner is replaced by a PCM track. */
+    fake.ogg_file=ogg_mono;fake.size=sizeof(ogg_mono);
+    assert(kui_music_load_path("/Music/test.ogg","Custom Ogg",cancel));
+    assert(!state().adpcm && state().compressed && played_ogg() && state().decoder_bytes==ARENA_BYTES);
+    oracle.next=0;
+    assert(kui_music_select_cached(0) && state().adpcm && fake.adpcm);
+    assert(kui_music_select_cached(KUI_MUSIC_CUSTOM_INDEX) && played_ogg() && !state().adpcm);
+    source(1,70000u);
+    assert(kui_music_load_path("/Music/test.wav","Custom WAV",cancel));
+    assert(!state().adpcm && !state().compressed && !state().decoder_bytes && played_pcm());
+    assert(kui_music_select_cached(0) && state().adpcm);
+    assert(kui_music_select_cached(KUI_MUSIC_CUSTOM_INDEX) && played_pcm() && !state().adpcm);
+    allocations_match();
+    kui_music_clear_cache();
+    assert(!state().cache_bytes && !state().adpcm && !state().cached_mask);
+    /* A clean install has only the six new files. Preload through an
+     * existing card session, then keep playing through failed replacements. */
+    fake.bundled_ogg=fake.bundled_wav=false;
+    connects=fake.connects;
+    assert(kui_music_cache_menu_mounted(0,cancel) && fake.connects==connects);
+    assert(kui_music_select_cached(0) && fake.adpcm);
+    fake.bundled_ogg=fake.bundled_wav=true;
+    unsigned starts=fake.starts,opens=fake.opens;
+    /* The two 24-second tracks are the same size. A valid file placed
+     * under the wrong name must still fail the slot-specific check. */
+    assert(tracks[2].size==tracks[0].size);
+    uint8_t *saved=tracks[2].file;
+    tracks[2].file=tracks[0].file;
+    assert(!kui_music_load(2,cancel));
+    tracks[2].file=saved;
+    ++opens;assert(fake.opens==opens && fake.starts==starts && !state().missing_mask);
+    const size_t damage[]={20,46,54,ADPCM_HEADER+1234u};
+    for(unsigned i=0;i<sizeof(damage)/sizeof(damage[0]);i++) {
+        tracks[1].file[damage[i]]^=1;
+        assert(!kui_music_load(1,cancel));
+        tracks[1].file[damage[i]]^=1;
+        ++opens;assert(fake.opens==opens && !state().missing_mask);
+        assert(state().playing && state().adpcm && state().current_index==0 && fake.starts==starts);
         allocations_match();
     }
-    assert(kui_music_select_cached(KUI_MUSIC_CUSTOM_INDEX));
-    oracle.step=127;oracle.sample=0;oracle.position=0;
-    assert(!kui_music_toggle_adpcm(NULL));
-    kui_music_clear_cache();assert(!state().adpcm && !state().cache_bytes);
+    fake.cancel_after_reads=fake.reads+1;
+    assert(!kui_music_load(1,cancel));fake.cancel_after_reads=0;
+    fake.short_read=true;assert(!kui_music_load(1,cancel));fake.short_read=false;
+#ifdef KUI_MUSIC_ALLOC_TEST
+    heap.fail_at=1;assert(!kui_music_load(1,cancel) && !heap.fail_at);
+#endif
+    assert(!state().loading_bytes && state().cache_bytes==tracks[0].size && state().playing && fake.starts==starts);
+    oracle.next=1;assert(kui_music_load(1,cancel) && state().adpcm);
+    kui_music_clear_cache();assert(!state().adpcm && !state().cache_bytes && !fake.active);
     allocations_match();kui_music_shutdown();
-    puts("PASS six bundled AICA loops, RAM toggle, cancel, Stop, restart, switch and cache release");
+    puts("PASS six bundled AICA loops, cached switches, restart, corruption, cancel, custom Ogg and PCM");
 }
 int main(void) {
-    codec_controls();
+    bundled_adpcm();
 #if KUI_SCI2_STORAGE_GUI
     capture_playback();
 #endif

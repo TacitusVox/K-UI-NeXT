@@ -12,6 +12,7 @@ import shlex
 import struct
 import subprocess
 import tempfile
+import zlib
 
 import build_runtime_module_bundle as bundle
 import link_avc_module
@@ -226,25 +227,47 @@ def verify_linked_gui(runtime, stage):
         subprocess.run([str(check), str((stage / STANDARD).resolve())], check=True)
 
 
+def music_records(manifest):
+    """Use one encoding for the whole rotation. Historical releases used Ogg."""
+    tracks = manifest["tracks"]
+    adpcm = any("adpcm" in track for track in tracks)
+    key = "adpcm" if adpcm else "ogg"
+    suffix = r"-aica\.wav" if adpcm else r"\.ogg"
+    records = {}
+    for track in tracks:
+        if key not in track:
+            raise ValueError("Incomplete bundled music manifest")
+        record = track[key]
+        name = record["file"]
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*" + suffix, name) or name in records:
+            raise ValueError("Invalid bundled music member: " + name)
+        records[name] = record
+    return records
+
+
+def music_files(music, manifest):
+    """Validate the selected files before copying any of them to an SD tree."""
+    files = {}
+    for name, record in music_records(manifest).items():
+        data = (music / name).read_bytes()
+        if (hashlib.sha256(data).hexdigest() != record["sha256"] or len(data) != record["bytes"]
+                or (name.endswith(".wav") and f"{zlib.crc32(data):08x}" != record["crc32"])):
+            raise ValueError("Music differs from the release manifest: " + name)
+        files[name] = data
+    return files
+
+
 def stage_assets(directory, root=ROOT):
     music = root / "resources/music"
-    tracks = json.loads((music / "manifest.json").read_text())["tracks"]
+    manifest = json.loads((music / "manifest.json").read_text(), object_pairs_hook=unique_keys)
     probe = fixture_bytes()
     if hashlib.sha256(probe).hexdigest() != PROBE_SHA256:
         raise ValueError("G3 wire fixture differs from the distribution's probe contract")
     assets = {"apps/games/probe.dat": probe}
     for name in ("redump.db", "tosec.db"):
         assets[name] = (root / "data/known-dumps" / name).read_bytes()
-    for track in tracks:
-        ogg = track["ogg"]
-        name = ogg["file"]
-        path = "apps/music/" + name
-        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*\.ogg", name) or path in assets:
-            raise ValueError("Invalid bundled music member: " + name)
-        data = (music / name).read_bytes()
-        if hashlib.sha256(data).hexdigest() != ogg["sha256"] or len(data) != ogg["bytes"]:
-            raise ValueError("Music differs from the release manifest: " + name)
-        assets[path] = data
+    for name, data in music_files(music, manifest).items():
+        assets["apps/music/" + name] = data
     for path, data in assets.items():
         target = directory / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -268,7 +291,7 @@ def derived_hashes(revision, root=None):
     pack_dirs = {Path(name).parent.as_posix() for name in tree
                  if re.fullmatch(r"resources/themes/[a-z0-9][a-z0-9_-]*/(?:theme\.ini|source\.json)", name)}
     asset_path = re.compile(r"(?:data/known-dumps/(?:redump|tosec)\.db|resources/music/"
-                            r"(?:manifest\.json|[a-z0-9._-]+\.ogg)|resources/themes/[a-z0-9][a-z0-9_-]*/"
+                            r"(?:manifest\.json|[a-z0-9._-]+(?:\.ogg|-aica\.wav))|resources/themes/[a-z0-9][a-z0-9_-]*/"
                             r"(?:[a-z0-9][a-z0-9._-]{0,62}(?:\.thumb)?))")
     with tempfile.TemporaryDirectory() as temporary:
         source = Path(temporary) / "source"
