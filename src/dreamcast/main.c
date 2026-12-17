@@ -417,6 +417,7 @@ static struct {
 static struct kui_games_entry games_art_entry,games_art_running_entry;
 static struct kui_games_cover_result games_art_result;
 static struct kui_app_status games_scan_status, games_media_status;
+static uint64_t games_media_changed_ms;
 static struct kui_games_scan_review games_scan_review;
 static bool games_scan_retry_pending,games_scan_refreshed,games_scan_retained;
 static struct kui_games_media_job games_media_pending;
@@ -2936,6 +2937,9 @@ static void games_scan_progress(const struct kui_app_status *status) {
 }
 static void games_media_progress(const struct kui_app_status *status) {
     mutex_lock(&lock);
+    if(status->done!=games_media_status.done || status->total!=games_media_status.total ||
+       strcmp(status->message,games_media_status.message))
+        games_media_changed_ms=timer_ms_gettime64();
     games_media_status=*status;
     mutex_unlock(&lock);
 }
@@ -6005,6 +6009,12 @@ static bool draw_shell_frame(bool force) {
             (shell.vmu_action_selected==1 || shell.vmu_action_selected==3)?vmu_collection_copy_snapshot.status:
         shell.page==KUI_SHELL_VMU_ACTIONS && shell.vmu_action_selected==3?vmu_bulk_snapshot.status:
         shell.page==KUI_SHELL_VMU_RESTORE && active_app!=32 && active_app!=33?vmu_backups.status:vmu_snapshot.status;
+    if(shell.page==KUI_SHELL_GAMES_MEDIA && busy && !app_status.complete &&
+       games_media_changed_ms && now-games_media_changed_ms>=3000u) {
+        unsigned i=app_status.line_count<4?app_status.line_count++:3;
+        snprintf(app_status.lines[i],KUI_APP_LINE_CAP,"No new progress for %lus",
+            (unsigned long)((now-games_media_changed_ms)/1000u));
+    }
     view.phase = capture_status.phase; view.track = capture_status.track; view.tracks = capture_status.tracks;
     view.rate_kib = rate_kib; view.retries = capture_display.retries;
     view.rip_avg_kib=capture_display.rip_avg_kib;
@@ -7007,6 +7017,7 @@ int main(void) {
                 games_media_manual=requested==KUI_SHELL_MEDIA_OPEN_MANUAL;
                 games_media_readable=false;
                 if(action==KUI_GAMES_MEDIA_DOWNLOAD_JOB)games_media_saved=false;
+                games_media_changed_ms=timer_ms_gettime64();
                 games_media_status=(struct kui_app_status){0};
                 snprintf(games_media_status.message,sizeof(games_media_status.message),"%s",
                     games_media_pending.retry_failed?"Reading last scan results...":

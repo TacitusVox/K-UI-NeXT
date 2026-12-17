@@ -37,7 +37,8 @@ static struct {
     char report_state[32];
     bool report_failed;
     bool fail_cleanup;
-    unsigned cleanups;
+    unsigned cleanups,ms;
+    bool linked,saw_close,saw_sweep,saw_save,saw_release,stop_close,slow_last;
     bool saw_burrrn,saw_dorimaga;
 } state;
 
@@ -53,6 +54,7 @@ const char *kui_internet_cover_name(const struct kui_games_disc_identity *id) {
 #endif
 struct kui_media_report_writer { int placeholder; };
 static struct kui_media_report_writer writer;
+unsigned kui_media_scan_ms(void) {return state.ms;}
 struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,kui_log_fn log) {
     (void)all;(void)kinds;(void)log;
     return &writer;
@@ -201,6 +203,10 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
     assert(sscanf(entry->name,"Game %u",&id)==1 && id<14 && kind<=KUI_MEDIA_PREVIEW);
     assert(!state.seen[id][kind]++);
     game->provider_responded=false;
+#if KUI_SCI2_SPECIAL_GUI
+    if(state.linked && kind==KUI_MEDIA_COVER) ++card.epoch;
+#endif
+    if(state.slow_last) state.ms+=9000u;
     if(++state.checked<=state.cached || state.checked==state.cached_at)return KUI_MEDIA_EXISTING;
     if(kind==KUI_MEDIA_MANUAL && state.copy_manual) {
         progress(ctx,KUI_MEDIA_MANUAL_COPY,0,0);
@@ -254,7 +260,10 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         assert(!strcmp(state.latest.lines[1],KUI_SAMPLE_DORIMAGA_1));
         state.saw_dorimaga=true;
     } else assert(!strstr(state.latest.lines[1],"Online sample"));
-    if(state.retry_manual)assert(!strcmp(state.latest.message,"Manual PDF: Game 12"));
+    if(state.retry_manual) {
+        assert(!strcmp(state.latest.message,"Manual PDF: Game 12"));
+        assert(strstr(state.latest.lines[0],"Games checked: 0 "));
+    }
     if(kind==KUI_MEDIA_PREVIEW)progress(ctx,KUI_MEDIA_CONVERTING,0,0);
     if(kind==KUI_MEDIA_COVER)progress(ctx,KUI_MEDIA_COVER_SCALING,0,0);
     if(state.requests==state.inject_at || (state.requests>state.inject_at && state.requests-state.inject_at<state.inject_count)) {
@@ -284,6 +293,17 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
 }
 static void report(const struct kui_app_status *out) {
     state.latest=*out;
+    if(!strcmp(out->message,"Closing internet connection...")) {
+        assert(!state.ends && !out->complete && !out->done && !out->total);
+        state.saw_close=true;
+        if(state.stop_close) state.stopped=true;
+    }
+    if(!strcmp(out->message,"Checking replaced artwork..."))state.saw_sweep=true;
+    if(!strcmp(out->message,"Saving scan report...")) {
+        assert(!out->complete && !out->done && !out->total);
+        state.saw_save=true;
+    }
+    if(!strcmp(out->message,"Releasing SD card..."))state.saw_release=true;
     if(!strncmp(out->message,"Connecting ",11)) {
         assert(!state.opens && out->line_count>=2);
         strcpy(state.at_connect,out->lines[0]);
@@ -333,6 +353,10 @@ int main(void) {
     reset();assert(!kui_games_media_run(&job,&status,NULL,stop,report));
     assert(status.complete && status.passed && !status.stopped && !status.errors);
     assert(state.route==KUI_INTERNET_AUTO && state.opens==1 && state.ends==1 && state.releases==1);
+    assert(state.saw_close && state.saw_save && state.saw_sweep);
+#if KUI_SCI2_SPECIAL_GUI
+    assert(state.saw_release);
+#endif
     assert(state.main_pages==2 && state.group_pages==1 && state.folder_pages==1);
     assert(state.seen[0][KUI_MEDIA_MANUAL] && state.seen[0][KUI_MEDIA_PREVIEW]); /* Missing cover only. */
     assert(!state.seen[1][KUI_MEDIA_MANUAL] && !state.seen[1][KUI_MEDIA_PREVIEW]); /* No game identity. */
@@ -402,6 +426,17 @@ int main(void) {
     reset();state.online=false;state.cached=36;kui_games_media_run(&job,&status,NULL,stop,report);
     assert(status.passed && state.checked==36 && !state.opens && !state.ends && state.releases==1);
     assert(strstr(status.lines[0],"Games checked: 12 ") && strstr(status.lines[0],"Already present: 36"));
+#if KUI_SCI2_SPECIAL_GUI
+    assert(state.cleanups==1 && !state.saw_close && !state.saw_sweep && state.saw_save && state.saw_release);
+    reset();state.cached=36;state.linked=true;state.slow_last=true;state.ms=UINT32_MAX-500u;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(status.passed && !state.opens && state.cleanups==2 && state.saw_sweep);
+    assert(strstr(status.lines[status.line_count-2],"Last Preview 9s   Finish 0s"));
+#endif
+    reset();state.stop_close=true;
+    kui_games_media_run(&job,&status,NULL,stop,report);
+    assert(state.saw_close && state.ends==1 && !state.saw_sweep && state.cleanups==1);
+    assert(!status.passed && status.stopped && !strcmp(state.report_state,"Stopped"));
     reset();state.large_catalogue=true;job.kinds=KUI_GAMES_MEDIA_ART;
     kui_games_media_run(&job,&status,NULL,stop,report);
     assert(!status.passed && status.errors==1 && state.checked==KUI_GAMES_SCAN_MAX && !state.opens);
@@ -455,7 +490,7 @@ int main(void) {
     job.kinds=KUI_GAMES_MEDIA_MANUAL;
     reset();state.retry_manual=true;state.inject_at=1;state.inject=KUI_MEDIA_ORIGINAL;
     assert(!kui_games_media_run(&job,&status,NULL,stop,report) && status.passed);
-    assert(strstr(state.latest.lines[0],"Games checked: 0 ") && strstr(status.lines[0],"Games checked: 1 "));
+    assert(strstr(state.latest.lines[0],"Games checked: 1 ") && strstr(status.lines[0],"Games checked: 1 "));
     reset();state.copy_manual=true;
     assert(kui_games_media_run(&job,&status,NULL,stop,report) && status.passed && !state.opens);
     assert(strstr(status.lines[0],"Installed: 1") && !strstr(status.lines[0],"Downloaded"));

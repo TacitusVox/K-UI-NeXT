@@ -19,6 +19,8 @@ struct kui_media_report_page {
 enum kui_media_report_result { KUI_MEDIA_REPORT_OK, KUI_MEDIA_REPORT_NONE, KUI_MEDIA_REPORT_ERROR };
 struct kui_media_report_writer;
 /* Only the storage worker calls these. No file handle survives an API call. */
+/* Elapsed milliseconds for this scan. Subtract as unsigned across wrap. */
+unsigned kui_media_scan_ms(void);
 struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,kui_log_fn log);
 /* Bounded comment trailer. Progress never opens a file under the downloader. */
 void kui_media_report_trace(struct kui_media_report_writer *,const char *line);

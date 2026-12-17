@@ -37,7 +37,7 @@ static bool last_saved;
 bool kui_media_report_saved(void) { return last_saved; }
 
 /* Unsigned subtraction also handles a scan crossing a 32-bit clock wrap. */
-static unsigned report_ms(void) {
+unsigned kui_media_scan_ms(void) {
 #ifdef __DREAMCAST__
     return (unsigned)timer_ms_gettime64();
 #else
@@ -89,7 +89,7 @@ struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,k
     last_saved=false;
     struct kui_media_report_writer *w=calloc(1,sizeof(*w));
     if(w) {
-        w->started_ms=report_ms();
+        w->started_ms=kui_media_scan_ms();
         memset(w->buffer,' ',HEADER_SIZE);
         w->used=HEADER_SIZE;
         w->all=all;w->kinds=kinds;w->log=log;
@@ -197,7 +197,7 @@ bool kui_media_report_finish(struct kui_media_report_writer *w,const char *statu
             /* v1 readers stop at the next '|'. Keep every page offset and
              * all 24 HTTP trace slots, even on a long error header. */
             size_t room=sizeof(h)-(size_t)len;
-            int n=snprintf(h+len,room," | Build %.12s %ums",KUI_BUILD_ID,report_ms()-w->started_ms);
+            int n=snprintf(h+len,room," | Build %.12s %ums",KUI_BUILD_ID,kui_media_scan_ms()-w->started_ms);
             if(n>0 && (size_t)n>=room)n=snprintf(h+len,room," | Build %.12s",KUI_BUILD_ID);
             if(n>0 && (size_t)n<room)len+=n;
             memset(h+len,' ',sizeof(h)-(size_t)len);

@@ -38,7 +38,9 @@ struct batch {
     enum kui_media_reason missing_reason[3];
     unsigned covers_removed,previews_removed;
     bool cover_cleanup_pending,preview_cleanup_pending;
-    bool requested_connection,refresh_artwork,started_game;
+    bool requested_connection,refresh_artwork,started_game,cover_changed;
+    const char *last_asset;
+    unsigned last_ms;
 #if KUI_SCI2_NETWORK_GUI
     bool read_retry, late_write;
     const char *storage_asset;
@@ -51,8 +53,7 @@ struct batch {
     unsigned games,installed,covers_installed,existing,missing,unknown,owner_art,pdfs,folders_skipped,visited;
 };
 static bool stopped(const struct batch *b) {return b->cancel && b->cancel();}
-static void counts(struct batch *b) {
-    struct kui_app_status *s=b->out;
+static void counts(const struct batch *b,struct kui_app_status *s) {
     const char *items=b->job && !b->job->all && b->job->selected.group[0]?"Discs":"Games";
     if(b->refresh_artwork && b->job->kinds==KUI_GAMES_MEDIA_ART) {
         snprintf(s->lines[0],sizeof(s->lines[0]),"%s: %u   Covers installed: %u   Already current: %u",
@@ -139,7 +140,7 @@ static void transfer_progress(void *ctx,enum kui_media_phase phase,uint32_t done
         if(b->progress)b->progress(b->out);
         return;
     }
-    if(phase!=KUI_MEDIA_RECEIVE) counts(b);
+    if(phase!=KUI_MEDIA_RECEIVE) counts(b,b->out);
     if(phase==KUI_MEDIA_CONVERTING && total)
         snprintf(b->out->message,sizeof(b->out->message),"Converting %s   %u%%   %.84s",
                  done<90?"video":"audio",(unsigned)done,b->current);
@@ -171,7 +172,7 @@ static struct kui_internet *connect_for_download(void *ctx) {
         if(release && !strcmp(release,"Dorimaga GD Vol. 1 (Japan)"))b->sample=KUI_SAMPLE_DORIMAGA_1;
         if(release && !strcmp(release,"Cool Boarders Burrrn! (Japan) (Taikenban)"))b->sample=KUI_SAMPLE_BURRRN_TRIAL;
         if(!b->sample) b->sample=kui_internet_preview_sample(release);
-        if(b->sample)counts(b);
+        if(b->sample)counts(b,b->out);
     }
     if(b->session || stopped(b))return b->session;
     char asset[sizeof(b->out->message)];
@@ -189,7 +190,7 @@ static struct kui_internet *connect_for_download(void *ctx) {
 #endif
             snprintf(b->adapter,sizeof(b->adapter),"%s",kui_internet_adapter(b->session));
         snprintf(b->out->message,sizeof(b->out->message),"%s",asset);
-        counts(b);
+        counts(b,b->out);
         if(b->progress)b->progress(b->out);
     } else if(!b->connection_problem[0]) {
         snprintf(b->connection_problem,sizeof(b->connection_problem),"Could not connect to the internet.");
@@ -271,7 +272,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
         if(stopped(b))return false;
         snprintf(b->out->message,sizeof(b->out->message),"%s: %.102s",name[i],b->current);
         b->out->done=b->out->total=0;
-        counts(b);
+        counts(b,b->out);
         if(b->progress)b->progress(b->out);
         b->requested_connection=false;b->attempt[0]=0;
         b->preview=kind[i]==KUI_MEDIA_PREVIEW?&game:NULL;
@@ -283,6 +284,7 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
         b->storage_asset=name[i];
         uint64_t before=kui_media_mutation_epoch();
 #endif
+        unsigned start=kui_media_scan_ms();
         r=fetch_asset(b,&game,kind[i]);
 #if KUI_SCI2_NETWORK_GUI
         /* Even an optional lookup can latch an SD error. Check before
@@ -302,8 +304,17 @@ static bool fetch_game(struct batch *b,const struct kui_games_entry *entry,unsig
             r=fetch_asset(b,&game,kind[i]);
             if(kui_games_scan_faulted()) return false;
         }
+        /* A sibling can republish a cover link and still report an
+         * existing asset. Count mutations during cover work only. */
+        if(kind[i]==KUI_MEDIA_COVER && kui_media_mutation_epoch()!=before) b->cover_changed=true;
         b->storage_asset=NULL;
+#else
+        if(kind[i]==KUI_MEDIA_COVER) b->cover_changed=true;
 #endif
+        b->last_asset=name[i];
+        b->last_ms=kui_media_scan_ms()-start;
+        if(b->log && b->last_ms>=3000u)
+            b->log("Media %s %ums: %.65s",b->last_asset,b->last_ms,b->current);
         b->preview=NULL;
         b->sample=NULL;
         if(kind[i]==KUI_MEDIA_PREVIEW) {
@@ -529,6 +540,16 @@ done:
     return ok;
 }
 
+/* Publish a new snapshot without overwriting the actual error or result.
+ * In particular, never leave a completed download bar over report I/O. */
+static void finish_progress(const struct batch *b,const char *message) {
+    if(!b->progress || !b->job || b->job->retry_failed) return;
+    struct kui_app_status stage={0};
+    counts(b,&stage);
+    snprintf(stage.message,sizeof(stage.message),"%s",message);
+    b->progress(&stage);
+}
+
 /* Recover leftovers before transfers need space. After the scan, collect
  * generations displaced by this run. A clean card only checks the marker. */
 static void cleanup_artwork(struct batch *b) {
@@ -557,7 +578,7 @@ static bool storage_failure(struct batch *b,const char *fault) {
         snprintf(b->failed_site,sizeof(b->failed_site),"Save log in Diagnostics with Y before rebooting.");
     }
     if(b->log)b->log("Media: %s after %u games. %s",fault,b->games,b->failed_asset);
-    counts(b);
+    counts(b,b->out);
     return false;
 }
 #endif
@@ -566,6 +587,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     memset(out,0,sizeof(*out));
     struct batch b={.job=job,.out=out,.log=log,.cancel=cancel,.progress=progress};
+    unsigned finished=0,closed=0;
     bool ok=false;
     b.refresh_artwork=job && (job->kinds & KUI_GAMES_MEDIA_ART) && job->artwork_mode!=KUI_ART_MISSING;
     if(!job || !job->kinds || (job->retry_failed && (!job->all || job->artwork_mode!=KUI_ART_MISSING)) || (unsigned)job->artwork_mode>=KUI_ART_MODE_COUNT ||
@@ -594,10 +616,25 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
             const char *root=job->selected_root[0]?job->selected_root:KUI_GAMES_SCAN_ROOT;
             ok=walk(&b,root,job->selected.group,0,&job->selected);
         } else ok=fetch_game(&b,&job->selected,NULL);
-        if(b.session)kui_internet_close(b.session);
-        if(ok || b.covers_installed) cleanup_artwork(&b);
+        finished=kui_media_scan_ms();
+        if(b.session) {
+            finish_progress(&b,"Closing internet connection...");
+            kui_internet_close(b.session);
+        }
+        closed=kui_media_scan_ms();
+        if((b.covers_installed || (ok && b.cover_changed)) && !stopped(&b)
+#if KUI_SCI2_NETWORK_GUI
+           && !kui_games_scan_faulted()
+#endif
+        ) {
+            finish_progress(&b,"Checking replaced artwork...");
+            cleanup_artwork(&b);
+        }
+        finish_progress(&b,"Finishing SD reads...");
     }
+    unsigned art_done=kui_media_scan_ms();
     bool released=kui_games_storage_release();
+    unsigned released_at=kui_media_scan_ms();
 #if KUI_SCI2_NETWORK_GUI
     /* All transfer sockets and staged handles are closed. Keep the
      * native card pin until the final report has closed, even on Stop. */
@@ -613,7 +650,7 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
         b.manual=MANUAL_UNCHECKED;
         ok=false;snprintf(out->message,sizeof(out->message),"Could not release SD storage. Check diagnostics.");
     }
-    out->complete=true;counts(&b);out->done=out->total=0;
+    out->complete=true;counts(&b,out);out->done=out->total=0;
 #if KUI_SCI2_NETWORK_GUI
     if(b.late_write && out->line_count<KUI_APP_LINES)
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"SCI2 preview write needed extra time.");
@@ -643,16 +680,34 @@ bool kui_games_media_run(const struct kui_games_media_job *job,struct kui_app_st
     else if(b.read_retry && out->passed) state="Completed (SD retry)";
 #endif
 #if KUI_SCI2_NETWORK_GUI && KUI_SCI2_SPECIAL_GUI
-    if(pinned && publish && b.report && !kui_games_scan_prepare_report()) publish=false;
+    if(pinned && publish && b.report) {
+        finish_progress(&b,"Checking card for scan report...");
+        if(!kui_games_scan_prepare_report()) publish=false;
+    }
 #endif
+    unsigned ready=kui_media_scan_ms();
+    if(publish && b.report) finish_progress(&b,"Saving scan report...");
     bool saved=kui_media_report_finish(b.report,state,publish);
+    unsigned published=kui_media_scan_ms();
 #if KUI_SCI2_NETWORK_GUI && KUI_SCI2_SPECIAL_GUI
     if(pinned) {
         b.report=NULL;
+        finish_progress(&b,"Releasing SD card...");
         fault=kui_games_scan_end();
         if(fault) return storage_failure(&b,fault);
     }
 #endif
+    if(b.last_asset) {
+        unsigned end=kui_media_scan_ms(),elapsed=end-finished;
+        if(log) {
+            log("Media last %s %ums, finish %ums",b.last_asset,b.last_ms,elapsed);
+            log("Media ms net=%u art=%u SD=%u check=%u report=%u sync=%u",
+                closed-finished,art_done-closed,released_at-art_done,ready-released_at,published-ready,end-published);
+        }
+        if(out->passed && (b.last_ms>=3000u || elapsed>=3000u) && out->line_count<7)
+            snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"Last %s %us   Finish %us",
+                b.last_asset,b.last_ms/1000u,elapsed/1000u);
+    }
     if(log)log("Game media: %s; %s; %s",out->message,out->lines[0],out->lines[1]);
     if(publish && out->line_count<KUI_APP_LINES)
         snprintf(out->lines[out->line_count++],KUI_APP_LINE_CAP,"%s",saved?

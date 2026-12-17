@@ -57,6 +57,7 @@ static struct {
 static const char *blocked_preview_unlink;
 FRESULT __real_f_unlink(const TCHAR *path);
 FRESULT __wrap_f_unlink(const TCHAR *path) {
+    if(count_cleanup_reads) assert(!kui_media_read_cache_active());
     if(blocked_preview_unlink && !strcmp(path,blocked_preview_unlink)) return FR_DENIED;
     return __real_f_unlink(path);
 }
@@ -108,7 +109,10 @@ static int read_blocks(void *ctx, uint32_t block, size_t count, uint8_t *data) {
     }
 #endif
     ++read_calls;read_sectors+=(unsigned)count;
-    if(count_cleanup_reads) cleanup_sectors_read+=(unsigned)count;
+    if(count_cleanup_reads) {
+        if(count>1) assert(!kui_media_read_cache_active());
+        cleanup_sectors_read+=(unsigned)count;
+    }
     return fseeko(ctx, (off_t)block*512, SEEK_SET) || fread(data, 512, count, ctx) != count;
 }
 static int write_blocks(void *ctx, uint32_t block, size_t count, const uint8_t *data) {

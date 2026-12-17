@@ -4,6 +4,8 @@
 #include "kui/games_covers.h"
 #include "kui/games_media_storage.h"
 #include "kui/games_metadata.h"
+#include "kui/games_storage.h"
+#include "kui/media.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -98,6 +100,15 @@ static bool download_inventory(struct inventory *list,struct kui_sha256 *stamp,b
     }
     return f_closedir(&dir)==FR_OK && r==FR_OK && ok;
 }
+/* FatFs starts from the first directory entry for every absolute open.
+ * Reuse only path lookups within this walk. Read the reference records
+ * themselves from the card, even if another selector has the same target. */
+static FRESULT open_reference(FIL *file,const char *path) {
+    kui_games_storage_lookup_begin();
+    FRESULT r=f_open(file,path,FA_READ);
+    kui_games_storage_lookup_end();
+    return r;
+}
 static bool links(struct inventory *list) {
     DIR dir;
     FRESULT r=f_opendir(&dir,KUI_DOWNLOADED_COVERS);
@@ -113,7 +124,7 @@ static bool links(struct inventory *list) {
         char path[NATIVE_PATH_CAP];
         snprintf(path,sizeof(path),"%s/%s.%s",KUI_DOWNLOADED_COVERS,key,overlay?"kcu":"kct");
         FIL file;
-        r=f_open(&file,path,FA_READ);
+        r=open_reference(&file,path);
         if(r!=FR_OK) break;
         r=kui_games_cover_reference_keys(&file,overlay,refs);
         if(f_close(&file)!=FR_OK) r=FR_DISK_ERR;
@@ -148,7 +159,7 @@ static bool selector_bases(struct inventory *list,const char *folder) {
         int len=snprintf(path,sizeof(path),"%s/%s",folder,info.fname);
         if(len<0 || (size_t)len>=sizeof(path)) {ok=false;break;}
         FIL file;
-        r=f_open(&file,path,FA_READ);
+        r=open_reference(&file,path);
         if(r!=FR_OK) break;
         uint8_t header[KUI_COVER_HEADER_BYTES];
         UINT got=0;
@@ -222,12 +233,17 @@ bool kui_artwork_cleanup_mounted(unsigned *removed,kui_log_fn log,kui_cancel_fn 
     unsigned count=0;
     struct inventory list={.cancel=cancel};
     uint8_t stamp[36];
-    bool ok=scan_stamp(&list,stamp,true);
+    bool ok=!kui_media_read_cache_active() && scan_stamp(&list,stamp,true);
     if(ok && list.count && !already_clean(stamp)) {
         qsort(list.files,list.count,sizeof(*list.files),by_key);
+        /* Start cold, independent of earlier Games lookups. Drop the walk's
+         * scratch on every exit, before verifying or removing any pixels. */
+        kui_games_storage_lookup_discard();
         ok=links(&list) && kui_games_metadata_visit_covers(mark_assignment,&list) &&
             selector_bases(&list,KUI_GAMES_COVERS_FOLDER) &&
-            selector_bases(&list,KUI_GAMES_COVERS_FOLDER "/by-path") && sweep(&list,&count);
+            selector_bases(&list,KUI_GAMES_COVERS_FOLDER "/by-path");
+        kui_games_storage_lookup_discard();
+        if(ok) ok=sweep(&list,&count);
         /* Record the actual remaining directory after unlinking. Verifying the
          * unchanged inventory on later scans costs no native-pixel reads. */
         if(ok && count) ok=scan_stamp(&list,stamp,false);
