@@ -2,7 +2,10 @@
 #ifndef KUI_MUSIC_H
 #define KUI_MUSIC_H
 #include "kui/probe.h"
-#define KUI_MUSIC_TRACKS 6u
+#define KUI_MUSIC_CLASSIC 6u
+#define KUI_MUSIC_TRACKS 14u
+enum kui_music_collection { KUI_MUSIC_NEXT, KUI_MUSIC_ORIGINAL, KUI_MUSIC_ALL };
+enum kui_music_mode { KUI_MUSIC_SEQUENCE, KUI_MUSIC_SHUFFLE, KUI_MUSIC_REPEAT };
 #define KUI_MUSIC_CUSTOM_INDEX KUI_MUSIC_TRACKS
 #define KUI_MUSIC_FILE_MAX (2u*1024u*1024u)
 #define KUI_MUSIC_CUSTOM_MAX (6u*1024u*1024u)
@@ -11,7 +14,11 @@ struct kui_music_status {
     bool enabled,loaded,playing,paused,compressed,adpcm;
     /* missing_mask: bundled songs whose files this card lacks. They leave the
      * L/R cycle until Clear cache or a successful load of that song. */
-    unsigned volume,current_index,cached_mask,missing_mask;
+    unsigned volume,current_index,cached_mask,missing_mask,invalid_mask;
+    unsigned collection,mode,next_index;
+    uint32_t elapsed_ms,duration_ms;
+    uint8_t order[KUI_MUSIC_TRACKS];
+    char next_title[40];
     uint32_t sample_rate,pcm_bytes,cache_bytes,decoder_bytes;
     /* File allocations: ready cache plus an in-flight replacement. cache_bytes
      * includes decoder_bytes, one ~384 KiB arena shared by all cached Oggs;
@@ -29,6 +36,10 @@ struct kui_music_status {
 void kui_music_init(kui_log_fn log);
 const char *kui_music_track_name(unsigned index);
 const char *kui_music_track_file(unsigned index);
+/* Bare file name. Unrecognized names return KUI_MUSIC_CUSTOM_INDEX. */
+unsigned kui_music_bundle_index(const char *name);
+/* Configure the RAM rotation. Returns true on a change of collection. */
+bool kui_music_set_playlist(unsigned collection,unsigned mode);
 void kui_music_status_copy(struct kui_music_status *out);
 /* Display-only snapshot: never wait for the decoder/stream refill. Returns
  * false without changing out while the audio thread owns its mutex. Keep the

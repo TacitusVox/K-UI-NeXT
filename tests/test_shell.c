@@ -973,7 +973,7 @@ static void music_and_boot_controls(void) {
     strcpy(page.root,"/Music");kui_shell_set_music_listing(&s,&page);
     assert(s.music_listing.count==2);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MUSIC_LIST && !strcmp(s.music_path,"/Music/ambient"));
-    assert(!s.music_listing.count && !s.music_page);
+    assert(!s.music_listing.count && !s.music_page && !s.music_paging);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_MUSIC_LIST && !strcmp(s.music_path,"/Music"));
     kui_shell_set_music_listing(&s,&page);s.music_selected=1;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_MUSIC_PLAY);
@@ -983,11 +983,12 @@ static void music_and_boot_controls(void) {
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_MUSIC_STOP && s.page==KUI_SHELL_MUSIC);
     assert(press(KUI_SHELL_A|KUI_SHELL_B,true)==KUI_SHELL_STOP);
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_MUSIC_LIST && s.music_page==1);
-    assert(!s.music_listing.count);
-    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_MUSIC_LIST && !s.music_page);
+    assert(!s.music_listing.count && s.music_paging);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_MUSIC_LIST && !s.music_paging && s.music_page==1);
+    assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_MUSIC_LIST && !s.music_page && s.music_paging);
     kui_shell_set_music_listing(&s,&page);s.music_listing.entries[0].disabled=true;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.music_listing.message[0]);
-    assert(press(KUI_SHELL_R,false)==KUI_SHELL_MUSIC_LIST);
+    assert(press(KUI_SHELL_R,false)==KUI_SHELL_MUSIC_LIST && !s.music_paging);
     page.count=UINT_MAX;memset(page.entries[0].name,'A',sizeof(page.entries[0].name));
     kui_shell_set_music_listing(&s,&page);
     assert(s.music_listing.count==KUI_MUSIC_PLAYER_ROWS && s.music_listing.entries[0].disabled);
@@ -1840,6 +1841,20 @@ static void music_and_boot_rendering(void) {
     assert(strstr(drawn,"test.wav") && strstr(drawn,"Albums") && strstr(drawn,"WAV"));
     assert(strstr(drawn,"B Parent") && strstr(drawn,"START Home") && !strstr(drawn,"CD playback"));
     assert(strstr(drawn,"Y Stop") && strstr(drawn,"Cached 0.0 MiB / 8 MiB"));
+    v.music_title="Midnight Express";
+    strcpy(v.music_next_title,"Last Train Home");
+    v.music_enabled=v.music_playing=true;
+    v.music_mode=1;v.music_collection=2;
+    v.music_duration_seconds=125;v.music_elapsed_seconds=67;
+    s.music_listing.count=KUI_MUSIC_PLAYER_ROWS;
+    strcpy(s.music_listing.entries[KUI_MUSIC_PLAYER_ROWS-1].name,"track.OgG");
+    render(&v);
+    assert(strstr(drawn,"Now playing\nMidnight Express\nNext\nLast Train Home\n"));
+    assert(strstr(drawn,"All  /  Shuffle") && strstr(drawn,"1:07 / 2:05"));
+    assert(strstr(drawn,"OGG\ntrack.OgG\n") && strstr(drawn,"R Refresh"));
+    v.music_playing=false;v.music_paused=true;
+    v.music_elapsed_seconds=UINT_MAX;render(&v);
+    assert(strstr(drawn,"Paused\nMidnight Express") && strstr(drawn,"2:05 / 2:05"));
 }
 static void settings_context(void) {
     struct kui_shell_view view={0};
@@ -2041,10 +2056,46 @@ static void theme_controls(void) {
     kui_shell_theme_result(&s,s.theme_generation,KUI_SHELL_THEME_APPLY,true,NULL);
     assert(s.page==KUI_SHELL_APPEARANCE && !kui_shell_theme_dirty(&s) && !strcmp(s.theme_saved.theme_id,"ember"));
     assert(!strcmp(s.theme_saved.splash_id,KUI_THEME_FACTORY_ID) && !strcmp(s.theme_saved.header_id,"midnight-forge"));
-    s.theme_selected=7;press(KUI_SHELL_A,false);assert(!strcmp(s.theme_draft.theme_id,KUI_THEME_FACTORY_ID));
+    s.theme_selected=KUI_APPEAR_DEFAULTS;press(KUI_SHELL_A,false);assert(!strcmp(s.theme_draft.theme_id,KUI_THEME_FACTORY_ID));
     assert(!strcmp(s.theme_saved.theme_id,"ember"));press(KUI_SHELL_B,false);
     assert(s.page==KUI_SHELL_SETTINGS && !kui_shell_theme_dirty(&s));
     puts("PASS Appearance: independent choices, presets/RGB, busy/stale guards, Preview/Apply/Cancel and defaults");
+}
+static void theme_music_controls(void) {
+    struct kui_shell_view view={0};
+    reset(KUI_SHELL_APPEARANCE);
+    s.theme_selected=KUI_APPEAR_SOUNDTRACK;
+    render(&view);
+    assert(strstr(drawn,"Soundtrack\nNeXT\nPlayback\nSequential\n") && strstr(drawn,"START Apply   B Cancel"));
+    press(KUI_SHELL_LEFT,false);
+    assert(kui_shell_theme_dirty(&s) && s.theme_draft.music_collection==2);
+    press(KUI_SHELL_RIGHT,false);
+    assert(!kui_shell_theme_dirty(&s) && !s.theme_draft.music_collection);
+    press(KUI_SHELL_A,false);
+    press(KUI_SHELL_DOWN,false);
+    assert(s.theme_selected==KUI_APPEAR_PLAYBACK);
+    press(KUI_SHELL_LEFT,false);render(&view);
+    assert(strstr(drawn,"Soundtrack\nClassic\nPlayback\nRepeat one\n"));
+    s.theme_selected=KUI_APPEAR_THEME;
+    press(KUI_SHELL_LEFT,false);
+    assert(!strcmp(s.theme_draft.theme_id,"default"));
+    assert(s.theme_draft.music_mode==2 && s.theme_draft.music_collection==1);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_THEME_PREVIEW);
+    kui_shell_theme_result(&s,s.theme_generation,KUI_SHELL_THEME_PREVIEW,true,NULL);
+    assert(!s.theme_saved.music_collection && !s.theme_saved.music_mode);
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_THEME_APPLY);
+    kui_shell_theme_result(&s,s.theme_generation,KUI_SHELL_THEME_APPLY,false,NULL);
+    assert(!s.theme_saved.music_collection && !s.theme_saved.music_mode);
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_THEME_APPLY);
+    kui_shell_theme_result(&s,s.theme_generation,KUI_SHELL_THEME_APPLY,true,NULL);
+    assert(s.theme_saved.music_collection==1 && s.theme_saved.music_mode==2 && !kui_shell_theme_dirty(&s));
+    press(KUI_SHELL_UP,false);
+    assert(s.theme_selected==KUI_APPEAR_DEFAULTS);
+    press(KUI_SHELL_A,false);
+    assert(!s.theme_draft.music_collection && !s.theme_draft.music_mode);
+    press(KUI_SHELL_B,false);
+    assert(s.theme_draft.music_collection==1 && s.theme_draft.music_mode==2);
+    puts("PASS soundtrack and playback draft, artwork independence, apply, cancel and reset");
 }
 static void theme_picker_controls(void) {
     static struct kui_theme_catalog catalog;
@@ -8387,7 +8438,7 @@ int main(int argc,char **argv) {
     }
     recent_verify_controls();
     editor_save_feedback();
-    theme_controls();theme_picker_controls();theme_rendering();
+    theme_controls();theme_music_controls();theme_picker_controls();theme_rendering();
     if(argc==2 && !strcmp(argv[1],"--themes"))return 0;
     smash_native_tests_controls();
     if(argc==2 && !strcmp(argv[1],"--smash-native"))return 0;

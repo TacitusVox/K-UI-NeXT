@@ -113,7 +113,8 @@ bool kui_shell_theme_dirty(const struct kui_shell *s) {
     const struct kui_theme_settings *a=&s->theme_saved,*b=&s->theme_draft;
     if(strcmp(a->theme_id,b->theme_id) || strcmp(a->splash_id,b->splash_id) ||
        strcmp(a->header_id,b->header_id) || strcmp(a->background_id,b->background_id) ||
-       a->override_mask!=b->override_mask)return true;
+       a->override_mask!=b->override_mask || a->music_collection!=b->music_collection ||
+       a->music_mode!=b->music_mode)return true;
     for(unsigned i=0;i<KUI_THEME_COLOR_COUNT;i++)
         if((a->override_mask&(1u<<i)) && a->palette.colors[i]!=b->palette.colors[i])return true;
     return false;
@@ -1111,8 +1112,10 @@ void kui_shell_set_music_listing(struct kui_shell *s,const struct kui_music_play
     }
     if(s->music_selected>=s->music_listing.count) s->music_selected=0;
 }
-static enum kui_shell_action list_music(struct kui_shell *s,bool first) {
-    if(first) s->music_page=0;
+enum music_list_action { MUSIC_FOLDER, MUSIC_REFRESH, MUSIC_PAGE };
+static enum kui_shell_action list_music(struct kui_shell *s,enum music_list_action action) {
+    if(action==MUSIC_FOLDER) s->music_page=0;
+    s->music_paging=action==MUSIC_PAGE;
     s->music_selected=0;
     memset(&s->music_listing,0,sizeof(s->music_listing));
     return KUI_SHELL_MUSIC_LIST;
@@ -3095,7 +3098,11 @@ static void theme_choose(struct kui_shell *s,unsigned index) {
     const char *choice=s->theme_picker_ids[index];
     if(!strcmp(id,choice))return;
     if(!s->theme_selected) {
+        /* Artwork packs replace visual preferences only. */
+        unsigned collection=s->theme_draft.music_collection,mode=s->theme_draft.music_mode;
         kui_theme_settings_default(&s->theme_draft);
+        s->theme_draft.music_collection=collection;
+        s->theme_draft.music_mode=mode;
         s->theme_color_preset=0;
     }
     snprintf(id,KUI_THEME_ID_BYTES,"%s",choice);theme_changed(s);
@@ -3174,7 +3181,7 @@ static enum kui_shell_action theme_input(struct kui_shell *s,unsigned buttons,bo
         if(buttons&KUI_SHELL_A)s->page=KUI_SHELL_APPEARANCE;
         return KUI_SHELL_NONE;
     }
-    s->theme_selected=move_count(s->theme_selected,buttons,8u);
+    s->theme_selected=move_count(s->theme_selected,buttons,KUI_APPEAR_ROWS);
     if(buttons&KUI_SHELL_X)return theme_request(s,KUI_SHELL_THEME_SCAN);
     if(s->theme_selected<4u && (change || (buttons&KUI_SHELL_A))) {
         theme_list_choices(s);
@@ -3186,10 +3193,16 @@ static enum kui_shell_action theme_input(struct kui_shell *s,unsigned buttons,bo
             unsigned step=horizontal==KUI_SHELL_LEFT?count-1u:1u;
             theme_choose(s,(s->theme_picker_index+step)%count);
         }
+    } else if((s->theme_selected==KUI_APPEAR_SOUNDTRACK || s->theme_selected==KUI_APPEAR_PLAYBACK) &&
+              (change || (buttons&KUI_SHELL_A))) {
+        unsigned *value=s->theme_selected==KUI_APPEAR_SOUNDTRACK?
+            &s->theme_draft.music_collection:&s->theme_draft.music_mode;
+        *value=(*value+(horizontal==KUI_SHELL_LEFT?2u:1u))%3u;
+        theme_changed(s);
     } else if(buttons&KUI_SHELL_A) {
-        if(s->theme_selected==4u) {s->page=KUI_SHELL_THEME_COLORS;s->theme_color_selected=0;}
-        else if(s->theme_selected==5u)return theme_request(s,KUI_SHELL_THEME_PREVIEW);
-        else if(s->theme_selected==6u)return theme_request(s,KUI_SHELL_THEME_APPLY);
+        if(s->theme_selected==KUI_APPEAR_COLORS) {s->page=KUI_SHELL_THEME_COLORS;s->theme_color_selected=0;}
+        else if(s->theme_selected==KUI_APPEAR_PREVIEW)return theme_request(s,KUI_SHELL_THEME_PREVIEW);
+        else if(s->theme_selected==KUI_APPEAR_APPLY)return theme_request(s,KUI_SHELL_THEME_APPLY);
         else {kui_theme_settings_default(&s->theme_draft);s->theme_color_preset=0;theme_changed(s);}
     }
     return KUI_SHELL_NONE;
@@ -3672,7 +3685,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             char parent[KUI_DEST_ROOT_CAP];
             if(kui_destination_parent(parent,s->music_path) && strcmp(parent,s->music_path)) {
                 snprintf(s->music_path,sizeof(s->music_path),"%s",parent);
-                return list_music(s,true);
+                return list_music(s,MUSIC_FOLDER);
             }
             s->page=KUI_SHELL_HOME; return KUI_SHELL_NONE;
         }
@@ -3950,7 +3963,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             if(s->page==KUI_SHELL_VMU_TOOLS) {
                 kui_shell_vmu_tools_enter(s);return KUI_SHELL_NONE;
             }
-            if(s->page==KUI_SHELL_MUSIC) return list_music(s,true);
+            if(s->page==KUI_SHELL_MUSIC) return list_music(s,MUSIC_FOLDER);
             if(s->page==KUI_SHELL_GAMES) {
                 s->games_group[0]=0;
                 snprintf(s->games_path,sizeof(s->games_path),"%s",s->games_last.root);
@@ -5198,7 +5211,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
         if(buttons & KUI_SHELL_START) { s->page=KUI_SHELL_HOME; break; }
         if(buttons & KUI_SHELL_Y) return KUI_SHELL_MUSIC_STOP;
         if(buttons & KUI_SHELL_X) {s->confirm_music_clear=true;return KUI_SHELL_NONE;}
-        if(buttons & KUI_SHELL_R) return list_music(s,false);
+        if(buttons & KUI_SHELL_R) return list_music(s,MUSIC_REFRESH);
         if(buttons & KUI_SHELL_A) {
             if(s->music_selected<s->music_listing.count) {
                 const struct kui_music_player_entry *entry=&s->music_listing.entries[s->music_selected];
@@ -5206,7 +5219,7 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                 if(!entry->disabled && kui_destination_join(child,s->music_path,entry->name)) {
                     if(entry->directory) {
                         snprintf(s->music_path,sizeof(s->music_path),"%s",child);
-                        return list_music(s,true);
+                        return list_music(s,MUSIC_FOLDER);
                     }
                     snprintf(s->music_selected_path,sizeof(s->music_selected_path),"%s",child);
                     return KUI_SHELL_MUSIC_PLAY;
@@ -5215,10 +5228,10 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
                     "This path cannot be opened. Choose another item.");
             }
         } else if((buttons&(KUI_SHELL_LEFT|KUI_SHELL_RIGHT))==KUI_SHELL_LEFT && s->music_page) {
-            --s->music_page; return list_music(s,false);
+            --s->music_page; return list_music(s,MUSIC_PAGE);
         } else if((buttons&(KUI_SHELL_LEFT|KUI_SHELL_RIGHT))==KUI_SHELL_RIGHT &&
                   s->music_listing.has_more && s->music_page<UINT_MAX/KUI_MUSIC_PLAYER_ROWS-1) {
-            ++s->music_page; return list_music(s,false);
+            ++s->music_page; return list_music(s,MUSIC_PAGE);
         } else s->music_selected=move_count(s->music_selected,buttons,s->music_listing.count);
         break;
     case KUI_SHELL_MEMORY:

@@ -31,6 +31,7 @@ int main(void) {
 
     struct kui_theme_settings settings;kui_theme_settings_default(&settings);
     assert(kui_theme_settings_valid(&settings));
+    assert(!settings.music_collection && !settings.music_mode);
     assert(!strcmp(settings.theme_id,KUI_THEME_FACTORY_ID) && !settings.override_mask);
     struct kui_theme_definition factory;
     char factory_ini[KUI_THEME_MANIFEST_MAX];
@@ -78,6 +79,26 @@ int main(void) {
     invalid=settings;invalid.palette.colors[0]=0x1000000;assert(!kui_theme_settings_valid(&invalid));
     memcpy(damaged,record,sizeof(record));assert(!kui_theme_settings_encode(damaged,&settings,0));
     assert(!memcmp(damaged,record,sizeof(record)));
+
+    /* Unchanged defaults remain readable by the original Themes editor.
+     * Every nondefault pair gets a CRC-protected v2 record. */
+    for(unsigned collection=0;collection<3;collection++)for(unsigned mode=0;mode<3;mode++) {
+        struct kui_theme_settings playlist=settings;
+        playlist.music_collection=collection;playlist.music_mode=mode;
+        assert(kui_theme_settings_encode(damaged,&playlist,63));
+        assert(damaged[8]==(collection || mode?2u:1u));
+        assert(damaged[200]==collection && damaged[201]==mode);
+        assert(kui_theme_settings_decode(&decoded,&sequence,damaged,sizeof(record)));
+        assert(sequence==63 && !memcmp(&decoded,&playlist,sizeof(decoded)));
+    }
+    for(unsigned offset=200;offset<=202;offset++) {
+        memcpy(damaged,record,sizeof(record));damaged[8]=2;damaged[201]=2;
+        damaged[offset]=3;record_crc(damaged);rejects_record(damaged,sizeof(record));
+    }
+    invalid=settings;invalid.music_collection=3;
+    assert(!kui_theme_settings_encode(damaged,&invalid,1));
+    invalid=settings;invalid.music_mode=256;
+    assert(!kui_theme_settings_encode(damaged,&invalid,1));
 
     static const char manifest[]=
         "; comment\r\n[theme]\r\nversion = 1\r\nname = Moonlit Muramasa\r\nauthor = TacitusVox\r\n"

@@ -425,7 +425,7 @@ static void footer(struct paint *p, const struct kui_shell *s,
         s->page==KUI_SHELL_GAMES_CODEC ? "D-pad Select   A Save and inspect   B Details" :
         s->page==KUI_SHELL_CD_AUDIO ? "B SD music   START Home   R Refresh" :
         s->page==KUI_SHELL_MUSIC ? "B Parent   START Home   L Audio CD   LEFT/RIGHT Page" : "B Home";
-    words(p,40,430,song_page||s->page==KUI_SHELL_GD_PLAY||s->page==KUI_SHELL_DISC_CARDS||s->page==KUI_SHELL_UPDATES||s->page==KUI_SHELL_MUSIC||s->page==KUI_SHELL_CD_AUDIO||s->page==KUI_SHELL_VMU_RESTORE||s->page==KUI_SHELL_VMU_COLLECTION||s->page==KUI_SHELL_VMU_CARD||s->page==KUI_SHELL_VMU_IMAGE||s->page==KUI_SHELL_VMU_IMPORT||s->page==KUI_SHELL_VMU_WIZARD||s->page==KUI_SHELL_VMU_ACTIONS||s->page==KUI_SHELL_VMU||s->page==KUI_SHELL_GAMES||s->page==KUI_SHELL_GAMES_RETAIL_CONFIRM||s->page==KUI_SHELL_GAMES_LAUNCH_OPTIONS||s->page==KUI_SHELL_GAMES_EXTRA_OPTIONS||s->page==KUI_SHELL_GAMES_PATCHES||s->page==KUI_SHELL_GAMES_TESTS||s->page==KUI_SHELL_GAMES_INFO?608:500,MUTED,controls,false);
+    words(p,40,430,song_page||s->page==KUI_SHELL_APPEARANCE||s->page==KUI_SHELL_GD_PLAY||s->page==KUI_SHELL_DISC_CARDS||s->page==KUI_SHELL_UPDATES||s->page==KUI_SHELL_MUSIC||s->page==KUI_SHELL_CD_AUDIO||s->page==KUI_SHELL_VMU_RESTORE||s->page==KUI_SHELL_VMU_COLLECTION||s->page==KUI_SHELL_VMU_CARD||s->page==KUI_SHELL_VMU_IMAGE||s->page==KUI_SHELL_VMU_IMPORT||s->page==KUI_SHELL_VMU_WIZARD||s->page==KUI_SHELL_VMU_ACTIONS||s->page==KUI_SHELL_VMU||s->page==KUI_SHELL_GAMES||s->page==KUI_SHELL_GAMES_RETAIL_CONFIRM||s->page==KUI_SHELL_GAMES_LAUNCH_OPTIONS||s->page==KUI_SHELL_GAMES_EXTRA_OPTIONS||s->page==KUI_SHELL_GAMES_PATCHES||s->page==KUI_SHELL_GAMES_TESTS||s->page==KUI_SHELL_GAMES_INFO?608:500,MUTED,controls,false);
 }
 /* Each Home app by page, so its row can move without touching this table.
  * All icons are embedded RGB565 assets with separate list-sized artwork. */
@@ -953,7 +953,7 @@ static void system_settings(struct paint *p,const struct kui_shell *s,const stru
         s->system_draft.show_memory?"ON":"OFF",s->system_draft.music_enabled?"ON":"OFF",volume,
         s->system_draft.startup_chime?"ON":"OFF",kui_system_startup_name(s->system_draft.startup_app),
         "A Edit local time","A Review",s->system_draft.screen_inset==2?"32 px sides":
-        s->system_draft.screen_inset==1?"16 px sides":"Full width","A Open",s->system_draft.menu_sounds?"ON":"OFF","A Open","A Open","A Open"};
+        s->system_draft.screen_inset==1?"16 px sides":"Full width","A Open",s->system_draft.menu_sounds?"ON":"OFF","A Open","A Open","Themes and music"};
     char position[16];
     snprintf(position,sizeof(position),"%u/%u",s->system_selected+1u,KUI_SHELL_SYSTEM_ROWS);
     label(p,552,136,CYAN,position);
@@ -980,7 +980,7 @@ static void system_settings(struct paint *p,const struct kui_shell *s,const stru
         s->system_selected==10?"Play a short sound for menu movement and selection.":
         s->system_selected==11?"Adjust menu repeat speed and the analog stick deadzone.":
         s->system_selected==12?"Check offline release packages, install or restore a version.":
-        "Choose themes, individual images and colors. Preview before saving.";
+        "Choose a theme, images, colors and a menu soundtrack.";
     system_feedback_lines(p,s,v,detail);
 }
 static const char *theme_name(const struct kui_shell *s,const char *id) {
@@ -991,27 +991,41 @@ static const char *theme_name(const struct kui_shell *s,const char *id) {
         if(!strcmp(s->theme_catalog->themes[i].id,id))return s->theme_catalog->themes[i].name;
     return id;
 }
+static const char *collection_name(unsigned value) {
+    return value==1u?"Classic":value==2u?"All":"NeXT";
+}
+static const char *playback_name(unsigned value) {
+    return value==1u?"Shuffle":value==2u?"Repeat one":"Sequential";
+}
 static void appearance_page(struct paint *p,const struct kui_shell *s) {
     title(p,40,108,"Appearance");
-    label(p,40,136,MUTED,s->theme_selected<4u?"UP/DOWN Select   LEFT/RIGHT Cycle":"UP/DOWN Select");
-    const char *names[]={"Theme","Splash","Banner","Background","Colors","Preview","Apply","Restore defaults"};
+    bool audio=s->theme_selected==KUI_APPEAR_SOUNDTRACK || s->theme_selected==KUI_APPEAR_PLAYBACK;
+    label(p,40,133,MUTED,s->theme_selected<4u || audio?"UP/DOWN Select   LEFT/RIGHT Cycle":"UP/DOWN Select");
+    const char *names[]={"Theme","Splash","Banner","Background","Colors","Soundtrack","Playback",
+        "Preview","Apply","Restore defaults"};
     const char *values[]={theme_name(s,s->theme_draft.theme_id),theme_name(s,s->theme_draft.splash_id),
         theme_name(s,s->theme_draft.header_id),theme_name(s,s->theme_draft.background_id),
-        s->theme_draft.override_mask?"Custom colors":"Theme palette","Try without saving","Save to SD","Reset draft"};
-    for(unsigned i=0;i<8u;i++) {
-        unsigned y=158+i*25;bool selected=i==s->theme_selected;
-        panel(p,32,y,576,23,selected?SELECTED:PANEL);
-        if(selected)box(p,32,y+3,3,17,PINK);
-        words(p,48,y+3,276,selected?SELECTION_TEXT:WHITE,names[i],false);
-        words(p,284,y+3,596,selected?SELECTION_TEXT:MUTED,values[i],false);
+        s->theme_draft.override_mask?"Custom colors":"Theme palette",
+        collection_name(s->theme_draft.music_collection),playback_name(s->theme_draft.music_mode),
+        "Try visuals","Save to SD","Reset draft"};
+    _Static_assert(sizeof(names)/sizeof(*names)==KUI_APPEAR_ROWS &&
+                   sizeof(values)/sizeof(*values)==KUI_APPEAR_ROWS,"Appearance rows");
+    for(unsigned i=0;i<KUI_APPEAR_ROWS;i++) {
+        unsigned y=154+i*21;bool selected=i==s->theme_selected;
+        panel(p,32,y,576,20,selected?SELECTED:PANEL);
+        if(selected)box(p,32,y+2,3,16,PINK);
+        words(p,48,y+1,276,selected?SELECTION_TEXT:WHITE,names[i],false);
+        words(p,284,y+1,596,selected?SELECTION_TEXT:MUTED,values[i],false);
     }
     const char *notice=s->theme_notice[0]?s->theme_notice:s->theme_preview_active?
-        (s->theme_preview_stale?"Draft changed. Preview again to see the new choices.":"Preview active. Apply saves; Cancel restores."):
-        kui_shell_theme_dirty(s)?"Unsaved draft. Preview tries it; Apply saves it.":"Saved appearance. All choices are reversible.";
+        (s->theme_preview_stale?"Draft changed. Preview again to see the new choices.":"Preview active. Apply saves your changes."):
+        kui_shell_theme_dirty(s)?"Unsaved changes. START saves to SD.":"Saved appearance. All choices are reversible.";
     label(p,40,366,s->theme_failed?AMBER:s->theme_loading?CYAN:MUTED,notice);
     label(p,40,390,MUTED,s->theme_selected==0?"Choosing a theme resets image overrides and custom colors.":
         s->theme_selected==2?"Choose the banner across the top of menus. Y previews it.":
         s->theme_selected<4?"Follow theme, K-UI Original, None, or an installed theme.":
+        s->theme_selected==KUI_APPEAR_SOUNDTRACK?"NeXT has 8 songs. Classic has 6. All plays both sets.":
+        s->theme_selected==KUI_APPEAR_PLAYBACK?"Apply to change playback. Y previews visuals only.":
         s->theme_catalog && s->theme_catalog->truncated?"Theme list is full. Remove unused folders, then X Rescan.":
         "Themes live in /KUI/themes. X rescans the card.");
 }
@@ -3099,19 +3113,36 @@ static void cd_audio(struct paint *p,const struct kui_shell *s,const struct kui_
 }
 static void music_player(struct paint *p,const struct kui_shell *s,const struct kui_shell_view *v) {
     title(p,40,108,"Music Player");
-    char line[160];snprintf(line,sizeof(line),"SD: %s",s->music_path);
-    label(p,40,136,CYAN,line);
-    label(p,40,160,v->busy?MUTED:WHITE,"A Play WAV / Ogg   X Clear cache   Y Stop   R Refresh");
-    panel(p,32,190,576,178,PANEL);
+    char line[160];
+    snprintf(line,sizeof(line),"%s  /  %s",collection_name(v->music_collection),playback_name(v->music_mode));
+    label(p,346,112,CYAN,line);
+    const char *song=v->music_title && v->music_title[0]?v->music_title:"No song selected";
+    label(p,40,135,MUTED,v->music_playing?"Now playing":v->music_paused?"Paused":"Stopped");
+    words(p,166,135,449,WHITE,song,false);
+    label(p,40,155,MUTED,"Next");
+    words(p,166,155,449,CYAN,v->music_next_title[0]?v->music_next_title:"-",false);
+    if(v->music_duration_seconds) {
+        unsigned total=v->music_duration_seconds;
+        unsigned now=v->music_elapsed_seconds<total?v->music_elapsed_seconds:total;
+        snprintf(line,sizeof(line),"%u:%02u / %u:%02u",now/60u,now%60u,total/60u,total%60u);
+        label(p,458,135,WHITE,line);
+        box(p,458,161,142,5,EDGE);
+        box(p,458,161,(unsigned)((uint64_t)now*142u/total),5,CYAN);
+    }
+    snprintf(line,sizeof(line),"SD: %s",s->music_path);
+    label(p,40,176,CYAN,line);
+    panel(p,32,197,576,162,PANEL);
     unsigned count=s->music_listing.count<KUI_MUSIC_PLAYER_ROWS?s->music_listing.count:KUI_MUSIC_PLAYER_ROWS;
     if(!count) label(p,48,206,MUTED,v->busy?"Opening card...":"No folders, WAV or Ogg files on this page.");
     for(unsigned i=0;i<count;i++) {
-        unsigned y=196+i*21;
+        unsigned y=198+i*20;
         const struct kui_music_player_entry *entry=&s->music_listing.entries[i];
-        if(i==s->music_selected) panel(p,40,y,560,21,SELECTED);
-        label(p,50,y+1,entry->disabled?AMBER:MUTED,entry->directory?"DIR":strstr(entry->name,".ogg")||strstr(entry->name,".OGG")?"OGG":"WAV");
+        const char *suffix=strrchr(entry->name,'.');
+        if(i==s->music_selected) panel(p,40,y,560,20,SELECTED);
+        label(p,50,y+1,entry->disabled?AMBER:MUTED,entry->directory?"DIR":suffix&&!strcasecmp(suffix,".ogg")?"OGG":"WAV");
         words(p,94,y+1,590,i==s->music_selected?WHITE:MUTED,entry->name,false);
     }
+    label(p,40,359,v->busy?MUTED:WHITE,"A Play / Open   X Clear cache   Y Stop   R Refresh");
     const struct kui_app_status *status=v->app_status;
     label(p,40,378,status&&status->complete&&!status->passed?AMBER:CYAN,
         status&&status->message[0]?status->message:s->music_listing.message);

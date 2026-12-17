@@ -136,6 +136,142 @@
         "sha256": "2de238d13aa7ba9ea7452edb7da72d91266019b06a2b7167061d46a49236628d",
         "crc32": "1f60c960"
       }
+    },
+    {
+      "file": "midnight-express.wav",
+      "title": "Midnight Express",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 5292044,
+      "sha256": "e41e30682bd507fdca310c82cbefbb5d2c5b65a7328ce38c1989ef37c2f99f31",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2646000,
+      "adpcm": {
+        "file": "midnight-express-aica.wav",
+        "bytes": 1323058,
+        "sha256": "664b627e1293bc1443322a89fe9485c802160c310530cb8ab2cd341f72326c5c",
+        "crc32": "2b77ec7e"
+      }
+    },
+    {
+      "file": "shibuya-rain.wav",
+      "title": "Shibuya Rain",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 4851044,
+      "sha256": "93cfa496afeb1311d502048bcf525770b4922abc0d44493a68c43a9c8158be9a",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2425500,
+      "adpcm": {
+        "file": "shibuya-rain-aica.wav",
+        "bytes": 1212808,
+        "sha256": "481729db6bc3f8821597ffe77af71d2addd8dff7c1251b9f44715904cbf37112",
+        "crc32": "b7f2ed0c"
+      }
+    },
+    {
+      "file": "electric-summer.wav",
+      "title": "Electric Summer",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 4630540,
+      "sha256": "a0360d2ffc954b24a1a1fe854e36be294ee73f11fd57a16888c9916e4eb1b282",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2315248,
+      "adpcm": {
+        "file": "electric-summer-aica.wav",
+        "bytes": 1157682,
+        "sha256": "da27b031aee0bba0e2447caf6151f10de0288015e8b90853a026f56592eab2e8",
+        "crc32": "b5788c0e"
+      }
+    },
+    {
+      "file": "last-train-home.wav",
+      "title": "Last Train Home",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 5292044,
+      "sha256": "24d9f96299a0386c27e760ded15070eaa1de32a37a4fdbdeeecb534ae0460a44",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2646000,
+      "adpcm": {
+        "file": "last-train-home-aica.wav",
+        "bytes": 1323058,
+        "sha256": "b619dfab24306b8d49f04ebc9b449a211dba31d3df33ec60351c2f7fbf2f9b7c",
+        "crc32": "ea02a4c3"
+      }
+    },
+    {
+      "file": "satellite-dreams.wav",
+      "title": "Satellite Dreams",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 5953548,
+      "sha256": "dd342a13d37c6f2b413a922ad11adb913d716cf56d1ebdbeb4ab2fb22e08c6be",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2976752,
+      "adpcm": {
+        "file": "satellite-dreams-aica.wav",
+        "bytes": 1488434,
+        "sha256": "8691851713146ef98db83ec4b70e286729c047973d57a78e2b05ad173ee0ef41",
+        "crc32": "fc2712a0"
+      }
+    },
+    {
+      "file": "neon-coast.wav",
+      "title": "Neon Coast",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 5071548,
+      "sha256": "99a7ad1f27f8ce2596c4cfd82364b3d343df343752a7f706361f72a91f7f006c",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2535752,
+      "adpcm": {
+        "file": "neon-coast-aica.wav",
+        "bytes": 1267934,
+        "sha256": "f532e7809a7f9c36ad7b60d3b5de7b88f4561450313c50ffc8524c86a20159bc",
+        "crc32": "3cb01008"
+      }
+    },
+    {
+      "file": "circuit-breaker.wav",
+      "title": "Circuit Breaker",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 4410044,
+      "sha256": "040428381783c155e6bdaf7e5cce2ef0be190b161e9f30376eb8c9e0223ec282",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2205000,
+      "adpcm": {
+        "file": "circuit-breaker-aica.wav",
+        "bytes": 1102558,
+        "sha256": "724d7d9bd7151d927935852de604522966b0d53feda4b0950b5741e40931ca82",
+        "crc32": "bdd89f1e"
+      }
+    },
+    {
+      "file": "blue-hour.wav",
+      "title": "Blue Hour",
+      "generator": "tools/generate_next_music.py",
+      "bytes": 5733044,
+      "sha256": "ed6844956f6f08ff5b7f259d072cdc125cdb301023d5cd4f93c1e70501e64487",
+      "channels": 1,
+      "sample_bits": 16,
+      "sample_rate": 22050,
+      "frames": 2866500,
+      "adpcm": {
+        "file": "blue-hour-aica.wav",
+        "bytes": 1433308,
+        "sha256": "091a0ec278fd2df0a6d4fd3880c36cf172757f45d0a352166b74f172ecb31650",
+        "crc32": "9203b1ca"
+      }
     }
   ],
   "ogg_encoding": {
@@ -146,6 +282,8 @@
   },
   "adpcm_encoding": {
     "tool": "tools/generate_menu_music.py --adpcm",
-    "note": "Yamaha ADPCM WAVE 0x0020, 4-bit mono at 22050 Hz. The low nibble plays first. An odd trailing PCM frame is dropped. Each loop restores the AICA predictor to its starting state."
+    "note": "Yamaha ADPCM WAVE 0x0020, 4-bit mono at 22050 Hz. The low nibble plays first. An odd trailing PCM frame is dropped. Each loop restores the AICA predictor to its starting state.",
+    "next_tool": "tools/generate_next_music.py --adpcm",
+    "next_render_environment": "Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0"
   }
 }

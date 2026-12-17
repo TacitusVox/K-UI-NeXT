@@ -205,6 +205,14 @@ static struct kui_shell shell;
 static bool storage_ok=true,settings_read_ok=true,settings_write_ok=true;
 static struct kui_theme_settings stored_settings;
 static unsigned preferences_calls,result_calls,catalog_calls,saves,first_frames;
+static unsigned active_collection,active_mode,playlist_calls,playlist_changes;
+bool kui_music_set_playlist(unsigned collection,unsigned mode) {
+    assert(!locked);
+    bool changed=active_collection!=collection;
+    active_collection=collection;active_mode=mode;++playlist_calls;
+    return changed;
+}
+static void music_playlist_changed(void) {assert(!locked);++playlist_changes;}
 static void draw_shell(void) {assert(!locked && preferences_calls==1 && !first_frames);++first_frames;}
 static enum kui_shell_action reported_action;
 static bool reported_ok;
@@ -267,6 +275,7 @@ static void publication_reset(void) {
     locked=splash_active=false;shell_frame_ready=true;
     storage_ok=settings_read_ok=settings_write_ok=true;
     preferences_calls=result_calls=catalog_calls=saves=first_frames=0;reported_ok=false;
+    active_collection=active_mode=playlist_calls=playlist_changes=0;
     kui_theme_settings_default(&stored_settings);
 }
 static void accept(void) {
@@ -359,12 +368,36 @@ static void test_startup_and_builtin_preview(void) {
     assert(first_frames==1 && !live_images && !strcmp(shell.theme_saved.theme_id,KUI_THEME_FACTORY_ID));
     publication_reset();assert(!live_images);
 }
+static void test_playlist_publication(void) {
+    publication_reset();
+    stored_settings.music_collection=1;stored_settings.music_mode=2;
+    theme_first_frame(true);
+    assert(!playlist_calls);
+    theme_startup_load();accept();
+    assert(playlist_calls==1 && !playlist_changes && active_collection==1 && active_mode==2);
+    theme_pending=stored_settings;theme_pending.music_collection=2;theme_pending.music_mode=1;
+    theme_request_pending=++shell.theme_generation;
+    theme_operation(THEME_PREVIEW_WORK);accept();
+    assert(reported_ok && playlist_calls==1 && !playlist_changes);
+    settings_write_ok=false;
+    theme_operation(THEME_APPLY_WORK);accept();
+    assert(!reported_ok && playlist_calls==1 && !playlist_changes);
+    settings_write_ok=true;
+    theme_operation(THEME_APPLY_WORK);accept();
+    assert(reported_ok && playlist_calls==2 && playlist_changes==1);
+    assert(active_collection==2 && active_mode==1);
+    theme_pending.music_mode=0;
+    theme_operation(THEME_APPLY_WORK);accept();
+    assert(reported_ok && playlist_calls==3 && playlist_changes==1);
+    assert(active_collection==2 && active_mode==0);
+    publication_reset();assert(!live_images);
+}
 int main(void) {
     test_default();test_mixed_components_and_palette();test_definition_cache_and_mask();
     test_strict_failure_keeps_displayed_owner();test_tolerant_fallbacks();
     test_allocation_failure_and_cancellation();
     test_publication_preview_restore_apply_cancel();test_publication_failures_and_stale_result();
-    test_startup_and_builtin_preview();
+    test_startup_and_builtin_preview();test_playlist_publication();
     puts("theme runtime: bundles, exact worker publication, preview/restore race, rollback and memory release passed");
     return 0;
 }

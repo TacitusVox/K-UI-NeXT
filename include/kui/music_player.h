@@ -10,8 +10,12 @@ struct kui_music_player_page {
     unsigned count;bool has_more;
     char root[KUI_DEST_ROOT_CAP],message[128];
 };
-/* Single-worker, read-only SD operations. Listing includes subdirectories and
- * .wav and .ogg files; offset counts entries, not pages. Paths use '/Music/song.wav'. */
+/* Single I/O worker only. Discard the directory snapshot on entry, refresh
+ * or before other apps can change the card. This never stops playback. */
+void kui_music_player_forget_listing(void);
+/* Read-only, one bounded sorted snapshot for paging. Folders too large for
+ * the index remain browsable in card order. Offset counts entries, not pages.
+ * Paths use '/Music/song.wav'. */
 bool kui_music_player_list(const char *root,unsigned offset,
     struct kui_music_player_page *out,kui_log_fn log,kui_cancel_fn cancel);
 /* Preload a PCM16 WAV or Ogg Vorbis file (mono/stereo 8–44.1 kHz, <=6 MiB) into the shared

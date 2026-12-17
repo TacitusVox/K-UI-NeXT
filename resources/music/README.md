@@ -23,11 +23,37 @@ and terms. It joined the rotation after 1.5, so it has no legacy PCM fallback.
 
 ## Bundled soundtrack
 
-The six menu songs ship in /KUI/apps/music/ as mono 22,050 Hz Yamaha
-ADPCM. K-UI reads each complete file into RAM once and sends the encoded
+The 14 menu songs ship in /KUI/apps/music/ as mono 22,050 Hz Yamaha
+ADPCM. K-UI reads a complete file into RAM before playing it and sends the encoded
 samples to the AICA. The header shows **ADPCM** during playback. No conversion
 step or manual codec selection is needed. The music setting still controls
 whether music plays.
+
+In **Settings → Appearance**, use Left/Right on **Soundtrack** to choose
+NeXT (the default), Classic or All. **Playback** offers Sequential,
+Shuffle and Repeat one. Press Start to apply. Preview only changes visuals.
+The default combination writes the original theme record format. If you
+plan to downgrade, apply NeXT and Sequential first so older builds can read
+the current theme.
+
+### NeXT
+
+These eight original pieces run for a combined 15 minutes 35 seconds.
+The scores and synthesizers are in `tools/generate_next_music.py`.
+Decoded loudness measured between −21.1 and −20.7 LUFS.
+
+| File | Song | Duration | File bytes |
+| --- | --- | ---: | ---: |
+| `midnight-express-aica.wav` | Midnight Express | 120.00 s | 1,323,058 |
+| `shibuya-rain-aica.wav` | Shibuya Rain | 110.00 s | 1,212,808 |
+| `electric-summer-aica.wav` | Electric Summer | 105.00 s | 1,157,682 |
+| `last-train-home-aica.wav` | Last Train Home | 120.00 s | 1,323,058 |
+| `satellite-dreams-aica.wav` | Satellite Dreams | 135.00 s | 1,488,434 |
+| `neon-coast-aica.wav` | Neon Coast | 115.00 s | 1,267,934 |
+| `circuit-breaker-aica.wav` | Circuit Breaker | 100.00 s | 1,102,558 |
+| `blue-hour-aica.wav` | Blue Hour | 130.00 s | 1,433,308 |
+
+### Classic
 
 | File | Song | Duration | File bytes |
 | --- | --- | ---: | ---: |
@@ -38,23 +64,47 @@ whether music plays.
 | `chrome-horizon-aica.wav` | Chrome Horizon | 21.33 s | 235,258 |
 | `harbor-lights-aica.wav` | Harbor Lights | 60.00 s | 661,558 |
 
-The six files occupy **1,830,364 bytes (1.75 MiB)** in the music cache.
-The old Ogg rotation used 717,978 bytes plus a 393,231-byte decoder arena.
-The new rotation uses 719,155 additional bytes. No Vorbis workspace is
-needed until an Ogg is loaded. Both callback buffers are 64 KiB each.
-The audio thread has a separate 32 KiB stack. KOS and AICA stream buffers
-are separate from the file cache.
+The six originals occupy **1,830,364 bytes** together. K-UI adjusts the
+gain of each Classic ADPCM track during playback, capped at full volume.
+The original recordings are unchanged. Custom songs keep the user's gain.
+
+### Playback memory and transitions
+
+A NeXT rotation normally retains the playing track and the next one.
+The largest pair totals 2,921,742 bytes. The file cache also accounts for
+Classic tracks, a retained custom selection and in-flight files, up to 8 MiB.
+It protects both the audible and already queued songs. The audio thread has
+a 32 KiB stack and two aligned 14 KiB ADPCM buffers. Mono playback skips
+the stereo separation buffer. The AICA reserves a separate 28 KiB ring.
+Switching to PCM16 or Vorbis allocates larger buffers for that stream.
+
+The worker preloads while idle. The callback splices validated ADPCM tracks
+in RAM without reopening the channel. The UI and gain change at the estimated
+audible boundary, after the preceding audio in the ring has played. During
+an exclusive job, playback rotates through ready tracks in the chosen set
+or loops the only one available. The worker can fetch new songs once free.
+Custom and legacy Ogg or PCM selections loop individually.
+At zero volume the stream and idle preloads stop. Restoring volume restarts
+an auto-muted ADPCM track at its beginning. An explicit Stop stays stopped.
 
 ## Reproducing the loops
 
 The build packages the checked-in ADPCM files after checking their sizes,
 SHA-256 and CRC32 against [manifest.json](manifest.json). To reproduce
-them from the original PCM generators with Python's standard library, run
+the Classic tracks with Python's standard library and check all packaged tracks, run
 
 ```sh
 python3 tools/generate_menu_music.py --directory build/menu-audio --adpcm
 make build/music-asset-check
 python3 tests/test_music_assets.py
+```
+
+Rebuilding NeXT also needs NumPy and SciPy on the build host. The optional
+test regenerates all 14 recordings and compares the exact encoded bytes.
+
+```sh
+python3 tools/generate_next_music.py --directory build/menu-audio --adpcm
+KUI_REBUILD_NEXT_MUSIC=1 python3 tests/test_music_assets.py
 ```
 
 The encoder runs on the build host. It packs two samples per byte, earlier
@@ -71,12 +121,17 @@ FFmpeg 6.1.1 with libvorbis 1.3.7 on Ubuntu 24.04 reproduces those files.
 
 ## Playback and older cards
 
-The player looks for the ADPCM file first, then the corresponding Ogg
+If all eight NeXT tracks are missing or damaged, the player tries Classic.
+For Classic, it looks for the ADPCM file first, then the corresponding Ogg
 and finally the original 1.5 PCM WAV if present. For example, After Hours
 uses `menu-aica.wav`, `menu.ogg`, then `menu.wav`. The next format is
 tried only if the preferred file is missing. A damaged song leaves the
 previous song playing. Selecting a bundled filename in the browser uses the
 same menu slot. Old files can stay on the SD card.
+
+The browser sorts folders first and hides duplicate bundled formats.
+Press R to rescan after changing cards or files. A folder that exceeds
+2,048 entries or 28 KiB of names falls back to card order.
 
 The Music browser accepts custom mono and stereo **Ogg Vorbis** and
 **PCM16 WAV** songs at 8–44.1 kHz. The file limit is 6 MiB for custom
@@ -89,7 +144,7 @@ reloaded or the cache is cleared.
 All cached Ogg files share one decoder arena. Validating a new Ogg can
 temporarily require a second arena. The service thread plays the selected
 track from RAM while the I/O worker reads a replacement in 32 KiB chunks.
-Cached switches need no allocation or card access. In Music, Y stops
+Cached switches need no card access. In Music, Y stops
 playback and retains the cache. X then A clears the cache. Ripper Y still
 runs Verify. The startup cue, audio CDs and in-game music use their existing
 paths.
@@ -126,7 +181,7 @@ under one audio lock. A deterministic control call at every mutex-release
 boundary reproduced the failure under ASan before this fix and passes afterward
 through sixteen custom replacements. That finding does not explain a rise in
 retained cache size by itself. Later host tests load the legacy Oggs,
-cycle them 100 times through one arena without allocation or card access, check
+cycle them 100 times through one decoder arena without new file reads, check
 each switch's stream content, release the arena when the last Ogg is replaced or
 evicted, alternate Ogg and WAV replacements at every mutex-release boundary, and
 play the 1.5 WAVs when the Oggs are absent.

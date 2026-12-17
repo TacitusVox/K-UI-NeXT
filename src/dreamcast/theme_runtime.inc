@@ -37,6 +37,9 @@ static void theme_first_frame(bool mounted) {
     draw_shell();
 }
 static void theme_startup_load(void) {
+    /* The first-frame snapshot is available before the initial music load.
+     * This only sets policy. The music worker still owns song reads. */
+    kui_music_set_playlist(theme_startup_settings.music_collection,theme_startup_settings.music_mode);
     bool prepared=kui_theme_bundle_prepare(&theme_result_bundle,&theme_startup_settings,
         KUI_THEME_LOAD_MENU,false,kui_log,kui_cancelled);
     theme_publish_result(0u,0u,prepared,prepared,prepared?
@@ -92,6 +95,11 @@ static void theme_operation(unsigned action) {
         error=kui_storage_session_close(&card);
     }
     if(error) {ok=false;note=error;}
+    /* Preview, cancellation and failed saves leave playback alone. Apply
+     * after readback and card close, outside the UI mutex. */
+    if(ok && action==THEME_APPLY_WORK &&
+       kui_music_set_playlist(settings.music_collection,settings.music_mode))
+        music_playlist_changed();
     if(!ok && prepared) {kui_theme_bundle_release(&theme_result_bundle);prepared=false;}
     kui_log("Theme operation %u: %s, %llu ms",action,ok?"complete":"failed/stopped",
         (unsigned long long)(timer_ms_gettime64()-began));

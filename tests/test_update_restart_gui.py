@@ -69,7 +69,7 @@ static unsigned target;
 static unsigned music_cache_attempted;
 static char payload;
 static struct kui_runtime_image update_restart_image;
-static struct {bool music_enabled,menu_sounds;unsigned music_volume;} system_current;
+static struct kui_system_settings system_current;
 static void mutex_lock(int *p) {assert(p==&lock && !locked);locked=true;}
 static void mutex_unlock(int *p) {assert(p==&lock && locked);locked=false;}
 static void kui_log(const char *format,...) {(void)format;}
@@ -94,10 +94,11 @@ enum kui_update_boot_result kui_update_boot_reload(const char *compiled,unsigned
     return KUI_UPDATE_BOOT_CHAIN;
 }
 FRESULT f_mount(FATFS *fs,const TCHAR *path,BYTE immediate) {
-    assert(!fs && !strcmp(path,"0:") && !immediate && mounted && !audio_on);mounted=false;
+    assert(!fs && !strcmp(path,"0:") && !immediate && (mounted || scenario==2u) && !audio_on);mounted=false;
     return scenario==4u?FR_DISK_ERR:FR_OK;
 }
 static void kui_sd_disconnect(void) {connected=false;mounted=false;}
+#include "storage_session.h"
 static bool kui_cancelled(void) {return cancelled;}
 void kui_runtime_free(struct kui_runtime_image *image) {assert(image==&update_restart_image);*image=(struct kui_runtime_image){0};++frees;}
 void kui_update_boot_reload_abort(void) {assert(!connected && !mounted);++aborts;}
@@ -113,10 +114,14 @@ static void thd_sleep(unsigned milliseconds) {
     kui_runtime_free(&update_restart_image);kui_update_boot_reload_abort();update_restart_ready=false;
 }
 void kui_music_init(kui_log_fn log) {assert(log==kui_log && !audio_on && !connected && !mounted && !update_restart_ready);audio_on=true;++inits;}
-void kui_music_set_config(bool enabled,unsigned volume) {assert(audio_on && enabled==system_current.music_enabled && volume==system_current.music_volume);}
+static struct {struct kui_theme_settings settings;} theme_saved_bundle={.settings={.music_collection=1,.music_mode=2}};
+bool kui_music_set_playlist(unsigned collection,unsigned mode) {assert(audio_on && collection==1 && mode==2);return true;}
+static void configure_music(struct kui_system_settings s,bool volume_only,bool resume) {
+    assert(!volume_only && !resume && audio_on && s.music_enabled==system_current.music_enabled && s.music_volume==system_current.music_volume);
+}
 bool kui_menu_sound_init(void) {assert(locked && audio_on && !sound_on);sound_on=true;++menu_inits;return true;}
 void kui_menu_sound_config(bool enabled,unsigned volume) {assert(locked && sound_on && enabled==system_current.menu_sounds && volume==system_current.music_volume);}
-''' + function("update_runtime_handoff_refusal") + "\n" + function("needs_cd_handoff") + "\n" + function("worker_action") + "\n" + function("update_restart_operation") + r'''
+''' + function("restore_menu_music") + "\n" + function("update_runtime_handoff_refusal") + "\n" + function("needs_cd_handoff") + "\n" + function("worker_action") + "\n" + function("update_restart_operation") + r'''
 int main(void) {
     assert(worker_action(KUI_SHELL_RESTART_KUI)==126u && worker_action(KUI_SHELL_RESTART)==44u);
     assert(needs_cd_handoff(126u) && !needs_cd_handoff(44u));
@@ -169,6 +174,6 @@ with tempfile.TemporaryDirectory(prefix="kui-update-restart-") as temporary:
     source.write_text(program)
     subprocess.run([*shlex.split(os.environ.get("CC", "cc")), "-std=c11", "-O1", "-g",
         "-Wall", "-Wextra", "-Werror", "-Wpedantic", "-fsanitize=address,undefined",
-        "-fno-omit-frame-pointer", "-fno-pie", "-no-pie", "-Iinclude", "-I.deps/fatfs/source",
+        "-fno-omit-frame-pointer", "-fno-pie", "-no-pie", "-Iinclude", "-Isrc/dreamcast", "-I.deps/fatfs/source",
         "-Ifirmware/kui-wifi/components/kwlink/include", str(source), "-o", str(binary)], cwd=ROOT, check=True)
     subprocess.run([str(binary)], check=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="halt_on_error=1"))

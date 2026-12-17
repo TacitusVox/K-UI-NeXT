@@ -82,6 +82,7 @@ static bool selector(const char *id) {return id && (!id[0] || kui_theme_id_valid
 bool kui_theme_settings_valid(const struct kui_theme_settings *s) {
     if(!s || !kui_theme_id_valid(s->theme_id) || !strcmp(s->theme_id,"none") ||
        !selector(s->splash_id) || !selector(s->header_id) || !selector(s->background_id) ||
+       s->music_collection>2u || s->music_mode>2u ||
        s->override_mask&~((UINT32_C(1)<<KUI_THEME_COLOR_COUNT)-1u))return false;
     for(unsigned i=0;i<KUI_THEME_COLOR_COUNT;i++)if(s->palette.colors[i]>0xffffffu)return false;
     return true;
@@ -179,19 +180,24 @@ bool kui_theme_settings_encode(uint8_t out[KUI_THEME_SETTINGS_RECORD_SIZE],
                                const struct kui_theme_settings *s,uint64_t sequence) {
     if(!out || !sequence || !kui_theme_settings_valid(s))return false;
     memset(out,0,KUI_THEME_SETTINGS_RECORD_SIZE);memcpy(out,"KUITHE01",8);
-    put32(out+8,1);put32(out+12,KUI_THEME_SETTINGS_RECORD_SIZE);put64(out+16,sequence);
+    /* Keep the exact v1 format for default playback. Only nondefault choices
+     * need v2, which uses two formerly reserved bytes inside the same CRC. */
+    put32(out+8,s->music_collection || s->music_mode?2u:1u);
+    put32(out+12,KUI_THEME_SETTINGS_RECORD_SIZE);put64(out+16,sequence);
     memcpy(out+24,s->theme_id,strlen(s->theme_id));memcpy(out+56,s->splash_id,strlen(s->splash_id));
     memcpy(out+88,s->header_id,strlen(s->header_id));memcpy(out+120,s->background_id,strlen(s->background_id));
     put32(out+152,s->override_mask);
     for(unsigned i=0;i<KUI_THEME_COLOR_COUNT;i++)put32(out+156+i*4,s->palette.colors[i]);
+    out[200]=(uint8_t)s->music_collection;out[201]=(uint8_t)s->music_mode;
     put32(out+252,kui_crc32(0,out,252));return true;
 }
 bool kui_theme_settings_decode(struct kui_theme_settings *out,uint64_t *sequence,const void *record,size_t bytes) {
     if(!out || !sequence || !record || bytes!=KUI_THEME_SETTINGS_RECORD_SIZE)return false;
     const uint8_t *p=record;
-    if(memcmp(p,"KUITHE01",8) || get32(p+8)!=1 || get32(p+12)!=bytes || !get64(p+16) ||
+    if(memcmp(p,"KUITHE01",8) || get32(p+8)!=(p[200] || p[201]?2u:1u) ||
+       get32(p+12)!=bytes || !get64(p+16) ||
        get32(p+252)!=kui_crc32(0,p,252))return false;
-    for(unsigned i=200;i<252;i++)if(p[i])return false;
+    for(unsigned i=202;i<252;i++)if(p[i])return false;
     for(unsigned slot=0;slot<4;slot++) {
         const uint8_t *id=p+24+slot*32;unsigned end=0;
         while(end<32 && id[end])end++;
@@ -203,6 +209,7 @@ bool kui_theme_settings_decode(struct kui_theme_settings *out,uint64_t *sequence
     memcpy(decoded.header_id,p+88,32);memcpy(decoded.background_id,p+120,32);
     decoded.override_mask=get32(p+152);
     for(unsigned i=0;i<KUI_THEME_COLOR_COUNT;i++)decoded.palette.colors[i]=get32(p+156+i*4);
+    decoded.music_collection=p[200];decoded.music_mode=p[201];
     if(!kui_theme_settings_valid(&decoded))return false;
     *out=decoded;*sequence=get64(p+16);return true;
 }

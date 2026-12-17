@@ -7,6 +7,8 @@
 static _Alignas(16) unsigned char arena[KUI_OGG_WORKSPACE_BYTES];
 static _Alignas(16) short pcm[65536],second[65536];
 static bool stopped(void) {return true;}
+static unsigned cancel_checks;
+static bool stop_mid_page(void) {return ++cancel_checks==3u;}
 static uint32_t read32(const unsigned char *p) {
     return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
 }
@@ -31,6 +33,13 @@ static size_t next_page(const unsigned char *p,size_t at) {
 }
 int main(void) {
     struct kui_ogg ogg;
+    /* Even a single large checksummed page observes cancellation after
+     * 4096 bytes, before a decoder is opened. */
+    unsigned char large[27+33+8192]={0};
+    memcpy(large,"OggS",4);large[5]=6;large[26]=33;
+    memset(large+27,255,32);large[59]=32;recheck(large,sizeof(large));
+    assert(!kui_ogg_open(&ogg,large,sizeof(large),arena,sizeof(arena),stop_mid_page));
+    assert(cancel_checks==3u && !ogg.decoder);
     for(unsigned channels=1;channels<=2;channels++) {
         const unsigned char *file=channels==1?ogg_mono:ogg_stereo;
         size_t length=channels==1?sizeof(ogg_mono):sizeof(ogg_stereo);

@@ -118,24 +118,31 @@ class Distribution(unittest.TestCase):
         music = ROOT / "resources/music"
         manifest = json.loads((music / "manifest.json").read_text())
         tracks = manifest["tracks"]
-        self.assertEqual(len(tracks), 6)
-        for track in tracks:
+        classic = [track for track in tracks if "ogg" in track]
+        self.assertEqual((len(classic), len(tracks)), (6, 14))
+        for track in classic:
             name = track["ogg"]["file"]
             self.write("resources/music/" + name, (music / name).read_bytes())
         self.write("resources/music/manifest.json",
-                   json.dumps({"tracks": [{"ogg": track["ogg"]} for track in tracks]}).encode())
+                   json.dumps({"tracks": [{"ogg": track["ogg"]} for track in classic]}).encode())
         old_revision = self.fixture_revision()
-        for track in tracks:
+        for track in classic:
+            name = track["adpcm"]["file"]
+            self.write("resources/music/" + name, (music / name).read_bytes())
+        self.write("resources/music/manifest.json", json.dumps({"tracks": classic}).encode())
+        classic_revision = self.fixture_revision()
+        for track in tracks[len(classic):]:
             name = track["adpcm"]["file"]
             self.write("resources/music/" + name, (music / name).read_bytes())
         self.write("resources/music/manifest.json", json.dumps(manifest).encode())
         revision = self.fixture_revision()
         self.write("data/known-dumps/redump.db", b"new uncommitted catalog")
         self.write("resources/music/menu-aica.wav", b"damaged")
-        for version, codec in ((old_revision, "ogg"), (revision, "adpcm")):
+        for version, codec, songs in ((old_revision, "ogg", classic), (classic_revision, "adpcm", classic),
+                                      (revision, "adpcm", tracks)):
             hashes = dist.derived_hashes(version, self.root)
             self.assertEqual({name: digest for name, digest in hashes.items() if name.startswith("apps/music/")},
-                             {"apps/music/" + t[codec]["file"]: t[codec]["sha256"] for t in tracks})
+                             {"apps/music/" + t[codec]["file"]: t[codec]["sha256"] for t in songs})
         with self.assertRaisesRegex(ValueError, "Music differs"):
             dist.stage_assets(self.root / "out", self.root)
         self.assertFalse((self.root / "out").exists())
@@ -154,6 +161,16 @@ class Distribution(unittest.TestCase):
         del tracks[0]["adpcm"]
         with self.assertRaisesRegex(ValueError, "Incomplete bundled music"):
             dist.music_records(manifest)
+
+    def test_preencoded_only_track_needs_matching_crc_even_with_correct_sha(self):
+        music = ROOT / "resources/music"
+        manifest = json.loads((music / "manifest.json").read_text())
+        track = manifest["tracks"][-1]
+        self.assertNotIn("ogg", track)
+        data = track["adpcm"]
+        data["crc32"] = f"{int(data['crc32'], 16) ^ 1:08x}"
+        with self.assertRaisesRegex(ValueError, "Music differs"):
+            dist.music_files(music, {"tracks": [track]})
 
     def test_empty_output_cannot_overwrite_an_install(self):
         with self.assertRaisesRegex(ValueError, "empty"):

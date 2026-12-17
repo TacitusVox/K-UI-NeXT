@@ -54,6 +54,11 @@ enum {
     KUI_GAMES_MEDIA_ROW_ARTWORK_MODE, KUI_GAMES_MEDIA_ROW_COUNT
 };
 #define KUI_THEME_PICKER_ROWS 8u
+enum kui_appearance_row {
+    KUI_APPEAR_THEME, KUI_APPEAR_SPLASH, KUI_APPEAR_BANNER, KUI_APPEAR_BACKGROUND,
+    KUI_APPEAR_COLORS, KUI_APPEAR_SOUNDTRACK, KUI_APPEAR_PLAYBACK,
+    KUI_APPEAR_PREVIEW, KUI_APPEAR_APPLY, KUI_APPEAR_DEFAULTS, KUI_APPEAR_ROWS
+};
 #define KUI_SHELL_UPDATE_ROWS 8u
 #define KUI_SHELL_NIGHTLY_ROWS 4u
 #define KUI_SHELL_UPDATE_PATH_BYTES 192u
@@ -417,6 +422,7 @@ struct kui_shell {
     uint32_t restore_bytes;
     char music_path[KUI_DEST_ROOT_CAP], music_selected_path[KUI_DEST_ROOT_CAP];
     unsigned music_page, music_selected;
+    bool music_paging; /* Only adjacent pages may reuse a directory snapshot. */
     struct kui_music_player_page music_listing;
     struct kui_cd_audio_status cd_audio;
     unsigned cd_selected;
@@ -867,6 +873,9 @@ struct kui_shell_view {
     bool dma_degraded, music_adpcm;
     bool music_enabled, music_playing, music_paused, music_change_pending;
     unsigned music_volume;
+    char music_next_title[40];
+    unsigned music_mode,music_collection;
+    uint32_t music_elapsed_seconds,music_duration_seconds;
     uint32_t music_cache_bytes, music_loading_bytes, music_peak_file_bytes;
     unsigned video_seconds;
     struct kui_known_summary reference;

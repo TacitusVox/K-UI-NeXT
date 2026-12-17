@@ -338,6 +338,7 @@ static unsigned music_request_generation,music_cache_attempted;
 static struct kui_music_player_page music_listing;
 static struct kui_app_status player_status;
 static unsigned music_listing_generation,music_offset_pending;
+static bool music_paging_pending;
 static char music_path_pending[256];
 static struct kui_games_page games_listing;
 static struct kui_games_detail games_detail;
@@ -960,20 +961,21 @@ static void configure_music(struct kui_system_settings value,bool volume_only,bo
     /* Playing a file can enable music for this session even when the next
      * boot defaults to silence. A gain edit must not change that choice. */
     if(volume_only) value.music_enabled=status.enabled;
-    if(!value.music_enabled) {
+    if(!value.music_enabled || !value.music_volume) {
         mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
     }
     kui_music_set_config(value.music_enabled,value.music_volume);
-    if(value.music_enabled && !volume_only && !status.loaded && !kui_cd_audio_owns_drive()) {
+    if(value.music_enabled && value.music_volume && (!volume_only || !status.volume) &&
+       !status.loaded && !kui_cd_audio_owns_drive()) {
         mutex_lock(&lock);
-        if(music_requested<0) {
-            music_requested=(int)(timer_ms_gettime64()%KUI_MUSIC_TRACKS);
+        if(music_requested<0 && status.next_index<KUI_MUSIC_TRACKS) {
+            music_requested=(int)status.next_index;
             ++music_request_generation;
         }
         mutex_unlock(&lock);
     }
     /* Only Home volume cycling or a real off-to-on change resumes a song. */
-    if(value.music_enabled && (resume || !status.enabled) && status.loaded && !kui_cd_audio_owns_drive())
+    if(value.music_enabled && value.music_volume && (resume || !status.enabled) && status.loaded && !kui_cd_audio_owns_drive())
         kui_music_resume();
     kui_cd_audio_set_volume(value.music_enabled?value.music_volume:0);
     publish_music();
@@ -986,15 +988,15 @@ static bool music_preload_cancelled(void) {
     mutex_unlock(&lock);
     return stop;
 }
-/* A requested bundled song this card lacks must not leave startup silent.
- * While nothing is loaded, try the next song not yet known to be missing;
- * each miss is recorded, so this stops within one pass of the playlist. */
+/* Skip missing and damaged recordings once. A transport error or
+ * cancellation is never a reason to start trying more files on that card. */
 static int next_after_missing(unsigned wanted) {
     struct kui_music_status status;
     kui_music_status_copy(&status);
-    if(status.loaded || !(status.missing_mask>>wanted&1u)) return -1;
-    unsigned next=kui_music_next_index(wanted,1);
-    return next<KUI_MUSIC_TRACKS && !(status.missing_mask>>next&1u)?(int)next:-1;
+    unsigned bad=status.missing_mask|status.invalid_mask;
+    if(!(bad>>wanted&1u)) return -1;
+    unsigned next=kui_music_next_index_in(&status,wanted,1);
+    return next<KUI_MUSIC_TRACKS && !(bad>>next&1u)?(int)next:-1;
 }
 /* Read a song through the Games storage session when it is open, so a
  * preload does not unmount the card under Games browsing; otherwise the music
@@ -1003,10 +1005,10 @@ static bool music_cache(unsigned index) {
     if(kui_games_storage_active() && kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK) {
         bool ok=kui_music_cache_menu_mounted(index,music_preload_cancelled);
         if(!ok && !music_preload_cancelled()) {
-            /* Only a missing file is explained; after any other failure the
-             * next Games job starts from a fresh connection. */
+            /* Missing and rejected recordings do not imply a card fault.
+             * On unexplained errors start with a fresh connection. */
             struct kui_music_status status;kui_music_status_copy(&status);
-            if(!(status.missing_mask>>index&1u)) (void)kui_games_storage_release();
+            if(!((status.missing_mask|status.invalid_mask)>>index&1u)) (void)kui_games_storage_release();
         }
         return ok;
     }
@@ -1021,29 +1023,61 @@ static void music_idle_work(void) {
     int wanted=music_requested;
     unsigned generation=music_request_generation;
     mutex_unlock(&lock);
+    if(!status.enabled || !status.volume) return;
     if(wanted>=0) {
-        bool ok=music_cache((unsigned)wanted);
+        /* A retained custom selection is RAM-only. Never feed it into
+         * the bundled filename lookup, even if the mailbox is still pending. */
+        bool cached=(unsigned)wanted<=KUI_MUSIC_CUSTOM_INDEX &&
+            (status.cached_mask&(1u<<(unsigned)wanted));
+        bool ok=cached || ((unsigned)wanted<KUI_MUSIC_TRACKS && music_cache((unsigned)wanted));
         if(!music_preload_cancelled()) {
+            int retry=ok?-1:next_after_missing((unsigned)wanted);
             mutex_lock(&lock);
-            bool current=generation==music_request_generation;
-            /* The audio lock never logs or takes this publication lock.
-             * Keep selection atomic with its generation check so an older
-             * preload cannot overwrite a newer trigger selection. */
-            if(current) {
+            if(generation==music_request_generation) {
                 if(ok) kui_music_select_cached((unsigned)wanted);
-                music_requested=ok?-1:next_after_missing((unsigned)wanted);
+                music_requested=retry;
+                music_cache_attempted=0;
             }
             mutex_unlock(&lock);
         }
-    } else if(status.enabled) {
-        for(unsigned index=0;index<KUI_MUSIC_TRACKS;index++) {
-            unsigned bit=1u<<index;
-            if((status.cached_mask|music_cache_attempted)&bit) continue;
-            bool ok=music_cache(index);
-            if(ok || !music_preload_cancelled()) music_cache_attempted|=bit;
-            break;
+    } else if(status.playing && status.current_index<KUI_MUSIC_TRACKS && status.next_index<KUI_MUSIC_TRACKS) {
+        /* The next song has priority. Only the six short originals can
+         * be kept as a whole set. Successful preloads remain eligible
+         * after eviction. Failed reads never spin on a busy or bad card. */
+        unsigned skip=status.cached_mask|status.missing_mask|status.invalid_mask|music_cache_attempted;
+        unsigned index=status.next_index;
+        if(skip&(1u<<index)) {
+            /* Avoid eviction churn with a large custom song or a mixed
+             * library. A missing required successor is always reconsidered
+             * after eviction, even if previously cached speculatively. */
+            if(!status.adpcm || status.mode==KUI_MUSIC_REPEAT || status.collection==KUI_MUSIC_ALL ||
+               status.cache_bytes>3u*1024u*1024u ||
+               status.current_index>=KUI_MUSIC_CLASSIC || (status.cached_mask&(1u<<KUI_MUSIC_CUSTOM_INDEX))) return;
+            for(index=0;index<KUI_MUSIC_CLASSIC && (skip&(1u<<index));index++) {}
+            if(index==KUI_MUSIC_CLASSIC) return;
+        }
+        bool ok=music_cache(index);
+        if(!ok && !music_preload_cancelled()) music_cache_attempted|=1u<<index;
+    } else return;
+    publish_music();
+}
+static void music_playlist_changed(void) {
+    struct kui_music_status s;
+    kui_music_status_copy(&s);
+    /* Apply may change the music while a song is playing. A stopped
+     * player or a custom track stays under the listener's control. */
+    mutex_lock(&lock);
+    music_cache_attempted=0;
+    if(s.playing && s.current_index<KUI_MUSIC_TRACKS &&
+       ((s.collection==KUI_MUSIC_NEXT && s.current_index<KUI_MUSIC_CLASSIC) ||
+        (s.collection==KUI_MUSIC_ORIGINAL && s.current_index>=KUI_MUSIC_CLASSIC))) {
+        unsigned next=kui_music_next_index_in(&s,KUI_MUSIC_CUSTOM_INDEX,1);
+        if(next<KUI_MUSIC_TRACKS) {
+            music_requested=(int)next;
+            ++music_request_generation;
         }
     }
+    mutex_unlock(&lock);
     publish_music();
 }
 /* Trigger controls never touch the card and never wait for the audio thread,
@@ -1052,6 +1086,7 @@ static void music_idle_work(void) {
  * from the newest request, which newer presses replace. */
 static void music_step(int direction) {
     mutex_lock(&lock);
+    if(!music_snapshot.enabled || !music_snapshot.volume) {mutex_unlock(&lock);return;}
     unsigned index=music_requested>=0?(unsigned)music_requested:music_snapshot.current_index;
     unsigned wanted=kui_music_next_index_in(&music_snapshot,index,direction);
     music_requested=(int)wanted;
@@ -1064,6 +1099,11 @@ static void music_step(int direction) {
     publish_music_if_ready();
 }
 #include "theme_runtime.inc"
+static void restore_menu_music(void) {
+    kui_music_init(kui_log);
+    kui_music_set_playlist(theme_saved_bundle.settings.music_collection,theme_saved_bundle.settings.music_mode);
+    configure_music(system_current,false,false);
+}
 #include "theme_startup_draw.inc"
 
 /* A Home volume command is already audible before its best-effort write.
@@ -3120,7 +3160,11 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
        kui_cancelled()) {
         update_view_error(out,"Update operation stopped before starting.");return;
     }
-    struct kui_music_status music;kui_music_status_copy(&music);kui_music_pause();publish_music();
+    /* Browsing and reviewing packages do not release the audio driver.
+     * Only interrupt an active stream for an install or restore. */
+    struct kui_music_status music;kui_music_status_copy(&music);
+    bool paused_music=mutation && music.playing;
+    if(paused_music) {kui_music_pause();publish_music();}
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     bool opened=kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK;
     struct kui_update_activation activation={0};struct kui_shell_update_storage storage={0};
@@ -3334,7 +3378,7 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
     if(kui_cancelled() && !out->status.passed && !out->status.errors)out->status.stopped=true;
     if(!out->status.passed && !out->status.stopped && !out->status.errors)out->status.errors=1u;
     if(!out->status.passed) {out->ready=false;update_reviewed.ready=false;}
-    if(music.enabled && music.loaded && !music.paused) {kui_music_resume();publish_music();}
+    if(paused_music) {kui_music_resume();publish_music();}
 }
 static bool games_action_invalidates(unsigned action) {
     /* Read-only identity, music, directory and metadata jobs retain discovery.
@@ -3979,9 +4023,8 @@ static bool games_prefetch_idle_work(void) {
 }
 static void games_warm_idle_work(void) {
     if(games_warm_done || kui_cd_audio_owns_drive() || games_warm_cancelled()) return;
-    struct kui_music_status music;kui_music_status_copy(&music);
-    mutex_lock(&lock);bool song_pending=music_requested>=0;mutex_unlock(&lock);
-    if(song_pending || (music.enabled && !music.loaded)) return;
+    mutex_lock(&lock);bool song_pending=music_requested>=0 && music_snapshot.enabled && music_snapshot.volume;mutex_unlock(&lock);
+    if(song_pending) return;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     bool ok=kui_games_library_rows(KUI_GAMES_SCAN_ROOT,"",0,KUI_GAMES_VIEW_SAVED,&games_idle_rows,kui_log,games_warm_cancelled);
     if(!games_warm_cancelled()) {
@@ -4077,8 +4120,7 @@ static void update_restart_operation(void) {
     }
     /* Main freed/rejected the image and restored the original module pin.
      * Shutdown joined the audio thread; recreate its RAM services on abort. */
-    kui_music_init(kui_log);
-    kui_music_set_config(system_current.music_enabled,system_current.music_volume);
+    restore_menu_music();
     mutex_lock(&lock);music_cache_attempted=0;
     (void)kui_menu_sound_init();kui_menu_sound_config(system_current.menu_sounds,system_current.music_volume);
     mutex_unlock(&lock);publish_music();
@@ -4250,6 +4292,8 @@ static void *worker(void *unused) {
 #ifdef KUI_SD_RUNTIME
         /* Other operations may alter card content, reconnect storage or hand
          * all memory to a game. Only browsing and inspection retain the cache. */
+        if((action==23 && !music_paging_pending) || (action!=23 && action!=24))
+            kui_music_player_forget_listing();
         if(games_action_invalidates(action)) games_cache_invalidate();
         if(action>=49u && action<=53u) kui_disc_idle_cancel(&disc_idle);
         if(action==1 || is_capture_action(action) || action==7 || action==49 ||
@@ -4690,7 +4734,7 @@ static void *worker(void *unused) {
                 if(result.passed) {
                     /* The player owns this session. Only an explicit settings
                      * change or Home volume command changes saved preferences. */
-                    music_requested=-1;++music_request_generation;
+                    music_requested=-1;++music_request_generation;music_cache_attempted=0;
                 }
                 mutex_unlock(&lock);
                 publish_music();
@@ -5049,8 +5093,7 @@ static void *worker(void *unused) {
                     /* A last-moment B or staging guard can return here. The
                      * shutdown joined the audio thread, so recreate services
                      * before making the menu usable again. */
-                    kui_music_init(kui_log);
-                    kui_music_set_config(system_current.music_enabled,system_current.music_volume);
+                    restore_menu_music();
                     mutex_lock(&lock);
                     music_cache_attempted=0;
                     (void)kui_menu_sound_init();
@@ -5146,7 +5189,7 @@ static void *worker(void *unused) {
             if(action==36) {
                 mutex_lock(&lock);music_requested=-1;++music_request_generation;mutex_unlock(&lock);
                 kui_music_clear_cache();publish_music();
-                mutex_lock(&lock);music_cache_attempted=(1u<<KUI_MUSIC_TRACKS)-1u;
+                mutex_lock(&lock);music_cache_attempted=0;
                 snprintf(player_status.message,sizeof(player_status.message),"Playback stopped. Cache cleared.");
                 mutex_unlock(&lock);
                 kui_music_log_stats("clear cache");
@@ -5742,6 +5785,13 @@ static bool draw_shell_frame(bool force) {
     view.music_cache_bytes=music_snapshot.cache_bytes;
     view.music_loading_bytes=music_snapshot.loading_bytes;
     view.music_peak_file_bytes=music_snapshot.peak_file_bytes;
+    if(shell.page==KUI_SHELL_MUSIC && !cd_drive_owned) {
+        view.music_collection=music_snapshot.collection;
+        view.music_mode=music_snapshot.mode;
+        view.music_elapsed_seconds=music_snapshot.elapsed_ms/1000u;
+        view.music_duration_seconds=(music_snapshot.duration_ms+999u)/1000u;
+        snprintf(view.music_next_title,sizeof(view.music_next_title),"%s",music_snapshot.next_title);
+    }
     if(cd_drive_owned) {
         snprintf(music_title,sizeof(music_title),"Audio CD - Track %u",cd_audio_snapshot.current);
         snprintf(music_notice,sizeof(music_notice),"%s",cd_audio_snapshot.message);
@@ -6630,7 +6680,7 @@ int main(void) {
                 vmu_selected_pending=shell.vmu_selected;pending=16;
             } else if(shell.page==KUI_SHELL_MUSIC) {
                 snprintf(music_path_pending,sizeof(music_path_pending),"%s",shell.music_path);
-                music_offset_pending=0;pending=23;
+                music_offset_pending=0;music_paging_pending=false;pending=23;
             }
             if(pending) {busy=true;cancel_requested=false;ui_hz_busy=2;}
             last_draw=0;
@@ -6962,6 +7012,7 @@ int main(void) {
                 snprintf(music_path_pending,sizeof(music_path_pending),"%s",
                     action==23?shell.music_path:shell.music_selected_path);
                 music_offset_pending=shell.music_page*KUI_MUSIC_PLAYER_ROWS;
+                music_paging_pending=shell.music_paging;
                 player_status=(struct kui_app_status){0};
             }
             if(action==54 || action==55 || action==57 || action==58 || action==79 || action==109 || action==114 || action==121 || action==122) {
