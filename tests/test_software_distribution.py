@@ -53,6 +53,25 @@ class SoftwareDistributionTests(unittest.TestCase):
         self.produce()
         self.assertEqual(distribution.digest(self.sd), first)
 
+    def test_full_kup_and_sd_install_ship_identical_managed_media(self):
+        import stage_distribution as dist
+        import update_package
+        media = {path: data for path, data in dist.checked_inventory().items()
+                 if path == dist.PREVIEW or path.startswith(dist.GUIDE_DIR)}
+        dist.media_header(media)
+        for name, data in media.items():
+            member = self.stage / name
+            member.parent.mkdir(parents=True, exist_ok=True)
+            member.write_bytes(data)
+        report = self.produce()
+        members = {row["path"]: row for row in report["members"]}
+        with zipfile.ZipFile(self.sd) as archive:
+            for name, data in media.items():
+                with self.subTest(name=name):
+                    self.assertEqual(members[name]["policy"], update_package.RAW_SOFTWARE)
+                    self.assertEqual(members[name]["sha256"], hashlib.sha256(data).hexdigest())
+                    self.assertEqual(archive.read("KUI/" + name), data)
+
     def test_vga_files_follow_the_requested_revision(self):
         repo = self.stage.parent / "source"
         subprocess.run(["git", "init", "-q", str(repo)], check=True)

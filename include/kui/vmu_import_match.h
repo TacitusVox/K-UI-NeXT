@@ -50,6 +50,14 @@ struct kui_vmu_import_matches {
     struct kui_vmu_import_match_group groups[KUI_VMU_IMAGE_DIRECTORY_ENTRIES];
 };
 
+/* Display hint for a single SD backup. Pass original VMU metadata or a
+ * zeroed entry holding the complete 1-12 byte SD stem without the NNN_
+ * prefix or .vms extension. An alias is for display only. Conflicts return
+ * the original name, unknown descriptions retain their Shift-JIS bytes,
+ * and unterminated fields return NULL. The result can point into the entry.
+ * This never assigns a game, checks a payload or authorizes a write. */
+const char *kui_vmu_import_save_label(const struct kui_vmu_import_entry *entry);
+
 /* Pure matching of ONE source's successfully inspected, admitted snapshot.
  * The caller supplies the complete stable catalogue, including ineligible
  * competing titles. Strong unique text/product or vetted game-family evidence

@@ -246,6 +246,34 @@ static void rescan_armada(const char *scan_root,bool rebuild) {
     assert(test.readdirs==reads);
     puts("EVIDENCE cancelled and failed parent scans retained the saved child list; successful rescan removed deleted images and kept the surviving favorite across remounts");
 }
+/* Add a game at the top and remove a game inside the selected folder.
+ * Both updates must survive a cold remount without rediscovery. */
+static void refresh_folder(void) {
+    const char *root="/Games/Armada";
+    clear();test.active=false;mounted(true);
+    assert(f_mkdir("0:/Games/Armada")==FR_OK);
+    write_file("0:/Games/Armada/retained.iso","GAME",4);
+    write_file("0:/Games/Armada/removed.iso","TEST",4);
+    mounted(false);test.active=true;
+    assert(kui_games_library_scan(root,false,log_line,cancel));
+    assert(kui_games_library_favorite_toggle(root,"","/Games/Armada/retained.iso",log_line));
+    clear();add_game(false);test.active=false;mounted(true);
+    assert(f_unlink("0:/Games/Armada/removed.iso")==FR_OK);
+    mounted(false);test.active=true;
+    unsigned writes=test.writes;
+    assert(!kui_games_library_refresh("/Games/../Armada",log_line,cancel) && writes==test.writes);
+    test.cancel_readback=true;
+    assert(!kui_games_library_refresh(root,log_line,cancel) && test.cancelled);
+    test.cancel_readback=test.cancelled=false;
+    clear();assert(!find("New Arrival",NULL));
+    assert(kui_games_library_refresh(root,log_line,cancel) && kui_games_library_ready(root));
+    clear();unsigned dirs=test.readdirs;
+    assert(find("New Arrival",NULL));
+    clear();armada_rows(KUI_GAMES_FILTER_ALL,1,false);
+    armada_rows(KUI_GAMES_FILTER_FAVORITES,1,false);
+    assert(test.readdirs==dirs);
+    puts("EVIDENCE Refresh library saved the parent then the active folder and kept favorites across remounts");
+}
 static void extracted_sources(void) {
     struct kui_games_entry entry;struct kui_games_page favorites;
     const char *raw="/Games/Armada/Extracted/Armada.gdi";
@@ -914,6 +942,7 @@ static void check(const char *name) {
         assert(kui_games_library_scan("/Games",false,log_line,cancel));assert(kui_games_library_ready("/Games"));
         if(!strncmp(name,"activity",8))activity_check(name);
         else if(!strcmp(name,"rescan-subfolders") || !strcmp(name,"rebuild-subfolders"))rescan_armada("/Games",!strcmp(name,"rebuild-subfolders"));
+        else if(!strcmp(name,"refresh-folder"))refresh_folder();
         else if(!strcmp(name,"scan-volume-root"))rescan_armada("/",false);
         else if(!strcmp(name,"extracted-sources"))extracted_sources();
         else if(!strcmp(name,"recent-folders"))recent_folders();
@@ -1004,7 +1033,7 @@ static void check(const char *name) {
             clear();struct kui_games_page result;unsigned writes=test.writes;
             assert(kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&result,log_line,cancel) && result.count);
             assert(test.writes==writes && !kui_games_library_scan("/Games",false,log_line,cancel));
-            assert(kui_games_library_scan("/Games",true,log_line,cancel));assert(find("Standalone",NULL));
+            assert(kui_games_library_refresh("/Games",log_line,cancel));assert(find("Standalone",NULL));
             assert(kui_games_storage_release());test.active=false;mounted(true);
             assert(f_stat(upper_cache,&cache_info)==FR_NO_FILE);
             mounted(false);test.active=true;

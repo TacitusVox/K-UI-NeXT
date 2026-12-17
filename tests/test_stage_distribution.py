@@ -67,10 +67,13 @@ class Distribution(unittest.TestCase):
             dist.checked_inventory(self.root)
 
     def test_user_data_cannot_be_staged(self):
-        self.config["files"] = {"apps/games/vmu-session.bin": "0" * 64}
-        self.write(dist.CONFIG, json.dumps(self.config).encode())
-        with self.assertRaisesRegex(ValueError, "Invalid distribution software"):
-            dist.checked_inventory(self.root)
+        for name in ("apps/games/vmu-session.bin", "assets/guides/player.kdm",
+                     "assets/other.kav", "assets/guides/12345678.kdm.bak"):
+            with self.subTest(name=name):
+                self.config["files"] = {name: "0" * 64}
+                self.write(dist.CONFIG, json.dumps(self.config).encode())
+                with self.assertRaisesRegex(ValueError, "Invalid distribution software"):
+                    dist.checked_inventory(self.root)
 
     def test_kernel_modules_need_every_matching_record(self):
         modules = {}
@@ -121,6 +124,42 @@ class Distribution(unittest.TestCase):
     def test_empty_output_cannot_overwrite_an_install(self):
         with self.assertRaisesRegex(ValueError, "empty"):
             dist.empty_output(self.root)
+
+
+class DistributionMedia(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        owners = dist.checked_inventory()
+        cls.files = {name: data for name, data in owners.items() if name.startswith("assets/")}
+        cls.books = json.loads((ROOT / "config/quick-guides.json").read_text())
+
+    def test_missing_extra_and_damaged_media(self):
+        for name in self.files:
+            with self.subTest(name=name):
+                incomplete = self.files.copy()
+                data = incomplete.pop(name)
+                with self.assertRaisesRegex(ValueError, "Media inventory"):
+                    dist.media_header(incomplete)
+                incomplete[name] = data[:-1]
+                with self.assertRaisesRegex(ValueError, "Media checksum"):
+                    dist.media_header(incomplete)
+        with self.assertRaisesRegex(ValueError, "Media inventory"):
+            dist.media_header({**self.files, "assets/guides/12345678.kdm": b"unlisted"})
+
+    def test_gui_requires_current_paths_guide_table_and_both_decoder_pins(self):
+        kav = self.files["assets/preview.kav"]
+        _, size, memory, relocs = struct.unpack_from("<4I", kav)
+        end = 16 + size + 4 * relocs
+        width = 40 * len(json.loads((ROOT / "config/media-avc/catalog.json").read_text()))
+        chunks = [b"0:/KUI/assets/preview.kav", b"0:/KUI/assets/guides/",
+                  b"".join(struct.pack("<I", int(b["key"], 16)) for b in self.books),
+                  hashlib.sha256(kav[:end]).digest(), hashlib.sha256(kav[end:end+width]).digest()]
+        header = dist.media_header(self.files, b"\0".join(chunks))
+        self.assertIn(f"#define KUI_AVC_MEMORY_BYTES {memory}u", header)
+        self.assertIn(f"#define KUI_AVC_DIRECTORY_BYTES {width}u", header)
+        for i in range(len(chunks)):
+            with self.subTest(omit=i), self.assertRaisesRegex(ValueError, "GUI lacks"):
+                dist.media_header(self.files, b"\0".join(chunks[:i] + chunks[i+1:]))
 
 
 if __name__ == "__main__":

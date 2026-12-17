@@ -16,7 +16,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-BINARY = ROOT / "build/browser-image"
+BINARY = ROOT / os.environ.get("KUI_BROWSER_TEST_BINARY", "build/browser-image")
 ENV = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
 
 
@@ -184,6 +184,30 @@ def trial(image, mode, stage_alias, file_alias):
     print(f"PASS browser real FatFs + {mode}: HTTP bytes, partial requests, traversal, report publication, disconnect, Stop, card unchanged")
 
 
+def sci2_checks(image):
+    original = digest(image)
+    for case, reason in (
+        ("blocked", "Power off. SCI2 prior fault"),
+        ("refused", "SCI2 storage check failed"),
+        ("failure", "read failed"),
+        ("unsafe", "Power off. SCI2 DMA release"),
+        ("quiet", None), ("scif", None), ("other", None),
+        ("pending", None), ("reset", None), ("audio", None),
+    ):
+        result = subprocess.run([str(BINARY), str(image), "browser-serve", str(free_port()), "bba"],
+                                env=dict(ENV, KUI_TEST_BROWSER_SCI2=case), stdin=subprocess.DEVNULL,
+                                text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=10)
+        assert result.returncode == int(reason is not None), (case, result.stdout)
+        if reason:
+            assert "BROWSER_STOPPED state=3" in result.stdout and "message=" + reason in result.stdout, result.stdout
+        else:
+            assert "BROWSER_STOPPED state=2" in result.stdout, result.stdout
+        if case == "blocked":
+            assert "Starting Broadband Adapter" not in result.stdout, result.stdout
+    assert digest(image) == original, "SCI2 gateway tests modified the card"
+    print("PASS browser SCI2 gate, drive exclusions, refusal, read error, stop and unsafe release")
+
+
 def ftp_regression(image, mode):
     # The same binary retains the existing FTP harness entry point. After
     # browser cleanup, FTP must acquire its normal independent gateway, keep
@@ -257,6 +281,8 @@ def main():
                                           if line.startswith("BROWSER_ALIASES "))
         for mode in ("bba", "w5500", "wifi"):
             trial(image, mode, stage_alias, file_alias)
+        if "BROWSER_SCI2_ENABLED" in seed.stdout:
+            sci2_checks(image)
         ftp_regression(image, "bba")
         ftp_regression(image, "w5500")
         ftp_regression(image, "wifi")

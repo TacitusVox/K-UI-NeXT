@@ -1,0 +1,486 @@
+--- a/libavcodec/Makefile
++++ b/libavcodec/Makefile
+@@ -138,7 +138,6 @@
+ OBJS-$(CONFIG_MPEGAUDIODSP)            += mpegaudiodsp.o                \
+                                           mpegaudiodsp_data.o           \
+-                                          mpegaudiodsp_fixed.o          \
+                                           mpegaudiodsp_float.o          \
+-                                          dct32_fixed.o dct32_float.o
++                                          dct32_float.o
+ OBJS-$(CONFIG_MPEGAUDIOHEADER)         += mpegaudiodecheader.o mpegaudiotabs.o
+ OBJS-$(CONFIG_MPEG4AUDIO)              += mpeg4audio.o mpeg4audio_sample_rates.o
+--- a/libavcodec/avcodec.c
++++ b/libavcodec/avcodec.c
+@@ -146,5 +146,7 @@
+     AVCodecInternal *avci;
+     const FFCodec *codec2;
+-    const AVDictionaryEntry *e;
++
++    if (options && *options)
++        return AVERROR(EINVAL);
+
+     if (avcodec_is_open(avctx))
+@@ -177,13 +179,4 @@
+         return AVERROR(EINVAL);
+
+-    // set the whitelist from provided options dict,
+-    // so we can check it immediately
+-    e = options ? av_dict_get(*options, "codec_whitelist", NULL, 0) : NULL;
+-    if (e) {
+-        ret = av_opt_set(avctx, e->key, e->value, 0);
+-        if (ret < 0)
+-            return ret;
+-    }
+-
+     if (avctx->codec_whitelist && av_match_list(codec->name, avctx->codec_whitelist, ',') <= 0) {
+         av_log(avctx, AV_LOG_ERROR, "Codec (%s) not on whitelist \'%s\'\n", codec->name, avctx->codec_whitelist);
+@@ -223,8 +216,4 @@
+     }
+
+-    ret = av_opt_set_dict2(avctx, options, AV_OPT_SEARCH_CHILDREN);
+-    if (ret < 0)
+-        goto free_and_end;
+-
+     // only call ff_set_dimensions() for non H.264/VP6F/DXV codecs so as not to overwrite previously setup dimensions
+     if (!(avctx->coded_width && avctx->coded_height && avctx->width && avctx->height &&
+--- a/libavcodec/cbrt_tablegen.h
++++ b/libavcodec/cbrt_tablegen.h
+@@ -40,32 +40,8 @@
+ av_cold void AAC_RENAME(ff_cbrt_tableinit)(void)
+ {
+-    static double cbrt_tab_dbl[1 << 13];
++    /* Fill the final LUT directly to avoid a 64 KiB temporary. */
+     if (!AAC_RENAME(ff_cbrt_tab)[(1<<13) - 1]) {
+-        int i, j, k;
+-        double cbrt_val;
+-
+-        for (i = 1; i < 1<<13; i++)
+-            cbrt_tab_dbl[i] = 1;
+-
+-        /* have to take care of non-squarefree numbers */
+-        for (i = 2; i < 90; i++) {
+-            if (cbrt_tab_dbl[i] == 1) {
+-                cbrt_val = i * cbrt(i);
+-                for (k = i; k < 1<<13; k *= i)
+-                    for (j = k; j < 1<<13; j += k)
+-                        cbrt_tab_dbl[j] *= cbrt_val;
+-            }
+-        }
+-
+-        for (i = 91; i <= 8191; i+= 2) {
+-            if (cbrt_tab_dbl[i] == 1) {
+-                cbrt_val = i * cbrt(i);
+-                for (j = i; j < 1<<13; j += i)
+-                    cbrt_tab_dbl[j] *= cbrt_val;
+-            }
+-        }
+-
+-        for (i = 0; i < 1<<13; i++)
+-            AAC_RENAME(ff_cbrt_tab)[i] = CBRT(cbrt_tab_dbl[i]);
++        for (int i = 0; i < 1<<13; i++)
++            AAC_RENAME(ff_cbrt_tab)[i] = CBRT(i * cbrt(i));
+     }
+ }
+--- a/libavcodec/decode.c
++++ b/libavcodec/decode.c
+@@ -193,5 +193,7 @@
+         return 0;
+
+-    ret = av_bsf_list_parse_str(codec->bsfs, &avci->bsf);
++    if (codec->bsfs)
++        return AVERROR(EINVAL);
++    ret = av_bsf_get_null_filter(&avci->bsf);
+     if (ret < 0) {
+         av_log(avctx, AV_LOG_ERROR, "Error parsing decoder bitstream filters '%s': %s\n", codec->bsfs, av_err2str(ret));
+--- a/libavcodec/h264_picture.c
++++ b/libavcodec/h264_picture.c
+@@ -209,17 +209,4 @@
+             av_log(avctx, AV_LOG_ERROR,
+                    "hardware accelerator failed to decode picture\n");
+-    } else if (!in_setup && cur->needs_fg && (!FIELD_PICTURE(h) || !h->first_field)) {
+-        const AVFrameSideData *sd = av_frame_get_side_data(cur->f, AV_FRAME_DATA_FILM_GRAIN_PARAMS);
+-
+-        err = AVERROR_INVALIDDATA;
+-        if (sd) // a decoding error may have happened before the side data could be allocated
+-            err = ff_h274_apply_film_grain(cur->f_grain, cur->f, &h->h274db,
+-                                           (AVFilmGrainParams *) sd->data);
+-        if (err < 0) {
+-            av_log(h->avctx, AV_LOG_WARNING, "Failed synthesizing film "
+-                   "grain, ignoring: %s\n", av_err2str(err));
+-            cur->needs_fg = 0;
+-            err = 0;
+-        }
+     }
+
+--- a/libavcodec/h264_ps.c
++++ b/libavcodec/h264_ps.c
+@@ -383,4 +383,9 @@
+     }
+
++    /* The preview decoder stores dequantization matrices for QP 0..51. */
++    if (sps->bit_depth_luma != 8 || sps->bit_depth_chroma != 8 ||
++        sps->chroma_format_idc != 1)
++        goto fail;
++
+     log2_max_frame_num_minus4 = get_ue_golomb_31(gb);
+     if (log2_max_frame_num_minus4 < MIN_LOG2_MAX_FRAME_NUM - 4 ||
+--- a/libavcodec/h264_ps.h
++++ b/libavcodec/h264_ps.h
+@@ -134,6 +134,6 @@
+     size_t data_size;
+
+-    uint32_t dequant4_buffer[6][QP_MAX_NUM + 1][16];
+-    uint32_t dequant8_buffer[6][QP_MAX_NUM + 1][64];
++    uint32_t dequant4_buffer[6][52][16];
++    uint32_t dequant8_buffer[6][52][64];
+     uint32_t(*dequant4_coeff[6])[16];
+     uint32_t(*dequant8_coeff[6])[64];
+--- a/libavcodec/h264_slice.c
++++ b/libavcodec/h264_slice.c
+@@ -494,4 +494,24 @@
+
+     release_unused_pictures(h, 1);
++    ff_h264_unref_picture(&h->cur_pic);
++    /* The indexed 640x480 previews are progressive, decoded in one
++     * thread without error resilience or motion-vector export. A
++     * completed I/P picture only supplies list 0 for direct prediction.
++     * A display-only picture supplies neither. Retire the redundant
++     * list 1 storage before allocating the next frame. */
++    if (h->width == 640 && h->height == 480) {
++        for (i = 0; i < H264_MAX_PICTURE_COUNT; i++) {
++            H264Picture *old = &h->DPB[i];
++            if (!old->f->buf[0] || !old->motion_val_base[1] ||
++                old->motion_val_base[1] == old->motion_val_base[0] ||
++                old->mbaff || old->field_picture || old->invalid_gap ||
++                (old->f->pict_type != AV_PICTURE_TYPE_I &&
++                 old->f->pict_type != AV_PICTURE_TYPE_P &&
++                 old->reference != DELAYED_PIC_REF))
++                continue;
++            ff_refstruct_replace(&old->motion_val_base[1], old->motion_val_base[0]);
++            old->motion_val[1] = old->motion_val[0];
++        }
++    }
+     h->cur_pic_ptr = NULL;
+
+@@ -524,9 +544,5 @@
+     pic->f->crop_bottom = h->crop_bottom;
+
+-    pic->needs_fg =
+-        h->sei.common.film_grain_characteristics &&
+-        h->sei.common.film_grain_characteristics->present &&
+-        !h->avctx->hwaccel &&
+-        !(h->avctx->export_side_data & AV_CODEC_EXPORT_DATA_FILM_GRAIN);
++    pic->needs_fg = 0; /* Preview clips omit optional film-grain synthesis. */
+
+     if ((ret = alloc_picture(h, pic)) < 0)
+@@ -534,5 +550,4 @@
+
+     h->cur_pic_ptr = pic;
+-    ff_h264_unref_picture(&h->cur_pic);
+     if (CONFIG_ERROR_RESILIENCE) {
+         ff_h264_set_erpic(&h->er.cur_pic, NULL);
+@@ -2095,5 +2110,5 @@
+             // first decode any pending queued slices
+             if (h->nb_slice_ctx_queued) {
+-                H264SliceContext tmp_ctx;
++                unsigned char tmp[64];
+
+                 ret = ff_h264_execute_decode_slices(h);
+@@ -2101,7 +2116,15 @@
+                     return ret;
+
+-                memcpy(&tmp_ctx, h->slice_ctx, sizeof(tmp_ctx));
+-                memcpy(h->slice_ctx, sl, sizeof(tmp_ctx));
+-                memcpy(sl, &tmp_ctx, sizeof(tmp_ctx));
++                /* Avoid a full slice context on the worker stack. */
++                if (sl != h->slice_ctx) {
++                    unsigned char *a = (unsigned char *)h->slice_ctx;
++                    unsigned char *b = (unsigned char *)sl;
++                    for (size_t pos = 0; pos < sizeof(*sl); pos += sizeof(tmp)) {
++                        size_t n = FFMIN(sizeof(tmp), sizeof(*sl) - pos);
++                        memcpy(tmp, a + pos, n);
++                        memcpy(a + pos, b + pos, n);
++                        memcpy(b + pos, tmp, n);
++                    }
++                }
+                 sl = h->slice_ctx;
+             }
+--- a/libavcodec/h264dec.h
++++ b/libavcodec/h264dec.h
+@@ -345,5 +345,4 @@
+     H264ChromaContext h264chroma;
+     H264QpelContext h264qpel;
+-    H274FilmGrainDatabase h274db;
+
+     H264Picture DPB[H264_MAX_PICTURE_COUNT];
+--- a/libavcodec/kbdwin.c
++++ b/libavcodec/kbdwin.c
+@@ -23,5 +23,5 @@
+ #include "kbdwin.h"
+
+-av_cold static void kbd_window_init(float *float_window, int *int_window, float alpha, int n)
++av_cold static void kbd_window_init(float *float_window, int32_t *int_window, float alpha, int n)
+ {
+    int i;
+--- a/libavcodec/mpegaudiodec_template.c
++++ b/libavcodec/mpegaudiodec_template.c
+@@ -382,5 +382,5 @@
+
+         if (crc_val) {
+-            av_log(s->avctx, AV_LOG_ERROR, "CRC mismatch %X!\n", crc_val);
++            av_log(s->avctx, AV_LOG_ERROR, "CRC mismatch %X!\n", (unsigned)crc_val);
+             if (s->err_recognition & AV_EF_EXPLODE)
+                 return AVERROR_INVALIDDATA;
+--- a/libavcodec/mpegaudiodsp.c
++++ b/libavcodec/mpegaudiodsp.c
+@@ -54,9 +54,7 @@
+             if (j == 2) {
+                 ff_mdct_win_float[j][i/3] = d / (1 << 5);
+-                ff_mdct_win_fixed[j][i/3] = d / (1 << 5) * (1LL << 32) + 0.5;
+             } else {
+                 int idx = i < 18 ? i : i + (MDCT_BUF_SIZE/2 - 18);
+                 ff_mdct_win_float[j][idx] = d / (1 << 5);
+-                ff_mdct_win_fixed[j][idx] = d / (1 << 5) * (1LL << 32) + 0.5;
+             }
+         }
+@@ -69,6 +67,4 @@
+             ff_mdct_win_float[j + 4][i    ] =  ff_mdct_win_float[j][i    ];
+             ff_mdct_win_float[j + 4][i + 1] = -ff_mdct_win_float[j][i + 1];
+-            ff_mdct_win_fixed[j + 4][i    ] =  ff_mdct_win_fixed[j][i    ];
+-            ff_mdct_win_fixed[j + 4][i + 1] = -ff_mdct_win_fixed[j][i + 1];
+         }
+     }
+@@ -84,11 +80,8 @@
+
+     s->apply_window_float = ff_mpadsp_apply_window_float;
+-    s->apply_window_fixed = ff_mpadsp_apply_window_fixed;
+
+     s->dct32_float = ff_dct32_float;
+-    s->dct32_fixed = ff_dct32_fixed;
+
+     s->imdct36_blocks_float = ff_imdct36_blocks_float;
+-    s->imdct36_blocks_fixed = ff_imdct36_blocks_fixed;
+
+ #if ARCH_AARCH64
+--- a/libavcodec/options.c
++++ b/libavcodec/options.c
+@@ -92,4 +92,6 @@
+     const FFCodec *const codec2 = ffcodec(codec);
+     int flags=0;
++    if (codec && codec2->defaults)
++        return AVERROR(EINVAL);
+     memset(s, 0, sizeof(AVCodecContext));
+
+@@ -135,13 +137,4 @@
+         }
+     }
+-    if (codec && codec2->defaults) {
+-        int ret;
+-        const FFCodecDefault *d = codec2->defaults;
+-        while (d->key) {
+-            ret = av_opt_set(s, d->key, d->value, 0);
+-            av_assert0(ret >= 0);
+-            d++;
+-        }
+-    }
+     return 0;
+ }
+--- a/libavcodec/sinewin_tablegen.h
++++ b/libavcodec/sinewin_tablegen.h
+@@ -24,5 +24,5 @@
+ #define AVCODEC_SINEWIN_TABLEGEN_H
+
+-#include <assert.h>
++#include "libavutil/avassert.h"
+ // do not use libavutil/libm.h since this is compiled both
+ // for the host and the target and config.h is only valid for the target
+@@ -42,7 +42,4 @@
+ SINETABLE( 512);
+ SINETABLE(1024);
+-SINETABLE(2048);
+-SINETABLE(4096);
+-SINETABLE(8192);
+ #else
+ #include "libavcodec/sinewin_tables.h"
+@@ -53,5 +50,4 @@
+     ff_sine_32,   ff_sine_64,   ff_sine_128,
+     ff_sine_256,  ff_sine_512,  ff_sine_1024,
+-    ff_sine_2048, ff_sine_4096, ff_sine_8192,
+ };
+
+@@ -77,7 +73,4 @@
+ INIT_FF_SINE_WINDOW_INIT_FUNC(9)
+ INIT_FF_SINE_WINDOW_INIT_FUNC(10)
+-INIT_FF_SINE_WINDOW_INIT_FUNC(11)
+-INIT_FF_SINE_WINDOW_INIT_FUNC(12)
+-INIT_FF_SINE_WINDOW_INIT_FUNC(13)
+
+ static void (*const sine_window_init_func_array[])(void) = {
+@@ -88,7 +81,4 @@
+     init_ff_sine_window_9,
+     init_ff_sine_window_10,
+-    init_ff_sine_window_11,
+-    init_ff_sine_window_12,
+-    init_ff_sine_window_13,
+ };
+
+@@ -101,5 +91,5 @@
+ av_cold void ff_init_ff_sine_windows(int index)
+ {
+-    assert(index >= 5 && index < FF_ARRAY_ELEMS(ff_sine_windows));
++    av_assert0(index >= 5 && index < FF_ARRAY_ELEMS(ff_sine_windows));
+ #if !CONFIG_HARDCODED_TABLES
+ #ifdef BUILD_TABLES
+--- a/libavcodec/vlc.c
++++ b/libavcodec/vlc.c
+@@ -78,5 +78,5 @@
+ }
+
+-#define LOCALBUF_ELEMS 1500 // the maximum currently needed is 1296 by rv34
++#define LOCALBUF_ELEMS 320 // H.264, AAC (289 codes), MP3 (256 codes)
+
+ static av_always_inline uint32_t bitswap_32(uint32_t x)
+--- a/libavutil/error.c
++++ b/libavutil/error.c
+@@ -121,9 +121,5 @@
+         av_strlcpy(errbuf, entry->str, errbuf_size);
+     } else {
+-#if HAVE_STRERROR_R
+-        ret = AVERROR(strerror_r(AVUNERROR(errnum), errbuf, errbuf_size));
+-#else
+         ret = -1;
+-#endif
+         if (ret < 0)
+             snprintf(errbuf, errbuf_size, "Error number %d occurred", errnum);
+--- a/libavutil/log.c
++++ b/libavutil/log.c
+@@ -409,6 +409,6 @@
+ }
+
+-static void (*av_log_callback)(void*, int, const char*, va_list) =
+-    av_log_default_callback;
++/* The Dreamcast module has no terminal or environment. */
++static void (*av_log_callback)(void*, int, const char*, va_list);
+
+ void av_log(void* avcl, int level, const char *fmt, ...)
+--- a/libavutil/opt.c
++++ b/libavutil/opt.c
+@@ -1660,15 +1660,5 @@
+
+         if (opt->type & AV_OPT_TYPE_FLAG_ARRAY) {
+-            const AVOptionArrayDef *arr = opt->default_val.arr;
+-            const char              sep = opt_array_sep(opt);
+-
+-            av_assert0(sep && sep != '\\' &&
+-                       (sep < 'a' || sep > 'z') &&
+-                       (sep < 'A' || sep > 'Z') &&
+-                       (sep < '0' || sep > '9'));
+-
+-            if (arr && arr->def)
+-                opt_set_array(s, s, opt, arr->def, dst);
+-
++            av_assert0(!opt->default_val.arr);
+             continue;
+         }
+@@ -1702,24 +1692,13 @@
+             }
+             break;
++            /* The preview decoders have no non-NULL string/array defaults. */
+             case AV_OPT_TYPE_COLOR:
+-                set_string_color(s, opt, opt->default_val.str, dst);
+-                break;
+             case AV_OPT_TYPE_STRING:
+-                set_string(s, opt, opt->default_val.str, dst);
+-                break;
+             case AV_OPT_TYPE_IMAGE_SIZE:
+-                set_string_image_size(s, opt, opt->default_val.str, dst);
+-                break;
+             case AV_OPT_TYPE_VIDEO_RATE:
+-                set_string_video_rate(s, opt, opt->default_val.str, dst);
+-                break;
+             case AV_OPT_TYPE_BINARY:
+-                set_string_binary(s, opt, opt->default_val.str, dst);
+-                break;
+             case AV_OPT_TYPE_CHLAYOUT:
+-                set_string_channel_layout(s, opt, opt->default_val.str, dst);
+-                break;
+             case AV_OPT_TYPE_DICT:
+-                set_string_dict(s, opt, opt->default_val.str, dst);
++                av_assert0(!opt->default_val.str);
+                 break;
+         default:
+--- a/libavutil/tx.c
++++ b/libavutil/tx.c
+@@ -340,6 +340,4 @@
+ static const FFTXCodelet * const * const codelet_list[] = {
+     ff_tx_codelet_list_float_c,
+-    ff_tx_codelet_list_double_c,
+-    ff_tx_codelet_list_int32_c,
+     ff_tx_null_list,
+ #if HAVE_X86ASM
+@@ -909,5 +907,5 @@
+     const float  default_scale_f = 1.0f;
+
+-    if (!len || type >= AV_TX_NB || !ctx || !tx)
++    if (len < 1 || len > 1024 || type != AV_TX_FLOAT_MDCT || !ctx || !tx)
+         return AVERROR(EINVAL);
+
+--- a/libavutil/tx_priv.h
++++ b/libavutil/tx_priv.h
+@@ -195,5 +195,5 @@
+
+ /* Maximum number of returned results for ff_tx_decompose_length. Arbitrary. */
+-#define TX_MAX_DECOMPOSITIONS 512
++#define TX_MAX_DECOMPOSITIONS 64 // short float transforms only, no SIMD
+
+ typedef struct FFTXCodelet {
+--- a/libavutil/tx_template.c
++++ b/libavutil/tx_template.c
+@@ -39,15 +39,4 @@
+     SR_TABLE(512)      \
+     SR_TABLE(1024)     \
+-    SR_TABLE(2048)     \
+-    SR_TABLE(4096)     \
+-    SR_TABLE(8192)     \
+-    SR_TABLE(16384)    \
+-    SR_TABLE(32768)    \
+-    SR_TABLE(65536)    \
+-    SR_TABLE(131072)   \
+-    SR_TABLE(262144)   \
+-    SR_TABLE(524288)   \
+-    SR_TABLE(1048576)   \
+-    SR_TABLE(2097152)   \
+
+ #define SR_TABLE(len) \
+@@ -718,15 +707,4 @@
+ DECL_SR_CODELET(512,256,128)
+ DECL_SR_CODELET(1024,512,256)
+-DECL_SR_CODELET(2048,1024,512)
+-DECL_SR_CODELET(4096,2048,1024)
+-DECL_SR_CODELET(8192,4096,2048)
+-DECL_SR_CODELET(16384,8192,4096)
+-DECL_SR_CODELET(32768,16384,8192)
+-DECL_SR_CODELET(65536,32768,16384)
+-DECL_SR_CODELET(131072,65536,32768)
+-DECL_SR_CODELET(262144,131072,65536)
+-DECL_SR_CODELET(524288,262144,131072)
+-DECL_SR_CODELET(1048576,524288,262144)
+-DECL_SR_CODELET(2097152,1048576,524288)
+
+ static av_cold int TX_NAME(ff_tx_fft_init)(AVTXContext *s,
+@@ -2154,15 +2132,4 @@
+     &TX_NAME(ff_tx_fft512_ns_def),
+     &TX_NAME(ff_tx_fft1024_ns_def),
+-    &TX_NAME(ff_tx_fft2048_ns_def),
+-    &TX_NAME(ff_tx_fft4096_ns_def),
+-    &TX_NAME(ff_tx_fft8192_ns_def),
+-    &TX_NAME(ff_tx_fft16384_ns_def),
+-    &TX_NAME(ff_tx_fft32768_ns_def),
+-    &TX_NAME(ff_tx_fft65536_ns_def),
+-    &TX_NAME(ff_tx_fft131072_ns_def),
+-    &TX_NAME(ff_tx_fft262144_ns_def),
+-    &TX_NAME(ff_tx_fft524288_ns_def),
+-    &TX_NAME(ff_tx_fft1048576_ns_def),
+-    &TX_NAME(ff_tx_fft2097152_ns_def),
+
+     /* Prime factor codelets */

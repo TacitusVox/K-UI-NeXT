@@ -5,6 +5,14 @@
 #include "kui/game_launch_settings.h"
 #include "kui/media.h"
 #include "kui/storage.h"
+#if KUI_SCI2_NETWORK_GUI
+#include "games_scan_storage.h"
+#include "kui/cd_audio.h"
+#include "kui/games_library.h"
+#include "kui/music.h"
+#include "platform.h"
+#include "sci2_gate.h"
+#endif
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -47,12 +55,45 @@ static int write_image(void *ctx, uint32_t block, size_t count, const uint8_t *d
 }
 static int sync_image(void *ctx) { (void)ctx; return fflush(test.image) || fsync(fileno(test.image)) ? -1 : 0; }
 static const struct kui_media_ops media = {NULL, blocks, read_image, write_image, sync_image};
+#if KUI_SCI2_NETWORK_GUI
+static bool guarded;
+unsigned kui_storage_active(void) {return KUI_STORAGE_SCI;}
+unsigned kui_storage_selected(void) {return KUI_STORAGE_SCI;}
+bool kui_disc_read_pending(void *ctx) {(void)ctx;return false;}
+bool kui_disc_reset_required(void) {return false;}
+bool kui_cd_audio_owns_drive(void) {return false;}
+void kui_music_status_copy(struct kui_music_status *out) {out->playing=false;}
+void kui_music_pause(void) {abort();}
+void kui_music_resume(void) {abort();}
+bool kui_cancelled(void) {return test.cancelled;}
+bool kui_sci2_storage_blocked(void) {return guarded;}
+const char *kui_sci2_failure(void) {return "";}
+/* Local cover imports never invoke internet-only read recovery. */
+const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {abort();}
+void kui_sci2_reset_failure(void) {assert(!guarded);}
+bool kui_sci2_ftp_open(void) {
+    assert(!guarded && test.connected && !test.files && !test.dirs);
+    guarded=true;
+    return true;
+}
+bool kui_sci2_capture_close(void) {
+    assert(guarded && !test.files && !test.dirs);
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+    guarded=false;
+    kui_sd_disconnect();
+    return true;
+}
+#else
 unsigned kui_storage_active(void) { return KUI_STORAGE_SCIF; }
+#endif
 bool kui_sd_connect(void) {
     assert(!test.connected); ++test.connects;
     test.connected = true; kui_media_set(&media); return true;
 }
 void kui_sd_disconnect(void) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guarded);
+#endif
     assert(test.connected); assert(!test.files && !test.dirs);
     test.connected = false; ++test.disconnects; kui_media_set(NULL);
 }
@@ -717,7 +758,36 @@ static void check_layout_save(void) {
     assert(test.writes==writes && !test.files && !test.dirs && !test.connected);
     puts("PASS layout-only persistence: exact cold readback, open/write/short/sync/close/read/substitution failures and no-write cancel");
 }
+#if KUI_SCI2_NETWORK_GUI
+static void check_sci2(bool stop) {
+    struct kui_games_scan_review review={0};
+    struct kui_games_scan_counts counts;
+    struct kui_app_status status;
+    if(stop)test.cancel_after=4;
+    assert(kui_games_scan_begin(log_line) && kui_games_scan_active());
+    assert(kui_games_scan_reviewed(&status,&counts,&review,false,progress,log_line,cancel)==!stop);
+    assert(status.complete && status.stopped==stop && status.passed==!stop);
+    assert(!kui_games_storage_active() && guarded && test.connected && !test.files && !test.dirs);
+    if(!stop) {
+        assert(counts.games==9 && counts.disc==5 && counts.user==1 && counts.none==3 && !counts.failed);
+        kui_games_cache_clear();
+        assert(kui_games_library_scan(KUI_GAMES_SCAN_ROOT,false,log_line,cancel));
+        assert(kui_games_library_ready(KUI_GAMES_SCAN_ROOT));
+        assert(kui_games_library_refresh("/Games/Fighting",log_line,cancel));
+        assert(kui_games_library_ready("/Games/Fighting") && !test.files && !test.dirs);
+    }
+    assert(guarded && test.connects==1 && !test.disconnects);
+    assert(!kui_games_scan_end() && !kui_games_scan_active() && !guarded);
+    assert(!test.connected && test.disconnects==1);
+    kui_games_scan_forget(&review);
+    unsigned kept=records();
+    assert(stop ? kept>0 && kept<8 : kept==8);
+}
+#endif
 static void check(const char *host) {
+#if KUI_SCI2_NETWORK_GUI
+    if(!strncmp(test.fault,"sci2",4)) {check_sci2(!strcmp(test.fault,"sci2-cancel"));return;}
+#endif
     if(!strncmp(test.fault,"review",6)) {check_review();return;}
     if(!strcmp(test.fault,"replace-fail")) {check_replacement(host);return;}
     if(!strcmp(test.fault,"layout-save")) {check_layout_save();return;}

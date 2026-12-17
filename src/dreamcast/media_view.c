@@ -5,6 +5,7 @@
 #include "kui/music.h"
 #include "kui/games.h"
 #include "kui/cover_image.h"
+#include "kui/cover_jpeg.h"
 #include "kui/shell_font.h"
 #include "platform.h"
 #include <arch/timer.h>
@@ -121,14 +122,12 @@ static const char *load_page(FIL *file, struct kui_media_index *index, unsigned 
     if(f_lseek(file, index->offsets[number])!=FR_OK ||
        f_read(file, encoded, len, &got)!=FR_OK || got!=len)
         problem = "Cannot read manual page";
-    else if(len<4 || encoded[0]!=0xff || encoded[1]!=0xd8 || encoded[len-2]!=0xff || encoded[len-1]!=0xd9)
-        problem = "Invalid manual page";
     else {
-        enum kui_cover_image_status s = kui_cover_image_decode(encoded,len,&page->rgb,&page->w,
+        enum kui_cover_image_status s = kui_manual_jpeg_decode(encoded,len,&page->rgb,&page->w,
                                                                &page->h,&page->channels);
         if(s!=KUI_COVER_IMAGE_OK) problem = kui_cover_image_status_text(s);
-        else if(page->w > KUI_MANUAL_EDGE_MAX || page->h > KUI_MANUAL_EDGE_MAX)
-            problem = "Manual page exceeds 1024 pixels";
+        else if(!kui_manual_dimensions(page->w,page->h))
+            problem = "Manual page dimensions too large";
     }
     free(encoded);
     return problem;
@@ -161,7 +160,8 @@ static void page_draw(struct page *page, unsigned number, unsigned total, bool z
         uint16_t *out = fb+(VIEW_TOP+(VIEW_H-h)/2u+y)*SCREEN_W+(SCREEN_W-w)/2u;
         for(unsigned x=0; x<w; ++x) {
             const uint8_t *rgb = row+columns[x];
-            out[x]=(uint16_t)((rgb[0]&0xf8u)<<8 | (rgb[1]&0xfcu)<<3 | rgb[2]>>3);
+            out[x]=page->channels==2 ? *(const uint16_t *)rgb :
+                (uint16_t)((rgb[0]&0xf8u)<<8 | (rgb[1]&0xfcu)<<3 | rgb[2]>>3);
         }
     }
     char hint[100];
@@ -231,9 +231,14 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
         if(!kui_mount(&fs,log)) problem = "Cannot mount game media storage";
         else {
             FIL file;
-            FRESULT r = manual ? f_open(&file, path, FA_READ) : kui_media_open_preview(&file, path);
-            if((r==FR_NO_FILE || r==FR_NO_PATH) && local_fallback && *local_fallback)
-                r = manual ? f_open(&file,local_fallback,FA_READ) : kui_media_open_preview(&file,local_fallback);
+            struct kui_media_index index;
+            FRESULT r = manual ? f_open(&file, path, FA_READ) : kui_media_open_preview(&file, path, &index);
+            if((r==FR_NO_FILE || r==FR_NO_PATH || (!manual && r==FR_INVALID_OBJECT)) &&
+               local_fallback && *local_fallback) {
+                FRESULT local = manual ? f_open(&file,local_fallback,FA_READ) :
+                                         kui_media_open_preview(&file,local_fallback,&index);
+                if(local!=FR_NO_FILE && local!=FR_NO_PATH) r = local;
+            }
             if(r==FR_NO_FILE || r==FR_NO_PATH) {
                 problem = manual ? "Download this manual first" : "Download this preview first";
                 if(manual) {
@@ -256,10 +261,10 @@ bool kui_media_view(const char *path, const char *local_fallback, bool manual, k
                     }
                 }
             }
+            else if(!manual && r==FR_INVALID_OBJECT) problem = "Damaged or unsupported game media file";
             else if(r!=FR_OK) problem = "Cannot open game media file";
             else {
-                struct kui_media_index index;
-                if(!kui_media_container_index(&file,manual,&index)) problem = "Damaged or unsupported game media file";
+                if(manual && !kui_media_container_index(&file,true,&index)) problem = "Damaged or unsupported game media file";
                 else problem = manual ? manual_view(&file,&index,canvas) : preview(&file,&index,canvas);
                 if(f_close(&file)!=FR_OK && !problem) problem = "Cannot close game media file";
             }

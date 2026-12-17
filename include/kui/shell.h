@@ -42,9 +42,13 @@
 #define KUI_SHELL_HEIGHT 480u
 #define KUI_SHELL_LOG_ROWS 10u
 #define KUI_SHELL_SYSTEM_ROWS 14u
-enum { KUI_GAMES_OPTION_ART_SOURCE=11, KUI_GAMES_OPTION_COUNT };
 enum {
-    KUI_GAMES_MEDIA_ROW_START, KUI_GAMES_MEDIA_ROW_RESULTS, KUI_GAMES_MEDIA_ROW_SCOPE,
+    KUI_GAMES_OPTION_LIBRARY, KUI_GAMES_OPTION_BROWSE, KUI_GAMES_OPTION_COVERS, KUI_GAMES_OPTION_TESTS,
+    KUI_GAMES_OPTION_REFRESH, KUI_GAMES_OPTION_LAYOUT, KUI_GAMES_OPTION_QUERY, KUI_GAMES_OPTION_EDIT,
+    KUI_GAMES_OPTION_IDENTITY, KUI_GAMES_OPTION_MEDIA, KUI_GAMES_OPTION_ART_SOURCE, KUI_GAMES_OPTION_COUNT
+};
+enum {
+    KUI_GAMES_MEDIA_ROW_START, KUI_GAMES_MEDIA_ROW_RESULTS, KUI_GAMES_MEDIA_ROW_RETRY, KUI_GAMES_MEDIA_ROW_SCOPE,
     KUI_GAMES_MEDIA_ROW_ART, KUI_GAMES_MEDIA_ROW_MANUAL, KUI_GAMES_MEDIA_ROW_PREVIEW,
     KUI_GAMES_MEDIA_ROW_CONNECTION, KUI_GAMES_MEDIA_ROW_OPEN_MANUAL, KUI_GAMES_MEDIA_ROW_PLAY_PREVIEW,
     KUI_GAMES_MEDIA_ROW_ARTWORK_MODE, KUI_GAMES_MEDIA_ROW_COUNT
@@ -482,7 +486,6 @@ struct kui_shell {
     /* Explicit refresh rebuilds worker-owned directory discovery; entering,
      * page and view changes reuse its read-only snapshot. */
     bool games_refresh;
-    bool games_rebuild;
     /* Reader enum plus explicit launch options from games_retail.h.
      * Each accepted launch replaces the preceding choice. */
     unsigned games_retail_reader;
@@ -742,6 +745,7 @@ bool kui_shell_games_smash_native_ready(const struct kui_shell *shell);
 unsigned kui_shell_games_view(const struct kui_shell *shell);
 bool kui_shell_set_games_layout_saved(struct kui_shell *,unsigned generation,unsigned view,
     bool ok,const char *notice);
+void kui_shell_media_job(const struct kui_shell *,struct kui_games_media_job *);
 void kui_shell_set_games_art_source(struct kui_shell *,enum kui_games_art_preference,bool ok);
 /* Main-loop publications only. The worker snapshots context while locked and
  * queues its rows; it never writes shell state while a frame is being drawn. */

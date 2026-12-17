@@ -17,6 +17,11 @@ bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks);
 #if KUI_SCI2_FTP
 bool kui_sci2_ftp_session(uint64_t expected_blocks);
 #endif
+#if KUI_SCI2_NETWORK_GUI || KUI_SCI2_FTP
+/* Worker-only scope on the guarded network volume. End returns true
+ * if any accepted block became ready after the ordinary poll limit. */
+bool kui_sci2_preview_wait(bool enable);
+#endif
 bool kui_sci2_close(void);
 bool kui_sci2_active(void);
 /* Synchronous worker only. Clear before the calling FatFs buffer expires. */

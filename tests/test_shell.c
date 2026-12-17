@@ -26,13 +26,13 @@ static enum kui_shell_action games_layout(bool busy) {
     if(busy)return press(KUI_SHELL_START,true);
     assert(s.page==KUI_SHELL_GAMES);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
-    s.games_advanced_selected=6;
+    s.games_advanced_selected=KUI_GAMES_OPTION_LAYOUT;
     return press(KUI_SHELL_A,false);
 }
 static enum kui_shell_action games_rescan(void) {
     assert(s.page==KUI_SHELL_GAMES);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
-    s.games_advanced_selected=4;
+    s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
     return press(KUI_SHELL_A,false);
 }
 static enum kui_shell_action vmu_backup_selected(void) {
@@ -1319,6 +1319,73 @@ static void render(struct kui_shell_view *v) {
     assert(memcmp(pixels,prepared,sizeof(pixels))==0);
 
 }
+static void vmu_restore_group_rendering(void) {
+    struct kui_shell_view view={0};
+    reset(KUI_SHELL_VMU_RESTORE);
+    s.backup_page=s.backups.page=5;s.backups.count=3;s.backups.total=63;
+    struct kui_vmu_backup_entry *row=s.backups.entries;
+    for(unsigned i=0;i<3;i++) {
+        strcpy(row[i].titles,i==2?"VMU save collection":i?"TOY COMMANDER":"Toy Commander");
+        if(i<2) snprintf(row[i].games,sizeof(row[i].games),"Same title %u of 12",11+i);
+        snprintf(row[i].folder,sizeof(row[i].folder),"A1-%04u",3-i);
+        snprintf(row[i].path,sizeof(row[i].path),"0:/KUI/backups/vmu/A1-%04u/%s",
+            3-i,i==2?"saves.VmD":"001_TOY_COMM_001.vms");
+    }
+    strcpy(row[0].label,"2026-12-16 08:08:42");strcpy(row[1].label,"2026-12-16 08:07:42");
+    s.backups.status.complete=s.backups.status.passed=true;
+    strcpy(s.backups.status.message,"Choose a backup.");
+    render(&view);
+    assert(strstr(drawn,"A-Z   Newest copy first") && strstr(drawn,"Backups 41-43 of 63"));
+    assert(strstr(drawn,"Save file   A1-0003/001_TOY_COMM_001.vms"));
+    assert(strstr(drawn,row[0].label) && strstr(drawn,row[1].label));
+    /* Position includes the earlier pages. Only the selected row has a
+     * marker, even when another visible row has the same display title. */
+    assert(strstr(drawn,"Same title 11 of 12"));
+    assert(pixels[1+(196+21+8)*640+41]==pixels[1+(196+42+8)*640+41]);
+    s.backup_selected=1;
+    strcpy(row[1].contents,"Unverified details. Press A to check this backup.");
+    render(&view);
+    assert(strstr(drawn,"A1-0002/001_TOY_COMM_001.vms") && strstr(drawn,row[1].contents));
+    assert(strstr(drawn,"Same title 12 of 12"));
+    assert(!strstr(drawn,"Choose a backup."));
+    strcpy(row[1].contents,"Archive only. Unsupported VMU save flags.");render(&view);
+    assert(strstr(drawn,row[1].contents) && !strstr(drawn,"Unverified details."));
+    struct kui_app_status progress={.message="Reading backup..."};
+    view.busy=true;view.app_status=&progress;render(&view);
+    assert(strstr(drawn,progress.message) && !strstr(drawn,row[1].contents));
+    view.busy=false;view.app_status=NULL;s.backups.status.passed=false;
+    strcpy(s.backups.status.message,"Backup verification failed");render(&view);
+    assert(strstr(drawn,s.backups.status.message) && !strstr(drawn,row[1].contents));
+    s.backup_selected=2;s.backups.status.passed=true;strcpy(s.backups.status.message,"Choose a backup.");
+    render(&view);
+    assert(strstr(drawn,"VMU save collection") && strstr(drawn,"VMU image   A1-0001/saves.VmD"));
+    assert(!strstr(drawn,"Same title"));
+    assert(strstr(drawn,"A Browse saves   B Back") && !strstr(drawn,"A Open / check"));
+    assert(!strstr(drawn,row[1].contents) && strstr(drawn,"Choose a backup."));
+    assert(pixels[1+(196+21+8)*640+41]==pixels[1+(196+8)*640+41]);
+    /* X resorts the entire directory after an insertion. The current file
+     * moves from page 6 to page 7. The other copy has the same game name. */
+    s.backup_selected=1;
+    struct kui_vmu_backup_view replacement={.page=6,.count=2,.total=64};
+    replacement.status.complete=replacement.status.passed=true;
+    replacement.entries[0]=row[1];replacement.entries[1]=row[0];
+    memset(replacement.entries[0].contents,'x',sizeof(replacement.entries[0].contents));
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_VMU_BACKUPS_LIST);
+    assert(!s.backups.total && !s.backups.count && !strcmp(s.backup_focus,replacement.entries[0].path));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
+    kui_shell_set_vmu_backups_result(&s,s.backup_generation-1,&replacement);
+    assert(!s.backups.count && s.backup_focus[0]);
+    kui_shell_set_vmu_backups(&s,&replacement);
+    assert(s.backup_page==6 && s.backup_selected==0 && !s.backup_focus[0]);
+    assert(!row[0].contents[sizeof(row[0].contents)-1]);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_VMU_BACKUPS_LIST);
+    replacement.entries[0]=replacement.entries[1];replacement.count=1;
+    kui_shell_set_vmu_backups(&s,&replacement);
+    assert(!s.backups.count && !s.backups.status.passed && !s.backup_focus[0]);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_X,false)==KUI_SHELL_VMU_BACKUPS_LIST && !s.backup_focus[0] && !s.backup_page);
+    puts("PASS restore list: grouped copies, refresh by exact path, missing targets, warnings and image browsing");
+}
 static void vmu_restore_return(void) {
     struct kui_shell_view display={0};
     struct kui_vmu_view original=scroll_vmu_page(0,9);
@@ -1414,6 +1481,7 @@ static void vmu_delete_last_on_page(void) {
     puts("PASS physical VMU delete: normalized 9 to 8, 17 to 16, empty card, stale and failed replies");
 }
 static void vmu_scroll_rendering(void) {
+    vmu_restore_group_rendering();
     vmu_restore_return();vmu_delete_last_on_page();
     struct kui_shell_view view={0};
     reset(KUI_SHELL_VMU);
@@ -2629,10 +2697,17 @@ static void round_four_rendering(void) {
     strcpy(s.backups.entries[0].name,"MDK2_SAVE");strcpy(s.backups.entries[0].folder,"v0001");render(&v);
     assert(strstr(drawn,"Target VMU C2") && strstr(drawn,"Existing names are refused"));
     assert(!strstr(drawn,"A Open / check"));
+    assert(strstr(drawn,"Time unknown"));
     strcpy(s.backups.entries[0].path,"0:/KUI/backups/vmu/A1-0002/MDK2_SAVE.vms");
+    strcpy(s.backups.entries[0].titles,"MDK 2");
+    strcpy(s.backups.entries[0].label,"2026-12-16 08:07:42");
     strcpy(s.backups.status.message,"Backup verification failed");
     render(&v);assert(strstr(drawn,"A Open / check   B Back") && strstr(drawn,"Backup verification failed"));
+    assert(strstr(drawn,"MDK 2") && strstr(drawn,"2026-12-16 08:07:42") && strstr(drawn,"MDK2_SAVE.vms"));
+    s.backups.status.line_count=2;strcpy(s.backups.status.lines[0],"MDK 2");
+    strcpy(s.backups.status.lines[1],"SD backup A1-0002   2026-12-16 08:07:42");
     s.confirm_vmu_restore=true;strcpy(s.restore_name,"MDK2_SAVE");s.restore_bytes=4096;s.restore_free_blocks=112;render(&v);
+    assert(strstr(drawn,"MDK 2") && strstr(drawn,"SD backup A1-0002") && strstr(drawn,"2026-12-16 08:07:42"));
     assert(strstr(drawn,"WRITE THIS SAVE TO THE VMU?") && strstr(drawn,"SD verified   8 blocks needed   112 free"));
     assert(strstr(drawn,"never overwritten"));
     repair_folder_rendering();
@@ -4023,7 +4098,29 @@ static void games_navigation_steps(void) {
         (void)kui_shell_games_detail_arrived(&s);assert(s.page==KUI_SHELL_GAMES_RETAIL_CONFIRM);
     }
 }
+static void games_region_rows(void) {
+    struct kui_shell_view view={0};
+    const unsigned layouts[]={KUI_GAMES_VIEW_LIST,KUI_GAMES_VIEW_FLOW,KUI_GAMES_VIEW_COMPACT,KUI_GAMES_VIEW_GALLERY};
+    for(unsigned i=0;i<4u;i++) {
+        reset(KUI_SHELL_HOME);
+        s.home_selected=home_index(KUI_SHELL_GAMES);assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST);
+        games_page(3,false,layouts[i]);
+        struct kui_games_entry *rows=s.games_listing.entries;
+        for(unsigned j=0;j<3u;j++)
+            strcpy(rows[j].title,"A very long title that extends beyond the width of the entire games list");
+        rows[0].display_region=KUI_GAMES_REGION_USA;
+        rows[1].display_region=KUI_GAMES_REGION_JAPAN;
+        rows[2].display_region=KUI_GAMES_REGION_EUROPE;
+        render(&view);
+        assert(strstr(drawn,"(NTSC-U)") && strstr(drawn,"(NTSC-J)") && strstr(drawn,"(PAL)"));
+        strcpy(rows[2].title,"A (PAL)");rows[2].region_in_title=true;
+        render(&view);
+        assert(strstr(drawn,"A (PAL)") && !strstr(strstr(drawn,"A (PAL)")+7,"(PAL)"));
+    }
+    puts("PASS long regional titles and existing labels in all four Games views");
+}
 static void games_views(void) {
+    games_region_rows();
     reset(KUI_SHELL_HOME);
     assert(s.games_view==KUI_GAMES_VIEW_SAVED && kui_shell_games_view(&s)==KUI_GAMES_VIEW_LIST);
     s.home_selected=home_index(KUI_SHELL_GAMES);assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST);
@@ -4146,7 +4243,7 @@ static void games_media_controls(void) {
     reset(KUI_SHELL_GAMES);
     games_page(2,false,KUI_GAMES_VIEW_LIST);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
-    s.games_advanced_selected=10;
+    s.games_advanced_selected=KUI_GAMES_OPTION_MEDIA;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
     assert(s.page==KUI_SHELL_GAMES_MEDIA && s.games_media_kinds==(KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL));
     assert(s.games_media_route==KUI_INTERNET_AUTO && !s.games_media_row && !s.games_media_all);
@@ -4211,6 +4308,44 @@ static void games_media_controls(void) {
     assert(s.games_media_row==KUI_GAMES_MEDIA_ROW_START && s.games_media_all && s.games_media_route==KUI_INTERNET_DREAMPI &&
         s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
 }
+static void games_media_retry_controls(void) {
+    reset(KUI_SHELL_GAMES_MEDIA);
+    struct kui_shell_view v={0};
+    struct kui_games_media_job job;
+    memset(&job,0xff,sizeof(job));
+    s.games_media_kinds=0;
+    s.games_media_artwork_mode=KUI_ART_REDOWNLOAD;
+    assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE);
+    assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE && s.games_media_row==KUI_GAMES_MEDIA_ROW_RETRY);
+    render(&v);
+    assert(strstr(drawn,"Retry failed downloads") && strstr(drawn,"Connection failures from the last scan"));
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && !s.games_media_report);
+    assert(press(KUI_SHELL_Y,false)==KUI_SHELL_MEDIA_SCAN_DETAILS);
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && !s.games_media_details.open);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD && s.games_media_report);
+    kui_shell_media_job(&s,&job);
+    assert(job.retry_failed && job.all && job.kinds==7 && job.artwork_mode==KUI_ART_MISSING);
+    assert(!job.selected.path[0] && !job.selected_root[0] && job.route==KUI_INTERNET_AUTO);
+    assert(!s.games_media_all && !s.games_media_kinds && s.games_media_artwork_mode==KUI_ART_REDOWNLOAD);
+    v.busy=true;render(&v);assert(strstr(drawn,"Retrying failed downloads"));
+    assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
+    v.busy=false;
+    s.page=KUI_SHELL_GAMES;
+    games_page(1,false,KUI_GAMES_VIEW_LIST);
+    s.page=KUI_SHELL_GAMES_MEDIA;
+    s.games_media_kinds=KUI_GAMES_MEDIA_ART;
+    s.games_media_route=KUI_INTERNET_DREAMPI;
+    render(&v);assert(strstr(drawn,"Dials DreamPi"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
+    kui_shell_media_job(&s,&job);
+    assert(job.retry_failed && job.route==KUI_INTERNET_DREAMPI && !job.selected.path[0]);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !s.games_media_report);
+    s.games_media_row=KUI_GAMES_MEDIA_ROW_START;
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_MEDIA_DOWNLOAD);
+    kui_shell_media_job(&s,&job);
+    assert(!job.retry_failed && !job.all && job.kinds==KUI_GAMES_MEDIA_ART && job.artwork_mode==KUI_ART_REDOWNLOAD);
+    assert(job.selected.path[0] && !strcmp(job.selected.path,s.games_listing.entries[0].path));
+}
 static void games_media_report_controls(void) {
     reset(KUI_SHELL_GAMES_MEDIA);
     struct kui_shell_media_details *d=&s.games_media_details;
@@ -4249,6 +4384,7 @@ static void games_media_report_controls(void) {
     kui_shell_set_media_details(d,d->request,KUI_MEDIA_REPORT_OK,&p);
     assert(!d->loading && !d->selected);
     render(&v);assert(strstr(drawn,"Test game 1") && strstr(drawn,"Preview") && strstr(drawn,"1-4 of 49"));
+    assert(strstr(drawn,"No preview listed for this release."));
     assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_NONE && !d->loading);
     for(unsigned i=0;i<3;i++)assert(press(KUI_SHELL_DOWN,false)==KUI_SHELL_NONE);
     assert(d->selected==3 && press(KUI_SHELL_DOWN,false)==KUI_SHELL_MEDIA_SCAN_DETAILS && d->cursor==401);
@@ -4405,17 +4541,26 @@ static void games_disc_group_controls(void) {
     assert(s.games_listing.entries[0].disabled && s.games_listing.entries[1].disabled);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES && !s.games_selected_path[0]);
 
-    /* New discovery controls leave the established Advanced actions in place. */
-    for(unsigned choice=4;choice<=5;choice++) {
-        reset(KUI_SHELL_GAMES_ADVANCED);s.games_advanced_selected=choice;
-        strcpy(s.games_path,"/Games/RPG");strcpy(s.games_group,key);s.games_page=4;
-        assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
-        assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
-        assert(!strcmp(s.games_path,choice==5?"/Games":"/Games/RPG") && !s.games_group[0] && !s.games_page);
-        assert(s.games_refresh && s.games_rebuild==(choice==5) && s.games_loading);
-        assert(games_layout(false)==KUI_SHELL_GAMES_LIST && !s.games_rebuild);
-    }
-    puts("PASS Games disc sets: real paths, exact disc/variant selection, remembered parent, stale publications, refresh and rebuild controls");
+    /* One refresh keeps the selected folder, filter and name. */
+    reset(KUI_SHELL_GAMES);
+    strcpy(s.games_path,"/Games/RPG");
+    s.games_page=4;s.games_view=KUI_GAMES_VIEW_LIST;
+    games_page(4,false,s.games_view);s.games_selected=2;
+    s.games_filter=KUI_GAMES_FILTER_FAVORITES;
+    s.games_query.region=KUI_GAMES_REGION_JAPAN;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);
+    s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
+    render(&view);
+    assert(strstr(drawn,"11 options") && strstr(drawn,"Refresh library"));
+    assert(!strstr(drawn,"Rebuild library") && !strstr(drawn,"Scan for changes"));
+    assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_ADVANCED);
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES);
+    assert(!strcmp(s.games_path,"/Games/RPG") && !s.games_group[0] && !s.games_page);
+    assert(s.games_refresh && s.games_loading && s.games_seek && !strcmp(s.games_seek_name,"Game 2"));
+    assert(s.games_jump_from==4*KUI_GAMES_ROWS+2 && s.games_query.activity==KUI_GAMES_FILTER_FAVORITES &&
+           s.games_query.region==KUI_GAMES_REGION_JAPAN);
+    assert(games_layout(false)==KUI_SHELL_GAMES_LIST && !s.games_refresh);
+    puts("PASS Games disc sets, remembered parent, stale publications and one folder-aware library refresh");
 }
 static void games_activity_controls(void) {
     static const char group[]="0123456789abcdef0123456789abcdef";
@@ -4687,6 +4832,14 @@ static void games_rendering(void) {
     s.page=KUI_SHELL_GAMES_INFO;render(&view);
     assert(strstr(drawn,"T-3601N") && strstr(drawn,"1ST_READ.BIN"));
     assert(strstr(drawn,"Tracks: 3") && strstr(drawn,"1185765648 bytes") && strstr(drawn,"LBA"));
+    assert(!strstr(drawn,"Online sample"));
+    strcpy(s.games_detail.product,"6107174");render(&view);
+    assert(strstr(drawn,"Rippin' Riders (US retail)"));
+    strcpy(s.games_detail.product,"6107140");render(&view);
+    assert(strstr(drawn,"Sengoku Turb (retail)"));
+    strcpy(s.games_detail.product,"610716402");render(&view);
+    assert(!strstr(drawn,"Online sample"));
+    strcpy(s.games_detail.product,"T-3601N");
     s.page=KUI_SHELL_GAMES_DETAIL;
     strcpy(s.games_detail.title,"DEAD OR ALIVE 2");render(&view);
     assert(strstr(drawn,"A Launch"));
@@ -5660,61 +5813,65 @@ static void ftp_rendering(void) {
     v.ftp=&f;render(&v);
     assert(strstr(drawn,"Asking the router for an address") && strstr(drawn,"Broadband Adapter"));
     f.state=KUI_FTP_READY;f.link=true;f.port=KUI_FTP_PORT;
-    f.ip[0]=192;f.ip[1]=168;f.ip[2]=1;f.ip[3]=50;
-    snprintf(f.password,sizeof(f.password),"48217365");
+    /* Synthetic render data only. Use documentation addresses and a dummy field. */
+    f.ip[0]=198;f.ip[1]=51;f.ip[2]=100;f.ip[3]=1;
+    memset(f.password,'X',8);
+    f.password[8]=0;
+    char credential_line[64];
+    snprintf(credential_line,sizeof(credential_line),"User: kui   Password: %s",f.password);
     snprintf(f.adapter,sizeof(f.adapter),"W5500 on SCI at 12.5 MHz; 100 Mbit/s full duplex");
     render(&v);
-    assert(strstr(drawn,"ftp://192.168.1.50") && !strstr(drawn,"ftp://192.168.1.50:"));
-    assert(strstr(drawn,"User: kui   Password: 48217365") && strstr(drawn,"12.5 MHz; 100 Mbit/s"));
+    assert(strstr(drawn,"ftp://198.51.100.1") && !strstr(drawn,"ftp://198.51.100.1:"));
+    assert(strstr(drawn,credential_line) && strstr(drawn,"12.5 MHz; 100 Mbit/s"));
     assert(strstr(drawn,"No client connected yet") && strstr(drawn,"not encrypted"));
     assert(strstr(drawn,"Received 0 files (0 B), sent 0 (0 B)"));
-    f.port=2121;render(&v);assert(strstr(drawn,"ftp://192.168.1.50:2121"));
+    f.port=2121;render(&v);assert(strstr(drawn,"ftp://198.51.100.1:2121"));
     f.link=false;render(&v);assert(strstr(drawn,"No cable link"));
     f.link=true;
     struct kui_ftp_client *c=f.clients;
-    c[0].active=c[0].logged_in=c[0].sending=true;c[0].ip[0]=192;c[0].ip[1]=168;c[0].ip[2]=1;c[0].ip[3]=20;
+    c[0].active=c[0].logged_in=c[0].sending=true;c[0].ip[0]=198;c[0].ip[1]=51;c[0].ip[2]=100;c[0].ip[3]=2;
     snprintf(c[0].name,sizeof(c[0].name),"track03.bin");c[0].done=12u*1024u*1024u;c[0].total=48u*1024u*1024u;
     c[0].rate=480u*1024u;
-    c[2].active=c[2].logged_in=c[2].receiving=true;c[2].ip[0]=10;c[2].ip[3]=7;
+    c[2].active=c[2].logged_in=c[2].receiving=true;c[2].ip[0]=192;c[2].ip[1]=0;c[2].ip[2]=2;c[2].ip[3]=3;
     snprintf(c[2].name,sizeof(c[2].name),"disc.gdi");c[2].done=2048;
-    c[1].active=true;c[1].ip[0]=10;c[1].ip[3]=9;
+    c[1].active=true;c[1].ip[0]=192;c[1].ip[1]=0;c[1].ip[2]=2;c[1].ip[3]=4;
     f.files_in=3;f.files_out=1;f.bytes_in=UINT64_C(1288490188);f.bytes_out=2u*1024u*1024u;
     f.event_count=2;
     snprintf(f.events[0],sizeof(f.events[0]),"Received /Games/Crazy Taxi/track02.raw (412.3 MB)");
-    snprintf(f.events[1],sizeof(f.events[1]),"192.168.1.20 logged in");
+    snprintf(f.events[1],sizeof(f.events[1]),"198.51.100.2 logged in");
     render(&v);
-    assert(strstr(drawn,"192.168.1.20") && strstr(drawn,"Sending track03.bin") && strstr(drawn,"25%  12.0 MB of 48.0 MB"));
+    assert(strstr(drawn,"198.51.100.2") && strstr(drawn,"Sending track03.bin") && strstr(drawn,"25%  12.0 MB of 48.0 MB"));
     assert(strstr(drawn,"480 KB/s") && strstr(drawn,"Receiving disc.gdi") && strstr(drawn,"2.0 KB received so far"));
-    assert(strstr(drawn,"10.0.0.9") && strstr(drawn,"Connected, not logged in"));
+    assert(strstr(drawn,"192.0.2.4") && strstr(drawn,"Connected, not logged in"));
     assert(strstr(drawn,"Received 3 files (1.2 GB), sent 1 (2.0 MB)") && strstr(drawn,"track02.raw (412.3 MB)"));
-    assert(strstr(drawn,"192.168.1.20 logged in") && !strstr(drawn,"No client connected"));
+    assert(strstr(drawn,"198.51.100.2 logged in") && !strstr(drawn,"No client connected"));
     /* The last upload's and download's lines stay whole; the newest events
      * fill the rows left. */
     f.event_count=3;
-    snprintf(f.events[2],sizeof(f.events[2]),"192.168.1.20 connected");
+    snprintf(f.events[2],sizeof(f.events[2]),"198.51.100.2 connected");
     render(&v);
-    assert(strstr(drawn,"192.168.1.20 connected"));
+    assert(strstr(drawn,"198.51.100.2 connected"));
     snprintf(f.last_in,sizeof(f.last_in),"Last up 1023 KiB/s: card 1041, net 1402, overlap 100%%, 12.5%% retried");
     render(&v);
-    assert(strstr(drawn,f.last_in) && strstr(drawn,"track02.raw (412.3 MB)") && strstr(drawn,"192.168.1.20 logged in"));
-    assert(!strstr(drawn,"192.168.1.20 connected"));
+    assert(strstr(drawn,f.last_in) && strstr(drawn,"track02.raw (412.3 MB)") && strstr(drawn,"198.51.100.2 logged in"));
+    assert(!strstr(drawn,"198.51.100.2 connected"));
     snprintf(f.last_out,sizeof(f.last_out),"Last down 573 KiB/s: card 599, net 1402, overlap 100%%, 12.5%% retried");
     render(&v);
     assert(strstr(drawn,f.last_in) && strstr(drawn,f.last_out) && strstr(drawn,"track02.raw (412.3 MB)"));
-    assert(!strstr(drawn,"192.168.1.20 logged in"));
+    assert(!strstr(drawn,"198.51.100.2 logged in"));
     snprintf(f.last_out,sizeof(f.last_out),"Last down 1023 KiB/s: card 1041, net 1051, overlap 12%%, then no DMA");
     render(&v);
     assert(strstr(drawn,f.last_out));
     memset(f.clients,0,sizeof(f.clients));f.connections=3;f.failures=2;
     strcpy(f.last_out,"Last down 1023 KiB/s  BBA + SCI2  64 KiB  file I/O 63%");
-    strcpy(f.events[0],"192.168.1.20 disconnected");
+    strcpy(f.events[0],"198.51.100.2 disconnected");
     strcpy(f.failed_transfer,"Upload: save.vms");
     strcpy(f.failure_reason,"The connection was lost; upload discarded");
     render(&v);
     assert(strstr(drawn,"Waiting for the next client") && !strstr(drawn,"No client connected yet"));
     assert(strstr(drawn,"Last up 1023 KiB/s   Last down 1023 KiB/s") && strstr(drawn,f.events[0]));
     assert(strstr(drawn,"2 failed") && strstr(drawn,f.failed_transfer) && strstr(drawn,f.failure_reason));
-    strcpy(f.events[0],"192.168.1.20 logged in");f.connections++;
+    strcpy(f.events[0],"198.51.100.2 logged in");f.connections++;
     c[0].active=c[0].logged_in=c[0].receiving=true;strcpy(c[0].name,"new.vms");
     render(&v);
     assert(strstr(drawn,"Receiving new.vms") && strstr(drawn,f.failed_transfer) && strstr(drawn,f.failure_reason));
@@ -5886,9 +6043,9 @@ static struct kui_wifi_view three_networks(void) {
     strcpy(view.message,"3 networks in range");
     view.wifi.state=KWM_WIFI_IDLE;view.wifi.band_mode=KWM_BAND_BOTH;
     struct kui_wifi_network *n=view.networks;
-    strcpy(n[0].ssid,"Home 5G");n[0].security=3;n[0].five=true;n[0].channel=36;n[0].rssi=-48;
-    strcpy(n[1].ssid,"Home");n[1].security=4;n[1].channel=11;n[1].rssi=-66;
-    strcpy(n[2].ssid,"Cafe");n[2].channel=1;n[2].rssi=-80;
+    strcpy(n[0].ssid,"Demo 5G");n[0].security=3;n[0].five=true;n[0].channel=36;n[0].rssi=-48;
+    strcpy(n[1].ssid,"Demo");n[1].security=4;n[1].channel=11;n[1].rssi=-66;
+    strcpy(n[2].ssid,"Free");n[2].channel=1;n[2].rssi=-80;
     return view;
 }
 static void wifi_controls(void) {
@@ -5909,26 +6066,26 @@ static void wifi_controls(void) {
     assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.wifi_selected==4);
     assert(press(KUI_SHELL_UP,false)==KUI_SHELL_NONE && s.wifi_selected==3);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_WIFI_JOIN && s.page==KUI_SHELL_WIFI);
-    assert(!strcmp(s.wifi_request.ssid,"Cafe") && !s.wifi_request.password[0]);
+    assert(!strcmp(s.wifi_request.ssid,"Free") && !s.wifi_request.password[0]);
     assert(s.wifi_request.action==KUI_WIFI_JOIN && s.wifi_request.band==KWM_BAND_KEEP);
     /* A secured one asks for its password: 8 to 63 characters. */
     s.wifi_selected=2;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_KEYBOARD && s.wifi_keyboard);
-    assert(!s.wifi_typing_name && !strcmp(s.wifi_request.ssid,"Home") && !s.keyboard[0]);
+    assert(!s.wifi_typing_name && !strcmp(s.wifi_request.ssid,"Demo") && !s.keyboard[0]);
     strcpy(s.keyboard,"short");
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && strstr(s.destination_notice,"8 to 63"));
     /* Y cycles lowercase, uppercase, symbols; the symbols reach passwords. */
-    strcpy(s.keyboard,"correct horse");s.keyboard_selected=0;
+    strcpy(s.keyboard,"keyboard-test");s.keyboard_selected=0;
     assert(s.keyboard_layer==KUI_SHELL_KEYS_LOWER);
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.keyboard_layer==KUI_SHELL_KEYS_UPPER);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.keyboard,"correct horseQ"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.keyboard,"keyboard-testQ"));
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.keyboard_layer==KUI_SHELL_KEYS_SYMBOLS);
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.keyboard,"correct horseQ!"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.keyboard,"keyboard-testQ!"));
     s.keyboard_selected=20;
-    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.keyboard,"correct horseQ!\\"));
+    assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && !strcmp(s.keyboard,"keyboard-testQ!\\"));
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.keyboard_layer==KUI_SHELL_KEYS_LOWER);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_WIFI_JOIN && s.page==KUI_SHELL_WIFI && !s.wifi_keyboard);
-    assert(!strcmp(s.wifi_request.password,"correct horseQ!\\") && !s.keyboard[0]);
+    assert(!strcmp(s.wifi_request.password,"keyboard-testQ!\\") && !s.keyboard[0]);
     /* Passwords stop at 64 characters. */
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_KEYBOARD);
     memset(s.keyboard,'k',64);s.keyboard[64]=0;s.keyboard_selected=0;
@@ -5946,7 +6103,7 @@ static void wifi_controls(void) {
     assert(!strcmp(s.wifi_request.ssid,"Hidden net") && !s.keyboard[0]);
     assert(press(KUI_SHELL_START,false)==KUI_SHELL_WIFI_JOIN && s.page==KUI_SHELL_WIFI && !s.wifi_request.password[0]);
     /* Forget asks first: B cancels, A confirms. */
-    view.wifi.state=KWM_WIFI_ONLINE;strcpy(view.wifi.ssid,"Home");view.wifi.saved=1;
+    view.wifi.state=KWM_WIFI_ONLINE;strcpy(view.wifi.ssid,"Demo");view.wifi.saved=1;
     kui_shell_set_wifi(&s,&view);
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.confirm_wifi_forget);
     assert(press(KUI_SHELL_X,false)==KUI_SHELL_NONE && s.confirm_wifi_forget);
@@ -5960,9 +6117,9 @@ static void wifi_controls(void) {
     /* A view without a scan keeps the list, as does one just starting;
      * a board that has gone clears it. */
     struct kui_wifi_view joined=view;
-    joined.scanned=false;joined.count=0;strcpy(joined.message,"Online on Home");
+    joined.scanned=false;joined.count=0;strcpy(joined.message,"Online on Demo");
     kui_shell_set_wifi(&s,&joined);
-    assert(s.wifi.count==3 && !strcmp(s.wifi.networks[1].ssid,"Home") && !strcmp(s.wifi.message,"Online on Home"));
+    assert(s.wifi.count==3 && !strcmp(s.wifi.networks[1].ssid,"Demo") && !strcmp(s.wifi.message,"Online on Demo"));
     struct kui_wifi_view starting;
     memset(&starting,0,sizeof(starting));
     starting.working=true;strcpy(starting.message,"Looking for the Wi-Fi board");
@@ -5999,16 +6156,16 @@ static void wifi_rendering(void) {
     kui_shell_set_wifi(&s,&view);render(&v);
     assert(strstr(drawn,"XIAO ESP32-C5, firmware 0.1.0") && strstr(drawn,"No network set up: choose one below"));
     assert(strstr(drawn,"Bands: 2.4 and 5 GHz") && strstr(drawn,"LEFT/RIGHT"));
-    assert(strstr(drawn,"Home 5G") && strstr(drawn,"5 GHz ch 36") && strstr(drawn,"WPA2") && strstr(drawn,"WPA3"));
+    assert(strstr(drawn,"Demo 5G") && strstr(drawn,"5 GHz ch 36") && strstr(drawn,"WPA2") && strstr(drawn,"WPA3"));
     assert(strstr(drawn,"2.4 GHz ch 1") && strstr(drawn,"Open") && strstr(drawn,"Other network (type its name)"));
     assert(pixels[1+188*640+602]!=0x675e && pixels[1+363*640+602]!=0x318a);
     assert(strstr(drawn,"3 networks in range") && strstr(drawn,"A Join   B Network   X Scan   Y Forget   START Update"));
-    view.wifi.state=KWM_WIFI_ONLINE;strcpy(view.wifi.ssid,"Home 5G");view.wifi.band=5;view.wifi.rssi=-48;
-    view.wifi.ip[0]=192;view.wifi.ip[1]=168;view.wifi.ip[2]=1;view.wifi.ip[3]=23;
+    view.wifi.state=KWM_WIFI_ONLINE;strcpy(view.wifi.ssid,"Demo 5G");view.wifi.band=5;view.wifi.rssi=-48;
+    view.wifi.ip[0]=198;view.wifi.ip[1]=51;view.wifi.ip[2]=100;view.wifi.ip[3]=5;
     kui_shell_set_wifi(&s,&view);render(&v);
-    assert(strstr(drawn,"Online on Home 5G as 192.168.1.23 (5 GHz, -48 dBm)") && strstr(drawn,"Joined"));
+    assert(strstr(drawn,"Online on Demo 5G as 198.51.100.5 (5 GHz, -48 dBm)") && strstr(drawn,"Joined"));
     view.wifi.state=KWM_WIFI_BAD_PASSWORD;kui_shell_set_wifi(&s,&view);render(&v);
-    assert(strstr(drawn,"Home 5G: wrong password"));
+    assert(strstr(drawn,"Demo 5G: wrong password"));
     /* A long list scrolls with the selection. */
     view.count=KUI_WIFI_NETWORKS;
     memset(view.message,'W',sizeof(view.message)-1);view.message[sizeof(view.message)-1]=0;
@@ -6023,7 +6180,7 @@ static void wifi_rendering(void) {
     /* The password keyboard, with its symbols. */
     s.wifi_selected=1;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);
     s.keyboard_layer=KUI_SHELL_KEYS_SYMBOLS;strcpy(s.keyboard,"p@ss");render(&v);
-    assert(strstr(drawn,"Password for Home 5G") && strstr(drawn,"Y Shift: symbols") && strstr(drawn,"p@ss_"));
+    assert(strstr(drawn,"Password for Demo 5G") && strstr(drawn,"Y Shift: symbols") && strstr(drawn,"p@ss_"));
     assert(strstr(drawn,"8 to 63 characters") && strstr(drawn,"#") && strstr(drawn,"DONE"));
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE);
     s.wifi_selected=kui_shell_wifi_rows(&s)-1;assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE);render(&v);
@@ -6036,10 +6193,10 @@ static void wifi_rendering(void) {
     reset(KUI_SHELL_FTP);
     struct kui_ftp_status f;
     memset(&f,0,sizeof(f));
-    f.state=KUI_FTP_READY;f.wifi=true;f.port=KUI_FTP_PORT;f.ip[0]=192;f.ip[1]=168;f.ip[2]=1;f.ip[3]=23;
-    snprintf(f.adapter,sizeof(f.adapter),"Wi-Fi: Home 5G, 5 GHz channel 36, -48 dBm");
+    f.state=KUI_FTP_READY;f.wifi=true;f.port=KUI_FTP_PORT;f.ip[0]=198;f.ip[1]=51;f.ip[2]=100;f.ip[3]=5;
+    snprintf(f.adapter,sizeof(f.adapter),"Wi-Fi: Demo 5G, 5 GHz channel 36, -48 dBm");
     v.ftp=&f;f.link=true;render(&v);
-    assert(strstr(drawn,"ftp://192.168.1.23") && strstr(drawn,"Wi-Fi: Home 5G, 5 GHz channel 36"));
+    assert(strstr(drawn,"ftp://198.51.100.5") && strstr(drawn,"Wi-Fi: Demo 5G, 5 GHz channel 36"));
     f.link=false;render(&v);
     assert(strstr(drawn,"Wi-Fi connection lost; the board is reconnecting") && !strstr(drawn,"No cable link"));
     puts("PASS shell Wi-Fi rendering: looking, no board, networks, online, scrolling, password keyboard, forget, FTP over Wi-Fi");
@@ -7811,13 +7968,13 @@ static void medium_foundations_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_BROWSER);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_BROWSER_START && s.browser.state==KUI_BROWSER_STARTING);
     assert(press(KUI_SHELL_A,true)==KUI_SHELL_NONE && press(KUI_SHELL_B,true)==KUI_SHELL_STOP);
-    struct kui_browser_status browser={.state=KUI_BROWSER_READY,.url="http://192.168.1.10:8080/",.downloads=2};
-    strcpy(browser.message,"Ready: http://192.168.1.10:8080/");
+    struct kui_browser_status browser={.state=KUI_BROWSER_READY,.url="http://198.51.100.6:8080/",.downloads=2};
+    strcpy(browser.message,"Ready: http://198.51.100.6:8080/");
     kui_shell_browser_status(&s,&browser);render(&view);
     assert(!strstr(drawn,"http://") && strstr(drawn,"Waiting for network link"));
     browser.wifi=true;kui_shell_browser_status(&s,&browser);render(&view);
     assert(!strstr(drawn,"http://") && strstr(drawn,"Reconnecting to Wi-Fi"));
-    browser.link=true;strcpy(browser.url,"http://192.168.1.22:8080/");
+    browser.link=true;strcpy(browser.url,"http://198.51.100.7:8080/");
     kui_shell_browser_status(&s,&browser);render(&view);
     const char *addr=strstr(drawn,"http://");
     assert(addr && addr==strstr(drawn,browser.url) && !strstr(addr+1,"http://") && strstr(drawn,"Downloads 2"));
@@ -7842,7 +7999,7 @@ static void medium_foundations_controls(void) {
     assert(press(KUI_SHELL_Y,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_BROWSER);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_BROWSER_START);
     kui_shell_browser_status(&s,&browser);render(&view);
-    assert(strstr(drawn,"http://192.168.1.22:8080/reports/REPORT-000001/"));
+    assert(strstr(drawn,"http://198.51.100.7:8080/reports/REPORT-000001/"));
     assert(press(KUI_SHELL_B,true)==KUI_SHELL_STOP && s.page==KUI_SHELL_BROWSER);
     browser.state=KUI_BROWSER_STOPPED;strcpy(browser.message,"Sharing stopped");
     kui_shell_browser_status(&s,&browser);render(&view);assert(!strstr(drawn,"http://") && strstr(drawn,"Sharing stopped"));
@@ -7851,7 +8008,7 @@ static void medium_foundations_controls(void) {
     render(&view);assert(strstr(drawn,"REPORT-000001/manifest.json") && strstr(drawn,"screenshot.bmp"));
     report.status.passed=false;kui_shell_problem_report_status(&s,&report);render(&view);
     assert(!strstr(drawn,"REPORT-000001") && !strstr(drawn,"screenshot.bmp"));
-    reset(KUI_SHELL_GAMES_ADVANCED);s.games_advanced_selected=7;
+    reset(KUI_SHELL_GAMES_ADVANCED);s.games_advanced_selected=KUI_GAMES_OPTION_QUERY;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES_QUERY);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.games_keyboard==1u);
     strcpy(s.keyboard,"Skies");assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE && !strcmp(s.games_query_draft.text,"Skies") && !s.games_query.text[0]);
@@ -7878,7 +8035,7 @@ static void medium_foundations_controls(void) {
     assert(kui_shell_set_games_found_rows(&s,&jumped,s.games_generation,16u,s.games_view,1u));
     assert(!kui_shell_set_games_rows(&s,&jumped,s.games_generation,16u,s.games_view));
     assert(!s.games_loading && !s.games_seek && s.games_page==2u && s.games_selected==1u);
-    reset(KUI_SHELL_GAMES_ADVANCED);s.games_listing.count=1;s.games_advanced_selected=8;
+    reset(KUI_SHELL_GAMES_ADVANCED);s.games_listing.count=1;s.games_advanced_selected=KUI_GAMES_OPTION_EDIT;
     strcpy(s.games_listing.entries[0].path,"/Games/Skies/disc.gdi");strcpy(s.games_listing.entries[0].name,"Skies");
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_EDIT_LOAD && s.page==KUI_SHELL_GAMES_EDIT && s.games_edit_loading);
     struct kui_games_library_edit edit={.alias="Skies of Arcadia",.cover_path="/Pictures/Skies.png"};
@@ -7994,13 +8151,13 @@ static void games_inline_layout_controls(void) {
     s.games_listing.filter=s.games_filter;s.games_listing.query=s.games_query;
     strcpy(s.games_group,"discset");strcpy(s.games_listing.group,s.games_group);
     struct kui_games_query query=s.games_query;
-    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=6u;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=KUI_GAMES_OPTION_LAYOUT;
     s.games_listing.entries[2].cover=true;
     unsigned generation=s.games_generation,dataset=s.games_flow_epoch;
     assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_GAMES_LAYOUT_SAVE);
     unsigned first=s.games_layout_generation;
     assert(first && s.games_layout_saving && !s.games_loading && !s.games_art_loading);
-    assert(s.page==KUI_SHELL_GAMES_ADVANCED && s.games_advanced_selected==6u);
+    assert(s.page==KUI_SHELL_GAMES_ADVANCED && s.games_advanced_selected==KUI_GAMES_OPTION_LAYOUT);
     assert(s.games_view==KUI_GAMES_VIEW_GALLERY && s.games_listing.view==KUI_GAMES_VIEW_GALLERY);
     assert(s.games_page==1u && s.games_selected==2u && s.games_filter==KUI_GAMES_FILTER_FAVORITES);
     assert(!memcmp(&query,&s.games_query,sizeof(query)) && !strcmp(s.games_path,"/Games") && !strcmp(s.games_group,"discset"));
@@ -8009,8 +8166,8 @@ static void games_inline_layout_controls(void) {
     render(&view);assert(strstr(drawn,"< Gallery >") && strstr(drawn,"LEFT/RIGHT Layout") && strstr(drawn,"Saving layout"));
     assert(press(KUI_SHELL_RIGHT,true)==KUI_SHELL_NONE && s.games_layout_generation==first);
     assert(press(KUI_SHELL_LEFT|KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.games_layout_generation==first);
-    s.games_advanced_selected=5u;
-    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.games_layout_generation==first);s.games_advanced_selected=6u;
+    s.games_advanced_selected=KUI_GAMES_OPTION_REFRESH;
+    assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_NONE && s.games_layout_generation==first);s.games_advanced_selected=KUI_GAMES_OPTION_LAYOUT;
     assert(press(KUI_SHELL_RIGHT,false)==KUI_SHELL_GAMES_LAYOUT_SAVE && s.games_view==KUI_GAMES_VIEW_FLOW);
     unsigned second=s.games_layout_generation;
     assert(second!=first && s.games_flow_ready && !s.games_flow_motion && s.games_flow_primary_page==1u && s.games_flow_selected==10u);
@@ -8029,7 +8186,7 @@ static void games_inline_layout_controls(void) {
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_INSPECT && !strcmp(s.games_selected_path,"/Games/Game10/disc.gdi"));
     /* Legacy A still opens Games and reloads; an older LR completion cannot
      * replace its newer layout or clear the foreground request. */
-    flow_fixture(32u);assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=6u;
+    flow_fixture(32u);assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=KUI_GAMES_OPTION_LAYOUT;
     assert(press(KUI_SHELL_LEFT,false)==KUI_SHELL_GAMES_LAYOUT_SAVE);first=s.games_layout_generation;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_LIST && s.page==KUI_SHELL_GAMES && s.games_view==KUI_GAMES_VIEW_FLOW);
     assert(s.games_layout_generation!=first && !s.games_layout_saving && s.games_loading);
@@ -8118,7 +8275,7 @@ static void games_flow_controls(void) {
      * Returning from options reloads and seeks the exact original filename. */
     flow_fixture(32u);now=1000u;dataset=s.games_flow_epoch;
     assert(kui_shell_set_games_flow_rows(&s,&flow_pages[1],dataset,1u));flow_down(5u,&now);
-    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=8u;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=KUI_GAMES_OPTION_EDIT;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_EDIT_LOAD);
     struct kui_games_library_edit edit={.alias="New visible title"};
     kui_shell_set_games_edit(&s,s.games_edit_generation,s.games_edit_path,&edit,true,"Loaded");
@@ -8131,14 +8288,14 @@ static void games_flow_controls(void) {
     strcpy(flow_pages[0].entries[5].title,"New visible title");
     assert(kui_shell_set_games_found_rows(&s,&flow_pages[0],s.games_generation,0u,KUI_GAMES_VIEW_FLOW,5u));
     assert(!s.games_rows_stale && s.games_selected==5u && !strcmp(s.games_listing.entries[5].title,"New visible title"));
-    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=8u;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=KUI_GAMES_OPTION_EDIT;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_EDIT_LOAD);
     kui_shell_set_games_edit(&s,s.games_edit_generation,s.games_edit_path,&edit,true,"Loaded");s.games_edit_selected=3u;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_EDIT_SAVE);dataset=s.games_flow_epoch;
     kui_shell_set_games_edit(&s,s.games_edit_generation,s.games_edit_path,&edit,false,"Save failed");
     assert(!s.games_rows_stale && s.games_flow_epoch==dataset);
     assert(press(KUI_SHELL_B,false)==KUI_SHELL_NONE && press(KUI_SHELL_B,false)==KUI_SHELL_NONE && s.page==KUI_SHELL_GAMES);
-    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=9u;
+    assert(press(KUI_SHELL_START,false)==KUI_SHELL_NONE);s.games_advanced_selected=KUI_GAMES_OPTION_IDENTITY;
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_NONE && s.confirm_games_identity);
     assert(press(KUI_SHELL_A,false)==KUI_SHELL_GAMES_IDENTITY_VERIFY && s.games_identity_pending && s.games_edit_loading);
     kui_shell_set_games_edit(&s,s.games_edit_generation-1u,s.games_edit_path,&edit,true,"Stale identity");
@@ -8255,7 +8412,7 @@ int main(int argc,char **argv) {
     vmu_copy_all_controls();vmu_import_controls();vmu_bulk_import_rendering();
     vmu_collection_copy_controls();vmu_collection_controls();vmu_collection_rendering();
     games_screenshot_controls();
-    games_remembered_selection(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
+    games_remembered_selection(); games_disc_group_controls(); games_activity_controls(); games_controls(); games_background_titles(); games_views(); games_media_controls(); games_media_retry_controls(); games_media_report_controls(); games_navigation_steps(); games_folder_changes(); games_async_publication(); games_retail_controls(); games_armada_ce_music_controls(); games_bam4_ce_music_controls(); games_cdda_compatibility_status(); games_launch_options_controls(); games_cd_controls(); games_saved_launch_controls(); games_patch_controls(); games_image_defaults_controls(); games_zso_controls(); games_codec_controls(); games_check_baseline_controls(); games_variant_controls();
     if(argc==2 && !strcmp(argv[1],"--games-controls")) { puts("PASS Games navigation and launch controls"); return 0; }
     selection_text_rendering();games_rendering(); games_native_reader_choices(); games_cdda_reader_options(); games_new_reader_defaults(); games_patch_rendering(); games_zso_rendering(); games_selected_art_rendering(); games_hover_focus_navigation(); games_hover_preview_rendering(); games_variant_rendering();
     if(argc==2 && !strcmp(argv[1],"--games")) { puts("PASS Games navigation, launch eligibility and rendering"); return 0; }

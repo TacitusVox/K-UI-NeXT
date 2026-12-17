@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ("src/dreamcast/main.c", "src/apps/games.c", "src/apps/games_library.c", "src/apps/games_storage.c",
            "src/apps/games_identity.c", "src/apps/games_covers.c", "src/core/game_image.c",
            "src/core/game_metadata.c", "src/core/japanese_text.c", "src/core/games_group.c", "src/core/hash.c")
-ENTRIES = ("kui_games_library_scan", "kui_games_scan_reviewed", "kui_games_library_rows_query",
+ENTRIES = ("kui_games_library_scan", "kui_games_library_refresh", "kui_games_scan_reviewed", "kui_games_library_rows_query",
            "kui_games_library_find_query", "kui_games_library_jump_query", "kui_games_library_verify_identity")
 WORKER = "src/dreamcast/main.c:worker"
 WALK = "src/apps/games_covers.c:walk"
@@ -145,7 +145,8 @@ def analyze(graph, budget=65536, scan_depth=4):
 
     for entry in ENTRIES:
         require(entry in frames and reaches(WORKER, entry), "Required worker entry/edge missing: " + entry)
-    for start, end in (("kui_games_library_scan", "kui_games_identity_group"),
+    for start, end in (("kui_games_library_refresh", "kui_games_library_scan"),
+                       ("kui_games_library_scan", "kui_games_identity_group"),
                        ("kui_games_library_scan", "kui_games_list_rows"),
                        ("kui_games_library_scan", "kui_games_prefetch_titles"),
                        ("kui_games_scan_reviewed", "kui_game_image_open_named_codec"),

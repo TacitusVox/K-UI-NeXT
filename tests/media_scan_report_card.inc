@@ -48,6 +48,14 @@ static void media_scan_report_card(void) {
     }
     assert(kui_media_report_finish(writer,"Completed",true) && kui_media_report_saved());
     assert(kui_games_storage_release());
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FIL f;
+    UINT bytes;
+    char header[145]={0};
+    assert(f_open(&f,final,FA_READ)==FR_OK && f_read(&f,header,144,&bytes)==FR_OK && bytes==144);
+    assert(f_close(&f)==FR_OK && kui_games_storage_release());
+    assert(header[143]=='\n' && strstr(header," | Artwork Manual Preview | Build ") && strstr(header,"ms"));
+    puts("PASS build and elapsed time in fixed v1 scan header");
     unsigned cursor=0,previous=0;
     for(unsigned first=0;first<49;first+=4) {
         report_check_page(cursor,first,49,"Completed",&page);

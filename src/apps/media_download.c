@@ -4,6 +4,8 @@
 #include "kui/artwork_validators.h"
 #include "kui/internet_cover.h"
 #include "kui/internet_extra.h"
+#include "kui/hash.h"
+#include "manual_route.h"
 #include "kui/internet_preview.h"
 #include "kui/preview_prefix.h"
 #include "kui/compact_cover.h"
@@ -16,8 +18,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define MEDIA_DIR "0:/KUI/media"
+#define GUIDE_DIR "0:/KUI/assets/guides/"
 /* Owned exclusively by the Games storage worker. A retry reclaims its staging files. */
 #define MEDIA_TEMP MEDIA_DIR "/fetch.tmp"
 #define VIDEO_TEMP MEDIA_DIR "/video.tmp"
@@ -94,13 +98,24 @@ static bool upgraded_preview_path(const char *path, char out[KUI_GAMES_FILE_CAP]
     out[len-1] = '2';
     return true;
 }
-FRESULT kui_media_open_preview(FIL *file, const char *path) {
+FRESULT kui_media_open_preview(FIL *file, const char *path, struct kui_media_index *index) {
     char upgraded[KUI_GAMES_FILE_CAP];
-    if(upgraded_preview_path(path, upgraded)) {
-        FRESULT r = f_open(file, upgraded, FA_READ);
-        if(r != FR_NO_FILE && r != FR_NO_PATH) return r;
+    bool damaged = false;
+    bool upgrade = upgraded_preview_path(path, upgraded);
+    for(;;) {
+        FRESULT r = f_open(file, upgrade ? upgraded : path, FA_READ);
+        if(r == FR_OK) {
+            enum kui_preview_index_result status = kui_preview_index(file, index);
+            if(status == KUI_PREVIEW_INDEX_OK && (!upgrade || index->version == 2))
+                return FR_OK;
+            if(f_close(file) != FR_OK || status == KUI_PREVIEW_INDEX_IO_ERROR) return FR_DISK_ERR;
+            /* A malformed upgrade must not hide a playable original. Keep
+             * both files. A card read failure is never treated as a miss. */
+            damaged = true;
+        } else if(r != FR_NO_FILE && r != FR_NO_PATH) return r;
+        if(!upgrade) return damaged ? FR_INVALID_OBJECT : r;
+        upgrade = false;
     }
-    return f_open(file, path, FA_READ);
 }
 static bool ensure_dir(const char *path) {
     FILINFO info;
@@ -129,10 +144,14 @@ static bool write_data(void *ctx, const void *data, size_t size) {
     UINT n = (UINT)size, actual = 0;
     return n == size && f_write(file,data,n,&actual) == FR_OK && actual == n;
 }
-enum cache_status { CACHE_FOUND, CACHE_MISSING, CACHE_INVALID_PREVIEW, CACHE_ERROR };
+enum cache_status { CACHE_FOUND, CACHE_MISSING, CACHE_INVALID_PREVIEW, CACHE_INVALID_GUIDE, CACHE_ERROR };
 static enum cache_status cached(const char *path, enum kui_media_kind kind, bool pdf, unsigned *version) {
     FIL file;
+    /* Directory sectors are useful across thousands of path lookups.
+     * The container checks below always read the actual file. */
+    kui_games_storage_lookup_begin();
     FRESULT r = f_open(&file,path,FA_READ);
+    kui_games_storage_lookup_end();
     if(r == FR_NO_FILE || r == FR_NO_PATH) return CACHE_MISSING;
     if(r != FR_OK) return CACHE_ERROR;
     enum cache_status result = CACHE_ERROR;
@@ -144,7 +163,36 @@ static enum cache_status cached(const char *path, enum kui_media_kind kind, bool
             result = CACHE_FOUND;
         } else if(status == KUI_PREVIEW_INDEX_INVALID) result = CACHE_INVALID_PREVIEW;
     } else if(pdf ? valid_pdf(&file) : kui_media_container_index(&file,true,&index)) result = CACHE_FOUND;
+    else if(!f_error(&file) && !strncmp(path,GUIDE_DIR,sizeof(GUIDE_DIR)-1)) result = CACHE_INVALID_GUIDE;
     return f_close(&file) == FR_OK ? result : CACHE_ERROR;
+}
+
+/* The guide pack is separate from the manual cache. A later catalogue
+ * addition, owner manual or imported book always wins. Opening a guide
+ * never mounts a network session and does not require a previous scan. */
+static enum cache_status quick_guide(const struct kui_games_disc_identity *id,
+        char out[KUI_GAMES_FILE_CAP]) {
+    static const uint32_t guides[] = {
+#include "quick_guides.inc"
+    };
+    uint32_t key=kui_media_release_key(kui_internet_cover_name(id));
+    for(unsigned i=0;i<sizeof(guides)/sizeof(*guides);i++) if(guides[i]==key) {
+        snprintf(out,KUI_GAMES_FILE_CAP,GUIDE_DIR "%08lx.kdm",(unsigned long)key);
+        return cached(out,KUI_MEDIA_MANUAL,false,NULL);
+    }
+    return CACHE_MISSING;
+}
+
+bool kui_media_guide_fallback(const struct kui_games_entry *entry,const char *manual,
+        char out[KUI_GAMES_FILE_CAP],kui_log_fn log,kui_cancel_fn cancel) {
+    if(!entry || !manual || !out || entry->media_disc1_key[0] || stopped(cancel) ||
+       kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) return false;
+    FILINFO info;
+    FRESULT r=f_stat(manual,&info);
+    if(r!=FR_NO_FILE && r!=FR_NO_PATH) return false;
+    struct kui_games_disc_identity id;
+    return kui_games_media_identity(entry->path,&id,log,cancel)==KUI_GAMES_IDENTITY_FOUND &&
+        !stopped(cancel) && quick_guide(&id,out)==CACHE_FOUND;
 }
 
 /* Explicit scans can adopt a valid pre-existing Disc 2/3 cache with a metadata
@@ -156,17 +204,25 @@ static enum cache_status cached_for_set(const struct kui_games_entry *entry, con
     const char *suffix = strrchr(path,'.');
     if(!suffix) return CACHE_ERROR;
     char member[KUI_GAMES_FILE_CAP], local[KUI_GAMES_FILE_CAP];
+    enum cache_status fallback = CACHE_MISSING;
     for(unsigned i=0;kui_games_library_media_member(entry,i,member);++i) {
         if(!kui_games_media_path(member,MEDIA_DIR,suffix+1,local,sizeof(local))) return CACHE_ERROR;
         if(!strcmp(local,path)) continue;
         result = cached(local,kind,pdf,version);
-        /* An old preview stays at its original selector until its replacement
-         * is durable, even when the first scan was started on another disc. */
-        if(result == CACHE_FOUND && !(kind==KUI_MEDIA_PREVIEW && version && *version==1) &&
-           f_rename(local,path) != FR_OK) return CACHE_ERROR;
+        /* Do not let an old or malformed member hide a current clip on
+         * another disc. Leave it in place until a replacement is durable. */
+        if(result == CACHE_INVALID_PREVIEW) {
+            if(fallback == CACHE_MISSING) fallback = result;
+            continue;
+        }
+        if(result == CACHE_FOUND && kind == KUI_MEDIA_PREVIEW && version && *version == 1) {
+            fallback = CACHE_FOUND;
+            continue;
+        }
+        if(result == CACHE_FOUND && f_rename(local,path) != FR_OK) return CACHE_ERROR;
         if(result != CACHE_MISSING) return result;
     }
-    return CACHE_MISSING;
+    return fallback;
 }
 
 static bool complete_preview(const char *path,const uint32_t *expected,kui_cancel_fn cancel) {
@@ -231,9 +287,18 @@ static enum kui_media_result finish_preview(struct kui_media_game *game,const ch
 
 struct transfer {
     struct kui_internet *session;
+    struct kui_http_page_link *link;
     const struct kui_games_disc_identity *id;
     enum kui_media_reason reason;
     bool provider_responded;
+    unsigned failed_page,page_retries;
+    struct kui_http_page_stats stats;
+    kui_media_attempt_fn attempt;
+    uint32_t manual_crc;
+    char checkpoint[40];
+    unsigned resumed;
+    bool keep_prefix;
+    bool idle_timeout;
     kui_media_progress_fn progress;
     void *ctx;
     kui_cancel_fn cancel;
@@ -242,6 +307,7 @@ struct transfer {
 };
 static enum kui_media_result media_result(struct transfer *t,enum kui_http_result r) {
     t->reason=KUI_MEDIA_REASON_NONE;
+    t->idle_timeout=r==KUI_HTTP_IDLE_TIMEOUT;
     /* Keep the first reply across alternate URLs and multi-page manuals. */
     if(r==KUI_HTTP_OK || r==KUI_HTTP_MISSING || r==KUI_HTTP_TOO_LARGE || r==KUI_HTTP_LIMITED)
         t->provider_responded=true;
@@ -250,6 +316,11 @@ static enum kui_media_result media_result(struct transfer *t,enum kui_http_resul
     case KUI_HTTP_LIMITED:   return KUI_MEDIA_LIMITED;
     case KUI_HTTP_TOO_LARGE: t->reason=KUI_MEDIA_REASON_TOO_LARGE; return KUI_MEDIA_MISSING;
     case KUI_HTTP_MISSING:   t->reason=KUI_MEDIA_REASON_PROVIDER_MISSING; return KUI_MEDIA_MISSING;
+    /* A host returning 5xx is unavailable too. Preserve the actual HTTP
+     * status in the report and count consecutive outages against the existing
+     * batch limit, including when both artwork sites fail. */
+    case KUI_HTTP_IDLE_TIMEOUT:
+    case KUI_HTTP_SERVER_ERROR:
     case KUI_HTTP_CONNECT_FAILED: return KUI_MEDIA_CONNECT_FAILED;
     case KUI_HTTP_STOPPED:   return KUI_MEDIA_STOPPED;
     default:                 return KUI_MEDIA_ERROR;
@@ -296,7 +367,216 @@ static enum kui_media_result get_cover(struct transfer *t,FIL *file,bool small,
 static void le32(uint8_t *dst, uint32_t value) {
     for(unsigned i = 0; i < 4; ++i) dst[i] = (uint8_t)(value >> (8*i));
 }
-static enum kui_media_result fetch_pages(struct transfer *t, FIL *file, unsigned count) {
+/* Leave the SD bus idle while an ordinary page arrives. One scratch
+ * allocation per book, independent of the number of pages. If RAM is tight
+ * or a page exceeds the buffer, retain bounded streaming to fetch.tmp. */
+#define PAGE_BUFFER_BYTES (96u * 1024u)
+struct page_sink {
+    FIL *file;
+    uint8_t *buffer;
+    size_t held, bytes;
+    uint8_t first[2], last[2];
+    uint32_t crc;
+    kui_cancel_fn cancel;
+};
+static bool flush_page(struct page_sink *sink) {
+    size_t pos=0;
+    while(pos<sink->held) {
+        size_t n=sink->held-pos;
+        if(n>16384u) n=16384u;
+        if(stopped(sink->cancel) || !write_data(sink->file,sink->buffer+pos,n)) return false;
+        pos+=n;
+    }
+    sink->held=0;
+    return true;
+}
+static bool receive_page(void *ctx,const void *data,size_t size) {
+    struct page_sink *sink=ctx;
+    if(stopped(sink->cancel)) return false;
+    if(!size) return true;
+    /* The first and last JPEG markers can straddle HTTP chunks or SD
+     * flushes. Retain just those bytes for the page server check. */
+    const uint8_t *p=data;
+    for(size_t i=0;i<size && sink->bytes+i<2;++i) sink->first[sink->bytes+i]=p[i];
+    sink->last[0]=size>1?p[size-2]:sink->last[1];
+    sink->last[1]=p[size-1];
+    sink->bytes+=size;
+    sink->crc=kui_crc32_capture(sink->crc,data,size);
+    if(!sink->buffer) return write_data(sink->file,data,size);
+    if(size>PAGE_BUFFER_BYTES-sink->held && !flush_page(sink)) return false;
+    if(size>PAGE_BUFFER_BYTES) return write_data(sink->file,data,size);
+    memcpy(sink->buffer+sink->held,data,size);
+    sink->held+=size;
+    return true;
+}
+static void page_status(void *ctx,enum kui_http_page_phase phase,unsigned seconds) {
+    struct transfer *t=ctx;
+    enum kui_media_phase event=phase==KUI_HTTP_PAGE_CONNECT?KUI_MEDIA_PAGE_CONNECT:
+                               phase==KUI_HTTP_PAGE_WAIT?KUI_MEDIA_PAGE_WAIT:KUI_MEDIA_PAGE_RECEIVE;
+    if(t->progress) t->progress(t->ctx,event,seconds,0);
+}
+static enum kui_media_result get_page(struct transfer *t,FIL *file,uint32_t limit,uint8_t *buffer,
+                                      bool direct,bool retryable) {
+    struct page_sink sink={.file=file,.buffer=buffer,.crc=t->manual_crc,.cancel=t->cancel};
+    memset(&t->stats,0,sizeof(t->stats));
+    struct kui_http_page page={.direct=direct,.retryable=retryable,.status=page_status,.link=&t->link,
+        .stats=&t->stats,
+        .final_url=t->url,.capacity=sizeof(t->url)};
+    enum kui_http_result response=kui_internet_get_manual_page(t->session,t->url,
+        limit,receive_page,&sink,received,t,&page);
+    if(t->attempt && t->stats.host[0]) {
+        t->stats.retries+=t->page_retries;
+        t->attempt(t->ctx,t->id->product,t->failed_page,&t->stats,response);
+    }
+    enum kui_media_result result=media_result(t,response);
+    if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    if(result==KUI_MEDIA_CONNECT_FAILED && !t->idle_timeout && sink.held) return KUI_MEDIA_ERROR;
+    if(result!=KUI_MEDIA_INSTALLED) return result;
+    /* A redirected mirror must still name the exact book and page. */
+    if(direct && t->page_retries &&
+       !kui_manual_route_match(t->url,kui_internet_manual_item(t->id),t->failed_page-1))
+        return unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
+    /* Keep a verified route across buffer flushes. Preserve the low-memory
+     * fallback and the full KDM validation of every page before install. */
+    if(!buffer) t->url[0]=0;
+    else if(sink.bytes<16 || sink.first[0]!=0xff || sink.first[1]!=0xd8 ||
+            sink.last[0]!=0xff || sink.last[1]!=0xd9) {
+        t->url[0]=0;
+        if(direct) return unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
+    }
+    if(!flush_page(&sink)) return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+    t->manual_crc=sink.crc;
+    return KUI_MEDIA_INSTALLED;
+}
+/* Retain a prefix only at a recoverable stop. KPR1 uses the full KDM
+ * table so offsets do not move, stores the completed count at 6, and
+ * appends the exact catalogue item (zero padded) and CRC of payload,
+ * header and item. The filename is a lookup hint, never proof of identity.
+ * No extra writes while a normal book downloads. */
+#define PREFIX_LIMIT (4u * 1024u * 1024u)
+#define PREFIX_ITEM 64u
+#define PREFIX_TRAILER (PREFIX_ITEM + 4u)
+static uint32_t prefix_u32(const uint8_t *p) {
+    return p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
+}
+static bool read_prefix_bytes(FIL *f,void *dst,UINT n) {
+    UINT got;
+    return f_read(f,dst,n,&got)==FR_OK && got==n;
+}
+static enum kui_media_result restore_prefix(struct transfer *t,FIL *in,FIL *out,
+        const char *item,unsigned count,uint8_t *table,uint8_t *buffer) {
+    unsigned head=8+4*(count+1);
+    if(f_size(in)>PREFIX_LIMIT || f_size(in)<=head+PREFIX_TRAILER) return KUI_MEDIA_MISSING;
+    uint32_t end=(uint32_t)f_size(in)-PREFIX_TRAILER;
+    uint8_t trailer[PREFIX_TRAILER],expected[PREFIX_ITEM]={0};
+    memcpy(expected,item,strlen(item));
+    if(!read_prefix_bytes(in,table,head) || f_lseek(in,end)!=FR_OK ||
+       !read_prefix_bytes(in,trailer,sizeof(trailer))) return KUI_MEDIA_ERROR;
+    unsigned pages=table[6];
+    if(memcmp(table,"KPR1",4) || (table[4]+256u*table[5])!=count || !pages ||
+       pages>=count || table[7] || memcmp(expected,trailer,PREFIX_ITEM) ||
+       prefix_u32(table+8)!=head || prefix_u32(table+8+pages*4)!=end)
+        return KUI_MEDIA_MISSING;
+    uint32_t pos=head;
+    for(unsigned i=0;i<pages;i++) {
+        uint32_t next=prefix_u32(table+12+i*4);
+        if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        if(next<=pos || next>end || next-pos>KUI_MANUAL_PAGE_BYTES_MAX ||
+           !kui_manual_check_page(in,pos,next,t->cancel))
+            return f_error(in)?KUI_MEDIA_ERROR:stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_MISSING;
+        pos=next;
+    }
+    if(f_lseek(in,head)!=FR_OK) return KUI_MEDIA_ERROR;
+    uint32_t crc=0;
+    for(pos=head;pos<end;) {
+        if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        UINT n=end-pos>16384u?16384u:end-pos;
+        if(!read_prefix_bytes(in,buffer,n) || !write_data(out,buffer,n)) return KUI_MEDIA_ERROR;
+        crc=kui_crc32_capture(crc,buffer,n);
+        pos+=n;
+    }
+    if(kui_crc32_capture(kui_crc32_capture(crc,table,head),trailer,PREFIX_ITEM)!=
+       prefix_u32(trailer+PREFIX_ITEM)) {
+        if(f_lseek(out,head)!=FR_OK || f_truncate(out)!=FR_OK || f_size(out)!=head)
+            return KUI_MEDIA_ERROR;
+        return KUI_MEDIA_MISSING;
+    }
+    t->resumed=pages;
+    t->manual_crc=crc;
+    return KUI_MEDIA_EXISTING;
+}
+static enum kui_media_result resume_book(struct transfer *t,FIL *file,const char *item,
+        unsigned count,uint8_t *table,uint8_t *buffer) {
+    if(!item || !*item || strlen(item)>=PREFIX_ITEM || !buffer || count<2) return KUI_MEDIA_MISSING;
+    snprintf(t->checkpoint,sizeof(t->checkpoint),MEDIA_DIR "/p%08lx.kpr",
+        (unsigned long)kui_crc32_capture(0,item,strlen(item)));
+    FIL in;
+    FRESULT r=f_open(&in,t->checkpoint,FA_READ);
+    if(r==FR_NO_FILE || r==FR_NO_PATH) return KUI_MEDIA_MISSING;
+    if(r!=FR_OK) return KUI_MEDIA_ERROR;
+    enum kui_media_result result=restore_prefix(t,&in,file,item,count,table,buffer);
+    if(f_close(&in)!=FR_OK) return KUI_MEDIA_ERROR;
+    if(result==KUI_MEDIA_MISSING) {
+        /* An unknown or damaged file is never replaced or used as a
+         * prefix. All real offsets are regenerated by the page loop. */
+        t->checkpoint[0]=0;
+        memset(table,0,8+4*(count+1));
+    }
+    return result;
+}
+static enum kui_media_result save_prefix(struct transfer *t,FIL *file,const char *item,
+        unsigned count,unsigned pages,uint8_t *table,uint32_t end,enum kui_media_result result) {
+    /* A known page can also be temporarily missing at the public URL.
+     * Only keep the completed pages before it. Do not cache bad assets. */
+    bool missing=result==KUI_MEDIA_MISSING && t->reason==KUI_MEDIA_REASON_PROVIDER_MISSING;
+    if(!t->checkpoint[0] || pages<=t->resumed || pages>=count ||
+       end>PREFIX_LIMIT-PREFIX_TRAILER || (!missing && result!=KUI_MEDIA_CONNECT_FAILED &&
+       result!=KUI_MEDIA_STOPPED && result!=KUI_MEDIA_LIMITED)) return result;
+    if(f_error(file) || f_size(file)<end || f_lseek(file,end)!=FR_OK ||
+       (f_size(file)>end && f_truncate(file)!=FR_OK) || f_size(file)!=end) return KUI_MEDIA_ERROR;
+    unsigned head=8+4*(count+1);
+    memcpy(table,"KPR1",4);
+    table[6]=(uint8_t)pages;
+    le32(table+8+4*pages,end);
+    uint8_t trailer[PREFIX_TRAILER]={0};
+    memcpy(trailer,item,strlen(item));
+    uint32_t crc=kui_crc32_capture(t->manual_crc,table,head);
+    le32(trailer+PREFIX_ITEM,kui_crc32_capture(crc,trailer,PREFIX_ITEM));
+    if(!write_data(file,trailer,sizeof(trailer)) || f_lseek(file,0)!=FR_OK ||
+       !write_data(file,table,head) || f_sync(file)!=FR_OK) return KUI_MEDIA_ERROR;
+    t->keep_prefix=true;
+    return result;
+}
+struct page_servers {
+    char json[192];
+    size_t bytes;
+    bool checked;
+};
+static bool receive_servers(void *ctx,const void *data,size_t size) {
+    struct page_servers *servers=ctx;
+    if(size>sizeof(servers->json)-servers->bytes) return false;
+    memcpy(servers->json+servers->bytes,data,size);
+    servers->bytes+=size;
+    return true;
+}
+
+/* Ask for the exact book's available nodes only after a page stalls.
+ * Keep the answer for this book. No extra request on an ordinary scan. */
+static enum kui_http_result page_servers(struct transfer *t,struct page_servers *servers,const char *item) {
+    if(servers->checked) return KUI_HTTP_OK;
+    servers->checked=true;
+    char name[128],final[sizeof(name)];
+    int len=snprintf(name,sizeof(name),"https://archive.org/metadata/%s/workable_servers",item);
+    if(len<0 || (size_t)len>=sizeof(name)) return KUI_HTTP_OK;
+    struct kui_http_page info={.direct=true,.retryable=true,.status=page_status,
+        .final_url=final,.capacity=sizeof(final)};
+    enum kui_http_result r=kui_internet_get_manual_page(t->session,name,sizeof(servers->json),
+        receive_servers,servers,NULL,t,&info);
+    if(r!=KUI_HTTP_OK || strcmp(name,final)) servers->bytes=0;
+    return r;
+}
+
+static enum kui_media_result receive_book(struct transfer *t,FIL *file,unsigned count,uint8_t *buffer) {
     if(!count || count > KUI_MANUAL_PAGES_MAX) return unavailable(t,KUI_MEDIA_REASON_TOO_LARGE);
     /* Save a contiguous JPEG per page and a small seek table, exactly the format
      * used by the local manual viewer. No page bitmap is needed during a scan. */
@@ -305,25 +585,209 @@ static enum kui_media_result fetch_pages(struct transfer *t, FIL *file, unsigned
     header[5] = (uint8_t)(count >> 8);
     size_t header_bytes = 8 + 4 * (count + 1);
     if(!write_data(file,header,header_bytes)) return KUI_MEDIA_ERROR;
-    for(unsigned i = 0; i < count; ++i) {
-        if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
-        if(!kui_internet_manual_page_url(t->id,i,t->url,sizeof(t->url))) return unavailable(t,KUI_MEDIA_REASON_NOT_LISTED);
+    unsigned retries=0;
+    struct page_servers servers={0};
+    char prefix[320]={0};
+    const char *item=kui_internet_manual_item(t->id);
+    enum kui_media_result previous=resume_book(t,file,item,count,header,buffer);
+    if(previous==KUI_MEDIA_ERROR || previous==KUI_MEDIA_STOPPED) return previous;
+    memcpy(header,"KDM1",4);
+    le32(header+4,count);
+    bool bypass=false;
+    for(unsigned i = t->resumed; i < count; ++i) {
+        if(stopped(t->cancel))
+            return save_prefix(t,file,item,count,i,header,(uint32_t)f_tell(file),KUI_MEDIA_STOPPED);
+        t->failed_page=i+1;
+        t->page_retries=0;
+        bool direct=!bypass && retries<3 && prefix[0] &&
+                    kui_manual_route_url(prefix,i,t->url,sizeof(t->url));
+        if(!direct && !kui_internet_manual_page_url(t->id,i,t->url,sizeof(t->url)))
+            return unavailable(t,KUI_MEDIA_REASON_NOT_LISTED);
         uint32_t begin = (uint32_t)f_tell(file);
         le32(header+8+i*4,begin);
         uint32_t limit = KUI_MANUAL_BYTES_MAX-begin;
         if(limit > KUI_MANUAL_PAGE_BYTES_MAX) limit = KUI_MANUAL_PAGE_BYTES_MAX;
         if(!limit) return unavailable(t,KUI_MEDIA_REASON_TOO_LARGE);
         if(t->log) t->log("Manual: fetching page %u of %u",i+1,count);
-        if(t->progress) t->progress(t->ctx,KUI_MEDIA_MANUAL_PAGE,i+1,count);
-        enum kui_media_result result = get(t,limit,file);
-        if(result != KUI_MEDIA_INSTALLED) return result;
+        if(t->progress) t->progress(t->ctx,i && i==t->resumed ?
+            KUI_MEDIA_MANUAL_RESUME:KUI_MEDIA_MANUAL_PAGE,i+1,count);
+        enum kui_media_result result=get_page(t,file,limit,buffer,direct,retries<3);
+        /* One sibling attempt on a stall, always reserving room for the
+         * public route. The three retries are shared across the book. */
+        while(retries<3) {
+            bool stale=direct && (result==KUI_MEDIA_CONNECT_FAILED || result==KUI_MEDIA_MISSING);
+            if(!stale && !(result==KUI_MEDIA_CONNECT_FAILED && (t->idle_timeout || !retries))) break;
+            if(stopped(t->cancel)) return save_prefix(t,file,item,count,i,header,begin,KUI_MEDIA_STOPPED);
+            if(f_error(file)) return KUI_MEDIA_ERROR;
+            if(f_tell(file)!=begin && ((!t->idle_timeout && !stale) || f_lseek(file,begin)!=FR_OK ||
+               f_truncate(file)!=FR_OK || f_size(file)!=begin || f_tell(file)!=begin))
+                return KUI_MEDIA_ERROR;
+            if(t->progress) t->progress(t->ctx,KUI_MEDIA_MANUAL_RETRY,i+1,count);
+            bool alternate=false;
+            if(t->idle_timeout && !t->page_retries && retries<2 &&
+               kui_manual_route_learn(prefix,sizeof(prefix),item,i,t->url)) {
+                enum kui_http_result info=page_servers(t,&servers,item);
+                if(info==KUI_HTTP_STOPPED || stopped(t->cancel))
+                    return save_prefix(t,file,item,count,i,header,begin,KUI_MEDIA_STOPPED);
+                if(info==KUI_HTTP_LIMITED)
+                    return save_prefix(t,file,item,count,i,header,begin,KUI_MEDIA_LIMITED);
+                if(info==KUI_HTTP_ERROR) return KUI_MEDIA_ERROR;
+                alternate=kui_manual_route_alternate(prefix,item,servers.json,servers.bytes) &&
+                          kui_manual_route_url(prefix,i,t->url,sizeof(t->url));
+            }
+            if(!alternate) {
+                if(stale) bypass=true;
+                if(!kui_internet_manual_page_url(t->id,i,t->url,sizeof(t->url)))
+                    return unavailable(t,KUI_MEDIA_REASON_NOT_LISTED);
+            }
+            ++retries;
+            ++t->page_retries;
+            if(t->log) t->log("Manual: retrying page %u of %u via %s",i+1,count,
+                              alternate?"alternate server":"original URL");
+            direct=alternate;
+            result=get_page(t,file,limit,buffer,direct,direct);
+            if(!alternate) break;
+        }
+        if(result==KUI_MEDIA_CONNECT_FAILED && ((!t->idle_timeout && f_tell(file)!=begin) || f_error(file)))
+            return KUI_MEDIA_ERROR;
+        if(result != KUI_MEDIA_INSTALLED)
+            return save_prefix(t,file,item,count,i,header,begin,result);
         if(f_tell(file) <= begin || f_tell(file)-begin > limit) return KUI_MEDIA_ERROR;
+        if(!bypass && item && i+1<count) {
+            bool learned=kui_manual_route_learn(prefix,sizeof(prefix),item,i,t->url);
+            if(learned && !direct && t->log) t->log("Manual: using verified page server for this book");
+        }
     }
+    t->failed_page=0;
     le32(header+8+count*4,(uint32_t)f_tell(file));
     if(f_lseek(file,0) != FR_OK || !write_data(file,header,header_bytes)) return KUI_MEDIA_ERROR;
-    return kui_manual_check_pages(file,t->cancel) ? KUI_MEDIA_INSTALLED :
-           stopped(t->cancel) ? KUI_MEDIA_STOPPED : unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
+    /* The offset table is finalized last. Use the same order on copy. */
+    t->manual_crc=kui_crc32_capture(t->manual_crc,header,header_bytes);
+    if(kui_manual_check_pages(file,t->cancel)) return KUI_MEDIA_INSTALLED;
+    if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    if(f_error(file)) return KUI_MEDIA_ERROR;
+    return unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
 }
+
+static enum kui_media_result fetch_pages(struct transfer *t,FIL *file,unsigned count) {
+    uint8_t *buffer=malloc(PAGE_BUFFER_BYTES);
+    enum kui_media_result result=receive_book(t,file,count,buffer);
+    if(!kui_internet_page_close(&t->link)) result=KUI_MEDIA_ERROR;
+    free(buffer);
+    return result;
+}
+
+/* Each spread in this specific PDF is a single upright baseline JPEG.
+ * Stream those bytes directly into the staged KDM. The entire response,
+ * including skipped PDF structure, must match before we publish anything. */
+static const struct { uint32_t start, size; } monaco_pages[] = {
+    {5272,207107},    {212591,168336},  {381139,204843},  {586194,222399},
+    {808805,240184},  {1049201,215795}, {1265208,248972}, {1514392,256744},
+    {1771348,273597}, {2045157,219048}, {2264417,206708}, {2471337,193128},
+    {2664677,283086}, {2947975,218084}
+};
+enum { MONACO_PAGES=sizeof(monaco_pages)/sizeof(monaco_pages[0]), MONACO_BYTES=3169673 };
+struct monaco_sink {
+    struct page_sink output;
+    struct kui_sha256 hash;
+    unsigned page;
+    uint32_t offset;
+};
+static bool receive_monaco(void *ctx,const void *data,size_t size) {
+    struct monaco_sink *sink=ctx;
+    if(size>MONACO_BYTES-sink->offset || stopped(sink->output.cancel)) return false;
+    kui_sha256_update(&sink->hash,data,size);
+    uint32_t end=sink->offset+(uint32_t)size;
+    while(sink->page<MONACO_PAGES) {
+        uint32_t start=monaco_pages[sink->page].start;
+        uint32_t stop=start+monaco_pages[sink->page].size;
+        if(start>=end) break;
+        uint32_t first=start>sink->offset?start:sink->offset;
+        uint32_t last=stop<end?stop:end;
+        if(!receive_page(&sink->output,(const uint8_t *)data+(first-sink->offset),last-first))
+            return false;
+        if(stop>end) break;
+        ++sink->page;
+    }
+    sink->offset=end;
+    return true;
+}
+static enum kui_media_result fetch_monaco(struct transfer *t,FIL *file) {
+    static const uint8_t expected[32]={
+        0xb4,0xff,0x90,0xcc,0xac,0xad,0xa3,0x2f,0xb0,0xf1,0x7b,0xee,0xc5,0xd5,0xf9,0x41,
+        0xe3,0xfb,0x60,0xa7,0x30,0x04,0x61,0x38,0xb8,0x90,0x3d,0x25,0x87,0x58,0x36,0x8b
+    };
+    uint8_t header[8+4*(MONACO_PAGES+1)]={'K','D','M','1',MONACO_PAGES};
+    uint32_t bytes=sizeof(header);
+    for(unsigned i=0;i<MONACO_PAGES;i++) {
+        le32(header+8+4*i,bytes);
+        bytes+=monaco_pages[i].size;
+    }
+    le32(header+8+4*MONACO_PAGES,bytes);
+    if(!write_data(file,header,sizeof(header))) return KUI_MEDIA_ERROR;
+    struct monaco_sink sink={.output={.file=file,.cancel=t->cancel,.buffer=malloc(PAGE_BUFFER_BYTES)}};
+    kui_sha256_init(&sink.hash);
+    if(t->progress) t->progress(t->ctx,KUI_MEDIA_MANUAL_PDF,0,0);
+    enum kui_media_result result=media_result(t,kui_internet_get(t->session,t->url,MONACO_BYTES,
+        receive_monaco,&sink,received,t));
+    if(result==KUI_MEDIA_INSTALLED) {
+        uint8_t digest[32];
+        kui_sha256_digest(&sink.hash,digest);
+        if(sink.offset!=MONACO_BYTES || sink.page!=MONACO_PAGES || memcmp(digest,expected,sizeof(digest)))
+            result=unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
+        else if(!flush_page(&sink.output) || !kui_manual_check_pages(file,t->cancel))
+            result=KUI_MEDIA_ERROR;
+    }
+    free(sink.output.buffer);
+    return stopped(t->cancel)?KUI_MEDIA_STOPPED:result;
+}
+
+/* An earlier release may use this exact BookReader item. Compare the
+ * complete staged copy against the received book before giving it a new
+ * name. Missing or changed sources fall through to the normal download.
+ * I/O failures and cancellations never turn into network retries. */
+#define COPY_BYTES 16384u
+static enum kui_media_result copy_book(struct transfer *t,const struct kui_manual_batch *book,
+                                       FIL *out,uint8_t *buffer) {
+    FIL in;
+    FRESULT r=f_open(&in,book->path,FA_READ);
+    if(r==FR_NO_FILE || r==FR_NO_PATH) return KUI_MEDIA_MISSING;
+    if(r!=FR_OK) return KUI_MEDIA_ERROR;
+    bool matches=f_size(&in)==book->bytes;
+    bool ok=true;
+    if(matches && t->progress) t->progress(t->ctx,KUI_MEDIA_MANUAL_COPY,0,0);
+    for(uint32_t pos=0;matches && pos<book->bytes && !stopped(t->cancel);) {
+        UINT n=book->bytes-pos,got=0;
+        if(n>COPY_BYTES) n=COPY_BYTES;
+        if(f_read(&in,buffer,n,&got)!=FR_OK || got!=n || !write_data(out,buffer,n)) {ok=false;break;}
+        pos+=n;
+        if(t->progress) t->progress(t->ctx,KUI_MEDIA_RECEIVE,pos,book->bytes);
+    }
+    if(f_close(&in)!=FR_OK || !ok) return KUI_MEDIA_ERROR;
+    if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    if(!matches) return KUI_MEDIA_MISSING;
+    UINT header=8u+4u*(book->pages+1u),got=0;
+    if(f_sync(out)!=FR_OK || f_size(out)!=book->bytes || f_lseek(out,header)!=FR_OK)
+        return KUI_MEDIA_ERROR;
+    uint32_t crc=0;
+    for(uint32_t pos=header;pos<book->bytes;) {
+        if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        UINT n=book->bytes-pos;
+        if(n>COPY_BYTES) n=COPY_BYTES;
+        if(f_read(out,buffer,n,&got)!=FR_OK || got!=n) return KUI_MEDIA_ERROR;
+        crc=kui_crc32_capture(crc,buffer,n);
+        pos+=n;
+    }
+    if(f_lseek(out,0)!=FR_OK || f_read(out,buffer,header,&got)!=FR_OK || got!=header)
+        return KUI_MEDIA_ERROR;
+    if(kui_crc32_capture(crc,buffer,header)!=book->crc) return KUI_MEDIA_MISSING;
+    if(!kui_manual_check_pages(out,t->cancel)) return stopped(t->cancel)?KUI_MEDIA_STOPPED:KUI_MEDIA_ERROR;
+    return KUI_MEDIA_INSTALLED;
+}
+
+#if KUI_AVC_PREVIEWS
+#include "../preview_avc/transfer.inc"
+#endif
 
 struct preview_sink {
     FIL *file;
@@ -338,12 +802,19 @@ static bool preview_complete(void *ctx) {
     struct preview_sink *sink = ctx;
     return sink->track.complete;
 }
+static void ogg_received(void *ctx,uint32_t bytes,uint32_t source_size) {
+    /* Content-Length describes the full recording. The Ogg page reader
+     * determines the clip boundary as it goes, so show only bytes received. */
+    (void)source_size;
+    received(ctx,bytes,0);
+}
 static enum kui_media_result fetch_preview(struct transfer *t, FIL *output, unsigned start, uint32_t *readback_crc) {
     FIL source;
     if(f_open(&source,VIDEO_TEMP,FA_READ|FA_WRITE|FA_CREATE_ALWAYS) != FR_OK) return KUI_MEDIA_ERROR;
     struct preview_sink sink = {.file=&source, .track.start_seconds=start};
-    enum kui_media_result result = media_result(t,kui_internet_get_prefix(t->session,t->url,SOURCE_VIDEO_MAX,
-        write_video,&sink,received,t,preview_complete));
+    uint32_t limit = start == KUI_PREVIEW_GENERATOR_START ? KUI_PREVIEW_GENERATOR_LIMIT : SOURCE_VIDEO_MAX;
+    enum kui_media_result result = media_result(t,kui_internet_get_prefix(t->session,t->url,limit,
+        write_video,&sink,ogg_received,t,preview_complete));
     if(result == KUI_MEDIA_INSTALLED) {
         if(t->progress) t->progress(t->ctx,KUI_MEDIA_CONVERTING,0,0);
         switch(kui_internet_preview_convert(&source,output,start,t->cancel,t->log,readback_crc)) {
@@ -648,6 +1119,8 @@ static enum kui_media_result fetch_cover(struct kui_media_game *game,struct tran
         }
     }
     if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+    /* A transfer invalidates the directory cache and the decoder can use its RAM. */
+    kui_games_storage_lookup_discard();
     t->session=connect(t->ctx);
     if(!t->session || !ensure_dir("0:/KUI") || !ensure_dir(MEDIA_DIR) || !ensure_dir(KUI_DOWNLOADED_COVERS))
         return KUI_MEDIA_ERROR;
@@ -664,7 +1137,10 @@ static enum kui_media_result fetch_cover(struct kui_media_game *game,struct tran
         }
     }
     enum kui_media_result result=cover_transfer(game,t,&c,selector,small);
-    if(result==KUI_MEDIA_MISSING && (small || preferred_png)) {
+    /* The Archive thumbnail and Libretro PNG use independent hosts. A
+     * connection failure on one says nothing about the other. Never retry
+     * a rate limit, verification failure, card error or cancellation here. */
+    if((result==KUI_MEDIA_MISSING || result==KUI_MEDIA_CONNECT_FAILED) && (small || preferred_png)) {
         bool alternate=small?kui_internet_cover_url(t->id,t->url,sizeof(t->url)):
             kui_internet_cover_small_url(t->id,t->url,sizeof(t->url));
         if(alternate) {
@@ -680,7 +1156,8 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         enum kui_media_kind kind, kui_media_connect_fn connect, char final[KUI_GAMES_FILE_CAP]) {
     const struct kui_games_entry *entry = game->entry;
     enum kui_media_result result;
-    bool replacing_preview=false, unplayable_source=false;
+    bool replacing_preview=false;
+    enum kui_media_reason preview_reason=KUI_MEDIA_REASON_PROVIDER_MISSING;
     enum cache_status cache;
     uint32_t preview_crc=0;
     if(kind==KUI_MEDIA_COVER) return fetch_cover(game,t,connect,final);
@@ -690,8 +1167,13 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         if(kind == KUI_MEDIA_PREVIEW) {
             if(!upgraded_preview_path(final,upgraded)) return KUI_MEDIA_ERROR;
             cache = cached_for_set(entry,upgraded,kind,false,&version);
-            if(cache == CACHE_INVALID_PREVIEW || (cache == CACHE_FOUND && version != 2))
-                return unavailable(t,KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW);
+            if(cache == CACHE_INVALID_PREVIEW || (cache == CACHE_FOUND && version != 2)) {
+                cache = cached(final,kind,false,NULL);
+                if(cache == CACHE_ERROR) return KUI_MEDIA_ERROR;
+                if(cache != CACHE_FOUND) return unavailable(t,KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW);
+                if(t->log) t->log("Preview: damaged upgrade kept, using original %s",final);
+                return KUI_MEDIA_EXISTING;
+            }
             if(cache == CACHE_FOUND) return finish_preview(game,upgraded,KUI_MEDIA_EXISTING,false,t->cancel);
             if(cache == CACHE_ERROR) return KUI_MEDIA_ERROR;
         }
@@ -733,9 +1215,24 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
     if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
     unsigned pages = kind == KUI_MEDIA_MANUAL ? kui_internet_manual_pages(t->id) : 0;
     bool has_url=kui_internet_extra_url(t->id,kind,t->url,sizeof(t->url));
+    bool monaco=kind==KUI_MEDIA_MANUAL && !pages && has_url && !strcmp(t->url,KUI_MONACO_ONLINE_PDF);
     unsigned preview_attempt=0, preview_start=0;
     if(kind==KUI_MEDIA_PREVIEW && !has_url)
         has_url=kui_internet_preview_fallback_url(t->id,&preview_attempt,t->url,sizeof(t->url),&preview_start);
+    unsigned avc=0;
+#if KUI_AVC_PREVIEWS
+    struct kui_avc_clip avc_clip;
+    if(kind==KUI_MEDIA_PREVIEW && !has_url) {
+        avc=kui_internet_avc_index(t->id);
+        if(avc) {
+            if(kui_disc_reset_required() || kui_disc_read_pending(NULL))
+                return unavailable(t,KUI_MEDIA_REASON_AVC_BUSY);
+            if(!avc_prepare(t,avc-1,&avc_clip))
+                return stopped(t->cancel)?KUI_MEDIA_STOPPED:unavailable(t,KUI_MEDIA_REASON_AVC_MODULE);
+            has_url=true;
+        }
+    }
+#endif
     if(!pages && !has_url) {
         /* A manual saved by a previous catalogue is still available offline.
          * Disc sets already checked their shared PDF before reading the ID. */
@@ -744,13 +1241,21 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
             cache=cached(final,kind,true,NULL);
             if(cache == CACHE_FOUND) return KUI_MEDIA_ORIGINAL_EXISTING;
             if(cache != CACHE_MISSING) return KUI_MEDIA_ERROR;
+            cache=quick_guide(t->id,final);
+            if(cache==CACHE_FOUND) return KUI_MEDIA_GUIDE;
+            if(cache==CACHE_INVALID_GUIDE) return unavailable(t,KUI_MEDIA_REASON_INVALID_GUIDE);
+            if(cache==CACHE_ERROR) return KUI_MEDIA_ERROR;
         }
         if(kui_internet_cover_name(t->id)) return unavailable(t,KUI_MEDIA_REASON_NOT_LISTED);
         t->reason=KUI_MEDIA_REASON_NO_RELEASE;
         return KUI_MEDIA_UNIDENTIFIED;
     }
+    struct kui_manual_batch *book=game->manual_batch;
+    const char *item=pages && book ? kui_internet_manual_item(t->id) : NULL;
+    bool reuse=item && book->item && book->pages==pages && !strcmp(book->item,item) &&
+        strcmp(book->path,final) && book->bytes<=KUI_MANUAL_BYTES_MAX && book->bytes>8+4*(pages+1);
     FILE_RETRY:
-    if(kind == KUI_MEDIA_MANUAL && !pages) {
+    if(kind == KUI_MEDIA_MANUAL && !pages && !monaco) {
         if(!kui_media_original_path(entry,kind,final)) return KUI_MEDIA_ERROR;
         cache = cached_for_set(entry,final,kind,true,NULL);
         if(cache == CACHE_FOUND) return KUI_MEDIA_ORIGINAL_EXISTING;
@@ -758,8 +1263,9 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         /* Page requests used the same URL scratch space. */
         if(!kui_internet_extra_url(t->id,kind,t->url,sizeof(t->url))) return KUI_MEDIA_MISSING;
     }
-    if(!t->session) {
+    if(!t->session && !reuse) {
         if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+        kui_games_storage_lookup_discard();
         t->session = connect(t->ctx);
         if(!t->session) return KUI_MEDIA_ERROR;
         if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
@@ -767,35 +1273,79 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
     }
     FIL file;
     if(f_open(&file,MEDIA_TEMP,FA_READ|FA_WRITE|FA_CREATE_ALWAYS) != FR_OK) return KUI_MEDIA_ERROR;
-    if(pages) result = fetch_pages(t,&file,pages);
+    if(reuse) {
+        uint8_t *buffer=malloc(COPY_BYTES);
+        result=buffer?copy_book(t,book,&file,buffer):KUI_MEDIA_MISSING;
+        free(buffer);
+    } else if(pages) result = fetch_pages(t,&file,pages);
+    else if(monaco) result = fetch_monaco(t,&file);
+#if KUI_AVC_PREVIEWS
+    else if(avc) result=fetch_avc(t,&file,avc-1,&preview_crc,&avc_clip,game);
+#endif
     else if(kind == KUI_MEDIA_PREVIEW) result = fetch_preview(t,&file,preview_start,replacing_preview?&preview_crc:NULL);
     else {
+        if(t->progress) t->progress(t->ctx,KUI_MEDIA_MANUAL_PDF,0,0);
         result=get(t,KUI_MANUAL_BYTES_MAX,&file);
         if(result==KUI_MEDIA_INSTALLED) {
             if(f_lseek(&file,0)!=FR_OK) result=KUI_MEDIA_ERROR;
             else if(!valid_pdf(&file)) result=unavailable(t,KUI_MEDIA_REASON_INVALID_ASSET);
         }
     }
+    uint32_t book_bytes=pages?(uint32_t)f_size(&file):0;
     if(result==KUI_MEDIA_INSTALLED && f_sync(&file)!=FR_OK) result=KUI_MEDIA_ERROR;
-    if(f_close(&file)!=FR_OK) result=KUI_MEDIA_ERROR;
-    if(result==KUI_MEDIA_INSTALLED && replacing_preview && !complete_preview(MEDIA_TEMP,&preview_crc,t->cancel))
+    if(f_close(&file)!=FR_OK) {
+        t->keep_prefix=false;
+        result=KUI_MEDIA_ERROR;
+    }
+    if(result==KUI_MEDIA_INSTALLED && (replacing_preview || avc) && !complete_preview(MEDIA_TEMP,&preview_crc,t->cancel))
         result=KUI_MEDIA_ERROR;
     if(stopped(t->cancel)) result=KUI_MEDIA_STOPPED;
     if(result==KUI_MEDIA_INSTALLED && f_rename(MEDIA_TEMP,final)!=FR_OK) result=KUI_MEDIA_ERROR;
     if(result != KUI_MEDIA_INSTALLED) {
-        if(f_unlink(MEDIA_TEMP) != FR_OK) return KUI_MEDIA_ERROR;
+        bool retained=false;
+        if(pages && t->keep_prefix && result!=KUI_MEDIA_ERROR) {
+            /* The previous verified prefix remains intact until the
+             * replacement has been flushed and closed. Never overwrite
+             * an unrecognized file or use an incomplete book as a KDM. */
+            if(!t->resumed || f_unlink(t->checkpoint)==FR_OK)
+                retained=f_rename(MEDIA_TEMP,t->checkpoint)==FR_OK;
+            if(t->log) t->log("Manual: page checkpoint %s",retained?"saved":"unavailable");
+            t->keep_prefix=false;
+        }
+        if(!retained && f_unlink(MEDIA_TEMP) != FR_OK) return KUI_MEDIA_ERROR;
+        if(reuse && result==KUI_MEDIA_MISSING) {
+            book->item=NULL;
+            reuse=false;
+            goto FILE_RETRY;
+        }
         if(kind==KUI_MEDIA_PREVIEW && result==KUI_MEDIA_MISSING &&
-           (t->reason==KUI_MEDIA_REASON_PROVIDER_MISSING || t->reason==KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW)) {
-            if(t->reason==KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW) unplayable_source=true;
+           (t->reason==KUI_MEDIA_REASON_PROVIDER_MISSING || t->reason==KUI_MEDIA_REASON_TOO_LARGE ||
+            t->reason==KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW)) {
+            /* The byte limit applies to each verified source independently.
+             * Keep a useful reason if later alternatives are simply absent. */
+            if(t->reason==KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW ||
+               preview_reason==KUI_MEDIA_REASON_PROVIDER_MISSING) preview_reason=t->reason;
             if(kui_internet_preview_fallback_url(t->id,&preview_attempt,t->url,sizeof(t->url),&preview_start))
                 goto FILE_RETRY;
-            if(unplayable_source) t->reason=KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW;
+            t->reason=preview_reason;
         }
-        if(result == KUI_MEDIA_MISSING && pages && has_url) {
+        if(pages && has_url && (result==KUI_MEDIA_MISSING || result==KUI_MEDIA_CONNECT_FAILED)) {
+            if(stopped(t->cancel)) return KUI_MEDIA_STOPPED;
+            if(t->log) t->log("Manual: pages unavailable, checking for the original PDF");
+            t->failed_page=0;
             pages = 0;
             goto FILE_RETRY;
         }
         return result;
+    }
+    if(pages && t->resumed && f_unlink(t->checkpoint)!=FR_OK && t->log)
+        t->log("Manual: keeping earlier page checkpoint");
+    if(pages && item && !reuse && strlen(final)<sizeof(book->path)) {
+        book->item=item;
+        book->pages=pages;
+        book->crc=t->manual_crc;
+        book->bytes=book_bytes;
+        strcpy(book->path,final);
     }
     if(replacing_preview) {
         unsigned version=0;
@@ -805,7 +1355,37 @@ static enum kui_media_result fetch_mounted(struct transfer *t, struct kui_media_
         }
         return finish_preview(game,final,KUI_MEDIA_INSTALLED,true,t->cancel);
     }
-    return kind == KUI_MEDIA_MANUAL && !pages ? KUI_MEDIA_ORIGINAL : KUI_MEDIA_INSTALLED;
+    return kind == KUI_MEDIA_MANUAL && !pages && !monaco ? KUI_MEDIA_ORIGINAL : KUI_MEDIA_INSTALLED;
+}
+
+/* A raw BIN can be a complete game. Only investigate after identity lookup
+ * failed, and only when the normal selector walk still lists the file
+ * separately from a visible descriptor. A damaged descriptor can also
+ * expose a real track, so this finding never authorizes cleanup. */
+struct bin_check {
+    const char *leaf;
+    bool visible,descriptor;
+};
+static bool check_sibling(void *ctx,const char *name,bool directory) {
+    struct bin_check *check=ctx;
+    if(directory) return true;
+    if(!strcmp(name,check->leaf)) check->visible=true;
+    const char *ext=strrchr(name,'.');
+    if(ext && ext!=name && (!strcasecmp(ext,".gdi") || !strcasecmp(ext,".cue")))
+        check->descriptor=true;
+    return true;
+}
+static bool loose_bin(const struct kui_games_entry *entry,kui_cancel_fn cancel) {
+    const char *leaf=strrchr(entry->path,'/');
+    if(!leaf || entry->media_disc1_key[0] || entry->disc || entry->group[0]) return false;
+    const char *ext=strrchr(leaf+1,'.');
+    if(!ext || ext==leaf+1 || strcasecmp(ext,".bin") || stopped(cancel)) return false;
+    char parent[KUI_DEST_ROOT_CAP];
+    size_t n=(size_t)(leaf-entry->path);
+    if(!n || n>=sizeof(parent)) return false;
+    memcpy(parent,entry->path,n);parent[n]=0;
+    struct bin_check check={.leaf=leaf+1};
+    return kui_games_visit_images(parent,check_sibling,&check,cancel) && check.visible && check.descriptor;
 }
 
 enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
@@ -816,6 +1396,9 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         game->previews_removed=0;
         game->preview_cleanup_pending=false;
         game->provider_responded=false;
+        game->us_manual=false;
+        game->failed_page=0;
+        game->avc_peak=game->avc_denied=game->avc_available=0;
     }
     if(stopped(cancel)) return KUI_MEDIA_STOPPED;
     char final[KUI_GAMES_FILE_CAP];
@@ -825,14 +1408,20 @@ enum kui_media_result kui_media_fetch_internet(struct kui_media_game *game,
         return KUI_MEDIA_MISSING;
     }
     if(kui_games_storage_open(log) != KUI_GAMES_STORAGE_OK) return KUI_MEDIA_ERROR;
-    struct transfer t = {.progress=progress,.ctx=ctx,.cancel=cancel,.log=log};
+    struct transfer t = {.attempt=game->attempt,.progress=progress,.ctx=ctx,.cancel=cancel,.log=log};
     enum kui_media_result r = fetch_mounted(&t,game,kind,connect,final);
+    if(r==KUI_MEDIA_UNIDENTIFIED && t.reason!=KUI_MEDIA_REASON_NO_RELEASE &&
+       !game->identity.product[0] && !game->set_identity.product[0] && loose_bin(game->entry,cancel))
+        t.reason=KUI_MEDIA_REASON_LOOSE_BIN;
     game->provider_responded=t.provider_responded;
+    game->failed_page=t.failed_page;
+    if(kind==KUI_MEDIA_MANUAL && (r==KUI_MEDIA_INSTALLED || r==KUI_MEDIA_ORIGINAL))
+        game->us_manual=kui_internet_manual_is_us_fallback(t.id);
     if(r == KUI_MEDIA_ERROR && log) log("Media: could not install the complete asset for %.80s",game->entry->name);
     if(!kui_games_storage_done(r != KUI_MEDIA_ERROR)) return KUI_MEDIA_ERROR;
     if(stopped(cancel)) return KUI_MEDIA_STOPPED;
     if(r==KUI_MEDIA_UNIDENTIFIED)
-        game->reason=t.reason==KUI_MEDIA_REASON_NO_RELEASE?t.reason:KUI_MEDIA_REASON_DISC_ID;
+        game->reason=t.reason==KUI_MEDIA_REASON_NONE?KUI_MEDIA_REASON_DISC_ID:t.reason;
     else if(r==KUI_MEDIA_MISSING) game->reason=t.reason;
     return r;
 }

@@ -69,7 +69,20 @@ int kui_vmu_predelete_archive(const struct kui_vmu_delete_preview *,char folder[
     kui_log_fn,kui_cancel_fn);
 int kui_vmu_library_describe(const char *path,const uint8_t expected_identity[16],
     struct kui_vmu_backup_entry *out,kui_log_fn log,kui_cancel_fn cancel);
-/* An exact import path can select a page during the normal read-only scan. */
+/* Owned by the sole I/O worker. Zero-initialize before first use. Only
+ * page turns reuse these captions. Open, refresh and focus always reread SD.
+ * No restore operation takes a pointer to an index or uses it as evidence. */
+struct kui_vmu_backup_index {
+    struct kui_vmu_backup_item **rows;
+    unsigned count,capacity;
+};
+void kui_vmu_backup_index_clear(struct kui_vmu_backup_index *index);
+void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsigned page,const char *focus,
+    struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress);
+/* An exact import path can select a page during the normal read-only scan.
+ * For SD backup rows (distinct from the virtual card catalogue) titles
+ * holds the optional game/save caption and label the local SD time.
+ * Keep name, folder and path unchanged for disambiguation and selection. */
 void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup_view *out,
     kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
 /* The caller holds a mounted SD volume. Include import.txt in the same

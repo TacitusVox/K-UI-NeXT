@@ -7,6 +7,9 @@
 #include "kui/game_launch_settings.h"
 #include "kui/game_metadata.h"
 #include "kui/games_storage.h"
+#if KUI_SCI2_NETWORK_GUI
+#include "games_scan_storage.h"
+#endif
 #include "kui/pvr_texture.h"
 #include "kui/retail_image.h"
 #include "platform.h"
@@ -1467,6 +1470,51 @@ static bool migrate_download(const char *game,uint64_t *generation,kui_cancel_fn
     if(log) log("Box art: compacted existing download for %s",game);
     return true;
 }
+/* The first part of build() already has all the information needed
+ * for an unchanged download. Reuse the selector and owner checks made
+ * for the network scan. Never skip migrate_download's actual pixel CRC.
+ * Unknown titles and ZSO preferences still take the normal rebuild path. */
+static FRESULT current_download(const struct kui_cover_record *old,const char *game,
+                                uint64_t generation,bool *current) {
+    *current=false;
+    size_t n=strlen(game);
+    const char *leaf=strrchr(game,'/');
+    if(!leaf || !kui_game_image_name_supported(leaf+1)) return FR_OK;
+    if(old->source!=KUI_COVER_SOURCE_DOWNLOAD || !old->title[0] || strchr(old->title,'?') ||
+       strcmp(old->gdi_path,game) || n>=KUI_COVER_PATH_CAP ||
+       (n>=4u && same_name(game+n-4u,".zso"))) return FR_OK;
+    struct kui_cover_stamp artwork={0},disc;
+    FILINFO info;
+    char path[PATH_CAP];
+    if(generation) artwork.bytes=OVERLAY_STAMP|generation;
+    else {
+        if(!kui_games_media_path(game,KUI_DOWNLOADED_COVERS,"kct",path,sizeof(path))) return FR_INVALID_NAME;
+        FRESULT result=f_stat(path,&info);
+        if(result==FR_NO_FILE || result==FR_NO_PATH) return FR_OK;
+        if(result!=FR_OK) return result;
+        if((info.fattrib&AM_DIR) || (info.fsize!=KUI_COMPACT_COVER_BYTES &&
+            info.fsize!=KUI_COMPACT_LINK_BYTES)) return FR_INVALID_OBJECT;
+        stamp_of(&info,&artwork);
+    }
+    if(!same_stamp(&artwork,&old->user)) return FR_OK;
+    int len=snprintf(path,sizeof(path),"0:%s",game);
+    if(len<0 || (size_t)len>=sizeof(path)) return FR_INVALID_NAME;
+    FRESULT result=f_stat(path,&info);
+    if(result!=FR_OK) return result;
+    stamp_of(&info,&disc);
+    *current=!(info.fattrib&AM_DIR) && same_stamp(&disc,&old->gdi);
+    return FR_OK;
+}
+static FRESULT media_owner_lookup(const char *key,enum kui_games_media_cover_state *state) {
+    for(unsigned i=0;i<sizeof(user_images)/sizeof(user_images[0]);++i) {
+        FILINFO info;char path[PATH_CAP];
+        if(!record_path(key,user_images[i],path)) return FR_INVALID_NAME;
+        FRESULT r=f_stat(path,&info);
+        if(r==FR_OK) { *state=KUI_GAMES_MEDIA_COVER_OWNER;break; }
+        if(r!=FR_NO_FILE && r!=FR_NO_PATH) return r;
+    }
+    return FR_OK;
+}
 bool kui_games_prepare_media_cover_state(const struct kui_games_entry *entry,enum kui_games_media_cover_state *state,
         struct kui_games_disc_identity *identity, kui_log_fn log, kui_cancel_fn cancel) {
     if(!entry || !state) return false;
@@ -1479,20 +1527,31 @@ bool kui_games_prepare_media_cover_state(const struct kui_games_entry *entry,enu
     FIL file;
     struct kui_cover_record old;
     bool backup;
-    FRESULT r = selector_record(key, entry->path, &file, &old, &backup, true, log);
-    if(r == FR_OK) {
-        if(f_close(&file) != FR_OK) return false;
-    } else if(r != FR_NO_FILE && !(r == FR_INVALID_OBJECT && backup)) return false;
-    /* An explicit owner file stays protected even when its decoder fails. */
-    for(unsigned i=0;i<sizeof(user_images)/sizeof(user_images[0]);++i) {
-        FILINFO info;
-        if(!record_path(key,user_images[i],path)) return false;
-        r=f_stat(path,&info);
-        if(r==FR_OK) { *state=KUI_GAMES_MEDIA_COVER_OWNER; break; }
-        if(r!=FR_NO_FILE && r!=FR_NO_PATH) return false;
-    }
+    /* Cache directory sectors during read-only lookups only. Leave this
+     * scope before repairs, decoding, verification or image inspection. */
+    kui_games_storage_lookup_begin();
+    FRESULT r=selector_record(key,entry->path,&file,&old,&backup,false,log);
+    bool primary=r==FR_OK && !backup;
+    if(r==FR_OK) r=f_close(&file);
+    else if(r==FR_NO_FILE || (r==FR_INVALID_OBJECT && backup)) r=FR_OK;
+    if(r==FR_OK) r=media_owner_lookup(key,state);
+    kui_games_storage_lookup_end();
+    if(r==FR_NO_PATH && strchr(key,'/')) {
+        static const char *const parents[]={KUI_GAMES_COVERS_FOLDER "/by-path"};
+        if(!make_folders(parents,1,log) || media_owner_lookup(key,state)!=FR_OK) return false;
+    } else if(r!=FR_OK) return false;
     uint64_t generation=0;
-    if(*state!=KUI_GAMES_MEDIA_COVER_OWNER && !migrate_download(entry->path,&generation,cancel,log)) return false;
+    if(*state!=KUI_GAMES_MEDIA_COVER_OWNER) {
+        if(!migrate_download(entry->path,&generation,cancel,log) || stopped(cancel)) return false;
+        if(primary) {
+            bool current;
+            kui_games_storage_lookup_begin();
+            r=current_download(&old,entry->path,generation,&current);
+            kui_games_storage_lookup_end();
+            if(r!=FR_OK || stopped(cancel)) return false;
+            if(current) {*state=KUI_GAMES_MEDIA_COVER_MANAGED;return true;}
+        }
+    }
     /* Build the catalogue reference, including after an interrupted install. */
     struct scan scan = {.log = log, .cancel = cancel, .compact_verified = *state!=KUI_GAMES_MEDIA_COVER_OWNER,
         .identity = identity, .overlay_generation = generation};
@@ -1564,7 +1623,12 @@ enum kui_games_identity_result kui_games_media_identity(const char *path,
 static void summary(struct kui_app_status *status, const struct kui_games_scan_counts *c) {
     status->line_count = 0;
     char (*l)[KUI_APP_LINE_CAP] = status->lines;
-    snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Games found: %u", c->games);
+#if KUI_SCI2_NETWORK_GUI
+    if(kui_games_scan_active())
+        snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Games found: %u   Storage: SCI2", c->games);
+    else
+#endif
+        snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Games found: %u", c->games);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "New covers: %u   Disc: %u   Your images: %u",
         c->disc+c->user,c->disc,c->user);
     snprintf(l[status->line_count++], KUI_APP_LINE_CAP, "Unchanged since last scan: %u", c->unchanged);
@@ -1669,6 +1733,13 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
     bool connected = false, mounted = false;
     FATFS fs;
     if(stopped(cancel)) problem = "Box art scan stopped";
+#if KUI_SCI2_NETWORK_GUI
+    /* The worker owns the same pinned card through the following library
+     * refresh. Release the local filesystem only, never the legacy bus. */
+    else if(kui_games_scan_active()) {
+        if(kui_games_storage_open(log)!=KUI_GAMES_STORAGE_OK) problem = "Cannot mount SCI2 storage";
+    }
+#endif
     else if(!(connected = kui_sd_connect())) problem = "SD card unavailable";
     else if(!(mounted = kui_mount(&fs, log))) problem = "Cannot mount SD card";
     static const char *const folders[] = {"0:/KUI", KUI_GAMES_COVERS_FOLDER};
@@ -1725,6 +1796,10 @@ bool kui_games_scan_reviewed(struct kui_app_status *status,struct kui_games_scan
     }
     if(!problem && stopped(cancel))problem="Box art scan stopped";
     free(s.names); free(s.record); free(s.raw); free(s.scaled);
+#if KUI_SCI2_NETWORK_GUI
+    if(kui_games_scan_active() && !kui_games_storage_release() && !problem)
+        problem="Cannot release SCI2 storage";
+#endif
     if(mounted && f_mount(NULL, "0:", 0) != FR_OK && !problem) problem = "Cannot release SD filesystem";
     if(connected) kui_sd_disconnect();
     summary(status, counts);

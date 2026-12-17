@@ -7,6 +7,14 @@
 #include "diskio.h"
 #include <stdlib.h>
 #include <string.h>
+#if KUI_SCI2_NETWORK_GUI
+#include "games_scan_storage.h"
+#include "kui/cd_audio.h"
+#include "kui/music.h"
+#include "kui/vmu_backing.h"
+#include "sci2_gate.h"
+#include <stdio.h>
+#endif
 
 /* The mounted work area must outlive each job while the session is open. */
 static FATFS fs;
@@ -39,15 +47,142 @@ void kui_games_storage_lookup_end(void) {
         memset(&lookup_saved,0,sizeof(lookup_saved));
 }
 
+#if KUI_SCI2_NETWORK_GUI
+/* A scan can release or refresh its FatFs view between operations. Keep
+ * the bus pinned even across those remounts, until the adapter is down. */
+static struct {
+    bool owned, resume, failed;
+    const char *problem;
+} scan_bus;
+static char scan_error[96];
+
+bool kui_games_scan_active(void) {return scan_bus.owned;}
+bool kui_games_scan_faulted(void) {
+    return scan_bus.problem || scan_bus.failed || (scan_bus.owned && *kui_sci2_failure());
+}
+
+bool kui_games_scan_begin(kui_log_fn log) {
+    if(scan_bus.owned || scan_bus.problem) return false;
+    if(kui_sci2_storage_blocked()) {
+        scan_bus.problem="SCI2 storage blocked";
+        return false;
+    }
+    if(kui_storage_selected()!=KUI_STORAGE_SCI || kui_cd_audio_owns_drive() ||
+       kui_disc_reset_required() || kui_disc_read_pending(NULL)) return true;
+    if(!kui_games_storage_release() || !kui_sd_connect()) {
+        scan_bus.problem="Cannot prepare SCI storage";
+        return false;
+    }
+    if(kui_storage_active()!=KUI_STORAGE_SCI) {
+        kui_sd_disconnect();
+        scan_bus.problem="SCI storage selection changed";
+        return false;
+    }
+    struct kui_music_status music;
+    kui_music_status_copy(&music);
+    scan_bus.resume=music.playing;
+    if(scan_bus.resume) kui_music_pause();
+    kui_sci2_reset_failure();
+    /* As in BBA FTP, consume the unmounted SCI connection even on error.
+     * Use G2-safe reads from the first comparison through the last write. */
+    scan_bus.owned=kui_sci2_ftp_open();
+    if(!scan_bus.owned) {
+        if(!kui_cancelled() || *kui_sci2_failure()) scan_bus.problem="SCI2 storage check failed";
+        return false;
+    }
+    if(log) log("Games scan: SCI2 volume verified, guarded reads and isolated writes");
+    return true;
+}
+
+bool kui_games_scan_read_retry(kui_log_fn log,uint64_t before) {
+    /* diskio invalidates the device and advances the epoch once for the
+     * failed read. A write attempt, extra error or device change in the
+     * same lookup disqualifies it. Never retry an ambiguous transfer. */
+    if(!scan_bus.owned || scan_bus.problem || scan_bus.failed || kui_cancelled() ||
+       strcmp(kui_sci2_failure(),KUI_SCAN_READ_TIMEOUT) ||
+       kui_media_mutation_epoch()!=before+1u) return false;
+    const struct kui_vmu_sd_identity *id=kui_sci2_expected_card();
+    if(!id || !id->sectors || !kui_media_volume()->count) return false;
+    struct kui_vmu_sd_identity previous=*id;
+    struct kui_volume volume=*kui_media_volume();
+    if(!kui_games_storage_release()) return false;
+
+    /* A failed read makes close return false even after the original
+     * card was safely restored. Unmount, release, CID and restoration
+     * faults latch the gate. Never clear a blocked bus or resume on SCI. */
+    (void)kui_sci2_capture_close();
+    scan_bus.owned=false;
+    scan_bus.problem=KUI_SCAN_READ_TIMEOUT;
+    if(kui_sci2_storage_blocked() || kui_cancelled() || kui_storage_selected()!=KUI_STORAGE_SCI ||
+       kui_cd_audio_owns_drive() || kui_disc_reset_required() || kui_disc_read_pending(NULL) ||
+       !kui_sd_connect()) return false;
+    if(kui_storage_active()!=KUI_STORAGE_SCI) {
+        kui_sd_disconnect();
+        return false;
+    }
+    kui_sci2_reset_failure();
+    scan_bus.owned=kui_sci2_ftp_open();
+    if(!scan_bus.owned) return false;
+    /* Reopening verifies both drivers against each other. Also tie the
+     * new handoff to the earlier one before mounting or resuming work. */
+    id=kui_sci2_expected_card();
+    const struct kui_volume *now=kui_media_volume();
+    if(!id || id->sectors!=previous.sectors || id->high_capacity!=previous.high_capacity ||
+       memcmp(id->cid,previous.cid,sizeof(previous.cid)) || now->start!=volume.start ||
+       now->count!=volume.count || now->partitioned!=volume.partitioned) {
+        scan_bus.problem="SCI2 card or volume changed";
+        return false;
+    }
+    if(kui_cancelled()) return false;
+    scan_bus.problem=NULL;
+    if(log) log("Games scan: SCI2 card verified. Retrying SD lookup.");
+    return true;
+}
+
+const char *kui_games_scan_end(void) {
+    if(scan_bus.owned) {
+        kui_games_storage_lookup_discard();
+        open_session=false;
+        if(!kui_sci2_capture_close() || scan_bus.failed || *kui_sci2_failure())
+            scan_bus.problem="SCI2 storage error";
+    }
+    bool blocked=kui_sci2_storage_blocked();
+    const char *problem=scan_bus.problem;
+    if(blocked || problem) {
+        const char *why=kui_sci2_failure();
+        snprintf(scan_error,sizeof(scan_error),"%s%.60s",blocked?"Power off. SCI2 ":"",
+                 ((blocked || scan_bus.owned) && *why)?why:problem?problem:"storage unavailable");
+        problem=scan_error;
+    }
+    if(scan_bus.resume && !blocked) kui_music_resume();
+    memset(&scan_bus,0,sizeof(scan_bus));
+    return problem;
+}
+#endif
+
 enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
+#if KUI_SCI2_NETWORK_GUI
+    if(kui_games_scan_faulted())
+        return KUI_GAMES_STORAGE_NO_CARD;
+#endif
     /* FatFs clears fs_type when anything else mounts or unmounts "0:", or
      * when a remount after a media error fails. Every other job disconnects
      * after its unmount, so a cleared session starts again from a new connect. */
     if(open_session && fs.fs_type) return KUI_GAMES_STORAGE_OK;
     if(open_session) kui_games_storage_lookup_discard();
     open_session=false;
-    if(!kui_sd_connect()) return KUI_GAMES_STORAGE_NO_CARD;
-    if(!kui_mount(&fs,log)) {kui_sd_disconnect();return KUI_GAMES_STORAGE_NO_MOUNT;}
+#if KUI_SCI2_NETWORK_GUI
+    if(scan_bus.owned) {
+        if(!kui_mount(&fs,log)) {
+            scan_bus.failed=true;
+            return KUI_GAMES_STORAGE_NO_MOUNT;
+        }
+    } else
+#endif
+    {
+        if(!kui_sd_connect()) return KUI_GAMES_STORAGE_NO_CARD;
+        if(!kui_mount(&fs,log)) {kui_sd_disconnect();return KUI_GAMES_STORAGE_NO_MOUNT;}
+    }
     if(++mount_serial==0)++mount_serial;
     open_session=true;
     return KUI_GAMES_STORAGE_OK;
@@ -57,6 +192,12 @@ bool kui_games_storage_release(void) {
     if(!open_session) return true;
     open_session=false;
     bool ok=f_mount(NULL,"0:",0)==FR_OK;
+#if KUI_SCI2_NETWORK_GUI
+    if(scan_bus.owned) {
+        if(!ok)scan_bus.failed=true;
+        return ok;
+    }
+#endif
     kui_sd_disconnect();
     return ok;
 }

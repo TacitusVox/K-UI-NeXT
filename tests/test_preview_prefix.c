@@ -76,7 +76,7 @@ int main(int argc, char **argv) {
         struct kui_preview_prefix p={0};
         if(argc == 4) {
             unsigned start = (unsigned)atoi(argv[3]);
-            assert(start <= KUI_PREVIEW_START_MAX_SECONDS);
+            assert(start <= KUI_PREVIEW_START_MAX_SECONDS || start == KUI_PREVIEW_GENERATOR_START);
             p.start_seconds = (uint8_t)start;
         }
         size_t used=0,read;

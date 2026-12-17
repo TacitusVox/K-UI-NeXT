@@ -58,9 +58,14 @@ static void jpeg_pages(FIL *file) {
     assert(kui_manual_check_pages(file,NULL));
     assert(!kui_manual_check_pages(file,stop));
     uint8_t *next=header+off+sizeof(page);
-    next[15]=5;
-    assert(!kui_manual_check_pages(file,NULL)); /* second page over 1024 wide */
-    next[15]=page[15];next[sizeof(page)-1]=0;
+    next[13]=2;next[14]=208;next[15]=5;next[16]=64; /* 1344 by 720 spread */
+    assert(kui_manual_check_pages(file,NULL));
+    ++next[16];
+    assert(!kui_manual_check_pages(file,NULL));
+    --next[16];++next[14];
+    assert(!kui_manual_check_pages(file,NULL));
+    memcpy(next,page,sizeof(page));
+    next[sizeof(page)-1]=0;
     assert(!kui_manual_check_pages(file,NULL));
 }
 int main(void) {

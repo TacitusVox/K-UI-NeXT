@@ -8,6 +8,8 @@
 #include "kui/destination.h"
 #include "kui/vmu_read_bounded.h"
 #include "kui/vmu_import.h"
+#include "kui/vmu_import_match.h"
+#include "kui/clock.h"
 #include "kui/hash.h"
 #include "kui/vmu_collection.h"
 #include "kui/vmu_library.h"
@@ -624,7 +626,7 @@ static bool load_exact(struct session *s,const char *path,void *data,size_t size
     if(f_close(&file)!=FR_OK) ok=fail(s,"Cannot close SD backup");
     return ok;
 }
-static bool load_metadata(struct session *s,const char *path,uint8_t entry[32],uint8_t proof[32]) {
+static bool read_backup_metadata(struct session *s,const char *path,uint8_t entry[32],uint8_t proof[32]) {
     char peer[KUI_VMU_BACKUP_PATH_CAP];
     if(!source_path(path,peer,"crc")) return fail(s,"Select a K-UI backup from the backup browser");
     if(!load_exact(s,peer,proof,32)) return false;
@@ -634,10 +636,20 @@ static bool load_metadata(struct session *s,const char *path,uint8_t entry[32],u
     if(!load_exact(s,peer,entry,32)) return false;
     unsigned blocks=le16(entry+24),header=le16(entry+26);
     if(kui_crc32(0,entry,32)!=le32(proof+12) || (entry[0]!=0x33 && entry[0]!=0xcc) ||
-       (entry[1]!=0 && entry[1]!=0xff) || !blocks || blocks>255 || header>=blocks ||
-       entry[28] || le32(proof+8)!=blocks*BLOCK_BYTES)
+       !blocks || blocks>255 || header>=blocks || le32(proof+8)!=blocks*BLOCK_BYTES)
         return fail(s,"Backup metadata or its CRC is invalid");
     if(!entry[4]) return fail(s,"Backup has no VMU filename");
+    return true;
+}
+/* An archival copy may preserve nonstandard flags. Its original name
+ * can still be shown if the metadata and sizes check out. Every restore
+ * and publication must continue to pass the stricter flag checks. */
+static bool restore_flags_supported(const uint8_t entry[32]) {
+    return (entry[1]==0 || entry[1]==0xff) && !entry[28];
+}
+static bool load_metadata(struct session *s,const char *path,uint8_t entry[32],uint8_t proof[32]) {
+    if(!read_backup_metadata(s,path,entry,proof)) return false;
+    if(!restore_flags_supported(entry)) return fail(s,"Archive only. Unsupported VMU save flags.");
     return true;
 }
 /* The staging readback alone cannot protect against a missing or damaged
@@ -654,14 +666,191 @@ static bool verify_bundle(struct session *s,const char *path,const uint8_t entry
         fail(s,"Final SD backup check failed. Keep the source save.");
     return false;
 }
+/* VMU directory times describe the game's save, not when it was backed
+ * up. Individual bundles publish the proof last. VMDs use the image's own
+ * SD modification time. Both are local FAT time, including on exFAT. */
+static uint32_t backup_stamp(const FILINFO *info) {
+    struct kui_datetime t={1980u+(info->fdate>>9),(info->fdate>>5)&15u,info->fdate&31u,
+        info->ftime>>11,(info->ftime>>5)&63u,(info->ftime&31u)*2u};
+    /* Drop the current no-RTC date and the old fixed diagnostic stamp. */
+    if(!kui_datetime_valid(&t) || (t.year==1980 && t.month==1 && t.day==1) ||
+       (t.year==2026 && t.month==9 && t.day==16 && !info->ftime)) return 0;
+    return ((uint32_t)info->fdate<<16)|info->ftime;
+}
+static void format_backup_stamp(char *text,size_t cap,uint32_t stamp) {
+    if(!stamp) {snprintf(text,cap,"Time unknown");return;}
+    snprintf(text,cap,"%04u-%02u-%02u %02u:%02u:%02u",1980u+(unsigned)(stamp>>25),
+        (unsigned)(stamp>>21)&15u,(unsigned)(stamp>>16)&31u,(unsigned)(stamp>>11)&31u,
+        (unsigned)(stamp>>5)&63u,(unsigned)(stamp&31u)*2u);
+}
+static void backup_title(char *title,size_t cap,const uint8_t entry[32],
+                         const uint8_t *header,size_t remaining) {
+    struct kui_vmu_import_entry hint={0};
+    memcpy(hint.name,entry+4,12u);
+    struct kui_vmu_description parsed;
+    if(header && kui_vmu_description_parse(header,128u,remaining,&parsed)) {
+        memcpy(hint.short_description,header,16u);
+        memcpy(hint.long_description,header+16u,32u);
+        memcpy(hint.application,header+48u,16u);
+    }
+    const char *label=kui_vmu_import_save_label(&hint);
+    if(label) kui_sjis_to_utf8(title,cap,(const uint8_t *)label,strlen(label));
+}
+/* GUI-only, transient index. No file handles, save bytes or permission to
+ * restore survive enumeration. A page turn copies just its eight rows. */
+enum backup_type { BACKUP_SAVE, BACKUP_ARCHIVE, BACKUP_UNCHECKED, BACKUP_IMAGE };
+struct kui_vmu_backup_item {
+    enum backup_type type;
+    uint32_t bytes,stamp;
+    char title[97]; /* 32 Shift-JIS bytes, at most 3 UTF-8 bytes each */
+    char path[];
+};
+static const char *backup_folder(const char *path) {
+    return path+sizeof("0:" BACKUP_ROOT "/")-1u;
+}
+static int title_order(const char *a,const char *b) {
+    for(;;) {
+        unsigned x=(unsigned char)*a++,y=(unsigned char)*b++;
+        if(x>='a' && x<='z') x-='a'-'A';
+        if(y>='a' && y<='z') y-='a'-'A';
+        if(x!=y || !x) return (int)x-(int)y;
+    }
+}
+static int backup_title_order(const struct kui_vmu_backup_item *a,const struct kui_vmu_backup_item *b) {
+    /* A card is a container and can cover many games. List cards last. */
+    int group=(a->type==BACKUP_IMAGE)-(b->type==BACKUP_IMAGE);
+    return group?group:title_order(a->title,b->title);
+}
+static int backup_order(const void *left,const void *right) {
+    const struct kui_vmu_backup_item *a=*(struct kui_vmu_backup_item *const *)left;
+    const struct kui_vmu_backup_item *b=*(struct kui_vmu_backup_item *const *)right;
+    int title=backup_title_order(a,b);
+    if(title) return title;
+    if(a->stamp!=b->stamp) return a->stamp>b->stamp?-1:1;
+    /* Two copies can have the same FAT timestamp, or no known time. */
+    return strcmp(b->path,a->path);
+}
+static void backup_filename_title(struct kui_vmu_backup_item *row,const char *leaf) {
+    size_t n=strlen(leaf)-4u;
+    if(n>4u && leaf[3]=='_' && strspn(leaf,"0123456789")==3u) {leaf+=4;n-=4;}
+    /* The SD name has a sequence number and replaces punctuation with
+     * underscores. Never feed this display hint into restore or the wizard. */
+    if(n<=12u) {
+        struct kui_vmu_import_entry hint={0};
+        memcpy(hint.name,leaf,n);
+        const char *label=kui_vmu_import_save_label(&hint);
+        if(label && kui_sjis_to_utf8(row->title,sizeof(row->title),(const uint8_t *)label,strlen(label))) return;
+    }
+    snprintf(row->title,sizeof(row->title),"%.*s",(int)n,leaf);
+}
+static void backup_row_title(struct kui_vmu_backup_item *row) {
+    /* backup_path() admitted exactly seven folder characters and a slash. */
+    const char *folder=backup_folder(row->path),*leaf=folder+8;
+    if(row->type==BACKUP_IMAGE) {
+        if(!strncmp(folder,"VS-",3)) strcpy(row->title,"Virtual VMU recovery");
+        else if(!title_order(leaf,"saves.vmd")) strcpy(row->title,"VMU save collection");
+        else if(!title_order(leaf,"card.vmd")) strcpy(row->title,"Full VMU image");
+        else snprintf(row->title,sizeof(row->title),"%.96s",leaf);
+        return;
+    }
+    struct kui_vmu_view scratch={0};
+    struct session optional={&scratch,quiet_log,NULL,NULL,NULL,0,0,true};
+    uint8_t entry[32],proof[32],header[128];FIL file;UINT got=0;
+    if(!read_backup_metadata(&optional,row->path,entry,proof) || le32(proof+8)!=row->bytes) {
+        row->type=BACKUP_UNCHECKED;
+        backup_filename_title(row,leaf);return;
+    }
+    size_t offset=(size_t)le16(entry+26)*BLOCK_BYTES;
+    bool read=false;
+    if(f_open(&file,row->path,FA_READ)==FR_OK) {
+        read=f_size(&file)==row->bytes && f_lseek(&file,offset)==FR_OK &&
+            f_read(&file,header,sizeof(header),&got)==FR_OK && got==sizeof(header);
+        if(f_close(&file)!=FR_OK) read=false;
+    }
+    if(!restore_flags_supported(entry)) row->type=BACKUP_ARCHIVE;
+    else if(!read) row->type=BACKUP_UNCHECKED;
+    backup_title(row->title,sizeof(row->title),entry,read?header:NULL,row->bytes-offset);
+    if(!row->title[0]) backup_filename_title(row,leaf);
+}
+void kui_vmu_backup_index_clear(struct kui_vmu_backup_index *index) {
+    for(unsigned i=0;i<index->count;i++) free(index->rows[i]);
+    free(index->rows);memset(index,0,sizeof(*index));
+}
+static bool append_backup(struct kui_vmu_backup_index *index,const char *path,uint32_t bytes,
+                          bool image,const FILINFO *info) {
+    if(index->count==index->capacity) {
+        if(index->capacity>UINT32_MAX/2u/sizeof(*index->rows)) return false;
+        unsigned n=index->capacity?index->capacity*2u:32u;
+        void *grown=realloc(index->rows,n*sizeof(*index->rows));
+        if(!grown) return false;
+        index->rows=grown;index->capacity=n;
+    }
+    struct kui_vmu_backup_item *row=calloc(1,sizeof(*row)+strlen(path)+1u);
+    if(!row) return false;
+    strcpy(row->path,path);row->bytes=bytes;row->type=image?BACKUP_IMAGE:BACKUP_SAVE;
+    row->stamp=backup_stamp(info);
+    backup_row_title(row);
+    index->rows[index->count++]=row;return true;
+}
+/* Find the matching title's [first, end) in the sorted metadata. A title can
+ * span many pages. No directory visits or per-save storage are needed. */
+static unsigned backup_title_bound(const struct kui_vmu_backup_index *index,unsigned at,bool end) {
+    unsigned lo=end?at+1u:0,hi=end?index->count:at;
+    while(lo<hi) {
+        unsigned mid=lo+(hi-lo)/2u;
+        int order=backup_title_order(index->rows[mid],index->rows[at]);
+        if(order<0 || (end && !order)) lo=mid+1u;
+        else hi=mid;
+    }
+    return lo;
+}
+static bool backup_page(struct kui_vmu_backup_index *index,struct session *s,const char *focus,
+                        struct kui_vmu_backup_view *out) {
+    if(focus && *focus) {
+        unsigned i=0;
+        while(i<index->count && strcmp(index->rows[i]->path,focus)) ++i;
+        if(i==index->count) return fail(s,"Saved backup missing. Check SD and refresh.");
+        out->page=i/KUI_VMU_ROWS;
+    }
+    out->total=index->count;
+    unsigned first=0,end=0;
+    for(unsigned i=out->page*KUI_VMU_ROWS;i<index->count && out->count<KUI_VMU_ROWS;i++) {
+        const struct kui_vmu_backup_item *item=index->rows[i];
+        struct kui_vmu_backup_entry *row=&out->entries[out->count++];
+        const char *folder=backup_folder(item->path);
+        snprintf(row->name,sizeof(row->name),"%.15s",folder+8);
+        snprintf(row->folder,sizeof(row->folder),"%.7s",folder);
+        strcpy(row->path,item->path);strcpy(row->titles,item->title);row->bytes=item->bytes;
+        format_backup_stamp(row->label,sizeof(row->label),item->stamp);
+        if(item->type!=BACKUP_IMAGE && item->title[0]) {
+            if(i>=end) {
+                first=backup_title_bound(index,i,false);
+                end=backup_title_bound(index,i,true);
+            }
+            /* SD rows use the game summary for the selected title's
+             * position. Image, warning and restore metadata stay separate. */
+            if(end-first>1)
+                snprintf(row->games,sizeof(row->games),"Same title %u of %u",i-first+1u,end-first);
+        }
+        if(item->type==BACKUP_ARCHIVE) strcpy(row->contents,"Archive only. Unsupported VMU save flags.");
+        if(item->type==BACKUP_UNCHECKED) strcpy(row->contents,"Unverified details. Press A to check this backup.");
+    }
+    status(s,out->total?"%u backups. Choose a save or browse a VMU image.":"No backups; back up a save or a full VMU image",out->total);
+    return true;
+}
 void kui_vmu_backups_run(unsigned page,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
     kui_vmu_backups_focus(page,NULL,out,log,cancel,progress);
 }
 void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
-    bool seeking=focus && *focus;
-    if(!out) return;
+    struct kui_vmu_backup_index index={0};
+    kui_vmu_backups_browse(&index,false,page,focus,out,log,cancel,progress);
+    kui_vmu_backup_index_clear(&index);
+}
+void kui_vmu_backups_browse(struct kui_vmu_backup_index *index,bool paging,unsigned page,const char *focus,
+    struct kui_vmu_backup_view *out,kui_log_fn log,kui_cancel_fn cancel,kui_app_progress_fn progress) {
+    if(!index || !out) return;
     pending_preview=PREVIEW_NONE;
     memset(out,0,sizeof(*out));out->page=page;
     struct kui_vmu_view scratch={0};struct session s={&scratch,log?log:quiet_log,cancel,progress,NULL,0,0,false};
@@ -669,14 +858,18 @@ void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup
     DIR root,sub;FILINFO folder,file;
     if(page>UINT32_MAX/KUI_VMU_ROWS) {fail(&s,"Invalid backup page");goto done;}
     if(cancelled(&s)) goto done;
+    if(paging && index->count && (!focus || !*focus)) {
+        ok=backup_page(index,&s,NULL,out);goto done;
+    }
+    kui_vmu_backup_index_clear(index);
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     if(!kui_sd_connect()) {fail(&s,"Cannot connect SD card for VMU backups");goto done;}
     connected=true;
     if(!kui_mount(&fs,s.log)) {fail(&s,"Cannot mount SD card for VMU backups");goto done;}
     mounted=true;FRESULT r=f_opendir(&root,"0:" BACKUP_ROOT);
-    if(r==FR_NO_PATH || r==FR_NO_FILE) {status(&s,"No backups yet; back up a VMU save first");ok=true;goto done;}
+    if(r==FR_NO_PATH || r==FR_NO_FILE) {ok=backup_page(index,&s,focus,out);goto done;}
     if(r!=FR_OK) {fail(&s,"Cannot open VMU backup folder");goto done;}
-    root_open=true;status(&s,"Reading verified VMU backups...");
+    root_open=true;status(&s,"Reading VMU backup titles...");
     while(true) {
         if(cancelled(&s)) goto done;
         r=f_readdir(&root,&folder);
@@ -705,35 +898,23 @@ void kui_vmu_backups_focus(unsigned page,const char *focus,struct kui_vmu_backup
             FILINFO proof_info;FRESULT proof_result=is_image?FR_OK:f_stat(peer,&proof_info);
             if(proof_result==FR_NO_FILE || proof_result==FR_NO_PATH) continue; /* Legacy backup: no restore proof. */
             if(proof_result!=FR_OK) {fail(&s,"Cannot inspect backup CRC record");goto done;}
-            /* Keep just the current page until the imported path is seen.
-             * Continue the scan to count all rows. Never substitute a neighbor. */
-            if(seeking) {
-                if(!(out->total%KUI_VMU_ROWS)) {
-                    out->page=out->total/KUI_VMU_ROWS;out->count=0;
-                }
-                if(!strcmp(path,focus)) seeking=false;
+            if(!append_backup(index,path,(uint32_t)file.fsize,is_image,is_image?&file:&proof_info)) {
+                fail(&s,"Not enough memory to sort all backups. Refresh to retry.");goto done;
             }
-            if(out->total>=out->page*KUI_VMU_ROWS && out->count<KUI_VMU_ROWS) {
-                struct kui_vmu_backup_entry *row=&out->entries[out->count++];
-                /* Full validation is performed at preview. A damaged source remains
-                 * visible and gets an explicit error rather than disappearing. */
-                snprintf(row->name,sizeof(row->name),"%.15s",file.fname);
-                snprintf(row->folder,sizeof(row->folder),"%.15s",folder.fname);
-                memcpy(row->path,path,strlen(path)+1);row->bytes=(uint32_t)file.fsize;
-            }
-            ++out->total;
+            if(!(index->count%KUI_VMU_ROWS)) status(&s,"Reading VMU backup titles... %u",index->count);
         }
         if(f_closedir(&sub)!=FR_OK) {sub_open=false;fail(&s,"Cannot close backup directory");goto done;}
         sub_open=false;
     }
-    status(&s,out->total?"%u backups; select a save or browse a VMD":"No backups; back up a save or a full VMU image",out->total);ok=true;
+    if(cancelled(&s)) goto done;
+    if(index->count>1u) qsort(index->rows,index->count,sizeof(*index->rows),backup_order);
+    ok=backup_page(index,&s,focus,out);
 done:
     if(sub_open && f_closedir(&sub)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
     if(root_open && f_closedir(&root)!=FR_OK) {fail(&s,"Cannot close backup directory");ok=false;}
     if(mounted && f_mount(NULL,"0:",0)!=FR_OK) {fail(&s,"Cannot unmount SD backup filesystem");ok=false;}
     if(connected) kui_sd_disconnect();
-    if(ok && seeking) ok=fail(&s,"Saved backup missing. Check SD and refresh.");
-    if(!ok) {out->page=page;out->total=out->count=0;}
+    if(!ok) {kui_vmu_backup_index_clear(index);memset(out,0,sizeof(*out));out->page=page;}
     scratch.status.complete=ok;scratch.status.passed=ok;out->status=scratch.status;
     if(progress) progress(&out->status);
 }
@@ -899,6 +1080,16 @@ void kui_vmu_restore_run(const char *path,unsigned slot,bool commit,
     out->free_blocks=snap->free_blocks;out->status.total=length;
     display_name(out->entries[0].name,entry);out->entries[0].bytes=(uint32_t)length;out->count=1;
     if(!commit) {
+        /* The confirmation describes the bytes just verified, independently
+         * of any cached listing, including after a same-path replacement. */
+        size_t offset=(size_t)le16(entry+26)*BLOCK_BYTES;
+        backup_title(out->status.lines[0],KUI_APP_LINE_CAP,entry,data+offset,length-offset);
+        char peer[KUI_VMU_BACKUP_PATH_CAP],stamp[32]="Time unknown";FILINFO info;
+        if(source_path(path,peer,"crc") && f_stat(peer,&info)==FR_OK)
+            format_backup_stamp(stamp,sizeof(stamp),backup_stamp(&info));
+        snprintf(out->status.lines[1],KUI_APP_LINE_CAP,"SD backup %.7s   %s",
+            path+sizeof("0:" BACKUP_ROOT "/")-1u,stamp);
+        out->status.line_count=2;
         memcpy(restore_preview.path,path,strlen(path)+1);restore_preview.device=s.device;
         restore_preview.fingerprint=snap->fingerprint;restore_preview.proof_crc=le32(proof+28);
         restore_preview.slot=slot;out->restore_ready=true;

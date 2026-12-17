@@ -2288,6 +2288,14 @@ void kui_browser_run(const struct kui_net_ports *ports, const struct kui_browser
         if(publish_fn) publish_fn(out);
         return;
     }
+#if KUI_SCI2_NETWORK_GUI && KUI_SCI2_FTP
+    if(kui_sci2_storage_blocked()) {
+        out->state = KUI_BROWSER_FAILED;
+        snprintf(out->message, sizeof(out->message), "Power off. SCI2 %.50s", kui_sci2_failure());
+        if(publish_fn) publish_fn(out);
+        return;
+    }
+#endif
     gateway_running = true;
     struct server *sv = calloc(1, sizeof(*sv));
     struct kui_ftp_status gateway_status;
@@ -2315,8 +2323,18 @@ void kui_browser_run(const struct kui_net_ports *ports, const struct kui_browser
     if(!find_adapter(sv)) problem = sv->status->message;
     else {
         stage(sv, "Opening the SD card exports");
+#if KUI_SCI2_NETWORK_GUI && KUI_SCI2_FTP
+        /* Share FTP's guarded card lease only. The browser still opens
+         * approved exports read-only and has no FTP password or listeners. */
+        problem = open_ftp_card(sv);
+        if(sv->sci2) {
+            snprintf(gateway_status.adapter, sizeof(gateway_status.adapter), "%s + SCI2", sv->bba.name);
+            if(*kui_sci2_failure()) problem = kui_sci2_failure();
+        }
+#else
         if(!(sv->connected = kui_sd_connect())) problem = "SD card unavailable";
         else if(!(sv->mounted = kui_mount(&sv->fs, log))) problem = "Cannot mount SD card";
+#endif
         if(problem) fail(sv, problem);
     }
     if(!problem && start_network(sv)) {
@@ -2330,6 +2348,12 @@ void kui_browser_run(const struct kui_net_ports *ports, const struct kui_browser
             bool work = false;
             for(unsigned c = 0; c < BROWSER_SOCKETS; ++c) {
                 work |= kui_browser_service_step(sv->browser[c], now);
+#if KUI_SCI2_NETWORK_GUI && KUI_SCI2_FTP
+                if(sv->sci2 && *kui_sci2_failure()) {
+                    sv->stop_reason = kui_sci2_failure();
+                    break;
+                }
+#endif
                 const char *error = kui_browser_service_error(sv->browser[c]);
                 if(error) { sv->stop_reason = error; break; }
             }
@@ -2352,8 +2376,14 @@ void kui_browser_run(const struct kui_net_ports *ports, const struct kui_browser
     }
     release_adapter(sv);
     gateway_status.link = false;
+#if KUI_SCI2_NETWORK_GUI && KUI_SCI2_FTP
+    /* Close the device after all service sockets and files, including on
+     * cancellation. A release fault overrides the ordinary Stop message. */
+    close_ftp_card(sv);
+#else
     if(sv->mounted && f_mount(NULL, "0:", 0) != FR_OK) fail(sv, "Cannot release SD filesystem");
     if(sv->connected) kui_sd_disconnect();
+#endif
     publish(sv, now_ms(sv), true);
     free(sv);
     gateway_running = false;

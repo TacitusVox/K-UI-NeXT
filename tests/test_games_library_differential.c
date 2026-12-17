@@ -123,7 +123,7 @@ static bool old_library_groups(struct library *lib) {
             for(unsigned j=0;j<g;j++)if(!strcmp(lib->groups[j].key,key))lib->groups[g].valid=lib->groups[j].valid=false;
         }
         for(unsigned j=0;j<i;j++)if(lib->members[j].group==g+1 && lib->members[j].disc==disc)lib->groups[g].valid=false;
-        lib->members[i]=(struct library_member){g+1,disc};++lib->groups[g].count;
+        lib->members[i]=(struct library_member){g+1,disc,false};++lib->groups[g].count;
     }
     for(unsigned i=0;i<lib->count;i++) {
         unsigned previous_group=lib->members[i].group;
@@ -158,7 +158,7 @@ static bool old_library_groups(struct library *lib) {
                 !strcmp(lib->groups[j].key,key))lib->groups[g].valid=lib->groups[j].valid=false;
         }
         for(unsigned j=0;j<i;j++)if(lib->members[j].group==g+1 && lib->members[j].disc==evidence.disc)lib->groups[g].valid=false;
-        lib->members[i]=(struct library_member){g+1,evidence.disc};++lib->groups[g].count;
+        lib->members[i]=(struct library_member){g+1,evidence.disc,false};++lib->groups[g].count;
     }
     for(unsigned i=0;i<lib->group_count;i++)if(lib->groups[i].count<2)lib->groups[i].valid=false;
     /* Distinct proven releases may share a capture title. Give each actual
@@ -726,6 +726,41 @@ static void test_media_family(void) {
 }
 /* Playing every game in display order reverses the whole Recent list.
  * Include a tied pair on the next scan and cross the low 32-bit boundary. */
+static void test_region_rows(void) {
+    struct library lib;
+    unsigned count=0;
+    for(unsigned i=0;i<13;i++) {
+        char name[32];snprintf(name,sizeof(name),"Game %02u",i);
+        struct record *r=add(&count);as_file(r,name);
+        strcpy(r->title,name);
+        strcpy(r->region,"U");
+    }
+    strcpy(records[7].title,"TOY COMMANDER");
+    strcpy(records[8].title,"toy commander");
+    strcpy(records[8].region,"E");
+    strcpy(records[11].title,"Toy Commander (Japan)");
+    strcpy(records[11].region,"J");
+    strcpy(records[12].title,"Unique");
+    size_t bytes;
+    uint8_t *wire=encode(count,ROOT,7,&bytes);
+    admit(&lib,wire,bytes,false);free(wire);
+    for(unsigned i=0;i<count;i++) {
+        struct kui_games_entry row;
+        require(lib.display[i]==i && decode_record(&lib,i,&row));
+        require(lib.members[i].duplicate==(i==7 || i==8 || i==11));
+        require(!strcmp(row.path,records[i].path) && !strcmp(row.title,records[i].title));
+        require(row_region(&row)==(i==8?KUI_GAMES_REGION_EUROPE:i==11?KUI_GAMES_REGION_JAPAN:KUI_GAMES_REGION_USA));
+    }
+    struct kui_games_entry row={.region="JUE",.path=ROOT "/Game (Europe)/disc.gdi"};
+    require(row_region(&row)==KUI_GAMES_REGION_EUROPE);
+    strcpy(row.path,ROOT "/Game (USA)/Game (Japan).gdi");require(!row_region(&row));
+    strcpy(row.path,ROOT "/Game/Palace.gdi");require(!row_region(&row));
+    strcpy(row.region,"");strcpy(row.path,ROOT "/Game [NTSC-J].gdi");
+    require(row_region(&row)==KUI_GAMES_REGION_JAPAN);
+    strcpy(row.region,"UE");require(!row_region(&row));
+    library_free(&lib);
+    puts("PASS duplicate cached titles across pages, nonadjacent rows and explicit territory tags");
+}
 static void test_recent_order(void) {
     const unsigned cap=KUI_GAMES_ACTIVITY_CAP;
     unsigned count=0;
@@ -773,6 +808,7 @@ static void test_recent_order(void) {
 int main(void) {
     setvbuf(stdout,NULL,_IONBF,0);
     edits=calloc(1,sizeof(*edits));require(edits);
+    test_region_rows();
     test_recent_order();
     test_media_family();
     static const struct {enum mode mode;unsigned count;uint32_t seed;} catalogues[]={

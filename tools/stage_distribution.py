@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 
 import build_runtime_module_bundle as bundle
+import link_avc_module
 from make_loader_probe import fixture_bytes
 import pack_theme
 from update_package import MAX_ENTRIES, MAX_PAYLOAD, inventory_v2, member_info_v2, software_path_v2
@@ -21,6 +22,9 @@ from update_package import MAX_ENTRIES, MAX_PAYLOAD, inventory_v2, member_info_v
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "config/distribution.json"
 SOFTWARE = "resources/distribution"
+PREVIEW = "assets/preview.kav"
+GUIDE_DIR = "assets/guides/"
+GUIDE = re.compile(r"assets/guides/[0-9a-f]{8}\.kdm")
 STANDARD = "apps/games/retail-boot.kui"
 STANDARD_BINDING = "resources/updater-bindings/vga-standard"
 SMASH = tuple("apps/games/retail-smash-" + name + ".kui" for name in
@@ -106,7 +110,7 @@ def checked_inventory(root=ROOT):
     files = config["files"]
     if (not isinstance(files, dict) or not 0 < len(files) < MAX_ENTRIES or
             any(not software_path_v2(name) or name == "runtime.kui" or
-                not name.endswith((".kui", "-helper.bin")) or
+                not (name.endswith((".kui", "-helper.bin")) or name == PREVIEW or GUIDE.fullmatch(name)) or
                 not isinstance(sha, str) or not SHA256.fullmatch(sha) for name, sha in files.items())):
         raise ValueError("Invalid distribution software paths, hashes or count")
     provisioned = set(inventory_v2(root / SOFTWARE))
@@ -166,10 +170,40 @@ def verify_kernel_routes(owned, root=ROOT):
                 raise ValueError("Missing or mismatched WinCE kernel module: " + path)
 
 
+def media_header(owned, gui=None):
+    """Check the exact built-in guide set and bind the GUI to the reviewed KAV."""
+    books = json.loads((ROOT / "config/quick-guides.json").read_text())
+    keys = [book["key"] for book in books]
+    table = (ROOT / "src/apps/quick_guides.inc").read_text()
+    if not keys or keys != sorted(set(keys)) or keys != re.findall(r"0x([0-9a-f]{8})u,", table):
+        raise ValueError("Quick guide release keys differ from the GUI table")
+    expected = {PREVIEW} | {GUIDE_DIR + key + ".kdm" for key in keys}
+    found = {p for p in owned if p == PREVIEW or p.startswith(GUIDE_DIR)}
+    if found != expected:
+        raise ValueError(f"Media inventory differs: missing={sorted(expected-found)}, "
+                         f"unexpected={sorted(found-expected)}")
+    pins = json.loads((ROOT / CONFIG).read_text(), object_pairs_hook=unique_keys)["files"]
+    for name in expected:
+        if hashlib.sha256(owned[name]).hexdigest() != pins.get(name):
+            raise ValueError("Media checksum differs: " + name)
+    if gui is not None:
+        if any(("0:/KUI/" + name).encode() not in gui for name in (PREVIEW, GUIDE_DIR)):
+            raise ValueError("Linked GUI lacks the managed media paths")
+        if b"".join(struct.pack("<I", int(key, 16)) for key in keys) not in gui:
+            raise ValueError("Linked GUI lacks the current quick guide table")
+    # Recreate the complete directory and page bytes using only the host C
+    # compiler. No provider downloads or cross-compilation of FFmpeg here.
+    with tempfile.TemporaryDirectory() as tmp:
+        tables = link_avc_module.pack_pages(Path(tmp), ROOT / "src/preview_avc")
+    return link_avc_module.verified_header(owned[PREVIEW], *tables, gui=gui)
+
+
 def verify_linked_gui(runtime, stage):
     runtime, stage = Path(runtime), Path(stage)
     gui = runtime.read_bytes()
     member_info_v2("runtime.kui", gui)
+    media_header({p: (stage / p).read_bytes() for p in inventory_v2(stage)
+                  if p == PREVIEW or p.startswith(GUIDE_DIR)}, gui[64:])
     _, embedded = bundle.locate(gui[64:])
     expected = {name: (stage / name).read_bytes() for name in SMASH}
     if bundle.decode(embedded) != expected:
@@ -271,9 +305,11 @@ def empty_output(directory):
 def stage(output, gui_inputs=False):
     members = checked_inventory()
     verify_routes(members)
+    header = media_header(members)
     directory = empty_output(output)
     if gui_inputs:
         bundle.build({name: members[name] for name in SMASH}, "cc81e63ca4d2", directory)
+        (directory / "avc_verified.h").write_text(header)
     else:
         # Build the whole new tree beside its destination. An asset validation
         # failure leaves neither a partial stage nor an old software overlay.

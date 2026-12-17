@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Resolve a synthetic disc and install native internet media on FAT32 and exFAT."""
 import argparse
-from hashlib import sha256
+from hashlib import sha256, shake_256
+from io import BytesIO
 import os
 from pathlib import Path
+from shutil import copyfile
 import struct
 import subprocess
 import tempfile
+from zlib import crc32
 
 from PIL import Image, ImageChops, ImageStat
 from games_fixture import make_fixture
@@ -97,11 +100,96 @@ def preview_batch_fixture(folder):
     return source
 
 
+def loose_bin_fixture(folder):
+    source = folder / "loose"
+    (source / "KUI").mkdir(parents=True)
+    game = source / "Games" / "Known Disc"
+    title, product = RELEASES["crazy"][:2]
+    make_fixture(game, title, gdi_name="disc.GDI")
+    with (game / "track03.bin").open("r+b") as data:
+        data.seek(16 + 48)
+        data.write(b"U       0000000 " + product)
+    # Identical unrecognized files. Only one sits beside a disc descriptor.
+    extra = shake_256(b"unrelated transfer").digest(32 * 2352)
+    (game / "Other Game (Japan)17.bin").write_bytes(extra)
+    (source / "Games" / "Standalone17.bin").write_bytes(extra)
+    write_manifest(source)
+    return source
+
+
+def revolt_fixture(folder):
+    source = folder / "revolt"
+    (source / "KUI").mkdir(parents=True)
+    for name, region, product, version, title in (
+        ("Europe", b"E", b"T8107D  50", b"V1.001", b"REVOLT"),
+        ("Japan", b"J", b"T-8101M", b"V1.003", b"RE-VOLT"),
+        ("USA", b"U", b"T-8109N", b"V1.010", b"RE-VOLT"),
+    ):
+        game = source / "Games" / "Group E1" / f"Re-Volt ({name})"
+        make_fixture(game, title, gdi_name=game.name + ".gdi")
+        with (game / "track03.bin").open("r+b") as data:
+            data.seek(16 + 48)
+            data.write(region.ljust(8) + b"0000000 " + product.ljust(10) + version)
+    write_manifest(source)
+
+    manual_pages(folder, "revolt", [56410] * 12, (512, 384), 20)
+    return source
+
+
+def bmx_fixture(folder):
+    source = folder / "bmx"
+    (source / "KUI").mkdir(parents=True)
+    game = source / "Games" / "Dave Mirra Freestyle BMX (Europe)"
+    make_fixture(game, b"DAVE MIRRA FREESTYLE BMX", gdi_name=game.name + ".gdi")
+    with (game / "track03.bin").open("r+b") as data:
+        data.seek(16 + 48)
+        data.write(b"E       0000000 T8120D  50")
+    write_manifest(source)
+    # Match the measured dimensions and individual lengths, including page 11.
+    sizes = [52543, 67672, 53990, 70458, 76953, 47126, 71749, 69594, 49346,
+             48007, 65186, 58347, 56447, 57011, 43212, 44105, 69237]
+    manual_pages(folder, "bmx", sizes, (709, 349), 5)
+    # Compute the exact KPR1 bytes from the first ten complete pages only.
+    offsets = [8 + 4 * (len(sizes) + 1)]
+    for size in sizes[:10]:
+        offsets.append(offsets[-1] + size)
+    header = struct.pack("<4sHH11I", b"KPR1", len(sizes), 10, *offsets).ljust(offsets[0], b"\0")
+    payload = b"".join((folder / f"bmx-{i}.jpg").read_bytes() for i in range(10))
+    item = b"Dave_Mirra_Freestyle_BMX_2000_U".ljust(64, b"\0")
+    checksum = struct.pack("<I", crc32(payload + header + item))
+    (folder / "bmx-prefix.sha256").write_bytes(sha256(header + payload + item + checksum).digest())
+    return source
+
+
+def manual_pages(folder, name, sizes, dimensions, quality):
+    # Independently generate the complete KDM digest, including its seek table.
+    offsets = [8 + 4 * (len(sizes) + 1)]
+    for size in sizes:
+        offsets.append(offsets[-1] + size)
+    book = sha256(struct.pack(f"<4sHH{len(offsets)}I", b"KDM1", len(sizes), 0, *offsets))
+    for i, size in enumerate(sizes):
+        pixels = shake_256(bytes([i])).digest(dimensions[0] * dimensions[1])
+        encoded = BytesIO()
+        Image.frombytes("L", dimensions, pixels).save(encoded, format="JPEG", quality=quality)
+        jpeg = encoded.getvalue()
+        padding = size - len(jpeg) - 4
+        assert 0 <= padding <= 65533
+        comment = b"\xff\xfe" + struct.pack(">H", padding + 2) + b" " * padding
+        frame = jpeg[:2] + comment + jpeg[2:]
+        with Image.open(BytesIO(frame)) as image:
+            image.load()
+        (folder / f"{name}-{i}.jpg").write_bytes(frame)
+        book.update(frame)
+    (folder / f"{name}.sha256").write_bytes(book.digest())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public-cover", type=Path, help="Use the pinned public cover PNG for --release")
     parser.add_argument("--public-small", type=Path, help="Use this downloaded matched JPEG as the first origin")
     parser.add_argument("--release", choices=RELEASES, default="crazy")
+    parser.add_argument("--binary", type=Path, default=Path("build/bba-media-integration"),
+                        help="Card test executable, relative to the repository or absolute")
     args = parser.parse_args()
     title, product, png_hash, thumbnail_hash = RELEASES[args.release]
     if args.public_small and not args.public_cover:
@@ -140,6 +228,9 @@ def main():
             "-threads", "1", "-c:v", "libtheora", "-c:a", "libvorbis", str(folder / "clip.ogv"))
         disc_source = multidisc_fixture(folder)
         preview_source = preview_batch_fixture(folder)
+        manual_source = revolt_fixture(folder)
+        bmx_source = bmx_fixture(folder)
+        loose_source = loose_bin_fixture(folder)
         formatter = private_formatter(folder)
         for kind in ("fat32", "exfat"):
             if kind == "exfat":
@@ -154,7 +245,7 @@ def main():
             run(formatter, kind, card)
             run(ROOT / "build/games-covers-image", card, source, "seed", "network-media")
             thumbs = folder / (kind + "-thumbs.rgb565")
-            run(ROOT / "build/bba-media-integration", card, folder, thumbs if args.public_cover else "-", args.release)
+            run(ROOT / args.binary, card, folder, thumbs if args.public_cover else "-", args.release)
             if args.public_small:
                 check_scaled_cover(args.public_small, thumbs)
                 print(f"{kind}: all three regional JPEG cover thumbnails match the independent resample")
@@ -167,14 +258,31 @@ def main():
             preview_card = folder / (kind + "-preview-batch.img")
             run(formatter, kind, preview_card)
             run(ROOT / "build/games-covers-image", preview_card, preview_source, "seed", "network-media")
-            run(ROOT / "build/bba-media-integration", preview_card, folder, "-", "preview-batch")
+            run(ROOT / args.binary, preview_card, folder, "-", "preview-batch")
+            for case, fixture in (("revolt", manual_source), ("bmx", bmx_source),
+                                  ("bmx-stall", bmx_source), ("bmx-exhaust", bmx_source)):
+                manual_card = folder / f"{kind}-{case}.img"
+                run(formatter, kind, manual_card)
+                run(ROOT / "build/games-covers-image", manual_card, fixture, "seed", "network-media")
+                run(ROOT / args.binary, manual_card, folder, "-", case)
+                if case == "bmx-exhaust":
+                    # Both cold runs begin with the same failed report and ten good pages.
+                    retry_card = folder / f"{kind}-retry.img"
+                    copyfile(manual_card, retry_card)
+                    run(ROOT / args.binary, retry_card, folder, "-", "bmx-retry")
+                    retry_card.unlink()
+                    run(ROOT / args.binary, manual_card, folder, "-", "bmx-resume")
+            loose_card = folder / (kind + "-loose.img")
+            run(formatter, kind, loose_card)
+            run(ROOT / "build/games-covers-image", loose_card, loose_source, "seed", "network-media")
+            run(ROOT / args.binary, loose_card, folder, "-", "loose")
             cleanup_card = folder / (kind + "-cleanup.img")
             run(formatter, kind, cleanup_card)
-            run(ROOT / "build/bba-media-integration", cleanup_card, folder, "-", "cleanup")
+            run(ROOT / args.binary, cleanup_card, folder, "-", "cleanup")
             group_card = folder / (kind + "-discs.img")
             run(formatter, kind, group_card)
             run(ROOT / "build/games-covers-image", group_card, disc_source, "seed", "network-media")
-            run(ROOT / "build/bba-media-integration", group_card, folder, "-", "discs")
+            run(ROOT / args.binary, group_card, folder, "-", "discs")
 
 
 if __name__ == "__main__":

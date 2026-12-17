@@ -24,10 +24,10 @@ the prepared list from the card; the home screen also warms it in idle time.
 Opening a valid saved list does not walk the game folders or check every image.
 Artwork loads separately, after the text rows become usable.
 
-- **X — Scan** checks for added, moved or removed games.
-- **START → Scan for changes** does the same for `/Games`.
-- **START → Rebuild library** makes a fresh catalogue and provides recovery
-  from damaged cache metadata.
+- **START → Refresh library** checks for added, moved or removed games
+  and rebuilds the list from `/Games`. This includes recovery from damaged
+  cache metadata. From a nested folder, verify that the view returns to
+  the same game if it still exists.
 - **Scan box art** remains a separate action.
 
 Changes made on a computer become visible after a scan. K-UI invalidates its

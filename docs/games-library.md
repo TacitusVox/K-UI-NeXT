@@ -52,7 +52,16 @@ automatic saving. Reinspection or leaving the image also ends the temporary
 mode; persistent presets are never replaced merely by enabling it.
 
 
-An explicit **START → Library options → Scan for changes** renews the storage session and publishes one complete
+**START → Refresh library** rebuilds the saved list from `/Games`,
+including recovery from damaged index metadata. From a subfolder it
+returns to that folder and restores the selection when possible.
+Browsing elsewhere on the card refreshes that folder separately.
+
+Matching game names can show **(PAL)**, **(NTSC-U)** or **(NTSC-J)**
+when K-UI can determine the market. These labels appear in the menu
+only. Files, saved display names and launch settings stay unchanged.
+
+The scan renews the storage session and publishes one complete
 replacement catalogue. Proven empty or manifest-only old rip folders are
 omitted from the saved launcher; raw browsing still exposes them. Stopped,
 failed or changed-volume scans keep the preceding complete list.

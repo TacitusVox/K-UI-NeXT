@@ -110,6 +110,28 @@ class Preview(unittest.TestCase):
         self.encode(rate="15", duration="2", audio=True)
         self.run_converter(False, "0", str(start))
 
+    def test_generator_disc_window(self):
+        # The recording starts on the console dashboard with commentary.
+        # A silent ten-second section after a keyframe should survive a
+        # bounded prefix, even when the original audio continues.
+        self.encode(size="160x120", rate="20", duration="108", audio=True)
+        for offset in ("21", "94", "96"):
+            self.run_converter(False, "0", offset)
+        self.run_converter(False, "80", "95")
+        self.run_converter(True, "0", "95")
+        frames = self.read_frames(100, audio=False)
+        self.assertGreater(len(set(frames)), 20)
+        prefix = self.src.with_name("prefix.ogv")
+        subprocess.run([str(BIN.with_name("test-preview-prefix")), self.src, prefix, "95"], check=True)
+        self.src = prefix
+        self.run_converter(True, "0", "95")
+        self.assertEqual(self.read_frames(100, audio=False), frames)
+        with prefix.open("ab") as f:
+            f.truncate(4500 * 1024 + 1)
+        self.run_converter(False, "0", "95")
+        self.encode(rate="10", duration="100")
+        self.run_converter(False, "0", "95")
+
     def test_short_audio_tail_is_silence(self):
         self.encode(rate="10", duration="2", audio=True, audio_length="0.6")
         self.run_converter(True)

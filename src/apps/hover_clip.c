@@ -29,20 +29,18 @@ bool kui_hover_clip_open(struct kui_hover_clip *clip, const struct kui_games_ent
         (void)kui_games_storage_done(true);
         return false;
     }
-    FRESULT result = kui_media_open_preview(&clip->file, path);
-    if((result == FR_NO_FILE || result == FR_NO_PATH) &&
+    /* Validate just the header and file size. Frames and sound stay on card. */
+    struct kui_media_index index;
+    FRESULT result = kui_media_open_preview(&clip->file, path, &index);
+    if((result == FR_NO_FILE || result == FR_NO_PATH || result == FR_INVALID_OBJECT) &&
        kui_media_local_fallback(entry,KUI_MEDIA_PREVIEW,path))
-        result = kui_media_open_preview(&clip->file,path);
+        result = kui_media_open_preview(&clip->file,path,&index);
     if(result != FR_OK) {
-        (void)kui_games_storage_done(result == FR_NO_FILE || result == FR_NO_PATH);
+        (void)kui_games_storage_done(result == FR_NO_FILE || result == FR_NO_PATH || result == FR_INVALID_OBJECT);
         return false;
     }
-
-    /* Reading the header validates the complete expected video/audio size.
-     * PCM and video frames are read separately after focus is established. */
-    struct kui_media_index index;
-    if(!kui_media_container_index(&clip->file, false, &index) || (cancel && cancel())) {
-        finish(clip, f_error(&clip->file) == 0);
+    if(cancel && cancel()) {
+        finish(clip, true);
         return false;
     }
     clip->open = true;

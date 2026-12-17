@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { MAX_BLOCKS = 257, SCRIPT_BYTES = MAX_BLOCKS * 560 };
+enum { MAX_BLOCKS = 257, SCRIPT_BYTES = MAX_BLOCKS * 560, NORMAL_POLLS = 1u << 20 };
 enum mode {
     PIO, SERIAL, PIPELINE, FRAME, FRAME_PIPELINE, FRAME_PREPARE,
     FRAME_REPLY, FRAME_POLL, FRAME_BOTH
@@ -25,6 +25,7 @@ struct peer {
     enum fault fault;
     unsigned size, pos, busy, polls, count, trailing, tick_reads;
     unsigned starts, finishes, prepares, replies, waits;
+    unsigned first_busy;
     unsigned payload[MAX_BLOCKS];
     bool selected;
     const uint8_t *active;
@@ -217,17 +218,19 @@ static enum sci2_result finish_reply(void *ctx, uint8_t *first) {
 }
 
 static enum sci2_result poll(void *ctx, uint32_t limit, uint32_t *busy) {
-    assert(ctx == &p && p.selected && !p.active && limit == (1u << 20));
+    assert(ctx == &p && p.selected && !p.active);
     ++p.waits;
     assert(p.waits == p.finishes);
     /* No command, stop or unrecognized response may use this callback. */
     unsigned reply = rx[p.pos - 1] & 0x1fu;
     assert(reply == 5 || reply == 0x0b || reply == 0x0d);
+    assert(limit == (writer.preview_wait && reply == 5 ? 2u : 1u) * NORMAL_POLLS);
     if (p.waits == 2 && p.fault == POLL_OVERRUN) {
         *busy = limit;
         return SCI2_OK;
     }
-    *busy = 0;
+    /* Simulate a long run of zero bytes before the first scripted ready byte. */
+    *busy = p.waits == 1 ? p.first_busy : 0;
     if (p.waits == 2 && p.fault == POLL_IO) return SCI2_IO;
     while (*busy < limit) {
         uint8_t value;
@@ -339,12 +342,15 @@ static void hint_error(unsigned cmd, uint8_t r1, enum fault fault,
     assert(p.trailing == (want != SCI2_POISONED));
 }
 
-static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_result want) {
+static void check_rejection(enum mode mode, unsigned count, enum fault fault, enum sci2_result want,
+                            bool preview) {
     setup(mode, true);
+    writer.preview_wait = preview;
     writer.ticks = ticks;
     writer.preerase = mode >= FRAME_PIPELINE;
     script(17, count, source + 1, fault, writer.preerase ? HINT : NO_HINT);
     assert(sci2_write(&writer, &card, 17, count, source + 1) == want);
+    assert(!writer.late_ready);
     assert(!card.ready && !card.active && card.poisoned == (want == SCI2_POISONED));
     assert(!memcmp(original, source, sizeof source));
     if (fault == NO_START || fault == NO_FINISH || fault == LOST_CARD ||
@@ -368,6 +374,8 @@ static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_r
     if (writer.poll && (fault == DATA_CRC || fault == WRITE_ERROR || fault == BAD_STOP))
         assert(p.waits == (count > 1 ? 2u : 1u));
     if (fault == STUCK_BUSY || fault == STUCK_STOP) {
+        assert(p.polls + (fault == STUCK_STOP) ==
+               (preview && fault == STUCK_BUSY ? 2u : 1u) * NORMAL_POLLS);
         /* Count the timed-out wait, including the stop token's delay byte. */
         assert(writer.ready_calls == (fault == STUCK_BUSY ? 4u : 6u));
         assert(writer.ready_ticks == (fault == STUCK_BUSY ? 5u : 11u) + p.polls);
@@ -379,6 +387,36 @@ static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_r
     assert(sci2_write(&writer, &card, 17, count, source + 1) == latched);
     assert(sci2_sync(&card) == latched);
     assert(p.pos == pos && p.starts == starts && p.polls == polls && p.trailing == trailing);
+}
+
+static void reject(enum mode mode, unsigned count, enum fault fault, enum sci2_result want) {
+    check_rejection(mode, count, fault, want, false);
+}
+
+static void preview_waits(void) {
+    const unsigned busy[] = { NORMAL_POLLS - 1, NORMAL_POLLS, 2 * NORMAL_POLLS - 1 };
+    for (unsigned i = 0; i < sizeof busy / sizeof busy[0]; ++i) {
+        setup(FRAME_POLL, true);
+        writer.preview_wait = true;
+        script(17, 3, source, OK, NO_HINT);
+        p.first_busy = busy[i];
+        assert(sci2_write(&writer, &card, 17, 3, source) == SCI2_OK);
+        assert(p.starts == 3 && p.waits == 3 && p.pos == p.size);
+        assert(writer.blocks == 3 && writer.busy_bytes == p.busy + busy[i]);
+        assert(writer.late_ready == (i != 0));
+    }
+    /* Even a successful extended wait still needs a clean CMD13. */
+    setup(FRAME_POLL, true);
+    writer.preview_wait = true;
+    script(17, 1, source, STATUS_R2, NO_HINT);
+    p.first_busy = NORMAL_POLLS;
+    assert(sci2_write(&writer, &card, 17, 1, source) == SCI2_CARD);
+    assert(writer.late_ready && p.starts == 1 && p.pos == p.size && !card.ready);
+    check_rejection(FRAME_POLL, 3, DATA_CRC, SCI2_CRC, true);
+    check_rejection(FRAME_POLL, 3, WRITE_ERROR, SCI2_TOKEN, true);
+    check_rejection(FRAME_POLL, 3, POLL_OVERRUN, SCI2_POISONED, true);
+    check_rejection(FRAME_POLL, 3, STUCK_BUSY, SCI2_POISONED, true);
+    check_rejection(FRAME_POLL, 3, STUCK_STOP, SCI2_POISONED, true);
 }
 
 static void bounds(void) {
@@ -442,6 +480,7 @@ int main(void) {
         original[i] = source[i] = i < 512 ? (uint8_t)i : (uint8_t)seed;
     }
     bounds();
+    preview_waits();
     fallback(ILLEGAL_CMD55);
     fallback(ILLEGAL_ACMD23);
     const unsigned commands[] = {55, 23};

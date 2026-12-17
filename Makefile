@@ -21,7 +21,7 @@ CAPTURE = $(DESTINATION) src/core/hash.c src/core/capture_plan.c src/core/captur
 FATFS = .deps/fatfs/source/ff.c .deps/fatfs/source/ffunicode.c
 VMU_MANAGEMENT = src/core/vmu_collection.c src/core/vmu_image.c src/core/vmu_image_subset.c src/core/vmu_save_snapshot.c src/core/vmu_image_pack.c src/core/vmu_image_merge.c src/core/vmu_description.c src/core/japanese_text.c
 VMU_MANAGEMENT += src/core/vmu_library.c src/core/vmu_game_assign.c src/core/vmu_game_card.c src/core/vmu_persist_profile.c src/core/retail_image.c src/core/game_cover.c
-VMU_MANAGEMENT += src/core/vmu_game_candidates.c src/core/vmu_import_plan.c
+VMU_MANAGEMENT += src/core/vmu_game_candidates.c src/core/vmu_import_plan.c src/core/vmu_import_match.c
 
 UPDATE_CODEC = src/core/update.c src/core/update_handoff.c src/core/runtime_image.c src/core/hash.c src/core/data.c
 UPDATE_FILES = $(UPDATE_CODEC) src/core/update_file.c
@@ -1692,7 +1692,8 @@ build/ftp-image: tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests $(FTP) $(CORE) $(FATFS) tests/w5500_model.c $(WIFI_MODEL) tests/ftp_image.c $(FTP_WRAP) -o $@
 
 test-images: build/browser-image
-build/browser-image: tests/browser_image.c tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI_MODEL) $(WIFI_HEADERS) include/kui/network_bba.h include/kui/bba_sockets.h include/kui/browser.h include/kui/browser_service.h config/ffconf.h
+build/browser-sci2-image: override HOST_FLAGS += -DKUI_SCI2_NETWORK_GUI=1 -DKUI_SCI2_FTP=1
+build/browser-image build/browser-sci2-image: tests/browser_image.c tests/ftp_image.c $(FTP) $(CORE) $(FATFS) $(W5500_MODEL) $(WIFI_MODEL) $(WIFI_HEADERS) include/kui/network_bba.h include/kui/bba_sockets.h include/kui/browser.h include/kui/browser_service.h config/ffconf.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -Isrc/dreamcast -Ifirmware/kui-wifi/main -Itests $(FTP) $(CORE) $(FATFS) tests/w5500_model.c $(WIFI_MODEL) tests/browser_image.c $(FTP_WRAP) -o $@
 
@@ -1783,24 +1784,28 @@ build/test-dreampi: tests/test_dreampi.c src/dreamcast/dreampi.c include/kui/dre
 # against a synthetic origin. The transport has separate protocol tests.
 include config/media-xiph.mk
 MEDIA_DOWNLOAD = src/apps/artwork_validators.c src/apps/music_ogg.c src/apps/media_download.c src/apps/media_container.c src/apps/preview_prefix.c src/apps/internet_cover.c src/apps/internet_extra.c src/apps/internet_preview.c
-MEDIA_HEADERS = include/kui/artwork_validators.h include/kui/preview_prefix.h include/kui/internet.h include/kui/internet_cover.h include/kui/internet_extra.h include/kui/internet_preview.h include/kui/media_download.h include/kui/media_container.h include/kui/games_media.h
-MEDIA_CATALOGS = src/apps/internet_cover_catalog.inc src/apps/internet_cover_small.inc src/apps/internet_extra_data.inc src/apps/internet_preview_regions.inc
+MEDIA_HEADERS = src/apps/quick_guides.inc src/apps/manual_route.h include/kui/artwork_validators.h include/kui/preview_prefix.h include/kui/internet.h include/kui/internet_cover.h include/kui/internet_extra.h include/kui/internet_preview.h include/kui/media_download.h include/kui/media_container.h include/kui/games_media.h
+MEDIA_CATALOGS = src/apps/media_equivalents.inc src/apps/internet_cover_catalog.inc src/apps/internet_cover_small.inc src/apps/internet_extra_data.inc src/apps/internet_preview_regions.inc src/preview_avc/avc_routes.h
 MEDIA_LIBRARY = $(GAMES_COVERS) $(GAMES_ACTIVITY) $(GAMES_LIBRARY_EXTRA) src/apps/games_library.c src/core/games_group.c
 MEDIA_HOST = $(sort $(MEDIA_DOWNLOAD) $(MEDIA_LIBRARY)) src/apps/hover_clip.c src/apps/games_media.c src/apps/media_scan_report.c src/apps/artwork_cleanup.c $(CORE) $(FATFS)
-build/bba-media-integration: tests/bba_media_integration.c tests/artwork_publish_faults.inc tests/media_scan_report_card.inc tests/artwork_cleanup_card.inc tests/internet_scan_heap.c $(MEDIA_HOST) $(MEDIA_HEADERS) $(MEDIA_CATALOGS) $(XIPH_HOST_OBJS)
+build/bba-media-sci2-integration: override HOST_FLAGS += -DKUI_SCI2_NETWORK_GUI=1
+build/bba-media-integration build/bba-media-sci2-integration: tests/bba_media_integration.c tests/artwork_publish_faults.inc tests/media_scan_report_card.inc tests/artwork_cleanup_card.inc tests/internet_scan_heap.c $(MEDIA_HOST) $(MEDIA_HEADERS) $(MEDIA_CATALOGS) $(XIPH_HOST_OBJS)
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) $(XIPH_FLAGS) -Isrc/dreamcast $(MEDIA_HOST) $< tests/internet_scan_heap.c $(XIPH_HOST_OBJS) \
 	    -Wl,--wrap=f_open,--wrap=f_read,--wrap=f_write,--wrap=f_sync,--wrap=f_rename,--wrap=f_unlink \
-	    -Wl,--wrap=kui_internet_cover_url,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free -lm -o $@
+	    -Wl,--wrap=kui_internet_cover_url,--wrap=aligned_alloc,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free -lm -o $@
 
-build/test-games-media-batch: tests/test_games_media_batch.c include/kui/media_scan_report.h src/apps/games_media.c include/kui/games_media.h include/kui/media_download.h include/kui/internet.h
+build/test-games-media-batch: tests/test_games_media_batch.c include/kui/internet_extra.h include/kui/media_scan_report.h src/apps/games_media.c include/kui/games_media.h include/kui/media_download.h include/kui/internet.h
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -ffunction-sections -fdata-sections $< src/apps/games_media.c -Wl,--gc-sections -o $@
 
 MEDIA_CLIENT_TEST = $(COVER_COMPACT) src/apps/media_download.c src/apps/media_container.c src/apps/preview_prefix.c src/apps/cover_image.c src/core/hash.c src/core/destination.c src/core/game_cover.c src/core/game_launch_settings.c
-build/test-media-download: tests/test_media_download.c $(MEDIA_CLIENT_TEST) $(MEDIA_HEADERS)
+# Optional fixture test. Pass the original KUI_MONACO_ONLINE_PDF as argv[1].
+build/test-monaco-manual: override HOST_FLAGS += -DKUI_MONACO_TEST=1
+build/test-media-download build/test-monaco-manual: tests/test_media_download.c $(MEDIA_CLIENT_TEST) $(MEDIA_HEADERS) include/kui/cover_jpeg.h
 	@mkdir -p $(@D)
-	$(CC) $(HOST_FLAGS) $(SANITIZERS) -ffunction-sections -fdata-sections $(INCLUDES) $(MEDIA_CLIENT_TEST) $< -Wl,--gc-sections -lm -o $@
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) -ffunction-sections -fdata-sections $(INCLUDES) $(MEDIA_CLIENT_TEST) $< -Wl,--gc-sections,--wrap=malloc -lm -o $@
+build/test-monaco-manual: tests/monaco_manual.inc
 
 BBA_SESSION = src/apps/network_probe.c src/apps/network_ethernet.c src/dreamcast/network_bba.c src/core/bba_sockets.c
 build/test-bba-session: tests/test_bba_session.c $(BBA_SESSION) include/kui/network_bba.h $(wildcard tests/apps_stubs/kos/*.h)
@@ -1811,8 +1816,23 @@ build/test-media-container: tests/test_media_container.c src/apps/media_containe
 	@mkdir -p $(@D)
 	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) src/apps/media_container.c $< -o $@
 
+build/test-compact-cover: tests/test_compact_cover.c src/apps/compact_cover.c src/core/game_cover.c src/core/data.c src/core/hash.c include/kui/compact_cover.h include/kui/game_cover.h include/kui/hash.h
+	@mkdir -p $(@D)
+	$(CC) $(HOST_FLAGS) $(SANITIZERS) $(INCLUDES) -ffunction-sections -fdata-sections $(filter %.c,$^) \
+	    -Wl,--gc-sections,--wrap=aligned_alloc,--wrap=free -o $@
+
+build/bba-media-sci2-integration build/browser-sci2-image: src/dreamcast/sci2_gate.h include/kui/cd_audio.h include/kui/music.h
+build/bba-media-sci2-integration: src/apps/games_scan_storage.h
+.PHONY: test-sci2-gui-scans
+test-sci2-gui-scans: build/bba-media-sci2-integration build/browser-sci2-image
+	bash tests/run_sci2_network_gate.sh
+	bash tests/run_sci2_games_scan.sh
+	python3 tests/test_bba_media_integration.py --binary build/bba-media-sci2-integration
+	KUI_BROWSER_TEST_BINARY=build/browser-sci2-image python3 tests/test_browser_images.py
+
 .PHONY: test-bba-media
 test-bba-media: export ASAN_OPTIONS=detect_leaks=0
+test-bba-media: build/test-compact-cover
 test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-preview test-internet-extra build/test-preview-prefix build/test-internet-adapters build/test-internet-cover build/test-internet-dns build/test-dreampi build/bba-media-integration build/games-covers-image build/test-media-container build/test-bba-session build/test-games-media-batch build/test-media-download
 	./build/test-hover-clip
 	python3 tests/test_games_hover_dispatch.py
@@ -1821,6 +1841,7 @@ test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-previe
 	./build/test-preview-prefix
 	./build/test-internet-adapters
 	./build/test-internet-cover
+	python3 tests/test_internet_coverage.py
 	./build/test-internet-dns
 	./build/test-dreampi
 	python3 tests/test_media_tls.py
@@ -1831,6 +1852,7 @@ test-bba-media: build/test-hover-clip build/cover-rows-host test-internet-previe
 	./build/test-bba-session
 	python3 tests/test_kos_tcp_media.py
 	./build/test-media-container
+	./build/test-compact-cover
 	python3 tests/test_media_formats.py
 	python3 tests/test_media_server.py
 	python3 tests/test_bba_media_integration.py

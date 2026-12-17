@@ -120,27 +120,54 @@ bool kui_compact_cover_pixels(FIL *file, enum kui_cover_size size, uint16_t *pix
     for(unsigned j=0; j<count; ++j) pixels[j] = (uint16_t)(b[2*j] | b[2*j+1] << 8);
     return true;
 }
-enum kui_compact_result kui_compact_cover_verify_digest(FIL *file,kui_cancel_fn cancel,uint8_t digest[32]) {
+/* Read from file offset zero in 16-sector bursts. Keeping the header and plane
+ * boundaries inside the buffer avoids a partial sector on every FatFs read.
+ * Keep the smaller work unit for cancellation and low-memory verification. */
+enum { VERIFY_BURST = 8192, VERIFY_STEP = 2048 };
+static enum kui_compact_result verify_planes(FIL *file,kui_cancel_fn cancel,uint8_t digest[32],
+                                              uint8_t *block,UINT capacity) {
     struct kui_sha256 sha;
-    uint8_t header[KUI_COMPACT_COVER_HEADER], block[2048];
-    if(f_size(file) != KUI_COMPACT_COVER_BYTES) return KUI_COMPACT_INVALID;
-    if(f_lseek(file,0) != FR_OK || !read_exact(file,header,sizeof(header))) return KUI_COMPACT_ERROR;
+    uint8_t header[KUI_COMPACT_COVER_HEADER];
+    UINT pos = sizeof(header), end = capacity;
+    if(!read_exact(file,block,end) || (cancel && cancel())) return KUI_COMPACT_ERROR;
+    memcpy(header,block,sizeof(header));
     if(memcmp(header,"KCT1",4)) return KUI_COMPACT_INVALID;
     if(digest) { kui_sha256_init(&sha); kui_sha256_update(&sha,header,sizeof(header)); }
     for(enum kui_cover_size i=KUI_COVER_SIZE_LARGE; i<=KUI_COVER_SIZE_SMALL; ++i) {
         unsigned left = 2*kui_cover_edge(i)*kui_cover_edge(i);
         uint32_t crc = 0;
         while(left) {
-            UINT n = left < sizeof(block) ? left : sizeof(block);
-            if((cancel && cancel()) || !read_exact(file,block,n)) return KUI_COMPACT_ERROR;
-            crc = kui_crc32_capture(crc,block,n);
-            if(digest) kui_sha256_update(&sha,block,n);
+            if(pos == end) {
+                UINT remaining = (UINT)(KUI_COMPACT_COVER_BYTES - f_tell(file));
+                end = remaining < capacity ? remaining : capacity;
+                if(!end || !read_exact(file,block,end) || (cancel && cancel())) return KUI_COMPACT_ERROR;
+                pos = 0;
+            }
+            UINT n = left < end-pos ? left : end-pos;
+            if(n > VERIFY_STEP) n = VERIFY_STEP;
+            crc = kui_crc32_capture(crc,block+pos,n);
+            if(digest) kui_sha256_update(&sha,block+pos,n);
+            pos += n;
             left -= n;
+            if(cancel && cancel()) return KUI_COMPACT_ERROR;
         }
         if(crc != le32(header+4+4*i)) return KUI_COMPACT_INVALID;
     }
     if(digest) kui_sha256_digest(&sha,digest);
     return KUI_COMPACT_OK;
+}
+enum kui_compact_result kui_compact_cover_verify_digest(FIL *file,kui_cancel_fn cancel,uint8_t digest[32]) {
+    if(cancel && cancel()) return KUI_COMPACT_ERROR;
+    if(f_size(file) != KUI_COMPACT_COVER_BYTES) return KUI_COMPACT_INVALID;
+    if(f_lseek(file,0) != FR_OK) return KUI_COMPACT_ERROR;
+    uint8_t *block = aligned_alloc(32u,VERIFY_BURST);
+    if(!block) {
+        _Alignas(32) uint8_t fallback[VERIFY_STEP];
+        return verify_planes(file,cancel,digest,fallback,sizeof(fallback));
+    }
+    enum kui_compact_result result = verify_planes(file,cancel,digest,block,VERIFY_BURST);
+    free(block);
+    return result;
 }
 enum kui_compact_result kui_compact_cover_verify(FIL *file,kui_cancel_fn cancel) {
     return kui_compact_cover_verify_digest(file,cancel,NULL);

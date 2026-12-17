@@ -16,6 +16,16 @@
 #include "kui/media_container.h"
 #include "kui/media_download.h"
 #include "kui/storage.h"
+#if KUI_SCI2_NETWORK_GUI
+#include "kui/cd_audio.h"
+#include "kui/media_scan_report.h"
+#include "kui/music.h"
+#include "kui/vmu_backing.h"
+#include "diskio.h"
+#include "platform.h"
+#include "sci2_gate.h"
+#include "sci2_session.h"
+#endif
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -28,9 +38,22 @@
 static FILE *card;
 static uint64_t sectors;
 static bool count_cleanup_reads;
+static unsigned read_calls,read_sectors;
 static unsigned cleanup_sectors_read;
 static const char *fixtures;
 static bool card_open;
+#if KUI_SCI2_NETWORK_GUI
+static struct {
+    bool active, paused;
+    unsigned opens, closes, pauses, resumes;
+    unsigned connects, reads, writes, legacy_writes;
+    struct kui_vmu_sd_identity pin;
+    bool failed, armed, after_network;
+    unsigned timeouts;
+    bool preview, delayed, late, cancel_clip, stall_clip, block_next, blocked;
+    unsigned preview_calls;
+} guard;
+#endif
 static const char *blocked_preview_unlink;
 FRESULT __real_f_unlink(const TCHAR *path);
 FRESULT __wrap_f_unlink(const TCHAR *path) {
@@ -52,6 +75,11 @@ bool __wrap_kui_internet_cover_url(const struct kui_games_disc_identity *id, cha
 }
 void kui_test_start_scan_heap(void);
 size_t kui_test_stop_scan_heap(void);
+static bool stall_page;
+static bool revolt,bmx,bmx_stall,observed_stall,observed_wait;
+static bool bmx_exhaust,bmx_resume,observed_resume;
+static unsigned direct_pages;
+static unsigned manual_retries,manual_copies;
 static bool stopping,cancel_page,completed_prefix,missing_pages,fail_clip;
 static unsigned pdfs, damaged_sources;
 static const char *release_url, *book_url;
@@ -66,40 +94,149 @@ static void log_line(const char *fmt, ...) {
 }
 static uint64_t blocks(void *unused) { (void)unused; return sectors; }
 static int read_blocks(void *ctx, uint32_t block, size_t count, uint8_t *data) {
+#if KUI_SCI2_NETWORK_GUI
+    if(guard.active) {
+        assert(!guard.failed);
+        ++guard.reads;
+        /* Fail the physical read inside the asset's directory lookup.
+         * Use the real diskio error path, including mount invalidation. */
+        if(guard.armed && guard.timeouts && kui_media_read_cache_active()) {
+            --guard.timeouts;
+            guard.failed=true;
+            return -1;
+        }
+    }
+#endif
+    ++read_calls;read_sectors+=(unsigned)count;
     if(count_cleanup_reads) cleanup_sectors_read+=(unsigned)count;
     return fseeko(ctx, (off_t)block*512, SEEK_SET) || fread(data, 512, count, ctx) != count;
 }
 static int write_blocks(void *ctx, uint32_t block, size_t count, const uint8_t *data) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guard.blocked);
+    if(guard.active) {
+        assert(!guard.failed);
+        if(guard.block_next) {
+            assert(guard.preview);
+            guard.blocked=guard.failed=true;
+            return -1;
+        }
+        if(guard.preview && guard.delayed) guard.late=true;
+        ++guard.writes;
+    }
+    else ++guard.legacy_writes;
+#endif
     return fseeko(ctx, (off_t)block*512, SEEK_SET) || fwrite(data, 512, count, ctx) != count;
 }
 static int sync_blocks(void *ctx) { return fflush(ctx); }
 unsigned kui_storage_active(void) { return KUI_STORAGE_SCI; }
 bool kui_sd_connect(void) {
     assert(!card_open);
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guard.active);
+    ++guard.connects;
+#endif
     card_open = true;
     struct kui_media_ops media = {card, blocks, read_blocks, write_blocks, sync_blocks};
     kui_media_set(&media);
     return true;
 }
-void kui_sd_disconnect(void) { assert(card_open); card_open = false; kui_media_set(NULL); }
+void kui_sd_disconnect(void) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guard.active);
+#endif
+    assert(card_open); card_open = false; kui_media_set(NULL);
+}
 
 struct kui_internet { bool online; };
 static struct kui_internet mock;
+#if KUI_SCI2_NETWORK_GUI
+/* Only the physical bus and audio hardware are simulated here. The real
+ * storage owner, FatFs mount, network worker and publication code run. */
+bool kui_cancelled(void) { return stopping; }
+unsigned kui_storage_selected(void) { return KUI_STORAGE_SCI; }
+bool kui_disc_read_pending(void *ctx) { (void)ctx; return false; }
+bool kui_disc_reset_required(void) { return false; }
+bool kui_cd_audio_owns_drive(void) { return false; }
+void kui_music_status_copy(struct kui_music_status *out) {
+    *out=(struct kui_music_status){.enabled=true,.loaded=true,.playing=!guard.paused,.paused=guard.paused};
+}
+void kui_music_pause(void) {
+    assert(!guard.paused && !guard.active);
+    guard.paused=true;
+    ++guard.pauses;
+}
+void kui_music_resume(void) {
+    assert(guard.paused && !guard.active);
+    guard.paused=false;
+    ++guard.resumes;
+}
+bool kui_sci2_preview_wait(bool enable) {
+    assert(guard.active && guard.paused && guard.preview!=enable);
+    guard.preview=enable;
+    if(!enable) return guard.late;
+    ++guard.preview_calls;
+    guard.late=false;
+    return false;
+}
+const char *kui_sci2_failure(void) {
+    return guard.blocked?"TX poll timeout w=3361 1500ms":guard.failed?"SCI2 read / timeout":"";
+}
+void kui_sci2_reset_failure(void) { assert(!guard.active); guard.failed=false; }
+const struct kui_vmu_sd_identity *kui_sci2_expected_card(void) {
+    return guard.active?&guard.pin:NULL;
+}
+bool kui_sci2_storage_blocked(void) { return guard.active || guard.blocked; }
+bool kui_sci2_ftp_open(void) {
+    assert(card_open && guard.paused && !guard.active && !mock.online);
+    kui_sd_disconnect(); /* The gate consumes the original connection. */
+    struct kui_media_ops media={card,blocks,read_blocks,write_blocks,sync_blocks};
+    kui_media_set(&media);
+    card_open=guard.active=true;
+    guard.pin=(struct kui_vmu_sd_identity){.cid={0x54,0x31},.sectors=sectors,.high_capacity=true};
+    assert(!disk_initialize(0)); /* Real gate returns with the volume selected. */
+    ++guard.opens;
+    return true;
+}
+bool kui_sci2_capture_close(void) {
+    assert(guard.active && card_open && guard.paused && !mock.online && !guard.preview);
+    assert(f_mount(NULL,"0:",0)==FR_OK && !fflush(card));
+    kui_media_set(NULL);
+    card_open=guard.active=false;
+    ++guard.closes;
+    return !guard.failed; /* Failed session, but a safe release and restore. */
+}
+#endif
 struct kui_internet *kui_internet_open(enum kui_internet_route route,kui_log_fn log,kui_cancel_fn cancel,char problem[128]) {
     (void)log;(void)problem;
-    assert(route==KUI_INTERNET_AUTO && !cancel() && card_open && !mock.online);
+#if KUI_SCI2_NETWORK_GUI
+    assert(guard.active && guard.paused);
+    assert(route==(bmx?KUI_INTERNET_BBA:KUI_INTERNET_AUTO));
+#else
+    assert(route==KUI_INTERNET_AUTO);
+#endif
+    assert(!cancel() && card_open && !mock.online);
     ++connections;
     mock.online=true;
     return &mock;
 }
 const char *kui_internet_adapter(const struct kui_internet *s) {assert(s==&mock && s->online);return "Fixture";}
 const char *kui_internet_problem(const struct kui_internet *s) {assert(s==&mock && s->online);return "";}
-void kui_internet_close(struct kui_internet *s) {assert(s==&mock && s->online);s->online=false;}
+void kui_internet_close(struct kui_internet *s) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(guard.active && guard.paused);
+#endif
+    assert(s==&mock && s->online);s->online=false;
+}
 
 enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *url,uint32_t limit,
         kui_http_write_fn write,void *ctx,kui_http_progress_fn progress,void *progress_ctx,
         bool (*complete)(void *ctx)) {
+    assert(!revolt && !bmx); /* These scans must use only the page requests below. */
     assert(s==&mock && s->online && card_open && !stopping && !strncmp(url,"https://",8));
+#if KUI_SCI2_NETWORK_GUI
+    assert(guard.preview==(strstr(url,".ogv")!=NULL));
+#endif
     const char *asset=NULL;
     if(large_source && !strcmp(url,opaque_url)) {
         asset="origin"; ++covers;
@@ -145,13 +282,37 @@ enum kui_http_result kui_internet_get_prefix(struct kui_internet *s,const char *
     unsigned char bytes[317];
     while(received<total) {
         size_t size=fread(bytes,1,sizeof(bytes),f);
-        assert(size && write(ctx,bytes,size));
+        assert(size);
+        if(!write(ctx,bytes,size)) {
+#if KUI_SCI2_NETWORK_GUI
+            assert(guard.blocked && received && guard.preview && !fclose(f));
+            return KUI_HTTP_ERROR;
+#else
+            assert(0);
+#endif
+        }
         received+=(uint32_t)size;
         if(progress)progress(progress_ctx,received,total);
+#if KUI_SCI2_NETWORK_GUI
+        if(guard.preview && guard.stall_clip) guard.block_next=true;
+        if(guard.preview && guard.cancel_clip) {
+            stopping=true;
+            assert(!fclose(f));
+            return KUI_HTTP_STOPPED;
+        }
+#endif
         if(complete && complete(ctx)) {
             assert(asset && !strcmp(asset,"clip.ogv") && received<total);
             completed_prefix=true;
             break;
+        }
+        /* The previous run cancelled page 1. Stall the next run halfway
+         * through page 2, across a sector, then retry the same URL. */
+        if(stall_page && pages==3 && !strcmp(asset,"page.jpg") && received>512) {
+            assert(received<total && strstr(url,"/n1_w512.jpg"));
+            stall_page=false;
+            assert(!fclose(f));
+            return KUI_HTTP_IDLE_TIMEOUT;
         }
         if(cancel_page && asset[0]=='p') {
             cancel_page=false;stopping=true;
@@ -166,9 +327,86 @@ enum kui_http_result kui_internet_get(struct kui_internet *s,const char *url,uin
         kui_http_write_fn write,void *ctx,kui_http_progress_fn progress,void *progress_ctx) {
     return kui_internet_get_prefix(s,url,limit,write,ctx,progress,progress_ctx,NULL);
 }
+bool kui_internet_page_close(struct kui_http_page_link **link) {
+    assert(link && !*link);
+    return true;
+}
+enum kui_http_result kui_internet_get_manual_page(struct kui_internet *s,const char *url,uint32_t limit,
+        kui_http_write_fn write,void *ctx,kui_http_progress_fn progress,void *progress_ctx,
+        struct kui_http_page *page) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guard.preview);
+#endif
+    if(!revolt && !bmx) {
+        enum kui_http_result result=kui_internet_get(s,url,limit,write,ctx,progress,progress_ctx);
+        if(page && page->final_url && page->capacity)page->final_url[0]=0;
+        return result;
+    }
+    assert(s==&mock && s->online && card_open && !stopping && page);
+    /* Only the interrupted page can repeat. A failed direct request must
+     * return to the canonical route, without skipping any earlier pages. */
+    unsigned interrupted=revolt?2:bmx_stall?11:0;
+    unsigned index=bmx_resume ? pages+10 : pages-(interrupted && pages>=interrupted);
+    bool direct=bmx && pages && (!bmx_stall || pages<11);
+    assert(index<(revolt?12u:17u) && page->direct==direct);
+    if(interrupted && pages==interrupted) assert(!page->retryable);
+    if(direct) {assert(page->retryable);++direct_pages;}
+    ++pages;
+    const char *prefix="https://ia800809.us.archive.org/BookReader/BookReaderImages.php?"
+        "id=Dave_Mirra_Freestyle_BMX_2000_U&itemPath=%2F13%2Fitems%2FDave_Mirra_Freestyle_BMX_2000_U"
+        "&server=ia800809.us.archive.org&page=";
+    char expected[320],path[4096];
+    snprintf(expected,sizeof(expected),"%sn%u_w512.jpg",direct?prefix:bmx?
+        "https://archive.org/download/Dave_Mirra_Freestyle_BMX_2000_U/page/":
+        "https://archive.org/download/Re-Volt_1999_U/page/",index);
+    assert(!strcmp(url,expected));
+    assert(snprintf(path,sizeof(path),"%s/%s-%u.jpg",fixtures,bmx?"bmx":"revolt",index)<(int)sizeof(path));
+    FILE *file=fopen(path,"rb");
+    struct stat st;
+    assert(file && !fstat(fileno(file),&st) && st.st_size>0 && st.st_size<=limit && progress);
+    const unsigned size=(unsigned)st.st_size;
+    if(revolt) assert(size==56410);
+    if(bmx && index==10) assert(size==65186);
+    const unsigned delivered=(pages==interrupted || (bmx_exhaust && pages==12)) ?
+        (revolt?17796:1024) : size;
+    if(bmx) {
+        assert(page->status);
+        page->status(progress_ctx,KUI_HTTP_PAGE_WAIT,7);
+    }
+    unsigned char bytes[2048];
+    for(unsigned pos=0;pos<delivered;) {
+        unsigned n=delivered-pos;
+        if(n>sizeof(bytes))n=sizeof(bytes);
+        assert(fread(bytes,1,n,file)==n && write(ctx,bytes,n));
+        pos+=n;
+        progress(progress_ctx,pos,size);
+    }
+    assert(delivered<size || fgetc(file)==EOF);
+    assert(!fclose(file));
+    if(bmx) {
+        /* No saved final URL for this simulated stall. Exercise the public
+         * retry and its final-attempt counters in the durable report. */
+        assert(page->stats);
+        *page->stats=(struct kui_http_page_stats){
+            .host="ia800809.us.archive.org",.bytes=delivered,.total=size,
+            .elapsed_ms=delivered<size?(page->retryable?22000:52000):7000,.reused=direct};
+    }
+    if(page->final_url && page->capacity) {
+        page->final_url[0]=0;
+        if(bmx && (pages==1 || direct) && delivered==size) {
+            int n=snprintf(page->final_url,page->capacity,"%sn%u_w512.jpg",prefix,index);
+            assert(n>0 && (size_t)n<page->capacity);
+        }
+    }
+    if(bmx && delivered<size) page->status(progress_ctx,KUI_HTTP_PAGE_RECEIVE,20);
+    return delivered<size ? KUI_HTTP_IDLE_TIMEOUT : KUI_HTTP_OK;
+}
 enum kui_http_result kui_internet_get_conditional(struct kui_internet *s,const char *url,uint32_t limit,
         kui_http_write_fn sink,void *ctx,kui_http_progress_fn progress,void *progress_ctx,
         const struct kui_http_validators *known,struct kui_http_validators *received) {
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guard.preview);
+#endif
     memset(received,0,sizeof(*received));
     if(art_revision) {
         if(strstr(url,"_thumb.jpg")) return KUI_HTTP_MISSING;
@@ -186,10 +424,56 @@ enum kui_http_result kui_internet_get_conditional(struct kui_internet *s,const c
 static bool cancelled(void) { return stopping; }
 static void report(const struct kui_app_status *s) {
     static char previous[sizeof(s->message)];
+    if(revolt && s->done==17796 && s->total==56410) {
+        assert(strstr(s->message,"Manual page 2 of 12"));
+        observed_stall=true;
+    }
+    if(bmx && pages==11 && !s->done && !s->total && strstr(s->lines[1],"7s elapsed")) {
+        assert(strstr(s->message,"Manual page 11 of 17"));
+        observed_wait=true;
+    }
+    if(bmx_stall && pages==11 && strstr(s->lines[1],"20s elapsed")) {
+        assert(observed_wait && s->done==1024 && s->total==65186);
+        assert(strstr(s->message,"Manual page 11 of 17"));
+        observed_stall=true;
+    }
     if(strcmp(previous,s->message)) {
+        if((revolt && strstr(s->message,"Retrying page 2 of 12")) ||
+           (bmx && strstr(s->message,"Retrying page 11 of 17"))) {
+            assert(observed_stall && !s->done && !s->total);
+            ++manual_retries;
+        }
+        if(strstr(s->message,"Resuming page")) {
+            assert(bmx_resume && !pages && !observed_resume && !s->done && !s->total);
+            assert(strstr(s->message,"Resuming page 11 of 17"));
+            observed_resume=true;
+        }
+        if(revolt && strstr(s->message,"Copying manual")) ++manual_copies;
         snprintf(previous,sizeof(previous),"%s",s->message);
         puts(previous);
     }
+}
+static void scan_media(const struct kui_games_media_job *job,struct kui_app_status *out,
+                       kui_app_progress_fn progress) {
+#if KUI_SCI2_NETWORK_GUI
+    /* Match the worker's release of the browsing session before this job. */
+    assert(kui_games_storage_release() && !card_open && !guard.active && !guard.paused);
+    unsigned before=guard.opens, pauses=guard.pauses, connects=guard.connects, reads=guard.reads;
+    unsigned writes=guard.writes, reports=guard.legacy_writes, before_pages=pages;
+    unsigned attempts=guard.preview_calls;
+#endif
+    kui_games_media_run(job,out,log_line,cancelled,progress);
+#if KUI_SCI2_NETWORK_GUI
+    assert(!mock.online && !card_open && !guard.active && !guard.paused);
+    assert(guard.opens==before+1 && guard.closes==guard.opens);
+    assert(guard.pauses==pauses+1 && guard.resumes==guard.pauses);
+    assert(guard.reads>reads);
+    if(!(job->kinds & KUI_GAMES_MEDIA_PREVIEW)) assert(guard.preview_calls==attempts);
+    if(out->passed && pages>before_pages) assert(guard.writes>writes);
+    /* Exactly two legacy connections through this mock: one consumed by
+     * the guard and one for the report after restoring the original bus. */
+    assert(guard.connects==connects+2 && guard.legacy_writes>reports && kui_media_report_saved());
+#endif
 }
 static void verify_media(const struct kui_games_entry *e, enum kui_media_kind kind, unsigned count) {
     char path[KUI_GAMES_FILE_CAP];
@@ -225,7 +509,7 @@ static void cover_only(struct kui_games_media_job *job, bool expect_fetch) {
     struct kui_app_status status;
     job->all=false;
     job->kinds=KUI_GAMES_MEDIA_ART;
-    kui_games_media_run(job,&status,log_line,cancelled,report);
+    scan_media(job,&status,report);
     assert(status.passed && covers==previous+(expect_fetch?1u:0u) && !card_open && !mock.online);
     if(!expect_fetch) assert(small_requests==attempts);
     assert(connections==opens+(expect_fetch?1u:0u));
@@ -503,7 +787,7 @@ static void exercise_cover(struct kui_games_media_job *job, const char *thumbs) 
 static bool scan_discs(const struct kui_games_entry *disc,unsigned kinds,bool all) {
     struct kui_games_media_job job={.selected=*disc,.kinds=kinds,.all=all};
     struct kui_app_status status;
-    kui_games_media_run(&job,&status,log_line,cancelled,report);
+    scan_media(&job,&status,report);
     assert(!card_open && !mock.online);
     return status.passed;
 }
@@ -655,7 +939,7 @@ static void validators_on_card(const char *master) {
 static void refresh_disc_art(const struct kui_games_entry *e,enum kui_artwork_mode mode,bool all) {
     struct kui_games_media_job job={.selected=*e,.kinds=KUI_GAMES_MEDIA_ART,.all=all,.artwork_mode=mode};
     struct kui_app_status status;
-    kui_games_media_run(&job,&status,log_line,cancelled,report);
+    scan_media(&job,&status,report);
     assert(status.passed && !mock.online && !card_open);
 }
 static void grouped_front_covers(const struct kui_games_entry *one,const struct kui_games_entry *two) {
@@ -848,17 +1132,20 @@ static void preview_batch(void) {
     copy_fixture("legacy.kpv",old);
     assert(kui_games_storage_release());
     uint8_t installed_digest[32], after[32];
-    for(unsigned local=0;local<=1;++local) {
+    for(unsigned local=0;local<=2;++local) {
         assert(scan_discs(&rows.entries[0],KUI_GAMES_MEDIA_PREVIEW,true));
         struct kui_media_report_page page;
         assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK &&
-            page.total==1 && !strcmp(page.status,"Completed") && strstr(page.entries[0].title,"Evolution 2"));
-        assert(!strcmp(page.entries[0].asset,"Preview") && !strcmp(page.entries[0].category,"Unavailable") &&
-            !strcmp(page.entries[0].reason,kui_media_reason_text(local ?
-                KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW : KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW)));
+            page.total==(local==1 ? 0u : 1u) && !strcmp(page.status,"Completed"));
+        if(local!=1) {
+            assert(strstr(page.entries[0].title,"Evolution 2"));
+            assert(!strcmp(page.entries[0].asset,"Preview") && !strcmp(page.entries[0].category,"Unavailable") &&
+                !strcmp(page.entries[0].reason,kui_media_reason_text(local ?
+                    KUI_MEDIA_REASON_INVALID_LOCAL_PREVIEW : KUI_MEDIA_REASON_UNPLAYABLE_PREVIEW)));
+        }
         assert(damaged_sources==1 && clips==1 && connections==1);
         assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
-        verify_legacy_bytes(old);
+        if(local!=2) verify_legacy_bytes(old);
         verify_media(&rows.entries[1],KUI_MEDIA_PREVIEW,100);
         FILINFO info;
         assert(f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE && f_stat("0:/KUI/media/video.tmp",&info)==FR_NO_FILE);
@@ -869,10 +1156,429 @@ static void preview_batch(void) {
         } else {
             card_digest(upgraded,after);
             assert(!memcmp(installed_digest,after,sizeof(after)));
+            struct kui_hover_clip hover={0};
+            if(local==1) {
+                /* Despite a broken upgrade, the legacy clip really opens
+                 * offline. Now exercise the case with no playable copy. */
+                assert(kui_hover_clip_open(&hover,&rows.entries[0],log_line,cancelled));
+                assert(hover.frames==1 && !hover.audio_rate);
+                kui_hover_clip_close(&hover);
+                assert(f_rename(old,"0:/KUI/media/legacy.bak")==FR_OK);
+            } else {
+                assert(!kui_hover_clip_open(&hover,&rows.entries[0],log_line,cancelled));
+                verify_legacy_bytes("0:/KUI/media/legacy.bak");
+            }
         }
         assert(kui_games_storage_release());
     }
     puts("PASS damaged Evolution 2 preview reported; later Skies preview installed; local clips preserved");
+}
+static void loose_progress(const struct kui_app_status *s) {
+    assert(strncmp(s->message,"Manual:",7) && strncmp(s->message,"Preview:",8));
+    report(s);
+}
+static void loose_bins(void) {
+    static const char *const paths[]={
+        "0:/Games/Known Disc/disc.GDI","0:/Games/Known Disc/track01.bin",
+        "0:/Games/Known Disc/track02.raw","0:/Games/Known Disc/track03.bin",
+        "0:/Games/Known Disc/Other Game (Japan)17.bin","0:/Games/Standalone17.bin"
+    };
+    enum { files=sizeof(paths)/sizeof(*paths) };
+    uint8_t before[files][32],after[32];
+    kui_games_storage_hold(true);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    for(unsigned i=0;i<files;++i)card_digest(paths[i],before[i]);
+    assert(kui_games_storage_release());
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows("/Games/Known Disc","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled));
+    /* The referenced tracks remain hidden, and neither visible image was removed. */
+    assert(rows.count==2);
+    unsigned gdi=!strcmp(rows.entries[1].path,paths[0]+2);
+    const struct kui_games_entry *disc=&rows.entries[gdi],*extra=&rows.entries[1-gdi];
+    assert(!strcmp(disc->path,paths[0]+2) && !strcmp(extra->path,paths[4]+2));
+    struct kui_games_media_job job={.selected=*extra,
+        .kinds=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW};
+    for(unsigned pass=0;pass<3;++pass) {
+        /* First select just the loose file, then run a full manual scan twice. */
+        if(pass) {job.all=true;job.kinds=KUI_GAMES_MEDIA_MANUAL;}
+        struct kui_app_status status;
+        scan_media(&job,&status,pass?report:loose_progress);
+        assert(status.passed && !card_open && !mock.online);
+        assert(connections==(pass?1u:0u) && pages==(pass?page_count:0u) && !pdfs && !covers && !clips);
+        assert(strstr(status.lines[0],pass?"Games checked: 2":"Games checked: 0"));
+        assert(strstr(status.lines[1],pass?"Unmatched games: 1":"Unmatched games: 0"));
+        assert(strstr(status.lines[2],"1 possible extra BIN"));
+        struct kui_media_report_page page;
+        assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK &&
+            page.total==(pass?2u:1u) && page.count==page.total && !strcmp(page.status,"Completed"));
+        unsigned warning=strcmp(page.entries[0].path,extra->path)!=0;
+        assert(warning<page.count);
+        const struct kui_media_report_entry *e=&page.entries[warning];
+        assert(!strcmp(e->path,extra->path) && !strcmp(e->title,"Other Game (Japan)17.bin") &&
+            !strcmp(e->category,"Check folder") && !strcmp(e->asset,"BIN file") && strstr(e->reason,"GDI/CUE"));
+        if(pass) {
+            e=&page.entries[1-warning];
+            assert(!strcmp(e->path,paths[5]+2) && !strcmp(e->category,"Unmatched") &&
+                !strcmp(e->reason,kui_media_reason_text(KUI_MEDIA_REASON_DISC_ID)));
+        }
+    }
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    verify_media(disc,KUI_MEDIA_MANUAL,page_count);
+    for(unsigned i=0;i<files;++i) {
+        card_digest(paths[i],after);
+        assert(!memcmp(before[i],after,sizeof(after)));
+    }
+    assert(kui_games_storage_release());
+    puts("PASS loose BIN advisory, standalone unmatched, valid GDI manual and all original bytes preserved");
+}
+/* A recovered timeout remains visible in the text log, while its HTTP
+ * attempts must never appear as issues in the console report reader. */
+static void trace_report(unsigned issues,char *text,UINT cap) {
+    struct kui_media_report_page page;
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK);
+    assert(page.total==issues && page.count==issues && !page.next);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    FIL file;
+    UINT bytes;
+    assert(f_open(&file,KUI_MEDIA_REPORT_PATH,FA_READ)==FR_OK && f_size(&file)<cap);
+    assert(f_read(&file,text,cap-1,&bytes)==FR_OK && bytes==f_size(&file));
+    assert(f_close(&file)==FR_OK && kui_games_storage_release());
+    text[bytes]=0;
+}
+static void trace_rollover(void) {
+    struct kui_media_report_writer *w=kui_media_report_begin(true,KUI_GAMES_MEDIA_MANUAL,log_line);
+    assert(w);
+    char line[128],text[4096];
+    for(unsigned i=1;i<=31;i++) {
+        snprintf(line,sizeof(line),"request %u\tfrom\r\nserver\177end",i);
+        kui_media_report_trace(w,line);
+    }
+    assert(kui_media_report_finish(w,"Completed",true));
+    trace_report(0,text,sizeof(text));
+    /* Only attempts 8 through 31 fit. Embedded controls become spaces and
+     * cannot introduce another row, field or page marker. */
+    const char *p=strstr(text,"\n# HTTP ");
+    assert(p);
+    ++p;
+    for(unsigned i=8;i<=31;i++) {
+        int n=snprintf(line,sizeof(line),"# HTTP request %u from  server end\n",i);
+        assert(n>0 && (size_t)n<sizeof(line) && !strncmp(p,line,(size_t)n));
+        p+=n;
+    }
+    assert(!*p);
+    puts("PASS media traces: newest 24 of 31, escaped fields, zero findings");
+}
+static void bmx_trace(bool timeout) {
+    char text[4096];
+    trace_report((unsigned)timeout,text,sizeof(text));
+    const char *p=text;
+    unsigned traces=0;
+    while((p=strstr(p,"\n# HTTP "))) {++traces;++p;}
+    assert(traces==(timeout?12u:18u));
+    const char *first=strstr(text,"page=11 timeout ia800809.us.archive.org reused=1 retries=0 22000ms 1024/65186 B");
+    assert(first && strstr(first,timeout?
+        "page=11 timeout ia800809.us.archive.org reused=0 retries=1 52000ms 1024/65186 B":
+        "page=11 ok ia800809.us.archive.org reused=0 retries=1 7000ms 65186/65186 B"));
+}
+/* Build a paged v1 report with the real failed row away from both ends.
+ * Deliberately mix unavailable and unmatched notes with the one retry. */
+static void retry_note(unsigned i,struct kui_media_report_entry *note) {
+    /* Row 48 in the existing report fixture is its sole unmatched entry. */
+    report_test_entry(i==39?48:i,note);
+}
+static void retry_report(const struct kui_media_report_entry *failure) {
+    struct kui_media_report_writer *w=kui_media_report_begin(true,7,log_line);
+    assert(w);
+    for(unsigned i=0;i<44;i++) {
+        if(i==7 && failure) kui_media_report_add(w,failure);
+        struct kui_media_report_entry note;
+        retry_note(i,&note);
+        kui_media_report_add(w,&note);
+    }
+    assert(kui_media_report_finish(w,failure?"Completed with errors":"Completed",true));
+}
+static void cancel_retry(const struct kui_app_status *s) {
+    if(!strncmp(s->message,"Manual:",7)) stopping=true;
+}
+static void no_retry_download(const struct kui_games_media_job *job,bool cancel) {
+    struct kui_app_status status;
+    assert(kui_games_storage_release());
+    kui_games_media_run(job,&status,log_line,cancelled,cancel?cancel_retry:report);
+    assert(status.complete && status.stopped==cancel && !connections && !pages && !mock.online && !card_open);
+#if KUI_SCI2_NETWORK_GUI
+    assert(!guard.active && !guard.paused && guard.opens==guard.closes);
+#endif
+    stopping=false;
+}
+static void report_digest(uint8_t digest[32]) {
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    card_digest(KUI_MEDIA_REPORT_PATH,digest);
+    assert(kui_games_storage_release());
+}
+#if KUI_SCI2_NETWORK_GUI
+static void arm_lookup_timeout(const struct kui_app_status *s) {
+    const char *asset=guard.after_network?"Manual:":"Artwork:";
+    if(!guard.armed && !strncmp(s->message,asset,strlen(asset))) {
+        assert(guard.active && guard.paused && mock.online==guard.after_network);
+        guard.armed=true;
+    }
+}
+static bool scan_line(const struct kui_app_status *s,const char *text) {
+    for(unsigned i=0;i<s->line_count;i++) if(strstr(s->lines[i],text)) return true;
+    return false;
+}
+static void sci2_lookup_timeouts(struct kui_games_media_job job) {
+    /* Reuse the fully populated synthetic card. On the third pass, force
+     * one cover request so the timeout during the cached manual lookup
+     * also checks network shutdown before the SCI2 handoff. */
+    job.all=true;
+    for(unsigned pass=0;pass<3;pass++) {
+        bool repeat=pass==1,online=pass==2;
+        if(online) job.artwork_mode=KUI_ART_REDOWNLOAD;
+        uint8_t before[32],after[32];
+        report_digest(before);
+        unsigned opened=guard.opens,pauses=guard.pauses,writes=guard.writes,reports=guard.legacy_writes;
+        unsigned net=connections,art=covers,books=pages,videos=clips;
+        guard.after_network=online;
+        guard.armed=false;
+        guard.timeouts=repeat?2u:1u;
+        struct kui_app_status s;
+        kui_games_media_run(&job,&s,log_line,cancelled,arm_lookup_timeout);
+        assert(guard.armed && !guard.timeouts);
+        assert(guard.opens==opened+2 && guard.closes==guard.opens);
+        assert(guard.pauses==pauses+1 && guard.pauses==guard.resumes);
+        assert(!mock.online && !card_open && !guard.active && !guard.paused);
+        assert(connections==net+online && covers==art+online && pages==books && clips==videos);
+        if(!online) assert(guard.writes==writes);
+        assert(s.complete && !s.stopped && s.passed==!repeat && s.errors==(unsigned)repeat);
+        assert(strstr(s.lines[1],"Unavailable assets: 0") && strstr(s.lines[1],"Unmatched games: 0"));
+        if(repeat) {
+            assert(strstr(s.message,"SCI2 SD read timed out") && strstr(s.lines[0],"Games checked: 0"));
+            assert(strstr(s.message,"Start scan") && scan_line(&s,"Diagnostics"));
+            assert(scan_line(&s,"Stopped at Artwork: Local Game") && !scan_line(&s,"SCI2 read recovered"));
+            assert(strstr(s.lines[0],"Installed: 0") && strstr(s.lines[0],"Already present: 0"));
+            assert(!kui_media_report_saved() && guard.legacy_writes==reports);
+            report_digest(after);
+            assert(!memcmp(before,after,sizeof(before)));
+        } else {
+            assert(strstr(s.lines[0],online?"Games: 1":"Games checked: 1"));
+            assert(strstr(s.lines[0],"Installed: 0") && strstr(s.lines[0],"Already present: 3"));
+            assert(scan_line(&s,"SCI2 read recovered") && !scan_line(&s,"Failed"));
+            assert(kui_media_report_saved() && guard.legacy_writes>reports);
+            struct kui_media_report_page page;
+            assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK);
+            assert(!strcmp(page.status,"Completed (SD retry)") && !page.total);
+            assert(kui_games_storage_release());
+        }
+    }
+    guard.armed=false;
+    puts("PASS SCI2 read timeout during cached artwork and manual checks, exact counts, one reconnect, prior report retained on repeat failure");
+}
+static void arm_preview_lookup(const struct kui_app_status *s) {
+    if(!strncmp(s->message,"Preview:",8)) guard.armed=true;
+}
+static void sci2_preview_waits(struct kui_games_media_job job) {
+    /* A single synthetic game. Keep the completed clip for one offline hit,
+     * then interrupt a fresh download after its first progress event. */
+    job.all=false;
+    job.kinds=KUI_GAMES_MEDIA_PREVIEW;
+    char path[KUI_GAMES_FILE_CAP];
+    assert(kui_media_file_path(&job.selected,KUI_MEDIA_PREVIEW,path));
+    enum { CANCEL, WAIT, RETRY_WAIT, CACHED, BLOCK };
+    for(unsigned pass=CANCEL;pass<=BLOCK;++pass) {
+        if(pass!=CACHED && pass!=WAIT) {
+            assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+            assert(f_unlink(path)==FR_OK && kui_games_storage_release());
+        }
+        uint8_t before[32],after[32];
+        if(pass==BLOCK) report_digest(before);
+        unsigned attempts=guard.preview_calls, opens=guard.opens, reports=guard.legacy_writes, net=connections;
+        guard.cancel_clip=pass==CANCEL;
+        guard.stall_clip=pass==BLOCK;
+        guard.delayed=pass==WAIT || pass==RETRY_WAIT;
+        guard.timeouts=pass==RETRY_WAIT;
+        struct kui_app_status s;
+        kui_games_media_run(&job,&s,log_line,cancelled,arm_preview_lookup);
+        guard.armed=false;
+        assert(s.complete && !mock.online && !card_open && !guard.active && !guard.preview && !guard.timeouts);
+        assert(guard.preview_calls==attempts+1+(pass==RETRY_WAIT));
+        assert(guard.opens==opens+1+(pass==RETRY_WAIT) && guard.closes==guard.opens);
+        assert(connections==net+(pass!=CACHED));
+        assert(scan_line(&s,"SCI2 preview write needed extra time.")==guard.delayed);
+        if(pass==BLOCK) {
+            assert(guard.blocked && guard.paused && !s.passed && !s.stopped);
+            assert(strstr(s.message,"Power off") && strstr(s.message,"TX poll timeout w=3361"));
+            assert(scan_line(&s,"Stopped at Preview download") && !kui_media_report_saved());
+            assert(guard.legacy_writes==reports);
+            /* Simulate a cold start only after checking that no report was written. */
+            guard.blocked=guard.failed=guard.block_next=guard.stall_clip=guard.paused=false;
+            report_digest(after);
+            assert(!memcmp(before,after,sizeof(before)));
+        } else {
+            assert(!guard.paused && s.stopped==(pass==CANCEL) && s.passed==!s.stopped);
+            stopping=false;
+            struct kui_media_report_page page;
+            assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK);
+            assert(!strcmp(page.status,pass==CANCEL?"Stopped":pass==CACHED?"Completed":
+                           pass==WAIT?"Completed (SD wait)":"Completed (SD retry + wait)"));
+            assert(kui_games_storage_release());
+        }
+    }
+    puts("PASS SCI2 preview waits, fresh scope after read recovery, cache, cancellation and blocked write");
+}
+#endif
+static void retry_bmx(struct kui_games_media_job job,const struct kui_games_entry *game,
+                      const uint8_t expected[32],const char *checkpoint) {
+    struct kui_media_report_page page;
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1);
+    struct kui_media_report_entry failure=page.entries[0];
+    assert(!strcmp(failure.category,"Connection failure") && !strcmp(failure.asset,"Manual page 11"));
+    assert(!strcmp(failure.path,game->path) && failure.product[0]);
+    assert(strstr(failure.reason,"ia800809.us.archive.org") && strstr(failure.reason,"1024/65186") &&
+           strstr(failure.reason,"retries=1") && strstr(failure.reason,"reused=0") &&
+           strstr(failure.reason,"52000ms"));
+    job.retry_failed=true;
+    job.kinds=7;
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_rename(KUI_MEDIA_REPORT_PATH,"0:/KUI/media/last-scan.bak")==FR_OK);
+    no_retry_download(&job,false); /* Older reports can be viewed but never replayed. */
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_OK && page.total==1);
+    assert(!strncmp(page.status,"Previous:",9));
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    assert(f_unlink("0:/KUI/media/last-scan.bak")==FR_OK);
+    /* A regular all-games scan would encounter a second, unrelated image. */
+    art_write("0:/Games/Unrelated.bin","unrelated",9);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows("/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled) && rows.count==2);
+    no_retry_download(&job,false); /* No last scan. */
+    assert(kui_media_report_read_page(0,&page,log_line)==KUI_MEDIA_REPORT_NONE);
+    uint8_t before[32],after[32];
+    trace_rollover();
+    retry_report(NULL);
+    report_digest(before);
+    no_retry_download(&job,false); /* No connection failures. */
+    report_digest(after);
+    assert(!memcmp(before,after,sizeof(before)));
+    struct kui_media_report_entry stale=failure;
+    strcpy(stale.product,"BAD-IDENT");
+    retry_report(&stale);
+    no_retry_download(&job,false); /* Same path but a different product. */
+    retry_report(&failure);
+    report_digest(before);
+    no_retry_download(&job,true); /* Cancel while the retry is selected. */
+    report_digest(after);
+    assert(!memcmp(before,after,sizeof(before)));
+
+    struct kui_app_status status;
+    scan_media(&job,&status,report);
+    assert(status.complete && status.passed && !status.stopped && !status.errors);
+    assert(connections==1 && !covers && !small_requests && !pdfs && !clips && !mock.online && !card_open);
+    assert(observed_resume && pages==7 && direct_pages==6 && !manual_retries);
+    assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+    char path[KUI_GAMES_FILE_CAP];
+    FILINFO info;
+    assert(kui_media_file_path(game,KUI_MEDIA_MANUAL,path) && f_stat(checkpoint,&info)==FR_NO_FILE);
+    verify_media(game,KUI_MEDIA_MANUAL,17);
+    card_digest(path,after);
+    assert(!memcmp(expected,after,sizeof(after)));
+    unsigned cursor=0,seen=0;
+    do {
+        assert(kui_media_report_read_page(cursor,&page,log_line)==KUI_MEDIA_REPORT_OK);
+        assert(page.total==44 && page.first==seen);
+        for(unsigned i=0;i<page.count;i++) {
+            struct kui_media_report_entry note;
+            retry_note(seen++,&note);
+            const struct kui_media_report_entry *e=&page.entries[i];
+            assert(!strcmp(e->title,note.title) && !strcmp(e->product,note.product) &&
+                   !strcmp(e->path,note.path) && !strcmp(e->asset,note.asset) &&
+                   !strcmp(e->category,note.category) && !strcmp(e->reason,note.reason));
+        }
+        cursor=page.next;
+    } while(cursor);
+    assert(seen==44 && kui_games_storage_release());
+    puts("PASS Retry failed downloads: one manual resumed, 44 notes preserved, missing/backup/stale/cancelled reports offline");
+}
+static void regional_manuals(bool retry) {
+    kui_games_storage_hold(true);
+    assert(kui_games_library_scan("/Games",false,log_line,cancelled));
+    struct kui_games_page rows;
+    assert(kui_games_library_rows(revolt?"/Games/Group E1":"/Games","",0,KUI_GAMES_VIEW_LIST,&rows,log_line,cancelled));
+    if(revolt) {
+        assert(rows.count==3 && strstr(rows.entries[0].name,"Europe") &&
+            strstr(rows.entries[1].name,"Japan") && strstr(rows.entries[2].name,"USA"));
+    } else assert(rows.count==1 && strstr(rows.entries[0].name,"Dave Mirra"));
+    char reference[4096],paths[3][KUI_GAMES_FILE_CAP];
+    const char *digest_name=revolt?"revolt":bmx_exhaust?"bmx-prefix":"bmx";
+    assert(snprintf(reference,sizeof(reference),"%s/%s.sha256",fixtures,digest_name)<(int)sizeof(reference));
+    FILE *file=fopen(reference,"rb");
+    uint8_t expected[32],digest[32];
+    assert(file && fread(expected,1,sizeof(expected),file)==sizeof(expected) && !fclose(file));
+    struct kui_games_media_job job={.all=true,.kinds=KUI_GAMES_MEDIA_MANUAL};
+#if KUI_SCI2_NETWORK_GUI
+    if(bmx) job.route=KUI_INTERNET_BBA;
+#endif
+    const char item[]="Dave_Mirra_Freestyle_BMX_2000_U";
+    char checkpoint[48];
+    snprintf(checkpoint,sizeof(checkpoint),"0:/KUI/media/p%08lx.kpr",
+        (unsigned long)kui_crc32_capture(0,item,strlen(item)));
+    if(retry) {retry_bmx(job,&rows.entries[0],expected,checkpoint);return;}
+    if(bmx_exhaust) {
+        /* No PDF in this catalogue entry. Fail both page 11 requests and
+         * verify exactly ten pages survived, without publishing a KDM. */
+        struct kui_app_status status;
+        scan_media(&job,&status,report);
+        assert(status.complete && !status.passed && !status.stopped && status.errors==1);
+        assert(connections==1 && !pdfs && pages==12 && direct_pages==10 && manual_retries==1);
+        assert(observed_wait && observed_stall && kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+        FILINFO info;
+        assert(kui_media_file_path(&rows.entries[0],KUI_MEDIA_MANUAL,paths[0]));
+        assert(f_stat(paths[0],&info)==FR_NO_FILE && f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE);
+        card_digest(checkpoint,digest);
+        assert(!memcmp(expected,digest,sizeof(digest)) && kui_games_storage_release());
+        bmx_trace(true);
+        puts("PASS Dave Mirra: both page 11 attempts stalled, ten complete pages retained, no partial KDM");
+        return;
+    }
+    for(unsigned repeat=0;repeat<2;++repeat) {
+        struct kui_app_status status;
+        scan_media(&job,&status,report);
+        assert(status.passed && !card_open && !mock.online && connections==1 && !pdfs);
+        if(!repeat && bmx_stall)bmx_trace(false);
+        if(revolt) {
+            assert(pages==13 && manual_retries==1 && manual_copies==2 && strstr(status.lines[0],"Games checked: 3"));
+            assert(strstr(status.lines[0],repeat?"Already present: 3":"Installed: 3"));
+            if(!repeat)assert(strstr(status.lines[2],"US English manuals used for other regions: 2"));
+        } else {
+            if(bmx_resume) assert(observed_resume && pages==7 && direct_pages==6 && !manual_retries);
+            else {
+                assert(pages==(bmx_stall?18u:17u) && direct_pages==(bmx_stall?10u:16u));
+                assert(manual_retries==(unsigned)bmx_stall && observed_wait && observed_stall==bmx_stall);
+            }
+            assert(strstr(status.lines[0],repeat?"Already present: 1":"Installed: 1"));
+            if(!repeat)assert(strstr(status.lines[2],"US English manuals used for other regions: 1"));
+        }
+        assert(kui_games_storage_open(log_line)==KUI_GAMES_STORAGE_OK);
+        for(unsigned i=0;i<rows.count;++i) {
+            const struct kui_games_entry *entry=&rows.entries[i];
+            verify_media(entry,KUI_MEDIA_MANUAL,revolt?12:17);
+            assert(kui_media_file_path(entry,KUI_MEDIA_MANUAL,paths[i]));
+            for(unsigned j=0;j<i;++j)assert(strcmp(paths[i],paths[j]));
+            card_digest(paths[i],digest);
+            assert(!memcmp(expected,digest,sizeof(digest)));
+        }
+        FILINFO info;
+        if(bmx_resume)assert(f_stat(checkpoint,&info)==FR_NO_FILE);
+        assert(f_stat("0:/KUI/media/fetch.tmp",&info)==FR_NO_FILE && kui_games_storage_release());
+    }
+#if KUI_SCI2_NETWORK_GUI
+    puts("PASS one SCI2 session per media scan, network closed before bus, report saved after restore");
+#endif
+    if(revolt) puts("PASS Re-Volt EU/JP/US: page 2 stalled at 17796/56410, 13 requests, 3 verified manuals, offline repeat");
+    else if(bmx_resume) puts("PASS Dave Mirra: cold resume fetched only pages 11-17, verified full KDM and offline repeat");
+    else puts(bmx_stall?"PASS Dave Mirra: page 11 stalled at 1024/65186, retried once via original URL, verified 17 pages and offline repeat":
+        "PASS Dave Mirra: one canonical page and 16 direct pages, verified 17 pages and offline repeat");
 }
 int main(int argc,char **argv) {
     fault_card_path=argc>1 ? argv[1] : NULL;
@@ -889,6 +1595,22 @@ int main(int argc,char **argv) {
     struct stat st;
     assert(card && !fstat(fileno(card),&st));
     sectors=(uint64_t)st.st_size/512;
+    if(argc==5 && !strcmp(argv[4],"loose")) {
+        loose_bins();
+        assert(!fclose(card));
+        return 0;
+    }
+    revolt=argc==5 && !strcmp(argv[4],"revolt");
+    bmx_exhaust=argc==5 && !strcmp(argv[4],"bmx-exhaust");
+    bool retry=argc==5 && !strcmp(argv[4],"bmx-retry");
+    bmx_resume=retry || (argc==5 && !strcmp(argv[4],"bmx-resume"));
+    bmx_stall=bmx_exhaust || (argc==5 && !strcmp(argv[4],"bmx-stall"));
+    bmx=bmx_stall || bmx_resume || (argc==5 && !strcmp(argv[4],"bmx"));
+    if(revolt || bmx) {
+        regional_manuals(retry);
+        assert(!fclose(card));
+        return 0;
+    }
     if(argc==5 && !strcmp(argv[4],"cleanup")) {
         artwork_cleanup_card();
         assert(!fclose(card));
@@ -935,7 +1657,7 @@ int main(int argc,char **argv) {
         job.all=false;
         job.kinds=KUI_GAMES_MEDIA_ART;
         kui_test_start_scan_heap();
-        kui_games_media_run(&job,&status,log_line,cancelled,report);
+        scan_media(&job,&status,report);
         size_t peak=kui_test_stop_scan_heap();
         assert(status.passed && covers==1 && small_requests==1 && origin_bytes>3u*1024u*1024u);
         /* Both streaming decoders fit these 4K fixtures into a 1 MiB scan budget. */
@@ -956,12 +1678,14 @@ int main(int argc,char **argv) {
         return 0;
     }
     cancel_page=true;
-    kui_games_media_run(&job,&status,log_line,cancelled,report);
+    scan_media(&job,&status,report);
     assert(status.stopped && covers==1 && pages==1 && !clips && !card_open && !mock.online);
     stopping=false;
-    kui_games_media_run(&job,&status,log_line,cancelled,report);
+    stall_page=true;
+    scan_media(&job,&status,report);
+    assert(!stall_page);
     log_line("Result: %s",status.message);
-    assert(status.passed && small_requests==1 && covers==1 && pages==1+page_count && clips==1);
+    assert(status.passed && small_requests==1 && covers==1 && pages==2+page_count && clips==1);
     char primary[4096];
     assert(snprintf(primary,sizeof(primary),"%s/small.jpg",fixtures)<(int)sizeof(primary));
     assert(used_small==(access(primary,R_OK)==0));
@@ -984,12 +1708,29 @@ int main(int argc,char **argv) {
     unsigned opens=connections;
     for(unsigned scope=0;scope<2;++scope) {
         job.all=scope==0;
-        kui_games_media_run(&job,&status,log_line,cancelled,report);
+        unsigned calls=read_calls,blocks_read=read_sectors;
+        scan_media(&job,&status,report);
+        printf("Warm media %s: %u card reads, %u sectors, %u connections; %s\n",
+            job.all?"all":"selected",read_calls-calls,read_sectors-blocks_read,
+            connections-opens,status.lines[0]);
+        /* Compare only the standard synthetic card geometries. These
+         * budgets are below their former 336 and 227 read requests. */
+        const char *image=strrchr(argv[1],'/');
+        if(argc==5 && image && !strcmp(argv[3],"-") && !skies) {
+            if(!strcmp(image,"/fat32.img")) assert(read_calls-calls<=310);
+            if(!strcmp(image,"/exfat.img")) assert(read_calls-calls<=150);
+        }
         assert(status.passed && connections==opens && small_requests==1 &&
-            covers==1 && pages==1+page_count && clips==1 && !card_open);
+            covers==1 && pages==2+page_count && clips==1 && !card_open);
     }
+#if KUI_SCI2_NETWORK_GUI
+    sci2_lookup_timeouts(job);
+#endif
     exercise_cover(&job,argc>=4 && strcmp(argv[3],"-") ? argv[3] : NULL);
+#if KUI_SCI2_NETWORK_GUI
+    sci2_preview_waits(job);
+#endif
     assert(!card_open && !fclose(card));
-    puts("PASS library download, on-card pixels/pages/frames, and selected-game skip");
+    puts("PASS library download, partial page 2 retry, on-card pixels/pages/frames, and selected-game skip");
     return 0;
 }

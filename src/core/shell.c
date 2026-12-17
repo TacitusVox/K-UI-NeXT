@@ -800,6 +800,8 @@ void kui_shell_set_vmu_backups_result(struct kui_shell *s,unsigned generation,co
     for(unsigned i=0;i<s->backups.count;i++) {
         struct kui_vmu_backup_entry *e=&s->backups.entries[i];
         e->name[sizeof(e->name)-1]=0;e->folder[sizeof(e->folder)-1]=0;
+        e->titles[sizeof(e->titles)-1]=0;e->label[sizeof(e->label)-1]=0;
+        e->contents[sizeof(e->contents)-1]=0;
         /* An unterminated path is unusable, never silently truncated. */
         if(!memchr(e->path,0,sizeof(e->path))) e->path[0]=0;
     }
@@ -973,6 +975,9 @@ void kui_shell_set_vmu_restore_preview(struct kui_shell *s,const struct kui_vmu_
     s->confirm_vmu_restore=view->restore_ready && s->restore_path[0] && vmu_checked_save(view,true);
     s->restore_free_blocks=s->confirm_vmu_restore?(uint8_t)view->free_blocks:0;
     if(s->confirm_vmu_restore) {
+        /* Use only the title and SD timestamp from this checked preview. */
+        s->backups.status.lines[0][KUI_APP_LINE_CAP-1]=0;
+        s->backups.status.lines[1][KUI_APP_LINE_CAP-1]=0;
         /* Display the save that was actually checked, not stale browser text. */
         snprintf(s->restore_name,sizeof(s->restore_name),"%s",view->entries[0].name);
         s->restore_bytes=view->entries[0].bytes;
@@ -1856,7 +1861,7 @@ static enum kui_shell_action list_games(struct kui_shell *s,bool first) {
         if(!++s->games_flow_epoch)++s->games_flow_epoch;
         s->games_flow_ready=false;s->games_flow_motion=false;
     }
-    s->games_refresh=false;s->games_rebuild=false;
+    s->games_refresh=false;
     ++s->games_generation;s->games_loading=true;s->games_art_loading=false;s->games_folder_turn=false;
     if(first) s->games_page=0;
     if(!s->games_turning || first) {
@@ -2845,6 +2850,24 @@ static enum kui_shell_action media_details_input(struct kui_shell_media_details 
     else if(buttons==KUI_SHELL_DOWN)++d->selected;
     return KUI_SHELL_NONE;
 }
+/* Take a worker snapshot. Retrying uses the saved report independently
+ * of the highlighted game, normal scan scope and artwork preferences. */
+void kui_shell_media_job(const struct kui_shell *s,struct kui_games_media_job *job) {
+    memset(job,0,sizeof(*job));
+    job->route=s->games_media_route;
+    if(s->games_media_row==KUI_GAMES_MEDIA_ROW_RETRY) {
+        job->all=job->retry_failed=true;
+        job->kinds=KUI_GAMES_MEDIA_ART|KUI_GAMES_MEDIA_MANUAL|KUI_GAMES_MEDIA_PREVIEW;
+        job->artwork_mode=KUI_ART_MISSING;
+        return;
+    }
+    job->all=s->games_media_all;
+    job->kinds=s->games_media_kinds;
+    job->artwork_mode=s->games_media_artwork_mode;
+    snprintf(job->selected_root,sizeof(job->selected_root),"%s",s->games_listing.root);
+    if(s->games_selected<s->games_listing.count)
+        job->selected=s->games_listing.entries[s->games_selected];
+}
 static enum kui_shell_action games_media_input(struct kui_shell *s,unsigned buttons) {
     if(s->games_media_details.open)return media_details_input(&s->games_media_details,buttons);
     if(buttons==KUI_SHELL_Y && (!s->games_media_report || s->games_media_saved))
@@ -2877,14 +2900,16 @@ static enum kui_shell_action games_media_input(struct kui_shell *s,unsigned butt
         unsigned step=buttons==KUI_SHELL_LEFT?KUI_INTERNET_ROUTE_COUNT-1u:1u;
         s->games_media_route=(enum kui_internet_route)((s->games_media_route+step)%KUI_INTERNET_ROUTE_COUNT);
     }
-    if((row==KUI_GAMES_MEDIA_ROW_START || row>=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL) && buttons==KUI_SHELL_A) {
+    bool retry=row==KUI_GAMES_MEDIA_ROW_RETRY;
+    if((retry || row==KUI_GAMES_MEDIA_ROW_START || row>=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL) && buttons==KUI_SHELL_A) {
         const struct kui_games_entry *entry=s->games_selected<s->games_listing.count?
             &s->games_listing.entries[s->games_selected]:NULL;
-        if((row>=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL || !s->games_media_all) && (!entry || !entry->path[0] || entry->directory || entry->disabled)) {
+        if(!retry && (row>=KUI_GAMES_MEDIA_ROW_OPEN_MANUAL || !s->games_media_all) &&
+           (!entry || !entry->path[0] || entry->directory || entry->disabled)) {
             snprintf(s->games_media_notice,sizeof(s->games_media_notice),"Highlight a game in the Games list first.");
         } else if(row==KUI_GAMES_MEDIA_ROW_OPEN_MANUAL)return KUI_SHELL_MEDIA_OPEN_MANUAL;
         else if(row==KUI_GAMES_MEDIA_ROW_PLAY_PREVIEW)return KUI_SHELL_MEDIA_PLAY_PREVIEW;
-        else if(!s->games_media_kinds) {
+        else if(!retry && !s->games_media_kinds) {
             s->games_media_row=KUI_GAMES_MEDIA_ROW_ART;
             snprintf(s->games_media_notice,sizeof(s->games_media_notice),"Choose artwork, manuals or previews.");
         } else {
@@ -4110,51 +4135,54 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             if(change)return KUI_SHELL_GAMES_ART_SOURCE_SAVE;
             break;
         }
-        if(s->games_advanced_selected==6u && !s->games_loading &&
+        if(s->games_advanced_selected==KUI_GAMES_OPTION_LAYOUT && !s->games_loading &&
            (buttons==KUI_SHELL_LEFT || buttons==KUI_SHELL_RIGHT)) {
             unsigned step=buttons==KUI_SHELL_LEFT?KUI_GAMES_VIEW_COUNT-1u:1u;
             games_layout_change(s,(kui_shell_games_view(s)+step)%KUI_GAMES_VIEW_COUNT,true);
             return KUI_SHELL_GAMES_LAYOUT_SAVE;
         }
         if(buttons&KUI_SHELL_A) {
-            if(s->games_advanced_selected==10u) {
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_MEDIA) {
                 s->page=KUI_SHELL_GAMES_MEDIA;
                 s->games_media_notice[0]=0;s->games_media_report=false;
                 s->games_media_row=KUI_GAMES_MEDIA_ROW_START;
                 return KUI_SHELL_NONE;
             }
-            if(s->games_advanced_selected==7u) {s->games_query_draft=s->games_query;s->page=KUI_SHELL_GAMES_QUERY;s->games_query_selected=0;return KUI_SHELL_NONE;}
-            if(s->games_advanced_selected>=8u) {
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_QUERY) {s->games_query_draft=s->games_query;s->page=KUI_SHELL_GAMES_QUERY;s->games_query_selected=0;return KUI_SHELL_NONE;}
+            if(s->games_advanced_selected>=KUI_GAMES_OPTION_EDIT) {
                 if(!games_edit_target(s)) {snprintf(s->games_activity_notice,sizeof(s->games_activity_notice),"Select a game first.");break;}
-                if(s->games_advanced_selected==9u) {s->confirm_games_identity=true;return KUI_SHELL_NONE;}
+                if(s->games_advanced_selected==KUI_GAMES_OPTION_IDENTITY) {s->confirm_games_identity=true;return KUI_SHELL_NONE;}
                 s->page=KUI_SHELL_GAMES_EDIT;s->games_edit_selected=0;s->games_edit_known=false;memset(&s->games_edit,0,sizeof(s->games_edit));
                 return games_edit_request(s,false);
             }
-            if(s->games_advanced_selected==6) {
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_LAYOUT) {
                 unsigned keep=s->games_selected;
                 games_layout_change(s,(kui_shell_games_view(s)+1u)%KUI_GAMES_VIEW_COUNT,false);
                 s->page=KUI_SHELL_GAMES;
                 enum kui_shell_action action=list_games(s,false);s->games_selected=keep;
                 return action;
             }
-            if(s->games_advanced_selected==4 || s->games_advanced_selected==5) {
-                bool rebuild=s->games_advanced_selected==5;
-                s->games_group[0]=0;
-                s->games_seek=!rebuild && !strcmp(s->games_last.root,s->games_path) && s->games_last.name[0];
-                snprintf(s->games_seek_name,sizeof(s->games_seek_name),"%s",s->games_seek?s->games_last.name:"");
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_REFRESH) {
+                /* Save the current name before clearing the rows. From a
+                 * disc chooser return to its set in the same real folder. */
+                games_seek_anchor(s);
+                if(s->games_group[0] || !s->games_seek_name[0]) {
+                    s->games_jump_from=0;
+                    snprintf(s->games_seek_name,sizeof(s->games_seek_name),"%s",
+                        !strcmp(s->games_last.root,s->games_path)?s->games_last.name:"");
+                }
+                s->games_group[0]=0;s->games_seek=true;
                 s->page=KUI_SHELL_GAMES;
-                if(rebuild)snprintf(s->games_path,sizeof(s->games_path),"/Games");
                 enum kui_shell_action action=list_games(s,true);
-                s->games_refresh=true;s->games_rebuild=rebuild;
-                snprintf(s->games_listing.message,sizeof(s->games_listing.message),"%s",
-                    rebuild?"Rebuilding game library...":"Scanning for game changes...");
+                s->games_refresh=true;
+                snprintf(s->games_listing.message,sizeof(s->games_listing.message),"Refreshing game library...");
                 return action;
             }
-            if(s->games_advanced_selected==3) {
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_TESTS) {
                 s->games_tests_from_options=false;s->game_tests_selected=1;
                 s->page=KUI_SHELL_GAMES_TESTS;break;
             }
-            if(s->games_advanced_selected==2) {
+            if(s->games_advanced_selected==KUI_GAMES_OPTION_COVERS) {
                 s->page=KUI_SHELL_GAMES;
                 ++s->games_generation;s->games_art_loading=false;
                 s->games_scan_count=0;
@@ -4881,7 +4909,14 @@ enum kui_shell_action kui_shell_input(struct kui_shell *s,
             enum kui_shell_action action=list_backups(s,false);
             s->backup_select_last=last;return action;
         }
-        if(buttons&KUI_SHELL_X) return list_backups(s,false);
+        if(buttons&KUI_SHELL_X) {
+            /* Insertion or a better caption can move this row to another
+             * page. Never quietly select its previous neighbour. */
+            char focus[KUI_VMU_BACKUP_PATH_CAP]="";
+            if(s->backup_selected<s->backups.count) strcpy(focus,s->backups.entries[s->backup_selected].path);
+            enum kui_shell_action refresh=list_backups(s,true);
+            strcpy(s->backup_focus,focus);return refresh;
+        }
         if(buttons&KUI_SHELL_START) {
             if(s->backup_page<UINT_MAX/KUI_VMU_ROWS &&
                (s->backup_page+1)*KUI_VMU_ROWS<s->backups.total) ++s->backup_page;

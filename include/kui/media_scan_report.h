@@ -20,6 +20,8 @@ enum kui_media_report_result { KUI_MEDIA_REPORT_OK, KUI_MEDIA_REPORT_NONE, KUI_M
 struct kui_media_report_writer;
 /* Only the storage worker calls these. No file handle survives an API call. */
 struct kui_media_report_writer *kui_media_report_begin(bool all,unsigned kinds,kui_log_fn log);
+/* Bounded comment trailer. Progress never opens a file under the downloader. */
+void kui_media_report_trace(struct kui_media_report_writer *,const char *line);
 void kui_media_report_add(struct kui_media_report_writer *writer,const struct kui_media_report_entry *entry);
 bool kui_media_report_finish(struct kui_media_report_writer *writer,const char *status,bool publish);
 bool kui_media_report_saved(void);

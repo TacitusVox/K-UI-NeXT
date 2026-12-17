@@ -30,6 +30,10 @@ struct kui_games_entry {
     char group[33];
     /* Transient media key of the group's real Disc 1 selector, when known. */
     char media_disc1_key[33];
+    /* Transient list hints in existing alignment padding. Never persisted,
+     * searched, or used to select a game. */
+    uint8_t display_region;
+    bool region_in_title;
     unsigned disc;
     bool directory, disabled, cover, favorite;
 };

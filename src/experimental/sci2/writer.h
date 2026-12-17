@@ -30,6 +30,9 @@ struct sci2_writer {
     /* Opt in only for a disposable extent. If a hinted write is interrupted
      * the untransmitted part of the range may also have changed. */
     bool preerase;
+    /* Opt in for a single preview fetch. Only an accepted data block
+     * may wait past the normal poll budget. Never replay the write. */
+    bool preview_wait, late_ready;
     /* Optional monotonic clock modulo 2^32. Time complete ready polls,
      * including SPI overhead, with two clock reads per wait. */
     uint32_t (*ticks)(void);

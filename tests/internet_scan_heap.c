@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 void *__real_malloc(size_t n);
+void *__real_aligned_alloc(size_t alignment, size_t size);
 void *__real_calloc(size_t count, size_t size);
 void *__real_realloc(void *p, size_t n);
 void __real_free(void *p);
@@ -31,6 +32,9 @@ static struct allocation *lookup(void *p) {
         for(size_t i=0;i<sizeof(live)/sizeof(*live);++i)
             if(live[i].p==p) return &live[i];
     return NULL;
+}
+void *__wrap_aligned_alloc(size_t alignment, size_t size) {
+    return observe(__real_aligned_alloc(alignment,size),size);
 }
 void *__wrap_malloc(size_t n) { return observe(__real_malloc(n),n); }
 void *__wrap_calloc(size_t count, size_t size) { return observe(__real_calloc(count,size),count*size); }

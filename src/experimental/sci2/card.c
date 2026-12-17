@@ -331,16 +331,22 @@ static enum sci2_result writable(const struct sci2_card *c) {
     return c->io.select && c->io.exchange ? SCI2_OK : SCI2_ARGUMENT;
 }
 
-enum wait_point { WAIT_COMMAND, WAIT_DATA, WAIT_STOP };
+enum wait_point { WAIT_COMMAND, WAIT_DATA, WAIT_PREVIEW_DATA, WAIT_STOP };
 
 static enum sci2_result poll_ready(struct sci2_card *c, struct sci2_writer *w,
                                    enum wait_point point) {
-    if (point == WAIT_DATA && w->poll) {
+    if ((point == WAIT_DATA || point == WAIT_PREVIEW_DATA) && w->poll) {
+        /* One continuous polling window. A callback timeout poisons the
+         * port, so a second poll or command is never safe. Keep the normal
+         * limit on rejections, stops, syncs and every other writer. */
+        uint32_t limit = point == WAIT_PREVIEW_DATA ? 2u * PROGRAM_POLLS : PROGRAM_POLLS;
         uint32_t busy = UINT32_MAX;
         ++w->poll_calls;
-        enum sci2_result rc = w->poll(c->io.ctx, PROGRAM_POLLS, &busy);
-        if (busy <= PROGRAM_POLLS) w->busy_bytes += busy;
-        return rc == SCI2_OK && busy < PROGRAM_POLLS ? SCI2_OK : SCI2_POISONED;
+        enum sci2_result rc = w->poll(c->io.ctx, limit, &busy);
+        if (busy <= limit) w->busy_bytes += busy;
+        if (rc != SCI2_OK || busy >= limit) return SCI2_POISONED;
+        if (busy >= PROGRAM_POLLS) w->late_ready = true;
+        return SCI2_OK;
     }
     /* A stop token may precede the assertion of busy by up to one byte.
      * Never send a command into that gap, or into a card still programming. */
@@ -459,7 +465,8 @@ static enum sci2_result accept_block(struct sci2_card *c, struct sci2_writer *w,
     }
     reply &= 0x1fu;
     if (reply != 5 && reply != 0x0b && reply != 0x0d) return SCI2_POISONED;
-    enum sci2_result rc = wait_ready(c, w, WAIT_DATA);
+    enum wait_point point = reply == 5 && w->preview_wait ? WAIT_PREVIEW_DATA : WAIT_DATA;
+    enum sci2_result rc = wait_ready(c, w, point);
     if (rc != SCI2_OK) return rc;
     if (reply == 5) {
         ++w->blocks;

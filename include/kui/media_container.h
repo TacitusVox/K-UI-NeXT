@@ -19,6 +19,14 @@
 #define KUI_MANUAL_BYTES_MAX (32u * 1024u * 1024u)
 #define KUI_MANUAL_EDGE_MAX 1024u
 
+/* Landscape booklet scans may be wider than a single page. Both shapes
+ * stay within the existing 1,048,576 pixel budget for the reader. */
+static inline bool kui_manual_dimensions(unsigned width, unsigned height) {
+    return width && height &&
+        ((width <= KUI_MANUAL_EDGE_MAX && height <= KUI_MANUAL_EDGE_MAX) ||
+         (width <= 1344u && height <= 720u));
+}
+
 /* A manual index stores absolute byte offsets including the final EOF offset.
  * A preview has fixed-size frames and does not use the offsets. */
 struct kui_media_index {
@@ -48,5 +56,7 @@ int16_t *kui_preview_load_audio(FIL *file, unsigned frames, unsigned rate,
 /* New manuals only. Verify every page's JPEG envelope and declared dimensions
  * before publication, skipping compressed scan bytes on the SD card. */
 bool kui_manual_check_pages(FIL *file, bool (*cancel)(void));
+/* Validate the same JPEG bounds inside an incomplete manual. */
+bool kui_manual_check_page(FIL *file, uint32_t begin, uint32_t end, bool (*cancel)(void));
 
 #endif

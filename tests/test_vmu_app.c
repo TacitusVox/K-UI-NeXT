@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define _POSIX_C_SOURCE 200809L
 #include "kui/apps.h"
+#include "kui/clock.h"
 #include "kui/vmu_library.h"
 #include "kui/destination.h"
 #include "kui/media.h"
@@ -1030,6 +1031,159 @@ static void description_header(uint8_t *bytes,const char *description) {
     memcpy(bytes,"Short title",11);memcpy(bytes+16,description,strlen(description));
     memcpy(bytes+48,"TEST_APP",8);put16(bytes+72,64);
 }
+static bool backup_clock(void *ctx,int64_t *seconds) {
+    *seconds=*(const int64_t *)ctx;return true;
+}
+static void test_backup_captions(void) {
+    struct kui_vmu_view out;struct kui_vmu_backup_view list;
+    char paths[12][KUI_VMU_BACKUP_PATH_CAP];int64_t now;
+    setup(1);memcpy(card[253]+4,"TOY_COMM.001",12u);description_header(card[0],"Game Data");
+    assert(kui_clock_to_seconds(&(struct kui_datetime){2026,12,16,8,7,43},&now));
+    kui_clock_configure(backup_clock,&now,NULL);
+    for(unsigned i=0;i<12;i++) {
+        kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
+        kui_vmu_app_run(1,0,0,0,&out,log_line,cancelled,progress);
+        assert(out.status.passed && !vmu_writes);
+        snprintf(paths[i],sizeof(paths[i]),"0:/KUI/backups/vmu/A1-%04u/001_TOY_COMM_001.vms",i+2);
+        if(i) now+=60; /* Same second for the first pair. */
+    }
+    kui_clock_configure(NULL,NULL,NULL); /* Cold start without a clock. */
+    unsigned old_writes=writes,old_reads=reads;
+    for(unsigned i=0;i<12;i++) {
+        char stamp[32],folder[16];
+        snprintf(stamp,sizeof(stamp),"2026-12-16 08:%02u:42",i?6+i:7);
+        snprintf(folder,sizeof(folder),"A1-%04u",i+2);
+        kui_vmu_backups_focus(0,paths[i],&list,log_line,cancelled,progress);
+        assert(list.status.passed && list.total==12);
+        unsigned found=0;
+        for(unsigned n=0;n<list.count;n++) if(!strcmp(paths[i],list.entries[n].path)) {
+            const struct kui_vmu_backup_entry *row=&list.entries[n];
+            assert(!strcmp(row->titles,"Toy Commander") && !strcmp(row->label,stamp));
+            assert(!strcmp(row->folder,folder));++found;
+        }
+        assert(found==1 && old_writes==writes && old_reads==reads && !vmu_writes);
+    }
+    setup(0);kui_vmu_restore_run(paths[11],0,false,&out,log_line,cancelled,progress);
+    assert(out.restore_ready && out.status.line_count==2 && !strcmp(out.status.lines[0],"Toy Commander"));
+    assert(!strcmp(out.status.lines[1],"SD backup A1-0013   2026-12-16 08:17:42"));
+    assert(!strcmp(out.entries[0].name,"TOY_COMM.001") && old_writes==writes && !vmu_writes);
+}
+/* Model the report from hardware: interleaved backups, twelve copies per
+ * title, repeated timestamps, archive-only flags and three whole cards. */
+static unsigned stop_index_after;
+static bool stop_index(void) {return media_reads>=stop_index_after;}
+static void test_backup_order(void) {
+    struct kui_vmu_view out;struct kui_vmu_backup_view list;
+    struct kui_vmu_backup_index index={0};FATFS fs;
+    const char *const expected[]={"Armada","Silver","Skies of Arcadia","Toy Commander","Zombie Revenge"};
+    int64_t now;
+    for(unsigned copy=0;copy<12;copy++) {
+        setup(5);
+        memcpy(card[253]+4,"ZOMBIE_U_001",12);
+        memcpy(card[253]+32+4,"TOY_COMM.001",12);
+        memcpy(card[253]+64+4,"S.ARCADIA001",12);
+        card[253][1]=card[253][65]=0x10;
+        description_header(card[0],"Game Data");description_header(card[2],"Game Data");
+        description_header(card[4],"Game Data");description_header(card[6],"Armada");
+        description_header(card[8],"Silver");
+        /* The date deliberately disagrees with folder order. The oldest
+         * two known times tie. Unknown time goes after them. */
+        unsigned minute=copy>1?12u-copy:1u;
+        assert(kui_clock_to_seconds(&(struct kui_datetime){2026,12,16,8,minute,43},&now));
+        kui_clock_configure(copy?backup_clock:NULL,&now,NULL);
+        kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
+        kui_vmu_app_run(2,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed && !vmu_writes);
+    }
+    kui_clock_configure(NULL,NULL,NULL);
+    mount_image(&fs);
+    const char *first="0:/KUI/backups/vmu/A1-0002/001_ZOMBIE_U_001";
+    char peer[128];snprintf(peer,sizeof(peer),"%s.dir",first);alter_file(peer);
+    write_file("0:/KUI/backups/vmu/A1-0001/saves.vmd",card[0],512);
+    write_file("0:/KUI/backups/vmu/A1-0001/CARD.VMD",card[0],512);
+    assert(f_mkdir("0:/KUI/backups/vmu/VS-0022")==FR_OK);
+    write_file("0:/KUI/backups/vmu/VS-0022/card.vmd",card[0],512);
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+    unsigned before=writes,before_reads=media_reads,before_connects=connects;
+    const char *const images[]={"Full VMU image","Virtual VMU recovery","VMU save collection"};
+    char pinned[KUI_VMU_BACKUP_PATH_CAP]={0};
+    for(unsigned page=0;page<8;page++) {
+        kui_vmu_backups_browse(&index,page!=0,page,NULL,&list,log_line,cancelled,progress);
+        assert(list.status.passed && list.page==page && list.total==63 && list.count==(page==7?7u:8u));
+        if(!page) {assert(media_reads>before_reads);before_reads=media_reads;}
+        assert(media_reads==before_reads && connects==before_connects+1 && writes==before && !vmu_writes);
+        for(unsigned n=0;n<list.count;n++) {
+            unsigned i=page*KUI_VMU_ROWS+n;
+            const struct kui_vmu_backup_entry *row=&list.entries[n];
+            if(i>=60u) {
+                assert(!strcmp(row->titles,images[i-60u]));
+                assert(!row->games[0]);
+                continue;
+            }
+            unsigned pos=i%12u;
+            char group[48];snprintf(group,sizeof(group),"Same title %u of 12",pos+1u);
+            assert(!strcmp(row->games,group));
+            assert(!strcmp(row->titles,expected[i/12u]));
+            assert((unsigned)atoi(row->folder+3)==(pos<10u?4u+pos:13u-pos));
+            if(pos==11u) assert(!strcmp(row->label,"Time unknown"));
+            if(i==59u) assert(strstr(row->contents,"Unverified") && strstr(row->path,"001_ZOMBIE_U_001.vms"));
+            else if(i/12u==2 || i/12u==4) assert(strstr(row->contents,"Archive only"));
+            else assert(!row->contents[0]);
+            if(i==41u) strcpy(pinned,row->path);
+        }
+    }
+    /* Wrapping to page 1 also uses the original view. */
+    kui_vmu_backups_browse(&index,true,0,NULL,&list,log_line,cancelled,progress);
+    assert(list.status.passed && list.page==0 && connects==before_connects+1 && media_reads==before_reads);
+    kui_vmu_backups_browse(&index,false,0,pinned,&list,log_line,cancelled,progress);
+    assert(list.status.passed && list.page==5 && !strcmp(list.entries[1].path,pinned) && connects==before_connects+2);
+    assert(!strcmp(list.entries[1].games,"Same title 6 of 12"));
+    /* A cancelled rebuild publishes neither the old index nor a partial
+     * replacement. A page turn must be able to reconstruct it from SD. */
+    stop_index_after=media_reads+50;
+    kui_vmu_backups_browse(&index,false,1,NULL,&list,log_line,stop_index,progress);
+    assert(list.status.stopped && !list.status.passed && !list.total && !list.count && !index.rows);
+    kui_vmu_backups_browse(&index,true,5,NULL,&list,log_line,cancelled,progress);
+    assert(list.status.passed && list.total==63 && !strcmp(list.entries[1].path,pinned));
+    kui_vmu_backup_index_clear(&index);
+    setup(0);
+    kui_vmu_restore_run(pinned,0,false,&out,log_line,cancelled,progress);
+    assert(out.restore_ready && !strcmp(out.status.lines[0],"Toy Commander"));
+    snprintf(peer,sizeof(peer),"%s.vms",first);
+    kui_vmu_restore_run(peer,0,false,&out,log_line,cancelled,progress);
+    assert(!out.restore_ready && out.status.errors);
+    kui_vmu_restore_run("0:/KUI/backups/vmu/A1-0002/003_S_ARCADIA001.vms",0,false,&out,log_line,cancelled,progress);
+    assert(!out.restore_ready && out.status.errors && strstr(out.status.message,"Archive only"));
+    assert(writes==before && !vmu_writes);
+}
+static void test_backup_fallbacks(void) {
+    struct kui_vmu_view out;struct kui_vmu_backup_view list;FATFS fs;
+    setup(6);put16(card[253]+26,1);description_header(card[1],"Original title");
+    description_header(card[2],"Save Data 01");
+    description_header(card[4],"");memset(card[4],0,16);memcpy(card[4],"\x83\x5a\x81\x5b\x83\x75",6);
+    memcpy(card[253]+96+4,"TOY_COMM.001",12);description_header(card[6],"Sonic Adventure");
+    description_header(card[8],"Incorrect title");put16(card[8]+72,2048);
+    kui_vmu_app_run(0,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed);
+    kui_vmu_app_run(2,0,0,0,&out,log_line,cancelled,progress);assert(out.status.passed && !vmu_writes);
+    mount_image(&fs);
+    FILINFO stamp={.fdate=((2026u-1980u)<<9)|(9u<<5)|16u};
+    assert(f_utime("0:/KUI/backups/vmu/A1-0002/001_SAVE00.crc",&stamp)==FR_OK); /* Old fixed time. */
+    stamp.fdate=((2026u-1980u)<<9)|(2u<<5)|29u;
+    assert(f_utime("0:/KUI/backups/vmu/A1-0002/002_SAVE01.crc",&stamp)==FR_OK); /* Invalid date. */
+    alter_file("0:/KUI/backups/vmu/A1-0002/006_SAVE05.dir");
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+    unsigned old_writes=writes,old_reads=reads;
+    kui_vmu_backups_run(0,&list,log_line,cancelled,progress);
+    assert(list.status.passed && list.count==6 && old_writes==writes && old_reads==reads && !vmu_writes);
+    const char *titles[]={"Original title","Short title","セーブ","TOY_COMM.001","SAVE04","SAVE05"};
+    for(unsigned i=0;i<list.count;i++) {
+        const struct kui_vmu_backup_entry *row=&list.entries[i];
+        unsigned id=(unsigned)atoi(row->name);
+        assert(id>=1 && id<=6 && !strcmp(row->titles,titles[id-1]) && !strcmp(row->label,"Time unknown"));
+    }
+    setup(0);
+    kui_vmu_restore_run("0:/KUI/backups/vmu/A1-0002/006_SAVE05.vms",0,false,&out,log_line,cancelled,progress);
+    assert(!out.restore_ready && out.status.errors && old_writes==writes && !vmu_writes);
+}
 static void test_description_rows(const char *mode) {
     FATFS fs;struct kui_vmu_view out;setup(2);
     description_header(card[0],"  Long save title  ");
@@ -1696,6 +1850,12 @@ int main(int argc,char **argv) {
     }
     if(!strncmp(mode,"whole-recovery-",15u)) {
         test_whole_recovery(mode);assert(!locks);fclose(image);printf("PASS VMU %s\n",mode);return 0;
+    }
+    if(!strcmp(mode,"restore-order") || !strcmp(mode,"restore-labels") || !strcmp(mode,"restore-fallbacks")) {
+        if(!strcmp(mode,"restore-order")) test_backup_order();
+        else if(!strcmp(mode,"restore-labels")) test_backup_captions();
+        else test_backup_fallbacks();
+        assert(!locks);fclose(image);printf("PASS VMU %s\n",mode);return 0;
     }
     if(!strncmp(mode,"description-",12)) {
         test_description_rows(mode);assert(!locks);fclose(image);printf("PASS VMU %s\n",mode);return 0;

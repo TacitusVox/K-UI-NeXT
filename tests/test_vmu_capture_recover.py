@@ -17,7 +17,7 @@ SOURCES=(
     'src/core/vmu_description.c','src/core/japanese_text.c','src/core/vmu_library.c','src/core/vmu_game_assign.c',
     'src/core/vmu_game_card.c','src/core/vmu_persist_profile.c','src/core/retail_image.c',
     'src/core/game_cover.c','src/core/vmu_game_candidates.c','src/core/vmu_import_plan.c',
-    'src/core/hash.c','src/apps/vmu.c','tests/test_vmu_capture_recover.c')
+    'src/core/hash.c','src/core/vmu_import_match.c','src/apps/vmu.c','tests/test_vmu_capture_recover.c')
 CASES=(
     'read-recovery-healthy','read-recovery-once','read-recovery-last',
     'read-recovery-between-passes','read-recovery-recovered-then-changed',

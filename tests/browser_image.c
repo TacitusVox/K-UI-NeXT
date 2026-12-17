@@ -6,9 +6,71 @@
 #undef main
 #include "kui/browser.h"
 
+#if KUI_SCI2_FTP
+#include "platform.h"
+#include "sci2_gate.h"
+#include "kui/music.h"
+#include "kui/cd_audio.h"
+
+/* The host replaces only the hardware lease. Both paths use the real
+ * gateway, adapter sockets, filesystem and export restrictions. */
+static const char *scenario;
+static bool leased, unsafe, paused, resumed, tried, closed;
+static const char *sci2_fault = "";
+static bool scenario_is(const char *s) {return scenario && !strcmp(scenario,s);}
+unsigned kui_storage_selected(void) {return scenario_is("scif") ? KUI_STORAGE_SCIF : KUI_STORAGE_SCI;}
+unsigned kui_storage_active(void) {return scenario_is("other") ? KUI_STORAGE_IDE : kui_storage_selected();}
+bool kui_disc_read_pending(void *ctx) {(void)ctx;return scenario_is("pending");}
+bool kui_disc_reset_required(void) {return scenario_is("reset");}
+bool kui_cd_audio_owns_drive(void) {return scenario_is("audio");}
+void kui_music_status_copy(struct kui_music_status *s) {
+    *s=(struct kui_music_status){.playing=!scenario_is("quiet")};
+}
+void kui_music_pause(void) {
+    assert(!paused && !leased && active_bba && test.connected);
+    paused=true;
+}
+void kui_music_resume(void) {
+    assert(paused && !resumed && !active_bba && !unsafe && !leased && !test.connected);
+    resumed=true;
+}
+bool kui_sci2_storage_blocked(void) {return unsafe || leased;}
+const char *kui_sci2_failure(void) {return sci2_fault;}
+void kui_sci2_reset_failure(void) {
+    assert(!kui_sci2_storage_blocked());
+    sci2_fault="";
+}
+bool kui_sci2_ftp_open(void) {
+    assert(active_bba && !tried && !unsafe && (paused || scenario_is("quiet")));
+    tried=true;
+    kui_sd_disconnect(); /* The handoff consumes the connected legacy device. */
+    if(scenario_is("refused")) return false;
+    leased=true;
+    test.active=true;
+    kui_media_set(&media);
+    return true;
+}
+bool kui_sci2_capture_close(void) {
+    /* No controller or file handle may outlive the BBA storage lease. */
+    assert(!active_bba && !test.connected && !test.files && !test.dirs && leased && !closed);
+    assert(f_mount(NULL,"0:",0)==FR_OK);
+    kui_media_set(NULL);
+    test.active=leased=false;
+    closed=true;
+    if(scenario_is("unsafe")) {
+        unsafe=true;
+        sci2_fault="DMA release";
+    }
+    return !*sci2_fault;
+}
+#endif
+
 static bool browser_idle_requested;
 static uint16_t browser_port;
 static bool browser_cancel(void) {
+#if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+    if(scenario) return test.ready && !scenario_is("failure");
+#endif
     struct pollfd in={.fd=0,.events=POLLIN};
     if(!test.stop && poll(&in,1,0)>0) {
         char byte;
@@ -45,6 +107,10 @@ static void browser_publish(const struct kui_browser_status *s) {
         kui_browser_run(NULL, NULL, &nested, NULL, NULL, NULL);
         assert(ftp.state == KUI_FTP_FAILED && nested.state == KUI_BROWSER_FAILED);
         assert(strstr(ftp.message, "current network") && strstr(nested.message, "current network"));
+#if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+        assert(leased==(strstr(s->adapter,"+ SCI2")!=NULL));
+        if(scenario_is("failure")) sci2_fault="read failed";
+#endif
         test.ready = true;
         printf("BROWSER_READY port=%u url=%s adapter=%s\n", s->port, s->url, s->adapter);
     }
@@ -98,12 +164,22 @@ int main(int argc, char **argv) {
     test.blocks = (uint64_t)st.st_size / 512u;
     kui_clock_configure(fixed_clock, NULL, log_line);
     int result=0;
-    if(!strcmp(argv[2], "browser-seed")) { browser_seed(); puts("SEEDED"); }
+    if(!strcmp(argv[2], "browser-seed")) {
+        browser_seed();
+#if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+        puts("BROWSER_SCI2_ENABLED");
+#endif
+        puts("SEEDED");
+    }
     else {
         assert(argc==4 || argc==5);
         bool wifi=argc==5 && !strcmp(argv[4],"wifi");
         bool bba=argc==5 && !strcmp(argv[4],"bba");
         test.wifi=wifi;
+#if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+        scenario=getenv("KUI_TEST_BROWSER_SCI2");
+        if(scenario_is("blocked")) {unsafe=true;sci2_fault="prior fault";}
+#endif
         struct w5500_model_options model={.absent=wifi};
         w5500_model_start(&model);
         struct wifi_model_options board={false,1,0,false,KWM_WIFI_ONLINE};
@@ -115,6 +191,16 @@ int main(int argc, char **argv) {
         kui_browser_run(&ports,&options,&status,log_line,browser_cancel,browser_publish);
         printf("BROWSER_STOPPED state=%d requests=%u downloads=%u failures=%u bytes=%llu message=%s\n",
             status.state,status.requests,status.downloads,status.failures,(unsigned long long)status.bytes_out,status.message);
+#if KUI_SCI2_FTP && KUI_SCI2_NETWORK_GUI
+        bool eligible=bba && !scenario_is("blocked") && kui_storage_active()==KUI_STORAGE_SCI &&
+            kui_storage_selected()==KUI_STORAGE_SCI && !kui_disc_read_pending(NULL) &&
+            !kui_disc_reset_required() && !kui_cd_audio_owns_drive();
+        assert(tried==eligible && closed==(eligible && !scenario_is("refused")));
+        assert(!leased && paused==(eligible && !scenario_is("quiet")));
+        assert(resumed==(paused && !unsafe));
+        assert(test.ready==(!scenario_is("blocked") && !scenario_is("refused")));
+        assert(!test.writes);
+#endif
         if(wifi)wifi_model_stop();
         w5500_model_stop();
         result=status.state==KUI_BROWSER_STOPPED?0:1;

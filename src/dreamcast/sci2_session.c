@@ -172,7 +172,20 @@ static int write_blocks(void *ctx, uint32_t lba, size_t count, const uint8_t *sr
     enum sci2_result rc = sci2_write(&session.writer, &session.card, lba, (uint32_t)count, src);
     uint32_t us = (uint32_t)(timer_us_gettime64() - start);
     kui_sci2_transfer_end();
-    if (rc != SCI2_OK) return fail("write", rc, lba, count);
+    if (rc != SCI2_OK) {
+#if KUI_SCI2_FTP
+        /* A poisoned port cannot publish a log. Preserve the duration of
+         * the entire failed request on the results screen. */
+        if (session.writer.preview_wait && session.port.fault &&
+            !strcmp(session.port.fault, "TX poll timeout")) {
+            char message[51];
+            snprintf(message, sizeof(message), "TX poll timeout w=%" PRIu32 " %" PRIu32 "ms",
+                     session.writes.calls, us / 1000u);
+            kui_sci2_note_failure(message);
+        }
+#endif
+        return fail("write", rc, lba, count);
+    }
     record(&session.writes, count, us);
     return 0;
 }
@@ -302,6 +315,17 @@ bool kui_sci2_open(bool writable, bool stream, uint64_t expected_blocks) {
 }
 
 #if KUI_SCI2_FTP
+bool kui_sci2_preview_wait(bool enable) {
+    /* Only the media worker opts in, after a verified volume handoff.
+     * Closing the scope is bookkeeping only, even on a poisoned card. */
+    if (!session.active || !session.writable || session.card.io.start != ftp_rx_bounded)
+        return false;
+    bool extended = session.writer.preview_wait && session.writer.late_ready;
+    session.writer.preview_wait = enable && usable();
+    session.writer.late_ready = false;
+    return !enable && extended;
+}
+
 bool kui_sci2_ftp_session(uint64_t expected_blocks) {
     /* Writable open uses programmed I/O for initialization and CID. Install
      * the guard before the first volume read, including the comparison. */
