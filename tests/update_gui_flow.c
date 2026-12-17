@@ -32,6 +32,11 @@
 static uint8_t *disk;static size_t disk_bytes;
 static FATFS fs;static bool mounted,paused;
 static LBA_t fail_read_sector;
+enum activation_fault { NO_FAULT, BAD_CRC, VANISHED, DIFFERENT_SEQUENCE, DIFFERENT_PREVIOUS,
+    DIFFERENT_TARGET, DIFFERENT_MANIFEST, READ_ERROR };
+static enum activation_fault fault;
+static uint64_t fault_sequence;
+static void change_publication(void);
 static unsigned checks,writes,update_tokens,generation,pauses,resumes;
 static struct kui_shell_update_view update_reviewed;
 static struct kui_update_boot_view update_boot_view;
@@ -54,7 +59,10 @@ static const struct kui_media_ops media={NULL,blocks,read_blocks,write_blocks,sy
 uint32_t kui_clock_fattime(void) {return ((2026u-1980u)<<25)|(11u<<21)|(5u<<16);}
 static void kui_log(const char *format,...) {(void)format;}
 static bool kui_cancelled(void) {return false;}
-static void app_progress(const struct kui_app_status *status) {CHECK(status && mounted);}
+static void app_progress(const struct kui_app_status *status) {
+    CHECK(status && mounted);
+    if(fault && status->complete && status->passed)change_publication();
+}
 static void publish_music(void) {}
 void kui_music_status_copy(struct kui_music_status *out) {
     *out=(struct kui_music_status){.enabled=true,.loaded=true,.paused=paused};
@@ -155,6 +163,24 @@ static struct kui_update_activation activation(void) {
 static void activation_write(unsigned slot,const struct kui_update_activation *value) {
     uint8_t wire[128];CHECK(kui_update_activation_encode(value,wire));
     file_write(slot?KUI_UPDATE_ACTIVE1:KUI_UPDATE_ACTIVE0,wire,sizeof(wire));
+}
+/* Lose or change the newest slot after its successful first readback.
+ * Exercise both an older valid fallback and valid but unexpected records. */
+static void change_publication(void) {
+    struct kui_update_activation record;unsigned slot;
+    CHECK(kui_update_activation_latest(&record,&slot,NULL)==KUI_UPDATE_OK);
+    if(record.sequence!=fault_sequence)return;
+    const char *path=slot?KUI_UPDATE_ACTIVE1:KUI_UPDATE_ACTIVE0;
+    enum activation_fault change=fault;fault=NO_FAULT;
+    if(change==READ_ERROR) {fail_read_sector=first_sector(path);return;}
+    if(change==VANISHED) {CHECK(f_unlink(path)==FR_OK);return;}
+    if(change==DIFFERENT_SEQUENCE)++record.sequence;
+    if(change==DIFFERENT_PREVIOUS)memset(record.previous,0,sizeof(record.previous));
+    if(change==DIFFERENT_TARGET)strcpy(record.selected,OLD_BANK);
+    if(change==DIFFERENT_MANIFEST)record.manifest_sha256[0]^=1u;
+    uint8_t wire[128];CHECK(kui_update_activation_encode(&record,wire));
+    if(change==BAD_CRC)wire[124]^=1u;
+    file_write(path,wire,sizeof(wire));
 }
 static void corrupt_selection(void) {
     file_write(KUI_UPDATE_ACTIVE0,"corrupt selector A",18u);file_write(KUI_UPDATE_ACTIVE1,"corrupt selector B",18u);
@@ -342,6 +368,33 @@ static void restart_selected(void) {
     CHECK(kui_update_bank_receipt_read(update_boot_view.bank,receipt,kui_cancelled)==KUI_UPDATE_OK);
     CHECK(receipt->flags&KUI_UPDATE_REQUIRES_ENGINE3);free(receipt);release_volume();
 }
+static void late_activation_faults(void) {
+    CHECK(!mounted);
+    uint8_t *original=malloc(disk_bytes);CHECK(original);memcpy(original,disk,disk_bytes);
+    mount_volume();struct kui_update_activation before=activation();release_volume();
+    CHECK(before.selected[0] && before.previous[0]);fault_sequence=before.sequence+1u;
+    const enum kui_shell_update_op ops[]={KUI_SHELL_UPDATE_CHECK,KUI_SHELL_UPDATE_PREVIOUS,KUI_SHELL_UPDATE_BASELINE};
+    unsigned tested=0;
+    for(unsigned i=0;i<3;i++)for(unsigned mode=BAD_CRC;mode<=READ_ERROR;mode++) {
+        if(i==2 && (mode==DIFFERENT_TARGET || mode==DIFFERENT_MANIFEST))continue;
+        struct kui_shell_update_request q=request(ops[i],i?NULL:B_PATH);
+        struct kui_shell_update_view v;update_work(&q,&v);view_ok(&v);CHECK(v.ready);
+        q=v.reviewed;q.generation=++generation;fault=(enum activation_fault)mode;
+        update_work(&q,&v);
+        CHECK(!fault && !fail_read_sector && !mounted && !paused && pauses==resumes);
+        CHECK(v.status.complete && !v.status.passed && v.status.errors && !v.ready &&
+            !v.selection_known && v.restart_required && !v.selected[0] && !v.previous[0]);
+        CHECK(strstr(v.status.message,"Activation could not be confirmed"));
+        if(mode==BAD_CRC || mode==VANISHED) {
+            mount_volume();struct kui_update_activation prior=activation();release_volume();
+            CHECK(update_activation_same(&before,&prior));
+            restart_selected();mount_volume();expect_helper("test A helper");release_volume();
+        }
+        memcpy(disk,original,disk_bytes);kui_media_set(&media);++tested;
+    }
+    free(original);CHECK(tested==19u);
+    printf("PASS %u late publication faults across Install, Previous and physical SD restore\n",tested);
+}
 static void shared_records(unsigned phase) {
     mount_volume();struct kui_game_launch_settings settings,found_settings;bool found=false;
     CHECK(kui_game_launch_settings_lookup("/Games/Original/disc.gdi",&found_settings,&found,kui_log) && found &&
@@ -523,6 +576,7 @@ int main(int argc,char **argv) {
     review=check_package(A_PATH);view=install_review(&review);char a_bank[13];strcpy(a_bank,view.selected);
     CHECK(strcmp(a_bank,full_bank));check_repeat(A_PATH,true);restart_selected();check_repeat(A_PATH,false);
     mount_volume();expect_helper("test A helper");release_volume();shared_records(2u);
+    late_activation_faults();
     /* Leave the receipt and byte length intact, but corrupt the selected
      * payload. A cached hash or bank ID alone cannot establish an exact repeat. */
     char selected_helper[160];CHECK(kui_update_bank_path(a_bank,"apps/games/flow-helper.bin",selected_helper,sizeof(selected_helper)));

@@ -144,6 +144,14 @@ enum kui_update_result kui_update_inspect(const char *path,struct kui_update_pac
     struct kui_app_status *,kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
 enum kui_update_result kui_update_install(const char *path,const struct kui_update_pin *expected,
     struct kui_app_status *,kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
+/* Output is valid on success only. It describes the exact record published
+ * (or retained for a no-op), including alternate repairs and the real snapshot
+ * ID. Compare it with activation_latest before presenting a confirmed choice.
+ * Restore takes the reviewed bank pin, or a physical GUI pin for empty build. */
+enum kui_update_result kui_update_install_recorded(const char *path,const struct kui_update_pin *expected,
+    struct kui_update_activation *published,struct kui_app_status *,kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
+enum kui_update_result kui_update_restore_recorded(const char *build,const struct kui_update_pin *expected,
+    struct kui_update_activation *published,struct kui_app_status *,kui_log_fn,kui_cancel_fn,kui_app_progress_fn);
 enum kui_update_result kui_update_activation_read(unsigned slot,struct kui_update_activation *,kui_cancel_fn);
 enum kui_update_result kui_update_activation_latest(struct kui_update_activation *,unsigned *slot,kui_cancel_fn);
 /* UI/installer recovery view. Only malformed activation metadata may normalize

@@ -1105,7 +1105,10 @@ static void app_progress(const struct kui_app_status *status) {
     else if(active_app==94 || active_app==95) vmu_collection_copy_snapshot.status=*status;
     else if(active_app==98) vmu_wizard_snapshot.status=*status;
     else if(active_app==119) disc_cards_snapshot.status=*status;
-    else if(active_app==120) update_snapshot.status=*status;
+    else if(active_app==120) {
+        /* Only the worker result confirms activation and release of storage. */
+        if(!status->complete || !status->passed)update_snapshot.status=*status;
+    }
     else if(active_app==24) player_status=*status;
     else if(active_app==31) vmu_backups.status=*status;
     else vmu_snapshot.status=*status;
@@ -2912,7 +2915,9 @@ static bool update_storage_same(const struct kui_shell_update_storage *a,
 }
 static bool update_activation_current(struct kui_update_activation *out) {
     memset(out,0,sizeof(*out));unsigned slot=0;
-    enum kui_update_result r=kui_update_activation_for_update(out,&slot,kui_cancelled);
+    /* Never normalize corrupt records into a successful physical selection.
+     * A no-op ROOT selection may legitimately have no records (sequence 0). */
+    enum kui_update_result r=kui_update_activation_latest(out,&slot,NULL);
     return r==KUI_UPDATE_OK || r==KUI_UPDATE_NOT_FOUND;
 }
 static bool update_activation_same(const struct kui_update_activation *a,const struct kui_update_activation *b) {
@@ -3103,29 +3108,30 @@ static void update_work(const struct kui_shell_update_request *request,struct ku
             if(request->op==KUI_SHELL_UPDATE_INSTALL && kui_update_browser_suffix(source,".zip")) {
                 result=kui_update_zip_prepare(source,prepared,&out->status,kui_log,kui_cancelled,app_progress);source=prepared;
             }
+            struct kui_update_activation published;
             if(result==KUI_UPDATE_OK)result=request->op==KUI_SHELL_UPDATE_INSTALL?
-                kui_update_install(source,&review->package,&out->status,kui_log,kui_cancelled,app_progress):
-                !review->target[0]?kui_update_select_sd(&review->package,&out->status,kui_log,kui_cancelled,app_progress):
-                kui_update_select(review->target,review->package.manifest_sha256,
-                    &out->status,kui_log,kui_cancelled,app_progress);
+                kui_update_install_recorded(source,&review->package,&published,&out->status,kui_log,kui_cancelled,app_progress):
+                kui_update_restore_recorded(review->target,&review->package,&published,&out->status,kui_log,kui_cancelled,app_progress);
             out->restart_required=result==KUI_UPDATE_OK || result==KUI_UPDATE_IO;
             if(result==KUI_UPDATE_OK) {
                 /* A v2 package is applied to the effective installation. Its
                  * resulting snapshot identity can differ from the input ID. */
                 struct kui_update_activation installed;
-                if(update_activation_current(&installed)) {
+                if(update_activation_current(&installed) && update_activation_same(&published,&installed)) {
                     memcpy(out->gui_build,update_reviewed.gui_build,sizeof(out->gui_build));
                     memcpy(out->previous,installed.previous,sizeof(out->previous));
                     memcpy(out->selected,installed.selected,sizeof(out->selected));
                 } else {
                     result=KUI_UPDATE_IO;out->selection_known=false;
+                    out->selected[0]=out->previous[0]=0;
+                    kui_log("Updater: saved selection differs or is unreadable after publication");
                     out->status.errors=1u;out->status.passed=false;
                     snprintf(out->status.message,sizeof(out->status.message),
-                        "Activation could not be confirmed; restart and check selected version.");
+                        "Activation could not be confirmed. Press X and check the selection.");
                 }
             } else if(result==KUI_UPDATE_IO)out->selection_known=false;
             if(result==KUI_UPDATE_IO && !strstr(out->status.message,"Activation")) {
-                snprintf(out->status.lines[0],KUI_APP_LINE_CAP,"Restart before retrying; check the selected version.");out->status.line_count=1u;
+                snprintf(out->status.lines[0],KUI_APP_LINE_CAP,"Press X and check the selection before retrying.");out->status.line_count=1u;
             } else if(result==KUI_UPDATE_OK)snprintf(out->status.message,sizeof(out->status.message),
                 "%s selected. Restart to use it.",request->op==KUI_SHELL_UPDATE_INSTALL?"Update":"Restore target");
             ok=result==KUI_UPDATE_OK;
