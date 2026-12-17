@@ -6,7 +6,7 @@
 static const char *const paths[]={KUI_SYSTEM_SETTINGS_PATH_A,KUI_SYSTEM_SETTINGS_PATH_B};
 struct slot {
     struct kui_system_settings settings;
-    uint64_t sequence;
+    uint64_t sequence,newer_sequence;
     bool valid,exists;
     uint8_t record[KUI_SYSTEM_SETTINGS_RECORD_SIZE];
 };
@@ -27,8 +27,10 @@ static bool read_slot(unsigned index,struct slot *slot,kui_log_fn log) {
         return false;
     }
     if(sized && got==sizeof(slot->record))
-        slot->valid=kui_system_settings_decode(&slot->settings,&slot->sequence,slot->record,sizeof(slot->record));
-    if(!slot->valid && log) log("Ignoring invalid system settings: %s",paths[index]+2);
+        slot->valid=kui_system_settings_inspect(&slot->settings,&slot->sequence,slot->record,
+                                                sizeof(slot->record),&slot->newer_sequence);
+    if(!slot->valid && log) log(slot->newer_sequence?"Newer system settings in %s":
+                                "Ignoring invalid system settings: %s",paths[index]+2);
     return true;
 }
 static int latest(const struct slot slots[2]) {
@@ -79,6 +81,13 @@ bool kui_system_settings_save(const struct kui_system_settings *settings,kui_log
     struct slot slots[2];
     if(!read_slot(0,&slots[0],log) || !read_slot(1,&slots[1],log)) return false;
     int current=latest(slots);
+    /* A fallback read is not permission to overwrite a newer preference.
+     * Recheck both slots here, including saves initiated by Home volume. */
+    for(unsigned i=0;i<2;i++) if(slots[i].newer_sequence &&
+       (current<0 || slots[i].newer_sequence>=slots[current].sequence)) {
+        if(log) log("Newer settings preserved. Save from an updated K-UI.");
+        return false;
+    }
     if(current>=0 && slots[current].sequence==UINT64_MAX) {
         if(log) log("System settings sequence exhausted; save refused");
         return false;

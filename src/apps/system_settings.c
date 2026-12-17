@@ -62,12 +62,21 @@ bool kui_system_settings_encode(uint8_t out[KUI_SYSTEM_SETTINGS_RECORD_SIZE],
 }
 bool kui_system_settings_decode(struct kui_system_settings *settings,uint64_t *sequence,
                                 const void *record,size_t size) {
+    return kui_system_settings_inspect(settings,sequence,record,size,NULL);
+}
+bool kui_system_settings_inspect(struct kui_system_settings *settings,uint64_t *sequence,
+                                 const void *record,size_t size,uint64_t *newer_sequence) {
+    if(newer_sequence) *newer_sequence=0;
     if(!settings || !sequence || !record || size!=KUI_SYSTEM_SETTINGS_RECORD_SIZE) return false;
     const uint8_t *p=record;
     uint32_t version=get32(p+8);
-    if(memcmp(p,magic,sizeof(magic)) || (version<1 || version>4) ||
-       get32(p+12)!=KUI_SYSTEM_SETTINGS_RECORD_SIZE || !get64(p+16) ||
-       (p[25]&~(version==1?3u:version==2?7u:15u)) || get32(p+36)!=kui_crc32(0,p,36)) return false;
+    if(memcmp(p,magic,sizeof(magic)) || !version || get32(p+12)!=KUI_SYSTEM_SETTINGS_RECORD_SIZE ||
+       !get64(p+16) || get32(p+36)!=kui_crc32(0,p,36)) return false;
+    if(version>4) {
+        if(newer_sequence) *newer_sequence=get64(p+16);
+        return false;
+    }
+    if(p[25]&~(version==1?3u:version==2?7u:15u)) return false;
     for(unsigned i=version==1?27:version==2?28:version==3?29:31;i<36;i++) if(p[i]) return false;
     struct kui_system_settings decoded;
     kui_system_settings_default(&decoded);
@@ -77,6 +86,11 @@ bool kui_system_settings_decode(struct kui_system_settings *settings,uint64_t *s
     if(version>=2) {decoded.startup_chime=(p[25]&4u)!=0;decoded.startup_app=p[27];}
     if(version>=3) {decoded.screen_inset=p[28];decoded.menu_sounds=(p[25]&8u)!=0;}
     if(version>=4) {decoded.menu_repeat=p[29];decoded.stick_deadzone=p[30];}
+    if(version==4 && decoded.startup_app>=KUI_STARTUP_APP_COUNT) {
+        decoded.startup_app=KUI_STARTUP_HOME;
+        if(newer_sequence && kui_system_settings_valid(&decoded)) *newer_sequence=get64(p+16);
+        return false;
+    }
     if(!kui_system_settings_valid(&decoded)) return false;
     *settings=decoded;*sequence=get64(p+16);return true;
 }

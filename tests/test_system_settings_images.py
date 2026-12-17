@@ -36,7 +36,8 @@ def main():
             checker = shutil.which("fsck.fat" if kind == "fat32" else "fsck.exfat")
             if checker:
                 run(checker, "-n", str(seed))
-            for case in ("alternate", "v1-migrate", "v1-fallback", "v2-migrate", "v3-migrate", "corrupt", "truncated", "oversize", "version", "flags", "startup-app", "safe-area", "repeat", "deadzone", "reserved",
+            for case in ("alternate", "games", "new-app-tied", "new-app-only", "new-app-both", "new-app-older",
+                         "new-app-corrupt", "new-app-malformed", "v1-migrate", "v1-fallback", "v2-migrate", "v3-migrate", "corrupt", "truncated", "oversize", "version", "flags", "startup-app", "safe-area", "repeat", "deadzone", "reserved",
                          "both-invalid", "invalid-save", "parent-is-file", "overflow", "read-fail", "save-read-fail", "write-fail", "sync-fail",
                          "readback-fail", "readback-corrupt", "readback-substitute"):
                 image = base / f"{kind}-{case}.img"
@@ -48,6 +49,7 @@ def main():
                     assert digest(image) == before, "loading failed settings wrote to the card"
                 if checker and case not in ("write-fail", "sync-fail", "readback-fail"):
                     run(checker, "-n", str(image))
+                image.unlink()  # One 96 MiB case at a time.
                 print(f"PASS {kind} system settings: {case}, ripper settings preserved", flush=True)
 
         if not shutil.which("fsck.fat") or not shutil.which("fsck.exfat"):
