@@ -230,6 +230,30 @@
     ]
   },
   {
+    "title": "LAKEMASTERSPRO DREAMCAST PLUS",
+    "product": "T42401M",
+    "region": "J",
+    "release": "Lake Masters Pro - Dreamcast Plus! (Japan)",
+    "key": "2ff264e1",
+    "display": "Lake Masters Pro – Dreamcast Plus!",
+    "pages": [
+      [
+        [
+          "Practice in Free Fishing",
+          "Choose a lake and practice casting. You can use the Dreamcast fishing controller here too."
+        ],
+        [
+          "Travel Mode    /    トラベルモード",
+          "Search 18 Japanese lakes for the legendary bass. Look for 湖 (lake) and バス (bass)."
+        ],
+        [
+          "Make your own lure    /    ルアーメイクモード",
+          "Design a custom ルアー (lure). Test it against a familiar lure by casting at the same spot with each one."
+        ]
+      ]
+    ]
+  },
+  {
     "title": "KITAHE PHOTO MEMORIES",
     "product": "T14306M",
     "region": "J",
@@ -326,6 +350,31 @@
     ]
   },
   {
+    "title": "VIVA ROCK VEGAS",
+    "product": "T-45003D50",
+    "version": "V1.002",
+    "region": "E",
+    "release": "Flintstones, The - Viva Rock Vegas (Europe) (En,Fr,De,Es,It) (Proto)",
+    "key": "757125ab",
+    "display": "The Flintstones in Viva Rock Vegas",
+    "pages": [
+      [
+        [
+          "White Label    /    September 2001",
+          "Press Start at the title screen. Try a time trial to learn the route. Follow the arrow to the next checkpoint."
+        ],
+        [
+          "Coins and bowling pins",
+          "Collect coins for speed. Knock down bowling pins for items such as homing balls, oil and invincibility."
+        ],
+        [
+          "Boulderball Run",
+          "Take first place on each circuit from Bedrock to Rock Vegas to collect all the diamonds for Wilma’s ring."
+        ]
+      ]
+    ]
+  },
+  {
     "title": "PANZER FRONT",
     "product": "T2102M",
     "region": "J",
@@ -345,6 +394,30 @@
         [
           "Briefings and records",
           "R shows the selected scenario’s records. Press Start and choose Mission Briefing for your objective."
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "MARIONETTE HANDLER2",
+    "product": "T2204M",
+    "region": "J",
+    "release": "Marionette Handler 2 (Japan)",
+    "key": "8d87b6e8",
+    "display": "Marionette Handler 2",
+    "pages": [
+      [
+        [
+          "Build a robot    /    パーツ (parts)",
+          "Fit your robot with a processor, memory and a weapon. Your program controls the robot during battle."
+        ],
+        [
+          "First program    /    索敵 (search for enemies)",
+          "Try a simple loop. Find the enemy, turn to face it, then fire. Watch for shots that go wide while the robot turns."
+        ],
+        [
+          "Check your timing",
+          "Pause a battle and press Y for slow motion. Start restores normal speed. Change one instruction and test again."
         ]
       ]
     ]
@@ -455,6 +528,44 @@
         [
           "The two-pawn rule",
           "Before dropping a pawn, look up and down its column. It cannot contain another unpromoted pawn of yours."
+        ]
+      ]
+    ]
+  },
+  {
+    "title": "YAMAZAKI",
+    "product": "HDR-0050",
+    "region": "J",
+    "release": "Gakkyuu-ou Yamazaki - Yamazaki Oukoku Daifunsou! (Japan)",
+    "key": "d753fffa",
+    "display": "Gakkyuu-ou Yamazaki",
+    "pages": [
+      [
+        [
+          "Move on the board    /    スロット",
+          "Spin the slots to see how far you move. Match a character across the reels to recruit a follower."
+        ],
+        [
+          "Buy land    /    領土マス",
+          "Buy a plot when you land on a territory space. Visitors may pay you a toll. Use followers to take land from rivals."
+        ],
+        [
+          "Collect three crown coins    /    王冠コイン",
+          "Earn coins by meeting goals. Three coins start a chase. Turn the page for ways to earn them and win."
+        ]
+      ],
+      [
+        [
+          "Build wealth and territory",
+          "Build up cash for 成金王 (wealth) and buy plots for 領土王 (land). Even a big debt can earn a crown, 借金王."
+        ],
+        [
+          "Pick up a third crown",
+          "Line up three wilds for ワイルド王. For 脱ぷん王, flush enough poop at the toilet. Either can complete your set."
+        ],
+        [
+          "Win the chase    /    チェイス",
+          "Race to the goal with three crowns. If a rival catches you, win the minigame instead. Avoid sliding off the edge!"
         ]
       ]
     ]

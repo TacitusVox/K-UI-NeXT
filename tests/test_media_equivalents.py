@@ -90,9 +90,13 @@ def run(lib):
     keys = re.findall("0x([0-9a-f]{8})u", (ROOT / "src/apps/quick_guides.inc").read_text())
     assert keys == sorted(set(keys)) == [b["key"] for b in books]
     for b in books:
-        disc = Identity(b["title"].encode(), b["product"].encode(), b"", b["region"].encode())
+        disc = Identity(b["title"].encode(), b["product"].encode(),
+                        b.get("version", "").encode(), b["region"].encode())
         assert lib.kui_internet_cover_name(C.byref(disc)) == b["release"].encode()
         assert lib.real_key(C.byref(disc)) == int(b["key"], 16)
+        if "version" in b:
+            disc.version = b""
+            assert not lib.kui_internet_cover_name(C.byref(disc))
         assert b["pages"] and all(len(p) == 3 for p in b["pages"])
     print("PASS", len(rows), "book and preview references,", len(keys), "guide identities")
 

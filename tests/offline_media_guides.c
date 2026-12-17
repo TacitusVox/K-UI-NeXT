@@ -121,10 +121,13 @@ static void test_read_only(void) {
     struct kui_app_status out;
     (void)kui_games_media_run(&all,&out,log_line,cancelled,NULL);
     assert(out.complete && out.passed && !card_open && !mock.online);
-    assert(strstr(out.lines[0],"Games checked: 20") && strstr(out.lines[0],"Installed: 0") &&
+    char checked[48],guides[48];
+    snprintf(checked,sizeof(checked),"Games checked: %u ",(unsigned)DISC_COUNT);
+    snprintf(guides,sizeof(guides),"K-UI quick guides: %u ",(unsigned)DISC_COUNT);
+    assert(strstr(out.lines[0],checked) && strstr(out.lines[0],"Installed: 0") &&
            strstr(out.lines[0],"Already present: 0"));
     assert(strstr(out.lines[1],"Unavailable assets: 0") && strstr(out.lines[1],"Unmatched games: 0"));
-    assert(strstr(out.lines[2],"K-UI quick guides: 20"));
+    assert(strstr(out.lines[2],guides));
     assert(reports==DISC_COUNT+1);
     for(unsigned i=0;i<DISC_COUNT;i++)assert(detail[i]==2);
     assert(!connections && !covers && !clips && !pages && !pdfs);

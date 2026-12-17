@@ -77,7 +77,14 @@ def digest(file):
 
 def fixture(folder):
     books = json.loads((ROOT / "config/quick-guides.json").read_text())
-    assert len(books) == 20 == len({x["key"] for x in books})
+    assert len(books) == len({x["key"] for x in books}) >= 24
+    # Product codes from the 17 December scan. Keep this regression check
+    # independent of the fixture generated from the distribution catalogue.
+    assert {("T42401M", "2ff264e1"), ("T2204M", "8d87b6e8"), ("HDR-0050", "d753fffa")} <= {
+        (b["product"], b["key"]) for b in books if b["region"] == "J"
+    }
+    assert any(b["product"] == "T-45003D50" and b["key"] == "757125ab" and
+               b["region"] == "E" and b.get("version") == "V1.002" for b in books)
     data = folder / "seed"
     data.mkdir()
     out = []
@@ -91,6 +98,10 @@ def fixture(folder):
         with (game / "track03.bin").open("r+b") as f:
             f.seek(16 + 48)
             f.write(region.ljust(8) + b"0000000 " + product.ljust(10))
+            if "version" in b:
+                version = b["version"].encode("ascii")
+                assert len(version) == 6
+                f.write(version)
         guide = key + ".kdm"
         shutil.copyfile(GUIDES / guide, data / guide)
         out.append('{"%s","%s","%s",%d},\n' % (key, game.name, b["product"], len(b["pages"])))
