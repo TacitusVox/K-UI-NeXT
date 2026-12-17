@@ -307,14 +307,17 @@ MANIFEST_FILES = {
         "Star_Wars_Episode_I_Jedi_Power_Battles_2000_U_color_scandata.xml",
 }
 # Exact language editions. Keep these tied to the audited item, title,
-# public page count and release. The two E Fr scans do not imply that
-# all French titles should match multilingual European discs.
+# public page count and explicit release(s). A French scan alone does
+# not qualify other multilingual European editions.
 EDITION_MANUALS = {
     "denpa-shonenteki-nasubi-manual-disc":
         ("Denpa Shonenteki Kenshoseikatsu Soft Nasubi no Heya Disc and Manual Scans / 電波少年的懸賞生活ソフト なすびの部屋",
          "Denpa Shounen-teki Kenshou Seikatsu Soft - Nasubi no Heya (Japan)"),
     "Toy_Racer_2000_E-Fr":
         ("Toy Racer (2000)(E Fr)", "Toy Racer (Europe) (En,Fr,De,Es)"),
+    "UEFA_Dream_Soccer_2000_E-Fr":
+        ("UEFA Dream Soccer (2000)(E Fr)", "UEFA Dream Soccer (France) (En,Fr,De,Es)",
+         "UEFA Dream Soccer (Europe) (En,Fr,De,Es)", "UEFA Dream Soccer (Germany) (En,Fr,De,Es)"),
     "F1_World_Grand_Prix_II_2000_E-Fr":
         ("F1 World Grand Prix II (2000)(E Fr)", "F1 World Grand Prix II for Dreamcast (Europe) (En,Fr,De,Es,It)"),
     "f1racing_dcmanpt":
@@ -504,10 +507,11 @@ def select_manuals(docs):
         pages = int(doc.get("imagecount") or 0)
         verified = counts.get(item)
         if item in EDITION_MANUALS:
-            expected, release = EDITION_MANUALS[item]
+            expected, *releases = EDITION_MANUALS[item]
             if (doc["title"] == expected and verified and pages == verified[0]
                     and 1 <= verified[1] <= 256 and not doc.get("access-restricted-item")):
-                by_release[release] = (verified[1], item)
+                for release in releases:
+                    by_release[release] = (verified[1], item)
             continue
         if verified and pages == verified[0]:
             pages = verified[1]

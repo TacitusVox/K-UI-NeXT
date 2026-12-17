@@ -215,16 +215,17 @@ class ReleaseCatalog(unittest.TestCase):
         from index_internet_extras import EDITION_MANUALS
 
         counts = page_counts()
-        for item, (title, release) in EDITION_MANUALS.items():
+        for item, (title, *releases) in EDITION_MANUALS.items():
             with self.subTest(item=item):
                 listed, pages = counts[item]
                 doc = {"identifier": item, "title": title}
                 if listed:
                     doc["imagecount"] = listed
-                self.assertEqual(select_manuals([doc]), ({}, {release: (pages, item)}))
+                self.assertTrue(releases)
+                self.assertEqual(select_manuals([doc]), ({}, {r: (pages, item) for r in releases}))
                 for change in ({"identifier": "different"}, {"imagecount": listed + 1},
                                {"title": title + " (Sample)"}, {"access-restricted-item": True}):
-                    self.assertNotIn(release, select_manuals([{**doc, **change}])[1])
+                    self.assertTrue(set(releases).isdisjoint(select_manuals([{**doc, **change}])[1]))
 
     def test_jedi_manual_requires_a_public_listing_and_verified_manifest(self):
         item = "Star_Wars_Ede_I_Jedi_Power_Battles_2000_U_color"

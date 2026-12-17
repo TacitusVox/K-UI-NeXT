@@ -65,6 +65,12 @@ static void test_regional_manuals(void) {
          "denpa-shonenteki-nasubi-manual-disc", 28, false},
         {{.product="MK-5114950", .region="E", .title="TOY RACER"},
          "Toy_Racer_2000_E-Fr", 16, false},
+        {{.product="MK-5109505", .region="E", .title="UEFA Dream Soccer (Europe) (En,Fr,De,Es)"},
+         "UEFA_Dream_Soccer_2000_E-Fr", 16, false},
+        {{.product="MK-5109509", .region="E", .title="UEFA DREAM SOCCER"},
+         "UEFA_Dream_Soccer_2000_E-Fr", 16, false},
+        {{.product="MK-5109518", .region="E", .title="UEFA DREAM SOCCER"},
+         "UEFA_Dream_Soccer_2000_E-Fr", 16, false},
         {{.product="T3002M  50", .region="E", .title="F1 WORLD GRAND PRIX II"},
          "F1_World_Grand_Prix_II_2000_E-Fr", 15, false},
         {{.product="17706D-50", .region="E", .title="F1 RACING CHAMPIONSHIP"},
@@ -132,6 +138,9 @@ static void test_regional_manuals(void) {
     assert(!kui_internet_manual_is_us_fallback(&game));
     game = (struct kui_games_disc_identity){.product="MK-5114950", .region="E", .title="TOY RACER"};
     assert(!kui_internet_manual_is_us_fallback(&game));
+    /* Spain has its own edition without the multilingual release tag. */
+    game = (struct kui_games_disc_identity){.product="MK-5109506", .region="E", .title="UEFA DREAM SOCCER"};
+    assert(!kui_internet_manual_pages(&game));
 }
 
 static void test_avc_sources(void) {
