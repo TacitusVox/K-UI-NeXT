@@ -17,6 +17,9 @@
 #include <string.h>
 
 static unsigned checks,writes,metadata_watch_reads;
+struct page_reads {unsigned calls,sectors,image;};
+static struct page_reads page_reads;
+static uint8_t *image_sectors;
 static unsigned payload_single_reads,payload_multi_reads,payload_sectors;
 static unsigned fat_single_reads,fat_multi_reads,bitmap_reads;
 static uint64_t metadata_watch_lba=UINT64_MAX;
@@ -39,6 +42,10 @@ static bool cancelled(void) {return cancelled_flag;}
 static uint64_t blocks(void *context) {(void)context;return disk_bytes/512u;}
 static int read_media(void *context,uint32_t lba,size_t count,uint8_t *out) {
     (void)context;if((uint64_t)lba+count>disk_bytes/512u) return -1;
+    if(image_sectors) {
+        ++page_reads.calls;page_reads.sectors+=(unsigned)count;
+        for(size_t i=0;i<count;i++)page_reads.image+=image_sectors[lba+i];
+    }
     if(lba<=failed_read_lba && failed_read_lba<(uint64_t)lba+count)return -1;
     if(lba<=metadata_watch_lba && metadata_watch_lba<(uint64_t)lba+count) ++metadata_watch_reads;
     if(lba>=payload_first && (uint64_t)lba+count<=payload_end) {
@@ -55,7 +62,7 @@ static int read_media(void *context,uint32_t lba,size_t count,uint8_t *out) {
         ++bitmap_reads;if(first_metadata_lba==UINT64_MAX)first_metadata_lba=lba;
     }
     memcpy(out,disk+(size_t)lba*512u,count*512u);
-    if(mutate_payload_after_first && payload_sectors==256u) {
+    if(mutate_payload_after_first && payload_sectors==payload_end-payload_first) {
         disk[(size_t)payload_end*512u-1u]^=1u;mutate_payload_after_first=false;
     }
     return 0;
@@ -156,6 +163,16 @@ static void cover_record(const char *file,const char *product,const char *title,
     record.source=KUI_COVER_SOURCE_NONE;CHECK(kui_cover_header_encode(header,&record));
     file_write(file,header,sizeof(header));
 }
+static uint8_t *save_examples(const uint8_t blank[131072]) {
+    uint8_t *saved=malloc(131072u);CHECK(saved);memcpy(saved,blank,131072u);
+    uint8_t *entry=saved+253u*512u;
+    entry[0]=0x33;put16(entry+2,5u);memcpy(entry+4,"FILE_ONE",8u);put16(entry+24,2u);put16(entry+26,1u);
+    put16(saved+254u*512u+5u*2u,9u);put16(saved+254u*512u+9u*2u,0xfffau);
+    memcpy(saved+9u*512u+16u," Code Veronica save ",20u);
+    entry+=32u;entry[0]=0x33;put16(entry+2,17u);memcpy(entry+4,"FILE_TWO",8u);put16(entry+24,1u);
+    put16(saved+254u*512u+17u*2u,0xfffau);memcpy(saved+17u*512u+16u,"Sonic Adventure save",20u);
+    return saved;
+}
 static void display_metadata(const char *game_path,const char *import_path,const char *orphan_path,
     const struct kui_vmu_game_assignment assigns[2],const uint8_t blank[131072]) {
     struct kui_vmu_backup_view view;const struct kui_vmu_backup_entry *row;
@@ -201,13 +218,7 @@ static void display_metadata(const char *game_path,const char *import_path,const
 
     /* Existing saves give otherwise unbound cards useful context. Follow the
      * admitted file's FAT and header offset, rather than guessing block 0. */
-    uint8_t *saved=malloc(131072u);CHECK(saved);memcpy(saved,blank,131072u);
-    uint8_t *entry=saved+253u*512u;
-    entry[0]=0x33;put16(entry+2,5u);memcpy(entry+4,"FILE_ONE",8u);put16(entry+24,2u);put16(entry+26,1u);
-    put16(saved+254u*512u+5u*2u,9u);put16(saved+254u*512u+9u*2u,0xfffau);
-    memcpy(saved+9u*512u+16u," Code Veronica save ",20u);
-    entry+=32u;entry[0]=0x33;put16(entry+2,17u);memcpy(entry+4,"FILE_TWO",8u);put16(entry+24,1u);
-    put16(saved+254u*512u+17u*2u,0xfffau);memcpy(saved+17u*512u+16u,"Sonic Adventure save",20u);
+    uint8_t *saved=save_examples(blank);
     file_write(orphan_path,saved,131072u);writes=0;
     CHECK(!kui_vmu_library_list(0,&view,log_line,cancelled) && !writes);
     row=find_row(&view,orphan_path);CHECK(row && !row->users && !row->titles[0]);
@@ -493,6 +504,121 @@ static void directory_alias_guard(unsigned aliased_pair,const char *protected_pa
     CHECK(kui_vmu_library_rename(protected_path,"Refuse directory alias into another card",rename_identity,log_line,cancelled)<0 && !writes);
     unmount();memcpy(disk+position,original,bytes);mount();protected_unchanged();
 }
+/* Count storage operations on cold first-page loads. Follow the actual
+ * FatFs extents so directory/FAT reads do not count as image payload. */
+static uint64_t mark_image(const char *path,unsigned block) {
+    FIL file;DWORD table[514]={514u};CHECK(f_open(&file,path,FA_READ)==FR_OK);
+    file.cltbl=table;CHECK(f_lseek(&file,CREATE_LINKMAP)==FR_OK);
+    file.cltbl=NULL;CHECK(f_close(&file)==FR_OK);
+    unsigned sectors=0;uint64_t target=UINT64_MAX;
+    for(unsigned i=1u;table[i];i+=2u) {
+        size_t start=volume.start+fs.database+(size_t)(table[i+1u]-2u)*fs.csize;
+        size_t run=(size_t)table[i]*fs.csize;
+        CHECK(start+run<=disk_bytes/512u);
+        if(block>=sectors && block<sectors+run)target=start+block-sectors;
+        memset(image_sectors+start,1,run);sectors+=(unsigned)run;
+    }
+    CHECK(sectors==256u && target!=UINT64_MAX);return target;
+}
+static bool cancel_in_image(void) {return page_reads.image!=0u;}
+static bool cancel_in_titles(void) {return metadata_watch_reads && kui_media_read_cache_active();}
+static void same_page(const struct kui_vmu_backup_view *strict,const struct kui_vmu_backup_view *browse) {
+    CHECK(strict->page==browse->page && strict->count==browse->count && strict->total==browse->total);
+    CHECK(browse->status.complete && browse->status.passed && !browse->status.stopped && !browse->status.errors);
+    for(unsigned i=0;i<strict->count;i++) {
+        const struct kui_vmu_backup_entry *a=strict->entries+i,*b=browse->entries+i;
+        CHECK(!strcmp(a->path,b->path) && !strcmp(a->folder,b->folder) && !strcmp(a->name,b->name));
+        CHECK(!strcmp(a->label,b->label) && !strcmp(a->games,b->games) && !strcmp(a->titles,b->titles) &&
+              !strcmp(a->contents,b->contents) && a->custom_label==b->custom_label);
+        CHECK(a->active==b->active && a->readable==b->readable && a->users==b->users &&
+              a->bytes==b->bytes && a->free_blocks==b->free_blocks && !memcmp(a->identity,b->identity,16u));
+    }
+}
+static void browse_budget(unsigned orphan,const char *orphan_path,const uint8_t blank[131072],
+                          const uint8_t profile[4096]) {
+    /* Three existing real cards, five imports and 128 checked cover headers.
+     * The unbound card gets two saves with a fragmented header chain. */
+    struct kui_vmu_backup_view view;
+    for(unsigned i=0;i<5u;i++) {
+        struct kui_vmu_game_card_choice choice;uint8_t fresh[16]={0x81},id[16];fresh[1]=(uint8_t)i;
+        CHECK(kui_vmu_game_card_import_publish(blank,131072u,fresh,&work,&choice,id,log_line,cancelled)==KUI_VMU_GAME_CARD_READY);
+    }
+    uint8_t *saved=save_examples(blank);file_write(orphan_path,saved,131072u);
+    for(unsigned i=0;i<125u;i++) {
+        char path[64],product[16];
+        snprintf(path,sizeof(path),"0:/KUI/covers/unrelated-%04u.kcv",i);
+        snprintf(product,sizeof(product),"T-%05u",10000u+i);
+        cover_record(path,product,"Other game","/Games/one.gdi");
+    }
+    CHECK(!kui_vmu_library_list(0u,&view,log_line,cancelled) && view.count==KUI_VMU_ROWS);
+    uint64_t header_lba=UINT64_MAX;image_sectors=calloc(disk_bytes/512u,1u);CHECK(image_sectors);
+    for(unsigned i=0;i<view.count;i++) {
+        CHECK(view.entries[i].active && view.entries[i].readable);
+        uint64_t header=mark_image(view.entries[i].path,9u);
+        if(!strcmp(view.entries[i].path,orphan_path))header_lba=header;
+    }
+    unmount();mount();page_reads=(struct page_reads){0};writes=0;
+    CHECK(!kui_vmu_library_list(0u,&view,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    CHECK(page_reads.image==KUI_VMU_ROWS*512u);
+    const struct kui_vmu_backup_entry *row=find_row(&view,orphan_path);
+    CHECK(row && strstr(row->contents,"Code Veronica save") && strstr(row->contents,"Sonic Adventure save"));
+    printf("Virtual VMUs %s %uB 8 cards 128 covers: strict calls=%u sectors=%u image=%u\n",
+        fs.fs_type==FS_EXFAT?"exFAT":"FAT32",512u*fs.csize,page_reads.calls,page_reads.sectors,page_reads.image);
+    unmount();mount();page_reads=(struct page_reads){0};writes=0;
+    struct kui_vmu_backup_view browse;
+    CHECK(!kui_vmu_library_browse(0u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    same_page(&view,&browse);
+    printf("Virtual VMUs %s %uB 8 cards 128 covers: browse calls=%u sectors=%u image=%u\n",
+        fs.fs_type==FS_EXFAT?"exFAT":"FAT32",512u*fs.csize,page_reads.calls,page_reads.sectors,page_reads.image);
+    /* Leave room for different cluster sizes, but catch full-image reads and
+     * repeated uncached walks of the covers directory. */
+    CHECK(page_reads.image>=2u*(KUI_VMU_ROWS*15u+2u) && page_reads.image<=KUI_VMU_ROWS*64u);
+    CHECK(page_reads.calls<=950u && page_reads.sectors<=950u);
+    page_reads=(struct page_reads){0};
+    CHECK(kui_vmu_library_browse(0u,&browse,log_line,cancel_in_image)==KUI_VMU_LIBRARY_CANCELLED);
+    CHECK(browse.status.stopped && !browse.status.passed && !writes && !kui_media_read_cache_active());
+    free(image_sectors);image_sectors=NULL;
+    FIL cover;CHECK(f_open(&cover,"0:/KUI/covers/one.kcv",FA_READ)==FR_OK);
+    metadata_watch_lba=(uint64_t)volume.start+fs.database+(uint64_t)(cover.obj.sclust-2u)*fs.csize;
+    CHECK(f_close(&cover)==FR_OK);metadata_watch_reads=0u;
+    CHECK(kui_vmu_library_browse(0u,&browse,log_line,cancel_in_titles)==KUI_VMU_LIBRARY_CANCELLED);
+    CHECK(browse.status.stopped && !browse.status.passed && !writes && !kui_media_read_cache_active());
+    metadata_watch_lba=UINT64_MAX;
+    CHECK(!kui_vmu_library_list(1u,&view,log_line,cancelled) && view.count==1u && !view.entries[0].active);
+    CHECK(!kui_vmu_library_browse(1u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    same_page(&view,&browse);
+
+    /* A description sector changed between the two reads must be rejected,
+     * even if the byte that changed is outside the rendered text. */
+    CHECK(header_lba!=UINT64_MAX);
+    payload_first=header_lba;payload_end=header_lba+1u;payload_sectors=0u;mutate_payload_after_first=true;
+    CHECK(!kui_vmu_library_browse(0u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    row=find_row(&browse,orphan_path);CHECK(!mutate_payload_after_first && row && !row->readable && !row->contents[0]);
+    disk[(size_t)payload_end*512u-1u]^=1u;payload_first=UINT64_MAX;payload_end=0u;
+
+    /* No display metadata survives a refresh. A committed redo block replaces
+     * the first save header in RAM only, while the second remains visible. */
+    struct kui_vmu_persist_profile p;CHECK(!kui_vmu_persist_profile_decode(&p,profile,4096u));
+    char path[96];uint8_t journal[1024];pair_path(path,orphan,"card.journal");
+    journal_make(journal,&p,9u,0u);file_write(path,journal,sizeof(journal));writes=0;
+    CHECK(!kui_vmu_library_browse(0u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    row=find_row(&browse,orphan_path);
+    CHECK(row && row->readable && !strstr(row->contents,"Code Veronica save") && strstr(row->contents,"Sonic Adventure save"));
+    /* A valid redo to an opaque reserved block must not clobber the
+     * browser's private comparison buffers or hide the card. */
+    journal_make(journal,&p,200u,0x75u);file_write(path,journal,sizeof(journal));writes=0;
+    CHECK(!kui_vmu_library_list(0u,&view,log_line,cancelled));
+    CHECK(!kui_vmu_library_browse(0u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    same_page(&view,&browse);
+    memset(journal,0,sizeof(journal));file_write(path,journal,sizeof(journal));
+    saved[255u*512u]=0u;file_write(orphan_path,saved,131072u);writes=0;
+    CHECK(!kui_vmu_library_browse(0u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    row=find_row(&browse,orphan_path);CHECK(row && !row->readable && !row->contents[0]);
+    saved[255u*512u]=0x55u;file_write(orphan_path,saved,131072u);free(saved);
+    pair_path(path,orphan,"identity.bin");p.image_id[0]^=1u;file_write(path,p.image_id,16u);writes=0;
+    CHECK(!kui_vmu_library_browse(0u,&browse,log_line,cancelled) && !writes && !kui_media_read_cache_active());
+    row=find_row(&browse,orphan_path);CHECK(row && !row->readable && !row->contents[0]);
+}
 static void bulk_compare_budget(const char *path,const uint8_t expected[131072],uint8_t result[131072]) {
     FIL file;DWORD table[8]={8u};CHECK(f_open(&file,path,FA_READ)==FR_OK);
     file.cltbl=table;CHECK(f_lseek(&file,CREATE_LINKMAP)==FR_OK && table[0]==4u);
@@ -682,6 +808,7 @@ int main(int argc,char **argv) {
         if(!saved) CHECK(!strcmp(row->label,"After power cut"));
         protected_unchanged();unmount();
     }
+    memcpy(disk,seed,disk_bytes);mount();browse_budget(orphan,orphan_path,image,orphan_profile);unmount();
     memcpy(disk,seed,disk_bytes);mount();
     for(unsigned i=0;i<10u;i++) {snprintf(path,sizeof(path),"0:/KUI/vmu-test/p%04u",1000u+i);CHECK(f_mkdir(path)==FR_OK);}
     writes=0;CHECK(!kui_vmu_library_list(0u,&listing,log_line,cancelled) && listing.total==14u && listing.count==8u && !writes);

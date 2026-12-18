@@ -482,10 +482,11 @@ void kui_vmu_collection_run(unsigned page,struct kui_vmu_backup_view *out,
     if(cancelled(&s)) goto done;
     if(!vmu_volume_open(&s,&volume,false)) goto done;
     status(&s,"Reading virtual cards and game assignments...");
-    ok=kui_vmu_library_list(page,out,s.log,cancel)==KUI_VMU_LIBRARY_OK;
+    ok=kui_vmu_library_browse(page,out,s.log,cancel)==KUI_VMU_LIBRARY_OK;
     view.status=out->status;
  done:
     if(!vmu_volume_close(&s,&volume)) ok=false;
+    if(!ok) {memset(out,0,sizeof(*out));out->page=page;}
     view.status.complete=true;view.status.passed=ok;out->status=view.status;
     if(progress) progress(&out->status);
 }

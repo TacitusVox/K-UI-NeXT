@@ -22,6 +22,12 @@ bool kui_vmu_library_path(const char *path);
  * is a launch/compatibility check, and listing never changes stored names. */
 int kui_vmu_library_list(unsigned page,struct kui_vmu_backup_view *out,
     kui_log_fn log,kui_cancel_fn cancel);
+/* Virtual VMUs menu display only. Active cards use independently checked
+ * filesystem metadata and save descriptions. An unreadable opaque payload
+ * may only be detected on opening the saves. No operation may use display
+ * data as authority. All operations must admit the card independently. */
+int kui_vmu_library_browse(unsigned page,struct kui_vmu_backup_view *out,
+    kui_log_fn log,kui_cancel_fn cancel);
 int kui_vmu_library_read(const char *path,uint8_t image[KUI_VMU_IMAGE_BYTES],
     kui_log_fn log,kui_cancel_fn cancel);
 /* Display metadata only: checks the canonical path and current identity but
