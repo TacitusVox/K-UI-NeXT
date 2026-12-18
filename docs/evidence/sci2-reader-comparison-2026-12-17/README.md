@@ -1,11 +1,18 @@
 # Reader comparison across the FTP commit
 
-**Host result, 17 December 2026.** The 30 tested recipes produced identical
+**Follow-up, 17 December 2026.** All 24 Windows CE readers now reproduce
+byte for byte using the original launch label in an isolated checkout.
+[Read the controlled comparison](version-replay.md). The original results
+below show what a build using the current RC1 label produces.
+
+## FTP comparison on 17 December 2026
+
+The 30 tested recipes produced identical
 files before and after `fa8cf2c6`. All 48 pinned app files matched their
 published hashes at both revisions and in the current checkout. All 24
 Windows CE recompilations differed from their pinned releases even at the
-parent revision. The full 15 December requirement to reproduce every
-delivered reader therefore remains open. No new reader is being shipped.
+parent revision. This comparison alone did not establish the complete release reproduction
+required on 15 December. No new reader is being shipped.
 
 ## Scope
 
@@ -24,7 +31,7 @@ that second digest. Their app tree is
 | --- | --- | --- |
 | Six native comparison recipes | All pairs match and reproduce the 15 December B-native hashes | Three also have archived modules for direct byte comparison |
 | S5, CART lease and native CD music | Match the three archived modules exactly | No console playback or launch time measured |
-| 24 Windows CE recipes with installed build labels | All pairs match each other, zero match their shipped module | Existing reproducibility gap, cause undetermined |
+| 24 Windows CE recipes with installed build labels | All pairs match each other, zero match their shipped module | The later comparison isolates the launch label |
 | 48 pinned app files, including support files | Identical contents and SHA-256 at both revisions and the reviewed checkout | Preserved bytes alone do not establish rebuild equivalence |
 
 S5 has build `713ffc33dbcf`, CRC32 `E9CBD75C` and SHA-256
@@ -32,8 +39,7 @@ S5 has build `713ffc33dbcf`, CRC32 `E9CBD75C` and SHA-256
 For one concrete CE example, both rebuilt copies of `ce-boot.kui` measure
 85,316 bytes. The pinned copy measures 85,300 under the same build label
 `91b0540103f0`. The prior CE comparison using a common test label is a
-separate measurement. Keep the pinned files until the release recipes
-and their original toolchains have been reconciled. Other legacy native
+separate measurement. Keep the pinned files and use the historical label for a release replay. Other legacy native
 and Smash roles were checked as shipped files only.
 
 ## Reproduce

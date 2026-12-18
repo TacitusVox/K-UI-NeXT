@@ -7,8 +7,10 @@ on the candidate.
 ## 1. Reader preservation
 
 The [reader comparison](evidence/sci2-reader-comparison-2026-12-17/README.md)
-found no change across the FTP commit in 30 tested builds. The Windows CE
-release reproduction gap was already present at its parent.
+found no change across the FTP commit in 30 tested builds. The [follow-up](evidence/sci2-reader-comparison-2026-12-17/version-replay.md)
+reproduced all 24 Windows CE releases by using their original launch
+label in a scratch build. The identical difference at the parent of the
+FTP change had the same cause.
 
 ## 2. Commit size and reversibility
 
@@ -34,7 +36,8 @@ The original public commits remain intact.
 The opening of [AGENTS.md](https://github.com/TacitusVox/K-UI-NeXT/blob/2e732f6e29c8101aec5f0c1b82e27f6965d0043a/AGENTS.md)
 describes earlier startup and Games integrations. Its broad exclusions for
 menus, startup, branding and updater work can be read as permanent.
-For this review they describe the scope of the earlier integrations. The owner
+The opening now identifies the earlier integrations and scopes those
+exclusions to the work in which they were given. The owner
 later directed work in all four areas. Standing rules still apply,
 including one behavior per source commit, separate evidence commits,
 preserving reader configurations and distinguishing host checks from

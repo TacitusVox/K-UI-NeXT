@@ -18,6 +18,12 @@ Use the full member hashes in the distribution lock to identify software. The em
 
 ## Replay or prepare a WinCE change
 
+For an exact reproduction of the 24 installed readers, follow the
+[original launch label comparison](evidence/sci2-reader-comparison-2026-12-17/version-replay.md).
+These files use the 2.0.0 launch text. The current 3.0.0-rc.1 text adds
+16 bytes to every rebuild, so the default equality check below correctly
+rejects them. Leave the live version header and release pins intact.
+
 Use the pinned SH-4 toolchain and KallistiOS from the normal console build. With those dependencies installed, the replay runs offline. Commit the proposed source change first. The tool makes a temporary worktree at the selected revision and compares it with the distribution lock and binaries in the checkout where the tool was invoked.
 
 ```sh
