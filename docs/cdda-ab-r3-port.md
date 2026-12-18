@@ -161,5 +161,41 @@ clip out in Magforce as well". Files:
 - **Re-Volt US**: one underrun and one restart. ChatGPT's E1b run
   reported none. One launch is not enough to call this a change.
 
+## Diagnosis: why K-UI refused Expendable and Millennium Soldier
+
+Read from the code and the two logs [host, code reading]. Nothing new
+was measured.
+
+1. The check. `native_cache_prepare_repeat`
+   (`src/apps/games_native_cache.inc`) allocates the whole program, here
+   2,411 sectors = 4,937,728 bytes, in one `malloc`. When that fails it
+   reads the program in pieces (`native_cache_scan_large`), finds the
+   SDK's Maple code and answers "unchecked". R3's trial rule
+   (`src/apps/games_retail.c`) refuses anything short of READY.
+2. What holds the memory. An SD launch (worker action 58,
+   `src/dreamcast/main.c`) frees the game list, then prepares. It frees
+   the menu music only after preparation succeeds
+   (`kui_music_shutdown`, at the audio phase). A physical-disc launch
+   (action 104) frees the menu music first
+   (`disc_launch_release_menu_memory`). In both logs, the menu music cache
+   held 2,535,866 bytes after the refusal.
+3. The arithmetic. At "runtime ready" K-UI has 7,867,752 bytes
+   available, with no music cached. After the refusal it had 4,847,968
+   bytes available, of which 3,973,120 and 3,264,512 were never claimed
+   by the heap. One block of 4,937,728 bytes did not fit. With the
+   2.5 MB of music not loaded, it would, unless something else filled
+   the room. That last part is inferred, not measured.
+4. Menu music Off. `music_idle_work` caches no song while menu music is
+   off or at volume 0. Turning it off after a song is cached only
+   pauses it (`kui_music_set_config`); the cache stays. So Off has to
+   be saved and K-UI cold booted for the cache to stay empty.
+
+So the trial readers were never tested on these two games. A K-UI that
+frees the menu music before an SD game's preparation, as the disc
+launch already does, would remove this cause. Freed music blocks may
+not sit next to the unclaimed RAM, so whether one 4.9 MB block then
+fits is a console question. `disc_launch_release_menu_memory` logs
+memory before and after; the same lines would answer it.
+
 Not run: MagForce US on reader A. Expendable and Millennium Soldier on
 the compact reader, held back by K-UI memory.
