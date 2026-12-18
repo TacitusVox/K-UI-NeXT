@@ -128,6 +128,16 @@ bool kui_system_settings_save(const struct kui_system_settings *s,kui_log_fn log
 #define kui_games_scan_log_show(log) ((void)0)
 static bool kui_cancelled(void) {return false;}
 #define theme_startup_load() assert(0)
+/* Startup runs in test_startup_first_frame.py. Normal settings work must
+ * never touch the game cursor or VMU preferences. */
+static struct kui_games_selection games_selection_loaded,games_selection_requested;
+static unsigned games_selection_generation,games_selection_saved,games_selection_request;
+static struct {unsigned vmu_emulation_generation;bool vmu_emulation_background;} shell;
+static struct {unsigned generation,slot;bool ok,enabled;} vmu_tools_preference;
+static bool vmu_tools_warm_ready;
+#define kui_games_selection_default(s) ((void)(s),assert(0))
+#define kui_games_selection_load(s,log) ((void)(s),assert(0),false)
+#define kui_vmu_emulation_settings_load_full(on,slot,log) (assert(0),false)
 #define f_mount(fs,root,mode) FR_OK
 #include "storage_session.h"
 ''' + function("next_after_missing") + "\n" + function("music_idle_work") + "\n" + function("configure_music") + "\n" + function("system_transfer") + "\n" + function("system_operation") + r'''

@@ -1164,6 +1164,13 @@ static void system_transfer(bool save,const struct kui_system_settings *live_vol
     value=live_volume?*live_volume:system_pending;legacy_memory=settings_current.show_memory;
     mutex_unlock(&lock);
     if(!save) kui_system_settings_default(&value);
+    /* The first worker read also supplies the Games cursor and VMU hub
+     * preference. Both are read-only. Publish only after this same card
+     * has passed the final identity check and has been released. */
+    const bool startup=!save && !startup_finished;
+    struct kui_games_selection last;
+    bool selection_ok=false,preference_ok=false,enabled=false;
+    unsigned slot=0;
     bool ok=false;
     kui_sd_set_params(KUI_STORAGE_AUTO,true);
     struct kui_storage_session card={0};
@@ -1175,11 +1182,27 @@ static void system_transfer(bool save,const struct kui_system_settings *live_vol
             }
             ok=!kui_cancelled() && (save?kui_system_settings_save(&value,kui_log):
                 kui_system_settings_load(&value,legacy_memory,kui_log));
-            if(!save && !startup_finished) theme_startup_load();
+            if(startup) {
+                theme_startup_load();
+                selection_ok=!kui_cancelled() && kui_games_selection_load(&last,kui_log);
+                if(selection_ok && !kui_cancelled() && !kui_cd_audio_owns_drive())
+                    preference_ok=kui_vmu_emulation_settings_load_full(&enabled,&slot,kui_log);
+            }
         }
-        if(kui_storage_session_close(&card)) ok=false;
+        if(kui_storage_session_close(&card)) ok=selection_ok=preference_ok=false;
     }
     mutex_lock(&lock);
+    if(startup) {
+        if(!selection_ok) kui_games_selection_default(&last);
+        games_selection_loaded=games_selection_requested=last;++games_selection_generation;
+        games_selection_saved=games_selection_request;
+        if(preference_ok && (!shell.vmu_emulation_generation ||
+            (shell.vmu_emulation_background && shell.vmu_emulation_generation==1u))) {
+            vmu_tools_preference.generation=shell.vmu_emulation_generation;
+            vmu_tools_preference.ok=true;vmu_tools_preference.enabled=enabled;vmu_tools_preference.slot=slot;
+            vmu_tools_warm_ready=!shell.vmu_emulation_generation;
+        }
+    }
     bool volume_only=save && value.music_enabled==system_current.music_enabled;
     bool apply_audio=!live_volume && (!volume_only || value.music_volume!=system_current.music_volume);
     if(ok) {system_current=value;system_loaded=true;}
@@ -3564,24 +3587,6 @@ static bool games_idle_cancelled(void) {
     mutex_unlock(&lock);
     return stop;
 }
-/* Startup's game-selection read normally leaves this filesystem mounted.
- * The chime and busy state have already ended. Read only on that mount. */
-static void vmu_tools_warm_mounted(void) {
-    if(!kui_games_storage_active() || games_idle_cancelled() || kui_cd_audio_owns_drive()) return;
-    bool enabled;
-    unsigned slot;
-    if(!kui_vmu_emulation_settings_load_full(&enabled,&slot,kui_log)) return;
-    mutex_lock(&lock);
-    /* A first hub entry may race this one-time startup read. Later
-     * generations belong to an explicit reload, edit or reopened hub. */
-    if(!shell.vmu_emulation_generation || (shell.vmu_emulation_background &&
-       shell.vmu_emulation_generation==1u)) {
-        vmu_tools_preference.generation=shell.vmu_emulation_generation;
-        vmu_tools_preference.ok=true;vmu_tools_preference.enabled=enabled;vmu_tools_preference.slot=slot;
-        vmu_tools_warm_ready=!shell.vmu_emulation_generation;
-    }
-    mutex_unlock(&lock);
-}
 /* Both rows share one read. The UI remains available while the sole I/O
  * worker owns the mount. This snapshot does not start save-history work. */
 static bool vmu_tools_idle_work(void) {
@@ -3712,16 +3717,6 @@ static bool games_hover_idle_work(void) {
     if(games_hover_focus.generation==games_hover_served) games_hover_finished=true;
     mutex_unlock(&lock);
     return true;
-}
-static void games_selection_startup(void) {
-    struct kui_games_selection last;kui_games_selection_default(&last);
-    kui_sd_set_params(KUI_STORAGE_AUTO,true);
-    if(kui_games_storage_open(kui_log)==KUI_GAMES_STORAGE_OK)
-        (void)kui_games_storage_done(kui_games_selection_load(&last,kui_log));
-    mutex_lock(&lock);
-    games_selection_loaded=games_selection_requested=last;++games_selection_generation;
-    games_selection_saved=games_selection_request;
-    mutex_unlock(&lock);
 }
 /* All request/result state is protected by lock; only main applies replies. */
 static void games_layout_request_update(enum kui_shell_action requested) {
@@ -5320,7 +5315,6 @@ static void *worker(void *unused) {
             }
             if(action==27) {
                 system_operation(false);
-                games_selection_startup();
                 if(system_current.startup_chime && !startup_sound_cancelled())
                     kui_music_play_boot_chime(startup_sound_cancelled);
                 mutex_lock(&lock);
@@ -5717,9 +5711,6 @@ static void *worker(void *unused) {
         cancel_requested = false;
         ui_hz_busy = KUI_OPT_UI_FULL;   /* no operation leaves its cap behind for the next */
         mutex_unlock(&lock);
-#ifdef KUI_SD_RUNTIME
-        if(action==27) vmu_tools_warm_mounted();
-#endif
     }
     return NULL;
 }
