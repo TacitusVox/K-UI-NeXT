@@ -2,15 +2,21 @@
 # Separate candidates. Never replace a pinned distribution input during a build.
 include Makefile.dc
 .DEFAULT_GOAL := boot-candidates
-.PHONY: boot-candidates boot-ro boot-rw
+.PHONY: boot-candidates boot-ro boot-rw boot-v4 boot-v4-check boot-v4-cdi
 # Prepare shared art before parallel sub-makes on a clean checkout.
 boot-candidates: boot-ro boot-rw
 boot-ro boot-rw: build/boot_splash_art.inc
-boot-ro boot-rw:
+v4_art := $(addprefix build/boot5/v4/,LastTrain.inc Afterglow.inc NightShift.inc)
+build/boot5/v4/%.inc: resources/branding/boot-v4/%.png tools/build_boot_v4.py tools/build_splash.py
+	python3 -B tools/build_boot_v4.py $* $@
+boot-v4-check: $(v4_art)
+	bash tests/run_boot_v4.sh
+boot-v4: boot-v4-check
+boot-ro boot-rw boot-v4:
 	$(MAKE) -f config/sci2-bootstrap.mk BOOT_VARIANT=$(@:boot-%=%) boot-image
 
 ifneq ($(BOOT_VARIANT),)
-ifeq ($(filter ro rw,$(BOOT_VARIANT)),)
+ifeq ($(filter ro rw v4,$(BOOT_VARIANT)),)
 $(error Invalid BOOT_VARIANT)
 endif
 boot_dir := build/boot5/$(BOOT_VARIANT)
@@ -19,7 +25,7 @@ boot_sources := $(filter-out $(boot_skip),$(SOURCES)) \
     $(patsubst build/dc/%.o,%.c,$(filter-out $(LWEXT4_OBJECTS),$(LOADER_OBJECTS))) \
     src/experimental/sci2/card.c src/experimental/sci2/reader.c src/experimental/sci2/sh4.c \
     src/loader/vmu_backing.c src/dreamcast/boot_sd.c src/dreamcast/boot_storage.c src/dreamcast/sci2_session.c
-ifeq ($(BOOT_VARIANT),rw)
+ifneq ($(BOOT_VARIANT),ro)
 boot_sources += src/dreamcast/sci2_native.c
 else
 boot_sources := $(filter-out src/core/report.c $(patsubst build/dc/%.o,%.c,$(BENCH_OBJECTS)),$(boot_sources))
@@ -35,7 +41,12 @@ $(boot_dir)/src/core/data.o: private boot_flags += -DKUI_GUI_FAST_CRC32=1
 $(boot_dir)/src/dreamcast/ata_bus.o: private boot_flags += -DKUI_ON_CONSOLE=1
 $(boot_dir)/src/core/ext4_boot.o: private boot_flags += $(LWEXT4_CPPFLAGS)
 $(boot_dir)/third_party/lwext4/src/%.o: private boot_flags += $(LWEXT4_CPPFLAGS)
+ifeq ($(BOOT_VARIANT),v4)
+$(boot_dir)/src/apps/boot_splash.o $(boot_dir)/src/dreamcast/boot_draw.o: private boot_flags += -DKUI_BOOT_V4=1
+$(boot_dir)/src/apps/boot_splash.o: $(v4_art)
+else
 $(boot_dir)/src/apps/boot_splash.o: build/boot_splash_art.inc
+endif
 $(boot_dir)/src/dreamcast/main.o: force-build-id
 $(boot_dir)/ff.o $(boot_dir)/ffunicode.o: $(boot_dir)/%.o: .deps/fatfs/source/%.c .deps/fatfs/source/ffconf.h config/sci2-bootstrap.mk
 	@mkdir -p $(@D)
@@ -67,3 +78,8 @@ boot-check:
 boot-cdi: boot-rw
 	python3 -B tools/rebuild_boot_v3.py --bootstrap build/boot5/rw/bootstrap.bin --output build/boot5/SCI2-$(BUILD_ID).cdi
 	python3 -B tests/test_rebuild_boot_v3.py --bootstrap build/boot5/rw/bootstrap.bin --cdi build/boot5/SCI2-$(BUILD_ID).cdi
+
+# Leave the V3 target, pinned MIL-CD template and both Card tools builds intact.
+boot-v4-cdi: boot-v4
+	python3 -B tools/rebuild_boot_v3.py --bootstrap build/boot5/v4/bootstrap.bin --output build/boot5/V4-$(BUILD_ID).cdi
+	python3 -B tests/test_rebuild_boot_v3.py --bootstrap build/boot5/v4/bootstrap.bin --cdi build/boot5/V4-$(BUILD_ID).cdi

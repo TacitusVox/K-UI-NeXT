@@ -28,7 +28,7 @@ WRITERS = {
 
 def check(variant):
     directory = ROOT / "build/boot5" / variant
-    rw = variant == "rw"
+    rw = variant in ("rw", "v4")
     elf = directory / "bootstrap.elf"
     linked = symbols(elf)
     missing = (COMMON | (WRITERS if rw else set())) - linked
@@ -72,6 +72,14 @@ def check(variant):
     assert info["memory_bytes"] == memory
     assert b" CD bootstrap build " + info["build"].encode() + b"\0" in payload
     assert (b"SCI2 / Card tools" if rw else b"SCI2 / Read only") in payload
+    assert (b"K-UI Bootloader v4\0" if variant == "v4" else b"K-UI Bootloader v3\0") in payload
+    if variant == "v4":
+        from build_boot_v4 import ART, frame
+        import zlib
+        for name in ART:
+            assert payload.count(zlib.compress(frame(name), 9)) == 1, name
+        assert b"K-UI Bootloader v3\0" not in payload
+        print("PASS V4 menu and all three exact compressed pictures in the SH-4 program")
     marker = struct.pack("<5I", 0x5349554b, 0x544f4f42, 1, 3, 0xfffffffc)
     assert payload.count(marker) == 1 and payload.index(marker) % 4 == 0
     print("PASS SCI2", variant, info["build"], "boot routes, SD marker, writer policy and package")
@@ -81,5 +89,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Link checks require Python assertions")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=("ro", "rw"))
+    parser.add_argument("variant", choices=("ro", "rw", "v4"))
     check(parser.parse_args().variant)

@@ -180,7 +180,11 @@ void kui_boot_ui_draw(uint16_t *frame,const struct kui_boot_ui *ui,
     kui_boot_splash_draw_dimmed(frame);
     box(frame,32,24,576,76,PANEL);
     box(frame,32,24,5,76,ORANGE);
+#if KUI_BOOT_V4
+    text(frame,48,34,366,WHITE,"K-UI Bootloader v4",true);
+#else
     text(frame,48,34,366,WHITE,"K-UI Bootloader " KUI_BOOTLOADER_VERSION,true);
+#endif
 #if KUI_SCI2_BOOT
     line(frame,48,65,366,KUI_BOOT_READONLY?"SCI2 / Read only":
          view->from_card?"SCI2 / Card tools":"SCI2 / CD recovery");
