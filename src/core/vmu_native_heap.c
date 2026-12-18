@@ -1344,7 +1344,23 @@ struct start_row {
 #else
 #define START_ROW_WHOLE(n)
 #endif
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+enum {MH2_ROW=0};
+#endif
 static const struct start_row start_rows[]={
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+    /* Marionette Handler 2 (J, T2204M). The caller's load and JSR are
+     * distinct from the thunk's load of the actual initializer slot. */
+    [MH2_ROW]={1650382u,{0x45,0x26,0x09,0x0c,0xb9,0x08,0x40,0x37,0x05,0x18,0xbe,0xb4,0x04,0xfe,0x1e,0xc4,
+                         0x5c,0x6a,0xa2,0x0e,0xf0,0x24,0x7c,0x46,0x13,0x45,0x73,0xa5,0x95,0xa9,0x69,0xbf},
+     UINT32_C(0x8c049610),UINT32_C(0x8c049612),UINT32_C(0x8c3c9fc0),UINT32_C(0x00c36040)START_ROW_WHOLE(0u)},
+#endif
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+    /* Viva Rock Vegas (Europe, T-45003D-50), R13 saved across two calls. */
+    {1581356u,{0xde,0x2e,0x2d,0x76,0xfb,0x01,0xb5,0x0d,0xf1,0xb8,0x2b,0x51,0x57,0x6f,0xcb,0xad,
+               0x88,0xb3,0x26,0x64,0x48,0xa4,0x80,0x11,0x33,0x31,0x7b,0x54,0x17,0x8b,0x88,0x4c},
+     UINT32_C(0x8c0b1480),UINT32_C(0x8c0b14d0),UINT32_C(0x8c20b4e0),UINT32_C(0x00df4b20)START_ROW_WHOLE(0u)},
+#endif
     /* Hydro Thunder (PAL, T-9702D-50) */
     {1888290u,{0xd6,0xe4,0xe7,0x48,0x28,0x28,0x1c,0xd0,0x63,0x66,0xc5,0xd1,0x9d,0x8b,0x30,0xd3,
                0x3c,0x01,0x66,0x77,0x28,0x8a,0x1b,0xed,0x24,0x3a,0xb1,0x87,0x44,0x3e,0x8c,0x2c},
@@ -1397,6 +1413,20 @@ static const struct start_row start_rows[]={
     {3682176u,{0xfe,0x89,0x0c,0x81,0x84,0x83,0xc4,0x27,0x88,0x79,0x60,0x30,0xc4,0x8c,0xdf,0xc1,
                0x2d,0xba,0x6b,0x69,0x46,0x90,0x33,0x1f,0x54,0xe3,0x3a,0x91,0x21,0x8a,0x8c,0xed},
      UINT32_C(0x8c0c0c2a),UINT32_C(0x8c0c0c2c),UINT32_C(0x8c392f80),UINT32_C(0x00c69080),3813220u},
+#if KUI_NATIVE_ENTRY_ROOT
+    /* Re-Volt (PAL, T8107D-50): a zero-tail row (docs/cdda-group-e-round-1-spec.md 3.3) */
+    {2809024u,{0x35,0x3d,0x70,0xbe,0x96,0xa5,0x4b,0xac,0x7d,0x27,0xde,0x0e,0x8c,0xf4,0xa3,0x24,
+               0x96,0x04,0xf8,0xb9,0x60,0x87,0x54,0x99,0x9e,0xde,0x5b,0xe8,0x95,0x84,0xe6,0x79},
+     UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bdcc0),UINT32_C(0x00d42340),2940068u},
+    /* Re-Volt (J, T-8101M): a zero-tail row (docs/cdda-group-e-round-1-spec.md 3.3) */
+    {2809440u,{0xf6,0x4a,0xe1,0x48,0xd8,0xed,0x2d,0x50,0x7d,0x5c,0xed,0x9f,0xce,0xd7,0xb4,0x01,
+               0x7f,0x40,0xda,0x92,0x4d,0x2d,0x57,0xc3,0x09,0xd8,0xaf,0x4f,0xc7,0xfc,0x9e,0x94},
+     UINT32_C(0x8c078678),UINT32_C(0x8c078680),UINT32_C(0x8c2bde60),UINT32_C(0x00d421a0),2940484u},
+    /* Re-Volt (US, T-8109N): a zero-tail row (docs/cdda-group-e-round-1-spec.md 3.3) */
+    {2806112u,{0xcd,0x3c,0xee,0x4b,0x22,0x38,0x3c,0x21,0x8d,0xff,0xad,0x0a,0xfd,0xab,0xdb,0x03,
+               0xa8,0xf4,0x64,0x03,0xff,0x4f,0x62,0xce,0x01,0xa4,0x53,0x96,0x4b,0x0d,0x6a,0x21},
+     UINT32_C(0x8c0785d8),UINT32_C(0x8c0785e0),UINT32_C(0x8c2bd160),UINT32_C(0x00d42ea0),2937156u},
+#endif
 #endif
 #if defined(KUI_NATIVE_LATE_ROUTE) && KUI_NATIVE_LATE_ROUTE
     /* The late-route rows (docs/cdda-f1-later-round-3-spec.md 3.2): K-UI's
@@ -1430,6 +1460,22 @@ static const struct start_row *start_row_for(const uint8_t sha256[32],uint32_t b
 bool kui_vmu_native_heap_start_row_image(const uint8_t sha256[32],uint32_t image_bytes) {
     return sha256 && start_row_for(sha256,image_bytes);
 }
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+bool kui_vmu_native_heap_mh2_image(const uint8_t sha256[32],uint32_t image_bytes) {
+    return sha256 && start_row_for(sha256,image_bytes)==&start_rows[MH2_ROW];
+}
+#endif
+static bool row_slot_exclusive(const uint8_t *p,size_t n,const struct kui_vmu_native_heap *h,size_t at) {
+    /* 7. No word naming the slot, and the row's load the slot's only
+     * PC-relative consumer, as the ordinary proof requires. */
+    KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),4u)) || (h16(p+i)&0xf000u)==0xd000u) {
+        if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
+        const uint16_t o=h16(p+i);
+        if((o&0xf000u)==0xd000u && i!=at &&
+           phys(((h->load+(uint32_t)i+4u)&~3u)+4u*(o&255u))==phys(h->initializer_slot)) return false;
+    }
+    return true;
+}
 /* The row's call record, only when every line holds; each line is one
  * refusal (docs/cdda-f1-pool-table.md, 7.2, lines 1 to 8). */
 static bool start_row_call(const void *image,size_t n,const struct kui_vmu_native_heap *h,
@@ -1455,25 +1501,49 @@ static bool start_row_call(const void *image,size_t n,const struct kui_vmu_nativ
      * the load: the plain form. */
     if(row->load<h->load || row->call<row->load) return false;
     const size_t at=row->load-h->load,call=at+(row->call-row->load);
-    if((at&1u) || at>=n || n-at<6u || row->call-row->load<2u || row->call-row->load>16u ||
+    if((at&1u) || at>=n || n-at<6u || row->call-row->load<2u ||
        ((row->call-row->load)&1u) || call>=n || n-call<4u) return false;
     /* 5. The load: mov.l @(disp,PC),Rn with n 0 to 3 whose literal is the
      * slot, and the slot holds the initializer. */
     const uint8_t *p=image;
+#if defined(KUI_NATIVE_MH2_WRAPPER) && KUI_NATIVE_MH2_WRAPPER
+    if(row==&start_rows[MH2_ROW]) {
+        /* The JSR's delay slot finishes R5. Its target does exactly
+         * MOV.L @(1,PC),R0 / JMP @R0 / NOP, preserving both arguments and
+         * the caller's PR. Prove the inner slot before checking the outer
+         * load and call below. Only the inner slot is ever hooked. */
+        static const struct kui_vmu_native_heap via={
+            .load=UINT32_C(0x8c010000),.initializer_slot=UINT32_C(0x8c0496c4),
+            .initializer_target=UINT32_C(0x8c089464)};
+        uint32_t first,bytes;
+        if(n!=1650382u || h->load!=via.load || h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 ||
+           h->initializer_slot!=UINT32_C(0x8c08946c) || h->initializer!=UINT32_C(0x8c15ce5c) ||
+           h->initializer_target!=h->initializer || h32(p+0x7946cu)!=h->initializer ||
+           h32(p+0x79464u)!=UINT32_C(0x402bd001) || h16(p+0x79468u)!=0x0009u ||
+           h16(p+at)!=0xd02cu || h16(p+call+2u)!=0x3548u ||
+           !call_expression(p,n,&via,0x395f8u,at,call,0u,&first,&bytes) ||
+           first!=row->begin || bytes!=row->pool_bytes ||
+           !row_slot_exclusive(p,n,h,0x79464u)) return false;
+        h=&via;
+    }
+#endif
     const uint16_t op=h16(p+at);const unsigned reg=(op>>8)&15u;uint32_t target;
-    if((op&0xf000u)!=0xd000u || reg>3u ||
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+    /* Exactly one reviewed row is a long JSR. Keep both real PCs and
+     * prove the slot, its sole consumer, the JSR and its delay slot. */
+    if(row->load==0x8c0b1480u) {
+        if(h->load!=0x8c010000u || h->family!=KUI_VMU_NATIVE_HEAP_TAIL32 ||
+           h->initializer_slot!=0x8c0b15e0u || h->initializer_target!=0x8c036b4cu ||
+           op!=0xdd57u || h16(p+call+2u)!=0x7420u) return false;
+    } else
+#endif
+    if(row->call-row->load>16u || reg>3u) return false;
+    if((op&0xf000u)!=0xd000u ||
        phys(((h->load+(uint32_t)at+4u)&~3u)+4u*(op&255u))!=phys(h->initializer_slot) ||
        !literal(p,n,h->load,at,reg,&target) || target!=h->initializer_target) return false;
     /* 6. The call: jsr @Rn with the same n. */
     if(h16(p+call)!=(0x400bu|(reg<<8))) return false;
-    /* 7. No word naming the slot, and the row's load the slot's only
-     * PC-relative consumer, as the ordinary proof requires. */
-    KUI_SCAN_FOR(size_t,i,0,i<n && n-i>=2u,2u,KUI_SCAN_WORD|KUI_SCAN_MOVL,p,n,(!(i&3u) && n-i>=4u && span(h32(p+i),4u)) || (h16(p+i)&0xf000u)==0xd000u) {
-        if(!(i&3u) && n-i>=4u && span(h32(p+i),4u) && phys(h32(p+i))==phys(h->initializer_slot)) return false;
-        const uint16_t o=h16(p+i);
-        if((o&0xf000u)==0xd000u && i!=at &&
-           phys(((h->load+(uint32_t)i+4u)&~3u)+4u*(o&255u))==phys(h->initializer_slot)) return false;
-    }
+    if(!row_slot_exclusive(p,n,h,at)) return false;
     /* 8. The pool, as call_expression requires of a pool. */
     if(!span(row->begin,32u) || row->pool_bytes<64u || ((row->begin|row->pool_bytes)&31u) ||
        !span(row->begin,row->pool_bytes)) return false;

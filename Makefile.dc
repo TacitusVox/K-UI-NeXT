@@ -325,6 +325,21 @@ GUI_EXIT_RULE_OBJECTS := build/dc/src/core/vmu_native_exit.o \
     build/dc/src/core/vmu_native_patch.o build/dc/src/core/vmu_native_heap.o
 $(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
 $(GUI_EXIT_RULE_OBJECTS): Makefile.dc
+# The two-pool proof runs only in K-UI. Never set it in a reader.
+GUI_ISLAND_PAIR ?= 1
+ifeq ($(GUI_ISLAND_PAIR),1)
+$(GUI_EXIT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ISLAND_PAIR=1
+else ifneq ($(GUI_ISLAND_PAIR),0)
+$(error GUI_ISLAND_PAIR is 0 or 1)
+endif
+$(GUI_EXIT_RULE_OBJECTS) build/dc/src/core/vmu_native_program.o: build/dc/island-pair.config
+.PHONY: force-island-pair-config
+force-island-pair-config:
+build/dc/island-pair.config: force-island-pair-config
+	@mkdir -p $(@D)
+	@printf 'pair=%s\nviva=%s\ndirect=%s\n' '$(GUI_ISLAND_PAIR)' '$(GUI_VIVA_START)' '$(GUI_DIRECT_TAIL)' > $@.new
+	@cmp -s $@.new $@ || mv -f $@.new $@
+	@rm -f $@.new
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DATA_WORD_PROOF=1
 # The reviewed start-up pool rows (docs/cdda-f1-pool-table.md, 7.4): K-UI's
 # launch check only; K-UI withdraws them by 0, with no new reader.
@@ -341,6 +356,30 @@ GUI_LAYOUT_RULE_OBJECTS := build/dc/src/core/vmu_native_layout.o \
     build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
 $(GUI_LAYOUT_RULE_OBJECTS): CPPFLAGS += -DKUI_NATIVE_LAYOUT_RULES=1
 $(GUI_LAYOUT_RULE_OBJECTS): Makefile.dc
+# Re-Volt (group E round 1). Only K-UI discovers D9 and the three
+# prefix rows. Rebuild all four units together if the switch changes.
+GUI_ENTRY_ROOT ?= 1
+GUI_ENTRY_ROOT_OBJECTS := $(GUI_LAYOUT_RULE_OBJECTS) build/dc/src/core/vmu_native_heap.o
+ifeq ($(GUI_ENTRY_ROOT),1)
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ENTRY_ROOT=1
+else ifneq ($(GUI_ENTRY_ROOT),0)
+$(error GUI_ENTRY_ROOT is 0 or 1)
+endif
+# Round E2 changes the GUI proof only. Keep the E1b reader byte-identical.
+GUI_MH2 ?= 1
+ifeq ($(GUI_MH2),1)
+build/dc/src/core/vmu_native_layout.o: CPPFLAGS += -DKUI_NATIVE_EXIT_RULES=1
+$(GUI_ENTRY_ROOT_OBJECTS): CPPFLAGS += -DKUI_NATIVE_MH2_LAYOUT=1 -DKUI_NATIVE_MH2_WRAPPER=1
+else ifneq ($(GUI_MH2),0)
+$(error GUI_MH2 is 0 or 1)
+endif
+$(GUI_ENTRY_ROOT_OBJECTS): build/dc/entry-root.config
+.PHONY: force-entry-root-config
+force-entry-root-config:
+build/dc/entry-root.config: force-entry-root-config
+	@mkdir -p $(@D)
+	@printf 'entry=%s\nmh2=%s\n' '$(GUI_ENTRY_ROOT)' '$(GUI_MH2)' > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 # syMalloc2.01 (docs/cdda-e1-allocator-spec.md 3.4): every object of K-UI
 # knows the family-5 record form; the scan, the key and the admission are
 # allowed in the launch check only. The withdraw value is 0 elsewhere.
@@ -391,6 +430,15 @@ GUI_ZERO_TAIL_OBJECTS := build/dc/src/core/vmu_native_program.o \
 $(GUI_ZERO_TAIL_OBJECTS): CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL=1
 $(GUI_ZERO_TAIL_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_ZERO_TAIL_ALLOWED=1
+# Three reviewed DIRECT32 originals. Only the GUI computes this candidate
+# extent, and only a CD music reader publishing bit 19 can replay it.
+GUI_DIRECT_TAIL ?= 1
+ifeq ($(GUI_DIRECT_TAIL),1)
+build/dc/src/core/vmu_native_program.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_TAIL=1 -DKUI_NATIVE_EXIT_RULES=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_DIRECT_TAIL=1 -DKUI_NATIVE_DIRECT_TAIL_ALLOWED=1
+else ifneq ($(GUI_DIRECT_TAIL),0)
+$(error GUI_DIRECT_TAIL is 0 or 1)
+endif
 # S2 (docs/cdda-s2-prefix-sha-spec.md 3.4): a zero-tail row's prefix SHA-256
 # from the whole-file pass's 64 KiB states. GUI_ZERO_TAIL_MARKS=0 builds the
 # K-UI without it (the switch-off check).
@@ -437,6 +485,29 @@ GUI_EARLY_P2_FORM2_OBJECTS := build/dc/src/core/vmu_native_discovery.o \
 $(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2=1
 $(GUI_EARLY_P2_FORM2_OBJECTS): Makefile.dc
 build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM2_ALLOWED=1
+# Group E round 1b. Share the form-2 object set, with separate withdrawal.
+GUI_EARLY_P2_FORM3 ?= 1
+ifeq ($(GUI_EARLY_P2_FORM3),1)
+$(GUI_EARLY_P2_FORM2_OBJECTS): CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM3=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EARLY_P2_FORM3_ALLOWED=1
+endif
+# Viva Rock Vegas. Admit the long R13 start only with its paired stage.
+GUI_VIVA_START ?= 1
+ifeq ($(GUI_VIVA_START),1)
+GUI_VIVA_OBJECTS := build/dc/src/core/vmu_native_heap.o build/dc/src/core/vmu_native_patch.o \
+    build/dc/src/core/vmu_native_resolution_cache.o build/dc/src/apps/games_retail.o
+$(GUI_VIVA_OBJECTS): CPPFLAGS += -DKUI_NATIVE_VIVA_START=1
+$(GUI_VIVA_OBJECTS): Makefile.dc
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_VIVA_START_ALLOWED=1
+else ifneq ($(GUI_VIVA_START),0)
+$(error GUI_VIVA_START is 0 or 1)
+endif
+# Exit j and its paired late uniform root.
+GUI_EXIT_J ?= 1
+ifeq ($(GUI_EXIT_J),1)
+$(sort $(GUI_EXIT_RULE_OBJECTS) $(GUI_LAYOUT_RULE_OBJECTS)): CPPFLAGS += -DKUI_NATIVE_EXIT_J=1
+build/dc/src/apps/games_retail.o: CPPFLAGS += -DKUI_NATIVE_EXIT_J_ALLOWED=1
+endif
 # The late programs (docs/cdda-f1-later-round-3-spec.md 3.2, 3.3): K-UI's
 # late table, their start rows and its launch check; admitted only for a
 # reader that publishes bit 25. K-UI withdraws them by

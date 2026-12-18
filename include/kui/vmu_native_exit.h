@@ -68,7 +68,13 @@
 /* docs/cdda-early-sdk-pd107-spec.md 3.5, rule bit 9: syBt 1.01's exit pair
  * (the pd 1.07 programs). Two 18-byte exits, 18 bytes apart; no loader. */
 #define KUI_VMU_NATIVE_EXIT_PD107_PAIR 21u
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+/* Rule j. Ordinary pair with the compact loader and firmware check. */
+#define KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE 22u
+#define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_COMPACT_FIRMWARE
+#else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PD107_PAIR
+#endif
 #else
 #define KUI_VMU_NATIVE_EXIT_RULE_LAST KUI_VMU_NATIVE_EXIT_PAIR_FIRMWARE_RESTART
 #endif
@@ -145,6 +151,9 @@ static inline bool kui_vmu_native_exit_shape_valid(const struct kui_vmu_native_e
         KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,THUNK,PAIR48)                /* 20 */
 #if KUI_NATIVE_PD107
         ,KUI_EXIT_SHAPE_WORD(2u,THIRD|THUNK|FOURTH,THIRD|THUNK|FOURTH,PAIR18) /* 21 */
+#if defined(KUI_NATIVE_EXIT_J) && KUI_NATIVE_EXIT_J
+        ,KUI_EXIT_SHAPE_WORD(4u,THIRD|THUNK|FOURTH,0u,PAIR48|COMPACT)           /* 22 */
+#endif
 #endif
 #endif
     };
@@ -238,6 +247,12 @@ bool kui_vmu_native_exit_discover_rules(const void *image,size_t bytes,uint32_t 
  * using the literal island proof. With no rule bit it is the first call's
  * check (an ordinary family); with bits it is the second call's (exactly one
  * rule, its family). Out and overlap behave as above. */
+#if KUI_NATIVE_ISLAND_PAIR
+bool kui_vmu_native_exit_pair_image(const uint8_t sha256[32],size_t bytes);
+bool kui_vmu_native_exit_discover_pair(const void *,size_t,uint32_t load,
+    const struct kui_vmu_native_patch_window *,size_t count,uint32_t rules,
+    const uint8_t sha256[32],struct kui_vmu_native_exit *out);
+#endif
 bool kui_vmu_native_exit_discover_proof(const void *image,size_t bytes,uint32_t load,
     const struct kui_vmu_native_patch_window *additional,size_t count,uint32_t rules,
     struct kui_vmu_native_exit *out);

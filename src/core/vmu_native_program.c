@@ -169,6 +169,43 @@ bool kui_vmu_native_program_zero_tail(const void *image,size_t n,uint32_t load,s
     return loads!=0u;
 }
 #endif
+#if defined(KUI_NATIVE_DIRECT_TAIL) && KUI_NATIVE_DIRECT_TAIL && KUI_NATIVE_EXIT_RULES
+#include "kui/native_direct_tail.h"
+/* The two international releases use family 10. Only the US executable
+ * needs the literal-island proof. Preserve equality of the complete exit
+ * evidence, as well as the allocator and caller, across the boundary.
+ * The builder separately checks all its guarded patch windows on the prefix. */
+static bool direct_tail_exits(const uint8_t *p,size_t n,uint32_t base,bool proof,struct kui_vmu_native_exit *e) {
+    if(kui_vmu_native_exit_discover(p,n,base,e))return !proof;
+    return proof && kui_vmu_native_exit_discover_proof(p,n,base,NULL,0u,0u,e);
+}
+bool kui_vmu_native_program_direct_tail(const uint8_t *image,size_t n,const uint8_t digest[32]) {
+    const struct kui_native_direct_tail *row=kui_native_direct_tail_image(n,digest);
+    if(!row || !image)return false;
+    const size_t prefix=n-KUI_DIRECT_TAIL_BYTES;
+    const uint32_t base=UINT32_C(0x8c010000),begin=base+(uint32_t)prefix;
+    unsigned boundaries;
+    struct kui_vmu_native_heap raw,program;
+    struct kui_vmu_native_heap_call before,after;
+    struct kui_vmu_native_exit full,shortened;
+    if(!kui_native_direct_tail_suffix(row,image,prefix) || (begin&31u) ||
+       !prefix_references(image,prefix,n,base,&boundaries) ||
+       kui_vmu_native_heap_discover(image,n,base,&raw)!=KUI_VMU_NATIVE_HEAP_FOUND ||
+       raw.family!=KUI_VMU_NATIVE_HEAP_DIRECT32 || raw.layout!=KUI_VMU_NATIVE_HEAP_DIRECT ||
+       raw.initializer!=row->initializer || raw.initializer_target!=row->initializer ||
+       raw.initializer_slot!=row->slot ||
+       !kui_vmu_native_heap_call_discover(image,n,&raw,&before) ||
+       before.load!=row->load || before.call!=row->load+12u || before.return_pr!=row->load+16u ||
+       before.entry_begin!=begin || before.entry_bytes!=UINT32_C(0x8d000000)-begin ||
+       kui_vmu_native_heap_discover(image,prefix,base,&program)!=KUI_VMU_NATIVE_HEAP_FOUND ||
+       !kui_vmu_native_heap_call_discover(image,prefix,&program,&after) ||
+       !direct_tail_exits(image,n,base,row->proof,&full) || full.family!=row->exits ||
+       !direct_tail_exits(image,prefix,base,row->proof,&shortened))return false;
+    raw.image_bytes=full.image_bytes=(uint32_t)prefix;
+    return !memcmp(&raw,&program,sizeof(raw)) && !memcmp(&before,&after,sizeof(before)) &&
+        !memcmp(&full,&shortened,sizeof(full));
+}
+#endif
 /* Code linked after the end word the startup sizes its arena from can run a
  * few bytes past the granule the startup leaves above that word. The
  * supported initializer writes the first free block's two header words at

@@ -7,7 +7,7 @@ usage: test_stage_port_split.py --build DIR [--tools PREFIX]
 
 DIR is a TOY_PORT_SPLIT=1 CD music build (toy-suite-config, stage.elf,
 stage.bin and retail-toy-test-105.kui in DIR). Checks: the switch is in the
-build's toy-suite-config; the linked list has 7 profiles and 30 edits with
+build's toy-suite-config; the linked list has 8 profiles and 31 edits with
 the spec's section 3 values and no proof fields; both line texts are in the
 stage; the stage main runs the program's CRC, the leftover clear, then the
 VGA, TV, memory-fit, low-keep and port-split identifies; the handoff tests
@@ -43,6 +43,7 @@ ROWS = [
      (0x0416E6, 0x041768, 0x0418B0)),
     ('T40217N', 'V1.001', 'U', 564160, 0x9AFC1E31, '_kui_port_split_bangai_o_us', 0x041430,
      (0x041526, 0x0415A8, 0x0416F0)),
+    ('T2204M', 'V1.004', 'J', 1650382, 0x0C19FAEA, '_kui_port_split_marionette_handler_2_jp', 0x038684, ()),
 ]
 CALL = [(0, 0xE540, 0xE53E), (2, 0xE600, 0xE602), (6, 0x6463, 0xE400)]
 VOICES = [(0xE31D, 0xE31C), (0x721D, 0x721C), (0xE01D, 0xE01C)]
@@ -85,13 +86,13 @@ def main():
                 f'profile {i} identity')
         require(chr(p_area) == area and p_bytes == size and p_crc == crc, f'profile {i} size/CRC')
         require(p_sha == 0 and p_adler == 0 and p_spans == 0 and p_span_count == 0, f'profile {i} proofs')
-        edits = edits_of(first_edit, voices)
+        edits = [(first_edit, 0xE600, 0xE602)] if product == 'T2204M' else edits_of(first_edit, voices)
         eaddr, esize, _ = table[edits_name]
         require(p_edits == eaddr and p_count == len(edits) and esize == 8 * len(edits), f'profile {i} edits')
         got = [struct.unpack_from('<IHH', image, eaddr - STAGE + 8 * k) for k in range(len(edits))]
         require(got == edits, f'profile {i} edit values {got}')
         total += len(edits)
-    require(total == 30, f'{total} edits, not 30')
+    require(total == 31, f'{total} edits, expected 31')
     for text in LINES:
         require(text in image, f'line text {text!r} is not in the stage')
 

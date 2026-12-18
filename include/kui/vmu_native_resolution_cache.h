@@ -30,6 +30,12 @@ static inline uint32_t kui_vmu_native_pool_first(const struct kui_vmu_native_res
 #endif
     return r->call.entry_begin;
 }
+#if defined(KUI_NATIVE_VIVA_START) && KUI_NATIVE_VIVA_START
+/* Its own cache kind makes a pre-Viva reader miss this long JSR. */
+static inline bool kui_native_viva_start(const struct kui_vmu_native_resolution *r) {
+    return r->driver.image_bytes==1581356u && r->call.load==0x8c0b1480u;
+}
+#endif
 #if defined(KUI_NATIVE_PD107) && KUI_NATIVE_PD107
 /* Whether the whole pool lies in main RAM. The call proof holds R4 + R5 in
  * RAM, so only family 7's pool, 32 bytes higher, can end past it. */
