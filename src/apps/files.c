@@ -155,52 +155,53 @@ bool kui_files_list(const struct kui_files_request *request, struct kui_files_pa
     }
     opened = true;
     enum kui_files_seek seek = request->seek;
-    unsigned total, passed;
-    for(;;) {
-        memset(scan, 0, sizeof(*scan));
-        total = passed = 0;
-        bool backward = seek == KUI_FILES_SEEK_PREVIOUS;
-        /* On refresh the sole item on the last page may have been removed.
-         * Reuse the same eight slots for the previous page until we find
-         * the first item at or after the anchor. */
-        bool fallback = seek == KUI_FILES_SEEK_AT;
-        for(unsigned scanned = 0;; ++scanned) {
-            if(stopped(cancel)) { problem = "Folder listing stopped"; goto done; }
-            if(scanned == SCAN_LIMIT) { problem = "Folder too large to list"; goto done; }
-            FILINFO info;
-            r = f_readdir(&dir, &info);
-            if(r != FR_OK) { problem = "Cannot read this folder"; goto done; }
-            if(!info.fname[0]) break;
-            if(dot_entry(info.fname)) continue;
-            bool directory = (info.fattrib & AM_DIR) != 0;
-            if(request->folders_only && !directory) continue;
-            ++total;
-            if(seek != KUI_FILES_SEEK_FIRST) {
-                int c = kui_files_compare(directory, info.fname, request->anchor_directory, request->anchor);
-                bool candidate = seek == KUI_FILES_SEEK_NEXT ? c > 0 : seek == KUI_FILES_SEEK_AT ? c >= 0 : c < 0;
-                /* passed counts rows before the anchor (PREVIOUS keeps
-                 * the last of them) or rows the page starts after. */
-                if(backward) { if(!candidate) continue; ++passed; }
-                else if(!candidate) {
-                    ++passed;
-                    if(fallback) keep(scan, &info, directory, true);
-                    continue;
-                } else if(fallback) {
-                    scan->count = 0;
-                    fallback = false;
-                }
-            }
-            keep(scan, &info, directory, backward);
-        }
-        if(fallback) passed -= scan->count;
-        /* Too few rows before the anchor to fill a page: show the first. */
-        if(!backward || scan->count == KUI_FILES_ROWS) break;
-        seek = KUI_FILES_SEEK_FIRST;
-        r = f_readdir(&dir, NULL);
+    memset(scan, 0, sizeof(*scan));
+    unsigned total = 0, passed = 0;
+    bool backward = seek == KUI_FILES_SEEK_PREVIOUS;
+    /* On refresh the sole item on the last page may have been removed.
+     * Reuse the same eight slots for the previous page until we find
+     * the first item at or after the anchor. */
+    bool fallback = seek == KUI_FILES_SEEK_AT;
+    for(unsigned scanned = 0;; ++scanned) {
+        if(stopped(cancel)) { problem = "Folder listing stopped"; goto done; }
+        if(scanned == SCAN_LIMIT) { problem = "Folder too large to list"; goto done; }
+        FILINFO info;
+        r = f_readdir(&dir, &info);
         if(r != FR_OK) { problem = "Cannot read this folder"; goto done; }
+        if(!info.fname[0]) break;
+        if(dot_entry(info.fname)) continue;
+        bool directory = (info.fattrib & AM_DIR) != 0;
+        if(request->folders_only && !directory) continue;
+        ++total;
+        if(seek != KUI_FILES_SEEK_FIRST) {
+            int c = kui_files_compare(directory, info.fname, request->anchor_directory, request->anchor);
+            bool candidate = seek == KUI_FILES_SEEK_NEXT ? c > 0 : seek == KUI_FILES_SEEK_AT ? c >= 0 : c < 0;
+            if(backward) {
+                /* Until a whole page precedes the anchor, keep the first
+                 * page overall. At exactly one page, those same slots now
+                 * hold all predecessors. From then on retain the last page
+                 * of predecessors. No rewind for a short backward seek. */
+                if(passed < KUI_FILES_ROWS) {
+                    keep(scan, &info, directory, false);
+                    if(candidate) ++passed;
+                    continue;
+                }
+                if(!candidate) continue;
+                ++passed;
+            } else if(!candidate) {
+                ++passed;
+                if(fallback) keep(scan, &info, directory, true);
+                continue;
+            } else if(fallback) {
+                scan->count = 0;
+                fallback = false;
+            }
+        }
+        keep(scan, &info, directory, backward);
     }
     out->total = total;
-    out->before = seek == KUI_FILES_SEEK_FIRST ? 0 : seek == KUI_FILES_SEEK_PREVIOUS ? passed - scan->count : passed;
+    if(fallback || backward) passed = passed > scan->count ? passed - scan->count : 0;
+    out->before = passed;
     out->count = scan->count;
     for(unsigned i = 0; i < scan->count; ++i) {
         const struct slot *slot = &scan->slot[scan->order[i]];

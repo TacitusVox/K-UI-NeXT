@@ -53,7 +53,8 @@ void kui_sd_disconnect(void) {
     test.connected = test.active = false;
     kui_media_set(NULL);
 }
-static bool cancel(void) { return test.cancelled; }
+static unsigned polls;
+static bool cancel(void) { ++polls; return test.cancelled; }
 static void progress(const struct kui_app_status *status) {
     assert(status->message[0]);
     if(++test.progress == test.cancel_after) test.cancelled = true;
@@ -245,7 +246,9 @@ static void case_list(void) {
     static const char *const first[] = {"alpha", "Beta", "Delta", "EPSILON", "gamma", "zeta", "f00.txt", "F01.TXT"};
     static const char *const second[] = {"f02.txt", "F03.TXT", "f04.txt", "F05.TXT", "f06.txt", "F07.TXT", "f08.txt", "F09.TXT"};
     static const char *const third[] = {"f10.txt", "F11.TXT", "f12.txt", "F13.TXT", "f14.txt", "[Name too long]"};
+    polls = 0;
     page("/List", KUI_FILES_SEEK_FIRST, NULL, false, false, &p);
+    unsigned one_pass = polls;
     rows(&p, 0, 22, first, 8);
     assert(p.entries[0].directory && !p.entries[6].directory && p.entries[6].bytes == 100u && !p.entries[0].disabled);
     assert(!strcmp(p.first, "alpha") && p.first_directory && !strcmp(p.last, "F01.TXT") && !p.last_directory);
@@ -262,8 +265,17 @@ static void case_list(void) {
     page("/List", KUI_FILES_SEEK_PREVIOUS, p.first, p.first_directory, false, &p);
     rows(&p, 0, 22, first, 8);
     /* Too little before the anchor for a page: the first page. */
+    polls = 0;
     page("/List", KUI_FILES_SEEK_PREVIOUS, "Delta", true, false, &p);
+    printf("MEASURE Files short backwards seek %u polls vs first page %u polls\n", polls, one_pass);
     rows(&p, 0, 22, first, 8);
+    assert(polls == one_pass);
+    /* The eighth and ninth predecessors turn up near the end. */
+    static const char *const shifted[] = {"Beta", "Delta", "EPSILON", "gamma", "zeta", "f00.txt", "F01.TXT", "f02.txt"};
+    page("/List", KUI_FILES_SEEK_PREVIOUS, "F03.TXT", false, false, &p);
+    rows(&p, 1, 22, shifted, 8);
+    page("/List", KUI_FILES_SEEK_PREVIOUS, "alpha", true, true, &p);
+    rows(&p, 0, 6, first, 6);
     page("/List", KUI_FILES_SEEK_AT, "gamma", true, false, &p);
     assert(p.before == 4 && !strcmp(p.entries[0].name, "gamma") && !strcmp(p.entries[2].name, "f00.txt"));
     /* An anchor that is gone: the rows after where it was. */
