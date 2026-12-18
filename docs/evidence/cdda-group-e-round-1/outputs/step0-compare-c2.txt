@@ -1,0 +1,29 @@
+base first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+base repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+tree first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+tree repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+rows whose answers differ: 3
+  962-T8107D-50-REVOLT
+    first.sha_bytes 2941296 -> 3054320
+    first.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes", "Native reader: SDK not recognized; the stage would stop"]
+    first.log_digest "ece71baee73576b9" -> "d50a373d68cedafe"
+    repeat.sha_bytes 2941296 -> 3054320
+    repeat.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809024 of 2940068 bytes", "Native reader: SDK not recognized; the stage would stop"]
+    repeat.log_digest "ece71baee73576b9" -> "d50a373d68cedafe"
+  963-T-8101M-RE-VOLT
+    first.sha_bytes 2941712 -> 3055568
+    first.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes", "Native reader: SDK not recognized; the stage would stop"]
+    first.log_digest "a46b19d9f93dc3ee" -> "b1ae47275fee6824"
+    repeat.sha_bytes 2941712 -> 3055568
+    repeat.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2809440 of 2940484 bytes", "Native reader: SDK not recognized; the stage would stop"]
+    repeat.log_digest "a46b19d9f93dc3ee" -> "b1ae47275fee6824"
+  964-T-8109N-RE-VOLT
+    first.sha_bytes 2938384 -> 3045584
+    first.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes", "Native reader: SDK not recognized; the stage would stop"]
+    first.log_digest "bee82b015c5645c7" -> "e3d18f7510cc4dee"
+    repeat.sha_bytes 2938384 -> 3045584
+    repeat.lines ["Native reader: SDK not recognized; the stage would stop"] -> ["Native reader: reviewed zero tail; executable 2806112 of 2937156 bytes", "Native reader: SDK not recognized; the stage would stop"]
+    repeat.log_digest "bee82b015c5645c7" -> "e3d18f7510cc4dee"
+lookup-only fields differing (rows): first.asked 3, first.asked_digest 3, first.gmcache_skipped 3, repeat.asked 3, repeat.asked_digest 3, repeat.gmcache_skipped 3
+rows differing outside 962 963 964: 0
+READY first launch: base 195, tree 195

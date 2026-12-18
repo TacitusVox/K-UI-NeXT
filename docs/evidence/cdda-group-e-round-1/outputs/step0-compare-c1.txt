@@ -1,0 +1,8 @@
+base first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+base repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+tree first: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+tree repeat: POOL_OVERLAP 42 POOL_SMALL 15 POOL_STAGE 2 READER_TOO_OLD 1 READY 195 UNSUPPORTED 171
+rows whose answers differ: 0
+lookup-only fields differing (rows): first.asked 426, first.asked_digest 426, first.gmcache_skipped 426, repeat.asked 293, repeat.asked_digest 293, repeat.gmcache_skipped 293
+rows differing outside 962 963 964: 0
+READY first launch: base 195, tree 195
