@@ -24,25 +24,26 @@
     }
   ],
   "installed": {
-    "build": "85eb1c0e71b1",
-    "source": "85eb1c0e71b152b7afe92c2b92b9016639a385c5",
+    "build": "7a8042b1d4e0",
+    "source": "7a8042b1d4e0b9950290f479e3a9f48ed6170362",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026. KUI-CD-Music-AB-R3-port-18DEC2026-1547-CST-85eb1c0e71b1.zip. Host verified. Console, 18 December 2026: MH2 J (reader A), UEFA EU and Rush 2049 EU beta (reader B) played; MagForce ran the EU pressing on the standard reader; Re-Volt US control played, minor input lag; Expendable US and Millennium Soldier EU refused by K-UI (program too large to hold for the whole-program check). New K-UI and ChatGPT's three A+B R3 trial readers at their private paths (a3 1523735084fd, b3 65376f42d237, exp3 1ad3ccc4bb61); the CD music reader d485bb93f67b stays on the card. See docs/cdda-ab-r3-port.md.",
-    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui, runtime.kui and the three trial readers together, then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 85eb1c0e71b1, in a clean worktree at 85eb1c0e (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's R3 switches (GUI_MH2, GUI_ISLAND_PAIR, GUI_DIRECT_TAIL, GUI_VIVA_START, GUI_EXIT_J) default to 1.",
+    "delivered": "18 December 2026. KUI-SD-menu-release-18DEC2026-1722-CST-7a8042b1d4e0.zip. Host verified. Delivered, not yet run on the console. K-UI only: an SD game launch frees the cached menu songs before preparation (7a8042b1). Every reader, including the three A+B R3 trial readers and d485bb93f67b, stays on the card. See docs/cdda-ab-r3-port.md.",
+    "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together (the trial readers from 85eb1c0e71b1 stay on the card), then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 7a8042b1d4e0, in a clean worktree at 7a8042b1 (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's R3 switches (GUI_MH2, GUI_ISLAND_PAIR, GUI_DIRECT_TAIL, GUI_VIVA_START, GUI_EXIT_J) default to 1.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
       "Group E round 1: layout rule D9 c3acaac7, Re-Volt's three zero-tail start rows 4316cf64.",
       "Group E round 1b (ChatGPT a4813ce3, the source of the owner-tested d485bb93f67b), ported unchanged as 60c364b3: KUI_NATIVE_EARLY_P2_FORM3, kui_native_split_start, stale family 2 records refused, reader bit 21 required; the reader-inputs record fc488c22.",
-      "A+B revision 3 (ChatGPT codex/cdda-ab-r3, AB-gui 07f863a119b8), ported as is as 7c7b3055: the per-pressing trial reader selector, layout rules D11 and R14, the island pair, the direct tail, Viva start and exit j; the MH2 port-split row gated to the direct-tail readers 45d8fcdb; the reader-inputs record 85eb1c0e."
+      "A+B revision 3 (ChatGPT codex/cdda-ab-r3, AB-gui 07f863a119b8), ported as is as 7c7b3055: the per-pressing trial reader selector, layout rules D11 and R14, the island pair, the direct tail, Viva start and exit j; the MH2 port-split row gated to the direct-tail readers 45d8fcdb; the reader-inputs record 85eb1c0e.",
+      "SD menu release 7a8042b1: an SD game launch frees the cached menu songs before preparation."
     ],
     "previous": {
-      "build": "fc488c22a2ff",
-      "source": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f",
+      "build": "85eb1c0e71b1",
+      "source": "85eb1c0e71b152b7afe92c2b92b9016639a385c5",
       "line": "claude/hopeful-franklin-iw92h9",
-      "history": "18 December 2026. KUI-CD-Music-groupE1b-port-18DEC2026-1431-CST-fc488c22a2ff-d485bb93f67b.zip. Accepted on the console, 18 December 2026: Re-Volt PAL 73EB47AF, J 778C5BF7 and US 070F7850 played with music; the control, Dave Mirra Freestyle BMX US 77D187B2, played as before. Input lag on Re-Volt, slightly more on J, noted and not measured. See docs/cdda-group-e-round-1b-port.md.",
-      "build_source": "fc488c22a2ff3bb977ba2950a524b6621fe61c4f"
+      "history": "18 December 2026. KUI-CD-Music-AB-R3-port-18DEC2026-1547-CST-85eb1c0e71b1.zip. Host verified. Console, 18 December 2026: MH2 J (reader A), UEFA EU and Rush 2049 EU beta (reader B) played; MagForce ran the EU pressing on the standard reader; Re-Volt US control played, minor input lag; Expendable US and Millennium Soldier EU refused by K-UI (program too large to hold for the whole-program check). New K-UI and ChatGPT's three A+B R3 trial readers at their private paths (a3 1523735084fd, b3 65376f42d237, exp3 1ad3ccc4bb61); the CD music reader d485bb93f67b stays on the card. See docs/cdda-ab-r3-port.md. Replaced by 7a8042b1d4e0.",
+      "build_source": "85eb1c0e71b152b7afe92c2b92b9016639a385c5"
     },
-    "build_source": "85eb1c0e71b152b7afe92c2b92b9016639a385c5"
+    "build_source": "7a8042b1d4e0b9950290f479e3a9f48ed6170362"
   }
 }

@@ -199,3 +199,27 @@ memory before and after; the same lines would answer it.
 
 Not run: MagForce US on reader A. Expendable and Millennium Soldier on
 the compact reader, held back by K-UI memory.
+
+## SD menu release: K-UI 7a8042b1d4e0
+
+The owner, 18 December: "Build the K-UI fix". One K-UI change,
+`7a8042b1`: an SD game launch (worker actions 58, 121 and 122) frees
+the cached menu songs before preparation, through the same function as
+the disc launch (`launch_release_menu_memory`). The log gains "SD game
+preparation before/after menu cache release" with the memory lines. If
+the launch is refused, the current song is requested again, as for a
+disc. No reader changes.
+
+Host checks: the extended handoff test, which fails without the
+call; `check_gui_lines.py` PASS; verify-gui 1,556 checks
+[host]. Evidence:
+[evidence/kui-sd-menu-release/](evidence/kui-sd-menu-release/).
+Not run: the broad suites, a review, any console run.
+
+Delivered: `KUI-SD-menu-release-18DEC2026-1722-CST-7a8042b1d4e0.zip`,
+5,916,499 bytes, SHA-256 `83ac90d6…de78`. K-UI pair and a blank report
+file (ID `1824FE553DF37D0101EEFA2F18B3CCC9`). Runs: Expendable US,
+Millennium Soldier EU, and Re-Volt US as the one control, because the
+change acts on every SD launch. Menu music stays On.
+
+Console: not yet run.
