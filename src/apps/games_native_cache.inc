@@ -269,6 +269,14 @@ void *KUI_NATIVE_CACHE_BOOT_ALLOC(size_t);
 #else
 #define KUI_NATIVE_CACHE_BOOT_ALLOC malloc
 #endif
+/* The launch's memory release: K-UI's menu songs can hold the room a large
+ * program's whole-program check needs. An SD launch sets it for its
+ * preparation (NULL clears it; src/dreamcast/main.c). It runs at most once
+ * per setting, only when the whole program does not fit, and the
+ * allocation is then tried again (docs/cdda-ab-r3-port.md). */
+static void (*native_cache_release_memory)(void);
+void kui_games_retail_set_memory_release(void (*release)(void));
+void kui_games_retail_set_memory_release(void (*release)(void)) {native_cache_release_memory=release;}
 /* A program K-UI cannot hold whole is read once, in pieces, as the launch
  * reads it for its CRC anyway. That pass proves the CRC and looks for the
  * Maple discovery's witness. Without one the combined module's stage would
@@ -349,6 +357,12 @@ static enum native_cache_result native_cache_prepare_repeat(const struct kui_gam
     const uint32_t boot_sectors=(map->boot_bytes+2047u)/2048u;
     const size_t boot_capacity=(size_t)boot_sectors*2048u;
     uint8_t *boot=KUI_NATIVE_CACHE_BOOT_ALLOC(boot_capacity);
+    if(!boot && native_cache_release_memory) {
+        void (*release)(void)=native_cache_release_memory;native_cache_release_memory=NULL;
+        if(log)log("Native reader: %u-byte program does not fit; freeing the menu music",map->boot_bytes);
+        release();
+        boot=KUI_NATIVE_CACHE_BOOT_ALLOC(boot_capacity);
+    }
     struct native_cache_workspace *work=malloc(sizeof(*work));
     if(!boot || !work) {
         const bool too_large=!boot;
