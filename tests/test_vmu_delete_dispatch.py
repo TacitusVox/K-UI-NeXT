@@ -66,7 +66,7 @@ enum kui_games_storage_result kui_games_storage_open(kui_log_fn log) {
 }
 bool kui_games_storage_done(bool keep) {assert(!depth && !keep);++releases;return !close_fail;}
 const struct kui_volume *kui_media_volume(void) {return &volume;}
-static bool kui_sd_vmu_profile_identity(struct kui_vmu_sd_identity *out) {
+static bool kui_storage_session_identity(struct kui_vmu_sd_identity *out) {
     *out=current_sd;return !pin_fail;
 }
 int kui_vmu_library_delete_preview(const char *path,const uint8_t id[16],const char *name,
