@@ -24,22 +24,22 @@
     }
   ],
   "installed": {
-    "build": "d213e874433e",
-    "source": "d213e874433e9ad6b90979f3f186ba32aebde08f",
+    "build": "67db511b7a9d",
+    "source": "67db511b7a9dc958bc221df8ed028db9f549302e",
     "line": "codex/sci2-shared-storage",
     "source_branch": "codex/sci2-finish",
-    "delivered": "17 December 2026. KUI-SCI2-Menu-17DEC2026-2245CST-d213e874433e.zip. Host verified. See docs/sci2-closeout.md.",
-    "recipe": "Merge the three supplied files into the physical KUI folder with power off. Keep the current readers and cold boot from V3 or V4.",
-    "test": "Check the Games cursor and VMU backup list, then page forward and back in Files.",
+    "delivered": "17 December 2026. KUI-Virtual-VMUs-17DEC2026-2302CST-67db511b7a9d.zip. Host verified. See docs/virtual-vmu-browser.md.",
+    "recipe": "Power off, back up the physical GUI pair, copy boot.kui and runtime.kui together, keep installed readers, then cold boot from V3 or V4.",
+    "test": "Check Virtual VMU names and free blocks, page forward and back, then refresh with Y.",
     "contains": [
-      "Shared media through 6ff6c3cfcae9",
-      "Read startup preferences in one protected worker session, index VMU backups with fewer reads, avoid a second directory scan in Files and display the first SCI2 halt."
+      "All menu changes through d213e874433e.",
+      "Virtual VMU previews, batched snapshot reads and six display pages per visit."
     ],
     "previous": {
-      "build": "6ff6c3cfcae9",
-      "source": "6ff6c3cfcae919a4cc264e7c8ae2d9e32b1fe0a6",
+      "build": "d213e874433e",
+      "source": "d213e874433e9ad6b90979f3f186ba32aebde08f",
       "line": "codex/sci2-shared-storage",
-      "history": "17 December 2026. KUI-SCI2-Shared-Media-17DEC2026-2050CST-6ff6c3cfcae9.zip. Host verified. See docs/game-media-sharing.md."
+      "history": "17 December 2026. KUI-SCI2-Menu-17DEC2026-2245CST-d213e874433e.zip. Host verified. See docs/sci2-closeout.md. Owner confirmed both console menu checks on 17 December."
     }
   }
 }

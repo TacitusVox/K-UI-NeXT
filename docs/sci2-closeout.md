@@ -1,8 +1,10 @@
 # SCI2 menu and distribution checks
 
 The menu build is `d213e874433e`. The [V4 CD-R](sci2-boot-candidates.md) was
-confirmed on the console before this change. The menu changes below are
-host-tested. They still need a Dreamcast run.
+confirmed on the console before this change. On 17 December the owner confirmed both
+console checks below on this menu build. The owner also reported slow
+browsing in the separate [Virtual VMUs list](virtual-vmu-browser.md).
+These checks did not measure game launch times or CD music.
 
 ## Use the manual copy
 
