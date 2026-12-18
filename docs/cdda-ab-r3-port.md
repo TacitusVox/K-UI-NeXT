@@ -222,4 +222,25 @@ file (ID `1824FE553DF37D0101EEFA2F18B3CCC9`). Runs: Expendable US,
 Millennium Soldier EU, and Re-Volt US as the one control, because the
 change acts on every SD launch. Menu music stays On.
 
-Console: not yet run.
+### Console result, 18 December 2026
+
+[console, owner] "Both booted, minor input lag. Did you do something
+to main K-UI? Music seems to cut out now when I do actions (launch a
+game, etc)." Files:
+[evidence/kui-sd-menu-release/console-18dec/](evidence/kui-sd-menu-release/console-18dec/).
+
+| Game | Reader (report) | BOOTCRC | CD blocks | Underruns |
+|---|---|---|---|---|
+| Expendable US | compact `1ad3ccc4bb61` | `593BB9E7` | 22,279 | 0 |
+| Millennium Soldier EU | compact `1ad3ccc4bb61` | `BE13080C` | 29,176 | 0 |
+| Re-Volt US (control) | standard `d485bb93f67b` | `070F7850` | 16,768 | 0 |
+
+- The refusal is gone. The compact reader's first console run started
+  both games with CD music.
+- The menu music now stops when an SD launch starts. That is this
+  commit: before it, the songs played on through preparation and
+  stopped at the audio phase. [host, code reading] Against Main
+  `187cea66`, the only difference in `src/apps/music.c` and
+  `src/dreamcast/main.c` is `7a8042b1`; no remote branch has newer
+  commits there. Other actions that cut the music behave as Main does;
+  which ones the owner meant by "etc" is not yet known.

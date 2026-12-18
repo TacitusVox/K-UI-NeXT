@@ -28,7 +28,7 @@
     "source": "7a8042b1d4e0b9950290f479e3a9f48ed6170362",
     "line": "claude/hopeful-franklin-iw92h9",
     "source_branch": "claude/hopeful-franklin-iw92h9",
-    "delivered": "18 December 2026. KUI-SD-menu-release-18DEC2026-1722-CST-7a8042b1d4e0.zip. Host verified. Delivered, not yet run on the console. K-UI only: an SD game launch frees the cached menu songs before preparation (7a8042b1). Every reader, including the three A+B R3 trial readers and d485bb93f67b, stays on the card. See docs/cdda-ab-r3-port.md.",
+    "delivered": "18 December 2026. KUI-SD-menu-release-18DEC2026-1722-CST-7a8042b1d4e0.zip. Host verified. Console, 18 December 2026: Expendable US and Millennium Soldier EU booted on the compact reader with CD music; the control, Re-Volt US, played; the menu music now stops when an SD launch starts. K-UI only: an SD game launch frees the cached menu songs before preparation (7a8042b1). Every reader, including the three A+B R3 trial readers and d485bb93f67b, stays on the card. See docs/cdda-ab-r3-port.md.",
     "recipe": "Power off, keep a backup of the physical GUI pair, copy boot.kui and runtime.kui together (the trial readers from 85eb1c0e71b1 stay on the card), then cold boot from CD. Built with tools/build_distribution_gui.sh --candidate, then tools/runtime_package.py --build-id 7a8042b1d4e0, in a clean worktree at 7a8042b1 (docs/evidence/cdda-group-e-round-1/kui_build.sh); Makefile.dc's R3 switches (GUI_MH2, GUI_ISLAND_PAIR, GUI_DIRECT_TAIL, GUI_VIVA_START, GUI_EXIT_J) default to 1.",
     "contains": [
       "All Main changes through 187cea66, including 67db511b7a9d's Virtual VMU browser.",
